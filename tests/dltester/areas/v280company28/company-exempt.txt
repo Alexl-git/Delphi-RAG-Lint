@@ -1,0 +1,6 @@
+# Rules whose answer rightly depends on the whole project. One line each: rule -- reason.
+ancestor-not-in-project -- the unit of the ancestor is in no index, so a class of that name elsewhere in the project stays the possible ancestor
+parameter-type-too-wide -- the plan refuses a routine when a call that the index could not bind has its name anywhere in the project
+random-without-randomize -- one call of Randomize anywhere in the program is enough
+doc-cref-unresolved -- a cref may name a class of any unit, used or not, so a class of that name elsewhere answers it
+dfm-component-unused -- the example is a form file without its unit, so nothing says which of two classes of a name is meant

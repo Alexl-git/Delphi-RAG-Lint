@@ -73,6 +73,7 @@ uses
   , FireDAC.Stan.Param // dl:unit FireDAC.Stan.Param accepted -- TFDParam.AsLargeInt is inline: dcc expands it only with the declaring unit in uses (H2443)
   , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RefTypeRules
   ;
 
@@ -223,7 +224,7 @@ begin
   FCtx:= ACtx;
   FSets:= TObjectDictionary<string, TAliasSet>.Create([doOwnsValues]);
   FCounted:= TDictionary<string, Boolean>.Create;
-  FTypes:= TExprTypeReader.Create(ACtx.Store, ACtx.LibStore, 0, nil);
+  FTypes:= TExprTypeReader.Create(ACtx.Store, ACtx.LibStore, ACtx.FileId, TAstParseCache.Get(ACtx.Path).Src);
 end;
 
 destructor TAliasRun.Destroy;

@@ -66,6 +66,7 @@ uses
   , TreeSitter
   , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Lint.InReach
   , DRagLint.Lint.RefTypeRules
   ;
 
@@ -561,7 +562,9 @@ begin
     begin
       if Store = nil then Continue;
       K:= -1;
-      for S in Store.FindSymbolsByExactName(Leaf) do
+      var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(Leaf);
+      if Store = FCtx.Store then Named:= InReach(Store, FCtx.FileId, Named);
+      for S in Named do
       begin
         if S.Kind not in [skClass, skInterface, skRecord, skEnum, skTypeAlias] then Continue;
         var Ki: Integer:= if S.Kind = skClass then 1 else if S.Kind = skInterface then 2 else 0;

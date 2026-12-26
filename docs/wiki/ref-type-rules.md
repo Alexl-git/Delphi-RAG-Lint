@@ -40,7 +40,7 @@ The typed answer to "does a thread touch the VCL". `ui-access-in-thread` (lexica
 | Not UI here | `TStrings`, `TBitmap`, `TCanvas`, menus: `Lst.Add`, `Bmp.Canvas` stay silent. A `TStrings` held apart from its control has no type that names the control |
 
 It needs the library index for the ancestry: without it only `Application` and `Screen` answer.
-A project class named `TControl`, `TTask` or the like silences that name for the whole index.
+A project class named `TControl`, `TTask` or the like silences that name in the files that can see it: its own unit and the units that use it. Before 2.8 it silenced the name for the whole index.
 
 ## `quit-from-thread`
 

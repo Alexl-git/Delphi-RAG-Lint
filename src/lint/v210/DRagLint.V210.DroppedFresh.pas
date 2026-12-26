@@ -44,6 +44,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , TreeSitter
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the shared node names and helpers of the 2.1 rules
   ;
@@ -99,7 +100,7 @@ constructor TFreshScan.Create(const AUnit: TV210Unit);
 begin
   inherited Create;
   FUnit:= AUnit;
-  FTypes:= TExprTypeReader.Create(AUnit.Ctx.Store, AUnit.Ctx.LibStore, 0, nil);
+  FTypes:= TExprTypeReader.Create(AUnit.Ctx.Store, AUnit.Ctx.LibStore, AUnit.Ctx.FileId, TAstParseCache.Get(AUnit.Ctx.Path).Src);
   FVerdicts:= TDictionary<Int64, Boolean>.Create;
 end;
 

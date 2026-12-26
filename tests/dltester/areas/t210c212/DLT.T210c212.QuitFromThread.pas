@@ -107,7 +107,9 @@ begin
     FRec.Add(C_07, Length(Dis) = 0, IntToStr(Length(Dis)) + ' finding(s)');
 
     // A project that declares its own TThread is not the RTL's.
-    TFile.Copy(TPath.Combine(Src, 'uQfThreads.pas'), Fx.P('own\uQfThreads.pas'), True);
+    // 2.8: it counts where the unit uses it.
+    TFile.WriteAllText(Fx.P('own\uQfThreads.pas'), TFile.ReadAllText(TPath.Combine(Src, 'uQfThreads.pas'), TEncoding.ASCII)
+      .Replace('Vcl.Forms;', 'Vcl.Forms, uQfOwnThread;'), TEncoding.ASCII);
     TFile.WriteAllText(Fx.P('own\uQfOwnThread.pas'), 'unit uQfOwnThread;' + #13#10 + 'interface' + #13#10 + 'type' + #13#10 + '  TThread = class(TObject)' + #13#10 + '  end;' + #13#10 +
       '  TTask = class(TObject)' + #13#10 + '  end;' + #13#10 + 'implementation' + #13#10 + 'end.' + #13#10, TEncoding.ASCII);
     TT3.Go(Fx, ['index', Fx.P('own'), '--db', OwnDb]);

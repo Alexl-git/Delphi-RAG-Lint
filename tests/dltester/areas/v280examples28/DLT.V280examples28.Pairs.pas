@@ -371,9 +371,10 @@ begin
   var Main: string:= TPath.Combine(Folder, 'Together.dpr');
   var Db: string:= TPath.Combine(Folder, DB_NAME);
   TFile.WriteAllText(Main, 'program Together;'#13#10#13#10'uses' + UnitList(FGroups[pGroup], pWrong) + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
-  Engine(['index', '--project', Main, '--db', Db]);
   var LibDb: string:= 'none';
   if FGroups[pGroup][0].UsesLibrary then LibDb:= LibraryIndex;
+  { the library binds the calls while the project is indexed; without it here a library rule sees none }
+  Engine(['index', '--project', Main, '--db', Db, '--library-db', LibDb]);
   var Args: TArray<string>:= ['lint-all', '--db', Db, '--json', '--library-db', LibDb,
     '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
   if OffRules <> '' then Args:= Args + ['--enable', OffRules.Substring(1)];

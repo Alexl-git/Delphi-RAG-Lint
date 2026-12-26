@@ -119,7 +119,7 @@ function CollectEnumOrdinalPersisted(const AStore: ISymbolStore;
 implementation
 
 uses
-  DRagLint.Core.Encoding, DRagLint.Lint.UnusedEnumValue; { DeclaredTypeName -- shared with unused-enum-value (DUPCODE-LEGACY) }
+  DRagLint.Core.Encoding, DRagLint.Lint.InReach, DRagLint.Lint.UnusedEnumValue; { DeclaredTypeName -- shared with unused-enum-value (DUPCODE-LEGACY) }
 
 const
   { The built-in ordinal casts whose argument is an enum value on a cast-out line. }
@@ -306,7 +306,7 @@ var
   Sinks      : TDictionary<string, Boolean>;
   Casts      : TDictionary<string, Boolean>;
   Enums      : TDictionary<Int64, TSymbol>;
-  EnumByName : TDictionary<string, Int64>;
+  EnumByName : TDictionary<string, TArray<TSymbol>>;
   BoundToEnum: TDictionary<Int64, Int64>;
   Witness    : TDictionary<Int64, TEnumWitness>;
   Findings   : TList<TLintFinding>;
@@ -422,7 +422,7 @@ begin
   Sinks      := TDictionary<string, Boolean>.Create;
   Casts      := TDictionary<string, Boolean>.Create;
   Enums      := TDictionary<Int64, TSymbol>.Create;
-  EnumByName := TDictionary<string, Int64>.Create;
+  EnumByName := TDictionary<string, TArray<TSymbol>>.Create;
   BoundToEnum:= TDictionary<Int64, Int64>.Create;
   Witness    := TDictionary<Int64, TEnumWitness>.Create;
   Findings   := TList<TLintFinding>.Create;
@@ -436,8 +436,9 @@ begin
     begin
       Enums.AddOrSetValue(E.Id, E);
       var Lc: string:= LowerCase(E.Name);
-      { a name two enums share types nothing by name }
-      if EnumByName.ContainsKey(Lc) then EnumByName[Lc]:= 0 else EnumByName.Add(Lc, E.Id);
+      var Same: TArray<TSymbol>;
+      if not EnumByName.TryGetValue(Lc, Same) then Same:= nil;
+      EnumByName.AddOrSetValue(Lc, Same + [E]);
     end;
     if Enums.Count = 0 then Exit(nil);
     for var V in AStore.FindSymbolsByKind('enum_value', False, MaxInt) do
@@ -445,9 +446,11 @@ begin
     for var K in TYPED_KINDS do
       for var V in AStore.FindSymbolsByKind(K, False, MaxInt) do
       begin
-        var E: Int64;
-        if EnumByName.TryGetValue(LowerCase(DeclaredTypeName(V.Signature)), E) and (E > 0) then
-          BoundToEnum.AddOrSetValue(V.Id, E);
+        var Same: TArray<TSymbol>;
+        if not EnumByName.TryGetValue(LowerCase(DeclaredTypeName(V.Signature)), Same) then Continue;
+        { a name that two enums in sight share types nothing }
+        if Length(Same) > 1 then Same:= InReach(AStore, V.FileId, Same);
+        if Length(Same) = 1 then BoundToEnum.AddOrSetValue(V.Id, Same[0].Id);
       end;
     { 1.60 PERF: read the full refs ONLY of a file with a sink ref. ScanFile exits on
       a file whose SinkOf is empty, and SinkOf comes from exactly the refs this SQL

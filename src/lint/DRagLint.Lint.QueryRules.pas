@@ -969,6 +969,7 @@ uses
   FireDAC.Comp.Client    { TFDQuery -- the store oracle reads ref_types }
   , DRagLint.Core.Encoding { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- the oracle is keyed by index CHARACTER columns }
   , DRagLint.Storage.SQLite { TSQLiteSymbolStore -- the connection behind ISymbolStore }
+  , DRagLint.Diagnostics.ParseCache { TAstParseCache -- the source the class reader looks at }
   , DRagLint.Lint.RefTypeRules { TExprTypeReader -- ancestry for the class oracle }
   , DRagLint.Lint.QueryShapes { the structural questions behind EvalShape }
   , DRagLint.Analysis.UnitNames { reads-storage? }
@@ -2781,7 +2782,8 @@ begin
   if FReader = nil then
   begin
     OpenLib;
-    FReader:= TExprTypeReader.Create(FStore, FLib, 0, nil);
+    { with the file, two classes of one name are told apart by its uses clause }
+    FReader:= TExprTypeReader.Create(FStore, FLib, FFileId, if FFileId > 0 then TAstParseCache.Get(FStore.GetFilePath(FFileId)).Src else nil);
   end;
   Result:= FReader.Descends(AClassLeaf, AAncestorLeaf) = tdYes;
 end;
