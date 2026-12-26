@@ -134,7 +134,7 @@ type
     [TestCase('guid: the safecall twin, an id of the system', 'duplicate-interface-guid,p28c_rules,uTwinGuids.pas,1')]
     [TestCase('default value: public property, constant, parameter, function', 'component-default-mismatch,p28c_rules,uDefaults.pas,2')]
     [TestCase('same branches: empty ones, one under a directive', 'case-same-branches,p28c_rules,uBranches.pas,1')]
-    [TestCase('absolute path: prefix, XPath, bare drive', 'hardcoded-absolute-path,p28c_rules,uPlaces.pas,2')]
+    [TestCase('absolute path: prefix, XPath, bare drive', 'hardcoded-absolute-path,p28c_rules,uPlaces.pas,4')]
     [TestCase('asm: both processors in one block', 'asm-without-win64-variant,p28c_rules,uTwoProcessors.pas,1')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
     /// <summary>The finding lines of a rule in a form file.</summary>

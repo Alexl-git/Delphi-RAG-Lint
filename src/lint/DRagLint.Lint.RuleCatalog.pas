@@ -601,35 +601,35 @@ const
      Why: 'OFF since 2.8: 52 findings in 26 code bases, 8 of 20 read in the source are right and useful; ' +
        'a plug-in or a converter must not link the class it asks for'),
     (Id: 'used-before-assignment';
-     Why: 'OFF since 2.8 (PREC28): 45 read after the repairs of 2.8, 16 right: most others test one condition twice (if A then set; .. if A then read), which the analysis does not link; still worth a run by hand'),
+     Why: 'OFF since 2.8: 45 read after the repairs of 2.8, 16 right: most others test one condition twice (if A then set; .. if A then read), which the analysis does not link; still worth a run by hand'),
     (Id: 'object-leak';
-     Why: 'OFF since 2.8 (PREC28): 20 read after the repairs of 2.8, 10 right: the others are handed to an owner on a way the analysis does not see'),
+     Why: 'OFF since 2.8: 20 read after the repairs of 2.8, 10 right: the others are handed to an owner on a way the analysis does not see'),
     (Id: 'outputdebugstring';
-     Why: 'OFF since 2.8 (PREC28): 20 read, 14 right: the others are the last resort of an error handler or a trace on purpose'),
+     Why: 'OFF since 2.8: 20 read, 14 right: the others are the last resort of an error handler or a trace on purpose'),
     (Id: 'taint-command-injection';
-     Why: 'OFF since 2.8 (PREC28): 29 read, 2 right: a program that starts itself or an editor with its own command line is no attack; enable it for a server'),
+     Why: 'OFF since 2.8: 29 read, 2 right: a program that starts itself or an editor with its own command line is no attack; enable it for a server'),
     (Id: 'writeln-in-source';
-     Why: 'OFF since 2.8 (PREC28): 20 read, 8 right: the others call a method WriteLn of the class or belong to a console program'),
+     Why: 'OFF since 2.8: 20 read, 8 right: the others call a method WriteLn of the class or belong to a console program'),
     (Id: 'unsafe-string-api';
-     Why: 'OFF since 2.8 (PREC28): 26 read, 10 right: the others copy a short literal or a text whose length was just measured'),
+     Why: 'OFF since 2.8: 26 read, 10 right: the others copy a short literal or a text whose length was just measured'),
     (Id: 'pchar-arithmetic';
-     Why: 'OFF since 2.8 (PREC28): 20 read, 0 right: PChar + N counts characters on every platform; all were text scanners'),
+     Why: 'OFF since 2.8: 20 read, 0 right: PChar + N counts characters on every platform; all were text scanners'),
     (Id: 'message-handler-without-inherited';
-     Why: 'OFF since 2.8 (PREC28): 22 read in open source and own code, none where a lost default processing was proven: the message is an own one or the handler does the whole work'),
+     Why: 'OFF since 2.8: 22 read in open source and own code, none where a lost default processing was proven: the message is an own one or the handler does the whole work'),
     (Id: 'out-param-not-set';
-     Why: 'OFF since 2.8 (PREC28): 30 read, 18 right: the others return False or an error code, which says that the parameter has no value'),
+     Why: 'OFF since 2.8: 30 read, 18 right: the others return False or an error code, which says that the parameter has no value'),
     (Id: 'virtual-never-overridden';
-     Why: 'OFF since 2.8 (PREC28): 30 read, 21 right: in a library the override is written by its user'),
+     Why: 'OFF since 2.8: 30 read, 21 right: in a library the override is written by its user'),
     (Id: 'method-pascalcase';
-     Why: 'OFF since 2.8 (PREC28): 34 read, 18 right: names of a C or COM interface, event handlers of a component with a lower case prefix, a house style with underscores'),
+     Why: 'OFF since 2.8: 34 read, 18 right: names of a C or COM interface, event handlers of a component with a lower case prefix, a house style with underscores'),
     (Id: 'param-name-prefix';
-     Why: 'OFF since 2.8 (PREC28): 34 read, 29 right: the names of an event or override are given by somebody else, and many projects use no prefix; enable it in a house profile'),
+     Why: 'OFF since 2.8: 34 read, 29 right: the names of an event or override are given by somebody else, and many projects use no prefix; enable it in a house profile'),
     (Id: 'property-getter-with-effect';
-     Why: 'OFF since 2.8 (PREC28): 60 read, 21 right: most getters fill a value once and keep it'),
+     Why: 'OFF since 2.8: 60 read, 21 right: most getters fill a value once and keep it'),
     (Id: 'parameter-type-too-wide';
-     Why: 'OFF since 2.8 (PREC28): 20 read, 8 right: true, but in a private routine or for a type with a meaning nobody wants the change'),
+     Why: 'OFF since 2.8: 20 read, 8 right: true, but in a private routine or for a type with a meaning nobody wants the change'),
     (Id: 'taint-path-traversal';
-     Why: 'OFF since 2.8 (PREC28): 46 read, 1 right: a path from the command line, a dialog or a file of the user is no attack in a desktop or console program; enable it for a server'),
+     Why: 'OFF since 2.8: 46 read, 1 right: a path from the command line, a dialog or a file of the user is no attack in a desktop or console program; enable it for a server'),
     (Id: 'property-accessor-name';
      Why: 'OFF since 2.5 (STYLEDEFAULTS25, owner ruling 2026-12-23): a naming-style opinion; enable with --enable property-accessor-name or a house profile'),
     (Id: 'method-could-be-static';
