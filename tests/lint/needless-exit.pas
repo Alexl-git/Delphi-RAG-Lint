@@ -1,8 +1,8 @@
 unit needless_exit;
 
 { Fixture for needless-exit (hint).
-  Hit: Exit; as the last statement of a routine body, Exit(Result) as the
-  last statement.
+  Hit: Exit(Result) as the last statement of a routine body. A plain Exit there
+  is reported by redundant-continue-exit.
   Silent: Exit inside a branch or loop, Exit followed by more code, Exit(Value)
   whose argument is not Result. }
 

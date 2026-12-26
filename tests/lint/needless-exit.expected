@@ -1,7 +1,9 @@
-# Hits: trailing Exit; (23, 29) and trailing Exit(Result) (35).
+# Hit: trailing Exit(Result) (35). A trailing plain Exit (23, 29) is reported once, by redundant-continue-exit.
 # Silent: Exit in a branch (41), Exit(42) with a non-Result argument (47), Exit followed by more code (53).
-needless-exit 23
-needless-exit 29
+!needless-exit 23
+!needless-exit 29
+redundant-continue-exit 23
+redundant-continue-exit 29
 needless-exit 35
 !needless-exit 41
 !needless-exit 47
