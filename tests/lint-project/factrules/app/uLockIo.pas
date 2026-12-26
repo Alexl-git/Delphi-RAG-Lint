@@ -73,6 +73,17 @@ type
     function Count: Integer;
   end;
 
+  { The other routine searches in a table the index knows nothing about: no proof that it works in memory. }
+  TIndexed = class
+  private
+    FLock: TCriticalSection;
+    FTable: TUnknownTable;
+    procedure Seek(AKey: Integer);
+  public
+    procedure Load;
+    procedure Find(AKey: Integer);
+  end;
+
   { A writer waits for the reader that exports. }
   TReadersAndWriter = class
   private
@@ -345,6 +356,34 @@ begin
     Result:= FCount;
   finally
     FLock.EndRead;
+  end;
+end;
+
+{ ---------- TIndexed ---------- }
+
+procedure TIndexed.Seek(AKey: Integer);
+begin
+  with FTable do
+    if not FindKey([AKey]) then Exit;
+end;
+
+procedure TIndexed.Load;
+begin
+  FLock.Enter;
+  try
+    TFile.ReadAllText('index.txt');
+  finally
+    FLock.Leave;
+  end;
+end;
+
+procedure TIndexed.Find(AKey: Integer);
+begin
+  FLock.Enter;
+  try
+    Seek(AKey);
+  finally
+    FLock.Leave;
   end;
 end;
 

@@ -149,6 +149,7 @@ begin
   var Messages: string;
   FindingLines(FAll, RULE_LOCK, Messages);
   Assert.Contains(Messages, 'TNames.Load holds FLock while it uses a file: ReadFile > TFile.ReadAllText (uLockIo.pas:');
+  Assert.DoesNotContain(Messages, 'uLockChain');
   Assert.Contains(Messages, 'TNames.Count (uLockIo.pas:');
   Assert.Contains(Messages, 'TRows.Load holds FLock while it uses the database: Query.Open (uLockIo.pas:');
 end;

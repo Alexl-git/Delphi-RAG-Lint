@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 768. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -157,11 +157,13 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`integer-division-to-float`](integer-division-to-float.md) - Integer `div` assigned to a floating-point variable -- the fraction is lost before the assignment; use `/` if a real quotient was meant.
 * [`interface-object-mixing-across-routines`](interface-object-mixing-across-routines.md) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](invalid-regex-literal.md) - Regular-expression literal does not compile -- the call will raise at run time
+* [`io-in-frequent-ui-event`](io-in-frequent-ui-event.md) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
 * [`label-accelerator-without-focuscontrol`](label-accelerator-without-focuscontrol.md) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 * [`large-magic-number`](large-magic-number.md) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](length-zero-compare.md) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](local-time-as-instant.md) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
 * [`lock-empty-region`](lock-empty-region.md) - A lock is taken and given back at once, with nothing in between. A destructor and a pair with a comment between the calls are not reported. Needs --db
+* [`lock-held-over-io`](lock-held-over-io.md) - A file, a database or the network is used while a lock is held that another routine takes for work in memory: that routine waits for it; lint-all only
 * [`lock-on-shared-object`](lock-on-shared-object.md) - Monitor taken on Self of a class other units can see: any caller holding the instance can take the same lock
 * [`lock-on-unsuitable-object`](lock-on-unsuitable-object.md) - A lock is taken on a string, a class reference, the global Application or Screen, or on an object that only this call of the routine can see. Needs --db
 * [`lock-order-inversion`](lock-order-inversion.md) - Two locks are taken in opposite order in two places (directly or through a call) -- two threads can deadlock
@@ -411,6 +413,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 
 ## documentation
 
+* [`comment-names-missing-member`](comment-names-missing-member.md) - A comment names Class.Member and the class has no such member (renamed, moved or removed)
 * [`doc-cref-unresolved`](doc-cref-unresolved.md) - A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
 * [`doc-drift`](doc-drift.md) - DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)
 * [`doc-engine-refresh`](doc-engine-refresh.md) - Engine-written doc text (managed facts block or marked \<summary>) is behind the index -- run lint --fix or document --apply to refresh it

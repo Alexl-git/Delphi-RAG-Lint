@@ -30,7 +30,7 @@ type
 
   /// <summary>Answers whether the project index or the library index declares a name.</summary>
   /// <remarks>Reads the indexes and the sources, never writes them. Not thread-safe.</remarks>
-  TCrefCheck = class  // dl:ok high-response@5940 -- REVIEWED 2026-12-24: one question (does an index declare this name) asked of two stores; each method is one step of it
+  TCrefCheck = class
   strict private
     FCtx: TV151FileCtx;
     FAnswers: TDictionary<string, TAnswer>;

@@ -20,6 +20,7 @@ type
     tmrAgain: TTimer;
     tmrAsync: TTimer;
     tmrError: TTimer;
+    tmrOpen: TTimer;
     tmrTest: TTimer;
     btnLoad: TButton;
     qryRows: TFDQuery;
@@ -35,6 +36,7 @@ type
     procedure tmrAgainTimer(Sender: TObject);
     procedure tmrAsyncTimer(Sender: TObject);
     procedure tmrErrorTimer(Sender: TObject);
+    procedure tmrOpenTimer(Sender: TObject);
     procedure tmrTestTimer(Sender: TObject);
     procedure btnLoadClick(Sender: TObject);
     procedure qryRowsAfterScroll(DataSet: TDataSet);
@@ -83,6 +85,13 @@ begin
     FIsRead:= True;
     ReadThrough;
   end;
+end;
+
+{ Opened once. }
+procedure TfrmIo.tmrOpenTimer(Sender: TObject);
+begin
+  if not qryLoad.Active then
+    qryLoad.Open;
 end;
 
 procedure TfrmIo.edtNameChange(Sender: TObject);

@@ -31,7 +31,6 @@ implementation
 
 uses
   System.SysUtils
-  , System.StrUtils
   , System.Math
   , System.RegularExpressions
   , System.Generics.Collections
@@ -53,7 +52,7 @@ const
   PATH_PATTERN = '(?<![\w.\\/@$])[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+(?![\w\\/])(\*?)';
   TYPE_PATTERN = '^[TIE][A-Z]\w+$';
   { a place holder, not a name }
-  GAP_PATTERN = '(?i:xxx|xyz|yyy)|Xx$|_$|(?<=[a-z])N$|^[a-z]|^(?:Method|Member|Property|Field|Event|Func|Proc|Name|Something)\d?$';
+  GAP_PATTERN = '(?i:xxx|xyz|yyy)|Xx$|_$|(?<=[a-z])N$|^[a-z]|^I[A-Z][a-z]|^(?:Method|Member|Property|Field|Event|Func|Proc|Name|Something)\d?$';
   EXAMPLE_TYPE = '^[TIE](?i:My)?(?i:Foo|Bar|Baz|Some)';
   FILE_PATTERN = '^(?i:pas|dfm|fmx|inc|dpr|dproj|dpk|res|dcu|md|txt|sql|json|xml|ini|log|exe|dll|html?|png|csv|ps1|bat)$';
   { the comment tells of a member that is gone, or of one that is wanted }
@@ -62,10 +61,13 @@ const
   { two dates in one comment: a list of changes }
   DATE_PATTERN = '\b(\d{4}[-./]\d\d?[-./]\d\d?|\d\d?[-./]\d\d?[-./]\d{2,4})\b';
   MIN_DATES = 2;
+  { the line, the one before and the one after }
+  LINES_AROUND = 3;
   SQL_FAMILY = 'SELECT COUNT(DISTINCT m.name) FROM symbols t JOIN symbols m ON m.parent_id = t.id WHERE t.name = :p0 COLLATE NOCASE ' +
     'AND substr(m.name, 1, :p1) = :p2 COLLATE NOCASE';
   MIN_FAMILY = 2;
-  CODE_PATTERN = ';\s*(\*\)|\})?\s*$|:=';
+  { a statement, an assignment, the head of a routine }
+  CODE_PATTERN = '(?i);\s*(\*\)|\})?\s*$|:=|^\W*(class\s+)?(procedure|function|constructor|destructor)\s+[\w.]+\s*([(:;]|$)';
 
 type
   { A name in a comment that its type does not declare. }
@@ -75,12 +77,56 @@ type
     Reason: string;
   end;
 
+  { The comments of one unit. The patterns are compiled once. }
+  TCommentReader = class
+  strict private
+    FStore: ISymbolStore;
+    FIndex: TIndexReader;
+    FCheck: TCrefCheck;
+    FFound: TList<TMissing>;
+    FPath: TRegEx;
+    FType: TRegEx;
+    FNoName: TRegEx;
+    FExample: TRegEx;
+    FHistory: TRegEx;
+    FCode: TRegEx;
+    function SplitPath(const APath: string; out AType, AMember: string): Boolean;
+    function IsOpenQuestion(const AType, AMember: string): Boolean;
+    function IsFamily(const AType, AMember: string): Boolean;
+    procedure ReadComment(const ALines: TArray<string>; AFirstLine: Integer);
+  public
+    constructor Create(const ACtx: TV151FileCtx; ACheck: TCrefCheck; AFound: TList<TMissing>);
+    destructor Destroy; override;
+    procedure ReadAll(AFileId: Int64);
+  end;
+
+constructor TCommentReader.Create(const ACtx: TV151FileCtx; ACheck: TCrefCheck; AFound: TList<TMissing>);
+begin
+  inherited Create;
+  FStore:= ACtx.Store;
+  FIndex:= TIndexReader.Create(ACtx.Store);
+  FCheck:= ACheck;
+  FFound:= AFound;
+  FPath:= TRegEx.Create(PATH_PATTERN);
+  FType:= TRegEx.Create(TYPE_PATTERN);
+  FNoName:= TRegEx.Create(GAP_PATTERN + '|' + FILE_PATTERN);
+  FExample:= TRegEx.Create(EXAMPLE_TYPE);
+  FHistory:= TRegEx.Create(HISTORY_PATTERN);
+  FCode:= TRegEx.Create(CODE_PATTERN);
+end;
+
+destructor TCommentReader.Destroy;
+begin
+  FIndex.Free;
+  inherited Destroy;
+end;
+
 { The type and the member a dotted path means: the last part that is spelled like a type, and the part behind it. }
-function SplitPath(const APath: string; out AType, AMember: string): Boolean;
+function TCommentReader.SplitPath(const APath: string; out AType, AMember: string): Boolean;
 begin
   var LParts: TArray<string>:= APath.Split([DOT]);
   for var I: Integer:= High(LParts) - 1 downto 0 do
-    if TRegEx.IsMatch(LParts[I], TYPE_PATTERN) then
+    if FType.IsMatch(LParts[I]) then
     begin
       AType:= LParts[I];
       AMember:= LParts[I + 1];
@@ -90,19 +136,19 @@ begin
 end;
 
 { The project declares a type of that name; a helper of the type answers for the members it adds. }
-function IsOpenQuestion(const AStore: ISymbolStore; const AType, AMember: string): Boolean;
+function TCommentReader.IsOpenQuestion(const AType, AMember: string): Boolean;
 begin
   Result:= False;
-  for var LSymbol: TSymbol in AStore.FindSymbolsByNameAnyCase(AType) do Result:= Result or (LSymbol.Kind in TYPE_KINDS);
+  for var LSymbol: TSymbol in FStore.FindSymbolsByNameAnyCase(AType) do Result:= Result or (LSymbol.Kind in TYPE_KINDS);
   if not Result then Exit;
-  for var LEdge: THelperEdge in AStore.FindHelpersOfType(AType) do
-    if AStore.FindChildSymbolByName(LEdge.HelperSymbolId, AMember).Id > 0 then Exit(False);
+  for var LEdge: THelperEdge in FStore.FindHelpersOfType(AType) do
+    if FStore.FindChildSymbolByName(LEdge.HelperSymbolId, AMember).Id > 0 then Exit(False);
 end;
 
 { Two members or more begin with the name: `TParams.SetAs` for SetAsInteger and SetAsString. }
-function IsFamily(AReader: TIndexReader; const AType, AMember: string): Boolean;
+function TCommentReader.IsFamily(const AType, AMember: string): Boolean;
 begin
-  var LQuery: TFDQuery:= AReader.Open(SQL_FAMILY, [AType, Length(AMember), AMember]);
+  var LQuery: TFDQuery:= FIndex.Open(SQL_FAMILY, [AType, Length(AMember), AMember]);
   try
     Result:= LQuery.Fields[0].AsInteger >= MIN_FAMILY;
   finally
@@ -111,7 +157,7 @@ begin
 end;
 
 { ALines: the comment as written, one entry per line. }
-procedure ReadComment(const ACtx: TV151FileCtx; AReader: TIndexReader; ACheck: TCrefCheck; const ALines: TArray<string>; AFirstLine: Integer; const AFound: TList<TMissing>);
+procedure TCommentReader.ReadComment(const ALines: TArray<string>; AFirstLine: Integer);
 var
   LType, LMember, LReason: string;
   LMissing: TMissing;
@@ -120,56 +166,51 @@ begin
   for var I: Integer:= 0 to High(ALines) do
   begin
     var LLine: string:= ALines[I];
-    if not LLine.Contains(DOT) or TRegEx.IsMatch(LLine, CODE_PATTERN) then Continue;
-    for var LMatch: TMatch in TRegEx.Matches(LLine, PATH_PATTERN) do
+    if not LLine.Contains(DOT) or FCode.IsMatch(LLine) then Continue;
+    for var LMatch: TMatch in FPath.Matches(LLine) do
     begin
       if not SplitPath(LMatch.Value.TrimRight(['*']), LType, LMember) or (LMatch.Groups[1].Value <> '') then Continue;
-      if TRegEx.IsMatch(LMember, GAP_PATTERN) or TRegEx.IsMatch(LType, EXAMPLE_TYPE) or TRegEx.IsMatch(LMember, FILE_PATTERN) then Continue;
+      if FNoName.IsMatch(LMember) or FExample.IsMatch(LType) then Continue;
       if LLine.Substring(0, LMatch.Index - 1).EndsWith('cref="', True) then Continue;
-      if not IsOpenQuestion(ACtx.Store, LType, LMember) or (ACheck.Ask('', LType + DOT + LMember, LReason) <> anNo) or IsFamily(AReader, LType, LMember) then Continue;
+      if not IsOpenQuestion(LType, LMember) or (FCheck.Ask('', LType + DOT + LMember, LReason) <> anNo) or IsFamily(LType, LMember) then Continue;
       { the sentence may begin on the line before and end on the line after }
-      if TRegEx.IsMatch(string.Join(' ', Copy(ALines, Max(I - 1, 0), if I = 0 then 2 else 3)), HISTORY_PATTERN) then Continue;
+      if FHistory.IsMatch(string.Join(' ', Copy(ALines, Max(I - 1, 0), if I = 0 then LINES_AROUND - 1 else LINES_AROUND))) then Continue;
       LMissing.Line:= AFirstLine + I;
       LMissing.Name:= LType + DOT + LMember;
       LMissing.Reason:= LReason;
-      AFound.Add(LMissing);
+      FFound.Add(LMissing);
     end;
   end;
 end;
 
 { Each run of touching line comments is one text; a block comment is one of its own. }
-procedure ReadComments(const ACtx: TV151FileCtx; ACheck: TCrefCheck; const AFound: TList<TMissing>);
+procedure TCommentReader.ReadAll(AFileId: Int64);
 begin
-  var LReader: TIndexReader:= TIndexReader.Create(ACtx.Store);
+  if not FIndex.Ready or not FIndex.HasColumn('comment_facts', 'text') then Exit;
+  var LQuery: TFDQuery:= FIndex.Open(SQL_COMMENTS, [AFileId]);
   try
-    if not LReader.Ready or not LReader.HasColumn('comment_facts', 'text') then Exit;
-    var LQuery: TFDQuery:= LReader.Open(SQL_COMMENTS, [ACtx.FileId]);
-    try
-      var LRun: TArray<string>:= nil;
-      var LFirst: Integer:= 0;
-      var LIsAuto: Boolean:= False;
-      while not LQuery.Eof do
+    var LRun: TArray<string>:= nil;
+    var LFirst: Integer:= 0;
+    var LIsAuto: Boolean:= False;
+    while not LQuery.Eof do
+    begin
+      var LText: string:= LQuery.Fields[1].AsString;
+      var LAt: Integer:= LQuery.Fields[0].AsInteger;
+      if LText.Contains(AUTO_BEGIN) then LIsAuto:= True;
+      if LAt <> LFirst + Length(LRun) then
       begin
-        var LText: string:= LQuery.Fields[1].AsString;
-        var LAt: Integer:= LQuery.Fields[0].AsInteger;
-        if LText.Contains(AUTO_BEGIN) then LIsAuto:= True;
-        if LAt <> LFirst + Length(LRun) then
-        begin
-          ReadComment(ACtx, LReader, ACheck, LRun, LFirst, AFound);
-          LRun:= nil;
-          LFirst:= LAt;
-        end;
-        if LIsAuto then LRun:= LRun + ['']
-        else LRun:= LRun + LText.Replace(#13, '').Split([#10]);
-        if LText.Contains(AUTO_END) then LIsAuto:= False;
-        LQuery.Next;
+        ReadComment(LRun, LFirst);
+        LRun:= nil;
+        LFirst:= LAt;
       end;
-      ReadComment(ACtx, LReader, ACheck, LRun, LFirst, AFound);
-    finally
-      LQuery.Free;
+      if LIsAuto then LRun:= LRun + ['']
+      else LRun:= LRun + LText.Replace(#13, '').Split([#10]);
+      if LText.Contains(AUTO_END) then LIsAuto:= False;
+      LQuery.Next;
     end;
+    ReadComment(LRun, LFirst);
   finally
-    LReader.Free;
+    LQuery.Free;
   end;
 end;
 
@@ -179,8 +220,9 @@ begin
   if not Assigned(ACtx.Store) or (ACtx.FileId <= 0) then Exit;
   var LFound: TList<TMissing>:= TList<TMissing>.Create;
   var LCheck: TCrefCheck:= TCrefCheck.Create(ACtx);
+  var LReader: TCommentReader:= TCommentReader.Create(ACtx, LCheck, LFound);
   try
-    ReadComments(ACtx, LCheck, LFound);
+    LReader.ReadAll(ACtx.FileId);
     if LFound.Count = 0 then Exit;
     var LSource: TArray<string>:= ReadSourceFileLines(ACtx.Path);
     for var LMissing: TMissing in LFound do
@@ -202,6 +244,7 @@ begin
       Result:= Result + [LFinding];
     end;
   finally
+    LReader.Free;
     LCheck.Free;
     LFound.Free;
   end;

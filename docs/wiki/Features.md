@@ -157,17 +157,17 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**766 rules. 166 have an auto-fix. 515 are on by default.** 609 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**769 rules. 166 have an auto-fix. 515 are on by default.** 612 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 299 | 48 |
+| bug-patterns | 301 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
 | dead-code | 26 | 16 |
 | dependency-injection | 13 | - |
-| documentation | 10 | 6 |
+| documentation | 11 | 6 |
 | field-repo | 11 | - |
 | firedac | 7 | 3 |
 | metrics | 8 | - |
@@ -183,7 +183,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 76 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **766** | **166** |
+| **Total** | **769** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -233,6 +233,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Field repository DFM lint rules (repo-size-drift and five more)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field repository lookup lint rules (keyfields drift, dataset missing)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field written but never read (lint rule)](field-written-never-read) | `lint-all` |  |
+| [Files under a lock or in frequent events, old names in comments (three rules)](fact-rules) | `lint-all`; `lint` |  |
 | [Finalization reaching a unit already finalized (lint rule)](finalization-after-dependency) | `lint-all` |  |
 | [Fix all in project](Fix-all-in-project) | Structure form: Fix all in project |  |
 | [Fix all in unit](Fix-all-in-unit) | Structure form: Fix all in unit; `lint` |  |
@@ -284,7 +285,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 766 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 769 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |

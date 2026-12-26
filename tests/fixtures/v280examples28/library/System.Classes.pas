@@ -4,6 +4,9 @@ unit System.Classes;
 
 interface
 
+uses
+  System.SysUtils;
+
 type
   TNotifyEvent = procedure(Sender: TObject) of object;
   TThreadMethod = procedure of object;
@@ -18,7 +21,7 @@ type
     FCount: Integer;
   public
     procedure Assign(ASource: TPersistent);
-    procedure LoadFromFile(const AFileName: string);
+    procedure LoadFromFile(const AFileName: string; AEncoding: TEncoding);
     property Count: Integer read FCount;
     property Text: string read FText write FText;
   end;
@@ -62,7 +65,7 @@ procedure TStrings.Assign(ASource: TPersistent);
 begin
 end;
 
-procedure TStrings.LoadFromFile(const AFileName: string);
+procedure TStrings.LoadFromFile(const AFileName: string; AEncoding: TEncoding);
 begin
 end;
 

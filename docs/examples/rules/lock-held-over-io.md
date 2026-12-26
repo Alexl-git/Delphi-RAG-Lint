@@ -16,7 +16,7 @@ unit Prices;
 interface
 
 uses
-  System.Classes, System.SyncObjs;
+  System.SysUtils, System.Classes, System.SyncObjs;
 
 type
   TPriceList = class
@@ -54,7 +54,7 @@ begin
   try
     FLock.Enter;
     try
-      Lines.LoadFromFile(AFileName);
+      Lines.LoadFromFile(AFileName, TEncoding.UTF8);
       FLines.Assign(Lines);
     finally
       FLock.Leave;
@@ -85,7 +85,7 @@ unit Prices;
 interface
 
 uses
-  System.Classes, System.SyncObjs;
+  System.SysUtils, System.Classes, System.SyncObjs;
 
 type
   TPriceList = class
@@ -121,7 +121,7 @@ var
 begin
   Lines := TStringList.Create;
   try
-    Lines.LoadFromFile(AFileName);
+    Lines.LoadFromFile(AFileName, TEncoding.UTF8);
     FLock.Enter;
     try
       FLines.Assign(Lines);
@@ -148,4 +148,4 @@ end.
 
 ## Delphi 5
 
-`strict private` came with Delphi 2005. In older versions write `private`.
+`strict private` came with Delphi 2005. In older versions write `private`, and call `LoadFromFile` without the encoding, which came with Delphi 2009.

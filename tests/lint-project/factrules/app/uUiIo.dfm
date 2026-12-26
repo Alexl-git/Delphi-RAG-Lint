@@ -36,6 +36,9 @@ object frmIo: TfrmIo
   object tmrError: TTimer
     OnTimer = tmrErrorTimer
   end
+  object tmrOpen: TTimer
+    OnTimer = tmrOpenTimer
+  end
   object tmrTest: TTimer
     OnTimer = tmrTestTimer
   end

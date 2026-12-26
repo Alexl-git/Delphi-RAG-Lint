@@ -9887,6 +9887,50 @@
       }
     },
     {
+      "id": "v290-fact-rules",
+      "title": "Files under a lock or in frequent events, old names in comments (three rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.9.0",
+      "summary": "Reports a lock held while a file, database or network is used, a file read in a paint, typing or timer event, and a comment that names a missing member",
+      "intro": "Read this to see what the three rules report, what keeps each of them silent, and what they found in real code.",
+      "help": {
+        "what": "Three lint rules, all OFF by default, no automatic fix. lock-held-over-io and io-in-frequent-ui-event follow the calls of a project and run in lint-all only. comment-names-missing-member runs in lint and lint-all and needs an index.",
+        "when": "Use the first two when a program stands still for moments: they name the call and the way to it. Use the third after you renamed or removed methods.",
+        "example": "drag-lint lint-all --db App.sqlite --enable lock-held-over-io,io-in-frequent-ui-event",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "fact-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable lock-held-over-io"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint Orders.pas --db <db> --rule comment-names-missing-member"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which lock is held while a file or the database is used?",
+          "command": "drag-lint lint-all --db <db> --rule lock-held-over-io"
+        },
+        {
+          "ask": "Which paint, typing or timer event reads a file?",
+          "command": "drag-lint lint-all --db <db> --rule io-in-frequent-ui-event"
+        },
+        {
+          "ask": "Which comments name a method that no longer exists?",
+          "command": "drag-lint lint-all --db <db> --rule comment-names-missing-member"
+        }
+      ]
+    },
+    {
       "id": "finalization-after-dependency",
       "title": "Finalization reaching a unit already finalized (lint rule)",
       "group": "linting",
@@ -21356,7 +21400,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n766 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n769 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -46034,6 +46078,26 @@
         "wikiAnchor": "com-string-ownership"
       },
       {
+        "id": "rule.comment-names-missing-member",
+        "title": "comment-names-missing-member",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A comment names Class.Member and the class has no such member (renamed, moved or removed) (documentation, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule comment-names-missing-member"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "comment-names-missing-member"
+      },
+      {
         "id": "rule.commented-out-code",
         "title": "commented-out-code",
         "group": "linting",
@@ -52094,6 +52158,26 @@
         "wikiAnchor": "invisible-char"
       },
       {
+        "id": "rule.io-in-frequent-ui-event",
+        "title": "io-in-frequent-ui-event",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-al... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule io-in-frequent-ui-event"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "io-in-frequent-ui-event"
+      },
+      {
         "id": "rule.is-always-true",
         "title": "is-always-true",
         "group": "linting",
@@ -52552,6 +52636,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "lock-empty-region"
+      },
+      {
+        "id": "rule.lock-held-over-io",
+        "title": "lock-held-over-io",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A file, a database or the network is used while a lock is held that another routine takes for work in memory: that routine waits for... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-held-over-io"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-held-over-io"
       },
       {
         "id": "rule.lock-on-shared-object",

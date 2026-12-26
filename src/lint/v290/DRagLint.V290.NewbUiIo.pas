@@ -12,7 +12,7 @@ unit DRagLint.V290.NewbUiIo;
 
   SILENT for key events (one key is one command there), for OnChange of a list, a page control or a combo box (they load what was
   chosen), for a timer that its handler switches off (it runs once, a delay), for a value that is read once and kept, in an anonymous
-  method, and after an error. The last but one is seen where a routine on the way sets a name its own condition reads. }
+  method, and after an error. "Once" is seen where a routine on the way sets a name its own condition reads, or asks whether the dataset is open. }
 
 interface
 
@@ -54,6 +54,8 @@ const
   IO_DEPTH = 5;
   IFS: array[0..1] of string = ('if', 'ifElse');
   WORD_EXIT = 'exit';
+  STATE_ACTIVE = '.Active';
+  STATE_CONNECTED = '.Connected';
   DEFAULT_INTERVAL = 1000;  { TTimer }
   FROM_FORM_FILE = 'dfm-event';
   DATA_MODULE = 'TDataModule';
@@ -143,7 +145,8 @@ begin
   Result:= ContainsText(LText, '.Enabled:=False') and not ContainsText(LText, '.Enabled:=True');
 end;
 
-{ `if not FRead then begin FRead := True; Load; end`, `if FItems = nil then FItems := Load`, and `if FRead then Exit; FRead := True; Load`. }
+{ `if not FRead then begin FRead := True; Load; end`, `if FItems = nil then FItems := Load`, `if FRead then Exit; FRead := True; Load`,
+  and `if not Query.Active then Query.Open`. }
 function TUiIoRun.SetsOwnCondition(const AStep: TIoStep): Boolean;
 var
   LText: string;
@@ -151,7 +154,10 @@ var
   function IsSetHere(const ACondition: TTSNode): Boolean;
   begin
     if ACondition.IsNull then Exit(False);
-    for var LMatch: TMatch in TRegEx.Matches(FScope.Text(AStep.Routine, ACondition), '[A-Za-z_]\w*') do
+    var LCondition: string:= FScope.Text(AStep.Routine, ACondition);
+    var LObject: string:= AStep.Call.Receiver;
+    if (LObject <> '') and (ContainsText(LCondition, LObject + STATE_ACTIVE) or ContainsText(LCondition, LObject + STATE_CONNECTED)) then Exit(True);
+    for var LMatch: TMatch in TRegEx.Matches(LCondition, '[A-Za-z_]\w*') do
       if TRegEx.IsMatch(LText, '\b' + LMatch.Value + ' ?:=', [roIgnoreCase]) then Exit(True);
     Result:= False;
   end;

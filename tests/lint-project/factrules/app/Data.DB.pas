@@ -6,8 +6,11 @@ interface
 
 type
   TDataSet = class
+  private
+    FActive: Boolean;
   public
     procedure Open;
+    property Active: Boolean read FActive;
     procedure Refresh;
   end;
 

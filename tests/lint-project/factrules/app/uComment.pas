@@ -61,7 +61,7 @@ begin
 end;
 
 { Right: TStore.Post, TStore.Open of the ancestor, TStore.Export of the helper, TStore.Create and TStore.TRow.Name. }
-{ A family of names: TStore.Get*, TStore.LoadXxx, TStore.Method. }
+{ A family of names: TStore.Get*, TStore.LoadXxx, TStore.Method. The interface TStore.IDispatch. }
 { Files: TStore.pas, C:\Work\TStore.Data and TStore.txt. }
 { The library has this one: TPanel.Refresh. TOpen.Anything is not known. TMissing.Run is no class here. }
 { It was TStore.Load before. TStore.Load was removed in version 2. }
@@ -69,6 +69,8 @@ end;
   renamed. }
 { - Added TStore.Undo. }
 // TStore.Undo(1);
+//procedure TStore.Undo(const AName,
+//  ATitle: string);
 procedure TStoreHelper.Export;
 begin
 end;

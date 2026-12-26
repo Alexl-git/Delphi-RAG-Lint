@@ -38,6 +38,7 @@ type
     FScope: TFlowScope;
     FPaths: TCallPaths;
     FNear: TDictionary<Int64, Integer>;
+    FWide: TDictionary<Int64, Integer>;  // as FNear, for LooksLikeIo
     function IsMemoryDataset(ARoutine: TPathRoutine; const ANode: TPathNode): Boolean;
   public
     /// <summary>Counts how many calls each routine is away from input or output.</summary>
@@ -53,6 +54,10 @@ type
     /// <param name="ARoutineId">Symbol id of the routine; 0 is allowed.</param>
     /// <returns>True also for a dataset in memory: a False is the certain answer.</returns>
     function MayReach(ARoutineId: Int64): Boolean;
+    /// <summary>Whether the call, or a routine below it, may be input or output by its name alone.</summary>
+    /// <param name="ACall">Any call.</param>
+    /// <returns>False only when no call on any way looks like input or output.</returns>
+    function MayTouch(const ACall: TPathCall): Boolean;
     /// <summary>The ways from one call to input or output, the shortest first.</summary>
     /// <param name="ARoutine">The routine that calls.</param>
     /// <param name="ANode">The call.</param>
@@ -70,12 +75,6 @@ function IsIoWrite(const ACall: TPathCall): Boolean;
 /// <param name="ACall">A call IsIo accepted.</param>
 /// <returns>`a file`, `the database` or `the network`.</returns>
 function IoWord(const ACall: TPathCall): string;
-
-/// <summary>Whether a call may be input or output by its name alone.</summary>
-/// <param name="ACall">Any call.</param>
-/// <returns>True for a library routine of the list, and for a call the index could not bind whose name starts like Load, Save, Read,
-/// Write, Open, Send or Exec.</returns>
-function LooksLikeIo(const ACall: TPathCall): Boolean;
 
 /// <summary>The way as text: the calls with their lines.</summary>
 /// <param name="APath">A way of TIoReader.WaysFrom.</param>
@@ -110,6 +109,10 @@ const
   DATASET_VERBS: array[0..1] of string = ('db.tdataset.open', 'db.tdataset.refresh');
   DATABASE_CLASSES: array[0..3] of string = ('Query', 'Table', 'StoredProc', 'ADODataSet');
   MEMORY_CLASSES: array[0..4] of string = ('Mem', 'Client', 'Virtual', 'Cache', 'Dummy');
+  { a table without rows in memory reads or writes the database here }
+  ROW_VERBS: array[0..17] of string = ('First', 'Last', 'Next', 'Prior', 'MoveBy', 'FindKey', 'FindNearest', 'GotoKey', 'GotoNearest', 'SetRange',
+    'ApplyRange', 'Locate', 'Lookup', 'Append', 'Insert', 'Edit', 'Post', 'Delete');
+  ROW_CLASSES: array[0..2] of string = ('.TDataSet.', '.TTable.', '.TFDTable.');
   UNBOUND_STARTS: array[0..8] of string = ('Load', 'Save', 'Read', 'Write', 'Open', 'Send', 'Exec', 'Fetch', 'Query');
 
   VERBS: array[0..69] of TIoVerb = (
@@ -214,10 +217,18 @@ begin
   Result:= if LVerb = NOT_FOUND then '' else TARGET_WORDS[VERBS[LVerb].Target];
 end;
 
+{ By its name alone: a routine of the list, a method of TDataSet or TTable that moves, searches or writes, and a call the index could not bind
+  whose name says so or starts like Load, Save, Read, Write, Open, Send or Exec. }
 function LooksLikeIo(const ACall: TPathCall): Boolean;
 begin
   if IsListed(ACall) then Exit(True);
   Result:= False;
+  if MatchText(ACall.Name, ROW_VERBS) then
+  begin
+    if ACall.TargetName = '' then Exit(True);
+    for var LClass: string in ROW_CLASSES do
+      if ContainsText(ACall.TargetName, LClass) then Exit(True);
+  end;
   if ACall.TargetName <> '' then Exit;
   for var LStart: string in UNBOUND_STARTS do
     if StartsText(LStart, ACall.Name) then Exit(True);
@@ -225,10 +236,10 @@ end;
 
 function IoWayText(const APath: TIoPath): string;
 begin
-  Result:= '';
-  for var LStep: TIoStep in APath do Result:= Result + (if Result = '' then '' else ' > ') + LStep.Call.Shown;
+  var LNames: TArray<string>:= nil;
+  for var LStep: TIoStep in APath do LNames:= LNames + [LStep.Call.Shown];
   var LLast: TIoStep:= APath[High(APath)];
-  Result:= Format('%s (%s:%d)', [Result, ExtractFileName(LLast.Routine.Path), LLast.Call.Line]);
+  Result:= Format('%s (%s:%d)', [string.Join(' > ', LNames), ExtractFileName(LLast.Routine.Path), LLast.Call.Line]);
 end;
 
 { ---------- TIoReader ---------- }
@@ -239,10 +250,12 @@ begin
   FScope:= AScope;
   FPaths:= AScope.Paths;
   FNear:= FPaths.Distances(IsListed, MAX_NEAR);
+  FWide:= FPaths.Distances(LooksLikeIo, MAX_NEAR);
 end;
 
 destructor TIoReader.Destroy;
 begin
+  FWide.Free;
   FNear.Free;
   inherited Destroy;
 end;
@@ -250,6 +263,11 @@ end;
 function TIoReader.MayReach(ARoutineId: Int64): Boolean;
 begin
   Result:= FNear.ContainsKey(ARoutineId);
+end;
+
+function TIoReader.MayTouch(const ACall: TPathCall): Boolean;
+begin
+  Result:= LooksLikeIo(ACall) or FWide.ContainsKey(ACall.TargetId);
 end;
 
 { Open or Refresh of a dataset whose rows are not proved to come from a database. }

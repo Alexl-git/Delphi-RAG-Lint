@@ -44,6 +44,8 @@ const
   IO_DEPTH = 4;
   { a routine that only takes a lock is one or two calls away from the region }
   LOCK_DEPTH = 2;
+  { the shared reader of locks adds up what every call takes and gives back; above this many entries the rule stays silent }
+  MAX_ENTRIES = 2000;
   LOCK_WORDS: array[0..8] of string = ('Enter', 'Acquire', 'BeginWrite', 'BeginRead', 'LockList', 'MonitorEnter', 'EnterCriticalSection', 'Lock', 'TryEnter');
   SQL_SPECIAL = 'SELECT id FROM symbols WHERE kind IN (''constructor'', ''destructor'')';
   MSG = '%0:s holds %1:s while it uses %2:s: %3:s. %4:s (%5:s:%6:d) takes %1:s for work in memory and waits until that is done. ' +
@@ -57,7 +59,7 @@ type
     IsShared: Boolean;
   end;
 
-  { luOpen: the routine does not give the lock back, its callers use it; luUnclear: a call under the lock has no known target. }
+  { luOpen: the routine does not give the lock back, its callers use it; luUnclear: a call under the lock may be input or output. }
   TLockUse = (luOpen, luMemory, luUnclear, luIo);
 
   TFoundLock = record
@@ -75,6 +77,9 @@ type
     FSpecial: TDictionary<Int64, Boolean>;                 // constructors and destructors
     FFound: TDictionary<string, TFoundLock>;               // lock | place of the input or output -> the nearest routine
     FOrder: TList<string>;                                 // the keys of FFound as they came
+    FEntries: TDictionary<Int64, Integer>;                 // routine -> how many entries its calls add up to
+    function EntriesOf(ARoutine: TPathRoutine): Integer;
+    function HeldAt(ARoutine: TPathRoutine; const ANode: TPathNode; var AHeld: TArray<THeldLock>; out ACount: Integer): Boolean;
     procedure ReadQuiet(ARoutine: TPathRoutine);
     function UseOf(ARoutine: TPathRoutine; const ATake: TPathNode; ADeclId: Int64): TLockUse;
     function StaysHeld(const APath: TIoPath; const ALock: THeldLock): Boolean;
@@ -102,6 +107,7 @@ begin
   FQuiet:= TObjectDictionary<Int64, TList<TQuietPlace>>.Create([doOwnsValues]);
   FLoud:= TDictionary<Int64, Integer>.Create;
   FSpecial:= TDictionary<Int64, Boolean>.Create;
+  FEntries:= TDictionary<Int64, Integer>.Create;
   FFound:= TDictionary<string, TFoundLock>.Create;
   FOrder:= TList<string>.Create;
   PathQuery(FPaths.Ctx, SQL_SPECIAL, procedure(ARow: TArray<string>) begin FSpecial.AddOrSetValue(StrToInt64(ARow[0]), True); end);
@@ -111,15 +117,47 @@ destructor TLockIoRun.Destroy;
 begin
   FOrder.Free;
   FFound.Free;
+  FEntries.Free;
   FSpecial.Free;
   FLoud.Free;
   FQuiet.Free;
   inherited Destroy;
 end;
 
+{ Takes and releases of the routine and of all it calls, a routine that is called twice counted twice. Never above MAX_ENTRIES + 1. }
+function TLockIoRun.EntriesOf(ARoutine: TPathRoutine): Integer;
+var
+  LPlace: TLockPlace;
+  LTarget: TPathRoutine;
+begin
+  if FEntries.TryGetValue(ARoutine.Id, Result) then Exit;
+  Result:= 0;
+  FEntries.Add(ARoutine.Id, Result);  // a routine that calls itself
+  for var LNode: TPathNode in FPaths.NodesOf(ARoutine) do
+  begin
+    if FLocks.ActAt(ARoutine, LNode, LPlace) <> laNone then Inc(Result)
+    else if FPaths.Find(ARoutine.Calls[LNode.Call].TargetId, LTarget) then Inc(Result, EntriesOf(LTarget));
+    if Result > MAX_ENTRIES then
+    begin
+      Result:= MAX_ENTRIES + 1;
+      Break;
+    end;
+  end;
+  FEntries.AddOrSetValue(ARoutine.Id, Result);
+end;
+
+{ ACount: how many of the first locks are still held. False: too many entries, nothing is known. }
+function TLockIoRun.HeldAt(ARoutine: TPathRoutine; const ANode: TPathNode; var AHeld: TArray<THeldLock>; out ACount: Integer): Boolean;
+begin
+  ACount:= 0;
+  Result:= EntriesOf(ARoutine) <= MAX_ENTRIES;
+  if Result then ACount:= FLocks.HeldAt(ARoutine, ANode, AHeld);
+end;
+
 { luMemory: no call between the take and the release can reach input or output. }
 function TLockIoRun.UseOf(ARoutine: TPathRoutine; const ATake: TPathNode; ADeclId: Int64): TLockUse;
 var
+  LCount: Integer;
   LPlace: TLockPlace;
 begin
   Result:= luOpen;
@@ -128,9 +166,9 @@ begin
     if LNode.Node.StartByte <= ATake.Node.StartByte then Continue;
     if (Result = luOpen) and (FLocks.ActAt(ARoutine, LNode, LPlace) = laGive) and (LPlace.DeclId = ADeclId) then Result:= luMemory;
     var LCall: TPathCall:= ARoutine.Calls[LNode.Call];
-    if not LooksLikeIo(LCall) and not FIo.MayReach(LCall.TargetId) then Continue;
+    if not FIo.MayTouch(LCall) then Continue;
     var LHeld: TArray<THeldLock>:= nil;
-    FLocks.HeldAt(ARoutine, LNode, LHeld);
+    if not HeldAt(ARoutine, LNode, LHeld, LCount) then Exit(luUnclear);
     for var LLock: THeldLock in LHeld do
       if LLock.Place.DeclId = ADeclId then
       begin
@@ -174,12 +212,13 @@ end;
 
 { No routine on the way gives the lock back before the input or output. }
 function TLockIoRun.StaysHeld(const APath: TIoPath; const ALock: THeldLock): Boolean;
+var
+  LCount: Integer;
 begin
   var LHeld: TArray<THeldLock>:= [ALock];
   for var I: Integer:= 1 to High(APath) do
   begin
-    var LCount: Integer:= FLocks.HeldAt(APath[I].Routine, APath[I].Node, LHeld);
-    if LCount = 0 then Exit(False);
+    if not HeldAt(APath[I].Routine, APath[I].Node, LHeld, LCount) or (LCount = 0) then Exit(False);
     SetLength(LHeld, 1);
   end;
   Result:= True;
@@ -242,14 +281,15 @@ begin
 end;
 
 procedure TLockIoRun.ReadRoutine(ARoutine: TPathRoutine);
+var
+  LCount: Integer;
 begin
   for var LNode: TPathNode in FPaths.NodesOf(ARoutine) do
   begin
     var LCall: TPathCall:= ARoutine.Calls[LNode.Call];
     if not FIo.IsIo(ARoutine, LNode) and not FIo.MayReach(LCall.TargetId) then Continue;
     var LHeld: TArray<THeldLock>:= nil;
-    FLocks.HeldAt(ARoutine, LNode, LHeld);
-    if LHeld = nil then Continue;
+    if not HeldAt(ARoutine, LNode, LHeld, LCount) or (LHeld = nil) then Continue;
     for var LPath: TIoPath in FIo.WaysFrom(ARoutine, LNode, IO_DEPTH) do
       for var LLock: THeldLock in LHeld do Report(LPath, LLock);
   end;

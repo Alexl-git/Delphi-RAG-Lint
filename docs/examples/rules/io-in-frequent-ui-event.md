@@ -16,7 +16,7 @@ unit Shop.Status;
 interface
 
 uses
-  System.Classes, Vcl.ExtCtrls, Vcl.Forms;
+  System.SysUtils, System.Classes, Vcl.ExtCtrls, Vcl.Forms;
 
 type
   TStatusForm = class(TForm)
@@ -36,7 +36,7 @@ var
 begin
   Lines := TStringList.Create;
   try
-    Lines.LoadFromFile('status.txt');
+    Lines.LoadFromFile('status.txt', TEncoding.UTF8);
     Caption := Lines.Text;
   finally
     Lines.Free;
@@ -70,7 +70,7 @@ unit Shop.Status;
 interface
 
 uses
-  System.Classes, Vcl.ExtCtrls, Vcl.Forms;
+  System.SysUtils, System.Classes, Vcl.ExtCtrls, Vcl.Forms;
 
 type
   TStatusReader = class(TThread)
@@ -100,7 +100,7 @@ begin
   Lines := TStringList.Create;
   try
     try
-      Lines.LoadFromFile('status.txt');
+      Lines.LoadFromFile('status.txt', TEncoding.UTF8);
       FText := Lines.Text;
     except
       on E: EStreamError do
@@ -144,4 +144,4 @@ end
 
 ## Delphi 5
 
-`strict private` came with Delphi 2005 and `Start` with Delphi 2010. In older versions write `private` and `Resume`.
+`strict private` came with Delphi 2005 and `Start` with Delphi 2010. In older versions write `private` and `Resume`, and call `LoadFromFile` without the encoding, which came with Delphi 2009.
