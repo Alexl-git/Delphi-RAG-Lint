@@ -47,6 +47,7 @@ uses
   System.IOUtils,
   System.SysUtils,
   Winapi.Windows,
+  DRagLint.Core.DirWalk,
   DRagLint.ViewHost.Trace;
 
 const
@@ -136,14 +137,14 @@ begin
   inherited Create;
   FFolder := pBase;
   FLock := INVALID_HANDLE_VALUE;
-  { ForceDirectories is False too when another viewer makes the folder in the same moment }
-  if not ForceDirectories(pBase) and not TDirectory.Exists(pBase) then
+  if not TryCreateFolder(pBase) then
+
     Exit;
   FLock := TryLock(pBase);
   Slot := FIRST_EXTRA;
   while (FLock = INVALID_HANDLE_VALUE) and (Slot <= MAX_SLOTS) do
   begin
-    if ForceDirectories(ExtraFolder(pBase, Slot)) then
+    if TryCreateFolder(ExtraFolder(pBase, Slot)) then
       FLock := TryLock(ExtraFolder(pBase, Slot));
     if FLock <> INVALID_HANDLE_VALUE then
     begin

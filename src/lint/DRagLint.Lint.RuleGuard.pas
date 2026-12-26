@@ -270,7 +270,7 @@ begin
         if Length(GSkips[I].RuleIds) > Before then GSkips[I].Reason:= GSkips[I].Reason + '; ' + AMessage;
         Exit;
       end;
-    var Skip: TRuleSkip;
+    var Skip: TRuleSkip:= Default(TRuleSkip);
     Skip.RuleIds   := Copy(ARules);
     Skip.FilePath  := AFile;
     Skip.Reason    := AMessage;

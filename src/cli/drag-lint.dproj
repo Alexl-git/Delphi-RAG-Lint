@@ -1033,7 +1033,6 @@
         <DCCReference Include="..\lint\DRagLint.Lint.IndexRule.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleFile.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleTrust.pas"/>
-        <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleServed.pas"/>
         <DCCReference Include="..\sql\DRagLint.Sql.StoppableFunctions.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleRun.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiki.pas"/>

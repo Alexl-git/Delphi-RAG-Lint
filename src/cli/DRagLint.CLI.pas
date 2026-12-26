@@ -29,6 +29,7 @@ uses
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.RenewHint
   , DRagLint.CLI.VerbHint
+  , DRagLint.Core.DirWalk { TryCreateFolder }
   , DRagLint.Core.FileTime
   , Winapi.Windows
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
@@ -3096,7 +3097,7 @@ begin
         and this runs while an exception is already in flight. }
       try
         var FatalDir:= TInstalledLayout.LogDir(ExtractFilePath(ParamStr(0)));
-        if (FatalDir <> '') and ForceDirectories(FatalDir) then
+        if (FatalDir <> '') and TryCreateFolder(FatalDir) then
         begin
           TFile.AppendAllText(TPath.Combine(FatalDir, 'drag-lint-fatal.log'),
             Format('%s  cmd=%s  %s: %s'#13#10,

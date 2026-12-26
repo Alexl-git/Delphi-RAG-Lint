@@ -4083,8 +4083,13 @@ begin
 
   Result:= FinalizeAndOutput(
     AArgs, Findings, nil,
-    procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s(%d,%d): %s %s: %s', [AArgs.Target, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('AST findings: %d', [Length(ASurv)])); end
+    procedure(ASurv: TArray<TLintFinding>)
+    begin
+      var Text: string:= '';
+      for var FF: TLintFinding in ASurv do
+        Text:= Text + Format('%s(%d,%d): %s %s: %s', [AArgs.Target, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]) + sLineBreak;
+      EmitFindingsDoc(AArgs, Text + Format('AST findings: %d', [Length(ASurv)]));
+    end
   );
 end; // function
 

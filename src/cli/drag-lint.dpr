@@ -1022,7 +1022,6 @@ uses
   DRagLint.Lint.IndexRule in '..\lint\DRagLint.Lint.IndexRule.pas',
   DRagLint.Lint.IndexRuleFile in '..\lint\DRagLint.Lint.IndexRuleFile.pas',
   DRagLint.Lint.IndexRuleTrust in '..\lint\DRagLint.Lint.IndexRuleTrust.pas',
-  DRagLint.Lint.IndexRuleServed in '..\lint\DRagLint.Lint.IndexRuleServed.pas',
   DRagLint.Sql.StoppableFunctions in '..\sql\DRagLint.Sql.StoppableFunctions.pas',
   DRagLint.Lint.IndexRuleRun in '..\lint\DRagLint.Lint.IndexRuleRun.pas',
   DRagLint.CLI.Wiki in 'DRagLint.CLI.Wiki.pas',

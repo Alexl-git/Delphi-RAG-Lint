@@ -144,10 +144,10 @@ type
       /// also asks for the name of a common table expression.</param>
       /// <returns>False refuses the statement. Here always True; a stricter guard overrides it.</returns>
       function AllowsRead(const ATable, AColumn: string): Boolean; virtual;
+    public
       /// <summary>Is the time of the query used up? SQLite asks between its steps; a function that works long asks itself.</summary>
       /// <returns>True from then on, and TimedOut says so.</returns>
       function Expired: Boolean;
-    public
       /// <summary>Installs both hooks on AConn's native SQLite handle.</summary>
       /// <param name="AConn">A CONNECTED FireDAC SQLite connection. The caller
       /// keeps ownership; the guard only borrows it.</param>
