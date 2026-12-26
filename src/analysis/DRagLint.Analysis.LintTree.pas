@@ -406,6 +406,7 @@ begin
         strict JSON parser (the plugin's, python's, jq's) fails on byte 0.
         MEASURED 2026-09-10: the first baseline written here was rejected by
         json.load. GetBytes adds no preamble. }
+      CreateFolderOf(pPath);
       TFile.WriteAllBytes(pPath, TEncoding.UTF8.GetBytes(Root.ToJSON));
       Result:= True;
     except

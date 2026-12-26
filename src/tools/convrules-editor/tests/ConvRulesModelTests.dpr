@@ -52,6 +52,7 @@ uses
   , ConvRules.ConvertRerun in '..\ConvRules.ConvertRerun.pas'
   , ConvRules.ConvertEncoding in '..\ConvRules.ConvertEncoding.pas'
   , ConvRules.QualifyFix in '..\ConvRules.QualifyFix.pas'
+  , DRagLint.Core.DirWalk in '..\..\..\core\DRagLint.Core.DirWalk.pas'
   , ConvRules.ConvertRequest in '..\ConvRules.ConvertRequest.pas'  // dl:unit ConvRules.ConvertRequest accepted -- the tests read SCOPE_PROJECT_UNSUPPORTED to pin the refusal text of the contract, so the const travels with the unit under test
   , ConvRules.ValidateScope in '..\ConvRules.ValidateScope.pas'
   , ConvRules.EngineProgress in '..\ConvRules.EngineProgress.pas'  // dl:unit ConvRules.EngineProgress accepted -- the tests read ENGINE_OUTCOME_TIMEOUT / ENGINE_OUTCOME_CANCELLED / PROGRESS_INTERVAL_S to pin the exit-code contract, so the consts travel with the unit under test

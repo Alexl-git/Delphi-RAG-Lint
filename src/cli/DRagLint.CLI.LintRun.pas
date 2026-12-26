@@ -183,6 +183,7 @@ function DoLintProject(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.V280.CompilerNeeds,
   DRagLint.CLI.RenewHint
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
@@ -2761,7 +2762,7 @@ function FixPossibleCommand(const AStore: ISymbolStore; const ANaming: TNamingCo
   const ARow: TFixTierRow; const ADb: string): string;
 begin
   Result:= '';
-  if SameText(ARow.Reason, REASON_ARM_EVALUATION) or SameText(ARow.Reason, REASON_RESULT_MAY_DIFFER) then
+  if SameText(ARow.Reason, REASON_ARM_EVALUATION) or MatchText(ARow.Reason, [REASON_RESULT_MAY_DIFFER, REASON_TEXT_MAY_BE_WANTED]) then
     Exit(Format('drag-lint lint "%s" --db "%s" --fix --fix-line %d --fix-rule %s', [AFinding.FilePath, ADb, AFinding.StartLine, AFinding.RuleId]));
   if (AStore = nil) or not IsNamingFixRule(AFinding.RuleId) then Exit;
   for var T: TNamingTarget in DRagLint.Refactor.NamingFix.BuildNamingTargets(AStore, [AFinding], ANaming) do
@@ -3174,6 +3175,7 @@ begin
         { 2.4 DLAUTOFIX24 (owner ruling O1): an IfThen arm that dereferences what the condition guards is a
           possible access violation -- the warning says so at that site }
         if SameText(MF.RuleId, RULE_IFTHEN_BOTH_BRANCHES) then MF.Message:= MF.Message + IfThenGuardNote(MF);
+        MF.Message:= TCompilerNeeds.MessageFor(MF.RuleId, MF.Message); { 2.8 D5FIX28: advice in the words of the target compiler }
         SurvivorList.Add(MF);
       end;
     end;
@@ -3375,10 +3377,10 @@ begin
               TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, PreWhy);
               if (SingleAsk and SameText(PreWhy, REASON_ARM_EVALUATION))
                 { 2.7: --fix-rule naming the rule is the request; without it a batch only lists the row }
-                or (SameText(PreWhy, REASON_RESULT_MAY_DIFFER) and SameText(AArgs.FixRule, F.RuleId)) then
+                or (MatchText(PreWhy, [REASON_RESULT_MAY_DIFFER, REASON_TEXT_MAY_BE_WANTED]) and SameText(AArgs.FixRule, F.RuleId)) then
               begin
                 FixSet:= FixSet + [F];
-                PossibleNote:= POSSIBLE_FIX_NOTE;
+                if not SameText(PreWhy, REASON_TEXT_MAY_BE_WANTED) then PossibleNote:= POSSIBLE_FIX_NOTE;
               end;
             end;
           end;
@@ -3758,6 +3760,7 @@ begin
     finally
       TierEdited.Free;
     end;
+    for var Unsaid: string in UnexplainedLines(TierBook, Targeted) do Writeln(ErrOutput, Unsaid);
     if Length(DeferredOwners) - Superseded > 0 then
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) deferred -- their edits overlap an earlier fix in this pass; ' +
         'run --fix again to apply them.', [Length(DeferredOwners) - Superseded]));
@@ -3898,7 +3901,7 @@ begin
             MarkNoticeRow(UnreadRow);
             JArr.AddElement(UnreadRow);
           end;
-          Writeln(JsonDocText(JArr));
+          EmitFindingsDoc(AArgs, JsonDocText(JArr)); { 2.8: --output holds for the fix report too }
         finally
           JArr.Free;
         end; // try
@@ -6841,7 +6844,9 @@ begin
     Listed:= Listed + [Trim(Id)];
   var RepoFile: string:= if AProject = '' then '' else LocateFieldRepository(AProject, AArgs.RepoPath);
   var NoRepo: Boolean:= (AProject <> '') and ((RepoFile = '') or not TFile.Exists(RepoFile));
-  Result.Reason:= if AProject = '' then
+  Result.Reason:= if (AProject = '') and (AArgs.ProjectPath <> '') then
+      ExtractFileName(AArgs.ProjectPath) + ' has no .dproj beside it, and these rules read the project settings there'
+    else if AProject = '' then
       'no project resolves for this index (no --project, no manifest section, not in a _D-RAG folder, no program ' +
       'file recorded); pass --project <file.dproj>'
     else Format('no field repository is readable for the project %s', [ExtractFileName(AProject)]);

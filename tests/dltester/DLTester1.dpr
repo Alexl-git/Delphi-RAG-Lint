@@ -1076,6 +1076,7 @@ uses
   DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
   DLT.Area.V280ctorcall28 in 'areas\v280ctorcall28\DLT.Area.V280ctorcall28.pas',
   DLT.V280ctorcall28.CallSites in 'areas\v280ctorcall28\DLT.V280ctorcall28.CallSites.pas',
+  DLT.V280ctorcall28.Readers in 'areas\v280ctorcall28\DLT.V280ctorcall28.Readers.pas',
   DLT.Area.V270flow28 in 'areas\v270flow28\DLT.Area.V270flow28.pas',
   DLT.V270flow28.Flow in 'areas\v270flow28\DLT.V270flow28.Flow.pas',
   DLT.Area.V280flow28 in 'areas\v280flow28\DLT.Area.V280flow28.pas',
@@ -1346,8 +1347,16 @@ uses
   FeatureGen.RuleExamples in '..\..\src\tools\featuregen\FeatureGen.RuleExamples.pas',
   DLT.Area.V280examples28 in 'areas\v280examples28\DLT.Area.V280examples28.pas',
   DLT.V280examples28.Pairs in 'areas\v280examples28\DLT.V280examples28.Pairs.pas',
+  PipeMod.Paradox.ShortDir in '..\..\src\tools\data-modules\paradox\PipeMod.Paradox.ShortDir.pas',
+  DLT.Area.V280d5fix28 in 'areas\v280d5fix28\DLT.Area.V280d5fix28.pas',
+  DLT.V280d5fix28.DprOnly in 'areas\v280d5fix28\DLT.V280d5fix28.DprOnly.pas',
+  DLT.V280d5fix28.OldAdvice in 'areas\v280d5fix28\DLT.V280d5fix28.OldAdvice.pas',
   DLT.Area.V280inbox28 in 'areas\v280inbox28\DLT.Area.V280inbox28.pas',
   DLT.V280inbox28.StarDirectives in 'areas\v280inbox28\DLT.V280inbox28.StarDirectives.pas',
+  DLT.V280inbox28.CommentBlock in 'areas\v280inbox28\DLT.V280inbox28.CommentBlock.pas',
+  DLT.V280inbox28.GroupUsages in 'areas\v280inbox28\DLT.V280inbox28.GroupUsages.pas',
+  DLT.V280inbox28.ToolsMenu in 'areas\v280inbox28\DLT.V280inbox28.ToolsMenu.pas',
+  DLT.V280inbox28.Points in 'areas\v280inbox28\DLT.V280inbox28.Points.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
@@ -1369,7 +1378,10 @@ uses
   DLT.V280FontRepl28.Console in 'areas\v280fontrepl28\DLT.V280FontRepl28.Console.pas',
   DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas',
   DLT.V280FontLic28.Rules in 'areas\v280fontlic28\DLT.V280FontLic28.Rules.pas',
-  DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas';
+  DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas',
+  DLT.V280purity28.Sources in 'areas\v280purity28\DLT.V280purity28.Sources.pas',
+  DLT.V280purity28.Hostile in 'areas\v280purity28\DLT.V280purity28.Hostile.pas',
+  DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas';
 
 const
   EXIT_FAILED = 1;
@@ -1428,6 +1440,8 @@ begin
   try
     TDLTemp.BeginRun;
     RedirectPluginLogs(GetEnvironmentVariable(DLT_PLUGIN_LOG_ENV));
+    { the plugin units log their own end after the root is gone; a folder below a file cannot be made, so it stays gone }
+    TDLTemp.AfterEnd:= procedure begin RedirectPluginLogs(ParamStr(0) + '\none'); end;
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }

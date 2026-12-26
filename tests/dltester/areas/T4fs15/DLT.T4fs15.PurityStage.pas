@@ -60,7 +60,7 @@ const
     'field setter = s',
     'D12. free function assigning its own name: proven',
     'D12. method assigning its own name: proven',
-    'D12. nested routine assigning the OUTER function''s name: proven',
+    'D12. nested routine assigning the OUTER function''s name: o',
     'D12. the outer function, judged through Fill: proven',
     'D12-control. own-name write plus a global write: g, witness names GLast',
     '8. mutually recursive pair with no effect: both proven',
@@ -227,8 +227,9 @@ begin
   C((V.Ef = 1) and Eq(V.Es, ''), V.Es + ' | ' + V.Ew);
   V:= Verdict('uSelfName.TCmp.IsBig');
   C((V.Ef = 1) and Eq(V.Es, ''), V.Es + ' | ' + V.Ew);
+  { 2.8: the write leaves Fill (it is the outer function's result), though not OuterResult }
   V:= Verdict('uSelfName.OuterResult.Fill');
-  C((V.Ef = 1) and Eq(V.Es, ''), V.Es + ' | ' + V.Ew);
+  C((V.Ef = 0) and Eq(V.Es, 'o'), V.Es + ' | ' + V.Ew);
   V:= Verdict('uSelfName.OuterResult');
   C((V.Ef = 1) and Eq(V.Es, ''), V.Es + ' | ' + V.Ew);
   V:= Verdict('uSelfName.WritesGlobalToo');
