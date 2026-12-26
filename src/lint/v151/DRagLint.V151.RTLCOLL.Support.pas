@@ -992,7 +992,9 @@ begin
   begin
     var Re1: TRegEx:= TRegEx.Create('(?<![:<>=!])(=|<>)\s*(?:(?:System\s*\.\s*)?Variants\s*\.\s*)?Null\b(?!\s*\.)', [roIgnoreCase]);
     for var M: TMatch in Re1.Matches(AMasked) do
-      Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
+      { 2.9: P^ = NULL compares a character with a constant of that name }
+      if not TrimRight(Copy(AMasked, 1, M.Index - 1)).EndsWith('^') then
+        Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
     var Re2: TRegEx:= TRegEx.Create('(?<![\w.])Null\s*(=|<>)(?![=])', [roIgnoreCase]);
     for var M: TMatch in Re2.Matches(AMasked) do
       if not DeclaresNull(AMasked, M.Index) then Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
@@ -1014,6 +1016,8 @@ begin
     if not ContainsText(Body, 'HKEY_LOCAL_MACHINE') then Continue;
     // TRegistry objects rooted at HKLM
     var ReRoot: TRegEx:= TRegEx.Create('(?<![\w.])((?:' + IDENT + '\s*\.\s*)?)RootKey\s*:=\s*(?:\w+\s*\.\s*)*HKEY_LOCAL_MACHINE\b', [roIgnoreCase]);
+    var ReadKey: TRegEx:= TRegEx.Create('\bKEY_(?:READ|QUERY_VALUE)\b');
+    var WriteKey: TRegEx:= TRegEx.Create('\bKEY_(?:WRITE|SET_VALUE|CREATE_SUB_KEY|ALL_ACCESS)\b');
     for var M: TMatch in ReRoot.Matches(Body) do
     begin
       var Obj: string:= TRegEx.Replace(M.Groups[1].Value, '\s*\.\s*$', '');
@@ -1024,6 +1028,10 @@ begin
       { 2.8 PREC28-B: the object is rooted somewhere else before it writes }
       var Again: TMatch:= TRegEx.Create(Pfx + 'RootKey\s*:=', [roIgnoreCase]).Match(Body, M.Index - 1 + M.Length);
       if Again.Success and (Again.Index < W.Index) then Continue;
+      { 2.9: opened for reading only, so CanCreate = True creates nothing; the call fails where the key is missing }
+      var Made: TMatch:= TRegEx.Create('^[\s\S]*\b' + Esc(Obj) + '\s*:=\s*TRegistry\s*\.\s*Create\b([^;]*);', [roIgnoreCase]).Match(Copy(Body, 1, M.Index - 1));
+      if ContainsText(W.Value, 'OpenKey') and Made.Success and ReadKey.IsMatch(Made.Groups[1].Value) and
+        not WriteKey.IsMatch(Made.Groups[1].Value) then Continue;
       var Off: Integer:= R.First + W.Index - 1;
       Result:= Result + [Hit(RULE_REG_HKLM, Off, W.Length,
         'Write below HKEY_LOCAL_MACHINE: it needs administrator rights and fails (or is virtualised) for a normal user -- write below HKEY_CURRENT_USER, or keep this in an installer / elevated helper')];

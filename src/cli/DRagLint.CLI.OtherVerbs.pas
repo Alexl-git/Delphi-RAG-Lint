@@ -731,6 +731,15 @@ begin
   end;
 end; // function
 
+{ The first indexed file with the leaf name of pFile, '' when there is none or when pFile itself is indexed. }
+function NamesakeOf(const pStore: ISymbolStore; const pFile: string): string;
+begin
+  Result:= '';
+  if pStore.FindFileIdByPath(ExpandFileName(pFile)) >= 0 then Exit; { indexed: a file without symbols }
+  for var Stamp: TFileStamp in pStore.GetAllFileStamps do
+    if SameText(ExtractFileName(Stamp.Path), ExtractFileName(pFile)) then Exit(Stamp.Path);
+end;
+
 function DoOutline(const AArgs: TArgs): Integer;
 var
   Store: ISymbolStore   ;
@@ -800,7 +809,9 @@ begin
       if SameText(ExpandFileName(HeldPath), ExpandFileName(AArgs.InFile)) then Break;
       if NamesakePath = '' then NamesakePath:= HeldPath;
       Syms:= nil;
-    end;
+    end
+    { 2.9: a namesake with other text is not offered by FindSymbolsByFile any more, so it is looked up here }
+    else if NamesakePath = '' then NamesakePath:= NamesakeOf(Store, AArgs.InFile);
     Store:= nil;
   end;
 

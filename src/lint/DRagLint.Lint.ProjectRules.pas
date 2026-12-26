@@ -2581,6 +2581,13 @@ var
     Result:= False;
   end;
 
+  { 2.9: True when the form file writes the control with the word inherited: the ancestor form declares it and masks it. }
+  function InheritedControl(const AForm: string; ALine: Integer): Boolean;
+  begin
+    var LLines: TArray<string>:= ReadSourceFileLines(AForm);
+    Result:= InRange(ALine, 1, Length(LLines)) and StartsText('inherited ', TrimLeft(LLines[ALine - 1]));
+  end;
+
   function NameLooksLikePassword(const AName: string): Boolean;
   begin
     Result:= ContainsText(AName, 'pass') or ContainsText(AName, 'pwd');
@@ -2626,7 +2633,7 @@ begin
         TypeLits.AddOrSetValue(Lit.StartLine, Lit);
       for Pair in Cand do
       begin
-        if Masked.ContainsKey(Pair.Key) then Continue;
+        if Masked.ContainsKey(Pair.Key) or InheritedControl(Path, Pair.Value.StartLine) then Continue;
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId   := 'dfm-password-edit-unmasked';
         F.Severity := 'info';

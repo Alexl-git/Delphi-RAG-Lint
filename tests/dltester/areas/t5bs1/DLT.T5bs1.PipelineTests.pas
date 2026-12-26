@@ -97,11 +97,16 @@ begin
     FRec.Add(IDS[4], EcErr = 0, IntToStr(EcErr));
     FRec.Add(IDS[5], EcWarn = 1, IntToStr(EcWarn));
     FRec.Add(IDS[6], EcNone = 0, IntToStr(EcNone));
-    Fx.Put('pipeline_sev.json', '{ "severity": { "used-before-assignment": "error" } }');
+    { the fixture reads a local that is written on one path only: maybe-used-before-assignment, which is off by default. The settings
+      are the subject here, so they name that rule themselves. }
+    TDLProcess.PlainDefaults:= True;
+    Fx.Put('pipeline_sev.json', '{ "enabled": ["maybe-used-before-assignment"], "severity": { "maybe-used-before-assignment": "error" } }');
     FRec.Add(IDS[7], Go(Fx, ['lint', Fixture, '--config', Fx.P('pipeline_sev.json'), '--fail-on', 'error']).ExitCode = 1);
-    Fx.Put('pipeline_dis.json', '{ "disabled": ["used-before-assignment"] }');
-    var All: string:= Go(Fx, ['lint', Fixture]).StdOut;
+    Fx.Put('pipeline_on.json', '{ "enabled": ["maybe-used-before-assignment"] }');
+    Fx.Put('pipeline_dis.json', '{ "enabled": ["maybe-used-before-assignment"], "disabled": ["maybe-used-before-assignment"] }');
+    var All: string:= Go(Fx, ['lint', Fixture, '--config', Fx.P('pipeline_on.json')]).StdOut;
     var Dis: string:= Go(Fx, ['lint', Fixture, '--config', Fx.P('pipeline_dis.json')]).StdOut;
+    TDLProcess.PlainDefaults:= False;
     FRec.Add(IDS[8], (FindingCount(All) >= 0) and (FindingCount(Dis) >= 0));
     FRec.Add(IDS[9], not Dis.Contains('used-before-assignment'));
     FRec.Add(IDS[10], All.Contains('used-before-assignment'));
@@ -122,6 +127,7 @@ begin
     var Txt: string:= Go(Fx, ['lint-all', '--db', Db, '--output', Fx.P('json\lint-report.txt')]).Both;
     FRec.Add(IDS[16], Txt.Contains('lint-all: scanning'));
   finally
+    TDLProcess.PlainDefaults:= False;
     Fx.Free;
   end;
 end;

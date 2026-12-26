@@ -37,6 +37,7 @@ uses
   System.JSON,
   System.Classes,
   System.RegularExpressions,
+  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4f.Common,
   DLT.T4fs1.Common;
@@ -122,6 +123,7 @@ begin
     Fx.Put('src\FxParity.pas', Body);
     Fx.Put('nomarker\FxParity.pas', TRegEx.Replace(Body, ' // dl:ok[^'#13']*', ''));
     TT4s1.Idx(Fx, Fx.P('src'), '');
+    TDLProcess.PlainDefaults:= True;  { the language server runs with the defaults, so the other view does too }
     Ide:= IdeKeys(Fx, Fx.P('src\FxParity.pas'));
     Full:= LspKeys(Fx, Fx.P('src\FxParity.pas'), ['--full-rules']);
     Plain:= LspKeys(Fx, Fx.P('src\FxParity.pas'), []);
@@ -136,6 +138,7 @@ begin
     FRec.Add('subset: plain lsp adds nothing of its own', OnlyIn(Plain, Ide) = '', OnlyIn(Plain, Ide));
   finally
     SetEnvironmentVariable('DRAGLINT_CONTEXT_DEFAULTS', nil);
+    TDLProcess.PlainDefaults:= False;
     Ide.Free;
     Full.Free;
     Plain.Free;

@@ -1084,27 +1084,27 @@ end;
 
 ## string-index-base
 
-String positions are 1-based: Copy/Delete/Insert with index 0 starts before the first character, and Pos never returns -1 (it returns 0 for not found), so a comparison with -1 is always the same answer. Use 1 as the first index and compare Pos with 0.
+String positions are 1-based: Delete with index 0 deletes nothing, and Pos never returns -1 (it returns 0 for not found), so a comparison with -1 is always the same answer. Use 1 as the first index and compare Pos with 0.
 
-String positions start at 1. Copy with index 0 is corrected silently, and Delete or Insert with index 0 then does something else than intended.
+String positions start at 1. Delete with index 0 deletes nothing at all, so the first characters stay where they are.
 
 Default: ON, warning.
 
 **Wrong**
 
 ```pascal
-function Prefix(const ACode: string): string;
+procedure DropPrefix(var ACode: string);
 begin
-  Result := Copy(ACode, 0, 3);
+  Delete(ACode, 0, 3);
 end;
 ```
 
 **Right**
 
 ```pascal
-function Prefix(const ACode: string): string;
+procedure DropPrefix(var ACode: string);
 begin
-  Result := Copy(ACode, 1, 3);
+  Delete(ACode, 1, 3);
 end;
 ```
 

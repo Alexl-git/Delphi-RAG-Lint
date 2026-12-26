@@ -155,8 +155,8 @@ begin
     var LspTxt: string:= Source('src\lsp\DRagLint.LSP.Completion.pas');
     FRec.Add(ID_ST1, TS2.Rx(CatTxt, 'BUILTIN_RULES_OFF_BY_DEFAULT_CORE\s*:\s*TArray<string>\s*=') and
       TS2.Rx(CatTxt, 'function BUILTIN_RULES_OFF_BY_DEFAULT\s*:\s*TArray<string>;') and
-      TS2.Rx(CatTxt, 'Result\s*:=\s*BUILTIN_RULES_OFF_BY_DEFAULT_CORE\s*\+\s*GProviderOff\s*;'),
-      'src\lint\DRagLint.Lint.RuleCatalog.pas (const _CORE + function returning _CORE + GProviderOff)');
+      TS2.Rx(CatTxt, 'Result\s*:=\s*BUILTIN_RULES_OFF_BY_DEFAULT_CORE\s*\+\s*GProviderOff\s*\+\s*IndexOff\s*;'),
+      'src\lint\DRagLint.Lint.RuleCatalog.pas (const _CORE + function returning _CORE + GProviderOff + IndexOff)');
     FRec.Add(ID_ST2, TS2.Rx(LspTxt, 'BUILTIN_RULES_OFF_BY_DEFAULT'), FirstLine(LspTxt, 'BUILTIN_RULES_OFF_BY_DEFAULT'));
     FRec.Add(ID_ST3, TS2.Rx(CliTxt, 'BUILTIN_RULES_OFF_BY_DEFAULT'), FirstLine(CliTxt, 'BUILTIN_RULES_OFF_BY_DEFAULT'));
     var Appends: string:= '';

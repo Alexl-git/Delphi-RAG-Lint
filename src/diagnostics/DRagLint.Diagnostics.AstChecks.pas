@@ -3368,6 +3368,16 @@ begin
   FillChar(GTaEntered, SizeOf(GTaEntered), 0);
 end;
 
+{ 2.9: Integer(P2) - Integer(P1), the distance of two addresses: the low halves give it right for less than 2 GB. }
+function IsCastDifference(const ACast: TTSNode): Boolean;
+begin
+  var Up: TTSNode:= ACast.Parent;
+  Result:= (not Up.IsNull) and (Up.NodeType = 'exprBinary') and (Up.ChildByField('operator').NodeType = 'kSub')
+    and (Up.ChildByField('lhs').NodeType = 'exprCall') and (Up.ChildByField('rhs').NodeType = 'exprCall')
+    and (Up.ChildByField('lhs').ChildByField('entity').NodeType = 'identifier')
+    and (Up.ChildByField('rhs').ChildByField('entity').NodeType = 'identifier');
+end;
+
 { 2.8 PREC28-B: Cardinal(P) mod 16 asks for the alignment: the low half answers it on every platform. }
 function OnlyLowBitsUsed(const ACast: TTSNode): Boolean;
 begin
@@ -4522,7 +4532,8 @@ var
           begin
             A0:= Args.NamedChild(0);
             if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))  // dl:ok boolean-expression-complexity@24a7 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
-               and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) and not UnderGuard(N, NodeStr(A0)) then
+               and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) and not UnderGuard(N, NodeStr(A0))
+               and not IsCastDifference(N) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
@@ -5387,6 +5398,9 @@ var
     Result:= AInTry and NilAssignFollows(Integer(AFree.EndByte), AVar);
     Result:= Result or (AInBranch and Handed.ContainsKey(AVar));
     Result:= Result or OnlySeparators(AConstructedEnd, Integer(AFree.StartByte));
+    { 2.9: only a test that the object is there, which raises when it is not }
+    Result:= Result or TRegEx.IsMatch(SrcSpan(AConstructedEnd, Integer(AFree.StartByte)),
+      '^[\s;]*if\s+(?:not\s+Assigned\s*\(\s*(\w+)\s*\)|(\w+)\s*=\s*nil)\s+then\s+raise\b[^;]*;\s*$', [roIgnoreCase]);
   end;
 
   { SLZ-RULE1: every local the routine passes as a call argument (FreeAndNil /
@@ -5622,6 +5636,8 @@ begin
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
+  { 2.9: a test that raises has failed and its process ends soon: what it did not free costs nothing }
+  if TRegEx.IsMatch(SrcSpan(0, Length(Src)), '\buses\b[^;]*\b(?:DUnitX\.)?TestFramework\b', [roIgnoreCase]) then Exit;
   Findings:= TList<TLintFinding>.Create;
   try
 
@@ -10497,6 +10513,8 @@ var
     Result:= TEncoding.UTF8.GetString(Src, S, L);
   end;
 
+  function BadSpec(const ALit: string): string; forward;
+
   { Ordered conversion chars (lowercased) in a Format literal, excluding %% escapes. }
   { Conversion chars (lowercased) in a Format literal, excluding %% escapes. Sets
     AComplex when the format uses an argument index (%N:) or a *-width/precision,
@@ -10513,7 +10531,8 @@ var
     Body:= ALit;
     if (Length(Body) >= 2) and (Body[1] = '''') then Body:= Copy(Body, 2, Length(Body) - 2);
     Body:= StringReplace(Body, '%%', '', [rfReplaceAll]);
-    if TRegEx.IsMatch(Body, '%\d+\s*:') then AComplex:= True; { %N: argument index }
+    if TRegEx.IsMatch(Body, '%\d*\s*:') then AComplex:= True; { %N: argument index; %: is index 0 }
+    if BadSpec(ALit) <> '' then AComplex:= True; { what follows a malformed specifier pairs with no known argument }
     Kinds:= TList<Char>.Create;
     try
       for M in TRegEx.Matches(Body, '%[-+ 0#]*(\d+|\*)?(\.(\d+|\*)?)?([a-zA-Z])') do
@@ -10560,7 +10579,7 @@ var
         Continue;
       end;
       while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J);
-      if (J > I + 1) and (J <= Length(Body)) and (Body[J] = ':') then Inc(J) else J:= I + 1; { %N: argument index }
+      if (J <= Length(Body)) and (Body[J] = ':') then Inc(J) else J:= I + 1; { %N: argument index; %: is index 0 }
       if (J <= Length(Body)) and (Body[J] = '-') then Inc(J);
       if (J <= Length(Body)) and (Body[J] = '*') then Inc(J)
       else while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J);
@@ -10604,7 +10623,7 @@ var
     F:= Default(TLintFinding);
     F.RuleId  := 'format-specifier-invalid';
     F.Severity:= 'error';
-    F.Message := Format('Format string has an invalid specifier "%s" -- Format raises EConvertError at run time.', [Bad]);
+    F.Message := Format('Format string has an invalid specifier "%s" -- Format raises EConvertError or ends the text there.', [Bad]);
     F.FilePath:= AFile;
     F.StartLine:= Integer(P.Row   ) + 1;
     F.StartCol := TAstParseCache.CharCol(AFile, P);
