@@ -262,6 +262,11 @@ function IsDatasetHome(const pTableName: string): Boolean;
 /// </remarks>
 function DatasetHomeName(const pFormName, pDataset: string): string;
 
+/// <summary>Stored event code with its strings, comments and directives blanked out.</summary>
+/// <param name="pBody">Pascal code; `{{FIELD}}` macros stay as they are.</param>
+/// <returns>Text of the same length, so an offset in it is an offset in pBody.</returns>
+function BlankStringsAndComments(const pBody: string): string;
+
 /// <summary>Finds every `{{FIELD}}` macro of a calc body (grammar of spec 4.3); one in a string or a comment is text.</summary>
 /// <param name="pBody">The CALC_BODY text; '' or Pascal text without macros gives an empty array.</param>
 /// <returns>The macros in order of appearance.</returns>
