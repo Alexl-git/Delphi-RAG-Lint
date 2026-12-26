@@ -49,7 +49,7 @@ begin
         Next:= Pair;
       end;
     if Next = nil then Exit;
-    pName:= pName + (if pName = '' then '' else '.') + Next.JsonString.Value; // dl:ok concat-in-loop -- one step per level of the document
+    pName:= pName + (if pName = '' then '' else '.') + Next.JsonString.Value; // dl:ok concat-in-loop@6323 -- one step per level of the document
     pFrom:= Next.JsonValue;
   end;
 end;
@@ -79,7 +79,7 @@ begin
           Last.Free;
         end;
       end;
-      pNote:= pNote + Format('%s%s: %d of %d', [if pNote = '' then '' else ', ', Name, List.Count, Before]); // dl:ok concat-in-loop -- one step per shortened list
+      pNote:= pNote + Format('%s%s: %d of %d', [if pNote = '' then '' else ', ', Name, List.Count, Before]); // dl:ok concat-in-loop@f7f3 -- one step per shortened list
       Result:= Doc.ToJSON;
     end;
   finally

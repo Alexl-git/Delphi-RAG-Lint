@@ -6325,7 +6325,7 @@ begin
     var Text: string:= string.Join(#10, LeafDeclLines(pStem, Bodies));
     if pSect <> scIntf then Text:= '';
     for var R: TLineRange in Bodies do
-      Text:= Text + #10 + string.Join(#10, SliceLines(GetFile(FidOfStem(pStem)).Lines, R)); // dl:ok concat-in-loop -- the bodies of one leaf, a handful
+      Text:= Text + #10 + string.Join(#10, SliceLines(GetFile(FidOfStem(pStem)).Lines, R)); // dl:ok concat-in-loop@479f -- the bodies of one leaf, a handful
     if TRegEx.IsMatch(Text, INCLUDE_DIRECTIVE, [roIgnoreCase]) then Exit;
     Result:= TDictionary<string, Boolean>.Create;
     for var M: TMatch in TRegEx.Matches(Text, '[A-Za-z_]\w*') do Result.AddOrSetValue(LowerCase(M.Value), True);
