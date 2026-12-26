@@ -14,14 +14,14 @@ uses
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
-  DRagLint.Console.RuleDraft;
+  DRagLint.Console.RuleDraft;  // dl:ok uses-global-census@ec79 -- REVIEWED 2026-12-25 QRULE29-B: the ending of a rule file belongs to the unit that writes its text
 
 type
   /// <summary>Asks the engine; the handler gets the exit code and the output on the main thread.</summary>
   TDLAskEngine = reference to procedure(const pArgs: string; const pOnAnswer: TProc<Integer, string>);
 
   /// <summary>The panel that fills the tab sheet.</summary>
-  TDLRuleTab = class(TPanel)
+  TDLRuleTab = class(TPanel)  // dl:ok god-class@2cf1, high-response@2cf1 -- REVIEWED 2026-12-25 QRULE29-B: one tab; its fields are its controls, its calls build and fill them
   strict private
     FAsk: TDLAskEngine;
     FEngine: string;
@@ -29,7 +29,6 @@ type
     FDraftFolder: string;
     FSaved: string;       { the file this window has saved last: only that one is overwritten }
     FTry: Integer;        { counts the tries; an old answer is dropped }
-    FRules: TDLProjectRules;
     FRows: TArray<TDLRuleRow>;
     FId: TEdit;
     FTitle: TEdit;
@@ -41,7 +40,6 @@ type
     FState: TStaticText;
     FAllowBar: TPanel;
     FAllowText: TStaticText;
-    FAllowButton: TButton;
     FSchema: TTreeView;
     FSql: TMemo;
     FList: TListView;
@@ -221,12 +219,12 @@ begin
   FAllowBar.Top := ScaleValue(FIELDS_H);
   FAllowBar.Align := alTop;
   FAllowBar.Height := ScaleValue(ALLOW_H);
-  FAllowButton := TButton.Create(Self);
-  FAllowButton.Name := 'btnRuleAllow';
-  FAllowButton.Parent := FAllowBar;
-  FAllowButton.Caption := 'Allow these rules';
-  FAllowButton.OnClick := AllowClick;
-  FAllowButton.SetBounds(ScaleValue(GAP), 0, ScaleValue(ALLOW_W), ScaleValue(ROW_H));
+  var Allow: TButton := TButton.Create(Self);
+  Allow.Name := 'btnRuleAllow';
+  Allow.Parent := FAllowBar;
+  Allow.Caption := 'Allow these rules';
+  Allow.OnClick := AllowClick;
+  Allow.SetBounds(ScaleValue(GAP), 0, ScaleValue(ALLOW_W), ScaleValue(ROW_H));
   FAllowText := TStaticText.Create(Self);
   FAllowText.Name := 'lblRuleAllow';
   FAllowText.Parent := FAllowBar;
@@ -356,7 +354,6 @@ end;
 
 procedure TDLRuleTab.ShowRules(const pRules: TDLProjectRules);
 begin
-  FRules := pRules;
   FAllowText.Caption := Format('%d rule(s) came with this project and do not run on this machine until you allow them: %s',
     [Length(pRules.Names), string.Join(', ', pRules.Names)]);
   FAllowText.Hint := pRules.Folder;
@@ -453,9 +450,9 @@ begin
     FState.Caption := 'Not saved: the project has a rule with this id already. Choose another id.';
     Exit;
   end;
-  var IsFirst: Boolean := not TDirectory.Exists(Folder) or (TDirectory.GetFiles(Folder, '*' + RULE_FILE_EXT) = nil);
+  var IsFirst: Boolean := not TDirectory.Exists(Folder) or (TDirectory.GetFiles(Folder, '*' + RULE_FILE_EXT) = nil);  // dl:ok taint-path-traversal@257a -- REVIEWED 2026-12-25 QRULE29-B: the folder beside the index the user has opened
   try
-    TDirectory.CreateDirectory(Folder);
+    TDirectory.CreateDirectory(Folder);  // dl:ok taint-path-traversal@ce70 -- REVIEWED 2026-12-25 QRULE29-B: the folder beside the index the user has opened
     WriteFileAtomic(FileName, TEncoding.UTF8.GetBytes(pDraft.ToJson));
   except
     on E: Exception do
