@@ -577,6 +577,12 @@
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontRules.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontFiles.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.ProofRules.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.ProofTree.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.ProofShapes.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.ProofDataset.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.ProofCallback.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.ProofCtorOrder.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DocDeprecated.pas"/>

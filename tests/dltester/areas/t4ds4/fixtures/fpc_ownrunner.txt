@@ -332,3 +332,9 @@ override-changes-default-param	tests\dltester\areas\v270newrulea\DLT.V270newrule
 start-value-lost-in-trygetvalue	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 rtl-result-discarded	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 dfm-tab-order-not-visual	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
+dataset-loop-without-disablecontrols	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+exception-escapes-native-callback	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+function-body-omits-result-type	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+local-string-set-empty-at-start	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+local-used-only-in-nested-routine	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+override-reads-field-set-later	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
