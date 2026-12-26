@@ -1453,7 +1453,9 @@
 # 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: ManifestWrite keeps the BOM state of a manifest, Reconcile the bytes of a project file; no parse, no emitted row changes.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: the call resolver compares child names in place (speed); edges and references of RTL + VCL are the same as before.
-2.9.0|8bf98de29d0c64bae9ed3855e43d98d13586b9a4d3f42827dfbe886ca4664ad5
+2.9.0|e55bb8c5fbdb0fa417273785b45872a14de55405d74e2d97944397cbb91549d5
+#   2026-12-26 (same unreleased 2.9.0, no bump): FillChar(Result) of records with strings is Default(T); the values are the same, the old strings are released.
+# superseded: 2.9.0|8bf98de29d0c64bae9ed3855e43d98d13586b9a4d3f42827dfbe886ca4664ad5
 # superseded: 2.9.0|ce741554630bbfdf0f5acb222d1f88f4bd8326efd4bcd260ceed02db79bf0ec3
 # superseded: 2.4.0|ffcd6f9056ec46037b2a33c31b9fa1afe335abfd4bb85edbf6f8c4d05bede80d
 #   2026-12-23 2.4.0 -> 2.5.0 (INT25, ONE bump for the 2.5 lanes): MISSINGDOCALIAS25, CLASSCONSTVIS25, THREADVARFLAG25, LIBNONUNIT25, DOFDEFINES26, DOFFINGERPRINT25; the 2.5 resolver group rides the same re-parse.

@@ -2680,7 +2680,7 @@ begin
   if HasBest then Result:= Best
   else
   begin
-    FillChar(Result, SizeOf(Result), 0);
+    Result:= Default(TDocCommentRegion);
     Result.Kind:= TDocCommentKind(-1);
   end;
 end; // function

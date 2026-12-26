@@ -42,13 +42,15 @@ implementation
 
 uses
   Winapi.Windows
+  , DRagLint.Core.Encoding
   ;
 
 procedure TLspStderrDrainer.Deliver(ALine: TList<Byte>);
 var
   Text: string;
 begin
-  Text:= TEncoding.UTF8.GetString(ALine.ToArray).TrimRight;
+  { a message of Windows or of a compiler may be ANSI text: a strict decoder would raise and end the drain }
+  Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(ALine.ToArray)).TrimRight;
   ALine.Clear;
   if (Text = '') or Terminated then Exit;
   try

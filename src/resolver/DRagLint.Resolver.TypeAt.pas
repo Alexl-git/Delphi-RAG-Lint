@@ -962,7 +962,7 @@ begin
     Result:= AStore.FindChildSymbolByName(Anc[I].SymbolId, AMember);
     if Result.Id > 0 then Exit;
   end;
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TSymbol);
 end;
 
 function FindGenericBaseAnywhere(const AStores: TArray<ISymbolStore>; const ABaseName: string; AArity: Integer; out AStore: ISymbolStore): TSymbol;
@@ -1613,7 +1613,7 @@ var
   end;
 
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TTypeAtResult);
   Result.FileName        := AFile;
   Result.Line            := ALine;
   Result.Col             := ACol;
@@ -1954,7 +1954,7 @@ var
   GenStore: ISymbolStore  ;
   BaseSym : TSymbol       ;
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TSymbol);
   AStore:= nil;
   if Length(AStores) = 0 then Exit;
 

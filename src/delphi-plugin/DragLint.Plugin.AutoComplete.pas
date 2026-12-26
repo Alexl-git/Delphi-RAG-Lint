@@ -59,7 +59,7 @@ type
     private
       FTimer: TTimer  ;
       FDirty: Boolean ;
-      FTick : Cardinal;
+      FTick : UInt64  ;
       procedure OnTick(Sender: TObject);
     public
       constructor Create;
@@ -161,14 +161,14 @@ end;
 procedure TAutoCompleter.Notify;
 begin
   FDirty:= True;
-  FTick := GetTickCount;
+  FTick := GetTickCount64;
 end;
 
 procedure TAutoCompleter.OnTick(Sender: TObject);
 begin
   try
     if not FDirty then Exit;
-    if GetTickCount - FTick < 220 then Exit; { debounce: fire after a pause }
+    if GetTickCount64 - FTick < 220 then Exit; { debounce: fire after a pause }
     FDirty:= False;
     if not LoadSettings.EnableCompletion then
     begin

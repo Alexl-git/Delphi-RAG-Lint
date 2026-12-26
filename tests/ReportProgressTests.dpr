@@ -31,7 +31,9 @@ uses
   DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas', { 2.4 IDETHEME25: ReportProgress themes its form }
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.CliAsync in '..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
-  DragLint.Plugin.ReportProgress in '..\src\delphi-plugin\DragLint.Plugin.ReportProgress.pas';
+  DragLint.Plugin.ReportProgress in '..\src\delphi-plugin\DragLint.Plugin.ReportProgress.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
 
 const
   BLOCK_LIMIT_MS  = 300;    { a call that "never waits" returns well inside this }

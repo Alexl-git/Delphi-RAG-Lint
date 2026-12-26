@@ -130,7 +130,7 @@ var
   Line: string;
 begin
   try
-    if not Assigned(GLogLock) then GLogLock:= TCriticalSection.Create;
+    if GLogLock = nil then Exit; { the unit is being unloaded }
     GLogLock.Enter;
     try
       Line:= AHow + '=' + APath;
@@ -211,6 +211,7 @@ begin
 end;
 
 initialization
+  GLogLock:= TCriticalSection.Create; { several threads log: made before the first of them starts }
 
 finalization
 FreeAndNil(GLogLock);
