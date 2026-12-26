@@ -133,7 +133,7 @@ begin
   var Holder: TFileStream:= TFileStream.Create(Path, fmOpenRead or fmShareExclusive);
   try
     var Read: string:= TDLProcess.Run(pProbe, [Path, 'read'], pFx.Work).Both;
-    pRec.Add(IDS[20], Read.Contains('STATE ') and not Read.Contains('1'), Read);
+    pRec.Add(IDS[20], Read.Contains('STATE ') and Read.TrimRight.EndsWith('0'), Read);
     var Gone: TDLProcResult:= TDLProcess.Run(pProbe, [Path, 'delete', 'My'], pFx.Work);
     pRec.Add(IDS[21], Gone.ExitCode <> 0, Gone.Both);
   finally
