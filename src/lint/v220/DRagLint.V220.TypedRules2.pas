@@ -704,7 +704,7 @@ var
 begin
   Result:= nil;
   if (not Assigned(pRun.Facts)) or (pData.Facts.Sql = '') or (pData.Facts.ParamReason <> '') or (pRun.Scan.OutsideReason(pData, True) <> '') then Exit;
-  if not ParamColumn(pData, pSite.Text, LTable, LColumn) or not pRun.Facts.FindColumn(LTable, LColumn, LCol) then Exit;  // dl:ok side-effect-in-short-circuit -- the two calls write only their out parameters
+  if not ParamColumn(pData, pSite.Text, LTable, LColumn) or not pRun.Facts.FindColumn(LTable, LColumn, LCol) then Exit;
   if LCol.Calculated or not KindsClash(AccessorGroup(pAccessor), LCol.Group) then Exit;
   Result:= [Finding(RULE_PARAM_TYPE, Format(':%s is bound to %s.%s (%s, %s), but %s writes a %s value (field repository)', [pSite.Text, LTable, LColumn,
     LCol.TypeText, GroupName(LCol.Group), pAccessor, GroupName(AccessorGroup(pAccessor))]), pRun.Ctx.Path, pSite.Line, pSite.Col, pSite.EndCol)];

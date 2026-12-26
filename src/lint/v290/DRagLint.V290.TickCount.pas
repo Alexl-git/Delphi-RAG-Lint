@@ -36,7 +36,6 @@ uses
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
-  , DRagLint.Preprocess.Types
   , DRagLint.Project.DefineProfile
   , DRagLint.V210.NumFacts
   ;
