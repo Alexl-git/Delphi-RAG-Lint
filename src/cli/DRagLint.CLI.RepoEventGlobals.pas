@@ -22,7 +22,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
-  DRagLint.Core.Model,
+  DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- the threadvar word is what the extractor stores
   DRagLint.Core.Interfaces,
   DRagLint.CLI.Common;
 

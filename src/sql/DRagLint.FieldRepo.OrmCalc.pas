@@ -11,10 +11,10 @@ interface
 
 uses
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.OrmGen, // dl:unit DRagLint.FieldRepo.OrmGen accepted -- the columns come from that generator
+  DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.EventRow,
-  DRagLint.FieldRepo.EventRegions,
-  DRagLint.FieldRepo.EventSide;
+  DRagLint.FieldRepo.EventRegions, // dl:unit DRagLint.FieldRepo.EventRegions accepted -- the names of the event regions have one source
+  DRagLint.FieldRepo.EventSide; // dl:unit DRagLint.FieldRepo.EventSide accepted -- the scope words are those of the repository reader
 
 type
   /// <summary>One stored event of a table with its code.</summary>
@@ -100,7 +100,7 @@ uses
   System.StrUtils,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- the scope of a field event is a value of that schema
   DRagLint.FieldRepo.Kinds,
-  DRagLint.FieldRepo.HandlersRegions,
+  DRagLint.FieldRepo.HandlersRegions, // dl:unit DRagLint.FieldRepo.HandlersRegions accepted -- the line end of a region belongs to the unit that writes regions
   DRagLint.FieldRepo.Handlers,
   DRagLint.FieldRepo.OrmNames;
 

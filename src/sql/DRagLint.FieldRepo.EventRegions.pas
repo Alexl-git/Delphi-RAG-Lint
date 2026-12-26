@@ -104,7 +104,7 @@ implementation
 uses
   System.StrUtils,
   System.RegularExpressions,
-  DRagLint.FieldRepo.HandlersRegions;
+  DRagLint.FieldRepo.HandlersRegions; // dl:unit DRagLint.FieldRepo.HandlersRegions accepted -- the line end of a region belongs to the unit that writes regions
 
 const
   BLANK = ' ';

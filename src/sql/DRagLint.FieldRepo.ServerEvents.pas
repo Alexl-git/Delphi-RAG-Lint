@@ -11,7 +11,7 @@ interface
 
 uses
   DRagLint.FieldRepo.OrmCalc,
-  DRagLint.FieldRepo.EventRegions;
+  DRagLint.FieldRepo.EventRegions; // dl:unit DRagLint.FieldRepo.EventRegions accepted -- the names of the event regions have one source
 
 /// <summary>The event regions of u&lt;TABLE&gt;_SERVER.PAS.</summary>
 /// <param name="pTable">The table, from LoadEventTable.</param>

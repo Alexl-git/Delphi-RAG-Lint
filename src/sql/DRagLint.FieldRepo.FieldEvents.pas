@@ -14,7 +14,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.OrmStreamForm,
-  DRagLint.FieldRepo.OrmUses,
+  DRagLint.FieldRepo.OrmUses, // dl:unit DRagLint.FieldRepo.OrmUses accepted -- the unit query of the uses clause is shared by the generators
   DRagLint.FieldRepo.OrmGen; // dl:unit DRagLint.FieldRepo.OrmGen accepted -- the plan this unit changes is of that generator's type
 
 type
@@ -73,8 +73,8 @@ uses
   System.Generics.Collections,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.OrmNames,
-  DRagLint.FieldRepo.EventSide,
-  DRagLint.FieldRepo.EventRow,
+  DRagLint.FieldRepo.EventSide, // dl:unit DRagLint.FieldRepo.EventSide accepted -- the scope words are those of the repository reader
+  DRagLint.FieldRepo.EventRow, // dl:unit DRagLint.FieldRepo.EventRow accepted -- the name of the generated row unit has one source
   DRagLint.FieldRepo.EventRegions,
   DRagLint.FieldRepo.OrmCalc,
   DRagLint.FieldRepo.ServerEvents;

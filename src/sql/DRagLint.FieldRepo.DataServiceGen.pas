@@ -185,7 +185,7 @@ implementation
 
 uses
   DRagLint.Lint.ReviewMarker,
-  DRagLint.Lint.RuleCatalog,
+  DRagLint.Lint.RuleCatalog, // dl:unit DRagLint.Lint.RuleCatalog accepted -- the default limit of method-too-long has one source
   DRagLint.Lint.MarkerHash,
   System.IOUtils,
   System.StrUtils,
