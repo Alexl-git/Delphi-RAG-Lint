@@ -57,7 +57,7 @@ uses
   DLT.WorkDir;
 
 const
-  REASON_TAG = 'PREC28';
+  REASON_TAG = 'OFF since 2.8';
   LINT_DIR   = 'tests\lint\';
 
 function TDLTV280Prec28BDefaultsTest.Fires(const pUnit, pRule, pConfig: string; const pExtra: TArray<string>): Boolean;

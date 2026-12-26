@@ -1769,7 +1769,7 @@ begin
     if Cls.HasAncestor(CLASS_COMPONENT) and (not Args.IsNull) and (Args.NamedChildCount > 0)
        and not SameText(Text(Args.NamedChild(0)).Trim, NIL_WORD) then Continue; { an owner takes it }
     if TRegEx.IsMatch(Text(Body), FREE_WORDS_RX, [roIgnoreCase]) then Continue;
-    if CountsReferences(Cls) and TRegEx.IsMatch(Text(Body), INTERFACE_CAST_RX) then Continue;
+    if CountsReferences(Cls) and TRegEx.IsMatch(Text(Body), INTERFACE_CAST_RX) then Continue;  // dl:ok regex-created-in-loop@cca4 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     Emit(WITH_ON_TEMPORARY_RULE, Ent,
       Format('with on a new %s that nothing frees: the object has no name once the block ends, so it leaks. Hold it in a variable, or free it in the block.', [Cls.Name]));
   end;

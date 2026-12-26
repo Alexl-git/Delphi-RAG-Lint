@@ -1,6 +1,5 @@
 ---
 rule: undocumented-check-suppression
-also: checks-disabled-directive
 ---
 
 # undocumented-check-suppression

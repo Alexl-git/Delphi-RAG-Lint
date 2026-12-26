@@ -31,7 +31,6 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
-  , System.IOUtils
   , TreeSitter
   , DRagLint.Core.Encoding
   , DRagLint.Core.Interfaces

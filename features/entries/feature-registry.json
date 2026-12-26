@@ -48,7 +48,7 @@
   },
   "lastVerified": {
     "date": "2026-10-05",
-    "by": "claude-task9",
+    "by": "ENGINE",
     "build": "1.21.1-alpha"
   },
   "verified": {

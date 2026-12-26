@@ -168,6 +168,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
+  , System.StrUtils
   , System.JSON
   , System.Masks
   , System.RegularExpressions
@@ -441,24 +442,44 @@ begin
     if SameText(S, AName) then Exit(True);
 end;
 
-procedure CheckUnitAgainst(const APath, AReportPath: string; const AInfo: TDpkInfo; AOut: TList<TLintFinding>);
+{ The units a package offers: its own and those of the packages it requires, as far as their .dpk is found. }
+function ProvidedUnits(const AInfo: TDpkInfo): TArray<string>;
 begin
-  var Provided: TArray<string>:= nil;
-  var Dirs: TArray<string>:= [ExtractFilePath(AInfo.Path)];
+  Result:= nil;
   for var E: TDpkUnit in AInfo.Contains do
-  begin
-    Provided:= Provided + [E.Name];
-    if (E.FilePath <> '') and not SetHas(Dirs, ExtractFilePath(E.FilePath)) then
-      Dirs:= Dirs + [ExtractFilePath(E.FilePath)];
-  end;
+    Result:= Result + [E.Name];
   for var R: string in AInfo.Requires do
   begin
     var RPath: string:= FindRequiredDpk(ExtractFilePath(AInfo.Path), R);
     var RInfo: TDpkInfo;
     if (RPath <> '') and ReadDpk(RPath, RInfo) then
       for var E: TDpkUnit in RInfo.Contains do
-        Provided:= Provided + [E.Name];
+        Result:= Result + [E.Name];
   end;
+end;
+
+{ 2.8: another package in the folder of this one contains the unit APath and has the used unit AName, itself or by a package it
+  requires: the packages of a library for several compiler versions stand side by side, and the older ones miss later units. }
+function TwinPackageHas(const AInfo: TDpkInfo; const APath, AName: string): Boolean;
+begin
+  Result:= False;
+  for var Other: string in TDirectory.GetFiles(ExtractFilePath(AInfo.Path), '*.dpk') do
+  begin
+    if SameText(Other, AInfo.Path) then Continue;
+    var Txt: string:= TFile.ReadAllText(Other, TEncoding.ANSI);
+    if not ContainsText(Txt, ChangeFileExt(ExtractFileName(APath), '')) then Continue;
+    var Twin: TDpkInfo;
+    if ReadDpk(Other, Twin) and DpkContainsFile(Twin, APath) and SetHas(ProvidedUnits(Twin), AName) then Exit(True);
+  end;
+end;
+
+procedure CheckUnitAgainst(const APath, AReportPath: string; const AInfo: TDpkInfo; AOut: TList<TLintFinding>);
+begin
+  var Provided: TArray<string>:= ProvidedUnits(AInfo);
+  var Dirs: TArray<string>:= [ExtractFilePath(AInfo.Path)];
+  for var E: TDpkUnit in AInfo.Contains do
+    if (E.FilePath <> '') and not SetHas(Dirs, ExtractFilePath(E.FilePath)) then
+      Dirs:= Dirs + [ExtractFilePath(E.FilePath)];
   var PF: TParsedFile:= TAstParseCache.Get(APath);
   if PF.Tree = nil then Exit;
   var UnitNode: TTSNode:= FirstNamed(PF.Tree.RootNode, 'unit');
@@ -470,6 +491,8 @@ begin
     begin
       var Name: string:= NodeText(PF.Src, FirstNamed(U, 'moduleName')).Replace(' ', '');
       if (Name = '') or SetHas(Provided, Name) then Continue;
+      { 2.8: a use under a directive may be needed by another platform or edition than the one of this package }
+      if OpenDirectives(PF.RawSrc, 0, Integer(U.StartByte)) > 0 then Continue;
       var Found: Boolean:= False;
       for var D: string in Dirs do
         if FileExists(D + Name + '.pas') then
@@ -477,7 +500,7 @@ begin
           Found:= True;
           Break;
         end;
-      if not Found then Continue;
+      if not Found or TwinPackageHas(AInfo, APath, Name) then Continue;
       AOut.Add(MakeFinding(AReportPath, RULE_IMPLICIT_IMPORT, 'warning',
         'Unit ' + Name + ' is neither in the contains clause of package ' +
         ChangeFileExt(ExtractFileName(AInfo.Path), '') + ' nor in a required package: dcc imports it ' +
