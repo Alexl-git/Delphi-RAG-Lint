@@ -166,6 +166,10 @@
         <DCCReference Include="..\..\project\DRagLint.Project.OwnRoots.pas"/>
         <DCCReference Include="..\..\project\DRagLint.Project.Resolver.pas"/>
         <DCCReference Include="..\..\project\DRagLint.Project.Settings.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.EditorArgs.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.FileHolder.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.SettingsStamp.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.UnreadStrip.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

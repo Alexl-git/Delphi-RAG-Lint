@@ -114,7 +114,7 @@ type
   TLibFiller = class(TLibBase)
   public
     procedure Fill(var B; N: Integer);
-    procedure Send(B: Byte);
+    procedure Take(B: Byte);
   end;
 
 implementation
@@ -211,11 +211,11 @@ begin
   inherited Create;
 end;
 
-procedure TLibFiller.Send(B: Byte);
+procedure TLibFiller.Fill(var B; N: Integer);
 begin
 end;
 
-procedure TLibFiller.Fill(var B; N: Integer);
+procedure TLibFiller.Take(B: Byte);
 begin
 end;
 

@@ -1104,8 +1104,8 @@
     "version": "2.7.0"
   },
   "features/ref-type-rules.md": {
-    "hash": "a7aae43abb33125624334a7bf936377c27136b5db1daf3bedf915f5bece80a2c",
-    "version": "2.5.0"
+    "hash": "7e763f2d4cb219fa7b28c11e5038930c663d2142be4df28aae51408992d04c00",
+    "version": "2.8.0"
   },
   "features/refactoring-overview.md": {
     "hash": "a5c0e039e0c16cada0e76eafd6613d060ddd6ee344df7e9d4f846fd318d67fa9",
@@ -1400,8 +1400,8 @@
     "version": "2.5.0"
   },
   "features/thread-safety-rules.md": {
-    "hash": "44db05b237a7432d4212b0f0430af024d10c93e1bdf0d6494a0b8be9cf430c60",
-    "version": "2.7.0"
+    "hash": "62955fcd4bb3c55a65466391b3ce599b8929fec5355488183777939efae32c16",
+    "version": "2.8.0"
   },
   "features/top-symbols-fan-in.md": {
     "hash": "a74f9fcba437fdaed71c04a9177ed07d2a855981d10474004f2d89a47f6332a4",

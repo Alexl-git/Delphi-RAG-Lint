@@ -16,6 +16,8 @@ TDLV280Idedpi28DiagnoseTest.SmallProjectOwesSeconds
 TDLV280Idedpi28DiagnoseTest.TestsLogIntoTheirOwnFolder
 TDLV280Idedpi28WindowsTest.EveryToolScalesItself
 @TDLV280Idedpi28WindowsTest.EveryToolWindowFits
+	.dark
+	.light
 TDLV280Idedpi28WindowsTest.EveryWindowFits
 TDLV280Idedpi28WindowsTest.HarnessBuilds
 TDLV280Idedpi28WindowsTest.NoWindowSkipsTheHelper

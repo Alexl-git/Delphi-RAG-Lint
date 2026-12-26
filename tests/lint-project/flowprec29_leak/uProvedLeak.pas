@@ -49,6 +49,20 @@ type
     property Parent: TPart read FParent write SetParent;
   end;
 
+  { the parent goes up through several constructors }
+  TLeaf1 = class(TLeaf)
+    constructor Create(AParent: TPart);
+  end;
+  TLeaf2 = class(TLeaf1)
+    constructor Create(AParent: TPart);
+  end;
+  TLeaf3 = class(TLeaf2)
+    constructor Create(AParent: TPart);
+  end;
+  TLeaf4 = class(TLeaf3)
+    constructor Create(AParent: TPart);
+  end;
+
   { the same with a method called by Self }
   TStem = class
   private
@@ -205,6 +219,26 @@ constructor TLeaf.Create(AParent: TPart);
 begin
   inherited Create;
   Parent := AParent;
+end;
+
+constructor TLeaf1.Create(AParent: TPart);
+begin
+  inherited;
+end;
+
+constructor TLeaf2.Create(AParent: TPart);
+begin
+  inherited;
+end;
+
+constructor TLeaf3.Create(AParent: TPart);
+begin
+  inherited;
+end;
+
+constructor TLeaf4.Create(AParent: TPart);
+begin
+  inherited;
 end;
 
 procedure TLeaf.SetParent(AValue: TPart);
@@ -561,9 +595,12 @@ end;
 procedure TOwn.Parented(AParent: TPart);
 var
   Leaf: TLeaf;
+  Deep: TLeaf4;
 begin
   Leaf := TLeaf.Create(AParent); // MAYBE
   Leaf.FParent.Size := 1;
+  Deep := TLeaf4.Create(AParent); // MAYBE
+  Deep.FParent.Size := 1;
 end;
 
 procedure TOwn.Joining;

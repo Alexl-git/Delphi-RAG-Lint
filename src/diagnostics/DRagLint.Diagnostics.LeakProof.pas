@@ -47,6 +47,7 @@ type
     FChains  : TDictionary<string, TArray<TChain>>;
     FTexts   : TDictionary<string, string>;
     FMembers : TDictionary<string, Boolean>;
+    FVisited : TDictionary<string, Boolean>; { the methods BodyKeeps has read for the question it is answering }
     FSelfEnds: TDictionary<string, Boolean>;
     FNilOwner: Boolean; { the constructor being read got nil as its first argument }
     FEndsSelf: TRegEx;  { ENDS_SELF }
@@ -134,7 +135,6 @@ uses
   DRagLint.Core.Encoding;
 
 const
-  MAX_DEPTH = 3; { calls followed inside a class }
   { `Self` used without letting go of it: a member of Self, a comparison, the sender of an event, the owner reference of a
     part (`FItems := TItems.Create(Self)`), the copy protocol of TPersistent }
   HARMLESS_SELF = '\bAssignTo\s*\(\s*Self\s*\)|\bSelf\s*\.|(?:<>|(?<!:)=)\s*Self\b|\bSelf\s*(?:<>|=)|\bF?On\w+\s*\(\s*Self\b|\.Create\w*\s*\(\s*Self\s*\)|\bSelf\s+is\b|\bClassType\b'
@@ -188,6 +188,7 @@ begin
   FChains   := TDictionary<string, TArray<TChain>>.Create;
   FTexts    := TDictionary<string, string>.Create;
   FMembers  := TDictionary<string, Boolean>.Create;
+  FVisited  := TDictionary<string, Boolean>.Create;
   FSelfEnds := TDictionary<string, Boolean>.Create;
   FProps    := TDictionary<string, string>.Create;
   FEndsSelf := TRegEx.Create(ENDS_SELF, OPTS);
@@ -206,6 +207,7 @@ destructor TObjectCare.Destroy;
 begin
   FProps.Free;
   FSelfEnds.Free;
+  FVisited.Free;
   FMembers.Free;
   FTexts.Free;
   FChains.Free;
@@ -374,8 +376,9 @@ begin
   if Result <> '' then MemberAt(AChain, Result, 0, ALink);
 end;
 
-{ True when no body of AMethod, looked for from link AFrom on, lets go of Self or ends the object. Own methods it calls are
-  followed; behind MAX_DEPTH calls the answer is True, a hand-over that deep belongs to the class's inner life. }
+{ True when no body of AMethod, looked for from link AFrom on, lets go of Self or ends the object. Everything it
+  runs in the same object is followed, inherited bodies, own methods and what stands behind own properties: one that lets go
+  decides at once, so a method seen before in the same question (ADepth > 0) needs no second look. }
 function TObjectCare.BodyKeeps(const AChain: TChain; const AMethod: string; AFrom, ADepth: Integer): Boolean;
 var
   Bodies: TArray<string>;
@@ -383,7 +386,8 @@ var
 begin
   var Key: string := Format('%s#%s#%d#%d', [ClassKey(AChain.Links[0].Sym, AChain.Links[0].Store), LowerCase(AMethod), AFrom, Ord(FNilOwner)]);
   if FMembers.TryGetValue(Key, Result) then Exit;
-  FMembers.Add(Key, True); { a method that calls itself }
+  if FVisited.ContainsKey(Key) then Exit(True);
+  FVisited.Add(Key, True);
   Bodies := nil;
   At := AFrom - 1;
   while (Bodies = nil) and (At < High(AChain.Links)) do
@@ -396,7 +400,6 @@ begin
   begin
     Result := Result and not LetsGoOfSelf(AChain, Written);
     if not Result then Break;
-    if ADepth >= MAX_DEPTH then Continue;
     var Body: string := FBySelf.Replace(Written, '');
     { Parent := AParent runs the setter, Total in an expression the getter }
     for var Used: TMatch in FOwnWord.Matches(Body) do
@@ -439,7 +442,12 @@ begin
       if not Result then Break;
     end;
   end;
-  FMembers.AddOrSetValue(Key, Result);
+  if ADepth > 0 then Exit;
+  if Result then
+    for var Seen: string in FVisited.Keys do FMembers.AddOrSetValue(Seen, True)
+  else
+    FMembers.AddOrSetValue(Key, False);
+  FVisited.Clear;
 end;
 
 { A class helper of the project declares a member of this name: which one a call means is not decided here. }

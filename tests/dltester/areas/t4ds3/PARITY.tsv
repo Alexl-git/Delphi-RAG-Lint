@@ -57,7 +57,7 @@ autotest__run_lint_global_only_uses_edge	the behavioural note names the cure (a 
 autotest__run_lint_global_only_uses_edge	QUESTION 4 PIN: a datamodule that merely HAS a method still demotes	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
 autotest__run_lint_global_only_uses_edge	an explicit "disabled" entry reports nothing	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
 autotest__run_lint_global_only_uses_edge	POSITIVE CONTROL: the off run still produced other findings	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
-autotest__run_lint_global_only_uses_edge	ON BY DEFAULT: an EMPTY config still reports the rule	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
+autotest__run_lint_global_only_uses_edge	OFF BY DEFAULT since 2.8: an EMPTY config is silent	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
 autotest__run_lint_global_only_uses_edge	DATA (member is a TDataSet descendant) is still reported got 1 line(s)	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
 autotest__run_lint_global_only_uses_edge	DATA (member is a TDataSet descendant) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check
 autotest__run_lint_global_only_uses_edge	MIXED (module also holds a dataset) is still reported got 1 line(s)	TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck	exe	check-for-check

@@ -123,13 +123,11 @@ end;
 
 procedure UseFill;
 var
-  Buf : array[0..3] of Byte;
-  Unset: Byte;
-  F   : TLibFiller;
+  Buf: array[0..3] of Byte;
+  F  : TLibFiller;
 begin
   F:= TLibFiller.Create;
-  F.Fill(Buf[0], 4);
-  F.Send(Unset); // LIB-ONLY-UBA (since 2.8 a callee nobody can look up proves no read)
+  F.Fill(Buf[0], 4); // silent with and without the library: an unknown callee proves no read (2.8)
   F.Free;
 end;
 
@@ -185,6 +183,16 @@ procedure TUser.Lookup;
 begin
   if FConfig.ContainsKey('k') then // LIB-SILENT-DDL
     Writeln(FConfig['k']);
+end;
+
+procedure UseTake;
+var
+  Buf: array[0..3] of Byte;
+  F  : TLibFiller;
+begin
+  F:= TLibFiller.Create;
+  F.Take(Buf[0]); // LIB-ONLY-UBA
+  F.Free;
 end;
 
 end.
