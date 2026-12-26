@@ -158,15 +158,15 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**791 rules. 166 have an auto-fix. 517 are on by default.** 629 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**794 rules. 166 have an auto-fix. 517 are on by default.** 632 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 306 | 48 |
+| bug-patterns | 307 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 15 | 3 |
-| dead-code | 27 | 16 |
+| dead-code | 28 | 16 |
 | dependency-injection | 13 | - |
 | documentation | 12 | 6 |
 | field-repo | 11 | - |
@@ -178,13 +178,13 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 20 | 4 |
 | policy | 8 | - |
 | project-wide | 84 | 9 |
-| refactoring | 45 | 19 |
+| refactoring | 46 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
 | security | 77 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
-| **Total** | **791** | **166** |
+| **Total** | **794** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -287,7 +287,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 791 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 794 rules, 166 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -358,6 +358,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Typing and ownership lint rules (casts, Self as interface, destructors)](typing-and-ownership-rules) | `lint-all`; `lint` |  |
 | [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](v152-proj2) | `lint-all` |  |
 | [Unquoted program path lint rule (OFF)](createprocess-unquoted-path) | `lint` |  |
+| [Unused results, constant arguments, datasets saved open (three rules)](call-rules) | `lint-all`; `lint` |  |
 | [unused-parameter on stubs, duplicate-global-decl wording](unused-parameter-stub-210) | `lint-all` |  |
 | [User input inside a transaction lint rule](user-input-inside-transaction) | `lint-all` |  |
 | [warm-rule-cache](warm-rule-cache) | `warm-rule-cache` |  |

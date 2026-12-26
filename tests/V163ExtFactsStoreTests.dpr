@@ -47,7 +47,8 @@ uses
   TreeSitter in '..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitterLib in '..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
-  DRagLint.Index.AncestorScope in '..\src\index\DRagLint.Index.AncestorScope.pas';
+  DRagLint.Index.AncestorScope in '..\src\index\DRagLint.Index.AncestorScope.pas',
+  DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas';
 
 const
   { fixture positions (any distinct values; the checks below spell the same numbers) }

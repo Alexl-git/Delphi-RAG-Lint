@@ -127,7 +127,13 @@ uses
   DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
   DRagLint.Parser.ValueUses in '..\..\src\parser\DRagLint.Parser.ValueUses.pas',
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
-  DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas';
+  DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas',
+  DRagLint.Diagnostics.LeakProof in '..\..\src\diagnostics\DRagLint.Diagnostics.LeakProof.pas',
+  DRagLint.Diagnostics.UnassignedProof in '..\..\src\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas',
+  DRagLint.Index.AnonScopes in '..\..\src\index\DRagLint.Index.AnonScopes.pas',
+  DRagLint.Index.IndexFacts in '..\..\src\index\DRagLint.Index.IndexFacts.pas',
+  DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
+  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas';
 
 type
   { Toy forward analysis: "has any block with >=1 item executed upstream?" --

@@ -1,0 +1,9 @@
+package Pack;
+
+requires
+  rtl;
+
+contains
+  uPack in 'uPack.pas';
+
+end.

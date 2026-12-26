@@ -71,7 +71,8 @@ uses
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Index.AncestorScope in '..\src\index\DRagLint.Index.AncestorScope.pas',
   DRagLint.Lint.TargetCompiler in '..\src\lint\DRagLint.Lint.TargetCompiler.pas',
-  DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas';
+  DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
+  DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas';
 
 const
   ARG_VERB = 1;

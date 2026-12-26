@@ -58,7 +58,6 @@ const
   F_LHS       = 'lhs';
   F_RHS       = 'rhs';
   F_ENTITY    = 'entity';
-  F_ARGS      = 'args';
   F_BODY      = 'body';
   F_TRY       = 'try';
   FREE_NAMES: array[0..2] of string = ('free', 'destroy', 'disposeof');

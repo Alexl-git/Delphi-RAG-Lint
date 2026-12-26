@@ -929,6 +929,67 @@ begin
 end;
 ```
 
+## parameter-always-same-value
+
+Every call gives a parameter the same literal, or no call gives an optional parameter: the parameter is a choice nobody makes; lint-all only
+
+Every call gives False for ADraft, so the branch for drafts never runs. A reader still has to understand it, and each new call has to give a value.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Reports;
+
+interface
+
+procedure PrintDay;
+
+implementation
+
+procedure PrintPage(const ATitle: string; ADraft: Boolean);
+begin
+  if ADraft then Writeln('DRAFT');
+  Writeln(ATitle);
+end;
+
+procedure PrintDay;
+begin
+  PrintPage('Orders', False);
+  PrintPage('Payments', False);
+  PrintPage('Returns', False);
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Reports;
+
+interface
+
+procedure PrintDay;
+
+implementation
+
+procedure PrintPage(const ATitle: string);
+begin
+  Writeln(ATitle);
+end;
+
+procedure PrintDay;
+begin
+  PrintPage('Orders');
+  PrintPage('Payments');
+  PrintPage('Returns');
+end;
+
+end.
+```
+
 ## pascal-style-result
 
 A function sets its result by assigning to its own name (F := Expr) instead of Result := Expr. Silent for a recursive read of F on the right-hand side, under the X- switch, inside a nested routine, anonymous method or with body, and when the routine declares a Result of its own
