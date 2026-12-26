@@ -23,6 +23,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The hover window moves beside Help Insight and no longer covers it, and RAD Studio no longer crashes when it is closed while the hover is open.
 - Lint Options: saving checks the open unit again, so the panel shows the findings of a rule that was just switched on.
 - Replace Font: the message about a missing entry is red.
+- The notes of a unit with interfaces come in seconds: `System.Classes` took 11 minutes, now 8 seconds the first time and at once after that. Hover and the other answers go on while they are counted, and closing the file ends the count. After an index run the old notes disappear until the new ones are there.
+- Options, page Indexer: the list of the library folders and the warning below it were not visible. The warnings on the pages Indexer and AI description keep their colour in a dark and a light theme.
+- Fonts of the project: a place in a form opens the form in the designer and selects the component.
+- Conversion rule-book editor: Curate no longer asks "Save your edits first?" right after a rule book was loaded, and Derive units no longer writes `#use` and `#unuse` for the same unit.
+- VS Code: the note above a routine without a sure caller names what is open: `0 callers, 3 possible, 1 form event`.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -207,6 +212,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **ORM units: a Boolean column `MODIFIED` was saved as `True`, whatever its value.** The generated setters write the change flag of the row object, and the property of the column had the same name. The property is `MODIFIED_2` now (`FMODIFIED_2` for `FMODIFIED`, whose setter ended in a stack overflow); the SQL keeps the name of the column. With another type the class did not compile; now it does. Run `repo update-orm` for such a table. **Your own code `Row.MODIFIED` still compiles and is now the change flag; write `Row.MODIFIED_2` for the column.** A binding to a domain that was written by hand in such an old unit is not carried over.
 - `repo read-orm` does not offer the properties of such old units as new columns.
 - `repo update-orm` no longer takes away a binding that only the unit of a keyword column (`OR`, `LABEL`) has; a comment that starts with `(*)` ends at its `*)`.
+- `lint-all --changed-since` finds the repository from the project or from the sources of the index, not from the current folder. Started in another repository it reported 0 findings with exit 0; started outside every repository it was refused.
+- `lint --changed-since` is refused (exit 2); it was ignored.
+- Project, settings, list and connection files saved as ANSI are read. They ended with EEncodingError or were ignored.
 
 ### Repository
 - A test run that selects no test fails and says why.

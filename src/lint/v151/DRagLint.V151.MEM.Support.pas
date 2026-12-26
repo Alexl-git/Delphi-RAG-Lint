@@ -1921,8 +1921,8 @@ var
           if IsReleaseCall(Nm, AAlloc, CallArgs(P)) then Exit(True);
           { 2.9: a library whose entry points outlive the routine stays loaded on purpose }
           if (AAlloc.Release = 'FreeLibrary') and KeepsEntryPoint(P, Nm) then Exit(True);
-          { 2.9: the region a device context is clipped to belongs to the system }
-          if (Nm = 'getdcex') and TRegEx.IsMatch(NodeStr(Args), '\bDCX_(INTERSECT|EXCLUDE)RGN\b', [roIgnoreCase]) then Exit(True);
+          { 2.9: the region a device context is clipped to belongs to the system; the flag often stands in a variable, set further up }
+          if (Nm = 'getdcex') and TRegEx.IsMatch(NodeStr(ADef), '\bDCX_(INTERSECT|EXCLUDE)RGN\b', [roIgnoreCase]) then Exit(True);
           { 2.8: inherited Create(Handle) and Registry.ChangeKey(Key, ..) keep it }
           if (Nm = 'changekey') or ((StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited'))
             and not StartsText('indexof', Nm.Substring(Nm.LastIndexOf(' ') + 1))) then Exit(True);

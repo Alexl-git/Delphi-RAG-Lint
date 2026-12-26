@@ -164,9 +164,11 @@ var
   Rgn: HRGN;
   Pen: TPenObject;
   DC: HDC;
+  Flags: Cardinal;
 begin
+  Flags:= DCX_WINDOW or DCX_INTERSECTRGN;
   Rgn:= CreateRectRgn(0, 0, 10, 10);
-  DC:= GetDCEx(Wnd, Rgn, DCX_WINDOW);
+  DC:= GetDCEx(Wnd, Rgn, Flags);
   ReleaseDC(Wnd, DC);
   Pen:= CreatePen(1, 2, 3);
   try

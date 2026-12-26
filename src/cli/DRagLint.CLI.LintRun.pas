@@ -5406,6 +5406,11 @@ begin
   SetRuleBudgetExplicitOnly(False);  { 2.5 NONDET25: lint (the IDE's per-file path) keeps the default budget }
   BeginIndexRules;
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
+  if AArgs.ChangedSince <> '' then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint: --changed-since is a flag of lint-all; lint reports the whole file. Nothing was answered.');
+    Exit(2);
+  end;
   if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
   begin
     Writeln(ErrOutput, 'ERROR: lint --preview-json needs --fix --fix-rule ' + PREVIEW_LINT_FIX_RULE + ' and no --apply (refactor-preview/1 is wired for that fix only)');

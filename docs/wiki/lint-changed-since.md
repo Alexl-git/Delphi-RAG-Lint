@@ -44,10 +44,12 @@ Under `--json` / `--format json|sarif` the note is not printed; stdout is the na
 ## Which working copy
 
 * With `--project <file.dproj>`: the working copy that holds the project file's folder.
-* Without it: the working copy that holds the current directory, as `git` and `hg` themselves read it.
+* Without it: the working copy of the index's sources -- the folder that holds the index's `_D-RAG` when that is under version
+  control, else the one that holds the common folder of the indexed files. A current directory inside those sources is
+  taken instead, so that a nested repository can be judged by itself.
 
-The nearest folder upwards with a `.git` or a `.hg` is the root. The `--db` path is never used for this: an
-index may live anywhere.
+The nearest folder upwards with a `.git` or a `.hg` is the root. A current directory outside the sources never
+decides: a run started elsewhere answers the same. `lint` has no `--changed-since` and refuses it with exit 2.
 
 ## A repository inside the working copy
 

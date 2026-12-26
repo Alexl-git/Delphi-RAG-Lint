@@ -189,7 +189,7 @@ begin
     Exit(EXIT_FAIL);
   end;
   try
-    LJson:= if pInFile <> '' then TSourceFile.ReadAllText(pInFile, TEncoding.UTF8) else CollectJson(pRepo, pConnection, LDbs);
+    LJson:= if pInFile <> '' then TSourceFile.ReadUserText(pInFile) else CollectJson(pRepo, pConnection, LDbs);
     LPlan:= TEnumGen.Plan(LJson, LegacyTypeNames);
   except
     on E: Exception do

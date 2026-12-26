@@ -35,6 +35,7 @@ uses
   , DRagLint.Query   .HoverModel{ v(hover bundle): the shared model assembly `hover --format json` uses }
   , DRagLint.Query   .UsageScope{ 1.52 FUSCOPE: the Find Usages scope references honour }
   , DRagLint.LSP     .Context   { S0: ILspServerContext + the feature registry }
+  , DRagLint.Query   .ImplementorCounts { the implementors of draglint/callerCounts and codeLens }
   , DRagLint.Project .ContextFile { LSP-1 CORE: .dlcontext.json + central context defaults }
   , DRagLint.Lint    .TargetCompiler { 1.38: the target-compiler gate of each file's diagnostics }
   , DRagLint.Charts  .Index     { 151 CF: FExcIndex -- the Raises: line's open index }
@@ -307,6 +308,14 @@ type
         DB is re-indexed (ReindexFinished) and in Destroy. Main thread only. }
       FExcIndex     : TChartsIndex       ;
       FExcIndexPath : string             ;
+      { one per index asked so far: each keeps the type tree of its index. Owned; dropped with the stores (ReindexFinished) }
+      FImplCounters : TObjectList<TImplementorCounter>;
+      { file -> its last callerCounts reply behind the state of the indexes it came from (NotesState) }
+      FNotes        : TDictionary<string, string>;
+      { the request for the notes of a file (callerCounts, codeLens) that is being answered; '' = none }
+      FCountId      : string             ;
+      FCountUri     : string             ;
+      FCountStopped : Boolean            ; { it was cancelled, or its file closed }
       FFullRulesSuperseded: Boolean      ; { the last RunFullRulesLint child was discarded because a newer save of the same file was waiting }
       FStartProject : string             ; { C15: explicit --project the CLI was started with, or '' }
       FStartPlatform: string             ; { C15: explicit --platform the CLI was started with, or '' }
@@ -1033,6 +1042,17 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure YieldToPendingRequests;
+      /// <summary>YieldToPendingRequests inside a request for the notes of a file.</summary>
+      /// <exception cref="ECountStopped">That request was cancelled, or its file was closed.</exception>
+      procedure YieldWhileCounting;
+      /// <summary>What the notes of a file depend on.</summary>
+      /// <param name="AStores">The indexes that know it.</param>
+      /// <returns>A line that changes with every write to one of them; '' without an index and if one cannot tell its state.</returns>
+      class function NotesState(const AStores: TArray<ISymbolStore>): string; static;
+      /// <summary>Names the request for the notes of a file that begins; nil ends it.</summary>
+      /// <param name="AId">Its id.</param>
+      /// <param name="AParams">`{textDocument:{uri}}`.</param>
+      procedure CountBegins(const AId: TJSONValue; const AParams: TJSONObject);
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (FControl &lt;&gt; nil) and
       /// FControl.StandDownRequested.</returns>
       /// <remarks>
@@ -1625,7 +1645,7 @@ type
       /// </remarks>
       procedure HandleDeferHover(const AParams: TJSONObject);
       /// <summary>v152 ASYNC: `$/cancelRequest` -- abandons a deferred hover's
-      /// running second step; other requests are not cancellable.</summary>
+      /// running second step, or the running count of a file's notes; other requests are not cancellable.</summary>
       /// <param name="AParams">`{id}` of the cancelled request.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -2474,6 +2494,11 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ComputeCallerCounts(const APath: string): TJSONArray;
+      /// <summary>The implementors of the interfaces of one file and of their methods: [{line, count}], line 0-based.</summary>
+      /// <param name="APath">Local path.</param>
+      /// <returns>A NEW array, empty for a file no store knows; the caller owns it. The first store that knows the file answers.</returns>
+      /// <exception cref="ECountStopped">The request was cancelled, or its file was closed.</exception>
+      function ComputeImplementorCounts(const APath: string): TJSONArray;
       /// <summary>The exception code lenses of one file: [{line, title}], line 0-based on the
       /// routine's declaration (the caller lens line).</summary>
       /// <param name="APath">Local path of the document.</param>
@@ -2666,7 +2691,6 @@ uses
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   System.RegularExpressions, { 1.44 lspctx: a project file's units and declared platform }
-  DRagLint.Query.Implementors, { 1.40 ifrpt: the implementors counts of draglint/callerCounts }
   DRagLint.Query.CopyShadow, { 1.67 COND-READ: merging requests drop a library row of a copied unit }
   DRagLint.Query.ProjectNotes, { 1.67 COND-DOC: other builds' notes + the divergence line in a hover }
   DRagLint.Doc.FromBase, { HoverDoc: a method without a comment shows the text of its base }
@@ -2685,7 +2709,14 @@ uses
   DRagLint.LSP.UsesOnSave  { KINDS_ON_SAVE: the codeActionKinds initialize advertises } // dl:unit DRagLint.LSP.UsesOnSave accepted -- KINDS_ON_SAVE and UNUSED_UNIT_RULE are the protocol kinds and rule id TUsesOnSave builds for, so they travel with it
   ;
 
+type
+  { ends the count of a file's notes: the request was cancelled or the file closed }
+  ECountStopped = class(Exception);
+
 const
+  CODE_LENS_METHOD = 'textDocument/codeLens';
+  { callerCounts replies kept }
+  NOTES_KEPT = 32;
   { 1.52 VSFIX: the whole-file fix, a source action so editor.codeActionsOnSave can name it. }
   FIX_ALL_KIND = 'source.fixAll.drag-lint';
   FIX_TITLE_PREFIX = 'Fix: ';
@@ -2771,6 +2802,7 @@ type
     function Definition(const APath: string; ALine0, ACol0: Integer): TJSONArray;
     function References(const APath: string; ALine0, ACol0: Integer; AIncludeDecl: Boolean): TJSONArray;
     function CallerCounts(const APath: string): TJSONArray;
+    function ImplementorCounts(const APath: string): TJSONArray;
     function ExceptionLenses(const APath: string): TJSONArray;
     function ExceptionFactsAt(const APath: string; ALine0: Integer): TJSONArray;
     function HoverMarkdown(const APath: string; ALine0, ACol0: Integer): string;
@@ -2842,6 +2874,11 @@ end;
 function TLspServerContextAdapter.CallerCounts(const APath: string): TJSONArray;
 begin
   Result:= FServer.ComputeCallerCounts(APath);
+end;
+
+function TLspServerContextAdapter.ImplementorCounts(const APath: string): TJSONArray;
+begin
+  Result:= FServer.ComputeImplementorCounts(APath);
 end;
 
 function TLspServerContextAdapter.ExceptionLenses(const APath: string): TJSONArray;
@@ -2975,6 +3012,8 @@ begin
   FExceptionFacts:= True; { D1: owner ruling, default ON }
   FStdIn:= THandleStream.Create(GetStdHandle(STD_INPUT_HANDLE));
   FLinter:= nil;
+  FImplCounters:= TObjectList<TImplementorCounter>.Create;
+  FNotes:= TDictionary<string, string>.Create;
   SetLength(FStores    , 0);
   SetLength(FStorePaths, 0);
   for var LItem in ADbPaths do
@@ -3039,6 +3078,8 @@ begin
   FDeferred.Free;
   FIdentTree.Free;  { 151 CF: IdentTreeFor's cached parse }
   FExcIndex.Free;   { 151 CF: ExceptionFactLines' open index }
+  FImplCounters.Free;
+  FNotes.Free;
   FContext:= nil;
   FFeatureByMethod.Free;
   FFeatures.Free;
@@ -5059,6 +5100,8 @@ begin
     { The declared-type session cache is keyed by store INSTANCE; the reopened
       store may reuse a freed address over changed rows. }
     ClearPropertyDeclaredTypeCache;
+    FImplCounters.Clear; { they hold the stores }
+    FNotes.Clear;
     { 151 CF: the Raises: line's open index is re-opened on next use, like the stores. }
     if SameText(FExcIndexPath, Run.Db) then
     begin
@@ -6159,18 +6202,41 @@ begin
     var TdObj: TJSONObject:= AParams.GetValue('textDocument') as TJSONObject;
     if TdObj <> nil then TdObj.TryGetValue<string>('uri', Uri);
   end;
+  var Path: string:= LowerCase(FileFromUri(Uri));
+  var State: string:= NotesState(StoresForFile(FileFromUri(Uri)));
+  var Known: string;
+  if (State <> '') and FNotes.TryGetValue(Path, Known) and Known.StartsWith(State) then
+  begin
+    SendResult(AId, TJSONObject.ParseJSONValue(Known.Substring(State.Length)));
+    Exit;
+  end;
+  CountBegins(AId, AParams);
   Res:= TJSONObject.Create;
   try
     Res.AddPair('counts', ComputeCallerCounts(FileFromUri(Uri)));
     { 1.40 ifrpt: the "N implementors" lens of interfaces and interface methods (0-based lines). }
-    Res.AddPair('implementors', ImplementorCountsForFile(StoresForFile(FileFromUri(Uri)), FileFromUri(Uri)));
+    Res.AddPair('implementors', ComputeImplementorCounts(FileFromUri(Uri)));
     { Wave 149 LX (D1P-149 i): the exception lens titles, one (line, title) object per routine, 0-based on the
       routine's declaration line -- the RAD Studio lens reads callerCounts, not codeLens. }
     Res.AddPair('exceptions', ComputeExceptionLenses(FileFromUri(Uri)));
   except
-    Res.Free;
-    raise;
+    on E: ECountStopped do
+    begin
+      Res.Free;
+      CountBegins(nil, nil);
+      if AId <> nil then SendError(AId, LSP_ERR_REQUEST_CANCELLED, E.Message);
+      Exit;
+    end;
+    on Exception do
+    begin
+      Res.Free;
+      CountBegins(nil, nil);
+      raise;
+    end;
   end;
+  CountBegins(nil, nil);
+  if FNotes.Count >= NOTES_KEPT then FNotes.Clear;
+  if State <> '' then FNotes.AddOrSetValue(Path, State + Res.ToJSON);
   SendResult(AId, Res);
 end;
 
@@ -6419,8 +6485,8 @@ begin
       for var St: ISymbolStore in StoresForFile(APath) do { LSP-1 CORE: the file's context set, not every startup store }
       begin
         if St = nil then Continue;
-        YieldToPendingRequests;
-        var Mine: TCallerLineNotes:= CallerNotesOf(St, APath, YieldToPendingRequests);
+        YieldWhileCounting;
+        var Mine: TCallerLineNotes:= CallerNotesOf(St, APath, YieldWhileCounting);
         try
           for var P: TPair<Integer, TCallerLineNote> in Mine do NoteAt(Notes, P.Key).Merge(P.Value);
         finally
@@ -6450,6 +6516,52 @@ begin
   end;
 end;
 
+function TLSPServer.ComputeImplementorCounts(const APath: string): TJSONArray;
+begin
+  if APath <> '' then
+    for var St: ISymbolStore in StoresForFile(APath) do
+    begin
+      if St = nil then Continue;
+      var Counter: TImplementorCounter:= nil;
+      for var Known: TImplementorCounter in FImplCounters do
+        if Known.Store = St then Counter:= Known;
+      if Counter = nil then
+      begin
+        Counter:= TImplementorCounter.Create(St);
+        FImplCounters.Add(Counter);
+      end;
+      if Counter.TryCount(APath, YieldWhileCounting, Result) then Exit;
+    end;
+  Result:= TJSONArray.Create;
+end;
+
+procedure TLSPServer.CountBegins(const AId: TJSONValue; const AParams: TJSONObject);
+begin
+  FCountId:= if AId <> nil then AId.ToJSON else '';
+  FCountUri:= '';
+  FCountStopped:= False;
+  if AParams <> nil then AParams.TryGetValue<string>('textDocument.uri', FCountUri);
+end;
+
+class function TLSPServer.NotesState(const AStores: TArray<ISymbolStore>): string;
+begin
+  Result:= '';
+  for var St: ISymbolStore in AStores do
+  begin
+    if St = nil then Continue;
+    var State: string:= IndexState(St);
+    if State = '' then Exit('');
+    Result:= Result + St.DbPath + '=' + State + '|';
+  end;
+  if Result <> '' then Result:= Result + #10;
+end;
+
+procedure TLSPServer.YieldWhileCounting;
+begin
+  YieldToPendingRequests;
+  if FCountStopped then raise ECountStopped.Create('the notes of this file are not wanted any more');
+end;
+
 function TLSPServer.InputPending: Boolean;
 var
   H    : THandle;
@@ -6477,15 +6589,16 @@ procedure TLSPServer.YieldToPendingRequests;
   WHICH METHODS. Read-only, cheap, latency-visible ones: hover, hoverBundle,
   definition, and $/cancelRequest (a notification with nothing to answer).
   Everything else -- didChange, shutdown, another callerCounts -- is deferred
-  to Run, and once anything is deferred nothing later is served early. }
+  to Run, and once anything is deferred nothing later is served early. While the notes of a file are counted the reading
+  goes on behind it: a cancel, or the closing of that file, ends the count. }
 var
   Msg   : TJSONObject;
   Method: string     ;
 begin
-  if FYielding or (FDeferred.Count > 0) then Exit;
+  if FYielding or ((FDeferred.Count > 0) and (FCountId = '')) then Exit;
   FYielding:= True;
   try
-    while (FDeferred.Count = 0) and InputPending do
+    while ((FDeferred.Count = 0) or (FCountId <> '')) and InputPending do
     begin
       Msg:= ReadMessage;
       if Msg = nil then
@@ -6494,7 +6607,12 @@ begin
         Break;
       end;
       Method:= if Msg.GetValue('method') <> nil then Msg.GetValue('method').Value else '';
-      if (Method = 'textDocument/hover') or (Method = 'draglint/hoverBundle') or
+      var Doc: string;
+      if (FCountId <> '') and (Method = 'textDocument/didClose') and Msg.TryGetValue<string>('params.textDocument.uri', Doc) and
+         SameText(Doc, FCountUri) then FCountStopped:= True;
+      if (FDeferred.Count > 0) and (Method <> '$/cancelRequest') then
+        FDeferred.Enqueue(Msg)
+      else if (Method = 'textDocument/hover') or (Method = 'draglint/hoverBundle') or
          (Method = 'textDocument/definition') or (Method = '$/cancelRequest') or
          (Method = 'draglint/callView') or (Method = 'draglint/callViewLevel') or { the callers view follows the cursor }
          (Method = DEFER_HOVER_METHOD) then { v152 ASYNC: an announcement abandons a running deferred hover }
@@ -7201,10 +7319,12 @@ var
   IdVal: TJSONValue;
 begin
   { $/cancelRequest was a no-op here before 1.52: only the deferred second step
-    of a hover is cancellable; every other request runs to its answer. }
+    of a hover and the notes of a file are cancellable; every other request runs to its answer. }
   if AParams = nil then Exit;
   IdVal:= AParams.GetValue('id');
-  if IdVal <> nil then DeferredHover.CancelRequest(IdVal.ToJSON);
+  if IdVal = nil then Exit;
+  if IdVal.ToJSON = FCountId then FCountStopped:= True
+  else DeferredHover.CancelRequest(IdVal.ToJSON);
 end;
 
 procedure TLSPServer.HandleCompletion(const AId: TJSONValue; const AParams: TJSONObject);
@@ -8141,9 +8261,12 @@ begin
   begin
     { S8: exception isolation. One feature raising answers THIS request with
       -32603 (internal error) and leaves the server alive for the next. }
+    CountBegins(if Method = CODE_LENS_METHOD then Id else nil, Params);
     try
       Feature.Handle(FContext, Method, Id, Params);
     except
+      on E: ECountStopped do
+        if Id <> nil then SendError(Id, LSP_ERR_REQUEST_CANCELLED, E.Message);
       on E: Exception do
       begin
         { stderr only -- stdout is the protocol channel. A notification (Id = nil) has no reply, so this is its only trace. }
@@ -8152,6 +8275,7 @@ begin
         if Id <> nil then SendError(Id, LSP_ERR_INTERNAL, 'internal error in ' + Method + ': ' + E.ClassName + ': ' + E.Message);
       end;
     end;
+    CountBegins(nil, nil);
   end
   else if (Id <> nil) and (Method <> '') then SendError(Id, LSP_ERR_METHOD_NOT_FOUND, 'method not found: ' + Method);
 end;

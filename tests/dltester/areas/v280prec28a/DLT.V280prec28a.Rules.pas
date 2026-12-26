@@ -168,7 +168,7 @@ type
     [TestCase('field: a write of another class, a weak reference', 'referenced-never-set,p29_kept,uKept.pas,2')]
     [TestCase('stream: the size of something else', 'stream-read-result-ignored,p29_kept,uKept.pas,1')]
     [TestCase('cast: an address minus a size', 'win64-pointer-cast,p29_kept,uKept.pas,1')]
-    [TestCase('handle: a library read for its texts', 'handle-leak,p29_kept,uKept.pas,1')]
+    [TestCase('handle: a library read for its texts, a region that clips nothing', 'handle-leak,p29_kept,uKept.pas,2')]
     [TestCase('create inside try: the object before it is lost', 'create-inside-try,p29_kept,uKept.pas,1')]
     [TestCase('list: a list box with the name of a combo box, a line before Break', 'missing-begin-update,p29_kept,uFill.pas,2')]
     [TestCase('registry: opened for writing later', 'registry-hklm-write,p29_kept,uKept.pas,1')]

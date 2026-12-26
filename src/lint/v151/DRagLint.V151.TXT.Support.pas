@@ -1067,7 +1067,7 @@ begin
   begin
     TplPath:= FindTemplate(AFilePath);
     if TplPath = '' then Exit;
-    Tpl:= TSourceFile.ReadAllText(TplPath, TEncoding.UTF8);
+    Tpl:= TSourceFile.ReadUserText(TplPath);
     From:= TXT_HEADER_FILE;
   end
   else if HeaderOptionIsText(AHeaderOption) then
@@ -1085,7 +1085,7 @@ begin
         Format('Header template file not found: %s (%s)', [TplPath, FROM_KEY])));
       Exit;
     end;
-    Tpl:= TSourceFile.ReadAllText(TplPath, TEncoding.UTF8);
+    Tpl:= TSourceFile.ReadUserText(TplPath);
     From:= ExtractFileName(TplPath);
   end;
   T:= SplitTrimmedLines(Tpl);

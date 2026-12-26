@@ -18,9 +18,11 @@ interface
 
 uses
   System.Classes
+  , System.Types
   , System.UITypes
   , Vcl.Forms
   , Vcl.Graphics
+  , Vcl.StdCtrls
   ;
 
 type
@@ -82,6 +84,18 @@ function ThemeColor(ASystemColor: TColor): TColor;
 /// <param name="ABase">The intended colour, e.g. clMaroon for a warning.</param>
 /// <returns>ABase adjusted for contrast, or ABase when no themer is installed.</returns>
 function ThemeStatusColor(ABase: TColor): TColor;
+
+type
+  /// <summary>A label in the warning colour of the theme.</summary>
+  /// <remarks>The IDE themes an Options page after it is built: every label then gets the plain text colour, and the style draws
+  /// it. So this one picks its colour when it draws, and draws itself. Its Font.Color and its Ellipsis are not used.</remarks>
+  TWarningLabel = class(TLabel)
+  protected
+    /// <summary>Draws or measures the text.</summary>
+    /// <param name="Rect">The room; with DT_CALCRECT in Flags it gets the size of the text.</param>
+    /// <param name="Flags">DrawText flags.</param>
+    procedure DoDrawText(var Rect: TRect; Flags: Longint); override;
+  end;
 
 /// <summary>Themed replacement for Vcl.Dialogs.MessageDlg.</summary>
 /// <param name="pMsg">Message text.</param>
@@ -177,7 +191,6 @@ uses
   , System.Math
   , Winapi.Windows
   , Vcl.Controls
-  , Vcl.StdCtrls
   , Vcl.Dialogs
   ;
 
@@ -214,6 +227,13 @@ end;
 function ThemeStatusColor(ABase: TColor): TColor;
 begin
   Result:= if Assigned(GHooks.Status) then GHooks.Status(ABase) else ABase;
+end;
+
+procedure TWarningLabel.DoDrawText(var Rect: TRect; Flags: Longint);
+begin
+  Canvas.Font:= Font;
+  Canvas.Font.Color:= ThemeStatusColor(clMaroon);
+  DrawText(Canvas.Handle, GetLabelText, -1, Rect, DrawTextBiDiModeFlags(Flags));
 end;
 
 function SetFontFrom(pQuery: TFontQuery; AFont: TFont; pPPI: Integer): Boolean;
