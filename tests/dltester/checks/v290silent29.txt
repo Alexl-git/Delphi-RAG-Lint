@@ -10,6 +10,18 @@
 	.Parameter
 	.SecondObject
 	.SecondStatement
+@TDLTV290SilentTest.CreateFirstInTry
+	.Captured
+	.CapturedDestroy
+	.InlineNil
+	.NilAboveIf
+	.NilAboveLoop
+	.NilAboveTry
+	.OtherCaptured
+	.OwnOfTheMethod
+	.Plain
+	.SetAgain
+TDLTV290SilentTest.InlineVariablesAreLocals
 @TDLTV290SilentTest.NamedMask
 	.AndNotZero
 	.AndOther
@@ -33,6 +45,22 @@
 	.Pointer
 	.Read
 	.Stored
+@TDLTV290SilentTest.OtherRules
+	.CommentedBehindCode
+	.CommentedFor
+	.CommentedIf
+	.CommentedProse
+	.ContinueArm
+	.ContinueInLastIf
+	.CtorAssigned
+	.ExitBeforeMore
+	.ExitBeforeOtherBuild
+	.ExitInBothBranches
+	.ExitInLastIf
+	.ExitInLoopOfLastIf
+	.InheritedInIf
+	.InheritedOfAncestor
+	.InlineUnsorted
 @TDLTV290SilentTest.PosThroughLocal
 	.BelowZero
 	.ByReference

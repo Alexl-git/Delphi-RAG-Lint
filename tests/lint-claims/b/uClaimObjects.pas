@@ -231,7 +231,7 @@ begin
   end;
   try
     Sleep(1);
-    List:= TStringList.Create; //~V:create-in-try
+    List:= TStringList.Create; //~G:create-in-try
     List.LoadFromFile(pFile);
   finally
     List.Free;
