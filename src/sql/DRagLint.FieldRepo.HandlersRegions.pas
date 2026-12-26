@@ -265,6 +265,13 @@ function ScanPascal(const pText: string): TPasScan;
 /// </remarks>
 function FindDlfrRegion(const pText, pId: string; out pRegion: TDlfrRegion; out pReason: string): TDlfrRegionState;
 
+/// <summary>The ids of the DLFR regions of a text.</summary>
+/// <param name="pText">Unit text.</param>
+/// <param name="pPrefix">Only ids that start with it (case-insensitive).</param>
+/// <param name="pReason">Receives why the regions cannot be read (they do not nest, an open string); '' = they can.</param>
+/// <returns>The ids in the order of the text, one twice when the region is there twice.</returns>
+function DlfrRegionIds(const pText, pPrefix: string; out pReason: string): TArray<string>;
+
 /// <summary>Text of a new region.</summary>
 /// <param name="pId">Region id; no blanks.</param>
 /// <param name="pContent">Whole lines, already indented.</param>
@@ -1012,6 +1019,18 @@ begin
     pReason := 'hand-edited: the content does not match the hash of the region header';
   if pReason <> '' then
     Result := drsEdited;
+end;
+
+function DlfrRegionIds(const pText, pPrefix: string; out pReason: string): TArray<string>;
+var
+  VRegions: TArray<TDlfrRegion>;
+  VRegion: TDlfrRegion;
+begin
+  Result := nil;
+  if ReadRegions(pText, ScanPascal(pText), VRegions, pReason) then
+    for VRegion in VRegions do
+      if (VRegion.Id <> '') and StartsText(pPrefix, VRegion.Id) then
+        Result := Result + [VRegion.Id];
 end;
 
 function RenderDlfrRegion(const pId, pContent, pIndent, pEol: string): string;

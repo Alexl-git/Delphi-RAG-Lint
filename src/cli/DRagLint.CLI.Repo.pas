@@ -108,6 +108,8 @@ uses
   DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
   DRagLint.CLI.RepoEventSide, { 2.9 FEV29-A: event-side } // dl:unit DRagLint.CLI.RepoEventSide accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSide implements
   DRagLint.FieldRepo.EventSide,
+  DRagLint.FieldRepo.FieldEvents,
+  DRagLint.CLI.RepoEventGlobals,
   DRagLint.CLI.RepoReconcile, { v169 TT-RECON-ENG: reconcile }
   DRagLint.FieldRepo.OrmRun;
 
@@ -644,6 +646,7 @@ begin
   begin
     if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
     if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units']) then Exit(ParamStr(I));
+    if not MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--field-events') then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
@@ -707,6 +710,14 @@ begin
     adopt-regions and upgrade-orm-headers have refused both options before this point }
   Opt.StreamForm:= string.Join(',', CommandLineValues('--stream-form'));
   Opt.BaseUnits:= string.Join(',', CommandLineValues('--base-units'));
+  { 2.9 FEV29-B: stored field events in the generated units }
+  if CommandLineFlag('--field-events') and (not ParseFieldEvents(CommandLineValue('--field-events', ''), Opt.FieldEvents) or (Opt.FieldEvents = feLeave)) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --field-events takes on or off');
+    Exit(EXIT_FAIL);
+  end;
+  if Opt.FieldEvents = feOn then
+    Opt.Globals:= EventGlobalFinder(CommandLineValue('--db', ''));
   var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits <> '');
   Opt.SaveSetting:= CommandLineFlag('--save') and (MatchText(pSub, ['update-orm', 'gen-dataservice']) or Savable);
   if Opt.SaveSetting and SameText(pSub, 'gen-orm-tests') then

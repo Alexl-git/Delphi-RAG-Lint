@@ -114,6 +114,19 @@ function EventUiNamesFile: string;
 /// <remarks>Reads only. When the list of names cannot be read, every event marked server or both has the cause as Warning.</remarks>
 function LoadEventSides(pRepo: TFDConnection; const pOwner: string = ''): TArray<TFrEventSide>;
 
+/// <summary>LoadEventSides with the stored code of each event.</summary>
+/// <param name="pRepo">An open repository of any schema.</param>
+/// <param name="pOwner">Only this table (or form, for scope View); '' = all.</param>
+/// <param name="pBodies">Receives the code; the same index as the result.</param>
+/// <returns>The events, as LoadEventSides.</returns>
+function LoadEventCode(pRepo: TFDConnection; const pOwner: string; out pBodies: TArray<string>): TArray<TFrEventSide>;
+
+/// <summary>The names some event code takes from outside: no member of something, not declared in the code.</summary>
+/// <param name="pBody">The stored code. Strings, comments and `{{FIELD}}` macros do not count.</param>
+/// <returns>Each name once, as the code first writes it, with reserved words and routines of the language too. A name behind a
+/// name (`uShared.GCount`) is there as both words, because the first one can be a unit.</returns>
+function OuterNames(const pBody: string): TArray<string>;
+
 /// <summary>Counts events per side.</summary>
 /// <param name="pEvents">The events of LoadEventSides.</param>
 /// <returns>The counts.</returns>
@@ -366,6 +379,32 @@ begin
   Result := '';
 end;
 
+function OuterNames(const pBody: string): TArray<string>;
+var
+  VWords: TArray<TCodeWord>;
+  VDeclared: TArray<string>;
+  VName: string;
+  VI: Integer;
+begin
+  Result := nil;
+  VWords := CodeWords(pBody);
+  VDeclared := DeclaredNames(VWords);
+  for VI := 0 to High(VWords) - 1 do
+  begin
+    VName := VWords[VI].Text;
+    if EndsStr('.', VWords[VI].Before) then
+    begin
+      if (VWords[VI].Before <> '.') or (VI = 0) or EndsStr('.', VWords[VI - 1].Before) or MatchText(VWords[VI - 1].Text, VDeclared) then
+        Continue; // a member of a call, a macro, a longer path or something the code declares
+      VName := VWords[VI - 1].Text + '.' + VName;
+    end
+    else if MatchText(VName, VDeclared) then
+      Continue;
+    if not MatchText(VName, Result) then
+      Result := Result + [VName];
+  end;
+end;
+
 function EventUiNamesFile: string;
 begin
   Result := ExtractFilePath(ParamStr(0)) + EVENT_UI_NAMES_FILE;
@@ -536,6 +575,13 @@ end;
 
 function LoadEventSides(pRepo: TFDConnection; const pOwner: string): TArray<TFrEventSide>;
 var
+  VBodies: TArray<string>;
+begin
+  Result := LoadEventCode(pRepo, pOwner, VBodies);
+end;
+
+function LoadEventCode(pRepo: TFDConnection; const pOwner: string; out pBodies: TArray<string>): TArray<TFrEventSide>;
+var
   VEvents: TArray<TStoredEvent>;
   VStored: TDictionary<string, TFrEventSide>;
   VRow: TFrEventSide;
@@ -543,9 +589,11 @@ var
   VNamesError, VName: string;
   VI: Integer;
 begin
+  pBodies := nil;
   VEvents := StoredEvents(pRepo, pOwner);
   if VEvents = nil then
     Exit(nil);
+  SetLength(pBodies, Length(VEvents));
   VNamesError := '';
   try
     VNames := TFrUiNames.Load(EventUiNamesFile);
@@ -559,6 +607,7 @@ begin
     for VI := 0 to High(VEvents) do
     begin
       Result[VI] := VEvents[VI].Side;
+      pBodies[VI] := VEvents[VI].Body;
       if VStored.TryGetValue(EventKey(Result[VI]), VRow) and SameText(VRow.Source, EVENT_SIDE_SET) then
       begin
         Result[VI].Side := VRow.Side;

@@ -315,6 +315,71 @@ a unit still needs `MStreams`, the unit stays in the `uses` clause.
 The run stops before it writes anything when `uMicObjectBase` still declares `Writer` / `Reader` as `abstract` (a class
 without them could not be created), or when `IMicObject` has no `WriteTo` / `ReadFrom`.
 
+### Stored field events in the units: `--field-events on` (2.9)
+
+The repository stores event code: `OnValidate`, `OnChange`, calculations, dataset events. Without a form nothing runs it, so a
+row that comes from another program is saved unchecked. `--field-events on` writes that code into the generated units, for the
+events [[repo-event-side]] gives the side `server` or `both`. An event of the client never gets there.
+
+```
+drag-lint repo gen-orm --repo App.dlrepo --code-dir orm --field-events on --db App.sqlite --apply
+drag-lint repo gen-dataservice --repo App.dlrepo --code-dir orm --server-dir server --client-dir client --field-events on --db App.sqlite --apply
+drag-lint repo update-orm --repo App.dlrepo --code-dir orm --server-dir server --field-events on --db App.sqlite --apply
+```
+
+Take `update-orm` for units you already have: it touches the regions only. The option is off by default.
+
+**The row object.** For a calculated field `TOTAL` of `DEMO_ORDER`, `uDEMO_ORDER.PAS` gets the stored code as a method, and
+`TmcDEMO_ORDER.CalcFields`, which runs all calculations in the order they depend on each other. Client and server share it:
+
+```pascal
+procedure TdmOrders.tblOrdersCalcFields(DataSet: TDataSet);
+begin
+  TmcDEMO_ORDER.CalcFields(DataSet);   // the client form
+end;
+
+Total:= Order.CalcTOTAL;               // any row object, on either side
+```
+
+You write that handler yourself: `gen-handlers` and `gen-calc` still put a copy of the code into the form.
+
+**The server unit.** `uDEMO_ORDER_SERVER.PAS` gets one method per event, with the parameters the component gives it, and one that
+takes a row object: `ValidateQTY(Order)`, `ChangeTITLE(Order)`, `GetTextTITLE(Order, True)`, `BeforePostTITLE(Order)`.
+
+* `ValidateRow(Order)` runs every `OnValidate`. The first that fails raises its own message. `Save` calls it before anything is
+  written; it then rolls back, logs that message and returns False.
+* The other events have no moment of their own on a server. Your code calls them. The columns they change go back into the object.
+* The code of a grid or editor event gets the row as a first parameter, `pRow`. No method calls it with a row object.
+
+The code works on a dataset with one row, made for the call (`EventRow`, class `TMicEventRow` in `uMicFieldEvents.PAS`, written
+once). So `AsFloat` or `DisplayText` do on the server what they do in the form. Three things differ:
+
+* A row object has no NULL. An empty text, a date 0 and an empty list are NULL in the row; a number and a Boolean never are. Code
+  that asks `IsNull` of such a column gets a warning.
+* Setting a field starts no other event.
+* The row has the columns and the generated calculations. A lookup field, a picture and a calculation of the client are missing.
+
+**Not generated**, with a `REFUSED region` line that says why: code that reads a field of another table (`{{C.LIMIT}}`) or one
+the row does not have, a calculation that reads a calculation that is not generated, a cycle, an event with unknown parameters. The
+other events of the unit are written. With `--apply` the exit code is then 1, of `update-orm` 4. To accept it, set the event to `client`.
+
+**Threads.** Several threads can run the events at once. The generated methods keep their data in parameters and locals. Your code
+must do the same. With `--db <project index>` each name the code takes from outside is looked up: a variable of a unit, or a
+constant with a type under `{$J+}`, gives a warning with unit and line. A `threadvar`, a local and a name behind a dot do not. A
+variable inside a routine your code calls is not seen. Without an index the run says that the check did not run.
+
+**User interface names** such as `ShowMessage` do not stop an event. The method has a comment, and the run prints a warning.
+
+**Hand edits.** Every method is a region with a hash (`DLFR DEMO_ORDER.Event.QTY.Field.OnValidate`).
+
+* A method you changed is kept, named and still declared, also when its event is gone. `update-orm --overwrite-edited <id>` replaces it.
+* When the shared part (the declarations, or the methods on the row) was changed by hand and would have to change, the event
+  code of that unit stays as it is and the run says so.
+* `--field-events off` takes the code out of all units of a table, or out of none when a method was changed. Units in the `uses`
+  clauses stay.
+* Without the option `update-orm` leaves event code alone. `gen-orm` and `gen-dataservice` write whole units, so they refuse a table
+  whose units have event code until you say `on` or `off`.
+
 ### A new project: `--base-units on` (2.7)
 
 The generated units derive from a few base units. `--base-units on` writes those that are absent, so the units compile

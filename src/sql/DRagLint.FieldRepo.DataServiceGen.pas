@@ -19,6 +19,7 @@ uses
   DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.OrmStreamForm,
+  DRagLint.FieldRepo.FieldEvents,
   DRagLint.FieldRepo.OrmGen;  // dl:unit DRagLint.FieldRepo.OrmGen accepted -- the data-service generator emits files named by the ORM generator's ORM_FILE_EXT / ORM_PAS_PREFIX; the two generators travel together
 
 /// <summary>Plans repo gen-dataservice: u&lt;T&gt;_SERVER.PAS in pServerDir and
@@ -107,6 +108,11 @@ type
     /// <summary>2.7 ORMBIN27: on writes the public base units that are absent (--base-units on|off); the same verbs. '' = the
     /// repository setting base_units, else off. SaveSetting saves it.</summary>
     BaseUnits: string;
+    /// <summary>2.9: stored field events in the generated units (--field-events on|off); gen-orm, update-orm, gen-dataservice.
+    /// feLeave = not given: no event code is added, and what a unit has stays.</summary>
+    FieldEvents: TFieldEventMode;
+    /// <summary>2.9: the project index for variables of units that stored event code uses; nil = no index.</summary>
+    Globals: TFevGlobalFinder;
     /// <summary>2.7 ORMBIN27: the two values above with the settings applied; set by RunOrmGenVerb.</summary>
     Form: TOrmFormOptions;
     /// <summary>update-orm: comma-separated ids of hand-edited regions to overwrite (--overwrite-edited), ALL = every
@@ -680,6 +686,28 @@ begin
       pOut.Add(Format('domain binding %s = %s', [Bind.Domain, Bind.Text]));
 end;
 
+{ 2.9 FEV29-B: --field-events }
+procedure PlanEvents(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pBinds: TArray<TOrmDomainBind>; var pPlan: TArray<TOrmFileChange>;
+  pSkipped: TStrings);
+var
+  Events: TFieldEventOptions;
+begin
+  if not MatchText(pOptions.Sub, ['gen-orm', 'update-orm', 'gen-dataservice']) then
+    Exit;
+  Events:= Default(TFieldEventOptions);
+  Events.Mode:= pOptions.FieldEvents;
+  Events.WholeUnits:= not SameText(pOptions.Sub, 'update-orm');
+  Events.CodeDir:= pOptions.CodeDir;
+  Events.ServerDir:= pOptions.ServerDir;
+  Events.Overwrite:= pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty);
+  Events.Ask:= pOptions.Ask;
+  Events.Resolver:= pOptions.Resolver;
+  Events.Globals:= pOptions.Globals;
+  Events.Binds:= pBinds;
+  Events.Form:= pOptions.Form;
+  PlanFieldEvents(pConn, Events, pPlan, pSkipped);
+end;
+
 function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;
 var
   Opts: TOrmVerbOptions;
@@ -733,6 +761,7 @@ begin
           end;
           if not PlanVerb(Conn, Opts, Tables, Binds, Skipped, Plan, pOut) then
             Exit;
+          PlanEvents(Conn, Opts, Binds, Plan, Skipped);
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
           ReportPlan(pOptions, Plan, Skipped, pOut);
         end;
