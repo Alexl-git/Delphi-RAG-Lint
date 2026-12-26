@@ -613,6 +613,8 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
+  , System.Math
+  , System.StrUtils
   , DRagLint.Preprocess.Profile  // DprojGroupChain
   ;
 
@@ -1450,23 +1452,46 @@ const
   { PREC28-B: the name stands in the value list of an enumeration being declared: 'TMode = (cmCBC, cmECB' uses nothing }
   OWN_ENUM_RE = '(?:;|\btype)\s*\w+\s*=\s*\([^()]*$';
   { PREC28-B: a translated C header declares every cipher of the library and loads it by name: no line of that uses one }
-  IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bLoad\w*\s*\([^;()]*|\bAssigned\s*\(\s*|\bRegister\w*\s*\([^;()]*)$';
-  IMPORT_AFTER_RE  = '^\s*(?:(?:,\s*\w+)*\s*:\s*(?:function|procedure|T\w+)\b|:=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+)';
+  IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bAssigned\s*\(\s*)$';
+  IMPORT_AFTER_RE  = '^\s*(?::=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+)';
+  { 2.9: a call that loads the routine by its name, which stands beside it: Load(EVP_des_cbc, 'EVP_des_cbc'); or registers a class }
+  LOADER_RE        = '\b(?:Load|Register)\w*\s*\([^;()]*$';
+  { 2.9: a declaration, so outside of the bodies: there it is the label of a case }
+  DECLARED_RE      = '^\s*(?:,\s*\w+)*\s*:\s*(?:function|procedure|T\w+)\b';
 var
   M: TMatch;
+
+  { the name stands in the body of a routine; with AFreeOnly: of one that is no method }
+  function InBody(AFreeOnly: Boolean): Boolean;
+  begin
+    Result:= False;
+    for var R: TAppRoutine in ASrc.Routines do
+      if (R.BodyPos <= M.Index) and (M.Index < R.BodyEnd) then
+      begin
+        if AFreeOnly and ContainsStr(R.Name, '.') then Exit(False);
+        Result:= True;
+      end;
+  end;
 
   function IsImport: Boolean;
   begin
     { the masked text is long: a window around the name is enough }
     var From: Integer:= if M.Index > 200 then M.Index - 200 else 1;  // dl:ok large-magic-number@06ad -- REVIEWED 2026-12-25 INT28: characters of text looked at before the match
-    Result:= TRegEx.IsMatch(Copy(ASrc.Masked, From, M.Index - From), IMPORT_BEFORE_RE, [roIgnoreCase])
-      or TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, 200), IMPORT_AFTER_RE, [roIgnoreCase]);
+    var Before: string:= Copy(ASrc.Masked, From, M.Index - From);
+    var After : string:= Copy(ASrc.Masked, M.Index + M.Length, 200);
+    var Loader: TMatch:= TRegEx.Match(Before, LOADER_RE, [roIgnoreCase]);
+    var CallEnd: Integer:= PosEx(';', ASrc.Masked, M.Index);
+    Result:= TRegEx.IsMatch(Before, IMPORT_BEFORE_RE, [roIgnoreCase]) or TRegEx.IsMatch(After, IMPORT_AFTER_RE, [roIgnoreCase])
+      or (Loader.Success and StartsText('Register', Loader.Value) and M.Value.StartsWith('T'))
+      or (Loader.Success and ContainsText(Copy(ASrc.Raw, From + Loader.Index - 1, CallEnd - From - Loader.Index + 1), '''' + M.Value + ''''))
+      or (TRegEx.IsMatch(After, DECLARED_RE, [roIgnoreCase]) and not InBody(False));
   end;
 
-  { the unit that declares the class: its own methods use no cipher by naming it }
+  { the unit that declares the class: its declarations and the methods beside it use no cipher by naming it; 2.9: a plain routine does }
   function DeclaredHere: Boolean;
   begin
-    Result:= M.Value.StartsWith('T') and TRegEx.IsMatch(ASrc.Masked, '\b' + M.Value + '\s*=\s*class\b', [roIgnoreCase]);
+    Result:= M.Value.StartsWith('T') and TRegEx.IsMatch(ASrc.Masked, '\b' + M.Value + '\s*=\s*class\b', [roIgnoreCase])
+      and not InBody(True);
   end;
 
 begin
@@ -1516,6 +1541,26 @@ begin
   end;
 end;
 
+{ AName, called without a qualifier in the routine ACaller, is a routine of this unit or a method of the class of ACaller or of an
+  ancestor in this unit. }
+function IsOwnRoutineAt(const ASrc: TAppSrc; const ACaller, AName: string): Boolean;
+begin
+  for var R: TAppRoutine in ASrc.Routines do
+    if SameText(R.Name, AName) then Exit(True);
+  var Cls: string:= Copy(ACaller, 1, LastDelimiter('.', ACaller) - 1);
+  var Seen: string:= ',';
+  while (Cls <> '') and not ContainsText(Seen, ',' + Cls + ',') do
+  begin
+    Seen:= Seen + Cls + ',';
+    var Decl: TMatch:= TRegEx.Match(ASrc.Masked, '\b' + TRegEx.Escape(Copy(Cls, LastDelimiter('.', Cls) + 1, MaxInt))
+      + '\s*=\s*(?:packed\s+)?(?:class|record|object)\b(?!\s*;)\s*(?:abstract\s*|sealed\s*)?(?:\(\s*(\w+))?([\s\S]*?)\bend\s*;', [roIgnoreCase]);
+    if not Decl.Success then Exit(False);
+    if TRegEx.IsMatch(Decl.Groups[2].Value, '\b(?:procedure|function)\s+' + AName + '\b', [roIgnoreCase]) then Exit(True);
+    Cls:= Decl.Groups[1].Value;
+  end;
+  Result:= False;
+end;
+
 class procedure TAppChecks.WritelnInGuiApp(const ASrc: TAppSrc; const APath: string; const AProgramHasConsole: TProgramConsoleProbe;
   AOut: TList<TLintFinding>);
 const
@@ -1536,8 +1581,8 @@ begin
   for UM in TRegEx.Matches(ASrc.Masked, '\buses\b([\s\S]*?);', [roIgnoreCase]) do Uses_:= Uses_ + ' ' + UM.Groups[1].Value;
   Gui:= TRegEx.IsMatch(Uses_, '\b(?:Vcl\.|FMX\.)?(?:Forms|Controls)\b', [roIgnoreCase]);
   if not Gui then Exit;
-  { 2.8 PREC28-B: a stream class of the unit has a method Write; neither its header nor a bare call is the console }
-  if TRegEx.IsMatch(ASrc.Masked, '\b(?:procedure|function)\s+(?:\w+\s*\.\s*)?Write(?:Ln)?\b', [roIgnoreCase]) then Exit;
+  { 2.8 PREC28-B: a stream class of the unit has a method Write; neither its header nor a bare call in the class is the console }
+  var HasOwn: Boolean:= TRegEx.IsMatch(ASrc.Masked, '\b(?:procedure|function)\s+(?:\w+\s*\.\s*)?Write(?:Ln)?\b', [roIgnoreCase]);
   var Buffer: TRegEx:= TRegEx.Create('^[a-z_][\w.\[\]^]*(?:\^\s*,|\s*,\s*(?:\d+\s*\)|[^,;)]*\b(?:SizeOf|Length|StrLen)\s*\())', [roIgnoreCase]);
   for M in TRegEx.Matches(ASrc.Masked, '(?<![\w\.])(?:System\.)?(Write|WriteLn)\s*\(\s*([^,\)]*)', [roIgnoreCase]) do
   begin
@@ -1546,8 +1591,16 @@ begin
     if (FirstArg <> '') and TRegEx.IsMatch(FirstArg, '^\w+$') and
        (TRegEx.IsMatch(FirstArg, '(?:File|Log|Txt|Writer|Stream)$', [roIgnoreCase]) or
         TRegEx.IsMatch(ASrc.Masked, '\b' + FirstArg + '\b\s*(?:,\s*\w+\s*)*:\s*(?:System\.)?(?:TextFile|Text|TStreamWriter|TTextWriter|TStringWriter)\b', [roIgnoreCase])) then Continue;
-    { 2.8 PREC28-B: Write(X, SizeOf(X)) hands a buffer and its length to a stream (a method, or with Stream do) }
-    Skip:= TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);  // dl:ok regex-created-in-loop@aecc -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+    if HasOwn then
+    begin
+      if TRegEx.IsMatch(Copy(ASrc.Masked, Max(1, M.Index - MAX_COUNT_ARG), Min(M.Index - 1, MAX_COUNT_ARG)), '\b(?:procedure|function)\s+$', [roIgnoreCase]) then Continue;
+      Skip:= False;
+      for R in ASrc.Routines do
+        if (R.BodyPos <= M.Index) and (M.Index < R.BodyEnd) and IsOwnRoutineAt(ASrc, R.Name, M.Groups[1].Value) then Skip:= True;
+      if Skip then Continue;
+    end;
+    { 2.8 PREC28-B: Write(X, SizeOf(X)) hands a buffer and its length to a stream (a method, or with Stream do); a text in front is blank here }
+    Skip:= SameText(M.Groups[1].Value, 'Write') and (FirstArg <> '') and TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);  // dl:ok regex-created-in-loop@aecc -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     { 2.9: so does Write(P^, Count) and Write(Buf, 2) or Write(Buf, StrLen(Buf) + 1); a literal in front is a text }
     Skip:= Skip or (SameText(M.Groups[1].Value, 'Write') and Buffer.IsMatch(FirstArg + Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG)));
     Blocks:= ASrc.Enclosing(M.Index + 1);

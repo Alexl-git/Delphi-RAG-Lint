@@ -553,7 +553,10 @@ type
     /// <param name="AName">Lower-case name of the called routine.</param>
     /// <param name="AVar">Lower-case name of the pointer.</param>
     /// <returns>True only for direct neighbours; anything between them may have filled the record already.</returns>
-    function IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;
+    function IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;
+    function HasPrivateCopy(const ARoutine, AIdent, ACall: TTSNode): Boolean;
+    function ManagedFieldsOf(const AType: string): TArray<string>;
+    function CanHoldPointer(const AType: string; ADepth: Integer): Boolean;
     function HandsOverPlainElements(const AName, AType: string): Boolean;
     /// <summary>True when N clears a local variable or an out parameter with zeros before the routine names it.</summary>
     /// <param name="N">The call node.</param>
@@ -1262,7 +1265,7 @@ begin
     if DeclTypeOf(X, T) then
     begin
       if not IsUtf16String(T) then Exit;
-      if RoutineHasCallOn(R, ['uniquestring'], LowerCase(NodeStr(X))) then Exit; { 2.8: the buffer is a private copy }
+      if HasPrivateCopy(R, X, ACall) then Exit; { 2.8: the buffer is a private copy }
       if IsValueStringParam(R, X) then
         AWhy:= Format('the string parameter ''%s'', which may be a literal at the call site', [NodeStr(X)])
       else if (not R.IsNull) and LocalAssignedReadOnly(R, X, ACall) then
@@ -1272,6 +1275,36 @@ begin
       AWhy:= Format('the constant ''%s''', [NodeStr(X)]);
   end;
   Result:= AWhy <> '';
+end;
+
+{ 2.9: UniqueString(AIdent) has run whenever ACall does, and AIdent holds no literal again since. }
+function TMemRun.HasPrivateCopy(const ARoutine, AIdent, ACall: TTSNode): Boolean;
+const
+  BRANCHES: array[0..10] of string = ('if', 'ifElse', 'while', 'for', 'foreach', 'case', 'caseCase', 'exceptionHandler', 'exceptionElse', 'lambda', 'defProc');
+
+  function RunsBeforeCall(const AUnique: TTSNode): Boolean;
+  begin
+    var Up: TTSNode:= AUnique;
+    while not Up.IsNull and (Up.EndByte < ACall.EndByte) do
+    begin
+      if MatchStr(Up.NodeType, BRANCHES) then Exit(False);
+      Up:= Up.Parent;
+    end;
+    Result:= not MatchStr(Up.NodeType, ['ifElse', 'case']);
+  end;
+
+  function Scan(const N: TTSNode): Boolean;
+  begin
+    if N.IsNull or (N.StartByte >= ACall.StartByte) then Exit(False);
+    if (N.NodeType = 'exprCall') and (CallName(N) = 'uniquestring') and ContainsIdent(N.ChildByField('args'), LowerCase(NodeStr(AIdent)))
+      and RunsBeforeCall(N) then Exit(True);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if Scan(N.NamedChild(I)) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  Result:= Scan(ARoutine) and not LocalAssignedReadOnly(ARoutine, AIdent, ACall);
 end;
 
 function TMemRun.RoutineHasCallOn(const ARoutine: TTSNode; const ANames: array of string; const ALowerVar: string): Boolean;
@@ -1348,7 +1381,36 @@ begin
       [NodeStr(N.ChildByField('entity')), Why]), SEV_WARNING);
 end;
 
-function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;
+{ 2.9: names, lower case, of the fields of the record AType that are counted; nil when the record is not known. }
+function TMemRun.ManagedFieldsOf(const AType: string): TArray<string>;
+var
+  Names: TArray<string>;
+
+  procedure Collect(const N: TTSNode);
+  begin
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if N.NamedChild(I).NodeType <> 'declField' then Collect(N.NamedChild(I))
+      else if IsManagedType(LowerText(N.NamedChild(I).ChildByField('type')), 0) then
+        for var J: Integer:= 0 to N.NamedChild(I).NamedChildCount - 1 do
+          if IsIdent(N.NamedChild(I).NamedChild(J)) then Names:= Names + [LowerText(N.NamedChild(I).NamedChild(J))];
+  end;
+
+begin
+  Names:= nil;
+  var Decl: TTSNode;
+  if FTypeDecls.TryGetValue(AType, Decl) then Collect(Decl)
+  else
+    for var Store: ISymbolStore in [FStore, FLib] do
+      if (Store <> nil) and (Names = nil) then
+        for var S: TSymbol in Store.FindSymbolsByExactName(AType) do
+          if S.Kind = skRecord then
+            for var Kid: TSymbol in Store.FindAllChildSymbols(S.Id) do
+              if (Kid.Kind = skField) and IsManagedType(LowerCase(StringReplace(Kid.Signature, ' ', '', [rfReplaceAll])), 0) then
+                Names:= Names + [LowerCase(Kid.Name)];
+  Result:= Names;
+end;
+
+function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;
 
   function Beside(ANext: Boolean): string;
   begin
@@ -1367,15 +1429,21 @@ begin
   begin
     var After: string:= Beside(True);
     if StartsStr('fillchar(' + AVar + '^,', After) or StartsStr('zeromemory(' + AVar + ',', After) then Exit(True);
-    { 2.8 PREC28-B: GetMem(Rec, ..); ..; Pointer(Rec.Name) := nil: the fields are set up by hand }
+    { 2.8 PREC28-B: GetMem(Rec, ..); ..; Pointer(Rec.Name) := nil: the fields are set up by hand; 2.9: every counted one, before
+      anything else touches it }
+    var Open: TArray<string>:= ManagedFieldsOf(AType);
+    if Open = nil then Exit(False);
     var S: TTSNode:= N;
     while not S.IsNull and (S.NodeType <> 'statement') do S:= S.Parent;
-    while not S.IsNull do
+    while not S.IsNull and (Open <> nil) do
     begin
       S:= S.NextNamedSibling;
-      if not S.IsNull and StartsStr('pointer(' + AVar + '.', LowerText(S)) then Exit(True);
+      var Text: string:= if S.IsNull then '' else LowerText(S);
+      for var I: Integer:= High(Open) downto 0 do
+        if TRegEx.IsMatch(Text, '^pointer\(' + AVar + '\^?\.' + Open[I] + '\):=nil\b') then Delete(Open, I, 1)
+        else if TRegEx.IsMatch(Text, '\b' + AVar + '\^?\.' + Open[I] + '\b') then Exit(False);
     end;
-    Exit(False);
+    Exit(Open = nil);
   end;
   if not MatchStr(AName, ['fillchar', 'zeromemory']) then Exit(False);
   var Before: string:= Beside(False);
@@ -1511,7 +1579,7 @@ begin
     if IsIdent(A) and not R.IsNull and TRegEx.IsMatch(NodeStr(R.ChildByField('header')), '\b' + NodeStr(V) + '\b[\w\s,]*:\s*array\s+of\b', [roIgnoreCase])
        and not IsManagedType(Copy(X, Length('arrayof') + 1), 0) then Continue;
     if IsIdent(A) and HandsOverPlainElements(AName, X) then Continue;
-    if IsFreshBlockPair(N, AName, LowerCase(NodeStr(V))) then Continue;
+    if IsFreshBlockPair(N, AName, LowerCase(NodeStr(V)), X) then Continue;
     if IsFirstTouch(N, R, AName, LowerCase(NodeStr(V))) then Continue;
     EmitAt(N, RULE_MANAGED, Format('%s on ''%s'' of type %s, which holds strings, interfaces or dynamic arrays: ' +
       'the references are overwritten or dropped without reference counting (leak or double free). Use ' +
@@ -1651,6 +1719,36 @@ end;
 
 { raw-memory-leak and handle-leak: a local that receives memory or a handle and is neither released
   nor handed on anywhere in the routine (nested routines included). }
+{ 2.9: a value of AType can keep a pointer: a class, an interface, a pointer, or a record with a field of such a type. }
+function TMemRun.CanHoldPointer(const AType: string; ADepth: Integer): Boolean;
+begin
+  var T: string:= LowerCase(TRegEx.Replace(AType, '\s+|<.*$', ''));
+  T:= Copy(T, LastDelimiter('.', T) + 1, MaxInt);
+  if (T = '') or (ADepth > MAX_TYPE_DEPTH) then Exit(False);
+  if StartsStr('^', T) or MatchStr(T, ['pointer', 'variant', 'olevariant', 'tvalue']) then Exit(True);
+  var Known: Boolean:= False;
+  for var Store: ISymbolStore in [FStore, FLib] do
+    if (Store <> nil) and not Known then
+      for var S: TSymbol in Store.FindSymbolsByExactName(T) do
+        case S.Kind of
+          skClass, skInterface: Exit(True);
+          skEnum: Known:= True;
+          skTypeAlias:
+            begin
+              Known:= True;
+              if StartsStr('^', Trim(S.Signature)) or (not SameText(Trim(S.Signature), T) and CanHoldPointer(S.Signature, ADepth + 1)) then Exit(True);
+            end;
+          skRecord:
+            begin
+              Known:= True;
+              for var Kid: TSymbol in Store.FindAllChildSymbols(S.Id) do
+                if (Kid.Kind = skField) and CanHoldPointer(Kid.Signature, ADepth + 1) then Exit(True);
+            end;
+        end;
+  { a type of a library that no index covers: PChar, PByte, TStream, IStream; not THandle and the like }
+  Result:= not Known and TRegEx.IsMatch(Trim(AType), '^(?:\w+\.)*(?:P[A-Z]|I[A-Z][a-z]|T(?!Handle|Bytes|DateTime|Array)[A-Z])');
+end;
+
 procedure TMemRun.CheckRoutineLeaks(const ADef: TTSNode);
 type
   TAlloc = record
@@ -1854,8 +1952,8 @@ var
     Result:= False;
   end;
 
-  { 2.8 PREC28-B: 'Result := Wrap(Kind, P)' with a function of the project that returns no plain value: the caller gets
-    the block inside of what Wrap builds. }
+  { 2.8 PREC28-B: 'Result := Wrap(Kind, P)' with a function of the project: the caller gets the block inside of what Wrap builds;
+    2.9: when that is something that can hold a pointer. }
   function WrapsIntoResult(const ACall: TTSNode; const ACallName: string): Boolean;
   begin
     Result:= False;
@@ -1865,7 +1963,31 @@ var
     Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
-        and not TRegEx.IsMatch(S.Signature, ':\s*(\w*Int\w*|Integer|Cardinal|Boolean|Byte|Word|(\w*)string|Double|Extended|Single|Char)\s*;?\s*$', [roIgnoreCase]) then Exit(True);  // dl:ok regex-created-in-loop@9fc6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, 0) then Exit(True);  // dl:ok regex-created-in-loop@9fc6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+  end;
+
+  { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected. 2.9: AAlloc was, into that DC, and each object
+    that was goes this way, or it is the last one selected before. }
+  function DeletedByDeselecting(const AAlloc: TAlloc): Boolean;
+  begin
+    Result:= False;
+    if AAlloc.Release <> 'DeleteObject' then Exit;
+    var Text: string:= NodeStr(ADef);
+    for var Del: TMatch in TRegEx.Matches(Text, '\bDeleteObject\s*\(\s*SelectObject\s*\(\s*([\w.]+)\s*,', [roIgnoreCase]) do
+    begin
+      var InDC: string:= TRegEx.Escape(Del.Groups[1].Value) + '\s*,\s*';
+      var Dels: Integer:= TRegEx.Matches(Text, '\bDeleteObject\s*\(\s*SelectObject\s*\(\s*' + InDC, [roIgnoreCase]).Count;
+      var Chosen: string:= ',';
+      var Last  : string:= '';
+      for var Sel: TMatch in TRegEx.Matches(Text, '\bSelectObject\s*\(\s*' + InDC + '(?:\w+\s*\(\s*)?([\w.]+)', [roIgnoreCase]) do
+        for var Made: TAlloc in Allocs do
+          if SameText(Made.Name, Sel.Groups[1].Value) then
+          begin
+            if Sel.Index < Del.Index then Last:= Made.Name;
+            if not ContainsText(Chosen, ',' + Made.Name + ',') then Chosen:= Chosen + Made.Name + ',';
+          end;
+      if (Last = AAlloc.Name) or (ContainsText(Chosen, ',' + AAlloc.Name + ',') and (Dels >= Chosen.CountChar(',') - 1)) then Exit(True);
+    end;
   end;
 
   { 2.9: ANode stands in an anonymous method, which may run and close the handle after this routine has ended. }
@@ -1970,8 +2092,7 @@ begin
       if Done.ContainsKey(A.Name) then Continue;
       Done.Add(A.Name, True);
       if Handled(ADef, A) then Continue;
-      { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected, the one created here }
-      if (A.Release = 'DeleteObject') and TRegEx.IsMatch(NodeStr(ADef), '\bDeleteObject\s*\(\s*SelectObject\s*\(', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@bd70 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
+      if DeletedByDeselecting(A) then Continue;
       if A.Rule = RULE_RAWLEAK then
         EmitAt(A.Site, A.Rule, Format('''%s'' receives memory from %s, but this routine never releases it (%s) ' +
           'and never hands it on: a leak on every call. Release it in a try..finally.', [NodeStr(A.VarNode), A.Fn, A.Release]),

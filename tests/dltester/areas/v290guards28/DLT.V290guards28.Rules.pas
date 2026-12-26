@@ -2,7 +2,7 @@ unit DLT.V290guards28.Rules;
 
 /// <summary>True faults that an exemption of 2.8 had silenced, each beside the harmless shape the exemption was made for.</summary>
 /// <remarks>Each fixture folder tests\lint-project\g28_.. is indexed without a library, then lint-all runs the rules its marks name.
-/// `// HIT rule` = the line must carry the rule, `// OK rule` = it must not. Category v290guards28.</remarks>
+/// `// HIT rule` = the line must carry the rule, `// OK rule` = it must not. // HIT rule @uForm.dfm:5 marks a line of another file. Category v290guards28.</remarks>
 
 interface
 
@@ -21,6 +21,10 @@ type
     [Test]
     [TestCase('credentials, addresses, plain FTP', 'g28_sec,20')]
     [TestCase('rules that are queries', 'g28_qry,15')]
+    [TestCase('threads', 'g28_v_thr,5')]
+    [TestCase('registry, ciphers, command line', 'g28_v_reg,7')]
+    [TestCase('console', 'g28_v_con,4')]
+    [TestCase('memory, handles', 'g28_v_mem,3')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 
@@ -46,7 +50,8 @@ type
   end;
 
 const
-  MARK_RX     = '// (HIT|OK) ([\w-]+)';
+  MARK_RX     = '// (HIT|OK) ([\w-]+)(?: @([\w.]+):(\d+))?';
+  MARK_PLACE  = 3;  { group: the file and line of a mark that stands elsewhere }
   SHOWN_CHARS = 300;
 
 function KeyOf(const pFile, pRule: string; pLine: Integer): string;
@@ -74,6 +79,11 @@ begin
         Mark.Rule:= M.Groups[2].Value;
         Mark.Line:= I + 1;
         Mark.IsHit:= M.Groups[1].Value = 'HIT';
+        if M.Groups.Count > MARK_PLACE then
+        begin
+          Mark.FileName:= M.Groups[MARK_PLACE].Value;
+          Mark.Line:= M.Groups[MARK_PLACE + 1].Value.ToInteger;
+        end;
         Result:= Result + [Mark];
       end;
   end;
