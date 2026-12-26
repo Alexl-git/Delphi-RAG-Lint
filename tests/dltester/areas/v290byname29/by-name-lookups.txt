@@ -136,3 +136,4 @@ V290.LibraryProof | IsProjectName | 1 | later -- came with a lane of 2.9; a rout
 V290.NewbComment |  | 1 | harmless -- the query reads the members of a type that a comment names; a comment may name a type of any unit
 V290.NewbComment | TCommentReader.IsOpenQuestion | 1 | harmless -- a comment may name a type of any unit, used or not
 Diagnostics.AstChecks | VisibleEnumValue | 1 | harmless -- it counts only the values of this file and of the units in its uses clauses
+Lint.FixScope | StoreHasHelper | 1 | harmless -- SeesHelper asks InReach for the helper and for each helper that inherits from it

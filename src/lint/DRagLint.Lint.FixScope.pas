@@ -84,6 +84,15 @@ begin
   Result:= True;
 end;
 
+{ Can the file AFileId (0: any) see the helper AHelper, or one that inherits from it? }
+function SeesHelper(const AStore: ISymbolStore; AFileId: Int64; const AHelper: TSymbol): Boolean;
+begin
+  if InReach(AStore, AFileId, [AHelper]) <> nil then Exit(True);
+  for var LHeir: string in AStore.FindDescendantNames(AHelper.Name) do
+    if NamedInReach(AStore, AFileId, LHeir.Substring(LHeir.LastIndexOf('.') + 1)) <> nil then Exit(True);
+  Result:= False;
+end;
+
 { Does a class helper of AStore that the file AFileId can see (0: any) declare a Free? }
 function StoreHasHelper(const AStore: ISymbolStore; AFileId: Int64): Boolean;
 var
@@ -92,7 +101,7 @@ begin
   for var S: TSymbol in AStore.FindSymbolsByNameOfKinds('Free', [skFunction, skProcedure, skMethod]) do
   begin
     Owner:= AStore.GetSymbolById(S.ParentId);
-    if Owner.IsHelper and (Owner.Kind = skClass) and (InReach(AStore, AFileId, [Owner]) <> nil) then Exit(True);
+    if Owner.IsHelper and (Owner.Kind = skClass) and SeesHelper(AStore, AFileId, Owner) then Exit(True);
   end;
   Result:= False;
 end;
