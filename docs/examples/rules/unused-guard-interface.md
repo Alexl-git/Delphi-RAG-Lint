@@ -19,9 +19,12 @@ type
   end;
 
   TCache = class
+  private
     FCount: Integer;
+  public
     function Lock: IGuard;
     procedure Clear;
+    property Count: Integer read FCount;
   end;
 
 function TCache.Lock: IGuard;
@@ -48,10 +51,13 @@ type
   end;
 
   TCache = class
+  private
     FCount: Integer;
     FHeld: IGuard;
+  public
     function Lock: IGuard;
     procedure Clear;
+    property Count: Integer read FCount;
   end;
 
 function TCache.Lock: IGuard;
