@@ -153,6 +153,30 @@ type
     [TestCase('ByValue', 'procedure Show(X: TStringList);~begin~  X.Clear;~end;~procedure P(L: TStringList);~begin~  L.Clear;~  Show(L);~  if L = nil then Exit;~end;|13', '|')]
     [TestCase('NoCall', 'procedure P(L: TStringList);~begin~  L.Clear;~  if L = nil then Exit;~end;|8', '|')]
     procedure TestedAfterCall(const pText, pLines: string);
+    /// <summary>The query rules of an except part see its later handlers and its else.</summary>
+    /// <param name="pHandlers">What stands behind the first handler; its first line is line 12 of the unit.</param>
+    /// <param name="pRule">The rule.</param>
+    /// <param name="pLines">Expected lines, '-' for none.</param>
+    [Test]
+    [TestCase('ElseSwallows', 'else~    Beep;|bare-except|12', '|')]
+    [TestCase('ElseBehindTheSecond', 'on E: EAbort do Beep;~  else Beep;|bare-except|13', '|')]
+    [TestCase('ElseRaises', 'else raise;|bare-except|-', '|')]
+    [TestCase('ElseEndsInRaise', 'else~    Beep;~    raise;|bare-except|-', '|')]
+    [TestCase('ElseBlockRaises', 'else begin Beep; raise; end;|bare-except|-', '|')]
+    [TestCase('ElseRaisesItsOwn', 'else raise EAbort.Create(''x'');|bare-except|-', '|')]
+    [TestCase('ElseMayRaise', 'else if Done then raise;|bare-except|-', '|')]
+    [TestCase('ElseShows', 'else Application.HandleException(nil);|bare-except|-', '|')]
+    [TestCase('ElseEmptyIsNotBare', 'else~    ;|bare-except|-', '|')]
+    [TestCase('NoElse', 'on E: EAbort do Beep;|bare-except|-', '|')]
+    [TestCase('ElseEmpty', 'else|empty-except|12', '|')]
+    [TestCase('ElseSemicolon', 'else ;|empty-except|12', '|')]
+    [TestCase('ElseEmptyBlock', 'else begin end;|empty-except|12', '|')]
+    [TestCase('ElseNotEmpty', 'else Beep;|empty-except|-', '|')]
+    [TestCase('SecondEmpty', 'on E: EAbort do ;|empty-on-handler|12', '|')]
+    [TestCase('SecondReraise', 'on E: EAbort do raise E;|reraise-loses-stack|12', '|')]
+    [TestCase('SecondNested', 'on E: EAbort do~    try Beep; except on EAbort do Beep; end;|nested-try-except|13', '|')]
+    [TestCase('ElseNested', 'else~    try Beep; except on EAbort do Beep; end;|nested-try-except|13', '|')]
+    procedure LaterHandlers(const pHandlers, pRule, pLines: string);
     /// <summary>writeln-in-source: every spelling of the name.</summary>
     /// <param name="pText">The routine.</param>
     /// <param name="pLines">Expected lines, '-' for none.</param>
@@ -188,6 +212,11 @@ uses
 // positive-control: needless-exit
 // positive-control: overwrite-before-read
 // positive-control: nil-check-after-dereference
+// positive-control: bare-except
+// positive-control: empty-except
+// positive-control: empty-on-handler
+// positive-control: reraise-loses-stack
+// positive-control: nested-try-except
 const
   HEAD = 'unit U;~interface~uses System.SysUtils, System.Classes, Winapi.Windows;~implementation~';
   NO_LINES = '-';
@@ -284,6 +313,11 @@ end;
 procedure TDLTV290OtherTest.TestedAfterCall(const pText, pLines: string);
 begin
   Assert.AreEqual(pLines, InBody(pText, 'nil-check-after-dereference'));
+end;
+
+procedure TDLTV290OtherTest.LaterHandlers(const pHandlers, pRule, pLines: string);
+begin
+  Assert.AreEqual(pLines, InBody('procedure P(Done: Boolean);~begin~  try~    Beep;~  except~    on E: EConvertError do~      Beep;~  ' + pHandlers + '~  end;~end;', pRule));
 end;
 
 procedure TDLTV290OtherTest.ManagedStore(const pType, pText, pLines: string);

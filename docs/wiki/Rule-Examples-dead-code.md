@@ -343,26 +343,26 @@ end;
 
 Exit as the last statement of a routine does nothing -- remove it
 
-The routine ends there anyway. The reader looks for code after it that should be skipped.
+The routine ends there anyway. `Exit(Result)` as the last statement gives the function the value it has already. A plain `Exit` there is reported by `redundant-continue-exit`.
 
 Default: ON, hint.
 
 **Wrong**
 
 ```pascal
-procedure Report(ACount: Integer);
+function Twice(AValue: Integer): Integer;
 begin
-  Writeln(ACount);
-  Exit;
+  Result := AValue * 2;
+  Exit(Result);
 end;
 ```
 
 **Right**
 
 ```pascal
-procedure Report(ACount: Integer);
+function Twice(AValue: Integer): Integer;
 begin
-  Writeln(ACount);
+  Result := AValue * 2;
 end;
 ```
 

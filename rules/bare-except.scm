@@ -68,3 +68,16 @@
   (#not-match? @h "(?i)\\b(HandleException|ApplicationHandleException|ShowException)\\b")
   ; 2.8: a helper whose name says that it raises (RaiseLastOSError, IndyRaiseOuterException, HandleConversionException).
   (#not-match? @h "(?m)^(?:[^/{'\\n]|/(?!/))*?\\b(\\w*Raise(?!d(\\b|[A-Z]))\\w+|\\w+Raise|Handle\\w+Exception)\\b"))
+
+; 2.9: the `else` behind the handlers catches the rest, whatever its class: `on E: EAbort do ..; else Log; end`. The node is asked,
+; not the field: the grammar puts `except:` on the first part only. An empty else belongs to empty-except.
+((exceptionElse (kElse) @warn) @h
+  (#not-harmless? @h "ends-in-raise")
+  (#not-match? @h "(?im)^(?:[^/{'(\\n]|\\((?!\\*)|'[^'\\n]*'|\\{[^}\\n]*\\}|\\(\\*(?:(?!\\*\\)).)*\\*\\))*\\b(then|else)\\s+(begin\\b(?:[^/{'(]|//[^\\n]*|\\((?!\\*)|'[^'\\n]*'|\\{[^}]*\\}|\\(\\*[\\s\\S]*?\\*\\))*?)?raise\\s*(;|end\\b|$)")
+  ; 2.8: handing the exception to the application's handler shows it, whatever its class
+  (#not-match? @h "(?i)\\b(HandleException|ApplicationHandleException|ShowException)\\b")
+  ; 2.8: a helper whose name says that it raises (RaiseLastOSError, IndyRaiseOuterException, HandleConversionException).
+  (#not-match? @h "(?m)^(?:[^/{'\\n]|/(?!/))*?\\b(\\w*Raise(?!d(\\b|[A-Z]))\\w+|\\w+Raise|Handle\\w+Exception)\\b")
+  ; it raises an exception of its own: nothing is lost
+  (#not-match? @h "(?i)\\braise\\s+\\w[^;]*;?\\s*(end\\s*;?\\s*)?$")
+  (#not-match? @h "(?i)^else[;\\s]*(begin[;\\s]*end[;\\s]*)?$"))

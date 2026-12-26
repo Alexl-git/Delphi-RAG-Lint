@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "903d3ef20f5736e1b3a8caa5abf0fd9931f0e35101a9b92bf28ccd43786c4d29",
+    "hash": "af24eb8702ed4f4969bfaabedb814752566739c6872b6b12df65b1b8e4353d27",
     "version": "2.7.0"
   },
   "features/autofix-wave.md": {
@@ -320,7 +320,7 @@
     "version": "2.5.0"
   },
   "features/data-shape-rules.md": {
-    "hash": "77e1a17dc370f55d62ec55f50c6e4e7e7ee3d54daedfdc76e6b2859a556b533f",
+    "hash": "aabff4c607a015aa09be2a56d9fe0457552eb65f7b3793e6ed5ad56abc6af159",
     "version": "2.7.0"
   },
   "features/datamodule-form-global.md": {
@@ -812,8 +812,8 @@
     "version": "2.6.0"
   },
   "features/lint-rules-165.md": {
-    "hash": "03ee0a1dcbdf3abcac717d8466576ba8ea2e47cfccd064626a577a5c4ee30e44",
-    "version": "2.6.0"
+    "hash": "107eb52dcc2af06cc7cb9613e9dd0a8747444d867a9d4a05481cf61bf47f6f76",
+    "version": "2.7.0"
   },
   "features/lint-rules-166.md": {
     "hash": "f0393ab8250a6262f9a77c567001551b0b3ee85808d894dd1dd34817e321061f",
@@ -1496,7 +1496,7 @@
     "version": "2.7.0"
   },
   "features/v151-mem-rules.md": {
-    "hash": "09976115c2b7225b53abbfc3846b60f2f7b3cfaccdc0bd22a4e8b63f8a881a30",
+    "hash": "345ac09889d2990bd1880f157daf86aff8446170e8e6f403a46eb1e53170a40b",
     "version": "2.7.0"
   },
   "features/v151-oo-rules.md": {
@@ -1528,15 +1528,15 @@
     "version": "2.5.0"
   },
   "features/v151-typ-rules.md": {
-    "hash": "c70d03085b6ae1f669d3713f50fa5a517b7667585e584b1e821da379e9192703",
-    "version": "2.5.0"
+    "hash": "d574d7f9d9034ef3227b5855b87ad87995a68dbd65f80402a0947db2cd91fed6",
+    "version": "2.7.0"
   },
   "features/v151-wid-ast-rules.md": {
     "hash": "2a96fb44acc4eda4dbc3b087ae968523dfdd27c908ff2202026173f6a206e8cd",
     "version": "2.7.0"
   },
   "features/v151-wid-scm-rules.md": {
-    "hash": "1d4bcbf8892b468114a19d98cdca08012a3a57be58a3c84c7ea88aa153ae3a80",
+    "hash": "2d1a75404b9068f0d48c652834b01c8fc9de0f62b50a29a17843237f37c11ef3",
     "version": "2.7.0"
   },
   "features/v1511-cli-fixes.md": {
@@ -1636,8 +1636,8 @@
     "version": "2.7.0"
   },
   "features/v154-expr-rules.md": {
-    "hash": "70e59c0bb671b0b2f0891bc00ffbd1a3e4e1059f506f9ef2c8663d35b1bb5230",
-    "version": "2.6.0"
+    "hash": "7b107657a321ed51281210f1b09a1c99f99158962aa784d1383a37ed24540a72",
+    "version": "2.7.0"
   },
   "features/v154-flow-rules.md": {
     "hash": "12a0f0c0669e56cf82b8edba6eef92bbf7c9936cb74f2fa15664fca3604d844c",

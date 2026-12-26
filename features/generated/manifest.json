@@ -45300,7 +45300,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Bare except (no 'on E: ... do') catches every exception, even EOutOfMemory -- catch a specific exception class (bug-patterns, info, fixable)",
+        "summary": "Bare except (no 'on E: ... do'), or an else behind the handlers, catches every exception, even EOutOfMemory -- catch a specific... (bug-patterns, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
