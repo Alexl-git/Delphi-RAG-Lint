@@ -41,6 +41,7 @@
 	.not_proven_pstream
 	.not_proven_ptext
 @TDLTV290resolve29WithTest.V290resolve29AsTheCompiler
+	.HelperOverloads
 	.Helpers
 	.HelpersPlain
 	.Shapes

@@ -1,12 +1,12 @@
 unit DLT.V290resolve29.WithCompiler;
 
-/// <summary>2.9 RESOLVE29: what a bare name means inside <c>with X do</c>. Three programs were compiled with the
+/// <summary>2.9 RESOLVE29: what a bare name means inside <c>with X do</c>. Four programs were compiled with the
 /// Delphi 13 compiler and print the qualified name of the routine that ran for each probe line
 /// <c>P('id', Name)</c>; the index must name the same target or none.</summary>
 /// <remarks>Fixtures tests\callresolve\fixtures\withcompiler, one .expected.txt per unit, a row <c>id|target|state</c>:
 /// <c>bind</c> the index answers the target; <c>open</c> the index answers nothing (the target is only written down);
 /// <c>leak</c> a known wrong answer that has nothing to do with <c>with</c>: a variable of an anonymous method seen
-/// after its end. A row in state <c>open</c> that begins to bind stays green when the target is right.</remarks>
+/// after its end, or a guess marked ambiguous (<c>F(nil)</c>). A row in state <c>open</c> that begins to bind stays green when the target is right.</remarks>
 
 interface
 
@@ -28,6 +28,7 @@ type
     [TestCase('Visibility', 'w2,VMain,44')]
     [TestCase('Helpers', 'w3,UMain,12')]
     [TestCase('HelpersPlain', 'w3,UPlain,14')]
+    [TestCase('HelperOverloads', 'w4,OMain,16')]
     procedure V290resolve29AsTheCompiler(const pFolder, pUnit: string; pBinds: Integer);
   end;
 

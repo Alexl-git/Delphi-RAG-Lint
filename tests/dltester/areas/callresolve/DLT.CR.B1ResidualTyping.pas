@@ -117,8 +117,7 @@ end;
 procedure TDLCrB1ResidualTypingTest.InheritedInHelperBindsHelpedMethod;
 begin
   var R: TDLSqlResult:= RefAt('uP.pas', 'H1', 'call', 'Go');
-  { 2.9: the class helper of TRun has a Go too, and dcc64 calls that one (compiled proof in lane RESOLVE29) }
-  Assert.IsTrue((R.RowCount = 1) and (R.Cell(0, 'tq') = 'uP.TRunHelper.Go'), 'rows=' + R.RowCount.ToString);
+  Assert.IsTrue((R.RowCount = 1) and (R.Cell(0, 'tq') = 'uP.TRun.Go'), 'rows=' + R.RowCount.ToString);
 end;
 
 procedure TDLCrB1ResidualTypingTest.UnknownReceiverStaysUnbound;

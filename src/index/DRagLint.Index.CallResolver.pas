@@ -7977,6 +7977,10 @@ const
 
   LITERAL_SHAPES = [asIntLit, asFloatLit, asStrLit, asCharLit, asBoolLit, asNilLit, asSetLit];
 
+  { 2.9 RESOLVE29: typed RTL pointers take no number, text or Boolean (E2010 for each); nil and a pointer they do. }
+  TYPED_POINTER_NAMES   = ',pbyte,pinteger,pword,pint64,pdouble,pboolean,pcardinal,psingle,';
+  NEVER_A_POINTER_SHAPES = [asIntLit, asFloatLit, asStrLit, asCharLit, asBoolLit, asIntVar, asFloatVar, asStrVar, asCharVar, asBoolVar];
+
 { rb5-ovl: the family of one ParamTypeKey type (lower-case, no blanks). A unit
   qualifier (`system.integer`) is dropped; `string[20]` is a short string. }
 const
@@ -8209,6 +8213,8 @@ begin
     Exit(if AShape in LITERAL_SHAPES then afNo else afMaybe);
   TypeKey:= Copy(AParamKey, Colon + 1, MaxInt);
   Result := ARG_FIT[AShape, ParamFamily(TypeKey)];
+  if (AShape in NEVER_A_POINTER_SHAPES)
+     and TYPED_POINTER_NAMES.Contains(',' + Copy(TypeKey, LastDelimiter('.', TypeKey) + 1, MaxInt) + ',') then Exit(afNo);
   { A string or char for an OPEN ARRAY is afMaybe in the table because of
     `array of Char`; for any other known element type (`array of const`,
     `array of Integer`, `array of string`) it needs a `[..]` constructor. }
@@ -19071,6 +19077,13 @@ begin
         if A.SymbolId = MemberOwner then MemberOwner:= TypeId; { an ancestor's own method is the plain lookup's }
     end;
     Target:= LookupMethodOnType(MemberOwner, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
+    { the helper's overloads join the type's own ones; a tie between them is no proof that the helper answers }
+    if (MemberOwner <> TypeId) and (Conf = 'ambiguous') then
+    begin
+      var Own: Int64:= LookupMethodOnType(TypeId, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
+      if Own > 0 then Target:= Own;
+      Conf:= 'ambiguous';
+    end;
     if Target <= 0 then Target:= LookupMethodOnType(ReExportedType(TypeId), ACallRef.NameText, ArgCount, ArgsKnown, Conf);
     { 2.3 XRES23B X1: a bare call in a plain routine types to the UNIT; its own `overload` routines join the used
       units' (one set), as on rung 4 }
