@@ -227,6 +227,14 @@ procedure ReportSchemaRun(const pResult: TSchemaLintResult; pQuiet: Boolean);
 /// <remarks>Not thread-safe; call from the main thread before the run starts.</remarks>
 procedure BeginSchemaReport;
 
+/// <summary>Has ReportSchemaRun spoken in this run?</summary>
+/// <returns>True after its line is written.</returns>
+function SchemaReportSaid: Boolean;
+
+/// <summary>Keeps ReportSchemaRun silent for the rest of the run: a scan process of lint-all --jobs has written the line.</summary>
+/// <remarks>Not thread-safe; call from the main thread.</remarks>
+procedure NoteSchemaReportSaid;
+
 implementation
 
 uses
@@ -1439,6 +1447,16 @@ var
 procedure BeginSchemaReport;
 begin
   GReported := False;
+end;
+
+function SchemaReportSaid: Boolean;
+begin
+  Result := GReported;
+end;
+
+procedure NoteSchemaReportSaid;
+begin
+  GReported := True;
 end;
 
 procedure ReportSchemaRun(const pResult: TSchemaLintResult; pQuiet: Boolean);
