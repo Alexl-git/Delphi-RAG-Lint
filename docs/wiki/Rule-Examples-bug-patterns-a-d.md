@@ -405,6 +405,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## assignment-narrows
 
 Wider integer assigned to a narrower integer variable
@@ -502,6 +506,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
+
 ## bare-free-in-finally
 
 Free without a receiver in a finally section frees Self, the local object of the method is left
@@ -555,6 +563,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
 
 ## bare-reraise-outside-handler
 
@@ -711,6 +723,10 @@ object MainForm: TMainForm
 end
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## boolean-comparison-precedence
 
 Boolean comparison whose and / or binds tighter than the comparison
@@ -836,6 +852,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## catch-all-not-handled
 
 `on E: Exception do` whose statement neither raises, logs nor reads the exception. An empty handler is try-except-swallowed's; a specific exception class is not reported
@@ -871,6 +891,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
 
 ## char-count-as-bytes
 
@@ -1202,6 +1226,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## component-missing-free-notification
 
 Component-typed property stores a linked component without FreeNotification -- the field dangles when that component is freed
@@ -1252,6 +1280,10 @@ begin
     FControl := nil;
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## component-setter-without-invalidate
 
@@ -1315,6 +1347,10 @@ begin
     Canvas.Rectangle(ClientRect);
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## const-string-param-mutated
 
@@ -1908,6 +1944,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
 
 ## dfm-action-and-onclick
 
@@ -2528,6 +2568,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.
+
 ## division-by-zero-literal
 
 Float division by a literal zero (X / 0, X / 0.0) -- always raises EZeroDivide at runtime
@@ -2743,6 +2787,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## dunitx-attribute-hygiene
 
 DUnitX fixture without a test, \[Ignore] without a reason, or \[Setup] / \[TearDown] used twice in one fixture
@@ -2858,6 +2906,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
 
 ## duplicate-interface-guid
 

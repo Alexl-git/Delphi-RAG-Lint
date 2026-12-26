@@ -24,3 +24,7 @@ begin
   Result := TPath.Combine(ExtractFileDir(ParamStr(0)), 'app.log');
 end;
 ```
+
+## Delphi 5
+
+TFile and TPath came with Delphi 2010. Read and write the text with a TStringList, and join a folder and a name with `IncludeTrailingBackslash(Folder) + Name`.

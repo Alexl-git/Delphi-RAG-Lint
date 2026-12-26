@@ -52,6 +52,7 @@ function RunRepairOrder(const pArgs: TRepairOrderArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, DRagLint.Query.Metrics, DRagLint.Report.RepairOrderText, DRagLint.Report.RepairOrderHtml,
   DRagLint.Report.RepairOrder; // dl:unit DRagLint.Report.RepairOrder accepted -- sort_names is the list --sort accepts; it stands beside the type it names
 
@@ -88,6 +89,7 @@ function WriteDocument(const pText, pFile: string; const pReport: TRepairReport)
 begin
   Result:= EXIT_OK;
   try
+    CreateFolderOf(pFile);
     TFile.WriteAllBytes(pFile, TEncoding.UTF8.GetBytes(pText));
     Writeln(Format('repair order: %d unit(s) and %d routine(s) with findings -> %s', [Length(pReport.Units), Length(pReport.Routines), pFile]));
   except
