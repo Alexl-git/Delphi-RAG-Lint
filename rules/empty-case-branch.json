@@ -1,6 +1,7 @@
 {
   "id": "empty-case-branch",
   "severity": "info",
+  "enabled": false,
   "message": "Empty case branch -- the label has no statement (forgotten body, or add a comment if intentional).",
   "warn_capture": "warn"
 }

@@ -445,6 +445,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Storage.SQLite
   , DRagLint.Analysis.Flow.Lattices
+  , DRagLint.Lint.QueryShapes
   ;
 
 const
@@ -1053,6 +1054,7 @@ begin
   if not MatchStr(LowerText(CalleeName(Value), FSrc), INDEX_CALLS) then Exit;
   Routine:= Enclosing(AAssign);
   if Routine.IsNull or (not Declares(Routine, Text(Target), FSrc, Decl)) or InLoop(AAssign, Routine) then Exit;
+  if IsHarmlessShape('same-test', Value, FSrc, FSrc, '') then Exit; { if IndexOf(X) > -1 then begin I := IndexOf(X); .. }
   First:= Default(TTSNode);
   Found:= TList<TTSNode>.Create;
   try

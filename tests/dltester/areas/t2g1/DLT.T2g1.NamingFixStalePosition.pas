@@ -66,13 +66,13 @@ begin
     Fx.Run(['index', '--project', Dpr, '--db', Db]);
     Fx.Put('uCc.pas', 'unit uCc;'#10#10'interface'#10#10'// a'#10'// b'#10'// c'#10'const Lot_Notes = ''x'';'#10#10'implementation'#10#10'end.'#10);
     var Before: TBytes:= Fx.Bytes('uCc.pas');
-    var O: string:= Fx.Run(['lint', '--file', Fx.P('uCc.pas'), '--db', Db, '--fix', '--fix-line', '8', '--fix-rule', 'const-casing']).Out;
+    var O: string:= Fx.Run(['lint', '--file', Fx.P('uCc.pas'), '--db', Db, '--fix', '--fix-line', '8', '--fix-rule', 'const-casing', '--enable', 'const-casing']).Out;
     FRec.Add('S1', not C4Rx(O, 'no fixable findings'), O);
     FRec.Add('S2', C4Rx(O, '1 skipped \(stale index\)'), O);
     FRec.Add('S3', O.Contains('index --project "' + Dpr + '"') and not O.Contains('index <dir>'), O);
     FRec.Add('S4', C4SameBytes(Before, Fx.Bytes('uCc.pas')), 'the file changed');
     Fx.Run(['index', '--project', Dpr, '--db', Db]);
-    var O2: string:= Fx.Run(['lint', '--file', Fx.P('uCc.pas'), '--db', Db, '--fix', '--fix-line', '8', '--fix-rule', 'const-casing']).Out;
+    var O2: string:= Fx.Run(['lint', '--file', Fx.P('uCc.pas'), '--db', Db, '--fix', '--fix-line', '8', '--fix-rule', 'const-casing', '--enable', 'const-casing']).Out;
     FRec.Add('P1', C4Rx(O2, '1 fixable finding'), O2);
   finally
     SetEnvironmentVariable('DRAGLINT_RENAME_TEST_UNGATED', nil);

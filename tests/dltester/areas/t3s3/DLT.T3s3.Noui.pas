@@ -1,6 +1,6 @@
 unit DLT.T3s3.Noui;
 
-/// <summary>Twin of run_v164_NOUI.ps1. 1.64 lane NOUI (PLAN-RULES-165 D1): form-no-ui-path (project-wide, warning, ON by default, lint-all only) on tests\fixtures\v164\noui: a form of the program that no menu / click path from the main form reaches. The three `// FIRE` forms (orphan, orphan opened only by the orphan, named only as a type) fire, every CONTROL form (root, menu item, popupForms entry, TFormClass array, FindClass by name, Spring4D registration, timer, splash) stays silent; the positive controls are the popupForms exclusion, a `library` .dpr and --disable; a lint-all leaves the index byte-identical.</summary>
+/// <summary>Twin of run_v164_NOUI.ps1. 1.64 lane NOUI (PLAN-RULES-165 D1): form-no-ui-path (project-wide, warning, OFF by default since 2.8, lint-all only) on tests\fixtures\v164\noui: a form of the program that no menu / click path from the main form reaches. The three `// FIRE` forms (orphan, orphan opened only by the orphan, named only as a type) fire, every CONTROL form (root, menu item, popupForms entry, TFormClass array, FindClass by name, Spring4D registration, timer, splash) stays silent; the positive controls are the popupForms exclusion, a `library` .dpr and --disable; a lint-all leaves the index byte-identical.</summary>
 /// <remarks>Same 15 checks as the runner (catalog 2, three FIRE lines + fires x3 + silent + plain + disable, popup x2, library, read-only x3 -> 15 tests). Four scratch copies of the fixture (a, b, c, d) are indexed; the popupForms file is removed from b and the .dpr of c is turned into a library AFTER indexing, as the runner does; every lint-all / rules call is a SPAWNED engine. Category t3s3.</remarks>
 
 interface
@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.Process,
   DLT.T3s3.Common,
   System.IOUtils,
   System.DateUtils,
@@ -73,7 +74,7 @@ begin
     var Cat, Sev, Enabled, Raw: string;
     TT3s3.CatalogRow(Fx, Rule, N, Cat, Sev, Enabled, Raw);
     FRec.Add('rules --json lists ' + Rule, N > 0, '');
-    FRec.Add(Rule + ' is project-wide, warning, ON', (N = 1) and (Cat = 'project-wide') and (Sev = 'warning') and SameText(Enabled, 'true'), '(' + Raw + ')');
+    FRec.Add(Rule + ' is project-wide, warning, OFF', (N = 1) and (Cat = 'project-wide') and (Sev = 'warning') and SameText(Enabled, 'false'), '(' + Raw + ')');
     // TRIGGER / CONTROL
     var A: TT3Idx:= TT3s3.Idx(Fx, FxRel, 'a');
     var Want: TArray<string>:= TT3s3.Wanted(A.Dir, Rule);
@@ -82,8 +83,15 @@ begin
     for var W: string in ['uOrphan2N.pas:9 ' + Rule, 'uOrphanN.pas:9 ' + Rule, 'uTypeOnlyN.pas:9 ' + Rule] do
       FRec.Add('fires ' + W, TTwinKit.Has(Got, W), '(got: ' + TTwinKit.Join(Got) + ')');
     FRec.Add('silent on every CONTROL form', Length(TTwinKit.Minus(Got, Want)) = 0, TTwinKit.Join(TTwinKit.Minus(Got, Want)));
-    var Plain: TArray<string>:= Hits(Fx, A, []);
-    FRec.Add('ON by default: a plain lint-all reports the same lines', Same(Plain, Want), '(got: ' + TTwinKit.Join(Plain) + ')');
+    var Plain: TArray<string>;
+    TDLProcess.PlainDefaults:= True;  { the subject is a run without --enable }
+    try
+      Plain:= Hits(Fx, A, []);  // OFF since 2.8: 4 of 22 findings were right
+    finally
+      TDLProcess.PlainDefaults:= False;
+    end;
+    var Enab: TArray<string>:= Hits(Fx, A, ['--enable', Rule]);
+    FRec.Add('OFF by default: a plain lint-all is silent, --enable reports the same lines', (Length(Plain) = 0) and Same(Enab, Want), '(got: ' + TTwinKit.Join(Plain) + ' / ' + TTwinKit.Join(Enab) + ')');
     var Off: TArray<string>:= Hits(Fx, A, ['--disable', Rule]);
     FRec.Add('--disable silences it', Length(Off) = 0, '(got: ' + TTwinKit.Join(Off) + ')');
     // POSITIVE CONTROLS
@@ -124,9 +132,9 @@ end;
 // positive-control: form-no-ui-path
 
 initialization
-  TC4Registry.Add('T1NouiCheck', ['rules --json lists form-no-ui-path', 'form-no-ui-path is project-wide, warning, ON', 'fixture has three FIRE lines',
+  TC4Registry.Add('T1NouiCheck', ['rules --json lists form-no-ui-path', 'form-no-ui-path is project-wide, warning, OFF', 'fixture has three FIRE lines',
     'fires uOrphan2N.pas:9 form-no-ui-path', 'fires uOrphanN.pas:9 form-no-ui-path', 'fires uTypeOnlyN.pas:9 form-no-ui-path',
-    'silent on every CONTROL form', 'ON by default: a plain lint-all reports the same lines', '--disable silences it',
+    'silent on every CONTROL form', 'OFF by default: a plain lint-all is silent, --enable reports the same lines', '--disable silences it',
     'without popupForms frmPopupN fires (the exclusion keeps it quiet)', 'without popupForms the other results are unchanged',
     'a library .dpr is silent (programs only)', 'read-only control: the rule still fires on the copy', 'lint-all leaves the DB byte-identical (MD5)',
     'lint-all leaves the DB mtime unchanged']);

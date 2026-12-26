@@ -1662,6 +1662,8 @@ end;
 procedure TExcRun.CheckWrongMethod(const ADef: TTSNode; const AInfo: TExcMethodInfo);
 begin
   if (not AInfo.IsOverride) or AInfo.IsCtorDtor then Exit;
+  { 2.8: inherited Changed; inherited Click: the ancestor's method of the same name is called too }
+  if TRegEx.IsMatch(NodeStr(ADef.ChildByField('body')), '\binherited\s*(?:[^\w\s]|(?:end|else|' + TRegEx.Escape(AInfo.Name) + ')\b)', [roIgnoreCase]) then Exit;
   ScanWrongMethod(ADef.ChildByField('body'), AInfo);
 end;
 

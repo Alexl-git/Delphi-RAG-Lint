@@ -48,12 +48,12 @@ const
   TRUST_A = '  A.Params.Values[''OSAuthent''] := ''Yes'';' + CRLF;
   TRUST_B = '  B.Params.Values[''OSAuthent''] := ''Yes'';' + CRLF;
 
-{ Lints a routine with the two connections A and B and compares the number of empty-db-password findings. }
+{ Lints a routine that sets up the two connections A and B and opens A, and compares the number of empty-db-password findings. }
 procedure Check(const pBody: string; pFindings: Integer);
 begin
   var Dir: string:= TDLWorkDir.New('v260kpw');
   var Path: string:= TPath.Combine(Dir, 'Login.pas');
-  WriteSource(Path, UnitText('Login', pBody, 'Go(A, B: TFDConnection)'));
+  WriteSource(Path, UnitText('Login', pBody + '  A.Open;' + CRLF, 'Go(A, B: TFDConnection)'));
   var R: TDLProcResult:= RunEngine(Dir, ['lint', Path, '--rule', 'empty-db-password', '--json']);
   Assert.StartsWith('[', R.StdOut.Trim, R.Both);
   Assert.AreEqual(pFindings, Integer(TRegEx.Matches(R.StdOut, '"rule"\s*:\s*"empty-db-password"').Count), R.Both);

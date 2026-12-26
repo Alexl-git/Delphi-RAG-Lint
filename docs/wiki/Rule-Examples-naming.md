@@ -44,7 +44,7 @@ Constant name casing
 
 Constants look the same everywhere, so a reader knows at once what kind of name he sees.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -316,7 +316,7 @@ Local variable name casing
 
 Delphi names are written in PascalCase. A name in lower case reads like a keyword or like code from another language.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

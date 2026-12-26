@@ -34,6 +34,7 @@
 ; propagate, the idiom a bare except exists for (Storage.SQLite.pas:8464;
 ; 15 of 86 self-LoopZero findings). The trailing `.` anchors @last to the last
 ; named child of the handler's statements; it does not touch the kExcept side.
+; 2.8: the anchor also took an assignment before the raise (`FOpen := False; raise;` was reported), so the tree is asked instead.
 ;
 ; v161 FP-ORM3B ruling 2026-11-30: a handler that re-raises on a CONDITION
 ; (`except if not IgnoreErrors then raise; end;`, BASICSF.pas:6554; also the
@@ -60,8 +61,10 @@
 ; Guard: tests\lint\v163_revmisc_bare_except_hidden.pas.
 ((try
   (kExcept) @warn
-  except: (statements (_) @last .) @h)
-  (#not-match? @last "^(?i)raise\\s*;?$")
+  except: (statements) @h)
+  (#not-harmless? @h "ends-in-raise")
   (#not-match? @h "(?im)^(?:[^/{'(\\n]|\\((?!\\*)|'[^'\\n]*'|\\{[^}\\n]*\\}|\\(\\*(?:(?!\\*\\)).)*\\*\\))*\\b(then|else)\\s+(begin\\b(?:[^/{'(]|//[^\\n]*|\\((?!\\*)|'[^'\\n]*'|\\{[^}]*\\}|\\(\\*[\\s\\S]*?\\*\\))*?)?raise\\s*(;|end\\b|$)")
   ; 2.8: handing the exception to the application's handler shows it, whatever its class
-  (#not-match? @h "(?i)\\b(HandleException|ApplicationHandleException|ShowException)\\b"))
+  (#not-match? @h "(?i)\\b(HandleException|ApplicationHandleException|ShowException)\\b")
+  ; 2.8: a helper whose name says that it raises (RaiseLastOSError, IndyRaiseOuterException, HandleConversionException).
+  (#not-match? @h "(?m)^(?:[^/{'\\n]|/(?!/))*?\\b(\\w*Raise(?!d(\\b|[A-Z]))\\w+|\\w+Raise|Handle\\w+Exception)\\b"))

@@ -298,7 +298,13 @@ begin
   R:= Ask(TPath.Combine(GWork, 'd7'), NotArr, []);
   pRec.Add('PC-5 a document that is not a findings array is refused', (R.ExitCode <> 0) and Rx(R.Both, 'not a lint-all --json'), R.Both);
   // project mode: the engine runs lint-all itself; compare with a direct lint-all run
-  var Own: TDLProcResult:= Eng(['lint-all', '--db', GDb, '--json']);
+  var Own: TDLProcResult;
+  TDLProcess.PlainDefaults:= True;  { the map runs the default rules too }
+  try
+    Own:= Eng(['lint-all', '--db', GDb, '--json']);
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
   var OwnCount: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
   var Arr: TJSONValue:= TJSONObject.ParseJSONValue(Own.StdOut);
   try

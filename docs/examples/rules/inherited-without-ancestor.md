@@ -1,6 +1,5 @@
 ---
 rule: inherited-without-ancestor
-also: inherited-bare
 ---
 
 # inherited-without-ancestor

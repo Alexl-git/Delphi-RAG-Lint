@@ -1,7 +1,6 @@
 ---
 rule: ambiguous-unit-reference
 scope: project
-also: duplicate-global-decl
 ---
 
 # ambiguous-unit-reference

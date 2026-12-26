@@ -65,7 +65,7 @@ Assert without a message argument -- add a second argument describing the failur
 
 When the test fails at the customer, "Assertion failure" and a line number is all you get. One sentence says what went wrong.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -467,7 +467,7 @@ Bare 'inherited' call - verify it invokes the intended ancestor method
 
 A bare inherited calls the method of the same name and signature, if there is one, and does nothing otherwise. After a rename in the base class it is silently empty.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

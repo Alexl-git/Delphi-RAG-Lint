@@ -1522,7 +1522,7 @@ The same name is declared at interface unit level in two or more units -- const,
 
 Two units have a constant with the same name and another value. A third unit uses both and gets the one that stands last in its uses list. If the values are meant to differ, the names have to say so; if not, keep one declaration.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -2021,7 +2021,7 @@ A form of the program that no menu / click path from the main form reaches (form
 
 No menu or button opens the form. It is created at every start and no user can ever see it.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -2213,7 +2213,7 @@ A global variable is the ONLY link from one unit to another -- relocating it (or
 
 One global variable is all that ties the two units together. Passing the value in removes the dependency, and the routine can be tested alone.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

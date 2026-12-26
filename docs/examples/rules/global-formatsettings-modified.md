@@ -1,7 +1,6 @@
 ---
 rule: global-formatsettings-modified
 units: System.SysUtils
-also: locale-sensitive-conversion
 ---
 
 # global-formatsettings-modified

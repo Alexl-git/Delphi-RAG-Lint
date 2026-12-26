@@ -5942,7 +5942,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)",
+          "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the narrower rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)",
           "flags": [
             {
               "name": "--rule",
@@ -10322,20 +10322,20 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.3.0",
-      "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (ON from 2.4)",
-      "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep as the ON view in 2.4.",
+      "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (OFF by default since 2.8)",
+      "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep in 2.4.",
       "help": {
-        "what": "The lint rule `fixed-array-counter-unchecked` (ON, warning) fires when a step counter, or a copy of a count, indexes a fixed-size array (`array[Lo .. Hi]`) and no check against the array capacity guards the access. It reports at the access, not at the increment. A test against `High(arr)` or `Length(arr)` before the access keeps it silent. It has no automatic fix.",
+        "what": "The lint rule `fixed-array-counter-unchecked` (OFF by default, warning) fires when a step counter, or a copy of a count, indexes a fixed-size array (`array[Lo .. Hi]`) and no check against the array capacity guards the access. It reports at the access, not at the increment. A test against `High(arr)` or `Length(arr)` before the access keeps it silent. It has no automatic fix.",
         "when": "Use it when a loop appends into a fixed-size buffer, to find the missing capacity check before the counter runs past the end. It replaced the broader index-possibly-out-of-range sweep as the default view.",
         "example": "```text\ndrag-lint lint Demo.pas --db demo.sqlite --rule fixed-array-counter-unchecked\nDemo.pas 24:5  [warning] fixed-array-counter-unchecked: 'vN' is stepped at line 25 and indexes the fixed-size array vItems[0 .. 3] at line 24 with no capacity check on any path -- test it against High(vItems) before the access (in TDemo.Fill)\n```\n\nthe finding names the counter, the array, its bounds and both lines; add `if vN <= High(vItems) then` before the access and it goes away.",
-        "flags": "--rule fixed-array-counter-unchecked limits the run to this rule. --db names the index. --json prints the finding as JSON. The rule is ON by default; --disable fixed-array-counter-unchecked turns it off."
+        "flags": "--rule fixed-array-counter-unchecked limits the run to this rule. --db names the index. --json prints the finding as JSON. The rule is OFF by default since 2.8; --enable fixed-array-counter-unchecked turns it on."
       },
       "wikiPage": "fixed-array-counter-unchecked",
       "surfaces": [
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
+          "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default OFF since 2.8, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
           "flags": [
             {
               "name": "--rule",
@@ -12330,7 +12330,7 @@
       "help": {
         "what": "`drag-lint lint-all` reports form-no-ui-path for a form of the program that no menu or click path from the main form reaches. Possible callers keep it quiet: popup forms, class registries, FindClass by name and the .dpr itself. A call in another letter case and a bare ShowModal inside `with frmX do` count as opening the form (2.8).",
         "when": "Use it when you look for forms that are shipped but unreachable by a user, before you delete them or as a check on a restructured menu. A finding on a form reached only by a name string is accepted with a dl:ok review.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule form-no-ui-path\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0) it reports 0 findings, so no hit is shown here. The rule is on by default (warning); `drag-lint explain form-no-ui-path` says it flags a form that no menu or click path from the main form reaches. Accept a form created by name with a `dl:ok` marker that says why.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule form-no-ui-path\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0) it reports 0 findings, so no hit is shown here. The rule is OFF by default since 2.8 (warning); `drag-lint explain form-no-ui-path` says it flags a form that no menu or click path from the main form reaches. Accept a form created by name with a `dl:ok` marker that says why.",
         "flags": "--rule `<id>` limits the run to this rule and --disable `<id>` turns it off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
       },
       "wikiPage": "form-no-ui-path",
@@ -49020,7 +49020,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise (bug-patterns, warning)",
+        "summary": "Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

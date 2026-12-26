@@ -3985,6 +3985,24 @@ var
     Result:= True;
   end;
 
+  { 2.8: a value that says 'none' (NullDate, NoValue, InvalidNumber): it is stored and compared, never computed. -1 is one
+    where the routine declares AOther as a date or gives it that value itself; Slope = -1 compares a computed number. }
+  function OperandIsMarkValue(const N, AOther: TTSNode): Boolean;
+  begin
+    if N.IsNull or AOther.IsNull then Exit(False);
+    var Txt: string:= Trim(NodeStr(N));
+    if Txt = '-1' then
+    begin
+      var Proc: TTSNode:= N;
+      while (not Proc.IsNull) and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+      if Proc.IsNull then Exit(False);
+      var Name: string:= Trim(NodeStr(AOther));
+      var Dated: string:= if SameText(Name, 'Result') then '\)\s*' else '\b' + TRegEx.Escape(Name) + '\b[\w\s,]*';
+      Exit(TRegEx.IsMatch(NodeStr(Proc), Dated + ':\s*(?:TDateTime|TDate|TTime)\b|\b' + TRegEx.Escape(Name) + '\s*:=\s*-1\b', [roIgnoreCase]));
+    end;
+    Result:= TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:Null|No|None|Empty|Invalid|Undefined|Unassigned)(?:Date|Time|DateTime|Value|Number|Double|Float|Real|Currency)?$');
+  end;
+
   { 2.5 FPFIX25-1: a float = / <> whose exactness is the point, three shapes:
     (a) the routine IS the equality primitive: `Result:= A = B` where A and B are both parameters of the
         enclosing routine (AP_FP_Eq, C_Equal) -- its callers are where tolerance belongs. 2.6 FPFIX26-2: the old
@@ -4338,6 +4356,7 @@ var
         if (OperandIsFloat(L) or OperandIsFloat(R))
            and not (OperandIsStringLiteral(L) or OperandIsStringLiteral(R))
            and not (OperandIsZeroLiteral(L) or OperandIsZeroLiteral(R))
+           and not (OperandIsMarkValue(L, R) or OperandIsMarkValue(R, L))
            and not FloatEqIsExactByDesign(N, L, R) then
         begin
           P:= N.StartPoint;
@@ -9432,6 +9451,29 @@ var
     a UNC share. 'C:\Temp\log.txt' and '\\server\share' qualify; 'C:' and 'C:\'
     do not -- they name a device, and the thing that breaks on another machine
     is the PLACE. Drives the severity split in Report. }
+  { 2.8: a literal that reaches no file operation is judged by its text and its place. The prefix \\?\ of long names with nothing
+    behind it, a text that starts with // (XPath, a comment that is written) and a bare drive root (the dummy of SHGetFileInfo)
+    name no place; a bare root that is the default of a ReadString is where the program looks when nothing is set. }
+  function NamesOwnPlace(const ALiteral: TTSNode): Boolean;
+  const
+    BARE_ROOT = 3; { C:\ }
+  begin
+    var Text: string:= UnquoteLiteral(NodeStr(ALiteral));
+    if (Length(Text) = BARE_ROOT) and (Text[2] = ':') then
+    begin
+      var Args: TTSNode:= ALiteral.Parent;
+      Exit((Args.NodeType = 'exprArgs') and EndsText('ReadString', Trim(NodeStr(Args.Parent.ChildByField('entity')))));
+    end;
+    Result:= not (Text.StartsWith('//') or MatchText(Text, ['\\?\', '\\?\UNC\']));
+  end;
+
+  { SHGetFileInfo with SHGFI_USEFILEATTRIBUTES reads no file: the path is a dummy that carries an extension. }
+  function AsksByExtension(const ALiteral: TTSNode): Boolean;
+  begin
+    var Args: TTSNode:= ALiteral.Parent;
+    Result:= (Args.NodeType = 'exprArgs') and ContainsText(NodeStr(Args), 'SHGFI_USEFILEATTRIBUTES');
+  end;
+
   function IsCompleteAbsolute(const AText: string): Boolean;
   begin
     Result:= False;
@@ -10129,7 +10171,8 @@ var
       may be several statements later, and the sink-anchored pass is what
       populates Seen. Reporting here would race that and duplicate every
       literal the warning tier is about to claim. }
-    if (N.NodeType = 'literalString') and (IsPathPortion(UnquoteLiteral(NodeStr(N)))) then Orphans.Add(N);
+    if (N.NodeType = 'literalString') and (IsPathPortion(UnquoteLiteral(NodeStr(N))))
+      and NamesOwnPlace(N) and not AsksByExtension(N) then Orphans.Add(N);
 
     if N.NodeType = 'exprCall' then
     begin
@@ -12099,10 +12142,10 @@ var
         ReleasedInFinally:= TDictionary<string, Boolean> .Create;
         try
           WalkBody(Body, False);
-          { 2.8: Lock / BeginRead / TryEnter of a wrapper class only acquires; its partner method releases }
+          { 2.8: Lock / BeginRead / TryEnter, or the constructor of a guard class, only acquires; its partner method releases }
           { the verb is a word of the name: neither the noun of ReleaseLocks nor the end of UpdateBlock }
           if TRegEx.IsMatch(NodeStr(N.ChildByField('header')),
-               '^[^(:;]*\b(?:\w*(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update)?)(?![a-z])\w*|(?i:lock|enter|acquire|beginread|beginwrite))\s*[(:;]')
+               '^(?:\s*(?i:constructor)\b|[^(:;]*\b(?:\w*(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update)?)(?![a-z])\w*|(?i:lock|enter|acquire|beginread|beginwrite))\s*[(:;])')
              and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]) then Acquired.Clear;
           for Pair in Acquired do
             if not ReleasedInFinally.ContainsKey(Pair.Key) then
