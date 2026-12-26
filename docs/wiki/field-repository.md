@@ -466,8 +466,13 @@ class (`CREATE`, `ASSIGN`, `ASSIGNTO`, `INITIALIZE`, `DESTROY`, `READER`, `WRITE
 `DEFINEPROPERTIES`, and `GETX` or `SETX` beside a column `X`), a name with a quotation mark, a brace or a letter outside
 ASCII, and a table whose class would have the name of the class of another table.
 
-Not covered: a column `MODIFIED` that is no Boolean, in a table with a text blob or a picture. The class has a property
-`Modified` of its own, and the unit does not compile; give the column another name.
+A column `MODIFIED` or `FMODIFIED` that is no Boolean hides the flag `Modified` of the base class, which every property
+setter sets to `True`: the class would not compile, whatever other columns the table has. `gen-orm` refuses the table and
+names the column; `update-orm` leaves its units alone, unless the regions that set the flag were changed by hand and are
+kept; `gen-dataservice` writes its units, which compile, and warns. Give the column another name.
+
+A Boolean column `MODIFIED` compiles, but it takes the place of the flag: setting any property of the row sets the column
+to `True`. Give it another name too.
 
 A column of one byte (`Byte` or an enumeration in the repository) may be `BINARY(1)`, or since 2.9 `VARBINARY` or
 `VARCHAR ... CHARACTER SET OCTETS`.

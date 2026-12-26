@@ -1243,6 +1243,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadTable(const pTableName: string);
+    /// <summary>Why the class of the loaded table does not compile because of a column MODIFIED or FMODIFIED.</summary>
+    /// <returns>A sentence with table and column; '' when the table has no such column or its type takes True.</returns>
+    /// <remarks>The property setters write "fModified:= True" and, with a text blob or a picture, AssignTo writes
+    /// "LDest.Modified:= True": the flag of TMicObjectBase, which such a column hides.</remarks>
+    function ModifiedProblem: string;
     /// <summary>A name of the loaded table as it stands in SQL (2.9).</summary>
     /// <param name="pName">The table or a column.</param>
     /// <returns>OrmSqlName; small letters are kept with quotes only when the repository has captured the schema.</returns>
@@ -2908,15 +2913,17 @@ const
   end;
 
 begin
+  { once for all columns: a wide table has hundreds of them, its unit a megabyte }
+  var Code: string:= CodeOnly(pOld);
   for var Field: TOrmField in FFieldList do
   begin
     if Field.ISENUM then
       Continue;
     var Name: string:= Field.GetCurrentFieldName;
     if not Field.BindKnown and not HasColumn(Name + STORED_SUFFIX) and
-      TRegEx.IsMatch(CodeOnly(pOld), '(?i)\b' + TRegEx.Escape(Name + STORED_SUFFIX) + '\b') then
+      TRegEx.IsMatch(Code, '(?i)\b' + TRegEx.Escape(Name + STORED_SUFFIX) + '\b') then
     begin
-      var M: TMatch:= TRegEx.Match(CodeOnly(pOld), '(?i)\bproperty\s+' + TRegEx.Escape(Name) + '\s*:\s*([\w.]+)');
+      var M: TMatch:= TRegEx.Match(Code, '(?i)\bproperty\s+' + TRegEx.Escape(Name) + '\s*:\s*([\w.]+)');
       Exit(Format('%scolumn %s is %s through a binding of its domain that is not known, so the rewrite would make it %s again; %s',
         [LEFT_ALONE, Name, if M.Success then M.Groups[1].Value else 'converted', Field.VAR_TYPE,
         Format(DOMAIN_WAY, [DomainOf(Field), 'type=...;read=...;write=...;same=...'])]));
@@ -3087,6 +3094,45 @@ begin
   Names:= OrmColumnIdentifiers(Names);
   for var I: Integer:= 0 to High(Names) do
     FFieldList[I].FIdent:= Names[I];
+end;
+
+function TOrmGenerator.ModifiedProblem: string;
+const
+  FLAG = 'MODIFIED';
+  FLAG_FIELD = 'F' + FLAG;
+  { what takes the value True }
+  FLAG_TYPES: array [0 .. 4] of string = ('Boolean', 'ByteBool', 'WordBool', 'LongBool', 'Variant');
+var
+  Setter: TOrmField; { what fModified of a property setter is in the class: a column FMODIFIED before the field of a column MODIFIED }
+  Copied: TOrmField; { what LDest.Modified of AssignTo is }
+  Wrong: TOrmField;
+  HasOwned: Boolean;
+begin
+  Setter:= nil;
+  Copied:= nil;
+  HasOwned:= False;
+  for var Field: TOrmField in FFieldList do
+  begin
+    HasOwned:= HasOwned or IsVarTypeCreatable(Field.VAR_TYPE);
+    if SameText(Field.GetCurrentFieldName, FLAG) then
+      Copied:= Field;
+    if SameText(Field.GetCurrentFieldName, FLAG_FIELD) or (SameText(Field.GetCurrentFieldName, FLAG) and not Assigned(Setter)) then
+      Setter:= Field;
+  end;
+  Wrong:= nil;
+  if Assigned(Setter) then
+  begin
+    { the field has the stored type, the property the one of a domain binding }
+    var SetterType: string:= if Setter.ISENUM or (Setter <> Copied) then Setter.PropertyType else Setter.VAR_TYPE;
+    if not MatchText(SetterType, FLAG_TYPES) then
+      Wrong:= Setter
+    else if HasOwned and Assigned(Copied) and not MatchText(Copied.PropertyType, FLAG_TYPES) then
+      Wrong:= Copied;
+  end;
+  Result:= if Assigned(Wrong) then
+    Format('the column %s.%s is no Boolean and hides the flag Modified of the base class, which the generated methods set to True: the unit ' +
+      'would not compile; give the column another name', [FLoadedTable, Wrong.FIELD_NAME])
+    else '';
 end;
 
 function TOrmGenerator.LocateField(const pKeyField: string): TOrmField;
@@ -7362,12 +7408,29 @@ var
     Result:= ReadUnitText(pFile);
   end;
 
+  { True when a region the run writes sets the flag Modified }
+  function WritesModified: Boolean;
+  begin
+    Result:= False;
+    var Flag: TRegEx:= TRegEx.Create('(?i)\bf?Modified\s*:=\s*True\b');
+    for var Draft: TOrmRegionDraft in SetDrafts do
+      Result:= Result or (not Draft.Kept and Flag.IsMatch(Draft.NewBody));
+  end;
+
   { 2.6 ORMWHOLE26: the units of table T go into the plan together, or none does when a kept region shares a changed column with a
     region that would be written; what the set no longer declares is looked for in the hand code }
   procedure CloseSet;
   begin
     if SetFiles = nil then
       Exit;
+    { 2.9: only when such a line would be written; a region somebody has repaired by hand is kept, and that unit compiles }
+    var Problem: string:= Gen.ModifiedProblem;
+    if (Problem <> '') and WritesModified then
+    begin
+      pSkipped.Add(Format('%s: REFUSED, no unit of %s is written: %s', [TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), T, Problem]));
+      SetPlan:= nil;
+      SetDrafts:= nil;
+    end;
     var Shared: TArray<TOrmSharedChange>:= OrmSharedChanges(SetDrafts, Unreadable);
     if Shared <> nil then
     begin
@@ -8136,6 +8199,15 @@ begin
       Pas.Clear;
       Gen.GenerateNewTableObject(T, Intf, Pas);
       Ident:= OrmIdentifier(T);
+      var Problem: string:= Gen.ModifiedProblem;
+      if Problem <> '' then
+      begin
+        Problem:= Format('%s: REFUSED, no unit of %s is written: %s', [ORM_PAS_PREFIX + Ident + ORM_FILE_EXT, T, Problem]);
+        if not Assigned(pSkipped) then
+          raise EOrmGenError.Create(Problem);
+        pSkipped.Add(Problem);
+        Continue;
+      end;
       Pair:= [OrmPlanFile(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT), Intf),
         OrmPlanFile(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), Pas)];
       { v161 ORMGEN4.2 / v169 ORM168 (OQ14): a fresh unit would drop a hand-written type the generated code names: warn, still plan }

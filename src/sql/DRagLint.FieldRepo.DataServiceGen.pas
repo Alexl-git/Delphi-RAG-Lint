@@ -377,6 +377,10 @@ begin
         Continue;
       PasText.Clear;
       Gen.GenerateNewServerObject(T, PasText);
+      { these units compile beside a class somebody has repaired by hand; gen-orm writes none }
+      var Problem: string:= Gen.ModifiedProblem;
+      if (Problem <> '') and Assigned(pSkipped) then
+        pSkipped.Add(Format('%s: WARNING, gen-orm writes no unit of %s: %s', [ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT, T, Problem]));
       L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT), PasText));
       AddServerRegistration(DIText, DIText2, TblName);
       if PublicBase then

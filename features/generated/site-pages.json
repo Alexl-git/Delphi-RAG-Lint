@@ -520,8 +520,8 @@
     "version": "2.4.0"
   },
   "features/fb-snapshot.md": {
-    "hash": "410f2734fa64f2a227d6240ab527e969f1e35ce97a5bad3b739af17cf0d9e29a",
-    "version": "2.4.0"
+    "hash": "bcad2076a170b31b3723c2e33897aa521099ab45adf1bcbb8c5a9ec4f9d6f54e",
+    "version": "2.8.0"
   },
   "features/feature-registry.md": {
     "hash": "c440cf1c8cd710d7a55c3174405d31687ab0c9fadcf76405492a2cd57abd984b",
@@ -540,7 +540,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "51e5eaddaba8f84f00f1fed7834dabdc43558d084243af9621f6f23266401d8f",
+    "hash": "f294dd2291affe8708b33c3a8ef360885cc15fa3033af9e231631ae066ce4238",
     "version": "2.8.0"
   },
   "features/fieldrepo-describe.md": {
@@ -972,8 +972,8 @@
     "version": "2.5.0"
   },
   "features/open-plugin-log.md": {
-    "hash": "a36641579a0720f6f178c953cfe8ed7ec5646ba091c79a7d3c1b2bd5f75687b2",
-    "version": "2.3.0"
+    "hash": "45b1a4c20983035cdd45ad36390ea54ad49400a8b663bd50c5798190feaeec9a",
+    "version": "2.8.0"
   },
   "features/outline.md": {
     "hash": "5be346db8fcdb4cf3e6d3cdc7b725605e617dbb9704c5b9e143512d2cd3dbff6",

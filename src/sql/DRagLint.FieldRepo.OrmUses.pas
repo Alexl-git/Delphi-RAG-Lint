@@ -388,6 +388,14 @@ var
     end;
   end;
 
+  { up to the next pEnd plus pMore, to the end of the text when there is none. 2.9: searched in pText itself; a copy of the whole text
+    per comment made update-orm need minutes for a wide table }
+  procedure BlankTo(const pEnd: string; pMore: Integer);
+  begin
+    var Found: Integer:= PosEx(pEnd, pText, I);
+    Blank(if Found = 0 then N else Found + pMore);
+  end;
+
 begin
   SB:= TStringBuilder.Create;
   try
@@ -397,11 +405,11 @@ begin
     begin
       C:= pText[I];
       if (C = '/') and (I < N) and (pText[I + 1] = '/') then
-        Blank(PosEx(#10, pText + #10, I) - 1)
+        BlankTo(#10, -1)
       else if C = '{' then
-        Blank(PosEx('}', pText + '}', I))
+        BlankTo('}', 0)
       else if (C = '(') and (I < N) and (pText[I + 1] = '*') then
-        Blank(PosEx('*)', pText + '*)', I) + 1)
+        BlankTo('*)', 1)
       else if C = '''' then
       begin
         var J: Integer:= I + 1;
