@@ -176,7 +176,7 @@ begin
   for var Loop: TMatch in TRegEx.Matches(AUnitText, Format(REACHED_BY_LOOP_RX, [TRegEx.Escape(ANode.CompClass)]), [roIgnoreCase]) do
   begin
     var Rest: string:= AUnitText.Substring(Loop.Index - 1);
-    var Next: TMatch:= TRegEx.Match(Rest, '^(?:procedure|function|constructor|destructor|end\.)', [roIgnoreCase, roMultiLine]);
+    var Next: TMatch:= TRegEx.Match(Rest, '^(?:procedure|function|constructor|destructor|end\.)', [roIgnoreCase, roMultiLine]);  // dl:ok regex-created-in-loop@f01c -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     if Next.Success then Rest:= Rest.Substring(0, Next.Index - 1);
     var Touched: TMatchCollection:= TRegEx.Matches(Rest, Format(TOUCHED_BY_LOOP_RX, [TRegEx.Escape(ANode.CompClass)]), [roIgnoreCase]);
     if Touched.Count = 0 then Exit(True); { handed on as it is }

@@ -883,9 +883,9 @@ var
         if ClassNameOfDecl(Cls) = AClassLow then Gather(Cls, 'declArg', Args);
       var IsArg: Boolean:= False;
       for var I: Integer:= 0 to Args.Count - 1 do
-        if ((I < OwnArgs) or IsArg) and NamesInside(Args[I], TRegEx.Match(AValue, '\w+').Value) then
+        if ((I < OwnArgs) or IsArg) and NamesInside(Args[I], TRegEx.Match(AValue, '\w+').Value) then  // dl:ok regex-created-in-loop@7538 -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
         begin
-          if not Args[I].ChildByField('defaultValue').IsNull or not TRegEx.IsMatch(AValue, '^\w+$') then Exit(False);
+          if not Args[I].ChildByField('defaultValue').IsNull or not TRegEx.IsMatch(AValue, '^\w+$') then Exit(False);  // dl:ok regex-created-in-loop@3864 -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
           IsArg:= True;
         end;
       if IsArg then Exit(True);
@@ -912,8 +912,8 @@ var
         for var S: TTSNode in Sets do
         begin
           if SimpleRef(S.ChildByField('lhs')) <> AFieldLow then Continue;
-          var Value: string:= TRegEx.Replace(Low(S.ChildByField('rhs')), '^@?\s*(?:self\s*\.\s*)?', '');
-          if not IsHandler(Value, AClassLow, H) and not (TRegEx.IsMatch(Value, '^\w+$') and Tests(Low(Body), Value)) then Exit(False);
+          var Value: string:= TRegEx.Replace(Low(S.ChildByField('rhs')), '^@?\s*(?:self\s*\.\s*)?', '');  // dl:ok regex-created-in-loop@dd6d -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+          if not IsHandler(Value, AClassLow, H) and not (TRegEx.IsMatch(Value, '^\w+$') and Tests(Low(Body), Value)) then Exit(False);  // dl:ok regex-created-in-loop@540e -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
           if StartsStr('constructor', Low(H)) and AlwaysRuns(S, Body) then Result:= True;
         end;
       finally

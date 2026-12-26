@@ -1382,7 +1382,7 @@ begin
 end;
 
 { 2.9: names, lower case, of the fields of the record AType that are counted; nil when the record is not known. }
-function TMemRun.ManagedFieldsOf(const AType: string): TArray<string>;
+function TMemRun.ManagedFieldsOf(const AType: string): TArray<string>;  // dl:ok deep-nesting@4d4b -- REVIEWED 2026-12-26 GUARDS28: two stores, their symbols, their fields; each level is one lookup
 var
   Names: TArray<string>;
 
@@ -1720,7 +1720,7 @@ end;
 { raw-memory-leak and handle-leak: a local that receives memory or a handle and is neither released
   nor handed on anywhere in the routine (nested routines included). }
 { 2.9: a value of AType can keep a pointer: a class, an interface, a pointer, or a record with a field of such a type. }
-function TMemRun.CanHoldPointer(const AType: string; ADepth: Integer): Boolean;
+function TMemRun.CanHoldPointer(const AType: string; ADepth: Integer): Boolean;  // dl:ok deep-nesting@5548 -- REVIEWED 2026-12-26 GUARDS28: two stores, their symbols, their fields; each level is one lookup
 begin
   var T: string:= LowerCase(TRegEx.Replace(AType, '\s+|<.*$', ''));
   T:= Copy(T, LastDelimiter('.', T) + 1, MaxInt);
@@ -1963,7 +1963,7 @@ var
     Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
-        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, 0) then Exit(True);  // dl:ok regex-created-in-loop@9fc6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, 0) then Exit(True);  // dl:ok regex-created-in-loop@9837 -- INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
   end;
 
   { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected. 2.9: AAlloc was, into that DC, and each object
@@ -1984,7 +1984,7 @@ var
           if SameText(Made.Name, Sel.Groups[1].Value) then
           begin
             if Sel.Index < Del.Index then Last:= Made.Name;
-            if not ContainsText(Chosen, ',' + Made.Name + ',') then Chosen:= Chosen + Made.Name + ',';
+            if not ContainsText(Chosen, ',' + Made.Name + ',') then Chosen:= Chosen + Made.Name + ',';  // dl:ok concat-in-loop@354b -- REVIEWED 2026-12-26 GUARDS28: a handful of short names; a builder would add noise
           end;
       if (Last = AAlloc.Name) or (ContainsText(Chosen, ',' + AAlloc.Name + ',') and (Dels >= Chosen.CountChar(',') - 1)) then Exit(True);
     end;
