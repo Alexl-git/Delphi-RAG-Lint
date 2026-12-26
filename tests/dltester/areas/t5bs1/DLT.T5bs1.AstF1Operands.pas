@@ -41,7 +41,7 @@ const
   RULES: array[0..7] of string = ('float-equality-comparison', 'length-zero-compare', 'freeandnil-on-interface', 'win64-pointer-cast', 'nativeint-truncation', 'lossy-cast', 'string-equality-comparison', 'exhaustive-enum-case');
   TAGS: array[0..7] of string = ('FLOAT', 'LENZ', 'FANI', 'W64', 'NINT', 'LOSSY', 'STREQ', 'ENUM');
   RUN_NAMES: array[0..2] of string = ('with the table', 'without the table', 'without an index');
-  ENABLE = 'string-equality-comparison,exhaustive-enum-case,interface-object-mixing,mutable-global-variable';
+  ENABLE = 'lossy-cast,string-equality-comparison,exhaustive-enum-case,interface-object-mixing,mutable-global-variable';
 
 /// <summary>Marker lines "// PREFIX-[A-Z0-9-]+" of a fixture text, ascending.</summary>
 function Markers(const pText, pPrefix: string): TArray<Integer>;

@@ -259,7 +259,7 @@ var
 begin
   if TRegEx.IsMatch(ASpot.Name, '^T?(Custom|Base|Abstract)[A-Z]|(Base|Abstract|BaseClass)$|Abstract') then Exit(True);
   if InRange(ASpot.Line, 1, Length(ALines))
-     and TRegEx.IsMatch(ALines[ASpot.Line - 1], '=\s*class\s*\([^)]*\)\s*(;|end\s*;)', [roIgnoreCase]) then Exit(True);
+     and TRegEx.IsMatch(ALines[ASpot.Line - 1], '=\s*class\s*(?:\([^)]*\)\s*(;|end\s*;)|helper\s+for\b)', [roIgnoreCase]) then Exit(True);
   Query:= NewQuery(AStore, 'SELECT 1 FROM symbols WHERE parent_id = :p AND kind = ''method'' AND '' '' || LOWER(COALESCE(directives, '''')) || '' '' ' +
     'LIKE ''% abstract %'' LIMIT 1');
   try
