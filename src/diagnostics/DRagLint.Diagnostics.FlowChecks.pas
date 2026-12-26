@@ -5949,9 +5949,9 @@ end;
   nobody reads.
     X := nil          an interface whose type is not indexed (the name starts with I), an anonymous method, a dynamic array
     V := Unassigned   a Variant (it lets go of the COM object)
-    S := '', A := []  a string or a dynamic array that can hold something at this place
+    S := '', A := []  a string or a dynamic array that can hold something at this place and is not filled by the next statement
   A string is empty at the start of the routine: '' written into it there gives nothing back and stays a finding. }
-function ReleasesManagedValue(const AAsg: TTSNode; const AName, ATypeText: string; const ASrc: TBytes;
+function ReleasesManagedValue(const AAsg: TTSNode; const AName, ATypeText: string; const ASrc: TBytes;  // dl:ok too-many-exit-points@3cb2 -- one exit per kind of empty value and type; joined they would read worse
   const AStore, ALibStore: ISymbolStore; AFileId: Int64): Boolean;
 const
   STRING_TYPES : array[0..5] of string = ('string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string');
@@ -5970,7 +5970,7 @@ const
       if NamedBefore(ANode.NamedChild(I), ALimit) then Exit(True);
   end;
 
-  { The variable was used before the store, or is used in a loop around it: it can hold a value. }
+  { The variable was used before the store, or is used in a loop around it, and the next statement does not touch it. }
   function CanHoldValue: Boolean;
   begin
     var Limit: Cardinal:= AAsg.StartByte;
@@ -5983,6 +5983,10 @@ const
     if Up.IsNull then Exit(False);
     var Body: TTSNode:= Up.ChildByField('body');
     Result:= (not Body.IsNull) and NamedBefore(Body, Limit);
+    { S := ''; if A then S := B else S := C: the next statement gives it a new value, so nothing is saved }
+    var Next: TTSNode:= AAsg.NextNamedSibling;
+    while (not Next.IsNull) and (Next.NodeType = 'comment') do Next:= Next.NextNamedSibling;
+    if not Next.IsNull then Result:= Result and not ContainsWholeIdent(LowerCase(NodeStr(Next, ASrc)), LowerCase(Trim(AName)));
   end;
 
   { Every declaration of ALeaf that the file can see is an interface or a "reference to" type. }

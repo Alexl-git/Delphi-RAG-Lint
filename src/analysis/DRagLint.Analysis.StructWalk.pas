@@ -368,7 +368,7 @@ begin
   FSawLabel:= FSawLabel or Before;
 end;
 
-function TStructWalk<S>.ExecKind(const ANode: TTSNode; var AState: S): Boolean;  // dl:ok too-many-exit-points@d2e4 -- REVIEWED 2026-12-24 RULEFIX27: a dispatcher, one exit per statement kind
+function TStructWalk<S>.ExecKind(const ANode: TTSNode; var AState: S): Boolean;  // dl:ok too-many-exit-points@18f3 -- a dispatcher, one exit per statement kind
 var
   Kind: string;
 begin

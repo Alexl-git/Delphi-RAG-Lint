@@ -3141,9 +3141,12 @@ const
   RX_TARRAY = '^(?:System\.)?TArray<(.+)>$';
 begin
   Result:= ATypeText;
+  var OneOpen: TRegEx:= TRegEx.Create(RX_OPEN, [roIgnoreCase, roSingleLine]);
+  var OneFixed: TRegEx:= TRegEx.Create(RX_FIXED, [roIgnoreCase, roSingleLine]);
+  var OneGeneric: TRegEx:= TRegEx.Create(RX_TARRAY, [roIgnoreCase, roSingleLine]);
   for var I: Integer:= 1 to ALevels do
   begin
-    var Fixed: TMatch:= TRegEx.Match(Result, RX_FIXED, [roIgnoreCase, roSingleLine]);
+    var Fixed: TMatch:= OneFixed.Match(Result);
     if Fixed.Success then
     begin
       var Bounds: string:= Fixed.Groups[1].Value;
@@ -3151,8 +3154,8 @@ begin
       Result:= if Comma < 0 then Fixed.Groups[2].Value else Format('array[%s]of%s', [Bounds.Substring(Comma + 1), Fixed.Groups[2].Value]);
       Continue;
     end;
-    var Inner: TMatch:= TRegEx.Match(Result, RX_OPEN, [roIgnoreCase, roSingleLine]);
-    if not Inner.Success then Inner:= TRegEx.Match(Result, RX_TARRAY, [roIgnoreCase, roSingleLine]);
+    var Inner: TMatch:= OneOpen.Match(Result);
+    if not Inner.Success then Inner:= OneGeneric.Match(Result);
     if not Inner.Success then Exit('');
     Result:= Inner.Groups[1].Value;
   end;

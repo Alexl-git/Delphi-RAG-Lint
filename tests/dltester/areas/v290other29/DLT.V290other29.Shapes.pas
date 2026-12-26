@@ -133,6 +133,7 @@ type
     [TestCase('TextInLoop', 'string|repeat~    X := '''';~    Sleep(9);~    X := Make;~    Use(X);~  until Done;|-', '|')]
     [TestCase('Array', 'TArray<Integer>|X := Make;~  Use(X);~  X := [];~  Sleep(9);|-', '|')]
     [TestCase('ArrayNil', 'TArray<Integer>|X := Make;~  Use(X);~  X := nil;~  Sleep(9);|-', '|')]
+    [TestCase('TextFilledNext', 'string|repeat~    X := '''';~    if Done then X := Make else X := Other;~    Use(X);~  until Done;|9', '|')]
     [TestCase('TextStillEmpty', 'string|X := '''';~  X := Make;~  Use(X);|8', '|')]
     [TestCase('ArrayStillEmpty', 'TArray<Integer>|X := [];~  X := Make;~  Use(X);|8', '|')]
     [TestCase('TextValue', 'string|X := Make;~  Use(X);~  X := ''a'';~  Beep;|10', '|')]

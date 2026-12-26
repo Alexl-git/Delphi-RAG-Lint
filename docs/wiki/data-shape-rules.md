@@ -102,7 +102,7 @@ value parameter that a `with` body may read stay silent.
 
 Since 2.9 an empty value given to a managed variable is a release, not a dead store: `X := nil` for an interface (also one the index
 does not know, by its name with `I`), an anonymous method or a dynamic array, `V := Unassigned` for a Variant, and `S := ''` or
-`A := []` where the variable can hold something. Still reported: `S := ''` before anything is written to `S` (it is empty at the
+`A := []` where the variable can hold something and the next statement does not fill it. Still reported: `S := ''` before anything is written to `S` (it is empty at the
 start), `nil` for an object or a pointer, and any other value nobody reads.
 
 ## use-after-free

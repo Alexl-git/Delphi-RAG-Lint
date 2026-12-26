@@ -106,13 +106,11 @@ begin
   var LPart: TTSNode:= ShapeChild(ATry, 'kFinally');
   if LPart.IsNull then Exit;
   LPart:= LPart.NextNamedSibling;
-  var LList: TTSNode:= LPart;
   while (not LPart.IsNull) and (LPart.NodeType <> 'kEnd') do
   begin
     { the statements stand under a list node of their own, or straight under the try }
     if LPart.NodeType = 'statements' then
     begin
-      LList:= LPart;
       LPart:= LPart.NamedChild(0);
       Continue;
     end;
