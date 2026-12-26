@@ -18,7 +18,7 @@ unit DRagLint.V169.RcH2;
     where neither that routine nor a routine on the path to it holds a lock at that place (2.7: a lock a routine takes
     AFTER the call, or gave back before it, guards nothing). Inc / Dec / `G := G + e` are thread-unsafe-increment;
     writes inside an anonymous method (Synchronize / Queue / task bodies), under `with`, of a name a local, parameter or field
-    hides, and under a lock are not reported. One finding per write; the call path is in the message.
+    hides, under a lock, and before a signal every reader waits for (DRagLint.V290.HandOver) are not reported. One finding per write; the call path is in the message.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism). }
 
@@ -161,6 +161,7 @@ uses
   , DRagLint.V151.CMP.Support
   , DRagLint.V151.THRB.Support
   , DRagLint.V290.ThreadReach
+  , DRagLint.V290.HandOver
   , DRagLint.Lint.RefTypeRules
   ;
 
@@ -508,7 +509,7 @@ var
     end;
   end;
 
-  procedure Scan(const AVisit: TRcH2Visit; const ARoot: string; const AQueue: TQueue<TRcH2Visit>);
+  procedure Scan(const AVisit: TRcH2Visit; const ARoot: TReachedRoutine; const AQueue: TQueue<TRcH2Visit>);
   var
     LHeld: TArray<TThrbLockSpan>;
 
@@ -529,7 +530,8 @@ var
       begin
         var LName: string:= LFile.Canon(LTarget);
         var LIsShared: Boolean:= ALocals.IsUnitVar(LName) and LFile.IsGlobal(LName) and not LReach.IsMember(AVisit.Routine.ClassKey, LName) and not Shadowed(N, LName);
-        if LIsShared and not LockHeld(N) and not LReported.ContainsKey(LTarget.StartByte) then
+        if LIsShared and not LockHeld(N) and not LReported.ContainsKey(LTarget.StartByte)
+          and not IsHandedOver(ACtx, LFile, AVisit.Routine.Def, ARoot.Def, LTarget) then
         begin
           LReported.Add(LTarget.StartByte, True);
           LOut.Add(CmpFinding(ACtx.Path, RULE_THREAD_GLOBAL, SEV_WARNING,
@@ -540,7 +542,7 @@ var
         end;
       end;
       if (AVisit.Depth < MAX_CALL_DEPTH) and not LockHeld(N) then
-        for var LCallee: TReachedRoutine in LReach.Callees(N, AVisit.Routine, ARoot) do
+        for var LCallee: TReachedRoutine in LReach.Callees(N, AVisit.Routine, ARoot.ClassKey) do
         begin
           var LNext: TRcH2Visit;
           LNext.Routine:= LCallee;
@@ -584,7 +586,7 @@ begin
           var LVisit: TRcH2Visit:= LQueue.Dequeue;
           if LSeen.ContainsKey(LVisit.Routine.Def.StartByte) then Continue;
           LSeen.Add(LVisit.Routine.Def.StartByte, True);
-          Scan(LVisit, LRoot.ClassKey, LQueue);
+          Scan(LVisit, LRoot, LQueue);
         end;
       finally
         LSeen.Free;

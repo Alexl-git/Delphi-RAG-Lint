@@ -33,6 +33,10 @@ type
     /// overloaded name or a virtual method of another object.</summary>
     [Test]
     procedure ThreadReachesTheWrite;
+    /// <summary>A write before SetEvent, PostMessage or Queue is silent when every reader waits for that signal, also in another unit; it is
+    /// reported when one reader polls, waits for another event or with a limit, reads too early, or when nobody reads.</summary>
+    [Test]
+    procedure SignalHandsOver;
     /// <summary>member-hides-ancestor-member reports class variables, constants, class methods and class properties; override,
     /// reintroduce, overload and strict private members stay silent.</summary>
     [Test]
@@ -119,7 +123,7 @@ begin
   TDirectory.Copy(TDLPaths.Repo(FIXTURE), TPath.Combine(FWork, 'src'));
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
   TDirectory.CreateDirectory(TPath.Combine(FWork, 'library'));
-  TDLEngine.Run(['index', TPath.Combine(FWork, 'src\code'), '--db', TPath.Combine(FWork, 'code.sqlite')], FWork);
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'src\code'), '--db', TPath.Combine(FWork, 'code.sqlite'), '--deep'], FWork);
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src\lib'), '--db', TPath.Combine(FWork, 'library\lib.sqlite')], FWork);
   FAll:= TDLEngine.Run(WithFlags(['lint-all', '--quiet', '--library-db', TPath.Combine(FWork, 'library\lib.sqlite'), '--enable',
     string.Join(',', [RULE_THREAD, RULE_HIDES, RULE_DROPPED])]), FWork).StdOut;
@@ -143,6 +147,12 @@ procedure TDLTV290RulesTest.ThreadReachesTheWrite;
 begin
   // positive-control: thread-writes-global-unlocked
   CheckUnit('uDeepWrites', RULE_THREAD);
+end;
+
+procedure TDLTV290RulesTest.SignalHandsOver;
+begin
+  // positive-control: thread-writes-global-unlocked
+  CheckUnit('uHandOver', RULE_THREAD);
 end;
 
 procedure TDLTV290RulesTest.StaticMembersHide;
