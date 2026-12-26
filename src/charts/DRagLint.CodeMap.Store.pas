@@ -60,6 +60,7 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.Generics.Defaults,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile;
 
 const
@@ -222,7 +223,7 @@ begin
       Item.AddPair(KEY_X, TJSONNumber.Create(Node.X));
       Item.AddPair(KEY_Y, TJSONNumber.Create(Node.Y));
     end;
-    TDirectory.CreateDirectory(ExtractFilePath(pFile));
+    CreateFolderIfMissing(ExtractFilePath(pFile));
     WriteFileAtomic(pFile, TEncoding.UTF8.GetBytes(JsonDocText(Root) + sLineBreak));
   finally
     Root.Free;

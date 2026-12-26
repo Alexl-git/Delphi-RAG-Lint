@@ -34,6 +34,7 @@ uses
   System.IOUtils,
   System.JSON,
   Winapi.Windows,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile,
   DRagLint.Doc.ExampleCheck,  // dl:ok uses-global-census@ec5b -- the id of the rule belongs to the check
@@ -75,7 +76,7 @@ begin
   var Temp:= TPath.GetTempPath;
   SweepDeadOwnerDirs(Temp, WORK_PREFIX);
   FFolder:= TPath.Combine(Temp, Format('%s%d_%s', [WORK_PREFIX, GetCurrentProcessId, Copy(TGUID.NewGuid.ToString, 2, GUID_CHARS)]));
-  TDirectory.CreateDirectory(FFolder);
+  CreateFolderIfMissing(FFolder);
   var Build:= ResolveActiveBuild(pProject, pArgs.CheckPlatform, '', True);
   FCompile:=
     function(const pUnitPath, pFolder: string): TArray<TCompilerFinding>
