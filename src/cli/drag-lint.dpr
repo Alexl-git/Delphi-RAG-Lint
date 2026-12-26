@@ -413,6 +413,7 @@ uses
   DRagLint.V165.REPO.Ext in '..\lint\v165\DRagLint.V165.REPO.Ext.pas',
   DRagLint.V165.REPO.Ext2 in '..\lint\v165\DRagLint.V165.REPO.Ext2.pas',
   DRagLint.Charts.Q.ContainerMap in '..\charts\DRagLint.Charts.Q.ContainerMap.pas',
+  DRagLint.Charts.FieldEvents in '..\charts\DRagLint.Charts.FieldEvents.pas',
   DRagLint.Charts.Q.FieldJourney in '..\charts\DRagLint.Charts.Q.FieldJourney.pas',
   DRagLint.Charts.FormData in '..\charts\DRagLint.Charts.FormData.pas',
   DRagLint.Charts.Q.FormDataMap in '..\charts\DRagLint.Charts.Q.FormDataMap.pas',

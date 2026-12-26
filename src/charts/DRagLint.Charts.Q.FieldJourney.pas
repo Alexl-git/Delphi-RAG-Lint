@@ -17,6 +17,8 @@ unit DRagLint.Charts.Q.FieldJourney;
     refs kind call                Post / ApplyUpdates / CommitUpdates on a journey dataset
     symbols                       the handler routine of a DFM event (the link of its row)
     fb_relations / fb_columns     the column's schema attributes, when the index holds a Firebird snapshot
+  2.9: facts.json also lists the events of the column with their side (DRagLint.Charts.FieldEvents; read from the field
+  repository of the project when it has one). The chart, the csv and meta.json do not show them.
 
   Matching (case-insensitive):
     dataset    TableName (quotes, schema and a Paradox .db suffix dropped) equals TABLE, or its SQL list
@@ -51,7 +53,8 @@ uses
   DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.RegularExpressions,
   DRagLint.Charts.Question,
-  DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot;
+  DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
+  DRagLint.Charts.FieldEvents, DRagLint.FieldRepo.Kinds, DRagLint.FieldRepo.Locate;
 
 const
   DEFAULT_CAP = 40;
@@ -70,6 +73,8 @@ const
   STAGE_WRITER = 'writer';
   STAGE_EVENT = 'field-event';
   STAGE_SAVE = 'save';
+  NODE_COLUMN = 'col';
+  ARG_PROJECT = 'project';
 
   TABLE_PROPS: array[0..2] of string = ('TableName', 'UpdateTableName', 'UpdateOptions.UpdateTableName');
   SQL_PROPS: array[0..3] of string = ('SQL.Strings', 'SelectSQL.Strings', 'SQL', 'SelectSQL');
@@ -109,6 +114,7 @@ type
   /// <summary>One row of the journey: a dataset, field, control, routine, event or save step.</summary>
   TFjRow = class
     Stage, Name, Kind, Detail, Path, Via, Port: string;
+    Home: string; // of an event row: its dataset as `@form.dataset`
     Line, FileId: Integer;
     ViaField, IsRead, IsWrite: Boolean;
   end;
@@ -195,6 +201,7 @@ type
     procedure LoadAccesses;
     procedure LoadEvents;
     procedure LoadSaveCalls;
+    function EventHandlers: TArray<TFieldEventHandler>;
     procedure WriteCsv;
     function PortOf(const pStage, pName: string): string;
     function Capped(const pRows: TArray<TFjRow>): TArray<TFjRow>;
@@ -558,7 +565,8 @@ begin
   if Names = nil then
     Exit;
   var Rows:= FIndex.Query(
-    'SELECT o.file_id AS fid, o.name AS obj, p.name AS ev, p.value_text AS h, p.start_line AS line, f.path AS path' + sLineBreak +
+    'SELECT o.file_id AS fid, o.name AS obj, p.name AS ev, p.value_text AS h, p.start_line AS line, f.path AS path,' + sLineBreak +
+    '       (SELECT r.name FROM dfm_objects r WHERE r.file_id = o.file_id AND r.depth = 0 ORDER BY r.ordinal LIMIT 1) AS form' + sLineBreak +
     '  FROM dfm_properties p' + sLineBreak +
     '  JOIN dfm_objects o ON o.file_id = p.file_id AND o.ordinal = p.object_ordinal' + sLineBreak +
     '  JOIN files f ON f.id = o.file_id' + sLineBreak +
@@ -570,9 +578,13 @@ begin
     begin
       var Obj:= R.S('obj');
       var IsField:= False;
+      var Dataset:= Obj;
       for var F in RowsOf([STAGE_FIELD]) do
         if (F.FileId = R.I('fid')) and SameText(F.Name, Obj) then
+        begin
           IsField:= True;
+          Dataset:= F.Via;
+        end;
       var IsDataset:= False;
       for var D in RowsOf([STAGE_DATASET]) do
         if (D.FileId = R.I('fid')) and SameText(D.Name, Obj) then
@@ -589,15 +601,12 @@ begin
       for var S in SAVE_EVENTS do
         if SameText(S, Ev) then
           IsSaveEvent:= True;
-      if IsField then
+      if IsField or (IsDataset and IsSaveEvent) then
       begin
         var Line:= HandlerAt(R.S('path'), R.S('h'), R.I('line'), Path);
-        NewRow(STAGE_EVENT, R.S('h'), Ev, Format('%s of %s', [Ev, Obj]), Path, Line).Via:= Obj;
-      end
-      else if IsDataset and IsSaveEvent then
-      begin
-        var Line:= HandlerAt(R.S('path'), R.S('h'), R.I('line'), Path);
-        NewRow(STAGE_SAVE, R.S('h'), Ev, Format('%s of %s', [Ev, Obj]), Path, Line).Via:= Obj;
+        var Row:= NewRow(if IsField then STAGE_EVENT else STAGE_SAVE, R.S('h'), Ev, Format('%s of %s', [Ev, Obj]), Path, Line);
+        Row.Via:= Obj;
+        Row.Home:= DatasetHomeName(R.S('form'), Dataset);
       end;
     end;
   finally
@@ -643,6 +652,23 @@ begin
   finally
     ByRoutine.Free;
   end;
+end;
+
+function TFieldJourney.EventHandlers: TArray<TFieldEventHandler>;
+begin
+  Result:= [];
+  for var R in FRows do
+    if R.Home <> '' then
+    begin
+      var Handler:= Default(TFieldEventHandler);
+      Handler.IsOfDataset:= R.Stage = STAGE_SAVE;
+      Handler.Event:= R.Kind;
+      Handler.DatasetHome:= R.Home;
+      Handler.Name:= R.Name;
+      Handler.Spot.Path:= R.Path;
+      Handler.Spot.Line:= R.Line;
+      Result:= Result + [Handler];
+    end;
 end;
 
 // every row, capped or not, column first
@@ -780,7 +806,7 @@ begin
     Sb.AppendLine(Format('  node  [shape=plaintext, fontname="%s", fontsize=14];', [FONT_MONO]));
     Sb.AppendLine(Format('  edge  [fontname="%s", fontsize=11, color="%s", penwidth=1.4, arrowsize=0.7];', [FONT_MONO, LINE_INK]));
     Sb.AppendLine('');
-    Sb.AppendLine(Format('  col [shape=box, style="rounded,filled", fillcolor="%s", color="%s", penwidth=2, fontname="%s", label="%s\n%s"];',
+    Sb.AppendLine(Format('  ' + NODE_COLUMN + ' [shape=box, style="rounded,filled", fillcolor="%s", color="%s", penwidth=2, fontname="%s", label="%s\n%s"];',
       [COL_FILL, COL_BORDER, FONT_SANS, DotQuoted(FTarget), DotQuoted(FSchema)]));
     var Cid:= 0;
     AddClusters(Sb, RowsOf([STAGE_DATASET, STAGE_FIELD]), 'd', 'dataset / field', MakeStyle(DATA_BORDER, DATA_FILL), Cid, True);
@@ -830,6 +856,11 @@ begin
   WriteCsv;
   var Msgs: TArray<string>;
   Result.Layout:= DotLayout(FArgs.Dot, BuildDot, FOutDir, BASE_NAME, Msgs);
+  Result.ListsEvents:= True;
+  Result.EventsAnchor:= NODE_COLUMN;
+  var Project:= ProjectOfIndex(FArgs.Command.Get(ARG_PROJECT), FArgs.DbPath);
+  Result.Events:= ReadFieldEvents(FIndex, if Project = '' then '' else LocateFieldRepository(Project, ''), FTable, FField, EventHandlers,
+    Result.EventsNote);
   Result.LeftCount:= Count(STAGE_CONTROL);
   Result.RightCount:= Count(STAGE_WRITER);
   Result.ClickTargets:= Result.Layout.Anchors;

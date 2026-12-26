@@ -387,6 +387,7 @@ uses
   DLT.Area.V171lookupcache in 'areas\v171lookupcache\DLT.Area.V171lookupcache.pas',
   DLT.Area.V290fev29a in 'areas\v290fev29a\DLT.Area.V290fev29a.pas',
   DLT.Area.V290fev29c in 'areas\v290fev29c\DLT.Area.V290fev29c.pas',
+  DLT.Area.V290fevdesc29 in 'areas\v290fevdesc29\DLT.Area.V290fevdesc29.pas',
   ConvRules.CapabilityProbe in '..\..\src\tools\convrules-editor\ConvRules.CapabilityProbe.pas',
   DLT.Area.V171version20 in 'areas\v171version20\DLT.Area.V171version20.pas',
   DLT.Area.V171lookupspeed in 'areas\v171lookupspeed\DLT.Area.V171lookupspeed.pas',

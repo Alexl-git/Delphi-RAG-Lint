@@ -314,7 +314,9 @@ uses
   DRagLint.Report.TestReach in '..\..\src\report\DRagLint.Report.TestReach.pas',
   DRagLint.Site.Html in '..\..\src\site\DRagLint.Site.Html.pas',
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
-  DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas';
+  DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas',
+  DRagLint.Charts.FieldEvents in '..\..\src\charts\DRagLint.Charts.FieldEvents.pas',
+  DRagLint.FieldRepo.EventSide in '..\..\src\sql\DRagLint.FieldRepo.EventSide.pas';
 
 const
   EXIT_FAILED = 1;

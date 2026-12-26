@@ -12,12 +12,16 @@ unit DRagLint.Charts.Facts;
   (the project-relative directories the nodes live in, counts.zones), a node's zone and certainty (resolved | by-name:
   by-name when every edge touching it is a by-name guess) and, on a 'calls' edge, the call site (site: file + line of
   the first call in the caller, from the index; file:line only, never source text). A field a consumer cannot find is
-  simply absent, never invented. *)
+  simply absent, never invented.
+
+  2.9: the packet of `field-journey` also has `events`: the events of the column with side, source of the side, callees and the
+  ids of the nodes they rest on. An addition to /2: every other packet keeps its bytes. *)
 
 interface
 
 uses
-  System.SysUtils, DRagLint.Charts.Viewer;
+  System.SysUtils, DRagLint.Charts.Viewer,
+  DRagLint.Charts.Question; // dl:unit DRagLint.Charts.Question accepted -- the events of a chart are part of its result record
 
 const
   /// <summary>The packet's schema id; versioned with its fields and its closed edge-kind list.</summary>
@@ -62,6 +66,14 @@ type
     SiteOf       : TFactsSiteOf;
     /// <summary>The byte cap of this packet; 0 = FACTS_MAX_BYTES (the aiDescribe.maxFactsBytes setting reaches here through ask).</summary>
     MaxBytes     : Integer;
+    /// <summary>True = the packet has an `events` list, also when Events is empty.</summary>
+    ListsEvents  : Boolean;
+    /// <summary>The events of the column the chart is about.</summary>
+    Events       : TArray<TChartEvent>;
+    /// <summary>Goes into `notes`; '' = none.</summary>
+    EventsNote   : string;
+    /// <summary>The dot node an event without a listed handler rests on.</summary>
+    EventsAnchor : string;
   end;
 
 /// <summary>Builds the facts packet of one chart.</summary>
@@ -92,7 +104,7 @@ implementation
 uses
   System.Math, System.Generics.Collections, System.Generics.Defaults, System.Hash, System.NetEncoding,
   System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
-  DRagLint.Charts.Adapter.Graph, DRagLint.Charts.Question;
+  DRagLint.Charts.Adapter.Graph;
 
 type
   TFactsNode = record
@@ -323,6 +335,45 @@ begin
   end;
 end;
 
+{ ["a", "b"] }
+function JList(const pItems: TArray<string>): string;
+begin
+  var Quoted: TArray<string>:= [];
+  for var Item in pItems do
+    Quoted:= Quoted + [JStr(Item)];
+  Result:= '[' + string.Join(', ', Quoted) + ']';
+end;
+
+{ the ids of the listed nodes an event rests on: its handlers, else the column }
+function NodesOfEvent(const pEvent: TChartEvent; const pAnchor: string; const pNodes: TArray<TFactsNode>;
+  const pKept: TDictionary<Integer, Boolean>): TArray<string>;
+begin
+  Result:= [];
+  for var I:= 0 to High(pNodes) do
+    for var Spot in pEvent.Handlers do
+      if pKept.ContainsKey(I) and (pNodes[I].Line = Spot.Line) and SameText(Slashed(pNodes[I].AbsFile), Slashed(Spot.Path)) and
+        not MatchStr(pNodes[I].Id, Result) then
+        Result:= Result + [pNodes[I].Id];
+  if Result <> nil then
+    Exit;
+  for var I:= 0 to High(pNodes) do
+    if pKept.ContainsKey(I) and (pNodes[I].QName = pAnchor) then
+      Exit(TArray<string>.Create(pNodes[I].Id));
+end;
+
+{ the `events` block with its line ends; '' for a question that reads no events }
+function EventsBlock(const pIn: TFactsInput; const pNodes: TArray<TFactsNode>; const pKept: TDictionary<Integer, Boolean>): string;
+begin
+  if not pIn.ListsEvents then
+    Exit('');
+  var Rows: TArray<string>:= [];
+  for var Event in pIn.Events do
+    Rows:= Rows + [Format('    {"event": %s, "of": %s, "scope": %s, "side": %s, "source": %s, "calls": %s, "nodes": %s}',
+      [JStr(Event.Event), JStr(Event.Subject), JStr(Event.Scope), JStr(Event.Side), JStr(Event.Source), JList(Event.Calls),
+      JList(NodesOfEvent(Event, pIn.EventsAnchor, pNodes, pKept))])];
+  Result:= '  "events": [' + LF + string.Join(',' + LF, Rows) + (if Rows = nil then '' else LF) + '  ],' + LF;
+end;
+
 { the packet with the first pKeep nodes of pOrder (indices into pNodes) listed }
 function Render(const pIn: TFactsInput; const pNodes: TArray<TFactsNode>; const pModel: TGraphModel;
   const pNewOf: TDictionary<string, Integer>; const pOrder: TArray<Integer>; pKeep, pMaxBytes: Integer; const pSiteOf: TFactsSiteOf): string;
@@ -397,11 +448,14 @@ begin
     for var I:= 0 to High(ShownEdges) do
       SB.Append(ShownEdges[I]).Append(if I < High(ShownEdges) then ',' else '').Append(LF);
     SB.Append('  ],').Append(LF);
-    SB.Append('  "notes": [');
+    SB.Append(EventsBlock(pIn, pNodes, Kept));
+    var Notes: TArray<string>:= [];
     if pKeep < Length(pNodes) then
-      SB.Append(JStr(Format('%d more node(s) not listed (kept %d nearest of %d; caps %d nodes, %d bytes)',
-        [Length(pNodes) - pKeep, pKeep, Length(pNodes), FACTS_MAX_NODES, pMaxBytes])));
-    SB.Append('],').Append(LF);
+      Notes:= Notes + [Format('%d more node(s) not listed (kept %d nearest of %d; caps %d nodes, %d bytes)',
+        [Length(pNodes) - pKeep, pKeep, Length(pNodes), FACTS_MAX_NODES, pMaxBytes])];
+    if pIn.EventsNote <> '' then
+      Notes:= Notes + [pIn.EventsNote];
+    SB.Append('  "notes": ').Append(JList(Notes)).Append(',').Append(LF);
     SB.Append('  "refusal": null').Append(LF);
     SB.Append('}').Append(LF);
     Result:= SB.ToString;

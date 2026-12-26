@@ -125,6 +125,13 @@ function EventOuterNames(const pCode: string): TArray<string>;
 /// <returns>The full path of EVENT_UI_NAMES_FILE beside the program; the file may be missing.</returns>
 function EventUiNamesFile: string;
 
+/// <summary>The side rule D1 gives an event.</summary>
+/// <param name="pScope">Field, a layout type, View, or Dataset.</param>
+/// <param name="pEvent">The event; case does not matter.</param>
+/// <param name="pReason">Receives why.</param>
+/// <returns>client or both; server alone is only set by hand.</returns>
+function DeriveEventSide(const pScope, pEvent: string; out pReason: string): string;
+
 /// <summary>Every event with stored code and the side that runs it: the hand-set side, else the one rule D1 gives now.</summary>
 /// <param name="pRepo">An open repository of any schema.</param>
 /// <param name="pOwner">Only this table (or form, for scope View); '' = all.</param>
@@ -418,7 +425,6 @@ begin
   Result := ExtractFilePath(ParamStr(0)) + EVENT_UI_NAMES_FILE;
 end;
 
-{ Rule D1 for one event: client or both; server alone is only set by hand. }
 function DeriveEventSide(const pScope, pEvent: string; out pReason: string): string;
 var
   VEvent: TFrEventColumn;

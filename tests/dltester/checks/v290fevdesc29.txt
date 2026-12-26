@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290FevDesc29Test.A10_NoEvents
+TDLV290FevDesc29Test.A11_DroppedNodes
+TDLV290FevDesc29Test.A1_EventsWithSides
+TDLV290FevDesc29Test.A2_SideSetByHand
+TDLV290FevDesc29Test.A3_NoRepository
+TDLV290FevDesc29Test.A4_StoredOnly
+TDLV290FevDesc29Test.A5_FormOnly
+@TDLV290FevDesc29Test.A6_NoReadableRepository
+	.damaged
+	.missing
+TDLV290FevDesc29Test.A7_NoSourceText
+TDLV290FevDesc29Test.A8_SameBytes
+TDLV290FevDesc29Test.A9_DatasetOverTwoTables
+TDLV290FevDesc29Test.B1_OffSendsNothing
+TDLV290FevDesc29Test.B2_OnOneParagraph
+@TDLV290FevDesc29Test.B3_Rejected
+	.no citation
+	.unknown dataset event
+	.unknown event
+TDLV290FevDesc29Test.B4_DryRun
+TDLV290FevDesc29Test.B5_OtherFacts
