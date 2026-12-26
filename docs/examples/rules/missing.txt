@@ -1,2 +1,3 @@
 # Rules without an example. Take the line out when you add docs\examples\rules\<rule>.md. A new rule comes with its example.
+# rule-skipped-budget is a message about the run (a rule did not finish in time), not a rule about code: there is no wrong and right code to show.
 rule-skipped-budget
