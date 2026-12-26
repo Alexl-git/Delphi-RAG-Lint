@@ -39,6 +39,24 @@ type
     constructor Create;
   end;
 
+  { its parent frees it; the parent is given to a property }
+  TLeaf = class
+  private
+    FParent: TPart;
+    procedure SetParent(AValue: TPart);
+  public
+    constructor Create(AParent: TPart);
+    property Parent: TPart read FParent write SetParent;
+  end;
+
+  { the same with a method called by Self }
+  TStem = class
+  private
+    procedure Join;
+  public
+    constructor Create;
+  end;
+
   { keeps a reference to itself in itself and in a part it makes }
   TRing = class
   private
@@ -108,6 +126,8 @@ type
     function HasOwner(AOwner: TComponent): Integer;
     function EitherClass(AKind: Integer): Integer;
     procedure Homonym;
+    procedure Parented(AParent: TPart);
+    procedure Joining;
   end;
 
 var
@@ -178,6 +198,29 @@ end;
 constructor TListed.Create;
 begin
   inherited Create;
+  AllListed.Add(Self);
+end;
+
+constructor TLeaf.Create(AParent: TPart);
+begin
+  inherited Create;
+  Parent := AParent;
+end;
+
+procedure TLeaf.SetParent(AValue: TPart);
+begin
+  FParent := AValue;
+  AllListed.Add(Self);
+end;
+
+constructor TStem.Create;
+begin
+  inherited Create;
+  Self.Join;
+end;
+
+procedure TStem.Join;
+begin
   AllListed.Add(Self);
 end;
 
@@ -513,6 +556,19 @@ var
 begin
   Mock := TMockPart.Create; // MAYBE
   Mock.Setup;
+end;
+
+procedure TOwn.Parented(AParent: TPart);
+var
+  Leaf: TLeaf;
+begin
+  Leaf := TLeaf.Create(AParent); // MAYBE
+  Leaf.FParent.Size := 1;
+end;
+
+procedure TOwn.Joining;
+begin
+  TStem.Create; // MAYBE
 end;
 
 end.

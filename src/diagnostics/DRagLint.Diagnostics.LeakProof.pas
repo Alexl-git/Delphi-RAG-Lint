@@ -30,7 +30,7 @@ type
   /// <summary>Answers from the sources of a class whether an object of it stays in the care of the code that made it.</summary>
   /// <remarks>Both indexes are read only. Answers are kept per class and member; one instance serves one unit. Not
   /// thread-safe.</remarks>
-  TObjectCare = class  // dl:ok high-response@4d2d -- REVIEWED 2026-12-25: FLOWPREC29: one class per question about a class; the response set is what reading Pascal text takes
+  TObjectCare = class
   strict private type
     TClassRef = record
       Store: ISymbolStore;
@@ -52,6 +52,9 @@ type
     FEndsSelf: TRegEx;  { ENDS_SELF }
     FHarmless: TRegEx;  { HARMLESS_SELF }
     FSelfWord: TRegEx;
+    FProps   : TDictionary<string, string>; { the routine behind a property, see RoutineBehind }
+    FOwnWord : TRegEx;  { group 1: a name without a receiver, group 2: it is assigned }
+    FBySelf  : TRegEx;  { Self. before a member }
     FOwnCall : TRegEx;  { a call without a receiver: group 1 inherited, group 2 the name }
     FHeadName: TRegEx;  { group 1: the method name in its heading }
     FFirstParam: TRegEx; { group 1: the first parameter in the heading of a method }
@@ -63,6 +66,7 @@ type
     function BodiesOf(const AClass: TClassRef; const AMethod: string): TArray<string>;
     class function MemberAt(const AChain: TChain; const AName: string; AFrom: Integer; out AIndex: Integer): TSymbol; static;
     function LetsGoOfSelf(const AChain: TChain; const ABody: string): Boolean;
+    function RoutineBehind(const AChain: TChain; const AName: string; AWrites: Boolean; out ALink: Integer): string;
     function Accessor(const AChain: TChain; const AName: string; AFrom: Integer; const AWord: string): string;
     function BodyKeeps(const AChain: TChain; const AMethod: string; AFrom, ADepth: Integer): Boolean;
     function WithoutInnerUse(const AChain: TChain; const ABody: string): string;
@@ -185,9 +189,12 @@ begin
   FTexts    := TDictionary<string, string>.Create;
   FMembers  := TDictionary<string, Boolean>.Create;
   FSelfEnds := TDictionary<string, Boolean>.Create;
+  FProps    := TDictionary<string, string>.Create;
   FEndsSelf := TRegEx.Create(ENDS_SELF, OPTS);
   FHarmless := TRegEx.Create(HARMLESS_SELF, OPTS);
   FSelfWord := TRegEx.Create('\bSelf\b', OPTS);
+  FOwnWord  := TRegEx.Create('(?<![.\w])([A-Za-z_]\w*)\b(\s*:=)?', OPTS);
+  FBySelf   := TRegEx.Create('(?<![.\w])Self\s*\.\s*(?=\w)', OPTS);
   FOwnCall  := TRegEx.Create('(?<![.\w])(inherited\s+)?([A-Za-z_]\w*)\s*(?=[(;])', OPTS);
   FHeadName := TRegEx.Create('\.(\w+)(?:<[^>]*>)?\s*(?:[(:;]|$)', OPTS);
   FFirstParam := TRegEx.Create('^[^(;]*\(\s*(?:const\s+)?(\w+)', OPTS);
@@ -197,6 +204,7 @@ end;
 
 destructor TObjectCare.Destroy;
 begin
+  FProps.Free;
   FSelfEnds.Free;
   FMembers.Free;
   FTexts.Free;
@@ -347,6 +355,25 @@ begin
   Result := FEndsSelf.IsMatch(ABody) or FSelfWord.IsMatch(FHarmless.Replace(WithoutInnerUse(AChain, ABody), ' '));
 end;
 
+{ The setter (AWrites) or getter of the property AName and the link that declares it (ALink); '' for any other word and for a
+  property that is a field behind its name. }
+function TObjectCare.RoutineBehind(const AChain: TChain; const AName: string; AWrites: Boolean; out ALink: Integer): string;
+begin
+  Result := '';
+  ALink := -1;
+  var Key: string := Format('%s#%s#%d', [ClassKey(AChain.Links[0].Sym, AChain.Links[0].Store), LowerCase(AName), Ord(AWrites)]);
+  if not FProps.TryGetValue(Key, Result) then
+  begin
+    if MemberAt(AChain, AName, 0, ALink).Kind = skProperty then
+    begin
+      Result := Accessor(AChain, AName, ALink, if AWrites then 'write' else 'read');
+      if (Result <> '') and (MemberAt(AChain, Result, 0, ALink).Kind not in ROUTINES) then Result := '';
+    end;
+    FProps.Add(Key, Result);
+  end;
+  if Result <> '' then MemberAt(AChain, Result, 0, ALink);
+end;
+
 { True when no body of AMethod, looked for from link AFrom on, lets go of Self or ends the object. Own methods it calls are
   followed; behind MAX_DEPTH calls the answer is True, a hand-over that deep belongs to the class's inner life. }
 function TObjectCare.BodyKeeps(const AChain: TChain; const AMethod: string; AFrom, ADepth: Integer): Boolean;
@@ -365,11 +392,28 @@ begin
     Bodies := BodiesOf(AChain.Links[At], AMethod);
   end;
   Result := Bodies <> nil;
-  for var Body: string in Bodies do
+  for var Written: string in Bodies do
   begin
-    Result := Result and not LetsGoOfSelf(AChain, Body);
+    Result := Result and not LetsGoOfSelf(AChain, Written);
     if not Result then Break;
     if ADepth >= MAX_DEPTH then Continue;
+    var Body: string := FBySelf.Replace(Written, '');
+    { Parent := AParent runs the setter, Total in an expression the getter }
+    for var Used: TMatch in FOwnWord.Matches(Body) do
+    begin
+      var Behind: Integer;
+      var Routine: string := RoutineBehind(AChain, Used.Groups[1].Value, GroupText(Used, 2) <> '', Behind);
+      if (Routine = '') or SameText(Routine, AMethod) then Continue;
+      var WasNil: Boolean := FNilOwner;
+      FNilOwner := False; { what the setter gets is not looked at }
+      try
+        Result := BodyKeeps(AChain, Routine, Behind, ADepth + 1);
+      finally
+        FNilOwner := WasNil;
+      end;
+      if not Result then Break;
+    end;
+    if not Result then Break;
     var Seen: TArray<string> := [AMethod];
     for var Call: TMatch in FOwnCall.Matches(Body) do
     begin

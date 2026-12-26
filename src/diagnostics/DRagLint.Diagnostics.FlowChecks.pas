@@ -4768,6 +4768,8 @@ begin
   for var S: TSymbol in SymbolsOf(ARoutine) do
   begin
     if (AUnit <> '') and not SameText(S.QualifiedName, AUnit + '.' + ARoutine) then Continue;
+    { a routine of a DLL bound at run time is a variable; a routine of this name in another unit says nothing about it }
+    if S.Kind in [skVarDecl, skConstDecl] then Exit(pmUnknown);
     var PS: TArray<TParamPart>:= ParseSignatureParams(S.Signature);
     if (AArgCount <> Length(PS)) or (AIndex > High(PS)) then Continue;
     { an untyped var parameter takes everything, so an overload of another type does not matter }

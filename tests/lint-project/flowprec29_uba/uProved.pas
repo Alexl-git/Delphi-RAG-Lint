@@ -282,4 +282,13 @@ begin
   Result := Size; // MAYBE
 end;
 
+function Measured: Integer;
+var
+  Fitted: Integer;
+  Slots: array[0..1] of Integer;
+begin
+  Result := Abs(Measure(1, Fitted)); // MAYBE
+  Result := Result + Measure(1, Slots[0]);
+end;
+
 end.

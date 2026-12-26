@@ -29,8 +29,8 @@ type
     /// <param name="pMaybes">Expected number of MAYBE lines.</param>
     [Test]
     [TestCase('Write, Str, Val, Inc and their like by position', 'used-before-assignment,flowprec29_uba,uIntrinsics.pas,8,0')]
-    [TestCase('no path assigns, or it may have been set elsewhere', 'used-before-assignment,flowprec29_uba,uProved.pas,9,13')]
-    [TestCase('nothing takes the object, or something might', 'object-leak,flowprec29_leak,uProvedLeak.pas,8,15')]
+    [TestCase('no path assigns, or it may have been set elsewhere', 'used-before-assignment,flowprec29_uba,uProved.pas,9,14')]
+    [TestCase('nothing takes the object, or something might', 'object-leak,flowprec29_leak,uProvedLeak.pas,8,17')]
     procedure ArmsMatchMarks(const pRule, pFolder, pFile: string; pHits, pMaybes: Integer);
     /// <summary>With nothing switched on, the proved arm reports and the uncertain one does not.</summary>
     /// <param name="pRule">Id of the proved arm.</param>

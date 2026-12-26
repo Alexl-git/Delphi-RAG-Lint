@@ -226,14 +226,15 @@ var
   end;
 
   { ACallee is a bare name inside a method and a method of that name exists somewhere: it may be the one of the class or of an
-    ancestor, which no lookup by name tells from a routine of a unit. }
-  function MayBeOwnMethod(const ACallee: TTSNode): Boolean;
+    ancestor, which no lookup by name tells from a routine of a unit. The same goes for a variable of that name: a routine of a
+    DLL that is bound at run time. }
+  function MayBeOther(const ACallee: TTSNode): Boolean;
   begin
     if (ACallee.NodeType <> 'identifier') or (ARead.Store = nil) then Exit(False);
     for var From: ISymbolStore in [ARead.Store, ARead.LibStore] do
       if From <> nil then
         for var Sym: TSymbol in From.FindSymbolsByNameAnyCase(NodeText(ACallee, ARead.Src)) do
-          if Sym.Kind = skMethod then Exit(True);
+          if Sym.Kind in [skMethod, skVarDecl] then Exit(True);
     Result := False;
   end;
 
@@ -253,9 +254,17 @@ var
           if Use = iuReadsAndWrites then Changed := True;
           Exit(True);
         end;
-        Exit(not MayBeOwnMethod(Callee) and (ARead.ArgMode(Call, I, Args.NamedChildCount) in [pmValue, pmConst]));
+        Exit(not MayBeOther(Callee) and (ARead.ArgMode(Call, I, Args.NamedChildCount) in [pmValue, pmConst]));
       end;
     Result := False;
+  end;
+
+  { False for two types of one name, a record and a class: which one it is decides whether a part is the variable's own. }
+  function AreOneKind(const ATypes: TArray<TTypeRef>): Boolean;
+  begin
+    Result := True;
+    for var T: TTypeRef in ATypes do
+      if T.Sym.Kind <> ATypes[0].Sym.Kind then Exit(False);
   end;
 
   { One mention of the variable. }
@@ -273,9 +282,7 @@ var
       begin
         if not MemberIsRead(NodeStr(Up.ChildByField('rhs'), ARead.Src).Trim) then Exit(False);
         var Types: TArray<TTypeRef> := TypesOf(VarText);
-        { two types of one name, a record and a class: which one it is decides whether the part is the variable's own }
-        for var T: TTypeRef in Types do
-          if T.Sym.Kind <> Types[0].Sym.Kind then Exit(False);
+        if not AreOneKind(Types) then Exit(False);
         Through := (Types = nil) or (Types[0].Sym.Kind <> skRecord);
         First := False;
       end

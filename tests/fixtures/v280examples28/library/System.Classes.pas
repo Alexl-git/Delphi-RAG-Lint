@@ -4,6 +4,9 @@ unit System.Classes;
 
 interface
 
+uses
+  System.SysUtils;
+
 type
   TNotifyEvent = procedure(Sender: TObject) of object;
   TThreadMethod = procedure of object;
