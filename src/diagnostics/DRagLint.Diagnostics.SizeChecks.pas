@@ -72,29 +72,36 @@ const
   SIZE_1                   = 1;
   SIZE_2                   = 2;
   SIZE_4                   = 4;
+  SIZE_6                   = 6;
   SIZE_8                   = 8;
   SIZE_16                  = 16;
+  SIZE_24                  = 24;
   STRING_OPEN              = 'string[';
   BYTES_MAX                = High(Int64) div 4;
   MAX_CONST_DEPTH          = 16;
 
 { Byte size of a scalar element type by lower-cased name; BYTES_UNKNOWN for a
   name the checker does not know (records, classes, aliases) -- under-reporting
-  is the safe direction. Win64 sizes. }
+  is the safe direction. The sizes are what SizeOf says on Win64 (Win32: Extended 10, pointers 4, Variant 16). }
 function ScalarBytes(const ALow: string): Int64;
 begin
-  if MatchStr(ALow, ['byte', 'shortint', 'boolean', 'bytebool', 'char', 'ansichar', 'utf8char']) then
+  if MatchStr(ALow, ['byte', 'shortint', 'boolean', 'bytebool', 'ansichar', 'utf8char', 'uint8', 'int8']) then
     Result:= SIZE_1
-  else if MatchStr(ALow, ['word', 'smallint', 'widechar', 'wordbool']) then
+  else if MatchStr(ALow, ['char', 'widechar', 'ucs2char', 'word', 'smallint', 'wordbool', 'uint16', 'int16']) then
     Result:= SIZE_2
-  else if MatchStr(ALow, ['integer', 'cardinal', 'longint', 'longword', 'single', 'longbool',
-    'uint32', 'int32', 'dword', 'tdatetime']) then
+  else if MatchStr(ALow, ['integer', 'cardinal', 'longint', 'longword', 'single', 'longbool', 'bool', 'ucs4char',
+    'uint32', 'int32', 'dword', 'uint', 'ulong', 'fixedint', 'fixeduint']) then
     Result:= SIZE_4
-  else if MatchStr(ALow, ['int64', 'uint64', 'double', 'real', 'currency', 'pointer', 'string',
-    'ansistring', 'unicodestring', 'widestring', 'nativeint', 'nativeuint', 'tobject', 'comp']) then
+  else if ALow = 'real48' then
+    Result:= SIZE_6
+  else if MatchStr(ALow, ['int64', 'uint64', 'double', 'real', 'extended', 'currency', 'comp', 'tdatetime', 'tdate', 'ttime',
+    'pointer', 'pchar', 'pansichar', 'pwidechar', 'pbyte', 'string', 'ansistring', 'unicodestring', 'widestring', 'utf8string',
+    'rawbytestring', 'nativeint', 'nativeuint', 'thandle', 'hwnd', 'tobject', 'tclass', 'iinterface', 'iunknown', 'tbytes', 'tpoint']) then
     Result:= SIZE_8
-  else if MatchStr(ALow, ['extended', 'variant']) then
+  else if MatchStr(ALow, ['tguid', 'trect']) then
     Result:= SIZE_16
+  else if MatchStr(ALow, ['variant', 'olevariant']) then
+    Result:= SIZE_24
   else
     Result:= BYTES_UNKNOWN;
 end;

@@ -54,7 +54,9 @@ const
     'or the constructor raises, the finally frees an undefined reference. Construct it before the try, or set it to nil there';
   MSG_LOOP = 'The last pass reads %0:s[%1:s] with %1:s = %2:s, one behind the last item. Use %1:s < %2:s';
   MSG_POS = '%0:s holds the result of %1:s, which is 0 for "not found" and never negative, so this comparison always has the same ' +
-    'answer. Compare %0:s with 0';
+    'answer. Not found is %0:s = 0, found is %0:s > 0';
+  MSG_POS_CALL = '%0:s returns 0 for "not found" and never a negative number, so this comparison always has the same answer. ' +
+    'Not found is = 0, found is > 0';
   MSG_MASK = 'Bit-mask comparison is constant: %0:s and %1:s have no value that fits, the result never changes';
   MSG_NATIVE = '32-bit cast (%0:s) of the NativeInt-sized result of %1:s -- truncates the high 32 bits on Win64; use NativeInt / ' +
     'NativeUInt or Int64';
@@ -348,20 +350,34 @@ begin
     if AUnit.Key(LAddress) = '@' + LName then Exit('');
 end;
 
-{ P:= Pos(A, B); if P <> -1 then .. P is a local or a parameter that holds nothing but results of Pos. }
+{ True for X op ABound with an answer that never changes when X is 0 or more: any comparison with -1, X >= 0 and X < 0. }
+function IsNeverNegativeTest(const AOp, ABound: string): Boolean;
+begin
+  Result:= ((ABound = '-1') and MatchStr(AOp, ['kEq', 'kNeq', 'kGt', 'kLt', 'kGte', 'kLte']))
+    or ((ABound = '0') and MatchStr(AOp, ['kGte', 'kLt']));
+end;
+
+{ P:= Pos(A, B); if P <> -1 then .., if P >= 0 then ..: P is a local or a parameter that holds nothing but results of Pos.
+  Also Pos(A, B) >= 0; Pos(A, B) = -1 is the business of rules\string-index-base.scm. }
 function CheckPosLocal(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 begin
   Result:= nil;
   if HasOwnPos(AUnit) then Exit;
   for var LTest: TTSNode in AUnit.Nodes(N_BINARY) do
   begin
-    if AUnit.Key(LTest.ChildByField(F_RHS)) <> '-1' then Continue;
-    if not MatchStr(TBugShapeUnit.Op(LTest), ['kEq', 'kNeq', 'kGt', 'kLt', 'kGte', 'kLte']) then Continue;
-    var LVariable: TTSNode:= TBugShapeUnit.Strip(LTest.ChildByField(F_LHS));
-    if not AUnit.IsLocalName(LVariable) or not DeclaresLocal(AUnit, TBugShapeUnit.Routine(LVariable), AUnit.Key(LVariable)) then Continue;
-    var LSource: string:= OnlyFromPos(AUnit, LVariable);
+    var LBound: string:= AUnit.Key(LTest.ChildByField(F_RHS));
+    if not IsNeverNegativeTest(TBugShapeUnit.Op(LTest), LBound) then Continue;
+    var LSubject: TTSNode:= TBugShapeUnit.Strip(LTest.ChildByField(F_LHS));
+    var LSource: string:= PosCall(AUnit, LSubject);
     if LSource <> '' then
-      Result:= Result + [AUnit.Finding(RULE_STRING_BASE, LTest, Format(MSG_POS, [AUnit.Text(LVariable), LSource]))];
+    begin
+      if LBound = '0' then Result:= Result + [AUnit.Finding(RULE_STRING_BASE, LTest, Format(MSG_POS_CALL, [LSource]))];
+      Continue;
+    end;
+    if not AUnit.IsLocalName(LSubject) or not DeclaresLocal(AUnit, TBugShapeUnit.Routine(LSubject), AUnit.Key(LSubject)) then Continue;
+    LSource:= OnlyFromPos(AUnit, LSubject);
+    if LSource <> '' then
+      Result:= Result + [AUnit.Finding(RULE_STRING_BASE, LTest, Format(MSG_POS, [AUnit.Text(LSubject), LSource]))];
   end;
 end;
 

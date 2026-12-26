@@ -63,6 +63,11 @@ type
     [TestCase('Lowered', 'function F(const S: string): Boolean;~var P: Integer;~begin~  P := Pos(''@'', S);~  Dec(P);~  Result := P <> -1;~end;|-', '|')]
     [TestCase('ByReference', 'procedure Find(var P: Integer);~begin~  P := -1;~end;~function F(const S: string): Boolean;~var P: Integer;~begin~  P := Pos(''@'', S);~  Find(P);~  Result := P <> -1;~end;|-', '|')]
     [TestCase('OwnPos', 'function Pos(const A, B: string): Integer;~begin~  Result := B.IndexOf(A);~end;~function F(const S: string): Boolean;~var P: Integer;~begin~  P := Pos(''@'', S);~  Result := P <> -1;~end;|-', '|')]
+    [TestCase('ZeroOrMore', 'function F(const S: string): Boolean;~var P: Integer;~begin~  P := Pos(''@'', S);~  Result := P >= 0;~end;|9', '|')]
+    [TestCase('BelowZero', 'function F(const S: string): Boolean;~var P: Integer;~begin~  P := Pos(''@'', S);~  Result := P < 0;~end;|9', '|')]
+    [TestCase('CallZeroOrMore', 'function F(const S: string): Boolean;~begin~  Result := (Pos(''@'', S) >= 0) or (AnsiPos(''#'', S) < 0);~end;|7 7', '|')]
+    [TestCase('CallMinusOneOnce', 'function F(const S: string): Boolean;~begin~  Result := Pos(''@'', S) > -1;~end;|7', '|')]
+    [TestCase('CallRight', 'function F(const S: string): Boolean;~begin~  Result := (Pos(''@'', S) > 0) or (Pos(''#'', S) <= 0) or (S.IndexOf(''a'') >= 0);~end;|-', '|')]
     procedure PosThroughLocal(const pText, pLines: string);
     /// <summary>bad-bit-mask: the mask or the compared value is a named constant of the unit.</summary>
     /// <param name="pText">The routine.</param>
@@ -111,6 +116,9 @@ type
     [TestCase('TwoValues', 'const SIZE = 1999999;~procedure P;~const SIZE = 15;~var B: array[0..SIZE] of Byte;~begin~  B[0] := 1;~end;|-', '|')]
     [TestCase('NamesItself', 'const SIZE = SIZE;~procedure P;~var B: array[0..SIZE] of Byte;~begin~  B[0] := 1;~end;|-', '|')]
     procedure StackBound(const pText, pLines: string);
+    /// <summary>large-stack-local: the size of an element is what SizeOf says on Win64; one element above the limit of
+    /// 65536 bytes is reported, one below is not.</summary>
+    [Test] procedure StackElementSizes;
     /// <summary>A rule that is switched off stays off for the new shapes too.</summary>
     [Test] procedure SwitchedOffStaysOff;
   end;
@@ -195,6 +203,37 @@ end;
 procedure TDLTV290SilentTest.StackBound(const pText, pLines: string);
 begin
   Assert.AreEqual(pLines, LintedLines(pText, 'large-stack-local'));
+end;
+
+procedure TDLTV290SilentTest.StackElementSizes;
+type
+  TElement = record
+    Name: string;
+    Size: Integer;
+  end;
+const
+  LIMIT = 65536;
+  LINES_BEFORE = 4;     { of HEAD }
+  LINES_PER_TYPE = 4;
+  ELEMENTS: array[0..23] of TElement = (
+    (Name: 'Byte'; Size: SizeOf(Byte)), (Name: 'AnsiChar'; Size: SizeOf(AnsiChar)), (Name: 'Char'; Size: SizeOf(Char)),
+    (Name: 'Word'; Size: SizeOf(Word)), (Name: 'WordBool'; Size: SizeOf(WordBool)), (Name: 'Integer'; Size: SizeOf(Integer)),
+    (Name: 'Single'; Size: SizeOf(Single)), (Name: 'LongBool'; Size: SizeOf(LongBool)), (Name: 'UCS4Char'; Size: SizeOf(UCS4Char)),
+    (Name: 'TDateTime'; Size: SizeOf(TDateTime)), (Name: 'TDate'; Size: SizeOf(TDate)), (Name: 'Int64'; Size: SizeOf(Int64)),
+    (Name: 'Double'; Size: SizeOf(Double)), (Name: 'Currency'; Size: SizeOf(Currency)), (Name: 'Extended'; Size: SizeOf(Extended)),
+    (Name: 'Real48'; Size: SizeOf(Real48)), (Name: 'Pointer'; Size: SizeOf(Pointer)), (Name: 'PChar'; Size: SizeOf(PChar)),
+    (Name: 'string'; Size: SizeOf(string)), (Name: 'NativeInt'; Size: SizeOf(NativeInt)), (Name: 'TObject'; Size: SizeOf(TObject)),
+    (Name: 'TGUID'; Size: SizeOf(TGUID)), (Name: 'Variant'; Size: SizeOf(Variant)), (Name: 'OleVariant'; Size: SizeOf(OleVariant)));
+begin
+  var Body: string:= '';
+  var Expected: string:= '';
+  for var I: Integer:= 0 to High(ELEMENTS) do
+  begin
+    var Fits: Integer:= LIMIT div ELEMENTS[I].Size;
+    Body:= Body + Format('procedure P%d;~var Big: array[0..%d] of %s;~  Fit: array[1..%d] of %2:s;~begin Big[0] := Fit[1]; end;~', [I, Fits + 1, ELEMENTS[I].Name, Fits - 1]);
+    Expected:= Expected + ' ' + (LINES_BEFORE + I * LINES_PER_TYPE + 2).ToString;
+  end;
+  Assert.AreEqual(Expected.Trim, LintedLines(Body, 'large-stack-local'));
 end;
 
 procedure TDLTV290SilentTest.SwitchedOffStaysOff;

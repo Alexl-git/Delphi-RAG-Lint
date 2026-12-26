@@ -207,6 +207,7 @@ const
   STATE_SKIP = 'SKIP';
   STATE_TIMEOUT = 'TIMEOUT';
   NOTE_PREFIX = 'DLT.Note: ';
+  ERROR_MARK = ': ERROR ';  { the tester names a --run name or category without a test (DLT.EmptyRun) }
   AREAREG_TEST = 'DLT.SelfTest.AreaReg.TDLAreaRegCases.NoAreaRanZeroTestsInTheBatteryReport';
   GUI_UNITS = '\bDLT\.(GuiDriver|GuiStop|OwnStation)\b';
   { the dev machines' Graphviz }
@@ -680,6 +681,8 @@ begin
       if L.StartsWith(NOTE_PREFIX) then Say(L);
   Say(Format('DLTESTER %s shard=%s tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, pShard.Name, pShard.Tests, pShard.Pass, pShard.Fail,
     TDLBReport.N1(pShard.Seconds), pShard.Skip]));
+  for var L: string in Err.Replace(#13, '').Split([#10]) do
+    if L.StartsWith(FOpt.Tester + ERROR_MARK) then Say('[FAIL] ' + L);
   if (pShard.Fail > 0) or (pShard.ExitCode <> '0') then
   begin
     pShard.State:= STATE_FAIL;
