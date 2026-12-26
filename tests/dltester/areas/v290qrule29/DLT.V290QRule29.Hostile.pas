@@ -53,6 +53,16 @@ type
     procedure Statement_IsRefused(const pSql, pReason: string);
     /// <summary>A query without an end is stopped at the limit of the rule, and the answer says so.</summary>
     [Test] procedure Statement_WithoutEndIsStopped;
+    /// <summary>One call of a function on two long texts, which SQLite itself cannot interrupt, is stopped too.</summary>
+    [Test]
+    [TestCase('trim', 'trim(a, b)', ';')]
+    [TestCase('ltrim', 'ltrim(a, b)', ';')]
+    [TestCase('rtrim', 'rtrim(a, b)', ';')]
+    [TestCase('instr', 'instr(a, substr(a, 400000) || ''x'')', ';')]
+    [TestCase('replace', 'replace(a, substr(a, 400000) || ''x'', '''')', ';')]
+    procedure Function_OnLongTextsIsStopped(const pCall: string);
+    /// <summary>The five functions answer as those of SQLite do.</summary>
+    [Test] procedure Function_AnswersStay;
     /// <summary>Past max_rows nothing is read, and the answer says so.</summary>
     [Test] procedure Rows_AreCapped;
     /// <summary>A row that names a file outside the index, or no line, is no finding.</summary>
@@ -106,6 +116,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.Diagnostics,
   System.Hash,
   System.JSON;
 
@@ -168,6 +179,31 @@ procedure TDLV290RuleFileTest.Statement_WithoutEndIsStopped;
 begin
   Refused(CheckSql('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT ''x'' AS file, count(*) AS line FROM n', '"timeout_ms":300'),
     'stopped after 300 ms');
+end;
+
+procedure TDLV290RuleFileTest.Function_OnLongTextsIsStopped(const pCall: string);
+begin
+  var Clock: TStopwatch:= TStopwatch.StartNew;
+  Refused(CheckSql('SELECT path AS file, 1 AS line, ' + pCall + ' AS message FROM (SELECT path, printf(''%.*c'', 900000, ''a'') AS a, printf(''%.*c'', 900000, ''b'') || ''a'' AS b FROM files)',
+    '"timeout_ms":300'), 'stopped after 300 ms');
+  Assert.IsTrue(Clock.ElapsedMilliseconds < 20000, Format('it took %d ms', [Clock.ElapsedMilliseconds])); { the built-in ones need minutes }
+end;
+
+procedure TDLV290RuleFileTest.Function_AnswersStay;
+const
+  CASES: array[0..20] of string = ('instr(''a'' || char(228) || ''bc'', ''c'')=4', 'instr(''abc'', '''')=1', 'instr(''abc'', ''z'')=0', 'instr(1234, 34)=3',
+    'instr(x''0102'', x''02'')=2', 'coalesce(instr(NULL, ''a''), ''null'')=null', 'replace(''a-b-c'', ''-'', ''++'')=a++b++c', 'replace(''aaa'', ''a'', '''')=',
+    'replace(''aaaa'', ''aa'', ''b'')=bb', 'replace(''abc'', '''', ''z'')=abc', 'coalesce(replace(''a'', ''a'', NULL), ''null'')=null', 'replace(''abab'', ''b'', ''bb'')=abbabb',
+    'trim(''  x '')=x', 'trim(''xxabyy'', ''xy'')=ab', 'ltrim(''xax'', ''x'')=ax', 'rtrim(''xax'', ''x'')=xa', 'trim('''')=', 'trim(''xx'', ''x'')=', 'trim(''ab'', '''')=ab',
+    'length(trim(char(228) || ''q'' || char(228), char(228)))=1', 'coalesce(trim(''a'', NULL), ''null'')=null');
+begin
+  for var OneCase: string in CASES do
+  begin
+    var At: Integer:= LastDelimiter('=', OneCase);
+    var Ran: TC4Res:= CheckSql('SELECT path AS file, 1 AS line, ''<'' || ' + Copy(OneCase, 1, At - 1) + ' || ''>'' AS message FROM files');
+    Assert.AreEqual(0, Ran.Code, OneCase + ': ' + Ran.Out);
+    Assert.Contains(Ran.Out, 'own-test: <' + Copy(OneCase, At + 1, MaxInt) + '>', OneCase);
+  end;
 end;
 
 procedure TDLV290RuleFileTest.Rows_AreCapped;

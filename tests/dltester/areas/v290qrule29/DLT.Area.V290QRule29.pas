@@ -7,7 +7,9 @@ interface
 implementation
 
 uses
+  DLT.V290QRule29.Allowed,
   DLT.V290QRule29.Hostile,
-  DLT.V290QRule29.Lint;
+  DLT.V290QRule29.Lint,
+  DLT.V290QRule29.Page;
 
 end.

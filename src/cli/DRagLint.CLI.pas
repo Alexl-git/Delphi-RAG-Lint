@@ -1074,6 +1074,7 @@ begin
     // INBOX 2.4: no fuzzy suggestions -- zero rows means "no such symbol".
     else if A = '--exact' then Result.ExactOnly:= True
     else if A = '--dry-run' then Result.DryRun:= True
+    else if A = '--revoke' then Result.Revoke:= True
     else if A = '--diff' then Result.ShowDiff:= True
     else if A = '--quiet'   then Result.Quiet := True
     else if A = '--no-user-defaults' then { applied at the top of ParseArgs (environment), nothing to record }
@@ -2745,6 +2746,7 @@ begin
     else if Args.Command = 'schema'            then Result:= DoSchema          (Args)
     else if Args.Command = 'sql'               then Result:= DoSql             (Args)
     else if Args.Command = 'rule-check'        then Result:= DoRuleCheck       (Args)
+    else if Args.Command = 'rule-allow'        then Result:= DoRuleAllow       (Args)
     else if Args.Command = 'wiki'              then Result:= DoWiki            (Args)
     else if Args.Command = 'ide-release'       then Result:= DoIdeRelease      (Args)
     else if Args.Command = 'manifest'          then Result:= DoManifest        (Args)

@@ -469,6 +469,11 @@ procedure NoteClientFileUri(const AUri: string);
 /// </remarks>
 function PathToFileUri(const APath: string): string;
 
+/// <summary>The lint configuration that belongs to a file: the nearest drag-lint-lint.json or drag-lint.json above it.</summary>
+/// <param name="AFile">The source file, full path.</param>
+/// <returns>The configuration file; '' when there is none.</returns>
+function DiscoverLintConfig(const AFile: string): string;
+
 implementation
 
 uses

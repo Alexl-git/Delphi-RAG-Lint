@@ -4,14 +4,16 @@ unit DRagLint.Lint.IndexRuleRun;
 /// <remarks>The statement may come from a project somebody else wrote. SQLite itself keeps it to reading: the guard of
 /// `drag-lint sql` refuses ATTACH, PRAGMA, every write and every DDL, and this unit adds what a foreign text needs. Only the
 /// functions on a list may be called, only tables of the index may be read, a value holds at most 1,000,000 characters, and time
-/// and rows are limited. The rule gets a connection of its own, so its limits and its guard touch no other reader.</remarks>
+/// and rows are limited, also inside the functions that can work for minutes (DRagLint.Sql.StoppableFunctions). The rule gets a connection of its own, so its limits and its guard touch no other reader.</remarks>
 
 interface
 
 uses
+  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.Lint.IndexRuleFile,
+  DRagLint.Sql.StoppableFunctions,
   DRagLint.Storage.SQLite;
 
 type
@@ -35,6 +37,8 @@ type
   /// <summary>Runs rules on one index. Not thread-safe; use one per thread.</summary>
   TIndexRuleRunner = class
   strict private
+    FFunctions: TStoppableSqlFunctions;
+    FExpired  : TFunc<Boolean>; { asks the guard of the running rule; nil between two rules }
     FDbPath: string;
     FStore : TSQLiteSymbolStore;
     FTables: TDictionary<string, Boolean>; { tables and views of the index, lower case }
@@ -59,7 +63,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.StrUtils,
   System.Math,
   Data.DB,
@@ -78,13 +81,14 @@ const
   LIMIT_LENGTH = 0; LIMIT_COLUMN = 2; LIMIT_ATTACHED = 7; LIMIT_LIKE_PATTERN = 8;
   MAX_VALUE_CHARS = 1_000_000; { one call such as replace() on a longer value could not be interrupted }
   MAX_COLUMNS     = 100;
-  MAX_LIKE        = 1000;
+  MAX_LIKE        = 200; { LIKE and GLOB compare the pattern at every place of a value, and cannot be interrupted }
+  PROGRESS_STEPS  = 50;  { steps of the query between two looks at the clock; each may be a function on a long value }
   ROWSET          = 10;
   COL_FILE = 'file'; COL_LINE = 'line'; COL_COL = 'col'; COL_SYMBOL = 'symbol'; COL_MESSAGE = 'message';
 
   { What a query over an index needs. A function that is not here is refused: SQLite and FireDAC add functions with every
     version, and some read or write files, load code or fill the memory. }
-  FUNCTIONS: array[0..85] of string = (
+  FUNCTIONS: array[0..84] of string = (
     'abs', 'avg', 'bm25', 'ceil', 'ceiling', 'char', 'coalesce', 'concat', 'concat_ws', 'count', 'cume_dist', 'date', 'datetime',
     'dense_rank', 'first_value', 'floor', 'format', 'glob', 'group_concat', 'hex', 'highlight', 'ifnull', 'iif', 'instr', 'json',
     'json_array', 'json_array_length', 'json_each', 'json_extract', 'json_group_array', 'json_group_object', 'json_object',
@@ -92,7 +96,7 @@ const
     'likelihood', 'likely', 'lower', 'ltrim', 'match', 'max', 'min', 'mod', 'nth_value', 'ntile', 'nullif', 'octet_length',
     'percent_rank', 'pow', 'power', 'printf', 'quote', 'rank', 'replace', 'round', 'row_number', 'rtrim', 'sign', 'snippet', 'sqrt',
     'strftime', 'string_agg', 'substr', 'substring', 'subtype', 'sum', 'time', 'timediff', 'total', 'trim', 'trunc', 'typeof',
-    'unhex', 'unicode', 'unixepoch', 'unlikely', 'upper');
+    'unicode', 'unixepoch', 'unlikely', 'upper');
   { Not in sqlite_master, and harmless. }
   EXTRA_TABLES: array[0..4] of string = ('json_each', 'json_tree', 'sqlite_master', 'sqlite_schema', 'sqlite_sequence');
   { Table-valued functions that read files or raw pages; refused even when no column of them is read. }
@@ -109,12 +113,18 @@ type
     function AllowsRead(const pTable, pColumn: string): Boolean; override;
   public
     constructor Create(pConnection: TFDConnection; pTimeoutMs: Integer; pTables: TDictionary<string, Boolean>);
+    function TimeIsUp: Boolean;
   end;
 
 constructor TIndexRuleGuard.Create(pConnection: TFDConnection; pTimeoutMs: Integer; pTables: TDictionary<string, Boolean>);
 begin
   FKnown:= pTables; { before the hooks are set }
   inherited Create(pConnection, pTimeoutMs);
+end;
+
+function TIndexRuleGuard.TimeIsUp: Boolean;
+begin
+  Result:= Expired;
 end;
 
 function TIndexRuleGuard.AllowsFunction(const pName: string): Boolean;
@@ -190,6 +200,7 @@ end;
 destructor TIndexRuleRunner.Destroy;
 begin
   FStore.Free;
+  FFunctions.Free; { behind the connection that calls it }
   FFiles.Free;
   FTables.Free;
   inherited;
@@ -227,6 +238,8 @@ begin
     TSQLiteDatabase(Native).Limits[LIMIT_COLUMN]      := MAX_COLUMNS;
     TSQLiteDatabase(Native).Limits[LIMIT_ATTACHED]    := 0;
     TSQLiteDatabase(Native).Limits[LIMIT_LIKE_PATTERN]:= MAX_LIKE;
+    FFunctions:= TStoppableSqlFunctions.Create(TSQLiteDatabase(Native), MAX_VALUE_CHARS,
+      function: Boolean begin Result:= Assigned(FExpired) and FExpired(); end);
     FStore:= Store;
     Store:= nil;
   finally
@@ -336,6 +349,8 @@ begin
   var Limit: Integer:= Min(pRule.TimeoutMs, pBudgetMs);
   var Guard: TIndexRuleGuard:= TIndexRuleGuard.Create(FStore.GetConnection, Limit, FTables);
   try
+    TSQLiteDatabase(FStore.GetConnection.CliObj).ProgressNOpers:= PROGRESS_STEPS;
+    FExpired:= Guard.TimeIsUp;
     try
       Query(pRule, Result);
     except
@@ -351,6 +366,7 @@ begin
     end;
     Result.ElapsedMs:= Guard.ElapsedMs;
   finally
+    FExpired:= nil;
     Guard.Free;
   end;
 end;

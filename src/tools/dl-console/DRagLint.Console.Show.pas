@@ -21,7 +21,9 @@ type
     /// <summary>The Current file tab: the structure of a unit and everything around it.</summary>
     svFile,
     /// <summary>A project page of the Charts tab; the console chooses where it is written.</summary>
-    svPage);
+    svPage,
+    /// <summary>The Own rules tab, where a rule is written; nothing runs.</summary>
+    svRule);
 
   /// <summary>The verdict on one command.</summary>
   TDLShowPlan = record
@@ -102,6 +104,7 @@ const
   PLACE_SWITCHES: array[0..2] of string = ('--word', '--line', '--column');
   VERB_ASK = 'ask';
   VERB_OUTLINE = 'outline';
+  VERB_RULE_CHECK = 'rule-check';
   VERB_SITE = 'site';
   VERB_FONT_REPORT = 'font-report';
   FLAG_ROOT = '--root';
@@ -282,6 +285,13 @@ var
 begin
   Result := Default(TDLShowPlan);
   Parts := SplitArgs(ArgsFromCommandText(pCommand));
+  { alone it asks for the page; with a rule file it would run a query nobody has seen, so it is refused below }
+  if (Length(Parts) = 1) and SameText(Parts[0], VERB_RULE_CHECK) then
+  begin
+    Result.View := svRule;
+    Result.Args := VERB_RULE_CHECK;
+    Exit;
+  end;
   Result.Refusal := RefusalOf(Parts);
   if Result.Refusal <> '' then
     Exit;

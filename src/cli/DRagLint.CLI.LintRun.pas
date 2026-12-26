@@ -9274,6 +9274,8 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if not RoOk then Exit(2);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
+  BeginIndexRules;
+  UseIndexRules(AArgs, AArgs.DbPath); { before the list of the rules that are off }
   { The project-level rules that ship OFF by default -- repeated-type-switch
     (v0.80 review fix: medium name-based FP, see
     .superpowers/sdd/v080-task-4-report.md) and missing-doc (ADF Task 13: a
@@ -9453,6 +9455,13 @@ begin
   begin
     ProjectPhase('doc-drift');
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, AArgs.DbPath));
+  end;
+  if Guard.Open(['index rules'], True, {ASelfGuarded=}True) then { 2.9 QRULE29: *.dlrule.json }
+  begin
+    ProjectPhase('rules on the index');
+    var IndexKept: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, LoadLintConfig(AArgs), nil);
+    Findings:= Findings + IndexRuleFindings(AArgs.DbPath,
+      function(AId: string): Boolean begin Result:= LintRuleWants(AArgs.Rule, [AId]) and IndexKept(AId); end, '', INDEX_RULES_LINT_ALL_MS);
   end;
   except
     on E: Exception do Guard.Failed(E);

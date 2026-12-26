@@ -43,6 +43,13 @@ function IndexRulesNotJudged: TArray<string>;
 /// reason is printed. 2: nothing was checked -- no file, no index, or the index lacks what the rule needs.</returns>
 function DoRuleCheck(const pArgs: TArgs): Integer;
 
+/// <summary>drag-lint rule-allow: lists the rules that came with a project and allows them on this machine.</summary>
+/// <param name="pArgs">The folder _D-RAG\rules (first argument), --project or --db; --dry-run asks only, --revoke takes it back;
+/// --json / --format json.</param>
+/// <returns>0: they are allowed now (--revoke: not allowed any more). 1: --dry-run, and they are not allowed. 2: no such folder,
+/// or the answer cannot be stored.</returns>
+function DoRuleAllow(const pArgs: TArgs): Integer;
+
 implementation
 
 uses
@@ -51,7 +58,8 @@ uses
   DRagLint.Core.JsonFile,
   DRagLint.Lint.IndexRule,
   DRagLint.Lint.IndexRuleFile,
-  DRagLint.Lint.IndexRuleRun;
+  DRagLint.Lint.IndexRuleRun,
+  DRagLint.Lint.IndexRuleTrust;
 
 const
   EXIT_WORKS       = 0;
@@ -98,7 +106,7 @@ function IndexRulesNotJudged: TArray<string>;
 begin
   if GRun <> nil then Exit(GRun.NotJudged);
   Result:= nil;
-  for var Rule: TIndexRule in TIndexRuleSet.All do Result:= Result + [LowerCase(Rule.Id)];
+  for var Rule: TIndexRule in TIndexRuleSet.All + TIndexRuleSet.NotAllowed do Result:= Result + [LowerCase(Rule.Id)];
 end;
 
 procedure PrintCheckJson(const pRule: TIndexRule; const pDb: string; const pRan: TIndexRuleResult);
@@ -143,6 +151,31 @@ begin
   if pRan.Reason <> '' then Writeln(ErrOutput, Format('rule %s (%s): %s', [pRule.Id, ExtractFileName(pRule.FileName), pRan.Reason]));
 end;
 
+procedure PrintAllowJson(const pFolder: string; pIsAllowed: Boolean; const pRules: TArray<TIndexRule>);
+begin
+  var Doc: TJSONObject:= TJSONObject.Create;
+  try
+    Doc.AddPair('schema', 'rule-allow/1');
+    Doc.AddPair('folder', pFolder);
+    Doc.AddPair('allowed', TJSONBool.Create(pIsAllowed));
+    var Rows: TJSONArray:= TJSONArray.Create;
+    Doc.AddPair('rules', Rows);
+    for var Rule: TIndexRule in pRules do
+    begin
+      var Row: TJSONObject:= TJSONObject.Create;
+      Rows.AddElement(Row);
+      Row.AddPair('id', Rule.Id);
+      Row.AddPair('title', Rule.Title);
+      Row.AddPair('file', Rule.FileName);
+      Row.AddPair('enabled', TJSONBool.Create(Rule.Enabled));
+      Row.AddPair('problem', Rule.Problem);
+    end;
+    Writeln(JsonDocText(Doc));
+  finally
+    Doc.Free;
+  end;
+end;
+
 function DoRuleCheck(const pArgs: TArgs): Integer;
 begin
   Result:= EXIT_NOT_CHECKED;
@@ -174,6 +207,40 @@ begin
   finally
     Runner.Free;
   end;
+end;
+
+function DoRuleAllow(const pArgs: TArgs): Integer;
+begin
+  Result:= EXIT_NOT_CHECKED;
+  if not ExplicitDbsExist(pArgs, 'rule-allow') then Exit;
+  var Db: string:= if Length(pArgs.DbPaths) > 0 then pArgs.DbPaths[0] else '';
+  var Folder: string:= if pArgs.Path <> '' then ExcludeTrailingPathDelimiter(ExpandFileName(pArgs.Path)) else TIndexRuleSet.ProjectFolder(Db, pArgs.ProjectPath, '');
+  { only the folder the runs look into: a yes to any other one would do nothing }
+  if (Folder = '') or not TDirectory.Exists(Folder) or not SameText(TIndexRuleSet.ProjectFolder('', TPath.Combine(ExtractFileDir(ExtractFileDir(Folder)), 'x'), ''), Folder) then
+  begin
+    Writeln(ErrOutput, 'ERROR: rule-allow: no folder _D-RAG\rules there. Usage: drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json]');
+    Exit;
+  end;
+  if not pArgs.DryRun then
+  try
+    TIndexRuleTrust.SetAllowed(Folder, not pArgs.Revoke);
+  except
+    on E: Exception do
+    begin
+      Writeln(ErrOutput, 'ERROR: rule-allow: ' + E.Message);
+      Exit;
+    end;
+  end;
+  var IsAllowed: Boolean:= TIndexRuleTrust.IsAllowed(Folder);
+  var Rules: TArray<TIndexRule>:= TIndexRuleFile.ReadFolder(Folder);
+  if pArgs.AsJson or SameText(pArgs.Format, 'json') then PrintAllowJson(Folder, IsAllowed, Rules)
+  else
+  begin
+    for var Rule: TIndexRule in Rules do
+      Writeln(Format('%s  %s  %s  (%s)', [Rule.Id, if Rule.Enabled then 'on' else 'off', if Rule.Problem = '' then Rule.Title else 'broken: ' + Rule.Problem, ExtractFileName(Rule.FileName)]));
+    Writeln(Format('%d rule(s) in %s: %s on this machine', [Length(Rules), Folder, if IsAllowed then 'allowed' else 'not allowed']));
+  end;
+  Result:= if pArgs.DryRun and not IsAllowed then EXIT_WRONG else EXIT_WORKS;
 end;
 
 initialization

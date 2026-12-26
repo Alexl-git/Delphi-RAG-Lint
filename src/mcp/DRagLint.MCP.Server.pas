@@ -531,6 +531,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function StoreForQName(const AArgs: TJSONObject; const AQName: string): ISymbolStore;
+      /// <summary>The findings of the rules of your own (*.dlrule.json) for the lint tool.</summary>
+      /// <param name="APath">The linted file or folder.</param>
+      /// <returns>A file: from the first served database that holds it. A folder: from every served database.</returns>
+      function OwnRuleFindings(const APath: string): TArray<TLintFinding>;
       /// <summary>v151 SERVE (OQ3): find_symbol over EVERY served database, first
       /// database first, then each further one in order. Exact name (or qname) first;
       /// only when no database has an exact match, a fuzzy search over all of them,
@@ -614,6 +618,9 @@ uses
   DRagLint.Refactor.MultiProjectRename,
   DRagLint.Core.Notices,
   DRagLint.Lint.RuleGuard,
+  DRagLint.Lint.Config,
+  DRagLint.Lint.IndexRuleServed,
+  DRagLint.LSP.Completion, { DiscoverLintConfig: the same configuration as in the editor }
   Winapi.Windows
   , DRagLint.Index.LibraryOracle { 1.69 CTXLIB1: get_context_bundle binds the served libraries by default }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
@@ -1084,7 +1091,7 @@ begin
 
   Tools.AddElement(ToolDescriptor(
       'lint', 'Run the linter on a file or folder. Returns each finding with rule id, ' + 'severity, file:line:col, and message. Built-in rules + any *.scm rule '
-        + 'files in <exedir>/rules/.',
+        + 'files in <exedir>/rules/ + the rules of your own (*.dlrule.json) of a served database that holds the file; those of a project run only after the user has allowed them.',
       '{"type":"object","properties":{' + '"path":{"type":"string","description":"File or folder to lint"}' + '},"required":["path"],"additionalProperties":false}'));
 
   Tools.AddElement(ToolDescriptor(
@@ -1396,6 +1403,39 @@ end; // function
 
 const
   FIND_SYMBOL_FUZZY_CAP = 10; // find_symbol's fuzzy fallback: rows over all served DBs
+
+function TMCPServer.OwnRuleFindings(const APath: string): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var FullPath: string:= ExpandFileName(APath);
+  var IsFolder: Boolean:= TDirectory.Exists(FullPath);
+  var Stores: TArray<ISymbolStore>:= FMoreStores;
+  if FStore <> nil then Stores:= [FStore] + Stores;
+  var Config: TLintConfig:= TLintConfig.LoadForIde(DiscoverLintConfig(if IsFolder then IncludeTrailingPathDelimiter(FullPath) else FullPath),
+    TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), FullPath);
+  var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var Store: ISymbolStore in Stores do
+    begin
+      if not IsFolder and (Store.FindFileIdByPath(FullPath) <= 0) then Continue;
+      var Db: string:= Store.DbPath;
+      for var Found: TLintFinding in TRuleGuard.Call(['index rules'], FullPath, function: TArray<TLintFinding>
+        begin
+          Result:= ServedIndexRuleFindings(Db, FullPath, function(ARuleId: string; AIsOn: Boolean): Boolean
+            begin Result:= Config.ShouldKeep(ARuleId, {ADefaultDisabled=}not AIsOn); end);
+        end) do
+        if Seen.TryAdd(Format('%s|%d|%d|%s|%s', [LowerCase(Found.FilePath), Found.StartLine, Found.StartCol, Found.RuleId, Found.Message]), True) then
+        begin
+          var Kept: TLintFinding:= Found;
+          Kept.Severity:= Config.ApplySeverity(Kept.RuleId, Kept.Severity);
+          Result:= Result + [Kept];
+        end;
+      if not IsFolder then Break; { one file is one project here: the first database wins, as in the other tools }
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
 
 function TMCPServer.StoreForQName(const AArgs: TJSONObject; const AQName: string): ISymbolStore;
 begin
@@ -1980,6 +2020,7 @@ begin
         SendError(AId, -32602, 'lint path does not exist');
         Exit;
       end;
+      Findings:= Findings + OwnRuleFindings(LintPath);
       ResultText:= FormatFindings(Findings + RuleSkipFindings); { 2.7: a rule that raised is named under notices }
     end // if
     else if ToolName = 'get_symbol_doc' then

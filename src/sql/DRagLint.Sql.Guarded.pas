@@ -144,6 +144,9 @@ type
       /// also asks for the name of a common table expression.</param>
       /// <returns>False refuses the statement. Here always True; a stricter guard overrides it.</returns>
       function AllowsRead(const ATable, AColumn: string): Boolean; virtual;
+      /// <summary>Is the time of the query used up? SQLite asks between its steps; a function that works long asks itself.</summary>
+      /// <returns>True from then on, and TimedOut says so.</returns>
+      function Expired: Boolean;
     public
       /// <summary>Installs both hooks on AConn's native SQLite handle.</summary>
       /// <param name="AConn">A CONNECTED FireDAC SQLite connection. The caller
@@ -479,13 +482,15 @@ begin
   Result:= FClock.ElapsedMilliseconds;
 end;
 
+function TSqlGuard.Expired: Boolean;
+begin
+  if FClock.ElapsedMilliseconds >= FTimeoutMs then FTimedOut:= True;
+  Result:= FTimedOut;
+end;
+
 procedure TSqlGuard.HandleProgress(ADB: TSQLiteDatabase; var ACancel: Boolean);
 begin
-  if FClock.ElapsedMilliseconds >= FTimeoutMs then
-  begin
-    FTimedOut:= True;
-    ACancel  := True;
-  end;
+  if Expired then ACancel:= True;
 end;
 
 function TSqlGuard.AllowsFunction(const AName: string): Boolean;

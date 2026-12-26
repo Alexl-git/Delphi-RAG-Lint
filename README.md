@@ -911,6 +911,8 @@ drag-lint sql --db myapp.sqlite --limit 5 \n  --query "SELECT kind, COUNT(*) AS 
 
 # a lint rule of your own: one SELECT in a file, its rows are findings (docs/wiki/own-rules.md)
 drag-lint rule-check own-class-member-count.dlrule.json --db myapp.sqlite
+# rules that came with a project run on your machine only after this
+drag-lint rule-allow --db myapp.sqlite
 ```
 
 Ask `schema --format json` for the columns first: table names are

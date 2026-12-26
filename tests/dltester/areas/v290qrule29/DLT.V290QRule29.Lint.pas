@@ -7,7 +7,8 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common;
+  DLT.T2c4.Common,
+  DLT.V290QRule29.Allowed;
 
 type
   /// <summary>The rule in a run, its markers, its switches, its failures, and the shipped samples.</summary>
@@ -16,6 +17,7 @@ type
   TDLV290IndexRuleLintTest = class
   private
     FFx: TC4Fx;
+    FUser: TDLOwnUserFolder;
     FDb: string;
     function LintAll(const pMore: array of string): TC4Res;
     function LintUnit(const pUnit: string; const pMore: array of string): TC4Res;
@@ -75,17 +77,20 @@ const
 procedure TDLV290IndexRuleLintTest.Setup;
 begin
   FFx:= TC4Fx.Create('qrule29l');
+  FUser:= TDLOwnUserFolder.Create(FFx.P('user'));
   FFx.Put('src\UA.pas', UNIT_A);
   FFx.Put('src\UB.pas', UNIT_B);
   FDb:= FFx.P('src\_D-RAG\p.sqlite');
   TDirectory.CreateDirectory(FFx.P('src\_D-RAG'));
   PutRule(RULE_FILE, Format(RULE, ['true']));
+  Assert.AreEqual(0, FFx.Run(['rule-allow', FFx.P('src\_D-RAG\rules')]).Code, 'the user allows the rules of the project');
   var Ran: TC4Res:= FFx.Index(FFx.P('src'), FDb);
   Assert.AreEqual(0, Ran.Code, Ran.Out);
 end;
 
 procedure TDLV290IndexRuleLintTest.TearDown;
 begin
+  FreeAndNil(FUser);
   FreeAndNil(FFx);
 end;
 

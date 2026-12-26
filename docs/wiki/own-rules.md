@@ -1,7 +1,7 @@
 # Rules of your own: a query on the index
 
 A rule of your own is one file with one `SELECT` on the index of the project. Its rows are findings of
-`lint`, `lint-all` and the editor, like those of any other rule: a `dl:ok` marker reviews one, a baseline
+`lint`, `lint-all`, `lint-project`, the MCP tool `lint` and the editor, like those of any other rule: a `dl:ok` marker reviews one, a baseline
 hides the old ones, `--rule`, `--disable` and `--enable` name it, and `rules`, `explain`, JSON and SARIF show it.
 No AI model is used anywhere.
 
@@ -24,16 +24,59 @@ Save this as `<project folder>\_D-RAG\rules\own-long-parameter-name.dlrule.json`
 }
 ```
 
-Try it, then lint:
+Try it, allow the rules of this folder once, then lint:
 
 ```text
 drag-lint rule-check own-long-parameter-name.dlrule.json --db <index.sqlite>
+drag-lint rule-allow --db <index.sqlite>
 drag-lint lint-all --db <index.sqlite> --rule own-long-parameter-name
 ```
 
 `rule-check` prints the rows and the time, or says what is wrong. The tables and columns are in
 [Index-DB-Schema](Index-DB-Schema) and in `drag-lint schema --db <index.sqlite>`. They can change with a new
 version of drag-lint; write what the rule relies on into `needs`.
+
+## Write it in a window
+
+DL Console, tab **Own rules**; in the IDE `drag-lint > Rules > New Rule from a Query...` opens it on the active project.
+
+1. The tree on the left shows the tables of the index and their columns. A double click puts the name into the query.
+2. **Try** asks `rule-check`: the rows appear below, a double click opens the place. A wrong or refused query shows the reason.
+3. **Save as rule** tries once more and writes `_D-RAG\rules\<id>.dlrule.json` when the rule works. It does not overwrite a rule
+   it did not save itself in this window. The first rule of a project is allowed at once, because you wrote it.
+
+Rules that came with the project are named above the query, with a button to allow them. To change a rule that is
+there already, edit its file.
+
+## Rules that came with a project run only when you say so
+
+The folder `_D-RAG\rules` can come with a project somebody else wrote. Its rules do not run on your machine until you allow the
+folder once:
+
+```text
+drag-lint rule-allow --db <index.sqlite> --dry-run     (names the rules; stores nothing)
+drag-lint rule-allow --db <index.sqlite>               (allows them)
+drag-lint rule-allow --db <index.sqlite> --revoke      (takes it back)
+```
+
+`--project <X.dproj>` or the folder itself do as well as `--db`. The answer is kept for your Windows user, in
+`%LOCALAPPDATA%\drag-lint\own-rules-allowed`, and counts for this folder: rules that are added to it later run too, and a copy
+of the project in another folder is asked for again. A build server needs the command once for each folder it checks out to;
+or pass the folder with `--rules-dir`, which counts as a yes for that run. The rules folder beside `drag-lint.exe` is yours and needs no yes.
+
+Without that yes a run says `index-rules-not-allowed` once and exits 2 where it would have exited 0.
+
+## Alert on a new match
+
+To hear only of new rows, keep the rows of today as a baseline:
+
+```text
+drag-lint lint-all --db <index.sqlite> --rule own-long-parameter-name --write-baseline own.baseline
+drag-lint lint-all --db <index.sqlite> --rule own-long-parameter-name --baseline own.baseline
+```
+
+The second line exits 1 when there is a row the baseline does not know, and prints only that one; it exits 0 when there is none,
+and 2 when the rule did not answer. Run it after the index is brought up to date, for example in the nightly build.
 
 ## The keys
 
@@ -69,19 +112,20 @@ The columns of the query:
 1. `<project folder>\_D-RAG\rules\`, beside the index of the project. A rule here replaces one of the second folder with the same id.
 2. The folder of `--rules-dir`, else the folder `rules` beside `drag-lint.exe`.
 
-`lint` of a file runs the rules on the index only when an index holds the file. `lint-project` and the MCP tool for linting do not run them.
+`lint` of a file and the MCP tool `lint` run the rules on the index only when an index holds the file.
 `lint` of a file runs the whole query and reports the rows of that file; for a query over the whole project use `lint-all`.
 
 ## What a rule cannot do
 
-A rule file can come with a project somebody else wrote. SQLite itself keeps the query to reading, whatever its text looks like:
+SQLite itself keeps the query to reading, whatever its text looks like:
 
 * one `SELECT` (or `WITH .. SELECT`), nothing else: no second statement, no `ATTACH`, no `PRAGMA`, no write, no `BEGIN`;
 * only the tables of the index, and only the usual functions for text, numbers, dates, JSON, windows and full-text search. A
   function that reads or writes files or loads code is refused, as is any function not on the list;
 * a value holds at most 1,000,000 characters;
-* each query has a time limit, and all rules together have 60 seconds in `lint-all`, 10 seconds in `lint` and 1.5 seconds for one answer in the editor.
-  The limit is checked between the steps of the query; one call of a function such as `instr` on very long texts is not interrupted;
+* each query has a time limit, and all rules together have 60 seconds in `lint-all` and `lint-project`, 10 seconds in `lint` and in one answer of the MCP server, and 1.5 seconds for one answer in the editor.
+  `instr`, `replace` and `trim` stop at the limit also in the middle of a long text. One `MATCH` on the full-text index is a single step and is not interrupted;
+* the pattern of `LIKE` and `GLOB` holds at most 200 characters;
 * a row must name a file of the index. Other rows are left out, and the run says how many.
 
 ## When a rule fails
@@ -89,7 +133,7 @@ A rule file can come with a project somebody else wrote. SQLite itself keeps the
 A bad rule never stops the run: the other rules report, and one notice names the rule, its file and the reason, on stderr, in the
 JSON array and in SARIF.
 
-| What happened | Notice | Exit code of `lint` / `lint-all` | Exit code of `rule-check` |
+| What happened | Notice | Exit code of `lint` / `lint-all` / `lint-project` | Exit code of `rule-check` |
 |---|---|---|---|
 | the rule works | none | as always: 1 with findings, 0 without | 0 |
 | the file breaks the format, or its id is taken | `index-rule-failed` | 2 instead of 0 | 1 |
@@ -99,12 +143,15 @@ JSON array and in SARIF.
 | more rows than `max_rows`, or rows without a place | `index-rule-limited`, the other rows are findings | as always | 0 |
 | the index lacks what the rule `needs` | `index-rule-limited` | as always | 2 |
 | no rule file, or no index | | | 2 |
+| the rules of the project are not allowed on this machine | `index-rules-not-allowed`, once | 2 instead of 0 | does not ask |
 
 A broken rule with `"enabled": false` is silent until it is asked for. A `dl:ok` marker for a rule that did not answer in full is not called unused.
 
 ## The samples
 
 Five samples come with drag-lint, all off. Copy one to `_D-RAG\rules`, change the names in its query, and set `enabled` to `true`.
+
+Each has a wrong and a right version in the [examples](Rule-Examples).
 
 | Id | Reports |
 |---|---|

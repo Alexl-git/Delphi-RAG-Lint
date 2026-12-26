@@ -109,6 +109,10 @@ object DLConsoleForm: TDLConsoleForm
       Caption = 'MCP tools'
       ImageIndex = 3
     end
+    object tsRules: TTabSheet
+      Caption = 'Own rules'
+      ImageIndex = 5
+    end
   end
   object lblStatus: TStaticText
     Left = 0

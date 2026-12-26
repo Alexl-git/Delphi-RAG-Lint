@@ -3,7 +3,9 @@ unit DRagLint.Lint.IndexRule;
 /// <summary>The rules of your own that ask the index: which there are, and their findings in one run.</summary>
 /// <remarks>A rule is a file *.dlrule.json (DRagLint.Lint.IndexRuleFile). They are read from the folder _D-RAG\rules of the
 /// project and from the rules folder of the run (--rules-dir, else the one beside the engine). A rule of the project replaces
-/// one of the rules folder with the same id, so a sample is changed by copying it. An id that drag-lint uses itself is refused.</remarks>
+/// one of the rules folder with the same id, so a sample is changed by copying it. An id that drag-lint uses itself is refused.
+/// The rules of a project run only when the user has allowed its folder (DRagLint.Lint.IndexRuleTrust); until then they are listed,
+/// they replace nothing, and a run that wants one says that it did not run.</remarks>
 
 interface
 
@@ -26,12 +28,15 @@ type
     /// <returns>The folder; '' when there is none.</returns>
     class function ProjectFolder(const pDbPath, pProjectFile, pSourceFile: string): string; static;
     /// <summary>Reads the rules of two folders and puts them into the catalog.</summary>
-    /// <param name="pProjectFolder">The rules of the project; '' = none.</param>
+    /// <param name="pProjectFolder">The rules of the project; '' = none. Naming the same folder as pRulesFolder allows it.</param>
     /// <param name="pRulesFolder">The rules folder of the run.</param>
     class procedure UseFolders(const pProjectFolder, pRulesFolder: string); static;
-    /// <summary>The rules of the last UseFolders, broken ones included.</summary>
+    /// <summary>The rules of the last UseFolders that may run, broken ones included.</summary>
     /// <returns>Those of the project first.</returns>
     class function All: TArray<TIndexRule>; static;
+    /// <summary>The rules of the project of the last UseFolders that the user has not allowed.</summary>
+    /// <returns>All of them, or none.</returns>
+    class function NotAllowed: TArray<TIndexRule>; static;
     /// <summary>Why a rule cannot be used although its file is in order.</summary>
     /// <param name="pRule">The rule.</param>
     /// <param name="pRulesFolder">The rules folder of the run.</param>
@@ -47,6 +52,7 @@ type
     FAnswers : TDictionary<string, TArray<TLintFinding>>; { rule file -> its findings }
     FJudged  : TDictionary<string, Boolean>;              { ids whose findings are complete }
     function Answer(const pRule: TIndexRule): TArray<TLintFinding>;
+    class procedure SayNotAllowed(const pWanted: TFunc<string, Boolean>); static;
   public
     /// <summary>Prepares the run.</summary>
     /// <param name="pDbPath">The index.</param>
@@ -60,7 +66,7 @@ type
     /// <exception cref="Exception">The index itself cannot be read.</exception>
     function Findings(const pWanted: TFunc<string, Boolean>; const pFile: string): TArray<TLintFinding>;
     /// <summary>The rules that have not answered in full, so a review marker for them cannot be called unused.</summary>
-    /// <returns>Lower-case ids of TIndexRuleSet.All.</returns>
+    /// <returns>Lower-case ids of TIndexRuleSet.All and NotAllowed.</returns>
     function NotJudged: TArray<string>;
   end;
 
@@ -71,6 +77,7 @@ uses
   System.SyncObjs,
   System.Diagnostics,
   DRagLint.Core.Notices,
+  DRagLint.Lint.IndexRuleTrust,
   DRagLint.Lint.RuleCatalog,
   DRagLint.Lint.RuleGuard;
 
@@ -82,6 +89,7 @@ const
 var
   GLock : TCriticalSection;
   GRules: TArray<TIndexRule>;
+  GNotAllowed: TArray<TIndexRule>;
 
 { A broken file without a usable id is known by its file name, which is no rule id. }
 function HasRuleId(const pRule: TIndexRule): Boolean;
@@ -126,15 +134,21 @@ end;
 class procedure TIndexRuleSet.UseFolders(const pProjectFolder, pRulesFolder: string);
 begin
   var Rules: TArray<TIndexRule>:= nil;
+  var Blocked: TArray<TIndexRule>:= nil;
   var Rows: TArray<TRuleInfo>:= nil;
   var Known: TDictionary<string, string>:= TDictionary<string, string>.Create; { id -> its folder }
   try
+    var IsAllowed: Boolean:= SameText(pProjectFolder, pRulesFolder) or TIndexRuleTrust.IsAllowed(pProjectFolder);
     var Folders: TArray<string>:= [pProjectFolder];
-    if not SameText(pProjectFolder, pRulesFolder) then Folders:= Folders + [pRulesFolder];
+    if not SameText(pProjectFolder, pRulesFolder) then
+      if IsAllowed then Folders:= [pProjectFolder, pRulesFolder]
+      else Folders:= [pRulesFolder, pProjectFolder]; { what may not run replaces no other rule }
     for var Folder: string in Folders do
       for var Loaded: TIndexRule in TIndexRuleFile.ReadFolder(Folder) do
       begin
         var Rule: TIndexRule:= Loaded;
+        var IsBlocked: Boolean:= not IsAllowed and SameText(Folder, pProjectFolder);
+        if IsBlocked then Blocked:= Blocked + [Rule];
         var FirstFolder: string;
         var Why: string:= Conflict(Rule, pRulesFolder);
         if (Why = '') and Known.TryGetValue(Rule.Id, FirstFolder) then
@@ -147,7 +161,7 @@ begin
           Rule.Problem:= Why;
           Rule.Id:= ExtractFileName(Rule.FileName); { must not answer for the other rule }
         end;
-        Rules:= Rules + [Rule];
+        if not IsBlocked then Rules:= Rules + [Rule];
         if not HasRuleId(Rule) then Continue;
         Known.Add(Rule.Id, Folder);
         var Row: TRuleInfo:= Default(TRuleInfo);
@@ -166,6 +180,7 @@ begin
   GLock.Enter;
   try
     GRules:= Rules;
+    GNotAllowed:= Blocked;
   finally
     GLock.Leave;
   end;
@@ -179,6 +194,22 @@ begin
   finally
     GLock.Leave;
   end;
+end;
+
+class function TIndexRuleSet.NotAllowed: TArray<TIndexRule>;
+begin
+  GLock.Enter;
+  try
+    Result:= GNotAllowed;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+{ A broken file has no id a configuration could name, so what it says about itself counts. }
+function IsWanted(const pRule: TIndexRule; const pWanted: TFunc<string, Boolean>): Boolean;
+begin
+  Result:= if HasRuleId(pRule) then pWanted(pRule.Id) else pRule.Enabled and pWanted(pRule.Id);
 end;
 
 constructor TIndexRuleRun.Create(const pDbPath: string; pBudgetMs: Integer);
@@ -212,13 +243,27 @@ begin
   FAnswers.Add(pRule.FileName, Result);
 end;
 
+{ One sentence for the folder, not one per rule. }
+class procedure TIndexRuleRun.SayNotAllowed(const pWanted: TFunc<string, Boolean>);
+begin
+  var Blocked: TArray<TIndexRule>:= TIndexRuleSet.NotAllowed;
+  var Ids: TArray<string>:= nil;
+  for var Rule: TIndexRule in Blocked do
+    if IsWanted(Rule, pWanted) then Ids:= Ids + [Rule.Id];
+  if Length(Ids) = 0 then Exit;
+  var Folder: string:= ExtractFileDir(Blocked[0].FileName);
+  NoteRuleNotice(NOTICE_INDEX_RULES_NOT_ALLOWED, Ids[0], Blocked[0].FileName,
+    Format('%d rule(s) that came with the project did not run: %s is not allowed on this machine. Read the files, then allow them once: drag-lint rule-allow "%s"',
+      [Length(Ids), Folder, Folder]), {AHarmless=}False);
+end;
+
 function TIndexRuleRun.Findings(const pWanted: TFunc<string, Boolean>; const pFile: string): TArray<TLintFinding>;
 begin
   Result:= nil;
+  SayNotAllowed(pWanted);
   for var Rule: TIndexRule in TIndexRuleSet.All do
   begin
-    { a broken file has no id a configuration could name, so what it says about itself counts }
-    if not (if HasRuleId(Rule) then pWanted(Rule.Id) else Rule.Enabled and pWanted(Rule.Id)) then Continue;
+    if not IsWanted(Rule, pWanted) then Continue;
     if pFile = '' then Result:= Result + Answer(Rule)
     else
       for var Finding: TLintFinding in Answer(Rule) do
@@ -229,7 +274,7 @@ end;
 function TIndexRuleRun.NotJudged: TArray<string>;
 begin
   Result:= nil;
-  for var Rule: TIndexRule in TIndexRuleSet.All do
+  for var Rule: TIndexRule in TIndexRuleSet.All + TIndexRuleSet.NotAllowed do
     if not FJudged.ContainsKey(LowerCase(Rule.Id)) then Result:= Result + [LowerCase(Rule.Id)];
 end;
 
