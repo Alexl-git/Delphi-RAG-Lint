@@ -32412,10 +32412,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "8c97099f3bfaf2e370ab647358da7a4e7249849c6b20e7b3db97defa6f6b7856"
+        "build": "2.7.0",
+        "surfaceHash": "2ef31990d1202f9fe0c1a643a4544070decbf7bd45470af101e299f754c4ac9b"
       }
     },
     {
@@ -33959,10 +33959,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "ec3054e7451da9b79d1dc8def17d7265e342ebb5e5260451f9c120bb4c0f32cc"
+        "build": "2.7.0",
+        "surfaceHash": "34542da1f386a818789b5d6436f01944d4f86a8f0bd5383d021ec3cb8fa1a10b"
       }
     },
     {

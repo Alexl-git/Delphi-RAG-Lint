@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290KnowledgeMapTest.Answer_IsStable
+@TDLV290KnowledgeMapTest.Explorer_NumberOfAuthors
+	.git
+	.hg
+@TDLV290KnowledgeMapTest.IfLeaves_UnitsWithoutOtherAuthor
+	.git
+	.hg
+TDLV290KnowledgeMapTest.IfLeaves_UnknownPerson
+@TDLV290KnowledgeMapTest.LeftOut_IsCounted
+	.git
+	.hg
+TDLV290KnowledgeMapTest.NoNames_LetterLeaves
+@TDLV290KnowledgeMapTest.NoNames_NothingLeaks
+	.git
+	.hg
+TDLV290KnowledgeMapTest.Page_StandsAlone
+TDLV290KnowledgeMapTest.Refusal_NoHistory
+TDLV290KnowledgeMapTest.Since_UnitsWithoutHistory
+@TDLV290KnowledgeMapTest.SingleOwner_MostUsedFirst
+	.git
+	.hg
+@TDLV290KnowledgeMapTest.Table_PeoplePerUnit
+	.git
+	.hg
+TDLV290KnowledgeMapTest.Text_LimitsAndFormulas
+TDLV290KnowledgeMapTest.Usage_Refusals

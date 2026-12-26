@@ -42,6 +42,7 @@ const
 
 function KnowledgeOf(const pDbPath: string; const pCommand: TReportCommand): TKnowledgeReport;
 begin
+  Result:= Default(TKnowledgeReport);
   var Options:= Default(TKnowledgeOptions);
   Options.DbPath:= pDbPath;
   Options.Since:= pCommand.Get('Since');
