@@ -567,6 +567,11 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.MainDeadlock.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiWait.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.PathRules.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbRules.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbIo.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbLockIo.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbUiIo.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbComment.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.ClassChain.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.NilUse.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.PropertyFields.pas"/>

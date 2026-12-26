@@ -12,7 +12,9 @@ unit DRagLint.V270.DocCref;
 interface
 
 uses
-  DRagLint.Core.Model
+  System.Generics.Collections
+  , DRagLint.Core.Interfaces
+  , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
 
@@ -21,6 +23,41 @@ const
   RULE_DOC_CREF_UNRESOLVED = 'doc-cref-unresolved';
   /// <summary>Catalog text of the rule.</summary>
   TITLE_DOC_CREF_UNRESOLVED = 'A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)';
+
+type
+  /// <summary>Yes: declared. No: ruled out. Unknown: the indexes cannot tell.</summary>
+  TAnswer = (anYes, anNo, anUnknown);
+
+  /// <summary>Answers whether the project index or the library index declares a name.</summary>
+  /// <remarks>Reads the indexes and the sources, never writes them. Not thread-safe.</remarks>
+  TCrefCheck = class  // dl:ok high-response@5940 -- REVIEWED 2026-12-24: one question (does an index declare this name) asked of two stores; each method is one step of it
+  strict private
+    FCtx: TV151FileCtx;
+    FAnswers: TDictionary<string, TAnswer>;
+    FCode: TDictionary<string, string>;
+    function Stores: TArray<ISymbolStore>;
+    function CodeOf(const APath: string): string;
+    function InCode(const APath, AName: string): Boolean;
+    function HasQualified(const AName: string): Boolean;
+    function HasSimple(const AName: string): Boolean;
+    function WithScope(const AName: string): string;
+    function Declares(const AStore: ISymbolStore; const ASymbol: TSymbol; const AMember: string; var ASteps: Integer): TAnswer;
+    function LibraryTypeDeclares(const ATypeName, AMember: string; var ASteps: Integer): TAnswer;
+    function MemberAnswer(const AOwner, AMember: string; out AReason: string): TAnswer;
+    function UsedUnitIsMissing(const AOwner: string): Boolean;
+    function Suggestion(const AName: string): string;
+  public
+    /// <summary>Creates the lookup for one unit.</summary>
+    /// <param name="ACtx">The unit the names stand in; Store must be assigned.</param>
+    constructor Create(const ACtx: TV151FileCtx);
+    destructor Destroy; override;
+    /// <summary>The answer for a name written in the unit.</summary>
+    /// <param name="AUnit">The unit in front of the name; '' when there is none.</param>
+    /// <param name="AName">A dotted name, e.g. TOrder.Post.</param>
+    /// <param name="AReason">What is missing when the answer is anNo, else ''.</param>
+    /// <returns>anNo only when both indexes rule the name out.</returns>
+    function Ask(const AUnit, AName: string; out AReason: string): TAnswer;
+  end;
 
 /// <summary>Checks the hand-written crefs of every doc comment of one unit.</summary>
 /// <param name="ACtx">The file being linted. Without a project index that holds the file there is no answer.</param>
@@ -35,8 +72,6 @@ uses
   , System.StrUtils
   , System.Math
   , System.RegularExpressions
-  , System.Generics.Collections
-  , DRagLint.Core.Interfaces
   , DRagLint.Core.Encoding
   , DRagLint.Doc.Cref
   , DRagLint.Lint.ProjectChecks.Parse
@@ -69,33 +104,6 @@ const
     'rmdir round runerror seek self set setlength shortint shortstring sin single sizeof slice smallint sqr sqrt str ' +
     'string succ swap system text textfile true trunc truncate typeinfo typeof uint64 unicodestring upcase utf8string val ' +
     'variant widechar widestring word wordbool write writeln tobject iinterface iunknown tclass tguid tvarrec ';
-
-type
-  { Yes: declared. No: ruled out. Unknown: the indexes cannot tell. }
-  TAnswer = (anYes, anNo, anUnknown);
-
-  TCrefCheck = class  // dl:ok high-response@5940 -- REVIEWED 2026-12-24: one question (does an index declare this name) asked of two stores; each method is one step of it
-  strict private
-    FCtx: TV151FileCtx;
-    FAnswers: TDictionary<string, TAnswer>;
-    FCode: TDictionary<string, string>;
-    function Stores: TArray<ISymbolStore>;
-    function CodeOf(const APath: string): string;
-    function InCode(const APath, AName: string): Boolean;
-    function HasQualified(const AName: string): Boolean;
-    function HasSimple(const AName: string): Boolean;
-    function WithScope(const AName: string): string;
-    function Declares(const AStore: ISymbolStore; const ASymbol: TSymbol; const AMember: string; var ASteps: Integer): TAnswer;
-    function LibraryTypeDeclares(const ATypeName, AMember: string; var ASteps: Integer): TAnswer;
-    function MemberAnswer(const AOwner, AMember: string; out AReason: string): TAnswer;
-    function UsedUnitIsMissing(const AOwner: string): Boolean;
-    function Suggestion(const AName: string): string;
-  public
-    constructor Create(const ACtx: TV151FileCtx);
-    destructor Destroy; override;
-    { The answer for a name written in the unit; AReason says what is missing when it is anNo. }
-    function Ask(const AUnit, AName: string; out AReason: string): TAnswer;
-  end;
 
 function LastPart(const AName: string): string;
 begin

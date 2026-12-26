@@ -332,3 +332,6 @@ override-changes-default-param	tests\dltester\areas\v270newrulea\DLT.V270newrule
 start-value-lost-in-trygetvalue	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 rtl-result-discarded	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 dfm-tab-order-not-visual	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
+lock-held-over-io	tests\dltester\areas\v290newrule29b\DLT.V290newrule29b.Rules.pas
+io-in-frequent-ui-event	tests\dltester\areas\v290newrule29b\DLT.V290newrule29b.Rules.pas
+comment-names-missing-member	tests\dltester\areas\v290newrule29b\DLT.V290newrule29b.Rules.pas

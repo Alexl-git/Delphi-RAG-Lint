@@ -1388,7 +1388,9 @@ uses
   DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas',
   DLT.V280purity28.Sources in 'areas\v280purity28\DLT.V280purity28.Sources.pas',
   DLT.V280purity28.Hostile in 'areas\v280purity28\DLT.V280purity28.Hostile.pas',
-  DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas';
+  DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas',
+  DLT.Area.V290newrule29b in 'areas\v290newrule29b\DLT.Area.V290newrule29b.pas',
+  DLT.V290newrule29b.Rules in 'areas\v290newrule29b\DLT.V290newrule29b.Rules.pas';
 
 const
   EXIT_FAILED = 1;

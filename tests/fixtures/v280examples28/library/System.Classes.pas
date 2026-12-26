@@ -12,6 +12,20 @@ type
   TPersistent = class(TObject)
   end;
 
+  TStrings = class(TPersistent)
+  private
+    FText: string;
+    FCount: Integer;
+  public
+    procedure Assign(ASource: TPersistent);
+    procedure LoadFromFile(const AFileName: string);
+    property Count: Integer read FCount;
+    property Text: string read FText write FText;
+  end;
+
+  TStringList = class(TStrings)
+  end;
+
   TComponent = class(TPersistent)
   private
     FName: string;
@@ -43,6 +57,14 @@ type
   end;
 
 implementation
+
+procedure TStrings.Assign(ASource: TPersistent);
+begin
+end;
+
+procedure TStrings.LoadFromFile(const AFileName: string);
+begin
+end;
 
 constructor TComponent.Create(AOwner: TComponent);
 begin

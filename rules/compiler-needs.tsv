@@ -58,6 +58,7 @@ collapsible-if	0	any
 collection-modified-in-loop	0	any
 com-in-thread-without-coinitialize	0	any
 com-string-ownership	0	any
+comment-names-missing-member	0	any
 commented-out-code	0	any
 compare-result-equals-literal	0	any
 comparison-plus-one	0	any
@@ -368,6 +369,7 @@ interface-without-guid	0	any
 interfaced-object-nil-leak	0	any
 invalid-regex-literal	22	silent
 invisible-char	0	any
+io-in-frequent-ui-event	0	any
 is-always-true	0	any
 is-never-true	0	any
 is-not-operator	37	silent
@@ -391,6 +393,7 @@ local-time-as-instant	29	silent
 local-var-casing	0	any
 locale-sensitive-conversion	15	text	Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.	Locale-sensitive conversion -- behaves differently per regional settings. For text that a program reads back set DecimalSeparator, ShortDateFormat and the like once at start-up, or convert with Str and Val.
 lock-empty-region	0	any
+lock-held-over-io	0	any
 lock-on-shared-object	20	silent
 lock-on-unsuitable-object	0	any
 lock-order-inversion	0	any
