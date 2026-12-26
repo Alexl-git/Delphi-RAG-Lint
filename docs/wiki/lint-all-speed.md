@@ -64,6 +64,14 @@ The time of writing the report is in the table, not in the object: the object is
 
 ## Measured
 
-@@MEASURED@@
+CPU seconds of one run (Win64, no progress sink), before and after this change. The rows of the narrowed runs are the
+same before and after, and the same as in the full run. The full run reports the same bytes as before; its time did not
+change, the differences are noise of a loaded machine.
+
+| Code | Full run | Five rules (`write-only-local`, `string-equality-comparison`, `member-could-be-private`, `unused-public-symbol`, `double-free`) | Twelve cheap rules on inheritance and exceptions |
+|---|---|---|---|
+| a library of about 300 files | 143 -> 135 | 18 -> 12 | 60 -> 6 |
+| a client program of about 600 units | 453 -> 450 | 54 -> 34 | 192 -> 17 |
+| drag-lint itself, 1028 files | 1658 -> 1707 | 271 -> 129 | 542 -> 50 |
 
 See also [lint-all-project-phase-speed](lint-all-project-phase-speed), [Run-Lint-All-Full-Report](Run-Lint-All-Full-Report).

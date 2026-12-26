@@ -89,7 +89,7 @@ const
       public
         Data: Integer;
         procedure NeverCalled;
-        function Half(AValue: Integer; AUnused: string): Double;
+        function Half(AValue: Integer; ALabel: string): Double;
       end;
 
     procedure FreedTwice;
@@ -119,7 +119,7 @@ const
       Data := 1;
     end;
 
-    function TMany.Half(AValue: Integer; AUnused: string): Double;
+    function TMany.Half(AValue: Integer; ALabel: string): Double;
     begin
       Result := AValue / 2;
     end;

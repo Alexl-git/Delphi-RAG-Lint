@@ -1860,7 +1860,7 @@
     "version": "2.7.0"
   },
   "features/v290-lint-all-speed.md": {
-    "hash": "75fc70a55bcd475ad1ca6eef49d30ef302ab9646ffa76330c46363c84aa19d27",
+    "hash": "e7fb2e2a9de42bfa5f917a40bfae7fd26543fca02102cfa747e7f35f5504239c",
     "version": "2.7.0"
   },
   "features/verify-before-write.md": {
