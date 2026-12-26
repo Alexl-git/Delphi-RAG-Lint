@@ -1,0 +1,11 @@
+# autotest__run_v154_DFM	static+runtime labels; seed log: the green run of the runner in lane PSZERO29 (2.9)
+<*> has firing controls	static+runtime	8	
+<*> fires exactly on its controls	static+runtime	8	
+Connected: one finding, the project entry (reason named), not the default	static+runtime	1	
+Active: the default still fires	static+runtime	1	
+no line is reported twice	static+runtime	1	
+<*> is ON by default	static+runtime	5	
+dfm-default-component-name is ON by default (1.67 DEFAULTS167)	static+runtime	1	
+dfm-default-component-name plain run fires exactly on its controls	static+runtime	1	
+<*> is OFF by default	static+runtime	2	
+(28 checks)	runtime	1	

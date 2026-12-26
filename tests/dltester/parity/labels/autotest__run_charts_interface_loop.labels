@@ -1,0 +1,4 @@
+# autotest__run_charts_interface_loop	static+runtime labels; seed log: the green run of the runner in lane PSZERO29 (2.9)
+A-CY-ILOOP ring/mixIn/mixNo = True/True/False	static+runtime	1	
+an all-implementation cycle is NOT an interface loop	static+runtime	1	
+a wrong expectation is seen to fail (the comparison can fail)	static+runtime	1	

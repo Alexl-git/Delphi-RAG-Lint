@@ -1,0 +1,7 @@
+# autotest__run_v154_EXPR	static+runtime labels; seed log: the green run of the runner in lane PSZERO29 (2.9)
+<*> has firing controls	static+runtime	6	
+fires <*>	static+runtime	16	
+<*> is silent elsewhere	static+runtime	6	
+rules lists <*>	static+runtime	6	
+the tree rules need no index	static+runtime	1	
+(35 checks)	runtime	1	

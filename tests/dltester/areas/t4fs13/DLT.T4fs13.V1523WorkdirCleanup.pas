@@ -1,7 +1,7 @@
 unit DLT.T4fs13.V1523WorkdirCleanup;
 
-/// <summary>A script runner leaves no work folder behind (a library copy in one was 3.4 GB). W3 the battery deletes the folders drag-lint-*-pid of a runner that ended, not those of another process. W4 a real script runner (run_pack_vcruntime_guard.ps1) removes its scratch folder, in which a library copy was planted before the run. W5 controls of the W4 verdict: a planted runner that makes a library copy and does not clean up is red and its file is named; the same runner with a cleanup is green.</summary>
-/// <remarks>From run_v1523_workdir_cleanup.ps1 (1.52.3). W3 calls TDLBTree.RemoveRunnerTemp in this process; W4 and W5 run scripts in pwsh children. Scratch folders are TC4Fx folders. Category t4fs13.</remarks>
+/// <summary>A script runner leaves no work folder behind (a library copy in one was 3.4 GB). W3 the battery deletes the folders drag-lint-*-pid of a runner that ended, not those of another process. W4 a real one, the pack guard (a DLTester fixture since 2.9, before that run_pack_vcruntime_guard.ps1), runs in a child tester and leaves no library copy and no work folder. W5 controls: a planted runner that makes a library copy and does not clean up is red and its file is named; the same runner with a cleanup is green.</summary>
+/// <remarks>From run_v1523_workdir_cleanup.ps1 (1.52.3). W3 calls TDLBTree.RemoveRunnerTemp in this process; W4 runs this tester as a child, W5 scripts in pwsh children. Scratch folders are TC4Fx folders. Category t4fs13.</remarks>
 
 interface
 
@@ -34,8 +34,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLB.Tree,
-  DLT.Paths,
   DLT.Process,
+  DLT.T2i1.Common,
   DLT.Temp;
 
 const
@@ -80,7 +80,7 @@ type
     Detail: string;
   end;
 
-{ The W4 verdict: runs a PowerShell runner with -Scratch pScratch; clean = exit 0, no library-copy.sqlite below pScratch, no new one
+{ The W5 verdict: runs a PowerShell runner with -Scratch pScratch; clean = exit 0, no library-copy.sqlite below pScratch, no new one
   elsewhere below the run's tmp and no scratch folder left. A copy the caller planted in pScratch must be gone too. }
 function JudgeRunner(const pScript, pScratch, pWork: string): TRunnerVerdict;
 begin
@@ -93,6 +93,35 @@ begin
   var Left: Boolean:= TDirectory.Exists(pScratch);
   Result.Clean:= (R.ExitCode = 0) and (Length(NewOnes) = 0) and not Left;
   Result.Detail:= 'exit=' + IntToStr(R.ExitCode) + ' new=' + string.Join(';', NewOnes) + ' scratch=' + BoolToStr(Left, True);
+end;
+
+{ The W4 verdict: runs the pack guard in a child tester whose temp folder is pScratch; clean = exit 0, checks passed, no library-copy.sqlite and no
+  work folder of the guard below pScratch (the run folder itself goes a moment after the child has ended). }
+function JudgePackGuard(const pScratch, pWork: string): TRunnerVerdict;
+const
+  GUARD = '--run:DLT.V290pszero29.VcRuntime.TDLPz29VcRuntimeTest';
+  ENV_TEMP = 'DLTESTER_TEMP';
+  ENV_RESULTS = 'DLTESTER_RESULTS';
+  RESULTS = 'packguard.tsv';
+begin
+  TDirectory.CreateDirectory(pScratch);
+  var SavedTemp: string:= GetEnvironmentVariable(ENV_TEMP);
+  var SavedResults: string:= GetEnvironmentVariable(ENV_RESULTS);
+  var R: TDLProcResult;
+  TT2i.SetEnv(ENV_TEMP, pScratch);
+  TT2i.SetEnv(ENV_RESULTS, TPath.Combine(pWork, RESULTS));
+  try
+    R:= TDLProcess.Run(ParamStr(0), [GUARD, '--exitbehavior:Continue', '--xmlfile:' + TPath.Combine(pWork, 'packguard.xml')], pWork);
+  finally
+    TT2i.SetEnv(ENV_TEMP, SavedTemp);
+    TT2i.SetEnv(ENV_RESULTS, SavedResults);
+  end;
+  var Copies: TArray<string>:= TDirectory.GetFiles(pScratch, 'library-copy.sqlite', TSearchOption.soAllDirectories);
+  var Left: TArray<string>:= TDirectory.GetDirectories(pScratch, 'pz29vcrt*', TSearchOption.soAllDirectories);
+  var Report: string:= TPath.Combine(pWork, RESULTS);
+  var Ran: Boolean:= TFile.Exists(Report) and TFile.ReadAllText(Report).Contains(#9'PASS'#9);
+  Result.Clean:= (R.ExitCode = 0) and Ran and (Copies = nil) and (Left = nil);
+  Result.Detail:= 'exit=' + IntToStr(R.ExitCode) + ' ran=' + BoolToStr(Ran, True) + ' new=' + string.Join(';', Copies + Left);
 end;
 
 { A runner that copies a library into its scratch folder, with or without the cleanup call. }
@@ -121,8 +150,7 @@ begin
 
     var Tmp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');
     var PackDir: string:= TPath.Combine(Tmp, 'drag-lint-w4-pack-' + IntToStr(Fake));
-    NewPlanted(PackDir);
-    var Real: TRunnerVerdict:= JudgeRunner(TDLPaths.Repo('tests\autotest\run_pack_vcruntime_guard.ps1'), PackDir, Fx.Work);
+    var Real: TRunnerVerdict:= JudgePackGuard(PackDir, Fx.Work);
     FRec.Add(IdW4, Real.Clean, Real.Detail);
     var LeakDir: string:= TPath.Combine(Tmp, 'drag-lint-w5-leak-' + IntToStr(Fake));
     var Leak: TRunnerVerdict:= JudgeRunner(PlantedRunner(Fx.Work, 'w5leak.ps1', False), LeakDir, Fx.Work);

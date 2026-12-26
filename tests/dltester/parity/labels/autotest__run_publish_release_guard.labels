@@ -1,0 +1,32 @@
+# autotest__run_publish_release_guard	static+runtime labels; seed log: the green run of the runner in lane PSZERO29 (2.9)
+ReleaseGuard.ps1 present	static+runtime	1	
+publish-release.ps1 present	static+runtime	1	
+an action that overwrites the engine is undone, sha verified	static+runtime	1	
+the backup file is removed after a verified restore	static+runtime	1	
+an action that throws still restores, and the error is reported	static+runtime	1	
+POSITIVE CONTROL: a sabotaged restore is reported, never silent	static+runtime	1	
+dry run exits 0 on the live version	static+runtime	1	
+dry run lists all seven steps	static+runtime	1	
+steps are in order: build, generate -Check, manual, battery, wiki, installer, tag	static+runtime	1	
+dry run says it is a dry run and ran the -Check gate	static+runtime	1	
+a version that is not DRAGLINT_VERSION stops at preflight	static+runtime	1	
+stub run: every step runs, in order build,gate,manual,battery,wiki,installer	static+runtime	1	
+stub run: the manual is built exactly once	static+runtime	1	
+stub run: the deployed engine is untouched and no zip is built or named (B-01 / T-19)	static+runtime	1	
+POSITIVE CONTROL: a stale-pages gate stops the run at step 2, nothing after it runs	static+runtime	1	
+POSITIVE CONTROL: a stale-pages gate fails the dry run too	static+runtime	1	
+a failing installer build stops at step 6 and the engine is untouched	static+runtime	1	
+-SkipBuild and -SkipBattery skip exactly those steps	static+runtime	1	
+a dry run executes the gate and nothing else	static+runtime	1	
+version 2.0.0: a v2.0.0-alpha heading is not the v2.0.0 heading	static+runtime	1	
+POSITIVE CONTROL: version 2.0.0 with its own heading passes the preflight	static+runtime	1	
+publish-wiki.ps1: a stale gate refuses, before any clone	static+runtime	1	
+pack-lint-release.ps1: a stale gate refuses, before anything is staged	static+runtime	1	
+POSITIVE CONTROL: publish-wiki.ps1 passes a current gate through to the clone	static+runtime	1	
+POSITIVE CONTROL: pack-lint-release.ps1 passes a current gate through to staging	static+runtime	1	
+publish-wiki.ps1 runs featuregen-gate.ps1 before cloning	static+runtime	1	
+pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild	static+runtime	1	
+step 6 invokes installer\Build-Installer.ps1 and builds no zip	static+runtime	1	
+the plugin build is opt-in (it deploys into the live IDE)	static+runtime	1	
+featuregen-gate.ps1 present	static+runtime	1	
+POSITIVE CONTROL: a missing featuregen.exe fails the gate and names the path	static+runtime	1	

@@ -1,7 +1,7 @@
 unit DLT.T2i1.Expr;
 
 /// <summary>The six EXPR rules of 1.54 (duplicate-logical-operand, contradictory-condition, boolean-comparison-precedence, function-name-reads-itself, warnings-off-not-restored, homoglyph-identifier) fire on exactly the "// FIRE rule" lines of tests\fixtures\v154\EXPR plus a homoglyph unit written by the test (UTF-8 and a code-page copy); `rules --json` lists them; the tree rules need no index.</summary>
-/// <remarks>Twin of tests\autotest\run_v154_EXPR.ps1. The per-line "fires" checks of the runner are folded into one check per rule, so 6 x 3 + 6 + 1 = 25 tests stand for the runner's Check lines. The runs happen once, in the fixture set-up; category t2i1.</remarks>
+/// <remarks>Twin of tests\autotest\run_v154_EXPR.ps1. 35 checks = 35 tests: 6 x 2 + one per FIRE line (16) + 6 + 1 (until 2.9 the lines of a rule were one check). The runs happen once, in the fixture set-up; category t2i1.</remarks>
 
 interface
 
@@ -33,7 +33,8 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.T2i1.Common;
+  DLT.T2i1.Common,
+  DLT.TwinKit;
 
 const
   Rules: array[0..5] of string = ('duplicate-logical-operand', 'contradictory-condition', 'boolean-comparison-precedence',
@@ -45,6 +46,8 @@ const
   GreekAlpha = Char($03B1);
   CodePageCyrillic = 1251;
   ContradictoryInLone = 5;
+  { FIRE lines per rule, in the order of Rules }
+  FireLines: array[0..5] of Integer = (3, 5, 2, 2, 2, 2);
 
 procedure TDLT2i1ExprTest.SetupFixture;
 begin
@@ -79,13 +82,14 @@ begin
     var Cfg: string:= Fx.P('cfg.json');
     Fx.Put('cfg.json', '{}');
     Fx.Index(Src, Db);
-    for var Rule: string in Rules do
+    for var R: Integer:= 0 to High(Rules) do
     begin
+      var Rule: string:= Rules[R];
       var Want: TArray<string>:= TT2i.Wanted(Src, Rule);
       var Got: TArray<string>:= TT2i.Found(Fx, ['lint-all', '--db', Db, '--config', Cfg, '--rule', Rule]);
       FRec.Add(Rule + ':n', Length(Want) > 0, Rule + ' has no firing controls');
       var Missed: TArray<string>:= TT2i.Minus(Want, Got);
-      FRec.Add(Rule + ':fires', Length(Missed) = 0, 'does not fire: ' + TT2i.Join(Missed));
+      TTwinKit.FireEach(FRec, Rule + ':fires', FireLines[R], Want, Missed);
       var Extra: TArray<string>:= TT2i.Minus(Got, Want);
       FRec.Add(Rule + ':silent', Length(Extra) = 0, Rule + ' fires elsewhere: ' + TT2i.Join(Extra));
     end;
@@ -113,12 +117,19 @@ end;
 function ExprIds: TArray<string>;
 begin
   Result:= nil;
-  for var Rule: string in Rules do
-    Result:= Result + [Rule + ':n', Rule + ':fires', Rule + ':silent'];
+  for var R: Integer:= 0 to High(Rules) do
+    Result:= Result + [Rules[R] + ':n'] + TTwinKit.FireIds(Rules[R] + ':fires', FireLines[R]) + [Rules[R] + ':silent'];
   for var Rule: string in Rules do
     Result:= Result + ['cat:' + Rule];
   Result:= Result + ['lone'];
 end;
+
+// positive-control: duplicate-logical-operand
+// positive-control: contradictory-condition
+// positive-control: boolean-comparison-precedence
+// positive-control: function-name-reads-itself
+// positive-control: warnings-off-not-restored
+// positive-control: homoglyph-identifier
 
 initialization
   TC4Registry.Add('I1ExprCheck', ExprIds);
