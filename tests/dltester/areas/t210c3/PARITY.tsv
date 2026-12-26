@@ -1,4 +1,4 @@
-autotest__run_enum_read_inside_with	RESIDUAL: line 63 cmdOther (with GetEwObj do, a function result) is still bound to the enum value	TDLT2fEnumReadInsideWithTest.ResidualFunctionResultBoundToEnum	exe	check-for-check
+autotest__run_enum_read_inside_with	RESIDUAL: line 63 cmdOther (with GetEwObj do, a function result) is still bound to the enum value	TDLT2fEnumReadInsideWithTest.ResidualReadStaysOpen	exe	check-for-check
 autotest__run_enum_read_inside_with	UNDECIDABLE TARGET: with GetEwObj do X := cmdOther fires once	TDLT2fEnumReadInsideWithTest.UndecidableTargetFiresOnce	exe	check-for-check
 autotest__run_enum_read_inside_with	and it names the enum value it is NOT	TDLT2fEnumReadInsideWithTest.NamesEnumValue	exe	check-for-check
 autotest__run_enum_read_inside_with	and it is a warning	TDLT2fEnumReadInsideWithTest.IsWarning	exe	check-for-check

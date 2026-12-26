@@ -380,6 +380,11 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HarvestFile(const AFilePath: string);
+      /// <summary>Takes over what a scan process of lint-all --jobs harvested from one file.</summary>
+      /// <param name="ASites">Its bare raises.</param>
+      /// <param name="ACandidates">Its exception classes with a message.</param>
+      /// <remarks>Call it in the order of the files: EnrichExceptionFindings depends on it.</remarks>
+      procedure AddHarvest(const ASites: TArray<TDragExcSite>; const ACandidates: TArray<TDragExcCand>);
       /// <summary>Every bare `raise Exception.Create(...)` seen so far.</summary>
       /// <remarks>Read-only view for the exceptions-unit writer. Order is the
       /// order files were harvested in, and the writer depends on that: it is
@@ -1836,6 +1841,12 @@ begin
   end;
   for I:= 0 to ANode.NamedChildCount - 1 do
     HarvestExceptions(ANode.NamedChild(I), ASource, AColSource, AFilePath);
+end;
+
+procedure TLinter.AddHarvest(const ASites: TArray<TDragExcSite>; const ACandidates: TArray<TDragExcCand>);
+begin
+  FExcSites:= FExcSites + ASites;
+  FExcCand := FExcCand + ACandidates;
 end;
 
 procedure TLinter.EnrichExceptionFindings(var AFindings: TArray<TLintFinding>);
