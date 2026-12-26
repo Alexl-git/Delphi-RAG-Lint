@@ -139,7 +139,7 @@ begin
   var F: string:= pFx.P('s8-' + TGUID.NewGuid.ToString.Replace('{', '').Replace('}', '').Replace('-', '') + '.sql');
   Eng(pFx, ['repo', 'backup', '--repo', pFrom, '--format', 'sql', '--output', F]);
   var T: string:= Txt(F);
-  T:= TRegEx.Replace(T, '^-- DLREPO-SQL 12', '-- DLREPO-SQL 8', [roMultiLine]);
+  T:= TRegEx.Replace(T, '^-- DLREPO-SQL 13', '-- DLREPO-SQL 8', [roMultiLine]);
   T:= TRegEx.Replace(T, '^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '', [roMultiLine]);
   T:= TRegEx.Replace(T, '^-- end DL_DATASET_HOMES 0\r?\n', '', [roMultiLine]);
   T:= TRegEx.Replace(T, '^CREATE TABLE "DL_FIELD_PROVENANCE"[^\n]*\n', '', [roMultiLine]);
@@ -148,8 +148,10 @@ begin
   T:= TRegEx.Replace(T, '^-- end DL_GRID_VIEW_EVENTS 0\r?\n', '', [roMultiLine]);
   T:= TRegEx.Replace(T, '^CREATE TABLE "DL_DATASET_ORIGINS"[^\n]*\n', '', [roMultiLine]);
   T:= TRegEx.Replace(T, '^-- end DL_DATASET_ORIGINS 0\r?\n', '', [roMultiLine]);
+  T:= TRegEx.Replace(T, '^CREATE TABLE "DL_EVENT_SIDES"[^\n]*\n', '', [roMultiLine]);
+  T:= TRegEx.Replace(T, '^-- end DL_EVENT_SIDES 0\r?\n', '', [roMultiLine]);
   T:= T.Replace('"DESTTABLE" VARCHAR(68) CHECK (length("DESTTABLE") <= 68)', '"DESTTABLE" VARCHAR(35) CHECK (length("DESTTABLE") <= 35)');
-  T:= T.Replace('VALUES (''schema_version'', ''12'')', 'VALUES (''schema_version'', ''8'')');
+  T:= T.Replace('VALUES (''schema_version'', ''13'')', 'VALUES (''schema_version'', ''8'')');
   TFile.WriteAllText(F, T, TEncoding.ASCII);
   Result:= Eng(pFx, ['repo', 'restore', '--repo', pTo, '--in', F, '--format', 'sql']);
 end;

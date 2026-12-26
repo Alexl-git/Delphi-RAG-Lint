@@ -1,0 +1,80 @@
+{
+  "id": "repo-event-side",
+  "title": "Field repository: which side runs a field event",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "repo event-side: whether a stored field event runs in the client, on the server or on both, by a rule or as you set it; warns about dialogs in server code",
+  "intro": "Read this when event code of the field repository has to serve a client form and a server unit: a validation belongs on both sides, a display text in the form. Every event may run on the server. repo event-side lists the side of every stored event with the reason and a warning for code that opens a dialog, lets you set one by hand, and stores the sides for other readers.",
+  "help": {
+    "what": "`drag-lint repo event-side --list --repo <file>` prints the side of every stored field event: client, server or both. Events that calculate or check (OnValidate, OnChange, calculations) and dataset events run on both sides; display and grid events run in the client. `--set TABLE.FIELD.Event=server` stores your own choice for any event, and the rule never overwrites it. Code marked for the server that uses a user interface name such as ShowMessage gets a warning with that name. `--derive --apply` stores the sides of the rule in the table DL_EVENT_SIDES.",
+    "when": "Use it before you carry stored validation or calculation code to a server unit, or when `repo describe` shows a side you do not agree with.",
+    "example": "```text\ndrag-lint repo event-side --list --repo orders.dlrepo\nDEMO_ORDER.QTY.OnGetText = client (derived: display, grid and editor events run in the client)\nDEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides); warning: the code uses ShowMessage\n2 events: 1 client, 0 server, 1 both (0 set by hand); 1 with a warning\n```\n\nshows that the validation of QTY opens a message box, which a server must not do: raise an exception instead.",
+    "flags": "`--repo <file>` or `--project <project file>` names the repository. One of `--list` (with `--json` as one JSON document), `--set <TABLE.FIELD.Event>=<side>` (repeatable; client, server, both, or derived to go back to the rule), `--derive` (a dry run; `--apply` writes). `--table <T>` keeps one table in `--list` and `--derive`."
+  },
+  "wikiPage": "repo-event-side",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "event-side",
+      "example": "drag-lint repo event-side --list --repo App.dlrepo",
+      "usage": "drag-lint repo event-side (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD.Event>=<side> [--set ...] | --derive [--table <T>] [--apply]",
+      "flags": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "summary": "the repository file to read; give this or --project."
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "summary": "the project file the repository is found from; give this or --repo."
+        },
+        {
+          "name": "--list",
+          "summary": "print the side of every stored event, who said so and why, and the warnings."
+        },
+        {
+          "name": "--table",
+          "arg": "<T>",
+          "summary": "only the events of this table, or of this form for grid view events."
+        },
+        {
+          "name": "--json",
+          "summary": "with --list: one JSON document with the lists events and counts."
+        },
+        {
+          "name": "--set",
+          "arg": "<TABLE.FIELD.Event>=<side>",
+          "summary": "store a side by hand: client, server or both; derived goes back to the rule. Repeatable; all or none."
+        },
+        {
+          "name": "--derive",
+          "summary": "compare the stored sides with the rule; a side set by hand is never changed."
+        },
+        {
+          "name": "--apply",
+          "summary": "with --derive: write the changes; without it the command is a dry run."
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo event-side     (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD.Event>=<side> [--set ...] | --derive [--table <T>] [--apply]   (2.9; which side runs each stored field event: client, server or both; --list prints the side, derived or set, and why; the rule: OnValidate, OnChange, calculations and dataset events = both, display and grid events = client; no event is refused for the server, code for it that uses a name of rules\\event-side-ui-names.json gets a warning; --set stores a side by hand, client | server | both, or derived to go back to the rule; --derive writes the sides of the rule for readers of the table DL_EVENT_SIDES, dry run unless --apply, a side set by hand is never overwritten; --set and --apply need repository schema 13 (repo migrate --apply); exit 1 repository or name list missing, 2 usage, unknown side or an event with no code)"]
+    }
+  ],
+  "audience": "both",
+  "related": ["field-repository", "fieldrepo-describe"],
+  "questions": [
+    {
+      "ask": "Which stored field events may run on the server?",
+      "command": "drag-lint repo event-side --list --repo <file>"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.7.0",
+    "surfaceHash": "f1bbad45f2938ca70683a249004c72831a5a88c446f784746bd7ed70275b3b65"
+  }
+}
