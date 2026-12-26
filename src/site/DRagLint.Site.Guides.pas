@@ -14,8 +14,8 @@ unit DRagLint.Site.Guides;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Site.GuideText, DRagLint.Site.GuideLinks, DRagLint.Site.Model,
-  DRagLint.Site.Wiki;  // dl:ok uses-global-census -- the page folder and the anchor prefix belong to their units
+  System.SysUtils, System.Generics.Collections, DRagLint.Site.GuideLinks, DRagLint.Site.Model,
+  DRagLint.Site.GuideText, DRagLint.Site.Wiki;  // dl:ok uses-global-census -- the page folder and the anchor prefix belong to their units
 
 const
   /// <summary>The page folder of the guides, relative to the site root.</summary>
@@ -41,7 +41,7 @@ type
 
   /// <summary>The guides of one site.</summary>
   /// <remarks>Create reads the files, Render needs the loaded pages; the rest answers after Render. Not thread-safe.</remarks>
-  TSiteGuides = class
+  TSiteGuides = class  // dl:ok high-response -- REVIEWED 2026-12-25: reads, renders and lists one folder of guides; the count is mostly string and file calls
   strict private
     type
       TGuide = class

@@ -142,7 +142,7 @@ type
     function TryLink(out pLabel, pTarget: string; out pEnd: Integer): Boolean;
   end;
 
-  TGuideReader = class
+  TGuideReader = class  // dl:ok high-response -- REVIEWED 2026-12-25: one small method per element of Markdown; the count is the number of elements
   strict private
     FHooks: TGuideHooks;
     FOut: TStringBuilder;
@@ -784,7 +784,7 @@ begin
       var S:= pLines[Result].Text;
       if (FenceLength(S, EndSign, EndInfo) >= Size) and (EndSign = Sign) and (EndInfo = '') then
         Break;
-      Code.Add(S.Substring(if IndentOf(S) < Indent then IndentOf(S) else Indent));
+      Code.Add(S.Substring(Min(IndentOf(S), Indent)));
       Inc(Result);
     end;
     Inc(Result);
@@ -814,7 +814,7 @@ begin
       Code.Add(pLines[Result].Text.Substring(CODE_INDENT));
       Inc(Result);
     end;
-    while Code[Code.Count - 1].Trim = '' do
+    while Code.Last.Trim = '' do
       Code.Delete(Code.Count - 1);
     CodeBlock(Code.ToArray);
   finally

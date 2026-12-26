@@ -85,11 +85,6 @@ type
 /// <returns>The nearest name, the first in text order when several are; '' when none is near.</returns>
 function NearestOf(const pWanted: string; const pNames: TArray<string>; pShare: Integer = 3): string;
 
-/// <summary>The parameter types of a signature, to compare two of them.</summary>
-/// <param name="pSignature">For example <c>(const pName: string; pX, pY: Integer = 0): Boolean</c>, or a list of types only.</param>
-/// <returns>Lower case, without blanks, ';' between them, for example <c>string;integer;integer</c>.</returns>
-function ParameterTypes(const pSignature: string): string;
-
 implementation
 
 uses

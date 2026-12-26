@@ -145,7 +145,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   Winapi.Windows, System.Classes, System.IOUtils, System.RegularExpressions, System.Generics.Collections, System.Hash,
-  DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.SourcePages, DRagLint.Site.Chart, DRagLint.Site.Search, DRagLint.Site.SearchScript, DRagLint.Site.Guides;  // dl:ok uses-global-census@cefe -- REVIEWED 2026-12-25: the generator takes consts of the model, the viewer, the source pages and the search; the units own them
+  DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.SourcePages, DRagLint.Site.Chart, DRagLint.Site.Search, DRagLint.Site.SearchScript, DRagLint.Site.Guides;  // dl:ok uses-global-census@d343 -- REVIEWED 2026-12-25: the generator takes consts of the model, the viewer, the source pages and the search; the units own them
 
 const
   LF = #10;
