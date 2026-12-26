@@ -446,7 +446,8 @@ begin
 end;
 
 { 2.8 PREC28-B, unused-private-member: a class without a routine that the unit casts over a foreign object,
-  TNamesOnly(Item).FCount, repeats the fields of that object in order; the ones nobody names keep the offsets right. }
+  TNamesOnly(Item).FCount, repeats the fields of that object in order; the ones nobody names keep the offsets right.
+  2.9 GUARDS28: a class the project makes objects of, TData.Create, describes no foreign object. }
 function KeepsForeignLayout(const AStore: ISymbolStore; const AFile: string; const AField: TSymbol): Boolean;
 begin
   Result:= False;
@@ -457,6 +458,15 @@ begin
     if Ch.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor] then Exit;
   Result:= TRegEx.IsMatch(TSourceFile.ReadAllText(AFile, TEncoding.ANSI), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
     [roIgnoreCase]);
+  if not Result then Exit;
+  for var Ref: TReference in AStore.FindReferencesTo(Owner.Id) do
+  begin
+    var Path: string:= AStore.GetFilePath(Ref.FileId);
+    if not TFile.Exists(Path) then Continue;
+    var Lines: TArray<string>:= TSourceFile.ReadAllText(Path, TEncoding.ANSI).Split([#10]);
+    if InRange(Ref.StartLine, 1, Length(Lines))
+       and TRegEx.IsMatch(Lines[Ref.StartLine - 1], '\b' + TRegEx.Escape(Owner.Name) + '\s*\.\s*Create\b', [roIgnoreCase]) then Exit(False);
+  end;
 end;
 
 function BuildPropertyAccessorSet(const AFile: string): TDictionary<string, Boolean>;
@@ -5610,7 +5620,8 @@ var
   end;
 
   { 2.8 PREC28-B: an interface of the class of AMethod declares a method of that name, so the class must hold it although
-    no code of the project calls it by name (IOleClientSite.SaveObject). An interface that no index holds may ask for it too. }
+    no code of the project calls it by name (IOleClientSite.SaveObject). An interface that no index holds may ask for it too;
+    what IInterface asks for is known without an index (2.9 GUARDS28). }
   function RequiredByInterface(const AMethod: TSymbol): Boolean;
 
     function Declares(const AStoreOfType: ISymbolStore; ATypeId: Int64): Boolean;
@@ -5633,7 +5644,9 @@ var
             for var Up: TTypeAncestor in ALibraryStore.GetTransitiveAncestors(T.Id) do
               if Up.Resolved and Declares(ALibraryStore, Up.SymbolId) then Exit(True);
           end;
-      if not Known then Result:= TRegEx.IsMatch(AName, '^I[A-Z]');
+      if not Known then
+        Result:= if MatchText(AName, ['IInterface', 'IUnknown']) then MatchText(AMethod.Name, ['QueryInterface', '_AddRef', '_Release'])
+          else TRegEx.IsMatch(AName, '^I[A-Z]');
     end;
 
   begin
