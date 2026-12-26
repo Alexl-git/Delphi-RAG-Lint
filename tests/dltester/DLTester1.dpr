@@ -1074,6 +1074,8 @@ uses
   DLT.V260callsonly26.CallsOnly in 'areas\v260callsonly26\DLT.V260callsonly26.CallsOnly.pas',
   DLT.Area.V270mcpcli27 in 'areas\v270mcpcli27\DLT.Area.V270mcpcli27.pas',
   DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
+  DLT.Area.V280ancscope28 in 'areas\v280ancscope28\DLT.Area.V280ancscope28.pas',
+  DLT.V280ancscope28.Ancestors in 'areas\v280ancscope28\DLT.V280ancscope28.Ancestors.pas',
   DLT.Area.V280ctorcall28 in 'areas\v280ctorcall28\DLT.Area.V280ctorcall28.pas',
   DLT.V280ctorcall28.CallSites in 'areas\v280ctorcall28\DLT.V280ctorcall28.CallSites.pas',
   DLT.V280ctorcall28.Readers in 'areas\v280ctorcall28\DLT.V280ctorcall28.Readers.pas',
