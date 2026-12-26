@@ -145,7 +145,6 @@ var
   CmdLine   : string                    ;
   SI        : TStartupInfoW             ;
   PI        : TProcessInformation       ;
-  CmdLineBuf: array[0..2047] of WideChar;
   Cfg       : TDragLintSettings         ;
 begin
   FillChar(SI, SizeOf(SI), 0);
@@ -166,8 +165,8 @@ begin
     paths, and a project index excludes exactly those units -- so the setting
     no longer affects this spawn. }
   if CmdLine = '' then CmdLine:= BuildProjectIndexCmdLine(AExePath, AProjFile, ADbPath, '');
-  StrPCopy(CmdLineBuf, CmdLine);
-  if CreateProcessW(nil, CmdLineBuf, nil, nil, False, CREATE_NO_WINDOW or DETACHED_PROCESS, nil, nil, SI, PI) then
+  UniqueString(CmdLine); { CreateProcessW may write into it }
+  if CreateProcessW(nil, PChar(CmdLine), nil, nil, False, CREATE_NO_WINDOW or DETACHED_PROCESS, nil, nil, SI, PI) then
   begin
     CloseHandle(PI.hProcess);
     CloseHandle(PI.hThread );
