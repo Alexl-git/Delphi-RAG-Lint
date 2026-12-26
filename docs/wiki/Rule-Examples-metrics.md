@@ -63,6 +63,10 @@ type
   end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## fan-in
 
 Class is referenced by too many other classes (afferent coupling Ca)
@@ -155,6 +159,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## fan-out
 
 Class depends on too many other classes (efferent coupling Ce; aliases CBO)
@@ -215,6 +223,10 @@ begin
     Writeln(Device.Name);
 end;
 ```
+
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.
 
 ## high-coupling
 

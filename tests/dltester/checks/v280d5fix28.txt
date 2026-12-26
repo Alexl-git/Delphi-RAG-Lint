@@ -1,0 +1,34 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280DprOnlyTest.DprojBesideTheDprIsRead
+TDLTV280DprOnlyTest.IndexMakesTheFolderOfABareRelativePath
+TDLTV280DprOnlyTest.ListedUnitsAreNotMissing
+@TDLTV280DprOnlyTest.OutputFolderIsMade
+	.baseline
+	.communities
+	.explorer
+	.font plan
+	.fonts
+	.graph
+	.lint
+	.lint-all
+	.parts list
+	.repair order
+TDLTV280DprOnlyTest.RenewalKeepsTheCompiler
+TDLTV280DprOnlyTest.RenewalOfADprojIsNotHeld
+TDLTV280DprOnlyTest.RulesNotRunNameTheDproj
+TDLTV280DprOnlyTest.StaleChartNamesTheReindexCommand
+TDLTV280DprOnlyTest.UnlistedUnitIsReported
+@TDLTV280DprOnlyTest.UsageOfAnArgument
+	.a field by reference
+	.a field by value
+	.a field of an RTL routine
+	.a field of an unknown routine
+	.a field the RTL fills
+	.a function
+	.a property
+TDLTV280OldAdviceTest.ControlPresentCompilerNamesThem
+TDLTV280OldAdviceTest.EveryRuleDeclaresItsCompiler
+TDLTV280OldAdviceTest.MessagesNameNothingNewer
+TDLTV280OldAdviceTest.RepairsWriteNothingNewer
+TDLTV280OldAdviceTest.RuleFilesAgreeWithTheTable

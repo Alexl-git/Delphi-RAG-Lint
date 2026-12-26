@@ -183,6 +183,7 @@ function DoLintProject(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.V280.CompilerNeeds,
   DRagLint.CLI.RenewHint
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
@@ -3174,6 +3175,7 @@ begin
         { 2.4 DLAUTOFIX24 (owner ruling O1): an IfThen arm that dereferences what the condition guards is a
           possible access violation -- the warning says so at that site }
         if SameText(MF.RuleId, RULE_IFTHEN_BOTH_BRANCHES) then MF.Message:= MF.Message + IfThenGuardNote(MF);
+        MF.Message:= TCompilerNeeds.MessageFor(MF.RuleId, MF.Message); { 2.8 D5FIX28: advice in the words of the target compiler }
         SurvivorList.Add(MF);
       end;
     end;
@@ -6842,7 +6844,9 @@ begin
     Listed:= Listed + [Trim(Id)];
   var RepoFile: string:= if AProject = '' then '' else LocateFieldRepository(AProject, AArgs.RepoPath);
   var NoRepo: Boolean:= (AProject <> '') and ((RepoFile = '') or not TFile.Exists(RepoFile));
-  Result.Reason:= if AProject = '' then
+  Result.Reason:= if (AProject = '') and (AArgs.ProjectPath <> '') then
+      ExtractFileName(AArgs.ProjectPath) + ' has no .dproj beside it, and these rules read the project settings there'
+    else if AProject = '' then
       'no project resolves for this index (no --project, no manifest section, not in a _D-RAG folder, no program ' +
       'file recorded); pass --project <file.dproj>'
     else Format('no field repository is readable for the project %s', [ExtractFileName(AProject)]);

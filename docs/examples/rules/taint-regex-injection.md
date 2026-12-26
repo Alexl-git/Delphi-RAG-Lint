@@ -27,3 +27,7 @@ begin
   Result := TRegEx.IsMatch(AText, TRegEx.Escape(Word));
 end;
 ```
+
+## Delphi 5
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine. TRegEx came with Delphi XE. Older versions need a library for regular expressions, or a search with Pos and Copy.

@@ -128,6 +128,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## field-name-prefix
 
 Field name must carry the configured prefix
@@ -171,6 +175,10 @@ begin
   Inc(FCount);
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## hungarian-or-short-identifier
 
