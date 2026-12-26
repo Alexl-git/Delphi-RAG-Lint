@@ -7581,7 +7581,7 @@ var
       Result := False;
       var Index: Integer := AVars.IndexOf(ASegs[0]);
       if (Length(ASegs) <> 2) or (Index < 0) or (AStore = nil) then Exit;
-      for var T: TSymbol in AStore.FindSymbolsByNameAnyCase(Trim(AVars.Get(Index).TypeText)) do
+      for var T: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(Trim(AVars.Get(Index).TypeText))) do
         if T.Kind in [skRecord, skClass] then
         begin
           var Member: TSymbol := AStore.FindChildSymbolByName(T.Id, AMember);

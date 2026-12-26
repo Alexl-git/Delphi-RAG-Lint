@@ -237,7 +237,8 @@ uses
   , DRagLint.Hover.Renderer { ParseSignatureParams }
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
-  , TreeSitter;
+  , TreeSitter
+  , DRagLint.Lint.InReach;
 
 const
   { a routine body of one statement that raises, or calls a routine named Raise.. }
@@ -4529,8 +4530,8 @@ var
       CreditResultFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
   end;
 
-  { 2.9 GUARDS28: the routine ACall runs takes argument AIndex by value or as const, in every declaration of its name the indexes
-    hold, so the call cannot write it. A character array goes by its address into a pointer; FreeAndNil declares const and
+  { 2.9 GUARDS28: the routine ACall runs takes argument AIndex by value or as const, in every declaration of its name the file
+    can mean, so the call cannot write it. A character array goes by its address into a pointer; FreeAndNil declares const and
     clears what it gets. }
   function CallOnlyReads(const ACall: TTSNode; AIndex: Integer): Boolean;
   begin
@@ -4542,7 +4543,7 @@ var
     if SameText(Name, 'FreeAndNil') then Exit;
     for var Index: ISymbolStore in [AStore, ALibStore] do
       if Index <> nil then
-        for var Sym: TSymbol in Index.FindSymbolsByNameAnyCase(Name) do
+        for var Sym: TSymbol in BareInReach(Index, if Index = AStore then AFileId else 0, Index.FindSymbolsByNameAnyCase(Name)) do
         begin
           if Sym.Kind not in [skMethod, skFunction, skProcedure] then Exit(False);
           var Params: TArray<TParamPart>:= ParseSignatureParams(Sym.Signature);

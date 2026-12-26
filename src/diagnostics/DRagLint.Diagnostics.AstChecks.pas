@@ -3581,7 +3581,7 @@ var
     for var I: Integer:= 0 to High(Owners) - 1 do
     begin
       if SameText(Owners[I], TRegEx.Replace(Outer.Name, '<.*', '')) then Exit(False);  // dl:ok regex-created-in-loop@72d6 -- one or two names of a routine header
-      for var Anc: TTypeAncestor in AStore.GetTransitiveAncestors(AStore.ResolveTypeNameToClass(Owners[I], AFileId).Id) do
+      for var Anc: TTypeAncestor in AStore.GetTransitiveAncestors(ClassInReach(AStore, Owners[I], AFileId).Id) do
         if Anc.SymbolId = Outer.Id then Exit(False);
     end;
   end;
@@ -11099,9 +11099,11 @@ var
       { 2.9: error := E.ClassName + E.Message keeps what went wrong under a name that says so; Error := True does not }
       if (not Lhs.IsNull) and SameText(Trim(NodeStr(Lhs)), 'Error')
         and TRegEx.IsMatch(NodeStr(N.ChildByField('rhs')), '\.\s*(Message|ClassName)\b', [roIgnoreCase]) then Exit(True);
-      { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form. 2.9: a plain literal may be any text ('Ready to go') }
+      { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form. 2.9: a plain literal may be any text ('Ready to go'),
+        so it must say that something went wrong ('not a number') }
       if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^([\w.]+\.)?(Caption|SimpleText)$', [roIgnoreCase])
-        and (N.ChildByField('rhs').NodeType <> 'literalString') then Exit(True);
+        and ((N.ChildByField('rhs').NodeType <> 'literalString')
+          or TRegEx.IsMatch(NodeStr(N.ChildByField('rhs')), '^''(?=.*\s).*\b(not|no|cannot|unable|fail\w*|errors?|invalid|wrong|missing|denied)\b', [roIgnoreCase])) then Exit(True);
       if KeptForProperty(N, Lhs) then Exit(True);
     end;
     if (N.NodeType = 'identifier') or (N.NodeType = 'exprCall') or (N.NodeType = 'exprDot') then
