@@ -8757,7 +8757,7 @@ begin
     its 150 ms watch timer can fire after the BPL's HoverForm DCU has
     been unloaded -- observed as an IDE crash on Uninstall. }
         TDStep('-> FreeDragLintHovers');
-        try FreeDragLintHovers; except end;
+        try FreeDragLintHovers; except end;  // dl:ok empty-except@ac1b, try-except-swallowed@ac1b -- teardown: the next step must run whatever this one raises
         TDStep('-> StopAutoComplete');
         CancelIndexWait;
         try StopAutoComplete; except end;

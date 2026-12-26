@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290W41CallerCountsTest.FormEventStandsApart
+@TDLV290W41CallerCountsTest.NoteEqualsTheCli
+	.bound to nothing
+	.first Run
+	.not called
+	.second Run
+	.through the interface
+TDLV290W41CallerCountsTest.OverloadsAreCountedApart
+TDLV290W41CallerCountsTest.TheNameIsSharedByTwoClasses
+TDLV290W41CallerCountsTest.TwoStoresCountOnce
+TDLV290W41CallerCountsTest.UnboundPlacesStandApart
+@TDLV290W41PluginTest.NoteOfAReply
+	.both
+	.bound
+	.event
+	.none
+	.one
+	.possible
+TDLV290W41PluginTest.NotesAreAskedAgainAfterAnIndexRun
+@TDLV290W41PluginTest.PopupMovesOffAnotherWindow
+	.above
+	.apart
+	.below
+	.left
+	.noroom
+	.right

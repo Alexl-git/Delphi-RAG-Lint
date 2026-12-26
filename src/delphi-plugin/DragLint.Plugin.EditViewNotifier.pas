@@ -58,6 +58,10 @@ procedure InvokeInlineInfo;
 /// </remarks>
 procedure ForceGutterRepaint;
 
+/// <summary>Asks for the caller notes again after an index run: at once for the unit on top, for the others when they come up.</summary>
+/// <remarks>Main thread only. Does nothing while the notes are switched off.</remarks>
+procedure RefreshCallerNotes;
+
 var
   { v1.7: gutter marks used to appear ONLY after a save.
 
@@ -436,7 +440,7 @@ var
       Canvas.Font .Color:= ThemeColor(clGrayText); { dim grey, from the IDE theme (IDETHEME25) }
       Canvas.Font .Style:= [fsItalic];
       Canvas.Brush.Style:= bsClear;
-      Canvas.TextOut(TextRect.Left + TextWidth * CellSize.cx + 8, TextRect.Top, Note);
+      Canvas.TextOut(TextRect.Left + (TextWidth + 1) * CellSize.cx, TextRect.Top, Note);
     finally
       Canvas.Font .Color:= FontColor;
       Canvas.Font .Style:= FontStyle;
@@ -685,11 +689,24 @@ procedure TDragLintEditServicesNotifier.DockFormVisibleChanged( const EditWindow
 procedure TDragLintEditServicesNotifier.DockFormUpdated       ( const EditWindow: INTAEditWindow; DockForm: TDockableForm); begin end;
 procedure TDragLintEditServicesNotifier.DockFormRefresh       ( const EditWindow: INTAEditWindow; DockForm: TDockableForm); begin end;
 
+procedure PopulateCallerNotes(const pFile: string);
+begin
+  var S: TDragLintSettings:= LoadSettings;
+  if not S.EnableCodeLens then Exit;
+  { v(project-drag-lint-home): <projname> is not known here (only a .pas file,
+    not its owning .dproj), so fall back to the containing directory's own
+    name -- the common convention (e.g. YADF\YADF.dproj) that FindAncestorDb
+    already relies on for the same reason. }
+  var ProjDir : string:= TPath.GetDirectoryName(pFile);
+  var ProjName: string:= ExtractFileName(ExcludeTrailingPathDelimiter(ProjDir));
+  var DbPath: string:= ResolveDbPath(S.DbPathTemplate, ProjDir, ProjName);
+  { A late fallback answer repaints the gutter so its labels appear. }
+  CodeLensCache.PopulateOnce(pFile, S.ExePath, DbPath, procedure begin ForceGutterRepaint; end);
+end;
+
 procedure TDragLintEditServicesNotifier.EditorViewActivated( const EditWindow: INTAEditWindow; const EditView: IOTAEditView);
 var
-  S       : TDragLintSettings;
-  FilePath: string           ;
-  DbPath  : string           ;
+  FilePath: string;
 begin
   if EditView = nil then Exit;
   { v0.40: constructor now does AddNotifier + dedups via GViewRegistrations.
@@ -742,18 +759,17 @@ begin
   except
   end;
 
-  S:= LoadSettings;
-  if not S.EnableCodeLens then Exit;
-  { v(project-drag-lint-home): <projname> is not known here (only a .pas file,
-    not its owning .dproj), so fall back to the containing directory's own
-    name -- the common convention (e.g. YADF\YADF.dproj) that FindAncestorDb
-    already relies on for the same reason. }
-  var ProjDir : string:= TPath.GetDirectoryName(FilePath);
-  var ProjName: string:= ExtractFileName(ExcludeTrailingPathDelimiter(ProjDir));
-  DbPath:= ResolveDbPath(S.DbPathTemplate, ProjDir, ProjName);
-  { A late fallback answer repaints the gutter so its labels appear. }
-  CodeLensCache.PopulateOnce(FilePath, S.ExePath, DbPath, procedure begin ForceGutterRepaint; end);
+  PopulateCallerNotes(FilePath);
 end; // procedure
+
+procedure RefreshCallerNotes;
+var
+  Services: IOTAEditorServices;
+begin
+  CodeLensCache.ExpireAll;
+  if Supports(BorlandIDEServices, IOTAEditorServices, Services) and Assigned(Services.TopView) and Assigned(Services.TopView.Buffer) then
+    PopulateCallerNotes(Services.TopView.Buffer.FileName);
+end;
 
 procedure ForceGutterRepaint;
 var

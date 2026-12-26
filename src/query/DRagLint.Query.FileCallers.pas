@@ -217,7 +217,15 @@ begin
     begin
       var One: TLooseName:= pInto[pNames[Q.Fields[0].AsInteger]];
       if Q.Fields[1].AsInteger <> 0 then One.Events.AddOrSetValue(LowerCase(Q.FieldByName('form').AsString), Q.FieldByName('n').AsInteger)
-      else One.ByReceiver.AddOrSetValue(LowerCase(Q.FieldByName('rty').AsString), Q.FieldByName('n').AsInteger);
+      else
+      begin
+        { 'TOrderList.Items[]' is the path of a type nobody found, not a type }
+        var Receiver: string:= LowerCase(Q.FieldByName('rty').AsString);
+        if Receiver.IndexOfAny(['[', '(']) >= 0 then Receiver:= '';
+        var Already: Integer;
+        if not One.ByReceiver.TryGetValue(Receiver, Already) then Already:= 0;
+        One.ByReceiver.AddOrSetValue(Receiver, Already + Q.FieldByName('n').AsInteger);
+      end;
       Q.Next;
     end;
   finally

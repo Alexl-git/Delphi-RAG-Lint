@@ -419,7 +419,6 @@ begin
   FSizes.SetBounds(Left, Lbl.Top + Lbl.Height + ScaleValue(LINE_EXTRA), Inner, FitHeight(FSizes, BUTTON_HEIGHT - LINE_EXTRA, LINE_EXTRA * 2));
   Lbl.FocusControl:= FSizes;
   FFault:= AddText('Wg', FSizes.Top + FSizes.Height + ScaleValue(GAP)); { keeps the room of one line }
-  FFault.Font.Color:= ThemeStatusColor(clMaroon);
   var Top: Integer:= FFault.Top + FFault.Height + ScaleValue(GAP);
   FFault.Caption:= '';
   var Cancel: TButton:= AddButton('Cancel', ClientWidth - Left, Top);
@@ -436,6 +435,9 @@ begin
   ClientHeight:= Top + Ok.Height + Left;
   ActiveControl:= FNewFont;
   ThemeForm(Self, TFontChoiceForm);
+  { after the theme, which gives every label its own text colour }
+  FFault.StyleElements:= FFault.StyleElements - [seFont];
+  FFault.Font.Color:= ThemeStatusColor(clMaroon);
 end;
 
 { A text over the whole width; long ones wrap. The size stays when the text changes later: an empty label that sizes itself has no width. }

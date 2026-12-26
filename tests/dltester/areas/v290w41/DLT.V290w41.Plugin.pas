@@ -34,6 +34,10 @@ type
     [TestCase('left', '700,50,200,700|750,60,240,680|546,50', '|')]
     [TestCase('noroom', '0,0,1000,800|400,300,100,100|0,0', '|')]
     procedure PopupMovesOffAnotherWindow(const pPopup, pOther, pPlace: string);
+    /// <summary>After ExpireAll a file with notes is asked for once more; its old note shows until the answer, and stays when the
+    /// answer fails. A file whose answer was empty is not asked again.</summary>
+    [Test]
+    procedure NotesAreAskedAgainAfterAnIndexRun;
   end;
 
 implementation
@@ -73,6 +77,51 @@ begin
   var Got: TRect:= MovedOff(Popup, RectOf(pOther), RectOf('0,0,1000,800'), 4);
   Assert.AreEqual(pPlace, Format('%d,%d', [Got.Left, Got.Top]));
   Assert.IsTrue((Got.Width = Popup.Width) and (Got.Height = Popup.Height), 'the size stays');
+end;
+
+procedure TDLV290W41PluginTest.NotesAreAskedAgainAfterAnIndexRun;
+begin
+  var Asked: Integer:= 0;
+  var Repaints: Integer:= 0;
+  var Answer: TCallerCountsDone:= nil;
+  SetCallerCountsHook(
+    function(const AFilePath: string; const AOnDone: TCallerCountsDone): Boolean
+    begin
+      Inc(Asked);
+      Answer:= AOnDone;
+      Result:= True;
+    end);
+  var Cache: TDragLintCodeLensCache:= TDragLintCodeLensCache.Create;
+  try
+    var Populate: TProc<string>:=
+      procedure(pFile: string)
+      begin
+        Cache.PopulateOnce(pFile, 'engine', 'index', procedure begin Inc(Repaints); end);
+      end;
+    Populate('uA.pas');
+    Answer(True, [3], [1], [0], ['']);
+    Populate('uEmpty.pas');
+    Answer(False, [], [], [], []);
+    Populate('uA.pas');
+    Assert.AreEqual(2, Asked, 'asked once per file');
+    Cache.ExpireAll;
+    Populate('uEmpty.pas');
+    Assert.AreEqual(2, Asked, 'a file without notes is not asked again');
+    Populate('uA.pas');
+    Assert.AreEqual(3, Asked, 'a file with notes is');
+    Assert.AreEqual('[1 caller]', Cache.GetForLine('uA.pas', 3), 'the old note until the answer');
+    Repaints:= 0;
+    Answer(True, [3], [2], [0], ['']);
+    Assert.AreEqual('[2 callers]', Cache.GetForLine('uA.pas', 3));
+    Assert.AreEqual(1, Repaints, 'the answer repaints');
+    Cache.ExpireAll;
+    Populate('uA.pas');
+    Answer(False, [], [], [], []);
+    Assert.AreEqual('[2 callers]', Cache.GetForLine('uA.pas', 3), 'a failed answer keeps the note');
+  finally
+    SetCallerCountsHook(nil);
+    Cache.Free;
+  end;
 end;
 
 initialization
