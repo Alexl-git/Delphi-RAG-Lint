@@ -114,6 +114,7 @@ const
     { public-writable-field: OFF again 1.67 DECIDE (owner 2026-12-07): superseded by public-field, which now says "writable" itself }
     'public-writable-field',
     'separate-query-from-modifier', 'ifdef-undefined-symbol', 'review-marker-reason-unreviewed',
+    'doc-example-does-not-compile', { 2.9: starts the compiler }
     { NOISEFIX-167: housekeeping, summarised in one stderr line by FinalizeAndOutput }
     'review-marker-remeasured',
     { clippy-parity wave (L0): OFF-by-default new built-ins }
@@ -701,7 +702,7 @@ begin
   Result:= ['ambiguous-unit-reference', 'datamodule-component-unused', 'datamodule-too-large', 'datamodule-ui-unit-in-uses',
     'dataset-shared-by-unrelated-forms', 'dfm-component-unused', 'di-build-missing', 'di-captive-dependency',
     'di-duplicate-registration', 'di-impl-not-implementing', 'di-per-thread-in-task', 'di-registered-never-resolved',
-    'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'duplicate-interface-guid',
+    'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'doc-example-does-not-compile', 'duplicate-interface-guid',
     'form-no-ui-path', 'implicit-package-import', 'lock-order-inversion', 'main-thread-deadlock', 'member-could-be-private',
     'privileged-action-without-check', 'random-without-randomize', 'repeated-string-literal', 'sent-not-handled',
     'ui-call-in-console-or-service', 'ui-call-reachable-in-console-or-service', 'waitfor-synchronize-deadlock'];
@@ -802,7 +803,7 @@ begin
   Result.DefaultVal:= ADefault;
 end;
 
-class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@b26b -- REVIEWED 2026-12-01 INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit; REVIEWED 2026-12-15 v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule; REVIEWED 2026-12-20 v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: registry table grew with the 2.4 rules; still one declarative list, splitting would scatter the catalog
+class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@6e1f -- REVIEWED 2026-12-01 INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit; REVIEWED 2026-12-15 v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule; REVIEWED 2026-12-20 v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: registry table grew with the 2.4 rules; still one declarative list, splitting would scatter the catalog; REVIEWED 2026-12-26 DOCEX29: one row added
 var
   L: TList<TRuleInfo>;
   procedure B(const AId, ACat, ASev, ATitle: string; AEnabled: Boolean = True;  // dl:ok too-many-parameters@2c1c -- REVIEWED 2026-11-21 SLZ-S05: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -1184,6 +1185,7 @@ begin
       there is nothing a fix could write, since the whole point is that the
       meaning is not in the code (ruling D-3). }
     B('doc-param-no-description', 'documentation', 'warning', 'A <param> tag is present but has no description -- the parameter''s meaning is still undocumented'); { ON by default; NOT fixable (lane A5B, 2026-10-27): the finding asks for prose only a human can write -- a stub description would still read as empty to the rule. doc-drift's --fix refreshes the facts block of the same decl }
+    B('doc-example-does-not-compile', 'documentation', 'warning', 'An example in a doc comment that is marked checked="true" does not compile against the project', False); { 2.9 DOCEX29 }
 
     { --- metrics (CK class metrics; v0.78) --- }
     B('too-many-children', 'metrics', 'info', 'Class has too many direct subclasses (NOC)', True, [MkParam('threshold','int','10')]);

@@ -39,6 +39,7 @@ drag-lint explorer --project <App.dproj> --wiki <dir>
 * The folder must be new, empty, or an earlier wiki or site. Run the command again after you index the project: it writes only the files that changed.
 * The unit and class pages hold source links with full paths, so `--no-source-links` does not go with `--wiki`.
 * `--guides <dir>` adds the Markdown guides below that folder; the overview lists them. See [guides in the site](site#guides).
+* `--link <name>=<folder>[=<url>]` links the names of another project to its site or wiki, and `--rtl-help` links the units and types of the RTL, VCL and FireDAC to the online help. `--library-db <db>` names the library index that says which unit declares a name; `none` uses no library. These three need `--wiki`. See [links in the site](site#links-to-other-documentation).
 
 ## Opening it from RAD Studio
 

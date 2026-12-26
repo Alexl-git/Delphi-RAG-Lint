@@ -56,7 +56,7 @@ uses
   System.SysUtils, System.IOUtils, System.Math, DRagLint.Core.CliError, DRagLint.Index.Manifest, DRagLint.CLI.Common,
   DRagLint.CLI.HelpText, DRagLint.Explorer.Store, DRagLint.Explorer.Readme, DRagLint.Explorer.Overlay, DRagLint.Explorer.Share, DRagLint.Explorer.Areas, DRagLint.Explorer.Map,
   DRagLint.Explorer.Tour, DRagLint.Explorer.TourHtml, DRagLint.Explorer.Html, DRagLint.Explorer.Page,
-  DRagLint.Explorer.Wiki, DRagLint.Core.Model, DRagLint.Charts.Tools, DRagLint.Site.Generator, DRagLint.Site.Guides;  // dl:ok uses-global-census@b3f5 -- names of files, versions and limits that their own unit owns; nothing to move
+  DRagLint.Explorer.Wiki, DRagLint.Core.Model, DRagLint.Charts.Tools, DRagLint.Site.Generator, DRagLint.Site.Guides, DRagLint.Site.OtherSets, DRagLint.CLI.Site;  // dl:ok uses-global-census@6aaa -- names of files, versions and limits that their own unit owns; nothing to move
 
 const
   CVerb = 'explorer';
@@ -66,22 +66,25 @@ const
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
   CUsage = 'usage: drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] ' +
-    '[--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]';
+    '[--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]';
   BYTES_PER_MB = 1024 * 1024;
   LEAST_MB = 0.1;
 
 type
-  TExplorerFlag = (efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efJson, efNoSourceLinks, efWiki, efGuides, efHelp, efOutputEncoding);
+  TExplorerFlag = (efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efJson, efNoSourceLinks, efWiki, efGuides, efLink, efRtlHelp, efLibraryDb, efHelp, efOutputEncoding);
 
 const
   EXPLORER_FLAG_NAMES: array[TExplorerFlag] of string = ('--db', '--project', '--output', '--out', '--findings',
-    '--changes-since', '--json', '--no-source-links', '--wiki', '--guides', '--help', '--output-encoding');
-  EXPLORER_VALUE_FLAGS = [efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efWiki, efGuides, efOutputEncoding];
+    '--changes-since', '--json', '--no-source-links', '--wiki', '--guides', '--link', '--rtl-help', '--library-db', '--help', '--output-encoding');
+  EXPLORER_VALUE_FLAGS = [efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efWiki, efGuides, efLink, efLibraryDb, efOutputEncoding];
 
 type
   TExplorerArgs = record
     DbPath, Project, OutFile, Findings, ChangesSince, WikiDir, GuidesDir: string;
-    Json, NoSourceLinks, ShowHelp: Boolean;
+    Json, NoSourceLinks, ShowHelp, RtlHelp: Boolean;
+    Links: TArray<TSiteLinkSpec>;
+    { as given, see LinkLibraries }
+    LibraryDbs: TArray<string>;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -109,11 +112,32 @@ begin
   Result:= (pTok = '-h') or (pTok = '/?');
 end;
 
+{ '' or which options do not go together; reads the values of --link }
+function WrongTogether(var pArgs: TExplorerArgs; const pLinkValues: TArray<string>): string;
+begin
+  Result:= '';
+  if (pArgs.WikiDir <> '') and ((pArgs.OutFile <> '') or pArgs.Json or pArgs.NoSourceLinks) then
+    Result:= '--wiki goes without --output, --json and --no-source-links: its unit and class pages hold source links';
+  if (pArgs.GuidesDir <> '') and (pArgs.WikiDir = '') then
+    Result:= '--guides goes with --wiki: the guides become pages of its folder';
+  if (pArgs.WikiDir = '') and (pArgs.RtlHelp or (Length(pLinkValues) > 0) or (Length(pArgs.LibraryDbs) > 0)) then
+    Result:= '--link, --rtl-help and --library-db go with --wiki: its class pages hold the links';
+  for var LinkValue in pLinkValues do
+  begin
+    var Spec: TSiteLinkSpec;
+    if Result <> '' then
+      Break;
+    if ParseLinkSpec(LinkValue, Spec, Result) then
+      pArgs.Links:= pArgs.Links + [Spec];
+  end;
+end;
+
 function ParseExplorerArgs(out pArgs: TExplorerArgs; out pError, pBadFlag: string): Boolean;
 begin
   pArgs:= Default(TExplorerArgs);
   pError:= '';
   pBadFlag:= '';
+  var LinkValues: TArray<string>:= [];
   var I:= CFirstArg;
   while I <= ParamCount do
   begin
@@ -146,15 +170,15 @@ begin
       efNoSourceLinks: pArgs.NoSourceLinks:= True;
       efWiki: pArgs.WikiDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
       efGuides: pArgs.GuidesDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
+      efRtlHelp: pArgs.RtlHelp:= True;
+      efLibraryDb: pArgs.LibraryDbs:= pArgs.LibraryDbs + [if SameText(Value, NO_LIBRARY) then NO_LIBRARY else ExpandFileName(Value)];
+      efLink: LinkValues:= LinkValues + [Value]; { read below: without --wiki the reason is that one }
       efHelp: pArgs.ShowHelp:= True;
       efOutputEncoding: ; { consumed before the dispatch; the output is 7-bit text in any case }
     end;
     Inc(I);
   end;
-  if (pArgs.WikiDir <> '') and ((pArgs.OutFile <> '') or pArgs.Json or pArgs.NoSourceLinks) then
-    pError:= '--wiki goes without --output, --json and --no-source-links: its unit and class pages hold source links';
-  if (pArgs.GuidesDir <> '') and (pArgs.WikiDir = '') then
-    pError:= '--guides goes with --wiki: the guides become pages of its folder';
+  pError:= WrongTogether(pArgs, LinkValues);
   Result:= pError = '';
 end;
 
@@ -209,6 +233,15 @@ begin
   Opts.OutDir:= pArgs.WikiDir;
   Opts.GuidesDir:= pArgs.GuidesDir;
   Opts.EngineVersion:= DRAGLINT_VERSION;
+  Opts.Links:= pArgs.Links;
+  Opts.RtlHelp:= pArgs.RtlHelp;
+  { asked only when something may link outside }
+  if pArgs.RtlHelp or (Length(pArgs.Links) > 0) then
+  begin
+    var Why:= LinkLibraries(pArgs.Project, pArgs.LibraryDbs, pArgs.RtlHelp, Opts.LibraryDbs);
+    if Why <> '' then
+      Exit(Usage(Why));
+  end;
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
   except
@@ -222,6 +255,9 @@ begin
       var Res:= GenerateSite(Opts);
       Writeln(ErrOutput, Format('%s: %d pages (%d units, %d classes and interfaces, %d areas with overview and map) in %s', [CVerb,
         Res.Pages + Res.WikiPages, Res.UnitPages, Res.TypePages, Res.WikiPages, pArgs.WikiDir]));
+      if Res.MissedLinks > 0 then
+        Writeln(ErrOutput, Format('%s: %d names without a link: a used unit that may declare them is in no index (%s); --library-db names a library index',
+          [CVerb, Res.MissedLinks, string.Join(', ', Res.UnknownUnits)]));
       if pArgs.GuidesDir <> '' then
       begin
         for var P in Res.GuideProblems do
@@ -236,6 +272,8 @@ begin
   except
     on E: EExplorerNoUnits do
       Result:= Usage(E.Message + ': ' + pArgs.DbPath);
+    on E: ESiteLinks do
+      Result:= Usage(E.Message);
     on E: ESiteOutDir do
       Result:= Usage(E.Message);
     on E: ESiteGuides do

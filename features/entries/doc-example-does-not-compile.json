@@ -1,0 +1,75 @@
+{
+  "id": "doc-example-does-not-compile",
+  "title": "doc-example-does-not-compile: checked examples in doc comments",
+  "group": "documentation",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "Compiles the code examples in doc comments that are marked checked=\"true\" and reports those that no longer compile (rule OFF, warning)",
+  "intro": "Read this when your doc comments hold code examples that people copy. The compiler never reads a comment, so an example stays wrong after a rename until somebody tries it. Mark the block with checked=\"true\" and drag-lint compiles it against your project; an example that does not compile is reported on its line in the comment.",
+  "help": {
+    "what": "`drag-lint document --check-examples` and the lint rule `doc-example-does-not-compile` (OFF, severity warning) compile every `<code checked=\"true\">` block of a doc comment with the search paths and defines of the project. An example that does not compile is reported on its line with the message of the compiler. Nothing is run and no source file is changed.",
+    "when": "Use it after a rename or a changed signature, and before you publish the pages of `site`. It needs RAD Studio on the machine.",
+    "example": "```text\ndrag-lint document --check-examples --unit <unit>.pas --db <db>\n<unit>.pas:<line>:1  [warning] doc-example-does-not-compile: The checked example of 'Put' does not compile: E2003 Undeclared identifier: 'Add'\n```\n\nThe method got a new name; correct the example.",
+    "flags": "`--qname <name>`, `--unit <file.pas>` or `--project <x.dproj>` chooses the comments; `--platform <p>` another platform; `--json` prints the result as JSON. In `lint-all` name the rule: `--rule doc-example-does-not-compile`."
+  },
+  "wikiPage": "doc-examples",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "document",
+      "example": "drag-lint document --check-examples --unit <file.pas> --db <db>",
+      "usage": "drag-lint document --check-examples (--qname <name> | --unit <file.pas> | --project <p.dproj>) [--platform <p>] [--json] [--db PATH] - compile the <code checked=\"true\"> examples of the doc comments against the project; changes no file. Exit 0 = all compile, 1 = one does not or could not be checked, 2 = usage or no compiler",
+      "flags": [
+        {
+          "name": "--check-examples",
+          "summary": "compile the examples in doc comments that are marked checked=\"true\" instead of writing comments."
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "summary": "the platform to compile for; default: the active one of the project."
+        }
+      ]
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule doc-example-does-not-compile",
+      "usage": "drag-lint lint-all --db <db> [--project <x.dproj>] [--platform <p>] --rule doc-example-does-not-compile (documentation rule, OFF, warning: a <code checked=\"true\"> example in a doc comment does not compile against the project; needs a Delphi compiler)",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "summary": "the platform the examples are compiled for; default: the active one of the project."
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "summary": "the platform the examples are compiled for; default: the active one of the project."
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "requires": ["index", "compiler"],
+  "questions": [
+    {
+      "ask": "Do the code examples in my doc comments still compile?",
+      "command": "drag-lint document --check-examples --project <App.dproj>"
+    },
+    {
+      "ask": "How does my build stop when an example in a comment is stale?",
+      "command": "drag-lint lint-all --db <db> --rule doc-example-does-not-compile --fail-on warning"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-25",
+    "by": "ENGINE"
+  }
+}

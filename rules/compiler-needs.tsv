@@ -180,6 +180,7 @@ doc-deprecated-without-directive	14	silent
 doc-deprecated-without-directive	21	text	Add deprecated '<what to use instead>'	Add the directive deprecated
 doc-drift	0	any
 doc-engine-refresh	0	any
+doc-example-does-not-compile	0	any
 doc-malformed-summary	0	any
 doc-orphan-block	0	any
 doc-param-no-description	0	any

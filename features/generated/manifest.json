@@ -960,7 +960,7 @@
         "what": "`drag-lint index` parses Delphi sources and writes the index database that every query and lint verb reads. It takes a project (`--project`), a folder, every section of the manifest (`--all`) or the RAD Studio library paths, and a later run re-parses only the changed files.",
         "when": "Run it once for a new project, and again after editing or building, before you query or lint.",
         "example": "```text\ndrag-lint index --project <file.dproj> --db <file.sqlite>\ndrag-lint index --all\n```",
-        "flags": "--project indexes the compile closure of a .dproj; --db names the database; --all builds the manifest sections; --rebuild starts from an empty database; --recompile re-parses every file; --resolve-only re-derives call edges from the stored parses; --watch keeps indexing changes."
+        "flags": "--project indexes the compile closure of a .dproj; --db names the database; --all builds the manifest sections; --rebuild starts from an empty database; --recompile (the default) re-parses only files whose content changed; --resolve-only re-derives call edges from the stored parses; --watch keeps indexing changes."
       },
       "wikiPage": "index",
       "surfaces": [
@@ -1051,16 +1051,16 @@
             }
           ],
           "helpOrder": 1,
-          "help": ["  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.", "                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,", "                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the", "                               cross-DB rung runs last), so adding a library can never change an edge that already existed.", "                               Answers only when exactly ONE type and ONE member match; absence beats a guess.", "                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text", "                               records the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):", "                               index --all / index --project then open the platform library for the resolve pass only.", "                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...", "                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]", "                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;", "                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);", "                               an explicit --deep / --shallow re-parses a unit stored at the other depth ('Depth: re-parsed N file(s)').", "                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.", "                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.", "                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the", "                               Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /", "                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the", "                               .gitignore / .hgignore pattern files, which are honoured by default. A folder", "                               holding a .scanignore MARKER file (contents never read) is always pruned with", "                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY", "                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read", "                               from by default. --deep also records usage refs (--shallow is the default).", "  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               [--rule-cache-warm background|wait|off]   after a project index (also each project", "                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)", "                               in this run; background = in a DETACHED process, so the run returns at once (the", "                               warm recomputes the whole-project rules -- minutes on a large project); off = not at", "                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the", "                               index OPEN until it ends, so a script that deletes the index right after should keep", "                               wait; a newer background warm of the same index stops the older one.", "                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).", "                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`", "                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.", "  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)", "  drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)", "  drag-lint index --all [--config <path>] [--only <Sec1,Sec2>] [--platform win32|win64] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--dry-run [--json]] [--jobs <n>] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--target-compiler <ver|auto>]", "                               --wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed, or an index run of it did not finish), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.", "                               SCAN TYPE is DECLARED BY THE TARGET, not by a flag. --project <.dproj|.dpr|.dpk>", "                               (or a .dpr/.dproj manifest include) indexes the COMPILE CLOSURE: the project", "                               members, the project-local units they transitively use, each one's sibling", "                               .dfm, its {$I} includes, and the project file -- and NOTHING else. A loose", "                               .pas nobody references, and anything on a Delphi Library/Browsing path, stay", "                               OUT. A FOLDER target indexes the whole tree instead.", "                               The scope (closure files, or library folders) is printed CAPPED at 20", "                               entries plus the count; --dry-run lists every entry and indexes nothing.", "                               MODE is CHOSEN PER RUN. [--recompile] (DEFAULT) updates the index in place;", "                               [--rebuild] first empties it of source, then walks. It deletes ROWS, not the", "                               .sqlite: schema, migrations and settings survive and no open handle is", "                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH", "                               apply to index --all: each manifest section honours the mode it was given.", "                               Sections that share one database: --rebuild clears it once, they run one after another", "                               and never evict each other's files. --only with some of them and --rebuild is refused", "                               (exit 2, nothing written); the message names the others and the command for all. The", "                               database reads as an unfinished rebuild until every section on it has succeeded.", "                               [--force-reparse]: re-parse every walked file even when", "                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that", "                               extracts something new -- see INBOX 2.3.", "                               EVERY walk SWEEPS, and both halves delete symbols/refs/uses/docs with the", "                               file: PRUNE drops indexed files that left the DISK; EVICTION drops files that", "                               STILL EXIST and left the SCOPE -- a unit dropped from the .dproj, a copy under", "                               an ignored folder, a tree a new [--exclude] now covers. Rows that outlive", "                               their scope make every reference-derived answer (find-callers,", "                               unused-public-symbol, doc facts) wrong. Bounded to the roots THIS run walked,", "                               so indexing one project never purges another's rows from a shared DB, and", "                               reported only when there is something to report. [--prune] forces the sweep", "                               for a single-FILE walk, which does not sweep by default. [--no-prune] is the", "                               one \"delete nothing\" switch, and it is a DRY LOOK: both sweeps are still", "                               COMPUTED and REPORTED as \"would remove\" (count + a capped sample of paths),", "                               nothing is deleted. Take it before a big run. Applies to index --all too.", "                               A MALFORMED MANIFEST REFUSES the write (exit 2) -- beside the exe, a local", "                               .drag-lint.json, or --config -- naming the file, the key path and both types", "                               (\"indexes: expected object, got array\"). Read verbs only warn.", "                               A POSITIONAL .dpr/.dproj/.dpk beats the \"project\" key of the defaults file (one stderr note names the override); an explicit --project beats both.", "                               --use-ignore is the default and is accepted so older scripts still parse; --dir <path> is the same as the positional <path>.", "                               EXIT 1 when any file FAILED to store (an ERROR line on stderr names it and the file keeps its old rows) and, for index --all, when any section failed."]
+          "help": ["  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.", "                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,", "                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the", "                               cross-DB rung runs last), so adding a library can never change an edge that already existed.", "                               Answers only when exactly ONE type and ONE member match; absence beats a guess.", "                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text", "                               records the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):", "                               index --all / index --project then open the platform library for the resolve pass only.", "                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...", "                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]", "                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;", "                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);", "                               an explicit --deep / --shallow re-parses a unit stored at the other depth ('Depth: re-parsed N file(s)').", "                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.", "                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.", "                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the", "                               Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /", "                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the", "                               .gitignore / .hgignore pattern files, which are honoured by default. A folder", "                               holding a .scanignore MARKER file (contents never read) is always pruned with", "                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY", "                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read", "                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.", "  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               [--rule-cache-warm background|wait|off]   after a project index (also each project", "                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)", "                               in this run; background = in a DETACHED process, so the run returns at once (the", "                               warm recomputes the whole-project rules -- minutes on a large project); off = not at", "                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the", "                               index OPEN until it ends, so a script that deletes the index right after should keep", "                               wait; a newer background warm of the same index stops the older one.", "                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).", "                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`", "                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.", "  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)", "  drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)", "  drag-lint index --all [--config <path>] [--only <Sec1,Sec2>] [--platform win32|win64] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--dry-run [--json]] [--jobs <n>] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--target-compiler <ver|auto>]", "                               --wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed, or an index run of it did not finish), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.", "                               SCAN TYPE is DECLARED BY THE TARGET, not by a flag. --project <.dproj|.dpr|.dpk>", "                               (or a .dpr/.dproj manifest include) indexes the COMPILE CLOSURE: the project", "                               members, the project-local units they transitively use, each one's sibling", "                               .dfm, its {$I} includes, and the project file -- and NOTHING else. A loose", "                               .pas nobody references, and anything on a Delphi Library/Browsing path, stay", "                               OUT. A FOLDER target indexes the whole tree instead.", "                               The scope (closure files, or library folders) is printed CAPPED at 20", "                               entries plus the count; --dry-run lists every entry and indexes nothing.", "                               MODE is CHOSEN PER RUN. [--recompile] (DEFAULT) updates the index in place;", "                               [--rebuild] first empties it of source, then walks. It deletes ROWS, not the", "                               .sqlite: schema, migrations and settings survive and no open handle is", "                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH", "                               apply to index --all: each manifest section honours the mode it was given.", "                               Sections that share one database: --rebuild clears it once, they run one after another", "                               and never evict each other's files. --only with some of them and --rebuild is refused", "                               (exit 2, nothing written); the message names the others and the command for all. The", "                               database reads as an unfinished rebuild until every section on it has succeeded.", "                               [--force-reparse]: re-parse every walked file even when", "                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that", "                               extracts something new -- see INBOX 2.3.", "                               EVERY walk SWEEPS, and both halves delete symbols/refs/uses/docs with the", "                               file: PRUNE drops indexed files that left the DISK; EVICTION drops files that", "                               STILL EXIST and left the SCOPE -- a unit dropped from the .dproj, a copy under", "                               an ignored folder, a tree a new [--exclude] now covers. Rows that outlive", "                               their scope make every reference-derived answer (find-callers,", "                               unused-public-symbol, doc facts) wrong. Bounded to the roots THIS run walked,", "                               so indexing one project never purges another's rows from a shared DB, and", "                               reported only when there is something to report. [--prune] forces the sweep", "                               for a single-FILE walk, which does not sweep by default. [--no-prune] is the", "                               one \"delete nothing\" switch, and it is a DRY LOOK: both sweeps are still", "                               COMPUTED and REPORTED as \"would remove\" (count + a capped sample of paths),", "                               nothing is deleted. Take it before a big run. Applies to index --all too.", "                               A MALFORMED MANIFEST REFUSES the write (exit 2) -- beside the exe, a local", "                               .drag-lint.json, or --config -- naming the file, the key path and both types", "                               (\"indexes: expected object, got array\"). Read verbs only warn.", "                               A POSITIONAL .dpr/.dproj/.dpk beats the \"project\" key of the defaults file (one stderr note names the override); an explicit --project beats both.", "                               --use-ignore is the default and is accepted so older scripts still parse; --dir <path> is the same as the positional <path>.", "                               EXIT 1 when any file FAILED to store (an ERROR line on stderr names it and the file keeps its old rows) and, for index --all, when any section failed."]
         }
       ],
       "audience": "both",
       "pitfalls": ["Do not index a folder into a project database: it widens the database. Use `--project`.", "An index of a project is only as complete as its .dproj / .dpr file list."],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.5.0",
-        "surfaceHash": "5ad93b4947c5206b9ba19c2f673ab615a3165b6a60ae2833f311d08902e45431"
+        "build": "2.8.0",
+        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
       }
     },
     {
@@ -1709,7 +1709,7 @@
         "what": "The IDE command drag-lint > Index & Maintenance > Rebuild Index for This Project runs `drag-lint index --project <file.dproj>` for the active project. It walks the .dproj compile closure and (re)builds the index, which hover, Find Usages, completion and lint read.",
         "when": "Use it after you add or move units, change the search path, or when hover, Find Usages or lint results feel stale. On the command line, run the same verb yourself, for example in a build script.",
         "example": "```text\ndrag-lint index --project src\\cli\\drag-lint.dproj --db src\\cli\\_D-RAG\\drag-lint.sqlite --dry-run\nProject: ...\\src\\cli\\drag-lint.dproj\nCompile closure: 879 file(s):\n  ...\\src\\cli\\DRagLint.CLI.HeapMM.pas\n--dry-run: NOT indexing. Re-run without --dry-run to index.\n```\n\nshows what would be walked without writing; leave `--dry-run` out to index. In the IDE, choose drag-lint > Index & Maintenance > Rebuild Index for This Project: it clears the project's index and re-parses the whole compile closure, so watch the status strip.",
-        "flags": "`--project <file.dproj>` names the project; `--db` the index file; `--recompile` re-parses everything, `--rebuild` starts the database from scratch; `--dry-run` previews; `--wait-library <min>` and `--require-library` wait for or insist on the platform library; `--stall-exit-min <min>` ends a run that stops making progress; `--watch [--interval N]` keeps indexing as files change; `--target-compiler <ver|auto>` parses for an older Delphi."
+        "flags": "`--project <file.dproj>` names the project; `--db` the index file; `--recompile` (the default) re-parses only files whose content changed, `--rebuild` starts the database from scratch; `--dry-run` previews; `--wait-library <min>` and `--require-library` wait for or insist on the platform library; `--stall-exit-min <min>` ends a run that stops making progress; `--watch [--interval N]` keeps indexing as files change; `--target-compiler <ver|auto>` parses for an older Delphi."
       },
       "wikiPage": "Rebuild-Index-for-This-Project",
       "surfaces": [
@@ -1780,10 +1780,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "f671fd77268009eb61fe3e4d3f9d5234d19f266fcec79e8e06fe07b6d4d963da"
+        "build": "2.8.0",
+        "surfaceHash": "30394b647aca83d08be881e77371bb6245139804161dc8bd072cf94d8c08d6f8"
       }
     },
     {
@@ -19037,7 +19037,7 @@
         "what": "The Rescan this unit command (on the right-click menu of the Show Structure window, opened from the drag-lint menu) re-indexes the active project incrementally, as `drag-lint index --project <file.dproj>` does, and re-lints the current unit when the index run lands, so the Diagnostics panel drops findings that you already fixed. It runs in the background and the status strip shows it.",
         "when": "Use it when the Diagnostics panel still shows a finding you have already fixed. Rules such as unused-unit-in-uses read the project index, and a save is not an edit of the index, so the finding stays until the project is re-indexed.",
         "example": "Fix the unused unit in the uses clause, save, then open drag-lint > Show Structure, right-click in its tree and choose Rescan this unit. The status strip shows the reindex; when it ends the unit is linted again and the finding disappears. On the command line the index step alone is `drag-lint index --project src\\cli\\drag-lint.dproj --db src\\cli\\_D-RAG\\drag-lint.sqlite`.",
-        "flags": "The reindex part takes the flags of `index`: `--project <file.dproj>`, `--db <file.sqlite>`, `--dry-run` to preview, `--recompile` or `--rebuild` to re-parse more than the changed files, and `--watch [--interval N]` to keep indexing as files change."
+        "flags": "The reindex part takes the flags of `index`: `--project <file.dproj>`, `--db <file.sqlite>`, `--dry-run` to preview, `--rebuild` to parse every file again (`--recompile`, the default, reads only changed files), and `--watch [--interval N]` to keep indexing as files change."
       },
       "wikiPage": "Rescan-this-unit",
       "surfaces": [
@@ -19087,10 +19087,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "1bec862a4c9b43e92189ddf1336e793967882940296364bc9e17570da5cf4382"
+        "build": "2.8.0",
+        "surfaceHash": "0bb19ab8e4aef96767591d1fdeb026a9ff309a8689556a56215d250bc759b3dd"
       }
     },
     {
@@ -24033,6 +24033,81 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+      }
+    },
+    {
+      "id": "doc-example-does-not-compile",
+      "title": "doc-example-does-not-compile: checked examples in doc comments",
+      "group": "documentation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.9.0",
+      "summary": "Compiles the code examples in doc comments that are marked checked=\"true\" and reports those that no longer compile (rule OFF, warning)",
+      "intro": "Read this when your doc comments hold code examples that people copy. The compiler never reads a comment, so an example stays wrong after a rename until somebody tries it. Mark the block with checked=\"true\" and drag-lint compiles it against your project; an example that does not compile is reported on its line in the comment.",
+      "help": {
+        "what": "`drag-lint document --check-examples` and the lint rule `doc-example-does-not-compile` (OFF, severity warning) compile every `<code checked=\"true\">` block of a doc comment with the search paths and defines of the project. An example that does not compile is reported on its line with the message of the compiler. Nothing is run and no source file is changed.",
+        "when": "Use it after a rename or a changed signature, and before you publish the pages of `site`. It needs RAD Studio on the machine.",
+        "example": "```text\ndrag-lint document --check-examples --unit <unit>.pas --db <db>\n<unit>.pas:<line>:1  [warning] doc-example-does-not-compile: The checked example of 'Put' does not compile: E2003 Undeclared identifier: 'Add'\n```\n\nThe method got a new name; correct the example.",
+        "flags": "`--qname <name>`, `--unit <file.pas>` or `--project <x.dproj>` chooses the comments; `--platform <p>` another platform; `--json` prints the result as JSON. In `lint-all` name the rule: `--rule doc-example-does-not-compile`."
+      },
+      "wikiPage": "doc-examples",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "document",
+          "example": "drag-lint document --check-examples --unit <file.pas> --db <db>",
+          "usage": "drag-lint document --check-examples (--qname <name> | --unit <file.pas> | --project <p.dproj>) [--platform <p>] [--json] [--db PATH] - compile the <code checked=\"true\"> examples of the doc comments against the project; changes no file. Exit 0 = all compile, 1 = one does not or could not be checked, 2 = usage or no compiler",
+          "flags": [
+            {
+              "name": "--check-examples",
+              "summary": "compile the examples in doc comments that are marked checked=\"true\" instead of writing comments."
+            },
+            {
+              "name": "--platform",
+              "arg": "<p>",
+              "summary": "the platform to compile for; default: the active one of the project."
+            }
+          ]
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule doc-example-does-not-compile",
+          "usage": "drag-lint lint-all --db <db> [--project <x.dproj>] [--platform <p>] --rule doc-example-does-not-compile (documentation rule, OFF, warning: a <code checked=\"true\"> example in a doc comment does not compile against the project; needs a Delphi compiler)",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--platform",
+              "arg": "<p>",
+              "summary": "the platform the examples are compiled for; default: the active one of the project."
+            },
+            {
+              "name": "--platform",
+              "arg": "<p>",
+              "summary": "the platform the examples are compiled for; default: the active one of the project."
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "requires": ["index", "compiler"],
+      "questions": [
+        {
+          "ask": "Do the code examples in my doc comments still compile?",
+          "command": "drag-lint document --check-examples --project <App.dproj>"
+        },
+        {
+          "ask": "How does my build stop when an example in a comment is stale?",
+          "command": "drag-lint lint-all --db <db> --rule doc-example-does-not-compile --fail-on warning"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-25",
+        "by": "ENGINE"
       }
     },
     {
@@ -32513,7 +32588,7 @@
         "what": "`drag-lint explorer --db <project.sqlite>` (or the IDE command drag-lint > Generate & Export > Project Explorer...) writes one offline HTML page from the index: the units of the project grouped into areas, their classes and routines with the calls between them, and a link to each source file. The map can be coloured by size, complexity, lint findings, test coverage, changes or community.",
         "when": "Use it when a project is new to you and you want a map before reading code, or when you need a page to hand to someone with no tools. It needs no server, no network and no Graphviz, and the same index gives the same bytes.",
         "example": "```text\ndrag-lint explorer --db _D-RAG\\drag-lint.sqlite --output orders-explorer.html\nexplorer: 906 units, 67 areas, 13 tour steps, 1.7 MB\n```\n\nRun on the DL source (2.3.0): writes the HTML; open it in a browser. `--findings <lint.json>` colours the map by findings and `--wiki <dir>` writes linked pages (overview, areas, units, classes) instead; both are on the verb line in --help and were not run here.",
-        "flags": "--db or --project `<x.dproj>` picks the index; --output `<file.html>` names the page; --findings `<lint.json>` feeds the findings colouring; --changes-since `<rev|YYYY-MM-DD>` feeds the changes colouring; --wiki `<dir>` writes a folder of linked pages; --no-source-links drops the file links; --json prints the model as JSON."
+        "flags": "--db or --project `<x.dproj>` picks the index; --output `<file.html>` names the page; --findings `<lint.json>` feeds the findings colouring; --changes-since `<rev|YYYY-MM-DD>` feeds the changes colouring; --wiki `<dir>` writes a folder of linked pages (--link and --rtl-help add links to other projects and to the RTL help); --no-source-links drops the file links; --json prints the model as JSON."
       },
       "wikiPage": "explorer",
       "surfaces": [
@@ -32525,7 +32600,7 @@
         {
           "type": "cli",
           "verb": "explorer",
-          "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]",
+          "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]",
           "flags": [
             {
               "name": "--db",
@@ -32568,10 +32643,24 @@
               "name": "--guides",
               "arg": "<dir>",
               "summary": "with --wiki: also make a page of every Markdown file below this folder, linked both ways with the reference."
+            },
+            {
+              "name": "--link",
+              "arg": "<name>=<folder>[=<url>]",
+              "summary": "with --wiki: link the names of another project to its site or wiki in this folder; repeat it for more."
+            },
+            {
+              "name": "--rtl-help",
+              "summary": "with --wiki: link the units and types of the RTL, VCL and FireDAC to the online help of Embarcadero."
+            },
+            {
+              "name": "--library-db",
+              "arg": "<db>|none",
+              "summary": "with --wiki: the library index that says which unit declares a name; default: the one of the manifest."
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]", "                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.", "                               Own code only: the units the project file names and those below their folders; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --findings colours the map by the findings of a lint-all --json document, --changes-since by the commits", "                               since a revision or day. Coverage that import-coverage stored beside the index is used without a flag.", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,", "                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder", "                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.", "                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.", "                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.", "                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,", "                               or an index without own units (nothing is written); 3 = unknown flag."]
+          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]", "                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.", "                               Own code only: the units the project file names and those below their folders; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --findings colours the map by the findings of a lint-all --json document, --changes-since by the commits", "                               since a revision or day. Coverage that import-coverage stored beside the index is used without a flag.", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,", "                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder", "                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.", "                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.", "                               --link, --rtl-help and --library-db link the names of other projects and of the RTL, as in `site`; only with --wiki.", "                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.", "                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,", "                               or an index without own units (nothing is written); 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -32591,10 +32680,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "8c97099f3bfaf2e370ab647358da7a4e7249849c6b20e7b3db97defa6f6b7856"
+        "build": "2.8.0",
+        "surfaceHash": "1c5385ccc5eccfe4fc075af54c1bfb9e11c8632be72831b80c53924ae874dec7"
       }
     },
     {
@@ -48630,6 +48719,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "doc-engine-refresh"
+      },
+      {
+        "id": "rule.doc-example-does-not-compile",
+        "title": "doc-example-does-not-compile",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An example in a doc comment that is marked checked=\"true\" does not compile against the project (documentation, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule doc-example-does-not-compile"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "doc-example-does-not-compile"
       },
       {
         "id": "rule.doc-malformed-summary",

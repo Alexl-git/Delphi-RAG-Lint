@@ -176,6 +176,7 @@
   "doc-deprecated-without-directive": {"type": "maintainability"},
   "doc-drift": {"type": "maintainability"},
   "doc-engine-refresh": {"type": "maintainability"},
+  "doc-example-does-not-compile": {"type": "maintainability"},
   "doc-malformed-summary": {"type": "reliability"},
   "doc-orphan-block": {"type": "maintainability"},
   "doc-param-no-description": {"type": "maintainability"},

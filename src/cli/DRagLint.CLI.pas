@@ -1804,6 +1804,7 @@ begin
     end
     else if A = '--since' then Result.DocSince:= True
     else if A = '--migrate-pure' then Result.DocMigratePure:= True
+    else if A = '--check-examples' then Result.DocCheckExamples:= True
     { 1.52 FRAME F2: flags of check-init, repo, explain and rules disable / enable (verbs in their own units) }
     else if (A = '--scope') and (Result.Command = 'rules') and (i < ParamCount) then
     begin
