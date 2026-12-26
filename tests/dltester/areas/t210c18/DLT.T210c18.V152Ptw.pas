@@ -1,6 +1,6 @@
 unit DLT.T210c18.V152Ptw;
 
-/// <summary>Twin of run_v152_PTW.ps1: parameter-type-too-wide ships ON with an autofix. Fixture tests\lint\parameter-type-too-wide.project copied to a scratch folder and indexed into app\_D-RAG\PtwDemo.sqlite (a project anchor; library code lib\ lies outside its roots). A1 lint-all --rule: exactly the FIRE lines, one check per SILENT twin; A2 the same through lint-project; A3 an unanchored copy of the index reports PtwLib (positive control); A4 / A5 the rule is ON by default; A6 / A7 the rules --json row and the severity; B1..B6 the fix (line fix with --compile-gate, only that finding, an independent msbuild, reindex, a fix on a SILENT line writes nothing, fix-all).</summary>
+/// <summary>Twin of run_v152_PTW.ps1: parameter-type-too-wide, OFF by default since 2.8, with an autofix. Fixture tests\lint\parameter-type-too-wide.project copied to a scratch folder and indexed into app\_D-RAG\PtwDemo.sqlite (a project anchor; library code lib\ lies outside its roots). A1 lint-all --rule: exactly the FIRE lines, one check per SILENT twin; A2 the same through lint-project; A3 an unanchored copy of the index reports PtwLib (positive control); A4 / A5 the rule is ON by default; A6 / A7 the rules --json row and the severity; B1..B6 the fix (line fix with --compile-gate, only that finding, an independent msbuild, reindex, a fix on a SILENT line writes nothing, fix-all).</summary>
 /// <remarks>ENGDCC: the engine compiles (--rsvars) through TT4eDcc.GatedRun; the independent msbuild runs through TT4e9.GatedBat. Every case is a scratch copy. Without rsvars.bat the B checks pass with a SKIP detail where the runner printed [SKIP]. 43 checks -> 43 tests. Category t210c18.</remarks>
 
 interface
@@ -71,10 +71,10 @@ const
     'A2 lint-project silent: routine-as-value twin PtwUse.pas:47',
     'A2 lint-project silent: outside-roots twin PtwLib.pas:12',
     'A3 control: an ad-hoc (unanchored) index reports PtwLib',
-    'A4 plain lint-all: ON by default',
-    'A5 plain lint-project: ON by default',
+    'A4 plain lint-all: OFF by default, --enable finds all',
+    'A5 plain lint-project: OFF by default, --enable finds all',
     'A6 rules --json has the row',
-    'A6 default ON',
+    'A6 default OFF',
     'A6 severity warning',
     'A6 fixable',
     'A7 findings are warnings',
@@ -244,11 +244,18 @@ begin
       TFile.Copy(Db, Adhoc);
       var Un: TArray<string>:= RuleHits(Fx, 'lint-all', Adhoc, ['--rule', RULE]);
       Ck(Contains(Un, 'PtwLib.pas:12'), 'got [' + Join(Un) + ']');
-      // A4 / A5: default ON
-      var OnAll: TArray<string>:= RuleHits(Fx, 'lint-all', Db, []);
-      Ck(Join(OnAll) = Want, 'got [' + Join(OnAll) + ']');
-      var OnPrj: TArray<string>:= RuleHits(Fx, 'lint-project', Db, []);
-      Ck(Join(OnPrj) = Want, 'got [' + Join(OnPrj) + ']');
+      // A4 / A5: OFF by default since 2.8; --enable gives the full list
+      for var Verb: string in ['lint-all', 'lint-project'] do
+      begin
+        TDLProcess.PlainDefaults:= True;  { the subject is a run without --enable }
+        try
+          var Plain: TArray<string>:= RuleHits(Fx, Verb, Db, []);
+          var Named: TArray<string>:= RuleHits(Fx, Verb, Db, ['--enable', RULE]);
+          Ck((Plain = nil) and (Join(Named) = Want), 'plain [' + Join(Plain) + '] enabled [' + Join(Named) + ']');
+        finally
+          TDLProcess.PlainDefaults:= False;
+        end;
+      end;
       // A6: catalog row
       Fx.OutOnly:= True;
       var Rj: TC4Res:= Fx.Run(['rules', '--json']);
@@ -266,7 +273,7 @@ begin
             Break;
           end;
       Ck(Row <> nil, '');
-      Ck((Row <> nil) and (C4IsTrue(Row, 'default_enabled') or C4IsTrue(Row, 'enabled')), '');
+      Ck((Row <> nil) and not C4IsTrue(Row, 'default_enabled') and not C4IsTrue(Row, 'enabled'), '');
       Ck((Row <> nil) and (C4Str(Row, 'default_severity') = 'warning'), '');
       Ck((Row <> nil) and C4IsTrue(Row, 'fixable'), '');
       var Sev: string:= Severities(Fx, Db);

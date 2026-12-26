@@ -24,6 +24,7 @@ TDLTV280Prec28BStoredFlowTest.OverlayKeepsTheFieldAsOrigin
 	.a dynamic array given as a pointer
 	.a field named like the property
 	.a finally reached two ways
+	.a helper hides the method
 	.a menu
 	.a procedure given as an argument
 	.a record and an enum of one name
@@ -65,6 +66,7 @@ TDLTV280Prec28BStoredFlowTest.OverlayKeepsTheFieldAsOrigin
 	.draw: uGenerated.pas
 	.draw: uNewInWith.pas
 	.draw: uNullType.pas
+	.draw: uOwnNames.pas
 	.draw: uParserEvent.pas
 	.draw: uPipeStage.pas
 	.draw: uShownLines.pas
