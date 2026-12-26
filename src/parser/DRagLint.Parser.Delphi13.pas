@@ -2261,7 +2261,7 @@ begin
   begin
     var C: TTSNode:= AHelperNode.NamedChild(i);
     if C.NodeType = 'kFor' then Break;
-    if C.NodeType = 'typeref' then Result:= Result + Trim(NodeText(C, ASource)) + ', ';
+    if C.NodeType = 'typeref' then Result:= Result + Trim(NodeText(C, ASource)) + ', ';  // dl:ok concat-in-loop@f62e -- REVIEWED 2026-12-26 W33: the names of one heritage list
   end;
   var Target: string:= HelperTargetOf(AHelperNode, ASource);
   Result:= if Target = '' then '' else Result + Target;

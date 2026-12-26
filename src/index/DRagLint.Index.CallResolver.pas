@@ -10087,7 +10087,7 @@ begin
   end;
 end;
 
-function TCallResolver.EnclosingClassChainDeclares(AEnclosingSymbolId: Int64;  // dl:ok too-many-exit-points@90a3 -- REVIEWED 2026-12-23 SELFLZ25: all seven exits ARE the guard clauses the rule's own remedy asks for. Three end the climb (no symbol, no parent, no owning type) and four are independent shadow hits -- member, own const/var/method, ancestor const/var/method. Routing them through one exit needs a result variable plus a found flag, which is precisely what makes a decline path unreadable in a routine whose whole job is to decline.
+function TCallResolver.EnclosingClassChainDeclares(AEnclosingSymbolId: Int64;  // dl:ok too-many-exit-points@39d1 -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-23 SELFLZ25: all seven exits ARE the guard clauses the rule's own remedy asks for. Three end the climb (no symbol, no parent, no owning type) and four are independent shadow hits -- member, own const/var/method, ancestor const/var/method. Routing them through one exit needs a result variable plus a found flag, which is precisely what makes a decline path unreadable in a routine whose whole job is to decline.
   const AName: string; out AClassId: Int64): Boolean;
 var
   Kinds  : TSymbolKindSet;
@@ -10274,7 +10274,7 @@ begin
   end;
 end;
 
-function TCallResolver.ResolveEnumValueRead(const ARef: TReference; out AReason: string): Int64;  // dl:ok too-many-exit-points@f25d -- REVIEWED 2026-11-16 (re-stamped after 1.51.1 RES; E14 added the scoped exit; first reviewed 2026-09-23): each exit is a DISTINCT outcome the caller and the counters must tell apart -- not a candidate name, a with member (1.8.0, R7), scoped (E14), not visible, ambiguous, shadowed (a/b), shadowed (c), bound. Every one sets AReason and increments its own counter before leaving; merging them behind a single exit would put six reasons through one assignment and is exactly how a decline becomes unauditable.
+function TCallResolver.ResolveEnumValueRead(const ARef: TReference; out AReason: string): Int64;  // dl:ok too-many-exit-points@0acc -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-11-16 (re-stamped after 1.51.1 RES; E14 added the scoped exit; first reviewed 2026-09-23): each exit is a DISTINCT outcome the caller and the counters must tell apart -- not a candidate name, a with member (1.8.0, R7), scoped (E14), not visible, ambiguous, shadowed (a/b), shadowed (c), bound. Every one sets AReason and increments its own counter before leaving; merging them behind a single exit would put six reasons through one assignment and is exactly how a decline becomes unauditable.
 
   { R1: a value declared in AFileId / ASection is visible from ARef's file when
     it is the SAME file (both sections of one's own unit are in scope), or it is
@@ -12130,7 +12130,7 @@ begin
   Result:= (AMatches.Count > 0) and (SymbolById(ATypeId).Kind <> skInterface) and (SymbolById(AMatches[0].ParentId).Kind = skInterface);
 end;
 
-function TCallResolver.LookupMethodAtSite(ATypeId: Int64; const ACallRef: TReference; AArgCount: Integer;
+function TCallResolver.LookupMethodAtSite(ATypeId: Int64; const ACallRef: TReference; AArgCount: Integer;  // dl:ok too-many-parameters@22b1 -- REVIEWED 2026-12-26 W33: the site, its arguments and two results, as LookupMethodOnType has them
   AArgsKnown, AInside: Boolean; const AReceiver: string; out AConfidence: string; out AOutcome: TSiteLookup): Int64;
 begin
   Result     := 0;
@@ -12389,7 +12389,7 @@ begin
   var Ent: TWithEntity:= AStmts[AStmt].Entities[AEnt];
   var Target: string:= if Ent.HeadKind = whName then Ent.Head else '';
   if Target <> '' then
-    for var Step: string in Ent.Steps do Target:= Target + '.' + Step;
+    for var Step: string in Ent.Steps do Target:= Target + '.' + Step;  // dl:ok concat-in-loop@67aa -- REVIEWED 2026-12-26 W33: the few steps of one with target
   { asked at the target itself, which is outside the statement's own scope }
   var AtTarget: TReference:= ARef;
   AtTarget.StartLine:= Ent.Line;
@@ -15956,7 +15956,7 @@ begin
   Result:= ScopeWriteTarget(AScope, AName, AFileId, ALine, ACol, AReason, Pending);
 end;
 
-function TCallResolver.ScopeWriteTarget(const AScope: TWriteScope; const AName: string;  // dl:ok too-many-exit-points@cb80 -- REVIEWED 2026-12-05 (1.67 EXT-CATCH UBA-1): six exits, one per scope rung that answers or declines (value, ambiguous, routine, own-name, class member, class routine) -- the same six the routine had before the pending-level skip; a single exit would need a flag per rung
+function TCallResolver.ScopeWriteTarget(const AScope: TWriteScope; const AName: string;  // dl:ok too-many-exit-points@a789 -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-05 (1.67 EXT-CATCH UBA-1): six exits, one per scope rung that answers or declines (value, ambiguous, routine, own-name, class member, class routine) -- the same six the routine had before the pending-level skip; a single exit would need a flag per rung
   AFileId: Int64; ALine, ACol: Integer; out AReason: string; out APendingLevels: TArray<Int64>): Int64;
 var
   Kids   : TList<TSymbol>;

@@ -2554,7 +2554,7 @@ begin
     var Element: string:= '';
     if Text.StartsWith(CTArray) and Text.EndsWith('>') then Element:= Copy(Text, Length(CTArray) + 1, Length(Text) - Length(CTArray) - 1)
     else if Text.StartsWith('array') then Element:= Copy(Text, Pos(' of ', Text) + Length(' of '), MaxInt);
-    if Element <> '' then Exit(TRegEx.IsMatch(Meaning(Trim(Element)), '^function\s*(\(\s*\))?\s*:'));
+    if Element <> '' then Exit(TRegEx.IsMatch(Meaning(Trim(Element)), '^function\s*(\(\s*\))?\s*:'));  // dl:ok regex-created-in-loop@6d67 -- REVIEWED 2026-12-26 W33: the match leaves the loop, it runs once
     var Next: string:= Meaning(Text);
     if Next = Text then Exit;
     Text:= Next;

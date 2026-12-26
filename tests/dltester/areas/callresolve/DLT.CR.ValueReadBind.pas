@@ -45,7 +45,6 @@ type
     [TestCase('R-PARAM', 'R-PARAM,AErr,uValUse.TVal.Run.AErr')]
     [TestCase('R-UNIT-CONST', 'R-UNIT-CONST,CHECK_OK,uValUse.CHECK_OK')]
     [TestCase('R-USED-UNIT', 'R-USED-UNIT,GShared,uValLib.GShared')]
-    [TestCase('NEG-AMBIGUOUS', 'NEG-AMBIGUOUS,GClash,uValLib2.GClash')] { 2.9: two used units declare it, the one named last wins }
     [TestCase('R-SHADOW-LOCAL', 'R-SHADOW-LOCAL,GOwn,uValUse.TVal.Run.GOwn')]
     [TestCase('R-OUTER-LOCAL', 'R-OUTER-LOCAL,L,uValUse.TVal.Run.L')]
     [TestCase('NEG-MIDLINE-CONST', 'NEG-MIDLINE-CONST,CHECK_OK,uValUse.TVal.Calc2.CHECK_OK')] { 1.71: an inline const has a row; never the unit's CHECK_OK }
@@ -54,6 +53,7 @@ type
     /// <param name="pMarker">Fixture marker.</param>
     /// <param name="pName">Read name.</param>
     [Test]
+    [TestCase('NEG-AMBIGUOUS', 'NEG-AMBIGUOUS,GClash')] { 2.9: uUnknown, used last and not indexed, may declare it too }
     [TestCase('NEG-NOT-FOUND', 'NEG-NOT-FOUND,GMissing')]
     [TestCase('NEG-WITH', 'NEG-WITH,L')]
     [TestCase('NEG-RESULT', 'NEG-RESULT,Result')]

@@ -27591,7 +27591,7 @@ begin
       begin
         DelFile.AsLargeInt  := Q.Fields[0].AsLargeInt;
         DelOrdinal.AsInteger:= Q.Fields[1].AsInteger;
-        Del.ExecSQL;
+        Del.ExecSQL;  // dl:ok query-in-loop@110e -- REVIEWED 2026-12-26 W33: a handful of rows is deleted, each decided by the resolver in memory
         Inc(Result, Del.RowsAffected);
       end;
       Q.Next;
