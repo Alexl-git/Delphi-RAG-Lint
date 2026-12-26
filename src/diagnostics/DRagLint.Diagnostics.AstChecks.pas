@@ -7180,7 +7180,7 @@ var
       a constructor call, or a unit-level function with ONE indexed declaration. Anything else is not worth a guess -- and the
       per-ROUTINE decl map matters, not a file-wide one: a same-named local in
       another routine must not decide this routine's type. }
-    function EntityType(const E: TTSNode): string;  // dl:ok too-many-exit-points@8193 -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    function EntityType(const E: TTSNode): string;  // dl:ok too-many-exit-points@3c0b -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var Nm: string;
     begin
       Result:= '';
