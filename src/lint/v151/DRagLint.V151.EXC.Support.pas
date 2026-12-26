@@ -719,9 +719,9 @@ type
     /// <param name="AKind">skConstructor or skDestructor.</param>
     /// <param name="AHook">AfterConstruction or BeforeDestruction to ask for that method instead; '' otherwise.</param>
     /// <returns>1 yes, 0 no (the chain ends in TObject), -1 an ancestor is not indexed.</returns>
+    function StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
     { the text of a file of AStore, read once for the run; '' when it cannot be read }
     function UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
-    function StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
     /// <summary>Does class AName (project index first, then the library) or a class above it declare one?</summary>
     /// <param name="AName">Class name, any case, without generic arguments.</param>
     /// <param name="AKind">skConstructor or skDestructor.</param>
@@ -1862,7 +1862,7 @@ begin
     var Known: Boolean:= False;
     for var Sy: TSymbol in St.FindSymbolsByExactName(AName) do
     begin
-      if not (Sy.Kind in [skClass, skInterface]) then Continue;
+      if Sy.Kind not in [skClass, skInterface] then Continue;
       var Above: Integer:= if Sy.Kind = skInterface then 0 else StoreLifeAbove(St, Sy.Id, AKind, AHook);
       if Above > 0 then Exit(1);
       if not Known or (Above < 0) then Result:= Above;
@@ -1872,7 +1872,7 @@ begin
   end;
 end;
 
-function TExcRun.LifeAbove(const AClass: string; AKind: TSymbolKind; const AHook: string): Integer;
+function TExcRun.LifeAbove(const AClass: string; AKind: TSymbolKind; const AHook: string): Integer;  // dl:ok too-many-exit-points@4424 -- REVIEWED 2026-12-25 INT28: guards of a tree walk: each Exit answers one case
 var
   Cls: TExcClassInfo;
 begin

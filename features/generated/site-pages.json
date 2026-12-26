@@ -788,7 +788,7 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "3040677ee954b68bdb6006fea48404be2a7f0de3aab8d177d390f4dfef7b965f",
+    "hash": "574f3fffeedd49fdade442516c90f376567ec11b2951ba7d1f1bf8c19e1fb5c5",
     "version": "2.7.0"
   },
   "features/lint-buffer-unsaved.md": {
@@ -1604,8 +1604,8 @@
     "version": "2.5.0"
   },
   "features/v152-per-rule-budget.md": {
-    "hash": "a5261d7db094c596aac06ae5a1445d1a4df2d4e48085006150d04625ef847db5",
-    "version": "2.5.0"
+    "hash": "39c092d92578ca89e7e6fc247d55658be4b322a1754fe97c463d0e7878593445",
+    "version": "2.7.0"
   },
   "features/v152-proj2.md": {
     "hash": "e1360ced607077fbcada8dbe65de596f1add8f7c7fcab9f8c192c62a1213d3b5",
@@ -1792,8 +1792,8 @@
     "version": "2.5.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "be54e4c7d5dd3c8a45f4123b5b06dfa0a6e34266b5901e8c2b4d4f16a84ee7a3",
-    "version": "2.6.0"
+    "hash": "068ddc8fe7af4699470fbab271a3dd6fd9251f5945be5ce4ace494dae205a25f",
+    "version": "2.7.0"
   },
   "features/v240-stale-index-reindex.md": {
     "hash": "e5da46a016f2017234682204614f64956cda4166e9f03065cf36556e6356523d",
