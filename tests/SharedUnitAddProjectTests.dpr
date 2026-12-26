@@ -8,7 +8,8 @@ uses
   System.IOUtils,
   DRagLint.Lint.SharedUnit,
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Lint.ReviewMarker in '..\src\lint\DRagLint.Lint.ReviewMarker.pas';
+  DRagLint.Lint.ReviewMarker in '..\src\lint\DRagLint.Lint.ReviewMarker.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
 
 var
   GFailed: Integer = 0;

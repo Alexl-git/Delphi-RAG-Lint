@@ -64,7 +64,10 @@ uses
   DRagLint.Storage.IndexAge in '..\..\src\storage\DRagLint.Storage.IndexAge.pas',
   DRagLint.Storage.Schema in '..\..\src\storage\DRagLint.Storage.Schema.pas',
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
-  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
+  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
+  DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas',
+  DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
+  DRagLint.FieldRepo.OrmNames in '..\..\src\sql\DRagLint.FieldRepo.OrmNames.pas';
 
 var
   GPass: Integer = 0;

@@ -36,7 +36,10 @@ uses
   DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas',
   DRagLint.Project.OwnRoots in '..\src\project\DRagLint.Project.OwnRoots.pas',
   DRagLint.Project.Resolver in '..\src\project\DRagLint.Project.Resolver.pas',
-  DRagLint.Project.Settings in '..\src\project\DRagLint.Project.Settings.pas';
+  DRagLint.Project.Settings in '..\src\project\DRagLint.Project.Settings.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Lint.TargetCompiler in '..\src\lint\DRagLint.Lint.TargetCompiler.pas',
+  DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas';
 
 var
   GPass, GFail: Integer;

@@ -84,7 +84,11 @@ uses
   DRagLint.Storage.IndexAge in '..\..\src\storage\DRagLint.Storage.IndexAge.pas',
   DRagLint.Storage.Schema in '..\..\src\storage\DRagLint.Storage.Schema.pas',
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
-  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
+  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas',
+  DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
+  DRagLint.FieldRepo.OrmNames in '..\..\src\sql\DRagLint.FieldRepo.OrmNames.pas';
 
 const
   ORM3_SERVER_FILE = 'C:\Projects\DB\ORM3\SERVER\uDLLookupCache_SERVER.PAS';

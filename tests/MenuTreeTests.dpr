@@ -121,7 +121,20 @@ uses
   DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas',
   DRagLint.Storage.SQLite in '..\src\storage\DRagLint.Storage.SQLite.pas',
   TreeSitter in '..\third_party\delphi-tree-sitter\TreeSitter.pas',
-  TreeSitterLib in '..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
+  TreeSitterLib in '..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Core.Notices in '..\src\core\DRagLint.Core.Notices.pas',
+  DRagLint.Core.PascalText in '..\src\core\DRagLint.Core.PascalText.pas',
+  DRagLint.Index.AncestorScope in '..\src\index\DRagLint.Index.AncestorScope.pas',
+  DRagLint.Index.CallSites in '..\src\index\DRagLint.Index.CallSites.pas',
+  DRagLint.Lint.QueryRules in '..\src\lint\DRagLint.Lint.QueryRules.pas',
+  DRagLint.Lint.QueryShapes in '..\src\lint\DRagLint.Lint.QueryShapes.pas',
+  DRagLint.Lint.RetiredRules in '..\src\lint\DRagLint.Lint.RetiredRules.pas',
+  DRagLint.Lint.RuleGuard in '..\src\lint\DRagLint.Lint.RuleGuard.pas',
+  DRagLint.Lint.TargetCompiler in '..\src\lint\DRagLint.Lint.TargetCompiler.pas',
+  DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
+  DRagLint.Parser.ValueUses in '..\src\parser\DRagLint.Parser.ValueUses.pas',
+  TreeSitter.Query in '..\third_party\delphi-tree-sitter\TreeSitter.Query.pas';
 
 var
   GPassed: Integer = 0;

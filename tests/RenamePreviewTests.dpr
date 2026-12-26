@@ -27,7 +27,8 @@ uses
   DragLint.Plugin.RefactorDialogModel in '..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.RefactorRun in '..\src\delphi-plugin\DragLint.Plugin.RefactorRun.pas',
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
-  DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas';
+  DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas';
 
 var
   GPass, GFail: Integer;

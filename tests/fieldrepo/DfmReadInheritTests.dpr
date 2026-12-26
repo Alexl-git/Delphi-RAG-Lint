@@ -26,7 +26,8 @@ uses
   DRagLint.FieldRepo.HandlersRegions in '..\..\src\sql\DRagLint.FieldRepo.HandlersRegions.pas',
   DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
-  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
+  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas';
 
 var
   GPass, GFail, GLoads: Integer;

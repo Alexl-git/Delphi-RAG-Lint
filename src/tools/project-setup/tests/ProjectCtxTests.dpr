@@ -22,7 +22,8 @@ uses
   DRagLint.Project.OwnRoots in '..\..\..\project\DRagLint.Project.OwnRoots.pas',
   DRagLint.Storage.FileMembership in '..\..\..\storage\DRagLint.Storage.FileMembership.pas',
   DRagLint.Storage.IndexAge in '..\..\..\storage\DRagLint.Storage.IndexAge.pas',
-  DRagLint.Storage.Schema in '..\..\..\storage\DRagLint.Storage.Schema.pas';
+  DRagLint.Storage.Schema in '..\..\..\storage\DRagLint.Storage.Schema.pas',
+  DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas';
 
 var
   gFail: Integer = 0;

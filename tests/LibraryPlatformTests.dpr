@@ -40,7 +40,9 @@ uses
   DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas',
   DRagLint.Storage.SQLite in '..\src\storage\DRagLint.Storage.SQLite.pas',
   TreeSitter in '..\third_party\delphi-tree-sitter\TreeSitter.pas',
-  TreeSitterLib in '..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
+  TreeSitterLib in '..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Index.AncestorScope in '..\src\index\DRagLint.Index.AncestorScope.pas';
 
 var
   Failed: Integer = 0;

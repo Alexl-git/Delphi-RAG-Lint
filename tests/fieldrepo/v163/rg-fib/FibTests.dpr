@@ -44,7 +44,10 @@ uses
   DRagLint.FieldRepo.ConstGen in '..\..\..\..\src\sql\DRagLint.FieldRepo.ConstGen.pas',
   DRagLint.FieldRepo.ConstMark in '..\..\..\..\src\sql\DRagLint.FieldRepo.ConstMark.pas',
   DRagLint.FieldRepo.Kinds in '..\..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
-  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas';
+  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas',
+  DRagLint.Core.DirWalk in '..\..\..\..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Encoding in '..\..\..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\..\..\src\core\DRagLint.Core.FormText.pas';
 
 const
   FIB_VER_A = 42;

@@ -1106,7 +1106,8 @@ uses
   DRagLint.Report.OutEffect in '..\report\DRagLint.Report.OutEffect.pas',
   DRagLint.Report.CodeLists in '..\report\DRagLint.Report.CodeLists.pas',
   DRagLint.Report.CodeListsHtml in '..\report\DRagLint.Report.CodeListsHtml.pas',
-  DRagLint.CLI.CodeList in 'DRagLint.CLI.CodeList.pas';
+  DRagLint.CLI.CodeList in 'DRagLint.CLI.CodeList.pas',
+  DRagLint.Core.EditorArgs in '..\core\DRagLint.Core.EditorArgs.pas';
 
 begin
   {$IFDEF DL_EUREKALOG}
