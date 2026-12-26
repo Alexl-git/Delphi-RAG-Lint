@@ -640,7 +640,7 @@ begin
   ProjDir:= Dir;
   var Host: TForm:= TForm.CreateNew(nil);
   try
-    var Page: TQuietLinter:= TQuietLinter.Create(Host);  // dl:ok object-leak@5cf8 -- REVIEWED 2026-12-25 INT27: Host owns the page and is freed in the finally
+    var Page: TQuietLinter:= TQuietLinter.Create(Host);  // dl:ok maybe-object-leak@5cf8 -- REVIEWED 2026-12-25 INT27: Host owns the page and is freed in the finally
     Page.Parent:= Host;
     var Lock: TFileStream:= if pHeld then Hold(Path) else nil;
     try

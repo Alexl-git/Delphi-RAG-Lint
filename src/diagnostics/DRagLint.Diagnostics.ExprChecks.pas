@@ -653,6 +653,9 @@ var
         Txt:= Squash(NodeText(Body, Src));
         while (Txt <> '') and (Txt[Length(Txt)] = ';') do Txt:= Trim(Copy(Txt, 1, Length(Txt) - 1));
         if (Txt = '') or (Txt = ElseTxt) then Continue;
+        { 2.8: branches that do nothing are a list of the known values, and a branch between two directives may be left out }
+        if SameText(StringReplace(Txt, ' ', '', [rfReplaceAll]), 'beginend')
+          or (OpenDirectives(PF.RawSrc, Integer(N.StartByte), Integer(Arm.StartByte)) > 0) then Continue;
         if Seen.TryGetValue(Txt, FirstLine) then
           EmitAt(Arm, 'case-same-branches',
             Format('Case branch has the same body as the branch at line %d; merge the labels', [FirstLine]),

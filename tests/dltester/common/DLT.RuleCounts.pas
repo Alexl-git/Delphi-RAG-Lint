@@ -17,14 +17,17 @@ const
   RULES_EXPECT_TOTAL = 768;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
-  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500; 2.1: 543; 2.3 RULEON23 manual-min-max + repo-visible-drift ON: 545; 2.3 INT23F LABELFOCUS23 label-accelerator-without-focuscontrol ON: 546; 2.5 STYLEDEFAULTS25 property-accessor-name + method-could-be-static OFF: 544; 2.7 field-written-never-read ON: 545, doc-cref-unresolved ON: 546; 2.8 PREC28 (letters m to z) fifteen rules below 90 % right OFF: 531; 2.9 used-before-assignment, object-leak ON again: 533.</summary>
-  RULES_EXPECT_ON = 533;
-  /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28, letters m to z). Tests
+  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500; 2.1: 543; 2.3 RULEON23 manual-min-max + repo-visible-drift ON: 545; 2.3 INT23F LABELFOCUS23 label-accelerator-without-focuscontrol ON: 546; 2.5 STYLEDEFAULTS25 property-accessor-name + method-could-be-static OFF: 544; 2.7 field-written-never-read ON: 545, doc-cref-unresolved ON: 546; 2.8 PREC28 31 rules below 90 % right OFF: 515; 2.9 used-before-assignment, object-leak ON again: 517.</summary>
+  RULES_EXPECT_ON = 517;
+  /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
-  RULES_OFF_SINCE_28: array[0..14] of string = ('message-handler-without-inherited', 'out-param-not-set', 'virtual-never-overridden',
-    'method-pascalcase', 'param-name-prefix', 'property-getter-with-effect', 'parameter-type-too-wide', 'taint-path-traversal',
-    'taint-command-injection', 'maybe-used-before-assignment', 'maybe-object-leak', 'outputdebugstring', 'writeln-in-source',
-    'unsafe-string-api', 'pchar-arithmetic');
+  RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',
+    'duplicate-global-decl', 'empty-case-branch', 'fixed-array-counter-unchecked', 'form-no-ui-path', 'gettickcount-wraparound',
+    'global-only-uses-edge', 'ignored-must-use-result', 'inherited-bare', 'large-magic-number', 'local-var-casing',
+    'locale-sensitive-conversion', 'lossy-cast',
+    'message-handler-without-inherited', 'out-param-not-set', 'virtual-never-overridden', 'method-pascalcase', 'param-name-prefix',
+    'property-getter-with-effect', 'parameter-type-too-wide', 'taint-path-traversal', 'taint-command-injection', 'maybe-used-before-assignment',
+    'maybe-object-leak', 'outputdebugstring', 'writeln-in-source', 'unsafe-string-api', 'pchar-arithmetic');
   /// <summary>Rules whose uncertain findings got an id of their own in 2.9: UNSURE_PREFIX + the id.</summary>
   RULES_SPLIT_IN_29: array[0..1] of string = ('used-before-assignment', 'object-leak');
   /// <summary>What the id of the uncertain findings starts with.</summary>

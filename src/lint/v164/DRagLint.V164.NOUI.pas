@@ -125,7 +125,7 @@ begin
   ADecls.Add(V151Rule(RULE_FORM_NO_UI_PATH, 'project-wide', 'warning', 'A form of the program that no menu / '
     + 'click path from the main form reaches (forms-csv walker: unresolved). A form named in a class registry, '
     + 'factory or TFormClass array, looked up by name, declared in popupForms or shown from the .dpr is a possible '
-    + 'caller and not reported; a form only a timer / action opens is not this rule. lint-all only', True));
+    + 'caller and not reported; a form only a timer / action opens is not this rule. lint-all only', False));
 end;
 
 class function TV164NoUiRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@b7ea -- fixed TV151 frame hook signature; the rule is project-wide

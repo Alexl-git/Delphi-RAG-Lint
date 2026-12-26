@@ -53,6 +53,14 @@ const
 /// </remarks>
 function OOCheckFile(const APath: string; const AWants: TFunc<string, Boolean>): TArray<TLintFinding>;
 
+/// <summary>Two interface declarations with one GUID that are the same interface, so the GUID is no copy by mistake.</summary>
+/// <param name="AGuid">The GUID as it stands in the source, with or without quotes.</param>
+/// <param name="AName">Name of the reported interface.</param>
+/// <param name="AOther">Name of the interface that has the GUID already.</param>
+/// <returns>True for the same name (alternative units, a template and its product), for the twins IRowsetSC, IRowsetP and IRowsetSCP (safecall, pointer parameters) of
+/// IRowset, and for an interface id of the system (..-0000-0000-C000-000000000046).</returns>
+function IsSameInterface(const AGuid, AName, AOther: string): Boolean;
+
 implementation
 
 uses
@@ -327,6 +335,16 @@ begin
   end;
 end;
 
+function IsSameInterface(const AGuid, AName, AOther: string): Boolean;
+const
+  SYSTEM_IID = '-0000-0000-C000-000000000046';
+  TWIN_ENDINGS: array[0..2] of string = ('SC', 'P', 'SCP');
+begin
+  Result:= SameText(AName, AOther) or ContainsText(AGuid, SYSTEM_IID);
+  for var Ending: string in TWIN_ENDINGS do
+    Result:= Result or SameText(AName, AOther + Ending) or SameText(AName + Ending, AOther);
+end;
+
 procedure TOOScan.CheckDupGuid(const ARoot: TTSNode);
 begin
   var Intfs:= TList<TTSNode>.Create;
@@ -343,9 +361,12 @@ begin
       if Key = '' then Continue;
       var First: TTSNode;
       if Seen.TryGetValue(Key, First) then
+      begin
+        if IsSameInterface(Key, Txt(I.Parent.ChildByField('name')), Txt(First.Parent.Parent.ChildByField('name'))) then Continue;
         Add(DUP_GUID_RULE, 'warning', Format('This interface has the same GUID as the one declared at line %d; '
           + 'Supports and as cannot tell the two apart. Give one of them a new GUID.',
-          [Integer(First.StartPoint.Row) + 1]), G)
+          [Integer(First.StartPoint.Row) + 1]), G);
+      end
       else
         Seen.Add(Key, G);
     end;
@@ -780,6 +801,8 @@ begin
 end;
 
 procedure TOOScan.CheckEventCall(const ARoot: TTSNode; const AClasses: TList<TTSNode>);
+const
+  EVENT_FIELD = 'fon';
 var
   Procedural: TStringList;
   Infos     : TObjectDictionary<string, TOOEvClass>;
@@ -889,6 +912,8 @@ begin
                   Guarded:= True;
               { 2.8: the constructor of the class sets the field to a handler: the call has one }
               for var A: string in Pair.Value do Guarded:= Guarded or SetInConstructor(Low(NameN.ChildByField('lhs')), A);
+              { 2.8: if HasDrawCellHandler then FOnDrawCell(..): the test has a name }
+              for var A: string in Pair.Value do Guarded:= Guarded or (StartsStr(EVENT_FIELD, A) and ContainsStr(Flat, 'has' + Copy(A, Length(EVENT_FIELD) + 1, MaxInt)));
               var EvName: string:= Txt(if C.NodeType = 'identifier' then C else C.ChildByField('entity'));
               if not Guarded then
                 Add(EVENT_CALL_RULE, 'warning', Format('Event %s is called without checking that a handler is '

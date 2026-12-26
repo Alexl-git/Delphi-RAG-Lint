@@ -107,7 +107,7 @@ function TDLT2c2ConstCasingWordFixTest.FixLine(const pUnit, pProject, pDb, pWork
 begin
   TDLEngine.Run(['index', '--project', pProject, '--db', pDb], pWork);
   Result:= TDLEngine.Run(['lint', '--file', pUnit, '--db', pDb, '--fix', '--fix-line', IntToStr(pLine),
-    '--fix-rule', 'const-casing', '--apply'], pWork).Both;
+    '--fix-rule', 'const-casing', '--enable', 'const-casing', '--apply'], pWork).Both;
 end;
 
 procedure TDLT2c2ConstCasingWordFixTest.SetupFixture;

@@ -1,6 +1,6 @@
 {
   "id": "empty-on-handler",
   "severity": "warning",
-  "message": "Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise.",
+  "message": "Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with the reason.",
   "warn_capture": "warn"
 }

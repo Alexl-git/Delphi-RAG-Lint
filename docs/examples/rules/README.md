@@ -84,7 +84,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`empty-except`](empty-except.md) - Empty except block silently swallows every exception -- log it or re-raise.
 * [`empty-finally`](empty-finally.md) - Empty finally block does nothing -- remove it, or release the resource it was meant to free.
 * [`empty-loop-body`](empty-loop-body.md) - Empty loop body -- a stray ';' after 'do', or a busy-wait that should sleep/yield.
-* [`empty-on-handler`](empty-on-handler.md) - Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise.
+* [`empty-on-handler`](empty-on-handler.md) - Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with the reason.
 * [`empty-procedure-body`](empty-procedure-body.md) - Empty procedure/function body
 * [`enum-bare-read-scoped`](enum-bare-read-scoped.md) - A bare name spelled like a value of a visible $SCOPEDENUMS ON enum -- warning when it binds to another symbol of that name and the types say the enum may be meant (that symbol, or the site target, is of the enum type), hint when it stays unbound and nothing else carries the name (E2003); write TEnum.Value
 * [`enum-explicit-values-no-rtti`](enum-explicit-values-no-rtti.md) - An enum declaration whose explicit values are not the natural ordinals 0..n ((Elem1 = -2, Elem2 = 0) or (a = 1, b)): the enum carries no RTTI, so GetEnumName, TValue, published properties and streaming cannot use it. OFF by default
@@ -555,7 +555,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`circular-uses`](circular-uses.md) - Circular unit dependency (a uses-graph cycle among project units)
 * [`cycle-edge-in-include`](cycle-edge-in-include.md) - A uses entry or a declaration that a uses cycle runs through is written in an include file -- drag-lint never edits an include, so `cycles --fix` cannot untangle it; write it in the .pas
 * [`cycle-participant-unit`](cycle-participant-unit.md) - This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`
-* [`data-clump`](data-clump.md) - The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (DEFAULTS168; contract-mandated signatures and thin forwarders are not carriers)
+* [`data-clump`](data-clump.md) - The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (contract-mandated signatures and thin forwarders are not carriers)
 * [`datamodule-component-unused`](datamodule-component-unused.md) - A data component of a data module that no code reference names, no .dfm binds and no string literal spells
 * [`datamodule-form-global`](datamodule-form-global.md) - A unit declaring a TDataModule descendant reaches another unit's global form variable -- the data layer now needs that form to exist
 * [`datamodule-too-large`](datamodule-too-large.md) - A data module above the size limits: more than 25 datasets, more than 300 components or more than 60 units naming it -- one module every screen depends on

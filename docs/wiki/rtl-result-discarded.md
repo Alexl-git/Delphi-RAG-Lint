@@ -57,7 +57,7 @@ What the other `Try` functions of the RTL leave in the variable when they fail (
 |---|---|
 | `TryStrToInt`, `TryStrToInt64`, `TryStrToUInt` (0, or the digits read so far: `'12x'` gives 12), `TryISO8601ToDate` (0) | `TryStrToFloat`, `TryStrToCurr`, `TryStrToBool`, `TryStrToDate`, `TryStrToTime`, `TryStrToDateTime`, `TryEncodeDate`, `TryEncodeTime` |
 
-An ignored `TryStrToInt` is reported by `ignored-must-use-result`, which is ON.
+An ignored `TryStrToInt` is reported by `ignored-must-use-result`, which is OFF by default since 2.8.
 
 Measured on 8 code bases and 24 more files of other libraries that hold such a statement: 5 findings, all right. Too few to
 switch the rule on for everybody.

@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.Math,
   System.JSON,
@@ -223,6 +224,8 @@ begin
   var Args: TArray<string>:= ['lint', '--library-db', pRun.Lib, '--file', pFile, '--db', TT4fDb.Guard(pDb)];
   for var A: string in pExtra do
     Args:= Args + [A];
+  if not MatchStr('--rule', Args) then
+    Args:= Args + ['--enable', 'const-casing,local-var-casing'];  // OFF since 2.8; the checks are about their fix
   var Code: Integer;
   Result:= TH12.Both(pRun.Exe, Args, pRun.Work, Code);
 end;
