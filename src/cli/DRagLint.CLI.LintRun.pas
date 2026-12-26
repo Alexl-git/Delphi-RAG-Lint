@@ -235,6 +235,8 @@ uses
   , DRagLint.Lint.ProjectRules
   , DRagLint.Lint.RunPlan { 2.9: the keep answer of a run narrowed by --rule }
   , DRagLint.Lint.PhaseTimer { 2.9: --timings }
+  , DRagLint.CLI.LintJobs { 2.9: --jobs }
+  , DRagLint.Lint.ScanShard
   , DRagLint.Lint.RuleGuard { 2.7: a rule that raises costs only its own findings }
   , DRagLint.Lint.SharedScope { TSiblingStoreResolver / TSiblingProjectLister -- SHARED-UNIT-SCOPE (1.41) }
   , DRagLint.Lint.ClassMetrics
@@ -7661,8 +7663,6 @@ var
   OutPath  : string                      ;
   LayersCfg: string                      ;
   FileIdx  : Integer                     ;
-  LastPct  : Integer                     ;
-  Pct      : Integer                     ;
   { nil = unscoped (no --project), which is the default and must stay
     byte-identical to the old behaviour. }
   ScopeSet : TDictionary<string, Boolean>;
@@ -7727,6 +7727,12 @@ begin
     Exit(2);
   end;
   if LintAllRefusesFile(AArgs) or not ExplicitDbsExist(AArgs, 'lint-all') then Exit(2);
+  if LintJobsRefusal(AArgs) <> '' then
+  begin
+    EmitStatusLine(AArgs, LintJobsRefusal(AArgs));
+    Exit(2);
+  end;
+  var Worker: ILintWorker:= LintWorkerOfThisProcess; { 2.9: nil unless a lint-all --jobs started this process }
   for var SharedDb: string in AArgs.SharedDbs do
     if not TFile.Exists(SharedDb) then
     begin
@@ -7943,7 +7949,8 @@ begin
   var IndexedFiles : Integer:= 0;
   var MissingFiles : Integer:= 0;
   var MissingExample: string:= '';
-  for Fid in Store.GetAllFileIds do
+  if Worker <> nil then FilePaths:= Worker.FilePaths; { the parent has judged and named them }
+  for Fid in (if Worker <> nil then nil else Store.GetAllFileIds) do
   begin
     PasPath:= Store.GetFilePath(Fid);
     { .dpr TOO. A program body is Object Pascal and is indexed like any other
@@ -8071,14 +8078,14 @@ begin
     FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan.
     2.9 LINTSPEED29: a marker can only keep a rule the filter drops, so a narrowed run whose rules are all kept
     does not look for them. And the answer covers the --rule list: what is not listed is not computed. }
-  var RunMarked: TArray<string>:= if AllKept(Nr, OwnKept) then nil else MarkedRuleIds(FilePaths);
+  var RunMarked: TArray<string>:= if Worker <> nil then Worker.MarkedRules else if AllKept(Nr, OwnKept) then nil else MarkedRuleIds(FilePaths);
   var FlowKeep: TFunc<string, Boolean>:= NarrowedKeep(Nr, RuleKeptByRun(AArgs, Cfg, RunMarked));
   DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.ResetRuleCounters; { 2.5 PROFILECERT26: per-run rule-work counters }
   DRagLint.Diagnostics.AstChecks.TAstChecker.ResetTypeAwareCounters;
   V151Wanted:= V151Wanted and LintGateOpen(Nr, FlowKeep, V151Ids); { TAILS168: every v151 id dropped -> no dispatch }
   { DEC-13: lint-all listens for a maintenance stand-down; the scan stops between files.
     1.52 B17: --no-stand-down keeps a measurement run whole -- no channel, so BatchStandDownTaken stays False. }
-  if not AArgs.NoStandDown then BatchChannelOpen('lint-all', TArray<string>.Create(ExpandFileName(ProjectDb)), DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, IsMachineReadableOutput(AArgs));
+  if not AArgs.NoStandDown and (Worker = nil) then BatchChannelOpen('lint-all', TArray<string>.Create(ExpandFileName(ProjectDb)), DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, IsMachineReadableOutput(AArgs));
   var LintStoodAt: Integer:= -1;
   var LintDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_LINT_FILE_DELAY_MS'), 0);
   Prof.Phase(Format('per-file scan (%d files)', [Length(FilePaths)]));
@@ -8098,10 +8105,39 @@ begin
   { PF2 (150): unit-missing-from-uses' store-wide bound-ref memo, owned by this run }
   var MissingMemo: TMissingUsesMemo:= TMissingUsesMemo.Create;
   var MissingLookups, MissingReads: Int64;
-  LastPct:= -1;
+  { Scaled to LINTALL_SCAN_PCT, not 100: the scan is not the whole run, and reporting 100 here is what made the bar sit still. }
+  var ScanProgress: TProc<Integer, string>:= ScanProgressLines(AArgs.Quiet or SameText(AArgs.Format, 'sarif') or (Worker <> nil), Length(FilePaths), LINTALL_SCAN_PCT);
   var ScanList: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: see the join after the loop }
   try
-    for FileIdx:= 0 to Length(FilePaths) - 1 do
+    { 2.9 --jobs: other processes scan the files, and what they found is taken over here; the loop below then has none }
+    var JobsNote: string:= '';
+    var Jobs: Integer:= if Worker <> nil then 1 else LintJobsFor(AArgs, Length(FilePaths), JobsNote);
+    if JobsNote <> '' then Writeln(ErrOutput, JobsNote);
+    var Feed: IScanFeed:= if Worker <> nil then Worker else FilesInOrder(if Jobs > 1 then 0 else Length(FilePaths));
+    if Worker <> nil then Worker.StartScan(ScanList, Linter);
+    if Jobs > 1 then
+    begin
+      var Pooled: TPooledScan:= ScanInProcesses(Jobs, FilePaths, RunMarked, ScanList, Linter, Timer, procedure(ADone: Integer; ALast: string)
+        begin
+          BeatProgress(ADone, Length(FilePaths));
+          ScanProgress(ADone, ALast);
+        end);
+      if Pooled.Error <> '' then
+      begin
+        EmitStatusLine(AArgs, 'ERROR: lint-all --jobs: ' + Pooled.Error + sLineBreak + 'Nothing is reported. Without --jobs one process does the whole run.');
+        Exit(2);
+      end;
+      LintStoodAt:= Pooled.StoppedAt;
+      ScanIdle   := not Pooled.AnyRule;
+      GScanAppend:= Pooled.AppendTicks;
+      for var Slot: Integer:= 0 to High(Pooled.Slots) do
+      begin
+        GScanT[Slot]  := Pooled.Slots[Slot].Ticks;
+        GScanN[Slot]  := Pooled.Slots[Slot].Files;
+        GScanRan[Slot]:= Pooled.Slots[Slot].Ran;
+      end;
+    end;
+    while Feed.Next(FileIdx) do
     begin
       if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }  // dl:ok sleep-in-vcl@6a76 -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
       if BatchStandDownTaken then
@@ -8113,18 +8149,7 @@ begin
       BeatProgress(FileIdx + 1, Length(FilePaths)); { 1.40 heartbeat }
       try
         { Progress output (throttled by percentage) }
-        if (not AArgs.Quiet) and (not SameText(AArgs.Format, 'sarif')) then
-        begin
-          { Scaled to LINTALL_SCAN_PCT, not 100: the scan is not the whole run,
-            and reporting 100 here is what made the bar sit still. }
-          Pct:= ((FileIdx + 1) * LINTALL_SCAN_PCT) div Max(1, Length(FilePaths));
-          if (FileIdx = 0) or (FileIdx = Length(FilePaths) - 1) or (Pct <> LastPct) then
-          begin
-            Writeln(ErrOutput, Format('lint-all: [%d/%d] %d%% %s', [FileIdx + 1, Length(FilePaths), Pct, ExtractFileName(PasPath)]));
-            Flush(ErrOutput);
-            LastPct:= Pct;
-          end;
-        end;
+        ScanProgress(FileIdx + 1, PasPath);
         { v12 (M1): the precise store-path string-equality built-in (in CheckTypeAware
           below) supersedes the broad .scm rule when a store is present -- drop the
           .scm findings so we don't double-report and so its type-blind FPs are gone. }
@@ -8306,6 +8331,19 @@ begin
       { Free cached tree for this file before moving to the next }
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
     end; // for
+    if Worker <> nil then
+    begin
+      var Slots: TArray<TShardSlot>;
+      SetLength(Slots, SCAN_SLOTS);
+      for var Slot: Integer:= 0 to SCAN_SLOTS - 1 do
+      begin
+        Slots[Slot].Ticks:= GScanT[Slot];
+        Slots[Slot].Files:= GScanN[Slot];
+        Slots[Slot].Ran  := GScanRan[Slot];
+      end;
+      Worker.Finish(Slots, GScanAppend, not ScanIdle);
+      Exit(0);
+    end;
     { v165 LAZYQ: the scan collects into a TList and joins Findings ONCE, in the same order. Appending
       to the growing array per finding (and per check) copied it every time -- quadratic in the
       finding count, the bulk of the 36+ min self-tree lint-all (INBOX-lint-all-self-slow). }

@@ -344,6 +344,27 @@ function RuleBudgetSummaryLine: string;
 /// </remarks>
 procedure RuleBudgetResetSummary;
 
+type
+  /// <summary>The run-wide summary as numbers: the scan processes of lint-all --jobs hand theirs to the parent.</summary>
+  TRuleBudgetTally = record
+    /// <summary>Files on which a rule overran.</summary>
+    Files: Integer;
+    /// <summary>The rules that overran, sorted.</summary>
+    RuleIds: TArray<string>;
+    /// <summary>On how many files each did; as long as RuleIds.</summary>
+    Counts: TArray<Integer>;
+  end;
+
+/// <summary>The summary so far.</summary>
+/// <returns>Zero files when no rule overran.</returns>
+/// <remarks>Thread-safe.</remarks>
+function RuleBudgetTally: TRuleBudgetTally;
+
+/// <summary>Adds the summary of another process.</summary>
+/// <param name="pTally">What its RuleBudgetTally answered.</param>
+/// <remarks>Thread-safe.</remarks>
+procedure AddRuleBudgetTally(const pTally: TRuleBudgetTally);
+
 /// <summary>Is a unit of this size within PARSE_LIMIT_WARN_PERCENT below the parse limit?</summary>
 /// <param name="pSizeBytes">File size in bytes.</param>
 /// <param name="pLimitKB">The index walker's parse limit in KB; 0 or less = unlimited.</param>
@@ -692,6 +713,37 @@ begin
     GSummaryRules.Clear;
     GSummaryFiles:= 0;
     GSummarySkips:= 0;
+  finally
+    GSummaryLock.Leave;
+  end;
+end;
+
+function RuleBudgetTally: TRuleBudgetTally;
+begin
+  GSummaryLock.Enter;
+  try
+    Result.Files  := GSummaryFiles;
+    Result.RuleIds:= GSummaryRules.Keys.ToArray;
+    TArray.Sort<string>(Result.RuleIds);
+    SetLength(Result.Counts, Length(Result.RuleIds));
+    for var I: Integer:= 0 to High(Result.RuleIds) do Result.Counts[I]:= GSummaryRules[Result.RuleIds[I]];
+  finally
+    GSummaryLock.Leave;
+  end;
+end;
+
+procedure AddRuleBudgetTally(const pTally: TRuleBudgetTally);
+begin
+  GSummaryLock.Enter;
+  try
+    Inc(GSummaryFiles, pTally.Files);
+    for var I: Integer:= 0 to High(pTally.RuleIds) do
+    begin
+      var Known: Integer;
+      if not GSummaryRules.TryGetValue(pTally.RuleIds[I], Known) then Known:= 0;
+      GSummaryRules.AddOrSetValue(pTally.RuleIds[I], Known + pTally.Counts[I]);
+      Inc(GSummarySkips, pTally.Counts[I]);
+    end;
   finally
     GSummaryLock.Leave;
   end;

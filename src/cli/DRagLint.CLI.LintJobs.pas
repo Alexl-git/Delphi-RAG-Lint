@@ -1,0 +1,494 @@
+unit DRagLint.CLI.LintJobs;
+
+/// <summary>2.9: lint-all --jobs. How many processes scan the files, the parent's side of the scan, and the side of the scan process.
+/// The processes themselves are the business of DRagLint.Lint.ScanPool.</summary>
+/// <remarks>A scan process is this program with the arguments of the run and the variable SCAN_WORKER_ENV. It does what the run does up
+/// to the per-file scan, takes its files from the shared counter, writes what it found and ends; it prints no report. Everything a check
+/// leaves behind for later parts of the run has to be in TShardFile or TShardTotals.</remarks>
+
+interface
+
+uses
+  System.Generics.Collections,
+  System.SysUtils,
+  DRagLint.CLI.Common,
+  DRagLint.Core.Model,
+  DRagLint.Lint.Linter,
+  DRagLint.Lint.PhaseTimer,
+  DRagLint.Lint.ScanShard;
+
+type
+  /// <summary>Which file the per-file scan takes next.</summary>
+  IScanFeed = interface
+    ['{5B0D7F0A-7A0F-4C7B-9A59-0C2E4F6A2901}']
+    /// <summary>Takes the next file; the one before it is finished.</summary>
+    /// <param name="AIndex">Its index among the files of the run.</param>
+    /// <returns>False when there is none.</returns>
+    function Next(out AIndex: Integer): Boolean;
+  end;
+
+  /// <summary>The side of a scan process.</summary>
+  ILintWorker = interface(IScanFeed)
+    ['{5B0D7F0A-7A0F-4C7B-9A59-0C2E4F6A2902}']
+    /// <summary>The files of the run as the parent listed them.</summary>
+    /// <returns>All of them, not only those of this process.</returns>
+    function FilePaths: TArray<string>;
+    /// <summary>The rule ids named by review markers, as the parent found them.</summary>
+    /// <returns>Rule ids.</returns>
+    function MarkedRules: TArray<string>;
+    /// <summary>Call it when everything is ready, before the first Next.</summary>
+    /// <param name="AFindings">Where the scan collects; emptied after each file.</param>
+    /// <param name="ALinter">Whose exception harvest is handed over.</param>
+    procedure StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
+    /// <summary>Writes the end of the result.</summary>
+    /// <param name="ASlots">The time of the check slots.</param>
+    /// <param name="AAppendTicks">Ticks spent collecting findings.</param>
+    /// <param name="AAnyRule">False when no rule of the run looks at single files.</param>
+    procedure Finish(const ASlots: TArray<TShardSlot>; AAppendTicks: Int64; AAnyRule: Boolean);
+  end;
+
+  /// <summary>What the parent gets from a scan in several processes, beside the findings.</summary>
+  TPooledScan = record
+    /// <summary>Why there is no result; the run then ends with an error.</summary>
+    Error: string;
+    /// <summary>Files that were scanned when a stand-down stopped the scan; -1 = all of them.</summary>
+    StoppedAt: Integer;
+    /// <summary>The time of the check slots, all processes together.</summary>
+    Slots: TArray<TShardSlot>;
+    /// <summary>Ticks spent collecting findings.</summary>
+    AppendTicks: Int64;
+    /// <summary>False when no rule of the run looks at single files.</summary>
+    AnyRule: Boolean;
+  end;
+
+/// <summary>The feed of a scan in this process: every file in order.</summary>
+/// <param name="ACount">How many files; 0 when other processes have scanned them.</param>
+/// <returns>The feed.</returns>
+function FilesInOrder(ACount: Integer): IScanFeed;
+
+/// <summary>The progress lines of the scan: `lint-all: [12/300] 3% uName.pas`. The IDE plug-in reads the percentage.</summary>
+/// <param name="ASilent">True: write nothing.</param>
+/// <param name="ATotal">How many files.</param>
+/// <param name="AScanPct">The percentage at the end of the scan.</param>
+/// <returns>To be called with the number of finished files and the last one; it writes for the first and the last file and for each new percent.</returns>
+function ScanProgressLines(ASilent: Boolean; ATotal, AScanPct: Integer): TProc<Integer, string>;
+
+/// <summary>Was this program started as a scan process?</summary>
+/// <returns>Its side of the scan; nil in every other run.</returns>
+/// <exception cref="EScanShard">The plan of the run cannot be read.</exception>
+function LintWorkerOfThisProcess: ILintWorker;
+
+/// <summary>How many processes scan the files.</summary>
+/// <param name="AArgs">--jobs of the run; without it the answer is 1.</param>
+/// <param name="AFiles">How many files there are.</param>
+/// <param name="ANote">Why it is fewer than asked, for stderr; empty when it is not.</param>
+/// <returns>1 = this process scans; never more than there are files.</returns>
+/// <remarks>1 for a run that repairs, and for a run inside another verb. Fewer than asked when the free memory does not hold them.</remarks>
+function LintJobsFor(const AArgs: TArgs; AFiles: Integer; out ANote: string): Integer;
+
+/// <summary>Is the value of --jobs one that lint-all takes?</summary>
+/// <param name="AArgs">The arguments.</param>
+/// <returns>The refusal; empty when it is, or when there is none.</returns>
+function LintJobsRefusal(const AArgs: TArgs): string;
+
+/// <summary>Scans the files in AJobs processes and takes over all they found, as if this process had scanned them in order.</summary>
+/// <param name="AJobs">What LintJobsFor answered.</param>
+/// <param name="AFilePaths">The files.</param>
+/// <param name="AMarkedRules">The rule ids named by review markers.</param>
+/// <param name="AFindings">Receives the findings, in the order of the files.</param>
+/// <param name="ALinter">Receives the exception harvest.</param>
+/// <param name="ATimer">Receives processor time, number of processes and memory.</param>
+/// <param name="AOnProgress">Called with the number of finished files and the last one.</param>
+/// <returns>The rest, or the error.</returns>
+function ScanInProcesses(AJobs: Integer; const AFilePaths, AMarkedRules: TArray<string>; const AFindings: TList<TLintFinding>;
+  const ALinter: TLinter; const ATimer: ILintPhaseTimer; const AOnProgress: TProc<Integer, string>): TPooledScan;
+
+implementation
+
+uses
+  System.Classes,
+  System.IOUtils,
+  System.Math,
+  System.StrUtils,
+  Winapi.PsAPI,
+  Winapi.Windows,
+  DRagLint.CLI.Support,
+  DRagLint.Core.ControlChannel,
+  DRagLint.Core.Encoding,
+  DRagLint.Core.LintBudget,
+  DRagLint.Lint.RuleGuard,
+  DRagLint.Lint.ScanPool,
+  DRagLint.Lint.SchemaRules,
+  DRagLint.Lint.SharedScope,
+  DRagLint.V220.TypedFacts;
+
+const
+  SCAN_DIR_PREFIX = 'drag-lint-scan-'; { SweepDeadOwnerDirs: prefix, process id, '_', anything }
+  { Memory of one scan process: what is planned for it, and what all together may use at most per process. }
+  PLAN_MB         = 1024;
+  LIMIT_MB        = 2048;
+  { what stays free for this process and the rest of the computer }
+  RESERVE_MB      = 2048;
+  TEST_LIMIT_ENV  = 'DRAGLINT_TEST_LINT_SCAN_MB'; { test seam: LIMIT_MB }
+  TEST_FREE_ENV   = 'DRAGLINT_TEST_AVAIL_PHYS_MB'; { test seam: the free memory }
+  BYTES_PER_MB    = 1024 * 1024;
+  FAULT_EXIT      = 9;
+  FAULT_BLOCK     = 64 * BYTES_PER_MB;
+  { they are about the report, or the parent has done it already; the second list takes a value }
+  PARENT_FLAGS: array[0..0] of string = ('--timings');
+  PARENT_VALUES: array[0..4] of string = ('--jobs', '--reindex-limit', '--changed-since', '--output', '--notices-file');
+
+type
+  TInOrder = class(TInterfacedObject, IScanFeed)
+  strict private
+    FCount: Integer;
+    FNext : Integer;
+  public
+    constructor Create(ACount: Integer);
+    function Next(out AIndex: Integer): Boolean;
+  end;
+
+  TLintWorker = class(TInterfacedObject, IScanFeed, ILintWorker)
+  strict private
+    FFolder  : string;
+    FNumber  : Integer;
+    FPlan    : TScanPlan;
+    FBoard   : TScanBoard;
+    FWriter  : TShardWriter;
+    FFindings: TList<TLintFinding>;
+    FLinter  : TLinter;
+    FUnread  : TArray<TUnreadSource>; { of the file in hand }
+    FPosition: Integer;               { of the file in hand; -1 = none }
+    FSkips   : Integer;               { what the lists held when the file was taken }
+    FSites   : Integer;
+    FCands   : Integer;
+    procedure CloseFile;
+    procedure PlantedFault;
+  public
+    constructor Create(const AFolder: string; ANumber: Integer);
+    destructor Destroy; override;
+    function Next(out AIndex: Integer): Boolean;
+    function FilePaths: TArray<string>;
+    function MarkedRules: TArray<string>;
+    procedure StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
+    procedure Finish(const ASlots: TArray<TShardSlot>; AAppendTicks: Int64; AAnyRule: Boolean);
+  end;
+
+{ TInOrder }
+
+constructor TInOrder.Create(ACount: Integer);
+begin
+  inherited Create;
+  FCount:= ACount;
+end;
+
+function TInOrder.Next(out AIndex: Integer): Boolean;
+begin
+  AIndex:= FNext;
+  Inc(FNext);
+  Result:= AIndex < FCount;
+end;
+
+function FilesInOrder(ACount: Integer): IScanFeed;
+begin
+  Result:= TInOrder.Create(ACount);
+end;
+
+function ScanProgressLines(ASilent: Boolean; ATotal, AScanPct: Integer): TProc<Integer, string>;
+begin
+  var LastPct: Integer:= -1;
+  Result:= procedure(ADone: Integer; APath: string)
+    begin
+      if ASilent then Exit;
+      var Pct: Integer:= (ADone * AScanPct) div Max(1, ATotal);
+      if (Pct = LastPct) and (ADone <> 1) and (ADone <> ATotal) then Exit;
+      Writeln(ErrOutput, Format('lint-all: [%d/%d] %d%% %s', [ADone, ATotal, Pct, ExtractFileName(APath)]));
+      Flush(ErrOutput);
+      LastPct:= Pct;
+    end;
+end;
+
+{ TLintWorker }
+
+{ Where stderr stands: the parent gave this process a file for it. }
+function SaidSoFar: Int64;
+begin
+  Flush(Output);
+  Flush(ErrOutput);
+  if not GetFileSizeEx(GetStdHandle(STD_ERROR_HANDLE), Result) then RaiseLastOSError;
+end;
+
+constructor TLintWorker.Create(const AFolder: string; ANumber: Integer);
+begin
+  inherited Create;
+  FFolder  := AFolder;
+  FNumber  := ANumber;
+  FPosition:= -1;
+  FPlan    := ReadScanPlan(ScanPlanPath(AFolder));
+  FBoard   := TScanBoard.Create(FPlan.BoardName, False);
+end;
+
+destructor TLintWorker.Destroy;
+begin
+  FWriter.Free;
+  FBoard.Free;
+  inherited Destroy;
+end;
+
+function TLintWorker.FilePaths: TArray<string>;
+begin
+  Result:= FPlan.FilePaths;
+end;
+
+function TLintWorker.MarkedRules: TArray<string>;
+begin
+  Result:= FPlan.MarkedRules;
+end;
+
+procedure TLintWorker.StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
+begin
+  FFindings:= AFindings;
+  FLinter  := ALinter;
+  { the parent reports it, in the order of the files }
+  OnUnreadableSource:= procedure(APath, AReason: string)
+    begin
+      var Source: TUnreadSource;
+      Source.Path  := APath;
+      Source.Reason:= AReason;
+      FUnread:= FUnread + [Source];
+    end;
+  FWriter:= TShardWriter.Create(ShardResultPath(FFolder, FNumber), SaidSoFar);
+end;
+
+procedure TLintWorker.PlantedFault;
+begin
+  if ScanFaultAsked('exit', FNumber) then TerminateProcess(GetCurrentProcess, FAULT_EXIT);
+  if not ScanFaultAsked('memory', FNumber) then Exit;
+  var Blocks: TArray<TBytes>:= nil;
+  for var I: Integer:= 1 to MaxInt do { until Windows gives no more }
+  begin
+    var Block: TBytes;
+    SetLength(Block, FAULT_BLOCK);
+    Blocks:= Blocks + [Block];
+  end;
+end;
+
+{ Hands over the file in hand with all it left behind. }
+procedure TLintWorker.CloseFile;
+begin
+  if FPosition < 0 then Exit;
+  var Item: TShardFile:= Default(TShardFile);
+  Item.Index        := FPlan.Order[FPosition];
+  Item.Findings     := FFindings.ToArray;
+  Item.RuleSkips    := Copy(RuleSkips, FSkips, MaxInt);
+  Item.Unread       := FUnread;
+  Item.ExcSites     := Copy(FLinter.ExcSites, FSites, MaxInt);
+  Item.ExcCandidates:= Copy(FLinter.ExcCandidates, FCands, MaxInt);
+  Item.SaidUpTo     := SaidSoFar;
+  FWriter.Add(Item);
+  FFindings.Clear;
+  FUnread:= nil;
+  FBoard.Finished(FPosition);
+  FPosition:= -1;
+  PlantedFault;
+end;
+
+function TLintWorker.Next(out AIndex: Integer): Boolean;
+begin
+  CloseFile;
+  FPosition:= FBoard.Take(Length(FPlan.Order));
+  Result:= FPosition >= 0;
+  if not Result then Exit;
+  AIndex:= FPlan.Order[FPosition];
+  FSkips:= Length(RuleSkips);
+  FSites:= Length(FLinter.ExcSites);
+  FCands:= Length(FLinter.ExcCandidates);
+end;
+
+procedure TLintWorker.Finish(const ASlots: TArray<TShardSlot>; AAppendTicks: Int64; AAnyRule: Boolean);
+begin
+  { These lists belong to the project-wide rules. A per-file check that begins to use them must be carried over too. }
+  if (UndecidedSites <> nil) or (OtherIndexNotes <> nil) then raise EScanShard.Create('a per-file check left notes that --jobs does not carry over');
+  if ScanFaultAsked('cut', FNumber) then
+  begin
+    FreeAndNil(FWriter);
+    Exit;
+  end;
+  var Totals: TShardTotals:= Default(TShardTotals);
+  Totals.CpuSeconds := CpuSecondsNow;
+  Totals.AnyRule    := AAnyRule;
+  Totals.Slots      := ASlots;
+  Totals.AppendTicks:= AAppendTicks;
+  Totals.Typed      := TypedCounts;
+  Totals.TypedRan   := TypedRulesRan;
+  Totals.SchemaSaid := SchemaReportSaid;
+  Totals.Budget     := RuleBudgetTally;
+  FWriter.Finish(Totals);
+end;
+
+function LintWorkerOfThisProcess: ILintWorker;
+begin
+  Result:= nil;
+  var Said: string:= GetEnvironmentVariable(SCAN_WORKER_ENV);
+  if Said = '' then Exit;
+  Winapi.Windows.SetEnvironmentVariable(SCAN_WORKER_ENV, nil); { not for a process this one starts }
+  var Parts: TArray<string>:= Said.Split(['|']);
+  if Length(Parts) <> 2 then raise EScanShard.CreateFmt('%s=%s: not what lint-all --jobs sets', [SCAN_WORKER_ENV, Said]);
+  Result:= TLintWorker.Create(Parts[0], StrToInt(Parts[1]));
+end;
+
+{ ---- how many -------------------------------------------------------------------------------- }
+
+{ Megabytes that new processes can use: free memory, or what the page file still backs when that is less. }
+function FreeMemoryMB: Int64;
+begin
+  Result:= StrToInt64Def(GetEnvironmentVariable(TEST_FREE_ENV), -1);
+  if Result >= 0 then Exit;
+  var Status: TMemoryStatusEx:= Default(TMemoryStatusEx);
+  Status.dwLength:= SizeOf(Status);
+  if not GlobalMemoryStatusEx(Status) then Exit(0);
+  Result:= Min(Int64(Status.ullAvailPhys), Int64(Status.ullAvailPageFile)) div BYTES_PER_MB;
+end;
+
+function LimitPerProcessMB: Int64;
+begin
+  Result:= StrToInt64Def(GetEnvironmentVariable(TEST_LIMIT_ENV), LIMIT_MB);
+end;
+
+function LintJobsRefusal(const AArgs: TArgs): string;
+begin
+  Result:= '';
+  if AArgs.JobsText = '' then Exit;
+  var Count: Integer;
+  if not TryStrToInt(AArgs.JobsText, Count) or (Count < 1) or (Count > MAX_SCAN_PROCESSES) then
+    Result:= Format('ERROR: lint-all: --jobs %s: a number from 1 to %d is expected. Nothing was answered.', [AArgs.JobsText, MAX_SCAN_PROCESSES]);
+end;
+
+{ The arguments of this process name lint-all: only then can another one be started for the same run. }
+function RunIsLintAllItself(const AArgs: TArgs): Boolean;
+begin
+  if not SameText(AArgs.Command, 'lint-all') then Exit(False);
+  for var I: Integer:= 1 to ParamCount do
+    if SameText(ParamStr(I), 'lint-all') then Exit(True);
+  Result:= False;
+end;
+
+function LintJobsFor(const AArgs: TArgs; AFiles: Integer; out ANote: string): Integer;
+begin
+  ANote := '';
+  Result:= Max(1, Min(AArgs.Jobs, AFiles));
+  if Result = 1 then Exit;
+  if AArgs.Fix or not RunIsLintAllItself(AArgs) then
+  begin
+    ANote:= Format('lint-all: note: --jobs %d: one process scans (%s)', [AArgs.Jobs,
+      if AArgs.Fix then 'a run with --fix' else 'the run is part of another command']);
+    Exit(1);
+  end;
+  var Free: Int64:= FreeMemoryMB;
+  var Fit : Integer:= Max(1, Min(Int64(Result), (Free - RESERVE_MB) div PLAN_MB));
+  if Fit < Result then
+    ANote:= Format('WARNING: lint-all: --jobs %d: %d MB of memory are free, enough for %d scan process%s of %d MB (%d MB stay free)',
+      [AArgs.Jobs, Free, Fit, IfThen(Fit = 1, '', 'es'), PLAN_MB, RESERVE_MB]);
+  Result:= Fit;
+end;
+
+{ ---- the parent ------------------------------------------------------------------------------ }
+
+{ The arguments of this run for a scan process. The RTL gives no argument with a quote in it, so quotes around each are enough. }
+function WorkerArguments: string;
+begin
+  var Kept: TArray<string>:= nil;
+  var I: Integer:= 1;
+  while I <= ParamCount do
+  begin
+    var Arg: string:= ParamStr(I);
+    if MatchText(Arg, PARENT_VALUES) then Inc(I)
+    else if not MatchText(Arg, PARENT_FLAGS) then Kept:= Kept + ['"' + Arg + '"'];
+    Inc(I);
+  end;
+  Result:= string.Join(' ', Kept + ['--no-reindex']);
+end;
+
+procedure AddSlots(var ASum: TArray<TShardSlot>; const AMore: TArray<TShardSlot>);
+begin
+  if Length(ASum) < Length(AMore) then SetLength(ASum, Length(AMore));
+  for var I: Integer:= 0 to High(AMore) do
+  begin
+    Inc(ASum[I].Ticks, AMore[I].Ticks);
+    Inc(ASum[I].Files, AMore[I].Files);
+    ASum[I].Ran:= ASum[I].Ran or AMore[I].Ran;
+  end;
+end;
+
+{ The most memory this process has had, in bytes. }
+function PeakOfThisProcess: Int64;
+begin
+  var Counters: TProcessMemoryCounters:= Default(TProcessMemoryCounters);
+  Counters.cb:= SizeOf(Counters);
+  Result:= if GetProcessMemoryInfo(GetCurrentProcess, @Counters, SizeOf(Counters)) then Counters.PeakPagefileUsage else 0;
+end;
+
+{ Takes over what the processes brought back; the lists of notes get it in the order of the files. }
+function TakeOver(const AOutcome: TPoolOutcome; const AFindings: TList<TLintFinding>; const ALinter: TLinter; const ATimer: ILintPhaseTimer): TPooledScan;
+begin
+  Result:= Default(TPooledScan);
+  Result.StoppedAt:= if AOutcome.Stopped then Length(AOutcome.Files) else -1;
+  for var Line: string in AOutcome.Said do Writeln(ErrOutput, Line);
+  for var Item: TShardFile in AOutcome.Files do
+  begin
+    AFindings.AddRange(Item.Findings);
+    for var Skip: TRuleSkip in Item.RuleSkips do AddRuleSkip(Skip);
+    for var Source: TUnreadSource in Item.Unread do TSourceFile.Report(Source.Path, Source.Reason);
+    ALinter.AddHarvest(Item.ExcSites, Item.ExcCandidates);
+  end;
+  for var Totals: TShardTotals in AOutcome.Totals do
+  begin
+    AddSlots(Result.Slots, Totals.Slots);
+    Inc(Result.AppendTicks, Totals.AppendTicks);
+    Result.AnyRule:= Result.AnyRule or Totals.AnyRule;
+    AddTypedCounts(Totals.Typed);
+    if Totals.TypedRan then NoteTypedRulesRan;
+    if Totals.SchemaSaid then NoteSchemaReportSaid;
+    AddRuleBudgetTally(Totals.Budget);
+    ATimer.AddProcessorTime(Totals.CpuSeconds);
+  end;
+end;
+
+function ScanInProcesses(AJobs: Integer; const AFilePaths, AMarkedRules: TArray<string>; const AFindings: TList<TLintFinding>;
+  const ALinter: TLinter; const ATimer: ILintPhaseTimer; const AOnProgress: TProc<Integer, string>): TPooledScan;
+begin
+  Result:= Default(TPooledScan);
+  var Setup: TPoolSetup:= Default(TPoolSetup);
+  Setup.Jobs            := AJobs;
+  Setup.Exe             := ParamStr(0);
+  Setup.Arguments       := WorkerArguments;
+  Setup.Plan.FilePaths  := AFilePaths;
+  Setup.Plan.Order      := LongestFirst(AFilePaths);
+  Setup.Plan.MarkedRules:= AMarkedRules;
+  Setup.MemoryLimit     := AJobs * LimitPerProcessMB * BYTES_PER_MB;
+  Setup.OnProgress      := AOnProgress;
+  Setup.StopAsked       := function: Boolean begin Result:= BatchStandDownTaken; end;
+  Setup.Folder          := TPath.Combine(TPath.GetTempPath, Format('%s%d_%s', [SCAN_DIR_PREFIX, GetCurrentProcessId, TGUID.NewGuid.ToString]));
+  SweepDeadOwnerDirs(TPath.GetTempPath, SCAN_DIR_PREFIX);
+  try
+    TDirectory.CreateDirectory(Setup.Folder);
+    try
+      var Outcome: TPoolOutcome:= RunScanPool(Setup);
+      if Outcome.Error <> '' then
+      begin
+        Result.Error:= Outcome.Error;
+        Exit;
+      end;
+      Result:= TakeOver(Outcome, AFindings, ALinter, ATimer);
+      ATimer.AddFact('scan processes', 'scan_processes', AJobs);
+      ATimer.AddFact('scan: peak memory of all processes together, MB', 'scan_peak_mb', (Outcome.PeakBytes + PeakOfThisProcess) div BYTES_PER_MB);
+      ATimer.AddFact('scan: limit for the scan processes together, MB', 'scan_limit_mb', Setup.MemoryLimit div BYTES_PER_MB);
+    finally
+      TDirectory.Delete(Setup.Folder, True);
+    end;
+  except
+    on E: Exception do Result.Error:= Format('the scan processes could not be run: %s: %s', [E.ClassName, E.Message]);
+  end;
+end;
+
+end.

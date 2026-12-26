@@ -1,0 +1,520 @@
+unit DRagLint.Lint.ScanPool;
+
+/// <summary>2.9: runs the per-file scan of lint-all in several processes and brings their results back whole. A process that cannot
+/// start, ends early or hands back less than it took is an error with its name: the run then has no result, never a shorter one.</summary>
+/// <remarks>The processes are in a Windows job that ends them when the parent ends, however it ends, and that limits the memory of
+/// all of them together. They take the files one by one from a shared counter; which process scans which file is therefore not fixed,
+/// and nobody may depend on it.</remarks>
+
+interface
+
+uses
+  System.SysUtils,
+  Winapi.Windows,
+  DRagLint.Lint.ScanShard;
+
+type
+  /// <summary>The counters the parent and its scan processes share.</summary>
+  /// <remarks>A named mapping. Every member may be used from any process of the run at any time.</remarks>
+  TScanBoard = class
+  strict private
+    type
+      TCounters = record
+        Taken: Integer; { files handed out }
+        Done : Integer; { files finished }
+        Last : Integer; { position of the file finished last }
+        Stop : Integer; { 1 = take no more files }
+      end;
+      PCounters = ^TCounters;
+    var
+      FMapping : THandle;
+      FCounters: PCounters;
+  public
+    /// <summary>Makes or opens the board.</summary>
+    /// <param name="AName">Its name, unique for the run.</param>
+    /// <param name="AOwner">True in the parent: make it.</param>
+    /// <exception cref="EOSError">Windows refuses.</exception>
+    constructor Create(const AName: string; AOwner: Boolean);
+    /// <summary>Closes this end of it.</summary>
+    destructor Destroy; override;
+    /// <summary>Takes the next file.</summary>
+    /// <param name="ACount">How many there are.</param>
+    /// <returns>Its position in the order of the plan; -1 when all are taken or the run is to stop.</returns>
+    function Take(ACount: Integer): Integer;
+    /// <summary>Says that a file is finished.</summary>
+    /// <param name="APosition">What Take answered.</param>
+    procedure Finished(APosition: Integer);
+    /// <summary>Asks every process to take no more files; the one in hand is finished.</summary>
+    procedure Stop;
+    /// <summary>How many files are finished.</summary>
+    /// <param name="ALast">Position of the last one.</param>
+    /// <returns>The count.</returns>
+    function DoneCount(out ALast: Integer): Integer;
+  end;
+
+  /// <summary>What to run.</summary>
+  TPoolSetup = record
+    /// <summary>Number of processes.</summary>
+    Jobs: Integer;
+    /// <summary>The program.</summary>
+    Exe: string;
+    /// <summary>Its arguments, quoted.</summary>
+    Arguments: string;
+    /// <summary>A new, empty folder of this run; the caller deletes it.</summary>
+    Folder: string;
+    /// <summary>The files and their order. BoardName is set by the pool.</summary>
+    Plan: TScanPlan;
+    /// <summary>Limit of the memory all scan processes have together, in bytes; 0 = none.</summary>
+    MemoryLimit: Int64;
+    /// <summary>Called about five times a second with the number of finished files and the last one.</summary>
+    OnProgress: TProc<Integer, string>;
+    /// <summary>Asked as often: is the run to stop?</summary>
+    StopAsked: TFunc<Boolean>;
+  end;
+
+  /// <summary>What came back.</summary>
+  TPoolOutcome = record
+    /// <summary>Why there is no result; empty = Files is complete, or Stopped.</summary>
+    Error: string;
+    /// <summary>StopAsked said yes; Files holds what was finished.</summary>
+    Stopped: Boolean;
+    /// <summary>The scanned files in the order of the plan's FilePaths.</summary>
+    Files: TArray<TShardFile>;
+    /// <summary>One per process.</summary>
+    Totals: TArray<TShardTotals>;
+    /// <summary>What the checks wrote on stderr, in the order of the files. A line two processes wrote is there once.</summary>
+    Said: TArray<string>;
+    /// <summary>The most memory the scan processes had together at one moment, in bytes.</summary>
+    PeakBytes: Int64;
+  end;
+
+const
+  /// <summary>The environment variable that makes a lint-all a scan process: folder|number.</summary>
+  SCAN_WORKER_ENV = 'DRAGLINT_LINT_SCAN_WORKER';
+  /// <summary>Test seam: 'exit/2' ends process 2 after its first file, 'start/2' lets its start fail, 'cut/2' leaves its result
+  /// without the end, 'memory/2' lets it ask for memory without end.</summary>
+  SCAN_FAULT_ENV = 'DRAGLINT_TEST_LINT_SCAN_FAULT';
+  /// <summary>WaitForMultipleObjects waits for 64 at most; more processes than this bring nothing.</summary>
+  MAX_SCAN_PROCESSES = 32;
+
+/// <summary>The plan file of a run.</summary>
+/// <param name="AFolder">Its folder.</param>
+/// <returns>The path.</returns>
+function ScanPlanPath(const AFolder: string): string;
+
+/// <summary>The result file of a process.</summary>
+/// <param name="AFolder">The folder of the run.</param>
+/// <param name="ANumber">The number of the process, from 1.</param>
+/// <returns>The path.</returns>
+function ShardResultPath(const AFolder: string; ANumber: Integer): string;
+
+/// <summary>Is this the process a test wants to fail?</summary>
+/// <param name="AKind">exit, start, cut or memory.</param>
+/// <param name="ANumber">The number of the process.</param>
+/// <returns>False without the variable SCAN_FAULT_ENV.</returns>
+function ScanFaultAsked(const AKind: string; ANumber: Integer): Boolean;
+
+/// <summary>Runs the scan and waits for it.</summary>
+/// <param name="ASetup">What to run.</param>
+/// <returns>The result, or why there is none. Every process has ended.</returns>
+/// <remarks>Call from one thread.</remarks>
+function RunScanPool(const ASetup: TPoolSetup): TPoolOutcome;
+
+implementation
+
+uses
+  System.Classes,
+  System.Generics.Collections,
+  System.IOUtils,
+  System.Math,
+  DRagLint.Core.Encoding,
+  DRagLint.Core.JobObject,
+  DRagLint.Core.LintBudget;
+
+const
+  POLL_MS       = 200;
+  END_WAIT_MS   = 10_000; { for processes that were ended by force }
+  KILLED_CODE   = 1;
+  TAIL_LINES    = 6;      { of the stderr of a process that failed }
+  LIMIT_REACHED = 0.95;
+  BYTES_PER_MB  = 1024 * 1024;
+
+type
+  TScanProcess = record
+    Number: Integer;
+    Pid   : DWORD;
+    Handle: THandle;
+    Said  : string; { the file with its stdout and stderr }
+    Ended : Boolean;
+  end;
+
+  TScanPool = class
+  strict private
+    FSetup  : TPoolSetup;
+    FJob    : THandle;
+    FBoard  : TScanBoard;
+    FRuns   : TArray<TScanProcess>;
+    FResults: TArray<TShardResult>;
+    FOut    : TPoolOutcome;
+    function NameOf(const ARun: TScanProcess): string;
+    procedure Fail(const AText: string);
+    function MakeJob: Boolean;
+    procedure ReadPeak;
+    function MemoryNote: string;
+    procedure StartOne(var ARun: TScanProcess);
+    procedure Reap(var ARun: TScanProcess);
+    procedure EndAll;
+    procedure Watch;
+    procedure Collect;
+    procedure CollectSaid(const AOwner: TArray<Integer>; const AFrom: TArray<Int64>);
+  public
+    constructor Create(const ASetup: TPoolSetup);
+    destructor Destroy; override;
+    function Run: TPoolOutcome;
+  end;
+
+{ TScanBoard }
+
+constructor TScanBoard.Create(const AName: string; AOwner: Boolean);
+begin
+  inherited Create;
+  FMapping:= if AOwner then CreateFileMapping(INVALID_HANDLE_VALUE, nil, PAGE_READWRITE, 0, SizeOf(TCounters), PChar(AName))
+    else OpenFileMapping(FILE_MAP_WRITE, False, PChar(AName));
+  if FMapping = 0 then RaiseLastOSError;
+  FCounters:= MapViewOfFile(FMapping, FILE_MAP_WRITE, 0, 0, SizeOf(TCounters));
+  if FCounters = nil then RaiseLastOSError;
+end;
+
+destructor TScanBoard.Destroy;
+begin
+  if FCounters <> nil then UnmapViewOfFile(FCounters);
+  if FMapping <> 0 then CloseHandle(FMapping);
+  inherited Destroy;
+end;
+
+function TScanBoard.Take(ACount: Integer): Integer;
+begin
+  if AtomicCmpExchange(FCounters.Stop, 0, 0) <> 0 then Exit(-1);
+  Result:= AtomicIncrement(FCounters.Taken) - 1;
+  if Result >= ACount then Result:= -1;
+end;
+
+procedure TScanBoard.Finished(APosition: Integer);
+begin
+  AtomicExchange(FCounters.Last, APosition);
+  AtomicIncrement(FCounters.Done);
+end;
+
+procedure TScanBoard.Stop;
+begin
+  AtomicExchange(FCounters.Stop, 1);
+end;
+
+function TScanBoard.DoneCount(out ALast: Integer): Integer;
+begin
+  Result:= AtomicCmpExchange(FCounters.Done, 0, 0);
+  ALast := AtomicCmpExchange(FCounters.Last, 0, 0);
+end;
+
+{ ---- names ----------------------------------------------------------------------------------- }
+
+function ScanPlanPath(const AFolder: string): string;
+begin
+  Result:= TPath.Combine(AFolder, 'plan.bin');
+end;
+
+function ShardResultPath(const AFolder: string; ANumber: Integer): string;
+begin
+  Result:= TPath.Combine(AFolder, Format('scan%d.bin', [ANumber]));
+end;
+
+function ScanFaultAsked(const AKind: string; ANumber: Integer): Boolean;
+begin
+  Result:= SameText(GetEnvironmentVariable(SCAN_FAULT_ENV), Format('%s/%d', [AKind, ANumber]));
+end;
+
+{ TScanPool }
+
+constructor TScanPool.Create(const ASetup: TPoolSetup);
+begin
+  inherited Create;
+  FSetup:= ASetup;
+  FOut  := Default(TPoolOutcome);
+end;
+
+destructor TScanPool.Destroy;
+begin
+  for var Run: TScanProcess in FRuns do
+    if Run.Handle <> 0 then CloseHandle(Run.Handle);
+  if FJob <> 0 then CloseHandle(FJob);
+  FBoard.Free;
+  inherited Destroy;
+end;
+
+function TScanPool.NameOf(const ARun: TScanProcess): string;
+begin
+  Result:= Format('scan process %d of %d', [ARun.Number, FSetup.Jobs]);
+  if ARun.Pid <> 0 then Result:= Result + Format(' (process id %d)', [ARun.Pid]);
+end;
+
+{ The text of a file of the run: this program wrote it, in the encoding of its console output. }
+function SaidText(const ABytes: TBytes): string;
+begin
+  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(ABytes));
+end;
+
+{ The last lines a process wrote. }
+function TailOf(const ARun: TScanProcess): string;
+begin
+  Result:= '';
+  if not TFile.Exists(ARun.Said) then Exit;
+  var Lines: TArray<string>:= SaidText(TFile.ReadAllBytes(ARun.Said)).TrimRight.Split([#13#10, #10]);
+  Lines:= Copy(Lines, Max(0, Length(Lines) - TAIL_LINES), TAIL_LINES);
+  Result:= string.Join(sLineBreak, Lines).Trim;
+  if Result <> '' then Result:= sLineBreak + 'Its last lines:' + sLineBreak + Result;
+end;
+
+{ The first error stands; the others follow from it. }
+procedure TScanPool.Fail(const AText: string);
+begin
+  if FOut.Error = '' then FOut.Error:= AText;
+end;
+
+function TScanPool.MakeJob: Boolean;
+begin
+  FJob:= CreateJobObject(nil, nil);
+  var Info: TJobObjectExtendedLimitInformation:= Default(TJobObjectExtendedLimitInformation);
+  Info.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+  if FSetup.MemoryLimit > 0 then
+  begin
+    Info.BasicLimitInformation.LimitFlags:= Info.BasicLimitInformation.LimitFlags or JOB_OBJECT_LIMIT_JOB_MEMORY;
+    Info.JobMemoryLimit:= NativeUInt(FSetup.MemoryLimit);
+  end;
+  Result:= (FJob <> 0) and SetInformationJobObject(FJob, JobObjectExtendedLimitInformation, @Info, SizeOf(Info));
+  if not Result then Fail('the scan processes cannot be tied to this one: ' + SysErrorMessage(GetLastError));
+end;
+
+procedure TScanPool.ReadPeak;
+begin
+  var Info: TJobObjectExtendedLimitInformation:= Default(TJobObjectExtendedLimitInformation);
+  var Got: DWORD;
+  if QueryInformationJobObject(FJob, JobObjectExtendedLimitInformation, @Info, SizeOf(Info), @Got) then FOut.PeakBytes:= Info.PeakJobMemoryUsed;
+end;
+
+procedure TScanPool.StartOne(var ARun: TScanProcess);
+var
+  Security: TSecurityAttributes;
+  Startup : TStartupInfoW;
+  Info    : TProcessInformation;
+begin
+  Security:= Default(TSecurityAttributes);
+  Security.nLength:= SizeOf(Security);
+  Security.bInheritHandle:= True;
+  var Said: THandle:= CreateFile(PChar(ARun.Said), GENERIC_WRITE, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, @Security,
+    CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+  if Said = INVALID_HANDLE_VALUE then
+  begin
+    Fail(Format('%s could not be started: %s: %s', [NameOf(ARun), ARun.Said, SysErrorMessage(GetLastError)]));
+    Exit;
+  end;
+  try
+    Startup:= Default(TStartupInfoW);
+    Startup.cb        := SizeOf(Startup);
+    Startup.dwFlags   := STARTF_USESTDHANDLES;
+    Startup.hStdInput := 0;
+    Startup.hStdOutput:= Said;
+    Startup.hStdError := Said;
+    var Exe: string:= FSetup.Exe;
+    if ScanFaultAsked('start', ARun.Number) then Exe:= Exe + '.not-there';
+    var Line: string:= Format('"%s" %s', [Exe, FSetup.Arguments]);
+    UniqueString(Line);
+    SetEnvironmentVariable(SCAN_WORKER_ENV, PChar(Format('%s|%d', [FSetup.Folder, ARun.Number])));
+    try
+      { suspended until it is in the job: a parent that is ended now leaves nothing behind }
+      if not CreateProcessOwnHandles(nil, PChar(Line), CREATE_NO_WINDOW or CREATE_SUSPENDED, Startup, Info) then
+      begin
+        Fail(Format('%s could not be started: %s', [NameOf(ARun), SysErrorMessage(GetLastError)]));
+        Exit;
+      end;
+    finally
+      SetEnvironmentVariable(SCAN_WORKER_ENV, nil);
+    end;
+    ARun.Handle:= Info.hProcess;
+    ARun.Pid   := Info.dwProcessId;
+    if AssignProcessToJobObject(FJob, Info.hProcess) then ResumeThread(Info.hThread)
+    else
+    begin
+      Fail(Format('%s could not be tied to this process: %s', [NameOf(ARun), SysErrorMessage(GetLastError)]));
+      TerminateProcess(Info.hProcess, KILLED_CODE);
+    end;
+    CloseHandle(Info.hThread);
+  finally
+    CloseHandle(Said);
+  end;
+end;
+
+{ What to add to the error of a process when all of them have used up their memory. }
+function TScanPool.MemoryNote: string;
+begin
+  ReadPeak;
+  Result:= '';
+  if (FSetup.MemoryLimit > 0) and (FOut.PeakBytes > FSetup.MemoryLimit * LIMIT_REACHED) then
+    Result:= Format(' -- the scan processes reached their limit of %d MB together: use a smaller --jobs', [FSetup.MemoryLimit div BYTES_PER_MB]);
+end;
+
+{ A process has ended: its result must be whole. }
+procedure TScanPool.Reap(var ARun: TScanProcess);
+begin
+  ARun.Ended:= True;
+  var Code: DWORD:= High(DWORD);
+  GetExitCodeProcess(ARun.Handle, Code);
+  { the command line turns the 0 of a run that could not read a file into LINT_EXIT_INCOMPLETE }
+  if (Code <> 0) and (Code <> LINT_EXIT_INCOMPLETE) then
+  begin
+    Fail(Format('%s ended with exit code %d before its files were done%s.%s', [NameOf(ARun), Code, MemoryNote, TailOf(ARun)]));
+    Exit;
+  end;
+  try
+    FResults[ARun.Number - 1]:= ReadShardResult(ShardResultPath(FSetup.Folder, ARun.Number));
+  except
+    on E: Exception do Fail(Format('%s handed back no whole result (%s)%s.%s', [NameOf(ARun), E.Message, MemoryNote, TailOf(ARun)]));
+  end;
+end;
+
+procedure TScanPool.EndAll;
+begin
+  if FJob <> 0 then TerminateJobObject(FJob, KILLED_CODE);
+  for var Run: TScanProcess in FRuns do
+    if Run.Handle <> 0 then WaitForSingleObject(Run.Handle, END_WAIT_MS);
+end;
+
+{ Until every process has ended, or one has failed. }
+procedure TScanPool.Watch;
+begin
+  while FOut.Error = '' do
+  begin
+    var Handles: TArray<THandle>:= nil;
+    var Which  : TArray<Integer>:= nil;
+    for var I: Integer:= 0 to High(FRuns) do
+      if not FRuns[I].Ended then
+      begin
+        Handles:= Handles + [FRuns[I].Handle];
+        Which  := Which + [I];
+      end;
+    if Length(Handles) = 0 then Break;
+    var Ready: DWORD:= WaitForMultipleObjects(Length(Handles), @Handles[0], False, POLL_MS);
+    if Ready = WAIT_FAILED then Fail('waiting for the scan processes failed: ' + SysErrorMessage(GetLastError))
+    else if Ready <> WAIT_TIMEOUT then Reap(FRuns[Which[Ready - WAIT_OBJECT_0]]);
+    var Last: Integer;
+    var Done: Integer:= FBoard.DoneCount(Last);
+    if (Done > 0) and Assigned(FSetup.OnProgress) then FSetup.OnProgress(Done, FSetup.Plan.FilePaths[FSetup.Plan.Order[Last]]);
+    if not FOut.Stopped and Assigned(FSetup.StopAsked) and FSetup.StopAsked() then
+    begin
+      FOut.Stopped:= True;
+      FBoard.Stop;
+    end;
+  end;
+end;
+
+{ Puts the files of all processes into the order of the plan and checks that every one is there once. }
+procedure TScanPool.Collect;
+begin
+  var Total: Integer:= Length(FSetup.Plan.FilePaths);
+  var Files: TArray<TShardFile>;
+  var Owner: TArray<Integer>; { the process that scanned it, from 1 }
+  var From : TArray<Int64>;
+  SetLength(Files, Total);
+  SetLength(Owner, Total);
+  SetLength(From, Total);
+  for var I: Integer:= 0 to High(FResults) do
+  begin
+    var Mark: Int64:= FResults[I].SaidFrom;
+    for var Item: TShardFile in FResults[I].Files do
+    begin
+      if (Item.Index < 0) or (Item.Index >= Total) or (Owner[Item.Index] <> 0) then
+      begin
+        Fail(Format('%s handed back a file it was not given', [NameOf(FRuns[I])]));
+        Exit;
+      end;
+      Files[Item.Index]:= Item;
+      Owner[Item.Index]:= I + 1;
+      From[Item.Index] := Mark;
+      Mark:= Item.SaidUpTo;
+    end;
+    FOut.Totals:= FOut.Totals + [FResults[I].Totals];
+  end;
+  for var I: Integer:= 0 to Total - 1 do
+    if Owner[I] <> 0 then FOut.Files:= FOut.Files + [Files[I]]
+    else if not FOut.Stopped then
+    begin
+      Fail(Format('no scan process handed back %s', [FSetup.Plan.FilePaths[I]]));
+      Exit;
+    end;
+  CollectSaid(Owner, From);
+end;
+
+{ What each process wrote while it scanned a file. A message that a program writes once per run comes from every process: only the first counts. }
+procedure TScanPool.CollectSaid(const AOwner: TArray<Integer>; const AFrom: TArray<Int64>);
+begin
+  var Texts: TArray<TBytes>;
+  SetLength(Texts, Length(FRuns));
+  for var I: Integer:= 0 to High(FRuns) do Texts[I]:= TFile.ReadAllBytes(FRuns[I].Said);
+  var FirstBy: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  try
+    for var Item: TShardFile in FOut.Files do
+    begin
+      var By: Integer:= AOwner[Item.Index];
+      if Item.SaidUpTo <= AFrom[Item.Index] then Continue;
+      var Part: string:= SaidText(Copy(Texts[By - 1], AFrom[Item.Index], Item.SaidUpTo - AFrom[Item.Index]));
+      for var Line: string in Part.TrimRight.Split([#13#10, #10]) do
+      begin
+        var First: Integer;
+        if not FirstBy.TryGetValue(Line, First) then
+        begin
+          First:= By;
+          FirstBy.Add(Line, By);
+        end;
+        if First = By then FOut.Said:= FOut.Said + [Line];
+      end;
+    end;
+  finally
+    FirstBy.Free;
+  end;
+end;
+
+function TScanPool.Run: TPoolOutcome;
+begin
+  SetLength(FRuns, FSetup.Jobs);
+  SetLength(FResults, FSetup.Jobs);
+  FSetup.Plan.BoardName:= Format('Local\drag-lint-scan-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString]);
+  FBoard:= TScanBoard.Create(FSetup.Plan.BoardName, True);
+  WriteScanPlan(ScanPlanPath(FSetup.Folder), FSetup.Plan);
+  if not MakeJob then Exit(FOut);
+  try
+    for var I: Integer:= 0 to High(FRuns) do
+    begin
+      FRuns[I].Number:= I + 1;
+      FRuns[I].Said  := TPath.Combine(FSetup.Folder, Format('scan%d.txt', [I + 1]));
+      StartOne(FRuns[I]);
+      if FOut.Error <> '' then Break;
+    end;
+    Watch;
+    ReadPeak;
+  finally
+    EndAll;
+  end;
+  if FOut.Error = '' then Collect;
+  Result:= FOut;
+end;
+
+function RunScanPool(const ASetup: TPoolSetup): TPoolOutcome;
+begin
+  var Pool: TScanPool:= TScanPool.Create(ASetup);
+  try
+    Result:= Pool.Run;
+  finally
+    Pool.Free;
+  end;
+end;
+
+end.
