@@ -68,6 +68,8 @@ function InTernary: Integer;
 function InNot: Boolean;
 function InRaise: TObject;
 function OnlyInTests: Boolean;
+function WithPair(AList: TObject; const AName: string): TObject;
+function StrPLCopy: Integer;
 function AddLine: Integer;
 function AddChecked: Boolean; // HIT
 
@@ -308,6 +310,17 @@ begin
   Result := True;
 end;
 
+function StrPLCopy: Integer;
+begin
+  Result := 1;
+end;
+
+function WithPair(AList: TObject; const AName: string): TObject;
+begin
+  Writeln(AName);
+  Result := AList;
+end;
+
 function OnlyInTests: Boolean;
 begin
   Result := True;
@@ -400,6 +413,8 @@ begin
   OldStyle;
   Convert<Integer>(InGeneric);
   AddLine;
+  WithPair(nil, 'a');
+  StrPLCopy;
   AddChecked;
   InGeneric;
   ReadInto(Number);

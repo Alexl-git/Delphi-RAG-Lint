@@ -14,8 +14,16 @@ begin
   Result := True;
 end;
 
+procedure Expect(ANumber: Integer; ALoudly: Boolean);
+begin
+  Writeln(ANumber, ALoudly);
+end;
+
 procedure Check;
 begin
+  Expect(1, True);
+  Expect(2, True);
+  Expect(3, True);
   Prepare;
   OnlyInTests;
   OnlyTestValue(7);

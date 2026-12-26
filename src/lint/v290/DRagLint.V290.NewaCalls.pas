@@ -10,6 +10,7 @@ unit DRagLint.V290.NewaCalls;
     * a call with its name could not be bound to anything, or stands in a branch of a conditional directive that this index did not compile;
     * the file of a call changed since it was indexed;
     * the index is one of a package, or of a folder without a program, and the routine can be seen from outside;
+    * it has the name of a routine of the RTL or of Windows, and stands in for it;
     * only automated tests call it, and it is no part of a test: what they do with it says nothing about the program;
     * another program lists the unit and names the routine, or its index cannot be asked. }
 
@@ -72,6 +73,8 @@ type
   public
     /// <summary>The calls in file and line order.</summary>
     Calls: TArray<TKnownCall>;  // dl:ok public-field -- REVIEWED 2026-12-26 a row that TKnownCalls fills
+    /// <summary>True when it is declared in a unit of an automated test.</summary>
+    IsOfTest: Boolean;  // dl:ok public-field -- REVIEWED 2026-12-26 a row that TKnownCalls fills
     /// <summary>Set while the index is read: one use is not a known call.</summary>
     IsDoubtful: Boolean;  // dl:ok public-field -- REVIEWED 2026-12-26 a row that TKnownCalls fills
     /// <summary>Creates the row.</summary>
@@ -130,6 +133,7 @@ type
     procedure DoubtLookups;
     procedure ReadFile(const APath: string; APlaces: TList<TPlace>);
     function IsType(const AName: string): Boolean;
+    function IsStandIn(ARoutine: TKnownRoutine): Boolean;
     function IsTest(const APath: string): Boolean;
     function OnlyTestsCall(ARoutine: TKnownRoutine): Boolean;
     procedure DoubtInactive(const APath: string);
@@ -171,6 +175,10 @@ uses
 
 const
   DOT = '.';
+  TEST = 'test';
+  TESTS = 'tests';
+  SCOPE_RTL = 'System.';
+  SCOPE_WINDOWS = 'Winapi.';
   SHOWN_PLACES = 3;
   DIRECTIVE_MARK = '{$IF';
   DIRECTIVE_MARK_OLD = '(*$IF';
@@ -625,16 +633,33 @@ begin
   TAstParseCache.Clear;
 end;
 
+{ OrderTests, Test.Orders: a program that tests without a framework names its units so. }
+function IsNamedTest(const APath: string): Boolean;
+begin
+  var LParts: TArray<string>:= LowerCase(TPath.GetFileNameWithoutExtension(APath)).Split([DOT]);
+  Result:= LParts[0].StartsWith(TEST) or LParts[High(LParts)].EndsWith(TEST) or LParts[High(LParts)].EndsWith(TESTS);
+end;
+
+{ A plain routine with the name of one of the RTL stands in for it, and keeps its heading. }
+function TKnownCalls.IsStandIn(ARoutine: TKnownRoutine): Boolean;
+begin
+  Result:= False;
+  if (FCtx.LibStore = nil) or ARoutine.OwnerIsClass then Exit;
+  for var LSymbol: TSymbol in FCtx.LibStore.FindSymbolsByNameOfKinds(ARoutine.Name, [skFunction, skProcedure]) do
+    if StartsText(SCOPE_RTL, LSymbol.QualifiedName) or StartsText(SCOPE_WINDOWS, LSymbol.QualifiedName) then Exit(True);
+end;
+
 function TKnownCalls.IsTest(const APath: string): Boolean;
 begin
   if FTests.TryGetValue(LowerCase(APath), Result) then Exit;
-  Result:= TFile.Exists(APath) and IsTestSource(TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath)));
+  Result:= TFile.Exists(APath) and (IsNamedTest(APath) or IsTestSource(TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath))));
   FTests.Add(LowerCase(APath), Result);
 end;
 
 function TKnownCalls.OnlyTestsCall(ARoutine: TKnownRoutine): Boolean;
 begin
-  if IsTest(ARoutine.Path) then Exit(False);
+  ARoutine.IsOfTest:= IsTest(ARoutine.Path);
+  if ARoutine.IsOfTest then Exit(False);
   for var LCall: TKnownCall in ARoutine.Calls do
     if not IsTest(LCall.Path) then Exit(False);
   Result:= True;
@@ -646,7 +671,7 @@ begin
   try
     for var LRoutine: TKnownRoutine in FById.Values do
     begin
-      if LRoutine.IsDoubtful or (LRoutine.Calls = nil) or OnlyTestsCall(LRoutine) then Continue;
+      if LRoutine.IsDoubtful or (LRoutine.Calls = nil) or OnlyTestsCall(LRoutine) or IsStandIn(LRoutine) then Continue;
       TArray.Sort<TKnownCall>(LRoutine.Calls, TComparer<TKnownCall>.Construct(
         function(const ALeft, ARight: TKnownCall): Integer
         begin

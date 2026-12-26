@@ -6,7 +6,7 @@ unit DRagLint.V290.NewaUnusedResult;
   SILENT for a function
     * that DRagLint.V290.NewaCalls does not know all calls of;
     * with a var or out parameter: what the caller needs comes back there;
-    * that returns its own class: made to be chained;
+    * that returns its own class, or the type of its first parameter: made to be chained;
     * that gives back what it added or made (AddItem), unless the result is a Boolean. }
 
 interface
@@ -40,6 +40,7 @@ const
   MSG_MANY = 'None of the %3:d calls of %0:s uses its result (%1:s): %2:s. Look at the result where a failure matters, or make %0:s a procedure';
 
   TRUTH_TYPES: TArray<string> = ['Boolean', 'BOOL', 'LongBool', 'HRESULT'];
+  REFERENCE_STARTS = ['T', 'P'];  { TStrings, PChar; a TPoint among them costs a finding, no more }
   MAKERS: TArray<string> = ['Add', 'Append', 'Insert', 'New', 'Create', 'Make', 'Push', 'Register'];
 
 function HasOutParameter(ARoutine: TKnownRoutine): Boolean;
@@ -62,10 +63,18 @@ begin
   Result:= not MatchText(ARoutine.ResultType, TRUTH_TYPES) and StartsWithMaker(ARoutine.Name);
 end;
 
+{ AddPair(List, ..): TStrings gives back what it was given: made to be chained. }
+function GivesBackItsArgument(ARoutine: TKnownRoutine): Boolean;
+begin
+  Result:= (ARoutine.Parameters <> nil) and SameText(ARoutine.Parameters[0].TypeName, ARoutine.ResultType) and
+    CharInSet(ARoutine.ResultType[1], REFERENCE_STARTS);
+end;
+
 function IsNeverUsed(ARoutine: TKnownRoutine): Boolean;
 begin
   var LType: string:= ARoutine.ResultType;
-  if (LType = '') or SameText(LType, ARoutine.Owner) or HasOutParameter(ARoutine) or GivesBackTheNewOne(ARoutine) then Exit(False);
+  if (LType = '') or SameText(LType, ARoutine.Owner) or HasOutParameter(ARoutine) or GivesBackTheNewOne(ARoutine) or
+    GivesBackItsArgument(ARoutine) then Exit(False);
   for var LCall: TKnownCall in ARoutine.Calls do
     if not LCall.IsStatement then Exit(False);
   Result:= True;

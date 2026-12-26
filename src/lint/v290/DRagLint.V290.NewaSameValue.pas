@@ -6,6 +6,7 @@ unit DRagLint.V290.NewaSameValue;
   SILENT for a routine
     * that DRagLint.V290.NewaCalls does not know all calls of;
     * with fewer than MIN_CALLS calls;
+    * of an automated test: a helper there is written for the next case too;
     * whose call passes a constant or an expression: a name says why the value is what it is, and it can change.
   and for a parameter that is there for the shape of the call:
     * a routine beside it has a parameter of that name (ReadString and ReadInteger with a Section each);
@@ -107,7 +108,7 @@ begin
   Result:= nil;
   var LFound: TArray<TKnownRoutine>:= nil;
   for var LRoutine: TKnownRoutine in ACalls.Routines do
-    if PartsOf(ACalls, LRoutine) <> '' then LFound:= LFound + [LRoutine];
+    if not LRoutine.IsOfTest and (PartsOf(ACalls, LRoutine) <> '') then LFound:= LFound + [LRoutine];
   for var LRoutine: TKnownRoutine in ACalls.WithoutOtherUsers(RULE_SAME_VALUE, LFound) do
     Result:= Result + [FindingOf(LRoutine, PartsOf(ACalls, LRoutine), ACfg)];
 end;

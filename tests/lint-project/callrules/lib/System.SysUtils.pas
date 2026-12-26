@@ -12,7 +12,14 @@ type
     constructor Create(const AMessage: string);
   end;
 
+function StrPLCopy: Integer;
+
 implementation
+
+function StrPLCopy: Integer;
+begin
+  Result := 0;
+end;
 
 constructor Exception.Create(const AMessage: string);
 begin
