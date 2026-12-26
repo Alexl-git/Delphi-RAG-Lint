@@ -55,7 +55,7 @@ A finding row never has a `kind` member.
 ## `--notices-in-findings` (the old shape)
 
 Restores the 2.3 shape: the notice rows go back into the `--json` array (without the `kind` member a 2.3
-consumer never saw). It exists so an existing consumer can move at its own pace. It still works in 2.5 and will be removed in a later release.
+consumer never saw), except `other-project-indexes`, which no 2.3 consumer knows. It exists so an existing consumer can move at its own pace. It still works in 2.5 and will be removed in a later release.
 
 ## Message fixes in the same change
 

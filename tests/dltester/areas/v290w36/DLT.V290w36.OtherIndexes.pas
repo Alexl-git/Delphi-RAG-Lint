@@ -96,7 +96,7 @@ const
   IDS: array[0..9] of string = (
     'J1 no other project: no row other-project-indexes',
     'J2 a group project that uses the symbol: the row names it, its file and one use',
-    'J3 the row is a note: severity info, no file; the plain --json document does not have it',
+    'J3 the row is a note: severity info, no file; the --notices-in-findings document does not have it',
     'J4 an index that cannot be opened: left out, not-opened',
     'J5 a stale index: left out, not-current, and named on stderr',
     'O1 the group lists AppB, AppC or AppC, AppB: the same JSON',
@@ -166,7 +166,12 @@ begin
       end;
     var Lint: TFunc<TArray<string>, TRun>:= function(pMore: TArray<string>): TRun
       begin
-        Result:= Plain(pMore + ['--notices-in-findings']);
+        var Notices: string:= Fx.P('notices.json');
+        if TFile.Exists(Notices) then TFile.Delete(Notices);
+        Result:= Plain(pMore + ['--notices-file', Notices]);
+        var Rows: string:= Result.Rows;
+        if TFile.Exists(Notices) then ReadRows(TFile.ReadAllText(Notices), Result);
+        Result.Rows:= Rows;
       end;
     var Add: TProc<Integer, Boolean, TRun>:= procedure(pId: Integer; pOk: Boolean; pRun: TRun)
       begin
@@ -180,14 +185,14 @@ begin
     var One: TRun:= Lint(nil);
     Add(1, (One.Rows = NOBODY + ',') and One.Row.Contains('"used":[{"name":"appb","db":') and One.Row.Contains('AppB.sqlite","used_there":1}]') and
       One.Row.Contains('"left_out":[]'), One);
-    var Bare: TRun:= Plain(nil);
+    var Bare: TRun:= Plain(['--notices-in-findings']);
     Add(2, One.Row.Contains('"severity":"info","file_path":""') and (One.Code = Bare.Code) and (Bare.Rows = One.Rows) and (Bare.Row = ''), Bare);
 
     Group('AppA,AppB,AppC');
     var First: TRun:= Lint(nil);
     Group('AppC,AppB,AppA');
     var Second: TRun:= Lint(nil);
-    Add(5, (First.StdOut = Second.StdOut) and (First.Row <> ''), Second);
+    Add(5, (First.StdOut = Second.StdOut) and (First.Row = Second.Row) and (First.Row <> ''), Second);
     Add(6, (First.StdErr = Second.StdErr) and (First.StdErr <> ''), Second);
 
     var Off: TRun:= Lint(['--shared-db', 'none']);

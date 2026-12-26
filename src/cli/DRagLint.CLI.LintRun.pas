@@ -9269,7 +9269,8 @@ begin
     { 1.70 LIBWARN: asked only on the --json path, which owns the row. --library-db none declares "no library" and
       keeps the JSON document as it was (the warning line is silenced the same way); the text note still says it. }
     function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow, ProgNotRun.JsonRow,
-          OtherIndexesRow(AArgs, OtherIndexes, Withheld)]; end
+          { --notices-in-findings is the 2.3 document for a consumer that never knew this notice }
+          (if AArgs.NoticesInFindings then nil else OtherIndexesRow(AArgs, OtherIndexes, Withheld))]; end
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +
