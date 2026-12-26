@@ -266,11 +266,11 @@ begin
   else if LEntity.NodeType = N_IDENT then LProc:= CmpLow(FSrc, LEntity)
   else Exit;
   { 2.8: inside TProps.Insert the call Insert(Index, Name, Text) means the method of the class }
-  if (LEntity.NodeType = N_IDENT) and EndsStr('.' + LProc, FRoutine) then Exit;
   { 2.9: and so it does in every other method when the unit declares an Insert of its own; a plain routine sees only an own
     Insert that is no method }
   var LPlain: Boolean;
-  if (LEntity.NodeType = N_IDENT) and FOwn.TryGetValue(LProc, LPlain) and (LPlain or FRoutine.Contains('.')) then Exit;
+  if (LEntity.NodeType = N_IDENT)
+    and (EndsStr('.' + LProc, FRoutine) or (FOwn.TryGetValue(LProc, LPlain) and (LPlain or FRoutine.Contains('.')))) then Exit;
   { 2.8: Insert(Index, S) or Delete(Path) is a method of the class, not the intrinsic with its three arguments }
   if MatchText(LProc, [PROC_INSERT, PROC_DELETE]) and ArgAt(ACall, INTRINSIC_LAST_ARG).IsNull then Exit;
   var LTarget: TTSNode:= if LProc = PROC_INSERT then ArgAt(ACall, INSERT_TARGET_ARG)
