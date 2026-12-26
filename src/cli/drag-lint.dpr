@@ -181,6 +181,7 @@ uses
   DRagLint.Lint.UnusedGlobal in '..\lint\DRagLint.Lint.UnusedGlobal.pas',
   DRagLint.Lint.DataModuleFormGlobal in '..\lint\DRagLint.Lint.DataModuleFormGlobal.pas',
   DRagLint.Lint.ParamTooWide in '..\lint\DRagLint.Lint.ParamTooWide.pas',
+  DRagLint.Lint.InReach in '..\lint\DRagLint.Lint.InReach.pas',
   DRagLint.Lint.InitSections in '..\lint\DRagLint.Lint.InitSections.pas',
   DRagLint.Lint.RefTypeRules in '..\lint\DRagLint.Lint.RefTypeRules.pas',
   DRagLint.Lint.SharedScope in '..\lint\DRagLint.Lint.SharedScope.pas',
@@ -1111,7 +1112,8 @@ uses
   DRagLint.Report.OutEffect in '..\report\DRagLint.Report.OutEffect.pas',
   DRagLint.Report.CodeLists in '..\report\DRagLint.Report.CodeLists.pas',
   DRagLint.Report.CodeListsHtml in '..\report\DRagLint.Report.CodeListsHtml.pas',
-  DRagLint.CLI.CodeList in 'DRagLint.CLI.CodeList.pas';
+  DRagLint.CLI.CodeList in 'DRagLint.CLI.CodeList.pas',
+  DRagLint.Core.EditorArgs in '..\core\DRagLint.Core.EditorArgs.pas';
 
 begin
   {$IFDEF DL_EUREKALOG}

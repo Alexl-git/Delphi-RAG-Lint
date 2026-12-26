@@ -82,6 +82,7 @@ uses
   , TreeSitter
   , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Lint.InReach
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V151.CMP.Support
   , DRagLint.V169.RcH1
@@ -429,11 +430,11 @@ begin
     Result:= LowerCase(CmpLeaf(FScope.TypeAt(CmpLow(FSrc, LNode), Integer(LNode.StartPoint.Row) + 1)));
 end;
 
-{ True when the project declares a type of this name in another unit than the one the lock comes from. }
+{ True when the file can see a type of this name in another unit than the one the lock comes from. }
 function TLockScan.DeclaredElsewhere(const AType: TLockType): Boolean;
 begin
   Result:= False;
-  for var S: TSymbol in FCtx.Store.FindSymbolsByNameOfKinds(AType.Name, TYPE_KINDS) do
+  for var S: TSymbol in InReach(FCtx.Store, FCtx.FileId, FCtx.Store.FindSymbolsByNameOfKinds(AType.Name, TYPE_KINDS)) do
     if not SameText(S.QualifiedName, AType.UnitName + '.' + AType.Name) then Exit(True);
 end;
 
@@ -461,7 +462,7 @@ begin
     for var I: Integer:= Low(LOCK_TYPES) to High(LOCK_TYPES) do
       if SameText(LOCK_TYPES[I].Name, LName) then
         Exit(if DeclaredElsewhere(LOCK_TYPES[I]) or (LOCK_TYPES[I].NeedsProof and not Proven(LOCK_TYPES[I])) then -1 else I);
-    var LAliases: TArray<TSymbol>:= FCtx.Store.FindSymbolsByNameOfKinds(LName, TYPE_KINDS);
+    var LAliases: TArray<TSymbol>:= InReach(FCtx.Store, FCtx.FileId, FCtx.Store.FindSymbolsByNameOfKinds(LName, TYPE_KINDS));
     if (Length(LAliases) <> 1) or (LAliases[0].Kind <> skTypeAlias) then Break;
     var LTarget: string:= CmpLeaf(LAliases[0].Signature);
     if LTarget = '' then Break;
@@ -483,7 +484,7 @@ end;
 
 function TLockScan.MonitorIsForeign: Boolean;
 begin
-  Result:= Length(FCtx.Store.FindSymbolsByNameOfKinds(TYPE_MONITOR, TYPE_KINDS)) > 0;
+  Result:= InReach(FCtx.Store, FCtx.FileId, FCtx.Store.FindSymbolsByNameOfKinds(TYPE_MONITOR, TYPE_KINDS)) <> nil;
 end;
 
 { TMonitor.Enter(X), MonitorEnter(X), EnterCriticalSection(X) and their releases. }

@@ -1,0 +1,30 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV280ancscope28Test.V280ancscope28Check
+	.alias
+	.form
+	.hidden
+	.late_form
+	.late_own_base
+	.late_own_name
+	.nested
+	.nested_alias
+	.nested_passed_on
+	.nested_twice
+	.one_line_base
+	.one_of_two
+	.other_switch
+	.own_base
+	.own_name
+	.private_uses
+	.qualified
+	.same_unit
+	.short_unit_name
+	.switched_off
+	.system_alias
+	.system_alias_hidden
+	.system_alias_qualified
+	.system_qualifier
+	.too_early
+	.unknown_unit
+	.wrong_unit

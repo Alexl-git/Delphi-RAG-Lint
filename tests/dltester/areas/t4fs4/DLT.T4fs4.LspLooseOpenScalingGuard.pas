@@ -89,6 +89,8 @@ begin
     var Text: string:= Sb.ToString;
     var Fn: string:= TPath.Combine(Dir, 'uBig.pas');
     TFile.WriteAllText(Fn, Text, TEncoding.ASCII);
+    { OFF by default since 2.8; the language server gets no --enable, so the file's own config switches it on }
+    TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint-lint.json'), '{"enabled":["pchar-arithmetic"]}', TEncoding.ASCII);
     Result.PLine:= 0;
     var K: Integer:= 0;
     for var Ln: string in Text.Split([#13#10]) do
