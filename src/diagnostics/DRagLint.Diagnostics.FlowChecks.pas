@@ -5951,7 +5951,7 @@ end;
     V := Unassigned   a Variant (it lets go of the COM object)
     S := '', A := []  a string or a dynamic array that can hold something at this place and is not filled by the next statement
   A string is empty at the start of the routine: '' written into it there gives nothing back and stays a finding. }
-function ReleasesManagedValue(const AAsg: TTSNode; const AName, ATypeText: string; const ASrc: TBytes;  // dl:ok too-many-exit-points@3cb2 -- one exit per kind of empty value and type; joined they would read worse
+function ReleasesManagedValue(const AAsg: TTSNode; const AName, ATypeText: string; const ASrc: TBytes;  // dl:ok too-many-exit-points@6c7e -- one exit per kind of empty value and type; joined they would read worse
   const AStore, ALibStore: ISymbolStore; AFileId: Int64): Boolean;
 const
   STRING_TYPES : array[0..5] of string = ('string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string');
