@@ -1443,7 +1443,7 @@ var
   function IsImport: Boolean;
   begin
     { the masked text is long: a window around the name is enough }
-    var From: Integer:= if M.Index > 200 then M.Index - 200 else 1;
+    var From: Integer:= if M.Index > 200 then M.Index - 200 else 1;  // dl:ok large-magic-number@06ad -- REVIEWED 2026-12-25 INT28: characters of text looked at before the match
     Result:= TRegEx.IsMatch(Copy(ASrc.Masked, From, M.Index - From), IMPORT_BEFORE_RE, [roIgnoreCase])
       or TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, 200), IMPORT_AFTER_RE, [roIgnoreCase]);
   end;
@@ -1456,7 +1456,7 @@ var
 
 begin
   for M in TRegEx.Matches(ASrc.Masked, CIPHER_RE, [roIgnoreCase]) do
-    if not IsImport and not DeclaredHere and not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then
+    if not IsImport and not DeclaredHere and not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then  // dl:ok regex-created-in-loop@d0a1 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     AOut.Add(MakeFinding(ASrc, APath, RULE_WEAK_CIPHER, 'warning',
       'The cipher or mode ' + M.Value + ' is broken or leaks plaintext structure (DES, 3DES, RC2, RC4, ECB) -- use AES in GCM or CBC mode with a random IV.',
       M.Index + 1, M.Index + 1 + M.Length));
@@ -1530,7 +1530,7 @@ begin
        (TRegEx.IsMatch(FirstArg, '(?:File|Log|Txt|Writer|Stream)$', [roIgnoreCase]) or
         TRegEx.IsMatch(ASrc.Masked, '\b' + FirstArg + '\b\s*(?:,\s*\w+\s*)*:\s*(?:System\.)?(?:TextFile|Text|TStreamWriter|TTextWriter|TStringWriter)\b', [roIgnoreCase])) then Continue;
     { 2.8 PREC28-B: Write(X, SizeOf(X)) hands a buffer and its length to a stream (a method, or with Stream do) }
-    Skip:= TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);
+    Skip:= TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);  // dl:ok regex-created-in-loop@aecc -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     Blocks:= ASrc.Enclosing(M.Index + 1);
     for B in Blocks do
       if TRegEx.IsMatch(B.Cond, 'CONSOLE|DEBUG|TESTINSIGHT') then Skip:= True;

@@ -4461,7 +4461,7 @@ var
     if ANode.IsNull then Exit;
     var Owner: Integer:= AOwner;
     var ResIdx: Integer:= AResult;
-    if ANode.NodeType = 'defProc' then
+    if ANode.NodeType = 'defProc' then  // dl:ok string-if-chain@4ec9 -- REVIEWED 2026-12-25 INT28: each branch reads another shape of node
     begin
       var HdrN: TTSNode:= ANode.ChildByField('header');
       if not HdrN.IsNull then

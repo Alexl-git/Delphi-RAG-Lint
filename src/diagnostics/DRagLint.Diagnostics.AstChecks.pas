@@ -3381,8 +3381,8 @@ begin
         Open.Push(if Before = twWide then twNarrow else if Before = twNarrow then twWide else twAny);
         Continue;
       end;
-      var Width: TWidth:= if TRegEx.IsMatch(M.Groups[2].Value, WIDE_NAME, [roIgnoreCase]) then twWide
-        else if TRegEx.IsMatch(M.Groups[2].Value, NARROW_NAME, [roIgnoreCase]) then twNarrow else twAny;
+      var Width: TWidth:= if TRegEx.IsMatch(M.Groups[2].Value, WIDE_NAME, [roIgnoreCase]) then twWide  // dl:ok regex-created-in-loop@aa31 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        else if TRegEx.IsMatch(M.Groups[2].Value, NARROW_NAME, [roIgnoreCase]) then twNarrow else twAny;  // dl:ok regex-created-in-loop@15b9 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
       if (Word = 'IFNDEF') and (Width <> twAny) then Width:= if Width = twWide then twNarrow else twWide;
       Open.Push(Width);
     end;
@@ -4452,7 +4452,7 @@ var
           if (not Args.IsNull) and (Args.NamedChildCount >= 1) then
           begin
             A0:= Args.NamedChild(0);
-            if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))
+            if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))  // dl:ok boolean-expression-complexity@24a7 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
                and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) and not UnderGuard(N, NodeStr(A0)) then
             begin
               P:= Entity.StartPoint;
@@ -11283,7 +11283,7 @@ var
             { 2.1 N10: `on E: X do;` runs no code -- it keeps CommentsOnly, so a documented one
               is the owner-ruled deliberate swallow below (ORM3 uDIContainerConfig.pas:429). }
             { 2.8 PREC28-B: EAbort is the silent exception, on EAbort do; keeps it silent }
-            else if TRegEx.IsMatch(NodeStr(C), '^\s*on\s+(\w+\s*:\s*)?(System\.SysUtils\.)?EAbort\s+do\b', [roIgnoreCase]) then Handled:= True
+            else if TRegEx.IsMatch(NodeStr(C), '^\s*on\s+(\w+\s*:\s*)?(System\.SysUtils\.)?EAbort\s+do\b', [roIgnoreCase]) then Handled:= True  // dl:ok regex-created-in-loop@3d62 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
             else if not IsEmptyOnHandler(C, Documented) then
             begin
               CommentsOnly:= False;

@@ -318,6 +318,7 @@ function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: stri
   direction, and BuildProjectFileScope is defined some 3,000 lines below it. }
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>; forward;
 function UsedUnitLibraryDb(const AArgs: TArgs): string; forward;
+function DropUnreadableLibraryDb(var ALibDb: string; AQuiet: Boolean = False): Boolean; forward;
 { Forward: DoLint and DoLintAll both ask which .dproj owns the run for
   ifdef-undefined-symbol; it sits beside ManifestProjectFileForDb, far below. }
 function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string; forward;
@@ -6340,7 +6341,9 @@ begin
           if WantsDue(Guard, NarrowRule, ['used-unit-not-resolvable']) then
           begin
             TraceLintChecker('used-unit-resolvable');
-            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, UsedUnitLibraryDb(AArgs), AArgs.ProjectPath) do
+            var UnitLibDb: string:= UsedUnitLibraryDb(AArgs);
+            DropUnreadableLibraryDb(UnitLibDb);
+            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, UnitLibDb, AArgs.ProjectPath) do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
                 Findings:= Findings + [F];
           end;
@@ -7491,13 +7494,14 @@ end;
 /// without a library -- the same degrade lint-project always had.</summary>
 /// <param name="ALibDb">In: the library DB path ('' = none). Out: unchanged when
 /// readable, absent or ''; '' when the file exists but will not open.</param>
+/// <param name="AQuiet">True = no line, for a run that has written it before.</param>
 /// <returns>True when the library was dropped; one line
 /// `warning: library DB &lt;path&gt; unreadable (&lt;sqlite message&gt;) -- continuing
 /// without it` has then gone to stderr.</returns>
 /// <remarks>Shared by DoLintAll and DoLintProject so both verbs say the same words.
 /// A stale-schema library is NOT dropped here: OpenLibraryStoreIfCurrent owns that
 /// case and its own warning. The probe opens read-only and releases at once.</remarks>
-function DropUnreadableLibraryDb(var ALibDb: string): Boolean;
+function DropUnreadableLibraryDb(var ALibDb: string; AQuiet: Boolean): Boolean;
 begin
   Result:= False;
   if (ALibDb = '') or (not TFile.Exists(ALibDb)) then Exit;
@@ -7507,7 +7511,8 @@ begin
   except
     on E: Exception do
     begin
-      Writeln(ErrOutput, Format('warning: library DB %s unreadable (%s) -- continuing without it', [ALibDb, E.Message]));
+      if not AQuiet then
+        Writeln(ErrOutput, Format('warning: library DB %s unreadable (%s) -- continuing without it', [ALibDb, E.Message]));
       ALibDb:= '';
       Result:= True;
     end;
@@ -9424,6 +9429,7 @@ begin
       begin LibDbPath2 := AArgs.DbPaths[DbI]; Break; end;
     if (LibDbPath2 = '') and (Length(AArgs.DbPaths) > 1) then LibDbPath2 := AArgs.DbPaths[High(AArgs.DbPaths)];
     if LibDbPath2 = '' then LibDbPath2 := UsedUnitLibraryDb(AArgs);
+    DropUnreadableLibraryDb(LibDbPath2, {AQuiet=}True); // the run has named it already
     if LibDbPath2 = '' then
       EmitStatusLine(AArgs, 'NOTE: used-unit-not-resolvable: not judged, no library index -- pass --library-db <lib.sqlite>');
     Findings := Findings + DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(Store, LibDbPath2, AArgs.ProjectPath);

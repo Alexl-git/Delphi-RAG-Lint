@@ -1207,7 +1207,7 @@ begin
         begin
           if (not SameText(A.Name, 'TObject')) and (St.FindChildSymbolByName(A.SymbolId, 'Free').Id <> 0) then Exit(True);
         end
-        else if (not TRegEx.IsMatch(A.Name, '^I[A-Z]')) and DeclaresFree(AProof, A.Name, ADepth + 1) then Exit(True);  // dl:ok regex-created-in-loop@986 -- REVIEWED 2026-12-25 CLAIMS27-B: the few ancestors no index holds
+        else if (not TRegEx.IsMatch(A.Name, '^I[A-Z]')) and DeclaresFree(AProof, A.Name, ADepth + 1) then Exit(True);  // dl:ok regex-created-in-loop@986d -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     end;
     Exit(False);
   end;

@@ -67,6 +67,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -117,8 +118,7 @@ begin
     FRowByKey.Add(pKey, At);
   end;
   var Pair:= FRows[At];
-  if pDepth < Pair.Key then
-    Pair.Key:= pDepth;
+  Pair.Key:= Min(Pair.Key, pDepth);
   if not MatchText(pIndex, Pair.Value.Indexes) then
     Pair.Value.Indexes:= Pair.Value.Indexes + [pIndex];
   FRows[At]:= Pair;

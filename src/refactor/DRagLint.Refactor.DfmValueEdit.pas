@@ -97,7 +97,7 @@ begin
   Result:= Result + Copy(pBytes, At, Length(pBytes) - At);
 end;
 
-procedure RefuseValue(const pEdit: TDfmValueEdit; const pWhy: string);
+procedure RefuseValue(const pEdit: TDfmValueEdit; const pWhy: string);  // dl:ok noreturn-contract@1b5e -- REVIEWED 2026-12-25 INT28: every caller uses it as its last statement; the name says it refuses
 begin
   raise EDfmValueEdit.CreateFmt('line %d, %s: %s', [pEdit.Line, pEdit.Prop, pWhy]);
 end;

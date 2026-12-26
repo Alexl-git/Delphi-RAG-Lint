@@ -990,7 +990,7 @@ begin
       Result.LibraryDbs[High(Result.LibraryDbs)]:= ParamStr(i);
     end
     else if (A = '--name') and (i < ParamCount) then begin Inc(i); Result.Name:= ParamStr(i); end
-    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= FileFromArgs(ParamStr, ParamCount, i); end
+    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= FileFromArgs(ParamStr, ParamCount, i); end  // dl:ok multiple-statements-per-line@57d7 -- REVIEWED 2026-12-25 INT28: one line per option, as in the whole table
     else if (A = '--names'     ) and (i < ParamCount) then begin Inc(i); Result.TypeNames:= ParamStr(i); end
     else if (A = '--names-file') and (i < ParamCount) then begin Inc(i); Result.NamesFile:= ParamStr(i); end
     { NO `--unit` HANDLER HERE. There is exactly one, further down, and it routes
