@@ -1451,7 +1451,7 @@
 # superseded: 2.6.0|920153780b6ab3d6e9b3b7dc3c2c0e2460f5fae8f8526bb2c2301d2f22a90a43
 #   2026-12-25 2.6.0 -> 2.7.0 (INT27, ONE bump for the 2.7 lanes): EXTR27 (forms saved in binary form, forms over the size limit only by their pictures, a routine value as a bare statement), LOCK27 (a file held by another program is tried again and named), IDEFIX27 (Index.ManifestWrite, hash only); the 2.7 resolver group rides the same re-parse.
 # 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
-2.8.0|94be0995b7655e81d48296ead78e318dae78ebab293b8c0681c61fcf33c312df
+2.9.0|ce741554630bbfdf0f5acb222d1f88f4bd8326efd4bcd260ceed02db79bf0ec3
 # superseded: 2.4.0|ffcd6f9056ec46037b2a33c31b9fa1afe335abfd4bb85edbf6f8c4d05bede80d
 #   2026-12-23 2.4.0 -> 2.5.0 (INT25, ONE bump for the 2.5 lanes): MISSINGDOCALIAS25, CLASSCONSTVIS25, THREADVARFLAG25, LIBNONUNIT25, DOFDEFINES26, DOFFINGERPRINT25; the 2.5 resolver group rides the same re-parse.
 # superseded: 2.3.0|7b3d5ce4bbed46762f76ebea6d4e8143101c565321ea841fe2ad6b5069654d63

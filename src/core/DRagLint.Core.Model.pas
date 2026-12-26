@@ -397,7 +397,10 @@ const
   { 2.7.0 -> 2.8.0 (2026-12-25, INT28: ONE bump for the 2.8 lanes, with DRAGLINT_RESOLVER_VERSION 2.8.0): BORDER28 (value_uses:
     what a name is read for), INBOX28 (directives in paren-asterisk form choose the branch) and PURITY28 (a name before < is a
     comparison unless a generic type is proved). The resolver group below rides the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.8.0';
+  { 2.8.0 -> 2.9.0 (2026-12-26, INT29: ONE bump for the 2.9 lanes, with DRAGLINT_RESOLVER_VERSION 2.9.0): the ancestor of an alias of a
+    qualified type name, also behind a conditional unit name; the bodies of generic and non-generic classes of one name; values of an
+    enumeration that is written in place. The resolver group below rides the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.9.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -733,7 +736,10 @@ const
   { 2.7.0 -> 2.8.0 (2026-12-25, INT28, ONE bump for the 2.8 resolver group, riding the 2.8.0 extractor bump): SILENT28 (an ancestor
     is a type that its unit can see, IUnknown is System.IInterface), CTORCALL28 (calls without parentheses) and PURITY28 (a routine
     is stored as effect-free only when that is proved). }
-  DRAGLINT_RESOLVER_VERSION = '2.8.0';
+  { 2.8.0 -> 2.9.0 (2026-12-26, INT29, ONE bump for the 2.9 resolver group, riding the 2.9.0 extractor bump): names that bind to the
+    nearest declaration, unit scope names, aliases of library classes as ancestors, generic namesakes, and a read inside with whose
+    target has an unknown type stays open. }
+  DRAGLINT_RESOLVER_VERSION = '2.9.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
