@@ -59,6 +59,8 @@ uses
   Winapi.Windows;
 
 const
+  FIREDAC_INSTR_MIN = 3; { arguments of the forms FireDAC adds }
+  FIREDAC_INSTR_MAX = 4;
   WORK_PER_LOOK = 1_000_000; { compared bytes between two looks at the clock: well below a millisecond }
   { UTF-8: a byte 10xxxxxx continues a character }
   CONTINUE_MASK = $C0;
@@ -166,7 +168,7 @@ begin
   @FResultError:= Address('sqlite3_result_error_code');
   @CreateFunction:= Address('sqlite3_create_function');
   { FireDAC adds an instr with 3 and with 4 arguments of its own, for each encoding, and nothing stops those }
-  for var Count: Integer:= 3 to 4 do
+  for var Count: Integer:= FIREDAC_INSTR_MIN to FIREDAC_INSTR_MAX do
     for var Encoding: Integer in [SQLITE_UTF8, SQLITE_UTF16LE, SQLITE_UTF16BE] do
       if CreateFunction(pDatabase.Handle, 'instr', Count, Encoding, nil, nil, nil, nil) <> SQLITE_OK then
         raise ENotSupportedException.Create('SQLite does not take the function instr back');

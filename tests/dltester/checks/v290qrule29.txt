@@ -16,6 +16,19 @@ TDLV290IndexRuleLintTest.RulesDir_AndProjectWins
 	.query
 	.table
 TDLV290IndexRuleLintTest.Switches
+TDLV290RuleAllowTest.Allow_DryRunAndRefusals
+TDLV290RuleAllowTest.Allow_IsForOneFolder
+TDLV290RuleAllowTest.Allow_OnceAndRevoke
+TDLV290RuleAllowTest.LintProject_Limits
+TDLV290RuleAllowTest.LintProject_Rows
+TDLV290RuleAllowTest.Lsp_NotAllowed
+TDLV290RuleAllowTest.Mcp_Lint
+@TDLV290RuleAllowTest.NotAllowed_DoesNotRun
+	.lint-all
+	.lint-project
+TDLV290RuleAllowTest.NotAllowed_ReplacesNothing
+TDLV290RuleAllowTest.NotAllowed_RulesOffAreSilent
+TDLV290RuleAllowTest.Recipe_OnlyTheNewRow
 TDLV290RuleFileTest.File_DeepNesting
 @TDLV290RuleFileTest.File_IsRefused
 	.array
@@ -36,6 +49,13 @@ TDLV290RuleFileTest.File_DeepNesting
 	.up
 TDLV290RuleFileTest.File_SqlBesideIt
 TDLV290RuleFileTest.File_TooLarge
+TDLV290RuleFileTest.Function_AnswersStay
+@TDLV290RuleFileTest.Function_OnLongTextsIsStopped
+	.instr
+	.ltrim
+	.replace
+	.rtrim
+	.trim
 TDLV290RuleFileTest.Message_IsCleaned
 @TDLV290RuleFileTest.Needs_AreNamed
 	.schema
@@ -52,6 +72,8 @@ TDLV290RuleFileTest.Rows_OutsideTheIndexAreLeftOut
 	.extension
 	.fsdir
 	.huge-value
+	.instr-3
+	.instr-4
 	.no-file
 	.no-line
 	.pragma
@@ -75,3 +97,9 @@ TDLV290RuleFileTest.Statement_WithoutEndIsStopped
 	.window
 	.with
 TDLV290RuleFileTest.Usage_Refusals
+TDLV290RulePageTest.Allow_AsksInTheConsole
+TDLV290RulePageTest.Gui_AllowButton
+TDLV290RulePageTest.Gui_BadQueryShowsTheReason
+TDLV290RulePageTest.Gui_SaveAllowsNoForeignRules
+TDLV290RulePageTest.Gui_SaveKeepsForeignFiles
+TDLV290RulePageTest.Gui_TryAndSave

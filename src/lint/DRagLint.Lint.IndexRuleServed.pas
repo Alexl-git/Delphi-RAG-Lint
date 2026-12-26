@@ -26,8 +26,7 @@ uses
   System.StrUtils,
   System.IOUtils,
   DRagLint.Lint.IndexRule,
-  DRagLint.Lint.IndexRuleFile,
-  DRagLint.Lint.IndexRuleRun;
+  DRagLint.Lint.IndexRuleFile;
 
 function ServedIndexRuleFindings(const pDbPath, pPath: string; const pKeep: TFunc<string, Boolean, Boolean>): TArray<TLintFinding>;
 begin

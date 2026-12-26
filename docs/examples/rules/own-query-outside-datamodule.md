@@ -16,16 +16,22 @@ unit OrderEntry;
 interface
 
 uses
-  System.Classes, Vcl.Forms, FireDAC.Comp.Client;
+  Vcl.Forms, FireDAC.Comp.Client;
 
 type
   TOrderForm = class(TForm)
     OrderQuery: TFDQuery;
+    procedure ShowOrders;
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.ShowOrders;
+begin
+  OrderQuery.Open;
+end;
 
 end.
 ```
@@ -50,11 +56,17 @@ uses
 type
   TOrderData = class(TDataModule)
     OrderQuery: TFDQuery;
+    procedure ShowOrders;
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderData.ShowOrders;
+begin
+  OrderQuery.Open;
+end;
 
 end.
 ```
