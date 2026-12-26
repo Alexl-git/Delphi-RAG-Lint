@@ -2,8 +2,8 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 @TDLV171ScopeOrderTest.S1
 	.C1_NoListedScopeHasIt
-	.C2_GuiScopeNeverInferred
-	.C3_GuiScopeFirstIsNotSkipped
+	.C2_GuiScopeNotInEveryList
+	.C3_GuiScopeNeverInferred
 	.C4_ProjectsDisagree
 	.C5_NoScopeNamesKnown
 	.P1_ExactNameWins
@@ -13,6 +13,8 @@
 	.X3_OnlyOneCandidateListed
 	.X4_ProjectWithoutTheUnitHasNoVote
 	.X5_ProjectsAgree
+	.X6_ListedGuiScope
+	.X7_ListedGuiScopeFirst
 @TDLV171UsesOrderTest.S2
 	.C10_NotAPartOfTheWrittenName
 	.C1_UnresolvedLaterUnit

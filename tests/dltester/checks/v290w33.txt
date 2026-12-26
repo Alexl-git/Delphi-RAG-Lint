@@ -11,6 +11,7 @@ TDLTV290w33FactsTest.V290w33EditedDuringTheRun
 	.WriteThroughPair
 	.WriteThroughPairBack
 TDLTV290w33FactsTest.V290w33FieldAccesses
+TDLTV290w33FactsTest.V290w33FrameworkOfTheName
 @TDLTV290w33FactsTest.V290w33LastUnitWins
 	.ConstBeforeEnumType
 	.ConstInImplementationUses
@@ -32,7 +33,14 @@ TDLTV290w33FactsTest.V290w33LibraryNeverReturns
 	.UnitSet
 	.UnitVar
 TDLTV290w33FactsTest.V290w33Namesake
+TDLTV290w33FactsTest.V290w33PlainGroupDefines
 TDLTV290w33FactsTest.V290w33PrivateOfTheLibrary
+TDLTV290w33FactsTest.V290w33UnitScopeAncestors
+@TDLTV290w33FactsTest.V290w33UnitScopes
+	.Method
+	.Record
+	.Routine
+	.Vcl
 @TDLTV290w33NearScopesTest.V290w33AsTheCompiler
 	.AnonymousMethod
 	.HelperOfTheSite

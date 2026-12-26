@@ -1109,7 +1109,6 @@ TDLCrValueReadBindTest.IndexExitsZero
 TDLCrValueReadBindTest.NoCallEdgeNoLocalMemberRow
 TDLCrValueReadBindTest.OutscopeQStaysUnbound
 @TDLCrValueReadBindTest.ReadBinds
-	.NEG-AMBIGUOUS
 	.NEG-MIDLINE-CONST
 	.R-LOCAL
 	.R-OUTER-LOCAL
@@ -1118,6 +1117,7 @@ TDLCrValueReadBindTest.OutscopeQStaysUnbound
 	.R-UNIT-CONST
 	.R-USED-UNIT
 @TDLCrValueReadBindTest.ReadStaysUnbound
+	.NEG-AMBIGUOUS
 	.NEG-NOT-FOUND
 	.NEG-RESULT
 	.NEG-WITH
