@@ -43,9 +43,11 @@ uses
   ;
 
 const
-  CATEGORY_BUGS   = 'bug-patterns';
-  CATEGORY_OTHER  = 'other';
-  CATEGORY_DESIGN = 'design';
+  CATEGORY_BUGS      = 'bug-patterns';
+  CATEGORY_OTHER     = 'other';
+  CATEGORY_REFACTOR  = 'refactoring';
+  CATEGORY_STRUCTURE = 'structure';
+  CATEGORY_PROJECT   = 'project-wide';
   SEV_HINT    = 'hint';
   SEV_WARNING = 'warning';
 
@@ -75,15 +77,15 @@ begin
     Rule(RULE_GOTO_INTO_LOOP, CATEGORY_BUGS, SEV_WARNING, 'goto jumps into a loop from outside: the loop starts with a counter or a condition that was never set', CheckGotoIntoLoop),
     Rule(RULE_INLINE_TOO_LATE, CATEGORY_OTHER, SEV_HINT, 'Body of an inline routine stands below a call of it in the same unit: that call is not expanded, and the compiler does not say so', CheckInlineTooLate),
     Rule(RULE_WARN_LEFT_OFF, CATEGORY_OTHER, SEV_HINT, 'One compiler message switched off ({$WARN X OFF}) between two routines or inside one and not switched back on: it stays off for the rest of the unit', CheckWarnLeftOff),
-    Rule(RULE_VAR_COULD_BE_OUT, CATEGORY_DESIGN, SEV_HINT, 'var parameter that the routine always writes before it reads it: out says so to the caller', CheckVarCouldBeOut),
-    Rule(RULE_HIDES_UNIT_NAME, CATEGORY_BUGS, SEV_HINT, 'Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit', CheckHidesUnitName)];
+    Rule(RULE_VAR_COULD_BE_OUT, CATEGORY_REFACTOR, SEV_HINT, 'var parameter that the routine always writes before it reads it: out says so to the caller', CheckVarCouldBeOut),
+    Rule(RULE_HIDES_UNIT_NAME, CATEGORY_STRUCTURE, SEV_HINT, 'Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit', CheckHidesUnitName)];
 end;
 
 class procedure TV290LocalRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   for var LRule: TLocalRule in FileRules do
     ADecls.Add(V151Rule(LRule.Id, LRule.Category, LRule.Severity, LRule.Title, False));
-  ADecls.Add(V151Rule(RULE_USED_ONLY_HERE, CATEGORY_DESIGN, SEV_HINT, 'Routine or constant of the interface section that only the implementation of its own unit uses. ' +
+  ADecls.Add(V151Rule(RULE_USED_ONLY_HERE, CATEGORY_PROJECT, SEV_HINT, 'Routine or constant of the interface section that only the implementation of its own unit uses. ' +
     'Needs every program that compiles the unit in the index; silent for packages and libraries', False));
 end;
 

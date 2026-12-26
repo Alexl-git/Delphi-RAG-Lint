@@ -157,11 +157,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**766 rules. 166 have an auto-fix. 546 are on by default.** 609 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**774 rules. 166 have an auto-fix. 546 are on by default.** 617 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 299 | 48 |
+| bug-patterns | 302 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
@@ -173,17 +173,17 @@ Rules, autofix, suppression markers and project-wide checks.
 | metrics | 8 | - |
 | modernize | 14 | 10 |
 | naming | 16 | 10 |
-| other | 20 | 4 |
+| other | 22 | 4 |
 | platform | 20 | 4 |
 | policy | 8 | - |
-| project-wide | 83 | 9 |
-| refactoring | 42 | 19 |
+| project-wide | 84 | 9 |
+| refactoring | 43 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
 | security | 76 | 2 |
-| structure | 37 | 17 |
+| structure | 38 | 17 |
 | ui | 1 | 1 |
-| **Total** | **766** | **166** |
+| **Total** | **774** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -284,7 +284,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 766 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 774 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -297,6 +297,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [metrics duplication percentage, taint-ssrf](v169-sonar-3) | `metrics`; `lint-all` |  |
 | [Misread-code rules: code that does not do what it seems to do](misread-code-rules) | `lint`; `lint-all` |  |
 | [Monitor on Self lint rule (OFF)](lock-on-shared-object) | `lint` |  |
+| [Names, parameters, calls and directives of one unit: eight rules (OFF)](local-rules) | `lint-all`; `lint` |  |
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](nil-use-and-hiding-rules) | `lint` |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |

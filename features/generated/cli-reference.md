@@ -1881,6 +1881,7 @@ Described in:
 * [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](../../docs/wiki/nil-use-and-hiding-rules.md)
 * [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Dropped results of value-returning RTL functions (OFF)](../../docs/wiki/rtl-result-discarded.md)
+* [Names, parameters, calls and directives of one unit: eight rules (OFF)](../../docs/wiki/local-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -2023,6 +2024,7 @@ Described in:
 * [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
 * [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Deadlock with the main thread lint rule (OFF)](../../docs/wiki/main-thread-deadlock.md)
+* [Names, parameters, calls and directives of one unit: eight rules (OFF)](../../docs/wiki/local-rules.md)
 
 ### lint-project
 

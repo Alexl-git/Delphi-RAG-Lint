@@ -2,6 +2,36 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## same-call-twice-in-a-row
+
+The same call with the same arguments stands twice in a row
+
+One line was copied and not changed. The second list keeps its old content, and the first one is loaded twice.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure LoadLists(ANames, ACities: TStringList);
+begin
+  ANames.LoadFromFile('names.txt', TEncoding.UTF8);
+  ANames.LoadFromFile('names.txt', TEncoding.UTF8);
+  ACities.Sort;
+end;
+```
+
+**Right**
+
+```pascal
+procedure LoadLists(ANames, ACities: TStringList);
+begin
+  ANames.LoadFromFile('names.txt', TEncoding.UTF8);
+  ACities.LoadFromFile('cities.txt', TEncoding.UTF8);
+  ACities.Sort;
+end;
+```
+
 ## same-variable-two-var-params
 
 One variable passed to two parameters that can change it

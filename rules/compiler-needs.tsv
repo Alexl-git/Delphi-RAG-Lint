@@ -306,6 +306,7 @@ global-formatsettings-modified	22	text	(TFormatSettings.Create / TFormatSettings
 global-only-uses-edge	0	any
 global-set-in-initialization-never-freed	0	any
 god-class	0	any
+goto-into-loop	0	any
 goto-statement	0	any
 grouped-declaration	0	any
 guarded-variable-reassigned	0	any
@@ -354,6 +355,7 @@ inherited-without-ancestor	0	any
 inherited-wrong-method	0	any
 init-order-hazard	0	any
 inline-assembly	0	any
+inline-body-after-call	0	any
 inline-declaration-captured-by-anonymous	33	silent
 inline-declaration-explicit-type	33	silent
 inline-on-large-routine	0	any
@@ -361,6 +363,7 @@ insecure-temp-file	21	text	Use TPath.GetTempFileName	Use GetTempPath and GetTemp
 instability	0	any
 integer-division-to-float	0	any
 interface-holder-of-non-refcounted	0	any
+interface-name-used-only-here	0	any
 interface-object-mixing	0	any
 interface-object-mixing-across-routines	0	any
 interface-reference-cycle	31	text	under ARC this leaks; mark one side's field [weak] or [unsafe]	the two reference counts never reach 0 and both objects leak; keep one side as a plain Pointer or as an object reference
@@ -385,6 +388,7 @@ length-zero-compare	0	any
 line-too-long	0	any
 loadlibrary-relative-name	0	any
 local-field-prefix	0	any
+local-hides-unit-level-name	0	any
 local-only-out-arg	0	any
 local-shadows-field	0	any
 local-time-as-instant	29	silent
@@ -436,6 +440,7 @@ missing-doc	0	any
 missing-inherited-call	0	any
 missing-inherited-ctor	0	any
 missing-inherited-dtor	0	any
+mixed-and-or-without-brackets	0	any
 mixed-case-hex	0	any
 money-as-float	0	any
 monitor-wait-not-in-loop	20	silent
@@ -587,6 +592,7 @@ rsa-weak-padding	0	any
 rtl-result-discarded	0	any
 rtti-unavailable	14	silent
 rule-skipped-budget	0	any
+same-call-twice-in-a-row	0	any
 same-variable-two-var-params	0	any
 schema-length-bound	0	any
 schema-maxlen-drift	0	any
@@ -746,6 +752,7 @@ uses-global-census	0	any
 uses-movable-to-implementation	0	any
 uses-not-alphabetical	0	any
 value-param-assigned	0	any
+var-param-could-be-out	0	any
 var-param-never-written	0	any
 variant-in-loop	0	any
 variant-record-punning	0	any
@@ -754,6 +761,7 @@ virtual-never-overridden	0	any
 wait-while-holding-lock	0	any
 waitfor-result-ignored	0	any
 waitfor-synchronize-deadlock	0	any
+warning-message-off-not-restored	0	any
 warnings-off-not-restored	0	any
 weak-cipher	0	any
 weak-hash	29	text	 (THashSHA2)	

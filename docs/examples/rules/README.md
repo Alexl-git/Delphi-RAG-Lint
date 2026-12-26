@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 769. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -134,6 +134,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`getlasterror-after-other-call`](getlasterror-after-other-call.md) - GetLastError or RaiseLastOSError in the failure path of a Win32 call, after another call that may have replaced the code (CloseHandle, ShowMessage, a logging routine): the wrong error is reported. Store GetLastError directly after the call that failed. Needs --db to judge the project's own routines
 * [`global-form-variable`](global-form-variable.md) - Unit-level global variable of the form class type -- potential leak
 * [`global-formatsettings-modified`](global-formatsettings-modified.md) - The process-wide FormatSettings (or one of the deprecated global format variables) is assigned: every thread and every later conversion sees the change. Keep a local TFormatSettings (TFormatSettings.Create / TFormatSettings.Invariant) and pass it to the conversion instead.
+* [`goto-into-loop`](goto-into-loop.md) - goto jumps into a loop from outside: the loop starts with a counter or a condition that was never set
 * [`guid-on-generic-interface`](guid-on-generic-interface.md) - Generic interface carries a GUID -- all instantiations share it, so Supports / QueryInterface cannot tell them apart; drop the GUID or put it on a non-generic base interface.
 * [`handler-type-never-raised`](handler-type-never-raised.md) - Exception handler for a project type that nothing raises or builds
 * [`hides-ancestor-virtual`](hides-ancestor-virtual.md) - Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)
@@ -185,6 +186,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`missing-inherited-call`](missing-inherited-call.md) - Component hook override without inherited
 * [`missing-inherited-ctor`](missing-inherited-ctor.md) - Constructor without an inherited call
 * [`missing-inherited-dtor`](missing-inherited-dtor.md) - Destructor without an inherited call
+* [`mixed-and-or-without-brackets`](mixed-and-or-without-brackets.md) - and and or in one condition without brackets around the and: A or B and C means A or (B and C)
 * [`money-as-float`](money-as-float.md) - Money amount held as floating point
 * [`multiple-loop-jumps`](multiple-loop-jumps.md) - A loop with more than one Break or Continue (Sonar S135)
 * [`mutable-dictionary-key`](mutable-dictionary-key.md) - Dictionary key whose GetHashCode reads a field that can change after the key was added
@@ -241,6 +243,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 
 ## bug patterns, S-Z
 
+* [`same-call-twice-in-a-row`](same-call-twice-in-a-row.md) - The same call with the same arguments stands twice in a row
 * [`same-variable-two-var-params`](same-variable-two-var-params.md) - One variable passed to two parameters that can change it
 * [`screen-cursor-not-restored`](screen-cursor-not-restored.md) - Screen.Cursor set to a busy cursor and not restored in a finally: an exception or Exit leaves the hourglass on
 * [`self-as-interface-in-constructor`](self-as-interface-in-constructor.md) - Self handed out as an interface while construction can still free the object
@@ -504,11 +507,13 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`halt-in-library`](halt-in-library.md) - Halt/ExitProcess in a unit ends the whole process from code no caller can see -- raise an exception or return an error and let the main program decide.
 * [`hardcoded-string`](hardcoded-string.md) - String literal with text for people in a statement: use a resourcestring
 * [`inherited-bare`](inherited-bare.md) - Bare 'inherited' call - verify it invokes the intended ancestor method
+* [`inline-body-after-call`](inline-body-after-call.md) - Body of an inline routine stands below a call of it in the same unit: that call is not expanded, and the compiler does not say so
 * [`outputdebugstring`](outputdebugstring.md) - OutputDebugString -- debug output left in code; remove it or guard with {$IFDEF DEBUG}.
 * [`report-memory-leaks-in-release`](report-memory-leaks-in-release.md) - ReportMemoryLeaksOnShutdown := True outside a positive DEBUG conditional ({$IFDEF DEBUG}, {$IFNDEF RELEASE}, {$IF DEFINED(DEBUG)}): the release build then shows the leak report to the customer. Guard it or assign DebugHook \<> 0
 * [`shared-marker-legacy-shape`](shared-marker-legacy-shape.md) - Legacy two-slash dl:shared marker: the reader only honours the tag as the FIRST token of its own comment, so this unit reads as UNSHARED and adding a project silently drops the listed ones -- move the tag to the front: // dl:shared A, B // note
 * [`todo-comment`](todo-comment.md) - Comment starts with an open-work marker (TODO, FIXME)
 * [`undocumented-check-suppression`](undocumented-check-suppression.md) - Range/overflow checking is switched off with no explaining comment just above -- say why it is safe.
+* [`warning-message-off-not-restored`](warning-message-off-not-restored.md) - One compiler message switched off ({$WARN X OFF}) between two routines or inside one and not switched back on: it stays off for the rest of the unit
 * [`writeln-in-source`](writeln-in-source.md) - Direct WriteLn call -- consider a logger.
 
 ## platform
@@ -580,6 +585,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`ifdef-undefined-symbol`](ifdef-undefined-symbol.md) - IFDEF/IFNDEF/defined() tests a symbol no build of the project defines -- dead branch, usually a typo
 * [`init-order-hazard`](init-order-hazard.md) - An initialization section reaches a global that a unit initializing later in the computed order sets in its own initialization -- works by accident in one uses order, reads an unset variable in another
 * [`interface-holder-of-non-refcounted`](interface-holder-of-non-refcounted.md) - An interface variable is assigned a TComponent-like object: \_AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref\_types)
+* [`interface-name-used-only-here`](interface-name-used-only-here.md) - Routine or constant of the interface section that only the implementation of its own unit uses. Needs every program that compiles the unit in the index; silent for packages and libraries
 * [`interface-reference-cycle`](interface-reference-cycle.md) - Interface reference cycle (ARC leak)
 * [`is-always-true`](is-always-true.md) - x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref\_types)
 * [`is-never-true`](is-never-true.md) - x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref\_types), and a 1.46 parse for sealed
@@ -673,6 +679,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`use-last-element`](use-last-element.md) - L\[L.Count - 1] reads the last element; write L.Last.
 * [`used-as-enum`](used-as-enum.md) - A variable, parameter, field, property or dataset field that the unit only compares with, tests with `in`, case's over or assigns a closed set of 2-10 code literals (short strings / characters, or byte-sized integers; an integer needs a case or three values): make it an enum (a column: D\_BYTETAG). Any other compare, an ordering compare or a range taints it. Project view: repo enum-candidates. OFF by default
 * [`value-param-assigned`](value-param-assigned.md) - By-value parameter used as a local variable
+* [`var-param-could-be-out`](var-param-could-be-out.md) - var parameter that the routine always writes before it reads it: out says so to the caller
 * [`var-param-never-written`](var-param-never-written.md) - var parameter that is never written
 * [`variant-in-loop`](variant-in-loop.md) - Arithmetic on a Variant inside a loop (late-bound calls)
 
@@ -819,6 +826,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`inline-declaration-explicit-type`](inline-declaration-explicit-type.md) - Inline declaration without a written type (var X := ..., for var I := ..., for var S in ..., const C = ...): the type is inferred from the initializer -- write it (var X: Integer := 5) where the code style asks for explicit types.
 * [`interface-without-guid`](interface-without-guid.md) - Interface declared without a GUID -- Supports / QueryInterface / 'as' cannot ask for it; add \['{...}'] (Ctrl+Shift+G in the IDE).
 * [`line-too-long`](line-too-long.md) - Line longer than 1020 characters -- dcc64 compiles it only at some file offsets (F2069)
+* [`local-hides-unit-level-name`](local-hides-unit-level-name.md) - Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit
 * [`local-shadows-field`](local-shadows-field.md) - Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes
 * [`method-order`](method-order.md) - Method bodies are not in the order of the class declaration
 * [`mixed-case-hex`](mixed-case-hex.md) - Hex literal mixes upper- and lower-case digits -- pick one case so the value reads consistently.
