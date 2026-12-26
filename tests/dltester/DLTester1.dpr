@@ -183,6 +183,8 @@ uses
   DragLint.Plugin.Telemetry in '..\..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.LspWriteQueue in '..\..\src\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas',
   DragLint.Plugin.LspStderr in '..\..\src\delphi-plugin\DragLint.Plugin.LspStderr.pas',
+  DragLint.Plugin.LspClient.Transport in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.Transport.pas',
+  DragLint.Plugin.LspClient.Requests in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.Requests.pas',
   DragLint.Plugin.LspClient in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.pas',
   DragLint.Plugin.HoverGate in '..\..\src\delphi-plugin\DragLint.Plugin.HoverGate.pas',
   DragLint.Plugin.CodeLensCache in '..\..\src\delphi-plugin\DragLint.Plugin.CodeLensCache.pas',

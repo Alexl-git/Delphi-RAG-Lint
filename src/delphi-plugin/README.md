@@ -76,7 +76,9 @@ menu entries behind.
 | File | Purpose |
 |------|---------|
 | `DragLint.Plugin.Wizard.pas` | IOTAWizard implementation + Register |
-| `DragLint.Plugin.LspClient.pas` | TDragLintLspClient (subprocess + JSON-RPC) |
+| `DragLint.Plugin.LspClient.pas` | TDragLintLspClient: the client the plugin uses (handshake) |
+| `DragLint.Plugin.LspClient.Transport.pas` | the engine process, its pipes and threads, the debug log |
+| `DragLint.Plugin.LspClient.Requests.pas` | requests, answers, late answers, cancelling, busy / stuck |
 | `DragLint.Plugin.Editor.pas` | Menu registration, action handlers, diagnostics routing |
 | `dclDragLintWizard.dpk` | Pascal-level package descriptor |
 | `dclDragLintWizard.dproj` | MSBuild project file |

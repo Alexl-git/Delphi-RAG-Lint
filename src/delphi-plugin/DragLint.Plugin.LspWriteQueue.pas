@@ -51,15 +51,15 @@ type
   /// freeing this object. Once a write fails the queue is Failed for good and
   /// refuses every later frame.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.LspClient.pas) ?, DragLint.Plugin.LspClient.TDragLintLspClient.StartWorkers (DragLint.Plugin.LspClient.pas)</para>
-  /// <para>Used in units: DragLint.Plugin.LspClient</para>
+  /// <para>Used by: declaration (DragLint.Plugin.LspClient.Transport.pas) ?, DragLint.Plugin.LspClient.Transport.TDragLintLspTransport.StartWorkers (DragLint.Plugin.LspClient.Transport.pas)</para>
+  /// <para>Used in units: DragLint.Plugin.LspClient.Transport</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDLLspWriteQueue = class
     strict private type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: declaration (DragLint.Plugin.LspWriteQueue.pas) ?, DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Create (DragLint.Plugin.LspWriteQueue.pas) ?, DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Enqueue (DragLint.Plugin.LspWriteQueue.pas) ?, DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.TakeNext (DragLint.Plugin.LspWriteQueue.pas), DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.WriterLoop (DragLint.Plugin.LspWriteQueue.pas) ? (+1 more)</para>
+      /// <para>Used by: declaration (DragLint.Plugin.LspWriteQueue.pas) ?, DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Create (DragLint.Plugin.LspWriteQueue.pas) ?, DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Enqueue (DragLint.Plugin.LspWriteQueue.pas) ?, DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.TakeNext (DragLint.Plugin.LspWriteQueue.pas), DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.WriterLoop (DragLint.Plugin.LspWriteQueue.pas) ?</para>
       /// <para>Used in units: DragLint.Plugin.LspWriteQueue, DragLint.Plugin.OptionsFrames</para>
       /// <seealso cref="DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Create"/>
       /// <seealso cref="DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Destroy"/>
@@ -180,7 +180,7 @@ type
       /// <param name="AOnPipeError">Optional; told once when a write fails.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.LspClient.TDragLintLspClient.StartWorkers (DragLint.Plugin.LspClient.pas)</para>
+      /// <para>Called from: DragLint.Plugin.LspClient.Transport.TDragLintLspTransport.StartWorkers (DragLint.Plugin.LspClient.Transport.pas)</para>
       /// <para>Calls: DragLint.Plugin.LspWriteQueue.TDLLspWriterThread.Create</para>
       /// <para>constructor</para>
       /// <para>Writes: FHandle, FCapacity, FOnPipeError, FJoinBudgetMs, FFrames, FLock, FWake, FThread</para>
@@ -200,14 +200,14 @@ type
       /// left is abandoned together with this object's internals (deliberate
       /// leak) rather than freezing the caller.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: CancelSynchronousIo, WaitForSingleObject</para>
+      /// <para>Calls: CancelSynchronousIo, DRagLint.Core.ThreadJoin.JoinOrPin, WaitForSingleObject</para>
       /// <para>Reads: FLock, FFrames, FWake, FThread, FJoinBudgetMs   Writes: FStopping</para>
       /// <para>Directives: override</para>
+      /// <seealso cref="DRagLint.Core.ThreadJoin.JoinOrPin"/>
       /// <seealso cref="DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Create"/>
       /// <seealso cref="DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Enqueue"/>
       /// <seealso cref="DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.GetDropped"/>
       /// <seealso cref="DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.GetFailed"/>
-      /// <seealso cref="DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.GetWritten"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -220,7 +220,7 @@ type
       /// failed, or is stopping.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.LspClient.TDragLintLspClient.SendRequestFrame (DragLint.Plugin.LspClient.pas), DragLint.Plugin.LspClient.TDragLintLspClient.WriteFramedMessage (DragLint.Plugin.LspClient.pas)</para>
+      /// <para>Called from: DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.SendRequestFrame (DragLint.Plugin.LspClient.Requests.pas), DragLint.Plugin.LspClient.Transport.TDragLintLspTransport.WriteFramedMessage (DragLint.Plugin.LspClient.Transport.pas)</para>
       /// <para>Returns: False; True</para>
       /// <para>Reads: FLock, FFailed, FStopping, FFrames, FCapacity, FWake   Writes: FFrames, FDropped</para>
       /// <para>UI thread only -- touches F</para>
@@ -254,7 +254,7 @@ type
       /// <remarks>
       /// A large value means the engine has stopped reading stdin.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.LspClient.TDragLintLspClient.IsBusy (DragLint.Plugin.LspClient.pas), DragLint.Plugin.LspClient.TDragLintLspClient.IsStuck (DragLint.Plugin.LspClient.pas)</para>
+      /// <para>Called from: DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.IsBusy (DragLint.Plugin.LspClient.Requests.pas), DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.IsStuck (DragLint.Plugin.LspClient.Requests.pas)</para>
       /// <para>Returns: if FWriting then GetTickCount64 - FWriteStarted</para>
       /// <para>Reads: FLock, FWriting, FWriteStarted</para>
       /// <seealso cref="DragLint.Plugin.LspWriteQueue.TDLLspWriteQueue.Create"/>

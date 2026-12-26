@@ -37,6 +37,8 @@ requires
 contains
   DragLint.Plugin.Wizard in 'DragLint.Plugin.Wizard.pas',
   DragLint.Plugin.LspClient in 'DragLint.Plugin.LspClient.pas',
+  DragLint.Plugin.LspClient.Transport in 'DragLint.Plugin.LspClient.Transport.pas',
+  DragLint.Plugin.LspClient.Requests in 'DragLint.Plugin.LspClient.Requests.pas',
   DragLint.Plugin.LspWriteQueue in 'DragLint.Plugin.LspWriteQueue.pas',
   DragLint.Plugin.LspStderr in 'DragLint.Plugin.LspStderr.pas',
   DragLint.Plugin.HoverGate in 'DragLint.Plugin.HoverGate.pas',

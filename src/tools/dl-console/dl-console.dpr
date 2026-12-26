@@ -88,6 +88,8 @@ uses
   DragLint.Plugin.LogPaths in '..\..\delphi-plugin\DragLint.Plugin.LogPaths.pas',
   DragLint.Plugin.LspStderr in '..\..\delphi-plugin\DragLint.Plugin.LspStderr.pas',
   DragLint.Plugin.LspWriteQueue in '..\..\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas',
+  DragLint.Plugin.LspClient.Transport in '..\..\delphi-plugin\DragLint.Plugin.LspClient.Transport.pas',
+  DragLint.Plugin.LspClient.Requests in '..\..\delphi-plugin\DragLint.Plugin.LspClient.Requests.pas',
   DragLint.Plugin.LspClient in '..\..\delphi-plugin\DragLint.Plugin.LspClient.pas',
   DragLint.Plugin.CallView in '..\..\delphi-plugin\DragLint.Plugin.CallView.pas',
   DragLint.Plugin.CallViewLsp in '..\..\delphi-plugin\DragLint.Plugin.CallViewLsp.pas',
