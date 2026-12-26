@@ -1195,6 +1195,7 @@ uses
   System.Math,
   System.Generics.Defaults,
   DRagLint.Lint.InReach,
+  DRagLint.Lint.OutArgument,
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
@@ -4608,6 +4609,7 @@ var
               if (SameText(Trim(T), 'TObject') or (LooksLikeClassType(T) and not SameText(Trim(T), Un)))
                  and not Guards.ContainsKey(GuardKey(N, Xn, Un))
                  and not IsNotGuarded(N, Xn, Un)
+                 and not IsOutArgument(N, Src, AStore, ALibStore)
                  and not FactTypeOf(A0, FactLeafU) then { the index knows its type: DRagLint.Lint.RefTypeRules answers, with the library's ancestry }
               begin
                 P:= Entity.StartPoint;

@@ -349,6 +349,8 @@ function RefTypeRefPrepares: Integer;
 implementation
 
 uses
+  DRagLint.Lint.OutArgument,
+  DRagLint.Lint.InReach,
   System.Generics.Collections
   , System.StrUtils
   , System.Classes { TThread -- the thread an open run belongs to }
@@ -1732,6 +1734,7 @@ begin
   if HasGuard(ANode, OperandText.ToLower + '|' + AOuter.Name.ToLower)
     or HasGuard(ANode, OperandText.ToLower + '|' + ANY_CLASS) then Exit;
   if IsPairedGuarded(ANode, OperandText, AOuter.Name) then Exit; { 2.5 FPFIX25-7B: Y:= X; if X is T then T(Y) }
+  if IsOutArgument(ANode, FSrc, FStore, FLib) then Exit; { 2.9: the call overwrites the operand unread }
   Emit(UNSAFE_TYPECAST_RULE, ANode,
     Format('Unchecked hard cast %s(%s): its static type is %s, with no ''is %s'' guard; a wrong run-time type crashes or corrupts. Guard with ''is'' or use the ''as'' operator.',
       [AOuter.Name, OperandText, Source.Facts.Name, AOuter.Name]));
@@ -1860,27 +1863,32 @@ function TRefTypeScan.ResolveAlias(const ATypeName: string): string;
   function Resolved: string;
   begin
     Result:= LeafOf(ATypeName);
+    var From: Int64:= FFileId;
+    var Name: string:= ATypeName;
     for var Hop: Integer:= 1 to MAX_ALIAS_HOPS do
     begin
       if NumericWidth(Result.ToLower) > 0 then Exit;
       var Target: string:= '';
       var Count : Integer:= 0;
-      for var S: TSymbol in FStore.FindSymbolsByExactName(Result) do
+      for var S: TSymbol in TypesMeant(FStore, From, Name) do
         if S.Kind = skTypeAlias then
         begin
           Inc(Count);
           Target:= S.Signature;
+          From:= S.FileId;
         end;
       { A homonym names no one type. }
       if (Count <> 1) or (Target = '') then Exit;
       Result:= LeafOf(Target);
+      Name:= Target;
     end;
   end;
 
 begin
-  if FAliasOf.TryGetValue(ATypeName, Result) then Exit;
+  var Key: string:= FFileId.ToString + '|' + ATypeName;
+  if FAliasOf.TryGetValue(Key, Result) then Exit;
   Result:= Resolved;
-  FAliasOf.Add(ATypeName, Result);
+  FAliasOf.Add(Key, Result);
 end;
 
 function TRefTypeScan.NumericName(const ANode: TTSNode; out AFact: TRefFact): Boolean;
