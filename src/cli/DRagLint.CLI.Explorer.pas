@@ -4,7 +4,7 @@ unit DRagLint.CLI.Explorer;
 
     drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>]
                        [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links]
-    drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) --wiki <dir>
+    drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) --wiki <dir> [--guides <dir>]
 
   --wiki writes a folder instead: the pages of the `site` verb with an overview, a page per area and the map in front.
 
@@ -56,7 +56,7 @@ uses
   System.SysUtils, System.IOUtils, System.Math, DRagLint.Core.CliError, DRagLint.Index.Manifest, DRagLint.CLI.Common,
   DRagLint.CLI.HelpText, DRagLint.Explorer.Store, DRagLint.Explorer.Readme, DRagLint.Explorer.Overlay, DRagLint.Explorer.Share, DRagLint.Explorer.Areas, DRagLint.Explorer.Map,
   DRagLint.Explorer.Tour, DRagLint.Explorer.TourHtml, DRagLint.Explorer.Html, DRagLint.Explorer.Page,
-  DRagLint.Explorer.Wiki, DRagLint.Core.Model, DRagLint.Charts.Tools, DRagLint.Site.Generator;  // dl:ok uses-global-census@7ba5 -- names of files, versions and limits that their own unit owns; nothing to move
+  DRagLint.Explorer.Wiki, DRagLint.Core.Model, DRagLint.Charts.Tools, DRagLint.Site.Generator, DRagLint.Site.Guides;  // dl:ok uses-global-census@b3f5 -- names of files, versions and limits that their own unit owns; nothing to move
 
 const
   CVerb = 'explorer';
@@ -66,21 +66,21 @@ const
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
   CUsage = 'usage: drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] ' +
-    '[--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]';
+    '[--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]';
   BYTES_PER_MB = 1024 * 1024;
   LEAST_MB = 0.1;
 
 type
-  TExplorerFlag = (efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efJson, efNoSourceLinks, efWiki, efHelp, efOutputEncoding);
+  TExplorerFlag = (efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efJson, efNoSourceLinks, efWiki, efGuides, efHelp, efOutputEncoding);
 
 const
   EXPLORER_FLAG_NAMES: array[TExplorerFlag] of string = ('--db', '--project', '--output', '--out', '--findings',
-    '--changes-since', '--json', '--no-source-links', '--wiki', '--help', '--output-encoding');
-  EXPLORER_VALUE_FLAGS = [efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efWiki, efOutputEncoding];
+    '--changes-since', '--json', '--no-source-links', '--wiki', '--guides', '--help', '--output-encoding');
+  EXPLORER_VALUE_FLAGS = [efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efWiki, efGuides, efOutputEncoding];
 
 type
   TExplorerArgs = record
-    DbPath, Project, OutFile, Findings, ChangesSince, WikiDir: string;
+    DbPath, Project, OutFile, Findings, ChangesSince, WikiDir, GuidesDir: string;
     Json, NoSourceLinks, ShowHelp: Boolean;
   end;
 
@@ -145,6 +145,7 @@ begin
       efJson: pArgs.Json:= True;
       efNoSourceLinks: pArgs.NoSourceLinks:= True;
       efWiki: pArgs.WikiDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
+      efGuides: pArgs.GuidesDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
       efHelp: pArgs.ShowHelp:= True;
       efOutputEncoding: ; { consumed before the dispatch; the output is 7-bit text in any case }
     end;
@@ -152,6 +153,8 @@ begin
   end;
   if (pArgs.WikiDir <> '') and ((pArgs.OutFile <> '') or pArgs.Json or pArgs.NoSourceLinks) then
     pError:= '--wiki goes without --output, --json and --no-source-links: its unit and class pages hold source links';
+  if (pArgs.GuidesDir <> '') and (pArgs.WikiDir = '') then
+    pError:= '--guides goes with --wiki: the guides become pages of its folder';
   Result:= pError = '';
 end;
 
@@ -204,6 +207,7 @@ begin
   var Opts:= Default(TSiteOptions);
   Opts.DbPath:= pArgs.DbPath;
   Opts.OutDir:= pArgs.WikiDir;
+  Opts.GuidesDir:= pArgs.GuidesDir;
   Opts.EngineVersion:= DRAGLINT_VERSION;
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
@@ -218,6 +222,12 @@ begin
       var Res:= GenerateSite(Opts);
       Writeln(ErrOutput, Format('%s: %d pages (%d units, %d classes and interfaces, %d areas with overview and map) in %s', [CVerb,
         Res.Pages + Res.WikiPages, Res.UnitPages, Res.TypePages, Res.WikiPages, pArgs.WikiDir]));
+      if pArgs.GuidesDir <> '' then
+      begin
+        for var P in Res.GuideProblems do
+          Writeln(ErrOutput, P);
+        Writeln(ErrOutput, Format('%s: %d guide pages; %d links without a target', [CVerb, Res.GuidePages, Length(Res.GuideProblems)]));
+      end;
       Writeln(ErrOutput, Format('%s: %d pages written, %d unchanged, %d removed; %d charts laid out, %d reused', [CVerb, Res.Written,
         Res.Unchanged, Res.Removed, Res.LaidOut, Res.Reused]));
     finally
@@ -227,6 +237,8 @@ begin
     on E: EExplorerNoUnits do
       Result:= Usage(E.Message + ': ' + pArgs.DbPath);
     on E: ESiteOutDir do
+      Result:= Usage(E.Message);
+    on E: ESiteGuides do
       Result:= Usage(E.Message);
     on E: Exception do
       Result:= Fail(E.Message);

@@ -11,6 +11,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
 
+### Reports
+- **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
+- `site --guides <dir> --check-guides` writes nothing and names every link that leads nowhere with file, line and the nearest name; exit 1 when there is one.
+
 ### Lint
 - A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.
 - `member-hides-ancestor-member` compares class variables, constants and class properties too.
@@ -48,6 +52,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `drag-lint sql --timeout-ms` stops one long call of `instr`, `replace`, `trim`, `ltrim` or `rtrim`.
 - `layering-violation` says when it cannot run: a layers file that is missing, is no JSON object or describes no layer is a failed rule (stderr, a `rule-skipped-error` row, exit code 2) in `lint-all` and `lint-project`. Without a layers file a default run says nothing.
 - Folders that two programs make at the same moment: the repository tools, DL Console, the viewer, the converter editor and the link handler no longer fail.
+- Site pages: a character outside the first 65536 (an emoji) is shown; it was two broken characters.
 
 ### Repository
 - A test run that selects no test fails and says why.

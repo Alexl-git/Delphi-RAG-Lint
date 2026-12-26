@@ -782,7 +782,8 @@ begin
   Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
-  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]');
+  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]');
+  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides');
   Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
   Writeln('                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\<unit>.html and');
   Writeln('                               types\<class>.html = one page per unit and per class / interface with its DocInsight text');
@@ -796,8 +797,12 @@ begin
   Writeln('                               again). --max-pages N caps the pages (unit order); a cut name is not linked.');
   Writeln('                               --source adds source\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their');
   Writeln('                               entries; a unit whose file changed after it was indexed is left out and counted.');
+  Writeln('                               --guides adds guides\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,');
+  Writeln('                               [[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages');
+  Writeln('                               of the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.');
+  Writeln('                               --check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.');
   Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
-  Writeln('                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
+  Writeln('                               Exit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
   Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
   Writeln('  drag-lint happens-before     (--a <event> --b <event> | --preset <name>) --db <db> [--json] [--max-routines N] [--max-seconds S]');
   Writeln('                               has event A happened before event B, on every execution? (read-only, on demand)');
@@ -984,7 +989,7 @@ begin
   Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
   Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
   Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
-  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]');
+  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]');
   Writeln('                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.');
   Writeln('                               Own code only: the units the project file names and those below their folders; the header counts the units left out.');
   Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
@@ -994,6 +999,7 @@ begin
   Writeln('                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\<area>.html,');
   Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
   Writeln('                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.');
+  Writeln('                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.');
   Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
   Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,');
   Writeln('                               or an index without own units (nothing is written); 3 = unknown flag.');
@@ -2466,7 +2472,8 @@ begin
   end;
   if pVerb = 'site' then
   begin
-    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]');
+    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]');
+    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides');
     Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
     Writeln('                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\<unit>.html and');
     Writeln('                               types\<class>.html = one page per unit and per class / interface with its DocInsight text');
@@ -2480,8 +2487,12 @@ begin
     Writeln('                               again). --max-pages N caps the pages (unit order); a cut name is not linked.');
     Writeln('                               --source adds source\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their');
     Writeln('                               entries; a unit whose file changed after it was indexed is left out and counted.');
+    Writeln('                               --guides adds guides\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,');
+    Writeln('                               [[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages');
+    Writeln('                               of the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.');
+    Writeln('                               --check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.');
     Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
-    Writeln('                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
+    Writeln('                               Exit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
     Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
     Exit;
   end;
@@ -2693,7 +2704,7 @@ begin
   end;
   if pVerb = 'explorer' then
   begin
-    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]');
+    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]');
     Writeln('                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.');
     Writeln('                               Own code only: the units the project file names and those below their folders; the header counts the units left out.');
     Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
@@ -2703,6 +2714,7 @@ begin
     Writeln('                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\<area>.html,');
     Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
     Writeln('                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.');
+    Writeln('                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.');
     Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
     Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,');
     Writeln('                               or an index without own units (nothing is written); 3 = unknown flag.');

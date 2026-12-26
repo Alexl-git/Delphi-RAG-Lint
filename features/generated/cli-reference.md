@@ -976,7 +976,7 @@ Described in:
 Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source.
 
 ```text
-drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]
+drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -989,6 +989,7 @@ drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--no-source-links` |  | leave the links to the source out. |  |
 | `--wiki` | `<dir>` |  |  |
+| `--guides` | `<dir>` | with --wiki: also make a page of every Markdown file below this folder, linked both ways with the reference. |  |
 
 Described in [Project Explorer](../../docs/wiki/explorer.md).
 
@@ -3151,7 +3152,7 @@ Described in [shared-unit](../../docs/wiki/shared-unit.md).
 Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental.
 
 ```text
-drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] | --guides <dir> --check-guides)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3162,6 +3163,8 @@ drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--m
 | `--max-pages` | `N` | most pages written. |  |
 | `--full` |  | do the complete job instead of the incremental one (slower, ignores cached results). |  |
 | `--source` |  | also write a page with the highlighted source text of each unit. |  |
+| `--guides` | `<dir>` | also make a page of every Markdown file below this folder, linked both ways with the reference. |  |
+| `--check-guides` |  | write nothing: list every link of the guides that leads nowhere as file(line), exit 1 when there is one. |  |
 
 Described in [site](../../docs/wiki/site.md).
 

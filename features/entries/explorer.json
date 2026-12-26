@@ -23,7 +23,7 @@
     {
       "type": "cli",
       "verb": "explorer",
-      "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]",
+      "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]",
       "flags": [
         {
           "name": "--db",
@@ -61,10 +61,15 @@
         {
           "name": "--wiki",
           "arg": "<dir>"
+        },
+        {
+          "name": "--guides",
+          "arg": "<dir>",
+          "summary": "with --wiki: also make a page of every Markdown file below this folder, linked both ways with the reference."
         }
       ],
       "helpOrder": 143,
-      "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]", "                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.", "                               Own code only: the units the project file names and those below their folders; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --findings colours the map by the findings of a lint-all --json document, --changes-since by the commits", "                               since a revision or day. Coverage that import-coverage stored beside the index is used without a flag.", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,", "                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder", "                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.", "                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.", "                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,", "                               or an index without own units (nothing is written); 3 = unknown flag."]
+      "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]", "                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.", "                               Own code only: the units the project file names and those below their folders; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --findings colours the map by the findings of a lint-all --json document, --changes-since by the commits", "                               since a revision or day. Coverage that import-coverage stored beside the index is used without a flag.", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,", "                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder", "                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.", "                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.", "                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.", "                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,", "                               or an index without own units (nothing is written); 3 = unknown flag."]
     }
   ],
   "audience": "both",
