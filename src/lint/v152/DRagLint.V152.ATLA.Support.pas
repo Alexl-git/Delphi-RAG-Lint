@@ -466,7 +466,7 @@ begin
   for var Other: string in TDirectory.GetFiles(ExtractFilePath(AInfo.Path), '*.dpk') do
   begin
     if SameText(Other, AInfo.Path) then Continue;
-    var Txt: string:= TFile.ReadAllText(Other, TEncoding.ANSI);
+    var Txt: string:= TSourceFile.ReadAllText(Other, TEncoding.ANSI);
     if not ContainsText(Txt, ChangeFileExt(ExtractFileName(APath), '')) then Continue;
     var Twin: TDpkInfo;
     if ReadDpk(Other, Twin) and DpkContainsFile(Twin, APath) and SetHas(ProvidedUnits(Twin), AName) then Exit(True);
