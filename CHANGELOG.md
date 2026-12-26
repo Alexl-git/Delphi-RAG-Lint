@@ -136,6 +136,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `query-name-with-effect` and `side-effect-in-short-circuit` see more writes through a parameter, so they report functions they passed before, for example a lookup that fills an `out` row.
 - `managed-type-raw-memory` also reports `FillChar` on the `Result` of a function whose record holds strings or interfaces.
 - `identifier-case-mismatch` reports further names, because more names are bound to their declaration.
+- New rule `function-result-never-used` (off): a function whose result no call in the program uses. One finding at the declaration, with up to three callers.
+- New rule `parameter-always-same-value` (off): every call gives a parameter the same literal, or no call gives an optional parameter.
+- New rule `dataset-active-in-form` (off): a dataset saved with `Active = True`, or a connection saved with `Connected = True`, in a form file. The class is followed to `TDataSet` / `TCustomConnection`. While it is on, the default policy of `disallowed-dfm-property` leaves these places to it.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
