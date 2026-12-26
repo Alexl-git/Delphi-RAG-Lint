@@ -15,7 +15,8 @@ unit DRagLint.Fix.Expr;
     mixed-case-hex, unreadable-literal  never (pure literal respelling)
     deprecated-rtl-function             everything but StrPas(X) -> string(X); OemToAnsi / AnsiToOem
                                         have no one-to-one replacement and stay
-    gettickcount-wraparound             unless the call is assigned to an Int64 / UInt64 variable
+    gettickcount-wraparound             unless the call is assigned to a local Int64 / UInt64 variable whose readings and 32-bit partners
+                                        can all change with it (TTickGroup)
     ifthen-to-if-expression             comments in the statement, nested if / begin / case, an array arm,
                                         a bare `[..]` constructor arm (E2010 / F2084), and in a generic
                                         routine any non-plain arm unless the target is a built-in type
@@ -52,6 +53,9 @@ uses
   , System.StrUtils
   , System.Math
   , System.RegularExpressions
+  , System.Generics.Collections
+  , TreeSitter
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.Refactor.TextEdit
@@ -67,6 +71,21 @@ const
   INVARIANT_ARG     = ', TFormatSettings.Invariant)';
   SAMEVALUE_UNIT    = 'System.Math';
   INT64_TYPES       = '|int64|uint64|';
+  TICK_TYPES        = '|cardinal|dword|longword|uint32|fixeduint|';
+  TICK_NAME         = 'gettickcount';
+  CONDITIONAL_RE    = '(\{|\(\*)\$(IF|ELSE|I\s|INCLUDE)';
+  N_IDENT           = 'identifier';
+  N_DOT             = 'exprDot';
+  N_CALL            = 'exprCall';
+  N_PARENS          = 'exprParens';
+  N_BINARY          = 'exprBinary';
+  N_ASSIGN          = 'assignment';
+  N_NUMBER          = 'literalNumber';
+  F_LHS             = 'lhs';
+  F_RHS             = 'rhs';
+  F_ENTITY          = 'entity';
+  F_TYPE            = 'type';
+  F_OPERATOR        = 'operator';
   STRING_TYPES      = '|string|unicodestring|ansistring|widestring|';
   LOCALE_CALLS      = '|strtofloat|floattostr|strtocurr|currtostr|format|'; { 2.1 N32: Format('..%f..', [..]) in a sink }
   END_WORDS         = '|then|do|else|of|to|downto|until|';
@@ -198,26 +217,243 @@ begin
   Result:= [ReplaceEdit(AFinding.FilePath, AFinding.StartLine, AFinding.StartCol, Name, 'string')];
 end;
 
-{ gettickcount-wraparound: GetTickCount -> GetTickCount64 where the call is assigned to a
-  declared Int64 / UInt64 variable (`V := GetTickCount ...`); Cardinal arithmetic stays. }
+type
+  { gettickcount-wraparound: the local variables of one routine that hold tick counts and meet each other in a subtraction, a comparison
+    or an assignment. A 64-bit reading minus a 32-bit one is wrong after 49.7 days, so all of them change together, with their types,
+    or none does. FReason says why none does. }
+  TTickGroup = class
+  strict private
+    FFinding : TLintFinding;
+    FSrc     : TBytes;
+    FIdents  : TList<TTSNode>;     { every identifier of the routine }
+    FNames   : TStringList;        { the variables of the group; grows while they are read }
+    FDecls   : TList<TTSNode>;     { their declarations }
+    FReadings: TList<TTSNode>;     { the names GetTickCount to change }
+    FReason  : string;
+    function TextOf(const ANode: TTSNode): string;
+    class function Unwrapped(const ANode: TTSNode): TTSNode; static;
+    procedure Refuse(const AWhat: string);
+    procedure Collect(const ANode: TTSNode);
+    procedure Take(const ANode: TTSNode; AStored: Boolean);
+    procedure ReadUse(const AIdent: TTSNode);
+    procedure ReadVariable(const AName: string);
+    function TypeEdits(const ADecl: TTSNode; const AType: string): TArray<TTextEdit>;
+    function Edit(const ANode: TTSNode; const AText: string): TTextEdit;
+  public
+    constructor Create(const AFinding: TLintFinding);
+    destructor Destroy; override;
+    { The edits for the variable AName of type AType; nil with Reason set when a place cannot be changed. }
+    function Build(const ASrc: TBytes; const ARoutine: TTSNode; const AName, AType: string): TArray<TTextEdit>;
+    property Reason: string read FReason;
+  end;
+
+constructor TTickGroup.Create(const AFinding: TLintFinding);
+begin
+  inherited Create;
+  FFinding := AFinding;
+  FIdents  := TList<TTSNode>.Create;
+  FNames   := TStringList.Create;
+  FDecls   := TList<TTSNode>.Create;
+  FReadings:= TList<TTSNode>.Create;
+end;
+
+destructor TTickGroup.Destroy;
+begin
+  FReadings.Free;
+  FDecls.Free;
+  FNames.Free;
+  FIdents.Free;
+  inherited Destroy;
+end;
+
+function TTickGroup.TextOf(const ANode: TTSNode): string;
+begin
+  Result:= if ANode.IsNull then '' else TEncoding.UTF8.GetString(FSrc, ANode.StartByte, ANode.EndByte - ANode.StartByte);
+end;
+
+class function TTickGroup.Unwrapped(const ANode: TTSNode): TTSNode;
+begin
+  Result:= ANode;
+  while (not Result.IsNull) and (Result.NodeType = N_PARENS) and (Result.NamedChildCount = 1) do Result:= Result.NamedChild(0);
+end;
+
+procedure TTickGroup.Refuse(const AWhat: string);
+begin
+  if FReason = '' then FReason:= AWhat;
+end;
+
+procedure TTickGroup.Collect(const ANode: TTSNode);
+begin
+  if ANode.NodeType = N_IDENT then FIdents.Add(ANode);
+  if MatchStr(ANode.NodeType, ['with', 'asm']) then Refuse('the routine has a "' + ANode.NodeType + '" statement');
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Collect(ANode.NamedChild(I));
+end;
+
+{ The value stored in a variable of the group, or the other operand beside it. }
+procedure TTickGroup.Take(const ANode: TTSNode; AStored: Boolean);
+begin
+  var LNode: TTSNode:= Unwrapped(ANode);
+  if (not LNode.IsNull) and (LNode.NodeType = N_CALL) and TextOf(LNode).Replace(' ', '').EndsWith('()') then LNode:= LNode.ChildByField(F_ENTITY);
+  var LText: string:= TextOf(LNode).ToLower;
+  if (LNode.NodeType = N_NUMBER) and (not AStored or (LText = '0')) then Exit;
+  var LQualified: Boolean:= MatchStr(LText, ['windows.' + TICK_NAME, 'winapi.windows.' + TICK_NAME, 'windows.' + TICK_NAME + '64', 'winapi.windows.' + TICK_NAME + '64']);
+  if LQualified then LNode:= LNode.NamedChild(LNode.NamedChildCount - 1);
+  if LQualified then LText:= TextOf(LNode).ToLower;
+  if LText = TICK_NAME + '64' then Exit;
+  if LText = TICK_NAME then FReadings.Add(LNode)
+  else if LNode.NodeType = N_IDENT then
+  begin
+    if FNames.IndexOf(LText) < 0 then FNames.Add(LText);
+  end
+  else Refuse(Format('"%s" is no reading of the tick count', [TextOf(ANode)]));
+end;
+
+{ One place of a variable of the group. }
+procedure TTickGroup.ReadUse(const AIdent: TTSNode);
+begin
+  var LAt: TTSNode:= AIdent;
+  while LAt.Parent.NodeType = N_PARENS do LAt:= LAt.Parent;
+  var LParent: TTSNode:= LAt.Parent;
+  if LParent.NodeType = N_DOT then
+  begin
+    { behind the dot it is a member of something else }
+    if LParent.NamedChild(0).StartByte <> LAt.StartByte then Exit;
+  end
+  else if MatchStr(LParent.NodeType, ['declVar', 'varDef', 'varAssignDef']) then
+  begin
+    FDecls.Add(LParent);
+    if LParent.NodeType = 'varAssignDef' then
+    begin
+      if LParent.ChildByField(F_TYPE).IsNull and not SameText(TextOf(AIdent), FNames[0]) then Refuse(TextOf(AIdent) + ' is declared without a type');
+      Take(LParent.Parent.ChildByField(F_RHS), True);
+    end;
+    Exit;
+  end
+  else if LParent.NodeType = N_ASSIGN then
+  begin
+    { on the right side its value goes to another variable: that one belongs to the group too }
+    if LParent.ChildByField(F_LHS).StartByte = LAt.StartByte then Take(LParent.ChildByField(F_RHS), True)
+    else Take(LParent.ChildByField(F_LHS), True);
+    Exit;
+  end
+  else if LParent.NodeType = N_BINARY then
+  begin
+    var LLeft: TTSNode:= LParent.ChildByField(F_LHS);
+    var LOther: TTSNode:= if LLeft.StartByte = LAt.StartByte then LParent.ChildByField(F_RHS) else LLeft;
+    var LOp: string:= LParent.ChildByField(F_OPERATOR).NodeType;
+    if MatchStr(LOp, ['kSub', 'kLt', 'kLte', 'kGt', 'kGte', 'kEq', 'kNeq']) then
+    begin
+      Take(LOther, LOp = 'kSub');
+      Exit;
+    end;
+  end;
+  Refuse(Format('%s is also used in "%s"', [TextOf(AIdent), TextOf(LParent).Replace(#13#10, ' ')]));
+end;
+
+procedure TTickGroup.ReadVariable(const AName: string);
+begin
+  var LDeclared: Integer:= FDecls.Count;
+  for var LIdent: TTSNode in FIdents do
+    if (FReason = '') and SameText(TextOf(LIdent), AName) then ReadUse(LIdent);
+  if FDecls.Count <> LDeclared + 1 then Refuse(AName + ' is not one local variable of this routine');
+end;
+
+function TTickGroup.Edit(const ANode: TTSNode; const AText: string): TTextEdit;
+begin
+  Result:= ReplaceEdit(FFinding.FilePath, Integer(ANode.StartPoint.Row) + 1, TAstParseCache.CharCol(FFinding.FilePath, ANode.StartPoint),
+    TextOf(ANode), AText);
+end;
+
+{ A declaration that is 64 bits wide already stays; a 32-bit one changes when the group owns all its names. }
+function TTickGroup.TypeEdits(const ADecl: TTSNode; const AType: string): TArray<TTextEdit>;
+begin
+  Result:= nil;
+  var LType: TTSNode:= ADecl.ChildByField(F_TYPE);
+  if LType.IsNull or TypeIn(TextOf(LType), INT64_TYPES) then Exit;
+  if not TypeIn(TextOf(LType), TICK_TYPES) then Refuse(Format('the type %s does not hold a tick count', [TextOf(LType)]));
+  for var I: Integer:= 0 to ADecl.NamedChildCount - 1 do
+    if (ADecl.NamedChild(I).NodeType = N_IDENT) and (FNames.IndexOf(TextOf(ADecl.NamedChild(I))) < 0) then
+      Refuse(TextOf(ADecl.NamedChild(I)) + ' shares the declaration and holds something else');
+  Result:= [Edit(LType, AType)];
+end;
+
+function TTickGroup.Build(const ASrc: TBytes; const ARoutine: TTSNode; const AName, AType: string): TArray<TTextEdit>;
+var
+  LSeen: TArray<Cardinal>;
+begin
+  FSrc:= ASrc;
+  Collect(ARoutine);
+  FNames.Add(AName.ToLower);
+  var I: Integer:= 0;
+  while (I < FNames.Count) and (FReason = '') do
+  begin
+    ReadVariable(FNames[I]);
+    Inc(I);
+  end;
+  Result:= nil;
+  LSeen := nil;
+  for var LDecl: TTSNode in FDecls do
+    if not TArray.Contains<Cardinal>(LSeen, LDecl.StartByte) then
+    begin
+      LSeen := LSeen + [LDecl.StartByte];
+      Result:= Result + TypeEdits(LDecl, AType);
+    end;
+  for var LName: TTSNode in FReadings do
+    if not TArray.Contains<Cardinal>(LSeen, LName.StartByte) then
+    begin
+      LSeen := LSeen + [LName.StartByte];
+      Result:= Result + [Edit(LName, TextOf(LName) + '64')];
+    end;
+  if FReason <> '' then Result:= nil;
+end;
+
+{ The outermost routine body that spans the 0-based line ARow; a null node when there is none. }
+function OuterRoutineAt(const ANode: TTSNode; ARow: Integer): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    var LChild: TTSNode:= ANode.NamedChild(I);
+    if (Integer(LChild.StartPoint.Row) > ARow) or (Integer(LChild.EndPoint.Row) < ARow) then Continue;
+    if LChild.NodeType = 'defProc' then Exit(LChild);
+    Result:= OuterRoutineAt(LChild, ARow);
+    if not Result.IsNull then Exit;
+  end;
+end;
+
+{ gettickcount-wraparound: GetTickCount -> GetTickCount64 where the call is assigned to an Int64 / UInt64 variable, together with every
+  other reading and every variable that meets it (TTickGroup). The rule's other findings have no repair. }
 function FixGetTickCount(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
+const
+  TYPE_GROUP = 2;  { the type of an inline variable }
 var
   Line  : string;
-  Name  : string;
-  Prefix: string;
   Match : TMatch;
 begin
   Result:= nil;
   if not LineOf(AFinding, ALines, Line) then Exit;
-  Name:= SpanText(AFinding, Line);
-  if not SameText(Name, 'GetTickCount') then Exit;
-  Prefix:= Copy(Line, 1, AFinding.StartCol - 1);
-  Match:= TRegEx.Match(Prefix, '^\s*(' + IDENT_RE + ')\s*:=\s*$');
+  if not SameText(SpanText(AFinding, Line), TICK_NAME) and not SpanText(AFinding, Line).ToLower.EndsWith('.' + TICK_NAME) then Exit;
+  Match:= TRegEx.Match(Copy(Line, 1, AFinding.StartCol - 1), '^\s*(?:var\s+)?(' + IDENT_RE + ')\s*(?::\s*(' + IDENT_RE + ')\s*)?:=\s*$', [roIgnoreCase]);
   if not Match.Success then Exit;
-  if not TypeIn(DeclTypeOf(AFinding.FilePath, AFinding.StartLine, Match.Groups[1].Value), INT64_TYPES) then Exit;
-  Result:= [ReplaceEdit(AFinding.FilePath, AFinding.StartLine, AFinding.StartCol, Name, Name + '64')];
+  var LName: string:= Match.Groups[1].Value;
+  var LType: string:= if Match.Groups.Count > TYPE_GROUP then Match.Groups[TYPE_GROUP].Value else DeclTypeOf(AFinding.FilePath, AFinding.StartLine, LName);
+  if not TypeIn(LType, INT64_TYPES) then Exit;
+  var LParsed: TParsedFile:= TAstParseCache.Get(AFinding.FilePath);
+  if LParsed.Tree = nil then Exit;
+  var LRoutine: TTSNode:= OuterRoutineAt(LParsed.Tree.RootNode, AFinding.StartLine - 1);
+  if LRoutine.IsNull then Exit(RefuseFix(AFinding, 'the place is outside every routine'));
+  { the parsed text has the branch of the active defines only: the other branch is in the lines }
+  var LConditional: TRegEx:= TRegEx.Create(CONDITIONAL_RE, [roIgnoreCase]);
+  for var LRow: Integer:= Integer(LRoutine.StartPoint.Row) to Min(Integer(LRoutine.EndPoint.Row), ALines.Count - 1) do
+    if LConditional.IsMatch(ALines[LRow]) then Exit(RefuseFix(AFinding, 'the routine has conditional code'));
+  var LGroup: TTickGroup:= TTickGroup.Create(AFinding);
+  try
+    Result:= LGroup.Build(LParsed.Src, LRoutine, LName, LType);
+    if LGroup.Reason <> '' then Result:= RefuseFix(AFinding, LGroup.Reason);
+  finally
+    LGroup.Free;
+  end;
 end;
-
 { ---- operand typing shared by ifthen-to-if-expression and nonminimal-bool ---- }
 
 type
