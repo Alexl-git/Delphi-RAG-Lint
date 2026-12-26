@@ -204,7 +204,7 @@ begin
   if pArgs.SelectFile = '' then
     Exit;
   pArgs.Request.HasIds:= True;
-  for var Raw in TSourceFile.ReadAllLines(pArgs.SelectFile, TEncoding.UTF8) do
+  for var Raw in TSourceFile.ReadUserLines(pArgs.SelectFile) do
   begin
     var Line:= Raw.Trim;
     if Line.StartsWith(PLAN_MARK) then

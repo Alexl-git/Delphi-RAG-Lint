@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290Guards28Test.MarksAreMet
+	.command lines, addresses, casts, locks
+	.console
+	.credentials, addresses, plain FTP
+	.memory, handles
+	.registry, ciphers, command line
+	.rules that are queries
+	.threads

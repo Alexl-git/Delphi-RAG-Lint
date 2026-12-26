@@ -34,10 +34,23 @@ type
     [TestCase('left', '700,50,200,700|750,60,240,680|546,50', '|')]
     [TestCase('noroom', '0,0,1000,800|400,300,100,100|0,0', '|')]
     procedure PopupMovesOffAnotherWindow(const pPopup, pOther, pPlace: string);
-    /// <summary>After ExpireAll a file with notes is asked for once more; its old note shows until the answer, and stays when the
-    /// answer fails. A file whose answer was empty is not asked again.</summary>
+    /// <summary>After ExpireAll a file with notes is asked for once more and shows no note until the answer; when the answer
+    /// fails it is asked for at the next occasion. A file whose answer was empty is not asked again.</summary>
     [Test]
     procedure NotesAreAskedAgainAfterAnIndexRun;
+    /// <summary>A warning keeps its colour when the theme gives every label the plain text colour, and follows a new theme.</summary>
+    [Test]
+    procedure WarningKeepsItsColour;
+    /// <summary>The component a line of a form file belongs to.</summary>
+    [Test]
+    [TestCase('form', '2,ShopForm')]
+    [TestCase('its header', '1,ShopForm')]
+    [TestCase('property', '4,Title')]
+    [TestCase('behind a child', '9,Panel')]
+    [TestCase('inherited', '11,Old')]
+    [TestCase('no name', '14,')]
+    [TestCase('outside', '99,')]
+    procedure ComponentOfALine(pLine: Integer; const pName: string);
   end;
 
 implementation
@@ -46,7 +59,12 @@ uses
   System.JSON,
   System.SysUtils,
   System.Types,
+  Vcl.Controls,
+  Vcl.Forms,
+  Vcl.Graphics,
   DragLint.Plugin.CodeLensCache,
+  DragLint.Plugin.FontReport,
+  DragLint.Plugin.ThemeHook,
   DragLint.Plugin.WindowFit;
 
 procedure TDLV290W41PluginTest.NoteOfAReply(const pItem, pNote: string);
@@ -109,7 +127,7 @@ begin
     Assert.AreEqual(2, Asked, 'a file without notes is not asked again');
     Populate('uA.pas');
     Assert.AreEqual(3, Asked, 'a file with notes is');
-    Assert.AreEqual('[1 caller]', Cache.GetForLine('uA.pas', 3), 'the old note until the answer');
+    Assert.AreEqual('', Cache.GetForLine('uA.pas', 3), 'no note until the answer');
     Repaints:= 0;
     Answer(True, [3], [2], [0], ['']);
     Assert.AreEqual('[2 callers]', Cache.GetForLine('uA.pas', 3));
@@ -117,11 +135,67 @@ begin
     Cache.ExpireAll;
     Populate('uA.pas');
     Answer(False, [], [], [], []);
-    Assert.AreEqual('[2 callers]', Cache.GetForLine('uA.pas', 3), 'a failed answer keeps the note');
+    Assert.AreEqual('', Cache.GetForLine('uA.pas', 3), 'a failed answer brings no old note back');
+    Asked:= 0;
+    Populate('uA.pas');
+    Assert.AreEqual(1, Asked, 'and the file is asked for again');
   finally
     SetCallerCountsHook(nil);
     Cache.Free;
   end;
+end;
+
+var
+  GWarning: TColor = clRed;
+
+function WarningOfTheme(pBase: TColor): TColor;
+begin
+  Result:= GWarning;
+end;
+
+{ Whether a picture of the form has a pixel of that colour. }
+function Paints(pForm: TForm; pColor: TColor): Boolean;
+begin
+  Result:= False;
+  var Picture: TBitmap:= TBitmap.Create;
+  try
+    Picture.SetSize(pForm.ClientWidth, pForm.ClientHeight);
+    pForm.PaintTo(Picture.Canvas, 0, 0);
+    for var Y: Integer:= 0 to 40 do
+      for var X: Integer:= 0 to 60 do
+        if Picture.Canvas.Pixels[X, Y] = pColor then Exit(True);
+  finally
+    Picture.Free;
+  end;
+end;
+
+procedure TDLV290W41PluginTest.WarningKeepsItsColour;
+begin
+  var Hooks: TThemeHooks:= Default(TThemeHooks);
+  Hooks.Status:= WarningOfTheme;
+  SetThemeHooks(Hooks);
+  var Form: TForm:= TForm.CreateNew(nil);
+  try
+    var Warning: TWarningLabel:= TWarningLabel.Create(Form);
+    Warning.Parent:= Form;
+    Warning.Caption:= 'slow';
+    Assert.IsTrue(Paints(Form, clRed), 'built');
+    Assert.IsTrue(Warning.Width > Warning.Height, 'it has the size of its text');
+    Warning.Font.Color:= clBlue;
+    Assert.IsTrue(Paints(Form, clRed) and not Paints(Form, clBlue), 'after the theme');
+    GWarning:= clLime;
+    Assert.IsTrue(Paints(Form, clLime) and not Paints(Form, clRed), 'after a change of the theme');
+  finally
+    Form.Free;
+    SetThemeHooks(Default(TThemeHooks));
+  end;
+end;
+
+procedure TDLV290W41PluginTest.ComponentOfALine(pLine: Integer; const pName: string);
+begin
+  Assert.AreEqual(pName, ComponentAtLine(['object ShopForm: TShopForm', '  Caption = ''Shop''', '  object Title: TLabel',
+    '    Font.Name = ''Tahoma''', '  end', '  object Panel: TPanel', '    object Inner: TLabel', '    end', '    Font.Name = ''Tahoma''',
+    '  inherited Old: TEdit', '    Font.Name = ''Tahoma''', '  end', '  object TTimer', '    Interval = 5', '  end', 'end'], pLine));
 end;
 
 initialization

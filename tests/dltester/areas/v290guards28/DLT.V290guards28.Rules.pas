@@ -19,8 +19,8 @@ type
     /// <param name="pFolder">Folder below tests\lint-project.</param>
     /// <param name="pHits">Expected number of HIT marks, so that an unmarked fixture cannot pass by accident.</param>
     [Test]
-    [TestCase('credentials, addresses, plain FTP', 'g28_sec,18')]
-    [TestCase('rules that are queries', 'g28_qry,18')]
+    [TestCase('credentials, addresses, plain FTP', 'g28_sec,20')]
+    [TestCase('rules that are queries', 'g28_qry,15')]
     [TestCase('threads', 'g28_v_thr,5')]
     [TestCase('registry, ciphers, command line', 'g28_v_reg,7')]
     [TestCase('events', 'g28_v_evt,4')]
@@ -30,6 +30,7 @@ type
     [TestCase('one GUID for two interfaces', 'g28_v_guid,1')]
     [TestCase('controls only switched off', 'g28_v_unc,1')]
     [TestCase('required fields', 'g28_v_dfm,3')]
+    [TestCase('command lines, addresses, casts, locks', 'g28_a_sec,11')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 

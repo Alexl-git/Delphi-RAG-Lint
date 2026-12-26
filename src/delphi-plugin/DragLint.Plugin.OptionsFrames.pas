@@ -1011,13 +1011,14 @@ begin
   Height:= Height + GH + EH + 16 + LH + 40 + GM;
   FGrpLibIndex:= DLNewGroup(Self, 'Library indexing', Y, GH + EH + 16 + LH + 40 + 4);
   { The IDE Options dialog hosts the frame with Align=alClient, so the frame
-    grows with the window. Anchor this LAST group to the frame's bottom edge and
-    give the folder memo akBottom so it stretches; the warning label pins to the
-    group bottom. Net effect: the resolved-folders list resizes with the window. }
-  FGrpLibIndex.Anchors:= [akLeft, akTop, akRight, akBottom];
+    grows with the window. This LAST group takes the rest of the frame, and its margins and
+    align what is in it. Net effect: the resolved-folders list resizes with the window. }
+  FGrpLibIndex.AlignWithMargins:= True;
+  FGrpLibIndex.Margins.SetBounds(GM, FGrpLibIndex.Top, GM, GM);
+  FGrpLibIndex.Align:= alClient;
   { Regression fix (Batch E): without a floor, the IDE Options dialog (a short
     ~450px client area) can shrink this LAST group below its design height,
-    crushing the akTop+akBottom folder memo inside it to ~0 height. Floor the
+    crushing the folder memo inside it to ~0 height. Floor the
     group at its own design height (GH + EH + 16 + LH + 40 + 4, same expression
     used to size it above) so it can grow but never collapse. }
   FGrpLibIndex.Constraints.MinHeight := GH + EH + 16 + LH + 40 + 4;
@@ -1041,33 +1042,24 @@ begin
   Inc(GY, 16);
   FMemoLibPaths:= TMemo.Create(FGrpLibIndex);
   FMemoLibPaths.Parent    := FGrpLibIndex;
-  FMemoLibPaths.Left      := LM;
-  FMemoLibPaths.Top       := GY;
-  FMemoLibPaths.Width     := FGrpLibIndex.Width - LM * 2;
-  FMemoLibPaths.Height    := LH;
+  { Aligned, not anchored: with anchors the IDE Options window left the list without a height and put the warning above the
+    page (2.9 W4-1). The warning stands above the list, where a low window does not cut it off. }
+  FMemoLibPaths.AlignWithMargins:= True;
+  FMemoLibPaths.Margins.SetBounds(LM, LM div 2, LM, LM);
+  FMemoLibPaths.Align     := alClient;
   FMemoLibPaths.ReadOnly  := True;
   FMemoLibPaths.ScrollBars:= ssBoth;
   FMemoLibPaths.WordWrap  := False;
-  { akBottom makes the folder list stretch vertically as the group (and the
-    frame) grow with the Options window. }
-  FMemoLibPaths.Anchors   := [akLeft, akTop, akRight, akBottom];
-  { Regression fix (Batch E): the IDE hosts this frame Align=alClient and shrinks
-    it to the (short) Options client area; with akBottom and no floor the memo's
-    height collapsed to ~0 and the folder list rendered empty. A MinHeight floor
-    keeps >= ~20 lines visible while still growing when the Options window is taller. }
-  FMemoLibPaths.Constraints.MinHeight := LH;
-  Inc(GY, LH + 4);
 
-  FLblLibWarning:= DLNewLabel(FGrpLibIndex, 'Indexing the full library (RTL + DevExpress + browsing paths) can take several minutes.', LM, GY);
-  FLblLibWarning.AutoSize  := False; { must be off for WordWrap to honor the fixed Width below }
+  FLblLibWarning:= TWarningLabel.Create(FGrpLibIndex);
+  FLblLibWarning.Parent    := FGrpLibIndex;
+  FLblLibWarning.Caption   := 'Indexing the full library (RTL + DevExpress + browsing paths) can take several minutes.';
   FLblLibWarning.Font.Style:= [fsBold];
-  FLblLibWarning.Font.Color:= ThemeStatusColor(clMaroon);
   FLblLibWarning.WordWrap  := True;
-  FLblLibWarning.Width     := FGrpLibIndex.Width - LM * 2;
-  FLblLibWarning.Height    := 32;
-  { Pinned to the group bottom (no akTop) so it stays just below the memo as the
-    memo grows. }
-  FLblLibWarning.Anchors   := [akLeft, akRight, akBottom];
+  FLblLibWarning.AlignWithMargins:= True;
+  { the rows above keep their place; the box has its own caption line of about 16 }
+  FLblLibWarning.Margins.SetBounds(LM, GY - LM * 2 + LM div 2, LM, 0);
+  FLblLibWarning.Align     := alTop;
 end; // procedure
 
 procedure TDLIndexerOptionsFrame.LoadControls;

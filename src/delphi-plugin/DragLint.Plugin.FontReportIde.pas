@@ -14,6 +14,7 @@ implementation
 
 uses
   System.SysUtils,
+  ToolsAPI,
   DragLint.Plugin.ChartFrame,
   DragLint.Plugin.ChartHost,
   DragLint.Plugin.ChartView,
@@ -37,6 +38,27 @@ begin
   if ManifestDbForProject(pProject, Result, Claimants) <> pdmUnique then Result:= PickProjectDb(pProject, LoadSettings);
 end;
 
+{ False for a form file without its unit, and while the IDE shows the form as text. }
+function ShowInDesigner(pFormFile, pComponent: string): Boolean;
+var
+  Services: IOTAModuleServices;
+  Designer: IOTAFormEditor;
+begin
+  Result:= False;
+  var UnitFile: string:= ChangeFileExt(pFormFile, '.pas');
+  if not FileExists(UnitFile) or not Supports(BorlandIDEServices, IOTAModuleServices, Services) then Exit;
+  var Module: IOTAModule:= Services.OpenModule(UnitFile);
+  if Module = nil then Exit;
+  for var I: Integer:= 0 to Module.ModuleFileCount - 1 do
+    if Supports(Module.ModuleFileEditors[I], IOTAFormEditor, Designer) then
+    begin
+      Designer.Show;
+      var Component: IOTAComponent:= if pComponent <> '' then Designer.FindComponent(pComponent) else nil;
+      if Component <> nil then Component.Select(False);
+      Exit(True);
+    end;
+end;
+
 function Pages: TFontPages;
 begin
   if GPages = nil then
@@ -47,6 +69,7 @@ begin
     Host.Preview:= RunIdeRefactorDialog;
     Host.OpenForms:= OpenFormFiles;
     Host.Index:= IndexOf;
+    Host.ShowForm:= ShowInDesigner;
     Host.Show:=
       procedure(const pPage, pTitle: string; pMode: TChartTabMode)
       begin
@@ -54,7 +77,7 @@ begin
         if ChartPanelAvailable then ShowChartBundle(pPage, pTitle, pMode, '') else OpenPageInBrowser(pPage);
       end;
     GPages:= TFontPages.Create(Host);
-    SetChartFontHandlers(GPages.ChooseFont, GPages.ReplaceSelected);
+    SetChartFontHandlers(GPages.ChooseFont, GPages.ReplaceSelected, GPages.ShowPlace);
   end;
   Result:= GPages;
 end;
@@ -67,7 +90,7 @@ end;
 initialization
 
 finalization
-  SetChartFontHandlers(nil, nil);
+  SetChartFontHandlers(nil, nil, nil);
   FreeAndNil(GPages);
 
 end.

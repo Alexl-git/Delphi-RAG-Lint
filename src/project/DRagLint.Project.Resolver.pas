@@ -1139,7 +1139,7 @@ begin
 
   // Skip XML DOM (MSXML COM init is not present in many Delphi installs).
   // We only need a few specific tags - plain regex over the file text.
-  Content:= TSourceFile.ReadAllText(ADprojPath, TEncoding.UTF8);
+  Content:= TSourceFile.ReadUserText(ADprojPath);
   for Tag in PATH_TAGS do
   begin
     Pattern:= Format('<%s>(.*?)</%s>', [Tag, Tag]);

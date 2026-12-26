@@ -236,7 +236,7 @@ var
   Text    : string;
   DprojAge: TDateTime;
 begin
-  Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AConfig.Path, TEncoding.UTF8));
+  Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(AConfig.Path));
   try
     if (Root = nil) or not Root.TryGetValue<TJSONObject>('settings', Settings) then
     begin

@@ -51,6 +51,23 @@ type
 /// <returns>nil when the store is not the SQLite one.</returns>
 function ConnectionOf(const pStore: ISymbolStore): TFDConnection;
 
+/// <summary>A closed query over an index.</summary>
+/// <param name="pStore">The SQLite index.</param>
+/// <param name="pSql">The statement.</param>
+/// <returns>A new query; the caller owns it.</returns>
+function NewIndexQuery(const pStore: ISymbolStore; const pSql: string): TFDQuery;
+
+/// <summary>Whether an index has a table; an older one may lack it.</summary>
+/// <param name="pStore">The SQLite index.</param>
+/// <param name="pName">The table.</param>
+/// <returns>True when it is there.</returns>
+function HasIndexTable(const pStore: ISymbolStore; const pName: string): Boolean;
+
+/// <summary>A text that changes with every write to an index, by this process or by another one.</summary>
+/// <param name="pStore">The SQLite index.</param>
+/// <returns>The text; it says nothing by itself. Empty for a store that is not the SQLite one.</returns>
+function IndexState(const pStore: ISymbolStore): string;
+
 /// <summary>The places that use a symbol this index declares.</summary>
 /// <param name="pStore">The index.</param>
 /// <param name="pSymbol">A routine, property, field, variable or constant of it.</param>
@@ -101,6 +118,28 @@ const
 function ConnectionOf(const pStore: ISymbolStore): TFDConnection;
 begin
   Result:= if pStore is TSQLiteSymbolStore then (pStore as TSQLiteSymbolStore).GetConnection else nil;
+end;
+
+function NewIndexQuery(const pStore: ISymbolStore; const pSql: string): TFDQuery;
+begin
+  Result:= TFDQuery.Create(nil);
+  Result.Connection:= ConnectionOf(pStore);
+  Result.SQL.Text:= pSql;
+end;
+
+function HasIndexTable(const pStore: ISymbolStore; const pName: string): Boolean;
+begin
+  var Found: Variant:= ConnectionOf(pStore).ExecSQLScalar('SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :n', [pName]);
+  Result:= Found > 0;
+end;
+
+function IndexState(const pStore: ISymbolStore): string;
+begin
+  if ConnectionOf(pStore) = nil then Exit('');
+  { data_version counts the commits of other connections, total_changes the rows written by this one }
+  var Others: Variant:= ConnectionOf(pStore).ExecSQLScalar('PRAGMA data_version');
+  var Own: Variant:= ConnectionOf(pStore).ExecSQLScalar('SELECT total_changes()');
+  Result:= Format('%s/%s', [string(Others), string(Own)]);
 end;
 
 function CallerName(const pQName, pFile: string): string;

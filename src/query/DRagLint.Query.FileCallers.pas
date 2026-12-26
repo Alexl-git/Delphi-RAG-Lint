@@ -81,26 +81,13 @@ begin
     + 'FROM u CROSS JOIN refs r ON r.id = u.ref GROUP BY u.sym, r.file_id, r.start_line) g JOIN files f ON f.id = g.fid';
 end;
 
-function HasTable(pConn: TFDConnection; const pName: string): Boolean;
-begin
-  var Found: Variant:= pConn.ExecSQLScalar('SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :n', [pName]);
-  Result:= Found > 0;
-end;
-
-function NewQuery(const pStore: ISymbolStore; const pSql: string): TFDQuery;
-begin
-  Result:= TFDQuery.Create(nil);
-  Result.Connection:= ConnectionOf(pStore);
-  Result.SQL.Text:= pSql;
-end;
-
 { The routines of the file that implement or override something: only they can be reached through an interface. }
 function DispatchedRoutines(const pStore: ISymbolStore; pFileId: Int64): TArray<Int64>;
 begin
   Result:= nil;
-  if not HasTable(ConnectionOf(pStore), 'dispatch_edges') then Exit;
+  if not HasIndexTable(pStore, 'dispatch_edges') then Exit;
   var Ids: TList<Int64>:= TList<Int64>.Create;
-  var Q: TFDQuery:= NewQuery(pStore, 'SELECT DISTINCT d.impl_symbol_id FROM (' + ROUTINES_OF_FILE + ') t CROSS JOIN dispatch_edges d ON d.impl_symbol_id = t.id');
+  var Q: TFDQuery:= NewIndexQuery(pStore, 'SELECT DISTINCT d.impl_symbol_id FROM (' + ROUTINES_OF_FILE + ') t CROSS JOIN dispatch_edges d ON d.impl_symbol_id = t.id');
   try
     Q.ParamByName('f').AsLargeInt:= pFileId;
     Q.Open;
@@ -121,7 +108,7 @@ begin
   Result:= nil;
   if ConnectionOf(pStore) = nil then Exit;
   var Rows: TList<TRoutineCallerLine>:= TList<TRoutineCallerLine>.Create;
-  var Q: TFDQuery:= NewQuery(pStore, CallerLinesSql(HasTable(ConnectionOf(pStore), 'member_accesses'), HasTable(ConnectionOf(pStore), 'ref_host_bindings')));
+  var Q: TFDQuery:= NewIndexQuery(pStore, CallerLinesSql(HasIndexTable(pStore, 'member_accesses'), HasIndexTable(pStore, 'ref_host_bindings')));
   try
     var Row: TRoutineCallerLine;
     Q.ParamByName('f').AsLargeInt:= pFileId;
@@ -204,7 +191,7 @@ end;
 
 procedure ReadLooseNames(const pStore: ISymbolStore; const pNames: TArray<string>; pInto: TObjectDictionary<string, TLooseName>);
 begin
-  var Q: TFDQuery:= NewQuery(pStore, LooseSql(Length(pNames)));
+  var Q: TFDQuery:= NewIndexQuery(pStore, LooseSql(Length(pNames)));
   try
     for var I: Integer:= 0 to High(pNames) do
     begin

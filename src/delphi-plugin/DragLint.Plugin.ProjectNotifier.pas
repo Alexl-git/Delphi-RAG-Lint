@@ -220,6 +220,7 @@ begin
   begin
     if IsDelphiSourceExt(ExtractFileExt(FileName)) then
     begin
+      CancelCallerCounts(FileName);
       if Supports(BorlandIDEServices, IOTAModuleServices, ModSvcs) then
       begin
         Module:= ModSvcs.FindModule(FileName);

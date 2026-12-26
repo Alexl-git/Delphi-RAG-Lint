@@ -361,10 +361,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "93903392ea76dab68cb0c0657e575feb32408665ae7a38c2bb5a599d4b3f73bd"
+        "build": "2.8.0",
+        "surfaceHash": "68487b2e938e05e9e1317f5376a58c8ad22514d8f4f0ced7d92bc7298aba329f"
       }
     },
     {
@@ -435,9 +435,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
       }
     },
@@ -540,10 +540,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "100ffe50c1cd17793f6bf6089d19594203d6d4ec6cb1852be253d2d6336e1525"
+        "build": "2.8.0",
+        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
       }
     },
     {
@@ -781,10 +781,10 @@
         "by": "LSP"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
+        "build": "2.8.0",
+        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
       }
     },
     {
@@ -797,7 +797,7 @@
       "summary": "Table-by-table reference of the SQLite index file: every table, column, key, writer pass and schema version 23 to 27",
       "intro": "Read this when you query an index with drag-lint sql or need to know which table holds a fact, which pass writes it and since which schema version. The page is checked against drag-lint schema on a live DB.",
       "help": {
-        "what": "`drag-lint schema --db <file.sqlite>` prints the live schema of an index (schema_version, tables, columns, row counts), read-only, and `drag-lint sql --query \"SELECT ...\" --db <file.sqlite>` runs one guarded read-only statement over it. The page of this entry documents every table, column, key and writer pass, for schema versions 23 to 27.",
+        "what": "`drag-lint schema --db <file.sqlite>` prints the live schema of an index (schema_version, tables, columns, row counts), read-only, and `drag-lint sql --query \"SELECT ...\" --db <file.sqlite>` runs one guarded read-only statement over it. The page of this entry documents every table, column, key and writer pass, for schema versions 23 to 30.",
         "when": "Use it when you query an index with `drag-lint sql` and need to know which table holds a fact, which pass writes it and since which version.",
         "example": "```text\ndrag-lint sql --db _D-RAG\\drag-lint.sqlite --query \"SELECT COUNT(*) FROM symbols\"\nCOUNT(*)\n--------\n177498\n1 row(s) in 1 ms\n```\n\nRun on the DL index (2.3.0). `drag-lint schema --db <db> --json` lists the tables and columns first (it starts with schema_version 30 and a stale flag); use its names in the query.",
         "flags": "schema: --db, --format text|json (or --json), --output `<file>`. sql: --query \"SELECT ...\" or --in `<q.sql>` (one statement only; ATTACH, PRAGMA, DDL and writes are refused), --limit N (default cap 200 rows, 0 = every row), --timeout-ms N, --format text|json, --output `<file>`."
@@ -887,9 +887,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "cab6d90e590158aacf44a70c64d70873a60b8f35d27e17238918625528c516c7"
       }
     },
@@ -941,10 +941,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "100ffe50c1cd17793f6bf6089d19594203d6d4ec6cb1852be253d2d6336e1525"
+        "build": "2.8.0",
+        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
       }
     },
     {
@@ -1222,10 +1222,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "82c9e9b428175754b43e459037c22867ddb237472317f7de0bd156202121d874"
+        "build": "2.8.0",
+        "surfaceHash": "51c4a23dbf8306af9c73188c87230b21fc5e5713daad0d64e5291834cbb66058"
       }
     },
     {
@@ -1362,10 +1362,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "10c0fb06e96ac3eefb4afcd89ed90f0fb716dbe0408d3e6e55ea3d05a63a89b8"
+        "build": "2.8.0",
+        "surfaceHash": "97860fb7632ec500b814ddb157b84982ad670726cd825421676e1f57b76cb950"
       }
     },
     {
@@ -1424,9 +1424,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "28adb52dd68c043af88b29c3847d627e1373df8ca7905eb229c86f77cc33924b"
       }
     },
@@ -1904,10 +1904,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "100ffe50c1cd17793f6bf6089d19594203d6d4ec6cb1852be253d2d6336e1525"
+        "build": "2.8.0",
+        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
       }
     },
     {
@@ -2069,10 +2069,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "1f0eca7d801a265933a7e2281cf1605d2ff768346434ba8f1cb3be6809cfb14d"
+        "build": "2.8.0",
+        "surfaceHash": "21f7a4d323645b4eb9e4dc8033b5b8d521f8bc814785e0078f9a824b7b55ab7f"
       }
     },
     {
@@ -2234,10 +2234,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
+        "build": "2.8.0",
+        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
       }
     },
     {
@@ -2299,9 +2299,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "ee9b2e4e42ceba0d3e0fe8bf2e7b33bc1924e9c9de75afa5204c65b93fd6d95f"
       }
     },
@@ -2477,10 +2477,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
+        "build": "2.8.0",
+        "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
       }
     },
     {
@@ -2754,9 +2754,9 @@
       ],
       "notes": "Shipped 1.52 (lanes HBSKEL, HBSOLVER, HBFIELDS, HBEVORD, HBDOCS). HBFIX: receiver-unproven is produced (a read through another object), --max-seconds S wall-clock cap (default 60, 0 = off; MCP max_seconds, hover 5 s). Plan docs\\superpowers\\plans\\2026-11-17-happens-before-phase1.md; guard tests\\autotest\\run_check_init_surface.ps1",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "b7d43cd93bafbfd7a40d7f2bdbcd157e946d80eb13b8ccfcbc0526e6138e40a2"
       }
     },
@@ -2995,9 +2995,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "9dcf9cc6d0d7189d80e4d6e0f4cfd0c5e953bf410839b690b00d10dace14cf62"
       }
     },
@@ -3907,9 +3907,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "09c4497eb038c7fe8811a2afe4578d1549164858f37417d86058e672b387f58f"
       }
     },
@@ -3984,7 +3984,7 @@
       "summary": "Hover card for the symbol under the caret: signature, type, documentation, callers; an interface method also lists its implementers",
       "intro": "Read this to check what a symbol is and who calls it without leaving the line you are on. Caret on it, drag-lint > Hover at Cursor (Ctrl+Alt+H); on the command line hover --qname Foo.Bar gives the same card. The IDE never waits: a busy engine shows 'drag-lint: engine busy' and a late answer is still delivered; with no answer the status strip names what is under the pointer, beside any reindex progress. VS Code 1.6.6 defers the slow part: signature and docs at once with 'computing...', then callers, the Init: verdict and the Set by: writers (cancelled when you move on).",
       "help": {
-        "what": "The IDE command drag-lint > Hover at Cursor (Ctrl+Alt+H) shows a card for the symbol under the caret: its signature, type, documentation and callers, and for an interface method also its implementers. On the command line `drag-lint hover --qname Foo.Bar` gives the same card. The IDE never waits for a busy engine.",
+        "what": "The IDE command drag-lint > Hover at Cursor (Ctrl+Alt+H) shows a card for the symbol under the caret: its signature, type, documentation and callers, and for an interface method also its implementers. On the command line `drag-lint hover --qname Foo.Bar` gives the same card. The IDE never waits for a busy engine. When `drag-lint routine-history` has read the history of the routines before, the card also shows a line \"Last changed: ...\"; the card never starts git or hg.",
         "when": "Use it to check what a symbol is and who calls it without leaving the line you are on.",
         "example": "```text\ndrag-lint hover --qname DRagLint.CLI.ApplyEditsGated --db _D-RAG\\drag-lint.sqlite --format md\n# DRagLint.CLI.ApplyEditsGated\n\n**Parameters:**\n- `AEdits` : const TArray<TTextEdit>\n- `AVerb` : const string\n```\n\nPut the caret on a name and press Ctrl+Alt+H for the IDE tooltip (not run here). The shell command was run on the DL source (2.3.0), first lines of 16.",
         "flags": "--qname `<Foo.Bar>` names the symbol; --line N picks the declaration when several match; --db names the index; --format plain|md|json picks the output."
@@ -4049,9 +4049,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "3dca636685052575bad9c3b15c3baf7f9186d962ad02437884850eae2496eee2"
       }
     },
@@ -5701,9 +5701,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "42a2985a0cd3b716fb4b342d41394fbbe74319a5abb1f22a04c9ce5d700f2cba"
       }
     },
@@ -5905,9 +5905,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "4c1a593080462bd3cf246e56cd2cb187f43cc1cbac498d369ed21ce83eb7a0d7"
       }
     },
@@ -5972,9 +5972,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "2face26acb4b8666d6a782bbebdc06a025638f796b3b19b8e66532efcf73179a"
       }
     },
@@ -11168,10 +11168,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "4e9bee5ec405e16955d3e72e07391a20144af78f7063ddcbea45a02f06ac689e"
+        "build": "2.8.0",
+        "surfaceHash": "14b46f91af04fe4a42b3d253bbd82f8ef51af9c3968b07d93759765735dad739"
       }
     },
     {
@@ -11226,9 +11226,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "ab9975943aacd02824debac75e63121fdbe67dec1faed4360a0eae9722e08623"
       }
     },
@@ -17819,9 +17819,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "721e077b60d3b9b5baaf1b6cd7f56fc07910090e4702c137c42428b6dec41a6b"
       }
     },
@@ -18454,10 +18454,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "81031319b04cc613b710a29685221f87e17bf3336b803ccbfff0afc68f7a5ec6"
+        "build": "2.8.0",
+        "surfaceHash": "6f79f24392b4d819768eb2b94fcfaf04180405d98f6ef6f41a92f2b91642d27a"
       }
     },
     {
@@ -20097,10 +20097,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "b40e6f9931881921b58dc272dd16e4394b8237085893e3e56ce282ec1125376b"
+        "build": "2.8.0",
+        "surfaceHash": "34a2769255382e8b5ad09e1e46f599932b9aab8cf1565098e96392855696d8ea"
       }
     },
     {
@@ -24269,9 +24269,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "3496cc23a3e541c58fc9b356b31ea03966f3d2ca79cf716f85a43321c5580729"
       }
     },
@@ -24343,9 +24343,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "30e073867914380c13da25a124d8cc0edd5676e67b1eae4c1595f69c5ce00fcc"
       }
     },
@@ -24509,10 +24509,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "308195835fc739e77810188be707e2662f823221d5219afc2f28fda925d4e36e"
+        "build": "2.8.0",
+        "surfaceHash": "d6075933630100cae626e26202bbdcca23e4b9a68a68dc881d52a6d5d19f7ac0"
       }
     },
     {
@@ -25595,10 +25595,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "17e4e12874a25004aa263e5fe7433842fdd8e76f0e36578da1efd8149fb6e25a"
+        "build": "2.8.0",
+        "surfaceHash": "5958836cdd56ecc2ba4a795c3a6315759f481bd73652f515dc25caab5e7fe21a"
       }
     },
     {
@@ -26538,9 +26538,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "e5c8d7805e5e6dd154411fe6358b3e05c354848f461ea6b8e27de5f30e83b466"
       }
     },
@@ -26713,9 +26713,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "c56ba86846db9fe2e4d22015c383f822e03731a1b885197e6deee12f25a8025d"
       }
     },
@@ -26948,9 +26948,9 @@
       "audience": "both",
       "pitfalls": ["Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a file of that name the index does not know (base-unit-exists); --base-unit naming an EXISTING unit of the index takes TBase in its interface, the bodies in its implementation and the uses the pulled code needs and it lacks (a unit only the pulled bodies need stays in, or goes to, its implementation uses; a unit the pulled declarations need and it lists in its implementation uses only is refused with unparsed-shape), and refuses with base-unit-cycle when that unit already uses the class unit through interface uses or would gain a uses entry that uses it", "Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass takes base_unit and plans only (it never writes)"],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "1e6614ccb9b7d7f0d626c7b42582648033a01be7b30c56405a81b4932895540d"
       }
     },
@@ -27365,9 +27365,9 @@
       ],
       "notes": "2.1 F20 engine + F21 verb; 2.2 F23 class members (--to-class, --via); 2.2 F23C target class in another unit (--widen-visibility); guard areas v210f20 / v210f21 / v220f23 / v220f23c",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.5.0",
+        "build": "2.8.0",
         "surfaceHash": "89aa39153a294f3910747180c65b4973fdf9da38dc5426eef03d4b4c61f25892"
       }
     },
@@ -27511,9 +27511,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "71a512aa039fb851f0d639162de3f53e8973e2ce45468786e9530da4c2a6c328"
       }
     },
@@ -28155,9 +28155,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "dd9b1061f5ed8e0ae336fd6cc4f85c23165f7233ab1bfb76c61390e8d6bd9cd4"
       }
     },
@@ -28958,9 +28958,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "02b29b339d6cac246647b2d3880574afcbabd7fa02740b45d159e33580f8f6cf"
       }
     },
@@ -29083,9 +29083,9 @@
         "by": "CONVERTER"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "02b29b339d6cac246647b2d3880574afcbabd7fa02740b45d159e33580f8f6cf"
       }
     },
@@ -29615,9 +29615,9 @@
         "by": "CONVERTER"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "1f2b54af23642285c57752b058e26e10874cfc770b97c4a1d4d2b9e9e92ffdbc"
       }
     },
@@ -29850,9 +29850,9 @@
         "by": "CONVERTER"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "5d6feeb2fe1ed7af5cd7d9b975cc5799d05e13eb02977ac9f1fcc8f09e73f645"
       }
     },
@@ -30537,9 +30537,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "1796a5977dee23c165ba5112a26677bcb2ed8b7d79e6a5493fb7ff7c4b650801"
       }
     },
@@ -30889,9 +30889,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "f3e477594f45a1b0b8a984ec283c9750740c8a7672874f7b4621055e280ddd33"
       }
     },
@@ -30971,9 +30971,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.6.0",
+        "build": "2.8.0",
         "surfaceHash": "cdd15d334b2aea4c16a8c4faf97a4718428a0400a7e9ce513b4314ba3cb6e734"
       }
     },
@@ -31267,9 +31267,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "539a09a350c1d817d0399d15d8cbeee6d55d366abb98f4ac62ddef3918673786"
       }
     },
@@ -31345,9 +31345,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "5c5e5222f6edcdf97d27d66f76ba83ee5ae407fb2699565aa12db117113101db"
       }
     },
@@ -31870,10 +31870,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "99c3dca487cb959ebf5801ec9173eb5cdee81cbbe043f16e7e3e0b2d9d9929af"
+        "build": "2.8.0",
+        "surfaceHash": "24c91ada69564ded56ab9042afb65308024ed91a412f319fd0032dd7453692e7"
       }
     },
     {
@@ -32015,9 +32015,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "07c5a2c4989a469c90014ef9916e39440617f381b5bf65d62fe4ae1357aea1fa"
       }
     },
@@ -32183,9 +32183,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "a34e4105612d0f838b55fb166cf5082e803d220be27a759c5bb4d5c74c4cdc6d"
       }
     },
@@ -32249,9 +32249,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "214ecc8e5001112a07d688b87aad8de55dd7cbe638cf97c8d217620df157ebb8"
       }
     },
@@ -32576,10 +32576,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "c59fe0134fcf17daa7da37fdf0229350a73024ffc5c32db319b75a32906dda21"
+        "build": "2.8.0",
+        "surfaceHash": "b7a38af3e1452d4298d9ec9de0fbc79aea3ed7a8e00f352b1810b127855fbfbb"
       }
     },
     {
@@ -32865,9 +32865,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "885b2c0c311f36cf6a683e94c1a7bf65361c2eb626f51ca7e0c5c5430e12a91f"
       }
     },
@@ -32925,9 +32925,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "0e5c357f4f104e9b2846af12e5e450fa75a1b2d00bc70bedb1258f33fe4465df"
       }
     },
@@ -33049,7 +33049,7 @@
       "summary": "Size and complexity rows from the index per routine, class, unit and folder, repeated parameter groups, single implementors, and a saved trend",
       "intro": "Read this when you want numbers about a codebase instead of findings: where the complexity sits, how big each unit and folder is, how coupled they are, which parameter lists repeat and which interfaces have a single implementor. Every number is read from the index; nothing is estimated, and --save / --trend show how the numbers moved between two index runs.",
       "help": {
-        "what": "`drag-lint metrics --db <file.sqlite>` prints size and complexity rows from the index per routine, class, unit and folder, the coupling of units, repeated parameter groups, interfaces with a single implementor, and with --save a saved snapshot whose trend --trend shows. Every number is read from the index; nothing is parsed again.",
+        "what": "`drag-lint metrics --db <file.sqlite>` prints size and complexity rows from the index per routine, class, unit and folder, the coupling of units, repeated parameter groups, interfaces with a single implementor, and with --save a saved snapshot whose trend --trend shows. Every number is read from the index; nothing is parsed again. An AI assistant gets the same figures from the MCP tool `metrics`.",
         "when": "Use it when you want numbers about a code base instead of findings: where the complexity sits, how big each unit and folder is, which parameter lists repeat, which interfaces have one implementor.",
         "example": "```text\ndrag-lint metrics --db _D-RAG\\drag-lint.sqlite --level unit --top 3 --save\nunits: 909, the 3 with the highest cyclomatic value (--top 0 lists all)\n     cyclo    max   rtns body_loc   lines comments params fan_in fan_out  name\n      6631    805    557    28378   34792    11615     13      1     260  DRagLint.CLI\n```\n\nRun on the DL source (2.3.0), lines cut: the units with the highest cyclomatic value, with size, complexity and coupling, and the snapshot stored. A later `--trend` run compares two saved snapshots; with fewer than two it says so.",
         "flags": "--db names the index; --level routine,class,unit,folder|all picks the rows; --in `<path prefix>` keeps one subtree; --top `<n>` keeps the first n; --save stores a snapshot and --trend shows the stored history; --halstead and --duplication add those measures; --json prints JSON."
@@ -33125,10 +33125,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "d588b7b172bf62f016923c85f264bebf54d9bd278f65d1f9408edad174c6d5d8"
+        "build": "2.8.0",
+        "surfaceHash": "b7a38af3e1452d4298d9ec9de0fbc79aea3ed7a8e00f352b1810b127855fbfbb"
       }
     },
     {
@@ -33185,9 +33185,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "c2a0d39b02e187b711b1a8dc9b4b0af4eb7316ca00ecfb51928a3448cd19ee18"
       }
     },
@@ -33247,9 +33247,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "f89089fdb7a9a41f3d54b3ef060dec23d32dba5056926258d4d034809748c5a5"
       }
     },
@@ -33906,9 +33906,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.6.0",
+        "build": "2.8.0",
         "surfaceHash": "2badcbcdf3f078c41a63d69700701c4b7ffb9f045d36ea93e82b2ae0ad8a8d91"
       }
     },
@@ -34315,9 +34315,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "2ef1be7d0b519e9023b5a153a4822e903ba0daf6cc6e5ba3420a7e91ba92f82d"
       }
     },
@@ -34534,9 +34534,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "ddfb1672acb1675825698df85cef8805bb9d80d05b1efb3495974b7c9f3bb32c"
       }
     },
@@ -34591,9 +34591,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "2f84bea2f33019d51e0df9208d555e8c2d130d5124759eeee7d8706bf3511d87"
       }
     },
@@ -34690,9 +34690,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "c09ea8b9490a30f6491beb26190f3db599e679486d736685d2a2ef212757e262"
       }
     },
@@ -34947,10 +34947,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "d46c4f27ff97228a52ab17d88af51da63db5684f1b6504d93cd2ed735dceb38c"
+        "build": "2.8.0",
+        "surfaceHash": "bf9efbe5d372868df324c5f9f311a7732c15b9b1eda31c2ced67af692a5b75a1"
       }
     },
     {
@@ -35152,7 +35152,7 @@
       "help": {
         "what": "Every chart question in the `drag-lint > Reports` submenu has a matching id for `drag-lint ask <id> --target <name> --project <dproj>`. The question is answered inside the engine from the index and returns a clickable chart bundle plus a DocInsight text answer. The set of questions is imported from the engine's REPORT_QUESTIONS table, so a new question appears in the menu and in `ask` together.",
         "when": "Use it when you know the question (who calls this, who writes this field, what does this form touch) and want the picture and the text in one step. It needs a fresh project index and, for the picture, Graphviz.",
-        "example": "In the editor put the caret on a routine and choose drag-lint > Reports and pick a question; the chart opens in the viewer. On the command line:\n\n```text\ndrag-lint ask who-calls --target DRagLint.Charts.Index.TChartsIndex.Query --project src\\cli\\drag-lint.dproj --open\n```\n\nwrites the bundle, prints the DocInsight text and opens the chart. The question ids are `butterfly`, `who-calls`, `what-it-calls`, `path`, `effects`, `touches-tables`, `exception-paths`, `crosses-boundary`, `protocol-trace`, `change-impact` and `tested`.",
+        "example": "In the editor put the caret on a routine and choose drag-lint > Reports and pick a question; the chart opens in the viewer. On the command line:\n\n```text\ndrag-lint ask who-calls --target DRagLint.Charts.Index.TChartsIndex.Query --project src\\cli\\drag-lint.dproj --open\n```\n\nwrites the bundle, prints the DocInsight text and opens the chart. The question ids include `butterfly`, `who-calls`, `what-it-calls`, `path`, `effects`, `touches-tables`, `exception-paths`, `crosses-boundary`, `protocol-trace`, `change-impact`, `tested-by`, `who-writes`, `who-reads`, `round-trip`, `field-journey` and `knowledge-map`; `drag-lint ask --help` lists all of them.",
         "flags": "`--target <T>` is what the question is about; `--project <dproj>`, `--in <unit.pas>` or `--db <idx>` pick the index. `--to <B>` names the other end of a path question, `--mode` and `--depth` tune the walk, `--plain` prints plain text instead of the DocInsight block, `--open` opens the chart, and `--allow-stale` accepts an index older than the sources."
       },
       "wikiPage": "Diagrams-and-Charts",
@@ -35264,10 +35264,10 @@
       ],
       "family": "chart-questions",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "ec3054e7451da9b79d1dc8def17d7265e342ebb5e5260451f9c120bb4c0f32cc"
+        "build": "2.8.0",
+        "surfaceHash": "34542da1f386a818789b5d6436f01944d4f86a8f0bd5383d021ec3cb8fa1a10b"
       },
       "homeOrder": 44
     },
@@ -35536,9 +35536,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "cfc371bfe6954799e2e9988e7dc02a9462c458f2764898b86a96ac374d8b82c4"
       }
     },
@@ -35717,10 +35717,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "f62297c8b660bbb62f89e959d9b995813849a046e75492fc580da1e0d1c12ef2"
+        "build": "2.8.0",
+        "surfaceHash": "9518782fa651a7a438badc8a6066e3c1f9452dfc42995117c589d2e88b45ee02"
       }
     },
     {
@@ -36072,9 +36072,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "4871e93c110e9610c26bcf0e8109d5fa817b9c51d324d34150413ca55b027378"
       }
     },
@@ -36898,9 +36898,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "c818fec68d6407a39d45f10c646052b8ca8a12c97c72f770b2d7398988fbbe60"
       }
     },
@@ -37522,9 +37522,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "c63a3da361e82997d0b5279c79c421e1fffe645aec93305287d1173cc2c60f38"
       }
     },
@@ -38011,10 +38011,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "75084be492756d82309c90616702603c275a66ea74b356838874fe953f1044f9"
+        "build": "2.8.0",
+        "surfaceHash": "55f5bbf3e93e50ff3e15bff55028e57687c7591555150d8bdc85178f036ba96b"
       }
     },
     {
@@ -38862,9 +38862,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
       }
     },
@@ -39396,9 +39396,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "ca1f0d0eefb6b148bfabefee60f927bdf5daf68fe3ab07c7e26aeb08a07f7a81"
       }
     },
@@ -39449,9 +39449,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "db4afd0474ece949eb777c51d0aab98f32d10c14e86170c52addee3e779ae69d"
       }
     },
@@ -39501,9 +39501,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "914757e99e0decf7ce7bc9436a79c93311547616431328c67f81998aa295eb99"
       }
     },
@@ -39945,9 +39945,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "4cb17aa42ed8f4cfdef41b2b8a847fe812032c602a12c3d2962f5c84bc08707c"
       }
     },
@@ -41027,9 +41027,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "31758f84e5d4ab873b40b6be8e8e1e94a2d79c9a5fd7ceb40159ab667756d142"
       }
     },
@@ -41096,9 +41096,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
       }
     },
@@ -41181,9 +41181,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "a9730ad2e9beca72408a6b8114627de018ae9310b92201fefea40645d1baa99c"
       }
     },
@@ -41362,9 +41362,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "5d35559b822dfbfbc459fd6f493c3fb2dc62c05f81d7b73836c65490148646e5"
       }
     },
@@ -41448,9 +41448,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "8470460d0f1b6fb2bbed452dee511f8746f605d97cb00c0e5b4cb2b7f5ddb99d"
       }
     },
@@ -41506,9 +41506,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "b4b3310fa20f6ad672eead8918f90365606226cd7deb8e4158acf29f2af79d26"
       }
     },
@@ -41578,9 +41578,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "311e1f82b2b4f0a6e860fc239d5e686e7b0539a2e3f408ac4029b05009741104"
       }
     },
@@ -41679,9 +41679,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "cec76f13261e8f909f7d472d5bb4fb2fb2759d688c08914ad0a3a95108c76142"
       }
     },
@@ -42023,10 +42023,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "94a3b84f579380185a555b8b0697d87a4b7d7c8951495bb259c7e4d05bad5f74"
+        "build": "2.8.0",
+        "surfaceHash": "24b68ca098c14d567a6d782ceb1818fc7694f901ffd08537df199609902e9389"
       }
     },
     {
@@ -42191,9 +42191,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "9613dfa27ea680af1aa8e2bf9f7f63c905f303ae9c0ccb27b84179274851e589"
       }
     },
@@ -42312,9 +42312,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "0de6c6271c414f3c6c7478dc3bd9a8bfd3191026cb0ed92331ad78b4c703fa0a"
       }
     },
@@ -43998,9 +43998,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "cfe0fa145695d4648e37d30c046f2e1b0f75d4919e3c46df5cb7bbd21183743f"
       }
     },
@@ -44089,9 +44089,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "a337555c27a0b2c4ecc36d5da28980c5bc25bf8b1bb1bec33b1614f4b50595ce"
       }
     },
@@ -44591,9 +44591,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "04f85e3c52f491252b0ea86f9de6d4a764d26175bfe401508021fccd290d6d96"
       }
     },
@@ -44652,9 +44652,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "665174c7f908fe9ce19c0dd74d614f6f5359073c5bc5f15f24c997011f6e7f12"
       }
     },
@@ -44832,9 +44832,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
       }
     },
@@ -45048,9 +45048,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "51211977d794e6edf60b41b4660a128a02069cfdfd6d07770bbd61c688d59b4b"
       }
     },
@@ -45263,9 +45263,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "58fe0368e8319f08af1f50a3225c5a1fa47156a2c1d4b294892dc5a26984c12d"
       }
     },
@@ -45572,9 +45572,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
       }
     },
@@ -45794,9 +45794,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "b4b3310fa20f6ad672eead8918f90365606226cd7deb8e4158acf29f2af79d26"
       }
     },
@@ -45863,9 +45863,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "ab2e5e7e21bb576b9ea4f9add708dea8450b323ed6ae10d016791aa6d27a8445"
       }
     },
@@ -45962,9 +45962,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "3397f342a14bb24725529c2f0bdd6b91b7dab85e721d62fcc82fdd6ed8503c11"
       }
     },
@@ -46074,9 +46074,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "9f2baf3d7e3440bb10effe2e92d9acab9d9ffd4440cf878f4918c8a829df91cf"
       }
     },

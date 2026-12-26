@@ -184,6 +184,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CallerCounts(const APath: string): TJSONArray;
+    /// <summary>The `implementors` array `draglint/callerCounts` answers for a file.</summary>
+    /// <param name="APath">The local path.</param>
+    /// <returns>A new array of {line, count} with 0-based lines; empty for a file no store knows. The caller owns it.</returns>
+    function ImplementorCounts(const APath: string): TJSONArray;
     /// <summary>D1 (wave 148): the exception code lenses of a file, [{line, title}] with line
     /// 0-based on the routine's declaration; [] when lsp --no-exception-facts is set.</summary>
     /// <param name="APath">The local path.</param>
