@@ -460,7 +460,7 @@
 	.C cfieldcall1 is NOT reported with no table (2.8: no read is proven)
 	.C cfieldcall1 is NOT reported with the table (2.8: no read is proven)
 	.C chelper1 is NOT reported with no table (2.8: no read is proven)
-	.C chelper1 is NOT reported with the table (2.8: no read is proven)
+	.C chelper1 is reported with the table
 	.C chidden1 is NOT reported with no table (2.8: no read is proven)
 	.C chidden1 is NOT reported with the table (2.8: no read is proven)
 	.C cnested1 is reported with no table

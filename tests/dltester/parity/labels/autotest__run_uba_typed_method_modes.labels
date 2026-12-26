@@ -40,7 +40,7 @@ C cdiffer1 is NOT reported with the table (2.8: no read is proven)	static+runtim
 C cdiffer1 is NOT reported with no table (2.8: no read is proven)	static+runtime	1	
 C chidden1 is NOT reported with the table (2.8: no read is proven)	static+runtime	1	
 C chidden1 is NOT reported with no table (2.8: no read is proven)	static+runtime	1	
-C chelper1 is NOT reported with the table (2.8: no read is proven)	static+runtime	1	
+C chelper1 is reported with the table	static+runtime	1	
 C chelper1 is NOT reported with no table (2.8: no read is proven)	static+runtime	1	
 C chomonym1 is reported with the table	static+runtime	1	
 C chomonym1 is reported with no table	static+runtime	1	
