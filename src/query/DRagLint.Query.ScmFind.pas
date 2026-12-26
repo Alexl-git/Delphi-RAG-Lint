@@ -193,7 +193,7 @@ begin
 end;
 
 { The query compiled as a rule; the caller owns it. Raises EScmQueryError. }
-function CompileScm(const pQuery: string): TQueryRule;
+function CompileScm(const pQuery: string): TQueryRule; // dl:ok function-result-not-set@efc3 -- REVIEWED 2026-12-25: RaiseOuterException never returns
 var
   ErrOff : UInt32       ;
   ErrType: TTSQueryError;
@@ -235,7 +235,6 @@ begin
   except
     on E: Exception do
     begin
-      Result:= nil;
       { it compiled, so only a predicate name is left to refuse }
       var Name: string:= TRegEx.Match(E.Message, '"(#[^"]+)"').Groups[1].Value;
       var At: Integer:= pQuery.IndexOf(Name);
