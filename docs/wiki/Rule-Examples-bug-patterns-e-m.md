@@ -381,7 +381,7 @@ end;
 
 ## enum-read-inside-with
 
-A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, drag-lint's index records the enum value
+A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, the reader takes the enum value
 
 Inside "with" the name Paid is the property of the order, not the value of the enumeration. The compiler takes the property, and the reader takes the other one. The index knows the property too when it knows the type of every target; here it does not know TStrings, because no library index is in use.
 

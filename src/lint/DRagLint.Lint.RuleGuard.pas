@@ -143,6 +143,11 @@ function RuleFailed: Boolean;
 /// <returns>In the order it happened; empty when every rule ran.</returns>
 function RuleSkips: TArray<TRuleSkip>;
 
+/// <summary>Takes over a skip of a scan process of lint-all --jobs, whose stderr has named it already.</summary>
+/// <param name="ASkip">The skip.</param>
+/// <remarks>Thread-safe. The same skip is recorded once.</remarks>
+procedure AddRuleSkip(const ASkip: TRuleSkip);
+
 /// <summary>Starts a new list: at the start of a command, and in a server for each answer.</summary>
 procedure ForgetRuleSkips;
 
@@ -217,6 +222,26 @@ begin
     if FilePath = '' then 'the project' else ExtractFileName(FilePath), Reason]);
 end;
 
+{ Records a skip that is not in the list yet; True when it was new. Called under GLock. }
+function Recorded(const ASkip: TRuleSkip): Boolean;
+begin
+  for var Known: TRuleSkip in GSkips do
+    if SameText(Known.FilePath, ASkip.FilePath) and SameText(Known.Reason, ASkip.Reason) and (Known.Notice = ASkip.Notice) and (Known.Sentence = ASkip.Sentence)
+      and SameText(string.Join(',', Known.RuleIds), string.Join(',', ASkip.RuleIds)) then Exit(False);
+  GSkips:= GSkips + [ASkip];
+  Result:= True;
+end;
+
+procedure AddRuleSkip(const ASkip: TRuleSkip);
+begin
+  GLock.Enter;
+  try
+    Recorded(ASkip);
+  finally
+    GLock.Leave;
+  end;
+end;
+
 procedure NoteRuleSkipped(const ARules: array of string; const AFile: string; AError: Exception);
 begin
   if TRuleGuard.MustPass(AError, AFile) then raise Exception(AcquireExceptionObject);
@@ -226,11 +251,7 @@ begin
   Skip.Reason  := Format('(%s: %s)', [AError.ClassName, AError.Message.Replace(#13, ' ').Replace(#10, ' ').Trim]);
   GLock.Enter;
   try
-    for var Known: TRuleSkip in GSkips do
-      if SameText(Known.FilePath, AFile) and SameText(Known.Reason, Skip.Reason)
-        and SameText(string.Join(',', Known.RuleIds), string.Join(',', Skip.RuleIds)) then Exit;
-    GSkips:= GSkips + [Skip];
-    Writeln(ErrOutput, Skip.Text);
+    if Recorded(Skip) then Writeln(ErrOutput, Skip.Text);
   finally
     GLock.Leave;
   end;

@@ -26185,7 +26185,12 @@ begin
               Vcl.Forms became the child of a TForm in a unit it never uses. }
             var Unsure: Integer;
             var Narrowed:= FilterCandidatesByArity(Visible, AncArity);
-            var Before: Integer:= Length(Narrowed);
+            { 2.9 W3-3: `class(TBase)` is the TBase without type parameters, when there is one beside TBase<T> }
+            if AncArity < 0 then
+            begin
+              var Plain: TArray<TSymbol>:= FilterCandidatesByArity(Visible, 0);
+              if Plain <> nil then Narrowed:= Plain;
+            end;            var Before: Integer:= Length(Narrowed);
             Narrowed:= AncestorScope.Visible(Site, Narrowed, Unsure);
             IsProven:= (Narrowed <> nil) and (Unsure = 0);
             if (Before > 0) and (Narrowed = nil) then Inc(EdgeRefused);

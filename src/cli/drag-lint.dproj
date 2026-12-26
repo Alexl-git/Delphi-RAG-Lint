@@ -198,6 +198,8 @@
         <DCCReference Include="..\lint\DRagLint.Lint.Linter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RuleGuard.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RunPlan.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.ScanShard.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.ScanPool.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.PhaseTimer.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionNaming.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionUnitWriter.pas"/>
@@ -1136,6 +1138,7 @@
         <DCCReference Include="DRagLint.CLI.QueryVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.ScmFind.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
+        <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.DocVerbs.pas"/>
