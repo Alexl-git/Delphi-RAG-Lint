@@ -18,13 +18,13 @@ TDLTV280Prec28BStoredFlowTest.OverlayKeepsTheFieldAsOrigin
 	.Assigned asked twice
 	.C strings: StrLen and StrPos only read
 	.EndPaint of an own BeginPaint
-	.a helper hides the method
 	.Raise.., EAbort, a kept text
 	.Self of a class helper
 	.a condition that asks Terminated
 	.a dynamic array given as a pointer
 	.a field named like the property
 	.a finally reached two ways
+	.a helper hides the method
 	.a menu
 	.a procedure given as an argument
 	.a record and an enum of one name
@@ -64,9 +64,9 @@ TDLTV280Prec28BStoredFlowTest.OverlayKeepsTheFieldAsOrigin
 	.draw: uCipherUse.pas
 	.draw: uForeignNames.pas
 	.draw: uGenerated.pas
-	.draw: uOwnNames.pas
 	.draw: uNewInWith.pas
 	.draw: uNullType.pas
+	.draw: uOwnNames.pas
 	.draw: uParserEvent.pas
 	.draw: uPipeStage.pas
 	.draw: uShownLines.pas
