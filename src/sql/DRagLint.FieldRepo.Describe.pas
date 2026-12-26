@@ -65,7 +65,7 @@ uses
   System.Math,
   System.JSON,
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.EventSide,
+  DRagLint.FieldRepo.EventSide, // dl:unit DRagLint.FieldRepo.EventSide accepted -- the sides belong to the event sides
   DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- Schema owns the repository table names; describe reads two of its tables
 
 const

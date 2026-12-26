@@ -584,7 +584,7 @@ begin
     Exit; // a form without a unit has no handler
   try
     VPlan := PlanHandlersWith(FCopy, FOptions.Targets[pIndex].FileName, VOptions);
-  except  // dl:ok try-except-swallowed@5886 -- REVIEWED 2026-12-25 FEV29-C: the reason goes to Notes and is printed as a warning
+  except
     on E: EDlfrError do
     begin
       FNotes := FNotes + [ExtractFileName(FOptions.Targets[pIndex].FileName) + ': the handlers it has are not compared: ' + E.Message];
@@ -849,7 +849,7 @@ begin
           end;
         for VBackup in VBackups do
           Result := Result + ['backup ' + VBackup];
-      except  // dl:ok try-except-swallowed@3bf4 -- REVIEWED 2026-12-25 FEV29-C: the reason goes to Errors and the exit code; the other targets are written
+      except
         on E: Exception do
           FErrors := FErrors + [ExtractFileName(FOptions.Targets[VI].FileName) + ' was not written: ' + E.Message];
       end;
