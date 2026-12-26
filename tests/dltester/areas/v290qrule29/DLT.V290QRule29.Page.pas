@@ -22,7 +22,8 @@ type
     function Scratch(const pFile: string): string;
     function RuleFile(const pId: string): string;
     function Engine(const pArgs: TArray<string>): Integer;
-    function Start(const pName: string): TDLGuiApp;
+    function StartArgs(const pName: string): TArray<string>;
+    procedure TypeRule(const pApp: TDLGuiApp);
   public
     /// <summary>Builds the console and the project.</summary>
     [Setup] procedure Setup;
@@ -104,22 +105,22 @@ begin
   FreeAndNil(FUser);
 end;
 
-{ The console with the tab in front and the query typed. }
-function TDLV290RulePageTest.Start(const pName: string): TDLGuiApp;
+{ The command line of the console: the tab in front, files named after pName. }
+function TDLV290RulePageTest.StartArgs(const pName: string): TArray<string>;
 begin
-  Result := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch(pName + '.json'), '--project',
-    Scratch('Small.dpr'), '--open-log', Scratch(pName + '.log'), '--show', 'rule-check']);
-  try
-    Assert.IsTrue(Result.WaitShown('pnlRules'), 'the tab is in front');
-    Assert.IsTrue(Result.WaitNoChildren, 'idle');
-    Assert.IsTrue(Result.Enabled('btnRuleTry'), Result.Text('lblRuleState'));
-    Result.SetText('edtRuleTitle', 'A type is called bad');
-    Result.SetText('edtRuleMessage', '{symbol} is a bad name');
-    Result.SetText('memRuleSql', QUERY);
-  except
-    Result.Free;
-    raise;
-  end;
+  Result := ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch(pName + '.json'), '--project',
+    Scratch('Small.dpr'), '--open-log', Scratch(pName + '.log'), '--show', 'rule-check'];
+end;
+
+{ Waits for the tab, then types the rule. }
+procedure TDLV290RulePageTest.TypeRule(const pApp: TDLGuiApp);
+begin
+  Assert.IsTrue(pApp.WaitShown('pnlRules'), 'the tab is in front');
+  Assert.IsTrue(pApp.WaitNoChildren, 'idle');
+  Assert.IsTrue(pApp.Enabled('btnRuleTry'), pApp.Text('lblRuleState'));
+  pApp.SetText('edtRuleTitle', 'A type is called bad');
+  pApp.SetText('edtRuleMessage', '{symbol} is a bad name');
+  pApp.SetText('memRuleSql', QUERY);
 end;
 
 procedure TDLV290RulePageTest.Gui_TryAndSave;
@@ -127,8 +128,9 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App: TDLGuiApp := Start('try');
+      var App: TDLGuiApp := TDLGuiApp.Create(FExe, StartArgs('try'));
       try
+        TypeRule(App);
         Assert.IsTrue(Waited(function: Boolean begin Result := App.TreeCount('trvRuleSchema') > 5; end), 'the tables of the index');
         App.SetText('edtRuleId', 'own-bad-type');
         App.Click('btnRuleTry');
@@ -157,8 +159,9 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App: TDLGuiApp := Start('bad');
+      var App: TDLGuiApp := TDLGuiApp.Create(FExe, StartArgs('bad'));
       try
+        TypeRule(App);
         App.Click('btnRuleTry');
         Assert.IsTrue(App.WaitText('lblRuleState', THREE_ROWS), 'positive control: ' + App.Text('lblRuleState'));
         App.SetText('memRuleSql', 'SELECT no_such_column AS file FROM files');
@@ -186,8 +189,9 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App: TDLGuiApp := Start('keep');
+      var App: TDLGuiApp := TDLGuiApp.Create(FExe, StartArgs('keep'));
       try
+        TypeRule(App);
         App.SetText('edtRuleId', 'own-foreign');
         App.Click('btnRuleSave');
         Assert.IsTrue(App.WaitText('lblRuleState', 'Not saved'), App.Text('lblRuleState'));
@@ -214,8 +218,9 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App: TDLGuiApp := Start('allow');
+      var App: TDLGuiApp := TDLGuiApp.Create(FExe, StartArgs('allow'));
       try
+        TypeRule(App);
         Assert.IsTrue(App.WaitShown('pnlRuleAllow'), 'the question');
         Assert.Contains(App.Text('lblRuleAllow'), 'own-foreign (came along)');
         Assert.AreEqual(1, Engine(['rule-allow', '--db', Scratch(DB_FILE), '--dry-run']), 'opening the page allows nothing');
@@ -235,8 +240,9 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App: TDLGuiApp := Start('beside');
+      var App: TDLGuiApp := TDLGuiApp.Create(FExe, StartArgs('beside'));
       try
+        TypeRule(App);
         App.SetText('edtRuleId', 'own-mine');
         App.Click('btnRuleSave');
         Assert.IsTrue(App.WaitText('lblRuleState', 'saved: '), App.Text('lblRuleState'));

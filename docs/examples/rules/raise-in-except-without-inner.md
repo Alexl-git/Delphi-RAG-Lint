@@ -1,7 +1,6 @@
 ---
 rule: raise-in-except-without-inner
 units: System.SysUtils, System.Classes
-no-proof: try-except-swallowed reports the right version by mistake; it does not know RaiseOuterException yet
 ---
 
 # raise-in-except-without-inner

@@ -89,7 +89,7 @@ end;
 
 A class whose method implementations add up to more than 1500 lines (threshold class-too-large): the sum over every Class.Method of the unit, nested classes counted under their own path; short Get\*/Set\* accessors (at most 6 lines) are not counted, and a class whose methods are 90 % or more such accessors (class-too-large.accessor-pct) is a generated data class and is skipped. Records, helpers, interfaces and object types are not classes here. Split the class
 
-A class that loads, checks, prints and mails has four reasons to change, and nobody can keep all of it in mind. Think of 1500 lines behind these headings: each group is a class of its own.
+A class that loads, checks, prints and mails has four reasons to change, and nobody can keep all of it in mind. The default limit is 1500 lines of method bodies; the example sets it to 12. Checked with this lint configuration: `{"thresholds": {"class-too-large": 12}}`.
 
 Default: ON, info.
 
@@ -99,36 +99,66 @@ Default: ON, info.
 type
   TOrderManager = class
   public
-    procedure LoadFromFile(const AFileName: string);
-    procedure SaveToFile(const AFileName: string);
-    procedure CheckPrices;
-    procedure CheckStock;
-    procedure PrintInvoice;
-    procedure PrintDeliveryNote;
+    procedure Load;
+    procedure Print;
+    procedure Mail;
   end;
+
+procedure TOrderManager.Load;
+begin
+  Writeln('open the file');
+  Writeln('read the orders');
+end;
+
+procedure TOrderManager.Print;
+begin
+  Writeln('choose the printer');
+  Writeln('print the invoice');
+end;
+
+procedure TOrderManager.Mail;
+begin
+  Writeln('connect to the server');
+  Writeln('send the invoice');
+end;
 ```
 
 **Right**
 
 ```pascal
 type
-  TOrderStorage = class
+  TOrderStore = class
   public
-    procedure LoadFromFile(const AFileName: string);
-    procedure SaveToFile(const AFileName: string);
+    procedure Load;
   end;
 
-  TOrderCheck = class
+  TOrderPrinter = class
   public
-    procedure CheckPrices;
-    procedure CheckStock;
+    procedure Print;
   end;
 
-  TOrderPapers = class
+  TOrderMailer = class
   public
-    procedure PrintInvoice;
-    procedure PrintDeliveryNote;
+    procedure Mail;
   end;
+
+procedure TOrderStore.Load;
+begin
+  Writeln('open the file');
+  Writeln('read the orders');
+end;
+
+procedure TOrderPrinter.Print;
+begin
+  Writeln('choose the printer');
+  Writeln('print the invoice');
+end;
+
+procedure TOrderMailer.Mail;
+begin
+  Writeln('connect to the server');
+  Writeln('send the invoice');
+end;
 ```
 
 ## cognitive-complexity
@@ -446,31 +476,36 @@ Delphi 5 has no for..in and no TArray; declare a named dynamic array type and us
 
 Routine body is too long
 
-A routine that does not fit on the screen is read in pieces. Variables set at the top are forgotten at the bottom, and parts cannot be tested alone.
+A routine that does not fit on the screen is read in pieces. Variables set at the top are forgotten at the bottom, and parts cannot be tested alone. The default limit is much higher; the example sets it to 5 lines. Checked with this lint configuration: `{"thresholds": {"method-too-long": 5}}`.
 
 Default: ON, info.
 
 **Wrong**
 
 ```pascal
-procedure ProcessOrder(AOrder: TOrder);
+procedure ShowOrder;
 begin
-  // validate, twenty lines
-  // price, forty lines
-  // store, thirty lines
-  // print, fifty lines
+  Writeln('Order');
+  Writeln('Customer');
+  Writeln('Lines');
+  Writeln('Total');
+  Writeln('Thank you');
 end;
 ```
 
 **Right**
 
 ```pascal
-procedure ProcessOrder(AOrder: TOrder);
+procedure ShowHead;
 begin
-  Validate(AOrder);
-  Price(AOrder);
-  Store(AOrder);
-  Print(AOrder);
+  Writeln('Order');
+  Writeln('Customer');
+end;
+
+procedure ShowOrder;
+begin
+  ShowHead;
+  Writeln('Total');
 end;
 ```
 

@@ -180,7 +180,8 @@ begin
       ['cache_plus_field_fires', '    function GetCachedPlusField(', '1', 'GetCachedPlusField (cache + FLast write)'],
       ['cache_other_key_fires', '    function GetOtherKey(', '1', 'GetOtherKey (probe AKey, insert ''x'' + AKey)'],
       ['cache_unguarded_fires', '    function GetUnguarded(', '1', 'GetUnguarded (FLog.Add, no probe)'],
-      ['cache_cleared_fires', '    function GetCleared(', '1', 'GetCleared (cache + FCache.Clear)'],
+      { turned round in 2.9: emptying the dictionary of answers on a miss changes no answer (IsMemoLookup); cache_bag_cleared_fires keeps the case that does }
+      ['cache_cleared_silent', '    function GetCleared(', '0', 'GetCleared (cache + FCache.Clear on a miss)'],
       ['cache_wrong_branch_fires', '    function GetWrongBranch(', '1', 'GetWrongBranch (insert where the key is present)'],
       ['cache_probe_into_field_fires', '    function GetProbeIntoField(', '1', 'GetProbeIntoField (TryGetValue out FHit)'],
       ['cache_built_once_silent', '    function GetBuiltOnce(', '0', 'GetBuiltOnce (Create + fill under if FSet = nil)'],
@@ -211,7 +212,7 @@ end;
 
 initialization
   TC4Registry.Add('V240cqstail24Check', ['index', 'cache_exit_probe_silent', 'cache_if_probe_silent',
-    'cache_plus_field_fires', 'cache_other_key_fires', 'cache_unguarded_fires', 'cache_cleared_fires',
+    'cache_plus_field_fires', 'cache_other_key_fires', 'cache_unguarded_fires', 'cache_cleared_silent',
     'cache_wrong_branch_fires', 'cache_probe_into_field_fires', 'cache_built_once_silent', 'cache_fill_every_call_fires',
     'cache_bag_cleared_fires']);
   TDUnitX.RegisterTestFixture(TDLTV240cqstail24CacheMemoTest);

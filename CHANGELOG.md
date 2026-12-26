@@ -67,6 +67,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
 - **Code examples in doc comments are checked by the compiler.** An example marked `<code checked="true">` is compiled against the project: `document --check-examples` with `--qname`, `--unit` or `--project` reports each one that no longer compiles, on its line in the comment, with the message of the compiler. No source file is changed and nothing is run. The new rule `doc-example-does-not-compile` (off by default) does the same in `lint-all` when you name it. Needs RAD Studio on the machine.
 - `document --since` dates declarations in hg working copies too.
+- 20 more rule examples are proved by the test: the bad code is reported and the good code is silent. 24 rule pages keep an unproved example and state the reason.
 
 ### Lint
 - A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.
@@ -173,6 +174,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Inside `with` with a target of an unknown type, a name that the target could own stays open; before, it could be bound to an enum value.
 - `outline` of a file that is not in the index, while a file of the same name is, outlines the file itself again.
 - A rule that ships off and is switched on by an older `--target-compiler` runs again.
+- `document --qname <name> --strip` refuses a name that two indexed files bear, with their paths and exit code 2, as the other writing verbs do; it stripped the first file and said that the others were skipped.
+- `uses-fix <unit> --apply`, `document --unit` and `lazy-init --unit` could edit a unit of the same name in another folder. A path now means that file; a bare name of several indexed files is refused with their paths, exit code 2, nothing written.
+- `document --qname`, `safe-delete`, `create-enum-helper`, `narrow-param`, `rename` and `exceptions-sync` refuse a name that two indexed files bear.
+- `reconcile-project --apply` keeps the BOM, encoding and line ends of .dpr and .dproj; `uses-fix`, `exceptions-sync` and `shared-unit` do the same for units.
+- Every refactoring verb keeps the line end of each line it does not edit in a file with mixed line ends.
+- The note of a cancelled index run no longer names a total below the number of files done.
 
 ### Repository
 - A test run that selects no test fails and says why.

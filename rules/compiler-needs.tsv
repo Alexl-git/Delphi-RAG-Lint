@@ -71,8 +71,8 @@ component-hardcoded-color	23	text	Use a named system colour or StyleServices	Use
 component-missing-free-notification	0	any
 component-palette-icon	0	any
 component-setter-without-invalidate	0	any
-concat-in-loop	24	text	Accumulate with TStringList or use string.Join	Collect the parts in a TStringList and read its Text once
 concat-in-loop	20	text	build the text with a TStringBuilder (or collect the parts and string.Join them)	collect the parts in a TStringList
+concat-in-loop	24	text	Accumulate with TStringList or use string.Join	Collect the parts in a TStringList and read its Text once
 confusable-identifier	0	any
 consecutive-declaration-section	0	any
 const-casing	0	any
@@ -269,8 +269,8 @@ first-char-address	0	any
 fixed-array-counter-unchecked	0	any
 fixed-cipher-iv	0	any
 fixed-random-seed	0	any
-float-equality-comparison	14	text	use SameValue or an epsilon	compare Abs(A - B) with a small tolerance
 float-equality-comparison	14	fix
+float-equality-comparison	14	text	use SameValue or an epsilon	compare Abs(A - B) with a small tolerance
 float-loop-counter	0	any
 font-file-shipped	0	any
 font-is-optional-in-windows	0	any
@@ -305,8 +305,8 @@ function-result-not-set	0	any
 getlasterror-after-other-call	0	any
 gettickcount-wraparound	22	text	use GetTickCount64 for elapsed-time calculations	subtract the two values as Cardinal with overflow checks off ({$Q-}), never compare them
 global-form-variable	0	any
-global-formatsettings-modified	15	text	The process-wide FormatSettings (or one of the deprecated global format variables)	A process-wide format variable
 global-formatsettings-modified	15	text	Keep a local TFormatSettings (TFormatSettings.Create / TFormatSettings.Invariant) and pass it to the conversion instead	Set it once at start-up, or keep the old value and restore it in a finally
+global-formatsettings-modified	15	text	The process-wide FormatSettings (or one of the deprecated global format variables)	A process-wide format variable
 global-formatsettings-modified	22	text	(TFormatSettings.Create / TFormatSettings.Invariant)	(GetLocaleFormatSettings)
 global-only-uses-edge	0	any
 global-set-in-initialization-never-freed	0	any
@@ -347,8 +347,8 @@ implicit-package-import	0	any
 inconsistent-lock-protection	0	any
 index-before-bounds-check	0	any
 index-loop-to-for-in	17	silent
-index-possibly-out-of-range	20	text	/; fix raises EArgumentOutOfRangeException at line \d+	
 index-possibly-out-of-range	20	fix
+index-possibly-out-of-range	20	text	/; fix raises EArgumentOutOfRangeException at line \d+	
 indexof-result-unchecked	0	any
 infinite-loop-no-exit	0	any
 inherited-bare	0	any
@@ -499,6 +499,11 @@ override-changes-default-param	0	any
 override-only-inherited	0	any
 override-reads-field-set-later	0	any
 overwrite-before-read	0	any
+own-class-member-count	0	any
+own-form-uses-data-layer	0	any
+own-query-outside-datamodule	0	any
+own-routine-without-caller	0	any
+own-sql-names-table	0	any
 owning-record-copied	34	text	Declare class operator Assign, or pass the record by reference	Pass the record by reference
 parallel-for-shared-write	28	silent
 param-name-mismatch	0	any
@@ -683,6 +688,7 @@ taint-mail-header	0	any
 taint-open-redirect	0	any
 taint-path-traversal	0	any
 taint-regex-injection	0	any
+taint-resource-injection	0	any
 taint-sql-injection	0	any
 taint-ssrf	0	any
 taint-weak-crypto	0	any
@@ -695,8 +701,8 @@ thread-loop-without-terminated	0	any
 thread-start-in-constructor	21	text	create the thread with Create(False) and let AfterConstruction start it, or call Start after the Create	create the thread with Create(True) and call Resume after the Create
 thread-unsafe-increment	22	text	TInterlocked.Increment / Add	InterlockedIncrement / InterlockedExchangeAdd
 thread-use-after-free-on-terminate	0	any
-thread-writes-global-unlocked	20	text	(TCriticalSection, TMonitor)	(TCriticalSection)
 thread-writes-global-unlocked	18	text	Synchronize / Queue	Synchronize
+thread-writes-global-unlocked	20	text	(TCriticalSection, TMonitor)	(TCriticalSection)
 threadvar-managed	0	any
 threadvar-set-in-initialization	0	any
 tls-verification-disabled	0	any

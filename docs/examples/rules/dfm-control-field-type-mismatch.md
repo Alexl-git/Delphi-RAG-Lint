@@ -1,6 +1,5 @@
 ---
 rule: dfm-control-field-type-mismatch
-no-proof: the rule does not see fields that stand inside their dataset yet
 ---
 
 # dfm-control-field-type-mismatch

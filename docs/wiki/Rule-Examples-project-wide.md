@@ -801,42 +801,134 @@ end.
 
 A data module above the size limits: more than 25 datasets, more than 300 components or more than 60 units naming it -- one module every screen depends on
 
-One data module for the whole program: every window opens it, every change touches it, and two developers cannot work on it at the same time. Think of 300 datasets behind these lines. One module for each part of the business stays small.
+One data module for the whole program: every window opens it, every change touches it, and two developers cannot work on it at the same time. One module for each part of the business stays small. The default limit is 25 datasets; the example sets it to 3. Checked with this lint configuration: `{"thresholds": {"datamodule-too-large": 3}}`.
 
 Default: ON, info.
 
 **Wrong**
 
 ```pascal
+unit Main.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, Datasnap.DBClient;
+
 type
   TMainModule = class(TDataModule)
     Customers: TClientDataSet;
-    CustomerAddresses: TClientDataSet;
     Orders: TClientDataSet;
-    OrderLines: TClientDataSet;
     Employees: TClientDataSet;
     Holidays: TClientDataSet;
+  public
+    procedure OpenAll;
   end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TMainModule.OpenAll;
+begin
+  Customers.Open;
+  Orders.Open;
+  Employees.Open;
+  Holidays.Open;
+end;
+
+end.
+```
+
+```dfm
+object MainModule: TMainModule
+  object Customers: TClientDataSet
+  end
+  object Orders: TClientDataSet
+  end
+  object Employees: TClientDataSet
+  end
+  object Holidays: TClientDataSet
+  end
+end
 ```
 
 **Right**
 
 ```pascal
+unit Sales.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, Datasnap.DBClient;
+
 type
-  TCustomerModule = class(TDataModule)
+  TSalesModule = class(TDataModule)
     Customers: TClientDataSet;
-    CustomerAddresses: TClientDataSet;
-  end;
-
-  TOrderModule = class(TDataModule)
     Orders: TClientDataSet;
-    OrderLines: TClientDataSet;
+  public
+    procedure OpenAll;
   end;
 
+implementation
+
+{$R *.dfm}
+
+procedure TSalesModule.OpenAll;
+begin
+  Customers.Open;
+  Orders.Open;
+end;
+
+end.
+```
+
+```dfm
+object SalesModule: TSalesModule
+  object Customers: TClientDataSet
+  end
+  object Orders: TClientDataSet
+  end
+end
+```
+
+```pascal
+unit Staff.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, Datasnap.DBClient;
+
+type
   TStaffModule = class(TDataModule)
     Employees: TClientDataSet;
     Holidays: TClientDataSet;
+  public
+    procedure OpenAll;
   end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TStaffModule.OpenAll;
+begin
+  Employees.Open;
+  Holidays.Open;
+end;
+
+end.
+```
+
+```dfm
+object StaffModule: TStaffModule
+  object Employees: TClientDataSet
+  end
+  object Holidays: TClientDataSet
+  end
+end
 ```
 
 ## datamodule-ui-unit-in-uses
@@ -1753,34 +1845,106 @@ A FieldByName of an enumeration column (field repository ENUMTYPE) assigned a nu
 
 The column holds the numbers 0 to 2. The 7 is accepted by the database, and the next program that reads the row makes a value of it that does not exist.
 
-Default: OFF, warning. The code uses `Data.DB`.
+Default: OFF, warning.
 
 **Wrong**
 
 ```pascal
-type
-  TOrderState = (osOpen, osShipped, osPaid);
+unit Orders.Data;
 
-procedure MarkPaid(AOrders: TDataSet);
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderState = (osOpen = 0, osShipped = 1, osPaid = 2);
+
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure MarkPaid;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.MarkPaid;
 begin
-  AOrders.Edit;
-  AOrders.FieldByName('STATE').AsInteger := 7;
-  AOrders.Post;
+  Orders.Edit;
+  Orders.FieldByName('STATE').AsInteger := 7;
+  Orders.Post;
 end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=STATE, FIELD_KIND=1, ISENUM=1, ENUMTYPE=TOrderState
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=1, NAME=osOpen, ESTRING=Open, EVALUE=0
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=2, NAME=osShipped, ESTRING=Shipped, EVALUE=1
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=3, NAME=osPaid, ESTRING=Paid, EVALUE=2
 ```
 
 **Right**
 
 ```pascal
-type
-  TOrderState = (osOpen, osShipped, osPaid);
+unit Orders.Data;
 
-procedure MarkPaid(AOrders: TDataSet);
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderState = (osOpen = 0, osShipped = 1, osPaid = 2);
+
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure MarkPaid;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.MarkPaid;
 begin
-  AOrders.Edit;
-  AOrders.FieldByName('STATE').AsInteger := Ord(osPaid);
-  AOrders.Post;
+  Orders.Edit;
+  Orders.FieldByName('STATE').AsInteger := Ord(osPaid);
+  Orders.Post;
 end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=STATE, FIELD_KIND=1, ISENUM=1, ENUMTYPE=TOrderState
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=1, NAME=osOpen, ESTRING=Open, EVALUE=0
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=2, NAME=osShipped, ESTRING=Shipped, EVALUE=1
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=3, NAME=osPaid, ESTRING=Paid, EVALUE=2
 ```
 
 ## enum-ordinal-persisted
@@ -2426,23 +2590,69 @@ Default: OFF, warning.
 **Wrong**
 
 ```pascal
+unit Startup;
+
+interface
+
+procedure Start;
+
+implementation
+
 procedure Start;
 begin
-  {$IFDEF DEUBG}
-  Writeln('debug build');
+  {$IFDEF AUDTI}
+  Writeln('audit on');
   {$ENDIF}
 end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Example.dpr</MainSource>
+    <DCC_Define>AUDIT</DCC_Define>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="Example.dpr"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="Startup.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 **Right**
 
 ```pascal
+unit Startup;
+
+interface
+
+procedure Start;
+
+implementation
+
 procedure Start;
 begin
-  {$IFDEF DEBUG}
-  Writeln('debug build');
+  {$IFDEF AUDIT}
+  Writeln('audit on');
   {$ENDIF}
 end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Example.dpr</MainSource>
+    <DCC_Define>AUDIT</DCC_Define>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="Example.dpr"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="Startup.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 ## init-order-hazard
@@ -3001,17 +3211,88 @@ Default: OFF, warning.
 
 **Wrong**
 
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Stan.Param, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    function Discount: Double;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderModule.Discount: Double;
+begin
+  Result := Orders.FieldByName('DISCOUNT').AsFloat;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
 ```text
-  Discount := Query.FieldByName('DISCOUNT').AsFloat;
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=DISCOUNT, FIELD_KIND=1, FIELD_TYPE=27
 ```
 
 **Right**
 
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Stan.Param, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    function Discount(ADefault: Double): Double;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderModule.Discount(ADefault: Double): Double;
+begin
+  Result := if Orders.FieldByName('DISCOUNT').IsNull then ADefault else Orders.FieldByName('DISCOUNT').AsFloat;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
 ```text
-  if Query.FieldByName('DISCOUNT').IsNull then
-    Discount := DefaultDiscount
-  else
-    Discount := Query.FieldByName('DISCOUNT').AsFloat;
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=DISCOUNT, FIELD_KIND=1, FIELD_TYPE=27
 ```
 
 ## opaque-to-analysis
@@ -3194,18 +3475,83 @@ Default: ON, warning.
 
 **Wrong**
 
+```pascal
+unit Startup;
+
+interface
+
+procedure Start;
+
+implementation
+
+procedure Start;
+begin
+  {$IFDEF AUDIT}
+  Writeln('audit on');
+  {$ENDIF}
+end;
+
+end.
+```
+
 ```text
-  <PropertyGroup Condition="'$(Platform)'=='Win32'">
-    <DCC_Define>USE_AUDIT;$(DCC_Define)</DCC_Define>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Example.dpr</MainSource>
+    <Base>True</Base>
   </PropertyGroup>
+  <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
+    <Base_Win32>true</Base_Win32>
+    <Base>true</Base>
+  </PropertyGroup>
+  <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
+    <Base_Win64>true</Base_Win64>
+    <Base>true</Base>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Base_Win32)'!=''">
+    <DCC_Define>AUDIT;$(DCC_Define)</DCC_Define>
+  </PropertyGroup>
+  <ProjectExtensions><BorlandProject><Platforms><Platform value="Win32">True</Platform><Platform value="Win64">True</Platform></Platforms></BorlandProject></ProjectExtensions>
+  <ItemGroup>
+    <DelphiCompile Include="Example.dpr"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="Startup.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 **Right**
 
+```pascal
+unit Startup;
+
+interface
+
+procedure Start;
+
+implementation
+
+procedure Start;
+begin
+  {$IFDEF AUDIT}
+  Writeln('audit on');
+  {$ENDIF}
+end;
+
+end.
+```
+
 ```text
-  <PropertyGroup Condition="'$(Base)'!=''">
-    <DCC_Define>USE_AUDIT;$(DCC_Define)</DCC_Define>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Example.dpr</MainSource>
+    <DCC_Define>AUDIT;$(DCC_Define)</DCC_Define>
   </PropertyGroup>
+  <ProjectExtensions><BorlandProject><Platforms><Platform value="Win32">True</Platform><Platform value="Win64">True</Platform></Platforms></BorlandProject></ProjectExtensions>
+  <ItemGroup>
+    <DelphiCompile Include="Example.dpr"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="Startup.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 ## property-getter-with-effect

@@ -638,6 +638,29 @@ function TextFileEncodingName(const AFmt: TTextFileFormat): string;
 /// </remarks>
 function UnfitCodePoints(const AFmt: TTextFileFormat; const AValues: TArray<string>): TArray<Integer>;
 
+/// <summary>Splits a text into lines and remembers how each line ended.</summary>
+/// <param name="AText">The text as decoded; any mix of CRLF, LF and CR.</param>
+/// <param name="ALines">Cleared, then filled with the lines TStringList.Text gives; must not be nil, and must not own its
+/// Objects: each line's own line end is kept there. A line added later has none.</param>
+/// <remarks>The counterpart of JoinKeepingLineBreaks. Both exist because a file can hold mixed line ends, and an edit
+/// of one line must not rewrite the others (2.9 WRITEPATH29).</remarks>
+procedure SplitKeepingLineBreaks(const AText: string; ALines: TStringList);
+
+/// <summary>Joins lines that SplitKeepingLineBreaks split, each with the line end it had in the file.</summary>
+/// <param name="ALines">The lines after the edits; an added line takes the file's usual line end.</param>
+/// <param name="AOriginal">The text the lines came from: gives the usual line end (TTextFileFormat.LineBreakOf) and
+/// whether the text ends with a line end.</param>
+/// <returns>The new text. With unchanged lines it equals AOriginal.</returns>
+function JoinKeepingLineBreaks(ALines: TStrings; const AOriginal: string): string;
+
+/// <summary>Gives the lines a rewrite did not touch their own line ends back.</summary>
+/// <param name="AOriginal">The text before the rewrite.</param>
+/// <param name="ANew">The rewritten text, its lines joined with one line end by a writer that works on whole lines.</param>
+/// <returns>ANew; every line that AOriginal holds at the matching place ends as it did there, and the text ends with a
+/// line end only when AOriginal does.</returns>
+/// <remarks>For writers that build the whole text; TTextEditApplier keeps the line ends itself.</remarks>
+function KeepLineBreaks(const AOriginal, ANew: string): string;
+
 /// <summary>The 1-based line of the first occurrence of a code point in a text.</summary>
 /// <param name="AText">The text as it would be written.</param>
 /// <param name="ACode">The code point to find.</param>
@@ -1069,6 +1092,83 @@ end;
 function TTextFileFormat.Encode(const AText: string): TBytes;
 begin
   Result:= Preamble + Encoding.GetBytes(AText);
+end;
+
+type
+  { How a line ended in the file; lbUnset (nil) = a line added since, or the last line of a text without a line end. }
+  TLineEndKind = (lbUnset, lbCrLf, lbLf, lbCr);
+
+procedure SplitKeepingLineBreaks(const AText: string; ALines: TStringList);
+begin
+  ALines.Text:= AText;
+  var Pos_: Integer:= 1;
+  for var I: Integer:= 0 to ALines.Count - 1 do
+  begin
+    Inc(Pos_, Length(ALines[I]));
+    if Pos_ > Length(AText) then Exit;
+    var Kind: TLineEndKind:= lbUnset;
+    case AText[Pos_] of
+      #10: Kind:= lbLf;
+      #13: Kind:= if (Pos_ < Length(AText)) and (AText[Pos_ + 1] = #10) then lbCrLf else lbCr;
+    end;
+    if Kind = lbUnset then Exit; { the list split somewhere else (a #0 in the text): the rest keeps the usual line end }
+    ALines.Objects[I]:= TObject(NativeInt(Ord(Kind)));
+    Inc(Pos_, if Kind = lbCrLf then Length(#13#10) else 1);
+  end;
+end;
+
+function JoinKeepingLineBreaks(ALines: TStrings; const AOriginal: string): string;
+const
+  LINE_ENDS: array[lbCrLf..lbCr] of string = (#13#10, #10, #13);
+begin
+  var Usual: string:= TTextFileFormat.LineBreakOf(AOriginal);
+  var EndsWithBreak: Boolean:= (AOriginal <> '') and CharInSet(AOriginal[Length(AOriginal)], [#10, #13]);
+  var SB: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var I: Integer:= 0 to ALines.Count - 1 do
+    begin
+      SB.Append(ALines[I]);
+      if (I = ALines.Count - 1) and not EndsWithBreak then Break;
+      var Kind: TLineEndKind:= TLineEndKind(NativeInt(ALines.Objects[I]));
+      SB.Append(if Kind = lbUnset then Usual else LINE_ENDS[Kind]);
+    end;
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
+{ The line of AOld that line AAt of ANew came from, at AFrom or later; -1 = an added line. Past the next line, two equal
+  lines in a row are asked for: one `end;` alone also stands in the added text. }
+function SourceLineOf(AOld, ANew: TStrings; AFrom, AAt: Integer): Integer;
+begin
+  if (AFrom < AOld.Count) and (AOld[AFrom] = ANew[AAt]) then Exit(AFrom);
+  if AAt + 1 < ANew.Count then
+    for var Q: Integer:= AFrom + 1 to AOld.Count - 2 do
+      if (AOld[Q] = ANew[AAt]) and (AOld[Q + 1] = ANew[AAt + 1]) then Exit(Q);
+  Result:= -1;
+end;
+
+function KeepLineBreaks(const AOriginal, ANew: string): string;
+begin
+  var Old: TStringList:= TStringList.Create;
+  var Fresh: TStringList:= TStringList.Create;
+  try
+    SplitKeepingLineBreaks(AOriginal, Old);
+    Fresh.Text:= ANew;
+    var From: Integer:= 0;
+    for var I: Integer:= 0 to Fresh.Count - 1 do
+    begin
+      var Src: Integer:= SourceLineOf(Old, Fresh, From, I);
+      if Src < 0 then Continue;
+      Fresh.Objects[I]:= Old.Objects[Src];
+      From:= Src + 1;
+    end;
+    Result:= JoinKeepingLineBreaks(Fresh, AOriginal);
+  finally
+    Fresh.Free;
+    Old.Free;
+  end;
 end;
 
 { Sort key for back-to-front application within a file: larger line first; for
@@ -1615,7 +1715,7 @@ begin
 
   Lines:= TStringList.Create;
   try
-    Lines.Text:= Content;
+    SplitKeepingLineBreaks(Content, Lines);
 
     { v(PHASE A2): STALE-ANCHOR PRE-PASS, over the file AS FOUND.
 
@@ -1666,21 +1766,9 @@ begin
     AApplied:= AppliedInFile;
     if AppliedInFile = 0 then Exit;
     DropEmptyVarHeaders(Lines, Content);
-    { re-join in the file's own line-break style (F8: CRLF unless it was LF-only),
-      preserve a trailing newline if the original had one }
-    var LB: string:= TTextFileFormat.LineBreakOf(Content);
-    var SB: TStringBuilder:= TStringBuilder.Create;
-    try
-      for var I: Integer:= 0 to Lines.Count - 1 do
-      begin
-        SB.Append(Lines[I]);
-        if I < Lines.Count - 1 then SB.Append(LB);
-      end;
-      if (Content <> '') and (Content[Length(Content)] = #10) then SB.Append(LB);
-      Result:= SB.ToString;
-    finally
-      SB.Free;
-    end;
+    { 2.9 WRITEPATH29: every line keeps the line end it had; only a new line takes the file's usual one (F8: CRLF
+      unless the file is LF-only). The trailing line end stays as found. }
+    Result:= JoinKeepingLineBreaks(Lines, Content);
   finally
     Lines.Free;
   end;
@@ -1714,9 +1802,7 @@ begin
   for var R: TTextEditFileResult in ApplyInMemory(AEdits, False, ASkippedEdits) do
   begin
     { Nothing survived validation for this file: leave it exactly as found --
-      no backup, no rewrite, not counted. The re-serialization is NOT
-      byte-preserving (TStringList + one line-break style), so writing here
-      would edit a file on behalf of zero applied edits. }
+      no backup, no rewrite, not counted. }
     if (not R.Exists) or (R.Applied = 0) then Continue;
     { The .bak waits until something changed; OldBytes holds the original. }
     if AWriteBackups then TFile.WriteAllBytes(R.Path + '.bak', R.OldBytes);

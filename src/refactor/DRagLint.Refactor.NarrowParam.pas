@@ -1214,17 +1214,11 @@ begin
         if SameText(S.FilePath, P) then RetypeHeaders(Text, S, pConn);
       var Lines:= TStringList.Create;
       try
-        var Trailing:= EndsStr(#10, Text);
-        Lines.LineBreak:= #13#10;
-        Lines.Text:= Text;
+        SplitKeepingLineBreaks(Text, Lines); { 2.9 WRITEPATH29: an untouched line keeps its line end }
         var Added:= False;
         for var S in pPlan.Fixes do
           if SameText(S.FilePath, P) and (S.AddUses <> '') and AddToUses(Lines, SectionNameOf(Lines, Max(0, S.Line - 1)), S.AddUses) then Added:= True;
-        if Added then
-        begin
-          Text:= Lines.Text;
-          if not Trailing and EndsStr(#13#10, Text) then SetLength(Text, Length(Text) - Length(#13#10));
-        end;
+        if Added then Text:= JoinKeepingLineBreaks(Lines, Text);
       finally
         Lines.Free;
       end;

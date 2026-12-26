@@ -3142,9 +3142,7 @@ begin
   if ReloadAfterRun(Before).Any then ReindexAfterRefactor('Rename');
 end;
 
-/// <summary>Menu handler for Rename Symbol: opens the preview dialog with the
-/// symbol under the caret already filled in.</summary>
-/// <param name="Sender">Menu item (unused).</param>
+/// <summary>Rename Symbol: opens the preview dialog with the symbol under the caret already filled in.</summary>
 /// <remarks>The rename verb needs a QUALIFIED name, so the Symbol field gets the
 /// `rename_target` from `typeat "file:row:col" --format json` (one bounded
 /// spawn). typeat reads the file ON DISK, so an unsaved buffer can answer for

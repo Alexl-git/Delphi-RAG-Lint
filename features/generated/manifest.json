@@ -3610,6 +3610,11 @@
           "command": "drag-lint flow --deadlocks --db <db>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-26",
         "by": "ENGINE",
@@ -3896,6 +3901,11 @@
         }
       ],
       "notes": "HB6 added the in-force question (events free:, final-free:, held:, use:; presets use-after-free, finalization, lock-held-when; runner tests\\autotest\\run_v156_HB6.ps1). Shipped 1.56 (gap G-56; HB5 added program-order, the presets format-settings and before-app-run, the events extwrite: and app-run:, a comma list for extcall:, and the call-graph pre-check; spec docs\\superpowers\\specs\\2026-11-17-happens-before-design.md sec. 2.4). Units src\\query\\DRagLint.Query.HappensBefore.Verb.pas, src\\query\\DRagLint.Query.HappensBefore.pas (HbOrderSolve) and src\\cli\\DRagLint.CLI.HappensBefore.pas; guards tests\\autotest\\run_v156_HB4.ps1 and run_v156_HB5.ps1. Built presets: randomize, format-settings, before-app-run, before-login (1.68 HB-LOGIN, G-67; run_v168_HBLOGIN.ps1), use-after-free, finalization, lock-held-when.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-22",
         "by": "ENGINE",
@@ -4792,6 +4802,11 @@
           "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --only no-handler"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -6403,6 +6418,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -6433,6 +6453,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -8233,6 +8258,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -9216,6 +9246,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-26",
         "by": "ENGINE",
@@ -10531,7 +10566,7 @@
         "what": "In the Structure form, right-clicking a lint finding and choosing Fix it applies the autofix of that single finding (`drag-lint lint <file> --fix`). For an unused unit it uses `drag-lint uses-fix`: the unit is removed or moved to the implementation uses, and the compiler verifies the change.",
         "when": "Use it when you look at one finding and want just that one fixed, instead of Fix all in unit.",
         "example": "Right-click the finding 'unit System.Math is not used' under Diagnostics and choose Fix it: the uses entry is removed, the project builds, and the node disappears. From a shell: `drag-lint uses-fix src\\Orders.pas --project Orders.dproj --db _D-RAG\\Orders.sqlite --remove-unused --apply`.",
-        "flags": "For `uses-fix`: --project and --db are required; --apply writes, otherwise it previews; --remove-unused removes instead of moving; --only `<unit,...>` restricts it to named units; --platform win32|win64; --format json lists each candidate as verified, skipped or deselected. For `lint`: --rule, --disable, --rules-dir, --json."
+        "flags": "For `uses-fix`: a unit given by path is that file, a bare name of two indexed files is refused; --project and --db are required; --apply writes, otherwise it previews; --remove-unused removes instead of moving; --only `<unit,...>` restricts it to named units; --platform win32|win64; --format json lists each candidate as verified, skipped or deselected. For `lint`: --rule, --disable, --rules-dir, --json."
       },
       "wikiPage": "Fix-it",
       "surfaces": [
@@ -10639,7 +10674,7 @@
         "date": "2026-12-26",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "e648fb53eeb7e98350533212ecac94d234726586daad6960d2f17c14446eb0d0"
+        "surfaceHash": "652dd966edc3d3680d6684396d6fee9f67913d1a3f45ed51b2aab6f5634156f4"
       }
     },
     {
@@ -10772,6 +10807,11 @@
           "command": "drag-lint lint-all --project <App.dproj> --db <db> --rule font-file-shipped"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -10908,6 +10948,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -12365,6 +12410,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -12629,6 +12679,11 @@
       ],
       "audience": "both",
       "related": ["typefacts", "v220-schema-precision-loss"],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -12685,6 +12740,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -18527,6 +18587,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -18639,6 +18704,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-26",
         "by": "ENGINE",
@@ -19150,6 +19220,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -20048,21 +20123,26 @@
           "flags": [
             {
               "name": "--db",
-              "arg": "<file.sqlite>"
+              "arg": "<file.sqlite>",
+              "summary": "the index the query runs on."
             },
             {
               "name": "--project",
-              "arg": "<X.dproj>"
+              "arg": "<X.dproj>",
+              "summary": "the project whose index the query runs on, in place of --db."
             },
             {
               "name": "--rules-dir",
-              "arg": "<dir>"
+              "arg": "<dir>",
+              "summary": "the rules folder whose ids are taken: a rule of your own may not use one of them."
             },
             {
-              "name": "--json"
+              "name": "--json",
+              "summary": "prints one JSON document (schema rule-check/1)."
             },
             {
-              "name": "--format"
+              "name": "--format",
+              "summary": "json does the same as --json."
             }
           ],
           "helpOrder": 53,
@@ -20075,24 +20155,29 @@
           "flags": [
             {
               "name": "--db",
-              "arg": "<file.sqlite>"
+              "arg": "<file.sqlite>",
+              "summary": "the index whose folder holds the rules folder."
             },
             {
               "name": "--project",
-              "arg": "<X.dproj>"
+              "arg": "<X.dproj>",
+              "summary": "the project whose rules folder is meant."
             },
             {
-              "name": "--dry-run"
+              "name": "--dry-run",
+              "summary": "names the rules and stores nothing."
             },
             {
               "name": "--revoke",
               "summary": "takes the yes back."
             },
             {
-              "name": "--json"
+              "name": "--json",
+              "summary": "prints one JSON document."
             },
             {
-              "name": "--format"
+              "name": "--format",
+              "summary": "json does the same as --json."
             }
           ],
           "helpOrder": 53,
@@ -20376,6 +20461,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -23425,6 +23515,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -23456,6 +23551,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -23486,6 +23586,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -25155,10 +25260,10 @@
       "requires": ["index"],
       "pitfalls": ["Reindex first: the comment is written from what the index holds."],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.5.0",
-        "surfaceHash": "b8a7046e5b9eee6f159cdaa673c4cb7c0c2281fe1fc31aee391443d528e514b9"
+        "build": "2.8.0",
+        "surfaceHash": "76ad1ace56dfac27834c35536631c22daa4f981e8ea6598816703fe20fe02d03"
       }
     },
     {
@@ -26093,9 +26198,9 @@
       ],
       "notes": "issued by the plugin from TDragLintStructureForm.CreateEnumHelperClick (DragLint.Plugin.StructureForm.pas) and InvokeCreateEnumHelper (DragLint.Plugin.Editor.pas)",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "099ec5755b2ed37d652c8c0cfd6ed819c1f054a2d4cdcc477f62af56bb21f093"
       }
     },
@@ -27371,7 +27476,7 @@
         "what": "`drag-lint lazy-init --unit <name> --plan --db <db>` names what a unit's initialization section does, marks the heavy statements and the globals that could go lazy. `--apply --project <X.dproj>` extracts the body verbatim into a run-once routine through a scratch build and the compile gate. This first phase changes no behaviour. IDE: drag-lint > Refactor > Lazy Initialization....",
         "when": "Use it when the heavy-initialization rule reports a unit and you want the work out of the section.",
         "example": "```text\ndrag-lint lazy-init --unit DRagLint.Core.ControlChannel --plan --db _D-RAG\\drag-lint.sqlite\nlazy-init: ...\\src\\core\\DRagLint.Core.ControlChannel.pas  DRagLint.Core.ControlChannel: 2 statement(s), not reported heavy, routine EnsureDRa...\n  light line 2065  GBeatLock:= TCriticalSection.Create;\n  global GBeatLock (implementation section): 15 reader(s) in the unit, 0 elsewhere, lazy_candidate=true\n```\n\nRun on the DL source (2.3.0), lines cut. `--apply --project <X.dproj>` writes the plan (not run).",
-        "flags": "--unit `<name>` or --all picks the units; --plan, --preview-json or --apply choose dry run, edit-set JSON or write; --name `<routine>` names the new routine; --defer also makes the globals lazy; --project, --platform, --rsvars and --build-timeout drive the compile gate and --no-compile skips it; --no-backup skips the .bak copies."
+        "flags": "--unit `<name>` (or the path of the unit; a name of two indexed files is refused) or --all picks the units; --plan, --preview-json or --apply choose dry run, edit-set JSON or write; --name `<routine>` names the new routine; --defer also makes the globals lazy; --project, --platform, --rsvars and --build-timeout drive the compile gate and --no-compile skips it; --no-backup skips the .bak copies."
       },
       "wikiPage": "lazy-init",
       "surfaces": [
@@ -27488,9 +27593,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "2beb2239f9a7fdb0558beab858338c58972bd1716da078edaa45f8c835977b3e"
       }
     },
@@ -27713,9 +27818,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "b4d9af891f17d2282a45f1021e06104b69ab8fd8bc2704766e3fc1bbe445993c"
       }
     },
@@ -28092,9 +28197,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.8.0",
         "surfaceHash": "b919da268855458b6c6e879bfc89cbd4414e7279fc20b1f6c68e3065044fb477"
       }
     },
@@ -36795,9 +36900,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "6a00e72aeca666ab9c2031528f6606e8ad8fa6aaf6a9f5ce18175d21d2292e14"
       }
     },
@@ -38615,6 +38720,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -39130,6 +39240,11 @@
         }
       ],
       "audience": "both",
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -44477,6 +44592,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -46181,6 +46301,11 @@
         }
       ],
       "audience": "human",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-26",
         "by": "ENGINE",
