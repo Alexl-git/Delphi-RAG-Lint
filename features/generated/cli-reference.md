@@ -2581,6 +2581,9 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--region` | `<id\|key\|mask>` | the region to select: an id, a key or a mask. |  |
 | `--list` |  | list the available entries and exit; nothing else runs. |  |
+| `--scm` | `"<query>"\|@<file>` | a tree-sitter query, or @ and the file that holds it. |  |
+| `--pattern` | `<name>` | a ready-made query: call, call-inside-except, call-inside-finally, call-inside-loop, call-inside-with, assignment. |  |
+| `--no-preprocess` |  | search inactive conditional branches too. |  |
 | `--text` | `"<phrase>"` | phrase searched for in messages, captions and SQL error strings. |  |
 | `--near` | `<QName>` | the symbol the search is centred on. |  |
 | `--hops` | `1..3` | how many hops to follow (1 to 3). |  |
@@ -2604,6 +2607,7 @@ Described in:
 * [query --kind --all](../../docs/wiki/query-kind-all.md)
 * [query --name-like](../../docs/wiki/query-name-like.md)
 * [query regions](../../docs/wiki/query-regions.md)
+* [query --scm and --pattern](../../docs/wiki/query-scm.md)
 * [query --text --near](../../docs/wiki/query-text-near.md)
 * [query type-usage](../../docs/wiki/query-type-usage.md)
 * [query typecat](../../docs/wiki/query-typecat.md)

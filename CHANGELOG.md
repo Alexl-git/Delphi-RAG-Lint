@@ -8,6 +8,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### IDE plugin and DL Console
 - Rules of your own have a window: DL Console, tab **Own rules**, in the IDE `drag-lint > Rules > New Rule from a Query...`. It shows the tables of the index, tries a query, opens the rows and saves the query as a rule.
 
+### Command line and MCP server
+- **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
+
 ### Lint
 - A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.
 - `member-hides-ancestor-member` compares class variables, constants and class properties too.

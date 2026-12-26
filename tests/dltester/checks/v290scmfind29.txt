@@ -1,0 +1,20 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290ScmFindTest.AssignmentByName
+TDLV290ScmFindTest.CallByName
+TDLV290ScmFindTest.CallInsideExcept
+TDLV290ScmFindTest.CallInsideFinally
+TDLV290ScmFindTest.CallInsideLoop
+TDLV290ScmFindTest.CallInsideWith
+TDLV290ScmFindTest.ColumnBehindUmlaut
+TDLV290ScmFindTest.FilesOfAnIndex
+TDLV290ScmFindTest.InactiveBranch
+TDLV290ScmFindTest.JsonDocument
+TDLV290ScmFindTest.LimitIsSaid
+TDLV290ScmFindTest.MissingFileIsNamed
+TDLV290ScmFindTest.NothingFound
+TDLV290ScmFindTest.OwnQueryAsText
+TDLV290ScmFindTest.OwnQueryFromFile
+TDLV290ScmFindTest.PatternWithoutName
+TDLV290ScmFindTest.WrongQueryNamesThePlace
+TDLV290ScmFindTest.WrongUsage

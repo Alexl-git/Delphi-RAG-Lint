@@ -85,6 +85,7 @@ uses
   , DRagLint.CLI.Export { export / top / import-log / query hints verbs (v1511 SPLIT) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
   , DRagLint.CLI.GroupQuery { find-callers --group }
+  , DRagLint.CLI.ScmFind { --scm / --pattern }
   , DRagLint.CLI.Support;
 function ResolveFrameworkContextDb(const AArgs: TArgs; const APathsToScan: TArray<string>): string; forward;
 
@@ -2339,6 +2340,7 @@ begin
   end;
   if (AArgs.UsagesGroup <> '') or (AArgs.SubCommand = 'border-links') then Exit(DoQueryInGroup(AArgs));
   if not ExplicitDbsExist(AArgs, 'query') then Exit(2);
+  if (AArgs.ScmQuery <> '') or (AArgs.ScmPattern <> '') then Exit(DoQueryScm(AArgs)); { 2.9 SCMFIND29: DRagLint.CLI.ScmFind }
   // v0.57 Task 8: text-content search routes to its own handler.
   if AArgs.TextQuery <> '' then Exit(DoQueryText(AArgs));
   if AArgs.ConceptQuery <> '' then Exit(DoQueryConcept(AArgs));

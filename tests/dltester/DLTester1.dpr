@@ -651,6 +651,8 @@ uses
   DLT.V270lock27.ServerReads in 'areas\v270lock27\DLT.V270lock27.ServerReads.pas',
   DLT.Area.V270optsave in 'areas\v270optsave\DLT.Area.V270optsave.pas',
   DLT.V270optsave.OptionsPages in 'areas\v270optsave\DLT.V270optsave.OptionsPages.pas',
+  DLT.Area.V290scmfind29 in 'areas\v290scmfind29\DLT.Area.V290scmfind29.pas',
+  DLT.V290scmfind29.Search in 'areas\v290scmfind29\DLT.V290scmfind29.Search.pas',
   DLT.Area.V280lock28 in 'areas\v280lock28\DLT.Area.V280lock28.pas',
   DLT.V280lock28.IndexSettings in 'areas\v280lock28\DLT.V280lock28.IndexSettings.pas',
   DLT.V280lock28.UnreadFiles in 'areas\v280lock28\DLT.V280lock28.UnreadFiles.pas',
