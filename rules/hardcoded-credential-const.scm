@@ -35,4 +35,5 @@
   (#not-match? @val "\\.\\.\\.")
   (#not-match? @val "^'(&.*|.*[:?]\\s*|[*\\s]*|.|.*[A-Za-z]{2,}\\s+[A-Za-z]{2,}.*|[{]?[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-.*)'$")
   (#not-match? @name "(?i)(required|label|caption|hint|prompt|msg|message|error|char|text|title|name|field|param|url|path|format|mask)$")
+  (#not-match? @name "^[a-z]{0,2}(Use|Has|Is|Allow|Show|Require)[A-Z]")
   (#not-harmless? @val "names-itself" @name))

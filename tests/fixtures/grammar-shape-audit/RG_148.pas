@@ -9,8 +9,8 @@ type
 
   TRgCls = class
   private
-    FUnusedRec: Integer;
-    FUnusedLast: array [0..2] of string end;
+    FNobodyRec: Integer;
+    FNobodyLast: array [0..2] of string end;
 
 procedure RgBeep(X: Integer); stdcall; external 'user32.dll' name 'MessageBeep'
 procedure RgIdx(X: Integer); external 'lib.dll' index 5

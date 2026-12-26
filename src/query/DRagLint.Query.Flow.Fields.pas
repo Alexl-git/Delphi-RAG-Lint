@@ -56,7 +56,7 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
-  , DRagLint.V210.Ast
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the node kinds this unit reads; there is one table of them
   ;
 
 const

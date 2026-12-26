@@ -41,7 +41,7 @@ uses
 // positive-control: main-thread-deadlock
 const
   RULE = 'main-thread-deadlock';
-  FIRES: array[0..10] of string = ('Plain', 'Guarded', 'Api', 'Deep', 'Monitor', 'Thread', 'Field', 'Static', 'Wrapped', 'List', 'Callback');
+  FIRES: array[0..11] of string = ('Plain', 'Guarded', 'Api', 'Deep', 'Monitor', 'Thread', 'Field', 'Static', 'Wrapped', 'List', 'Callback', 'Chain');
   SHOWN = 300;   { characters of the output in a failure }
   SILENT: array[0..16] of string = ('Queued', 'Posted', 'Released', 'Other', 'Tried', 'Timed', 'Joined', 'MonitorTimed',
     'NeverMade', 'Objects', 'Aware', 'Local', 'SameName', 'Idle', 'Unwrapped', 'Branch', 'Sibling');
@@ -77,6 +77,40 @@ begin
   end;
 end;
 
+/// <summary>Adds a worker whose lock comes through a chain of routines that each call the next one twice.</summary>
+/// <remarks>One chain takes GChain, the other gives back a lock that the worker never took. A reader that keeps one entry per
+/// call has 2 to the power of CHAIN_LEVELS entries. The depth is below 40 so that such a reader fails here and does not take
+/// the memory of the whole machine.</remarks>
+procedure AddChain(const pFolder: string);
+const
+  CHAIN_LEVELS = 20;
+  HEAD = 'unit uChain;'#10#10'interface'#10#10'uses'#10'  Classes, SyncObjs;'#10#10'type'#10'  TChainWork = class(TThread)'#10'  private'#10 +
+    '    procedure ShowDone;'#10'  public'#10'    procedure Execute; override;'#10'  end;'#10#10'var'#10'  GChain: TCriticalSection;'#10 +
+    '  GDrop: TCriticalSection;'#10#10'implementation'#10#10'procedure Take0;'#10'begin'#10'  GChain.Enter;'#10'end;'#10#10 +
+    'procedure Drop0;'#10'begin'#10'  GDrop.Leave;'#10'end;'#10#10;
+  LEVEL = 'procedure %0:s%1:d;'#10'begin'#10'  %0:s%2:d;'#10'  %0:s%2:d;'#10'end;'#10#10;
+  TAIL = 'procedure TChainWork.ShowDone;'#10'begin'#10'end;'#10#10'procedure TChainWork.Execute;'#10'begin'#10'  Take%0:d;'#10'  Drop%0:d;'#10 +
+    '  Synchronize(ShowDone); // NEED Chain'#10'  GChain.Leave;'#10'end;'#10#10'end.'#10;
+
+  procedure Change(const pFile, pOld, pNew: string);
+  begin
+    var Path: string:= TPath.Combine(pFolder, pFile);
+    var Text: string:= TFile.ReadAllText(Path);
+    Assert.IsTrue(Text.Contains(pOld), 'the fixture has no ' + pOld);
+    TFile.WriteAllText(Path, Text.Replace(pOld, pNew), TEncoding.ASCII);
+  end;
+
+begin
+  var Text: string:= HEAD;
+  for var Name: string in ['Take', 'Drop'] do
+    for var I: Integer:= 1 to CHAIN_LEVELS do Text:= Text + Format(LEVEL, [Name, I, I - 1]);
+  TFile.WriteAllText(TPath.Combine(pFolder, 'uChain.pas'), (Text + Format(TAIL, [CHAIN_LEVELS])).Replace(#10, #13#10), TEncoding.ASCII);
+  Change('DeadDemo.dpr', '  uWork in ', '  uChain in ''uChain.pas'','#13#10'  uWork in ');
+  Change('uMain.pas', '  uLocks, uOther;', '  uLocks, uOther, uChain;');
+  Change('uMain.pas', '  TPlainWork.Create(False);', '  TChainWork.Create(False);'#13#10'  TPlainWork.Create(False);');
+  Change('uMain.pas', '  GPlain.Enter; // WAIT Plain', '  GChain.Enter; // WAIT Chain'#13#10'  GChain.Leave;'#13#10'  GPlain.Enter; // WAIT Plain');
+end;
+
 procedure TDLTV280DeadlockTest.SetupFixture;
 var
   Parsed: Boolean;
@@ -87,6 +121,7 @@ begin
     TDirectory.CreateDirectory(Fx.P('src'));
     for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\dltester\areas\v280flow28\fixture\dead')) do
       TFile.Copy(F, Fx.P('src\' + ExtractFileName(F)));
+    AddChain(Fx.P('src'));
     var Db: string:= Fx.P('dead.sqlite');
     var R: TC4Res:= Fx.Run(['index', '--project', Fx.P('src\DeadDemo.dpr'), '--db', Db, '--library-db', 'none']);
     FRec.Add('dead_index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);

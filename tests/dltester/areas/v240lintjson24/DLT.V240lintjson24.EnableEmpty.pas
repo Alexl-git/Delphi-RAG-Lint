@@ -48,6 +48,7 @@ uses
   System.IOUtils,
   DLT.Paths,
   DLT.WorkDir,
+  DLT.Process,
   DLT.Engine;
 
 const
@@ -76,7 +77,13 @@ function TDLV240EnableEmptyTest.Json(const pArgs: array of string): TArray<strin
 begin
   var LArgs: TArray<string>:= ['lint-all', '--db', FDb, '--config', TPath.Combine(FDir, 'empty.json')];
   for var LA: string in pArgs do LArgs:= LArgs + [LA];
-  var R: TDLRunResult:= TDLEngine.Run(LArgs, FDir);
+  var R: TDLRunResult;
+  TDLProcess.PlainDefaults:= True;  { the subject is an --enable without a value: the harness must not give it one }
+  try
+    R:= TDLEngine.Run(LArgs, FDir);
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
   Result:= [R.StdOut.TrimLeft, R.ExitCode.ToString + ' ' + R.StdErr];
 end;
 

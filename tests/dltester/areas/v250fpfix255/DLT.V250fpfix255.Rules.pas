@@ -105,13 +105,13 @@ begin
   Add(Result, 'tp ip4 POSITIVE CONTROL: Host:= 10.1.2.3 still fires: 1', 'hardcoded-ip-address', Body('', '', '  Host:= ''10.1.2.3'';' + CRLF), 1);
   { empty-db-password }
   Add(Result, 'fix pw1 empty Password beside OSAuthent = Yes (trusted login): 0', 'empty-db-password',
-    Body('', '', '  D.Params.Values[''Password'']:= '''';' + CRLF + '  D.Params.Values[''OSAuthent'']:= ''Yes'';' + CRLF), 0);
+    Body('', '', '  D.Params.Values[''Password'']:= '''';' + CRLF + '  D.Params.Values[''OSAuthent'']:= ''Yes'';' + CRLF + '  D.Open;' + CRLF), 0);
   Add(Result, 'tp pw2 POSITIVE CONTROL: empty Password with no OSAuthent still fires: 1', 'empty-db-password',
-    Body('', '', '  D.Params.Values[''Password'']:= '''';' + CRLF), 1);
+    Body('', '', '  D.Params.Values[''Password'']:= '''';' + CRLF + '  D.Open;' + CRLF), 1);
   Add(Result, 'tp pw3 POSITIVE CONTROL: OSAuthent in ANOTHER routine does not excuse this one: 1', 'empty-db-password',
     'unit u;' + CRLF + 'interface' + CRLF + 'implementation' + CRLF
     + 'procedure A;' + CRLF + 'begin' + CRLF + '  D.Params.Values[''OSAuthent'']:= ''Yes'';' + CRLF + 'end;' + CRLF
-    + 'procedure B;' + CRLF + 'begin' + CRLF + '  D.Params.Values[''Password'']:= '''';' + CRLF + 'end;' + CRLF + UNIT_TAIL, 1);
+    + 'procedure B;' + CRLF + 'begin' + CRLF + '  D.Params.Values[''Password'']:= '''';' + CRLF + '  D.Open;' + CRLF + 'end;' + CRLF + UNIT_TAIL, 1);
   { fixed-random-seed }
   Add(Result, 'fix rs1 RandSeed in a DUnitX test unit: 0', 'fixed-random-seed', Body(TEST_USES, '', '  RandSeed:= 42;' + CRLF), 0);
   Add(Result, 'tp rs2 POSITIVE CONTROL: RandSeed in a plain unit still fires: 1', 'fixed-random-seed', Body('', '', '  RandSeed:= 42;' + CRLF), 1);

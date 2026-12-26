@@ -37,6 +37,7 @@ type
     FReader: TExprTypeReader;
     FWalked: TDictionary<string, TDescent>;
     FAnswer: TDictionary<string, TDescent>;
+    function MeansLibraryClass(const AName: string; const AUses: TArray<string>): Boolean;
     /// <summary><!-- drag-lint:auto sum -->The chain from one declaration (project when
     /// not AInLib, else library) up to the root.</summary>
     /// <param name="AInLib"><!-- drag-lint:auto type -->Boolean</param>
@@ -210,7 +211,8 @@ var
 begin
   Result:= nil;
   if (AFileId = 0) or not IsSql(AStore) then Exit;
-  Q:= OpenQuery(AStore, 'SELECT unit_name FROM unit_uses WHERE file_id = :f');
+  { the unit itself too: it sees its own classes }
+  Q:= OpenQuery(AStore, 'SELECT unit_name FROM unit_uses WHERE file_id = :f UNION ALL SELECT name FROM symbols WHERE file_id = :f AND kind = ''unit''');
   try
     Q.ParamByName('f').AsLargeInt:= AFileId;
     Q.Open;
@@ -304,6 +306,36 @@ begin
   if AInLib then FWalked.AddOrSetValue(Key, Result);
 end;
 
+{ True when the project has classes AName, the units AUses declare none of them, and one of these units is a library unit with
+  a class AName: the name means the library's class (2.8). }
+function TFormClassWalker.MeansLibraryClass(const AName: string; const AUses: TArray<string>): Boolean;
+
+  function AnyIn(const AStore: ISymbolStore; out AFound: Boolean): Boolean;
+  begin
+    AFound:= False;
+    Result:= False;
+    var Q: TFDQuery:= OpenQuery(AStore, 'SELECT qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
+    try
+      Q.ParamByName('n').AsString:= AName;
+      Q.ParamByName('k').AsString:= KIND_CLASS;
+      Q.Open;
+      while not (Q.Eof or Result) do
+      begin
+        AFound:= True;
+        Result:= DeclaredInUsedUnit(Q.Fields[0].AsString, AName, AUses);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+
+begin
+  var Exists: Boolean;
+  if (FLib = nil) or (AUses = nil) or AnyIn(FStore, Exists) or not Exists then Exit(False);
+  Result:= AnyIn(FLib, Exists);
+end;
+
 { A name resolved as the uses clause sees it: project classes of that name, else the library classes declared in
   a used unit (every library class of that name when no used unit declares one); all candidates must agree. }
 function TFormClassWalker.ByName(const AName, AAncestor: string; const AUses: TArray<string>; ADepth: Integer): TDescent;
@@ -318,7 +350,8 @@ begin
   Scoped := TList<Int64>.Create;
   Any    := TList<Int64>.Create;
   try
-    Q:= OpenQuery(FStore, 'SELECT id FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
+    var Near: TArray<Int64>:= nil; { 2.8: of several classes of the project, those that the uses clause reaches }
+    Q:= OpenQuery(FStore, 'SELECT id, qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
     try
       Q.ParamByName('n').AsString:= AName;
       Q.ParamByName('k').AsString:= KIND_CLASS;
@@ -326,11 +359,18 @@ begin
       while not Q.Eof do
       begin
         Project.Add(Q.Fields[0].AsLargeInt);
+        if DeclaredInUsedUnit(Q.Fields[1].AsString, AName, AUses) then Near:= Near + [Q.Fields[0].AsLargeInt];
         Q.Next;
       end;
     finally
       Q.Free;
     end;
+    if Near <> nil then
+    begin
+      Project.Clear;
+      Project.AddRange(Near);
+    end;
+    if (Project.Count > 0) and MeansLibraryClass(AName, AUses) then Project.Clear;
     if (Project.Count = 0) and (FLib <> nil) then
     begin
       Q:= OpenQuery(FLib, 'SELECT id, qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
@@ -365,7 +405,7 @@ function TFormClassWalker.Descends(const AClass, AAncestor: string; const AUses:
 begin
   var Key: string:= LowerCase(AClass + '|' + AAncestor + '|') + string.Join(',', AUses);
   if FAnswer.TryGetValue(Key, Result) then Exit;
-  Result:= FReader.Descends(AClass, AAncestor);
+  Result:= if MeansLibraryClass(LeafOfName(AClass), AUses) then tdUnknown else FReader.Descends(AClass, AAncestor);
   if Result = tdUnknown then Result:= ByName(LeafOfName(AClass), AAncestor, AUses, 0);
   FAnswer.Add(Key, Result);
 end;

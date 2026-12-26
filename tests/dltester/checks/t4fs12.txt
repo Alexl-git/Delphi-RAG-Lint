@@ -287,6 +287,8 @@
 	.corrupt 2nd --db: warning line
 	.index library
 	.index project
+	.lint of one unit, corrupt library: no FATAL + warning
+	.lint-project, corrupt 2nd --db: no FATAL
 	.manifest-resolved corrupt library, lint-all: no FATAL + warning
 	.no-library run produced a count
 	.positive control: intact library, no warning

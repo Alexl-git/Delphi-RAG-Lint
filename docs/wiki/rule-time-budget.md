@@ -29,25 +29,33 @@ passes included).
 
 ## What you see
 
-`drag-lint lint Big.pas` on a file where `writeln-in-gui-app` overran:
+A run that left a rule out says so everywhere (2.8); "not finished" never looks like "clean".
+`drag-lint lint Big.pas --rule writeln-in-gui-app`, where that rule overran, prints
 
 ```
-Big.pas:1:1: info: [rule-skipped-budget] writeln-in-gui-app (2140 ms) exceeded the per-rule
-time budget of 2000 ms on this file and was skipped for it; raise rule_time_budget_ms in the
-lint config (0 = off) or run with --no-budget to get its findings
+0 finding(s) -- incomplete: 1 rule(s) not finished in time on 1 file(s): writeln-in-gui-app
 ```
 
-`lint-all` prints one summary line after its totals when anything was skipped:
+and exits 2 instead of 0, as after a rule that failed (1 stays 1: there are findings). Up to 2.7 it printed
+`0 finding(s)` and exited 0. The summary of `lint-all` ends the same way. (The MCP tool `lint` and the language server's own pass have no time budget.)
+
+stderr names the rules and the number of files (not with `--quiet`):
 
 ```
-rule budget: 3 skip(s) on 2 file(s): dictionary-get-without-check (1 file), writeln-in-gui-app (2 files)
+lint-all: rule budget: 3 skip(s) on 2 file(s): dictionary-get-without-check (1 file), writeln-in-gui-app (2 files)
 ```
 
-With `--json` (or another machine-readable format) the same line goes to stderr (1.69), so a
-narrowed `--rule <id> --json` run no longer drops a skipped rule's findings without a trace.
+`--json` holds one row per file, with every rule that was left out there:
 
-`rule-skipped-budget` is category `other`, severity `info`, ON. Disable it like any rule
-(`"disabled": ["rule-skipped-budget"]`) to hide the notes; the skips still happen.
+```json
+{ "rule": "rule-skipped-budget", "severity": "info", "file_path": "Big.pas", "start_line": 1, "start_col": 1,
+  "end_line": 1, "end_col": 1, "message": "writeln-in-gui-app (2140 ms) exceeded the per-rule time budget of 2000 ms on this file and was skipped for it; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings",
+  "skipped_rules": ["writeln-in-gui-app"], "incomplete": true, "kind": "notice" }
+```
+
+SARIF has the same text as a `toolExecutionNotifications` entry and `properties.incomplete` on the invocation.
+The row is a [run notice](run-notices), no finding: it does not count, `--fail-on` and baselines ignore it, and
+since 2.8 neither `--rule` nor `"disabled": ["rule-skipped-budget"]` hides it.
 
 ## Things to know
 
@@ -58,8 +66,6 @@ narrowed `--rule <id> --json` run no longer drops a skipped rule's findings with
   on the engine, the index, the sources and the lint config. Give `rule_time_budget_ms`
   in the lint config to bound a `lint-all` run anyway, and accept that its counts then
   depend on machine load.
-- With `--rule <id>` the note is only shown when `<id>` is `rule-skipped-budget`; the
-  skipped rule's findings are still dropped.
 - Only the v151/v152 rule groups are budgeted in 1.52; the tree-sitter query rules, the AST
   checks and the project-wide pass are not.
 

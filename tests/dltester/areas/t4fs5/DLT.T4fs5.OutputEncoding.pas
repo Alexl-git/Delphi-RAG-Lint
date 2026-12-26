@@ -40,6 +40,7 @@ uses
   DLT.T4fs5.RawProc;
 
 const
+  RULE = 'writeln-in-source'; { OFF by default since 2.8; TT4Raw.Run passes the arguments on as they are }
   EncSrc = 'unit EncUnit;'#13#10#13#10'interface'#13#10#13#10'procedure Noisy;'#13#10#13#10'implementation'#13#10#13#10'procedure Noisy;'#13#10'begin'#13#10'  WriteLn(''hello'');'#13#10'end;'#13#10#13#10'end.'#13#10;
   Bs = '\';
   NoParse = '<<no-parse>>';
@@ -165,9 +166,9 @@ begin
     FRec.Add('--output-encoding ascii is byte-identical to the default', (Length(R.StdOut) > 0) and (NoElapsed(RA.StdOut) = NoElapsed(R.StdOut)));
 
     // Default (ascii): text (stdout) and stderr
-    R:= TT4Raw.Run(Eng, ['lint', UnitPath, '--db', Db], Work);
+    R:= TT4Raw.Run(Eng, ['lint', UnitPath, '--enable', RULE, '--db', Db], Work);
     var Txt: string:= Ascii(R.StdOut);
-    FRec.Add('lint text fired on the fixture', TRegEx.IsMatch(Txt, 'writeln-in-source'), '(else this asserts nothing)');
+    FRec.Add('lint text fired on the fixture', TRegEx.IsMatch(Txt, RULE), '(else this asserts nothing)');
     FRec.Add('lint text stdout is 7-bit ASCII', TT4Raw.HiCount(R.StdOut) = 0);
     FRec.Add('lint text unescapes back to the path', Unescape(Txt).Contains(UnitPath));
     R:= TT4Raw.Run(Eng, ['index', Fixture, '--db', TT4fDb.Guard(TPath.Combine(Work, 'enc2.sqlite'))], Work);
@@ -176,7 +177,7 @@ begin
     FRec.Add('stderr carries the escaped path', ErrTxt.Contains('fx_' + EscOdd));
 
     // lint --json (the LSP reader: UTF-8 decode)
-    R:= TT4Raw.Run(Eng, ['lint', UnitPath, '--db', Db, '--json'], Work);
+    R:= TT4Raw.Run(Eng, ['lint', UnitPath, '--enable', RULE, '--db', Db, '--json'], Work);
     var Paths: TArray<string>:= nil;
     var J: TJSONValue:= TJSONObject.ParseJSONValue(Utf8(R.StdOut));
     try
@@ -255,7 +256,7 @@ begin
     B:= TFile.ReadAllBytes(FileW);
     FRec.Add('utf16: --output file round-trips the exact path', Row0(B, TEncoding.Unicode) = UnitPath);
     var FileR: string:= TPath.Combine(Work, 'lint-report.txt');
-    TT4Raw.Run(Eng, ['lint', UnitPath, '--db', Db, '--json', '--output', FileR, '--output-encoding', 'utf8'], Work);
+    TT4Raw.Run(Eng, ['lint', UnitPath, '--enable', RULE, '--db', Db, '--json', '--output', FileR, '--output-encoding', 'utf8'], Work);
     FRec.Add('lint --output (utf8) writes the raw UTF-8 path', TT4Raw.HasBytes(TFile.ReadAllBytes(FileR), Utf8Odd));
     var FilePlain: string:= TPath.Combine(Work, 'plain.json');
     R:= TT4Raw.Run(Eng, QA + ['--output', FilePlain], Work);

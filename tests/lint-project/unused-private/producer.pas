@@ -5,7 +5,7 @@ interface
 type
   TProducer = class
   private
-    FUnusedField: Integer;
+    FNobodyReads: Integer;
     procedure UnusedPrivateMethod;
   public
     procedure UsedPublicMethod;

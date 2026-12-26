@@ -460,7 +460,8 @@ begin
     CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
   try
     var Cmd: string:= TDLProcess.QuoteArg(pExe);
-    for var A: string in pArgs do
+    { as TDLProcess.Run does: a run beside it must judge by the same rules }
+    for var A: string in TDLProcess.WithRulesBefore28(TDLProcess.WithRulesOff(pArgs)) do
       Cmd:= Cmd + ' ' + TDLProcess.QuoteArg(A);
     var Si: TStartupInfo;
     FillChar(Si, SizeOf(Si), 0);

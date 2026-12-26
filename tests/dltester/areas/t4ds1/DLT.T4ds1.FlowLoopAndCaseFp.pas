@@ -42,7 +42,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4ds1flowfp');
   try
     Fx.Put('flowfp.pas', TT4.Fix('flow\flow_loop_and_case_fp.1.txt'));
-    var Out1: string:= TT3.Go(Fx, ['lint', Fx.P('flowfp.pas')]).StdOut;
+    var Out1: string:= TT3.Go(Fx, ['lint', Fx.P('flowfp.pas'), '--enable', 'empty-case-branch']).StdOut;
     FRec.Add('loop COUNTER is not write-only (the loop reads it every test)', not Out1.Contains('write-only-local: Local "counter"'));
     FRec.Add('loop BOUND is not write-only (the loop reads it)', not Out1.Contains('write-only-local: Local "bound"'));
     FRec.Add('a commented empty case branch is not reported', not TRegEx.IsMatch(Out1, '(?m)^.*:24:.*empty-case-branch'));
