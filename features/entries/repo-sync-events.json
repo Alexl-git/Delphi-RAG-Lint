@@ -40,7 +40,7 @@
         {
           "name": "--targets",
           "arg": "<file>",
-          "summary": "a list of targets: lines client <file>, server <file>, server-project <file>; # is a comment."
+          "summary": "a list of targets: lines `client <file>`, `server <file>`, `server-project <file>`; # is a comment."
         },
         {
           "name": "--server-project",
