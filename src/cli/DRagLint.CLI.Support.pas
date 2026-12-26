@@ -1090,6 +1090,8 @@ begin
       else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE), Profile);
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
+  { --fix-rule names its rule as --enable does: a rule that is off by default would have no finding to fix. A disabled one stays silent. }
+  if AArgs.FixRule <> '' then Result.AddEnabled([AArgs.FixRule]);
   { 2.4 FPFIX24-5B: --taint-profile is the LAST taint override, so it beats the config's taint.profile both ways;
     an unknown name raises ELintConfigError in TTaintRules.LoadConfig }
   if AArgs.TaintProfile <> '' then

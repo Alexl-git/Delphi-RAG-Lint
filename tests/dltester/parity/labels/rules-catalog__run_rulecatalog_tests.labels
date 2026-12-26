@@ -12,7 +12,7 @@ reserved-word-casing present	runtime	1
 reserved-word-casing category naming	runtime	1	
 reserved-word-casing default enabled	runtime	1	
 hungarian-or-short-identifier default DISABLED	runtime	1	
-param-name-prefix default ENABLED (1.52.2, owner Q7)	runtime	1	
+param-name-prefix default DISABLED (2.8: 29 of 34 right)	runtime	1	
 used-before-assignment is data-flow	runtime	1	
 unused-parameter is dead-code	runtime	1	
 god-class is project-wide	runtime	1	
@@ -23,8 +23,8 @@ goto-statement source scm	runtime	1
 goto-statement category structure	runtime	1	
 sql-injection-concat present + scm + security	runtime	1	
 taint-sql-injection builtin + security + error + ON	runtime	1	
-taint-command-injection builtin + security + error + ON	runtime	1	
-taint-path-traversal builtin + security + warning + ON	runtime	1	
+taint-command-injection builtin + security + error + OFF (2.8)	runtime	1	
+taint-path-traversal builtin + security + warning + OFF (2.8)	runtime	1	
 too-many-parameters still builtin after merge	runtime	1	
 summary total matches length	runtime	1	
 summary categories >= 8	runtime	1	
