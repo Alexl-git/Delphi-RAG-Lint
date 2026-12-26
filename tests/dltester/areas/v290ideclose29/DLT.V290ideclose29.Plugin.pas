@@ -24,6 +24,8 @@ type
     [Test] procedure GuardedBarRecreatesAfterThePaint;
     /// <summary>A guarded bar recreates at once outside a paint; a bar given back behaves as if never guarded.</summary>
     [Test] procedure GuardLeavesTheRestAlone;
+    /// <summary>The switch of the settings, no bar at all, and a bar that its own paint frees.</summary>
+    [Test] procedure GuardOffOrWithoutABar;
     /// <summary>No index job open: the command runs inside the call, without a note.</summary>
     [Test] procedure CommandRunsAtOnceWhenTheIndexIsReady;
     /// <summary>An index job is open: a note, no command; after the job the note is cleared and the command runs once.</summary>
@@ -173,7 +175,7 @@ begin
   var Form: TForm:= TForm.CreateNew(nil);
   try
     var Bar: TRecreatingBar:= NewBar(Form);
-    GuardEditorBar(Bar);
+    GuardEditorBar(Bar, True);
     var Count: Integer:= EditorBarRecreatesDeferred;
     Bar.Perform(WM_PAINT, 0, 0);
     Assert.AreEqual(Bar.Before, Bar.Within, 'the window went away during the paint');
@@ -184,12 +186,51 @@ begin
   end;
 end;
 
+type
+  { frees itself while it paints, after it asked for a new window }
+  TVanishingBar = class(TStatusBar)
+  protected
+    procedure WndProc(var pMessage: TMessage); override;
+  end;
+
+procedure TVanishingBar.WndProc(var pMessage: TMessage);
+begin
+  if pMessage.Msg <> WM_PAINT then inherited
+  else
+  begin
+    Perform(CM_RECREATEWND, 0, 0);
+    Free;
+  end;
+end;
+
+procedure TDLV290Ideclose29PluginTest.GuardOffOrWithoutABar;
+begin
+  GuardEditorBar(nil, True);
+  var Form: TForm:= TForm.CreateNew(nil);
+  try
+    var Bar: TRecreatingBar:= NewBar(Form);
+    GuardEditorBar(Bar, False);
+    Bar.Perform(WM_PAINT, 0, 0);
+    Assert.AreNotEqual(Bar.Before, Bar.Within, 'guarded although it is switched off');
+    var Gone: TVanishingBar:= TVanishingBar.Create(Form);
+    Gone.Parent:= Form;
+    Gone.HandleNeeded;
+    GuardEditorBar(Gone, True);
+    var Count: Integer:= EditorBarRecreatesDeferred;
+    var Paint: TMessage:= Default(TMessage);
+    Paint.Msg:= WM_PAINT;
+    Gone.WindowProc(Paint);
+    Assert.AreEqual(Count, EditorBarRecreatesDeferred, 'a window was asked for a bar that is gone');
+  finally
+    Form.Free;
+  end;
+end;
 procedure TDLV290Ideclose29PluginTest.GuardLeavesTheRestAlone;
 begin
   var Form: TForm:= TForm.CreateNew(nil);
   try
     var Bar: TRecreatingBar:= NewBar(Form);
-    GuardEditorBar(Bar);
+    GuardEditorBar(Bar, True);
     var Count: Integer:= EditorBarRecreatesDeferred;
     var Old: HWND:= Bar.Handle;
     Bar.Perform(CM_RECREATEWND, 0, 0);

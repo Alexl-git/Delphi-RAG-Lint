@@ -4591,7 +4591,7 @@ end;
 /// <summary>The .scm query rules that ship OFF and stay OFF in this run: the report filter drops every finding of
 /// them, so their queries need not run (2.9 LINTSPEED29).</summary>
 /// <param name="AArgs">The run's arguments; a rule that --rule lists runs.</param>
-/// <param name="ACfg">The run's LoadLintConfig result; a rule that it enables runs.</param>
+/// <param name="ACfg">The run's LoadLintConfig result; a rule that it enables runs, and so does one that an older target compiler turns on.</param>
 /// <param name="AOffByDefault">TLinter.DefaultDisabledRuleIds.</param>
 /// <param name="AMarked">MarkedRuleIds of the files the run reports on; a rule that a review marker names runs, so the
 /// marker is judged as before.</param>
@@ -4604,7 +4604,8 @@ begin
   var Listed: TArray<string>:= AArgs.Rule.Split([',']);
   for var I: Integer:= 0 to High(Listed) do Listed[I]:= Trim(Listed[I]);
   for var Id: string in AOffByDefault do
-    if not MatchText(Id, AMarked) and not MatchText(Id, Listed) and not ACfg.ShouldKeep(Id, {ADefaultDisabled=}True) then Result:= Result + [Id];
+    if not MatchText(Id, AMarked) and not MatchText(Id, Listed) and not GRunTargetGate.ForcesOn(Id)
+      and not ACfg.ShouldKeep(Id, {ADefaultDisabled=}True) then Result:= Result + [Id];
 end;
 
 { Prints one `rule-cache:` line under DRAGLINT_PROFILE -- how the guard proves

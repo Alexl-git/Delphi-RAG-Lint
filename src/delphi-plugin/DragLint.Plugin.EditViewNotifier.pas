@@ -648,7 +648,7 @@ procedure GuardWindowBar(const pEditWindow: INTAEditWindow);
 begin
   if pEditWindow = nil then Exit;
   try
-    GuardEditorBar(pEditWindow.StatusBar);
+    GuardEditorBar(pEditWindow.StatusBar, LoadSettings.GuardEditorStatusBar);
   except
     on E: Exception do DLT('editorbar', 'not guarded: ' + E.ClassName + ' ' + E.Message);
   end;

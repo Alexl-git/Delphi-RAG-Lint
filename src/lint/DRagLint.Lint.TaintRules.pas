@@ -979,6 +979,7 @@ type
     function  BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
     function  Trusts(const ASource: TTaintSourceEntry): Boolean;
     function  OwnInput(const AHit: THit; const ACat: string): Boolean;
+    function  UserWritesStatement(const AHit: THit; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
     function  ViaDrops(const AVia, ATag: string): Boolean;
     function  TagOwners(const ATag: string; out AOwners: TArray<string>): Boolean;
@@ -5035,6 +5036,41 @@ begin
   end;
 end;
 
+{ 2.9: the user types or picks the WHOLE statement (a memo, an edit, the command line, the console) and no line on the way
+  joins it with other text: a tool that runs SQL. Injection needs a statement the program writes and a value put into it. }
+function TTaintWalker.UserWritesStatement(const AHit: THit; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+const
+  STATEMENT_LINES = 8;
+  JOINS = '\+|\bFormat(?:UTF8String)?\s*\(|\bStringReplace\s*\(|\.Replace\s*\(|\bConcat\s*\(';
+
+  function JoinsAt(const ALines: TArray<string>; ALine: Integer): Boolean;
+  begin
+    Result:= False;
+    var LText : TRegEx:= TRegEx.Create('''[^'']*''|//.*$');
+    var LJoins: TRegEx:= TRegEx.Create(JOINS, [roIgnoreCase]);
+    for var I: Integer:= Max(ALine, 1) to Min(ALine + STATEMENT_LINES - 1, Length(ALines)) do
+    begin
+      var LCode: string:= LText.Replace(ALines[I - 1], '');
+      if LJoins.IsMatch(LCode) then Exit(True);
+      if LCode.Contains(';') then Break;
+    end;
+  end;
+
+begin
+  if not (EndsText('.Lines', AHit.SrcName) or EndsText('.' + WEAK_TEXT_LEAF, AHit.SrcName) or MatchText(LastSeg(AHit.SrcName), ['ParamStr', 'ReadLn'])) then Exit(False);
+  if JoinsAt(LinesOf(STORE_PROJECT, ARow.FileId), ARow.DstLine) then Exit(False);
+  for var LStep: TLintLocation in AHit.Path do
+    if TFile.Exists(LStep.FilePath) and JoinsAt(TSourceFile.ReadAllLines(LStep.FilePath, TEncoding.ANSI), LStep.Line) then Exit(False);
+  { SQL.Add('SELECT ..'); SQL.Add(Edit.Text): the statement is joined line by line }
+  Result:= True;
+  if MatchText(SinkName(ARow), ['Add', 'Append', 'Insert', 'AddStrings']) and (X.ImplStartLine > 0) then
+  begin
+    var LLines: TArray<string>:= LinesOf(STORE_PROJECT, X.FileId);
+    Result:= not TRegEx.IsMatch(string.Join(#10, Copy(LLines, X.ImplStartLine - 1, X.ImplEndLine - X.ImplStartLine + 1)),
+      '\bSQL\s*\.\s*(?:Add|Append|Text\s*:=)\s*\(?\s*''', [roIgnoreCase]);
+  end;
+end;
+
 { The ONE finding of a sink site and rule (TAINTDEDUP 1.52; nil when no hit): the best path --
   certain before weak, then shorter -- names the message, which ends "(N sources, M paths)"
   when more than one distinct path reaches the site; Paths keeps every distinct path. }
@@ -5062,7 +5098,7 @@ begin
   { SLZ-TAINTFP: drop the hits that only sit in record fields nothing downstream reads }
   Hits:= nil;
   for H in AHits do
-    if not FieldPruned(H, X) then Hits:= Hits + [H];
+    if not FieldPruned(H, X) and not (SameText(ARule, TAINT_RULE_SQL) and UserWritesStatement(H, X, ARow)) then Hits:= Hits + [H];
   if Hits = nil then Exit;
   var Cat: string:= RuleCategory(ARule); { the findings are written after the walk: FCat is the last site's }
   if SameText(ARule, TAINT_RULE_MAIL) and BreaksHandled(STORE_PROJECT, X, ARow.DstLine) then Exit;

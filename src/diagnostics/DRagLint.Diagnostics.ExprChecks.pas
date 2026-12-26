@@ -676,6 +676,8 @@ var
     Stmt, Body, Nxt, Prv, Fst: TTSNode;
     T: string;
   begin
+    { 2.9: a block head that was commented out left its body where it stood }
+    var LOldHead: TRegEx:= TRegEx.Create('^\s*(?://|\{)\s*(?:begin|else|(?:if|while|for|with)\b.*\b(?:then|do))\s*\}?\s*$', [roIgnoreCase, roMultiLine]);
     for I:= 0 to AParent.NamedChildCount - 1 do
     begin
       Stmt:= AParent.NamedChild(I);
@@ -699,7 +701,9 @@ var
       NextIndent:= LeadingIndent(PF.RawSrc, Integer(Nxt.StartByte), NKind);
       if (Indent < 0) or (NextIndent < 0) then Continue;
       { 2.8 PREC28-B: a block below an IFDEF line is often indented by one level more }
-      if TEncoding.ANSI.GetString(PF.RawSrc, Integer(Stmt.EndByte), Integer(Nxt.StartByte) - Integer(Stmt.EndByte)).Contains('{$') then Continue;
+      var Between: string:= TEncoding.ANSI.GetString(PF.RawSrc, Integer(Stmt.EndByte), Integer(Nxt.StartByte) - Integer(Stmt.EndByte));
+      if Between.Contains('{$') then Continue;
+      if LOldHead.IsMatch(Between) then Continue;
       if IndentDeeper(Indent, IKind, NextIndent, NKind) then
       begin
         { The statement before the if and the block's first statement both sit where Nxt sits, so the if is the mis-indented one: blame it, not its aligned sibling. }
