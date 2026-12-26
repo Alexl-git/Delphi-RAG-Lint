@@ -21,6 +21,8 @@ begin
     on E: ERangeError do // SWB // HIT
       ;
     on E: EInOutError do ; // HIT
+    on E: EDivByZero do // the caller shows a dash for it // HIT
+      ;
   end;
 end;
 

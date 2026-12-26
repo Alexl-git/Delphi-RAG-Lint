@@ -87,14 +87,16 @@ function IsConsoleTestProgram(const ASource: TBytes): Boolean;
 /// <returns>True when the form is proven; False for a form this unit does not know, so that the rule reports.</returns>
 /// <remarks><list type="bullet">
 /// <item>leaves-loop: ANode = a counting or for-in loop; every Delete / Remove / Add on its container is followed by a statement that leaves the loop.</item>
-/// <item>explained-empty: ANode = the keyword before an empty block; a conditional directive or a comment with a reason follows it (a dl:ok marker is no reason), the else keeps the next else for the outer if, or the if only clears IOResult.</item>
-/// <item>restored-below: ANode = a check-switching directive; the unit switches the same check back later.</item>
+/// <item>explained-empty: ANode = the keyword before an empty block; a conditional directive follows it (a comment is no reason to be silent), the else keeps the next else for the outer if, or the if only clears IOResult.</item>
+/// <item>restored-below: ANode = a check-switching directive; the unit switches the same check back later, or it stands between PUSHOPT and POPOPT.</item>
 /// <item>aligned-row: ANode = an operation with a neutral number; the same operation with another number stands in the same routine or constant section.</item>
 /// <item>proven-length: ANode = an address of the first character of AOther; the routine fixed or tested the length of AOther before.</item>
-/// <item>same-test: ANode = a call; a condition around it, or a leaving test before it, makes the same call.</item>
+/// <item>same-test: ANode = a call; a condition around it, or a leaving test before it, makes the same call or asks Exists / Contains with the same arguments.</item>
 /// <item>drains: ANode = the do of a while loop; the condition itself does the work, and the next statement is not indented under the loop.</item>
-/// <item>empty-by-contract: ANode = a method with an empty body; it is virtual, its class implements an interface, or a comment above it explains it.</item>
-/// <item>names-itself: ANode = a string constant whose text is the end of its own name AOther.</item>
+/// <item>empty-by-contract: ANode = a method with an empty body; it is virtual, or its class implements an interface.</item>
+/// <item>names-itself: ANode = a string constant whose text is the end of its own name AOther, an HTTP header name or a name in the registry.</item>
+/// <item>ends-in-raise: ANode = the statements of a handler; the last one is a plain raise.</item>
+/// <item>short-text: ANode = a loop counter; the bound AOther is the length of a short string.</item>
 /// </list>Pure; reads the syntax tree and the text of this unit only.</remarks>
 function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;
 
@@ -300,7 +302,8 @@ begin
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Collect(ANode.NamedChild(I), AKind, AInto);
 end;
 
-{ The class body that declares the method ADef implements; a null node for a plain routine or a class of another file. }
+{ The class body that declares the method ADef implements; a null node for a plain routine or a class of another file.
+  A forward declaration (TFoo = class;) has a body node too, so the longest one of that name wins. }
 function ClassBodyOf(const ADef: TTSNode; const ASource: TBytes): TTSNode;
 begin
   Result:= Default(TTSNode);
@@ -317,7 +320,8 @@ begin
     begin
       var Decl: TTSNode:= Body.Parent;
       while (not Decl.IsNull) and (Decl.NodeType <> 'declType') do Decl:= Decl.Parent;
-      if (not Decl.IsNull) and SameText(LeafOf(TextOf(Decl.ChildByField(FIELD_NAME), ASource)), ClassNm) then Exit(Body);
+      if (not Decl.IsNull) and SameText(LeafOf(TextOf(Decl.ChildByField(FIELD_NAME), ASource)), ClassNm)
+        and (Result.IsNull or (Body.EndByte - Body.StartByte > Result.EndByte - Result.StartByte)) then Result:= Body;
     end;
   finally
     Types.Free;
@@ -584,17 +588,16 @@ function IsExplainedEmpty(const AKeyword: TTSNode; const ARawSource: TBytes): Bo
 const
   LOOK_AHEAD = 400;
 begin
-  { a comment counts when it holds a word (initials of an author are none), unless it is the dl:ok marker of this very finding }
-  Result:= TRegEx.IsMatch(Slice(ARawSource, Integer(AKeyword.EndByte), Integer(AKeyword.EndByte) + LOOK_AHEAD),
-    '^\s*(begin\b\s*)?((\{|\(\*)\$IF|(//+|\{|\(\*)(?!\$)(?!\s*dl:ok\b)[^\r\n]*?(?-i:[a-z]{3}))', [roIgnoreCase]);
+  { only a conditional directive: a plain comment silences nothing, a wanted empty block has a dl:ok marker with its reason }
+  Result:= TRegEx.IsMatch(Slice(ARawSource, Integer(AKeyword.EndByte), Integer(AKeyword.EndByte) + LOOK_AHEAD), '^\s*(begin\b\s*)?(\{|\(\*)\$IF', [roIgnoreCase]);
   { else directly before the else of the outer if: without it that one would belong to the inner if }
   if not Result then
     Result:= (AKeyword.NodeType = 'kElse') and
       TRegEx.IsMatch(Slice(ARawSource, Integer(AKeyword.EndByte), Integer(AKeyword.EndByte) + LOOK_AHEAD), '^\s*else\b', [roIgnoreCase]);
-  { if IOResult <> 0 then ; -- the call clears the pending I/O error, which is all it is for }
+  { if IOResult <> 0 then ; -- the call clears the pending I/O error, which is all it is for. on EAbort do ; -- the silent exception }
   if not Result then
     Result:= TRegEx.IsMatch(Slice(ARawSource, Max(0, Integer(AKeyword.StartByte) - LOOK_AHEAD), Integer(AKeyword.StartByte)),
-      '\bif\s*\(?\s*IOResult\s*(<>|=)\s*0\s*\)?\s*$', [roIgnoreCase]);
+      '\bif\s*\(?\s*IOResult\s*(<>|=)\s*0\s*\)?\s*$|\bon\s+(\w+\s*:\s*)?((System\.)?SysUtils\.)?EAbort\s*$', [roIgnoreCase]);
 end;
 
 function IsRestoredBelow(const ADirective: TTSNode; const ASource, ARawSource: TBytes): Boolean;
@@ -605,13 +608,20 @@ begin
   var Name: string:= TRegEx.Match(TextOf(ADirective, ASource), '^\{\$([A-Za-z]+)').Groups[1].Value;
   var Idx: Integer:= Max(IndexText(Name, SHORT_NAMES), IndexText(Name, LONG_NAMES));
   if Idx < 0 then Exit(False);
+  { between PUSHOPT and POPOPT every switch comes back by itself }
+  var Pushed: Boolean:= TRegEx.IsMatch(Slice(ARawSource, 0, Integer(ADirective.StartByte)), '\{\$PUSHOPT\s*\}(?!.*\{\$POPOPT\s*\})', [roIgnoreCase, roSingleLine]);
+  if Pushed and TRegEx.IsMatch(Slice(ARawSource, Integer(ADirective.EndByte), Length(ARawSource)), '\{\$POPOPT\s*\}', [roIgnoreCase]) then Exit(True);
   var IsConst: Boolean:= SHORT_NAMES[Idx] = 'J';
   Result:= TRegEx.IsMatch(Slice(ARawSource, Integer(ADirective.EndByte), Length(ARawSource)), '\{\$(' + SHORT_NAMES[Idx] + (if IsConst then '-' else '\+')
     + '|' + LONG_NAMES[Idx] + '\s+' + (if IsConst then 'OFF' else 'ON') + ')\s*\}', [roIgnoreCase]);
 end;
 
-{ X + 0 beside X + 4: the neutral number keeps the row readable. 1 shl 0 is the first bit of a mask. }
+{ X + 0 beside X + 4, or as an argument beside X + Width: the neutral number keeps the row readable. 1 shl 0 is the first bit of a mask, FIRST + 0 in a
+  constant the first of a numbered list (8 * 1 in one a written-out sum), Patch shl 0 beside Minor shl 12 the lowest part of a
+  number put together, (V shr 0) and $FF or (V and $3F) shr 0 its lowest one, V3 := Seed + 0 beside V2 := Seed + PRIME a start value. }
 function IsAlignedRow(const AOperation: TTSNode; const ASource: TBytes): Boolean;
+const
+  MASK_AHEAD = 20;
 begin
   var Left: string:= Squeezed(TextOf(AOperation.ChildByField('lhs'), ASource));
   var Op: string:= Squeezed(TextOf(AOperation.ChildByField('operator'), ASource));
@@ -620,10 +630,24 @@ begin
   if Scope.IsNull then
   begin
     Scope:= AOperation;
-    while (not Scope.Parent.IsNull) and not MatchStr(Scope.NodeType, ['declConsts', 'declVars', 'declSection']) do Scope:= Scope.Parent;
+    while (not Scope.Parent.IsNull) and not MatchStr(Scope.NodeType, ['declConsts', 'declVars', 'declSection']) do
+    begin
+      if Scope.NodeType = 'declConst' then Exit(True);
+      Scope:= Scope.Parent;
+    end;
   end;
   var OtherNumber: string:= if MatchStr(Op, ['*', 'div', 'mod']) then '(?:[02-9]|1\d)' else '(?:0*[1-9]|\$0*[1-9a-f])';
-  Result:= TRegEx.IsMatch(Squeezed(TextOf(Scope, ASource)), '(?<![\w.])' + TRegEx.Escape(Left) + TRegEx.Escape(Op) + OtherNumber);
+  var Around: string:= Squeezed(TextOf(Scope, ASource));
+  Result:= TRegEx.IsMatch(Around, '(?<![\w.])' + TRegEx.Escape(Left) + TRegEx.Escape(Op) + OtherNumber);
+  if Result then Exit;
+  if (Op = '+') and (AOperation.Parent.NodeType = 'exprArgs') then Exit(TRegEx.IsMatch(Around, '(?<![\w.])' + TRegEx.Escape(Left) + TRegEx.Escape(Op) + '[a-z_(]'));
+  if (Op = '+') and TRegEx.IsMatch(Around, ':=' + TRegEx.Escape(Left) + '\+[a-z_(]') then
+    Exit(TRegEx.IsMatch(Around, ':=' + TRegEx.Escape(Left) + '\+0'));
+  if (Op = 'shr') and Left.StartsWith('(') and Left.Contains('and') then Exit(True);
+  if (Op = 'shl') or (Op = 'shr') then
+    Result:= TRegEx.IsMatch(Around, '[\w)\]]' + Op + '(?:0*[1-9]|\$0*[1-9a-f])');
+  if Result then Exit;
+  Result:= (Op = 'shr') and TRegEx.IsMatch(Slice(ASource, Integer(AOperation.EndByte), Integer(AOperation.EndByte) + MASK_AHEAD), '^\s*\)\s*and\s*\$', [roIgnoreCase]);
 end;
 
 function IsLengthProven(const ANode: TTSNode; const ASource: TBytes; const AName: string): Boolean;
@@ -632,15 +656,28 @@ begin
   if Routine.IsNull or (AName = '') then Exit(False);
   var Nm: string:= '\b' + TRegEx.Escape(AName) + '\b';
   Result:= TRegEx.IsMatch(Slice(ASource, Integer(Routine.StartByte), Integer(ANode.StartByte)),
-    '\b(SetLength|SetString)\s*\(\s*' + Nm + '|\bLength\s*\(\s*' + Nm + '\s*\)\s*[<>=]|' + Nm + '\s*(<>|=)\s*''''(?!'')|' + Nm + '\s*:=\s*(''[^'']|StringOfChar\b)',
+    '\b(SetLength|SetString)\s*\(\s*' + Nm + '|\bLength\s*\(\s*' + Nm + '\s*\)\s*[<>=]|' + Nm + '\s*(<>|=)\s*''''(?!'')|' + Nm + '\s*:=\s*((?:[^;''(]*\+\s*)?(?:''[^'']|#\$?\d|chr\s*\()|StringOfChar\b)',
     [roIgnoreCase]);
 end;
 
-{ The condition of an if / while around ACall, or of an earlier `if .. then Exit`, makes the same call. }
+{ The condition of an if / while around ACall, or of an earlier `if .. then Exit`, makes the same call or asks Exists / Contains
+  with the same arguments. }
 function IsTestedByCondition(const ACall: TTSNode; const ASource: TBytes): Boolean;
+var
+  Wanted: string;
+  Asked : TRegEx;
+
+  function Tests(const ACondition: TTSNode): Boolean;
+  begin
+    var Txt: string:= Squeezed(TextOf(ACondition, ASource));
+    Result:= Txt.Contains(Wanted) or Asked.IsMatch(Txt);
+  end;
+
 begin
   Result:= False;
-  var Wanted: string:= Squeezed(TextOf(ACall, ASource));
+  Wanted:= Squeezed(TextOf(ACall, ASource));
+  var ArgText: string:= Squeezed(TextOf(ACall.ChildByField('args'), ASource)).Trim(['(', ')']);
+  Asked:= TRegEx.Create(if ArgText = '' then '(?!)' else '(exists|contains)\w*\(' + TRegEx.Escape(ArgText) + '\)');
   var Cur: TTSNode:= ACall;
   while (not Cur.Parent.IsNull) and (Cur.NodeType <> NODE_DEF) do
   begin
@@ -648,16 +685,16 @@ begin
     if MatchStr(Up.NodeType, ['if', 'ifElse', 'while']) then
     begin
       var Cond: TTSNode:= Up.ChildByField('condition');
-      if (Cond.StartByte <> Cur.StartByte) and Squeezed(TextOf(Cond, ASource)).Contains(Wanted) then Exit(True);
+      if (Cond.StartByte <> Cur.StartByte) and Tests(Cond) then Exit(True);
     end
     else if (Up.NodeType = 'exprBinary') and (Up.ChildByField('lhs').StartByte <> Cur.StartByte)
-      and Squeezed(TextOf(Up.ChildByField('lhs'), ASource)).Contains(Wanted) then Exit(True)
+      and Tests(Up.ChildByField('lhs')) then Exit(True)
     else
       for var I: Integer:= 0 to Up.NamedChildCount - 1 do
       begin
         var Kid: TTSNode:= Up.NamedChild(I);
         if Kid.EndByte > Cur.StartByte then Break;
-        if (Kid.NodeType = 'if') and Squeezed(TextOf(Kid.ChildByField('condition'), ASource)).Contains(Wanted)
+        if (Kid.NodeType = 'if') and Tests(Kid.ChildByField('condition'))
           and TRegEx.IsMatch(TextOf(Kid, ASource), '\bthen\s+(begin\b.*)?\b(exit|continue|break|raise)\b', [roIgnoreCase, roSingleLine]) then Exit(True);  // dl:ok regex-created-in-loop@b91e -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
       end;
     Cur:= Up;
@@ -668,20 +705,22 @@ function IsDrainingLoop(const ADo: TTSNode; const ASource: TBytes): Boolean;
 const
   { a call that only reads, or that spins on a flag another thread changes, does no work }
   IDLE_CALL = '(?<![\w.])(?!(?:length|high|low|ord|chr|assigned|eof|eoln|pos|abs|odd|succ|pred|round|trunc|not|and|or|in|sametext|charinset|interlocked\w*|atomic\w*)\b)[\w.]+\s*\(';
+  { a method called without parentheses, told by the verb its name starts with: ReadStr, MoreResults, Reduce }
+  WORK_VERB = '\b(Read|Next|More|Pop|Move|Reduce|Process|Flush|Skip|Fetch|Wait|Check|Dispatch|Consume|Receive|Advance)([A-Z]\w*)?\b(?!\s*:=)';
   LOOK_AHEAD = 400;
 begin
   var Loop: TTSNode:= ADo.Parent;
   if Loop.IsNull or (Loop.NodeType <> 'while') then Exit(False);
-  if not TRegEx.IsMatch(TextOf(Loop.ChildByField('condition'), ASource), IDLE_CALL, [roIgnoreCase]) then Exit(False);
+  var Cond: string:= TextOf(Loop.ChildByField('condition'), ASource);
+  if not (TRegEx.IsMatch(Cond, IDLE_CALL, [roIgnoreCase]) or TRegEx.IsMatch(Cond, WORK_VERB)) then Exit(False);
   { `while Next(X) do ;` with the next line indented under it: the ';' cut the body off }
   var Next: TMatch:= TRegEx.Match(Slice(ASource, Integer(ADo.EndByte), Integer(ADo.EndByte) + LOOK_AHEAD), '^\s*(?:begin\s+end\s*)?;[^\r\n]*\r?\n(?:\s*\r?\n)*([ \t]*)\S', [roIgnoreCase]);
   Result:= not (Next.Success and (Next.Groups[1].Length > Integer(Loop.StartPoint.Column)));
 end;
 
 function IsEmptyByContract(const ADef: TTSNode; const ASource: TBytes): Boolean;
-const
-  LOOK_BACK = 400;
 begin
+  Result:= False;
   if InInterfaceClass(ADef, ASource) then Exit(True);
   var Method: string:= LeafOf(TextOf(ADef.ChildByField('header').ChildByField(FIELD_NAME), ASource));
   var Body: TTSNode:= ClassBodyOf(ADef, ASource);
@@ -697,19 +736,65 @@ begin
       Decls.Free;
     end;
   end;
-  { the line above the routine, or between its header and begin, is a comment of three words or more }
-  var Before: Integer:= Max(0, Integer(ADef.StartByte) - LOOK_BACK);
-  var Reason: string:= '((?<!/)//(?!/)|\{(?!\$)|\(\*(?!\$))[^\r\n]*?[A-Za-z]{2,}[^\r\n]+?\s[A-Za-z]{2,}[^\r\n]*?\s[A-Za-z]{2,}[^\r\n]*';
-  Result:= TRegEx.IsMatch(Slice(ASource, Before, Integer(ADef.StartByte)), Reason + '\r?\n[ \t]*$')
-    or TRegEx.IsMatch(TextOf(ADef, ASource), Reason + '\s*\bbegin\b', [roIgnoreCase]);
 end;
 
-{ LN_challengePassword = 'challengePassword': a table of names. PASSWORD = 'password' is a password. }
-function IsNameOfItself(const AValue: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+{ except FOpen := False; raise; end -- cleans up and passes the exception on. }
+function EndsInRaise(const AHandler: TTSNode; const ASource: TBytes): Boolean;
 begin
-  var Txt: string:= LowerCase(TRegEx.Replace(TextOf(AValue, ASource), '[^A-Za-z0-9]', ''));
-  var Nm: string:= LowerCase(TRegEx.Replace(AName, '[^A-Za-z0-9]', ''));
-  Result:= (Txt <> '') and Nm.EndsWith(Txt) and (Nm <> Txt);
+  Result:= False;
+  for var I: Integer:= AHandler.NamedChildCount - 1 downto 0 do
+    if AHandler.NamedChild(I).NodeType <> 'comment' then Exit(SameText(TextOf(AHandler.NamedChild(I), ASource).TrimRight([' ', ';', #9, #10, #13]), 'raise'));
+end;
+
+{ LN_challengePassword = 'challengePassword': a table of names. PASSWORD = 'password' is a password, unless the constant beside it
+  repeats its own name as well or the value is a compound ('DSProxyPassword'). X-Parse-Master-Key is an HTTP header,
+  REGSTR_VAL_.. a name in the registry. }
+function IsNameOfItself(const AValue: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+
+  function Bare(const AText: string): string;
+  begin
+    Result:= LowerCase(TRegEx.Replace(AText, '[^A-Za-z0-9]', ''));
+  end;
+
+  function NeighbourNamesItself: Boolean;
+  begin
+    Result:= False;
+    var Decl: TTSNode:= AValue;
+    while (not Decl.IsNull) and (Decl.NodeType <> 'declConst') do Decl:= Decl.Parent;
+    if Decl.IsNull then Exit;
+    var List: TTSNode:= Decl.Parent;
+    var Here: Integer:= -1;
+    var TextValue: TRegEx:= TRegEx.Create('=\s*(''[^'']+'')\s*;?\s*$');
+    for var I: Integer:= 0 to List.NamedChildCount - 1 do
+      if List.NamedChild(I).StartByte = Decl.StartByte then Here:= I;
+    for var Step: Integer in [-1, 1] do
+    begin
+      var J: Integer:= Here + Step;
+      while (J >= 0) and (J < List.NamedChildCount) and (List.NamedChild(J).NodeType = 'comment') do Inc(J, Step);
+      if (J < 0) or (J >= List.NamedChildCount) or (List.NamedChild(J).NodeType <> 'declConst') then Continue;
+      var Value: TMatch:= TextValue.Match(TextOf(List.NamedChild(J), ASource));
+      if Value.Success and Bare(TextOf(List.NamedChild(J).ChildByField(FIELD_NAME), ASource)).EndsWith(Bare(Value.Groups[1].Value)) then Exit(True);
+    end;
+  end;
+
+begin
+  var Raw: string:= TextOf(AValue, ASource);
+  if TRegEx.IsMatch(Raw, '^''X(-[A-Z][A-Za-z]*){2,}''$') or TRegEx.IsMatch(AName, '^REGSTR_(PATH|KEY|VAL|VALUE)_') then Exit(True);
+  var Txt: string:= Bare(Raw);
+  var Nm: string:= Bare(AName);
+  if (Txt = '') or not Nm.EndsWith(Txt) then Exit(False);
+  Result:= (Nm <> Txt) or TRegEx.IsMatch(Raw, '^''[A-Za-z]*[a-z][A-Z][A-Za-z]*''$') or NeighbourNamesItself;
+end;
+
+{ Every Length(X) of the loop bound AEnds is about a short string of this routine: 255 characters at most. }
+function BoundIsShortText(const ACounter: TTSNode; const ASource: TBytes; const AEnds: string): Boolean;
+begin
+  var Routine: TTSNode:= RoutineOf(ACounter);
+  if Routine.IsNull then Exit(False);
+  var Txt: string:= TextOf(Routine, ASource);
+  var Asked: TMatch:= TRegEx.Match(AEnds, '\bLength\s*\(\s*(\w+)\s*\)', [roIgnoreCase]);
+  Result:= Asked.Success and not TRegEx.IsMatch(AEnds, '\.\s*(Count|Size|Length|RecordCount)\b', [roIgnoreCase])
+    and TRegEx.IsMatch(Txt, '\b' + TRegEx.Escape(Asked.Groups[1].Value) + '\b[^:;()]*:\s*(ShortString\b|String\s*\[)', [roIgnoreCase]);
 end;
 
 function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@98ad -- REVIEWED 2026-12-25: a dispatch, one Exit per named shape
@@ -724,6 +809,8 @@ begin
   if AShape = 'drains' then Exit(IsDrainingLoop(ANode, ASource));
   if AShape = 'empty-by-contract' then Exit(IsEmptyByContract(ANode, ASource));
   if AShape = 'names-itself' then Exit(IsNameOfItself(ANode, ASource, AOther));
+  if AShape = 'ends-in-raise' then Exit(EndsInRaise(ANode, ASource));
+  if AShape = 'short-text' then Exit(BoundIsShortText(ANode, ASource, AOther));
   Result:= False;
 end;
 

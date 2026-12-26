@@ -288,7 +288,7 @@ uses
   , DRagLint.V169.Sonar4 { 1.69 SONAR-4: lint <config file> goes to the secret scan }
   , DRagLint.V200.SqlRules { 2.0: lint <file.sql> goes to the SQL text rules }
   , DRagLint.V210.SchemaRules { 2.1: and to the SQL query, procedure and table rules }
-  , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }
+  , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }  // dl:unit DRagLint.V280.FontFiles accepted -- the rule id belongs to the rule
   , DRagLint.V210.SecretFiles { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
@@ -322,6 +322,7 @@ function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: stri
   direction, and BuildProjectFileScope is defined some 3,000 lines below it. }
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>; forward;
 function UsedUnitLibraryDb(const AArgs: TArgs): string; forward;
+function DropUnreadableLibraryDb(var ALibDb: string; AQuiet: Boolean = False): Boolean; forward;
 { Forward: DoLint and DoLintAll both ask which .dproj owns the run for
   ifdef-undefined-symbol; it sits beside ManifestProjectFileForDb, far below. }
 function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string; forward;
@@ -2984,7 +2985,10 @@ begin
   end;
   { 2.4 META24: a notice made as a finding (rule-skipped-budget) leaves HERE, before the filter, the baseline, --fail-on and the count. }
   var NoticeFindings: TArray<TLintFinding>:= nil;
-  if not AArgs.NoticesInFindings then AFindings:= PartitionNotices(AFindings, NoticeFindings);
+  if not AArgs.NoticesInFindings then AFindings:= PartitionNotices(AFindings, NoticeFindings)
+  else if not (AArgs.AsJson or SameText(AArgs.Format, 'json')) then { the 2.3 shape: a line per file; --json gets its row below }
+    for var Late: TLintFinding in RuleSkipFindings do
+      if Late.RuleId = RULE_SKIPPED_BUDGET_ID then AFindings:= AFindings + [Late];
   MarkLspFindings(AFindings);
   { 2.2 LSPLINT guard 1: which edges this run read -- stderr for text / SARIF (stdout stays the report), a note row in JSON. }
   EdgeCensus:= TakeEdgeCensus(if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath);
@@ -4509,6 +4513,25 @@ begin
     end;
 end;
 
+/// <summary>The .scm query rules that ship OFF and stay OFF in this run: the report filter drops every finding of
+/// them, so their queries need not run (2.9 LINTSPEED29).</summary>
+/// <param name="AArgs">The run's arguments; a rule that --rule lists runs.</param>
+/// <param name="ACfg">The run's LoadLintConfig result; a rule that it enables runs.</param>
+/// <param name="AOffByDefault">TLinter.DefaultDisabledRuleIds.</param>
+/// <param name="AMarked">MarkedRuleIds of the files the run reports on; a rule that a review marker names runs, so the
+/// marker is judged as before.</param>
+/// <returns>The ids for TLinter.DisabledRuleIds.</returns>
+function QueryRulesLeftOff(const AArgs: TArgs; const ACfg: TLintConfig;
+  const AOffByDefault, AMarked: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  if MatchText('*', AMarked) then Exit;
+  var Listed: TArray<string>:= AArgs.Rule.Split([',']);
+  for var I: Integer:= 0 to High(Listed) do Listed[I]:= Trim(Listed[I]);
+  for var Id: string in AOffByDefault do
+    if not MatchText(Id, AMarked) and not MatchText(Id, Listed) and not ACfg.ShouldKeep(Id, {ADefaultDisabled=}True) then Result:= Result + [Id];
+end;
+
 { Prints one `rule-cache:` line under DRAGLINT_PROFILE -- how the guard proves
   that hits really happen and why a miss was a miss. }
 procedure RuleCacheTrace(const AMsg: string);
@@ -5372,7 +5395,7 @@ begin
   begin
     if SkipUnreadable(EffPath) then { 2.6 LOCKENABLE26: nothing to analyse; the wrapper exits 2 }
     begin
-      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
+      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end));
     end;
   end;
   { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
@@ -5382,7 +5405,7 @@ begin
     Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) + TV210SchemaRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath) + TSecretFileChecks.ScanConfigFile(EffPath),
       ExceptRuleId(LaneRulesOff, AArgs.Rule),
       procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
-        [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
+        [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
 
     The IDE lints an unsaved buffer by writing %TEMP%\drag-lint-live-<tick>.pas
@@ -5566,7 +5589,10 @@ begin
   begin
     Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
     Linter.OnlyRuleId:= NarrowRule; { D17: narrows execution, not only the report }
-    Linter.DisabledRuleIds:= LoadLintConfig(AArgs).ExplicitlyDisabledIds; { DISABLEFIX-167: so does --disable }
+    var QueryCfg: TLintConfig:= LoadLintConfig(AArgs);
+    { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
+    Linter.DisabledRuleIds:= QueryCfg.ExplicitlyDisabledIds
+      + QueryRulesLeftOff(AArgs, QueryCfg, Linter.DefaultDisabledRuleIds, MarkedRuleIds([EffPath]));
     try
       { Surface the deploy gap instead of silently running with no external rules:
         the exe loads <exe-dir>\rules by default (or --rules-dir). }
@@ -6351,7 +6377,9 @@ begin
           if WantsDue(Guard, NarrowRule, ['used-unit-not-resolvable']) then
           begin
             TraceLintChecker('used-unit-resolvable');
-            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, UsedUnitLibraryDb(AArgs), AArgs.ProjectPath) do
+            var UnitLibDb: string:= UsedUnitLibraryDb(AArgs);
+            DropUnreadableLibraryDb(UnitLibDb);
+            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, UnitLibDb, AArgs.ProjectPath) do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
                 Findings:= Findings + [F];
           end;
@@ -6532,6 +6560,7 @@ begin
     The guard asserts that NO output line names the snapshot, because a
     half-applied rewrite reads as correct in a spot check and quietly puts marks
     in the wrong file. }
+  if StandInLogical <> '' then RenameSkippedFile(EffPath, StandInLogical); { 2.8 }
   if StandInLogical <> '' then
     for var SiI: Integer := 0 to High(Findings) do
     begin
@@ -6570,7 +6599,7 @@ begin
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
     procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end,
+            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end,
     { Item 1b: the scanned set makes review-marker-unused and
       review-marker-malformed reachable from `lint` at all. Both were structurally
       impossible here -- this argument was nil -- so a file could carry a marker
@@ -7517,13 +7546,14 @@ end;
 /// without a library -- the same degrade lint-project always had.</summary>
 /// <param name="ALibDb">In: the library DB path ('' = none). Out: unchanged when
 /// readable, absent or ''; '' when the file exists but will not open.</param>
+/// <param name="AQuiet">True = no line, for a run that has written it before.</param>
 /// <returns>True when the library was dropped; one line
 /// `warning: library DB &lt;path&gt; unreadable (&lt;sqlite message&gt;) -- continuing
 /// without it` has then gone to stderr.</returns>
 /// <remarks>Shared by DoLintAll and DoLintProject so both verbs say the same words.
 /// A stale-schema library is NOT dropped here: OpenLibraryStoreIfCurrent owns that
 /// case and its own warning. The probe opens read-only and releases at once.</remarks>
-function DropUnreadableLibraryDb(var ALibDb: string): Boolean;
+function DropUnreadableLibraryDb(var ALibDb: string; AQuiet: Boolean): Boolean;
 begin
   Result:= False;
   if (ALibDb = '') or (not TFile.Exists(ALibDb)) then Exit;
@@ -7533,7 +7563,8 @@ begin
   except
     on E: Exception do
     begin
-      Writeln(ErrOutput, Format('warning: library DB %s unreadable (%s) -- continuing without it', [ALibDb, E.Message]));
+      if not AQuiet then
+        Writeln(ErrOutput, Format('warning: library DB %s unreadable (%s) -- continuing without it', [ALibDb, E.Message]));
       ALibDb:= '';
       Result:= True;
     end;
@@ -8070,7 +8101,7 @@ begin
   { One listed v151 id narrows the dispatch to it. Several run in ONE pass with '' (2.9 LINTSPEED29; before, up to ten ids
     took a pass each, and more than ten ran every v151 rule): the keep answer of the context is what narrows them, and the
     dispatcher does not call a lane that has none of them. The report keeps the listed ids only (RuleList). }
-  var V151Nr: string:= LintSubRule(Nr, V151Ids);
+  var V151Nr: string:= if NamesNotice(Nr) then '' else LintSubRule(Nr, V151Ids);
   if not AArgs.NoPreprocess then InstallLintIncludeContexts(Store, FilePaths, AArgs.ProjectPath);
   { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop.
     2.1 N26: the marker scan reads and lower-cases EVERY file of the run (about 14 s on a 600-unit
@@ -8091,7 +8122,8 @@ begin
   Prof.Phase(Format('per-file scan (%d files)', [Length(FilePaths)]));
   Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
   Linter.OnlyRuleId:= Nr;
-  Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds; { DISABLEFIX-167: --disable narrows execution too }
+  { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
+  Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds + QueryRulesLeftOff(AArgs, Cfg, Linter.DefaultDisabledRuleIds, RunMarked);
   Linter.ManyFiles:= Nr = ''; { 2.0 LINTSPEED: merged .scm queries; a run narrowed to a few rules has nothing to merge }
   { exception-class-unit stage 1. Empty unless the lint config carries an
     "exceptions" block with a "unit" key; empty means the harvest never runs. }
@@ -8587,7 +8619,7 @@ begin
       conflating them is what would put an expensive rule back behind an opt-in
       nobody sets. }
     var OptIn: TArray<string>:= nil;
-    if Cfg.ShouldKeep('global-only-uses-edge', False) then
+    if Cfg.ShouldKeep('global-only-uses-edge', True) then
       OptIn:= OptIn + ['global-only-uses-edge'];
     if Cfg.ShouldKeep('uses-global-census', False) then
       OptIn:= OptIn + ['uses-global-census'];
@@ -9140,7 +9172,8 @@ begin
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
         + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
-        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix; { 1.71 DOCFIX }
+        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix { 1.71 DOCFIX }
+        + RuleTimeSummarySuffix; { 2.8 }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).
@@ -9269,9 +9302,8 @@ begin
   { 1.52 BUDGET (D9): the rules the per-rule time budget skipped, once per run (each file also got a rule-skipped-budget note) }
   { v169 DFMFLAKY: a machine-readable run gets the line on stderr -- with --rule the per-file note is narrowed
     away too, and a budget skip then dropped findings without a trace (M2022: 568 or 756 on one index) }
-  if RuleBudgetSummaryLine <> '' then
-    if IsMachineReadableOutput(AArgs) then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine)
-    else EmitNoteLine(AArgs, 'lint-all: ' + RuleBudgetSummaryLine);
+  { 2.8: always on stderr; stdout has the summary line, which says "incomplete" }
+  if RuleBudgetSummaryLine <> '' then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine);
   { v162 Q2RULES (G-52): estimated repair time, once per text run; an estimate, labelled as one }
   if RepairSurv <> nil then
   begin
@@ -9366,7 +9398,7 @@ begin
       the rule would silently report nothing, which is precisely the divergence
       the sibling-resolver comment above exists to prevent. }
     var OptIn2: TArray<string>:= nil;
-    if LoadLintConfig(AArgs).ShouldKeep('global-only-uses-edge', False) then
+    if LoadLintConfig(AArgs).ShouldKeep('global-only-uses-edge', True) then
       OptIn2:= OptIn2 + ['global-only-uses-edge'];
     if LoadLintConfig(AArgs).ShouldKeep('uses-global-census', False) then
       OptIn2:= OptIn2 + ['uses-global-census'];
@@ -9489,6 +9521,7 @@ begin
       begin LibDbPath2 := AArgs.DbPaths[DbI]; Break; end;
     if (LibDbPath2 = '') and (Length(AArgs.DbPaths) > 1) then LibDbPath2 := AArgs.DbPaths[High(AArgs.DbPaths)];
     if LibDbPath2 = '' then LibDbPath2 := UsedUnitLibraryDb(AArgs);
+    DropUnreadableLibraryDb(LibDbPath2, {AQuiet=}True); // the run has named it already
     if LibDbPath2 = '' then
       EmitStatusLine(AArgs, 'NOTE: used-unit-not-resolvable: not judged, no library index -- pass --library-db <lib.sqlite>');
     Findings := Findings + DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(Store, LibDbPath2, AArgs.ProjectPath);
@@ -9519,7 +9552,7 @@ begin
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
     procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end,
+            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end,
     Store { ADF Task 8: enables the store-backed doc-drift --fix path }
   );
 end; // function

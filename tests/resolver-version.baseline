@@ -873,7 +873,8 @@
 #   2026-12-24 2.5.0 -> 2.6.0 (INT26, ONE bump, rides the 2.6.0 extractor re-parse): ATASSIGN26, ADDREDGE26, overload pick by type, PURITYFILEAGE26, PURITYCACHE26, EFFFREE26.
 # superseded: 2.6.0|592fc81cba9c0475caa1f44d6cc8ab1057127c439558186905f0b40ecf86fbfb
 #   2026-12-25 2.6.0 -> 2.7.0 (INT27, ONE bump, rides the 2.7.0 extractor re-parse): EXTR27 (fields of a generic record or class at the place that uses them, WITH over an alias of a record, effect-free verdicts: own memory, Inc and SetLength of a local, calls through array elements, absolute locals).
-2.8.0|2c868968c1c035e4a5136abefba301ef9b54f5229d187c9fb6bb6c77c8d94aba
+# 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
+2.8.0|66ea6701a2115e81a391f2d0d2da2c5df7fdaa057e777c5f04e881d43f1f7e81
 # superseded: 2.4.0|ccae252de1e786ccf3f03eb85caf77114c502a3857e1304aa45cee1fb40eed7c
 #   2026-12-23 2.4.0 -> 2.5.0 (INT25, ONE bump, rides the 2.5.0 extractor re-parse): ANCESTORFIELD25, ATTRALIAS25, PROCVALUEEDGE25, X6PARENLESS25, ACCEPTFOLLOW25, PURITYRECV25, PURITYNESTED25, PURITYRAISE25, PURITYMEMO25, FPFIX25-6.
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.

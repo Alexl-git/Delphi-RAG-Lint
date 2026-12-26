@@ -16,10 +16,10 @@
 ; statements between cannot come from a stray ';' -- it is always written on
 ; purpose -- and `repeat until not Drain(False)` puts the work IN the condition:
 ; each pass calls Drain, the loop ends when it has nothing left. That is a
-; draining loop, not a spin. A condition with no call (`repeat until GDone`)
+; draining loop, not a spin. 2.8: ReadChar, GetData, NextItem without parentheses is told by its verb. A condition with no call (`repeat until GDone`)
 ; reads state nothing in the loop changes: a real busy-wait, still reported.
 ; "A call" is an identifier followed directly by '(' -- a parameterless call
 ; written without parentheses keeps the finding (missed exemption, never a
 ; hidden spin).
 ((repeat (kRepeat) @warn . (kUntil) . (_) @cond)
- (#not-match? @cond "[A-Za-z0-9_]\\("))
+ (#not-match? @cond "[A-Za-z0-9_]\\(|\\b(Read|Next|More|Pop|Move|Reduce|Process|Flush|Skip|Fetch|Wait|Check|Dispatch|Consume|Receive|Advance|Get)([A-Z][A-Za-z0-9_]*)?\\b"))

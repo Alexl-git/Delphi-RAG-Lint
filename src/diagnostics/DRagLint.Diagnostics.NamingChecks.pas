@@ -800,6 +800,7 @@ var
   { const-casing: the family prefixes seen so far. The value is the one constant
     that carries the prefix, or '' once a second, different one does. }
   GeneratedUnit: Integer;  { -1 = not asked yet; see IsGeneratedUnit }
+  CRoutines: Integer;      { -1 = not asked yet; see DeclaresCRoutines }
   ConstFamilies: TDictionary<string, string>;
   { const-casing: family prefix of a reported constant, by its Findings index. }
   ConstFamilyOf: TDictionary<Integer, string>;
@@ -931,8 +932,6 @@ var
   begin
     Result:= AName.Contains('_');
     if not Result then Exit;
-    { 2.8 PREC28-B: jpeg_source_mgr, dtls1_timeout_st: a C header writes its types like that }
-    if CharInSet(AName[1], ['a'..'z']) and (LowerCase(AName) = AName) then Exit;
     for Ch in AName do
       if CharInSet(Ch, ['a'..'z']) then Exit(False);
   end;
@@ -997,11 +996,21 @@ var
     Result:= ExternalSyms.Contains(LowerCase(AName));
   end;
 
+  { 2.8 PREC28-B: the unit declares routines with a C calling convention or imports them. Read without the comments. }
+  function DeclaresCRoutines: Boolean;
+  begin
+    if CRoutines < 0 then
+      CRoutines:= Ord(TRegEx.IsMatch(TRegEx.Replace(TEncoding.ANSI.GetString(Src), '\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]*', ' ', [roSingleLine]),
+        ';\s*(cdecl|stdcall|external)\b', [roIgnoreCase]));
+    Result:= CRoutines = 1;
+  end;
+
   { 2.8 PREC28-B: the type mirrors one of a C header: EXTERNALSYM says so, the C way to write it does (_SecBuffer,
     tagPOINT, LPWSABUF), or the unit gives it the Delphi name in a second line (TWSAData = WSAData;). }
   function IsHeaderType(const AName: string): Boolean;
   begin
     Result:= TRegEx.IsMatch(AName, '^(_+[A-Za-z]|_*tag[A-Z]|LP[A-Z0-9]{2,}$)') or IsExternalSym(AName)
+      or (TRegEx.IsMatch(AName, '^[a-z][a-z0-9]*_[a-z0-9_]+$') and DeclaresCRoutines) { jpeg_source_mgr, dtls1_timeout_st }
       or TRegEx.IsMatch(TEncoding.ANSI.GetString(Src), '\b' + ANaming.ClassPrefix + '\w+\s*=\s*(type\s+)?' + TRegEx.Escape(AName) + '\s*;', [roIgnoreCase]);
   end;
 
@@ -1511,7 +1520,7 @@ var
                 record type misnames the construct in the message.
                 StartsWithPrefix is used (not HasPrefix) so that form-style
                 names such as TfrmAssignGroups pass the T-prefix check. }
-              if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(WithoutUnderscores(TypeName), ANaming.ClassPrefix))
+              if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(WithoutUnderscores(TypeName), ANaming.ClassPrefix))  // dl:ok boolean-expression-complexity@db45 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
                 and (not IsApiStyleTypeName(TypeName))
                 and (not EndsText('Attribute', TypeName)) and (not IsGeneratedUnit)
                 and (not (TypeNodeIsRecord(TypeNode) and IsHeaderType(TypeName))) { a C header has no classes }
@@ -1530,11 +1539,11 @@ var
           end
           else if TypeNodeIsEnum(TypeNode) then
           begin
-            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header }
+            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header }  // dl:ok boolean-expression-complexity@0d6e -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
               and (not IsHeaderType(TypeName)) and (not IsGeneratedUnit) then
               EmitAt(NameNode, 'type-name-prefix', TypePrefixFindingMessage('Enumeration', TypeName, ANaming.ClassPrefix));
           end
-          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not PointerHasPrefix(TypeName, ANaming.PointerPrefix)))
+          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not PointerHasPrefix(TypeName, ANaming.PointerPrefix)))  // dl:ok boolean-expression-complexity@1b8b -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
             and not (IsPointerNamedAfterTarget(TypeName, TypeNode) or IsHeaderType(TypeName) or IsGeneratedUnit) then EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Pointer type', TypeName, ANaming.PointerPrefix));
         end;
@@ -1907,7 +1916,7 @@ var
             { 2.8: a word or field name in capitals (FIELDNAME, FTRID) starts with an F, it wears no prefix; and the p of
               pBuff: Pointer / pItem: PItem says pointer, not parameter. }
             if (Length(VarName) >= MIN_CAPS_WORD) and (VarName = UpperCase(VarName)) then HasFieldPfx:= False;
-            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|(?i:pointer)$)') then HasParamPfx:= False;
+            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|(?i:pointer)$)') then HasParamPfx:= False;  // dl:ok regex-created-in-loop@7dda -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a
               casing violation, so one declaration never draws two findings for
@@ -1951,6 +1960,7 @@ begin
   Decls   := TList<TLintFinding>.Create;
   ExternalSyms:= nil;
   GeneratedUnit:= -1;
+  CRoutines:= -1;
   ConstFamilies:= TDictionary<string, string>.Create;
   ConstFamilyOf:= TDictionary<Integer, string>.Create;
   InExplicitSection         := False; { root and class-body level = implicit-first section }

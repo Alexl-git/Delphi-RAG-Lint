@@ -1194,6 +1194,7 @@ uses
   DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
   System.Math,
   System.Generics.Defaults,
+  DRagLint.Lint.InReach,
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
@@ -3381,8 +3382,8 @@ begin
         Open.Push(if Before = twWide then twNarrow else if Before = twNarrow then twWide else twAny);
         Continue;
       end;
-      var Width: TWidth:= if TRegEx.IsMatch(M.Groups[2].Value, WIDE_NAME, [roIgnoreCase]) then twWide
-        else if TRegEx.IsMatch(M.Groups[2].Value, NARROW_NAME, [roIgnoreCase]) then twNarrow else twAny;
+      var Width: TWidth:= if TRegEx.IsMatch(M.Groups[2].Value, WIDE_NAME, [roIgnoreCase]) then twWide  // dl:ok regex-created-in-loop@aa31 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        else if TRegEx.IsMatch(M.Groups[2].Value, NARROW_NAME, [roIgnoreCase]) then twNarrow else twAny;  // dl:ok regex-created-in-loop@15b9 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
       if (Word = 'IFNDEF') and (Width <> twAny) then Width:= if Width = twWide then twNarrow else twWide;
       Open.Push(Width);
     end;
@@ -3410,13 +3411,30 @@ var
   ScopeEnd: TObjectList<TDictionary<string,Int64>>;  { parallel: an inline var's statement end byte; empty for a routine }
   Reader  : TExprTypeReader;  { 1.45 la: F1 types of dotted / call operands; nil without a store (OperandType) }
   Origin  : TTextOrigin;      { FPFIX26-6: where the sides of a string comparison come from }
+  Unseen  : TDictionary<string, TTypeCategory>; { 2.8: lower-cased type text -> its category in this file }
+
+  { The types of the project that a type text T can mean: the name after the last dot, without its type arguments. }
+  function TypesNamed(const T: string): TArray<TSymbol>;
+  begin
+    Result:= nil;
+    var Leaf: string:= T.Split(['<'])[0].Trim;
+    Leaf:= Leaf.Substring(Leaf.LastIndexOf('.') + 1);
+    for var S: TSymbol in AStore.FindSymbolsByExactName(Leaf) do
+      if S.Kind in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Result:= Result + [S];
+  end;
 
   { v11 (M1): the store's resolved category for a declared type text, or
     tcUnknown when there is no store / it can't resolve (caller then falls back
     to the name heuristic). }
   function CatOf(const T: string): TTypeCategory;
   begin
-    Result:= if AStore <> nil then AStore.ResolveTypeCategory(T, AFileId) else tcUnknown;
+    if AStore = nil then Exit(tcUnknown);
+    if Unseen.TryGetValue(LowerCase(T), Result) then Exit;
+    Result:= AStore.ResolveTypeCategory(T, AFileId);
+    { 2.8: a type of the project that this file cannot see says nothing about T }
+    var Named: TArray<TSymbol>:= if Result <> tcUnknown then TypesNamed(T) else nil;
+    if (Named <> nil) and (InReach(AStore, AFileId, Named) = nil) then Result:= tcUnknown;
+    Unseen.Add(LowerCase(T), Result);
   end;
 
   function NodeStr(const N: TTSNode): string;
@@ -3985,6 +4003,24 @@ var
     Result:= True;
   end;
 
+  { 2.8: a value that says 'none' (NullDate, NoValue, InvalidNumber): it is stored and compared, never computed. -1 is one
+    where the routine declares AOther as a date or gives it that value itself; Slope = -1 compares a computed number. }
+  function OperandIsMarkValue(const N, AOther: TTSNode): Boolean;
+  begin
+    if N.IsNull or AOther.IsNull then Exit(False);
+    var Txt: string:= Trim(NodeStr(N));
+    if Txt = '-1' then
+    begin
+      var Proc: TTSNode:= N;
+      while (not Proc.IsNull) and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+      if Proc.IsNull then Exit(False);
+      var Name: string:= Trim(NodeStr(AOther));
+      var Dated: string:= if SameText(Name, 'Result') then '\)\s*' else '\b' + TRegEx.Escape(Name) + '\b[\w\s,]*';
+      Exit(TRegEx.IsMatch(NodeStr(Proc), Dated + ':\s*(?:TDateTime|TDate|TTime)\b|\b' + TRegEx.Escape(Name) + '\s*:=\s*-1\b', [roIgnoreCase]));
+    end;
+    Result:= TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:Null|No|None|Empty|Invalid|Undefined|Unassigned)(?:Date|Time|DateTime|Value|Number|Double|Float|Real|Currency)?$');
+  end;
+
   { 2.5 FPFIX25-1: a float = / <> whose exactness is the point, three shapes:
     (a) the routine IS the equality primitive: `Result:= A = B` where A and B are both parameters of the
         enclosing routine (AP_FP_Eq, C_Equal) -- its callers are where tolerance belongs. 2.6 FPFIX26-2: the old
@@ -4338,6 +4374,7 @@ var
         if (OperandIsFloat(L) or OperandIsFloat(R))
            and not (OperandIsStringLiteral(L) or OperandIsStringLiteral(R))
            and not (OperandIsZeroLiteral(L) or OperandIsZeroLiteral(R))
+           and not (OperandIsMarkValue(L, R) or OperandIsMarkValue(R, L))
            and not FloatEqIsExactByDesign(N, L, R) then
         begin
           P:= N.StartPoint;
@@ -4452,7 +4489,7 @@ var
           if (not Args.IsNull) and (Args.NamedChildCount >= 1) then
           begin
             A0:= Args.NamedChild(0);
-            if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))
+            if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))  // dl:ok boolean-expression-complexity@24a7 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
                and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) and not UnderGuard(N, NodeStr(A0)) then
             begin
               P:= Entity.StartPoint;
@@ -4640,9 +4677,10 @@ var
         var ClsName: string:= Trim(NodeStr(Lhs));
         var ClsSym : TSymbol; var Found: Boolean:= False;
         { 2.8: the name must settle the class. Two types of one name (TEnumerator nested in many classes, IUnknown as interface
-          and as a class of Winapi.Ole2) are no proof, nor is a class nested in a class of another file. }
+          and as a class of Winapi.Ole2) are no proof, nor is a class nested in a class of another file. A type this file cannot
+          see does not count. }
         var Named: Integer:= 0;
-        for var Sy in AStore.FindSymbolsByExactName(ClsName) do
+        for var Sy in InReach(AStore, AFileId, AStore.FindSymbolsByExactName(ClsName)) do
           if Sy.Kind in [skClass, skInterface, skRecord] then
           begin
             Inc(Named);
@@ -4919,6 +4957,7 @@ begin
   Src:= PF.Src;
   Reader:= nil;
   Origin:= nil;
+  Unseen:= TDictionary<string, TTypeCategory>.Create;
   FillChar(Reported, SizeOf(Reported), 0);
   if Assigned(AKeep) then { 2.9 LINTSPEED29: a rule the run does not report counts as full, so its branch pays for nothing more }
     for var R: TTaRule:= Low(TTaRule) to High(TTaRule) do
@@ -4949,6 +4988,7 @@ begin
     for var Ml in EnumMems.Values do Ml.Free;
     EnumMems.Free;
     Origin.Free;
+    Unseen.Free;
     Reader.Free;
     ScopeEnd.Free;
     Scopes.Free;
@@ -6825,8 +6865,8 @@ var
     Result:= TEncoding.UTF8.GetString(B);
   end;
 
-  { Every member name of AClassName and of its whole ancestry, across the project
-    store and then the library store. nil when no class of that name exists in
+  { Every member name of AClassName and of its whole ancestry, from the project
+    store or else from the library store. nil when no class of that name exists in
     either -- which is silencer 1, and the reason this returns nil rather than an
     empty list. Memoized: lint-all visits thousands of with statements. }
   function SurfaceOf(const AClassName: string): TStringList;
@@ -6849,10 +6889,12 @@ var
       end;
     end;
 
-    procedure Harvest(const S: ISymbolStore; const AName: string; ADepth: Integer);
+    procedure Harvest(const S: ISymbolStore; const AName: string; ADepth: Integer; AInReach: Boolean = False);
     begin
       if (S = nil) or (ADepth > 8) or (Trim(AName) = '') then Exit;
-      for var Sy: TSymbol in S.FindSymbolsByExactName(AName) do
+      var Named: TArray<TSymbol>:= S.FindSymbolsByExactName(AName);
+      if AInReach then Named:= InReach(S, AFileId, Named);
+      for var Sy: TSymbol in Named do
       begin
         if Sy.Kind <> skClass then Continue;
         Found:= True;
@@ -6878,8 +6920,11 @@ var
     L:= TStringList.Create;
     L.CaseSensitive:= False;
     Found:= False;
-    Harvest(AStore   , Trim(AClassName), 0);
-    Harvest(ALibStore, Trim(AClassName), 0);
+    { 2.8: the class of the project that this file sees; the library's classes of the name only without one. An old copy of
+      the class in the library, with another ancestor, added members that the class does not have. }
+    Harvest(AStore, Trim(AClassName), 0, {AInReach=}True);
+    if not Found then Harvest(ALibStore, Trim(AClassName), 0);
+    if not Found then Harvest(AStore, Trim(AClassName), 0);
     if not Found then
     begin
       L.Free;
@@ -9435,6 +9480,29 @@ var
     a UNC share. 'C:\Temp\log.txt' and '\\server\share' qualify; 'C:' and 'C:\'
     do not -- they name a device, and the thing that breaks on another machine
     is the PLACE. Drives the severity split in Report. }
+  { 2.8: a literal that reaches no file operation is judged by its text and its place. The prefix \\?\ of long names with nothing
+    behind it, a text that starts with // (XPath, a comment that is written) and a bare drive root (the dummy of SHGetFileInfo)
+    name no place; a bare root that is the default of a ReadString is where the program looks when nothing is set. }
+  function NamesOwnPlace(const ALiteral: TTSNode): Boolean;
+  const
+    BARE_ROOT = 3; { C:\ }
+  begin
+    var Text: string:= UnquoteLiteral(NodeStr(ALiteral));
+    if (Length(Text) = BARE_ROOT) and (Text[2] = ':') then
+    begin
+      var Args: TTSNode:= ALiteral.Parent;
+      Exit((Args.NodeType = 'exprArgs') and EndsText('ReadString', Trim(NodeStr(Args.Parent.ChildByField('entity')))));
+    end;
+    Result:= not (Text.StartsWith('//') or MatchText(Text, ['\\?\', '\\?\UNC\']));
+  end;
+
+  { SHGetFileInfo with SHGFI_USEFILEATTRIBUTES reads no file: the path is a dummy that carries an extension. }
+  function AsksByExtension(const ALiteral: TTSNode): Boolean;
+  begin
+    var Args: TTSNode:= ALiteral.Parent;
+    Result:= (Args.NodeType = 'exprArgs') and ContainsText(NodeStr(Args), 'SHGFI_USEFILEATTRIBUTES');
+  end;
+
   function IsCompleteAbsolute(const AText: string): Boolean;
   begin
     Result:= False;
@@ -10132,7 +10200,8 @@ var
       may be several statements later, and the sink-anchored pass is what
       populates Seen. Reporting here would race that and duplicate every
       literal the warning tier is about to claim. }
-    if (N.NodeType = 'literalString') and (IsPathPortion(UnquoteLiteral(NodeStr(N)))) then Orphans.Add(N);
+    if (N.NodeType = 'literalString') and (IsPathPortion(UnquoteLiteral(NodeStr(N))))
+      and NamesOwnPlace(N) and not AsksByExtension(N) then Orphans.Add(N);
 
     if N.NodeType = 'exprCall' then
     begin
@@ -10730,6 +10799,24 @@ var
     Result:= AHandled.IndexOf(LowerCase(Trim(NodeStr(Args.NamedChild(0))))) >= 0;
   end;
 
+  { 2.8 PREC28-B: True when a property at or below N reads the field AField: `property Error: string read FError`. }
+  function PropertyReads(const N: TTSNode; const AField: string): Boolean;
+  begin
+    if N.NodeType = 'declProp' then Exit(SameText(Trim(NodeStr(N.ChildByField('getter'))), AField));
+    Result:= False;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if PropertyReads(N.NamedChild(I), AField) then Exit(True);
+  end;
+
+  { 2.8 PREC28-B: FError := E.Message where a property hands FError out: the owner of the object reads what went wrong.
+    A field without such a property says nothing to anybody outside (ruling R22). }
+  function KeptForProperty(const AAssignment, ALhs: TTSNode): Boolean;
+  begin
+    Result:= (not ALhs.IsNull) and (ALhs.NodeType = 'identifier')
+      and TRegEx.IsMatch(NodeStr(AAssignment.ChildByField('rhs')), '\.\s*Message\b', [roIgnoreCase])
+      and PropertyReads(PF.Tree.RootNode, Trim(NodeStr(ALhs)));
+  end;
+
   function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@ce0c -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I  : Integer;
@@ -10763,8 +10850,7 @@ var
       { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form. One bare word, 'error', or '' tells nothing }
       if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^([\w.]+\.)?(Caption|SimpleText)$', [roIgnoreCase])
         and not TRegEx.IsMatch(Trim(NodeStr(N.ChildByField('rhs'))), '^''\S*''$') then Exit(True);
-      { 2.8 PREC28-B: FErrorMessage := E.Message keeps the text in a field of the object }
-      if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^F[A-Z]\w*$') and LowerCase(NodeStr(N)).Contains('.message') then Exit(True);
+      if KeptForProperty(N, Lhs) then Exit(True);
     end;
     if (N.NodeType = 'identifier') or (N.NodeType = 'exprCall') or (N.NodeType = 'exprDot') then
     begin
@@ -11286,7 +11372,7 @@ var
             { 2.1 N10: `on E: X do;` runs no code -- it keeps CommentsOnly, so a documented one
               is the owner-ruled deliberate swallow below (ORM3 uDIContainerConfig.pas:429). }
             { 2.8 PREC28-B: EAbort is the silent exception, on EAbort do; keeps it silent }
-            else if TRegEx.IsMatch(NodeStr(C), '^\s*on\s+(\w+\s*:\s*)?(System\.SysUtils\.)?EAbort\s+do\b', [roIgnoreCase]) then Handled:= True
+            else if TRegEx.IsMatch(NodeStr(C), '^\s*on\s+(\w+\s*:\s*)?(System\.SysUtils\.)?EAbort\s+do\b', [roIgnoreCase]) then Handled:= True  // dl:ok regex-created-in-loop@3d62 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
             else if not IsEmptyOnHandler(C, Documented) then
             begin
               CommentsOnly:= False;
@@ -12102,10 +12188,10 @@ var
         ReleasedInFinally:= TDictionary<string, Boolean> .Create;
         try
           WalkBody(Body, False);
-          { 2.8: Lock / BeginRead / TryEnter of a wrapper class only acquires; its partner method releases }
+          { 2.8: Lock / BeginRead / TryEnter, or the constructor of a guard class, only acquires; its partner method releases }
           { the verb is a word of the name: neither the noun of ReleaseLocks nor the end of UpdateBlock }
           if TRegEx.IsMatch(NodeStr(N.ChildByField('header')),
-               '^[^(:;]*\b(?:\w*(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update)?)(?![a-z])\w*|(?i:lock|enter|acquire|beginread|beginwrite))\s*[(:;]')
+               '^(?:\s*(?i:constructor)\b|[^(:;]*\b(?:\w*(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update)?)(?![a-z])\w*|(?i:lock|enter|acquire|beginread|beginwrite))\s*[(:;])')
              and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]) then Acquired.Clear;
           for Pair in Acquired do
             if not ReleasedInFinally.ContainsKey(Pair.Key) then

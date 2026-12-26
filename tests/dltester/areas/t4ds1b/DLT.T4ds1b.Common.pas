@@ -90,6 +90,7 @@ implementation
 
 uses
   Winapi.Windows,
+  Winapi.TlHelp32,
   System.Generics.Collections,
   System.Diagnostics,
   System.RegularExpressions,
@@ -122,6 +123,27 @@ begin
     until not FindNextFileW(H, Fd);
   finally
     Winapi.Windows.FindClose(H);
+  end;
+end;
+
+{ Is process pPid a child of this tester? Another shard runs the same engine image at the same time; its pipe is not ours. }
+function IsOwnChild(pPid: DWORD): Boolean;
+begin
+  Result:= False;
+  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if Snap = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    var E: TProcessEntry32;
+    E.dwSize:= SizeOf(E);
+    var More: Boolean:= Process32First(Snap, E);
+    while More and not Result do
+    begin
+      Result:= (E.th32ProcessID = pPid) and (E.th32ParentProcessID = GetCurrentProcessId);
+      More:= Process32Next(Snap, E);
+    end;
+  finally
+    CloseHandle(Snap);
   end;
 end;
 
@@ -238,7 +260,7 @@ begin
         for var N: string in BeatPipes do
         begin
           var M: TMatch:= Rx.Match(N);
-          if M.Success and (not TArray.Contains<string>(Before, N)) and SameText(ImageOf(StrToIntDef(M.Groups[1].Value, 0)), Exe) then
+          if M.Success and (not TArray.Contains<string>(Before, N)) and SameText(ImageOf(StrToIntDef(M.Groups[1].Value, 0)), Exe) and IsOwnChild(StrToIntDef(M.Groups[1].Value, 0)) then
           begin
             Leaf:= N;
             Result.PipeSeen:= True;
