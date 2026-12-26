@@ -3,6 +3,13 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.9.0 -- unreleased
+
+### Fixed
+- `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
+- Class and record helpers: the helper that is active at the place comes before the members of the type itself, also for `X.M`. The `overload` routines of a type and of its helper are one set, and the arguments choose. A number, a text or a Boolean is never passed to a pointer such as `PByte` or `PInteger`. Where two helpers of the same type are in reach nothing is bound.
+- Effects of a routine: a function that keeps its answers in a dictionary of its own object, and its callers, are "not proven" and no longer "writes its own fields". `TFile.ReadAllText`, `TFile.OpenRead` and a stream opened with `fmOpenRead` are no longer "writes global state".
+
 ## v2.8.0 -- 2026-12-25
 
 ### IDE plugin and DL Console

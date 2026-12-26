@@ -1390,7 +1390,10 @@ uses
   DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas',
   DLT.V280purity28.Sources in 'areas\v280purity28\DLT.V280purity28.Sources.pas',
   DLT.V280purity28.Hostile in 'areas\v280purity28\DLT.V280purity28.Hostile.pas',
-  DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas';
+  DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas',
+  DLT.V290resolve29.WithCompiler in 'areas\v290resolve29\DLT.V290resolve29.WithCompiler.pas',
+  DLT.V290resolve29.Memo in 'areas\v290resolve29\DLT.V290resolve29.Memo.pas',
+  DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas';
 
 const
   EXIT_FAILED = 1;

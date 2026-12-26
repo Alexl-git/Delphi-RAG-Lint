@@ -140,6 +140,9 @@ type
     Head    : string;
     /// <summary>Member names applied after the head, in source order.</summary>
     Steps   : TArray<string>;
+    /// <summary>2.9 RESOLVE29: the whole expression as written, comments and spaces dropped: typed as a receiver of
+    /// that text when the shape alone types nothing (a call, a dereference, a member of either).</summary>
+    Text    : string;
     /// <summary>0 untyped, 1 typing in progress, 2 typed.</summary>
     State   : Integer;
     /// <summary>The target's class/record/interface symbol id, 0 when unknown.</summary>
@@ -828,6 +831,8 @@ type
     FDprLoaded: Boolean;
     { D01: the project's helper rows per lower-cased library type name (type_helpers by name). }
     FLibTypeHelpers: TDictionary<string, TArray<THelperEdge>>;
+    { 2.9 RESOLVE29: the helper rows per project type id, asked at every level of a member lookup. }
+    FTypeHelpers: TDictionary<Int64, TArray<THelperEdge>>;
     { 1.52 EXTR (RES found): with NO library store, the stored library binding of the refs of ONE
       file (ref id -> stored row), loaded on that file's first rung-5 miss; FKeptFileId names it. }
     FKeptRefs  : TDictionary<Int64, TReference>;
@@ -4186,44 +4191,77 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsImplementedInterface(AOwnerId: Int64; const AAncestor: TTypeAncestor): Boolean;
-    /// <summary>What ATypeId declares under AName, nearest declaring level first.</summary>
-    /// <param name="ATypeId">A with target's type.</param>
+    /// <summary>2.9 RESOLVE29: what a type declares under AName as the compiler looks it up from ARef: level by level,
+    /// nearest first, and at each level the active helper of that level before the level's own members.</summary>
+    /// <param name="ATypeId">The type asked.</param>
     /// <param name="AName">The bare name.</param>
-    /// <param name="ARefFileId">The referencing file, for member visibility.</param>
-    /// <returns>See TWithMemberKind.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LayerVerdict (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.IsFloorMember, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.LevelMemberKind, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
-    /// <para>Returns: LevelMemberKind(ATypeId, AName, ARefFileId); LevelMemberKind(A.SymbolId, AName, ARefFileId); wmRoutine; wmUnknown</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.IsFloorMember"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LevelMemberKind"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function WithMemberKind(ATypeId: Int64; const AName: string; ARefFileId: Int64): TWithMemberKind;
+    /// <param name="ARef">The site: its unit, uses order and enclosing classes decide helpers and visibility.</param>
+    /// <param name="AOwner">Out: the type to look the member up on -- ATypeId, or the helper or the ancestor that
+    /// answers when the plain lookup on ATypeId would find another declaration.</param>
+    /// <param name="APassedHidden">Out: True when a member the site may not see was passed over.</param>
+    /// <returns>wmNone when no level declares a visible member of the name; wmUnknown when it cannot be told.</returns>
+    /// <remarks>A member the site may not see is passed over, as dcc64 does: the next level, then the next with layer
+    /// or the outer scope answers. Members every class has (Free, ClassName) are wmUnknown.</remarks>
+    function MemberLevelOf(ATypeId: Int64; const AName: string; const ARef: TReference;
+      out AOwner: Int64; out APassedHidden: Boolean): TWithMemberKind;
+    /// <summary>2.9 RESOLVE29: what a helper declares under AName that ARef may see.</summary>
+    /// <param name="AHelperId">The helper.</param>
+    /// <param name="AName">The bare name.</param>
+    /// <param name="ARef">The site.</param>
+    /// <returns>wmNone when it has no such member; wmUnknown also when it lacks the name and inherits from another
+    /// helper (`class helper (TBaseHelper) for T`), which the index does not store.</returns>
+    function HelperMemberKind(AHelperId: Int64; const AName: string; const ARef: TReference): TWithMemberKind;
     /// <summary>What ONE declaring level -- a type or one of its ancestors --
-    /// declares under AName, visibility from ARefFileId included.</summary>
+    /// declares under AName that ARef may see.</summary>
     /// <param name="ALevelId">The type symbol whose direct children are read.</param>
     /// <param name="AName">The bare name.</param>
-    /// <param name="ARefFileId">The referencing file.</param>
-    /// <returns>wmNone when the level does not declare the name.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.WithMemberKind (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
-    /// <para>Returns: wmUnknown; wmValue; wmRoutine; wmOther; wmNone</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 34 lines (full implementation)</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
-    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
-    /// <seealso cref="System.StrUtils.ContainsText"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function LevelMemberKind(ALevelId: Int64; const AName: string; ARefFileId: Int64): TWithMemberKind;
+    /// <param name="ARef">The site.</param>
+    /// <param name="AHidden">Out: True when the level declares the name and the site may not see it.</param>
+    /// <returns>wmNone when the level declares no visible member of the name; wmUnknown for a value beside a routine
+    /// or a visible overload beside a hidden one.</returns>
+    function LevelMemberKind(ALevelId: Int64; const AName: string; const ARef: TReference; out AHidden: Boolean): TWithMemberKind;
+    /// <summary>2.9 RESOLVE29: True when the code at ARef may name AMember.</summary>
+    /// <param name="AMember">A member of a class, record or helper.</param>
+    /// <param name="ARef">The site.</param>
+    /// <returns>Public: always. Private and protected: in the declaring unit. Strict private: inside the declaring class
+    /// and the types nested in it. Protected and strict protected: also inside a descendant and in a helper of the type.</returns>
+    function MemberVisibleFrom(const AMember: TSymbol; const ARef: TReference): Boolean;
+    /// <summary>2.9 RESOLVE29: the store's helper rows of a project type, read once per run.</summary>
+    /// <param name="ATypeId">The type.</param>
+    /// <returns>The rows; nil when it has no helper.</returns>
+    function HelperEdgesOf(ATypeId: Int64): TArray<THelperEdge>;
+    /// <summary>2.9 RESOLVE29: the project's helper rows of a LIBRARY type, by the last part of its name.</summary>
+    /// <param name="ATypeText">The type name, unit prefix allowed.</param>
+    /// <returns>The rows whose target is no project type.</returns>
+    function NamedHelperEdges(const ATypeText: string): TArray<THelperEdge>;
+    /// <summary>2.9 RESOLVE29: the one helper of AHelpers the compiler has active at ARef.</summary>
+    /// <param name="AHelpers">The helper rows of one type.</param>
+    /// <param name="ARef">The site.</param>
+    /// <param name="AName">The member asked.</param>
+    /// <param name="AExact">True when the target's own type is the helped one, not a descendant of it.</param>
+    /// <param name="AUndecided">Out: True when another helper may be the active one and one of them has the name.</param>
+    /// <returns>The helper's symbol id; 0 for none or undecided.</returns>
+    /// <remarks>The site's own unit is nearer than its uses, the last declaration and the last unit win. For the exact
+    /// type dcc64 fixes the helper where the VARIABLE was declared, which the site does not show, so two helpers in
+    /// scope are undecided there; for a descendant the site decides (compiled proof: DLT.V290resolve29).</remarks>
+    function ActiveHelperAt(const AHelpers: TArray<THelperEdge>; const ARef: TReference; const AName: string;
+      AExact: Boolean; out AUndecided: Boolean): Int64;
+    /// <summary>2.9 RESOLVE29: a with target typed as a receiver of the same text (`with P^ do`, `with Make(1).A do`).</summary>
+    /// <param name="ARef">Supplies the file and the enclosing routine.</param>
+    /// <param name="AEnt">The target; its text is read at its own position.</param>
+    /// <param name="AText">Out: the library type text when the type is no project type; else unchanged.</param>
+    /// <param name="AFile">Out: with AText, the file it is written in.</param>
+    /// <param name="ALine">Out: with AText, its line.</param>
+    /// <returns>The project type; 0 for none.</returns>
+    /// <remarks>Nothing when an outer with target may own the first name.</remarks>
+    function WithReceiverType(const ARef: TReference; const AEnt: TWithEntity; var AText: string; var AFile: Int64;
+      var ALine: Integer): Int64;
+    /// <summary>2.9 RESOLVE29: True when an outer with target may own the first name of AText, or AText starts with
+    /// no name.</summary>
+    /// <param name="ASite">The position of the text.</param>
+    /// <param name="AText">An expression, opening parentheses allowed.</param>
+    /// <returns>See summary.</returns>
+    function WithHeadUndecided(const ASite: TReference; const AText: string): Boolean;
     /// <summary>True when every ancestor of ATypeId is resolved in this index,
     /// TObject / IInterface excepted, so a name missing from it is missing.</summary>
     /// <param name="ATypeId">A with target's type.</param>
@@ -6634,6 +6672,7 @@ begin
   FDprUses   := [];
   FDprLoaded := False;
   FLibTypeHelpers:= TDictionary<string, TArray<THelperEdge>>.Create;
+  FTypeHelpers   := TDictionary<Int64, TArray<THelperEdge>>.Create;
   FKeptRefs  := TDictionary<Int64, TReference>.Create;
   FKeptFileId:= 0;
   FCopyFiles := TDictionary<Int64, Boolean>.Create;
@@ -6756,6 +6795,7 @@ destructor TCallResolver.Destroy;
 begin
   FKeptRefs.Free;
   FLibTypeHelpers.Free;
+  FTypeHelpers.Free;
   FFileUses.Free;
   FDeclFileUses.Free;
   FLaterLibType.Free;
@@ -7938,6 +7978,10 @@ const
 
   LITERAL_SHAPES = [asIntLit, asFloatLit, asStrLit, asCharLit, asBoolLit, asNilLit, asSetLit];
 
+  { 2.9 RESOLVE29: typed RTL pointers take no number, text or Boolean (E2010 for each); nil and a pointer they do. }
+  TYPED_POINTER_NAMES   = ',pbyte,pinteger,pword,pint64,pdouble,pboolean,pcardinal,psingle,';
+  NEVER_A_POINTER_SHAPES = [asIntLit, asFloatLit, asStrLit, asCharLit, asBoolLit, asIntVar, asFloatVar, asStrVar, asCharVar, asBoolVar];
+
 { rb5-ovl: the family of one ParamTypeKey type (lower-case, no blanks). A unit
   qualifier (`system.integer`) is dropped; `string[20]` is a short string. }
 const
@@ -8170,6 +8214,8 @@ begin
     Exit(if AShape in LITERAL_SHAPES then afNo else afMaybe);
   TypeKey:= Copy(AParamKey, Colon + 1, MaxInt);
   Result := ARG_FIT[AShape, ParamFamily(TypeKey)];
+  if (AShape in NEVER_A_POINTER_SHAPES)
+     and TYPED_POINTER_NAMES.Contains(',' + Copy(TypeKey, LastDelimiter('.', TypeKey) + 1, MaxInt) + ',') then Exit(afNo);
   { A string or char for an OPEN ARRAY is afMaybe in the table because of
     `array of Char`; for any other known element type (`array of const`,
     `array of Integer`, `array of string`) it needs a `[..]` constructor. }
@@ -9342,7 +9388,7 @@ var
     HS: TSymbol         ;
   begin
     if AForTypeId <= 0 then Exit;
-    for HE in FStore.FindHelpersOfTypeSymbol(AForTypeId) do
+    for HE in HelperEdgesOf(AForTypeId) do
     begin
       if HE.HelperSymbolId <= 0 then Continue;
       HK:= ChildrenOf(HE.HelperSymbolId);
@@ -11094,6 +11140,7 @@ begin
       E.EndLine:= Integer(C.EndPoint.row) + 1;
       E.EndCol := Utf8ByteColToCharCol(ASrc, C.EndByte, C.EndPoint.column) + 1;
       ReadWithEntity(C, ASrc, E);
+      E.Text:= CompactCodeText(WithNodeText(C, ASrc));
       St.Entities:= St.Entities + [E];
     end;
     AList.Add(St);
@@ -11536,7 +11583,9 @@ begin
     whTypeCast, whCreate :
       begin
         T:= ResolveTypeNameToSymbol(E.Head, ARef.FileId);
-        if (T = 0) and WithLibraryTypeText(E.Head) then Txt:= E.Head;
+        { 2.9 RESOLVE29: `Name(X)` is also a call: a function answers its result, before the name is taken for a type }
+        if (T = 0) and (E.HeadKind = whTypeCast) then T:= WithReceiverType(ARef, E, Txt, TxtFile, TxtLine);
+        if (T = 0) and (Txt = '') and WithLibraryTypeText(E.Head) then Txt:= E.Head;
       end;
     whSelector           :
       begin
@@ -11546,8 +11595,12 @@ begin
         Probe.StartLine:= E.Line;
         Probe.StartCol := E.Col;
         var Elem: TRcvTypeText;
-        T:= TypeOfSelectorChain(Probe, E.Head, Elem);
-        if (T = 0) and (Elem.Pending = '') and WithLibraryTypeText(Elem.Text) then Txt:= Elem.Text;
+        if WithHeadUndecided(Probe, E.Head) then T:= 0
+        else
+        begin
+          T:= TypeOfSelectorChain(Probe, E.Head, Elem);
+          if (T = 0) and (Elem.Pending = '') and (Elem.Args = '') and WithLibraryTypeText(Elem.Text) then Txt:= Elem.Text;
+        end;
       end;
     whName               :
       begin
@@ -11591,6 +11644,11 @@ begin
     WithChainStep(ARef, Step, T, Txt, TxtFile, TxtLine);
     T:= WithAliasTarget(T, Txt, TxtFile, TxtLine);
   end;
+  if (T <= 0) and (Txt = '') then
+  begin
+    T:= WithReceiverType(ARef, E, Txt, TxtFile, TxtLine);
+    T:= WithAliasTarget(T, Txt, TxtFile, TxtLine);
+  end;
   { a variable or field of an inline `record .. end` is its own type (DeclaredTypeId) }
   if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS + [skField, skVarDecl, skLocalVar]) then T:= 0;
   AStmts[AStmt].Entities[AEnt].TypeId  := T;
@@ -11598,6 +11656,40 @@ begin
   AStmts[AStmt].Entities[AEnt].TextFile:= TxtFile;
   AStmts[AStmt].Entities[AEnt].State   := 2;
   Result:= T;
+end;
+
+function TCallResolver.WithHeadUndecided(const ASite: TReference; const AText: string): Boolean;
+var
+  LT: Int64          ;
+  MK: TWithMemberKind;
+begin
+  var From: Integer:= 1;
+  while (From <= Length(AText)) and (AText[From] = '(') do Inc(From);
+  var Past: Integer:= From;
+  while (Past <= Length(AText)) and IsIdentPart(AText[Past]) do Inc(Past);
+  var Head: string:= Copy(AText, From, Past - From);
+  Result:= (Head = '') or not IsIdentStart(Head[1])
+    or (WithScopeAt(ASite, ASite.StartLine, ASite.StartCol, Head, LT, MK) = wvUndecided);
+end;
+
+function TCallResolver.WithReceiverType(const ARef: TReference; const AEnt: TWithEntity; var AText: string;
+  var AFile: Int64; var ALine: Integer): Int64;
+var
+  Rcv: TRcvTypeText;
+begin
+  Result:= 0;
+  var Probe: TReference:= ARef;
+  Probe.StartLine:= AEnt.Line;
+  Probe.StartCol := AEnt.Col;
+  if (AEnt.Text = '') or WithHeadUndecided(Probe, AEnt.Text) then Exit;
+  Result:= TypeReceiver(Probe, AEnt.Text, Rcv);
+  if (Result > 0) or (Rcv.Pending <> '') or (Rcv.Args <> '') or not WithLibraryTypeText(Rcv.Text) then Exit;
+  AText:= Rcv.Text;
+  if Rcv.DeclFile > 0 then
+  begin
+    AFile:= Rcv.DeclFile;
+    ALine:= Rcv.DeclLine;
+  end;
 end;
 
 function TCallResolver.WithAliasTarget(ATypeId: Int64; var AText: string; var AFile: Int64; var ALine: Integer): Int64;
@@ -11734,58 +11826,177 @@ begin
       Result:= Result or SameText(F, AName);
 end;
 
-function TCallResolver.LevelMemberKind(ALevelId: Int64; const AName: string;
-  ARefFileId: Int64): TWithMemberKind;
+function TCallResolver.HelperEdgesOf(ATypeId: Int64): TArray<THelperEdge>;
+begin
+  if FTypeHelpers.TryGetValue(ATypeId, Result) then Exit;
+  Result:= FStore.FindHelpersOfTypeSymbol(ATypeId);
+  FTypeHelpers.Add(ATypeId, Result);
+end;
+
+function TCallResolver.NamedHelperEdges(const ATypeText: string): TArray<THelperEdge>;
+var
+  Rows: TArray<THelperEdge>;
+begin
+  Result:= [];
+  var Lc: string:= LowerCase(ATypeText.Substring(ATypeText.LastIndexOf('.') + 1));
+  if not IsValidIdent(Lc) then Exit;
+  if not FLibTypeHelpers.TryGetValue(Lc, Rows) then
+  begin
+    Rows:= FStore.FindHelpersOfType(Lc);
+    FLibTypeHelpers.Add(Lc, Rows);
+  end;
+  for var HE: THelperEdge in Rows do
+    if HE.TargetSymbolId <= 0 then Result:= Result + [HE];
+end;
+
+function TCallResolver.MemberVisibleFrom(const AMember: TSymbol; const ARef: TReference): Boolean;
+begin
+  var IsProtected: Boolean:= ContainsText(AMember.Modifiers, 'protected');
+  if not IsProtected and not ContainsText(AMember.Modifiers, 'private') then Exit(True);
+  if not ContainsText(AMember.Modifiers, 'strict') and DeclInRefUnit(AMember.FileId, ARef.FileId) then Exit(True);
+  Result:= False;
+  var Scope: TSymbol:= SymbolById(ARef.EnclosingSymbolId);
+  while not Result and (Scope.Id > 0) do
+  begin
+    if Scope.Kind in TYPE_KINDS then
+    begin
+      Result:= Scope.Id = AMember.ParentId;
+      if IsProtected and not Result then { the helped type is a helper's ancestor row }
+        for var A: TTypeAncestor in AncestorsOf(Scope.Id) do
+          Result:= Result or (A.Resolved and (A.SymbolId = AMember.ParentId));
+    end;
+    Scope:= SymbolById(Scope.ParentId);
+  end;
+end;
+
+function TCallResolver.LevelMemberKind(ALevelId: Int64; const AName: string; const ARef: TReference; out AHidden: Boolean): TWithMemberKind;
 var
   Kids      : TList<TSymbol>;
   S         : TSymbol       ;
   HasValue  : Boolean       ;
   HasRoutine: Boolean       ;
   HasOther  : Boolean       ;
-  Hidden    : Boolean       ;
 begin
   HasValue  := False;
   HasRoutine:= False;
   HasOther  := False;
-  Hidden    := False;
+  AHidden   := False;
   Kids      := ChildrenOf(ALevelId);
   if Kids <> nil then
     for S in Kids do
       if SameText(S.Name, AName) and (S.Kind not in [skLocalVar, skParam]) then
       begin
-        { A private or protected member of a type declared in ANOTHER unit is
-          not in scope from here, so the name would fall through to an outer
-          scope -- which this cannot confirm. Undecided, not "absent". }
-        if (S.FileId <> ARefFileId)
-           and (ContainsText(S.Modifiers, 'private') or ContainsText(S.Modifiers, 'protected')) then
-          Hidden:= True
+        if not MemberVisibleFrom(S, ARef) then AHidden:= True
         else if S.Kind in [skProperty, skField] then HasValue:= True
         else if S.Kind in METHOD_KINDS then HasRoutine:= True
         else HasOther:= True;
       end;
-  if Hidden or (HasValue and HasRoutine) then Result:= wmUnknown
+  var HasVisible: Boolean:= HasValue or HasRoutine or HasOther;
+  if (AHidden and HasVisible) or (HasValue and HasRoutine) then Result:= wmUnknown
   else if HasValue then Result:= wmValue
   else if HasRoutine then Result:= wmRoutine
   else if HasOther then Result:= wmOther
   else Result:= wmNone;
 end;
 
-function TCallResolver.WithMemberKind(ATypeId: Int64; const AName: string;
-  ARefFileId: Int64): TWithMemberKind;
-var
-  A   : TTypeAncestor;
-  Conf: string       ;
+function TCallResolver.HelperMemberKind(AHelperId: Int64; const AName: string; const ARef: TReference): TWithMemberKind;
+const
+  PARENT_HELPER = '\bhelper\s*\(';
 begin
-  { The NEAREST declaring level decides, as in Delphi's own member lookup: the
-    type itself, then each resolved ancestor in order. }
-  Result:= LevelMemberKind(ATypeId, AName, ARefFileId);
+  var Hidden: Boolean;
+  Result:= LevelMemberKind(AHelperId, AName, ARef, Hidden);
+  if Result <> wmNone then Exit;
+  var Helper: TSymbol    := SymbolById(AHelperId);
+  var Lines : TStringList:= LinesOf(Helper.FileId);
+  if (Lines = nil) or (Helper.StartLine < 1) or (Helper.StartLine > Lines.Count)
+     or TRegEx.IsMatch(Lines[Helper.StartLine - 1], PARENT_HELPER, [roIgnoreCase]) then Result:= wmUnknown;
+end;
+
+function TCallResolver.ActiveHelperAt(const AHelpers: TArray<THelperEdge>; const ARef: TReference; const AName: string;
+  AExact: Boolean; out AUndecided: Boolean): Int64;
+const
+  OWN_UNIT_RANK = MaxInt div 2; // above every position in a uses clause
+begin
+  Result    := 0;
+  AUndecided:= False;
+  var Best    : Integer:= -1;
+  var Count   : Integer:= 0;
+  var Unranked: Boolean:= False;
+  var Declares: Boolean:= False;
+  for var HE: THelperEdge in AHelpers do
+  begin
+    var Helper: TSymbol:= SymbolById(HE.HelperSymbolId);
+    if Helper.Id <= 0 then Continue;
+    var HasName: Boolean:= HelperMemberKind(Helper.Id, AName, ARef) <> wmNone;
+    var Own: Boolean:= DeclInRefUnit(Helper.FileId, ARef.FileId);
+    var InScope: Boolean:= if Own then (Helper.FileId <> ARef.FileId) or (Helper.StartLine < ARef.StartLine)
+                           else SameText(Helper.Section, 'interface') and CandInScope(ARef.FileId, Helper.FileId);
+    if not InScope then
+    begin
+      AUndecided:= AUndecided or (AExact and HasName);
+      Continue;
+    end;
+    Inc(Count);
+    Declares:= Declares or HasName;
+    var Rank: Integer:= -1;
+    if Own then Rank:= OWN_UNIT_RANK + Helper.StartLine
+    else
+    begin
+      var UnitName: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(Helper.FileId))), '');
+      var SiteUnits: TArray<string>:= SiteUsesInOrder(ARef);
+      for var I: Integer:= 0 to High(SiteUnits) do
+        if SameText(SiteUnits[I], UnitName) then Rank:= I;
+    end;
+    Unranked:= Unranked or (Rank < 0);
+    if (Count = 1) or (Rank > Best) then
+    begin
+      Best  := Rank;
+      Result:= Helper.Id;
+    end;
+  end;
+  if (Count > 1) and (AExact or Unranked) then
+  begin
+    AUndecided:= AUndecided or Declares;
+    Result    := 0;
+  end;
+  if AUndecided then Result:= 0;
+end;
+
+function TCallResolver.MemberLevelOf(ATypeId: Int64; const AName: string; const ARef: TReference;
+  out AOwner: Int64; out APassedHidden: Boolean): TWithMemberKind;
+var
+  PassedHidden: Boolean; // a nested routine cannot reach the out parameter
+
+  { One level: its active helper, then its own members. }
+  function LevelAnswer(ALevelId: Int64): TWithMemberKind;
+  var
+    Hidden, Undecided: Boolean;
+  begin
+    var Helper: Int64:= ActiveHelperAt(HelperEdgesOf(ALevelId), ARef, AName, ALevelId = ATypeId, Undecided);
+    if Undecided then Exit(wmUnknown);
+    if Helper > 0 then
+    begin
+      Result:= HelperMemberKind(Helper, AName, ARef);
+      if Result <> wmNone then
+      begin
+        AOwner:= Helper;
+        Exit;
+      end;
+    end;
+    Result:= LevelMemberKind(ALevelId, AName, ARef, Hidden);
+    if (Result <> wmNone) and PassedHidden then AOwner:= ALevelId;
+    PassedHidden:= PassedHidden or Hidden;
+  end;
+
+begin
+  AOwner      := ATypeId;
+  PassedHidden:= False;
+  Result      := LevelAnswer(ATypeId);
   if Result = wmNone then
-    for A in AncestorsOf(ATypeId) do
-      if (Result = wmNone) and A.Resolved and (A.SymbolId > 0) then
-        Result:= LevelMemberKind(A.SymbolId, AName, ARefFileId);
-  { A class or record HELPER's method is in the with scope too. }
-  if (Result = wmNone) and (LookupMethodOnType(ATypeId, AName, 0, False, Conf) > 0) then Result:= wmRoutine;
+    for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+      if (Result = wmNone) and A.Resolved and (A.SymbolId > 0) then Result:= LevelAnswer(A.SymbolId);
   if (Result = wmNone) and IsFloorMember(SymbolById(ATypeId).Kind, AName) then Result:= wmUnknown;
+  APassedHidden:= PassedHidden;
 end;
 function TCallResolver.SurfaceComplete(ATypeId: Int64): Boolean;
 var
@@ -11819,7 +12030,9 @@ begin
   ALayerType:= 0;
   AKind     := wmNone;
   LT        := WithEntityType(ARef, AStmts, AStmt, AEnt);
-  if LT > 0 then AKind:= WithMemberKind(LT, AName, ARef.FileId);
+  var Owner: Int64:= LT;
+  var PassedHidden: Boolean:= False;
+  if LT > 0 then AKind:= MemberLevelOf(LT, AName, ARef, Owner, PassedHidden);
   if LT <= 0 then
   begin
     { 2.2 X7: a LIBRARY-typed target shadows only the names its type has (Delphi's with scope): absent from the
@@ -11828,21 +12041,37 @@ begin
     Result:= wvUndecided;
     var Txt: string:= AStmts[AStmt].Entities[AEnt].TypeText;
     if Txt = '' then Exit;
-    var Member: TReference:= ARef;
-    Member.NameText:= AName;
-    var Conf: string;
-    if LookupLibraryTypeHelper(Member, Txt, 0, False, Conf) > 0 then Exit;
+    { 2.9 RESOLVE29: the project's active helper of that type is nearer than the type's own members. }
+    var Undecided: Boolean;
+    var Helper: Int64:= ActiveHelperAt(NamedHelperEdges(Txt), ARef, AName, True, Undecided);
+    if Undecided then Exit;
+    if Helper > 0 then AKind:= HelperMemberKind(Helper, AName, ARef);
+    if AKind = wmUnknown then Exit;
+    if AKind <> wmNone then
+    begin
+      ALayerType:= Helper;
+      Exit(wvMember);
+    end;
     if FOracle.MemberProvablyAbsent(Txt, AName, FStore) then Result:= wvNone;
   end
   else if AKind = wmUnknown then Result:= wvUndecided
   else if AKind <> wmNone then
   begin
     Result    := wvMember;
-    ALayerType:= LT;
+    ALayerType:= Owner; { the target's type; the helper or ancestor that owns the name when that is another one }
   end
   { Absent from a surface that leaves the index is not absent, unless the library
     holds the rest of that surface and it lacks the name too. }
   else Result:= if SurfaceComplete(LT) or LibraryProvesAbsent(LT, AName) then wvNone else wvUndecided;
+  { 2.9 RESOLVE29: the hidden member was passed over here; the bare lookup in the site's own class does not look at
+    visibility, so where that class inherits the same hidden member nothing is bound. }
+  if (Result = wvNone) and PassedHidden then
+  begin
+    var ClassId: Int64;
+    EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
+    if ClassId > 0 then MemberLevelOf(ClassId, AName, ARef, Owner, PassedHidden);
+    if (ClassId > 0) and PassedHidden then Result:= wvUndecided;
+  end;
 end;
 
 function TCallResolver.WithScopeAt(const ARef: TReference; ALine, ACol: Integer;
@@ -18840,7 +19069,23 @@ begin
   // 3. look the method up on the resolved type + its ancestor chain.
   if TypeId > 0 then
   begin
-    Target:= LookupMethodOnType(TypeId, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
+    { 2.9 RESOLVE29: a method of the active helper hides the type's own one of that name. }
+    var MemberOwner: Int64:= TypeId;
+    if (Rcv <> '') and not SameText(Rcv, 'Self') and not SameText(Rcv, 'inherited') then
+    begin
+      var Hidden: Boolean;
+      if MemberLevelOf(TypeId, ACallRef.NameText, ACallRef, MemberOwner, Hidden) <> wmRoutine then MemberOwner:= TypeId;
+      for var A: TTypeAncestor in AncestorsOf(TypeId) do
+        if A.SymbolId = MemberOwner then MemberOwner:= TypeId; { an ancestor's own method is the plain lookup's }
+    end;
+    Target:= LookupMethodOnType(MemberOwner, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
+    { the helper's overloads join the type's own ones; a tie between them is no proof that the helper answers }
+    if (MemberOwner <> TypeId) and (Conf = 'ambiguous') then
+    begin
+      var Own: Int64:= LookupMethodOnType(TypeId, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
+      if Own > 0 then Target:= Own;
+      Conf:= 'ambiguous';
+    end;
     if Target <= 0 then Target:= LookupMethodOnType(ReExportedType(TypeId), ACallRef.NameText, ArgCount, ArgsKnown, Conf);
     { 2.3 XRES23B X1: a bare call in a plain routine types to the UNIT; its own `overload` routines join the used
       units' (one set), as on rung 4 }

@@ -33,7 +33,7 @@ type
     [Test] procedure EnumValuesReconciliationAgrees;
     /// <summary>P1: .dpr COne.Alpha (program-level typed const) binds uP.TPoint2.Alpha.</summary>
     [Test] procedure ProgramConstBindsRecordField;
-    /// <summary>P2: .dpr GRun.Go (program-level var) binds uP.TRun.Go.</summary>
+    /// <summary>P2: .dpr GRun.Go (program-level var) binds uP.TRunHelper.Go.</summary>
     [Test] procedure ProgramVarBindsMethod;
     /// <summary>P3: .dpr GLib.Alpha (used unit var) binds uP.TPoint2.Alpha.</summary>
     [Test] procedure UsedUnitVarBindsRecordField;
@@ -104,7 +104,8 @@ end;
 procedure TDLCrB1ResidualTypingTest.ProgramVarBindsMethod;
 begin
   var R: TDLSqlResult:= RefAt('App.dpr', 'P2', 'call', 'Go');
-  Assert.IsTrue((R.RowCount = 1) and (R.Cell(0, 'tq') = 'uP.TRun.Go'), 'rows=' + R.RowCount.ToString);
+  { 2.9: the class helper of TRun has a Go too, and dcc64 calls that one (compiled proof in lane RESOLVE29) }
+  Assert.IsTrue((R.RowCount = 1) and (R.Cell(0, 'tq') = 'uP.TRunHelper.Go'), 'rows=' + R.RowCount.ToString);
 end;
 
 procedure TDLCrB1ResidualTypingTest.UsedUnitVarBindsRecordField;

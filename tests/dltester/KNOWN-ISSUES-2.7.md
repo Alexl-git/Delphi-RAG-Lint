@@ -39,7 +39,7 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 |---|---|---|
 | A routine that lazily creates a unit-level object and then adds to it has no `g` witness. Never stored effect-free. | DESIGN | Do not treat the creation as a memo when the same routine writes through the object. |
 | LspClient.pas is at the unit-too-large limit (2000 lines). | DESIGN | Split. |
-| One call that 2.5.0 bound is unbound in 2.6, on each platform: `CircleClock` inside `with FClockRect do` in the archived JVCL unit `JvxClock.pas` (line 544). 2.5.0 bound it to `TJvxClock.CircleClock`, which reads right. | OPEN | Found when the library indexes were compared (945 more bindings on Win64, 477 on Win32). |
+| One call that 2.5.0 bound is unbound in 2.6, on each platform: `CircleClock` inside `with FClockRect do` in the archived JVCL unit `JvxClock.pas` (line 544). 2.5.0 bound it to `TJvxClock.CircleClock`, which reads right. | FIXED in 2.7.0 | The type of the `with` target is an alias in a library unit; 2.7.0 follows it. 2.5.0 was right by accident: it stored the name one line above the `with` body. |
 | `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | Open. |
 | `used-before-assignment` reports two shapes that are right: a variable set in a loop from 1 to a constant (the loop always runs), and a record whose field is filled through an `out` argument. | DESIGN | Open. |
 

@@ -65,7 +65,7 @@ callresolve__run_resolve_targets	no spurious edge for TBeta.Create / B.Free	TDLC
 callresolve__run_b1_residual_typing	V the fixture index was built	TDLCrB1ResidualTypingTest.IndexBuilt	exe	check-for-check
 callresolve__run_b1_residual_typing	W1 the enum-values reconciliation agrees (a record-field initializer is not an enum value)	TDLCrB1ResidualTypingTest.EnumValuesReconciliationAgrees	exe	check-for-check
 callresolve__run_b1_residual_typing	P1 .dpr COne.Alpha (program-level typed const) binds uP.TPoint2.Alpha (150-RS2 (4): GetUnitLevelValueDecls admits program-level values)	TDLCrB1ResidualTypingTest.ProgramConstBindsRecordField	exe	check-for-check
-callresolve__run_b1_residual_typing	P2 .dpr GRun.Go (program-level var) binds uP.TRun.Go (150-RS2 (4))	TDLCrB1ResidualTypingTest.ProgramVarBindsMethod	exe	check-for-check
+callresolve__run_b1_residual_typing	P2 .dpr GRun.Go (program-level var) binds uP.TRunHelper.Go (150-RS2 (4))	TDLCrB1ResidualTypingTest.ProgramVarBindsMethod	exe	check-for-check
 callresolve__run_b1_residual_typing	P3 .dpr GLib.Alpha (used unit var) binds uP.TPoint2.Alpha	TDLCrB1ResidualTypingTest.UsedUnitVarBindsRecordField	exe	check-for-check
 callresolve__run_b1_residual_typing	H1 inherited Go in a class helper binds the helped uP.TRun.Go	TDLCrB1ResidualTypingTest.InheritedInHelperBindsHelpedMethod	exe	check-for-check
 callresolve__run_b1_residual_typing	N1 .dpr Application.Run stays unbound in the project	TDLCrB1ResidualTypingTest.UnknownReceiverStaysUnbound	exe	check-for-check

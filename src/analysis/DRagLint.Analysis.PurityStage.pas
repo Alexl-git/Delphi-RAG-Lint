@@ -130,6 +130,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Analysis.Purity,
   DRagLint.Analysis.PointerReach,
+  DRagLint.Analysis.MemoLookup,
   System.Diagnostics,
   System.Generics.Defaults,
   System.IOUtils,
@@ -206,6 +207,7 @@ const
   WITNESS_EXPRESSION_CALL = 'calls what an expression yields (target not followed)';
   /// <summary>2.8: a raise is no write, but a call that may raise is not the same as no call.</summary>
   WITNESS_RAISES          = 'raises an exception';
+  WITNESS_MAYBE_CACHE     = ' (possibly a cache)';
   WITNESS_OUTER_FRAME     = ' (a variable of an enclosing routine)';
   CONFIDENCE_AMBIGUOUS    = 'ambiguous';
   { The names a `class operator` can have. }
@@ -259,6 +261,9 @@ type
     { EFFFREE26: a compiler intrinsic (Inc, SetLength, New ...): an argument that is a bare name is the variable
       itself, never what it points to. }
     IsIntrinsic: Boolean;
+    { 2.9 RESOLVE29: the call stores an answer in the routine's own dictionary of answers (IsMemoLookup): its own-field
+      write is "possibly a cache", not proven and no effect to name. }
+    IsMemoFill: Boolean;
   end;
   { EFFFREE26: what a declared type holds. tyReference: a pointer, a dynamic array, a class or an interface; a
     copy of it reaches the same memory. }
@@ -344,6 +349,7 @@ type
     FCastNames   : TDictionary<string, Boolean>;             // lowercased name -> IsCastName
     FOperatorsOf : TDictionary<string, TArray<Int64>>;       // 2.8: lowercased record type name -> its class operators (OperatorsOf)
     FDefaultProps: TDictionary<string, TDefaultProp>;        // 2.8: lowercased type name -> its default array property (DefaultPropOf)
+    FMemoLookups : TDictionary<string, Boolean>;   // 2.9: the routine being scanned: own field (lower) -> it is the dictionary of its answers
     FLazyRegions : TDictionary<string, TPair<Integer, Integer>>;   // PURITYLAZY25: the routine being scanned: lazily created own field (lower) -> its creation block's first / last line
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
       scoped; otherwise the closure DetermineScope computes, and every other routine keeps its
@@ -448,6 +454,8 @@ type
     function  KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
     function  InLazyRegion(const AText: string; ALine: Integer): Boolean;
     function  LazyMemberWrite(const ARef: TReference): Boolean;
+    function  IsMemoField(AIndex: Integer; const AField: string; const ALines: TArray<string>): Boolean;
+    function  IsMemoFillCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
     procedure LocaliseLazyUses(AUses: TList<TCalleeUse>);
     procedure AddSelfLazyFields(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     procedure AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;
@@ -529,6 +537,7 @@ begin
   FRefOwner   := TDictionary<Int64, Int64>.Create;
   FMemoIds    := TDictionary<Int64, Boolean>.Create;
   FLazyRegions:= TDictionary<string, TPair<Integer, Integer>>.Create;
+  FMemoLookups:= TDictionary<string, Boolean>.Create;
   FBodies     := TObjectDictionary<Int64, TPointerBody>.Create([doOwnsValues]);
   FFileTypes  := TDictionary<string, string>.Create;
   FReach      := TDictionary<string, TReach>.Create;
@@ -556,6 +565,7 @@ begin
   FReach.Free;
   FFileTypes.Free;
   FBodies.Free;
+  FMemoLookups.Free;
   FLazyRegions.Free;
   FMemoIds.Free;
   FRefOwner.Free;
@@ -1760,8 +1770,25 @@ begin
     SameText(AOwner, CPathType);
 end;
 
+{ 2.9 RESOLVE29: ALine without its routine heading's name. `class procedure TFile.InternalCheckFilePathParam` names no
+  member the body uses; read as one it made a routine that only looks at a path, and with it every
+  TFile.ReadAllText, "write global state". ANamed: the heading belongs to TFile, TDirectory or TPath itself. }
+function WithoutHeading(const ALine: string; out ANamed: Boolean): string;
+const
+  CHeading = '^(\s*(?:class\s+)?(?:procedure|function|constructor|destructor)\s+)([\w.]+)';
+begin
+  var M: TMatch:= TRegEx.Match(ALine, CHeading, [roIgnoreCase]);
+  ANamed:= M.Success and TRegEx.IsMatch(M.Groups[2].Value, '\b(TFile|TDirectory|TPath)\.', [roIgnoreCase]);
+  Result:= if ANamed then M.Groups[1].Value + Copy(ALine, M.Length + 1, MaxInt) else ALine;
+end;
+
 function FileTouchIsReadOnly(const ALines: TArray<string>; AImplStart, AImplEnd: Integer): Boolean;
 const
+  { inside TFile and its kin the writers have no `TFile.` before them: the API calls and a stream that is not opened
+    with fmOpenRead on the same line }
+  COwnWriter = '(?<![\w.])(Set(File|End)\w*|(Encrypt|Decrypt|Replace)File[AW]?|FileCreateSymLink|Create\w*|Delete\w*|Append\w*|Write\w*|' +
+    'Copy|Move|Replace|Encrypt|Decrypt|Open|Do(Copy|Move|Delete|Create|Set)\w*|WalkThrough\w*)\s*\(' +
+    '|\b(TFileStream|T\w*Writer)\s*\.\s*Create\s*\((?![^;]*\bfmOpenRead\b)';
   CFileMember = '\b(TFile|TDirectory|TPath)\s*\.\s*([A-Za-z_]\w*)';
   CWriter     = '\bTStreamWriter\b|(?<![\w.])(Rewrite|Append|Write|Writeln|BlockWrite|Truncate|Erase|Rename|Flush)\s*\(' +
     '|\b(DeleteFile[AW]?|RenameFile|CreateDir|ForceDirectories|RemoveDir|FileCreate|FileWrite|FileTruncate|FileSetDate|' +
@@ -1775,16 +1802,29 @@ begin
   if (AImplStart <= 0) or (AImplEnd > Length(ALines)) then Exit(False);
   var RxWriter: TRegEx:= TRegEx.Create(CWriter, [roIgnoreCase]);
   var RxMember: TRegEx:= TRegEx.Create(CFileMember, [roIgnoreCase]);
+  var RxOwn   : TRegEx:= TRegEx.Create(COwnWriter, [roIgnoreCase]);
   InBrace:= False;
   InParen:= False;
   Result:= True;
+  var IsOwn: Boolean:= False;
   for var I: Integer:= AImplStart to AImplEnd do
   begin
     var S: string:= StripCommentsAndStrings(ALines[I - 1], InBrace, InParen);
-    if RxWriter.IsMatch(S) then Exit(False);
+    if I = AImplStart then S:= WithoutHeading(S, IsOwn);
+    if RxWriter.IsMatch(S) or (IsOwn and RxOwn.IsMatch(S)) then Exit(False);
     for var M: TMatch in RxMember.Matches(S) do
       if not FileMemberIsQuery(M.Groups[1].Value, M.Groups[2].Value) then Exit(False);
   end;
+end;
+
+{ 2.9 RESOLVE29: ARoutine never assigns AField itself (`FMap:= ..`): what it writes are entries. }
+function FillsByIndexOnly(const AField: string; const ALines: TArray<string>; const ARoutine: TSymbol): Boolean;
+begin
+  Result:= InRange(ARoutine.ImplStartLine, 1, Length(ALines)) and (ARoutine.ImplEndLine <= Length(ALines));
+  var RxAssign: TRegEx:= TRegEx.Create('\b' + AField + '\s*:=', [roIgnoreCase]);
+  if Result then
+    for var I: Integer:= ARoutine.ImplStartLine to ARoutine.ImplEndLine do
+      if RxAssign.IsMatch(ALines[I - 1]) then Exit(False);
 end;
 
 procedure TPurityRun.ApplyFacts(AIndex: Integer; const ALines: TArray<string>; const AFacts: TSymbolFacts;
@@ -1821,6 +1861,14 @@ begin
     { PURITYLAZY25: a field the routine only creates on first use is a memo of its own storage. A capped list
       may hide a field the check never sees: every name keeps scoring then. }
     var Kept: TArray<string>:= if Capped then Names else KeepEagerFields(AIndex, ALines, Names);
+    { 2.9 RESOLVE29: `FMap[K]:= V` that fills the routine's own dictionary of answers }
+    var Written: TArray<string>:= Kept;
+    Kept:= nil;
+    for var N: string in Written do
+      if (not Capped) and IsMemoField(AIndex, N, ALines) and FillsByIndexOnly(N, ALines, FRoutines[AIndex]) then
+        ASum.AddFlag(efUnknown, 'fills ' + N + WITNESS_MAYBE_CACHE, AChanged)
+      else
+        Kept:= Kept + [N];
     if (Length(Names) = 0) or (Length(Kept) > 0) then
     begin
       Witness:= 'writes field ' + (if Length(Kept) > 0 then Kept[0] else AFacts.WritesFields);
@@ -2339,6 +2387,29 @@ begin
   if Result then Result:= IsPlainBoolToStr(AQName, Args);
 end;
 
+{ 2.9 RESOLVE29: AField is a field of the routine's own object and holds the dictionary the routine keeps its answers in
+  (IsMemoLookup). The verdict on a field is kept for the rest of the routine. }
+function TPurityRun.IsMemoField(AIndex: Integer; const AField: string; const ALines: TArray<string>): Boolean;
+begin
+  var Key: string:= LowerKey(AField);
+  if not FCtx[AIndex].Fields.ContainsKey(Key) or FCtx[AIndex].Locals.ContainsKey(Key) or
+     FCtx[AIndex].Params.ContainsKey(Key) then Exit(False);
+  if FMemoLookups.TryGetValue(Key, Result) then Exit;
+  Result:= IsMemoLookup(ALines, FRoutines[AIndex].ImplStartLine, FRoutines[AIndex].ImplEndLine, Key);
+  FMemoLookups.Add(Key, Result);
+end;
+
+{ 2.9 RESOLVE29: the call ARef changes such a dictionary. }
+function TPurityRun.IsMemoFillCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
+const
+  CFills: array[0..3] of string = ('Add', 'AddOrSetValue', 'Clear', 'SetItem');
+begin
+  if not MatchText(ARef.NameText, CFills) then Exit(False);
+  var Key: string:= LazyRootKey(ARef.ReceiverText);
+  Result:= (Key <> '') and MatchText(StringReplace(ARef.ReceiverText, ' ', '', [rfReplaceAll]), [Key, NAME_SELF + '.' + Key]) and
+    IsMemoField(AIndex, Key, ALines);
+end;
+
 { A call ref (or a paren-less member-access ref) bound by call_edges. }
 procedure TPurityRun.BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
   var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
@@ -2373,6 +2444,7 @@ begin
   U.FileId:= FRoutines[AIndex].FileId;
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
+  U.IsMemoFill:= IsMemoFillCall(AIndex, ARef, ALines);
   var Owner: TSymbol:= SymbolById(T.ParentId);
   U.DropGlobal:= GlobalDropped(ARef, ALines, T.Kind = skConstructor,
     (Owner.Kind = skUnit) and SameText(Owner.Name, SYSTEM_UNIT), T.Name);
@@ -2629,6 +2701,18 @@ begin
     end;
 end;
 
+{ 2.9 RESOLVE29: ARef creates a file stream that only reads: `TFileStream.Create(N, fmOpenRead or fmShareDenyWrite)`. The
+  constructor creates a file in the other mode only. The mode must stand there as names of System.SysUtils; a mode in a
+  variable keeps the effect. }
+function OpensForReading(const ARef: TReference; const ALines: TArray<string>): Boolean;
+begin
+  if not MatchText(ARef.ReceiverText, ['TFileStream', 'TBufferedFileStream', 'System.Classes.TFileStream',
+    'System.Classes.TBufferedFileStream', 'Classes.TFileStream']) then Exit(False);
+  var Args: TArray<string>;
+  Result:= LexCallArguments(ALines, ARef.StartLine, ARef.StartCol + Length(ARef.NameText), Args) and (Length(Args) >= 2) and
+    TRegEx.IsMatch(Args[1], '^\s*fmOpenRead(\s*(or|\+)\s*fmShare\w+)*\s*$', [roIgnoreCase]);
+end;
+
 { PURITYRAISE25: True when the 'g' of the callee at ARef does not reach the routine being scanned.
     1. a raise path: the call is part of a `raise` statement (the raised object's constructor or a call in
        its arguments, IsRaiseStatementSite), or it is a constructor called in a routine that always ends by
@@ -2647,7 +2731,8 @@ begin
   var SystemHelper: Boolean:= AInSystem and (IsResourceCacheRoutine(ABareName) or IsRuntimeDataHelper(ABareName) or
     IsRuntimeErrorRoutine(ABareName));
   var BuildsRaised: Boolean:= AIsCtor and FRaisesHere;
-  Result:= SystemHelper or BuildsRaised or IsRaiseStatementSite(ALines, ARef.StartLine, ARef.StartCol);
+  Result:= SystemHelper or BuildsRaised or IsRaiseStatementSite(ALines, ARef.StartLine, ARef.StartCol) or
+    (AIsCtor and OpensForReading(ARef, ALines));
 end;
 
 { E-BIND-LIB-EFFECTS: one library target's joined verdict, cached by name. Overloads join
@@ -2763,6 +2848,7 @@ begin
   U.FileId:= FRoutines[AIndex].FileId;
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
+  U.IsMemoFill:= IsMemoFillCall(AIndex, ARef, ALines);
   { PURITYRAISE25: a System routine's qualified name is `System.<Name>` with no further dot. }
   var Bare: string:= Copy(Target, Length(SYSTEM_UNIT) + 2, MaxInt);
   var InSystem: Boolean:= StartsText(SYSTEM_UNIT + '.', Target) and not Bare.Contains('.');
@@ -3088,7 +3174,11 @@ end;
 { A local reference passed alone to a var / out parameter comes back pointing anywhere. The calls of ARoutineId and of
   the routines nested in it count. }
 procedure TPurityRun.SeedVarArguments(const ARoutine: TSymbol; ARoutineId: Int64; ABody: TPointerBody);
+const
+  LOOKUP_CALL = 'TryGetValue';
 begin
+  var OwnReach: TReach:= Default(TReach);
+  OwnReach.OwnFields:= True;
   var Refs: TList<TReference>;
   if Assigned(FFileRefs) and FFileRefs.TryGetValue(ARoutineId, Refs) then
     for var R: TReference in Refs do
@@ -3099,13 +3189,15 @@ begin
       var Args: TArray<string>:= ABody.BareArguments(R.StartLine, R.StartCol);
       var Sigs: TArray<string>:= nil;
       var Asked: Boolean:= False;
+      { 2.9 RESOLVE29: what an own container hands out is the routine's own state, as with `N:= FNotes.At(K)` }
+      var FromOwn: Boolean:= SameText(R.NameText, LOOKUP_CALL) and (NameInfo(ARoutine, LazyRootKey(R.ReceiverText)).Kind = nkSelf);
       for var K: Integer:= 0 to High(Args) do
       begin
         if (Args[K] = '') or (NameInfo(ARoutine, Args[K]).Kind <> nkAlias) then Continue;
         if not Asked then Sigs:= CalleeSignatures(ARoutineId, R);
         Asked:= True;
         for var Sig: string in Sigs do
-          if IsVarOrOutParam(Sig, K) then ABody.Seed(Args[K], TReach.Anything);
+          if IsVarOrOutParam(Sig, K) then ABody.Seed(Args[K], if FromOwn then OwnReach else TReach.Anything);
       end;
     end;
   var Nested: TList<Integer>;
@@ -3202,7 +3294,7 @@ begin
       ASum.AddParam(K, 'writes ' + W.Text + ' (through parameter #' + IntToStr(K) + ')', AChanged);
     { a table the routine also answers from may be a private cache: not proven, and no effect to name either }
     if W.IsCacheFill and (W.Reach.OwnFields or W.Reach.GlobalState) then
-      ASum.AddFlag(efUnknown, 'fills ' + W.Text + ' (possibly a cache)', AChanged)
+      ASum.AddFlag(efUnknown, 'fills ' + W.Text + WITNESS_MAYBE_CACHE, AChanged)
     else
     begin
       if W.Reach.OwnFields then ASum.AddFlag(efSelfFields, 'writes ' + W.Text + ' (through a field)', AChanged);
@@ -3230,6 +3322,7 @@ begin
   try
     FRaisesHere:= BodyEndsInRaise(ALines, FRoutines[AIndex].ImplStartLine, FRoutines[AIndex].ImplEndLine);
     FLazyRegions.Clear;
+    FMemoLookups.Clear;
     if FFacts.TryGetValue(FRoutines[AIndex].Id, Facts) then
       ApplyFacts(AIndex, ALines, Facts, Sum, Changed);
     var Tk0: Int64:= TStopwatch.GetTimeStamp;
@@ -3370,6 +3463,11 @@ begin
     Exit;
   end;
   if FUses[AIndex][AUse].DropGlobal then Exclude(CalleeSum.Flags, efGlobal);   { PURITYRAISE25: GlobalDropped }
+  if FUses[AIndex][AUse].IsMemoFill and (efSelfFields in CalleeSum.Flags) then
+  begin
+    Exclude(CalleeSum.Flags, efSelfFields);
+    ASum.AddFlag(efUnknown, 'fills ' + FUses[AIndex][AUse].Receiver.Text + WITNESS_MAYBE_CACHE, AChanged);
+  end;
   { 2.8: every enclosing frame is this routine's own or that of a routine nested in it }
   if not FCtx[AIndex].Nested then Exclude(CalleeSum.Flags, efOuterFrame);
   if (Length(CalleeSum.Params) > 0) and not FUses[AIndex][AUse].ArgsLexed then LexUse(AIndex, AUse);
