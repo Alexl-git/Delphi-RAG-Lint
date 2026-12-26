@@ -1,7 +1,6 @@
-# parameter-type-too-wide: ON by default, with an autofix (1.52)
+# parameter-type-too-wide: the autofix
 
-Since 1.52 the project rule [`parameter-type-too-wide`](parameter-type-too-wide.md) ships **ON** as a **warning**
-in `lint-all` and `lint-project`, and it has an autofix.
+The project rule [`parameter-type-too-wide`](parameter-type-too-wide.md) has an autofix. It was ON from 1.52 to 2.7. Since 2.8 it is **OFF by default**: of 20 findings that were read, 8 were worth a change. Switch it on with `--enable parameter-type-too-wide` or `"enabled": ["parameter-type-too-wide"]` in `drag-lint-lint.json`.
 
 ## What it reports
 

@@ -34,6 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4ds2.Common;
 
@@ -86,15 +87,21 @@ begin
       Fx.Put('src\uMany' + IntToStr(I) + '.pas', 'unit uMany' + IntToStr(I) + ';'#10'interface'#10'const'#10'  CManySites = ' + IntToStr(I) + ';'#10'implementation'#10'end.'#10);
     var CfgOn: string:= Fx.P('on.json');
     var CfgOff: string:= Fx.P('off.json');
-    TFile.WriteAllText(CfgOn, '{ }', TEncoding.ASCII);
+    TFile.WriteAllText(CfgOn, '{ "enabled": [ "duplicate-global-decl" ] }', TEncoding.ASCII);
     TFile.WriteAllText(CfgOff, '{ "disabled": [ "duplicate-global-decl" ] }', TEncoding.ASCII);
     var Manifest: string:= Fx.P('manifest.drag-lint.json');
     TFile.WriteAllText(Manifest, '{'#10'  "settings": { "defaultPlatform": "Win64", "sizeGuardMB": 1500, "enginePath": "auto", "maxJobs": 1 },'#10 +
       '  "indexes": { "outDir": "out", "sections": [ { "name": "SecDup", "db": "dup.sqlite", "include": ["src"] } ] }'#10'}', TEncoding.ASCII);
     var Db: string:= Fx.P('out\dup.sqlite');
     TT3.Go(Fx, ['index', '--all', '--config', Manifest, '--only', 'SecDup', '--jobs', '1']);
-    var OnOut: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', CfgOn, '--quiet']).Both;
-    var OffOut: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', CfgOff, '--quiet']).Both;
+    var OnOut, OffOut: string;
+    TDLProcess.PlainDefaults:= True;  { the subject is a run without --enable }
+    try
+      OnOut:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', CfgOn, '--quiet']).Both;
+      OffOut:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', CfgOff, '--quiet']).Both;
+    finally
+      TDLProcess.PlainDefaults:= False;
+    end;
     var Lines: TArray<string>:= nil;
     for var L: string in OnOut.Split([#10]) do
       if L.ToLower.Contains('duplicate-global-decl') then

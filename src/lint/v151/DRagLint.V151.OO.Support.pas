@@ -53,6 +53,14 @@ const
 /// </remarks>
 function OOCheckFile(const APath: string; const AWants: TFunc<string, Boolean>): TArray<TLintFinding>;
 
+/// <summary>Two interface declarations with one GUID that are the same interface, so the GUID is no copy by mistake.</summary>
+/// <param name="AGuid">The GUID as it stands in the source, with or without quotes.</param>
+/// <param name="AName">Name of the reported interface.</param>
+/// <param name="AOther">Name of the interface that has the GUID already.</param>
+/// <returns>True for the same name (alternative units, a template and its product), for the twins IRowsetSC, IRowsetP and IRowsetSCP (safecall, pointer parameters) of
+/// IRowset, and for an interface id of the system (..-0000-0000-C000-000000000046).</returns>
+function IsSameInterface(const AGuid, AName, AOther: string): Boolean;
+
 implementation
 
 uses
@@ -118,8 +126,9 @@ const
     'gehalt', 'balance', 'saldo', 'money', 'geld', 'wage', 'lohn', 'fee', 'gebuehr', 'invoice', 'rechnung',
     'vat', 'mwst', 'tax', 'steuer', 'revenue', 'umsatz', 'discount', 'rabatt', 'skonto', 'payment', 'zahlung',
     'currency');
-  NOT_MONEY_TOKENS: array[0..13] of string = ('percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',
-    'ratio', 'count', 'anzahl', 'index', 'id', 'nr', 'number', 'type');
+  { x .. sat: the amount of a drawing on an axis or of a colour part; estimated: the cost unit of a query plan (PREC28-B) }
+  NOT_MONEY_TOKENS: array[0..30] of string = ('ambient', 'diffuse', 'specular', 'x', 'y', 'z', 'ax', 'ay', 'az', 'as', 'al', 'hue', 'sat', 'estimated', 'percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',
+    'ratio', 'count', 'anzahl', 'index', 'id', 'nr', 'number', 'type', 'scale', 'zoom', 'blur');
   FLOAT_TYPES: array[0..5] of string = ('double', 'single', 'extended', 'real', 'real48', 'comp');
   SAFE_CONVENTIONS: array[0..4] of string = ('stdcall', 'cdecl', 'safecall', 'winapi', 'pascal');
   EVENT_SUFFIXES: array[0..4] of string = ('event', 'notify', 'callback', 'handler', 'proc');
@@ -326,6 +335,16 @@ begin
   end;
 end;
 
+function IsSameInterface(const AGuid, AName, AOther: string): Boolean;
+const
+  SYSTEM_IID = '-0000-0000-C000-000000000046';
+  TWIN_ENDINGS: array[0..2] of string = ('SC', 'P', 'SCP');
+begin
+  Result:= SameText(AName, AOther) or ContainsText(AGuid, SYSTEM_IID);
+  for var Ending: string in TWIN_ENDINGS do
+    Result:= Result or SameText(AName, AOther + Ending) or SameText(AName + Ending, AOther);
+end;
+
 procedure TOOScan.CheckDupGuid(const ARoot: TTSNode);
 begin
   var Intfs:= TList<TTSNode>.Create;
@@ -342,9 +361,12 @@ begin
       if Key = '' then Continue;
       var First: TTSNode;
       if Seen.TryGetValue(Key, First) then
+      begin
+        if IsSameInterface(Key, Txt(I.Parent.ChildByField('name')), Txt(First.Parent.Parent.ChildByField('name'))) then Continue;
         Add(DUP_GUID_RULE, 'warning', Format('This interface has the same GUID as the one declared at line %d; '
           + 'Supports and as cannot tell the two apart. Give one of them a new GUID.',
-          [Integer(First.StartPoint.Row) + 1]), G)
+          [Integer(First.StartPoint.Row) + 1]), G);
+      end
       else
         Seen.Add(Key, G);
     end;
@@ -386,7 +408,8 @@ begin
   end;
 end;
 
-{ camelCase / underscore split of a name into lowercase tokens }
+{ camelCase / underscore split of a name into lowercase tokens. The last capital before a small letter starts a word, so
+  the prefix of a parameter stands alone: APrice = a + price, VATRate = vat + rate (PREC28-B) }
 function NameTokens(const AName: string): TArray<string>;
 begin
   Result:= nil;
@@ -394,7 +417,9 @@ begin
   for var I: Integer:= 1 to Length(AName) do
   begin
     var C: Char:= AName[I];
-    if (C = '_') or (CharInSet(C, ['A'..'Z']) and (Cur <> '') and not CharInSet(AName[I - 1], ['A'..'Z'])) then
+    var Starts: Boolean:= CharInSet(C, ['A'..'Z']) and (Cur <> '')
+      and (not CharInSet(AName[I - 1], ['A'..'Z']) or ((I < Length(AName)) and CharInSet(AName[I + 1], ['a'..'z'])));
+    if (C = '_') or Starts then
     begin
       if Cur <> '' then Result:= Result + [LowerCase(Cur)];
       Cur:= '';
@@ -776,6 +801,8 @@ begin
 end;
 
 procedure TOOScan.CheckEventCall(const ARoot: TTSNode; const AClasses: TList<TTSNode>);
+const
+  EVENT_FIELD = 'fon';
 var
   Procedural: TStringList;
   Infos     : TObjectDictionary<string, TOOEvClass>;
@@ -885,6 +912,8 @@ begin
                   Guarded:= True;
               { 2.8: the constructor of the class sets the field to a handler: the call has one }
               for var A: string in Pair.Value do Guarded:= Guarded or SetInConstructor(Low(NameN.ChildByField('lhs')), A);
+              { 2.8: if HasDrawCellHandler then FOnDrawCell(..): the test has a name }
+              for var A: string in Pair.Value do Guarded:= Guarded or (StartsStr(EVENT_FIELD, A) and ContainsStr(Flat, 'has' + Copy(A, Length(EVENT_FIELD) + 1, MaxInt)));
               var EvName: string:= Txt(if C.NodeType = 'identifier' then C else C.ChildByField('entity'));
               if not Guarded then
                 Add(EVENT_CALL_RULE, 'warning', Format('Event %s is called without checking that a handler is '

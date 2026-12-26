@@ -325,7 +325,7 @@ Created object may leak (not freed on every path)
 
 Nobody frees the list, so every call loses its memory. A program that runs for days grows until it stops.
 
-Default: ON, info. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, info. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -367,7 +367,7 @@ out parameter not assigned on every path
 
 An out parameter promises the caller a value. When the text is empty, the caller goes on with whatever its variable held.
 
-Default: ON, warning. The code uses `System.SysUtils`.
+Default: OFF, warning. The code uses `System.SysUtils`.
 
 **Wrong**
 
@@ -432,7 +432,7 @@ Variable used before assignment; with an index (ref\_types) also a local passed 
 
 A local number is not set to 0 when the routine starts; it holds what was left on the stack. The total is right in the test and wrong at the customer.
 
-Default: ON, error.
+Default: OFF, error.
 
 **Wrong**
 

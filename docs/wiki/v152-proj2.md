@@ -22,7 +22,8 @@ it. Remove it from the project, or wire it in.
 
 | Unit | Result |
 |---|---|
-| Has an `initialization` section | silent: it registers itself |
+| Has an `initialization` section | silent: it registers itself; since 2.8 also when an `{$IFDEF}` leaves the section out of this build |
+| A form whose `initialization` does more than `RegisterClass`, for example makes the factory of a property page | silent (2.8) |
 | Registers a class in a DI container itself (`GlobalContainer.RegisterType<T>...`) | silent |
 | A form (an indexed sibling `.dfm` / `.fmx`) that the program code creates | silent |
 | A form whose class another unit names in a string (`FindClass('TNamedForm')`) | silent: opened by name |

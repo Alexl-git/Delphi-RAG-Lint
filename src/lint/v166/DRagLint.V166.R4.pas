@@ -304,6 +304,8 @@ const
   LOWEST_RSA_BITS = 256;
   BITS_STEP = 8;
   IV_ARG_POSITION = 3;
+  { goto, and the jumps of an asm block (2.8 PREC28-B) }
+  RX_JUMP = '(?i)\b(?:goto|j\w{1,4}|loop\w{0,2}|call)\s+(?:(?:short|near|far)\s+)?';
   RX_LABEL_SECTION = '(?im)^[ \t]*label\s+([^;]+);';
   RX_RSA_CALL = '(?i)\b(\w*rsa\w*)\s*\(([^()]*)\)';
   RX_RSA_ASSIGN = '(?i)\b\w*rsa\w*(?:bit|size|len)\w*\s*:=\s*(\d+)';
@@ -316,7 +318,7 @@ const
   RX_CONST_SECTION = '(?is)\bconst\b((?:\s*\w+\s*(?::[^=;]+?)?=[^;]*;)+)';
   RX_CONST_NAME = '(?m)(\w+)\s*(?::[^=;]+?)?=';
   RX_ROUTINE_HEADER = '(?im)^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor)\b';
-  RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*Add\w*|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b';
+  RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*Add(?!Client)\w*|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b';
   RX_IF_NOT = '(?is)^if\s+not\b';
   RX_BEGIN_END_BLOCK = '(?is)^begin\b(.*)\bend$';
   RX_LONE_INHERITED = '(?is)^inherited\b[^;]*$';
@@ -484,7 +486,7 @@ begin
       begin
         var LTrimmed := Trim(LName);
         var LLead := Length(LName) - Length(TrimLeft(LName));
-        if (LTrimmed <> '') and not TRegEx.IsMatch(LStripped, '(?i)\bgoto\s+' + TRegEx.Escape(LTrimmed) + '\b') then
+        if (LTrimmed <> '') and not TRegEx.IsMatch(LStripped, RX_JUMP + TRegEx.Escape(LTrimmed) + '\b') then
         begin
           var LLine, LCol: Integer;
           LIdx.Locate(LList.Index + LOffset + LLead, LLine, LCol);
@@ -616,8 +618,12 @@ begin
   var LReported := TDictionary<Integer, Boolean>.Create;
   var LIdx := TLineIndex.Create(AText);
   try
+    var LOwnClass := TRegEx.IsMatch(LStripped, '(?i)\bTCookie\s*=\s*class\b');
     for var LAdd: TMatch in TRegEx.Matches(LStripped, RX_COOKIE_ADD) do
     begin
+      { 2.8: LOwnClass: the unit declares TCookie itself (rich text); constructor TIdCookie.Create adds nothing }
+      if LOwnClass and StartsText('TCookie', LAdd.Value) then Continue;
+      if EndsText('constructor', TrimRight(Copy(LStripped, 1, LAdd.Index - 1))) then Continue;
       var LFrom := 1;
       var LTo := Length(LStripped) + 1;
       for var LHead: TMatch in LHeaders do

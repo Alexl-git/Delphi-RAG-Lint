@@ -1,7 +1,7 @@
 {
   "product": "2.7.0",
-  "extractor": "2.7.0",
-  "resolver": "2.7.0",
+  "extractor": "2.8.0",
+  "resolver": "2.8.0",
   "schema": 30,
   "groups": [
     {
@@ -4437,7 +4437,7 @@
         "what": "`drag-lint query border-links --group <name>` looks at a set of constants in every project of a group. A client that sends `cmdLoad` and a server with `case Command of cmdLoad:` have no call between them; the constant is the link. For each constant it lists the places that send it (passed to a routine, stored in a field) and the places that act on it (case label, range, comparison, set, dictionary or table with a handler, attribute), each with program, file and line. A constant has one of these states: linked; sent, no handler in the group; handled, nobody in the group sends it; sent and handled by the same programs; used by nobody. The MCP tool is `border_links`.",
         "when": "Use it before you change or remove a command, and to find commands that are dead on one side. The engine cannot see that two programs are connected: you name the constants with `--qname`, or declare them once in the manifest under `indexes.protocols`. When you do not know the constants, `--candidates` lists likely ones. A declared protocol also gives the callers view of RAD Studio and DL Console the branches Sent by and Handled by. A link does not prove that a message arrives.",
         "example": "```text\ndrag-lint query border-links --group app --qname commands\n```\n\nprints:\n\n```text\ncommands = uProto.TCommand, over named pipe\n  1 linked:\n    cmdLoad  over named pipe\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 10)  [passed to uProto.TChannel.Send]  in Client\n      handled by  uServer.TServer.Handle  (...\\server\\uServer.pas, line 51)  [case]  in Server\n  1 sent, no handler in the group:\n    cmdLost\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 11)  [passed to uProto.TChannel.Send]  in Client\n```\n\n(paths shortened)",
-        "flags": "`--group <name|x.groupproj|all>` is required. `--qname` is a protocol of the manifest, an enum (`Unit.TEnum`) or the constants of a unit whose names begin alike (`Unit.PREFIX*`); without it all declared protocols are answered. `--name <constant>` keeps one constant. `--only <states>` keeps constants with these states: `linked`, `no-handler`, `no-sender`, `same-side`, `unused` (comma list). `--platform`, `--config` and `--json` as for `query find-callers --group`. `--candidates` lists constants that one program passes to a call and another one tests, each with an example and the line for the manifest; it writes nothing. Exit code 1 means that no constant has such a state, or that there is no candidate."
+        "flags": "`--group <name|x.groupproj|all>` is required. `--qname` is a protocol of the manifest, an enum (`Unit.TEnum`), one constant (`Unit.CONSTANT` or `Unit.TEnum.Value`) or the constants of a unit whose names begin alike (`Unit.PREFIX*`); without it all declared protocols are answered. `--name <constant>` keeps one constant. `--only <states>` keeps constants with these states: `linked`, `no-handler`, `no-sender`, `same-side`, `unused` (comma list). `--platform`, `--config` and `--json` as for `query find-callers --group`. `--candidates` lists constants that one program passes to a call and another one tests, each with an example and the line for the manifest; it writes nothing. Exit code 1 means that no constant has such a state, or that there is no candidate."
       },
       "wikiPage": "query-border-links",
       "surfaces": [
@@ -4445,7 +4445,7 @@
           "type": "cli",
           "verb": "query",
           "sub": "border-links",
-          "usage": "drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
+          "usage": "drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
           "flags": [
             {
               "name": "--group",
@@ -4454,8 +4454,8 @@
             },
             {
               "name": "--qname",
-              "arg": "<protocol|Unit.TEnum|Unit.PREFIX*>",
-              "summary": "a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols."
+              "arg": "<protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>",
+              "summary": "a protocol of the manifest, an enum, one constant, or the constants of a unit whose names begin alike; without it all declared protocols."
             },
             {
               "name": "--name",
@@ -4487,7 +4487,7 @@
             }
           ],
           "helpOrder": 4,
-          "help": ["  drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]", "                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname", "                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)", "                               --candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none"]
+          "help": ["  drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]", "                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname", "                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)", "                               --candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none"]
         },
         {
           "type": "mcp",
@@ -4517,8 +4517,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "63068a28c1608d4c126a4a7563cfbb502776843eb42331b37e5c13dafe94756b"
+        "build": "2.7.0",
+        "surfaceHash": "cbeb9850a82111210522573d62892e669515018290b1fc90c6e139b0bf5c18fe"
       }
     },
     {
@@ -5942,7 +5942,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)",
+          "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the narrower rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)",
           "flags": [
             {
               "name": "--rule",
@@ -10322,20 +10322,20 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.3.0",
-      "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (ON from 2.4)",
-      "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep as the ON view in 2.4.",
+      "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (OFF by default since 2.8)",
+      "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep in 2.4.",
       "help": {
-        "what": "The lint rule `fixed-array-counter-unchecked` (ON, warning) fires when a step counter, or a copy of a count, indexes a fixed-size array (`array[Lo .. Hi]`) and no check against the array capacity guards the access. It reports at the access, not at the increment. A test against `High(arr)` or `Length(arr)` before the access keeps it silent. It has no automatic fix.",
+        "what": "The lint rule `fixed-array-counter-unchecked` (OFF by default, warning) fires when a step counter, or a copy of a count, indexes a fixed-size array (`array[Lo .. Hi]`) and no check against the array capacity guards the access. It reports at the access, not at the increment. A test against `High(arr)` or `Length(arr)` before the access keeps it silent. It has no automatic fix.",
         "when": "Use it when a loop appends into a fixed-size buffer, to find the missing capacity check before the counter runs past the end. It replaced the broader index-possibly-out-of-range sweep as the default view.",
         "example": "```text\ndrag-lint lint Demo.pas --db demo.sqlite --rule fixed-array-counter-unchecked\nDemo.pas 24:5  [warning] fixed-array-counter-unchecked: 'vN' is stepped at line 25 and indexes the fixed-size array vItems[0 .. 3] at line 24 with no capacity check on any path -- test it against High(vItems) before the access (in TDemo.Fill)\n```\n\nthe finding names the counter, the array, its bounds and both lines; add `if vN <= High(vItems) then` before the access and it goes away.",
-        "flags": "--rule fixed-array-counter-unchecked limits the run to this rule. --db names the index. --json prints the finding as JSON. The rule is ON by default; --disable fixed-array-counter-unchecked turns it off."
+        "flags": "--rule fixed-array-counter-unchecked limits the run to this rule. --db names the index. --json prints the finding as JSON. The rule is OFF by default since 2.8; --enable fixed-array-counter-unchecked turns it on."
       },
       "wikiPage": "fixed-array-counter-unchecked",
       "surfaces": [
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
+          "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default OFF since 2.8, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
           "flags": [
             {
               "name": "--rule",
@@ -10536,7 +10536,7 @@
       "audience": "both",
       "verified": {
         "date": "2026-12-24",
-        "by": "DFMVALUE27",
+        "by": "ENGINE",
         "build": "2.6.0",
         "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
@@ -12330,7 +12330,7 @@
       "help": {
         "what": "`drag-lint lint-all` reports form-no-ui-path for a form of the program that no menu or click path from the main form reaches. Possible callers keep it quiet: popup forms, class registries, FindClass by name and the .dpr itself. A call in another letter case and a bare ShowModal inside `with frmX do` count as opening the form (2.8).",
         "when": "Use it when you look for forms that are shipped but unreachable by a user, before you delete them or as a check on a restructured menu. A finding on a form reached only by a name string is accepted with a dl:ok review.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule form-no-ui-path\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0) it reports 0 findings, so no hit is shown here. The rule is on by default (warning); `drag-lint explain form-no-ui-path` says it flags a form that no menu or click path from the main form reaches. Accept a form created by name with a `dl:ok` marker that says why.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule form-no-ui-path\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0) it reports 0 findings, so no hit is shown here. The rule is OFF by default since 2.8 (warning); `drag-lint explain form-no-ui-path` says it flags a form that no menu or click path from the main form reaches. Accept a form created by name with a `dl:ok` marker that says why.",
         "flags": "--rule `<id>` limits the run to this rule and --disable `<id>` turns it off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
       },
       "wikiPage": "form-no-ui-path",
@@ -17119,7 +17119,7 @@
       ],
       "audience": "both",
       "requires": ["index"],
-      "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read or a rule failed (notices `unreadable-files` and `rule-skipped-error`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
+      "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read, a rule failed or a rule ran over its time budget (notices `unreadable-files`, `rule-skipped-error` and `rule-skipped-budget`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -18393,10 +18393,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.46.0-alpha",
-      "summary": "Project lint rule, ON since 1.52 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
+      "summary": "Project lint rule, OFF by default since 2.8 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
       "intro": "Read this to see what parameter-type-too-wide reports and how it relates to narrow-param. It runs in lint-all and lint-project over a project index.",
       "help": {
-        "what": "`parameter-type-too-wide` is a project lint rule (warning, on since 1.52, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
+        "what": "`parameter-type-too-wide` is a project lint rule (warning, OFF by default since 2.8, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
         "when": "Use it to find where a routine asks for more than it uses, before a refactoring or a test that wants to pass a lighter object.",
         "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule parameter-type-too-wide\n...\\src\\storage\\DRagLint.Storage.SQLite.pas line 14122  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQ...\nlint-all: 1 finding(s) -- 0 error(s), 1 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nlists each parameter with its current type and the proposed ancestor. Apply one with `drag-lint narrow-param --routine <QName> --param <name> --apply --project App.dproj`.",
         "flags": "`--rule parameter-type-too-wide` runs only this rule, `--disable` switches it off; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; `--changed-since <rev>` checks only units changed since a revision."
@@ -18426,23 +18426,23 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.7.0",
+        "surfaceHash": "3455516d935d4db2476e69d80258adc936e2a0429a888e0805baf41953256709"
       }
     },
     {
       "id": "v152-ptw",
-      "title": "parameter-type-too-wide ON by default, with an autofix",
+      "title": "parameter-type-too-wide: the autofix",
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "parameter-type-too-wide ships ON as a warning in lint-all / lint-project with an autofix that retypes the parameter through the compile gate",
+      "summary": "parameter-type-too-wide (OFF by default since 2.8) has an autofix that retypes the parameter through the compile gate",
       "intro": "Read this when lint-all reports parameter-type-too-wide and you want to fix it, or want to know why a similar routine is not reported. The rule reports a class-typed parameter whose routine uses only members an ancestor declares; it skips library code, overrides and virtual methods, interface methods, published and form-bound event handlers and routines taken as a method pointer. The fix re-proves the finding, retypes both routine headers, adds the ancestor's unit to uses when needed, and with --compile-gate keeps the edit only when the project still builds.",
       "help": {
-        "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` is on by default as a warning: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
+        "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` (a warning, OFF by default since 2.8) says: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
         "when": "Use it when you want routines to ask for the narrowest type they need, so more callers can use them, and you want the change proven by a build instead of trusted.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\nsrc\\storage\\DRagLint.Storage.SQLite.pas:<line>:1  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQLite.RollFileBatch is declared TFDConnection but only members of TFDCustomConnection are used -- declare it TFDCustomConnection so callers are not tied to the wid...\n1 finding(s)\ndrag-lint lint Tree.pas --db _D-RAG\\App.sqlite --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide --apply --project App.dproj --compile-gate\n```\n\nThe first lists findings that name the parameter, the declared type and the wider type that is enough; the second retypes one unit and keeps the change only if the build passes (the second line was not run here).",
         "flags": "--rule picks the rule; --fix --fix-rule parameter-type-too-wide proposes the retyping; --apply writes it; --project names the project to build; --compile-gate requires the build to pass; --db names the index."
@@ -18495,10 +18495,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "f9c53eb59ee295b183846d32d56a2d6476908cd2691d6c15e6c959a5cb6334ce"
+        "build": "2.7.0",
+        "surfaceHash": "782f4a6961e94e93553af9f1d4db327f4fcc65fe1a4a61c2793eaa47988009a5"
       }
     },
     {
@@ -18511,7 +18511,7 @@
       "summary": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "intro": "Read this when a lint run shows a rule-skipped-budget note, when you want to change or turn off the per-rule time budget, or when index warns that a unit is near the parse limit.",
       "help": {
-        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
+        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. Such a run is incomplete, not clean (2.8): its count line ends `-- incomplete: N rule(s) not finished in time on M file(s): <rules>`, `--json` has a row with `skipped_rules` and `incomplete` per file, and exit 0 becomes 2, also with `--rule`. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
         "when": "Read it when a lint run prints a rule-skipped-budget note, when you want to change or disable the budget, or when index warns about a unit near the parse limit.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --no-budget\n```\n\nruns every rule on every file however long it takes, the right mode for measuring. Without the flag a slow rule on a slow machine produces a note of the form `<rule> (<ms> ms) exceeded the per-rule time budget of 2000 ms on this file and was skipped for it; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings`. (A normal lint-all of DL's own 909 units printed no such note; the text is the format string in the code.)",
         "flags": "--no-budget (lint, lint-all) switches the budget off for the run; the limit itself is `rule_time_budget_ms` in the lint configuration; index: --max-file-kb sets the file-size ceiling that decides whether a unit is parsed."
@@ -18619,10 +18619,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "d2e0226b085c2c78d2f31b662a8c34eff7736462388fb1f061c22398f5fcd4d1"
+        "build": "2.7.0",
+        "surfaceHash": "6505d17f660eda7b8d3c9813f2d4a7fe01220845ee98fc8681706a70f7e0c290"
       }
     },
     {
@@ -19374,7 +19374,7 @@
       "help": {
         "what": "Six lint rule defaults and two thresholds changed in 1.68 on measured counts. `sql-select-star` and `processmessages-in-handler` are now on; `boolean-flag-parameter`, `data-clump`, `default-parameter` and `method-order` are off; `routine-nesting-depth` and `duplicate-code` report fewer findings. `drag-lint rules --json` and `drag-lint explain <rule>` print each measured reason.",
         "when": "Read it when a rule appears or disappears from your report after an upgrade, or when you want to know why a rule ships on or off.",
-        "example": "```text\ndrag-lint rules --rule method-order --json\n{\"rules\":[{\"id\":\"method-order\",\"category\":\"structure\",\"title\":\"Method bodies are not in the order of the class declaration\",\"default_severity\":\"hint\",\"default_enabled\":false,\"default_reason\":\"OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, ...\ndrag-lint explain method-order\nRule:           method-order  [structure, builtin]\nMeaning:        Method bodies are not in the order of the class declaration\nDefault:        OFF, severity hint\nDefault why:    OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, ...\n```\n\nThe first prints the rule's default state and severity; the second prints its description and the measured reason for its default.",
+        "example": "```text\ndrag-lint rules --rule method-order --json\n{\"rules\":[{\"id\":\"method-order\",\"category\":\"structure\",\"title\":\"Method bodies are not in the order of the class declaration\",\"default_severity\":\"hint\",\"default_enabled\":false,\"default_reason\":\"OFF since 1.68: 123 findings in 108 files on DL, ...\ndrag-lint explain method-order\nRule:           method-order  [structure, builtin]\nMeaning:        Method bodies are not in the order of the class declaration\nDefault:        OFF, severity hint\nDefault why:    OFF since 1.68: 123 findings in 108 files on DL, ...\n```\n\nThe first prints the rule's default state and severity; the second prints its description and the measured reason for its default.",
         "flags": "`rules`: --json, --category, --standard, --rule, --rules-dir, --target-compiler, --project. `explain`: --json, --format, --rules-dir. Thresholds live in the `thresholds` object of the lint configuration (`routine-nesting-depth`, `duplicate-code`)."
       },
       "wikiPage": "rule-defaults-168",
@@ -19653,7 +19653,7 @@
       "summary": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
       "intro": "Read this when a --json array or SARIF result list held rows that are not findings, when a script counts findings, or when you need the run's own remarks (skipped rules, call-edge census, stale index) in one file.",
       "help": {
-        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings. Another id is `rule-skipped-error`: a rule raised an exception, so its findings for that unit are missing; it follows the same rules (named on stderr, a row in the `--json` array, exit 2 instead of 0).",
+        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings. Another id is `rule-skipped-error`: a rule raised an exception, so its findings for that unit are missing; it follows the same rules (named on stderr, a row in the `--json` array, exit 2 instead of 0), and so does `rule-skipped-budget`, a rule that ran over its time budget on a file (2.8).",
         "when": "Use it when a script or CI job counts findings and must not count notes, or when you want the run's remarks in one file. `drag-lint rules --json` marks each notice rule with `\"notice\": true`. `--notices-in-findings` brings back the old shape, with the notices mixed into the findings; it will be removed in a later release.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --json --notices-file notices.json --quiet\n```\n\nprints the findings as JSON and writes notices.json, a JSON array whose first row here is `{\"rule\": \"library-rules-not-run\", \"severity\": \"info\", ...}` with the full message.",
         "flags": "`--notices-file <path>` writes the notice rows. --notices-in-findings puts them back into the --json findings (will be removed in a later release). --json and --format sarif print findings only."
@@ -19703,8 +19703,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "82281e1c4e89a8e10b645163728ec65014c051e78080843b909336752bece6b0"
+        "build": "2.7.0",
+        "surfaceHash": "4dd43443ba05e5f2aa05039921cdb49b57bf42d5d345fa26645e7262c03ad330"
       }
     },
     {
@@ -21355,8 +21355,8 @@
       "intro": "Read this when your code must still build on an older Delphi (12, 10.4, XE7, 5 ...): pass --target-compiler or set target_compiler in drag-lint-lint.json, and lint stops suggesting syntax that compiler cannot take.",
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
-        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n766 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n766 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -34689,7 +34689,7 @@
           "command": "drag-lint lint-all --project <x.dproj> --db <db> --dl-only --baseline <dl-baseline.json>"
         }
       ],
-      "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible. 2.3 LSPEDGE23: a fact that names a method by its implementation line binds too (one routine whose declaration or implementation starts on decl_line). 2.4: --dl-only covers the type facts too (a run that read them is edge mode dl+lsp and tags the findings only they make via lsp); findings-map no longer counts the lint-edges note row as a finding.",
+      "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible. 2.3: a fact that names a method by its implementation line binds too (one routine whose declaration or implementation starts on decl_line). 2.4: --dl-only covers the type facts too (a run that read them is edge mode dl+lsp and tags the findings only they make via lsp); findings-map no longer counts the lint-edges note row as a finding.",
       "access": "cli-only",
       "accessReviewed": {
         "date": "2026-12-21",
@@ -38839,7 +38839,7 @@
           "command": "drag-lint data resume --job-dir <export folder>"
         }
       ],
-      "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only. 2.2 D01: the four defaults of SPEC Q1-Q4 are stated and pinned (no verb writes into an existing database or non-empty folder, E_TARGET_NOT_NEW; --via-modules stays opt-in; BDE missing is E_DRIVER_MISSING). 2.2 D03: the Excel module dl-data-excel.exe (Win64, read only) reads the sheets of an .xlsx workbook as tables: data export with kind excel writes one CSV per sheet into a new folder (conn: file, header_row, infer_rows, sheet, types); experimental. 2.4 XLSXW24: excel: read + write-new -- data export --to excel writes the tables of any source into ONE new workbook <output>\\<leaf>.xlsx (one sheet per table, caps write-new / truncate / finish, FINISHED journal line, deterministic bytes, text never a formula); experimental.",
+      "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only. 2.2 D01: the four defaults of SPEC Q1-Q4 are stated and pinned (no verb writes into an existing database or non-empty folder, E_TARGET_NOT_NEW; --via-modules stays opt-in; BDE missing is E_DRIVER_MISSING). 2.2 D03: the Excel module dl-data-excel.exe (Win64, read only) reads the sheets of an .xlsx workbook as tables: data export with kind excel writes one CSV per sheet into a new folder (conn: file, header_row, infer_rows, sheet, types); experimental. 2.4: excel: read + write-new -- data export --to excel writes the tables of any source into ONE new workbook <output>\\<leaf>.xlsx (one sheet per table, caps write-new / truncate / finish, FINISHED journal line, deterministic bytes, text never a formula); experimental.",
       "access": "cli-only",
       "accessReviewed": {
         "date": "2026-12-21",
@@ -49020,7 +49020,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise (bug-patterns, warning)",
+        "summary": "Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -58980,7 +58980,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Long numeric literal without digit separators -- write 1_000_000 (Delphi 13) so the magnitude reads at a glance (modernize, hint, fixable)",
+        "summary": "Long numeric literal without digit separators -- write 1_000_000 (Delphi 11 and later) so the magnitude reads at a glance (modernize, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

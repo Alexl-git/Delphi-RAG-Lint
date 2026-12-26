@@ -370,6 +370,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasX64Directive: Boolean;
+    /// <summary>True when a directive between asm and end asks for the processor: the block holds a variant for each.</summary>
+    /// <param name="AAsmEnd">Position after the word asm, counted from 1.</param>
+    /// <returns>True for `asm {$IFDEF CPUX86} .. {$ELSE} .. {$ENDIF} end`.</returns>
+    function ChoosesArchInside(AAsmEnd: Integer): Boolean;
     /// <summary>The body text (masked) of a routine.</summary>
     /// <param name="ARoutine"><!-- drag-lint:auto type -->const TAppRoutine</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: Copy(FMasked,
@@ -617,6 +621,7 @@ const
   DIRECTIVE_WORDS = ',overload,inline,stdcall,cdecl,register,safecall,virtual,override,reintroduce,static,deprecated,platform,dynamic,final,';
   ARCH64_RE = '\b(CPUX64|WIN64|CPU64BITS|CPU64)\b';
   ARCH32_RE = '\b(CPUX86|CPU386|WIN32|CPU32BITS)\b';
+  TARGET_RE = '\bTARGET_X(86|64)\b';
 
 function ReadAppSource(const APath: string): string;
 begin
@@ -1164,6 +1169,16 @@ begin
     if TRegEx.IsMatch(D.Text, ARCH64_RE) then Exit(True);
 end;
 
+function TAppSrc.ChoosesArchInside(AAsmEnd: Integer): Boolean;
+begin
+  Result:= False;
+  var Stop: TMatch:= TRegEx.Match(Copy(FMasked, AAsmEnd, MaxInt), '\bend\b', [roIgnoreCase]);
+  if not Stop.Success then Exit;
+  var Arch: TRegEx:= TRegEx.Create(ARCH64_RE + '|' + ARCH32_RE + '|' + TARGET_RE, [roIgnoreCase]);
+  for var D: TAppDirective in FDirs do
+    if (D.Pos > AAsmEnd) and (D.Pos < AAsmEnd + Stop.Index) and Arch.IsMatch(D.Text) then Exit(True);
+end;
+
 function TAppSrc.BodyOf(const ARoutine: TAppRoutine): string;
 begin
   Result:= Copy(FMasked, ARoutine.BodyPos, ARoutine.BodyEnd - ARoutine.BodyPos);
@@ -1432,10 +1447,31 @@ const
   CIPHER_RE =
     '\b(?:TDCP_(?:des|3des|rc2|rc4|rc5)|cmECB|CALG_(?:DES|3DES|3DES_112|RC2|RC4)|BCRYPT_(?:DES|3DES|3DES_112|RC2|RC4)_ALGORITHM|' +
     'BCRYPT_CHAIN_MODE_ECB|EVP_(?:des|rc2|rc4)\w*|EVP_\w+_ecb|DES_ecb_encrypt|TIdBlockCipherIntercept)\b(?!\s*=\s*(?:class|\$|\d))';
+  { PREC28-B: the name stands in the value list of an enumeration being declared: 'TMode = (cmCBC, cmECB' uses nothing }
+  OWN_ENUM_RE = '(?:;|\btype)\s*\w+\s*=\s*\([^()]*$';
+  { PREC28-B: a translated C header declares every cipher of the library and loads it by name: no line of that uses one }
+  IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bLoad\w*\s*\([^;()]*|\bAssigned\s*\(\s*|\bRegister\w*\s*\([^;()]*)$';
+  IMPORT_AFTER_RE  = '^\s*(?:(?:,\s*\w+)*\s*:\s*(?:function|procedure|T\w+)\b|:=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+)';
 var
   M: TMatch;
+
+  function IsImport: Boolean;
+  begin
+    { the masked text is long: a window around the name is enough }
+    var From: Integer:= if M.Index > 200 then M.Index - 200 else 1;  // dl:ok large-magic-number@06ad -- REVIEWED 2026-12-25 INT28: characters of text looked at before the match
+    Result:= TRegEx.IsMatch(Copy(ASrc.Masked, From, M.Index - From), IMPORT_BEFORE_RE, [roIgnoreCase])
+      or TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, 200), IMPORT_AFTER_RE, [roIgnoreCase]);
+  end;
+
+  { the unit that declares the class: its own methods use no cipher by naming it }
+  function DeclaredHere: Boolean;
+  begin
+    Result:= M.Value.StartsWith('T') and TRegEx.IsMatch(ASrc.Masked, '\b' + M.Value + '\s*=\s*class\b', [roIgnoreCase]);
+  end;
+
 begin
   for M in TRegEx.Matches(ASrc.Masked, CIPHER_RE, [roIgnoreCase]) do
+    if not IsImport and not DeclaredHere and not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then  // dl:ok regex-created-in-loop@d0a1 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     AOut.Add(MakeFinding(ASrc, APath, RULE_WEAK_CIPHER, 'warning',
       'The cipher or mode ' + M.Value + ' is broken or leaks plaintext structure (DES, 3DES, RC2, RC4, ECB) -- use AES in GCM or CBC mode with a random IV.',
       M.Index + 1, M.Index + 1 + M.Length));
@@ -1454,6 +1490,7 @@ begin
   for T in ASrc.Toks do
   begin
     if T.Low <> 'asm' then Continue;
+    if ASrc.ChoosesArchInside(T.EndPos) then Continue;
     Blocks:= ASrc.Enclosing(T.Pos);
     HasElse:= False;
     for B in Blocks do
@@ -1481,6 +1518,8 @@ end;
 
 class procedure TAppChecks.WritelnInGuiApp(const ASrc: TAppSrc; const APath: string; const AProgramHasConsole: TProgramConsoleProbe;
   AOut: TList<TLintFinding>);
+const
+  MAX_COUNT_ARG = 40; { characters looked at behind the first argument }
 var
   Uses_, FirstArg: string;
   UM, M: TMatch;
@@ -1497,6 +1536,8 @@ begin
   for UM in TRegEx.Matches(ASrc.Masked, '\buses\b([\s\S]*?);', [roIgnoreCase]) do Uses_:= Uses_ + ' ' + UM.Groups[1].Value;
   Gui:= TRegEx.IsMatch(Uses_, '\b(?:Vcl\.|FMX\.)?(?:Forms|Controls)\b', [roIgnoreCase]);
   if not Gui then Exit;
+  { 2.8 PREC28-B: a stream class of the unit has a method Write; neither its header nor a bare call is the console }
+  if TRegEx.IsMatch(ASrc.Masked, '\b(?:procedure|function)\s+(?:\w+\s*\.\s*)?Write(?:Ln)?\b', [roIgnoreCase]) then Exit;
   for M in TRegEx.Matches(ASrc.Masked, '(?<![\w\.])(?:System\.)?(Write|WriteLn)\s*\(\s*([^,\)]*)', [roIgnoreCase]) do
   begin
     FirstArg:= Trim(M.Groups[2].Value);
@@ -1504,7 +1545,8 @@ begin
     if (FirstArg <> '') and TRegEx.IsMatch(FirstArg, '^\w+$') and
        (TRegEx.IsMatch(FirstArg, '(?:File|Log|Txt|Writer|Stream)$', [roIgnoreCase]) or
         TRegEx.IsMatch(ASrc.Masked, '\b' + FirstArg + '\b\s*(?:,\s*\w+\s*)*:\s*(?:System\.)?(?:TextFile|Text|TStreamWriter|TTextWriter|TStringWriter)\b', [roIgnoreCase])) then Continue;
-    Skip:= False;
+    { 2.8 PREC28-B: Write(X, SizeOf(X)) hands a buffer and its length to a stream (a method, or with Stream do) }
+    Skip:= TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);  // dl:ok regex-created-in-loop@aecc -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     Blocks:= ASrc.Enclosing(M.Index + 1);
     for B in Blocks do
       if TRegEx.IsMatch(B.Cond, 'CONSOLE|DEBUG|TESTINSIGHT') then Skip:= True;

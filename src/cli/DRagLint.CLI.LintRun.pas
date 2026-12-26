@@ -284,7 +284,7 @@ uses
   , DRagLint.V169.Sonar4 { 1.69 SONAR-4: lint <config file> goes to the secret scan }
   , DRagLint.V200.SqlRules { 2.0: lint <file.sql> goes to the SQL text rules }
   , DRagLint.V210.SchemaRules { 2.1: and to the SQL query, procedure and table rules }
-  , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }
+  , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }  // dl:unit DRagLint.V280.FontFiles accepted -- the rule id belongs to the rule
   , DRagLint.V210.SecretFiles { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
@@ -317,6 +317,8 @@ function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: stri
 { Forward: DoLint needs the project's scoped closure for unit-not-in-dpr's third
   direction, and BuildProjectFileScope is defined some 3,000 lines below it. }
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>; forward;
+function UsedUnitLibraryDb(const AArgs: TArgs): string; forward;
+function DropUnreadableLibraryDb(var ALibDb: string; AQuiet: Boolean = False): Boolean; forward;
 { Forward: DoLint and DoLintAll both ask which .dproj owns the run for
   ifdef-undefined-symbol; it sits beside ManifestProjectFileForDb, far below. }
 function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string; forward;
@@ -2973,7 +2975,10 @@ begin
   end;
   { 2.4 META24: a notice made as a finding (rule-skipped-budget) leaves HERE, before the filter, the baseline, --fail-on and the count. }
   var NoticeFindings: TArray<TLintFinding>:= nil;
-  if not AArgs.NoticesInFindings then AFindings:= PartitionNotices(AFindings, NoticeFindings);
+  if not AArgs.NoticesInFindings then AFindings:= PartitionNotices(AFindings, NoticeFindings)
+  else if not (AArgs.AsJson or SameText(AArgs.Format, 'json')) then { the 2.3 shape: a line per file; --json gets its row below }
+    for var Late: TLintFinding in RuleSkipFindings do
+      if Late.RuleId = RULE_SKIPPED_BUDGET_ID then AFindings:= AFindings + [Late];
   MarkLspFindings(AFindings);
   { 2.2 LSPLINT guard 1: which edges this run read -- stderr for text / SARIF (stdout stays the report), a note row in JSON. }
   EdgeCensus:= TakeEdgeCensus(if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath);
@@ -4216,7 +4221,6 @@ const
   LINT_GATE_WITH_HIDING: array[0..1] of string = ('with-hides-outer-symbol', 'enum-read-inside-with');
   LINT_GATE_ROUTINE_METRICS: array[0..3] of string = (
     'too-many-parameters', 'too-many-locals', 'method-too-long', 'deep-nesting');
-  LINT_GATE_MISSING_INHERITED: array[0..1] of string = ('missing-inherited-ctor', 'missing-inherited-dtor');
   LINT_GATE_FORMAT_CALL: array[0..2] of string = ('format-argument-count', 'format-specifier-type-mismatch', 'format-specifier-invalid');
   LINT_GATE_NAMING: array[0..10] of string = (
     'type-name-prefix', 'field-name-prefix', 'param-name-prefix', 'method-pascalcase', 'const-casing',
@@ -5361,7 +5365,7 @@ begin
   begin
     if SkipUnreadable(EffPath) then { 2.6 LOCKENABLE26: nothing to analyse; the wrapper exits 2 }
     begin
-      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
+      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end));
     end;
   end;
   { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
@@ -5371,7 +5375,7 @@ begin
     Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) + TV210SchemaRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath) + TSecretFileChecks.ScanConfigFile(EffPath),
       ExceptRuleId(LaneRulesOff, AArgs.Rule),
       procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
-        [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
+        [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
 
     The IDE lints an unsaved buffer by writing %TEMP%\drag-lint-live-<tick>.pas
@@ -6021,10 +6025,6 @@ begin
       if GateDue(Guard, NarrowRule, GateKept, ['code-after-exit']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit(EffPath);
       { v0.47: Exit/Break/Continue/Halt inside a finally block }
       if GateDue(Guard, NarrowRule, GateKept, ['control-flow-in-finally']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(EffPath);
-      { v0.47: constructor/destructor without an inherited call (one walk emits both ids) }
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_MISSING_INHERITED) then
-        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(EffPath) do
-          if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v0.48: routine size/complexity metrics (conservative defaults: params>7, locals>25, body>120 lines, nesting>5) }
       if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_ROUTINE_METRICS) then
         for F in RoutineMetricFindings(EffPath, 'method-too-long', Cfg) do
@@ -6344,7 +6344,9 @@ begin
           if WantsDue(Guard, NarrowRule, ['used-unit-not-resolvable']) then
           begin
             TraceLintChecker('used-unit-resolvable');
-            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, LintLibraryDb(AArgs), AArgs.ProjectPath) do
+            var UnitLibDb: string:= UsedUnitLibraryDb(AArgs);
+            DropUnreadableLibraryDb(UnitLibDb);
+            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, UnitLibDb, AArgs.ProjectPath) do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
                 Findings:= Findings + [F];
           end;
@@ -6525,6 +6527,7 @@ begin
     The guard asserts that NO output line names the snapshot, because a
     half-applied rewrite reads as correct in a spot check and quietly puts marks
     in the wrong file. }
+  if StandInLogical <> '' then RenameSkippedFile(EffPath, StandInLogical); { 2.8 }
   if StandInLogical <> '' then
     for var SiI: Integer := 0 to High(Findings) do
     begin
@@ -6563,7 +6566,7 @@ begin
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
     procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end,
+            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end,
     { Item 1b: the scanned set makes review-marker-unused and
       review-marker-malformed reachable from `lint` at all. Both were structurally
       impossible here -- this argument was nil -- so a file could carry a marker
@@ -6866,15 +6869,24 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B: the library used-unit-not-resolvable asks: --library-db or the manifest's, else the last of several --db
+  (lsp hands its child the active project and the library that way). '' = none, and the rule judges nothing. }
+function UsedUnitLibraryDb(const AArgs: TArgs): string;
+begin
+  Result:= LintLibraryDb(AArgs);
+  if (Result = '') and (Length(AArgs.DbPaths) > 1) then Result:= AArgs.DbPaths[High(AArgs.DbPaths)];
+end;
+
 const
   { 1.70 LIBWARN: the project rules whose collector TProjectLintRules.Run hands the platform LIBRARY store
     (DRagLint.Lint.ProjectRules.pas). Read from the code, not from memory; pinned by DLT.V170libwarn.
     GATED: the collector exits at once on a nil library -- without one the rule does not run at all. }
-  LIBRARY_GATED_RULES: array[0..1] of string = ('ancestor-not-in-project', 'opaque-to-analysis');
+  LIBRARY_GATED_RULES: array[0..2] of string = ('ancestor-not-in-project', 'opaque-to-analysis',
+    'used-unit-not-resolvable'); { 2.8: without a library every RTL unit was reported, 2220 rows on one project }
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..31] of string = (
+  LIBRARY_FED_RULES: array[0..30] of string = (
     'global-only-uses-edge', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
@@ -6883,7 +6895,7 @@ const
     'field-written-never-read', 'reset-misses-field', 'override-changes-default-param',  { 2.7 NEWRULE27-A }
     { measured, not read: an A/B lint-all of a Loader2025 copy with and without the D13 library moved these too
       (their library reads sit in the per-file checks and TProjectChecks, which get LibDb): }
-    'used-unit-not-resolvable', 'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
+    'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
     'explicit-default-property-reference', 'taint-path-traversal');
 
 type
@@ -7486,13 +7498,14 @@ end;
 /// without a library -- the same degrade lint-project always had.</summary>
 /// <param name="ALibDb">In: the library DB path ('' = none). Out: unchanged when
 /// readable, absent or ''; '' when the file exists but will not open.</param>
+/// <param name="AQuiet">True = no line, for a run that has written it before.</param>
 /// <returns>True when the library was dropped; one line
 /// `warning: library DB &lt;path&gt; unreadable (&lt;sqlite message&gt;) -- continuing
 /// without it` has then gone to stderr.</returns>
 /// <remarks>Shared by DoLintAll and DoLintProject so both verbs say the same words.
 /// A stale-schema library is NOT dropped here: OpenLibraryStoreIfCurrent owns that
 /// case and its own warning. The probe opens read-only and releases at once.</remarks>
-function DropUnreadableLibraryDb(var ALibDb: string): Boolean;
+function DropUnreadableLibraryDb(var ALibDb: string; AQuiet: Boolean): Boolean;
 begin
   Result:= False;
   if (ALibDb = '') or (not TFile.Exists(ALibDb)) then Exit;
@@ -7502,7 +7515,8 @@ begin
   except
     on E: Exception do
     begin
-      Writeln(ErrOutput, Format('warning: library DB %s unreadable (%s) -- continuing without it', [ALibDb, E.Message]));
+      if not AQuiet then
+        Writeln(ErrOutput, Format('warning: library DB %s unreadable (%s) -- continuing without it', [ALibDb, E.Message]));
       ALibDb:= '';
       Result:= True;
     end;
@@ -8146,8 +8160,6 @@ begin
           ScanAdd( 5, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit       (PasPath));
         if GateDue(Guard, Nr, FlowKeep, ['control-flow-in-finally']) then
           ScanAdd( 6, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(PasPath));
-        if GateDue(Guard, Nr, FlowKeep, LINT_GATE_MISSING_INHERITED) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(PasPath) do ScanList.Add(F);
         ScanMark(7);
         if GateDue(Guard, Nr, FlowKeep, LINT_GATE_ROUTINE_METRICS) then
           for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do ScanList.Add(F);
@@ -8520,7 +8532,7 @@ begin
       conflating them is what would put an expensive rule back behind an opt-in
       nobody sets. }
     var OptIn: TArray<string>:= nil;
-    if Cfg.ShouldKeep('global-only-uses-edge', False) then
+    if Cfg.ShouldKeep('global-only-uses-edge', True) then
       OptIn:= OptIn + ['global-only-uses-edge'];
     if Cfg.ShouldKeep('uses-global-census', False) then
       OptIn:= OptIn + ['uses-global-census'];
@@ -8557,7 +8569,7 @@ begin
       if Cfg.ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn:= OptIn + [Bx];
     if Cfg.ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
       OptIn:= OptIn + ['opaque-to-analysis'];
-    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}False) then   { G8 }
+    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8; OFF since 2.8 (PREC28) }
       OptIn:= OptIn + ['virtual-never-overridden'];
     if Cfg.ShouldKeep('init-order-hazard', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
       OptIn:= OptIn + ['init-order-hazard'];
@@ -8577,7 +8589,7 @@ begin
       OptIn:= OptIn + ['data-clump'];
     if Cfg.ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn:= OptIn + ['speculative-generality'];
-    if Cfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}False) then   { 1.46 lane t4; ON since 1.52 lane PTW (B7) }
+    if Cfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}True) then   { 1.46 lane t4; OFF since 2.8 (PREC28) }
       OptIn:= OptIn + ['parameter-type-too-wide'];
     for var Rt in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
       if Cfg.ShouldKeep(Rt, RefTypeRuleDefaultOff(Rt)) then OptIn:= OptIn + [Rt];
@@ -9073,7 +9085,8 @@ begin
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
         + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
-        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix; { 1.71 DOCFIX }
+        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix { 1.71 DOCFIX }
+        + RuleTimeSummarySuffix; { 2.8 }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).
@@ -9202,9 +9215,8 @@ begin
   { 1.52 BUDGET (D9): the rules the per-rule time budget skipped, once per run (each file also got a rule-skipped-budget note) }
   { v169 DFMFLAKY: a machine-readable run gets the line on stderr -- with --rule the per-file note is narrowed
     away too, and a budget skip then dropped findings without a trace (M2022: 568 or 756 on one index) }
-  if RuleBudgetSummaryLine <> '' then
-    if IsMachineReadableOutput(AArgs) then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine)
-    else EmitNoteLine(AArgs, 'lint-all: ' + RuleBudgetSummaryLine);
+  { 2.8: always on stderr; stdout has the summary line, which says "incomplete" }
+  if RuleBudgetSummaryLine <> '' then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine);
   { v162 Q2RULES (G-52): estimated repair time, once per text run; an estimate, labelled as one }
   if RepairSurv <> nil then
   begin
@@ -9298,7 +9310,7 @@ begin
       the rule would silently report nothing, which is precisely the divergence
       the sibling-resolver comment above exists to prevent. }
     var OptIn2: TArray<string>:= nil;
-    if LoadLintConfig(AArgs).ShouldKeep('global-only-uses-edge', False) then
+    if LoadLintConfig(AArgs).ShouldKeep('global-only-uses-edge', True) then
       OptIn2:= OptIn2 + ['global-only-uses-edge'];
     if LoadLintConfig(AArgs).ShouldKeep('uses-global-census', False) then
       OptIn2:= OptIn2 + ['uses-global-census'];
@@ -9321,7 +9333,7 @@ begin
       OptIn2:= OptIn2 + ['assert-with-side-effect'];
     for var Bx in LANE_BEFFECT_RULES do   { lane B-EFFECT }
       if LoadLintConfig(AArgs).ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn2:= OptIn2 + [Bx];
-    if LoadLintConfig(AArgs).ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}False) then   { G8 }
+    if LoadLintConfig(AArgs).ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8; OFF since 2.8 (PREC28) }
       OptIn2:= OptIn2 + ['virtual-never-overridden'];
     if LoadLintConfig(AArgs).ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
       OptIn2:= OptIn2 + ['opaque-to-analysis'];
@@ -9343,7 +9355,7 @@ begin
       OptIn2:= OptIn2 + ['data-clump'];
     if LoadLintConfig(AArgs).ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn2:= OptIn2 + ['speculative-generality'];
-    if LoadLintConfig(AArgs).ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}False) then   { 1.46 lane t4; ON since 1.52 lane PTW (B7) }
+    if LoadLintConfig(AArgs).ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}True) then   { 1.46 lane t4; OFF since 2.8 (PREC28) }
       OptIn2:= OptIn2 + ['parameter-type-too-wide'];
     for var Rt2 in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
       if LoadLintConfig(AArgs).ShouldKeep(Rt2, RefTypeRuleDefaultOff(Rt2)) then OptIn2:= OptIn2 + [Rt2];
@@ -9420,6 +9432,10 @@ begin
       if IsLibrarySectionDb(LibDbs2, AArgs.DbPaths[DbI]) then
       begin LibDbPath2 := AArgs.DbPaths[DbI]; Break; end;
     if (LibDbPath2 = '') and (Length(AArgs.DbPaths) > 1) then LibDbPath2 := AArgs.DbPaths[High(AArgs.DbPaths)];
+    if LibDbPath2 = '' then LibDbPath2 := UsedUnitLibraryDb(AArgs);
+    DropUnreadableLibraryDb(LibDbPath2, {AQuiet=}True); // the run has named it already
+    if LibDbPath2 = '' then
+      EmitStatusLine(AArgs, 'NOTE: used-unit-not-resolvable: not judged, no library index -- pass --library-db <lib.sqlite>');
     Findings := Findings + DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(Store, LibDbPath2, AArgs.ProjectPath);
   end;
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join); ON by default. }
@@ -9448,7 +9464,7 @@ begin
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
     procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end,
+            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end,
     Store { ADF Task 8: enables the store-backed doc-drift --fix path }
   );
 end; // function

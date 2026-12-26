@@ -489,7 +489,8 @@ begin
       IsNew:= not FNodes.TryGetValue(KeyOf(ANode.Store, Sym.Id), P);
       if IsNew then P:= NewNode(ANode.Store, Sym);
     end
-    else if ANode.Store = FStore then P:= ClassSeen(Row.Name, UnitsOf(ANode.Store, ANode.Sym.FileId));
+    { 2.8: by the written name, Vcl.Grids.TGrid; the row keeps only TGrid, which may be the class of the project itself. }
+    else if ANode.Store = FStore then P:= ClassSeen(Wanted, UnitsOf(ANode.Store, ANode.Sym.FileId));
     { A name bound to the class itself or to a descendant would close a circle: not the parent. }
     var Up: TClassNode:= P;
     while (Up <> nil) and (Up <> ANode) do Up:= Up.Parent;

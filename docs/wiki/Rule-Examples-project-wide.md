@@ -514,7 +514,7 @@ end.
 
 ## data-clump
 
-The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (DEFAULTS168; contract-mandated signatures and thin forwarders are not carriers)
+The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (contract-mandated signatures and thin forwarders are not carriers)
 
 Street, town and zip code always travel together. When the country is added, all routines change. A record has a name and grows in one place.
 
@@ -1522,7 +1522,7 @@ The same name is declared at interface unit level in two or more units -- const,
 
 Two units have a constant with the same name and another value. A third unit uses both and gets the one that stands last in its uses list. If the values are meant to differ, the names have to say so; if not, keep one declaration.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -2021,7 +2021,7 @@ A form of the program that no menu / click path from the main form reaches (form
 
 No menu or button opens the form. It is created at every start and no user can ever see it.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -2213,7 +2213,7 @@ A global variable is the ONLY link from one unit to another -- relocating it (or
 
 One global variable is all that ties the two units together. Passing the value in removes the dependency, and the routine can be tested alone.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -3045,7 +3045,7 @@ A class-typed parameter whose routine uses only members an ancestor of the decla
 
 The routine asks for more than it uses. Callers with another kind of list cannot use it.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -3131,7 +3131,7 @@ A property's read accessor is a method with a PROVEN self-field or global write 
 
 Reading a property changes the object. A debugger watch or a second read gives another result.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -5692,7 +5692,7 @@ Virtual method with no override anywhere in the project -- the virtual dispatch 
 
 A virtual method that nothing overrides costs an indirect call and tells the reader to look for overrides.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -5737,8 +5737,11 @@ Default: ON, warning.
 ```pascal
 type
   TPrinter = class
-    Copies: Integer;
+  private
+    FCopies: Integer;
+  public
     procedure Print;
+    property Copies: Integer read FCopies write FCopies;
   end;
 
 procedure TPrinter.Print;
@@ -5761,8 +5764,11 @@ end;
 ```pascal
 type
   TPrinter = class
-    Copies: Integer;
+  private
+    FCopies: Integer;
+  public
     procedure Print;
+    property Copies: Integer read FCopies write FCopies;
   end;
 
 procedure TPrinter.Print;

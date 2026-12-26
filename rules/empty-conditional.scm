@@ -1,4 +1,4 @@
-; 2.8: silent when a comment gives the reason or a conditional directive holds the code; a dl:ok marker is no such comment.
+; 2.8: silent when a conditional directive holds the code. A block that holds a comment is no match of the pattern (as before 2.8).
 ; A 'then' or 'else' branch that is just a stray semicolon is a no-op -- the
 ; classic 'if X then ;' bug where the real body is mis-indented below.
 ; Empty then:  the 'if' node ends right after 'then' (kThen is its last child).

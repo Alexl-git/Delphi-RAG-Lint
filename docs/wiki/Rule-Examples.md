@@ -82,7 +82,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`empty-except`](Rule-Examples-bug-patterns-e-m#empty-except) - Empty except block silently swallows every exception -- log it or re-raise.
 * [`empty-finally`](Rule-Examples-bug-patterns-e-m#empty-finally) - Empty finally block does nothing -- remove it, or release the resource it was meant to free.
 * [`empty-loop-body`](Rule-Examples-bug-patterns-e-m#empty-loop-body) - Empty loop body -- a stray ';' after 'do', or a busy-wait that should sleep/yield.
-* [`empty-on-handler`](Rule-Examples-bug-patterns-e-m#empty-on-handler) - Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise.
+* [`empty-on-handler`](Rule-Examples-bug-patterns-e-m#empty-on-handler) - Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with the reason.
 * [`empty-procedure-body`](Rule-Examples-bug-patterns-e-m#empty-procedure-body) - Empty procedure/function body
 * [`enum-bare-read-scoped`](Rule-Examples-bug-patterns-e-m#enum-bare-read-scoped) - A bare name spelled like a value of a visible $SCOPEDENUMS ON enum -- warning when it binds to another symbol of that name and the types say the enum may be meant (that symbol, or the site target, is of the enum type), hint when it stays unbound and nothing else carries the name (E2003); write TEnum.Value
 * [`enum-explicit-values-no-rtti`](Rule-Examples-bug-patterns-e-m#enum-explicit-values-no-rtti) - An enum declaration whose explicit values are not the natural ordinals 0..n ((Elem1 = -2, Elem2 = 0) or (a = 1, b)): the enum carries no RTTI, so GetEnumName, TValue, published properties and streaming cannot use it. OFF by default
@@ -466,7 +466,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`legacy-stack-queue`](Rule-Examples-modernize#legacy-stack-queue) - Non-generic stack or queue read through a cast
 * [`legacy-tlist`](Rule-Examples-modernize#legacy-tlist) - Non-generic list read through a cast
 * [`manual-min-max`](Rule-Examples-modernize#manual-min-max) - An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange
-* [`unreadable-literal`](Rule-Examples-modernize#unreadable-literal) - Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 13) so the magnitude reads at a glance.
+* [`unreadable-literal`](Rule-Examples-modernize#unreadable-literal) - Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 11 and later) so the magnitude reads at a glance.
 
 ## naming
 
@@ -551,7 +551,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`circular-uses`](Rule-Examples-project-wide#circular-uses) - Circular unit dependency (a uses-graph cycle among project units)
 * [`cycle-edge-in-include`](Rule-Examples-project-wide#cycle-edge-in-include) - A uses entry or a declaration that a uses cycle runs through is written in an include file -- drag-lint never edits an include, so `cycles --fix` cannot untangle it; write it in the .pas
 * [`cycle-participant-unit`](Rule-Examples-project-wide#cycle-participant-unit) - This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`
-* [`data-clump`](Rule-Examples-project-wide#data-clump) - The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (DEFAULTS168; contract-mandated signatures and thin forwarders are not carriers)
+* [`data-clump`](Rule-Examples-project-wide#data-clump) - The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (contract-mandated signatures and thin forwarders are not carriers)
 * [`datamodule-component-unused`](Rule-Examples-project-wide#datamodule-component-unused) - A data component of a data module that no code reference names, no .dfm binds and no string literal spells
 * [`datamodule-form-global`](Rule-Examples-project-wide#datamodule-form-global) - A unit declaring a TDataModule descendant reaches another unit's global form variable -- the data layer now needs that form to exist
 * [`datamodule-too-large`](Rule-Examples-project-wide#datamodule-too-large) - A data module above the size limits: more than 25 datasets, more than 300 components or more than 60 units naming it -- one module every screen depends on

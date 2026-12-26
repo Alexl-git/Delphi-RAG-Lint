@@ -1384,6 +1384,12 @@ var
       end;
   end;
 
+  { 2.8 PREC28-B: EReadError, not Edge: the name of an exception class }
+  function IsExceptionName(const AName: string): Boolean;
+  begin
+    Result:= (Length(AName) > 1) and (AName[1] = 'E') and CharInSet(AName[2], ['A'..'Z']);
+  end;
+
   { NOISEFIX-167 (high-response): a class whose response set the FRAMEWORK sizes -- a
     DUnitX [TestFixture] (one method per test case, each calling the code under test) or a
     designer-owned form (the root class of the .dfm beside its unit). DL noise audit:
@@ -1467,7 +1473,7 @@ begin
   try
     TNOC:= ACfg.ThresholdFor('too-many-children', 10);
     TDIT:= ACfg.ThresholdFor('deep-inheritance', 6);
-    TRFC:= ACfg.ThresholdFor('high-response', 50);
+    TRFC:= ACfg.ThresholdFor('high-response', 100);
     TCBO:= ACfg.ThresholdFor('high-coupling', 20);
     TLCOM:= ACfg.ThresholdFor('low-cohesion', 26);  // dl:ok large-magic-number@2258 -- REVIEWED 2026-11-21 SLZ-S05: literal 26,2258,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     TFanOut:= ACfg.ThresholdFor('fan-out', 20); { aliases CBO; field-tune }
@@ -1507,7 +1513,8 @@ begin
       begin
         var N: Integer:= 0;
         NocCount.TryGetValue(CI.Id, N);
-        if (N > TNOC) and not IsFrameworkShapedClass(CI) and not IsFormShapedClass(CI) and not HasMetaclass(CI) then
+        { 2.8 PREC28-B: one exception class per kind of error is how a library is written }
+        if (N > TNOC) and not IsExceptionName(CI.Name) and not IsFrameworkShapedClass(CI) and not IsFormShapedClass(CI) and not HasMetaclass(CI) then
           Emit('too-many-children',
             Format('High NOC: %s has %d direct subclasses (>%d) -- a wide, fragile base class', [CI.Name, N, TNOC]),
             CI);

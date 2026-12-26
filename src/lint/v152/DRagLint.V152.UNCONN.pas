@@ -120,7 +120,7 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, System.IOUtils
+  DRagLint.Core.Encoding, System.RegularExpressions
   , DRagLint.V151.Dfm.Common
   , DRagLint.V151.DFMA.Support
   , DRagLint.V152.UNCONN.Support
@@ -128,6 +128,10 @@ uses
 
 const
   SEV_WARNING = 'warning';
+  { a control of class %0:s taken out of Controls[] / Components[]: asked or cast in place, or through a variable }
+  REACHED_BY_LOOP_RX = '\b(?:Controls|Components)\s*\[[^\]]*\]\s*(?:is|as)\s+%0:s\b'
+    + '|\b%0:s\s*\(\s*[\w.]*\b(?:Controls|Components)\s*\['
+    + '|\b(\w+)\s*:=\s*[\w.]*\b(?:Controls|Components)\s*\[[\s\S]{0,600}?\b\1\s+is\s+%0:s\b';
 
 { The lane declares two rules, both ON, severity warning (plan D7). }
 class procedure TV152UNCONNRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -159,6 +163,15 @@ begin
   else SetLength(Result, ANames.Count);
 end;
 
+/// 2.8 PREC28-B: the code reaches the control without its name: a TUpDown is bound to it, or the unit walks
+/// Controls[] / Components[] and asks for its class.
+function IsReachedOtherwise(const AUnitText: string; const ANode: TDfmNode; const ALines: TArray<string>): Boolean;
+begin
+  for var Line: string in ALines do
+    if SameText(Trim(Line), 'Associate = ' + ANode.Name) then Exit(True);
+  Result:= TRegEx.IsMatch(AUnitText, Format(REACHED_BY_LOOP_RX, [TRegEx.Escape(ANode.CompClass)]), [roIgnoreCase]);
+end;
+
 /// unconnected-control: candidates are the form's own default-event controls that are
 /// not wired in the .dfm; a candidate is silent when its name occurs in the unit text
 /// beyond its field declaration, or (index available) is referenced anywhere -- by its field
@@ -183,6 +196,7 @@ begin
       var FieldIdx: Integer:= if ACls >= 0 then U.Classes[ACls].FieldIndex(N.Name) else -1;
       var Baseline: Integer:= if FieldIdx >= 0 then 1 else 0;
       if UcIdentCount(ACounts, N.Name) > Baseline then Continue;
+      if IsReachedOtherwise(UnitText(U), N, Lines) then Continue;
       Cand.Add(I);
       Names.Add(N.Name);
     end;

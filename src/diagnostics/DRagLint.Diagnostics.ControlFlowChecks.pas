@@ -107,6 +107,7 @@ type
     function HasNested(const N: TTSNode): Boolean;
     function HasExit(const N: TTSNode; AInner: Integer): Boolean;
     function RootIdent(const N: TTSNode): string;
+    function ThroughPointer(const N: TTSNode): Boolean;
     function MentionsAny(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
     function BodyModifies(const N: TTSNode; ANames: TDictionary<string, Boolean>; AStrictCalls: Boolean): Boolean;
     function LeavesNext(const N: TTSNode): Boolean;
@@ -130,6 +131,7 @@ type
     function StatementCallsSelf(const S: TTSNode; const AName: string; AIsFunc: Boolean; out AStop: Boolean): TTSNode;
     function TakesArguments(ACount: Integer): Boolean;
     procedure CountParameters(const AHeader: TTSNode);
+    function HandsOnNames(const AHit: TTSNode): Boolean;
     function HasInnerNamed(const ANode: TTSNode; const AName: string): Boolean;
     procedure CheckProc(const N: TTSNode);
     procedure Visit(const N: TTSNode);
@@ -316,6 +318,21 @@ begin
   end;
 end;
 
+{ 2.8: P^, P^.F, P^[I]: the storage lies behind a pointer, so it is no part of the variable P. }
+function TCfRun.ThroughPointer(const N: TTSNode): Boolean;
+begin
+  Result:= False;
+  var C: TTSNode:= N;
+  while (not C.IsNull) and not Result do
+  begin
+    Result:= Txt(C).TrimRight.EndsWith('^');
+    if C.NodeType = 'exprDot' then C:= C.ChildByField('lhs')
+    else if (C.NodeType = 'exprSubscript') or (C.NodeType = 'exprCall') then C:= C.ChildByField('entity')
+    else if (C.NodeType = 'exprParens') and (C.NamedChildCount = 1) then C:= C.NamedChild(0)
+    else Break;
+  end;
+end;
+
 function TCfRun.MentionsAny(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
 var
   I: Integer;
@@ -360,7 +377,7 @@ begin
   begin
     { `@X`, `@X.F`, `@X[I]` take the address of (part of) X, never of the index I
       (FPFIX24-2: `Stats(@Data[I], ..)` was read as a change of the loop variable I).
-      An operand with no leftmost identifier (`@P^`, ...) keeps the old any-mention test. }
+      `@P^.F` is storage behind P; any other operand with no leftmost identifier keeps the old any-mention test. }
     for I:= 0 to N.ChildCount - 1 do
       if N.Child(I).NodeType = 'kAt' then
       begin
@@ -369,7 +386,7 @@ begin
         begin
           if ANames.ContainsKey(Root) then Exit(True);
         end
-        else if MentionsAny(N, ANames) then Exit(True);
+        else if (not ThroughPointer(N.ChildByField('operand'))) and MentionsAny(N, ANames) then Exit(True);
       end;
   end
   else if (T = 'exprCall') and AStrictCalls then
@@ -874,6 +891,21 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B, a call of an overloaded name: `F(@A, @B)` and `F(PChar(S))` may go to the overload with as many
+  parameters. Only a call whose arguments are plain names, handed on as they are, is this routine. }
+function TCfRun.HandsOnNames(const AHit: TTSNode): Boolean;
+var
+  Args: TTSNode;
+  I   : Integer;
+begin
+  Result:= True;
+  if AHit.NodeType <> 'exprCall' then Exit;
+  Args:= AHit.ChildByField('args');
+  if Args.IsNull then Exit;
+  for I:= 0 to Args.NamedChildCount - 1 do
+    if not IsTrivia(Args.NamedChild(I)) and (Args.NamedChild(I).NodeType <> 'identifier') then Exit(False);
+end;
+
 { redundant-continue-exit (routine part) and unconditional-recursion. }
 procedure TCfRun.CheckProc(const N: TTSNode);
 var
@@ -897,12 +929,14 @@ begin
 
     Key:= ProcKey(Header, Method);
     if (Key = '') or (not FProcCount.TryGetValue(Key, Cnt)) or (Cnt <> 1) then Exit;
-    { an overload, a local, a parameter or a nested routine with the name of the routine: the name does not mean this routine }
-    if FOverloads.ContainsKey(Method) or FLocals.ContainsKey(Method) or HasInnerNamed(N, Method) then Exit;
+    { a local, a parameter or a nested routine with the name of the routine: the name does not mean this routine }
+    if FLocals.ContainsKey(Method) or HasInnerNamed(N, Method) then Exit;
     IsFunc:= (not Header.IsNull) and (not Header.ChildByField('type').IsNull);
+    { 2.8 PREC28-B: a class operator is no routine a call by name can reach: 'Equal(A, B)' in it is a free function }
+    if StartsText('class operator', Trim(Txt(Header))) then Exit;
     CountParameters(Header);
     Hit:= ListCallsSelf(Body, Method, IsFunc);
-    if not Hit.IsNull then
+    if (not Hit.IsNull) and (HandsOnNames(Hit) or not FOverloads.ContainsKey(Method)) then
       EmitAt(Hit, 'unconditional-recursion',
         Format('"%s" calls itself on every path through its body -- the recursion has no base case', [Method]),
         'warning');

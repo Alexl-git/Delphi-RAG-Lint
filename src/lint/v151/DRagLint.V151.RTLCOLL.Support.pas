@@ -763,6 +763,26 @@ begin
   end;
 end;
 
+{ 2.8: the keys of dictionary AName are known to be there, read at a place with the text ABefore in front of it:
+  - AKey is the variable of 'for AKey in List', and one routine puts the same key into List and into the dictionary;
+  - an earlier call Register(AKey) of a routine of this unit that adds to the dictionary. }
+function KeyIsRegistered(const AScan: TScan; const AMasked, ABefore, AName, AKey: string): Boolean;
+begin
+  Result:= False;
+  if not TRegEx.IsMatch(AKey, '^\w+$') then Exit;
+  var AddCall: string:= Esc(AName) + '\s*\.\s*(?:Add|AddOrSetValue)\s*\(\s*';
+  for var Loop: TMatch in TRegEx.Matches(ABefore, '\bfor\s+(?:var\s+)?' + AKey + '\b[^;]*?\bin\s+(\w+)\s+do\b', [roIgnoreCase]) do
+  begin
+    var ListAdd: string:= '\b' + Loop.Groups[1].Value + '\s*\.\s*Add\s*\(\s*';
+    if TRegEx.IsMatch(AMasked, AddCall + '([\w.]+)\s*,[^;]*;\s*' + ListAdd + '\1\s*\)|' + ListAdd + '([\w.]+)\s*\)\s*;\s*' + AddCall + '\2\s*,', [roIgnoreCase]) then Exit(True);
+  end;
+  var Adds: TRegEx:= TRegEx.Create(AddCall, [roIgnoreCase]);
+  var Header: TRegEx:= TRegEx.Create('^\s*(?:class\s+)?(?:procedure|function)\s+(?:\w+\s*\.\s*)*(\w+)', [roIgnoreCase]);
+  for var Call: TMatch in TRegEx.Matches(ABefore, '(?<![\w.])(\w+)\s*\(\s*' + AKey + '\s*[,)]', [roIgnoreCase]) do
+    for var I: Integer:= 1 to High(AScan.Ranges) do
+      if Adds.IsMatch(AScan.Body(I)) and SameText(Header.Match(AScan.Body(I)).Groups[1].Value, Call.Groups[1].Value) then Exit(True);
+end;
+
 function FindDictionaryGetWithoutCheck(const AMasked: string): TArray<TRtlCollHit>;
 var
   Scan: TScan;
@@ -771,6 +791,8 @@ var
 begin
   Result:= nil;
   if not (ContainsText(AMasked, 'Dictionary') and ContainsText(AMasked, '[')) then Exit;
+  { 2.8: TDictionary = array[0..4095] of Integer in this unit: the name is not the one of the RTL }
+  if TRegEx.IsMatch(AMasked, '\bTDictionary\s*=\s*(?:packed\s+)?(?:array|record)\b', [roIgnoreCase]) then Exit;
   Scan:= TScan.Create(AMasked, DICT_TYPES);
   Names:= TList<string>.Create;
   Reported:= TList<string>.Create;
@@ -809,6 +831,7 @@ begin
         if TRegEx.IsMatch(Before, '(?<![\w.])(?:Self\s*\.\s*)?' + N + '\s*\.\s*(Add|AddOrSetValue)\s*\(', [roIgnoreCase]) then Continue;
         if TRegEx.IsMatch(Body, '\b(EKeyNotFoundException|EListError|EArgumentOutOfRangeException)\b', [roIgnoreCase]) then Continue;
         if TRegEx.IsMatch(Before, '\bproperty\s+' + N + '\b', [roIgnoreCase]) then Continue;
+        if KeyIsRegistered(Scan, AMasked, Before, Nm, Trim(Copy(AMasked, Open + 2, Close - Open - 2))) then Continue;
         // 2.8: the routine is only a named read of the dictionary, so its caller knows the key or wants the exception
         if TRegEx.IsMatch(Body, '(?:\bbegin|^)\s*Result\s*:=\s*(?:Self\s*\.\s*)?' + N + '\s*(?:\.\s*Items\s*)?\[\s*[\w.]+\s*\]\s*;?\s*(?:end\b|$)', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@8857 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
         // one finding per routine and dictionary: the same unguarded pattern repeated adds noise, not information
@@ -914,7 +937,7 @@ begin
   if not (ContainsText(AMasked, 'StringList') and (ContainsText(AMasked, '.Find') or ContainsText(AMasked, 'Duplicates'))) then Exit;
   Scan:= TScan.Create(AMasked, SL_TYPES);
   try
-    var Re: TRegEx:= TRegEx.Create('(?<![\w.])(?:Self\s*\.\s*)?(' + IDENT + ')\s*\.\s*(Find\s*\(|Duplicates\s*:=)', [roIgnoreCase]);
+    var Re: TRegEx:= TRegEx.Create('(?<![\w.])(?:Self\s*\.\s*)?(' + IDENT + ')\s*\.\s*(Find\s*\(|Duplicates\s*:=(?!\s*dupAccept\b))', [roIgnoreCase]);
     for var M: TMatch in Re.Matches(AMasked) do
     begin
       var Nm: string:= M.Groups[1].Value;
@@ -922,7 +945,7 @@ begin
       if not (Scan.Qualifies(Idx, Nm) and Scan.CreatedIn(Idx, Nm)) then Continue;
       var Sc: string:= Scan.ScopeText(Idx, Nm);
       var N: string:= '(?<![\w.])(?:Self\s*\.\s*)?' + Esc(Nm);
-      if TRegEx.IsMatch(Sc, N + '\s*\.\s*Sorted\s*:=\s*True\b', [roIgnoreCase]) then Continue;
+      if TRegEx.IsMatch(Sc, N + '\s*\.\s*Sorted\s*:=(?!\s*False\s*;)', [roIgnoreCase]) then Continue;
       if TRegEx.IsMatch(Sc, N + '\s*\.\s*(Sort|CustomSort|Assign)\b', [roIgnoreCase]) then Continue;
       if TRegEx.IsMatch(Sc, '\bwith\s+[^;]*\b' + Esc(Nm) + '\b[^;]*\bdo\b', [roIgnoreCase]) then Continue;
       var IsFind: Boolean:= StartsText('Find', M.Groups[2].Value);
@@ -938,6 +961,19 @@ end;
 
 { ---------------------------------------------------------------- null-compare }
 
+{ True when the Null at AIndex (1-based) is the name of a constant that is declared there: a statement never starts with
+  Null = ..., so the token before it ends a declaration or opens a section. }
+function DeclaresNull(const AMasked: string; AIndex: Integer): Boolean;
+begin
+  var I: Integer:= AIndex - 1;
+  while (I > 0) and (AMasked[I] <= ' ') do Dec(I);
+  if I = 0 then Exit(True);
+  if AMasked[I] = ';' then Exit(True);
+  var Last: Integer:= I;
+  while (I > 0) and CharInSet(AMasked[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring', 'type']);
+end;
+
 function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
 const
   MSG = 'Comparison with Null: the result depends on System.Variants.NullEqualityRule and is not a reliable null test -- use VarIsNull(X) or X.IsNull';
@@ -950,7 +986,7 @@ begin
       Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
     var Re2: TRegEx:= TRegEx.Create('(?<![\w.])Null\s*(=|<>)(?![=])', [roIgnoreCase]);
     for var M: TMatch in Re2.Matches(AMasked) do
-      Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
+      if not DeclaresNull(AMasked, M.Index) then Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
   end;
 end;
 
@@ -976,6 +1012,9 @@ begin
       var ReWrite: TRegEx:= TRegEx.Create(Pfx + '(?:(' + WRITES + ')\s*\(|OpenKey\s*\([^;]*,\s*True\s*\))', [roIgnoreCase]);
       var W: TMatch:= ReWrite.Match(Body, M.Index - 1 + M.Length);
       if not W.Success then Continue;
+      { 2.8 PREC28-B: the object is rooted somewhere else before it writes }
+      var Again: TMatch:= TRegEx.Create(Pfx + 'RootKey\s*:=', [roIgnoreCase]).Match(Body, M.Index - 1 + M.Length);
+      if Again.Success and (Again.Index < W.Index) then Continue;
       var Off: Integer:= R.First + W.Index - 1;
       Result:= Result + [Hit(RULE_REG_HKLM, Off, W.Length,
         'Write below HKEY_LOCAL_MACHINE: it needs administrator rights and fails (or is virtualised) for a normal user -- write below HKEY_CURRENT_USER, or keep this in an installer / elevated helper')];

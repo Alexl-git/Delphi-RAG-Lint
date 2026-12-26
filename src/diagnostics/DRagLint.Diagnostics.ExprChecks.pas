@@ -247,7 +247,8 @@ end;
 { True when the indents are comparable (same kind, or one is empty) and AInner is deeper than AOuter. }
 function IndentDeeper(AOuter: Integer; AOuterKind: Char; AInner: Integer; AInnerKind: Char): Boolean;
 begin
-  Result:= (AOuter >= 0) and (AInner > AOuter)
+  { 2.8 PREC28-B: one space is a slip of the hand, nobody reads it as a level }
+  Result:= (AOuter >= 0) and (AInner > AOuter + (if AInnerKind = ' ' then 1 else 0))
     and ((AOuterKind = AInnerKind) or (AOuter = 0));
 end;
 
@@ -652,6 +653,9 @@ var
         Txt:= Squash(NodeText(Body, Src));
         while (Txt <> '') and (Txt[Length(Txt)] = ';') do Txt:= Trim(Copy(Txt, 1, Length(Txt) - 1));
         if (Txt = '') or (Txt = ElseTxt) then Continue;
+        { 2.8: branches that do nothing are a list of the known values, and a branch between two directives may be left out }
+        if SameText(StringReplace(Txt, ' ', '', [rfReplaceAll]), 'beginend')
+          or (OpenDirectives(PF.RawSrc, Integer(N.StartByte), Integer(Arm.StartByte)) > 0) then Continue;
         if Seen.TryGetValue(Txt, FirstLine) then
           EmitAt(Arm, 'case-same-branches',
             Format('Case branch has the same body as the branch at line %d; merge the labels', [FirstLine]),
@@ -694,6 +698,8 @@ var
       Indent    := LeadingIndent(PF.RawSrc, Integer(Stmt.StartByte), IKind);
       NextIndent:= LeadingIndent(PF.RawSrc, Integer(Nxt.StartByte), NKind);
       if (Indent < 0) or (NextIndent < 0) then Continue;
+      { 2.8 PREC28-B: a block below an IFDEF line is often indented by one level more }
+      if TEncoding.ANSI.GetString(PF.RawSrc, Integer(Stmt.EndByte), Integer(Nxt.StartByte) - Integer(Stmt.EndByte)).Contains('{$') then Continue;
       if IndentDeeper(Indent, IKind, NextIndent, NKind) then
       begin
         { The statement before the if and the block's first statement both sit where Nxt sits, so the if is the mis-indented one: blame it, not its aligned sibling. }

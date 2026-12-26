@@ -61,7 +61,7 @@
 	.MIXED      (module also holds a dataset) is NOT demoted
 	.MIXED      (module also holds a dataset) is still reported
 	.MIXED: one interface + one Boolean is reported
-	.ON BY DEFAULT: an EMPTY config still reports the rule
+	.OFF BY DEFAULT since 2.8: an EMPTY config is silent
 	.PARAM: a parameter of a routine in the used unit -> reported
 	.POSITIVE CONTROL: the off run still produced other findings
 	.POSITIVE: uReaderA -> uGlobalsB is reported

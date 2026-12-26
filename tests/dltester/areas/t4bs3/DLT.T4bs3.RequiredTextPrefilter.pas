@@ -44,7 +44,7 @@ begin
     for var Name: string in ['uBare.pas', 'uCalled.pas', 'uProse.pas', 'uClean.pas'] do
       Fx.Put(Name, TT4b.Fix(Name + '.txt'));
     TT3.Go(Fx, ['index', Fx.Work, '--db', Fx.Db]);
-    var Out: string:= TT3.Go(Fx, ['lint-all', '--db', Fx.Db, '--quiet']).Both;
+    var Out: string:= TT3.Go(Fx, ['lint-all', '--db', Fx.Db, '--quiet', '--enable', 'gettickcount-wraparound']).Both;
     var Hits: TFunc<string, Integer>:=
       function(pFile: string): Integer
       begin
