@@ -42,10 +42,13 @@ your own that opens a dialog, looks like any other name. A name in a branch of `
 ## Threads on the server
 
 A server can run the same handler in several threads at once. Code for the server must keep no state between calls: no variable
-of a unit, no counter in a shared object. Take what you need from the record and keep it in local variables. This is not
-checked: the stored code does not say where a name such as `FCount` is declared.
+of a unit, no counter in a shared object. Take what you need from the record and keep it in local variables. `repo update-orm
+--field-events on --db <index>` names a variable of a unit in such code; `repo event-side` does not look for one.
+
+The sides decide what the generated server units get: see "Stored field events in the units" in [[field-repository]].
 
 An event marked `client` does not run when server code assigns the field. If the rule has to hold there, set it to `both`.
+
 ## Set a side by hand
 
 Every event can be set to any side.

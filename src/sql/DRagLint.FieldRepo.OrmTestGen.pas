@@ -77,6 +77,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DRagLint.Lint.ReviewMarker,
+  DRagLint.Lint.RuleCatalog, // dl:unit DRagLint.Lint.RuleCatalog accepted -- the default limit of method-too-long has one source
   DRagLint.Lint.MarkerHash;
 
 const
@@ -130,8 +131,6 @@ const
   CHECK_EQUAL_MSG = '    Assert.AreEqual('''', Diff, ''first column that differs: '' + Diff);';
   { the most text a wrapped string constant of a generated unit holds per line }
   WRAP_WIDTH = 96;
-  { method-too-long (default threshold): a longer FirstDiffNamesEachColumn carries an emitted dl:ok }
-  METHOD_LINE_LIMIT = 250;
   { the reasons of the dl:ok markers the generator writes }
   REASON_LONG = 'REVIEWED by the drag-lint ORM test generator (gen-orm-tests, 1.67 ORM167): one or two lines per ' +
     'stored column of a wide table, in BinWrite order -- splitting the routine would only hide the column list';
@@ -367,8 +366,8 @@ begin
   while (First < pLines.Count) and (pLines[First] <> 'begin') do
     Inc(First);
   Body:= pLines.Count - 1 - First;
-  { method-too-long is a whole-routine metric rule: its hash binds the measured body length (StampMarkers) }
-  if Body > METHOD_LINE_LIMIT then
+  { above the default threshold of the rule the routine carries an emitted dl:ok; method-too-long is a whole-routine metric rule: its hash binds the measured body length (StampMarkers) }
+  if Body > DEFAULT_METHOD_TOO_LONG then
     pLines[pHeader]:= pLines[pHeader] + '  // dl:ok method-too-long@%METRIC:' + IntToStr(Body) + '% -- ' + REASON_LONG;
 end;
 

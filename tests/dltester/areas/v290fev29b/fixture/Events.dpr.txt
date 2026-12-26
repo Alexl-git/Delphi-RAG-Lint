@@ -1,0 +1,297 @@
+program Events;
+
+{ Runs the stored field events of demo.sql + events.sql in the units drag-lint has generated from them, on a private embedded Firebird.
+
+  Events.exe <fbclient.dll> <database file> <schema>    creates the database }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils,
+  System.Classes,
+  System.IOUtils,
+  System.SyncObjs,
+  Data.DB,
+  FireDAC.Stan.Def,
+  FireDAC.Stan.Async,
+  FireDAC.Phys.FB,
+  FireDAC.Phys.FBDef,
+  FireDAC.ConsoleUI.Wait,
+  FireDAC.DApt,
+  FireDAC.Comp.Client,
+  IuMicObject,
+  iLoggingServiceP,
+  uMicFieldEvents,
+  uMicStreamTypes,
+  uMicThreadStorage,
+  iDEMO_ORDER,
+  uDEMO_ORDER,
+  uDEMO_ORDER_SERVER,
+  iPARCEL,
+  uPARCEL,
+  uPARCEL_SERVER,
+  uDEMO_PLAIN_SERVER,
+  SampleRows in 'SampleRows.pas';
+
+type
+  { what sets the columns of a row }
+  TFill = reference to procedure(const pRow: ImcPARCEL);
+
+  { the data module of a client: its handler calls the method of the row object }
+  TClientOrders = class(TFDMemTable)
+  public
+    constructor Create(AOwner: TComponent); override;
+    procedure OrdersCalcFields(DataSet: TDataSet);
+  end;
+
+const
+  REFUSAL = 'Quantity must be at least 1';
+
+var
+  Link: TFDPhysFBDriverLink;
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failed: Boolean;
+
+procedure Report(const pStep, pProblem: string);
+begin
+  Writeln(pStep, ': ', if pProblem = '' then 'ok' else 'FAILED ' + pProblem);
+  Failed:= Failed or (pProblem <> '');
+end;
+
+constructor TClientOrders.Create(AOwner: TComponent);
+
+  procedure Calculated(const pName: string);
+  begin
+    var Field: TCurrencyField:= TCurrencyField.Create(Self);
+    Field.FieldName:= pName;
+    Field.FieldKind:= fkCalculated;
+    Field.DataSet:= Self;
+  end;
+
+begin
+  inherited Create(AOwner);
+  var Qty: TIntegerField:= TIntegerField.Create(Self);
+  Qty.FieldName:= 'QTY';
+  Qty.DataSet:= Self;
+  var Price: TFloatField:= TFloatField.Create(Self);
+  Price.FieldName:= 'PRICE';
+  Price.DataSet:= Self;
+  Calculated('NET');
+  Calculated('AMOUNT');
+  OnCalcFields:= OrdersCalcFields;
+  CreateDataSet;
+end;
+
+procedure TClientOrders.OrdersCalcFields(DataSet: TDataSet);
+begin
+  TmcDEMO_ORDER.CalcFields(DataSet);
+end;
+
+function NewOrder(pKey, pQty: Integer): ImcDEMO_ORDER;
+begin
+  Result:= TmcDEMO_ORDER.Create(nil);
+  Result.ORDER_ID:= pKey;
+  Result.QTY:= pQty;
+  Result.PRICE:= 12.5;
+  Result.TITLE:= 'first';
+end;
+
+function Rows: Integer;
+begin
+  Result:= Connection.ExecSQLScalar('SELECT COUNT(*) FROM DEMO_ORDER');
+end;
+
+procedure CheckSave;
+var
+  Service: IDataService<ImcDEMO_ORDER>;
+  Loaded: ImcDEMO_ORDER;
+  Problem, Text: string;
+begin
+  Service:= TDataService_DEMO_ORDER_SERVER.Create(Storage, LogRef);
+  Problem:= if Service.Save(NewOrder(1, 0)) then 'the bad row was saved' else '';
+  Text:= Log.TakeLastError;
+  if not Text.Contains(REFUSAL) then
+    Problem:= Problem + ' message: ' + Text;
+  if Rows <> 0 then
+    Problem:= Problem + ' a row is in the table';
+  Report('bad row refused', Problem);
+  Problem:= if Service.Save(NewOrder(1, 3)) then '' else Log.TakeLastError;
+  Loaded:= NewOrder(1, 99);
+  if (Problem = '') and not (Service.Load(Loaded) and (Loaded.QTY = 3) and (Loaded.TITLE = 'first')) then
+    Problem:= 'loaded another row ' + Log.TakeLastError;
+  Report('good row saved and loaded', Problem);
+end;
+
+procedure CheckMessage;
+begin
+  try
+    TDataService_DEMO_ORDER_SERVER.ValidateRow(NewOrder(1, 0));
+    Report('stored message', 'nothing was raised');
+  except
+    on E: Exception do
+      Report('stored message', if E.Message = REFUSAL then '' else E.ClassName + ': ' + E.Message);
+  end;
+end;
+
+procedure CheckCalc;
+var
+  Client: TClientOrders;
+  Order: ImcDEMO_ORDER;
+begin
+  Order:= NewOrder(1, 3);
+  Client:= TClientOrders.Create(nil);
+  try
+    Client.AppendRecord([3, 12.5]);
+    Report('calculated on both sides', if (Order.CalcAMOUNT = Client.FieldByName('AMOUNT').AsCurrency) and (Order.CalcAMOUNT = 45) and
+      (Order.CalcNET = 37.5) then '' else Format('server %m, client %s', [Order.CalcAMOUNT, Client.FieldByName('AMOUNT').AsString]));
+  finally
+    Client.Free;
+  end;
+end;
+
+procedure CheckOther;
+var
+  Order: ImcDEMO_ORDER;
+begin
+  Order:= NewOrder(1, 3);
+  Report('display text', if TDataService_DEMO_ORDER_SERVER.GetTextTITLE(Order, True) = 'FIRST' then '' else 'another text');
+  Order.Modified:= False;
+  TDataService_DEMO_ORDER_SERVER.ChangeTITLE(Order);
+  Report('changed column taken back', if (Order.NOTES.Text.Trim = 'renamed to first') and Order.Modified and (Order.TITLE = 'first') then ''
+    else Order.NOTES.Text);
+  Order.TITLE:= '';
+  TDataService_DEMO_ORDER_SERVER.BeforePostTITLE(Order);
+  Report('dataset event', if Order.TITLE = 'none' then '' else Order.TITLE);
+end;
+
+procedure CheckThreads;
+const
+  ROUNDS = 300;
+  THREADS = 2;
+var
+  Workers: array[0 .. THREADS - 1] of TThread;
+  Wrong: Integer;
+begin
+  Wrong:= 0;
+  for var I: Integer:= 0 to THREADS - 1 do
+  begin
+    var Good: Boolean:= I = 0;
+    Workers[I]:= TThread.CreateAnonymousThread(
+      procedure
+      begin
+        for var Round: Integer:= 1 to ROUNDS do
+        begin
+          var Passed: Boolean:= True;
+          try
+            TDataService_DEMO_ORDER_SERVER.ValidateQTY(NewOrder(Round, if Good then Round else 0));
+          except
+            on E: Exception do
+            begin
+              Passed:= False;
+              if E.Message <> REFUSAL then
+                TInterlocked.Increment(Wrong);
+            end;
+          end;
+          if Passed <> Good then
+            TInterlocked.Increment(Wrong);
+        end;
+      end);
+    Workers[I].FreeOnTerminate:= False;
+  end;
+  for var Worker: TThread in Workers do
+    Worker.Start;
+  for var Worker: TThread in Workers do
+  begin
+    Worker.WaitFor;
+    Worker.Free;
+  end;
+  Report('two threads', if Wrong = 0 then '' else Wrong.ToString + ' wrong answers');
+end;
+
+{ every type goes into the row and back }
+procedure CheckTypes(const pName: string; const pFill, pStart: TFill);
+var
+  Source, Target: ImcPARCEL;
+  From, Into: TMicEventRow;
+begin
+  Source:= TmcPARCEL.Create(nil);
+  pFill(Source);
+  Target:= TmcPARCEL.Create(nil);
+  if Assigned(pStart) then
+    pStart(Target);
+  Target.PHOTO.Assign(Source.PHOTO); { no event code reads a picture }
+  From:= Source.EventRow;
+  Into:= Target.EventRow;
+  try
+    for var I: Integer:= 0 to From.FieldCount - 1 do
+      Into.FieldByName(From.Fields[I].FieldName).Value:= From.Fields[I].Value;
+    Target.TakeEventRow(Into);
+  finally
+    Into.Free;
+    From.Free;
+  end;
+  Report(pName, Differences(Source, Target));
+end;
+
+procedure Stream(const pFile: string);
+var
+  Order, Copied: ImcDEMO_ORDER;
+  Data: TFileStream;
+begin
+  Order:= NewOrder(7, 8);
+  Data:= TFileStream.Create(pFile, fmCreate);
+  try
+    Order.WriteTo(Data);
+    Data.Position:= 0;
+    Copied:= NewOrder(1, 1);
+    Report('stream', if Copied.ReadFrom(Data).Ok and (Copied.QTY = 8) then '' else 'another row');
+  finally
+    Data.Free;
+  end;
+end;
+
+procedure Connect(const pLibrary, pDatabase, pSchema: string);
+begin
+  Link:= TFDPhysFBDriverLink.Create(nil);
+  Link.VendorLib:= pLibrary;
+  Connection:= TFDConnection.Create(nil);
+  Connection.LoginPrompt:= False;
+  Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + pDatabase + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+    'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak +
+    'OpenMode=Create';
+  Connection.Open;
+  for var Statement: string in TFile.ReadAllText(pSchema).Split([';']) do
+    if Statement.Trim <> '' then
+      Connection.ExecSQL(Statement);
+  Storage:= TMicThreadStorage.Create(Connection);
+end;
+
+begin
+  try
+    FormatSettings:= TFormatSettings.Invariant;
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    Connect(ParamStr(1), ParamStr(2), ParamStr(3));
+    CheckSave;
+    CheckMessage;
+    CheckCalc;
+    CheckOther;
+    CheckThreads;
+    CheckTypes('all types', FillAll, nil);
+    CheckTypes('empty', FillEmpty, FillAll);
+    CheckTypes('longest', FillLongest, nil);
+    CheckTypes('foreign', FillForeign, nil);
+    Stream(ChangeFileExt(ParamStr(2), '.stream'));
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Report('program', E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failed then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failed);
+end.

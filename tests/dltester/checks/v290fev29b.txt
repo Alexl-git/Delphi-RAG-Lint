@@ -1,0 +1,40 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290Fev29bTest.E1_Usage
+TDLV290Fev29bTest.G10_ViewEvent
+TDLV290Fev29bTest.G1_OffIsTheOldOutput
+TDLV290Fev29bTest.G2_StreamUnchanged
+TDLV290Fev29bTest.G3_SidesDecide
+TDLV290Fev29bTest.G4_UserInterfaceWarning
+TDLV290Fev29bTest.G5_OtherTableRefused
+TDLV290Fev29bTest.G6_PlainTable
+TDLV290Fev29bTest.G7_GridEvent
+TDLV290Fev29bTest.G8_ChainOfRefusals
+TDLV290Fev29bTest.G9_Cycle
+TDLV290Fev29bTest.N1_FreshUnitKeepsHandEdit
+TDLV290Fev29bTest.N2_FreshUnitNeedsAnAnswer
+TDLV290Fev29bTest.N3_LostLines
+TDLV290Fev29bTest.P1_ProgramRuns
+TDLV290Fev29bTest.P2_CompilesForWin32
+TDLV290Fev29bTest.P3_OlderFormAndEnumerations
+TDLV290Fev29bTest.U1_NothingToDo
+TDLV290Fev29bTest.U2_Renewed
+TDLV290Fev29bTest.U3_HandEditKept
+TDLV290Fev29bTest.U4_HandCodeKept
+TDLV290Fev29bTest.U5_NoOptionKeeps
+TDLV290Fev29bTest.U6_OffRemoves
+TDLV290Fev29bTest.U7_AddedLater
+TDLV290Fev29bTest.U8_SharedRegionEdited
+@TDLV290Fev29bTest.V1_UnitVariable
+	.constant
+	.hidden
+	.local
+	.member
+	.string
+	.thread variable
+	.twice
+	.variable
+	.with its unit
+	.writeable constant
+TDLV290Fev29bTest.V2_NoIndex
+TDLV290Fev29bTest.V3_IsNull

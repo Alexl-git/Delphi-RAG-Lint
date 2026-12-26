@@ -1478,6 +1478,15 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BinFields: TArray<TOrmBinField>;
+    /// <summary>Adds the units that code put into a finished unit needs (2.9: the regions with stored event code).</summary>
+    /// <param name="pText">The unit with that code.</param>
+    /// <param name="pDeclared">The part of the code that stands in the interface section.</param>
+    /// <param name="pCode">The part that stands in the implementation section.</param>
+    /// <param name="pMore">Names and their units beside the generator's table; an index wins over both.</param>
+    /// <param name="pMust">Units that are added in any case.</param>
+    /// <returns>The unit; nothing is removed from its uses clauses.</returns>
+    /// <remarks>Needs LoadTable. A name no table and no index knows adds nothing.</remarks>
+    function WithNeededUnits(const pText, pDeclared, pCode: string; const pMore: TArray<TPair<string, string>>; const pMust: TArray<string>): string;
   end;
 
   /// <summary>Kind of a planned file write.</summary>
@@ -6751,6 +6760,70 @@ begin
   At:= Clause.Groups[1].Index + Last.Index + Last.Length - 1;
   Result:= Copy(pText, 1, At - 1) + ', ' + pUnit + Copy(pText, At, MaxInt);
 end;
+
+function TOrmGenerator.WithNeededUnits(const pText, pDeclared, pCode: string; const pMore: TArray<TPair<string, string>>; const pMust: TArray<string>): string;
+const
+  { the shape OrmComputeUses reads }
+  PROBE = 'unit EventCode;'#13#10#13#10'interface'#13#10#13#10'%s'#13#10'implementation'#13#10#13#10'%s'#13#10'end.'#13#10;
+  PAT_USES = '(?is)\buses\b([^;]*);';
+var
+  Map: TOrmUnitMap;
+  Resolver: TOrmUnitResolver;
+  Changes, Needed: TArray<string>;
+
+  function ListedIn(const pUnitText: string): TArray<string>;
+  begin
+    Result:= nil;
+    for var Clause: TMatch in TRegEx.Matches(CodeOnly(pUnitText), PAT_USES) do
+      for var Name: string in Clause.Groups[1].Value.Split([',']) do
+        Result:= Result + [Name.Trim.Split([' ', #9, #13, #10])[0]];
+  end;
+
+begin
+  Map:= UnitMap;
+  try
+    for var More: TPair<string, string> in pMore do
+      Map.AddOrSetValue(More.Key, More.Value);
+    Resolver:= BoundResolver();
+    Needed:= pMust;
+    for var Name: string in ListedIn(OrmComputeUses(Format(PROBE, [pDeclared, pCode]), Resolver, Map)) do
+      if not MatchText(Name, Needed) then
+        Needed:= Needed + [Name];
+    { a unit named in front of the symbol: uShared.GCount, System.DateUtils.IncDay }
+    if Assigned(Resolver) then
+      for var Path: TMatch in TRegEx.Matches(CodeOnly(pDeclared + pCode), '(?<![\w.&])[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+') do
+      begin
+        var UnitPart: string:= Path.Value;
+        while UnitPart.Contains('.') do
+        begin
+          UnitPart:= UnitPart.Substring(0, UnitPart.LastIndexOf('.'));
+          var Known: string:= Resolver(ORM_UNIT_QUERY + UnitPart);
+          if Known = '' then
+            Continue;
+          if not MatchText(Known, Needed) then
+            Needed:= Needed + [Known];
+          Break;
+        end;
+      end;
+    if not Assigned(Resolver) then
+      Resolver:= function(const pSymbol: string): string
+        begin
+          Result:= '';
+        end;
+    Result:= OrmRefreshUses(pText, Resolver, Map, Changes, Needed);
+    { a name the unit declares too (a column Date) does not count as a need there }
+    for var Name: string in Needed do
+      if not MatchText(Name, ListedIn(Result)) then
+      begin
+        var Added: string:= WithInterfaceUnit(Result, Name);
+        if Added <> '' then
+          Result:= Added;
+      end;
+  finally
+    Map.Free;
+  end;
+end;
+
 { 1.66 ORMT2-A: a u unit that predates T2 has region 2 but no region 18 / 19. Inserts the missing ones as empty marker
   pairs (region 18 behind region 16, else behind the AssignTo declaration; region 19 behind region 17, else behind the
   end of Initialize), spelled like region 2, and names uMicBinaryStream in the interface uses clause; the region pass
