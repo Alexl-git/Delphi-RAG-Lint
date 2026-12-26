@@ -54,7 +54,7 @@ begin
     var LLast: string:= '';
     while not LRows.Eof do
     begin
-      var LKey: string:= Format('%d|%d', [LRows.FieldByName('start_line').AsInteger, LRows.FieldByName('start_col').AsInteger]);  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-25 W37: a unit has few hidden names
+      var LKey: string:= Format('%d|%d', [LRows.FieldByName('start_line').AsInteger, LRows.FieldByName('start_col').AsInteger]);  // dl:ok field-by-name-in-loop@8d33 -- REVIEWED 2026-12-25 W37: a unit has few hidden names
       if LKey <> LLast then
       begin
         LLast:= LKey;

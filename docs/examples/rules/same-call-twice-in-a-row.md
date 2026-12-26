@@ -1,6 +1,6 @@
 ---
 rule: same-call-twice-in-a-row
-units: System.Classes
+units: System.SysUtils, System.Classes
 ---
 
 # same-call-twice-in-a-row

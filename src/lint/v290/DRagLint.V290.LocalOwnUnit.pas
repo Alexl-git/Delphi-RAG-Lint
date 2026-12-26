@@ -275,7 +275,7 @@ begin
     while not LRows.Eof do
     begin
       var LSuspect: TSuspect;
-      LSuspect.Id:= LRows.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-25 W37: one pass over a small result, names keep the columns readable
+      LSuspect.Id:= LRows.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop@274a -- REVIEWED 2026-12-25 W37: one pass over a small result, names keep the columns readable
       LSuspect.FileId:= LRows.FieldByName('file_id').AsLargeInt;
       LSuspect.Name:= LRows.FieldByName('name').AsString;
       LSuspect.Kind:= LRows.FieldByName('kind').AsString;

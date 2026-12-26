@@ -8,7 +8,7 @@ The same call with the same arguments stands twice in a row
 
 One line was copied and not changed. The second list keeps its old content, and the first one is loaded twice.
 
-Default: OFF, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 

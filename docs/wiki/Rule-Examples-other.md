@@ -536,22 +536,22 @@ Default: OFF, hint.
 **Wrong**
 
 ```pascal
-unit Squares;
+unit Steps;
 
 interface
 
-function SumOfSquares(const AValues: array of Double): Double;
+function SquaredSteps(const AValues: array of Double): Double;
 function Square(AValue: Double): Double; inline;
 
 implementation
 
-function SumOfSquares(const AValues: array of Double): Double;
+function SquaredSteps(const AValues: array of Double): Double;
 var
   Index: Integer;
 begin
   Result := 0;
-  for Index := 0 to High(AValues) do
-    Result := Result + Square(AValues[Index]);
+  for Index := 1 to High(AValues) do
+    Result := Result + Square(AValues[Index] - AValues[Index - 1]);
 end;
 
 function Square(AValue: Double): Double;
@@ -565,11 +565,11 @@ end.
 **Right**
 
 ```pascal
-unit Squares;
+unit Steps;
 
 interface
 
-function SumOfSquares(const AValues: array of Double): Double;
+function SquaredSteps(const AValues: array of Double): Double;
 function Square(AValue: Double): Double; inline;
 
 implementation
@@ -579,13 +579,13 @@ begin
   Result := AValue * AValue;
 end;
 
-function SumOfSquares(const AValues: array of Double): Double;
+function SquaredSteps(const AValues: array of Double): Double;
 var
   Index: Integer;
 begin
   Result := 0;
-  for Index := 0 to High(AValues) do
-    Result := Result + Square(AValues[Index]);
+  for Index := 1 to High(AValues) do
+    Result := Result + Square(AValues[Index] - AValues[Index - 1]);
 end;
 
 end.
