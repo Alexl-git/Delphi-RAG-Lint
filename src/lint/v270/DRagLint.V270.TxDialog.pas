@@ -394,7 +394,7 @@ begin
   var LElse: TTSNode:= LBranch.ElsePart;
   if LCondition.IsNull then Exit;
   Expression(LCondition, AState);
-  case FRun.Paths.Live.Truth(FSource, LCondition) of
+  case FRun.Paths.Live.Truth(FRoutine.Path, FSource, LCondition) of
     ptAlways:
       begin
         Statement(LThen, AState);

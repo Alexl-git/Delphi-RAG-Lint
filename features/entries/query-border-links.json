@@ -88,6 +88,11 @@
       "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --only no-handler"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-26",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-25",
     "by": "ENGINE",

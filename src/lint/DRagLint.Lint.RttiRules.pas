@@ -82,6 +82,7 @@ function CollectRttiUnavailable(const AStore: ISymbolStore; const ALibraryStore:
 implementation
 
 uses
+  DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.StrUtils
@@ -227,7 +228,7 @@ type
     procedure AddBodyIdents(AIndex: Integer; ANames: TDictionary<string, Boolean>);
     procedure ExpandDefineHandlers;
     function Reaches(const AAncestor: string; ATargets: TDictionary<string, Boolean>; AUseMPlus: Boolean): TTri;
-    function StoreHeritage(const AName: string; out AAncestor: string): Boolean;
+    function StoreHeritage(const AName: string; var AFileId: Int64; out AAncestor: string): Boolean;
     function IsRecordType(const ATypeName: string): Boolean;
     function StreamedByDfm(const AClassName: string): Boolean;
     function EnumWithoutTypeInfo(const ATypeName: string; out AValues: string): Boolean;
@@ -998,25 +999,31 @@ begin
     AReason:= Format('%s<..> is a reference-to-procedure type (an interface no component implements)', [AProp.TypeName])
   else
   begin
+    var From: Int64:= FFileId;
     var IsClass: Boolean:= InList(Lc, BUILTIN_GENERIC_CLASSES);
     if not IsClass then
-      IsClass:= (if FLocalKind.TryGetValue(Lc, Kind) then Kind = 'class' else StoreHeritage(AProp.TypeName, Anc));
+      IsClass:= (if FLocalKind.TryGetValue(Lc, Kind) then Kind = 'class' else StoreHeritage(AProp.TypeName, From, Anc));
     if IsClass and (InList(Lc, BUILTIN_GENERIC_CLASSES) or (Reaches(AProp.TypeName, FPersistent, True) = triNo)) then
       AReason:= Format('%s<..> is a class that does not descend from TPersistent', [AProp.TypeName]);
   end;
   Result:= AReason <> '';
 end;
 
-function TRttiScan.StoreHeritage(const AName: string; out AAncestor: string): Boolean;
+{ The first ancestor of the class AName. AFileId: the file that writes the name, IN_LIBRARY for a class of the library; it
+  becomes the file of the class, which writes the ancestor. }
+function TRttiScan.StoreHeritage(const AName: string; var AFileId: Int64; out AAncestor: string): Boolean;
 begin
   AAncestor:= '';
   for var Store in [FStore, FLib] do
   begin
     if Store = nil then Continue;
-    for var S in Store.FindSymbolsByExactName(AName) do
+    var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(AName);
+    if Store = FStore then Named:= InReach(FStore, AFileId, Named);
+    for var S in Named do
       if (S.Kind = skClass) and not S.IsHelper then
       begin
         AAncestor:= FirstHeritage(S.Heritage);
+        AFileId:= if Store = FStore then S.FileId else IN_LIBRARY;
         Exit(True);
       end;
   end;
@@ -1029,6 +1036,7 @@ end;
 function TRttiScan.Reaches(const AAncestor: string; ATargets: TDictionary<string, Boolean>; AUseMPlus: Boolean): TTri;
 begin
   var Cur: string:= AAncestor;
+  var From: Int64:= FFileId;
   for var Step:= 1 to MAX_ANCESTRY_DEPTH do
   begin
     if Cur = '' then Exit(triNo);
@@ -1042,7 +1050,7 @@ begin
       Cur:= Next;
       Continue;
     end;
-    if not StoreHeritage(Cur, Next) then Exit(triUnknown);
+    if not StoreHeritage(Cur, From, Next) then Exit(triUnknown);
     Cur:= Next;
   end;
   Result:= triUnknown;
@@ -1081,7 +1089,9 @@ begin
   begin
     if (Store = nil) or (Cached <> triUnknown) then Continue;
     { 2.8 PREC28-B: a second type of the name that is no record (TAlignment, TDate) wins: which one is meant is unknown }
-    for var S in Store.FindSymbolsByExactName(ATypeName) do
+    var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(ATypeName);
+    if Store = FStore then Named:= InReach(FStore, FFileId, Named);
+    for var S in Named do
     begin
       if S.Kind in [skClass, skInterface, skEnum, skTypeAlias] then Cached:= triNo
       else if (S.Kind = skRecord) and not S.IsHelper and (Cached = triUnknown) then Cached:= triYes;
@@ -1103,7 +1113,7 @@ begin
   if FLocalKind.TryGetValue(Lc, Kind) then Exit(False);
   if FTypeCache.TryGetValue('enum|' + Lc, Cached) then Exit(Cached = triYes); { a cache hit reports no value list }
   Cached:= triNo;
-  for var S in FStore.FindSymbolsByExactName(ATypeName) do
+  for var S in NamedInReach(FStore, FFileId, ATypeName) do
   begin
     if S.Kind <> skEnum then Continue;
     var Path: string:= FStore.GetFilePath(S.FileId);

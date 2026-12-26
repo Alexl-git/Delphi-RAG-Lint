@@ -22,6 +22,7 @@ function CheckEmptyMessage(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , TreeSitter
@@ -80,7 +81,7 @@ begin
   var LStore: ISymbolStore:= AUnit.Ctx.Store;
   if (LStore = nil) or (not AUnit.Reader.Ready) or (AUnit.Reader.Descends(AClass, ROOT_EXCEPTION) <> tdYes)
     or (AUnit.Reader.Descends(AClass, SILENT_EXCEPTION) <> tdNo) then Exit;
-  var LFound: TArray<TSymbol>:= LStore.FindSymbolsByNameOfKinds(AClass, [skClass]);
+  var LFound: TArray<TSymbol>:= InReach(LStore, AUnit.Ctx.FileId, LStore.FindSymbolsByNameOfKinds(AClass, [skClass]));
   if (Length(LFound) <> 1) or (LStore.FindChildSymbolByName(LFound[0].Id, CTOR_NAME).Id <> 0) then Exit;
   for var LAncestor: TTypeAncestor in LStore.GetTransitiveAncestors(LFound[0].Id) do
   begin

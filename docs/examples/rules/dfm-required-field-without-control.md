@@ -1,6 +1,5 @@
 ---
 rule: dfm-required-field-without-control
-no-proof: the rule does not see fields that stand inside their dataset yet
 ---
 
 # dfm-required-field-without-control

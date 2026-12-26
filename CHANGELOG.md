@@ -11,7 +11,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`drag-lint > Reports > Fonts of the project`** lists the fonts of the active project. **Replace this font...** asks for the new font and shows every place with a box; **Replace selected** shows the changed lines, asks, then writes. A file with unsaved changes in its editor is named and nothing is written. A form that is open in the designer and depends on a changed one (itself, a descendant, the host of a frame) is named and must be closed first. Sizes stay unless you name others.
 - DL Console, Charts tab: a **Sizes** field for "Project: Replace a font" (`8=9`), and **Replace this font...** in the page "Project: Fonts".
 - Saved maps grow by clicking: DL Console > Charts > **Project: Maps** and `drag-lint > Reports > Maps of the project` list the maps of the project; a click on a node shows its callers, what it calls, its users, ancestors, descendants or fields, puts it in a group, sets a note or removes it. Changes stay in a working copy until **Save** or **Save as**; a map that somebody else changed meanwhile is not overwritten. In code: `codemap edit <map> [<qname>] --do <step>`, `codemap list --html`.
-- The IDE could crash when it closed ("EInvalidPointer in rtl370.bpl") and showed "Access violation in vcl370.bpl" when the first unit opened: RAD Studio 13 can destroy the window of the editor's status bar while it paints it, with or without the plugin. The plugin now holds the new window back until the paint is over. Tools > Options > drag-lint > Editor has a check box to turn this off; the environment variable `DRAGLINT_STATUSBAR_GUARD=0` does the same.
+- The IDE could crash when it closed ("EInvalidPointer in rtl370.bpl") and showed "Access violation in vcl370.bpl" when the first unit opened: RAD Studio 13 can destroy the window of the editor's status bar while it paints it, with or without the plugin. The plugin now holds the new window back until the paint is over. The Editor page of the plugin's options has a check box to turn this off; the environment variable `DRAGLINT_STATUSBAR_GUARD=0` does the same.
 - A lint or command result that arrives while the IDE closes is dropped; before, it opened an editor tab in the half-closed IDE.
 - Rename Symbol right after an Apply works: it waits for the index update that follows each refactoring and says so in the status bar.
 - The selected finding is visible in the dark and in the light theme, also while the editor has the focus; selecting one no longer scrolls the list sideways.
@@ -67,6 +67,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
 - **Code examples in doc comments are checked by the compiler.** An example marked `<code checked="true">` is compiled against the project: `document --check-examples` with `--qname`, `--unit` or `--project` reports each one that no longer compiles, on its line in the comment, with the message of the compiler. No source file is changed and nothing is run. The new rule `doc-example-does-not-compile` (off by default) does the same in `lint-all` when you name it. Needs RAD Studio on the machine.
 - `document --since` dates declarations in hg working copies too.
+- 20 more rule examples are proved by the test: the bad code is reported and the good code is silent. 24 rule pages keep an unproved example and state the reason.
 
 ### Lint
 - A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.
@@ -120,6 +121,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all --timings`: a table on stderr says where the time of the run went, per phase and per check of the file scan, and which phases were skipped and why; `--notices-file` gets it as the row `lint-timings`.
 - `lint-all --rule a,b` computes only what the listed rules need: one flow rule no longer runs every flow analysis, and rules of the newer groups are one pass. The findings are those of the full run.
 - Query rules (.scm) that are switched off no longer run their queries in `lint` and `lint-all`; `--enable`, `--rule` and a review marker that names one still run it.
+- False findings removed after reading 71 code bases: the Tab order rule passes a panel that holds nothing to focus; a stored property is not compared with a class of the same name that is no component; a password edit that the form inherits is judged in its ancestor; items of a bar manager are no longer compared across menus; `EmptyParam` twice is no shared variable; `%:2f` is a valid format specifier; what follows a malformed specifier is not counted; two constructors in one expression do not influence each other; a decorator built around the object it replaces is no unsafe creation; `P^ = NULL` with a character constant; a registry key opened for reading only; `THTTPClient`, `TNetHTTPClient` and `TRESTClient` have time limits of their own; the amount of a colour change is no money; a forward declaration of a generic type; the `Insert` of the class itself; `Write` of a stream inside `with`; `TValue.Empty` as start value; `(Get = 'R') and (Get = 'E')` reads on; a loop whose condition does the work (`ExecuteNext`).
+- False findings removed after reading 26 applications: `unprotected-object-free` passes units of tests and a guard that only raises; `referenced-never-set` sees a field set by an attribute, a nested routine or a with block; `missing-inherited-call` no longer asks for Paint and passes a function of the same name; `win64-pointer-cast` passes the distance of two addresses; `misleading-indentation` passes a block head that is commented out; `string-index-base` reports Delete with 0 only (Copy and Insert take 0 as 1); `missing-begin-update` passes combo boxes and the one line before Exit; `stream-read-result-ignored` passes a read of the stream's own Size; `handle-leak` passes a library kept for its entry points, a region given to GetDCEx and an object freed with Free; `money-as-float` passes discounts; `unit-missing-from-uses` knows types nested in an ancestor, values of nameless enumerations and an include inside the uses clause; `taint-sql-injection` passes a statement the user types whole; `duplicate-interface-guid` passes imported type libraries; `sql-update-delete-without-where` passes UPDATE OR INSERT; `inherited-without-ancestor` sees the methods of the direct ancestor in another unit.
+- Lint rules read a name as the file does that writes it. A type, constant or routine of the same name in a unit that the file does not use no longer silences a rule and no longer makes it report. This holds now for about 55 rule units, among them `enum-ordinal-cast`, `use-after-free`, `container-items-leak`, `raw-memory-leak`, `missing-const-param`, `assignment-narrows`, `argument-narrows`, `exception-empty-message`, `alloc-size-from-data`, `contradictory-condition`, `var-param-never-written`, `managed-result-read-first`, `lock-record-copied`, `lock-on-unsuitable-object`, `rtti-unavailable`, `di-impl-not-implementing` and `inherited-form-handler-without-inherited`.
+- `unsafe-typecast-without-is` no longer reports a cast on an `out` argument: the call overwrites the variable and never reads it.
+- `effect-free-in-loop-invariant`: a method of that name in an unrelated interface no longer hides a function that does not change anything.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
@@ -166,6 +172,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A class whose ancestor is an alias of a library class finds the inherited members, also when a define chooses the unit name in the alias.
 - Generic and non-generic classes of the same name in one unit keep their own routine bodies.
 - Inside `with` with a target of an unknown type, a name that the target could own stays open; before, it could be bound to an enum value.
+- `outline` of a file that is not in the index, while a file of the same name is, outlines the file itself again.
+- A rule that ships off and is switched on by an older `--target-compiler` runs again.
+- `document --qname <name> --strip` refuses a name that two indexed files bear, with their paths and exit code 2, as the other writing verbs do; it stripped the first file and said that the others were skipped.
+- `uses-fix <unit> --apply`, `document --unit` and `lazy-init --unit` could edit a unit of the same name in another folder. A path now means that file; a bare name of several indexed files is refused with their paths, exit code 2, nothing written.
+- `document --qname`, `safe-delete`, `create-enum-helper`, `narrow-param`, `rename` and `exceptions-sync` refuse a name that two indexed files bear.
+- `reconcile-project --apply` keeps the BOM, encoding and line ends of .dpr and .dproj; `uses-fix`, `exceptions-sync` and `shared-unit` do the same for units.
+- Every refactoring verb keeps the line end of each line it does not edit in a file with mixed line ends.
+- The note of a cancelled index run no longer names a total below the number of files done.
 
 ### Repository
 - A test run that selects no test fails and says why.
@@ -175,6 +189,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Tests: the Paradox tests skip while a program named `Loader*` runs, also before it has loaded the BDE.
 - Tests: `DLTESTER_REPO` with an incomplete tree is an error that names the missing file. The tester ran on the tree above its exe instead.
 - `tools\reparse_acceptance.ps1` accepts the explanation `up` for a new table that is still empty.
+- A test reads the sources of the rules and fails on a new lookup by bare name, unless `by-name-lookups.txt` lists it with a reason.
 
 ## v2.8.0 -- 2026-12-25
 

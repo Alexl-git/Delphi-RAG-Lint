@@ -67,6 +67,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -120,6 +121,7 @@ type
     FAddrTaken : TDictionary<string, Boolean>;
     FVarRoutine: TDictionary<string, Boolean>;
     FStore     : ISymbolStore;
+    FFileId    : Int64;
     FIntfMember: TDictionary<string, Boolean>;
     function NodeStr(const N: TTSNode): string;
     procedure EmitAt(const N: TTSNode; const ARule, AMsg, ASev: string);
@@ -155,7 +157,7 @@ type
     procedure ScanLocals(const N: TTSNode; AFields: TDictionary<string, Boolean>);
     function FirstArgIsSender(const AArgs: TTSNode): Boolean;
     function IntfDeclares(const AIntf, AMethod: string; ADepth: Integer; var AUnknown: Boolean): Boolean;
-    function StoreIntfMember(const AMethodText: string): Boolean;
+    function StoreIntfMember(const AIntf, AMember: string): Boolean;
     function MayImplementIntf(AInfo: TClassInfo; const AMethod, AMethodText: string): Boolean;
     procedure CheckConst(const ADef, AHdr: TTSNode; AInfo: TClassInfo; const AMethod: string);
     procedure ScanParams(const AHdr: TTSNode; AFields: TDictionary<string, Boolean>);
@@ -163,7 +165,7 @@ type
     procedure CheckStatic(const ADef, AHdr: TTSNode; AInfo: TClassInfo; const AMethod: string);
     procedure Visit(const N: TTSNode; AOuter: TClassInfo);
   public
-    constructor Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore);
+    constructor Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore; AFileId: Int64);
     destructor Destroy; override;
     function Run(const ARoot: TTSNode): TArray<TLintFinding>;
   end;
@@ -198,12 +200,13 @@ end;
 
 { ------------------------------------------------------------------ TDeclRun }
 
-constructor TDeclRun.Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore);
+constructor TDeclRun.Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore; AFileId: Int64);
 begin
   inherited Create;
   FFile      := AFile;
   FSrc       := ASrc;
   FStore     := AStore;
+  FFileId    := AFileId;
   FFindings  := TList<TLintFinding>.Create;
   FClasses   := TObjectDictionary<string, TClassInfo>.Create([doOwnsValues]);
   FIntfs     := TObjectDictionary<string, TClassInfo>.Create([doOwnsValues]);
@@ -692,51 +695,21 @@ begin
     if IntfDeclares(Parent, AMethod, ADepth + 1, AUnknown) then Exit(True);
 end;
 
-{ AQName without its generic argument lists (nesting counted): their dotted type names would split the owner segment. }
-function WithoutGenericArgs(const AQName: string): string;
-var
-  Depth, N: Integer;
-  Ch      : Char;
+{ True when the index knows AIntf, a name of this file, as an interface that has AMember, itself or from an ancestor. 2.9: a member of
+  that name in any other interface of the project says nothing. }
+function TDeclRun.StoreIntfMember(const AIntf, AMember: string): Boolean;
 begin
-  SetLength(Result, Length(AQName));
-  N:= 0;
-  Depth:= 0;
-  for Ch in AQName do
-    if Ch = '<' then Inc(Depth)
-    else if Ch = '>' then Dec(Depth)
-    else if Depth <= 0 then
-    begin
-      Inc(N);
-      Result[N]:= Ch;
-    end;
-  SetLength(Result, N);
-end;
-
-{ True when the index knows a member named AMethodText whose owner type is named like an interface
-  (I + capital). No store: True -- the interface members cannot be seen, so the method may implement one. }
-function TDeclRun.StoreIntfMember(const AMethodText: string): Boolean;
-var
-  S    : TSymbol;
-  Owner: string;
-  Q    : string;
-  P    : Integer;
-begin
-  if FStore = nil then Exit(True);
-  if FIntfMember.TryGetValue(LowerCase(AMethodText), Result) then Exit;
+  var Key: string:= LowerCase(AIntf + '|' + AMember);
+  if FIntfMember.TryGetValue(Key, Result) then Exit;
   Result:= False;
-  for S in FStore.FindSymbolsByExactName(AMethodText) do
+  for var Intf: TSymbol in NamedInReach(FStore, FFileId, AIntf) do
   begin
-    Q:= WithoutGenericArgs(S.QualifiedName);
-    P:= LastDelimiter('.', Q);
-    if P = 0 then Continue;
-    Owner:= LastSegment(Copy(Q, 1, P - 1));
-    if IsInterfaceName(Owner) then
-    begin
-      Result:= True;
-      Break;
-    end;
+    if Intf.Kind <> skInterface then Continue;
+    Result:= Result or (FStore.FindChildSymbolByName(Intf.Id, AMember).Id > 0);
+    for var Anc: TTypeAncestor in FStore.GetTransitiveAncestors(Intf.Id) do
+      Result:= Result or ((Anc.SymbolId > 0) and (FStore.FindChildSymbolByName(Anc.SymbolId, AMember).Id > 0));
   end;
-  FIntfMember.AddOrSetValue(LowerCase(AMethodText), Result);
+  FIntfMember.Add(Key, Result);
 end;
 
 { 1.67 FP-F1 (MEASURE-ON interface-implementation-signature, 3 of 36 samples): True when method AMethod of a
@@ -753,7 +726,10 @@ begin
   Unknown:= False;
   for Intf in AInfo.IntfNames do
     if IntfDeclares(Intf, AMethod, 0, Unknown) then Exit(True);
-  Result:= Unknown and StoreIntfMember(AMethodText);
+  if not Unknown then Exit;
+  if FStore = nil then Exit(True);
+  for Intf in AInfo.IntfNames do
+    if StoreIntfMember(Intf, AMethodText) then Exit(True);
 end;
 
 { One walk of the routine (header excluded): which names are modified, which used. }
@@ -1081,7 +1057,7 @@ end;
 { ------------------------------------------------------------- TDeclChecker }
 
 class function TDeclChecker.Check(const AFile: string; const ACfg: TLintConfig;  // dl:ok unused-parameter@7a51 -- fixed checker signature shared by every gate unit
-  const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;  // dl:ok unused-parameter@255c -- AFileId reserved: the store is read by name only (missing-const-param interface members)
+  const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;
 var
   PF : TParsedFile;
   Run: TDeclRun;
@@ -1089,7 +1065,7 @@ begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFile);
   if (PF.Tree = nil) or (PF.Src = nil) then Exit;
-  Run:= TDeclRun.Create(AFile, PF.Src, AStore);
+  Run:= TDeclRun.Create(AFile, PF.Src, AStore, AFileId);
   try
     Result:= Run.Run(PF.Tree.RootNode);
   finally

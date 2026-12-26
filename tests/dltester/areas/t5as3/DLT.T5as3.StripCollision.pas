@@ -1,7 +1,7 @@
 unit DLT.T5as3.StripCollision;
 
-/// <summary>document --strip: consecutive-line overloads sharing one doc region are not double-deleted, and a qname that resolves across two files strips only the first and names the rest (run_doc_p3_strip_collision.ps1 twin).</summary>
-/// <remarks>Twin of tests\autodoc\run_doc_p3_strip_collision.ps1 (36 tests, one per Check). The runner's "every emitted /// line is 7-bit ASCII" check only reports on failure (it never prints a PASS), so it has no test here. Category t5as3.</remarks>
+/// <summary>document --strip: consecutive-line overloads sharing one doc region are not double-deleted, and a qname that two files bear is refused with both paths, nothing written (since 2.9; before, the first file was stripped).</summary>
+/// <remarks>Twin of tests\autodoc\run_doc_p3_strip_collision.ps1 (part B turned round in 2.9). The runner's "every emitted /// line is 7-bit ASCII" check only reports on failure (it never prints a PASS), so it has no test here. Category t5as3.</remarks>
 
 interface
 
@@ -55,14 +55,14 @@ type
     [TestCase('B: re-index before strip exits 0', 'b06')]
     [TestCase('B: query --name Widget (pre-strip ordering probe) exits 0', 'b07')]
     [TestCase('B FIXTURE: the ordering probe returned at least one row with a non-empty file property', 'b08')]
-    [TestCase('B: document --qname --strip --apply exits 0', 'b09')]
-    [TestCase('B: the summary line names exactly ONE file path', 'b10')]
-    [TestCase('B IMPORTANT: a note names how many OTHER matches in how many OTHER files were skipped', 'b11')]
-    [TestCase('B IMPORTANT 2: the NAMED file was stripped back to pristine', 'b12')]
-    [TestCase('B IMPORTANT 2: the OTHER file was NOT touched', 'b13')]
-    [TestCase('B: the JSON-mode re-check of the same strip exits 0', 'b14')]
-    [TestCase('B IMPORTANT: --json also reports skippedCount:1', 'b15')]
-    [TestCase('B IMPORTANT: --json skippedFiles names the OTHER file', 'b16')]
+    [TestCase('B: document --qname --strip --apply is refused, exit 2', 'b09')]
+    [TestCase('B: the refusal names BOTH files', 'b10')]
+    [TestCase('B IMPORTANT: the refusal says that nothing was written', 'b11')]
+    [TestCase('B IMPORTANT 2: the first file was NOT touched', 'b12')]
+    [TestCase('B IMPORTANT 2: the second file was NOT touched', 'b13')]
+    [TestCase('B: with --json it is refused too, exit 2', 'b14')]
+    [TestCase('B IMPORTANT: --unit with the path strips that file back to pristine', 'b15')]
+    [TestCase('B IMPORTANT: --unit with the path leaves the other file alone', 'b16')]
     [Test]
     procedure Check(const pId: string);
   end;
@@ -160,7 +160,6 @@ begin
   TD1.Put(PasX, DUP_UNIT);
   TD1.Put(PasY, DUP_UNIT);
   var PristineX: TBytes:= TFile.ReadAllBytes(PasX);
-  var PristineY: TBytes:= TFile.ReadAllBytes(PasY);
   var Db: string:= FWorkB + '\b.sqlite';
   FRec.Note('b01', TD1.Idx(FWorkB, Db, FWorkB) = 0);
   var Q: TDLProcResult:= TD1.Spawn(['query', '--name', 'Widget', '--db', Db, '--json'], FWorkB);
@@ -182,40 +181,18 @@ begin
     Arr.Free;
   end;
   FRec.Note('b08', FirstFile <> '', P.StdOut);
-  var StrippedIsX: Boolean:= TRegEx.IsMatch(FirstFile, 'projX', [roIgnoreCase]);
   var SB: TDLProcResult:= TD1.Spawn(['document', '--qname', 'dup.Widget', '--db', Db, '--strip', '--apply'], FWorkB);
-  FRec.Note('b09', SB.ExitCode = 0);
-  FRec.Note('b10', TT53.Count(SB.StdOut, TRegEx.Escape('dup.pas')) = 1, SB.StdOut);
-  FRec.Note('b11', TD1.M(SB.StdOut, 'note:\s*1\s*other match\(es\)\s*for\s*dup\.Widget\s*in\s*1\s*other file\(s\)\s*were NOT touched'), SB.StdOut);
-  if StrippedIsX then
-  begin
-    FRec.Note('b12', TT53.BytesEqual(PristineX, PasX));
-    FRec.Note('b13', TT53.BytesEqual(YApply, PasY));
-  end
-  else
-  begin
-    FRec.Note('b12', TT53.BytesEqual(PristineY, PasY));
-    FRec.Note('b13', TT53.BytesEqual(XApply, PasX));
-  end;
+  var Said: string:= SB.StdOut + SB.StdErr;
+  FRec.Note('b09', SB.ExitCode = 2, Said);
+  FRec.Note('b10', Said.ToLower.Contains('projx\dup.pas') and Said.ToLower.Contains('projy\dup.pas'), Said);
+  FRec.Note('b11', Said.Contains('nothing written'), Said);
   var SJ: TDLProcResult:= TD1.Spawn(['document', '--qname', 'dup.Widget', '--db', Db, '--strip', '--apply', '--json'], FWorkB);
-  FRec.Note('b14', SJ.ExitCode = 0);
-  var SkipCount: Integer:= -1;
-  var SkipFiles: TArray<string>:= nil;
-  var Obj: TJSONValue:= TJSONObject.ParseJSONValue(SJ.StdOut);
-  try
-    if Obj is TJSONObject then
-    begin
-      SkipCount:= Obj.GetValue<Integer>('skippedCount', -1);
-      var Files: TJSONArray:= Obj.GetValue<TJSONArray>('skippedFiles');
-      if Files <> nil then
-        for var E: TJSONValue in Files do
-          SkipFiles:= SkipFiles + [E.Value];
-    end;
-  finally
-    Obj.Free;
-  end;
-  FRec.Note('b15', SkipCount = 1, SJ.StdOut);
-  FRec.Note('b16', (Length(SkipFiles) = 1) and TRegEx.IsMatch(SkipFiles[0], (if StrippedIsX then 'projY' else 'projX'), [roIgnoreCase]), SJ.StdOut);
+  FRec.Note('b12', TT53.BytesEqual(XApply, PasX));
+  FRec.Note('b13', TT53.BytesEqual(YApply, PasY));
+  FRec.Note('b14', SJ.ExitCode = 2, SJ.StdOut + SJ.StdErr);
+  var SU: TDLProcResult:= TD1.Spawn(['document', '--unit', PasX, '--db', Db, '--strip', '--apply'], FWorkB);
+  FRec.Note('b15', (SU.ExitCode = 0) and TT53.BytesEqual(PristineX, PasX), SU.StdOut + SU.StdErr);
+  FRec.Note('b16', TT53.BytesEqual(YApply, PasY));
 end;
 
 procedure TDLT5as3StripCollisionTest.SetupFixture;

@@ -1,7 +1,6 @@
 ---
 rule: file-header
-no-proof: the rule needs a configured header text
-no-compile: the comment stands before the unit line
+config: {"header": "// Copyright (c) Example Ltd."}
 ---
 
 # file-header
@@ -10,10 +9,13 @@ A file without the agreed header lacks the copyright and licence notice that the
 
 ## Wrong
 
-```pascal
+```text Orders.pas
 unit Orders;
 
 interface
+
+const
+  MaxLines = 100;
 
 implementation
 
@@ -22,11 +24,14 @@ end.
 
 ## Right
 
-```pascal
-// Copyright (c) Example Ltd. All rights reserved.
+```text Orders.pas
+// Copyright (c) Example Ltd.
 unit Orders;
 
 interface
+
+const
+  MaxLines = 100;
 
 implementation
 

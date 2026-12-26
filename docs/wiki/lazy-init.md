@@ -12,7 +12,7 @@ Exit: 0 plan (a refusal included, named in it), or applied and built. 1 `--apply
 
 ## The plan
 
-`--all` lists the sections the [heavy-initialization](heavy-initialization) rule reports; `--unit` takes any section. Each top-level statement is marked heavy or light, from that rule's evidence. Each global the section writes shows where it is declared and who reads it. `lazy_candidate` is true when it is declared in the implementation section and no other unit reads it, so a later rewrite stays in one file. It is a hint about the size of the job, not a proof that lazy creation is safe.
+`--all` lists the sections the [heavy-initialization](heavy-initialization) rule reports; `--unit` takes any section: a unit name, or the path of the unit. A path means that file and no other; a name that two indexed files bear is refused with both paths, exit code 2. Each top-level statement is marked heavy or light, from that rule's evidence. Each global the section writes shows where it is declared and who reads it. `lazy_candidate` is true when it is declared in the implementation section and no other unit reads it, so a later rewrite stays in one file. It is a hint about the size of the job, not a proof that lazy creation is safe.
 
 ## What --apply writes
 

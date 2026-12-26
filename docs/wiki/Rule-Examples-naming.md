@@ -184,7 +184,7 @@ end;
 
 Short or Hungarian-prefixed identifier
 
-A type prefix says what the variable holds, not what it is for, and goes stale when the type changes.
+A type prefix says what the variable holds, not what it is for, and goes stale when the type changes. Checked with this lint configuration: `{"naming": {"short_identifier_check": true}}`.
 
 Default: OFF, info. The code uses `System.SysUtils`.
 

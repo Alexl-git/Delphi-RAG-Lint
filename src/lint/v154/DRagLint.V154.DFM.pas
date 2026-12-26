@@ -257,15 +257,25 @@ const
   { controls that store a TabOrder although the Tab key passes them }
   PASSED_CLASSES: array[0..4] of string = ('Label', 'StaticText', 'ProgressBar', 'ToolBar', 'UpDown');
 
-{ A control the Tab key stops at, with a stored place and order. }
-function IsTabStop(const AObj: TDfmObj): Boolean;
+{ True when the Tab key stops at AObj or at a control inside it. A panel or group box takes no focus itself: without a control that does,
+  the Tab key passes it (a heading made of a panel and labels). }
+function TakesFocus(const AObj: TDfmObj): Boolean;
 begin
   var LClass: string:= ClassLeaf(AObj.ClsName);
   for var LPassed: string in PASSED_CLASSES do
     if ContainsText(LClass, LPassed) then Exit(False);
-  if AObj.Has('Align') or not AObj.Has('Left') or not AObj.Has('Top') then Exit(False);
   if BoolPropIs(AObj, 'Visible', False) or BoolPropIs(AObj, 'TabStop', False) then Exit(False);
-  Result:= AObj.Has('TabOrder') and (StrToIntDef(Trim(AObj.Val('TabOrder')), -1) >= 0);
+  if not (ContainsText(LClass, 'Panel') or ContainsText(LClass, 'GroupBox')) or BoolPropIs(AObj, 'TabStop', True) then Exit(AObj.Has('TabOrder'));
+  for var K: TDfmObj in AObj.Kids do
+    if TakesFocus(K) then Exit(True);
+  Result:= False;
+end;
+
+{ A control the Tab key stops at, with a stored place and order. }
+function IsTabStop(const AObj: TDfmObj): Boolean;
+begin
+  if AObj.Has('Align') or not AObj.Has('Left') or not AObj.Has('Top') then Exit(False);
+  Result:= (StrToIntDef(Trim(AObj.Val('TabOrder')), -1) >= 0) and TakesFocus(AObj);
 end;
 
 function PropInt(const AObj: TDfmObj; const AName: string): Integer;
@@ -324,6 +334,8 @@ procedure CheckAccelerators(var ARun: TFormRun);
 begin
   for var P: TDfmObj in ARun.Model.All do
   begin
+    { 2.9: a bar manager holds the items of all its menus and bars in one list; which of them stand in one menu is in ItemLinks }
+    if ContainsText(P.ClsName, 'BarManager') then Continue;
     var Seen: TDictionary<Char, TDfmObj>:= TDictionary<Char, TDfmObj>.Create;
     try
       for var K: TDfmObj in P.Kids do

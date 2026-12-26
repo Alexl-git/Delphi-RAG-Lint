@@ -334,6 +334,7 @@ function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>)
 implementation
 
 uses
+  DRagLint.Refactor.TextEdit, { TTextFileFormat: a project file is written back in its own encoding }
   DRagLint.Core.Encoding; { TSourceFile }
 
 const
@@ -729,10 +730,10 @@ begin
   Result:= Re.IsMatch(AClause);
 end;
 
-// Build the insertion snippet: ,<CRLF>  <UnitName> in '<RelPath>'
-function MakeUseEntry(const AUnitName, ARelPath: string): string;
+// Build the insertion snippet: ,<line end>  <UnitName> in '<RelPath>'
+function MakeUseEntry(const AUnitName, ARelPath, ALineBreak: string): string;
 begin
-  Result:= ',' + #13#10 + '  ' + AUnitName + ' in ''' + ARelPath + '''';
+  Result:= ',' + ALineBreak + '  ' + AUnitName + ' in ''' + ARelPath + '''';
 end;
 
 // BlankCommentsAndStrings: return a length-preserving copy of AText where
@@ -869,7 +870,8 @@ var
 begin
   Result:= False;
   if Length(AMissing) = 0 then Exit;
-  Content:= TSourceFile.ReadAllText(ADprPath);
+  { 2.9 WRITEPATH29: written back in the encoding, BOM and line ends the file has; only the new entries are added }
+  var Fmt: TTextFileFormat:= TTextFileFormat.ReadFile(ADprPath, Content);
 
   // Blank comments/strings first; all position searches work on the blanked
   // copy, then applied to the original (identical byte-length).
@@ -895,7 +897,7 @@ begin
   // Build additions string.
   Additions:= '';
   for Item in AMissing do
-    if not UnitAlreadyInClause(UsesBlock, Item.UnitName) then Additions:= Additions + MakeUseEntry(Item.UnitName, Item.RelPath);
+    if not UnitAlreadyInClause(UsesBlock, Item.UnitName) then Additions:= Additions + MakeUseEntry(Item.UnitName, Item.RelPath, TTextFileFormat.LineBreakOf(Content));
 
   if Additions = '' then Exit;
 
@@ -926,7 +928,7 @@ begin
   After:= Copy(Content, SplicePos, MaxInt); // the ',' of the last entry, or the ';'
   Content:= Before + Additions + After;
 
-  TFile.WriteAllText(ADprPath, Content);
+  TFile.WriteAllBytes(ADprPath, Fmt.Encode(Content));
   Result:= True;
 end; // function
 
@@ -962,13 +964,15 @@ var
 begin
   Result:= False;
   if Length(AMissing) = 0 then Exit;
-  Content:= TSourceFile.ReadAllText(ADprojPath);
+  { 2.9 WRITEPATH29: as EditDpr }
+  var Fmt: TTextFileFormat:= TTextFileFormat.ReadFile(ADprojPath, Content);
+  var LineBreak: string:= TTextFileFormat.LineBreakOf(Content);
 
   // Build the snippet of new <DCCReference> lines (one per missing item,
   // only those not already present).
   Snippet:= '';
   for Item in AMissing do
-    if not RefAlreadyInDproj(Content, Item.RelPath) then Snippet:= Snippet + #13#10 + '    <DCCReference Include="' + Item.RelPath + '"/>';
+    if not RefAlreadyInDproj(Content, Item.RelPath) then Snippet:= Snippet + LineBreak + '    <DCCReference Include="' + Item.RelPath + '"/>';
 
   if Snippet = '' then Exit;
 
@@ -986,8 +990,8 @@ begin
     // Validate: the text at InsertPos should be the closing tag.
     if SameText(Copy(Content, InsertPos, Length(GroupClose)), GroupClose) then
     begin
-      Content:= Copy(Content, 1, InsertPos - 1) + Snippet + #13#10 + '  ' + Copy(Content, InsertPos, MaxInt);
-      TFile.WriteAllText(ADprojPath, Content);
+      Content:= Copy(Content, 1, InsertPos - 1) + Snippet + LineBreak + '  ' + Copy(Content, InsertPos, MaxInt);
+      TFile.WriteAllBytes(ADprojPath, Fmt.Encode(Content));
       Exit(True);
     end;
   end; // if
@@ -997,8 +1001,8 @@ begin
   InsertPos:= Pos(ProjClose, Content);
   if InsertPos > 0 then
   begin
-    Content:= Copy(Content, 1, InsertPos - 1) + '  <ItemGroup>' + Snippet + #13#10 + '  </ItemGroup>' + #13#10 + Copy(Content, InsertPos, MaxInt);
-    TFile.WriteAllText(ADprojPath, Content);
+    Content:= Copy(Content, 1, InsertPos - 1) + '  <ItemGroup>' + Snippet + LineBreak + '  </ItemGroup>' + LineBreak + Copy(Content, InsertPos, MaxInt);
+    TFile.WriteAllBytes(ADprojPath, Fmt.Encode(Content));
     Result:= True;
   end;
 end; // function

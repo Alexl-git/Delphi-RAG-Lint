@@ -186,6 +186,7 @@ function ShapeChild(const ANode: TTSNode; const AType: string): TTSNode;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.Math
   , DRagLint.Diagnostics.ParseCache
@@ -469,9 +470,15 @@ begin
   Result:= False;
   for var LStore: ISymbolStore in [FCtx.Store, FCtx.LibStore] do
     if LStore <> nil then
-      for var LSym: TSymbol in LStore.FindSymbolsByNameAnyCase(LName) do
+    begin
+      var LNamed: TArray<TSymbol>:= LStore.FindSymbolsByNameAnyCase(LName);
+      if LStore <> FCtx.Store then { every symbol of the library }
+      else if ANode.NodeType = N_DOT then LNamed:= InReach(LStore, FCtx.FileId, LNamed)
+      else LNamed:= BareInReach(LStore, FCtx.FileId, LNamed);
+      for var LSym: TSymbol in LNamed do
         if LSym.Kind in [skConstDecl, skEnumValue, skClass, skInterface] then Result:= True
         else if LSym.Kind not in [skLocalVar, skParam] then Exit(False);
+    end;
 end;
 
 function TBugShapeUnit.Reader: TExprTypeReader;

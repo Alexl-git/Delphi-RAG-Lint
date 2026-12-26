@@ -1,0 +1,67 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV290WritePathFormatTest.Applier_KeepsTheRest
+	.create-enum-helper
+	.document
+	.find-unit
+	.safe-delete
+TDLV290WritePathFormatTest.ExceptionsSync_KeepsTheRest
+TDLV290WritePathFormatTest.KeepLineBreaks_RestoresUntouchedLines
+@TDLV290WritePathFormatTest.Reconcile_KeepsTheRest
+	.ANSI
+	.ANSI, LF
+	.UTF-8 with BOM
+	.UTF-8 with BOM, LF
+	.UTF-8 with BOM, mixed
+	.UTF-8 without BOM
+@TDLV290WritePathFormatTest.RegisterProject_KeepsTheBomState
+	.with BOM
+	.without BOM
+TDLV290WritePathFormatTest.RunNote_HasNoTotalBelowTheDone
+@TDLV290WritePathFormatTest.SharedUnit_KeepsTheRest
+	.ANSI
+	.UTF-16
+	.UTF-8 with BOM
+	.UTF-8 without BOM
+@TDLV290WritePathFormatTest.UsesFix_KeepsTheRest
+	.ANSI
+	.UTF-16
+	.UTF-8 with BOM
+	.UTF-8 without BOM
+@TDLV290WritePathTargetTest.DocumentUnit_GivenPathWins
+	.namesake sorts after
+	.namesake sorts before
+TDLV290WritePathTargetTest.ExceptionsSync_TwoUnits_IsRefused
+@TDLV290WritePathTargetTest.LazyInit_GivenPathWins
+	.namesake sorts after
+	.namesake sorts before
+@TDLV290WritePathTargetTest.NameOfOneFile_IsEdited
+	.create-enum-helper
+	.create-enum-helper, short name
+	.document --qname
+	.document --unit
+	.safe-delete
+@TDLV290WritePathTargetTest.NameOfTwoFiles_IsRefused
+	.create-enum-helper
+	.create-enum-helper, short name
+	.document --qname
+	.document --unit
+	.lazy-init
+	.narrow-param
+	.rename
+	.safe-delete
+@TDLV290WritePathTargetTest.OnlyTheNamesakeIsIndexed_IsRefused
+	.document, namesake first
+	.document, namesake last
+	.lazy-init, namesake first
+	.lazy-init, namesake last
+	.uses-fix, namesake first
+	.uses-fix, namesake last
+TDLV290WritePathTargetTest.UsesFix_BareNameOfOneFile_IsEdited
+TDLV290WritePathTargetTest.UsesFix_BareNameOfTwoFiles_IsRefused
+@TDLV290WritePathTargetTest.UsesFix_FileOfTheCurrentFolderWins
+	.namesake sorts after
+	.namesake sorts before
+@TDLV290WritePathTargetTest.UsesFix_GivenPathWins
+	.namesake sorts after
+	.namesake sorts before

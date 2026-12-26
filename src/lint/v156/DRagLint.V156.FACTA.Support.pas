@@ -625,6 +625,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.Math
   , FireDAC.Comp.Client
@@ -952,7 +953,7 @@ begin
   Result   := True;
 end;
 
-{ Every symbol of the name, in both indexes, is a routine that carries the fact: a variable, a
+{ Every symbol the name can mean here, in both indexes, is a routine that carries the fact: a variable, a
   field or a routine that returns under the same name makes the answer False. }
 function TNoReturnFacts.NameNeverReturns(const AName: string): Boolean;
 var
@@ -967,7 +968,7 @@ begin
   Stores:= [FStore, FLibStore];
   for Store in Stores do
     if Result and (Store <> nil) then
-      for Symbol in Store.FindSymbolsByExactName(AName) do
+      for Symbol in BareInReach(Store, if Store = FStore then FFileId else 0, Store.FindSymbolsByExactName(AName)) do
       begin
         Found := True;
         Result:= (Symbol.Kind in [skProcedure, skFunction, skMethod]) and (Store.GetSymbolExtra(Symbol.Id).NoReturn <> NORETURN_NONE);

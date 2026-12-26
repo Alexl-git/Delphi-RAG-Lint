@@ -190,7 +190,7 @@ begin
   var Facts: string:= TDLPaths.Repo('tests\V164RepoFactsTests.exe');
   for var P: string in [Rules, Facts] do
     if not TFile.Exists(P) then
-      raise EFileNotFoundException.Create('missing: ' + P);
+      raise EFileNotFoundException.Create('missing: ' + P + ' -- "tests\battery.bat prepare" builds it');
   var Fx: TC4Fx:= TC4Fx.Create('r3a');
   try
     var Expected: TArray<string>:= [CEd + '|colTotal|', CEd + '|colCust|', CEd + '|colSum|', CEd + '|colInt|', COrph + '|qryOrdNAME1|', COrph + '|qryOrdNAME5|',

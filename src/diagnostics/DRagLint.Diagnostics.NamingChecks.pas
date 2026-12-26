@@ -108,6 +108,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.RegularExpressions,
   TreeSitter,
   DRagLint.Diagnostics.ParseCache;
@@ -354,27 +355,30 @@ end;
   included (the project index, then the library; depth-capped against a cyclic index). A class
   method with one of these names implements the interface, so the interface declaration -- not
   the implementor -- chose its parameter names. Empty when neither store is given. }
-function InterfaceMethodNames(const AStore, ALibStore: ISymbolStore; const AHeritage: TArray<string>): TArray<string>;
+function InterfaceMethodNames(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const AHeritage: TArray<string>): TArray<string>;
 const
   CMaxDepth = 8;
 var
   Names: TList<string>;
   Seen : TList<string>;
 
-  procedure Walk(const AName: string; ADepth: Integer);
+  { AFrom: the file that writes AName, or IN_LIBRARY }
+  procedure Walk(const AName: string; AFrom: Int64; ADepth: Integer);
   begin
     if (ADepth > CMaxDepth) or Seen.Contains(LowerCase(AName)) then Exit;
     Seen.Add(LowerCase(AName));
     for var Store: ISymbolStore in [AStore, ALibStore] do
     begin
       if Store = nil then Continue;
-      for var Sym: TSymbol in Store.FindSymbolsByExactName(AName) do
+      var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(AName);
+      if Store = AStore then Named:= InReach(AStore, AFrom, Named);
+      for var Sym: TSymbol in Named do
       begin
         if Sym.Kind <> skInterface then Continue;
         for var Kid: TSymbol in Store.FindAllChildSymbols(Sym.Id) do
           if (Kid.Kind in [skMethod, skFunction, skProcedure]) and not Names.Contains(LowerCase(Kid.Name)) then
             Names.Add(LowerCase(Kid.Name));
-        for var Anc: string in SplitHeritage(Sym.Heritage) do Walk(Anc, ADepth + 1);
+        for var Anc: string in SplitHeritage(Sym.Heritage) do Walk(Anc, if Store = AStore then Sym.FileId else IN_LIBRARY, ADepth + 1);
       end;
     end;
   end;
@@ -383,7 +387,7 @@ begin
   Names:= TList<string>.Create;
   Seen := TList<string>.Create;
   try
-    for var H: string in AHeritage do Walk(H, 0);
+    for var H: string in AHeritage do Walk(H, AFileId, 0);
     Result:= Names.ToArray;
   finally
     Seen .Free;
@@ -1577,7 +1581,7 @@ var
       CollectFieldNames(N, CurClassFields);
       CurClassIntfMethods:= nil;
       if (Length(ANaming.ParamPrefixes) > 0) and ((AStore <> nil) or (ALibStore <> nil)) then
-        CurClassIntfMethods:= InterfaceMethodNames(AStore, ALibStore, SplitHeritage(ClassHeritageText(NodeStr(N))));
+        CurClassIntfMethods:= InterfaceMethodNames(AStore, ALibStore, AFileId, SplitHeritage(ClassHeritageText(NodeStr(N))));
       CurSectionSkipsMethodCase := True; { implicit-first until a section is entered }
       InExplicitSection         := False;
       InPrivateSection          := False; { implicit-first members are published, never private }

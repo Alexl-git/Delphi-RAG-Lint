@@ -1,7 +1,7 @@
 ---
 rule: hungarian-or-short-identifier
 units: System.SysUtils
-no-proof: the check is off until naming.short_identifier_check is set in the lint configuration
+config: {"naming": {"short_identifier_check": true}}
 ---
 
 # hungarian-or-short-identifier

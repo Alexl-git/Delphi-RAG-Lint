@@ -232,7 +232,7 @@ The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0
 
 Class is coupled to too many other classes (CBO)
 
-A class that knows many other classes changes whenever one of them changes. It cannot be tested without building all of them.
+A class that knows many other classes changes whenever one of them changes. It cannot be tested without building all of them. The default limit is 20 classes; the example sets it to 3. Checked with this lint configuration: `{"thresholds": {"high-coupling": 3}}`.
 
 Default: ON, info.
 
@@ -240,62 +240,197 @@ Default: ON, info.
 
 ```pascal
 type
-  TOrderScreen = class
-  private
-    FCustomers: TCustomerStore;
-    FArticles: TArticleStore;
-    FPrices: TPriceList;
-    FTaxes: TTaxTable;
-    FPrinter: TInvoicePrinter;
-    FMailer: TMailer;
-    // ... more than twenty different classes in all
+  TCustomers = class
+    procedure Show;
   end;
-```
-
-**Right**
-
-```pascal
-type
-  IOrderService = interface
-    procedure Place(ACustomerId, AArticleId: Integer);
+  TArticles = class
+    procedure Show;
+  end;
+  TPrices = class
+    procedure Show;
+  end;
+  TTaxes = class
+    procedure Show;
   end;
 
   TOrderScreen = class
   private
-    FOrders: IOrderService;
+    FCustomers: TCustomers;
+    FArticles: TArticles;
+    FPrices: TPrices;
+    FTaxes: TTaxes;
+  public
+    constructor Create(ACustomers: TCustomers; AArticles: TArticles; APrices: TPrices; ATaxes: TTaxes);
+    procedure Show;
   end;
-```
 
-## high-response
-
-Class response set is too large (RFC)
-
-The more routines a class can set off, the more paths a test has to cover and a reader has to follow. The number is the methods of the class plus the different routine names they call, with or without parentheses (`N := List.Total;` counts since 2.8). Reading a property is not a call.
-
-Default: ON, info.
-
-**Wrong**
-
-```pascal
-procedure TReportWindow.Refresh;
+procedure TCustomers.Show;
 begin
-  LoadData;
-  SortRows;
-  FilterRows;
-  ComputeTotals;
-  FormatCells;
-  DrawChart;
-  // ... more than fifty different methods and calls in one class
+  Writeln('customers');
+end;
+
+procedure TArticles.Show;
+begin
+  Writeln('articles');
+end;
+
+procedure TPrices.Show;
+begin
+  Writeln('prices');
+end;
+
+procedure TTaxes.Show;
+begin
+  Writeln('taxes');
+end;
+
+constructor TOrderScreen.Create(ACustomers: TCustomers; AArticles: TArticles; APrices: TPrices; ATaxes: TTaxes);
+begin
+  inherited Create;
+  FCustomers := ACustomers;
+  FArticles := AArticles;
+  FPrices := APrices;
+  FTaxes := ATaxes;
+end;
+
+procedure TOrderScreen.Show;
+begin
+  FCustomers.Show;
+  FArticles.Show;
+  FPrices.Show;
+  FTaxes.Show;
 end;
 ```
 
 **Right**
 
 ```pascal
-procedure TReportWindow.Refresh;
+type
+  IOrderView = interface
+    ['{6D1F1E0A-3C0B-4C5E-9B2B-1C7E0D5A4F11}']
+    procedure Show;
+  end;
+
+  TOrderScreen = class
+  private
+    FView: IOrderView;
+  public
+    constructor Create(const AView: IOrderView);
+    procedure Show;
+  end;
+
+constructor TOrderScreen.Create(const AView: IOrderView);
 begin
-  FData.Load;
-  FView.Show(FData);
+  inherited Create;
+  FView := AView;
+end;
+
+procedure TOrderScreen.Show;
+begin
+  FView.Show;
+end;
+```
+
+## high-response
+
+Class response set is too large (RFC)
+
+The more routines a class can set off, the more paths a test has to cover and a reader has to follow. The number is the methods of the class plus the different routine names they call, with or without parentheses (`N := List.Total;` counts since 2.8). Reading a property is not a call. The default limit is much higher; the example sets it to 5. Checked with this lint configuration: `{"thresholds": {"high-response": 5}}`.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+type
+  TCustomers = class
+    procedure Load;
+  end;
+  TArticles = class
+    procedure Sort;
+  end;
+  TPrices = class
+    procedure Check;
+  end;
+  TTaxes = class
+    procedure Compute;
+  end;
+
+  TOrderScreen = class
+  private
+    FCustomers: TCustomers;
+    FArticles: TArticles;
+    FPrices: TPrices;
+    FTaxes: TTaxes;
+  public
+    constructor Create(ACustomers: TCustomers; AArticles: TArticles; APrices: TPrices; ATaxes: TTaxes);
+    procedure Show;
+  end;
+
+procedure TCustomers.Load;
+begin
+  Writeln('customers');
+end;
+
+procedure TArticles.Sort;
+begin
+  Writeln('articles');
+end;
+
+procedure TPrices.Check;
+begin
+  Writeln('prices');
+end;
+
+procedure TTaxes.Compute;
+begin
+  Writeln('taxes');
+end;
+
+constructor TOrderScreen.Create(ACustomers: TCustomers; AArticles: TArticles; APrices: TPrices; ATaxes: TTaxes);
+begin
+  inherited Create;
+  FCustomers := ACustomers;
+  FArticles := AArticles;
+  FPrices := APrices;
+  FTaxes := ATaxes;
+end;
+
+procedure TOrderScreen.Show;
+begin
+  FCustomers.Load;
+  FArticles.Sort;
+  FPrices.Check;
+  FTaxes.Compute;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  IOrderView = interface
+    ['{6D1F1E0A-3C0B-4C5E-9B2B-1C7E0D5A4F11}']
+    procedure Show;
+  end;
+
+  TOrderScreen = class
+  private
+    FView: IOrderView;
+  public
+    constructor Create(const AView: IOrderView);
+    procedure Show;
+  end;
+
+constructor TOrderScreen.Create(const AView: IOrderView);
+begin
+  inherited Create;
+  FView := AView;
+end;
+
+procedure TOrderScreen.Show;
+begin
+  FView.Show;
 end;
 ```
 
@@ -303,7 +438,7 @@ end;
 
 Class instability (I=Ce/(Ca+Ce)) is high -- unstable: depends on many, few depend on it
 
-A class that depends on many others and that nothing depends on changes whenever one of them changes.
+A class that depends on many others and that nothing depends on changes whenever one of them changes. The rule asks for five or more relations; the example sets the number to 3. Checked with this lint configuration: `{"thresholds": {"instability": 80, "instability-floor": 3}}`.
 
 Default: OFF, info.
 
@@ -311,35 +446,102 @@ Default: OFF, info.
 
 ```pascal
 type
-  TDashboard = class
-  private
-    FOrders: TOrderStore;
-    FUsers: TUserStore;
-    FMailer: TMailer;
-    FPrinter: TPrinter;
-    FCharts: TChartBuilder;
+  TCustomers = class
+    procedure Show;
   end;
+  TArticles = class
+    procedure Show;
+  end;
+  TPrices = class
+    procedure Show;
+  end;
+  TTaxes = class
+    procedure Show;
+  end;
+
+  TOrderScreen = class
+  private
+    FCustomers: TCustomers;
+    FArticles: TArticles;
+    FPrices: TPrices;
+    FTaxes: TTaxes;
+  public
+    constructor Create(ACustomers: TCustomers; AArticles: TArticles; APrices: TPrices; ATaxes: TTaxes);
+    procedure Show;
+  end;
+
+procedure TCustomers.Show;
+begin
+  Writeln('customers');
+end;
+
+procedure TArticles.Show;
+begin
+  Writeln('articles');
+end;
+
+procedure TPrices.Show;
+begin
+  Writeln('prices');
+end;
+
+procedure TTaxes.Show;
+begin
+  Writeln('taxes');
+end;
+
+constructor TOrderScreen.Create(ACustomers: TCustomers; AArticles: TArticles; APrices: TPrices; ATaxes: TTaxes);
+begin
+  inherited Create;
+  FCustomers := ACustomers;
+  FArticles := AArticles;
+  FPrices := APrices;
+  FTaxes := ATaxes;
+end;
+
+procedure TOrderScreen.Show;
+begin
+  FCustomers.Show;
+  FArticles.Show;
+  FPrices.Show;
+  FTaxes.Show;
+end;
 ```
 
 **Right**
 
 ```pascal
 type
-  IDashboardData = interface
-    function Summary: string;
+  IOrderView = interface
+    ['{6D1F1E0A-3C0B-4C5E-9B2B-1C7E0D5A4F11}']
+    procedure Show;
   end;
 
-  TDashboard = class
+  TOrderScreen = class
   private
-    FData: IDashboardData;
+    FView: IOrderView;
+  public
+    constructor Create(const AView: IOrderView);
+    procedure Show;
   end;
+
+constructor TOrderScreen.Create(const AView: IOrderView);
+begin
+  inherited Create;
+  FView := AView;
+end;
+
+procedure TOrderScreen.Show;
+begin
+  FView.Show;
+end;
 ```
 
 ## low-cohesion
 
 Class methods lack cohesion (LCOM4)
 
-The methods use separate fields and do not call each other. Two classes share one name, and every change to one touches the file of the other.
+The methods use separate fields and do not call each other. Two classes share one name, and every change to one touches the file of the other. The default limit is high; the example allows one group of methods. Checked with this lint configuration: `{"thresholds": {"low-cohesion": 1}}`.
 
 Default: ON, info.
 
@@ -352,18 +554,20 @@ type
     FHits: Integer;
     FTitle: string;
   public
-    procedure Count;
-    procedure Rename(const ATitle: string);
+    function Count: Integer;
+    function Title: string;
   end;
 
-procedure TTools.Count;
+function TTools.Count: Integer;
 begin
   Inc(FHits);
+  Result := FHits;
 end;
 
-procedure TTools.Rename(const ATitle: string);
+function TTools.Title: string;
 begin
-  FTitle := ATitle;
+  FTitle := Copy(FTitle, 1, 40);
+  Result := FTitle;
 end;
 ```
 
@@ -375,24 +579,26 @@ type
   private
     FHits: Integer;
   public
-    procedure Count;
+    function Count: Integer;
   end;
 
   TCaption = class
   private
     FTitle: string;
   public
-    procedure Rename(const ATitle: string);
+    function Title: string;
   end;
 
-procedure THitCounter.Count;
+function THitCounter.Count: Integer;
 begin
   Inc(FHits);
+  Result := FHits;
 end;
 
-procedure TCaption.Rename(const ATitle: string);
+function TCaption.Title: string;
 begin
-  FTitle := ATitle;
+  FTitle := Copy(FTitle, 1, 40);
+  Result := FTitle;
 end;
 ```
 

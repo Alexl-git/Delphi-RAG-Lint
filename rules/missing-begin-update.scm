@@ -16,4 +16,9 @@
   (#not-declared-type? @ctl "(?i)^(Vcl\\.Menus\\.)?(TPopupMenu|TMainMenu|TMenuItem|TMenu)$")
   ; 2.8 PREC28-B: a loop that repaints or waits shows every line on purpose; the values of an enumeration are few.
   (#not-enclosing-text? @warn "loop" "(?i)(\\b(ProcessMessages|Update|Repaint|Refresh|Sleep)\\b|:=\\s*Low\\s*\\(\\s*T\\w+\\s*\\)\\s*to\\s+High\\s*\\()")
+  ; 2.9: the list of a combo box is closed while it is filled: nothing repaints. A line that is followed by Exit or Break is
+  ; the only one the loop adds.
+  (#not-match? @ctl "(?i)(combo|popupbox|(^|\\.)(cb|cbx|cmb|cbo)[A-Z_]?)")
+  (#not-declared-type? @ctl "(?i)combo")
+  (#not-enclosing-text? @warn "loop" "(?i)\\.(Add|AddObject|Append|Insert)\\s*\\([^;]*\\)\\s*;\\s*(Exit|Break)\\b")
   (#match? @verb "^(?i)(Add|AddObject|Append|Insert)$"))

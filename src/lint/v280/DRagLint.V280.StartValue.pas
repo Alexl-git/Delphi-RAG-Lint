@@ -79,7 +79,7 @@ begin
   if LValue.IsNull then Exit(True);
   if AUnit.ConstValue(LValue, LNumber) then Exit(LNumber = 0);
   var LKey: string:= AUnit.Key(LValue);
-  if MatchStr(LKey, ['nil', 'false', '''''', '[]', '#0']) or StartsStr('default(', LKey) then Exit(True);
+  if MatchStr(LKey, ['nil', 'false', '''''', '[]', '#0', 'tvalue.empty', 'tguid.empty']) or StartsStr('default(', LKey) then Exit(True);
   if LKey = 'true' then Exit(False);
   Result:= AUnit.IsConstantName(LValue) and MayBeFirstEnumValue(AUnit, LKey.Substring(LKey.LastIndexOf('.') + 1));
 end;

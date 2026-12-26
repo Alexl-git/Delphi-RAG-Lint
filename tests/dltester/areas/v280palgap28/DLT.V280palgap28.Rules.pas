@@ -55,7 +55,7 @@ type
     /// read or written in between, and a TryGetValue of another class.</summary>
     [Test]
     procedure StartValueLost;
-    /// <summary>dfm-tab-order-not-visual reports one step back per container, and none for columns, docked, hidden or skipped controls.</summary>
+    /// <summary>dfm-tab-order-not-visual reports one step back per container, and none for columns, docked, hidden or skipped controls, nor for a panel in which nothing takes the focus.</summary>
     [Test]
     procedure TabGoesBack;
     /// <summary>The new rules are OFF: a lint-all without --enable does not report them.</summary>
@@ -81,8 +81,8 @@ const
   RULE_START   = 'start-value-lost-in-trygetvalue';
   RULE_HIDES   = 'member-hides-ancestor-member';
   RULE_TAB     = 'dfm-tab-order-not-visual';
-  { TabOrder of edSecond in pnlColumn and of edLeft in pnlRow }
-  TAB_LINES    = '32,53';
+  { TabOrder of edSecond in pnlColumn, of edLeft in pnlRow and of pnlWithEdit in pnlFilled }
+  TAB_LINES    = '32,53,238';
   MARK_HIT     = '// HIT';
   SHOWN_CHARS  = 200;
 

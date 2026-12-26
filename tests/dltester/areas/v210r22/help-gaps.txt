@@ -4,6 +4,21 @@ check-ast [run-ast-checks]|<file>
 check-init [check-init]|<QName>
 check-unit [add-missing-units-to-uses-whole-unit]|<unit.pas>
 code-list [code-list]|<list>|all
+codemap add [codemap]|<map>
+codemap add [codemap]|<qname>
+codemap check [codemap]|<map>
+codemap edit [codemap]|<map>
+codemap edit [codemap]|<qname>
+codemap group [codemap]|<map>
+codemap group [codemap]|<qname>
+codemap new [codemap]|<map>
+codemap note [codemap]|<map>
+codemap note [codemap]|<qname>
+codemap related [codemap]|<map>
+codemap related [codemap]|<qname>
+codemap remove [codemap]|<map>
+codemap remove [codemap]|<qname>
+codemap show [codemap]|<map>
 compile-check [compile-check]|<target.dproj|.pas>
 datamodule report [datamodule-report]|<module>
 datamodule split [datamodule-split]|<module>
@@ -25,6 +40,8 @@ lint [lint]|<unit.pas>
 migrate-reports [migrate-reports]|<file-or-folder>
 reconcile-project [reconcile-project-members-dpr-dproj]|<App.dpr|.dproj>
 register-project [register-project]|<file.dproj>
+rule-allow [own-rules]|<project folder>\_D-RAG\rules
+rule-check [own-rules]|<file.dlrule.json>
 settings get [project-settings]|<key>
 settings get [project-settings]|<value>
 settings list [project-settings]|<key>

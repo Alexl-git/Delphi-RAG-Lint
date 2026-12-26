@@ -9,6 +9,8 @@
       rhs: (identifier) @m)
     args: (exprArgs . (_) @a1 . (_) @a2 .)) @warn)
  (#eq? @m "Read")
+ ; 2.9: a read of the whole stream, S.Read(Buf, S.Size), asks for no more than there is.
+ (#not-match? @a2 "(?i)\\.Size$")
  (#declared-type? @recv "^(System\\.Classes\\.)?T[A-Za-z]*Stream$"))
 ((statement
   (exprCall

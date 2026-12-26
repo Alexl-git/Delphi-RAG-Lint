@@ -678,6 +678,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , System.StrUtils
   , System.RegularExpressions
@@ -1859,7 +1860,10 @@ var
   begin
     Result:= False;
     if (FStore = nil) or (ACall.Parent.NodeType <> 'assignment') or (LowerText(ACall.Parent.ChildByField('lhs')) <> 'result') then Exit;
-    for var S: TSymbol in FStore.FindSymbolsByExactName(ACallName) do
+    var Named: TArray<TSymbol>:= FStore.FindSymbolsByExactName(ACallName);
+    var FileId: Int64:= FStore.FindFileIdByPath(FFile);
+    Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
+    for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
         and not TRegEx.IsMatch(S.Signature, ':\s*(\w*Int\w*|Integer|Cardinal|Boolean|Byte|Word|(\w*)string|Double|Extended|Single|Char)\s*;?\s*$', [roIgnoreCase]) then Exit(True);  // dl:ok regex-created-in-loop@9fc6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
   end;
@@ -1870,6 +1874,17 @@ var
     var LUp: TTSNode:= ANode.Parent;
     while (not LUp.IsNull) and not MatchStr(LUp.NodeType, ['lambda', 'defProc']) do LUp:= LUp.Parent;
     Result:= (not LUp.IsNull) and (LUp.NodeType = 'lambda');
+  end;
+
+  { 2.9: ACall receives a library handle and keeps what it finds in it: any routine but GetProcAddress, or GetProcAddress
+    whose result goes to something that is no local of this routine. }
+  function KeepsEntryPoint(const ACall: TTSNode; const ACallName: string): Boolean;
+  begin
+    if not StartsText('getprocaddress', ACallName) then Exit(not MatchText(ACallName, ['getmodulefilename', 'getmodulefilenamew']));
+    var LUp: TTSNode:= ACall.Parent;
+    while (not LUp.IsNull) and not MatchStr(LUp.NodeType, ['assignment', 'statement', 'block']) do LUp:= LUp.Parent;
+    Result:= (not LUp.IsNull) and (LUp.NodeType = 'assignment')
+      and not Locals.ContainsKey(LowerCase(TRegEx.Match(NodeStr(LUp.ChildByField('lhs')), '\w+').Value));
   end;
 
   { True when the occurrence O of the variable releases it or hands it on. }
@@ -1890,7 +1905,9 @@ var
         if P.ChildByField('operator').NodeType = 'kAt' then Exit(True);   { @P: anyone may change it }
       end;
       if (P.NodeType = 'exprSubscript') and (P.ChildByField('entity').StartByte = Child.StartByte) then Exit(False);
-      if (P.NodeType = 'exprDot') and (P.ChildByField('lhs').StartByte = Child.StartByte) then Exit(False);
+      { 2.9: H.Free: an object with the name of a handle function around it }
+      if (P.NodeType = 'exprDot') and (P.ChildByField('lhs').StartByte = Child.StartByte) then
+        Exit(MatchText(NodeStr(P.ChildByField('rhs')), ['Free', 'DisposeOf', 'Destroy']));
       if P.NodeType = 'exprCall' then
       begin
         Args:= P.ChildByField('args');
@@ -1899,6 +1916,10 @@ var
           Nm:= CallName(P);
           if Nm = 'exit' then Exit(True);
           if IsReleaseCall(Nm, AAlloc, CallArgs(P)) then Exit(True);
+          { 2.9: a library whose entry points outlive the routine stays loaded on purpose }
+          if (AAlloc.Release = 'FreeLibrary') and KeepsEntryPoint(P, Nm) then Exit(True);
+          { 2.9: the region a device context is clipped to belongs to the system }
+          if Nm = 'getdcex' then Exit(True);
           { 2.8: inherited Create(Handle) and Registry.ChangeKey(Key, ..) keep it }
           if (Nm = 'changekey') or ((StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited'))
             and not StartsText('indexof', Nm.Substring(Nm.LastIndexOf(' ') + 1))) then Exit(True);

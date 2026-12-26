@@ -181,6 +181,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.Masks
   , System.RegularExpressions
@@ -532,13 +533,14 @@ begin
   end;
 end;
 
-{ The declared type of a field: from this unit's tree, else from the index; '' when not found or not unique. }
+{ The declared type of a field: from this unit's tree, else from the class of the index in sight; '' when not found or not unique. }
 function TSec2AllocRun.FieldType(const AClass, AField: string): string;
 begin
   Result:= UnitFieldType(AClass, AField);
   if (Result <> '') or (AClass = '') or (FCtx.Store = nil) then Exit;
   for var LSym: TSymbol in FCtx.Store.FindSymbolsByNameAnyCase(AField) do
-    if (LSym.Kind.ToText = KIND_FIELD) and EndsText('.' + AClass + '.' + AField, LSym.QualifiedName) then
+    if (LSym.Kind.ToText = KIND_FIELD) and EndsText('.' + AClass + '.' + AField, LSym.QualifiedName)
+      and (InReach(FCtx.Store, FCtx.FileId, [FCtx.Store.GetSymbolById(LSym.ParentId)]) <> nil) then
     begin
       if Result <> '' then Exit('');
       Result:= NormType(LSym.Signature);

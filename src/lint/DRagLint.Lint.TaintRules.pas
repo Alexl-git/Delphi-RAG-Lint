@@ -622,6 +622,7 @@ uses
   , FireDAC.Comp.Client
   , DRagLint.Lint.Config
   , DRagLint.Lint.RefTypeRules
+  , DRagLint.Lint.InReach
   , DRagLint.Storage.SQLite
   , DRagLint.Report.Deps
   ;
@@ -970,7 +971,7 @@ type
     function  FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
     function  QuoteDoubler(AStore: Integer; const X: TSymbol): Boolean;
     function  ProvesCharSet(const S: TSymbol): Boolean;
-    function  RestrictsChars(const AName: string): Boolean;
+    function  RestrictsChars(AFileId: Int64; const AName: string): Boolean;
     function  SqlGuardsOf(AStore: Integer; const X: TSymbol): TArray<TSqlGuard>;
     function  GuardHolds(AStore: Integer; const X: TSymbol; const AExpr: string; ASiteLine: Integer): Boolean;
     function  GuardFiltered(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
@@ -979,6 +980,7 @@ type
     function  BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
     function  Trusts(const ASource: TTaintSourceEntry): Boolean;
     function  OwnInput(const AHit: THit; const ACat: string): Boolean;
+    function  UserWritesStatement(const AHit: THit; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
     function  ViaDrops(const AVia, ATag: string): Boolean;
     function  TagOwners(const ATag: string; out AOwners: TArray<string>): Boolean;
@@ -1000,7 +1002,7 @@ type
     class procedure IndexEntry(ADict: TDictionary<string, TArray<Integer>>; const AEntryName: string; ANo: Integer); static;
     function  ArgRowsAt(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
                         const AIdx: TArray<Integer>): TArray<TDataFlowRow>;
-    function  ProjectHasRoutine(const AName: string): Boolean;
+    function  ProjectHasRoutine(AFileId: Int64; const AName: string): Boolean;
     function  LibRoutinesNamed(const AName, ARecvType: string): TArray<TSymbol>;
     class function  IsRoutine(const S: TSymbol): Boolean; static;
     function  DeclaredTypeOf(AStore: Integer; const X: TSymbol; const AIdent: string): string;
@@ -2416,9 +2418,9 @@ end;
 { 2.5 TAINTGUARD26: True when every project routine named AName (at least one) proves a restricted character set
   (ProvesCharSet), or when the taint config lists AName as a sanitizer of the sql category. Cached per name; anything
   not proven is no guard. }
-function TTaintWalker.RestrictsChars(const AName: string): Boolean;
+function TTaintWalker.RestrictsChars(AFileId: Int64; const AName: string): Boolean;
 begin
-  var Key: string:= LowerCase(AName);
+  var Key: string:= AFileId.ToString + '|' + LowerCase(AName);
   if FGuardFns.TryGetValue(Key, Result) then Exit;
   Result:= False;
   for var SanNo: Integer in EntriesNamed(FSanByName, AName) do
@@ -2427,7 +2429,7 @@ begin
   begin
     var Any: Boolean:= False;
     var All: Boolean:= True;
-    for var S: TSymbol in SymbolsNamed(STORE_PROJECT, AName) do
+    for var S: TSymbol in InReach(FStores[STORE_PROJECT], AFileId, SymbolsNamed(STORE_PROJECT, AName)) do
       if IsRoutine(S) then
       begin
         Any:= True;
@@ -2536,7 +2538,7 @@ var
     for var Part: string in Conjuncts(Cond) do
     begin
       var C: TMatch:= PartRx.Match(Part);
-      if C.Success and RestrictsChars(C.Groups['g'].Value) then
+      if C.Success and RestrictsChars(X.FileId, C.Groups['g'].Value) then
       begin
         var G: TSqlGuard;
         G.Expr:= LowerCase(NoBlanks(C.Groups['e'].Value));
@@ -2901,7 +2903,7 @@ begin
     var SlotType: string:= SlotTypeOf(S.Signature, Parts[1]);
     if (SlotType = '') or HoldsRx.IsMatch(SlotType) or BodyMentions(STORE_PROJECT, S, ATag) then Exit(False);
     { a project record or alias type can be the record under another name (TOptsAlias = TOpts) }
-    for var T: TSymbol in SymbolsNamed(STORE_PROJECT, LastSeg(LeadRx.Match(SlotType).Value)) do
+    for var T: TSymbol in InReach(FStores[STORE_PROJECT], S.FileId, SymbolsNamed(STORE_PROJECT, LastSeg(LeadRx.Match(SlotType).Value))) do
       if T.Kind in [skRecord, skTypeAlias] then Exit(False);
   end;
 end;
@@ -3280,15 +3282,16 @@ begin
   Result:= S.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
 end;
 
-function TTaintWalker.ProjectHasRoutine(const AName: string): Boolean;
+{ A routine of the project that the file can see has the name. }
+function TTaintWalker.ProjectHasRoutine(AFileId: Int64; const AName: string): Boolean;
 var
   S: TSymbol;
   K: string;
 begin
-  K:= LowerCase(AName);
+  K:= AFileId.ToString + '|' + LowerCase(AName);
   if FProjNames.TryGetValue(K, Result) then Exit;
   Result:= False;
-  for S in SymbolsNamed(STORE_PROJECT, AName) do
+  for S in InReach(FStores[STORE_PROJECT], AFileId, SymbolsNamed(STORE_PROJECT, AName)) do
     if IsRoutine(S) then
     begin
       Result:= True;
@@ -3360,7 +3363,7 @@ begin
   end;
   N:= 0;
   Hit:= Default(TSymbol);
-  for S in SymbolsNamed(AStore, AIdent) do
+  for S in InReach(FStores[AStore], X.FileId, SymbolsNamed(AStore, AIdent)) do
     if S.Kind = skVarDecl then
     begin
       Inc(N);
@@ -3578,7 +3581,7 @@ begin
   begin
     { A resolved PROJECT routine of this name is project code, walked, not catalogued. }
     if R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym) then Exit(False);
-    AWeak:= (not R.Found) and ProjectHasRoutine(R.Name);
+    AWeak:= (not R.Found) and ProjectHasRoutine(AFileId, R.Name);
     Exit(True);
   end;
   if R.Found then
@@ -3865,7 +3868,8 @@ begin
   begin
     var Next: TArray<Int64>:= nil;
     for var Id: Int64 in Prev do
-      for var Cls: TSymbol in SymbolsNamed(STORE_PROJECT, LastSeg(Trim(Sym(STORE_PROJECT, Id).Signature))) do
+      for var Cls: TSymbol in InReach(FStores[STORE_PROJECT], Sym(STORE_PROJECT, Id).FileId,
+        SymbolsNamed(STORE_PROJECT, LastSeg(Trim(Sym(STORE_PROJECT, Id).Signature)))) do
         if Cls.Kind in [skClass, skRecord] then
         begin
           var C: TSymbol:= ChildNamed(STORE_PROJECT, Cls.Id, Segs[I]);
@@ -4387,7 +4391,7 @@ begin
     begin
       Targets:= Cand;
       TStore := STORE_LIB;
-      Weak   := Weak or ProjectHasRoutine(R.Name);
+      Weak   := Weak or ProjectHasRoutine(X.FileId, R.Name);
     end;
   end;
   { CYCLEBASE 1.70: a receiver held in a unit variable or a project-class field is one object for every routine }
@@ -5035,6 +5039,41 @@ begin
   end;
 end;
 
+{ 2.9: the user types or picks the WHOLE statement (a memo, an edit, the command line, the console) and no line on the way
+  joins it with other text: a tool that runs SQL. Injection needs a statement the program writes and a value put into it. }
+function TTaintWalker.UserWritesStatement(const AHit: THit; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+const
+  STATEMENT_LINES = 8;
+  JOINS = '\+|\bFormat(?:UTF8String)?\s*\(|\bStringReplace\s*\(|\.Replace\s*\(|\bConcat\s*\(';
+
+  function JoinsAt(const ALines: TArray<string>; ALine: Integer): Boolean;
+  begin
+    Result:= False;
+    var LText : TRegEx:= TRegEx.Create('''[^'']*''|//.*$');
+    var LJoins: TRegEx:= TRegEx.Create(JOINS, [roIgnoreCase]);
+    for var I: Integer:= Max(ALine, 1) to Min(ALine + STATEMENT_LINES - 1, Length(ALines)) do
+    begin
+      var LCode: string:= LText.Replace(ALines[I - 1], '');
+      if LJoins.IsMatch(LCode) then Exit(True);
+      if LCode.Contains(';') then Break;
+    end;
+  end;
+
+begin
+  if not (EndsText('.Lines', AHit.SrcName) or EndsText('.' + WEAK_TEXT_LEAF, AHit.SrcName) or MatchText(LastSeg(AHit.SrcName), ['ParamStr', 'ReadLn'])) then Exit(False);
+  if JoinsAt(LinesOf(STORE_PROJECT, ARow.FileId), ARow.DstLine) then Exit(False);
+  for var LStep: TLintLocation in AHit.Path do
+    if TFile.Exists(LStep.FilePath) and JoinsAt(TSourceFile.ReadAllLines(LStep.FilePath, TEncoding.ANSI), LStep.Line) then Exit(False);
+  { SQL.Add('SELECT ..'); SQL.Add(Edit.Text): the statement is joined line by line }
+  Result:= True;
+  if MatchText(SinkName(ARow), ['Add', 'Append', 'Insert', 'AddStrings']) and (X.ImplStartLine > 0) then
+  begin
+    var LLines: TArray<string>:= LinesOf(STORE_PROJECT, X.FileId);
+    Result:= not TRegEx.IsMatch(string.Join(#10, Copy(LLines, X.ImplStartLine - 1, X.ImplEndLine - X.ImplStartLine + 1)),
+      '\bSQL\s*\.\s*(?:Add|Append|Text\s*:=)\s*\(?\s*''', [roIgnoreCase]);
+  end;
+end;
+
 { The ONE finding of a sink site and rule (TAINTDEDUP 1.52; nil when no hit): the best path --
   certain before weak, then shorter -- names the message, which ends "(N sources, M paths)"
   when more than one distinct path reaches the site; Paths keeps every distinct path. }
@@ -5062,7 +5101,7 @@ begin
   { SLZ-TAINTFP: drop the hits that only sit in record fields nothing downstream reads }
   Hits:= nil;
   for H in AHits do
-    if not FieldPruned(H, X) then Hits:= Hits + [H];
+    if not FieldPruned(H, X) and not (SameText(ARule, TAINT_RULE_SQL) and UserWritesStatement(H, X, ARow)) then Hits:= Hits + [H];
   if Hits = nil then Exit;
   var Cat: string:= RuleCategory(ARule); { the findings are written after the walk: FCat is the last site's }
   if SameText(ARule, TAINT_RULE_MAIL) and BreaksHandled(STORE_PROJECT, X, ARow.DstLine) then Exit;

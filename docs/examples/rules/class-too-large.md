@@ -1,12 +1,11 @@
 ---
 rule: class-too-large
-no-compile: only the headings of the class are shown
-no-proof: the class would need more than 1500 lines
+config: {"thresholds": {"class-too-large": 12}}
 ---
 
 # class-too-large
 
-A class that loads, checks, prints and mails has four reasons to change, and nobody can keep all of it in mind. Think of 1500 lines behind these headings: each group is a class of its own.
+A class that loads, checks, prints and mails has four reasons to change, and nobody can keep all of it in mind. The default limit is 1500 lines of method bodies; the example sets it to 12.
 
 ## Wrong
 
@@ -14,34 +13,64 @@ A class that loads, checks, prints and mails has four reasons to change, and nob
 type
   TOrderManager = class
   public
-    procedure LoadFromFile(const AFileName: string);
-    procedure SaveToFile(const AFileName: string);
-    procedure CheckPrices;
-    procedure CheckStock;
-    procedure PrintInvoice;
-    procedure PrintDeliveryNote;
+    procedure Load;
+    procedure Print;
+    procedure Mail;
   end;
+
+procedure TOrderManager.Load;
+begin
+  Writeln('open the file');
+  Writeln('read the orders');
+end;
+
+procedure TOrderManager.Print;
+begin
+  Writeln('choose the printer');
+  Writeln('print the invoice');
+end;
+
+procedure TOrderManager.Mail;
+begin
+  Writeln('connect to the server');
+  Writeln('send the invoice');
+end;
 ```
 
 ## Right
 
 ```pascal
 type
-  TOrderStorage = class
+  TOrderStore = class
   public
-    procedure LoadFromFile(const AFileName: string);
-    procedure SaveToFile(const AFileName: string);
+    procedure Load;
   end;
 
-  TOrderCheck = class
+  TOrderPrinter = class
   public
-    procedure CheckPrices;
-    procedure CheckStock;
+    procedure Print;
   end;
 
-  TOrderPapers = class
+  TOrderMailer = class
   public
-    procedure PrintInvoice;
-    procedure PrintDeliveryNote;
+    procedure Mail;
   end;
+
+procedure TOrderStore.Load;
+begin
+  Writeln('open the file');
+  Writeln('read the orders');
+end;
+
+procedure TOrderPrinter.Print;
+begin
+  Writeln('choose the printer');
+  Writeln('print the invoice');
+end;
+
+procedure TOrderMailer.Mail;
+begin
+  Writeln('connect to the server');
+  Writeln('send the invoice');
+end;
 ```

@@ -527,7 +527,7 @@ begin
   LLink.Via:= WORD_CREATE;
   var LArgs: TArray<TTSNode>:= if LCall.IsNull then nil else V210Args(LCall);
   if LArgs <> nil then
-    case FPaths.Live.Truth(FPaths.SourceOf(ARoutine), LArgs[0]) of
+    case FPaths.Live.Truth(ARoutine.Path, FPaths.SourceOf(ARoutine), LArgs[0]) of
       ptAlways: Exit;
       ptUnknown:
       begin
@@ -624,7 +624,7 @@ begin
       end;
       var LValue: TTSNode:= LNode.ChildByField(V210_F_RHS);
       var LText: string:= FScope.Text(ARoutine, LValue);
-      var LTruth: TPathTruth:= FPaths.Live.Truth(FPaths.SourceOf(ARoutine), LValue);
+      var LTruth: TPathTruth:= FPaths.Live.Truth(ARoutine.Path, FPaths.SourceOf(ARoutine), LValue);
       var LAction: TAction;
       LAction.Name:= LName;
       LAction.Role:= rlForm;

@@ -40,6 +40,11 @@
     }
   ],
   "audience": "both",
+  "access": "standalone-app",
+  "accessReviewed": {
+    "date": "2026-12-26",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-25",
     "by": "ENGINE",

@@ -31,6 +31,7 @@ function CheckTypeAlias(const ACtx: TV151FileCtx; const ASrc: TBytes; const ARoo
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.Generics.Collections
   , DRagLint.Core.Interfaces
@@ -54,7 +55,7 @@ type
   strict private
     FCtx  : TV151FileCtx;
     FLocal: TDictionary<string, string>;
-    class function StoredTarget(const AStore: ISymbolStore; const AName: string; out ATarget: string): Boolean; static;
+    class function StoredTarget(const AStore: ISymbolStore; AFileId: Int64; const AName: string; out ATarget: string): Boolean; static;
   public
     constructor Create(const ACtx: TV151FileCtx; ALocal: TDictionary<string, string>);
     function IsIdType(const AName: string): Boolean;
@@ -68,12 +69,12 @@ end;
 
 { The target of the alias AName in one index. False when the index has no type of that name; '' when a type of that name is
   something else than an alias, or two aliases of that name differ. }
-class function TAliasBase.StoredTarget(const AStore: ISymbolStore; const AName: string; out ATarget: string): Boolean;
+class function TAliasBase.StoredTarget(const AStore: ISymbolStore; AFileId: Int64; const AName: string; out ATarget: string): Boolean;
 begin
   Result:= False;
   ATarget:= '';
   if not Assigned(AStore) then Exit;
-  for var LSymbol: TSymbol in AStore.FindSymbolsByExactName(AName) do
+  for var LSymbol: TSymbol in TypesMeant(AStore, AFileId, AName) do
   begin
     if LSymbol.Kind in [skClass, skRecord, skInterface, skEnum, skForm] then
     begin
@@ -104,8 +105,8 @@ begin
     if MatchStr(LName, ID_BASES) then Exit(True);
     if (LName = '') or MatchStr(LName, OTHER_BASES) then Exit(False);
     var LNext: string;
-    if not FLocal.TryGetValue(LName, LNext) and not StoredTarget(FCtx.Store, LName, LNext)
-        and not StoredTarget(FCtx.LibStore, LName, LNext) then Exit(False);
+    if not FLocal.TryGetValue(LName, LNext) and not StoredTarget(FCtx.Store, FCtx.FileId, LName, LNext)
+        and not StoredTarget(FCtx.LibStore, 0, LName, LNext) then Exit(False);
     LName:= LNext;
   end;
   Result:= False;

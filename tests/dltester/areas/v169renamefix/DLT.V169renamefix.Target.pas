@@ -312,9 +312,11 @@ begin
   { 2.1 F05: the dialog is the shared one; the library reaches the preview (and the apply_cmd built from it) as --library-db }
   Assert.Contains(FormSrc, 'BuildRenameSpec(AExePath, ASuggestedQName, ASuggestedNewName, AProjectDb, AFromFile, ALibraryDb)');
   Assert.Contains(FormSrc, '[''--library-db'', pLibraryDb]');
-  Assert.IsTrue(TRegEx.IsMatch(EditorSrc, '(?s)procedure InvokeRename\(Sender: TObject\);.{0,900}LibraryDb:= DLLibraryDb;.{0,2200}RenameDialog\(QName, ProjDb, ExePath, Bare, FileName, LibraryDb, Notice\)')
+  Assert.IsTrue(TRegEx.IsMatch(EditorSrc, '(?s)procedure RenameAtCaret;.{0,900}LibraryDb:= DLLibraryDb;.{0,2200}RenameDialog\(QName, ProjDb, ExePath, Bare, FileName, LibraryDb, Notice\)')
     and EditorSrc.Contains('ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice, BufferIsModified)'),
-    'InvokeRename resolves the library as the other commands do and passes it on');
+    'RenameAtCaret resolves the library as the other commands do and passes it on');
+  { 2.9: the menu handler waits for an open index job, then runs that routine }
+  Assert.IsTrue(TRegEx.IsMatch(EditorSrc, '(?s)procedure InvokeRename\(Sender: TObject\);.{0,600}\bRenameAtCaret;'), 'the menu handler runs RenameAtCaret');
 end;
 
 procedure TDLV169RenameFixTargetTest.P1_PrefillIsCertainOrBare;

@@ -836,6 +836,7 @@ type
     FUnitFiles    : TObjectDictionary<string, TList<Int64>>; { 1.71 USESSUFFIX: last part of a unit name -> its .pas files; nil until asked }
     FAnonFile     : Int64;             { 2.9 W3-3: the file FAnonScopes was read from }
     FAnonScopes   : TArray<TAnonScope>; { its anonymous methods }
+    FAnonByFile   : TDictionary<Int64, TArray<TAnonScope>>; { every pass of the calls stage walks the files again }
     FSlotsFile    : Int64;             { 1.71 USESSUFFIX: UsesSlotsOf's one-file cache }
     FSlots        : TArray<TUsesSlot>;
     FDprUses  : TArray<string>;
@@ -6750,6 +6751,16 @@ begin
   Result:= True;
 end;
 
+{ The symbols of AKids that bear AName, any case, in their order; nil for none. Compared in place: an enumerator copies every child
+  with all its strings to compare one name (1.70 LIBSPEED, and the parenless calls of 2.9 before their release). }
+function NamedOf(AKids: TList<TSymbol>; const AName: string): TArray<TSymbol>;
+begin
+  Result:= nil;
+  if AKids = nil then Exit;
+  for var I: Integer:= 0 to AKids.Count - 1 do
+    if (Length(AKids.List[I].Name) = Length(AName)) and SameText(AKids.List[I].Name, AName) then Result:= Result + [AKids.List[I]];
+end;
+
 { TCallResolver }
 
 constructor TCallResolver.Create(const AStore: ISymbolStore;
@@ -6771,6 +6782,7 @@ begin
   FIncHosts   := TObjectDictionary<Int64, TList<TIncludeHostRow>>.Create([doOwnsValues]);
   FSlotsFile  := -1;
   FAnonFile   := -1;
+  FAnonByFile := TDictionary<Int64, TArray<TAnonScope>>.Create;
   FHostBindings:= TDictionary<TRefHostKey, Int64>.Create;
   FRefHosts   := TObjectDictionary<Int64, TList<TIncludeHostRow>>.Create([doOwnsValues]);
   FSymHost    := TDictionary<Int64, Int64>.Create;
@@ -6923,6 +6935,7 @@ end;
 
 destructor TCallResolver.Destroy;
 begin
+  FAnonByFile.Free;
   FKeptRefs.Free;
   FLibTypeHelpers.Free;
   FTypeHelpers.Free;
@@ -9540,8 +9553,8 @@ var
       if HE.HelperSymbolId <= 0 then Continue;
       HK:= ChildrenOf(HE.HelperSymbolId);
       if HK = nil then Continue;
-      for HS in HK do
-        if (HS.Kind in METHOD_KINDS) and SameText(HS.Name, AMethodName) then Matches.Add(HS);
+      for HS in NamedOf(HK, AMethodName) do
+        if (HS.Kind in METHOD_KINDS) then Matches.Add(HS);
     end;
   end;
 
@@ -9555,8 +9568,8 @@ begin
     // 1. the type's own methods.
     Kids:= ChildrenOf(ATypeSymbolId);
     if Kids <> nil then
-      for S in Kids do
-        if (S.Kind in METHOD_KINDS) and SameText(S.Name, AMethodName) then Matches.Add(S);
+      for S in NamedOf(Kids, AMethodName) do
+        if (S.Kind in METHOD_KINDS) then Matches.Add(S);
     // 2. inherited methods along the transitive ancestor chain. A method defined
     // on an ancestor counts too; overrides on the type itself already counted in
     // step 1; NarrowToNearest below removes what the nearer one shadows.
@@ -9567,8 +9580,8 @@ begin
       if not A.Resolved or (A.SymbolId <= 0) or IsImplementedInterface(ATypeSymbolId, A) then Continue;
       Kids:= ChildrenOf(A.SymbolId);
       if Kids = nil then Continue;
-      for S in Kids do
-        if (S.Kind in METHOD_KINDS) and SameText(S.Name, AMethodName) then Matches.Add(S);
+      for S in NamedOf(Kids, AMethodName) do
+        if (S.Kind in METHOD_KINDS) then Matches.Add(S);
     end;
     NarrowToNearest(Matches, 0, AArgCount, AArgsKnown);
     // 2b. X2: the implemented interfaces, as a fallback only -- the method is
@@ -9580,8 +9593,8 @@ begin
         if not A.Resolved or (A.SymbolId <= 0) or not IsImplementedInterface(ATypeSymbolId, A) then Continue;
         Kids:= ChildrenOf(A.SymbolId);
         if Kids = nil then Continue;
-        for S in Kids do
-          if (S.Kind in METHOD_KINDS) and SameText(S.Name, AMethodName) then Matches.Add(S);
+        for S in NamedOf(Kids, AMethodName) do
+          if (S.Kind in METHOD_KINDS) then Matches.Add(S);
       end;
 
     { 3. HELPER methods -- but ONLY when steps 1 and 2 found nothing.
@@ -9656,8 +9669,8 @@ begin
       Matches.Clear;
       Kids:= ChildrenOf(ScopeId);
       if Kids <> nil then
-        for S in Kids do
-          if (S.Kind in METHOD_KINDS) and SameText(S.Name, AName) then Matches.Add(S);
+        for S in NamedOf(Kids, AName) do
+          if (S.Kind in METHOD_KINDS) then Matches.Add(S);
 
       if Matches.Count > 0 then
       begin
@@ -10048,8 +10061,12 @@ begin
   if (ADecl.FileId <> AFileId) or (ADecl.Kind not in [skLocalVar, skParam, skConstDecl]) then Exit(False);
   if FAnonFile <> AFileId then
   begin
-    FAnonScopes:= AnonScopesOf(LinesOf(AFileId));
-    FAnonFile  := AFileId;
+    if not FAnonByFile.TryGetValue(AFileId, FAnonScopes) then
+    begin
+      FAnonScopes:= AnonScopesOf(LinesOf(AFileId));
+      FAnonByFile.Add(AFileId, FAnonScopes);
+    end;
+    FAnonFile:= AFileId;
   end;
   Result:= DeclEndedWithAnon(FAnonScopes, ADecl.StartLine, ADecl.StartCol, ALine, ACol);
 end;
@@ -10080,11 +10097,11 @@ begin
     Inc(Depth);
     Kids:= ChildrenOf(ScopeId);
     if Kids <> nil then
-      for S in Kids do
+      for S in NamedOf(Kids, AName) do
         { Unlike LookupInLexicalScopes this does not care WHICH declaration wins
           or whether the scope is unambiguous -- any same-named one is a reason
           to decline -- so the first hit ends the walk. }
-        if (S.Kind in Kinds) and SameText(S.Name, AName)
+        if (S.Kind in Kinds)
            and not EndedWithAnonMethod(S, ASite.FileId, ASite.StartLine, ASite.StartCol) then Exit(True);
 
     { Climb one lexical level, and only while the enclosing scope is itself a
@@ -11001,8 +11018,8 @@ begin
       Inc(Depth);
       Kids:= ChildrenOf(ScopeId);
       if Kids <> nil then
-        for S in Kids do
-          if SameText(S.Name, AName) and (S.Kind in ValueKinds) then
+        for S in NamedOf(Kids, AName) do
+          if (S.Kind in ValueKinds) then
           begin
             if not EndedWithAnonMethod(S, ASite.FileId, ASite.StartLine, ASite.StartCol) then AValue:= S;
           end
@@ -11036,8 +11053,8 @@ var
   begin
     Kids:= ChildrenOf(AOwnerId);
     if Kids <> nil then
-      for S in Kids do
-        if (S.Kind in METHOD_KINDS) and SameText(S.Name, AName) then AMatches.Add(S);
+      for S in NamedOf(Kids, AName) do
+        if (S.Kind in METHOD_KINDS) then AMatches.Add(S);
   end;
 
 begin
@@ -12108,8 +12125,8 @@ begin
   Result:= FindChildOfKind(AParentId, AName, AKinds);
   if (Result.Id = 0) or SeenFrom(Result, AViewer) then Exit;
   Result:= Default(TSymbol);
-  for var S: TSymbol in ChildrenOf(AParentId) do
-    if (S.Kind in AKinds) and SameText(S.Name, AName) and SeenFrom(S, AViewer) then Exit(S);
+  for var S: TSymbol in NamedOf(ChildrenOf(AParentId), AName) do
+    if (S.Kind in AKinds) and SeenFrom(S, AViewer) then Exit(S);
 end;
 
 function TCallResolver.ChainHasHelper(AClassId: Int64): Boolean;
@@ -12140,8 +12157,8 @@ function TCallResolver.CollectMethodsAt(ATypeId: Int64; const AName: string; con
     Result:= False;
     var Kids: TList<TSymbol>:= ChildrenOf(ALevelId);
     if Kids = nil then Exit;
-    for var S: TSymbol in Kids do
-      if (S.Kind in METHOD_KINDS) and SameText(S.Name, AName) and MemberVisibleFrom(S, ASite, if AInside then 0 else ATypeId) then
+    for var S: TSymbol in NamedOf(Kids, AName) do
+      if (S.Kind in METHOD_KINDS) and MemberVisibleFrom(S, ASite, if AInside then 0 else ATypeId) then
       begin
         Result:= True;
         var Listed: Boolean:= False;
@@ -12247,8 +12264,8 @@ begin
   AHidden   := False;
   Kids      := ChildrenOf(ALevelId);
   if Kids <> nil then
-    for S in Kids do
-      if SameText(S.Name, AName) and (S.Kind not in [skLocalVar, skParam]) then
+    for S in NamedOf(Kids, AName) do
+      if (S.Kind not in [skLocalVar, skParam]) then
       begin
         if not MemberVisibleFrom(S, ARef, AQualifierId) then AHidden:= True
         else if S.Kind in [skProperty, skField] then HasValue:= True
@@ -13592,8 +13609,8 @@ var
     begin
       var Kids: TList<TSymbol>:= ChildrenOf(Scope.Id);
       if Kids <> nil then
-        for var S: TSymbol in Kids do
-          if (S.Kind = skConstDecl) and SameText(S.Name, AName)
+        for var S: TSymbol in NamedOf(Kids, AName) do
+          if (S.Kind = skConstDecl)
              and LocalScopeCovers(S, ACallRef.FileId, ACallRef.StartLine, ACallRef.StartCol) then Result:= S;
       Scope:= SymbolById(Scope.ParentId);
     end;
@@ -15594,8 +15611,8 @@ begin
     (a second candidate with a DIFFERENT signature -- same-signature twins are
     the first-match case, exactly as FindChildOfKind treats them). }
   Overld:= False;
-  for S in Kids do
-    if (S.Kind in AKinds) and SameText(S.Name, AName) then
+  for S in NamedOf(Kids, AName) do
+    if (S.Kind in AKinds) then
     begin
       if not AFound then
       begin
@@ -15615,8 +15632,8 @@ begin
   FitN  := 0;
   Result:= Default(TSymbol);
   if AArity < 0 then Exit;
-  for S in Kids do
-    if (S.Kind in AKinds) and SameText(S.Name, AName)
+  for S in NamedOf(Kids, AName) do
+    if (S.Kind in AKinds)
        and SignatureArityRange(S.Signature, Lo, Hi) and (AArity >= Lo) and (AArity <= Hi) then
     begin
       Inc(FitN);
@@ -16038,8 +16055,7 @@ begin
     Routine:= False;
     Values := [];
     var Ended: Boolean:= False; { 2.9 W3-3: declared in an anonymous method the site is not in }
-    for S in Kids do
-      if SameText(S.Name, AName) then
+    for S in NamedOf(Kids, AName) do
       begin
         if EndedWithAnonMethod(S, AFileId, ALine, ACol) then Ended:= True
         else if S.Kind in [skLocalVar, skParam, skConstDecl, skVarDecl] then InsertNearestFirst(Values, S);
@@ -18345,8 +18361,8 @@ begin
   Kids     := ChildrenOf(ARef.EnclosingSymbolId);
   if Kids = nil then Exit;
   Values:= [];
-  for S in Kids do
-    if (S.Kind in [skLocalVar, skParam]) and SameText(S.Name, AName)
+  for S in NamedOf(Kids, AName) do
+    if (S.Kind in [skLocalVar, skParam])
        and not EndedWithAnonMethod(S, ARef.FileId, ARef.StartLine, ARef.StartCol) then InsertNearestFirst(Values, S);
   ADeclared:= Length(Values) > 0;
   for S in Values do
@@ -18369,8 +18385,8 @@ begin
     var Kids: TList<TSymbol>:= ChildrenOf(Scope.Id);
     Values:= [];
     if Kids <> nil then
-      for var S: TSymbol in Kids do
-        if (S.Kind in [skLocalVar, skParam]) and SameText(S.Name, AName)
+      for var S: TSymbol in NamedOf(Kids, AName) do
+        if (S.Kind in [skLocalVar, skParam])
        and not EndedWithAnonMethod(S, ARef.FileId, ARef.StartLine, ARef.StartCol) then InsertNearestFirst(Values, S);
     for var S: TSymbol in Values do
       if LocalScopeCovers(S, ARef.FileId, ARef.StartLine, ARef.StartCol) then Exit(S);

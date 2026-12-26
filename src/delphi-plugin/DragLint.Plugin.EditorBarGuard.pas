@@ -25,9 +25,10 @@ const
 
 /// <summary>Keeps the window of pBar alive while it paints: a recreate that is asked for during a paint is done right after it.</summary>
 /// <param name="pBar">The status bar of an editor window; nil and a bar that is guarded already are ignored.</param>
+/// <param name="pSwitchedOn">The setting GuardEditorStatusBar of the plugin; False leaves the bar alone.</param>
 /// <remarks>Main thread only. The bar keeps its owner; the guard goes away with the bar or with UnguardEditorBars.
 /// Does nothing when the environment variable DRAGLINT_STATUSBAR_GUARD is 0.</remarks>
-procedure GuardEditorBar(pBar: TStatusBar);
+procedure GuardEditorBar(pBar: TStatusBar; pSwitchedOn: Boolean);
 
 /// <summary>Gives every guarded status bar its own window procedure back. Safe to call more than once.</summary>
 /// <remarks>Main thread only; called before the plugin's code is unloaded. A bar whose window procedure somebody else
@@ -95,7 +96,7 @@ begin
   finally
     Dec(FPaints);
   end;
-  if (FPaints > 0) or not FPending then Exit;
+  if (FPaints > 0) or not FPending or (FBar = nil) then Exit; { nil: the paint freed the bar }
   FPending:= False;
   Inc(GDeferred);
   DLT('editorbar', 'recreate asked for during a paint, done after it (#' + IntToStr(GDeferred) + ')');
@@ -120,9 +121,9 @@ begin
   FBar:= nil;
 end;
 
-procedure GuardEditorBar(pBar: TStatusBar);
+procedure GuardEditorBar(pBar: TStatusBar; pSwitchedOn: Boolean);
 begin
-  if (pBar = nil) or (csDestroying in pBar.ComponentState) then Exit;
+  if not pSwitchedOn or (pBar = nil) or (csDestroying in pBar.ComponentState) then Exit;
   if GetEnvironmentVariable(EDITOR_BAR_GUARD_ENV) = '0' then Exit;
   if GGuards = nil then GGuards:= TObjectList<TEditorBarGuard>.Create(True);
   for var i:= GGuards.Count - 1 downto 0 do

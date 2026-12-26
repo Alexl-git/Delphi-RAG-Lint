@@ -934,7 +934,7 @@ begin
   var LValue: TTSNode:= AAssign.ChildByField(V210_F_RHS);
   var LText: string:= FScope.Text(ARoutine, LValue);
   if SameText(AProperty, P_ENABLED) then
-    case FPaths.Live.Truth(FPaths.SourceOf(ARoutine), LValue) of
+    case FPaths.Live.Truth(ARoutine.Path, FPaths.SourceOf(ARoutine), LValue) of
       ptNever: AUse.Stops:= True;
       ptAlways:
       begin

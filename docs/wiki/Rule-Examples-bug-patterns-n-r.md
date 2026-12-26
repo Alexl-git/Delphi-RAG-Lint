@@ -470,21 +470,75 @@ Default: OFF, warning.
 
 **Wrong**
 
-```text
-procedure TSearchForm.CodeEditChange(Sender: TObject);
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    CodeEdit: TEdit;
+    procedure CodeEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.CodeEditChange(Sender: TObject);
 begin
   CodeEdit.Text := UpperCase(CodeEdit.Text);
 end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  object CodeEdit: TEdit
+    OnChange = CodeEditChange
+  end
+end
 ```
 
 **Right**
 
-```text
-procedure TSearchForm.CodeEditChange(Sender: TObject);
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    CodeEdit: TEdit;
+    procedure CodeEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.CodeEditChange(Sender: TObject);
 begin
   if CodeEdit.Text <> UpperCase(CodeEdit.Text) then
     CodeEdit.Text := UpperCase(CodeEdit.Text);
 end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  object CodeEdit: TEdit
+    OnChange = CodeEditChange
+  end
+end
 ```
 
 ## operand-applied-twice
