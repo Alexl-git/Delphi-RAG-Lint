@@ -1,0 +1,162 @@
+program Modified;
+
+{ gives every column MODIFIED, FMODIFIED, GETMODIFIED, SETMODIFIED of modified.sql both values, sets another column, saves, reads the database,
+  loads, saves again and copies. Modified.exe <fbclient.dll> <database file> <modified.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, System.Rtti, System.Variants,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage,
+  iM_FLAG, uM_FLAG, uM_FLAG_SERVER, iM_FIELD, uM_FIELD, uM_FIELD_SERVER, iM_PAIR, uM_PAIR, uM_PAIR_SERVER, iM_INT, uM_INT, uM_INT_SERVER,
+  iM_OWNED, uM_OWNED, uM_OWNED_SERVER, iM_GETTER, uM_GETTER, uM_GETTER_SERVER;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Rtti: TRttiContext;
+  Failed: Boolean;
+  Checked: Integer;
+
+procedure Report(const pStep: string; pGood: Boolean; const pFound: string = '');
+begin
+  if not pGood then
+    Writeln('FAILED ', pStep, ' ', pFound);
+  Failed:= Failed or not pGood;
+end;
+
+{ the property of a column: with the number, or with the name of the column as the units before 2.9 had it }
+function PropertyOf(pRow: TObject; const pColumn: string): TRttiProperty;
+begin
+  Result:= nil;
+  for var Name: string in [pColumn, pColumn + '_2'] do
+    for var Prop: TRttiProperty in Rtti.GetType(pRow.ClassType).GetDeclaredProperties do
+      if SameText(Prop.Name, Name) then
+        Result:= Prop;
+  if not Assigned(Result) then
+    raise Exception.Create('no property for the column ' + pColumn);
+end;
+
+procedure Give(pRow: TObject; const pColumn: string; pValue: Integer);
+begin
+  var Prop: TRttiProperty:= PropertyOf(pRow, pColumn);
+  if Prop.PropertyType.Handle = TypeInfo(Boolean) then
+    Prop.SetValue(pRow, pValue <> 0)
+  else
+    Prop.SetValue(pRow, pValue);
+end;
+
+function Has(pRow: TObject; const pColumn: string; pValue: Integer): Boolean;
+begin
+  var Prop: TRttiProperty:= PropertyOf(pRow, pColumn);
+  Result:= if Prop.PropertyType.Handle = TypeInfo(Boolean) then Prop.GetValue(pRow).AsBoolean = (pValue <> 0) else Prop.GetValue(pRow).AsInteger = pValue;
+end;
+
+function InDatabase(const pTable, pColumn: string; pId, pValue: Integer): Boolean;
+begin
+  var Stored: Variant:= Connection.ExecSQLScalar(Format('SELECT %s FROM %s WHERE ID = %d', [pColumn, pTable, pId]));
+  Result:= not VarIsNull(Stored) and (if VarIsType(Stored, varBoolean) then Boolean(Stored) = (pValue <> 0) else Integer(Stored) = pValue);
+end;
+
+type
+  TRowClass = class of TComponent;
+
+function NewRow(pClass: TRowClass; out pRef: IMicObject): TComponent;
+begin
+  Result:= pClass.Create(nil);
+  Supports(Result, IMicObject, pRef);
+end;
+
+procedure Check(const pTable: string; const pColumns: TArray<string>; pClass: TRowClass; const pSave, pLoad: TFunc<IMicObject, Boolean>);
+var
+  RowRef, LoadRef, CopyRef: IMicObject;
+begin
+  var Id: Integer:= 0;
+  for var Column: string in pColumns do
+  begin
+    for var Value: Integer in [0, 1] do
+    begin
+      Inc(Id);
+      var Step: string:= Format('%s.%s = %d: ', [pTable, Column, Value]);
+      var Row: TComponent:= NewRow(pClass, RowRef);
+      Give(Row, 'ID', Id);
+      { the other column of the pair has the other value }
+      for var Other: string in pColumns do
+        Give(Row, Other, if Other = Column then Value else 1 - Value);
+      Give(Row, 'QTY', Id);
+      Report(Step + 'after the setter of QTY', Has(Row, Column, Value));
+      Report(Step + 'the flag after a setter', RowRef.Modified);
+      Report(Step + 'saved', pSave(RowRef), Log.TakeLastError);
+      Report(Step + 'after Save', Has(Row, Column, Value));
+      Report(Step + 'the flag after Save', not RowRef.Modified);
+      Report(Step + 'in the database', InDatabase(pTable, Column, Id, Value));
+      var Loaded: TComponent:= NewRow(pClass, LoadRef);
+      Give(Loaded, 'ID', Id);
+      Report(Step + 'loaded', pLoad(LoadRef), Log.TakeLastError);
+      Report(Step + 'after Load', Has(Loaded, Column, Value));
+      Report(Step + 'the flag after Load', not LoadRef.Modified);
+      LoadRef.Modified:= True;
+      Report(Step + 'after Modified:= True', Has(Loaded, Column, Value));
+      Give(Loaded, 'QTY', -Id);
+      Report(Step + 'saved again', pSave(LoadRef), Log.TakeLastError);
+      for var Other: string in pColumns do
+        Report(Step + 'in the database after a change of QTY, ' + Other, InDatabase(pTable, Other, Id, if Other = Column then Value else 1 - Value));
+      var Copied: TComponent:= NewRow(pClass, CopyRef);
+      Copied.Assign(Loaded);
+      Report(Step + 'copied', Has(Copied, Column, Value) and Has(Copied, 'QTY', -Id));
+    end;
+    Inc(Checked);
+  end;
+end;
+
+procedure CheckAll;
+begin
+  var Flag: IDataService<ImcM_FLAG>:= TDataService_M_FLAG_SERVER.Create(Storage, LogRef);
+  Check('M_FLAG', ['MODIFIED'], TmcM_FLAG, function(pRow: IMicObject): Boolean begin Result:= Flag.Save(pRow as ImcM_FLAG); end,
+    function(pRow: IMicObject): Boolean begin Result:= Flag.Load(pRow as ImcM_FLAG); end);
+  var Number: IDataService<ImcM_INT>:= TDataService_M_INT_SERVER.Create(Storage, LogRef);
+  Check('M_INT', ['MODIFIED'], TmcM_INT, function(pRow: IMicObject): Boolean begin Result:= Number.Save(pRow as ImcM_INT); end,
+    function(pRow: IMicObject): Boolean begin Result:= Number.Load(pRow as ImcM_INT); end);
+  var Getter: IDataService<ImcM_GETTER>:= TDataService_M_GETTER_SERVER.Create(Storage, LogRef);
+  Check('M_GETTER', ['GETMODIFIED', 'SETMODIFIED'], TmcM_GETTER, function(pRow: IMicObject): Boolean begin Result:= Getter.Save(pRow as ImcM_GETTER); end,
+    function(pRow: IMicObject): Boolean begin Result:= Getter.Load(pRow as ImcM_GETTER); end);
+  var Field: IDataService<ImcM_FIELD>:= TDataService_M_FIELD_SERVER.Create(Storage, LogRef);
+  Check('M_FIELD', ['FMODIFIED'], TmcM_FIELD, function(pRow: IMicObject): Boolean begin Result:= Field.Save(pRow as ImcM_FIELD); end,
+    function(pRow: IMicObject): Boolean begin Result:= Field.Load(pRow as ImcM_FIELD); end);
+  var Pair: IDataService<ImcM_PAIR>:= TDataService_M_PAIR_SERVER.Create(Storage, LogRef);
+  Check('M_PAIR', ['MODIFIED', 'FMODIFIED'], TmcM_PAIR, function(pRow: IMicObject): Boolean begin Result:= Pair.Save(pRow as ImcM_PAIR); end,
+    function(pRow: IMicObject): Boolean begin Result:= Pair.Load(pRow as ImcM_PAIR); end);
+  var Owned: IDataService<ImcM_OWNED>:= TDataService_M_OWNED_SERVER.Create(Storage, LogRef);
+  Check('M_OWNED', ['MODIFIED', 'FMODIFIED'], TmcM_OWNED, function(pRow: IMicObject): Boolean begin Result:= Owned.Save(pRow as ImcM_OWNED); end,
+    function(pRow: IMicObject): Boolean begin Result:= Owned.Load(pRow as ImcM_OWNED); end);
+end;
+
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    Connection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Storage:= TMicThreadStorage.Create(Connection);
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    CheckAll;
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Report('program', False, E.ClassName + ': ' + E.Message);
+  end;
+  Writeln('columns with both values: ', Checked);
+  ExitCode:= Ord(Failed);
+end.

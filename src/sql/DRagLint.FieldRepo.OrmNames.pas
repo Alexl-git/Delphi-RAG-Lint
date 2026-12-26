@@ -34,7 +34,9 @@ function OrmIdentifier(const pName: string): string;
 /// <summary>The columns of one table as Delphi names, all different (2.9).</summary>
 /// <param name="pColumns">The column names.</param>
 /// <returns>One name per column, in their order: OrmIdentifier, with _2, _3, .. where another column has that name. A column whose
-/// name is a Delphi name keeps it.</returns>
+/// name is a Delphi name keeps it, except MODIFIED and FMODIFIED.</returns>
+/// <remarks>The generated setters and services write the change flag of the base class as Modified and fModified. A property with that
+/// name would take the value instead: a Boolean column was saved as True, another type did not compile. So it is MODIFIED_2.</remarks>
 function OrmColumnIdentifiers(const pColumns: TArray<string>): TArray<string>;
 
 /// <summary>Why no class can be written for a table with these names (2.9).</summary>
@@ -110,6 +112,9 @@ begin
 end;
 
 function OrmColumnIdentifiers(const pColumns: TArray<string>): TArray<string>;
+const
+  { the change flag of the base class, as property and as field }
+  FLAG_NAMES: array [0 .. 1] of string = ('MODIFIED', 'FMODIFIED');
 begin
   Result:= nil;
   SetLength(Result, Length(pColumns));
@@ -117,11 +122,11 @@ begin
     for var I: Integer:= 0 to High(pColumns) do
     begin
       var Name: string:= OrmIdentifier(pColumns[I]);
-      if (Name = pColumns[I]) <> Regular then
+      if ((Name = pColumns[I]) and not MatchText(Name, FLAG_NAMES)) <> Regular then
         Continue;
       var Free: string:= Name;
       var Number: Integer:= 1;
-      while MatchText(Free, Result) do
+      while MatchText(Free, Result) or MatchText(Free, FLAG_NAMES) do
       begin
         Inc(Number);
         Free:= Name + '_' + Number.ToString;

@@ -31,7 +31,8 @@ type
     /// <summary>In the units of both stream forms, client and server, and in the generated tests no keyword stands bare behind a dot
     /// or as a property name, and the SQL has every reserved word of Firebird in quotes; a name that is not reserved has neither.</summary>
     [Test] procedure EveryUseIsWritten;
-    /// <summary>update-orm changes nothing in the units it has just written.</summary>
+    /// <summary>update-orm changes nothing in the units it has just written, and needs at most 12 times as long as gen-orm for them
+    /// (2.8: 45 times, minutes for the table WORDS).</summary>
     [Test] procedure UpdateChangesNothing;
     /// <summary>Units of an older generator, whose names stand bare in regions without a hash, are brought up to date: those lines are no
     /// hand code.</summary>
@@ -43,7 +44,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.RegularExpressions, System.SysUtils, DLT.Paths, DLT.Process, DLT.T3s1.Common, DLT.V270ormbin27.Common;
+  System.Diagnostics, System.IOUtils, System.RegularExpressions, System.SysUtils, DLT.Paths, DLT.Process, DLT.T3s1.Common, DLT.V270ormbin27.Common;
 
 const
   FIXTURE = 'tests\dltester\areas\v270ormbin27\fixture\';
@@ -149,16 +150,26 @@ begin
 end;
 
 procedure TDLV270OrmWords.UpdateChangesNothing;
+const
+  TIMES_GEN_ORM = 12;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
+  { the same work on the same machine is the measure, not a number of seconds }
+  TDirectory.CreateDirectory(FFx.P('timed'));
+  var Watch: TStopwatch:= TStopwatch.StartNew;
+  var Made: TDLProcResult:= TT3.Go(FFx, ['repo', 'gen-orm', '--repo', FFx.P(REPO), '--code-dir', FFx.P('timed')]);
+  Assert.AreEqual(0, Made.ExitCode, Copy(Made.Both, 1, MSG_LEN));
+  var Limit: Int64:= Watch.ElapsedMilliseconds * TIMES_GEN_ORM;
   for var Dir: string in [BINARY_DIR, BOTH_DIR] do
   begin
+    Watch:= TStopwatch.StartNew;
     var Args: TArray<string>:= ['repo', 'update-orm', '--repo', FFx.P(REPO), '--code-dir', FFx.P(Dir), '--server-dir', FFx.P(Dir),
       '--client-dir', FFx.P(Dir)];
     if Dir = BINARY_DIR then
       Args:= Args + ['--base-units', 'on'];
     var R: TDLProcResult:= TT3.Go(FFx, Args);
     Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
+    Assert.IsTrue(Watch.ElapsedMilliseconds < Limit, Format('%s: update-orm needed %d ms, the limit is %d', [Dir, Watch.ElapsedMilliseconds, Limit]));
     Assert.IsTrue(R.Both.Contains(Format(' 0 changed, %d unchanged', [if Dir = BINARY_DIR then 6 else 8])), Copy(R.Both, Length(R.Both) - MSG_LEN, MSG_LEN));
   end;
 end;

@@ -456,6 +456,7 @@ write `&` before it, and so does your code: `Row.&LABEL:= 'x'`. Where Firebird r
 | `1st` | `_1st` | `"1st"` |
 | `A B` beside `A_B` | `A_B_2`: a column whose name is a Delphi name keeps it, the other one gets a number | `"A B"` |
 | `X` beside `FX` | the field of `X` is `fX_`; the properties are `X` and `FX` | as they are |
+| `MODIFIED`, `FMODIFIED` | `MODIFIED_2`, `FMODIFIED_2`: `Modified` is the change flag of every row object, not the column | as they are |
 | `LENGTH`, `COPY`, `BYTE` and other names of the run-time library | the class writes the unit before the name it hides: `System.Length(..)` | as they are |
 
 The key of a table with such a name draws from the sequence the repository has for the column (`SEQUENCE_NAME`), not from
@@ -466,8 +467,10 @@ class (`CREATE`, `ASSIGN`, `ASSIGNTO`, `INITIALIZE`, `DESTROY`, `READER`, `WRITE
 `DEFINEPROPERTIES`, and `GETX` or `SETX` beside a column `X`), a name with a quotation mark, a brace or a letter outside
 ASCII, and a table whose class would have the name of the class of another table.
 
-Not covered: a column `MODIFIED` that is no Boolean, in a table with a text blob or a picture. The class has a property
-`Modified` of its own, and the unit does not compile; give the column another name.
+Up to 2.8 the property of a Boolean column `MODIFIED` was named `MODIFIED` and took the place of the change flag: setting any
+property of the row saved the column as `True`, and after `Load` it was `False`. With another type the class did not compile, and
+a Boolean `FMODIFIED` ended in a stack overflow. Run `update-orm` (or `gen-orm`) for such a table and write `Row.MODIFIED_2`
+in your own code where you mean the column; `Row.Modified` still compiles and is now the flag.
 
 A column of one byte (`Byte` or an enumeration in the repository) may be `BINARY(1)`, or since 2.9 `VARBINARY` or
 `VARCHAR ... CHARACTER SET OCTETS`.
