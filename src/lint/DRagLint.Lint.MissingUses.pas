@@ -286,6 +286,7 @@ type
     HasClassMember: Boolean;
     HasAnyMember  : Boolean;
     NestedIn      : TArray<string>; { classes that hold a type of this name }
+    AnyGeneric    : Boolean;        { a candidate takes type parameters }
   end;
 
   TOccurrence = record
@@ -399,6 +400,12 @@ function NameAt(const ALines: TArray<string>; ALine, ACol: Integer; const AName:
 begin
   Result:= InRange(ALine, 1, Length(ALines)) and (ACol >= 1) and
     SameText(Copy(ALines[ALine - 1], ACol, Length(AName)), AName);
+end;
+
+{ True when type arguments stand at (ALine, ACol), directly behind a name: Integer, string between angle brackets. }
+function TakesTypeArguments(const ALines: TArray<string>; ALine, ACol: Integer): Boolean;
+begin
+  Result:= InRange(ALine, 1, Length(ALines)) and TRegEx.IsMatch(Copy(ALines[ALine - 1], ACol, MaxInt), '^<\s*[A-Za-z_][\w., <]*>');
 end;
 
 { True when the first non-blank character before (ALine, ACol) -- across line
@@ -650,6 +657,7 @@ var
           Result.InScope:= True;
           Continue;
         end;
+        if S.GenericParams <> '' then Result.AnyGeneric:= True;
         if not MatchText(U, Result.Candidates) then Result.Candidates:= Result.Candidates + [U];
       end;
     Result.Candidates:= PlatformFiltered(Result.Candidates, Used);
@@ -884,6 +892,7 @@ begin
       if AfterDot(Lines, R.StartLine, R.StartCol) then Continue; { a member whose receiver the index did not record }
       var Info: TNameInfo:= InfoOf(N);
       if Info.InScope or (Length(Info.Candidates) = 0) then Continue;
+      if not Info.AnyGeneric and TakesTypeArguments(Lines, R.StartLine, R.StartCol + Length(N)) then Continue; { TAction<T> is not the TAction of Vcl.ActnList }
       { An unindexed used unit -- or no System at all, i.e. no platform library --
         could declare any name: judging scope without it is guessing. Asked
         once, and only when a candidate appears (most files never get here). }

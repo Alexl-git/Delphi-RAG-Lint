@@ -56,7 +56,9 @@ end;
 procedure TOwnLog.Show;
 var
   LFile: TFile;
+  Act: TAct<Integer>;
 begin
+  Act:= nil;
   LFile.Name:= 'a';
 end;
 
@@ -81,6 +83,16 @@ begin
   H:= LoadLibrary('texts.dll'); // HIT handle-leak
   LoadString(H, AId, Buf, 100);
   Result:= Buf;
+end;
+
+procedure Unclipped(Wnd: HWND);
+var
+  Rgn: HRGN;
+  DC: HDC;
+begin
+  Rgn:= CreateRectRgn(0, 0, 10, 10); // HIT handle-leak
+  DC:= GetDCEx(Wnd, Rgn, DCX_WINDOW);
+  ReleaseDC(Wnd, DC);
 end;
 
 procedure Twice;
