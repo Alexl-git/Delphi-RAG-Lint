@@ -1182,7 +1182,7 @@ begin
     if not GRunner.FDirty then LiveLog('NotifyEditDirty: edit detected -> FDirty set');
     GRunner.FDirty       := True;
     GRunner.FGhostPending:= True; { arm the auto ghost-check }
-    GRunner.FLastEdit    := GetTickCount;  // dl:ok gettickcount-wraparound@d200 -- the runner's Cardinal edit tick, read only as an unsigned DIFFERENCE, which is wrap-safe
+    GRunner.FLastEdit    := GetTickCount;
     SupersedeRunningLint('an edit');
   end
   else LiveLog('NotifyEditDirty: GRunner=nil -- live runner NOT started!');
@@ -1201,7 +1201,7 @@ begin
   { A lint already in flight is superseded above: its result is discarded and,
     with FDirty set, the runner fires again once that one unwinds. }
   GRunner.FDirty   := True;
-  GRunner.FLastEdit:= GetTickCount - DEBOUNCE_MS;  // dl:ok gettickcount-wraparound@cf82 -- FLastEdit is the runner's Cardinal tick, read only as an unsigned DIFFERENCE (GetTickCount - FLastEdit), which is wrap-safe; same shape as the four existing writes
+  GRunner.FLastEdit:= GetTickCount - DEBOUNCE_MS;
 end;
 
 function ActiveBufferSnapshot(out AFilePath: string): string;
