@@ -159,7 +159,7 @@ rules-catalog__run_rulecatalog_tests	reserved-word-casing present	TDLT5cs2RuleCa
 rules-catalog__run_rulecatalog_tests	reserved-word-casing category naming	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	reserved-word-casing default enabled	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	hungarian-or-short-identifier default DISABLED	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
-rules-catalog__run_rulecatalog_tests	param-name-prefix default ENABLED (1.52.2, owner Q7)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	param-name-prefix default DISABLED (2.8: 29 of 34 right)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	used-before-assignment is data-flow	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	unused-parameter is dead-code	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	god-class is project-wide	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
@@ -170,8 +170,8 @@ rules-catalog__run_rulecatalog_tests	goto-statement source scm	TDLT5cs2RuleCatal
 rules-catalog__run_rulecatalog_tests	goto-statement category structure	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	sql-injection-concat present + scm + security	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	taint-sql-injection builtin + security + error + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
-rules-catalog__run_rulecatalog_tests	taint-command-injection builtin + security + error + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
-rules-catalog__run_rulecatalog_tests	taint-path-traversal builtin + security + warning + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	taint-command-injection builtin + security + error + OFF (2.8)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	taint-path-traversal builtin + security + warning + OFF (2.8)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	too-many-parameters still builtin after merge	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	summary total matches length	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	summary categories >= 8	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child

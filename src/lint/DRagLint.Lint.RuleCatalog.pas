@@ -27,6 +27,7 @@ const
   DEFAULT_CYCLOMATIC_THRESHOLD = 30 ; // was 15; median flagged value was 22
   DEFAULT_COGNITIVE_THRESHOLD  = 65 ; // was 25; median flagged value was 40
   DEFAULT_METHOD_TOO_LONG      = 250; // was 120; median flagged body was 182
+  DEFAULT_HIGH_RESPONSE        = 100; // was 50; the ORM generator reads it too: it writes a review marker only where the rule reports
 
 const
   { THE PER-FILE RULES THAT SHIP OFF BY DEFAULT, IN ONE PLACE.
@@ -1187,7 +1188,7 @@ begin
     { --- metrics (CK class metrics; v0.78) --- }
     B('too-many-children', 'metrics', 'info', 'Class has too many direct subclasses (NOC)', True, [MkParam('threshold','int','10')]);
     B('deep-inheritance', 'metrics', 'info', 'Class inheritance is too deep (DIT)', True, [MkParam('threshold','int','6')]);
-    B('high-response', 'metrics', 'info', 'Class response set is too large (RFC)', True, [MkParam('threshold','int','100')]);
+    B('high-response', 'metrics', 'info', 'Class response set is too large (RFC)', True, [MkParam('threshold','int',IntToStr(DEFAULT_HIGH_RESPONSE))]);
     B('high-coupling', 'metrics', 'info', 'Class is coupled to too many other classes (CBO)', True, [MkParam('threshold','int','20')]);
     B('low-cohesion', 'metrics', 'info', 'Class methods lack cohesion (LCOM4)', True, [MkParam('threshold','int','26')]);
     { v0.81 coupling metrics -- OFF by default. fan-out aliases high-coupling/CBO

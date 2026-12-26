@@ -1894,6 +1894,7 @@ uses
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
+  DRagLint.Lint.RuleCatalog,
   DRagLint.FieldRepo.HandlersRegions,
   DRagLint.FieldRepo.OrmLegacyForm,
   Winapi.Windows,
@@ -4929,9 +4930,8 @@ end;
   stored column behind the Imc<T> interface properties (an interface property needs methods) plus the stream /
   copy calls -- it grows with the table, not with logic, and no base class can take the accessors. The
   generator estimates it as the rule counts it (declared methods + distinct callee names in the class's
-  method bodies) and writes a review marker on the class line when it passes the rule's default of 50. }
+  method bodies) and writes a review marker on the class line when it passes the rule's own default. }
 const
-  HIGH_RESPONSE_LIMIT = 50;
   { the methods of a Tmc<T> data class that are not column accessors; only the marker's wording uses it }
   NON_ACCESSOR_METHODS = 9;
   CALL_KEYWORDS: array [0 .. 9] of string = ('if', 'while', 'until', 'and', 'or', 'not', 'xor', 'then', 'else', 'case');
@@ -4986,7 +4986,7 @@ begin
     { the finding sits on the first line of the declaration: the attribute line above the class header }
     if (Header > 0) and pUnit[Header - 1].Trim.StartsWith('[') then
       Dec(Header);
-    if Methods + Callees.Count > HIGH_RESPONSE_LIMIT then
+    if Methods + Callees.Count > DEFAULT_HIGH_RESPONSE then
     begin
       pUnit[Header]:= pUnit[Header].TrimRight + Format('  // dl:ok high-response@%s -- REVIEWED ' + ORM_REVIEW_DATE + ' by the drag-lint ORM generator (a machine rule the owner approved, ' +
         'Q158-ORM; the hash covers the attribute line only, so it does not go stale when the class is edited: regenerate to re-check): ' +

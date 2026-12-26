@@ -180,6 +180,8 @@ begin
     + '    procedure Draw;'#13#10'    procedure Move;'#13#10'  end;'#13#10'procedure SmallHello;'#13#10'implementation'#13#10
     + 'procedure TShape.Draw;'#13#10'begin'#13#10'  Move;'#13#10'end;'#13#10'procedure TShape.Move;'#13#10'begin'#13#10'end;'#13#10
     + 'procedure SmallHello;'#13#10'var S: TShape;'#13#10'begin'#13#10'  S := TShape.Create;'#13#10'  S.Draw;'#13#10'end;'#13#10'end.'#13#10);
+  { object-leak is OFF by default since 2.8; the console runs the engine itself, so the project switches it on }
+  TFile.WriteAllText(Scratch('drag-lint-lint.json'), '{"enabled":["object-leak"]}');
   R := TDLProcess.Run(TDLPaths.EngineExe, ['index', '--project', Scratch('Small.dpr'), '--db', Scratch(DB_FILE)], FWork);
   Assert.AreEqual(0, R.ExitCode, R.Both);
 end;
