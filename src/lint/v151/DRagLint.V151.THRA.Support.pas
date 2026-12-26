@@ -1774,7 +1774,7 @@ begin
       begin
         if not ((AScan.L(M) = Name) and (AScan.L(M - 1) <> '.') and (AScan.L(M + 1) = '.')
           and ((AScan.L(M + 2) = 'start') or (AScan.L(M + 2) = 'resume'))) then Continue;
-        if InOtherBranch(K + 3, M) then Break;
+        if InOtherBranch(K + 3, M) then Break;  // dl:ok magic-literal@6e0a -- REVIEWED 2026-12-25 INT28: position of a parameter or token in a fixed pattern
         Fired:= False;
         Q:= M + 3;  // dl:ok magic-literal@419d -- REVIEWED 2026-11-13 v151 THR-A: token lookahead offset in a fixed pattern, or a documented bound
         while (Q < R.BodyEnd) and not Fired do

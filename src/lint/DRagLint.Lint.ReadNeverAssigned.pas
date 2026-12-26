@@ -795,7 +795,7 @@ end;
 
 { 2.8 PREC28-B: `GetComputerNameEx(Kind, FBuffer, Size)` with FBuffer: array [0 .. N] of Char hands over the address of
   the first element (PChar), so the callee may fill it although no parameter is var. }
-function TCollector.HandsOverCharArray(const ARef: TReference; const ASym: TSymbol): Boolean;
+function TCollector.HandsOverCharArray(const ARef: TReference; const ASym: TSymbol): Boolean;  // dl:ok too-many-exit-points@c99b -- REVIEWED 2026-12-25 INT28: guards of a tree walk: each Exit answers one case
 begin
   Result:= False;
   if not MatchText(StaticElementType(Trim(ASym.Signature)), ['Char', 'WideChar', 'AnsiChar']) then Exit;
@@ -818,7 +818,7 @@ end;
 
 { 2.8 PREC28-B: `TLayout(Obj).FValues` where TLayout has fields but no routine: the class only gives names to the
   private memory of the class Obj really is, and that class fills it. }
-function TCollector.ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;
+function TCollector.ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;  // dl:ok too-many-exit-points@5c14 -- REVIEWED 2026-12-25 INT28: guards of a tree walk: each Exit answers one case
 begin
   Result:= False;
   if ASym.Kind <> skField then Exit;
@@ -852,7 +852,7 @@ begin
   if P = 0 then Exit;
   var B: Integer:= BeforeReceiver(S, P);
   if (B < Length('with')) or not SameText(Copy(S, B - Length('with') + 1, Length('with')), 'with') then Exit;
-  Result:= not (FStore.ResolveTypeCategory(Trim(ASym.Signature), ASym.FileId) in [tcClass, tcInterface]);
+  Result:= FStore.ResolveTypeCategory(Trim(ASym.Signature), ASym.FileId) not in [tcClass, tcInterface];
 end;
 
 { 2.8 PREC28-B: `var OnSaveProc: procedure(..) = nil;` in the interface section is there for the program that uses the

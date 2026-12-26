@@ -325,7 +325,7 @@ procedure AddTextDeclaredNames(const ALines: TArray<string>; ANames: TDictionary
 begin
   { PREC28-B: the values of a set over an enumeration without a name, 'set of (sdComma, sdQuote)' }
   for var Block: TMatch in TRegEx.Matches(string.Join(#10, ALines), '\bset\s+of\s*\(([^)]*)\)', [roIgnoreCase]) do
-    for var Value: TMatch in TRegEx.Matches(Block.Groups[1].Value, '[A-Za-z_]\w*') do
+    for var Value: TMatch in TRegEx.Matches(Block.Groups[1].Value, '[A-Za-z_]\w*') do  // dl:ok regex-created-in-loop@ca13 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
       ANames.AddOrSetValue(LowerCase(Value.Value), True);
   for var L: string in ALines do
   begin

@@ -8,7 +8,8 @@
    start: (assignment lhs: (identifier) @i)
    end: (_) @e) @warn
  (#declared-type? @i "^(System\\.)?(Byte|ShortInt|SmallInt|Word|UInt8|Int8|Int16|UInt16|AnsiChar)$")
- (#match? @e "(?i)(\\.Count(?![A-Za-z0-9_])|\\.RecordCount(?![A-Za-z0-9_])|\\.Size(?![A-Za-z0-9_])|\\bLength\\s*\\(|\\.Length(?![A-Za-z0-9_]))"))
+ (#match? @e "(?i)(\\.Count(?![A-Za-z0-9_])|\\.RecordCount(?![A-Za-z0-9_])|\\.Size(?![A-Za-z0-9_])|\\bLength\\s*\\(|\\.Length(?![A-Za-z0-9_]))")
+ (#not-harmless? @i "short-text" @e))
 
 ((for
    start: (assignment lhs: (identifier) @i)
@@ -21,7 +22,8 @@
    start: (assignment lhs: (identifier) @i rhs: (_) @e)
    (kDownto)) @warn
  (#declared-type? @i "^(System\\.)?(Byte|ShortInt|SmallInt|Word|UInt8|Int8|Int16|UInt16|AnsiChar)$")
- (#match? @e "(?i)(\\.Count(?![A-Za-z0-9_])|\\.RecordCount(?![A-Za-z0-9_])|\\.Size(?![A-Za-z0-9_])|\\bLength\\s*\\(|\\.Length(?![A-Za-z0-9_]))"))
+ (#match? @e "(?i)(\\.Count(?![A-Za-z0-9_])|\\.RecordCount(?![A-Za-z0-9_])|\\.Size(?![A-Za-z0-9_])|\\bLength\\s*\\(|\\.Length(?![A-Za-z0-9_]))")
+ (#not-harmless? @i "short-text" @e))
 
 ((for
    start: (assignment lhs: (identifier) @i rhs: (exprCall entity: (identifier) @hf args: (exprArgs (identifier) @x)))

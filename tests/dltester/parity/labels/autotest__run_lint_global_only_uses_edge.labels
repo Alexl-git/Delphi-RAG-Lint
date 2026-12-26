@@ -27,7 +27,7 @@ the behavioural note names the cure (a container), not deletion	static+runtime	1
 QUESTION 4 PIN: a datamodule that merely HAS a method still demotes	static+runtime	1	
 an explicit "disabled" entry reports nothing	static+runtime	1	
 POSITIVE CONTROL: the off run still produced other findings	static+runtime	1	
-ON BY DEFAULT: an EMPTY config still reports the rule	static+runtime	1	
+OFF BY DEFAULT since 2.8: an EMPTY config is silent	static+runtime	1	
 DATA (member is a TDataSet descendant) is still reported got 1 line(s)	runtime	1	
 DATA (member is a TDataSet descendant) is NOT demoted RED means the demotion went unconditional again -- it would bless a data coupling	runtime	1	
 MIXED (module also holds a dataset) is still reported got 1 line(s)	runtime	1	

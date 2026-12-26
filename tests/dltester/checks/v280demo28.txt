@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280Demo28ShowTest.BorderLinks_Runs
+TDLTV280Demo28ShowTest.Flow_Runs
+TDLTV280Demo28ShowTest.FontReport_GetsTheProject
+TDLTV280Demo28ShowTest.Site_IsAPage
+TDLTV280Demo28ShowTest.ThreadMap_WithoutATargetListsAll
+TDLTV280Demo28ShowTest.Writers_StayRefused

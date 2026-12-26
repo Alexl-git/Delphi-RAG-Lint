@@ -2,7 +2,7 @@ unit DLT.Lint.StyleDefaults25;
 
 /// <summary>STYLEDEFAULTS25 (2.5, owner ruling 2026-12-23): property-accessor-name and method-could-be-static ship
 /// default OFF (opt-in; a house profile or --enable turns them on).</summary>
-/// <remarks>Black-box: `rules --json` reports default_enabled=false and a STYLEDEFAULTS25 default_reason for both, the
+/// <remarks>Black-box: `rules --json` reports default_enabled=false and a default_reason that names the release (since 2.5) for both, the
 /// catalogue and BUILTIN_RULES_OFF_BY_DEFAULT agree, a plain `lint` with an empty config is silent, and `--rule` /
 /// a config "enabled" entry fires on the same fixture (positive control). Control: boolean-flag-parameter is
 /// unchanged by this lane. Category lint.</remarks>
@@ -50,7 +50,7 @@ uses
 
 const
   STYLE_RULES: TArray<string> = ['property-accessor-name', 'method-could-be-static'];
-  REASON_TAG = 'STYLEDEFAULTS25';
+  REASON_TAG = 'since 2.5';
   LINT_DIR   = 'tests\lint\';
 
 /// <summary>Line numbers of ARule findings in one `lint` run of AUnit with config ACfg plus AExtra args.</summary>

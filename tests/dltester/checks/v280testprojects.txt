@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280TestProjects.AnUnlistedBrokenProjectIsReported
+TDLTV280TestProjects.DiscoveryFindsTheTestProjects
+TDLTV280TestProjects.EveryListedLineIsStillTrue
+TDLTV280TestProjects.EveryTestProjectBuildsOrIsListed
+TDLTV280UnitLists.APlantedMissingUnitIsReported
+TDLTV280UnitLists.DiscoveryFindsThePrograms
+TDLTV280UnitLists.EveryExceptionIsStillNeeded
+TDLTV280UnitLists.EveryReachedUnitIsListed
+TDLTV280UnitLists.TheGeneratorListsThemOnce

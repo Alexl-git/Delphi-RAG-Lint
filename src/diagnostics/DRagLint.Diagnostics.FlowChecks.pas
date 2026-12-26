@@ -294,6 +294,7 @@ uses
   System.StrUtils,
   System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
+  DRagLint.Lint.InReach,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
 
 { FLOWCHECKER SUB-BREAKDOWN. INBOX-flowchecker-is-half-of-lint-all.
@@ -856,7 +857,7 @@ begin
   for var S: TSymbol in AStore.FindSymbolsByNameAnyCase(Trim(ATypeText)) do
     if S.Kind = skTypeAlias then
     begin
-      M := TRegEx.Match(S.Signature, STATIC_ARRAY, [roIgnoreCase]);
+      M := TRegEx.Match(S.Signature, STATIC_ARRAY, [roIgnoreCase]);  // dl:ok regex-created-in-loop@abcb -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
       if not M.Success then Exit(False);
       Result := IsRecordType(M.Groups[ELEMENT_GROUP].Value, AStore, S.FileId);
       if (S.FileId = AFileId) or not Result then Exit;
@@ -1100,7 +1101,7 @@ begin
     begin
       Known:= Known or (S.Kind in [skInterface, skRecord, skClass, skTypeAlias, skEnum]);
       Result:= Result or (S.Kind in [skInterface, skRecord])
-        or ((S.Kind = skTypeAlias) and TRegEx.IsMatch(S.Signature, '^\s*(array\b|TArray\s*<)', [roIgnoreCase]));
+        or ((S.Kind = skTypeAlias) and TRegEx.IsMatch(S.Signature, '^\s*(array\b|TArray\s*<)', [roIgnoreCase]));  // dl:ok regex-created-in-loop@db98 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     end;
     if Known then Exit;
   end;
@@ -1725,7 +1726,7 @@ begin
     var Sel: TTSNode := ACase.NamedChild(K);
     if Sel.NodeType.StartsWith('k') then Continue;
     var T: string := PlainConditionText(Sel, ASrc);
-    if (T = '') and TRegEx.IsMatch(NodeStr(Sel, ASrc), '^(SizeOf|GetTypeKind)\(\w+\)$', [roIgnoreCase]) then T := LowerCase(NodeStr(Sel, ASrc));
+    if (T = '') and TRegEx.IsMatch(NodeStr(Sel, ASrc), '^(SizeOf|GetTypeKind)\(\w+\)$', [roIgnoreCase]) then T := LowerCase(NodeStr(Sel, ASrc));  // dl:ok regex-created-in-loop@5752 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     if T <> '' then Result := '+case ' + T + ' = ' + LowerCase(NodeStr(AArm.ChildByField('label'), ASrc));
     Exit;
   end;
@@ -1801,7 +1802,7 @@ begin
   while not Cond.IsNull do
     if (Cond.NodeType = 'exprParens') and (Cond.NamedChildCount = 1) then
       Cond := Cond.NamedChild(0)
-    else if (Cond.NodeType = 'exprUnary') and TRegEx.IsMatch(NodeStr(Cond, ASrc), '^not\b', [roIgnoreCase]) then
+    else if (Cond.NodeType = 'exprUnary') and TRegEx.IsMatch(NodeStr(Cond, ASrc), '^not\b', [roIgnoreCase]) then  // dl:ok regex-created-in-loop@10cb -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     begin
       Cond := Cond.NamedChild(Cond.NamedChildCount - 1);
       var Swapped: Boolean := InThen;
@@ -1929,7 +1930,7 @@ begin
         if (Own <> '') and (AGuards.IndexOf(Own) >= 0)
            and not Rewritten(Own)
            { 2.8 PREC28-B: the wider tokens (a comparison, a path, a case arm) ask for a filling the guard alone decides }
-           and not (Skipped and TRegEx.IsMatch(Own, '[ .(]')) then
+           and not (Skipped and TRegEx.IsMatch(Own, '[ .(]')) then  // dl:ok regex-created-in-loop@91c9 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
           Exit(True);
         Skipped := Skipped or MaySkip(Cur.Parent, Cur);
         Cur := Cur.Parent;
@@ -2658,11 +2659,10 @@ function FilledUnderSameCondition(const ANode, ARoutine, ADeref: TTSNode; const 
     Result := '';
     var P: Integer := 2;
     if StartsStr('not', Copy(ACond, P, MaxInt)) then Inc(P, Length('not'));
+    var From: Integer := P;
     while (P <= Length(ACond)) and CharInSet(ACond[P], ['a'..'z', '0'..'9', '_']) do
-    begin
-      Result := Result + ACond[P];
       Inc(P);
-    end;
+    Result := Copy(ACond, From, P - From);
   end;
 
 begin
@@ -2696,7 +2696,7 @@ function DerefDependsOnNilTest(const ANode, ADeref: TTSNode; const ASrc: TBytes;
   end;
 
   { Whether AArm gives the local a value or leaves the routine or the loop. }
-  function RepairsOrLeaves(const AArm: TTSNode): Boolean;
+  function RepairsOrLeaves(const AArm: TTSNode): Boolean;  // dl:ok too-many-exit-points@9c71 -- REVIEWED 2026-12-25 INT28: guards of a tree walk: each Exit answers one case
   begin
     if AArm.IsNull then Exit(False);
     if AArm.NodeType = 'assignment' then Exit(SameText(Trim(NodeStr(AArm.ChildByField('lhs'), ASrc)), AVar));
@@ -3070,8 +3070,8 @@ end;
 
 { 2.8 PREC28-B: a constructor of ATypeName, or of a project class above it, puts the new object into its owner:
   `AOwner.Add(Self)`, `FList.InsertItem(0, Self)`, itself or in a method of the class it calls. Read in the source of the
-  constructors, so it is asked last; AStore is the project's index or the library's. }
-function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore): Boolean;
+  constructors, so it is asked last; AStore is the project's index, with the file that names the type, or the library's. }
+function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore; AFileId: Int64 = 0): Boolean;
 const
   PUTS_SELF = '\b(Add|Insert|Append|Register|Attach)\w*\s*\(([^()]*,)?\s*Self\s*[,)]';
   METHOD_OF = '^[ \t]*%s\s+%s(?:<[^>]*>)?\.%s\b[\s\S]*?^end;';
@@ -3081,21 +3081,21 @@ const
     Result := False;
     var Path: string := AStore.GetFilePath(AClass.FileId);
     if not TFile.Exists(Path) then Exit;
-    var Text: string := TFile.ReadAllText(Path, TEncoding.ANSI);
+    var Text: string := TSourceFile.ReadAllText(Path, TEncoding.ANSI);
     var Opts: TRegExOptions := [roIgnoreCase, roMultiLine];
     for var M: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['constructor', TRegEx.Escape(AClass.Name), '\w+']), Opts) do
     begin
       if TRegEx.IsMatch(M.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);
-      for var Call: TMatch in TRegEx.Matches(M.Value, '^\s*(?:Self\.)?(\w+)\s*(?:\([^;]*\))?;', Opts) do
+      for var Call: TMatch in TRegEx.Matches(M.Value, '^\s*(?:Self\.)?(\w+)\s*(?:\([^;]*\))?;', Opts) do  // dl:ok regex-created-in-loop@95f4 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
         for var Body: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['procedure', TRegEx.Escape(AClass.Name), Call.Groups[1].Value]), Opts) do
-          if TRegEx.IsMatch(Body.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);
+          if TRegEx.IsMatch(Body.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);  // dl:ok regex-created-in-loop@3bd1 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     end;
   end;
 
 begin
   Result := False;
   if AStore = nil then Exit;
-  for var Cls: TSymbol in AStore.FindSymbolsByExactName(ATypeName) do
+  for var Cls: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByExactName(ATypeName)) do
     if Cls.Kind = skClass then
     begin
       if InSource(Cls) then Exit(True);
@@ -3210,7 +3210,7 @@ var
     var Nm: string := LowerCase(AName);
     var Top: TTSNode := AIf; { of if Done then Break else if X <> nil then List.Add(X) }
     while (Top.Parent.NodeType = 'ifElse') and (Top.StartByte > Top.Parent.StartByte) do Top := Top.Parent;
-    Result := ((Cond = Nm + '<>nil') or (Cond = 'assigned(' + Nm + ')') or ((CreateTest <> '') and (GuardToken(AIf, AIf.ChildByField('then'), ASrc) = CreateTest)))
+    Result := ((Cond = Nm + '<>nil') or (Cond = 'assigned(' + Nm + ')') or ((CreateTest <> '') and (GuardToken(AIf, AIf.ChildByField('then'), ASrc) = CreateTest)))  // dl:ok boolean-expression-complexity@e8d3 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
       and (Integer(AIf.StartPoint.Row) + 1 > ACreateLine) and (Integer(Top.Parent.StartPoint.Row) + 1 <= ACreateLine)
       and LetsGo(AIf.ChildByField('then'));
   end;
@@ -3565,13 +3565,13 @@ var
     begin
       C := AFor.NamedChild(I);
       if C = AFor.ChildByField('body') then Break;
-      if TRegEx.IsMatch(C.NodeType, '^(k[A-Z]|comment)') then Continue;
+      if TRegEx.IsMatch(C.NodeType, '^(k[A-Z]|comment)') then Continue;  // dl:ok regex-created-in-loop@255b -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
       if C = AFor.ChildByField('start') then
       begin
         if C.NodeType <> 'assignment' then Exit;
-        A := TRegEx.Replace(LowerCase(NodeStr(C.ChildByField('rhs'), ASrc)), '\s+', '');
+        A := TRegEx.Replace(LowerCase(NodeStr(C.ChildByField('rhs'), ASrc)), '\s+', '');  // dl:ok regex-created-in-loop@89c8 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
       end
-      else if A <> '' then B := B + TRegEx.Replace(LowerCase(NodeStr(C, ASrc)), '\s+', '');
+      else if A <> '' then B := B + TRegEx.Replace(LowerCase(NodeStr(C, ASrc)), '\s+', '');  // dl:ok regex-created-in-loop@806e, concat-in-loop@806e -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use; REVIEWED 2026-12-25 INT28: a for has two ends, so at most two parts
     end;
     if (A = '') or (B = '') then Exit;
     Result := if TRegEx.IsMatch(NodeStr(AFor, ASrc), '^[^;]*?\bdownto\b', [roIgnoreCase]) then B + '..' + A else A + '..' + B;
@@ -3584,7 +3584,7 @@ var
   begin
     Result := False;
     N := AItem;
-    while not N.IsNull and not (N = ARoutine) do
+    while not N.IsNull and not (N = ARoutine) do  // dl:ok nonminimal-bool@7ca4 -- REVIEWED 2026-12-25 INT28: TTSNode declares Equal only, no NotEqual
     begin
       if (N.NodeType = 'for') and (EndsOf(N) = AEnds) then Exit(True);
       N := N.Parent;
@@ -4912,7 +4912,7 @@ var
     begin
       var Arg: TTSNode:= Args.NamedChild(I);
       { 2.8 PREC28-B: an unknown mode proves no read; by value is known as pmConst }
-      if not ReadsByName(N, I) and ((ArgIsOwnStorage(Arg) and (not Positional or (AModes.ModeOfArg(N, I, Count) <> pmConst)))
+      if not ReadsByName(N, I) and ((ArgIsOwnStorage(Arg) and (not Positional or (AModes.ModeOfArg(N, I, Count) <> pmConst)))  // dl:ok boolean-expression-complexity@7124 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
         or (ArgIsWholeStorage(Arg) and (not Positional or (AModes.ModeOfArg(N, I, Count) = pmUnknown)))) then
       begin
         Written:= True;
@@ -4987,7 +4987,7 @@ end;
 { 2.8 PREC28-B: a statement above the read fills the local through a part of it or takes its address: `Load(4, Head.Sign)`, `with Head.Range do`, `Item.pszText := Buffer`.
   The lattice knows no such definition. The fill covers what follows it in its own statement list, nested statements
   included; behind a test it covers that arm only, while a fill inside the test itself covers both. }
-function FilledThroughPart(const AItem, ARoutine: TTSNode; ARead: Integer; const ASrc: TBytes;
+function FilledThroughPart(const AItem, ARoutine: TTSNode; ARead: Integer; const ASrc: TBytes;  // dl:ok too-many-parameters@98c2 -- REVIEWED 2026-12-25 INT28: one internal helper; the values are the state of the one check that calls it
   AVars: TRoutineVarTable; AModes: TMethodArgModes; const AStore: ISymbolStore; AFileId: Int64;
   const ARecMethodDef: TRecordMethodDefPredicate): Boolean;
 
@@ -5006,7 +5006,7 @@ function FilledThroughPart(const AItem, ARoutine: TTSNode; ARead: Integer; const
 
   function Fills(const N: TTSNode): Boolean;
   begin
-    Result:= (MatchStr(N.NodeType, ['exprCall', 'assignment']) or ((N.NodeType = 'exprDot') and (N.Parent.NodeType = 'with')))
+    Result:= (MatchStr(N.NodeType, ['exprCall', 'assignment']) or ((N.NodeType = 'exprDot') and (N.Parent.NodeType = 'with')))  // dl:ok boolean-expression-complexity@ad01 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
       and (N.EndByte <= AItem.StartByte) and (EndOfList(N) >= AItem.EndByte)
       and ReadIsTypedMethodWriteArg(N, ARead, ASrc, AVars, AModes, AStore, AFileId, ARecMethodDef);
   end;
@@ -7036,9 +7036,9 @@ end;
   `Move` is also a method of many classes, and FillChar has overloads. }
 function FillsArgument(const ACalleeName: string; AIndex: Integer): Boolean;
 begin
-  Result := ((AIndex = 0) and SameText(ACalleeName, 'FillChar'))
+  Result := ((AIndex = 0) and SameText(ACalleeName, 'FillChar'))  // dl:ok boolean-expression-complexity@9e23 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
     or ((AIndex = 1) and (SameText(ACalleeName, 'Move') or SameText(ACalleeName, 'BlockRead')))
-    or ((AIndex = 3) and SameText(ACalleeName, 'GetGlyphOutline')); { declared const, written all the same }
+    or ((AIndex = 3) and SameText(ACalleeName, 'GetGlyphOutline')); { declared const, written all the same }  // dl:ok magic-literal@2852 -- REVIEWED 2026-12-25 INT28: position of a parameter or token in a fixed pattern
 end;
 
 { 2.8 PREC28-B: True when the platform library declares ATypeText as a record and nothing else, and -- with a member
@@ -8198,7 +8198,7 @@ var
             { captured locals are read inside a nested routine/lambda -> not write-only }
             { 2.8 PREC28-B: an interface local that only takes over an object that exists already (`Keep := Conn;`) is
               written for its reference: it keeps the object alive and frees it at the end of the routine. }
-            if (V.Kind = vkLocal) and AsgnAny[I] and (not ReadAny[I]) and (not V.Captured)
+            if (V.Kind = vkLocal) and AsgnAny[I] and (not ReadAny[I]) and (not V.Captured)  // dl:ok boolean-expression-complexity@12c2 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
                and not (IsInterfaceType(V.TypeText, AStore, AFileId) and HoldsReferenceOnly(Cfg.RoutineNode, PF.Src, V.Name))
                and not UsedInInactiveCode(Cfg.RoutineNode, V.Name, AFile) then
               Emit('write-only-local', 'info',
@@ -8549,7 +8549,7 @@ var
                and not StoredByEveryPass(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
                { `P := TBlock.Create(..)` where TBlock is a record: a class function that hands out memory, no object }
                and not IsRecordType(CreateType[I], AStore, AFileId)
-               and not ConstructorRegistersSelf(CreateType[I], AStore)
+               and not ConstructorRegistersSelf(CreateType[I], AStore, AFileId)
                and not ConstructorRegistersSelf(CreateType[I], ALibStore) then
               Emit('object-leak', 'info',
                 Format('Object "%s" may be leaked: created but not freed or transferred on some path.',

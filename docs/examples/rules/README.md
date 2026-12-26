@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -65,6 +65,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-hint-inactive`](dfm-hint-inactive.md) - A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown
 * [`dfm-master-without-fields`](dfm-master-without-fields.md) - Dataset has a MasterSource but no MasterFields in the form file
 * [`dfm-required-field-without-control`](dfm-required-field-without-control.md) - Required persistent field has no visible data-aware control
+* [`dfm-tab-order-not-visual`](dfm-tab-order-not-visual.md) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dictionary-get-without-check`](dictionary-get-without-check.md) - Dictionary read with no key check -- raises when the key is missing
 * [`division-by-zero-flow`](division-by-zero-flow.md) - `X / V`, `X div V` or `X mod V` where a `V := 0` definition of the local reaches the division on at least one path (flow-sensitive, per routine). A divisor tested in an earlier condition or comparison is not reported; a literal 0 or zero constant divisor is division-by-zero-literal's
 * [`division-by-zero-literal`](division-by-zero-literal.md) - Float division by a literal zero (X / 0, X / 0.0) -- always raises EZeroDivide at runtime
@@ -84,7 +85,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`empty-except`](empty-except.md) - Empty except block silently swallows every exception -- log it or re-raise.
 * [`empty-finally`](empty-finally.md) - Empty finally block does nothing -- remove it, or release the resource it was meant to free.
 * [`empty-loop-body`](empty-loop-body.md) - Empty loop body -- a stray ';' after 'do', or a busy-wait that should sleep/yield.
-* [`empty-on-handler`](empty-on-handler.md) - Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise.
+* [`empty-on-handler`](empty-on-handler.md) - Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with the reason.
 * [`empty-procedure-body`](empty-procedure-body.md) - Empty procedure/function body
 * [`enum-bare-read-scoped`](enum-bare-read-scoped.md) - A bare name spelled like a value of a visible $SCOPEDENUMS ON enum -- warning when it binds to another symbol of that name and the types say the enum may be meant (that symbol, or the site target, is of the enum type), hint when it stays unbound and nothing else carries the name (E2003); write TEnum.Value
 * [`enum-explicit-values-no-rtti`](enum-explicit-values-no-rtti.md) - An enum declaration whose explicit values are not the natural ordinals 0..n ((Elem1 = -2, Elem2 = 0) or (a = 1, b)): the enum carries no RTTI, so GetEnumName, TValue, published properties and streaming cannot use it. OFF by default
@@ -173,6 +174,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`loop-off-by-one`](loop-off-by-one.md) - For-loop bound runs one past the last valid index (High/Length/Count used as an upper index, or counting down from the count).
 * [`loop-var-too-narrow`](loop-var-too-narrow.md) - For-loop counter is a small ordinal (Byte / Word / SmallInt ...) but the bound is a runtime count: the counter overflows once the collection is larger than its range (CWE-197). Declare it Integer.
 * [`lossy-cast`](lossy-cast.md) - Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)
+* [`main-thread-deadlock`](main-thread-deadlock.md) - The main thread waits for a lock or a thread, and the worker that keeps it calls Synchronize or SendMessage first -- both wait for ever
 * [`managed-type-raw-memory`](managed-type-raw-memory.md) - FillChar, Move or GetMem on a managed type
 * [`manual-rounding`](manual-rounding.md) - Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.
 * [`math-argument-out-of-domain`](math-argument-out-of-domain.md) - Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it
@@ -238,6 +240,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`replace-without-effect`](replace-without-effect.md) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](reraise-loses-stack.md) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](reserved-word-identifier.md) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
+* [`rtl-result-discarded`](rtl-result-discarded.md) - Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
@@ -267,6 +270,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`sql-table-without-primary-key`](sql-table-without-primary-key.md) - SQL table is created without a primary key
 * [`sql-unused-variable`](sql-unused-variable.md) - Firebird procedure variable that is never used
 * [`sql-update-delete-without-where`](sql-update-delete-without-where.md) - UPDATE/DELETE literal without a WHERE clause changes every row -- add a WHERE, or mark an intended full-table statement with dl:ok.
+* [`start-value-lost-in-trygetvalue`](start-value-lost-in-trygetvalue.md) - V:= 1; Map.TryGetValue(Key, V); -- a missing key writes Default(T), the start value is lost
 * [`stat-gated-destructive`](stat-gated-destructive.md) - Destructive act gated on a file-existence check (a failed stat answers False)
 * [`stream-position-not-reset`](stream-position-not-reset.md) - A local memory stream is written and then read (LoadFromStream, Read\*, CopyFrom) with no Position := 0, Seek or Clear between: the read starts at the end
 * [`stream-read-result-ignored`](stream-read-result-ignored.md) - TStream.Read/Write result ignored -- a short transfer goes unnoticed; check the returned count or use ReadBuffer/WriteBuffer.
@@ -553,7 +557,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`circular-uses`](circular-uses.md) - Circular unit dependency (a uses-graph cycle among project units)
 * [`cycle-edge-in-include`](cycle-edge-in-include.md) - A uses entry or a declaration that a uses cycle runs through is written in an include file -- drag-lint never edits an include, so `cycles --fix` cannot untangle it; write it in the .pas
 * [`cycle-participant-unit`](cycle-participant-unit.md) - This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`
-* [`data-clump`](data-clump.md) - The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (DEFAULTS168; contract-mandated signatures and thin forwarders are not carriers)
+* [`data-clump`](data-clump.md) - The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (contract-mandated signatures and thin forwarders are not carriers)
 * [`datamodule-component-unused`](datamodule-component-unused.md) - A data component of a data module that no code reference names, no .dfm binds and no string literal spells
 * [`datamodule-form-global`](datamodule-form-global.md) - A unit declaring a TDataModule descendant reaches another unit's global form variable -- the data layer now needs that form to exist
 * [`datamodule-too-large`](datamodule-too-large.md) - A data module above the size limits: more than 25 datasets, more than 300 components or more than 60 units naming it -- one module every screen depends on

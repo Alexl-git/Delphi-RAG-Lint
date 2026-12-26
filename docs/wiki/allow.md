@@ -43,7 +43,7 @@ drag-lint allow Unit1.pas --fix-line 42 --fix-rule unused-private-member --apply
 still current); running it again with the same text changes nothing. A marker that `allow`
 moves off a wrapped statement's continuation line keeps its reason, minus the stamp.
 
-### One argument, never split (LINTFIX22, 2.2)
+### One argument, never split (2.2)
 
 `--reason` takes exactly ONE argument and `allow` never splits it: a comma, a semicolon or a dash inside the
 text stays in the reason. The cut-off reasons seen when many `allow` calls were scripted came from the CALLER's

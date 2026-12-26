@@ -33,6 +33,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
+  DLT.Temp,
   DLT.Process,
   DRagLint.Console.Show;
 
@@ -92,8 +93,7 @@ const
 var
   Dir, Db_: string;
 begin
-  Dir := TPath.Combine(TPath.GetTempPath, 'dlt-v280demo28-' + TPath.GetGUIDFileName);
-  TDirectory.CreateDirectory(Dir);
+  Dir := TDLTemp.NewTestDir('v280demo28', 'thread-map');
   try
     TFile.WriteAllText(TPath.Combine(Dir, 'uWork.pas'), UNIT_TEXT, TEncoding.ASCII);
     Db_ := TPath.Combine(Dir, 'w.sqlite');
