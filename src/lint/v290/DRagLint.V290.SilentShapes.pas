@@ -405,13 +405,19 @@ end;
 
 { ---- nativeint-truncation ---- }
 
+{ NativeInt(P): the cast names its own type, also without an index. }
+function IsNativeCast(AUnit: TBugShapeUnit; const ANode: TTSNode): Boolean;
+begin
+  Result:= (ANode.NodeType = N_CALL) and MatchStr(AUnit.Key(ANode.ChildByField(F_ENTITY)), NATIVE_TYPES);
+end;
+
 { True for the distance between two addresses, NativeUInt(P) - NativeUInt(Start): a length inside one block, which fits 32 bits. }
 function IsAddressDistance(AUnit: TBugShapeUnit; const ASum: TTSNode): Boolean;
 begin
   Result:= False;
   if Length(Operands(ASum, [OP_ADD])) = Length(Operands(ASum, [OP_ADD, OP_SUB])) then Exit;  { nothing is subtracted }
   for var LPart: TTSNode in Operands(ASum, [OP_ADD, OP_SUB]) do
-    if (LPart.NodeType = N_CALL) and MatchStr(AUnit.Key(LPart.ChildByField(F_ENTITY)), NATIVE_TYPES) then Exit(True);
+    if IsNativeCast(AUnit, LPart) then Exit(True);
 end;
 
 { Integer(AEnd - AStart) with a NativeInt operand. }
@@ -425,7 +431,8 @@ begin
     var LSum: TTSNode:= TBugShapeUnit.Strip(TBugShapeUnit.Arg(LCast, 0));
     if (LSum.NodeType <> N_BINARY) or IsAddressDistance(AUnit, LSum) then Continue;
     for var LPart: TTSNode in Operands(LSum, [OP_ADD, OP_SUB]) do
-      if ((LPart.StartByte <> LSum.StartByte) or (LPart.EndByte <> LSum.EndByte)) and MatchText(AUnit.TypeOf(LPart), NATIVE_TYPES) then
+      if ((LPart.StartByte <> LSum.StartByte) or (LPart.EndByte <> LSum.EndByte))
+        and (IsNativeCast(AUnit, LPart) or MatchText(AUnit.TypeOf(LPart), NATIVE_TYPES)) then
       begin
         Result:= Result + [AUnit.Finding(RULE_NATIVE_CUT, LEntity, Format(MSG_NATIVE, [AUnit.Text(LEntity), AUnit.Text(LSum)]))];
         Break;
