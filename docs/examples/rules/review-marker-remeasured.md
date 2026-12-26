@@ -24,3 +24,7 @@ begin
   Result := if ACount > 10 then ACount * 2 else ACount * 3;
 end;
 ```
+
+## Delphi 5
+
+The `if` expression came with Delphi 13. In older versions use an if statement with two assignments.

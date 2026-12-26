@@ -33,3 +33,7 @@ begin
   end;
 end;
 ```
+
+## Delphi 5
+
+TFile came with Delphi 2010. In older versions use `if not DeleteFile(Name) then RaiseLastWin32Error;` (RaiseLastOSError since Delphi 6).

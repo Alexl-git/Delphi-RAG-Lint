@@ -526,6 +526,7 @@ function DeclTypeOf(const APath: string; ALine: Integer; const AName: string): s
 implementation
 
 uses
+  DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
@@ -999,7 +1000,7 @@ var
 begin
   Result:= nil;
   if IsLegacyFixRule(AFinding.RuleId) or not Fixers.TryGetValue(AFinding.RuleId, R) then Exit;
-  if (not Assigned(R.Finding)) or R.Risky or IsGatedByTarget(R.NeedsCompiler, ActiveTargetCompiler) then Exit;
+  if (not Assigned(R.Finding)) or R.Risky or IsGatedByTarget(R.NeedsCompiler, ActiveTargetCompiler) or TCompilerNeeds.FixIsGated(AFinding.RuleId) then Exit;
   if OtherBuildNeeds(AFinding, ALines, Why) then Exit;
   Result:= R.Finding(AFinding, ALines);
   if FixLosesText(Result, ALines, Why) then Result:= nil;
@@ -1219,7 +1220,8 @@ begin
   try
     Findings:= nil;
     for F in AFindings do
-      if OtherBuildNeeds(F, LinesFor(F.FilePath), Why) then NoteFixRefused(F, Why)
+      if TCompilerNeeds.FixIsGated(F.RuleId) then Inc(GTargetSkipped) { 2.8 D5FIX28 }
+      else if OtherBuildNeeds(F, LinesFor(F.FilePath), Why) then NoteFixRefused(F, Why)
       else Findings:= Findings + [F];
     for F in Findings do
     begin
@@ -2077,6 +2079,8 @@ begin
   AEdit:= Default(TTextEdit);
   Result:= False;
   if AUnit = '' then Exit;
+  var ForTarget: string:= TCompilerNeeds.UnitFor(AUnit);
+  if ForTarget <> AUnit then Exit(EnsureImplUses(APath, ALines, ForTarget, AEdit));
   { scan every uses clause (from the keyword to its ';') for AUnit as a whole name; the unit-scope alias counts too
     (System.Math is the same unit as Math: adding both is E2004). Comments are cut first (v210 N30, F1): a ';' or a
     unit name inside an entry's comment neither ends the clause nor counts as an entry. }

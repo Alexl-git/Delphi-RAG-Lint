@@ -53,6 +53,7 @@ function RunRepoFibVerb(const pSub, pProject, pOutFile: string; pJson: Boolean):
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils,
   System.IOUtils,
   DRagLint.Core.Model,
@@ -126,7 +127,11 @@ end;
 procedure EmitReport(const pText, pOutFile: string);
 begin
   if pOutFile = '' then Write(pText)
-  else TFile.WriteAllText(pOutFile, pText, TEncoding.UTF8);
+  else
+  begin
+    CreateFolderOf(pOutFile);
+    TFile.WriteAllText(pOutFile, pText, TEncoding.UTF8);
+  end;
 end;
 
 function RunRepoFibVerb(const pSub, pProject, pOutFile: string; pJson: Boolean): Integer;

@@ -154,7 +154,7 @@ begin
       var Got36: TList<string>:= TList<string>.Create;
       try
         for var O: TJSONObject in Rows do
-          if C4Int(O, 'needs_compiler') > 36 then  // dl:ok large-magic-number@101d, magic-literal@101d -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+          if C4IsTrue(O, 'default_enabled') and (C4Int(O, 'needs_compiler') > 36) then  // dl:ok large-magic-number@39db -- REVIEWED 2026-12-25 D5FIX28: expected value of the twinned runner check (a version, line number or count the runner asserts)
             Want36.Add(C4Str(O, 'id'));
         for var O: TJSONObject in C4Objs(J36, 'rules') do
           if C4IsTrue(O, 'default_enabled') and not C4IsTrue(O, 'target_active') then
@@ -169,7 +169,7 @@ begin
         Want36.Free;
       end;
       var PinIds: TArray<string>:= ['ifthen-to-if-expression', 'is-not-operator', 'unreadable-literal', 'pos-for-contains', 'manual-inrange', 'nonminimal-bool'];
-      var PinVals: TArray<Integer>:= [37, 37, 35, 0, 14, 0];  // dl:ok large-magic-number@89c4, magic-literal@89c4 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+      var PinVals: TArray<Integer>:= [37, 37, 35, 14, 14, 0];  // dl:ok large-magic-number@ef1c -- REVIEWED 2026-12-25 D5FIX28: expected value of the twinned runner check (a version, line number or count the runner asserts)
       for var I: Integer:= 0 to High(PinIds) do
       begin
         var Row: TJSONObject:= RuleRow(J37, PinIds[I]);

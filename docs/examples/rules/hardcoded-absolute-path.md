@@ -24,3 +24,7 @@ begin
   TFile.WriteAllText(TPath.Combine(AFolder, 'summary.txt'), AText, TEncoding.UTF8);
 end;
 ```
+
+## Delphi 5
+
+TPath and TFile came with Delphi 2010. In older versions ask Windows for the folder with SHGetSpecialFolderPath of the unit ShlObj, and write the text with a TStringList.

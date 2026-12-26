@@ -27,3 +27,7 @@ begin
     RaiseLastOSError;
 end;
 ```
+
+## Delphi 5
+
+RaiseLastOSError came with Delphi 6. In Delphi 5 the routine is RaiseLastWin32Error.

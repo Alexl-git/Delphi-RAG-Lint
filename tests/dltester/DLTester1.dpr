@@ -1348,6 +1348,9 @@ uses
   DLT.Area.V280examples28 in 'areas\v280examples28\DLT.Area.V280examples28.pas',
   DLT.V280examples28.Pairs in 'areas\v280examples28\DLT.V280examples28.Pairs.pas',
   PipeMod.Paradox.ShortDir in '..\..\src\tools\data-modules\paradox\PipeMod.Paradox.ShortDir.pas',
+  DLT.Area.V280d5fix28 in 'areas\v280d5fix28\DLT.Area.V280d5fix28.pas',
+  DLT.V280d5fix28.DprOnly in 'areas\v280d5fix28\DLT.V280d5fix28.DprOnly.pas',
+  DLT.V280d5fix28.OldAdvice in 'areas\v280d5fix28\DLT.V280d5fix28.OldAdvice.pas',
   DLT.Area.V280inbox28 in 'areas\v280inbox28\DLT.Area.V280inbox28.pas',
   DLT.V280inbox28.StarDirectives in 'areas\v280inbox28\DLT.V280inbox28.StarDirectives.pas',
   DLT.V280inbox28.CommentBlock in 'areas\v280inbox28\DLT.V280inbox28.CommentBlock.pas',
@@ -1437,6 +1440,8 @@ begin
   try
     TDLTemp.BeginRun;
     RedirectPluginLogs(GetEnvironmentVariable(DLT_PLUGIN_LOG_ENV));
+    { the plugin units log their own end after the root is gone; a folder below a file cannot be made, so it stays gone }
+    TDLTemp.AfterEnd:= procedure begin RedirectPluginLogs(ParamStr(0) + '\none'); end;
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }

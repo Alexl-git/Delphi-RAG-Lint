@@ -37,3 +37,7 @@ begin
   Result := -1;
 end;
 ```
+
+## Delphi 5
+
+Exit with a value came with Delphi 2009. In older versions write `Result := ...; Exit;`.

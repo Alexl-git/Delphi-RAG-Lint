@@ -79,7 +79,7 @@ const
   NO_PROJECTS = '{"indexes":{"sections":[]}}';
   CASTLIB = 'casts.castlib';
   STAMP = '.sources';
-  RULE_TEXTS: array[0..3] of string = ('builtin-symbols.txt', 'enum-persist-sinks.txt', 'form-object-without-field.exempt.txt', 'rule-examples.jsonl');
+  RULE_TEXTS: array[0..4] of string = ('builtin-symbols.txt', 'compiler-needs.tsv', 'enum-persist-sinks.txt', 'form-object-without-field.exempt.txt', 'rule-examples.jsonl');
   LOAD_AS_IMAGE_RESOURCE = $20; // LOAD_LIBRARY_AS_IMAGE_RESOURCE of libloaderapi.h; not in Winapi.Windows
   NO_POPUP = SEM_FAILCRITICALERRORS or SEM_NOGPFAULTERRORBOX or SEM_NOALIGNMENTFAULTEXCEPT or SEM_NOOPENFILEERRORBOX;
 

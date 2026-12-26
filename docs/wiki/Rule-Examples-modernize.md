@@ -134,6 +134,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TArray came with Delphi 2009. In older versions declare the type: `type TValues = array of Integer`, with the element type that you need.
+
 ## hand-written-rtl-loop
 
 A loop that copies, clears, searches or repeats one element at a time where the RTL has one call

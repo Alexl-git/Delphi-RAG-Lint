@@ -726,10 +726,12 @@ begin
         Decls:= St.FindSymbolsByExactName(Name);
         Refs := UsageRefsForName(St, Name, Decls);
       end;
+      Refs:= WithArgumentUse(St, Refs, Decls);
       for var D: TSymbol in KeepSymbols(Shadow, St.DbPath, St, Decls) do
         SB.AppendLine(Format('declaration %s  %s:%d', [D.QualifiedName, St.GetFilePath(D.FileId), D.StartLine]));
       for var R: TReference in KeepRefs(Shadow, St.DbPath, St, Refs) do
-        SB.AppendLine(Format('%s  %s:%d:%d%s', [UsageBucketIn(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
+        SB.AppendLine(Format('%s  %s:%d:%d%s%s', [UsageBucketIn(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol,
+          (if R.AccessMode = ACCESS_MAYBE_BY_REFERENCE then '  [' + R.AccessMode + ']' else ''), (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
     end;
     SB.Append('databases: ' + string.Join('; ', Paths));
     Result:= SB.ToString;

@@ -41,7 +41,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4ds3projnote');
   try
     var Unit1: string:= 'unit uA;' + #13#10 + #13#10 + 'interface' + #13#10 + #13#10 + 'implementation' + #13#10 + #13#10 + 'end.' + #13#10;
-    Fx.Put('uA.pas', Unit1);
+    Fx.Put('uA.pas', Unit1.Replace('interface', 'interface' + #13#10 + #13#10 + 'uses uOrphan;')); { 2.8: only a used unit the .dpr leaves out is a finding when there is no .dproj }
     Fx.Put('uOrphan.pas', Unit1.Replace('uA', 'uOrphan'));
     Fx.Put('App.dpr', 'program App;' + #13#10 + #13#10 + 'uses' + #13#10 + '  uA in ''uA.pas'';' + #13#10 + #13#10 + 'begin' + #13#10 + 'end.' + #13#10);
     var R:= TT3.Go(Fx, ['lint', '--project', Fx.P('App.dpr'), '--rule', 'unit-not-in-dpr']);
