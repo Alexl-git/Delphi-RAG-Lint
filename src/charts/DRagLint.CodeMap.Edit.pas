@@ -22,7 +22,7 @@ const
 type
   /// <summary>The working copy of one map.</summary>
   /// <remarks>Not thread-safe. Of two programs that change one working copy at the same moment the last one wins.</remarks>
-  TCodeMapEdit = class
+  TCodeMapEdit = class  // dl:ok high-response -- one routine per step of the page, each a few lines long
   strict private
     FIndex: TCodeMapIndex;
     FDb: string;
@@ -71,6 +71,7 @@ uses
 const
   WORK_FOLDER = 'drag-lint-maps';
   BASE_NAME = 'opened.json';
+  HASH_LETTERS = 16;
 
 function SameBytes(const pFileA, pFileB: string): Boolean;
 begin
@@ -111,7 +112,7 @@ end;
 function TCodeMapEdit.WorkFile: string;
 begin
   var Name: string:= TCodeMapStore.NameOf(FFile);
-  Result:= TPath.Combine(TPath.Combine(TPath.Combine(TPath.GetTempPath, WORK_FOLDER), Format('%s-%s', [Name, THashSHA2.GetHashString(FFile.ToLowerInvariant).Substring(0, 16)])),
+  Result:= TPath.Combine(TPath.Combine(TPath.Combine(TPath.GetTempPath, WORK_FOLDER), Format('%s-%s', [Name, THashSHA2.GetHashString(FFile.ToLowerInvariant).Substring(0, HASH_LETTERS)])),
     Name + CODE_MAP_EXT);
 end;
 

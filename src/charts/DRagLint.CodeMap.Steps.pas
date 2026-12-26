@@ -47,28 +47,28 @@ const
 /// <param name="pClick">What the page asks for. It comes from another process.</param>
 /// <returns>The words of the next command without --output; nil when the click does not fit the page or is no step.</returns>
 /// <remarks>A double quote in a name or a text becomes a single one: the command line of the engine cannot carry it.</remarks>
-function CodeMapCommand(const pDrawn: TArray<string>; const pClick: TCodeMapClick): TArray<string>;
+function CodeMapCommand(const pDrawn: TArray<string>; const pClick: TCodeMapClick): TArray<string>;  // dl:ok unused-public-symbol -- called by the DL Console and by the plugin; the index of the command line program does not hold them
 
 /// <summary>The command that draws the page again and changes nothing.</summary>
 /// <param name="pRan">The words of a command that wrote a page about maps.</param>
 /// <param name="pExit">Its exit code.</param>
 /// <returns>The words without --output. After `save-as` that is the new map, unless the step was refused.</returns>
-function CodeMapShown(const pRan: TArray<string>; pExit: Integer): TArray<string>;
+function CodeMapShown(const pRan: TArray<string>; pExit: Integer): TArray<string>;  // dl:ok unused-public-symbol -- called by the DL Console and by the plugin; the index of the command line program does not hold them
 
 /// <summary>Whether a command writes a page about maps.</summary>
 /// <param name="pArgs">Its words.</param>
 /// <returns>True for `codemap edit` and `codemap list --html`.</returns>
-function IsCodeMapPage(const pArgs: TArray<string>): Boolean;
+function IsCodeMapPage(const pArgs: TArray<string>): Boolean;  // dl:ok unused-public-symbol -- called by the DL Console and by the plugin; the index of the command line program does not hold them
 
 /// <summary>The file name of the page of a command: one per map, so that two tabs never share a page.</summary>
 /// <param name="pArgs">The words of a command for which IsCodeMapPage is true.</param>
 /// <returns>A name without a folder.</returns>
-function CodeMapPageFile(const pArgs: TArray<string>): string;
+function CodeMapPageFile(const pArgs: TArray<string>): string;  // dl:ok unused-public-symbol -- called by the DL Console and by the plugin; the index of the command line program does not hold them
 
 /// <summary>The title of the tab.</summary>
 /// <param name="pArgs">The words of a command for which IsCodeMapPage is true.</param>
 /// <returns>`maps`, or `map` and its name.</returns>
-function CodeMapPageTitle(const pArgs: TArray<string>): string;
+function CodeMapPageTitle(const pArgs: TArray<string>): string;  // dl:ok unused-public-symbol -- called by the DL Console and by the plugin; the index of the command line program does not hold them
 
 implementation
 

@@ -89,7 +89,7 @@ const
     (Word: 'check';   MinNames: 0; MaxNames: 0;    Flags: [cmfJson]; Usage: 'check <map> [--json]'),
     (Word: 'list';    MinNames: 0; MaxNames: 0;    Flags: [cmfJson, cmfHtml, cmfOutput]; Usage: 'list [--json | --html [--output <file>]]'),
     (Word: 'edit';    MinNames: 0; MaxNames: 1;    Flags: [cmfDo, cmfText, cmfOutput]; Usage: 'edit <map> [<qname>] --do <step> [--text <text>] --output <file>'));
-  { the steps of dit that need --text, and the ones that need a name }
+  { the steps of `edit` that need --text, and the ones that need a name }
   TEXT_STEPS = [cpGroup, cpSaveAs];
   NAME_STEPS = [cpAdd..cpNote];
 

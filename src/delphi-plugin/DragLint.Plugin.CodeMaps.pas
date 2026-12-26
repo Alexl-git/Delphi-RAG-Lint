@@ -122,9 +122,9 @@ begin
       Exit;
     end;
   end;
-  var Line: string:= QuoteCmdArgAlways(Exe);
-  for var Arg: string in Args + ['--output', Part] do Line:= Line + ' ' + QuoteCmdArg(Arg);
-  FRun.Start(Line, CLI_ASYNC_STALL_MS,
+  var Words: TArray<string>:= Args + ['--output', Part];
+  for var I: Integer:= 0 to High(Words) do Words[I]:= QuoteCmdArg(Words[I]);
+  FRun.Start(QuoteCmdArgAlways(Exe) + ' ' + string.Join(' ', Words), CLI_ASYNC_STALL_MS,
     procedure(pExit: Integer; const pOutput: string)
     begin
       Arrived(Args, Part, Page, Mode, pExit, pOutput);
