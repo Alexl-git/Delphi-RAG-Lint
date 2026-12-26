@@ -162,6 +162,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Tests: the usage-log guard runs the real node scripts; before, it checked a Delphi port of them.
 - Tests: the Paradox tests skip while a program named `Loader*` runs, also before it has loaded the BDE.
 - Tests: `DLTESTER_REPO` with an incomplete tree is an error that names the missing file. The tester ran on the tree above its exe instead.
+- `tools\reparse_acceptance.ps1` accepts the explanation `up` for a new table that is still empty.
 
 ## v2.8.0 -- 2026-12-25
 

@@ -8,8 +8,8 @@
     "version": "2.4.0"
   },
   "features/ai-chart-description.md": {
-    "hash": "26d2f5fcfa0d297e7e07889cc875f6b2aa8a3c288816213e116ac33cb23fc4c3",
-    "version": "2.4.0"
+    "hash": "608106fabf07e93fb737064ecd5aa76c1d0a356f8d1ce4adb65f7ab98b32747a",
+    "version": "2.8.0"
   },
   "features/allow-this-message.md": {
     "hash": "bcacd8267b0c49486cbdb4bfe106cfbb9c3c0fdeedb17ae6dbc961d9d15e409b",
@@ -100,8 +100,8 @@
     "version": "2.6.0"
   },
   "features/charts-and-the-ide.md": {
-    "hash": "33c2907fe45096e73303345c6c282a22eee542f68011d2eeaa4b64ac64ff47d6",
-    "version": "2.6.0"
+    "hash": "7451b6d8628d3ce8e48706d61c5660800837123aa1a7a0b65cb428b4596ae4b9",
+    "version": "2.8.0"
   },
   "features/check-init.md": {
     "hash": "bd3579994dfa92e9a60acfb0d5160bb48fdd636d2fa387e7bffa21708ce3a466",
@@ -588,8 +588,8 @@
     "version": "2.8.0"
   },
   "features/fix-all-reliability.md": {
-    "hash": "e1216f3512b290e4e71dc33069dcb9d3ef2cd5b2053f165fb40e7a78016a8e94",
-    "version": "2.4.0"
+    "hash": "9f2dfb86d9b76fea7782ac264ba3d8f4b93e4a00ee7adba5454273dcfd59ba19",
+    "version": "2.8.0"
   },
   "features/fix-it.md": {
     "hash": "454e420f4fc2c581cd77752265e2b7160695b85af3fee9b2f8f052781fc45715",
@@ -956,8 +956,8 @@
     "version": "2.7.0"
   },
   "features/multi-project-rename.md": {
-    "hash": "83b97cec53e8656a91f272fa360dde11e675f7669cc28c03bd95fc6ba8cc3670",
-    "version": "2.5.0"
+    "hash": "b98ee8486e8e95cf2237c039388f7e70b6d13f8df084f81e5c6947b0bfd043f0",
+    "version": "2.8.0"
   },
   "features/narrow-param.md": {
     "hash": "2089eb7f2b1ec78b36a212daf4dac4a6a276df226e8321c6a7fa95c6ba25c9d3",
@@ -1456,7 +1456,7 @@
     "version": "2.8.0"
   },
   "features/type-name-prefix-origin.md": {
-    "hash": "0d4b99e95a63e36f3262fa2e2d47a226688a91ce439246f9640e72768d1cdd55",
+    "hash": "fe801f7bb786562f2b93ab14bef12768d5df69404aa22e61ad3bf4b6d3b415f4",
     "version": "2.8.0"
   },
   "features/typed-rules.md": {
@@ -1824,7 +1824,7 @@
     "version": "2.8.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "561d800e0f32b3093b5156727a58395be51412dad6670cffe106cbdd52267afe",
+    "hash": "4192d0372d2d247752e39d0c1373d076ed720829e4f85f33096688303e1d9e55",
     "version": "2.8.0"
   },
   "features/v240-stale-index-reindex.md": {
@@ -1895,24 +1895,24 @@
     "hash": "b1ba8941887cf0b116915b4ae9cab9330ff2dca0891863214550485cde369b8b",
     "version": "2.8.0"
   },
+  "features/v290-lint-all-speed.md": {
+    "hash": "9322e9245e0d58996dc9ed24d631dbc9cfbac5ebbafb31c2077648e7538e28bc",
+    "version": "2.8.0"
+  },
   "features/v290-local-rules.md": {
-    "hash": "d3c4a150b2c4c8c45367b61e878082c8fe2166f0d38b416e4ca451816a94cb30",
+    "hash": "25e7a8d42add34708d259181deb447b99426690f651474795531ddec8029548f",
     "version": "2.8.0"
   },
   "features/v290-proof-rules.md": {
-    "hash": "473723f8c09b1f9499fdf731577d621671d39ab85c317c19e4a7e1ff06c8c9ad",
+    "hash": "1ced8aa40a3fab5bcaaf99413e4e64514097f09e4988869392bcdcde826ad891",
     "version": "2.8.0"
   },
   "features/v290-proved-flow-findings.md": {
-    "hash": "a6b51aa14a83843ae22446da0883abd66a61d5834280f0aed9956996cd44c4f6",
+    "hash": "8cc9134f3859a0b82d6bd3ead330a98eeab961a89e9a62a06c27d04e930b6c79",
     "version": "2.8.0"
   },
   "features/v290-taint-resource-injection.md": {
-    "hash": "46e990a8fa5c0fac8b255290d33ab6259f9c8268665f883f326ea64cc1915e26",
-    "version": "2.8.0"
-  },
-  "features/v290-lint-all-speed.md": {
-    "hash": "153daaa4cb2f3d91b0ddf53414c7a3a0d076c75f990bbcb8b8bd5881a5cdf572",
+    "hash": "242acb680a3d3cf246961367c3dec6657fa200c9a7a12e05be3050e827081b7d",
     "version": "2.8.0"
   },
   "features/verify-before-write.md": {
@@ -1928,11 +1928,11 @@
     "version": "2.7.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "771c2adc267b351d59b71ac1c38c9f10c123f8bcbd5dfedec5296196b3423d5a",
+    "hash": "61054e09d6ea1fa465b1f6120f7cd265c062b1e0f38e20a6fad7d134f59c9c7c",
     "version": "2.8.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "e5a1e944a64ae89ea31a8afb9f313e33e720c2469307c80ea50380f5c5263284",
+    "hash": "509b3c6a37c667455d287a47fb1a56912caad279b7d70261a6bb165f9479189b",
     "version": "2.8.0"
   },
   "features/wiki-blocks-authoring.md": {

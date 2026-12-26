@@ -28,6 +28,9 @@ type
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure V290lintspeed29aCheck(const pId: string);
+    /// <summary>The plan of a narrowed run holds no table of rules: a rule that nobody registered runs when it is listed, and is
+    /// left out only when it is not listed or the run's filter drops it.</summary>
+    [Test] procedure Plan_RunsARuleItDoesNotKnow;
   end;
 
 implementation
@@ -41,7 +44,8 @@ uses
   System.SysUtils,
   Winapi.Windows,
   DLT.Process,
-  DLT.T3s1.Common;
+  DLT.T3s1.Common,
+  DRagLint.Lint.RunPlan;
 
 const
   ENV_PROFILE = 'DRAGLINT_PROFILE';
@@ -416,6 +420,18 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+procedure TDLTV290lintspeed29aNarrowedRunsTest.Plan_RunsARuleItDoesNotKnow;
+const
+  UNKNOWN = 'a-rule-nobody-registered';
+begin
+  var KeepAll : TFunc<string, Boolean>:= function(AId: string): Boolean begin Result:= True; end;
+  var KeepNone: TFunc<string, Boolean>:= function(AId: string): Boolean begin Result:= False; end;
+  Assert.IsTrue(NarrowedKeep(UNKNOWN, KeepAll)(UNKNOWN), 'alone');
+  Assert.IsTrue(NarrowedKeep('empty-except,' + UNKNOWN, KeepAll)(UNKNOWN), 'in a list');
+  Assert.IsTrue(NarrowedKeep('', KeepAll)(UNKNOWN), 'a full run');
+  Assert.IsFalse(NarrowedKeep('empty-except', KeepAll)(UNKNOWN), 'not listed');
+  Assert.IsFalse(NarrowedKeep(UNKNOWN, KeepNone)(UNKNOWN), 'dropped by the filter');
+end;
 initialization
   var Names: TArray<string>:= nil;
   for var Rule: string in RULES do Names:= Names + [CHECK_RULE + Rule];
