@@ -289,7 +289,7 @@ begin
     Fail(pJson, 'not-found', 'error: sidecar not found: ' + pFrom);
     Exit(EXIT_NOT_FOUND);
   end;
-  Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pFrom, TEncoding.UTF8));
+  Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(pFrom));
   if (Root is not TJSONObject) or (TJSONObject(Root).GetValue<string>('format', '') <> SIDECAR_FORMAT) then
   begin
     Root.Free;

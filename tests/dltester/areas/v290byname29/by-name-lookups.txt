@@ -60,6 +60,7 @@ Lint.FixUsesOrder | StoreOfUnit | 1 | harmless -- asks for a unit by its name; a
 Lint.FixUsesOrder | WhyNameMayChange | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 Lint.MissingUses | UnitFid | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
 Lint.MissingUses | KnownUnit | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
+Lint.MissingUses | InheritsFromAny | 1 | harmless -- the ancestors of a project class inside the library: the two indexes share no ids, the project part goes by id
 Lint.MissingUses | InfoOf | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
 Lint.OpaqueToAnalysis | AnyCaseNamed | 2 | harmless -- fills a cache; ProjectType and VisibleProjectRoutine ask InReach about the answer
 Lint.ProjectRules | ProjChainMembers | 1 | harmless -- takes only rows of one known parent or file out of the answer

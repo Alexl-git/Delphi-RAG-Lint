@@ -62,6 +62,10 @@ procedure ForceGutterRepaint;
 /// <remarks>Main thread only. Does nothing while the notes are switched off.</remarks>
 procedure RefreshCallerNotes;
 
+/// <summary>Asks for the caller notes of the unit on top when it has none yet.</summary>
+/// <remarks>Main thread only. Does nothing while the notes are switched off.</remarks>
+procedure PopulateTopNotes;
+
 var
   { v1.7: gutter marks used to appear ONLY after a save.
 
@@ -762,13 +766,18 @@ begin
   PopulateCallerNotes(FilePath);
 end; // procedure
 
-procedure RefreshCallerNotes;
+procedure PopulateTopNotes;
 var
   Services: IOTAEditorServices;
 begin
-  CodeLensCache.ExpireAll;
   if Supports(BorlandIDEServices, IOTAEditorServices, Services) and Assigned(Services.TopView) and Assigned(Services.TopView.Buffer) then
     PopulateCallerNotes(Services.TopView.Buffer.FileName);
+end;
+
+procedure RefreshCallerNotes;
+begin
+  CodeLensCache.ExpireAll;
+  PopulateTopNotes;
 end;
 
 procedure ForceGutterRepaint;

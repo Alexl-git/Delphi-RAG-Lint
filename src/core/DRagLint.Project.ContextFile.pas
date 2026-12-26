@@ -299,7 +299,7 @@ var
 begin
   Result := nil;
   if (AFile = '') or not TFile.Exists(AFile) then Exit;
-  V := TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AFile, TEncoding.UTF8));
+  V := TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(AFile));
   if V is TJSONObject then Result := TJSONObject(V) else V.Free;
 end;
 

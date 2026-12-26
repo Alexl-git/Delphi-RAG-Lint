@@ -1694,6 +1694,17 @@ begin
   );
   Check('derive.add'   , Contains(S.Adds   , 'cxButtons'));
   Check('derive.remove', Contains(S.Removes, 'Abcbtn'   ));
+
+  // Both types of a pair, or of two pairs, may be in one unit: the converted form needs it, so it is not removed.
+  Pairs:= [Pairs[0], Default(TConvPair), Default(TConvPair)];
+  Pairs[1].FromType:= 'Vcl.StdCtrls.TLabel';
+  Pairs[1].ToType  := 'Vcl.StdCtrls.TStaticText';
+  Pairs[2].FromType:= 'CXBUTTONS.TOldButton';
+  Pairs[2].ToType  := 'cxEdit.TcxTextEdit';
+  S:= DeriveUnits(Pairs, function(const ATypeName: string): string begin Result:= ATypeName.Substring(0, ATypeName.LastIndexOf('.')); end);
+  Check('derive.one.unit.not.removed', not Contains(S.Removes, 'Vcl.StdCtrls') and Contains(S.Adds, 'Vcl.StdCtrls'), string.Join(',', S.Removes));
+  Check('derive.unit.of.two.pairs.not.removed', not Contains(S.Removes, 'cxButtons'), string.Join(',', S.Removes));
+  Check('derive.other.unit.still.removed', Contains(S.Removes, 'Abcbtn'), string.Join(',', S.Removes));
 end; // procedure
 
 { MissingUnitNodes: what auto-derive inserts is only what the book does not

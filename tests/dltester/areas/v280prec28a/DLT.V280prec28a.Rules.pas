@@ -164,6 +164,17 @@ type
     [TestCase('money: a discount', 'money-as-float,p29_more,uShapesB.pas,1')]
     [TestCase('uses: a type inside the ancestor', 'unit-missing-from-uses,p29_more,uNames.pas,1')]
     [TestCase('taint: the user writes the whole statement', 'taint-sql-injection,p29_more,uSqlTool.pas,8')]
+    [TestCase('uses: a type inside a class that is no ancestor', 'unit-missing-from-uses,p29_kept,uKept.pas,1')]
+    [TestCase('field: a write of another class, a weak reference', 'referenced-never-set,p29_kept,uKept.pas,2')]
+    [TestCase('stream: the size of something else', 'stream-read-result-ignored,p29_kept,uKept.pas,1')]
+    [TestCase('cast: an address minus a size', 'win64-pointer-cast,p29_kept,uKept.pas,1')]
+    [TestCase('handle: a library read for its texts, a region that clips nothing', 'handle-leak,p29_kept,uKept.pas,2')]
+    [TestCase('create inside try: the object before it is lost', 'create-inside-try,p29_kept,uKept.pas,1')]
+    [TestCase('list: a list box with the name of a combo box, a line before Break', 'missing-begin-update,p29_kept,uFill.pas,2')]
+    [TestCase('registry: opened for writing later', 'registry-hklm-write,p29_kept,uKept.pas,1')]
+    [TestCase('format count: %: in front', 'format-argument-count,p29_kept,uKept.pas,1')]
+    [TestCase('money: an amount beside a colour', 'money-as-float,p29_kept,uKept.pas,1')]
+    [TestCase('null: a pointer to a Variant', 'null-compare,p29_kept,uKept.pas,1')]
     [TestCase('sql: UPDATE OR INSERT names its row', 'sql-update-delete-without-where,p29_more,uSqlTool.pas,1')]
     [TestCase('inherited: the ancestor of another unit declares it', 'inherited-without-ancestor,p29_more,uFormChild.pas,1')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
@@ -187,6 +198,7 @@ type
     [TestCase('declared property: a class of the name that is no component', 'dfm-property-not-declared,p29_dfm,uPicForm.dfm,8')]
     [TestCase('password edit: the ancestor form owns it', 'dfm-password-edit-unmasked,p29_dfm,uPassForm.dfm,5')]
     [TestCase('accelerator: the items of a bar manager', 'dfm-conflicting-accelerator,p29_dfm,uPassForm.dfm,21')]
+    [TestCase('accelerator: two items of one bar', 'dfm-conflicting-accelerator,p29_kept,uBars.dfm,23')]
     procedure FormLinesIn(const pRule, pFolder, pFile, pLines: string);
     /// <summary>dfm-hardcoded-credential answers the same for the form, its unit and its folder, each place once.</summary>
     [Test]

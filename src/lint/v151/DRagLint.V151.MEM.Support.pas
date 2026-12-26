@@ -1998,11 +1998,14 @@ var
     Result:= (not LUp.IsNull) and (LUp.NodeType = 'lambda');
   end;
 
-  { 2.9: ACall receives a library handle and keeps what it finds in it: any routine but GetProcAddress, or GetProcAddress
-    whose result goes to something that is no local of this routine. }
+  { 2.9: ACall receives a library handle and keeps what it finds in it: any routine but the readers of Windows, or
+    GetProcAddress whose result goes to something that is no local of this routine. }
   function KeepsEntryPoint(const ACall: TTSNode; const ACallName: string): Boolean;
+  const
+    LIBRARY_READERS = '^(getmodulefilename|loadstring|loadicon|loadcursor|loadbitmap|loadimage|loadmenu|loadaccelerators|loadresource|' +
+      'findresource|findresourceex|sizeofresource|freeresource|enumresource(names|types|languages)|formatmessage)[aw]?$';
   begin
-    if not StartsText('getprocaddress', ACallName) then Exit(not MatchText(ACallName, ['getmodulefilename', 'getmodulefilenamew']));
+    if not StartsText('getprocaddress', ACallName) then Exit(not TRegEx.IsMatch(ACallName, LIBRARY_READERS, [roIgnoreCase]));
     var LUp: TTSNode:= ACall.Parent;
     while (not LUp.IsNull) and not MatchStr(LUp.NodeType, ['assignment', 'statement', 'block']) do LUp:= LUp.Parent;
     Result:= (not LUp.IsNull) and (LUp.NodeType = 'assignment')
@@ -2040,8 +2043,8 @@ var
           if IsReleaseCall(Nm, AAlloc, CallArgs(P)) then Exit(True);
           { 2.9: a library whose entry points outlive the routine stays loaded on purpose }
           if (AAlloc.Release = 'FreeLibrary') and KeepsEntryPoint(P, Nm) then Exit(True);
-          { 2.9: the region a device context is clipped to belongs to the system }
-          if Nm = 'getdcex' then Exit(True);
+          { 2.9: the region a device context is clipped to belongs to the system; the flag often stands in a variable, set further up }
+          if (Nm = 'getdcex') and TRegEx.IsMatch(NodeStr(ADef), '\bDCX_(INTERSECT|EXCLUDE)RGN\b', [roIgnoreCase]) then Exit(True);
           { 2.8: inherited Create(Handle) and Registry.ChangeKey(Key, ..) keep it }
           if (Nm = 'changekey') or ((StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited'))
             and not StartsText('indexof', Nm.Substring(Nm.LastIndexOf(' ') + 1))) then Exit(True);

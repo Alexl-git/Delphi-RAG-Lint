@@ -89,7 +89,6 @@ implementation
 
 uses
   System.SysUtils
-  , DRagLint.Query.Implementors
   ;
 
 const
@@ -107,9 +106,15 @@ begin
   Result.AddPair('character', TJSONNumber.Create(0));
 end;
 
-function Title(ACount: Integer): string;
+{ `0 callers, 3 possible, 1 form event`, in the words of the RAD Studio note }
+function Title(AEntry: TJSONObject): string;
 begin
-  Result:= ACount.ToString + (if ACount = 1 then ' caller' else ' callers');
+  var Count: Integer:= AEntry.GetValue<Integer>('count');
+  Result:= Count.ToString + (if Count = 1 then ' caller' else ' callers');
+  var Possible: Integer:= AEntry.GetValue<Integer>('possible', 0);
+  if Possible > 0 then Result:= Result + Format(', %d possible', [Possible]);
+  var Events: Integer:= AEntry.GetValue<Integer>('events', 0);
+  if Events > 0 then Result:= Result + (if Events = 1 then ', 1 form event' else Format(', %d form events', [Events]));
 end;
 
 function ImplTitle(ACount: Integer): string;
@@ -117,7 +122,7 @@ begin
   Result:= ACount.ToString + (if ACount = 1 then ' implementor' else ' implementors');
 end;
 
-function BuildLens(const AUri: string; ALine0, ACount: Integer; AImplementors: Boolean = False; const ATitle: string = ''): TJSONObject;
+function BuildLens(const AUri: string; ALine0: Integer; const ATitle, ACommand: string): TJSONObject;
 begin
   Result:= TJSONObject.Create;
   try
@@ -127,8 +132,8 @@ begin
     Rng.AddPair('end'  , Position(ALine0));
     var Cmd: TJSONObject:= TJSONObject.Create;
     Result.AddPair('command', Cmd);
-    Cmd.AddPair('title'  , if ATitle <> '' then ATitle else if AImplementors then ImplTitle(ACount) else Title(ACount));
-    Cmd.AddPair('command', if ATitle <> '' then EXC_COMMAND else if AImplementors then IMPL_COMMAND else CODELENS_COMMAND);
+    Cmd.AddPair('title'  , ATitle);
+    Cmd.AddPair('command', ACommand);
     var Args: TJSONArray:= TJSONArray.Create;
     Cmd.AddPair('arguments', Args);
     Args.Add(AUri);
@@ -170,21 +175,21 @@ begin
       var Counts: TJSONArray:= ACtx.CallerCounts(Path);
       try
         for var E: TJSONValue in Counts do
-          Res.AddElement(BuildLens(Uri, (E as TJSONObject).GetValue<Integer>('line'), (E as TJSONObject).GetValue<Integer>('count')));
+          Res.AddElement(BuildLens(Uri, (E as TJSONObject).GetValue<Integer>('line'), Title(E as TJSONObject), CODELENS_COMMAND));
       finally
         Counts.Free;
       end;
-      var Impls: TJSONArray:= ImplementorCountsForFile(ACtx.Stores, Path);
+      var Impls: TJSONArray:= ACtx.ImplementorCounts(Path);
       try
         for var E: TJSONValue in Impls do
-          Res.AddElement(BuildLens(Uri, (E as TJSONObject).GetValue<Integer>('line'), (E as TJSONObject).GetValue<Integer>('count'), True));
+          Res.AddElement(BuildLens(Uri, (E as TJSONObject).GetValue<Integer>('line'), ImplTitle((E as TJSONObject).GetValue<Integer>('count')), IMPL_COMMAND));
       finally
         Impls.Free;
       end;
       var Excs: TJSONArray:= ACtx.ExceptionLenses(Path); { D1 (wave 148): 'raises N types, handles M types' }
       try
         for var E: TJSONValue in Excs do
-          Res.AddElement(BuildLens(Uri, (E as TJSONObject).GetValue<Integer>('line'), 0, False, (E as TJSONObject).GetValue<string>('title')));
+          Res.AddElement(BuildLens(Uri, (E as TJSONObject).GetValue<Integer>('line'), (E as TJSONObject).GetValue<string>('title'), EXC_COMMAND));
       finally
         Excs.Free;
       end;

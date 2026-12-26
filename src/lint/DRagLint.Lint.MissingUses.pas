@@ -285,6 +285,8 @@ type
     Candidates    : TArray<string>;
     HasClassMember: Boolean;
     HasAnyMember  : Boolean;
+    NestedIn      : TArray<string>; { classes that hold a type of this name }
+    AnyGeneric    : Boolean;        { a candidate takes type parameters }
   end;
 
   TOccurrence = record
@@ -398,6 +400,12 @@ function NameAt(const ALines: TArray<string>; ALine, ACol: Integer; const AName:
 begin
   Result:= InRange(ALine, 1, Length(ALines)) and (ACol >= 1) and
     SameText(Copy(ALines[ALine - 1], ACol, Length(AName)), AName);
+end;
+
+{ True when type arguments stand at (ALine, ACol), directly behind a name: Integer, string between angle brackets. }
+function TakesTypeArguments(const ALines: TArray<string>; ALine, ACol: Integer): Boolean;
+begin
+  Result:= InRange(ALine, 1, Length(ALines)) and TRegEx.IsMatch(Copy(ALines[ALine - 1], ACol, MaxInt), '^<\s*[A-Za-z_][\w., <]*>');
 end;
 
 { True when the first non-blank character before (ALine, ACol) -- across line
@@ -641,14 +649,15 @@ var
           Continue;
         end;
         var U: string:= DeclaringUnit(Si, S);
-        { 2.9: a type inside a class is known by its bare name in every descendant }
-        if (U = '') and (ParentOf(Si, S.ParentId).Kind = skClass) then Result.HasClassMember:= True;
+        { 2.9: a type inside a class is known by its bare name in that class and its descendants, nowhere else }
+        if (U = '') and (ParentOf(Si, S.ParentId).Kind = skClass) then Result.NestedIn:= Result.NestedIn + [ParentOf(Si, S.ParentId).Name];
         if U = '' then Continue;
         if IsUsed(U) then
         begin
           Result.InScope:= True;
           Continue;
         end;
+        if S.GenericParams <> '' then Result.AnyGeneric:= True;
         if not MatchText(U, Result.Candidates) then Result.Candidates:= Result.Candidates + [U];
       end;
     Result.Candidates:= PlatformFiltered(Result.Candidates, Used);
@@ -688,6 +697,44 @@ var
       end;
       Cur:= P;
     end;
+  end;
+
+  { True when the class of AMethod, a class around it or an ancestor of one of them is named in AOwners. In the
+    index of the file they are followed by id; the chain ends where the library begins, and goes on there by name. }
+  function InheritsFromAny(const AMethod: TSymbol; const AOwners: TArray<string>): Boolean;
+  const
+    MAX_CLASSES = 200;
+  var
+    Names: TArray<string>;
+
+    procedure AddAncestors(const AStore: ISymbolStore; AClassId: Int64);
+    begin
+      for var A: TTypeAncestor in AStore.GetTransitiveAncestors(AClassId) do
+      begin
+        var Bare: string:= Copy(A.Name, LastDelimiter('.', A.Name) + 1, MaxInt);
+        if not MatchText(Bare, Names) then Names:= Names + [Bare];
+      end;
+    end;
+
+  begin
+    Names:= nil;
+    var Up: TSymbol:= if AMethod.ParentId > 0 then AFileStore.GetSymbolById(AMethod.ParentId) else Default(TSymbol);
+    while (Up.Id > 0) and IsTypeKind(Up.Kind) do
+    begin
+      Names:= Names + [Up.Name];
+      AddAncestors(AFileStore, Up.Id);
+      Up:= if Up.ParentId > 0 then AFileStore.GetSymbolById(Up.ParentId) else Default(TSymbol);
+    end;
+    var I: Integer:= 0;
+    while (I < Length(Names)) and (I < MAX_CLASSES) do
+    begin
+      if MatchText(Names[I], AOwners) then Exit(True);
+      for var St: ISymbolStore in Stores do
+        if St <> AFileStore then
+          for var S: TSymbol in St.FindSymbolsByNameOfKinds(Names[I], [skClass]) do AddAncestors(St, S.Id);
+      Inc(I);
+    end;
+    Result:= False;
   end;
 
   function RoutineHasWith(const ARoutine: TSymbol): Boolean;
@@ -854,6 +901,7 @@ begin
       if AfterDot(Lines, R.StartLine, R.StartCol) then Continue; { a member whose receiver the index did not record }
       var Info: TNameInfo:= InfoOf(N);
       if Info.InScope or (Length(Info.Candidates) = 0) then Continue;
+      if not Info.AnyGeneric and TakesTypeArguments(Lines, R.StartLine, R.StartCol + Length(N)) then Continue; { TAction<T> is not the TAction of Vcl.ActnList }
       { An unindexed used unit -- or no System at all, i.e. no platform library --
         could declare any name: judging scope without it is guessing. Asked
         once, and only when a candidate appears (most files never get here). }
@@ -864,11 +912,11 @@ begin
           if not KnownUnit(E) then GuardState:= 2;
       end;
       if GuardState = 2 then Exit;
-      if Info.HasAnyMember or Info.HasClassMember then
+      if Info.HasAnyMember or Info.HasClassMember or (Info.NestedIn <> nil) then
       begin
         var IsMethod: Boolean;
         var Outer: TSymbol:= OuterRoutine(R.EnclosingSymbolId, IsMethod);
-        if IsMethod and Info.HasClassMember then Continue;
+        if IsMethod and (Info.HasClassMember or ((Info.NestedIn <> nil) and InheritsFromAny(Outer, Info.NestedIn))) then Continue;
         if Info.HasAnyMember and RoutineHasWith(Outer) then Continue;
       end;
       var O: TOccurrence;

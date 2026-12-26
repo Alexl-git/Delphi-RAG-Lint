@@ -178,7 +178,8 @@ begin
   FRec.Check('Step2SecondApplyIdentical', TD2.Md5(Tgt) = Md5Step1, 'c1=' + Md5Step1 + ' c2=' + TD2.Md5(Tgt));
   FRec.Check('Step2SummarySurvived', T5S2.SummaryOf(BlockByName(Db, Tgt, 'Drifting', FWork)) = 'Original prose, first version.');
 
-  PutAscii(Tgt, TRegEx.Replace(TFile.ReadAllText(Tgt), '(?m)^// Original prose, first version\.\r?$', '// Original prose, SECOND version.'));
+  { this edit keeps the CR of the line: since 2.9 a line that document does not write keeps its end, so a bare LF made here would stay }
+  PutAscii(Tgt, TRegEx.Replace(TFile.ReadAllText(Tgt), '(?m)^// Original prose, first version\.(?=\r?$)', '// Original prose, SECOND version.'));
   TFX.Index(Src, Db, FWork);
   var Drift3: string:= Drift(Db, 'harvest_drift.Drifting', FWork);
   FRec.Check('Step3DriftReported', Drift3.Contains(KIND_HARVEST), Drift3);
