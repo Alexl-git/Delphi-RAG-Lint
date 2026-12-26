@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "903d3ef20f5736e1b3a8caa5abf0fd9931f0e35101a9b92bf28ccd43786c4d29",
+    "hash": "af24eb8702ed4f4969bfaabedb814752566739c6872b6b12df65b1b8e4353d27",
     "version": "2.7.0"
   },
   "features/autofix-wave.md": {
@@ -324,7 +324,7 @@
     "version": "2.5.0"
   },
   "features/data-shape-rules.md": {
-    "hash": "77e1a17dc370f55d62ec55f50c6e4e7e7ee3d54daedfdc76e6b2859a556b533f",
+    "hash": "aabff4c607a015aa09be2a56d9fe0457552eb65f7b3793e6ed5ad56abc6af159",
     "version": "2.7.0"
   },
   "features/datamodule-form-global.md": {
@@ -820,8 +820,8 @@
     "version": "2.6.0"
   },
   "features/lint-rules-165.md": {
-    "hash": "03ee0a1dcbdf3abcac717d8466576ba8ea2e47cfccd064626a577a5c4ee30e44",
-    "version": "2.6.0"
+    "hash": "107eb52dcc2af06cc7cb9613e9dd0a8747444d867a9d4a05481cf61bf47f6f76",
+    "version": "2.7.0"
   },
   "features/lint-rules-166.md": {
     "hash": "f0393ab8250a6262f9a77c567001551b0b3ee85808d894dd1dd34817e321061f",

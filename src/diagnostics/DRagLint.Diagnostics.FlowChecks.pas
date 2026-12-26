@@ -5999,6 +5999,83 @@ begin
   Result := (Trim(ATypeText) = '') or IsInterfaceType(ATypeText, AStore, AFileId);
 end;
 
+{ 2.9 W3-2: True when AAsg empties a variable whose memory the compiler manages: that store gives the value back, it is not a value
+  nobody reads.
+    X := nil          an interface whose type is not indexed (the name starts with I), an anonymous method, a dynamic array
+    V := Unassigned   a Variant (it lets go of the COM object)
+    S := '', A := []  a string or a dynamic array that can hold something at this place and is not filled by the next statement
+  A string is empty at the start of the routine: '' written into it there gives nothing back and stays a finding. }
+function ReleasesManagedValue(const AAsg: TTSNode; const AName, ATypeText: string; const ASrc: TBytes;  // dl:ok too-many-exit-points@6c7e -- one exit per kind of empty value and type; joined they would read worse
+  const AStore, ALibStore: ISymbolStore; AFileId: Int64): Boolean;
+const
+  STRING_TYPES : array[0..5] of string = ('string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string');
+  CLOSURE_TYPES: array[0..2] of string = ('tproc', 'tfunc', 'tpredicate');
+  CLOSURE_WORDS = 'reference to';
+  LOOPS        : array[0..3] of string = ('for', 'foreach', 'while', 'repeat');
+
+  { AName is written at a place before ALimit, the store itself apart. }
+  function NamedBefore(const ANode: TTSNode; ALimit: Cardinal): Boolean;
+  begin
+    if ANode.StartByte >= ALimit then Exit(False);
+    if ANode.NodeType = 'identifier' then
+      Exit(((ANode.StartByte < AAsg.StartByte) or (ANode.StartByte >= AAsg.EndByte)) and SameText(NodeStr(ANode, ASrc), Trim(AName)));
+    Result:= False;
+    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+      if NamedBefore(ANode.NamedChild(I), ALimit) then Exit(True);
+  end;
+
+  { The variable was used before the store, or is used in a loop around it, and the next statement does not touch it. }
+  function CanHoldValue: Boolean;
+  begin
+    var Limit: Cardinal:= AAsg.StartByte;
+    var Up: TTSNode:= AAsg.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'defProc') and (Up.NodeType <> 'lambda') do
+    begin
+      if MatchStr(Up.NodeType, LOOPS) then Limit:= Up.EndByte;
+      Up:= Up.Parent;
+    end;
+    if Up.IsNull then Exit(False);
+    var Body: TTSNode:= Up.ChildByField('body');
+    Result:= (not Body.IsNull) and NamedBefore(Body, Limit);
+    { S := ''; if A then S := B else S := C: the next statement gives it a new value, so nothing is saved }
+    var Next: TTSNode:= AAsg.NextNamedSibling;
+    while (not Next.IsNull) and (Next.NodeType = 'comment') do Next:= Next.NextNamedSibling;
+    if not Next.IsNull then Result:= Result and not ContainsWholeIdent(LowerCase(NodeStr(Next, ASrc)), LowerCase(Trim(AName)));
+  end;
+
+  { Every declaration of ALeaf that the file can see is an interface or a "reference to" type. }
+  function DeclaredCounted(const ADecls: TArray<TSymbol>): Boolean;
+  begin
+    Result:= Length(ADecls) > 0;
+    for var S: TSymbol in ADecls do
+      Result:= Result and ((S.Kind = skInterface) or Trim(S.Signature).StartsWith(CLOSURE_WORDS, True));
+  end;
+
+begin
+  Result:= False;
+  var Rhs: TTSNode:= AAsg.ChildByField('rhs');
+  if Rhs.IsNull then Exit;
+  var Value: string:= LowerCase(NodeStr(Rhs, ASrc)).Replace(' ', '');
+  if not MatchStr(Value, ['nil', '''''', '[]', 'unassigned', 'system.variants.unassigned', 'variants.unassigned']) then Exit;
+  if Trim(ATypeText) = '' then Exit; { var X := ''; the declaration is the store, and a nil is judged above }
+  var TypeName: string:= Trim(ATypeText).Split(['<'])[0];
+  var Leaf: string:= Trim(Copy(TypeName, LastDelimiter('.', TypeName) + 1, MaxInt));
+  if Value.EndsWith('unassigned') then Exit(MatchText(Leaf, ['Variant', 'OleVariant']));
+  if Value = '[]' then Exit(CanHoldValue and StartsAsEmptyArray(ATypeText, AStore, ALibStore, AFileId));
+  if Value <> 'nil' then
+    Exit(CanHoldValue and (MatchText(Leaf, STRING_TYPES) or
+      ((AStore <> nil) and (not SameText(Leaf, 'ShortString')) and (AStore.ResolveTypeCategory(ATypeText, AFileId) = tcString))));
+  if MatchText(Leaf, CLOSURE_TYPES) then Exit(True);
+  if AStore <> nil then
+  begin
+    var Own: TArray<TSymbol>:= AStore.FindSymbolsByNameAnyCase(Leaf);
+    if Length(Own) > 0 then Exit(DeclaredCounted(Own));
+  end;
+  var Shipped: TArray<TSymbol>:= LibraryDeclarations(ALibStore, AStore, AFileId, Leaf);
+  if Length(Shipped) > 0 then Exit(DeclaredCounted(Shipped));
+  Result:= (Length(Leaf) > 1) and (Leaf[1] = 'I'); { nil fits no integer: a name with I is an interface }
+end;
+
 { 2.8 PREC28-B: `except Release := True; raise; end; finally if Release then ..`: the raise runs through the finally of
   the try around it, a way the flow graph does not have. Only a store with a raise right behind it. }
 function ReadByOuterFinally(const AAsg: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
@@ -7740,7 +7817,8 @@ var
             IsDead:= IsDead and (not LiveNow[Store]) and (not Vars.Get(Store).Captured);
             if IsDead and (not IntInArray(Integer(Item.Node.StartByte), ObrReported))
                and (not StoreHasEffectLivenessCannotSee(Item.Node, Vars.Get(Store).Name,
-                          Vars.Get(Store).TypeText, PF.Src, AStore, AFileId)) then
+                          Vars.Get(Store).TypeText, PF.Src, AStore, AFileId))
+               and not ReleasesManagedValue(Item.Node, Vars.Get(Store).Name, Vars.Get(Store).TypeText, PF.Src, AStore, ALibStore, AFileId) then
             begin
               ObrReported:= ObrReported + [Integer(Item.Node.StartByte)];
               Emit('dead-store-before-out-arg', 'warning',
@@ -8285,7 +8363,8 @@ var
                               Vars.Get(Tgt).TypeText, PF.Src, AStore, AFileId))
                    { 2.8 PREC28-B: Bits := nil on a dynamic array gives its memory back }
                    and not ((It.Node.ChildByField('rhs').NodeType = 'kNil')
-                            and StartsAsEmptyArray(Vars.Get(Tgt).TypeText, AStore, ALibStore, AFileId)) then
+                            and StartsAsEmptyArray(Vars.Get(Tgt).TypeText, AStore, ALibStore, AFileId))
+                   and not ReleasesManagedValue(It.Node, Vars.Get(Tgt).Name, Vars.Get(Tgt).TypeText, PF.Src, AStore, ALibStore, AFileId) then
                 begin
                   ROW := Integer(It.Node.StartPoint.Row) + 1;
                   COL := Integer(It.Node.StartPoint.Column) + 1;

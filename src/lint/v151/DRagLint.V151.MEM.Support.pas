@@ -716,6 +716,10 @@ const
     'add', 'insert', 'push', 'enqueue', 'put', 'store', 'register', 'attach', 'assign', 'set',
     'own', 'take', 'post', 'send', 'append', 'create', 'init');
 
+  { routines of Windows that use a handle and leave it open }
+  HANDLE_READERS: array[0..10] of string = ('setevent', 'resetevent', 'pulseevent', 'waitforsingleobject', 'waitforsingleobjectex',
+    'waitformultipleobjects', 'readfile', 'writefile', 'getexitcodeprocess', 'getexitcodethread', 'findnext');
+
   RELEASE_WORDS: array[0..5] of string = ('free', 'dispose', 'release', 'close', 'destroy', 'delete');
 
 { TMemRun: plumbing }
@@ -1860,6 +1864,14 @@ var
         and not TRegEx.IsMatch(S.Signature, ':\s*(\w*Int\w*|Integer|Cardinal|Boolean|Byte|Word|(\w*)string|Double|Extended|Single|Char)\s*;?\s*$', [roIgnoreCase]) then Exit(True);  // dl:ok regex-created-in-loop@9fc6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
   end;
 
+  { 2.9: ANode stands in an anonymous method, which may run and close the handle after this routine has ended. }
+  function InClosure(const ANode: TTSNode): Boolean;
+  begin
+    var LUp: TTSNode:= ANode.Parent;
+    while (not LUp.IsNull) and not MatchStr(LUp.NodeType, ['lambda', 'defProc']) do LUp:= LUp.Parent;
+    Result:= (not LUp.IsNull) and (LUp.NodeType = 'lambda');
+  end;
+
   { True when the occurrence O of the variable releases it or hands it on. }
   function ReleasedOrEscapes(const O: TTSNode; const AAlloc: TAlloc): Boolean;  // dl:ok too-many-exit-points@e3f3 -- REVIEWED 2026-11-14 v151 MEM: escape walker; each exit is one way the allocation is released or escapes, guard clauses read better than a flag
   var
@@ -1894,7 +1906,7 @@ var
             if StartsStr(Pre, Nm) then Exit(True);
           { a cast passes the value on to its own parent; any other call only reads it }
           if not IsCastCall(P) then
-            Exit(WrapsIntoResult(P, Nm));
+            Exit(WrapsIntoResult(P, Nm) or (InClosure(P) and not MatchStr(Nm, HANDLE_READERS)));
         end;
       end;
       if P.NodeType = 'assignment' then

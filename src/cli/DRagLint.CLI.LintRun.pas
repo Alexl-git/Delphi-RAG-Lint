@@ -6316,6 +6316,7 @@ begin
         var FileCtx: TV151FileCtx:= TV151FileCtx.Make(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore, LintSubRule(GateRule, TV151Dispatch.RuleIds));
         if (FlowStore <> nil) or (AArgs.ProjectPath <> '') then
           FileCtx.ProgramHasConsole:= ProgramConsoleProbe(FlowStore, FlowDb, AArgs.ProjectPath);
+        FileCtx.FixAsked:= AArgs.FixRule;
         FileCtx.Keep:= GateKept; { 2.6 KNOWN26: as in lint-all; without it the lanes ran every rule and --disable only hid the findings }
         for F in TV151Dispatch.CheckFile(FileCtx) do
           if (NarrowRule = '') or SameText(NarrowRule, F.RuleId) then Findings:= Findings + [F];

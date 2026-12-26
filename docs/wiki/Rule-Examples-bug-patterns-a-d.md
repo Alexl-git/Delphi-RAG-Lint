@@ -473,7 +473,7 @@ end;
 
 ## bare-except
 
-Bare except (no 'on E: ... do') catches every exception, even EOutOfMemory -- catch a specific exception class.
+Bare except (no 'on E: ... do'), or an else behind the handlers, catches every exception, even EOutOfMemory -- catch a specific exception class.
 
 An except without a type also catches the access violation you would want to know about. Name the error you expect and let all others through.
 

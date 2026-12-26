@@ -90,6 +90,20 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `used-before-assignment` is ON again. It reports only what is proved: nothing before the read can have set the variable. The first pass of a loop counts (`Sum := Sum + X` without a start value), an untyped `const` argument is a read, and `Write`, `Str`, `Val`, `Inc` and the other compiler routines are known by the position of the argument.
 - `object-leak` is ON again. It reports an object that is never freed, stored, returned or handed over, and an object that an `Exit` or a `raise` loses. The source of the class is read for it: a class that frees itself or hands itself to an owner is no leak.
 - New OFF rules `maybe-used-before-assignment` and `maybe-object-leak` report what is possible but not proved. A `dl:ok` marker or a configuration entry for one of the two older ids does not cover the new `maybe-` ids.
+- `overwrite-before-read`: an empty value given to a managed variable is a release, not a dead store (`X := nil` for an interface the index does not know, an anonymous method or an array; `V := Unassigned`; `S := ''` and `A := []` where the variable can hold something and the next statement does not fill it).
+- `overflow-before-widening` sees a product assigned to `Result`.
+- `memory-op-count-exceeds-buffer` reports a `Move` with a too large count whatever it reads from.
+- `double-free` reports an object freed in an `except` part that raises again when the `finally` around it frees the object too.
+- `field-free-without-nil` no longer excuses a public method because the destructor calls it.
+- `sql-update-delete-without-where` and `sql-select-star` read SQL text in a declared `TStrings` / `TStringList`.
+- `contradictory-condition` is silent behind a block a `goto` can enter.
+- `nil-comparison` is silent for an element of a nested array.
+- `handle-leak` is silent when an anonymous method hands the handle to a routine.
+- `nil-check-after-dereference` is silent when a call with a `var` / `out` parameter stands between the use and the test.
+- A plain `Exit;` at the end of a routine is reported by `redundant-continue-exit` only; `needless-exit` takes it when that rule is off or its own fix is asked for.
+- `needless-exit` has an example of its own (`Exit(Result)`).
+- `bare-except` also reports an `else` behind the handlers that swallows the exception; `empty-except` an `else` without a statement.
+- `writeln-in-source` (off) finds every spelling of the name.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

@@ -605,6 +605,7 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.LocalOutParam.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.LocalHides.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.LocalOwnUnit.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.OtherShapes.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ProofRules.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ProofTree.pas"/>

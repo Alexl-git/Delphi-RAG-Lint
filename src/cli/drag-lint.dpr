@@ -1184,6 +1184,7 @@ uses
   DRagLint.V290.LocalOutParam in '..\lint\v290\DRagLint.V290.LocalOutParam.pas',
   DRagLint.V290.LocalHides in '..\lint\v290\DRagLint.V290.LocalHides.pas',
   DRagLint.V290.LocalOwnUnit in '..\lint\v290\DRagLint.V290.LocalOwnUnit.pas',
+  DRagLint.V290.OtherShapes in '..\lint\v290\DRagLint.V290.OtherShapes.pas',
   DRagLint.Core.TextBlocks in '..\core\DRagLint.Core.TextBlocks.pas',
   DRagLint.Diagnostics.TestUnits in '..\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
   DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas',

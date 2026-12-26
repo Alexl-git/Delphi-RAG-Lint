@@ -33,6 +33,7 @@ Since 2.7 the rule also reports:
 * an `and` chain over enumeration values, Booleans and strings: `(K = kRed) and (K = kBlue)`, `B and not B`;
 * a test an earlier one has already decided: the second test in `if X > 5 then .. else if X > 10 then ..` is always False,
   the inner one in `if X = 1 then if X = 2 then ..` too, and so is a repeated `if B then .. if not B` inside its own branch.
+  Behind a loop, a branch or a `try` that holds a `label` nothing counts as decided (2.9): a `goto` may have entered it.
 
 The earlier test counts only while nothing can have changed the variable: an assignment, a `var` / `out` argument, a loop
 around it, a label, or, for a field or a unit variable, any call in between ends it. A last `else if` that is always True and
