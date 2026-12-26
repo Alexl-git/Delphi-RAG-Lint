@@ -9,6 +9,8 @@ implementation
 
 uses
   DLT.V290Tails292.Since,
-  DLT.V290Tails292.Ansi;
+  DLT.V290Tails292.Ansi,
+  DLT.V290Tails292.History,
+  DLT.V290Tails292.Tools;
 
 end.

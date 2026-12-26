@@ -67,5 +67,5 @@ A file that changed after it was indexed has no history until the project is ind
 |---|---|
 | 0 | answered |
 | 1 | no routine with a history: no repository, no tracked file, or the files are newer than the index; stderr says which |
-| 2 | usage, or the index cannot be read |
+| 2 | usage, the index cannot be read, or a git / hg call failed (stderr says why; nothing is answered) |
 | 3 | unknown flag |

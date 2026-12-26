@@ -84,8 +84,10 @@ type
     FNames: TAuthorNames;
     FProblems: TArray<string>;
     FKinds: set of TVcsKind;
+    FToolFailure: string;
     FDirty: Boolean;
     procedure AddProblem(const pText: string);
+    procedure AddToolFailure(const pText: string);
     procedure Clear;
     function ReadLine(const pLine: string): Boolean;
     procedure Load;
@@ -120,6 +122,8 @@ type
     property Tools: string read GetTools;
     /// <summary>What Refresh could not read or write; each reason once.</summary>
     property Problems: TArray<string> read FProblems;
+    /// <summary>The first reason a git or hg call of Refresh failed; '' when none did. It is one of Problems too.</summary>
+    property ToolFailure: string read FToolFailure;
   end;
 
 /// <summary>The file that keeps the history beside an index.</summary>
@@ -207,6 +211,12 @@ begin
   for var Kind in FKinds do
     Kinds:= Kinds + [VcsKindName(Kind)];
   Result:= string.Join(', ', Kinds);
+end;
+
+procedure TRoutineHistoryStore.AddToolFailure(const pText: string);
+begin
+  if FToolFailure = '' then FToolFailure:= pText;
+  AddProblem(pText);
 end;
 
 procedure TRoutineHistoryStore.AddProblem(const pText: string);
@@ -333,7 +343,7 @@ begin
   Inc(pStarts);
   if not ResolveRevision(pCopy, if pCopy.Kind = vkGit then 'HEAD' else '.', Now.Head, Refusal) then
   begin
-    AddProblem(Refusal);
+    AddToolFailure(Refusal);
     Exit(NO_ROOT);
   end;
   for var I:= 0 to FRoots.Count - 1 do
@@ -390,7 +400,7 @@ begin
         Result:= AddCommit(pCommit, Map);
       end, pCounts.Starts, Refusal);
     if Refusal <> '' then
-      AddProblem(Refusal);
+      AddToolFailure(Refusal);
     for var I:= 0 to High(Answers) do
     begin
       if not Answers[I].Known then
@@ -489,7 +499,7 @@ begin
         var Refusal: string;
         Inc(Result.Starts);
         if not ReadTrackedFiles(Work.Copy, Work.Tracked, Refusal) then
-          AddProblem(Refusal);
+          AddToolFailure(Refusal);
       end;
       var Spelled: string;
       if not Work.Tracked.TryGetValue(Key, Spelled) then

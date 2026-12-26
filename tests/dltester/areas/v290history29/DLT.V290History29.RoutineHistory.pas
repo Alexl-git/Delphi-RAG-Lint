@@ -297,7 +297,7 @@ begin
   var Db:= FFx.P('b.sqlite');
   FFx.Index(Dir, Db);
   RunTool(Dir, 'git', ['config', 'blame.ignoreRevsFile', 'pass-over']);
-  Ask(Db, 1, []);
+  Ask(Db, 2, []); // a failing git is no answer
   Assert.Contains(FSaid, 'pass-over', 'git says what is wrong with the setting');
   FFx.Put('b\pass-over', RunTool(Dir, 'git', ['log', '--no-mailmap', '--format=%H', '--author=bsouth']) + #10);
   Assert.AreEqual('2024-03-01|Ben South|2|2|0', Routine(Db, 'UWork.Beta'));
