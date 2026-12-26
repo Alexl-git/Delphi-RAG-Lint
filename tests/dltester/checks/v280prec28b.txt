@@ -4,13 +4,11 @@ TDLTV280Prec28BDefaultsTest.ControlStaysOn
 TDLTV280Prec28BDefaultsTest.ListSaysOffAndWhy
 @TDLTV280Prec28BDefaultsTest.SilentUntilAsked
 	.method-pascalcase
-	.object-leak
 	.out-param-not-set
 	.outputdebugstring
 	.param-name-prefix
 	.pchar-arithmetic
 	.unsafe-string-api
-	.used-before-assignment
 TDLTV280Prec28BStoredFlowTest.ControlParameterIsOrigin
 TDLTV280Prec28BStoredFlowTest.OverlayHasNoRowWithoutOrigin
 TDLTV280Prec28BStoredFlowTest.OverlayKeepsTheFieldAsOrigin

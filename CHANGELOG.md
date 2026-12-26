@@ -106,6 +106,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `writeln-in-source` (off) finds every spelling of the name.
 - `handle-leak`: `SetEvent(H)` uses the handle and does not take it over.
 - `reraise-loses-stack` finds `raise E` below an `if` of the handler.
+- `object-leak`: a generic type is not taken for a class of the same name without type parameters, and a class of a unit that the file does not use proves nothing.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

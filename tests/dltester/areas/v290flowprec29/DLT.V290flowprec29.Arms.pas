@@ -31,6 +31,8 @@ type
     [TestCase('Write, Str, Val, Inc and their like by position', 'used-before-assignment,flowprec29_uba,uIntrinsics.pas,8,0')]
     [TestCase('no path assigns, or it may have been set elsewhere', 'used-before-assignment,flowprec29_uba,uProved.pas,11,16')]
     [TestCase('nothing takes the object, or something might', 'object-leak,flowprec29_leak,uProvedLeak.pas,9,19')]
+    [TestCase('a generic type is not the class of the same name without parameters', 'object-leak,flowprec29_twin,uUsesTwins.pas,2,1')]
+    [TestCase('a class of a unit that is not used', 'object-leak,flowprec29_twin,uNoTwins.pas,0,1')]
     procedure ArmsMatchMarks(const pRule, pFolder, pFile: string; pHits, pMaybes: Integer);
     /// <summary>With nothing switched on, the proved arm reports and the uncertain one does not.</summary>
     /// <param name="pRule">Id of the proved arm.</param>
