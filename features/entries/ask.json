@@ -105,7 +105,7 @@
         },
         {
           "name": "--no-names",
-          "summary": "knowledge-map: letters (A1, A2, ...) instead of the names of people."
+          "summary": "knowledge-map: letters (A1, A2, ...) instead of the names of people, and no full path."
         },
         {
           "name": "--html",

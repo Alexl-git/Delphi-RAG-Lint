@@ -47,7 +47,7 @@ type
   TKnowledgeUnit = record
     /// <summary>Unit name.</summary>
     Name: string;
-    /// <summary>Path below the project root with '/' separators.</summary>
+    /// <summary>Path below the project root with '/' separators. With NoNames never a folder outside the repository: a user folder can hold a name.</summary>
     RelPath: string;
     /// <summary>Full path; not shown in the text, the JSON and the page.</summary>
     Path: string;
@@ -132,6 +132,7 @@ const
   NAMES_SHOWN = 20;
   TLB_TAIL = '_TLB.pas';
   { the reason holds a folder, and a folder can hold the name of a person }
+  HIDDEN_REFUSAL = 'the history of the units cannot be read (no git or hg repository, or an unknown --since); ask without --no-names to see the reason';
   HIDDEN_PROBLEM = 'a part of the history could not be read or is missing; ask without --no-names to see the reason';
 
 { TKnowledgeUnit }
@@ -297,6 +298,18 @@ begin
     if Length(Known) > NAMES_SHOWN then Format(' and %d more', [Length(Known) - NAMES_SHOWN]) else '']);
 end;
 
+{ The path for a report that is passed on: below the common folder of the units when that lies in the repository, else below the folder
+  of the repository, else the file name alone. }
+function PathToPassOn(const pPath, pCommonRoot, pRepository: string): string;
+begin
+  if pRepository = '' then
+    Exit(ExtractFileName(pPath));
+  var Root:= IncludeTrailingPathDelimiter(pRepository);
+  if StartsText(Root, IncludeTrailingPathDelimiter(pCommonRoot)) then
+    Root:= IncludeTrailingPathDelimiter(pCommonRoot);
+  Result:= if StartsText(Root, pPath) then pPath.Substring(Length(Root)).Replace('\', '/') else ExtractFileName(pPath);
+end;
+
 function BuildKnowledge(const pOptions: TKnowledgeOptions): TKnowledgeReport;
 begin
   Result:= Default(TKnowledgeReport);
@@ -325,7 +338,7 @@ begin
   try
     History.Load(pOptions.Since);
     if History.Tools = '' then
-      raise EKnowledge.Create(if Length(History.Problems) > 0 then History.Problems[0] else 'no unit of this index has a source file on disk');
+      raise EKnowledge.Create(if pOptions.NoNames then HIDDEN_REFUSAL else if Length(History.Problems) > 0 then History.Problems[0] else 'no unit of this index has a source file on disk');
     Result.Tools:= History.Tools;
     Result.Commits:= History.Commits;
     Result.LeftOutCommits:= History.LeftOut;
@@ -337,6 +350,8 @@ begin
     for var I:= 0 to High(Result.Units) do
     begin
       FillUnit(Result.Units[I], History, I, Names);
+      if pOptions.NoNames then
+        Result.Units[I].RelPath:= PathToPassOn(Result.Units[I].Path, Model.Root, History.RootOf(I));
       Touched:= Touched or (Result.Units[I].Commits > 0);
     end;
     if not Touched then

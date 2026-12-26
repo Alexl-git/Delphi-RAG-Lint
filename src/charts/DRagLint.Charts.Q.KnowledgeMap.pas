@@ -92,6 +92,12 @@ begin
   TFile.WriteAllBytes(pFile, TEncoding.UTF8.GetBytes(pText));
 end;
 
+{ a message of Graphviz names files; an answer without names holds no folder }
+function ShownError(const pReport: TKnowledgeReport; const pMessage: string): string;
+begin
+  Result:= if pReport.Options.NoNames then 'Graphviz could not draw it; ask without --no-names to see the reason' else pMessage;
+end;
+
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
   Result:= Default(TChartResult);
@@ -108,9 +114,9 @@ begin
     Result.Layout:= DotLayout(pArgs.Dot, ChartText(Report, Shown), pOutDir, BASE_NAME, Msgs);
   except
     on E: EChartsTool do
-      Result.ChartError:= E.Message; { the text is the answer; the chart is an extra }
+      Result.ChartError:= ShownError(Report, E.Message); { the text is the answer; the chart is an extra }
     on E: EChartsDot do
-      Result.ChartError:= E.Message;
+      Result.ChartError:= ShownError(Report, E.Message);
   end;
   Result.LeftCount:= Length(Report.Units);
   Result.RightCount:= Length(Report.SingleOwners);

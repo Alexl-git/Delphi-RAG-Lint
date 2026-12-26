@@ -19,12 +19,13 @@ type
   TDLV290KnowledgeMapTest = class
   private
     FFx: TC4Fx;
-    FDbs: array[0..2] of string;
+    FDbs: array[0..3] of string;
     function Ask(pDb, pExit: Integer; const pMore: array of string): string;
     function Json(pDb: Integer; const pMore: array of string): TJSONObject;
     class function Table(pDoc: TJSONObject): string;
     class function Joined(pDoc: TJSONObject; const pPath: string): string;
     procedure NoNameIn(const pText, pWhere: string);
+    procedure NoPathIn(const pText, pWhere: string);
     procedure MakeProject(const pFolder, pTool: string);
   public
     [SetupFixture] procedure SetupFixture;
@@ -40,9 +41,11 @@ type
     procedure IfLeaves_UnitsWithoutOtherAuthor(pDb: Integer);
     /// <summary>A name the history does not hold is refused with exit 1 and the names it knows; with --no-names without any name.</summary>
     [Test] procedure IfLeaves_UnknownPerson;
-    /// <summary>With --no-names no form of the answer and no file of the bundle holds a name or an address.</summary>
+    /// <summary>With --no-names no form of the answer and no file of the bundle holds a name, an address, a drive letter or a user folder.</summary>
     [Test] [TestCase('git', '0')] [TestCase('hg', '1')]
     procedure NoNames_NothingLeaks(pDb: Integer);
+    /// <summary>Units of two repositories and of none under one folder: with --no-names each path starts in its repository, or is a file name.</summary>
+    [Test] procedure NoNames_PathsStartInTheRepository;
     /// <summary>A letter of an earlier answer can be given to --if-leaves.</summary>
     [Test] procedure NoNames_LetterLeaves;
     /// <summary>The generated unit and the commit over 40 files are left out and counted; the renames are counted.</summary>
@@ -70,6 +73,7 @@ implementation
 uses
   System.Classes,
   System.IOUtils,
+  System.RegularExpressions,
   System.StrUtils,
   System.SysUtils,
   Winapi.Windows,
@@ -79,6 +83,7 @@ const
   TOOL_MS = 120000;
   GIT_DB = 0;
   NO_VCS_DB = 2;
+  ALL_DB = 3;
   BULK_FILES = 45;
   BASE_TOUCHES = 8;
   QUESTION = 'knowledge-map';
@@ -222,6 +227,8 @@ begin
     FDbs[I]:= FFx.P(FOLDERS[I] + '.sqlite');
     FFx.Index(FFx.P(FOLDERS[I]), FDbs[I]);
   end;
+  FDbs[ALL_DB]:= FFx.P('all.sqlite');
+  FFx.Index(ExtractFileDir(FFx.P('g')), FDbs[ALL_DB]);
 end;
 
 procedure TDLV290KnowledgeMapTest.TearDownFixture;
@@ -282,6 +289,33 @@ procedure TDLV290KnowledgeMapTest.NoNameIn(const pText, pWhere: string);
 begin
   for var S in SECRETS do
     Assert.IsFalse(pText.Contains(S), pWhere + ' holds ' + S + ': ' + Copy(pText, 1 + pText.IndexOf(S) - 60, 160));
+end;
+
+{ No drive letter, no user folder, no folder of this test run. The last look-behind and the second slash leave out addresses such as vscode://. }
+procedure TDLV290KnowledgeMapTest.NoPathIn(const pText, pWhere: string);
+begin
+  var Drive:= TRegEx.Match(pText, '(?<![A-Za-z0-9])[A-Za-z]:(\\|/(?!/)|%5C|%2F)', [roIgnoreCase]);
+  Assert.IsFalse(Drive.Success, pWhere + ' holds a drive: ' + Copy(pText, Drive.Index - 80, 200));
+  for var S in ['\Users\', '/Users/', 'v290knowmap29', ExtractFileName(ExcludeTrailingPathDelimiter(GetEnvironmentVariable('USERPROFILE')))] do
+    Assert.IsFalse(ContainsText(pText, S), pWhere + ' holds ' + S + ': ' + Copy(pText, 1 + pText.ToLower.IndexOf(S.ToLower) - 80, 200));
+end;
+
+procedure TDLV290KnowledgeMapTest.NoNames_PathsStartInTheRepository;
+begin
+  var Doc:= Json(ALL_DB, []);
+  try
+    var Seen:= Joined(Doc, 'single_owner');
+    Assert.IsTrue(Seen.Contains('g/UBase.pas') and Seen.Contains('h/UBase.pas'), 'control: ' + Seen);
+  finally
+    Doc.Free;
+  end;
+  Doc:= Json(ALL_DB, ['--no-names']);
+  try
+    for var U in Doc.GetValue<TJSONArray>('units') do
+      Assert.IsFalse(U.GetValue<string>('file').Contains('/'), U.GetValue<string>('file'));
+  finally
+    Doc.Free;
+  end;
 end;
 
 procedure TDLV290KnowledgeMapTest.Table_PeoplePerUnit(pDb: Integer);
@@ -345,14 +379,22 @@ begin
   begin
     { positive control: the same search finds the names without the switch }
     Assert.IsTrue(Ask(pDb, 0, [Form]).Contains('North'), Form);
-    NoNameIn(Ask(pDb, 0, [Form, '--no-names', '--if-leaves', BEN]), Form);
+    var Answer:= Ask(pDb, 0, [Form, '--no-names', '--if-leaves', BEN]);
+    NoNameIn(Answer, Form);
+    NoPathIn(Answer, Form);
   end;
+  Assert.IsTrue(ContainsText(Ask(pDb, 0, ['--plain']), 'INDEX ' + FDbs[pDb]), 'control: the full path is there without the switch');
   var Bundle:= FFx.P('bundle' + IntToStr(pDb));
   Assert.IsTrue(Ask(pDb, 0, ['--no-names', '--if-leaves', BEN, '--out-root', Bundle]).Contains('IF A2 LEAVES: 2 unit(s)'));
   var Files:= TDirectory.GetFiles(Bundle, '*', TSearchOption.soAllDirectories);
   Assert.IsTrue(Length(Files) > 3, 'the bundle has files');
   for var F in Files do
-    NoNameIn(TEncoding.ANSI.GetString(TFile.ReadAllBytes(F)), F);
+  begin
+    var Bytes:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(F));
+    NoNameIn(Bytes, F);
+    if not MatchText(ExtractFileExt(F), ['.png', '.pdf']) then { packed bytes can look like a drive }
+      NoPathIn(Bytes, ExtractFileName(F));
+  end;
 end;
 
 procedure TDLV290KnowledgeMapTest.NoNames_LetterLeaves;
@@ -397,7 +439,12 @@ procedure TDLV290KnowledgeMapTest.Refusal_NoHistory;
 begin
   { the temp folder of the test must not lie in a repository itself }
   for var Form in ['--plain', '--json', '--html'] do
+  begin
     Assert.IsTrue(Ask(NO_VCS_DB, 1, [Form]).Contains('is under no version control'), Form);
+    var Hidden:= Ask(NO_VCS_DB, 1, [Form, '--no-names']);
+    Assert.IsTrue(Hidden.Contains('no git or hg repository'), Form);
+    NoPathIn(Hidden, Form);
+  end;
 end;
 
 procedure TDLV290KnowledgeMapTest.Answer_IsStable;

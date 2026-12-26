@@ -17,7 +17,7 @@ In the IDE: `drag-lint > Reports > Units at risk: few people know them (knowledg
 |---|---|
 | `--since <rev or YYYY-MM-DD>` | where the history starts: a day, or a revision (its later commits). Default: the whole history |
 | `--if-leaves "<person>"` | adds the list of units that nobody but this person has changed. The name is written as in the commits; case does not matter |
-| `--no-names` | A1, A2, ... instead of names, in every form of the answer. The letters follow the list of units and say nothing about the person |
+| `--no-names` | A1, A2, ... instead of names, and no full path, in every form of the answer. The letters follow the list of units and say nothing about the person |
 | `--html` | prints the map as one page, for example `> map.html`. It holds no full path, no link and nothing that is loaded from elsewhere |
 | `--json` | prints one `drag-lint/ask/1` document; its member `report` is the whole map (schema `drag-lint/knowledge-map/1`) |
 | `--cap N` | how many units each list of the text shows (default 20). The page and the JSON hold all |
@@ -75,7 +75,7 @@ So take the list as a start for a talk in the team: who else knows this unit, an
 
 ## Passing it on
 
-Names stay on your computer: they are in the answer you asked for and nowhere else. For anything that leaves the team, use `--no-names` and pass on the page of `--html` or the `--json`. The default text and the page in the bundle folder have full paths of your disk, and a path can hold a name.
+Names stay on your computer: they are in the answer you asked for and nowhere else. For anything that leaves the team, use `--no-names`. Then no form of the answer (text, `--json`, `--html`, the bundle folder) holds a name, an address or a full path, because a user folder can hold a name: a unit is shown with its path inside the project, a file outside the repository with its file name only. The page of `--html` is the easiest to read for others.
 
 ## On the map of the project
 

@@ -25,6 +25,7 @@ type
     FFiles: TArray<string>;
     FCommitsOf: TArray<TList<Integer>>; { file -> positions in FAll }
     FKnown: TArray<Boolean>;
+    FRoots: TArray<string>;
     FAll: TList<TAuthorCommit>;
     FNames: TAuthorNames;
     FProblems: TArray<string>;
@@ -48,6 +49,10 @@ type
     /// <param name="pFile">A position.</param>
     /// <returns>True when CommitsOf is an answer.</returns>
     function Knows(pFile: Integer): Boolean;
+    /// <summary>The folder of the repository a file lies in.</summary>
+    /// <param name="pFile">A position.</param>
+    /// <returns>The full path; '' when the file is in no working copy.</returns>
+    function RootOf(pFile: Integer): string;
     /// <summary>The counted commits of a file, each once.</summary>
     /// <param name="pFile">A position.</param>
     /// <returns>Newest first as the log gives them; empty when no counted commit touched it.</returns>
@@ -108,6 +113,7 @@ begin
   inherited Create;
   FFiles:= pFiles;
   SetLength(FKnown, Length(pFiles));
+  SetLength(FRoots, Length(pFiles));
   SetLength(FCommitsOf, Length(pFiles));
   for var I:= 0 to High(pFiles) do
     FCommitsOf[I]:= TList<Integer>.Create;
@@ -265,8 +271,10 @@ begin
           AddProblem(Refusal);
         ByFolder.Add(Folder.ToLowerInvariant, At);
       end;
-      if At >= 0 then
-        Members[At]:= Members[At] + [I];
+      if At < 0 then
+        Continue;
+      Members[At]:= Members[At] + [I];
+      FRoots[I]:= Copies[At].Root;
     end;
     for var K:= 0 to High(Copies) do
       ReadCopy(Copies[K], Members[K], pSince);
@@ -286,6 +294,11 @@ end;
 function TKnowledgeHistory.Knows(pFile: Integer): Boolean;
 begin
   Result:= FKnown[pFile];
+end;
+
+function TKnowledgeHistory.RootOf(pFile: Integer): string;
+begin
+  Result:= FRoots[pFile];
 end;
 
 function TKnowledgeHistory.CommitsOf(pFile: Integer): TArray<TAuthorCommit>;

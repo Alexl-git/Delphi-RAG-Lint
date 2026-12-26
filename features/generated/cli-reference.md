@@ -107,7 +107,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--since` | `<rev\|YYYY-MM-DD>` |  |  |
 | `--min-support` | `N` |  |  |
 | `--if-leaves` | `<person>` | knowledge-map: also list the units that nobody but this person has changed. |  |
-| `--no-names` |  | knowledge-map: letters (A1, A2, ...) instead of the names of people. |  |
+| `--no-names` |  | knowledge-map: letters (A1, A2, ...) instead of the names of people, and no full path. |  |
 | `--html` |  | knowledge-map: print the map as one page that can be passed on. |  |
 | `--coverage-db` | `<idx>` |  |  |
 | `--out-root` | `<dir>` |  |  |

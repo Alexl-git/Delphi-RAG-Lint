@@ -15,6 +15,7 @@ TDLV290KnowledgeMapTest.NoNames_LetterLeaves
 @TDLV290KnowledgeMapTest.NoNames_NothingLeaks
 	.git
 	.hg
+TDLV290KnowledgeMapTest.NoNames_PathsStartInTheRepository
 TDLV290KnowledgeMapTest.Page_StandsAlone
 TDLV290KnowledgeMapTest.Refusal_NoHistory
 TDLV290KnowledgeMapTest.Since_UnitsWithoutHistory

@@ -422,7 +422,7 @@ begin
   end;
   { thread-map and knowledge-map are questions about the project: without a target they mean all of it }
   var Id: string;
-  if (Trim(pArgs.Target) = '') and NormaliseAskQuestion(pArgs.Question, Id) and MatchStr(Id, [QUESTION_THREAD_MAP, KNOWLEDGE_MAP_ID]) then pArgs.Target:= TARGET_ALL;
+  if NormaliseAskQuestion(pArgs.Question, Id) and ((Id = KNOWLEDGE_MAP_ID) or ((Id = QUESTION_THREAD_MAP) and (Trim(pArgs.Target) = ''))) then pArgs.Target:= TARGET_ALL;
   Result:= True;
 end;
 
@@ -895,7 +895,9 @@ begin
     procedure(const pLine: string)
     begin
       Writeln(ErrOutput, pLine);
-      if pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then Doc.Notes:= Doc.Notes + [pLine.Substring(Length(ASK_VERB_ERR_PREFIX))];
+      if pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then
+        { the only note of a question that takes --no-names is about a stale index and names its folder }
+        Doc.Notes:= Doc.Notes + [if pArgs.NoNames then 'the index is older than some of the sources' else pLine.Substring(Length(ASK_VERB_ERR_PREFIX))];
       { the refusal is the line with the prefix and, when it has more than one, the lines after it }
       if pLine.StartsWith(ASK_VERB_ERR_PREFIX) and not pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then
         Refusal:= [pLine.Substring(Length(ASK_VERB_ERR_PREFIX))]
