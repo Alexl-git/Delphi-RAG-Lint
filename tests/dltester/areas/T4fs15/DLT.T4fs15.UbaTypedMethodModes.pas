@@ -2,7 +2,8 @@ unit DLT.T4fs15.UbaTypedMethodModes;
 
 /// <summary>Twin of run_uba_typed_method_modes.ps1 (lane 145 L-D, survey row 7): used-before-assignment on a METHOD call's argument, with the receiver's
 /// static type from index fact F1 (ref_types). With the table a var/out argument position in every applicable overload withdraws the read (17 TRIGGERS
-/// not reported); without the table, and without any index, today's logic reports them; 17 CONTROLS are reported in every run; the liveness findings
+/// not reported). Since 2.8 an unknown callee proves no read: without the table the triggers are silent too, and of the 17 CONTROLS nine are reported with
+/// the table and six without it. With no index at all the rule still reports them. The liveness findings
 /// (write-only-local, overwrite-before-read) are equal with and without the table.</summary>
 /// <remarks>Twin of run_uba_typed_method_modes.ps1. 74 checks, one per Check of the runner including the loop expansions (17 x 2 trigger, 17 x 2 control; 1.69 READ169: chomonym1 moved from control to trigger -- the homonym TDup is now decided by the unit's uses, which name only uUtDupA),
 /// each with the runner's own condition (name lists are lower-cased and unique, compares case-insensitive as -contains / -match / -eq). The fixture units
@@ -39,6 +40,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
@@ -61,6 +63,21 @@ const
     'chomonym1');
   Controls: array[0..16] of string = ('cconst1', 'cbyval1', 'cdiffer1', 'chidden1', 'chelper1', 'cnosuch1', 'cunknown1',
     'cfieldcall1', 'cother1', 'cselfidx1', 'cderef1', 'cptridx1', 'cclsfield1', 'cnested1', 'calso1', 'cbare1', 'cdflt1');
+  SILENT_OFF = ' is NOT reported with no ref_types table (2.8: an unknown callee proves no read)';
+  { 2.8: the callee takes the argument by var, by an untyped const, or cannot be found: no read is proven. }
+  SilentBoth: array[0..7] of string = ('cconst1', 'cdiffer1', 'chidden1', 'chelper1', 'cnosuch1', 'cunknown1', 'cfieldcall1', 'cdflt1');
+  { The read is in the routine itself, so the answer needs no callee. }
+  NoCallInvolved: array[0..5] of string = ('cselfidx1', 'cderef1', 'cptridx1', 'cclsfield1', 'cnested1', 'cbare1');
+
+function TableEnd(const pName: string): string;
+begin
+  Result:= if MatchText(pName, SilentBoth) then ' is NOT reported with the table (2.8: no read is proven)' else ' is reported with the table';
+end;
+
+function NoTableEnd(const pName: string): string;
+begin
+  Result:= if MatchText(pName, NoCallInvolved) then ' is reported with no table' else ' is NOT reported with no table (2.8: no read is proven)';
+end;
 
 function FixText(const pName: string): string;
 begin
@@ -143,12 +160,12 @@ begin
     for var T: string in Triggers do
     begin
       FRec.Add('T ' + T + ' is NOT reported with the table (the fill line)', not Contains(OnRp, T));
-      FRec.Add('T ' + T + ' IS reported with no ref_types table (today''s logic)', Contains(Off, T));
+      FRec.Add('T ' + T + SILENT_OFF, not Contains(Off, T));
     end;
     for var C: string in Controls do
     begin
-      FRec.Add('C ' + C + ' is reported with the table', Contains(OnRp, C));
-      FRec.Add('C ' + C + ' is reported with no table', Contains(Off, C));
+      FRec.Add('C ' + C + TableEnd(C), Contains(OnRp, C) <> MatchText(C, SilentBoth));
+      FRec.Add('C ' + C + NoTableEnd(C), Contains(Off, C) = MatchText(C, NoCallInvolved));
     end;
     FRec.Add(ID_NOIDX1, Contains(Bare, 'cbare1'), JoinWith(Bare, ','));
     FRec.Add(ID_NOIDX2, Contains(Bare, 'tdirect1') and Contains(Bare, 'tdotted1'), JoinWith(Bare, ','));
@@ -176,9 +193,9 @@ function AllIds: TArray<string>;
 begin
   Result:= [ID_SETUP1, ID_SETUP2];
   for var T: string in Triggers do
-    Result:= Result + ['T ' + T + ' is NOT reported with the table (the fill line)', 'T ' + T + ' IS reported with no ref_types table (today''s logic)'];
+    Result:= Result + ['T ' + T + ' is NOT reported with the table (the fill line)', 'T ' + T + SILENT_OFF];
   for var C: string in Controls do
-    Result:= Result + ['C ' + C + ' is reported with the table', 'C ' + C + ' is reported with no table'];
+    Result:= Result + ['C ' + C + TableEnd(C), 'C ' + C + NoTableEnd(C)];
   Result:= Result + [ID_NOIDX1, ID_NOIDX2, ID_LIVE1, ID_LIVE2];
 end;
 
