@@ -106,7 +106,7 @@ begin
   Result:= '';
   var Path:= TPath.Combine(pRoot, MAILMAP_FILE);
   if TFile.Exists(Path) then
-    Result:= TEncoding.UTF8.GetString(TSourceFile.ReadAllBytes(Path)).TrimLeft([#$FEFF]);
+    Result:= TSourceFile.ReadUserText(Path);
 end;
 
 constructor TKnowledgeHistory.Create(const pFiles: TArray<string>);

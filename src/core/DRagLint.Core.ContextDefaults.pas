@@ -166,7 +166,7 @@ begin
     ARoot.AddPair('schema', TJSONNumber.Create(DEFAULTS_SCHEMA));
     Exit(True);
   end;
-  V := TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AFile, TEncoding.UTF8));
+  V := TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(AFile));
   if V is TJSONObject then
     ARoot := TJSONObject(V)
   else
@@ -262,7 +262,7 @@ begin
   Moved := nil;
   if (AFile = '') or not TFile.Exists(AFile) then Exit;
   try
-    V := TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AFile, TEncoding.UTF8));
+    V := TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(AFile));
     if V is not TJSONObject then
     begin
       V.Free;

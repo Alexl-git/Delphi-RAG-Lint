@@ -133,7 +133,7 @@ TDLT2n1IntStageResumeGuardTest.ResumeOnRecoveryPathOnly
 	.git a folder with both .git and .hg: exit 2, the tool is not chosen
 	.git a revision that cannot be passed on: exit 2, refused
 	.git index of the working copy
-	.git no version control (foreign folder, no --project): exit 2 with the reason
+	.git a foreign folder without --project finds the working copy from the index
 	.git since BASE = the committed, the pending, the untracked and the renamed
 	.git since BASE by a 12-digit id = the same
 	.git since the tip = only what is not committed
@@ -147,7 +147,7 @@ TDLT2n1IntStageResumeGuardTest.ResumeOnRecoveryPathOnly
 	.hg a revision that cannot be passed on: exit 2, refused
 	.hg a revset naming two changesets: exit 2, not the first one
 	.hg index of the working copy
-	.hg no version control (foreign folder, no --project): exit 2 with the reason
+	.hg a foreign folder without --project finds the working copy from the index
 	.hg since BASE = the committed, the pending, the untracked and the renamed
 	.hg since BASE by a 12-digit id = the same
 	.hg since the tip = only what is not committed

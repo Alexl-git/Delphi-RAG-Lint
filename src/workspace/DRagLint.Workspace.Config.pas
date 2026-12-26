@@ -119,7 +119,7 @@ begin
   Result.SharedDb:= DEFAULT_SHARED_DB;
   Result.RootDir:= TPath.GetDirectoryName(TPath.GetFullPath(APath));
 
-  Content:= TSourceFile.ReadAllText(APath, TEncoding.UTF8);
+  Content:= TSourceFile.ReadUserText(APath);
   Root:= TJSONObject.ParseJSONValue(Content) as TJSONObject;
   if Root = nil then raise EJSONException.CreateFmt('Invalid JSON in workspace config: %s', [APath]);
   try

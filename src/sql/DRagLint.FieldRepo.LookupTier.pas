@@ -356,7 +356,7 @@ begin
   if (pSettings = nil) or (pSettings.ProjectFile = '') or not TFile.Exists(pSettings.ProjectFile) then
     Exit(DefaultLookupSettings);
   try
-    Text:= TSourceFile.ReadAllText(pSettings.ProjectFile, TEncoding.UTF8);
+    Text:= TSourceFile.ReadUserText(pSettings.ProjectFile);
   except
     on E: Exception do
     begin

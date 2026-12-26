@@ -608,7 +608,7 @@
     "version": "2.8.0"
   },
   "features/font-report.md": {
-    "hash": "e964e6b2bd2b27ffd58593572e62ebdc4f8151dd4958e4c8e3982cabfc2545d8",
+    "hash": "2c29597d9d3e2d4ce44b98b4195492d772ea21c973bf91dc1a5e19b186fb6b2a",
     "version": "2.8.0"
   },
   "features/for-pascal-analyzer-users.md": {
@@ -804,8 +804,8 @@
     "version": "2.5.0"
   },
   "features/lint-changed-since.md": {
-    "hash": "0caa825cc2551faafcd6b9967ae554d69c4d34fc82bccacf229db7819053407e",
-    "version": "2.5.0"
+    "hash": "bd91ce676a297415afc4a795971f38a551750d836755a7d298284812462fbe41",
+    "version": "2.8.0"
   },
   "features/lint-fix-compile-gate.md": {
     "hash": "4a08e2708f81f902ef07b2f62bb3d8048e5af3886cda780efc10beb5a0710b0d",

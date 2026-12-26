@@ -209,6 +209,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **ORM units: a Boolean column `MODIFIED` was saved as `True`, whatever its value.** The generated setters write the change flag of the row object, and the property of the column had the same name. The property is `MODIFIED_2` now (`FMODIFIED_2` for `FMODIFIED`, whose setter ended in a stack overflow); the SQL keeps the name of the column. With another type the class did not compile; now it does. Run `repo update-orm` for such a table. **Your own code `Row.MODIFIED` still compiles and is now the change flag; write `Row.MODIFIED_2` for the column.** A binding to a domain that was written by hand in such an old unit is not carried over.
 - `repo read-orm` does not offer the properties of such old units as new columns.
 - `repo update-orm` no longer takes away a binding that only the unit of a keyword column (`OR`, `LABEL`) has; a comment that starts with `(*)` ends at its `*)`.
+- `lint-all --changed-since` finds the repository from the project or from the sources of the index, not from the current folder. Started in another repository it reported 0 findings with exit 0; started outside every repository it was refused.
+- `lint --changed-since` is refused (exit 2); it was ignored.
+- Project, settings, list and connection files saved as ANSI are read. They ended with EEncodingError or were ignored.
 
 ### Repository
 - A test run that selects no test fails and says why.
