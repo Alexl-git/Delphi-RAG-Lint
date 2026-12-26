@@ -805,16 +805,16 @@ end;
 procedure TCallViewSession.ShowSubject(pAnswer: TJSONValue);
 begin
   var Json:= pAnswer.FindValue('subject');
-  var Subject:= ReadRow(Json);
+  var Row:= ReadRow(Json);
   var Stamp:= pAnswer.GetValue<string>('stamp', '');
-  if not FFresh and (FSubject.Name <> '') and SameSymbol(Subject, FSubject) and (Stamp = FStamp) then
+  if not FFresh and (FSubject.Name <> '') and SameSymbol(Row, FSubject) and (Stamp = FStamp) then
   begin
     Exit; { the cursor moved inside the same routine: the tree stays as the user opened it }
   end;
   FStamp:= Stamp;
   FGroup:= pAnswer.GetValue<string>('group', '');
-  ShowNothing(Subject.Name + Json.GetValue<string>('signature', '') + GAP + Json.GetValue<string>('kind', '') + ', ' + PlaceText(Subject), '');
-  FSubject:= Subject;
+  ShowNothing(Row.Name + Json.GetValue<string>('signature', '') + GAP + Json.GetValue<string>('kind', '') + ', ' + PlaceText(Row), '');
+  FSubject:= Row;
   FSubjectFile:= FAsked.FileName;
   for var Section:= Low(TCallViewSection) to High(TCallViewSection) do
   begin
@@ -830,9 +830,7 @@ begin
     var Node:= TCallViewNode.Create(cnSection, Section, nil);
     FNodes.Add(Node);
     if Section in [csCallers, csCallees] then
-    begin
       FillNode(Node, List, FSubject)
-    end
     else if Section = csGroup then
     begin
       { reads every index of the group: asked when the user opens it }

@@ -6,3 +6,4 @@ doc-cref-unresolved -- a cref may name a class of any unit, used or not, so a cl
 dfm-component-unused -- the example is a form file without its unit, so nothing says which of two classes of a name is meant
 global-only-uses-edge -- the edge comes from a query of the index that leaves out a name with two declarations in the project; a missing edge claims nothing
 uses-global-census -- as global-only-uses-edge: the count leaves out a name with two declarations
+waitfor-synchronize-deadlock -- when main-thread-deadlock is on too, that rule reports the wait of the main thread; one place, one finding

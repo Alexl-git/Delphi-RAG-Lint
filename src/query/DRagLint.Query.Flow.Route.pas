@@ -8,7 +8,7 @@ interface
 uses
   System.JSON
   , DRagLint.Core.Interfaces
-  , DRagLint.Query.Flow.Types
+  , DRagLint.Query.Flow.Types  // dl:unit DRagLint.Query.Flow.Types accepted -- the cell kinds of the answer are declared with its records
   ;
 
 type

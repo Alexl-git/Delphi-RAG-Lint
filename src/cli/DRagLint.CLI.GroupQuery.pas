@@ -29,7 +29,7 @@ uses
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
   DRagLint.Query.BorderCandidates,
-  DRagLint.Query.BorderLinks,
+  DRagLint.Query.BorderLinks,  // dl:unit DRagLint.Query.BorderLinks accepted -- the state names belong to the query
   DRagLint.Query.GroupCallers,
   DRagLint.Query.GroupImpact;
 

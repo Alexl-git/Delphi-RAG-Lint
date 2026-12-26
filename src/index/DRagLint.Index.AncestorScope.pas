@@ -124,6 +124,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
+  , DRagLint.Core.Encoding
   , FireDAC.Stan.Param
   ;
 
@@ -409,7 +410,7 @@ begin
     if LQuery.Eof then
       Result.IsKnown:= True
     else if TFile.Exists(LQuery.Fields[0].AsString) then
-      ReadUses(TEncoding.ANSI.GetString(TFile.ReadAllBytes(LQuery.Fields[0].AsString)), Result.Public_, Result.Private_, Result.IsKnown);
+      ReadUses(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(LQuery.Fields[0].AsString)), Result.Public_, Result.Private_, Result.IsKnown);
   finally
     LQuery.Free;
   end;

@@ -26,7 +26,8 @@ uses
   DRagLint.Project.OwnRoots in '..\src\project\DRagLint.Project.OwnRoots.pas',
   DRagLint.Storage.FileMembership in '..\src\storage\DRagLint.Storage.FileMembership.pas',
   DRagLint.Storage.IndexAge in '..\src\storage\DRagLint.Storage.IndexAge.pas',
-  DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas';
+  DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
 
 var
   GPass, GFail: Integer;

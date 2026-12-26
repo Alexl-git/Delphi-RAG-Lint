@@ -177,7 +177,13 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      R := TDLProcess.Run(TDLPaths.EngineExe, ['lint-all', '--db', Scratch('_D-RAG\' + DB_FILE), '--json'], FWork);
+      { the console runs the default rules, so the count to compare with is the one of a plain run }
+      TDLProcess.PlainDefaults := True;
+      try
+        R := TDLProcess.Run(TDLPaths.EngineExe, ['lint-all', '--db', Scratch('_D-RAG\' + DB_FILE), '--json'], FWork);
+      finally
+        TDLProcess.PlainDefaults := False;
+      end;
       Text := R.Stdout;
       Doc := TJSONObject.ParseJSONValue(Copy(Text, Pos('[', Text)));
       try
