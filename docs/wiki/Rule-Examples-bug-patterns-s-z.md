@@ -2812,7 +2812,7 @@ A bare name inside a with body binds to the with-target while an outer scope dec
 
 Inside the with block the name belongs to the target object, not to the parameter of the same name. The compiler does not warn.
 
-Default: OFF, warning.
+Default: ON, warning.
 
 **Wrong**
 

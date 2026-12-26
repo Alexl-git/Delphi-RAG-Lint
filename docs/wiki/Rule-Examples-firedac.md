@@ -326,7 +326,7 @@ Query run once per loop iteration, directly or through a call
 
 One query per item means one round trip to the server per item. With many items the list takes seconds instead of milliseconds.
 
-Default: OFF, hint. The code uses `System.Classes, FireDAC.Stan.Param, FireDAC.Comp.Client`.
+Default: ON, hint. The code uses `System.Classes, FireDAC.Stan.Param, FireDAC.Comp.Client`.
 
 **Wrong**
 

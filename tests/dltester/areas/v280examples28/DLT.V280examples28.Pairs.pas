@@ -230,12 +230,24 @@ begin
     Result:= Result and MatchStr(TPath.GetExtension(Source.FileName), ['.pas', '.dfm', '.inc']);
 end;
 
+{ An exception of one item fails the test with its class, its text and the number of the item: TParallel says only "One or more errors occurred". }
 procedure InPool(pCount: Integer; const pWork: TProc<Integer>);
 begin
   var Pool: TThreadPool:= TThreadPool.Create;
   try
+    var Raised: TArray<string>;
+    SetLength(Raised, pCount);
     Pool.SetMaxWorkerThreads(WORKERS);
-    TParallel.For(0, pCount - 1, pWork, Pool);
+    TParallel.For(0, pCount - 1,
+      procedure(pIndex: Integer)
+      begin
+        try
+          pWork(pIndex);
+        except
+          on E: Exception do Raised[pIndex]:= Format('item %d: %s: %s'#13#10, [pIndex, E.ClassName, E.Message]);
+        end;
+      end, Pool);
+    Assert.AreEqual('', string.Join('', Raised));
   finally
     Pool.Free;
   end;

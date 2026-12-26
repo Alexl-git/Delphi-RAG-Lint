@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV290CallRulesTest.ActiveData
+TDLTV290CallRulesTest.ActiveDataOnce
+TDLTV290CallRulesTest.NewRulesAreOff
+TDLTV290CallRulesTest.PackageShowsNoUsers
+TDLTV290CallRulesTest.SameValue
+TDLTV290CallRulesTest.SameValueMessage
+TDLTV290CallRulesTest.UnusedResult
+TDLTV290CallRulesTest.UnusedResultMessage

@@ -67,6 +67,16 @@ function WorkAreaAt(const pAt: TPoint): TRect;
 /// <returns>The rectangle; never outside pWorkArea.</returns>
 function PopupBounds(const pAt: TPoint; pWidth, pHeight: Integer; const pWorkArea: TRect): TRect;
 
+/// <summary>A pop-up moved off another window.</summary>
+/// <param name="pBounds">The pop-up.</param>
+/// <param name="pOther">The window that must stay readable.</param>
+/// <param name="pWorkArea">The work area of the monitor (WorkAreaAt).</param>
+/// <param name="pGap">The space between the two in pixels.</param>
+/// <returns>pBounds, moved below, else above, else right, else left of pOther with the shortest way; pBounds unchanged when
+/// the two do not meet, or when it fits on no side.</returns>
+/// <remarks>The size stays.</remarks>
+function MovedOff(const pBounds, pOther, pWorkArea: TRect; pGap: Integer): TRect;
+
 /// <summary>The resolution a parent is laid out for.</summary>
 /// <param name="pHost">The control a form is about to be embedded in.</param>
 /// <returns>Pixels per inch of its top form; the screen's when it has none.</returns>
@@ -179,6 +189,19 @@ begin
   var Left: Integer:= Max(pWorkArea.Left, Min(pAt.X, pWorkArea.Right - Width));
   var Top: Integer:= Max(pWorkArea.Top, Min(pAt.Y, pWorkArea.Bottom - Height));
   Result:= Bounds(Left, Top, Width, Height);
+end;
+
+function MovedOff(const pBounds, pOther, pWorkArea: TRect; pGap: Integer): TRect;
+begin
+  Result:= pBounds;
+  if not pBounds.IntersectsWith(pOther) then Exit;
+  var Places: TArray<TPoint>:= [Point(pBounds.Left, pOther.Bottom + pGap), Point(pBounds.Left, pOther.Top - pGap - pBounds.Height),
+    Point(pOther.Right + pGap, pBounds.Top), Point(pOther.Left - pGap - pBounds.Width, pBounds.Top)];
+  for var Place: TPoint in Places do
+  begin
+    var Moved: TRect:= Bounds(Place.X, Place.Y, pBounds.Width, pBounds.Height);
+    if pWorkArea.Contains(Moved) then Exit(Moved);
+  end;
 end;
 
 function HostPPI(pHost: TWinControl): Integer;

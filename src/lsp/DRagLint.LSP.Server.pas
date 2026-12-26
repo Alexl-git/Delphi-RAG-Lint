@@ -2449,16 +2449,17 @@ type
       /// </remarks>
       function ComputeWorkspaceSymbols(const AQuery: string): TJSONArray;
       /// <summary>The `counts` array `draglint/callerCounts` answers for a file:
-      /// one {line, count} per routine line, 0-based, counting distinct call
-      /// sites across every --db store.</summary>
+      /// one {line, count} per routine line, 0-based: the callers bound to that very
+      /// routine, as `query find-callers --qname` lists them, overloads apart. A routine without one
+      /// has `possible` as well when calls of its name are bound to nothing, and `events` when
+      /// its own form runs it.</summary>
       /// <param name="APath">Local path; '' answers an empty array.</param>
       /// <returns>A NEW array, empty for a file no store knows; the caller owns it.</returns>
       /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem; via System.Generics.Collections.TDictionary.SetItem</exception>
       /// <remarks>
-      /// <para>Bounded: one CountCallerSitesByNames statement per 64 distinct names, not one
-      /// row set per routine; between statements it calls YieldToPendingRequests, so hovers
-      /// sent meanwhile are answered before this returns.</para>
+      /// <para>One grouped statement per file and store, then the names without a caller in groups;
+      /// between them it calls YieldToPendingRequests, so hovers sent meanwhile are answered first.</para>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCallerCounts (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.CallerCounts (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.CountCallerSitesByNames, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.NameOf, DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.StoreOf, DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.UnionCount, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.LSP.Server.TLSPServer.YieldToPendingRequests, Int64, Pos (+31 more)</para>
@@ -2658,6 +2659,9 @@ uses
   DRagLint.Report.RoutineHistory, { 2.9 HISTORY29: the 'Last changed:' line of the hover }
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
+  System.Math,
+  DRagLint.Query.CallerSites, { ROUTINE_KINDS }
+  DRagLint.Query.FileCallers, { the caller notes of one file }
   DRagLint.Lint.FixTier, { POSSIBLE_FIX_NOTE: a possible fix is in no "fix all" }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
@@ -6300,179 +6304,150 @@ begin
   end;
 end;
 
-function TLSPServer.ComputeCallerCounts(const APath: string): TJSONArray;
-{ PERFORMANCE (INBOX-ide-hang-on-slow-engine section 2, 2026-10-29). The first
-  version asked FindCallersByName ONCE PER ROUTINE and resolved GetFilePath ONCE
-  PER RETURNED ROW. DevExpress dxBar.pas from the platform library: 4,256
-  routines but 2,740 distinct names (84 `Create`s each re-fetched all 43,001
-  `Create` refs), so 4.25 million rows and 4.25 million one-row path queries --
-  13 minutes, during which the serial loop answered nothing. Now:
-
-    * the work is keyed by (store, lowercased name), so a name is asked ONCE
-      however many routines share it;
-    * a line declared by ONE name in ONE store -- nearly every line -- gets its
-      count from CountCallerSitesByNames, NAME_BATCH names per statement, no
-      rows materialised (dxBar: 413 ms warm);
-    * only a line with several keys (the same file in two stores, S1; or two
-      routines on one line) still unions real sites, once per distinct key set,
-      with each store's file paths cached;
-    * between batches the loop serves waiting hovers (YieldToPendingRequests),
-      so even a cold page cache cannot queue a tooltip behind this. }
-const
-  NAME_BATCH     = 64;   { names per CountCallerSitesByNames statement; a hover waits at most one batch }
-  FILE_KEY_SHIFT = 40;   { Paths key: store index above bit 40, file id below (ids stay far under 2^40) }
-var
-  Arr     : TJSONArray;
-  Path    : string    ;
-  Decl    : TObjectDictionary<Integer, TStringList>;   { decl line -> distinct 'store:lowername' keys }
-  KeyCount: TDictionary<string, Integer>;              { single-key lines: key -> distinct sites }
-  SetCount: TDictionary<string, Integer>;              { multi-key lines: key set -> distinct sites }
-  Batches : TObjectDictionary<Integer, TList<string>>; { store index -> names to count }
-  Paths   : TDictionary<Int64, string>;                { store index shl 40 + file id -> lowercased path }
-  Lines   : TList<Integer>;
-  Stores  : TArray<ISymbolStore>;                   { LSP-1 CORE: the file's context set, not every startup store }
-
-  function StoreOf(const AKey: string): Integer;
-  begin
-    Result:= StrToInt(Copy(AKey, 1, Pos(':', AKey) - 1));
+type
+  { The note of one declaration line, over all stores. }
+  TCallerLineNote = class
+  strict private
+    FSites: TDictionary<string, Integer>; { 'path:line' -> calls }
+  public
+    Possible: Integer;
+    Events  : Integer;
+    constructor Create;
+    destructor Destroy; override;
+    { Two stores that hold the same calling line do not add up. }
+    procedure Merge(ANote: TCallerLineNote);
+    procedure Add(const ASite: TRoutineCallerLine);
+    function Count: Integer;
   end;
+  TCallerLineNotes = TObjectDictionary<Integer, TCallerLineNote>;
 
-  function NameOf(const AKey: string): string;
-  begin
-    Result:= Copy(AKey, Pos(':', AKey) + 1, MaxInt);
-  end;
-
-  { Distinct (path, line) sites over every key of one line -- the S1 dedup. }
-  function UnionCount(const AKeys: TStringList): Integer;
-  var
-    Sites: TDictionary<string, Byte>;
-  begin
-    Sites:= TDictionary<string, Byte>.Create;
-    try
-      for var K: string in AKeys do
-      begin
-        var SI: Integer:= StoreOf(K);
-        var St: ISymbolStore:= Stores[SI];
-        for var R: TReference in St.FindCallersByName(NameOf(K)) do
-        begin
-          var PKey: Int64:= (Int64(SI) shl FILE_KEY_SHIFT) + R.FileId;
-          var P: string;
-          if not Paths.TryGetValue(PKey, P) then
-          begin
-            P:= LowerCase(St.GetFilePath(R.FileId));
-            Paths.Add(PKey, P);
-          end;
-          Sites.AddOrSetValue(P + ':' + IntToStr(R.StartLine), 1);
-        end;
-      end;
-      Result:= Sites.Count;
-    finally
-      Sites.Free;
-    end;
-  end;
-
+constructor TCallerLineNote.Create;
 begin
-  Arr:= TJSONArray.Create;
-  try
-    Path:= APath;
-    Stores:= StoresForFile(Path);
+  inherited Create;
+  FSites:= TDictionary<string, Integer>.Create;
+end;
 
-    { A file this index does not know is not an error -- it is a file with no
-      lenses. An empty array says that unambiguously; an error would make the
-      client retry something that will never succeed. }
-    if Path <> '' then
-    begin
-      Decl    := TObjectDictionary<Integer, TStringList>.Create([doOwnsValues]);
-      KeyCount:= TDictionary<string, Integer>.Create;
-      SetCount:= TDictionary<string, Integer>.Create;
-      Batches := TObjectDictionary<Integer, TList<string>>.Create([doOwnsValues]);
-      Paths   := TDictionary<Int64, string>.Create;
-      Lines   := TList<Integer>.Create;
-      try
-        { ROUTINES ONLY, keyed per DECLARATION LINE (S1), across the file's context set (LSP-1 CORE). }
-        for var SI: Integer:= 0 to High(Stores) do
-        begin
-          if Stores[SI] = nil then Continue;
-          for var Sym: TSymbol in Stores[SI].FindSymbolsByFile(Path) do
-          begin
-            if Sym.Kind not in [skProcedure, skFunction, skMethod, skConstructor, skDestructor] then Continue;
-            if Sym.StartLine <= 0 then Continue;
-            var Keys: TStringList;
-            if not Decl.TryGetValue(Sym.StartLine, Keys) then
-            begin
-              Keys:= TStringList.Create;
-              Keys.Sorted    := True;
-              Keys.Duplicates:= dupIgnore;
-              Decl.Add(Sym.StartLine, Keys);
-            end;
-            Keys.Add(IntToStr(SI) + ':' + LowerCase(Sym.Name));
-          end;
-        end;
+destructor TCallerLineNote.Destroy;
+begin
+  FSites.Free;
+  inherited Destroy;
+end;
 
-        { The fast path: one key on the line, its count from the aggregate. }
-        for var Keys: TStringList in Decl.Values do
-          if (Keys.Count = 1) and not KeyCount.ContainsKey(Keys[0]) then
-          begin
-            KeyCount.Add(Keys[0], 0);
-            var SI: Integer:= StoreOf(Keys[0]);
-            var Names: TList<string>;
-            if not Batches.TryGetValue(SI, Names) then
-            begin
-              Names:= TList<string>.Create;
-              Batches.Add(SI, Names);
-            end;
-            Names.Add(NameOf(Keys[0]));
-          end;
-        for var SI: Integer in Batches.Keys do
-        begin
-          var Names: TArray<string>:= Batches[SI].ToArray;
-          var B: Integer:= 0;
-          while B < Length(Names) do
-          begin
-            YieldToPendingRequests;
-            var Slice: TArray<string>:= Copy(Names, B, NAME_BATCH);
-            var Got: TArray<Integer>:= Stores[SI].CountCallerSitesByNames(Slice);
-            for var I: Integer:= 0 to High(Slice) do KeyCount[IntToStr(SI) + ':' + Slice[I]]:= Got[I];
-            Inc(B, NAME_BATCH);
-          end;
-        end;
+procedure TCallerLineNote.Add(const ASite: TRoutineCallerLine);
+begin
+  var Key: string:= LowerCase(ASite.FilePath) + ':' + IntToStr(ASite.Line);
+  var N: Integer;
+  if not FSites.TryGetValue(Key, N) then N:= 0;
+  FSites.AddOrSetValue(Key, N + ASite.Count);
+end;
 
-        { The exact path: several keys on the line, union their real sites. }
-        for var Keys: TStringList in Decl.Values do
-          if (Keys.Count > 1) and not SetCount.ContainsKey(Keys.CommaText) then
-          begin
-            YieldToPendingRequests;
-            SetCount.Add(Keys.CommaText, UnionCount(Keys));
-          end;
-
-        { S2: SOURCE order, not dictionary enumeration order. }
-        Lines.AddRange(Decl.Keys);
-        Lines.Sort;
-        for var Line: Integer in Lines do
-        begin
-          var Keys: TStringList:= Decl[Line];
-          var Item: TJSONObject:= TJSONObject.Create;
-          { 0-BASED, matching LSP convention. The store is 1-based and the
-            plugin's cache is 0-based; converting HERE means exactly one place
-            knows about the offset. }
-          Item.AddPair('line' , TJSONNumber.Create(Line - 1));
-          Item.AddPair('count', TJSONNumber.Create(if Keys.Count = 1 then KeyCount[Keys[0]] else SetCount[Keys.CommaText]));
-          Arr.AddElement(Item);
-        end;
-      finally
-        Lines.Free;
-        Paths.Free;
-        Batches.Free;
-        SetCount.Free;
-        KeyCount.Free;
-        Decl.Free;
-      end;
-    end;
-  except
-    Arr.Free;
-    raise;
+procedure TCallerLineNote.Merge(ANote: TCallerLineNote);
+begin
+  for var P: TPair<string, Integer> in ANote.FSites do
+  begin
+    var N: Integer;
+    if not FSites.TryGetValue(P.Key, N) or (P.Value > N) then FSites.AddOrSetValue(P.Key, P.Value);
   end;
-  Result:= Arr;
+  Possible:= Max(Possible, ANote.Possible);
+  Events  := Max(Events, ANote.Events);
+end;
+
+function TCallerLineNote.Count: Integer;
+begin
+  Result:= 0;
+  for var N: Integer in FSites.Values do Inc(Result, N);
+end;
+
+function NoteAt(ANotes: TCallerLineNotes; ALine: Integer): TCallerLineNote;
+begin
+  if ANotes.TryGetValue(ALine, Result) then Exit;
+  Result:= TCallerLineNote.Create;
+  ANotes.Add(ALine, Result);
+end;
+
+{ The routines of one file in one store. The caller owns the result. }
+function CallerNotesOf(const AStore: ISymbolStore; const APath: string; const ABetween: TProc): TCallerLineNotes;
+begin
+  Result:= TCallerLineNotes.Create([doOwnsValues]);
+  var LineOf: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;
+  try
+    try
+      var Routines: TArray<TSymbol>:= nil;
+      for var Sym: TSymbol in AStore.FindSymbolsByFile(APath) do
+        if (Sym.Kind in ROUTINE_KINDS) and (Sym.StartLine > 0) and LineOf.TryAdd(Sym.Id, Sym.StartLine) then Routines:= Routines + [Sym];
+      if Routines = nil then Exit;
+      for var S: TSymbol in Routines do NoteAt(Result, S.StartLine);
+      for var Row: TRoutineCallerLine in RoutineCallerLines(AStore, Routines[0].FileId) do
+      begin
+        var Line: Integer;
+        if LineOf.TryGetValue(Row.SymbolId, Line) then NoteAt(Result, Line).Add(Row);
+      end;
+      var Uncalled: TArray<TSymbol>:= nil;
+      for var S: TSymbol in Routines do
+        if NoteAt(Result, S.StartLine).Count = 0 then Uncalled:= Uncalled + [S];
+      var Loose: TArray<TLooseCalls>:= LooseCallsOf(AStore, Uncalled, ABetween);
+      for var I: Integer:= 0 to High(Uncalled) do
+      begin
+        var Note: TCallerLineNote:= NoteAt(Result, Uncalled[I].StartLine);
+        Note.Possible:= Max(Note.Possible, Loose[I].Possible);
+        Note.Events  := Max(Note.Events, Loose[I].Events);
+      end;
+    except
+      FreeAndNil(Result);
+      raise;
+    end;
+  finally
+    LineOf.Free;
+  end;
+end;
+
+function TLSPServer.ComputeCallerCounts(const APath: string): TJSONArray;
+{ The number `find-callers --qname` gives for the routine (W4-1, 2026-12-26). Until then a routine got the call sites of its bare
+  NAME: TOrder.Create read 5 with 2 callers, the other three belonged to other classes. Nothing is added for a place that is
+  bound to nothing: a routine WITHOUT a bound caller says it apart (`possible`, and `events` of its form), so 0 is not read as
+  dead. A routine that two stores know (S1) counts each calling line once, with the larger number of the two.
+  PERFORMANCE (INBOX-ide-hang-on-slow-engine section 2): one grouped statement per file and store, never one per routine; the
+  names without a caller follow 64 at a time, and between them waiting hovers are served (YieldToPendingRequests). }
+begin
+  Result:= TJSONArray.Create;
+  { A file this index does not know is not an error -- it is a file with no lenses. An error would make the client retry
+    something that will never succeed. }
+  if APath = '' then Exit;
+  var Notes: TCallerLineNotes:= TCallerLineNotes.Create([doOwnsValues]);
+  try
+    try
+      for var St: ISymbolStore in StoresForFile(APath) do { LSP-1 CORE: the file's context set, not every startup store }
+      begin
+        if St = nil then Continue;
+        YieldToPendingRequests;
+        var Mine: TCallerLineNotes:= CallerNotesOf(St, APath, YieldToPendingRequests);
+        try
+          for var P: TPair<Integer, TCallerLineNote> in Mine do NoteAt(Notes, P.Key).Merge(P.Value);
+        finally
+          Mine.Free;
+        end;
+      end;
+      var Lines: TArray<Integer>:= Notes.Keys.ToArray; { S2: source order }
+      TArray.Sort<Integer>(Lines);
+      for var Line: Integer in Lines do
+      begin
+        var Note: TCallerLineNote:= Notes[Line];
+        var Item: TJSONObject:= TJSONObject.Create;
+        Result.AddElement(Item);
+        { 0-BASED, matching LSP convention: the store is 1-based, the plugin's cache 0-based; only this place knows the offset. }
+        Item.AddPair('line' , TJSONNumber.Create(Line - 1));
+        Item.AddPair('count', TJSONNumber.Create(Note.Count));
+        if Note.Count > 0 then Continue;
+        if Note.Possible > 0 then Item.AddPair('possible', TJSONNumber.Create(Note.Possible));
+        if Note.Events > 0 then Item.AddPair('events', TJSONNumber.Create(Note.Events));
+      end;
+    except
+      FreeAndNil(Result);
+      raise;
+    end;
+  finally
+    Notes.Free;
+  end;
 end;
 
 function TLSPServer.InputPending: Boolean;

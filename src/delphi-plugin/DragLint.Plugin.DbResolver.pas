@@ -586,7 +586,8 @@ begin
   Dir:= ExtractFilePath(ExcludeTrailingPathDelimiter(AFilePath));
   while (Dir <> '') and TDirectory.Exists(Dir) do
   begin
-    Files:= TDirectory.GetFiles(Dir, '*.dproj');
+    { with its delimiter: 'C:' alone is the current folder of the drive, whose project then owned every loose file (W4-1) }
+    Files:= TDirectory.GetFiles(IncludeTrailingPathDelimiter(Dir), '*.dproj');
     if Length(Files) > 0 then
     begin
       Result:= Files[0];

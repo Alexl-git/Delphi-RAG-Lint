@@ -5131,7 +5131,7 @@ Thread code (Execute of any TThread descendant, a lambda or routine passed to TT
 
 The task runs in another thread, and only the main thread may touch a form. It works most of the time, and then a window hangs or stays half painted.
 
-Default: OFF, warning. The code uses `Winapi.Windows, System.Classes, System.SysUtils, Vcl.Forms`.
+Default: ON, warning. The code uses `Winapi.Windows, System.Classes, System.SysUtils, Vcl.Forms`.
 
 **Wrong**
 

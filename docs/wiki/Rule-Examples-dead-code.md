@@ -202,6 +202,72 @@ begin
 end;
 ```
 
+## function-result-never-used
+
+No call of a function uses its result: a failure goes unseen, or the function is a procedure; lint-all only
+
+CopyOrders returns False when the copy failed, but no call in the program looks at that. The day is closed without a backup and nobody hears of it. The finding stands once at the function and names the calls.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Backup;
+
+interface
+
+procedure CloseDay(const AFolder: string);
+
+implementation
+
+uses
+  System.SysUtils;
+
+function CopyOrders(const AFolder: string): Boolean;
+begin
+  Result := RenameFile('Orders.new', AFolder + '\Orders.bak');
+end;
+
+procedure CloseDay(const AFolder: string);
+begin
+  CopyOrders(AFolder);
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Backup;
+
+interface
+
+procedure CloseDay(const AFolder: string);
+
+implementation
+
+uses
+  System.SysUtils;
+
+type
+  EBackupFailed = class(Exception);
+
+function CopyOrders(const AFolder: string): Boolean;
+begin
+  Result := RenameFile('Orders.new', AFolder + '\Orders.bak');
+end;
+
+procedure CloseDay(const AFolder: string);
+begin
+  if not CopyOrders(AFolder) then
+    raise EBackupFailed.Create('The orders were not copied');
+end;
+
+end.
+```
+
 ## hanging-handler
 
 Event-handler-shaped method bound in no form file and assigned or called nowhere in code

@@ -125,7 +125,8 @@ uses
   DRagLint.Project.Settings in '..\..\project\DRagLint.Project.Settings.pas',
   DragLint.Plugin.FileHolder in '..\..\delphi-plugin\DragLint.Plugin.FileHolder.pas',
   DragLint.Plugin.SettingsStamp in '..\..\delphi-plugin\DragLint.Plugin.SettingsStamp.pas',
-  DragLint.Plugin.UnreadStrip in '..\..\delphi-plugin\DragLint.Plugin.UnreadStrip.pas';
+  DragLint.Plugin.UnreadStrip in '..\..\delphi-plugin\DragLint.Plugin.UnreadStrip.pas',
+  DragLint.Plugin.TreeSelection in '..\..\delphi-plugin\DragLint.Plugin.TreeSelection.pas';
 
 {$R 'dl-console-app.res'}
 

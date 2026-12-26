@@ -251,19 +251,19 @@
 	.B FIXTURE: BOTH files independently gained an engine marker
 	.B FIXTURE: dup.Widget resolves across exactly TWO files
 	.B FIXTURE: the ordering probe returned at least one row with a non-empty file property
-	.B IMPORTANT 2: the NAMED file was stripped back to pristine
-	.B IMPORTANT 2: the OTHER file was NOT touched
-	.B IMPORTANT: --json also reports skippedCount:1
-	.B IMPORTANT: --json skippedFiles names the OTHER file
-	.B IMPORTANT: a note names how many OTHER matches in how many OTHER files were skipped
-	.B: document --qname --strip --apply exits 0
+	.B IMPORTANT 2: the first file was NOT touched
+	.B IMPORTANT 2: the second file was NOT touched
+	.B IMPORTANT: --unit with the path leaves the other file alone
+	.B IMPORTANT: --unit with the path strips that file back to pristine
+	.B IMPORTANT: the refusal says that nothing was written
+	.B: document --qname --strip --apply is refused, exit 2
 	.B: document --unit (X) --apply exits 0
 	.B: document --unit (Y) --apply exits 0
 	.B: index exits 0
 	.B: query --name Widget (pre-strip ordering probe) exits 0
 	.B: re-index before strip exits 0
-	.B: the JSON-mode re-check of the same strip exits 0
-	.B: the summary line names exactly ONE file path
+	.B: the refusal names BOTH files
+	.B: with --json it is refused too, exit 2
 @TDLT5as3StripParamkeepTest.Check
 	.1. marked <summary> SURVIVES with the typed text (D-4; apply and strip agree)
 	.2. marked <returns> is REMOVED

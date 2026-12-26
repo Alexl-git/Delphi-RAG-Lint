@@ -725,7 +725,7 @@ begin
   end;
   Sleep(FAKE_SLOW_MS);
   if Verb = 'surface' then Writeln('function  FakeUnit.TFoo.Bar  C:\fake\FakeUnit.pas:7')
-  else if Verb = 'query' then Writeln('3 result(s)')
+  else if Verb = 'query' then Writeln('3 callers (3 exact)')
   else if Verb = 'rename' then Writeln('fake rename: 2 site(s)')
   else Writeln('[{"kind":"function","name":"Bar","qname":"FakeUnit.TFoo.Bar","line":7,"signature":""}]');
   Flush(Output);

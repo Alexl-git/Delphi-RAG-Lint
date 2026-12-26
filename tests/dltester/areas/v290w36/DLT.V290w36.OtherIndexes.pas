@@ -87,13 +87,15 @@ const
     <DCCReference Include="..\%s\Common.pas"/></ItemGroup>
     </Project>
     ''';
+  CT_WORKSPACE = '{"indexes":{"sections":[{"name":"AppA","projects":["t/AppA/AppA.dproj"],"db":"t/db/AppA.sqlite"},' +
+    '{"name":"AppB","projects":["t/AppB/AppB.dproj"],"db":"t/db/AppB.sqlite"}]}}';
   CT_GROUP = '''
     <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <ItemGroup>%s</ItemGroup>
     </Project>
     ''';
   ROW_OTHER = 'other-project-indexes';
-  IDS: array[0..9] of string = (
+  IDS: array[0..11] of string = (
     'J1 no other project: no row other-project-indexes',
     'J2 a group project that uses the symbol: the row names it, its file and one use',
     'J3 the row is a note: severity info, no file; the --notices-in-findings document does not have it',
@@ -103,7 +105,9 @@ const
     'O2 the group lists AppB, AppC or AppC, AppB: the same stderr',
     'N1 --shared-db none: the findings are those without other projects',
     'N2 --shared-db none: the row and stderr say that none was asked',
-    'N3 --shared-db none with another --shared-db: refused, exit 2');
+    'N3 --shared-db none with another --shared-db: refused, exit 2',
+    'C1 the workspace file declares AppB: it is asked',
+    'C2 --config with a file that declares no project: the row and stderr name AppB as not asked');
 type
   /// <summary>What one lint-all said.</summary>
   TRun = record
@@ -200,6 +204,16 @@ begin
     Add(8, Off.Row.Contains('"used":[],"left_out":[]') and ContainsText(Off.StdErr, '--shared-db none'), Off);
     var Both: TRun:= Lint(['--shared-db', 'none', '--shared-db', Fx.P('t\db\AppB.sqlite')]);
     Add(9, Both.Code = USAGE_ERROR, Both);
+
+    TFile.Delete(Fx.P('t\Group.groupproj'));
+    Fx.Put('.drag-lint.json', CT_WORKSPACE);
+    var Declared: TRun:= Lint(nil);
+    Add(10, (Declared.Rows = NOBODY + ',') and Declared.Row.Contains('"name":"appb"'), Declared);
+    Fx.Put('lint.json', '{}');
+    var Hidden: TRun:= Lint(['--config', Fx.P('lint.json')]);
+    Add(11, (Hidden.Rows = Alone.Rows) and Hidden.Row.Contains('"left_out":[{"name":"appb","reason":"not-declared"') and
+      ContainsText(Hidden.StdErr, 'appb') and ContainsText(Hidden.StdErr, '--config'), Hidden);
+    TFile.Delete(Fx.P('.drag-lint.json'));
 
     Group('AppA,AppB');
     var Whole: TBytes:= TFile.ReadAllBytes(Fx.P('t\db\AppB.sqlite'));

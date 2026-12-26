@@ -428,7 +428,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "f3783d2f301d7f2e78d3c137c7a19e057ac6a83a3f5d747f25f340c5085b8dda",
+    "hash": "9d0d2237fcf5cc6fe81d045fd09d11e987616cdd00f45a2caa0a40f93f3b0d28",
     "version": "2.8.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -584,7 +584,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "e04310fef76f1feadecbec933154671fe789d3dea916a3d48d8ba60fb87beb2e",
+    "hash": "33bcf1cdcff980038b1b08e41e3da1bca695ceefd32711f793448cdc447aa883",
     "version": "2.8.0"
   },
   "features/fix-all-reliability.md": {
@@ -592,7 +592,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "754b0a0b860b17ed7837c8aafd79f8aa36a5f4fbb937a7deb5bc7699d96899d2",
+    "hash": "629cd854fdd12333052ffcdf86c4f80f6ef953389bf33ea96dc692316c30e0b1",
     "version": "2.8.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -840,7 +840,7 @@
     "version": "2.8.0"
   },
   "features/lint-rules.md": {
-    "hash": "1591b570016edd4460d9a0c00f88b098cbc81ca43537a1c4848255c38326e8fb",
+    "hash": "2d7c9ac067aa9d29885ca216b4bbfb6925f130110bef1a88e9861ae58431e7a0",
     "version": "2.8.0"
   },
   "features/lint-tree.md": {
@@ -1120,7 +1120,7 @@
     "version": "2.7.0"
   },
   "features/ref-type-rules.md": {
-    "hash": "035013e273870f62d342c570a8497b813eb54f85cd5f67b94cdad7b64b25a9e0",
+    "hash": "cd66745aa0fe73f4b49d25d8056eda4b15620ed1789c840662a1ef38abc7c242",
     "version": "2.8.0"
   },
   "features/refactoring-overview.md": {
@@ -1280,7 +1280,7 @@
     "version": "2.8.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "af4aafc3ee9ea15cf7b8c0580826935b9949c916ffaa623f20a7dc33504a1be6",
+    "hash": "aa4e24a86deb80caa57a08a47f73a22ef58b671742ec3eeb212ae673750929e5",
     "version": "2.8.0"
   },
   "features/safe-delete.md": {
@@ -1412,7 +1412,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "14f4524dadad69566c4792a621081604a8ed5e76d94fe92acfd0b3bae52ec9e8",
+    "hash": "48746fac910dec0e7aa1ce884eab4e4d8c201b085758c9f5c1f9468d653b883c",
     "version": "2.8.0"
   },
   "features/team-export.md": {
@@ -1460,7 +1460,7 @@
     "version": "2.8.0"
   },
   "features/typed-rules.md": {
-    "hash": "a230e17b65dfa38c68c99fcbc7b6155f4d5108cdfaeea3330957228f910e3255",
+    "hash": "922009910c52a2c66497374e4819487bf4ba16ae0a0a91e34f147c4180240c41",
     "version": "2.8.0"
   },
   "features/ui-theme-and-fonts.md": {
@@ -1684,7 +1684,7 @@
     "version": "2.8.0"
   },
   "features/v154-sql-rules.md": {
-    "hash": "6c9b1bdc5d305cefe4dec5e604adf0ed8d752958db6843558b445424f3670121",
+    "hash": "10b6eff35dfd3a08c36064c7eeea632626e17932b25f9158220a097a50d20003",
     "version": "2.8.0"
   },
   "features/v156-lock-order-rule.md": {
@@ -1824,7 +1824,7 @@
     "version": "2.8.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "4192d0372d2d247752e39d0c1373d076ed720829e4f85f33096688303e1d9e55",
+    "hash": "0fa2dc31430eb3c47c3989368011bd5312660affbccccf3ddf765c4b95d77bae",
     "version": "2.8.0"
   },
   "features/v240-stale-index-reindex.md": {
@@ -1891,32 +1891,36 @@
     "hash": "47bb8b1a5acade8309baaa8c0ab47010e44776ebe8fd26c22b159f3870ea6f6f",
     "version": "2.8.0"
   },
+  "features/v290-call-rules.md": {
+    "hash": "1a8bf3c5595ee0df8b30c6766fb5d9d6deb0307561aec95fbb4355f98a193e9a",
+    "version": "2.8.0"
+  },
   "features/v290-fact-rules.md": {
-    "hash": "58b239be1ced408f9176c15ebb4ebebd9973b063df5a50c4a4ca4abdcef5094b",
+    "hash": "bc4694f6cde1fdf15633c30210e85db9f24a2427386578a5ff923edd7a980790",
     "version": "2.8.0"
   },
   "features/v290-lint-all-jobs.md": {
-    "hash": "d07daeea735248950ad37c098fa6d84ab1760cc526c8f419d7f3b51984d2d516",
+    "hash": "67c70c33de29709b8acaf7f10190ab449829872e05be36d71db12b14bd2ea3b3",
     "version": "2.8.0"
   },
   "features/v290-lint-all-speed.md": {
-    "hash": "050a017864f824fc330a477ce982abce5eeb53b20cbc7b524502ab6590107025",
+    "hash": "272a7fbad7599a9efde38c891e3ae371161d3ca0ba9f07e1241972cccfd01d05",
     "version": "2.8.0"
   },
   "features/v290-local-rules.md": {
-    "hash": "e3735f8a5ffb7d811a6365aac467ee2a380709161691c9806ecbec339a1180fd",
+    "hash": "5dd3589579cc72bdba8ff59680578cfdc80a2e293fbb60fca6f5148ffd9f3bbd",
     "version": "2.8.0"
   },
   "features/v290-proof-rules.md": {
-    "hash": "4d985a90d05b95cdbe0988e84dccb3b9ee9ed83f69657788323fe0f5b9a00274",
+    "hash": "e9f00cec90783f54fe363dd47148adae3d89c964d860a66c8871f9d07d866aff",
     "version": "2.8.0"
   },
   "features/v290-proved-flow-findings.md": {
-    "hash": "9ddee571db352f2099d2543998911d5ddcfc2aaaf793cd76dc49c3610cf66cb1",
+    "hash": "51941b7105217752afd5e82575fda7e486bd5437432150ebae3173d104607722",
     "version": "2.8.0"
   },
   "features/v290-taint-resource-injection.md": {
-    "hash": "074741eabf85b273c22e2d42a65eb20d4b9dcc971014d997f030e88e185acb47",
+    "hash": "3d2bebdfe68b9eb2de26d15b9119c182e66ba62b32288b46637d1a6602998ccf",
     "version": "2.8.0"
   },
   "features/verify-before-write.md": {
@@ -1932,11 +1936,11 @@
     "version": "2.7.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "423f0b90ea1ea7a78126f6638c98d060da0b5a87fddde43d9aad245a659bcebf",
+    "hash": "ce2c49f2e911db45af0033e5255bcd80f254947dbf3ac08e7307d583d42f313f",
     "version": "2.8.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "717badebbb865938da5470af6213858b4680a910c9f2f40b28e93634962934c2",
+    "hash": "188c7dae7c3fae89c6abf61e5f816c6e551d5512a44a5c83b2da1da6b4e4094b",
     "version": "2.8.0"
   },
   "features/wiki-blocks-authoring.md": {

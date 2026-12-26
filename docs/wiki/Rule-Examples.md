@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 790. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 793. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -48,6 +48,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 790. A 
 * [`createprocess-unquoted-path`](Rule-Examples-bug-patterns-a-d#createprocess-unquoted-path) - Program path in a CreateProcess / WinExec command line that holds a runtime value or a space and is not wrapped in double quotes (CWE-428)
 * [`criticalsection-not-released`](Rule-Examples-bug-patterns-a-d#criticalsection-not-released) - Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally
 * [`dangling-else`](Rule-Examples-bug-patterns-a-d#dangling-else) - An else indented like an outer if belongs to the inner one
+* [`dataset-active-in-form`](Rule-Examples-bug-patterns-a-d#dataset-active-in-form) - A dataset is saved as open, or a connection as connected, in the form file: creating the form opens the database
 * [`dataset-edit-without-post`](Rule-Examples-bug-patterns-a-d#dataset-edit-without-post) - Dataset Edit/Append/Insert whose record is changed but never posted or cancelled
 * [`dataset-loop-without-disablecontrols`](Rule-Examples-bug-patterns-a-d#dataset-loop-without-disablecontrols) - A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
 * [`debug-display-placeholder`](Rule-Examples-bug-patterns-a-d#debug-display-placeholder) - DebuggerDisplay attribute placeholder names no member of the decorated type
@@ -379,6 +380,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 790. A 
 * [`commented-out-code`](Rule-Examples-dead-code#commented-out-code) - Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 * [`dfm-component-unused`](Rule-Examples-dead-code#dfm-component-unused) - Non-visual form-file component that no form-file property links, that binds no event, that no code names and that no string looks up (FindComponent); lint-all only
 * [`function-result-ignored`](Rule-Examples-dead-code#function-result-ignored) - Result of a same-unit function call is discarded
+* [`function-result-never-used`](Rule-Examples-dead-code#function-result-never-used) - No call of a function uses its result: a failure goes unseen, or the function is a procedure; lint-all only
 * [`hanging-handler`](Rule-Examples-dead-code#hanging-handler) - Event-handler-shaped method bound in no form file and assigned or called nowhere in code
 * [`identical-then-else`](Rule-Examples-dead-code#identical-then-else) - then and else branches are identical
 * [`identity-op`](Rule-Examples-dead-code#identity-op) - Identity operation (x+0, x-0, x\*1, x div 1, x shl 0 ...) has no effect or is a constant -- drop it or write the intended value.
@@ -673,6 +675,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 790. A 
 * [`missing-const-param`](Rule-Examples-refactoring#missing-const-param) - Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may implement an interface method)
 * [`mutable-global-variable`](Rule-Examples-refactoring#mutable-global-variable) - Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported; a variable only one routine writes (a lazy singleton) is a hint
 * [`negated-condition-with-else`](Rule-Examples-refactoring#negated-condition-with-else) - `if not X then A else B` where the condition is one plain negation (no and / or / xor) and the else branch is not another if: write the positive condition and swap the branches
+* [`parameter-always-same-value`](Rule-Examples-refactoring#parameter-always-same-value) - Every call gives a parameter the same literal, or no call gives an optional parameter: the parameter is a choice nobody makes; lint-all only
 * [`pascal-style-result`](Rule-Examples-refactoring#pascal-style-result) - A function sets its result by assigning to its own name (F := Expr) instead of Result := Expr. Silent for a recursive read of F on the right-hand side, under the X- switch, inside a nested routine, anonymous method or with body, and when the routine declares a Result of its own
 * [`pos-for-contains`](Rule-Examples-refactoring#pos-for-contains) - Comparing Pos(...) with 0 or 1 is a substring test -- use Contains (Pos > 0 / \<> 0 / = 0) or StartsStr/StartsWith (Pos = 1).
 * [`prefer-case`](Rule-Examples-refactoring#prefer-case) - An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly.
