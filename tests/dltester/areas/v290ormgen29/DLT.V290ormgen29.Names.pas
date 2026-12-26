@@ -276,10 +276,10 @@ const
 procedure TDLV290OrmNames.ModifiedThatIsNoBooleanIsRefused;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
-  var Script: string:= '';
+  var Tables: TArray<string>:= nil;
   for var I: Integer:= 0 to High(MODIFIED_TABLES) do
-    Script:= Script + Format(TABLE_SQL, [MODIFIED_TABLES[I, 0], MODIFIED_TABLES[I, 1]]);
-  FFx.Put('modified.sql', Script);
+    Tables:= Tables + [Format(TABLE_SQL, [MODIFIED_TABLES[I, 0], MODIFIED_TABLES[I, 1]])];
+  FFx.Put('modified.sql', string.Join(sLineBreak, Tables));
   Seed('modified.dlrepo', 'modified.sql');
   var Dir: string:= FFx.P('modified');
   TDirectory.CreateDirectory(Dir);
