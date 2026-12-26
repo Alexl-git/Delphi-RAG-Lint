@@ -9,6 +9,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.type: field nested in its dataset
 @TDLTV280Prec28ATest.FormLinesIn
 	.accelerator: the items of a bar manager
+	.accelerator: two items of one bar
 	.declared property: a class of the name that is no component
 	.password edit: the ancestor form owns it
 @TDLTV280Prec28ATest.HitLinesOnly
@@ -28,6 +29,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.boolean expression: arithmetic on bits
 	.boolean-expression-complexity
 	.case-with-too-few-branches
+	.cast: an address minus a size
 	.cast: the distance of two addresses
 	.checks off between PUSHOPT and POPOPT
 	.checks-disabled-directive
@@ -53,6 +55,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.cookie: a response cookie
 	.cookie: an own class TCookie
 	.create inside try: an object is there already
+	.create inside try: the object before it is lost
 	.createprocess-readonly-commandline
 	.credential: tables of names
 	.critical section: the constructor of a guard
@@ -89,6 +92,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.field-by-name-in-loop: named harmless shapes
 	.field-created-not-freed: named harmless shapes
 	.field: a container, a nested routine or a with block sets it
+	.field: a write of another class, a weak reference
 	.filename-compare-case
 	.first character: text that is never empty
 	.first-char-address
@@ -96,6 +100,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.float-equality-comparison
 	.for bound: the address of storage behind a pointer
 	.for-bound-modified-in-body
+	.format count: %: in front
 	.format count: nothing paired behind a malformed specifier
 	.format specifier: %: is index 0
 	.format-argument-count
@@ -113,6 +118,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.guid: the safecall twin, an id of the system
 	.handle-leak: named harmless shapes
 	.handle: a library kept for its entry points
+	.handle: a library read for its texts, a region that clips nothing
 	.hardcoded-credential
 	.hardcoded-ip-address
 	.hides-ancestor-virtual
@@ -135,6 +141,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.is-always-true
 	.is-prefix-not-boolean
 	.list: a combo box and the last line before Exit
+	.list: a list box with the name of a combo box, a line before Break
 	.local-field-prefix
 	.local-shadows-field
 	.loop counter: length of a short string
@@ -142,18 +149,23 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.loop-var-after-loop: counter of an anonymous method
 	.loop-var-too-narrow
 	.money: a discount
+	.money: an amount beside a colour
 	.money: the amount of a colour change
 	.nesting: for..in is a level
 	.network: clients with a timeout of their own
 	.null: a character constant
+	.null: a pointer to a Variant
 	.order: constructors write their own object
 	.registry: opened for reading
+	.registry: opened for writing later
 	.same branches: empty ones, one under a directive
 	.sql: UPDATE OR INSERT names its row
 	.start value: TValue.Empty
 	.stream: a read of the whole stream
+	.stream: the size of something else
 	.string base: Copy and Insert take 0 as 1
 	.taint: the user writes the whole statement
 	.two var parameters: EmptyParam
+	.uses: a type inside a class that is no ancestor
 	.uses: a type inside the ancestor
 TDLTV280Prec28ATest.RulesBelowNinetyAreOff
