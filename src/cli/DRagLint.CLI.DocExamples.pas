@@ -34,6 +34,7 @@ uses
   System.IOUtils,
   System.JSON,
   Winapi.Windows,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile,
   DRagLint.Doc.ExampleCheck,  // dl:ok uses-global-census@ec5b -- the id of the rule belongs to the check
@@ -46,7 +47,7 @@ const
   EXIT_USAGE = 2;
   WORK_PREFIX = 'draglint_example_';
   GUID_CHARS = 8;
-  NO_COMPILER = 'no Delphi compiler was found (rsvars.bat of RAD Studio)';
+  NO_COMPILER = 'no Delphi compiler was found (RAD Studio is not installed, or its folder is unknown)';
   NO_PROJECT = 'no project is known for this index: give --project <file.dproj>';
   WRITES_NOTHING = '--check-examples writes no source file: leave %s out';
 
@@ -75,7 +76,7 @@ begin
   var Temp:= TPath.GetTempPath;
   SweepDeadOwnerDirs(Temp, WORK_PREFIX);
   FFolder:= TPath.Combine(Temp, Format('%s%d_%s', [WORK_PREFIX, GetCurrentProcessId, Copy(TGUID.NewGuid.ToString, 2, GUID_CHARS)]));
-  TDirectory.CreateDirectory(FFolder);
+  CreateFolderIfMissing(FFolder);
   var Build:= ResolveActiveBuild(pProject, pArgs.CheckPlatform, '', True);
   FCompile:=
     function(const pUnitPath, pFolder: string): TArray<TCompilerFinding>

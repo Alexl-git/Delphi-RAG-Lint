@@ -89,6 +89,8 @@ begin
       Applied:= True;
       Result:= KeptNote(ReloadAfterRun(Before, pFiles).Keep);
     end);
+  { the engine writes the source, not the index; a run that wrote nothing makes this an index job that skips every file }
+  if Applied then ReindexAfterRefactor(pSpec.What);
   Result:= Applied;
 end;
 

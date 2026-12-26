@@ -296,8 +296,8 @@
     "version": "2.8.0"
   },
   "features/create-enum-helper.md": {
-    "hash": "a46fe1c30089a8a1aefad74817ca9e79af76a81a3adf79de50e643e4a57e16b7",
-    "version": "2.4.0"
+    "hash": "36c98c6930d00df26e7ac691b103aadb7adcfe080624c510a719d79f72a71604",
+    "version": "2.8.0"
   },
   "features/create-helper-class.md": {
     "hash": "3598992b74155f4e038cba573a5b0f20671b404da398a60050b076ffc0be3ac2",
@@ -408,7 +408,7 @@
     "version": "2.8.0"
   },
   "features/document.md": {
-    "hash": "d97bdeb5beec4b7b3f9c58c5144d6e3763d300cc982cb93a36afa97d395ce3d3",
+    "hash": "6b55c369603839bb6a79157fa107f6805c1c9ee9f3539ccdbf822481740f126a",
     "version": "2.8.0"
   },
   "features/drag-lint-callers-dockable.md": {
@@ -520,8 +520,8 @@
     "version": "2.4.0"
   },
   "features/fb-snapshot.md": {
-    "hash": "410f2734fa64f2a227d6240ab527e969f1e35ce97a5bad3b739af17cf0d9e29a",
-    "version": "2.4.0"
+    "hash": "bcad2076a170b31b3723c2e33897aa521099ab45adf1bcbb8c5a9ec4f9d6f54e",
+    "version": "2.8.0"
   },
   "features/feature-registry.md": {
     "hash": "c440cf1c8cd710d7a55c3174405d31687ab0c9fadcf76405492a2cd57abd984b",
@@ -592,7 +592,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "454e420f4fc2c581cd77752265e2b7160695b85af3fee9b2f8f052781fc45715",
+    "hash": "754b0a0b860b17ed7837c8aafd79f8aa36a5f4fbb937a7deb5bc7699d96899d2",
     "version": "2.8.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -780,8 +780,8 @@
     "version": "2.7.0"
   },
   "features/lazy-init.md": {
-    "hash": "248f733815957e951e80c91d435450dfe3a26a50f6cd13918e1b8a338ee78ee2",
-    "version": "2.7.0"
+    "hash": "f53454a02fe74389e73d2821405def37475cef7bda56631aca64f761c9193d43",
+    "version": "2.8.0"
   },
   "features/library-drift-check.md": {
     "hash": "be3664f25cf97db01eabeeb77c532ba80a7bb8ad412165050ff792dba82547e9",
@@ -972,8 +972,8 @@
     "version": "2.5.0"
   },
   "features/open-plugin-log.md": {
-    "hash": "a36641579a0720f6f178c953cfe8ed7ec5646ba091c79a7d3c1b2bd5f75687b2",
-    "version": "2.3.0"
+    "hash": "1d6996c71e29dc31d9cb9bf0d029c5d4aed3ebf2a53df6ad149dfe651604c31b",
+    "version": "2.8.0"
   },
   "features/outline.md": {
     "hash": "5be346db8fcdb4cf3e6d3cdc7b725605e617dbb9704c5b9e143512d2cd3dbff6",
@@ -984,7 +984,7 @@
     "version": "2.7.0"
   },
   "features/own-rules.md": {
-    "hash": "3cfc239969724d07bc4ec195cbfc23ca4b66a7566d46b3996636009c019538dd",
+    "hash": "3dd0b42578e22b57962664e371283219f17f9dca91e3b9fdab96539f5133f043",
     "version": "2.8.0"
   },
   "features/parameter-type-too-wide.md": {
@@ -1108,8 +1108,8 @@
     "version": "2.7.0"
   },
   "features/reconcile-project-members-dpr-dproj.md": {
-    "hash": "f5518195be274ee73912147800423ca142bed4e32dc46d5368f3cd56e07e88d1",
-    "version": "2.7.0"
+    "hash": "909998eb31cf4c15bc004f79d315614b45e07ac448af2ee860cff0724dc89f83",
+    "version": "2.8.0"
   },
   "features/recover-buffer-compile-files.md": {
     "hash": "857a86a0fcf93d469b7a342f588afe22403b7d836ee1ceb01aa02eade692d74e",
@@ -1120,7 +1120,7 @@
     "version": "2.7.0"
   },
   "features/ref-type-rules.md": {
-    "hash": "3a6a6ff0964ff41567fbcc5b4d4d542384c4db1d57a866d615cedcafb2e4dff7",
+    "hash": "d2610e37e88a592055a1cfed4af8d28c76d9219b57222a04d519099c827f7899",
     "version": "2.8.0"
   },
   "features/refactoring-overview.md": {
@@ -1284,8 +1284,8 @@
     "version": "2.8.0"
   },
   "features/safe-delete.md": {
-    "hash": "03faedc5d55ab96b1004bb92a942c9a31470a9ed73f5dc76232e5450fa6f9868",
-    "version": "2.7.0"
+    "hash": "85e6bf1290e4800d5d5df05b9d6542a55f58eb37f0d20e101fefa3e050bf2b63",
+    "version": "2.8.0"
   },
   "features/sbom.md": {
     "hash": "ad6df7b4212112c03e9dcec561a1960f96c28836ce39bfb4949b76fb3880b68a",
@@ -1488,8 +1488,8 @@
     "version": "2.7.0"
   },
   "features/uses-cleanup-preview-compiler-verified-this-unit.md": {
-    "hash": "0b883b8e187ab60ec0f131889958e77bb4be45e29f4345a6292f616c24f46298",
-    "version": "2.7.0"
+    "hash": "d1b10df8f93db5ad2ce16880f8d15f27dca280b78d1a7adeb67140e2cc37c656",
+    "version": "2.8.0"
   },
   "features/uses-deps-tab.md": {
     "hash": "c564737422aca358f8165639a46cbc9856d1e2f4bf76e5294a53e005de788d12",
@@ -1540,7 +1540,7 @@
     "version": "2.8.0"
   },
   "features/v151-rtl-str-rules.md": {
-    "hash": "f0028cf69338f6ef6d2e702a1d1a0123e78e8de21556616857a7eb45f595c0c4",
+    "hash": "38afae36f9a645d9066e630ffa6e8283809a58aaf592f9d04385434525fcb508",
     "version": "2.8.0"
   },
   "features/v151-sty-rules.md": {

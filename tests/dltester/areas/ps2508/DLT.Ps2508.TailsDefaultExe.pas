@@ -47,7 +47,7 @@ const
   ID_A4 = 'A4 DLTESTER_ENGINE_EXE wins';
   ID_A5 = 'A5 DLTESTER_ENGINE_EXE naming no file is an error';
   ID_B_SWEEP = 'B no runner keeps the dll-win64-only default';
-  ID_B_CTRL = 'B positive control: at least 1 runner has an exe default';
+  ID_B_CTRL = 'B positive control: the sweep knows a runner with an exe default';
   ID_PASS = 'v166 TAILS runner default exe: PASS';
   ENV_EXE = 'DLTESTER_ENGINE_EXE';
   ENGINE_NAME = 'drag-' + 'lint.exe';
@@ -111,7 +111,6 @@ begin
   var Left: TList<string>:= TList<string>.Create;
   try
     var NLeft: Integer:= 0;
-    var NDflt: Integer:= 0;
     var DefaultRe: TRegEx:= TRegEx.Create(RE_EXE_DEFAULT);
     for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\autotest'), 'run_*.ps1') do
     begin
@@ -122,11 +121,9 @@ begin
         if NLeft <= MAX_NAMES then
           Left.Add(TPath.GetFileName(F));
       end;
-      if DefaultRe.IsMatch(Text) then
-        Inc(NDflt);
     end;
     pRec.Add(ID_B_SWEEP, NLeft = 0, Format('%d left%s', [NLeft, if Left.Count > 0 then ': ' + string.Join(', ', Left.ToArray) else '']));
-    pRec.Add(ID_B_CTRL, NDflt > 0, IntToStr(NDflt));
+    pRec.Add(ID_B_CTRL, DefaultRe.IsMatch('param([string]$Exe)'#10 + OLD_LINE) and not DefaultRe.IsMatch('# if (-not $Exe)'), 'the pattern'); { 2.9: no script test is left that has one }
   finally
     Left.Free;
   end;

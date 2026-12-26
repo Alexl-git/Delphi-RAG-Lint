@@ -415,7 +415,7 @@ begin
   FRec.Add(IDS[18], (One.StdOut <> '') and not ContainsText(One.StdErr, 'scan processes'), One.StdErr);
 
   { before --fix writes, and after all other runs }
-  FRec.Add(IDS[20], Length(TDirectory.GetDirectories(TPath.GetTempPath, 'drag-lint-scan-*')) = 0, string.Join(' ', TDirectory.GetDirectories(TPath.GetTempPath, 'drag-lint-scan-*')));
+  FRec.Add(IDS[20], Length(TDirectory.GetDirectories(TPath.GetTempPath, 'drag-lint-scan-*')) = 0, string.Join(' ', TDirectory.GetDirectories(TPath.GetTempPath, 'drag-lint-scan-*')));  // dl-hyg:ok read only: nothing may be left behind there
   var Fix: TDLProcResult:= Lint(['--fix', '--jobs', JOBS, '--timings']);
   FRec.Add(IDS[19], ContainsText(Fix.StdErr, 'one process scans (a run with --fix)') and not ContainsText(Fix.StdErr, 'scan processes'), Fix.Both);
 end;

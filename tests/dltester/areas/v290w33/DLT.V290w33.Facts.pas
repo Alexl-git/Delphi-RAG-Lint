@@ -22,6 +22,7 @@ type
     FEnums  : TC4Fx;
     FEffects: TC4Fx;
     FScopes : TC4Fx;
+    FTwins  : TC4Fx;
   public
     /// <summary>Indexes the enumeration and the effect fixture once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -104,6 +105,19 @@ type
     /// prints the same six names. A group for another config or platform does not count.</summary>
     [Test]
     procedure V290w33PlainGroupDefines;
+    /// <summary>TBox, TBox of one and TBox of two type parameters are three types: each body belongs to its own, also one
+    /// of a nested type. The bodies stand in another order than the declarations.</summary>
+    [Test]
+    procedure V290w33GenericTwins;
+    /// <summary>An alias of a class with the unit name written, also with the unit name chosen by a define: a class below
+    /// it inherits the constructor of the target, from the project's index or from the library's. The compiled fixture
+    /// prints all six texts.</summary>
+    [Test]
+    procedure V290w33AliasAncestor;
+    /// <summary>`with pFar, GetObj do` with pFar of a type in no index: GetObj may be a member of pFar, so a name that the
+    /// unit's GetObj has stays open; a name that no known target has is the enum value; a sure target owns its name.</summary>
+    [Test]
+    procedure V290w33UnknownTarget;
     /// <summary>A file edited after the walk read it is read once more before the resolve passes; an untouched one is not.</summary>
     [Test]
     procedure V290w33EditedDuringTheRun;
@@ -154,6 +168,7 @@ procedure TDLTV290w33FactsTest.SetupFixture;
 begin
   FEnums:= Indexed('x9');
   FEffects:= Indexed('p1', 'p1lib');
+  FTwins:= Indexed('x13', 'x13lib');
   FScopes:= TC4Fx.Create('v290w33f');
   FScopes.CopyFixture(CFixtures + 'x12', 'src');
   FScopes.Run(['index', '--project', FScopes.P('src\NProg.dproj'), '--db', FScopes.P(CDb)]);
@@ -161,6 +176,7 @@ end;
 
 procedure TDLTV290w33FactsTest.TearDownFixture;
 begin
+  FTwins.Free;
   FScopes.Free;
   FEffects.Free;
   FEnums.Free;
@@ -275,6 +291,30 @@ begin
     'WHERE f.path LIKE ''%NMain.pas'' AND r.name_text = ''Free1'' ORDER BY r.start_line').Split([';']) do
     Names:= Names + [Lines[Line.ToInteger - 1].Split([''''])[1]];
   Assert.AreEqual('plain;base;release;both;late;routine', string.Join(';', Names));
+end;
+
+procedure TDLTV290w33FactsTest.V290w33GenericTwins;
+begin
+  { the routine called in each body: One = TBox, Two = TBox<T>, Three = TBox<K, V>, Four = TOut.TIn, Five = TOut<T>.TIn }
+  Assert.AreEqual('One;Two;Three;Four;Five', Answer(FTwins, 'SELECT r.name_text FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
+    'JOIN files f ON f.id = r.file_id WHERE r.kind = ''call'' AND f.path LIKE ''%GTwin.pas'' AND s.name IN (''Put'', ''Go'') ORDER BY s.start_line'));
+  { and an heir without type arguments has the TBox without type parameters as its ancestor }
+  Assert.AreEqual('15:9;19:6', Answer(FTwins, 'SELECT r.start_line || '':'' || s.start_line FROM refs r JOIN call_edges c ON c.ref_id = r.id ' +
+    'JOIN symbols s ON s.id = c.target_symbol_id JOIN files f ON f.id = r.file_id WHERE f.path LIKE ''%GTwinSub.pas'' AND r.name_text = ''Put'' ORDER BY r.start_line'));end;
+
+procedure TDLTV290w33FactsTest.V290w33AliasAncestor;
+begin
+  Assert.AreEqual('EHeapX.EBaseX.CreateFmt;EHeapX.EBaseX.CreateFmt;EHeapX.EBaseX.CreateFmt;ELibX.ELibBase.CreateFmt;ELibX.ELibBase.CreateFmt;ELibX.ELibBase.CreateFmt',
+    Answer(FTwins, 'SELECT coalesce(s.qualified_name, r.external_target, ''unbound'') FROM refs r LEFT JOIN call_edges c ON c.ref_id = r.id ' +
+    'LEFT JOIN symbols s ON s.id = c.target_symbol_id WHERE r.kind = ''call'' AND r.name_text = ''CreateFmt'' ORDER BY r.start_line'));
+  Assert.AreEqual('EDupA.EDup.CreateDup', Answer(FTwins,
+    'SELECT coalesce(external_target, ''unbound'') FROM refs WHERE kind = ''call'' AND name_text = ''CreateDup'''), 'the scope of the alias decides');
+end;
+
+procedure TDLTV290w33FactsTest.V290w33UnknownTarget;
+begin
+  Assert.AreEqual('unbound;unbound;WUnknown.TCmd.cmdOnly;WUnknown.TObj.cmdBoth;WUnknown.TCmd.cmdBoth', Answer(FTwins,
+    'SELECT coalesce(s.qualified_name, ''unbound'') FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.name_text IN (''cmdBoth'', ''cmdOnly'') ORDER BY r.start_line'));
 end;
 
 procedure TDLTV290w33FactsTest.V290w33EditedDuringTheRun;

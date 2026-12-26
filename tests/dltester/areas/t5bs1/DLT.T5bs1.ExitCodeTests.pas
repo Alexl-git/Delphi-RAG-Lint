@@ -85,7 +85,9 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t5bs1exitcode');
   try
     var Fixture: string:= TDLPaths.Repo('tests\ergonomics\suppressed_only_fixture.pas');
+    TDLProcess.PlainDefaults:= True;  { the subject is a run without --enable }
     var Bare: TDLProcResult:= TT3.Go(Fx, ['lint', Fixture]);
+    TDLProcess.PlainDefaults:= False;
     FRec.Add(IDS[11], Bare.StdOut.Contains('0 finding(s)'), Bare.StdOut);
     FRec.Add(IDS[12], Bare.ExitCode = 0, 'exit ' + IntToStr(Bare.ExitCode));
     var Enabled: TDLProcResult:= TT3.Go(Fx, ['lint', Fixture, '--enable', 'empty-argument-list']);

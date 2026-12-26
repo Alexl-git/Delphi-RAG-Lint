@@ -302,6 +302,7 @@ uses
 
 const
   PREVIEW_SCHEMA = 'refactor-preview/1';
+  CLI_RESULT_SCHEMA = 'drag-lint/cli-result/1'; { how a verb answers --preview-json when it has no preview }
   PREVIEW_FLAG = '--preview-json';
   DEFAULT_LIST_SEP = ',';
   DEFAULT_CELL_SEP = ':';
@@ -467,6 +468,17 @@ begin
   end;
 end;
 
+// The message lines of a drag-lint/cli-result/1 document as one text.
+function CliResultText(const pObj: TJSONObject): string;
+begin
+  var Parts: TArray<string>:= [];
+  var Lines: TJSONValue:= pObj.GetValue('lines');
+  if Lines is TJSONArray then
+    for var Line: TJSONValue in TJSONArray(Lines) do Parts:= Parts + [Line.Value];
+  Result:= string.Join(' ', Parts);
+  if Result = '' then Result:= 'the engine gave no reason';
+end;
+
 function ParseRefactorPreview(const pOutput: string): TRefactorPreviewDoc;
 var
   Root: TJSONValue;
@@ -477,6 +489,8 @@ begin
   try
     if Root is not TJSONObject then Exit(Invalid('the preview is not valid JSON'));
     var Obj: TJSONObject:= TJSONObject(Root);
+    { The verb ended before it had a preview: the engine wraps its message lines. They are the answer. }
+    if StrOf(Obj, 'schema') = CLI_RESULT_SCHEMA then Exit(Invalid(CliResultText(Obj)));
     if StrOf(Obj, 'schema') <> PREVIEW_SCHEMA then
       Exit(Invalid('not a ' + PREVIEW_SCHEMA + ' document (schema "' + StrOf(Obj, 'schema') + '")'));
     Result:= Default(TRefactorPreviewDoc);

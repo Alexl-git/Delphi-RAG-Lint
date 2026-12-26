@@ -148,6 +148,7 @@ const
   IN_PLACE_FIRST: array[0..2] of string = ('delete', 'setlength', 'uniquestring');
   SYSTEM_PREFIX = 'system';
   INSERT_TARGET_ARG = 1;
+  N_HEADER = 'declProc';
   MSG_HELPER = 'The const string parameter %s is mutated in place: %s.Insert writes through the caller''s string ' +
     '(TStringHelper.Insert is System.Insert(Value, Self, ..)), which reallocates it under the caller and corrupts the heap. ' +
     'Copy it first: Result:= %s; System.Insert(.., Result, ..)';
@@ -165,6 +166,7 @@ type
     FOut: TList<TLintFinding>;
     FSeen: TDictionary<Integer, Boolean>;
     FRoutine: string; { name of the routine being walked, lower case: tprops.insert }
+    FOwn: TDictionary<string, Boolean>; { insert / delete declared in this unit (True: as a plain routine): a bare call means that one }
     function ConstStringParams(const ARoutine: TTSNode): TDictionary<string, Boolean>;
     class function ArgAt(const ACall: TTSNode; AIndex: Integer): TTSNode; static;
     procedure Report(const ANode: TTSNode; const AMessage: string);
@@ -174,6 +176,7 @@ type
   public
     constructor Create(const AFile: string; const ASrc: TBytes);
     destructor Destroy; override;
+    procedure FindOwn(const ARoot: TTSNode);
     procedure Walk(const ANode: TTSNode);
     function Findings: TArray<TLintFinding>;
   end;
@@ -185,10 +188,12 @@ begin
   FSrc:= ASrc;
   FOut:= TList<TLintFinding>.Create;
   FSeen:= TDictionary<Integer, Boolean>.Create;
+  FOwn:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TScan.Destroy;
 begin
+  FOwn.Free;
   FSeen.Free;
   FOut.Free;
   inherited Destroy;
@@ -261,7 +266,11 @@ begin
   else if LEntity.NodeType = N_IDENT then LProc:= CmpLow(FSrc, LEntity)
   else Exit;
   { 2.8: inside TProps.Insert the call Insert(Index, Name, Text) means the method of the class }
-  if (LEntity.NodeType = N_IDENT) and EndsStr('.' + LProc, FRoutine) then Exit;
+  { 2.9: and so it does in every other method when the unit declares an Insert of its own; a plain routine sees only an own
+    Insert that is no method }
+  var LPlain: Boolean;
+  if (LEntity.NodeType = N_IDENT)
+    and (EndsStr('.' + LProc, FRoutine) or (FOwn.TryGetValue(LProc, LPlain) and (LPlain or FRoutine.Contains('.')))) then Exit;
   { 2.8: Insert(Index, S) or Delete(Path) is a method of the class, not the intrinsic with its three arguments }
   if MatchText(LProc, [PROC_INSERT, PROC_DELETE]) and ArgAt(ACall, INTRINSIC_LAST_ARG).IsNull then Exit;
   var LTarget: TTSNode:= if LProc = PROC_INSERT then ArgAt(ACall, INSERT_TARGET_ARG)
@@ -304,6 +313,23 @@ begin
   end;
 end;
 
+procedure TScan.FindOwn(const ARoot: TTSNode);
+begin
+  var LHeads: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    CmpCollect(ARoot, N_HEADER, LHeads);
+    for var LHead: TTSNode in LHeads do
+    begin
+      var LName: string:= CmpLow(FSrc, LHead.ChildByField('name'));
+      var LPlain: Boolean:= (LHead.Parent.NodeType = N_ROUTINE) and not LName.Contains('.');
+      LName:= LName.Substring(LName.LastIndexOf('.') + 1);
+      if MatchText(LName, [PROC_INSERT, PROC_DELETE]) and (LPlain or not FOwn.ContainsKey(LName)) then FOwn.AddOrSetValue(LName, LPlain);
+    end;
+  finally
+    LHeads.Free;
+  end;
+end;
+
 procedure TScan.Walk(const ANode: TTSNode);
 begin
   if ANode.IsNull then Exit;
@@ -315,6 +341,7 @@ class function TConstStrChecks.Mutations(const AFile: string; const ASrc: TBytes
 begin
   var LScan: TScan:= TScan.Create(AFile, ASrc);
   try
+    LScan.FindOwn(ARoot);
     LScan.Walk(ARoot);
     Result:= LScan.Findings;
   finally

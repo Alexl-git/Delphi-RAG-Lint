@@ -219,7 +219,7 @@ procedure TDLV270RuleFaultsTest.FatalInAGroupStaysFatal;
 const
   FATAL_EXIT = 3;
 begin
-  var Res: TDLProcResult:= Run('enum-raw-literal/EOutOfMemory', ['lint', FFx.P('proj\uFault.pas'), '--db', FDb, '--library-db', 'none', '--json'], {pMayEnd=}True);
+  var Res: TDLProcResult:= Run('enum-raw-literal/EOutOfMemory', ['lint', FFx.P('proj\uFault.pas'), '--enable', 'enum-raw-literal', '--db', FDb, '--library-db', 'none', '--json'], {pMayEnd=}True);
   Assert.AreEqual(FATAL_EXIT, Res.ExitCode, Res.StdErr);
 end;
 

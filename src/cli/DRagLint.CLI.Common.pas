@@ -1433,6 +1433,12 @@ procedure SplitConsumerDbs(const AArgs: TArgs; const ADbs: TArray<string>; out A
 /// </remarks>
 function FirstProjectDb(const AArgs: TArgs; const ADbs: TArray<string>): string;
 
+/// <summary>Do two paths name the same file on disk?</summary>
+/// <param name="A">One path, in any spelling (8.3, through a junction).</param>
+/// <param name="B">The other path.</param>
+/// <returns>True = the same volume serial and file index; when one of them cannot be opened, the same expanded path.</returns>
+function SameFileIdentity(const A, B: string): Boolean;
+
 implementation
 
 uses

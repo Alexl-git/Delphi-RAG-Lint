@@ -224,6 +224,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.DataModuleFormGlobal.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ParamTooWide.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.InReach.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.OutArgument.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.InitSections.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RefTypeRules.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.SharedScope.pas"/>
@@ -1141,6 +1142,7 @@
         <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.WriteTarget.pas"/>
         <DCCReference Include="DRagLint.CLI.DocVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.OtherVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.pas"/>

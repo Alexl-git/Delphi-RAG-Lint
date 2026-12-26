@@ -22,6 +22,9 @@ type
   TLazyInitOptions = record
     /// <summary>--unit: the unit's name; '' with All.</summary>
     UnitName: string;
+    /// <summary>The unit's file as the index stores it; '' = look UnitName up. The caller sets it when --unit is a path or
+    /// after it made sure that the name fits one file only.</summary>
+    UnitPath: string;
     /// <summary>--all: every section the heavy-initialization rule reports; plan only.</summary>
     All: Boolean;
     /// <summary>--name: the routine's name; '' = Ensure + the unit's name without dots + Initialized.</summary>
@@ -625,7 +628,12 @@ begin
   else
   begin
     var Path, UnitName: string;
-    if not FindUnit(Conn, pOpts.UnitName, Path, UnitName) then Exit(Fail(Format('%s: the index has no unit %s', [CVerb, pOpts.UnitName])));
+    if pOpts.UnitPath <> '' then
+    begin
+      Path    := pOpts.UnitPath;
+      UnitName:= TPath.GetFileNameWithoutExtension(Path);
+    end
+    else if not FindUnit(Conn, pOpts.UnitName, Path, UnitName) then Exit(Fail(Format('%s: the index has no unit %s', [CVerb, pOpts.UnitName])));
     Plans:= [PlanSection(pStore, Conn, Own, pOpts, Path, UnitName, Heavy)];
   end;
   { 2.1 F01: the preview of the very bytes ApplyOneFileThroughScratch would get, or the plan's refusal }

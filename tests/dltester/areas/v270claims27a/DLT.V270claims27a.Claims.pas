@@ -129,6 +129,8 @@ begin
   FInProject:= TDictionary<string, Boolean>.Create;
   FWork:= TDLWorkDir.New('v270claims27a');
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
+  { layering-violation, when it is named, fails without a layers file }
+  TFile.WriteAllText(TPath.Combine(FWork, 'drag-lint-layers.json'), '{"layers":[{"name":"None","match":["NoUnitOfTheFixture"]}]}', TEncoding.ASCII);
   TDirectory.Copy(TDLPaths.Repo(FIXTURE), TPath.Combine(FWork, 'src'));
   ReadMarks;
   ReadFormTable;

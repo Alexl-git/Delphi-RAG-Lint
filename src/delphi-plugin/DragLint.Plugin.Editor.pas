@@ -707,6 +707,12 @@ procedure InvokeCopyDiagnostics(Sender: TObject);
 /// </remarks>
 function ResolvePrimaryIndexDb: string;
 
+/// <summary>Queues an index run for the active project after a refactoring wrote its files.</summary>
+/// <param name="pWhat">The command as the user knows it; names the job.</param>
+/// <remarks>Main thread only. The engine's refactorings write the source, not the index: until this run has ended a command at
+/// the caret asks an index with the old names. Files that did not change are skipped.</remarks>
+procedure ReindexAfterRefactor(const pWhat: string);
+
 /// <summary>Resolves the library index (RTL/VCL/third-party) database for the
 /// active project's platform. Returns the full path if found, or empty string.</summary>
 /// <returns><!-- drag-lint:auto -->string -- Observed:
@@ -809,6 +815,7 @@ uses
   , DragLint.Plugin.ChartHost      { TChartTabMode of ShowChartBundle (1.69 SHOW-GRAPH) }
   , DRagLint.Core.ThreadJoin       { v1.62 SHUTDOWN-AV: abandon trace + teardown summary } // dl:unit DRagLint.Core.ThreadJoin accepted -- GThreadJoinTrace is the unit's one host hook, set here beside GGhostTextTrace
   , DragLint.Plugin.SaveNotifier
+  , DragLint.Plugin.IndexWait
   , DragLint.Plugin.LiveDiagnostics
   , DragLint.Plugin.GhostDfm       { GHOST-1: the overlay manifest (pure) }
   , DragLint.Plugin.GhostDfmOta    { GHOST-1: an open form editor as IGhostFormSource }
@@ -2539,7 +2546,7 @@ begin
       { v0.40.5: copy the rendered text to the clipboard so users can paste it
         back when the popup is too transient to screenshot. }
       try
-        Vcl.Clipbrd.Clipboard.AsText:= HoverText;
+        Vcl.Clipbrd.Clipboard.AsText:= LspPaneText(HoverText);
       except
         on E: Exception do DLT('hover', 'clipboard update failed: ' + E.Message);
       end;
@@ -2639,7 +2646,7 @@ begin
       { The clipboard copy is part of the contract: a popup too transient to
         screenshot can still be pasted back into a bug report. }
       try
-        Vcl.Clipbrd.Clipboard.AsText:= AMarkdown;
+        Vcl.Clipbrd.Clipboard.AsText:= LspPaneText(AMarkdown);
       except
         on E: Exception do DLT('hover', 'clipboard update failed: ' + E.Message);
       end;
@@ -3082,18 +3089,28 @@ begin
   end;
 end;
 
+procedure ReindexAfterRefactor(const pWhat: string);
+begin
+  if EnqueueReindexThenRelint('Reindex after ' + pWhat) then Exit;
+  { a project no manifest section names keeps its index in its own folder; any other place may belong to another project }
+  var Proj: string:= GetActiveProjectFile;
+  var Db: string:= ResolvePrimaryIndexDb;
+  if (Proj = '') or not Db.StartsWith(ExtractFilePath(Proj), {IgnoreCase=}True) then Exit;
+  var Job: TDragLintJob:= BuildProjectIndexJob(EngineExeOrEmpty, Proj, Db, GetActiveProjectPlatform);
+  Job.Title:= 'Reindex after ' + pWhat;
+  JobQueue.Enqueue(Job);
+end;
+
 { The rename dialog (modal), then every open file its Apply changed is reloaded -- the dialog never did (1.69.1).
   Its Apply refuses while a file of the dry run has unsaved editor text (1.70). }
 procedure RenameDialog(const pQName, pDb, pExe, pBare, pFile, pLibraryDb: string; const pNotice: string);
 begin
   var Before: TDiskStamps:= OpenFileStamps([pFile]);
   ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice, BufferIsModified);
-  ReloadAfterRun(Before);
+  if ReloadAfterRun(Before).Any then ReindexAfterRefactor('Rename');
 end;
 
-/// <summary>Menu handler for Rename Symbol: opens the preview dialog with the
-/// symbol under the caret already filled in.</summary>
-/// <param name="Sender">Menu item (unused).</param>
+/// <summary>Rename Symbol: opens the preview dialog with the symbol under the caret already filled in.</summary>
 /// <remarks>The rename verb needs a QUALIFIED name, so the Symbol field gets the
 /// `rename_target` from `typeat "file:row:col" --format json` (one bounded
 /// spawn). typeat reads the file ON DISK, so an unsaved buffer can answer for
@@ -3101,7 +3118,7 @@ end;
 /// the Symbol field gets the bare IdentifierAtCursor and the dialog says why
 /// (DLRenamePrefill). The New name field is pre-filled with the bare identifier.
 /// The platform library goes along: Apply refuses without it. Main thread only.</remarks>
-procedure InvokeRename(Sender: TObject);
+procedure RenameAtCaret;
 const
   TYPEAT_TIMEOUT_MS = 10000;
 var
@@ -3151,6 +3168,26 @@ begin
       RenameDialog(QName, ProjDb, ExePath, Bare, FileName, LibraryDb, Notice);
     end);
 end; // procedure
+
+/// <summary>Menu handler for Rename Symbol: RenameAtCaret, once no index job is open (IDECLOSE29: a second rename a few
+/// seconds after an Apply met the index of before that Apply).</summary>
+/// <param name="Sender">Menu item (unused).</param>
+procedure InvokeRename(Sender: TObject);
+begin
+  WhenIndexReady('Rename Symbol',
+    function: Boolean
+    begin
+      Result:= JobQueue.IndexJobOpen;
+    end,
+    procedure(pNote: string)
+    begin
+      SetDragLintNote(pNote);
+    end,
+    procedure
+    begin
+      RenameAtCaret;
+    end);
+end;
 
 procedure InvokeFormatYadf(Sender: TObject);
 var
@@ -8688,6 +8725,7 @@ begin
         TDStep('-> CloseDragLintHover');
         try CloseDragLintHover; except end;
         TDStep('-> StopAutoComplete');
+        CancelIndexWait;
         try StopAutoComplete; except end;
         TDStep('-> StopLiveDiagnostics');
         try StopLiveDiagnostics; except end;
@@ -8784,6 +8822,12 @@ GThreadJoinTrace:=
     DLT('teardown', 'JoinOrPin ' + AMsg);
   end;
 { v1.63 SHUT2: finalization BEGIN/END lines of units that also compile headless (JobQueue, ProcRun, OpenSourceServer). }
+{ IDECLOSE29: DoneApplication frees the IDE's windows with our closures still queued; see GHostIsClosing. }
+GHostIsClosing:=
+  function: Boolean
+  begin
+    Result:= Application.Terminated or (csDestroying in Application.ComponentState);
+  end;
 GTeardownTrace:=
   procedure(const AMsg: string)
   begin

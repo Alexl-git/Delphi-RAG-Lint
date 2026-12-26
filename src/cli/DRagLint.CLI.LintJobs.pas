@@ -155,6 +155,7 @@ uses
   Winapi.Windows,
   DRagLint.CLI.Support,
   DRagLint.Core.ControlChannel,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-26 LINTSPEED29-B: the hook of the shared reader; the scan process sets it once, as the run does
   DRagLint.Core.LintBudget,
   DRagLint.Doc.Drift,
@@ -682,7 +683,7 @@ begin
   Setup.Folder          := TPath.Combine(TPath.GetTempPath, Format('%s%d_%s', [SCAN_DIR_PREFIX, GetCurrentProcessId, TGUID.NewGuid.ToString]));
   SweepDeadOwnerDirs(TPath.GetTempPath, SCAN_DIR_PREFIX);
   try
-    TDirectory.CreateDirectory(Setup.Folder);
+    CreateFolderIfMissing(Setup.Folder);
     try
       var Outcome: TPoolOutcome:= RunScanPool(Setup);
       if Outcome.Error <> '' then

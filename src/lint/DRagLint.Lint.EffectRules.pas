@@ -1768,7 +1768,7 @@ begin
       begin
         { a record passed by value is a copy: what the routine does to it is gone when it returns }
         var IsObject: Boolean:= SameText(P.Mode, 'const') or
-          (FStore.ResolveTypeCategory(P.TypeName, ASym.FileId) in [tcClass, tcInterface]);
+          (CategoryInReach(FStore, P.TypeName, ASym.FileId) in [tcClass, tcInterface]);
         if IsObject and ContainsText(SF.EffectWitness, '; receiver ' + P.Name + ' is a parameter') then
           Result:= Result or CallsPlainFieldWriter(ASym, SF.EffectWitness, Visited);
         if IsObject then Result:= Result or AssignsMemberOf(ASym, P.Name);
@@ -2194,11 +2194,11 @@ type
     procedure LoadFacts;
     function SymbolFacts(AId: Int64; out AFacts: TSymbolFacts): Boolean;
     procedure EnterFile(AFileId: Int64);
-    function ClassifyName(const ALowerName: string): TLoopNameClass;
+    function ClassifyName(const ALowerName: string; ABare: Boolean = True): TLoopNameClass;
     class procedure CollectLocals(const AProc: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>); static;
     function AnalyzeLoop(const ALoop: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>; AWritten: TDictionary<string, Boolean>): TLoopChanges;
     function CalleeReadsNoState(const ASym: TSymbol): Boolean;
-    function NameInvariant(const ALc: string; ALocals: TDictionary<string, Boolean>; const AChanges: TLoopChanges): Boolean;
+    function NameInvariant(const ALc: string; ABare: Boolean; ALocals: TDictionary<string, Boolean>; const AChanges: TLoopChanges): Boolean;
     function Invariant(const N, ACallee, ACall, AOwnDot: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>; const AChanges: TLoopChanges): Boolean;
   end;
 
@@ -2296,9 +2296,11 @@ begin
   FNames.Clear;
 end;
 
-function TLoopInvariantRun.ClassifyName(const ALowerName: string): TLoopNameClass;
+{ ABare: no object stands before the name, so a member counts only for its class and the heirs. }
+function TLoopInvariantRun.ClassifyName(const ALowerName: string; ABare: Boolean): TLoopNameClass;
 begin
-  if FNames.TryGetValue(ALowerName, Result) then Exit;
+  var Key: string:= if ABare then ALowerName else '.' + ALowerName;
+  if FNames.TryGetValue(Key, Result) then Exit;
   Result:= lncUnknown;
   var Rows: TArray<TSymbol>;
   if not FRows.TryGetValue(ALowerName, Rows) then
@@ -2306,7 +2308,7 @@ begin
     Rows:= FStore.FindSymbolsByExactName(ALowerName);
     FRows.Add(ALowerName, Rows);
   end;
-  for var S in InReach(FStore, FFileId, Rows) do
+  for var S in (if ABare then BareInReach(FStore, FFileId, Rows) else InReach(FStore, FFileId, Rows)) do
     begin
       if IsInlineConst(S) then Continue; { 1.71: a local whose value can change per iteration }
       var One: TLoopNameClass;
@@ -2329,7 +2331,13 @@ begin
     end;
   { A field called Pos does not stop Pos(..) being the RTL's; a routine called Pos does. }
   if (Result in [lncUnknown, lncData, lncConstant]) and IsStatelessRtl(ALowerName) then Result:= lncProven;
-  FNames.Add(ALowerName, Result);
+  FNames.Add(Key, Result);
+end;
+
+{ True when no object stands before the identifier. }
+function IsBareName(const AIdent: TTSNode): Boolean;
+begin
+  Result:= AIdent.IsNull or AIdent.Parent.IsNull or (AIdent.Parent.NodeType <> 'exprDot') or SameNode(AIdent.Parent.ChildByField('lhs'), AIdent);
 end;
 
 { Fills ALocals with the routine's by-value parameters, its variables, Result and
@@ -2409,7 +2417,7 @@ begin
     Exit;
   end;
   var Proven: Boolean:= (Name <> '') and (not ALocals.ContainsKey(Name)) and
-    (ClassifyName(Name) in [lncProven, lncConstant]);
+    (ClassifyName(Name, IsBareName(AIdent)) in [lncProven, lncConstant]);
   if not Proven then
   begin
     AChanges.Frozen:= False;
@@ -2450,7 +2458,7 @@ begin
   begin
     var Lc: string:= LowerCase(NodeText(N, ASrc));
     { A name that may be a parenless call the index did not bind stops the proof. }
-    if (not ALocals.ContainsKey(Lc)) and (ClassifyName(Lc) not in [lncConstant, lncData, lncProven]) then
+    if (not ALocals.ContainsKey(Lc)) and (ClassifyName(Lc, IsBareName(N)) not in [lncConstant, lncData, lncProven]) then
       AChanges.Frozen:= False;
   end
   else
@@ -2523,7 +2531,11 @@ begin
         CollectLocals(Proc, PF.Src, Locals);
         Locals.AddOrSetValue(LowerCase(ASym.Name), True);
         Locals.Remove('self');
+        { the names of the callee stand in its own file }
+        var CallerFile: Int64:= FFileId;
+        EnterFile(ASym.FileId);
         Result:= ReadsNoState(Proc.ChildByField('body'), PF.Src, Locals);
+        EnterFile(CallerFile);
       end;
     finally
       Locals.Free;
@@ -2534,12 +2546,12 @@ end;
 
 { A name under the call: not changed by the loop, and a local or a constant --
   or, in a frozen loop, anything the proof already vouched for. }
-function TLoopInvariantRun.NameInvariant(const ALc: string; ALocals: TDictionary<string, Boolean>;
+function TLoopInvariantRun.NameInvariant(const ALc: string; ABare: Boolean; ALocals: TDictionary<string, Boolean>;
   const AChanges: TLoopChanges): Boolean;
 begin
   if AChanges.Written.ContainsKey(ALc) then Exit(False);
   if ALocals.ContainsKey(ALc) then Exit(True);
-  var Cl: TLoopNameClass:= ClassifyName(ALc);
+  var Cl: TLoopNameClass:= ClassifyName(ALc, ABare);
   Result:= (Cl = lncConstant) or (AChanges.Frozen and (Cl in [lncData, lncProven]));
 end;
 
@@ -2560,7 +2572,7 @@ begin
   if N.IsNull or SameNode(N, ACallee) then Exit(True);
   if N.NodeType = 'exprArgNamed' then Exit(Invariant(ArgValueNode(N), ACallee, ACall, AOwnDot, ASrc, ALocals, AChanges));  // the label is not a read
   if HasAddressOf(N) then Exit(False);
-  if N.NodeType = 'identifier' then Exit(NameInvariant(LowerCase(NodeText(N, ASrc)), ALocals, AChanges));
+  if N.NodeType = 'identifier' then Exit(NameInvariant(LowerCase(NodeText(N, ASrc)), IsBareName(N), ALocals, AChanges));
   Result:= AChanges.Frozen or SameNode(N, ACall) or SameNode(N, AOwnDot) or ReadsOperandsOnly(N);
   for var I:= 0 to N.NamedChildCount - 1 do
     if Result then Result:= Invariant(N.NamedChild(I), ACallee, ACall, AOwnDot, ASrc, ALocals, AChanges);
@@ -2662,7 +2674,7 @@ begin
         var FileId: Int64;
         if not AcceptCallSite(C, Sym.Id, AOnlyFileId, FileIdOf, Seen, FileId) then Continue;
         Run.EnterFile(FileId);
-        if Run.ClassifyName(LowerCase(Sym.Name)) <> lncProven then Continue;
+        if Run.ClassifyName(LowerCase(Sym.Name), Sym.Kind = skFunction) <> lncProven then Continue;
         var PF: TParsedFile:= TAstParseCache.Get(C.FullPath);
         if PF.Tree = nil then Continue;
         Idents.Clear;

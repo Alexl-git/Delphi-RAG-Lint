@@ -327,6 +327,9 @@ begin
   for var Block: TMatch in TRegEx.Matches(string.Join(#10, ALines), '\bset\s+of\s*\(([^)]*)\)', [roIgnoreCase]) do
     for var Value: TMatch in TRegEx.Matches(Block.Groups[1].Value, '[A-Za-z_]\w*') do  // dl:ok regex-created-in-loop@ca13 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
       ANames.AddOrSetValue(LowerCase(Value.Value), True);
+  { 2.9: the values of an enumeration without a name, 'ItemType: (itString, itSep);' }
+  for var Block: TMatch in TRegEx.Matches(string.Join(#10, ALines), ':\s*\((\s*[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+\s*)\)\s*[;)]') do
+    for var Value: string in Block.Groups[1].Value.Split([',']) do ANames.AddOrSetValue(LowerCase(Trim(Value)), True);
   for var L: string in ALines do
   begin
     if not L.Contains(':') then Continue;
@@ -638,6 +641,8 @@ var
           Continue;
         end;
         var U: string:= DeclaringUnit(Si, S);
+        { 2.9: a type inside a class is known by its bare name in every descendant }
+        if (U = '') and (ParentOf(Si, S.ParentId).Kind = skClass) then Result.HasClassMember:= True;
         if U = '' then Continue;
         if IsUsed(U) then
         begin
@@ -805,6 +810,8 @@ begin
   if not TUsesText.IsUnitText(Lines) then Exit;
   ImplLine:= TUsesText.ImplementationLine(Lines);
   if ImplLine <= 0 then Exit;
+  { 2.9: an include file inside a uses clause names units this text does not show }
+  if TRegEx.IsMatch(string.Join(#10, Lines), '^\s*uses\b[^;]*\{\$i(?:nclude)?\s+[^}]+\}', [roIgnoreCase, roMultiLine]) then Exit;
   Used:= TUsesText.UsesEntries(Lines);
   Stores:= nil;
   for var St: ISymbolStore in ALookup do

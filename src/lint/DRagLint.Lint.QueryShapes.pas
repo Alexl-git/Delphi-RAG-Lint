@@ -706,7 +706,7 @@ const
   { a call that only reads, or that spins on a flag another thread changes, does no work }
   IDLE_CALL = '(?<![\w.])(?!(?:length|high|low|ord|chr|assigned|eof|eoln|pos|abs|odd|succ|pred|round|trunc|not|and|or|in|sametext|charinset|interlocked\w*|atomic\w*)\b)[\w.]+\s*\(';
   { a method called without parentheses, told by the verb its name starts with: ReadStr, MoreResults, Reduce }
-  WORK_VERB = '\b(Read|Next|More|Pop|Move|Reduce|Process|Flush|Skip|Fetch|Wait|Check|Dispatch|Consume|Receive|Advance)([A-Z]\w*)?\b(?!\s*:=)';
+  WORK_VERB = '\b(?:Internal|Do|Get)*(Execute|Read|Next|More|Pop|Move|Reduce|Process|Flush|Skip|Fetch|Wait|Check|Dispatch|Consume|Receive|Advance)([A-Z]\w*)?\b(?!\s*:=)';
   LOOK_AHEAD = 400;
 begin
   var Loop: TTSNode:= ADo.Parent;

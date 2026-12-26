@@ -903,6 +903,7 @@ begin
   try
     var Forms: TArray<TDfmFile>:= DfmFiles(AStore, Classes);
     Created:= CreatedObjects(Forms);
+    var BaseSeen: Boolean:= Classes.ClassSeen('TComponent', ['System.Classes']) <> nil;
     for var F: TDfmFile in Forms do
       for var Lit: TStringLiteral in AStore.GetLiteralsByKind(F.Id, 'dfm-prop') do
       begin
@@ -914,6 +915,8 @@ begin
         var Node: TClassNode:= Classes.ClassInForm(F, Trim(Comp.Signature));
         { A root that is no component: the .dfm is left over beside a unit without a form, and nobody loads it. }
         if (Comp.Kind = skForm) and (Node <> nil) and (Trim(Node.Sym.Heritage) <> '') and not Classes.DescendsFrom(Node, 'TComponent') then Continue;
+        { An object of a form is a component. A class that is none is another class of that name: the unit with the right one is not indexed. }
+        if BaseSeen and Classes.ChainKnown(Node) and not Classes.DescendsFrom(Node, 'TComponent') then Continue;
         if not Classes.ChainKnown(Node) or Classes.Streams(Node, Head) or Classes.Streams(Node, Lit.OwnerName) then Continue;
         var IsDeclared: Boolean:= Classes.Declares(Node, Head);
         if IsDeclared and (Classes.PropertyState(Node, Head, Decl, Owner) <> psHidden) or Classes.InOtherBranch(Node, Head) then Continue;

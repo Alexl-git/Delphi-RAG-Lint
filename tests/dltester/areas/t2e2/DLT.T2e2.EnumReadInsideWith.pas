@@ -26,8 +26,8 @@ type
     [Test] procedure R7RecordFieldBoundToField;
     /// <summary>Line 56 cmdPlain binds uEwTypes2.TEwDup.cmdPlain.</summary>
     [Test] procedure B5TieBreakBindsLastUnit;
-    /// <summary>Line 63 cmdOther (with U, GetEwObj do; the type of U is in no index) is still bound to the enum value.</summary>
-    [Test] procedure ResidualFunctionResultBoundToEnum;
+    /// <summary>Line 63 cmdOther (with U, GetEwObj do; the type of U is in no index) is bound to nothing: GetEwObj may be a member of U.</summary>
+    [Test] procedure ResidualReadStaysOpen;
     /// <summary>with U, GetEwObj do X := cmdOther fires once.</summary>
     [Test] procedure UndecidableTargetFiresOnce;
     /// <summary>The finding names the with-target member TEwObj.cmdOther.</summary>
@@ -220,7 +220,7 @@ begin
       end;
   FO.Rec('R7RecordFieldBoundToField', B15.Contains('field:uEwTypes.TEwRec.cmdDelta') and not B15.Contains('enum_value'), B15);
   FO.Rec('B5TieBreakBindsLastUnit', B56.Contains('field:uEwTypes2.TEwDup.cmdPlain') and not B56.Contains('enum_value'), B56);
-  FO.Rec('ResidualFunctionResultBoundToEnum', B63.Contains('enum_value:uEwTypes.TEwCmd.cmdOther'), B63);
+  FO.Rec('ResidualReadStaysOpen', B63.Contains('0 row(s)'), B63);
   FO.Rec('UndecidableTargetFiresOnce', HitAt(OnOut, 63) = 1, 'got ' + IntToStr(HitAt(OnOut, 63)) + ' of ' + IntToStr(Total) + ' total');  // dl:ok large-magic-number@d3ae, magic-literal@d3ae -- REVIEWED 2026-12-03 DTEST2e-B: fixture line / column / count expectation copied from the twinned PowerShell runner
   FO.Rec('NamesWithMember', Hit63.Contains('TEwObj.cmdOther'), Hit63);
   FO.Rec('NamesEnumValue', Hit63.Contains('TEwCmd.cmdOther'), Hit63);
@@ -259,9 +259,9 @@ begin
   FO.Expect('B5TieBreakBindsLastUnit');
 end;
 
-procedure TDLT2fEnumReadInsideWithTest.ResidualFunctionResultBoundToEnum;
+procedure TDLT2fEnumReadInsideWithTest.ResidualReadStaysOpen;
 begin
-  FO.Expect('ResidualFunctionResultBoundToEnum');
+  FO.Expect('ResidualReadStaysOpen');
 end;
 
 procedure TDLT2fEnumReadInsideWithTest.UndecidableTargetFiresOnce;

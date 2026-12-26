@@ -45,6 +45,7 @@ interface
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
@@ -251,7 +252,7 @@ end;
   a record helper may declare Equal without NotEqual (TTSNode); osSafe for a built-in scalar or string
   type, a pointer, a class, an interface, an enum or a set; osUnknown otherwise. Reads the fix run's
   store when one is open, else the file's own type declarations. }
-function TypeSafety(const AType: string; ALines: TStringList; ADepth: Integer): TOperandSafety;  // dl:ok too-many-exit-points@a212 -- REVIEWED 2026-11-21 FIXER-COMPILE: one guard clause per type shape (built-in, record, class, alias, file fallback); declining early is the fixer contract
+function TypeSafety(const AType: string; AFileId: Int64; ALines: TStringList; ADepth: Integer): TOperandSafety;  // dl:ok too-many-exit-points@3281 -- REVIEWED 2026-11-21 FIXER-COMPILE: one guard clause per type shape (built-in, record, class, alias, file fallback); declining early is the fixer contract
 var
   T    : string     ;
   S    : TSymbol    ;
@@ -267,7 +268,7 @@ begin
   if not TRegEx.IsMatch(T, '^' + IDENT_RE + '$') then Exit;
   Store:= AutofixStore;
   if Store <> nil then
-    for S in Store.FindSymbolsByExactName(T) do
+    for S in NamedInReach(Store, AFileId, T) do
       case S.Kind of
         skRecord:
           Exit(osUnsafe);   { a record helper is skRecord too: both mean "operators decide" }
@@ -275,7 +276,7 @@ begin
           Result:= osSafe;
         skTypeAlias:
           begin
-            Sub:= TypeSafety(S.Signature, ALines, ADepth + 1);
+            Sub:= TypeSafety(S.Signature, S.FileId, ALines, ADepth + 1);
             if Sub = osUnsafe then Exit(osUnsafe);
             if Sub = osSafe then Result:= osSafe;
           end;
@@ -286,7 +287,7 @@ begin
   if TRegEx.IsMatch(ALines.Text, '(?im)^\s*' + T + '\s*=\s*(class|interface|dispinterface|set\s+of)\b|^\s*' + T + '\s*=\s*\(') then
     Exit(osSafe);
   Match:= TRegEx.Match(ALines.Text, '(?im)^\s*' + T + '\s*=\s*(type\s+)?(?<a>[\w.]+)\s*;');
-  if Match.Success then Result:= TypeSafety(Match.Groups['a'].Value, ALines, ADepth + 1);
+  if Match.Success then Result:= TypeSafety(Match.Groups['a'].Value, AFileId, ALines, ADepth + 1);
 end;
 
 { What can be proven about AOperand at AFinding's line: a literal is safe, a bare identifier is as safe
@@ -301,11 +302,12 @@ begin
   O:= Trim(AOperand);
   if IsLiteralOperand(O) then Exit(osSafe);
   if not IsBareIdent(O) then Exit;
-  Result:= TypeSafety(DeclTypeOf(AFinding.FilePath, AFinding.StartLine, O), ALines, 0);
-  if Result <> osUnknown then Exit;
   Store:= AutofixStore;
+  var FileId: Int64:= if Store = nil then 0 else Store.FindFileIdByPath(AFinding.FilePath);
+  Result:= TypeSafety(DeclTypeOf(AFinding.FilePath, AFinding.StartLine, O), FileId, ALines, 0);
+  if Result <> osUnknown then Exit;
   if Store <> nil then
-    for S in Store.FindSymbolsByExactName(O) do
+    for S in NamedInReach(Store, FileId, O) do
       if S.Kind = skEnumValue then Exit(osSafe);
 end;
 

@@ -65,6 +65,7 @@ uses
   System.Hash,
   System.IOUtils,
   System.SysUtils,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile,
   DRagLint.CodeMap.Store;
 
@@ -127,7 +128,7 @@ begin
   TCodeMapStore.Load(FFile).Free; { it must be there and be usable }
   FState.Unsaved:= TFile.Exists(WorkFile) and TFile.Exists(BaseFile) and not SameBytes(WorkFile, BaseFile);
   if FState.Unsaved then Exit;
-  TDirectory.CreateDirectory(TPath.GetDirectoryName(WorkFile));
+  CreateFolderIfMissing(TPath.GetDirectoryName(WorkFile));
   { the base last: without it the copy does not count }
   WriteFileAtomic(WorkFile, TFile.ReadAllBytes(FFile));
   WriteFileAtomic(BaseFile, TFile.ReadAllBytes(WorkFile));
@@ -219,7 +220,7 @@ procedure TCodeMapEdit.SaveAs(const pName: string);
 begin
   var Target: string:= TCodeMapStore.FileOf(FDb, pName);
   if TFile.Exists(Target) then raise ECodeMap.CreateFmt('Not saved: there is a map of that name already: %s. Choose another name', [Target]);
-  TDirectory.CreateDirectory(TPath.GetDirectoryName(Target));
+  CreateFolderIfMissing(TPath.GetDirectoryName(Target));
   WriteFileAtomic(Target, TFile.ReadAllBytes(WorkFile));
   DropWork;
   FFile:= Target;

@@ -131,7 +131,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Hash, System.Math, System.Generics.Defaults, Winapi.Windows,
-  DRagLint.Project.CondSelect;
+  DRagLint.Core.Encoding, DRagLint.Project.CondSelect;
 
 const
   STORE_SUFFIX = '.routine-history.txt';
@@ -161,7 +161,7 @@ begin
   Result:= '';
   var Path:= TPath.Combine(pRoot, MAILMAP_FILE);
   if TFile.Exists(Path) then
-    Result:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(Path)).TrimLeft([#$FEFF]);
+    Result:= TEncoding.UTF8.GetString(TSourceFile.ReadAllBytes(Path)).TrimLeft([#$FEFF]);
 end;
 
 { TRefreshCounts }

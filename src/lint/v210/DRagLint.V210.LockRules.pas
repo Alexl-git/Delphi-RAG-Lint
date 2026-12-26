@@ -648,7 +648,7 @@ begin
   if ANode.NodeType <> N_IDENT then Exit;
   var LName: string:= CmpText(FSrc, ANode);
   if FScope.TypeAt(LName, Integer(ANode.StartPoint.Row) + 1) <> '' then Exit;
-  Result:= Length(FCtx.Store.FindSymbolsByNameOfKinds(LName, [skClass])) > 0;
+  Result:= Length(InReach(FCtx.Store, FCtx.FileId, FCtx.Store.FindSymbolsByNameOfKinds(LName, [skClass]))) > 0;
   if (not Result) and (FCtx.LibStore <> nil) then
     Result:= Length(FCtx.LibStore.FindSymbolsByNameOfKinds(LName, [skClass], False)) > 0;
 end;
@@ -679,7 +679,7 @@ begin
   var LType: string:= TypeOf(LNode);
   if (LNode.NodeType = N_STRING) or MatchStr(LType, STRING_TYPES) then Exit(WHAT_STRING);
   if NamesClass(LNode) or (LType = TYPE_CLASS) or (CmpLeaf(CmpLow(FSrc, LNode)) = MEMBER_CLASS_TYPE) then Exit(WHAT_CLASS);
-  if (LType <> '') and (Length(FCtx.Store.FindSymbolsByNameOfKinds(LType, [skClassRef])) > 0) then Result:= WHAT_CLASS;
+  if (LType <> '') and (Length(InReach(FCtx.Store, FCtx.FileId, FCtx.Store.FindSymbolsByNameOfKinds(LType, [skClassRef]))) > 0) then Result:= WHAT_CLASS;
 end;
 
 { The Application or Screen object of the form library. }
@@ -692,7 +692,8 @@ begin
   var LType: string:= TypeOf(AArg);
   if LType <> '' then Exit(MatchStr(LType, UI_GLOBAL_TYPES));
   Result:= (AArg.NodeType = N_IDENT) and FText.Contains(FORMS_UNIT) and
-    (Length(FCtx.Store.FindSymbolsByNameOfKinds(LName, [skVarDecl, skField, skProperty, skFunction, skMethod])) = 0);
+    (Length(BareInReach(FCtx.Store, FCtx.FileId,
+      FCtx.Store.FindSymbolsByNameOfKinds(LName, [skVarDecl, skField, skProperty, skFunction, skMethod]))) = 0);
 end;
 
 procedure TLockScan.CheckMonitorObject(const ACall: TTSNode);
@@ -887,8 +888,9 @@ begin
   if (LLock < 0) or not LOCK_TYPES[LLock].IsRecord then Exit;
   { a call without brackets returns a new value, not a copy of a lock in use }
   var LLeaf: string:= CmpLeaf(CmpLow(FSrc, LValue));
-  if (LLeaf = NAME_CREATE) or
-    (Length(FCtx.Store.FindSymbolsByNameOfKinds(LLeaf, [skFunction, skMethod, skConstructor])) > 0) then Exit;
+  var LRoutines: TArray<TSymbol>:= FCtx.Store.FindSymbolsByNameOfKinds(LLeaf, [skFunction, skMethod, skConstructor]);
+  LRoutines:= if LValue.NodeType = N_IDENT then BareInReach(FCtx.Store, FCtx.FileId, LRoutines) else InReach(FCtx.Store, FCtx.FileId, LRoutines);
+  if (LLeaf = NAME_CREATE) or (LRoutines <> nil) then Exit;
   Report(RULE_LOCK_COPIED, SEV_WARNING, Format('%s is a lock record (%s) and is copied here: the copy has its own state, so the ' +
     'two do not exclude each other, and a copy of a held or initialised lock is corrupt. Share one lock, through a ' +
     'pointer or a class', [CmpText(FSrc, LValue), LOCK_TYPES[LLock].Name]), LValue);
