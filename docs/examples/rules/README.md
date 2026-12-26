@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 788. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -246,7 +246,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`replace-without-effect`](replace-without-effect.md) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](reraise-loses-stack.md) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](reserved-word-identifier.md) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
-* [`rtl-result-discarded`](rtl-result-discarded.md) - Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);
+* [`rtl-result-discarded`](rtl-result-discarded.md) - Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
@@ -385,6 +385,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`needless-exit`](needless-exit.md) - Exit as the last statement of a routine does nothing -- remove it
 * [`nonminimal-bool`](nonminimal-bool.md) - Negated comparison can be written without not: use \<> for not (A = B), = for not (A \<> B), A not in S for not (A in S).
 * [`override-only-inherited`](override-only-inherited.md) - Override that only calls inherited
+* [`own-routine-without-caller`](own-routine-without-caller.md) - A routine in the interface section has no caller in this project
 * [`redundant-as-tobject`](redundant-as-tobject.md) - Redundant 'as TObject' cast - every Delphi object is already a TObject
 * [`redundant-cast`](redundant-cast.md) - Cast of a value to the type it already has (no-op); with a 1.44 index (ref\_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map
 * [`redundant-continue-exit`](redundant-continue-exit.md) - Continue or Exit as the last statement of a loop or routine does nothing -- remove it
@@ -846,6 +847,10 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`mixed-case-hex`](mixed-case-hex.md) - Hex literal mixes upper- and lower-case digits -- pick one case so the value reads consistently.
 * [`multiple-statements-per-line`](multiple-statements-per-line.md) - Two or more statements share one source line
 * [`nested-with`](nested-with.md) - Nested with statement (scope highly ambiguous)
+* [`own-class-member-count`](own-class-member-count.md) - A class has more than 60 members
+* [`own-form-uses-data-layer`](own-form-uses-data-layer.md) - A form unit uses a unit of the data layer
+* [`own-query-outside-datamodule`](own-query-outside-datamodule.md) - A query component lies on a form, not on a data module
+* [`own-sql-names-table`](own-sql-names-table.md) - SQL text in the code names a table of the list
 * [`public-field`](public-field.md) - Public field on a class breaks encapsulation -- a read-only property already fronts it; keep the field private behind that property.
 * [`sql-select-star`](sql-select-star.md) - SELECT \* returns whatever columns the table has today -- name the columns you need.
 * [`superfluous-semicolon`](superfluous-semicolon.md) - A ';' that forms an empty statement: after another ';', after a statement that already ends in ';', or right after begin / try / repeat / except / finally / else / initialization. The empty body of if / for / while / with is left to empty-conditional / empty-loop-body

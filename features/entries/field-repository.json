@@ -1298,7 +1298,7 @@
   "verified": {
     "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.7.0",
-    "surfaceHash": "7134d69b0808d25e732d70252618df36a26f8bde422ea00f8ef62a7c0929d9e0"
+    "build": "2.8.0",
+    "surfaceHash": "e11cce977f47edc7f3324bea5d2639391259a89bd9ff2a39a6f4b061fb4e2591"
   }
 }

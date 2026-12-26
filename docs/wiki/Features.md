@@ -158,17 +158,17 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**772 rules. 166 have an auto-fix. 515 are on by default.** 615 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**789 rules. 166 have an auto-fix. 515 are on by default.** 627 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 301 | 48 |
+| bug-patterns | 306 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
-| dead-code | 26 | 16 |
+| dead-code | 27 | 16 |
 | dependency-injection | 13 | - |
-| documentation | 11 | 6 |
+| documentation | 12 | 6 |
 | field-repo | 11 | - |
 | firedac | 7 | 3 |
 | metrics | 8 | - |
@@ -178,13 +178,13 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 20 | 4 |
 | policy | 8 | - |
 | project-wide | 84 | 9 |
-| refactoring | 43 | 19 |
+| refactoring | 45 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
 | security | 77 | 2 |
-| structure | 37 | 17 |
+| structure | 43 | 17 |
 | ui | 1 | 1 |
-| **Total** | **767** | **166** |
+| **Total** | **789** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -287,7 +287,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 767 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 789 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -323,6 +323,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [RTL string and path lint rules](v151-rtlstr-rules) | `lint` | experimental |
 | [RTTI unavailable (lint rule)](rtti-unavailable) | `lint-all` |  |
 | [Rule defaults measured in 1.68](rule-defaults-168) | `rules`; `explain` |  |
+| [Rules of your own](own-rules) | `rule-check`; `rule-allow`; drag-lint > Rules > New Rule from a Query... |  |
 | [Run AST Checks](Run-AST-Checks) | About window: Run AST Checks; `check-ast` |  |
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |
@@ -474,6 +475,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
 | [code-list](code-list) | `code-list` |  |
 | [Codebase health report](report) | `report` | experimental |
+| [codemap](codemap) | drag-lint > Reports > Maps of the project; `codemap` |  |
 | [communities](communities) | drag-lint > Uses & Dependencies > Communities...; `communities` |  |
 | [coverage](coverage) | `coverage` |  |
 | [Cycles fix (mechanical, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles`; drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...; View > Tool Windows > drag-lint > Uses & Deps > This project -- Circular uses (cycles --fix); Structure form: Fix this cycle (dry run)...; Structure form: Apply cycle fix...; `charts\src\Emit-Cycles.ps1` |  |
@@ -484,7 +486,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Export Graph (DOT)](Export-Graph-DOT) | drag-lint > Generate & Export > Export Graph (DOT)...; drag-lint > Generate & Export > Interactive Graph...; `graph` |  |
 | [Export to Obsidian](Export-to-Obsidian) | drag-lint > Generate & Export > Export to Obsidian...; `export obsidian` |  |
 | [Find Dead Code](Find-Dead-Code) | drag-lint > Code Quality > Find Dead Code...; `find-deadcode` |  |
-| [font-report](font-report) | `font-report` |  |
+| [font-report](font-report) | drag-lint > Reports > Fonts of the project; `font-report` |  |
 | [Forms for testers (CSV)](Generate-Test-Helper-CSV) | drag-lint > Reports > Forms for testers (CSV)...; `forms-csv` |  |
 | [Graphs in drag-lint](Graphs-in-drag-lint) | procedure: `docs\wiki\Graphs-in-drag-lint.md` |  |
 | [Halstead counts and maintainability index (metrics)](smell-rules-g60-and-halstead) | `metrics` |  |
@@ -651,6 +653,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
 | [Field repository: ORM preservation proof and run rollback](repo-verify-preserve) | `repo verify-preserve`; `repo restore` |  |
 | [Field repository: read hand-edited ORM units back](repo-read-orm) | `repo read-orm` |  |
+| [Field repository: the events of one form in every form and server module](repo-sync-events) | `repo sync-events` |  |
 | [Field repository: which side runs a field event](repo-event-side) | `repo event-side` |  |
 | [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo import-fields`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; `repo gen-orm-tests`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |
 | [Generate grid column event handlers from the field repository](repo-gen-events) | `repo gen-events` |  |

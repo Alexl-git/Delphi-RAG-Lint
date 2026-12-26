@@ -2037,8 +2037,8 @@
       "title": "lint",
       "about": "Lints one file or a project file set, and previews or applies automatic fixes",
       "wikiPage": "lint",
-      "usage": "lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
-      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4; CI); --baseline refuses a baseline of the other edge mode (exit 2)\n[--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project\nrules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)\n<path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)\n[--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).\n[--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)\n[--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:\nthey rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)\n[--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:\nfor editor buffers snapshotted to a temp file -- fixes store membership, file id,\nunit-name and the reported path)",
+      "usage": "lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>[,<id>...]|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4; CI); --baseline refuses a baseline of the other edge mode (exit 2)\n[--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project\nrules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)\n<path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)\n[--output <file>]: the answer -- the text, or the document of --json / --format sarif -- is written to the file instead of stdout (a note on stderr).\n[--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)\n[--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:\nthey rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)\n[--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:\nfor editor buffers snapshotted to a temp file -- fixes store membership, file id,\nunit-name and the reported path)",
       "params": [
         {
           "name": "",
@@ -2060,7 +2060,7 @@
         },
         {
           "name": "--rule",
-          "arg": "<id>|help",
+          "arg": "<id>[,<id>...]|help",
           "help": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules.",
           "kind": "value"
         },
@@ -2413,7 +2413,7 @@
       "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
       "wikiPage": "lint-all",
       "usage": "lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]",
-      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1). No other database of that folder is read (2.8): a unit is judged with the projects of the manifest, of the same .groupproj, of its dl:shared header and of --shared-db; stderr and the report name each index asked and each one that could not be opened.\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto / taint-resource-injection (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93), taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) and taint-resource-injection (2.9, CWE-99: the database a connection opens) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.\n--taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every\ncatalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted\n(a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1). No other database of that folder is read (2.8): a unit is judged with the projects of the manifest, of the same .groupproj, of its dl:shared header and of --shared-db; stderr and the report name each index asked and each one that could not be opened. --notices-file has them in one notice, other-project-indexes (2.9): used[] {name, db, used_there} and left_out[] {name, reason not-opened|not-current}; it is no finding and the exit code is unchanged. --shared-db none (2.9) asks no other project: a symbol that only another project uses is reported.\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto / taint-resource-injection (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93), taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) and taint-resource-injection (2.9, CWE-99: the database a connection opens) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.\n--taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every\ncatalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted\n(a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
       "params": [
         {
           "name": "--profile",
@@ -4080,6 +4080,139 @@
           "name": "--dry-run",
           "help": "only report what would be done; nothing is written, started or changed.",
           "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "rule-allow",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "own-rules",
+      "title": "Rules of your own",
+      "about": "Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity",
+      "wikiPage": "own-rules",
+      "usage": "rule-allow <project folder>\\_D-RAG\\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]",
+      "summary": "(lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<project folder>\\_D-RAG\\rules",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--dry-run",
+          "kind": "switch"
+        },
+        {
+          "name": "--revoke",
+          "help": "takes the yes back.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "kind": "enum",
+          "values": ["json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["<project folder>\\_D-RAG\\rules"],
+            ["--project"],
+            ["--db"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "rule-check",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "own-rules",
+      "title": "Rules of your own",
+      "about": "Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity",
+      "wikiPage": "own-rules",
+      "usage": "rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]",
+      "summary": "(checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)",
+      "params": [
+        {
+          "name": "",
+          "arg": "<file.dlrule.json>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>",
+          "kind": "path-dir"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "kind": "enum",
+          "values": ["json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
         }
       ]
     },
@@ -9049,8 +9182,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(2.7: --stream-form binary leaves out Writer / Reader and MStreams, --base-units on also writes the small public base units the classes need (binary form, no design-time pair); new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: one RegisterComponents call over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
+      "usage": "repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.7: --stream-form binary leaves out Writer / Reader and MStreams, --base-units on also writes the small public base units the classes need (binary form, no design-time pair); new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: one RegisterComponents call over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
       "params": [
         {
           "name": "--repo",
@@ -9098,6 +9231,13 @@
           "name": "--base-units",
           "arg": "on|off",
           "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
+        },
+        {
+          "name": "--field-events",
+          "arg": "on|off",
+          "help": "2.9: on writes the stored field events marked server or both into the generated units; off takes them out again. Default: no event code is added and existing event code stays.",
           "kind": "enum",
           "values": ["on", "off"]
         },
@@ -9171,8 +9311,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as another region of the table's i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\" (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
+      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as another region of the table's i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\" (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
       "params": [
         {
           "name": "--repo",
@@ -9245,6 +9385,13 @@
           "name": "--base-units",
           "arg": "on|off",
           "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
+        },
+        {
+          "name": "--field-events",
+          "arg": "on|off",
+          "help": "2.9: on writes the stored field events marked server or both into the generated units; off takes them out again. Default: no event code is added and existing event code stays.",
           "kind": "enum",
           "values": ["on", "off"]
         },
@@ -9506,8 +9653,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(2.7: --stream-form services|binary sends the object with WriteTo / ReadFrom; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
+      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.7: --stream-form services|binary sends the object with WriteTo / ReadFrom; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
       "params": [
         {
           "name": "--repo",
@@ -9585,6 +9732,13 @@
           "values": ["on", "off"]
         },
         {
+          "name": "--field-events",
+          "arg": "on|off",
+          "help": "2.9: on writes the stored field events marked server or both into the generated units; off takes them out again. Default: no event code is added and existing event code stays.",
+          "kind": "enum",
+          "values": ["on", "off"]
+        },
+        {
           "name": "--save",
           "help": "2.5, with --timestamp-bind and --apply (update-orm, gen-dataservice): store the value as the repository setting timestamp_bind (DL_META), so every later update-orm / gen-dataservice run without --timestamp-bind uses it; --timestamp-bind none --save clears it. 2.6: the same for --domain-bind (DL_META `domain_bind:<DOMAIN>`). A dry run stores nothing.",
           "kind": "switch",
@@ -9655,7 +9809,7 @@
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
       "usage": "repo migrate (--repo <file> | --project <project file>) [--apply]",
-      "summary": "(schema 1 .. 12 -> 13: 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)",
+      "summary": "(schema 1 .. 13 -> 14: 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-14 file prints already at schema 14)",
       "params": [
         {
           "name": "--repo",
@@ -11057,8 +11211,8 @@
       "title": "Field repository: which side runs a field event",
       "about": "repo event-side: whether a stored field event runs in the client, on the server or on both, by a rule or as you set it; warns about dialogs in server code",
       "wikiPage": "repo-event-side",
-      "usage": "repo event-side (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD.Event>=<side> [--set ...] | --derive [--table <T>] [--apply]",
-      "summary": "(2.9; which side runs each stored field event: client, server or both; --list prints the side, derived or set, and why; the rule: OnValidate, OnChange, calculations and dataset events = both, display and grid events = client; no event is refused for the server, code for it that uses a name of rules\\event-side-ui-names.json gets a warning; --set stores a side by hand, client | server | both, or derived to go back to the rule; --derive writes the sides of the rule for readers of the table DL_EVENT_SIDES, dry run unless --apply, a side set by hand is never overwritten; --set and --apply need repository schema 13 (repo migrate --apply); exit 1 repository or name list missing, 2 usage, unknown side or an event with no code)",
+      "usage": "repo event-side (--repo <file> | --project <project file>) --list [--table <T>] [--dfm <form.dfm>] [--json] | --set <TABLE.FIELD.Event>=<side> [--set ...] | --derive [--table <T>] [--apply]",
+      "summary": "(<TABLE.Event> for a dataset event) (2.9; which side runs each stored field event: client, server or both; --list prints the side, derived or set, and why; the rule: OnValidate, OnChange, calculations and dataset events = both, display and grid events = client; no event is refused for the server, code for it that uses a name of rules\\event-side-ui-names.json gets a warning, with --dfm also code that uses a control of that form or a routine that opens a dialog; --set stores a side by hand, client | server | both, or derived to go back to the rule; --derive writes the sides of the rule for readers of the table DL_EVENT_SIDES, dry run unless --apply, a side set by hand is never overwritten; --set and --apply need repository schema 13 (repo migrate --apply); exit 1 repository or name list missing, 2 usage, unknown side or an event with no code)",
       "params": [
         {
           "name": "--repo",
@@ -11089,6 +11243,12 @@
           "kind": "value"
         },
         {
+          "name": "--dfm",
+          "arg": "<form.dfm>",
+          "help": "with --list: the form the code comes from; its controls and the routines of its unit that open a dialog give warnings too.",
+          "kind": "path-file"
+        },
+        {
           "name": "--json",
           "help": "with --list: one JSON document with the lists events and counts.",
           "kind": "switch"
@@ -11096,7 +11256,7 @@
         {
           "name": "--set",
           "arg": "<TABLE.FIELD.Event>=<side>",
-          "help": "store a side by hand: client, server or both; derived goes back to the rule. Repeatable; all or none.",
+          "help": "store a side by hand: client, server or both; derived goes back to the rule. An event of the dataset has no field: TABLE.BeforePost. Repeatable; all or none.",
           "kind": "value",
           "required": true,
           "alternative": true,
@@ -11364,6 +11524,104 @@
       ]
     },
     {
+      "verb": "repo sync-events",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-sync-events",
+      "title": "Field repository: the events of one form in every form and server module",
+      "about": "repo sync-events: takes the field event code of one form into the field repository and writes it to other forms and server data modules, as one plan",
+      "wikiPage": "repo-sync-events",
+      "usage": "repo sync-events --from <form.dfm> [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "summary": "(2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)",
+      "params": [
+        {
+          "name": "--from",
+          "arg": "<form.dfm>",
+          "help": "the form whose field events are taken; it is only read.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--to",
+          "arg": "<form.dfm>[;...]",
+          "help": "client forms that get the events of side client and both; one that belongs to --server-project counts as server.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--to-server",
+          "arg": "<dm.dfm>[;...]",
+          "help": "data modules or forms of the server; they get the events of side server and both.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--targets",
+          "arg": "<file>",
+          "help": "a list of targets: lines `client <file>`, `server <file>`, `server-project <file>`; # is a comment.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--server-project",
+          "arg": "<X.dproj>",
+          "help": "the server project: its units count as server, and its index is searched for assignments that skip a client-only event.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "help": "the repository file; give this or --project.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "help": "the project of the source form: finds the repository without --repo, the BDE policy, and dialogs in routines of other units.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "help": "write every checked change; without it the command is a dry run.",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>",
+          "help": "write the changes of this file only: the # plan line of the dry run and one id per line.",
+          "kind": "path-file",
+          "writes": true
+        },
+        {
+          "name": "--dry-run",
+          "help": "print the plan and write nothing, whatever else is given.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "one JSON document: targets, events, changeSet, rows, plan, warnings, serverWrites, applied, log, errors.",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--select"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "repo write-dfm",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -11372,7 +11630,7 @@
       "about": "Brings the persistent fields of a text DFM, and their declarations in its unit, in line with the field repository as a change set, dry run by default",
       "wikiPage": "repo-write-dfm",
       "usage": "repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
-      "summary": "(the property changes that bring the persistent fields of a text DFM in line with the repository, and with --names the fields of one dataset to add or remove, declarations in the unit included; a field event the repository holds code for and the form lacks becomes an unchecked new handler (DFM + method), a graphical row (FIELD_KIND 10) whose grid column the form lacks an unchecked new TcxGridDBColumn with its GRID_* handlers, and a removed field takes the grid / layout items bound to it as linked unchecked changes; every byte outside a change stays, the new text is checked by Delphi's own reader first, each changed file gets a backup; what cannot be settled is BLOCKED with the reason; the repository is only read; no --apply = dry run; a --select file needs the # plan line of its dry run; a binary DFM is refused; the project setting fieldrepo.bde (full | readonly | none, read per form: --project, else the _D-RAG at or above the form, else at or above the repository) closes BDE datasets and the plan names the policy and its source; exit 1 plan / write failure, a changed plan or a bad fieldrepo.bde value, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67).",
+      "summary": "(the property changes that bring the persistent fields of a text DFM in line with the repository, and with --names the fields of one dataset to add or remove, declarations in the unit included; a field event the repository holds code for and the form lacks becomes an unchecked new handler (DFM + method), a dataset without OnCalcFields gets one for the calculated fields the repository holds code for (2.9, unchecked), a graphical row (FIELD_KIND 10) whose grid column the form lacks an unchecked new TcxGridDBColumn with its GRID_* handlers, and a removed field takes the grid / layout items bound to it as linked unchecked changes; every byte outside a change stays, the new text is checked by Delphi's own reader first, each changed file gets a backup; what cannot be settled is BLOCKED with the reason; the repository is only read; no --apply = dry run; a --select file needs the # plan line of its dry run; a binary DFM is refused; the project setting fieldrepo.bde (full | readonly | none, read per form: --project, else the _D-RAG at or above the form, else at or above the repository) closes BDE datasets and the plan names the policy and its source; exit 1 plan / write failure, a changed plan or a bad fieldrepo.bde value, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67).",
       "params": [
         {
           "name": "--dfm",
@@ -12060,7 +12318,7 @@
       "title": "site",
       "about": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "wikiPage": "site",
-      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]",
+      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...] [--history [--no-names]]",
       "summary": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "writes": true,
       "params": [
@@ -12127,6 +12385,16 @@
           "help": "the library index that says which unit declares a name outside the project; default: the one of the manifest; none = without; repeatable.",
           "kind": "db",
           "repeatable": true
+        },
+        {
+          "name": "--history",
+          "help": "say on each routine when and by whom it was last changed, from git blame or hg annotate (routine-history).",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-names",
+          "help": "with --history: letters instead of the names of people, for a site that leaves the team.",
+          "kind": "switch"
         }
       ],
       "exclusive": [
@@ -12148,7 +12416,7 @@
       "about": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "wikiPage": "site",
       "usage": "site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides",
-      "summary": "Static API reference site of one project index (offline HTML files, no server):\nindex.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and\ntypes\\<class>.html = one page per unit and per class / interface with its DocInsight text\n(summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:\nuses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to\nits page, the centre opens the declaration via draglint://). Per routine / property: callers\n(= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;\nper form: its .dfm event wiring (= wiring). Same index -> byte-identical files.\n--output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental\n(changed files only, unchanged charts reused, gone pages removed; --full lays out every chart\nagain). --max-pages N caps the pages (unit order); a cut name is not linked.\n--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their\nentries; a unit whose file changed after it was indexed is left out and counted.\n--guides adds guides\\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,\n[[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages\nof the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.\n--check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.\n--link <name>=<folder> links a type or unit of another project to its page in the site of that project; <folder> is where that site\nstands, =<url> the address it is published at. --rtl-help links the types of the RTL, VCL and FireDAC to the online help of Embarcadero.\nA name neither holds gets no link. The build opens no connection. --library-db names the index that says which library unit declares\na name (default: the one of the manifest). A type page also lists the members it inherits from the types of the project.\nNeeds Graphviz dot.exe (found as for ask). Read-only for the index.\nExit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,\nno --output, bad --max-pages, no index, --output not empty, not a site, --link without a site there); 3 = unknown flag.",
+      "summary": "Static API reference site of one project index (offline HTML files, no server):\nindex.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and\ntypes\\<class>.html = one page per unit and per class / interface with its DocInsight text\n(summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:\nuses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to\nits page, the centre opens the declaration via draglint://). Per routine / property: callers\n(= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;\nper form: its .dfm event wiring (= wiring). Same index -> byte-identical files.\n--output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental\n(changed files only, unchanged charts reused, gone pages removed; --full lays out every chart\nagain). --max-pages N caps the pages (unit order); a cut name is not linked.\n--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their\nentries; a unit whose file changed after it was indexed is left out and counted.\n--guides adds guides\\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,\n[[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages\nof the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.\n--check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.\n--link <name>=<folder> links a type or unit of another project to its page in the site of that project; <folder> is where that site\nstands, =<url> the address it is published at. --rtl-help links the types of the RTL, VCL and FireDAC to the online help of Embarcadero.\nA name neither holds gets no link. The build opens no connection. --library-db names the index that says which library unit declares\na name (default: the one of the manifest). A type page also lists the members it inherits from the types of the project.\n--history says on each routine when and by whom it was last changed (git blame, hg annotate; kept beside the index, see routine-history);\n--no-names prints letters instead of the names.\nNeeds Graphviz dot.exe (found as for ask). Read-only for the index.\nExit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,\nno --output, bad --max-pages, no index, --output not empty, not a site, --link without a site there); 3 = unknown flag.",
       "params": [
         {
           "name": "--db",
@@ -13883,8 +14151,8 @@
       "title": "Project Explorer",
       "about": "Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source",
       "wikiPage": "explorer",
-      "usage": "explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]",
-      "summary": "Project Explorer: one offline HTML file with the units, classes and routines of the project by area.\nOwn code only: the units the project file names and those below their folders; the header counts the units left out.\nWithout --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).\n--findings colours the map by the findings of a lint-all --json document, --changes-since by the commits\nsince a revision or day. Coverage that import-coverage stored beside the index is used without a flag.\n--no-source-links leaves out every full path and source link, for a file that leaves the team.\n--wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,\nmap.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder\nmust be new, empty or an earlier wiki or site; a re-run writes only changed files.\n--guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.\n--link, --rtl-help and --library-db link the names of other projects and of the RTL, as in `site`; only with --wiki.\nSame index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.\nExit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,\nor an index without own units (nothing is written); 3 = unknown flag.",
+      "usage": "explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--owners] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]",
+      "summary": "Project Explorer: one offline HTML file with the units, classes and routines of the project by area.\nOwn code only: the units the project file names and those below their folders; the header counts the units left out.\nWithout --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).\n--findings colours the map by the findings of a lint-all --json document, --changes-since by the commits\nsince a revision or day, --owners by how many people changed each unit (git or hg; counts, no names). Coverage that import-coverage stored beside the index is used without a flag.\n--no-source-links leaves out every full path and source link, for a file that leaves the team.\n--wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,\nmap.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder\nmust be new, empty or an earlier wiki or site; a re-run writes only changed files.\n--guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.\n--link, --rtl-help and --library-db link the names of other projects and of the RTL, as in `site`; only with --wiki.\nSame index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.\nExit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,\nor an index without own units (nothing is written); 3 = unknown flag.",
       "params": [
         {
           "name": "--db",
@@ -14100,6 +14368,632 @@
           "name": "--dl-only",
           "help": "--dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all] runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new",
           "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "codemap new",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap new <map> [--text <note>] (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "(a map of units, types, routines and fields you choose and keep)\nA map is the file <index folder>\\maps\\<map>.dlmap.json: names, groups and notes, no path and no link. Commit it and share it.\nIn every codemap verb <map> may also be the full path of a *.dlmap.json file.\nExit 0 = done; 1 = a name does not stand for one node or symbol (check: such a node; else nothing is changed); 2 = usage, no index, or a map that cannot be used; 3 = unknown flag.",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--text",
+          "arg": "<note>",
+          "help": "new, note: the note on a map or a node; edit: the group, the note or the new name.",
+          "kind": "value"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap list",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap list [--json | --html [--output <file>]] (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "The maps in the maps folder of the index. --html is the page the DL Console and RAD Studio show.",
+      "params": [
+        {
+          "name": "--json",
+          "help": "related, show, check, list: print one JSON document.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "show: one page with a drawing and two tables; list: the page with the maps.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "show, list --html: write to a file instead of stdout; edit: the page (needed).",
+          "kind": "path-file"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap add",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap add <map> <qname>... [--group <group>] (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "All of the names or none. An overload needs its parameter types: \"Unit.Class.Method(Integer)\".",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "",
+          "arg": "<qname>",
+          "kind": "value",
+          "required": true,
+          "repeatable": true
+        },
+        {
+          "name": "--group",
+          "arg": "<group>",
+          "help": "add, related --add, group: the group of the nodes.",
+          "kind": "value"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap remove",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap remove <map> <qname>... (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "Takes nodes off the map: all of the names or none.",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "",
+          "arg": "<qname>",
+          "kind": "value",
+          "required": true,
+          "repeatable": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap related",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap related <map> <qname> --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add] [--group <group>] [--json] (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "The neighbours in the index, * = on the map. --add takes them; --group goes with --add.",
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "",
+          "arg": "<qname>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--kind",
+          "arg": "callers|callees|uses|used-by|ancestors|descendants|fields",
+          "help": "related: callers, callees, uses, used-by, ancestors, descendants or fields.",
+          "kind": "enum",
+          "values": ["callers", "callees", "uses", "used-by", "ancestors", "descendants", "fields"],
+          "required": true
+        },
+        {
+          "name": "--add",
+          "help": "related: put what was found on the map.",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--group",
+          "arg": "<group>",
+          "help": "add, related --add, group: the group of the nodes.",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "help": "related, show, check, list: print one JSON document.",
+          "kind": "switch"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap group",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap group <map> <qname>... (--group <group> | --clear) (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "--clear takes the nodes out of their group.",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "",
+          "arg": "<qname>",
+          "kind": "value",
+          "required": true,
+          "repeatable": true
+        },
+        {
+          "name": "--group",
+          "arg": "<group>",
+          "help": "add, related --add, group: the group of the nodes.",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--clear",
+          "help": "group, note: take the group or the note away.",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--group"],
+            ["--clear"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap note",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap note <map> [<qname>] (--text <note> | --clear) (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "A note on a node; without <qname> on the map. --clear removes it.",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "",
+          "arg": "<qname>",
+          "kind": "value"
+        },
+        {
+          "name": "--text",
+          "arg": "<note>",
+          "help": "new, note: the note on a map or a node; edit: the group, the note or the new name.",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--clear",
+          "help": "group, note: take the group or the note away.",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--text"],
+            ["--clear"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap show",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap show <map> [--html | --dot | --json] [--output <file>] (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "The nodes and the links between them, read from the index at every show and never stored. --html is one page that needs no Graphviz. Same map and same index give the same bytes.",
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--html",
+          "help": "show: one page with a drawing and two tables; list: the page with the maps.",
+          "kind": "switch"
+        },
+        {
+          "name": "--dot",
+          "help": "show: text for Graphviz.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "related, show, check, list: print one JSON document.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "show, list --html: write to a file instead of stdout; edit: the page (needed).",
+          "kind": "path-file"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--html"],
+            ["--dot"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap check",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap check <map> [--json] (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "Names each node that is not in the index any more, or means more than one symbol now, with the nearest names.",
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--json",
+          "help": "related, show, check, list: print one JSON document.",
+          "kind": "switch"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "codemap edit",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+      "wikiPage": "codemap",
+      "usage": "codemap edit <map> [<qname>] --do <step> [--text <text>] --output <file> (--db <file.sqlite> | --project <X.dproj>)",
+      "summary": "One click in the window of a map: changes a working copy below the temporary folder, writes its page to <file>; exit 1 = refused, the page says why.\nSteps with <qname>: add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note. Without: open, new, save, save-as, discard.\n--text is the group, the note or the new name. Only save, save-as and new write a map file; what is not saved stays in the working copy.",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<map>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "",
+          "arg": "<qname>",
+          "kind": "value"
+        },
+        {
+          "name": "--do",
+          "arg": "<step>",
+          "help": "edit: open, new, add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note, save, save-as or discard.",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--text",
+          "arg": "<text>",
+          "help": "new, note: the note on a map or a node; edit: the group, the note or the new name.",
+          "kind": "value"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "show, list --html: write to a file instead of stdout; edit: the page (needed).",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index; its folder holds the folder maps.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "help": "the project whose index is used, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
         }
       ]
     },
@@ -15814,6 +16708,92 @@
             ["--json"],
             ["--format"]
           ]
+        }
+      ]
+    },
+    {
+      "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint",
+      "title": "lint",
+      "about": "Lints one file or a project file set, and previews or applies automatic fixes",
+      "wikiPage": "lint",
+      "usage": "lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
+      "summary": "see wiki page: autofix-wave",
+      "params": [
+        {
+          "name": "",
+          "arg": "<path>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--profile",
+          "arg": "<name>",
+          "help": "named rule profile (a set of enabled rules and severities) from the rules directory.",
+          "kind": "value"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>",
+          "help": "Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches.",
+          "kind": "value"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>|help",
+          "help": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules.",
+          "kind": "value"
+        },
+        {
+          "name": "--disable",
+          "arg": "id1,id2",
+          "help": "comma list of rule ids switched off for this run.",
+          "kind": "value"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>",
+          "help": "folder holding the rule definition files; default: rules\\ next to the exe.",
+          "kind": "path-dir"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--labels",
+          "help": "print the finding's rule label (the short text) in front of each message.",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-preprocess",
+          "help": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches.",
+          "kind": "switch"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>",
+          "help": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2.",
+          "kind": "db"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>",
+          "help": "build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one.",
+          "kind": "value"
+        },
+        {
+          "name": "--no-budget",
+          "help": "no time or size budget: the run takes as long as it needs.",
+          "kind": "switch"
+        },
+        {
+          "name": "--dl-only",
+          "help": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP.",
+          "kind": "switch"
         }
       ]
     },
@@ -19125,6 +20105,14 @@
       "about": "Shows the public surface of a class: its members and signatures, without the method bodies"
     },
     {
+      "path": "drag-lint > Reports > Maps of the project",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "codemap",
+      "title": "codemap",
+      "about": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone"
+    },
+    {
       "path": "drag-lint > Find Command...",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -19589,6 +20577,14 @@
       "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
     },
     {
+      "path": "drag-lint > Reports > Fonts of the project",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "font-report",
+      "title": "font-report",
+      "about": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through"
+    },
+    {
       "path": "drag-lint > Format Whole Project with YADF...",
       "group": "Linting",
       "groupId": "linting",
@@ -19739,6 +20735,14 @@
       "entry": "outline",
       "title": "outline",
       "about": "Prints the file-scoped symbol outline for one Pascal unit"
+    },
+    {
+      "path": "drag-lint > Rules > New Rule from a Query...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "own-rules",
+      "title": "Rules of your own",
+      "about": "Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity"
     },
     {
       "path": "drag-lint > Index & Maintenance > Shrink Index (purge locals)...",

@@ -5,7 +5,8 @@ unit DLT.V290int29.ProjectDefines;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  DLT.Process;
 
 type
   /// <summary>DprojEffectiveDefines over small .dproj texts, and check-unit with a unit that needs a define of its project.</summary>
@@ -14,7 +15,7 @@ type
   TDLProjectDefinesTest = class
   strict private
     FDir: string;
-    function CheckUnit(const pDproj: string): Integer;
+    function CheckUnit(const pDproj: string): TDLProcResult;
   public
     /// <summary>Creates the scratch folder.</summary>
     [Setup] procedure Setup;
@@ -39,7 +40,6 @@ uses
   System.IOUtils,
   DRagLint.Preprocess.Profile,
   DLT.Paths,
-  DLT.Process,
   DLT.WorkDir;
 
 const
@@ -99,18 +99,21 @@ begin
   Assert.AreEqual('EVERYWHERE', Defines(PLAIN + OTHER));
 end;
 
-function TDLProjectDefinesTest.CheckUnit(const pDproj: string): Integer;
+function TDLProjectDefinesTest.CheckUnit(const pDproj: string): TDLProcResult;
 begin
+  var Db: string:= TPath.Combine(FDir, 'shop.sqlite');
   var Proj: string:= TPath.Combine(FDir, 'Shop.dproj');
   TFile.WriteAllText(Proj, '<Project>' + pDproj + '<ItemGroup><DCCReference Include="uNeeds.pas"/></ItemGroup></Project>', TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(FDir, 'uNeeds.pas'), NEEDS_DEFINE, TEncoding.ASCII);
-  Result:= TDLProcess.Run(TDLPaths.EngineExe, ['check-unit', TPath.Combine(FDir, 'uNeeds.pas'), '--project', Proj, '--platform', 'win64'], FDir, CHECK_MS).ExitCode;
+  TDLProcess.Run(TDLPaths.EngineExe, ['index', FDir, '--db', Db], FDir, CHECK_MS);
+  Result:= TDLProcess.Run(TDLPaths.EngineExe, ['check-unit', TPath.Combine(FDir, 'uNeeds.pas'), '--project', Proj, '--platform', 'win64', '--db', Db], FDir, CHECK_MS);
 end;
 
 procedure TDLProjectDefinesTest.CheckUnitHasTheDefinesOfTheProject;
 begin
-  Assert.AreNotEqual(0, CheckUnit(''), 'control: without the define the unit does not compile');
-  Assert.AreEqual(0, CheckUnit('<PropertyGroup Condition="''$(Base)''!=''''"><DCC_Define>SHOP_BUILD;$(DCC_Define)</DCC_Define></PropertyGroup>'), 'the define of the project');
+  Assert.Contains(CheckUnit('').Both, 'NoSuchRoutine', 'control: without the define the unit does not compile');
+  var R: TDLProcResult:= CheckUnit('<PropertyGroup Condition="''$(Base)''!=''''"><DCC_Define>SHOP_BUILD;$(DCC_Define)</DCC_Define></PropertyGroup>');
+  Assert.AreEqual(0, R.ExitCode, R.Both);
 end;
 
 initialization

@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 788. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -244,7 +244,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`replace-without-effect`](Rule-Examples-bug-patterns-n-r#replace-without-effect) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](Rule-Examples-bug-patterns-n-r#reraise-loses-stack) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](Rule-Examples-bug-patterns-n-r#reserved-word-identifier) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
-* [`rtl-result-discarded`](Rule-Examples-bug-patterns-n-r#rtl-result-discarded) - Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);
+* [`rtl-result-discarded`](Rule-Examples-bug-patterns-n-r#rtl-result-discarded) - Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
@@ -383,6 +383,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`needless-exit`](Rule-Examples-dead-code#needless-exit) - Exit as the last statement of a routine does nothing -- remove it
 * [`nonminimal-bool`](Rule-Examples-dead-code#nonminimal-bool) - Negated comparison can be written without not: use \<> for not (A = B), = for not (A \<> B), A not in S for not (A in S).
 * [`override-only-inherited`](Rule-Examples-dead-code#override-only-inherited) - Override that only calls inherited
+* [`own-routine-without-caller`](Rule-Examples-dead-code#own-routine-without-caller) - A routine in the interface section has no caller in this project
 * [`redundant-as-tobject`](Rule-Examples-dead-code#redundant-as-tobject) - Redundant 'as TObject' cast - every Delphi object is already a TObject
 * [`redundant-cast`](Rule-Examples-dead-code#redundant-cast) - Cast of a value to the type it already has (no-op); with a 1.44 index (ref\_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map
 * [`redundant-continue-exit`](Rule-Examples-dead-code#redundant-continue-exit) - Continue or Exit as the last statement of a loop or routine does nothing -- remove it
@@ -844,6 +845,10 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`mixed-case-hex`](Rule-Examples-structure#mixed-case-hex) - Hex literal mixes upper- and lower-case digits -- pick one case so the value reads consistently.
 * [`multiple-statements-per-line`](Rule-Examples-structure#multiple-statements-per-line) - Two or more statements share one source line
 * [`nested-with`](Rule-Examples-structure#nested-with) - Nested with statement (scope highly ambiguous)
+* [`own-class-member-count`](Rule-Examples-structure#own-class-member-count) - A class has more than 60 members
+* [`own-form-uses-data-layer`](Rule-Examples-structure#own-form-uses-data-layer) - A form unit uses a unit of the data layer
+* [`own-query-outside-datamodule`](Rule-Examples-structure#own-query-outside-datamodule) - A query component lies on a form, not on a data module
+* [`own-sql-names-table`](Rule-Examples-structure#own-sql-names-table) - SQL text in the code names a table of the list
 * [`public-field`](Rule-Examples-structure#public-field) - Public field on a class breaks encapsulation -- a read-only property already fronts it; keep the field private behind that property.
 * [`sql-select-star`](Rule-Examples-structure#sql-select-star) - SELECT \* returns whatever columns the table has today -- name the columns you need.
 * [`superfluous-semicolon`](Rule-Examples-structure#superfluous-semicolon) - A ';' that forms an empty statement: after another ';', after a statement that already ends in ';', or right after begin / try / repeat / except / finally / else / initialization. The empty body of if / for / while / with is left to empty-conditional / empty-loop-body

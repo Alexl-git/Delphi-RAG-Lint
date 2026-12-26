@@ -36,5 +36,11 @@
       "ask": "Which routines in an interface section does no other unit use?",
       "command": "drag-lint lint-all --db <db> --rule interface-name-used-only-here"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "bb8177d6ddbe720ba3dedb59debde99a6e94c560cec2fb085131cb42bf2b2ea4"
+  }
 }

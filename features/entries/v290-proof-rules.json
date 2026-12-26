@@ -36,5 +36,11 @@
       "ask": "Which loops over a dataset redraw a grid for every record?",
       "command": "drag-lint lint-all --db <db> --rule dataset-loop-without-disablecontrols"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "bb8177d6ddbe720ba3dedb59debde99a6e94c560cec2fb085131cb42bf2b2ea4"
+  }
 }

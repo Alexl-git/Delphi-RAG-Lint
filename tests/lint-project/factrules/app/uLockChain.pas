@@ -1,6 +1,6 @@
 unit uLockChain;
 
-{ Each routine calls the one below twice, so the releases that nobody took add up to 16384: the rule gives up here and stays silent. }
+{ Each routine calls the one below twice, so the releases that nobody took add up to 16384. The reader of locks keeps them as a set. }
 
 interface
 
@@ -118,7 +118,7 @@ procedure Loud;
 begin
   GLock.Enter;
   try
-    TFile.ReadAllText('a');
+    TFile.ReadAllText('a');  // HIT
     P14;
     TFile.ReadAllText('b');
   finally

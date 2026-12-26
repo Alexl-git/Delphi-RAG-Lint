@@ -1765,7 +1765,7 @@ type
 
 ## rtl-result-discarded
 
-Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);
+Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 Trim returns a new string and does not change the one it gets. The result is dropped, so the name still has its spaces.
 

@@ -73,6 +73,7 @@ const
   RULE_COMMENT = 'comment-names-missing-member';
   ALL_RULES: array[0..2] of string = (RULE_LOCK, RULE_UI, RULE_COMMENT);
   UNIT_LOCK    = 'uLockIo';
+  UNIT_CHAIN   = 'uLockChain';
   UNIT_UI      = 'uUiIo';
   UNIT_COMMENT = 'uComment';
   MARK_HIT     = '// HIT';
@@ -141,7 +142,8 @@ end;
 procedure TDLTV290FactRulesTest.LockIo;
 begin
   // positive-control: lock-held-over-io
-  CheckUnit(RULE_LOCK, UNIT_LOCK);
+  var Messages: string;
+  Assert.AreEqual(MarkedLines(UNIT_CHAIN) + ' ' + MarkedLines(UNIT_LOCK), FindingLines(FAll, RULE_LOCK, Messages), RULE_LOCK + ': lint-all');
 end;
 
 procedure TDLTV290FactRulesTest.LockIoMessage;
@@ -149,7 +151,8 @@ begin
   var Messages: string;
   FindingLines(FAll, RULE_LOCK, Messages);
   Assert.Contains(Messages, 'TNames.Load holds FLock while it uses a file: ReadFile > TFile.ReadAllText (uLockIo.pas:');
-  Assert.DoesNotContain(Messages, 'uLockChain');
+  { 2 ^ 14 releases below the call: the lock reader keeps a set, so the chain costs nothing and the finding is there }
+  Assert.Contains(Messages, 'Loud holds GLock while it uses a file');
   Assert.Contains(Messages, 'TNames.Count (uLockIo.pas:');
   Assert.Contains(Messages, 'TRows.Load holds FLock while it uses the database: Query.Open (uLockIo.pas:');
 end;

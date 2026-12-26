@@ -127,9 +127,9 @@
   "requires": ["index"],
   "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read, a rule failed or a rule ran over its time budget (notices `unreadable-files`, `rule-skipped-error` and `rule-skipped-budget`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
   "verified": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.7.0",
-    "surfaceHash": "e30e4478176a46acd8ac6faa261ef48c0342cef968b062ca7755660bf86f2487"
+    "build": "2.8.0",
+    "surfaceHash": "71b73b4fee1ec2901a498165c03409cecc6bf000a6270e4dbe13163819f9bbbc"
   }
 }
