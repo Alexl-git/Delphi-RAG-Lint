@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "lint",
       "example": "drag-lint lint MyUnit.pas --db <db> --rule record-key-compared-as-bytes",
-      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>[,<id>...]|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
       "flags": [
         {
           "name": "--profile",
