@@ -43,6 +43,7 @@ type
     procedure AddNames(const ADecl: TTSNode; ATypes: TDictionary<string, string>);
     procedure AddDecls(const ANode: TTSNode; ATypes: TDictionary<string, string>; AInRoutine: Boolean);
     function RoutineTypes(const ARoutine: TTSNode): TDictionary<string, string>;
+    function ReturnTypeAt(const ANode: TTSNode): string;
     function UnitTypes: TDictionary<string, string>;
     function Consts: TDictionary<string, Extended>;
     function FindLocal(const AIdent: TTSNode; out AType: string): Boolean;
@@ -486,7 +487,21 @@ begin
   var LNode: TTSNode:= Strip(ANode);
   if LNode.IsNull then Exit('');
   if Reader.Ready and Reader.TypeLeafOf(LNode, LLeaf) then Exit(CmpLeaf(LLeaf));
-  Result:= if LNode.NodeType = N_IDENT then DeclaredType(LNode) else '';
+  if LNode.NodeType <> N_IDENT then Exit('');
+  Result:= DeclaredType(LNode);
+  if (Result = '') and (Key(LNode) = 'result') then Result:= ReturnTypeAt(LNode);
+end;
+
+function TBugShapeUnit.ReturnTypeAt(const ANode: TTSNode): string;
+begin
+  Result:= '';
+  var LRoutine: TTSNode:= Routine(ANode);
+  while not LRoutine.IsNull and (Result = '') do
+  begin
+    var LHeader: TTSNode:= LRoutine.ChildByField('header');
+    if not LHeader.IsNull then Result:= CmpLeaf(Text(LHeader.ChildByField(F_TYPE)).Trim);
+    LRoutine:= Routine(LRoutine); { a nested procedure sees the Result of the function around it }
+  end;
 end;
 
 function TBugShapeUnit.IsString(const ANode: TTSNode): Boolean;

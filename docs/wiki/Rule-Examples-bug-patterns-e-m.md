@@ -4779,18 +4779,18 @@ Default: OFF, info.
 **Wrong**
 
 ```pascal
-function Cents(const AAmount: Double): Int64;
+function Hundredths(const ALength: Double): Int64;
 begin
-  Result := Trunc(AAmount * 100 + 0.5);
+  Result := Trunc(ALength * 100 + 0.5);
 end;
 ```
 
 **Right**
 
 ```pascal
-function Cents(const AAmount: Double): Int64;
+function Hundredths(const ALength: Double): Int64;
 begin
-  Result := Round(AAmount * 100);
+  Result := Round(ALength * 100);
 end;
 ```
 
@@ -4954,7 +4954,7 @@ Message handler without inherited or default handler
 
 The handler replaces the work of the base class. The control then no longer does what it did with the message before.
 
-Default: ON, warning. The code uses `Winapi.Messages, Vcl.Controls`.
+Default: OFF, warning. The code uses `Winapi.Messages, Vcl.Controls`.
 
 **Wrong**
 

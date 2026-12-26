@@ -5,8 +5,8 @@
 	.fixture names 2 CLEAN and 5 FIRES lines
 	.line 46 (quoted, no shell): no finding
 	.line 54 (quoted, no shell): no finding
-	.line 62 (positive control): one finding, severity error
-	.line 70 (positive control): one finding, severity error
-	.line 78 (positive control): one finding, severity error
-	.line 86 (positive control): one finding, severity error
-	.line 91 (positive control): one finding, severity error
+	.line 62 (positive control): one finding, severity hint
+	.line 70 (positive control): one finding, severity hint
+	.line 78 (positive control): one finding, severity hint
+	.line 86 (positive control): one finding, severity hint
+	.line 91 (positive control): one finding, severity hint

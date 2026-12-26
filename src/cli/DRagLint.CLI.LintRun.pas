@@ -317,6 +317,7 @@ function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: stri
 { Forward: DoLint needs the project's scoped closure for unit-not-in-dpr's third
   direction, and BuildProjectFileScope is defined some 3,000 lines below it. }
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>; forward;
+function UsedUnitLibraryDb(const AArgs: TArgs): string; forward;
 { Forward: DoLint and DoLintAll both ask which .dproj owns the run for
   ifdef-undefined-symbol; it sits beside ManifestProjectFileForDb, far below. }
 function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string; forward;
@@ -4216,7 +4217,6 @@ const
   LINT_GATE_WITH_HIDING: array[0..1] of string = ('with-hides-outer-symbol', 'enum-read-inside-with');
   LINT_GATE_ROUTINE_METRICS: array[0..3] of string = (
     'too-many-parameters', 'too-many-locals', 'method-too-long', 'deep-nesting');
-  LINT_GATE_MISSING_INHERITED: array[0..1] of string = ('missing-inherited-ctor', 'missing-inherited-dtor');
   LINT_GATE_FORMAT_CALL: array[0..2] of string = ('format-argument-count', 'format-specifier-type-mismatch', 'format-specifier-invalid');
   LINT_GATE_NAMING: array[0..10] of string = (
     'type-name-prefix', 'field-name-prefix', 'param-name-prefix', 'method-pascalcase', 'const-casing',
@@ -6021,10 +6021,6 @@ begin
       if GateDue(Guard, NarrowRule, GateKept, ['code-after-exit']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit(EffPath);
       { v0.47: Exit/Break/Continue/Halt inside a finally block }
       if GateDue(Guard, NarrowRule, GateKept, ['control-flow-in-finally']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(EffPath);
-      { v0.47: constructor/destructor without an inherited call (one walk emits both ids) }
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_MISSING_INHERITED) then
-        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(EffPath) do
-          if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v0.48: routine size/complexity metrics (conservative defaults: params>7, locals>25, body>120 lines, nesting>5) }
       if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_ROUTINE_METRICS) then
         for F in RoutineMetricFindings(EffPath, 'method-too-long', Cfg) do
@@ -6344,7 +6340,7 @@ begin
           if WantsDue(Guard, NarrowRule, ['used-unit-not-resolvable']) then
           begin
             TraceLintChecker('used-unit-resolvable');
-            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, LintLibraryDb(AArgs), AArgs.ProjectPath) do
+            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, UsedUnitLibraryDb(AArgs), AArgs.ProjectPath) do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
                 Findings:= Findings + [F];
           end;
@@ -6866,15 +6862,24 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B: the library used-unit-not-resolvable asks: --library-db or the manifest's, else the last of several --db
+  (lsp hands its child the active project and the library that way). '' = none, and the rule judges nothing. }
+function UsedUnitLibraryDb(const AArgs: TArgs): string;
+begin
+  Result:= LintLibraryDb(AArgs);
+  if (Result = '') and (Length(AArgs.DbPaths) > 1) then Result:= AArgs.DbPaths[High(AArgs.DbPaths)];
+end;
+
 const
   { 1.70 LIBWARN: the project rules whose collector TProjectLintRules.Run hands the platform LIBRARY store
     (DRagLint.Lint.ProjectRules.pas). Read from the code, not from memory; pinned by DLT.V170libwarn.
     GATED: the collector exits at once on a nil library -- without one the rule does not run at all. }
-  LIBRARY_GATED_RULES: array[0..1] of string = ('ancestor-not-in-project', 'opaque-to-analysis');
+  LIBRARY_GATED_RULES: array[0..2] of string = ('ancestor-not-in-project', 'opaque-to-analysis',
+    'used-unit-not-resolvable'); { 2.8: without a library every RTL unit was reported, 2220 rows on one project }
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..31] of string = (
+  LIBRARY_FED_RULES: array[0..30] of string = (
     'global-only-uses-edge', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
@@ -6883,7 +6888,7 @@ const
     'field-written-never-read', 'reset-misses-field', 'override-changes-default-param',  { 2.7 NEWRULE27-A }
     { measured, not read: an A/B lint-all of a Loader2025 copy with and without the D13 library moved these too
       (their library reads sit in the per-file checks and TProjectChecks, which get LibDb): }
-    'used-unit-not-resolvable', 'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
+    'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
     'explicit-default-property-reference', 'taint-path-traversal');
 
 type
@@ -8146,8 +8151,6 @@ begin
           ScanAdd( 5, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit       (PasPath));
         if GateDue(Guard, Nr, FlowKeep, ['control-flow-in-finally']) then
           ScanAdd( 6, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(PasPath));
-        if GateDue(Guard, Nr, FlowKeep, LINT_GATE_MISSING_INHERITED) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(PasPath) do ScanList.Add(F);
         ScanMark(7);
         if GateDue(Guard, Nr, FlowKeep, LINT_GATE_ROUTINE_METRICS) then
           for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do ScanList.Add(F);
@@ -8557,7 +8560,7 @@ begin
       if Cfg.ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn:= OptIn + [Bx];
     if Cfg.ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
       OptIn:= OptIn + ['opaque-to-analysis'];
-    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}False) then   { G8 }
+    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8; OFF since 2.8 (PREC28) }
       OptIn:= OptIn + ['virtual-never-overridden'];
     if Cfg.ShouldKeep('init-order-hazard', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
       OptIn:= OptIn + ['init-order-hazard'];
@@ -8577,7 +8580,7 @@ begin
       OptIn:= OptIn + ['data-clump'];
     if Cfg.ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn:= OptIn + ['speculative-generality'];
-    if Cfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}False) then   { 1.46 lane t4; ON since 1.52 lane PTW (B7) }
+    if Cfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}True) then   { 1.46 lane t4; OFF since 2.8 (PREC28) }
       OptIn:= OptIn + ['parameter-type-too-wide'];
     for var Rt in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
       if Cfg.ShouldKeep(Rt, RefTypeRuleDefaultOff(Rt)) then OptIn:= OptIn + [Rt];
@@ -9321,7 +9324,7 @@ begin
       OptIn2:= OptIn2 + ['assert-with-side-effect'];
     for var Bx in LANE_BEFFECT_RULES do   { lane B-EFFECT }
       if LoadLintConfig(AArgs).ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn2:= OptIn2 + [Bx];
-    if LoadLintConfig(AArgs).ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}False) then   { G8 }
+    if LoadLintConfig(AArgs).ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8; OFF since 2.8 (PREC28) }
       OptIn2:= OptIn2 + ['virtual-never-overridden'];
     if LoadLintConfig(AArgs).ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
       OptIn2:= OptIn2 + ['opaque-to-analysis'];
@@ -9343,7 +9346,7 @@ begin
       OptIn2:= OptIn2 + ['data-clump'];
     if LoadLintConfig(AArgs).ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn2:= OptIn2 + ['speculative-generality'];
-    if LoadLintConfig(AArgs).ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}False) then   { 1.46 lane t4; ON since 1.52 lane PTW (B7) }
+    if LoadLintConfig(AArgs).ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}True) then   { 1.46 lane t4; OFF since 2.8 (PREC28) }
       OptIn2:= OptIn2 + ['parameter-type-too-wide'];
     for var Rt2 in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
       if LoadLintConfig(AArgs).ShouldKeep(Rt2, RefTypeRuleDefaultOff(Rt2)) then OptIn2:= OptIn2 + [Rt2];
@@ -9420,6 +9423,9 @@ begin
       if IsLibrarySectionDb(LibDbs2, AArgs.DbPaths[DbI]) then
       begin LibDbPath2 := AArgs.DbPaths[DbI]; Break; end;
     if (LibDbPath2 = '') and (Length(AArgs.DbPaths) > 1) then LibDbPath2 := AArgs.DbPaths[High(AArgs.DbPaths)];
+    if LibDbPath2 = '' then LibDbPath2 := UsedUnitLibraryDb(AArgs);
+    if LibDbPath2 = '' then
+      EmitStatusLine(AArgs, 'NOTE: used-unit-not-resolvable: not judged, no library index -- pass --library-db <lib.sqlite>');
     Findings := Findings + DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(Store, LibDbPath2, AArgs.ProjectPath);
   end;
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join); ON by default. }
