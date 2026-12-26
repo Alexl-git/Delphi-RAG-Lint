@@ -210,12 +210,12 @@ end;
   Writing something in them to quiet the linter would be worse than the
   finding. }
 
-procedure TFanOutMessageNotifier.AfterSave;  begin end;  // dl:ok empty-procedure-body@e06a
-procedure TFanOutMessageNotifier.BeforeSave; begin end;  // dl:ok empty-procedure-body@cbc0
-procedure TFanOutMessageNotifier.Destroyed;  begin end;  // dl:ok empty-procedure-body@f061
-procedure TFanOutMessageNotifier.Modified;   begin end;  // dl:ok empty-procedure-body@2df4
+procedure TFanOutMessageNotifier.AfterSave;  begin end;
+procedure TFanOutMessageNotifier.BeforeSave; begin end;
+procedure TFanOutMessageNotifier.Destroyed;  begin end;
+procedure TFanOutMessageNotifier.Modified;   begin end;
 
-procedure TFanOutMessageNotifier.MessageGroupAdded(const Group: IOTAMessageGroup);  // dl:ok empty-procedure-body@7430
+procedure TFanOutMessageNotifier.MessageGroupAdded(const Group: IOTAMessageGroup);
 begin
 end;
 

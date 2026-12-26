@@ -21,7 +21,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.OrmGen,
-  DRagLint.FieldRepo.OrmStreamForm;  // dl:ok uses-global-census@d22d -- REVIEWED 2026-12-04 INT-166: ORMT2-C -- the test generator names the same u<T> units, so it reads OrmGen's own file-prefix constant instead of a copy
+  DRagLint.FieldRepo.OrmStreamForm;
 
 /// <summary>Plans repo gen-orm-tests: per table, one DUnitX unit Test.BinRoundTrip.&lt;T&gt;.pas and, for a table
 /// with a key, one unit Test.ServerLoad.&lt;T&gt;.pas, in pTestsDir.

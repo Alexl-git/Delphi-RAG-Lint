@@ -103,7 +103,7 @@ const
 
 type
   { Per-call state; a fresh instance per Check call keeps the checker stateless. }
-  TShapeRun = class  // dl:ok high-response@f2f7 -- REVIEWED 2026-11-04: one per-call state class for three small rules; RFC 51 is one over the limit and splitting it would only hide the same calls
+  TShapeRun = class
   private
     FFile      : string;
     FSrc       : TBytes;

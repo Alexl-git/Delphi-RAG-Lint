@@ -49,7 +49,7 @@ type
 
   /// <summary>Types and names of one project.</summary>
   /// <remarks>Not thread-safe. Reads the index, never writes it.</remarks>
-  TFlowScope = class  // dl:ok high-response@d266 -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
+  TFlowScope = class
   strict private type
     TClassRow = record
       Name: string;

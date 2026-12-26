@@ -118,7 +118,7 @@ type
   /// <para>Used in units: DRagLint.CLI.Format</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TYadfFormatter = class  // dl:ok high-response@30e2 -- RFC 70 is dominated by SpawnAndCapture's WinAPI call list (CreatePipe/CreateProcessW/ReadFile/WaitForSingleObject); one cohesive operation that splitting would only obscure
+  TYadfFormatter = class
     public
       /// <summary>Resolve a YADF, refuse it if too old, then apply / dry-run /
       /// diff it over AFile.</summary>

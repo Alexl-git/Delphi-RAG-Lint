@@ -29,7 +29,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.V152.PROJ2.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TProjectChecks = class  // dl:ok high-response@3638 -- REVIEWED 2026-11-21 SLZ-S05: RFC 60; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TProjectChecks = class
     public
       // Compare .dproj <DCCReference Include="..."/> entries vs the matching
       // .dpr/.dpk's `uses` clause. Returns findings for every unit that is

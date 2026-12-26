@@ -2220,7 +2220,7 @@ end;
 
 { PURITYLAZY25: a field written as `Self.FX:= ..` is no writes_fields entry (it is a member write on Self), so its
   lazy creation is looked for among the routine's write refs too. }
-procedure TPurityRun.AddSelfLazyFields(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);  // dl:ok data-clump@766a -- REVIEWED 2026-12-23 PURITYLAZY25: (index, lines, refs) is the house signature of every per-routine scan step here (CollectEscapes, CollectMemoStatics); a record for it would be one more type for no reader
+procedure TPurityRun.AddSelfLazyFields(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
 begin
   var R: TSymbol:= FRoutines[AIndex];
   for var Ref: TReference in ARefs do
@@ -2238,7 +2238,7 @@ end;
   routine's own state, 's'. The writes_fields fact lists skField members only, so ApplyFacts never sees it, and
   NonLocalWrite leaves every name of the field set to ApplyFacts: without this step such a method was proven
   effect-free. The memo exemptions of KeepEagerFields apply as they do to any other field. }
-procedure TPurityRun.AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;  // dl:ok data-clump@b802 -- REVIEWED 2026-12-23 INT25: (index, lines, summary, changed) is the house signature of the per-routine scan steps that score a flag
+procedure TPurityRun.AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;
   var ASum: TEffectSummary; var AChanged: Boolean);
 begin
   var Names: TArray<string>:= nil;
@@ -2554,7 +2554,7 @@ begin
     var Element: string:= '';
     if Text.StartsWith(CTArray) and Text.EndsWith('>') then Element:= Copy(Text, Length(CTArray) + 1, Length(Text) - Length(CTArray) - 1)
     else if Text.StartsWith('array') then Element:= Copy(Text, Pos(' of ', Text) + Length(' of '), MaxInt);
-    if Element <> '' then Exit(TRegEx.IsMatch(Meaning(Trim(Element)), '^function\s*(\(\s*\))?\s*:'));  // dl:ok regex-created-in-loop@6d67 -- REVIEWED 2026-12-26 W33: the match leaves the loop, it runs once
+    if Element <> '' then Exit(TRegEx.IsMatch(Meaning(Trim(Element)), '^function\s*(\(\s*\))?\s*:'));
     var Next: string:= Meaning(Text);
     if Next = Text then Exit;
     Text:= Next;

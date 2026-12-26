@@ -103,7 +103,7 @@ type
   /// <para>Used in units: DRagLint.V200.RuleSec2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSec2RoleCheck = class  // dl:ok high-response@59b6 -- one self-contained check; the calls are tree and index readers
+  TSec2RoleCheck = class
   strict private
     type
       TRefList = TList<TReference>;
@@ -450,7 +450,7 @@ end;
 
 type
   { alloc-size-from-data over one routine. }
-  TSec2AllocRun = class  // dl:ok high-response@631e -- one self-contained check; the calls are tree and index readers
+  TSec2AllocRun = class
   strict private
     FCtx: TV151FileCtx;
     FSrc: TBytes;

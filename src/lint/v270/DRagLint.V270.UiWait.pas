@@ -120,7 +120,7 @@ type
     Events: Integer;
   end;
 
-  TUiWaitRun = class  // dl:ok high-response@67ad -- REVIEWED 2026-12-24 one walk with its helpers, a split only moves the calls
+  TUiWaitRun = class
   strict private
     FPaths: TCallPaths;
     FNear: TDictionary<Int64, Integer>;

@@ -164,7 +164,7 @@ type
   TTxJumps = array[TTxJump] of TTxState;
 
   { The walk over the statements of one routine. }
-  TTxWalk = class  // dl:ok high-response@7149 -- REVIEWED 2026-12-24 one walk with its helpers, a split only moves the calls
+  TTxWalk = class
   strict private
     FRun: TTxRun;
     FRoutine: TPathRoutine;

@@ -15,7 +15,7 @@ type
   /// <summary>Evaluates constant expressions of one project.</summary>
   /// <remarks>Never guesses: a name with several declarations of different value, a cast to a type other than an enum, a
   /// function call and a text the index cut short have no value. Not thread-safe.</remarks>
-  TConstReader = class  // dl:ok high-response@f0a5 -- REVIEWED 2026-12-24 NEWRULE27-A: one small parser; its parts call each other
+  TConstReader = class
   private
     FStore, FLib: ISymbolStore;
     FText  : string;

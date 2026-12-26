@@ -327,7 +327,7 @@ type
   /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.Lint.LookupSourceFiltered</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TIndexLookupFacts = class(TInterfacedObject, ILookupFacts)  // dl:ok high-response@52f2 -- the class IS the index-facts surface of the lookup resolver (holders, code proof, reachability); its response set is the SQL and the per-fact readers
+  TIndexLookupFacts = class(TInterfacedObject, ILookupFacts)
   strict private
     FDbs: TArray<string>;
     FSettings: TLookupSettings;

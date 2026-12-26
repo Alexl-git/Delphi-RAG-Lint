@@ -84,7 +84,7 @@ type
   /// <para>Used in units: Config.IndexesFrame, Config.SettingsFrame, [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.ConsumerDbs, [drag-lint]DRagLint.CLI.MigrateDbs, [drag-lint]DRagLint.CLI.Wiring, [drag-lint]DRagLint.Doc.Batch, [drag-lint]DRagLint.Index.Coverage, [drag-lint]DRagLint.Index.DbSelect, [drag-lint]DRagLint.Index.Plan, [drag-lint]DRagLint.Lint.ProjectChecks, [drag-lint]DRagLint.Lint.SharedScope, [dclDragLintWizard]DragLint.Plugin.OptionsFrames, [drag-lint]DRagLint.Project.TargetStudio, [drag-lint]DRagLint.Query.UsageScope, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TProjectResolver = class  // dl:ok high-response@b6dc -- REVIEWED 2026-11-04: one class answers all of .dproj folders, library paths and macros per Studio key; RFC 72 from CreateForStudio and the closure roots, split owed with NEXT-BUMP GH13-CLOSURE-TAIL
+  TProjectResolver = class
     strict private
       FBDS            : string                          ;
       FCommonDir      : string                          ;

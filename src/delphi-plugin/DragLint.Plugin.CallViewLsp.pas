@@ -61,7 +61,7 @@ begin
   Result:= FClient();
   if Assigned(Result) and (Result.State <> dlsConnected) then
     Result:= nil;
-  if Assigned(Result) and (Result.StartedAt <> FSeenStart) then  // dl:ok float-equality-comparison@a436 -- REVIEWED 2026-12-25 CALLVIEW28: a stamp that is copied, never calculated: any difference means another start
+  if Assigned(Result) and (Result.StartedAt <> FSeenStart) then
   begin
     FSeenStart:= Result.StartedAt;
     Inc(FSerial);

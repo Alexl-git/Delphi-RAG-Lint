@@ -29,6 +29,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Conversion rule-book editor: Curate no longer asks "Save your edits first?" right after a rule book was loaded, and Derive units no longer writes `#use` and `#unuse` for the same unit.
 - VS Code: the note above a routine without a sure caller names what is open: `0 callers, 3 possible, 1 form event`.
 - Delays and timeouts of the plugin use the 64-bit tick count; they no longer go wrong on a machine that has been running for 49 days.
+- The check of unsaved forms no longer keeps one object of the form editor per form and run in memory.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.

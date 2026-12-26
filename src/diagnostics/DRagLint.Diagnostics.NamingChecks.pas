@@ -670,7 +670,7 @@ end;
   insensitive. }
 function IsLoopCounterName(const AName: string): Boolean;
 begin
-  Result:= SameText(AName, 'i') or SameText(AName, 'j') or SameText(AName, 'k')  // dl:ok boolean-expression-complexity@3a72 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  Result:= SameText(AName, 'i') or SameText(AName, 'j') or SameText(AName, 'k')
     or SameText(AName, 'n') or SameText(AName, 'x') or SameText(AName, 'y');
 end;
 
@@ -1931,7 +1931,7 @@ var
               EmitAt(VarNameId, 'local-field-prefix',
                 Format('Local variable "%s" carries the "%s" %s prefix -- that prefix is reserved for %s, so a local wearing it reads as one',
                   [VarName,
-                   IfThen(HasFieldPfx, ANaming.FieldPrefix, ANaming.ParamPrefix),  // dl:ok ifthen-both-branches@26f2 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+                   IfThen(HasFieldPfx, ANaming.FieldPrefix, ANaming.ParamPrefix),
                    IfThen(HasFieldPfx, 'field', 'parameter'),
                    IfThen(HasFieldPfx, 'object fields', 'parameters')]))
             else if CasingBad then

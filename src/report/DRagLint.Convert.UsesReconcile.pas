@@ -703,7 +703,7 @@ type
     BareLines: TArray<Integer>;  { every line it is referenced on BARE }
   end;
 
-  TReconciler = class  // dl:ok high-response@0a35 -- REVIEWED 2026-10-10: 57 since the fail-safe Degrade path (Reconcile/Degrade/SpelledSame) joined; one unit's verdicts over shared parse state -- splitting it would pass that state between classes
+  TReconciler = class
   private
     FIx      : TUsesUnitIndex;
     FIn      : TUsesReconcileInput;

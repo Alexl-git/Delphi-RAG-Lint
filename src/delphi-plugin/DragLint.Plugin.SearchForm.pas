@@ -139,7 +139,7 @@ begin
 end;
 
 procedure TSearchHandler.RebuildColumns;
-  procedure Cols(const A, B, C: string);
+  procedure Cols(const A, B: string);
   var col: TListColumn;
   begin
     FList.Columns.Clear;
@@ -150,13 +150,13 @@ procedure TSearchHandler.RebuildColumns;
     col.Caption:= B;
     col.Width:= FList.ScaleValue(NAME_COL_W);
     col:= FList.Columns.Add;
-    col.Caption:= C;
+    col.Caption:= 'Location';
     col.Width:= FList.ScaleValue(LOCATION_COL_W);
   end;
 begin
-  if CurrentKind = 'Symbol' then Cols('Kind', 'Name', 'Location')
-  else if CurrentKind = 'Text' then Cols('Source', 'Text', 'Location')
-  else Cols('Category', 'Detail', 'Location');
+  if CurrentKind = 'Symbol' then Cols('Kind', 'Name')
+  else if CurrentKind = 'Text' then Cols('Source', 'Text')
+  else Cols('Category', 'Detail');
 end;
 
 procedure TSearchHandler.SetEmpty(const AMsg: string);

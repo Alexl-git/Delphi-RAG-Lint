@@ -162,7 +162,7 @@ type
   /// <para>Used in units: DRagLint.FieldRepo.RegenBuildFb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TPipeModRowSource = class(TInterfacedObject, IRegenRowSource, IRegenRowSourceResumable)  // dl:ok high-response@8b74 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: one adapter class per regen seam direction (IRegenRowSource + the resumable sibling over the dl-data 1 protocol); splitting it would split one protocol conversation
+  TPipeModRowSource = class(TInterfacedObject, IRegenRowSource, IRegenRowSourceResumable)
   private
     FSession: TPipeModSession;
     FConn: TJSONObject;

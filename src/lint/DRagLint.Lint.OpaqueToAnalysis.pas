@@ -107,7 +107,7 @@ const
 
 type
   { One scan: per-name and per-file memos over one project + one library store. }
-  TOpaqueScan = class  // dl:ok high-response@71f5 -- REVIEWED 2026-11-04 (lane opaque): one scan object, half its response set is memo accessors over two stores; splitting it would only pass the caches between classes.
+  TOpaqueScan = class
   strict private
     FStore   : ISymbolStore;
     FLib     : ISymbolStore;

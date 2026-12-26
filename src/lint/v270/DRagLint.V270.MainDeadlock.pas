@@ -608,7 +608,7 @@ function MainThreadDeadlockItems(AStarts: TThreadStarts): TArray<TDeadlockItem>;
 begin
   var LRun: TDeadlockRun:= TDeadlockRun.Create(AStarts);
   try
-    LRun.Run(True, True);  // dl:ok function-result-ignored -- the items are read, not the findings
+    LRun.Run(True, True);
     Result:= LRun.Items.ToArray;
   finally
     LRun.Free;

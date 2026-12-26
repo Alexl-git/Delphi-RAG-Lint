@@ -1406,7 +1406,7 @@ end;
 
 constructor TRoutineVarTable.Create;
 begin
-  inherited;  // dl:ok inherited-bare@246d -- bare inherited is the intended ancestor call of the same method -- SLZ-S10 2026-11-22
+  inherited;
   FVars := TList<TRoutineVar>.Create;
   FByName := TDictionary<string, Integer>.Create;
   FMultiDecl := TDictionary<string, Boolean>.Create;

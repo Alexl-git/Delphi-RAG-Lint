@@ -80,7 +80,7 @@ type
   /// <summary>The documents of one --with-docs argument, their mentions and, after Resolve, their links.</summary>
   /// <remarks>Not thread-safe. Call AddText or Scan, then Resolve once, then read. Same files and same index give the
   /// same nodes, links and JSON text.</remarks>
-  TDocLinks = class  // dl:ok high-response@2a51 -- one job: scan, match, write; the response set is the RTL / FireDAC calls of that one pipeline
+  TDocLinks = class
   strict private
     type
       TMention = record

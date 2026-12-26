@@ -73,7 +73,7 @@ type
   /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.RuleScope, [drag-lint]DRagLint.CLI.TeamExport, [drag-lint]DRagLint.FieldRepo.DataServiceGen, [drag-lint]DRagLint.FieldRepo.OrmGen, [drag-lint]DRagLint.FieldRepo.OrmTestGen, [drag-lint]DRagLint.Fix.Hygiene, [drag-lint]DRagLint.Lint.MarkerHash, [drag-lint]DRagLint.Lint.ProjectRules, [drag-lint]DRagLint.Lint.ReviewMarker, [drag-lint]DRagLint.LSP.Completion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TReviewMarkers = class  // dl:ok high-response@140c -- REVIEWED 2026-11-21 SLZ-S05: RFC 56; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TReviewMarkers = class
   strict private
     /// <summary>1-based index just past the `//` that opens the line comment,
     /// skipping any `//` that occurs inside a string literal or a block

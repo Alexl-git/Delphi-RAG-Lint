@@ -58,7 +58,7 @@ type
   /// <para>Used in units: DRagLint.V210.SchemaRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSqlTables = class  // dl:ok high-response@43db -- RULESCHEMA: one reader for all DDL statements; the parts share the dictionaries
+  TSqlTables = class
   strict private
     FTables : TList<TDdlTable>;
     FKeys   : TDictionary<string, TArray<string>>;  // table -> its primary key columns

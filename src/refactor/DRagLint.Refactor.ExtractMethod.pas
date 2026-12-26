@@ -405,7 +405,7 @@ end;
 /// landing strictly inside a simple statement merely cuts it.</summary>
 function IsCompoundStatementKind(const K: string): Boolean;
 begin
-  Result:= (K = 'if') or (K = 'ifElse') or (K = 'case') or (K = 'while')  // dl:ok boolean-expression-complexity@3f88 -- measured 8 operators (limit 4); one syntactic shape test, named sub-expressions deferred -- SLZ-S10 2026-11-22
+  Result:= (K = 'if') or (K = 'ifElse') or (K = 'case') or (K = 'while')
     or (K = 'for') or (K = 'foreach') or (K = 'repeat') or (K = 'try') or (K = 'with');
 end;
 
@@ -1003,7 +1003,7 @@ begin
     it does NOT restrict the recursion: children of EVERY node are still walked
     at the bottom of this function, so nothing is skipped, some subtrees are
     merely probed redundantly (idempotent for a boolean any-use test). }
-  if (ANode.NodeType = 'assignment') or (ANode.NodeType = 'statement')  // dl:ok boolean-expression-complexity@2034 -- measured 14 operators (limit 4); one syntactic shape test, named sub-expressions deferred -- SLZ-S10 2026-11-22
+  if (ANode.NodeType = 'assignment') or (ANode.NodeType = 'statement')
     or (ANode.NodeType = 'exprCall') or (ANode.NodeType = 'exprDot')
     or (ANode.NodeType = 'identifier') or (ANode.NodeType = 'if') or (ANode.NodeType = 'ifElse')
     or (ANode.NodeType = 'case') or (ANode.NodeType = 'while') or (ANode.NodeType = 'for')

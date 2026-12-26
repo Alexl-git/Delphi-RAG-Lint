@@ -48,7 +48,7 @@ type
   /// <para>Used in units: DRagLint.V164.NOUI</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TNoUiPath = class  // dl:ok high-response@fe64 -- one rule's whole check (CSV read, registry scan, dpr scan, findings); splitting it spreads one algorithm over two classes
+  TNoUiPath = class
   public
     /// <summary>Splits RFC 4180 CSV text (the forms-csv dialect: CRLF rows, quoted cells, doubled
     /// quotes) into records of cells.</summary>

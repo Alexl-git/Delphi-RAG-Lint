@@ -359,7 +359,7 @@ type
   end;
 
   { One run of the two tree rules over one unit. }
-  TScaRun = class  // dl:ok high-response@ddbc -- REVIEWED 2026-12-09 v168 SCAGAPS: one run object for two small tree rules over one unit; splitting it would duplicate the declaration collection both share
+  TScaRun = class
   strict private
     FFile: string;
     FSrc: TBytes;

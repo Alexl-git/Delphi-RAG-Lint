@@ -282,7 +282,7 @@ type
   end;
 
   { One routine's walk. }
-  TAliasWalk = class  // dl:ok high-response@18ee -- REVIEWED 2026-12-12 FIX-INT1: one tree walk over every statement / expression shape the G-57 alias facts read; splitting it would pass the walk state between classes without making a shape easier to test (each is covered in DLTester v169alias)
+  TAliasWalk = class
 
   strict private
     FSrc     : TBytes;

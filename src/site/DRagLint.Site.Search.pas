@@ -34,7 +34,7 @@ type
 
   /// <summary>Collects the entries of a site and writes them as search data.</summary>
   /// <remarks>Names and texts are plain text and may hold any character. Not thread-safe.</remarks>
-  TSiteSearchBuilder = class  // dl:ok high-response@18ac -- REVIEWED 2026-12-25: one builder writes four kinds of files that share the entry order; the word index and the text helpers are already apart
+  TSiteSearchBuilder = class
   strict private
     type
       TPageRow = record

@@ -730,7 +730,7 @@ end;
 
 procedure TDLPageFrame.TellUser(const pText: string);
 begin
-  IdeMessageDlg(pText, mtWarning, [mbOK], 0);  // dl:ok function-result-ignored -- OPTSAVE27: an OK-only box has no answer to read
+  IdeMessageDlg(pText, mtWarning, [mbOK], 0);
 end;
 
 function TDLPageFrame.AskUser(const pText: string): Boolean;
@@ -801,28 +801,27 @@ begin
   Inc(Y, AHeight + GM);
 end;
 
-function DLNewLabel(AParent: TWinControl; const ACap: string; AX, AY: Integer): TLabel;
+procedure DLNewLabel(AParent: TWinControl; const ACap: string; AX, AY: Integer);
 begin
-  Result:= TLabel.Create(AParent);
-  Result.Parent  := AParent;
-  Result.Caption := ACap;
-  Result.Left    := AX;
-  Result.Top     := AY;
-  Result.AutoSize:= True;
+  var Text: TLabel:= TLabel.Create(AParent);
+  Text.Parent  := AParent;
+  Text.Caption := ACap;
+  Text.Left    := AX;
+  Text.Top     := AY;
+  Text.AutoSize:= True;
 end;
 
-function DLNewEdit(AParent: TWinControl; AX, AY, AW: Integer; const ATxt: string): TEdit;
+function DLNewEdit(AParent: TWinControl; AX, AY, AW: Integer): TEdit;
 begin
   Result:= TEdit.Create(AParent);
   Result.Parent:= AParent;
   Result.Left  := AX;
   Result.Top   := AY;
   Result.Width := AW;
-  Result.Text  := ATxt;
   Result.Anchors:= [akLeft, akTop, akRight];
 end;
 
-function DLNewCheck(AParent: TWinControl; AX, AY: Integer; const ACap: string; AChecked: Boolean): TCheckBox;
+function DLNewCheck(AParent: TWinControl; AX, AY: Integer; const ACap: string): TCheckBox;
 begin
   Result:= TCheckBox.Create(AParent);
   Result.Parent  := AParent;
@@ -830,7 +829,6 @@ begin
   Result.Top     := AY;
   Result.Width   := AParent.Width - AX - 4;
   Result.Caption := ACap;
-  Result.Checked := AChecked;
   Result.Anchors := [akLeft, akTop, akRight];
 end;
 
@@ -865,7 +863,7 @@ begin
 
   DLNewLabel(FGrpPaths, 'drag-lint.exe:', LM, GY);
   Inc(GY, 16);
-  FEdExe:= DLNewEdit(FGrpPaths, LM, GY, GW - 72, '');
+  FEdExe:= DLNewEdit(FGrpPaths, LM, GY, GW - 72);
 
   FBtnBrowse:= TButton.Create(FGrpPaths);
   FBtnBrowse.Parent := FGrpPaths;
@@ -880,7 +878,7 @@ begin
 
   DLNewLabel(FGrpPaths, 'Database template (use <projdir>):', LM, GY);
   Inc(GY, 16);
-  FEdDb:= DLNewEdit(FGrpPaths, LM, GY, GW, '');
+  FEdDb:= DLNewEdit(FGrpPaths, LM, GY, GW);
 
   FOpenDlg:= TOpenDialog.Create(Self);
   FOpenDlg.Filter:= 'drag-lint.exe|drag-lint.exe|All files|*.*';
@@ -888,16 +886,16 @@ begin
   { --- Workspace --- }
   FGrpWorkspace:= DLNewGroup(Self, 'Workspace', Y, GH + CH + 4);
   GY:= GH - 4;
-  FCbWorkspace:= DLNewCheck(FGrpWorkspace, LM, GY, 'Enable workspace mode (auto-detect .drag-lint-workspace.json)', False);
+  FCbWorkspace:= DLNewCheck(FGrpWorkspace, LM, GY, 'Enable workspace mode (auto-detect .drag-lint-workspace.json)');
 
   { --- Auto-compile --- }
   FGrpCompile:= DLNewGroup(Self, 'Auto-compile', Y, GH + CH * 5 + 4);
   GY:= GH - 4;
-  FCbCompileOnSave    := DLNewCheck(FGrpCompile, LM, GY, 'Compile-check on save (out-of-process)'      , False); Inc(GY, CH);
-  FCbCompileBuffer    := DLNewCheck(FGrpCompile, LM, GY, 'Compile the unsaved buffer on idle (ghost-check)', False); Inc(GY, CH);
-  FCbCompileOnStartup := DLNewCheck(FGrpCompile, LM, GY, 'Compile once when the project opens'          , False); Inc(GY, CH);
-  FCbCompileOnSwitch  := DLNewCheck(FGrpCompile, LM, GY, 'Compile when switching to a .pas file'        , False); Inc(GY, CH);
-  FCbJumpToDiagnostics:= DLNewCheck(FGrpCompile, LM, GY, 'Jump to Diagnostics in Structure tree after compile', False);
+  FCbCompileOnSave    := DLNewCheck(FGrpCompile, LM, GY, 'Compile-check on save (out-of-process)'); Inc(GY, CH);
+  FCbCompileBuffer    := DLNewCheck(FGrpCompile, LM, GY, 'Compile the unsaved buffer on idle (ghost-check)'); Inc(GY, CH);
+  FCbCompileOnStartup := DLNewCheck(FGrpCompile, LM, GY, 'Compile once when the project opens'); Inc(GY, CH);
+  FCbCompileOnSwitch  := DLNewCheck(FGrpCompile, LM, GY, 'Compile when switching to a .pas file'); Inc(GY, CH);
+  FCbJumpToDiagnostics:= DLNewCheck(FGrpCompile, LM, GY, 'Jump to Diagnostics in Structure tree after compile');
 
   { --- Help (spec 2026-10-23 ide-help-line 3.1): a group on this page, not a
     fifth page -- no new frame class, so no HOWTO trap is re-entered. --- }
@@ -906,7 +904,7 @@ begin
   GY:= GH - CAPTION_INSET;
   DLNewLabel(FGrpHelp, 'Help root (URL or folder):', LM, GY);
   Inc(GY, LABEL_H);
-  FEdHelpRoot:= DLNewEdit(FGrpHelp, LM, GY, GW - BTN_W - BTN_GAP, '');
+  FEdHelpRoot:= DLNewEdit(FGrpHelp, LM, GY, GW - BTN_W - BTN_GAP);
   FBtnHelpTest:= TButton.Create(FGrpHelp);
   FBtnHelpTest.Parent := FGrpHelp;
   FBtnHelpTest.Caption:= 'Test';
@@ -986,14 +984,14 @@ begin
   { --- Auto-index --- }
   FGrpAutoIndex:= DLNewGroup(Self, 'Auto-index', Y, GH + CH * 3 + 4);
   GY:= GH - 4;
-  FCbAutoIndex    := DLNewCheck(FGrpAutoIndex, LM, GY, 'Auto-index project when .dproj opens', False); Inc(GY, CH);
-  FCbAutoReindex  := DLNewCheck(FGrpAutoIndex, LM, GY, 'Auto-reindex on file save (.pas, .dpr, .dfm)', False); Inc(GY, CH);
-  FCbScanLibraries:= DLNewCheck(FGrpAutoIndex, LM, GY, 'Scan libraries (RTL + DevExpress + browsing paths) on index', False);
+  FCbAutoIndex    := DLNewCheck(FGrpAutoIndex, LM, GY, 'Auto-index project when .dproj opens'); Inc(GY, CH);
+  FCbAutoReindex  := DLNewCheck(FGrpAutoIndex, LM, GY, 'Auto-reindex on file save (.pas, .dpr, .dfm)'); Inc(GY, CH);
+  FCbScanLibraries:= DLNewCheck(FGrpAutoIndex, LM, GY, 'Scan libraries (RTL + DevExpress + browsing paths) on index');
 
   { --- Index databases --- }
   FGrpDbs:= DLNewGroup(Self, 'Index Databases', Y, GH + CH + MH + 12);  // dl:ok magic-literal@af1b -- REVIEWED 2026-12-18 LSPMANIFEST: bottom padding in pixels, as on every group of this page
   GY:= GH - 4;
-  FCbIncludeLib  := DLNewCheck(FGrpDbs, LM, GY, 'Include exe-relative library database', False); Inc(GY, CH);
+  FCbIncludeLib  := DLNewCheck(FGrpDbs, LM, GY, 'Include exe-relative library database'); Inc(GY, CH);
 
   DLNewLabel(FGrpDbs, 'Additional index databases (one path per line):', LM, GY);
   Inc(GY, 16);
@@ -1161,17 +1159,17 @@ begin
   { --- Diagnostics --- }
   FGrpDiag:= DLNewGroup(Self, 'Diagnostics', Y, GH + CH * 2 + 4);
   GY:= GH - 4;
-  FCbDiag    := DLNewCheck(FGrpDiag, LM, GY, 'Enable Run Diagnostics', False); Inc(GY, CH);
-  FCbAutoDiag:= DLNewCheck(FGrpDiag, LM, GY, 'Run diagnostics automatically on save', False);
+  FCbDiag    := DLNewCheck(FGrpDiag, LM, GY, 'Enable Run Diagnostics'); Inc(GY, CH);
+  FCbAutoDiag:= DLNewCheck(FGrpDiag, LM, GY, 'Run diagnostics automatically on save');
 
   { --- Inline Markers --- }
   FGrpMarkers:= DLNewGroup(Self, 'Inline Markers', Y, GH + CH * 5 + 4);
   GY:= GH - 4;
-  FCbInline    := DLNewCheck(FGrpMarkers, LM, GY, 'Enable inline markers (gutter + underline)', False); Inc(GY, CH);
-  FCbErrInline := DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show errors inline'  , False); Inc(GY, CH);
-  FCbWarnInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show warnings inline', False); Inc(GY, CH);
-  FCbHintInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show hints inline'   , False); Inc(GY, CH);
-  FCbInfoInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show info inline'    , False);
+  FCbInline    := DLNewCheck(FGrpMarkers, LM, GY, 'Enable inline markers (gutter + underline)'); Inc(GY, CH);
+  FCbErrInline := DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show errors inline'); Inc(GY, CH);
+  FCbWarnInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show warnings inline'); Inc(GY, CH);
+  FCbHintInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show hints inline'); Inc(GY, CH);
+  FCbInfoInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show info inline');
 
   { --- Doc generation (drag-lint.json) --- }
   Height:= Height + GH + EH + GM;
@@ -1419,12 +1417,12 @@ begin
 
   FGrpFeatures:= DLNewGroup(Self, 'Feature Toggles', Y, GH + CH * 6 + 4);
   GY:= GH - 4;
-  FCbHover       := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Hover at Cursor'                    , False); Inc(GY, CH);
-  FCbHoverTooltip:= DLNewCheck(FGrpFeatures, LM, GY, 'Enable hover tooltip (caret-based, 600ms dwell)', False); Inc(GY, CH);
-  FCbCompletion  := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Show Completion'                    , False); Inc(GY, CH);
-  FCbSignature   := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Show Signature Help'                , False); Inc(GY, CH);
-  FCbCodeLens    := DLNewCheck(FGrpFeatures, LM, GY, 'Enable inline code lens ([N callers] next to method declarations)', False); Inc(GY, CH);
-  FCbBarGuard    := DLNewCheck(FGrpFeatures, LM, GY, 'Protect the editor''s status bar while it paints (off: after a restart)', False);
+  FCbHover       := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Hover at Cursor'); Inc(GY, CH);
+  FCbHoverTooltip:= DLNewCheck(FGrpFeatures, LM, GY, 'Enable hover tooltip (caret-based, 600ms dwell)'); Inc(GY, CH);
+  FCbCompletion  := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Show Completion'); Inc(GY, CH);
+  FCbSignature   := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Show Signature Help'); Inc(GY, CH);
+  FCbCodeLens    := DLNewCheck(FGrpFeatures, LM, GY, 'Enable inline code lens ([N callers] next to method declarations)'); Inc(GY, CH);
+  FCbBarGuard    := DLNewCheck(FGrpFeatures, LM, GY, 'Protect the editor''s status bar while it paints (off: after a restart)');
 end; // procedure
 
 procedure TDLEditorOptionsFrame.LoadControls;

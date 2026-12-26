@@ -2922,7 +2922,7 @@ begin
   var FileDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_INDEX_FILE_DELAY_MS'), 0);
   GFileTxGate:= procedure(AStore: TObject)
     begin
-      if FileDelayMs > 0 then Sleep(FileDelayMs);  // dl:ok sleep-in-vcl@695d -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
+      if FileDelayMs > 0 then Sleep(FileDelayMs);
       if (AStore is TSQLiteSymbolStore) and (TSQLiteSymbolStore(AStore).GetMetaValue(RESOLVER_FP_KEY) <> '') then
         TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
       TickIndexRunMark(AStore);

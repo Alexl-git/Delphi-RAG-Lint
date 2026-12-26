@@ -152,7 +152,7 @@ type
   end;
 
   { One run over one unit; owns nothing but its lists. }
-  TSmellRun = class  // dl:ok high-response@88bd -- REVIEWED 2026-12-01 v163 Q2RULES2: one private run object for three tree-walking rules that share the walk helpers; splitting it per rule would duplicate the helpers
+  TSmellRun = class
   private
     FFile: string;
     FSrc: TBytes;

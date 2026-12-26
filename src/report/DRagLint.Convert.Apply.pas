@@ -912,7 +912,7 @@ type
   /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.CLI.ConvertApply, DRagLint.Convert.Apply</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TConvertTreeCache = class  // dl:ok high-response@9898 -- REVIEWED 2026-11-22 SLZ-S07: high-response measured a response set of 57 (>50), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  TConvertTreeCache = class
   private type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->

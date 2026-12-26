@@ -305,7 +305,7 @@ begin
   if (N.StartsWith('cx')) or (N.StartsWith('dx')) then Result:= dgDevExpress
   else if N.StartsWith('spring.') then Result:= dgSpring4D
   else if N.StartsWith('firedac.') then Result:= dgFireDAC
-  else if (N.StartsWith('system.')) or (N.StartsWith('winapi.')) or (N.StartsWith('vcl.')) or  // dl:ok boolean-expression-complexity@c0b4 -- REVIEWED 2026-11-22 SLZ-S07: boolean-expression-complexity measured 7 and/or/xor operators (limit 4), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  else if (N.StartsWith('system.')) or (N.StartsWith('winapi.')) or (N.StartsWith('vcl.')) or
           (N.StartsWith('fmx.')) or (N.StartsWith('data.')) or (N.StartsWith('soap.')) or
           (N.StartsWith('xml.')) or (N.StartsWith('web.')) then Result:= dgRTL
   else Result:= dgUnknown; { caller downgrades to dgOther when AResolved }

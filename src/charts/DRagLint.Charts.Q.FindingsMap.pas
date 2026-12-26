@@ -93,7 +93,7 @@ type
 
   /// <summary>One run of the question.</summary>
   /// <remarks>Owns every dictionary; one instance per Emit call.</remarks>
-  TFindingsMap = class  // dl:ok high-response@ff40 -- REVIEWED 2026-12-03 CH2b: one chart question end to end (read findings, match units, classify, csv, dot), like hotspots/container-map; the response set is the charts helpers and the JSON reader it uses
+  TFindingsMap = class
   strict private
     FArgs: TQuestionArgs;
     FOutDir, FMode, FSource: string;

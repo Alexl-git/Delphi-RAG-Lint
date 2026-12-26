@@ -668,7 +668,7 @@ end;
 { ---- the planner ---- }
 
 type
-  TGridCopyPlanner = class  // dl:ok god-class@43e5, high-response@43e5 -- GCP-M: one planner per copy: reader of the DFM, the plan under construction and its naming state; a split would pass all three around; GCP-M: the planner is the only caller of the DFM reader in this unit; see god-class
+  TGridCopyPlanner = class  // dl:ok god-class@43e5 -- GCP-M: one planner per copy: reader of the DFM, the plan under construction and its naming state; a split would pass all three around; GCP-M: the planner is the only caller of the DFM reader in this unit; see god-class
   strict private
     FForm: TGridCopyForm;
     FDoc: TDfmDocument;
