@@ -585,6 +585,8 @@ uses
   DRagLint.Site.Search in '..\site\DRagLint.Site.Search.pas',
   DRagLint.Site.GuideText in '..\site\DRagLint.Site.GuideText.pas',
   DRagLint.Site.GuideLinks in '..\site\DRagLint.Site.GuideLinks.pas',
+  DRagLint.Site.BaseMembers in '..\site\DRagLint.Site.BaseMembers.pas',
+  DRagLint.Site.OtherSets in '..\site\DRagLint.Site.OtherSets.pas',
   DRagLint.Site.Guides in '..\site\DRagLint.Site.Guides.pas',
   DRagLint.Site.SearchScript in '..\site\DRagLint.Site.SearchScript.pas',
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }

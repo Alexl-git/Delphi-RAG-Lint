@@ -2,7 +2,7 @@ unit DRagLint.CLI.Site;
 
 { drag-lint 1.60 -- lane SITE (G-77 S3, PLAN-160 item 3; owner default Q160-7 A): the `site` verb.
 
-    drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]
+    drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]
     drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides
 
   Writes a static API reference site of one project index (DRagLint.Site.Generator): a hub page with the unit /
@@ -44,7 +44,7 @@ uses
   System.SysUtils, DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- DRAGLINT_VERSION is the engine version the hub page names
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText, DRagLint.Charts.Tools,  // dl:ok uses-global-census@e3e3 -- REVIEWED v160 INT: the site verb needs one shared const of Charts.Tools; moving it is a refactor of its own
-  DRagLint.Site.Generator, DRagLint.Site.Guides;
+  DRagLint.CLI.Support, DRagLint.Site.OtherSets, DRagLint.Site.Generator, DRagLint.Site.Guides;
 
 const
   CVerb = 'site';
@@ -53,16 +53,17 @@ const
   CExitUsage = 2;
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
-  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]' +
+  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]' +
     sLineBreak + '       drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides';
 
 type
-  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource, sfGuides, sfCheckGuides);
+  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource, sfGuides, sfCheckGuides, sfLink, sfRtlHelp, sfLibraryDb);
 
 const
   SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
-    '--output-encoding', '--full', '--source', '--guides', '--check-guides');
-  SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding, sfGuides];
+    '--output-encoding', '--full', '--source', '--guides', '--check-guides', '--link', '--rtl-help', '--library-db');
+  SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding, sfGuides, sfLink, sfLibraryDb];
+  NO_LIBRARY = 'none';
 
 type
   TSiteArgs = record
@@ -72,6 +73,10 @@ type
     Full: Boolean;
     Source: Boolean;
     CheckGuides: Boolean;
+    Links: TArray<TSiteLinkSpec>;
+    RtlHelp: Boolean;
+    { as given; 'none' = no library, empty = the one of the manifest }
+    LibraryDbs: TArray<string>;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -141,6 +146,15 @@ begin
       sfSource: pArgs.Source:= True;
       sfGuides: pArgs.GuidesDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
       sfCheckGuides: pArgs.CheckGuides:= True;
+      sfRtlHelp: pArgs.RtlHelp:= True;
+      sfLibraryDb: pArgs.LibraryDbs:= pArgs.LibraryDbs + [if SameText(Value, NO_LIBRARY) then NO_LIBRARY else ExpandFileName(Value)];
+      sfLink:
+        begin
+          var Spec: TSiteLinkSpec;
+          if not ParseLinkSpec(Value, Spec, pError) then
+            Exit(False);
+          pArgs.Links:= pArgs.Links + [Spec];
+        end;
       sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
     end;
     Inc(I);
@@ -167,6 +181,30 @@ begin
     ReportAmbiguousProject(CVerb, pArgs.Project, Claimants);
     Result:= CExitUsage;
   end;
+end;
+
+{ the library indexes that say which unit declares a name; asked only when something may link outside. '' = no error }
+function LibrariesFor(const pArgs: TSiteArgs; out pDbs: TArray<string>): string;
+begin
+  Result:= '';
+  pDbs:= [];
+  if not pArgs.RtlHelp and (Length(pArgs.Links) = 0) then
+    Exit;
+  if Length(pArgs.LibraryDbs) = 0 then
+  begin
+    var Args:= Default(TArgs);
+    Args.ProjectPath:= pArgs.Project;
+    pDbs:= ResolveLibraryDbs(Args);
+  end;
+  for var Db in pArgs.LibraryDbs do
+    if Db <> NO_LIBRARY then
+    begin
+      if not FileExists(Db) then
+        Exit('no library index at ' + Db);
+      pDbs:= pDbs + [Db];
+    end;
+  if pArgs.RtlHelp and (Length(pDbs) = 0) then
+    Result:= '--rtl-help needs the library index: give --library-db <db>';
 end;
 
 { the links of the guides without a site: one line per dead link, for a build server }
@@ -213,6 +251,11 @@ begin
   Opts.Full:= pArgs.Full;
   Opts.Source:= pArgs.Source;
   Opts.GuidesDir:= pArgs.GuidesDir;
+  Opts.Links:= pArgs.Links;
+  Opts.RtlHelp:= pArgs.RtlHelp;
+  var Why:= LibrariesFor(pArgs, Opts.LibraryDbs);
+  if Why <> '' then
+    Exit(Usage(Why));
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
   except
@@ -232,6 +275,9 @@ begin
         Writeln(ErrOutput, P);
       Writeln(Format('%s: %d guide page(s); %d link(s) without a target', [CVerb, R.GuidePages, Length(R.GuideProblems)]));
     end;
+    if R.MissedLinks > 0 then
+      Writeln(Format('%s: %d name(s) without a link: a used unit that may declare them is in no index (%s); --library-db names a library index', [CVerb,
+        R.MissedLinks, string.Join(', ', R.UnknownUnits)]));
     if R.TotalPages > R.Pages then
       Writeln(Format('%s: --max-pages %d: %d of %d page(s) written; names without a page are not linked', [CVerb,
         pArgs.MaxPages, R.Pages, R.TotalPages]));
@@ -239,6 +285,8 @@ begin
       R.Written, R.Unchanged, R.Removed, R.LaidOut, R.Reused]));
     Result:= CExitOk;
   except
+    on E: ESiteLinks do
+      Result:= Usage(E.Message);
     on E: ESiteOutDir do
       Result:= Usage(E.Message);
     on E: ESiteGuides do

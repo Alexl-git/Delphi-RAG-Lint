@@ -111,6 +111,12 @@ function HtmlEscape(const pText: string): string;
 /// </remarks>
 function SiteSlug(const pQName: string): string;
 
+/// <summary>The address of a link on a page.</summary>
+/// <param name="pPrefix">What leads from the page to the root of the site.</param>
+/// <param name="pUrl">Relative to the root, or an absolute address, which stays as it is.</param>
+/// <returns>The address, not escaped.</returns>
+function PrefixedUrl(const pPrefix, pUrl: string): string;
+
 /// <summary>A doc text as one short plain line, for a list, a search index or a tooltip.</summary>
 /// <param name="pXml">The XMLDoc text as symbol_docs stores it.</param>
 /// <param name="pMaxChars">Longest result; a longer text is cut and ends with '...'.</param>
@@ -222,6 +228,11 @@ begin
   end;
 end;
 
+function PrefixedUrl(const pPrefix, pUrl: string): string;
+begin
+  Result:= if pUrl.Contains('://') then pUrl else pPrefix + pUrl;
+end;
+
 function SiteSlug(const pQName: string): string;
 begin
   Result:= TRegEx.Replace(pQName, '[^A-Za-z0-9._-]', '_');
@@ -328,7 +339,7 @@ function TDocWriter.Href(const pCref: string): string;
 begin
   Result:= if Assigned(FResolve) then FResolve(pCref) else '';
   if Result <> '' then
-    Result:= FPrefix + Result;
+    Result:= PrefixedUrl(FPrefix, Result);
 end;
 
 procedure TDocWriter.Text(const pRaw: string);

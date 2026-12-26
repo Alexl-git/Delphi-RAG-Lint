@@ -183,6 +183,10 @@ type
     Kind: string;
     /// <summary>The qualified name of the project type it resolves to; '' outside the project.</summary>
     QName: string;
+    /// <summary>True for a type of the project, also when its page was left out.</summary>
+    IsOwn: Boolean;
+    /// <summary>True when the heritage gives it type arguments.</summary>
+    IsGeneric: Boolean;
   end;
 
   /// <summary>One page of the site.</summary>
@@ -504,7 +508,7 @@ const
     'ORDER BY u.file_id, CASE WHEN u.section = ''interface'' THEN 0 ELSE 1 END, u.start_line, u.start_col, ' +
     'u.unit_name';
   SQL_ANCESTORS =
-    'SELECT symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id FROM type_ancestors ' +
+    'SELECT symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_type_args FROM type_ancestors ' +
     'ORDER BY symbol_id, ordinal';
   SQL_FACTS =
     'SELECT symbol_id, sql_reads, sql_writes, dfm_event FROM symbol_facts WHERE sql_reads IS NOT NULL OR ' +
@@ -1198,6 +1202,7 @@ begin
       var FName:= FQ.FieldByName('ancestor_name');
       var FKind:= FQ.FieldByName('ancestor_kind');
       var FTarget:= FQ.FieldByName('ancestor_symbol_id');
+      var FArgs:= FQ.FieldByName('ancestor_type_args');
       while not FQ.Eof do
       begin
         var Id:= FId.AsLargeInt;
@@ -1208,6 +1213,8 @@ begin
           var A: TSiteAncestor;
           A.Name:= TextOf(FName);
           A.Kind:= TextOf(FKind);
+          A.IsOwn:= not FTarget.IsNull;
+          A.IsGeneric:= TextOf(FArgs) <> '';
           var Target: TSitePage:= nil;
           if not FTarget.IsNull then
             FPageOfId.TryGetValue(FTarget.AsLargeInt, Target);

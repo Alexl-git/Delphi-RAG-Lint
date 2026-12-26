@@ -724,8 +724,8 @@
     "version": "2.3.0"
   },
   "features/index-build-config.md": {
-    "hash": "0135c841f37d97d4644e9948b3767528fa1d1c573fe55e0b069ba23a77998950",
-    "version": "2.6.0"
+    "hash": "c01466fec4250269ac23e43b7a04081b51e4c84936b461a1ca8d25c260cd5e5d",
+    "version": "2.7.0"
   },
   "features/index-db-schema.md": {
     "hash": "533742f55f9f3c8a61beb90bbfc85b5cceba89e95ad0c59afa91f2d2e7a02d4a",
@@ -804,8 +804,8 @@
     "version": "2.7.0"
   },
   "features/lint-project.md": {
-    "hash": "5c47bc6a4c7e737477d69ea2225ebe10c7dd38e1676304d409ff3dadb37cb7f7",
-    "version": "2.5.0"
+    "hash": "41e10406bf4105f37cfc933c5048a3a8cc2aefea355bee7d2290872541fad644",
+    "version": "2.7.0"
   },
   "features/lint-repair-time.md": {
     "hash": "7402377bc7ae31c464f5ae8bcd944797b5b6b3a50d5fd298398bf44306015b19",
@@ -1324,7 +1324,7 @@
     "version": "2.5.0"
   },
   "features/site.md": {
-    "hash": "95210846320e936edfea10262ef78f785d0a95da6ae6cbf13c165b34e928505c",
+    "hash": "98ecc5afbc4a8712cbc393c8d0bedeba5ac0fcf65a7dd33bfaa6a0d8642635fe",
     "version": "2.7.0"
   },
   "features/smell-rules-g60.md": {

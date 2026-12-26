@@ -1594,20 +1594,25 @@ drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line end
 | `--resolve-only` |  | run only the resolve pass over the files already parsed; no parsing. |  |
 | `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--build-config` | `<Release\|Debug\|name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
-| `--workers` | `N` | number of parallel parse workers; default: from the CPU count. |  |
-| `--all` |  | process every project or section of the manifest instead of one. |  |
-| `--fresh` |  |  |  |
-| `--only` | `<Library>` | run only the named sections (comma list of project or manifest section names). |  |
-| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
-| `--sequential` |  | build the libraries one after the other instead of in parallel. |  |
-| `--no-keep` |  | delete the previous database after a successful swap. |  |
-| `--progress-sec` | `<n>` | seconds between two progress lines. |  |
-| `--rebuild` |  | discard the index content and rebuild it from scratch instead of updating it incrementally. |  |
-| `--config` | `<path>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
-| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
-| `--fresh-into` | `<file>` |  |  |
-| `--recompile` |  | run the project compile after indexing to refresh the compiler-fact tables. |  |
-| `--rule-cache-warm` | `background\|wait\|off` | how the lint rule cache is warmed after a project index: wait (default), background (detached) or off. |  |
+| `--dir` | `<path>` | the same as the path without a flag: the folder or file to index. |  |
+| `--all` |  | every section of the manifest instead of one project. |  |
+| `--only` | `<Sec1,Sec2>` | with --all: only the named sections. |  |
+| `--config` | `<path>` | the manifest to use instead of the one beside the exe. |  |
+| `--platform` | `<win32\|win64>` | with --all: only the sections of this platform. |  |
+| `--recompile` |  | update the index in place; the default. |  |
+| `--rebuild` |  | empty the index of its sources first, then read every file again. |  |
+| `--force-reparse` |  | parse every file again, also the unchanged ones. |  |
+| `--dry-run` |  | list the files and the build configuration; write nothing. |  |
+| `--rule-cache-warm` | `<background\|wait\|off>` | how the cache of the lint rules is filled after a project index; default: wait. |  |
+| `--workers` | `<N>` | how many processes parse; default: from the number of processors. |  |
+| `--use-ignore` |  | honour .gitignore and .hgignore; the default. |  |
+| `--prune` |  | with one file: also remove the files that are gone. |  |
+| `--no-prune` |  | remove nothing; report what would be removed. |  |
+| `--fresh` |  | with --all: build each library index beside the live one and swap it in when it is complete. |  |
+| `--fresh-into` | `<file>` | what a child of --fresh runs with: the file it builds; not for typing. |  |
+| `--sequential` |  | with --fresh: one library after the other. |  |
+| `--no-keep` |  | with --fresh: delete the replaced index. |  |
+| `--progress-sec` | `<n>` | with --fresh: seconds between two progress lines. |  |
 
 Described in:
 
@@ -3152,7 +3157,7 @@ Described in [shared-unit](../../docs/wiki/shared-unit.md).
 Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental.
 
 ```text
-drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] | --guides <dir> --check-guides)
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...] | --guides <dir> --check-guides)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3165,6 +3170,9 @@ drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--
 | `--source` |  | also write a page with the highlighted source text of each unit. |  |
 | `--guides` | `<dir>` | also make a page of every Markdown file below this folder, linked both ways with the reference. |  |
 | `--check-guides` |  | write nothing: list every link of the guides that leads nowhere as file(line), exit 1 when there is one. |  |
+| `--link` | `<name>=<folder>[=<url>]` | link the types and units of another project to the site in this folder, or to the address where that site is published; repeatable. |  |
+| `--rtl-help` |  | link the types and units of the RTL, VCL and FireDAC to the online help of Embarcadero. |  |
+| `--library-db` | `<db>\|none` | the library index that says which unit declares a name outside the project; default: the one of the manifest; none = without; repeatable. |  |
 
 Described in [site](../../docs/wiki/site.md).
 

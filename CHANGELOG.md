@@ -14,6 +14,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
 - `site --guides <dir> --check-guides` writes nothing and names every link that leads nowhere with file, line and the nearest name; exit 1 when there is one.
+- `site --link <name>=<folder>[=<url>]`: a type or unit of another project links to its page in the site of that project. A name that site does not hold gets no link.
+- `site --rtl-help`: units and types of the RTL, VCL and FireDAC link to the online help of Embarcadero. The build opens no connection. `--library-db <db>|none` names the library index that says which unit declares a name.
+- `site` and `explorer --wiki`: a type page lists its **inherited members**, the nearest ancestor first, each with a link.
+- Graph viewer: a README.md, .ini, .json, .pdf or .sql text that names a declaration is drawn as a yellow note with dashed lines to its units; a check box takes the notes out.
+
+### Documentation
+- The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
 
 ### Lint
 - A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.
@@ -53,9 +60,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `layering-violation` says when it cannot run: a layers file that is missing, is no JSON object or describes no layer is a failed rule (stderr, a `rule-skipped-error` row, exit code 2) in `lint-all` and `lint-project`. Without a layers file a default run says nothing.
 - Folders that two programs make at the same moment: the repository tools, DL Console, the viewer, the converter editor and the link handler no longer fail.
 - Site pages: a character outside the first 65536 (an emoji) is shown; it was two broken characters.
+- `site`: when the charts cannot be laid out the error keeps its cause.
 
 ### Repository
 - A test run that selects no test fails and says why.
+- `featuregen` stops with an error that names the folder when the engine has no `rules` folder or no rule file in it, before a page is written.
 
 ## v2.8.0 -- 2026-12-25
 

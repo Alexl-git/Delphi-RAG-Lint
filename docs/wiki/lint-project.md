@@ -44,6 +44,44 @@ means. It fires when all three hold:
 
 One finding per enum, at its declaration; the message names one boundary site
 and its sink. Fix: pin every value (`kA = 0, kB = 1, ...`).
+## layering-violation
+
+Reports a unit that uses a unit of a layer it must not use. It needs a file that says what the layers are; without one the rule
+finds nothing. The file is `drag-lint-layers.json` in the folder you run the command from, or the one named with
+`--layers <f.json>`:
+
+```json
+{
+  "layers": [
+    { "name": "UI",       "match": ["*.UI.*", "*Form"] },
+    { "name": "Business", "match": ["*.Business.*"] },
+    { "name": "Data",     "match": ["*.Data.*"] }
+  ],
+  "allow": [
+    { "from": "UI",       "to": ["Business"] },
+    { "from": "Business", "to": ["Data"] }
+  ]
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `layers` | the layers. `name` is your word for one; `match` holds patterns for unit names (`*` = any text, `?` = one character), not for folders. Upper and lower case do not matter. A unit belongs to the **first** layer in the list with a pattern that fits |
+| `allow` | which layer may use which others. `from` and `to` are names of `layers` |
+
+* **What is not allowed is reported.** `UI` above may use `Business`, not `Data`: the permission does not pass through.
+* A unit may always use the units of its own layer.
+* A unit that fits no layer is not checked, neither as the user nor as the used one. The RTL and other libraries need no entry.
+* Both `uses` clauses count.
+
+With these layers a form `App.UI.Main` that uses `App.Data.DAO` gives:
+
+```text
+App.UI.Main.pas:3:24  [warning] layering-violation: Layering violation: App.UI.Main (layer UI) must not use App.Data.DAO (layer Data)
+```
+
+The place is the name in the `uses` clause. Repair it there: let the form ask a unit of `Business`, or add the pair to `allow` when
+the use is meant. A file that is missing or is no valid JSON gives no findings, so look for the first finding you expect once.
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Code Quality > Project Structure Rules (god-class, layering...)...
 
