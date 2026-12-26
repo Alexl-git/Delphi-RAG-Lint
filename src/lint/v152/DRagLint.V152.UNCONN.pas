@@ -132,6 +132,10 @@ const
   REACHED_BY_LOOP_RX = '\b(?:Controls|Components)\s*\[[^\]]*\]\s*(?:is|as)\s+%0:s\b'
     + '|\b%0:s\s*\(\s*[\w.]*\b(?:Controls|Components)\s*\['
     + '|\b(\w+)\s*:=\s*[\w.]*\b(?:Controls|Components)\s*\[[\s\S]{0,600}?\b\1\s+is\s+%0:s\b';
+  { 2.9: what is done to such a control up to the next routine: TButton(..).Member, (.. as TButton).Member; group 1 is set when the
+    member is one that every control has and gets a value: that says nothing about its event }
+  TOUCHED_BY_LOOP_RX = '(?:\b%0:s\s*\((?:[^()]|\([^()]*\))*\)|\bas\s+%0:s\s*\))\s*\.\s*'
+    + '(?:((?:Enabled|Visible|Color|Font\s*\.\s*\w+|Hint|ShowHint|Cursor|Left|Top|Width|Height|Caption)\s*:=)|\w+)';
 
 { The lane declares two rules, both ON, severity warning (plan D7). }
 class procedure TV152UNCONNRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -169,7 +173,17 @@ function IsReachedOtherwise(const AUnitText: string; const ANode: TDfmNode; cons
 begin
   for var Line: string in ALines do
     if SameText(Trim(Line), 'Associate = ' + ANode.Name) then Exit(True);
-  Result:= TRegEx.IsMatch(AUnitText, Format(REACHED_BY_LOOP_RX, [TRegEx.Escape(ANode.CompClass)]), [roIgnoreCase]);
+  for var Loop: TMatch in TRegEx.Matches(AUnitText, Format(REACHED_BY_LOOP_RX, [TRegEx.Escape(ANode.CompClass)]), [roIgnoreCase]) do
+  begin
+    var Rest: string:= AUnitText.Substring(Loop.Index - 1);
+    var Next: TMatch:= TRegEx.Match(Rest, '^(?:procedure|function|constructor|destructor|end\.)', [roIgnoreCase, roMultiLine]);
+    if Next.Success then Rest:= Rest.Substring(0, Next.Index - 1);
+    var Touched: TMatchCollection:= TRegEx.Matches(Rest, Format(TOUCHED_BY_LOOP_RX, [TRegEx.Escape(ANode.CompClass)]), [roIgnoreCase]);
+    if Touched.Count = 0 then Exit(True); { handed on as it is }
+    for var T: TMatch in Touched do
+      if T.Groups.Count = 1 then Exit(True);
+  end;
+  Result:= False;
 end;
 
 /// unconnected-control: candidates are the form's own default-event controls that are

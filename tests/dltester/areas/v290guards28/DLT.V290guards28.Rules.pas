@@ -23,8 +23,13 @@ type
     [TestCase('rules that are queries', 'g28_qry,18')]
     [TestCase('threads', 'g28_v_thr,5')]
     [TestCase('registry, ciphers, command line', 'g28_v_reg,7')]
+    [TestCase('events', 'g28_v_evt,4')]
     [TestCase('console', 'g28_v_con,4')]
     [TestCase('memory, handles', 'g28_v_mem,3')]
+    [TestCase('dictionary keys, money', 'g28_v_sql,3')]
+    [TestCase('one GUID for two interfaces', 'g28_v_guid,1')]
+    [TestCase('controls only switched off', 'g28_v_unc,1')]
+    [TestCase('required fields', 'g28_v_dfm,3')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 

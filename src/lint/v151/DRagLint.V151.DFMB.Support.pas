@@ -892,12 +892,28 @@ begin
   inherited Destroy;
 end;
 
-{ The code of the form's unit gives the field a value: tblAName.Value := .., tblA.FieldByName('Name').AsString := .., tblA['Name'] := .. }
-function IsSetInCode(const ASource: string; const AField: TDfmObj): Boolean;
+{ The code of the form's unit gives the field a value: tblAName.Value := .., tblA.FieldByName('Name').AsString := .., tblA['Name'] := ..
+  2.9: of this dataset, of a TDataSet handed to an event, or inside a with; not of another query. }
+function IsSetInCode(const ASource, ADataSet: string; const AField: TDfmObj): Boolean;
 begin
+  if ASource = '' then Exit(False);
+  if TRegEx.IsMatch(ASource, '\b' + TRegEx.Escape(AField.ObjName) + '\s*\.\s*(Value|Text|As\w+)\s*:=', [roIgnoreCase]) then Exit(True);
   var Name: string:= TRegEx.Escape(Unq(AField.Val('FieldName')));
-  Result:= (ASource <> '') and TRegEx.IsMatch(ASource, '\b' + TRegEx.Escape(AField.ObjName) + '\s*\.\s*(Value|Text|As\w+)\s*:='
-    + '|\bFieldByName\s*\(\s*''' + Name + '''\s*\)\s*\.\s*\w+\s*:=|\[\s*''([^'']*;)?' + Name + '(;[^'']*)?''\s*\]\s*:=', [roIgnoreCase]);
+  for var M: TMatch in TRegEx.Matches(ASource, '(?:\b(\w+)\s*\.\s*)?\bFieldByName\s*\(\s*''' + Name + '''\s*\)\s*\.\s*\w+\s*:=|\b(\w+)\s*\[\s*''([^'']*;)?' + Name + '(;[^'']*)?''\s*\]\s*:=', [roIgnoreCase]) do
+  begin
+    var Holder: string:= M.Groups[1].Value;
+    if (Holder = '') and (M.Groups.Count > 2) then Holder:= M.Groups[2].Value;
+    if (Holder = '') or SameText(Holder, ADataSet) or TRegEx.IsMatch(ASource, '\b' + Holder + '\s*:\s*TDataSet\b', [roIgnoreCase]) then Exit(True);
+  end;
+  Result:= False;
+end;
+
+{ 2.9: the grid AGrid lets the user type, and the code of the unit adds records to its dataset }
+function EntersByGrid(const ASource, ADataSet: string; const AGrid: TDfmObj): Boolean;
+begin
+  if IsTrue(AGrid.Val('ReadOnly')) or IsFalse(AGrid.Val('OptionsData.Editing')) or IsFalse(AGrid.Val('OptionsData.Inserting')) then Exit(False);
+  if AGrid.Has('Options') and (not ContainsText(AGrid.Val('Options'), 'dgEditing') or ContainsText(AGrid.Val('Options'), 'dgRowSelect')) then Exit(False);
+  Result:= TRegEx.IsMatch(ASource, '\b' + TRegEx.Escape(ADataSet) + '\s*\.\s*(?:Append|Insert)\s*(?:;|\(\s*\)|\bend\b)', [roIgnoreCase]);
 end;
 
 procedure CheckRequired(const AModel: TDfmModel; const ACfg: TLintConfig; const AFile: string; AOut: TFindingList);
@@ -935,6 +951,7 @@ begin
       { 2.8: records are entered here when an edit control is bound to the dataset; a grid alone shows them, a navigator shows no field }
       var IsGrid: Boolean:= HasPart(O.ClsName, ['Grid', 'TableView', 'CardView']) and not HasPart(O.ClsName, ['CtrlGrid']);
       if (CtlKindOf(O.ClsName) <> ckNone) and (BindField(O) <> '') then C.Used:= True;
+      if IsGrid and VisibleChain(O) and EntersByGrid(Code, Unq(Src.Val('DataSet')), O) then C.Used:= True;
       if not VisibleChain(O) then Continue;
       if IsGrid then
       begin
@@ -969,7 +986,7 @@ begin
       FldName:= LowerCase(Unq(O.Val('FieldName')));
       K:= FldName;
       I:= C.Names.IndexOf(K);
-      if (I >= 0) or IsSetInCode(Code, O) then Continue;
+      if (I >= 0) or IsSetInCode(Code, Owner, O) then Continue;
       AOut.Add(NewFinding(ACfg, RULE_REQUIRED, AFile, 'warning',
         'Field ' + Unq(O.Val('FieldName')) + ' of ' + Owner + ' is Required but no visible data-aware control edits it; '
         + 'neither the user nor the code of this unit gives it a value',
