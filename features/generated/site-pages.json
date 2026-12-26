@@ -112,7 +112,7 @@
     "version": "2.3.0"
   },
   "features/circular-uses-report-cycles-fix-plan.md": {
-    "hash": "605e1fe0ac4bdd1deb3163e43b1c95fcd361f6d9624a0dfc3d913c88d9d1286f",
+    "hash": "add004be963fcc799e810020ab16b4050e16cf62d18f6505a433e45391475a8e",
     "version": "2.7.0"
   },
   "features/class-surface.md": {
@@ -308,8 +308,8 @@
     "version": "2.4.0"
   },
   "features/cycles-fix.md": {
-    "hash": "c5602153a81b8ee13cfeac2fb955a8c8779d5989e8806402ee86a89393d1e9f7",
-    "version": "2.6.0"
+    "hash": "9bba5136548891b17dabf0801e6ea49860069dd46c029d150448c1450a5f486a",
+    "version": "2.7.0"
   },
   "features/data-clump.md": {
     "hash": "75b79a5eb6f00ce9ec17a75410f187b2831ed2a7407f98b290dc60553cf000a4",
@@ -768,7 +768,7 @@
     "version": "2.4.0"
   },
   "features/json-stdout.md": {
-    "hash": "1237c643421d0372c1851150eaccc97cc1806bbcf7df4e617a71785208fd974d",
+    "hash": "d37f054a58c4b36d8fe318047439b25d060cab6f6b320494d447dbc20fc011ae",
     "version": "2.7.0"
   },
   "features/lazy-init.md": {
@@ -888,7 +888,7 @@
     "version": "2.6.0"
   },
   "features/mcp-cli-tools.md": {
-    "hash": "c40154d295b1c3d3dac7f777c0e9906fda844cc7a822432ff91c0aff89d08fb8",
+    "hash": "b2c5d70ab42e8a98bac1f4139f3e37e50879926bca9f872f3379992ed00a8728",
     "version": "2.7.0"
   },
   "features/mcp-config-writer.md": {
@@ -912,7 +912,7 @@
     "version": "2.6.0"
   },
   "features/mcp-server.md": {
-    "hash": "330d0020c6a8cc0f06feb9dfb95866899538504f9d3fa4b851dc9e644162dc28",
+    "hash": "a3a5a8f4cb2c1d4cd61a6c68d3615a32207fb9f1a518311d24364eeaaf86b4b0",
     "version": "2.7.0"
   },
   "features/mcp-shortest-path.md": {
@@ -984,8 +984,8 @@
     "version": "2.7.0"
   },
   "features/pr-report.md": {
-    "hash": "637b0e732004b65ddb8c87d431ce82bda82e3ff31a0a3f63f42edf7d5dd1e892",
-    "version": "2.6.0"
+    "hash": "d870ebf8186eda4b08121b4d18bdde6fd4883ed580846a7480a79a5a147d640a",
+    "version": "2.7.0"
   },
   "features/preprocess-file.md": {
     "hash": "3060c781ac325032cfb134f5be75e2bbc81de18f7ddb7410854a331280bd5b0c",
@@ -1468,7 +1468,7 @@
     "version": "2.6.0"
   },
   "features/uses-report-csv.md": {
-    "hash": "d2ea9a55cb32ee1dc8497b31fce765cc54156f4f3042cfef2ea243f2b142ca07",
+    "hash": "76a1d7d19454cab45efbef9b9ca423cfab9580b237c967d6c5be5abc3ae284a3",
     "version": "2.7.0"
   },
   "features/v151-app-rules.md": {
@@ -1544,7 +1544,7 @@
     "version": "2.6.0"
   },
   "features/v1511-cyc-fixes.md": {
-    "hash": "ca70f965fde8db349ec2a8a6030eedd84190bad2ca2fd5082ef3faf6a9339457",
+    "hash": "7ab36ce2fb521268090888e5bc80b2f90166c0843c8aa6dbde011bd9e2285a40",
     "version": "2.7.0"
   },
   "features/v1511-ext-fixes.md": {

@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290w36AnswersTest.AskIntoRelativeFolder
+TDLV290w36AnswersTest.DeadcodeTool
+TDLV290w36AnswersTest.MetricsToolIsCut
+TDLV290w36AnswersTest.MetricsToolShort
+TDLV290w36AnswersTest.UsesReportNeedsOneOfTheTwo
+TDLV290w36AnswersTest.UsesReportRows
+TDLV290w36AnswersTest.UsesReportWithOutputIsAsBefore
+TDLV290w36CyclesTest.FixNamesTheOtherProject
+TDLV290w36CyclesTest.LeafKeepsTheUsedEntry
+TDLV290w36CyclesTest.LeafTakesOnlyNeededUses
+TDLV290w36CyclesTest.UnitInNoGroupIsEmpty
+@TDLV290w36CyclesTest.UnitKeepsOnlyItsGroup
+	.causes
+	.graph
+	.json
+	.list
+	.plan
+TDLV290w36CyclesTest.WithoutUnitBothGroups
+TDLV290w36FrameworkTest.FmxFormTakesTheFmxClass
+TDLV290w36FrameworkTest.FullNameWins
+TDLV290w36FrameworkTest.VclFormTakesTheVclClass
+TDLV290w36PrGateTest.NewCircleFailsTheGate
+TDLV290w36PrGateTest.WithoutBundleOnlyChangedLines
