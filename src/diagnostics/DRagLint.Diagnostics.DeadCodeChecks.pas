@@ -1669,7 +1669,23 @@ var
     end;
   end;
 
-  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@5719, cyclomatic-complexity@f0c9, cognitive-complexity@b6a9 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out)
+  { 2.8 PREC28-B: True when a branch of ARoutine that this build leaves out reads AName; its comments do not count. }
+  function ReadInOtherBuild(const ARoutine: TTSNode; const AName: string): Boolean;
+  var
+    Code: string;
+  begin
+    Code:= TAstParseCache.InactiveText(AFile, Integer(ARoutine.StartPoint.Row) + 1, LastLineWithOtherBodies(ARoutine));
+    Code:= TRegEx.Replace(Code, '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)', ' ');
+    Result:= TRegEx.IsMatch(Code, '\b' + AName + '\b', [roIgnoreCase]);
+  end;
+
+  { True when an asm block inside ABody reads AName; such a block yields no identifiers: FLD X uses X. }
+  function ReadInAsm(const ABody: TTSNode; const AName: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(NodeStr(ABody), '\basm\b[\s\S]*?\b' + AName + '\b', [roIgnoreCase]);
+  end;
+
+  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@3e4a, cognitive-complexity@cf7a -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     HdrNode   : TTSNode;
     ArgsNode  : TTSNode;
@@ -1782,6 +1798,7 @@ var
     try
       CountIdents(ADefProc, Counts);
 
+      var ForSignatureOnly: TRegEx:= TRegEx.Create('^[Aap]?(Dummy|Unused)');
       { Walk each declArg in the args list. }
       for I:= 0 to ArgsNode.NamedChildCount - 1 do
       begin
@@ -1825,20 +1842,15 @@ var
             signatures where Sender appears later. }
           if ParamLower = 'sender' then Continue;
           { 2.8 PREC28-B: the name says that the parameter is there for the signature only (DummyForBCB, AUnused) }
-          if TRegEx.IsMatch(ParamName, '^[Aap]?(Dummy|Unused)', []) or SameText(ParamName, 'dummy') then Continue;
-          { an asm block inside the body yields no identifiers: FLD X uses X }
-          if TRegEx.IsMatch(NodeStr(BodyNode), '\basm\b[\s\S]*?\b' + ParamName + '\b', [roIgnoreCase]) then Continue;
-
-          { 2.8 PREC28-B: a branch of the body that this build leaves out reads it }
-          if TRegEx.IsMatch(TRegEx.Replace(TAstParseCache.InactiveText(AFile, Integer(ADefProc.StartPoint.Row) + 1, LastLineWithOtherBodies(ADefProc)),
-            '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)', ' '), '\b' + ParamName + '\b', [roIgnoreCase]) then Continue;
+          if ForSignatureOnly.IsMatch(ParamName) or SameText(ParamName, 'dummy') then Continue;
 
           { Count = 1 means the name appears only in the header declaration (no
             uses in the body); count = 0 would be a grammar anomaly -- both are
             flagged. }
           Cnt:= 0;
           Counts.TryGetValue(ParamLower, Cnt);
-          if (Cnt <= 1) and not IsPropertyIndex(ArgsNode, NameId, BareName) and not IsRoutineValue(BareName) then
+          if (Cnt <= 1) and not IsPropertyIndex(ArgsNode, NameId, BareName) and not IsRoutineValue(BareName)
+             and not ReadInOtherBuild(ADefProc, ParamName) and not ReadInAsm(BodyNode, ParamName) then
             EmitAt(NameId, 'unused-parameter',
               Format('Parameter "%s" is declared but never used', [ParamName]));
         end;
@@ -2921,7 +2933,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@9825, deep-nesting@ffbc, cyclomatic-complexity@5845, cognitive-complexity@0945 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@d1db, deep-nesting@e3c6, cyclomatic-complexity@5c66, cognitive-complexity@f4e6 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch; PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -4584,7 +4596,7 @@ begin
        and (W[dcExceptionConstructedButNotRaised] or W[dcDefaultEncodingIo] or W[dcMessageChain]) then
     begin
       Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);
-      if not Reader.Ready then FreeAndNil(Reader);  // dl:ok unprotected-object-free@9f17 -- REVIEWED 2026-11-06: Reader is freed by the enclosing finally; this only drops a reader that is not ready
+      if not Reader.Ready then FreeAndNil(Reader); { the enclosing finally frees a reader that is ready }
     end;
     { v0.74: unit-too-large (#6) -- one info finding when the unit exceeds
       AMaxUnitLines source lines (root node's last row). }
