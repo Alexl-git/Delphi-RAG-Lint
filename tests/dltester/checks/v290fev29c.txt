@@ -1,0 +1,61 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290Fev29cTest.A1_OneCommand
+TDLV290Fev29cTest.A2_DryRun
+@TDLV290Fev29cTest.A3_CompilesAndLoads
+	.win32 binary
+	.win32 text
+	.win64 binary
+	.win64 text
+@TDLV290Fev29cTest.A4_ChangedFile
+	.source unit
+	.target form
+	.target unit
+TDLV290Fev29cTest.A5_Selection
+TDLV290Fev29cTest.A6_NoPlanLine
+TDLV290Fev29cTest.B1_BinaryForm
+TDLV290Fev29cTest.B2_OtherBytes
+TDLV290Fev29cTest.C10_EventNotInSource
+TDLV290Fev29cTest.C11_DatasetWithoutTable
+TDLV290Fev29cTest.C1_HandWritten
+TDLV290Fev29cTest.C2_EmptyHandler
+TDLV290Fev29cTest.C3_ChangedCode
+TDLV290Fev29cTest.C4_EditedRegion
+TDLV290Fev29cTest.C5_InheritedDataset
+TDLV290Fev29cTest.C6_AssignedInCode
+TDLV290Fev29cTest.C7_NoPersistentFields
+TDLV290Fev29cTest.C8_DamagedTarget
+TDLV290Fev29cTest.C9_AnsiUnit
+TDLV290Fev29cTest.D1_DisplayEventOnServer
+@TDLV290Fev29cTest.D2_OneSide
+	.client
+	.server
+TDLV290Fev29cTest.D3_SideChangedLater
+TDLV290Fev29cTest.D4_ServerProjectKnowsTheSide
+TDLV290Fev29cTest.D5_TargetsFile
+TDLV290Fev29cTest.E1_ComponentByName
+@TDLV290Fev29cTest.E2_OwnDialogRoutine
+	.direct
+	.itself
+	.through another
+@TDLV290Fev29cTest.E3_NoWarning
+	.comment
+	.local
+	.member of an object
+	.plain routine
+TDLV290Fev29cTest.E4_RoutineOfAnotherUnit
+TDLV290Fev29cTest.F1_ServerWrites
+TDLV290Fev29cTest.F2_BothSides
+TDLV290Fev29cTest.F3_OtherTable
+TDLV290Fev29cTest.F4_ClientUnit
+TDLV290Fev29cTest.F5_NoIndex
+@TDLV290Fev29cTest.G1_Usage
+	.no source
+	.no such source
+	.no such target
+	.no target
+	.source as target
+	.twice
+TDLV290Fev29cTest.G2_Json
+TDLV290Fev29cTest.W1_WriteDfmOffersCalc
+TDLV290Fev29cTest.W2_WriteDfmRefusesBinary
