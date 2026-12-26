@@ -162,3 +162,29 @@ Each has a wrong and a right version in the [examples](Rule-Examples).
 | `own-class-member-count` | a class with more than 60 members |
 
 See also: [sql](sql) for a single question, [run-notices](run-notices), [lint-all](lint-all).
+
+## Your own words in comments and texts
+
+This rule reports comments and string literals that hold one of your patterns. It is not shipped as a file: save it under the name
+`own-text-pattern.dlrule.json` and put your patterns into the first line of the query.
+
+```json
+{
+  "id": "own-text-pattern",
+  "title": "A comment or a text holds a pattern of the list",
+  "description": "Sample. Put your own patterns into the first line of the query: % stands for any text, _ for one character.",
+  "severity": "hint",
+  "enabled": false,
+  "message": "this {symbol} holds a pattern of the list",
+  "needs": { "tables": ["comment_facts", "string_literals", "files"] },
+  "sql": [
+    "WITH listed(pattern) AS (VALUES ('%do not ship%'), ('%http://localhost%')),",
+    "places AS (SELECT file_id, line, col, 'comment' AS place, substr(text, 1, 4000) AS words FROM comment_facts",
+    "  UNION ALL SELECT file_id, start_line, start_col, 'text', substr(text, 1, 4000) FROM string_literals WHERE kind NOT IN ('comment', 'doc'))",
+    "SELECT f.path AS file, p.line AS line, p.col AS col, p.place AS symbol",
+    "FROM places p JOIN files f ON f.id = p.file_id",
+    "WHERE EXISTS (SELECT 1 FROM listed n WHERE p.words LIKE n.pattern)",
+    "ORDER BY f.path, p.line"
+  ]
+}
+```
