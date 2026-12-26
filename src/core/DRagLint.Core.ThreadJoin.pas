@@ -143,6 +143,15 @@ var
   /// <summary>Set by the host to receive teardown step lines (TeardownTrace);
   /// guarded like GThreadJoinTrace.</summary>
   GTeardownTrace: TThreadJoinTraceProc = nil;
+  /// <summary>Set by the host: is the application ending? From then on an owned closure that is still delivered does not run.</summary>
+  /// <remarks>Asked on the main thread. IDECLOSE29: between the end of the message loop and the unload of the package the
+  /// IDE frees its windows and waits for threads of its own; that wait delivers queued closures, and the report of a lint
+  /// run opened an editor tab through objects that were gone (EInvalidPointer while closing).</remarks>
+  GHostIsClosing: TFunc<Boolean> = nil;
+
+/// <summary>Is the host application ending?</summary>
+/// <returns>GHostIsClosing's answer; False while no host has set it.</returns>
+function HostIsClosing: Boolean;
 
 /// <summary>Writes one teardown step line (e.g. 'JobQueue: finalization BEGIN')
 /// through GTeardownTrace; a no-op while no sink is set.</summary>
@@ -241,6 +250,11 @@ var
   GQueueDropped: Integer = 0;
   GQueueWithdrawn: Integer = 0;
 
+function HostIsClosing: Boolean;
+begin
+  Result:= Assigned(GHostIsClosing) and GHostIsClosing();
+end;
+
 function OnMainThread: Boolean;
 begin
   Result:= GetCurrentThreadId = MainThreadID;
@@ -255,7 +269,7 @@ begin
     procedure
     begin
       if not GQueueStopped then TInterlocked.Decrement(GQueuePending);
-      AProc();
+      if not HostIsClosing then AProc();
     end;
 end;
 

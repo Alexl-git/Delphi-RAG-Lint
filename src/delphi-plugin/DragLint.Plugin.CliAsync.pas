@@ -295,7 +295,7 @@ begin
   LeaveSlot;
   { Freed BEFORE ADone: ADone may start the next run or open a dialog that pumps. }
   GCliRuns.Remove(Self);
-  if not Assigned(Done) then Exit;
+  if not Assigned(Done) or HostIsClosing then Exit; { an answer for windows the closing IDE has freed }
   try
     Done(ExitCode, Output);
   except

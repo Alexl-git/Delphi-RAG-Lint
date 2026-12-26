@@ -79,7 +79,8 @@ uses
   Winapi.Windows,
   System.Types,
   System.StrUtils,
-  DragLint.Plugin.ThemeHook;
+  DragLint.Plugin.ThemeHook,
+  DragLint.Plugin.TreeSelection;
 
 const
   PATH_SEP = ' > ';
@@ -177,6 +178,7 @@ begin
   FTree.Anchors:= [akLeft, akTop, akRight, akBottom];
   FTree.ReadOnly:= True;
   FTree.HideSelection:= False;
+  ShowSelectionInThemeColors(FTree);
   FTree.OnDblClick:= TreeDblClick;
   ActiveControl:= FEdit;
   ThemeForm(Self, TDLCommandSearchForm);

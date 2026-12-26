@@ -593,7 +593,7 @@ type
   end;
 
   /// <summary>Tools->Options "Editor" page: hover/completion/signature/code-lens
-  /// feature toggles (5 fields: EnableHover, EnableHoverTooltip, EnableCompletion,
+  /// feature toggles (6 fields: GuardEditorStatusBar, EnableHover, EnableHoverTooltip, EnableCompletion,
   /// EnableSignature, EnableCodeLens).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -609,6 +609,7 @@ type
     FCbCompletion  : TCheckBox;
     FCbSignature   : TCheckBox;
     FCbCodeLens    : TCheckBox;
+    FCbBarGuard    : TCheckBox;
   protected
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -1424,13 +1425,14 @@ begin
   Height:= 220;
   Y     := GM;
 
-  FGrpFeatures:= DLNewGroup(Self, 'Feature Toggles', Y, GH + CH * 5 + 4);
+  FGrpFeatures:= DLNewGroup(Self, 'Feature Toggles', Y, GH + CH * 6 + 4);
   GY:= GH - 4;
   FCbHover       := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Hover at Cursor'                    , False); Inc(GY, CH);
   FCbHoverTooltip:= DLNewCheck(FGrpFeatures, LM, GY, 'Enable hover tooltip (caret-based, 600ms dwell)', False); Inc(GY, CH);
   FCbCompletion  := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Show Completion'                    , False); Inc(GY, CH);
   FCbSignature   := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Show Signature Help'                , False); Inc(GY, CH);
-  FCbCodeLens    := DLNewCheck(FGrpFeatures, LM, GY, 'Enable inline code lens ([N callers] next to method declarations)', False);
+  FCbCodeLens    := DLNewCheck(FGrpFeatures, LM, GY, 'Enable inline code lens ([N callers] next to method declarations)', False); Inc(GY, CH);
+  FCbBarGuard    := DLNewCheck(FGrpFeatures, LM, GY, 'Protect the editor''s status bar while it paints (off: after a restart)', False);
 end; // procedure
 
 procedure TDLEditorOptionsFrame.LoadControls;
@@ -1440,6 +1442,7 @@ begin
   FCbCompletion  .Checked:= FSettings.EnableCompletion;
   FCbSignature   .Checked:= FSettings.EnableSignature;
   FCbCodeLens    .Checked:= FSettings.EnableCodeLens;
+  FCbBarGuard    .Checked:= FSettings.GuardEditorStatusBar;
 end; // procedure
 
 procedure TDLEditorOptionsFrame.SaveControls(var ASettings: TDragLintSettings);
@@ -1449,6 +1452,7 @@ begin
   ASettings.EnableCompletion   := FCbCompletion  .Checked;
   ASettings.EnableSignature    := FCbSignature   .Checked;
   ASettings.EnableCodeLens     := FCbCodeLens    .Checked;
+  ASettings.GuardEditorStatusBar:= FCbBarGuard   .Checked;
 end; // procedure
 
 end.

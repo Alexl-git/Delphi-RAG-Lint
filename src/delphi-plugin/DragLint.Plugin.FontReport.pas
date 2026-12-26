@@ -438,14 +438,16 @@ begin
   ThemeForm(Self, TFontChoiceForm);
 end;
 
-{ A text over the whole width; long ones wrap. }
+{ A text over the whole width; long ones wrap. The size stays when the text changes later: an empty label that sizes itself has no width. }
 function TFontChoiceForm.AddText(const pText: string; pTop: Integer): TLabel;
 begin
   Result:= TLabel.Create(Self);
   Result.Parent:= Self;
-  Result.WordWrap:= True;
-  Result.SetBounds(ScaleValue(MARGIN), pTop, ClientWidth - 2 * ScaleValue(MARGIN), Result.Height);
   Result.Caption:= pText;
+  Result.SetBounds(ScaleValue(MARGIN), pTop, ClientWidth - 2 * ScaleValue(MARGIN), Result.Height);
+  Result.WordWrap:= True; { gives the height at this width }
+  Result.AutoSize:= False;
+  Result.Width:= ClientWidth - 2 * ScaleValue(MARGIN);
 end;
 
 function TFontChoiceForm.AddButton(const pCaption: string; pRight, pTop: Integer): TButton;

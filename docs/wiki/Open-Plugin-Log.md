@@ -19,3 +19,19 @@ open.
 ## Example
 Illustrative only: clicking Open Plugin Log in the About window opens the
 plugin's log file in an editor or viewer, showing recent plugin activity.
+
+## "Access violation in vcl370.bpl" when the first unit opens (2.9)
+
+RAD Studio 13 with a VCL style (dark or light theme) can destroy the window of the
+editor's status bar while it paints it. The first sign is an access violation in
+`vcl370.bpl` (offset `E44ED` or `1C174`), the second one *Invalid pointer operation* or a
+crash when the IDE closes. It happens without drag-lint too. The plugin keeps the
+window alive until the paint is over and writes one line to the log each time:
+
+```
+[editorbar] recreate asked for during a paint, done after it (#1)
+```
+
+To see the IDE without this help, clear *Protect the editor's status bar while it paints* on
+**Tools > Options > drag-lint > Editor** and restart the IDE, or start it with the environment
+variable `DRAGLINT_STATUSBAR_GUARD` set to `0`.
