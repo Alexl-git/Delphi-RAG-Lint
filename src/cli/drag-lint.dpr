@@ -790,6 +790,7 @@ uses
   DRagLint.LSP.Feature.CallView in '..\lsp\DRagLint.LSP.Feature.CallView.pas',
   DRagLint.Query.CallView in '..\query\DRagLint.Query.CallView.pas',
   DRagLint.Query.CallerSites in '..\query\DRagLint.Query.CallerSites.pas',
+  DRagLint.Query.FileCallers in '..\query\DRagLint.Query.FileCallers.pas',
   DRagLint.Query.GroupCallers in '..\query\DRagLint.Query.GroupCallers.pas',
   DRagLint.Query.GroupImpact in '..\query\DRagLint.Query.GroupImpact.pas',
   DRagLint.Query.GroupMcp in '..\query\DRagLint.Query.GroupMcp.pas',

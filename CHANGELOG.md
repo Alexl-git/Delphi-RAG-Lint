@@ -17,6 +17,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The selected finding is visible in the dark and in the light theme, also while the editor has the focus; selecting one no longer scrolls the list sideways.
 - The Code Elements list of the docked panel appears when the engine has answered, not only after Refresh.
 - Smaller: captions in the Uses & Deps tab are no longer cut; the hover text names no VS Code commands; a refactoring dialog shows the reason of the engine; an unfinished index run no longer says "at least 4616 of more than 134".
+- The note `[N callers]` counts the callers of this very routine, as `query find-callers --qname` does. Before, the callers of every routine with the same name were added up. A routine without a sure caller says what is open: `[0 callers, 3 possible, 1 form event]`.
+- The caller notes stand on every routine, not only on lines with a finding, and they are renewed after each index run. They kept the first numbers until RAD Studio was restarted.
+- The hover text and the library answers of a file outside the project use the platform of the active project. They said Win64 in a Win32 project.
+- The hover window moves beside Help Insight and no longer covers it, and RAD Studio no longer crashes when it is closed while the hover is open.
+- Lint Options: saving checks the open unit again, so the panel shows the findings of a rule that was just switched on.
+- Replace Font: the message about a missing entry is red.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -126,6 +132,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Lint rules read a name as the file does that writes it. A type, constant or routine of the same name in a unit that the file does not use no longer silences a rule and no longer makes it report. This holds now for about 55 rule units, among them `enum-ordinal-cast`, `use-after-free`, `container-items-leak`, `raw-memory-leak`, `missing-const-param`, `assignment-narrows`, `argument-narrows`, `exception-empty-message`, `alloc-size-from-data`, `contradictory-condition`, `var-param-never-written`, `managed-result-read-first`, `lock-record-copied`, `lock-on-unsuitable-object`, `rtti-unavailable`, `di-impl-not-implementing` and `inherited-form-handler-without-inherited`.
 - `unsafe-typecast-without-is` no longer reports a cast on an `out` argument: the call overwrites the variable and never reads it.
 - `effect-free-in-loop-invariant`: a method of that name in an unrelated interface no longer hides a function that does not change anything.
+- `query-name-with-effect` and `side-effect-in-short-circuit` see more writes through a parameter, so they report functions they passed before, for example a lookup that fills an `out` row.
+- `managed-type-raw-memory` also reports `FillChar` on the `Result` of a function whose record holds strings or interfaces.
+- `identifier-case-mismatch` reports further names, because more names are bound to their declaration.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

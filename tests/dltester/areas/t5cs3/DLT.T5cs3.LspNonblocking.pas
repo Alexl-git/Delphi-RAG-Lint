@@ -721,7 +721,7 @@ begin
   { twin: the K7 case shortens the think time by its start-up cost (FAKE_SLOW_ENV, see K7) }
   Sleep(StrToIntDef(GetEnvironmentVariable(FAKE_SLOW_ENV), FAKE_SLOW_MS));
   if Verb = 'surface' then Writeln('function  FakeUnit.TFoo.Bar  C:\fake\FakeUnit.pas:7')  // dl:ok string-if-chain@2d23 -- REVIEWED 2026-12-07 DTEST5C: verb dispatch of the fake child; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  else if Verb = 'query' then Writeln('3 result(s)')
+  else if Verb = 'query' then Writeln('3 callers (3 exact)')
   else if Verb = 'rename' then Writeln('fake rename: 2 site(s)')
   else Writeln('[{"kind":"function","name":"Bar","qname":"FakeUnit.TFoo.Bar","line":7,"signature":""}]');
   Flush(Output);
@@ -1003,7 +1003,7 @@ begin
   Check('W16 CodeLensCache: the spawn fallback runs on a worker and each child is stall-bounded (no raw ReadFile loop)',
     (Cl.Contains('TThread.CreateAnonymousThread(') or Cl.Contains('CreateOwnedAnonymousThread(')) and Cl.Contains('RunCaptureStdout(') and not Cl.Contains('ReadFile('));
   Check('W17 EditViewNotifier: a late code-lens answer repaints the gutter',
-    C4Rx(Ev, 'PopulateOnce\(FilePath, S\.ExePath, DbPath, procedure begin ForceGutterRepaint; end\)'));
+    C4Rx(Ev, 'PopulateOnce\(pFile, S\.ExePath, DbPath, procedure begin ForceGutterRepaint; end\)'));
   var Rf: string:= Plugin('RefactorForm');
   { 2.1 F05: both dialogs are the shared TRefactorDialog; its Preview and Apply each go through Run -> the runner -> RunRefactorCliAsync }
   var Rd: string:= Plugin('RefactorDialog');

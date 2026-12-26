@@ -1808,6 +1808,8 @@ the diagnostic message when the cursor is stable for 600ms over a row that has
 a diagnostic. Caret-based (not pixel-precise). Toggle via Settings.
 
 **Code lens** (v0.32): dim grey `[N callers]` text next to method declarations.
+The number is that of `query find-callers --qname` for this very routine, overloads apart. A routine without a sure caller
+also names what cannot be decided: `[0 callers, 3 possible, 1 form event]`. The notes are asked for again after each index run.
 
 **Structure form** (v0.30): floating `fsStayOnTop` form showing the symbol
 tree of the active file, updated on view activation.
