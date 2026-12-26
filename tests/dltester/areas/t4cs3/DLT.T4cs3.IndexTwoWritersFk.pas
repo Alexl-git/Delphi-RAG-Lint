@@ -363,7 +363,7 @@ begin
       var V: TDLProcResult:= Victim();
       Perp.WaitFor;
       FRec.Add(ID_C1_COMMIT, Perp.Committed, Perp.Failed);
-      FRec.Add(ID_C1_EXIT, V.ExitCode = 0, 'exit=' + IntToStr(V.ExitCode));
+      FRec.Add(ID_C1_EXIT, V.ExitCode = 0, 'exit=' + IntToStr(V.ExitCode) + ' stderr=' + V.StdErr.Trim);
       FRec.Add(ID_C1_FK, not V.Both.Contains('FOREIGN KEY'));
     finally
       Perp.Free;

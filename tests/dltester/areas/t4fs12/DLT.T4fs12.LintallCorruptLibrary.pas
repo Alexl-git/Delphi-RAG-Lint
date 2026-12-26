@@ -1,7 +1,7 @@
 unit DLT.T4fs12.LintallCorruptLibrary;
 
 /// <summary>Twin of run_lintall_corrupt_library.ps1 (lane CLIFIX C1, #16): a library DB that is not a SQLite file (first 4 KB zeroed) must DEGRADE lint-all exactly as lint-project does: same findings as a run without the library, exit code unchanged, and one line "warning: library DB &lt;path&gt; unreadable (&lt;sqlite message&gt;) -- continuing without it"; no FATAL. Positive control: the intact library prints no warning. Control: lint-project, library resolved from an engine-copy manifest, prints the same text.</summary>
-/// <remarks>Twin of run_lintall_corrupt_library.ps1, check for check: 12 labels. Everything runs on scratch copies (fixture tests\lint-project\dup-unit indexed twice, one copy corrupted); no real DB or manifest is touched. Category t4fs12.</remarks>
+/// <remarks>Twin of run_lintall_corrupt_library.ps1, check for check: 12 labels; 2.8 adds two (a second --db of lint-project, lint of one unit). Everything runs on scratch copies (fixture tests\lint-project\dup-unit indexed twice, one copy corrupted); no real DB or manifest is touched. Category t4fs12.</remarks>
 
 interface
 
@@ -53,6 +53,8 @@ const
   LabManifest = 'manifest-resolved corrupt library, lint-all: no FATAL + warning';
   LabLpNoFatal = 'control lint-project (manifest-resolved): no FATAL';
   LabLpWarn = 'control lint-project: same warning text';
+  LabLpTwo = 'lint-project, corrupt 2nd --db: no FATAL';
+  LabLint = 'lint of one unit, corrupt library: no FATAL + warning';
   WarnRx = 'warning: library DB .+ unreadable \(.+\) -- continuing without it';
   Manifest = '{"settings":{"defaultPlatform":"Win64","maxJobs":1},"indexes":{"sections":[{"name":"Library","db":"library-{platform}.sqlite","source":"registry-libraries","platforms":["Win64"]}]}}';
   ZeroBytes = 4096;
@@ -103,6 +105,10 @@ begin
     var Rbx: string:= TH12.Both(Exe, ['lint-all', '--db', Proj, '--library-db', Bad], Root, CRbx);
     var Rm: string:= TH12.Both(EngExe, ['lint-all', '--db', Proj], Root, CRm);
     var Lp: string:= TH12.Both(EngExe, ['lint-project', '--db', Proj], Root, CLp);
+    var CLp2, CLint: Integer;
+    var Lp2: string:= TH12.Both(Exe, ['lint-project', '--db', Proj, '--db', Bad], Root, CLp2);
+    var OneUnit: string:= TDirectory.GetFiles(Fx, '*.pas')[0];
+    var Lint: string:= TH12.Both(EngExe, ['lint', OneUnit, '--db', Proj], Root, CLint);
 
     FRec.Add(LabCount, CountFindings(None) >= 0, 'n=' + IntToStr(CountFindings(None)));
     FRec.Add(LabControl, not TH12.Match(Ok, 'warning: library DB'));
@@ -114,6 +120,8 @@ begin
     FRec.Add(LabManifest, (not TH12.Match(Rm, 'FATAL')) and TH12.Match(Rm, WarnRx));
     FRec.Add(LabLpNoFatal, not TH12.Match(Lp, 'FATAL'));
     FRec.Add(LabLpWarn, TH12.Match(Lp, WarnRx));
+    FRec.Add(LabLpTwo, not TH12.Match(Lp2, 'FATAL'), Lp2);
+    FRec.Add(LabLint, not TH12.Match(Lint, 'FATAL') and TH12.Match(Lint, WarnRx), Lint);
   finally
     TDLWorkDir.Drop(Root);
   end;
@@ -130,7 +138,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1LintallCorruptCheck', [LabIdxProj, LabIdxLib, LabCount, LabControl, LabNoFatal, LabExit, LabWarn, LabCountEq, LabLibDb, LabManifest, LabLpNoFatal, LabLpWarn]);
+  TC4Registry.Add('T1LintallCorruptCheck', [LabIdxProj, LabIdxLib, LabCount, LabControl, LabNoFatal, LabExit, LabWarn, LabCountEq, LabLibDb, LabManifest, LabLpNoFatal, LabLpWarn, LabLpTwo, LabLint]);
   TDUnitX.RegisterTestFixture(TDLT4fs12LintallCorruptLibraryTest);
 
 end.
