@@ -765,7 +765,7 @@ begin
   end;
 end;
 
-procedure TPPDeclScanner.Token(const AText: string; AIsIdent, AEscaped: Boolean); // dl:ok cyclomatic-complexity@ca2d -- token dispatch in precedence order (const value, parens, blocks, sections) (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged)
+procedure TPPDeclScanner.Token(const AText: string; AIsIdent, AEscaped: Boolean); // dl:ok cyclomatic-complexity@4274 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 49, the reason stands; token dispatch in precedence order (const value, parens, blocks, sections) (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged)
 var
   L: string;
 begin

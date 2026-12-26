@@ -187,7 +187,7 @@ begin
 end;
 
 { '' when the words and the flags fit together; sets the action. }
-function ArgsProblem(var pArgs: TCodeMapArgs): string;  // dl:ok too-many-exit-points@8a41 -- a list of guard clauses, one usage error each
+function ArgsProblem(var pArgs: TCodeMapArgs): string;  // dl:ok too-many-exit-points@f6d8 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 16, the reason stands; a list of guard clauses, one usage error each
 begin
   if pArgs.Words = nil then Exit('say what to do');
   var Known: Boolean:= False;

@@ -4077,7 +4077,7 @@ begin
 end;
 
 { A src 'ref' row: the value of the call / read at (SrcLine, SrcCol) inside X. }
-function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@4151, too-many-exit-points@1594, cognitive-complexity@16a1 -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
+function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@a333, too-many-exit-points@1594, cognitive-complexity@5c13 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 66, cognitive-complexity 84, the reason stands; REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
 var
   R   : TResolved;
   Src : TTaintSourceEntry;

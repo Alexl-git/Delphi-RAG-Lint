@@ -3671,7 +3671,7 @@ const
   DOC_RETURNS_NAME      = '    /// <returns>The name.</returns>';
   DOC_RETURNS_SELF      = '    /// <returns>This row.</returns>';
 
-procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@82be -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines); REVIEWED 2026-12-07 v167 L2C T-12: re-hashed, method-order and region-only section markers (310 lines); REVIEWED 2026-12-18 v170 REGSPLIT: re-hashed, Register moved to uMicOrmRegister (304 lines); REVIEWED 2026-12-20 v171 GENROWS: re-hashed, grew by the doc lines (312 lines)
+procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@d5e6 -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 313, the reason stands; REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines); REVIEWED 2026-12-07 v167 L2C T-12: re-hashed, method-order and region-only section markers (310 lines); REVIEWED 2026-12-18 v170 REGSPLIT: re-hashed, Register moved to uMicOrmRegister (304 lines); REVIEWED 2026-12-20 v171 GENROWS: re-hashed, grew by the doc lines (312 lines)
 var
   IntfGUID    : TGUID;
   TableId   : string;
@@ -7234,7 +7234,7 @@ begin
   end;
 end;
 
-function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@f31a -- REVIEWED 2026-12-24 v260 ORMWHOLE26 (12 with 2.6 pDomainBinds; no new one here; was v250 ORMBINDTS25, v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
+function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@6069 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-parameters 13, the reason stands; REVIEWED 2026-12-24 v260 ORMWHOLE26 (12 with 2.6 pDomainBinds; no new one here; was v250 ORMBINDTS25, v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver;
   const pTimeStampBind: string; const pDomainBinds: TArray<TOrmDomainBind>; pForm: TOrmFormOptions): TArray<TOrmFileChange>;
