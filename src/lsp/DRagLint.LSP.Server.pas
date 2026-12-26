@@ -2450,8 +2450,8 @@ type
       function ComputeWorkspaceSymbols(const AQuery: string): TJSONArray;
       /// <summary>The `counts` array `draglint/callerCounts` answers for a file:
       /// one {line, count} per routine line, 0-based: the callers bound to that very
-      /// routine, as ind-callers --qname lists them, overloads apart. A routine without one
-      /// has possible as well when calls of its name are bound to nothing, and vents when
+      /// routine, as `query find-callers --qname` lists them, overloads apart. A routine without one
+      /// has `possible` as well when calls of its name are bound to nothing, and `events` when
       /// its own form runs it.</summary>
       /// <param name="APath">Local path; '' answers an empty array.</param>
       /// <returns>A NEW array, empty for a file no store knows; the caller owns it.</returns>

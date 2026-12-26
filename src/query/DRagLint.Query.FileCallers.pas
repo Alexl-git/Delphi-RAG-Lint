@@ -58,8 +58,7 @@ uses
   Data.DB,
   FireDAC.Comp.Client,
   DRagLint.Query.Callers,
-  DRagLint.Query.CallerSites,
-  DRagLint.Storage.SQLite;
+  DRagLint.Query.CallerSites;
 
 const
   ROUTINES_OF_FILE = 'SELECT id FROM symbols WHERE file_id = :f AND kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'')';
@@ -213,18 +212,21 @@ begin
       pInto.Add(pNames[I], TLooseName.Create);
     end;
     Q.Open;
+    var FormFile: TField:= Q.FieldByName('form');
+    var Places: TField:= Q.FieldByName('n');
+    var ReceiverType: TField:= Q.FieldByName('rty');
     while not Q.Eof do
     begin
       var One: TLooseName:= pInto[pNames[Q.Fields[0].AsInteger]];
-      if Q.Fields[1].AsInteger <> 0 then One.Events.AddOrSetValue(LowerCase(Q.FieldByName('form').AsString), Q.FieldByName('n').AsInteger)
+      if Q.Fields[1].AsInteger <> 0 then One.Events.AddOrSetValue(LowerCase(FormFile.AsString), Places.AsInteger)
       else
       begin
         { 'TOrderList.Items[]' is the path of a type nobody found, not a type }
-        var Receiver: string:= LowerCase(Q.FieldByName('rty').AsString);
+        var Receiver: string:= LowerCase(ReceiverType.AsString);
         if Receiver.IndexOfAny(['[', '(']) >= 0 then Receiver:= '';
         var Already: Integer;
         if not One.ByReceiver.TryGetValue(Receiver, Already) then Already:= 0;
-        One.ByReceiver.AddOrSetValue(Receiver, Already + Q.FieldByName('n').AsInteger);
+        One.ByReceiver.AddOrSetValue(Receiver, Already + Places.AsInteger);
       end;
       Q.Next;
     end;
@@ -258,7 +260,8 @@ begin
     var Form: string:= LowerCase(ChangeFileExt(pStore.GetFilePath(pRoutines[0].FileId), '.dfm'));
     for var I: Integer:= 0 to High(pRoutines) do
     begin
-      var One: TLooseName:= Names[LowerCase(pRoutines[I].Name)];
+      var One: TLooseName;
+      if not Names.TryGetValue(LowerCase(pRoutines[I].Name), One) then Continue; { cannot be: each name was asked for }
       var Owner: string:= if pRoutines[I].ParentId > 0 then LowerCase(pStore.GetSymbolById(pRoutines[I].ParentId).Name) else '';
       Result[I].Possible:= Value(One.ByReceiver, '');
       if Owner <> '' then Inc(Result[I].Possible, Value(One.ByReceiver, Owner));
