@@ -47,7 +47,7 @@ autotest__run_lint_disable_prunes_guard	--disable pchar-arithmetic keeps every o
 autotest__run_lint_disable_prunes_guard	--disable <every default-on rule> reports nothing	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
 autotest__run_lint_disable_prunes_guard	CONTROL: the profile times the type-oracle lookup apart (scm-oracle)	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
 autotest__run_lint_disable_prunes_guard	CONTROL: the unflagged run spends measurable time in scm-rules	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
-autotest__run_lint_disable_prunes_guard	--disable <every default-on rule> skips the .scm pass (under <*> x the unflagged scm-rules)	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
+autotest__run_lint_disable_prunes_guard	--disable <every rule> skips the .scm pass (under <*> x the unflagged scm-rules)	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
 autotest__run_lint_disable_prunes_guard	CONTROL: the unflagged run spends measurable time in the built-in checkers	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
 autotest__run_lint_disable_prunes_guard	--disable <every default-on rule> skips the built-in checkers (under <*> x the unflagged built-in phases)	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
 autotest__run_lint_disable_prunes_guard	CONTROL: the unmarked fixture reports raise-in-finally	TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck	exe	check-for-check
