@@ -57,7 +57,7 @@ type
   end;
 
   /// <summary>All sets one site links to.</summary>
-  TSiteOtherSets = class
+  TSiteOtherSets = class  // dl:ok high-response@44bb -- REVIEWED 2026-12-25: one lookup over three sources: the site itself, the other sites, the library
   strict private
     FModel: TSiteModel;
     FOwn: ISymbolStore;
@@ -370,7 +370,7 @@ end;
 function TSiteOtherSets.LibraryHas(const pUnit: TSymbol; const pName: string; pIsGeneric: Boolean): Boolean;
 begin
   Result:= False;
-  var Store:= FStoreOfUnit[LowerCase(pUnit.QualifiedName)];
+  var Store:= FStoreOfUnit[LowerCase(pUnit.QualifiedName)];  // dl:ok dictionary-get-without-check@c2df -- REVIEWED 2026-12-25: FindLibraryUnit gave pUnit and adds its store at the same time
   for var S in Store.FindSymbolsByQualifiedName(pUnit.QualifiedName + '.' + pName.Split(['.'])[0]) do
     if (S.FileId = pUnit.FileId) and (S.Kind in UNIT_LEVEL_KINDS) and not SameText(S.Section, 'implementation') and ((S.GenericParams <> '') = pIsGeneric) then
       Result:= True;
@@ -381,7 +381,7 @@ end;
 { only a unit that RAD Studio brought; its help has no page for others }
 function TSiteOtherSets.HelpUrl(const pUnit: TSymbol; const pRest: string): string;
 begin
-  if not FRtlHelp or not TRegEx.IsMatch(FStoreOfUnit[LowerCase(pUnit.QualifiedName)].GetFilePath(pUnit.FileId), RE_STUDIO_SOURCE) then
+  if not FRtlHelp or not TRegEx.IsMatch(FStoreOfUnit[LowerCase(pUnit.QualifiedName)].GetFilePath(pUnit.FileId), RE_STUDIO_SOURCE) then  // dl:ok dictionary-get-without-check@794e -- REVIEWED 2026-12-25: FindLibraryUnit gave pUnit and adds its store at the same time
     Exit('');
   var IsHelp:= SameText(pUnit.QualifiedName, SYSTEM_UNIT);
   for var P in HELP_PREFIXES do

@@ -52,7 +52,7 @@ entry and the field.
 `tools\featuregen-gate.ps1` runs `featuregen build --all --check`; `publish-wiki.ps1`,
 `publish-release.ps1` and `pack-lint-release.ps1` call it before they publish or pack.
 The DLTester unit `DLT.Ps2606a.FeatureRegistryGuard` (`tests\battery.bat run --run` with that name) runs `check --level full` and the same
-build check in the battery. A missing `featuregen.exe` or engine is a failure that names the
+build check in the battery. An engine without its `rules` folder stops every command that asks it, before a page is written. A missing `featuregen.exe` or engine is a failure that names the
 path -- never a pass. When only the plugin index is missing or stale, `check` fails with the command
 that builds it, notes which checks did not run, and still runs the prose and staleness checks.
 
