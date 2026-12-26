@@ -542,7 +542,7 @@
 	.no exception escaped the script
 	.nonminimal-bool rule-level needs_compiler 0 (its gate is per entry)
 	.not gated: needs 37 at 37, needs 0 at 14
-	.param-name-prefix default ENABLED (1.52.2, owner Q7)
+	.param-name-prefix default DISABLED (2.8: 29 of 34 right)
 	.registry has >= 55 built-ins
 	.reserved-word-casing category naming
 	.reserved-word-casing default enabled
@@ -557,8 +557,8 @@
 	.summary categories >= 8
 	.summary naming count = 16
 	.summary total matches length
-	.taint-command-injection builtin + security + error + ON
-	.taint-path-traversal builtin + security + warning + ON
+	.taint-command-injection builtin + security + error + OFF (2.8)
+	.taint-path-traversal builtin + security + warning + OFF (2.8)
 	.taint-sql-injection builtin + security + error + ON
 	.token 10.4 -> 34
 	.token 12.2 -> 36
