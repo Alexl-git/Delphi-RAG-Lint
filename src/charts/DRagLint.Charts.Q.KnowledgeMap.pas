@@ -42,20 +42,21 @@ const
 
 function KnowledgeOf(const pDbPath: string; const pCommand: TReportCommand): TKnowledgeReport;
 begin
-  Result:= Default(TKnowledgeReport);
   var Options:= Default(TKnowledgeOptions);
   Options.DbPath:= pDbPath;
   Options.Since:= pCommand.Get('Since');
   Options.IfLeaves:= pCommand.Get(ARG_IF_LEAVES);
   Options.NoNames:= pCommand.Has(ARG_NO_NAMES);
+  var Refusal: string;
   try
-    Result:= BuildKnowledge(Options);
+    Exit(BuildKnowledge(Options));
   except
     on E: EKnowledge do
-      Exception.RaiseOuterException(EChartsQuestion.Create(KNOWLEDGE_MAP_ID + ': ' + E.Message));
+      Refusal:= E.Message;
     on E: EExplorerNoUnits do
-      Exception.RaiseOuterException(EChartsQuestion.Create(KNOWLEDGE_MAP_ID + ': ' + E.Message));
+      Refusal:= E.Message;
   end;
+  raise EChartsQuestion.Create(KNOWLEDGE_MAP_ID + ': ' + Refusal);
 end;
 
 function ChartText(const pReport: TKnowledgeReport; pShown: Integer): string;

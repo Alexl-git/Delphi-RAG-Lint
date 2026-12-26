@@ -266,7 +266,8 @@ uses
   , DRagLint.Charts.AskJson { 2.8 ASK28: ask --json }
   , DRagLint.Charts.Overload { 2.8 ASK28: the note about one overload of several }
   , DRagLint.Charts.Question
-  , DRagLint.Charts.Q.KnowledgeMap, DRagLint.Report.KnowledgeText, DRagLint.Report.KnowledgeHtml { 2.9 KNOWMAP29 }
+  , DRagLint.Charts.Q.KnowledgeMap // dl:unit DRagLint.Charts.Q.KnowledgeMap accepted -- its id and argument names belong to the question
+  , DRagLint.Report.KnowledgeText, DRagLint.Report.KnowledgeHtml { 2.9 KNOWMAP29 }
   , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs, DRagLint.Charts.Tools
   , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: --dl-only and the edge census line every chart run prints }
   ;
