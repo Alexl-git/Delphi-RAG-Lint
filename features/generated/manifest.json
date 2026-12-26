@@ -50569,7 +50569,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, drag-lint's inde... (bug-patterns, warning)",
+        "summary": "A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, the reader takes... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

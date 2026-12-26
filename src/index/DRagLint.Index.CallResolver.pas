@@ -309,6 +309,8 @@ type
     Symbols  : TDictionary<Int64, TSymbol>;
     /// <summary>Type symbol id -> GetTransitiveAncestors' answer.</summary>
     Ancestors: TDictionary<Int64, TArray<TTypeAncestor>>;
+    /// <summary>FirstUnresolvedAncestorName's answers, per type.</summary>
+    LeafNames: TDictionary<Int64, string>;
   end;
 
   /// <summary>D13 (resolver 1.8.0-alpha): per-run counters of the write-ref
@@ -705,6 +707,7 @@ type
     // counted by reason, because a pass that answers `certain` or nothing leaves
     // no other trace of what it refused.
     FEnumStats       : TEnumResolveStats;
+    FSkipUnknownTargets: Boolean; { WithScopeAt passes over a target without a type of this index, see WithMayOwn }
     // 2026-09-24 (D22, ruling R13): rung 3d bindings, counted APART from
     // FEnumStats.Bound because a unit var/const is not an enum value -- the
     // calls stage reconciles each against what it wrote.
@@ -2590,7 +2593,7 @@ type
     /// breadth-first) this index could not resolve -- a class-position (ordinal
     /// 0) edge before any other.</summary>
     /// <param name="ATypeId">A project type id.</param>
-    /// <returns>The ancestor name as written, or '' when every ancestor resolved.</returns>
+    /// <returns>The ancestor name as written, behind the project's aliases of it; '' when every ancestor resolved.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryScopeType (DRagLint.Index.CallResolver.pas)</para>
@@ -4481,6 +4484,12 @@ type
     /// <remarks>The layer is the innermost one that may own the name (WithScopeAt): a layer the library proves
     /// lacks it was already passed over, so a member found here is the one the compiler binds.</remarks>
     function WithLayerLibraryMember(const ARef: TReference; out AIsValue: Boolean): string;
+    /// <summary>2.9 W3-3: for a name whose with scope is undecided: True when a target would own the name if the targets
+    /// without a known type did not have it. `with U, GetObj do` with U of a type that is in no index: GetObj could be
+    /// U's, so nothing is certain, yet the unit's GetObj has the member.</summary>
+    /// <param name="ARef">The bare name.</param>
+    /// <returns>False when no target of a known type has the name.</returns>
+    function WithMayOwn(const ARef: TReference): Boolean;
     /// <summary>2.2 X7: True when AText may name a LIBRARY type for the with scope: a library is open, AText is
     /// a plain (dotted) name and no project type has its leaf name.</summary>
     /// <param name="AText">A declared type text.</param>
@@ -6772,6 +6781,7 @@ begin
   FWith.SurfaceComplete:= TDictionary<Int64, Boolean>.Create;
   FRows.Symbols        := TDictionary<Int64, TSymbol>.Create;
   FRows.Ancestors      := TDictionary<Int64, TArray<TTypeAncestor>>.Create;
+  FRows.LeafNames      := TDictionary<Int64, string>.Create;
   FWith.Stats          := Default(TWithScopeStats);
   FMemberReadStats:= Default(TMemberReadStats);
   FUnitFileOf := TDictionary<string, Int64>.Create;
@@ -6921,6 +6931,7 @@ begin
   FDeclFileUses.Free;
   FLaterLibType.Free;
   FOracle.Free;
+  FRows.LeafNames     .Free;
   FRows.Ancestors     .Free;
   FRows.Symbols       .Free;
   FWith.SurfaceComplete.Free;
@@ -10275,7 +10286,7 @@ begin
   end;
 end;
 
-function TCallResolver.ResolveEnumValueRead(const ARef: TReference; out AReason: string): Int64;  // dl:ok too-many-exit-points@0acc -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-11-16 (re-stamped after 1.51.1 RES; E14 added the scoped exit; first reviewed 2026-09-23): each exit is a DISTINCT outcome the caller and the counters must tell apart -- not a candidate name, a with member (1.8.0, R7), scoped (E14), not visible, ambiguous, shadowed (a/b), shadowed (c), bound. Every one sets AReason and increments its own counter before leaving; merging them behind a single exit would put six reasons through one assignment and is exactly how a decline becomes unauditable.
+function TCallResolver.ResolveEnumValueRead(const ARef: TReference; out AReason: string): Int64;  // dl:ok too-many-exit-points@914e -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-11-16 (re-stamped after 1.51.1 RES; E14 added the scoped exit; first reviewed 2026-09-23): each exit is a DISTINCT outcome the caller and the counters must tell apart -- not a candidate name, a with member (1.8.0, R7), scoped (E14), not visible, ambiguous, shadowed (a/b), shadowed (c), bound. Every one sets AReason and increments its own counter before leaving; merging them behind a single exit would put six reasons through one assignment and is exactly how a decline becomes unauditable.
 
   { R1: a value declared in AFileId / ASection is visible from ARef's file when
     it is the SAME file (both sections of one's own unit are in scope), or it is
@@ -10350,12 +10361,19 @@ begin
   { --- R7 (1.8.0): the `with` scope is nearer than anything below. A target that
     declares the name makes the read a read of THAT member -- decline, and the
     member-read pass binds the member. An untypable target keeps the pre-1.8
-    answer (counted, see ResolveEnumValueRead's remarks). }
+    answer (counted, see ResolveEnumValueRead's remarks), unless a target of a known type may own the name. }
   var WithType: Int64;
   var WithKind: TWithMemberKind;
   var Verdict : TWithVerdict:= WithScopeAt(ARef, ARef.StartLine, ARef.StartCol,
                                             ARef.NameText, WithType, WithKind);
   if Verdict = wvMember then
+  begin
+    AReason:= 'with-member';
+    Inc(FEnumStats.WithMember);
+    Exit;
+  end;
+  { 2.9 W3-3: no target is certain, but one of a known type has the name: open, never the enum value on a guess }
+  if (Verdict = wvUndecided) and WithMayOwn(ARef) then
   begin
     AReason:= 'with-member';
     Inc(FEnumStats.WithMember);
@@ -11962,6 +11980,45 @@ begin
   AIsValue:= (Result <> '') and (FOracle.LastKind = EXTERNAL_KIND_INDIRECT);
 end;
 
+function TCallResolver.WithMayOwn(const ARef: TReference): Boolean;
+var
+  LT     : Int64          ;
+  MK     : TWithMemberKind;
+  IsValue: Boolean        ;
+  Again  : TArray<TPair<Integer, Integer>>;
+  Texts  : TArray<string> ;
+begin
+  Result:= WithLayerLibraryMember(ARef, IsValue) <> '';
+  if Result or FSkipUnknownTargets then Exit;
+  { the targets without a type of this index are typed once more, as if the unknown ones before them were not there }
+  Again:= nil;
+  Texts:= nil;
+  var Stmts: TArray<TWithStatement>:= WithStatementsOf(ARef.FileId);
+  for var I: Integer:= 0 to High(Stmts) do
+    if PosAtOrBefore(Stmts[I].Entities[0].Line, Stmts[I].Entities[0].Col, ARef.StartLine, ARef.StartCol)
+       and not PosAtOrBefore(Stmts[I].BodyEndLine, Stmts[I].BodyEndCol, ARef.StartLine, ARef.StartCol) then
+      for var J: Integer:= 0 to High(Stmts[I].Entities) do
+        if (Stmts[I].Entities[J].State = 2) and (Stmts[I].Entities[J].TypeId = 0) then
+        begin
+          Again:= Again + [TPair<Integer, Integer>.Create(I, J)];
+          Texts:= Texts + [Stmts[I].Entities[J].TypeText];
+        end;
+  if Length(Again) < 2 then Exit; { the one unknown target hides nothing that has a type }
+  for var P: TPair<Integer, Integer> in Again do Stmts[P.Key].Entities[P.Value].State:= 0;
+  FSkipUnknownTargets:= True;
+  try
+    Result:= WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, LT, MK) = wvMember;
+  finally
+    FSkipUnknownTargets:= False;
+    for var K: Integer:= 0 to High(Again) do
+    begin
+      Stmts[Again[K].Key].Entities[Again[K].Value].TypeId  := 0;
+      Stmts[Again[K].Key].Entities[Again[K].Value].TypeText:= Texts[K];
+      Stmts[Again[K].Key].Entities[Again[K].Value].State   := 2;
+    end;
+  end;
+end;
+
 procedure TCallResolver.WithChainStep(const ASite: TReference; const AName: string; var AType: Int64;
   var AText: string; var AFile: Int64; var ALine: Integer);
 begin
@@ -12472,6 +12529,7 @@ begin
     while (J >= 0) and (Result = wvNone) do
     begin
       Result:= LayerVerdict(ARef, Stmts, I, J, AName, ALayerType, AKind);
+      if FSkipUnknownTargets and (Result = wvUndecided) and (Stmts[I].Entities[J].TypeId = 0) then Result:= wvNone;
       { 2.2 X7: an undecided library-typed layer hands its type text on (WithLibraryStep re-checks a helper). }
       if (Result = wvUndecided) and (Stmts[I].Entities[J].TypeId = 0) then
       begin
@@ -19999,10 +20057,50 @@ begin
 end;
 
 function TCallResolver.FirstUnresolvedAncestorName(ATypeId: Int64): string;
+
+  function LibraryHasType(const AName: string): Boolean;
+  begin
+    Result:= False;
+    for var Lib: ISymbolStore in FExtraStores do
+      for var S: TSymbol in Lib.FindSymbolsByExactName(AName) do Result:= Result or (S.Kind in TYPE_KINDS + [skTypeAlias]);
+  end;
+
+  { 2.9 W3-3: `EMem = SysUtils.EHeapException; ELeak = class(EMem)`: the alias is the project's, its target the library's. }
+  function BehindAlias(const AName: string; ABelow: Int64): string;
+  const
+    MAX_ALIAS_HOPS = 16;
+  begin
+    Result:= AName;
+    var Site: TSymbol:= SymbolById(ABelow);
+    for var Hop: Integer:= 1 to MAX_ALIAS_HOPS do
+    begin
+      var AliasId: Int64:= ResolveTypeNameInScope(Result, Site.FileId, Site.ParentId);
+      if (AliasId <= 0) or (AliasId = Site.Id) then Exit;
+      Site:= SymbolById(AliasId);
+      if Site.Kind <> skTypeAlias then Exit;
+      { the library reads an alias it has in the scope of the alias; the bare target would be read in the caller's }
+      if not Site.Signature.Contains('.') and LibraryHasType(Result) then Exit;
+      var Target: TArray<TTypeAncestor>:= AncestorsOf(AliasId);
+      if (Length(Target) <> 1) or Target[0].Resolved then Exit;
+      Result:= Target[0].Name;
+    end;
+  end;
+
 begin
+  if FRows.LeafNames.TryGetValue(ATypeId, Result) then Exit;
   Result:= '';
+  var Below: Int64:= ATypeId; { the type whose heritage names A }
   for var A: TTypeAncestor in AncestorsOf(ATypeId) do
-    if not A.Resolved and (A.Ordinal = 0) then Exit(A.Name);
+    if A.Ordinal = 0 then
+    begin
+      if not A.Resolved then
+      begin
+        Result:= BehindAlias(A.Name, Below);
+        FRows.LeafNames.Add(ATypeId, Result);
+        Exit;
+      end;
+      if A.SymbolId > 0 then Below:= A.SymbolId;
+    end;
   for var A: TTypeAncestor in AncestorsOf(ATypeId) do
     if not A.Resolved then Exit(A.Name);
 end;

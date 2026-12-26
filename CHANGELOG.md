@@ -156,6 +156,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A unit whose own name begins with FMX or Vcl gets that framework in `files.framework`, also in a project of the other one.
 - Type names in messages of the type rules are spelled as declared, not as the first place that asked wrote them.
 - `lint-all --rule maybe-object-leak` and `--rule maybe-used-before-assignment` alone find what the full run finds; before, such a run was empty.
+- A class whose ancestor is an alias of a library class finds the inherited members, also when a define chooses the unit name in the alias.
+- Generic and non-generic classes of the same name in one unit keep their own routine bodies.
+- Inside `with` with a target of an unknown type, a name that the target could own stays open; before, it could be bound to an enum value.
 
 ### Repository
 - A test run that selects no test fails and says why.
