@@ -64,6 +64,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo update-orm` is about 20 times as fast for a table with some 250 columns (108 seconds before, 5 now). The written units are the same.
 - `document --since` without a repository, or with a failing git or hg, says on stderr which folder gets no dates and why. The exit code is unchanged.
 - `routine-history` ends with exit 2 and the reason when a git or hg call fails. Before, it was exit 0 or 1 with the reason among the notes.
+- `repo regen-plan` and `repo ddl` name the statements with a character above 127 on stderr (regen-plan also in report.txt). The files are 7-bit ASCII, so the character is a `?` there; before, nothing said so.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
