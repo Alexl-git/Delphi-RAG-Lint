@@ -3,7 +3,8 @@ setlocal
 set HERE=%~dp0
 if not defined EXE set EXE=%HERE%..\..\third_party\dll-win64\drag-lint.exe
 
-"%EXE%" lint "%HERE%RuleTest.pas" > "%HERE%t56_out.txt" 2>&1
+REM OFF by default since 2.8, so the run names them.
+"%EXE%" lint "%HERE%RuleTest.pas" --enable assert-call,case-magic-numbers > "%HERE%t56_out.txt" 2>&1
 type "%HERE%t56_out.txt"
 
 findstr /c:"compiler-magic-comments" "%HERE%t56_out.txt" >NUL || (echo FAIL: compiler-magic-comments did not fire && exit /b 1)
