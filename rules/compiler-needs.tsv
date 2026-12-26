@@ -112,6 +112,7 @@ datamodule-form-global	0	any
 datamodule-too-large	0	any
 datamodule-ui-unit-in-uses	0	any
 dataset-edit-without-post	0	any
+dataset-loop-without-disablecontrols	0	any
 dataset-open-without-close	0	any
 dataset-shared-by-unrelated-forms	0	any
 db-component-on-form	0	any
@@ -235,6 +236,7 @@ exception-as-loop-control	14	text	/Use TryStrTo\w+, which returns False instead	
 exception-constructed-but-not-raised	0	any
 exception-create-format	0	any
 exception-empty-message	0	any
+exception-escapes-native-callback	0	any
 exception-escapes-thread	0	any
 exception-freed	0	any
 exception-text-in-response	0	any
@@ -294,6 +296,7 @@ freeandnil-on-interface	0	any
 freeonterminate-then-wait	0	any
 fresh-instance-as-argument	0	any
 full-evaluation-defeats-guard	0	any
+function-body-omits-result-type	0	any
 function-name-reads-itself	0	any
 function-result-ignored	0	any
 function-result-not-set	0	any
@@ -390,7 +393,9 @@ local-field-prefix	0	any
 local-hides-unit-level-name	0	any
 local-only-out-arg	0	any
 local-shadows-field	0	any
+local-string-set-empty-at-start	0	any
 local-time-as-instant	29	silent
+local-used-only-in-nested-routine	0	any
 local-var-casing	0	any
 locale-sensitive-conversion	15	text	Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.	Locale-sensitive conversion -- behaves differently per regional settings. For text that a program reads back set DecimalSeparator, ShortDateFormat and the like once at start-up, or convert with Str and Val.
 lock-empty-region	0	any
@@ -486,6 +491,7 @@ overflow-before-widening	0	any
 overflow-test-after-arithmetic	0	any
 override-changes-default-param	0	any
 override-only-inherited	0	any
+override-reads-field-set-later	0	any
 overwrite-before-read	0	any
 owning-record-copied	34	text	Declare class operator Assign, or pass the record by reference	Pass the record by reference
 parallel-for-shared-write	28	silent

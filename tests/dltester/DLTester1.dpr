@@ -1402,7 +1402,9 @@ uses
   DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas',
   DLT.V290resolve29.WithCompiler in 'areas\v290resolve29\DLT.V290resolve29.WithCompiler.pas',
   DLT.V290resolve29.Memo in 'areas\v290resolve29\DLT.V290resolve29.Memo.pas',
-  DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas';
+  DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas',
+  DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',
+  DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas';
 
 const
   EXIT_FAILED = 1;

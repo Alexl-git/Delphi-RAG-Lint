@@ -26,6 +26,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `regex-created-in-loop` is silent when the pass that makes the call is the last one (`Exit`, `raise` or `Break` always follows).
 - `repeated-type-switch` counts `case` statements over fields of one name but different enumerations apart.
 - Seven new rules about one unit, all off by default: `mixed-and-or-without-brackets` (`A or B and C`), `same-call-twice-in-a-row`, `inline-body-after-call` (the compiler does not expand such a call and does not say so), `warning-message-off-not-restored` (`{$WARN X OFF}`), `var-param-could-be-out`, `local-hides-unit-level-name`, `interface-name-used-only-here` (`lint-all`, programs only).
+- Six new rules that were measured on real code before they were written, all off by default: `override-reads-field-set-later`, `exception-escapes-native-callback`, `dataset-loop-without-disablecontrols` (these three in `lint-all`), `function-body-omits-result-type`, `local-string-set-empty-at-start`, `local-used-only-in-nested-routine`.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

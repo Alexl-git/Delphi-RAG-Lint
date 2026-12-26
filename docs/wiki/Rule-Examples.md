@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -49,6 +49,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`criticalsection-not-released`](Rule-Examples-bug-patterns-a-d#criticalsection-not-released) - Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally
 * [`dangling-else`](Rule-Examples-bug-patterns-a-d#dangling-else) - An else indented like an outer if belongs to the inner one
 * [`dataset-edit-without-post`](Rule-Examples-bug-patterns-a-d#dataset-edit-without-post) - Dataset Edit/Append/Insert whose record is changed but never posted or cancelled
+* [`dataset-loop-without-disablecontrols`](Rule-Examples-bug-patterns-a-d#dataset-loop-without-disablecontrols) - A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
 * [`debug-display-placeholder`](Rule-Examples-bug-patterns-a-d#debug-display-placeholder) - DebuggerDisplay attribute placeholder names no member of the decorated type
 * [`delimited-text-without-strict`](Rule-Examples-bug-patterns-a-d#delimited-text-without-strict) - DelimitedText is parsed after Delimiter was set, but StrictDelimiter is never set in this routine: without it the list also splits at every blank and honours the quote character. Set StrictDelimiter := True next to the Delimiter assignment.
 * [`destroy-called-directly`](Rule-Examples-bug-patterns-a-d#destroy-called-directly) - Destroy called instead of Free
@@ -104,6 +105,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`exception-as-loop-control`](Rule-Examples-bug-patterns-e-m#exception-as-loop-control) - Inside a loop an exception is raised and caught again only to skip a value
 * [`exception-constructed-but-not-raised`](Rule-Examples-bug-patterns-e-m#exception-constructed-but-not-raised) - Exception E...Create(...) constructed as a statement but never raised
 * [`exception-empty-message`](Rule-Examples-bug-patterns-e-m#exception-empty-message) - Exception raised with an empty message
+* [`exception-escapes-native-callback`](Rule-Examples-bug-patterns-e-m#exception-escapes-native-callback) - An exception leaves a stdcall or cdecl routine that Windows or another library calls; lint-all only
 * [`exception-escapes-thread`](Rule-Examples-bug-patterns-e-m#exception-escapes-thread) - Thread body has no top-level try..except -- an unhandled exception silently ends the thread
 * [`exception-freed`](Rule-Examples-bug-patterns-e-m#exception-freed) - Exception object freed by hand in its handler
 * [`exhaustive-enum-case`](Rule-Examples-bug-patterns-e-m#exhaustive-enum-case) - case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)
@@ -210,6 +212,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`operand-applied-twice`](Rule-Examples-bug-patterns-n-r#operand-applied-twice) - The updated variable is added to itself again: Total:= Total + X + Total
 * [`overflow-before-widening`](Rule-Examples-bug-patterns-n-r#overflow-before-widening) - Integer product computed in 32 bits and widened afterwards -- it can overflow before the assignment; cast an operand first (Int64(A) \* B) (CWE-190).
 * [`overflow-test-after-arithmetic`](Rule-Examples-bug-patterns-n-r#overflow-test-after-arithmetic) - An overflow test on the result of the arithmetic (`A + B \< A`): it never fires when the sum is wider than the operands, and with overflow checks on the sum raises first
+* [`override-reads-field-set-later`](Rule-Examples-bug-patterns-n-r#override-reads-field-set-later) - A base constructor calls an override that reads a field its own constructor sets later, behind inherited; lint-all only
 * [`owning-record-copied`](Rule-Examples-bug-patterns-n-r#owning-record-copied) - Record that frees a resource is copied with := -- both copies free the same resource
 * [`parallel-for-shared-write`](Rule-Examples-bug-patterns-n-r#parallel-for-shared-write) - Parallel loop or task-in-loop body writes a variable declared outside it without a lock -- the iterations race
 * [`parser-error`](Rule-Examples-bug-patterns-n-r#parser-error) - Syntax error: parser failed to recognize this construct
@@ -651,6 +654,8 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`extract-constant`](Rule-Examples-refactoring#extract-constant) - Extract the literal at --fix-line / --col into a named constant (on demand: reports only when its fix is asked for)
 * [`feature-envy`](Rule-Examples-refactoring#feature-envy) - Method accesses another class more than its own -- Move Method closer to the data it uses
 * [`free-then-nil-to-freeandnil`](Rule-Examples-refactoring#free-then-nil-to-freeandnil) - X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.
+* [`local-string-set-empty-at-start`](Rule-Examples-refactoring#local-string-set-empty-at-start) - A local string gets '' as the first action of its routine: it is empty already
+* [`local-used-only-in-nested-routine`](Rule-Examples-refactoring#local-used-only-in-nested-routine) - Local variable of a routine that only one of its nested routines uses: declare it there
 * [`loop-control-flag`](Rule-Examples-refactoring#loop-control-flag) - Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)
 * [`magic-literal`](Rule-Examples-refactoring#magic-literal) - Unexplained numeric literal -- extract a named constant
 * [`manual-inrange`](Rule-Examples-refactoring#manual-inrange) - Two-sided inclusive bounds check on one value -- System.Math.InRange(X, A, B) states the intent and evaluates X once.
@@ -822,6 +827,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`explicit-default-property-reference`](Rule-Examples-structure#explicit-default-property-reference) - X.Items\[I] names a default array property explicitly -- X\[I] is the same access
 * [`explicit-tobject-inheritance`](Rule-Examples-structure#explicit-tobject-inheritance) - class(TObject): every class already descends from TObject; write class.
 * [`foreign-form-control-access`](Rule-Examples-structure#foreign-form-control-access) - Code reaches a control of another unit's form through its global variable (Form2.Edit1) -- the units are coupled to the form layout
+* [`function-body-omits-result-type`](Rule-Examples-structure#function-body-omits-result-type) - The head of a function body leaves the result type out: it stands in the declaration only
 * [`goto-statement`](Rule-Examples-structure#goto-statement) - goto statement is generally considered harmful
 * [`grouped-declaration`](Rule-Examples-structure#grouped-declaration) - Several names are declared in one declaration (A, B: T); declare each name on its own line.
 * [`implicit-package-import`](Rule-Examples-structure#implicit-package-import) - Package unit uses a project unit that is not in contains or a required package (W1033)

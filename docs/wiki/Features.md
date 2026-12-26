@@ -157,7 +157,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**766 rules. 166 have an auto-fix. 515 are on by default.** 609 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**772 rules. 166 have an auto-fix. 515 are on by default.** 615 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -200,6 +200,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Component-authoring lint rules](component-authoring-rules) | `lint`; `lint-all` |  |
 | [Connection and input security rules](v210-connection-and-input-security) | `lint-all`; `lint` |  |
 | [const-string-param-mutated: const string parameter mutated in place](v169-const-string-param-mutated) | `lint` |  |
+| [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](proof-rules) | `lint-all`; `lint` |  |
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |

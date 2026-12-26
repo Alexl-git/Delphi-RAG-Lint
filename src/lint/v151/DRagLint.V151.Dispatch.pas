@@ -300,6 +300,7 @@ uses
   , DRagLint.V210.LockRules
   , DRagLint.V210.SecretFiles
   , DRagLint.V280.FontRules
+  , DRagLint.V290.ProofRules
   , DRagLint.V280.FontFiles
   , DRagLint.V290.SilentShapes
   , DRagLint.V290.LocalRules
@@ -510,6 +511,7 @@ begin
     // 2.9 W3-1: more shapes for six older rules; no rule of its own.
     Lane('SILENT29', TV290SilentShapes.Catalog, TV290SilentShapes.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('LOCAL29', TV290LocalRules.Catalog, TV290LocalRules.CheckFile, NoFileCheck, NoBytesCheck, TV290LocalRules.CheckProject),
+    Lane('PROOF29',  TV290ProofRules.Catalog, TV290ProofRules.CheckFile, NoFileCheck, NoBytesCheck, TV290ProofRules.CheckProject),
     // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
     // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait; 2.8: main-thread-deadlock and
