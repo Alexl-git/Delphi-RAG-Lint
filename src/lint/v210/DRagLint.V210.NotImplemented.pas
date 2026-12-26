@@ -145,7 +145,7 @@ class procedure TV210NotImplemented.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_NOT_IMPLEMENTED, V210_BUG, V210_HINT, 'A routine whose whole body raises "not implemented" (the message ' +
     'says so, or the class is ENotImplemented): every call fails at run time. Virtual methods, "not supported" messages and a raise ' +
-    'in one branch of a longer body are not reported'));
+    'in one branch of a longer body are not reported', False));
 end;
 
 class function TV210NotImplemented.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

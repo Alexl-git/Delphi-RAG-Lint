@@ -76,7 +76,7 @@ Empty except block silently swallows every exception -- log it or re-raise.
 
 Every error disappears here: the wrong password, the full disk, the access violation. The user sees "saved", and the file is not there.
 
-Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, warning. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -220,7 +220,7 @@ Empty procedure/function body
 
 The caller believes that the order was saved. A routine that is not written yet should say so loudly.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -1158,7 +1158,7 @@ Thread body has no top-level try..except -- an unhandled exception silently ends
 
 An exception that leaves Execute ends the thread without a word. The export stops in the middle, and the program looks as if all went well.
 
-Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, warning. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -1500,7 +1500,7 @@ end;
 
 An empty string has no first character. @AText[1] then raises a range error, or passes a bad address when range checking is off.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -1590,7 +1590,7 @@ Floating-point value compared with =
 
 Most decimal fractions have no exact binary form. Two amounts that print the same can differ in the last bit, and = returns False.
 
-Default: ON, warning. The code uses `System.Math`.
+Default: OFF, warning. The code uses `System.Math`.
 
 **Wrong**
 
@@ -2618,7 +2618,7 @@ Unit-level global variable of the form class type -- potential leak
 
 A form variable at unit level invites every unit to use the one instance. It stays behind after the form is freed, and nothing says who has to free it.
 
-Default: ON, warning. The code uses `Vcl.Forms`.
+Default: OFF, warning. The code uses `Vcl.Forms`.
 
 **Wrong**
 
@@ -3506,7 +3506,7 @@ inherited in a method no ancestor declares
 
 No ancestor has this method, so inherited does nothing. The reader believes that base behaviour runs here.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -3549,7 +3549,7 @@ Override calls inherited of a different method
 
 The override calls another method of the base class. The work of the base method is skipped and something else runs.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -5362,7 +5362,7 @@ FillChar, Move or GetMem on a managed type
 
 FillChar overwrites the string pointer without releasing the string. The memory leaks, and copying such a record with Move later ends in an access violation.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -5461,7 +5461,7 @@ Default: OFF, warning. The code uses `System.Math`.
 **Wrong**
 
 ```pascal
-procedure Growth(ARate, AYears: Single; var AResult: Double);
+procedure Growth(ARate, AYears: Single; out AResult: Double);
 var
   Rate: Single;
   Years: Single;
@@ -5475,7 +5475,7 @@ end;
 **Right**
 
 ```pascal
-procedure Growth(ARate, AYears: Single; var AResult: Double);
+procedure Growth(ARate, AYears: Single; out AResult: Double);
 var
   Rate: Single;
   Years: Single;
@@ -5649,7 +5649,7 @@ Statement is indented as if it were controlled by the preceding if/while/for but
 
 Only the first statement belongs to the if. The second runs every time, although the layout says otherwise.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -5720,7 +5720,7 @@ Constructor without an inherited call
 
 Without inherited the base class is never set up. Its fields stay nil, and the first method that uses them fails.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -5828,7 +5828,7 @@ Money amount held as floating point
 
 Floating-point types cannot hold 0.1 exactly. Sums of amounts drift by a cent, and totals no longer match.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

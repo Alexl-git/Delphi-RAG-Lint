@@ -273,7 +273,7 @@ Nesting is too deep
 
 At the sixth level nobody remembers what the first one asked. Leave early and give the inner loop a name of its own, and the work stands at the left.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -515,7 +515,7 @@ Items are added to a visual list in a loop without BeginUpdate; wrap the loop in
 
 The list repaints after every item. With a few thousand items the window flickers and the loop takes many times longer.
 
-Default: ON, hint. The code uses `System.SysUtils, Vcl.StdCtrls`.
+Default: OFF, hint. The code uses `System.SysUtils, Vcl.StdCtrls`.
 
 **Wrong**
 
@@ -807,7 +807,7 @@ Routine has too many local variables
 
 A routine with dozens of local variables does many things at once. Grouping them into a record or splitting the routine makes each part readable.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

@@ -137,7 +137,7 @@ const
 class procedure TV152UNCONNRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_UNCONNECTED_CONTROL, 'dead-code', SEV_WARNING,
-    'Control with a default event that has no event, no Action, no binding and no code reference'));
+    'Control with a default event that has no event, no Action, no binding and no code reference', False));
   ADecls.Add(V151Rule(RULE_HANGING_HANDLER, 'dead-code', SEV_WARNING,
     'Event-handler-shaped method bound in no form file and assigned or called nowhere in code'));
 end;

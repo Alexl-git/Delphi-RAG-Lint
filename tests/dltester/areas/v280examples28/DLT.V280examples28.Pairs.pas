@@ -112,6 +112,7 @@ uses
   DLT.Json,
   DLT.Paths,
   DLT.Process,
+  DLT.RuleCounts,
   DLT.V280examples28.Repository,
   DLT.WorkDir;
 
@@ -275,7 +276,8 @@ begin
   FReports:= TDictionary<string, TArray<string>>.Create;
   FCompiler:= TPath.Combine(STUDIO, 'bin\dcc64.exe');
   FWork:= TDLWorkDir.New('v280examples28');
-  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
+  { the rules that 2.9 switched off stay on here: a wrong version names them in "also", a right version has none of their findings }
+  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{"enabled": ["' + string.Join('", "', RULES_OFF_SINCE_29) + '"]}', TEncoding.ASCII);
   FExamples:= LoadRuleExamples(TDLPaths.RepoRoot);
   ReadCatalogue;
   FGroups:= GroupsOf(FExamples, SharesProject);
@@ -566,7 +568,7 @@ begin
     TMonitor.Exit(FReports);
   end;
   for var Rule: string in Reports do
-    if (Rule = pExample.Rule) or not FEnabled.ContainsKey(Rule) or FEnabled[Rule] then Result:= Result + [Rule];
+    if (Rule = pExample.Rule) or not FEnabled.ContainsKey(Rule) or FEnabled[Rule] or MatchStr(Rule, RULES_OFF_SINCE_29) then Result:= Result + [Rule];
 end;
 
 /// <summary>What is wrong with the reports of one side; '' = nothing.</summary>

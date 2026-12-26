@@ -11,7 +11,7 @@ Both rules fired rarely, and every finding in the sample was a real case.
 
 | rule | DL | client | server | app | sample | why |
 |---|---|---|---|---|---|---|
-| `sql-select-star` | 9 / 3 | 0 | 0 | 0 | 9 of 9 true | ON since 1.68: rare and precise; every hit was a literal SELECT * assigned to SQL.Text |
+| `sql-select-star` | 9 / 3 | 0 | 0 | 0 | 9 of 9 true | ON from 1.68 to 2.8 (OFF since 2.9: 11 of 34 read were worth a change); every hit was a literal SELECT * assigned to SQL.Text |
 | `processmessages-in-handler` | 0 | 6 / 5 | 0 | 0 | 6 of 6 true | ON since 1.68: rare and precise; every hit was ProcessMessages called directly in an event handler |
 
 ## Now OFF by default

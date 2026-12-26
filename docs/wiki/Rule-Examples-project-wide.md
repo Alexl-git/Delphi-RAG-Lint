@@ -2793,7 +2793,7 @@ An interface variable is assigned a TComponent-like object: \_AddRef does nothin
 
 A component is not reference counted. The interface does not keep it alive and points to freed memory after the owner is gone.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -3025,7 +3025,7 @@ x is T where the static type of x already descends from T: the test only asks wh
 
 Every circle is a shape, so the test only asks whether the reference is nil. Probably another class was meant.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -5131,7 +5131,7 @@ Thread code (Execute of any TThread descendant, a lambda or routine passed to TT
 
 The task runs in another thread, and only the main thread may touch a form. It works most of the time, and then a window hangs or stays half painted.
 
-Default: ON, warning. The code uses `Winapi.Windows, System.Classes, System.SysUtils, Vcl.Forms`.
+Default: OFF, warning. The code uses `Winapi.Windows, System.Classes, System.SysUtils, Vcl.Forms`.
 
 **Wrong**
 

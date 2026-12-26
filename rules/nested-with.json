@@ -1,6 +1,7 @@
 {
   "id": "nested-with",
   "severity": "warning",
+  "enabled": false,
   "message": "Nested with statement (scope highly ambiguous)",
   "warn_capture": "outer"
 }

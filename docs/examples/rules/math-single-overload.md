@@ -11,7 +11,7 @@ With Single arguments Power computes in Single. The Double result has only about
 ## Wrong
 
 ```pascal
-procedure Growth(ARate, AYears: Single; var AResult: Double);
+procedure Growth(ARate, AYears: Single; out AResult: Double);
 var
   Rate: Single;
   Years: Single;
@@ -25,7 +25,7 @@ end;
 ## Right
 
 ```pascal
-procedure Growth(ARate, AYears: Single; var AResult: Double);
+procedure Growth(ARate, AYears: Single; out AResult: Double);
 var
   Rate: Single;
   Years: Single;

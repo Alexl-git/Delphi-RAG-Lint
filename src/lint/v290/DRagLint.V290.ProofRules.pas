@@ -54,7 +54,7 @@ class procedure TV290ProofRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_NO_RESULT_TYPE, CATEGORY_STRUCTURE, SEV_HINT, 'The head of a function body leaves the result type out: it stands in the declaration only', False));
   ADecls.Add(V151Rule(RULE_EMPTY_AT_START, CATEGORY_REFACTOR, SEV_HINT, 'A local string gets '''' as the first action of its routine: it is empty already', False));
-  ADecls.Add(V151Rule(RULE_NESTED_ONLY, CATEGORY_REFACTOR, SEV_HINT, 'Local variable of a routine that only one of its nested routines uses: declare it there', False));
+  ADecls.Add(V151Rule(RULE_NESTED_ONLY, CATEGORY_REFACTOR, SEV_HINT, 'Local variable of a routine that only one of its nested routines uses: declare it there'));  { ON since 2.9: 25 of 25 read are right }
   ADecls.Add(V151Rule(RULE_DATASET_LOOP, CATEGORY_BUGS, SEV_HINT, 'A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: ' +
     'every record is drawn; lint-all only', False));
   ADecls.Add(V151Rule(RULE_NATIVE_CALLBACK, CATEGORY_BUGS, SEV_WARNING, 'An exception leaves a stdcall or cdecl routine that Windows or another library calls; lint-all only', False));

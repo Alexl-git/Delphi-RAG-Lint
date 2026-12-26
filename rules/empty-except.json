@@ -1,6 +1,7 @@
 {
   "id": "empty-except",
   "severity": "warning",
+  "enabled": false,
   "message": "Empty except block silently swallows every exception -- log it or re-raise.",
   "warn_capture": "warn"
 }
