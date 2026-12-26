@@ -1488,6 +1488,16 @@ var
 /// </remarks>
 function DfmTextToBinary(const pText: TBytes): TBytes;
 
+/// <summary>The bytes of a binary DFM file after an edit of its text form: the resource header of the original with the new
+/// size, then the text converted by the RTL.</summary>
+/// <param name="pOriginal">The binary file as read; it gives the header.</param>
+/// <param name="pText">The edited text form.</param>
+/// <param name="pFileName">Name for messages.</param>
+/// <returns>The new file.</returns>
+/// <exception cref="EDfmWriteRefusal">binary-header: as TDfmDocument.CreateAny.</exception>
+/// <exception cref="EDfmWriteError">The RTL refuses the text.</exception>
+function DfmBinaryFileOf(const pOriginal, pText: TBytes; const pFileName: string): TBytes;
+
 /// <summary>A DFM string literal as the IDE writes it (quotes, #nnn, continuation lines).</summary>
 /// <param name="pValue">The string.</param>
 /// <returns>7-bit ASCII, everything the RTL writes after the `=`; continuation lines are separated by CRLF and indented
@@ -2701,25 +2711,37 @@ begin
   Edit(VPos, 0, VText, True);
 end;
 
+{ A resource header with the size of pBody, then pBody. }
+function WithHeader(const pHeader, pBody: TBytes): TBytes;
+var
+  VSize: Cardinal;
+begin
+  Result := Copy(pHeader);
+  if Length(Result) > 0 then
+  begin
+    VSize := Length(pBody);
+    Move(VSize, Result[Length(Result) - SizeOf(VSize)], SizeOf(VSize));
+  end;
+  Result := Result + pBody;
+end;
+
+function DfmBinaryFileOf(const pOriginal, pText: TBytes; const pFileName: string): TBytes;
+begin
+  Result := WithHeader(Copy(pOriginal, 0, BinaryStreamStart(pOriginal, pFileName)), DfmTextToBinary(pText));
+end;
+
 function TDfmDocument.FileBytes: TBytes;
 var
-  VText, VBody: TBytes;
-  VSize: Cardinal;
+  VText: TBytes;
 begin
   VText := Output;
   if not FIsBinary then
     Exit(VText);
   if BytesEqual(VText, Bytes) then
     Exit(FBinaryBytes);
-  VBody := DfmTextToBinary(VText);
-  Result := Copy(FBinaryHeader);
-  if Length(Result) > 0 then
-  begin
-    VSize := Length(VBody);
-    Move(VSize, Result[Length(Result) - SizeOf(VSize)], SizeOf(VSize));
-  end;
-  Result := Result + VBody;
+  Result := WithHeader(FBinaryHeader, DfmTextToBinary(VText));
 end;
+
 function TDfmDocument.ReferencesTo(const pName: string): TArray<string>;
 var
   VObject: TDfmwObject;

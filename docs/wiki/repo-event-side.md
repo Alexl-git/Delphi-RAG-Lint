@@ -36,8 +36,17 @@ classes, `Tcx...`, `SetFocus`. Add your own there. A name counts when it stands 
 (`Vcl.Dialogs.ShowMessage`). It does not count in a string, a comment or a `{{FIELD}}` macro, as a member of something else
 (`Log.ShowMessage`), or when the code declares it itself.
 
-What the warning cannot see: it reads the stored code alone. A form component used by its name (`edtQty.Text`), or a routine of
-your own that opens a dialog, looks like any other name. A name in a branch of `{$IFDEF}` counts whatever the define is.
+The stored code alone does not say that `edtQty` is an edit control of the form, or that your own routine `AskUser` opens a
+dialog. Name the form the code comes from and the list finds both:
+
+```
+drag-lint repo event-side --list --dfm OrderForm.dfm --project Client.dproj --repo App.dlrepo
+DEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides); warning: the code uses AskUser, which uses ShowMessage
+```
+
+Routines of the form's unit are followed, with the index of `--project` also those of other units. [[repo-sync-events]] gives
+the same warnings for its source form. A call through an object (`Tools.Ask`) is not followed. A name in a branch of
+`{$IFDEF}` counts whatever the define is.
 
 ## Threads on the server
 
@@ -46,6 +55,8 @@ of a unit, no counter in a shared object. Take what you need from the record and
 checked: the stored code does not say where a name such as `FCount` is declared.
 
 An event marked `client` does not run when server code assigns the field. If the rule has to hold there, set it to `both`.
+`repo sync-events --server-project` lists such code ([[repo-sync-events]]).
+
 ## Set a side by hand
 
 Every event can be set to any side.

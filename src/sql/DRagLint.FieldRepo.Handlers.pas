@@ -143,6 +143,22 @@ type
     Items: TArray<TFrhItem>;
   end;
 
+  /// <summary>True when an event of a table's field belongs in the form.</summary>
+  /// <remarks>Arguments: table, field, event (OnCalcFields for a calculation body).</remarks>
+  TFrhEventWanted = reference to function(const pTable, pField, pEvent: string): Boolean;
+
+  /// <summary>Limits of a PlanHandlersWith run (2.9, repo sync-events).</summary>
+  TFrhOptions = record
+    /// <summary>The unit's text to plan over; '' = read the unit.</summary>
+    UnitText: string;
+    /// <summary>Which stored events count; nil = all. A region of an event that does not count is reported as skipped.</summary>
+    Wanted: TFrhEventWanted;
+    /// <summary>True: a handler with code and without the region is refused, nothing is added to it.</summary>
+    KeepHandCode: Boolean;
+    /// <summary>Region ids to write; nil = all.</summary>
+    Regions: TArray<string>;
+  end;
+
 const
   /// <summary>Region id of the MAXLEN constants.</summary>
   FRH_MAXLEN_ID = '2a';
@@ -212,6 +228,14 @@ function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: strin
 /// </remarks>
 function NewHandlerRegion(const pFields: TArray<TFrhField>; const pComponent, pEvent, pBody, pEol: string;
   out pText, pReason: string): Boolean;
+
+/// <summary>The hashed DLFR region of an OnCalcFields handler that does not exist yet, as `repo gen-handlers` would write it
+/// into an empty method at column 0.</summary>
+/// <param name="pDataset">The dataset component.</param>
+/// <param name="pContent">Text of CalcRegionContent.</param>
+/// <param name="pEol">Line end to use.</param>
+/// <returns>The region with both markers.</returns>
+function NewCalcRegion(const pDataset, pContent, pEol: string): string;
 
 /// <summary>Tests whether a handler holds the DLFR region of a job, hashed or volatile (1.69).</summary>
 /// <param name="pText">Unit text.</param>
@@ -341,6 +365,14 @@ function ApplyMaxLen(const pText, pTable: string; const pColumns: TArray<TFrhLen
 /// </remarks>
 function PlanHandlers(pRepo: TFDConnection; const pDfm, pDataset: string): TFrhPlan;
 
+/// <summary>PlanHandlers with limits: some events only, some regions only, and no code added to a handler written by hand.</summary>
+/// <param name="pRepo">Open repository, schema 3 or later; read only.</param>
+/// <param name="pDfm">The form file; its unit is the .pas beside it.</param>
+/// <param name="pOptions">The limits.</param>
+/// <returns>As PlanHandlers.</returns>
+/// <exception cref="EDlfrError">As PlanHandlers, with its other exceptions.</exception>
+function PlanHandlersWith(pRepo: TFDConnection; const pDfm: string; const pOptions: TFrhOptions): TFrhPlan;
+
 /// <summary>Plans the volatile OnCalcFields regions of a form unit (1.61 FR2-CALC, `repo gen-calc`).</summary>
 /// <param name="pRepo">Open repository, schema 3 or later.</param>
 /// <param name="pDfm">DFM path.</param>
@@ -439,6 +471,8 @@ const
   OPEN_PAREN_DIRECTIVE = '(*$';
   SAME_BY_HAND = ': the handler holds the same code by hand, not generated';
   NOTHING_LEFT = 'the repository has nothing for this region any more; it was left (delete it by hand)';
+  NOT_WANTED = 'this event does not belong here (or the repository has no code for it any more); the region was left';
+  HAND_WRITTEN = 'the handler is written by hand: it is left as it is (repo gen-handlers adds the stored code to its end)';
   VOLATILE_SKIP = 'a volatile region holds this code: repo gen-calc writes it';
   HASHED_EDITED = ' (a hand-edited hashed region is not converted to volatile: put back what %s wrote, or delete ' +
     'the region, and run again)';
@@ -503,6 +537,7 @@ type
     FPlan: TFrhPlan;
     FUses: TDictionary<string, Integer>;
     FVolatile: Boolean;
+    FOptions: TFrhOptions;
     procedure CountUses;
     procedure Report(const pRegionId, pTarget: string; pState: TFrhState; const pReason: string);
     function Shared(const pRegionId, pHandler: string): Boolean;
@@ -514,7 +549,7 @@ type
     procedure PlanDataset(const pDataset: TDfmrDataset; const pTable, pUnresolved: string);
   public
     { pUnit '' = the .pas beside the DFM; pVolatile = repo gen-calc: the OnCalcFields regions only, volatile. }
-    constructor Create(pRepo: TFDConnection; const pDfm, pUnit: string; pVolatile: Boolean);
+    constructor Create(pRepo: TFDConnection; const pDfm, pUnit: string; pVolatile: Boolean; const pOptions: TFrhOptions);
     destructor Destroy; override;
     function Execute(const pDatasets: TArray<string>): TFrhPlan;
   end;
@@ -739,6 +774,11 @@ begin
       else RenderVolatileRegion(pComponent + '.' + pEvent, IndentLines(VContent, INDENT, pEol), INDENT, pEol);
 end;
 
+function NewCalcRegion(const pDataset, pContent, pEol: string): string;
+begin
+  Result := RenderDlfrRegion(pDataset + '.' + EVENT_CALC, IndentLines(pContent, INDENT, pEol), INDENT, pEol);
+end;
+
 { ---- stored bodies ---- }
 
 function MissingGridEvents(const pRowEvents, pAssigned: TArray<string>): TArray<string>;
@@ -952,6 +992,23 @@ begin
     if (VDirective.Start > VSpot.BeginPos) and (VDirective.Start < VSpot.EndPos) and (VDirective.Keyword = KW_REGION)
       and VMarker.IsMatch(VDirective.RegionName) then
       Exit(True);
+end;
+
+{ True when the handler has statements and none of them is in the region of the job: a person wrote it. }
+function IsHandWritten(const pText, pFile: string; const pJob: TFrhJob): Boolean;
+var
+  VScan: TPasScan;
+  VSpot: TMethodSpot;
+  VDirective: TPasDirective;
+  VFirst: Integer;
+begin
+  VScan := ScanPascal(pText);
+  if (FindMethodSpot(pText, pFile, pJob.Method, VScan, VSpot) <> '') or HandlerHasRegion(pText, pFile, pJob) then
+    Exit(False);
+  VFirst := VSpot.BeginPos + Length(KW_BEGIN);
+  Result := Trim(Copy(VScan.Code, VFirst, VSpot.EndPos - VFirst)) <> '';
+  for VDirective in VScan.Directives do // an include may hold the code
+    Result := Result or ((VDirective.Start > VSpot.BeginPos) and (VDirective.Start < VSpot.EndPos));
 end;
 
 { '' or the standard parameter the content uses under a name the handler does not have. }
@@ -1681,18 +1738,22 @@ end;
 procedure TFormPlan.ReportLeftover(const pRegionId: string);
 begin
   if HasRegion(FPlan.OldText, pRegionId) then
-    Report(pRegionId, ExtractFileName(FPlan.FileName), fhsRefused, NOTHING_LEFT);
+    if Assigned(FOptions.Wanted) then
+      Report(pRegionId, ExtractFileName(FPlan.FileName), fhsSkipped, NOT_WANTED)
+    else
+      Report(pRegionId, ExtractFileName(FPlan.FileName), fhsRefused, NOTHING_LEFT);
 end;
 
-constructor TFormPlan.Create(pRepo: TFDConnection; const pDfm, pUnit: string; pVolatile: Boolean);
+constructor TFormPlan.Create(pRepo: TFDConnection; const pDfm, pUnit: string; pVolatile: Boolean; const pOptions: TFrhOptions);
 begin
   inherited Create;
   FRepo := pRepo;
   FVolatile := pVolatile;
+  FOptions := pOptions;
   FUses := TDictionary<string, Integer>.Create;
   FForm := LoadDfmForm(pDfm);
   FPlan.FileName := if pUnit = '' then ChangeFileExt(FForm.FileName, PAS_EXT) else ExpandFileName(pUnit);
-  FPlan.OldText := LoadAsciiUnit(FPlan.FileName);
+  FPlan.OldText := if pOptions.UnitText = '' then LoadAsciiUnit(FPlan.FileName) else pOptions.UnitText;
   FPlan.NewText := FPlan.OldText;
   CountUses;
 end;
@@ -1742,6 +1803,13 @@ procedure TFormPlan.Run(const pJob: TFrhJob; const pNotes: TArray<string>);
 var
   VItem: TFrhItem;
 begin
+  if (FOptions.Regions <> nil) and not MatchText(pJob.RegionId, FOptions.Regions) then
+    Exit;
+  if FOptions.KeepHandCode and (pJob.Content <> '') and IsHandWritten(FPlan.NewText, FPlan.FileName, pJob) then
+  begin
+    Report(pJob.RegionId, pJob.Method, fhsRefused, HAND_WRITTEN);
+    Exit;
+  end;
   FPlan.NewText := ApplyHandlerJob(FPlan.NewText, FPlan.FileName, pJob, VItem);
   VItem.Notes := pNotes + VItem.Notes;
   FPlan.Items := FPlan.Items + [VItem];
@@ -1842,7 +1910,10 @@ begin
     Exit;
   end;
   VFields := FieldsOf(pDataset, pTable);
-  VBodies := RepositoryBodies(FRepo, pTable);
+  VBodies := nil;
+  for VBody in RepositoryBodies(FRepo, pTable) do
+    if not Assigned(FOptions.Wanted) or FOptions.Wanted(pTable, VBody.Field, VBody.Event) then
+      VBodies := VBodies + [VBody];
   PlanCalc(pDataset, Copy(VFields), VBodies);
   if FVolatile then
     Exit;
@@ -1877,9 +1948,21 @@ function PlanHandlers(pRepo: TFDConnection; const pDfm, pDataset: string): TFrhP
 var
   VPlan: TFormPlan;
 begin
-  VPlan := TFormPlan.Create(pRepo, pDfm, '', False);
+  VPlan := TFormPlan.Create(pRepo, pDfm, '', False, Default(TFrhOptions));
   try
     Result := VPlan.Execute(if pDataset = '' then nil else [pDataset]);
+  finally
+    VPlan.Free;
+  end;
+end;
+
+function PlanHandlersWith(pRepo: TFDConnection; const pDfm: string; const pOptions: TFrhOptions): TFrhPlan;
+var
+  VPlan: TFormPlan;
+begin
+  VPlan := TFormPlan.Create(pRepo, pDfm, '', False, pOptions);
+  try
+    Result := VPlan.Execute(nil);
   finally
     VPlan.Free;
   end;
@@ -1889,7 +1972,7 @@ function PlanVolatileCalc(pRepo: TFDConnection; const pDfm, pUnit: string; const
 var
   VPlan: TFormPlan;
 begin
-  VPlan := TFormPlan.Create(pRepo, pDfm, pUnit, True);
+  VPlan := TFormPlan.Create(pRepo, pDfm, pUnit, True, Default(TFrhOptions));
   try
     Result := VPlan.Execute(pDatasets);
   finally

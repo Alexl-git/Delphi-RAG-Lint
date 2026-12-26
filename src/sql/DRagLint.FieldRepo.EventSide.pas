@@ -30,6 +30,8 @@ const
   EVENT_CALC = 'OnCalcFields';
   /// <summary>SCOPE of a grid view event (DL_GRID_VIEW_EVENTS); OWNER_NAME is the form then and ITEM_NAME the view.</summary>
   EVENT_SCOPE_VIEW = 'View';
+  /// <summary>Start of a warning about user interface in code for the server.</summary>
+  EVENT_WARNING_UI = 'the code uses ';
   /// <summary>The list of user interface names, relative to the folder of the program.</summary>
   EVENT_UI_NAMES_FILE = 'rules\event-side-ui-names.json';
 
@@ -54,6 +56,8 @@ type
     /// <summary>Why code marked server or both may not run on a server: the user interface name it uses, or that the list of
     /// names cannot be read; '' = nothing found. Never stored.</summary>
     Warning: string;
+    /// <summary>The stored code; '' for a row that was read from DL_EVENT_SIDES.</summary>
+    Code: string;
     /// <summary>The address `repo event-side --set` takes.</summary>
     /// <returns>Owner.Item.Event.</returns>
     function Path: string;
@@ -102,6 +106,12 @@ type
     /// conditional branch counts whatever the define is.</remarks>
     function FirstUse(const pBody: string): string;
   end;
+
+/// <summary>The names some code takes from outside: what it declares itself and the member of something else (Log.Add gives
+/// Log) are left out, a member of Self counts.</summary>
+/// <param name="pCode">Event code or a whole routine; strings, comments and {{FIELD}} macros are no names.</param>
+/// <returns>Each name once, as the code writes it first; keywords are among them.</returns>
+function EventOuterNames(const pCode: string): TArray<string>;
 
 /// <summary>The list of user interface names of this installation.</summary>
 /// <returns>The full path of EVENT_UI_NAMES_FILE beside the program; the file may be missing.</returns>
@@ -167,7 +177,7 @@ const
   REASON_UNKNOWN_EVENT = 'the rule does not know this event';
   REASON_SHARED = 'events that calculate or check run on both sides';
   REASON_DATASET = 'dataset events run on both sides';
-  WARNING_UI = 'the code uses ';
+
   EVENT_VALIDATE = 'OnValidate';
   EVENT_CHANGE = 'OnChange';
   { TDataSet events without the display and error ones }
@@ -175,6 +185,7 @@ const
     'BeforeEdit', 'AfterEdit', 'BeforePost', 'AfterPost', 'BeforeCancel', 'AfterCancel', 'BeforeDelete', 'AfterDelete',
     'BeforeScroll', 'AfterScroll', 'BeforeRefresh', 'AfterRefresh', 'OnNewRecord', 'OnFilterRecord', 'OnUpdateRecord');
   KEY_SEPARATOR = #9;
+  NAME_SELF = 'Self';
   KIND_AGGREGATE = 5; // FIELD_KIND whose CALC_BODY is an expression, no code
   VERSION_LAYOUT_EVENTS = 2; // also of CALC_BODY
   VERSION_EVENT_COLUMNS = 3;
@@ -364,6 +375,25 @@ begin
       Exit(VText);
   end;
   Result := '';
+end;
+
+function EventOuterNames(const pCode: string): TArray<string>;
+var
+  VWords: TArray<TCodeWord>;
+  VDeclared: TArray<string>;
+  VI: Integer;
+begin
+  Result := nil;
+  VWords := CodeWords(pCode);
+  VDeclared := DeclaredNames(VWords);
+  for VI := 0 to High(VWords) - 1 do
+    if EndsStr('.', VWords[VI].Before) then
+    begin
+      if (VI > 0) and SameStr('.', VWords[VI].Before) and SameText(VWords[VI - 1].Text, NAME_SELF) and not MatchText(VWords[VI].Text, Result) then
+        Result := Result + [VWords[VI].Text];
+    end
+    else if not MatchText(VWords[VI].Text, VDeclared) and not MatchText(VWords[VI].Text, Result) then
+      Result := Result + [VWords[VI].Text];
 end;
 
 function EventUiNamesFile: string;
@@ -559,6 +589,7 @@ begin
     for VI := 0 to High(VEvents) do
     begin
       Result[VI] := VEvents[VI].Side;
+      Result[VI].Code := VEvents[VI].Body;
       if VStored.TryGetValue(EventKey(Result[VI]), VRow) and SameText(VRow.Source, EVENT_SIDE_SET) then
       begin
         Result[VI].Side := VRow.Side;
@@ -576,7 +607,7 @@ begin
         Continue;
       VName := VNames.FirstUse(VEvents[VI].Body);
       if VName <> '' then
-        Result[VI].Warning := WARNING_UI + VName;
+        Result[VI].Warning := EVENT_WARNING_UI + VName;
     end;
   finally
     VStored.Free;
