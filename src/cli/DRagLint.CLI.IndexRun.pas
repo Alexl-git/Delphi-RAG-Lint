@@ -1352,6 +1352,24 @@ begin
   until False;
 end;
 
+{ 2.9 W3-3: a file edited while the walk was going is read once more, so that the resolve passes meet the source they
+  were parsed from. A file that cannot be extracted is skipped with its line, as in a tolerant walk. }
+procedure RereadEdited(const AStore: ISymbolStore; const AIndexer: IIndexer; const AIndent: string);
+begin
+  AStore.BeginFileBatch;
+  try
+    try
+      for var Path: string in AIndexer.RereadEditedFiles do
+        Writeln(Format('%sread again, edited during this run: %s', [AIndent, Path]));
+    except
+      on E: EIndexWorkerFailed do
+        Writeln(Format('%sSKIP %s: %s: %s', [AIndent, E.FilePath, E.FailClass, E.FailText]));
+    end;
+  finally
+    AStore.EndFileBatch;
+  end;
+end;
+
 { ARebuild selects the MODE, and False is the default because --recompile is:
   a caller that passes nothing gets an incremental refresh, not a wipe. See the
   note where RecreateSectionDb used to live for what this replaced. }
@@ -2371,6 +2389,7 @@ begin
     finally
       Store.EndFileBatch;
     end; // try
+    RereadEdited(Store, Indexer, '  ');
     end;
 
     { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): the project-copy stage, as in DoIndex --
@@ -5246,6 +5265,7 @@ begin
       finally
         Store.EndFileBatch;
       end; // try
+      RereadEdited(Store, Indexer, '');
     end;
     { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): after the project walk, so the project's
       own uses rows are current; before prune / eviction, so the copies join the
