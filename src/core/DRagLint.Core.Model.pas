@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.7.0';
+  DRAGLINT_VERSION = '2.8.0';
   /// <summary>The one-line product description shown by --help, --version, info
   /// and the IDE about box (owner decision 2026-12-24).</summary>
   DRAGLINT_DESCRIPTION = 'Code intelligence for Delphi: explains, checks, documents and refactors your projects.';

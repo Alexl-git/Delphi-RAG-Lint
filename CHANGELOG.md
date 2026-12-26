@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.8.0 -- unreleased
+## v2.8.0 -- 2026-12-25
 
 ### IDE plugin and DL Console
 - Lint All opens the report of an incomplete run; it said that lint-all failed.
