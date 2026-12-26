@@ -93,7 +93,7 @@ type
     FReported: TDictionary<string, Boolean>;  { deadlines reported where they are computed }
     FFound   : TList<TLintFinding>;
     function VarKey(const ANode: TTSNode): string;
-    function Target(const AAssign: TTSNode): TTSNode;
+    class function Target(const AAssign: TTSNode): TTSNode; static;
     function Bare(const ANode: TTSNode): TTSNode;
     function IsReading(const ANode: TTSNode): Boolean;
     function IsSum(const ANode: TTSNode): Boolean;
@@ -145,7 +145,7 @@ begin
 end;
 
 { The variable an assignment writes; for `var X := ...` its name. }
-function TTickScan.Target(const AAssign: TTSNode): TTSNode;
+class function TTickScan.Target(const AAssign: TTSNode): TTSNode;
 begin
   Result:= AAssign.ChildByField(F_LHS);
   if (not Result.IsNull) and (Result.NodeType = N_INLINE) then Result:= Result.NamedChild(1);
@@ -306,7 +306,9 @@ begin
   var LUse: TTickUse:= UseOf(LTarget);
   if IsReading(LRight) then
   begin
-    if MatchText(FUnit.TypeOf(LTarget), WIDE_TYPES) and (LUse.Subtracted or LUse.Tested) then Report(LRight, MSG_WIDE, LTarget);
+    { the place is the name alone, without (): the repair replaces it }
+    var LName: TTSNode:= if LRight.NodeType = N_CALL then LRight.ChildByField(F_ENTITY) else LRight;
+    if MatchText(FUnit.TypeOf(LTarget), WIDE_TYPES) and (LUse.Subtracted or LUse.Tested) then Report(LName, MSG_WIDE, LTarget);
     Exit;
   end;
   if not IsSum(LRight) or LUse.Subtracted then Exit;

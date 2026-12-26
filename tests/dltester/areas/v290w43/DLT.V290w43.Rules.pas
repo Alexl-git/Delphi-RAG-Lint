@@ -107,6 +107,8 @@ type
     [Test] procedure MarkWithoutFormStaysSilent;
     /// <summary>manual-min-max sees Result; closure-captures-loop-local sees every name of a declaration; new-object-read-and-dropped sees a class that inherits its constructor from a library class.</summary>
     [Test] procedure KeptShapes;
+    /// <summary>param-type-mismatch judges a parameter of UPDATE, INSERT, DELETE and of a WHERE column that is not selected.</summary>
+    [Test] procedure ParameterKinds;
   end;
 
 implementation
@@ -120,7 +122,7 @@ uses
   DLT.Paths,
   DLT.WorkDir;
 
-// positive-control: gettickcount-wraparound, thread-use-after-free-on-terminate, freeonterminate-then-wait, form-unit-not-marked, form-mark-without-form-file, manual-min-max, new-object-read-and-dropped, closure-captures-loop-local
+// positive-control: gettickcount-wraparound, thread-use-after-free-on-terminate, freeonterminate-then-wait, form-unit-not-marked, form-mark-without-form-file, manual-min-max, new-object-read-and-dropped, closure-captures-loop-local, param-type-mismatch
 const
   AREA = 'v290w43';
   NO_LINES = '-';
@@ -137,6 +139,22 @@ const
   PROGRAM_TEXT = 'program P;~uses~  Vcl.Forms,~  // Orders in ''Orders.pas'' {Old}~  Orders in ''Orders.pas''%s;~begin~end.~';
   PROJECT_TEXT = '<Project xmlns="x"><ItemGroup>~<DCCReference Include="Orders.pas">~%s~</DCCReference>~</ItemGroup></Project>~';
   FORM_UNIT = 'unit Orders;~interface~implementation~{$R *.dfm}~end.~';
+  QUERY_TABLE = 'CREATE TABLE ORDERS (~  ID INTEGER NOT NULL,~  SHIPPED DATE,~  TOTAL NUMERIC(12,2),~  CONSTRAINT PK_ORDERS PRIMARY KEY (ID)~);~' +
+    'CREATE TABLE ITEMS (~  ID INTEGER NOT NULL,~  SHIPPED VARCHAR(20),~  CONSTRAINT PK_ITEMS PRIMARY KEY (ID)~);~';
+  { statement | parameter | accessor and value | fires }
+  STATEMENTS: array[0..11] of string = (
+    'UPDATE ORDERS SET SHIPPED = :D WHERE ID = :ID|D|AsString := AText|1',
+    'UPDATE ORDERS SET SHIPPED = :D WHERE ID = :ID|D|AsInteger := 5|1',
+    'UPDATE ORDERS SET SHIPPED = :D WHERE ID = :ID|D|AsDate := ADay|0',
+    'UPDATE ORDERS SET SHIPPED = :D WHERE ID = :ID|D|Value := AText|0',
+    'UPDATE ORDERS SET TOTAL = :D|D|AsInteger := 5|0',
+    'UPDATE ORDERS SET TOTAL = :D|D|AsDate := ADay|1',
+    'DELETE FROM ORDERS WHERE SHIPPED < :D|D|AsString := AText|1',
+    'INSERT INTO ORDERS (ID, SHIPPED) VALUES (:ID, :D)|D|AsString := AText|1',
+    'INSERT INTO ORDERS (ID, SHIPPED) VALUES (:D, NULL)|D|AsString := AText|0',
+    'SELECT ID FROM ORDERS WHERE SHIPPED >= :D|D|AsString := AText|1',
+    'UPDATE ITEMS SET SHIPPED = :D|D|AsString := AText|0',
+    'UPDATE ORDERS SET TOTAL = 1 WHERE ID IN (SELECT ID FROM ITEMS WHERE SHIPPED = :D)|D|AsString := AText|0');
   FORM_FILE = 'object OrderForm: TOrderForm~end~';
 
 procedure TDLTV290W43Test.Setup;
@@ -267,6 +285,30 @@ begin
   TDLEngine.Run(['index', TPath.Combine(FWork, 'lib'), '--db', Lib, '--library-db', 'none'], FWork);
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', Db, '--library-db', Lib], FWork);
   Assert.AreEqual('20', Lines(['lint-all', '--db', Db, '--library-db', Lib, '--no-reindex', '--rule', 'new-object-read-and-dropped'], 'new-object-read-and-dropped'));
+end;
+
+procedure TDLTV290W43Test.ParameterKinds;
+begin
+  var Routines: TArray<string>:= nil;
+  var Wanted: string:= '';
+  for var I: Integer:= 0 to High(STATEMENTS) do
+  begin
+    var Parts: TArray<string>:= STATEMENTS[I].Split(['|']);
+    Routines:= Routines + [Format('procedure P%d(const AText: string; ADay: TDate);~var Q: TFDQuery;~begin~  Q := TFDQuery.Create(nil);~  Q.SQL.Text := ''%s'';~  Q.ParamByName(''%s'').%s;~end;~', [I, Parts[0], Parts[1], Parts[2]])];
+    { a unit head of 4 lines, 7 lines per routine, the parameter on the sixth }
+    if Parts[3] = '1' then Wanted:= Trim(Wanted + ' ' + (7 * I + 10).ToString);
+  end;
+  Put('U.pas', 'unit U;~interface~uses FireDAC.Comp.Client;~implementation~' + string.Join('', Routines) + 'end.~');
+  Put('P.dpr', 'program P;~uses~  U in ''U.pas'';~begin~end.~');
+  Put('P.dproj', '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>P.dpr</MainSource></PropertyGroup><ItemGroup><DCCReference Include="U.pas"/></ItemGroup></Project>');
+  Put('db.ddl', QUERY_TABLE);
+  Put('_D-RAG\drag-lint-project.json', '{"fieldRepository": "repo.sqlite"}');
+  var Repo: string:= TPath.Combine(FWork, 'repo.sqlite');
+  var Db: string:= TPath.Combine(FWork, '_D-RAG\P.sqlite');
+  Assert.AreEqual(0, TDLEngine.Run(['repo', 'init', '--repo', Repo], FWork).ExitCode, 'repo init');
+  Assert.AreEqual(0, TDLEngine.Run(['repo', 'seed-fb', '--ddl', TPath.Combine(FWork, 'db.ddl'), '--repo', Repo, '--apply'], FWork).ExitCode, 'repo seed-fb');
+  TDLEngine.Run(['index', '--project', TPath.Combine(FWork, 'P.dproj'), '--db', Db, '--library-db', 'none'], FWork);
+  Assert.AreEqual(Wanted, Lines(['lint-all', '--db', Db, '--library-db', 'none', '--no-reindex', '--rule', 'param-type-mismatch'], 'param-type-mismatch'));
 end;
 
 initialization

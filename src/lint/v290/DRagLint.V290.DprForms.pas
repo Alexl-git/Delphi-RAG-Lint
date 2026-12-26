@@ -214,7 +214,7 @@ begin
 end;
 
 { What to do about a missing mark. }
-function AdviceFor(const AUnit: TListedUnit; const AFormFile: string; AInProgram, AInProject: Boolean): string;
+function AdviceFor(const AFormFile: string; AInProgram, AInProject: Boolean): string;
 const
   MARK_BOTH = 'Remove the unit from the project and add it again, or write {%s} behind the file name and the Form element into the .dproj';
   MARK_LINE = 'Write {%s} behind the file name';
@@ -272,6 +272,8 @@ begin
   if not (LUnmarked or LNoForm) then Exit;
   var LMembers: TDictionary<string, Boolean>:= ReadMembers(ChangeFileExt(ACtx.Path, EXT_DPROJ));
   var LReader: TProgramReader:= TProgramReader.Create(ReadText(ACtx.Path));
+  var LLink: TRegEx:= TRegEx.Create(RX_LINK, [roIgnoreCase]);
+  var LOther: TRegEx:= TRegEx.Create(RX_OTHER, [roIgnoreCase]);
   try
     for var LUnit: TListedUnit in LReader.Units(ExtractFilePath(ACtx.Path)) do
     begin
@@ -284,15 +286,18 @@ begin
       begin
         var LInProgram: Boolean:= LUnit.Mark = '';
         var LInProject: Boolean:= LListed and not LHasForm;
-        if LUnmarked and (LInProgram or LInProject) and TRegEx.IsMatch(ReadText(LFile), RX_LINK, [roIgnoreCase]) then
+        if LUnmarked and (LInProgram or LInProject) and LLink.IsMatch(ReadText(LFile)) then
           Result:= Result + [At(LUnit, RULE_FORM_NOT_MARKED, Format(MSG_NOT_MARKED, [LUnit.Name,
-            PlacesText(ACtx.Path, LInProgram, LInProject, ' list', ' lists'), AdviceFor(LUnit, LFormFile, LInProgram, LInProject)]))];
+            PlacesText(ACtx.Path, LInProgram, LInProject, ' list', ' lists'), AdviceFor(LFormFile, LInProgram, LInProject)]))];
       end
-      else if LNoForm and (FormFileOf(LFile, FORM_EXTS) = '') and not TRegEx.IsMatch(LUnit.Mark, RX_OTHER, [roIgnoreCase])
-        and ((LUnit.Mark <> '') or LListed and LHasForm) then
+      else if LNoForm and (FormFileOf(LFile, FORM_EXTS) = '') and not LOther.IsMatch(LUnit.Mark) then
+      begin
+        var LInMembers: Boolean:= LListed and LHasForm;
+        if (LUnit.Mark = '') and not LInMembers then Continue;
         Result:= Result + [At(LUnit, RULE_MARK_WITHOUT_FORM, Format(MSG_NO_FORM, [LUnit.Name,
-          PlacesText(ACtx.Path, LUnit.Mark <> '', LListed and LHasForm, '', ''), ExtractFileName(LFile),
-          'Remove the mark, or bring the form file back'])) ];
+          PlacesText(ACtx.Path, LUnit.Mark <> '', LInMembers, '', ''), ExtractFileName(LFile),
+          'Remove the mark, or bring the form file back']))];
+      end;
     end;
   finally
     LReader.Free;

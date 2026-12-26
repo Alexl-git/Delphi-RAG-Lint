@@ -1742,7 +1742,7 @@ end;
 
 { Rule: thread-use-after-free-on-terminate --------------------------------- }
 
-procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: string; AWaitIsReported: Boolean; const AOut: TList<TLintFinding>);  // dl:ok deep-nesting@b70a -- REVIEWED 2026-11-13 v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
+procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: string; AWaitIsReported: Boolean; const AOut: TList<TLintFinding>);  // dl:ok deep-nesting@6ee5 -- REVIEWED 2026-12-26 W43, same depth as before: single-pass token scanner; the branches are the grammar of the construct
 var
   Idx, K, M, Q: Integer;
   R: TThrRoutine;
@@ -1775,6 +1775,14 @@ var
       and MatchStr(AScan.L(Next), [';', 'end', 'else', 'finally', 'except', 'until']);
   end;
 
+  procedure ReportAccess(AAt: Integer);
+  begin
+    if AWaitIsReported and IsWaitStatement(AAt) then Exit;
+    AOut.Add(ThrFinding(AScan, 'thread-use-after-free-on-terminate', APath, AAt, AAt + 2, 'warning',
+      Format('%s has FreeOnTerminate = True and was already started: it can free itself at any moment, so this access to %s may touch a freed object.',
+        [AScan.Tok(AAt).Text, AScan.Tok(AAt + 2).Text])));
+  end;
+
 begin
   for Idx:= 0 to AScan.Routines.Count - 1 do
   begin
@@ -1800,9 +1808,7 @@ begin
             { 2.8 PREC28-B: T.Start and T.Resume in the two branches of an IFDEF start the thread once }
             if (AScan.L(Q + 1) = '.') and (AScan.L(Q + 2) <> 'start') and (AScan.L(Q + 2) <> 'resume') then
             begin
-              if not (AWaitIsReported and IsWaitStatement(Q)) then AOut.Add(ThrFinding(AScan, 'thread-use-after-free-on-terminate', APath, Q, Q + 2, 'warning',
-                Format('%s has FreeOnTerminate = True and was already started: it can free itself at any moment, so this access to %s may touch a freed object.',
-                  [AScan.Tok(Q).Text, AScan.Tok(Q + 2).Text])));
+              ReportAccess(Q);
               Fired:= True;
             end;
           end;

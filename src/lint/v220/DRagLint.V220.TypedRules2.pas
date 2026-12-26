@@ -622,6 +622,41 @@ begin
   end;
 end;
 
+{ The column that stands at the place of :pParam in `INSERT INTO T (A, B) VALUES (:A, :B)`. '' when the values are not one plain list as
+  long as the column list, or the parameter is part of an expression. }
+function InsertedColumn(const pFacts: TSqlTextFacts; const pParam: string): string;
+begin
+  Result:= '';
+  var LMatch: TMatch:= TRegEx.Match(pFacts.Sql, '(?is)\bVALUES\s*\(([^()]*)\)');
+  if not LMatch.Success then Exit;
+  var LValues: TArray<string>:= LMatch.Groups[1].Value.Split([',']);
+  if Length(LValues) <> Length(pFacts.TargetColumns) then Exit;
+  for var I: Integer:= 0 to High(LValues) do
+    if SameText(LValues[I].Trim, ':' + pParam) then Exit(pFacts.TargetColumns[I]);
+end;
+
+{ The table column a parameter is compared with or stored in. TSqlTextScan.ColumnOf answers for the fields of a result only, so it knows
+  the select list and nothing else: a statement on one table is answered here. A text with a second SELECT may mean another table. }
+function ParamColumn(const pData: TSqlDataset; const pParam: string; out pTable, pColumn: string): Boolean;
+var
+  LReason: string;
+begin
+  var LFacts: TSqlTextFacts:= pData.Facts;
+  pTable:= '';
+  var LName: string:= BoundColumn(LFacts.Sql, pParam);
+  if (LName = '') and (LFacts.Verb = svInsert) then LName:= InsertedColumn(LFacts, pParam);
+  pColumn:= LName;
+  if LName = '' then Exit(False);
+  var LSelects: Integer:= TRegEx.Matches(LFacts.Sql, '(?i)\bSELECT\b').Count;
+  if LFacts.Verb = svSelect then
+  begin
+    if (LSelects = 1) and (LFacts.Source.Reason = '') and (Length(LFacts.Source.Tables) = 1) then pTable:= LFacts.Source.Tables[0].Name
+    else Exit(TSqlTextScan.ColumnOf(pData, LName, pTable, pColumn, LReason));
+  end
+  else if (LFacts.Verb in [svInsert, svUpdate, svDelete]) and (LSelects = 0) then pTable:= LFacts.TargetTable;
+  Result:= pTable <> '';
+end;
+
 { Of the four kinds of value the accessor family carries, the one this accessor reads and writes. }
 function AccessorGroup(const pAccessor: string): TSchemaGroup;
 begin
@@ -664,14 +699,12 @@ end;
 { R6, the SQL half: a ParamByName site whose parameter the SQL binds to a column of another kind. }
 function CheckParamKind(const pRun: TUnitRun; const pData: TSqlDataset; const pSite: TSqlSite; const pAccessor: string): TArray<TLintFinding>;
 var
-  LTable, LColumn, LReason: string;
+  LTable, LColumn: string;
   LCol: TSchemaColumn;
 begin
   Result:= nil;
   if (not Assigned(pRun.Facts)) or (pData.Facts.Sql = '') or (pData.Facts.ParamReason <> '') or (pRun.Scan.OutsideReason(pData, True) <> '') then Exit;
-  var LName: string:= BoundColumn(pData.Facts.Sql, pSite.Text);
-  if LName = '' then Exit;
-  if not TSqlTextScan.ColumnOf(pData, LName, LTable, LColumn, LReason) or not pRun.Facts.FindColumn(LTable, LColumn, LCol) then Exit;
+  if not ParamColumn(pData, pSite.Text, LTable, LColumn) or not pRun.Facts.FindColumn(LTable, LColumn, LCol) then Exit;  // dl:ok side-effect-in-short-circuit -- the two calls write only their out parameters
   if LCol.Calculated or not KindsClash(AccessorGroup(pAccessor), LCol.Group) then Exit;
   Result:= [Finding(RULE_PARAM_TYPE, Format(':%s is bound to %s.%s (%s, %s), but %s writes a %s value (field repository)', [pSite.Text, LTable, LColumn,
     LCol.TypeText, GroupName(LCol.Group), pAccessor, GroupName(AccessorGroup(pAccessor))]), pRun.Ctx.Path, pSite.Line, pSite.Col, pSite.EndCol)];
