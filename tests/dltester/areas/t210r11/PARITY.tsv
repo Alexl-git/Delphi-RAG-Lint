@@ -159,11 +159,11 @@ callresolve__run_enum_value_refs_bind	check 6: N6 symbol_id IS NULL	TDLT5as5Enum
 callresolve__run_enum_value_refs_bind	check 6: no write ref anywhere is bound to an enum value (spec N1: write is never an enum candidate)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 6: the enum-values line counts the unit-receiver declines (N5 local, N6 with)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 14: the UNMUTATED fixture-A index printed exactly one "enum-values:" counter line	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
-callresolve__run_enum_value_refs_bind	check 14: Shape A: bare reads bound (A1-A5 + pvHidden; N2/N3/N4 decline)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: Shape A: bare reads bound (A1-A5 + pvHidden + N3 to its const; N2/N4 decline)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 14: Shape B: qualified bound (B1, B2)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 14: R1: not-visible = 0 -- every candidate name in fixture A has a reachable declaration	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 14: R2: ambiguous = 1 -- N4 only (uEnumBoth sees TCmd.cmdDelta and TOther.cmdDelta)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
-callresolve__run_enum_value_refs_bind	check 14: R3: shadowed = 2 -- N2 (local, R3a) and N3 (unit const, R3c)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: R3: shadowed = 1 -- N2 (local, R3a)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 14: the printed counters reconcile: bound + not-visible + ambiguous + shadowed = candidates	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 14: the resolver/store reconciliation line is present and is NOT the WARNING form	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 9: cmdLoad: one resolved row per bound site	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
@@ -195,7 +195,7 @@ callresolve__run_enum_value_refs_bind	check 13: MECHANISM (pinned, R12): "enum-v
 callresolve__run_enum_value_refs_bind	check 13: OUTCOME: A1 in project B binds to uEnumDecl.TCmd.cmdLoad despite the duplicate	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 12: incremental index exits 0	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 12: the calls stage ran SCOPED (a WHOLE-DB pass would mask the trap)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
-callresolve__run_enum_value_refs_bind	check 12: A5 is now NULL: uEnumDecl2 interface const cmdLoad shadows it (R3c)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 12: A5 now binds to the interface const uEnumDecl2.cmdLoad: the unit named last wins	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 12: A1 is STILL bound: it is nulled by the scoped universe and re-binds (uEnumUse cannot see uEnumDecl2)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_enum_value_refs_bind	check 12: A4 is STILL bound: cmdOther is untouched by the edit	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
 callresolve__run_bare_namespace_unit_bind	V the VCL fixture index was built	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check

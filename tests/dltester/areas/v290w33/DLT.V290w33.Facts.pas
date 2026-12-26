@@ -100,6 +100,10 @@ type
     /// <summary>A unit named after FMX is stored as FMX in a project that says VCL; the others get the project's.</summary>
     [Test]
     procedure V290w33FrameworkOfTheName;
+    /// <summary>A DCC_Define in a property group without a config selector counts where it stands: the fixture's program
+    /// prints the same six names. A group for another config or platform does not count.</summary>
+    [Test]
+    procedure V290w33PlainGroupDefines;
     /// <summary>A file edited after the walk read it is read once more before the resolve passes; an untouched one is not.</summary>
     [Test]
     procedure V290w33EditedDuringTheRun;
@@ -261,6 +265,16 @@ end;
 procedure TDLTV290w33FactsTest.V290w33FrameworkOfTheName;
 begin
   Assert.AreEqual('FMX;VCL;VCL', Answer(FScopes, 'SELECT framework FROM files WHERE path LIKE ''%Panel9.pas'' OR path LIKE ''%NMain.pas'' ORDER BY framework'));
+end;
+
+procedure TDLTV290w33FactsTest.V290w33PlainGroupDefines;
+begin
+  var Lines: TArray<string>:= FScopes.Text('src\NMain.pas').Split([#13#10]);
+  var Names: TArray<string>:= [];
+  for var Line: string in Answer(FScopes, 'SELECT DISTINCT r.start_line FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'WHERE f.path LIKE ''%NMain.pas'' AND r.name_text = ''Free1'' ORDER BY r.start_line').Split([';']) do
+    Names:= Names + [Lines[Line.ToInteger - 1].Split([''''])[1]];
+  Assert.AreEqual('plain;base;release;both;late;routine', string.Join(';', Names));
 end;
 
 procedure TDLTV290w33FactsTest.V290w33EditedDuringTheRun;
