@@ -3083,12 +3083,12 @@ drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db 
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--dry-run` |  |  |  |
+| `--db` | `<file.sqlite>` | the index whose folder holds the rules folder. |  |
+| `--project` | `<X.dproj>` | the project whose rules folder is meant. |  |
+| `--dry-run` |  | names the rules and stores nothing. |  |
 | `--revoke` |  | takes the yes back. |  |
-| `--json` |  |  |  |
-| `--format` |  |  |  |
+| `--json` |  | prints one JSON document. |  |
+| `--format` |  | json does the same as --json. |  |
 
 Described in [Rules of your own](../../docs/wiki/own-rules.md).
 
@@ -3102,11 +3102,11 @@ drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj>
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--rules-dir` | `<dir>` |  |  |
-| `--json` |  |  |  |
-| `--format` |  |  |  |
+| `--db` | `<file.sqlite>` | the index the query runs on. |  |
+| `--project` | `<X.dproj>` | the project whose index the query runs on, in place of --db. |  |
+| `--rules-dir` | `<dir>` | the rules folder whose ids are taken: a rule of your own may not use one of them. |  |
+| `--json` |  | prints one JSON document (schema rule-check/1). |  |
+| `--format` |  | json does the same as --json. |  |
 
 Described in [Rules of your own](../../docs/wiki/own-rules.md).
 

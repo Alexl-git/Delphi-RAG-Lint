@@ -1,7 +1,6 @@
 ---
 rule: enum-ord-out-of-domain
-units: Data.DB
-no-proof: the rule needs a list of the enumeration columns of your database
+scope: project
 ---
 
 # enum-ord-out-of-domain
@@ -10,28 +9,100 @@ The column holds the numbers 0 to 2. The 7 is accepted by the database, and the 
 
 ## Wrong
 
-```pascal
-type
-  TOrderState = (osOpen, osShipped, osPaid);
+```pascal Orders.Data.pas
+unit Orders.Data;
 
-procedure MarkPaid(AOrders: TDataSet);
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderState = (osOpen = 0, osShipped = 1, osPaid = 2);
+
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure MarkPaid;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.MarkPaid;
 begin
-  AOrders.Edit;
-  AOrders.FieldByName('STATE').AsInteger := 7;
-  AOrders.Post;
+  Orders.Edit;
+  Orders.FieldByName('STATE').AsInteger := 7;
+  Orders.Post;
 end;
+
+end.
+```
+
+```dfm Orders.Data.dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text Repository.txt
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=STATE, FIELD_KIND=1, ISENUM=1, ENUMTYPE=TOrderState
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=1, NAME=osOpen, ESTRING=Open, EVALUE=0
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=2, NAME=osShipped, ESTRING=Shipped, EVALUE=1
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=3, NAME=osPaid, ESTRING=Paid, EVALUE=2
 ```
 
 ## Right
 
-```pascal
-type
-  TOrderState = (osOpen, osShipped, osPaid);
+```pascal Orders.Data.pas
+unit Orders.Data;
 
-procedure MarkPaid(AOrders: TDataSet);
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderState = (osOpen = 0, osShipped = 1, osPaid = 2);
+
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure MarkPaid;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.MarkPaid;
 begin
-  AOrders.Edit;
-  AOrders.FieldByName('STATE').AsInteger := Ord(osPaid);
-  AOrders.Post;
+  Orders.Edit;
+  Orders.FieldByName('STATE').AsInteger := Ord(osPaid);
+  Orders.Post;
 end;
+
+end.
+```
+
+```dfm Orders.Data.dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text Repository.txt
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=STATE, FIELD_KIND=1, ISENUM=1, ENUMTYPE=TOrderState
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=1, NAME=osOpen, ESTRING=Open, EVALUE=0
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=2, NAME=osShipped, ESTRING=Shipped, EVALUE=1
+DL_ENUMVALUES: ENUMTYPE=TOrderState, EORDER=3, NAME=osPaid, ESTRING=Paid, EVALUE=2
 ```

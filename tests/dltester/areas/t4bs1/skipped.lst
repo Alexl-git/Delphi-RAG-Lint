@@ -1,2 +1,0 @@
-run_charts_cycles_fixit	subject is the PowerShell emitter charts\src\Emit-Cycles.ps1 (Ask-Report.ps1 and stub-engine .ps1 wrappers); the engine only supplies the cycles JSON -- skipped: PowerShell emitter, nothing of the engine to twin beyond 'cycles --format json' (runner not run)
-run_charts_interface_loop	tests the PowerShell function Test-InterfaceLoop (charts\src\Emit-Common.ps1) on three hand-built hashtables; no engine -- skipped: pure PowerShell-script logic (runner not run)

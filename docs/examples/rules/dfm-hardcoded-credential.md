@@ -1,6 +1,5 @@
 ---
 rule: dfm-hardcoded-credential
-no-proof: the rule runs only when the form file itself is linted, not in a folder or a project run
 ---
 
 # dfm-hardcoded-credential

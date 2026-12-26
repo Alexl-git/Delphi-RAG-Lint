@@ -22,21 +22,26 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index the query runs on."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the project whose index the query runs on, in place of --db."
         },
         {
           "name": "--rules-dir",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "the rules folder whose ids are taken: a rule of your own may not use one of them."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "prints one JSON document (schema rule-check/1)."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "json does the same as --json."
         }
       ],
       "helpOrder": 53,
@@ -49,24 +54,29 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index whose folder holds the rules folder."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the project whose rules folder is meant."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "names the rules and stores nothing."
         },
         {
           "name": "--revoke",
           "summary": "takes the yes back."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "prints one JSON document."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "json does the same as --json."
         }
       ],
       "helpOrder": 53,

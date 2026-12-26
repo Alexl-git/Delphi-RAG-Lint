@@ -151,7 +151,7 @@ begin
   Result:= string.Join(' ', LCopy);
 end;
 
-{ A schema-8 copy of the fixture repository: its SQL backup with the schema-12 tables and version taken out, restored. }
+{ A schema-8 copy of the fixture repository: its SQL backup with the tables of the later schemas and the version taken out, restored. }
 function TDLV220PrecisionLossTest.OldRepo: string;
 begin
   Result:= TPath.Combine(FDir, 'old.dlrepo');
@@ -160,14 +160,15 @@ begin
   var R: TDLRunResult:= TDLEngine.Run(['repo', 'backup', '--repo', FRepo, '--format', 'sql', '--output', LSql], FDir);
   Assert.AreEqual(0, R.ExitCode, 'repo backup: ' + R.StdOut + R.StdErr);
   var T: string:= TFile.ReadAllText(LSql);
-  T:= TRegEx.Replace(T, '^-- DLREPO-SQL 12', '-- DLREPO-SQL 8', [roMultiLine]);
-  for var LTable: string in ['DL_DATASET_HOMES', 'DL_FIELD_PROVENANCE', 'DL_GRID_VIEW_EVENTS', 'DL_DATASET_ORIGINS'] do
+  T:= TRegEx.Replace(T, '^-- DLREPO-SQL \d+', '-- DLREPO-SQL 8', [roMultiLine]);
+  for var LTable: string in ['DL_DATASET_HOMES', 'DL_FIELD_PROVENANCE', 'DL_GRID_VIEW_EVENTS', 'DL_DATASET_ORIGINS',
+    'DL_EVENT_SIDES', 'DL_DATASET_EVENTS'] do
   begin
     T:= TRegEx.Replace(T, '^CREATE TABLE "' + LTable + '"[^\n]*\n', '', [roMultiLine]);
     T:= TRegEx.Replace(T, '^-- end ' + LTable + ' 0\r?\n', '', [roMultiLine]);
   end;
   T:= T.Replace('"DESTTABLE" VARCHAR(68) CHECK (length("DESTTABLE") <= 68)', '"DESTTABLE" VARCHAR(35) CHECK (length("DESTTABLE") <= 35)');
-  T:= T.Replace('VALUES (''schema_version'', ''12'')', 'VALUES (''schema_version'', ''8'')');
+  T:= TRegEx.Replace(T, 'VALUES \(''schema_version'', ''\d+''\)', 'VALUES (''schema_version'', ''8'')');
   TFile.WriteAllText(LSql, T, TEncoding.ASCII);
   R:= TDLEngine.Run(['repo', 'restore', '--repo', Result, '--in', LSql, '--format', 'sql'], FDir);
   Assert.AreEqual(0, R.ExitCode, 'repo restore: ' + R.StdOut + R.StdErr);

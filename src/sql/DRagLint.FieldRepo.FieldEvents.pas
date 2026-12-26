@@ -71,6 +71,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   System.Generics.Collections,
+  DRagLint.Core.Encoding,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.EventSide, // dl:unit DRagLint.FieldRepo.EventSide accepted -- the scope words are those of the repository reader
@@ -436,7 +437,7 @@ begin
   else
   begin
     VFile := TPath.Combine(pOptions.CodeDir, ORM_INTF_PREFIX + pTable.Ident + ORM_FILE_EXT);
-    VText := if TFile.Exists(VFile) then TFile.ReadAllText(VFile) else '';
+    VText := if TFile.Exists(VFile) then TSourceFile.ReadAllText(VFile) else '';
   end;
   Result := if ContainsText(VText, 'function EventRow') then '' else
     'Imc' + pTable.Ident + ' has no EventRow; run repo gen-orm or repo update-orm --field-events on for its unit';

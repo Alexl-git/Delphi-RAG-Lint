@@ -56,7 +56,7 @@ type
     [TestCase('restore bookmarks', 'Bookmarks,InvokeBookmarksRestore')]
     { 2.1 F06: Extract Constant applies through the shared refactor dialog (InvokeExtractConst ->
       ShowIdeRefactorDialog); the stamps and the reload are there, for every dialog user. }
-    [TestCase('extract constant', 'RefactorDialogIde,ShowIdeRefactorDialog')]
+    [TestCase('extract constant', 'RefactorDialogIde,RunIdeRefactorDialog')]
     [TestCase('fix at cursor', 'Cmd.FixMarker,InvokeFixMarker')]
     [TestCase('disable rule', 'Cmd.DisableRule,InvokeDisableRule')]
     [TestCase('extract method', 'Keyboard,InvokeExtractMethod')]

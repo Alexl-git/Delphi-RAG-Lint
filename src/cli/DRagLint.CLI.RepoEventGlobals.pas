@@ -24,6 +24,7 @@ uses
   System.RegularExpressions,
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- the threadvar word is what the extractor stores
   DRagLint.Core.Interfaces,
+  DRagLint.Core.Encoding,
   DRagLint.CLI.Common;
 
 const
@@ -61,7 +62,7 @@ begin
   if not SameText(pSymbol.QualifiedName, VUnit + '.' + pSymbol.Name) or SameText(pSymbol.Section, SECTION_IMPLEMENTATION) or
     ((pUnit <> '') and not SameText(pUnit, VUnit)) then
     Exit;
-  VLines := if TFile.Exists(VFile) then TFile.ReadAllLines(VFile) else nil;
+  VLines := if TFile.Exists(VFile) then TSourceFile.ReadAllLines(VFile) else nil;
   if pSymbol.Kind = skConstDecl then
   begin
     if not IsWriteable(VLines, pSymbol.StartLine, pSymbol.Name) then

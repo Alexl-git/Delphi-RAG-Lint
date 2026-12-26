@@ -27,6 +27,7 @@ uses
 , DRagLint.CLI.ConsumerDbs
 , DRagLint.CLI.LintRun
 , DRagLint.CLI.Support
+, DRagLint.Core.Encoding
 , DRagLint.Core.Interfaces
 , DRagLint.Core.JsonFile
 , DRagLint.Core.Model
@@ -64,7 +65,7 @@ begin
   begin
     var Source: string:= pArgs.ScmQuery.Substring(1);
     try
-      pSearch.Query:= TFile.ReadAllText(Source);
+      pSearch.Query:= TSourceFile.ReadAllText(Source);
     except
       on E: Exception do pError:= Format('the query file %s cannot be read: %s', [Source, E.Message]);
     end;

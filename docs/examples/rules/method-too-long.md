@@ -1,33 +1,37 @@
 ---
 rule: method-too-long
-no-proof: the routine would need more lines than the threshold
-no-compile: the parts are not declared
+config: {"thresholds": {"method-too-long": 5}}
 ---
 
 # method-too-long
 
-A routine that does not fit on the screen is read in pieces. Variables set at the top are forgotten at the bottom, and parts cannot be tested alone.
+A routine that does not fit on the screen is read in pieces. Variables set at the top are forgotten at the bottom, and parts cannot be tested alone. The default limit is much higher; the example sets it to 5 lines.
 
 ## Wrong
 
 ```pascal
-procedure ProcessOrder(AOrder: TOrder);
+procedure ShowOrder;
 begin
-  // validate, twenty lines
-  // price, forty lines
-  // store, thirty lines
-  // print, fifty lines
+  Writeln('Order');
+  Writeln('Customer');
+  Writeln('Lines');
+  Writeln('Total');
+  Writeln('Thank you');
 end;
 ```
 
 ## Right
 
 ```pascal
-procedure ProcessOrder(AOrder: TOrder);
+procedure ShowHead;
 begin
-  Validate(AOrder);
-  Price(AOrder);
-  Store(AOrder);
-  Print(AOrder);
+  Writeln('Order');
+  Writeln('Customer');
+end;
+
+procedure ShowOrder;
+begin
+  ShowHead;
+  Writeln('Total');
 end;
 ```

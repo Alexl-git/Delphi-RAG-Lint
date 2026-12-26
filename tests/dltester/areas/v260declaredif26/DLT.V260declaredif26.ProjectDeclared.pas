@@ -225,7 +225,7 @@ const
   EnumRows = ';PrEnumDotted;PrEnumFirst;PrEnumLast;PrEnumSet;PrEnumValue;';
 begin
   Assert.AreEqual(EnumRows + 'PrProc;', FLibRows, 'library walk ' + FLog);
-  Assert.IsTrue(FRows.Contains(EnumRows.Replace('PrEnumLast;PrEnumSet;', 'PrEnumLast;PrEnumOwn;')), 'project ' + FRows + ' ' + FLog);
+  Assert.IsTrue(FRows.Contains(EnumRows.Replace('PrEnumLast;', 'PrEnumLast;PrEnumOwn;')), 'project ' + FRows + ' ' + FLog);
 end;
 
 procedure TDLV260DeclaredIfTest.P7_OtherEnumNamesStayAbsent;

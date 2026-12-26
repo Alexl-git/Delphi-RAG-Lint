@@ -72,7 +72,7 @@ const
   RULE = 'hresult-tested-wrongly';
   DL_LINE = 12;
   LSP_LINE = 13;
-  LSP_ONLY_LINE = 17;
+  LSP_ONLY_LINE = 18;
   LSP_COL = 20;
   CHECK_DECL_LINE = 6;
   SRC_DECL = 'unit FooDecl;' + LF + 'interface' + LF + 'type' + LF + '  TFoo = class' + LF + '  public' + LF +
@@ -82,8 +82,8 @@ const
     'function GetIt: TObject;' + LF + 'begin' + LF + '  Result:= nil;' + LF + 'end;' + LF + 'end.' + LF;
   SRC_UNIT = 'unit FxUnit;' + LF + 'interface' + LF + 'procedure Run;' + LF + 'procedure Run2;' + LF + 'implementation' + LF +
     'uses FooDecl, Helper; { the HRESULT tests }' + LF + 'procedure Run;' + LF + 'var' + LF + '  F: TFoo;' + LF + 'begin' + LF + '  F:= TFoo.Create;' + LF +
-    '  if Boolean(F.Check()) then Exit;' + LF + '  if Boolean(GetIt.Check()) then Exit;' + LF + 'end;' + LF +
-    'procedure Run2;' + LF + 'begin' + LF + '  if Boolean(GetIt.Check()) then Exit;' + LF + 'end;' + LF + 'end.' + LF;
+    '  if Boolean(F.Check()) then Exit;' + LF + '  if Boolean(GetIt.Check()) then Exit;' + LF + '  F.Free;' + LF + 'end;' + LF +
+    'procedure Run2;' + LF + 'begin' + LF + '  if Boolean(GetIt.Check()) then Exit;' + LF + '  GetIt;' + LF + 'end;' + LF + 'end.' + LF;
   SRC_DPR = 'program Fx;' + LF + 'uses' + LF + '  FooDecl in ''FooDecl.pas'',' + LF + '  Helper in ''Helper.pas'',' + LF +
     '  FxUnit in ''FxUnit.pas'';' + LF + 'begin' + LF + '  Run;' + LF + '  Run2;' + LF + 'end.' + LF;
 

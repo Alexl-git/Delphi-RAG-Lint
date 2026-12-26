@@ -50,6 +50,7 @@ uses
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
+  , DRagLint.CLI.WriteTarget { ResolveWriteTarget: which file a unit argument names }
   , Winapi.Windows
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Query.PlaceRows { v156 TS-N: place on query --name / --text and find-unit rows, repository rows, --place, notes }
@@ -1666,6 +1667,33 @@ begin
   end;
 end;
 
+const
+  { said when a named entry was moved although lint may call it a dead import (W39-15) }
+  NOT_REMOVED_HINT = 'moved, not removed: add --remove-unused to remove an entry the unit does not need at all';
+
+procedure AddUnitFile(AUnits: TDictionary<string, TArray<Int64>>; const AStem: string; AFileId: Int64);
+begin
+  if AStem = '' then Exit;
+  var Files: TArray<Int64>:= nil;
+  AUnits.TryGetValue(AStem, Files);
+  AUnits.AddOrSetValue(AStem, Files + [AFileId]);
+end;
+
+{ Does one of these files have an initialization or finalization section? A `uses` entry gives a name, not a folder, so
+  with two units of one name either may be meant: the answer is True when ANY of them has one. A file without symbols
+  cannot tell and counts as True: a possible side-effect unit is never removed. }
+function AnyFileMayRunCode(const AStore: ISymbolStore; const AFileIds: TArray<Int64>): Boolean;
+begin
+  for var Fid: Int64 in AFileIds do
+  begin
+    var Syms: TArray<TSymbol>:= AStore.FindSymbolsByFile(AStore.GetFilePath(Fid));
+    if Length(Syms) = 0 then Exit(True);
+    for var Sym: TSymbol in Syms do
+      if SameText(Sym.Kind.ToText, 'initialization') or SameText(Sym.Kind.ToText, 'finalization') then Exit(True);
+  end;
+  Result:= False;
+end;
+
 // v0.43: drag-lint uses-fix --project <dproj> --db <sqlite> [--remove-unused]
 // PROJECT SWEEP (no <unit> target): a fast, index-only DRY-RUN report of every
 // proposed uses-clause change across all indexed units -- move interface->impl
@@ -1675,7 +1703,7 @@ end;
 function DoUsesFixSweep(const AArgs: TArgs): Integer;
 var
   Store           : ISymbolStore                       ;
-  IndexedUnits    : TDictionary<string, Int64>         ;
+  IndexedUnits    : TDictionary<string, TArray<Int64>> ; { by stem: every file of that name }
   NameCache       : TDictionary<string, TArray<string>>;
   RefIntf         : TDictionary<string, Boolean>       ;
   RefImpl         : TDictionary<string, Boolean>       ;
@@ -1704,15 +1732,9 @@ var
 
   function HasInitSection(const AStem: string): Boolean;
   var
-    Fid: Int64; Sym: TSymbol; Syms: TArray<TSymbol>;
+    Fids: TArray<Int64>;
   begin
-    Result:= True;
-    if not IndexedUnits.TryGetValue(AStem, Fid) then Exit;
-    Syms:= Store.FindSymbolsByFile(Store.GetFilePath(Fid));
-    if Length(Syms) = 0 then Exit;
-    Result:= False;
-    for Sym in Syms do
-      if SameText(Sym.Kind.ToText, 'initialization') or SameText(Sym.Kind.ToText, 'finalization') then Exit(True);
+    Result:= (not IndexedUnits.TryGetValue(AStem, Fids)) or AnyFileMayRunCode(Store, Fids);
   end;
 
 var
@@ -1737,13 +1759,13 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'uses-fix-sweep', AArgs.DbPath) then Exit(2);
 
-  IndexedUnits:= TDictionary<string, Int64>.Create;
+  IndexedUnits:= TDictionary<string, TArray<Int64>>.Create;
   NameCache:= TDictionary<string, TArray<string>>.Create;
   RefIntf:= TDictionary<string, Boolean>.Create;
   RefImpl:= TDictionary<string, Boolean>.Create;
   Lines:= TStringList.Create;
   try
-    for Fid in Store.GetUnitFileIds do begin U:= UnitStemOf(Store.GetFilePath(Fid)); if U <> '' then IndexedUnits.AddOrSetValue(U, Fid); end;
+    for Fid in Store.GetUnitFileIds do AddUnitFile(IndexedUnits, UnitStemOf(Store.GetFilePath(Fid)), Fid);
 
     TotalMove:= 0; TotalUnused:= 0; UnitsWithChanges:= 0;
     Writeln('Project uses sweep (DRY-RUN, index proposal -- apply per-unit to verify):');
@@ -1856,7 +1878,7 @@ var
   Refs        : TArray<TReference>                 ;
   RefIntf     : TDictionary<string, Boolean>       ;
   RefImpl     : TDictionary<string, Boolean>       ;
-  IndexedUnits: TDictionary<string, Int64>         ;
+  IndexedUnits: TDictionary<string, TArray<Int64>> ; { by stem: every file of that name }
   NameCache   : TDictionary<string, TArray<string>>;
   ImplLine    : Integer                            ;
   i           : Integer                            ;
@@ -1870,6 +1892,14 @@ var
   LibStore    : ISymbolStore                       ; { forced candidates only; opened on first need }
   LibTried    : Boolean                            ;
   Why1        : string                             ; { v156 USESFIX: TryEdit's reason for the entry in hand }
+  SrcText     : string                             ; { the unit as found }
+  SrcFmt      : TTextFileFormat                    ; { its encoding and BOM }
+
+  { ALines as the bytes of this unit: its encoding, BOM, per-line line ends and last line end as found }
+  function EncodedLines(ALines: TStrings): TBytes;
+  begin
+    Result:= SrcFmt.Encode(JoinKeepingLineBreaks(ALines, SrcText));
+  end;
 
   function UnitStemOf(const APath: string): string;
   begin
@@ -1893,15 +1923,9 @@ var
     cannot tell, assume YES (never auto-remove a possible side-effect unit). }
   function HasInitSection(const AStem: string): Boolean;
   var
-    Fid: Int64; Sym: TSymbol; Syms: TArray<TSymbol>;
+    Fids: TArray<Int64>;
   begin
-    Result:= True;
-    if not IndexedUnits.TryGetValue(AStem, Fid) then Exit;
-    Syms:= Store.FindSymbolsByFile(Store.GetFilePath(Fid));
-    if Length(Syms) = 0 then Exit; { unknown -> be safe }
-    Result:= False;
-    for Sym in Syms do
-      if SameText(Sym.Kind.ToText, 'initialization') or SameText(Sym.Kind.ToText, 'finalization') then Exit(True);
+    Result:= (not IndexedUnits.TryGetValue(AStem, Fids)) or AnyFileMayRunCode(Store, Fids);
   end;
 
 { v156 USESFIX: the entry shapes CommentEntry's one-unit-per-line test cannot take -- the LAST
@@ -2170,7 +2194,7 @@ var
       ShadowDir:= TPath.Combine(TPath.GetTempPath, Format('draglint_usesfix_%d_%s', [GetCurrentProcessId, Copy(TGUID.NewGuid.ToString, 2, USESFIX_GUID_CHARS)]));
       CreateFolderIfMissing(ShadowDir);
       try
-        Trial.SaveToFile(TPath.Combine(ShadowDir, ExtractFileName(SrcPath)));
+        TFile.WriteAllBytes(TPath.Combine(ShadowDir, ExtractFileName(SrcPath)), EncodedLines(Trial));
         Res:= CompileUnitInContext(SrcPath, Proj, Plat, ShadowDir);
       finally
         try
@@ -2422,7 +2446,6 @@ var
   R           : TReference    ;
   UnitsForName: TArray<string>;
   U           : string        ;
-  Lines2      : TStringList   ;
 begin
   { no <unit> target -> project-wide dry-run report (fast, index-only) }
   if AArgs.Target = '' then
@@ -2460,23 +2483,28 @@ begin
 
   RefIntf     := TDictionary<string, Boolean>.Create;
   RefImpl     := TDictionary<string, Boolean>.Create;
-  IndexedUnits:= TDictionary<string, Int64  >.Create;
+  IndexedUnits:= TDictionary<string, TArray<Int64>>.Create;
   NameCache:= TDictionary<string, TArray<string>>.Create;
   Orig:= TStringList.Create;
   Work:= TStringList.Create;
   Items:= TList<TUsesFixItem>.Create;
   SkippedInc:= TList<TUnitUse>.Create; { N-06 }
   try
-    for var Fid2 in Store.GetUnitFileIds do begin U:= UnitStemOf(Store.GetFilePath(Fid2)); if U <> '' then IndexedUnits.AddOrSetValue(U, Fid2); end;
-    ThisStem:= UnitStemOf(AArgs.Target);
-    if not IndexedUnits.TryGetValue(ThisStem, FileId) then begin Writeln('Not indexed (re-run "drag-lint index"): ', AArgs.Target); Exit(2); end;
-    { normalise separators: stored paths can be mixed ('C:/x\y.pas'), which
-      breaks ExtractFileName -> wrong shadow filename -> the verify would compile
-      the REAL file instead of the edit (a false pass). }
-    SrcPath:= StringReplace(Store.GetFilePath(FileId), '/', '\', [rfReplaceAll]);
-    if not TFile.Exists(SrcPath) then SrcPath:= AArgs.Target;
-    if not TFile.Exists(SrcPath) then begin Writeln('Source file not found on disk: ', SrcPath); Exit(2); end;
-    TSourceFile.LoadLines(Orig, SrcPath);
+    for var Fid2 in Store.GetUnitFileIds do AddUnitFile(IndexedUnits, UnitStemOf(Store.GetFilePath(Fid2)), Fid2);
+    { 2.9 WRITEPATH29: the file is the one the caller named, never "some indexed unit of that name". The path comes back
+      with backslashes only: a mixed one ('C:/x\y.pas') breaks ExtractFileName -> wrong shadow filename -> the verify
+      would compile the REAL file instead of the edit (a false pass). }
+    var Target: TWriteTarget:= ResolveWriteTarget(Store, AArgs.Target);
+    if Target.Error <> '' then
+    begin
+      Writeln(Target.Error);
+      Exit(2);
+    end;
+    FileId  := Target.FileId;
+    SrcPath := Target.Path;
+    ThisStem:= UnitStemOf(SrcPath);
+    SrcFmt:= TTextFileFormat.ReadFile(SrcPath, SrcText);
+    SplitKeepingLineBreaks(SrcText, Orig);
     Work.Assign      (Orig   );
 
     { implementation line + outgoing-ref sections (uses-audit logic) }
@@ -2616,8 +2644,9 @@ begin
         begin
           Inc(nMove);
           AddItem(Uo.UnitName, 'move', Uo.StartLine, 'verified',
-                  if HasInit then 'has an initialization section: moved, not removed' else '');
-          if not WantJson then Writeln(Format('  MOVED  %s  interface -> implementation (line %d)', [Uo.UnitName, Uo.StartLine]));
+                  if HasInit then 'has an initialization section: moved, not removed' else if AArgs.RemoveUnused then '' else NOT_REMOVED_HINT);
+          if not WantJson then Writeln(Format('  MOVED  %s  interface -> implementation (line %d)%s',
+            [Uo.UnitName, Uo.StartLine, if HasInit or AArgs.RemoveUnused then '' else '  -- ' + NOT_REMOVED_HINT]));
         end
         else
         begin
@@ -2649,15 +2678,7 @@ begin
     if AArgs.Apply then
     begin
       TFile.Copy(SrcPath, SrcPath + '.bak', True);
-      { preserve CRLF + ANSI }
-      Lines2:= TStringList.Create;
-      try
-        Lines2.Assign(Work);
-        Lines2.WriteBOM:= False;
-        Lines2.SaveToFile(SrcPath, TEncoding.ANSI);
-      finally
-        Lines2.Free;
-      end;
+      TFile.WriteAllBytes(SrcPath, EncodedLines(Work));
       if WantJson then Writeln(ItemsToJson)
       else
       begin
