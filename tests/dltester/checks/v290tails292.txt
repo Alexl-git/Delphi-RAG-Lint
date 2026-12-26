@@ -7,6 +7,10 @@ TDLV290Tails292AnsiTest.ProjectSettings_AreRead
 TDLV290Tails292AnsiTest.Resolver_ReadsDproj
 TDLV290Tails292AnsiTest.SettingsFile_IsRead
 TDLV290Tails292AnsiTest.WorkspaceFile_IsRead
+@TDLV290Tails292HistoryTest.DocumentSince_SaysWhy
+	.git fails
+	.no repository
+TDLV290Tails292HistoryTest.RoutineHistory_FailingGit_IsRefused
 @TDLV290Tails292SinceTest.FoundFromTheIndex
 	.another repository
 	.index outside, another repository
@@ -15,3 +19,7 @@ TDLV290Tails292AnsiTest.WorkspaceFile_IsRead
 	.plain folder
 TDLV290Tails292SinceTest.Lint_RefusesTheFlag
 TDLV290Tails292SinceTest.NoRepository_IsRefused
+TDLV290Tails292ToolsTest.ConnectionFile_Survives
+TDLV290Tails292ToolsTest.ModuleManifest_Survives
+TDLV290Tails292ToolsTest.SeedCsv_Survives
+TDLV290Tails292ToolsTest.UiNames_Survive
