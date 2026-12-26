@@ -109,7 +109,26 @@ type
     [Test] procedure KeptShapes;
     /// <summary>param-type-mismatch judges a parameter of UPDATE, INSERT, DELETE and of a WHERE column that is not selected.</summary>
     [Test] procedure ParameterKinds;
-  end;
+    /// <summary>The repair of a reading in a 64-bit variable changes every reading and every variable it meets, or nothing; the result
+    /// compiles.</summary>
+    /// <param name="pText">The routine, ~ for a line break. The reading is reported in every case.</param>
+    /// <param name="pFixed">The routine after the repair; '=' when the finding stays without a repair.</param>
+    [Test]
+    [TestCase('Direct', 'procedure P;~var S: Int64;~begin~  S := GetTickCount;~  if GetTickCount - S > 5 then Sleep(1);~end;|procedure P;~var S: Int64;~begin~  S := GetTickCount64;~  if GetTickCount64 - S > 5 then Sleep(1);~end;', '|')]
+    [TestCase('CardinalToo', 'procedure P;~var S: Int64; N: Cardinal;~begin~  S := GetTickCount;~  N := GetTickCount;~  if N - S > 5 then Sleep(1);~end;|procedure P;~var S: Int64; N: Int64;~begin~  S := GetTickCount64;~  N := GetTickCount64;~  if N - S > 5 then Sleep(1);~end;', '|')]
+    [TestCase('ReadingsOfBothKinds', 'procedure P;~var S: Int64;~begin~  S := GetTickCount;~  if GetTickCount64 - S > 5 then Sleep(1);~end;|procedure P;~var S: Int64;~begin~  S := GetTickCount64;~  if GetTickCount64 - S > 5 then Sleep(1);~end;', '|')]
+    [TestCase('Chain', 'procedure P;~var S: UInt64; N, M: DWORD;~begin~  S := 0;~  S := Winapi.Windows.GetTickCount();~  N := GetTickCount;~  M := N;~  if (N - S > 5) or (M = 0) then Sleep(1);~end;|procedure P;~var S: UInt64; N, M: UInt64;~begin~  S := 0;~  S := Winapi.Windows.GetTickCount64();~  N := GetTickCount64;~  M := N;~  if (N - S > 5) or (M = 0) then Sleep(1);~end;', '|')]
+    [TestCase('Inline', 'procedure P;~begin~  var S: Int64 := GetTickCount;~  Sleep(1);~  var N: Cardinal := GetTickCount;~  if N - S > 5 then Sleep(1);~end;|procedure P;~begin~  var S: Int64 := GetTickCount64;~  Sleep(1);~  var N: Int64 := GetTickCount64;~  if N - S > 5 then Sleep(1);~end;', '|')]
+    [TestCase('Loop', 'procedure P;~var S: Int64;~begin~  S := GetTickCount;~  while GetTickCount - S < 5 do Sleep(1);~  S := GetTickCount;~  while GetTickCount - S < 5 do Sleep(1);~end;|procedure P;~var S: Int64;~begin~  S := GetTickCount64;~  while GetTickCount64 - S < 5 do Sleep(1);~  S := GetTickCount64;~  while GetTickCount64 - S < 5 do Sleep(1);~end;', '|')]
+    [TestCase('SharedDeclaration', 'procedure P;~var S: Int64; N, E: Cardinal;~begin~  S := GetTickCount;~  N := GetTickCount;~  E := N - S;~  Sleep(E);~end;|=', '|')]
+    [TestCase('Parameter', 'procedure P(N: Cardinal);~var S: Int64;~begin~  S := GetTickCount;~  if N - S > 5 then Sleep(1);~end;|=', '|')]
+    [TestCase('Global', 'var S: Int64;~procedure P;~begin~  S := GetTickCount;~end;~procedure R(N: Cardinal);~begin~  if N - S > 5 then Sleep(1);~end;|=', '|')]
+    [TestCase('PassedOn', 'procedure P;~var S: Int64;~begin~  S := GetTickCount;~  if GetTickCount - S > 5 then Sleep(Cardinal(S));~end;|=', '|')]
+    [TestCase('OtherValue', 'procedure P(A: Cardinal);~var S: Int64; N: Cardinal;~begin~  S := GetTickCount;~  N := GetTickCount;~  if N - S > 5 then N := A;~end;|=', '|')]
+    [TestCase('Conditional', 'procedure P;~var S: Int64;~begin~  S := GetTickCount;~  if GetTickCount - S > 5 then Sleep(1);~  {$IFDEF OTHER} Sleep(S); {$ENDIF}~end;|=', '|')]
+    [TestCase('NestedSameName', 'procedure P;~var S: Int64;~  procedure Q;~  var S: Cardinal;~  begin~    S := 0;~    Sleep(S);~  end;~begin~  S := GetTickCount;~  Q;~  if GetTickCount - S > 5 then Sleep(1);~end;|=', '|')]
+    [TestCase('SumOfIt', 'procedure P;~var S: Int64; D: Cardinal;~begin~  S := GetTickCount;~  D := S + 5;~  if GetTickCount - S > D then Sleep(1);~end;|=', '|')]
+    procedure Repair(const pText, pFixed: string);  end;
 
 implementation
 
@@ -118,6 +137,7 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   DLT.Engine,
+  DLT.Fix.Common,
   DLT.Json,
   DLT.Paths,
   DLT.WorkDir;
@@ -287,8 +307,19 @@ begin
   Assert.AreEqual('20', Lines(['lint-all', '--db', Db, '--library-db', Lib, '--no-reindex', '--rule', 'new-object-read-and-dropped'], 'new-object-read-and-dropped'));
 end;
 
-procedure TDLTV290W43Test.ParameterKinds;
+procedure TDLTV290W43Test.Repair(const pText, pFixed: string);
+var
+  Detail: string;
 begin
+  Assert.AreNotEqual(NO_LINES, InBody(pText, RULE_TICK), 'control: the reading is reported');
+  var Run: TDLRunResult:= TDLEngine.Run(['lint', TPath.Combine(FWork, 'U.pas'), '--library-db', 'none', '--rule', RULE_TICK, '--fix', '--fix-rule', RULE_TICK, '--apply',
+    '--no-backup', '--no-compile-gate', '--config', TPath.Combine(FWork, 'lint.json')], FWork);
+  var Wanted: string:= HEAD + (if pFixed = '=' then pText else pFixed) + '~end.~';
+  Assert.AreEqual(Wanted, TFile.ReadAllText(TPath.Combine(FWork, 'U.pas')).Replace(#13#10, '~'), Run.Both);
+  Assert.IsTrue(TFix.Compiles(FWork, 'U.pas', '-B', Detail), Detail);
+end;
+
+procedure TDLTV290W43Test.ParameterKinds;begin
   var Routines: TArray<string>:= nil;
   var Wanted: string:= '';
   for var I: Integer:= 0 to High(STATEMENTS) do
