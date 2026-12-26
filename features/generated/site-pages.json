@@ -1911,6 +1911,10 @@
     "hash": "46e990a8fa5c0fac8b255290d33ab6259f9c8268665f883f326ea64cc1915e26",
     "version": "2.8.0"
   },
+  "features/v290-lint-all-speed.md": {
+    "hash": "153daaa4cb2f3d91b0ddf53414c7a3a0d076c75f990bbcb8b8bd5881a5cdf572",
+    "version": "2.8.0"
+  },
   "features/verify-before-write.md": {
     "hash": "7fd72bf65713a34cbaea3525bd14135cbf2893d4a08b61c77fd9d4a1b840bdcd",
     "version": "2.7.0"
