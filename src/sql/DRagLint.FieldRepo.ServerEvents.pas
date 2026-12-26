@@ -62,11 +62,14 @@ const
 { OnValidate -> Validate, Properties.OnValidate -> PropertiesValidate, BeforePost -> BeforePost }
 function EventWord(const pEvent: string): string;
 var
-  VPart: string;
+  VParts: TArray<string>;
+  VI: Integer;
 begin
-  Result := '';
-  for VPart in pEvent.Split(['.']) do
-    Result := Result + (if VPart.StartsWith('On') then VPart.Substring(Length('On')) else VPart);
+  VParts := pEvent.Split(['.']);
+  for VI := 0 to High(VParts) do
+    if VParts[VI].StartsWith('On') then
+      VParts[VI] := VParts[VI].Substring(Length('On'));
+  Result := string.Join('', VParts);
 end;
 
 function FindCall(const pEvent: string; out pCall: TFevCall): Boolean;

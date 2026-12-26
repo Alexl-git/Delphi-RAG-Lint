@@ -207,10 +207,10 @@ end;
 { every unit of a folder; the GUID of an interface is new in each run }
 function TDLV290Fev29bTest.Snapshot(const pDir: string): string;
 begin
-  Result:= '';
+  var Units: TArray<string>:= nil;
   for var FileName: string in TDirectory.GetFiles(FFx.P(pDir), '*.PAS') do
-    Result:= Result + '=== ' + TPath.GetFileName(FileName) + sLineBreak +
-      TRegEx.Replace(TFile.ReadAllText(FileName), '\[''\{[0-9A-F-]+\}''\]', '[GUID]');
+    Units:= Units + ['=== ' + TPath.GetFileName(FileName), TFile.ReadAllText(FileName)];
+  Result:= TRegEx.Replace(string.Join(sLineBreak, Units), '\[''\{[0-9A-F-]+\}''\]', '[GUID]');
 end;
 
 procedure TDLV290Fev29bTest.Setup;
@@ -272,10 +272,12 @@ procedure TDLV290Fev29bTest.G2_StreamUnchanged;
 
   function Regions(const pDir: string): string;
   begin
-    Result:= '';
+    var Parts: TArray<string>:= nil;
+    var Region: TRegEx:= TRegEx.Create('(?s)\{\$REGION ''DB-RAD (\w+)[^'']*''\}.*?\{\$ENDREGION ''DB-RAD \1''\}');
     for var FileName: string in [ORDER_UNIT, ORDER_INTERFACE, ORDER_SERVER, 'uPARCEL.PAS'] do
-      for var M: TMatch in TRegEx.Matches(Orm(FileName, pDir), '(?s)\{\$REGION ''DB-RAD (\w+)[^'']*''\}.*?\{\$ENDREGION ''DB-RAD \1''\}') do
-        Result:= Result + M.Value;
+      for var M: TMatch in Region.Matches(Orm(FileName, pDir)) do
+        Parts:= Parts + [M.Value];
+    Result:= string.Join('', Parts);
   end;
 
 begin

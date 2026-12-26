@@ -44,7 +44,7 @@ type
 
   /// <summary>The text of one unit and its event regions.</summary>
   /// <remarks>Works on the text only; not thread-safe.</remarks>
-  TFevUnit = class
+  TFevUnit = class  // dl:ok high-response@b036 -- FEV29-B: all operations on the event regions of one unit stand together; most calls are string functions
   strict private
     FText: string;
     FEol: string;
@@ -319,7 +319,7 @@ var
   VBefore, VId, VContent: string;
   VWanted, VEdited: TArray<string>;
   VRegion: TFevRegion;
-  VOwnDecl: Boolean;
+  VOwnDecl, VDone: Boolean;
 
   { a region every other one depends on: not changed by hand, or the same as before }
   procedure PutShared(const pId, pContent: string);
@@ -341,6 +341,7 @@ begin
   VBefore := FText;
   FKept := nil;
   VOwnDecl := False;
+  VDone := False;
   try
     VEdited := Edited;
     VWanted := [FPrefix + EVENT_REGION_DECL];
@@ -362,9 +363,10 @@ begin
     { an interface gives its declarations itself }
     if not VOwnDecl then
       PutShared(FPrefix + EVENT_REGION_DECL, Declarations);
-  except
-    FText := VBefore;
-    raise;
+    VDone := True;
+  finally
+    if not VDone then
+      FText := VBefore;
   end;
 end;
 
@@ -399,14 +401,16 @@ function TFevUnit.Contents(pInterface: Boolean): string;
 var
   VId, VReason: string;
   VRegion: TDlfrRegion;
+  VParts: TArray<string>;
 begin
-  Result := '';
+  VParts := nil;
   for VId in Ids do
     if SameText(VId, FPrefix + EVENT_REGION_DECL) = pInterface then
     begin
       FindDlfrRegion(FText, VId, VRegion, VReason);
-      Result := Result + VRegion.Content(FText);
+      VParts := VParts + [VRegion.Content(FText)];
     end;
+  Result := string.Join('', VParts);
 end;
 
 end.

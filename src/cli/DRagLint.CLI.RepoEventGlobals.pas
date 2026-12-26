@@ -35,12 +35,14 @@ function IsWriteable(const pLines: TArray<string>; pLine: Integer; const pName: 
 var
   VI: Integer;
   VMatch: TMatch;
+  VDirective: TRegEx;
 begin
   Result := False;
   if (pLine > Length(pLines)) or not TRegEx.IsMatch(pLines[pLine - 1], '(?i)\b' + TRegEx.Escape(pName) + '\s*:') then
     Exit;
+  VDirective := TRegEx.Create(PAT_WRITEABLE);
   for VI := 0 to pLine - 1 do
-    for VMatch in TRegEx.Matches(pLines[VI], PAT_WRITEABLE) do
+    for VMatch in VDirective.Matches(pLines[VI]) do
       Result := (VMatch.Groups[1].Value = '+') or SameText(VMatch.Groups[1].Value, 'ON');
 end;
 
@@ -51,7 +53,7 @@ var
   VLines: TArray<string>;
 begin
   Result := '';
-  if not (pSymbol.Kind in [skVarDecl, skConstDecl]) then
+  if pSymbol.Kind not in [skVarDecl, skConstDecl] then
     Exit;
   VFile := pStore.GetFilePath(pSymbol.FileId);
   VUnit := TPath.GetFileNameWithoutExtension(VFile);

@@ -166,7 +166,7 @@ end;
 { The tables whose units are in the plan. }
 function TablesOfPlan(pGen: TOrmGenerator; const pPlan: TArray<TOrmFileChange>): TArray<TTablePlan>;
 var
-  VTable, VName: string;
+  VTable: string;
   VPlan: TTablePlan;
   VI: Integer;
   VRole: TUnitRole;
@@ -310,15 +310,17 @@ var
   VUnit: TFevUnit;
   VNew: TDictionary<string, Boolean>;
   VLine: string;
+  VGuid: TRegEx;
 begin
   Result := 0;
+  VGuid := TRegEx.Create(PAT_GUID);
   VNew := TDictionary<string, Boolean>.Create;
   VUnit := UnitOf(pRole, pChange, pIdent, {pOld=}True);
   try
     for VLine in pChange.NewText.Split([#10]) do
       VNew.AddOrSetValue(VLine.Trim.TrimRight([',', ';']), True);
     for VLine in TRegEx.Replace(VUnit.WithoutRegions, PAT_USES, '').Split([#10]) do
-      if (VLine.Trim <> '') and not VNew.ContainsKey(VLine.Trim.TrimRight([',', ';'])) and not TRegEx.IsMatch(VLine, PAT_GUID) then
+      if (VLine.Trim <> '') and not VNew.ContainsKey(VLine.Trim.TrimRight([',', ';'])) and not VGuid.IsMatch(VLine) then
         Inc(Result);
   finally
     VUnit.Free;
@@ -367,7 +369,7 @@ begin
 end;
 
 { Writes the regions of one unit; False = the unit stays without a change of its event code. }
-function WriteUnit(pGen: TOrmGenerator; const pOptions: TFieldEventOptions; pRole: TUnitRole; const pIdent: string;
+function WriteUnit(pGen: TOrmGenerator; const pOptions: TFieldEventOptions; pRole: TUnitRole; const pIdent: string;  // dl:ok too-many-parameters@c882 -- FEV29-B: private helper with one caller; a record would only rename the values
   const pRegions: TArray<TFevRegion>; const pUnits: TArray<string>; var pChange: TOrmFileChange; pSkipped: TStrings): Boolean;
 var
   VUnit: TFevUnit;
@@ -545,7 +547,7 @@ begin
         begin
           VAny := False;
           for VTable in VTables do
-            AddTo(pRepo, VGen, VTable, pOptions, pPlan, pSkipped, VAny);
+            AddTo(pRepo, VGen, VTable, pOptions, pPlan, pSkipped, VAny);  // dl:ok query-in-loop@72f6 -- FEV29-B: one read per table of the run, a few tables; LoadTable is the shared reader
           NameViewEvents(pRepo, pSkipped);
           if VAny then
             PlanRowUnit(pOptions, pPlan);
