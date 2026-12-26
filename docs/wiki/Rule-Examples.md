@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 793. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 795. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -541,7 +541,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 793. A 
 * [`font-needs-office`](Rule-Examples-platform#font-needs-office) - A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
 * [`font-needs-windows-11`](Rule-Examples-platform#font-needs-windows-11) - A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font is shown and the layout changes
 * [`font-not-from-windows`](Rule-Examples-platform#font-not-from-windows) - A form or code names a font that is in no list of Windows 10, Windows 11 or Office fonts: another maker's font, an own one or a typing error
-* [`gettickcount-wraparound`](Rule-Examples-platform#gettickcount-wraparound) - GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations.
+* [`gettickcount-wraparound`](Rule-Examples-platform#gettickcount-wraparound) - GetTickCount starts again at zero after 49.7 days: two readings compared, a deadline computed by addition, a reading in a 64-bit variable, or a difference where overflow checks are on. Also elapsed time measured with Now
 * [`inline-assembly`](Rule-Examples-platform#inline-assembly) - Inline asm block -- not portable across compilers/platforms; prefer Pascal where possible.
 * [`locale-sensitive-conversion`](Rule-Examples-platform#locale-sensitive-conversion) - Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.
 * [`nativeint-truncation`](Rule-Examples-platform#nativeint-truncation) - NativeInt/pointer-sized value cast to a 32-bit integer type -- truncates on Win64
@@ -590,7 +590,9 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 793. A 
 * [`enum-ordinal-persisted`](Rule-Examples-project-wide#enum-ordinal-persisted) - An enum whose ordinal crosses a stream / pipe / dataset / registry boundary (an ordinal cast TEnum(x) or Ord(v) in a routine that also calls a sink from rules\\enum-persist-sinks.txt) has values with implicit ordinals -- inserting or reordering a value silently changes stored data; pin each value (= N)
 * [`field-written-never-read`](Rule-Examples-project-wide#field-written-never-read) - A private field (or any field of an implementation-section class) is assigned but nothing reads it -- the value is stored for nobody; equal fields of 5 or more classes are one finding with a count
 * [`finalization-after-dependency`](Rule-Examples-project-wide#finalization-after-dependency) - A finalization section reaches a global that a unit finalized earlier in the computed order tears down in its own finalization -- the read sees a freed object
+* [`form-mark-without-form-file`](Rule-Examples-project-wide#form-mark-without-form-file) - Program, package or .dproj marks a unit as the unit of a form, but there is no form file beside it
 * [`form-no-ui-path`](Rule-Examples-project-wide#form-no-ui-path) - A form of the program that no menu / click path from the main form reaches (forms-csv walker: unresolved). A form named in a class registry, factory or TFormClass array, looked up by name, declared in popupForms or shown from the .dpr is a possible caller and not reported; a form only a timer / action opens is not this rule. lint-all only
+* [`form-unit-not-marked`](Rule-Examples-project-wide#form-unit-not-marked) - Program lists the unit of a form, frame or data module without the name of the form ({OrderForm}) or, in the .dproj, without its Form element
 * [`global-only-uses-edge`](Rule-Examples-project-wide#global-only-uses-edge) - A global variable is the ONLY link from one unit to another -- relocating it (or injecting it, when it is interface-typed) deletes the uses edge
 * [`global-set-in-initialization-never-freed`](Rule-Examples-project-wide#global-set-in-initialization-never-freed) - A unit's initialization sets its own global to a new object and no source that names the variable frees it -- it lives to process exit and shows in every leak report
 * [`god-class`](Rule-Examples-project-wide#god-class) - Class has too many members/responsibilities

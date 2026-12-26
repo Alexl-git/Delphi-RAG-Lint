@@ -22,7 +22,7 @@ project in the index, so it never fires from `lint <file>`.
 | `null-compare` | A variant is compared with `Null` using `=` or `<>`; the result depends on `NullEqualityRule`. Use `VarIsNull`. |
 | `registry-hklm-write` | A `TRegistry` rooted at `HKEY_LOCAL_MACHINE` is written in the same routine, or a Win32 `Reg*` write call is given `HKEY_LOCAL_MACHINE`. |
 | `random-without-randomize` | `Random` is called but no unit of the project calls `Randomize` or sets `RandSeed`. |
-| `gettickcount-wraparound` (extended) | `Now` is taken into a local and subtracted from a later `Now` in the same routine (also the `*Between(Now, Start)` family). |
+| `gettickcount-wraparound` | What goes wrong when `GetTickCount` starts again at zero after 49.7 days: a comparison of two readings (`GetTickCount >= Deadline`), a deadline computed by addition (`Deadline := GetTickCount + 500`, reported there and not again where it is compared), a reading kept in an `Int64` / `UInt64` that is later subtracted or compared, and a difference of two unsigned readings where overflow checks are on (`{$Q+}`, else the setting of the project). A stored reading, a difference with overflow checks off, a random seed, `GetTickCount64` and a routine that handles the restart itself stay silent. Also elapsed time measured with `Now`: `Now` is taken into a local and subtracted from a later `Now` in the same routine (or the `*Between(Now, Start)` family). |
 
 ## Reaching it in the IDE
 Findings appear in the editor like every other lint finding.

@@ -10829,7 +10829,7 @@
       "summary": "Lint rules comparing a form unit with its .dfm and .dpr: fields vs objects, form resource, inherited handlers, self-free, auto-created forms",
       "intro": "Read this when a form loads with a nil field, raises EResNotFound, loses an ancestor's event handler or ends up with two instances: these rules read the .pas, its sibling .dfm and the .dpr together and say which file to change.",
       "help": {
-        "what": "`drag-lint lint` rules that read a form unit together with its .dfm and the .dpr: `form-field-without-object`, `form-object-without-field`, `form-field-type-mismatch`, `form-resource-missing`, `inherited-form-handler-without-inherited`, `self-free-in-event-handler`, `form-autocreate-and-manual`, `form-access-before-create` and `foreign-form-control-access`. Each finding says which of the files to change.",
+        "what": "`drag-lint lint` rules that read a form unit together with its .dfm and the .dpr: `form-field-without-object`, `form-object-without-field`, `form-field-type-mismatch`, `form-resource-missing`, `inherited-form-handler-without-inherited`, `self-free-in-event-handler`, `form-autocreate-and-manual`, `form-access-before-create`, `foreign-form-control-access`, `form-unit-not-marked` and `form-mark-without-form-file`. The last two (2.9, off by default) read a .dpr: a form unit listed without the name of its form, and a mark without a form file. Each finding says which of the files to change.",
         "when": "Use them when a form loads with a nil field, raises EResNotFound, loses an ancestor's event handler or ends up as two instances, and the cause is a mismatch between the three files.",
         "example": "```text\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule form-field-without-object\n```\n\nreports a published field of the form class that has no object of that name in the .dfm beside the unit, so the field would stay nil at run time.",
         "flags": "--db is needed for the rules that look at other units or the .dpr; --rule picks one; --disable mutes one; lint-all --project walks a whole project; --json for tools."
@@ -10909,6 +10909,10 @@
           "command": "drag-lint lint <path>"
         },
         {
+          "ask": "Which units of a program lost the mark of their form, or kept one without a form file?",
+          "command": "drag-lint lint App.dpr --enable form-unit-not-marked,form-mark-without-form-file"
+        },
+        {
           "ask": "How do I silence one finding on a single line?",
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
@@ -10919,10 +10923,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+        "build": "2.8.0",
+        "surfaceHash": "54f098bfecada44bec76aa63840bf96c5503cb6abb36b91da9208968f626bd39"
       }
     },
     {
@@ -19762,7 +19766,7 @@
       "summary": "Lint checks for dictionary reads without a key check, string-list leaks, Null compares, HKLM writes, Random without Randomize and Now used as a stopwatch",
       "intro": "Catches common run-time-library mistakes around dictionaries, string lists, Null, the registry, Random and elapsed time, from the declarations a single file shows.",
       "help": {
-        "what": "`drag-lint lint` rules for run-time-library mistakes: `dictionary-get-without-check`, `stringlist-objects-leak`, `stringlist-unsorted`, `null-compare`, `registry-hklm-write`, `random-without-randomize` and `gettickcount-wraparound`. They work from the declarations one file shows.",
+        "what": "`drag-lint lint` rules for run-time-library mistakes: `dictionary-get-without-check`, `stringlist-objects-leak`, `stringlist-unsorted`, `null-compare`, `registry-hklm-write`, `random-without-randomize` and `gettickcount-wraparound`. They work from the declarations one file shows. Since 2.9 `gettickcount-wraparound` (off by default) reports a comparison of two readings, a deadline computed by addition, a reading in a 64-bit variable and a difference where overflow checks are on; a plain difference is right and stays silent.",
         "when": "Use them when you suspect the quiet bugs of everyday RTL use: a dictionary read that raises for a missing key, a TStringList that owns objects it never frees, a Variant compared to Null with `=`, a program that writes to HKLM.",
         "example": "```text\ndrag-lint lint Settings.pas\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dictionary-get-without-check\n```\n\nThe first runs every default-on rule on one file; the second runs one rule across the project index.",
         "flags": "--rule picks rules; --disable mutes one; --db names the index; --json for tools; --fix with --apply for rules that have a fixer (gettickcount-wraparound)."
@@ -19854,10 +19858,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+        "build": "2.8.0",
+        "surfaceHash": "54f098bfecada44bec76aa63840bf96c5503cb6abb36b91da9208968f626bd39"
       }
     },
     {
@@ -22122,7 +22126,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n794 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n796 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -22907,10 +22911,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+        "build": "2.8.0",
+        "surfaceHash": "54f098bfecada44bec76aa63840bf96c5503cb6abb36b91da9208968f626bd39"
       }
     },
     {
@@ -23328,9 +23332,9 @@
       "audience": "both",
       "related": ["typefacts", "v220-nullable-read-as-value", "v220-schema-precision-loss"],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.8.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -52016,6 +52020,26 @@
         "wikiAnchor": "form-field-without-object"
       },
       {
+        "id": "rule.form-mark-without-form-file",
+        "title": "form-mark-without-form-file",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Program, package or .dproj marks a unit as the unit of a form, but there is no form file beside it (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule form-mark-without-form-file"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "form-mark-without-form-file"
+      },
+      {
         "id": "rule.form-no-ui-path",
         "title": "form-no-ui-path",
         "group": "linting",
@@ -52074,6 +52098,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "form-resource-missing"
+      },
+      {
+        "id": "rule.form-unit-not-marked",
+        "title": "form-unit-not-marked",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Program lists the unit of a form, frame or data module without the name of the form ({OrderForm}) or, in the .dproj, without its Form el... (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule form-unit-not-marked"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "form-unit-not-marked"
       },
       {
         "id": "rule.format-argument-count",
@@ -52422,7 +52466,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations (platform, warning, fixable)",
+        "summary": "GetTickCount starts again at zero after 49.7 days: two readings compared, a deadline computed by addition, a reading in a 64-bit... (platform, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

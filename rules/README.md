@@ -218,7 +218,6 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | `outputdebugstring` | info | `OutputDebugString` debug tracing left in code |
 | `length-zero-compare` | info | `Length(X) = 0` / `> 0` -- prefer `X = ''` for strings |
 | `hardcoded-connection-string` | warning | string literal with connection-string keywords (CWE-798) |
-| `gettickcount-wraparound` | warning | `GetTickCount` wraps after ~49.7 days -- use `GetTickCount64` |
 | `hardcoded-ip-address` | info | string literal that is an IPv4 address |
 
 Refined existing rules: `boolean-comparison-true` now also matches `<> True`/`<> False`;

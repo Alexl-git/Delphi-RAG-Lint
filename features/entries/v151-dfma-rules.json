@@ -8,7 +8,7 @@
   "summary": "Lint rules comparing a form unit with its .dfm and .dpr: fields vs objects, form resource, inherited handlers, self-free, auto-created forms",
   "intro": "Read this when a form loads with a nil field, raises EResNotFound, loses an ancestor's event handler or ends up with two instances: these rules read the .pas, its sibling .dfm and the .dpr together and say which file to change.",
   "help": {
-    "what": "`drag-lint lint` rules that read a form unit together with its .dfm and the .dpr: `form-field-without-object`, `form-object-without-field`, `form-field-type-mismatch`, `form-resource-missing`, `inherited-form-handler-without-inherited`, `self-free-in-event-handler`, `form-autocreate-and-manual`, `form-access-before-create` and `foreign-form-control-access`. Each finding says which of the files to change.",
+    "what": "`drag-lint lint` rules that read a form unit together with its .dfm and the .dpr: `form-field-without-object`, `form-object-without-field`, `form-field-type-mismatch`, `form-resource-missing`, `inherited-form-handler-without-inherited`, `self-free-in-event-handler`, `form-autocreate-and-manual`, `form-access-before-create`, `foreign-form-control-access`, `form-unit-not-marked` and `form-mark-without-form-file`. The last two (2.9, off by default) read a .dpr: a form unit listed without the name of its form, and a mark without a form file. Each finding says which of the files to change.",
     "when": "Use them when a form loads with a nil field, raises EResNotFound, loses an ancestor's event handler or ends up as two instances, and the cause is a mismatch between the three files.",
     "example": "```text\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule form-field-without-object\n```\n\nreports a published field of the form class that has no object of that name in the .dfm beside the unit, so the field would stay nil at run time.",
     "flags": "--db is needed for the rules that look at other units or the .dpr; --rule picks one; --disable mutes one; lint-all --project walks a whole project; --json for tools."
@@ -88,6 +88,10 @@
       "command": "drag-lint lint <path>"
     },
     {
+      "ask": "Which units of a program lost the mark of their form, or kept one without a form file?",
+      "command": "drag-lint lint App.dpr --enable form-unit-not-marked,form-mark-without-form-file"
+    },
+    {
       "ask": "How do I silence one finding on a single line?",
       "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
     }
@@ -98,9 +102,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+    "build": "2.8.0",
+    "surfaceHash": "54f098bfecada44bec76aa63840bf96c5503cb6abb36b91da9208968f626bd39"
   }
 }

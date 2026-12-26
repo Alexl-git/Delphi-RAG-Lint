@@ -162,7 +162,9 @@ begin
     if ACtx.Wants(RULE_ANON) then ThrCheckAnonymousNotStarted(Scan, ACtx.Path, Found);
     if ACtx.Wants(RULE_SYNC) then ThrCheckSynchronizeInDestructor(Scan, ACtx.Path, Found);
     if ACtx.Wants(RULE_LOOP) then ThrCheckLoopWithoutTerminated(Scan, ACtx.Path, Found);
-    if ACtx.Wants(RULE_UAF) then ThrCheckUseAfterFreeOnTerminate(Scan, ACtx.Path, Found);
+    { 2.9 W43: a wait or a Free is freeonterminate-then-wait's; reported here only when that rule is not }
+    if ACtx.Wants(RULE_UAF) then ThrCheckUseAfterFreeOnTerminate(Scan, ACtx.Path,
+      ((ACtx.NarrowRule = '') and ACtx.Cfg.IsEnabled(RULE_FOT_HOST)) and ACtx.Wants(RULE_FOT_HOST), Found);
     if ACtx.Wants(RULE_TVAR) then ThrCheckThreadvarManaged(Scan, ACtx.Path, Found);
     if ACtx.Wants(RULE_QUEUE) then ThrCheckQueueNilInPackage(Scan, ACtx.Path, Found);
     if ACtx.Wants(RULE_FOT_HOST) then ThrCheckFreeAndNilOnFreeOnTerminate(Scan, ACtx.Path, RULE_FOT_HOST, Found);

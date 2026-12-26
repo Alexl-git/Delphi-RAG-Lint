@@ -1693,32 +1693,28 @@ Default: ON, warning. The code uses `System.Classes, System.SysUtils`.
 **Wrong**
 
 ```pascal
-procedure RunAndWait(AWork: TProc);
+function RunJob(AWork: TProc): TThreadID;
 var
   Job: TThread;
 begin
   Job := TThread.CreateAnonymousThread(AWork);
   Job.FreeOnTerminate := True;
   Job.Start;
-  Job.WaitFor;
+  Result := Job.ThreadID;
 end;
 ```
 
 **Right**
 
 ```pascal
-procedure RunAndWait(AWork: TProc);
+function RunJob(AWork: TProc): TThreadID;
 var
   Job: TThread;
 begin
   Job := TThread.CreateAnonymousThread(AWork);
-  Job.FreeOnTerminate := False;
-  try
-    Job.Start;
-    Job.WaitFor;
-  finally
-    Job.Free;
-  end;
+  Job.FreeOnTerminate := True;
+  Result := Job.ThreadID;
+  Job.Start;
 end;
 ```
 
