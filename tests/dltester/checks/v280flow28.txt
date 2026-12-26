@@ -5,6 +5,7 @@
 	.dead_off_by_default
 	.fire_Api
 	.fire_Callback
+	.fire_Chain
 	.fire_Deep
 	.fire_Field
 	.fire_Guarded
