@@ -19,7 +19,8 @@ interface
 
 uses
   System.SysUtils,
-  FireDAC.Comp.Client;
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.DfmRead;
 
 type
   /// <summary>A persistent field of the dataset a handler belongs to.</summary>
@@ -157,7 +158,16 @@ type
     KeepHandCode: Boolean;
     /// <summary>Region ids to write; nil = all.</summary>
     Regions: TArray<string>;
+    /// <summary>Dataset component -> owner of the dataset events it runs (DL_DATASET_EVENTS.OWNER_NAME), '' = none; nil = every
+    /// dataset runs its own (its table, or its dataset home).</summary>
+    DatasetOwner: TFunc<string, string>;
   end;
+
+/// <summary>The fields of a dataset for the events of a dataset without one table: a macro names the field of the dataset, not a
+/// column of a table (DRagLint.FieldRepo.DatasetEvents).</summary>
+/// <param name="pDataset">The dataset of the form that gets the code.</param>
+/// <returns>One entry per persistent field; Column is its FieldName in upper case.</returns>
+function NamedFieldsOf(const pDataset: TDfmrDataset): TArray<TFrhField>;
 
 const
   /// <summary>Region id of the MAXLEN constants.</summary>
@@ -435,9 +445,10 @@ uses
   DRagLint.LSP.SyntaxTree,
   DRagLint.FieldRepo.Kinds,  // dl:ok uses-global-census@5f7a -- REVIEWED 2026-11-24 INT-W2: FR_EVENT_COLUMNS is the one list of event columns
   DRagLint.FieldRepo.SchemaFacts,
-  DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.DfmReadPlan,
+  DRagLint.FieldRepo.DatasetEvents,
+  DRagLint.FieldRepo.GridViewEvents, // its reader of a parameter list
   DRagLint.FieldRepo.HandlersRegions;  // dl:ok uses-global-census@41ef -- REVIEWED 2026-11-24 INT-W2: DLFR_CRLF is the line end the region hash is made over
 
 const
@@ -473,6 +484,7 @@ const
   NOTHING_LEFT = 'the repository has nothing for this region any more; it was left (delete it by hand)';
   NOT_WANTED = 'this event does not belong here (or the repository has no code for it any more); the region was left';
   HAND_WRITTEN = 'the handler is written by hand: it is left as it is (repo gen-handlers adds the stored code to its end)';
+  DATASET_HAND_WRITTEN = 'the handler is written by hand and holds other code: it is left as it is';
   VOLATILE_SKIP = 'a volatile region holds this code: repo gen-calc writes it';
   HASHED_EDITED = ' (a hand-edited hashed region is not converted to volatile: put back what %s wrote, or delete ' +
     'the region, and run again)';
@@ -546,6 +558,8 @@ type
     procedure PlanCalc(const pDataset: TDfmrDataset; pFields: TArray<TFrhField>; const pBodies: TArray<TFrhBody>);
     procedure ReportLeftover(const pRegionId: string);
     procedure PlanEvent(const pFields: TArray<TFrhField>; const pField: TDfmrField; const pBody: TFrhBody);
+    procedure PlanDatasetEvent(const pDataset: TDfmrDataset; const pFields: TArray<TFrhField>; const pRow: TFrDatasetEvent);
+    function PlanDatasetEvents(const pDataset: TDfmrDataset; const pTable: string): Boolean;
     procedure PlanDataset(const pDataset: TDfmrDataset; const pTable, pUnresolved: string);
   public
     { pUnit '' = the .pas beside the DFM; pVolatile = repo gen-calc: the OnCalcFields regions only, volatile. }
@@ -769,7 +783,7 @@ begin
   pText := '';
   Result := EventRegionContent(pFields, pBody, VContent, pReason);
   if Result then
-    pText := if MatchText(pEvent, FIELD_EVENTS) then
+    pText := if MatchText(pEvent, FIELD_EVENTS) or (DatasetEventParams(pEvent) <> '') then
       RenderDlfrRegion(pComponent + '.' + pEvent, IndentLines(VContent, INDENT, pEol), INDENT, pEol)
       else RenderVolatileRegion(pComponent + '.' + pEvent, IndentLines(VContent, INDENT, pEol), INDENT, pEol);
 end;
@@ -1734,6 +1748,21 @@ end;
 
 { TFormPlan }
 
+function NamedFieldsOf(const pDataset: TDfmrDataset): TArray<TFrhField>;
+var
+  VField: TDfmrField;
+  VOut: TFrhField;
+begin
+  Result := nil;
+  for VField in pDataset.Fields do
+  begin
+    VOut := Default(TFrhField);
+    VOut.CompName := VField.CompName;
+    VOut.Column := UpperCase(Trim(VField.FieldName));
+    Result := Result + [VOut];
+  end;
+end;
+
 { A region the repository has no code for any more. }
 procedure TFormPlan.ReportLeftover(const pRegionId: string);
 begin
@@ -1896,6 +1925,65 @@ begin
   end;
 end;
 
+{ 2.9: the region of one dataset event. It is brought up to date, or put into an empty handler; the code a person wrote
+  stays alone, for a dataset event it is most often another code for the same table. }
+procedure TFormPlan.PlanDatasetEvent(const pDataset: TDfmrDataset; const pFields: TArray<TFrhField>; const pRow: TFrDatasetEvent);
+var
+  VEvent: TDfmrPair;
+  VJob: TFrhJob;
+  VHandler, VCode, VReason: string;
+begin
+  VHandler := '';
+  for VEvent in pDataset.Events do
+    if SameText(VEvent.Name, pRow.Event) then
+      VHandler := VEvent.Value;
+  VJob := Default(TFrhJob);
+  VJob.RegionId := pDataset.Name + '.' + pRow.Event;
+  VJob.Method := FForm.FormClass + '.' + VHandler;
+  VJob.StdParams := EventParamNames(DatasetEventParams(pRow.Event));
+  VJob.Components := ComponentsOf(pFields);
+  if VHandler = '' then
+    Report(VJob.RegionId, pDataset.Name, fhsSkipped, 'the DFM assigns no ' + pRow.Event + ' handler: assign one and run again')
+  else if Shared(VJob.RegionId, VHandler) then
+    Exit
+  else if ExpandBody(pFields, pRow.Code, VCode, VReason) and HandlerHoldsCode(FPlan.OldText, FPlan.FileName, VJob, VCode) then
+    Run(VJob, [pDataset.Name + SAME_BY_HAND])
+  else if IsHandWritten(FPlan.NewText, FPlan.FileName, VJob) then
+    Report(VJob.RegionId, VJob.Method, if FOptions.KeepHandCode then fhsRefused else fhsSkipped, DATASET_HAND_WRITTEN)
+  else if not EventRegionContent(pFields, pRow.Code, VJob.Content, VReason) then
+    Report(VJob.RegionId, VJob.Method, fhsRefused, VReason)
+  else
+    Run(VJob, nil);
+end;
+
+{ The regions of the events of a dataset; pTable '' = it has no single table. True = the whole OnCalcFields handler is one of
+  them: the code of the calculated fields is part of it. }
+function TFormPlan.PlanDatasetEvents(const pDataset: TDfmrDataset; const pTable: string): Boolean;
+var
+  VOwner: string;
+  VFields: TArray<TFrhField>;
+  VRow: TFrDatasetEvent;
+  VEvent: TDfmrPair;
+  VPlanned: TArray<string>;
+begin
+  VOwner := if Assigned(FOptions.DatasetOwner) then FOptions.DatasetOwner(pDataset.Name)
+    else if pTable <> '' then pTable
+    else DatasetHomeName(FForm.FormName, pDataset.Name);
+  VFields := if SameText(VOwner, pTable) and not IsDatasetHome(pTable) then FieldsOf(pDataset, pTable) else NamedFieldsOf(pDataset);
+  VPlanned := nil;
+  if VOwner <> '' then
+    for VRow in LoadDatasetEvents(FRepo, VOwner) do
+      if not Assigned(FOptions.Wanted) or FOptions.Wanted(VRow.Owner, '', VRow.Event) then
+      begin
+        PlanDatasetEvent(pDataset, VFields, VRow);
+        VPlanned := VPlanned + [VRow.Event];
+      end;
+  for VEvent in pDataset.Events do
+    if (VEvent.Name <> EVENT_CALC) and not MatchText(VEvent.Name, VPlanned) then
+      ReportLeftover(pDataset.Name + '.' + VEvent.Name);
+  Result := MatchText(EVENT_CALC, VPlanned);
+end;
+
 procedure TFormPlan.PlanDataset(const pDataset: TDfmrDataset; const pTable, pUnresolved: string);
 var
   VFields: TArray<TFrhField>;
@@ -1903,7 +1991,9 @@ var
   VBody: TFrhBody;
   VEvent: string;
   VI: Integer;
+  VHasWholeCalc: Boolean;
 begin
+  VHasWholeCalc := not FVolatile and PlanDatasetEvents(pDataset, pTable);
   if pTable = '' then
   begin
     Report(pDataset.Name, pDataset.Name, fhsSkipped, 'no table: ' + pUnresolved);
@@ -1914,7 +2004,8 @@ begin
   for VBody in RepositoryBodies(FRepo, pTable) do
     if not Assigned(FOptions.Wanted) or FOptions.Wanted(pTable, VBody.Field, VBody.Event) then
       VBodies := VBodies + [VBody];
-  PlanCalc(pDataset, Copy(VFields), VBodies);
+  if not VHasWholeCalc then
+    PlanCalc(pDataset, Copy(VFields), VBodies);
   if FVolatile then
     Exit;
   for VI := 0 to High(VFields) do

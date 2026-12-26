@@ -10,7 +10,8 @@ drag-lint repo event-side --list --repo App.dlrepo
 DEMO_ORDER.QTY.OnGetText = client (derived: display, grid and editor events run in the client)
 DEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides); warning: the code uses ShowMessage
 DEMO_ORDER.TOTAL.OnCalcFields = both (derived: events that calculate or check run on both sides)
-3 events: 1 client, 0 server, 2 both (0 set by hand); 1 with a warning
+DEMO_ORDER.BeforePost = both (derived: dataset events run on both sides); fields: QTY, CODE
+4 events: 1 client, 0 server, 3 both (0 set by hand); 1 with a warning
 ```
 
 `--table <T>` keeps one table, `--json` prints one document with `events` and `counts`.
@@ -20,7 +21,9 @@ DEMO_ORDER.TOTAL.OnCalcFields = both (derived: events that calculate or check ru
 1. Events of a field that calculate or check run on both sides: `OnValidate`, `OnChange` and a calculation body (listed as
    `OnCalcFields`).
 2. Dataset events run on both sides, they can hold rules: `Before...` and `After...` of open, close, insert, edit, post, cancel,
-   delete, scroll and refresh, `OnNewRecord`, `OnFilterRecord`, `OnUpdateRecord`.
+   delete, scroll and refresh, `OnNewRecord`, `OnFilterRecord`, `OnUpdateRecord`. Such an event belongs to the table: the name
+   has no field (`DEMO_ORDER.BeforePost`), and the line lists the fields the code touches. For a dataset without one table it is
+   `@OrderForm.Query1.BeforePost`, with the reason. The error events (`OnPostError`, ...) run in the client.
 3. Display events (`OnGetText`, `OnSetText`) and every grid, layout and editor event run in the client.
 4. An event the rule does not know runs in the client.
 
@@ -68,7 +71,8 @@ drag-lint repo event-side --set DEMO_ORDER.QTY.OnValidate=derived --repo App.dlr
 
 `--set` writes at once and can be given more than once; either all of them are written or none. A side set by hand is shown
 as `(set)` and the rule never overwrites it, also when the fields are read or generated again. `derived` goes back to the rule. In the name, the last two parts are the field and
-the event, so a dataset home works too: `@frmDemo.memOrder.QTY.OnValidate`. For an event of a grid view give form, view and
+the event, so a dataset home works too: `@frmDemo.memOrder.QTY.OnValidate`. For an event of the
+dataset give table and event: `DEMO_ORDER.BeforePost=client`. For an event of a grid view give form, view and
 event. When the same event of a field is stored for several layouts, all of them are set.
 
 ## The stored rows

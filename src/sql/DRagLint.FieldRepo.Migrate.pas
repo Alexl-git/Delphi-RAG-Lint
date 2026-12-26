@@ -6,6 +6,7 @@ unit DRagLint.FieldRepo.Migrate;
   GRIDCOL2 and 2026-11-27-derived-field-lineage-design.md section 3).
   1.71 -- lane LOOKUPCACHE: schema 12 makes one column longer: its table is copied into a new one of the same name.
   2.9 -- lane FEV29-A: schema 13 adds DL_EVENT_SIDES; its rows are derived from the stored events.
+  2.9 -- lane FEV29-C: schema 14 adds DL_DATASET_EVENTS, empty: `repo read-dfm` fills it.
   No table, column or value is dropped or renamed; event code of layout type Field moves into the event columns. }
 
 interface

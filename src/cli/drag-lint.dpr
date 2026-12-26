@@ -662,6 +662,7 @@ uses
   DRagLint.FieldRepo.DatasetHome in '..\sql\DRagLint.FieldRepo.DatasetHome.pas',
   DRagLint.FieldRepo.CacheOrigin in '..\sql\DRagLint.FieldRepo.CacheOrigin.pas',
   DRagLint.FieldRepo.CacheOriginTrace in '..\sql\DRagLint.FieldRepo.CacheOriginTrace.pas',
+  DRagLint.FieldRepo.DatasetEvents in '..\sql\DRagLint.FieldRepo.DatasetEvents.pas',
   DRagLint.FieldRepo.EventSide in '..\sql\DRagLint.FieldRepo.EventSide.pas',
   DRagLint.FieldRepo.EventUiUse in '..\sql\DRagLint.FieldRepo.EventUiUse.pas',
   DRagLint.FieldRepo.EventSync in '..\sql\DRagLint.FieldRepo.EventSync.pas',

@@ -155,11 +155,13 @@ end;
 function EventSideLine(const pEvent: TFrEventSide): string;
 begin
   Result := pEvent.Path;
-  if not SameText(pEvent.Scope, REPO_LAYOUT_FIELD) then
+  if not SameText(pEvent.Scope, REPO_LAYOUT_FIELD) and not pEvent.IsOfDataset then
     Result := Result + ' [' + pEvent.Scope + ']';
   Result := Result + ' = ' + pEvent.Side + ' (' + pEvent.Source +
     (if pEvent.Reason = '' then '' else ': ' + pEvent.Reason) + ')' +
-    (if pEvent.Warning = '' then '' else '; warning: ' + pEvent.Warning);
+    (if pEvent.Warning = '' then '' else '; warning: ' + pEvent.Warning) +
+    (if pEvent.Fields = '' then '' else '; fields: ' + pEvent.Fields) +
+    (if pEvent.Note = '' then '' else '; no single table: ' + pEvent.Note);
 end;
 
 function CountsJson(const pCounts: TFrEventSideCounts): TJSONObject;
@@ -259,9 +261,9 @@ function UsageProblem(const pAssignments: TArray<string>): string;
 begin
   Result := '';
   if Ord(CommandLineFlag('--list')) + Ord(CommandLineFlag('--set')) + Ord(CommandLineFlag('--derive')) <> 1 then
-    Result := 'give one of --list, --set TABLE.FIELD.Event=client|server|both|derived, --derive [--apply]'
+    Result := 'give one of --list, --set TABLE.FIELD.Event=client|server|both|derived (TABLE.Event for a dataset), --derive [--apply]'
   else if CommandLineFlag('--set') and (pAssignments = nil) then
-    Result := '--set needs TABLE.FIELD.Event=client|server|both|derived'
+    Result := '--set needs TABLE.FIELD.Event=client|server|both|derived (TABLE.Event for a dataset)'
   else if (FirstValue('--dfm') <> '') and not CommandLineFlag('--list') then
     Result := '--dfm goes with --list'
   else if (FirstValue('--dfm') <> '') and not TFile.Exists(FirstValue('--dfm')) then

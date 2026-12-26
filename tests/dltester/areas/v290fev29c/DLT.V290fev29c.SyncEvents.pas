@@ -34,6 +34,12 @@ type
     procedure MakeProject(const pName: string; const pUnits: array of string);
     procedure ServerUnit(const pName, pBody: string);
     procedure Build(const pCompiler: string);
+    procedure AddEvent(const pForm, pDataset, pEvent, pParams, pCode: string);
+    procedure AddThreeEvents;
+    function ApplyAll(const pArgs: TArray<string>): string;
+    function BothArgs: TArray<string>;
+    function Scalar(const pRepo, pSql: string): string;
+    procedure ReadForm;
   public
     /// <summary>The sample forms and an empty repository.</summary>
     [Setup] procedure Setup;
@@ -142,6 +148,47 @@ type
     [Test] procedure W1_WriteDfmOffersCalc;
     /// <summary>W2: write-dfm still refuses a binary DFM.</summary>
     [Test] procedure W2_WriteDfmRefusesBinary;
+    /// <summary>H1: a read keeps the events of the dataset for its table, with code, touched fields and side; the reports show
+    /// them; a second read finds nothing.</summary>
+    [Test] procedure H1_ReadAndReport;
+    /// <summary>H2: the sync offers them, never checked; a plain --apply writes none.</summary>
+    [Test] procedure H2_OfferedUnchecked;
+    /// <summary>H3: chosen, they are written, compile, load and are assigned.</summary>
+    [Test]
+    [TestCase('win32 text', 'dcc32.exe,text')]
+    [TestCase('win64 text', 'dcc64.exe,text')]
+    [TestCase('win32 binary', 'dcc32.exe,binary')]
+    [TestCase('win64 binary', 'dcc64.exe,binary')]
+    procedure H3_CompilesAndLoads(const pCompiler, pFormat: string);
+    /// <summary>H4: a handler a person wrote stays, also when every row is chosen that can be.</summary>
+    [Test] procedure H4_HandWritten;
+    /// <summary>H5: changed code: the region in a target is an unchecked row; chosen, it is replaced.</summary>
+    [Test] procedure H5_ChangedCode;
+    /// <summary>H6: a dataset event given to the client stays out of the server module.</summary>
+    [Test] procedure H6_SideSet;
+    /// <summary>H7: a dataset without a table: kept with the reason; only the dataset of the same name and fields gets it.</summary>
+    [Test] procedure H7_NoTable;
+    /// <summary>H8: a query over two tables: kept with the reason; only the one dataset that reads the same tables gets it.</summary>
+    [Test]
+    [TestCase('one', '1')]
+    [TestCase('two', '2')]
+    procedure H8_Join(pCount: Integer);
+    /// <summary>H9: two datasets on one table with different code: both offered, none checked, no target gets either;
+    /// once one is chosen for the repository, the targets are offered that one.</summary>
+    [Test] procedure H9_TwoCodes;
+    /// <summary>H10: a field the code names by text and that has no component stays by name, on the DataSet parameter.</summary>
+    [Test] procedure H10_FieldByName;
+    /// <summary>H11: a schema 13 repository: the dry run writes nothing, the migration keeps the rows, then the events are read;
+    /// before it the read says what is missing.</summary>
+    [Test] procedure H11_Migration;
+    /// <summary>H12: the text backup holds the rows and restores them.</summary>
+    [Test] procedure H12_Backup;
+    /// <summary>H13: an OnCalcFields handler that cannot be cut into its fields is kept whole and written whole.</summary>
+    [Test] procedure H13_WholeCalcHandler;
+    /// <summary>H14: an inherited dataset gets no handler: its ancestor may have one.</summary>
+    [Test] procedure H14_InheritedDataset;
+    /// <summary>H15: repo gen-handlers and repo write-dfm never add dataset code to a form by themselves.</summary>
+    [Test] procedure H15_OtherWriters;
   end;
 
 implementation
@@ -152,6 +199,8 @@ uses
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.Schema,
   DLT.Process,
   DLT.WorkDir;
 
@@ -226,6 +275,10 @@ const
   PROJECT = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>%s.dpr</MainSource>' +
     '</PropertyGroup><ItemGroup><DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile>%s</ItemGroup></Project>';
   VALIDATE_EVENT = 'DEMO_ORDER.QTY.OnValidate';
+  DATASET_PARAM = 'DataSet: TDataSet';
+  POST_CODE = 'if Query1QTY.AsInteger > 100 then'#13#10'    raise Exception.Create(''EVMARK_POST'');';
+  SQL_LINES = '    SQL.Strings = ('#13#10'      ''SELECT ID, QTY, CODE FROM DEMO_ORDER'')'#13#10;
+  SQL_FIELD_ROWS = 'SELECT GROUP_CONCAT("TABLE_NAME" || "FIELD_NAME" || COALESCE("ONVALIDATE_BODY", ''''), ''|'') FROM "DL_FIELDS_INFO"';
 
 { ---- helpers ---- }
 
@@ -941,6 +994,349 @@ begin
   VRun := Repo(['write-dfm', '--dfm', 'ServerDm.dfm', '--direction', 'repo-to-dfm']);
   Assert.AreEqual<Integer>(1, VRun.ExitCode, VRun.Both);
   Assert.Contains(VRun.StdErr, 'binary');
+end;
+
+{ ---- H: events of the dataset itself ---- }
+
+{ An event of a dataset of a form: the assignment, the declaration and the handler. }
+procedure TDLV290Fev29cTest.AddEvent(const pForm, pDataset, pEvent, pParams, pCode: string);
+var
+  VHead, VName, VObject: string;
+begin
+  VName := pDataset + (if pEvent.StartsWith('On') then pEvent.Substring(2) else pEvent);
+  VHead := VName + '(' + pParams + ');'#13#10;
+  VObject := '  object ' + pDataset + ': TFDQuery'#13#10;
+  Change(pForm + '.dfm', VObject, VObject + '    ' + pEvent + ' = ' + VName + #13#10);
+  Change(pForm + '.pas', '  end;'#13#10#13#10'implementation', '    procedure ' + VHead + '  end;'#13#10#13#10'implementation');
+  Change(pForm + '.pas', #13#10'end.'#13#10, #13#10'procedure T' + pForm + '.' + VHead + 'begin'#13#10'  ' + pCode + #13#10'end;'#13#10#13#10'end.'#13#10);
+end;
+
+procedure TDLV290Fev29cTest.AddThreeEvents;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  AddEvent('ClientForm', 'Query1', 'OnNewRecord', DATASET_PARAM, 'Query1CODE.AsString := ''EVMARK_NEW'';');
+  AddEvent('ClientForm', 'Query1', 'OnFilterRecord', DATASET_PARAM + '; var Accept: Boolean', 'Accept := Query1QTY.AsInteger > 0; // EVMARK_FILTER');
+end;
+
+{ Applies every row of a plan that is not blocked. }
+function TDLV290Fev29cTest.ApplyAll(const pArgs: TArray<string>): string;
+var
+  VMatch: TMatch;
+  VLines: TArray<string>;
+  VOut: string;
+begin
+  VOut := SyncOk(pArgs);
+  VLines := [TRegEx.Match(VOut, '(?m)^# plan \w+').Value];
+  for VMatch in TRegEx.Matches(VOut, '(?m)^\[(\d+)\] .*\r\n(?!.*BLOCKED)') do
+    VLines := VLines + [VMatch.Groups[1].Value];
+  Put('ids.txt', string.Join(#13#10, VLines));
+  Result := SyncOk(pArgs + ['--select', 'ids.txt']);
+end;
+
+function TDLV290Fev29cTest.BothArgs: TArray<string>;
+begin
+  Result := ['--from', 'ClientForm.dfm', '--to', 'SecondForm.dfm', '--to-server', 'ServerDm.dfm'];
+end;
+
+function TDLV290Fev29cTest.Scalar(const pRepo, pSql: string): string;
+var
+  VConn: TFDConnection;
+begin
+  VConn := OpenRepository(PathOf(pRepo), True);
+  try
+    Result := string(VConn.ExecSQLScalar(pSql));
+  finally
+    VConn.Free;
+  end;
+end;
+
+procedure TDLV290Fev29cTest.ReadForm;
+var
+  VRun: TDLRunResult;
+begin
+  VRun := Repo(['read-dfm', '--dfm', 'ClientForm.dfm', '--direction', 'dfm-to-repo', '--apply']);
+  Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
+end;
+
+procedure TDLV290Fev29cTest.H1_ReadAndReport;
+var
+  VOut: string;
+  VRow: TJSONValue;
+  VRoot: TJSONValue;
+begin
+  AddThreeEvents;
+  ReadForm;
+  Assert.AreEqual('if {{QTY}} > 100 then'#13#10'  raise Exception.Create(''EVMARK_POST'');',
+    Scalar('demo.dlrepo', 'SELECT "EVENT_CODE" FROM "DL_DATASET_EVENTS" WHERE "OWNER_NAME" = ''DEMO_ORDER'' AND "EVENT_NAME" = ''BeforePost''')
+      .Replace('{{QTY}}.AsInteger', '{{QTY}}'));
+  VOut := Repo(['event-side', '--list']).StdOut;
+  Assert.Contains(VOut, 'DEMO_ORDER.BeforePost = both (derived: dataset events run on both sides); fields: QTY'#13#10);
+  Assert.Contains(VOut, 'DEMO_ORDER.OnNewRecord = both (derived: dataset events run on both sides); fields: CODE'#13#10);
+  Assert.Contains(VOut, 'DEMO_ORDER.OnFilterRecord = ');
+  VOut := Repo(['describe', '--table', 'DEMO_ORDER']).StdOut;
+  Assert.Contains(VOut, 'EVENT BeforePost side=both');
+  Assert.Contains(VOut, 'fields="QTY"');
+  VRoot := TJSONObject.ParseJSONValue(Repo(['event-side', '--list', '--json']).StdOut);
+  try
+    Assert.IsNotNull(VRoot);
+    VOut := '';
+    for VRow in VRoot.GetValue<TJSONArray>('events') do
+      if VRow.GetValue<string>('event') = 'BeforePost' then
+        VOut := VRow.GetValue<string>('scope') + '|' + VRow.GetValue<string>('table') + '|' + VRow.GetValue<string>('field') + '|' +
+          VRow.GetValue<string>('fields');
+    Assert.AreEqual('Dataset|DEMO_ORDER||QTY', VOut);
+  finally
+    VRoot.Free;
+  end;
+  Assert.Contains(Repo(['read-dfm', '--dfm', 'ClientForm.dfm', '--direction', 'dfm-to-repo']).StdOut, ' 0 changes');
+end;
+
+procedure TDLV290Fev29cTest.H2_OfferedUnchecked;
+var
+  VOut: string;
+begin
+  AddThreeEvents;
+  VOut := SyncBoth([]);
+  Assert.Contains(VOut, ' 18 changes, 0 blocked, 6 unchecked');
+  Assert.Contains(SyncBoth(['--apply']), 'applied: 12 changes');
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_POST', Text('SecondForm.pas') + Text('ServerDm.pas')));
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_NEW', Text('SecondForm.pas') + Text('ServerDm.pas')));
+  Assert.Contains(SyncBoth([]), ' 6 changes, 0 blocked, 6 unchecked');
+end;
+
+procedure TDLV290Fev29cTest.H3_CompilesAndLoads(const pCompiler, pFormat: string);
+const
+  CHECK = '  Writeln(''dataset '', Assigned(VForm.Query1.BeforePost), Assigned(VForm.Query1.OnNewRecord), Assigned(VForm.Query1.OnFilterRecord), ' +
+    'Assigned(VDm.Query1.BeforePost), Assigned(VDm.Query1.OnNewRecord), Assigned(VDm.Query1.OnFilterRecord));'#13#10;
+var
+  VRun: TDLProcResult;
+  VFile: string;
+begin
+  AddThreeEvents;
+  Put('Sample.dpr', SAMPLE_DPR.Replace('  VDm.Free;', CHECK + '  VDm.Free;'));
+  if pFormat = 'binary' then
+    for VFile in ['ClientForm.dfm', 'SecondForm.dfm', 'ServerDm.dfm'] do
+      ToBinary(VFile);
+  Assert.Contains(ApplyAll(BothArgs), 'applied: 18 changes');
+  for VFile in ['SecondForm.pas', 'ServerDm.pas'] do
+  begin
+    Assert.AreEqual<Integer>(1, CountOf('EVMARK_POST', Text(VFile)), VFile);
+    Assert.AreEqual<Integer>(1, CountOf('EVMARK_NEW', Text(VFile)), VFile);
+    Assert.AreEqual<Integer>(1, CountOf('EVMARK_FILTER', Text(VFile)), VFile);
+  end;
+  Build(pCompiler);
+  VRun := TDLProcess.Run(PathOf('Sample.exe'), [], FDir);
+  Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.StdOut + VRun.StdErr);
+  Assert.Contains(VRun.StdOut, 'dataset TRUETRUETRUETRUETRUETRUE');
+  Assert.Contains(SyncBoth([]), ' 0 changes, 0 blocked, 0 unchecked');
+end;
+
+procedure TDLV290Fev29cTest.H4_HandWritten;
+const
+  HAND = 'procedure TSecondForm.Query1BeforePost(DataSet: TDataSet);'#13#10'begin'#13#10'  Tag := 1; // mine'#13#10'end;'#13#10;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  AddEvent('SecondForm', 'Query1', 'BeforePost', DATASET_PARAM, 'Tag := 1; // mine');
+  Assert.Contains(SyncBoth([]), 'BLOCKED: the handler is written by hand');
+  ApplyAll(BothArgs);
+  Assert.Contains(Text('SecondForm.pas'), HAND);
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_POST', Text('SecondForm.pas')));
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_POST', Text('ServerDm.pas')));
+end;
+
+procedure TDLV290Fev29cTest.H5_ChangedCode;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  ApplyAll(BothArgs);
+  Change('ClientForm.pas', 'AsInteger > 100', 'AsInteger > 200');
+  Assert.Contains(SyncBoth([]), ' 3 changes, 0 blocked, 2 unchecked');
+  ApplyAll(BothArgs);
+  Assert.AreEqual<Integer>(1, CountOf('AsInteger > 200', Text('SecondForm.pas')));
+  Assert.AreEqual<Integer>(1, CountOf('AsInteger > 200', Text('ServerDm.pas')));
+  Assert.AreEqual<Integer>(0, CountOf('AsInteger > 100', Text('SecondForm.pas') + Text('ServerDm.pas')));
+  Assert.Contains(SyncBoth([]), ' 0 changes, 0 blocked, 0 unchecked');
+end;
+
+procedure TDLV290Fev29cTest.H6_SideSet;
+var
+  VRun: TDLRunResult;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  ReadForm;
+  VRun := Repo(['event-side', '--set', 'DEMO_ORDER.BeforePost=client']);
+  Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
+  Assert.Contains(Repo(['event-side', '--list']).StdOut, 'DEMO_ORDER.BeforePost = client (set)');
+  ApplyAll(BothArgs);
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_POST', Text('SecondForm.pas')));
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_POST', Text('ServerDm.pas')));
+end;
+
+procedure TDLV290Fev29cTest.H7_NoTable;
+var
+  VOut: string;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  Change('ClientForm.dfm', SQL_LINES, '');
+  Change('SecondForm.dfm', SQL_LINES, '');
+  VOut := ApplyAll(BothArgs);
+  Assert.Contains(VOut, 'ServerDm.dfm: the events of @ClientForm.Query1 stay in the repository (');
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_POST', Text('SecondForm.pas')), VOut);
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_POST', Text('ServerDm.pas')), VOut);
+  Assert.Contains(Text('SecondForm.pas'), 'if Query1QTY.AsInteger > 100 then');
+  Assert.AreEqual('no TableName and no SQL in the DFM', Scalar('demo.dlrepo', 'SELECT "NOTE" FROM "DL_DATASET_EVENTS"'));
+  Assert.Contains(Repo(['event-side', '--list']).StdOut, '@ClientForm.Query1.BeforePost = both (derived: dataset events run on both sides); fields: QTY; no single table: ');
+  Assert.Contains(SyncBoth([]), ' 0 changes, 0 blocked, 0 unchecked');
+end;
+
+procedure TDLV290Fev29cTest.H8_Join(pCount: Integer);
+const
+  JOIN_SQL = '''SELECT O.ID, O.QTY, S.CODE FROM DEMO_ORDER O, DEMO_STOCK S WHERE S.ID = O.ID''';
+  TWIN = '  object Query2: TFDQuery'#13#10'    SQL.Strings = ('#13#10'      ' + JOIN_SQL + ')'#13#10'  end'#13#10;
+var
+  VOut: string;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  Change('ClientForm.dfm', '''SELECT ID, QTY, CODE FROM DEMO_ORDER''', JOIN_SQL);
+  Change('SecondForm.dfm', '''SELECT ID, QTY, CODE FROM DEMO_ORDER''', JOIN_SQL);
+  if pCount > 1 then
+    Change('SecondForm.dfm', '  object Query1: TFDQuery'#13#10, TWIN + '  object Query1: TFDQuery'#13#10);
+  VOut := ApplyAll(BothArgs);
+  Assert.Contains(VOut, 'ServerDm.dfm: the events of @ClientForm.Query1 stay in the repository (the SQL reads 2 tables');
+  Assert.AreEqual<Integer>(if pCount = 1 then 1 else 0, CountOf('EVMARK_POST', Text('SecondForm.pas')), VOut);
+  Assert.AreEqual<Integer>(if pCount = 1 then 0 else 1, CountOf('it is not clear which dataset is meant', VOut), VOut);
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_POST', Text('ServerDm.pas')), VOut);
+end;
+
+procedure TDLV290Fev29cTest.H9_TwoCodes;
+const
+  TWIN = '  object Query2: TFDQuery'#13#10'    SQL.Strings = ('#13#10'      ''SELECT ID, QTY, CODE FROM DEMO_ORDER'')'#13#10 +
+    '    object Query2QTY: TIntegerField'#13#10'      FieldName = ''QTY'''#13#10'    end'#13#10'  end'#13#10;
+var
+  VOut: string;
+  VMatch: TMatch;
+begin
+  Change('ClientForm.dfm', '  object Query1: TFDQuery'#13#10, TWIN + '  object Query1: TFDQuery'#13#10);
+  Change('ClientForm.pas', '    Query1: TFDQuery;'#13#10, '    Query1: TFDQuery;'#13#10'    Query2: TFDQuery;'#13#10'    Query2QTY: TIntegerField;'#13#10);
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  AddEvent('ClientForm', 'Query2', 'BeforePost', DATASET_PARAM, 'Query2QTY.AsInteger := 1; // EVMARK_POST');
+  VOut := SyncBoth(['--apply']);
+  Assert.Contains(VOut, 'other code for DEMO_ORDER.BeforePost than ClientForm.dfm Query');
+  Assert.Contains(VOut, ' 11 changes, 0 blocked, 2 unchecked');
+  Assert.AreEqual('0', Scalar('demo.dlrepo', 'SELECT COUNT(*) FROM "DL_DATASET_EVENTS"'));
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_POST', Text('SecondForm.pas') + Text('ServerDm.pas')));
+  VMatch := TRegEx.Match(SyncBoth([]), '(?m)^\[(\d+)\] insert DL_DATASET_EVENTS DEMO_ORDER\|BeforePost: .*> 100');
+  Assert.IsTrue(VMatch.Success, 'one row per code');
+  WriteSelection(SyncBoth([]), [VMatch.Groups[1].Value.ToInteger]);
+  SyncBoth(['--select', 'ids.txt']);
+  Assert.Contains(SyncBoth([]), ' 2 changes, 0 blocked, 2 unchecked');
+  ApplyAll(BothArgs);
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_POST', Text('SecondForm.pas')), 'the chosen code');
+  Assert.AreEqual<Integer>(1, CountOf('> 100', Text('SecondForm.pas')));
+end;
+
+procedure TDLV290Fev29cTest.H10_FieldByName;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, 'if Query1.FieldByName(''REMARK'').AsString = ''EVMARK_POST'' then'#13#10 +
+    '    Query1.FieldByName(''QTY'').AsInteger := 1;');
+  ApplyAll(BothArgs);
+  Assert.AreEqual('QTY, REMARK', Scalar('demo.dlrepo', 'SELECT "FIELD_NAMES" FROM "DL_DATASET_EVENTS"'));
+  Assert.Contains(Text('SecondForm.pas'), 'if DataSet.FieldByName(''REMARK'').AsString = ''EVMARK_POST'' then');
+  Assert.Contains(Text('SecondForm.pas'), 'Query1QTY.AsInteger := 1;');
+end;
+
+procedure TDLV290Fev29cTest.H11_Migration;
+var
+  VRun: TDLRunResult;
+  VArgs: TArray<string>;
+  VOld: TBytes;
+  VFields: string;
+begin
+  AddThreeEvents;
+  TFile.Delete(PathOf('demo.dlrepo'));
+  CreateRepository(PathOf('demo.dlrepo'), REPO_SCHEMA_VERSION_DATASET_EVENTS - 1);
+  VArgs := ['read-dfm', '--dfm', 'ClientForm.dfm', '--direction', 'dfm-to-repo', '--apply'];
+  VRun := Repo(VArgs);
+  Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
+  Assert.Contains(VRun.Both, 'the repository is schema 13: the events of 1 datasets (BeforePost, ...) are not read (run repo migrate --apply)');
+  VFields := Scalar('demo.dlrepo', SQL_FIELD_ROWS);
+  VOld := TFile.ReadAllBytes(PathOf('demo.dlrepo'));
+  Assert.Contains(Repo(['migrate']).StdOut, 'v13 -> v14: create DL_DATASET_EVENTS, ');
+  Assert.AreEqual(TEncoding.ANSI.GetString(VOld), TEncoding.ANSI.GetString(TFile.ReadAllBytes(PathOf('demo.dlrepo'))), 'the dry run');
+  VRun := Repo(['migrate', '--apply']);
+  Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
+  Assert.AreEqual('14', Scalar('demo.dlrepo', 'PRAGMA user_version'));
+  Assert.AreEqual(VFields, Scalar('demo.dlrepo', SQL_FIELD_ROWS));
+  Assert.Contains(VFields, 'EVMARK_VALIDATE');
+  Assert.AreEqual<Integer>(0, Repo(['check']).ExitCode);
+  Assert.AreEqual<Integer>(0, Repo(VArgs).ExitCode);
+  Assert.AreEqual('3', Scalar('demo.dlrepo', 'SELECT COUNT(*) FROM "DL_DATASET_EVENTS"'));
+end;
+
+procedure TDLV290Fev29cTest.H12_Backup;
+const
+  ROWS = 'SELECT GROUP_CONCAT("OWNER_NAME" || "EVENT_NAME" || "EVENT_CODE" || "FIELD_NAMES", ''|'') FROM "DL_DATASET_EVENTS"';
+var
+  VRun: TDLRunResult;
+begin
+  AddThreeEvents;
+  ReadForm;
+  VRun := Repo(['backup', '--output', PathOf('b.txt')]);
+  Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
+  CreateRepository(PathOf('new.dlrepo'));
+  VRun := Engine(['repo', 'restore', '--repo', PathOf('new.dlrepo'), '--in', PathOf('b.txt'), '--replace']);
+  Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
+  Assert.Contains(Scalar('new.dlrepo', ROWS), 'EVMARK_POST');
+  Assert.AreEqual(Scalar('demo.dlrepo', ROWS), Scalar('new.dlrepo', ROWS));
+end;
+
+procedure TDLV290Fev29cTest.H13_WholeCalcHandler;
+const
+  SECOND_CALC = '    object Query1NEXTQTY: TIntegerField'#13#10'      FieldKind = fkCalculated'#13#10'      FieldName = ''NEXTQTY'''#13#10 +
+    '      Calculated = True'#13#10'    end'#13#10;
+  FIRST_CALC = '    object Query1DOUBLEQTY: TIntegerField'#13#10;
+  FIRST_DECL = '    Query1DOUBLEQTY: TIntegerField;'#13#10;
+var
+  VOut, VForm: string;
+begin
+  for VForm in ['ClientForm', 'SecondForm', 'ServerDm'] do
+  begin
+    Change(VForm + '.dfm', FIRST_CALC, SECOND_CALC + FIRST_CALC);
+    Change(VForm + '.pas', FIRST_DECL, FIRST_DECL + '    Query1NEXTQTY: TIntegerField;'#13#10);
+  end;
+  Change('ClientForm.pas', '  Query1DOUBLEQTY.AsInteger := Query1QTY.AsInteger * 2;', '  if Query1QTY.IsNull then'#13#10'  begin'#13#10'    Query1NEXTQTY.AsInteger := 0;'#13#10'    Exit;'#13#10'  end;'#13#10 +
+    '  Query1NEXTQTY.AsInteger := Query1QTY.AsInteger + 1;'#13#10'  Query1DOUBLEQTY.AsInteger := Query1QTY.AsInteger * 2;');
+  ApplyAll(BothArgs);
+  Assert.AreEqual('QTY, NEXTQTY, DOUBLEQTY', Scalar('demo.dlrepo', 'SELECT "FIELD_NAMES" FROM "DL_DATASET_EVENTS" WHERE "EVENT_NAME" = ''OnCalcFields'''));
+  VOut := Text('SecondForm.pas');
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_CALC', VOut));
+  Assert.AreEqual<Integer>(1, CountOf('Query1QTY.IsNull', VOut));
+  Assert.AreEqual<Integer>(1, CountOf('EVMARK_CALC', Text('ServerDm.pas')));
+  Assert.Contains(Text('SecondForm.dfm'), 'OnCalcFields = Query1CalcFields');
+  VOut := SyncBoth([]);
+  Assert.Contains(VOut, ' 0 unchecked');
+  Assert.AreEqual<Integer>(0, CountOf('SecondForm.dfm Query1', VOut), VOut);
+end;
+
+procedure TDLV290Fev29cTest.H14_InheritedDataset;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  Change('SecondForm.dfm', '  object Query1: TFDQuery', '  inherited Query1: TFDQuery');
+  Assert.Contains(SyncBoth([]), 'BLOCKED: the dataset is inherited: its ancestor may assign BeforePost');
+  ApplyAll(BothArgs);
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_POST', Text('SecondForm.pas')));
+end;
+
+procedure TDLV290Fev29cTest.H15_OtherWriters;
+var
+  VOld: string;
+begin
+  AddEvent('ClientForm', 'Query1', 'BeforePost', DATASET_PARAM, POST_CODE);
+  AddEvent('SecondForm', 'Query1', 'BeforePost', DATASET_PARAM, 'Tag := 1; // mine');
+  ReadForm;
+  VOld := Text('SecondForm.pas');
+  Assert.AreEqual<Integer>(0, Repo(['gen-handlers', '--dfm', 'SecondForm.dfm', '--apply']).ExitCode);
+  Assert.AreEqual(VOld, Text('SecondForm.pas'));
+  Assert.AreEqual<Integer>(0, CountOf('BeforePost', Repo(['write-dfm', '--dfm', 'ServerDm.dfm', '--direction', 'repo-to-dfm']).StdOut));
 end;
 
 initialization

@@ -40,9 +40,35 @@ In a target drag-lint
 * adds a handler where the field has none: the event line in the DFM, the declaration, and the method with the stored code in a
   generated region (`{$REGION 'DLFR ...'}`), as `repo write-dfm` does;
 * adds `OnCalcFields` to a dataset that has none, with one block per calculated field;
-* brings the generated region of a handler up to date when the code in the source changed, as `repo gen-handlers` does.
+* brings the generated region of a handler up to date when the code in the source changed, as `repo gen-handlers` does;
+* offers the events of the dataset itself (`BeforePost`, `OnNewRecord`, ...), see below.
 
-A second run after `--apply` has no changes.
+A second run after `--apply` has no changes, apart from the dataset events you did not choose.
+
+## Events of the dataset: BeforePost, OnNewRecord, OnFilterRecord ...
+
+Much of the checking and calculating code of a form is in the events of the dataset. They belong to the table, not to a field:
+the repository keeps the handler, its side and the fields it touches ([[field-repository-schema]], `DL_DATASET_EVENTS`). A
+target dataset on the same table is offered the handler, but the change is never checked, in a new handler and in a generated
+region alike: what one form does before a post is not always right for the next one. Choose with `--select`.
+
+```
+[14] insert SecondForm.dfm Query1 BeforePost:  -> Query1BeforePost
+  (unchecked)
+  DEMO_ORDER.BeforePost = both (derived: dataset events run on both sides); fields: QTY
+```
+
+* A handler you wrote yourself in the target stays, and the row is BLOCKED.
+* Two datasets of the source form on one table with different code for the event: both are listed, none is checked. Choose one.
+* A dataset without a table, or a query over several tables: the event is kept under the name of the dataset
+  (`@OrderForm.Query1`) with the reason. A target gets it only when it is clear which dataset is meant: source and target have
+  exactly one dataset that reads the same tables, or, without a table, one of the same name with the same fields. Else a warning
+  says that the events stay in the repository.
+* A field the code names by text (`Query1.FieldByName('REMARK')`) and that has no field component stays by name, on the
+  `DataSet` parameter.
+* An `OnCalcFields` handler that cannot be split into its fields, for example because it leaves with `Exit`, is kept and written
+  whole. One that can be split goes field by field, as before.
+* `OnUpdateRecord` is not kept: its parameters depend on the dataset class.
 
 ## What is never touched
 
@@ -105,9 +131,9 @@ dry run, the ids are refused (exit code 1). A change that `needs` another one is
 ## Limits
 
 * Events of grid views and layouts go into the repository only; `repo write-grid` writes them to a form.
-* Handlers of a dataset (`BeforePost`, ...) are not read from a form.
-* A dataset without a table (a memory table) belongs to its form: its events go into the repository, not into other forms. A
-  warning names it.
+* `repo write-dfm` and `repo gen-handlers` never add code of a dataset event to a form that has none.
+* A dataset without a table (a memory table) belongs to its form: its field events go into the repository, not into other forms.
+  A warning names it.
 * A field of a join gets a new handler, but a handler that is there is not brought up to date.
 * A unit with characters outside ASCII gets new handlers; the ones it has are not compared, and a warning says so.
 

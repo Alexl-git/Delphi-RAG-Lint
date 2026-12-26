@@ -105,6 +105,13 @@ not stored. A stored column that is gone from a form that was read completely is
 the views of that dataset and proposes no delete. The key is the form NAME: two projects that share a repository and have
 two forms of one name share its rows.
 
+**The events of a dataset (2.9).** `BeforePost`, `AfterPost`, `BeforeDelete`, `OnNewRecord`, `OnFilterRecord` and the other events
+of the dataset itself are stored whole, one `DL_DATASET_EVENTS` row per table and event, with the fields the code touches. A
+dataset without one table keeps them under `@form.dataset` with the reason. Other code for the same table in a second dataset is
+listed, not stored over the first. `OnCalcFields` stays with its fields; only a handler that cannot be split is stored whole.
+Below repository schema 14 a warning says so and everything else is read. [`repo sync-events`](repo-sync-events.md) offers them to
+other forms.
+
 **The events of a grid view (1.69.1).** The code of the events of a VIEW (one `OnCustomDrawCell` that draws every column) is stored whole, one
 `DL_GRID_VIEW_EVENTS` row per form, view and event. Both verbs read it with the same routines, so `read-dfm` and
 [`repo read-grid`](repo-read-grid.md) store the same rows; the events read, the names kept and what is only a warning are described there.

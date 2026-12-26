@@ -150,7 +150,7 @@ end;
 
 procedure TestShape;
 begin
-  Check('S1 schema 7 is followed by schema 8 (1.63 contract C3), then schema 9 (1.67 TT-1), then schemas 10 and 11 (1.69) and schema 12 (1.71) and the current schema 13 (2.9)', (REPO_SCHEMA_VERSION_REGEN = SLICE2 + 1) and (REPO_SCHEMA_VERSION_HOMES = REPO_SCHEMA_VERSION_REGEN + 1) and (REPO_SCHEMA_VERSION_PROVENANCE = REPO_SCHEMA_VERSION_HOMES + 1) and (REPO_SCHEMA_VERSION = REPO_SCHEMA_VERSION_PROVENANCE + 3), IntToStr(REPO_SCHEMA_VERSION));
+  Check('S1 schema 7 is followed by schema 8 (1.63 contract C3), then schema 9 (1.67 TT-1), then schemas 10 and 11 (1.69) and schema 12 (1.71), schema 13 and the current schema 14 (2.9)', (REPO_SCHEMA_VERSION_REGEN = SLICE2 + 1) and (REPO_SCHEMA_VERSION_HOMES = REPO_SCHEMA_VERSION_REGEN + 1) and (REPO_SCHEMA_VERSION_PROVENANCE = REPO_SCHEMA_VERSION_HOMES + 1) and (REPO_SCHEMA_VERSION = REPO_SCHEMA_VERSION_PROVENANCE + 4), IntToStr(REPO_SCHEMA_VERSION));
   Check('S2 schema 7 = the tables of schema 6, then DL_GRID_CONTAINERS', TableNames(SLICE2) = TableNames(6) + ',' + CONTAINERS,
     TableNames(SLICE2));
   Check('S3 DL_FIELDS_INFO 7 = 6 + LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS (last, in this order)',
@@ -163,7 +163,7 @@ begin
   Check('S7 control: schema 6 has no DL_GRID_CONTAINERS and none of the seven columns',
     (not TableNames(6).Contains(CONTAINERS)) and (not ColumnNames(6, 'DL_FIELDS_INFO').Contains('LOOKUP_DATASET')) and
     (not ColumnNames(6, 'DL_GRID_COLUMNS').Contains('CONTAINER_NAME')) and (ColumnNames(6, 'DL_GRID_COLUMNS') <> ''));
-  Check('S8 RepoTablesFor(14) raises (control: the range ends at 13, 2.9 FEV29-A)', RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
+  Check('S8 RepoTablesFor(15) raises (control: the range ends at 14, 2.9 FEV29-C)', RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
 end;
 
 procedure TestCreate;
@@ -177,7 +177,7 @@ begin
   CreateRepository(vPath, REPO_SCHEMA_VERSION);
   vConn := OpenRepository(vPath, False);
   try
-    Check('C1 a new repository is user_version 13, DL_META 13 (1.69)', (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and
+    Check('C1 a new repository is user_version 14, DL_META 14 (1.69)', (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and
       (GetRepoMeta(vConn, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)), IntToStr(RepoSchemaVersion(vConn)));
     Check('C2 a band row goes in', RaisedClass(procedure begin vConn.ExecSQL(INSERT_BAND); end) = '');
     Check('C3 the same key twice is refused', RaisedClass(procedure begin vConn.ExecSQL(INSERT_BAND); end) <> '');
@@ -217,7 +217,7 @@ begin
   vBefore := TFile.ReadAllText(vPath, TEncoding.ANSI);
   vRes := MigrateRepository(vPath, False);
   Check('M1 v6 -> v7 dry run plan: three + four columns, one CREATE', vRes.Plan =
-    Pin13('v6 -> v7: add DL_FIELDS_INFO.LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.CONTAINER_NAME, ROW_INDEX, ' +
+    Pin14('v6 -> v7: add DL_FIELDS_INFO.LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.CONTAINER_NAME, ROW_INDEX, ' +
     'COL_INDEX, LAYOUT, create DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, user_version 7'), vRes.Plan);
   Check('M2 the dry run changes no byte', TFile.ReadAllText(vPath, TEncoding.ANSI) = vBefore);
   vRes := MigrateRepository(vPath, True);
@@ -263,8 +263,8 @@ begin
     finally
       vConn.Free;
     end;
-    Check('B1 the backup is #DLREPO 13 and carries the container row and the new cell', (vText.Count > 0) and
-      (vText[0] = '#DLREPO 13') and vText.Text.Contains('#end DL_GRID_CONTAINERS 1' + CRLF) and
+    Check('B1 the backup is #DLREPO 14 and carries the container row and the new cell', (vText.Count > 0) and
+      (vText[0] = '#DLREPO 14') and vText.Text.Contains('#end DL_GRID_CONTAINERS 1' + CRLF) and
       vText.Text.Contains('LOOKUP_DATASET=qryUnits' + CRLF), Copy(vText.Text, 1, 40));
     vRestored := NewPath;
     CreateRepository(vRestored, REPO_SCHEMA_VERSION);

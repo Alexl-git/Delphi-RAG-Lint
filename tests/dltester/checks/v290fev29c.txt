@@ -57,5 +57,26 @@ TDLV290Fev29cTest.F5_NoIndex
 	.source as target
 	.twice
 TDLV290Fev29cTest.G2_Json
+TDLV290Fev29cTest.H10_FieldByName
+TDLV290Fev29cTest.H11_Migration
+TDLV290Fev29cTest.H12_Backup
+TDLV290Fev29cTest.H13_WholeCalcHandler
+TDLV290Fev29cTest.H14_InheritedDataset
+TDLV290Fev29cTest.H15_OtherWriters
+TDLV290Fev29cTest.H1_ReadAndReport
+TDLV290Fev29cTest.H2_OfferedUnchecked
+@TDLV290Fev29cTest.H3_CompilesAndLoads
+	.win32 binary
+	.win32 text
+	.win64 binary
+	.win64 text
+TDLV290Fev29cTest.H4_HandWritten
+TDLV290Fev29cTest.H5_ChangedCode
+TDLV290Fev29cTest.H6_SideSet
+TDLV290Fev29cTest.H7_NoTable
+@TDLV290Fev29cTest.H8_Join
+	.one
+	.two
+TDLV290Fev29cTest.H9_TwoCodes
 TDLV290Fev29cTest.W1_WriteDfmOffersCalc
 TDLV290Fev29cTest.W2_WriteDfmRefusesBinary

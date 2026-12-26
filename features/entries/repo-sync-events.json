@@ -8,7 +8,7 @@
   "summary": "repo sync-events: takes the field event code of one form into the field repository and writes it to other forms and server data modules, as one plan",
   "intro": "Read this when the same field needs the same OnValidate, OnGetText or OnCalcFields on several forms, or on a form and in the server. repo sync-events reads the event code of one form, keeps it in the field repository, and adds it to every form and data module you name: a client form gets the client events, a server module the server events. It shows the plan first and never changes a handler you wrote yourself.",
   "help": {
-    "what": "`drag-lint repo sync-events --from <form.dfm> --to <a.dfm;b.dfm> --to-server <dm.dfm> --repo <file>` prints one plan: the event code that goes from the source form into the repository, and per target the new handlers, a missing OnCalcFields, and the generated regions whose code changed. The side of an event (`repo event-side`) decides whether a client form or a server module gets it. `--apply` writes the plan, `--select` parts of it, with backups. A handler written by hand is named and stays. With `--server-project` it also lists server code that sets a field past a client-only check.",
+    "what": "`drag-lint repo sync-events --from <form.dfm> --to <a.dfm;b.dfm> --to-server <dm.dfm> --repo <file>` prints one plan: the event code that goes from the source form into the repository, and per target the new handlers, a missing OnCalcFields, and the generated regions whose code changed. The side of an event (`repo event-side`) decides whether a client form or a server module gets it. `--apply` writes the plan, `--select` parts of it, with backups. Events of the dataset itself (BeforePost, OnNewRecord, ...) are offered too, but never checked: choose them with `--select`. A handler written by hand is named and stays. With `--server-project` it also lists server code that sets a field past a client-only check.",
     "when": "Use it after you wrote or changed field events on one form and the other forms and the server have to follow.",
     "example": "```\text\ndrag-lint repo sync-events --from OrderForm.dfm --to OrderList.dfm --to-server ServerDm.dfm --repo orders.dlrepo\n[8] insert ServerDm.dfm Query1QTY OnValidate:  -> Query1QTYValidate\n  DEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides)\n  needs change 1\n```\n\nshows that the server module gets the check of QTY; repeat with `--apply` to write it.",
     "flags": "`--from <form.dfm>` is the source; `--to <form.dfm>[;...]` client targets, `--to-server <dm.dfm>[;...]` server targets, `--targets <file>` a list of both. `--server-project <X.dproj>` marks its units as server and checks its code. `--repo <file>` or `--project <project file>` names the repository. `--apply`, `--select <id file>` or `--dry-run`; `--json`."
@@ -92,9 +92,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.7.0",
+    "build": "2.8.0",
     "surfaceHash": "d5f5d913f14ba4fcc5d07315a5e87fed3b7e69a06cf5d643e68bdbb5f8318ec4"
   }
 }

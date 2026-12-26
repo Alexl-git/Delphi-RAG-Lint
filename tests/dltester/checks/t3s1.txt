@@ -99,8 +99,8 @@
 @TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck
 	.B1a control: the repository really holds CR in PROPERTIES (the backup escapes it as \r)
 	.B1b describe --json emits LF, never CR, inside PROPERTIES
-	.B3a schema-7 backup restores to schema 13 (describe says 13)
-	.B3b info reports schema 13 and the 7 -> 13 data is intact (11 field rows, 8 described FOLDERS fields)
+	.B3a schema-7 backup restores to schema 14 (describe says 14)
+	.B3b info reports schema 14 and the 7 -> 14 data is intact (11 field rows, 8 described FOLDERS fields)
 	.B3c control: the schema-6 fixture is not migrated by a restore
 	.C1 overlay changes CAPTION / WIDTH of QTY
 	.C2 overlay adds COLUMN_NAME / COLUMN_INDEX only to QTY

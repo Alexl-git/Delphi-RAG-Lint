@@ -140,7 +140,7 @@ end;
 procedure SelfTestSchema(const pDir: string; pSchema: Integer);
 const
   SchemaRestoredFrom = 7;  // a schema-7 fixture is migrated on open (FR-BUGS B3) ...
-  SchemaRestoredAs = 13;    // ... and reads as schema 13 (2.9: DL_EVENT_SIDES)
+  SchemaRestoredAs = 14;    // ... and reads as schema 14 (2.9: DL_DATASET_EVENTS)
 var
   VPath, VTag: string;
   VPlain, VOver, VOther, VAll: TDLRepoTableDesc;
@@ -278,8 +278,8 @@ end;
 
 procedure SelfTestShared(const pDir: string);
 const
-  SchemaKnown = 13;  // newest schema the reader knows (2.9: DL_EVENT_SIDES; describe reads none of the new tables)
-  SchemaNewer = 14;  // one above it: read by known columns, one remark
+  SchemaKnown = 14;  // newest schema the reader knows (2.9: DL_DATASET_EVENTS; describe reads none of the new tables)
+  SchemaNewer = 15;  // one above it: read by known columns, one remark
 var
   VS7, VSynth, VBefore, VMsg: string;
   VDesc: TDLRepoTableDesc;
@@ -299,7 +299,7 @@ begin
   try
     VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
     Check((VDesc.Schema = SchemaKnown) and (Length(VDesc.Remarks) = 0) and (Length(VDesc.Fields) > 0),
-      'schema 13 (2.9): known schema, no remark, an extra column ignored');
+      'schema 14 (2.9): known schema, no remark, an extra column ignored');
   finally
     TFile.Delete(VSynth);
   end;
@@ -308,7 +308,7 @@ begin
   try
     VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
     Check((VDesc.Schema = SchemaNewer) and (Length(VDesc.Remarks) = 1) and (Length(VDesc.Fields) > 0),
-      'schema 13: one remark, known columns read');
+      'schema 15: one remark, known columns read');
   finally
     TFile.Delete(VSynth);
   end;

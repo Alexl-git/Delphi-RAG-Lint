@@ -72,6 +72,9 @@ type
     Wanted: TDfmwEventWanted;
     /// <summary>True: a binary DFM is planned over its text form and written as binary again. False: it is refused.</summary>
     BinaryForms: Boolean;
+    /// <summary>Dataset component -> owner of the dataset events it can get (DL_DATASET_EVENTS.OWNER_NAME), '' = none. nil = no
+    /// dataset event is planned.</summary>
+    DatasetOwner: TFunc<string, string>;
   end;
 
   /// <summary>What a change does to the DFM text.</summary>
@@ -355,6 +358,7 @@ uses
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DatasetHome,
+  DRagLint.FieldRepo.DatasetEvents,
   DRagLint.FieldRepo.Handlers;
 
 const
@@ -631,6 +635,8 @@ type
     procedure TryEvent(const pItem: TDfmwItem);
     function IsWanted(const pRow: TRepoField; const pEvent: string): Boolean;
     procedure PlanCalcEvent;
+    function PlanDatasetEvents: Boolean;
+    procedure PlanDatasetEvent(const pRow: TFrDatasetEvent; const pFields: TArray<TFrhField>);
     function HandlerClash(pIndex: Integer): string;
     function BdeBlockReason: string;
     function MissingUnit(const pUnits: TArray<string>): string;
@@ -2163,6 +2169,61 @@ begin
     Block(VIndex, VReason);
 end;
 
+{ 2.9: a handler for one event of the dataset itself, unchecked. }
+procedure TDfmWritePlanner.PlanDatasetEvent(const pRow: TFrDatasetEvent; const pFields: TArray<TFrhField>);
+var
+  VItem: TDfmwItem;
+  VReason: string;
+  VIndex: Integer;
+begin
+  VItem := NewItem(dwaEvent, FDataset.Name, FDataset.DatasetClass);
+  VItem.Dataset := '';
+  VItem.TableName := pRow.Owner;
+  VItem.PropName := pRow.Event;
+  VItem.Literal := FDataset.Name + (if StartsText(EVENT_PREFIX, pRow.Event) then Copy(pRow.Event, Length(EVENT_PREFIX) + 1) else pRow.Event);
+  VItem.MethodParams := DatasetEventParams(pRow.Event);
+  if not NewHandlerRegion(pFields, FDataset.Name, pRow.Event, pRow.Code, sLineBreak, VItem.MethodBody, VReason) then
+    VItem.MethodBody := '';
+  VIndex := AddItem(VItem, fcoInsert, '', VItem.Literal);
+  FChanges.List[VIndex].Checked := False;
+  Block(VIndex, BdeBlockReason);
+  if (FUnit <> nil) and not FUnit.UsesAny([UNIT_DB, UNIT_OLD_DB]) then
+    Block(VIndex, 'the interface section of the unit does not use ' + UNIT_DB);
+  if FDoc.Objects[FDoc.FindObject(FDataset.Name, '')].Kind <> OBJECT_KIND then
+    Block(VIndex, Format('the dataset is inherited: its ancestor may assign %s, and a handler here would replace that one', [pRow.Event]));
+  if FChanges.List[VIndex].Blocked = '' then
+    Block(VIndex, HandlerClash(VIndex));
+  if VItem.MethodBody = '' then
+    Block(VIndex, VReason);
+end;
+
+{ The events of the dataset the repository has code for and the form has no handler for. True = the whole OnCalcFields handler
+  is stored: the code of the calculated fields is part of it. }
+function TDfmWritePlanner.PlanDatasetEvents: Boolean;
+var
+  VOwner: string;
+  VRow: TFrDatasetEvent;
+  VEvent: TDfmrPair;
+  VAssigned: TArray<string>;
+  VFields: TArray<TFrhField>;
+begin
+  Result := False;
+  VOwner := if Assigned(FEvents.DatasetOwner) then FEvents.DatasetOwner(FDataset.Name) else '';
+  if VOwner = '' then
+    Exit;
+  VAssigned := nil;
+  for VEvent in FDataset.Events do
+    VAssigned := VAssigned + [VEvent.Name];
+  VFields := if SameText(VOwner, FSource.TableName) then HandlerFields else NamedFieldsOf(FDataset);
+  for VRow in LoadDatasetEvents(FRepo, VOwner) do
+    if not Assigned(FEvents.Wanted) or FEvents.Wanted(VRow.Owner, '', VRow.Event) then
+    begin
+      Result := Result or SameText(VRow.Event, EVENT_CALC);
+      if not MatchText(VRow.Event, VAssigned) then
+        PlanDatasetEvent(VRow, VFields);
+    end;
+end;
+
 { One unchecked change per TField event the repository holds code for and the field has no handler for. }
 procedure TDfmWritePlanner.PlanEvents(const pComponent, pFieldClass: string; const pHandlers: TArray<TDfmrPair>;
   const pRow: TRepoField; const pRequires: TArray<Integer>);
@@ -2849,7 +2910,8 @@ begin
         PlanEvents(VField.CompName, VField.FieldClass, VField.Events, VRow, nil);
       end;
     end;
-  PlanCalcEvent;
+  if not PlanDatasetEvents then
+    PlanCalcEvent;
   PlanGridColumns;
   PlanGridEditors;
   if Length(pFields) = 0 then

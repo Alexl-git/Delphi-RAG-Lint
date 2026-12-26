@@ -684,8 +684,8 @@ drag-lint repo migrate (--repo <file> | --project <project file>) [--apply]
 Without `--apply` it prints the plan and changes no byte: `v4 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ALIGNMENT -2 to NULL in N rows, user_version 5` (one `add` per table that gets columns; `create ...` only when a table is new; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS`); from schema 2 also `add DL_FIELDS_INFO.ONGETTEXT_BODY, ...`, `DL_GRID_COLUMNS`,
 `move N Field events into columns`; from schema 1 also the columns and tables of schema 2 and `FIELD_KIND 2 for N ISCALCULATED
 rows` (kind NULL or 1). With `--apply` it first writes
-`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-13
-file prints `already at schema 13` (exit 0). To schema 13 (2.9) the plan has `create DL_EVENT_SIDES` and `derive the side of N events` ([[repo-event-side]]). To schema 12 (2.0) the plan has `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`: the
+`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-14
+file prints `already at schema 14` (exit 0). To schema 14 (2.9) the plan has `create DL_DATASET_EVENTS`. To schema 13 (2.9) the plan has `create DL_EVENT_SIDES` and `derive the side of N events` ([[repo-event-side]]). To schema 12 (2.0) the plan has `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`: the
 rows go into a new table of the same name. A `Field` event whose field has no row, or that has no column, stays where it is.
 
 ### `repo check`

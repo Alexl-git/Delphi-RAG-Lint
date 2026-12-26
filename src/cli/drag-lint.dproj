@@ -897,6 +897,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DatasetHome.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CacheOrigin.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CacheOriginTrace.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.DatasetEvents.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventSide.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventUiUse.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventSync.pas"/>

@@ -8,6 +8,9 @@ unit DRagLint.FieldRepo.EventSync;
   DfmWritePlan and an up-to-date DLFR region from Handlers. A target of the server gets the events of side server and both,
   a target of the client those of side client and both. What a person wrote stays: a handler without the region is reported,
   never changed; nothing is ever removed.
+  An event of the dataset itself (BeforePost, ...) belongs to the table; it is offered to a target dataset on the same table,
+  never checked. A dataset without one table has a counterpart only when source and target have exactly one that reads the
+  same tables, or has the same name and fields.
   Rendering is finished for every target before the first byte is written. The repository is written first, then each target,
   all its files or none. }
 
@@ -83,11 +86,14 @@ type
       Write: TDfmwPlan;
       UnitName: string;
       Problem: string; // it cannot be planned at all
+      Owners: TArray<TDfmrPair>; // dataset -> owner of the dataset events it can get
     end;
     { What the source form says about an event. }
     TCarried = record
-      Value: string;
+      Codes: TArray<string>; // more than one: two datasets, two codes
       Refused: Boolean;
+      procedure Take(const pCode, pBlocked: string);
+      function IsClear(const pStored: string): Boolean;
     end;
   strict private
     FRepoPath: string;
@@ -107,7 +113,11 @@ type
     procedure CopyRepository;
     procedure ReadSource;
     procedure Observe(const pFact: TDfmrFact);
+    procedure CarryDatasetEvents;
     procedure CarryGenerated;
+    function DatasetOwner(pIndex: Integer; const pDataset: string): string;
+    procedure MapDatasets(pIndex: Integer);
+    procedure NoteUnplaced(pIndex: Integer; const pTargets: TArray<TDfmrDatasetReport>);
     function IsEventChange(const pItem: TDfmrChangeItem): Boolean;
     procedure LoadSides;
     procedure NoteHomes;
@@ -175,6 +185,7 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.Kinds, // dl:unit DRagLint.FieldRepo.Kinds accepted -- the event columns of the field table
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- the scope of a field event is a word of the schema
+  DRagLint.FieldRepo.DatasetEvents,
   DRagLint.FieldRepo.Handlers,
   DRagLint.FieldRepo.HandlersRegions;
 
@@ -256,6 +267,19 @@ begin
   FCopy := OpenRepository(FCopyPath, False);
 end;
 
+procedure TEventSync.TCarried.Take(const pCode, pBlocked: string);
+begin
+  if TArray.IndexOf<string>(Codes, pCode) < 0 then
+    Codes := Codes + [pCode];
+  Refused := Refused or (pBlocked <> '');
+end;
+
+{ False while it is open which code is meant: a person chooses one of several by putting it into the repository. }
+function TEventSync.TCarried.IsClear(const pStored: string): Boolean;
+begin
+  Result := not Refused and ((Length(Codes) <= 1) or (TArray.IndexOf<string>(Codes, pStored) >= 0));
+end;
+
 { Every value a dataset field or grid column of the source states; the events of them are what a target can get. }
 procedure TEventSync.Observe(const pFact: TDfmrFact);
 var
@@ -265,14 +289,39 @@ begin
   if EventOfColumn(pFact.Column) = '' then
     Exit;
   VKey := EventKeyOf(pFact.TableName, pFact.FieldName, EventOfColumn(pFact.Column));
-  if FCarried.TryGetValue(VKey, VOne) then
-    VOne.Refused := VOne.Refused or (pFact.Blocked <> '') or (VOne.Value <> pFact.Value) // two datasets, two codes
-  else
-  begin
-    VOne.Value := pFact.Value;
-    VOne.Refused := pFact.Blocked <> '';
-  end;
+  if not FCarried.TryGetValue(VKey, VOne) then
+    VOne := Default(TCarried);
+  VOne.Take(pFact.Value, pFact.Blocked);
   FCarried.AddOrSetValue(VKey, VOne);
+end;
+
+{ The events of the datasets themselves; the field of the key is ''. }
+procedure TEventSync.CarryDatasetEvents;
+var
+  VEvent: TFrDatasetEvent;
+  VKey: string;
+  VOne: TCarried;
+begin
+  for VEvent in FRead.DatasetEvents do
+  begin
+    VKey := EventKeyOf(VEvent.Owner, '', VEvent.Event);
+    if not FCarried.TryGetValue(VKey, VOne) then
+      VOne := Default(TCarried);
+    VOne.Take(VEvent.Code, VEvent.Blocked);
+    FCarried.AddOrSetValue(VKey, VOne);
+  end;
+end;
+
+{ True for a dataset with one table of the database. }
+function HasOwnTable(const pReport: TDfmrDatasetReport): Boolean;
+begin
+  Result := (pReport.TableName <> '') and not IsDatasetHome(pReport.TableName);
+end;
+
+{ The owner of the events of a dataset of the form pFormName. }
+function OwnerOf(const pReport: TDfmrDatasetReport; const pFormName: string): string;
+begin
+  Result := if HasOwnTable(pReport) then pReport.TableName else DatasetHomeName(pFormName, pReport.Dataset);
 end;
 
 { A handler of the source that holds a generated region is not read: its code is the repository's already. }
@@ -282,14 +331,15 @@ var
   VDataset: TDfmrDataset;
   VReport: TDfmrDatasetReport;
   VText, VPas: string;
+  VPair: TDfmrPair;
 
-  procedure Carry(const pRef: TDfmrFieldRef; const pRegion, pEvent: string);
+  procedure Carry(const pTable, pColumn, pRegion, pEvent: string);
   var
     VOne: TCarried;
   begin
     VOne := Default(TCarried);
     if VText.Contains(REGION_FRONT + pRegion + ' ') then
-      FCarried.TryAdd(EventKeyOf(pRef.TableName, pRef.Column, pEvent), VOne);
+      FCarried.TryAdd(EventKeyOf(pTable, pColumn, pEvent), VOne);
   end;
 
   procedure CarryFields;
@@ -304,9 +354,9 @@ var
         if not SameText(VField.CompName, VRef.CompName) or (VRef.TableName = '') then
           Continue;
         for VPair in VField.Events do
-          Carry(VRef, VField.CompName + '.' + VPair.Name, VPair.Name);
+          Carry(VRef.TableName, VRef.Column, VField.CompName + '.' + VPair.Name, VPair.Name);
         if VRef.Kind in [frkCalc, frkInternalCalc] then
-          Carry(VRef, VDataset.Name + '.' + EVENT_CALC, EVENT_CALC);
+          Carry(VRef.TableName, VRef.Column, VDataset.Name + '.' + EVENT_CALC, EVENT_CALC);
       end;
   end;
 
@@ -321,7 +371,115 @@ begin
   for VReport in FRead.Datasets do
     for VDataset in VForm.Datasets do
       if SameText(VReport.Dataset, VDataset.Name) then
+      begin
         CarryFields;
+        for VPair in VDataset.Events do
+          Carry(OwnerOf(VReport, VForm.FormName), '', VDataset.Name + '.' + VPair.Name, VPair.Name);
+      end;
+end;
+
+function TEventSync.DatasetOwner(pIndex: Integer; const pDataset: string): string;
+var
+  VPair: TDfmrPair;
+begin
+  Result := '';
+  for VPair in FPlans[pIndex].Owners do
+    if SameText(VPair.Name, pDataset) then
+      Exit(VPair.Value);
+end;
+
+function IsSameSet(const pA, pB: TArray<string>): Boolean;
+var
+  VName: string;
+begin
+  Result := Length(pA) = Length(pB);
+  for VName in pA do
+    Result := Result and MatchText(VName, pB);
+end;
+
+function FieldNamesOf(const pReport: TDfmrDatasetReport): TArray<string>;
+var
+  VField: TDfmrFieldRef;
+begin
+  Result := nil;
+  for VField in pReport.Fields do
+    Result := Result + [VField.FieldName];
+end;
+
+{ True for two datasets without one table that can run the same code: they read the same tables, or they have the same name
+  and the same fields. }
+function IsCounterpart(const pA, pB: TDfmrDatasetReport): Boolean;
+begin
+  if HasOwnTable(pA) or HasOwnTable(pB) then
+    Exit(False);
+  if (pA.JoinTables <> nil) or (pB.JoinTables <> nil) then
+    Exit(IsSameSet(pA.JoinTables, pB.JoinTables));
+  Result := SameText(pA.Dataset, pB.Dataset) and (pA.Fields <> nil) and IsSameSet(FieldNamesOf(pA), FieldNamesOf(pB));
+end;
+
+{ Counterparts of a dataset in a list. }
+function CounterpartsOf(const pReport: TDfmrDatasetReport; const pAll: TArray<TDfmrDatasetReport>): TArray<TDfmrDatasetReport>;
+var
+  VOther: TDfmrDatasetReport;
+begin
+  Result := nil;
+  for VOther in pAll do
+    if IsCounterpart(pReport, VOther) then
+      Result := Result + [VOther];
+end;
+
+{ Whose dataset events each dataset of a target can get. }
+procedure TEventSync.MapDatasets(pIndex: Integer);
+var
+  VTargets, VSources: TArray<TDfmrDatasetReport>;
+  VTarget: TDfmrDatasetReport;
+  VPair: TDfmrPair;
+begin
+  VTargets := PlanDfmRead(FCopy, [FOptions.Targets[pIndex].FileName], '').Datasets;
+  for VTarget in VTargets do
+  begin
+    VPair.Name := VTarget.Dataset;
+    VPair.Value := if HasOwnTable(VTarget) then VTarget.TableName else '';
+    if VPair.Value = '' then
+    begin
+      VSources := CounterpartsOf(VTarget, FRead.Datasets);
+      if (Length(VSources) = 1) and (Length(CounterpartsOf(VTarget, VTargets)) = 1) then
+        VPair.Value := OwnerOf(VSources[0], DfmRootName(FOptions.Source));
+    end;
+    FPlans[pIndex].Owners := FPlans[pIndex].Owners + [VPair];
+  end;
+  NoteUnplaced(pIndex, VTargets);
+end;
+
+{ Says which events of a dataset without one table a target cannot get. }
+procedure TEventSync.NoteUnplaced(pIndex: Integer; const pTargets: TArray<TDfmrDatasetReport>);
+var
+  VEvent: TFrDatasetEvent;
+  VPair: TDfmrPair;
+  VSource: TDfmrDatasetReport;
+  VDone: TArray<string>;
+  VIsPlaced: Boolean;
+  VCount: Integer;
+begin
+  VDone := nil;
+  for VEvent in FRead.DatasetEvents do
+  begin
+    if (VEvent.Note = '') or MatchText(VEvent.Owner, VDone) or not IsWanted(FOptions.Targets[pIndex].Side, VEvent.Owner, '', VEvent.Event) then
+      Continue;
+    VDone := VDone + [VEvent.Owner];
+    VIsPlaced := False;
+    for VPair in FPlans[pIndex].Owners do
+      VIsPlaced := VIsPlaced or SameText(VPair.Value, VEvent.Owner);
+    if VIsPlaced then
+      Continue;
+    VCount := 0;
+    for VSource in FRead.Datasets do
+      if SameText(VSource.Dataset, VEvent.Dataset) then
+        VCount := Length(CounterpartsOf(VSource, pTargets));
+    FNotes := FNotes + [Format('%s: the events of %s stay in the repository (%s): %s', [ExtractFileName(FOptions.Targets[pIndex].FileName),
+      VEvent.Owner, VEvent.Note, if VCount = 0 then 'no dataset there reads the same tables or has the same name and fields'
+      else 'it is not clear which dataset is meant']) ];
+  end;
 end;
 
 { True for a change that brings event code; a row insert brings the rest of the row with it. }
@@ -334,6 +492,8 @@ begin
     Exit(pItem.LayoutEvent.Op <> fcoDelete);
   if pItem.RowTable = TABLE_VIEW_EVENTS then
     Exit(pItem.ViewEvent.Op <> fcoDelete);
+  if pItem.RowTable = REPO_TABLE_DATASET_EVENTS then
+    Exit(True);
   Result := False;
   if (pItem.RowTable <> '') or (pItem.FormName <> '') then
     Exit;
@@ -352,7 +512,7 @@ begin
   AddFormWarnings(VSides, FSource);
   FSides.Clear;
   for VSide in VSides do
-    if SameText(VSide.Scope, REPO_LAYOUT_FIELD) or (VSide.Scope = EVENT_SCOPE_VIEW) then
+    if SameText(VSide.Scope, REPO_LAYOUT_FIELD) or (VSide.Scope = EVENT_SCOPE_VIEW) or VSide.IsOfDataset then
       FSides.AddOrSetValue(EventKeyOf(VSide.Owner, VSide.Item, VSide.Event), VSide);
 end;
 
@@ -367,6 +527,12 @@ var
   VSide: TFrEventSide;
 begin
   Result := nil;
+  if pItem.RowTable = REPO_TABLE_DATASET_EVENTS then
+  begin
+    if EventOf(pItem.DatasetEvent.Row.Owner, '', pItem.DatasetEvent.Row.Event, VSide) then
+      Result := [VSide];
+    Exit;
+  end;
   if pItem.RowTable = TABLE_VIEW_EVENTS then
   begin
     if EventOf(pItem.ViewEvent.Row.FormName, pItem.ViewEvent.Row.ViewName, pItem.ViewEvent.Row.Event, VSide) then
@@ -388,7 +554,7 @@ begin
   VHomes := nil;
   VCount := 0;
   for VEvent in Events do
-    if VEvent.Owner.StartsWith(HOME_MARK) then
+    if VEvent.Owner.StartsWith(HOME_MARK) and not VEvent.IsOfDataset then
     begin
       Inc(VCount);
       if not MatchText(VEvent.Owner, VHomes) then
@@ -421,6 +587,7 @@ begin
   finally
     VReal.Free;
   end;
+  CarryDatasetEvents;
   CarryGenerated;
   FNotes := FRead.Warnings;
   VChecked := nil;
@@ -450,8 +617,8 @@ var
   VEvent: TFrEventSide;
   VOne: TCarried;
 begin
-  Result := FCarried.TryGetValue(EventKeyOf(pTable, pField, pEvent), VOne) and not VOne.Refused
-    and EventOf(pTable, pField, pEvent, VEvent) and MatchText(VEvent.Side, [pSide, EVENT_SIDE_BOTH]);
+  Result := FCarried.TryGetValue(EventKeyOf(pTable, pField, pEvent), VOne) and EventOf(pTable, pField, pEvent, VEvent)
+    and VOne.IsClear(VEvent.Code) and MatchText(VEvent.Side, [pSide, EVENT_SIDE_BOTH]);
 end;
 
 { Id of the checked repository row that brings the code of an event; 0 = the repository has it already. }
@@ -488,6 +655,10 @@ begin
     end;
   if pRow.Kind <> fesRepository then
     pRow.Change.Checked := (pRow.Change.Blocked = '') and (pRow.Missing = nil);
+  if pForm <> nil then
+    for VEvent in pRow.Events do
+      if VEvent.IsOfDataset then
+        pRow.Change.Checked := False; // what a table does on a post is decided per form
   FRows.Add(pRow);
 end;
 
@@ -546,8 +717,15 @@ var
   VField: TDfmrField;
   VSide: TFrEventSide;
   VIsOwner: Boolean;
+  VOwner: string;
 begin
   Result := nil;
+  VOwner := DatasetOwner(pIndex, pOwner);
+  if (VOwner <> '') and IsWanted(FOptions.Targets[pIndex].Side, VOwner, '', pEvent) and EventOf(VOwner, '', pEvent, VSide) then
+  begin
+    Result := [VSide];
+    Exit;
+  end;
   for VReport in FPlans[pIndex].Write.Datasets do
     for VDataset in pForm.Datasets do
     begin
@@ -575,6 +753,11 @@ var
 begin
   VOptions := Default(TFrhOptions);
   VOptions.KeepHandCode := True;
+  VOptions.DatasetOwner :=
+    function(pDataset: string): string
+    begin
+      Result := DatasetOwner(pIndex, pDataset);
+    end;
   VOptions.Wanted :=
     function(const pTable, pField, pEvent: string): Boolean
     begin
@@ -633,7 +816,7 @@ begin
       Inc(VCount, VReport.Counts[VKind]);
     if (VCount = 0) and (VReport.TableName <> '') then
       for VSide in Events do
-        if SameText(VSide.Owner, VReport.TableName) and IsWanted(FOptions.Targets[pIndex].Side, VSide.Owner, VSide.Item, VSide.Event) then
+        if SameText(VSide.Owner, VReport.TableName) and not VSide.IsOfDataset and IsWanted(FOptions.Targets[pIndex].Side, VSide.Owner, VSide.Item, VSide.Event) then
         begin
           AddInfo(pIndex, ' ' + VReport.Dataset, '', 'the dataset has no persistent fields: repo write-dfm --names adds them');
           Break;
@@ -649,6 +832,11 @@ var
 begin
   VSide := FOptions.Targets[pIndex].Side;
   VRules.BinaryForms := True;
+  VRules.DatasetOwner :=
+    function(pDataset: string): string
+    begin
+      Result := DatasetOwner(pIndex, pDataset);
+    end;
   VRules.Wanted :=
     function(const pTable, pField, pEvent: string): Boolean
     begin
@@ -657,6 +845,7 @@ begin
   VForm := nil;  // dl:ok overwrite-before-read@b616 -- REVIEWED 2026-12-25 FEV29-C: false finding, the finally block reads it when the plan raises
   try
     try
+      MapDatasets(pIndex);
       FPlans[pIndex].Write := PlanDfmWriteEvents(FCopy, [FOptions.Targets[pIndex].FileName], FOptions.Bde, VRules);
       VForm := TFrFormCode.Create(FOptions.Targets[pIndex].FileName);
       AddNewHandlers(pIndex, VForm);
@@ -725,8 +914,8 @@ var
 begin
   Result := nil;
   for VStored in LoadEventSides(FCopy) do // for the order; FSides has the warnings of the form too
-    if SameText(VStored.Scope, REPO_LAYOUT_FIELD) and FCarried.TryGetValue(EventKeyOf(VStored.Owner, VStored.Item, VStored.Event), VOne)
-      and not VOne.Refused and EventOf(VStored.Owner, VStored.Item, VStored.Event, VSide) then
+    if (SameText(VStored.Scope, REPO_LAYOUT_FIELD) or VStored.IsOfDataset) and FCarried.TryGetValue(EventKeyOf(VStored.Owner, VStored.Item, VStored.Event), VOne)
+      and EventOf(VStored.Owner, VStored.Item, VStored.Event, VSide) and VOne.IsClear(VSide.Code) then
       Result := Result + [VSide];
 end;
 
@@ -792,6 +981,11 @@ begin
     Result := Result + [VOutput];
   end;
   VOptions.KeepHandCode := True;
+  VOptions.DatasetOwner :=
+    function(pDataset: string): string
+    begin
+      Result := DatasetOwner(pIndex, pDataset);
+    end;
   VOptions.UnitText := ByteText(Result[VUnit].NewBytes);
   VOptions.Wanted :=
     function(const pTable, pField, pEvent: string): Boolean
