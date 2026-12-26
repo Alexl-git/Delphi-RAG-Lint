@@ -97,6 +97,7 @@ const
 
 procedure TDLV290TailsLintTest.SetupFixture;
 begin
+  TDLProcess.PlainDefaults:= True; { the MCP server is started without the switches the harness adds to lint }
   FFx:= TC4Fx.Create('v290tails');
   FFx.Put('proj\UMark.pas', UNIT_ONE);
   FFx.Put('proj\UTwo.pas', UNIT_TWO);
@@ -110,6 +111,7 @@ end;
 procedure TDLV290TailsLintTest.TearDownFixture;
 begin
   FreeAndNil(FFx);
+  TDLProcess.PlainDefaults:= False;
 end;
 
 function TDLV290TailsLintTest.Text(const pArgs: array of string): string;
@@ -237,7 +239,9 @@ end;
 
 procedure TDLV290TailsLintTest.Output_TakesTheText(const pVerb, pTarget: string);
 begin
-  var Args: TArray<string>:= [pVerb] + (if pTarget = 'db' then TArray<string>.Create('--db', FDb) else TArray<string>.Create(FFx.P(pTarget)));
+  var Args: TArray<string>:= [pVerb, '--db', FDb];
+  if pTarget <> 'db' then Args:= [pVerb, FFx.P(pTarget)];
+  if pVerb = 'check-ast' then Args:= Args + ['--db', FDb]; { it needs an index }
   var Want: string:= Text(Args);
   Assert.IsTrue(Trim(Want) <> '', 'control: a text');
   var Target: string:= FFx.P('answers\' + pVerb + '.txt');
@@ -251,7 +255,7 @@ end;
 
 procedure TDLV290TailsLintTest.IndexCopy_ChangesNothing;
 begin
-  var Args: TArray<string>:= ['lint-all', '--db', FDb, '--json'];
+  var Args: TArray<string>:= ['lint-all', '--db', FDb, '--json', '--enable', 'unused-public-symbol'];
   var Before: string:= Text(Args);
   Assert.Contains(Before, 'unused-public-symbol', 'control: a rule that asks other projects reports');
   for var Copy: string in TArray<string>.Create('app-copy.sqlite', 'app.bak.sqlite', 'scratch\app.sqlite') do

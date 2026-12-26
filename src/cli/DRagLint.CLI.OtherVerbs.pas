@@ -4085,10 +4085,15 @@ begin
     AArgs, Findings, nil,
     procedure(ASurv: TArray<TLintFinding>)
     begin
-      var Text: string:= '';
-      for var FF: TLintFinding in ASurv do
-        Text:= Text + Format('%s(%d,%d): %s %s: %s', [AArgs.Target, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]) + sLineBreak;
-      EmitFindingsDoc(AArgs, Text + Format('AST findings: %d', [Length(ASurv)]));
+      var Text: TStringBuilder:= TStringBuilder.Create;
+      try
+        for var FF: TLintFinding in ASurv do
+          Text.AppendLine(Format('%s(%d,%d): %s %s: %s', [AArgs.Target, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
+        Text.Append(Format('AST findings: %d', [Length(ASurv)]));
+        EmitFindingsDoc(AArgs, Text.ToString);
+      finally
+        Text.Free;
+      end;
     end
   );
 end; // function

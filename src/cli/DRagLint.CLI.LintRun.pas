@@ -5971,8 +5971,8 @@ begin
         library interface the class implements, e.g. IInterface / ToolsAPI), and
         property-accessor-name (1.67 L5-LINTFIX: a library ancestor's virtual Get/Set<Prop>) and
         hides-ancestor-virtual (1.68 FP168-MISC ORM3S-17: the same library ancestor walk). }
-      if (FlowStore <> nil) and
-         (LintRuleWants(GateRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name', 'hides-ancestor-virtual'])  // dl:ok boolean-expression-complexity@536c -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
+      if (FlowStore <> nil) and  // dl:ok boolean-expression-complexity@536c -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
+         (LintRuleWants(GateRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name', 'hides-ancestor-virtual'])
           or LintRuleWants(GateRule, LINT_GATE_FLOW) or LintRuleWants(GateRule, LINT_GATE_PROJECT_RULES)
           or LintRuleWants(GateRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
           or LintRuleWants(GateRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(GateRule, LINT_GATE_DEAD_CODE)
