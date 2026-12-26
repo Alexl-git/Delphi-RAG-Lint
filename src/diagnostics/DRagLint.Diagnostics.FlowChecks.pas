@@ -3081,7 +3081,7 @@ const
     Result := False;
     var Path: string := AStore.GetFilePath(AClass.FileId);
     if not TFile.Exists(Path) then Exit;
-    var Text: string := TFile.ReadAllText(Path, TEncoding.ANSI);
+    var Text: string := TSourceFile.ReadAllText(Path, TEncoding.ANSI);
     var Opts: TRegExOptions := [roIgnoreCase, roMultiLine];
     for var M: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['constructor', TRegEx.Escape(AClass.Name), '\w+']), Opts) do
     begin

@@ -433,7 +433,7 @@ begin
   Result:= False;
   if not TFile.Exists(AFile) then Exit;
   var Use: TRegEx:= TRegEx.Create('(?i)(?<![\w&])' + TRegEx.Escape(AName) + '\s*<[\w\s.,<>]+>');
-  for var Line: string in TFile.ReadAllLines(AFile, TEncoding.ANSI) do
+  for var Line: string in TSourceFile.ReadAllLines(AFile, TEncoding.ANSI) do
   begin
     var T: string:= Line.TrimLeft;
     if T.StartsWith('//') or not Use.IsMatch(T) then Continue;
@@ -452,7 +452,7 @@ begin
   if (Owner.Id <> AField.ParentId) or (Owner.Kind <> skClass) or not TFile.Exists(AFile) then Exit;
   for var Ch: TSymbol in AStore.FindAllChildSymbols(Owner.Id) do
     if Ch.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor] then Exit;
-  Result:= TRegEx.IsMatch(TFile.ReadAllText(AFile, TEncoding.ANSI), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
+  Result:= TRegEx.IsMatch(TSourceFile.ReadAllText(AFile, TEncoding.ANSI), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
     [roIgnoreCase]);
 end;
 
@@ -5576,7 +5576,7 @@ var
   { PREC28-B: the names a text .dfm reads a member of, 'DataSet = OrderModule.Orders'. }
   procedure AddDfmModules(const APath: string; ASet: TDictionary<string, Boolean>);
   begin
-    for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(APath, TEncoding.ANSI), '^\s*[\w.]+ = ([A-Za-z_]\w*)\.[A-Za-z_]', [roMultiLine]) do
+    for var M: TMatch in TRegEx.Matches(TSourceFile.ReadAllText(APath, TEncoding.ANSI), '^\s*[\w.]+ = ([A-Za-z_]\w*)\.[A-Za-z_]', [roMultiLine]) do
       ASet.AddOrSetValue(DFM_MODULE_KEY + LowerCase(M.Groups[1].Value), True);
   end;
 

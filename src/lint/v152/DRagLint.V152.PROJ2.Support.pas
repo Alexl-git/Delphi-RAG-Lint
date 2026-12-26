@@ -87,6 +87,7 @@ implementation
 uses
   System.SysUtils
   , System.IOUtils
+  , DRagLint.Core.Encoding
   , System.Generics.Collections
   , System.RegularExpressions
   , DRagLint.Lint.DeclBody
@@ -169,7 +170,7 @@ end;
 function StartsElsewhere(const APasPath: string): Boolean;
 begin
   Result:= TFile.Exists(APasPath)
-    and TRegEx.IsMatch(WithoutComments(TFile.ReadAllText(APasPath)), '(?im)^\s*initialization\b');
+    and TRegEx.IsMatch(WithoutComments(TSourceFile.ReadAllText(APasPath)), '(?im)^\s*initialization\b');
 end;
 
 { 2.8 PREC28-B: the start-up code of a form unit does more than RegisterClass: a property page makes its factory there. A
@@ -181,7 +182,7 @@ const
 begin
   Result:= False;
   if not TFile.Exists(APasPath) then Exit;
-  var M: TMatch:= TRegEx.Match(WithoutComments(TFile.ReadAllText(APasPath)), START_UP);
+  var M: TMatch:= TRegEx.Match(WithoutComments(TSourceFile.ReadAllText(APasPath)), START_UP);
   Result:= M.Success and (Trim(TRegEx.Replace(M.Groups[1].Value, OWN_CLASS, '')) <> '');
 end;
 
