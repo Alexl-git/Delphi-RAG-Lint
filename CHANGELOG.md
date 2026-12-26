@@ -19,6 +19,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `site` and `explorer --wiki`: a type page lists its **inherited members**, the nearest ancestor first, each with a link.
 - Graph viewer: a README.md, .ini, .json, .pdf or .sql text that names a declaration is drawn as a yellow note with dashed lines to its units; a check box takes the notes out.
 - `explorer --wiki` takes `--link`, `--rtl-help` and `--library-db`, as `site` does.
+- **Units at risk because few people know them:** `ask knowledge-map` (IDE: Reports > Units at risk: few people know them) reads the git or hg history: people and shares per unit, units with a single owner, the most used first; `--if-leaves "<person>"` = the units nobody else has changed. `--no-names` prints letters for names, `--since` limits the time, `--html` writes one page to pass on, `--json` the whole map. It is a map of units, never a rating of people: no form of it has a total per person. A `.mailmap` file joins two names of one person, for hg too; renames are followed.
+- `explorer --owners`: colour the project map by the number of people who changed each unit (counts, no names).
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.

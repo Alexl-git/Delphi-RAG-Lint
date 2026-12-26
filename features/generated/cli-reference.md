@@ -83,7 +83,7 @@ Described in [arch-diagram](../../docs/wiki/arch-diagram.md).
 Ask one report question and print the answer as text.
 
 ```text
-drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json] [--dl-only]
+drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -106,6 +106,9 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--max-rows` | `N` |  |  |
 | `--since` | `<rev\|YYYY-MM-DD>` |  |  |
 | `--min-support` | `N` |  |  |
+| `--if-leaves` | `<person>` | knowledge-map: also list the units that nobody but this person has changed. |  |
+| `--no-names` |  | knowledge-map: letters (A1, A2, ...) instead of the names of people, and no full path. |  |
+| `--html` |  | knowledge-map: print the map as one page that can be passed on. |  |
 | `--coverage-db` | `<idx>` |  |  |
 | `--out-root` | `<dir>` |  |  |
 | `--pairs-file` | `<f.json>` |  |  |
@@ -989,6 +992,7 @@ drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file
 | `--output` | `<file.html>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--findings` | `<lint.json>` | the lint findings file (JSON) shown in the explorer. |  |
 | `--changes-since` | `<rev\|YYYY-MM-DD>` | only what changed since this revision or date. |  |
+| `--owners` |  | colour the map by the number of people who changed each unit (counts, no names). |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--no-source-links` |  | leave the links to the source out. |  |
 | `--wiki` | `<dir>` |  |  |

@@ -668,6 +668,7 @@ Every chart question, by its **drag-lint > Reports** caption in RAD Studio. Outs
 * [Findings map: lint findings per unit (treemap)](ask-findings-map) -- `findings-map` (This project)
 * [Thread map: what thread code touches](ask-thread-map) -- `thread-map` (This project)
 * [Data module map (components, connections, consumers)](datamodule-report) -- `datamodule-map` (Type at the cursor)
+* [Units at risk: few people know them (knowledge map)](ask-knowledge-map) -- `knowledge-map` (This project)
 
 ## Lint rules
 

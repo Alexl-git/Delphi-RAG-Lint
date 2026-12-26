@@ -3,7 +3,7 @@ unit DRagLint.CLI.Explorer;
 { drag-lint 2.0 -- the `explorer` verb: Project Explorer, one offline HTML file with the map of a project.
 
     drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>]
-                       [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links]
+                       [--changes-since <rev|YYYY-MM-DD>] [--owners] [--json] [--no-source-links]
     drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) --wiki <dir> [--guides <dir>]
 
   --wiki writes a folder instead: the pages of the `site` verb with an overview, a page per area and the map in front.
@@ -41,12 +41,13 @@ function RunExplorerVerb: Integer;
 /// <param name="pSourceLinks">False removes every full path (DRagLint.Explorer.Share).</param>
 /// <param name="pFindings">A document of `lint-all --json`; '' = no findings.</param>
 /// <param name="pChangesSince">The day or revision from which commits are counted; '' = they are not.</param>
+/// <param name="pOwners">True counts the people who changed each unit.</param>
 /// <returns>The finished model; imported coverage is in it when there is any.</returns>
 /// <exception cref="EExplorerOverlay">The findings or the commit log cannot be read.</exception>
 /// <exception cref="EExplorerNoUnits">The index holds no unit of the project's own code.</exception>
 /// <exception cref="Exception">The file is not a readable index.</exception>
 function BuildExplorerModel(const pDbPath: string; pSourceLinks: Boolean; const pFindings: string = '';
-  const pChangesSince: string = ''): TExplorerModel;
+  const pChangesSince: string = ''; pOwners: Boolean = False): TExplorerModel;
 
 implementation
 
@@ -66,22 +67,22 @@ const
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
   CUsage = 'usage: drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] ' +
-    '[--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]';
+    '[--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--owners] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]';
   BYTES_PER_MB = 1024 * 1024;
   LEAST_MB = 0.1;
 
 type
-  TExplorerFlag = (efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efJson, efNoSourceLinks, efWiki, efGuides, efLink, efRtlHelp, efLibraryDb, efHelp, efOutputEncoding);
+  TExplorerFlag = (efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efOwners, efJson, efNoSourceLinks, efWiki, efGuides, efLink, efRtlHelp, efLibraryDb, efHelp, efOutputEncoding);
 
 const
   EXPLORER_FLAG_NAMES: array[TExplorerFlag] of string = ('--db', '--project', '--output', '--out', '--findings',
-    '--changes-since', '--json', '--no-source-links', '--wiki', '--guides', '--link', '--rtl-help', '--library-db', '--help', '--output-encoding');
+    '--changes-since', '--owners', '--json', '--no-source-links', '--wiki', '--guides', '--link', '--rtl-help', '--library-db', '--help', '--output-encoding');
   EXPLORER_VALUE_FLAGS = [efDb, efProject, efOutput, efOut, efFindings, efChangesSince, efWiki, efGuides, efLink, efLibraryDb, efOutputEncoding];
 
 type
   TExplorerArgs = record
     DbPath, Project, OutFile, Findings, ChangesSince, WikiDir, GuidesDir: string;
-    Json, NoSourceLinks, ShowHelp, RtlHelp: Boolean;
+    Owners, Json, NoSourceLinks, ShowHelp, RtlHelp: Boolean;
     Links: TArray<TSiteLinkSpec>;
     { as given, see LinkLibraries }
     LibraryDbs: TArray<string>;
@@ -166,6 +167,7 @@ begin
       efOutput, efOut: pArgs.OutFile:= ExpandFileName(Value); { --output is canonical, --out the alias }
       efFindings: pArgs.Findings:= ExpandFileName(Value);
       efChangesSince: pArgs.ChangesSince:= Value;
+      efOwners: pArgs.Owners:= True;
       efJson: pArgs.Json:= True;
       efNoSourceLinks: pArgs.NoSourceLinks:= True;
       efWiki: pArgs.WikiDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
@@ -204,7 +206,7 @@ begin
 end;
 
 function BuildExplorerModel(const pDbPath: string; pSourceLinks: Boolean; const pFindings: string = '';
-  const pChangesSince: string = ''): TExplorerModel;
+  const pChangesSince: string = ''; pOwners: Boolean = False): TExplorerModel;
 begin
   Result:= LoadExplorerModel(pDbPath);
   FindReadme(Result);
@@ -217,6 +219,8 @@ begin
   end;
   if pChangesSince <> '' then
     AddChanges(Result, pChangesSince);
+  if pOwners then
+    AddOwners(Result);
   if not pSourceLinks then
     MakeShareable(Result);
   GroupUnits(Result);
@@ -249,7 +253,7 @@ begin
       Exit(Fail('the charts of the wiki need Graphviz dot.exe: ' + E.Message));
   end;
   try
-    var Wiki:= TExplorerWiki.Create(BuildExplorerModel(pArgs.DbPath, True, pArgs.Findings, pArgs.ChangesSince));
+    var Wiki:= TExplorerWiki.Create(BuildExplorerModel(pArgs.DbPath, True, pArgs.Findings, pArgs.ChangesSince, pArgs.Owners));
     try
       Opts.Wiki:= Wiki;
       var Res:= GenerateSite(Opts);
@@ -298,7 +302,7 @@ begin
   if SameFileName(pArgs.OutFile, pArgs.DbPath) then
     Exit(Usage('--output names the index itself'));
   try
-    var Model:= BuildExplorerModel(pArgs.DbPath, not pArgs.NoSourceLinks, pArgs.Findings, pArgs.ChangesSince);
+    var Model:= BuildExplorerModel(pArgs.DbPath, not pArgs.NoSourceLinks, pArgs.Findings, pArgs.ChangesSince, pArgs.Owners);
     var Text:= if pArgs.Json then ExplorerJson(Model) + #10 else ExplorerPageHtml(Model, TourHtml(Model));
     if pArgs.OutFile <> '' then
     begin
