@@ -1889,7 +1889,8 @@ begin
     else if (A = '--targets') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--server-project') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--size') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) { 2.9 FEV29-D: repo read-orm }
-    else if ((A = '--derive') or (A = '--event-sides')) and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--derive') and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--event-sides') and (Result.Command = 'repo') then { switch, read from ParamStr }
     else if (A = '--mode') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) // repo gen-fib-consumer (v163 RG-FIB): DRagLint.CLI.RepoFibConsumer reads it from ParamStr
     else if (A = '--form') and (i < ParamCount) then Inc(i) // repo describe (v162 FR3-CLI): DRagLint.FieldRepo.Describe reads it from ParamStr
     else if (A = '--view') and (i < ParamCount) then Inc(i) // repo describe: ditto

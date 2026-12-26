@@ -24,6 +24,8 @@ type
     [Test] procedure IncompleteTreeIsAnError;
     /// <summary>Control: with the real tree the same child runs its tests.</summary>
     [Test] procedure RealTreeRuns;
+    /// <summary>No program of the tree names a unit twice in its uses clause: such a program does not compile, and most test programs are only built by the test that starts them.</summary>
+    [Test] procedure NoUnitTwiceInAProgram;
   end;
 
 implementation
@@ -32,6 +34,8 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
+  System.Classes,
+  System.RegularExpressions,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
@@ -75,6 +79,37 @@ end;
 procedure TDLTesterTreeTest.RealTreeRuns;
 begin
   Child(TDLPaths.RepoRoot, 0, 'ExplicitlySet_Wins');
+end;
+
+procedure TDLTesterTreeTest.NoUnitTwiceInAProgram;
+
+  function Doubles(const pText: string): string;
+  begin
+    Result:= '';
+    var Seen: TStringList:= TStringList.Create;
+    try
+      Seen.CaseSensitive:= False;
+      for var M: TMatch in TRegEx.Matches(pText, '^[ \t]*,?[ \t]*([A-Za-z_][\w.]*)[ \t]+in[ \t]+''[^'']+''', [roMultiLine, roIgnoreCase]) do
+        if Seen.IndexOf(M.Groups[1].Value) >= 0 then Result:= Result + ' ' + M.Groups[1].Value
+        else Seen.Add(M.Groups[1].Value);
+    finally
+      Seen.Free;
+    end;
+  end;
+
+begin
+  Assert.AreEqual(' uA', Doubles('uses'#13#10'  uA in ''uA.pas'','#13#10'  uB in ''uB.pas'','#13#10'  uA in ''uA.pas'';'), 'control');
+  var Found: string:= '';
+  var Programs: Integer:= 0;
+  for var Folder: string in ['src', 'tests'] do
+    for var F: string in TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.dpr', TSearchOption.soAllDirectories) do
+    begin
+      Inc(Programs);
+      var Twice: string:= Doubles(TFile.ReadAllText(F, TEncoding.ANSI));
+      if Twice <> '' then Found:= Found + sLineBreak + F + ':' + Twice;
+    end;
+  Assert.IsTrue(Programs > 50, 'programs read');
+  Assert.AreEqual('', Found);
 end;
 
 initialization
