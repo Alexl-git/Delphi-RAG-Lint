@@ -104,14 +104,15 @@ end;
 
 function PartsOf(ACalls: TKnownCalls; ARoutine: TKnownRoutine): string;
 begin
-  Result:= '';
-  if Length(ARoutine.Calls) < MIN_CALLS then Exit;
+  if Length(ARoutine.Calls) < MIN_CALLS then Exit('');
+  var LParts: TArray<string>:= nil;
   var LParameters: TArray<TKnownParameter>:= ARoutine.Parameters;
   for var I: Integer:= 0 to High(LParameters) do
   begin
     var LPart: string:= SameValueText(ARoutine, LParameters[I], I);
-    if (LPart <> '') and not ACalls.SharesParameter(ARoutine, LParameters[I].Name) then Result:= Result + (if Result = '' then '' else ' and ') + LPart;
+    if (LPart <> '') and not ACalls.SharesParameter(ARoutine, LParameters[I].Name) then LParts:= LParts + [LPart];
   end;
+  Result:= string.Join(' and ', LParts);
 end;
 
 function CheckSameValues(ACalls: TKnownCalls; const ACfg: TLintConfig): TArray<TLintFinding>;

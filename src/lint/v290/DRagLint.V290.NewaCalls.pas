@@ -18,9 +18,7 @@ interface
 
 uses
   System.Generics.Collections
-  , TreeSitter
   , DRagLint.V151.Api
-  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   ;
 
 type
@@ -70,13 +68,16 @@ type
     FSignature: string;
     FOwner: string;
     FOwnerIsClass: Boolean;
+    FCalls: TArray<TKnownCall>;
+    FIsOfTest: Boolean;
+    FIsDoubtful: Boolean;
   public
     /// <summary>The calls in file and line order.</summary>
-    Calls: TArray<TKnownCall>;  // dl:ok public-field -- REVIEWED 2026-12-26 a row that TKnownCalls fills
+    property Calls: TArray<TKnownCall> read FCalls write FCalls;
     /// <summary>True when it is declared in a unit of an automated test.</summary>
-    IsOfTest: Boolean;  // dl:ok public-field -- REVIEWED 2026-12-26 a row that TKnownCalls fills
+    property IsOfTest: Boolean read FIsOfTest write FIsOfTest;
     /// <summary>Set while the index is read: one use is not a known call.</summary>
-    IsDoubtful: Boolean;  // dl:ok public-field -- REVIEWED 2026-12-26 a row that TKnownCalls fills
+    property IsDoubtful: Boolean read FIsDoubtful write FIsDoubtful;
     /// <summary>Creates the row.</summary>
     /// <param name="ARow">The columns of the query in TKnownCalls, in its order.</param>
     constructor Create(const ARow: TArray<string>);
@@ -128,10 +129,13 @@ type
     FTests: TDictionary<string, Boolean>;
     procedure LoadRoutines;
     procedure LoadPlaces;
+    procedure AddPlace(const ARow: TArray<string>);
+    function SetsOwnResult(const ARow: TArray<string>): Boolean;
+    function IsDoubt(const ARow: TArray<string>; out AId: Int64): Boolean;
     procedure DoubtRows(const ADoubts: TList<TDoubt>; const ACertain: TDictionary<string, Boolean>);
     procedure DoubtName(const AName, AReceiver: string);
     procedure DoubtLookups;
-    procedure ReadFile(const APath: string; APlaces: TList<TPlace>);
+    class procedure ReadFile(const APath: string; APlaces: TList<TPlace>); static;
     function IsType(const AName: string): Boolean;
     function IsStandIn(ARoutine: TKnownRoutine): Boolean;
     function IsTest(const APath: string): Boolean;
@@ -164,12 +168,14 @@ uses
   , System.StrUtils
   , System.IOUtils
   , System.Generics.Defaults
+  , TreeSitter
   , DRagLint.Core.Encoding
   , DRagLint.Core.Interfaces
   , DRagLint.Core.Model
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Diagnostics.TestUnits
   , DRagLint.Lint.SharedScope
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   , DRagLint.V270.CallPaths
   , DRagLint.V270.Support
   ;
@@ -213,6 +219,18 @@ const
   SQL_DIRECTIVES = 'SELECT s.id, s.directives FROM symbols s WHERE ' + ROUTINE_NAMES + ' AND COALESCE(s.directives, '''') <> ''''';
   FOREIGN: array[0..10] of string = ('virtual', 'dynamic', 'override', 'abstract', 'message', 'external', 'export', 'stdcall', 'cdecl', 'safecall',
     'winapi');
+  U_PATH = 0;  { the columns of SQL_USES }
+  U_KIND = 1;
+  U_NAME = 2;
+  U_LINE = 3;
+  U_COL = 4;
+  U_RECEIVER = 5;
+  U_SYMBOL = 6;
+  U_EXTERNAL = 7;
+  U_TARGET = 8;
+  U_CONFIDENCE = 9;
+  U_EDGE = 10;
+  U_CALLER = 11;
   SQL_USES =
     'SELECT f.path, r.kind, r.name_text, r.start_line, r.start_col, COALESCE(r.receiver_text, ''''), COALESCE(r.symbol_id, 0), ' +
     'COALESCE(r.external_target, '''') || COALESCE(r.external_kind, ''''), COALESCE(ce.target_symbol_id, 0), COALESCE(ce.confidence, ''''), ' +
@@ -286,7 +304,6 @@ begin
   if (not LUp.IsNull) and (LUp.NodeType = V210_CALL) and V210Same(LUp.ChildByField(V210_F_ENTITY), LNode) then
   begin
     LNode:= LUp;
-    LUp:= LNode.Parent;
     for var LArgument: TTSNode in V210Args(LNode) do ACall.Arguments:= ACall.Arguments + [ArgumentOf(ASource, LArgument)];
   end;
   ACall.IsStatement:= IsOwnStatement(LNode);
@@ -365,11 +382,11 @@ begin
       if Length(LType) > 1 then LParameter.Default:= LiteralSpelling(Trim(LType[1]));
     end;
     var LNames: string:= Trim(LSides[0]);
-    if LNames.StartsWith('[') and (Pos(']', LNames) > 0) then LNames:= Trim(Copy(LNames, Pos(']', LNames) + 1, MaxInt));
-    var LFirst: string:= if Pos(' ', LNames) > 0 then Copy(LNames, 1, Pos(' ', LNames) - 1) else '';
+    if LNames.StartsWith('[') and LNames.Contains(']') then LNames:= Trim(Copy(LNames, Pos(']', LNames) + 1, MaxInt));
+    var LFirst: string:= if LNames.Contains(' ') then Copy(LNames, 1, Pos(' ', LNames) - 1) else '';
     LParameter.IsByRef:= MatchText(LFirst, [WORD_VAR, WORD_OUT]);
     if LParameter.IsByRef or SameText(LFirst, WORD_CONST) then LNames:= Copy(LNames, Length(LFirst) + 1, MaxInt);
-    LParameter.IsGrouped:= Pos(',', LNames) > 0;
+    LParameter.IsGrouped:= LNames.Contains(',');
     for var LName: string in LNames.Split([',']) do
     begin
       LParameter.Name:= Trim(LName);
@@ -387,13 +404,10 @@ end;
 
 function TKnownRoutine.PlacesText: string;
 begin
-  Result:= '';
-  for var I: Integer:= 0 to High(Calls) do
-  begin
-    if I = SHOWN_PLACES then Exit(Format('%s and %d more', [Result, Length(Calls) - SHOWN_PLACES]));
-    if I > 0 then Result:= Result + ', ';
-    Result:= Format('%s%s:%d', [Result, ExtractFileName(Calls[I].Path), Calls[I].Line]);
-  end;
+  var LPlaces: TArray<string>:= nil;
+  for var LCall: TKnownCall in Copy(FCalls, 0, SHOWN_PLACES) do LPlaces:= LPlaces + [Format('%s:%d', [ExtractFileName(LCall.Path), LCall.Line])];
+  Result:= string.Join(', ', LPlaces);
+  if Length(FCalls) > SHOWN_PLACES then Result:= Format('%s and %d more', [Result, Length(FCalls) - SHOWN_PLACES]);
 end;
 
 { ---------- TKnownCalls ---------- }
@@ -496,25 +510,52 @@ begin
   for var LDoubt: TDoubt in ADoubts do
   begin
     if ACertain.ContainsKey(LDoubt.Key) then Continue;
-    if LDoubt.Id <> 0 then FById[LDoubt.Id].IsDoubtful:= True
+    var LRoutine: TKnownRoutine;
+    if (LDoubt.Id <> 0) and FById.TryGetValue(LDoubt.Id, LRoutine) then LRoutine.IsDoubtful:= True
     else DoubtName(LDoubt.Name, LDoubt.Receiver);
   end;
 end;
 
+{ A bound use of a routine under judgement: a call to read later, or its address, which means calls nobody sees. }
+procedure TKnownCalls.AddPlace(const ARow: TArray<string>);
+begin
+  var LPlace: TPlace;
+  if not FById.TryGetValue(StrToInt64(ARow[U_TARGET]), LPlace.Routine) then Exit;
+  if ARow[U_EDGE] <> '' then
+  begin
+    LPlace.Routine.IsDoubtful:= True;
+    Exit;
+  end;
+  LPlace.Line:= StrToInt(ARow[U_LINE]);
+  LPlace.Col:= StrToInt(ARow[U_COL]);
+  LPlace.Caller:= StrToInt64(ARow[U_CALLER]);
+  var LList: TList<TPlace>;
+  if not FPlaces.TryGetValue(ARow[U_PATH], LList) then
+  begin
+    LList:= TList<TPlace>.Create;
+    FPlaces.Add(ARow[U_PATH], LList);
+  end;
+  LList.Add(LPlace);
+end;
+
+{ F := 1 inside F sets its result. }
+function TKnownCalls.SetsOwnResult(const ARow: TArray<string>): Boolean;
+begin
+  var LRoutine: TKnownRoutine;
+  Result:= (ARow[U_KIND] = KIND_WRITE) and FById.TryGetValue(StrToInt64(ARow[U_CALLER]), LRoutine) and SameText(LRoutine.Name, ARow[U_NAME]);
+end;
+
+{ True for a use that may be one of a routine under judgement. AId is that routine when the row names it, else 0. }
+function TKnownCalls.IsDoubt(const ARow: TArray<string>; out AId: Int64): Boolean;
+begin
+  AId:= 0;
+  var LIsAmbiguous: Boolean:= ARow[U_CONFIDENCE] = AMBIGUOUS;
+  if SetsOwnResult(ARow) or not LIsAmbiguous and (ARow[U_EXTERNAL] <> '') then Exit(False);
+  if not LIsAmbiguous then AId:= StrToInt64(ARow[U_SYMBOL]);
+  Result:= (AId = 0) or FById.ContainsKey(AId);
+end;
+
 procedure TKnownCalls.LoadPlaces;
-const
-  U_PATH = 0;
-  U_KIND = 1;
-  U_NAME = 2;
-  U_LINE = 3;
-  U_COL = 4;
-  U_RECEIVER = 5;
-  U_SYMBOL = 6;
-  U_EXTERNAL = 7;
-  U_TARGET = 8;
-  U_CONFIDENCE = 9;
-  U_EDGE = 10;
-  U_CALLER = 11;
 var
   LCertain: TDictionary<string, Boolean>;
   LDoubts: TList<TDoubt>;
@@ -526,43 +567,19 @@ begin
       procedure(ARow: TArray<string>)
       var
         LDoubt: TDoubt;
-        LPlace: TPlace;
-        LList: TList<TPlace>;
       begin
         LDoubt.Key:= LowerCase(ARow[U_PATH]) + '|' + ARow[U_LINE] + '|' + ARow[U_COL];
-        LDoubt.Name:= ARow[U_NAME];
-        LDoubt.Receiver:= ARow[U_RECEIVER];
-        LDoubt.Id:= 0;
         if ARow[U_CONFIDENCE] = CERTAIN then
         begin
           LCertain.AddOrSetValue(LDoubt.Key, True);
-          if not FById.TryGetValue(StrToInt64(ARow[U_TARGET]), LPlace.Routine) then Exit;
-          if ARow[U_EDGE] <> '' then  { taken as a value }
-          begin
-            LPlace.Routine.IsDoubtful:= True;
-            Exit;
-          end;
-          LPlace.Line:= StrToInt(ARow[U_LINE]);
-          LPlace.Col:= StrToInt(ARow[U_COL]);
-          LPlace.Caller:= StrToInt64(ARow[U_CALLER]);
-          if not FPlaces.TryGetValue(ARow[U_PATH], LList) then
-          begin
-            LList:= TList<TPlace>.Create;
-            FPlaces.Add(ARow[U_PATH], LList);
-          end;
-          LList.Add(LPlace);
-          Exit;
-        end;
-        if (ARow[U_CONFIDENCE] <> AMBIGUOUS) and (ARow[U_EXTERNAL] <> '') then Exit;
-        var LSymbol: Int64:= StrToInt64(ARow[U_SYMBOL]);
-        if (ARow[U_KIND] = KIND_WRITE) and FById.TryGetValue(StrToInt64(ARow[U_CALLER]), LPlace.Routine) and
-          SameText(LPlace.Routine.Name, LDoubt.Name) then Exit;  { F := 1 inside F sets its result }
-        if (LSymbol <> 0) and (ARow[U_CONFIDENCE] <> AMBIGUOUS) then
+          AddPlace(ARow);
+        end
+        else if IsDoubt(ARow, LDoubt.Id) then
         begin
-          if not FById.ContainsKey(LSymbol) then Exit;
-          LDoubt.Id:= LSymbol;
+          LDoubt.Name:= ARow[U_NAME];
+          LDoubt.Receiver:= ARow[U_RECEIVER];
+          LDoubts.Add(LDoubt);
         end;
-        LDoubts.Add(LDoubt);
       end);
     DoubtRows(LDoubts, LCertain);
   finally
@@ -570,14 +587,13 @@ begin
     LCertain.Free;
   end;
 end;
-
 procedure TKnownCalls.DoubtLookups;
 begin
   PathQuery(FCtx, SQL_LOOKUPS, procedure(ARow: TArray<string>) begin DoubtName(ARow[0], ''); end);
 end;
 
 { Reads the calls that stand in one file. A place the tree does not have makes its routine doubtful. }
-procedure TKnownCalls.ReadFile(const APath: string; APlaces: TList<TPlace>);
+class procedure TKnownCalls.ReadFile(const APath: string; APlaces: TList<TPlace>);
 var
   LWanted: TDictionary<Int64, Integer>;
   LSource: TBytes;
@@ -673,12 +689,14 @@ begin
     for var LRoutine: TKnownRoutine in FById.Values do
     begin
       if LRoutine.IsDoubtful or (LRoutine.Calls = nil) or OnlyTestsCall(LRoutine) or IsStandIn(LRoutine) then Continue;
-      TArray.Sort<TKnownCall>(LRoutine.Calls, TComparer<TKnownCall>.Construct(
+      var LCalls: TArray<TKnownCall>:= LRoutine.Calls;
+      TArray.Sort<TKnownCall>(LCalls, TComparer<TKnownCall>.Construct(
         function(const ALeft, ARight: TKnownCall): Integer
         begin
           Result:= CompareText(ALeft.Path, ARight.Path);
           if Result = 0 then Result:= ALeft.Line - ARight.Line;
         end));
+      LRoutine.Calls:= LCalls;
       LOut.Add(LRoutine);
     end;
     LOut.Sort(TComparer<TKnownRoutine>.Construct(

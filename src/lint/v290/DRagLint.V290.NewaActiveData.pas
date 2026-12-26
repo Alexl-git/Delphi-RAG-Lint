@@ -121,7 +121,7 @@ begin
   if (ACtx.DfmPath = '') or not WantsActiveData(ACtx) then Exit;
   try
     LModel:= TDfmModel.Parse(TEncoding.ANSI.GetString(ReadFormBytes(ACtx.DfmPath)));
-  except  // dl:ok bare-except, try-except-swallowed -- REVIEWED 2026-12-26 NEWRULE29-A: an unreadable form file keeps the rule silent: no finding beats a false finding
+  except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-12-26 NEWRULE29-A: an unreadable form file keeps the rule silent: no finding beats a false finding
     Exit;
   end;
   try
