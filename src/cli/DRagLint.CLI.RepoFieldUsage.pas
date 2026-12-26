@@ -52,7 +52,7 @@ function RunRepoFieldUsageVerb(const pSub, pProject: string; pJson: Boolean): In
 implementation
 
 uses
-  System.SysUtils,
+  DRagLint.Core.CmdArgs, System.SysUtils,
   System.Classes,
   System.Generics.Collections,
   DRagLint.Core.Model, { JsonEscape }

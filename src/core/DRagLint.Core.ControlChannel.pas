@@ -152,6 +152,15 @@ function ControlChannelEnabledFor(const ACommand: string): Boolean;
 /// </remarks>
 procedure SetInProcessHost;
 
+/// <summary>True after SetInProcessHost: this process is a host that runs the CLI, not the engine itself.</summary>
+/// <returns>False in the engine.</returns>
+function IsInProcessHost: Boolean;
+
+/// <summary>True for a verb whose run publishes a status pipe (BeatChannelOpen starts a thread for it).</summary>
+/// <param name="ACommand">The verb; 'cycles --fix' for the repair run of cycles.</param>
+/// <returns>Always False in an in-process host.</returns>
+function BeatChannelEnabledFor(const ACommand: string): Boolean;
+
 /// <summary>The current user's SID as a string (<c>S-1-5-21-...</c>).</summary>
 /// <returns>The SID string, or '' when the token cannot be read.</returns>
 /// <remarks>
@@ -1224,6 +1233,11 @@ begin
   ABeat:= Default(TEngineBeat);
   Result:= ControlRequest(BeatPipeNameFor(APid), CONTROL_MSG_STATUS + #9 + CONTROL_STATUS_ARG_BEAT, AConnectTimeoutMs, Reply, Err)
            and ParseBeatReply(Reply, ABeat);
+end;
+
+function IsInProcessHost: Boolean;
+begin
+  Result:= GInProcessHost;
 end;
 
 function BeatChannelEnabledFor(const ACommand: string): Boolean;

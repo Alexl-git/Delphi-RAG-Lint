@@ -1000,6 +1000,8 @@ uses
   DRagLint.Charts.Q.RoundTrip in '..\charts\DRagLint.Charts.Q.RoundTrip.pas',
   DRagLint.CLI.CycleFix in 'DRagLint.CLI.CycleFix.pas',
   DRagLint.CLI.CycleOwners in 'DRagLint.CLI.CycleOwners.pas',
+  DRagLint.CLI.StartWatch in 'DRagLint.CLI.StartWatch.pas',
+  DRagLint.Core.CmdArgs in '..\core\DRagLint.Core.CmdArgs.pas',
   DRagLint.CLI.UnitContext in 'DRagLint.CLI.UnitContext.pas',
   DRagLint.CLI.LibraryReady in 'DRagLint.CLI.LibraryReady.pas',
   DRagLint.CLI.LibraryFresh in 'DRagLint.CLI.LibraryFresh.pas',

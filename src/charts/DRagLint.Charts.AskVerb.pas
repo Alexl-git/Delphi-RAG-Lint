@@ -256,7 +256,7 @@ function RunAskVerbFromCommandLine: Integer;
 implementation
 
 uses
-  DRagLint.CLI.RenewHint,
+  DRagLint.Core.CmdArgs, DRagLint.CLI.RenewHint,
   System.SysUtils, System.IOUtils, System.JSON, System.StrUtils
   , DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Index.Freshness
   , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the stale-index reason constant travels with CliErrorLine, which formats it

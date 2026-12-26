@@ -371,6 +371,10 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
 
 ## 2. The command line in full
 
+A double quote inside an argument is written `\"` (2.9): `query --text "say \"hi\" twice"`. Quotes come in pairs, the
+first one behind a blank or an opening character; one alone is read directly before the end (`"size 5\"`). A path that
+ends in a backslash keeps its meaning: `--db "C:\dir\"` ends at that quote, as before.
+
 The short block at the top is what to paste. This section is the longer text for an AI that
 runs `drag-lint` as a command (or needs a verb that has no MCP tool). `<DB>` is a path that
 `resolve-dbs` printed.

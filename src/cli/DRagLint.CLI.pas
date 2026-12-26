@@ -23,7 +23,7 @@ function Run: Integer;
 implementation
 
 uses
-  DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
+  DRagLint.Core.CmdArgs, DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
   DRagLint.CLI.JsonAnswers { 2.8 JSON28: --json aliases },
   DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
@@ -133,6 +133,7 @@ uses
   , DRagLint.CLI.Workspace { workspace / forms-csv / menu-tree / menu-drift verbs (v1511 SPLIT) }
   , DRagLint.CLI.Sql { sql verb (v1511 SPLIT) }
   , DRagLint.CLI.Wiki { wiki verb (v1511 SPLIT) }
+  , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.CLI.IndexRunMark { 2.6: the started-not-finished mark of an index run }
   , DRagLint.CLI.Shutdown { ide-release / shutdown verbs (v1511 SPLIT) }
   , DRagLint.CLI.Schema { schema verb (v1511 SPLIT) }
@@ -2637,6 +2638,8 @@ begin
     TSharedFacts.ProjectTag:= if Length(Args.DbPaths) > 1 then '' else ProjectTagOfDb(Args.DbPath);
     { 1.40 heartbeat: the verbs the IDE waits on publish their status record on a status-only pipe; it closes
       at exit (the unit's finalization). Advisory -- a run without one is judged the old way. }
+    if Args.Command = 'index' then StartWatchStep(Args.Command, 'loading sqlite3.dll'); { 2.9: ended when the database is open }
+    if BeatChannelEnabledFor(Args.Command) then LoadSqliteEarly; { before the status thread of the next line starts }
     BeatChannelOpen(if (Args.Command = 'cycles') and Args.Fix then 'cycles --fix' else Args.Command, // 142-cyc D4: only the fix run reports
       DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION);
     GStageStallExitMin:= Args.StallExitMin;

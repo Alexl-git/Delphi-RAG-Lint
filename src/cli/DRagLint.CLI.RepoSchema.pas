@@ -52,7 +52,7 @@ function RunRepoSchemaVerb(const pSub, pPath, pConnection: string; pJson: Boolea
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.IOUtils,

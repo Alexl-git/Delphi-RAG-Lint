@@ -14,7 +14,7 @@ function RunDocCoverageVerb: Integer;
 implementation
 
 uses
-  System.SysUtils
+  DRagLint.Core.CmdArgs, System.SysUtils
   , System.JSON
   , System.Math
   , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the text of an unknown flag is owned there for all verbs

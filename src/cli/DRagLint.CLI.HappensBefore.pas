@@ -48,7 +48,7 @@ function RunHappensBeforeVerb: Integer;
 implementation
 
 uses
-  DRagLint.CLI.RenewHint,
+  DRagLint.Core.CmdArgs, DRagLint.CLI.RenewHint,
   System.SysUtils
 , System.IOUtils
 , DRagLint.Core.CliError // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors

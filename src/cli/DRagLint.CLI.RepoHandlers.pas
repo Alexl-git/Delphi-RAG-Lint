@@ -48,7 +48,7 @@ function RunRepoHandlersVerb(const pSub, pPath: string; pJson: Boolean): Integer
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.StrUtils,
   System.Classes,

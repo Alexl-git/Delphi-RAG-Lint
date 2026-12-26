@@ -44,7 +44,7 @@ function RunGenParamArray(const pProject, pInFile: string; pJson: Boolean): Inte
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.IOUtils,
