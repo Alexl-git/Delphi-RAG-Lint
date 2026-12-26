@@ -17,7 +17,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`assign-override-unsafe-cast`](assign-override-unsafe-cast.md) - Assign(Source: TPersistent) override that hard-casts Source without an is test, or never reaches inherited Assign for a Source of another class. Source as T is a checked cast and is not reported
 * [`assignment-narrows`](assignment-narrows.md) - Wider integer assigned to a narrower integer variable
 * [`bad-bit-mask`](bad-bit-mask.md) - Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong
-* [`bare-except`](bare-except.md) - Bare except (no 'on E: ... do') catches every exception, even EOutOfMemory -- catch a specific exception class.
+* [`bare-except`](bare-except.md) - Bare except (no 'on E: ... do'), or an else behind the handlers, catches every exception, even EOutOfMemory -- catch a specific exception class.
 * [`bare-free-in-finally`](bare-free-in-finally.md) - Free without a receiver in a finally section frees Self, the local object of the method is left
 * [`bare-reraise-outside-handler`](bare-reraise-outside-handler.md) - Bare raise outside every except handler: no exception to re-raise, fails at run time
 * [`begin-end-pair-not-in-finally`](begin-end-pair-not-in-finally.md) - BeginUpdate/EndUpdate style pair whose closing call is missing or not in a finally -- an exception leaves the resource held

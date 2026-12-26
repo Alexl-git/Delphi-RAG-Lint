@@ -9,8 +9,7 @@ uses
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas',
-  DRagLint.Lint.Baseline in '..\..\src\lint\DRagLint.Lint.Baseline.pas',
-  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas';
+  DRagLint.Lint.Baseline in '..\..\src\lint\DRagLint.Lint.Baseline.pas';
 
 var
   GPass, GFail: Integer;

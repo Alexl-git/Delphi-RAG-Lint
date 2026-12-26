@@ -57,7 +57,7 @@ begin
   FillChar(Dyn[0], 64, 0);
   FillChar(S, 64, 0);
   FillChar(A1, N, 0);
-  Move(A2[2], A1, 15);
+  Move(A2[2], A1, 15); // FIRE memory-op-count-exceeds-buffer
   // FillChar(A1, 64, 0);
 end;
 

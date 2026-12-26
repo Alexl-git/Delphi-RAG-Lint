@@ -315,7 +315,7 @@ begin
   finally
     TMonitor.Exit(GLock);
   end;
-  if ACtx.NarrowRule <> '' then ReportSchemaRun(Note, IsQuiet);
+  if ACtx.Narrowed or (ACtx.NarrowRule <> '') then ReportSchemaRun(Note, IsQuiet);
 end;
 
 function MayUseFields(const AFile: string): Boolean;

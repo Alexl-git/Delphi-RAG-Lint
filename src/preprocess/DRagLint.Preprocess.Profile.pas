@@ -643,7 +643,7 @@ begin
   if TRegEx.IsMatch(LText, '\$\((Base|Cfg_)|\sor\s', [roIgnoreCase]) then Exit(False);
   for var LPart: string in TRegEx.Split(LText, '\s+and\s+', [roIgnoreCase]) do
   begin
-    var LClause: TMatch := TRegEx.Match(LPart, CLAUSE_PATTERN);  // dl:ok regex-created-in-loop@1efd -- REVIEWED 2026-12-26 W33: a few conditions of one project file
+    var LClause: TMatch := TRegEx.Match(LPart, CLAUSE_PATTERN);  // dl:ok regex-created-in-loop@1efd -- REVIEWED 2026-12-26 INT29: a project file has a few groups; it is read once per run
     if not LClause.Success then Exit(False);
     if SameText(Expanded(LClause.Groups[1].Value), Expanded(LClause.Groups[3].Value)) <> (LClause.Groups[2].Value = '==') then Exit(False);
   end;
@@ -673,7 +673,7 @@ begin
   Next := 0;
   for var LGroup: TMatch in TRegEx.Matches(AContent, GROUP_PATTERN, [roIgnoreCase, roSingleLine]) do
   begin
-    var LValue: TMatch := TRegEx.Match(LGroup.Groups[2].Value, '<' + AProperty + '>(.*?)</' + AProperty + '>', [roIgnoreCase, roSingleLine]);  // dl:ok regex-created-in-loop@e88d -- REVIEWED 2026-12-26 W33: the property groups of one project file
+    var LValue: TMatch := TRegEx.Match(LGroup.Groups[2].Value, '<' + AProperty + '>(.*?)</' + AProperty + '>', [roIgnoreCase, roSingleLine]);  // dl:ok regex-created-in-loop@e88d -- REVIEWED 2026-12-26 INT29: a project file has a few groups; it is read once per run
     if not LValue.Success or not PlainGroupHolds(AContent, LGroup.Groups[1].Value, APlatform, AConfig) then Continue;
     Step.At := LGroup.Index;
     Step.Group := PLAIN_GROUP;

@@ -197,6 +197,8 @@
         <DCCReference Include="..\lint\DRagLint.Lint.QueryShapes.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Linter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RuleGuard.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.RunPlan.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.PhaseTimer.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionNaming.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionUnitWriter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ProjectChecks.pas"/>
@@ -605,6 +607,7 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.LocalOutParam.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.LocalHides.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.LocalOwnUnit.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.OtherShapes.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ProofRules.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ProofTree.pas"/>
@@ -676,6 +679,7 @@
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.FieldEvents.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.FieldJourney.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.FormData.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.FormDataMap.pas"/>

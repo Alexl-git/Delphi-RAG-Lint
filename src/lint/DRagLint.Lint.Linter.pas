@@ -302,6 +302,10 @@ type
       /// every other rule's findings (CLI LintNarrowRule).
       /// </remarks>
       property OnlyRuleId: string read FOnlyRuleId write FOnlyRuleId;
+      /// <summary>Does this run want any query rule or built-in walk for a Pascal file? (2.9)</summary>
+      /// <returns>False when LintFile would read the file and return nothing. Ask it after OnlyRuleId, DisabledRuleIds and
+      /// ExceptionsUnit are set.</returns>
+      function WantsPascal: Boolean;
       /// <summary>Rule ids switched off for this run (--disable, a config "disabled"
       /// entry or a rule_overrides entry): their .scm queries and built-in walks do
       /// not run, and a file no remaining rule wants is not even parsed. Empty (the
@@ -1461,6 +1465,14 @@ begin
   Result:= False;
 end;
 
+function TLinter.WantsPascal: Boolean;
+begin
+  if (FOnlyRuleId = '') and (Length(FDisabledRuleIds) = 0) then Exit(True);
+  Result:= Wants('field-by-name-in-loop') or ((FExcUnit <> '') and Wants('raise-bare-exception'));
+  for var QR: TQueryRule in FQueryRules do
+    if Wants(QR.Id) then Exit(True);
+end;
+
 { v165 LAZYQ: the .scm rules this file runs, in load order -- the D17 OnlyRuleId filter, the
   literal pre-filter and the file-text scope, moved out of CheckFileImpl unchanged so the pending
   ones among them compile in one parallel batch before any runs. }
@@ -1574,15 +1586,7 @@ begin
       (DISABLEFIX-167). }
     if (FOnlyRuleId <> '') or (Length(FDisabledRuleIds) > 0) then
     begin
-      var AnyWanted: Boolean;
-      if IsDfm then AnyWanted:= Wants('parser-error') or Wants('dfm-hardcoded-credential')
-      else
-      begin
-        AnyWanted:= Wants('field-by-name-in-loop')
-          or ((FExcUnit <> '') and Wants('raise-bare-exception'));
-        for var QR: TQueryRule in FQueryRules do
-          if Wants(QR.Id) then AnyWanted:= True;
-      end;
+      var AnyWanted: Boolean:= if IsDfm then Wants('parser-error') or Wants('dfm-hardcoded-credential') else WantsPascal;
       if not AnyWanted then Exit(nil);
     end;
     { SESSION 25 B2 follow-up: time the READ+PARSE alone, separately from

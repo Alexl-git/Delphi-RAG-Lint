@@ -43,7 +43,7 @@ type
 
   /// <summary>A form and the code of its unit, asked about event code that was read from it.</summary>
   /// <remarks>Read only; not thread-safe. The index connection is not owned.</remarks>
-  TFrFormCode = class  // dl:ok high-response@0ef3 -- REVIEWED 2026-12-25 FEV29-C: most of it is DFM and index reading
+  TFrFormCode = class
   strict private
     FDocument: TDfmDocument;
     FUnits: TObjectDictionary<string, TFrUnitRoutines>;

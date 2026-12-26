@@ -15,7 +15,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 790. A 
 * [`assign-override-unsafe-cast`](Rule-Examples-bug-patterns-a-d#assign-override-unsafe-cast) - Assign(Source: TPersistent) override that hard-casts Source without an is test, or never reaches inherited Assign for a Source of another class. Source as T is a checked cast and is not reported
 * [`assignment-narrows`](Rule-Examples-bug-patterns-a-d#assignment-narrows) - Wider integer assigned to a narrower integer variable
 * [`bad-bit-mask`](Rule-Examples-bug-patterns-a-d#bad-bit-mask) - Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong
-* [`bare-except`](Rule-Examples-bug-patterns-a-d#bare-except) - Bare except (no 'on E: ... do') catches every exception, even EOutOfMemory -- catch a specific exception class.
+* [`bare-except`](Rule-Examples-bug-patterns-a-d#bare-except) - Bare except (no 'on E: ... do'), or an else behind the handlers, catches every exception, even EOutOfMemory -- catch a specific exception class.
 * [`bare-free-in-finally`](Rule-Examples-bug-patterns-a-d#bare-free-in-finally) - Free without a receiver in a finally section frees Self, the local object of the method is left
 * [`bare-reraise-outside-handler`](Rule-Examples-bug-patterns-a-d#bare-reraise-outside-handler) - Bare raise outside every except handler: no exception to re-raise, fails at run time
 * [`begin-end-pair-not-in-finally`](Rule-Examples-bug-patterns-a-d#begin-end-pair-not-in-finally) - BeginUpdate/EndUpdate style pair whose closing call is missing or not in a finally -- an exception leaves the resource held

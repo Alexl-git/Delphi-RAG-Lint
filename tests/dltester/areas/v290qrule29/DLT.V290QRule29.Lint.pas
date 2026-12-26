@@ -58,6 +58,12 @@ type
 
 implementation
 
+// positive-control: own-query-outside-datamodule
+// positive-control: own-form-uses-data-layer
+// positive-control: own-routine-without-caller
+// positive-control: own-sql-names-table
+// positive-control: own-class-member-count
+
 uses
   System.SysUtils,
   System.IOUtils,

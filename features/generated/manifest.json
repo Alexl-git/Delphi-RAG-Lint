@@ -17367,6 +17367,44 @@
       }
     },
     {
+      "id": "v290-lint-all-speed",
+      "title": "lint-all says where its time went (--timings)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.9.0",
+      "summary": "lint-all --rule computes only what the listed rules need; --timings names the seconds of every phase and the skipped ones",
+      "intro": "Read this when a lint-all takes too long, or when you want a few rules only and do not want to pay for the rest.",
+      "help": {
+        "what": "`drag-lint lint-all --timings` prints a table on stderr when the run is over: each phase with its elapsed seconds and the processor seconds of the process, then the checks of the per-file scan. A phase that no rule of the run needs is listed as skipped, with the reason. A run with `--rule` computes only what the listed rules need and reports the same rows for them as the full run.",
+        "when": "Use it when a lint-all takes long and you want to know which part, or to see what a list of rules costs. On a busy PC compare the processor seconds, not the elapsed ones.",
+        "example": "```text\ndrag-lint lint-all --db demo.sqlite --rule object-leak,write-only-local --timings\n```\n\nprints the findings of the two rules, then the table. The rule groups and the project rules are in it as skipped.",
+        "flags": "`--timings` prints the table; stdout and the exit code stay the same. `--notices-file <path>` also writes it as a row with the notice id `lint-timings` and a `timings` object."
+      },
+      "wikiPage": "lint-all-speed",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db app.sqlite --rule object-leak --timings",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--rule <id>[,<id>...]] [--timings] (--timings: seconds and processor seconds per phase on stderr, the skipped phases with the reason; a run narrowed by --rule computes only what its rules need)",
+          "flags": [
+            {
+              "name": "--timings",
+              "summary": "print a table on stderr when the run is over: each phase with its seconds and processor seconds, or skipped and why; --notices-file gets it as the row lint-timings with a timings object"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.7.0",
+        "surfaceHash": "b018be035efd7a36a2aba56124829a96e2be8c57a6caa609edcd889df20e5afe"
+      }
+    },
+    {
       "id": "lint-all",
       "title": "lint-all",
       "group": "linting",
@@ -20304,7 +20342,7 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.7.0",
-        "surfaceHash": "4dd43443ba05e5f2aa05039921cdb49b57bf42d5d345fa26645e7262c03ad330"
+        "surfaceHash": "8e4227a99589fc0e43df407ab5b57e7127642f0d21db452a9569c8ff466e8c2e"
       }
     },
     {
@@ -21956,7 +21994,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n786 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n791 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -46571,7 +46609,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Bare except (no 'on E: ... do') catches every exception, even EOutOfMemory -- catch a specific exception class (bug-patterns, info, fixable)",
+        "summary": "Bare except (no 'on E: ... do'), or an else behind the handlers, catches every exception, even EOutOfMemory -- catch a specific... (bug-patterns, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

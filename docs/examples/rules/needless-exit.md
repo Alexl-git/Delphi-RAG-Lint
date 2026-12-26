@@ -1,27 +1,26 @@
 ---
 rule: needless-exit
-also: redundant-continue-exit
 ---
 
 # needless-exit
 
-The routine ends there anyway. The reader looks for code after it that should be skipped.
+The routine ends there anyway. `Exit(Result)` as the last statement gives the function the value it has already. A plain `Exit` there is reported by `redundant-continue-exit`.
 
 ## Wrong
 
 ```pascal
-procedure Report(ACount: Integer);
+function Twice(AValue: Integer): Integer;
 begin
-  Writeln(ACount);
-  Exit;
+  Result := AValue * 2;
+  Exit(Result);
 end;
 ```
 
 ## Right
 
 ```pascal
-procedure Report(ACount: Integer);
+function Twice(AValue: Integer): Integer;
 begin
-  Writeln(ACount);
+  Result := AValue * 2;
 end;
 ```

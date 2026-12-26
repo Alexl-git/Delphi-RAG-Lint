@@ -19,7 +19,7 @@ implementation
 
 uses
   System.SysUtils,
-  System.Generics.Collections, // dl:ok unused-unit-in-uses -- H2443: TJSONArray's inline routines need it in sight
+  System.Generics.Collections,
   System.JSON;
 
 { The list to cut below pFrom: along the longest member of each object, the first list with two entries or more. pName is

@@ -12,3 +12,26 @@
   body: (block (raise
     exception: (identifier) @reraised) @warn))
   (#eq? @var @reraised))
+; The same below an if of the handler: the arm itself, a block in the arm, and an if in the else arm.
+((exceptionHandler
+  variable: (identifier) @var
+  body: [
+    (if (raise exception: (identifier) @reraised) @warn)
+    (ifElse (raise exception: (identifier) @reraised) @warn)
+    (if (block (raise exception: (identifier) @reraised) @warn))
+    (ifElse (block (raise exception: (identifier) @reraised) @warn))
+  ])
+  (#eq? @var @reraised))
+((exceptionHandler
+  variable: (identifier) @var
+  body: (block [
+    (if (raise exception: (identifier) @reraised) @warn)
+    (ifElse (raise exception: (identifier) @reraised) @warn)
+    (if (block (raise exception: (identifier) @reraised) @warn))
+    (ifElse (block (raise exception: (identifier) @reraised) @warn))
+    (ifElse (if (raise exception: (identifier) @reraised) @warn))
+    (ifElse (ifElse (raise exception: (identifier) @reraised) @warn))
+    (ifElse (if (block (raise exception: (identifier) @reraised) @warn)))
+    (ifElse (ifElse (block (raise exception: (identifier) @reraised) @warn)))
+  ]))
+  (#eq? @var @reraised))

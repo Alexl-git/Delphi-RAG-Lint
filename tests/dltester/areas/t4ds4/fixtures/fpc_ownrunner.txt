@@ -350,3 +350,8 @@ override-reads-field-set-later	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pa
 lock-held-over-io	tests\dltester\areas\v290newrule29b\DLT.V290newrule29b.Rules.pas
 io-in-frequent-ui-event	tests\dltester\areas\v290newrule29b\DLT.V290newrule29b.Rules.pas
 comment-names-missing-member	tests\dltester\areas\v290newrule29b\DLT.V290newrule29b.Rules.pas
+own-query-outside-datamodule	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas
+own-form-uses-data-layer	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas
+own-routine-without-caller	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas
+own-sql-names-table	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas
+own-class-member-count	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas

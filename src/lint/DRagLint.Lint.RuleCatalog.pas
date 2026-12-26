@@ -586,7 +586,7 @@ begin
     for var R: TRuleInfo in TRuleCatalog.BuiltinRegistry do
       if SameText(R.Id, AId) then Exit(True);
 end;
-function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalcase@246e -- REVIEWED 2026-11-13 v151 FRAME: keeps the former const name so every consumer compiles unchanged
+function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;
 begin
   var IndexOff: TArray<string>;
   IndexRows(IndexOff);

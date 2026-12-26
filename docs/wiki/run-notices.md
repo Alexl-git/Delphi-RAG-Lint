@@ -54,6 +54,7 @@ A finding row never has a `kind` member. A row about rules that were left out (`
 | `index-rule-failed` | a rule of your own (`*.dlrule.json`) gave no findings: its file is broken, its query was refused or is wrong, or it reached its time limit; a run that would exit 0 exits 2 (2.9, see [own-rules](own-rules)) |
 | `index-rule-limited` | a rule of your own was not run because the index lacks what it needs, or not all of its rows are reported; the exit code stays (2.9) |
 | `index-rules-not-allowed` | the project has rules of your own that this machine has not allowed yet, so they did not run; the text names the folder and the command `rule-allow`; a run that would exit 0 exits 2 (2.9, see [own-rules](own-rules)) |
+| `lint-timings` | where the time of a lint-all went, only with `--timings` (2.9); row member `timings` (see [lint-all-speed](lint-all-speed)) |
 
 `drag-lint rules --json` carries `"notice": true` on these ids (when the catalog lists them) and
 `"notice": false` on every finding rule, so a tool can ask the engine instead of keeping its own list.
