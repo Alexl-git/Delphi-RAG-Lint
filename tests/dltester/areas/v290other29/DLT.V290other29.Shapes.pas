@@ -174,7 +174,7 @@ type
     [TestCase('ElseSemicolon', 'else ;|empty-except|12', '|')]
     [TestCase('ElseEmptyBlock', 'else begin end;|empty-except|12', '|')]
     [TestCase('ElseNotEmpty', 'else Beep;|empty-except|-', '|')]
-    [TestCase('SecondEmpty', 'on E: EAbort do ;|empty-on-handler|12', '|')]
+    [TestCase('SecondEmpty', 'on E: EOSError do ;|empty-on-handler|12', '|')]
     [TestCase('SecondReraise', 'on E: EAbort do raise E;|reraise-loses-stack|12', '|')]
     [TestCase('SecondNested', 'on E: EAbort do~    try Beep; except on EAbort do Beep; end;|nested-try-except|13', '|')]
     [TestCase('ElseNested', 'else~    try Beep; except on EAbort do Beep; end;|nested-try-except|13', '|')]
