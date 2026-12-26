@@ -46,6 +46,7 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
+  Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DfmRead,
@@ -203,23 +204,29 @@ var
   VRule: TFrEventSide;
   VWrite: TFrEventWrite;
   VTable, VColumn, VDataset: string;
+  VPath, VLine, VDatasetText, VFieldText, VFieldName: TField;
 begin
   VTables := TFormTables.Create(pRepo, pIndex);
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pIndex;
     VQuery.Open(SQL_ACCESS);
+    VPath := VQuery.FieldByName('PATH');
+    VLine := VQuery.FieldByName('LINE');
+    VDatasetText := VQuery.FieldByName('DATASET');
+    VFieldText := VQuery.FieldByName('FIELD');
+    VFieldName := VQuery.FieldByName('NAME');
     while not VQuery.Eof do
     begin
       VWrite := Default(TFrEventWrite);
-      VWrite.FileName := VQuery.FieldByName('PATH').AsString;
-      VWrite.Line := VQuery.FieldByName('LINE').AsInteger;
-      VDataset := VQuery.FieldByName('DATASET').AsString;
-      VColumn := VQuery.FieldByName('NAME').AsString;
+      VWrite.FileName := VPath.AsString;
+      VWrite.Line := VLine.AsInteger;
+      VDataset := VDatasetText.AsString;
+      VColumn := VFieldName.AsString;
       VTable := '';
       if VColumn = '' then
       begin
-        VWrite.Code := VQuery.FieldByName('FIELD').AsString;
+        VWrite.Code := VFieldText.AsString;
         VTables.FieldColumn(LastName(VWrite.Code), VWrite.FileName, VTable, VColumn);
       end
       else
@@ -251,20 +258,25 @@ var
   VQuery: TFDQuery;
   VWrite: TFrEventWrite;
   VClass, VFront: string;
+  VPath, VLine, VClassName, VProperty: TField;
 begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pIndex;
     VQuery.Open(SQL_PROPERTY, [pRule.Item]);
+    VPath := VQuery.FieldByName('PATH');
+    VLine := VQuery.FieldByName('LINE');
+    VClassName := VQuery.FieldByName('CLASS');
+    VProperty := VQuery.FieldByName('NAME');
     while not VQuery.Eof do
     begin
-      VClass := VQuery.FieldByName('CLASS').AsString;
+      VClass := VClassName.AsString;
       for VFront in CLASS_FRONTS do
         if SameText(VClass, VFront + pRule.Owner) then
         begin
-          VWrite.FileName := VQuery.FieldByName('PATH').AsString;
-          VWrite.Line := VQuery.FieldByName('LINE').AsInteger;
-          VWrite.Code := VClass + '.' + VQuery.FieldByName('NAME').AsString;
+          VWrite.FileName := VPath.AsString;
+          VWrite.Line := VLine.AsInteger;
+          VWrite.Code := VClass + '.' + VProperty.AsString;
           VWrite.Owner := pRule.Owner;
           VWrite.Item := pRule.Item;
           VWrite.Event := pRule.Event;

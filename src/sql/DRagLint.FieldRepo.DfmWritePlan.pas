@@ -1122,10 +1122,8 @@ begin
     raise EDfmReadError.CreateFmt('the DFM does not exist: %s', [pFile]);
   VFile.DfmBytes := TSourceFile.ReadAllBytes(VFile.DfmName);
   NoteRead(VFile.DfmName, VFile.DfmBytes);
-  if FEvents.BinaryForms then
-    FDoc := TDfmDocument.CreateAny(VFile.DfmBytes, ExtractFileName(VFile.DfmName))
-  else
-    FDoc := TDfmDocument.Create(VFile.DfmBytes, ExtractFileName(VFile.DfmName));
+  FDoc := if FEvents.BinaryForms then TDfmDocument.CreateAny(VFile.DfmBytes, ExtractFileName(VFile.DfmName))
+    else TDfmDocument.Create(VFile.DfmBytes, ExtractFileName(VFile.DfmName));
   if FDoc.IsBinary then
   begin
     VFile.BinaryBytes := VFile.DfmBytes;

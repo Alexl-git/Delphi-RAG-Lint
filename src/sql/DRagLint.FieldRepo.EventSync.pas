@@ -18,6 +18,7 @@ uses
   System.Generics.Collections,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.DfmWritePlan,
@@ -74,7 +75,7 @@ type
 
   /// <summary>One planned sync. It keeps a copy of the repository in the temp folder until it is freed.</summary>
   /// <remarks>Not thread-safe. The repository is opened for writing by Apply only.</remarks>
-  TEventSync = class
+  TEventSync = class  // dl:ok high-response@fcea -- REVIEWED 2026-12-25 FEV29-C: one plan object over the read, write and handler planners; it calls each once
   strict private
   type
     { A target and what was planned for it. }
@@ -101,7 +102,7 @@ type
     FSides: TDictionary<string, TFrEventSide>;
     FPlanId: string;
     FErrors: TArray<string>;
-    FApplied: Integer;
+    FAppliedCount: Integer;
     FSource: TFrFormCode;
     procedure CopyRepository;
     procedure ReadSource;
@@ -116,7 +117,9 @@ type
     procedure AddNewHandlers(pIndex: Integer; pForm: TFrFormCode);
     procedure AddRegions(pIndex: Integer; pForm: TFrFormCode);
     procedure AddFieldless(pIndex: Integer);
+    function RepositoryRow(const pEvent: TFrEventSide): Integer;
     procedure AddRow(var pRow: TFesRow; pForm: TFrFormCode);
+    function RegionEvents(pIndex: Integer; const pForm: TDfmrForm; const pOwner, pEvent: string): TArray<TFrEventSide>;
     procedure AddInfo(pIndex: Integer; const pTarget, pProp, pReason: string);
     procedure MakePlanId;
     function ChosenRows(const pChosen: TArray<TFrChange>): TArray<TFesRow>;
@@ -150,7 +153,7 @@ type
     /// <returns>Unsorted.</returns>
     function AllEvents: TArray<TFrEventSide>;
     /// <summary>Changes the last Apply wrote.</summary>
-    property AppliedCount: Integer read FApplied;
+    property AppliedCount: Integer read FAppliedCount;
     /// <summary>The targets.</summary>
     property Options: TFesOptions read FOptions;
     /// <summary>Facts to look at that belong to no row.</summary>
@@ -171,7 +174,6 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema,
-  DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.Handlers,
   DRagLint.FieldRepo.HandlersRegions;
 
@@ -277,18 +279,33 @@ var
   VForm: TDfmrForm;
   VDataset: TDfmrDataset;
   VReport: TDfmrDatasetReport;
-  VRef: TDfmrFieldRef;
-  VField: TDfmrField;
-  VPair: TDfmrPair;
   VText, VPas: string;
 
-  procedure Carry(const pRegion, pEvent: string);
+  procedure Carry(const pRef: TDfmrFieldRef; const pRegion, pEvent: string);
   var
     VOne: TCarried;
   begin
     VOne := Default(TCarried);
     if VText.Contains(REGION_FRONT + pRegion + ' ') then
-      FCarried.TryAdd(EventKeyOf(VRef.TableName, VRef.Column, pEvent), VOne);
+      FCarried.TryAdd(EventKeyOf(pRef.TableName, pRef.Column, pEvent), VOne);
+  end;
+
+  procedure CarryFields;
+  var
+    VRef: TDfmrFieldRef;
+    VField: TDfmrField;
+    VPair: TDfmrPair;
+  begin
+    for VRef in VReport.Fields do
+      for VField in VDataset.Fields do
+      begin
+        if not SameText(VField.CompName, VRef.CompName) or (VRef.TableName = '') then
+          Continue;
+        for VPair in VField.Events do
+          Carry(VRef, VField.CompName + '.' + VPair.Name, VPair.Name);
+        if VRef.Kind in [frkCalc, frkInternalCalc] then
+          Carry(VRef, VDataset.Name + '.' + EVENT_CALC, EVENT_CALC);
+      end;
   end;
 
 begin
@@ -302,15 +319,7 @@ begin
   for VReport in FRead.Datasets do
     for VDataset in VForm.Datasets do
       if SameText(VReport.Dataset, VDataset.Name) then
-        for VRef in VReport.Fields do
-          for VField in VDataset.Fields do
-            if SameText(VField.CompName, VRef.CompName) and (VRef.TableName <> '') then
-            begin
-              for VPair in VField.Events do
-                Carry(VField.CompName + '.' + VPair.Name, VPair.Name);
-              if VRef.Kind in [frkCalc, frkInternalCalc] then
-                Carry(VDataset.Name + '.' + EVENT_CALC, EVENT_CALC);
-            end;
+        CarryFields;
 end;
 
 { True for a change that brings event code; a row insert brings the rest of the row with it. }
@@ -421,12 +430,26 @@ begin
     and EventOf(pTable, pField, pEvent, VEvent) and MatchText(VEvent.Side, [pSide, EVENT_SIDE_BOTH]);
 end;
 
+{ Id of the checked repository row that brings the code of an event; 0 = the repository has it already. }
+function TEventSync.RepositoryRow(const pEvent: TFrEventSide): Integer;
+var
+  VRow: TFesRow;
+  VEvent: TFrEventSide;
+begin
+  Result := 0;
+  for VRow in FRows do
+    if VRow.Kind = fesRepository then
+      for VEvent in VRow.Events do
+        if EventKeyOf(VEvent.Owner, VEvent.Item, VEvent.Event) = EventKeyOf(pEvent.Owner, pEvent.Item, pEvent.Event) then
+          Exit(VRow.Change.Id);
+end;
+
 { Numbers a row and adds what the events say about it; pForm = the target's form, nil for the repository. }
 procedure TEventSync.AddRow(var pRow: TFesRow; pForm: TFrFormCode);
 var
-  VEvent, VOther: TFrEventSide;
-  VRow: TFesRow;
+  VEvent: TFrEventSide;
   VName: string;
+  VId: Integer;
 begin
   pRow.Change.Id := FRows.Count + 1;
   if pForm <> nil then
@@ -435,12 +458,9 @@ begin
       for VName in pForm.MissingFrom(VEvent.Code, FSource) do
         if not MatchText(VName, pRow.Missing) then
           pRow.Missing := pRow.Missing + [VName];
-      for VRow in FRows do
-        if VRow.Kind = fesRepository then
-          for VOther in VRow.Events do
-            if (EventKeyOf(VOther.Owner, VOther.Item, VOther.Event) = EventKeyOf(VEvent.Owner, VEvent.Item, VEvent.Event))
-              and (TArray.IndexOf<Integer>(pRow.Requires, VRow.Change.Id) < 0) then
-              pRow.Requires := pRow.Requires + [VRow.Change.Id];
+      VId := RepositoryRow(VEvent);
+      if (VId > 0) and (TArray.IndexOf<Integer>(pRow.Requires, VId) < 0) then
+        pRow.Requires := pRow.Requires + [VId];
     end;
   if pRow.Kind <> fesRepository then
     pRow.Change.Checked := (pRow.Change.Blocked = '') and (pRow.Missing = nil);
@@ -494,6 +514,31 @@ begin
   end;
 end;
 
+{ The events behind the region `<owner>.<event>`: one of a field, or those of the calculated fields of a dataset. }
+function TEventSync.RegionEvents(pIndex: Integer; const pForm: TDfmrForm; const pOwner, pEvent: string): TArray<TFrEventSide>;
+var
+  VReport: TDfmrDatasetReport;
+  VDataset: TDfmrDataset;
+  VField: TDfmrField;
+  VSide: TFrEventSide;
+  VIsOwner: Boolean;
+begin
+  Result := nil;
+  for VReport in FPlans[pIndex].Write.Datasets do
+    for VDataset in pForm.Datasets do
+    begin
+      if not SameText(VDataset.Name, VReport.Dataset) then
+        Continue;
+      for VField in VDataset.Fields do
+      begin
+        VIsOwner := SameText(VField.CompName, pOwner) or (SameText(VDataset.Name, pOwner) and (VField.Kind in [frkCalc, frkInternalCalc]));
+        if VIsOwner and IsWanted(FOptions.Targets[pIndex].Side, VReport.TableName, VField.FieldName, pEvent)
+          and EventOf(VReport.TableName, VField.FieldName, pEvent, VSide) then
+          Result := Result + [VSide];
+      end;
+    end;
+end;
+
 { The generated regions of handlers the form has; a handler written by hand is a blocked row. }
 procedure TEventSync.AddRegions(pIndex: Integer; pForm: TFrFormCode);
 var
@@ -501,12 +546,8 @@ var
   VItem: TFrhItem;
   VPlan: TFrhPlan;
   VRow: TFesRow;
-  VReport: TDfmrDatasetReport;
   VForm: TDfmrForm;
-  VDataset: TDfmrDataset;
-  VField: TDfmrField;
-  VSide: TFrEventSide;
-  VTable, VOwner, VEvent: string;
+  VOwner, VEvent: string;
 begin
   VOptions := Default(TFrhOptions);
   VOptions.KeepHandCode := True;
@@ -519,7 +560,7 @@ begin
     Exit; // a form without a unit has no handler
   try
     VPlan := PlanHandlersWith(FCopy, FOptions.Targets[pIndex].FileName, VOptions);
-  except
+  except  // dl:ok try-except-swallowed@5886 -- REVIEWED 2026-12-25 FEV29-C: the reason goes to Notes and is printed as a warning
     on E: EDlfrError do
     begin
       FNotes := FNotes + [ExtractFileName(FOptions.Targets[pIndex].FileName) + ': the handlers it has are not compared: ' + E.Message];
@@ -529,7 +570,7 @@ begin
   VForm := LoadDfmForm(FOptions.Targets[pIndex].FileName);
   for VItem in VPlan.Items do
   begin
-    if not (VItem.State in [fhsInserted, fhsUpdated, fhsRefused]) then
+    if VItem.State not in [fhsInserted, fhsUpdated, fhsRefused] then
     begin
       if (VItem.State = fhsSkipped) and VItem.Target.Contains('.') then // a handler or unit; `assign one` names a component
         FNotes := FNotes + [Format('%s %s: %s', [ExtractFileName(FOptions.Targets[pIndex].FileName), VItem.RegionId, VItem.Reason])];
@@ -548,17 +589,7 @@ begin
     VRow.Change.NewValue := if VItem.State = fhsInserted then 'the stored code in a new region' else 'the stored code in its region';
     if VItem.State = fhsRefused then
       VRow.Change.Blocked := VItem.Reason;
-    for VReport in FPlans[pIndex].Write.Datasets do
-      for VDataset in VForm.Datasets do
-        if SameText(VDataset.Name, VReport.Dataset) then
-        begin
-          VTable := VReport.TableName;
-          for VField in VDataset.Fields do
-            if (SameText(VField.CompName, VOwner) or (SameText(VDataset.Name, VOwner) and (VField.Kind in [frkCalc, frkInternalCalc])))
-              and IsWanted(FOptions.Targets[pIndex].Side, VTable, VField.FieldName, VEvent)
-              and EventOf(VTable, VField.FieldName, VEvent, VSide) then
-              VRow.Events := VRow.Events + [VSide];
-        end;
+    VRow.Events := RegionEvents(pIndex, VForm, VOwner, VEvent);
     AddRow(VRow, pForm);
   end;
 end;
@@ -599,7 +630,7 @@ begin
     begin
       Result := IsWanted(VSide, pTable, pField, pEvent);
     end;
-  VForm := nil;
+  VForm := nil;  // dl:ok overwrite-before-read@b616 -- REVIEWED 2026-12-25 FEV29-C: false finding, the finally block reads it when the plan raises
   try
     try
       FPlans[pIndex].Write := PlanDfmWriteEvents(FCopy, [FOptions.Targets[pIndex].FileName], FOptions.Bde, VRules);
@@ -665,14 +696,14 @@ end;
 
 function TEventSync.Events: TArray<TFrEventSide>;
 var
-  VSide: TFrEventSide;
+  VStored, VSide: TFrEventSide;
   VOne: TCarried;
 begin
   Result := nil;
-  for VSide in LoadEventSides(FCopy) do
-    if SameText(VSide.Scope, REPO_LAYOUT_FIELD) and FCarried.TryGetValue(EventKeyOf(VSide.Owner, VSide.Item, VSide.Event), VOne)
-      and not VOne.Refused then
-      Result := Result + [FSides[EventKeyOf(VSide.Owner, VSide.Item, VSide.Event)]];
+  for VStored in LoadEventSides(FCopy) do // for the order; FSides has the warnings of the form too
+    if SameText(VStored.Scope, REPO_LAYOUT_FIELD) and FCarried.TryGetValue(EventKeyOf(VStored.Owner, VStored.Item, VStored.Event), VOne)
+      and not VOne.Refused and EventOf(VStored.Owner, VStored.Item, VStored.Event, VSide) then
+      Result := Result + [VSide];
 end;
 
 function TEventSync.AllEvents: TArray<TFrEventSide>;
@@ -760,7 +791,7 @@ var
 begin
   Result := nil;
   FErrors := nil;
-  FApplied := 0;
+  FAppliedCount := 0;
   VRows := ChosenRows(pChosen);
   SetLength(VOutputs, Length(FOptions.Targets));
   for VI := 0 to High(VOutputs) do
@@ -780,7 +811,7 @@ begin
     finally
       VRepo.Free;
     end;
-    FApplied := Length(VRead);
+    FAppliedCount := Length(VRead);
   end;
   for VI := 0 to High(VOutputs) do
     if VOutputs[VI] <> nil then
@@ -789,12 +820,12 @@ begin
         for VRow in VRows do
           if VRow.Target = VI then
           begin
-            Inc(FApplied);
+            Inc(FAppliedCount);
             Result := Result + [VRow.Change.Target + ' ' + VRow.Change.Prop + ': ' + ApplyLogLine(VRow.Change)];
           end;
         for VBackup in VBackups do
           Result := Result + ['backup ' + VBackup];
-      except
+      except  // dl:ok try-except-swallowed@3bf4 -- REVIEWED 2026-12-25 FEV29-C: the reason goes to Errors and the exit code; the other targets are written
         on E: Exception do
           FErrors := FErrors + [ExtractFileName(FOptions.Targets[VI].FileName) + ' was not written: ' + E.Message];
       end;

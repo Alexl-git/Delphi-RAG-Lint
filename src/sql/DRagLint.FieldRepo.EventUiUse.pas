@@ -10,7 +10,6 @@ interface
 uses
   System.Generics.Collections,
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.EventSide;
 
@@ -44,11 +43,11 @@ type
 
   /// <summary>A form and the code of its unit, asked about event code that was read from it.</summary>
   /// <remarks>Read only; not thread-safe. The index connection is not owned.</remarks>
-  TFrFormCode = class
+  TFrFormCode = class  // dl:ok high-response@0ef3 -- REVIEWED 2026-12-25 FEV29-C: most of it is DFM and index reading
   strict private
     FDocument: TDfmDocument;
     FUnits: TObjectDictionary<string, TFrUnitRoutines>;
-    FForm: TFrUnitRoutines;
+    FFormUnit: TFrUnitRoutines;
     FNames: TFrUiNames;
     FDeclared: TArray<string>;
     FFormName, FFormClass: string;
@@ -89,7 +88,7 @@ type
     /// <summary>Name of the root object.</summary>
     property FormName: string read FFormName;
     /// <summary>The unit beside the form.</summary>
-    property FormUnit: TFrUnitRoutines read FForm;
+    property FormUnit: TFrUnitRoutines read FFormUnit;
   end;
 
 /// <summary>Adds what the form knows to the warnings of the events that run on the server.</summary>
@@ -109,6 +108,7 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.LSP.SyntaxTree,
   DRagLint.FieldRepo.DfmRead,
+  DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.HandlersRegions;
 
 const
@@ -219,7 +219,7 @@ begin
   FFormClass := FDocument.Objects[0].ObjClass;
   FIsInherited := SameText(FDocument.Objects[0].Kind, KIND_INHERITED);
   VPas := ChangeFileExt(TPath.GetFullPath(pDfm), PAS_EXT);
-  FForm := UnitOf(VPas);
+  FFormUnit := UnitOf(VPas);
   if not TFile.Exists(VPas) then
     Exit;
   VUnit := TDfmrUnit.Create(VPas);
@@ -245,7 +245,7 @@ function TFrFormCode.UnitOf(const pFileName: string): TFrUnitRoutines;
 begin
   if FUnits.TryGetValue(UpperCase(pFileName), Result) then
     Exit;
-  Result := TFrUnitRoutines.Create(pFileName, if FForm = nil then FFormClass else ''); // the first unit is the form's own
+  Result := TFrUnitRoutines.Create(pFileName, if FFormUnit = nil then FFormClass else ''); // the first unit is the form's own
   FUnits.Add(UpperCase(pFileName), Result);
 end;
 
@@ -306,7 +306,7 @@ end;
 
 function TFrFormCode.RoutineUnits(const pName: string): TArray<string>;
 begin
-  Result := IndexUnits(pName, FForm);
+  Result := IndexUnits(pName, FFormUnit);
 end;
 
 { '' or the user interface the code of pUnit reaches. pTop = stored event code: names of the list were reported already. }
@@ -331,7 +331,7 @@ begin
     Exit;
   for VName in EventOuterNames(pCode) do
   begin
-    if pUnit = FForm then
+    if pUnit = FFormUnit then
     begin
       VIndex := ComponentIndex(VName);
       if (VIndex >= 0) and IsUiComponent(VIndex) then
@@ -339,7 +339,7 @@ begin
     end;
     if pUnit.TryRoutine(VName, VText) then
       Result := UseOfRoutine(pUnit)
-    else if (pUnit <> FForm) or not Declares(VName) then
+    else if (pUnit <> FFormUnit) or not Declares(VName) then
       for VFile in IndexUnits(VName, pUnit) do
         if (Result = '') and UnitOf(VFile).TryRoutine(VName, VText) then
           Result := UseOfRoutine(UnitOf(VFile));
@@ -354,7 +354,7 @@ var
 begin
   VSeen := TDictionary<string, Boolean>.Create;
   try
-    Result := UseIn(FForm, pCode, VSeen, True);
+    Result := UseIn(FFormUnit, pCode, VSeen, True);
   finally
     VSeen.Free;
   end;
@@ -369,7 +369,7 @@ begin
   Result := nil;
   if FIsInherited then
     Exit;
-  VUsesSource := FForm.HasWord(TPath.GetFileNameWithoutExtension(pSource.FormUnit.FileName));
+  VUsesSource := FFormUnit.HasWord(TPath.GetFileNameWithoutExtension(pSource.FormUnit.FileName));
   for VName in EventOuterNames(pCode) do
   begin
     if Declares(VName) then
@@ -381,7 +381,7 @@ begin
       VUnits := pSource.RoutineUnits(VName);
       VIsKnown := VUnits = nil;
       for VFile in VUnits do
-        VIsKnown := VIsKnown or FForm.HasWord(TPath.GetFileNameWithoutExtension(VFile));
+        VIsKnown := VIsKnown or FFormUnit.HasWord(TPath.GetFileNameWithoutExtension(VFile));
     end;
     if not VIsKnown then
       Result := Result + [VName];

@@ -29,7 +29,7 @@ type
     function Sync(const pArgs: TArray<string>): TDLRunResult;
     function SyncOk(const pArgs: TArray<string>): string;
     function SyncBoth(const pArgs: TArray<string>): string;
-    function CountOf(const pPart, pText: string): Integer;
+    class function CountOf(const pPart, pText: string): Integer;
     procedure WriteSelection(const pOutput: string; const pIds: array of Integer);
     procedure MakeProject(const pName: string; const pUnits: array of string);
     procedure ServerUnit(const pName, pBody: string);
@@ -154,7 +154,7 @@ uses
   DLT.WorkDir;
 
 const
-  BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';  // dl:ok hardcoded-absolute-path@0000 -- REVIEWED 2026-12-25 FEV29-C: the compiler is the subject of the compile proof
+  BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';
   BINARY_MARK = $FF;
   FIELDS_HEAD =
     '    SQL.Strings = ('#13#10 +
@@ -257,7 +257,7 @@ begin
   VText := TMemoryStream.Create;
   VBinary := TMemoryStream.Create;
   try
-    VText.LoadFromFile(PathOf(pName));
+    VText.LoadFromFile(PathOf(pName));  // dl:ok default-encoding-io@5f2b -- REVIEWED 2026-12-25 FEV29-C: a TMemoryStream loads bytes, there is no encoding
     ObjectTextToResource(VText, VBinary);
     VBinary.SaveToFile(PathOf(pName));
   finally
@@ -313,7 +313,7 @@ begin
   Result := SyncOk(TArray<string>.Create('--from', 'ClientForm.dfm', '--to', 'SecondForm.dfm', '--to-server', 'ServerDm.dfm') + pArgs);
 end;
 
-function TDLV290Fev29cTest.CountOf(const pPart, pText: string): Integer;
+class function TDLV290Fev29cTest.CountOf(const pPart, pText: string): Integer;
 begin
   Result := (Length(pText) - Length(pText.Replace(pPart, ''))) div Length(pPart);
 end;
@@ -321,32 +321,33 @@ end;
 procedure TDLV290Fev29cTest.WriteSelection(const pOutput: string; const pIds: array of Integer);
 var
   VPlan: TMatch;
-  VLines: string;
+  VLines: TArray<string>;
   VId: Integer;
 begin
   VPlan := TRegEx.Match(pOutput, '(?m)^# plan \w+');
   Assert.IsTrue(VPlan.Success, pOutput);
-  VLines := VPlan.Value + #13#10;
+  VLines := [VPlan.Value];
   for VId in pIds do
-    VLines := VLines + VId.ToString + #13#10;
-  Put('ids.txt', VLines);
+    VLines := VLines + [VId.ToString];
+  Put('ids.txt', string.Join(#13#10, VLines));
 end;
 
 { A project of units in the work folder, with an index. }
 procedure TDLV290Fev29cTest.MakeProject(const pName: string; const pUnits: array of string);
 var
-  VUnit, VUses, VItems: string;
+  VUnit: string;
+  VUses, VItems: TArray<string>;
   VRun: TDLRunResult;
 begin
-  VUses := '';
-  VItems := '';
+  VUses := nil;
+  VItems := nil;
   for VUnit in pUnits do
   begin
-    VUses := VUses + (if VUses = '' then '' else ', ') + VUnit + ' in ''' + VUnit + '.pas''';
-    VItems := VItems + '<DCCReference Include="' + VUnit + '.pas"/>';
+    VUses := VUses + [VUnit + ' in ''' + VUnit + '.pas'''];
+    VItems := VItems + ['<DCCReference Include="' + VUnit + '.pas"/>'];
   end;
-  Put(pName + '.dpr', 'program ' + pName + ';'#13#10'uses ' + VUses + ';'#13#10'begin'#13#10'end.'#13#10);
-  Put(pName + '.dproj', Format(PROJECT, [pName, VItems]));
+  Put(pName + '.dpr', 'program ' + pName + ';'#13#10'uses ' + string.Join(', ', VUses) + ';'#13#10'begin'#13#10'end.'#13#10);
+  Put(pName + '.dproj', Format(PROJECT, [pName, string.Join('', VItems)]));
   TDirectory.CreateDirectory(PathOf('_D-RAG'));
   VRun := Engine(['index', '--project', PathOf(pName + '.dproj'), '--db', PathOf('_D-RAG\' + pName + '.sqlite'), '--rebuild']);
   Assert.AreEqual<Integer>(0, VRun.ExitCode, VRun.Both);
