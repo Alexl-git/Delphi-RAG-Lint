@@ -3,10 +3,12 @@
 TDLTV280Prec28ATest.CredentialInEveryScope
 @TDLTV280Prec28ATest.FormLines
 	.credential: lint-all reads the form of a unit
+	.declared property: an unknown one on the interposer itself
 	.declared property: ancestors in the library, an interposer class
 	.required: field nested in its dataset
 	.type: field nested in its dataset
 @TDLTV280Prec28ATest.HitLinesOnly
+	.absolute path: prefix, XPath, bare drive
 	.abstract method: a class helper
 	.abstract-method-instantiation
 	.abstract-method-instantiation (uCreateOther)
@@ -14,6 +16,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.address of a local: a typed constant, the head of a list
 	.address-of-local-returned
 	.argument-narrows
+	.asm: both processors in one block
 	.bare except: a helper that raises
 	.bare-except
 	.begin and end: four forms that need no finally
@@ -46,6 +49,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.critical section: the constructor of a guard
 	.criticalsection-not-released
 	.dataset-open-without-close: named harmless shapes
+	.default value: public property, constant, parameter, function
 	.default-encoding-io
 	.deprecated-rtl-function
 	.dictionary-get-without-check: named harmless shapes
@@ -90,6 +94,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.function-result-not-set
 	.global-formatsettings-modified
 	.global-set-in-initialization-never-freed: named harmless shapes
+	.guid: the safecall twin, an id of the system
 	.handle-leak: named harmless shapes
 	.hardcoded-credential
 	.hardcoded-ip-address
@@ -112,13 +117,9 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.local-field-prefix
 	.local-shadows-field
 	.loop counter: length of a short string
-	.guid: the safecall twin, an id of the system
-	.default value: public property, constant, parameter, function
-	.same branches: empty ones, one under a directive
-	.absolute path: prefix, XPath, bare drive
-	.asm: both processors in one block
 	.loop-condition-invariant
 	.loop-var-after-loop: counter of an anonymous method
 	.loop-var-too-narrow
 	.nesting: for..in is a level
+	.same branches: empty ones, one under a directive
 TDLTV280Prec28ATest.RulesBelowNinetyAreOff

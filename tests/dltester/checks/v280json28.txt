@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV280json28DocumentsTest.DocDriftCleanIsAnEmptyList
+TDLV280json28DocumentsTest.DocDriftFindingsAreObjects
+TDLV280json28DocumentsTest.FieldUsageWithoutIndexIsASetupError
+TDLV280json28DocumentsTest.OutputFileLeavesStdoutEmpty
+TDLV280json28Test.FindCalleesRowsHaveFileAndLine
+TDLV280json28Test.FormerlyIgnoringVerbsNameASchema
+TDLV280json28Test.ImpactAnswersJson
+TDLV280json28Test.LintAllJsonShowsProgress
+TDLV280json28Test.MissingArgumentKeepsStdoutEmpty
+TDLV280json28Test.NothingFoundIsOneDocument
+TDLV280json28Test.ResolveDbsAnswersForAnUnknownProject
+TDLV280json28Test.SuccessIsOneDocument
+TDLV280json28Test.TextModeIsUnchanged
+TDLV280json28Test.UnknownFlagKeepsStdoutEmpty
+TDLV280json28Test.UsesAuditAnswersJson

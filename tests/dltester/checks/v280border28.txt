@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280Border28LinksTest.Constants_ByPrefix
+TDLTV280Border28LinksTest.Gap_IsSaid
+TDLTV280Border28LinksTest.Linked_Assigned
+TDLTV280Border28LinksTest.Linked_CallToCase
+TDLTV280Border28LinksTest.Linked_InsideRange
+TDLTV280Border28LinksTest.Linked_OtherHandlers
+TDLTV280Border28LinksTest.Mcp_AnswersTheSame
+TDLTV280Border28LinksTest.NoHandler
+TDLTV280Border28LinksTest.NoSender
+TDLTV280Border28LinksTest.NoSender_SameProgramOnly
+TDLTV280Border28LinksTest.Only_AndName
+TDLTV280Border28LinksTest.Send_LimitsTheSenders
+TDLTV280Border28LinksTest.Text_SaysTransport
+TDLTV280Border28LinksTest.ThirdProgram_ChangesNothing
+TDLTV280Border28LinksTest.Undeclared_ByName
+TDLTV280Border28LinksTest.Undeclared_NoSuchName
+TDLTV280Border28LinksTest.Undeclared_OneConstant
+TDLTV280Border28LinksTest.Undeclared_OneEnumValue
+TDLTV280Border28LinksTest.Wrong_ExitsTwo
+TDLTV280Border28ValueUsesTest.Argument
+TDLTV280Border28ValueUsesTest.Assigned
+TDLTV280Border28ValueUsesTest.AttributeAndTable
+TDLTV280Border28ValueUsesTest.CaseLabels
+TDLTV280Border28ValueUsesTest.Compared
+TDLTV280Border28ValueUsesTest.Handlers
+TDLTV280Border28ValueUsesTest.Reindex_Follows

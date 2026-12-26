@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV280ask28AskJsonTest.NothingFoundIsOneDocument
+TDLV280ask28AskJsonTest.SuccessIsOneDocument
+TDLV280ask28AskJsonTest.UsageErrorKeepsStdoutEmpty
+TDLV280ask28DbArgTest.MissingDbIsNamedAndNotMade
+TDLV280ask28DbArgTest.PlaceholderStopsTheRun
+TDLV280ask28ExitCodeTest.EveryRowOfTheWikiTableHolds
+TDLV280ask28OverloadTest.LinePicksOne
+TDLV280ask28OverloadTest.ParameterTypesPickOne
+TDLV280ask28OverloadTest.PathTakesASelector
+TDLV280ask28OverloadTest.RefusalSaysHowToNameOne
+TDLV280ask28OverloadTest.SelectorThatFitsNoneLists

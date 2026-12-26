@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280SilentTest.BalancedCodeIsSilent
+TDLTV280SilentTest.DfmPropertyBelowLibraryClass
+TDLTV280SilentTest.FormatArgumentTypes
+@TDLTV280SilentTest.MissingEndIsReported
+	.Case
+	.FirstOfTwo
+	.NestedBlock
+	.Program
+	.Try
+TDLTV280SilentTest.ProgramWithLostUnitIsRefused
+TDLTV280SilentTest.ProgramWithoutUnits

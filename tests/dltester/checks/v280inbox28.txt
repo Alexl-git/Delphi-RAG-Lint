@@ -1,0 +1,56 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280CommentBlockTest.BatchLeavesTheBlock
+TDLTV280CommentBlockTest.ControlBatchTakesOneLine
+TDLTV280CommentBlockTest.FixRuleLeavesDocOfADeclaration
+@TDLTV280CommentBlockTest.FixRuleLeavesText
+	.doc-mark
+	.doc-mark-star
+	.ifdef
+	.licence
+	.line-comment
+	.marker
+	.nested
+	.nested-other
+	.one-word-line
+	.prose
+	.prose-with-semicolon
+@TDLTV280CommentBlockTest.FixRuleTakesTheBlock
+	.call-over-lines
+	.paren-star
+	.structure
+	.two-calls
+TDLTV280CommentBlockTest.PreviewShowsTheBlock
+TDLTV280GroupUsagesTest.ControlCompleteGroupSaysNothing
+TDLTV280GroupUsagesTest.UnfinishedIndexIsNamed
+@TDLTV280InboxTest.CallWithoutParenthesesProvesNothing
+	.assigned
+	.condition
+	.expression
+	.statement
+TDLTV280InboxTest.ControlFixJsonOnStdout
+TDLTV280InboxTest.ControlOtherClassListsNone
+TDLTV280InboxTest.ControlReviewBelowTheCommentDoesNotCount
+TDLTV280InboxTest.FixJsonGoesToTheOutputFile
+TDLTV280InboxTest.FoldersAreCreatedRaceSafe
+TDLTV280InboxTest.NoneRecordWithoutParentIsNamed
+TDLTV280InboxTest.OtherDomainOfTheSameNameIsRefused
+TDLTV280InboxTest.QualifiedNameListsComponentBindings
+TDLTV280InboxTest.ResolveDbsNamesTheIndexBesideTheProject
+TDLTV280InboxTest.ReviewBehindTheCommentCounts
+TDLTV280InboxTest.SameDomainInTwoScripts
+TDLTV280InboxTest.SweepTakesOldFoldersOnly
+TDLTV280StarDirectiveTest.ControlStarCommentIsNoDirective
+TDLTV280StarDirectiveTest.StarDirectiveChoosesTheBranch
+TDLTV280StarDirectiveTest.StarDirectiveMixesWithBraces
+TDLTV280ToolsMenuTest.ControlEngineMissingFile
+TDLTV280ToolsMenuTest.ControlFileInsideShow
+TDLTV280ToolsMenuTest.ControlGoodLine
+TDLTV280ToolsMenuTest.DoubledQuotes
+TDLTV280ToolsMenuTest.EmptyFile
+TDLTV280ToolsMenuTest.EmptyWord
+TDLTV280ToolsMenuTest.EngineJoinsTheFile
+TDLTV280ToolsMenuTest.ShortName
+TDLTV280ToolsMenuTest.StrayQuote
+TDLTV280ToolsMenuTest.UnquotedPathWithBlanks
+TDLTV280ToolsMenuTest.UnreadableSaysWhatArrived
