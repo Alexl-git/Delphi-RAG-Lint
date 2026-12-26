@@ -135,9 +135,9 @@ uses
   DRagLint.Core.Encoding;
 
 const
-  { `Self` used without letting go of it: a member of Self, a comparison, the sender of an event, the owner reference of a
-    part (`FItems := TItems.Create(Self)`), the copy protocol of TPersistent }
-  HARMLESS_SELF = '\bAssignTo\s*\(\s*Self\s*\)|\bSelf\s*\.|(?:<>|(?<!:)=)\s*Self\b|\bSelf\s*(?:<>|=)|\bF?On\w+\s*\(\s*Self\b|\.Create\w*\s*\(\s*Self\s*\)|\bSelf\s+is\b|\bClassType\b'
+  { `Self` used without letting go of it: a member of Self, a comparison, the sender of an event, the copy protocol of
+    TPersistent }
+  HARMLESS_SELF = '\bAssignTo\s*\(\s*Self\s*\)|\bSelf\s*\.|(?:<>|(?<!:)=)\s*Self\b|\bSelf\s*(?:<>|=)|\bF?On\w+\s*\(\s*Self\b|\bSelf\s+is\b|\bClassType\b'
     { an exception that names the object; a listener that is told when the object goes }
     + '|\braise\b[^;]*;|\b(?:Remove)?FreeNotification\s*\(\s*Self\s*\)';
   ENDS_SELF = '(?<![.\w])(?<!inherited )(?:Free|Release|Destroy|DisposeOf)\s*(?:;|\(\s*\)|\s(?:end|else|until)\b)|\bSelf\s*\.\s*(?:Free|Release|Destroy|DisposeOf)\b'
@@ -330,8 +330,8 @@ begin
   until At > High(AChain.Links);
 end;
 
-{ ABody without the places where the object keeps a reference to itself: `FList := Self`, or `FPart.FOwner := Self` with a
-  part this body makes. A class variable is no such place, everybody reads it. }
+{ ABody without the places where the object keeps a reference to itself: `FList := Self`, `FItems := TItems.Create(Self)`, or
+  `FPart.FOwner := Self` with a part this body makes. The same part given to somebody else takes the object along. A class variable is no such place, everybody reads it. }
 function TObjectCare.WithoutInnerUse(const AChain: TChain; const ABody: string): string;
 
   function IsOwnField(const AName: string): Boolean;
@@ -348,6 +348,8 @@ begin
     if IsOwnField(M.Groups[1].Value)
        and ((GroupText(M, 2) = '') or TRegEx.IsMatch(ABody, '(?<![.\w])' + M.Groups[1].Value + '\s*:=\s*[\w.]+(?:<[^;]*?>)?\.Create\b', OPTS)) then
       Result := Result.Replace(M.Value, ' ');
+  for var M: TMatch in TRegEx.Matches(ABody, '(?<![.\w])(\w+)\s*:=\s*[\w.]+(?:<[^;]*?>)?\.Create\w*\s*\(\s*Self\s*\)\s*(?=;|\bend\b|\belse\b)', OPTS) do
+    if IsOwnField(M.Groups[1].Value) then Result := Result.Replace(M.Value, ' ');
   if FNilOwner then Result := TRegEx.Replace(Result, '\bif\s+(\w+)\s*<>\s*nil\s+then\s+\1\s*\.\s*InsertComponent\s*\(\s*Self\s*\)', ' ', OPTS);
 end;
 

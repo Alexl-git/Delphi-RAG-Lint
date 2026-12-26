@@ -182,7 +182,7 @@ begin
   Result:= nil;
   for var Skip: TPair<string, string> in GUnreadable do
   begin
-    var Row: TJSONObject:= TJSONObject.Create; // dl:ok maybe-object-leak@8226 -- REVIEWED 2026-12-24 LOCKENABLE26: returned to the caller, which owns it
+    var Row: TJSONObject:= TJSONObject.Create;
     Row.AddPair('rule', NOTICE_UNREADABLE_FILES);
     Row.AddPair('severity', 'warning');
     Row.AddPair('file_path', Skip.Key);

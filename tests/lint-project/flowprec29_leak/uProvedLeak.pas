@@ -63,6 +63,26 @@ type
     constructor Create(AParent: TPart);
   end;
 
+  TServer = class;
+
+  TReply = class
+  private
+    FServer: TServer;
+  public
+    constructor Create(AServer: TServer);
+  end;
+
+  { a part of its own knows it, and so does one that everybody can reach }
+  TServer = class
+  private
+    FReply: TReply;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Publish;
+    function Count: Integer;
+  end;
+
   { the same with a method called by Self }
   TStem = class
   private
@@ -142,6 +162,8 @@ type
     procedure Homonym;
     procedure Parented(AParent: TPart);
     procedure Joining;
+    procedure Published;
+    function Unpublished: Integer;
   end;
 
 var
@@ -245,6 +267,34 @@ procedure TLeaf.SetParent(AValue: TPart);
 begin
   FParent := AValue;
   AllListed.Add(Self);
+end;
+
+constructor TReply.Create(AServer: TServer);
+begin
+  inherited Create;
+  FServer := AServer;
+end;
+
+constructor TServer.Create;
+begin
+  inherited Create;
+  FReply := TReply.Create(Self);
+end;
+
+destructor TServer.Destroy;
+begin
+  FReply.Free;
+  inherited Destroy;
+end;
+
+procedure TServer.Publish;
+begin
+  AllListed.Add(TReply.Create(Self));
+end;
+
+function TServer.Count: Integer;
+begin
+  Result := 1;
 end;
 
 constructor TStem.Create;
@@ -606,6 +656,22 @@ end;
 procedure TOwn.Joining;
 begin
   TStem.Create; // MAYBE
+end;
+
+procedure TOwn.Published;
+var
+  Server: TServer;
+begin
+  Server := TServer.Create; // MAYBE
+  Server.Publish;
+end;
+
+function TOwn.Unpublished: Integer;
+var
+  Server: TServer;
+begin
+  Server := TServer.Create; // HIT
+  Result := Server.Count;
 end;
 
 end.

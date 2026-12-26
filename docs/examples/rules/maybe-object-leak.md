@@ -5,40 +5,36 @@ units: System.SysUtils, System.Classes
 
 # maybe-object-leak
 
-The early Exit leaves before the list is freed. Every empty file that is read costs memory; the other files do not, so the leak is hard to find.
+An empty file gives nil, and then nobody has the list any more: it stays in memory. With a file that has lines the caller gets the list and frees it, which makes the leak hard to find.
 
 ## Wrong
 
 ```pascal
-function FirstLine(const AFileName: string): string;
+function ReadLog(const AFileName: string): TStringList;
 var
   Lines: TStringList;
 begin
-  Result := '';
+  Result := nil;
   Lines := TStringList.Create;
   Lines.LoadFromFile(AFileName, TEncoding.UTF8);
-  if Lines.Count = 0 then
-    Exit;
-  Result := Lines[0];
-  Lines.Free;
+  if Lines.Count > 0 then
+    Result := Lines;
 end;
 ```
 
 ## Right
 
+The caller always gets the list, an empty one as well.
+
 ```pascal
-function FirstLine(const AFileName: string): string;
-var
-  Lines: TStringList;
+function ReadLog(const AFileName: string): TStringList;
 begin
-  Result := '';
-  Lines := TStringList.Create;
+  Result := TStringList.Create;
   try
-    Lines.LoadFromFile(AFileName, TEncoding.UTF8);
-    if Lines.Count > 0 then
-      Result := Lines[0];
-  finally
-    Lines.Free;
+    Result.LoadFromFile(AFileName, TEncoding.UTF8);
+  except
+    Result.Free;
+    raise;
   end;
 end;
 ```

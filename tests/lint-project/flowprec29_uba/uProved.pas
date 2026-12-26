@@ -291,4 +291,26 @@ begin
   Result := Result + Measure(1, Slots[0]);
 end;
 
+{ the first pass does not come to the second half of the condition }
+function Falling(const AItems: array of Integer): Integer;
+var
+  I, Last: Integer;
+begin
+  Result := 0;
+  for I := 0 to High(AItems) do
+    if (I > 0) and (AItems[I] <= Last) then // MAYBE
+      Inc(Result)
+    else
+      Last := AItems[I];
+end;
+
+function NeverSet(const AItems: array of Integer): Integer;
+var
+  I, Limit: Integer;
+begin
+  Result := 0;
+  for I := 0 to High(AItems) do
+    if (I > 0) and (AItems[I] <= Limit) then Inc(Result); // HIT
+end;
+
 end.

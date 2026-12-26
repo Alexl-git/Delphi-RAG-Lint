@@ -121,6 +121,7 @@ var
   WholeMayBeEmpty: Boolean;                 { the variable as a whole may hold no garbage }
   IsRecord: Boolean;                        { the declared type is a record }
   Changed : Boolean;                        { the item being looked at changes the variable from its old value: Inc(X) }
+  Passable: Boolean;                        { the read may be left out where it stands }
   IsArray : Boolean;                        { a static array: its name alone may stand for its address }
 
   function IsVar(const N: TTSNode): Boolean;
@@ -305,7 +306,7 @@ var
     { a record goes to a const parameter as its address, and an API behind it writes there }
     if Around.NodeType = 'exprArgs' then Exit(not (First and IsRecord) and PassedByValue(Path));
     if (Around.NodeType = 'exprUnary') and (Around.ChildByField('operator').NodeType = 'kAt') then Exit(False);
-    if (Around.NodeType = 'with') or (Around.NodeType = 'exprArgNamed') then Exit(False);
+    if MatchStr(Around.NodeType, ['with', 'exprArgNamed']) then Exit(False);
     if (Around.NodeType = 'exprCall') and not First then Exit(False);
     { a part of the variable that is written }
     Result := (Around.NodeType <> 'assignment') or not SameNode(Around.ChildByField('lhs'), Path);
@@ -385,7 +386,26 @@ var
     Result := May[ARead.Slot];
   end;
 
-  { The blocks that AFrom leads to, forwards or backwards, on ways that do not go through the block of the read. }
+  { The variable stands where N evaluates it whatever the rest of N says: not behind `and` or `or` and in no branch of an if
+    expression. }
+  function ReadAtOnce(const N: TTSNode): Boolean;
+  begin
+    if N.IsNull then Exit(False);
+    if N.NodeType = 'identifier' then Exit(IsVar(N));
+    var Op: TTSNode := N.ChildByField('operator');
+    var StopsEarly: Boolean := not Op.IsNull and MatchStr(Op.NodeType, ['kAnd', 'kOr']);
+    Result := False;
+    for var I: Integer := 0 to N.NamedChildCount - 1 do
+    begin
+      var Sub: TTSNode := N.NamedChild(I);
+      if StopsEarly and SameNode(N.ChildByField('rhs'), Sub) then Continue;
+      if (N.NodeType = 'exprIf') and not SameNode(N.ChildByField('condition'), Sub) then Continue;
+      if ReadAtOnce(Sub) then Exit(True);
+    end;
+  end;
+
+  { The blocks that AFrom leads to, forwards or backwards, on ways without the read: through its block only when the read
+    can be left out there, as in `(I > 0) and (Last < X)`. }
   function LeadsTo(AFrom: Integer; ABack: Boolean): TArray<Boolean>;
   begin
     SetLength(Result, ARead.Cfg.BlockCount);
@@ -396,7 +416,7 @@ var
       begin
         var B: TCfgBlock := ARead.Cfg.Blocks[Work.Pop];
         for var P: Integer in (if ABack then B.Pred else B.Succ) do
-          if not Result[P] and (P <> ARead.Block) then
+          if not Result[P] and (Passable or (P <> ARead.Block)) then
           begin
             Result[P] := True;
             Work.Push(P);
@@ -431,6 +451,7 @@ begin
   if not IsArray then
     for var T: TTypeRef in TypesOf(VarText) do
       if (T.Sym.Kind = skTypeAlias) and AnyArray.IsMatch(T.Sym.Signature) then Exit;
+  Passable := not ReadAtOnce(ARead.Cfg.Blocks[ARead.Block].Items[ARead.Item].Node);
   Seen := TDictionary<Cardinal, Boolean>.Create;
   try
     var Before: TArray<Boolean> := BlocksBefore;
@@ -442,7 +463,7 @@ begin
         Changed := False;
         var Reads: Boolean := ItemOnlyReads(ARead.Cfg.Blocks[B].Items[I]);
         var IsRead: Boolean := (B = ARead.Block) and (I = ARead.Item);
-        var Earlier: Boolean := if B = ARead.Block then I < ARead.Item else Before[B];
+        var Earlier: Boolean := (Before[B] and not IsRead) or (B = ARead.Block) and (I < ARead.Item);
         if (IsRead or Earlier) and not Reads then Exit;
         if Earlier and (Changed or Assigns(ARead.Cfg.Blocks[B].Items[I])) then Exit;
       end;
