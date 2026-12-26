@@ -75,7 +75,7 @@ So take the list as a start for a talk in the team: who else knows this unit, an
 
 ## Passing it on
 
-Names stay on your computer: they are in the answer you asked for and nowhere else. For anything that leaves the team, use `--no-names` and pass on the page of `--html`, not the bundle folder: the bundle page has full paths of your disk, and a path can hold a name.
+Names stay on your computer: they are in the answer you asked for and nowhere else. For anything that leaves the team, use `--no-names` and pass on the page of `--html` or the `--json`. The default text and the page in the bundle folder have full paths of your disk, and a path can hold a name.
 
 ## On the map of the project
 

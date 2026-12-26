@@ -202,9 +202,9 @@ end;
 
 procedure TKnowledgeHistory.ReadCopy(const pCopy: TVcsWorkingCopy; const pFiles: TArray<Integer>; const pSince: string);
 begin
-  var Commits: TArray<TVcsCommit>;
+  var Log: TArray<TVcsCommit>;
   var Refusal: string;
-  if not ReadAuthorLog(pCopy, pSince, Commits, Refusal) then
+  if not ReadAuthorLog(pCopy, pSince, Log, Refusal) then
   begin
     AddProblem(Refusal);
     Exit;
@@ -214,19 +214,21 @@ begin
   var Tool:= VcsKindName(pCopy.Kind);
   if not FTools.Contains(Tool) then
     FTools:= FTools + (if FTools = '' then '' else ', ') + Tool;
-  var Paths:= TDictionary<string, Integer>.Create;
-  var Map: TMailmap:= nil;
+  var Map:= TMailmap.Create(ReadMailmap(pCopy.Root));
   try
-    Map:= TMailmap.Create(ReadMailmap(pCopy.Root));
-    for var I in pFiles do
-    begin
-      FKnown[I]:= True;
-      Paths.AddOrSetValue(KeyOf(FFiles[I]), I);
+    var Paths:= TDictionary<string, Integer>.Create;
+    try
+      for var I in pFiles do
+      begin
+        FKnown[I]:= True;
+        Paths.AddOrSetValue(KeyOf(FFiles[I]), I);
+      end;
+      Walk(Log, Paths, Map);
+    finally
+      Paths.Free;
     end;
-    Walk(Commits, Paths, Map);
   finally
     Map.Free;
-    Paths.Free;
   end;
 end;
 

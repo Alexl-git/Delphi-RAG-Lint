@@ -11,7 +11,7 @@ unit DRagLint.Charts.Q.KnowledgeMap;
 interface
 
 uses
-  DRagLint.Charts.Question, DRagLint.Charts.ReportHeader, DRagLint.Report.Knowledge;
+  DRagLint.Charts.ReportHeader, DRagLint.Report.Knowledge;
 
 const
   /// <summary>The registered question id.</summary>
@@ -31,11 +31,12 @@ function KnowledgeOf(const pDbPath: string; const pCommand: TReportCommand): TKn
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.Math, DRagLint.Explorer.Types, DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.Tools,
+  System.SysUtils, System.IOUtils, System.Math, DRagLint.Explorer.Types, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.Tools,
   DRagLint.Charts.Adapter.Grid, DRagLint.Report.ChangeHistory, DRagLint.Report.KnowledgeText, DRagLint.Report.KnowledgeHtml;
 
 const
   BASE_NAME = 'knowledge_map';
+  COLUMNS: TArray<string> = ['used by', 'people', 'single owner', 'last change'];
   { one person, two, three or more; the number stands in the cell too }
   PEOPLE_FILLS: array[1..3] of string = ('#FFD9D2', '#FFF0C2', '#D9F2DD');
 
@@ -50,9 +51,9 @@ begin
     Result:= BuildKnowledge(Options);
   except
     on E: EKnowledge do
-      raise EChartsQuestion.Create(KNOWLEDGE_MAP_ID + ': ' + E.Message);
+      Exception.RaiseOuterException(EChartsQuestion.Create(KNOWLEDGE_MAP_ID + ': ' + E.Message));
     on E: EExplorerNoUnits do
-      raise EChartsQuestion.Create(KNOWLEDGE_MAP_ID + ': ' + E.Message);
+      Exception.RaiseOuterException(EChartsQuestion.Create(KNOWLEDGE_MAP_ID + ': ' + E.Message));
   end;
 end;
 
@@ -68,7 +69,7 @@ begin
     { a full path can hold the name of a person }
     if not pReport.Options.NoNames then
       Row.Href:= RowHref(U.Path, U.Line);
-    SetLength(Row.Cells, 4);
+    SetLength(Row.Cells, Length(COLUMNS));
     Row.Cells[0].Text:= IntToStr(U.UsedBy);
     Row.Cells[1].Text:= IntToStr(People);
     if People > 0 then
@@ -80,7 +81,7 @@ begin
     Row.Cells[2].Text:= if U.SingleOwner then 'yes' else '';
     Rows:= Rows + [Row];
   end;
-  Result:= GridDot(BASE_NAME, 'unit', ['used by', 'people', 'single owner', 'last change'], Rows);
+  Result:= GridDot(BASE_NAME, 'unit', COLUMNS, Rows);
 end;
 
 { UTF-8 without a mark: a name can hold every letter }

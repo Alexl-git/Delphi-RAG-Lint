@@ -197,22 +197,20 @@ begin
   var Files: TArray<string>:= nil;
   for var U in pModel.Units do
     Files:= Files + [U.Path];
-  var People: TDictionary<Integer, Boolean>:= nil;
   var History:= TKnowledgeHistory.Create(Files);
   try
-    People:= TDictionary<Integer, Boolean>.Create;
     History.Load('');
     if History.Tools = '' then
       raise EExplorerOverlay.Create('cannot count authors: ' + string.Join('; ', History.Problems));
     for var U:= 0 to High(pModel.Units) do
     begin
-      People.Clear;
+      var People: TArray<Integer>:= nil;
       for var C in History.CommitsOf(U) do
-        People.AddOrSetValue(C.Author, True);
-      pModel.Units[U].Measures.Authors:= People.Count;
+        if not TArray.Contains<Integer>(People, C.Author) then
+          People:= People + [C.Author];
+      pModel.Units[U].Measures.Authors:= Length(People);
     end;
   finally
-    People.Free;
     History.Free;
   end;
   pModel.HasOwners:= True;
