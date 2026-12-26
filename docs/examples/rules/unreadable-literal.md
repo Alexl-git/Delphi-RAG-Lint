@@ -4,7 +4,7 @@ rule: unreadable-literal
 
 # unreadable-literal
 
-Nobody sees at a glance whether this is 10 or 100 million. Delphi 11 and later allow an underscore between the digits.
+Nobody sees at a glance whether this is 10 or 100 million. Delphi 11 and later allow an underscore between the digits. Seven digits or more are reported. A constant spelled as in a C header is left alone: `isc_no_meta_update = 335544351` is a code, and nobody reads its size.
 
 ## Wrong
 

@@ -482,7 +482,7 @@ end;
 
 Type name must carry the configured prefix
 
-Delphi types start with T, interfaces with I, exceptions with E. Without the prefix a type reads like a variable.
+Delphi types start with T, interfaces with I, exceptions with E. Without the prefix a type reads like a variable. A name that comes from a C header stays as it is: `RM_PROCESS_INFO`, `tagPOINT`, and `jpeg_source_mgr` in a unit that declares `cdecl`, `stdcall` or `external` routines.
 
 Default: ON, info.
 
