@@ -4288,7 +4288,7 @@
       "help": {
         "what": "`drag-lint query --scm \"<tree-sitter query>\"` prints every place where the parse of the code has that shape, as path:line:col with the source line. `--pattern <name> --name <n>` uses a ready-made query: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. Strings, comments and inactive conditional branches never match.",
         "when": "Use it when the question is about the form of the code and not about a symbol: which calls of `Free` stand in an `except` part, where a field is written, where a `with` stands in a `with`. For who calls one particular routine use `query find-callers`.",
-        "example": "```text\ndrag-lint query --pattern call-inside-except --name Free --db src\\cli\\_D-RAG\\drag-lint.sqlite\n...\\src\\cli\\DRagLint.CLI.LspStats.pas:59:12  Result.Free;\n...\n97 place(s) in 64 file(s); 1003 file(s) searched\n```\n\nlists every call of `Free` that stands in an `except` part, in a handler or in its `else`.",
+        "example": "```text\ndrag-lint query --pattern call-inside-except --name Free --db src\\cli\\_D-RAG\\drag-lint.sqlite\n...\\src\\cli\\DRagLint.CLI.LspStats.pas:<line>:12  Result.Free;\n...\n97 place(s) in 64 file(s); 1003 file(s) searched\n```\n\nlists every call of `Free` that stands in an `except` part, in a handler or in its `else`.",
         "flags": "`--scm \"<query>\"` or `--scm @<file>` an own query; `--pattern <name>` a ready-made one, `--name <n>` its routine or variable; `--in <unit>` one file; `--db <db>` all files of an index (with `--in` a name or mask among them); `--project <x.dproj>` the index of the project; `--limit N`; `--no-preprocess` searches inactive branches too; `--json`."
       },
       "wikiPage": "query-scm",
@@ -4360,7 +4360,13 @@
           "command": "drag-lint query --pattern assignment --name FCount --in <unit>"
         }
       ],
-      "access": "cli-only"
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.7.0",
+        "surfaceHash": "21de740ea76c094cb2ef99f053b87b38ca01d860dacb2ffa9fb1a5ef128eaa4e"
+      }
     },
     {
       "id": "query-text-near",

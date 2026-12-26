@@ -21,8 +21,8 @@ type
     FW: TD4Fx;
     function Query(const pArgs: array of string): TDLRunResult;
     function InFile(const pQuery: string): string;
-    function Marked(const pMark: string): string;
-    function LinesOf(const pRun: TDLRunResult): string;
+    class function Marked(const pMark: string): string;
+    class function LinesOf(const pRun: TDLRunResult): string;
     procedure CheckPattern(const pPattern, pName, pMark: string);
     procedure CheckRefused(const pArgs: array of string; const pTexts: array of string);
   public
@@ -201,20 +201,20 @@ begin
   TFile.WriteAllText(TPath.Combine(FW.Dir, 'quoted.scm'), pQuery);
 end;
 
-function TDLV290ScmFindTest.Marked(const pMark: string): string;
+class function TDLV290ScmFindTest.Marked(const pMark: string): string;
 begin
   Result:= '';
   for var I: Integer:= 0 to High(UNIT_MAIN) do
     if UNIT_MAIN[I].EndsWith('// ' + pMark) then Result:= Result + ' ' + IntToStr(I + 1);
 end;
 
-function TDLV290ScmFindTest.LinesOf(const pRun: TDLRunResult): string;
+class function TDLV290ScmFindTest.LinesOf(const pRun: TDLRunResult): string;
 begin
   Result:= '';
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pRun.StdOut);
   try
     Assert.IsTrue(Doc is TJSONObject, 'no JSON object: ' + pRun.Both);
-    for var Hit: TJSONValue in Doc.GetValue<TJSONArray>('hits') do Result:= Result + ' ' + Hit.GetValue<string>('line');
+    for var Hit: TJSONValue in Doc.GetValue<TJSONArray>('hits') do Result:= Result + ' ' + Hit.GetValue<string>('line');  // dl:ok concat-in-loop@56f6 -- REVIEWED 2026-12-25 SCMFIND29: a handful of fixture rows
   finally
     Doc.Free;
   end;

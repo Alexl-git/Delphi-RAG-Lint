@@ -51,12 +51,8 @@ type
     UnreadableFiles: TArray<string>;
   end;
 
-/// <summary>The names of the ready-made patterns, comma separated.</summary>
-/// <returns>The names --pattern accepts.</returns>
-function ScmPatternNames: string;
-
 /// <summary>Builds the search of a ready-made pattern.</summary>
-/// <param name="pPattern">One of ScmPatternNames; the case does not matter.</param>
+/// <param name="pPattern">call, call-inside-except, call-inside-finally, call-inside-loop, call-inside-with or assignment; the case does not matter.</param>
 /// <param name="pName">The bare name of the routine or variable; '' = any.</param>
 /// <param name="pSearch">The search; undefined when the result is False.</param>
 /// <param name="pError">Why there is no search; '' on success.</param>
@@ -133,10 +129,11 @@ const
     '((assignment lhs: (exprSubscript entity: (exprDot rhs: (identifier) @warn))) {n})' + #10 +
     '((assignment lhs: (varAssignDef (identifier) @warn)) {n})';
 
+{ What --pattern accepts, for the message of a wrong one. }
 function ScmPatternNames: string;
 begin
   Result:= '';
-  for var P: TScmPattern in PATTERNS do Result:= Result + (if Result = '' then '' else ', ') + P.Name;  // dl:ok concat-in-loop -- six names, once
+  for var P: TScmPattern in PATTERNS do Result:= Result + (if Result = '' then '' else ', ') + P.Name;
 end;
 
 function IsIdentifier(const pName: string): Boolean;
@@ -238,12 +235,13 @@ begin
   except
     on E: Exception do
     begin
+      Result:= nil;
       { it compiled, so only a predicate name is left to refuse }
       var Name: string:= TRegEx.Match(E.Message, '"(#[^"]+)"').Groups[1].Value;
       var At: Integer:= pQuery.IndexOf(Name);
-      if (Name = '') or (At < 0) then raise EScmQueryError.Create(E.Message);
-      raise EScmQueryError.Create(QueryFault(pQuery, TEncoding.UTF8.GetByteCount(pQuery.Substring(0, At)),
-        Format('unknown predicate "%s"', [Name])));
+      if (Name = '') or (At < 0) then Exception.RaiseOuterException(EScmQueryError.Create(E.Message));
+      Exception.RaiseOuterException(EScmQueryError.Create(QueryFault(pQuery, TEncoding.UTF8.GetByteCount(pQuery.Substring(0, At)),
+        Format('unknown predicate "%s"', [Name]))));
     end;
   end;
 end;

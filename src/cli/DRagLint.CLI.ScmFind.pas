@@ -75,7 +75,7 @@ end;
 { The indexes of the run: the --db list, or the own index of --project without the library. }
 function DbsOf(const pArgs: TArgs): TArray<string>;
 begin
-  if (Length(pArgs.DbPaths) > 0) then Exit(pArgs.DbPaths);
+  if Length(pArgs.DbPaths) > 0 then Exit(pArgs.DbPaths);
   Result:= nil;
   if pArgs.ProjectPath = '' then Exit;
   var Libraries: TArray<string>:= ManifestLibraryDbs;
@@ -84,7 +84,7 @@ begin
 end;
 
 { The Delphi files of the indexes that --in lets through, each once; False = the refusal is printed. }
-function FilesOf(const pArgs: TArgs; const pDbs: TArray<string>; out pFiles: TArray<string>): Boolean;
+function FilesOfIndexes(const pArgs: TArgs; const pDbs: TArray<string>; out pFiles: TArray<string>): Boolean;
 begin
   pFiles:= nil;
   var Seen: THashSet<string>:= THashSet<string>.Create;
@@ -108,6 +108,22 @@ begin
   Result:= pFiles <> nil;
   if not Result then
     Refuse(if pArgs.InFile = '' then 'the index holds no Delphi source file' else Format('no Delphi source file of the index matches --in %s', [pArgs.InFile]));
+end;
+
+{ The files to search: the one --in names, else those of the indexes; False = the refusal is printed. }
+function FilesOf(const pArgs: TArgs; const pDbs: TArray<string>; out pFiles: TArray<string>): Boolean;
+begin
+  pFiles:= nil;
+  Result:= False;
+  if (pArgs.InFile <> '') and FileExists(pArgs.InFile) then
+  begin
+    Result:= RegionFileMatches(pArgs.InFile, '');
+    if Result then pFiles:= [ExpandFileName(pArgs.InFile)]
+    else Refuse('--in takes a .pas, .dpr, .dpk or .inc file: ' + pArgs.InFile);
+  end
+  else if pDbs <> nil then Result:= FilesOfIndexes(pArgs, pDbs, pFiles)
+  else if pArgs.InFile = '' then Refuse('give --in <unit>, --db <file.sqlite> or --project <x.dproj>')
+  else Refuse('there is no file ' + pArgs.InFile + '; to pick files of an index by name or mask, add --db');
 end;
 
 { Inactive conditional branches are blank for the search, with the defines `lint` uses for the same files. }
@@ -188,15 +204,7 @@ begin
     Writeln(ErrOutput, Format('WARNING: line %d of the query: %s', [W.Line, W.Message]));
   if not ExplicitDbsExist(pArgs, VERB) then Exit(EXIT_USAGE);
   var Dbs: TArray<string>:= DbsOf(pArgs);
-  if (pArgs.InFile <> '') and FileExists(pArgs.InFile) then
-  begin
-    if not RegionFileMatches(pArgs.InFile, '') then Exit(Refuse('--in takes a .pas, .dpr, .dpk or .inc file: ' + pArgs.InFile));
-    Files:= [ExpandFileName(pArgs.InFile)];
-  end
-  else if Dbs = nil then
-    Exit(Refuse(if pArgs.InFile = '' then 'give --in <unit>, --db <file.sqlite> or --project <x.dproj>'
-      else 'there is no file ' + pArgs.InFile + '; to pick files of an index by name or mask, add --db'))
-  else if not FilesOf(pArgs, Dbs, Files) then Exit(EXIT_USAGE);
+  if not FilesOf(pArgs, Dbs, Files) then Exit(EXIT_USAGE);
   SetUpDefines(pArgs, Dbs);
   try
     Report:= FindScm(Search, Files);
@@ -208,8 +216,7 @@ begin
   if pArgs.AsJson then WriteJson(pArgs, Search, Report, Shown) else WriteText(Report, Shown);
   NoteFiles('could not be read, nothing is known about them', Report.UnreadableFiles);
   NoteFiles('did not parse cleanly, a place in the broken part can be missing', Report.ParseErrorFiles);
-  if Report.Hits <> nil then Exit(EXIT_FOUND);
-  Result:= if Report.UnreadableFiles <> nil then EXIT_USAGE else EXIT_NONE;
+  Result:= if Report.Hits <> nil then EXIT_FOUND else if Report.UnreadableFiles <> nil then EXIT_USAGE else EXIT_NONE;
 end;
 
 end.
