@@ -21,6 +21,7 @@ type
   strict private
     FEnums  : TC4Fx;
     FEffects: TC4Fx;
+    FScopes : TC4Fx;
   public
     /// <summary>Indexes the enumeration and the effect fixture once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -83,6 +84,22 @@ type
     /// same name does not.</summary>
     [Test]
     procedure V290w33Namesake;
+    /// <summary>A project with unit scope names: `uses Thing` is the unit the compiler takes, found through the search
+    /// path and the names in the compiler's order, also when it is a unit of Vcl.</summary>
+    /// <param name="pName">The name read.</param>
+    /// <param name="pTargets">Every target the index gives for it, as the compiled fixture prints.</param>
+    [Test]
+    [TestCase('Method', 'One,Scope2.Thing.TThing.One')]
+    [TestCase('Record', 'Two,Scope2.Thing.TRec.Two')]
+    [TestCase('Routine', 'Free1,Scope2.Thing.Free1')]
+    [TestCase('Vcl', 'Paint,Vcl.Panel9.TPanel9.Paint')]
+    procedure V290w33UnitScopes(const pName, pTargets: string);
+    /// <summary>The ancestors of that project's classes.</summary>
+    [Test]
+    procedure V290w33UnitScopeAncestors;
+    /// <summary>A unit named after FMX is stored as FMX in a project that says VCL; the others get the project's.</summary>
+    [Test]
+    procedure V290w33FrameworkOfTheName;
     /// <summary>A file edited after the walk read it is read once more before the resolve passes; an untouched one is not.</summary>
     [Test]
     procedure V290w33EditedDuringTheRun;
@@ -133,10 +150,14 @@ procedure TDLTV290w33FactsTest.SetupFixture;
 begin
   FEnums:= Indexed('x9');
   FEffects:= Indexed('p1', 'p1lib');
+  FScopes:= TC4Fx.Create('v290w33f');
+  FScopes.CopyFixture(CFixtures + 'x12', 'src');
+  FScopes.Run(['index', '--project', FScopes.P('src\NProg.dproj'), '--db', FScopes.P(CDb)]);
 end;
 
 procedure TDLTV290w33FactsTest.TearDownFixture;
 begin
+  FScopes.Free;
   FEffects.Free;
   FEnums.Free;
 end;
@@ -223,6 +244,23 @@ begin
   finally
     Fx.Free;
   end;
+end;
+
+procedure TDLTV290w33FactsTest.V290w33UnitScopes(const pName, pTargets: string);
+begin
+  Assert.AreEqual(pTargets, Answer(FScopes, 'SELECT DISTINCT coalesce(s.qualified_name, ''unbound'') FROM refs r LEFT JOIN call_edges c ON c.ref_id = r.id ' +
+    'LEFT JOIN symbols s ON s.id = c.target_symbol_id JOIN files f ON f.id = r.file_id WHERE f.path LIKE ''%NMain.pas'' AND r.name_text = ''' + pName + ''''));
+end;
+
+procedure TDLTV290w33FactsTest.V290w33UnitScopeAncestors;
+begin
+  Assert.AreEqual('TNsPanel=Vcl.Panel9.TPanel9;TNsThing=Scope2.Thing.TThing', Answer(FScopes, 'SELECT s.name || ''='' || coalesce(t.qualified_name, ''unbound'') ' +
+    'FROM type_ancestors a JOIN symbols s ON s.id = a.symbol_id LEFT JOIN symbols t ON t.id = a.ancestor_symbol_id ORDER BY s.name'));
+end;
+
+procedure TDLTV290w33FactsTest.V290w33FrameworkOfTheName;
+begin
+  Assert.AreEqual('FMX;VCL;VCL', Answer(FScopes, 'SELECT framework FROM files WHERE path LIKE ''%Panel9.pas'' OR path LIKE ''%NMain.pas'' ORDER BY framework'));
 end;
 
 procedure TDLTV290w33FactsTest.V290w33EditedDuringTheRun;

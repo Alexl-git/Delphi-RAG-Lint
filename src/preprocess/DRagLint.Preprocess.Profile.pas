@@ -247,6 +247,14 @@ function DprojConfigNames(const AContent: string): TArray<string>;
 /// </remarks>
 function DprojGroupChain(const AContent, APlatform, AConfig: string): TArray<string>;
 
+/// <summary>The unit scope names (DCC_Namespace) of a .dproj in the order the compiler searches them: a later group
+/// that writes 'Winapi;$(DCC_Namespace)' puts its own names before those of the groups above it.</summary>
+/// <param name="AContent">The .dproj text.</param>
+/// <returns>The names of every config and platform as spelled, each once; empty without a DCC_Namespace.</returns>
+/// <remarks>Pure. A group that replaces the list keeps the names above it at the end: they may belong to another
+/// config.</remarks>
+function DprojUnitScopes(const AContent: string): TArray<string>;
+
 /// <summary>The platforms a .dproj enables:
 /// &lt;Platform value="P"&gt;True&lt;/Platform&gt; entries, in document
 /// order.</summary>
@@ -732,6 +740,32 @@ begin
   finally
     Seen.Free;
     Order.Free;
+  end;
+end;
+
+function DprojUnitScopes(const AContent: string): TArray<string>;
+const
+  SCOPE_TOKEN = '$(DCC_Namespace)';
+var
+  Above: TArray<string>;
+
+  procedure Take(const AName: string);
+  begin
+    if (AName <> '') and (IndexText(AName, Result) < 0) then Result := Result + [AName];
+  end;
+
+begin
+  Result := nil;
+  for var LValue: TMatch in TRegEx.Matches(AContent, '<DCC_Namespace\b[^>]*>([^<]*)</DCC_Namespace>', [roIgnoreCase]) do
+  begin
+    Above := Result;
+    Result := nil;
+    for var LPart: string in LValue.Groups[1].Value.Split([';']) do
+      if SameText(Trim(LPart), SCOPE_TOKEN) then
+        for var LName: string in Above do Take(LName)
+      else
+        Take(Trim(LPart));
+    for var LName: string in Above do Take(LName);
   end;
 end;
 

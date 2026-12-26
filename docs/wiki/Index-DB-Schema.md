@@ -418,7 +418,7 @@ Index `(file_id, setting, ordinal)`.
 | file_id | INTEGER FK files (cascade) | the `.dpr` / `.dpk` |
 | setting | TEXT | `DCC_Namespace` (the only setting so far) |
 | ordinal | INTEGER | 0-based position in project order |
-| value | TEXT | `DCC_Namespace`: one unit scope (`Winapi`, `Vcl`...) -- every `<DCC_Namespace>` of the `.dproj` (any PropertyGroup condition) in document order, split at `;`, case-insensitively de-duplicated, the `$(DCC_Namespace)` macro dropped; no Delphi defaults added. No rows when no `.dproj` sits beside the file |
+| value | TEXT | `DCC_Namespace`: one unit scope (`Winapi`, `Vcl`...) -- every `<DCC_Namespace>` of the `.dproj` (any PropertyGroup condition), split at `;` and case-insensitively de-duplicated, in the order the compiler searches: a later group that ends in `$(DCC_Namespace)` puts its names before those above it (2.9; document order before); no Delphi defaults added. No rows when no `.dproj` sits beside the file |
 
 ### pp_directives (1.35)
 One row per conditional-compilation DIRECTIVE of the file's own text, every branch included:

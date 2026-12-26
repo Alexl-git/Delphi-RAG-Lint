@@ -8343,6 +8343,9 @@ begin
               WantFw:= FORM_FWS[I];
               Break;
             end;
+        { 2.9: FMX.Panel.pas is FMX in a VCL project too }
+        var NameFw: string:= if SameText(Ext, '.pas') then UnitFrameworkPrefix(ChangeFileExt(ExtractFileName(Row.Path), '')) else '';
+        if (WantFw = '') and IsGuiFrameworkPrefix(NameFw) then WantFw:= UpperCase(NameFw);
         if (WantFw = '') and (IndexText(Ext, PROJECT_FW_EXTS) >= 0) then WantFw:= ProjFw;
         if (Want = Row.Form) and (WantFw = Row.Fw) then Continue;
         PForm.AsLargeInt:= Want;
@@ -25320,11 +25323,13 @@ end;
 { 1.71 USESSUFFIX: the one stem AScopeLists give the bare used name ABare, or ''. Each list is
   walked in order and its first scope S with an indexed S.ABare is that project's answer, as the
   compiler searches. A list that reaches no such unit has no vote (that project cannot compile the
-  name); two lists with different answers decide nothing. }
+  name); two lists with different answers decide nothing. AIsCertain: every list gives that answer. }
 function StemByUnitScopes(const ABare: string; const AScopeLists: TArray<TArray<string>>;
-  AStems: TDictionary<string, Int64>): string;
+  AStems: TDictionary<string, Int64>; out AIsCertain: Boolean): string;
 begin
   Result:= '';
+  var Votes: Integer:= 0;
+  AIsCertain:= False;
   for var Scopes: TArray<string> in AScopeLists do
     for var Scope: string in Scopes do
     begin
@@ -25332,8 +25337,10 @@ begin
       if not AStems.ContainsKey(Stem) then Continue;
       if (Result <> '') and (Result <> Stem) then Exit('');
       Result:= Stem;
+      Inc(Votes);
       Break;
     end;
+  AIsCertain:= (Votes > 0) and (Votes = Length(AScopeLists));
 end;
 
 procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
@@ -25376,9 +25383,11 @@ procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
       System.Classes, DelphiAST.Classes) binds to the stem the indexed
       projects' own unit scope names pick, in their order (DCC_Namespace,
       see StemByUnitScopes). No list known, no listed scope carrying the
-      unit, or two projects disagreeing leaves the row NULL. The GUI refusal
-      above applies to the picked stem too: a list that reaches Vcl.X first
-      gives NULL, never its next scope.
+      unit, or two projects disagreeing leaves the row NULL. 2.9: the GUI
+      refusal above ends where every indexed project's own list reaches that
+      GUI unit (`uses Forms` with `Vcl` in the list is Vcl.Forms, as dcc
+      compiles it); a project whose list does not reach it brings the refusal
+      back, and then the row stays NULL, never the next scope.
 
   Measured effect on library-Win64.sqlite (85157 rows): 41.8% -> 91.0%
   resolved -- rule A 73652 rows, rule B 3871 rows across 106 bare names, none
@@ -25589,7 +25598,9 @@ begin
         begin
           if Stem.Contains('.') then Continue;               // rule B is bare-only
           if not SegToStem.TryGetValue(Stem, Seen) then Continue;
-          if Seen = CStemAmbiguous then Seen:= StemByUnitScopes(Stem, ScopeLists, StemToFileId); // rule B2
+          var Listed: Boolean;
+          var ByList: string:= StemByUnitScopes(Stem, ScopeLists, StemToFileId, Listed); // rule B2
+          if (ByList <> '') or (Seen = CStemAmbiguous) then Seen:= ByList;
           if Seen = '' then Continue;                        // the scopes do not decide -- decline
           { CRITERION 5, STRUCTURALLY. Rule B is an INFERENCE -- the used name
             does not name this file, Delphi's unit scope names do -- and an
@@ -25612,7 +25623,7 @@ begin
             Vcl.Controls.pas is a name equality the unit itself stated, not an
             inference, and rules 1/2a of the ancestor scope rule cross for the
             same reason. }
-          if IsGuiFrameworkPrefix(UnitFrameworkPrefix(Seen)) then Continue;
+          if not Listed and IsGuiFrameworkPrefix(UnitFrameworkPrefix(Seen)) then Continue;
           Stem:= Seen;                                       // rule B hit
         end;
         if not StemToFileId.TryGetValue(Stem, Fid) then Continue;

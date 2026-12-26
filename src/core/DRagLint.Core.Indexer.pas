@@ -1425,8 +1425,6 @@ end;
 function ReadDprojUnitScopes(const ADprojPath: string): TArray<string>;
 var
   Text: string;
-  Seen: TDictionary<string, Boolean>;
-  Scopes: TList<string>;
 begin
   Result:= nil;
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
@@ -1437,22 +1435,7 @@ begin
     on EFOpenError do Exit;
     on EEncodingError do Exit;
   end;
-  Seen:= TDictionary<string, Boolean>.Create;
-  Scopes:= TList<string>.Create;
-  try
-    for var M: TMatch in TRegEx.Matches(Text, '<DCC_Namespace\b[^>]*>([^<]*)</DCC_Namespace>', [roIgnoreCase]) do
-      for var Part: string in M.Groups[1].Value.Split([';']) do
-      begin
-        var S:= Trim(Part);
-        if (S = '') or SameText(S, '$(DCC_Namespace)') or Seen.ContainsKey(LowerCase(S)) then Continue;
-        Seen.Add(LowerCase(S), True);
-        Scopes.Add(S);
-      end;
-    Result:= Scopes.ToArray;
-  finally
-    Scopes.Free;
-    Seen.Free;
-  end;
+  Result:= DprojUnitScopes(Text);
 end;
 
 { 2.1 N28: the units a .dproj names (<DCCReference Include="x.pas">), full paths against the .dproj folder, in document order,

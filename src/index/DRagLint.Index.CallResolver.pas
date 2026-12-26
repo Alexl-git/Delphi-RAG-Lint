@@ -6163,6 +6163,7 @@ implementation
 
 uses
   DRagLint.Index.AncestorScope, // IsEmbarcaderoUnitName
+  DRagLint.Preprocess.Profile, // DprojUnitScopes
   DRagLint.Core.FileTime,
   System.Diagnostics, // TStopwatch -- the 151 PF calls-stage profile
   System.Generics.Defaults, // IComparer -- OrderCandidates
@@ -20032,12 +20033,8 @@ begin
     on EInOutError do Exit;
     on EFileStreamError do Exit;
   end;
-  for var M: TMatch in TRegEx.Matches(Text, '<DCC_Namespace>([^<]*)</DCC_Namespace>', [roIgnoreCase]) do
-    for var Part: string in M.Groups[1].Value.Split([';']) do
-    begin
-      var Ns: string:= LowerCase(Trim(Part));
-      if (Ns <> '') and not Ns.StartsWith('$(') and (IndexStr(Ns, Result) < 0) then Result:= Result + [Ns];
-    end;
+  for var Ns: string in DprojUnitScopes(LowerCase(Text)) do
+    if not Ns.StartsWith('$(') then Result:= Result + [Ns];
 end;
 
 { 150 INT (RS1 handover): the scope names of the project file AProjectFileId -- EX3's stored

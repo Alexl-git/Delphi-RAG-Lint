@@ -822,6 +822,7 @@ uses
   , DRagLint.Index.Glob
   , DRagLint.Preprocess       // PP-Task-10: Preprocess(bytes, profile)
   , DRagLint.Preprocess.Decls // INCR18: IPPUnitSource, PPUnitSource (the scan's lookup count)
+  , DRagLint.Preprocess.Profile // DprojUnitScopes
   , DRagLint.Preprocess.Expr  // INCR18: TPPValue, TPPNameKind (IPPUnitSource's signature)
   , DRagLint.Core.Encoding    // PP-Task-10: EnsureUtf8Bytes
   { StripPasCommentsKeepLayout -- ONE implementation, shared with
@@ -1624,6 +1625,8 @@ var
   UnitFileMemo: TDictionary<string, string>; // unit name AS WRITTEN -> FindUnitFile's answer
   TailFileMemo: TDictionary<string, string>; // the same, over FLibraryTail
   Bindings    : TDictionary<string, string>; // GH #13: lowercase unit name -> the file the project lists for it
+  ScopedFiles : TDictionary<string, string>; // 2.9: lowercase dotted unit name -> its file in OwnPaths (FindScopedFile)
+  UnitScopes  : TArray<string>             ; // 2.9: DCC_Namespace of the project
 
   { GH #13: dcc never path-searches a unit the project lists. The first listing of
     a name wins; a different second one is said aloud, because that file now leaves
@@ -1671,6 +1674,32 @@ var
       Result:= FindUnitFile(AName, FLibraryTail);
       TailFileMemo.Add(AName, Result);
     end;
+  end;
+
+  { 2.9: a short name no directory holds as written, through the project's unit scope names in their order, as dcc does:
+    `uses Thing` with `MyCo` in DCC_Namespace is MyCo.Thing.pas. '' where a scope reaches a library unit first. The
+    project's directories are listed once; the library is asked only for a name one of them can answer. }
+  function FindScopedFile(const AName: string): string;
+  begin
+    Result:= '';
+    if AName.Contains('.') or (UnitScopes = nil) then Exit;
+    if ScopedFiles.Count = 0 then
+    begin
+      ScopedFiles.Add('', '');
+      for var LDir: string in OwnPaths do
+        if TDirectory.Exists(LDir) then
+          for var LFile: string in TDirectory.GetFiles(LDir, '*.*.pas') do
+            ScopedFiles.TryAdd(LowerCase(TPath.GetFileNameWithoutExtension(LFile)), LFile);
+    end;
+    var LBefore: TArray<string>:= [];
+    for var LScope: string in UnitScopes do
+    begin
+      if ScopedFiles.TryGetValue(LowerCase(LScope + '.' + AName), Result) then Break;
+      LBefore:= LBefore + [LScope];
+    end;
+    if Result = '' then Exit;
+    for var LScope: string in LBefore do
+      if FindTailFileOnce(LScope + '.' + AName) <> '' then Exit('');
   end;
 
   procedure EnqueueFile(const AAbsPath, AUsingUnit: string);
@@ -1819,6 +1848,7 @@ begin
   UnitFileMemo := TDictionary<string, string>.Create;
   TailFileMemo := TDictionary<string, string>.Create;
   Bindings     := TDictionary<string, string>.Create;
+  ScopedFiles  := TDictionary<string, string>.Create;
   try
     // --- Step 1: build search paths -------------------------------------------
     // Always include the project base directory first
@@ -1830,6 +1860,7 @@ begin
     if Ext = '.dproj' then
     begin
       ParseDprojSearchPaths(Content, BaseDir, SearchPaths);
+      UnitScopes:= DprojUnitScopes(Content);
       // Also try to find the sibling .dpr -- or .dpk for a package project
       // The program the project names in <MainSource> wins (B12); the sibling
       // .dpr/.dpk answers when it names nothing or names a file that is not there.
@@ -1879,6 +1910,7 @@ begin
         try
           var SiblingContent: string:= TSourceFile.ReadAllText(SiblingDproj);
           ParseDprojSearchPaths(SiblingContent, BaseDir, SearchPaths);
+          UnitScopes:= DprojUnitScopes(SiblingContent);
           ParseDprojRefs(SiblingContent, BaseDir, DprojRefFiles);
         except
           { A malformed .dproj must not take the .dpr walk down; it simply contributes no extra search paths and no
@@ -1916,6 +1948,7 @@ begin
 
       if ResolvedFile = '' then ResolvedFile:= FindUnitFileOnce(UN);
       if ResolvedFile = '' then ResolvedFile:= FindTailFileOnce(UN);
+      if ResolvedFile = '' then ResolvedFile:= FindScopedFile(UN);
 
       if (ResolvedFile <> '') and not IsLibraryFile(ResolvedFile) then
       begin
@@ -1968,6 +2001,7 @@ begin
         // Also try relative to the unit's own directory (not always on path)
         if (ResolvedFile = '') and TFile.Exists(TPath.Combine(UnitDir, SubName + '.pas')) then ResolvedFile:= TPath.GetFullPath( TPath.Combine(UnitDir, SubName + '.pas'));
         if ResolvedFile = '' then ResolvedFile:= FindTailFileOnce(SubName);
+        if ResolvedFile = '' then ResolvedFile:= FindScopedFile(SubName);
 
         if (ResolvedFile <> '') and not IsLibraryFile(ResolvedFile) then
         begin
@@ -1988,6 +2022,7 @@ begin
     Result.UsedBy  := UsedByList.ToArray;
     Result.SearchPaths:= SearchArr;
   finally
+    ScopedFiles.Free;
     Bindings.Free;
     TailFileMemo.Free;
     UnitFileMemo.Free;
