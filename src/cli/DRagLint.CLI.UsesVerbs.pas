@@ -1154,8 +1154,17 @@ var
   end;
 var
   FixCode: Integer       ; { cycles --fix: RunCycleFix's exit code; -1 = not a --fix run }
+  Only   : Integer       ; { 2.9 W3-6: the 1-based group --unit names; 0 = every group }
+
+  { Is group pIndex (1-based) left out because --unit names another one? }
+  function Skipped(pIndex: Integer): Boolean;
+  begin
+    Result:= (Only > 0) and (pIndex <> Only);
+  end;
+
 begin
   FixCode:= -1;
+  Only:= 0;
   if NoDbResolved(AArgs.DbPath, 'cycles') then Exit(2);
   var OwnLibAnswer: Boolean:= AArgs.Plan or AArgs.Fix or (AArgs.Causes and SameText(AArgs.Format, 'json'));
   if LibraryDbArgRefused(AArgs, {AMissingToo=}not OwnLibAnswer) then Exit(2);
@@ -1241,6 +1250,29 @@ begin
       Exit;
     end;
 
+    { 2.9 W3-6: --unit narrows the list, --causes, --plan and the graph to the group that holds the unit, as it does for
+      --fix (which refuses an unknown unit itself). The groups keep their numbers: the printed commands name them. }
+    if (Trim(AArgs.GhostUnit) <> '') and not AArgs.Fix then
+    begin
+      Only:= GroupOfUnit(Sccs, Trim(AArgs.GhostUnit));
+      if Only = 0 then
+      begin
+        Writeln(ErrOutput, Format('drag-lint: note: cycles: unit %s is in no circular group (the index may be stale: reindex)', [AArgs.GhostUnit]));
+        if SameText(AArgs.Format, 'json') then
+        begin
+          JArr:= TJSONArray.Create;
+          try
+            WriteCycles(AArgs, JArr);
+          finally
+            JArr.Free;
+          end;
+        end
+        else if AArgs.Plan then WriteCyclePlan(AArgs, [])
+        else if not SameText(AArgs.Format, 'dot') and (AArgs.RenderDir = '') then Writeln(CCycleNone);
+        Exit(0);
+      end;
+    end;
+
     if AArgs.Plan or AArgs.Fix then
     begin
       { mechanical markdown refactoring playbook -- DRagLint.Report.CyclePlan; --fix = its dry-run verdict }
@@ -1302,13 +1334,16 @@ begin
       begin
         var PlanLines:= TStringList.Create;
         try
+          var OnlyGroup: Integer:= Only;
           var GroupHook: TCycleGroupHook:= nil;
-          if not AArgs.NoHubSurface then
+          if not AArgs.NoHubSurface or (OnlyGroup > 0) then
           begin
+            var AskHub:= not AArgs.NoHubSurface;
             var HubAsked:= AArgs.HubSurface;  // False = the 1.51 default: only a group R3 predicts to break, no refusal note
             GroupHook:= function(pIndex: Integer; const pOut: TStrings): Boolean
               begin
-                Result:= HubSurfaceGroupLines(Store, LibStore, Sccs[pIndex - 1], pIndex, Graph, pOut, HubAsked);
+                if (OnlyGroup > 0) and (pIndex <> OnlyGroup) then Exit(True); { not the group of --unit: no lines, no planning }
+                Result:= AskHub and HubSurfaceGroupLines(Store, LibStore, Sccs[pIndex - 1], pIndex, Graph, pOut, HubAsked);
               end;
           end;
           RenderCyclePlaybook(Store, AArgs.DbPath, Sccs, Graph, PlanLines, LibStore, AArgs.ProjectPath, GroupHook, AArgs.NoHubSurface);
@@ -1352,9 +1387,10 @@ begin
               if SameText(U.Section, 'interface') and (SameText(U.Action, 'move') or SameText(U.Action, 'remove')) then
                 Chosen.AddOrSetValue(LowerCase(ChangeFileExt(ExtractFileName(U.FilePath), '') + '->' + U.UnitName), True);
             Result:= True;
-          end);
+          end, Only);
         for i:= 0 to Sccs.Count - 1 do
         begin
+          if Skipped(i + 1) then Continue;
           var Comp:= Sccs[i];
           G.AddCluster(Format('cycle %d (%d units)', [i + 1, Length(Comp)]), Comp);
           for var A in Comp do
@@ -1414,7 +1450,7 @@ begin
           EdgeGraph.UnitFile := UnitFile;
           EdgeGraph.UnitFid  := UnitFid;
           EdgeGraph.Reads    := NewCycleReadMemo(Store);  { lane 150 CY3: the three planners below share the store reads }
-          AddCycleEdgeSurfaces(Store, Sccs, EdgeGraph, JArr);
+          AddCycleEdgeSurfaces(Store, Sccs, EdgeGraph, JArr, Only);
           { E18 T13: the fix object per group -- the planner's verdict, edges and the exact commands }
           { a library that cannot be opened must not change the rest of the --causes output: the fix
             objects say so instead (E18 T13 fix round) }
@@ -1430,12 +1466,15 @@ begin
           HintIn.FixNoHubSurface:= AArgs.NoHubSurface;  { 1.52.3: the hint names the planner the run used }
           HintIn.Unavailable:= (if JsonLibFailed then 'library unavailable: ' + (if JsonLibMessage <> '' then JsonLibMessage else 'the platform library could not be opened') else '');
           HintIn.FixHook:= nil;
+          HintIn.Only:= Only;
           { 1.52 (owner ruling B9b): R3's fix object by default for a group R3 breaks; --hub-surface also for one it
             cannot break; --no-hub-surface = the planner's object for every group }
           if not AArgs.NoHubSurface then
             HintIn.FixHook:= HubSurfaceFixHook(Store, HintIn.LibStore, Sccs, EdgeGraph, AArgs.DbPath, AArgs.HubSurface);
           AddCycleFixHints(HintIn, JArr);
         end;
+        for i:= JArr.Count downto 1 do
+          if Skipped(i) then JArr.Remove(i - 1).Free;
         WriteCycles(AArgs, JArr);
       finally
         JArr.Free;
@@ -1458,6 +1497,7 @@ begin
         for var OrderIdx:= 0 to High(Order) do
         begin
           i:= Order[OrderIdx];
+          if Skipped(i + 1) then Continue;
           if (OrderIdx = ProjectGroups) and (ProjectGroups < Sccs.Count) then Writeln(CCycleCopyHeading);
           var Comp:= Sccs[i];
           var HasIntf:= False;
