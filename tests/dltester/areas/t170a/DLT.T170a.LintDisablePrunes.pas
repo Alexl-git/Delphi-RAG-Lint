@@ -223,7 +223,13 @@ begin
     FRec.Add('--disable pchar-arithmetic keeps every other finding', Length(NoP.Rules) = Length(Base.Rules) - BasePchar,
       'got=' + IntToStr(Length(NoP.Rules)) + ' want=' + IntToStr(Length(Base.Rules) - BasePchar));
 
-    var All: TLintRun:= ProfiledLint(Exe, Work, ['lint', Big, '--json', '--disable', string.Join(',', On)]);
+    var All: TLintRun;
+    TDLProcess.PlainDefaults:= True;  { the subject is a run without --enable: every default-on rule is off, no other is on }
+    try
+      All:= ProfiledLint(Exe, Work, ['lint', Big, '--json', '--disable', string.Join(',', On)]);
+    finally
+      TDLProcess.PlainDefaults:= False;
+    end;
     FRec.Add('--disable <every default-on rule> reports nothing', (Length(On) > 0) and (Length(All.Rules) = 0), 'count=' + IntToStr(Length(All.Rules)) + ' (default-on rules named: ' + IntToStr(Length(On)) + ')');
     var BScm: Double:= Base.Time('scm-rules');
     var AScm: Double:= All.Time('scm-rules');
