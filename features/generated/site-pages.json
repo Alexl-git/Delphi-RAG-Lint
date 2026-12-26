@@ -1372,8 +1372,8 @@
     "version": "2.6.0"
   },
   "features/taint-analysis.md": {
-    "hash": "4a9b0effae364431b2ac4268499a4d4afc1b8875768b8ecebd2d41553ed98f1f",
-    "version": "2.7.0"
+    "hash": "a496ee44320632700569e96fd5d482853ea9b5c03e619366043342a62a658dea",
+    "version": "2.8.0"
   },
   "features/target-bds-library-path.md": {
     "hash": "8ca0324fc9821ed3a1a047c8dab7ed0059ebd7aed3d91242e667dade3eca5552",
@@ -1804,8 +1804,8 @@
     "version": "2.6.0"
   },
   "features/v240-taint-desktop-profile.md": {
-    "hash": "e899f1fed08eb31f2f062d13ca8c1011003cc8dd33361678a1f20e9e712141ed",
-    "version": "2.7.0"
+    "hash": "3724b6a0472ed549d3443e9ace8ffbe9e90b5f4d3d9e61fcd6583b9f10b9c168",
+    "version": "2.8.0"
   },
   "features/v260-bare-reraise-and-equals-overload.md": {
     "hash": "58c8f911091581aff639b0ff8d06926c3de5ce800bcca48f94f27103285572f5",

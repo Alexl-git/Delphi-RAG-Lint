@@ -20,10 +20,10 @@ A2 lint-project silent: implements-interface twin PtwUse.pas:43	runtime	1
 A2 lint-project silent: routine-as-value twin PtwUse.pas:47	runtime	1	
 A2 lint-project silent: outside-roots twin PtwLib.pas:12	runtime	1	
 A3 control: an ad-hoc (unanchored) index reports PtwLib	runtime	1	
-A4 plain lint-all: ON by default	runtime	1	
-A5 plain lint-project: ON by default	runtime	1	
+A4 plain lint-all: OFF by default, --enable finds all	runtime	1	
+A5 plain lint-project: OFF by default, --enable finds all	runtime	1	
 A6 rules --json has the row	runtime	1	
-A6 default ON	runtime	1	
+A6 default OFF	runtime	1	
 A6 severity warning	runtime	1	
 A6 fixable	runtime	1	
 A7 findings are warnings	runtime	1	
