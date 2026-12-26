@@ -477,6 +477,7 @@ function DiscoverLintConfig(const AFile: string): string;
 implementation
 
 uses
+  DRagLint.V280.CompilerNeeds,
   DRagLint.Doc.Regions
   , DRagLint.Core.DirWalk { ParentDirOrEmpty: the config walk stops at the drive / UNC root }
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
@@ -1413,7 +1414,7 @@ begin
         DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(Sev)));
         DiagObj.AddPair('source', 'drag-lint');
         DiagObj.AddPair('code'   , F.RuleId );
-        DiagObj.AddPair('message', F.Message);
+        DiagObj.AddPair('message', TCompilerNeeds.MessageFor(F.RuleId, F.Message));
         { I2: a routine-metric marker is hashed against the MEASURED value, so the
           codeAction needs it back -- publish it as data.metric. }
         if DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(F.RuleId) then

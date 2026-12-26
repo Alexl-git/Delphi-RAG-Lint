@@ -28,6 +28,7 @@ uses
   { 1.69 CLASSREF-LIB: PROMOTED from the implementation uses -- WriteClassRefArgs takes TClassRefArg.
     Cycle-free: DispatchResolver's interface uses only Core.Interfaces. }
   , DRagLint.Index.DispatchResolver
+  , DRagLint.Index.AncestorScope
   ;
 
 const
@@ -438,6 +439,7 @@ type
         call edge. The clear is DEFENSIVE: the sequence is reachable in code and
         was not reproduced as an observed wrong answer. }
       FLateAncCache: TDictionary<string, TSymbol>;
+      FAncestorScope: TAncestorScope; { 2.8: which types a unit can name; made on the first question, dropped by ResolveAncestry }
       FAncRows               : TDictionary<Int64, TArray<TTypeAncestor>>; { 2.1 FACTSPEED: BeginAncestorBulk's copy of type_ancestors, symbol id -> direct rows by ordinal; nil = off }
       FAncBulkDepth          : Integer      ;
       // Task 3c: ancestry-derived GUI-framework anchor (see
@@ -2201,6 +2203,10 @@ type
       /// projects, lower-cased, each in its project's order.</summary>
       /// <returns>One array per distinct list; empty when no indexed project declares one.</returns>
       function UnitScopeLists: TArray<TArray<string>>;
+      function AncestorScope: TAncestorScope;
+      { ResolveTypeNameToClass; with a site (SymbolId > 0) only among the types that its unit can see }
+      function PickTypeByName(const ATypeName: string; AScopeFileId: Int64; AArity: Integer; ASite: TAncestorSite): TSymbol;
+      function LateAncestor(const AType: TSymbol; const AEdge: TTypeAncestor; AArity: Integer): TSymbol;
       /// <summary>1.69 INHERIT-FIX: the SQL tail ` AND NOT (...)` that drops an UNBOUND bare `inherited;`
       /// call ref from a by-name reader (FindCallersByName, CountCallerSitesByNames).</summary>
       /// <param name="pAlias">The refs alias of the reader's query.</param>
@@ -11511,6 +11517,7 @@ begin
   FScopeTypeUsers.Free;
   FScopeReshaped.Free;
   FLateAncCache.Free;
+  FAncestorScope.Free;
   FAncRows.Free;
   FQInsertFile.Free;
   FQUpsertFile.Free;
@@ -23176,7 +23183,27 @@ begin
   end;
 end;
 
+{ ATypes without the forward declarations: a one-line row without heritage whose definition follows in the same file. }
+function WithoutForwardRows(const ATypes: TArray<TSymbol>): TArray<TSymbol>;
+begin
+  var Twin: TArray<Integer>:= PairForwardStubs(ATypes, nil);
+  Result:= nil;
+  for var Row: Integer:= 0 to High(ATypes) do
+    if (Twin[Row] < 0) or (ATypes[Row].EndLine > ATypes[Row].StartLine) then Result:= Result + [ATypes[Row]];
+end;
+
+function TSQLiteSymbolStore.AncestorScope: TAncestorScope;
+begin
+  if FAncestorScope = nil then FAncestorScope:= TAncestorScope.Create(FConn);
+  Result:= FAncestorScope;
+end;
+
 function TSQLiteSymbolStore.ResolveTypeNameToClass(const ATypeName: string; AScopeFileId: Int64; AArity: Integer): TSymbol;
+begin
+  Result:= PickTypeByName(ATypeName, AScopeFileId, AArity, Default(TAncestorSite));
+end;
+
+function TSQLiteSymbolStore.PickTypeByName(const ATypeName: string; AScopeFileId: Int64; AArity: Integer; ASite: TAncestorSite): TSymbol;
 var
   UsesNames       : TDictionary<string, Boolean>; // lowercased unit names in scope (own + used)
   SeenAlias       : TDictionary<string, Boolean>; // alias-chain cycle guard (lowercased names)
@@ -23253,10 +23280,12 @@ var
         Types:= Types + [S];
     if Length(Types) = 0 then Exit;
     // drop forward-decl stubs when a real class/interface body of the name exists.
+    // 2.8: for an ancestor only a stub whose body stands in the same file goes (WithoutForwardRows).
+    if ASite.SymbolId > 0 then Types:= WithoutForwardRows(Types);
     HasBody:= False;
     for S in Types do
       if (S.Kind in [skClass, skInterface]) and not IsStub(S) then HasBody:= True;
-    if HasBody then
+    if HasBody and (ASite.SymbolId <= 0) then
     begin
       var Kept: TArray<TSymbol>;
       SetLength(Kept, 0);
@@ -23266,6 +23295,12 @@ var
     end;
     Types:= FilterCandidatesByArity(Types, AArity);   // v23 (G4): arity before every rule
     if Length(Types) = 0 then Exit;
+    if ASite.SymbolId > 0 then
+    begin
+      var Unsure: Integer;
+      Types:= AncestorScope.Visible(ASite, Types, Unsure);
+      if Length(Types) = 0 then Exit;
+    end;
     if Length(Types) = 1 then Exit(Types[0]);        // single global definition
     // ambiguous (2+ same-named candidates) -- apply the shared scope rule.
     // The ancestry anchor is derived HERE, lazily, and only for a scope unit
@@ -23309,6 +23344,7 @@ begin
         // resolve the alias TARGET in the alias's own unit scope (a nearest-first
         // re-scope: the target is written in terms of what the alias file uses).
         LoadScopeNames(Cand.FileId);
+        if ASite.SymbolId > 0 then ASite:= TAncestorSite.Create(Cand, False, Cand.Signature);
         Name:= Tgt;
         Continue;
       end;
@@ -25826,6 +25862,9 @@ var
   T0         : Int64                              ; { see ResolveLog }
   EdgeRows   : Integer                            ; { type_ancestors rows written }
   EdgeBound  : Integer                            ; { ... of which resolved to a symbol }
+  EdgeUnsure : Integer                            ; { ... of these, bound although a used unit is in no index }
+  EdgeRefused: Integer                            ; { rows whose only types of that name are out of reach of the unit }
+  EdgeAlias  : Integer                            ; { rows bound to the target of an alias of System }
 
   procedure NoteScopeName(AFileId: Int64; const AName: string);
   var D: TDictionary<string, Boolean>;
@@ -25850,7 +25889,12 @@ begin
   T0       := TStopwatch.GetTimeStamp;
   EdgeRows := 0;
   EdgeBound:= 0;
+  EdgeUnsure:= 0;
+  EdgeRefused:= 0;
+  EdgeAlias:= 0;
   FAnchorCache.Clear;
+  FLateAncCache.Clear;
+  FreeAndNil(FAncestorScope); { the uses clauses may have changed since it read them }
   { C1b: the flow oracles read ResolveTypeCategory / ResolveTypeNameToClass /
     symbol signatures, all of which this pass rewrites. Same reasoning as the
     anchor cache above, and the same one-line answer: drop the derivations
@@ -25902,7 +25946,7 @@ begin
       if it descended from a record. `local_owner` is the owning routine's id
       (0 for every non-local type); step 3 keeps such a candidate only for a
       source declared in that SAME routine. }
-    Q.SQL.Text:= 'SELECT s.id, s.file_id, s.kind, s.name, s.qualified_name, s.heritage, s.start_line, s.end_line, s.generic_params, ' +
+    Q.SQL.Text:= 'SELECT s.id, s.file_id, s.kind, s.name, s.qualified_name, s.heritage, s.start_line, s.end_line, s.generic_params, s.section, ' +
                  '  COALESCE((SELECT p.id FROM symbols p WHERE p.id = s.parent_id AND p.kind IN ' +
                  '    (''procedure'',''function'',''method'',''constructor'',''destructor'')), 0) AS local_owner ' +
                  'FROM symbols s WHERE s.kind IN (''class'',''interface'',''record'')';
@@ -25920,6 +25964,7 @@ begin
     var FldSL   : TField:= Q.FieldByName('start_line'    );
     var FldEL   : TField:= Q.FieldByName('end_line'      );
     var FldLoc  : TField:= Q.FieldByName('local_owner'   );
+    var FldSec  : TField:= Q.FieldByName('section'       );
     while not Q.Eof do
     begin
       if FldLoc.AsLargeInt > 0 then LocalOwner.AddOrSetValue(FldId.AsLargeInt, FldLoc.AsLargeInt);
@@ -25933,6 +25978,7 @@ begin
       Sym.GenericParams:= FldGP   .AsString;
       Sym.StartLine    := FldSL   .AsInteger;
       Sym.EndLine      := FldEL   .AsInteger;
+      Sym.Section      := FldSec  .AsString;
       Lc:= LowerCase(Sym.Name);
       if not NameToCands.ContainsKey(Lc) then NameToCands.Add(Lc, TList<TSymbol>.Create);
       NameToCands[Lc].Add(Sym);
@@ -25945,21 +25991,15 @@ begin
       makes a same-file ancestor look like TWO in-scope candidates, so the
       unambiguous-resolution rule below bails and the ancestry edge is lost.
       Keep a lone stub (no body indexed) so a purely-external class still has a
-      by-name row. }
+      by-name row. 2.8: the real definition must stand in the same file; the body of another unit's
+      class took away 'TBase = class end;' before, which has the shape of a stub. }
     for var Cl in NameToCands.Values do
       if Cl.Count > 1 then
       begin
-        var HasBody:= False;
-        for var CI:= 0 to Cl.Count - 1 do
-          if not ((Cl[CI].Heritage.Trim = '') and (Cl[CI].EndLine <= Cl[CI].StartLine)) then
-          begin
-            HasBody:= True;
-            Break;
-          end;
-        if HasBody then
-          for var CI:= Cl.Count - 1 downto 0 do
-            if (Cl[CI].Heritage.Trim = '') and (Cl[CI].EndLine <= Cl[CI].StartLine) then
-              Cl.Delete(CI);
+        var Real: TArray<TSymbol>:= WithoutForwardRows(Cl.ToArray);
+        if Length(Real) = Cl.Count then Continue;
+        Cl.Clear;
+        Cl.AddRange(Real);
       end;
     { 2. per-file SCOPE FACTS. Deliberately TEXTUAL, and deliberately the same
       two queries LoadScopeNames runs per file at query time -- the file's own
@@ -26012,7 +26052,8 @@ begin
       named target, so generics, qualified names and strong aliases contribute
       no rows at all. Census at the time of writing -- 20 such aliases on ORM3
       CLIENT, 2 on SERVER, 3 in this repo. }
-    Q.SQL.Text:= 'SELECT id, file_id, heritage, COALESCE(parent_id, 0) AS parent_id FROM symbols ' +
+    Q.SQL.Text:= 'SELECT id, file_id, heritage, COALESCE(parent_id, 0) AS parent_id, section, ' +
+                 '  EXISTS (SELECT 1 FROM symbols p WHERE p.id = symbols.parent_id AND p.kind IN (''class'',''record'')) AS is_nested FROM symbols ' +
                  'WHERE kind IN (''class'',''interface'',''type'',''classref'') AND heritage IS NOT NULL AND heritage <> ''''';   { E1 (2026-10-26): a `class of X` row carries X as heritage -> one ordinal-0 row }
       FConn.ExecSQL('DELETE FROM type_ancestors');  // dl:ok sql-update-delete-without-where@d787 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       Q.Open;
@@ -26020,6 +26061,8 @@ begin
       var LFile_idField := Q.FieldByName('file_id' );
       var LParent_idField := Q.FieldByName('parent_id');
       var LHeritageField := Q.FieldByName('heritage');
+      var LSectionField := Q.FieldByName('section');
+      var LNestedField := Q.FieldByName('is_nested');
       while not Q.Eof do
       begin
         var SymId  := LIdField.AsLargeInt;
@@ -26037,6 +26080,13 @@ begin
           var RFileId: Int64  := 0;
           var RKind  : string := '?';
           var Cands  : TList<TSymbol>;
+          { 2.8: a type the entry is proved to mean; without one, an alias of System (IUnknown = IInterface) decides }
+          var IsProven: Boolean:= False;
+          Sym:= Default(TSymbol);
+          Sym.Id     := SymId;
+          Sym.FileId := SymFile;
+          Sym.Section:= LSectionField.AsString;
+          var Site: TAncestorSite:= TAncestorSite.Create(Sym, LNestedField.AsInteger <> 0, Tokens[Ord]);
           if NameToCands.TryGetValue(LowerCase(AncName), Cands) then
           begin
             { v23: arity first (G4), then the unchanged v22 path (G5/G9). A
@@ -26058,7 +26108,14 @@ begin
               if (not LocalOwner.TryGetValue(VC.Id, Owner)) or (Owner = SymParent) then
                 Visible:= Visible + [VC];
             end;
+            { 2.8: and only a type the unit can see. One type of a name used to be taken unseen, so a form of
+              Vcl.Forms became the child of a TForm in a unit it never uses. }
+            var Unsure: Integer;
             var Narrowed:= FilterCandidatesByArity(Visible, AncArity);
+            var Before: Integer:= Length(Narrowed);
+            Narrowed:= AncestorScope.Visible(Site, Narrowed, Unsure);
+            IsProven:= (Narrowed <> nil) and (Unsure = 0);
+            if (Before > 0) and (Narrowed = nil) then Inc(EdgeRefused);
             if Length(Narrowed) = 1 then Chosen:= Narrowed[0]
             else if Length(Narrowed) = 0 then Chosen:= Default(TSymbol)
             else
@@ -26076,8 +26133,21 @@ begin
               RSymId := Chosen.Id;
               RFileId:= Chosen.FileId;
               RKind  := Chosen.Kind.ToText;
+              if Unsure > 0 then Inc(EdgeUnsure);
             end;
           end;
+          var AliasTarget: string;
+          var AliasFile: Int64;
+          if not IsProven and (AncArgs = '') and AncestorScope.IsSystemAlias(Site, AncName, AliasTarget, AliasFile) and
+            NameToCands.TryGetValue(LowerCase(AliasTarget), Cands) then
+            for var VC in Cands do
+              if VC.FileId = AliasFile then
+              begin
+                RSymId := VC.Id;
+                RFileId:= VC.FileId;
+                RKind  := VC.Kind.ToText;
+                Inc(EdgeAlias);
+              end;
           QIns.ParamByName('sid').AsLargeInt:= SymId;
           QIns.ParamByName('ord').AsInteger := Ord;
           QIns.ParamByName('an' ).AsWideString  := AncName;
@@ -26106,8 +26176,8 @@ begin
       FConn.Rollback;
       raise;
     end;
-    ResolveLog(Format('ancestry   %d/%d edge(s) bound to a symbol, %d candidate name(s)  [%.1fs]',
-      [EdgeBound, EdgeRows, NameToCands.Count, ResolveSecs(T0)]));
+    ResolveLog(Format('ancestry   %d/%d edge(s) bound to a symbol, %d candidate name(s), %d out of reach of their unit, %d through an alias of System, ' +
+      '%d bound without proof (a used unit in no index or in a branch that is off)  [%.1fs]', [EdgeBound, EdgeRows, NameToCands.Count, EdgeRefused, EdgeAlias, EdgeUnsure, ResolveSecs(T0)]));
   finally
     QIns.Free;
     Q.Free;
@@ -29222,6 +29292,15 @@ begin
   if FAncBulkDepth = 0 then FreeAndNil(FAncRows);
 end;
 
+{ The type a heritage entry means that the index left open. }
+function TSQLiteSymbolStore.LateAncestor(const AType: TSymbol; const AEdge: TTypeAncestor; AArity: Integer): TSymbol;
+begin
+  var Entries: TArray<string>:= SplitHeritageList(AType.Heritage);
+  var Entry: string:= if AEdge.Ordinal < Length(Entries) then Entries[AEdge.Ordinal] else AEdge.Name;
+  var IsNested: Boolean:= (AType.ParentId > 0) and (GetSymbolById(AType.ParentId).Kind in [skClass, skRecord]);
+  Result:= PickTypeByName(AEdge.Name, AType.FileId, AArity, TAncestorSite.Create(AType, IsNested, Entry));
+end;
+
 function TSQLiteSymbolStore.GetTransitiveAncestors(ASymbolId: Int64): TArray<TTypeAncestor>;
 { BFS over type_ancestors. Resolved edges are expanded (recurse into the
   ancestor's own edges). An edge the INDEX left unresolved is no longer an
@@ -29234,7 +29313,6 @@ var
   Acc      : TList<TTypeAncestor>      ;
   Seen     : TDictionary<string, Boolean>;
   Expanded : TDictionary<Int64, Boolean> ;
-  CurFileId: TDictionary<Int64, Int64>  ; // symbol id -> declaring file (late-resolution scope), memoized per walk
   Queue    : TQueue<Int64>             ;
   Q        : TFDQuery                  ;
   Hops     : Integer                   ;
@@ -29243,7 +29321,6 @@ begin
   Acc     := TList<TTypeAncestor>.Create;
   Seen    := TDictionary<string, Boolean>.Create;
   Expanded:= TDictionary<Int64, Boolean>.Create;
-  CurFileId:= TDictionary<Int64, Int64>.Create;
   Queue   := TQueue<Int64>.Create;
   Q       := nil;
   Owned   := False;
@@ -29328,22 +29405,16 @@ begin
             whole property surface onto a VCL class would be far worse. }
           if (not A.Resolved) and (Trim(A.Name) <> '') then
           begin
-            var ScopeFile: Int64;
-            if not CurFileId.TryGetValue(Cur, ScopeFile) then
-            begin
-              ScopeFile:= GetSymbolById(Cur).FileId;
-              CurFileId.AddOrSetValue(Cur, ScopeFile);
-            end;
             { v23: the edge's arity is part of the memo key -- a TList edge
               written with arguments and one written without resolve to
               different candidate sets and must not share an answer. }
             var EdgeArity: Integer:= -1;
             if A.TypeArgs <> '' then EdgeArity:= GenericArity(A.TypeArgs);
-            var CacheKey: string:= IntToStr(ScopeFile) + '|' + Key + '|' + IntToStr(EdgeArity);
+            var CacheKey: string:= IntToStr(Cur) + '|' + IntToStr(A.Ordinal); { 2.8: the section and the unit written before the name decide too }
             var Late    : TSymbol;
             if not FLateAncCache.TryGetValue(CacheKey, Late) then
             begin
-              Late:= ResolveTypeNameToClass(A.Name, ScopeFile, EdgeArity);
+              Late:= LateAncestor(GetSymbolById(Cur), A, EdgeArity);
               { CRITERION 5, and this path needs its OWN check. PickCandidate
                 short-circuits on a LONE candidate before any scope rule runs, so
                 a name with exactly one -- possibly wrong-framework -- definition
@@ -29396,7 +29467,6 @@ begin
   finally
     if Owned then Q.Free else if Q <> nil then Q.Close;
     Queue.Free;
-    CurFileId.Free;
     Expanded.Free;
     Seen.Free;
     Acc.Free;

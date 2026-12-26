@@ -64,6 +64,7 @@ function RunBookmarksRestore(const pFrom: string; pApply, pJson: Boolean): Integ
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash,
   System.Generics.Collections,
@@ -237,6 +238,7 @@ begin
     if pApply and (Count > 0) then
     begin
       { the sidecar first: once it is on disk no source write can lose an anchor }
+      CreateFolderOf(pOut);
       TFile.WriteAllBytes(pOut, TEncoding.UTF8.GetBytes(Side.ToJSON));
       for F in Changed.Keys do WriteRaw(F, Changed[F], Enc);
     end;
