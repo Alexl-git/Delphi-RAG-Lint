@@ -269,7 +269,8 @@ $null = $p4.WaitForExit(30000)
     try {
       $r = (& $ps5 -NoProfile -ExecutionPolicy Bypass -File $probe) -join "`n"
     } finally { [IO.File]::Delete($probe) }
-    Check 'B wrapped call survives stderr under PS5 and yields plain text' ($r -match 'WRAPPED-OK \[out-line \|err-line \]') $r
+    # the order of the two streams is not fixed: each line is looked for by itself, and nothing else may stand there
+    Check 'B wrapped call survives stderr under PS5 and yields plain text' ($r -match 'WRAPPED-OK \[(out-line \|err-line |err-line \|out-line )\]') $r
     Check 'BC control: the unwrapped call still throws under PS5' ($r -match 'UNWRAPPED-THREW') $r
     Check 'B2 fixed shapes under PS5: JSON [] -> 0, [a,b] -> 2; @(helper) of one object -> 1' ($r -match 'JSON-FIXED 0 2' -and $r -match 'COUNT-FIXED 1 ') $r
     Check 'B2C control: under PS5 the bare JSON shape gives 1 for [a,b] and a scalar object has no Count' ($r -match 'JSON-BARE 1' -and $r -match 'BARE \[\]') $r

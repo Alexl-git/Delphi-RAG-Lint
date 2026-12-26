@@ -446,7 +446,7 @@ end;
 
 Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 11 and later) so the magnitude reads at a glance.
 
-Nobody sees at a glance whether this is 10 or 100 million. Delphi 11 and later allow an underscore between the digits.
+Nobody sees at a glance whether this is 10 or 100 million. Delphi 11 and later allow an underscore between the digits. Seven digits or more are reported. A constant spelled as in a C header is left alone: `isc_no_meta_update = 335544351` is a code, and nobody reads its size.
 
 Default: ON, hint.
 
