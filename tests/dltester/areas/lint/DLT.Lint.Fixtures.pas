@@ -40,7 +40,9 @@ uses
   DUnitX.TestDataProvider,
   DLT.Engine,
   DLT.Json,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.Process,
+  DLT.RuleCounts;
 
 const
   LINT_DIR = 'tests\lint';
@@ -111,9 +113,16 @@ procedure TDLLintFixturesTest.Fixture(const pFixture: string);
 begin
   var Path: string:= TPath.Combine(TDLPaths.Repo(LINT_DIR), pFixture);
   var Cfg: string:= TPath.ChangeExtension(Path, '.config.json');
-  var Res: TDLRunResult:= if TFile.Exists(Cfg)
-    then TDLEngine.Run(['lint', Path, '--config', Cfg, '--json'], TDLPaths.RepoRoot)
-    else TDLEngine.Run(['lint', Path, '--json'], TDLPaths.RepoRoot);
+  var Res: TDLRunResult;
+  { the subject of a maybe- fixture is which of the two ids of a split rule reports; its config switches the rule on }
+  TDLProcess.PlainDefaults:= pFixture.StartsWith(UNSURE_PREFIX);
+  try
+    Res:= if TFile.Exists(Cfg)
+      then TDLEngine.Run(['lint', Path, '--config', Cfg, '--json'], TDLPaths.RepoRoot)
+      else TDLEngine.Run(['lint', Path, '--json'], TDLPaths.RepoRoot);
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
   var Found: TDLFindings:= TDLJson.Findings(Res.StdOut);   // unparseable output = no findings, as the runner
   var Problems: TStringList:= TStringList.Create;
   try

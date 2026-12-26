@@ -164,13 +164,14 @@ var
     MAX_NAMES = 8;
   begin
     Result := ATypeText;
+    var Plain: TRegEx := TRegEx.Create(PLAIN_TYPE, [roIgnoreCase]);
     for var I: Integer := 1 to MAX_NAMES do
     begin
       var Types: TArray<TTypeRef> := TypesOf(Result);
       if (Length(Types) <> 1) or (Types[0].Sym.Kind <> skTypeAlias) then Exit;
       var Target: string := Types[0].Sym.Signature.Trim;
       if StartsText('type ', Target) then Target := Target.Substring(Length('type ')).Trim;
-      if TRegEx.IsMatch(Target, PLAIN_TYPE, [roIgnoreCase]) then Exit(Target);
+      if Plain.IsMatch(Target) then Exit(Target);
       if not Target.Contains('.') then
         Target := TPath.GetFileNameWithoutExtension(Types[0].Store.GetFilePath(Types[0].Sym.FileId)) + '.' + Target;
       if TypesOf(Target) = nil then Exit;
@@ -276,7 +277,7 @@ var
   end;
 
   { One mention of the variable. }
-  function PlainRead(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@5c0f -- REVIEWED 2026-12-25 FLOWPREC29: one guard per kind of node or symbol; each answers the question, a single exit would only nest them
+  function PlainRead(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@802b -- REVIEWED 2026-12-25 FLOWPREC29: one guard per kind of node or symbol; each answers the question, a single exit would only nest them
   begin
     var Path: TTSNode := N;
     var First: Boolean := True;
