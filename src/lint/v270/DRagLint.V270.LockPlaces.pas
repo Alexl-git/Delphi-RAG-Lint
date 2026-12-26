@@ -104,6 +104,10 @@ type
     /// means the Self of this routine for the added ones.</param>
     /// <returns>How many of the first entries were there before.</returns>
     function HeldAt(ARoutine: TPathRoutine; const ANode: TPathNode; var AHeld: TArray<THeldLock>): Integer;
+    /// <summary>Whether a routine takes a lock, itself or by a call that returns with the lock held.</summary>
+    /// <param name="ARoutine">The routine.</param>
+    /// <returns>False when HeldAt can add nothing in it.</returns>
+    function CanHold(ARoutine: TPathRoutine): Boolean;
     /// <summary>A place of a called routine, seen from its caller.</summary>
     /// <param name="ACaller">The calling routine.</param>
     /// <param name="AVia">The call.</param>
@@ -429,6 +433,17 @@ begin
   finally
     LOwn.Free;
   end;
+end;
+
+function TLockPlaces.CanHold(ARoutine: TPathRoutine): Boolean;
+var
+  LPlace: TLockPlace;
+  LTarget: TPathRoutine;
+begin
+  Result:= False;
+  for var LNode: TPathNode in FPaths.NodesOf(ARoutine) do
+    if (ActAt(ARoutine, LNode, LPlace) in [laTake, laShare]) or
+      FPaths.Find(ARoutine.Calls[LNode.Call].TargetId, LTarget) and (NetOf(LTarget).Taken <> nil) then Exit(True);
 end;
 
 function TLockPlaces.FromCaller(ACaller: TPathRoutine; const AVia: TPathNode; const AInner: TLockPlace): TLockPlace;

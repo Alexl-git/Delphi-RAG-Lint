@@ -592,8 +592,8 @@
     "version": "2.7.0"
   },
   "features/flow.md": {
-    "hash": "1288ecd4c511c84b9fc86da78c222ad65f213aff295352a85e7ca9ff1338cb77",
-    "version": "2.7.0"
+    "hash": "2c8c83d235ec2a6cff3916db6106a9a73daca6e54c9e6be1b8c552d16838a96e",
+    "version": "2.8.0"
   },
   "features/font-replace.md": {
     "hash": "7aed73baf42e0c6d6d1a93c43ced8bad702365ea58bc1c275afd4c1b99c63a0b",
@@ -1852,8 +1852,8 @@
     "version": "2.7.0"
   },
   "features/v280-main-thread-deadlock.md": {
-    "hash": "ae5289ea6a93079cba6b28a92b073cf0d2c4b66b6969402f2cb5d256c94a5886",
-    "version": "2.7.0"
+    "hash": "5ac475692314b41eab47b7ab02d890f03200ee3e9f5b9569a3e2e1df4c28daeb",
+    "version": "2.8.0"
   },
   "features/v280-rtl-result-discarded.md": {
     "hash": "d815d5bbfa69e30513480ed3fe5bb4736e4fb6a59b12c23d1a3ca20398d54177",

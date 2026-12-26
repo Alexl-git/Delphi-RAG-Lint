@@ -1089,6 +1089,8 @@ uses
   DLT.Area.V280flow28 in 'areas\v280flow28\DLT.Area.V280flow28.pas',
   DLT.V280flow28.LifeCycle in 'areas\v280flow28\DLT.V280flow28.LifeCycle.pas',
   DLT.V280flow28.Deadlock in 'areas\v280flow28\DLT.V280flow28.Deadlock.pas',
+  DLT.Area.V290deadlock29 in 'areas\v290deadlock29\DLT.Area.V290deadlock29.pas',
+  DLT.V290deadlock29.Report in 'areas\v290deadlock29\DLT.V290deadlock29.Report.pas',
   DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
   DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
   DLT.Area.V270flowsmall27 in 'areas\v270flowsmall27\DLT.Area.V270flowsmall27.pas',

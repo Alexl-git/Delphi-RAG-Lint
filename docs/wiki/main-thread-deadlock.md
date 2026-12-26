@@ -70,6 +70,8 @@ Both sides must be proven. If one is not certain, the rule is silent.
   worker that waits for another thread while it holds a lock of the main thread.
 * `wait-while-holding-lock` and `task-synchronize-deadlock` look at one unit; `lock-order-inversion` compares the
   order of two locks.
+* `drag-lint flow --deadlocks` lists the findings of this rule and of `waitfor-synchronize-deadlock` with both sides in
+  parts, and adds two locks in opposite order and callbacks under a lock. See [flow](flow.md).
 
 ## Why it is OFF
 

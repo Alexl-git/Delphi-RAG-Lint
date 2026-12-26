@@ -170,6 +170,7 @@
         <DCCReference Include="..\query\DRagLint.Query.Flow.LifeCycle.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Fields.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Route.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Deadlocks.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Walk.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Text.pas"/>
@@ -564,6 +565,9 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.TxDialog.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiStarts.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.LockPlaces.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.LockOrders.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.ThreadStarts.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.DeadlockItems.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.MainDeadlock.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiWait.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.PathRules.pas"/>
