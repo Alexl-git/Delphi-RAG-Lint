@@ -1,7 +1,7 @@
 unit DLT.T4fs12.ProptreeFrameworkAnchor;
 
 /// <summary>Twin of run_proptree_framework_anchor.ps1 (DTEST4F slice 12, 1.68/1.69, under the parity gate): the two additions that let a LEGACY PRE-NAMESPACE unit stop declining on a framework-ambiguous type name, rule 2b (the weak last-dotted-segment `uses` pass) and rule 3's ANCHOR (the GUI framework the scope file's own classes inherit from, climbed over resolved ancestor edges only). Nine cases A..I, each a legacy unit whose published Marker property has a globally ambiguous class type with a Vcl.* and an FMX.* (or Other.*) candidate carrying differently named members; the case is judged on which child leaf the proptree expands into.</summary>
-/// <remarks>Twin of run_proptree_framework_anchor.ps1, check for check (28 labels: `index exits 0` plus 3 per case; the Picks cases A B C F G assert class-typed, the wanted child and not the wrong child, the Declines cases D E H I assert not class-typed and neither child). The fixture is the runner's 22 units (anchor and candidate units generated from the same templates, the nine Legacy / dotted scope units verbatim minus comments), indexed once into one scratch DB and read with `proptree --qname ... --format json --db ... --no-write-back` from the scratch work folder, stdout only. Spawns the private engine; no real DB. Category t4fs12.</remarks>
+/// <remarks>Twin of run_proptree_framework_anchor.ps1, check for check (28 labels: `index exits 0` plus 3 per case; the Picks cases A B C F G assert class-typed, the wanted child and not the wrong child, the Declines cases D E H I assert not class-typed and neither child). The fixture is the runner's 22 units (anchor and candidate units generated from the same templates, the nine Legacy / dotted scope units verbatim minus comments; 2.8: each also uses the unit of its base class, because a base that no uses clause reaches is no longer bound), indexed once into one scratch DB and read with `proptree --qname ... --format json --db ... --no-write-back` from the scratch work folder, stdout only. Spawns the private engine; no real DB. Category t4fs12.</remarks>
 
 interface
 
@@ -108,40 +108,40 @@ begin
   pFx.Put('fixture\Vcl.AnchorA.pas', AnchorSrc('Vcl.AnchorA', 'TVclAnchorA'));
   pFx.Put('fixture\Vcl.GraphicsA.pas', CandidateSrc('Vcl.GraphicsA', 'TThingA', 'VclOnlyA'));
   pFx.Put('fixture\FMX.GraphicsA.pas', CandidateSrc('FMX.GraphicsA', 'TThingA', 'FmxOnlyA'));
-  pFx.Put('fixture\LegacyVclKit.pas', ScopeSrc('LegacyVclKit', 'GraphicsA', '', 'TLegacyVclRoot', 'TVclAnchorA', 'MarkerA', 'TThingA'));
+  pFx.Put('fixture\LegacyVclKit.pas', ScopeSrc('LegacyVclKit', 'GraphicsA, AnchorA', '', 'TLegacyVclRoot', 'TVclAnchorA', 'MarkerA', 'TThingA'));
   // Case B: the weak last-segment pass decides between two same-framework candidates
   pFx.Put('fixture\Vcl.AnchorB.pas', AnchorSrc('Vcl.AnchorB', 'TVclAnchorB'));
   pFx.Put('fixture\Vcl.MenusB.pas', CandidateSrc('Vcl.MenusB', 'TThingB', 'MenusOnlyB'));
   pFx.Put('fixture\Vcl.WidgetsB.pas', CandidateSrc('Vcl.WidgetsB', 'TThingB', 'WidgetsOnlyB'));
-  pFx.Put('fixture\LegacyMenusKit.pas', ScopeSrc('LegacyMenusKit', 'MenusB', '', 'TLegacyMenusRoot', 'TVclAnchorB', 'MarkerB', 'TThingB'));
+  pFx.Put('fixture\LegacyMenusKit.pas', ScopeSrc('LegacyMenusKit', 'MenusB, AnchorB', '', 'TLegacyMenusRoot', 'TVclAnchorB', 'MarkerB', 'TThingB'));
   // Case C: the mirror, ancestry reaches FMX.*
   pFx.Put('fixture\FMX.AnchorC.pas', AnchorSrc('FMX.AnchorC', 'TFmxAnchorC'));
   pFx.Put('fixture\Vcl.GraphicsC.pas', CandidateSrc('Vcl.GraphicsC', 'TThingC', 'VclOnlyC'));
   pFx.Put('fixture\FMX.GraphicsC.pas', CandidateSrc('FMX.GraphicsC', 'TThingC', 'FmxOnlyC'));
-  pFx.Put('fixture\LegacyFmxKit.pas', ScopeSrc('LegacyFmxKit', 'GraphicsC', '', 'TLegacyFmxRoot', 'TFmxAnchorC', 'MarkerC', 'TThingC'));
+  pFx.Put('fixture\LegacyFmxKit.pas', ScopeSrc('LegacyFmxKit', 'GraphicsC, AnchorC', '', 'TLegacyFmxRoot', 'TFmxAnchorC', 'MarkerC', 'TThingC'));
   // Case D: chain reaches a dotted but NON-GUI ancestor
   pFx.Put('fixture\Data.NonGuiD.pas', AnchorSrc('Data.NonGuiD', 'TDataAnchorD'));
   pFx.Put('fixture\Vcl.GraphicsD.pas', CandidateSrc('Vcl.GraphicsD', 'TThingD', 'VclOnlyD'));
   pFx.Put('fixture\FMX.GraphicsD.pas', CandidateSrc('FMX.GraphicsD', 'TThingD', 'FmxOnlyD'));
-  pFx.Put('fixture\LegacyDataKit.pas', ScopeSrc('LegacyDataKit', 'GraphicsD', '', 'TLegacyDataRoot', 'TDataAnchorD', 'MarkerD', 'TThingD'));
+  pFx.Put('fixture\LegacyDataKit.pas', ScopeSrc('LegacyDataKit', 'GraphicsD, NonGuiD', '', 'TLegacyDataRoot', 'TDataAnchorD', 'MarkerD', 'TThingD'));
   // Case E: mixed evidence in one file
   pFx.Put('fixture\Vcl.AnchorE.pas', AnchorSrc('Vcl.AnchorE', 'TVclAnchorE'));
   pFx.Put('fixture\FMX.AnchorE.pas', AnchorSrc('FMX.AnchorE', 'TFmxAnchorE'));
   pFx.Put('fixture\Vcl.GraphicsE.pas', CandidateSrc('Vcl.GraphicsE', 'TThingE', 'VclOnlyE'));
   pFx.Put('fixture\FMX.GraphicsE.pas', CandidateSrc('FMX.GraphicsE', 'TThingE', 'FmxOnlyE'));
-  pFx.Put('fixture\LegacyMixedKit.pas', ScopeSrc('LegacyMixedKit', 'GraphicsE',
+  pFx.Put('fixture\LegacyMixedKit.pas', ScopeSrc('LegacyMixedKit', 'GraphicsE, Vcl.AnchorE, FMX.AnchorE',
     '  TMixedVclSide = class(TVclAnchorE)'#10'  end;'#10#10'  TMixedFmxSide = class(TFmxAnchorE)'#10'  end;'#10#10,
     'TLegacyMixedRoot', 'TPersistent', 'MarkerE', 'TThingE'));
   // Case F: an explicit full-name uses outranks the anchor
   pFx.Put('fixture\Vcl.AnchorF.pas', AnchorSrc('Vcl.AnchorF', 'TVclAnchorF'));
   pFx.Put('fixture\Vcl.GraphicsF.pas', CandidateSrc('Vcl.GraphicsF', 'TThingF', 'VclOnlyF'));
   pFx.Put('fixture\FMX.GraphicsF.pas', CandidateSrc('FMX.GraphicsF', 'TThingF', 'FmxOnlyF'));
-  pFx.Put('fixture\LegacyOverrideKit.pas', ScopeSrc('LegacyOverrideKit', 'FMX.GraphicsF', '', 'TLegacyOverrideRoot', 'TVclAnchorF', 'MarkerF', 'TThingF'));
+  pFx.Put('fixture\LegacyOverrideKit.pas', ScopeSrc('LegacyOverrideKit', 'FMX.GraphicsF, AnchorF', '', 'TLegacyOverrideRoot', 'TVclAnchorF', 'MarkerF', 'TThingF'));
   // Case G: a dotted scope unit never reads the anchor
   pFx.Put('fixture\FMX.AnchorG.pas', AnchorSrc('FMX.AnchorG', 'TFmxAnchorG'));
   pFx.Put('fixture\Vcl.GraphicsG.pas', CandidateSrc('Vcl.GraphicsG', 'TThingG', 'VclOnlyG'));
   pFx.Put('fixture\FMX.GraphicsG.pas', CandidateSrc('FMX.GraphicsG', 'TThingG', 'FmxOnlyG'));
-  pFx.Put('fixture\Vcl.ScopeG.pas', ScopeSrc('Vcl.ScopeG', '', '', 'TDottedScopeRootG', 'TFmxAnchorG', 'MarkerG', 'TThingG'));
+  pFx.Put('fixture\Vcl.ScopeG.pas', ScopeSrc('Vcl.ScopeG', 'FMX.AnchorG', '', 'TDottedScopeRootG', 'TFmxAnchorG', 'MarkerG', 'TThingG'));
   // Case H: the regression, an unanchored legacy unit with a unique FMX weak hit
   pFx.Put('fixture\FMX.TypesH.pas', CandidateSrc('FMX.TypesH', 'TThingH', 'FmxOnlyH'));
   pFx.Put('fixture\Other.WidgetH.pas', CandidateSrc('Other.WidgetH', 'TThingH', 'OtherOnlyH'));

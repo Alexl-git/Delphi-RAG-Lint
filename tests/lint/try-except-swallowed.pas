@@ -304,9 +304,9 @@ begin
 end;
 // Fix round 1 (ruling R22): "plain LOCAL" is enforced -- the captured name must
 // be declared by the routine itself. A FIELD written in the handler (FLastError
-// is not declared here, so it is TFixHolder's field) still fires even though the
-// method reads it after the try: the failure now lives in object state, not in
-// a local the routine acts on.
+// is not declared here, so it is TFixHolder's field) is CLEAN since 2.8: the text
+// is kept in the object for its caller, the LastError idiom. (R22 had it firing:
+// the failure lives in object state, not in a local the routine acts on.)
 procedure TFixHolder.FieldCapture;
 begin
   try

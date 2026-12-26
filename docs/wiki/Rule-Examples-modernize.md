@@ -444,7 +444,7 @@ end;
 
 ## unreadable-literal
 
-Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 13) so the magnitude reads at a glance.
+Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 11 and later) so the magnitude reads at a glance.
 
 Nobody sees at a glance whether this is 10 or 100 million. Delphi 11 and later allow an underscore between the digits.
 

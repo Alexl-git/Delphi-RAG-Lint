@@ -4954,7 +4954,7 @@ Message handler without inherited or default handler
 
 The handler replaces the work of the base class. The control then no longer does what it did with the message before.
 
-Default: ON, warning. The code uses `Winapi.Messages, Vcl.Controls`.
+Default: OFF, warning. The code uses `Winapi.Messages, Vcl.Controls`.
 
 **Wrong**
 
