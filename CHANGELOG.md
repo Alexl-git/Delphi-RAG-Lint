@@ -108,6 +108,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `handle-leak`: `SetEvent(H)` uses the handle and does not take it over.
 - `reraise-loses-stack` finds `raise E` below an `if` of the handler.
 - `object-leak`: a generic type is not taken for a class of the same name without type parameters, and a class of a unit that the file does not use proves nothing.
+- `lint-all --timings`: a table on stderr says where the time of the run went, per phase and per check of the file scan, and which phases were skipped and why; `--notices-file` gets it as the row `lint-timings`.
+- `lint-all --rule a,b` computes only what the listed rules need: one flow rule no longer runs every flow analysis, and rules of the newer groups are one pass. The findings are those of the full run.
+- Query rules (.scm) that are switched off no longer run their queries in `lint` and `lint-all`; `--enable`, `--rule` and a review marker that names one still run it.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
@@ -149,6 +152,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A bare name no longer binds to a private member of a library class.
 - `uses Thing` in a project with unit scope names (DCC_Namespace) finds `MyCo.Thing.pas` on the search path, so the unit is part of the index; ancestors, types and calls bind to the unit the compiler takes, in the compiler's order of the names. A unit of Vcl or FMX is taken when the list of every indexed project reaches it.
 - A unit whose own name begins with FMX or Vcl gets that framework in `files.framework`, also in a project of the other one.
+- Type names in messages of the type rules are spelled as declared, not as the first place that asked wrote them.
 
 ### Repository
 - A test run that selects no test fails and says why.

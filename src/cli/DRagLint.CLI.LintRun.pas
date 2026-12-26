@@ -4565,27 +4565,14 @@ begin
     end;
 end;
 
-/// <summary>The .scm query rules that ship OFF and stay OFF in this run: the report filter drops every finding of
-/// them, so their queries need not run (2.9 LINTSPEED29).</summary>
-/// <param name="AArgs">The run's arguments; a rule that --rule lists or --fix-rule names runs.</param>
-/// <param name="ACfg">The run's LoadLintConfig result; a rule that it enables runs.</param>
-/// <param name="AOffByDefault">TLinter.DefaultDisabledRuleIds.</param>
-/// <param name="AMarked">MarkedRuleIds of the files the run reports on; a rule that a review marker names runs, so the
-/// marker is judged as before.</param>
-/// <returns>The ids for TLinter.DisabledRuleIds.</returns>
-function QueryRulesLeftOff(const AArgs: TArgs; const ACfg: TLintConfig;
-  const AOffByDefault, AMarked: TArray<string>): TArray<string>;
-begin
-  Result:= nil;
-  if MatchText('*', AMarked) then Exit;
-  var Listed: TArray<string>:= AArgs.Rule.Split([',']) + AArgs.RuleList.Split([',']) + [AArgs.FixRule];
-  for var I: Integer:= 0 to High(Listed) do Listed[I]:= Trim(Listed[I]);
-  for var Id: string in AOffByDefault do
-    if not MatchText(Id, AMarked) and not MatchText(Id, Listed) and not ACfg.ShouldKeep(Id, {ADefaultDisabled=}True) then Result:= Result + [Id];
-end;
-
 const
   LAYERING_RULE = 'layering-violation';
+
+{ layering-violation was named by --rule, --enable or the settings, not only on by default }
+function LayeringAsked(const AArgs: TArgs; const ACfg: TLintConfig): Boolean;
+begin
+  Result:= SameText(AArgs.Rule, LAYERING_RULE) or MatchText(LAYERING_RULE, AArgs.RuleList.Split([','])) or MatchText(LAYERING_RULE, ACfg.EnabledIds);
+end;
 
 { layering-violation cannot run without a file that describes the layers. A file that is named (or lies in the current folder) and
   cannot be used is a failed rule, and so is a rule the user asked for by name without a file: ELayersFile goes to the guard of the
@@ -4597,8 +4584,27 @@ begin
   Result:= nil;
   var LayersFile: string:= LayersFileOf(AArgs.LayersPath);
   if LayersFile <> '' then Exit(DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering(AStore, LayersFile));
-  if SameText(AArgs.Rule, LAYERING_RULE) or MatchText(LAYERING_RULE, AArgs.RuleList.Split([','])) or MatchText(LAYERING_RULE, ACfg.EnabledIds) then
+  if LayeringAsked(AArgs, ACfg) then
     raise ELayersFile.Create('there is no layers file; ' + HOW);
+end;
+
+/// <summary>The .scm query rules that ship OFF and stay OFF in this run: the report filter drops every finding of
+/// them, so their queries need not run (2.9 LINTSPEED29).</summary>
+/// <param name="AArgs">The run's arguments; a rule that --rule lists runs.</param>
+/// <param name="ACfg">The run's LoadLintConfig result; a rule that it enables runs.</param>
+/// <param name="AOffByDefault">TLinter.DefaultDisabledRuleIds.</param>
+/// <param name="AMarked">MarkedRuleIds of the files the run reports on; a rule that a review marker names runs, so the
+/// marker is judged as before.</param>
+/// <returns>The ids for TLinter.DisabledRuleIds.</returns>
+function QueryRulesLeftOff(const AArgs: TArgs; const ACfg: TLintConfig;
+  const AOffByDefault, AMarked: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  if MatchText('*', AMarked) then Exit;
+  var Listed: TArray<string>:= AArgs.Rule.Split([',']);
+  for var I: Integer:= 0 to High(Listed) do Listed[I]:= Trim(Listed[I]);
+  for var Id: string in AOffByDefault do
+    if not MatchText(Id, AMarked) and not MatchText(Id, Listed) and not ACfg.ShouldKeep(Id, {ADefaultDisabled=}True) then Result:= Result + [Id];
 end;
 
 { Prints one `rule-cache:` line under DRAGLINT_PROFILE -- how the guard proves
@@ -8956,9 +8962,11 @@ begin
   if Timer.Due(WantsDue(ProjGuard, Nr, ['interface-reference-cycle'])) then
     Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles(FilePaths);
   LintPhase('layering');
-  var LayersDue: Boolean:= WantsDue(ProjGuard, Nr, [LAYERING_RULE]) and FlowKeep(LAYERING_RULE);
-  Timer.Due(LayersDue and (LayersFileOf(AArgs.LayersPath) <> ''), (if LayersDue then 'the project has no layers file' else ''));
-  if LayersDue then Findings:= Findings + LayeringFindings(AArgs, Cfg, Store); { also without a file: the rule asked for by name is an error then }
+    { 2.9: with no layers file the check still runs when the rule was asked for by name: it says that the file is missing }
+    if Timer.Due(WantsDue(ProjGuard, Nr, [LAYERING_RULE]) and FlowKeep(LAYERING_RULE)
+        and ((LayersFileOf(AArgs.LayersPath) <> '') or LayeringAsked(AArgs, Cfg)),
+        (if LayersFileOf(AArgs.LayersPath) = '' then 'the project has no layers file' else '')) then
+      Findings:= Findings + LayeringFindings(AArgs, Cfg, Store);
   { DPR/dproj membership cross-check (unit-not-in-dpr) }
   LintPhase('unit-not-in-dpr');
   var DprDue: Boolean:= Timer.Due(WantsDue(ProjGuard, Nr, ['unit-not-in-dpr']) and DprRootsKnown);
