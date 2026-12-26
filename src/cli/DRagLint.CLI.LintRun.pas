@@ -8689,7 +8689,8 @@ begin
     DprRootsKnown:= True;
   end;
   { v151 lane FRAME: the v151 rule lanes' project-wide checks, once per run. }
-  if Timer.Due(ProjGuard.Open(V151Ids, V151Wanted, {ASelfGuarded=}True)) then
+  Timer.Due(V151Wanted);
+  if ProjGuard.Open(V151Ids, V151Wanted, {ASelfGuarded=}True) then
   begin
     { 1.52 BK-XPROJ: the sibling resolver + lister reach the project-wide v151/v152 checks
       (member-could-be-private judges a unit other projects compile through TSharedScope). }

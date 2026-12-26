@@ -78,7 +78,7 @@ uses
   System.SysUtils;
 
 const
-  FILETIME_PER_SECOND = 10000000; { 100 ns units }
+  FILETIME_PER_SECOND = 10_000_000; { 100 ns units }
   MS_PER_SECOND       = 1000;
 
 type
@@ -183,14 +183,14 @@ begin
   begin
     Sum:= Sum + Row.Seconds;
     Cpu:= Cpu + Row.CpuSeconds;
-    if Row.Ran then Result:= Result + [Format('  %-50s %10.2f %10.2f', [Row.Name, Row.Seconds, Row.CpuSeconds])]
+    if Row.Ran then Result:= Result + [Format('  %-50s %10.2f %10.2f', [Row.Name, Row.Seconds, Row.CpuSeconds], TFormatSettings.Invariant)]
     else Result:= Result + [Format('  %-50s %10s   %s', [Row.Name, 'skipped', (if Row.Why <> '' then Row.Why else FReason)])];
   end;
-  Result:= Result + [Format('  %-50s %10.2f %10.2f', ['total', Sum, Cpu])];
+  Result:= Result + [Format('  %-50s %10.2f %10.2f', ['total', Sum, Cpu], TFormatSettings.Invariant)];
   if Length(FChecks) = 0 then Exit;
   Result:= Result + ['  checks of the per-file scan, all files together'];
   for var Row: TCheckRow in FChecks do
-    if Row.Ran then Result:= Result + [Format('    %-48s %10.2f', [Row.Name, Row.Seconds])]
+    if Row.Ran then Result:= Result + [Format('    %-48s %10.2f', [Row.Name, Row.Seconds], TFormatSettings.Invariant)]
     else Result:= Result + [Format('    %-48s %10s   %s', [Row.Name, 'skipped', FReason])];
 end;
 

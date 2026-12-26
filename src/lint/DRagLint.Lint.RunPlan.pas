@@ -26,14 +26,8 @@ const
     'dead code',
     'control flow, expressions and others', 'rule groups');
 
-/// <summary>Is a rule one of those the run was narrowed to?</summary>
-/// <param name="ARules">The --rule of the run: '' for every rule, one id, or a comma list without blanks.</param>
-/// <param name="ARuleId">The rule.</param>
-/// <returns>True when ARules is '' or names ARuleId (case-insensitive, whole ids only).</returns>
-function RuleListed(const ARules, ARuleId: string): Boolean;
-
 /// <summary>The keep answer of a narrowed run: a rule must be listed and survive the run's filter.</summary>
-/// <param name="ARules">The --rule of the run as RuleListed takes it; '' leaves AKept as it is.</param>
+/// <param name="ARules">The --rule of the run: one id or a comma list without blanks; '' leaves AKept as it is.</param>
 /// <param name="AKept">The run's filter: configuration, defaults, markers.</param>
 /// <returns>The combined answer. Each rule is asked once and then answered from memory.</returns>
 /// <remarks>Thread-safe as far as AKept is. A run notice (IsNoticeRule) counts as listed: it reports on the run, not on a rule.
@@ -97,6 +91,7 @@ begin
   end;
 end;
 
+{ Is ARuleId one of ARules (case-insensitive, whole ids only)? '' lists every rule. }
 function RuleListed(const ARules, ARuleId: string): Boolean;
 begin
   if ARules = '' then Exit(True);

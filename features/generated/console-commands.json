@@ -16659,6 +16659,37 @@
       ]
     },
     {
+      "verb": "lint-all",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint-all",
+      "title": "lint-all",
+      "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
+      "wikiPage": "lint-all",
+      "usage": "lint-all --db <file.sqlite> [--rule <id>[,<id>...]] [--timings]",
+      "summary": "(--timings: seconds and processor seconds per phase on stderr, the skipped phases with the reason; a run narrowed by --rule computes only what its rules need)\nsee wiki page: lint-all-speed",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>[,<id>...]",
+          "help": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules.",
+          "kind": "value"
+        },
+        {
+          "name": "--timings",
+          "help": "print a table on stderr when the run is over: each phase with its seconds and processor seconds, or skipped and why; --notices-file gets it as the row lint-timings with a timings object",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "lsp",
       "group": "Editor integration",
       "groupId": "editor-integration",

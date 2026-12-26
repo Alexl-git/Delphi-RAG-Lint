@@ -729,6 +729,8 @@ uses
   DLT.Area.V270extr27 in 'areas\v270extr27\DLT.Area.V270extr27.pas',
   DLT.V270extr27.StoredFacts in 'areas\v270extr27\DLT.V270extr27.StoredFacts.pas',
   DLT.V270extr27.BinaryForms in 'areas\v270extr27\DLT.V270extr27.BinaryForms.pas',
+  DLT.Area.V290lintspeed29a in 'areas\v290lintspeed29a\DLT.Area.V290lintspeed29a.pas',
+  DLT.V290lintspeed29a.NarrowedRuns in 'areas\v290lintspeed29a\DLT.V290lintspeed29a.NarrowedRuns.pas',
   DLT.Area.V280sibling28 in 'areas\v280sibling28\DLT.Area.V280sibling28.pas',
   DLT.V280sibling28.DeclaredPeers in 'areas\v280sibling28\DLT.V280sibling28.DeclaredPeers.pas',
   DLT.V280sibling28.Forms in 'areas\v280sibling28\DLT.V280sibling28.Forms.pas',
