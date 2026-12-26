@@ -370,6 +370,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasX64Directive: Boolean;
+    /// <summary>True when a directive between asm and end asks for the processor: the block holds a variant for each.</summary>
+    /// <param name="AAsmEnd">Position after the word asm, counted from 1.</param>
+    /// <returns>True for `asm {$IFDEF CPUX86} .. {$ELSE} .. {$ENDIF} end`.</returns>
+    function ChoosesArchInside(AAsmEnd: Integer): Boolean;
     /// <summary>The body text (masked) of a routine.</summary>
     /// <param name="ARoutine"><!-- drag-lint:auto type -->const TAppRoutine</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: Copy(FMasked,
@@ -617,6 +621,7 @@ const
   DIRECTIVE_WORDS = ',overload,inline,stdcall,cdecl,register,safecall,virtual,override,reintroduce,static,deprecated,platform,dynamic,final,';
   ARCH64_RE = '\b(CPUX64|WIN64|CPU64BITS|CPU64)\b';
   ARCH32_RE = '\b(CPUX86|CPU386|WIN32|CPU32BITS)\b';
+  TARGET_RE = '\bTARGET_X(86|64)\b';
 
 function ReadAppSource(const APath: string): string;
 begin
@@ -1164,6 +1169,16 @@ begin
     if TRegEx.IsMatch(D.Text, ARCH64_RE) then Exit(True);
 end;
 
+function TAppSrc.ChoosesArchInside(AAsmEnd: Integer): Boolean;
+begin
+  Result:= False;
+  var Stop: TMatch:= TRegEx.Match(Copy(FMasked, AAsmEnd, MaxInt), '\bend\b', [roIgnoreCase]);
+  if not Stop.Success then Exit;
+  var Arch: TRegEx:= TRegEx.Create(ARCH64_RE + '|' + ARCH32_RE + '|' + TARGET_RE, [roIgnoreCase]);
+  for var D: TAppDirective in FDirs do
+    if (D.Pos > AAsmEnd) and (D.Pos < AAsmEnd + Stop.Index) and Arch.IsMatch(D.Text) then Exit(True);
+end;
+
 function TAppSrc.BodyOf(const ARoutine: TAppRoutine): string;
 begin
   Result:= Copy(FMasked, ARoutine.BodyPos, ARoutine.BodyEnd - ARoutine.BodyPos);
@@ -1475,6 +1490,7 @@ begin
   for T in ASrc.Toks do
   begin
     if T.Low <> 'asm' then Continue;
+    if ASrc.ChoosesArchInside(T.EndPos) then Continue;
     Blocks:= ASrc.Enclosing(T.Pos);
     HasElse:= False;
     for B in Blocks do

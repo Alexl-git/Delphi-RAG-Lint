@@ -84,7 +84,7 @@ begin
     var Fix: TFunc<string>:=
       function: string
       begin
-        Result:= TT3.Go(pFx, ['lint', '--file', U, '--db', Db, '--library-db', 'none', '--fix', '--fix-line', '6', '--fix-rule', 'const-casing', '--apply',
+        Result:= TT3.Go(pFx, ['lint', '--file', U, '--db', Db, '--library-db', 'none', '--fix', '--fix-line', '6', '--fix-rule', 'const-casing', '--enable', 'const-casing', '--apply',
           '--no-compile-gate']).Both;
       end;
     Reset();

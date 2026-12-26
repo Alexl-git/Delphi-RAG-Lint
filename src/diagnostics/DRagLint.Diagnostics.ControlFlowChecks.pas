@@ -107,6 +107,7 @@ type
     function HasNested(const N: TTSNode): Boolean;
     function HasExit(const N: TTSNode; AInner: Integer): Boolean;
     function RootIdent(const N: TTSNode): string;
+    function ThroughPointer(const N: TTSNode): Boolean;
     function MentionsAny(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
     function BodyModifies(const N: TTSNode; ANames: TDictionary<string, Boolean>; AStrictCalls: Boolean): Boolean;
     function LeavesNext(const N: TTSNode): Boolean;
@@ -317,6 +318,21 @@ begin
   end;
 end;
 
+{ 2.8: P^, P^.F, P^[I]: the storage lies behind a pointer, so it is no part of the variable P. }
+function TCfRun.ThroughPointer(const N: TTSNode): Boolean;
+begin
+  Result:= False;
+  var C: TTSNode:= N;
+  while (not C.IsNull) and not Result do
+  begin
+    Result:= Txt(C).TrimRight.EndsWith('^');
+    if C.NodeType = 'exprDot' then C:= C.ChildByField('lhs')
+    else if (C.NodeType = 'exprSubscript') or (C.NodeType = 'exprCall') then C:= C.ChildByField('entity')
+    else if (C.NodeType = 'exprParens') and (C.NamedChildCount = 1) then C:= C.NamedChild(0)
+    else Break;
+  end;
+end;
+
 function TCfRun.MentionsAny(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
 var
   I: Integer;
@@ -361,7 +377,7 @@ begin
   begin
     { `@X`, `@X.F`, `@X[I]` take the address of (part of) X, never of the index I
       (FPFIX24-2: `Stats(@Data[I], ..)` was read as a change of the loop variable I).
-      An operand with no leftmost identifier (`@P^`, ...) keeps the old any-mention test. }
+      `@P^.F` is storage behind P; any other operand with no leftmost identifier keeps the old any-mention test. }
     for I:= 0 to N.ChildCount - 1 do
       if N.Child(I).NodeType = 'kAt' then
       begin
@@ -370,7 +386,7 @@ begin
         begin
           if ANames.ContainsKey(Root) then Exit(True);
         end
-        else if MentionsAny(N, ANames) then Exit(True);
+        else if (not ThroughPointer(N.ChildByField('operand'))) and MentionsAny(N, ANames) then Exit(True);
       end;
   end
   else if (T = 'exprCall') and AStrictCalls then

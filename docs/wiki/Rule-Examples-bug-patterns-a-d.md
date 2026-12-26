@@ -759,7 +759,7 @@ Case label is a literal -- consider naming the constant
 
 What is status 2? Nobody knows without the database manual, and a new status is easily forgotten. An enumeration names the values.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -984,7 +984,7 @@ Comparing ClassName (or ClassNameIs) to a string literal is fragile -- use 'is' 
 
 The text matches only this very class. A descendant of TButton is not found, and neither is anything after the class was renamed; the compiler cannot help with a text.
 
-Default: ON, warning. The code uses `Vcl.Controls, Vcl.StdCtrls`.
+Default: OFF, warning. The code uses `Vcl.Controls, Vcl.StdCtrls`.
 
 **Wrong**
 
@@ -2504,19 +2504,22 @@ Default: ON, warning. The code uses `System.Classes, System.Generics.Collections
 **Wrong**
 
 ```pascal
-function PriceOf(APrices: TDictionary<string, Currency>; const AArticle: string): Currency;
+function LineTotal(APrices: TDictionary<string, Currency>; const AArticle: string; AQuantity: Integer): Currency;
 begin
-  Result := APrices[AArticle];
+  Result := APrices[AArticle] * AQuantity;
 end;
 ```
 
 **Right**
 
 ```pascal
-function PriceOf(APrices: TDictionary<string, Currency>; const AArticle: string): Currency;
+function LineTotal(APrices: TDictionary<string, Currency>; const AArticle: string; AQuantity: Integer): Currency;
+var
+  Price: Currency;
 begin
-  if not APrices.TryGetValue(AArticle, Result) then
+  if not APrices.TryGetValue(AArticle, Price) then
     raise EListError.CreateFmt('No price for %s', [AArticle]);
+  Result := Price * AQuantity;
 end;
 ```
 

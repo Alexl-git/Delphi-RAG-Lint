@@ -2574,9 +2574,9 @@ end;
 
 A wait for a thread that calls Synchronize where nothing serves it: WaitForSingleObject on the main thread, or WaitFor in a worker that holds a lock the main thread waits for; lint-all only
 
-WaitFor blocks the main thread, and the thread waits for the main thread to run its Synchronize. Neither goes on.
+WaitForSingleObject blocks the main thread, and the thread waits for the main thread to run its Synchronize. Neither goes on. TThread.WaitFor runs the Synchronize calls while it waits.
 
-Default: OFF, warning. The code uses `System.Classes, System.SysUtils, Vcl.Forms`.
+Default: OFF, warning. The code uses `Winapi.Windows, System.Classes, System.SysUtils, Vcl.Forms`.
 
 **Wrong**
 
@@ -2585,22 +2585,20 @@ type
   TWorker = class(TThread)
   private
     FState: string;
-    procedure Log(const AText: string);
     procedure Report;
-  public
-    property State: string read FState;
   protected
     procedure Execute; override;
+  public
+    property State: string read FState;
   end;
 
   TMainForm = class(TForm)
-    procedure StopWorker(AWorker: TWorker);
+  private
+    FWorker: TWorker;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
   end;
-
-procedure TWorker.Log(const AText: string);
-begin
-  FState := AText;
-end;
 
 procedure TWorker.Report;
 begin
@@ -2613,13 +2611,21 @@ begin
     Synchronize(Report);
   except
     on E: Exception do
-      Log(E.Message);
+      FState := E.Message;
   end;
 end;
 
-procedure TMainForm.StopWorker(AWorker: TWorker);
+constructor TMainForm.Create(AOwner: TComponent);
 begin
-  AWorker.WaitFor;
+  inherited Create(AOwner);
+  FWorker := TWorker.Create(False);
+end;
+
+destructor TMainForm.Destroy;
+begin
+  WaitForSingleObject(FWorker.Handle, INFINITE);
+  FWorker.Free;
+  inherited;
 end;
 ```
 
@@ -2630,22 +2636,20 @@ type
   TWorker = class(TThread)
   private
     FState: string;
-    procedure Log(const AText: string);
     procedure Report;
-  public
-    property State: string read FState;
   protected
     procedure Execute; override;
+  public
+    property State: string read FState;
   end;
 
   TMainForm = class(TForm)
-    procedure StopWorker(AWorker: TWorker);
+  private
+    FWorker: TWorker;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
   end;
-
-procedure TWorker.Log(const AText: string);
-begin
-  FState := AText;
-end;
 
 procedure TWorker.Report;
 begin
@@ -2655,16 +2659,24 @@ end;
 procedure TWorker.Execute;
 begin
   try
-    Queue(Report);
+    Synchronize(Report);
   except
     on E: Exception do
-      Log(E.Message);
+      FState := E.Message;
   end;
 end;
 
-procedure TMainForm.StopWorker(AWorker: TWorker);
+constructor TMainForm.Create(AOwner: TComponent);
 begin
-  AWorker.WaitFor;
+  inherited Create(AOwner);
+  FWorker := TWorker.Create(False);
+end;
+
+destructor TMainForm.Destroy;
+begin
+  FWorker.WaitFor;
+  FWorker.Free;
+  inherited;
 end;
 ```
 

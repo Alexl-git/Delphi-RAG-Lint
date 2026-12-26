@@ -5,20 +5,20 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.3.0",
-  "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (ON from 2.4)",
-  "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep as the ON view in 2.4.",
+  "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (OFF by default since 2.8)",
+  "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep in 2.4.",
   "help": {
-    "what": "The lint rule `fixed-array-counter-unchecked` (ON, warning) fires when a step counter, or a copy of a count, indexes a fixed-size array (`array[Lo .. Hi]`) and no check against the array capacity guards the access. It reports at the access, not at the increment. A test against `High(arr)` or `Length(arr)` before the access keeps it silent. It has no automatic fix.",
+    "what": "The lint rule `fixed-array-counter-unchecked` (OFF by default, warning) fires when a step counter, or a copy of a count, indexes a fixed-size array (`array[Lo .. Hi]`) and no check against the array capacity guards the access. It reports at the access, not at the increment. A test against `High(arr)` or `Length(arr)` before the access keeps it silent. It has no automatic fix.",
     "when": "Use it when a loop appends into a fixed-size buffer, to find the missing capacity check before the counter runs past the end. It replaced the broader index-possibly-out-of-range sweep as the default view.",
     "example": "```text\ndrag-lint lint Demo.pas --db demo.sqlite --rule fixed-array-counter-unchecked\nDemo.pas 24:5  [warning] fixed-array-counter-unchecked: 'vN' is stepped at line 25 and indexes the fixed-size array vItems[0 .. 3] at line 24 with no capacity check on any path -- test it against High(vItems) before the access (in TDemo.Fill)\n```\n\nthe finding names the counter, the array, its bounds and both lines; add `if vN <= High(vItems) then` before the access and it goes away.",
-    "flags": "--rule fixed-array-counter-unchecked limits the run to this rule. --db names the index. --json prints the finding as JSON. The rule is ON by default; --disable fixed-array-counter-unchecked turns it off."
+    "flags": "--rule fixed-array-counter-unchecked limits the run to this rule. --db names the index. --json prints the finding as JSON. The rule is OFF by default since 2.8; --enable fixed-array-counter-unchecked turns it on."
   },
   "wikiPage": "fixed-array-counter-unchecked",
   "surfaces": [
     {
       "type": "cli",
       "verb": "lint",
-      "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
+      "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default OFF since 2.8, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
       "flags": [
         {
           "name": "--rule",

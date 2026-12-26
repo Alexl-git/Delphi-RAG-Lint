@@ -25,7 +25,7 @@ type
     [TearDown] procedure TearDown;
     /// <summary>Off: args unchanged. On: lint and lint-all get --disable; an existing --disable is merged; other verbs untouched.</summary>
     [Test] procedure ArgsAreRewrittenOnlyWhenOnForLint;
-    /// <summary>Control, hook off: assert-call is reported. Hook on with it: gone. Hook on with another rule: still reported (the hook is not a blanket mute).</summary>
+    /// <summary>Control, hook off: used-before-assignment is reported. Hook on with it: gone. Hook on with another rule: still reported (the hook is not a blanket mute).</summary>
     [Test] procedure DisabledRuleVanishesFromARealLint;
   end;
 
@@ -63,11 +63,11 @@ procedure TDLRulesOffCases.DisabledRuleVanishesFromARealLint;
 begin
   var Fixture: string:= TDLPaths.Repo('tests\lint\assert-call.pas');
   SetEnvironmentVariable('DLTESTER_RULES_OFF', nil);
-  Assert.Contains(TDLEngine.Run(['lint', Fixture, '--json']).StdOut, '"assert-call"', 'control: hook off, the rule fires');
-  SetEnvironmentVariable('DLTESTER_RULES_OFF', 'assert-call');
-  Assert.DoesNotContain(TDLEngine.Run(['lint', Fixture, '--json']).StdOut, '"assert-call"', 'hook on: the rule is silent');
+  Assert.Contains(TDLEngine.Run(['lint', Fixture, '--json']).StdOut, '"used-before-assignment"', 'control: hook off, the rule fires');
+  SetEnvironmentVariable('DLTESTER_RULES_OFF', 'used-before-assignment');
+  Assert.DoesNotContain(TDLEngine.Run(['lint', Fixture, '--json']).StdOut, '"used-before-assignment"', 'hook on: the rule is silent');
   SetEnvironmentVariable('DLTESTER_RULES_OFF', 'no-such-rule-id');
-  Assert.Contains(TDLEngine.Run(['lint', Fixture, '--json']).StdOut, '"assert-call"', 'negative control: another rule off, assert-call still fires');
+  Assert.Contains(TDLEngine.Run(['lint', Fixture, '--json']).StdOut, '"used-before-assignment"', 'negative control: another rule off, the rule still fires');
 end;
 
 initialization

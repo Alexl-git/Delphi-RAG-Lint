@@ -763,6 +763,26 @@ begin
   end;
 end;
 
+{ 2.8: the keys of dictionary AName are known to be there, read at a place with the text ABefore in front of it:
+  - AKey is the variable of 'for AKey in List', and one routine puts the same key into List and into the dictionary;
+  - an earlier call Register(AKey) of a routine of this unit that adds to the dictionary. }
+function KeyIsRegistered(const AScan: TScan; const AMasked, ABefore, AName, AKey: string): Boolean;
+begin
+  Result:= False;
+  if not TRegEx.IsMatch(AKey, '^\w+$') then Exit;
+  var AddCall: string:= Esc(AName) + '\s*\.\s*(?:Add|AddOrSetValue)\s*\(\s*';
+  for var Loop: TMatch in TRegEx.Matches(ABefore, '\bfor\s+(?:var\s+)?' + AKey + '\b[^;]*?\bin\s+(\w+)\s+do\b', [roIgnoreCase]) do
+  begin
+    var ListAdd: string:= '\b' + Loop.Groups[1].Value + '\s*\.\s*Add\s*\(\s*';
+    if TRegEx.IsMatch(AMasked, AddCall + '([\w.]+)\s*,[^;]*;\s*' + ListAdd + '\1\s*\)|' + ListAdd + '([\w.]+)\s*\)\s*;\s*' + AddCall + '\2\s*,', [roIgnoreCase]) then Exit(True);
+  end;
+  var Adds: TRegEx:= TRegEx.Create(AddCall, [roIgnoreCase]);
+  var Header: TRegEx:= TRegEx.Create('^\s*(?:class\s+)?(?:procedure|function)\s+(?:\w+\s*\.\s*)*(\w+)', [roIgnoreCase]);
+  for var Call: TMatch in TRegEx.Matches(ABefore, '(?<![\w.])(\w+)\s*\(\s*' + AKey + '\s*[,)]', [roIgnoreCase]) do
+    for var I: Integer:= 1 to High(AScan.Ranges) do
+      if Adds.IsMatch(AScan.Body(I)) and SameText(Header.Match(AScan.Body(I)).Groups[1].Value, Call.Groups[1].Value) then Exit(True);
+end;
+
 function FindDictionaryGetWithoutCheck(const AMasked: string): TArray<TRtlCollHit>;
 var
   Scan: TScan;
@@ -771,6 +791,8 @@ var
 begin
   Result:= nil;
   if not (ContainsText(AMasked, 'Dictionary') and ContainsText(AMasked, '[')) then Exit;
+  { 2.8: TDictionary = array[0..4095] of Integer in this unit: the name is not the one of the RTL }
+  if TRegEx.IsMatch(AMasked, '\bTDictionary\s*=\s*(?:packed\s+)?(?:array|record)\b', [roIgnoreCase]) then Exit;
   Scan:= TScan.Create(AMasked, DICT_TYPES);
   Names:= TList<string>.Create;
   Reported:= TList<string>.Create;
@@ -809,6 +831,7 @@ begin
         if TRegEx.IsMatch(Before, '(?<![\w.])(?:Self\s*\.\s*)?' + N + '\s*\.\s*(Add|AddOrSetValue)\s*\(', [roIgnoreCase]) then Continue;
         if TRegEx.IsMatch(Body, '\b(EKeyNotFoundException|EListError|EArgumentOutOfRangeException)\b', [roIgnoreCase]) then Continue;
         if TRegEx.IsMatch(Before, '\bproperty\s+' + N + '\b', [roIgnoreCase]) then Continue;
+        if KeyIsRegistered(Scan, AMasked, Before, Nm, Trim(Copy(AMasked, Open + 2, Close - Open - 2))) then Continue;
         // 2.8: the routine is only a named read of the dictionary, so its caller knows the key or wants the exception
         if TRegEx.IsMatch(Body, '(?:\bbegin|^)\s*Result\s*:=\s*(?:Self\s*\.\s*)?' + N + '\s*(?:\.\s*Items\s*)?\[\s*[\w.]+\s*\]\s*;?\s*(?:end\b|$)', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@8857 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
         // one finding per routine and dictionary: the same unguarded pattern repeated adds noise, not information

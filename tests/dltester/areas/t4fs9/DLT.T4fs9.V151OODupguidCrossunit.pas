@@ -43,11 +43,15 @@ const
   IdA1 = 'A1 cross-unit duplicate GUID is reported (exactly one, on the second unit)';
   IdA2 = 'A2 dual+dispinterface in one file is not reported';
   IdA3 = 'A3 unique GUID is not reported';
+  IdA4 = 'A4 one COM interface described by two units is not reported';
   UnitA = 'unit uA;'#10#10'interface'#10#10'type'#10'  IAlpha = interface'#10'    [''{11111111-2222-3333-4444-555555555555}'']'#10'    procedure Go;'#10'  end;'#10#10'implementation'#10#10'end.'#10;
   UnitB = 'unit uB;'#10#10'interface'#10#10'type'#10'  IBeta = interface'#10'    [''{11111111-2222-3333-4444-555555555555}'']'#10'    procedure Stop;'#10'  end;'#10#10'implementation'#10#10'end.'#10;
   UnitC = 'unit uC;'#10#10'interface'#10#10'type'#10'  IDual = interface'#10'    [''{99999999-8888-7777-6666-555555555555}'']'#10'    procedure Run;'#10'  end;'#10 +
     '  IDualDisp = dispinterface'#10'    [''{99999999-8888-7777-6666-555555555555}'']'#10'    procedure Run;'#10'  end;'#10#10'implementation'#10#10'end.'#10;
   UnitD = 'unit uD;'#10#10'interface'#10#10'type'#10'  IUnique = interface'#10'    [''{AAAAAAAA-8888-7777-6666-555555555555}'']'#10'    procedure Solo;'#10'  end;'#10#10'implementation'#10#10'end.'#10;
+
+  UnitE = 'unit uE;'#10#10'interface'#10#10'type'#10'  ITextBuffer = interface(IUnknown)'#10'    [''{8BA5FB08-5195-40E2-AC58-0D989C3A0102}'']'#10'    procedure Lock;'#10'  end;'#10#10'implementation'#10#10'end.'#10;
+  UnitF = 'unit uF;'#10#10'interface'#10#10'type'#10'  ITextBlob = interface(IUnknown)'#10'    [''{8BA5FB08-5195-40E2-AC58-0D989C3A0102}'']'#10'    procedure Lock;'#10'  end;'#10#10'implementation'#10#10'end.'#10;
 
 procedure TDLT4fs9V151OODupguidCrossunitTest.SetupFixture;
 begin
@@ -59,6 +63,8 @@ begin
     Fx.Put('proj\uB.pas', UnitB);
     Fx.Put('proj\uC.pas', UnitC);
     Fx.Put('proj\uD.pas', UnitD);
+    Fx.Put('proj\uE.pas', UnitE);
+    Fx.Put('proj\uF.pas', UnitF);
     var Db: string:= TT4fDb.Guard(Fx.P('proj\_D-RAG\p.sqlite'));
     TDLProcess.Run(TT3.Exe, ['index', Proj, '--db', Db], Fx.Work);
     var Out: string:= TDLProcess.Run(TT3.Exe, ['lint-all', '--db', Db, '--rule', 'duplicate-interface-guid'], Fx.Work).StdOut;
@@ -69,6 +75,7 @@ begin
     FRec.Add(IdA1, (Length(Hits) = 1) and C4Rx(Hits[0], 'uB\.pas'), 'hits=' + IntToStr(Length(Hits)) + ': ' + string.Join(' | ', Hits));
     FRec.Add(IdA2, not C4Rx(Out, 'uC\.pas'), Out);
     FRec.Add(IdA3, not C4Rx(Out, 'uD\.pas'), Out);
+    FRec.Add(IdA4, not C4Rx(Out, 'uF\.pas'), Out);
   finally
     Fx.Free;
   end;
@@ -85,7 +92,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T9DupguidCheck', [IdA1, IdA2, IdA3]);
+  TC4Registry.Add('T9DupguidCheck', [IdA1, IdA2, IdA3, IdA4]);
   TDUnitX.RegisterTestFixture(TDLT4fs9V151OODupguidCrossunitTest);
 
 end.

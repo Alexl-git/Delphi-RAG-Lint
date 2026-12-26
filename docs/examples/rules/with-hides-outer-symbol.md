@@ -1,7 +1,7 @@
 ---
 rule: with-hides-outer-symbol
 scope: project
-also: with-statement, param-name-prefix
+also: with-statement
 ---
 
 # with-hides-outer-symbol

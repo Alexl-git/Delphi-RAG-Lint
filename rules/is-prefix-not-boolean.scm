@@ -12,4 +12,8 @@
  ; `function HasChildInSet(..): THasChildrenFn;` (ForwardStub.pas:103). A type named ...Fn / Func /
  ; Pred / Predicate / Proc / Callback / Handler / Event, or TFunc<..> / TPredicate<..>, is that shape.
  (#not-match? @t "(?i)(Fn|Func|Function|Pred|Predicate|Proc|Callback|Handler|Event)$|^(System\\.SysUtils\\.)?T(Func|Predicate|Proc|Action)<")
+ ; 2.8: IAsyncOperation<Boolean> is the same answer later, ICriterion / TSpecification an answer still to be asked; the signature of a COM
+ ; method or a DLL routine (safecall, stdcall, dispid) belongs to the other side.
+ (#not-match? @t "(?i)Boolean|Criterion|Specification|Condition|Matcher")
+ (#not-match? @warn "(?i)\\b(safecall|stdcall|dispid)\\b")
  (#not-in? @warn "defProc"))
