@@ -17,7 +17,9 @@ uses
   DRagLint.PipeMod.ModuleMain in '..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
   PipeMod.Paradox.ShortDir in 'PipeMod.Paradox.ShortDir.pas',
   PipeMod.Paradox.Driver in 'PipeMod.Paradox.Driver.pas',
-  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas';
+  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas';
 
 begin
   ExitCode := RunModule(ParadoxDriverFactory());
