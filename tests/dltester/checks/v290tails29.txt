@@ -7,13 +7,16 @@
 	.lint-project, missing
 	.lint-project, no JSON
 	.lint-project, no layer
+@TDLV290TailsLayersTest.EnabledWithoutFile_IsNamed
+	.lint-all
+	.lint-project
 @TDLV290TailsLayersTest.GoodFile_Reports
 	.lint-all
 	.lint-project
 @TDLV290TailsLayersTest.NamedWithoutFile_IsAFailedRule
 	.lint-all
 	.lint-project
-@TDLV290TailsLayersTest.NotConfigured_IsOneLine
+@TDLV290TailsLayersTest.NotConfigured_IsSilent
 	.lint-all
 	.lint-project
 @TDLV290TailsLayersTest.SwitchedOff_IsSilent
@@ -29,6 +32,7 @@ TDLV290TailsLintTest.List_CompilesOnlyItsRules
 	.project rules
 	.query rules
 TDLV290TailsLintTest.List_MarkerRuleSeesEveryRule
+TDLV290TailsLintTest.List_ReportsItsMarkers
 @TDLV290TailsLintTest.Mcp_IsTheCommandLine
 	.file, index
 	.file, no index

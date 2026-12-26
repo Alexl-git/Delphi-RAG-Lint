@@ -22,7 +22,7 @@ Name it with `--layers <file.json>`, or put `drag-lint-layers.json` into the cur
 
 A file that is missing, is no JSON object or describes no layer is a failed rule: one line on stderr, a
 `rule-skipped-error` row in the JSON, exit code 2 when there are no findings. The same holds when you ask for the rule
-by name and there is no file. A project that has no layers file gets one NOTE line in the text output and no failure.
+by name and there is no file. Otherwise a project without a layers file hears nothing about it.
 `lint-all` behaves the same way.
 
 ## enum-ordinal-persisted

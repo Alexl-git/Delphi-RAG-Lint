@@ -2905,6 +2905,17 @@ function CycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore
 /// review verifies, `lint FILE` drops the member finding and so does this (marker unused in both scopes).</remarks>
 function ReviewedCycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>; forward;
 
+{ Is pFinding part of the answer to --rule pIds (one id or a,b; '' = every rule)? A finding of a listed rule is, and so is what a
+  review-marker rule says about a marker that names one. }
+function AskedFor(const pFinding: TLintFinding; const pIds: string): Boolean;
+begin
+  var Ids: TArray<string>:= pIds.Split([',']);
+  Result:= (pIds = '') or MatchText(pFinding.RuleId, Ids);
+  if Result or not StartsText('review-marker-', pFinding.RuleId) then Exit;
+  for var Id: string in Ids do
+    if ContainsText(pFinding.Message, '"' + Id + '"') then Exit(True);
+end;
+
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
@@ -3170,9 +3181,7 @@ begin
     begin
       if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath, F.StartLine) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
       if HouseFilter.Active and HouseFilter.Drops(F) then Continue;
-      if (AArgs.RuleList <> '') and not MatchText(F.RuleId, AArgs.RuleList.Split([','])) then Continue;
-      if (AArgs.Rule <> '') and not SameText(F.RuleId, AArgs.Rule)
-         and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
+      if not AskedFor(F, if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule) then Continue;
       { 1.38: a modernize finding the target compiler cannot take is not advice }
       if GRunTargetGate.Drops(F.RuleId) then Continue;
       { NOISEFIX-167: a dl:ok for a rule this run does not keep (OFF by default and not
@@ -3192,7 +3201,7 @@ begin
       if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
       { NOISEFIX-167: under --rule X a review-marker-remeasured hint ABOUT X (it survived the
         narrowing above) is part of X's answer, as for every review-marker-* (D4) -- listed. }
-      if IsDefDis and (AArgs.Rule <> '') and SameText(F.RuleId, RULE_MARKER_REMEASURED) then IsDefDis:= False;
+      if IsDefDis and (AArgs.Rule + AArgs.RuleList <> '') and SameText(F.RuleId, RULE_MARKER_REMEASURED) then IsDefDis:= False;
       if Cfg.ShouldKeep(F.RuleId, IsDefDis) then
       begin
         MF:= F;
@@ -4527,7 +4536,7 @@ const
 
 { layering-violation cannot run without a file that describes the layers. A file that is named (or lies in the current folder) and
   cannot be used is a failed rule, and so is a rule the user asked for by name without a file: ELayersFile goes to the guard of the
-  caller. A project that never set up layers gets one line and no failure. }
+  caller. The rule is on by default, so a project that never set up layers hears nothing. }
 function LayeringFindings(const AArgs: TArgs; const ACfg: TLintConfig; const AStore: ISymbolStore): TArray<TLintFinding>;
 const
   HOW = 'name one with --layers <file.json> or put drag-lint-layers.json into the current folder';
@@ -4537,7 +4546,6 @@ begin
   if LayersFile <> '' then Exit(DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering(AStore, LayersFile));
   if SameText(AArgs.Rule, LAYERING_RULE) or MatchText(LAYERING_RULE, AArgs.RuleList.Split([','])) or MatchText(LAYERING_RULE, ACfg.EnabledIds) then
     raise ELayersFile.Create('there is no layers file; ' + HOW);
-  EmitNoteLine(AArgs, 'NOTE: ' + LAYERING_RULE + ': not judged, no layers file -- ' + HOW);
 end;
 
 { Prints one `rule-cache:` line under DRAGLINT_PROFILE -- how the guard proves

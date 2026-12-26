@@ -1,7 +1,7 @@
 unit DLT.V290Tails29.Layers;
 
 /// <summary>2.9: layering-violation says when it cannot run. A layers file that is missing or not usable is a failed rule (stderr,
-/// JSON row, exit code 2 without findings); so is a rule asked for by name without a file. A project without layers gets one line.</summary>
+/// JSON row, exit code 2 without findings); so is a rule asked for by name without a file. A project without layers hears nothing.</summary>
 /// <remarks>Category v290tails29. Every check runs for lint-all and lint-project.</remarks>
 
 interface
@@ -48,12 +48,18 @@ type
     [TestCase('lint-all', 'lint-all')]
     [TestCase('lint-project', 'lint-project')]
     procedure NamedWithoutFile_IsAFailedRule(const pVerb: string);
-    /// <summary>No layers in this project: one line in the text, no row in the JSON, no failure.</summary>
+    /// <summary>No layers in this project and nobody asked: not a word, in text and JSON.</summary>
     /// <param name="pVerb">The verb.</param>
     [Test]
     [TestCase('lint-all', 'lint-all')]
     [TestCase('lint-project', 'lint-project')]
-    procedure NotConfigured_IsOneLine(const pVerb: string);
+    procedure NotConfigured_IsSilent(const pVerb: string);
+    /// <summary>--enable asks by name too.</summary>
+    /// <param name="pVerb">The verb.</param>
+    [Test]
+    [TestCase('lint-all', 'lint-all')]
+    [TestCase('lint-project', 'lint-project')]
+    procedure EnabledWithoutFile_IsNamed(const pVerb: string);
     /// <summary>Switched off, the rule says nothing, whatever the file is.</summary>
     /// <param name="pVerb">The verb.</param>
     [Test]
@@ -73,7 +79,6 @@ const
   RUN_MS = 180000;
   RULE   = 'layering-violation';
   SKIPPED = 'rule layering-violation: skipped for the project (ELayersFile: ';
-  NOT_JUDGED = 'layering-violation: not judged, no layers file';
   EXIT_FINDINGS   = 1;
   EXIT_INCOMPLETE = 2;
 
@@ -141,14 +146,19 @@ begin
   IsFailedRule(pVerb, 'there is no layers file', []);
 end;
 
-procedure TDLV290TailsLayersTest.NotConfigured_IsOneLine(const pVerb: string);
+procedure TDLV290TailsLayersTest.NotConfigured_IsSilent(const pVerb: string);
 begin
   var Ran: TDLProcResult:= Run(pVerb, []);
-  var Off: TDLProcResult:= Run(pVerb, ['--disable', RULE]);
-  Assert.AreEqual(1, Times(Ran.StdOut + Ran.StdErr, NOT_JUDGED), Ran.StdOut + Ran.StdErr);
-  Assert.DoesNotContain(Ran.StdErr, SKIPPED);
-  Assert.AreEqual(Off.ExitCode, Ran.ExitCode, 'the line changes no exit code');
-  Assert.DoesNotContain(Run(pVerb, ['--json']).StdOut, RULE);
+  Assert.DoesNotContain(Ran.StdOut + Ran.StdErr, RULE);
+  Ran:= Run(pVerb, ['--json']);
+  Assert.DoesNotContain(Ran.StdOut + Ran.StdErr, RULE);
+end;
+
+procedure TDLV290TailsLayersTest.EnabledWithoutFile_IsNamed(const pVerb: string);
+begin
+  var Ran: TDLProcResult:= Run(pVerb, ['--enable', RULE]);
+  Assert.AreEqual(1, Times(Ran.StdOut + Ran.StdErr, SKIPPED), Ran.StdOut + Ran.StdErr);
+  Assert.Contains(Ran.StdErr, 'there is no layers file');
 end;
 
 procedure TDLV290TailsLayersTest.SwitchedOff_IsSilent(const pVerb: string);

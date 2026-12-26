@@ -53,6 +53,8 @@ type
     procedure List_IsTheSumOfItsRules(const pList: string; pWithIndex: Boolean);
     /// <summary>A list compiles only its own rules, no more than the rules alone.</summary>
     [Test] procedure List_CompilesOnlyItsRules;
+    /// <summary>A list reports the stale and the unused markers that name one of its rules, and no others.</summary>
+    [Test] procedure List_ReportsItsMarkers;
     /// <summary>review-marker-unused in a list still judges the markers of every rule.</summary>
     [Test] procedure List_MarkerRuleSeesEveryRule;
     /// <summary>`--output` without --json writes the text that went to stdout before, and says where.</summary>
@@ -185,7 +187,7 @@ begin
   Assert.Contains(McpLint(FFx.P('proj\Nothing.pas'), {pServed=}True), 'lint path does not exist');
 end;
 
-{ rule|line|column of every finding, sorted. A run for one rule also reports the markers that name it; a list does not, so those are left out. }
+{ rule|line|column of every finding, sorted. That includes the markers that name an asked rule. }
 function TDLV290TailsLintTest.RowsOf(const pRuleArgument: string; pWithIndex: Boolean): TArray<string>;
 begin
   Result:= nil;
@@ -195,7 +197,7 @@ begin
   try
     Assert.IsTrue(Doc is TJSONArray, pRuleArgument + ': an array');
     for var Row: TJSONValue in TJSONArray(Doc) do
-      if (Row.GetValue<string>('kind', '') <> 'notice') and (pRuleArgument.Contains(MARKER_RULES) or not Row.GetValue<string>('rule').StartsWith(MARKER_RULES)) then
+      if Row.GetValue<string>('kind', '') <> 'notice' then
         Result:= Result + [Format('%s|%d|%d', [Row.GetValue<string>('rule'), Row.GetValue<Integer>('start_line'), Row.GetValue<Integer>('start_col')])];
   finally
     Doc.Free;
@@ -229,6 +231,22 @@ begin
   var Alone: Integer:= CompiledRules('bare-except') + CompiledRules('empty-except');
   Assert.IsTrue(Alone > 0, 'control: the profile names the compiled rules');
   Assert.AreEqual(Alone, CompiledRules('bare-except,empty-except'));
+end;
+
+procedure TDLV290TailsLintTest.List_ReportsItsMarkers;
+const
+  DECLARED = '  Unused: Integer;';
+begin
+  FFx.Put('proj\UMark.pas', UNIT_ONE.Replace(DECLARED, DECLARED + ' // dl:ok unused-local@beef -- old'));
+  try
+    var Rows: string:= string.Join(#10, RowsOf('empty-except,unused-local', {pWithIndex=}False));
+    Assert.AreEqual(1, C4Cnt(Rows, 'review-marker-stale\|'), 'the marker with an old hash: ' + Rows);
+    Assert.AreEqual(1, C4Cnt(Rows, 'review-marker-unused\|'), 'the marker without a finding: ' + Rows);
+    Rows:= string.Join(#10, RowsOf('bare-except,missing-begin-end', {pWithIndex=}False));
+    Assert.DoesNotContain(Rows, MARKER_RULES, 'markers of rules that were not asked');
+  finally
+    FFx.Put('proj\UMark.pas', UNIT_ONE);
+  end;
 end;
 
 procedure TDLV290TailsLintTest.List_MarkerRuleSeesEveryRule;
