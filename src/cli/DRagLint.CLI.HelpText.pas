@@ -1039,7 +1039,7 @@ begin
   Writeln('  drag-lint codemap edit       <map> [<qname>] --do <step> [--text <text>] --output <file> (--db <file.sqlite> | --project <X.dproj>)');
   Writeln('                               One click in the window of a map: changes a working copy below the temporary folder, writes its page to <file>; exit 1 = refused, the page says why.');
   Writeln('                               Steps with <qname>: add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note. Without: open, new, save, save-as, discard.');
-  Writeln('                               --text is the group, the note or the new name. Only save, save-as and new write a map file; the working copy stays until then.');
+  Writeln('                               --text is the group, the note or the new name. Only save, save-as and new write a map file; what is not saved stays in the working copy.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -2770,7 +2770,7 @@ begin
     Writeln('  drag-lint codemap edit       <map> [<qname>] --do <step> [--text <text>] --output <file> (--db <file.sqlite> | --project <X.dproj>)');
     Writeln('                               One click in the window of a map: changes a working copy below the temporary folder, writes its page to <file>; exit 1 = refused, the page says why.');
     Writeln('                               Steps with <qname>: add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note. Without: open, new, save, save-as, discard.');
-    Writeln('                               --text is the group, the note or the new name. Only save, save-as and new write a map file; the working copy stays until then.');
+    Writeln('                               --text is the group, the note or the new name. Only save, save-as and new write a map file; what is not saved stays in the working copy.');
     Exit;
   end;
   Result := False;
