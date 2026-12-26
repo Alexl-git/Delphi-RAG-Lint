@@ -68,7 +68,7 @@ uses
   System.IOUtils,
   DRagLint.Core.IndexRunState, // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   DRagLint.Core.Interfaces,
-  DRagLint.Core.Model,
+  DRagLint.Core.Model,  // dl:unit DRagLint.Core.Model accepted -- the extractor version is declared once
   DRagLint.Core.Versions, // dl:unit DRagLint.Core.Versions accepted -- the key of the stamp travels with the version compare
   DRagLint.Storage.SQLite,
   DRagLint.Index.Freshness,

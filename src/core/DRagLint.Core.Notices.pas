@@ -36,6 +36,8 @@ const
   NOTICE_UNREADABLE_FILES = 'unreadable-files';
   /// <summary>A rule raised an exception; its findings are missing, all other rules reported (2.7).</summary>
   NOTICE_RULE_SKIPPED_ERROR = 'rule-skipped-error';
+  /// <summary>Member (true) of a notice row that says findings are missing (2.8); in SARIF a property of the invocation.</summary>
+  NOTICE_INCOMPLETE_MEMBER = 'incomplete';
 
 /// <summary>Is this rule id a run notice rather than a finding rule?</summary>
 /// <param name="pRuleId">The "rule" member of a finding or note row; matched case-insensitively.</param>
@@ -63,7 +65,8 @@ procedure MarkNoticeRow(const pRow: TJSONObject);
 function NoticesSummaryLine(const pRows: TObjectList<TJSONObject>): string;
 
 /// <summary>Adds each notice to a SARIF document as runs[0].invocations[0].toolExecutionNotifications[] (level note,
-/// descriptor.id = the rule, message.text = the row's message).</summary>
+/// descriptor.id = the rule, message.text = the row's message). A row with incomplete adds properties.incomplete to the
+/// invocation (2.8).</summary>
 /// <param name="pSarif">The SARIF document text.</param>
 /// <param name="pRows">The notice rows; empty returns pSarif untouched.</param>
 /// <returns>The document with the notifications; pSarif itself when it does not parse as a SARIF run.</returns>
@@ -154,8 +157,10 @@ begin
     var Invs: TJSONArray:= TJSONArray.Create;
     var Inv: TJSONObject:= TJSONObject.Create;
     var Notes: TJSONArray:= TJSONArray.Create;
+    var Incomplete: Boolean:= False;
     for var Row: TJSONObject in pRows do
     begin
+      if Row.GetValue<Boolean>(NOTICE_INCOMPLETE_MEMBER, False) then Incomplete:= True;
       var Note: TJSONObject:= TJSONObject.Create;
       Note.AddPair('level', 'note');
       var Desc: TJSONObject:= TJSONObject.Create;
@@ -168,6 +173,12 @@ begin
     end;
     Inv.AddPair('executionSuccessful', TJSONTrue.Create);
     Inv.AddPair('toolExecutionNotifications', Notes);
+    if Incomplete then
+    begin
+      var Bag: TJSONObject:= TJSONObject.Create;
+      Bag.AddPair(NOTICE_INCOMPLETE_MEMBER, TJSONBool.Create(True));
+      Inv.AddPair('properties', Bag);
+    end;
     Invs.AddElement(Inv);
     var Old: TJSONPair:= Run.RemovePair('invocations');
     Old.Free;

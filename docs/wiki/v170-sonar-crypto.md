@@ -38,7 +38,7 @@ resolved through the predicate `#value-match?` (1.70); a const that is not one l
 (`3 * 7`) and a const of another unit stay silent. The `Seed` property of an options holder -- a
 receiver named `Opts` / `Options` / `Settings` / `Config` / `Cfg` / `Args` / `Params` / `Prefs`, with an
 optional `p` / `f` / `l` prefix, also as the last part of `Self.FConfig` -- is a reproducible sampling seed, not a
-CSPRNG, and stays silent (1.70.1 SMALL171: `Opts.Seed := VERIFY_DEFAULT_SEED`).
+CSPRNG, and stays silent (1.70.1: `Opts.Seed := VERIFY_DEFAULT_SEED`).
 
 **crypto-key-too-short** -- OpenSSL `DSA_generate_parameters(_ex)`, `DH_generate_parameters(_ex)`,
 `EVP_PKEY_CTX_set_dsa_paramgen_bits`, `EVP_PKEY_CTX_set_dh_paramgen_prime_len` with a literal

@@ -35,7 +35,7 @@ uses
   , DRagLint.Query.Flow
   , DRagLint.Query.Flow.Walk
   , DRagLint.Query.Flow.Text
-  , DRagLint.Query.Flow.Types
+  , DRagLint.Query.Flow.Types  // dl:unit DRagLint.Query.Flow.Types accepted -- the cell kinds of the answer are declared with its records
   , DRagLint.Query.Flow.Route
   ;
 
