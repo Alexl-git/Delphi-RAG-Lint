@@ -66,6 +66,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.RegularExpressions,
   DLT.T3s1.Common;
 
 const
@@ -75,6 +76,12 @@ const
   NOT_JUDGED = 'layering-violation: not judged, no layers file';
   EXIT_FINDINGS   = 1;
   EXIT_INCOMPLETE = 2;
+
+{ How often pPart stands in pText; C4Cnt takes a pattern. }
+function Times(const pText, pPart: string): Integer;
+begin
+  Result:= C4Cnt(pText, TRegEx.Escape(pPart));
+end;
 
 procedure TDLV290TailsLayersTest.SetupFixture;
 begin
@@ -104,7 +111,7 @@ end;
 procedure TDLV290TailsLayersTest.GoodFile_Reports(const pVerb: string);
 begin
   var Ran: TDLProcResult:= Run(pVerb, ['--layers', FFx.P('good.json'), '--rule', RULE, '--json']);
-  Assert.AreEqual(1, C4Cnt(Ran.StdOut, 'OrderStore (layer Data) must not use OrderForm (layer UI)'), Ran.StdOut + Ran.StdErr);
+  Assert.AreEqual(1, Times(Ran.StdOut, 'OrderStore (layer Data) must not use OrderForm (layer UI)'), Ran.StdOut + Ran.StdErr);
   Assert.AreEqual(EXIT_FINDINGS, Ran.ExitCode);
   Assert.DoesNotContain(Ran.StdOut + Ran.StdErr, 'skipped');
 end;
@@ -113,11 +120,11 @@ end;
 procedure TDLV290TailsLayersTest.IsFailedRule(const pVerb, pReason: string; const pMore: TArray<string>);
 begin
   var Ran: TDLProcResult:= Run(pVerb, pMore + ['--rule', RULE]);
-  Assert.AreEqual(1, C4Cnt(Ran.StdOut + Ran.StdErr, SKIPPED), Ran.StdOut + Ran.StdErr);
+  Assert.AreEqual(1, Times(Ran.StdOut + Ran.StdErr, SKIPPED), Ran.StdOut + Ran.StdErr);
   Assert.Contains(Ran.StdErr, pReason);
   Assert.AreEqual(EXIT_INCOMPLETE, Ran.ExitCode, 'no answer is no clean answer');
   Ran:= Run(pVerb, pMore + ['--rule', RULE, '--json']);
-  Assert.AreEqual(1, C4Cnt(Ran.StdOut, '"rule-skipped-error"'), Ran.StdOut);
+  Assert.AreEqual(1, Times(Ran.StdOut, '"rule-skipped-error"'), Ran.StdOut);
   Assert.Contains(Ran.StdOut, SKIPPED);
   Assert.AreEqual(EXIT_INCOMPLETE, Ran.ExitCode, 'the same with --json');
 end;
@@ -126,7 +133,7 @@ procedure TDLV290TailsLayersTest.BadFile_IsAFailedRule(const pVerb, pFile, pReas
 begin
   IsFailedRule(pVerb, pReason, ['--layers', FFx.P(pFile)]);
   var Whole: TDLProcResult:= Run(pVerb, ['--layers', FFx.P(pFile)]);
-  Assert.AreEqual(1, C4Cnt(Whole.StdOut + Whole.StdErr, SKIPPED), 'a run of every rule says it once: ' + Whole.StdErr);
+  Assert.AreEqual(1, Times(Whole.StdOut + Whole.StdErr, SKIPPED), 'a run of every rule says it once: ' + Whole.StdErr);
 end;
 
 procedure TDLV290TailsLayersTest.NamedWithoutFile_IsAFailedRule(const pVerb: string);
@@ -138,7 +145,7 @@ procedure TDLV290TailsLayersTest.NotConfigured_IsOneLine(const pVerb: string);
 begin
   var Ran: TDLProcResult:= Run(pVerb, []);
   var Off: TDLProcResult:= Run(pVerb, ['--disable', RULE]);
-  Assert.AreEqual(1, C4Cnt(Ran.StdOut + Ran.StdErr, NOT_JUDGED), Ran.StdOut + Ran.StdErr);
+  Assert.AreEqual(1, Times(Ran.StdOut + Ran.StdErr, NOT_JUDGED), Ran.StdOut + Ran.StdErr);
   Assert.DoesNotContain(Ran.StdErr, SKIPPED);
   Assert.AreEqual(Off.ExitCode, Ran.ExitCode, 'the line changes no exit code');
   Assert.DoesNotContain(Run(pVerb, ['--json']).StdOut, RULE);
