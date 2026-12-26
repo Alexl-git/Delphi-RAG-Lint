@@ -24,6 +24,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo read-dfm`: a data field of a form that its table has no column for is offered as an unchecked `add-column` change with the column type of its class and size. Selected by its id it goes into the repository; `repo alter-table` and `repo ddl` carry it out. Calculated and lookup fields never become columns.
 - **New command `repo read-orm`:** compares hand-edited ORM units `i<T>.PAS` / `u<T>.PAS` with the repository. A new property is an `add-column` change, a changed type a change; a removed property is only named. `--select` writes, and only to the repository.
 - `repo alter-table` and the readers take the precision of a NUMERIC column from the repository when the schema holds it.
+- **`flow --deadlocks`** lists where threads of a project can wait for each other for ever: the main thread and a worker, two locks in opposite order, callbacks run under a lock. Proved entries show both sides with their calls; possible ones say what is not proved. `--json` prints the schema `deadlocks/1`.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -87,6 +88,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo seed-fb` and `repo refresh-schema` read every file when `--ddl` is given more than once; only the first one was read.
 - ORM generator: names with small letters, blanks or other characters, a column `X` beside `FX`, and columns with the name of a run-time library routine or type (`LENGTH`, `COPY`, `BYTE` ..) give units that compile and SQL that runs. A name no class can be written for is refused with its name.
 - ORM generator: a one-byte column in VARBINARY or VARCHAR .. OCTETS is saved as one byte (it was Firebird error -338).
+- `main-thread-deadlock` no longer takes a lock in a `threadvar` for one lock.
 
 ### Repository
 - A test run that selects no test fails and says why.

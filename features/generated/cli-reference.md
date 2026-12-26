@@ -1200,7 +1200,7 @@ Described in [find-unit](../../docs/wiki/find-unit.md).
 Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets.
 
 ```text
-drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to)
+drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1210,8 +1210,9 @@ drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence h
 | `--depth` | `N` | steps to follow; default 6, with --to 20. |  |
 | `--min-confidence` | `high\|medium\|low` | lowest confidence to list; medium leaves out the candidates. Default low. A target only known at run time is always listed. |  |
 | `--only-project` |  | leave out library calls and messages without a handler in the project. |  |
+| `--deadlocks` |  | list where threads of the project can wait for each other for ever: proved with both ways, possible with what is missing. Takes only --json and --db. |  |
 | `--db` | `PATH` | the index database to read. |  |
-| `--json` |  | print the result as JSON (schema flow/1). |  |
+| `--json` |  | print the result as JSON (schema flow/1; with --deadlocks deadlocks/1). |  |
 
 Described in [flow](../../docs/wiki/flow.md).
 

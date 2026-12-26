@@ -26,6 +26,8 @@ interface
 uses
   DRagLint.Core.Model
   , DRagLint.V270.CallPaths
+  , DRagLint.V270.ThreadStarts
+  , DRagLint.V270.DeadlockItems
   ;
 
 const
@@ -45,6 +47,13 @@ const
 /// <remarks>Read-only. Silent for an index without the event links (written before 1.56).</remarks>
 function MainThreadDeadlocks(APaths: TCallPaths; AWantMain, AWantWaitFor: Boolean): TArray<TLintFinding>;
 
+/// <summary>The same deadlocks as both rules report, with both sides in parts, for the report `flow --deadlocks`.</summary>
+/// <param name="AStarts">Where the threads of the project begin.</param>
+/// <returns>One item per finding, in the order of the findings; nil when none. An item is only possible when the one reason for
+/// the same lock is that the project creates the object at a single place: that line may run twice.</returns>
+/// <remarks>Read-only.</remarks>
+function MainThreadDeadlockItems(AStarts: TThreadStarts): TArray<TDeadlockItem>;
+
 implementation
 
 uses
@@ -55,21 +64,19 @@ uses
   , TreeSitter
   , DRagLint.Storage.SQLite
   , DRagLint.V151.CMP.Support
-  , DRagLint.V151.THRB.Support
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the node kinds this unit reads; there is one table of them
-  , DRagLint.V270.UiStarts
   , DRagLint.V270.LockPlaces
   , DRagLint.Query.Flow.Scope
   , DRagLint.Query.Flow.LifeCycle
   ;
 
+type
+  { Why two places name one lock. slOneCreation: the class of the object is created at one place. }
+  TSameLock = (slNo, slVariable, slOwnObject, slOneCreation);
+
 const
   SEVERITY = 'warning';
-  THREAD_CLASS = 'TThread';
-  EXECUTE = 'Execute';
-  STEP_SEP = ' > ';
   NO_STEP = -1;
-  WORD_MAIN_THREAD = 'mainthreadid';
   WORD_HANDLE = 'Handle';
   WORD_INFINITE = 'INFINITE';
   NAME_SYNCHRONIZE = 'Synchronize';
@@ -78,8 +85,6 @@ const
   SENDS: array[0..2] of string = ('SendMessage', 'SendMessageA', 'SendMessageW');
   HANDLE_WAITS: array[0..1] of string = ('WaitForSingleObject', 'WaitForSingleObjectEx');
   TAKES: array[0..6] of string = ('Enter', 'Acquire', 'BeginWrite', 'BeginRead', 'LockList', 'EnterCriticalSection', 'MonitorEnter');
-  TO_THREAD: array[0..5] of string = ('CreateAnonymousThread', 'Run', 'Create', 'Future', 'For', '&For');
-  TO_MAIN: array[0..2] of string = (NAME_SYNCHRONIZE, 'Queue', 'ForceQueue');
   MSG_LOCK = 'Deadlock with the main thread: %s waits here for %s; %s took it at %s and needs the main thread before it gives it back: %s at %s';
   MSG_THREAD = 'Deadlock with the main thread: %s waits here for the end of %s, which needs the main thread first: %s at %s';
   MSG_WAITFOR = 'Deadlock: %s holds %s (taken at %s) and waits here for %s, which needs the main thread: %s at %s; the main thread can wait for the same lock at %s (%s)';
@@ -87,26 +92,12 @@ const
   MSG_MORE_NEEDS = ' (places where the worker needs the main thread under this lock: %d)';
   MSG_ADVICE = ' -- give it back before, or use Queue';
   MSG_ADVICE_THREAD = ' -- use TThread.WaitFor, which serves Synchronize on the main thread, or Queue';
-  IN_LAMBDA = 'anonymous method in %s';
-
-  SQL_CALLBACKS = 'SELECT DISTINCT target_symbol_id FROM indirect_edges WHERE kind = ''callback-arg'' AND confidence = ''resolved'' ' +
-    'AND lower(via_text) IN (''synchronize'', ''queue'', ''forcequeue'')';
-  SQL_WINDOW_ROUTINES = 'SELECT id, kind, lower(COALESCE(directives, '''')) FROM symbols WHERE kind IN (''constructor'', ''destructor'') ' +
-    'OR lower(COALESCE(directives, '''')) LIKE ''%message%''';
-  SQL_CREATED = 'SELECT DISTINCT r.receiver_text, r.file_id, r.start_line, r.start_col FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id ' +
-    'LEFT JOIN symbols s ON s.id = ce.target_symbol_id WHERE r.kind IN (''call'', ''member-access'') AND COALESCE(r.receiver_text, '''') <> '''' ' +
-    'AND (lower(r.name_text) LIKE ''create%'' OR s.kind = ''constructor'')';
-  SQL_CREATED_FORMS = 'SELECT a.name_text, a.file_id FROM refs r JOIN refs a ON a.file_id = r.file_id AND a.start_line = r.start_line ' +
-    'AND a.start_col > r.start_col AND a.kind <> ''call'' WHERE r.kind = ''call'' AND lower(r.name_text) = ''createform''';
+  END_OF = 'the end of %s';
+  THE_MAIN_THREAD = 'the main thread (%s)';
+  SAME_LOCK_TEXTS: array[TSameLock] of string = ('', 'the same variable, reached the same way', 'each thread holds the lock of its own object',
+    'not proved that both sides mean one object: the project creates %s at one place, and that line may run more than once');
 
 type
-  { Where a thread of execution begins. }
-  TStart = record
-    Routine: TPathRoutine;
-    Lambda: TTSNode;        // null = the whole routine
-    Shown: string;
-  end;
-
   { One step of a way from a start. }
   TStep = record
     Routine: TPathRoutine;
@@ -117,7 +108,7 @@ type
 
   { A worker that needs the main thread. }
   TNeed = record
-    Start: Integer;         // index into FWorkers
+    Start: Integer;         // index into FStarts.Workers
     Routine: TPathRoutine;
     Node: TPathNode;
     Way: string;
@@ -138,46 +129,37 @@ type
     ThreadShown: string;
   end;
 
-  TDeadlockRun = class  // dl:ok high-response@8dec -- REVIEWED 2026-12-25 DEAD28: one run of one rule: workers, main starts and waits share the lists it is built from
+  TDeadlockRun = class
   strict private
     FPaths: TCallPaths;
     FScope: TFlowScope;
-    FLife: TFlowLifeCycle;
     FLocks: TLockPlaces;
-    FUi: TUiStarts;
-    FThreads: TDictionary<string, Boolean>;
-    FCreated: TDictionary<Int64, Integer>;      // class -> places that create an object
+    FStarts: TThreadStarts;
+    FItems: TList<TDeadlockItem>;
     FNear: TDictionary<Int64, Integer>;
-    FWorkers: TList<TStart>;
-    FMains: TList<TStart>;
     FNeeds: TList<TNeed>;
     FWaits: TList<TWait>;
     FStack: TList<TPathNode>;
     FCallers: TList<TPathRoutine>;
     FSeen: TDictionary<string, Boolean>;
-    procedure AddCreated(const AName: string; AFileId: Int64);
-    procedure LoadCreated;
-    procedure LoadLambdas;
-    procedure LoadWorkers;
-    procedure LoadMains;
-    function IsThread(AClassId: Int64): Boolean;
-    function ExecuteOf(AClassId: Int64): Int64;
     function IsFormWindow(ARoutine: TPathRoutine; const AWindow: TTSNode): Boolean;
-    function ThreadAt(ARoutine: TPathRoutine; const ANode: TTSNode): Int64;
     function NeedsMain(ARoutine: TPathRoutine; const ANode: TPathNode; out AWaitsFor: Int64): Boolean;
     procedure Follow(AStart: Integer; ARoutine: TPathRoutine; const ALambda: TTSNode; const AHeld: TArray<THeldLock>);
-    function KnowsItsThread(ARoutine: TPathRoutine): Boolean;
     procedure AddWaits(ASteps: TList<TStep>; AAt: Integer);
     procedure FindWaits;
-    function IsSameLock(const AWait: TWait; const AHeld: THeldLock; AStart: Integer): Boolean;
+    function SameLock(const AWait: TWait; const AHeld: THeldLock; AStart: Integer): TSameLock;
     function EndNeeds(AClassId: Int64; out ANeed: TNeed): Boolean;
     function LockWaits(const ANeed: TNeed; const AHeld: THeldLock): TArray<TWait>;
     function NeedsUnder(const AHeld: THeldLock): Integer;
+    procedure AddItem(AKind: TDeadlockKind; const AAbout: string; AWhy: TSameLock; const ASides: TArray<TDeadlockSide>);
+    procedure AddLockItem(const ANeed: TNeed; const AHeld: THeldLock; const AWaits: TArray<TWait>; const AEnd: TNeed);
     function Finding(const ARule: string; ARoutine: TPathRoutine; const ANode: TPathNode; const AMessage: string): TLintFinding;
   public
-    constructor Create(APaths: TCallPaths);
+    constructor Create(AStarts: TThreadStarts);
     destructor Destroy; override;
     function Run(AWantMain, AWantWaitFor: Boolean): TArray<TLintFinding>;
+    { one per finding, in the order they were made }
+    property Items: TList<TDeadlockItem> read FItems;
   end;
 
 function PlaceText(const APath: string; ALine: Integer): string;
@@ -195,18 +177,14 @@ begin
   Result:= PlaceText(Routine.Path, Routine.Calls[Node.Call].Line);
 end;
 
-constructor TDeadlockRun.Create(APaths: TCallPaths);
+constructor TDeadlockRun.Create(AStarts: TThreadStarts);
 begin
   inherited Create;
-  FPaths:= APaths;
-  FScope:= TFlowScope.Create(APaths);
-  FLife:= TFlowLifeCycle.Create(FScope, nil);   // only Handover is asked, it needs no events
+  FStarts:= AStarts;
+  FScope:= AStarts.Scope;
+  FPaths:= FScope.Paths;
   FLocks:= TLockPlaces.Create(FScope);
-  FUi:= TUiStarts.Create(APaths);
-  FThreads:= TDictionary<string, Boolean>.Create;
-  FCreated:= TDictionary<Int64, Integer>.Create;
-  FWorkers:= TList<TStart>.Create;
-  FMains:= TList<TStart>.Create;
+  FItems:= TList<TDeadlockItem>.Create;
   FNeeds:= TList<TNeed>.Create;
   FWaits:= TList<TWait>.Create;
   FStack:= TList<TPathNode>.Create;
@@ -221,163 +199,10 @@ begin
   FStack.Free;
   FWaits.Free;
   FNeeds.Free;
-  FMains.Free;
-  FWorkers.Free;
   FNear.Free;
-  FCreated.Free;
-  FThreads.Free;
-  FUi.Free;
+  FItems.Free;
   FLocks.Free;
-  FLife.Free;
-  FScope.Free;
   inherited Destroy;
-end;
-
-{ ---------- where threads begin ---------- }
-
-procedure TDeadlockRun.AddCreated(const AName: string; AFileId: Int64);
-var
-  LCount: Integer;
-begin
-  var LClass: Int64:= FScope.TypeNamed(AName, AFileId).ClassId;
-  if LClass = 0 then Exit;
-  if not FCreated.TryGetValue(LClass, LCount) then LCount:= 0;
-  FCreated.AddOrSetValue(LClass, LCount + 1);
-end;
-
-procedure TDeadlockRun.LoadCreated;
-begin
-  for var LSql: string in TArray<string>.Create(SQL_CREATED, SQL_CREATED_FORMS) do
-    PathQuery(FPaths.Ctx, LSql,
-      procedure(ARow: TArray<string>)
-      begin
-        AddCreated(ARow[0], StrToInt64(ARow[1]));
-      end);
-end;
-
-function TDeadlockRun.IsThread(AClassId: Int64): Boolean;
-begin
-  Result:= FThreads.ContainsKey(LowerCase(FScope.OutsideOf(AClassId)));
-  for var LId: Int64 in FScope.ChainOf(AClassId) do Result:= Result or FThreads.ContainsKey(LowerCase(FScope.ClassName(LId)));
-end;
-
-{ The Execute with a body that runs for an object of a thread class; 0 = none, or no thread class. }
-function TDeadlockRun.ExecuteOf(AClassId: Int64): Int64;
-var
-  LMember: TFlowMember;
-  LRoutine: TPathRoutine;
-begin
-  Result:= 0;
-  if (AClassId <> 0) and IsThread(AClassId) and FScope.FindMember(AClassId, EXECUTE, LMember) and FPaths.Find(LMember.Id, LRoutine) then
-    Result:= LMember.Id;
-end;
-
-{ The anonymous methods that are handed to a new thread, or to the main thread. }
-procedure TDeadlockRun.LoadLambdas;
-var
-  LCall: TTSNode;
-  LStart: TStart;
-begin
-  for var LRoutine: TPathRoutine in FPaths.Routines do
-  begin
-    var LIsWanted: Boolean:= False;
-    for var LPathCall: TPathCall in LRoutine.Calls do
-    begin
-      var LIsStarter: Boolean:= StartsText('TTask', LPathCall.Receiver) or StartsText('TParallel', LPathCall.Receiver) or
-        StartsText(THREAD_CLASS, LPathCall.Receiver);
-      LIsWanted:= LIsWanted or MatchText(LPathCall.Name, TO_MAIN) or LIsStarter and MatchText(LPathCall.Name, TO_THREAD);
-    end;
-    if not LIsWanted then Continue;
-    var LFile: TThrbFile:= nil;
-    var LLambdas: TList<TTSNode>:= TList<TTSNode>.Create;
-    try
-      V210Collect(FPaths.Body(LRoutine), V210_LAMBDA, LLambdas);
-      if LLambdas.Count > 0 then LFile:= TThrbFile.Create(LRoutine.Path, nil, 0, nil);
-      for var LLambda: TTSNode in LLambdas do
-      begin
-        LStart.Routine:= LRoutine;
-        LStart.Lambda:= LLambda;
-        LStart.Shown:= Format(IN_LAMBDA, [LRoutine.ShortName]);
-        case ThrbLambdaKind(LFile, LLambda, LCall) of
-          tlkTask, tlkTaskInLoop, tlkParallelFor: FWorkers.Add(LStart);
-          tlkMainThread: FMains.Add(LStart);
-        else
-          { a bare Synchronize or Queue in a thread class }
-          if not LCall.IsNull and (FLife.Handover(LRoutine, LCall) in [fhWait, fhLater]) then FMains.Add(LStart);
-        end;
-      end;
-    finally
-      LLambdas.Free;
-      LFile.Free;
-    end;
-  end;
-end;
-
-procedure TDeadlockRun.LoadWorkers;
-var
-  LStart: TStart;
-begin
-  FThreads.Add(LowerCase(THREAD_CLASS), True);
-  for var LName: string in FPaths.Ctx.Store.FindDescendantNames(THREAD_CLASS) do FThreads.AddOrSetValue(LowerCase(LName), True);
-  LoadCreated;
-  var LSeen: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
-  try
-    for var LClass: Int64 in FCreated.Keys do LSeen.TryAdd(ExecuteOf(LClass), True);
-    LStart:= Default(TStart);
-    for var LRoutine: TPathRoutine in FPaths.Routines do
-      if LSeen.ContainsKey(LRoutine.Id) then
-      begin
-        LStart.Routine:= LRoutine;
-        LStart.Shown:= LRoutine.ShortName;
-        FWorkers.Add(LStart);
-      end;
-  finally
-    LSeen.Free;
-  end;
-end;
-
-procedure TDeadlockRun.LoadMains;
-var
-  LSeen: TDictionary<Int64, Boolean>;
-  LEvent: string;
-
-  procedure Add(ARoutine: TPathRoutine; const AShown: string);
-  begin
-    if not LSeen.TryAdd(ARoutine.Id, True) then Exit;
-    var LStart: TStart:= Default(TStart);
-    LStart.Routine:= ARoutine;
-    LStart.Shown:= AShown;
-    FMains.Add(LStart);
-  end;
-
-  procedure AddRows(const ASql: string; AIsWindow: Boolean);
-  var
-    LFound: TArray<TPathRoutine>;
-  begin
-    LFound:= nil;
-    PathQuery(FPaths.Ctx, ASql,
-      procedure(ARow: TArray<string>)
-      var
-        LRoutine: TPathRoutine;
-      begin
-        if FPaths.Find(StrToInt64(ARow[0]), LRoutine) and (not AIsWindow or FUi.IsWindowClass(LRoutine.OwnerId)) then
-          LFound:= LFound + [LRoutine];
-      end);
-    for var LEntry: TPathRoutine in LFound do Add(LEntry, LEntry.ShortName);
-  end;
-
-begin
-  LSeen:= TDictionary<Int64, Boolean>.Create;
-  var LHandlers: TDictionary<Int64, string>:= FUi.Handlers(True);
-  try
-    for var LRoutine: TPathRoutine in FPaths.Routines do
-      if LHandlers.TryGetValue(LRoutine.Id, LEvent) then Add(LRoutine, Format('%s (%s)', [LRoutine.ShortName, LEvent]));
-    AddRows(SQL_WINDOW_ROUTINES, True);
-    AddRows(SQL_CALLBACKS, False);
-  finally
-    LHandlers.Free;
-    LSeen.Free;
-  end;
 end;
 
 { ---------- the worker ---------- }
@@ -391,17 +216,10 @@ begin
   LNode:= LNode.ChildByField(V210_F_LHS);
   while not LNode.IsNull do
   begin
-    if FUi.IsWindowClass(FScope.TypeOf(ARoutine, LNode).ClassId) then Exit(True);
+    if FStarts.Ui.IsWindowClass(FScope.TypeOf(ARoutine, LNode).ClassId) then Exit(True);
     if LNode.NodeType <> V210_DOT then Exit;
     LNode:= LNode.ChildByField(V210_F_LHS);
   end;
-end;
-
-{ The class of the thread an expression names; 0 = no thread of the project. }
-function TDeadlockRun.ThreadAt(ARoutine: TPathRoutine; const ANode: TTSNode): Int64;
-begin
-  Result:= if ANode.IsNull then 0 else FScope.TypeOf(ARoutine, ANode).ClassId;
-  if ExecuteOf(Result) = 0 then Result:= 0;
 end;
 
 function TDeadlockRun.NeedsMain(ARoutine: TPathRoutine; const ANode: TPathNode; out AWaitsFor: Int64): Boolean;
@@ -414,7 +232,7 @@ begin
   begin
     if LCall.TargetName <> '' then Exit(PathNameIs(LCall.TargetName, ['classes.tthread.synchronize']));
     if LUp.NodeType = V210_DOT then LUp:= LUp.Parent;
-    Result:= not LUp.IsNull and (LUp.NodeType = V210_CALL) and (FLife.Handover(ARoutine, LUp) = fhWait);
+    Result:= not LUp.IsNull and (LUp.NodeType = V210_CALL) and (FStarts.Life.Handover(ARoutine, LUp) = fhWait);
   end
   else if MatchText(LCall.Name, SENDS) then
   begin
@@ -423,7 +241,7 @@ begin
   end
   else if SameText(LCall.Name, NAME_WAITFOR) and (LUp.NodeType = V210_DOT) then
   begin
-    AWaitsFor:= ThreadAt(ARoutine, LUp.ChildByField(V210_F_LHS));
+    AWaitsFor:= FStarts.ThreadAt(ARoutine, LUp.ChildByField(V210_F_LHS));
     Result:= AWaitsFor <> 0;
   end;
 end;
@@ -455,9 +273,9 @@ begin
       LNeed.Routine:= ARoutine;
       LNeed.Node:= LNode;
       LNeed.Held:= LHeld;
-      LNeed.Way:= FWorkers[AStart].Shown;
-      for var I: Integer:= 1 to FCallers.Count - 1 do LNeed.Way:= LNeed.Way + STEP_SEP + FCallers[I].ShortName;
-      if FCallers.Count > 0 then LNeed.Way:= LNeed.Way + STEP_SEP + ARoutine.ShortName;
+      LNeed.Way:= FStarts.Workers[AStart].Shown;
+      for var I: Integer:= 1 to FCallers.Count - 1 do LNeed.Way:= LNeed.Way + WAY_SEP + FCallers[I].ShortName;
+      if FCallers.Count > 0 then LNeed.Way:= LNeed.Way + WAY_SEP + ARoutine.ShortName;
       FNeeds.Add(LNeed);
     end
     else
@@ -472,11 +290,6 @@ begin
 end;
 
 { ---------- the main thread ---------- }
-
-function TDeadlockRun.KnowsItsThread(ARoutine: TPathRoutine): Boolean;
-begin
-  Result:= ContainsText(CmpText(FPaths.SourceOf(ARoutine), FPaths.Body(ARoutine)), WORD_MAIN_THREAD);
-end;
 
 { The waits written in the routine of one step. }
 procedure TDeadlockRun.AddWaits(ASteps: TList<TStep>; AAt: Integer);
@@ -493,7 +306,7 @@ var
 
 begin
   var LStep: TStep:= ASteps[AAt];
-  var LLambda: TTSNode:= if LStep.From = NO_STEP then FMains[LStep.Start].Lambda else Default(TTSNode);
+  var LLambda: TTSNode:= if LStep.From = NO_STEP then FStarts.Mains[LStep.Start].Lambda else Default(TTSNode);
   for var LNode: TPathNode in FPaths.NodesOf(LStep.Routine) do
   begin
     if not IsSameLambda(LambdaAround(LNode.Node), LLambda) then Continue;
@@ -512,7 +325,7 @@ begin
       { H:= T.Handle }
       if (LHandle.NodeType = V210_IDENT) and not FScope.OnlyValue(LStep.Routine, FScope.Text(LStep.Routine, LHandle), LHandle) then Continue;
       if not (LForEver and NamesHandle) then Continue;
-      LWait.ThreadClass:= ThreadAt(LStep.Routine, LHandle.ChildByField(V210_F_LHS));
+      LWait.ThreadClass:= FStarts.ThreadAt(LStep.Routine, LHandle.ChildByField(V210_F_LHS));
       LWait.ThreadShown:= FScope.Text(LStep.Routine, LHandle.ChildByField(V210_F_LHS));
       if LWait.ThreadClass = 0 then Continue;
     end
@@ -526,11 +339,11 @@ begin
     LWait.Way:= '';
     while ASteps[LAt].From <> NO_STEP do
     begin
-      LWait.Way:= STEP_SEP + ASteps[LAt].Routine.ShortName + LWait.Way;
+      LWait.Way:= WAY_SEP + ASteps[LAt].Routine.ShortName + LWait.Way;
       LWait.Place:= FLocks.FromCaller(ASteps[ASteps[LAt].From].Routine, ASteps[LAt].Via, LWait.Place);
       LAt:= ASteps[LAt].From;
     end;
-    LWait.Way:= FMains[LStep.Start].Shown + LWait.Way;
+    LWait.Way:= FStarts.Mains[LStep.Start].Shown + LWait.Way;
     FWaits.Add(LWait);
   end;
 end;
@@ -551,12 +364,12 @@ begin
   try
     LStep:= Default(TStep);
     LStep.From:= NO_STEP;
-    for var I: Integer:= 0 to FMains.Count - 1 do
+    for var I: Integer:= 0 to FStarts.Mains.Count - 1 do
     begin
       LStep.Start:= I;
-      LStep.Routine:= FMains[I].Routine;
-      if not LNear.ContainsKey(LStep.Routine.Id) or KnowsItsThread(LStep.Routine) then Continue;
-      if FMains[I].Lambda.IsNull then LSeen.TryAdd(LStep.Routine.Id, True);
+      LStep.Routine:= FStarts.Mains[I].Routine;
+      if not LNear.ContainsKey(LStep.Routine.Id) or FStarts.KnowsItsThread(LStep.Routine) then Continue;
+      if FStarts.Mains[I].Lambda.IsNull then LSeen.TryAdd(LStep.Routine.Id, True);
       LSteps.Add(LStep);
     end;
     var LAt: Integer:= 0;
@@ -564,11 +377,11 @@ begin
     begin
       AddWaits(LSteps, LAt);
       var LFrom: TStep:= LSteps[LAt];
-      var LLambda: TTSNode:= if LFrom.From = NO_STEP then FMains[LFrom.Start].Lambda else Default(TTSNode);
+      var LLambda: TTSNode:= if LFrom.From = NO_STEP then FStarts.Mains[LFrom.Start].Lambda else Default(TTSNode);
       for var LNode: TPathNode in FPaths.NodesOf(LFrom.Routine) do
       begin
         if not IsSameLambda(LambdaAround(LNode.Node), LLambda) or not FPaths.Find(LFrom.Routine.Calls[LNode.Call].TargetId, LTarget) then Continue;
-        if not LNear.ContainsKey(LTarget.Id) or not LSeen.TryAdd(LTarget.Id, True) or KnowsItsThread(LTarget) then Continue;
+        if not LNear.ContainsKey(LTarget.Id) or not LSeen.TryAdd(LTarget.Id, True) or FStarts.KnowsItsThread(LTarget) then Continue;
         LStep.Routine:= LTarget;
         LStep.From:= LAt;
         LStep.Via:= LNode;
@@ -586,35 +399,32 @@ end;
 
 { ---------- both together ---------- }
 
-function TDeadlockRun.IsSameLock(const AWait: TWait; const AHeld: THeldLock; AStart: Integer): Boolean;
+function TDeadlockRun.SameLock(const AWait: TWait; const AHeld: THeldLock; AStart: Integer): TSameLock;
 begin
   var LMain: TLockPlace:= AWait.Place;
   var LWorker: TLockPlace:= AHeld.Place;
-  Result:= False;
+  Result:= slNo;
   if (AWait.ThreadClass <> 0) or (LMain.DeclId <> LWorker.DeclId) or (LMain.IsMonitor <> LWorker.IsMonitor) or
     AWait.IsShared and AHeld.IsShared then Exit;
-  if (LMain.OwnerId = 0) or (LMain.Root = lrGlobal) and (LWorker.Root = lrGlobal) and (LMain.Trail = LWorker.Trail) then Exit(True);
+  if (LMain.OwnerId = 0) or (LMain.Root = lrGlobal) and (LWorker.Root = lrGlobal) and (LMain.Trail = LWorker.Trail) then Exit(slVariable);
   { the worker's own object: every object of the class has a worker that locks its own field }
   var LIsOwn: Boolean:= (LWorker.Root = lrSelf) and LMain.Trail.EndsWith(LWorker.Trail);
-  var LObjects: Integer:= 0;
-  for var LClass: TPair<Int64, Integer> in FCreated do
-  begin
-    if FScope.DescendsFrom(LClass.Key, LMain.OwnerId) then Inc(LObjects, LClass.Value);
+  for var LClass: TPair<Int64, Integer> in FStarts.Created do
     if LIsOwn and FScope.DescendsFrom(LClass.Key, LWorker.FirstOwnerId) and
-      not FScope.DescendsFrom(LClass.Key, FWorkers[AStart].Routine.OwnerId) then LIsOwn:= False;
-  end;
-  Result:= LIsOwn or (LObjects = 1);
+      not FScope.DescendsFrom(LClass.Key, FStarts.Workers[AStart].Routine.OwnerId) then LIsOwn:= False;
+  if LIsOwn then Result:= slOwnObject
+  else if FStarts.CreationsOf(LMain.OwnerId) = 1 then Result:= slOneCreation;
 end;
 
 { The first place where a thread of a class needs the main thread. }
 function TDeadlockRun.EndNeeds(AClassId: Int64; out ANeed: TNeed): Boolean;
 begin
   Result:= False;
-  var LExecute: Int64:= ExecuteOf(AClassId);
+  var LExecute: Int64:= FStarts.ExecuteOf(AClassId);
   for var LNeed: TNeed in FNeeds do
   begin
     ANeed:= LNeed;
-    if (LNeed.WaitsFor = 0) and (FWorkers[LNeed.Start].Routine.Id = LExecute) and FWorkers[LNeed.Start].Lambda.IsNull then Exit(True);
+    if (LNeed.WaitsFor = 0) and (FStarts.Workers[LNeed.Start].Routine.Id = LExecute) and FStarts.Workers[LNeed.Start].Lambda.IsNull then Exit(True);
   end;
 end;
 
@@ -622,7 +432,7 @@ function TDeadlockRun.LockWaits(const ANeed: TNeed; const AHeld: THeldLock): TAr
 begin
   Result:= nil;
   for var LWait: TWait in FWaits do
-    if IsSameLock(LWait, AHeld, ANeed.Start) then Result:= Result + [LWait];
+    if SameLock(LWait, AHeld, ANeed.Start) <> slNo then Result:= Result + [LWait];
 end;
 
 { The places that need the main thread while a lock taken at one place is held. }
@@ -637,6 +447,67 @@ begin
     Result:= LPlaces.Count;
   finally
     LPlaces.Free;
+  end;
+end;
+
+procedure TDeadlockRun.AddItem(AKind: TDeadlockKind; const AAbout: string; AWhy: TSameLock; const ASides: TArray<TDeadlockSide>);
+begin
+  var LItem: TDeadlockItem:= Default(TDeadlockItem);
+  LItem.Kind:= AKind;
+  LItem.About:= AAbout;
+  LItem.Certainty:= if AWhy = slOneCreation then dcPossible else dcProved;
+  LItem.Reason:= SAME_LOCK_TEXTS[AWhy];
+  LItem.Sides:= ASides;
+  FItems.Add(LItem);
+end;
+
+{ What the main thread waits for at AWait. }
+function MainSide(const AWait: TWait; const AWaitsFor: string): TDeadlockSide;
+begin
+  Result:= Default(TDeadlockSide);
+  Result.Thread:= THREAD_MAIN;
+  Result.Way:= AWait.Way;
+  Result.WaitsFor:= AWaitsFor;
+  Result.WaitAt:= TCodePlace.OfCall(AWait.Routine, AWait.Node);
+end;
+
+{ A worker that needs the main thread, or the end of another thread. }
+function WorkerSide(const ANeed: TNeed; const AWaitsFor: string): TDeadlockSide;
+begin
+  Result:= Default(TDeadlockSide);
+  Result.Thread:= THREAD_WORKER;
+  Result.Way:= ANeed.Way;
+  Result.WaitsFor:= AWaitsFor;
+  Result.WaitAt:= TCodePlace.OfCall(ANeed.Routine, ANeed.Node);
+end;
+
+{ AEnd: the thread the worker waits for, when it needs the main thread only through that one. }
+procedure TDeadlockRun.AddLockItem(const ANeed: TNeed; const AHeld: THeldLock; const AWaits: TArray<TWait>; const AEnd: TNeed);
+begin
+  { the first place, unless only a later one is sure }
+  var LWait: TWait:= AWaits[0];
+  var LWhy: TSameLock:= SameLock(LWait, AHeld, ANeed.Start);
+  for var I: Integer:= 1 to High(AWaits) do
+    if LWhy = slOneCreation then
+    begin
+      var LOther: TSameLock:= SameLock(AWaits[I], AHeld, ANeed.Start);
+      if LOther = slOneCreation then Continue;
+      LWait:= AWaits[I];
+      LWhy:= LOther;
+    end;
+  var LIsDirect: Boolean:= ANeed.WaitsFor = 0;
+  var LWorker: TDeadlockSide:= WorkerSide(ANeed, if LIsDirect then Format(THE_MAIN_THREAD, [ANeed.Shown])
+    else Format(END_OF, [FScope.ClassName(ANeed.WaitsFor)]));
+  LWorker.Holds:= AHeld.Place.Shown;
+  LWorker.HeldAt:= TCodePlace.Make(AHeld.Path, AHeld.Line);
+  var LSides: TArray<TDeadlockSide>:= [MainSide(LWait, LWait.Place.Shown), LWorker];
+  if not LIsDirect then LSides:= LSides + [WorkerSide(AEnd, Format(THE_MAIN_THREAD, [AEnd.Shown]))];
+  AddItem(if LIsDirect then dkMainLock else dkWorkerWait, AHeld.Place.Shown, LWhy, LSides);
+  if LWhy = slOneCreation then
+  begin
+    var LItem: TDeadlockItem:= FItems.Last;
+    LItem.Reason:= Format(LItem.Reason, [FScope.ClassName(AHeld.Place.OwnerId)]);
+    FItems[FItems.Count - 1]:= LItem;
   end;
 end;
 
@@ -665,12 +536,9 @@ begin
     begin
       Result:= MatchText(ACall.Name, SENDS) or MatchText(ACall.Name, [NAME_SYNCHRONIZE, NAME_WAITFOR]);
     end, DEADLOCK_DEPTH);
-  LoadWorkers;
-  LoadLambdas;
-  for var I: Integer:= 0 to FWorkers.Count - 1 do
-    if FNear.ContainsKey(FWorkers[I].Routine.Id) then Follow(I, FWorkers[I].Routine, FWorkers[I].Lambda, nil);
+  for var I: Integer:= 0 to FStarts.Workers.Count - 1 do
+    if FNear.ContainsKey(FStarts.Workers[I].Routine.Id) then Follow(I, FStarts.Workers[I].Routine, FStarts.Workers[I].Lambda, nil);
   if FNeeds.Count = 0 then Exit;
-  LoadMains;
   FindWaits;
   FSeen.Clear;
   for var LNeed: TNeed in FNeeds do
@@ -688,16 +556,24 @@ begin
         var LNeeds: Integer:= NeedsUnder(LHeld);
         if LNeeds > 1 then LMessage:= LMessage + Format(MSG_MORE_NEEDS, [LNeeds]);
         Result:= Result + [Finding(RULE_MAIN_DEADLOCK, LFirst.Routine, LFirst.Node, LMessage + MSG_ADVICE)];
+        AddLockItem(LNeed, LHeld, LWaits, LNeed);
       end
       else if AWantWaitFor and EndNeeds(LNeed.WaitsFor, LEnd) then
+      begin
+        AddLockItem(LNeed, LHeld, LWaits, LEnd);
         Result:= Result + [Finding(RULE_WAITFOR_SYNCHRONIZE, LNeed.Routine, LNeed.Node, Format(MSG_WAITFOR, [LNeed.Way, LHeld.Place.Shown, LTaken,
           FScope.ClassName(LNeed.WaitsFor), LEnd.Shown, LEnd.At, PlaceText(LFirst.Routine.Path, LFirst.Routine.Calls[LFirst.Node.Call].Line), LFirst.Way]))];
+      end;
     end;
   var LRule: string:= if AWantMain then RULE_MAIN_DEADLOCK else RULE_WAITFOR_SYNCHRONIZE;
   for var LWait: TWait in FWaits do
     if (LWait.ThreadClass <> 0) and EndNeeds(LWait.ThreadClass, LEnd) then
+    begin
+      AddItem(dkMainEnd, LWait.ThreadShown, slNo, [MainSide(LWait, Format(END_OF, [LWait.ThreadShown])),
+        WorkerSide(LEnd, Format(THE_MAIN_THREAD, [LEnd.Shown]))]);
       Result:= Result + [Finding(LRule, LWait.Routine, LWait.Node,
         Format(MSG_THREAD, [LWait.Way, LWait.ThreadShown, LEnd.Shown, LEnd.At]) + MSG_ADVICE_THREAD)];
+    end;
   TArray.Sort<TLintFinding>(Result, TComparer<TLintFinding>.Construct(
     function(const ALeft, ARight: TLintFinding): Integer
     begin
@@ -709,9 +585,31 @@ end;
 
 function MainThreadDeadlocks(APaths: TCallPaths; AWantMain, AWantWaitFor: Boolean): TArray<TLintFinding>;
 begin
-  var LRun: TDeadlockRun:= TDeadlockRun.Create(APaths);
+  Result:= nil;
+  var LScope: TFlowScope:= TFlowScope.Create(APaths);
   try
-    Result:= LRun.Run(AWantMain, AWantWaitFor);
+    var LStarts: TThreadStarts:= TThreadStarts.Create(LScope);
+    try
+      var LRun: TDeadlockRun:= TDeadlockRun.Create(LStarts);
+      try
+        Result:= LRun.Run(AWantMain, AWantWaitFor);
+      finally
+        LRun.Free;
+      end;
+    finally
+      LStarts.Free;
+    end;
+  finally
+    LScope.Free;
+  end;
+end;
+
+function MainThreadDeadlockItems(AStarts: TThreadStarts): TArray<TDeadlockItem>;
+begin
+  var LRun: TDeadlockRun:= TDeadlockRun.Create(AStarts);
+  try
+    LRun.Run(True, True);  // dl:ok function-result-ignored -- the items are read, not the findings
+    Result:= LRun.Items.ToArray;
   finally
     LRun.Free;
   end;

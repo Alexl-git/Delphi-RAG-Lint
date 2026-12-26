@@ -1386,6 +1386,7 @@ begin
       Inc(i);
       Result.MinConfidence:= ParamStr(i);
     end
+    else if A = '--deadlocks' then Result.Deadlocks:= True // 2.9 DEADLOCK29: flow
     else if A = '--run-time' then Result.RunTimeLinks:= True // 2.8 FLOW28: call-path
     else if A = '--candidates' then Result.Candidates:= True // 2.8 query border-links: likely protocols
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
