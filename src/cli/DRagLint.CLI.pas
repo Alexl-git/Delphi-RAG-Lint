@@ -279,7 +279,7 @@ const
     (Name: 'DRAGLINT_TEST_HOVER_SLOW_MS';              Purpose: 'test hook: ms of cancellable artificial work in the slow section of a full LSP hover'),
     (Name: 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';       Purpose: 'test hook: delay per indexed file'),
     (Name: 'DRAGLINT_TEST_LINT_FILE_DELAY_MS';        Purpose: 'test hook: delay per linted file'),
-    (Name: 'DRAGLINT_TEST_LINT_SCAN_FAULT';           Purpose: 'test hook: lint-all --jobs: exit/<n>, start/<n>, cut/<n> or memory/<n> = scan process n ends early, cannot start, leaves half a result, takes memory without end'),
+    (Name: 'DRAGLINT_TEST_LINT_SCAN_FAULT';           Purpose: 'test hook: lint-all --jobs: exit/<n>, start/<n>, cut/<n>, memory/<n> or phase/<n> = scan process n ends early, cannot start, leaves half a result, takes memory without end, raises in a project-wide pass'),
     (Name: 'DRAGLINT_TEST_LINT_SCAN_MB';              Purpose: 'test hook: lint-all --jobs: memory limit per scan process in MB'),
     (Name: 'DRAGLINT_TEST_MAX_PIECE_CHARS';           Purpose: 'test hook: longest piece of text (characters) a document writer may emit at once'),
     (Name: 'DRAGLINT_TEST_METRIC_ALGO_BUMP';          Purpose: 'test hook: bumps the routine-metric marker hash version'),

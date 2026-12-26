@@ -17376,8 +17376,8 @@
       "summary": "lint-all --jobs 4 looks at the files in four processes; the report is the same byte for byte",
       "intro": "Read this when a lint-all of a large project takes too long and the PC has processor cores and memory to spare.",
       "help": {
-        "what": "`drag-lint lint-all --jobs <n>` shares the per-file part of a lint-all and the check of the doc comments among n processes. The first process collects what they found in the order of the files and then does the other project-wide rules itself. Findings, order, exit code and every report format are the same as with one process.",
-        "when": "Use it for a full run of a large project. The per-file part is about two thirds of such a run, so four processes make it about half as long; the project-wide rules still take their time.",
+        "what": "`drag-lint lint-all --jobs <n>` shares the per-file part of a lint-all, the two longest project-wide passes and the check of the doc comments among n processes. The first process collects what they found in the order of one process and does the other project-wide rules itself. Findings, order, exit code and every report format are the same as with one process.",
+        "when": "Use it for a full run of a large project. The per-file part is about two thirds of such a run, so four processes make it about half as long; what one process does at the end still takes its time.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --jobs 4 --timings\n```\n\nprints the same findings as without `--jobs`. The table on stderr also says how many processes ran and how much memory they had together at most.",
         "flags": "`--jobs <n>` is a number from 1 to 32; without it one process does everything. When the free memory does not hold n processes, fewer start and a WARNING says so. A process that cannot start, ends early or hands back half a result ends the run with exit code 2 and its name; no report is written then. `--fix` uses one process."
       },
@@ -17401,7 +17401,7 @@
         "date": "2026-12-26",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "0b1a8bcb4233836132d3b197f43d8db6bbad7c2b217a5c2c18dd8f684d6a334c"
+        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
       }
     },
     {

@@ -42,6 +42,10 @@ type
     /// <param name="AFindings">Where the scan collects; emptied after each file.</param>
     /// <param name="ALinter">Whose exception harvest is handed over.</param>
     procedure StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
+    /// <summary>After StartScan, before the first Next: does the project-wide passes no other process has taken.</summary>
+    /// <param name="ARun">Does the pass of that name and returns its findings.</param>
+    /// <remarks>They are long and in one piece, so they come before the files. When one raises, the parent does it itself.</remarks>
+    procedure DoPhases(const ARun: TFunc<string, TArray<TLintFinding>>);
     /// <summary>After the files: does doc-drift together with the other processes, part by part.</summary>
     /// <param name="AStore">The store of the run.</param>
     /// <param name="AOpts">The render options of the run.</param>
@@ -71,8 +75,20 @@ type
     /// <summary>For TakeOverDocs.</summary>
     Docs: TArray<TShardFile>;
     /// <summary>For TakeOverDocs.</summary>
-    DocsSaid: TArray<string>;
+    DocsSaid: TArray<TArray<string>>;
+    /// <summary>For TakeOverPhase: the names of the project-wide passes.</summary>
+    PhaseNames: TArray<string>;
+    /// <summary>For TakeOverPhase.</summary>
+    Phases: TArray<TShardFile>;
+    /// <summary>For TakeOverPhase.</summary>
+    PhasesSaid: TArray<TArray<string>>;
   end;
+
+const
+  /// <summary>The project-wide passes a scan process can do; the names are those of the phases of the run.</summary>
+  PHASE_PROJECT_RULES = 'project-rules';
+  /// <summary>As PHASE_PROJECT_RULES.</summary>
+  PHASE_TAINT = 'taint';
 
 /// <summary>The feed of a scan in this process: every file in order.</summary>
 /// <param name="ACount">How many files; 0 when other processes have scanned them.</param>
@@ -106,15 +122,22 @@ function LintJobsRefusal(const AArgs: TArgs): string;
 
 /// <summary>Scans the files in AJobs processes and takes over all they found, as if this process had scanned them in order.</summary>
 /// <param name="AJobs">What LintJobsFor answered.</param>
-/// <param name="AFilePaths">The files.</param>
-/// <param name="AMarkedRules">The rule ids named by review markers.</param>
+/// <param name="APlan">FilePaths; MarkedRules; Phases = the project-wide passes the run needs, of the PHASE_ names and in the order of the run.
+/// The rest is set here.</param>
 /// <param name="AFindings">Receives the findings, in the order of the files.</param>
 /// <param name="ALinter">Receives the exception harvest.</param>
 /// <param name="ATimer">Receives processor time, number of processes and memory.</param>
 /// <param name="AOnProgress">Called with the number of finished files and the last one.</param>
 /// <returns>The rest, or the error.</returns>
-function ScanInProcesses(AJobs: Integer; const AFilePaths, AMarkedRules: TArray<string>; const AFindings: TList<TLintFinding>;
+function ScanInProcesses(AJobs: Integer; const APlan: TScanPlan; const AFindings: TList<TLintFinding>;
   const ALinter: TLinter; const ATimer: ILintPhaseTimer; const AOnProgress: TProc<Integer, string>): TPooledScan;
+
+/// <summary>Takes over what a scan process found in a project-wide pass, as if this process had done it now.</summary>
+/// <param name="AScan">The result of ScanInProcesses; an empty one for a run with one process.</param>
+/// <param name="AName">A PHASE_ name.</param>
+/// <param name="AFindings">The findings, in the order of the pass.</param>
+/// <returns>False: no process has done it, the caller does.</returns>
+function TakeOverPhase(const AScan: TPooledScan; const AName: string; out AFindings: TArray<TLintFinding>): Boolean;
 
 /// <summary>Takes over what the processes found in doc-drift, as if this process had done it now.</summary>
 /// <param name="AScan">The result of ScanInProcesses, with DocsDone.</param>
@@ -132,12 +155,12 @@ uses
   Winapi.Windows,
   DRagLint.CLI.Support,
   DRagLint.Core.ControlChannel,
-  DRagLint.Core.Encoding,
+  DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-26 LINTSPEED29-B: the hook of the shared reader; the scan process sets it once, as the run does
   DRagLint.Core.LintBudget,
   DRagLint.Doc.Drift,
   DRagLint.Lint.DocRules,
   DRagLint.Lint.RuleGuard,
-  DRagLint.Lint.ScanPool,
+  DRagLint.Lint.ScanPool,  // dl:ok uses-global-census@04ab -- REVIEWED 2026-12-26 LINTSPEED29-B: the parts and the environment variable of the pool; each has one place, the unit that runs it
   DRagLint.Lint.SchemaRules,
   DRagLint.Lint.SharedScope,
   DRagLint.V220.TypedFacts;
@@ -147,6 +170,8 @@ const
   { Memory of one scan process: what is planned for it, and what all together may use at most per process. }
   PLAN_MB         = 1024;
   LIMIT_MB        = 2048;
+  { doc-drift remembers what it reads from the index. A scan process forgets it when that much has been added. }
+  DOC_MEMO_MB     = 384;
   { what stays free for this process and the rest of the computer }
   RESERVE_MB      = 2048;
   TEST_LIMIT_ENV  = 'DRAGLINT_TEST_LINT_SCAN_MB'; { test seam: LIMIT_MB }
@@ -185,12 +210,13 @@ type
     FCands   : Integer;
     FDocDecls: Integer; { as TShardTotals.DocDecls }
     FDocCpu  : Double;
-    FJudged  : Boolean; { the scan of the files is over and left nothing that is not handed over }
+    FPhaseCpu: Double;
+    FSaidFrom: Int64;
     procedure Open;
     function Closed(AIndex: Integer; const AFindings: TArray<TLintFinding>): TShardFile;
-    procedure JudgeScan;
     procedure CloseFile;
     procedure PlantedFault;
+    function PhaseFindings(const AName: string; const ARun: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
   public
     constructor Create(const AFolder: string; ANumber: Integer);
     destructor Destroy; override;
@@ -198,6 +224,7 @@ type
     function FilePaths: TArray<string>;
     function MarkedRules: TArray<string>;
     procedure StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
+    procedure DoPhases(const ARun: TFunc<string, TArray<TLintFinding>>);
     procedure ScanDocs(const AStore: ISymbolStore; const AOpts: TDocFactsRenderOptions);
     procedure Finish(const ASlots: TArray<TShardSlot>; AAppendTicks: Int64; AAnyRule: Boolean);
   end;
@@ -230,10 +257,20 @@ begin
       if ASilent then Exit;
       var Pct: Integer:= (ADone * AScanPct) div Max(1, ATotal);
       if (Pct = LastPct) and (ADone <> 1) and (ADone <> ATotal) then Exit;
-      Writeln(ErrOutput, Format('lint-all: [%d/%d] %d%% %s', [ADone, ATotal, Pct, ExtractFileName(APath)]));
+      Writeln(ErrOutput, Format('lint-all: [%d/%d] %d%% %s', [ADone, ATotal, Pct, ExtractFileName(APath)]));  // dl:ok writeln-in-source@098b -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
       Flush(ErrOutput);
       LastPct:= Pct;
     end;
+end;
+
+{ The memory of this process in bytes: now, and the most it has had. 0 when Windows does not say. }
+function MemoryOfThisProcess(out APeak: Int64): Int64;
+begin
+  var Counters: TProcessMemoryCounters:= Default(TProcessMemoryCounters);
+  Counters.cb:= SizeOf(Counters);
+  if not GetProcessMemoryInfo(GetCurrentProcess, @Counters, SizeOf(Counters)) then Counters:= Default(TProcessMemoryCounters);
+  APeak := Counters.PeakPagefileUsage;
+  Result:= Counters.PagefileUsage;
 end;
 
 { TLintWorker }
@@ -299,7 +336,7 @@ begin
       Source.Reason:= AReason;
       FUnread:= FUnread + [Source];
     end;
-  FWriter:= TShardWriter.Create(ShardResultPath(FFolder, FNumber), SaidSoFar);
+  FWriter:= TShardWriter.Create(ShardResultPath(FFolder, FNumber));
 end;
 
 procedure TLintWorker.PlantedFault;
@@ -319,6 +356,8 @@ end;
 procedure TLintWorker.Open;
 begin
   FSkips:= Length(RuleSkips);
+  ResetUndecidedSites;
+  FSaidFrom:= SaidSoFar;
   FSites:= Length(FLinter.ExcSites);
   FCands:= Length(FLinter.ExcCandidates);
 end;
@@ -333,15 +372,41 @@ begin
   Result.Unread       := FUnread;
   Result.ExcSites     := Copy(FLinter.ExcSites, FSites, MaxInt);
   Result.ExcCandidates:= Copy(FLinter.ExcCandidates, FCands, MaxInt);
+  Result.Withheld     := UndecidedSites;
+  Result.OtherIndexes := OtherIndexUses;
+  Result.SaidFrom     := FSaidFrom;
   Result.SaidUpTo     := SaidSoFar;
   FUnread:= nil;
 end;
 
-{ These lists belong to the project-wide rules. A per-file check that begins to use them must be carried over too. }
-procedure TLintWorker.JudgeScan;
+function TLintWorker.PhaseFindings(const AName: string; const ARun: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
 begin
-  if not FJudged and ((UndecidedSites <> nil) or (OtherIndexNotes <> nil)) then raise EScanShard.Create('a per-file check left notes that --jobs does not carry over');
-  FJudged:= True;
+  if ScanFaultAsked('phase', FNumber) then raise EScanShard.Create('a test asked for it');
+  Result:= ARun(AName);
+end;
+
+procedure TLintWorker.DoPhases(const ARun: TFunc<string, TArray<TLintFinding>>);
+begin
+  var Cpu: Double:= CpuSecondsNow;
+  var Phase: Integer:= FBoard.TakePhase(Length(FPlan.Phases));
+  while Phase >= 0 do
+  begin
+    var Found: TArray<TLintFinding>:= nil;
+    var Undone: Boolean:= False;
+    Open;
+    try
+      Found:= PhaseFindings(FPlan.Phases[Phase], ARun);
+    except
+      on Exception do Undone:= True; { the parent does it itself, and there the rule guard names the error }
+    end;
+    var Item: TShardFile:= Closed(Phase, Found);
+    Item.Undone:= Undone;
+    FWriter.AddPhase(Item);
+    FBoard.PhaseDone(Phase);
+    PlantedFault;
+    Phase:= FBoard.TakePhase(Length(FPlan.Phases));
+  end;
+  FPhaseCpu:= CpuSecondsNow - Cpu;
 end;
 
 { Hands over the file in hand with all it left behind. }
@@ -367,7 +432,6 @@ end;
 
 procedure TLintWorker.ScanDocs(const AStore: ISymbolStore; const AOpts: TDocFactsRenderOptions);
 begin
-  JudgeScan;
   var Count: Integer;
   if not FBoard.DocsLeft(Count) then
   begin
@@ -375,11 +439,13 @@ begin
     Exit;
   end;
   var Cpu: Double:= CpuSecondsNow;
+  var Peak: Int64;
   TDocDrift.BeginRunMemo;
+  var Floor: Int64:= MemoryOfThisProcess(Peak);
   try
     try
-      var Decls: TArray<TSymbol>:= DocumentedPublicDecls(AStore);
       Open;
+      var Decls: TArray<TSymbol>:= DocumentedPublicDecls(AStore);
       var Part: Integer:= FBoard.TakeDoc(Length(Decls));
       while Part >= 0 do
       begin
@@ -388,11 +454,15 @@ begin
         Item.StaleFiles:= Found.StaleFiles;
         Item.StaleDecls:= Found.StaleDecls;
         FWriter.AddDoc(Item);
+        if MemoryOfThisProcess(Peak) - Floor > DOC_MEMO_MB * BYTES_PER_MB then
+        begin
+          TDocDrift.BeginRunMemo; { a new one: what is asked again is read again }
+          Floor:= MemoryOfThisProcess(Peak);
+        end;
         Open;
         Part:= FBoard.TakeDoc(Length(Decls));
       end;
-      { with such notes the parent does it all: they are not carried over }
-      if (UndecidedSites = nil) and (OtherIndexNotes = nil) then FDocDecls:= Length(Decls);
+      FDocDecls:= Length(Decls);
     except
       on Exception do FDocDecls:= -1; { the parent does doc-drift itself, and there the rule guard names the error }
     end;
@@ -404,7 +474,6 @@ end;
 
 procedure TLintWorker.Finish(const ASlots: TArray<TShardSlot>; AAppendTicks: Int64; AAnyRule: Boolean);
 begin
-  JudgeScan;
   if ScanFaultAsked('cut', FNumber) then
   begin
     FreeAndNil(FWriter);
@@ -413,6 +482,7 @@ begin
   var Totals: TShardTotals:= Default(TShardTotals);
   Totals.DocDecls   := FDocDecls;
   Totals.DocSeconds := FDocCpu;
+  Totals.PhaseSeconds:= FPhaseCpu;
   Totals.CpuSeconds := CpuSecondsNow;
   Totals.AnyRule    := AAnyRule;
   Totals.Slots      := ASlots;
@@ -518,12 +588,14 @@ begin
   end;
 end;
 
-{ The most memory this process has had, in bytes. }
-function PeakOfThisProcess: Int64;
+{ What a piece of work left behind beside its findings, as if it had been done now. ASaid = its lines on stderr. }
+procedure TakeOverNotes(const AItem: TShardFile; const ASaid: TArray<string>);
 begin
-  var Counters: TProcessMemoryCounters:= Default(TProcessMemoryCounters);
-  Counters.cb:= SizeOf(Counters);
-  Result:= if GetProcessMemoryInfo(GetCurrentProcess, @Counters, SizeOf(Counters)) then Counters.PeakPagefileUsage else 0;
+  for var Line: string in ASaid do Writeln(ErrOutput, Line);  // dl:ok writeln-in-source@7b40 -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
+  for var Skip: TRuleSkip in AItem.RuleSkips do AddRuleSkip(Skip);
+  for var Source: TUnreadSource in AItem.Unread do TSourceFile.Report(Source.Path, Source.Reason);
+  for var Site: TUndecidedSite in AItem.Withheld do NoteUndecidedSite(Site.FilePath, Site.Line, Site.Rule, Site.Project);
+  for var Use: TOtherIndexUse in AItem.OtherIndexes do AddOtherIndexUse(Use);
 end;
 
 { Takes over what the processes brought back; the lists of notes get it in the order of the files. }
@@ -534,13 +606,15 @@ begin
   Result.DocsDone := AOutcome.DocsDone;
   Result.Docs     := AOutcome.Docs;
   Result.DocsSaid := AOutcome.DocsSaid;
+  Result.Phases    := AOutcome.Phases;
+  Result.PhasesSaid:= AOutcome.PhasesSaid;
   var DocSeconds: Double:= 0;
-  for var Line: string in AOutcome.Said do Writeln(ErrOutput, Line);
-  for var Item: TShardFile in AOutcome.Files do
+  var PhaseSeconds: Double:= 0;
+  for var I: Integer:= 0 to High(AOutcome.Files) do
   begin
+    var Item: TShardFile:= AOutcome.Files[I];
     AFindings.AddRange(Item.Findings);
-    for var Skip: TRuleSkip in Item.RuleSkips do AddRuleSkip(Skip);
-    for var Source: TUnreadSource in Item.Unread do TSourceFile.Report(Source.Path, Source.Reason);
+    TakeOverNotes(Item, AOutcome.Said[I]);
     ALinter.AddHarvest(Item.ExcSites, Item.ExcCandidates);
   end;
   for var Totals: TShardTotals in AOutcome.Totals do
@@ -554,22 +628,33 @@ begin
     AddRuleBudgetTally(Totals.Budget);
     ATimer.AddProcessorTime(Totals.CpuSeconds);
     DocSeconds:= DocSeconds + Totals.DocSeconds;
+    PhaseSeconds:= PhaseSeconds + Totals.PhaseSeconds;
   end;
+  if Result.Phases <> nil then ATimer.AddFact('project-rules and taint, done in the scan processes, cpu s', 'scan_project_wide_cpu_seconds', Round(PhaseSeconds));
   if Result.DocsDone then ATimer.AddFact('doc-drift, done in the scan processes, cpu s', 'scan_doc_drift_cpu_seconds', Round(DocSeconds));
+end;
+
+function TakeOverPhase(const AScan: TPooledScan; const AName: string; out AFindings: TArray<TLintFinding>): Boolean;
+begin
+  AFindings:= nil;
+  var At: Integer:= IndexText(AName, AScan.PhaseNames);
+  Result:= (At >= 0) and not AScan.Phases[At].Undone; { all of them are there: a stopped run does not come here }
+  if not Result then Exit;
+  TakeOverNotes(AScan.Phases[At], AScan.PhasesSaid[At]);
+  AFindings:= AScan.Phases[At].Findings;
 end;
 
 function TakeOverDocs(const AScan: TPooledScan): TArray<TLintFinding>;
 begin
-  for var Line: string in AScan.DocsSaid do Writeln(ErrOutput, Line);
   var Found: TList<TLintFinding>:= TList<TLintFinding>.Create;
   try
     var Decls: Integer:= 0;
     var Files: TArray<string>:= nil;
-    for var Part: TShardFile in AScan.Docs do
+    for var I: Integer:= 0 to High(AScan.Docs) do
     begin
+      var Part: TShardFile:= AScan.Docs[I];
       Found.AddRange(Part.Findings);
-      for var Skip: TRuleSkip in Part.RuleSkips do AddRuleSkip(Skip);
-      for var Source: TUnreadSource in Part.Unread do TSourceFile.Report(Source.Path, Source.Reason);
+      TakeOverNotes(Part, AScan.DocsSaid[I]);
       Inc(Decls, Part.StaleDecls);
       for var Name: string in Part.StaleFiles do
         if not MatchText(Name, Files) then Files:= Files + [Name];
@@ -581,7 +666,7 @@ begin
   end;
 end;
 
-function ScanInProcesses(AJobs: Integer; const AFilePaths, AMarkedRules: TArray<string>; const AFindings: TList<TLintFinding>;
+function ScanInProcesses(AJobs: Integer; const APlan: TScanPlan; const AFindings: TList<TLintFinding>;
   const ALinter: TLinter; const ATimer: ILintPhaseTimer; const AOnProgress: TProc<Integer, string>): TPooledScan;
 begin
   Result:= Default(TPooledScan);
@@ -589,9 +674,8 @@ begin
   Setup.Jobs            := AJobs;
   Setup.Exe             := ParamStr(0);
   Setup.Arguments       := WorkerArguments;
-  Setup.Plan.FilePaths  := AFilePaths;
-  Setup.Plan.Order      := LongestFirst(AFilePaths);
-  Setup.Plan.MarkedRules:= AMarkedRules;
+  Setup.Plan            := APlan;
+  Setup.Plan.Order      := LongestFirst(APlan.FilePaths);
   Setup.MemoryLimit     := AJobs * LimitPerProcessMB * BYTES_PER_MB;
   Setup.OnProgress      := AOnProgress;
   Setup.StopAsked       := function: Boolean begin Result:= BatchStandDownTaken; end;
@@ -607,8 +691,11 @@ begin
         Exit;
       end;
       Result:= TakeOver(Outcome, AFindings, ALinter, ATimer);
+      Result.PhaseNames:= APlan.Phases;
       ATimer.AddFact('scan processes', 'scan_processes', AJobs);
-      ATimer.AddFact('scan: peak memory of all processes together, MB', 'scan_peak_mb', (Outcome.PeakBytes + PeakOfThisProcess) div BYTES_PER_MB);
+      var Peak: Int64;
+      MemoryOfThisProcess(Peak);
+      ATimer.AddFact('scan: peak memory of all processes together, MB', 'scan_peak_mb', (Outcome.PeakBytes + Peak) div BYTES_PER_MB);
       ATimer.AddFact('scan: limit for the scan processes together, MB', 'scan_limit_mb', Setup.MemoryLimit div BYTES_PER_MB);
     finally
       TDirectory.Delete(Setup.Folder, True);

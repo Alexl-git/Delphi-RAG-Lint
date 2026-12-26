@@ -15,6 +15,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Lint.Linter,
   DRagLint.Lint.RuleGuard,
+  DRagLint.Lint.SharedScope,
   DRagLint.V220.TypedFacts;
 
 type
@@ -27,6 +28,8 @@ type
     FilePaths: TArray<string>;
     /// <summary>Indexes into FilePaths in the order they are handed out.</summary>
     Order: TArray<Integer>;
+    /// <summary>Names of the project-wide passes the processes do too, in the order of the report.</summary>
+    Phases: TArray<string>;
     /// <summary>The rule ids named by review markers; the parent has looked for them once.</summary>
     MarkedRules: TArray<string>;
     /// <summary>The name of the shared counters.</summary>
@@ -41,9 +44,9 @@ type
     Reason: string;
   end;
 
-  /// <summary>One scanned file, or one part of doc-drift.</summary>
+  /// <summary>One scanned file, one part of doc-drift, or one project-wide pass.</summary>
   TShardFile = record
-    /// <summary>Its index in the plan's FilePaths; the number of the part.</summary>
+    /// <summary>Its index in the plan's FilePaths or Phases; the number of the part.</summary>
     Index: Integer;
     /// <summary>The findings, in the order of the checks.</summary>
     Findings: TArray<TLintFinding>;
@@ -59,7 +62,15 @@ type
     StaleFiles: TArray<string>;
     /// <summary>doc-drift: declarations that were not graded because of them.</summary>
     StaleDecls: Integer;
-    /// <summary>Where the process's stderr stood when the file was done.</summary>
+    /// <summary>Checks that gave no answer because the index of another project could not be asked.</summary>
+    Withheld: TArray<TUndecidedSite>;
+    /// <summary>What was asked of the indexes of other projects.</summary>
+    OtherIndexes: TArray<TOtherIndexUse>;
+    /// <summary>A project-wide pass that raised: nothing of this record counts, the parent does the pass itself.</summary>
+    Undone: Boolean;
+    /// <summary>Where the process's stderr stood when the work on it began.</summary>
+    SaidFrom: Int64;
+    /// <summary>Where it stood when the file was done.</summary>
     SaidUpTo: Int64;
   end;
 
@@ -79,6 +90,10 @@ type
     Files: Integer;
     /// <summary>Parts of doc-drift; must equal the number of part rows.</summary>
     Docs: Integer;
+    /// <summary>Project-wide passes; must equal the number of their rows.</summary>
+    Phases: Integer;
+    /// <summary>Processor seconds of them in this process.</summary>
+    PhaseSeconds: Double;
     /// <summary>How many declarations doc-drift has in all processes together; -1 = the parent must do doc-drift itself.</summary>
     DocDecls: Integer;
     /// <summary>Processor seconds of doc-drift in this process.</summary>
@@ -103,8 +118,8 @@ type
 
   /// <summary>Everything one process handed back.</summary>
   TShardResult = record
-    /// <summary>Where its stderr stood when the scan began; what is before that the parent has said itself.</summary>
-    SaidFrom: Int64;
+    /// <summary>The project-wide passes it did, before the files.</summary>
+    Phases: TArray<TShardFile>;
     /// <summary>In the order it scanned them.</summary>
     Files: TArray<TShardFile>;
     /// <summary>Its parts of doc-drift, in the order it did them, after the files.</summary>
@@ -120,15 +135,19 @@ type
     FStream: TBufferedFileStream;
     FFiles : Integer;
     FDocs  : Integer;
+    FPhases: Integer;
     procedure PutRow(AKind: Integer; const AFile: TShardFile);
   public
     /// <summary>Creates the result file.</summary>
     /// <param name="APath">The file; replaced.</param>
-    /// <param name="ASaidFrom">Where stderr stands now.</param>
     /// <remarks>An EFCreateError comes out when the file cannot be created.</remarks>
-    constructor Create(const APath: string; ASaidFrom: Int64);
+    constructor Create(const APath: string);
     /// <summary>Closes the file.</summary>
     destructor Destroy; override;
+    /// <summary>Appends one project-wide pass.</summary>
+    /// <param name="APhase">The pass with all it left behind.</param>
+    /// <remarks>Before the first Add.</remarks>
+    procedure AddPhase(const APhase: TShardFile);
     /// <summary>Appends one scanned file.</summary>
     /// <param name="AFile">The file with all it left behind.</param>
     procedure Add(const AFile: TShardFile);
@@ -137,7 +156,7 @@ type
     /// <remarks>After the last Add.</remarks>
     procedure AddDoc(const APart: TShardFile);
     /// <summary>Appends the totals and the end mark and closes the file.</summary>
-    /// <param name="ATotals">The totals; Files and Docs are set here.</param>
+    /// <param name="ATotals">The totals; Files, Docs and Phases are set here.</param>
     procedure Finish(const ATotals: TShardTotals);
   end;
 
@@ -178,6 +197,7 @@ const
   ROW_FILE    = 1;
   ROW_TOTALS  = 2;
   ROW_DOC     = 3;
+  ROW_PHASE   = 4;
   BUFFER_SIZE = 256 * 1024;
 
 type
@@ -345,18 +365,23 @@ end;
 
 { TShardWriter }
 
-constructor TShardWriter.Create(const APath: string; ASaidFrom: Int64);
+constructor TShardWriter.Create(const APath: string);
 begin
   inherited Create;
   FStream:= TBufferedFileStream.Create(APath, fmCreate, BUFFER_SIZE);
   FStream.PutInt(SHARD_MARK);
-  FStream.PutInt64(ASaidFrom);
 end;
 
 destructor TShardWriter.Destroy;
 begin
   FStream.Free;
   inherited Destroy;
+end;
+
+procedure TShardWriter.AddPhase(const APhase: TShardFile);
+begin
+  PutRow(ROW_PHASE, APhase);
+  Inc(FPhases);
 end;
 
 procedure TShardWriter.Add(const AFile: TShardFile);
@@ -411,6 +436,25 @@ begin
   end;
   PutTexts(FStream, AFile.StaleFiles);
   FStream.PutInt(AFile.StaleDecls);
+  FStream.PutInt(Length(AFile.Withheld));
+  for var Site: TUndecidedSite in AFile.Withheld do
+  begin
+    FStream.PutText(Site.FilePath);
+    FStream.PutInt(Site.Line);
+    FStream.PutText(Site.Rule);
+    FStream.PutText(Site.Project);
+  end;
+  FStream.PutInt(Length(AFile.OtherIndexes));
+  for var Use: TOtherIndexUse in AFile.OtherIndexes do
+  begin
+    FStream.PutText(Use.Name);
+    FStream.PutText(Use.Db);
+    FStream.PutBool(Use.Opened);
+    FStream.PutBool(Use.Asked);
+    FStream.PutInt(Use.UsedThere);
+  end;
+  FStream.PutBool(AFile.Undone);
+  FStream.PutInt64(AFile.SaidFrom);
   FStream.PutInt64(AFile.SaidUpTo);
 end;
 
@@ -419,6 +463,8 @@ begin
   FStream.PutInt(ROW_TOTALS);
   FStream.PutInt(FFiles);
   FStream.PutInt(FDocs);
+  FStream.PutInt(FPhases);
+  FStream.WriteBuffer(ATotals.PhaseSeconds, SizeOf(ATotals.PhaseSeconds));
   FStream.PutInt(ATotals.DocDecls);
   FStream.WriteBuffer(ATotals.DocSeconds, SizeOf(ATotals.DocSeconds));
   FStream.WriteBuffer(ATotals.CpuSeconds, SizeOf(ATotals.CpuSeconds));
@@ -485,6 +531,25 @@ begin
   end;
   Result.StaleFiles:= GetTexts(AStream);
   Result.StaleDecls:= AStream.GetInt;
+  SetLength(Result.Withheld, AStream.GetCount);
+  for var I: Integer:= 0 to High(Result.Withheld) do
+  begin
+    Result.Withheld[I].FilePath:= AStream.GetText;
+    Result.Withheld[I].Line    := AStream.GetInt;
+    Result.Withheld[I].Rule    := AStream.GetText;
+    Result.Withheld[I].Project := AStream.GetText;
+  end;
+  SetLength(Result.OtherIndexes, AStream.GetCount);
+  for var I: Integer:= 0 to High(Result.OtherIndexes) do
+  begin
+    Result.OtherIndexes[I].Name     := AStream.GetText;
+    Result.OtherIndexes[I].Db       := AStream.GetText;
+    Result.OtherIndexes[I].Opened   := AStream.GetBool;
+    Result.OtherIndexes[I].Asked    := AStream.GetBool;
+    Result.OtherIndexes[I].UsedThere:= AStream.GetInt;
+  end;
+  Result.Undone    := AStream.GetBool;
+  Result.SaidFrom  := AStream.GetInt64;
   Result.SaidUpTo  := AStream.GetInt64;
 end;
 
@@ -493,6 +558,8 @@ begin
   Result:= Default(TShardTotals);
   Result.Files   := AStream.GetInt;
   Result.Docs    := AStream.GetInt;
+  Result.Phases  := AStream.GetInt;
+  AStream.ReadBuffer(Result.PhaseSeconds, SizeOf(Result.PhaseSeconds));
   Result.DocDecls:= AStream.GetInt;
   AStream.ReadBuffer(Result.DocSeconds, SizeOf(Result.DocSeconds));
   AStream.ReadBuffer(Result.CpuSeconds, SizeOf(Result.CpuSeconds));
@@ -537,10 +604,16 @@ begin
   var Got: TShardResult:= Default(TShardResult);
   ReadWhole(APath, SHARD_MARK, procedure(AStream: TStream)
     begin
-      Got.SaidFrom:= AStream.GetInt64;
       var Rows: TList<TShardFile>:= TList<TShardFile>.Create;
       try
         var Kind: Integer:= AStream.GetInt;
+        while Kind = ROW_PHASE do
+        begin
+          Rows.Add(GetFile(AStream));
+          Kind:= AStream.GetInt;
+        end;
+        Got.Phases:= Rows.ToArray;
+        Rows.Clear;
         while Kind = ROW_FILE do
         begin
           Rows.Add(GetFile(AStream));
@@ -559,7 +632,8 @@ begin
       finally
         Rows.Free;
       end;
-      if (AStream.GetInt <> END_MARK) or (Got.Totals.Files <> Length(Got.Files)) or (Got.Totals.Docs <> Length(Got.Docs)) then raise EScanShard.CreateFmt('%s: no end mark', [APath]);
+      if (AStream.GetInt <> END_MARK) or (Got.Totals.Files <> Length(Got.Files)) or (Got.Totals.Docs <> Length(Got.Docs))
+        or (Got.Totals.Phases <> Length(Got.Phases)) then raise EScanShard.CreateFmt('%s: no end mark', [APath]);
     end);
   Result:= Got;
 end;
@@ -572,6 +646,7 @@ begin
     PutTexts(Stream, APlan.FilePaths);
     Stream.PutInt(Length(APlan.Order));
     for var Index: Integer in APlan.Order do Stream.PutInt(Index);
+    PutTexts(Stream, APlan.Phases);
     PutTexts(Stream, APlan.MarkedRules);
     Stream.PutText(APlan.BoardName);
     Stream.PutInt(PLAN_MARK);
@@ -588,6 +663,7 @@ begin
       Got.FilePaths:= GetTexts(AStream);
       SetLength(Got.Order, AStream.GetCount);
       for var I: Integer:= 0 to High(Got.Order) do Got.Order[I]:= AStream.GetInt;
+      Got.Phases     := GetTexts(AStream);
       Got.MarkedRules:= GetTexts(AStream);
       Got.BoardName  := AStream.GetText;
       if AStream.GetInt <> PLAN_MARK then raise EScanShard.CreateFmt('%s: no end mark', [APath]);

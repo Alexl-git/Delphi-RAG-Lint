@@ -233,6 +233,8 @@ type
   TUndecidedSite = record
     /// <summary>The unit path as the own store records it.</summary>
     FilePath: string;
+    /// <summary>The line of the finding that was withheld.</summary>
+    Line: Integer;
     /// <summary>The rule id that would have fired.</summary>
     Rule: string;
     /// <summary>The listing project whose index could not be asked.</summary>
@@ -462,6 +464,13 @@ type
 /// </remarks>
 function OtherIndexUses: TArray<TOtherIndexUse>;
 
+/// <summary>Adds what a scan process of lint-all --jobs did with the index of one other project.</summary>
+/// <param name="AUse">A record of its OtherIndexUses.</param>
+/// <remarks>
+/// Thread-safe. Afterwards the lists are as if this process had asked that index itself.
+/// </remarks>
+procedure AddOtherIndexUse(const AUse: TOtherIndexUse);
+
 /// <summary>Judges every unit with the index of its own project only (`lint-all --shared-db none`): no index of another
 /// project is asked and none that is missing withholds a check.</summary>
 /// <param name="AAlone">True to judge alone; False = the default.</param>
@@ -665,6 +674,7 @@ var
   Site: TUndecidedSite;
 begin
   Site.FilePath:= AFile;
+  Site.Line    := ALine;
   Site.Rule    := ARule;
   Site.Project := AProject;
   TMonitor.Enter(GUndecided);
@@ -769,6 +779,23 @@ begin
       Use.UsedThere:= Entry.UsedThere;
       Result:= Result + [Use];
     end;
+  finally
+    TMonitor.Exit(GOtherIndex);
+  end;
+end;
+
+procedure AddOtherIndexUse(const AUse: TOtherIndexUse);
+var
+  Entry: TOtherIndex;
+begin
+  TMonitor.Enter(GOtherIndex);
+  try
+    if not GOtherIndex.TryGetValue(AUse.Name, Entry) then Entry:= Default(TOtherIndex);
+    if AUse.Db <> '' then Entry.Db:= AUse.Db;
+    Entry.Opened:= AUse.Opened;
+    Entry.Asked := Entry.Asked or AUse.Asked;
+    Inc(Entry.UsedThere, AUse.UsedThere);
+    GOtherIndex.AddOrSetValue(AUse.Name, Entry);
   finally
     TMonitor.Exit(GOtherIndex);
   end;
