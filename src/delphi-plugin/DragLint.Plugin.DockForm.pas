@@ -181,6 +181,7 @@ uses
   , DragLint.Plugin.HelpIndex   { DLHelpIdForDockTab }
   , DragLint.Plugin.Help        { DLOpenHelp / DLSharedHelpIndex }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.TreeSelection
   ;
 
 {$R *.dfm}
@@ -370,7 +371,7 @@ begin
   FTabUnifiedSearch:= AddTab('Search (no grep)');
   FTabUsages       := AddTab('Find Usages'    );
   FTabLintOptions  := AddTab('Lint Options'   );
-  FTabUsesDeps     := AddTab('Uses & Deps'    );
+  FTabUsesDeps     := AddTab('Uses && Deps'   ); { a single & is an accelerator mark: the tab read "Uses _Deps" }
   { v0.46: the Graph tab was removed -- the graph is now its own dockable tool
     window (View > Tool Windows > drag-lint Graph), so the in-dock launcher tab
     was just stale clutter. }
@@ -385,6 +386,7 @@ begin
   FButterflyTree.ReadOnly      := True;
   FButterflyTree.ShowLines     := True;
   FButterflyTree.HideSelection := False;
+  ShowSelectionInThemeColors(FButterflyTree);
   FButterflyTree.OnDblClick    := ButterflyTreeDblClick;
   FButterflyTree.RightClickSelect:= True; { 1.69 SHOW-GRAPH: the node menu acts on the node under the mouse }
   BuildShowGraphControls;

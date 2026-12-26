@@ -37,6 +37,8 @@ const
 
   /// <summary>What the server's "no project is known" text tells the reader to do: VS Code commands.</summary>
   LSP_PICK_PROJECT_VSCODE = 'Pick one with dragLint.selectProject (draglint.setContext outside VS Code) or name it in a .dlcontext.json.';
+  /// <summary>What the server's "no platform is known" text tells the reader to do: VS Code commands.</summary>
+  LSP_PICK_PLATFORM_VSCODE = 'Pick one with dragLint.selectPlatform (draglint.setContext outside VS Code) or name it in a .dlcontext.json.';
   /// <summary>The same advice for RAD Studio (LspPaneText).</summary>
   LSP_PICK_PROJECT_IDE = 'Open the project that holds the file, or name it in a .dlcontext.json.';
   /// <summary>Part of the invalid-target-compiler warning. That text names the opened file, so a repeat is known by this part.</summary>
@@ -72,7 +74,8 @@ type
 
 /// <summary>The text for the IDE Messages pane: VS Code advice replaced by what to do in RAD Studio.</summary>
 /// <param name="pText">The server's text.</param>
-/// <returns>pText with LSP_PICK_PROJECT_VSCODE replaced by LSP_PICK_PROJECT_IDE; any other text unchanged.</returns>
+/// <returns>pText with LSP_PICK_PROJECT_VSCODE and LSP_PICK_PLATFORM_VSCODE replaced by LSP_PICK_PROJECT_IDE; any other text
+/// unchanged. Also used for the hover popup and its clipboard copy.</returns>
 function LspPaneText(const pText: string): string;
 
 implementation
@@ -88,7 +91,8 @@ const
 
 function LspPaneText(const pText: string): string;
 begin
-  Result:= pText.Replace(LSP_PICK_PROJECT_VSCODE, LSP_PICK_PROJECT_IDE);
+  Result:= pText.Replace(LSP_PICK_PROJECT_VSCODE, LSP_PICK_PROJECT_IDE, [rfReplaceAll])
+    .Replace(LSP_PICK_PLATFORM_VSCODE, LSP_PICK_PROJECT_IDE, [rfReplaceAll]);
 end;
 
 /// <summary>True when pText holds one of pParts.</summary>

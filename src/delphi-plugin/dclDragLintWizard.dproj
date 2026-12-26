@@ -176,6 +176,9 @@
         <DCCReference Include="DragLint.Plugin.JobQueue.pas"/>
         <DCCReference Include="DragLint.Plugin.QueueText.pas"/>
         <DCCReference Include="DragLint.Plugin.StatusBar.pas"/>
+        <DCCReference Include="DragLint.Plugin.EditorBarGuard.pas"/>
+        <DCCReference Include="DragLint.Plugin.IndexWait.pas"/>
+        <DCCReference Include="DragLint.Plugin.TreeSelection.pas"/>
         <DCCReference Include="DragLint.Plugin.GraphWindow.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartHost.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartView.pas"/>

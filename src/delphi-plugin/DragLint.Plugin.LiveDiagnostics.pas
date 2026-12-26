@@ -1285,10 +1285,10 @@ finalization
   which path actually did it. }
 try LiveLog('finalization: entering StopLiveDiagnostics (UNIT finalization, not the menu teardown)'); except on E: Exception do DLT('teardown', 'LiveDiagnostics: LiveLog raised ' + E.ClassName); end;
 try StopLiveDiagnostics; except on E: Exception do DLT('teardown', 'LiveDiagnostics: StopLiveDiagnostics raised ' + E.ClassName + ': ' + E.Message); end;
-{ after the runner is stopped: nothing can be holding the lint-handle lock now }
-FreeAndNil(GLintProcLock);
-FreeAndNil(GLiveCandidates);
-FreeAndNil(GLiveCandidatesLock);
+{ IDECLOSE29: GLintProcLock, GLiveCandidates and GLiveCandidatesLock are NOT freed. A lint that was running when the IDE
+  closed is still on its worker thread here -- the Editor unit joins the threads, and its finalization runs after this
+  one -- and it takes these locks when its engine ends. Freed here, it entered a nil lock: an access violation
+  on every close during a lint. The process (or the package) goes away with them. }
 
   DLT('teardown', 'LiveDiagnostics: finalization END');
 
