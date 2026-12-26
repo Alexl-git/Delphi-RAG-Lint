@@ -22,7 +22,7 @@ const
 type
   /// <summary>The working copy of one map.</summary>
   /// <remarks>Not thread-safe. Of two programs that change one working copy at the same moment the last one wins.</remarks>
-  TCodeMapEdit = class  // dl:ok high-response -- one routine per step of the page, each a few lines long
+  TCodeMapEdit = class  // dl:ok high-response@1583 -- REVIEWED 2026-12-25 SAVEDMAP29-B: one routine per step of the page, each a few lines long
   strict private
     FIndex: TCodeMapIndex;
     FDb: string;
@@ -80,7 +80,7 @@ begin
   Result:= (Length(A) = Length(B)) and CompareMem(A, B, Length(A));
 end;
 
-constructor TCodeMapEdit.Create(const pDbPath, pMap: string; pIsNew: Boolean);  // dl:ok boolean-flag-parameter -- the step `new` is data of the caller
+constructor TCodeMapEdit.Create(const pDbPath, pMap: string; pIsNew: Boolean);  // dl:ok boolean-flag-parameter@6744 -- REVIEWED 2026-12-25 SAVEDMAP29-B: the step `new` is data of the caller
 begin
   inherited Create;
   FDb:= pDbPath;
