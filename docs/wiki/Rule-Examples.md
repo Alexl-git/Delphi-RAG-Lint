@@ -680,7 +680,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`class-passed-as-interface`](Rule-Examples-resource-lifetime#class-passed-as-interface) - Object of a reference-counted class passed to an interface parameter
 * [`com-string-ownership`](Rule-Examples-resource-lifetime#com-string-ownership) - SysFreeString on a Delphi string, or SysAllocString copied into one
 * [`container-items-leak`](Rule-Examples-resource-lifetime#container-items-leak) - Objects added to a container that does not own them are never freed
-* [`create-inside-try`](Rule-Examples-resource-lifetime#create-inside-try) - Object constructed as the first statement inside its try..finally -- construct before the try
+* [`create-inside-try`](Rule-Examples-resource-lifetime#create-inside-try) - Object constructed inside the try..finally that frees it, with no value before -- construct before the try
 * [`destructor-not-nil-safe`](Rule-Examples-resource-lifetime#destructor-not-nil-safe) - Destructor dereferences a field that a raising constructor may have left nil
 * [`destructor-without-override`](Rule-Examples-resource-lifetime#destructor-without-override) - Destructor not declared 'override' -- hides the inherited destructor (leak)
 * [`field-created-not-freed`](Rule-Examples-resource-lifetime#field-created-not-freed) - Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed

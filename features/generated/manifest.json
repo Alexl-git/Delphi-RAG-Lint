@@ -46700,7 +46700,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Object constructed as the first statement inside its try..finally -- construct before the try (resource-lifetime, warning, fixable)",
+        "summary": "Object constructed inside the try..finally that frees it, with no value before -- construct before the try (resource-lifetime, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
