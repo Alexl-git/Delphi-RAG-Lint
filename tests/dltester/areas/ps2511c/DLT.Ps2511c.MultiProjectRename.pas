@@ -395,7 +395,7 @@ begin
     Secs:= Secs + ['  { "name": "LIB", "source": "registry-libraries", "platforms": ["Win32", "Win64"], "db": "' + JP('LIB.sqlite') + '" }'];
   Manifest(['{ "indexes": { "sections": [', string.Join(','#13#10, Secs), ']}}']);
   // 1.37.0: default-ON; the legacy key is ignored, kept to prove it
-  var Cfg: string:= if pOpts.NoOptIn then '{ "autofix_off": ["const-casing"]' else '{ "autofix": ["const-casing"]';
+  var Cfg: string:= if pOpts.NoOptIn then '{ "enabled": ["const-casing"], "autofix_off": ["const-casing"]' else '{ "enabled": ["const-casing"], "autofix": ["const-casing"]';
   if Length(pOpts.ConstCase) > 0 then
     Cfg:= Cfg + ', "naming": { "const_case": ["' + string.Join('", "', pOpts.ConstCase) + '"] }';
   WriteAscii(W('drag-lint-lint.json'), [Cfg + ' }']);

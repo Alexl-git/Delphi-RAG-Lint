@@ -218,7 +218,7 @@ begin
   inherited;
 end;
 
-class function TFindingsMap.ReadDocument(const pPath: string): TJSONArray;  // dl:ok function-result-not-set@fb15 -- RISK28: Exception.RaiseOuterException always raises, so no path returns without a result
+class function TFindingsMap.ReadDocument(const pPath: string): TJSONArray;
 begin
   if not TFile.Exists(pPath) then
     raise EChartsQuestion.CreateFmt('findings-map: cannot read the findings document "%s" (no such file). ' +
@@ -231,7 +231,7 @@ begin
   end;
 end;
 
-function TFindingsMap.RunLintAll: TJSONArray;  // dl:ok function-result-not-set@24a2 -- RISK28: Exception.RaiseOuterException always raises, so no path returns without a result
+function TFindingsMap.RunLintAll: TJSONArray;
 var
   Said: string;
 begin
