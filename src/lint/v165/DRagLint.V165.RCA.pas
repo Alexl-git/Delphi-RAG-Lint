@@ -558,28 +558,26 @@ begin
     var LArgs: TArray<string>:= SplitArgs(AMasked, M.Index + M.Length - 1, LClose);
     if LClose = 0 then Continue;
     var LFn: string:= LowerCase(M.Groups[1].Value);
-    var LDst, LSrc, LCnt: string;
+    var LDst, LCnt: string;
     if (LFn = 'fillchar') and (Length(LArgs) = CALL_ARGS) then
     begin
       LDst:= LArgs[0];
-      LSrc:= '';
       LCnt:= LArgs[1];
     end
     else if (LFn = 'move') and (Length(LArgs) = CALL_ARGS) then
     begin
-      LSrc:= LArgs[0];
       LDst:= LArgs[1];
       LCnt:= LArgs[2];
     end
     else if (Length(LArgs) = CALL_ARGS) and (LFn <> 'fillchar') then
     begin
       LDst:= LArgs[0];
-      LSrc:= LArgs[1];
       LCnt:= LArgs[2];
     end
     else Continue;
-    // Source and destination must be plain identifiers; a leading @ , ^ , subscript or call is unknown.
-    if (not IsIdent(LDst)) or ((LFn <> 'fillchar') and not IsIdent(LSrc)) then Continue;
+    // The destination must be a plain identifier; a leading @ , ^ , subscript or call is unknown. The source does not matter:
+    // more bytes than the destination holds are too many whatever they come from.
+    if not IsIdent(LDst) then Continue;
     var LDstSize: Int64;
     if not SizeOfVar(LowerCase(LDst), LDstSize) then Continue;
     var LCount: Int64:= -1;

@@ -18,6 +18,17 @@
  (#eq? @q "CommandText")
  (#match? @sql "(?is)^'\\s*(update|delete)\\b")
  (#not-match? @sql "(?i)\\bwhere\\b"))
+; (a2, 2.9) Lines.Text := '...' where the source declares Lines as a string list. The list may hold any text, so the literal must
+; have the shape of the statement: UPDATE T SET .., DELETE FROM T.
+((assignment
+  lhs: (exprDot
+    lhs: (identifier) @o
+    rhs: (identifier) @q)
+  rhs: (literalString) @sql) @warn
+ (#match? @q "^(?i)Text$")
+ (#declared-type? @o "^(System\\.)?(Classes\\.)?(TStrings|TStringList|TWideStrings|TWideStringList)$")
+ (#match? @sql "(?is)^'\\s*(update\\s+\\S+\\s+set\\s|delete\\s+from\\s+\\S+\\s*;?\\s*'$)")
+ (#not-match? @sql "(?i)\\bwhere\\b"))
 ; (b) <x>.ExecSQL('...') / Execute('...') / ExecuteDirect('...')
 ((exprCall
   entity: (exprDot rhs: (identifier) @m)

@@ -59,7 +59,9 @@ type
     { Called for each entry of a statement list. }
     procedure EnterEntry(const ANode: TTSNode; ADepth: Integer); virtual;
   strict private
-    FDepth: Integer;
+    FDepth   : Integer;
+    FSawLabel: Boolean;  { a label was met in the statement that is walked now }
+    function ExecKind(const ANode: TTSNode; var AState: S): Boolean;
   strict protected
     { How many statement lists enclose the current statement (the routine body = 1). }
     property Depth: Integer read FDepth;
@@ -100,6 +102,7 @@ begin
       if (AStopAt <> '') and (Kid.NodeType = AStopAt) then Break;
       if Kid.NodeType = 'label' then
       begin
+        FSawLabel:= True;
         Reset(AState);
         AFalls:= True;   { a goto may arrive here }
       end;
@@ -350,7 +353,22 @@ begin
   { no interest by default }
 end;
 
-function TStructWalk<S>.Exec(const ANode: TTSNode; var AState: S): Boolean;  // dl:ok too-many-exit-points@d2e4 -- REVIEWED 2026-12-24 RULEFIX27: a dispatcher, one exit per statement kind
+{ A goto may enter a loop, a branch or a try at a label inside, past everything that was tested or done on the way there: behind
+  such a statement nothing is known (2.9). Behind a label in the same list List has said so already. }
+function TStructWalk<S>.Exec(const ANode: TTSNode; var AState: S): Boolean;
+begin
+  var Before: Boolean:= FSawLabel;
+  FSawLabel:= False;
+  Result:= ExecKind(ANode, AState);
+  if FSawLabel and not MatchStr(ANode.NodeType, ['block', 'statements']) then
+  begin
+    Reset(AState);
+    Result:= True;
+  end;
+  FSawLabel:= FSawLabel or Before;
+end;
+
+function TStructWalk<S>.ExecKind(const ANode: TTSNode; var AState: S): Boolean;  // dl:ok too-many-exit-points@d2e4 -- REVIEWED 2026-12-24 RULEFIX27: a dispatcher, one exit per statement kind
 var
   Kind: string;
 begin

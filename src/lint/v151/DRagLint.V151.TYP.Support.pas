@@ -113,6 +113,7 @@ type
     Fields     : TDictionary<string, string>;  { lower field -> type text }
     FieldRaw   : TDictionary<string, string>;  { lower field -> field as written }
     PrivMeths  : TDictionary<string, Boolean>; { lower method names declared private }
+    PublicMeths: TDictionary<string, Boolean>; { lower method names declared public or published in the interface section }
     TearDowns  : TDictionary<string, Boolean>; { lower method names carrying a tear-down attribute }
     PropWrite  : TDictionary<string, Boolean>; { lower fields named as a property setter }
     constructor Create;
@@ -233,6 +234,7 @@ begin
   Fields   := TDictionary<string, string>.Create;
   FieldRaw := TDictionary<string, string>.Create;
   PrivMeths:= TDictionary<string, Boolean>.Create;
+  PublicMeths:= TDictionary<string, Boolean>.Create;
   TearDowns:= TDictionary<string, Boolean>.Create;
   PropWrite:= TDictionary<string, Boolean>.Create;
 end;
@@ -241,6 +243,7 @@ destructor TTypClass.Destroy;
 begin
   PropWrite.Free;
   TearDowns.Free;
+  PublicMeths.Free;
   PrivMeths.Free;
   FieldRaw.Free;
   Fields.Free;
@@ -443,11 +446,15 @@ begin
   if C.Parent = 'tobject' then C.Parent:= '';
   Members:= TList<TTSNode>.Create;
   try
+    var Outer: TTSNode:= ADeclType.Parent;
+    while (not Outer.IsNull) and not MatchStr(Outer.NodeType, ['interface', 'implementation']) do Outer:= Outer.Parent;
+    var InInterface: Boolean:= (not Outer.IsNull) and (Outer.NodeType = 'interface');
     { Sections: a member's visibility is the declSection it sits in. }
     for I:= 0 to Cls.NamedChildCount - 1 do
     begin
       S:= Cls.NamedChild(I);
       IsPriv:= (S.NodeType = 'declSection') and HasKeyword(S, 'kPrivate');
+      var IsOpen: Boolean:= InInterface and (S.NodeType = 'declSection') and (HasKeyword(S, 'kPublic') or HasKeyword(S, 'kPublished'));
       Members.Clear;
       if S.NodeType = 'declSection' then
         for J:= 0 to S.NamedChildCount - 1 do Members.Add(S.NamedChild(J))
@@ -480,6 +487,7 @@ begin
           if Nm = 'newinstance' then C.HasNewInst:= True;
           if Nm = '_release' then C.DeclRelease:= True;
           if IsPriv and (Nm <> '') then C.PrivMeths.AddOrSetValue(Nm, True);
+          if IsOpen and (Nm <> '') then C.PublicMeths.AddOrSetValue(Nm, True);
           if (Nm <> '') and (ContainsText(Lo, '[teardown]') or ContainsText(Lo, '[teardownfixture]')) then
             C.TearDowns.AddOrSetValue(Nm, True);
         end
@@ -1624,6 +1632,8 @@ begin
       if (FRtClass[I] <> AClass) or IsCtor(FRoutines[I]) then Continue;
       Meth:= FRtMeth[I];
       if Result.ContainsKey(Meth) then Continue;
+      { 2.9: a public method can be called from outside, so the destructor in this unit is not its only caller }
+      if (C <> nil) and C.PublicMeths.ContainsKey(Meth) then Continue;
       Callers:= 0;
       Exempt:= 0;
       if FIdentIdx.TryGetValue(Meth, Occ) then

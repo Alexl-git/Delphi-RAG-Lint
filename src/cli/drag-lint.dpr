@@ -1099,6 +1099,7 @@ uses
   DRagLint.V280.FontSettings in '..\lint\v280\DRagLint.V280.FontSettings.pas',
   DRagLint.V280.FontRules in '..\lint\v280\DRagLint.V280.FontRules.pas',
   DRagLint.V280.FontFiles in '..\lint\v280\DRagLint.V280.FontFiles.pas',
+  DRagLint.V290.OtherShapes in '..\lint\v290\DRagLint.V290.OtherShapes.pas',
   DRagLint.Core.TextBlocks in '..\core\DRagLint.Core.TextBlocks.pas',
   DRagLint.Diagnostics.TestUnits in '..\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
   DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas',

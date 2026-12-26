@@ -21,6 +21,24 @@
   rhs: (literalString) @sql) @warn
  (#eq? @q "CommandText")
  (#match? @sql "(?is)\\bselect\\b(?:[^']*?[\\s,])?(?:\\w+\\.)?\\*\\s*(?:,|from\\b|'$)"))
+; (a2, 2.9) Lines.Text := '...' and Lines.Add('...') where the source declares Lines as a string list. The list may hold any text,
+; so the literal must be a whole statement up to FROM.
+((assignment
+  lhs: (exprDot
+    lhs: (identifier) @o
+    rhs: (identifier) @q)
+  rhs: (literalString) @sql) @warn
+ (#match? @q "^(?i)(Text|CommaText)$")
+ (#declared-type? @o "^(System\\.)?(Classes\\.)?(TStrings|TStringList|TWideStrings|TWideStringList)$")
+ (#match? @sql "(?is)^'\\s*select\\s(?:[^']*?[\\s,])?(?:\\w+\\.)?\\*\\s*(?:,[^']*)?\\bfrom\\s"))
+((exprCall
+  entity: (exprDot
+    lhs: (identifier) @o
+    rhs: (identifier) @m)
+  args: (exprArgs . (literalString) @sql)) @warn
+ (#match? @m "^(?i)(Add|Append)$")
+ (#declared-type? @o "^(System\\.)?(Classes\\.)?(TStrings|TStringList|TWideStrings|TWideStringList)$")
+ (#match? @sql "(?is)^'\\s*select\\s(?:[^']*?[\\s,])?(?:\\w+\\.)?\\*\\s*(?:,[^']*)?\\bfrom\\s"))
 ; (b) <query>.SQL.Add('...') / Append('...')
 ((exprCall
   entity: (exprDot

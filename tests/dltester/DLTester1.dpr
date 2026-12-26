@@ -1361,6 +1361,8 @@ uses
   DLT.V280inbox28.Points in 'areas\v280inbox28\DLT.V280inbox28.Points.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
+  DLT.Area.V290other29 in 'areas\v290other29\DLT.Area.V290other29.pas',
+  DLT.V290other29.Shapes in 'areas\v290other29\DLT.V290other29.Shapes.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
   DLT.V280palgap28.CodeLists in 'areas\v280palgap28\DLT.V280palgap28.CodeLists.pas',
   DLT.V280palgap28.Rules in 'areas\v280palgap28\DLT.V280palgap28.Rules.pas',

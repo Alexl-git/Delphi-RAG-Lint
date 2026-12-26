@@ -2924,6 +2924,7 @@ type
     FRawSource: TBytes;
     class procedure AddNames(AMap: TDictionary<string, TArray<TScopeDecl>>; const ADecl: TTSNode;
       const ASource: TBytes; AEndByte: UInt32; AIsInline: Boolean); static;
+    class procedure AddResult(AMap: TDictionary<string, TArray<TScopeDecl>>; const AHeader: TTSNode; const ASource: TBytes); static;
     class function Build(const AScope: TTSNode; const ASource: TBytes): TDictionary<string, TArray<TScopeDecl>>; static;
   public
     constructor Create;
@@ -2973,9 +2974,20 @@ begin
     end;
 end;
 
+{ Records the variable Result of the function AHeader heads. A header without a result type is a procedure, whose body may
+  name the Result of the routine around it, or the short header of a function: nothing is recorded for either. }
+class procedure TDeclScopeCache.AddResult(AMap: TDictionary<string, TArray<TScopeDecl>>; const AHeader: TTSNode; const ASource: TBytes);
+begin
+  if AHeader.ChildByField('type').IsNull then Exit;
+  var D: TScopeDecl:= Default(TScopeDecl);
+  D.TypeText:= DeclTypeText(AHeader, ASource);
+  AMap.AddOrSetValue('result', [D]);
+end;
+
 { The declarations among the direct children of AScope, in child order.
   Var sections (`declVars` > `declVar`) count wherever they sit; a routine's
-  header contributes its `declArgs`; inline vars (`varDef`, and the
+  header contributes its `declArgs` and, for a function, the name Result with
+  the type of the header (2.9); inline vars (`varDef`, and the
   `varAssignDef` lhs of an `assignment`) count only inside a `block` or a
   `statements` list (try, finally, except, repeat), or straight under a `case`
   or `exceptionElse` (their else arm has no node of its own), tagged
@@ -2992,6 +3004,7 @@ var
 begin
   Result:= TDictionary<string, TArray<TScopeDecl>>.Create;
   IsBlock:= MatchStr(AScope.NodeType, ['block', 'statements', 'case', 'exceptionElse']);
+  if AScope.NodeType = 'lambda' then AddResult(Result, AScope, ASource);
   for Child in NamedChildrenOf(AScope) do
   begin
     Kind:= Child.NodeType;
@@ -3006,6 +3019,7 @@ begin
       if not Args.IsNull then
         for Sub in NamedChildrenOf(Args) do
           if Sub.NodeType = 'declArg' then AddNames(Result, Sub, ASource, 0, False);
+      if AScope.NodeType = 'defProc' then AddResult(Result, Child, ASource);
     end
     else if IsBlock then
     begin
@@ -3118,9 +3132,51 @@ begin
   end;
 end;
 
+{ ALevels array dimensions taken off the type text ATypeText (white space removed): 'arrayofarrayofX', 1 -> 'arrayofX';
+  'array[0..3,0..1]ofX', 1 -> 'array[0..1]ofX'. '' when the text does not show that many. }
+function ElementTypeText(const ATypeText: string; ALevels: Integer): string;
+const
+  RX_OPEN  = '^(?:packed)?arrayof(.+)$';
+  RX_FIXED = '^(?:packed)?array\[([^\]]+)\]of(.+)$';
+  RX_TARRAY = '^(?:System\.)?TArray<(.+)>$';
+begin
+  Result:= ATypeText;
+  for var I: Integer:= 1 to ALevels do
+  begin
+    var Fixed: TMatch:= TRegEx.Match(Result, RX_FIXED, [roIgnoreCase, roSingleLine]);
+    if Fixed.Success then
+    begin
+      var Bounds: string:= Fixed.Groups[1].Value;
+      var Comma: Integer:= Bounds.IndexOf(',');
+      Result:= if Comma < 0 then Fixed.Groups[2].Value else Format('array[%s]of%s', [Bounds.Substring(Comma + 1), Fixed.Groups[2].Value]);
+      Continue;
+    end;
+    var Inner: TMatch:= TRegEx.Match(Result, RX_OPEN, [roIgnoreCase, roSingleLine]);
+    if not Inner.Success then Inner:= TRegEx.Match(Result, RX_TARRAY, [roIgnoreCase, roSingleLine]);
+    if not Inner.Success then Exit('');
+    Result:= Inner.Groups[1].Value;
+  end;
+end;
+
+{ The number of indexes in ANode, a subscript: A[I] 1, A[I, J] and A[I][J] 2. ABase: what is indexed. }
+function IndexCount(const ANode: TTSNode; out ABase: TTSNode): Integer;
+begin
+  Result:= 0;
+  ABase:= ANode;
+  while not ABase.IsNull and (ABase.NodeType = 'exprSubscript') do
+  begin
+    var Args: TTSNode:= ABase.ChildByField('args');
+    if not Args.IsNull then
+      for var Arg: TTSNode in NamedChildrenOf(Args) do
+        if Arg.NodeType <> 'comment' then Inc(Result);
+    ABase:= ABase.ChildByField('entity');
+  end;
+end;
+
 { (#not-dynamic-array? @expr) -- 2.7 FPHARV27-B, nil-comparison. Passes unless the value of @expr is PROVEN a dynamic array:
-  a name, a member (A.B: the type of B) or the call of either, whose type is written in scope or known to the oracle.
-  Anything else -- a subscript, a cast, a name of unknown type, no index -- passes, so the rule reports as before.
+  a name, a member (A.B: the type of B) or the call of either, whose type is written in scope or known to the oracle, and
+  (2.9) an element of such an array when the type text itself shows the inner array. Anything else -- a cast, an element
+  of an alias type, a name of unknown type, no index -- passes, so the rule reports as before.
   Malformed arguments pass, like every predicate here. }
 function EvalNotDynamicArray(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
   ACache: TDeclScopeCache): Boolean;
@@ -3132,13 +3188,19 @@ var
 begin
   Result:= True;
   if (Length(AArgs) <> OP_CAPTURE) or not AArgs[1].IsCapture then Exit;
-  var Node: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  var Node: TTSNode;
+  var Levels: Integer:= IndexCount(ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex), Node);
   var IsCall: Boolean:= not Node.IsNull and (Node.NodeType = 'exprCall');
   if IsCall then Node:= Node.ChildByField('entity');
   { a member and a routine are not names of the scope: a local that happens to be called the same says nothing about them }
   if not Node.IsNull and (Node.NodeType = 'exprDot') then Known:= OracleTypeOf(Node.ChildByField('rhs'), ASource, ACache, Ty)
   else if IsCall then Known:= OracleTypeOf(Node, ASource, ACache, Ty)
   else Known:= TypeOfIdentifier(Node, ASource, ACache, Ty);
+  if Known and (Levels > 0) then
+  begin
+    Ty:= ElementTypeText(Ty, Levels);
+    Known:= Ty <> '';
+  end;
   if not Known then Exit;
   Result:= not (TRegEx.IsMatch(Ty, DYN_ARRAY_TYPE_RX, [roIgnoreCase]) or (Assigned(ACache.Oracle) and ACache.Oracle.IsDynamicArray(Ty)));
 end;
