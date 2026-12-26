@@ -4668,8 +4668,8 @@ begin
   end;
 end;
 
-{ True when a by-value or const parameter of this written type really reads its argument. Untyped and
-  pointer-typed parameters do not prove it: Delphi takes a static array's address implicitly, and the
+{ True when a by-value or const parameter of this written type really reads its argument.
+  Pointer-typed parameters do not prove it: Delphi takes a static array's address implicitly, and the
   callee writes through the pointer (see the possible-def note in Flow.Lattices). The `P` + capital test
   belongs here and not in the oracle's closed list: a false "not proven" only leaves a rule silent. }
 function ByValueParamReadsItsArgument(const ATypeText: string): Boolean;
@@ -4682,6 +4682,13 @@ begin
   T:= Trim(T);
   Result:= (T <> '') and not TRegEx.IsMatch(T, POINTER_SPELLING)
            and not SameText(T, 'pointer');
+end;
+
+{ 2.9 FLOWPREC29: `const Buffer` without a type, as in Stream.Write: the routine reads the bytes it is given and may not
+  write them. }
+function IsUntypedConst(const AParam: TParamPart): Boolean;
+begin
+  Result:= SameText(AParam.Modifier, 'const') and (Trim(AParam.TypeText) = '');
 end;
 
 function TMethodArgModes.MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;  // dl:ok too-many-exit-points@631f -- REVIEWED 2026-11-06: each exit declines one way the proof is not whole, and all answer pmUnknown
@@ -4740,6 +4747,7 @@ begin
     else if SameText(PS[AIndex].Modifier, 'out') then M:= pmOut
     else if ((PS[AIndex].Modifier = '') or SameText(PS[AIndex].Modifier, 'const'))
             and ByValueParamReadsItsArgument(PS[AIndex].TypeText) then M:= pmConst
+    else if IsUntypedConst(PS[AIndex]) then M:= pmConst
     else Exit;
     if Any and (M <> Seen) then Exit;
     Any := True;
@@ -4767,7 +4775,7 @@ begin
     if (PS[AIndex].TypeText = '') and MatchText(PS[AIndex].Modifier, ['var', 'out']) then Exit(pmVar);
     var M: TParamMode:= if SameText(PS[AIndex].Modifier, 'var') then pmVar
       else if SameText(PS[AIndex].Modifier, 'out') then pmOut
-      else if ByValueParamReadsItsArgument(PS[AIndex].TypeText) then pmConst
+      else if ByValueParamReadsItsArgument(PS[AIndex].TypeText) or IsUntypedConst(PS[AIndex]) then pmConst
       else pmUnknown;
     Clear:= Clear and (M <> pmUnknown) and (not Any or (M = Result));
     Any:= True;
@@ -7390,7 +7398,7 @@ var
     Result := True;
   end;
 
-  { 2.9 FLOWPREC29: a read the lattice finds unassigned on every path is used-before-assignment when UnassignedProved agrees. }
+  { 2.9 FLOWPREC29: a read the lattice finds unassigned on some or every path is used-before-assignment when UnassignedProved agrees. }
   function ReadProved(ACfg: TCfg; AVars: TRoutineVarTable; ABlock, AItem, ASlot: Integer): Boolean;
   begin
     if UsedInInactiveCode(ACfg.RoutineNode, AVars.Get(ASlot).Name, AFile) then Exit(False);
@@ -7617,12 +7625,12 @@ var
         end;
         var Row: Integer:= Integer(AIt.Node.StartPoint.Row) + 1;
         var Col: Integer:= Integer(AIt.Node.StartPoint.Column) + 1;
-        if CurMay[C] then
-          Emit(RULE_MAYBE_UBA, 'warning',
-            Format('Local "%s" may be passed by value to a method before it is assigned.', [Loc.Name]), Row, Col)
+        if ReadProved(Cfg, Vars, B, I, C) then
+          Emit(RULE_UBA, 'error',
+            Format('Local "%s" is passed by value to a method before it is assigned.', [Loc.Name]), Row, Col)
         else
-          Emit(if ReadProved(Cfg, Vars, B, I, C) then RULE_UBA else RULE_MAYBE_UBA, 'error',
-            Format('Local "%s" is passed by value to a method before it is assigned.', [Loc.Name]), Row, Col);
+          Emit(RULE_MAYBE_UBA, 'warning',
+            Format('Local "%s" may be passed by value to a method before it is assigned.', [Loc.Name]), Row, Col);
       end;
     end;
 
@@ -7822,9 +7830,13 @@ var
                     Shape 3 is MAY-arm only; shape 2 applies to both. }
                   if ReadIsCountBoundedElement(It.Node, V.Name, PF.Src) then Continue;
                   if ReadIsLoopFilledElement(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
-                  if CurMay[RIx] and StoredFirstInTry(It.Node, Cfg.RoutineNode, V.Name, PF.Src, Vars) then Continue;
-                  if CurMay[RIx] and ReadFollowsElementWrite(It.Node, Cfg.RoutineNode, V.Name, V.TypeText, PF.Src) then Continue;
-                  if CurMay[RIx] and ReadIsAfterExhaustiveEnumCase(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
+                  { 2.9 FLOWPREC29: assigned on some path, but only behind this read: Sum := Sum + X in a loop. The first pass reads
+                    nothing, whatever the conditions are. }
+                  var FirstPass: Boolean := CurMay[RIx] and ReadProved(Cfg, Vars, B, I, RIx);
+                  var Perhaps: Boolean := CurMay[RIx] and not FirstPass;
+                  if Perhaps and StoredFirstInTry(It.Node, Cfg.RoutineNode, V.Name, PF.Src, Vars) then Continue;
+                  if Perhaps and ReadFollowsElementWrite(It.Node, Cfg.RoutineNode, V.Name, V.TypeText, PF.Src) then Continue;
+                  if Perhaps and ReadIsAfterExhaustiveEnumCase(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if NamedByHandler(It.Node, V.Name, PF.Src) then Continue;
                   if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) or ReadClosesPaint(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if AStore <> nil then
@@ -7833,7 +7845,7 @@ var
                     if FilledThroughPart(It.Node, Cfg.RoutineNode, RIx, PF.Src, Vars, MethodModes, AStore, AFileId, RecMethodDef) then Continue;
                     if ReadIsTypedMethodWriteArg(It.Node, RIx, PF.Src, Vars, MethodModes, AStore, AFileId, RecMethodDef) then Continue;
                   end;
-                  if CurMay[RIx] and ReadsOnlyFieldsAssignedEarlier(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
+                  if Perhaps and ReadsOnlyFieldsAssignedEarlier(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if StartsAsEmptyArray(V.TypeText, AStore, ALibStore, AFileId) then Continue;
                   COL := Integer(It.Node.StartPoint.Column) + 1;
                   { SAME-PREDICATE SUPPRESSION -- see GuardToken above.
@@ -7845,7 +7857,7 @@ var
                     use-before-assignment. }
                   var WitnessFlag  : string  := '';
                   var WitnessProven: Boolean := False;
-                  if CurMay[RIx] then
+                  if Perhaps then
                   begin
                     var Guards: TList<string> := TList<string>.Create;
                     try
@@ -7902,14 +7914,14 @@ var
                     known. Definite -> error, may -> warning keeps the certainty
                     distinction the analysis actually computes. }
                   var CaseLine: Integer := 0;
-                  if CurMay[RIx] and ReadAfterUncoveredCase(It.Node, Cfg.RoutineNode, LowerCase(V.Name), PF.Src, CaseLine) then
+                  if Perhaps and ReadAfterUncoveredCase(It.Node, Cfg.RoutineNode, LowerCase(V.Name), PF.Src, CaseLine) then
                     { 1.68 FP168-MISC ORM3S-12, owner ruling OQ10: the only unassigned path is a case selector that
                       matches none of the arms (no else). Kept, as a hint: a value outside the arms is possible
                       in principle (a cast, a later enum member) but is not what the analysis sees. }
                     Emit(RULE_MAYBE_UBA, 'hint',
                       Format('%s "%s" may be used before it is assigned: only when the case at line %d matches none of its arms (it has no else).',
                              [UbaNoun(V), V.Name, CaseLine]), ROW, COL)
-                  else if CurMay[RIx] then
+                  else if Perhaps then
                   begin
                     { A recognised witness-flag pairing says POSSIBLE and names the
                       flag. It is not suppressed, because the pairing cannot be
@@ -7951,9 +7963,16 @@ var
                       Emit(RULE_MAYBE_UBA, 'warning',
                         Format('%s "%s" may be used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL);
                   end
+                  else if FirstPass then
+                    Emit(RULE_UBA, 'error',
+                      Format('%s "%s" is used before it is assigned: on the first pass of the loop nothing has set it.', [UbaNoun(V), V.Name]), ROW, COL)
+                  else if ReadProved(Cfg, Vars, B, I, RIx) then
+                    Emit(RULE_UBA, 'error',
+                      Format('%s "%s" is used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL)
                   else
-                    Emit(if ReadProved(Cfg, Vars, B, I, RIx) then RULE_UBA else RULE_MAYBE_UBA, 'error',
-                      Format('%s "%s" is used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL);
+                    Emit(RULE_MAYBE_UBA, 'warning',
+                      Format('%s "%s" may be used before it is assigned: no path assigns it in plain sight, but something before may set it.',
+                        [UbaNoun(V), V.Name]), ROW, COL);
                 end;
               end;
             if WantByValue then CheckByValueArgs(It);

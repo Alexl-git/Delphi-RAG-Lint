@@ -3,7 +3,10 @@ unit DRagLint.Diagnostics.UnassignedProof;
 { The proof behind the rule used-before-assignment. The definite-assignment lattice says that no path it knows assigns the
   variable. That is only as good as its knowledge of what a mention does: an argument may be filled by the callee, an
   address may be handed out, a record may set itself up in a method. This unit looks at every mention that can run before
-  the read, and at the read itself, and accepts only what is a plain read of the value. }
+  the read, and at the read itself, and accepts only what is a plain read of the value.
+
+  "Before" means before the read is reached for the first time. `Sum := Sum + X` in a loop is assigned on the way back, but the
+  first pass reads what was on the stack, and that is all the proof needs. }
 
 interface
 
@@ -47,7 +50,7 @@ type
   end;
 
 /// <summary>True when the read takes the value of a variable that nothing before it can have set.</summary>
-/// <param name="ARead">The read; the lattice must have found the variable unassigned on every path to it.</param>
+/// <param name="ARead">The read; the lattice must have found the variable unassigned on some path to it.</param>
 /// <returns>False when a mention before it, or the read itself, may be something else than a plain read.</returns>
 /// <remarks>Without an index a member of a variable whose type is not known is no proof.</remarks>
 function UnassignedProved(const ARead: TUnassignedRead): Boolean;
@@ -62,11 +65,14 @@ function IntrinsicUse(const ACallee: string; AIndex: Integer): TIntrinsicUse;
 implementation
 
 uses
+  DRagLint.Diagnostics.LeakProof,
   System.StrUtils,
   System.Generics.Collections,
   System.RegularExpressions;
 
 const
+  PLAIN_TYPE = '^\s*(?:System\s*\.\s*)?(?:(?:short|small|long|native|fixed)?int(?:eger|8|16|32|64)?|byte|word|(?:long|native|fixed)word|cardinal|(?:native|fixed)?uint(?:8|16|32|64)?|u?int64|dword|qword|(?:byte|word|long)?bool(?:ean)?|(?:ansi|wide)?char|p\w*char|pointer|real(?:48)?|single|double|extended|comp|currency|tdatetime|tdate|ttime|thandle|tobject)\s*;?\s*$'
+    + '|^\s*(?:set\s+of|\^|\(|class\s+of|procedure|function|[-\w]+\s*\.\.)';
   PATH_STEPS: array[0..3] of string = ('exprDot', 'exprSubscript', 'exprDeref', 'exprParens');
   STATIC_ARRAY = '^\s*(?:packed\s+)?array\s*\[';
   MANAGED_TYPE = '^\s*(?:(?:unicode|ansi|wide|short|utf8|rawbyte)?string|variant|olevariant|TBytes|TArray\s*<.*|array\s+of\s.*|reference\s+to\s.*|TFunc\b.*|TProc\b.*)\s*;?\s*$';
@@ -110,6 +116,9 @@ var
   Seen    : TDictionary<Cardinal, Boolean>; { start of every mention inside the graph }
   VarText : string;                         { declared type }
   Pattern : string;                         { the name as a word }
+  WholeMayBeEmpty: Boolean;                 { the variable as a whole may hold no garbage }
+  IsRecord: Boolean;                        { the declared type is a record }
+  Changed : Boolean;                        { the item being looked at changes the variable from its old value: Inc(X) }
   IsArray : Boolean;                        { a static array: its name alone may stand for its address }
 
   function IsVar(const N: TTSNode): Boolean;
@@ -131,7 +140,8 @@ var
     begin
       if (From = nil) or (Result <> nil) then Continue;
       for var Sym: TSymbol in From.FindSymbolsByNameAnyCase(Bare) do
-        if (Sym.Kind in [skClass, skRecord, skInterface, skEnum, skTypeAlias, skClassRef]) and not Sym.IsHelper then
+        if (Sym.Kind in [skClass, skRecord, skInterface, skEnum, skTypeAlias, skClassRef]) and not Sym.IsHelper
+           and UnitIsSeen(ARead.Store, ARead.FileId, From.GetFilePath(Sym.FileId)) then
         begin
           var Ref: TTypeRef;
           Ref.Store := From;
@@ -139,6 +149,44 @@ var
           Result := Result + [Ref];
         end;
     end;
+  end;
+
+  { The type that a name like TABC = _ABC stands for. }
+  function BehindName(const ATypeText: string): string;
+  const
+    MAX_NAMES = 8;
+  begin
+    Result := ATypeText;
+    for var I: Integer := 1 to MAX_NAMES do
+    begin
+      var Types: TArray<TTypeRef> := TypesOf(Result);
+      if (Length(Types) <> 1) or (Types[0].Sym.Kind <> skTypeAlias) then Exit;
+      var Target: string := TRegEx.Replace(Types[0].Sym.Signature.Trim, '^type\s+', '', [roIgnoreCase]);
+      if not IsValidIdent(Target, True) then Exit;
+      Result := Target;
+    end;
+  end;
+
+  { True when a variable of the type holds nothing but what Delphi starts as empty, or when the type is not known well enough to say no. }
+  function MayStartEmpty(const ATypeText: string): Boolean;
+  begin
+    if StartsEmpty(ATypeText) then Exit(True);
+    if TRegEx.IsMatch(ATypeText, PLAIN_TYPE, [roIgnoreCase]) then Exit(False);
+    var Types: TArray<TTypeRef> := TypesOf(ATypeText);
+    if Types = nil then Exit(True);
+    Result := False;
+    for var Ref: TTypeRef in Types do
+      case Ref.Sym.Kind of
+        skInterface: Exit(True);
+        skTypeAlias: if StartsEmpty(Ref.Sym.Signature) or (Ref.Sym.Signature.Trim = '') then Exit(True);
+        skRecord:
+        begin
+          var Garbage: Boolean := False;
+          for var Member: TSymbol in Ref.Store.FindAllChildSymbols(Ref.Sym.Id) do
+            if (Member.Kind = skField) and (Member.Signature.Trim <> '') and not StartsEmpty(Member.Signature) then Garbage := True;
+          if not Garbage then Exit(True);
+        end;
+      end;
   end;
 
   { True when reading AMember of a variable of this type reads what the variable itself holds: a member of an object or of
@@ -174,6 +222,18 @@ var
       and (ARead.Store.FindReferenceAt(ARead.FileId, Integer(AName.StartPoint.Row) + 1, Integer(AName.StartPoint.Column) + 1).SymbolId > 0);
   end;
 
+  { ACallee is a bare name inside a method and a method of that name exists somewhere: it may be the one of the class or of an
+    ancestor, which no lookup by name tells from a routine of a unit. }
+  function MayBeOwnMethod(const ACallee: TTSNode): Boolean;
+  begin
+    if (ACallee.NodeType <> 'identifier') or (ARead.Store = nil) then Exit(False);
+    for var From: ISymbolStore in [ARead.Store, ARead.LibStore] do
+      if From <> nil then
+        for var Sym: TSymbol in From.FindSymbolsByNameAnyCase(NodeText(ACallee, ARead.Src)) do
+          if Sym.Kind = skMethod then Exit(True);
+    Result := False;
+  end;
+
   { AArg is argument of a call: does the callee take its value? }
   function PassedByValue(const AArg: TTSNode): Boolean;
   begin
@@ -184,8 +244,13 @@ var
       if SameNode(Args.NamedChild(I), AArg) then
       begin
         var Callee: TTSNode := Call.ChildByField('entity');
-        if (Callee.NodeType = 'identifier') and (IntrinsicUse(NodeText(Callee, ARead.Src), I) <> iuUnknown) and not IsDeclared(Callee) then Exit(True);
-        Exit(ARead.ArgMode(Call, I, Args.NamedChildCount) in [pmValue, pmConst]);
+        var Use: TIntrinsicUse := if Callee.NodeType = 'identifier' then IntrinsicUse(NodeText(Callee, ARead.Src), I) else iuUnknown;
+        if (Use <> iuUnknown) and not IsDeclared(Callee) then
+        begin
+          if Use = iuReadsAndWrites then Changed := True;
+          Exit(True);
+        end;
+        Exit(not MayBeOwnMethod(Callee) and (ARead.ArgMode(Call, I, Args.NamedChildCount) in [pmValue, pmConst]));
       end;
     Result := False;
   end;
@@ -221,10 +286,11 @@ var
       end;
       Path := Up;
     end;
-    if First and IsArray then Exit(False);
+    if First and (IsArray or WholeMayBeEmpty) then Exit(False);
     if Through then Exit(True);
     var Around: TTSNode := Path.Parent;
-    if Around.NodeType = 'exprArgs' then Exit(PassedByValue(Path));
+    { a record goes to a const parameter as its address, and an API behind it writes there }
+    if Around.NodeType = 'exprArgs' then Exit(not (First and IsRecord) and PassedByValue(Path));
     if (Around.NodeType = 'exprUnary') and (Around.ChildByField('operator').NodeType = 'kAt') then Exit(False);
     if (Around.NodeType = 'with') or (Around.NodeType = 'exprArgNamed') then Exit(False);
     if (Around.NodeType = 'exprCall') and not First then Exit(False);
@@ -288,45 +354,82 @@ var
     end;
   end;
 
-  { The blocks from which the block of the read can be reached. }
-  function BlocksBefore: TArray<Boolean>;
+  { AItem gives the variable a value, as a whole or in part, other than through a call. }
+  function Assigns(const AItem: TCfgItem): Boolean;
+  begin
+    Result := (AItem.Node.NodeType = 'assignment')
+      and ((AssignmentTargetIndex(AItem.Node, ARead.Src, ARead.Vars) = ARead.Slot) or (AssignmentBaseIndex(AItem.Node, ARead.Src, ARead.Vars) = ARead.Slot));
+  end;
+
+  { ABlock starts with a value in the variable: it is the control variable of a for..in. }
+  function EntersAssigned(ABlock: Integer): Boolean;
+  var
+    Must, May: TArray<Boolean>;
+  begin
+    SetLength(Must, ARead.Vars.Count);
+    SetLength(May, ARead.Vars.Count);
+    ApplyEntryDefs(ARead.Cfg.Blocks[ABlock], ARead.Vars, Must, May, True);
+    Result := May[ARead.Slot];
+  end;
+
+  { The blocks that AFrom leads to, forwards or backwards, on ways that do not go through the block of the read. }
+  function LeadsTo(AFrom: Integer; ABack: Boolean): TArray<Boolean>;
   begin
     SetLength(Result, ARead.Cfg.BlockCount);
     var Work: TStack<Integer> := TStack<Integer>.Create;
     try
-      Work.Push(ARead.Block);
+      Work.Push(AFrom);
       while Work.Count > 0 do
-        for var P: Integer in ARead.Cfg.Blocks[Work.Pop].Pred do
-          if not Result[P] then
+      begin
+        var B: TCfgBlock := ARead.Cfg.Blocks[Work.Pop];
+        for var P: Integer in (if ABack then B.Pred else B.Succ) do
+          if not Result[P] and (P <> ARead.Block) then
           begin
             Result[P] := True;
             Work.Push(P);
           end;
+      end;
     finally
       Work.Free;
     end;
   end;
 
+  { The blocks that can run before the read is reached for the first time: a way back from behind the read does not count. }
+  function BlocksBefore: TArray<Boolean>;
+  begin
+    Result := LeadsTo(ARead.Block, True);
+    var After: TArray<Boolean> := LeadsTo(ARead.Cfg.EntryIdx, False);
+    After[ARead.Cfg.EntryIdx] := True;
+    for var B: Integer := 0 to High(Result) do Result[B] := Result[B] and After[B];
+  end;
+
 begin
   Result := False;
   if ARead.Cfg.Skipped or ARead.Vars.Get(ARead.Slot).Captured then Exit;
-  VarText := ARead.Vars.Get(ARead.Slot).TypeText;
+  VarText := BehindName(ARead.Vars.Get(ARead.Slot).TypeText);
   Pattern := '(?<![\w.])&?' + TRegEx.Escape(ARead.Vars.Get(ARead.Slot).Name) + '\b';
   IsArray := TRegEx.IsMatch(VarText, STATIC_ARRAY, [roIgnoreCase]);
+  WholeMayBeEmpty := MayStartEmpty(VarText);
+  IsRecord := False;
+  for var T: TTypeRef in TypesOf(VarText) do
+    if T.Sym.Kind = skRecord then IsRecord := True;
   if not IsArray then
     for var T: TTypeRef in TypesOf(VarText) do
       if (T.Sym.Kind = skTypeAlias) and TRegEx.IsMatch(T.Sym.Signature, '^\s*(?:packed\s+)?array\b', [roIgnoreCase]) then Exit;
   Seen := TDictionary<Cardinal, Boolean>.Create;
   try
     var Before: TArray<Boolean> := BlocksBefore;
-    var InLoop: Boolean := Before[ARead.Block];
     for var B: Integer := 0 to ARead.Cfg.BlockCount - 1 do
+    begin
+      if (Before[B] or (B = ARead.Block)) and EntersAssigned(B) then Exit;
       for var I: Integer := 0 to ARead.Cfg.Blocks[B].Items.Count - 1 do
       begin
+        Changed := False;
         var Reads: Boolean := ItemOnlyReads(ARead.Cfg.Blocks[B].Items[I]);
-        var Matters: Boolean := if B = ARead.Block then InLoop or (I <= ARead.Item) else Before[B];
-        if Matters and not Reads then Exit;
+        var Matters: Boolean := if B = ARead.Block then I <= ARead.Item else Before[B];
+        if Matters and (not Reads or ((B <> ARead.Block) or (I < ARead.Item)) and (Changed or Assigns(ARead.Cfg.Blocks[B].Items[I]))) then Exit;
       end;
+    end;
     Result := not MentionedElsewhere(ARead.Cfg.RoutineNode);
   finally
     Seen.Free;

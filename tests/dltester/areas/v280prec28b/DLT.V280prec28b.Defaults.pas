@@ -29,8 +29,8 @@ type
     /// <summary>Silent by default, reported with `--rule` and with a config entry.</summary>
     /// <param name="pRule">Rule id; its fixture is tests\lint\ID.pas.</param>
     [Test]
-    [TestCase('used-before-assignment', 'used-before-assignment')]
-    [TestCase('object-leak', 'object-leak')]
+    [TestCase('maybe-used-before-assignment', 'maybe-used-before-assignment')]
+    [TestCase('maybe-object-leak', 'maybe-object-leak')]
     [TestCase('out-param-not-set', 'out-param-not-set')]
     [TestCase('method-pascalcase', 'method-pascalcase')]
     [TestCase('param-name-prefix', 'param-name-prefix')]
@@ -57,7 +57,7 @@ uses
   DLT.WorkDir;
 
 const
-  REASON_TAG = 'PREC28';
+  REASON_TAG = 'PREC2';
   LINT_DIR   = 'tests\lint\';
 
 function TDLTV280Prec28BDefaultsTest.Fires(const pUnit, pRule, pConfig: string; const pExtra: TArray<string>): Boolean;

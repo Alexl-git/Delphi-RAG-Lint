@@ -554,9 +554,9 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   DEFAULT_REASONS: array[0..28] of TDefaultReason = (
     (Id: 'maybe-used-before-assignment';
-     Why: 'OFF since 2.8 (PREC28): 45 read after the repairs of 2.8, 16 right: most others test one condition twice (if A then set; .. if A then read), which the analysis does not link; still worth a run by hand'),
+     Why: 'OFF: what is proved stays in used-before-assignment (FLOWPREC29). Of this part about 7 of 20 were right (PREC28): most others test one condition twice (if A then set; .. if A then read); worth a run by hand'),
     (Id: 'maybe-object-leak';
-     Why: 'OFF since 2.8 (PREC28): 20 read after the repairs of 2.8, 10 right: the others are handed to an owner on a way the analysis does not see'),
+     Why: 'OFF: what is proved stays in object-leak (FLOWPREC29). 20 read before the two were split, 10 right (PREC28): the others are handed to an owner on a way the analysis does not see'),
     (Id: 'outputdebugstring';
      Why: 'OFF since 2.8 (PREC28): 20 read, 14 right: the others are the last resort of an error handler or a trace on purpose'),
     (Id: 'taint-command-injection';

@@ -408,6 +408,8 @@
   "manual-rounding": {},
   "math-argument-out-of-domain": {"cwe": ["CWE-682"], "cert": ["FLP32-C"]},
   "math-single-overload": {},
+  "maybe-object-leak": {"cwe": ["CWE-401"], "cert": ["MEM31-C"], "misra": ["MISRA-C-2012-R22.1"]},
+  "maybe-used-before-assignment": {"cwe": ["CWE-457"], "cert": ["EXP33-C"], "misra": ["MISRA-C-2012-R9.1"]},
   "member-could-be-private": {"cwe": ["CWE-1061"]},
   "member-hides-ancestor-member": {},
   "memory-op-count-exceeds-buffer": {"cwe": ["CWE-787","CWE-805"]},

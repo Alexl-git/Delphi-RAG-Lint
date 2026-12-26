@@ -122,9 +122,15 @@ type
     /// <summary>pArgs with `--enable` for the rules 2.8 switched off (RULES_OFF_SINCE_28): the tests written while they were ON
     /// keep their positive controls, and their 'not reported' checks do not pass on a rule that never ran.</summary>
     /// <param name="pArgs">The verb and its arguments, without the exe.</param>
-    /// <returns>pArgs unchanged for any verb but lint / lint-all, with `--rule`, with `--enable all`, and while PlainDefaults
-    /// is set. A rule that `--disable` names is left out.</returns>
+    /// <returns>pArgs unchanged for any verb but lint / lint-all, with `--enable all`, and while PlainDefaults is set. A rule
+    /// that `--disable` names is left out; with `--rule` only a rule of RULES_SPLIT_IN_29 gets its second id.</returns>
     class function WithRulesBefore28(const pArgs: TArray<string>): TArray<string>;
+    /// <summary>The answer of a lint / lint-all run as the tests from before 2.9 read it: RULES_SPLIT_IN_29 reported under one
+    /// id what now has two, so `maybe-ID` is written as `ID`. An absence check then covers both, as it did.</summary>
+    /// <param name="pArgs">The verb and its arguments, without the exe.</param>
+    /// <param name="pText">What the run wrote.</param>
+    /// <returns>pText unchanged for any other verb and while PlainDefaults is set.</returns>
+    class function WithRulesJoined(const pArgs: array of string; const pText: string): string;
     /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
     /// without it the P4 evidence says the test ran no engine.</summary>
     class procedure NoteSpawn;
@@ -334,7 +340,12 @@ end;
 class function TDLProcess.WithRulesBefore28(const pArgs: TArray<string>): TArray<string>;
 begin
   Result:= Copy(pArgs);
-  if PlainDefaults or (Length(pArgs) = 0) or not MatchStr(pArgs[0], ['lint', 'lint-all']) or MatchStr('--rule', pArgs) then Exit;
+  if PlainDefaults or (Length(pArgs) = 0) or not MatchStr(pArgs[0], ['lint', 'lint-all']) then Exit;
+  for var I: Integer:= 2 to High(Result) do
+    if MatchStr(Result[I - 1], ['--rule', '--disable', '--enable']) then
+      for var Id: string in RULES_SPLIT_IN_29 do
+        if MatchText(Id, Result[I].Split([','])) then Result[I]:= Result[I] + ',' + UNSURE_PREFIX + Id;
+  if MatchStr('--rule', pArgs) then Exit;
   var Off: string:= '';
   var EnableAt: Integer:= -1;
   for var I: Integer:= 1 to High(Result) - 1 do
@@ -347,6 +358,13 @@ begin
   if Ids = '' then Exit;
   if EnableAt > 0 then Result[EnableAt]:= Result[EnableAt] + Ids
   else Result:= Result + ['--enable', Ids.Substring(1)];
+end;
+
+class function TDLProcess.WithRulesJoined(const pArgs: array of string; const pText: string): string;
+begin
+  Result:= pText;
+  if PlainDefaults or (Length(pArgs) = 0) or not MatchStr(pArgs[0], ['lint', 'lint-all']) then Exit;
+  for var Id: string in RULES_SPLIT_IN_29 do Result:= Result.Replace(UNSURE_PREFIX + Id, Id);
 end;
 
 class function TDLProcess.Run(const pExe: string; const pArgs: array of string; const pWorkDir: string;
@@ -432,7 +450,7 @@ begin
   finally
     CloseHandle(Job); { KILL_ON_JOB_CLOSE: a grandchild still running dies here }
   end;
-  Result.StdOut:= ReadAndDrop(OutPath);
+  Result.StdOut:= WithRulesJoined(pArgs, ReadAndDrop(OutPath));
   Result.StdErr:= ReadAndDrop(ErrPath) + StartFailureHint(pExe, Result.ExitCode);
   var Base: string:= LowerCase(ExtractFileName(pExe));
   if not pAllowCrash and not Result.TimedOut and (Base.StartsWith('drag-lint') or Base.StartsWith('dltester')) then

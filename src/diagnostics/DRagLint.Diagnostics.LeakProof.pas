@@ -48,6 +48,7 @@ type
     FTexts   : TDictionary<string, string>;
     FMembers : TDictionary<string, Boolean>;
     FSelfEnds: TDictionary<string, Boolean>;
+    FNilOwner: Boolean; { the constructor being read got nil as its first argument }
     function ChainsOf(const ATypeName: string): TArray<TChain>;
     function ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol): TChain;
     function TextOf(const AClass: TClassRef): string;
@@ -55,6 +56,7 @@ type
     function MemberAt(const AChain: TChain; const AName: string; AFrom: Integer; out AIndex: Integer): TSymbol;
     function Accessor(const AChain: TChain; const AName: string; AFrom: Integer; const AWord: string): string;
     function BodyKeeps(const AChain: TChain; const AMethod: string; AFrom, ADepth: Integer): Boolean;
+    function WithoutInnerUse(const AChain: TChain; const ABody: string): string;
     function KeepsIn(const AChain: TChain; const AMember: string; AUse: TMemberUse): Boolean;
     function HelperHas(const AMember: string): Boolean;
     function EndsItself(const AClass: TClassRef): Boolean;
@@ -69,8 +71,9 @@ type
     /// known, no constructor named ACtor hands Self to anybody, and no method of the class ends the object by itself.</summary>
     /// <param name="ATypeName">Class name as written at the constructor call.</param>
     /// <param name="ACtor">Name of the constructor.</param>
+    /// <param name="ANilOwner">True when the first argument of the constructor is nil: a component made that way has no owner.</param>
     /// <returns>False when the class is unknown or its source cannot be read.</returns>
-    function MakerMustFree(const ATypeName, ACtor: string): Boolean;
+    function MakerMustFree(const ATypeName, ACtor: string; ANilOwner: Boolean = False): Boolean;
     /// <summary>True when using this member neither frees the object nor gives anybody a reference to it.</summary>
     /// <param name="ATypeName">Class the object was made as.</param>
     /// <param name="AMember">Name of the member.</param>
@@ -102,6 +105,14 @@ type
 function LeakProof(ACfg: TCfg; AVars: TRoutineVarTable; AIdx: Integer; const ASrc: TBytes; ACare: TObjectCare;
   const AOwns: TCallArgOwns; out ALine: Integer): TLeakProof;
 
+/// <summary>True when code of a file can name what a unit declares: it is the file's own unit, System, or in its uses clause,
+/// there with or without the scope (`Classes` for System.Classes).</summary>
+/// <param name="AStore">Index the file is in.</param>
+/// <param name="AFileId">The file that names the type.</param>
+/// <param name="AUnitPath">Source path of the unit that declares it.</param>
+/// <returns>False also when the uses clause is not known.</returns>
+function UnitIsSeen(const AStore: ISymbolStore; AFileId: Int64; const AUnitPath: string): Boolean;
+
 implementation
 
 uses
@@ -113,10 +124,13 @@ const
   MAX_DEPTH = 3; { calls followed inside a class }
   { `Self` used without letting go of it: a member of Self, a comparison, the sender of an event, the owner reference of a
     part (`FItems := TItems.Create(Self)`), the copy protocol of TPersistent }
-  HARMLESS_SELF = '\bAssignTo\s*\(\s*Self\s*\)|\bSelf\s*\.|(?:<>|=)\s*Self\b|\bSelf\s*(?:<>|=)|\bF?On\w+\s*\(\s*Self\b|\.Create\w*\s*\(\s*Self\s*\)|\bSelf\s+is\b|\bClassType\b';
-  ENDS_SELF = '(?<![.\w])(?:Free|Release|Destroy|DisposeOf)\s*(?:;|\(\s*\)|\s(?:end|else|until)\b)|\bSelf\s*\.\s*(?:Free|Release|Destroy|DisposeOf)\b'
+  HARMLESS_SELF = '\bAssignTo\s*\(\s*Self\s*\)|\bSelf\s*\.|(?:<>|(?<!:)=)\s*Self\b|\bSelf\s*(?:<>|=)|\bF?On\w+\s*\(\s*Self\b|\.Create\w*\s*\(\s*Self\s*\)|\bSelf\s+is\b|\bClassType\b'
+    { an exception that names the object; a listener that is told when the object goes }
+    + '|\braise\b[^;]*;|\b(?:Remove)?FreeNotification\s*\(\s*Self\s*\)';
+  ENDS_SELF = '(?<![.\w])(?<!inherited )(?:Free|Release|Destroy|DisposeOf)\s*(?:;|\(\s*\)|\s(?:end|else|until)\b)|\bSelf\s*\.\s*(?:Free|Release|Destroy|DisposeOf)\b'
     + '|\bFreeAndNil\s*\(\s*Self\b|\bcaFree\b|\bFreeOnTerminate\s*:=|\bCM_RELEASE\b';
   OPTS: TRegExOptions = [roIgnoreCase, roMultiLine];
+
 
 { Pascal text without comments and string literals, so that a word found in it is code. }
 function CodeOnly(const AText: string): string;
@@ -124,9 +138,24 @@ begin
   Result := TRegEx.Replace(AText, '''(?:[^''\r\n]|'''')*''|\{[^}]*\}|\(\*[\s\S]*?\*\)|//[^\r\n]*', ' ');
 end;
 
+{ The text of a group; '' when there was no match or the group took no part in it. }
+function GroupText(const AMatch: TMatch; AGroup: Integer): string;
+begin
+  Result := if AMatch.Success and (AGroup < AMatch.Groups.Count) then AMatch.Groups[AGroup].Value else '';
+end;
+
 function NodeStr(const N: TTSNode; const ASrc: TBytes): string;
 begin
   Result := if N.IsNull then '' else TEncoding.UTF8.GetString(ASrc, Integer(N.StartByte), Integer(N.EndByte - N.StartByte));
+end;
+
+function UnitIsSeen(const AStore: ISymbolStore; AFileId: Int64; const AUnitPath: string): Boolean;
+begin
+  var UnitName: string := ChangeFileExt(ExtractFileName(AUnitPath), '');
+  if MatchText(UnitName, ['System', 'SysInit']) or SameText(AUnitPath, AStore.GetFilePath(AFileId)) then Exit(True);
+  for var Used: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do
+    if SameText(Used.UnitName, UnitName) or EndsText('.' + Used.UnitName, UnitName) then Exit(True);
+  Result := False;
 end;
 
 function ClassKey(const AClass: TSymbol; const AStore: ISymbolStore): string;
@@ -183,7 +212,7 @@ function TObjectCare.ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol):
       var Hits: Integer := 0;
       if Assigned(FLibStore) and (AFrom <> FLibStore) then
         for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Up.Name.Substring(Up.Name.LastIndexOf('.') + 1)) do
-          if (Sym.Kind = skClass) and not Sym.IsHelper then
+          if (Sym.Kind = skClass) and not Sym.IsHelper and UnitIsSeen(AFrom, AWhat.FileId, FLibStore.GetFilePath(Sym.FileId)) then
           begin
             Inc(Hits);
             if Hits = 1 then Climb(FLibStore, Sym);
@@ -199,7 +228,7 @@ begin
 end;
 
 { The candidates for a type name: the one class the project resolves it to, else every class of that name in the library
-  (TBitmap is one of the VCL and one of FMX); an answer has to hold for all of them. }
+  that this file can name (TBitmap is one of the VCL and one of FMX); an answer has to hold for all of them. }
 function TObjectCare.ChainsOf(const ATypeName: string): TArray<TChain>;
 begin
   var Key: string := LowerCase(ATypeName);
@@ -211,7 +240,11 @@ begin
   if (Own.Id > 0) and (Own.Kind = skClass) then Result := [ChainFrom(FStore, Own)]
   else if (Own.Id <= 0) and Assigned(FLibStore) then
     for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Bare) do
-      if (Sym.Kind = skClass) and not Sym.IsHelper then Result := Result + [ChainFrom(FLibStore, Sym)];
+      if (Sym.Kind in [skClass, skRecord, skInterface]) and not Sym.IsHelper and UnitIsSeen(FStore, FFileId, FLibStore.GetFilePath(Sym.FileId)) then
+      begin
+        if Sym.Kind <> skClass then Exit(nil); { it may be the one that is meant }
+        Result := Result + [ChainFrom(FLibStore, Sym)];
+      end;
   FChains.Add(Key, Result);
 end;
 
@@ -229,7 +262,7 @@ function TObjectCare.BodiesOf(const AClass: TClassRef; const AMethod: string): T
 begin
   Result := nil;
   for var M: TMatch in TRegEx.Matches(TextOf(AClass), Format(
-    '^[ \t]*(?:class[ \t]+)?(?:procedure|function|constructor|destructor)\s+(?:\w+(?:<[^>]*>)?\.)*%s(?:<[^>]*>)?\.%s\b[\s\S]*?^end[ \t]*;',
+    '^[ \t]*(?:class[ \t]+)?(?:procedure|function|constructor)\s+(?:\w+(?:<[^>]*>)?\.)*%s(?:<[^>]*>)?\.%s\b[\s\S]*?^end[ \t]*;',
     [TRegEx.Escape(AClass.Sym.Name), AMethod]), OPTS) do
     Result := Result + [M.Value];
 end;
@@ -266,6 +299,27 @@ begin
   until At > High(AChain.Links);
 end;
 
+{ ABody without the places where the object keeps a reference to itself: `FList := Self`, or `FPart.FOwner := Self` with a
+  part this body makes. A class variable is no such place, everybody reads it. }
+function TObjectCare.WithoutInnerUse(const AChain: TChain; const ABody: string): string;
+
+  function IsOwnField(const AName: string): Boolean;
+  begin
+    var At: Integer;
+    Result := (MemberAt(AChain, AName, 0, At).Kind = skField) and (At >= 0)
+      and not TRegEx.IsMatch(TextOf(AChain.Links[At]),
+        '\bclass\s+(?:thread)?var\b(?:(?!\b(?:procedure|function|constructor|destructor|property|end|private|public|protected|published|strict)\b)[\s\S])*?\b' + TRegEx.Escape(AName) + '\s*[,:]', OPTS);
+  end;
+
+begin
+  Result := ABody;
+  for var M: TMatch in TRegEx.Matches(ABody, '(?<![.\w])(\w+)(\s*\.\s*\w+)?\s*:=\s*Self\s*(?=;|\bend\b|\belse\b)', OPTS) do
+    if IsOwnField(M.Groups[1].Value)
+       and ((GroupText(M, 2) = '') or TRegEx.IsMatch(ABody, '(?<![.\w])' + M.Groups[1].Value + '\s*:=\s*[\w.]+(?:<[^;]*?>)?\.Create\b', OPTS)) then
+      Result := Result.Replace(M.Value, ' ');
+  if FNilOwner then Result := TRegEx.Replace(Result, '\bif\s+(\w+)\s*<>\s*nil\s+then\s+\1\s*\.\s*InsertComponent\s*\(\s*Self\s*\)', ' ', OPTS);
+end;
+
 { True when no body of AMethod, looked for from link AFrom on, lets go of Self or ends the object. Own methods it calls are
   followed; behind MAX_DEPTH calls the answer is True, a hand-over that deep belongs to the class's inner life. }
 function TObjectCare.BodyKeeps(const AChain: TChain; const AMethod: string; AFrom, ADepth: Integer): Boolean;
@@ -273,7 +327,7 @@ var
   Bodies: TArray<string>;
   At    : Integer;
 begin
-  var Key: string := Format('%s#%s#%d', [ClassKey(AChain.Links[0].Sym, AChain.Links[0].Store), LowerCase(AMethod), AFrom]);
+  var Key: string := Format('%s#%s#%d#%d', [ClassKey(AChain.Links[0].Sym, AChain.Links[0].Store), LowerCase(AMethod), AFrom, Ord(FNilOwner)]);
   if FMembers.TryGetValue(Key, Result) then Exit;
   FMembers.Add(Key, True); { a method that calls itself }
   Bodies := nil;
@@ -287,8 +341,7 @@ begin
   for var Body: string in Bodies do
   begin
     if not Result then Break;
-    if TRegEx.IsMatch(Body, ENDS_SELF, OPTS) or TRegEx.IsMatch(TRegEx.Replace(Body, HARMLESS_SELF, ' ', OPTS), '\bSelf\b', OPTS) then
-      Exit(False);
+    if TRegEx.IsMatch(Body, ENDS_SELF, OPTS) or TRegEx.IsMatch(TRegEx.Replace(WithoutInnerUse(AChain, Body), HARMLESS_SELF, ' ', OPTS), '\bSelf\b', OPTS) then Exit(False);
     if ADepth >= MAX_DEPTH then Continue;
     var Seen: string := ';' + LowerCase(AMethod) + ';';
     for var Call: TMatch in TRegEx.Matches(Body, '(?<![.\w])(inherited\s+)?([A-Za-z_]\w*)\s*(?=[(;])', OPTS) do
@@ -301,11 +354,18 @@ begin
       var Link: Integer;
       var Member: TSymbol := MemberAt(AChain, Name, if Above then At + 1 else 0, Link);
       if (Member.Id <= 0) or not (Member.Kind in [skMethod, skConstructor, skProcedure, skFunction]) then Continue;
-      if (BodiesOf(AChain.Links[Link], Name) <> nil) and not BodyKeeps(AChain, Name, Link, ADepth + 1) then
-      begin
-        Result := False;
-        Break;
+      if BodiesOf(AChain.Links[Link], Name) = nil then Continue;
+      var OldNil: Boolean := FNilOwner;
+      { nil only goes up with the first parameter }
+      if Above and FNilOwner and not SameText(Call.Groups[2].Value, 'inherited') then
+        FNilOwner := SameText(GroupText(TRegEx.Match(Body, '\binherited\s+' + Name + '\s*\(\s*(\w+)', OPTS), 1),
+          GroupText(TRegEx.Match(Body, '^[^(;]*\(\s*(?:const\s+)?(\w+)', OPTS), 1));
+      try
+        Result := BodyKeeps(AChain, Name, Link, ADepth + 1);
+      finally
+        FNilOwner := OldNil;
       end;
+      if not Result then Break;
     end;
   end;
   FMembers.AddOrSetValue(Key, Result);
@@ -319,8 +379,9 @@ begin
     if (Sym.ParentId > 0) and (Sym.Kind in [skMethod, skProperty]) and FStore.GetSymbolById(Sym.ParentId).IsHelper then Exit(True);
 end;
 
-{ True when a method of the class ends the object: `Free;` in a message handler, Action := caFree, FreeOnTerminate. The
-  reference counting of an interfaced object runs only for somebody who got an interface, which is a hand-over seen
+{ True when a method that runs without being called by the owner ends the object: `Free;` in a message handler, in an
+  overridden method, in an event handler (Action := caFree), FreeOnTerminate. A plain method is judged where it is called.
+  The reference counting of an interfaced object runs only for somebody who got an interface, which is a hand-over seen
   elsewhere. }
 function TObjectCare.EndsItself(const AClass: TClassRef): Boolean;
 begin
@@ -330,13 +391,16 @@ begin
   for var Body: string in BodiesOf(AClass, '(?!_Release\b)\w+') do
     if TRegEx.IsMatch(Body, ENDS_SELF, OPTS) then
     begin
-      Result := True;
-      Break;
+      var Name: string := GroupText(TRegEx.Match(Body, '\.(\w+)(?:<[^>]*>)?\s*(?:[(:;]|$)', OPTS), 1);
+      var Method: TSymbol := AClass.Store.FindChildSymbolByName(AClass.Sym.Id, Name);
+      Result := (Method.Id <= 0) or TRegEx.IsMatch(Method.Directives, '\b(?:message|virtual|dynamic|override)\b', [roIgnoreCase])
+        or TRegEx.IsMatch(Method.Signature, '^\(\s*(?:const\s+)?\w+\s*:\s*TObject\b', [roIgnoreCase]);
+      if Result then Break;
     end;
   FSelfEnds.Add(Key, Result);
 end;
 
-function TObjectCare.MakerMustFree(const ATypeName, ACtor: string): Boolean;
+function TObjectCare.MakerMustFree(const ATypeName, ACtor: string; ANilOwner: Boolean): Boolean;
 begin
   var Chains: TArray<TChain> := ChainsOf(ATypeName);
   Result := Chains <> nil;
@@ -348,7 +412,12 @@ begin
     var At: Integer;
     var Ctor: TSymbol := MemberAt(Chain, ACtor, 0, At);
     { no constructor of its own: the one of TObject }
-    if (Ctor.Id > 0) and (BodiesOf(Chain.Links[At], ACtor) <> nil) and not BodyKeeps(Chain, ACtor, At, 0) then Exit(False);
+    FNilOwner := ANilOwner;
+    var Kept: Boolean := (Ctor.Id <= 0) or (BodiesOf(Chain.Links[At], ACtor) = nil) or BodyKeeps(Chain, ACtor, At, 0);
+    FNilOwner := False;
+    if Kept and (MemberAt(Chain, 'AfterConstruction', 0, At).Id > 0) and (BodiesOf(Chain.Links[At], 'AfterConstruction') <> nil) then
+      Kept := BodyKeeps(Chain, 'AfterConstruction', At, 0);
+    if not Kept then Exit(False);
     for var Link: TClassRef in Chain.Links do
       if not SameText(Link.Sym.Name, 'TObject') and EndsItself(Link) then Exit(False);
   end;
@@ -393,8 +462,8 @@ type
 function LeakProof(ACfg: TCfg; AVars: TRoutineVarTable; AIdx: Integer; const ASrc: TBytes; ACare: TObjectCare;
   const AOwns: TCallArgOwns; out ALine: Integer): TLeakProof;
 var
-  TypeName: string;                      { class made at every creation; '' = none yet }
-  Known   : Boolean;                     { every creation makes that class and leaves it to us }
+  Types   : TArray<string>;              { the classes made for the variable }
+  Known   : Boolean;                     { every creation leaves the object to us }
   Seen    : TDictionary<Cardinal, Boolean>; { start of every mention inside the graph }
   Effects : TArray<TArray<TItemEffect>>;
   Reached : TArray<Boolean>;
@@ -425,7 +494,9 @@ var
       if not AWritten.IsNull and (AWritten.StartByte = N.StartByte) and (AWritten.EndByte = N.EndByte) then Use := muWrite
       else if (Up.NodeType = 'statement') or (Up.NodeType = 'exprCall') and (Up.ChildByField('entity').StartByte = N.StartByte) then Use := muCall
       else if (Up.NodeType = 'exprUnary') and (Up.ChildByField('operator').NodeType = 'kAt') then Exit(True);
-      Exit(not ACare.MemberKeeps(TypeName, NodeStr(N.ChildByField('rhs'), ASrc).Trim, Use));
+      for var One: string in Types do
+        if not ACare.MemberKeeps(One, NodeStr(N.ChildByField('rhs'), ASrc).Trim, Use) then Exit(True);
+      Exit(False);
     end;
     if (K = 'exprSubscript') and IsVar(N.ChildByField('entity')) then
     begin
@@ -456,11 +527,17 @@ var
       if LetsGo(N.NamedChild(I), AWritten) then Result := True;
   end;
 
-  { `T.Create(..)` or `T.Create`: the type and the constructor. }
-  procedure Constructed(const ARhs: TTSNode; out AType, ACtor: string);
+  { `T.Create(..)` or `T.Create`: the type, the constructor, and whether its first argument is nil. }
+  procedure Constructed(const ARhs: TTSNode; out AType, ACtor: string; out ANilOwner: Boolean);
   begin
     var Dot: TTSNode := ARhs;
-    if Dot.NodeType = 'exprCall' then Dot := Dot.ChildByField('entity');
+    ANilOwner := False;
+    if Dot.NodeType = 'exprCall' then
+    begin
+      var Args: TTSNode := Dot.ChildByField('args');
+      ANilOwner := not Args.IsNull and (Args.NamedChildCount > 0) and SameText(NodeStr(Args.NamedChild(0), ASrc).Trim, 'nil');
+      Dot := Dot.ChildByField('entity');
+    end;
     AType := NodeStr(Dot.ChildByField('lhs'), ASrc).Trim;
     ACtor := NodeStr(Dot.ChildByField('rhs'), ASrc).Trim;
   end;
@@ -493,22 +570,23 @@ var
     Result := if ExprIsConstructor(Rhs, ASrc) then ieCreates else ieReplaces;
   end;
 
-  { The class of every creation. Two classes for one variable are no case for the member questions. }
+  { The class of every creation. }
   procedure ReadCreations;
   begin
     Known := True;
-    TypeName := '';
+    Types := nil;
     for var Block: TCfgBlock in ACfg.Blocks do
       for var Item: TCfgItem in Block.Items do
         if not Item.Opaque and (Item.Node.NodeType = 'assignment') and (AssignmentTargetIndex(Item.Node, ASrc, AVars) = AIdx)
            and ExprIsConstructor(Item.Node.ChildByField('rhs'), ASrc) then
         begin
           var Made, Ctor: string;
-          Constructed(Item.Node.ChildByField('rhs'), Made, Ctor);
-          if (TypeName <> '') and not SameText(TypeName, Made) or not ACare.MakerMustFree(Made, Ctor) then Known := False;
-          TypeName := Made;
+          var NilOwner: Boolean;
+          Constructed(Item.Node.ChildByField('rhs'), Made, Ctor, NilOwner);
+          if not ACare.MakerMustFree(Made, Ctor, NilOwner) then Known := False;
+          if not MatchText(Made, Types) then Types := Types + [Made];
         end;
-    if TypeName = '' then Known := False;
+    if Types = nil then Known := False;
   end;
 
   { True when the routine mentions the variable where the graph has no item. }
@@ -578,6 +656,23 @@ var
       end;
   end;
 
+  { The graph leads a raise to the exit. Inside the body of a try..except it goes to the handler, which has its own way. }
+  function RaisesIntoHandler(ABlock: Integer): Boolean;
+  begin
+    Result := False;
+    if ACfg.Blocks[ABlock].Items.Count = 0 then Exit;
+    var N: TTSNode := ACfg.Blocks[ABlock].Items.Last.Node;
+    if not ACfg.Blocks[ABlock].NoReturn and not TRegEx.IsMatch(NodeStr(N, ASrc), '^\s*(?:raise|Abort)\b', [roIgnoreCase]) then Exit;
+    var Start: Cardinal := N.StartByte;
+    while not N.IsNull and (N.StartByte <> ACfg.RoutineNode.StartByte) do
+    begin
+      if N.NodeType = 'try' then
+        for var I: Integer := 0 to N.NamedChildCount - 1 do
+          if (N.NamedChild(I).NodeType = 'kExcept') and (N.NamedChild(I).StartByte > Start) then Exit(True);
+      N := N.Parent;
+    end;
+  end;
+
   { A block in front of the exit that every path enters or leaves with the object open. Open starts as "yes" everywhere
     and only ever falls, so what stays is true on all paths. }
   function OpenWayOut(out ALastLine: Integer): Boolean;
@@ -602,7 +697,7 @@ var
     Result := False;
     ALastLine := 0;
     for var P: Integer in ACfg.Blocks[ACfg.ExitIdx].Pred do
-      if Reached[P] and not ACfg.Blocks[P].EndsProcess and OpenAfter(P, Open[P]) then
+      if Reached[P] and not ACfg.Blocks[P].EndsProcess and OpenAfter(P, Open[P]) and not RaisesIntoHandler(P) then
       begin
         var Last: Integer := ACfg.Blocks[P].Items.Count - 1;
         if Last >= 0 then ALastLine := Integer(ACfg.Blocks[P].Items[Last].Node.StartPoint.Row) + 1;
