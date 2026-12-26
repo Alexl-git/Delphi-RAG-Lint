@@ -3,7 +3,7 @@
 @TDLTV240cqstail24CacheMemoTest.V240cqstail24Check
 	.cache_bag_cleared_fires
 	.cache_built_once_silent
-	.cache_cleared_fires
+	.cache_cleared_silent
 	.cache_exit_probe_silent
 	.cache_fill_every_call_fires
 	.cache_if_probe_silent
