@@ -295,7 +295,7 @@ const
 
   ARGS: array[0..100] of TArgSpec = (
     (Tool: T_BORDER_LINKS; Name: 'group'; Switch: '--group'; Kind: akText; Required: True; Help: 'A group of the manifest, a .groupproj file, or all'),
-    (Tool: T_BORDER_LINKS; Name: A_QNAME; Switch: '--qname'; Kind: akText; Help: 'A protocol of the manifest, an enum (Unit.TType) or constants (Unit.PREFIX*); optional, default all declared protocols'),
+    (Tool: T_BORDER_LINKS; Name: A_QNAME; Switch: '--qname'; Kind: akText; Help: 'A protocol of the manifest, an enum (Unit.TType), one constant (Unit.CONSTANT, Unit.TType.Value) or constants (Unit.PREFIX*); optional, default all declared protocols'),
     (Tool: T_BORDER_LINKS; Name: A_NAME; Switch: '--name'; Kind: akText; Help: 'Only this constant (optional)'),
     (Tool: T_BORDER_LINKS; Name: 'candidates'; Switch: '--candidates'; Kind: akFlag; Help: 'List likely protocols with evidence and the manifest line instead; not with qname, name or only (optional)'),
     (Tool: T_BORDER_LINKS; Name: 'only'; Switch: '--only'; Kind: akText; Help: 'Comma list of linked, no-handler, no-sender, same-side, unused (optional, default all but unused)'),

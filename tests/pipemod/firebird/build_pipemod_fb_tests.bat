@@ -8,5 +8,5 @@ if not "%~1"=="" set "DCU=%~f1\dcu-fbtests"
 call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 cd /D "%~dp0"
 if not exist "%DCU%" mkdir "%DCU%"
-dcc64 -B -NU"%DCU%" -E"%BIN%" -U"..\..\..\src\pipemod;..\..\..\src\sql;..\..\..\src\cli;..\..\..\src\core;..\..\..\src\lint;..\..\..\src\tools\data-modules\firebird" -NSSystem;Winapi;System.Win;Data;FireDAC PipeModFirebirdTests.dpr
+dcc64 -B -NU"%DCU%" -E"%BIN%" -U"..\..\..\src\pipemod;..\..\..\src\sql;..\..\..\src\cli;..\..\..\src\core;..\..\..\src\lint;..\..\..\src\lint\v280;..\..\..\src\tools\data-modules\firebird" -NSSystem;Winapi;System.Win;Data;FireDAC PipeModFirebirdTests.dpr
 echo BUILD_EXITCODE=%errorlevel%

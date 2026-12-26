@@ -39,10 +39,10 @@ const
   CALLERS_VERB = 'find-callers';
   IMPACT_VERB = 'impact';
   BORDER_VERB = 'border-links';
-  USAGE_BORDER = 'Usage: drag-lint query border-links --group <name | x.groupproj | all> [--qname <protocol | Unit.TEnum | Unit.PREFIX*>] [--name <constant>] ' +
+  USAGE_BORDER = 'Usage: drag-lint query border-links --group <name | x.groupproj | all> [--qname <protocol | Unit.TEnum | Unit.CONSTANT | Unit.PREFIX*>] [--name <constant>] ' +
     '[--only linked,no-handler,no-sender,same-side,unused] [--platform <p>] [--config <manifest>] [--json]' + sLineBreak +
     '       drag-lint query border-links --candidates --group <name | x.groupproj | all> [--platform <p>] [--config <manifest>] [--json]';
-  NO_PROTOCOL = 'no protocol is declared: find likely ones with --candidates, name the constants with --qname <Unit.TEnum | Unit.PREFIX*>, or declare them in the manifest under indexes.protocols.';
+  NO_PROTOCOL = 'no protocol is declared: find likely ones with --candidates, name the constants with --qname <Unit.TEnum | Unit.CONSTANT | Unit.PREFIX*>, or declare them in the manifest under indexes.protocols.';
   USAGE_CALLERS = 'Usage: drag-lint query find-callers --name <X> | --qname <Unit.TType.Member> | --in <file> --line <L> [--col <C>] ' +
     '--group <name | x.groupproj | all> [--platform <p>] [--config <manifest>] [--calls-only] [--json]';
   USAGE_IMPACT = 'Usage: drag-lint impact --qname <Unit.TType.Member> --group <name | x.groupproj | all> [--depth N] [--platform <p>] ' +
