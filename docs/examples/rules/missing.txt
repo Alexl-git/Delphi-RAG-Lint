@@ -1,7 +1,2 @@
 # Rules without an example. Take the line out when you add docs\examples\rules\<rule>.md. A new rule comes with its example.
 rule-skipped-budget
-# new: rules of 2.7 and 2.8 that came after the pages were written
-dfm-tab-order-not-visual
-main-thread-deadlock
-rtl-result-discarded
-start-value-lost-in-trygetvalue
