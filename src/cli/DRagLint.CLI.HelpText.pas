@@ -435,8 +435,8 @@ begin
   Writeln('                               %LOCALAPPDATA%\drag-lint\control-channel-audit.log (who asked: pid + exe, when).');
   Writeln('  drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]   (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner''s: --resume --owner NAME ends only it, other owners'' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- build\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)');
   Writeln('  drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.');
-  Writeln('  drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]   (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)');
   Writeln('  drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)');
+  Writeln('  drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]   (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)');
   Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms; ask `schema --format json` for the columns)');
   Writeln('  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.');
   Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)');
@@ -1051,15 +1051,6 @@ begin
   Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
   Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
-  Writeln('  drag-lint routine-history    --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]');
-  Writeln('                               who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.');
-  Writeln('                               Read with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,');
-  Writeln('                               and one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.');
-  Writeln('                               Kept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.');
-  Writeln('                               The hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.');
-  Writeln('                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.');
-  Writeln('                               What was read goes to stderr. --json = schema routine-history/1.');
-  Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
   Writeln('  drag-lint codemap new        <map> [--text <note>] (--db <file.sqlite> | --project <X.dproj>)   (a map of units, types, routines and fields you choose and keep)');
   Writeln('                               A map is the file <index folder>\maps\<map>.dlmap.json: names, groups and notes, no path and no link. Commit it and share it.');
   Writeln('                               In every codemap verb <map> may also be the full path of a *.dlmap.json file.');
@@ -1084,6 +1075,15 @@ begin
   Writeln('                               One click in the window of a map: changes a working copy below the temporary folder, writes its page to <file>; exit 1 = refused, the page says why.');
   Writeln('                               Steps with <qname>: add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note. Without: open, new, save, save-as, discard.');
   Writeln('                               --text is the group, the note or the new name. Only save, save-as and new write a map file; what is not saved stays in the working copy.');
+  Writeln('  drag-lint routine-history    --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]');
+  Writeln('                               who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.');
+  Writeln('                               Read with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,');
+  Writeln('                               and one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.');
+  Writeln('                               Kept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.');
+  Writeln('                               The hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.');
+  Writeln('                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.');
+  Writeln('                               What was read goes to stderr. --json = schema routine-history/1.');
+  Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -1158,6 +1158,8 @@ begin
   Writeln('       see wiki page: rule-time-budget');
   Writeln('  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
   Writeln('       see wiki page: lazy-init');
+  Writeln('  drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]');
+  Writeln('       see wiki page: autofix-wave');
   Writeln('  drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]');
   Writeln('       see wiki page: Copy-Diagnostics-Current-File');
   Writeln('  drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]');
@@ -1880,14 +1882,14 @@ begin
     Writeln('  drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.');
     Exit;
   end;
-  if pVerb = 'rule-check' then
-  begin
-    Writeln('  drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]   (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)');
-    Exit;
-  end;
   if pVerb = 'rule-allow' then
   begin
     Writeln('  drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)');
+    Exit;
+  end;
+  if pVerb = 'rule-check' then
+  begin
+    Writeln('  drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]   (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)');
     Exit;
   end;
   if pVerb = 'sql' then
@@ -2836,19 +2838,6 @@ begin
     Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
     Exit;
   end;
-  if pVerb = 'routine-history' then
-  begin
-    Writeln('  drag-lint routine-history    --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]');
-    Writeln('                               who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.');
-    Writeln('                               Read with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,');
-    Writeln('                               and one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.');
-    Writeln('                               Kept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.');
-    Writeln('                               The hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.');
-    Writeln('                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.');
-    Writeln('                               What was read goes to stderr. --json = schema routine-history/1.');
-    Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
-    Exit;
-  end;
   if pVerb = 'codemap' then
   begin
     Writeln('  drag-lint codemap new        <map> [--text <note>] (--db <file.sqlite> | --project <X.dproj>)   (a map of units, types, routines and fields you choose and keep)');
@@ -2875,6 +2864,19 @@ begin
     Writeln('                               One click in the window of a map: changes a working copy below the temporary folder, writes its page to <file>; exit 1 = refused, the page says why.');
     Writeln('                               Steps with <qname>: add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note. Without: open, new, save, save-as, discard.');
     Writeln('                               --text is the group, the note or the new name. Only save, save-as and new write a map file; what is not saved stays in the working copy.');
+    Exit;
+  end;
+  if pVerb = 'routine-history' then
+  begin
+    Writeln('  drag-lint routine-history    --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]');
+    Writeln('                               who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.');
+    Writeln('                               Read with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,');
+    Writeln('                               and one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.');
+    Writeln('                               Kept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.');
+    Writeln('                               The hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.');
+    Writeln('                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.');
+    Writeln('                               What was read goes to stderr. --json = schema routine-history/1.');
+    Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
     Exit;
   end;
   Result := False;

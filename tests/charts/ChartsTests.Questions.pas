@@ -1378,7 +1378,7 @@ end;
 
 function FileSha(const pPath: string): string;
 begin
-  var H:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256); // dl:ok object-leak@2527 -- THashSHA2 is a record, not a class: nothing to free
+  var H:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256); // dl:ok maybe-object-leak@2527 -- THashSHA2 is a record, not a class: nothing to free
   H.Update(TFile.ReadAllBytes(pPath));
   Result:= H.HashAsString;
 end;

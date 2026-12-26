@@ -96,7 +96,7 @@ var
   var
     VF: TField;
   begin
-    VF := pClass.Create(Result);  // dl:ok object-leak@eb28 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts (on success the object lives until the child process ends, by design)
+    VF := pClass.Create(Result);  // dl:ok maybe-object-leak@eb28 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts (on success the object lives until the child process ends, by design)
     VF.Name := pName;
     VF.FieldName := pFieldName;
     VF.DataSet := pSet;
@@ -108,7 +108,7 @@ begin
   VA.Name := 'qryA';
   VB := TFDMemTable.Create(Result);
   VB.Name := 'qryB';
-  VC := TFDMemTable.Create(Result);  // dl:ok object-leak@7a19 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts (on success the object lives until the child process ends, by design)
+  VC := TFDMemTable.Create(Result);  // dl:ok maybe-object-leak@7a19 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts (on success the object lives until the child process ends, by design)
   VC.Name := 'qryC';
   AddField(TIntegerField, VA, 'qryAID', 'ID');
   AddField(TStringField, VA, 'qryAOLD', 'OLD');

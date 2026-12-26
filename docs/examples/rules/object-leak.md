@@ -1,5 +1,7 @@
 ---
 rule: object-leak
+scope: project
+library: yes
 units: System.SysUtils, System.Classes
 ---
 

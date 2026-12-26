@@ -1,0 +1,135 @@
+autotest__run_charts_interface_loop	A-CY-ILOOP ring/mixIn/mixNo = True/True/False	TDLPz29InterfaceLoopTest.Pz29InterfaceLoopCheck	exe	check-for-check
+autotest__run_charts_interface_loop	an all-implementation cycle is NOT an interface loop	TDLPz29InterfaceLoopTest.Pz29InterfaceLoopCheck	exe	check-for-check
+autotest__run_charts_interface_loop	a wrong expectation is seen to fail (the comparison can fail)	TDLPz29InterfaceLoopTest.Pz29InterfaceLoopCheck	exe	check-for-check
+autotest__run_stage_engine_scope_guard	one assignment line	TDLPz29StageScopeTest.Pz29StageScopeCheck	exe	check-for-check
+autotest__run_stage_engine_scope_guard	default scope is the target folder	TDLPz29StageScopeTest.Pz29StageScopeCheck	exe	check-for-check
+autotest__run_stage_engine_scope_guard	with a db the scope is the target folder and --db <file>	TDLPz29StageScopeTest.Pz29StageScopeCheck	exe	check-for-check
+autotest__run_stage_engine_scope_guard	POSITIVE CONTROL: retired form splats char by char	TDLPz29StageScopeTest.Pz29StageScopeCheck	exe	check-for-check
+autotest__run_stage_engine_scope_guard	POSITIVE CONTROL: the retired unscoped default is caught	TDLPz29StageScopeTest.Pz29StageScopeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	A <*> (x64) imports vcruntime140.dll	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	A control: a text file is refused as a PE image	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	B <*> control: before, vcruntime140.dll is reported missing	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	B <*> vcruntime140.dll added	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	B <*> it is signed by Microsoft and <*>	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	B <*> nothing is missing afterwards	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	B <*> a second run adds nothing	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	C missing redist folder: throws	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	C unsigned runtime: throws	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	C wrong bitness: throws	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	C nothing was copied by the failed runs	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	D wrong hash: exit 1, both hashes named	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	D hash missing: exit 1	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	D control: right hash gets past the check (stops at the WWW check)	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	E <*>	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_pack_vcruntime_guard	E the runtime is not taken from git	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	<*>: SANITY the copy indexed with 0 errors	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	a0: SANITY three cycles drawn	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	a1: `cycles --fix --project` once per AVAILABLE cycle (2 of 3 without the library)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	a2: the code cell names the cycle (--cycle 1, --cycle 3), the apply command is the TITLE	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	a3: no draglint://copy href anywhere (nothing handles it) and no [copy] hint	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	a4: cycle 3 names its chosen edge and `routine-call inversion`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	a5: cycle 1 names the Part B follow-up `move globals`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	a6: cycle 2 without the library reads `not available -- `	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	b1: `not available -- construction`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	b2: no dry-run code cell for an unavailable fix	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	c0: SANITY the real JSON has a fix object on all 3 cycles	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	c1: every cycle reads `fix-it: engine too old`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	c2: no dry-run command and no `not available` cell rendered	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	d1: cycle 2 reads `by member hand-over`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	d2: `cycles --fix --project` once per cycle (3 of 3)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	e1: Anchored / Edges as before the Fix it rows (9 anchored, 9 edges)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	e2: the verdict row text is unchanged	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	e3: WITH -Playbook the engine Status wording is on the page (cycle 1 after the counted clause, cycles 2 and 3 verbatim)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	e4: WITHOUT -Playbook neither Status wording is on the page	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	e5: -Playbook still renders the Fix it cells	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	f1: SANITY the Ask-Report run produced a bundle with a dot	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	f2: with -Project the Fix it commands name the real .dproj	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_charts_cycles_fixit	f3: CONTROL without -Project the page prints <your.dproj> (the check can fail)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck	exe	check-for-check
+autotest__run_publish_release_guard	ReleaseGuard.ps1 present	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	publish-release.ps1 present	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	an action that overwrites the engine is undone, sha verified	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	the backup file is removed after a verified restore	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	an action that throws still restores, and the error is reported	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	POSITIVE CONTROL: a sabotaged restore is reported, never silent	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	dry run exits 0 on the live version	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	dry run lists all seven steps	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	steps are in order: build, generate -Check, manual, battery, wiki, installer, tag	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	dry run says it is a dry run and ran the -Check gate	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	a version that is not DRAGLINT_VERSION stops at preflight	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	stub run: every step runs, in order build,gate,manual,battery,wiki,installer	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	stub run: the manual is built exactly once	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	stub run: the deployed engine is untouched and no zip is built or named (B-01 / T-19)	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	POSITIVE CONTROL: a stale-pages gate stops the run at step 2, nothing after it runs	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	POSITIVE CONTROL: a stale-pages gate fails the dry run too	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	a failing installer build stops at step 6 and the engine is untouched	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	-SkipBuild and -SkipBattery skip exactly those steps	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	a dry run executes the gate and nothing else	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	version 2.0.0: a v2.0.0-alpha heading is not the v2.0.0 heading	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	POSITIVE CONTROL: version 2.0.0 with its own heading passes the preflight	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	publish-wiki.ps1: a stale gate refuses, before any clone	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	pack-lint-release.ps1: a stale gate refuses, before anything is staged	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	POSITIVE CONTROL: publish-wiki.ps1 passes a current gate through to the clone	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	POSITIVE CONTROL: pack-lint-release.ps1 passes a current gate through to staging	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	publish-wiki.ps1 runs featuregen-gate.ps1 before cloning	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	step 6 invokes installer\Build-Installer.ps1 and builds no zip	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	the plugin build is opt-in (it deploys into the live IDE)	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	featuregen-gate.ps1 present	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_publish_release_guard	POSITIVE CONTROL: a missing featuregen.exe fails the gate and names the path	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	E1 append race: 8 parallel stub logs, none lost	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	control: the 1.42 order is a violation	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	control: serial libraries are a violation	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A1 exit 0	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A2 Q5 order: libraries parallel, then projects, then catch-up	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A3 library args	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A4 project args carry the section list	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A5 last summary line is the done marker	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A6 first summary line says phase=done	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A7 mid-run line: libraries phase carries a dated ETA	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A8 mid-run progress counts stdout files against the DB total	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	A9 mid-run: projects are waiting while libraries run	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	D1 one comma string = two parallel libraries, exit 0	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	D2 each platform got its own library call	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	E1 exit 0	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	E2 a mid-search summary was seen	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	E3 mid-search ETA includes the search rows left (>= 4 h)	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	E4 the library line shows the search progress	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	E5 parse-time ETA includes the search estimate (>= 4 h)	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	E6 control: the old ETA shape (left 59m) reads as < 4 h	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	E7 the default search rate is the bulk-fill rate (>= 10000 rows/s), not the 1.52.1 trigger rate	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	F1 resumed -Fresh run exits 0 and says resuming	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	F2 resumed total = old library files less the part-built ones (parsed 2/4200)	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	F3 the note names built / total / left	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	G0 control: a plain Get-ChildItem walk misses the hidden folder	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	G1 exit 0	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	G2 the hidden _D-RAG database was copied (with its -wal)	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	G3 the visible _D-RAG database was copied	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	G4 the summary counts the copies	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	G5 a re-run never overwrites the old side	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	B1 exit 1	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	B2 projects never started	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	B3 the other library still ran to its end	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	B4 the summary names the failure	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	C1 refuses with exit 3	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	C2 nothing was started	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	C3 the summary says why	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_reparse_libraries_guard	C4 -AllowBusy runs and records it	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	G no unwrapped redirected-stderr native call in tests\ (<*> scripts scanned)	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	GC the scan flags an unwrapped call and only that one	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	G2 every ConvertFrom-Json in tests\ is followed by ForEach-Object { $_ } (or says -NoEnumerate)	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	G2C the scan flags the two bare shapes and neither fixed one	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	G4 every $p = Start-Process ... -PassThru in tests\ is followed by $null = $p.Handle	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	G4C the scan flags the uncached form and not the cached one	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	G5 every piped wrap in tests\ forwards its input ($input | <native call>)	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	G5C the scan flags the unforwarded piped wrap only	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	S5 engine present for the stdin probe	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	the runner prints it only when it stops early or skips: there the fixture is red or skipped
+autotest__run_v152_PS5STDERR	S5 the forwarding wrap feeds serve: initialize is answered	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	S5C control: without $input the native call gets no request, no answer	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	B wrapped call survives stderr under PS5 and yields plain text	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	BC control: the unwrapped call still throws under PS5	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	B2 fixed shapes under PS5: JSON [] -> 0, [a,b] -> 2; @(helper) of one object -> 1	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	B2C control: under PS5 the bare JSON shape gives 1 for [a,b] and a scalar object has no Count	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	B3 the stderr-to-file shape writes the plain stderr lines under PS5 and keeps stdout	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	B3C control: a bare 2>FILE under PS5 writes ErrorRecord text	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	B4 Start-Process -PassThru with the handle cached reports the exit code under PS5	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	check-for-check
+autotest__run_v152_PS5STDERR	runner raised	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck	exe	the runner prints it only when it stops early or skips: there the fixture is red or skipped

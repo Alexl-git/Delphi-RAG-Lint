@@ -4,9 +4,9 @@ Lists the full lint rule catalog: every rule drag-lint can check, with its
 category, and its default enabled/fixable status. Reach for it to see what a
 lint run can find, or to filter by category.
 
-The catalog currently holds 772 rules -- 515 enabled by default, 166 marked
-fixable -- across 22 categories. Of the 772, 615 are built-in and 157 are
-external `.scm` rule files.
+The catalog currently holds 786 rules -- 515 enabled by default, 166 marked
+fixable -- across 22 categories. Of the 786, 624 are built-in, 157 are
+external `.scm` rule files and 5 are samples of rules written as a query (off by default).
 
 A wrong and a right Delphi example for the rules: [Rule examples](Rule-Examples).
 

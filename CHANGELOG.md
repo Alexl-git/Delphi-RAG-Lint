@@ -83,6 +83,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Rules of your own as queries on the index.** A file `*.dlrule.json` holds one read-only `SELECT`; its rows are findings of `lint`, `lint-all`, `lint-project`, the MCP tool `lint` and the editor, with `dl:ok`, baseline, `--rule` and SARIF. `drag-lint rule-check` tries one file. Five samples come with drag-lint, all off, each with a wrong and a right version. See the wiki page [own-rules](docs/wiki/own-rules.md).
 - Rules in `_D-RAG\rules` of a project run on a machine only after its user has allowed them once: `drag-lint rule-allow` (`--dry-run` names them, `--revoke` takes it back). Without it a run gives the notice `index-rules-not-allowed` and exits 2 instead of 0. Other new notices: `index-rule-failed` (exit 2) and `index-rule-limited`.
 - Limits of such a rule: a time limit that also stops a long `instr`, `replace`, `trim`, `ltrim` or `rtrim`; a pattern of `LIKE` or `GLOB` holds at most 200 characters; `unhex` is not allowed.
+- New rule `lock-held-over-io` (OFF): a lock is held while a file, a database or the network is used, and another routine needs the lock only for work in memory.
+- New rule `io-in-frequent-ui-event` (OFF): a paint, typing or timer event uses a file, a database or the network.
+- New rule `comment-names-missing-member` (OFF): a comment names `Class.Member` and the class has no such member.
+- The fix of `begin-end-pair-not-in-finally` says of a transaction why it leaves it alone: Commit does not belong into a finally.
+- `used-before-assignment` is ON again. It reports only what is proved: nothing before the read can have set the variable. The first pass of a loop counts (`Sum := Sum + X` without a start value), an untyped `const` argument is a read, and `Write`, `Str`, `Val`, `Inc` and the other compiler routines are known by the position of the argument.
+- `object-leak` is ON again. It reports an object that is never freed, stored, returned or handed over, and an object that an `Exit` or a `raise` loses. The source of the class is read for it: a class that frees itself or hands itself to an owner is no leak.
+- New OFF rules `maybe-used-before-assignment` and `maybe-object-leak` report what is possible but not proved. A `dl:ok` marker or a configuration entry for one of the two older ids does not cover the new `maybe-` ids.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
@@ -112,6 +119,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Repository
 - A test run that selects no test fails and says why.
 - `featuregen` stops with an error that names the folder when the engine has no `rules` folder or no rule file in it, before a page is written.
+- Tests: eleven of the last twelve PowerShell scripts under `tests\` are DLTester tests now, check for check. `run_encoding_guard.ps1` stays.
+- Tests: the usage-log guard runs the real node scripts; before, it checked a Delphi port of them.
+- Tests: the Paradox tests skip while a program named `Loader*` runs, also before it has loaded the BDE.
 
 ## v2.8.0 -- 2026-12-25
 

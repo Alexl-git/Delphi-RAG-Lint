@@ -128,9 +128,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.7.0",
+    "build": "2.8.0",
     "surfaceHash": "d6252764c8ceae782c7ca2b1a739e12fbd8c47d3ec3d9ffd21f63e1db03b5a65"
   }
 }

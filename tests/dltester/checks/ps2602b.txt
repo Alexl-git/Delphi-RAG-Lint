@@ -1,7 +1,9 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLPs2602bBdeGateTest.TPs2602bClosedWhileALoadRuns
 TDLPs2602bBdeGateTest.TPs2602bInventsNoUser
 TDLPs2602bBdeGateTest.TPs2602bSees32BitUser
+TDLPs2602bBdeGateTest.TPs2602bTheLoadIsTheLoader
 TDLPs2602bDeepTempTest.DeepJobTempOpensAndLeavesNothing
 TDLPs2602bDeepTempTest.LongNetDirOfTheCallerIsRefusedWithTheLimit
 @TDLPs2602bFbRegenProfileTest.TPs2602bFbRegenProfileCheck

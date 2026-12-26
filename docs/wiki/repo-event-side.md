@@ -54,8 +54,8 @@ the same warnings for its source form. A call through an object (`Tools.Ask`) is
 ## Threads on the server
 
 A server can run the same handler in several threads at once. Code for the server must keep no state between calls: no variable
-of a unit, no counter in a shared object. Take what you need from the record and keep it in local variables. `repo update-orm
---field-events on --db <index>` names a variable of a unit in such code; `repo event-side` does not look for one.
+of a unit, no counter in a shared object. Take what you need from the record and keep it in local variables.
+`repo update-orm --field-events on --db <index>` names a variable of a unit in such code; `repo event-side` does not look for one.
 
 The sides decide what the generated server units get: see "Stored field events in the units" in [[field-repository]].
 

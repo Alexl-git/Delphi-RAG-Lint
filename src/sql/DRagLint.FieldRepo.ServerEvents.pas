@@ -182,7 +182,7 @@ begin
       Refuse(VReason);
       Continue;
     end;
-    VIdent := OrmIdentifier(VEvent.Side.Item);
+    VIdent := if VEvent.Side.Item = '' then '' else OrmIdentifier(VEvent.Side.Item); // '' = an event of the dataset; the identifier of '' is '_'
     VTarget := VIdent + EventWord(VEvent.Side.Event);
     VName := EventWord(VEvent.Side.Event) + VIdent;
     { the same event stored for several layouts }

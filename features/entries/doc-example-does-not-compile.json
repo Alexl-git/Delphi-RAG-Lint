@@ -71,5 +71,11 @@
   "accessReviewed": {
     "date": "2026-12-25",
     "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "330cb5d5ff5209f5c462e146ca153d8fe0c9180915530889422cbfb6d00e4b82"
   }
 }

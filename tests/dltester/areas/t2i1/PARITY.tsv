@@ -277,3 +277,19 @@ autotest__run_v155_GRIDCOL	G8c BDE readonly: selecting it is refused, the DFM st
 autotest__run_v155_GRIDCOL	G8 BDE none: the new grid column is BLOCKED: BDE not allowed in this project	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
 autotest__run_v155_GRIDCOL	G8b BDE none: its handlers are not offered	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
 autotest__run_v155_GRIDCOL	G8c BDE none: selecting it is refused, the DFM stays	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v154_EXPR	<*> has firing controls	TDLT2i1ExprTest.I1ExprCheck	exe	check-for-check
+autotest__run_v154_EXPR	fires <*>	TDLT2i1ExprTest.I1ExprCheck	exe	check-for-check
+autotest__run_v154_EXPR	<*> is silent elsewhere	TDLT2i1ExprTest.I1ExprCheck	exe	check-for-check
+autotest__run_v154_EXPR	rules lists <*>	TDLT2i1ExprTest.I1ExprCheck	exe	check-for-check
+autotest__run_v154_EXPR	the tree rules need no index	TDLT2i1ExprTest.I1ExprCheck	exe	check-for-check
+autotest__run_v154_EXPR	(35 checks)	TDLT2i1ExprTest.I1ExprCheck	exe	check-for-check
+autotest__run_v154_DFM	<*> has firing controls	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	<*> fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	Connected: one finding, the project entry (reason named), not the default	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	Active: the default still fires	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	no line is reported twice	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	<*> is ON by default	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	dfm-default-component-name is ON by default (1.67 DEFAULTS167)	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	dfm-default-component-name plain run fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	<*> is OFF by default	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check
+autotest__run_v154_DFM	(28 checks)	TDLT2i1DfmTest.I1DfmCheck	exe	check-for-check

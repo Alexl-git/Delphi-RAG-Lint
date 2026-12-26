@@ -1377,8 +1377,10 @@ var
   Wrap   : TTextEdit;
 begin
   Result:= nil;
-  if not TryStrToInt(AFinding.SymbolName, E) then Exit(RefuseFix(AFinding, 'the closing call is missing or not in the same block'));
   B:= AFinding.StartLine;
+  if (B >= 1) and (B <= ALines.Count) and ContainsText(ALines[B - 1], 'StartTransaction') then
+    Exit(RefuseFix(AFinding, 'a transaction ends with Commit or, after an error, with Rollback; a finally cannot tell which'));
+  if not TryStrToInt(AFinding.SymbolName, E) then Exit(RefuseFix(AFinding, 'the closing call is missing or not in the same block'));
   if (B < 1) or (E < B + 2) or (E > ALines.Count) then Exit(RefuseFix(AFinding, 'no line stands between the two calls'));
   if not (IsSingleStatementLine(ALines[B - 1]) and IsSingleStatementLine(ALines[E - 1])) then
     Exit(RefuseFix(AFinding, 'one of the two calls shares its line with other code or a comment'));

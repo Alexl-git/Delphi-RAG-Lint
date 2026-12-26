@@ -1,0 +1,24 @@
+# autotest__run_charts_cycles_fixit	static+runtime labels; seed log: the green run of the runner in lane PSZERO29 (2.9)
+<*>: SANITY the copy indexed with 0 errors	static+runtime	2	
+a0: SANITY three cycles drawn	static+runtime	1	
+a1: `cycles --fix --project` once per AVAILABLE cycle (2 of 3 without the library)	static+runtime	1	
+a2: the code cell names the cycle (--cycle 1, --cycle 3), the apply command is the TITLE	static+runtime	1	
+a3: no draglint://copy href anywhere (nothing handles it) and no [copy] hint	static+runtime	1	
+a4: cycle 3 names its chosen edge and `routine-call inversion`	static+runtime	1	
+a5: cycle 1 names the Part B follow-up `move globals`	static+runtime	1	
+a6: cycle 2 without the library reads `not available -- `	static+runtime	1	
+b1: `not available -- construction`	static+runtime	1	
+b2: no dry-run code cell for an unavailable fix	static+runtime	1	
+c0: SANITY the real JSON has a fix object on all 3 cycles	static+runtime	1	
+c1: every cycle reads `fix-it: engine too old`	static+runtime	1	
+c2: no dry-run command and no `not available` cell rendered	static+runtime	1	
+d1: cycle 2 reads `by member hand-over`	static+runtime	1	
+d2: `cycles --fix --project` once per cycle (3 of 3)	static+runtime	1	
+e1: Anchored / Edges as before the Fix it rows (9 anchored, 9 edges)	static+runtime	1	
+e2: the verdict row text is unchanged	static+runtime	1	
+e3: WITH -Playbook the engine Status wording is on the page (cycle 1 after the counted clause, cycles 2 and 3 verbatim)	static+runtime	1	
+e4: WITHOUT -Playbook neither Status wording is on the page	static+runtime	1	
+e5: -Playbook still renders the Fix it cells	static+runtime	1	
+f1: SANITY the Ask-Report run produced a bundle with a dot	static+runtime	1	
+f2: with -Project the Fix it commands name the real .dproj	static+runtime	1	
+f3: CONTROL without -Project the page prints <your.dproj> (the check can fail)	static+runtime	1	

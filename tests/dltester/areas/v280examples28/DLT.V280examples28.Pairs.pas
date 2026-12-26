@@ -270,6 +270,7 @@ end;
 
 procedure TDLTV280ExamplesTest.SetupFixture;
 begin
+  TDLProcess.PlainDefaults:= True;   { an example is judged by the id its rule has now; rules that are off are switched on one by one here }
   FEnabled:= TDictionary<string, Boolean>.Create;
   FReports:= TDictionary<string, TArray<string>>.Create;
   FCompiler:= TPath.Combine(STUDIO, 'bin\dcc64.exe');
@@ -417,6 +418,7 @@ end;
 
 procedure TDLTV280ExamplesTest.TearDownFixture;
 begin
+  TDLProcess.PlainDefaults:= False;
   FEnabled.Free;
   FReports.Free;
   TDLWorkDir.Drop(FWork);

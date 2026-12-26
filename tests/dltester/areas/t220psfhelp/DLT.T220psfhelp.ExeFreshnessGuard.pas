@@ -332,7 +332,8 @@ begin
         for var P: string in Targets.Values do
           if P.StartsWith(MainRoot + '\', True) then Inc(Foreign);
       FRec.Add(ID_FOREIGN, Foreign = 0, Format('%d foreign (main %s)', [Foreign, MainRoot]));
-      FRec.Add(ID_ATLEAST1, Targets.Count > 0, Format('%d targets from %d sites', [Targets.Count, SiteCount]));
+      // since 2.9 no script names an engine; that the literals are still found is proven by the K11 and B-33 probes above
+      FRec.Add(ID_ATLEAST1, (Targets.Count > 0) or (SiteCount = 0), Format('%d targets from %d sites', [Targets.Count, SiteCount]));
       var Battery: string:= TPath.Combine(Repo, 'tests\dltester\battery\DLB.Battery.pas');
       var BatText: string:= (if TFile.Exists(Battery) then TFile.ReadAllText(Battery) else '');
       FRec.Add(ID_K10, BatText.Contains('Child.Start(FPwsh, Args, FRepo,'), Format('%d bare-relative site(s)', [BareRel]));

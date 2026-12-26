@@ -397,6 +397,8 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.EnumHelper.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.NamingFix.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.MultiProjectRename.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LeakProof.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.FlowChecks.pas"/>
         <DCCReference Include="..\output\DRagLint.Output.Sarif.pas"/>
         <DCCReference Include="..\output\DRagLint.Output.ExitCode.pas"/>
@@ -578,6 +580,11 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.MainDeadlock.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiWait.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.PathRules.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbRules.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbIo.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbLockIo.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbUiIo.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.NewbComment.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.ClassChain.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.NilUse.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.PropertyFields.pas"/>

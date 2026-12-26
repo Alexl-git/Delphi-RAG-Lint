@@ -20102,7 +20102,7 @@ begin
       Code:= FLib.Fsqlite3_step(FStmt);
       if Code <> SQLITE_ROW then Break;
       F:= Default(TSymbolFacts);
-      F.SymbolId     := Int(Col[fcSymbol]);  // dl:ok used-before-assignment@c96b -- REVIEWED 2026-12-21 PERF22B: Col is filled for every TFactCol by the loop above the step (-1, then the column found by name)
+      F.SymbolId     := Int(Col[fcSymbol]);  // dl:ok maybe-used-before-assignment@c96b -- REVIEWED 2026-12-21 PERF22B: Col is filled for every TFactCol by the loop above the step (-1, then the column found by name)
       F.ReadsFields  := Text(Col[fcReads]);
       F.WritesFields := Text(Col[fcWrites]);
       F.ReturnsOwner := Text(Col[fcOwner]);

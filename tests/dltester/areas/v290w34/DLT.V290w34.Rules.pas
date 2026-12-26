@@ -101,6 +101,7 @@ begin
   Result:= TDLEngine.Run(Args, FWork).StdOut;
 end;
 
+// positive-control: taint-resource-injection
 // positive-control: every fixture unit holds marked lines, and a unit without one fails
 procedure TDLTV290W34RulesTest.ReportsMarkedLinesOnly(const pUnit, pRule, pMark: string);
 begin

@@ -84,7 +84,8 @@
 	.pol2
 	.pol3
 @TDLT2i1ExprTest.I1ExprCheck
-	.boolean-comparison-precedence:fires
+	.boolean-comparison-precedence:fires 1
+	.boolean-comparison-precedence:fires 2
 	.boolean-comparison-precedence:n
 	.boolean-comparison-precedence:silent
 	.cat:boolean-comparison-precedence
@@ -93,20 +94,29 @@
 	.cat:function-name-reads-itself
 	.cat:homoglyph-identifier
 	.cat:warnings-off-not-restored
-	.contradictory-condition:fires
+	.contradictory-condition:fires 1
+	.contradictory-condition:fires 2
+	.contradictory-condition:fires 3
+	.contradictory-condition:fires 4
+	.contradictory-condition:fires 5
 	.contradictory-condition:n
 	.contradictory-condition:silent
-	.duplicate-logical-operand:fires
+	.duplicate-logical-operand:fires 1
+	.duplicate-logical-operand:fires 2
+	.duplicate-logical-operand:fires 3
 	.duplicate-logical-operand:n
 	.duplicate-logical-operand:silent
-	.function-name-reads-itself:fires
+	.function-name-reads-itself:fires 1
+	.function-name-reads-itself:fires 2
 	.function-name-reads-itself:n
 	.function-name-reads-itself:silent
-	.homoglyph-identifier:fires
+	.homoglyph-identifier:fires 1
+	.homoglyph-identifier:fires 2
 	.homoglyph-identifier:n
 	.homoglyph-identifier:silent
 	.lone
-	.warnings-off-not-restored:fires
+	.warnings-off-not-restored:fires 1
+	.warnings-off-not-restored:fires 2
 	.warnings-off-not-restored:n
 	.warnings-off-not-restored:silent
 @TDLT2i1FlowTest.I1FlowCheck

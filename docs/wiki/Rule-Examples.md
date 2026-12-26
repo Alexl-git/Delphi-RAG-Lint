@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 788. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -157,11 +157,13 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`integer-division-to-float`](Rule-Examples-bug-patterns-e-m#integer-division-to-float) - Integer `div` assigned to a floating-point variable -- the fraction is lost before the assignment; use `/` if a real quotient was meant.
 * [`interface-object-mixing-across-routines`](Rule-Examples-bug-patterns-e-m#interface-object-mixing-across-routines) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](Rule-Examples-bug-patterns-e-m#invalid-regex-literal) - Regular-expression literal does not compile -- the call will raise at run time
+* [`io-in-frequent-ui-event`](Rule-Examples-bug-patterns-e-m#io-in-frequent-ui-event) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-bug-patterns-e-m#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 * [`large-magic-number`](Rule-Examples-bug-patterns-e-m#large-magic-number) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](Rule-Examples-bug-patterns-e-m#length-zero-compare) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](Rule-Examples-bug-patterns-e-m#local-time-as-instant) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
 * [`lock-empty-region`](Rule-Examples-bug-patterns-e-m#lock-empty-region) - A lock is taken and given back at once, with nothing in between. A destructor and a pair with a comment between the calls are not reported. Needs --db
+* [`lock-held-over-io`](Rule-Examples-bug-patterns-e-m#lock-held-over-io) - A file, a database or the network is used while a lock is held that another routine takes for work in memory: that routine waits for it; lint-all only
 * [`lock-on-shared-object`](Rule-Examples-bug-patterns-e-m#lock-on-shared-object) - Monitor taken on Self of a class other units can see: any caller holding the instance can take the same lock
 * [`lock-on-unsuitable-object`](Rule-Examples-bug-patterns-e-m#lock-on-unsuitable-object) - A lock is taken on a string, a class reference, the global Application or Screen, or on an object that only this call of the routine can see. Needs --db
 * [`lock-order-inversion`](Rule-Examples-bug-patterns-e-m#lock-order-inversion) - Two locks are taken in opposite order in two places (directly or through a call) -- two threads can deadlock
@@ -242,7 +244,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`replace-without-effect`](Rule-Examples-bug-patterns-n-r#replace-without-effect) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](Rule-Examples-bug-patterns-n-r#reraise-loses-stack) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](Rule-Examples-bug-patterns-n-r#reserved-word-identifier) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
-* [`rtl-result-discarded`](Rule-Examples-bug-patterns-n-r#rtl-result-discarded) - Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);
+* [`rtl-result-discarded`](Rule-Examples-bug-patterns-n-r#rtl-result-discarded) - Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
@@ -360,11 +362,13 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`local-only-out-arg`](Rule-Examples-data-flow#local-only-out-arg) - Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver's static type (ref\_types) on a method
 * [`loop-var-after-loop`](Rule-Examples-data-flow#loop-var-after-loop) - Loop variable used after the loop
 * [`managed-result-read-first`](Rule-Examples-data-flow#managed-result-read-first) - Result of a string, dynamic array, interface or Variant function read before it is set
+* [`maybe-object-leak`](Rule-Examples-data-flow#maybe-object-leak) - Created object may leak: some path does not free it or hand it over
+* [`maybe-used-before-assignment`](Rule-Examples-data-flow#maybe-used-before-assignment) - Variable may be used before assignment: some path to the use assigns it and another does not
 * [`not-assigned-interface`](Rule-Examples-data-flow#not-assigned-interface) - Interface variable dereferenced before assignment (nil interface call)
-* [`object-leak`](Rule-Examples-data-flow#object-leak) - Created object may leak (not freed on every path)
+* [`object-leak`](Rule-Examples-data-flow#object-leak) - Created object is lost: no path frees it, stores it or hands it over
 * [`out-param-not-set`](Rule-Examples-data-flow#out-param-not-set) - out parameter not assigned on every path
 * [`overwrite-before-read`](Rule-Examples-data-flow#overwrite-before-read) - Value overwritten before it is read
-* [`used-before-assignment`](Rule-Examples-data-flow#used-before-assignment) - Variable used before assignment; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
+* [`used-before-assignment`](Rule-Examples-data-flow#used-before-assignment) - Variable used before assignment: no path to the use assigns it; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
 * [`write-only-local`](Rule-Examples-data-flow#write-only-local) - Local assigned but never read
 
 ## dead code
@@ -381,6 +385,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`needless-exit`](Rule-Examples-dead-code#needless-exit) - Exit as the last statement of a routine does nothing -- remove it
 * [`nonminimal-bool`](Rule-Examples-dead-code#nonminimal-bool) - Negated comparison can be written without not: use \<> for not (A = B), = for not (A \<> B), A not in S for not (A in S).
 * [`override-only-inherited`](Rule-Examples-dead-code#override-only-inherited) - Override that only calls inherited
+* [`own-routine-without-caller`](Rule-Examples-dead-code#own-routine-without-caller) - A routine in the interface section has no caller in this project
 * [`redundant-as-tobject`](Rule-Examples-dead-code#redundant-as-tobject) - Redundant 'as TObject' cast - every Delphi object is already a TObject
 * [`redundant-cast`](Rule-Examples-dead-code#redundant-cast) - Cast of a value to the type it already has (no-op); with a 1.44 index (ref\_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map
 * [`redundant-continue-exit`](Rule-Examples-dead-code#redundant-continue-exit) - Continue or Exit as the last statement of a loop or routine does nothing -- remove it
@@ -414,6 +419,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 
 ## documentation
 
+* [`comment-names-missing-member`](Rule-Examples-documentation#comment-names-missing-member) - A comment names Class.Member and the class has no such member (renamed, moved or removed)
 * [`doc-cref-unresolved`](Rule-Examples-documentation#doc-cref-unresolved) - A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
 * [`doc-drift`](Rule-Examples-documentation#doc-drift) - DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)
 * [`doc-engine-refresh`](Rule-Examples-documentation#doc-engine-refresh) - Engine-written doc text (managed facts block or marked \<summary>) is behind the index -- run lint --fix or document --apply to refresh it
@@ -841,6 +847,10 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`mixed-case-hex`](Rule-Examples-structure#mixed-case-hex) - Hex literal mixes upper- and lower-case digits -- pick one case so the value reads consistently.
 * [`multiple-statements-per-line`](Rule-Examples-structure#multiple-statements-per-line) - Two or more statements share one source line
 * [`nested-with`](Rule-Examples-structure#nested-with) - Nested with statement (scope highly ambiguous)
+* [`own-class-member-count`](Rule-Examples-structure#own-class-member-count) - A class has more than 60 members
+* [`own-form-uses-data-layer`](Rule-Examples-structure#own-form-uses-data-layer) - A form unit uses a unit of the data layer
+* [`own-query-outside-datamodule`](Rule-Examples-structure#own-query-outside-datamodule) - A query component lies on a form, not on a data module
+* [`own-sql-names-table`](Rule-Examples-structure#own-sql-names-table) - SQL text in the code names a table of the list
 * [`public-field`](Rule-Examples-structure#public-field) - Public field on a class breaks encapsulation -- a read-only property already fronts it; keep the field private behind that property.
 * [`sql-select-star`](Rule-Examples-structure#sql-select-star) - SELECT \* returns whatever columns the table has today -- name the columns you need.
 * [`superfluous-semicolon`](Rule-Examples-structure#superfluous-semicolon) - A ';' that forms an empty statement: after another ';', after a statement that already ends in ';', or right after begin / try / repeat / except / finally / else / initialization. The empty body of if / for / while / with is left to empty-conditional / empty-loop-body

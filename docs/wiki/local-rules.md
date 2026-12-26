@@ -91,3 +91,6 @@ on two applications. "Read" is the number of findings compared with the source.
 | `warning-message-off-not-restored` | 4 | 4 | all; too few to say more |
 
 A rule for `goto` into a loop was tried and left out: one finding in 32 code bases, and that one was meant so.
+
+A rule for your own words in comments and texts is a query you write yourself: see "Your own words in comments and texts" in
+[[own-rules]].
