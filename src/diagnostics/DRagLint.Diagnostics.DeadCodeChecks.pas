@@ -4412,12 +4412,20 @@ var
         end;
     end;
 
-    { `pNode.FParent`: the class of the unit pNode is declared as in the routine around ADot; -1 when it is not one. }
+    { `pNode.FParent`: the class of the unit pNode is declared as in the routine around ADot; `TOther(pObj).FFlag`: the
+      class of the cast. -1 when it is no class of the unit with that field. }
     function ClassOfReceiver(const ADot: TTSNode): Integer;
     begin
       Result:= -1;
       var Rec: TTSNode:= ADot.ChildByField('lhs');
-      if Rec.IsNull or (Rec.NodeType <> 'identifier') then Exit;
+      if Rec.IsNull then Exit;
+      if (Rec.NodeType = 'exprCall') and not Rec.ChildByField('args').IsNull and (Rec.ChildByField('args').NamedChildCount = 1) then
+      begin
+        if not AClassMap.TryGetValue(LowerCase(Trim(NodeStr(Rec.ChildByField('entity')))), Result) then Exit(-1);
+        if not AFieldMaps[Result].ContainsKey(LhsMemberIdent(ADot)) then Result:= -1;
+        Exit;
+      end;
+      if Rec.NodeType <> 'identifier' then Exit;
       var Routine: TTSNode:= ADot;
       while not Routine.IsNull and (Routine.NodeType <> 'defProc') do Routine:= Routine.Parent;
       if Routine.IsNull then Exit;
