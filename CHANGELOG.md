@@ -112,6 +112,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `waitfor-synchronize-deadlock` (OFF) no longer reports `TThread.WaitFor` and `Free` on the main thread: the run-time library serves `Synchronize` while it waits there. It now reports `WaitForSingleObject` on the handle of such a thread, and `WaitFor` in a worker that holds a lock the main thread waits for.
 
 ### Fixed
+- An ancestor is bound only to a type that its unit can see: the unit itself, its enclosing types, the interface of a used unit, or `System`. Before, the only type of that name anywhere in the index was taken, so `class(TForm)` could become the child of a TForm that the unit never uses, and `TButton = class(Vcl.StdCtrls.TButton)` its own ancestor.
+- `interface(IUnknown)` and `System.IUnknown` give `System.IInterface`, no longer the class `IUnknown` of `Winapi.Ole2`. `TBase = class end;` on one line is a class, not a forward declaration. `Outer.Inner` follows the alias that `Outer` has for `Inner`.
+- The line `resolve: ancestry` of `index` also counts the entries out of reach of their unit, those through an alias of `System`, and those bound without proof.
 - `--db _D-RAG\X.sqlite` (a relative path without `.\`) creates the missing folder. The same holds for `--output` and for every other file a verb writes.
 - A project with only a `.dpr` or `.dpk`: a stale chart names the reindex command and the Reindex button works; `index` without `--target-compiler` keeps the compiler that the index was built for. `lint-all --project X.dpr` reports no unit that the `.dpr` lists as `unit-not-in-dpr`, and names the `.dpr` as the place to add a unit.
 - `usages`: a field given to a routine (`CurrToStr(Order.Total)`) was listed as a write. Now it is a read, or "maybe by reference" when the routine is not known.
