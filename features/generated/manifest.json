@@ -5942,7 +5942,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)",
+          "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the narrower rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)",
           "flags": [
             {
               "name": "--rule",
@@ -10322,20 +10322,20 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.3.0",
-      "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (ON from 2.4)",
-      "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep as the ON view in 2.4.",
+      "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (OFF by default since 2.8)",
+      "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep in 2.4.",
       "help": {
-        "what": "The lint rule `fixed-array-counter-unchecked` (ON, warning) fires when a step counter, or a copy of a count, indexes a fixed-size array (`array[Lo .. Hi]`) and no check against the array capacity guards the access. It reports at the access, not at the increment. A test against `High(arr)` or `Length(arr)` before the access keeps it silent. It has no automatic fix.",
+        "what": "The lint rule `fixed-array-counter-unchecked` (OFF by default, warning) fires when a step counter, or a copy of a count, indexes a fixed-size array (`array[Lo .. Hi]`) and no check against the array capacity guards the access. It reports at the access, not at the increment. A test against `High(arr)` or `Length(arr)` before the access keeps it silent. It has no automatic fix.",
         "when": "Use it when a loop appends into a fixed-size buffer, to find the missing capacity check before the counter runs past the end. It replaced the broader index-possibly-out-of-range sweep as the default view.",
         "example": "```text\ndrag-lint lint Demo.pas --db demo.sqlite --rule fixed-array-counter-unchecked\nDemo.pas 24:5  [warning] fixed-array-counter-unchecked: 'vN' is stepped at line 25 and indexes the fixed-size array vItems[0 .. 3] at line 24 with no capacity check on any path -- test it against High(vItems) before the access (in TDemo.Fill)\n```\n\nthe finding names the counter, the array, its bounds and both lines; add `if vN <= High(vItems) then` before the access and it goes away.",
-        "flags": "--rule fixed-array-counter-unchecked limits the run to this rule. --db names the index. --json prints the finding as JSON. The rule is ON by default; --disable fixed-array-counter-unchecked turns it off."
+        "flags": "--rule fixed-array-counter-unchecked limits the run to this rule. --db names the index. --json prints the finding as JSON. The rule is OFF by default since 2.8; --enable fixed-array-counter-unchecked turns it on."
       },
       "wikiPage": "fixed-array-counter-unchecked",
       "surfaces": [
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
+          "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default OFF since 2.8, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
           "flags": [
             {
               "name": "--rule",
@@ -12330,7 +12330,7 @@
       "help": {
         "what": "`drag-lint lint-all` reports form-no-ui-path for a form of the program that no menu or click path from the main form reaches. Possible callers keep it quiet: popup forms, class registries, FindClass by name and the .dpr itself. A call in another letter case and a bare ShowModal inside `with frmX do` count as opening the form (2.8).",
         "when": "Use it when you look for forms that are shipped but unreachable by a user, before you delete them or as a check on a restructured menu. A finding on a form reached only by a name string is accepted with a dl:ok review.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule form-no-ui-path\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0) it reports 0 findings, so no hit is shown here. The rule is on by default (warning); `drag-lint explain form-no-ui-path` says it flags a form that no menu or click path from the main form reaches. Accept a form created by name with a `dl:ok` marker that says why.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule form-no-ui-path\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0) it reports 0 findings, so no hit is shown here. The rule is OFF by default since 2.8 (warning); `drag-lint explain form-no-ui-path` says it flags a form that no menu or click path from the main form reaches. Accept a form created by name with a `dl:ok` marker that says why.",
         "flags": "--rule `<id>` limits the run to this rule and --disable `<id>` turns it off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
       },
       "wikiPage": "form-no-ui-path",
@@ -17119,7 +17119,7 @@
       ],
       "audience": "both",
       "requires": ["index"],
-      "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read or a rule failed (notices `unreadable-files` and `rule-skipped-error`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
+      "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read, a rule failed or a rule ran over its time budget (notices `unreadable-files`, `rule-skipped-error` and `rule-skipped-budget`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -18511,7 +18511,7 @@
       "summary": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "intro": "Read this when a lint run shows a rule-skipped-budget note, when you want to change or turn off the per-rule time budget, or when index warns that a unit is near the parse limit.",
       "help": {
-        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
+        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. Such a run is incomplete, not clean (2.8): its count line ends `-- incomplete: N rule(s) not finished in time on M file(s): <rules>`, `--json` has a row with `skipped_rules` and `incomplete` per file, and exit 0 becomes 2, also with `--rule`. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
         "when": "Read it when a lint run prints a rule-skipped-budget note, when you want to change or disable the budget, or when index warns about a unit near the parse limit.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --no-budget\n```\n\nruns every rule on every file however long it takes, the right mode for measuring. Without the flag a slow rule on a slow machine produces a note of the form `<rule> (<ms> ms) exceeded the per-rule time budget of 2000 ms on this file and was skipped for it; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings`. (A normal lint-all of DL's own 909 units printed no such note; the text is the format string in the code.)",
         "flags": "--no-budget (lint, lint-all) switches the budget off for the run; the limit itself is `rule_time_budget_ms` in the lint configuration; index: --max-file-kb sets the file-size ceiling that decides whether a unit is parsed."
@@ -18619,10 +18619,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "d2e0226b085c2c78d2f31b662a8c34eff7736462388fb1f061c22398f5fcd4d1"
+        "build": "2.7.0",
+        "surfaceHash": "6505d17f660eda7b8d3c9813f2d4a7fe01220845ee98fc8681706a70f7e0c290"
       }
     },
     {
@@ -19653,7 +19653,7 @@
       "summary": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
       "intro": "Read this when a --json array or SARIF result list held rows that are not findings, when a script counts findings, or when you need the run's own remarks (skipped rules, call-edge census, stale index) in one file.",
       "help": {
-        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings. Another id is `rule-skipped-error`: a rule raised an exception, so its findings for that unit are missing; it follows the same rules (named on stderr, a row in the `--json` array, exit 2 instead of 0).",
+        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings. Another id is `rule-skipped-error`: a rule raised an exception, so its findings for that unit are missing; it follows the same rules (named on stderr, a row in the `--json` array, exit 2 instead of 0), and so does `rule-skipped-budget`, a rule that ran over its time budget on a file (2.8).",
         "when": "Use it when a script or CI job counts findings and must not count notes, or when you want the run's remarks in one file. `drag-lint rules --json` marks each notice rule with `\"notice\": true`. `--notices-in-findings` brings back the old shape, with the notices mixed into the findings; it will be removed in a later release.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --json --notices-file notices.json --quiet\n```\n\nprints the findings as JSON and writes notices.json, a JSON array whose first row here is `{\"rule\": \"library-rules-not-run\", \"severity\": \"info\", ...}` with the full message.",
         "flags": "`--notices-file <path>` writes the notice rows. --notices-in-findings puts them back into the --json findings (will be removed in a later release). --json and --format sarif print findings only."
@@ -19703,8 +19703,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "82281e1c4e89a8e10b645163728ec65014c051e78080843b909336752bece6b0"
+        "build": "2.7.0",
+        "surfaceHash": "4dd43443ba05e5f2aa05039921cdb49b57bf42d5d345fa26645e7262c03ad330"
       }
     },
     {
@@ -49020,7 +49020,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise (bug-patterns, warning)",
+        "summary": "Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

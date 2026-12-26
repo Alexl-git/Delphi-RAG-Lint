@@ -28,9 +28,17 @@ type
     Sentence: string;
     /// <summary>True when the rule answered or was left out on purpose: said, but the run counts as complete.</summary>
     Harmless: Boolean;
+    /// <summary>2.8: the rules did not fail but ran over their time budget; Reason is then the whole sentence.</summary>
+    OverBudget: Boolean;
     /// <summary>The sentence for the user.</summary>
-    /// <returns>'rule X: skipped for uX.pas (EClass: message)'; a group starts with 'rules a, b'.</returns>
+    /// <returns>'rule X: skipped for uX.pas (EClass: message)'; a group starts with 'rules a, b'. With OverBudget: Reason.</returns>
     function Text: string;
+    /// <summary>The notice id of the skip.</summary>
+    /// <returns>Notice when it is set, rule-skipped-budget with OverBudget, else rule-skipped-error.</returns>
+    function NoticeId: string;
+    /// <summary>The severity of the notice.</summary>
+    /// <returns>'info' with OverBudget or Harmless, else 'warning'.</returns>
+    function Severity: string;
   end;
 
   /// <summary>Runs the rule calls of one pass so that the one that raises is left out and the others still answer.</summary>
@@ -113,6 +121,19 @@ procedure NoteRuleNotice(const ANotice, ARule, AFile, ASentence: string; AHarmle
 /// <returns>True for at least one skip that is not Harmless.</returns>
 function RuleFailed: Boolean;
 
+/// <summary>2.8: records rules that ran over their time budget on a file: the run is then incomplete, like after a failed rule.</summary>
+/// <param name="ARules">The rules (or lane keys) whose findings are missing.</param>
+/// <param name="AFile">The source file.</param>
+/// <param name="AMessage">The sentence for the user.</param>
+/// <remarks>Thread-safe. One entry per file: a second pass over the file adds only rules that are not in it yet. Writes nothing;
+/// the command names the rules on stderr when it ends.</remarks>
+procedure NoteRulesOverBudget(const ARules: TArray<string>; const AFile, AMessage: string);
+
+/// <summary>2.8: gives the skips of a snapshot file the path of the file it stands in for.</summary>
+/// <param name="AFrom">The path that was analysed.</param>
+/// <param name="ATo">The path the user knows.</param>
+procedure RenameSkippedFile(const AFrom, ATo: string);
+
 /// <summary>What was skipped since the last ForgetRuleSkips.</summary>
 /// <returns>In the order it happened; empty when every rule ran.</returns>
 function RuleSkips: TArray<TRuleSkip>;
@@ -120,17 +141,22 @@ function RuleSkips: TArray<TRuleSkip>;
 /// <summary>Starts a new list: at the start of a command, and in a server for each answer.</summary>
 procedure ForgetRuleSkips;
 
-/// <summary>One notice row (rule rule-skipped-error) per skip, for the JSON document.</summary>
-/// <returns>New objects the caller owns: the members of a finding row, plus skipped_rules, an array with every rule id.</returns>
+/// <summary>One notice row (rule rule-skipped-error or rule-skipped-budget) per skip, for the JSON document.</summary>
+/// <returns>New objects the caller owns: the members of a finding row, plus skipped_rules, an array with every rule id, and
+/// incomplete, always true.</returns>
 function RuleSkipRows: TArray<TJSONObject>;
 
-/// <summary>The skips as notice findings (rule rule-skipped-error, line 1), for a server whose answer is a list of findings.</summary>
+/// <summary>The skips as notice findings (rule rule-skipped-error or rule-skipped-budget, line 1), for a server whose answer is a list of findings.</summary>
 /// <returns>One per skip; empty when every rule ran.</returns>
 function RuleSkipFindings: TArray<TLintFinding>;
 
 /// <summary>The part of the lint-all summary line about skipped rules.</summary>
-/// <returns>' -- N rule call(s) failed (named on stderr)', or '' when every rule ran.</returns>
+/// <returns>' -- N rule call(s) failed (named on stderr)', or '' when no rule failed.</returns>
 function RuleSkipSummarySuffix: string;
+
+/// <summary>2.8: the end of a count line (lint, lint-all, lint-project) when rules ran over their time budget.</summary>
+/// <returns>' -- incomplete: N rule(s) not finished in time on M file(s): a, b', or '' when none did.</returns>
+function RuleTimeSummarySuffix: string;
 
 implementation
 
@@ -138,6 +164,7 @@ uses
   System.Classes,
   System.StrUtils,
   System.SyncObjs,
+  System.Generics.Collections,
   FireDAC.Stan.Error,
   DRagLint.Core.Encoding,
   DRagLint.Core.Notices,
@@ -164,9 +191,21 @@ begin
   for var I: Integer:= 0 to High(ARules) do Result[I]:= ARules[I];
 end;
 
+function TRuleSkip.NoticeId: string;
+begin
+  if Notice <> '' then Exit(Notice);
+  Result:= if OverBudget then NOTICE_RULE_SKIPPED_BUDGET else NOTICE_RULE_SKIPPED_ERROR;
+end;
+
+function TRuleSkip.Severity: string;
+begin
+  Result:= if OverBudget or Harmless then 'info' else 'warning';
+end;
+
 function TRuleSkip.Text: string;
 begin
   if Notice <> '' then Exit(Sentence);
+  if OverBudget then Exit(Reason);
   var Names: string:= string.Join(', ', Copy(RuleIds, 0, MAX_NAMED));
   if Length(RuleIds) > MAX_NAMED then Names:= Names + Format(' and %d more', [Length(RuleIds) - MAX_NAMED]);
   Result:= Format('%s %s: skipped for %s %s', [if Length(RuleIds) = 1 then 'rule' else 'rules', Names,
@@ -218,6 +257,41 @@ begin
     if not Skip.Harmless then Exit(True);
 end;
 
+procedure NoteRulesOverBudget(const ARules: TArray<string>; const AFile, AMessage: string);
+begin
+  GLock.Enter;
+  try
+    for var I: Integer:= 0 to High(GSkips) do
+      if GSkips[I].OverBudget and SameText(GSkips[I].FilePath, AFile) then
+      begin
+        var Before: Integer:= Length(GSkips[I].RuleIds);
+        for var Id: string in ARules do
+          if not MatchText(Id, GSkips[I].RuleIds) then GSkips[I].RuleIds:= GSkips[I].RuleIds + [Id];
+        if Length(GSkips[I].RuleIds) > Before then GSkips[I].Reason:= GSkips[I].Reason + '; ' + AMessage;
+        Exit;
+      end;
+    var Skip: TRuleSkip;
+    Skip.RuleIds   := Copy(ARules);
+    Skip.FilePath  := AFile;
+    Skip.Reason    := AMessage;
+    Skip.OverBudget:= True;
+    GSkips:= GSkips + [Skip];
+  finally
+    GLock.Leave;
+  end;
+end;
+
+procedure RenameSkippedFile(const AFrom, ATo: string);
+begin
+  GLock.Enter;
+  try
+    for var I: Integer:= 0 to High(GSkips) do
+      if SameText(GSkips[I].FilePath, AFrom) then GSkips[I].FilePath:= ATo;
+  finally
+    GLock.Leave;
+  end;
+end;
+
 function RuleSkips: TArray<TRuleSkip>;
 begin
   GLock.Enter;
@@ -244,14 +318,15 @@ begin
   for var Skip: TRuleSkip in RuleSkips do
   begin
     var Row: TJSONObject:= TJSONObject.Create;  // dl:ok object-leak@8226 -- REVIEWED 2026-12-25: the row joins Result, which the caller owns
-    Row.AddPair('rule', if Skip.Notice = '' then NOTICE_RULE_SKIPPED_ERROR else Skip.Notice);
-    Row.AddPair('severity', if Skip.Harmless then 'info' else 'warning');
+    Row.AddPair('rule', Skip.NoticeId);
+    Row.AddPair('severity', Skip.Severity);
     Row.AddPair('file_path', Skip.FilePath);
-    for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do Row.AddPair(Key, TJSONNumber.Create(0));
+    for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do Row.AddPair(Key, TJSONNumber.Create(Ord(Skip.OverBudget))); { line 1, as since 1.52 }
     Row.AddPair('message', Skip.Text);
     var Ids: TJSONArray:= TJSONArray.Create;
     for var Id: string in Skip.RuleIds do Ids.Add(Id);
     Row.AddPair('skipped_rules', Ids);
+    if not Skip.Harmless then Row.AddPair(NOTICE_INCOMPLETE_MEMBER, TJSONBool.Create(True));
     Result:= Result + [Row];
   end;
 end;
@@ -262,8 +337,8 @@ begin
   for var Skip: TRuleSkip in RuleSkips do
   begin
     var Note: TLintFinding:= Default(TLintFinding);
-    Note.RuleId   := if Skip.Notice = '' then NOTICE_RULE_SKIPPED_ERROR else Skip.Notice;
-    Note.Severity := if Skip.Harmless then 'info' else 'warning';
+    Note.RuleId   := Skip.NoticeId;
+    Note.Severity := Skip.Severity;
     Note.FilePath := Skip.FilePath;
     Note.Message  := Skip.Text;
     Note.StartLine:= 1;
@@ -278,8 +353,25 @@ function RuleSkipSummarySuffix: string;
 begin
   var Count: Integer:= 0;
   for var Skip: TRuleSkip in RuleSkips do
-    if not Skip.Harmless then Inc(Count);
+    if not Skip.Harmless and not Skip.OverBudget then Inc(Count);
   Result:= if Count = 0 then '' else Format(' -- %d rule call(s) failed (named on stderr)', [Count]);
+end;
+
+function RuleTimeSummarySuffix: string;
+begin
+  var Files: Integer:= 0;
+  var Names: TArray<string>:= nil;
+  for var Skip: TRuleSkip in RuleSkips do
+    if Skip.OverBudget then
+    begin
+      Inc(Files);
+      for var Id: string in Skip.RuleIds do
+        if not MatchText(Id, Names) then Names:= Names + [Id];
+    end;
+  if Files = 0 then Exit('');
+  TArray.Sort<string>(Names); { the files of a run are linted in parallel }
+  Result:= Format(' -- incomplete: %d rule(s) not finished in time on %d file(s): %s', [Length(Names), Files,
+    string.Join(', ', Copy(Names, 0, MAX_NAMED)) + (if Length(Names) > MAX_NAMED then Format(' and %d more', [Length(Names) - MAX_NAMED]) else '')]);
 end;
 
 class function TRuleGuard.Start(const AFile: string): TRuleGuard;

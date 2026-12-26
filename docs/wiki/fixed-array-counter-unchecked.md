@@ -6,7 +6,7 @@ into it through a counter that nobody tests against that capacity works until th
 `ERangeError` in front of a user; with `{$R-}` it is a silent overwrite of whatever lies behind the
 array. This rule reports those appends by POSITIVE evidence, not by a failed proof.
 
-Default **ON**, category `bug-patterns`, severity `warning`, no autofix (where the capacity test goes --
+Default **OFF** since 2.8 (11 of 20 findings were right: the others end by the arithmetic of the loop or by a test after the step), category `bug-patterns`, severity `warning`, no autofix (where the capacity test goes --
 skip, `Break`, raise, grow the array -- is a design decision). Run only it with
 `drag-lint lint <file> --rule fixed-array-counter-unchecked`.
 

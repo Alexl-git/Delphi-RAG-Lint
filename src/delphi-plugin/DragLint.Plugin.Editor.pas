@@ -8051,7 +8051,7 @@ end;
 { v0.63: run lint-all on the active project in the background, then open the
   generated report and post a one-line summary to the Messages view. Mirrors
   InvokeReindexProject (async thread + capture + TThread.Queue marshal-back).
-  lint-all exit codes: 0 = no findings, 1 = findings (both success), 2 = error. }
+  lint-all exit codes: 0 = no findings, 1 = findings (both success), 2 = error, or an incomplete report (it says so). }
 procedure InvokeLintAll(Sender: TObject);
 var
   Proj, Db, LibDb, OutPath, Cmd: string;
@@ -8120,7 +8120,12 @@ begin
       MsgSvc : IOTAMessageServices;
       Summary: string;
     begin
-      if AExit = 2 then begin IdeShowMessage('drag-lint: lint-all failed (no index?). See plugin log.'); Exit; end;
+      { exit 2 with the summary line = the report is there, but incomplete: a file was not read or a rule not finished }
+      if (AExit = 2) and not AOut.Contains(' file(s) scanned') then
+      begin
+        IdeShowMessage('drag-lint: lint-all failed (no index?). See plugin log.');
+        Exit;
+      end;
       if FileExists(OutPath) then
       begin
         PostLintReportToMessages(OutPath, Proj); { post each finding as a clickable Messages entry }

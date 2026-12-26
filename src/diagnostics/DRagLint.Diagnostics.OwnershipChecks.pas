@@ -1141,6 +1141,56 @@ var
       (P1.NodeType = P2.NodeType);
   end;
 
+  { 2.8: if Wanted then Lock.Acquire else Lock.Release: the two never run in one pass }
+  function InOtherBranch(const ABegin, AEnd: TTSNode): Boolean;
+  var
+    Q: TTSNode;
+  begin
+    Result:= False;
+    Q:= ABegin.Parent;
+    while (not Q.IsNull) and (Q.NodeType <> 'defProc') and not Result do
+    begin
+      if Q.NodeType = 'ifElse' then
+      begin
+        var InElse: TTSNode:= Q.ChildByField('else');
+        Result:= (not InElse.IsNull) and (ABegin.EndByte <= InElse.StartByte) and
+          (AEnd.StartByte >= InElse.StartByte) and (AEnd.EndByte <= InElse.EndByte);
+      end;
+      Q:= Q.Parent;
+    end;
+  end;
+
+  { 2.8: nothing but calls of the same object stands between the two (Lock.Enter; Lock.Leave), so nothing can raise there }
+  function NothingBetween(const ABegin, AEnd: TTSNode; const ARecv: string): Boolean;
+  var
+    S1, S2: TTSNode;
+    Text  : string;
+  begin
+    S1:= StatementOf(ABegin);
+    S2:= StatementOf(AEnd);
+    if S1.IsNull or S2.IsNull or not SameParent(S1, S2) then Exit(False);
+    Text:= TEncoding.UTF8.GetString(FSrc, Integer(S1.EndByte), Integer(S2.StartByte) - Integer(S1.EndByte));
+    Text:= TRegEx.Replace(Text, '//[^\r\n]*|\{[^}]*\}', '');
+    Text:= TRegEx.Replace(Text, '\b' + TRegEx.Escape(ARecv) + '\s*\.\s*(?:' + string.Join('|', PAIR_BEGIN) + '|' + string.Join('|', PAIR_END) + ')\s*;', '', [roIgnoreCase]);
+    Result:= Trim(Text.Replace(';', '')) = '';
+  end;
+
+  { 2.8: the begun object goes on to another owner, whose method ends the section: Result:= TAdapter.Create(Transaction) }
+  function HandedOn(const ABegin: TPairCall): Boolean;
+  var
+    Rest: string;
+  begin
+    Rest:= NodeStr(ARoutine);
+    Rest:= Copy(Rest, Pos(LowerCase(NodeStr(ABegin.Node)), LowerCase(Rest)), MaxInt);
+    Result:= TRegEx.IsMatch(Rest, '\bT\w+\s*\.\s*Create\w*\s*\((?:[^;]*,)?\s*' + TRegEx.Escape(ABegin.Recv) + '\s*[,)]|\bResult\s*:=\s*' + TRegEx.Escape(ABegin.Recv) + '\s*;', [roIgnoreCase]);
+  end;
+
+  { 2.8: TTransaction.StartTransaction that starts one on each connection: its partner method ends them }
+  function IsPartnerMethod(AIdx: Integer): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(NodeStr(ARoutine.ChildByField('header').ChildByField('name')), '(?:^|\.)' + PAIR_BEGIN[AIdx] + '$', [roIgnoreCase]);
+  end;
+
 begin
   Locals:= TDictionary<string, string>.Create;
   All   := TDictionary<string, string>.Create;
@@ -1174,6 +1224,8 @@ begin
       K:= PairIndex(Nm, True);
       if K >= 0 then PC.IsBegin:= True else K:= PairIndex(Nm, False);
       if K < 0 then Continue;
+      { 2.8: Enter(List.Lock), List.Lock.Enter: a field that is named Lock, no call }
+      if D.Parent.NodeType = 'exprArgs' then Continue;
       PC.Idx:= K;
       Context(D, PC.InFin, PC.InExc);
       Calls.Add(PC);
@@ -1185,15 +1237,23 @@ begin
       HasEnd:= False;
       Safe  := False;
       E:= Default(TPairCall);
+      var Elsewhere: Boolean:= False;
       for var LItem in Calls do
       begin
         PC:= LItem;
         if PC.IsBegin or (PC.Idx <> B.Idx) or (PC.Recv <> B.Recv) or (PC.Node.StartByte <= B.Node.StartByte) then Continue;
+        if InOtherBranch(B.Node, PC.Node) then
+        begin
+          Elsewhere:= True;
+          Continue;
+        end;
         if not HasEnd then E:= PC;
         HasEnd:= True;
         if PC.InFin or ((B.Idx = PAIR_TRANSACTION) and PC.InExc) then Safe:= True;
       end;
-      if Safe then Continue;
+      if Safe or (Elsewhere and not HasEnd) then Continue;
+      if HasEnd and (B.Idx <> PAIR_TRANSACTION) and (B.Idx <> PAIR_SCREEN) and NothingBetween(B.Node, E.Node, B.Recv) then Continue;
+      if (not HasEnd) and (B.Idx <> PAIR_SCREEN) and (HandedOn(B) or IsPartnerMethod(B.Idx)) then Continue;
       Sym:= '';
       if HasEnd then
       begin
