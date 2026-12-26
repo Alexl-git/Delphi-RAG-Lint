@@ -1120,7 +1120,7 @@
     "version": "2.7.0"
   },
   "features/ref-type-rules.md": {
-    "hash": "3a6a6ff0964ff41567fbcc5b4d4d542384c4db1d57a866d615cedcafb2e4dff7",
+    "hash": "d2610e37e88a592055a1cfed4af8d28c76d9219b57222a04d519099c827f7899",
     "version": "2.8.0"
   },
   "features/refactoring-overview.md": {
@@ -1892,7 +1892,7 @@
     "version": "2.8.0"
   },
   "features/v290-call-rules.md": {
-    "hash": "230274e81903718b6a328b6325f2c4547bfed575b71cfe08d3b518ca2fd039f3",
+    "hash": "4bc0e2b8d3c14dbdf8ceab52a15af0cdc0b534331bb3c5488bcdd1e8609de780",
     "version": "2.8.0"
   },
   "features/v290-fact-rules.md": {

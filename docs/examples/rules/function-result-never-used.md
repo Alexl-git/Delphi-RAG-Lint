@@ -49,6 +49,9 @@ implementation
 uses
   System.SysUtils;
 
+type
+  EBackupFailed = class(Exception);
+
 function CopyOrders(const AFolder: string): Boolean;
 begin
   Result := RenameFile('Orders.new', AFolder + '\Orders.bak');
@@ -57,7 +60,7 @@ end;
 procedure CloseDay(const AFolder: string);
 begin
   if not CopyOrders(AFolder) then
-    raise Exception.Create('The orders were not copied');
+    raise EBackupFailed.Create('The orders were not copied');
 end;
 
 end.

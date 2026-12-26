@@ -84,16 +84,18 @@ end.
 
 Form-file property forbidden by the project policy table (disallowed.dfm\_properties, or disallowed.names entries starting dfm:)
 
-Active = True opens the query while the form is loading, before anybody could set the parameters or catch an error. Without the network even the form designer cannot open the form. Open it in the code.
+The team agreed that all text follows the font of the form, so that one change reaches every label. This label has its own setting: after the next change of the font it is the one that looks old. A list of forbidden properties in the lint configuration finds it before anybody sees it. Checked with this lint configuration: `{"disallowed": {"dfm_properties": [{"name": "*.ParentFont=False", "reason": "all text follows the font of the form"}]}}`.
 
 Default: ON, warning.
 
 **Wrong**
 
 ```dfm
-object OrderModule: TOrderModule
-  object Orders: TFDQuery
-    Active = True
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  object TotalLabel: TLabel
+    Caption = 'Total'
+    ParentFont = False
   end
 end
 ```
@@ -101,8 +103,10 @@ end
 **Right**
 
 ```dfm
-object OrderModule: TOrderModule
-  object Orders: TFDQuery
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  object TotalLabel: TLabel
+    Caption = 'Total'
   end
 end
 ```
