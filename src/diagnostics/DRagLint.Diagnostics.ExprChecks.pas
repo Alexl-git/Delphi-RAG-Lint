@@ -247,7 +247,8 @@ end;
 { True when the indents are comparable (same kind, or one is empty) and AInner is deeper than AOuter. }
 function IndentDeeper(AOuter: Integer; AOuterKind: Char; AInner: Integer; AInnerKind: Char): Boolean;
 begin
-  Result:= (AOuter >= 0) and (AInner > AOuter)
+  { 2.8 PREC28-B: one space is a slip of the hand, nobody reads it as a level }
+  Result:= (AOuter >= 0) and (AInner > AOuter + (if AInnerKind = ' ' then 1 else 0))
     and ((AOuterKind = AInnerKind) or (AOuter = 0));
 end;
 
@@ -694,6 +695,8 @@ var
       Indent    := LeadingIndent(PF.RawSrc, Integer(Stmt.StartByte), IKind);
       NextIndent:= LeadingIndent(PF.RawSrc, Integer(Nxt.StartByte), NKind);
       if (Indent < 0) or (NextIndent < 0) then Continue;
+      { 2.8 PREC28-B: a block below an IFDEF line is often indented by one level more }
+      if TEncoding.ANSI.GetString(PF.RawSrc, Integer(Stmt.EndByte), Integer(Nxt.StartByte) - Integer(Stmt.EndByte)).Contains('{$') then Continue;
       if IndentDeeper(Indent, IKind, NextIndent, NKind) then
       begin
         { The statement before the if and the block's first statement both sit where Nxt sits, so the if is the mis-indented one: blame it, not its aligned sibling. }

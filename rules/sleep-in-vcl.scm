@@ -20,8 +20,11 @@
 ; (type_ancestors, project index) is not on the UI thread and stays silent.
 ; #not-enclosing-class-descends? passes whenever the proof is missing -- no index, a class the
 ; index cannot follow to TThread, a plain routine -- so those runs fire exactly as before.
-; Still not covered: an anonymous thread body inside a UI method.
+; An anonymous method runs on the thread its caller chooses: #not-in-closure? keeps it silent (2.8 PREC28-B).
 ((exprCall entity: (identifier) @fn args: (exprArgs . (_) @ms)) @warn
  (#not-match? @ms "^0+$")
  (#eq? @fn "Sleep")
+ (#not-in-closure? @warn)
+ ; 2.8 PREC28-B: a routine that is handed a task or a pipe of a task library runs in the background.
+ (#not-enclosing-text? @warn "header" "(?i):\\s*(IOmni\\w+|ITask|TTask|TThread|IPipeline\\w*)\\b")
  (#not-enclosing-class-descends? @warn "TThread"))

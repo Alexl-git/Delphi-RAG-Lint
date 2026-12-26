@@ -580,7 +580,7 @@ begin
   var Db: string;
   var Ncp: string:= PlanFile(TPath.Combine(Nc, PROJ), 'noclass', Db).Text;
   FRec.Add('c1 the edge refuses other-ref, naming the interface and its line',
-    PsMatch(Ncp, 'IDemoHasPort` \(no class\): refused: other-ref -- line \d+ tests or casts against `IDemoHasPort`'));
+    PsMatch(Ncp, 'IDemoHasPort` \(no class\): refused: other-ref -- line \d+ tests or casts against `IDemoHasPort`'), Ncp);
   FRec.Add('c2 the old wording is gone', not Ncp.Contains('names 0 classes'));
   var Pv: string:= FFx.P('private-edit');
   EditFiles(Pv);

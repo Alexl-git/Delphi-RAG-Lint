@@ -65,7 +65,10 @@ begin
     var Db: string:= Fx.P('includeuses.sqlite');
     TT3.Go(Fx, ['index', '--project', Fx.P('includeuses\IncUsesX.dproj'), '--db', Db, '--library-db', 'none']);
 
-    var Fs: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db, '--rule', 'used-unit-not-resolvable', '--library-db', 'none']);
+    { 2.8: the rule judges nothing without a platform library }
+    Fx.Put('lib\uRtlStandIn.pas', 'unit uRtlStandIn;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+    TT3.Go(Fx, ['index', Fx.P('lib'), '--db', Fx.P('lib.sqlite')]);
+    var Fs: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db, '--rule', 'used-unit-not-resolvable', '--library-db', Fx.P('lib.sqlite')]);
     var Fi: TArray<TTwinFind>:= WithWord(Fs, 'NoSuchIncUnit');
     var Fn: TArray<TTwinFind>:= WithWord(Fs, 'NoSuchInlineUnit');
     FRec.Add(ID_A_ONE, Length(Fi) = 1, 'findings=' + IntToStr(Length(Fs)));

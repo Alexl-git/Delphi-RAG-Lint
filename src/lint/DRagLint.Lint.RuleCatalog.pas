@@ -125,7 +125,6 @@ const
     { 1.42 lane ruleset: the old ROADMAP candidates }
     'stream-buffer-after-free', 'interfaced-object-nil-leak',
     'is-never-true',
-    { 1.46 lane t4: parameter-type-too-wide ships ON since 1.52 (lane PTW, ruling B7) }
     { 1.46 lane t1 }
     'local-only-out-arg', 'dead-store-before-out-arg',
     { 1.47 wave 148 lane PQ }
@@ -142,7 +141,11 @@ const
     { 2.4 IDXEVID24 (owner O-FP8): the proof-failure sweep is OFF; fixed-array-counter-unchecked reports by evidence }
     'index-possibly-out-of-range',
     { STYLEDEFAULTS25 (2.5, owner ruling 2026-12-23): style opinions, opt-in; a house profile may enable them }
-    'property-accessor-name', 'method-could-be-static'];
+    'property-accessor-name', 'method-could-be-static',
+    { PREC28 (2.8, standing owner rule): below 90 % right in 20 or more findings that were read; the figures are DefaultReasonFor(id) }
+    'out-param-not-set', 'virtual-never-overridden', 'method-pascalcase',
+    'param-name-prefix', 'property-getter-with-effect', 'parameter-type-too-wide', 'taint-path-traversal',
+    'used-before-assignment', 'object-leak', 'taint-command-injection'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -547,7 +550,37 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..13] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..28] of TDefaultReason = (
+    (Id: 'used-before-assignment';
+     Why: 'OFF since 2.8 (PREC28): 45 read after the repairs of 2.8, 16 right: most others test one condition twice (if A then set; .. if A then read), which the analysis does not link; still worth a run by hand'),
+    (Id: 'object-leak';
+     Why: 'OFF since 2.8 (PREC28): 20 read after the repairs of 2.8, 10 right: the others are handed to an owner on a way the analysis does not see'),
+    (Id: 'outputdebugstring';
+     Why: 'OFF since 2.8 (PREC28): 20 read, 14 right: the others are the last resort of an error handler or a trace on purpose'),
+    (Id: 'taint-command-injection';
+     Why: 'OFF since 2.8 (PREC28): 29 read, 2 right: a program that starts itself or an editor with its own command line is no attack; enable it for a server'),
+    (Id: 'writeln-in-source';
+     Why: 'OFF since 2.8 (PREC28): 20 read, 8 right: the others call a method WriteLn of the class or belong to a console program'),
+    (Id: 'unsafe-string-api';
+     Why: 'OFF since 2.8 (PREC28): 26 read, 10 right: the others copy a short literal or a text whose length was just measured'),
+    (Id: 'pchar-arithmetic';
+     Why: 'OFF since 2.8 (PREC28): 20 read, 0 right: PChar + N counts characters on every platform; all were text scanners'),
+    (Id: 'message-handler-without-inherited';
+     Why: 'OFF since 2.8 (PREC28): 22 read in open source and own code, none where a lost default processing was proven: the message is an own one or the handler does the whole work'),
+    (Id: 'out-param-not-set';
+     Why: 'OFF since 2.8 (PREC28): 30 read, 18 right: the others return False or an error code, which says that the parameter has no value'),
+    (Id: 'virtual-never-overridden';
+     Why: 'OFF since 2.8 (PREC28): 30 read, 21 right: in a library the override is written by its user'),
+    (Id: 'method-pascalcase';
+     Why: 'OFF since 2.8 (PREC28): 34 read, 18 right: names of a C or COM interface, event handlers of a component with a lower case prefix, a house style with underscores'),
+    (Id: 'param-name-prefix';
+     Why: 'OFF since 2.8 (PREC28): 34 read, 29 right: the names of an event or override are given by somebody else, and many projects use no prefix; enable it in a house profile'),
+    (Id: 'property-getter-with-effect';
+     Why: 'OFF since 2.8 (PREC28): 60 read, 21 right: most getters fill a value once and keep it'),
+    (Id: 'parameter-type-too-wide';
+     Why: 'OFF since 2.8 (PREC28): 20 read, 8 right: true, but in a private routine or for a type with a meaning nobody wants the change'),
+    (Id: 'taint-path-traversal';
+     Why: 'OFF since 2.8 (PREC28): 46 read, 1 right: a path from the command line, a dialog or a file of the user is no attack in a desktop or console program; enable it for a server'),
     (Id: 'property-accessor-name';
      Why: 'OFF since 2.5 (STYLEDEFAULTS25, owner ruling 2026-12-23): a naming-style opinion; enable with --enable property-accessor-name or a house profile'),
     (Id: 'method-could-be-static';
@@ -862,15 +895,15 @@ begin
     B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map');
 
     { --- data-flow --- }
-    B('used-before-assignment','data-flow', 'error',   'Variable used before assignment; with an index (ref_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)', True, [MkParam('case-else-assumed-exhaustive','int','0')]);
+    B('used-before-assignment','data-flow', 'error',   'Variable used before assignment; with an index (ref_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)', False, [MkParam('case-else-assumed-exhaustive','int','0')]);
     B('function-result-not-set','data-flow','warning', 'Function Result not assigned on every path');
-    B('out-param-not-set',     'data-flow', 'warning', 'out parameter not assigned on every path');
+    B('out-param-not-set',     'data-flow', 'warning', 'out parameter not assigned on every path', False);
     B('overwrite-before-read', 'data-flow', 'warning', 'Value overwritten before it is read');
     B('write-only-local',      'data-flow', 'info',    'Local assigned but never read');
     B('local-only-out-arg', 'data-flow', 'info', 'Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver''s static type (ref_types) on a method', False); { OFF: 1.46 lane t1 }
     B('dead-store-before-out-arg', 'data-flow', 'warning', 'Value overwritten by an out argument before it is read; the out mode comes from the signature, or from the receiver''s static type (ref_types) on a method', False); { OFF: 1.46 lane t1 }
     B('loop-var-after-loop',   'data-flow', 'warning', 'Loop variable used after the loop');
-    B('object-leak',           'data-flow', 'info',    'Created object may leak (not freed on every path)');
+    B('object-leak',           'data-flow', 'info',    'Created object may leak (not freed on every path)', False);
     B('not-assigned-interface','data-flow', 'warning', 'Interface variable dereferenced before assignment (nil interface call)');
     B('double-free',           'data-flow', 'warning', 'Object freed twice on a path with no reassignment between (double free)');
 
@@ -882,12 +915,12 @@ begin
       [MkParam('field_prefix','string','F')]);
     { ON since 1.52.2 (owner ruling Q7): accepted-prefix LIST, F always reported,
       typed Hungarian prefixes accepted unless param_hungarian = off. }
-    B('param-name-prefix',   'naming', 'info', 'Parameter name must carry one of the accepted prefixes (default p, A); a field-prefixed (F) parameter is always reported; Value, Source and Owner are exempt (param_exempt)', True,
+    B('param-name-prefix',   'naming', 'info', 'Parameter name must carry one of the accepted prefixes (default p, A); a field-prefixed (F) parameter is always reported; Value, Source and Owner are exempt (param_exempt)', False,
       [MkParam('param_prefix','string','p'),
        MkParam('param_prefixes','stringlist','p,A'),
        MkParam('param_exempt','stringlist','Value,Source,Owner'),
        MkParam('param_hungarian','string','allowed')]);
-    B('method-pascalcase',   'naming', 'info', 'Method/routine name casing', True,
+    B('method-pascalcase',   'naming', 'info', 'Method/routine name casing', False,
       [MkParam('method_case','string','PascalCase')]);
     B('const-casing',        'naming', 'info', 'Constant name casing', True,
       [MkParam('const_case','stringlist','PascalCase,UPPER_CASE')]);
@@ -1066,7 +1099,7 @@ begin
       OptedIn-gated like assert-with-side-effect (10-sample gates in the lane REPORT). 1.43 (owner Q3: ON unless many false
       positives or costly): side-effect-in-short-circuit stays OFF (0 actionable of ~85); the other three ship ON. }
     B('side-effect-in-short-circuit',  'project-wide', 'info', 'A routine with a PROVEN effect is called in the right operand of a Boolean and/or -- short-circuit evaluation skips it whenever the left operand decides the result', False);
-    B('property-getter-with-effect',   'project-wide', 'info', 'A property''s read accessor is a method with a PROVEN self-field or global write (lazy initialisers and memos exempt) -- reading a property should not change state', True);
+    B('property-getter-with-effect',   'project-wide', 'info', 'A property''s read accessor is a method with a PROVEN self-field or global write (lazy initialisers and memos exempt) -- reading a property should not change state', False);
     B('ui-access-in-thread-transitive', 'project-wide', 'warning', 'A TThread.Execute reaches, through resolved calls not marshalled by Synchronize/Queue, a routine that touches the UI -- the call path is printed', True);
     B('effect-free-in-loop-invariant', 'project-wide', 'info', 'A PROVEN effect-free call inside a loop whose arguments, and the state it reads, cannot change in that loop -- it can move before the loop', True);
 
@@ -1170,13 +1203,13 @@ begin
     B('dfm-password-edit-unmasked', 'security', 'info', 'Edit control named like a password field has no PasswordChar -- the secret is shown on screen');
     B('uses-movable-to-implementation', 'project-wide', 'hint', 'Interface uses entry is needed only by the implementation section -- move it to cut coupling and compile time');
     B('opaque-to-analysis', 'project-wide', 'info', 'A routine whose calls that do not provably leave the project are predominantly unresolvable -- impact analysis, call trees and dead-code detection are blind inside it. A fact about the limits of the index, not a defect; needs the library index', False);
-    B('virtual-never-overridden', 'project-wide', 'hint', 'Virtual method with no override anywhere in the project -- the virtual dispatch buys nothing', True);
+    B('virtual-never-overridden', 'project-wide', 'hint', 'Virtual method with no override anywhere in the project -- the virtual dispatch buys nothing', False);
     { 1.42 lane ruleset: the old ROADMAP candidates. All OFF. }
     B('stream-buffer-after-free', 'resource-lifetime', 'warning', 'Pointer into a memory stream buffer (S.Memory, @S.Bytes[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent', False);
     B('interfaced-object-nil-leak', 'resource-lifetime', 'warning', 'Object reference of a TInterfacedObject descendant is set to nil while it holds a fresh instance -- an object reference holds no count, so nil releases nothing and the instance leaks', False);
     B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters; with an index and the rule named (--rule, --enable) also every other name', True);
     B('datamodule-form-global', 'project-wide', 'hint', 'A unit declaring a TDataModule descendant reaches another unit''s global form variable -- the data layer now needs that form to exist', True);
-    B('parameter-type-too-wide', 'project-wide', 'warning', 'A class-typed parameter whose routine uses only members an ancestor of the declared type already declares, proved by the narrow-param plan (not virtual, overloaded, published or an interface method; every use is a member read or call or a nil test): it could be declared as that ancestor, so callers are not tied to the wider type. Reports exactly the fixes of narrow-param --all --plan; the refusals are not findings. Skips library code, overrides, interface methods, published / form-bound handlers and routines taken as a method pointer. ON since 1.52, with an autofix through the compile gate; one dl:ok on the routine line reviews it');
+    B('parameter-type-too-wide', 'project-wide', 'warning', 'A class-typed parameter whose routine uses only members an ancestor of the declared type already declares, proved by the narrow-param plan (not virtual, overloaded, published or an interface method; every use is a member read or call or a nil test): it could be declared as that ancestor, so callers are not tied to the wider type. Reports exactly the fixes of narrow-param --all --plan; the refusals are not findings. Skips library code, overrides, interface methods, published / form-bound handlers and routines taken as a method pointer. ON since 1.52, with an autofix through the compile gate; one dl:ok on the routine line reviews it', False);
     B('global-set-in-initialization-never-freed', 'project-wide', 'hint', 'A unit''s initialization sets its own global to a new object and no source that names the variable frees it -- it lives to process exit and shows in every leak report');
     B('heavy-initialization', 'project-wide', 'hint', 'An initialization section reaches the file system, the registry, the network, a database or a dialog -- it can fail or block before the application has an exception handler or a window');
     B('finalization-after-dependency', 'project-wide', 'warning', 'A finalization section reaches a global that a unit finalized earlier in the computed order tears down in its own finalization -- the read sees a freed object');
@@ -1196,8 +1229,8 @@ begin
     B('speculative-generality', 'project-wide', 'hint', 'An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default', False);
     { taint wave T2: store-backed interprocedural taint (DRagLint.Lint.TaintRules; catalogues rules\taint-*.json) }
     B('taint-sql-injection', 'security', 'error', 'Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)');
-    B('taint-command-injection', 'security', 'error', 'Tainted data reaches a process launch sink -- a catalogued source flows across routines into ShellExecute / CreateProcess / WinExec (CWE-78)');
-    B('taint-path-traversal', 'security', 'warning', 'Tainted data reaches a file-system path sink -- a catalogued source flows across routines into a file / directory API (CWE-22)');
+    B('taint-command-injection', 'security', 'error', 'Tainted data reaches a process launch sink -- a catalogued source flows across routines into ShellExecute / CreateProcess / WinExec (CWE-78)', False);
+    B('taint-path-traversal', 'security', 'warning', 'Tainted data reaches a file-system path sink -- a catalogued source flows across routines into a file / directory API (CWE-22)', False);
     { v156 TAINT-1 }
     B('taint-deserialization', 'security', 'error', 'Tainted data reaches a deserializer sink -- a catalogued source (request body) flows across routines into a component / object reader (CWE-502); a value cleaned by a deser sanitizer stops the path');
     B('taint-html-output', 'security', 'error', 'Tainted data reaches an HTML response write -- a catalogued source (request field) flows across routines into a response content member (CWE-79); an encoded value (html sanitizer) stops the path');

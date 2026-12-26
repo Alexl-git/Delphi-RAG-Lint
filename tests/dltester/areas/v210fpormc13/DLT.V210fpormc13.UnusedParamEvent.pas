@@ -41,10 +41,10 @@ const
   IDS: array[0..4] of string = (
     'B1: OnUpdateRecord := Ctx.HandleUpd keeps HandleUpd silent',
     'B2: FOnDone := Ctx.HandleDone keeps HandleDone silent',
-    'C1: N := Ctx.Probe (not an event) still reports AUnused',
+    'C1: N := Ctx.Probe (not an event) still reports ANobody',
     'C2: Plain(A, B) still reports exactly B',
     'Driver has no parameters');
-  EXPECTED: array[0..4] of string = ('', '', 'AUnused', 'B', '');
+  EXPECTED: array[0..4] of string = ('', '', 'ANobody', 'B', '');
   ANCHORS: array[0..4] of string = (
     'procedure TCtx.HandleUpd(',
     'procedure TCtx.HandleDone(',
@@ -88,14 +88,14 @@ begin
       '  TCtx = class', '  public',
       '    procedure HandleUpd(ASender: TObject; ACode: Integer);',
       '    procedure HandleDone(ASender: TObject; ACode: Integer);',
-      '    function Probe(AUnused: Integer = 0): Integer;', '  end;', '',
+      '    function Probe(ANobody: Integer = 0): Integer;', '  end;', '',
       'procedure Plain(A, B: Integer);', 'procedure Driver;', '', 'implementation', '',
       '{ B1 -- ASender unused; wired to an event through a qualified reference. }',
       'procedure TCtx.HandleUpd(ASender: TObject; ACode: Integer);', 'begin', '  Writeln(ACode);', 'end;', '',
       '{ B2 -- ASender unused; wired to an FOn field through a qualified reference. }',
       'procedure TCtx.HandleDone(ASender: TObject; ACode: Integer);', 'begin', '  Writeln(ACode);', 'end;', '',
-      '{ C1 -- positive control: AUnused is unused, Probe is only read as a value. }',
-      'function TCtx.Probe(AUnused: Integer = 0): Integer;', 'begin', '  Result := 1;', 'end;', '',
+      '{ C1 -- positive control: ANobody is unused, Probe is only read as a value. }',
+      'function TCtx.Probe(ANobody: Integer = 0): Integer;', 'begin', '  Result := 1;', 'end;', '',
       '{ C2 -- positive control. }',
       'procedure Plain(A, B: Integer);', 'begin', '  Writeln(A);', 'end;', '',
       'procedure Driver;', 'var', '  M  : TMem;', '  Ctx: TCtx;', '  N  : Integer;', 'begin',
