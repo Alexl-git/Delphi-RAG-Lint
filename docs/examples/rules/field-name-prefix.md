@@ -41,3 +41,7 @@ begin
   Inc(FCount);
 end;
 ```
+
+## Delphi 5
+
+`strict private` came with Delphi 2005. In older versions write `private`.

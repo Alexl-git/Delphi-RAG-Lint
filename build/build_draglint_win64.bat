@@ -104,6 +104,7 @@ for %%D in (%STAGEDIRS%) do (
   copy /Y "%ROOT%\rules\*.scm"  "%%~D\rules\" >NUL
   copy /Y "%ROOT%\rules\*.json" "%%~D\rules\" >NUL
   if exist "%ROOT%\rules\rule-examples.jsonl" copy /Y "%ROOT%\rules\rule-examples.jsonl" "%%~D\rules\" >NUL
+  if exist "%ROOT%\rules\compiler-needs.tsv" copy /Y "%ROOT%\rules\compiler-needs.tsv" "%%~D\rules\" >NUL
   if exist "%ROOT%\rules\builtin-symbols.txt" copy /Y "%ROOT%\rules\builtin-symbols.txt" "%%~D\rules\" >NUL
   if exist "%ROOT%\rules\enum-persist-sinks.txt" copy /Y "%ROOT%\rules\enum-persist-sinks.txt" "%%~D\rules\" >NUL
   if exist "%ROOT%\rules\form-object-without-field.exempt.txt" copy /Y "%ROOT%\rules\form-object-without-field.exempt.txt" "%%~D\rules\" >NUL

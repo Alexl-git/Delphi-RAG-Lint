@@ -25,6 +25,7 @@ function RunFontReplaceVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils
 , System.IOUtils
 , System.StrUtils
@@ -383,6 +384,7 @@ begin
       Write(Text)
     else
     begin
+      CreateFolderOf(pArgs.OutFile);
       TFile.WriteAllBytes(pArgs.OutFile, TEncoding.UTF8.GetBytes(Text));
       Writeln(Format('%s: %d place(s) in %d file(s) %s -> %s', [VERB_NAME, Plan.ChosenCount, Length(Plan.Outputs), if Applied then 'changed' else 'to change', pArgs.OutFile]));
     end;
