@@ -1,7 +1,6 @@
 ---
 rule: thread-use-after-free-on-terminate
 units: System.Classes, System.SysUtils
-also: freeonterminate-then-wait
 ---
 
 # thread-use-after-free-on-terminate

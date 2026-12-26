@@ -2033,7 +2033,7 @@ uses
   Orders in 'Orders.pas' {OrderForm};
 
 begin
-  Writeln(OrderCount);
+  ExitCode := OrderCount;
 end.
 ```
 
@@ -2064,7 +2064,7 @@ uses
   Orders in 'Orders.pas';
 
 begin
-  Writeln(OrderCount);
+  ExitCode := OrderCount;
 end.
 ```
 
@@ -2331,6 +2331,17 @@ object OrderForm: TOrderForm
 end
 ```
 
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas"/>
+  </ItemGroup>
+</Project>
+```
+
 **Right**
 
 ```pascal
@@ -2371,6 +2382,19 @@ end.
 ```dfm
 object OrderForm: TOrderForm
 end
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas">
+      <Form>OrderForm</Form>
+    </DCCReference>
+  </ItemGroup>
+</Project>
 ```
 
 **Delphi 5**
@@ -3288,19 +3312,20 @@ interface
 uses
   FireDAC.Stan.Param, FireDAC.Comp.Client;
 
-procedure SetShipped(AConnection: TFDConnection; const ADay: string);
+procedure SetShipped(AConnection: TFDConnection; AOrderId: Integer; const ADay: string);
 
 implementation
 
-procedure SetShipped(AConnection: TFDConnection; const ADay: string);
+procedure SetShipped(AConnection: TFDConnection; AOrderId: Integer; const ADay: string);
 var
   Query: TFDQuery;
 begin
   Query := TFDQuery.Create(nil);
   try
     Query.Connection := AConnection;
-    Query.SQL.Text := 'UPDATE ORDERS SET SHIPPED = :SHIPPED';
+    Query.SQL.Text := 'UPDATE ORDERS SET SHIPPED = :SHIPPED WHERE ID = :ID';
     Query.ParamByName('SHIPPED').AsString := ADay;
+    Query.ParamByName('ID').AsInteger := AOrderId;
     Query.ExecSQL;
   finally
     Query.Free;
@@ -3312,6 +3337,7 @@ end.
 
 ```text
 DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIPPED, FIELD_KIND=1, FIELD_TYPE=12
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=8
 ```
 
 **Right**
@@ -3324,19 +3350,20 @@ interface
 uses
   FireDAC.Stan.Param, FireDAC.Comp.Client;
 
-procedure SetShipped(AConnection: TFDConnection; ADay: TDate);
+procedure SetShipped(AConnection: TFDConnection; AOrderId: Integer; ADay: TDate);
 
 implementation
 
-procedure SetShipped(AConnection: TFDConnection; ADay: TDate);
+procedure SetShipped(AConnection: TFDConnection; AOrderId: Integer; ADay: TDate);
 var
   Query: TFDQuery;
 begin
   Query := TFDQuery.Create(nil);
   try
     Query.Connection := AConnection;
-    Query.SQL.Text := 'UPDATE ORDERS SET SHIPPED = :SHIPPED';
+    Query.SQL.Text := 'UPDATE ORDERS SET SHIPPED = :SHIPPED WHERE ID = :ID';
     Query.ParamByName('SHIPPED').AsDate := ADay;
+    Query.ParamByName('ID').AsInteger := AOrderId;
     Query.ExecSQL;
   finally
     Query.Free;
@@ -3348,6 +3375,7 @@ end.
 
 ```text
 DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIPPED, FIELD_KIND=1, FIELD_TYPE=12
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=8
 ```
 
 ## parameter-type-too-wide

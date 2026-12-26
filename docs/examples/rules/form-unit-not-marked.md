@@ -49,6 +49,17 @@ object OrderForm: TOrderForm
 end
 ```
 
+```text Demo.dproj
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas"/>
+  </ItemGroup>
+</Project>
+```
+
 ## Right
 
 ```pascal
@@ -89,6 +100,19 @@ end.
 ```dfm
 object OrderForm: TOrderForm
 end
+```
+
+```text Demo.dproj
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas">
+      <Form>OrderForm</Form>
+    </DCCReference>
+  </ItemGroup>
+</Project>
 ```
 
 ## Delphi 5

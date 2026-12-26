@@ -17,7 +17,7 @@ uses
   Orders in 'Orders.pas' {OrderForm};
 
 begin
-  Writeln(OrderCount);
+  ExitCode := OrderCount;
 end.
 ```
 
@@ -48,7 +48,7 @@ uses
   Orders in 'Orders.pas';
 
 begin
-  Writeln(OrderCount);
+  ExitCode := OrderCount;
 end.
 ```
 
