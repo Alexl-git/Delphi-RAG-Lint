@@ -304,12 +304,12 @@ end;
 
 { The items of the parameter list between pOpen '(' and pClose ')'. False when a group cannot be read with certainty
   (an attribute, a name that is not an identifier). }
-function ParseParams(pSrc: TMaskedSource; pOpen, pClose: Integer; pFirstGroup: Integer;
+function ParseParams(pSrc: TMaskedSource; pOpen, pClose: Integer;
   out pItems: TArray<TParamItem>): Boolean;
 begin
   pItems:= nil;
   if Trim(CleanSlice(pSrc, pOpen + 1, pClose - 1)) = '' then Exit(True);
-  var Group:= pFirstGroup;
+  var Group:= 0;
   for var Seg in SplitTop(pSrc, pOpen + 1, pClose - 1, ';') do
   begin
     if CleanSlice(pSrc, Seg.First, Seg.Last) = '' then Continue;
@@ -360,7 +360,7 @@ begin
     var Open:= Pos('(', Src.Masked);
     if Open = 0 then Exit(True);
     var Close:= MatchParen(Src, Open);
-    Result:= (Close > 0) and ParseParams(Src, Open, Close, 0, pItems);
+    Result:= (Close > 0) and ParseParams(Src, Open, Close, pItems);
   finally
     Src.Free;
   end;
@@ -735,7 +735,7 @@ begin
   end;
   Result.Open:= Next;
   Result.Close:= MatchParen(Src, Next);
-  if (Result.Close = 0) or not ParseParams(Src, Result.Open, Result.Close, 0, Result.Items) then
+  if (Result.Close = 0) or not ParseParams(Src, Result.Open, Result.Close, Result.Items) then
     Refuse(csrUnparsedSite, '%s:%d: the parameter list of %s cannot be read with certainty',
       [ExtractFileName(pPath), pLine, FName]);
   var After:= SkipBlanks(Src, Result.Close + 1);
@@ -752,7 +752,7 @@ begin
         var Parsed: TArray<TParamItem>;
         var Src:= TMaskedSource.CreateFromText('(' + FReq.AddDecl + ')');
         try
-          if not ParseParams(Src, 1, Length(Src.Masked), 0, Parsed) or (Length(Parsed) <> 1) then
+          if not ParseParams(Src, 1, Length(Src.Masked), Parsed) or (Length(Parsed) <> 1) then
             Refuse(csrBadRequest, 'add: "%s" is not one parameter declaration', [FReq.AddDecl]);
         finally
           Src.Free;

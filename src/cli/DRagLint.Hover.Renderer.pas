@@ -550,7 +550,7 @@ begin
         for Nm in SplitTopLevel(Names, ',') do
           if Trim(Nm) <> '' then
             if Typ <> '' then SB.AppendLine(Format('- `%s` : %s%s', [Trim(Nm), ModWord, Typ]))
-          else SB.AppendLine(Format('- `%s`', [Trim(Nm)]));
+            else SB.AppendLine(Format('- `%s`', [Trim(Nm)]));
       end; // for
     end; // if
     if RetPart <> '' then

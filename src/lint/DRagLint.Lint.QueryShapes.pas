@@ -714,7 +714,7 @@ begin
   var Cond: string:= TextOf(Loop.ChildByField('condition'), ASource);
   if not (TRegEx.IsMatch(Cond, IDLE_CALL, [roIgnoreCase]) or TRegEx.IsMatch(Cond, WORK_VERB)) then Exit(False);
   { `while Next(X) do ;` with the next line indented under it: the ';' cut the body off }
-  var Next: TMatch:= TRegEx.Match(Slice(ASource, Integer(ADo.EndByte), Integer(ADo.EndByte) + LOOK_AHEAD), '^\s*(?:begin\s+end\s*)?;[^\r\n]*\r?\n(?:\s*\r?\n)*([ \t]*)\S', [roIgnoreCase]);
+  var Next: TMatch:= TRegEx.Match(Slice(ASource, Integer(ADo.EndByte), Integer(ADo.EndByte) + LOOK_AHEAD), '^\s*(?:begin\s+end\s*)?;[^\r\n]*\r?\n(?:[ \t]*\r?\n)*([ \t]*)\S', [roIgnoreCase]);
   Result:= not (Next.Success and (Next.Groups[1].Length > Integer(Loop.StartPoint.Column)));
 end;
 

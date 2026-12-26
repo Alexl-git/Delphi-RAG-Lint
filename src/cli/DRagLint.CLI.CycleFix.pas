@@ -363,10 +363,10 @@ const
 function CompileAfter(const pView: TCyclePlanView; const pProjectDir, pBuildProject, pPlatform,
   pLogDir: string): TCompileAfterResult; forward;
 
-function MakeRefusal(const pKind, pSymbol, pFile, pReason: string; pLine: Integer): TRefusal;
+function MakeRefusal(const pKind, pFile, pReason: string; pLine: Integer): TRefusal;
 begin
   Result.Kind    := pKind;
-  Result.Symbol  := pSymbol;
+  Result.Symbol  := '';
   Result.FilePath:= pFile;
   Result.Reason  := pReason;
   Result.Line    := pLine;
@@ -398,7 +398,7 @@ begin
   try
     for var P in pView.TouchedPaths do
       if (P = '') or not pOwn.IsOurs(P) then
-        L.Add(MakeRefusal('outside-roots', '', P, 'the plan edits a file outside the project''s own roots', 0));
+        L.Add(MakeRefusal('outside-roots', P, 'the plan edits a file outside the project''s own roots', 0));
     Result:= L.ToArray;
   finally
     L.Free;
@@ -423,7 +423,7 @@ begin
   try
     for var P in pView.TouchedPaths do
       if MatchText(ExtractFileExt(P), ['.pas', '.dpr']) and not FileStampIsCurrent(pStore, P) then
-        L.Add(MakeRefusal('stale-file', '', P,
+        L.Add(MakeRefusal('stale-file', P,
           if GetEnvironmentVariable('DRAGLINT_CYCLEFIX_REINDEXED') <> '' then
             'the file is still stale after a re-index: another process writes it' else
             'the file changed after it was indexed; reindex the project (drag-lint index --project ...) and retry', 0));
@@ -551,7 +551,7 @@ end;
 
 function AnchorRefusal(const pFile, pReason: string; pLine: Integer): TRefusal;
 begin
-  Result:= MakeRefusal('anchor-mismatch', '', pFile, pReason, pLine);
+  Result:= MakeRefusal('anchor-mismatch', pFile, pReason, pLine);
 end;
 
 // Exact check of every edit of one file against the lines on disk; adds a refusal per mismatch.
@@ -648,7 +648,7 @@ begin
     var Ch:= UnrepresentableChar(Escaped.Split([#13#10]), pEnc);
     if Ch <> '' then
     begin
-      pOut.Add(MakeRefusal('non-ascii-text', '', pPath, Format('an inserted line holds %s outside a string literal ' +
+      pOut.Add(MakeRefusal('non-ascii-text', pPath, Format('an inserted line holds %s outside a string literal ' +
         '(a comment or an identifier), which the ANSI code page of this file does not represent; edit this file ' +
         'by hand', [Ch]), E.First));
       Exit;
@@ -1854,7 +1854,7 @@ begin
     Exit;
   end;
   pGate.BaselineStatus:= 'error';
-  Result:= [MakeRefusal('dirty-baseline', '', pProject,
+  Result:= [MakeRefusal('dirty-baseline', pProject,
     Format('the project does not build before any edit (%d dcc error line(s), first: %s); the only error is an F2047 that ' +
       'lies outside this group, so the build after the edit could not prove it; fix it, then retry',
       [Length(pGate.Baseline.Errors), pGate.Baseline.Errors[0]]), 0)];
@@ -1895,7 +1895,7 @@ begin
   if not CompilerAvailable then
   begin
     pGate.BaselineStatus:= 'unavailable';
-    ReportGateRefusal(pOpts, pGate, MakeRefusal('no-compiler', '', pOpts.Project,
+    ReportGateRefusal(pOpts, pGate, MakeRefusal('no-compiler', pOpts.Project,
       'the RAD Studio build environment was not found (' + BuildEnvBat + '): the compile gate cannot run; a dry run without ' +
       'it needs --no-compile', 0));
     Exit(False);
@@ -1906,10 +1906,10 @@ begin
   if not (Result or pGate.Baseline.TimedOut) then pGate.F2047Unit:= F2047OnlyUnit(pGate.Baseline.Errors);
   if pGate.F2047Unit <> '' then Exit(True); // A4: each group decides (BaselineGroupRefusals)
   if pGate.Baseline.TimedOut then
-    ReportGateRefusal(pOpts, pGate, MakeRefusal(CKindBuildTimeout, '', pOpts.Project,
+    ReportGateRefusal(pOpts, pGate, MakeRefusal(CKindBuildTimeout, pOpts.Project,
       'the baseline build ' + pGate.Baseline.Errors[0], 0))
   else if not Result then
-    ReportGateRefusal(pOpts, pGate, MakeRefusal('dirty-baseline', '', pOpts.Project,
+    ReportGateRefusal(pOpts, pGate, MakeRefusal('dirty-baseline', pOpts.Project,
       Format('the project does not build before any edit (%d dcc error line(s), first: %s)%s; fix it, then retry',
         [Length(pGate.Baseline.Errors), pGate.Baseline.Errors[0], SelfOutputHint(pGate.Baseline.Errors, pOpts.Project)]), 0));
 end;
@@ -1945,7 +1945,7 @@ begin
   Result.RolledBack:= Failure = '';
   Result.Verify.ReindexStatus:= CStatusSkipped;
   Result.Verify.Reason:= 'cancelled';
-  Result.Refusals:= [MakeRefusal('cancelled', '', pOpts.Project,
+  Result.Refusals:= [MakeRefusal('cancelled', pOpts.Project,
     if Result.RolledBack then 'cancelled -- rolled back, project not changed'
     else 'cancelled, and the rollback FAILED: ' + Failure, 0)];
   Result.ExitCode:= if Result.RolledBack then CExitRefused else CExitError;
@@ -1965,7 +1965,7 @@ begin
   if not WriteAll(pStaged, pProjectDir, pShadowDir, pOpts.NoBackup, Result.Tx) then
   begin
     Result.RolledBack:= Result.Tx.RollbackFailure = '';
-    Result.Refusals:= [MakeRefusal('write-failed', '', '', Result.Tx.Error, 0)];
+    Result.Refusals:= [MakeRefusal('write-failed', '', Result.Tx.Error, 0)];
     Result.ExitCode:= CExitError;
     Result.Error:= if Result.RolledBack then 'rolled back, project not changed: ' + Result.Tx.Error
                    else 'write failed (' + Result.Tx.Error + ') and the rollback FAILED: ' + Result.Tx.RollbackFailure +
@@ -1992,7 +1992,7 @@ begin
       pGate.After.Errors:= [E.ClassName + ': ' + E.Message];
       var Failure:= RollBack(Result.Tx);
       Result.RolledBack:= Failure = '';
-      Result.Refusals:= [MakeRefusal('build-error', '', pOpts.Project, 'the after gate failed: ' + E.Message, 0)];
+      Result.Refusals:= [MakeRefusal('build-error', pOpts.Project, 'the after gate failed: ' + E.Message, 0)];
       Result.ExitCode:= CExitError;
       Result.Error:= if Result.RolledBack then 'rolled back, project not changed: build error: ' + E.Message
                      else 'build error (' + E.Message + ') and the rollback FAILED: ' + Failure;
@@ -2006,7 +2006,7 @@ begin
     Result.RolledBack:= Failure = '';
     var Kind:= if pGate.After.TimedOut then CKindBuildTimeout else 'compile-error';
     var First:= if Length(pGate.After.Errors) > 0 then pGate.After.Errors[0] else '';
-    Result.Refusals:= [MakeRefusal(Kind, '', pOpts.Project,
+    Result.Refusals:= [MakeRefusal(Kind, pOpts.Project,
       Format('the project does not build after the edit (%d dcc line(s), first: %s); ', [Length(pGate.After.Errors), First]) +
       (if pGate.BaselineStatus = CStatusF2047 then 'the baseline already failed (F2047); a masked error may surface now -- fix it, then retry; ' else '') +
       (if Result.RolledBack then 'rolled back, project not changed' else 'the rollback FAILED: ' + Failure), 0)];
@@ -2835,9 +2835,9 @@ end;
 function R3Refusals(const pRw: THubSurfaceRewrite): TArray<TRefusal>;
 begin
   Result:= nil;
-  if not pRw.Planned then Result:= Result + [MakeRefusal(pRw.Refusal, '', '', pRw.Why, 0)]
+  if not pRw.Planned then Result:= Result + [MakeRefusal(pRw.Refusal, '', pRw.Why, 0)]
   else if not pRw.Breaks then
-    Result:= Result + [MakeRefusal(CKindR3Stays, '', '', pRw.Why + ' (the planner''s own fix: --no-hub-surface)', 0)];
+    Result:= Result + [MakeRefusal(CKindR3Stays, '', pRw.Why + ' (the planner''s own fix: --no-hub-surface)', 0)];
 end;
 
 // Stages R3's bytes in the shadow tree (what WriteAll copies into the project). pBreak = DRAGLINT_CYCLEFIX_BREAK

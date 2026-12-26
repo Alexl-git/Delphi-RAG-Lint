@@ -279,15 +279,15 @@ end; // function
 
 { v0.47: ensure a hidden "_D-RAG" working folder exists (like the IDE's _history
   / _recovery). Holds ghost-check crash-recovery journals. }
-function GhostDir(const ADproj: string): string;
+procedure MakeGhostDir(const ADproj: string);
 var
   Attrs: Cardinal;
 begin
-  Result:= TPath.Combine(ExtractFilePath(ADproj), DRAG_HOME_DIR);
+  var Folder: string:= TPath.Combine(ExtractFilePath(ADproj), DRAG_HOME_DIR);
   try
-    if not TDirectory.Exists(Result) then CreateFolderIfMissing(Result);
-    Attrs:= GetFileAttributes(PChar(Result));
-    if Attrs <> INVALID_FILE_ATTRIBUTES then SetFileAttributes(PChar(Result), Attrs or FILE_ATTRIBUTE_HIDDEN);
+    if not TDirectory.Exists(Folder) then CreateFolderIfMissing(Folder);
+    Attrs:= GetFileAttributes(PChar(Folder));
+    if Attrs <> INVALID_FILE_ATTRIBUTES then SetFileAttributes(PChar(Folder), Attrs or FILE_ATTRIBUTE_HIDDEN);
   except  // dl:ok empty-except@e230, try-except-swallowed@e230 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
   end;
 end;
@@ -619,7 +619,7 @@ begin
         its own write back into the record, and a for-in loop variable is a COPY
         -- the token would be discarded and every restore would fall back to
         "cannot prove ownership". }
-      GhostDir(Dproj);
+      MakeGhostDir(Dproj);
       for i:= 0 to Entries.Count - 1 do
       begin
         E:= Entries[i];
