@@ -681,6 +681,7 @@ uses
   DLT.V290w36.Cycles in 'areas\v290w36\DLT.V290w36.Cycles.pas',
   DLT.V290w36.Framework in 'areas\v290w36\DLT.V290w36.Framework.pas',
   DLT.V290w36.Answers in 'areas\v290w36\DLT.V290w36.Answers.pas',
+  DLT.V290w36.OtherIndexes in 'areas\v290w36\DLT.V290w36.OtherIndexes.pas',
   DLT.V290w36.PrGate in 'areas\v290w36\DLT.V290w36.PrGate.pas',
   DLT.Area.V240idxflags24 in 'areas\v240idxflags24\DLT.Area.V240idxflags24.pas',
   DLT.V240idxflags24.IndexFlags in 'areas\v240idxflags24\DLT.V240idxflags24.IndexFlags.pas',

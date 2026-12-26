@@ -344,6 +344,18 @@ function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
   const AOwned: TObjectList<TObject>): DRagLint.Lint.SharedScope.TSiblingStoreResolver; forward;
 procedure LoadSiblingNameToDb(const AArgs: TArgs; const ANameToDb: TDictionary<string, string>); forward;
+
+const
+  NO_OTHER_INDEX = 'none'; { --shared-db none }
+
+/// <summary>2.9 W3-6: does this run judge with its own index only?</summary>
+/// <param name="AArgs">Parsed args; SharedDbs is read.</param>
+/// <returns>True for `--shared-db none`.</returns>
+function AsksNoOtherProject(const AArgs: TArgs): Boolean;
+begin
+  Result:= (Length(AArgs.SharedDbs) = 1) and SameText(AArgs.SharedDbs[0], NO_OTHER_INDEX);
+end;
+
 procedure LoadManifestNameToDb(const AArgs: TArgs; const ANameToDb: TDictionary<string, string>); forward;
 function PrimaryDbRegistered(const AArgs: TArgs; const ANameToDb: TDictionary<string, string>): Boolean; forward;
 procedure PeerTrace(const ALine: string); forward;
@@ -1705,7 +1717,9 @@ begin
       Exit;
     end;
     var Primary: string:= LowerCase(ExpandFileName(APrimaryDb));
-    for var Key: string in Wanted.Keys do
+    var Sorted: TArray<string>:= Wanted.Keys.ToArray;
+    TArray.Sort<string>(Sorted);
+    for var Key: string in Sorted do
     begin
       var Db: string;
       if not Names.TryGetValue(Key, Db) then Continue;
@@ -1752,6 +1766,7 @@ var
 
 begin
   Result:= nil;
+  if AsksNoOtherProject(AArgs) then Exit;
   Peers:= AArgs.SharedDbs;
   if Length(Peers) = 0 then Peers:= DeriveSharedPeers(AArgs, APrimaryDb, AFilePaths);
   if Length(Peers) = 0 then Exit;
@@ -7076,6 +7091,58 @@ type
     function JsonRow: TJSONObject;
   end;
 
+/// <summary>2.9 W3-6: the notice row on the indexes of other projects: "used" names each one that was asked, its file and
+/// the checks that report nothing because that project uses the symbol; "left_out" each one that could not be opened
+/// (not-opened) or is missing or older than its sources (not-current).</summary>
+/// <param name="AArgs">Parsed args (--shared-db none).</param>
+/// <param name="ANotes">The lines stderr got; they are the row's message.</param>
+/// <param name="AWithheld">The withheld checks, which name the projects that are not current.</param>
+/// <returns>The row, owned by the caller; nil when no other project was concerned.</returns>
+function OtherIndexesRow(const AArgs: TArgs; const ANotes: TArray<string>; const AWithheld: TSharedChecksWithheld): TJSONObject;
+var
+  Item: TJSONObject;
+begin
+  var Used: TJSONArray:= TJSONArray.Create;
+  var LeftOut: TJSONArray:= TJSONArray.Create;
+  var Shut: TArray<string>:= nil;
+  for var Use: TOtherIndexUse in OtherIndexUses do
+  begin
+    if Use.Opened and not Use.Asked then Continue; { it does not list the unit, or it is among AWithheld }
+    Item:= TJSONObject.Create;
+    Item.AddPair('name', Use.Name);
+    if Use.Opened then
+    begin
+      Item.AddPair('db', Use.Db);
+      Item.AddPair('used_there', TJSONNumber.Create(Use.UsedThere));
+      Used.AddElement(Item);
+      Continue;
+    end;
+    Item.AddPair('reason', 'not-opened');
+    Item.AddPair('db', Use.Db);
+    LeftOut.AddElement(Item);
+    Shut:= Shut + [Use.Name];
+  end;
+  for var P: TPair<string, Integer> in AWithheld.Projects do
+  begin
+    if MatchText(P.Key, Shut) then Continue;
+    Item:= TJSONObject.Create;
+    Item.AddPair('name', P.Key);
+    Item.AddPair('reason', 'not-current');
+    Item.AddPair('checks_withheld', TJSONNumber.Create(P.Value));
+    LeftOut.AddElement(Item);
+  end;
+  if (Used.Count = 0) and (LeftOut.Count = 0) and not AsksNoOtherProject(AArgs) then
+  begin
+    Used.Free;
+    LeftOut.Free;
+    Exit(nil);
+  end;
+  Result:= TJSONObject.Create;
+  AddNoteRowPairs(Result, NOTICE_OTHER_INDEXES, (if ANotes = nil then AWithheld.NoteLine else string.Join(' ', ANotes)), 'shared-units');
+  Result.AddPair('used', Used);
+  Result.AddPair('left_out', LeftOut);
+end;
+
 function TSharedChecksWithheld.NoteLine: string;
 begin
   if Total = 0 then Exit('');
@@ -7708,8 +7775,14 @@ begin
     Exit(2);
   end;
   if LintAllRefusesFile(AArgs) or not ExplicitDbsExist(AArgs, 'lint-all') then Exit(2);
+  if (Length(AArgs.SharedDbs) > 1) and MatchText(NO_OTHER_INDEX, AArgs.SharedDbs) then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint-all: --shared-db none asks no other project; it cannot stand beside a --shared-db <db>. Nothing was answered.');
+    Exit(2);
+  end;
+  JudgeAlone(AsksNoOtherProject(AArgs));
   for var SharedDb: string in AArgs.SharedDbs do
-    if not TFile.Exists(SharedDb) then
+    if not AsksNoOtherProject(AArgs) and not TFile.Exists(SharedDb) then
     begin
       Writeln(ErrOutput, Format('ERROR: lint-all: --shared-db does not exist: %s. Nothing was answered.', [SharedDb]));
       Exit(2);
@@ -8947,7 +9020,9 @@ begin
       var InScope: Boolean:= (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(AFile));
       Result:= Ours and InScope and not Cfg.IsPathExcluded(AFile);
     end);
-  var OtherIndexes: TArray<string>:= OtherIndexNotes;  { 2.8 SIBLING28: which other project indexes took part, on stderr and in the report }
+  var OtherIndexes: TArray<string>:= OtherIndexNotes;
+  if AsksNoOtherProject(AArgs) then OtherIndexes:= ['lint-all: note: --shared-db none: shared units were judged with the index of ' +
+    'this project only; a symbol that only another project uses is reported'];  { 2.8 SIBLING28: which other project indexes took part, on stderr and in the report }
   for var OtherIndex: string in OtherIndexes do Writeln(ErrOutput, OtherIndex);
   LintPhase('--project scope filter');
   if ScopeSet <> nil then
@@ -9193,7 +9268,8 @@ begin
     AArgs.ChangedSince, { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
     { 1.70 LIBWARN: asked only on the --json path, which owns the row. --library-db none declares "no library" and
       keeps the JSON document as it was (the warning line is silenced the same way); the text note still says it. }
-    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow, ProgNotRun.JsonRow]; end
+    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow, ProgNotRun.JsonRow,
+          OtherIndexesRow(AArgs, OtherIndexes, Withheld)]; end
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +
@@ -9467,6 +9543,7 @@ end; // function
   check". Shared by MakeSiblingStoreResolver and MakeSiblingProjectLister (1.41). }
 procedure LoadSiblingNameToDb(const AArgs: TArgs; const ANameToDb: TDictionary<string, string>);
 begin
+  if AsksNoOtherProject(AArgs) then Exit;
   LoadManifestNameToDb(AArgs, ANameToDb);
   var IsCopy: Boolean:= not PrimaryDbRegistered(AArgs, ANameToDb);
   if IsCopy then
@@ -9638,7 +9715,7 @@ begin
       RoOk  : Boolean;
     begin
       Result:= nil;
-      if AProjectName = '' then Exit;
+      if (AProjectName = '') or AsksNoOtherProject(AArgs) then Exit;
       if not Resolved then
       begin
         Resolved:= True; { one attempt, success or not -- a broken manifest must not be re-parsed per symbol }

@@ -50,6 +50,21 @@ lint-all: note: shared units were also judged by 1 other index: appb (used there
 An index that cannot be opened is named too; one that is older than its sources withholds the checks and is
 named with the command to reindex.
 
+The same facts are one notice of the run, `other-project-indexes` (2.9), in the file of `--notices-file` (see
+[run-notices](run-notices)); the findings of `--json` stay as they are. It is written only when another project was
+concerned:
+
+```json
+{"rule":"other-project-indexes","severity":"info","file_path":"","reason":"shared-units",
+ "used":[{"name":"appb","db":"C:\\copies\\AppB.sqlite","used_there":1}],
+ "left_out":[{"name":"appc","reason":"not-current","checks_withheld":2}]}
+```
+
+(shortened: the position fields and `message` are left out here). `reason` is `not-opened` or `not-current`.
+
+`lint-all --shared-db none` (2.9) asks no other project. Every unit is judged with the index of the linted
+project only, so a symbol that only another project uses is reported. The run says so.
+
 ## What the marker changes in generated docs -- project tags
 
 A unit marked `dl:shared` -- or any doc block that holds facts the current

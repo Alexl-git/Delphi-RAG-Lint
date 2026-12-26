@@ -26,6 +26,8 @@ const
   NOTICE_LIBRARY_RULES_NOT_RUN = 'library-rules-not-run';
   /// <summary>Checks on a shared unit were withheld because the sibling index is not current.</summary>
   NOTICE_SHARED_WITHHELD = 'shared-unit-checks-withheld';
+  /// <summary>Which indexes of other projects judged shared units, and which were left out (2.9).</summary>
+  NOTICE_OTHER_INDEXES = 'other-project-indexes';
   /// <summary>A project index was stale when lint / lint-all started; says whether it was refreshed first (2.4 STALEREIDX24).</summary>
   NOTICE_STALE_INDEX = 'stale-index';
   /// <summary>The rules that start at a program file did not run: the index holds no .dpr (2.5 DPRLESSRULES25).</summary>
@@ -77,7 +79,7 @@ uses
 function IsNoticeRule(const pRuleId: string): Boolean;
 begin
   Result:= IndexText(pRuleId, [NOTICE_RULE_SKIPPED_BUDGET, NOTICE_THIRD_PARTY_SKIPPED, NOTICE_OWN_ROOTS_MALFORMED, NOTICE_LINT_EDGES,
-    NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
+    NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_OTHER_INDEXES, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
     NOTICE_MISSING_INDEXED_FILES, NOTICE_UNREADABLE_FILES, NOTICE_RULE_SKIPPED_ERROR]) >= 0;
 end;
 

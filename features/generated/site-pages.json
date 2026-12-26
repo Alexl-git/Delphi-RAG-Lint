@@ -1280,11 +1280,11 @@
     "version": "2.7.0"
   },
   "features/shared-unit.md": {
-    "hash": "89cd9bca7c5ed53c9f764a2d3982c4a328060f9cbb4341b20c09f9127d04fa76",
+    "hash": "dcdc160024944f1eda0fc0c39b0934a4b45f5a1bbce95a8dedaf5b1189bd4c86",
     "version": "2.7.0"
   },
   "features/show-as-graph.md": {
-    "hash": "71bd2db08fa4187943fe86b181b8bc4c4b99128198c6a9be1676429f2425ac89",
+    "hash": "59673f07f0712f9b200f41809db99267a04cb2c72f8518fffbe5f1331da82d9e",
     "version": "2.7.0"
   },
   "features/show-completion.md": {
@@ -1792,8 +1792,8 @@
     "version": "2.5.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "be54e4c7d5dd3c8a45f4123b5b06dfa0a6e34266b5901e8c2b4d4f16a84ee7a3",
-    "version": "2.6.0"
+    "hash": "73d79cf70df6cc20a9b68b86f0ee91f58be2899f138fb82bff00dc97b3c5e135",
+    "version": "2.7.0"
   },
   "features/v240-stale-index-reindex.md": {
     "hash": "e5da46a016f2017234682204614f64956cda4166e9f03065cf36556e6356523d",
