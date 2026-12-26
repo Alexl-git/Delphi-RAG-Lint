@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -63,6 +63,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`dfm-hint-inactive`](Rule-Examples-bug-patterns-a-d#dfm-hint-inactive) - A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown
 * [`dfm-master-without-fields`](Rule-Examples-bug-patterns-a-d#dfm-master-without-fields) - Dataset has a MasterSource but no MasterFields in the form file
 * [`dfm-required-field-without-control`](Rule-Examples-bug-patterns-a-d#dfm-required-field-without-control) - Required persistent field has no visible data-aware control
+* [`dfm-tab-order-not-visual`](Rule-Examples-bug-patterns-a-d#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dictionary-get-without-check`](Rule-Examples-bug-patterns-a-d#dictionary-get-without-check) - Dictionary read with no key check -- raises when the key is missing
 * [`division-by-zero-flow`](Rule-Examples-bug-patterns-a-d#division-by-zero-flow) - `X / V`, `X div V` or `X mod V` where a `V := 0` definition of the local reaches the division on at least one path (flow-sensitive, per routine). A divisor tested in an earlier condition or comparison is not reported; a literal 0 or zero constant divisor is division-by-zero-literal's
 * [`division-by-zero-literal`](Rule-Examples-bug-patterns-a-d#division-by-zero-literal) - Float division by a literal zero (X / 0, X / 0.0) -- always raises EZeroDivide at runtime
@@ -171,6 +172,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`loop-off-by-one`](Rule-Examples-bug-patterns-e-m#loop-off-by-one) - For-loop bound runs one past the last valid index (High/Length/Count used as an upper index, or counting down from the count).
 * [`loop-var-too-narrow`](Rule-Examples-bug-patterns-e-m#loop-var-too-narrow) - For-loop counter is a small ordinal (Byte / Word / SmallInt ...) but the bound is a runtime count: the counter overflows once the collection is larger than its range (CWE-197). Declare it Integer.
 * [`lossy-cast`](Rule-Examples-bug-patterns-e-m#lossy-cast) - Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)
+* [`main-thread-deadlock`](Rule-Examples-bug-patterns-e-m#main-thread-deadlock) - The main thread waits for a lock or a thread, and the worker that keeps it calls Synchronize or SendMessage first -- both wait for ever
 * [`managed-type-raw-memory`](Rule-Examples-bug-patterns-e-m#managed-type-raw-memory) - FillChar, Move or GetMem on a managed type
 * [`manual-rounding`](Rule-Examples-bug-patterns-e-m#manual-rounding) - Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.
 * [`math-argument-out-of-domain`](Rule-Examples-bug-patterns-e-m#math-argument-out-of-domain) - Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it
@@ -236,6 +238,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`replace-without-effect`](Rule-Examples-bug-patterns-n-r#replace-without-effect) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](Rule-Examples-bug-patterns-n-r#reraise-loses-stack) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](Rule-Examples-bug-patterns-n-r#reserved-word-identifier) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
+* [`rtl-result-discarded`](Rule-Examples-bug-patterns-n-r#rtl-result-discarded) - Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
@@ -265,6 +268,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`sql-table-without-primary-key`](Rule-Examples-bug-patterns-s-z#sql-table-without-primary-key) - SQL table is created without a primary key
 * [`sql-unused-variable`](Rule-Examples-bug-patterns-s-z#sql-unused-variable) - Firebird procedure variable that is never used
 * [`sql-update-delete-without-where`](Rule-Examples-bug-patterns-s-z#sql-update-delete-without-where) - UPDATE/DELETE literal without a WHERE clause changes every row -- add a WHERE, or mark an intended full-table statement with dl:ok.
+* [`start-value-lost-in-trygetvalue`](Rule-Examples-bug-patterns-s-z#start-value-lost-in-trygetvalue) - V:= 1; Map.TryGetValue(Key, V); -- a missing key writes Default(T), the start value is lost
 * [`stat-gated-destructive`](Rule-Examples-bug-patterns-s-z#stat-gated-destructive) - Destructive act gated on a file-existence check (a failed stat answers False)
 * [`stream-position-not-reset`](Rule-Examples-bug-patterns-s-z#stream-position-not-reset) - A local memory stream is written and then read (LoadFromStream, Read\*, CopyFrom) with no Position := 0, Seek or Clear between: the read starts at the end
 * [`stream-read-result-ignored`](Rule-Examples-bug-patterns-s-z#stream-read-result-ignored) - TStream.Read/Write result ignored -- a short transfer goes unnoticed; check the returned count or use ReadBuffer/WriteBuffer.

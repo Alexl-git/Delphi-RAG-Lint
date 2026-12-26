@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -65,6 +65,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-hint-inactive`](dfm-hint-inactive.md) - A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown
 * [`dfm-master-without-fields`](dfm-master-without-fields.md) - Dataset has a MasterSource but no MasterFields in the form file
 * [`dfm-required-field-without-control`](dfm-required-field-without-control.md) - Required persistent field has no visible data-aware control
+* [`dfm-tab-order-not-visual`](dfm-tab-order-not-visual.md) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dictionary-get-without-check`](dictionary-get-without-check.md) - Dictionary read with no key check -- raises when the key is missing
 * [`division-by-zero-flow`](division-by-zero-flow.md) - `X / V`, `X div V` or `X mod V` where a `V := 0` definition of the local reaches the division on at least one path (flow-sensitive, per routine). A divisor tested in an earlier condition or comparison is not reported; a literal 0 or zero constant divisor is division-by-zero-literal's
 * [`division-by-zero-literal`](division-by-zero-literal.md) - Float division by a literal zero (X / 0, X / 0.0) -- always raises EZeroDivide at runtime
@@ -173,6 +174,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`loop-off-by-one`](loop-off-by-one.md) - For-loop bound runs one past the last valid index (High/Length/Count used as an upper index, or counting down from the count).
 * [`loop-var-too-narrow`](loop-var-too-narrow.md) - For-loop counter is a small ordinal (Byte / Word / SmallInt ...) but the bound is a runtime count: the counter overflows once the collection is larger than its range (CWE-197). Declare it Integer.
 * [`lossy-cast`](lossy-cast.md) - Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)
+* [`main-thread-deadlock`](main-thread-deadlock.md) - The main thread waits for a lock or a thread, and the worker that keeps it calls Synchronize or SendMessage first -- both wait for ever
 * [`managed-type-raw-memory`](managed-type-raw-memory.md) - FillChar, Move or GetMem on a managed type
 * [`manual-rounding`](manual-rounding.md) - Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.
 * [`math-argument-out-of-domain`](math-argument-out-of-domain.md) - Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it
@@ -238,6 +240,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`replace-without-effect`](replace-without-effect.md) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](reraise-loses-stack.md) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](reserved-word-identifier.md) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
+* [`rtl-result-discarded`](rtl-result-discarded.md) - Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
@@ -267,6 +270,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`sql-table-without-primary-key`](sql-table-without-primary-key.md) - SQL table is created without a primary key
 * [`sql-unused-variable`](sql-unused-variable.md) - Firebird procedure variable that is never used
 * [`sql-update-delete-without-where`](sql-update-delete-without-where.md) - UPDATE/DELETE literal without a WHERE clause changes every row -- add a WHERE, or mark an intended full-table statement with dl:ok.
+* [`start-value-lost-in-trygetvalue`](start-value-lost-in-trygetvalue.md) - V:= 1; Map.TryGetValue(Key, V); -- a missing key writes Default(T), the start value is lost
 * [`stat-gated-destructive`](stat-gated-destructive.md) - Destructive act gated on a file-existence check (a failed stat answers False)
 * [`stream-position-not-reset`](stream-position-not-reset.md) - A local memory stream is written and then read (LoadFromStream, Read\*, CopyFrom) with no Position := 0, Seek or Clear between: the read starts at the end
 * [`stream-read-result-ignored`](stream-read-result-ignored.md) - TStream.Read/Write result ignored -- a short transfer goes unnoticed; check the returned count or use ReadBuffer/WriteBuffer.
