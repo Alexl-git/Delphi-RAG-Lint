@@ -685,33 +685,39 @@ begin
   end;
 end;
 
+{ 2.8: the marker stands only where the rule at its default limit would report, else it suppresses nothing. }
 procedure TestWideMarker;
-const
-  WIDE_COLUMNS = 30;
-var
-  LConn: TFDConnection;
-  LFile, LText, LLine: string;
-  LPlan: TArray<TOrmFileChange>;
-begin
-  LFile := TPath.Combine(GDir, 'wide.dlrepo');
-  if not DeleteFile(LFile) and TFile.Exists(LFile) then
-    raise EInOutError.Create('cannot remove ' + LFile);
-  CreateRepository(LFile);
-  LConn := OpenRepository(LFile, False);
-  try
-    AddRow(LConn, 'WIDE', 'ID', 'Int64', 'AsLargeInt', True, '');
-    for var I: Integer := 1 to WIDE_COLUMNS do
-      AddRow(LConn, 'WIDE', Format('C%d', [I]), 'string', 'AsString', False, '');
-    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'WIDE'), ['WIDE'], FixedGuid);
-    LText := PlansText(LPlan);
-    LLine := TRegEx.Match(LText, '(?m)^.*dl:ok high-response@.*$').Value;
-    Check('HR1 a wide data class carries the high-response marker on its attribute line',
-      LLine.TrimLeft.StartsWith('[ComponentPlatformsAttribute'), LLine);
-    Check('HR2 the marker says its hash covers that line only (no stale-on-edit claim)',
-      LLine.Contains('the hash covers the attribute line only') and not LLine.Contains('goes stale when the class shape is edited'), LLine);
-  finally
-    LConn.Free;
+
+  function PlannedText(const pName: string; pColumns: Integer): string;
+  begin
+    var LFile: string := TPath.Combine(GDir, pName + '.dlrepo');
+    if not DeleteFile(LFile) and TFile.Exists(LFile) then
+      raise EInOutError.Create('cannot remove ' + LFile);
+    CreateRepository(LFile);
+    var LConn: TFDConnection := OpenRepository(LFile, False);
+    try
+      AddRow(LConn, 'WIDE', 'ID', 'Int64', 'AsLargeInt', True, '');
+      for var I: Integer := 1 to pColumns do
+        AddRow(LConn, 'WIDE', Format('C%d', [I]), 'string', 'AsString', False, '');
+      Result := PlansText(PlanGenOrm(LConn, TPath.Combine(GDir, pName), ['WIDE'], FixedGuid));
+    finally
+      LConn.Free;
+    end;
   end;
+
+const
+  BELOW_THE_LIMIT = 30;  { about 80 methods and callees: reported until 2.7, when the limit was 50 }
+  WIDE_COLUMNS = 60;
+  MARKER = 'dl:ok high-response@';
+begin
+  var LLine: string := TRegEx.Match(PlannedText('wide', WIDE_COLUMNS), '(?m)^.*' + MARKER + '.*$').Value;
+  Check('HR1 a wide data class carries the high-response marker on its attribute line',
+    LLine.TrimLeft.StartsWith('[ComponentPlatformsAttribute'), LLine);
+  Check('HR2 the marker says its hash covers that line only (no stale-on-edit claim)',
+    LLine.Contains('the hash covers the attribute line only') and not LLine.Contains('goes stale when the class shape is edited'), LLine);
+  var LSmall: string := PlannedText('narrow', BELOW_THE_LIMIT);
+  Check('HR3 a data class below the limit of the rule carries no high-response marker',
+    LSmall.Contains('[ComponentPlatformsAttribute') and not LSmall.Contains(MARKER), TRegEx.Match(LSmall, '(?m)^.*' + MARKER + '.*$').Value);
 end;
 
 { v166 ORMGEN6 (owner Q2, approved 2026-12-03): Writer / Reader of a Tmc<T> data class were one
@@ -2585,7 +2591,7 @@ begin
     Gen.GenerateBaseUnit(True, Lines);
     Text := Lines.Text;
     Check('T7 server base unit: the generic class and its computed uses',
-      Text.Contains('TMicServerDataService<I: IMicObject> = class(TInterfacedObject, IDataService, IDataService<I>)') and
+      Text.Contains('TMicServerDataService<I: IMicObject> = class(TInterfacedObject, IDataService, IDataService<I>)'#13#10) and
       Text.Contains('  iLoggingServiceP') and Text.Contains('  FireDAC.Stan.Error') and Text.Contains('  CommonExceptions'), Text);
     { S6: the index answers first -- a resolver that places IThreadStorage elsewhere moves the uses entry }
     Gen.UnitResolver := function(const pSymbol: string): string

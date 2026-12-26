@@ -85,6 +85,7 @@ uses
   System.Math,
   DRagLint.Core.ForwardStub, { PairForwardStubs -- BuildInventory }
   DRagLint.Index.CallSites,  { which refs are calls }
+  DRagLint.Lint.RuleCatalog, { DEFAULT_HIGH_RESPONSE }
   DRagLint.Lint.AncestorNotInProject { IsDesignerFormClass -- high-response (NOISEFIX-167) }
   ;
 
@@ -1473,7 +1474,7 @@ begin
   try
     TNOC:= ACfg.ThresholdFor('too-many-children', 10);
     TDIT:= ACfg.ThresholdFor('deep-inheritance', 6);
-    TRFC:= ACfg.ThresholdFor('high-response', 100);
+    TRFC:= ACfg.ThresholdFor('high-response', DEFAULT_HIGH_RESPONSE);
     TCBO:= ACfg.ThresholdFor('high-coupling', 20);
     TLCOM:= ACfg.ThresholdFor('low-cohesion', 26);  // dl:ok large-magic-number@2258 -- REVIEWED 2026-11-21 SLZ-S05: literal 26,2258,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     TFanOut:= ACfg.ThresholdFor('fan-out', 20); { aliases CBO; field-tune }
