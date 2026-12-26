@@ -165,6 +165,11 @@ begin
   @FResultValue:= Address('sqlite3_result_value');
   @FResultError:= Address('sqlite3_result_error_code');
   @CreateFunction:= Address('sqlite3_create_function');
+  { FireDAC adds an instr with 3 and with 4 arguments of its own, for each encoding, and nothing stops those }
+  for var Count: Integer:= 3 to 4 do
+    for var Encoding: Integer in [SQLITE_UTF8, SQLITE_UTF16LE, SQLITE_UTF16BE] do
+      if CreateFunction(pDatabase.Handle, 'instr', Count, Encoding, nil, nil, nil, nil) <> SQLITE_OK then
+        raise ENotSupportedException.Create('SQLite does not take the function instr back');
   Install('instr', 2, InstrCall);
   Install('replace', 3, ReplaceCall);
   for var Count: Integer:= 1 to 2 do

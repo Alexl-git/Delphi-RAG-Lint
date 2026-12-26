@@ -124,7 +124,7 @@ SQLite itself keeps the query to reading, whatever its text looks like:
   function that reads or writes files or loads code is refused, as is any function not on the list;
 * a value holds at most 1,000,000 characters;
 * each query has a time limit, and all rules together have 60 seconds in `lint-all` and `lint-project`, 10 seconds in `lint` and in one answer of the MCP server, and 1.5 seconds for one answer in the editor.
-  `instr`, `replace` and `trim` stop at the limit also in the middle of a long text. One `MATCH` on the full-text index is a single step and is not interrupted;
+  `instr` (two arguments only), `replace` and `trim` stop at the limit also in the middle of a long text. One `MATCH` on the full-text index is a single step and is not interrupted;
 * the pattern of `LIKE` and `GLOB` holds at most 200 characters;
 * a row must name a file of the index. Other rows are left out, and the run says how many.
 

@@ -46,6 +46,8 @@ type
     [TestCase('randomblob', 'SELECT randomblob(900000000) AS file, 1 AS line|randomblob', '|')]
     [TestCase('unknown-function', 'SELECT sqlite_version() AS file, 1 AS line|refused: FUNCTION', '|')]
     [TestCase('huge-value', 'SELECT replace(printf(''%.*c'', 900000, ''a''), ''a'', ''bbbb'') AS file, 1 AS line|too big', '|')]
+    [TestCase('instr-3', 'SELECT path AS file, instr(path, ''a'', 1) AS line FROM files|instr', '|')]
+    [TestCase('instr-4', 'SELECT path AS file, instr(path, ''a'', 1, 1) AS line FROM files|instr', '|')]
     [TestCase('no-line', 'SELECT path AS file FROM files|no column "line"', '|')]
     [TestCase('no-file', 'SELECT 1 AS line|no column "file"', '|')]
     [TestCase('wrong-table', 'SELECT path AS file, 1 AS line FROM nothing_here|nothing_here', '|')]
