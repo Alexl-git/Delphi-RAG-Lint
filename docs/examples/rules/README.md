@@ -282,7 +282,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`stream-position-not-reset`](stream-position-not-reset.md) - A local memory stream is written and then read (LoadFromStream, Read\*, CopyFrom) with no Position := 0, Seek or Clear between: the read starts at the end
 * [`stream-read-result-ignored`](stream-read-result-ignored.md) - TStream.Read/Write result ignored -- a short transfer goes unnoticed; check the returned count or use ReadBuffer/WriteBuffer.
 * [`string-equality-comparison`](string-equality-comparison.md) - String compared with = -- consider SameText/SameStr semantics
-* [`string-index-base`](string-index-base.md) - String positions are 1-based: Copy/Delete/Insert with index 0 starts before the first character, and Pos never returns -1 (it returns 0 for not found), so a comparison with -1 is always the same answer. Use 1 as the first index and compare Pos with 0.
+* [`string-index-base`](string-index-base.md) - String positions are 1-based: Delete with index 0 deletes nothing, and Pos never returns -1 (it returns 0 for not found), so a comparison with -1 is always the same answer. Use 1 as the first index and compare Pos with 0.
 * [`stringlist-objects-leak`](stringlist-objects-leak.md) - Object stored in a string list that does not own its objects
 * [`stringlist-unsorted`](stringlist-unsorted.md) - Find or Duplicates used on a string list that is never sorted
 * [`swap-without-temp`](swap-without-temp.md) - A := B; B := A does not swap -- A is already overwritten, so B is assigned to itself. Use a temporary.

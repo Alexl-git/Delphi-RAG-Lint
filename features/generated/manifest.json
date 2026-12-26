@@ -59409,7 +59409,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "String positions are 1-based: Copy/Delete/Insert with index 0 starts before the first character, and Pos never returns -1 (it returns... (bug-patterns, warning)",
+        "summary": "String positions are 1-based: Delete with index 0 deletes nothing, and Pos never returns -1 (it returns 0 for not found), so a compar... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
