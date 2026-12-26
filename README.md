@@ -1713,9 +1713,8 @@ documented subset that never reaches them.
 | `stat-gated-destructive` | warning | Destructive act gated on a file-existence check (a failed stat answers False) |
 
 `global-only-uses-edge` (OFF by default since 2.8) and `uses-global-census` (ON by default)
-costs a full `refs` scan (0.92 s and 1.26 s on a 144 MB index), so both stay
-behind an opt-in gate that now defaults to keeping them -- filtering them out
-after the fact would hide the cost rather than avoid it.
+each cost a full `refs` scan (0.92 s and 1.26 s on a 144 MB index). A rule that
+is off is not run at all, so switching one off saves its time.
 
 Drop custom `.scm` + `.json` pairs in the `rules/` directory; see
 [rules/README.md](rules/README.md) for the schema.
