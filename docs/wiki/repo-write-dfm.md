@@ -33,6 +33,7 @@ change that is not blocked, removed fields included. Plain `--apply` needs no pl
 | a new persistent field (`--names`) | class from the Firebird type, or from `FIELD_AS_TYPE` for a field that is no column | checked; unchecked for the first persistent field of a dataset |
 | a removed persistent field (`--names`) | not in the selection | unchecked |
 | a removed grid / layout item | bound to a removed field (see below) | unchecked; the field's removal needs it |
+| a new `OnCalcFields` handler (2.9) | `CALC_BODY` of the calculated fields, when the dataset assigns none | unchecked |
 | a new event handler | `ONGETTEXT_BODY`, `ONSETTEXT_BODY`, `ONVALIDATE_BODY`, `ONCHANGE_BODY` of a field the form has or the selection adds, when the DFM assigns no handler | unchecked |
 | a new grid column | a graphical row (`FIELD_KIND` 10) of the dataset's table whose column the form lacks | unchecked |
 | a new grid-column handler | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of that row | unchecked; needs its column |
@@ -63,6 +64,8 @@ the repository does not hold blocks the wiring. `LookupDataSet`, `KeyFields`, `L
 part blocks all, and `--select` refuses a part without the others and names the missing ids.
 
 **New event handlers (1.55).** When the repository holds code for a field event and the field has no handler, one change creates it: `OnGetText = <Dataset><Field>GetText` in the DFM (the dataset component name, the field name, the event without `On`), `procedure <Name>(Sender: TField; ...);` after the component declarations of the form class, and the method before `initialization` / `finalization` / `end.`: a DLFR region with the stored code, its `{{FIELD}}` macros expanded, exactly as `repo gen-handlers` writes it, so a later `gen-handlers` run finds it unchanged. The change is unchecked: it writes code. A field the selection adds brings its events; their changes need its insert. BLOCKED: no unit, a name the unit already has, a macro the dataset cannot resolve, no line of its own outside a conditional. A handler the DFM already assigns is `gen-handlers`' job.
+
+**A missing OnCalcFields (2.9).** When a dataset has no `OnCalcFields` and the repository holds the code of its calculated fields, one unchecked change creates it: `OnCalcFields = <Dataset>CalcFields`, the declaration, and the method with one block per field, as `repo gen-handlers` writes it. BLOCKED on an inherited dataset: its ancestor may have a handler that this one would replace. To bring all events of one form into several others, use [[repo-sync-events]].
 
 **Removing a field takes its grid items (1.55).** A DevExpress item bound to the removed field -- a grid column, card row, layout-view item or tree-list column whose `DataBinding.FieldName` is the field, inside a view or tree list whose `DataController.DataSource` is a data source of the dataset -- is removed with it: an unchecked delete of its own (block and declaration), which the field's removal needs; `--select` refuses the field without them. An item that another property of the DFM names (a footer summary's `Column`) or that the code of the unit uses is BLOCKED, and the field with it. Every other binding still blocks the field.
 

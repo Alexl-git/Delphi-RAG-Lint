@@ -32,6 +32,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `index`: a wait before the database is open is named on stderr after 20 s and ends after 10 min with exit code 8.
 - Command line: `\"` inside a quoted argument is a double quote (`--text "say \"hi\" twice"`). A path that ends in a backslash before the closing quote is read as before.
 - MCP tools take a value with a pair of double quotes around words (`Press "Save all" before`); it was refused.
+- `repo sync-events` takes the field events of one form into the repository and writes them to other forms and server data modules as one plan: `--from`, `--to`, `--to-server` or `--targets`; new handlers, a missing OnCalcFields, and generated regions whose code changed. Client targets get the client events, server targets the server events, in text and binary DFM. A handler written by hand is never changed.
+- `repo sync-events --server-project` lists server code that sets a field past an OnValidate or OnChange marked `client`.
+- `repo write-dfm` offers a missing OnCalcFields as an unchecked new handler.
+- `repo event-side --list --dfm <form>` also warns about controls of the form used by name and about your own routines that open a dialog; with `--project` also in other units.
+- The field repository keeps the events of a dataset itself (BeforePost, AfterPost, BeforeDelete, OnNewRecord, OnFilterRecord, ...) for its table, with the handler, its side and the fields it touches (new table DL_DATASET_EVENTS, repository schema 14: `repo migrate --apply`). `repo event-side` and `repo describe` show them, `repo sync-events` offers them to the datasets of the same table, never checked, and `--field-events on` writes them into the generated server units. A dataset without a table keeps its events with the reason.
+- An OnCalcFields handler that cannot be split into its fields is kept and written whole.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -100,7 +106,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `uses-report --json` without `--output` prints the rows. `ask --out-root` takes a relative folder.
 - Options page: a settings file that another program holds is reported when the presets are read or deleted.
 - Converter: the texts say what an older engine cannot do.
-- A `DCC_Define` in a property group without a condition counts for the index and for lint, in the order of the file. It was ignored.
+- A `DCC_Define` in a property group without a condition, or with one on configuration and platform alone, counts for the index and for lint at its place in the file. It was ignored. The same holds for the compiler switches.
 - `check-unit`, `ghost-check`, `uses-fix`, `uses-audit` and the lint tree compile a unit with the defines of the project. They compiled it without them.
 
 ### Repository

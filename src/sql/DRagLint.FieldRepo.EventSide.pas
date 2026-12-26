@@ -30,6 +30,10 @@ const
   EVENT_CALC = 'OnCalcFields';
   /// <summary>SCOPE of a grid view event (DL_GRID_VIEW_EVENTS); OWNER_NAME is the form then and ITEM_NAME the view.</summary>
   EVENT_SCOPE_VIEW = 'View';
+  /// <summary>SCOPE of a dataset event (DL_DATASET_EVENTS, schema 14); ITEM_NAME is '' then.</summary>
+  EVENT_SCOPE_DATASET = 'Dataset';
+  /// <summary>Start of a warning about user interface in code for the server.</summary>
+  EVENT_WARNING_UI = 'the code uses ';
   /// <summary>The list of user interface names, relative to the folder of the program.</summary>
   EVENT_UI_NAMES_FILE = 'rules\event-side-ui-names.json';
 
@@ -37,11 +41,11 @@ type
   /// <summary>One stored event and the side that runs it.</summary>
   /// <remarks>A value type; no ownership.</remarks>
   TFrEventSide = record
-    /// <summary>The table; for scope View the form.</summary>
+    /// <summary>The table; for scope View the form; for scope Dataset `@form.dataset` when the dataset has no single table.</summary>
     Owner: string;
-    /// <summary>The field; for scope View the grid view.</summary>
+    /// <summary>The field; for scope View the grid view; '' for scope Dataset.</summary>
     Item: string;
-    /// <summary>Field, the layout type of a DL_LAYOUT_EVENTS row, or View.</summary>
+    /// <summary>Field, the layout type of a DL_LAYOUT_EVENTS row, View, or Dataset.</summary>
     Scope: string;
     /// <summary>The event, e.g. OnValidate; OnCalcFields for a calculation body.</summary>
     Event: string;
@@ -54,9 +58,17 @@ type
     /// <summary>Why code marked server or both may not run on a server: the user interface name it uses, or that the list of
     /// names cannot be read; '' = nothing found. Never stored.</summary>
     Warning: string;
+    /// <summary>The stored code; '' for a row that was read from DL_EVENT_SIDES.</summary>
+    Code: string;
+    /// <summary>Scope Dataset only: the fields the code touches, `QTY, CODE`.</summary>
+    Fields: string;
+    /// <summary>Scope Dataset only: why the owner is no table; '' = it is one.</summary>
+    Note: string;
     /// <summary>The address `repo event-side --set` takes.</summary>
-    /// <returns>Owner.Item.Event.</returns>
+    /// <returns>Owner.Item.Event; Owner.Event for a dataset event.</returns>
     function Path: string;
+    /// <summary>True for an event of the dataset itself: Item is '' then.</summary>
+    function IsOfDataset: Boolean;
   end;
 
   /// <summary>What a stored row has to become to agree with the rule.</summary>
@@ -103,6 +115,12 @@ type
     function FirstUse(const pBody: string): string;
   end;
 
+/// <summary>The names some code takes from outside: what it declares itself and the member of something else (Log.Add gives
+/// Log) are left out, a member of Self counts.</summary>
+/// <param name="pCode">Event code or a whole routine; strings, comments and {{FIELD}} macros are no names.</param>
+/// <returns>Each name once, as the code writes it first; keywords are among them.</returns>
+function EventOuterNames(const pCode: string): TArray<string>;
+
 /// <summary>The list of user interface names of this installation.</summary>
 /// <returns>The full path of EVENT_UI_NAMES_FILE beside the program; the file may be missing.</returns>
 function EventUiNamesFile: string;
@@ -137,7 +155,8 @@ function CountEventSides(const pEvents: TArray<TFrEventSide>): TFrEventSideCount
 /// <returns>e.g. `3 events: 1 client, 0 server, 2 both (1 set by hand)`; with warnings also `; 1 with a warning`.</returns>
 function EventSideCountsText(const pCounts: TFrEventSideCounts): string;
 
-/// <summary>The events as a JSON array of objects table, field, scope, event, side, source, reason, warning.</summary>
+/// <summary>The events as a JSON array of objects table, field, scope, event, side, source, reason, warning; a dataset event
+/// also has fields and note.</summary>
 /// <param name="pEvents">The events.</param>
 /// <returns>A new array; the caller owns it.</returns>
 function EventSidesJson(const pEvents: TArray<TFrEventSide>): TJSONArray;
@@ -155,7 +174,7 @@ procedure StoreEventSides(pRepo: TFDConnection; const pChanges: TArray<TFrEventS
 
 /// <summary>Sets the side of an event by hand, or gives it back to the rule.</summary>
 /// <param name="pRepo">An open repository of schema 13 or later; the caller owns the transaction.</param>
-/// <param name="pAssignment">TABLE.FIELD.Event=client | server | both | derived. The table may be a dataset home with a
+/// <param name="pAssignment">TABLE.FIELD.Event=client | server | both | derived, TABLE.Event=... for a dataset event. The table may be a dataset home with a
 /// dot in it: the last two parts are field and event.</param>
 /// <returns>The events it changed: more than one when the same event is stored for several layouts.</returns>
 /// <exception cref="EFrEventSideError">The text has another form, the side is unknown, or no such event has code.</exception>
@@ -180,7 +199,7 @@ const
   REASON_UNKNOWN_EVENT = 'the rule does not know this event';
   REASON_SHARED = 'events that calculate or check run on both sides';
   REASON_DATASET = 'dataset events run on both sides';
-  WARNING_UI = 'the code uses ';
+
   EVENT_VALIDATE = 'OnValidate';
   EVENT_CHANGE = 'OnChange';
   { TDataSet events without the display and error ones }
@@ -188,10 +207,11 @@ const
     'BeforeEdit', 'AfterEdit', 'BeforePost', 'AfterPost', 'BeforeCancel', 'AfterCancel', 'BeforeDelete', 'AfterDelete',
     'BeforeScroll', 'AfterScroll', 'BeforeRefresh', 'AfterRefresh', 'OnNewRecord', 'OnFilterRecord', 'OnUpdateRecord');
   KEY_SEPARATOR = #9;
+  NAME_SELF = 'Self';
   KIND_AGGREGATE = 5; // FIELD_KIND whose CALC_BODY is an expression, no code
   VERSION_LAYOUT_EVENTS = 2; // also of CALC_BODY
   VERSION_EVENT_COLUMNS = 3;
-  PATH_PARTS_MIN = 3; // table, field, event
+  PATH_PARTS_MIN = 2; // table and event of a dataset; a field event has the field between them
   { field positions of the queries below: the key first, then what the row holds }
   ROW_OWNER = 0;
   ROW_ITEM = 1;
@@ -200,6 +220,9 @@ const
   ROW_VALUE = 4; // the code, or the side
   ROW_SOURCE = 5;
   ROW_REASON = 6;
+  { DL_DATASET_EVENTS: OWNER_NAME, the two below, EVENT_NAME, EVENT_CODE }
+  DATASET_ROW_FIELDS = 1;
+  DATASET_ROW_NOTE = 2;
   { DL_FIELDS_INFO: table, field, FIELD_KIND, CALC_BODY, then the columns of FR_EVENT_COLUMNS in their order }
   FIELD_ROW_KIND = 2;
   FIELD_ROW_CALC = 3;
@@ -220,7 +243,12 @@ type
 
 function TFrEventSide.Path: string;
 begin
-  Result := Owner + '.' + Item + '.' + Event;
+  Result := Owner + (if IsOfDataset then '' else '.' + Item) + '.' + Event;
+end;
+
+function TFrEventSide.IsOfDataset: Boolean;
+begin
+  Result := SameText(Scope, EVENT_SCOPE_DATASET);
 end;
 
 { TFrEventSideCounts }
@@ -405,6 +433,25 @@ begin
   end;
 end;
 
+function EventOuterNames(const pCode: string): TArray<string>;
+var
+  VWords: TArray<TCodeWord>;
+  VDeclared: TArray<string>;
+  VI: Integer;
+begin
+  Result := nil;
+  VWords := CodeWords(pCode);
+  VDeclared := DeclaredNames(VWords);
+  for VI := 0 to High(VWords) - 1 do
+    if EndsStr('.', VWords[VI].Before) then
+    begin
+      if (VI > 0) and SameStr('.', VWords[VI].Before) and SameText(VWords[VI - 1].Text, NAME_SELF) and not MatchText(VWords[VI].Text, Result) then
+        Result := Result + [VWords[VI].Text];
+    end
+    else if not MatchText(VWords[VI].Text, VDeclared) and not MatchText(VWords[VI].Text, Result) then
+      Result := Result + [VWords[VI].Text];
+end;
+
 function EventUiNamesFile: string;
 begin
   Result := ExtractFilePath(ParamStr(0)) + EVENT_UI_NAMES_FILE;
@@ -416,6 +463,11 @@ var
   VEvent: TFrEventColumn;
 begin
   if SameText(pScope, REPO_LAYOUT_FIELD) and MatchText(pEvent, [EVENT_VALIDATE, EVENT_CHANGE, EVENT_CALC]) then
+  begin
+    pReason := REASON_SHARED;
+    Exit(EVENT_SIDE_BOTH);
+  end;
+  if SameText(pScope, EVENT_SCOPE_DATASET) and SameText(pEvent, EVENT_CALC) then
   begin
     pReason := REASON_SHARED;
     Exit(EVENT_SIDE_BOTH);
@@ -519,11 +571,42 @@ var
         'FROM "DL_GRID_VIEW_EVENTS" ORDER BY 1, 2, 4');
   end;
 
+  { The rows of DL_DATASET_EVENTS: no item, but the fields and the note. }
+  procedure AddDatasetRows;
+  var
+    VQuery: TFDQuery;
+    VEvent: TStoredEvent;
+  begin
+    if RepoSchemaVersion(pRepo) < REPO_SCHEMA_VERSION_DATASET_EVENTS then
+      Exit;
+    VQuery := TFDQuery.Create(nil);
+    try
+      VQuery.Connection := pRepo;
+      VQuery.Open('SELECT "OWNER_NAME", "FIELD_NAMES", "NOTE", "EVENT_NAME", "EVENT_CODE" FROM "DL_DATASET_EVENTS" ORDER BY 1, 4');
+      VEvent := Default(TStoredEvent);
+      VEvent.Side.Scope := EVENT_SCOPE_DATASET;
+      while not VQuery.Eof do
+      begin
+        VEvent.Side.Owner := VQuery.Fields[ROW_OWNER].AsString;
+        VEvent.Side.Fields := VQuery.Fields[DATASET_ROW_FIELDS].AsString;
+        VEvent.Side.Note := VQuery.Fields[DATASET_ROW_NOTE].AsString;
+        VEvent.Side.Event := VQuery.Fields[ROW_EVENT].AsString;
+        VEvent.Body := VQuery.Fields[ROW_VALUE].AsString;
+        if (Trim(VEvent.Body) <> '') and ((pOwner = '') or SameText(pOwner, VEvent.Side.Owner)) then
+          VEvents.Add(VEvent);
+        VQuery.Next;
+      end;
+    finally
+      VQuery.Free;
+    end;
+  end;
+
 begin
   VEvents := TList<TStoredEvent>.Create;
   VSeen := TDictionary<string, Boolean>.Create;
   try
     AddFieldRows(RepoSchemaVersion(pRepo));
+    AddDatasetRows;
     Result := VEvents.ToArray;
   finally
     VSeen.Free;
@@ -608,6 +691,7 @@ begin
     begin
       Result[VI] := VEvents[VI].Side;
       pBodies[VI] := VEvents[VI].Body;
+      Result[VI].Code := VEvents[VI].Body;
       if VStored.TryGetValue(EventKey(Result[VI]), VRow) and SameText(VRow.Source, EVENT_SIDE_SET) then
       begin
         Result[VI].Side := VRow.Side;
@@ -625,7 +709,7 @@ begin
         Continue;
       VName := VNames.FirstUse(VEvents[VI].Body);
       if VName <> '' then
-        Result[VI].Warning := WARNING_UI + VName;
+        Result[VI].Warning := EVENT_WARNING_UI + VName;
     end;
   finally
     VStored.Free;
@@ -676,6 +760,11 @@ begin
     VRow.AddPair('source', VEvent.Source);
     VRow.AddPair('reason', VEvent.Reason);
     VRow.AddPair('warning', VEvent.Warning);
+    if VEvent.IsOfDataset then
+    begin
+      VRow.AddPair('fields', VEvent.Fields);
+      VRow.AddPair('note', VEvent.Note);
+    end;
   end;
 end;
 
@@ -757,7 +846,7 @@ begin
   VPath := Trim(Copy(pAssignment, 1, VEquals - 1));
   VSide := LowerCase(Trim(Copy(pAssignment, VEquals + 1)));
   if (VEquals = 0) or (Length(VPath.Split(['.'])) < PATH_PARTS_MIN) then
-    raise EFrEventSideError.CreateFmt('"%s": write TABLE.FIELD.Event=client, server, both or derived', [pAssignment]);
+    raise EFrEventSideError.CreateFmt('"%s": write TABLE.FIELD.Event (TABLE.Event for a dataset)=client, server, both or derived', [pAssignment]);
   if not MatchStr(VSide, [EVENT_SIDE_CLIENT, EVENT_SIDE_SERVER, EVENT_SIDE_BOTH, EVENT_SIDE_DERIVED]) then
     raise EFrEventSideError.CreateFmt('"%s" is no side: use client, server, both, or derived to go back to the rule', [VSide]);
   Result := nil;

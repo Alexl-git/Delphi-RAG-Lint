@@ -65,6 +65,9 @@ type
     [Test] procedure G9_Cycle;
     /// <summary>G10: a grid view event marked server is named, as no table unit has a place for it.</summary>
     [Test] procedure G10_ViewEvent;
+    /// <summary>G11: an event of the dataset itself (DL_DATASET_EVENTS) becomes a method of the server unit; one of a dataset without a
+    /// table is named with the reason, and one marked client stays out.</summary>
+    [Test] procedure G11_DatasetEvent;
     /// <summary>U1: update-orm changes nothing right after gen-orm and gen-dataservice, and a second run neither.</summary>
     [Test] procedure U1_NothingToDo;
     /// <summary>U2: changed stored code is renewed; an event marked client goes, also from the declarations.</summary>
@@ -357,6 +360,23 @@ begin
   Assert.IsFalse(Orm(ORDER_UNIT).Contains('NETCalc'));
 end;
 
+procedure TDLV290Fev29bTest.G11_DatasetEvent;
+const
+  ROW = 'INSERT INTO DL_DATASET_EVENTS (OWNER_NAME, EVENT_NAME, EVENT_CODE, FIELD_NAMES, NOTE) VALUES (''%s'', ''%s'', ''%s'', ''%s'', ''%s'')'#10;
+begin
+  Sql(Format(ROW, ['DEMO_ORDER', 'BeforePost', 'if {{QTY}}.AsInteger > 900 then raise Exception.Create(''''Too many'''');', 'QTY', '']) +
+    Format(ROW, ['DEMO_ORDER', 'OnPostError', 'Action := daAbort;', '', '']) +
+    Format(ROW, ['@demo.quJoin', 'BeforePost', 'if {{OTHER}}.AsInteger > 7 then Abort;', 'OTHER', 'a query over several tables']));
+  var R: TDLProcResult:= Update([EVENTS, 'on']);
+  var Server: string:= Orm(ORDER_SERVER);
+  Assert.Contains(Server, EVENT_MARK + 'Event.DataSet.Dataset.BeforePost');
+  Assert.Contains(Server, 'if DataSet.FieldByName(''QTY'').AsInteger > 900 then raise Exception.Create(''Too many'');');
+  Assert.Contains(Server, 'BeforePostOfDataset(const pObj: ImcDEMO_ORDER)');
+  Assert.IsFalse(Server.Contains('daAbort'), 'a client event stays out');
+  Assert.IsFalse(Server.Contains('OTHER'), 'nothing of the dataset without a table');
+  Assert.Contains(R.Both, '@demo.quJoin.BeforePost');
+  Assert.Contains(R.Both, 'a query over several tables');
+end;
 procedure TDLV290Fev29bTest.G10_ViewEvent;
 begin
   Sql('INSERT INTO DL_GRID_VIEW_EVENTS (FORM_NAME, VIEW_NAME, EVENT_NAME, TABLE_NAME, EVENT_CODE) VALUES (''frmDemo'', ''gvOrder'', ''OnCustomDrawCell'', ' +

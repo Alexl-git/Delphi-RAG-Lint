@@ -10,7 +10,8 @@ drag-lint repo event-side --list --repo App.dlrepo
 DEMO_ORDER.QTY.OnGetText = client (derived: display, grid and editor events run in the client)
 DEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides); warning: the code uses ShowMessage
 DEMO_ORDER.TOTAL.OnCalcFields = both (derived: events that calculate or check run on both sides)
-3 events: 1 client, 0 server, 2 both (0 set by hand); 1 with a warning
+DEMO_ORDER.BeforePost = both (derived: dataset events run on both sides); fields: QTY, CODE
+4 events: 1 client, 0 server, 3 both (0 set by hand); 1 with a warning
 ```
 
 `--table <T>` keeps one table, `--json` prints one document with `events` and `counts`.
@@ -20,7 +21,9 @@ DEMO_ORDER.TOTAL.OnCalcFields = both (derived: events that calculate or check ru
 1. Events of a field that calculate or check run on both sides: `OnValidate`, `OnChange` and a calculation body (listed as
    `OnCalcFields`).
 2. Dataset events run on both sides, they can hold rules: `Before...` and `After...` of open, close, insert, edit, post, cancel,
-   delete, scroll and refresh, `OnNewRecord`, `OnFilterRecord`, `OnUpdateRecord`.
+   delete, scroll and refresh, `OnNewRecord`, `OnFilterRecord`, `OnUpdateRecord`. Such an event belongs to the table: the name
+   has no field (`DEMO_ORDER.BeforePost`), and the line lists the fields the code touches. For a dataset without one table it is
+   `@OrderForm.Query1.BeforePost`, with the reason. The error events (`OnPostError`, ...) run in the client.
 3. Display events (`OnGetText`, `OnSetText`) and every grid, layout and editor event run in the client.
 4. An event the rule does not know runs in the client.
 
@@ -36,8 +39,17 @@ classes, `Tcx...`, `SetFocus`. Add your own there. A name counts when it stands 
 (`Vcl.Dialogs.ShowMessage`). It does not count in a string, a comment or a `{{FIELD}}` macro, as a member of something else
 (`Log.ShowMessage`), or when the code declares it itself.
 
-What the warning cannot see: it reads the stored code alone. A form component used by its name (`edtQty.Text`), or a routine of
-your own that opens a dialog, looks like any other name. A name in a branch of `{$IFDEF}` counts whatever the define is.
+The stored code alone does not say that `edtQty` is an edit control of the form, or that your own routine `AskUser` opens a
+dialog. Name the form the code comes from and the list finds both:
+
+```
+drag-lint repo event-side --list --dfm OrderForm.dfm --project Client.dproj --repo App.dlrepo
+DEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides); warning: the code uses AskUser, which uses ShowMessage
+```
+
+Routines of the form's unit are followed, with the index of `--project` also those of other units. [[repo-sync-events]] gives
+the same warnings for its source form. A call through an object (`Tools.Ask`) is not followed. A name in a branch of
+`{$IFDEF}` counts whatever the define is.
 
 ## Threads on the server
 
@@ -48,6 +60,8 @@ of a unit, no counter in a shared object. Take what you need from the record and
 The sides decide what the generated server units get: see "Stored field events in the units" in [[field-repository]].
 
 An event marked `client` does not run when server code assigns the field. If the rule has to hold there, set it to `both`.
+
+`repo sync-events --server-project` lists such code ([[repo-sync-events]]).
 
 ## Set a side by hand
 
@@ -60,7 +74,8 @@ drag-lint repo event-side --set DEMO_ORDER.QTY.OnValidate=derived --repo App.dlr
 
 `--set` writes at once and can be given more than once; either all of them are written or none. A side set by hand is shown
 as `(set)` and the rule never overwrites it, also when the fields are read or generated again. `derived` goes back to the rule. In the name, the last two parts are the field and
-the event, so a dataset home works too: `@frmDemo.memOrder.QTY.OnValidate`. For an event of a grid view give form, view and
+the event, so a dataset home works too: `@frmDemo.memOrder.QTY.OnValidate`. For an event of the
+dataset give table and event: `DEMO_ORDER.BeforePost=client`. For an event of a grid view give form, view and
 event. When the same event of a field is stored for several layouts, all of them are set.
 
 ## The stored rows

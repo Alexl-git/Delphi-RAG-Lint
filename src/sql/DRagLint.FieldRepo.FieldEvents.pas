@@ -463,14 +463,16 @@ begin
   end;
 end;
 
-{ A grid view event belongs to a form; no generated unit has a place for it. }
-procedure NameViewEvents(pRepo: TFDConnection; pSkipped: TStrings);
+{ An event of a grid view, or of a dataset without one table, belongs to a form; no generated unit has a place for it. }
+procedure NameFormEvents(pRepo: TFDConnection; pSkipped: TStrings);
 var
   VEvent: TFrEventSide;
 begin
   for VEvent in LoadEventSides(pRepo) do
     if (VEvent.Scope = EVENT_SCOPE_VIEW) and not SameText(VEvent.Side, EVENT_SIDE_CLIENT) then
-      pSkipped.Add(RUN_NAME + WARN + VEvent.Path + ' is marked ' + VEvent.Side + ' and belongs to a grid view of a form, not to a table: not generated');
+      pSkipped.Add(RUN_NAME + WARN + VEvent.Path + ' is marked ' + VEvent.Side + ' and belongs to a grid view of a form, not to a table: not generated')
+    else if VEvent.IsOfDataset and (VEvent.Note <> '') and not SameText(VEvent.Side, EVENT_SIDE_CLIENT) then
+      pSkipped.Add(RUN_NAME + WARN + VEvent.Path + ' is not generated: ' + VEvent.Note);
 end;
 
 procedure AddTo(pRepo: TFDConnection; pGen: TOrmGenerator; const pTable: TTablePlan; const pOptions: TFieldEventOptions;
@@ -548,7 +550,7 @@ begin
           VAny := False;
           for VTable in VTables do
             AddTo(pRepo, VGen, VTable, pOptions, pPlan, pSkipped, VAny);  // dl:ok query-in-loop@72f6 -- FEV29-B: one read per table of the run, a few tables; LoadTable is the shared reader
-          NameViewEvents(pRepo, pSkipped);
+          NameFormEvents(pRepo, pSkipped);
           if VAny then
             PlanRowUnit(pOptions, pPlan);
           if VAny and not Assigned(pOptions.Globals) then
