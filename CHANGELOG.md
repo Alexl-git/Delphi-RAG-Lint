@@ -39,6 +39,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Class and record helpers: the helper that is active at the place comes before the members of the type itself, also for `X.M`. The `overload` routines of a type and of its helper are one set, and the arguments choose. A number, a text or a Boolean is never passed to a pointer such as `PByte` or `PInteger`. Where two helpers of the same type are in reach nothing is bound.
 - Effects of a routine: a function that keeps its answers in a dictionary of its own object, and its callers, are "not proven" and no longer "writes its own fields". `TFile.ReadAllText`, `TFile.OpenRead` and a stream opened with `fmOpenRead` are no longer "writes global state".
 - `code-list var-params`: a method called as `Reader.Fill(N)` was taken for an event handler and left out; it is listed now.
+- MCP tool `lint` reports what `drag-lint lint` reports: the settings, the rules that are off by default, the checks beyond the query rules and `dl:ok` markers count. It never writes an index.
+- `lint <file> --rule a,b` runs only `a` and `b` (it ran every rule and filtered), and `--rule missing-doc,doc-drift` reports again instead of nothing. It also reports the stale and unused `dl:ok` markers that name one of them, as `--rule a` does.
+- `lint`, `lint-project` and `check-ast` write their text to `--output <file>`; without `--json` the switch was ignored.
+- `drag-lint sql --timeout-ms` stops one long call of `instr`, `replace`, `trim`, `ltrim` or `rtrim`.
+- `layering-violation` says when it cannot run: a layers file that is missing, is no JSON object or describes no layer is a failed rule (stderr, a `rule-skipped-error` row, exit code 2) in `lint-all` and `lint-project`. Without a layers file a default run says nothing.
+- Folders that two programs make at the same moment: the repository tools, DL Console, the viewer, the converter editor and the link handler no longer fail.
 
 ### Repository
 - A test run that selects no test fails and says why.

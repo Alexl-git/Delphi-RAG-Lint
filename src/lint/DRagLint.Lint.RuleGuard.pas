@@ -326,7 +326,7 @@ begin
     var Ids: TJSONArray:= TJSONArray.Create;
     for var Id: string in Skip.RuleIds do Ids.Add(Id);
     Row.AddPair('skipped_rules', Ids);
-    Row.AddPair(NOTICE_INCOMPLETE_MEMBER, TJSONBool.Create(not Skip.Harmless));
+    if not Skip.Harmless then Row.AddPair(NOTICE_INCOMPLETE_MEMBER, TJSONBool.Create(True));
     Result:= Result + [Row];
   end;
 end;

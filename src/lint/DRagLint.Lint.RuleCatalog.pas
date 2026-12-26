@@ -1470,7 +1470,8 @@ begin
         Order.Add(R.Id);
       end;
 
-    { emit in (category, id) order; optional single-category filter }    Res:= TList<TRuleInfo>.Create;
+    { emit in (category, id) order; optional single-category filter }
+    Res:= TList<TRuleInfo>.Create;
     try
       for Id in Order do
       begin

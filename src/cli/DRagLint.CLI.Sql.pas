@@ -60,9 +60,12 @@ uses
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
-  DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded;
+  DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded,
+  DRagLint.Sql.StoppableFunctions, { instr, replace and trim on a long value, inside the time cap }
+  FireDAC.Phys.SQLiteWrapper;
 
 const
+  LIMIT_LENGTH    = 0;      { SQLITE_LIMIT_LENGTH }
   JSON_INDENT     = 2;      { the indentation of the whole JSON answer }
   JSON_ROW_INDENT = '    '; { one element of the top-level `rows` array: two levels of JSON_INDENT }
 
@@ -171,6 +174,7 @@ var
   Store    : TSQLiteSymbolStore;
   Conn     : TFDConnection     ;
   Guard    : TSqlGuard         ;
+  Functions: TStoppableSqlFunctions;
   Q        : TFDQuery          ;
   Cells    : TList<TArray<string>>; { the text answer }
   RowTexts : TList<string>     ; { the JSON answer: each row formatted at its final indentation }
@@ -306,6 +310,7 @@ begin
   RowTexts:= TList<string>.Create;
   Cells:= TList<TArray<string>>.Create;
   try
+    Functions:= nil;
     Store:= TSQLiteSymbolStore.Create(DbPath, {AReadOnly=}True);
     try
       Conn:= Store.GetConnection;
@@ -317,9 +322,14 @@ begin
       try
         try
           Guard:= TSqlGuard.Create(Conn, TimeoutMs);
+          { SQLite asks the guard between its steps, never inside a function: one instr on a long value ran past the cap. }
+          var Native: TSQLiteDatabase:= TObject(Conn.CliObj) as TSQLiteDatabase;
+          Functions:= TStoppableSqlFunctions.Create(Native, Native.Limits[LIMIT_LENGTH],
+            function: Boolean begin Result:= Guard.Expired; end);
         except
-          on E: ESqlGuardError do
+          on E: Exception do
           begin
+            if (E is not ESqlGuardError) and (E is not ENotSupportedException) then raise;
             Writeln(ErrOutput, 'ERROR: ', E.Message);
             Writeln(ErrOutput, 'Refusing to run the query without its guard.');
             Exit(1);
@@ -422,6 +432,7 @@ begin
       end; // try
     finally
       Store.Free;
+      Functions.Free; { SQLite calls into it as long as the connection lives }
     end; // try
 
     { ---- failure ---------------------------------------------------------- }

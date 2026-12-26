@@ -18,7 +18,7 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | A call through an element of an array of routines (`FList[1]()`) and `Inc` of a local declared `absolute` on a global were called effect-free; both have an effect. | Both count as an effect now, also through casts and pointer targets. |
 | `lint` and `lint-all` ended with FATAL when another program held `drag-lint-lint.json` open without read sharing. | The settings are read again after a short wait; a file that stays locked ends the run with exit 2 and its name, nothing is linted. |
 | DRagLint.CLI.pas was at 94 % of the largest file the engine parses (2048 KB). | Split into eight units without a change of the code; the largest one, DRagLint.CLI.LintRun.pas, is at 27 %. |
-| A rule that raised on a unit silenced every rule of its group for that unit. | The group runs again rule by rule; only the failing rule has no findings, and stderr names it. The older checks outside the groups still lose the rest of the unit in `lint-all`. |
+| A rule that raised on a unit silenced every rule of its group for that unit. | The group runs again rule by rule; only the failing rule has no findings, and stderr names it. This holds for the older checks outside the groups too, in `lint`, `lint-all` and `lint-project`. |
 
 ## Not run or red for a known reason
 

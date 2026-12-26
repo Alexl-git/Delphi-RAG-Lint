@@ -1361,7 +1361,8 @@ begin
           finally
             IndexRun.Free;
           end;
-        end);    end;
+        end);
+    end;
     { Exact duplicates are ONE finding, as in the CLI's FinalizeAndOutput (step
       0a, same key). The rule loader walks <exe-dir>\rules recursively, so a
       nested copy of the folder runs every .scm rule twice; lint printed each

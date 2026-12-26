@@ -20,6 +20,7 @@ interface
 uses
   System.SysUtils // dl:unit System.SysUtils accepted -- MSecsPerSec is the time-unit const that travels with the TDateTime / TStopwatch arithmetic this unit does
   , System.JSON
+  , DRagLint.Core.Model
   ;
 
 type
@@ -82,6 +83,17 @@ function CliToolSchema(const pTool: string): string;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
+
+/// <summary>The tool lint: what `lint PATH --json` of the command line reports, with the same settings, review markers (dl:ok) and
+/// rules switched off by default.</summary>
+/// <param name="pPath">An existing file or folder.</param>
+/// <param name="pDb">The served index that holds the file or files of the folder; '' = the verb looks for one itself.</param>
+/// <param name="pLibraryDb">The served library index; '' = the verb takes the one of the manifest.</param>
+/// <param name="pNote">What the verb said beside its answer, or ''.</param>
+/// <returns>The findings, then the notices about rules that did not answer and files that could not be read.</returns>
+/// <exception cref="ECliToolError">The verb could not be started, timed out or gave no answer.</exception>
+/// <remarks>Never writes an index: a stale one is only reported.</remarks>
+function RunLintTool(const pPath, pDb, pLibraryDb: string; out pNote: string): TArray<TLintFinding>;
 
 implementation
 
@@ -760,6 +772,36 @@ begin
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pText);
   try
     Result:= (Doc is TJSONArray) or (Doc is TJSONObject);
+  finally
+    Doc.Free;
+  end;
+end;
+
+function RunLintTool(const pPath, pDb, pLibraryDb: string; out pNote: string): TArray<TLintFinding>;
+begin
+  if pPath.Contains(QUOTE) then raise ECliToolError.Create('a path holds no double quote: ' + pPath);
+  var Line: string:= 'lint ' + Quoted(pPath) + ' --json --notices-in-findings --no-reindex';
+  if pDb <> '' then Line:= Line + ' --db ' + Quoted(pDb);
+  if pLibraryDb <> '' then Line:= Line + ' --library-db ' + Quoted(pLibraryDb);
+  var Run: TProcessResult:= RunVerb(Line, LINT_TIMEOUT_MS);
+  pNote:= Copy(Trim(Run.StdErr), 1, NOTE_MAX_CHARS);
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Run.StdOut);
+  try
+    if Doc is not TJSONArray then raise ECliToolError.Create('lint gave no answer: ' + Trim(Run.StdErr + sLineBreak + Run.StdOut));
+    SetLength(Result, TJSONArray(Doc).Count);
+    for var I: Integer:= 0 to High(Result) do
+    begin
+      var Row: TJSONValue:= TJSONArray(Doc)[I];
+      Result[I]:= Default(TLintFinding);
+      Result[I].RuleId   := Row.GetValue<string>('rule', '');
+      Result[I].Severity := Row.GetValue<string>('severity', '');
+      Result[I].FilePath := Row.GetValue<string>('file_path', '');
+      Result[I].StartLine:= Row.GetValue<Integer>('start_line', 0);
+      Result[I].StartCol := Row.GetValue<Integer>('start_col', 0);
+      Result[I].EndLine  := Row.GetValue<Integer>('end_line', 0);
+      Result[I].EndCol   := Row.GetValue<Integer>('end_col', 0);
+      Result[I].Message  := Row.GetValue<string>('message', '');
+    end;
   finally
     Doc.Free;
   end;

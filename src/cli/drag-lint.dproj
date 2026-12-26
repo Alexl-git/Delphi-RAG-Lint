@@ -202,6 +202,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.PlatformDivergent.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ProjectChecks.Parse.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ProjectRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.LayersFile.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UsesCertainty.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FormatSettingsWrites.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.TaintRules.pas"/>
@@ -1052,7 +1053,6 @@
         <DCCReference Include="..\lint\DRagLint.Lint.IndexRule.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleFile.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleTrust.pas"/>
-        <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleServed.pas"/>
         <DCCReference Include="..\sql\DRagLint.Sql.StoppableFunctions.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleRun.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiki.pas"/>

@@ -29,7 +29,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Hash,
-  DRagLint.Core.ContextDefaults;
+  DRagLint.Core.ContextDefaults,
+  DRagLint.Core.DirWalk;
 
 const
   ALLOWED_FOLDER = 'own-rules-allowed';
@@ -62,7 +63,7 @@ begin
   if Answer = '' then raise EInOutError.Create('LOCALAPPDATA is not set: the answer has no place');
   if pAllowed then
   begin
-    TDirectory.CreateDirectory(TPath.GetDirectoryName(Answer));
+    CreateFolderOf(Answer);
     TFile.WriteAllText(Answer, PlainFolder(pRulesFolder), TEncoding.UTF8); { the text is for people; the name decides }
   end
   else TFile.Delete(Answer);

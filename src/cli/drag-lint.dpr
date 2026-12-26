@@ -169,6 +169,7 @@ uses
   DRagLint.Lint.PlatformDivergent in '..\lint\DRagLint.Lint.PlatformDivergent.pas',
   DRagLint.Lint.ProjectChecks.Parse in '..\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
   DRagLint.Lint.ProjectRules in '..\lint\DRagLint.Lint.ProjectRules.pas',
+  DRagLint.Lint.LayersFile in '..\lint\DRagLint.Lint.LayersFile.pas',
   DRagLint.Lint.UsesCertainty in '..\lint\DRagLint.Lint.UsesCertainty.pas',
   DRagLint.Lint.FormatSettingsWrites in '..\lint\DRagLint.Lint.FormatSettingsWrites.pas', { v163 FP-TAIL163 }
   DRagLint.Lint.TaintRules in '..\lint\DRagLint.Lint.TaintRules.pas',
@@ -1025,7 +1026,6 @@ uses
   DRagLint.Lint.IndexRule in '..\lint\DRagLint.Lint.IndexRule.pas',
   DRagLint.Lint.IndexRuleFile in '..\lint\DRagLint.Lint.IndexRuleFile.pas',
   DRagLint.Lint.IndexRuleTrust in '..\lint\DRagLint.Lint.IndexRuleTrust.pas',
-  DRagLint.Lint.IndexRuleServed in '..\lint\DRagLint.Lint.IndexRuleServed.pas',
   DRagLint.Sql.StoppableFunctions in '..\sql\DRagLint.Sql.StoppableFunctions.pas',
   DRagLint.Lint.IndexRuleRun in '..\lint\DRagLint.Lint.IndexRuleRun.pas',
   DRagLint.CLI.Wiki in 'DRagLint.CLI.Wiki.pas',
