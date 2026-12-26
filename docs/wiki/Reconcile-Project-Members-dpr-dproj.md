@@ -15,6 +15,9 @@ what `--apply` writes) to the units you name. `--db` also heals the index and
 findings for every project member (re-scan + recompile) without editing the
 `.dpr`; `--full` forces the recompile even when nothing looks incoherent.
 
+`--apply` adds its entries and leaves the rest of the two files byte for byte:
+encoding, BOM, line ends and the last line. A file with LF line ends gets LF.
+
 ## Project unit or library unit
 A unit counts as **in the library** when it sits under a registry library path
 (the IDE's Library path) or under a folder that the manifest's library section

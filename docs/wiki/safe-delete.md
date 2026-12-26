@@ -14,6 +14,9 @@ bracketed in the usage line). The usage line lists `--apply` as a flag;
 whether omitting it produces a dry run is not documented in the help text
 for this verb.
 
+A qualified name that two indexed files declare (two units of one name in two
+folders) is refused with both paths, exit code 2, and nothing is written.
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Refactor > Safe Delete Symbol... with the caret on the symbol to delete.
 The dialog opens with the qualified name of the symbol at the caret. Preview shows the lines that would be deleted, or the refusal

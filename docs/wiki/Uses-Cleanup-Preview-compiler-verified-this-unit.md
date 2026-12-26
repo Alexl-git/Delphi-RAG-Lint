@@ -9,6 +9,13 @@ by mistake. Reach for it before applying an audit's suggestions.
 drag-lint uses-fix <unit.pas> --project <dproj> --db <file.sqlite> [--platform win32|win64] [--apply] [--remove-unused]
 ```
 Without `--apply` this previews the cleanup; `--apply` writes it.
+
+`<unit.pas>` is a path, or the name of an indexed unit. A path, also a file name
+of the current folder, means that file and no other: when the index holds only a
+unit of the same name in another folder, nothing is written, exit code 2. A name
+that two indexed files bear is refused with both paths, exit code 2. Only the
+lines of the edit change: encoding, BOM, the line end of every other line and a
+missing last line end stay as they are.
 `--remove-unused` extends the cleanup to unused units; `--platform` selects
 `win32` or `win64`.
 

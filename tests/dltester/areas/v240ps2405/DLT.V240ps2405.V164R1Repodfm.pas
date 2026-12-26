@@ -284,7 +284,7 @@ begin
   var Builder: string:= TDLPaths.Repo('tests\V164RepoFactsTests.exe');
   for var P: string in [Tester, Builder] do
     if not TFile.Exists(P) then
-      raise EFileNotFoundException.Create('missing: ' + P);
+      raise EFileNotFoundException.Create('missing: ' + P + ' -- "tests\battery.bat prepare" builds it');
   var Fx: TC4Fx:= TC4Fx.Create('r1');
   try
     var D: string;
