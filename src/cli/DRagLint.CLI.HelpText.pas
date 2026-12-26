@@ -44,7 +44,7 @@ begin
   Writeln('                               holding a .scanignore MARKER file (contents never read) is always pruned with');
   Writeln('                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY');
   Writeln('                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read');
-  Writeln('                               from by default. --deep also records usage refs (--shallow is the default).');
+  Writeln('                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.');
   Writeln('  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
   Writeln('                               [--rule-cache-warm background|wait|off]   after a project index (also each project');
   Writeln('                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)');
@@ -993,7 +993,7 @@ begin
   Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
   Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
   Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
-  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]');
+  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]');
   Writeln('                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.');
   Writeln('                               Own code only: the units the project file names and those below their folders; the header counts the units left out.');
   Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
@@ -1004,6 +1004,7 @@ begin
   Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
   Writeln('                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.');
   Writeln('                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.');
+  Writeln('                               --link, --rtl-help and --library-db link the names of other projects and of the RTL, as in `site`; only with --wiki.');
   Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
   Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,');
   Writeln('                               or an index without own units (nothing is written); 3 = unknown flag.');
@@ -1079,6 +1080,8 @@ begin
   Writeln('       see wiki page: create-overload');
   Writeln('  drag-lint doc-coverage (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--under <pct>] [--missing] [--baseline <file.json>] [--write-baseline <file.json>] [--changed-since <rev>] [--fail-under <pct>] [--json]');
   Writeln('       see wiki page: doc-coverage');
+  Writeln('  drag-lint document --check-examples (--qname <name> | --unit <file.pas> | --project <p.dproj>) [--platform <p>] [--json] [--db PATH] - compile the <code checked="true"> examples of the doc comments against the project; changes no file. Exit 0 = all compile, 1 = one does not or could not be checked, 2 = usage or no compiler');
+  Writeln('       see wiki page: doc-examples');
   Writeln('  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
   Writeln('       see wiki page: extract-interface');
   Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]');
@@ -1142,6 +1145,8 @@ begin
   Writeln('       see wiki page: doc-cref');
   Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)');
   Writeln('       see wiki page: doc-engine-refresh');
+  Writeln('  drag-lint lint-all --db <db> [--project <x.dproj>] [--platform <p>] --rule doc-example-does-not-compile (documentation rule, OFF, warning: a <code checked="true"> example in a doc comment does not compile against the project; needs a Delphi compiler)');
+  Writeln('       see wiki page: doc-examples');
   Writeln('  drag-lint lint-all --db <db> --changed-since <rev> (git or hg; only findings on lines changed since <rev>; unknown revision or no working copy: exit 2, nothing answered)');
   Writeln('       see wiki page: lint-changed-since');
   Writeln('  drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--changed-since <rev>]');
@@ -1263,7 +1268,7 @@ begin
     Writeln('                               holding a .scanignore MARKER file (contents never read) is always pruned with');
     Writeln('                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY');
     Writeln('                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read');
-    Writeln('                               from by default. --deep also records usage refs (--shallow is the default).');
+    Writeln('                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.');
     Writeln('  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
     Writeln('                               [--rule-cache-warm background|wait|off]   after a project index (also each project');
     Writeln('                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)');
@@ -2712,7 +2717,7 @@ begin
   end;
   if pVerb = 'explorer' then
   begin
-    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]');
+    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]');
     Writeln('                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.');
     Writeln('                               Own code only: the units the project file names and those below their folders; the header counts the units left out.');
     Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
@@ -2723,6 +2728,7 @@ begin
     Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
     Writeln('                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.');
     Writeln('                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.');
+    Writeln('                               --link, --rtl-help and --library-db link the names of other projects and of the RTL, as in `site`; only with --wiki.');
     Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
     Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,');
     Writeln('                               or an index without own units (nothing is written); 3 = unknown flag.');

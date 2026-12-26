@@ -177,6 +177,7 @@
   "doc-deprecated-without-directive": {},
   "doc-drift": {},
   "doc-engine-refresh": {},
+  "doc-example-does-not-compile": {},
   "doc-malformed-summary": {"cwe": ["CWE-1116"]},
   "doc-orphan-block": {},
   "doc-param-no-description": {},

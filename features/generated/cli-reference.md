@@ -844,6 +844,8 @@ drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--appl
 | `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
 | `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--strip` |  | remove the generated documentation instead of writing it. |  |
+| `--check-examples` |  | compile the examples in doc comments that are marked checked="true" instead of writing comments. |  |
+| `--platform` | `<p>` | the platform to compile for; default: the active one of the project. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--migrate-pure` |  | also move documentation of pure forwarding routines to their target. |  |
 | `--only-stale` |  | only symbols whose documentation is older than the code. |  |
@@ -860,6 +862,7 @@ drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--appl
 Described in:
 
 * [AI chart description](../../docs/wiki/ai-chart-description.md)
+* [doc-example-does-not-compile: checked examples in doc comments](../../docs/wiki/doc-examples.md)
 * [document](../../docs/wiki/document.md)
 * [Document it](../../docs/wiki/Document-it.md)
 * [Document project](../../docs/wiki/Document-project.md)
@@ -976,7 +979,7 @@ Described in:
 Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source.
 
 ```text
-drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]
+drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -990,6 +993,9 @@ drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file
 | `--no-source-links` |  | leave the links to the source out. |  |
 | `--wiki` | `<dir>` |  |  |
 | `--guides` | `<dir>` | with --wiki: also make a page of every Markdown file below this folder, linked both ways with the reference. |  |
+| `--link` | `<name>=<folder>[=<url>]` | with --wiki: link the names of another project to its site or wiki in this folder; repeat it for more. |  |
+| `--rtl-help` |  | with --wiki: link the units and types of the RTL, VCL and FireDAC to the online help of Embarcadero. |  |
+| `--library-db` | `<db>\|none` | with --wiki: the library index that says which unit declares a name; default: the one of the manifest. |  |
 
 Described in [Project Explorer](../../docs/wiki/explorer.md).
 
@@ -1919,6 +1925,7 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--fix` |  | apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--fix-rule` | `<id>` | the id of the rule whose finding is fixed or allowed (with --fix-line). |  |
+| `--platform` | `<p>` | the platform the examples are compiled for; default: the active one of the project. |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--output` | `<report.txt>` |  |  |
 | `--quiet` |  | suppress per-file progress lines written to stderr |  |
@@ -1947,6 +1954,7 @@ Described in:
 * [Spring4D container rules: resolve, registration, captive and build order](../../docs/wiki/di-container-rules.md)
 * [doc-cref-unresolved: references in doc comments that lead nowhere](../../docs/wiki/doc-cref.md)
 * [doc-engine-refresh: engine-written doc text is behind the index](../../docs/wiki/doc-engine-refresh.md)
+* [doc-example-does-not-compile: checked examples in doc comments](../../docs/wiki/doc-examples.md)
 * [Effect-free call in a loop that could move out (lint rule)](../../docs/wiki/effect-free-in-loop-invariant.md)
 * [Finalization reaching a unit already finalized (lint rule)](../../docs/wiki/finalization-after-dependency.md)
 * [Portable finding fingerprints](../../docs/wiki/finding-fingerprints.md)

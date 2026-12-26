@@ -168,7 +168,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | data-flow | 13 | 3 |
 | dead-code | 26 | 16 |
 | dependency-injection | 13 | - |
-| documentation | 10 | 6 |
+| documentation | 11 | 6 |
 | field-repo | 11 | - |
 | firedac | 7 | 3 |
 | metrics | 8 | - |
@@ -375,6 +375,7 @@ DocInsight comments generated from the index, and drift detection.
 | [doc-cref-unresolved: references in doc comments that lead nowhere](doc-cref) | `lint-all` |  |
 | [doc-drift](doc-drift) | `doc-drift` |  |
 | [doc-engine-refresh: engine-written doc text is behind the index](doc-engine-refresh) | `lint-all` |  |
+| [doc-example-does-not-compile: checked examples in doc comments](doc-examples) | `document`; `lint-all` |  |
 | [doc-forget](Features) | `doc-forget`; drag-lint > Generate & Export > Forget Documentation Project Tag...; drag-lint > Generate & Export > List Documentation Project Tags |  |
 | [Document it](Document-it) | Structure form: Document it; `document` |  |
 | [Document project](Document-project) | Structure form: Document project; `document` |  |

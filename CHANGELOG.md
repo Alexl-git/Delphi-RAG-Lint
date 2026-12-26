@@ -18,9 +18,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `site --rtl-help`: units and types of the RTL, VCL and FireDAC link to the online help of Embarcadero. The build opens no connection. `--library-db <db>|none` names the library index that says which unit declares a name.
 - `site` and `explorer --wiki`: a type page lists its **inherited members**, the nearest ancestor first, each with a link.
 - Graph viewer: a README.md, .ini, .json, .pdf or .sql text that names a declaration is drawn as a yellow note with dashed lines to its units; a check box takes the notes out.
+- `explorer --wiki` takes `--link`, `--rtl-help` and `--library-db`, as `site` does.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
+- **Code examples in doc comments are checked by the compiler.** An example marked `<code checked="true">` is compiled against the project: `document --check-examples` with `--qname`, `--unit` or `--project` reports each one that no longer compiles, on its line in the comment, with the message of the compiler. No source file is changed and nothing is run. The new rule `doc-example-does-not-compile` (off by default) does the same in `lint-all` when you name it. Needs RAD Studio on the machine.
 
 ### Lint
 - A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.
@@ -61,6 +63,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Folders that two programs make at the same moment: the repository tools, DL Console, the viewer, the converter editor and the link handler no longer fail.
 - Site pages: a character outside the first 65536 (an emoji) is shown; it was two broken characters.
 - `site`: when the charts cannot be laid out the error keeps its cause.
+- The help of `index` says what `--recompile`, `--deep` and `--shallow` do: `--recompile` (the default) parses only changed files; a folder or project walk is deep by default.
 
 ### Repository
 - A test run that selects no test fails and says why.

@@ -73,6 +73,13 @@ var
 /// <returns>The active define profile for the index run.</returns>
 function ResolveIndexProfile(const ADproj, APlatform, AConfig: string): TDefineProfile;
 
+/// <summary>The .dproj a run belongs to.</summary>
+/// <param name="AArgs">The run's arguments; --project wins.</param>
+/// <param name="ADbPath">The project index, or ''.</param>
+/// <returns>--project, else the manifest section of the index, else the project beside its _D-RAG folder, else the one the index
+/// recorded; '' when there is none or the file is gone.</returns>
+function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string;
+
 /// <summary>Installs the defines per file for a verb that lints files.</summary>
 /// <param name="AArgs">The parsed command line.</param>
 /// <param name="ADbPaths">The indexes of the run.</param>
@@ -277,6 +284,8 @@ uses
   , DRagLint.Diagnostics.ModernizeChecks
   , DRagLint.Diagnostics.PpChecks
   , DRagLint.Index.PPUnitSource
+  , DRagLint.Doc.ExampleCheck { 2.9 DOCEX29: the rule id }  // dl:ok uses-global-census@27e1 -- the id of the rule belongs to the check
+  , DRagLint.CLI.DocExamples { 2.9 DOCEX29: doc-example-does-not-compile }
   , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: edge census, [lsp] attribution, edge-mode guard of baselines }
   , DRagLint.Diagnostics.OwnershipChecks
   , DRagLint.Diagnostics.BoundsNilChecks
@@ -328,9 +337,6 @@ function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: stri
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>; forward;
 function UsedUnitLibraryDb(const AArgs: TArgs): string; forward;
 function DropUnreadableLibraryDb(var ALibDb: string; AQuiet: Boolean = False): Boolean; forward;
-{ Forward: DoLint and DoLintAll both ask which .dproj owns the run for
-  ifdef-undefined-symbol; it sits beside ManifestProjectFileForDb, far below. }
-function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string; forward;
 
 const
   { T-22: the third-party half of "used, but neither in the project nor in the
@@ -6609,6 +6615,9 @@ begin
     (run_flag_verb_map caught the note pointing them at a flag they lack). }
   if AArgs.Fix and AArgs.Apply and (not LintFileRunsDocRules(AArgs)) then
     Writeln(ErrOutput, 'drag-lint: note: --fix --apply without --project-rules: doc-drift/missing-doc findings are not produced, so no doc fixes are applied.');
+  { 2.9 DOCEX29: named here it would answer 0 findings, and that is not "every example compiles" }
+  if SameText(AArgs.Rule, RULE_DOC_EXAMPLE) then
+    EmitStatusLine(AArgs, 'drag-lint: note: ' + RULE_DOC_EXAMPLE + ' runs in lint-all only; for one unit use document --check-examples --unit <file.pas>.');
   { v1511 R10: a one-file --fix was silent that some rules are judged only by lint-all, so
     neither their findings nor a review-marker-unused on a dl:ok naming them is fixed by
     this run. Same list the marker judgement withholds (LintUnjudgedMarkerRules). }
@@ -8725,6 +8734,11 @@ begin
   if WantsDue(ProjGuard, Nr, LINT_GATE_DOC_DRIFT) and (AArgs.Fix or LintGateOpen(Nr, FlowKeep, LINT_GATE_DOC_DRIFT)) then { 2.4 PROFILECERT24: every doc id dropped (a --profile) -> no doc-drift build }
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, ProjectDb));
   { 1.68 LINTPERF3: the v151 CheckProject lanes get a row of their own -- doc-drift's row carried them (ORM3 SERVER 532 s, of which TDocDrift 293 s). }
+  if WantsDue(ProjGuard, Nr, [RULE_DOC_EXAMPLE]) and OwnKept(RULE_DOC_EXAMPLE) then { 2.9 DOCEX29: starts the compiler, so only when it is asked for }
+  begin
+    LintPhase(RULE_DOC_EXAMPLE);
+    Findings:= Findings + DocExampleFindings(AArgs, Store, FilePaths, IfdefProjectFile(AArgs, ProjectDb));
+  end;
   LintPhase('v151 project checks');
   { 1.52.2 Q5 (owner): unit-not-in-dpr covers the whole compile closure minus the library /
     third-party roots; computed once, for the host check below and the v152 PROJ2 lane (O05). }

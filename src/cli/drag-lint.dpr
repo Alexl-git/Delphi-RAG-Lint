@@ -253,6 +253,8 @@ uses
   DRagLint.V152.UNCONN.Support in '..\lint\v152\DRagLint.V152.UNCONN.Support.pas',
   DRagLint.V152.UNCONN in '..\lint\v152\DRagLint.V152.UNCONN.pas',
   DRagLint.Doc.Cref in '..\doc\DRagLint.Doc.Cref.pas',
+  DRagLint.Doc.ExampleCheck in '..\doc\DRagLint.Doc.ExampleCheck.pas',
+  DRagLint.CLI.DocExamples in 'DRagLint.CLI.DocExamples.pas',
   DRagLint.V270.DocCref in '..\lint\v270\DRagLint.V270.DocCref.pas',
   DRagLint.V152.DOCPOL.Support in '..\lint\v152\DRagLint.V152.DOCPOL.Support.pas',
   DRagLint.V152.DOCPOL in '..\lint\v152\DRagLint.V152.DOCPOL.pas',

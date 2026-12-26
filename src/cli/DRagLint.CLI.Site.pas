@@ -37,6 +37,18 @@ interface
 /// </remarks>
 function RunSiteVerb: Integer;
 
+/// <summary>The library indexes that say which unit declares a name, for the links of a site to other places.</summary>
+/// <param name="pProject">The project of the run, or ''; the manifest names its library.</param>
+/// <param name="pGiven">The values of --library-db, full paths; 'none' = no library; nil = the one of the manifest.</param>
+/// <param name="pRtlHelp">True when --rtl-help was given; it needs a library.</param>
+/// <param name="pDbs">The indexes to read.</param>
+/// <returns>'' or what is wrong.</returns>
+function LinkLibraries(const pProject: string; const pGiven: TArray<string>; pRtlHelp: Boolean; out pDbs: TArray<string>): string;
+
+const
+  /// <summary>The value of --library-db that switches the library off.</summary>
+  NO_LIBRARY = 'none';
+
 implementation
 
 uses
@@ -63,7 +75,6 @@ const
   SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
     '--output-encoding', '--full', '--source', '--guides', '--check-guides', '--link', '--rtl-help', '--library-db');
   SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding, sfGuides, sfLink, sfLibraryDb];
-  NO_LIBRARY = 'none';
 
 type
   TSiteArgs = record
@@ -183,27 +194,24 @@ begin
   end;
 end;
 
-{ the library indexes that say which unit declares a name; asked only when something may link outside. '' = no error }
-function LibrariesFor(const pArgs: TSiteArgs; out pDbs: TArray<string>): string;
+function LinkLibraries(const pProject: string; const pGiven: TArray<string>; pRtlHelp: Boolean; out pDbs: TArray<string>): string;
 begin
   Result:= '';
   pDbs:= [];
-  if not pArgs.RtlHelp and (Length(pArgs.Links) = 0) then
-    Exit;
-  if Length(pArgs.LibraryDbs) = 0 then
+  if Length(pGiven) = 0 then
   begin
     var Args:= Default(TArgs);
-    Args.ProjectPath:= pArgs.Project;
+    Args.ProjectPath:= pProject;
     pDbs:= ResolveLibraryDbs(Args);
   end;
-  for var Db in pArgs.LibraryDbs do
+  for var Db in pGiven do
     if Db <> NO_LIBRARY then
     begin
       if not FileExists(Db) then
         Exit('no library index at ' + Db);
       pDbs:= pDbs + [Db];
     end;
-  if pArgs.RtlHelp and (Length(pDbs) = 0) then
+  if pRtlHelp and (Length(pDbs) = 0) then
     Result:= '--rtl-help needs the library index: give --library-db <db>';
 end;
 
@@ -253,7 +261,8 @@ begin
   Opts.GuidesDir:= pArgs.GuidesDir;
   Opts.Links:= pArgs.Links;
   Opts.RtlHelp:= pArgs.RtlHelp;
-  var Why:= LibrariesFor(pArgs, Opts.LibraryDbs);
+  { asked only when something may link outside }
+  var Why:= if pArgs.RtlHelp or (Length(pArgs.Links) > 0) then LinkLibraries(pArgs.Project, pArgs.LibraryDbs, pArgs.RtlHelp, Opts.LibraryDbs) else '';
   if Why <> '' then
     Exit(Usage(Why));
   try
