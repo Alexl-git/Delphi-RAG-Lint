@@ -118,6 +118,7 @@ function PmConnSecrets(const pConn: TJSONObject): TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.IOUtils,
@@ -1135,7 +1136,7 @@ begin
   begin
     if not TFile.Exists(VFile) then
       raise ECliRefused.CreateFmt('--conn-file %s does not exist', [VFile]);
-    Result := ParseConn(TFile.ReadAllText(VFile, TEncoding.UTF8), '--conn-file');
+    Result := ParseConn(TSourceFile.ReadUserText(VFile), '--conn-file');
   end
   else if VEnv <> '' then
     Result := ParseConn(GetEnvironmentVariable(VEnv), '--conn-env ' + VEnv)

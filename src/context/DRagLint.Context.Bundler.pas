@@ -834,7 +834,7 @@ var
   end;
 
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TContextBundle);
   Result.Verb       := AVerb;
   Result.GeneratedAt:= Now;
 

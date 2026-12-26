@@ -284,7 +284,7 @@ begin
 end;
 
 var
-  GLastSemanticCheck: Cardinal = 0; { v0.43: throttle semantic to 5s apart }
+  GLastSemanticCheck: UInt64 = 0; { v0.43: throttle semantic to 5s apart }
 
   { ---------- live-lint supersession (owner ask 2026-10-13) ----------
     "If a relint runs long and there was another edit, cancel the running lint
@@ -590,8 +590,8 @@ begin
     Throttled so we don't compile on every keystroke. }
 
   { skip if less than 5 seconds since last semantic check }
-  if (GetTickCount - GLastSemanticCheck < SEMANTIC_DEBOUNCE_MS) then Exit;
-  GLastSemanticCheck:= GetTickCount;
+  if (GetTickCount64 - GLastSemanticCheck < SEMANTIC_DEBOUNCE_MS) then Exit;
+  GLastSemanticCheck:= GetTickCount64;
 
   { v0.43: use library DB for resolving undeclared identifiers in semantic checks.
     The project DB is heavier (includes full source) and best left for manual
@@ -675,12 +675,12 @@ type
     private
       FTimer         : TTimer  ;
       FDirty         : Boolean ;
-      FLastEdit      : Cardinal;
+      FLastEdit      : UInt64  ;
       FBusy          : Boolean ;
       FLastActiveFile: string  ; { v0.46: auto-lint on tab/view switch }
       { v0.47: content-change poll -- catches edits the per-view Modified notifier
       misses (it only fires on the clean->dirty transition). }
-      FLastHashCheck  : Cardinal;
+      FLastHashCheck  : UInt64  ;
       FLastContentHash: Cardinal;
       FLastHashFile   : string  ;
       { Last reason the fan-out gate gave, so it is logged on change only. }
@@ -699,7 +699,7 @@ type
       startup compile covers that one). }
       FSwitchPending: Boolean ;
       FSwitchFile   : string  ;
-      FSwitchArm    : Cardinal;
+      FSwitchArm    : UInt64  ;
       procedure OnTick(Sender: TObject);
     public
       constructor Create;
@@ -881,7 +881,7 @@ begin
     begin
       FLastActiveFile:= ActiveFile;
       FDirty         := True;
-      FLastEdit:= GetTickCount - DEBOUNCE_MS; { lint on the next tick }
+      FLastEdit:= GetTickCount64 - DEBOUNCE_MS; { lint on the next tick }
       LiveLog('runner: tab/view switch -> ' + ExtractFileName(ActiveFile));
     end;
 
@@ -895,7 +895,7 @@ begin
       begin
         FSwitchFile   := ActiveFile;
         FSwitchPending:= True;
-        FSwitchArm    := GetTickCount;
+        FSwitchArm    := GetTickCount64;
         LiveLog('runner: tab switch -> arm compile ' + ExtractFileName(ActiveFile));
       end
       else FSwitchFile:= ActiveFile;
@@ -906,9 +906,9 @@ begin
       editing never re-armed the runner. This reads the active .pas buffer and
       compares a cheap hash -- catching every edit regardless of notifier flakiness
       (EditorViewModified covers the snappy case; this is the guarantee). }
-    if GetTickCount - FLastHashCheck >= 1500 then
+    if GetTickCount64 - FLastHashCheck >= 1500 then
     begin
-      FLastHashCheck:= GetTickCount;
+      FLastHashCheck:= GetTickCount64;
       var PollFile: string                         ;
       var Snap: string:= ActiveBufferText(PollFile);
       { WHY THE POLL DECLINED, throttled to once every ~20 polls. Both skip
@@ -935,7 +935,7 @@ begin
           FLastContentHash:= HashNow;
           FDirty          := True;
           FGhostPending   := True; { arm the auto ghost-check too }
-          FLastEdit       := GetTickCount; { debounce 700ms after the detected change }
+          FLastEdit       := GetTickCount64; { debounce 700ms after the detected change }
           LiveLog('runner: content changed (poll) -> dirty');
           SupersedeRunningLint('an edit (poll)');
         end;
@@ -997,7 +997,7 @@ begin
       trigger permanently OFF when a transient empty buffer-read left
       FLastContentHash = FGhostLastHash = 0. Logs WHY it skips, so a 'no compile'
       report is conclusive. Independent of the lint tier below. }
-    if FGhostPending and (GetTickCount - FLastEdit >= GHOST_IDLE_MS) then
+    if FGhostPending and (GetTickCount64 - FLastEdit >= GHOST_IDLE_MS) then
     begin
       if not Settings.AutoCompileBuffer then
       begin
@@ -1019,7 +1019,7 @@ begin
     { v0.48: fire the compile-on-switch once the switch has settled. Same single-
       flight compile hook (compiles current state: ghost if unsaved, else plain);
       if a compile is already running, keep pending and retry next tick. }
-    if FSwitchPending and Settings.AutoCompileOnSwitch and Assigned(GIdleGhostCheckHook) and (GetTickCount - FSwitchArm >= SWITCH_COMPILE_MS) then
+    if FSwitchPending and Settings.AutoCompileOnSwitch and Assigned(GIdleGhostCheckHook) and (GetTickCount64 - FSwitchArm >= SWITCH_COMPILE_MS) then
     begin
       LiveLog('runner: switch settled -> compile current state');
       if GIdleGhostCheckHook() then FSwitchPending:= False;
@@ -1027,7 +1027,7 @@ begin
     end;
 
     if FBusy or not FDirty then Exit;
-    if GetTickCount - FLastEdit < DEBOUNCE_MS then Exit;
+    if GetTickCount64 - FLastEdit < DEBOUNCE_MS then Exit;
 
     { Snapshot the buffer on the MAIN thread (OTAPI access), then hand the
       analysis to a BACKGROUND thread so a slow lint can never block the editor.
@@ -1182,7 +1182,7 @@ begin
     if not GRunner.FDirty then LiveLog('NotifyEditDirty: edit detected -> FDirty set');
     GRunner.FDirty       := True;
     GRunner.FGhostPending:= True; { arm the auto ghost-check }
-    GRunner.FLastEdit    := GetTickCount;
+    GRunner.FLastEdit    := GetTickCount64;
     SupersedeRunningLint('an edit');
   end
   else LiveLog('NotifyEditDirty: GRunner=nil -- live runner NOT started!');
@@ -1201,7 +1201,7 @@ begin
   { A lint already in flight is superseded above: its result is discarded and,
     with FDirty set, the runner fires again once that one unwinds. }
   GRunner.FDirty   := True;
-  GRunner.FLastEdit:= GetTickCount - DEBOUNCE_MS;
+  GRunner.FLastEdit:= GetTickCount64 - DEBOUNCE_MS;
 end;
 
 function ActiveBufferSnapshot(out AFilePath: string): string;

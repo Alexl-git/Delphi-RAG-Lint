@@ -56,8 +56,7 @@ begin
       begin
         S:= Reg.ReadString('Foreground Color');
         if not IdentToColor(S, Integer(Result)) then
-          if S.StartsWith('$') then Result:= TColor(StrToIntDef(S, ADefault))
-        else Result:= TColor(StrToIntDef(S, ADefault));
+          Result:= TColor(StrToIntDef(S, ADefault));
       end;
     finally
       Reg.CloseKey;

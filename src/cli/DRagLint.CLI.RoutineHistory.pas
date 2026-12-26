@@ -16,7 +16,7 @@ const
     '--help', '--output-encoding');
 
 /// <summary>Runs the `routine-history` verb from the process command line (ParamStr(2) onwards).</summary>
-/// <returns>0 = answered; 1 = no routine of the answer has a history, with the reason on stderr; 2 = usage, or the index cannot be read;
+/// <returns>0 = answered; 1 = no routine of the answer has a history, with the reason on stderr; 2 = usage, a git or hg call that failed, or the index cannot be read;
 /// 3 = unknown flag.</returns>
 /// <remarks>What was read goes to stderr, so the answer on stdout is the same every time. Writes the store beside the index and nothing
 /// else.</remarks>
@@ -214,6 +214,11 @@ begin
   try
     var Counts:= Store.Refresh(FilesOfRoutines(Rows), pOptions.MaxFiles, Length(Rows) = Length(All));
     ReportRefresh(Counts, Store);
+    if Store.ToolFailure <> '' then
+    begin
+      Writeln(ErrOutput, VERB + ': nothing answered: a git or hg call failed (the reason is above)');
+      Exit(EXIT_USAGE);
+    end;
     FillHistories(Rows, Store);
     var Known:= Ordered(Rows);
     if Length(Known) = 0 then

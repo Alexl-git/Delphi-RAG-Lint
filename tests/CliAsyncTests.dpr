@@ -25,7 +25,9 @@ uses
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',
   DragLint.Plugin.LogPaths in '..\src\delphi-plugin\DragLint.Plugin.LogPaths.pas',
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
-  DragLint.Plugin.CliAsync in '..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas';
+  DragLint.Plugin.CliAsync in '..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
 
 const
   BLOCK_LIMIT_MS = 300;    { a call that "never waits" returns well inside this }

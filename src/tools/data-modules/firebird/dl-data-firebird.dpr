@@ -22,7 +22,9 @@ uses
   DRagLint.PipeMod.ModuleMain in '..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
   DRagLint.Sql.FbConnString in '..\..\..\sql\DRagLint.Sql.FbConnString.pas',
   PipeMod.Firebird.Driver in 'PipeMod.Firebird.Driver.pas',
-  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas';
+  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas';
 
 begin
   ExitCode := RunModule(FirebirdDriverFactory());

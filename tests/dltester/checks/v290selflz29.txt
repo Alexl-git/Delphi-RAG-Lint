@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV290SelfLz29Test.Analysis_ReleasesTheSource
+	.DivisionByZero
+	.Liveness
+	.OutParams
+@TDLV290SelfLz29Test.ChildOutput_SurvivesAnAnsiByte
+	.LineByLine
+	.Whole
+@TDLV290SelfLz29Test.DocComment_ReleasesTheOldText
+	.Loose
+	.OneLine
+	.PasDoc
+	.Xml
+TDLV290SelfLz29Test.NeverTrue_WeighsEveryLibraryAncestor
+TDLV290SelfLz29Test.Plugin_MeasuresTimeWith64Bits
+TDLV290SelfLz29Test.Stderr_SurvivesAnAnsiByte

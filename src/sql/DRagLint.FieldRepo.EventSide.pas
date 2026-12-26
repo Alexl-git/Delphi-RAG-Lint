@@ -196,6 +196,7 @@ function EventSideSchemaNote(pRepo: TFDConnection; const pPath: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
@@ -286,7 +287,7 @@ var
 begin
   if not TFile.Exists(pFileName) then
     raise ERepoError.CreateFmt('the list of user interface names is missing: %s', [pFileName]);
-  VRoot := TJSONObject.ParseJSONValue(TFile.ReadAllText(pFileName, TEncoding.UTF8));
+  VRoot := TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(pFileName));
   try
     if VRoot is not TJSONObject then
       raise ERepoError.CreateFmt('the list of user interface names is no JSON object: %s', [pFileName]);

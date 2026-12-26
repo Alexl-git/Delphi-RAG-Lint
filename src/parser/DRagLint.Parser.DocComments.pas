@@ -616,7 +616,7 @@ var
   Param          : TDocParam           ;
   Exc            : TDocException       ;
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TParsedDoc);
   Result.Format  := dfXmlDoc;
   Result.RawBlock:= ARaw;
 
@@ -868,7 +868,7 @@ var
   end; // procedure
 
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TParsedDoc);
   Result.Format  := dfPasDoc;
   Result.RawBlock:= ARaw;
   Params:= TList<TDocParam    >.Create;
@@ -969,7 +969,7 @@ var
   Acc  : TStringBuilder;
   I    : Integer       ;
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TParsedDoc);
   Result.Format  := dfOneline;
   Result.RawBlock:= ARaw;
   Lines:= ARaw.Split([sLineBreak, #10, #13]);
@@ -1011,7 +1011,7 @@ var
   Stripped  : string        ;
   Noise     : string        ;
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result:= Default(TParsedDoc);
   Result.Format  := dfLoose;
   Result.RawBlock:= ARaw;
 
@@ -1137,7 +1137,7 @@ begin
     dckDoubleSlashOne, dckTripleSlashOne: Result:= ParseOneline(ARegion.RawText);
     dckPasDocCurly, dckPasDocParen : Result:= ParsePasDoc(ARegion.RawText);
     dckLooseLine  , dckLooseBlock  : Result:= ParseLoose (ARegion.RawText);
-    else FillChar(Result, SizeOf(Result), 0);
+    else Result:= Default(TParsedDoc);
   end; // case
   Result.StartLine:= ARegion.StartLine;
   Result.EndLine  := ARegion.EndLine;

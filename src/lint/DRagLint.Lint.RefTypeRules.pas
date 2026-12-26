@@ -528,6 +528,8 @@ type
     Name      : string;
     /// <summary>Lower-case leaf names of the type and of every ancestor.</summary>
     Closure   : TArray<string>;
+    /// <summary>Like Closure, but with the ancestors of EVERY declaration a homonym stands for: a name missing here is no ancestor.</summary>
+    Possible  : TArray<string>;
     /// <summary>False when some ancestor could not be followed.</summary>
     Complete  : Boolean;
     /// <summary>The type's symbol in the project index; 0 for a library type or a homonym.</summary>
@@ -544,6 +546,8 @@ type
     OwnRoots  : TArray<string>;
     /// <summary>True when the type or an ancestor of it has this lower-case leaf name.</summary>
     function HasAncestor(const ALeaf: string): Boolean;
+    /// <summary>True when some declaration of the type or of an ancestor leads to this lower-case leaf name.</summary>
+    function MayHaveAncestor(const ALeaf: string): Boolean;
     /// <summary>Adds a class to OwnRoots when it has a root's name and is not the root itself.</summary>
     procedure NoteOwnRoot(const AClass: TSymbol);
   end;
@@ -800,6 +804,11 @@ begin
   Result:= False;
   for var S: string in Closure do
     if S = ALeaf then Exit(True);
+end;
+
+function TTypeFacts.MayHaveAncestor(const ALeaf: string): Boolean;
+begin
+  Result:= HasAncestor(ALeaf) or MatchStr(ALeaf, Possible);
 end;
 
 { True for a class of the project, not one that comes with Delphi. }
@@ -1167,6 +1176,7 @@ begin
       if Lib.Homonym or Lib.HomonymBase then AFacts.HomonymBase:= True;
       for var N: string in Lib.Closure do
         if not Names.Contains(N) then Names.Add(N);
+      AFacts.Possible:= AFacts.Possible + Lib.Possible;
     end;
     if (ASym.Kind = skClass) and not Names.Contains(ROOT_CLASS) then Names.Add(ROOT_CLASS);
     AFacts.Closure:= Names.ToArray;
@@ -1213,6 +1223,7 @@ begin
     Result.Complete:= Result.Complete and One.Complete;
     Result.HomonymBase:= Result.HomonymBase or One.HomonymBase;
     Result.OwnRoots:= Result.OwnRoots + One.OwnRoots;
+    Result.Possible:= Result.Possible + Result.Closure + One.Possible + One.Closure;
     var Keep: TArray<string>:= nil;
     for var N: string in Result.Closure do
       if One.HasAncestor(N) then Keep:= Keep + [N];
@@ -1497,11 +1508,11 @@ begin
   Result:= False;
   if ALhs.Homonym or ATarget.Homonym or not (ALhs.Complete and ATarget.Complete) then Exit;
   if ALhs.IsClass and ATarget.IsClass then
-    Result:= not ALhs.HasAncestor(ATarget.Name.ToLower) and not ATarget.HasAncestor(ALhs.Name.ToLower)
+    Result:= not ALhs.MayHaveAncestor(ATarget.Name.ToLower) and not ATarget.MayHaveAncestor(ALhs.Name.ToLower)
   else if ALhs.IsClass and ATarget.IsIntf then
-    Result:= ALhs.Sealed and not ALhs.HasAncestor(ATarget.Name.ToLower)
+    Result:= ALhs.Sealed and not ALhs.MayHaveAncestor(ATarget.Name.ToLower)
   else if ALhs.IsIntf and ATarget.IsClass then
-    Result:= ATarget.Sealed and not ATarget.HasAncestor(ALhs.Name.ToLower);
+    Result:= ATarget.Sealed and not ATarget.MayHaveAncestor(ALhs.Name.ToLower);
 end;
 
 { 2.8: ANode is part of the argument of Assert(..): it states what the author holds for true, on purpose. }
