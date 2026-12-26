@@ -497,6 +497,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Repair order: where to start with many findings](repair-order) | `metrics` |  |
 | [Reverse Call Tree (clickable, Messages window)](Reverse-Call-Tree-clickable-Messages-window) | `reverse-calltree`; drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... |  |
 | [Reverse Call Tree (who calls this, N-deep)](Reverse-Call-Tree-who-calls-this-N-deep) | drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...; `reverse-calltree` |  |
+| [routine-history](routine-history) | `routine-history` |  |
 | [sbom](sbom) | `sbom` |  |
 | [Scan TODOs / FIXMEs](Scan-TODOs-FIXMEs) | drag-lint > Code Quality > Scan TODOs / FIXMEs...; `todos` |  |
 | [Show as Graph](Show-as-Graph) | drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)...; drag-lint > Uses & Dependencies > Show as Graph > Call Tree (callers or callees)...; drag-lint > Uses & Dependencies > Show as Graph > Interface Implementors...; drag-lint > Uses & Dependencies > Show as Graph > Circular Uses (cycles, edge to break in red)...; drag-lint > Generate & Export > Show Graph (unit dependencies)...; View > Tool Windows > drag-lint > Call Graph > Show as Graph; `butterfly`; `cycles` | experimental |

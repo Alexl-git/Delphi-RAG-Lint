@@ -29,6 +29,7 @@ type
   strict private
     FHalfLifeDays: Double;
     FByFile: TObjectDictionary<string, TList<TFileCommit>>;
+    FById: TDictionary<string, TFileCommit>;
     FKnown: TDictionary<string, Boolean>;
     FCopies: TDictionary<string, TVcsWorkingCopy>;
     FProblems: TArray<string>;
@@ -59,6 +60,11 @@ type
     /// <param name="pFile">The path, any case.</param>
     /// <returns>Empty when none did, or when Knows is False.</returns>
     function CommitsOf(const pFile: string): TArray<TFileCommit>;
+    /// <summary>Finds a counted commit by its id.</summary>
+    /// <param name="pId">The full id.</param>
+    /// <param name="pCommit">The commit with its weight when the result is True.</param>
+    /// <returns>False for a commit that was not read or was left out.</returns>
+    function Find(const pId: string; out pCommit: TFileCommit): Boolean;
     /// <summary>Whether a commit is not older than one half-life, counted from the newest commit.</summary>
     /// <param name="pCommit">A commit CommitsOf returned.</param>
     /// <returns>True for a recent one.</returns>
@@ -160,6 +166,7 @@ begin
     var Row:= Default(TFileCommit);
     Row.Id:= C.Id;
     Row.TimeUnix:= C.TimeUnix;
+    FById.AddOrSetValue(Row.Id, Row);
     for var F in C.Files do
     begin
       var List: TList<TFileCommit>;
@@ -170,13 +177,25 @@ begin
 end;
 
 procedure TChangeHistory.Weigh;
+
+  function WeightOf(const pCommit: TFileCommit): Double;
+  begin
+    Result:= Power(HALF, (FNewest - pCommit.TimeUnix) / SecsPerDay / FHalfLifeDays);
+  end;
+
 begin
+  for var Id in FById.Keys.ToArray do
+  begin
+    var Commit:= FById[Id];
+    Commit.Weight:= WeightOf(Commit);
+    FById[Id]:= Commit;
+  end;
   for var List in FByFile.Values do
   begin
     for var I:= 0 to List.Count - 1 do
     begin
       var Row:= List[I];
-      Row.Weight:= Power(HALF, (FNewest - Row.TimeUnix) / SecsPerDay / FHalfLifeDays);
+      Row.Weight:= WeightOf(Row);
       List[I]:= Row;
     end;
     List.Sort(TComparer<TFileCommit>.Construct(
@@ -194,6 +213,7 @@ begin
   inherited Create;
   FHalfLifeDays:= pHalfLifeDays;
   FByFile:= TObjectDictionary<string, TList<TFileCommit>>.Create([doOwnsValues]);
+  FById:= TDictionary<string, TFileCommit>.Create;
   FKnown:= TDictionary<string, Boolean>.Create;
   FCopies:= TDictionary<string, TVcsWorkingCopy>.Create;
 end;
@@ -202,6 +222,7 @@ destructor TChangeHistory.Destroy;
 begin
   FCopies.Free;
   FKnown.Free;
+  FById.Free;
   FByFile.Free;
   inherited;
 end;
@@ -247,6 +268,11 @@ begin
   var List: TList<TFileCommit>;
   if Knows(pFile) and FByFile.TryGetValue(KeyOf(pFile), List) then
     Result:= List.ToArray;
+end;
+
+function TChangeHistory.Find(const pId: string; out pCommit: TFileCommit): Boolean;
+begin
+  Result:= FById.TryGetValue(pId, pCommit);
 end;
 
 class function TChangeHistory.IsRecent(const pCommit: TFileCommit): Boolean;

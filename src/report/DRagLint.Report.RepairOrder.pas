@@ -7,9 +7,9 @@ unit DRagLint.Report.RepairOrder;
 
     F  findings    sum over the rules found there: severity weight x tier weight x square root of the number of findings. The
                    root, because forty findings of one rule are mostly one decision made once.
-    C  change      s / (s + half), s = the commits of the FILE, each counting 1 for the newest commit of the history and half of
-                   that per half-life of age. Git and hg keep the history of lines, not of routines, so a routine has the C of
-                   its file.
+    C  change      s / (s + half), s = the commits, each counting 1 for the newest commit of the history and half of that per half-life
+                   of age. Unit: the commits of its file. Routine: the commits its lines come from (git blame, hg annotate, kept
+                   beside the index); where a file was not read line by line, those of the file, and the entry says so.
     K  callers     n / (n + half); unit: units that use it; routine: distinct routines that call it.
     S  complexity  n / (n + half), n = cyclomatic complexity (unit: that of its hardest routine).
     T  not tested  routine: 1 - coverage where coverage was imported, else 0 when a test reaches it, else not known: that no
@@ -103,8 +103,10 @@ type
     /// <summary>The factors that are known here; the others hold 0.</summary>
     Known: set of TRepairFactor;
     Priority: Double;
-    /// <summary>The commits of the file, newest first.</summary>
+    /// <summary>The commits of the file, or with OwnChanges of the lines of the routine; newest first.</summary>
     Commits: TArray<TFileCommit>;
+    /// <summary>Routine: True when Commits and C are its own, False when they are those of its file. Unit: False.</summary>
+    OwnChanges: Boolean;
     /// <summary>Of Commits, those not older than one half-life.</summary>
     RecentCommits: Integer;
     /// <summary>Units that use the unit; routines that call the routine.</summary>
@@ -187,7 +189,7 @@ const
 /// <returns>The whole order; the writers cut it.</returns>
 /// <exception cref="ERepairOrder">A setting, the findings or the start of the history cannot be used.</exception>
 /// <exception cref="EMetricsError">The index cannot be read.</exception>
-/// <remarks>Read-only. Without FindingsPath it runs lint-all as a child process, which takes as long as lint-all takes.</remarks>
+/// <remarks>Read-only for the index and the repository; keeps what it read of the history beside the index (RoutineHistoryPath). Without FindingsPath it runs lint-all as a child process, which takes as long as lint-all takes.</remarks>
 function BuildRepairOrder(const pOptions: TRepairOptions): TRepairReport;
 
 /// <summary>A number for people: up to pDigits decimals, no zeros at the end, always a point.</summary>
@@ -202,7 +204,7 @@ uses
   System.JSON, System.Math, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.Encoding, DRagLint.Core.Notices, DRagLint.Query.Metrics, DRagLint.Lint.Autofix, DRagLint.Lint.FixTier,
   DRagLint.CLI.Coverage, DRagLint.Charts.TestShow,
-  DRagLint.Report.FindingsSource,
+  DRagLint.Report.FindingsSource, DRagLint.Report.RoutineHistoryStore, DRagLint.Report.RoutineHistory,
   DRagLint.Report.TestReach; // dl:unit DRagLint.Report.TestReach accepted -- test_walk_depth: the legend prints the depth the walk uses
 
 const
@@ -219,6 +221,7 @@ const
   BUILT_IN: TRepairWeights = (Severity: (10, 3, 1, 0.3); AutomaticFix: 0.5; Factor: (2, 1, 1, 0.5); Half: (10, 10, 20, 1); HalfLifeDays: 90);
   WEIGHT_DIGITS = 3;
   UNKNOWN_TOOL = '';
+  LINE_HISTORY_FILES = 200; { a repair order is asked for the first places; git needs a start per file }
 
 { ---------- small helpers ---------- }
 
@@ -394,7 +397,7 @@ begin
   if rfChange not in Known then
     Result:= Result + '; history not known'
   else
-    Result:= Result + (if pIsUnit then '; ' else '; its file has ') + Counted(Length(Commits), 'commit', 'commits') +
+    Result:= Result + (if pIsUnit then '; ' else if OwnChanges then '; its lines come from ' else '; not read line by line, its file has ') + Counted(Length(Commits), 'commit', 'commits') +
       (if Length(Commits) = 0 then '' else Format(', %d of them in the last %s days of the history', [RecentCommits, PlainNumber(pHalfLifeDays, 0)]));
   if pIsUnit then
     Result:= Result + '; ' + Counted(Callers, 'unit uses it', 'units use it') +
@@ -450,7 +453,8 @@ begin
     Format('F findings: for each rule its weight (%s; x %s when the rule has an automatic fix) x the square root of its number of findings, added up',
       [string.Join(', ', Severities), PlainNumber(Weights.AutomaticFix, WEIGHT_DIGITS)]),
     Format('C change: s / (s + %s), s = the commits of the file, the newest of the history counts 1, half of it per %s days of age. ' +
-      'The history is one of files and lines, not of a routine, so a routine has the C of its file',
+      'For a routine s = the commits its lines come from; a commit whose lines were all changed again is not counted. Where a file was not read ' +
+      'line by line the routine has the C of the file and says so',
       [PlainNumber(Weights.Half[rfChange], WEIGHT_DIGITS), PlainNumber(Weights.HalfLifeDays, WEIGHT_DIGITS)]),
     Format('K callers: n / (n + %s), n = the units that use the unit, or the routines that call the routine', [PlainNumber(Weights.Half[rfCallers], WEIGHT_DIGITS)]),
     Format('S complexity: n / (n + %s), n = the cyclomatic complexity, for a unit that of its hardest routine', [PlainNumber(Weights.Half[rfComplexity], WEIGHT_DIGITS)]),
@@ -467,6 +471,9 @@ type
     FReport: TRepairReport;
     FMetrics: TMetricsReport;
     FHistory: TChangeHistory;
+    FLines: TRoutineHistoryStore;
+    { files.sha256 by path }
+    FShas: TDictionary<string, string>;
     FReach: TTestReach;
     FUnitByPath: TDictionary<string, Integer>;
     FUnitByName: TDictionary<string, Integer>;
@@ -485,6 +492,8 @@ type
     procedure TakeFinding(pRow: TJSONObject);
     procedure LoadFindings;
     procedure LoadHistory;
+    procedure LoadLineHistory;
+    function CommitsOfRoutine(const pRow: TMetricRow; out pCommits: TArray<TFileCommit>): Boolean;
     procedure LoadTests;
     function WeightOf(const pFindings: TArray<TRepairFinding>): Double;
     procedure Rate(var pEntry: TRepairEntry; pNoTest: Double);
@@ -505,6 +514,7 @@ begin
   inherited Create;
   FReport:= Default(TRepairReport);
   FReport.Options:= pOptions;
+  FShas:= TDictionary<string, string>.Create;
   FUnitByPath:= TDictionary<string, Integer>.Create;
   FUnitByName:= TDictionary<string, Integer>.Create;
   FRoutinesOf:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
@@ -519,7 +529,9 @@ begin
   FRoutinesOf.Free;
   FUnitByName.Free;
   FUnitByPath.Free;
+  FShas.Free;
   FReach.Free;
+  FLines.Free;
   FHistory.Free;
   inherited;
 end;
@@ -680,6 +692,71 @@ begin
     Note('history: ' + Problem);
 end;
 
+{ The files with findings in a routine, those with the heaviest findings first: when the limit does not reach for all of them, the
+  routines at the end of the order keep the value of their file. }
+procedure TRepairOrderBuilder.LoadLineHistory;
+begin
+  if FReport.HistoryTools = UNKNOWN_TOOL then
+    Exit;
+  FLines:= TRoutineHistoryStore.Create(FReport.Options.DbPath);
+  for var F in LoadIndexedFiles(FReport.Options.DbPath) do
+    FShas.AddOrSetValue(PathKey(F.Path), F.Sha);
+  var Weights:= TDictionary<string, Double>.Create;
+  try
+    for var Pair in FRoutineFindings do
+    begin
+      var Path:= FMetrics.Routines[Pair.Key].FilePath;
+      var Sum: Double;
+      if not Weights.TryGetValue(Path, Sum) then
+        Sum:= 0;
+      if FHistory.Knows(Path) then
+        Weights.AddOrSetValue(Path, Sum + WeightOf(Pair.Value.ToArray));
+    end;
+    var Order:= Weights.ToArray;
+    TArray.Sort<TPair<string, Double>>(Order, TComparer<TPair<string, Double>>.Construct(
+      function(const pA, pB: TPair<string, Double>): Integer
+      begin
+        Result:= CompareValue(pB.Value, pA.Value);
+        if Result = 0 then
+          Result:= CompareText(pA.Key, pB.Key);
+      end));
+    var Files: TArray<TIndexedFile>;
+    SetLength(Files, Length(Order));
+    for var I:= 0 to High(Order) do
+    begin
+      Files[I].Path:= Order[I].Key;
+      FShas.TryGetValue(PathKey(Order[I].Key), Files[I].Sha);
+    end;
+    var Counts:= FLines.Refresh(Files, LINE_HISTORY_FILES, False);
+    if Counts.Left > 0 then
+      Note(Format('history: %d file(s) with findings were not read line by line, a run reads %d at most; the next run goes on, and routine-history --max-files 0 reads all',
+        [Counts.Left, LINE_HISTORY_FILES]));
+    if Counts.Stale > 0 then
+      Note(Format('history: %d file(s) changed after they were indexed; their routines have the C of the file', [Counts.Stale]));
+    for var Problem in FLines.Problems do
+      Note('history: ' + Problem);
+  finally
+    Weights.Free;
+  end;
+end;
+
+{ The commits the lines of a routine come from, as far as they are counted: not over MECHANICAL_FILES files, no merge, not before --since. }
+function TRepairOrderBuilder.CommitsOfRoutine(const pRow: TMetricRow; out pCommits: TArray<TFileCommit>): Boolean;
+begin
+  pCommits:= nil;
+  var Sha: string;
+  if not Assigned(FLines) or not FHistory.Knows(pRow.FilePath) or not FShas.TryGetValue(PathKey(pRow.FilePath), Sha) then
+    Exit(False);
+  var History:= FLines.HistoryOf(pRow.FilePath, Sha, pRow.Line, pRow.Line + pRow.Lines - 1);
+  Result:= History.Known;
+  for var C in History.Commits do
+  begin
+    var Commit: TFileCommit;
+    if FHistory.Find(C.Id, Commit) then
+      pCommits:= pCommits + [Commit];
+  end;
+end;
+
 procedure TRepairOrderBuilder.LoadTests;
 begin
   SetLength(FNoTest, Length(FMetrics.Routines));
@@ -728,7 +805,8 @@ begin
   if FHistory.Knows(pEntry.FilePath) then
   begin
     Include(pEntry.Known, rfChange);
-    pEntry.Commits:= FHistory.CommitsOf(pEntry.FilePath);
+    if not pEntry.OwnChanges then
+      pEntry.Commits:= FHistory.CommitsOf(pEntry.FilePath);
     var Sum:= 0.0;
     for var C in pEntry.Commits do
     begin
@@ -851,12 +929,14 @@ begin
   LoadUnits;
   LoadFindings;
   LoadHistory;
+  LoadLineHistory;
   LoadTests;
   for var Pair in FUnitFindings do
     FReport.Units:= FReport.Units + [UnitEntry(Pair.Key, Pair.Value.ToArray)];
   for var Pair in FRoutineFindings do
   begin
     var Entry:= NewEntry(FMetrics.Routines[Pair.Key], Pair.Value.ToArray);
+    Entry.OwnChanges:= CommitsOfRoutine(FMetrics.Routines[Pair.Key], Entry.Commits);
     Rate(Entry, FNoTest[Pair.Key]);
     FReport.Routines:= FReport.Routines + [Entry];
   end;

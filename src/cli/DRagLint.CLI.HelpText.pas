@@ -466,7 +466,7 @@ begin
   Writeln('     --strip is also accepted on --qname/--project/document-all (strips just that symbol''s doc region, or every file in scope); mutually exclusive with --stubs');
   Writeln('     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;');
   Writeln('     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)');
-  Writeln('     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent');
+  Writeln('     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; degrades silently without a repository');
   Writeln('     @deprecated is auto-detected from the Pascal ''deprecated'' directive on the decl -- no flag needed');
   Writeln('     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees');
   Writeln('     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --');
@@ -735,7 +735,7 @@ begin
   Writeln('                               Reads only <db>.tests.json (and the index for --not-run). Exit 0 = answered; 1 = --fail-on-failed and a failure; 2 = usage or no import yet; 3 = unknown flag.');
   Writeln('  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]');
   Writeln('                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).');
-  Writeln('                               F = findings by severity, the square root per rule; C = commits of the file, a recent one counts more (git and hg, no merges, no commit over 40 files);');
+  Writeln('                               F = findings by severity, the square root per rule; C = commits of the file, for a routine those its lines come from; a recent one counts more (git and hg, no merges, no commit over 40 files);');
   Writeln('                               K = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.');
   Writeln('                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.');
   Writeln('                               Without --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).');
@@ -773,7 +773,7 @@ begin
   Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
-  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]');
+  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--history [--no-names]]');
   Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides');
   Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
   Writeln('                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\<unit>.html and');
@@ -792,6 +792,8 @@ begin
   Writeln('                               [[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages');
   Writeln('                               of the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.');
   Writeln('                               --check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.');
+  Writeln('                               --history says on each routine when and by whom it was last changed (git blame, hg annotate; kept beside the index, see routine-history);');
+  Writeln('                               --no-names prints letters instead of the names.');
   Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
   Writeln('                               Exit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
   Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
@@ -990,7 +992,6 @@ begin
   Writeln('                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\<area>.html,');
   Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
   Writeln('                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.');
-  Writeln('                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.');
   Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
   Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,');
   Writeln('                               or an index without own units (nothing is written); 3 = unknown flag.');
@@ -1023,6 +1024,15 @@ begin
   Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
   Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
+  Writeln('  drag-lint routine-history    --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]');
+  Writeln('                               who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.');
+  Writeln('                               Read with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,');
+  Writeln('                               and one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.');
+  Writeln('                               Kept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.');
+  Writeln('                               The hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.');
+  Writeln('                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.');
+  Writeln('                               What was read goes to stderr. --json = schema routine-history/1.');
+  Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -1888,7 +1898,7 @@ begin
     Writeln('     --strip is also accepted on --qname/--project/document-all (strips just that symbol''s doc region, or every file in scope); mutually exclusive with --stubs');
     Writeln('     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;');
     Writeln('     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)');
-    Writeln('     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent');
+    Writeln('     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; degrades silently without a repository');
     Writeln('     @deprecated is auto-detected from the Pascal ''deprecated'' directive on the decl -- no flag needed');
     Writeln('     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees');
     Writeln('     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --');
@@ -2385,7 +2395,7 @@ begin
     Writeln('                               unknown --level, --save/--trend with --in, --trend with fewer than two snapshots; 3 = unknown flag.');
     Writeln('  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]');
     Writeln('                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).');
-    Writeln('                               F = findings by severity, the square root per rule; C = commits of the file, a recent one counts more (git and hg, no merges, no commit over 40 files);');
+    Writeln('                               F = findings by severity, the square root per rule; C = commits of the file, for a routine those its lines come from; a recent one counts more (git and hg, no merges, no commit over 40 files);');
     Writeln('                               K = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.');
     Writeln('                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.');
     Writeln('                               Without --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).');
@@ -2446,7 +2456,7 @@ begin
   end;
   if pVerb = 'site' then
   begin
-    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]');
+    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--history [--no-names]]');
     Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides');
     Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
     Writeln('                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\<unit>.html and');
@@ -2465,6 +2475,8 @@ begin
     Writeln('                               [[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages');
     Writeln('                               of the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.');
     Writeln('                               --check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.');
+    Writeln('                               --history says on each routine when and by whom it was last changed (git blame, hg annotate; kept beside the index, see routine-history);');
+    Writeln('                               --no-names prints letters instead of the names.');
     Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
     Writeln('                               Exit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
     Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
@@ -2688,7 +2700,6 @@ begin
     Writeln('                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\<area>.html,');
     Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
     Writeln('                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.');
-    Writeln('                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.');
     Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
     Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,');
     Writeln('                               or an index without own units (nothing is written); 3 = unknown flag.');
@@ -2733,6 +2744,19 @@ begin
     Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
     Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
     Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'routine-history' then
+  begin
+    Writeln('  drag-lint routine-history    --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]');
+    Writeln('                               who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.');
+    Writeln('                               Read with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,');
+    Writeln('                               and one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.');
+    Writeln('                               Kept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.');
+    Writeln('                               The hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.');
+    Writeln('                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.');
+    Writeln('                               What was read goes to stderr. --json = schema routine-history/1.');
+    Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
     Exit;
   end;
   Result := False;

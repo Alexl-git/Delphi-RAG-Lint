@@ -3,6 +3,7 @@ unit DRagLint.CLI.Site;
 { drag-lint 1.60 -- lane SITE (G-77 S3, PLAN-160 item 3; owner default Q160-7 A): the `site` verb.
 
     drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]
+                   [--history [--no-names]]
     drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides
 
   Writes a static API reference site of one project index (DRagLint.Site.Generator): a hub page with the unit /
@@ -53,15 +54,15 @@ const
   CExitUsage = 2;
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
-  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]' +
+  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--history [--no-names]]' +
     sLineBreak + '       drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides';
 
 type
-  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource, sfGuides, sfCheckGuides);
+  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource, sfGuides, sfCheckGuides, sfHistory, sfNoNames);
 
 const
   SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
-    '--output-encoding', '--full', '--source', '--guides', '--check-guides');
+    '--output-encoding', '--full', '--source', '--guides', '--check-guides', '--history', '--no-names');
   SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding, sfGuides];
 
 type
@@ -72,6 +73,8 @@ type
     Full: Boolean;
     Source: Boolean;
     CheckGuides: Boolean;
+    History: Boolean;
+    NoNames: Boolean;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -141,6 +144,8 @@ begin
       sfSource: pArgs.Source:= True;
       sfGuides: pArgs.GuidesDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
       sfCheckGuides: pArgs.CheckGuides:= True;
+      sfHistory: pArgs.History:= True;
+      sfNoNames: pArgs.NoNames:= True;
       sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
     end;
     Inc(I);
@@ -195,6 +200,8 @@ begin
     Exit(Usage('--check-guides needs --guides <dir>'));
   if pArgs.CheckGuides and (pArgs.OutDir <> '') then
     Exit(Usage('--check-guides writes nothing: leave --output out'));
+  if pArgs.NoNames and not pArgs.History then
+    Exit(Usage('--no-names belongs to --history'));
   if not pArgs.CheckGuides and (pArgs.OutDir = '') then
     Exit(Usage('give --output <dir>'));
   Result:= ResolveDb(pArgs);
@@ -213,6 +220,8 @@ begin
   Opts.Full:= pArgs.Full;
   Opts.Source:= pArgs.Source;
   Opts.GuidesDir:= pArgs.GuidesDir;
+  Opts.History:= pArgs.History;
+  Opts.HideNames:= pArgs.NoNames;
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
   except
@@ -232,6 +241,8 @@ begin
         Writeln(ErrOutput, P);
       Writeln(Format('%s: %d guide page(s); %d link(s) without a target', [CVerb, R.GuidePages, Length(R.GuideProblems)]));
     end;
+    for var Note in R.HistoryNotes do
+      Writeln(ErrOutput, CVerb + ': ' + Note);
     if R.TotalPages > R.Pages then
       Writeln(Format('%s: --max-pages %d: %d of %d page(s) written; names without a page are not linked', [CVerb,
         pArgs.MaxPages, R.Pages, R.TotalPages]));

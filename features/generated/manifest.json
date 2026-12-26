@@ -24227,7 +24227,7 @@
             }
           ],
           "helpOrder": 62,
-          "help": ["  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)", "     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block", "     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too", "  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)", "     --strip is also accepted on --qname/--project/document-all (strips just that symbol's doc region, or every file in scope); mutually exclusive with --stubs", "     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;", "     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)", "     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent", "     @deprecated is auto-detected from the Pascal 'deprecated' directive on the decl -- no flag needed", "     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees", "     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --", "       carry the projects that rendered them: Called from: [DataCopy,DataCopyTests]uX.Foo (uX.pas). A run adds/removes only ITS tag (the project's name, recorded in the index;", "       the DB base name for indexes built before 1.18.0); an entry goes when its set empties; untagged legacy entries keep the old rules"]
+          "help": ["  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)", "     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block", "     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too", "  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)", "     --strip is also accepted on --qname/--project/document-all (strips just that symbol's doc region, or every file in scope); mutually exclusive with --stubs", "     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;", "     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)", "     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; degrades silently without a repository", "     @deprecated is auto-detected from the Pascal 'deprecated' directive on the decl -- no flag needed", "     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees", "     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --", "       carry the projects that rendered them: Called from: [DataCopy,DataCopyTests]uX.Foo (uX.pas). A run adds/removes only ITS tag (the project's name, recorded in the index;", "       the DB base name for indexes built before 1.18.0); an entry goes when its set empties; untagged legacy entries keep the old rules"]
         },
         {
           "type": "ide-menu",
@@ -32347,7 +32347,7 @@
         {
           "type": "cli",
           "verb": "explorer",
-          "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]",
+          "usage": "drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--owners] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]",
           "flags": [
             {
               "name": "--db",
@@ -32397,7 +32397,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]", "                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.", "                               Own code only: the units the project file names and those below their folders; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --findings colours the map by the findings of a lint-all --json document, --changes-since by the commits", "                               since a revision or day. Coverage that import-coverage stored beside the index is used without a flag.", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,", "                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder", "                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.", "                               --guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.", "                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.", "                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,", "                               or an index without own units (nothing is written); 3 = unknown flag."]
+          "help": ["  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--owners] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]", "                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.", "                               Own code only: the units the project file names and those below their folders; the header counts the units left out.", "                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).", "                               --findings colours the map by the findings of a lint-all --json document, --changes-since by the commits", "                               since a revision or day, --owners by how many people changed each unit (git or hg; counts, no names). Coverage that import-coverage stored beside the index is used without a flag.", "                               --no-source-links leaves out every full path and source link, for a file that leaves the team.", "                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,", "                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder", "                               must be new, empty or an earlier wiki or site; a re-run writes only changed files.", "                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.", "                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,", "                               or an index without own units (nothing is written); 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -32431,7 +32431,7 @@
       "status": "shipped",
       "since": "2.8.0",
       "summary": "Orders the units and routines with lint findings by findings, change history, callers, complexity and tests, and says why",
-      "intro": "Read this when lint-all gives you hundreds of findings and you want to know where to start. metrics --repair-order puts units and routines in an order from the weight of their findings, how often and how recently the file changed (git or hg), who depends on it, how complex it is and whether tests reach it. The formula stands in the answer, the weights are in the config, and each entry names its findings, its commits and the next command.",
+      "intro": "Read this when lint-all gives you hundreds of findings and you want to know where to start. metrics --repair-order puts units and routines in an order from the weight of their findings, how often and how recently the file or the routine changed (git or hg), who depends on it, how complex it is and whether tests reach it. The formula stands in the answer, the weights are in the config, and each entry names its findings, its commits and the next command.",
       "help": {
         "what": "`drag-lint metrics --repair-order --db <file.sqlite>` orders the units and routines that have lint findings by where a repair pays most: findings weighted by severity, change history from git or hg, callers, complexity and tests. Each entry has one line that says why it stands there and the commands for the next step. It is an order, not a grade, and names no author.",
         "when": "Use it when a project has more findings than you can repair now, before a clean-up week, or to choose the first unit for tests.",
@@ -32486,7 +32486,7 @@
             }
           ],
           "helpOrder": 124,
-          "help": ["  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]", "                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).", "                               F = findings by severity, the square root per rule; C = commits of the file, a recent one counts more (git and hg, no merges, no commit over 40 files);", "                               K = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.", "                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.", "                               Without --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).", "                               No repository or no tests: said so, and ordered without them. Weights: \"repair_order\" in drag-lint-lint.json (--config <file> for another one).", "                               Exit 0 = written; 1 = the output cannot be written; 2 = refused (flags, index, config, findings document, --since); 3 = unknown flag."]
+          "help": ["  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]", "                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).", "                               F = findings by severity, the square root per rule; C = commits of the file, for a routine those its lines come from; a recent one counts more (git and hg, no merges, no commit over 40 files);", "                               K = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.", "                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.", "                               Without --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).", "                               No repository or no tests: said so, and ordered without them. Weights: \"repair_order\" in drag-lint-lint.json (--config <file> for another one).", "                               Exit 0 = written; 1 = the output cannot be written; 2 = refused (flags, index, config, findings document, --since); 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -32663,6 +32663,83 @@
         "build": "2.3.0",
         "surfaceHash": "74c8ef86c970d1d877a476da522669a46437b3db03dc08502f5996eebc28cb81"
       }
+    },
+    {
+      "id": "routine-history",
+      "title": "routine-history",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.9.0",
+      "summary": "Who changed each routine last, and when, from git blame or hg annotate; kept beside the index, so only changed files are read again",
+      "intro": "Read this when you want to ask somebody about a routine, or to see which routines were touched lately. routine-history reads the lines of each routine with git blame or hg annotate and lists the day and person of the last change, how many commits its lines come from and how many people wrote them. The answer is kept in a file beside the index; hover, site --history and the repair order use it.",
+      "help": {
+        "what": "`drag-lint routine-history --db <file.sqlite>` lists the routines of a project by their last change: the day, the person, the number of commits their lines come from, the number of people, and the lines that are not committed. The history is kept beside the index, so a second run reads only the files that changed.",
+        "when": "Use it to find whom to ask about a routine, to see what was touched lately, or before the hover card, the API site and the repair order are to show and use the history.",
+        "example": "```text\ndrag-lint routine-history --db App.sqlite --name Orders. --top 1\nOrders.TOrderList.Add  2026-06-30 by Ada North; 3 changes by 2 people in its lines\n    C:\\App\\Orders.pas:112\n```\n\nshows the newest change among the routines of the unit Orders. The names are invented.",
+        "flags": "`--in <path prefix>` and `--name <part>` narrow the list; `--top <n>` sets its length (default 50, 0 = all); `--max-files <n>` sets how many files one run reads; `--no-names` prints letters instead of names, for an answer you pass on; `--json` prints the same data for scripts."
+      },
+      "wikiPage": "routine-history",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "routine-history",
+          "usage": "drag-lint routine-history --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<file.sqlite>",
+              "summary": "the index of the project; the history is kept in a file beside it."
+            },
+            {
+              "name": "--in",
+              "arg": "<path prefix>",
+              "summary": "only routines whose file path starts with this."
+            },
+            {
+              "name": "--name",
+              "arg": "<part>",
+              "summary": "only routines whose qualified name contains this text; case does not matter."
+            },
+            {
+              "name": "--top",
+              "arg": "<n>",
+              "summary": "how many routines are listed, the newest change first; default 50, 0 = all."
+            },
+            {
+              "name": "--max-files",
+              "arg": "<n>",
+              "summary": "how many files one run reads with git or hg; the next run goes on; default 500, 0 = all."
+            },
+            {
+              "name": "--no-names",
+              "summary": "letters (A1, A2, ...) instead of the names of people, for an answer that leaves the team."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON (schema routine-history/1) on stdout."
+            }
+          ],
+          "helpOrder": 146,
+          "help": ["  drag-lint routine-history    --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]", "                               who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.", "                               Read with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,", "                               and one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.", "                               Kept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.", "                               The hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.", "                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.", "                               What was read goes to stderr. --json = schema routine-history/1.", "                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Who changed this routine last, and when?",
+          "command": "drag-lint routine-history --db <project.sqlite> --name <TClass.Method>"
+        },
+        {
+          "ask": "Which routines were changed most recently?",
+          "command": "drag-lint routine-history --db <project.sqlite> --top 20"
+        },
+        {
+          "ask": "How do I list the last changes without the names of people?",
+          "command": "drag-lint routine-history --db <project.sqlite> --no-names"
+        }
+      ],
+      "access": "cli-only"
     },
     {
       "id": "sbom",
@@ -33207,14 +33284,14 @@
         "what": "`drag-lint site --db <project.sqlite> --output <dir>` writes an offline API reference site as plain HTML files from the index, no server needed: a hub (`index.html`) with every unit and its classes, and a page per unit and per class or interface with its DocInsight text, members and charts. Each routine lists its callers, impact, DFM event and tables; a form lists its DFM wiring. Every page has a search field for names, initials and the words of the documentation; it works from disk. With `--guides <dir>` the Markdown guides of the project become pages of the site, linked both ways with the reference. Rerunning updates only what changed.",
         "when": "Use it when you want browsable documentation of a Delphi project to share on a file share or a web server, or to read offline.",
         "example": "```text\ndrag-lint site --db src\\cli\\_D-RAG\\drag-lint.sqlite --output docs-site --max-pages 20\nsite: 20 page(s) (9 unit, 11 class / interface), 31 chart(s) written to docs-site\nsite: --max-pages 20: 20 of 1922 page(s) written; names without a page are not linked\n```\n\nwrites `docs-site\\index.html` and the unit and type pages; open `index.html` in a browser. Leave `--max-pages` out for every page (1922 for this project).",
-        "flags": "`--db <project.sqlite>` or `--project <x.dproj>` names the index; `--output <dir>` is required; `--max-pages N` caps the number of pages; `--full` rewrites every page instead of only the changed ones; `--source` adds a page with the highlighted source text of each unit (the site then holds your complete source: publish it only when that text may be public); `--guides <dir>` adds the Markdown guides below that folder; `--check-guides` (with `--guides`, without `--output`) writes nothing and lists the links of the guides that lead nowhere, exit 1 when there is one."
+        "flags": "`--db <project.sqlite>` or `--project <x.dproj>` names the index; `--output <dir>` is required; `--max-pages N` caps the number of pages; `--full` rewrites every page instead of only the changed ones; `--source` adds a page with the highlighted source text of each unit (the site then holds your complete source: publish it only when that text may be public); `--guides <dir>` adds the Markdown guides below that folder; `--check-guides` (with `--guides`, without `--output`) writes nothing and lists the links of the guides that lead nowhere, exit 1 when there is one; `--history` says on each routine when and by whom it was last changed (git or hg), and `--no-names` prints letters instead of the names."
       },
       "wikiPage": "site",
       "surfaces": [
         {
           "type": "cli",
           "verb": "site",
-          "usage": "drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] | --guides <dir> --check-guides)",
+          "usage": "drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--history [--no-names]] | --guides <dir> --check-guides)",
           "flags": [
             {
               "name": "--db",
@@ -33252,10 +33329,18 @@
             {
               "name": "--check-guides",
               "summary": "write nothing: list every link of the guides that leads nowhere as file(line), exit 1 when there is one."
+            },
+            {
+              "name": "--history",
+              "summary": "say on each routine when and by whom it was last changed, from git blame or hg annotate (routine-history)."
+            },
+            {
+              "name": "--no-names",
+              "summary": "with --history: letters instead of the names of people, for a site that leaves the team."
             }
           ],
           "helpOrder": 127,
-          "help": ["  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]", "  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides", "                               Static API reference site of one project index (offline HTML files, no server):", "                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and", "                               types\\<class>.html = one page per unit and per class / interface with its DocInsight text", "                               (summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:", "                               uses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to", "                               its page, the centre opens the declaration via draglint://). Per routine / property: callers", "                               (= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;", "                               per form: its .dfm event wiring (= wiring). Same index -> byte-identical files.", "                               --output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental", "                               (changed files only, unchanged charts reused, gone pages removed; --full lays out every chart", "                               again). --max-pages N caps the pages (unit order); a cut name is not linked.", "                               --source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their", "                               entries; a unit whose file changed after it was indexed is left out and counted.", "                               --guides adds guides\\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,", "                               [[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages", "                               of the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.", "                               --check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.", "                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.", "                               Exit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,", "                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag."]
+          "help": ["  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--history [--no-names]]", "  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides", "                               Static API reference site of one project index (offline HTML files, no server):", "                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and", "                               types\\<class>.html = one page per unit and per class / interface with its DocInsight text", "                               (summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:", "                               uses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to", "                               its page, the centre opens the declaration via draglint://). Per routine / property: callers", "                               (= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;", "                               per form: its .dfm event wiring (= wiring). Same index -> byte-identical files.", "                               --output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental", "                               (changed files only, unchanged charts reused, gone pages removed; --full lays out every chart", "                               again). --max-pages N caps the pages (unit order); a cut name is not linked.", "                               --source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their", "                               entries; a unit whose file changed after it was indexed is left out and counted.", "                               --guides adds guides\\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,", "                               [[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages", "                               of the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.", "                               --check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.", "                               --history says on each routine when and by whom it was last changed (git blame, hg annotate; kept beside the index, see routine-history);", "                               --no-names prints letters instead of the names.", "                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.", "                               Exit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,", "                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag."]
         }
       ],
       "audience": "both",

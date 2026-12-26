@@ -32,6 +32,7 @@ uses
   , DRagLint.Doc     .Regions   { v(ADP2 T9): TDocRegions.FormatPhase2FactLines -- the shared formatter }
   , DRagLint.Index   .Manifest  { v(ADP2 T9): LoadDocComplexityMin -- same threshold `document` uses }
   , DRagLint.Query   .Callers   { v(hover bundle): the shared caller queries the CLI also renders from }
+  , DRagLint.Report  .RoutineHistory { 2.9 HISTORY29: the 'Last changed:' line of the hover }
   , DRagLint.Query   .HoverModel{ v(hover bundle): the shared model assembly `hover --format json` uses }
   , DRagLint.Query   .UsageScope{ 1.52 FUSCOPE: the Find Usages scope references honour }
   , DRagLint.LSP     .Context   { S0: ILspServerContext + the feature registry }
@@ -5814,6 +5815,7 @@ begin
       HovFactLines:= HovFactLines + HovExc;
       LapHoverTiming(HT, 'exceptions');
       HovFactLines:= HovFactLines + HoverSetByLines(HitStore, Sel); { v152 BK-VSHOVER (B51): the writer list, as in the bundle }
+      HovFactLines:= HovFactLines + HoverHistoryLines(HitStore, Sel); { 2.9 HISTORY29: as in the bundle }
       LapHoverTiming(HT, 'set-by');
       if HovNotes.Diverges then
       begin
@@ -5965,6 +5967,7 @@ begin
           NdLines:= NdLines + NdExc;
           LapHoverTiming(HT, 'exceptions');
           NdLines:= NdLines + HoverSetByLines(HitStore, Filtered[0]); { v152 BK-VSHOVER (B51): the writer list, as in the bundle }
+          NdLines:= NdLines + HoverHistoryLines(HitStore, Filtered[0]);
           LapHoverTiming(HT, 'set-by');
           { v152 ASYNC: kept for hoverBundle's model (built once per popup). }
           AOut.FactsReady    := True          ;
@@ -6992,6 +6995,7 @@ begin
       Asm_.FactLines:= TDocRegions.FormatUsedInLines(Comp.Facts) +
         TDocRegions.FormatPhase2FactLines(Comp.Facts, LoadDocComplexityMin) + Asm_.ImplLines;
       AttachHoverSetBy(Comp.Store, Comp.Sel, Asm_); { 1.52 HBHOVER: reused facts still carry set-by }
+      Asm_.FactLines:= Asm_.FactLines + HoverHistoryLines(Comp.Store, Comp.Sel);
       Asm_.Model.EffectFree   := Comp.Facts.EffectFree   ;
       Asm_.Model.EffectSummary:= Comp.Facts.EffectSummary;
       Asm_.Model.EffectWitness:= Comp.Facts.EffectWitness;

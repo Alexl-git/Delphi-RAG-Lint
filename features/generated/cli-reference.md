@@ -979,7 +979,7 @@ Described in:
 Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source.
 
 ```text
-drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]
+drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--owners] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2984,6 +2984,26 @@ Described in:
 * [Reverse Call Tree (who calls this, N-deep)](../../docs/wiki/Reverse-Call-Tree-who-calls-this-N-deep.md)
 * [Show in Call Graph](../../docs/wiki/Show-in-Call-Graph.md)
 
+### routine-history
+
+Who changed each routine last, and when, from git blame or hg annotate; kept beside the index, so only changed files are read again.
+
+```text
+drag-lint routine-history --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<file.sqlite>` | the index of the project; the history is kept in a file beside it. |  |
+| `--in` | `<path prefix>` | only routines whose file path starts with this. |  |
+| `--name` | `<part>` | only routines whose qualified name contains this text; case does not matter. |  |
+| `--top` | `<n>` | how many routines are listed, the newest change first; default 50, 0 = all. |  |
+| `--max-files` | `<n>` | how many files one run reads with git or hg; the next run goes on; default 500, 0 = all. |  |
+| `--no-names` |  | letters (A1, A2, ...) instead of the names of people, for an answer that leaves the team. |  |
+| `--json` |  | print the result as JSON (schema routine-history/1) on stdout. |  |
+
+Described in [routine-history](../../docs/wiki/routine-history.md).
+
 ### rules
 
 every --fix row carries fix_tier certain / possible / suggestion; a batch --apply writes certain only; --diff and --preview-json print the plan.
@@ -3150,7 +3170,7 @@ Described in [shared-unit](../../docs/wiki/shared-unit.md).
 Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental.
 
 ```text
-drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] | --guides <dir> --check-guides)
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--history [--no-names]] | --guides <dir> --check-guides)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3163,6 +3183,8 @@ drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--
 | `--source` |  | also write a page with the highlighted source text of each unit. |  |
 | `--guides` | `<dir>` | also make a page of every Markdown file below this folder, linked both ways with the reference. |  |
 | `--check-guides` |  | write nothing: list every link of the guides that leads nowhere as file(line), exit 1 when there is one. |  |
+| `--history` |  | say on each routine when and by whom it was last changed, from git blame or hg annotate (routine-history). |  |
+| `--no-names` |  | with --history: letters instead of the names of people, for a site that leaves the team. |  |
 
 Described in [site](../../docs/wiki/site.md).
 

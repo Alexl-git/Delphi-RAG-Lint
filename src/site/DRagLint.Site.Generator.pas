@@ -74,6 +74,10 @@ type
     Source: Boolean;
     /// <summary>The folder with the Markdown guides of the project, full path; '' = none.</summary>
     GuidesDir: string;
+    /// <summary>True: each routine with a body says when and by whom it was last changed.</summary>
+    History: Boolean;
+    /// <summary>With History: letters for the people.</summary>
+    HideNames: Boolean;
   end;
 
   /// <summary>What a run wrote.</summary>
@@ -86,6 +90,8 @@ type
   TSiteResult = record
     /// <summary>Pages written (unit pages + type pages).</summary>
     Pages: Integer;
+    /// <summary>With History: what was read of it and what could not be.</summary>
+    HistoryNotes: TArray<string>;
     /// <summary>Source pages; not part of Pages, but counted in Written and Unchanged.</summary>
     SourcePages: Integer;
     /// <summary>Unit pages written.</summary>
@@ -145,7 +151,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   Winapi.Windows, System.Classes, System.IOUtils, System.RegularExpressions, System.Generics.Collections, System.Hash,
-  DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.SourcePages, DRagLint.Site.Chart, DRagLint.Site.Search, DRagLint.Site.SearchScript, DRagLint.Site.Guides;  // dl:ok uses-global-census@d343 -- REVIEWED 2026-12-25: the generator takes consts of the model, the viewer, the source pages and the search; the units own them
+  DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.SourcePages, DRagLint.Site.Chart, DRagLint.Site.Search, DRagLint.Site.SearchScript, DRagLint.Site.Guides, DRagLint.Site.History;  // dl:ok uses-global-census@d343 -- REVIEWED 2026-12-25: the generator takes consts of the model, the viewer, the source pages and the search; the units own them
 
 const
   LF = #10;
@@ -312,6 +318,8 @@ type
     FHadGuides: Boolean;
     { nil without guides }
     FGuides: TSiteGuides;
+    { nil without --history }
+    FHistory: TSiteHistory;
     procedure AddGuides;
     function SourceLink(const pPath: string; pLine: Integer): string;
     function SourcePageHtml(pPage: TSitePage): string;
@@ -357,6 +365,7 @@ end;
 
 destructor TSiteRun.Destroy;
 begin
+  FHistory.Free;
   FGuides.Free;
   FSource.Free;
   FModel.Free;
@@ -751,7 +760,8 @@ begin
     ' <a class="src" href="' + OpenHref(pPage.FileName, pM.Line) + '">:' + IntToStr(pM.Line) + '</a>' +
     SourceLink(pPage.FileName, pM.Line) + '</h3>' + LF +
     '<pre class="decl">' + HtmlEscape(MemberDeclaration(pM)) + '</pre>' + LF +
-    RenderDocBlock(pM.Doc, Resolve, UP) + ExamplesHtml(pM) + FactsHtml(pM) + '</section>' + LF;
+    RenderDocBlock(pM.Doc, Resolve, UP) + ExamplesHtml(pM) + FactsHtml(pM) +
+    (if Assigned(FHistory) then FHistory.HtmlOf(pM.Id) else '') + '</section>' + LF;
 end;
 
 { one "label: item, item" line; '' when there is no item }
@@ -1035,6 +1045,8 @@ begin
     FWikiPages:= FOpts.Wiki.Pages;
   end;
   AddGuides;
+  if FOpts.History then
+    FHistory:= TSiteHistory.Create(FOpts.DbPath, FOpts.HideNames);
   if FOpts.Source then
     FSource:= TSiteSourcePages.Create(FOpts.DbPath, FModel);
   { before the first page: a run that stops half way leaves a folder the next run knows as its own }
@@ -1042,6 +1054,8 @@ begin
     WriteText(FileOf(SITE_MARKER), MarkerText);  // dl:ok function-result-ignored@8cac -- REVIEWED 2026-12-25: the marker is not counted as a page
   LayOutCharts;
   Result:= Default(TSiteResult);
+  if Assigned(FHistory) then
+    Result.HistoryNotes:= FHistory.Notes;
   Result.TotalPages:= FModel.TotalPages;
   Result.LaidOut:= FLaidOut;
   Result.Reused:= FReused;
