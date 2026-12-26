@@ -44,7 +44,7 @@ type
 
   /// <summary>The text of one unit and its event regions.</summary>
   /// <remarks>Works on the text only; not thread-safe.</remarks>
-  TFevUnit = class  // dl:ok high-response@b036 -- FEV29-B: all operations on the event regions of one unit stand together; most calls are string functions
+  TFevUnit = class
   strict private
     FText: string;
     FEol: string;

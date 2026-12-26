@@ -711,7 +711,7 @@ begin
   Opt.StreamForm:= string.Join(',', CommandLineValues('--stream-form'));
   Opt.BaseUnits:= string.Join(',', CommandLineValues('--base-units'));
   { 2.9 FEV29-B: stored field events in the generated units }
-  if CommandLineFlag('--field-events') and (not ParseFieldEvents(CommandLineValue('--field-events', ''), Opt.FieldEvents) or (Opt.FieldEvents = feLeave)) then
+  if CommandLineFlag('--field-events') and (not ParseFieldEvents(string.Join(',', CommandLineValues('--field-events')), Opt.FieldEvents) or (Opt.FieldEvents = feLeave)) then
   begin
     Writeln(ErrOutput, 'repo ', pSub, ': --field-events takes on or off');
     Exit(EXIT_FAIL);
