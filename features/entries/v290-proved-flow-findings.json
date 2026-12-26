@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint-all` reports a variable that is read before anything can have set it (used-before-assignment) and an object that is made and lost (object-leak) when the source proves it. Both rules are on. What is only possible goes to maybe-used-before-assignment and maybe-object-leak, which are off.",
     "when": "Use the two default rules as they are: a finding is a bug to fix. Enable the two maybe- rules when you hunt a crash or a growing process and are ready to read findings that turn out to be fine.",
-    "example": "```text\ndrag-lint lint tests\\lint\\maybe-used-before-assignment.pas --rule used-before-assignment,maybe-used-before-assignment\nmaybe-used-before-assignment.pas:8:3  [warning] maybe-used-before-assignment: Local \"value\" may be used before it is assigned.\nmaybe-used-before-assignment.pas:19:3  [error] used-before-assignment: Local \"value\" is used before it is assigned.\n```\n\nRun on a rule fixture of the repo; the paths are cut. object-leak needs --db: the proof reads the source of the class.",
+    "example": "```text\ndrag-lint lint tests\\lint\\maybe-used-before-assignment.pas --rule used-before-assignment,maybe-used-before-assignment\n<fixture>.pas:8:3  [warning] maybe-used-before-assignment: Local \"value\" may be used before it is assigned.\n<fixture>.pas:19:3  [error] used-before-assignment: Local \"value\" is used before it is assigned.\n```\n\nRun on a rule fixture of the repo; the paths are cut. object-leak needs --db: the proof reads the source of the class.",
     "flags": "--enable `<id>`[,`<id>`...] adds an OFF rule to the default set; --rule `<id>`[,`<id>`...] runs only the named rules; --db names the project index, which object-leak needs; --json gives machine-readable findings."
   },
   "wikiPage": "proved-flow-findings",
@@ -38,7 +38,7 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "by": "ENGINE",
     "build": "2.8.0",
     "surfaceHash": "7cdee79d0b8612ed4dfb4eb80ce816d937640df5bafb053749d0f7caa52873f3"

@@ -5,7 +5,7 @@ units: System.SysUtils, System.Classes
 
 # maybe-object-leak
 
-An empty file gives nil, and then nobody has the list any more: it stays in memory. With a file that has lines the caller gets the list and frees it, which makes the leak hard to find.
+An empty file gives nil, and then nobody has the list any more: it stays in memory. With a file that has lines the caller gets the list and frees it, which makes the leak hard to find. The right version always hands over the list, an empty one as well.
 
 ## Wrong
 
@@ -23,8 +23,6 @@ end;
 ```
 
 ## Right
-
-The caller always gets the list, an empty one as well.
 
 ```pascal
 function ReadLog(const AFileName: string): TStringList;
