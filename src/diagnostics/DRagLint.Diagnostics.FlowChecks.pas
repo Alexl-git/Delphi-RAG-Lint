@@ -7624,7 +7624,11 @@ var
     TickAt := TStopwatch.GetTimeStamp;
     TickEx := 0;
     Scans := nil;
-    if NoRetFacts = nil then NoRetFacts := TNoReturnFacts.Create(AStore, ALibStore, AFileId, AFile, PF.Src);
+    if NoRetFacts = nil then
+    begin
+      NoRetFacts := TNoReturnFacts.Create(AStore, ALibStore, AFileId, AFile, PF.Src);
+      NoRetFacts.ByBody := True;
+    end;
     Cfg := TCfgBuilder.Build(AProc, PF.Src, True, NoRetFacts.Oracle(), ACaseElseExhaustive);
     FlowTick(0, TickAt, TickEx);
     Vars := TRoutineVarTable.Build(AProc, PF.Src, True);
