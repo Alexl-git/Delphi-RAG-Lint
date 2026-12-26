@@ -519,7 +519,7 @@ procedure DropCheckUnitWorkDir;
 /// <param name="AProject">The project file.</param>
 /// <param name="APlatform">The platform, or ''.</param>
 /// <param name="AShadow">A folder whose copy of the unit is compiled instead, or ''.</param>
-/// <param name="ADefines">Conditional defines separated by ';', or '' for those of the compiler alone.</param>
+/// <param name="ADefines">Conditional defines separated by ';', or '' for those of the active build of AProject.</param>
 /// <returns>The compiler's findings and exit code.</returns>
 function CompileUnitInContext(const AUnitPath, AProject, APlatform, AShadow: string; const ADefines: string = ''): TCompileCheckResult;
 
@@ -1987,6 +1987,8 @@ begin
     Keep.Free;
   end;
   Namespaces:= ReadDccNamespaces(ProjFull);
+  { without them a unit is judged in a build that does not exist: the conditional code of the project was off until 2.9 }
+  var Defines: string:= if (ADefines = '') and (ProjFull <> '') then string.Join(';', ResolveActiveBuild(ProjFull, PlatDir, '', True).Profile.Defines) else ADefines;
 
   TmpRoot:= CheckUnitWorkDir;
   CfgDir:= TPath.Combine(TmpRoot, 'cfg');
@@ -2000,7 +2002,7 @@ begin
   var SearchPath: string:= UPath;
   SearchPath:= if SearchPath = '' then DcuDir else SearchPath + ';' + DcuDir;
   TFile.WriteAllText(TPath.Combine(CfgDir, DccExe + '.cfg'), Format('-U"%s"'#13#10'-I"%s"'#13#10'-NS%s'#13#10'-NU"%s"'#13#10'-Q'#13#10, [SearchPath, IncPath, Namespaces, DcuDir]) +
-    (if ADefines = '' then '' else '-D' + ADefines + #13#10));
+    (if Defines = '' then '' else '-D' + Defines + #13#10));
 
   RsVars:= TStudioEnv.RsvarsBat;
   Cmd:= Format('cmd.exe /c "call "%s" && cd /d "%s" && %s "%s" 2>&1"', [RsVars, CfgDir, DccExe, CompileTarget]);

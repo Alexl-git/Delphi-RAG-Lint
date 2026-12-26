@@ -10,7 +10,7 @@ unit DRagLint.Preprocess.Profile;
 // cli.js:38-43) extended per platform. All symbols are lowercased.
 //
 // ProfileFromDproj parses the .dproj MSBuild XML through DprojEffectiveDefines:
-// the DCC_Define of the Base PropertyGroup, the Base_<Platform> group, then each
+// the groups without a Condition, the DCC_Define of the Base PropertyGroup, the Base_<Platform> group, then each
 // config of the selected config's chain (the NAME mapped to its Cfg_N key by the
 // .dproj's own '$(Config)'=='Name' selector groups, CfgParent walked root
 // first) followed by its Cfg_N_<Platform> group -- applied IN ORDER: a value
@@ -169,7 +169,7 @@ type
     /// <summary>Lane INC2: the text after '=' of a valued define (DEBUG2=3 -> '3');
     /// '' for a plain symbol. The last group that sets the symbol wins.</summary>
     Value: string;
-    /// <summary>The group alias that added it to the current set: 'Base',
+    /// <summary>The group alias that added it to the current set: 'Project' (no Condition), 'Base',
     /// 'Base_Win32', 'Cfg_1', 'Cfg_3_Win64', ...</summary>
     Group: string;
     /// <summary>Every group alias that sets it since the last replacing group,
@@ -182,7 +182,7 @@ type
 /// every config of the chain from the root ancestor down to AConfig, each
 /// followed by its _&lt;P&gt; group. A DCC_Define that contains the
 /// $(DCC_Define) recursion token APPENDS; one without it REPLACES the set
-/// inherited so far. Platform built-ins are NOT included.</summary>
+/// inherited so far. A group without a Condition counts for every configuration, in the order of the file. Platform built-ins are NOT included.</summary>
 /// <param name="AContent">The .dproj text.</param>
 /// <param name="APlatform">The platform group suffix, used verbatim ('Win32',
 /// 'Win64').</param>
@@ -380,6 +380,9 @@ const
   // The group alias of the root config, and the config name that selects only
   // the Base groups.
   BASE_KEY = 'Base';
+  // The label of a PropertyGroup without a Condition.
+  PROJECT_KEY = 'Project';
+  DEFINE_PATTERN = '<DCC_Define>(.*?)</DCC_Define>';
   // The config an empty config name means (the indexer passes '').
   DEFAULT_CONFIG = 'Release';
   // Longest CfgParent chain followed (a cycle guard).
@@ -673,68 +676,96 @@ begin
     Result := Result + [Key, Key + '_' + APlatform];
 end;
 
+// The DCC_Define values of the groups WITHOUT a Condition, in the order of the file: AFirst are those in front of the
+// first configuration group with a DCC_Define, ALast the ones behind it (MSBuild reads the file from the top).
+procedure ReadUnconditionalDefines(const AContent: string; out AFirst, ALast: TArray<string>);
+begin
+  AFirst := nil;
+  ALast  := nil;
+  var InConfigs := False;
+  for var M: TMatch in TRegEx.Matches(AContent, GROUP_PATTERN, [roIgnoreCase, roSingleLine]) do
+  begin
+    var Def: TMatch := TRegEx.Match(M.Groups[2].Value, DEFINE_PATTERN, [roIgnoreCase, roSingleLine]);
+    if not Def.Success then Continue;
+    if ContainsText(M.Groups[1].Value, 'Condition') then
+      InConfigs := InConfigs or ContainsText(M.Groups[1].Value, '$(' + BASE_KEY) or ContainsText(M.Groups[1].Value, '$(Cfg_')
+    else if InConfigs then
+      ALast := ALast + [Def.Groups[1].Value]
+    else
+      AFirst := AFirst + [Def.Groups[1].Value];
+  end;
+end;
+
 function DprojEffectiveDefines(const AContent, APlatform, AConfig: string): TArray<TDprojDefine>;
 var
-  Aliases: TArray<string>;
   Alias  : string;
   Value  : string;
-  Part   : string;
-  Sym    : string;
-  Val    : string;
-  Def    : TDprojDefine;
+  First  : TArray<string>;
+  Last   : TArray<string>;
   Order  : TList<TDprojDefine>;
   Seen   : TDictionary<string, Integer>;
-  Idx    : Integer;
+
+  // one DCC_Define value on top of the set so far
+  procedure Apply(const AGroup, AValue: string);
+  var
+    Part: string;
+    Sym : string;
+    Val : string;
+    Def : TDprojDefine;
+    Idx : Integer;
+  begin
+    // No recursion token: this group's value IS the set from here on.
+    if not ContainsText(AValue, RECURSION_TOKEN) then
+    begin
+      Order.Clear;
+      Seen.Clear;
+    end;
+    for Part in AValue.Split([';']) do
+    begin
+      Sym := Trim(Part);
+      // Drop blanks and MSBuild property references, the recursion token
+      // included -- a macro cannot be expanded here.
+      if (Sym = '') or StartsStr('$(', Sym) then Continue;
+      // Lane INC2: 'DEBUG2=3' defines DEBUG2 and carries the value 3.
+      SplitDefineToken(Trim(Part), Sym, Val);
+      if Sym = '' then Continue;
+      if Seen.TryGetValue(LowerCase(Sym), Idx) then
+      begin
+        Def := Order[Idx];
+        if IndexText(AGroup, Def.Groups) < 0 then Def.Groups := Def.Groups + [AGroup];
+        if Val <> '' then Def.Value := Val;
+        Order[Idx] := Def;
+        Continue;
+      end;
+      Seen.Add(LowerCase(Sym), Order.Count);
+      Def.Name   := Sym;
+      Def.Value  := Val;
+      Def.Group  := AGroup;
+      Def.Groups := [AGroup];
+      Order.Add(Def);
+    end;
+  end;
+
 begin
   // MSBuild applies, in order: Base, Base_<P>, then each config of the chain
   // from the root ancestor down, each followed by its own _<P> group. The two
   // platform groups were missed until 2026-09-23 (Micronite2027's EUREKALOG);
-  // REPLACE semantics and the name -> Cfg_N mapping until 2026-10-25 (X5).
-  Aliases := DprojGroupChain(AContent, APlatform, AConfig);
+  // REPLACE semantics and the name -> Cfg_N mapping until 2026-10-25 (X5);
+  // the groups without a Condition until 2.9.
+  ReadUnconditionalDefines(AContent, First, Last);
   Order := TList<TDprojDefine>.Create;
   Seen  := TDictionary<string, Integer>.Create;
   try
-    for Alias in Aliases do
-    begin
-      if not TryDccDefineInGroup(AContent, '$(' + Alias + ')', Value) then Continue;
-      // No recursion token: this group's value IS the set from here on.
-      if not ContainsText(Value, RECURSION_TOKEN) then
-      begin
-        Order.Clear;
-        Seen.Clear;
-      end;
-      for Part in Value.Split([';']) do
-      begin
-        Sym := Trim(Part);
-        // Drop blanks and MSBuild property references, the recursion token
-        // included -- a macro cannot be expanded here.
-        if (Sym = '') or StartsStr('$(', Sym) then Continue;
-        // Lane INC2: 'DEBUG2=3' defines DEBUG2 and carries the value 3.
-        SplitDefineToken(Trim(Part), Sym, Val);
-        if Sym = '' then Continue;
-        if Seen.TryGetValue(LowerCase(Sym), Idx) then
-        begin
-          Def := Order[Idx];
-          if IndexText(Alias, Def.Groups) < 0 then Def.Groups := Def.Groups + [Alias];
-          if Val <> '' then Def.Value := Val;
-          Order[Idx] := Def;
-          Continue;
-        end;
-        Seen.Add(LowerCase(Sym), Order.Count);
-        Def.Name   := Sym;
-        Def.Value  := Val;
-        Def.Group  := Alias;
-        Def.Groups := [Alias];
-        Order.Add(Def);
-      end;
-    end;
+    for Value in First do Apply(PROJECT_KEY, Value);
+    for Alias in DprojGroupChain(AContent, APlatform, AConfig) do
+      if TryDccDefineInGroup(AContent, '$(' + Alias + ')', Value) then Apply(Alias, Value);
+    for Value in Last do Apply(PROJECT_KEY, Value);
     Result := Order.ToArray;
   finally
     Seen.Free;
     Order.Free;
   end;
 end;
-
 function DprojConfigNames(const AContent: string): TArray<string>;
 var
   KeyOfName  : TDictionary<string, string>;

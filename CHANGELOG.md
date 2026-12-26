@@ -100,6 +100,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `uses-report --json` without `--output` prints the rows. `ask --out-root` takes a relative folder.
 - Options page: a settings file that another program holds is reported when the presets are read or deleted.
 - Converter: the texts say what an older engine cannot do.
+- A `DCC_Define` in a property group without a condition counts for the index and for lint, in the order of the file. It was ignored.
+- `check-unit`, `ghost-check`, `uses-fix`, `uses-audit` and the lint tree compile a unit with the defines of the project. They compiled it without them.
 
 ### Repository
 - A test run that selects no test fails and says why.
