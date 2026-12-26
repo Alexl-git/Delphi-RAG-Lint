@@ -170,6 +170,7 @@ uses
   System.UITypes,
   Vcl.Controls,
   Vcl.Graphics,
+  DRagLint.Core.Encoding,
   DragLint.Plugin.CmdQuote,
   DragLint.Plugin.FormDeps,
   DragLint.Plugin.GraphPages,
@@ -335,7 +336,7 @@ var
 begin
   Result:= Assigned(FHost.ShowForm) and FRequests.ContainsKey(pPage.ToLower) and MatchText(ExtractFileExt(pFile), ['.dfm', '.fmx'])
     and IsOpenableSourcePath(pFile, Reason) and FileExists(pFile);
-  if Result then Result:= FHost.ShowForm(pFile, ComponentAtLine(TFile.ReadAllLines(pFile), pLine));
+  if Result then Result:= FHost.ShowForm(pFile, ComponentAtLine(TSourceFile.ReadUserLines(pFile), pLine));
 end;
 
 procedure TFontPages.DrawPlaces(const pRequest: TFontPageRequest; pMode: TChartTabMode);
