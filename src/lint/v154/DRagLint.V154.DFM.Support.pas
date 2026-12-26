@@ -69,6 +69,11 @@ function ClassLeaf(const AClass: string): string;
 /// </remarks>
 function IsAcceleratorClass(const AClass: string): Boolean;
 
+/// <summary>True for a class whose Active = True can be stored data: a table in memory, a client dataset, a buffered dataset.</summary>
+/// <param name="AClass">Class name of a form-file object.</param>
+/// <returns>True by the name of the class; the ancestors are not asked.</returns>
+function IsStoredDataClass(const AClass: string): Boolean;
+
 /// <summary>True when the class is a database access component that belongs on a data module (connection, query, table, stored procedure, command, update object, transaction).</summary>
 /// <param name="AClass">Class name.</param>
 /// <returns>False for data sources, in-memory tables and data-aware controls.</returns>
@@ -320,7 +325,6 @@ begin
     if ContainsText(C, Part) then Exit(True);
 end;
 
-{ True for classes whose Active = True can be legitimate stored data: in-memory table, client dataset, buffered dataset. }
 function IsStoredDataClass(const AClass: string): Boolean;
 begin
   var C: string:= ClassLeaf(AClass);

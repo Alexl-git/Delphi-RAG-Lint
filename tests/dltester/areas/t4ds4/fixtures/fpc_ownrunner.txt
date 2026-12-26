@@ -355,3 +355,6 @@ own-form-uses-data-layer	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.p
 own-routine-without-caller	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas
 own-sql-names-table	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas
 own-class-member-count	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas
+function-result-never-used	tests\dltester\areas\v290newrule29a\DLT.V290newrule29a.Rules.pas
+parameter-always-same-value	tests\dltester\areas\v290newrule29a\DLT.V290newrule29a.Rules.pas
+dataset-active-in-form	tests\dltester\areas\v290newrule29a\DLT.V290newrule29a.Rules.pas

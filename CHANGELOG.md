@@ -52,6 +52,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - An OnCalcFields handler that cannot be split into its fields is kept and written whole.
 - `explain` with the id of a run notice (`rule-skipped-budget`, `stale-index`, `lint-timings` ...) says that it is a notice of the lint run and has no code example; before, it named a lint command that makes no sense or refused the id.
 - `lint-all --jobs <n>` (1 to 32) looks at the files in n processes; the report is the same as with one. Fewer start when free memory is short, with a warning; a process that fails ends the run with exit code 2. A value that is no number from 1 to 32 is refused; before, it was ignored. With `--timings` the run also names the number of processes and their peak memory.
+- `lint-all --config <file>`: when that file declares no projects and so hides the ones of the workspace file, stderr and the notice `other-project-indexes` name the projects that were not asked.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.

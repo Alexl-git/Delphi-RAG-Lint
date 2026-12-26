@@ -151,6 +151,7 @@ uses
   , DRagLint.V151.DFMB.Support
   , DRagLint.V154.DFM.Support
   , DRagLint.Core.FormText  { 2.7: a binary form as its text }
+  , DRagLint.V290.NewaActiveData
   ;
 
 const
@@ -527,6 +528,7 @@ end;
 
 procedure CheckDefaultPolicy(var ARun: TFormRun);
 begin
+  if WantsActiveData(ARun.Ctx) then Exit;  { dataset-active-in-form asks the class and reports the same places }
   var ConnOwned: Boolean:= PolicyNamesProp(ARun.Ctx.Cfg, 'Connected');
   var ActiveOwned: Boolean:= PolicyNamesProp(ARun.Ctx.Cfg, 'Active');
   for var K: TDfmObj in ARun.Model.All do
