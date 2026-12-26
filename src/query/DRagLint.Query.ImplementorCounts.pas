@@ -77,8 +77,8 @@ type
     function MembersOf(pFileId: Int64): TArray<TMember>;
     function AncestorsOf(pTypeId: Int64): TArray<TTypeAncestor>;
     function TypesUnder(const pIntf: TIntf; pWithOpen: Boolean): TIdSet;
-    procedure Note(pHeirs: TObjectDictionary<Int64, TList<THeir>>; pKey: Int64; const pHeir: THeir); overload;
-    procedure Note(pHeirs: TObjectDictionary<string, TList<THeir>>; const pKey: string; const pHeir: THeir); overload;
+    class procedure Note(pHeirs: TObjectDictionary<Int64, TList<THeir>>; pKey: Int64; const pHeir: THeir); overload; static;
+    class procedure Note(pHeirs: TObjectDictionary<string, TList<THeir>>; const pKey: string; const pHeir: THeir); overload; static;
     function HasInterface(pTypeId: Int64; const pIntf: TIntf): Boolean;
     function ClassesOf(const pIntf: TIntf): TArray<Int64>;
     function ParentOf(pClassId: Int64): Int64;
@@ -105,7 +105,6 @@ implementation
 
 uses
   System.Classes,
-  System.Generics.Defaults,
   Data.DB,
   FireDAC.Comp.Client,
   DRagLint.Query.CallerSites,
@@ -173,7 +172,7 @@ begin
   FDelegates.Clear;
 end;
 
-procedure TImplementorCounter.Note(pHeirs: TObjectDictionary<Int64, TList<THeir>>; pKey: Int64; const pHeir: THeir);
+class procedure TImplementorCounter.Note(pHeirs: TObjectDictionary<Int64, TList<THeir>>; pKey: Int64; const pHeir: THeir);
 begin
   var Heirs: TList<THeir>;
   if not pHeirs.TryGetValue(pKey, Heirs) then
@@ -184,7 +183,7 @@ begin
   Heirs.Add(pHeir);
 end;
 
-procedure TImplementorCounter.Note(pHeirs: TObjectDictionary<string, TList<THeir>>; const pKey: string; const pHeir: THeir);
+class procedure TImplementorCounter.Note(pHeirs: TObjectDictionary<string, TList<THeir>>; const pKey: string; const pHeir: THeir);
 begin
   var Heirs: TList<THeir>;
   if not pHeirs.TryGetValue(pKey, Heirs) then
@@ -317,7 +316,7 @@ begin
       One.IntfId:= Q.Fields[1].AsLargeInt;
       One.Line:= Q.Fields[2].AsInteger;
       One.Name:= Q.Fields[3].AsString;
-      One.IsIntf:= Q.FieldByName('intf').AsInteger <> 0;
+      One.IsIntf:= Q.Fields[4].AsInteger <> 0;
       if One.Line > 0 then All.Add(One);
       Q.Next;
     end;

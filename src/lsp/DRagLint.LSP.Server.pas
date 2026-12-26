@@ -1047,8 +1047,8 @@ type
       procedure YieldWhileCounting;
       /// <summary>What the notes of a file depend on.</summary>
       /// <param name="AStores">The indexes that know it.</param>
-      /// <returns>A one-line text that changes with every write to one of them.</returns>
-      function NotesState(const AStores: TArray<ISymbolStore>): string;
+      /// <returns>A line that changes with every write to one of them; '' without an index and if one cannot tell its state.</returns>
+      class function NotesState(const AStores: TArray<ISymbolStore>): string; static;
       /// <summary>Names the request for the notes of a file that begins; nil ends it.</summary>
       /// <param name="AId">Its id.</param>
       /// <param name="AParams">`{textDocument:{uri}}`.</param>
@@ -6203,9 +6203,9 @@ begin
     if TdObj <> nil then TdObj.TryGetValue<string>('uri', Uri);
   end;
   var Path: string:= LowerCase(FileFromUri(Uri));
-  var State: string:= NotesState(StoresForFile(FileFromUri(Uri))) + #10;
+  var State: string:= NotesState(StoresForFile(FileFromUri(Uri)));
   var Known: string;
-  if FNotes.TryGetValue(Path, Known) and Known.StartsWith(State) then
+  if (State <> '') and FNotes.TryGetValue(Path, Known) and Known.StartsWith(State) then
   begin
     SendResult(AId, TJSONObject.ParseJSONValue(Known.Substring(State.Length)));
     Exit;
@@ -6236,7 +6236,7 @@ begin
   end;
   CountBegins(nil, nil);
   if FNotes.Count >= NOTES_KEPT then FNotes.Clear;
-  FNotes.AddOrSetValue(Path, State + Res.ToJSON);
+  if State <> '' then FNotes.AddOrSetValue(Path, State + Res.ToJSON);
   SendResult(AId, Res);
 end;
 
@@ -6543,11 +6543,17 @@ begin
   if AParams <> nil then AParams.TryGetValue<string>('textDocument.uri', FCountUri);
 end;
 
-function TLSPServer.NotesState(const AStores: TArray<ISymbolStore>): string;
+class function TLSPServer.NotesState(const AStores: TArray<ISymbolStore>): string;
 begin
   Result:= '';
   for var St: ISymbolStore in AStores do
-    if St <> nil then Result:= Result + St.DbPath + '=' + IndexState(St) + '|';
+  begin
+    if St = nil then Continue;
+    var State: string:= IndexState(St);
+    if State = '' then Exit('');
+    Result:= Result + St.DbPath + '=' + State + '|';
+  end;
+  if Result <> '' then Result:= Result + #10;
 end;
 
 procedure TLSPServer.YieldWhileCounting;
