@@ -629,7 +629,7 @@ function PlainGroupHolds(const AContent, AAttributes, APlatform, AConfig: string
       else if SameText(LProperty, 'Config') then LValue := if AConfig = '' then DEFAULT_CONFIG else AConfig
       else
       begin
-        var LSet: TMatch := TRegEx.Match(AContent, '<' + LProperty + '>([^<]*)</' + LProperty + '>', [roIgnoreCase]);  // dl:ok regex-created-in-loop
+        var LSet: TMatch := TRegEx.Match(AContent, '<' + LProperty + '>([^<]*)</' + LProperty + '>', [roIgnoreCase]);
         LValue := if LSet.Success then Trim(LSet.Groups[1].Value) else '';
       end;
       Result := Result.Replace(LName.Value, LValue);
@@ -643,7 +643,7 @@ begin
   if TRegEx.IsMatch(LText, '\$\((Base|Cfg_)|\sor\s', [roIgnoreCase]) then Exit(False);
   for var LPart: string in TRegEx.Split(LText, '\s+and\s+', [roIgnoreCase]) do
   begin
-    var LClause: TMatch := TRegEx.Match(LPart, CLAUSE_PATTERN);  // dl:ok regex-created-in-loop
+    var LClause: TMatch := TRegEx.Match(LPart, CLAUSE_PATTERN);  // dl:ok regex-created-in-loop@1efd -- REVIEWED 2026-12-26 W33: a few conditions of one project file
     if not LClause.Success then Exit(False);
     if SameText(Expanded(LClause.Groups[1].Value), Expanded(LClause.Groups[3].Value)) <> (LClause.Groups[2].Value = '==') then Exit(False);
   end;
@@ -673,7 +673,7 @@ begin
   Next := 0;
   for var LGroup: TMatch in TRegEx.Matches(AContent, GROUP_PATTERN, [roIgnoreCase, roSingleLine]) do
   begin
-    var LValue: TMatch := TRegEx.Match(LGroup.Groups[2].Value, '<' + AProperty + '>(.*?)</' + AProperty + '>', [roIgnoreCase, roSingleLine]);  // dl:ok regex-created-in-loop
+    var LValue: TMatch := TRegEx.Match(LGroup.Groups[2].Value, '<' + AProperty + '>(.*?)</' + AProperty + '>', [roIgnoreCase, roSingleLine]);  // dl:ok regex-created-in-loop@e88d -- REVIEWED 2026-12-26 W33: the property groups of one project file
     if not LValue.Success or not PlainGroupHolds(AContent, LGroup.Groups[1].Value, APlatform, AConfig) then Continue;
     Step.At := LGroup.Index;
     Step.Group := PLAIN_GROUP;

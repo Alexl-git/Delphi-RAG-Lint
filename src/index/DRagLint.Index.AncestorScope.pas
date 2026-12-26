@@ -320,9 +320,12 @@ begin
   var LUnit: string:= FactsOf(AFileId).UnitName;
   if LUnit = SYSTEM_UNIT then Exit(True);
   for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
-    if ((LUse.TargetId = AFileId) or NamesUnit(LUse.Name, LUnit) and
-      ((LUse.TargetId = 0) or (LUse.Name = LUnit) or (FactsOf(LUse.TargetId).UnitName = LUnit))) and
-      not (LUse.IsPrivate and SameText(ASite.Section, SECTION_INTERFACE)) then Exit(True);
+  begin
+    if LUse.IsPrivate and SameText(ASite.Section, SECTION_INTERFACE) then Continue;
+    if LUse.TargetId = AFileId then Exit(True);
+    if not NamesUnit(LUse.Name, LUnit) then Continue;
+    if (LUse.TargetId = 0) or (LUse.Name = LUnit) or (FactsOf(LUse.TargetId).UnitName = LUnit) then Exit(True);
+  end;
   Result:= False;
 end;
 
