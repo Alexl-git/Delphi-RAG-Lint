@@ -90,5 +90,11 @@
       "ask": "Which server code sets a field without its client-side check?",
       "command": "drag-lint repo sync-events --from <form.dfm> --to-server <dm.dfm> --server-project <Server.dproj> --repo <file>"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.7.0",
+    "surfaceHash": "d5f5d913f14ba4fcc5d07315a5e87fed3b7e69a06cf5d643e68bdbb5f8318ec4"
+  }
 }
