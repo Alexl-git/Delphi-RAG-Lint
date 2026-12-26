@@ -125,6 +125,7 @@ type
     function StartsStatement(AIndex: Integer): Boolean;
     function ElementStatement(ALast: Integer): Boolean;
     function InSkippedLines(ALine: Integer): Boolean;
+    function StoredUnder(const AKey: string): string;
     procedure AddSource(const AName: string; AFirst, ALast: Integer; AElement: Boolean);
     procedure Tokenise(const ALines: TArray<string>; AFrom, ATo: Integer);
     procedure CollectAssignments;
@@ -158,7 +159,7 @@ type
     /// statement <c>F[1];</c>), a call result (<c>G()()</c>), a cast (<c>(X as T)()</c>, <c>T(X)()</c>) or a pointer
     /// target (<c>P^()</c>).</summary>
     /// <returns>False for a call by name or through a member. An element read as a value without parentheses
-    /// (<c>X:= F[1]</c>) is not seen as a call.</returns>
+    /// (<c>X:= F[1]</c>) needs the element's type: TPurityRun.SubscriptRef.</returns>
     function CallsExpression: Boolean;
     /// <summary>The locals of the routine itself that lie on another variable: <c>X: T absolute Y</c>.</summary>
     /// <returns>Pairs of the lowercased name and the lowercased first word of what it lies on, a chain followed to its
@@ -402,13 +403,27 @@ end;
 
 { ------------------------------------------------------------- assignments }
 
+{ 2.9 W3-3: the variable whose storage AKey names: a chain of `absolute` followed to its end, a trailing `^` kept. What is
+  assigned to one name of an overlaid pair is in the other. }
+function TPointerBody.StoredUnder(const AKey: string): string;
+begin
+  if FAbsolute.Count = 0 then Exit(AKey);
+  Result:= AKey.TrimRight(['^']);
+  var Derefs: string:= Copy(AKey, Length(Result) + 1, MaxInt);
+  var Target: string;
+  for var Hop: Integer:= 1 to FAbsolute.Count do
+    if FAbsolute.TryGetValue(Result, Target) then Result:= Target;
+  Result:= Result + Derefs;
+end;
+
 procedure TPointerBody.AddSource(const AName: string; AFirst, ALast: Integer; AElement: Boolean);
 begin
   var List: TList<TSpan>;
-  if not FSources.TryGetValue(AName, List) then
+  var Key: string:= StoredUnder(AName);
+  if not FSources.TryGetValue(Key, List) then
   begin
     List:= TList<TSpan>.Create;
-    FSources.Add(AName, List);
+    FSources.Add(Key, List);
   end;
   var S: TSpan;
   S.First  := AFirst;
@@ -559,9 +574,10 @@ function TPointerBody.IsOwned(AFrom: TObjectDictionary<string, TList<TSpan>>; co
 begin
   Result:= False;
   var List: TList<TSpan>;
-  if FSeeds.ContainsKey(AKey) or not AFrom.TryGetValue(AKey, List) then Exit;
+  var Storage: string:= StoredUnder(AKey);
+  if FSeeds.ContainsKey(Storage) or not AFrom.TryGetValue(AKey, List) then Exit;
   var Sources: TList<TSpan>;
-  var HasSources: Boolean:= FSources.TryGetValue(AKey, Sources);
+  var HasSources: Boolean:= FSources.TryGetValue(Storage, Sources);
   for var S: TSpan in List do
   begin
     if not InRange(AWrite, S.First, S.Last) then Continue;
@@ -751,23 +767,22 @@ end;
 { The caller's answer, an `absolute` name taken as the name it lies on, through a chain of them. }
 function TPointerBody.Info(const AKey: string): TNameInfo;
 begin
-  var Key: string:= AKey;
-  var Target: string;
-  for var Hop: Integer:= 1 to FAbsolute.Count do
-    if FAbsolute.TryGetValue(Key, Target) then Key:= Target;
-  Result:= FLookup(Key);
+  Result:= FLookup(StoredUnder(AKey));
 end;
 
 procedure TPointerBody.Seed(const AKey: string; const AReach: TReach);
 begin
   var R: TReach;
-  if not FSeeds.TryGetValue(AKey, R) then R:= Default(TReach);
+  var Key: string:= StoredUnder(AKey);
+  if not FSeeds.TryGetValue(Key, R) then R:= Default(TReach);
   R.Join(AReach);
-  FSeeds.AddOrSetValue(AKey, R);
+  FSeeds.AddOrSetValue(Key, R);
 end;
 
 function TPointerBody.ReachOfName(const AKey: string): TReach;
 begin
+  var Storage: string:= StoredUnder(AKey);
+  if Storage <> AKey then Exit(ReachOfName(Storage));
   if FReach.TryGetValue(AKey, Result) then Exit;
   Result:= Default(TReach);
   if FBusy.ContainsKey(AKey) then Exit;   { `P:= P + 1`: the other sources decide }

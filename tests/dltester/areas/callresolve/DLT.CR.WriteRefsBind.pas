@@ -51,6 +51,7 @@ type
     [TestCase('W-CLASS-VAR', 'W-CLASS-VAR,Instances,uWriteUse.TThing.Instances')]
     [TestCase('W-SHADOW-LOCAL', 'W-SHADOW-LOCAL,GOwn,uWriteUse.TThing.Run.GOwn')]
     [TestCase('W-USED-UNIT', 'W-USED-UNIT,GShared,uWriteLib.GShared')]
+    [TestCase('NEG-AMBIGUOUS', 'NEG-AMBIGUOUS,GClash,uWriteLib2.GClash')] { 2.9: two used units declare it, the one named last wins }
     [TestCase('W-OWN-UNIT-IFACE', 'W-OWN-UNIT-IFACE,GOwn,uWriteUse.GOwn')]
     [TestCase('W-OWN-UNIT-IMPL', 'W-OWN-UNIT-IMPL,GImpl,uWriteUse.GImpl')]
     [TestCase('W-WITH-MEMBER', 'W-WITH-MEMBER,FCount,uWriteUse.TThing.FCount')]
@@ -61,7 +62,6 @@ type
     /// <param name="pMarker">Fixture marker.</param>
     /// <param name="pName">Write name.</param>
     [Test]
-    [TestCase('NEG-AMBIGUOUS', 'NEG-AMBIGUOUS,GClash')]
     [TestCase('NEG-NOT-FOUND', 'NEG-NOT-FOUND,GUnknown')]
     [TestCase('NEG-WITH-UNDECIDED', 'NEG-WITH-UNDECIDED,GOwn')]
     [TestCase('NEG-RESULT', 'NEG-RESULT,Result')]
@@ -75,8 +75,8 @@ type
     [Test] procedure Check4LogLinePinsCounters;
     /// <summary>Check 5: the re-index ran a SCOPED pass.</summary>
     [Test] procedure Check5ReindexWasScoped;
-    /// <summary>Check 5: W-USED-UNIT is now ambiguous and unbound.</summary>
-    [Test] procedure Check5UsedUnitNowAmbiguous;
+    /// <summary>Check 5: a second used unit declares W-USED-UNIT now; it is named last and wins.</summary>
+    [Test] procedure Check5UsedUnitNamedLastWins;
     /// <summary>Check 5: every other positive still binds after the scoped re-index.</summary>
     /// <param name="pMarker">Fixture marker.</param>
     /// <param name="pName">Write name.</param>
@@ -191,7 +191,7 @@ begin
   for var L: string in FLog1.Replace(#13#10, #10).Split([#10]) do
     if TRegEx.IsMatch(L, 'calls\s+writes:') then
       Line:= Line + (if Line = '' then '' else ' | ') + L;
-  Assert.IsTrue(Line.Contains('writes: 15 of 20 write ref(s) bound; declined result 1, own-name 1, with-scope 1, ambiguous 1, not-found 1, routine 0, unreadable 0'), Line);
+  Assert.IsTrue(Line.Contains('writes: 16 of 20 write ref(s) bound; declined result 1, own-name 1, with-scope 1, ambiguous 0, not-found 1, routine 0, unreadable 0'), Line);
 end;
 
 procedure TDLCrWriteRefsBindTest.Check5ReindexWasScoped;
@@ -199,11 +199,11 @@ begin
   Assert.IsTrue(FLog2.Contains('starting SCOPED pass'), 'no SCOPED pass in the re-index log');
 end;
 
-procedure TDLCrWriteRefsBindTest.Check5UsedUnitNowAmbiguous;
+procedure TDLCrWriteRefsBindTest.Check5UsedUnitNamedLastWins;
 begin
   var R: TDLSqlResult:= WriteAt(FDb5, FWork5, FUse5, 'W-USED-UNIT', 'GShared');
   Assert.AreEqual(1, R.RowCount, 'rows');
-  Assert.AreEqual('', R.Cell(0, 'sid'), 'bound to ' + R.Cell(0, 'tq'));
+  Assert.AreEqual('uWriteLib2.GShared', R.Cell(0, 'tq'));
 end;
 
 procedure TDLCrWriteRefsBindTest.Check5WriteStillBinds(const pMarker, pName, pWant: string);

@@ -165,7 +165,7 @@ begin
         `class TColorHelper: TColor`, i.e. as if it descended from TColor. }
       if ASym.IsHelper then
       begin
-        if ASym.Heritage <> '' then Result:= 'helper for ' + ASym.Heritage;
+        if ASym.Heritage <> '' then Result:= 'helper for ' + HelpedTypeText(ASym.Heritage);
       end
       else Result:= ASym.Heritage;
     skEnum:

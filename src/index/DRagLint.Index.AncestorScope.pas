@@ -311,7 +311,8 @@ begin
   Result:= FUnits.ContainsKey(AUse.Name);
 end;
 
-{ True when a declaration of AFileId is in reach of the site: the same file, or a used unit's interface. }
+{ True when a declaration of AFileId is in reach of the site: the same file, or a used unit's interface. A short name that
+  is bound (ResolveUnitUseTargets, by the project's unit scope names) means that one unit and no other of its ending. }
 function TAncestorScope.Reaches(const ASite: TAncestorSite; AFileId: Int64; AIsPrivate: Boolean): Boolean;
 begin
   if AFileId = ASite.FileId then Exit(True);
@@ -319,8 +320,12 @@ begin
   var LUnit: string:= FactsOf(AFileId).UnitName;
   if LUnit = SYSTEM_UNIT then Exit(True);
   for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
-    if ((LUse.TargetId = AFileId) or NamesUnit(LUse.Name, LUnit)) and
-      not (LUse.IsPrivate and SameText(ASite.Section, SECTION_INTERFACE)) then Exit(True);
+  begin
+    if LUse.IsPrivate and SameText(ASite.Section, SECTION_INTERFACE) then Continue;
+    if LUse.TargetId = AFileId then Exit(True);
+    if not NamesUnit(LUse.Name, LUnit) then Continue;
+    if (LUse.TargetId = 0) or (LUse.Name = LUnit) or (FactsOf(LUse.TargetId).UnitName = LUnit) then Exit(True);
+  end;
   Result:= False;
 end;
 

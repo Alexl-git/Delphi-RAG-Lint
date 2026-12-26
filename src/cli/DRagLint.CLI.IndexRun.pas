@@ -1353,6 +1353,24 @@ begin
   until False;
 end;
 
+{ 2.9 W3-3: a file edited while the walk was going is read once more, so that the resolve passes meet the source they
+  were parsed from. A file that cannot be extracted is skipped with its line, as in a tolerant walk. }
+procedure RereadEdited(const AStore: ISymbolStore; const AIndexer: IIndexer; const AIndent: string);
+begin
+  AStore.BeginFileBatch;
+  try
+    try
+      for var Path: string in AIndexer.RereadEditedFiles do
+        Writeln(Format('%sread again, edited during this run: %s', [AIndent, Path]));
+    except
+      on E: EIndexWorkerFailed do
+        Writeln(Format('%sSKIP %s: %s: %s', [AIndent, E.FilePath, E.FailClass, E.FailText]));
+    end;
+  finally
+    AStore.EndFileBatch;
+  end;
+end;
+
 { ARebuild selects the MODE, and False is the default because --recompile is:
   a caller that passes nothing gets an incremental refresh, not a wipe. See the
   note where RecreateSectionDb used to live for what this replaced. }
@@ -1995,7 +2013,7 @@ begin
   Result:= string.Join(',', Names);
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@232a, cyclomatic-complexity@1cda, method-too-long@ed21, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@232a, cyclomatic-complexity@1cda, method-too-long@d5c4, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -2378,6 +2396,7 @@ begin
     finally
       Store.EndFileBatch;
     end; // try
+    RereadEdited(Store, Indexer, '  ');
     end;
 
     { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): the project-copy stage, as in DoIndex --
@@ -5259,6 +5278,7 @@ begin
       finally
         Store.EndFileBatch;
       end; // try
+      RereadEdited(Store, Indexer, '');
     end;
     { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): after the project walk, so the project's
       own uses rows are current; before prune / eviction, so the copies join the

@@ -1,0 +1,16 @@
+kid-priv|BMain.Priv|bind
+kid-both|BMain.Both|bind
+kid-strict|BMain.Strict|bind
+kid-prot|BLib.TBase.Prot|bind
+kid-publ|BLib.TBase.Publ|bind
+grand-priv|BMain.Priv|bind
+grand-publ|BLib.TBase.Publ|bind
+grand-prot|BLib.TBase.Prot|bind
+near-priv|BMain.TLocal.NearPriv|bind
+near-strict|BMain.NearStrict|bind
+helper-priv|BMain.Priv|bind
+helper-strict|BMain.Strict|bind
+helper-prot|BLib.TBase.Prot|bind
+helper-publ|BLib.TBase.Publ|bind
+localhelper-priv|BMain.TLocal.NearPriv|bind
+localhelper-strict|BMain.NearStrict|bind

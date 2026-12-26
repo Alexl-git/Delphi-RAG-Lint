@@ -133,6 +133,22 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Converter: the texts say what an older engine cannot do.
 - A `DCC_Define` in a property group without a condition, or with one on configuration and platform alone, counts for the index and for lint at its place in the file. It was ignored. The same holds for the compiler switches.
 - `check-unit`, `ghost-check`, `uses-fix`, `uses-audit` and the lint tree compile a unit with the defines of the project. They compiled it without them.
+- The values of an enumeration written in place, `TFlags = set of (flOne, flTwo)`, `FMode: (moOne, moTwo)`, and in variables and array indexes, are symbols, and their reads bind.
+- A name declared inside an anonymous method (variable, parameter, constant, type) ends where the method ends.
+- An unqualified call in a method sees the overloads of the class's helper; a bare name passes over ancestor members the method may not see; a protected member opened through a descendant of the own unit binds.
+- A helper with a parent helper: the parent is indexed and its members are found.
+- Two helpers for one type: a variable keeps the helper that was active where it was declared, as the compiler decides. A shape the rule was not proved for gets no edge.
+- `F(nil)`: an overload that cannot take nil is out; a tie between the class and its helper gets no edge.
+- `ds_field_accesses` (read by `ask field-journey`) no longer holds `Query.SQL.Clear` or `.Value` of a plain record.
+- Effects: a function read from an array without brackets, a write through an `absolute` pair of pointers and the class operators of library records are seen.
+- A file that is not in the index no longer answers from another indexed file of the same name, unless one of the two is gone from the disk or both hold the same text.
+- Two units of the uses clauses that declare a constant, variable or enum value of one name: the unit named last wins, as in the compiler; before, such a name stayed unbound.
+- An ancestor of the same name as its descendant (`TBase<T> = class(TBase)`) is no longer dropped from the ancestry.
+- A file edited while an index run is reading is read once more before the calls are resolved; before, its calls stayed unbound until the next run (the run and the queries said so).
+- `function-result-not-set` and the other flow rules end a path at a library routine that never returns: Exception.RaiseOuterException, Exception.ThrowOuterException, EndThread, RaiseLastOSError, ListIndexError and every other routine whose declaration carries `noreturn` in the library index, or whose body always raises (not a virtual one). No name list. noreturn-contract still reads the directive only, as dcc64 does.
+- a bare name no longer binds to a private member of a library class.
+- `uses Thing` in a project with unit scope names (DCC_Namespace) finds `MyCo.Thing.pas` on the search path, so the unit is part of the index; ancestors, types and calls bind to the unit the compiler takes, in the compiler's order of the names. A unit of Vcl or FMX is taken when the list of every indexed project reaches it.
+- A unit whose own name begins with FMX or Vcl gets that framework in `files.framework`, also in a project of the other one.
 
 ### Repository
 - A test run that selects no test fails and says why.

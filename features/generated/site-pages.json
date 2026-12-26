@@ -736,8 +736,8 @@
     "version": "2.7.0"
   },
   "features/index-db-schema.md": {
-    "hash": "533742f55f9f3c8a61beb90bbfc85b5cceba89e95ad0c59afa91f2d2e7a02d4a",
-    "version": "2.7.0"
+    "hash": "be0b0b332de27cd5a1b4c74f70a7c688fc2483e175d0d644384b8759a12a8368",
+    "version": "2.8.0"
   },
   "features/index-workers.md": {
     "hash": "cbd022b3f3940767e36a6c431c3d2db36db1d8b446186f1850f3155d7037fed9",
@@ -1600,8 +1600,8 @@
     "version": "2.8.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "0ae1780cafca51ad7751a1882f8835f756c569a4853f44193d898dea443ea1ec",
-    "version": "2.7.0"
+    "hash": "ac7633cc7fd8f380f20c4127a491ad2946c64c948e02c2aaa65ff4ffb690c6f5",
+    "version": "2.8.0"
   },
   "features/v152-attrrules.md": {
     "hash": "b1784c9f7d8c80744cccb6531758aa853985faf5201d1b7200015f7844a56665",

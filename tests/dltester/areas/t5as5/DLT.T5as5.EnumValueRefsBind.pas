@@ -78,11 +78,11 @@ const
   C6W = 'check 6: no write ref anywhere is bound to an enum value (spec N1: write is never an enum candidate)';
   C6G = 'check 6: the enum-values line counts the unit-receiver declines (N5 local, N6 with)';
   C14A = 'check 14: the UNMUTATED fixture-A index printed exactly one "enum-values:" counter line';
-  C14B = 'check 14: Shape A: bare reads bound (A1-A5 + pvHidden; N2/N3/N4 decline)';
+  C14B = 'check 14: Shape A: bare reads bound (A1-A5 + pvHidden + N3 to its const; N2/N4 decline)';
   C14C = 'check 14: Shape B: qualified bound (B1, B2)';
   C14D = 'check 14: R1: not-visible = 0 -- every candidate name in fixture A has a reachable declaration';
   C14E = 'check 14: R2: ambiguous = 1 -- N4 only (uEnumBoth sees TCmd.cmdDelta and TOther.cmdDelta)';
-  C14F = 'check 14: R3: shadowed = 2 -- N2 (local, R3a) and N3 (unit const, R3c)';
+  C14F = 'check 14: R3: shadowed = 1 -- N2 (local, R3a)';
   C14G = 'check 14: the printed counters reconcile: bound + not-visible + ambiguous + shadowed = candidates';
   C14H = 'check 14: the resolver/store reconciliation line is present and is NOT the WARNING form';
   C9A = 'check 9: cmdLoad: one resolved row per bound site';
@@ -114,7 +114,7 @@ const
   C13F = 'check 13: OUTCOME: A1 in project B binds to uEnumDecl.TCmd.cmdLoad despite the duplicate';
   C12A = 'check 12: incremental index exits 0';
   C12B = 'check 12: the calls stage ran SCOPED (a WHOLE-DB pass would mask the trap)';
-  C12C = 'check 12: A5 is now NULL: uEnumDecl2 interface const cmdLoad shadows it (R3c)';
+  C12C = 'check 12: A5 now binds to the interface const uEnumDecl2.cmdLoad: the unit named last wins';
   C12D = 'check 12: A1 is STILL bound: it is nulled by the scoped universe and re-binds (uEnumUse cannot see uEnumDecl2)';
   C12E = 'check 12: A4 is STILL bound: cmdOther is untouched by the edit';
 
@@ -325,7 +325,7 @@ begin
     Mk('B2', FUse, '{ B2 bind, Shape B UNIT receiver }', 'member-access', 'cmdLoad', 'uEnumDecl.TCmd.cmdLoad', ''),
     Mk('N1', FUse, '{ N1 write: must NOT bind }', 'write', 'cmdShadow', '', ''),
     Mk('N2', FUse, '{ N2 read of a LOCAL: R3a }', 'read', 'cmdShadow', '', 'shadowed'),
-    Mk('N3', FUse, '{ N3 read of a unit CONST: R3c }', 'read', 'cmdClash', '', 'shadowed'),
+    Mk('N3', FUse, '{ N3 read of a unit CONST: R3c }', 'read', 'cmdClash', 'uEnumUse.cmdClash', ''),
     Mk('N4', FBoth, '{ N4 two visible candidates: R2 }', 'read', 'cmdDelta', '', 'ambiguous'),
     Mk('N5', FUse, '{ N5 local spelled like the UNIT', 'member-access', 'cmdShadow', '', 'unit-gate'),
     Mk('N6', FUse, '{ N6 undecidable WITH target', 'member-access', 'cmdShadow', '', 'unit-gate'),
@@ -705,7 +705,7 @@ begin
   FRec.Add(C12B, TRegEx.IsMatch(R.Both, 'starting SCOPED pass', [roIgnoreCase]), JoinSp(GrepLines(R.Both, ['resolve: calls']), ' | '));
   var A5: TSite:= Site('A5');
   var Ra5: TDLSqlResult:= RefRow(FDbA, A5.F, A5.L, 'read', 'cmdLoad');
-  FRec.Add(C12C, IsNullRow(Ra5), Desc(Ra5));
+  FRec.Add(C12C, (Ra5.RowCount = 1) and SameText(Ra5.Cell(0, 'qn'), 'uEnumDecl2.cmdLoad'), Desc(Ra5));
   var A1: TSite:= Site('A1');
   var Ra1: TDLSqlResult:= RefRow(FDbA, A1.F, A1.L, 'read', 'cmdLoad');
   FRec.Add(C12D, IsBoundTo(Ra1, 'uEnumDecl.TCmd.cmdLoad'), Desc(Ra1));

@@ -420,7 +420,8 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
   relevant slice instead of whole source files; add `--full-surface` only when the
   task is about a form's components, DFM or event wiring.
 * A `note: N of M indexed file(s) changed since this index was built` line means
-  **reindex first**. The answer may be stale.
+  **reindex first**. The answer may be stale. A file saved while an `index` run is reading
+  is read once more by that run (`read again, edited during this run: <file>`).
   The note is on **stderr**, never inside a JSON document. The object envelopes of
   `reverse-calltree`, `butterfly`, `callgraph`, `sql`, `schema` and `deps-report`
   also carry `"stale": true|false` and `"stale_files": <n>`, so a consumer can

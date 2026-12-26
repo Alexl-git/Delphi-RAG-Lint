@@ -1,8 +1,8 @@
 unit uWriteLib2;
 
-{ Fixture for run_write_refs_bind.ps1: exports a SECOND GClash, so a bare
-  write to GClash in uWriteUse is ambiguous (Delphi settles it by uses-clause
-  order, which the resolver does not model). }
+{ Fixture of DLT.CR.WriteRefsBind: exports a SECOND GClash. A bare write to
+  GClash in uWriteUse is a write to this one: the unit named last in the uses
+  clause wins. }
 
 interface
 

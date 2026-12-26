@@ -36,7 +36,7 @@ type
     [Test] procedure E4aHeaderlessProgram;
     /// <summary>E4b: GBare parented to the headerless program.</summary>
     [Test] procedure E4bGBareParented;
-    /// <summary>E3a: project_settings DCC_Namespace = System;Xml;Data;Winapi;System.Win;Vcl.</summary>
+    /// <summary>E3a: project_settings DCC_Namespace = Winapi;System.Win;Vcl;Data;System;Xml, the order the compiler searches (the platform group stands before the base group's names).</summary>
     [Test] procedure E3aNamespaceSetting;
     /// <summary>E3b control: a .dpr without a .dproj stores no setting.</summary>
     [Test] procedure E3bNoDprojNoSetting;
@@ -115,7 +115,7 @@ begin
   var Got: string:= '';
   for var I: Integer:= 0 to Ns.RowCount - 1 do
     Got:= Got + (if I = 0 then '' else ';') + Cell(Ns, I, 0);
-  FO.Rec('E3aNamespaceSetting', Got = 'System;Xml;Data;Winapi;System.Win;Vcl', 'got=[' + Got + ']');
+  FO.Rec('E3aNamespaceSetting', Got = 'Winapi;System.Win;Vcl;Data;System;Xml', 'got=[' + Got + ']');
   var Hn: TDLSqlResult:= RowsOf(Db, 'SELECT count(*) FROM project_settings ps JOIN files f ON f.id=ps.file_id WHERE ' + FileLike('Ex3Headerless.dpr'));
   FO.Rec('E3bNoDprojNoSetting', (Hn.RowCount = 1) and (Cell(Hn, 0, 0) = '0'), 'rows=' + IntToStr(Hn.RowCount));
   var U: TDLSqlResult:= RowsOf(Db, 'SELECT count(*) FROM symbols WHERE kind=''unit'' AND parent_id IS NULL AND name IN (''uEx3Types'',''uEx3Local'')');

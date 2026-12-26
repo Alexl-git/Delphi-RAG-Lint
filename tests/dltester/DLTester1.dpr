@@ -1473,7 +1473,10 @@ uses
   DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',
   DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas',
   DLT.Area.V290newrule29b in 'areas\v290newrule29b\DLT.Area.V290newrule29b.pas',
-  DLT.V290newrule29b.Rules in 'areas\v290newrule29b\DLT.V290newrule29b.Rules.pas';
+  DLT.V290newrule29b.Rules in 'areas\v290newrule29b\DLT.V290newrule29b.Rules.pas',
+  DLT.V290w33.NearScopes in 'areas\v290w33\DLT.V290w33.NearScopes.pas',
+  DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
+  DLT.Area.V290w33 in 'areas\v290w33\DLT.Area.V290w33.pas';
 
 const
   EXIT_FAILED = 1;
