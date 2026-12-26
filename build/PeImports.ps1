@@ -5,7 +5,7 @@
     Get-PeImports <file>   the DLL names of the import table AND the delay-import table (lower case)
 
   Used by build\pack-lint-release.ps1, installer\Build-Installer.ps1 (is a C runtime needed?) and
-  tests\autotest\run_pack_vcruntime_guard.ps1. A file that is not a PE image throws.
+  DLT.V290pszero29.VcRuntime (tests\dltester). A file that is not a PE image throws.
 #>
 function Read-PeFile([string]$Path) {
   $b = [IO.File]::ReadAllBytes($Path)

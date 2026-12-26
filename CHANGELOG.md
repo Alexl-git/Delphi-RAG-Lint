@@ -119,6 +119,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Repository
 - A test run that selects no test fails and says why.
 - `featuregen` stops with an error that names the folder when the engine has no `rules` folder or no rule file in it, before a page is written.
+- Tests: eleven of the last twelve PowerShell scripts under `tests\` are DLTester tests now, check for check. `run_encoding_guard.ps1` stays.
+- Tests: the usage-log guard runs the real node scripts; before, it checked a Delphi port of them.
+- Tests: the Paradox tests skip while a program named `Loader*` runs, also before it has loaded the BDE.
 
 ## v2.8.0 -- 2026-12-25
 

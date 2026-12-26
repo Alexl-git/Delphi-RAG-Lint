@@ -1,0 +1,20 @@
+# autotest__run_v152_PS5STDERR	static+runtime labels; seed log: the green run of the runner in lane PSZERO29 (2.9)
+G no unwrapped redirected-stderr native call in tests\ (<*> scripts scanned)	static+runtime	1	
+GC the scan flags an unwrapped call and only that one	static+runtime	1	
+G2 every ConvertFrom-Json in tests\ is followed by ForEach-Object { $_ } (or says -NoEnumerate)	static+runtime	1	
+G2C the scan flags the two bare shapes and neither fixed one	static+runtime	1	
+G4 every $p = Start-Process ... -PassThru in tests\ is followed by $null = $p.Handle	static+runtime	1	
+G4C the scan flags the uncached form and not the cached one	static+runtime	1	
+G5 every piped wrap in tests\ forwards its input ($input | <native call>)	static+runtime	1	
+G5C the scan flags the unforwarded piped wrap only	static+runtime	1	
+S5 engine present for the stdin probe	static	1	SKIP-ARM not printed in the seed run
+S5 the forwarding wrap feeds serve: initialize is answered	static+runtime	1	
+S5C control: without $input the native call gets no request, no answer	static+runtime	1	
+B wrapped call survives stderr under PS5 and yields plain text	static+runtime	1	
+BC control: the unwrapped call still throws under PS5	static+runtime	1	
+B2 fixed shapes under PS5: JSON [] -> 0, [a,b] -> 2; @(helper) of one object -> 1	static+runtime	1	
+B2C control: under PS5 the bare JSON shape gives 1 for [a,b] and a scalar object has no Count	static+runtime	1	
+B3 the stderr-to-file shape writes the plain stderr lines under PS5 and keeps stdout	static+runtime	1	
+B3C control: a bare 2>FILE under PS5 writes ErrorRecord text	static+runtime	1	
+B4 Start-Process -PassThru with the handle cached reports the exit code under PS5	static+runtime	1	
+runner raised	static	1	SKIP-ARM not printed in the seed run

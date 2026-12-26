@@ -1,7 +1,7 @@
 unit DLT.T220psfhelp.DefaultEngineFallbackGuard;
 
 /// <summary>A script test that looks for its engine itself takes the one that was asked for, else this tree's; the registry guard picks the deployed engine, else the build, else says that there is none.</summary>
-/// <remarks>From run_default_engine_fallback_guard.ps1 (GD, wave 148). Check A reads the -Exe default of every tests\autotest\run_*.ps1; check B calls RegistryGuardEngine of
+/// <remarks>From run_default_engine_fallback_guard.ps1 (GD, wave 148). Check A reads the -Exe default of every tests\autotest\run_*.ps1 (none has one since 2.9: two good and two bad probe scripts prove the check); check B calls RegistryGuardEngine of
 /// DLT.Ps2606a.FeatureRegistryGuard on a scratch tree holding stub engines. The default of the tester itself is DLT.Ps2508.TailsDefaultExe. Category t220psfhelp.</remarks>
 
 interface
@@ -73,6 +73,19 @@ begin
   end;
 end;
 
+/// <summary>True when the default names the build of this tree and, when it honours DRAGLINT_EXE, the deployed engine of this tree too.</summary>
+function NamesOwnEngine(const pExpr: string): Boolean;
+begin
+  Result:= pExpr.Contains(OWN_BUILD) and (not pExpr.Contains('DRAGLINT_EXE') or pExpr.Contains(OWN_DEPLOYED));
+end;
+
+/// <summary>What check A says about a script with this default: the control that stands in for scripts, now that none under tests\autotest has an -Exe default.</summary>
+function ProbeIsOwn(const pFile, pDefault: string): Boolean;
+begin
+  TFile.WriteAllText(pFile, 'if (-not $Exe) { $Exe = ' + pDefault + ' }', TEncoding.ASCII);
+  Result:= NamesOwnEngine(ExeDefault(pFile));
+end;
+
 procedure TDLT220psfhelpDefaultEngineFallbackGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -90,11 +103,12 @@ begin
       var Expr: string:= ExeDefault(S);
       if Expr = '' then Continue;
       Inc(Checked);
-      var Own: Boolean:= Expr.Contains(OWN_BUILD);
-      if Expr.Contains('DRAGLINT_EXE') then Own:= Own and Expr.Contains(OWN_DEPLOYED);
-      if not Own then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);  // dl:ok concat-in-loop@f289 -- REVIEWED 2026-12-24 SELFLZ26: test code: names of a failure, a few at most
+      if not NamesOwnEngine(Expr) then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);
     end;
-    FRec.Add(ID_A, (Bad = '') and (Checked >= 1), Format('(%d scripts, bad: %s)', [Checked, Bad]));
+    var Probe: string:= Fx.P('probe.ps1');
+    var Controls: Boolean:= ProbeIsOwn(Probe, '"' + OWN_BUILD + '"') and ProbeIsOwn(Probe, '$env:DRAGLINT_EXE "' + OWN_DEPLOYED + '" "' + OWN_BUILD + '"')
+      and not ProbeIsOwn(Probe, '"drag-lint.exe"') and not ProbeIsOwn(Probe, '$env:DRAGLINT_EXE "' + OWN_BUILD + '"');
+    FRec.Add(ID_A, (Bad = '') and Controls, Format('(%d scripts, bad: %s, controls %s)', [Checked, Bad, BoolToStr(Controls, True)]));
 
     // ---- B: the native registry guard's engine choice on the scratch tree
     var Why: string;

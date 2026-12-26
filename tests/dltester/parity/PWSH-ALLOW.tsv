@@ -25,7 +25,7 @@ areas\T4fs16\DLT.T4fs16.H2Common.pas	SUBJECT	tools\measure\index_db_diff.ps1	run
 areas\T4fs16\DLT.T4fs16.Gh18Symid.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the GH18_SYMID twin)
 areas\T4fs18\DLT.T4fs18.VsixMissingCodeGuard.pas	SUBJECT	build\install-vsix-all-profiles.ps1	runs the vsix install script with a missing / stub code CLI
 areas\T4fs19\DLT.T4fs19.HoldOwners.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target (part B)
-areas\t4fs13\DLT.T4fs13.V1523WorkdirCleanup.pas	PENDING	t4fs13	runs run_pack_vcruntime_guard.ps1 and planted script runners, and judges what they leave behind
+areas\t4fs13\DLT.T4fs13.V1523WorkdirCleanup.pas	PENDING	t4fs13	runs two planted script runners and judges what they leave behind
 areas\t4fs9\DLT.T4fs9.ReparseAcceptanceSelftest.pas	SUBJECT	tools\reparse_acceptance.ps1	drives the re-parse acceptance tool on scratch DBs (the script is the subject)
 areas\t4fs9\DLT.T4fs9.V152BkTooling2b.pas	PENDING	t4fs9	runs run_exception_unit_writer.ps1 and PS 5.1 / 7 temp scripts (the -File default-param pattern)
 areas\t4fs6\DLT.T4fs6.ControlWide.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target
@@ -41,3 +41,9 @@ areas\v250chartsdir25\DLT.V250chartsdir25.ChartsDir.pas	SUBJECT	charts\src\Emit-
 areas\v250indexdiffkind25\DLT.V250indexdiffkind25.EdgeKind.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs that differ in one edge kind
 areas\v260stagescope26\DLT.V260stagescope26.ScopeAndMark.pas	SUBJECT	build\stage-engine.ps1	stages into the folder of one of two running engine copies
 areas\t220psfhelp\DLT.T220psfhelp.ExeStamp.pas	SUBJECT	build\stamp-engine-sources.ps1	runs the build stamp script on a scratch source tree
+areas\v290pszero29\DLT.V290pszero29.InterfaceLoop.pas	SUBJECT	charts\src\Emit-Common.ps1	calls Test-InterfaceLoop on built edge maps
+areas\v290pszero29\DLT.V290pszero29.StageScope.pas	SUBJECT	build\stage-engine.ps1	evaluates the scope line of the stage script
+areas\v290pszero29\DLT.V290pszero29.VcRuntime.pas	SUBJECT	build\VcRuntime.ps1	calls the C-runtime functions and starts the pack script
+areas\v290pszero29\DLT.V290pszero29.CyclesFixit.pas	SUBJECT	charts\src\Emit-Cycles.ps1	builds the cycle page with the chart emitter
+areas\v290pszero29\DLT.V290pszero29.PublishRelease.pas	SUBJECT	tools\publish-release.ps1	runs the release script on stub trees
+areas\v290pszero29\DLT.V290pszero29.ReparseLibraries.pas	SUBJECT	tools\reparse-libraries.ps1	runs the re-parse script with a stub engine
