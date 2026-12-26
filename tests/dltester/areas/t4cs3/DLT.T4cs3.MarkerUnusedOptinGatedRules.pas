@@ -36,6 +36,7 @@ uses
   System.Classes,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.Process,
   DLT.T4cs3.Common;
 
 const
@@ -65,6 +66,7 @@ end;
 procedure TDLT4cs3MarkerUnusedOptinGatedRulesTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
+  TDLProcess.PlainDefaults:= True; { the subject is what a run without --enable judges }
   var Fx: TC4Fx:= TC4Fx.Create('t4cs3optin');
   var Gated: TStringList:= nil;
   var OnIds: TStringList:= nil;
@@ -136,6 +138,7 @@ begin
     OnIds.Free;
     Gated.Free;
     Fx.Free;
+    TDLProcess.PlainDefaults:= False;
   end;
 end;
 

@@ -239,6 +239,8 @@ uses
   , TreeSitter;
 
 const
+  { a routine body of one statement that raises, or calls a routine named Raise.. }
+  REFUSING_BODY_RX = '^begin\s*(raise\b[^;]*|((\w+\.)?Raise\w*|Raise\w*\.\w+)\s*(\([^;]*\))?)\s*;?\s*end\s*;?\s*$';
   { commented-out-code (1.67 FP-F1): the start of a DB-RAD generator region, blanks removed (same reading as
     DRagLint.Lint.GeneratedCode). A routine holding one was written by the generator's template. }
   DB_RAD_REGION_MARK = '{$REGION''DB-RAD';
@@ -536,6 +538,7 @@ var
   { index fact F1/type_ancestors reader for this unit; nil = no facts, today's logic }
   Reader         : TExprTypeReader             ;
   Src            : TBytes                      ;
+  CodeOnly       : string                      ;  { the source without comments and texts, filled on first use }
   PF             : TParsedFile                 ;
   Findings       : TList<TLintFinding>         ;
   { Pass-1 result: bare lower-cased method names that carry a contract-binding
@@ -944,15 +947,31 @@ var
     Result:= False;
   end;
 
+  { 2.8 PREC28-B: True when an interface of the project or of the library declares a method of this name. By name only: which of
+    the interfaces the class lists (or their ancestors) it is does not matter to a rule that would rather stay silent. }
+  function IsInterfaceMethodName(const AName: string): Boolean;
+
+    function DeclaredIn(const AIndex: ISymbolStore): Boolean;
+    begin
+      Result:= False;
+      if not Assigned(AIndex) then Exit;
+      for var Sym: TSymbol in AIndex.FindSymbolsByNameOfKinds(AName, [skMethod, skFunction, skProcedure]) do
+        if (Sym.ParentId > 0) and (AIndex.GetSymbolById(Sym.ParentId).Kind = skInterface) then Exit(True);
+    end;
+
+  begin
+    Result:= DeclaredIn(AStore) or DeclaredIn(ALibStore);
+  end;
+
   { A class implementing an interface (ClassImplementsInterface) gets every
     method declared OUTSIDE a private / strict-private section added to
     ContractMethods: its parameter list is fixed by the interface. Which methods
     those are needs the interface's declaration, which for a foreign interface
     (ToolsAPI IOTACodeFormatter -- the YADF FP filed 2026-11-03) is not in this
     file, so the rule takes the conservative over-approximation: public,
-    protected, published and default-section methods. A private helper of the
-    same class is still checked (interface methods are conventionally public;
-    one implemented by a private method is a remaining, documented FP). }
+    protected, published and default-section methods. A private method counts
+    only when an indexed interface declares its name; any other private helper is
+    still checked. }
   procedure CollectInterfaceImplNames(const AClassNode: TTSNode);
   var
     I, J  : Integer;
@@ -983,13 +1002,12 @@ var
           IsPriv:= True;
           Break;
         end;
-      if IsPriv then Continue;
       for J:= 0 to SecN.NamedChildCount - 1 do
       begin
         Member:= SecN.NamedChild(J);
         if Member.NodeType <> 'declProc' then Continue;
         MName:= LowerCase(Trim(NodeStr(Member.ChildByField('name'))));
-        if MName <> '' then ContractMethods.AddOrSetValue(MName, True);
+        if (MName <> '') and (not IsPriv or IsInterfaceMethodName(MName)) then ContractMethods.AddOrSetValue(MName, True);
       end;
     end;
   end;
@@ -1374,6 +1392,12 @@ var
           NoteAddrTaken(N.NamedChild(I));
           AtTaken.AddOrSetValue(LowerCase(Trim(NodeStr(N.NamedChild(I)))), True);
           Break;
+        end
+        { 2.8 PREC28-B: @TBox<T>.Compare -- the routine is the last part of the path }
+        else if N.NamedChild(I).NodeType = 'exprDot' then
+        begin
+          NoteAddrTaken(N.NamedChild(I).ChildByField('rhs'));
+          Break;
         end;
     end;
     for I:= 0 to N.NamedChildCount - 1 do CollectAddrTaken(N.NamedChild(I));
@@ -1585,8 +1609,83 @@ var
     Result:= StartsText(KW_ELSE, Tail) and ((Length(Tail) = Length(KW_ELSE)) or not IsIdentContCh(Tail[Length(KW_ELSE) + 1]));
   end;
 
+  { 2.8 PREC28-B: ANameId is the number an accessor of an index property is handed. property A: T index 1 read GetIt
+    write SetIt; gives GetIt a last parameter and SetIt one before the value: the property dictates it. }
+  function IsPropertyIndex(const AArgs, ANameId: TTSNode; const AAccessor: string): Boolean;
+  begin
+    var Behind: Integer:= 0;
+    for var I: Integer:= 0 to AArgs.NamedChildCount - 1 do
+    begin
+      var Arg: TTSNode:= AArgs.NamedChild(I);
+      var ArgType: TTSNode:= Arg.ChildByField('type');
+      for var J: Integer:= 0 to Arg.NamedChildCount - 1 do
+      begin
+        var Id: TTSNode:= Arg.NamedChild(J);
+        if (Id.NodeType = 'identifier') and (Id.StartByte > ANameId.StartByte)
+           and (ArgType.IsNull or (Id.StartByte < ArgType.StartByte)) then
+          Inc(Behind);
+      end;
+    end;
+    if Behind > 1 then Exit(False);
+    var Part: string:= if Behind = 0 then '(?:read|stored)' else 'write';
+    Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(Src),
+      '\bproperty\s+\w+\s*(?:\[[^\]]*\]\s*)?:\s*[\w.]+\s+index\b[^;]*?\b' + Part + '\s+' + TRegEx.Escape(AAccessor) + '\b', [roIgnoreCase]);
+  end;
+
+  { 2.8 PREC28-B: the routine is handed on as a value somewhere in this file (a table of handlers, a thunk, an event): that
+    place dictates the parameters. A routine with a parameter that is named without a bracket is not called there. Comments
+    and texts are blanked: a generated "Calls: A, B" names routines too. The raw source also shows the
+    branches another build compiles. }
+  function IsRoutineValue(const AName: string): Boolean;
+  begin
+    if CodeOnly = '' then
+      CodeOnly:= TRegEx.Replace(TEncoding.ANSI.GetString(PF.RawSrc), '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\r\n]*''', ' ');
+    { 'X := TFoo.Create;' and 'N := List.Count;' call a routine of another class: with an object before the name, an
+      assignment counts for an event only }
+    Result:= not SameText(AName, 'Create') and TRegEx.IsMatch(CodeOnly,
+      '(?:(?:@|[(,]|\bOn\w+\s*:=)\s*(?:\w+\s*\.\s*)*|[:=]\s*(?:Self\s*\.\s*)?)' + TRegEx.Escape(AName) + '\s*[,;)\]]', [roIgnoreCase]);
+  end;
+
   { Check one defProc for unused-parameter findings. }
-  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@5719, cyclomatic-complexity@f0c9, cognitive-complexity@b6a9 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out)
+  { 2.8 PREC28-B: the 1-based line up to which directives, comments and blank text follow ARoutine: a second body of the same
+    routine for another build stands there, outside the node. }
+  function LastLineWithOtherBodies(const ARoutine: TTSNode): Integer;
+  var
+    P: Integer;
+  begin
+    Result:= Integer(ARoutine.EndPoint.Row) + 1;
+    P:= Integer(ARoutine.EndByte);
+    while P < Length(Src) do
+    begin
+      if Src[P] = Ord('{') then
+        while (P < Length(Src)) and (Src[P] <> Ord('}')) do
+        begin
+          if Src[P] = Ord(#10) then Inc(Result);
+          Inc(P);
+        end
+      else if Src[P] = Ord(#10) then Inc(Result)
+      else if (Src[P] > Ord(' ')) and (Src[P] <> Ord(';')) then Exit;
+      Inc(P);
+    end;
+  end;
+
+  { 2.8 PREC28-B: True when a branch of ARoutine that this build leaves out reads AName; its comments do not count. }
+  function ReadInOtherBuild(const ARoutine: TTSNode; const AName: string): Boolean;
+  var
+    Code: string;
+  begin
+    Code:= TAstParseCache.InactiveText(AFile, Integer(ARoutine.StartPoint.Row) + 1, LastLineWithOtherBodies(ARoutine));
+    Code:= TRegEx.Replace(Code, '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)', ' ');
+    Result:= TRegEx.IsMatch(Code, '\b' + AName + '\b', [roIgnoreCase]);
+  end;
+
+  { True when an asm block inside ABody reads AName; such a block yields no identifiers: FLD X uses X. }
+  function ReadInAsm(const ABody: TTSNode; const AName: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(NodeStr(ABody), '\basm\b[\s\S]*?\b' + AName + '\b', [roIgnoreCase]);
+  end;
+
+  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@3e4a, cognitive-complexity@cf7a -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     HdrNode   : TTSNode;
     ArgsNode  : TTSNode;
@@ -1616,7 +1715,8 @@ var
     var NameNode: TTSNode:= HdrNode.ChildByField('name');
     if not NameNode.IsNull then
     begin
-      FullName:= LowerCase(Trim(NodeStr(NameNode)));
+      { TBar.(* IFoo *)Started keeps a comment in its name node }
+      FullName:= LowerCase(Trim(TRegEx.Replace(NodeStr(NameNode), '\{[^}]*\}|\(\*[\s\S]*?\*\)', '')));
       DotPos:= LastDelimiter('.', FullName);
       BareName:= if DotPos > 0 then Copy(FullName, DotPos + 1, MaxInt) else FullName;
       if ContractMethods.ContainsKey(BareName) then Exit;
@@ -1680,10 +1780,16 @@ var
           if FANId.NodeType <> 'identifier' then Continue;
           if Integer(FANId.StartByte) >= FATyStart then Continue;
           if SameText(Trim(NodeStr(FANId)), 'Sender') then Exit;
+          { 2.8 PREC28-B: WorkBegin(ASender: TObject; ..) in the naming style of Indy }
+          if MatchText(Trim(NodeStr(FANId)), ['ASender', 'pSender']) and SameText(Trim(NodeStr(FATy)), 'TObject') then Exit;
           Break; { only check the first name identifier }
         end;
       end;
     end;
+
+    { 2.8 PREC28-B: the body only refuses (`RaiseReadOnly;`, `raise ENotSupportedException...`): the parameters belong to
+      the signature the property or the ancestor asks for }
+    if TRegEx.IsMatch(NodeStr(BodyNode), REFUSING_BODY_RX, [roIgnoreCase]) then Exit;
 
     { Count all identifiers in the entire defProc subtree (including header).
       A parameter name appearing only in the header decl counts as 1; any use
@@ -1692,6 +1798,7 @@ var
     try
       CountIdents(ADefProc, Counts);
 
+      var ForSignatureOnly: TRegEx:= TRegEx.Create('^[Aap]?(Dummy|Unused)');
       { Walk each declArg in the args list. }
       for I:= 0 to ArgsNode.NamedChildCount - 1 do
       begin
@@ -1734,13 +1841,16 @@ var
             regardless of position -- defensive guard for non-standard handler
             signatures where Sender appears later. }
           if ParamLower = 'sender' then Continue;
+          { 2.8 PREC28-B: the name says that the parameter is there for the signature only (DummyForBCB, AUnused) }
+          if ForSignatureOnly.IsMatch(ParamName) or SameText(ParamName, 'dummy') then Continue;
 
           { Count = 1 means the name appears only in the header declaration (no
             uses in the body); count = 0 would be a grammar anomaly -- both are
             flagged. }
           Cnt:= 0;
           Counts.TryGetValue(ParamLower, Cnt);
-          if Cnt <= 1 then
+          if (Cnt <= 1) and not IsPropertyIndex(ArgsNode, NameId, BareName) and not IsRoutineValue(BareName)
+             and not ReadInOtherBuild(ADefProc, ParamName) and not ReadInAsm(BodyNode, ParamName) then
             EmitAt(NameId, 'unused-parameter',
               Format('Parameter "%s" is declared but never used', [ParamName]));
         end;
@@ -2080,17 +2190,27 @@ var
   { v0.73: count identifier descendants of a declProp whose text equals the
     property name -- EXCLUDING the name node itself (ANameStart) and the property's
     type subtree (AType). A non-zero count means an accessor (read/write) names the
-    property itself -> infinite recursion. Backs property-references-itself. }
+    property itself -> infinite recursion. Backs property-references-itself.
+    2.8 PREC28-B: `read FACL.Start` names a field of FACL that is spelled like the property, so only the first name of a
+    dotted accessor counts. }
   function IdentSelfRefCount(const N: TTSNode; const AName: string;
     ANameStart: Integer; const AType: TTSNode): Integer;
   var I: Integer;
+
+    function AfterDot(const AIdent: TTSNode): Boolean;
+    begin
+      var P: Integer:= Integer(AIdent.StartByte) - 1;
+      while (P >= 0) and (Src[P] in [9, 10, 13, 32]) do Dec(P);
+      Result:= (P >= 0) and (Src[P] = Ord('.'));
+    end;
+
   begin
     Result:= 0;
     if N.IsNull then Exit;
     if (not AType.IsNull) and (Integer(N.StartByte) = Integer(AType.StartByte))
        and (Integer(N.EndByte) = Integer(AType.EndByte)) then Exit; { skip the type }
     if (N.NodeType = 'identifier') and (Integer(N.StartByte) <> ANameStart)
-       and SameText(Trim(NodeStr(N)), AName) then Inc(Result);
+       and SameText(Trim(NodeStr(N)), AName) and not AfterDot(N) then Inc(Result);
     for I:= 0 to N.ChildCount - 1 do
       Inc(Result, IdentSelfRefCount(N.Child(I), AName, ANameStart, AType));
   end;
@@ -2813,7 +2933,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@9825, deep-nesting@ffbc, cyclomatic-complexity@5845, cognitive-complexity@0945 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@d1db, deep-nesting@e3c6, cyclomatic-complexity@5c66, cognitive-complexity@f4e6 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch; PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -2865,7 +2985,10 @@ var
          (PT <> 'declConst') and (PT <> 'constInline') and
          (N.NamedChildCount >= 1) and (not FollowsGenericArgs(N)) then
       begin
-        var Inner: TTSNode:= N.NamedChild(0);
+        { 2.8 PREC28-B: a comment right after the bracket is a named child too; it is not the single term }
+        var First: Integer:= 0;
+        while (First < N.NamedChildCount - 1) and (N.NamedChild(First).NodeType = 'comment') do Inc(First);
+        var Inner: TTSNode:= N.NamedChild(First);
         if Inner.NodeType = 'exprParens' then
           EmitAt(N, 'redundant-parentheses', 'Redundant nested parentheses', 'hint')
         else if Inner.NamedChildCount = 0 then
@@ -3844,7 +3967,9 @@ var
           -- another object's field that happens to share a name -- and silently
           suppress a genuine finding. These two receivers are the only ones that
           provably denote the object/record being constructed here, so the
-          narrow rule is exact rather than merely safer. }
+          narrow rule is exact rather than merely safer.
+          (2.8 PREC28-B: writes through another object ARE credited now, in CreditForeignWrites: 26 of 34 findings on
+          the Studio data sources were such writes, so the genuine finding this kept was bought too dearly.) }
         if (BaseName = 'result') or (BaseName = 'self') then
         begin
           var MemberName: string:= LhsMemberIdent(LhsNode);
@@ -4060,7 +4185,7 @@ var
             begin
               { Walk the entire defProc body to classify field refs. }
               var BodyN: TTSNode:= ARoot.ChildByField('body');
-              var Vars: TRoutineVarTable:= TRoutineVarTable.Build(ARoot, Src);
+              var Vars: TRoutineVarTable:= TRoutineVarTable.Build(ARoot, Src, True);
               SameClassVars:= TDictionary<string, Boolean>.Create;
               try
                 for var V:= 0 to Vars.Count - 1 do
@@ -4246,6 +4371,122 @@ var
       CreditResultFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
   end;
 
+  { 2.8 PREC28-B: a private field is visible in its whole unit, so any code of the unit may write it: another class
+    (`FTree.FLock := True`, `Inc(Conn.FCount)`), a descendant (`FClosed := True` in a class that has no field of that
+    name) or a unit routine inside `with`. ProcessDefProcs sees only the methods of the declaring class; this walk
+    credits the rest. A bare name in a method of a class that declares the field is that class's own and is left to
+    ProcessDefProcs. A qualified target is credited to the declared class of its receiver when that is a class of the
+    unit with the field, else to every class of the unit with that field: which one is meant needs types, and a missed report is better than a wrong one. }
+  procedure CreditForeignWrites(const ANode: TTSNode; AClassMap: TDictionary<string, Integer>;
+    const AWriteMaps: TArray<TDictionary<string, Integer>>; const AFieldMaps: TArray<TDictionary<string, Boolean>>; AOwner, AResult: Integer);
+
+    { `Result.FKind := x` with the field in the class the function returns: CreditResultFieldWrites knows whose it is. }
+    function IsOwnResultField(const ADot: TTSNode): Boolean;
+    begin
+      Result:= (AResult >= 0) and SameText(Trim(NodeStr(ADot.ChildByField('lhs'))), 'result')
+        and AFieldMaps[AResult].ContainsKey(LhsMemberIdent(ADot));
+    end;
+
+    procedure CreditAll(const AField: string);
+    begin
+      for var C:= 0 to High(AFieldMaps) do
+        if AFieldMaps[C].ContainsKey(AField) then
+        begin
+          var Cnt: Integer:= 0;
+          AWriteMaps[C].TryGetValue(AField, Cnt);
+          AWriteMaps[C].AddOrSetValue(AField, Cnt + 1);
+        end;
+    end;
+
+    { `pNode.FParent`: the class of the unit pNode is declared as in the routine around ADot; -1 when it is not one. }
+    function ClassOfReceiver(const ADot: TTSNode): Integer;
+    begin
+      Result:= -1;
+      var Rec: TTSNode:= ADot.ChildByField('lhs');
+      if Rec.IsNull or (Rec.NodeType <> 'identifier') then Exit;
+      var Routine: TTSNode:= ADot;
+      while not Routine.IsNull and (Routine.NodeType <> 'defProc') do Routine:= Routine.Parent;
+      if Routine.IsNull then Exit;
+      var Hit: TMatch:= TRegEx.Match(NodeStr(Routine), '\b' + TRegEx.Escape(Trim(NodeStr(Rec))) + '\b(?:\s*,\s*\w+)*\s*:\s*(\w+)\s*[;)=]', [roIgnoreCase]);
+      if not Hit.Success or not AClassMap.TryGetValue(LowerCase(Hit.Groups[1].Value), Result) then Exit(-1);
+      if not AFieldMaps[Result].ContainsKey(LhsMemberIdent(ADot)) then Result:= -1;
+    end;
+
+    procedure CreditMember(const ADot: TTSNode);
+    begin
+      var Field: string:= LhsMemberIdent(ADot);
+      var Target: Integer:= ClassOfReceiver(ADot);
+      if Target < 0 then
+        CreditAll(Field)
+      else
+      begin
+        var Cnt: Integer:= 0;
+        AWriteMaps[Target].TryGetValue(Field, Cnt);
+        AWriteMaps[Target].AddOrSetValue(Field, Cnt + 1);
+      end;
+    end;
+
+    { Every member name on the way of the target: `A.FB.FC[I] := V` writes into FB as well as FC. }
+    procedure CreditTarget(const ATarget: TTSNode);
+    begin
+      var Cur: TTSNode:= ATarget;
+      while not Cur.IsNull do
+      begin
+        if Cur.NodeType = 'identifier' then
+        begin
+          var Bare: string:= LowerCase(Trim(NodeStr(Cur)));
+          if (AOwner < 0) or not AFieldMaps[AOwner].ContainsKey(Bare) then CreditAll(Bare);
+          Exit;
+        end;
+        if Cur.NodeType = 'exprDot' then
+        begin
+          if not IsOwnResultField(Cur) then CreditMember(Cur);
+          Cur:= Cur.ChildByField('lhs');
+        end
+        else if Cur.NamedChildCount > 0 then
+          Cur:= if (Cur.NodeType = 'exprUnary') then Cur.NamedChild(Cur.NamedChildCount - 1) else Cur.NamedChild(0)
+        else
+          Exit;
+      end;
+    end;
+
+    { `with FSlots[I] do Calls := 0` writes into the storage of the field }
+    procedure CreditWithElement(const AWith: TTSNode);
+    begin
+      var Hit: TMatch:= TRegEx.Match(NodeStr(AWith), '^with\s+(?:Self\.)?(\w+)\s*\[[^\]]*\]\s*do\b[\s\S]*?:=', [roIgnoreCase]);
+      if Hit.Success then CreditAll(LowerCase(Hit.Groups[1].Value));
+    end;
+
+  begin
+    if ANode.IsNull then Exit;
+    var Owner: Integer:= AOwner;
+    var ResIdx: Integer:= AResult;
+    if ANode.NodeType = 'defProc' then
+    begin
+      var HdrN: TTSNode:= ANode.ChildByField('header');
+      if not HdrN.IsNull then
+      begin
+        if HdrN.ChildByField('type').IsNull or not AClassMap.TryGetValue(LowerCase(Trim(NodeStr(HdrN.ChildByField('type')))), ResIdx) then ResIdx:= -1;
+        var Full: string:= LowerCase(Trim(NodeStr(HdrN.ChildByField('name'))));
+        var Dot: Integer:= LastDelimiter('.', Full);
+        if (Dot > 0) and not AClassMap.TryGetValue(Copy(Full, 1, Dot - 1), Owner) then Owner:= -1;
+      end;
+    end
+    else if ANode.NodeType = 'assignment' then
+      CreditTarget(ANode.ChildByField('lhs'))
+    else if ANode.NodeType = 'with' then
+      CreditWithElement(ANode)
+    else if ANode.NodeType = 'exprCall' then
+    begin
+      var ArgsN: TTSNode:= ANode.ChildByField('args');
+      if not ArgsN.IsNull then
+        for var A:= 0 to ArgsN.NamedChildCount - 1 do
+          CreditTarget(ArgsN.NamedChild(A));
+    end;
+    for var I:= 0 to ANode.NamedChildCount - 1 do
+      CreditForeignWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps, Owner, ResIdx);
+  end;
+
   { Main referenced-never-set check. }
   procedure CheckReferencedNeverSet;
   var
@@ -4288,6 +4529,7 @@ var
         CreditPropertyFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps, -1);
         CreditCastFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps);
         CreditResultFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps);
+        CreditForeignWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps, -1, -1);
 
         { Emit findings for fields with >= 1 read and 0 writes. }
         for I:= 0 to Classes.Count - 1 do
@@ -4354,7 +4596,7 @@ begin
        and (W[dcExceptionConstructedButNotRaised] or W[dcDefaultEncodingIo] or W[dcMessageChain]) then
     begin
       Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);
-      if not Reader.Ready then FreeAndNil(Reader);  // dl:ok unprotected-object-free@9f17 -- REVIEWED 2026-11-06: Reader is freed by the enclosing finally; this only drops a reader that is not ready
+      if not Reader.Ready then FreeAndNil(Reader); { the enclosing finally frees a reader that is ready }
     end;
     { v0.74: unit-too-large (#6) -- one info finding when the unit exceeds
       AMaxUnitLines source lines (root node's last row). }

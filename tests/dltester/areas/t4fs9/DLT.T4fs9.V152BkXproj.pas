@@ -70,9 +70,13 @@ begin
     Fx.CopyFixture('tests\lint\xproj');
     var P1: string:= Fx.P('App1\App1.dproj');
     var P2: string:= Fx.P('App2\App2.dproj');
+    { used-unit-not-resolvable judges only beside a library index (2.8): one unit is enough to know that UOut is not there }
+    var LibDb: string:= Fx.P('lib.sqlite');
+    Fx.Put('lib\Rtl.pas', 'unit Rtl;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+    Assert.AreEqual(0, TT3.Go(Fx, ['index', Fx.P('lib'), '--db', LibDb], True).ExitCode, 'library index');
     var Lint: TFunc<string, TArray<string>, TArray<TFinding>>:= function(pDb: string; pExtra: TArray<string>): TArray<TFinding>
       begin
-        var A: TArray<string>:= ['lint-all', '--db', pDb, '--project', P1, '--json', '--no-stand-down'];
+        var A: TArray<string>:= ['lint-all', '--db', pDb, '--project', P1, '--library-db', LibDb, '--json', '--no-stand-down'];
         A:= A + pExtra;
         var Raw: string:= TT3.Go(Fx, A, True).StdOut;
         Result:= nil;

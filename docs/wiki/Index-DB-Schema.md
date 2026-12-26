@@ -333,6 +333,10 @@ Direct ancestor edges, one per heritage entry; rebuilt by `ResolveAncestry` ever
 list), `ancestor_name TEXT`, `ancestor_kind TEXT` (`class`, `interface`, or `?` unknown),
 `ancestor_symbol_id INTEGER` (NULL = external/RTL, name only), `ancestor_file_id INTEGER`,
 `ancestor_type_args TEXT` (instantiation arguments, v23). Indexes: `symbol_id`, `ancestor_name`.
+Since 2.8 an entry is bound only to a type that its unit can see: the unit itself, the interface of a used unit, the
+enclosing types, or the unit System. An alias of System is followed (`IUnknown` gives `System.IInterface`). When a used
+unit is in no index, or stands in a branch that is off, the only type of the name stays bound; the `resolve: ancestry`
+line counts those entries. An entry whose types are all out of reach keeps its name with `ancestor_symbol_id` NULL.
 
 ### type_helpers
 `helper_symbol_id INTEGER FK symbols (cascade)`, `target_name TEXT`, `target_symbol_id INTEGER
