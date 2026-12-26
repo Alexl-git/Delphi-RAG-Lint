@@ -31,6 +31,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all`: the notice `other-project-indexes` names the indexes of other projects that judged shared units and those left out, with the reason; `--shared-db none` asks no other project.
 - `index`: a wait before the database is open is named on stderr after 20 s and ends after 10 min with exit code 8.
 - Command line: `\"` inside a quoted argument is a double quote (`--text "say \"hi\" twice"`). A path that ends in a backslash before the closing quote is read as before.
+- MCP tools take a value with a pair of double quotes around words (`Press "Save all" before`); it was refused.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.

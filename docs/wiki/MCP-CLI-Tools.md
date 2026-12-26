@@ -65,8 +65,9 @@ unit is already used, rows were left out.
   last entries, and the second item says how many each list kept. A total in the document stays the real total. Ask
   narrower for the rest, for example `metrics` with `level` and `in`.
 * Nothing found is an empty array, with the reason in the second item.
-* A missing, unknown or wrongly typed argument is refused with error `-32602` and the reason. A value may
-  not contain a double quote.
+* A missing, unknown or wrongly typed argument is refused with error `-32602` and the reason. A double quote
+  in a value must be one of a pair around words (`Press "Save all" before`); any other one is refused, because it
+  could end the argument on the command line.
 
 ## Reading and writing
 Seventeen of the tools only read (`lsp_stats` runs `lsp-stats --no-record`, so it stores no trend row); `datamodule_split_plan` and `datamodule_split_preview` propose a split and write nothing. `find_unit` returns the edit and never applies it. `reindex` writes the index

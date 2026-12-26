@@ -12,8 +12,8 @@ unit DRagLint.MCP.CliTools;
   the argument check and the command line are all derived from it.
 
   No tool here can write a source file: --apply is never passed (a refactoring tool passes --preview-json), and a value holding a double quote
-  is refused, because the RTL's ParamStr ends a quoted argument at the next quote whatever precedes
-  it, so such a value could smuggle in a switch. Only reindex writes, and only an index. }
+  goes out only when the engine's own reader (DRagLint.Core.CmdArgs) gives exactly this value back: any other one is refused,
+  because it could end the argument early and smuggle in a switch. Only reindex writes, and only an index. }
 
 interface
 
@@ -99,6 +99,7 @@ function RunLintTool(const pPath, pDb, pLibraryDb: string; out pNote: string): T
 implementation
 
 uses
+  DRagLint.Core.CmdArgs, { how the engine reads its command line }
   DRagLint.CLI.RenewHint,
   DRagLint.MCP.AnswerCut,
   DRagLint.CLI.Unreadable,
@@ -354,7 +355,7 @@ const
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
 
-    (Tool: T_SEARCH_TEXT; Name: 'text'; Switch: '--text'; Kind: akText; Required: True; Help: 'The phrase to find; leave double quotes out'),
+    (Tool: T_SEARCH_TEXT; Name: 'text'; Switch: '--text'; Kind: akText; Required: True; Help: 'The phrase to find; a double quote only in a pair around words'),
     (Tool: T_SEARCH_TEXT; Name: 'any_order'; Switch: '--any-order'; Kind: akFlag; Help: 'All the words, in any order (optional)'),
     (Tool: T_SEARCH_TEXT; Name: 'substring'; Switch: '--substring'; Kind: akFlag; Help: 'Match inside words, at least 3 characters (optional)'),
     (Tool: T_SEARCH_TEXT; Name: 'source'; Switch: '--source'; Kind: akText; Choices: 'pas,dfm,sql,md'; Help: 'Only this kind of source (optional)'),
@@ -445,6 +446,7 @@ const
   LIMIT_HELP     = 'Most rows returned, 1..500 (optional, default 100); the rows left out are counted in a note';
 
   QUOTE = '"';
+  BACKSLASH = '\';
   EMPTY_ARRAY     = '[]';
   EXIT_EMPTY      = 1; { the verb found nothing }
   EXIT_USAGE      = 2; { the verb refused its arguments or a database }
@@ -540,6 +542,35 @@ begin
   end;
 end;
 
+{ The argument in double quotes. A value without a quote is not escaped: the engine reads such an argument as ParamStr does,
+  which keeps every backslash. A value with quotes is escaped for CommandLineToArgvW; ValueError lets only those through that
+  SplitCommandLine gives back unchanged. }
+function Quoted(const pValue: string): string;
+var
+  Slashes: Integer;
+begin
+  if not pValue.Contains(QUOTE) then Exit(QUOTE + pValue + QUOTE);
+  Result := QUOTE;
+  Slashes:= 0;
+  for var C: Char in pValue do
+  begin
+    if C = QUOTE then Result:= Result + StringOfChar(BACKSLASH, Slashes + 1);
+    Slashes:= if C = BACKSLASH then Slashes + 1 else 0;
+    Result := Result + C;  { one argument of a command line }
+  end;
+  Result:= Result + StringOfChar(BACKSLASH, Slashes) + QUOTE;
+end;
+
+{ True when the engine reads the quoted value back as one argument with this text, and the switch behind it as the next one. }
+function SurvivesTheLine(const pValue: string): Boolean;
+const
+  NEXT_SWITCH = '--next';
+var
+  Escaped: Boolean;
+begin
+  var Args: TArray<string>:= SplitCommandLine('exe ' + Quoted(pValue) + ' ' + NEXT_SWITCH, Escaped);
+  Result:= (High(Args) = 2) and (Args[1] = pValue) and (Args[2] = NEXT_SWITCH);
+end;
 { Why one given value does not fit its argument; '' when it does. }
 function ValueError(const pArg: TArgSpec; pValue: TJSONValue): string;
 var
@@ -551,7 +582,8 @@ begin
       { TJSONNumber descends from TJSONString }
       if (pValue is not TJSONString) or (pValue is TJSONNumber) then Result:= pArg.Name + ' must be a string'
       else if Trim(pValue.Value) = '' then Result:= pArg.Name + ' must not be empty'
-      else if pValue.Value.Contains(QUOTE) then Result:= pArg.Name + ' must not contain a double quote'
+      else if pValue.Value.Contains(QUOTE) and not SurvivesTheLine(pValue.Value) then
+        Result:= pArg.Name + ' has a double quote a command line cannot carry: only a pair around words, "like this", is possible'
       { a positional value is read as a switch when it starts like one, quoted or not }
       else if (pArg.Switch = POSITIONAL) and pValue.Value.StartsWith('-') then Result:= pArg.Name + ' must not start with -'
       else if (pArg.Choices <> '') and not MatchStr(pValue.Value, pArg.Choices.Split([','])) then
@@ -599,13 +631,6 @@ begin
     Result:= 'requires routine or all'
   else if (pTool = T_UNWITH) and (pArgs.GetValue('line') <> nil) and (pArgs.GetValue('in') = nil) then
     Result:= 'line requires in';
-end;
-
-{ The argument in double quotes. Not the CommandLineToArgvW escaping: the engine reads ParamStr,
-  which ends at the next quote and keeps backslashes; ValueError has refused quotes. }
-function Quoted(const pValue: string): string;
-begin
-  Result:= QUOTE + pValue + QUOTE;
 end;
 
 { The --db / --library-db part of the command line. }
