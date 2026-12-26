@@ -392,6 +392,7 @@ uses
   DLT.Area.V290fev29b in 'areas\v290fev29b\DLT.Area.V290fev29b.pas',
   DLT.Area.V290fev29d in 'areas\v290fev29d\DLT.Area.V290fev29d.pas',
   DLT.Area.V290fev29c in 'areas\v290fev29c\DLT.Area.V290fev29c.pas',
+  DLT.Area.V290fevdesc29 in 'areas\v290fevdesc29\DLT.Area.V290fevdesc29.pas',
   ConvRules.CapabilityProbe in '..\..\src\tools\convrules-editor\ConvRules.CapabilityProbe.pas',
   DLT.Area.V171version20 in 'areas\v171version20\DLT.Area.V171version20.pas',
   DLT.Area.V171lookupspeed in 'areas\v171lookupspeed\DLT.Area.V171lookupspeed.pas',

@@ -52,6 +52,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `site --history [--no-names]`: the same line on every routine.
 - `metrics --repair-order`: a routine is rated by the commits its lines come from, no longer by those of its file; the entry says which one it is. JSON: new field `change_from` (`routine` or `file`) on routines.
 - **Saved maps of the code, new command `codemap`:** a map of the units, types, routines and fields you choose, kept in `<index folder>\maps\<name>.dlmap.json`. `add` / `remove`, `related --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add]`, groups and notes, `show` as text, JSON, DOT or one HTML page without Graphviz. The links are read from the index at every show, never stored; `check` names the entries that are gone (exit 1).
+- `ask field-journey`: `facts.json` lists the events of the column: event, side (client, server, both), source of the side, the names the code calls and the chart nodes. Read from the field repository and the forms, without a model. The opt-in AI description (off by default) may use them; an answer that names an event the facts do not hold is rejected.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.

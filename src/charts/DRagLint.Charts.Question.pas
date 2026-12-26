@@ -309,6 +309,33 @@ type
     Path: string;
   end;
 
+  /// <summary>A place in a file: what a chart row links to.</summary>
+  TChartSpot = record
+    /// <summary>The file, as the index names it.</summary>
+    Path: string;
+    /// <summary>The 1-based line.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>One event of a database column, for the facts of the chart (2.9 FEVDESC29).</summary>
+  /// <remarks>A value type; no ownership.</remarks>
+  TChartEvent = record
+    /// <summary>The event, e.g. OnValidate.</summary>
+    Event: string;
+    /// <summary>What it belongs to: `TABLE.FIELD`, the table, or `@form.dataset`.</summary>
+    Subject: string;
+    /// <summary>Field, Dataset, or the layout type of the repository.</summary>
+    Scope: string;
+    /// <summary>client, server or both.</summary>
+    Side: string;
+    /// <summary>derived (by the rule) or set (by hand).</summary>
+    Source: string;
+    /// <summary>The names its code calls, each once.</summary>
+    Calls: TArray<string>;
+    /// <summary>The chart rows of its handlers; none when no form of the index has one.</summary>
+    Handlers: TArray<TChartSpot>;
+  end;
+
   /// <summary>What a ported chart emitter hands back (the PS emitter's result object).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -350,6 +377,14 @@ type
     /// <summary>The emitter's AnchorPaths: leaf -> the ONE full path the indexes hold; a text question only.
     /// An anchor whose leaf is absent stays plain text on the shell page.</summary>
     AnchorPaths : TArray<TAnchorPath>;
+    /// <summary>True when the question reads the events of a column: facts.json then has an `events` list, also an empty one.</summary>
+    ListsEvents : Boolean;
+    /// <summary>The events of the column the chart is about.</summary>
+    Events      : TArray<TChartEvent>;
+    /// <summary>What a reader of Events must know; '' = nothing. It becomes a note of facts.json.</summary>
+    EventsNote  : string;
+    /// <summary>The dot node of the column: an event without a drawn handler rests on it.</summary>
+    EventsAnchor: string;
   end;
 
   /// <summary>A ported chart emitter.</summary>
