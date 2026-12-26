@@ -11,7 +11,7 @@
     "what": "In the Structure form, right-clicking a lint finding and choosing Fix it applies the autofix of that single finding (`drag-lint lint <file> --fix`). For an unused unit it uses `drag-lint uses-fix`: the unit is removed or moved to the implementation uses, and the compiler verifies the change.",
     "when": "Use it when you look at one finding and want just that one fixed, instead of Fix all in unit.",
     "example": "Right-click the finding 'unit System.Math is not used' under Diagnostics and choose Fix it: the uses entry is removed, the project builds, and the node disappears. From a shell: `drag-lint uses-fix src\\Orders.pas --project Orders.dproj --db _D-RAG\\Orders.sqlite --remove-unused --apply`.",
-    "flags": "For `uses-fix`: --project and --db are required; --apply writes, otherwise it previews; --remove-unused removes instead of moving; --only `<unit,...>` restricts it to named units; --platform win32|win64; --format json lists each candidate as verified, skipped or deselected. For `lint`: --rule, --disable, --rules-dir, --json."
+    "flags": "For `uses-fix`: a unit given by path is that file, a bare name of two indexed files is refused; --project and --db are required; --apply writes, otherwise it previews; --remove-unused removes instead of moving; --only `<unit,...>` restricts it to named units; --platform win32|win64; --format json lists each candidate as verified, skipped or deselected. For `lint`: --rule, --disable, --rules-dir, --json."
   },
   "wikiPage": "Fix-it",
   "surfaces": [

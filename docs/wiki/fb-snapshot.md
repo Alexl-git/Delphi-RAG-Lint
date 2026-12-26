@@ -21,9 +21,10 @@ No IDE surface -- this is a CLI-only feature.
 
 ## What it needs
 
-An index IS required -- the `--db` flag naming the target sqlite file is
-mandatory. Whether that file must already exist beforehand is not
-documented; run `drag-lint resolve-dbs` if unsure which DB is in play.
+The `--db` flag naming the target sqlite file is mandatory. The file need not
+exist: it is created before the connection is opened, and it stays behind,
+without a snapshot, when the connection fails. Run `drag-lint resolve-dbs` if
+unsure which DB is in play.
 
 ## Example
 

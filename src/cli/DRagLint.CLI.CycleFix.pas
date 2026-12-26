@@ -785,7 +785,7 @@ type
     FPath    : string;
     FLines   : TStringList;
     FEnc     : TEncoding;
-    FTrailing: Boolean;
+    FOriginal: string;  // the text as read: Save gives untouched lines their line ends back
     FDirty   : Boolean;
   public
     constructor Create(const pPath: string);
@@ -828,7 +828,7 @@ begin
   FPath := pPath;
   FLines:= TStringList.Create;
   var Content:= DecodeSource(TSourceFile.ReadAllBytes(pPath), FEnc);
-  FTrailing  := EndsStr(#10, Content);
+  FOriginal  := Content;
   FLines.Text:= Content;
 end;
 
@@ -841,9 +841,7 @@ end;
 procedure TRepairFile.Save;
 begin
   FLines.LineBreak:= #13#10;
-  var Text:= FLines.Text;
-  if not FTrailing and EndsStr(#13#10, Text) then SetLength(Text, Length(Text) - Length(#13#10));
-  TFile.WriteAllBytes(FPath, EncodeSource(Text, FEnc));
+  TFile.WriteAllBytes(FPath, EncodeSource(KeepLineBreaks(FOriginal, FLines.Text), FEnc));
 end;
 
 // The folder of the gate's .bat files and logs: never inside the project or the shadow tree.

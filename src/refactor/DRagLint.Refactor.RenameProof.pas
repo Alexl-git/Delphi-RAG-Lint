@@ -100,6 +100,8 @@ const
   CRefuseOwnerUnknown = 'owner-unknown';
   /// <summary>A project that owns an edited file has an index nothing can trust, or does not hold the target.</summary>
   CRefuseOwnerUnverified = 'owner-unverified';
+  /// <summary>Two indexed files declare the qualified name: two units of one name, not one symbol.</summary>
+  CRefuseAmbiguousTarget = 'ambiguous-target';
 
 type
   /// <summary>One occurrence, or one fact about the target, that stops the rewrite.</summary>
@@ -1636,8 +1638,14 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT base_symbol_id, impl_symbol_id, confidence FROM dispatch_edges WHERE base_symbol_id = :i OR impl_symbol_id = :i';
+    var FirstFile: Int64:= 0;
     for var S in ReadSyms('qualified_name = :n COLLATE NOCASE', FQName) do
     begin
+      { 2.9 WRITEPATH29: overloads share a file; another file is a namesake of the unit, whose symbol nobody named }
+      if FirstFile = 0 then FirstFile:= S.FileId;
+      if S.FileId <> FirstFile then
+        Refuse(CRefuseAmbiguousTarget, FStore.GetFilePath(S.FileId), S.Line, 0,
+          Format('%s is declared in %s too; use the index of the project that holds only the one you mean', [FQName, FStore.GetFilePath(FirstFile)]));
       FGroup.AddOrSetValue(S.Id, S);
       Work.Enqueue(S);
     end;

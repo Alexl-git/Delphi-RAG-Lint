@@ -137,8 +137,9 @@ begin
   var M: TIndexRunMark:= AMarks[0];
   var Far: string:=
     if M.Phase = irpLinks then Format('all %d file(s) were read, but linking them (uses, calls) was not completed', [M.FilesDone])
-    else if M.FilesTotal > 0 then Format('at least %d of %s%d file(s) were done', [M.FilesDone, if M.TotalIsMin then 'more than ' else '', M.FilesTotal])
-    else Format('at least %d file(s) were done, their total was not stored yet', [M.FilesDone]);
+    { W39-11: a minimum the run has passed says nothing any more ("4616 of more than 134") }
+    else if (M.FilesTotal > 0) and (M.FilesDone <= M.FilesTotal) then Format('at least %d of %s%d file(s) were done', [M.FilesDone, if M.TotalIsMin then 'more than ' else '', M.FilesTotal])
+    else Format('at least %d file(s) were done, their total was not stored', [M.FilesDone]);
   Result:= Format('the index run started %s UTC did not finish (%s)',
     [FormatDateTime('yyyy-mm-dd hh":"nn":"ss', UnixToDateTime(M.StartedUnix, {AReturnUTC=}True)), Far]);
   if Length(AMarks) > 1 then Result:= Result + Format(', nor did %d more', [Length(AMarks) - 1]);

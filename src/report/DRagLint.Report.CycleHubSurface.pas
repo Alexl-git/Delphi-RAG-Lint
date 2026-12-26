@@ -233,6 +233,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Refactor.TextEdit, { KeepLineBreaks }
   System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Generics.Defaults,
   DRagLint.Core.Model, DRagLint.Report.CycleHub;
 
@@ -1026,7 +1027,7 @@ begin
     Lines.InsertRange(EndIdx, Decls);
     var G:= Head.Groups[1];
     Lines[HeadIdx]:= Lines[HeadIdx].Insert(G.Index - 1 + G.Length, ', ' + pPlan.IntfName);
-    var Text:= JoinCrLf(Lines.ToArray);
+    var Text:= KeepLineBreaks(pHubText, JoinCrLf(Lines.ToArray)); { 2.9 WRITEPATH29: an untouched line keeps its line end }
     var Mask:= CodeMaskOf(Text);
     var UsesHit:= TRegEx.Match(Text, '(?is)\binterface\b.*?\buses\b');
     if not UsesHit.Success then
@@ -1439,7 +1440,7 @@ begin
       pPlan.Why    := Format('`%s` has no initialization section and no final `end.`', [ExtractFileName(pPlan.HubPath)]);
       Exit(False);
     end;
-    pPlan.HubNewText:= JoinCrLf(Lines.ToArray);
+    pPlan.HubNewText:= KeepLineBreaks(pPlan.HubNewText, JoinCrLf(Lines.ToArray));
   finally
     Lines.Free;
     Assigns.Free;

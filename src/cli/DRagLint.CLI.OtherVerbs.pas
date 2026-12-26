@@ -436,6 +436,7 @@ uses
   DRagLint.Core.ReparseEstimate,
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir, draglint_description, draglint_extractor_version, draglint_resolver_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
+  , DRagLint.CLI.WriteTarget { which file a unit argument / a qualified name writes }
   , Winapi.Windows
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
@@ -1293,6 +1294,17 @@ begin
   var Ok: Boolean;
   var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
+  if Opts.Routine <> '' then
+  begin
+    { 2.9 WRITEPATH29: overloads in one unit are one routine name; two files are two routines }
+    var Several: string:= NamesakeRefusal(Store, Opts.Routine, Store.FindSymbolsByQualifiedName(Opts.Routine));
+    if Several <> '' then
+    begin
+      if Opts.PreviewJson then Exit(EmitRefusedPreview('narrow-param', Opts.Routine, WRITE_TARGET_AMBIGUOUS, Several));
+      Writeln(ErrOutput, 'ERROR: narrow-param: ' + Several);
+      Exit(2);
+    end;
+  end;
   { E-NARROW-CHANNEL + B25 (1.51.1): every run listens, plan runs too; shutdown / Cancel stop the planner or the gate build and roll back. }
   OpenGateStandDown('narrow-param', AArgs.DbPath);
   try
@@ -1454,6 +1466,18 @@ begin
   var Ok: Boolean;
   var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
+  if Opts.UnitName <> '' then
+  begin
+    { 2.9 WRITEPATH29: --unit is a path or a name; a name that fits two files is refused }
+    var Target: TWriteTarget:= ResolveWriteTarget(Store, Opts.UnitName);
+    if Target.Error <> '' then
+    begin
+      if Opts.PreviewJson then Exit(EmitRefusedPreview('lazy-init', Opts.UnitName, WRITE_TARGET_AMBIGUOUS, Target.Error));
+      Writeln(ErrOutput, 'ERROR: lazy-init: ' + Target.Error);
+      Exit(2);
+    end;
+    Opts.UnitPath:= Target.Path;
+  end;
   { E-NARROW-CHANNEL (148 RN): an --apply run listens, so shutdown / Cancel stop its build and roll it back. }
   if Opts.Apply then OpenGateStandDown('lazy-init', AArgs.DbPath);
   try
@@ -2095,7 +2119,8 @@ begin
     Exit(2);
   end;
 
-  OldText:= TSourceFile.ReadAllText(UnitPath, TEncoding.ANSI);
+  { 2.9 WRITEPATH29: read and written in the file's own encoding, BOM included }
+  var Fmt: TTextFileFormat:= TTextFileFormat.ReadFile(UnitPath, OldText);
   NewText:= OldText;
 
   for ProjName in ProjNames do
@@ -2132,7 +2157,7 @@ begin
     end;
   end;
   if WasAdded and AArgs.Apply then
-    TFile.WriteAllText(UnitPath, NewText, TEncoding.ANSI);
+    TFile.WriteAllBytes(UnitPath, Fmt.Encode(NewText));
 
   { Report the state as it now stands: after a write that is the new list, after
     a dry run it is the list the write WOULD produce. }
@@ -2759,6 +2784,13 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
 
+  var Several: string:= NamesakeRefusal(Store, AArgs.QName, EnumsNamed(Store, AArgs.QName)); { 2.9 WRITEPATH29 }
+  if Several <> '' then
+  begin
+    if AArgs.PreviewJson then Exit(EmitRefusedPreview('create-enum-helper', AArgs.QName, WRITE_TARGET_AMBIGUOUS, Several));
+    Writeln(ErrOutput, 'REFUSED: ' + Several);
+    Exit(2);
+  end;
   Res:= TEnumHelperRefactoring.Build(Store, AArgs.QName, Methods, ToStrMode);
 
   case Res.Action of
@@ -2952,7 +2984,9 @@ begin
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if not RoOk then Exit(2);
-  Edits:= TSafeDeleteRefactoring.Build(Store, AArgs.Name, Reason);
+  Edits:= nil;
+  Reason:= NamesakeRefusal(Store, AArgs.Name, Store.FindSymbolsByQualifiedName(AArgs.Name)); { 2.9 WRITEPATH29 }
+  if Reason = '' then Edits:= TSafeDeleteRefactoring.Build(Store, AArgs.Name, Reason);
   { 2.1 F01: --preview-json -- the plan WriteFixerEdits would write, or the refusal }
   if AArgs.PreviewJson then
     Exit(if Reason <> '' then EmitRefusedPreview('safe-delete', AArgs.Name, 'safe-delete-refused', Reason)

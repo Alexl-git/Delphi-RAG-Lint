@@ -74,6 +74,7 @@ implementation
 uses
   DRagLint.Core.Model
   , DRagLint.CLI.RenewHint
+  , DRagLint.CLI.WriteTarget { which file a unit argument / a qualified name writes }
   , DRagLint.Core.JsonFile { JsonDocText }
   , Winapi.Windows
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
@@ -666,6 +667,13 @@ begin
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
   Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
+  { 2.9 WRITEPATH29: the store answers for a namesake with equal bytes too, and the edits would go to THAT file }
+  var Target: TWriteTarget:= ResolveWriteTarget(Store, AArgs.DocUnit);
+  if Target.Error <> '' then
+  begin
+    Writeln(ErrOutput, 'document: ' + Target.Error);
+    Exit(2);
+  end;
   ResetSourceFilesRead; // 152b DOCU: record what the facts read, then refuse on stale text
   Res:= TDocBatch.DocumentUnit(Store, AArgs.DocUnit, Opts);
   var Refused: Boolean;
@@ -1324,7 +1332,10 @@ begin
   Result:= 1;
   var Syms:= Store.FindSymbolsByQualifiedName(AArgs.QName);
   Path:= if Length(Syms) > 0 then Store.GetFilePath(Syms[0].FileId) else '';
-  if (Path = '') or not TFile.Exists(Path) then
+  Err:= NamesakeRefusal(Store, AArgs.QName, Syms);
+  if Err <> '' then
+    Result:= 2
+  else if (Path = '') or not TFile.Exists(Path) then
     Err:= 'symbol not found: ' + AArgs.QName
   else
   begin
@@ -1391,6 +1402,14 @@ begin
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
   if AArgs.DocStrip then Exit(DoDocumentStripQName(AArgs, Store)); // v(ADP3 T2)
+
+  { 2.9 WRITEPATH29: BuildFor documents every overload of the name; in two files they are two units, not overloads }
+  var Several: string:= NamesakeRefusal(Store, AArgs.QName, Store.FindSymbolsByQualifiedName(AArgs.QName));
+  if Several <> '' then
+  begin
+    Writeln(ErrOutput, 'document: ' + Several);
+    Exit(2);
+  end;
 
   ResetSourceFilesRead; // 152b DOCU: see StaleFactSources
   Res:= DRagLint.Doc.Document.TDocumenter.BuildFor(Store, AArgs.QName, LoadDocHandlesOptions, AArgs.DocSeeAlso,
@@ -1533,7 +1552,9 @@ var
   PasPath  : string                      ;
   FilePaths: TArray<string>              ;
   UnitPath : string                      ;
+  UnitPaths: TArray<string>              ; { every indexed file of the exceptions unit's name }
   UnitText : string                      ;
+  UnitFmt  : TTextFileFormat             ; { encoding and BOM of UnitText }
   Plan     : TExcSyncPlan                ;
   All      : TArray<TExcEntry>           ;
   RootUnit : string                      ;
@@ -1601,6 +1622,7 @@ begin
     category error as reporting lint findings on them. }
   FilePaths:= nil;
   UnitPath := '';
+  UnitPaths:= nil;
   for Fid in Store.GetAllFileIds do
   begin
     PasPath:= Store.GetFilePath(Fid);
@@ -1610,8 +1632,19 @@ begin
     if not Own.IsOurs(PasPath) then Continue;
     { the exceptions unit itself is a TARGET, never a source of raises }
     if SameText(TPath.GetFileNameWithoutExtension(PasPath), Cfg.ExceptionsUnit) then
-      begin UnitPath:= PasPath; Continue; end;
+      begin
+        UnitPath := PasPath;
+        UnitPaths:= UnitPaths + [PasPath];
+        Continue;
+      end;
     FilePaths:= FilePaths + [PasPath];
+  end;
+  if Length(UnitPaths) > 1 then
+  begin
+    { 2.9 WRITEPATH29: the last one read used to be written }
+    EmitStatusLine(AArgs, Format('ERROR: exceptions-sync: the index holds %d units named %s: %s -- nothing written; run it on the ' +
+      'project that owns one of them, or exclude the other (exclude_paths)', [Length(UnitPaths), Cfg.ExceptionsUnit, string.Join(', ', UnitPaths)]));
+    Exit(2);
   end;
 
   Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
@@ -1621,7 +1654,7 @@ begin
 
     Created := False;
     UnitText:= '';
-    if UnitPath <> '' then UnitText:= ReadSourceFileText(UnitPath)
+    if UnitPath <> '' then UnitFmt:= TTextFileFormat.ReadFile(UnitPath, UnitText)
     else
     begin
       { No such unit in the index. Create it at the project's own root, so it
@@ -1692,6 +1725,7 @@ begin
         ORM3 did not expose it. }
       if (RootUnit <> '') and (not SameText(RootUnit, Cfg.ExceptionsUnit)) then
         Plan.NewText:= EnsureUsesEntry(Plan.NewText, RootUnit);
+      Plan.NewText:= KeepLineBreaks(UnitText, Plan.NewText); { 2.9: both helpers join every line with CRLF }
     end;
     Plan.Changed:= Created or (Plan.NewText <> UnitText);
 
@@ -1727,7 +1761,7 @@ begin
     if Plan.Changed and AArgs.Apply then
     begin
       CreateFolderIfMissing(ExtractFilePath(UnitPath));
-      TFile.WriteAllText(UnitPath, Plan.NewText, TEncoding.ANSI);
+      TFile.WriteAllBytes(UnitPath, if Created then TEncoding.ANSI.GetBytes(Plan.NewText) else UnitFmt.Encode(Plan.NewText));
       DidWrite:= True;
     end;
 

@@ -309,6 +309,14 @@ begin
   end;
 end;
 
+function HasUtf8Bom(const APath: string): Boolean;
+begin
+  if not TFile.Exists(APath) then Exit(False);
+  var Head: TBytes:= TSourceFile.ReadAllBytes(APath);
+  var Bom: TBytes:= TEncoding.UTF8.GetPreamble;
+  Result:= (Length(Head) >= Length(Bom)) and CompareMem(@Head[0], @Bom[0], Length(Bom));
+end;
+
 function RegisterExitCode(AOutcome: TRegisterOutcome): Integer;
 const
   EXIT_REFUSED = 1;
@@ -471,7 +479,12 @@ begin
 
     if Created <> '' then CreateFolderOf(Created);
     for var i: Integer:= 0 to High(NewTexts) do
-      TFile.WriteAllText(Result.Written[i], NewTexts[i], TEncoding.UTF8);
+    begin
+      { UTF-8; the BOM stays as found, a new manifest gets none (2.9 WRITEPATH29) }
+      var Bytes: TBytes:= TEncoding.UTF8.GetBytes(NewTexts[i]);
+      if HasUtf8Bom(Result.Written[i]) then Bytes:= TEncoding.UTF8.GetPreamble + Bytes;
+      TFile.WriteAllBytes(Result.Written[i], Bytes);
+    end;
 
     Result.Outcome:= roAdded;
     Result.Message:= if Created = '' then 'section added' else 'section added; created ' + Created;

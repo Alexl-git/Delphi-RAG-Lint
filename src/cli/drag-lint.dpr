@@ -1136,6 +1136,7 @@ uses
   DRagLint.CLI.IndexRun in 'DRagLint.CLI.IndexRun.pas',
   DRagLint.CLI.LintRun in 'DRagLint.CLI.LintRun.pas',
   DRagLint.CLI.UsesVerbs in 'DRagLint.CLI.UsesVerbs.pas',
+  DRagLint.CLI.WriteTarget in 'DRagLint.CLI.WriteTarget.pas',
   DRagLint.CLI.DocVerbs in 'DRagLint.CLI.DocVerbs.pas',
   DRagLint.CLI.OtherVerbs in 'DRagLint.CLI.OtherVerbs.pas',
   DRagLint.CLI in 'DRagLint.CLI.pas',
