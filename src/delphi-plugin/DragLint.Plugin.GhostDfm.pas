@@ -156,17 +156,20 @@ end;
 function TGhostOverlayManifest.AddForm(const pForm: IGhostFormSource): Integer;
 var
   Dfm, Pas: TGhostOverlayEntry;
+  Form: IGhostFormSource;
   NeedPas: Boolean;
 begin
   Result:= 0;
-  if pForm = nil then Exit;
+  { a reference of its own: a source created in the call itself is freed only when somebody held it }
+  Form:= pForm;
+  if Form = nil then Exit;
   try
-    if not pForm.IsModified then Exit;
-    Dfm.RealPath:= pForm.DfmPath;
-    Pas.RealPath:= pForm.PasPath;
+    if not Form.IsModified then Exit;
+    Dfm.RealPath:= Form.DfmPath;
+    Pas.RealPath:= Form.PasPath;
     { a form never saved has no file to stand in for (FileExists('') is False) }
     if not (FileExists(Dfm.RealPath) and FileExists(Pas.RealPath)) then Exit;
-    var Text: string:= pForm.DfmText;
+    var Text: string:= Form.DfmText;
     if Text = '' then
     begin
       Inc(FFormFailures);
@@ -177,7 +180,7 @@ begin
     NeedPas:= IndexOf(Pas.RealPath) < 0;
     if NeedPas then
     begin
-      Pas.Content:= pForm.PasBytes;
+      Pas.Content:= Form.PasBytes;
       Pas.Synthetic:= True;
     end;
   except  // dl:ok try-except-swallowed@f990 -- GHOST-1 rule: a form that cannot be read adds nothing and is counted in FormFailures; the .pas-only overlay stands
