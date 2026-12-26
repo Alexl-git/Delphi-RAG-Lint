@@ -750,6 +750,7 @@ uses
   DLT.Area.V290lintspeed29a in 'areas\v290lintspeed29a\DLT.Area.V290lintspeed29a.pas',
   DLT.V290lintspeed29a.NarrowedRuns in 'areas\v290lintspeed29a\DLT.V290lintspeed29a.NarrowedRuns.pas',
   DLT.Area.V290lintspeed29b in 'areas\v290lintspeed29b\DLT.Area.V290lintspeed29b.pas',
+  DLT.V290lintspeed29b.AnsiSource in 'areas\v290lintspeed29b\DLT.V290lintspeed29b.AnsiSource.pas',
   DLT.V290lintspeed29b.ScanJobs in 'areas\v290lintspeed29b\DLT.V290lintspeed29b.ScanJobs.pas',
   DLT.V290lintspeed29b.ShardFile in 'areas\v290lintspeed29b\DLT.V290lintspeed29b.ShardFile.pas',
   DLT.Area.V280sibling28 in 'areas\v280sibling28\DLT.Area.V280sibling28.pas',

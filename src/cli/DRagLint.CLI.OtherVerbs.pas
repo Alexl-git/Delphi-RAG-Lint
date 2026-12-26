@@ -4179,7 +4179,7 @@ var
 begin
   if AArgs.InFile = '' then begin Writeln('Usage: drag-lint dump-pp-lex --file PATH'); Exit(2); end;
   if not FileExists(AArgs.InFile) then begin Writeln(Format('File not found: %s', [AArgs.InFile])); Exit(2); end;
-  Src:= TSourceFile.ReadAllText(AArgs.InFile, TEncoding.UTF8);
+  Src:= ReadSourceFileText(AArgs.InFile);
   Chunks:= LexDirectives(Src);
   for C in Chunks do
   begin

@@ -1037,7 +1037,7 @@ class procedure TDocLintRules.NoteNotGraded(ADecls: Integer; const AFiles: TArra
 begin
   if ADecls = 0 then Exit;
   var Named: string:= string.Join(', ', Copy(AFiles, 0, STALE_NOTE_MAX_NAMED));
-  Writeln(ErrOutput, Format('drag-lint: doc-drift: %d declaration(s) NOT graded for <exception> / facts-block drift -- ' +
+  Writeln(ErrOutput, Format('drag-lint: doc-drift: %d declaration(s) NOT graded for <exception> / facts-block drift -- ' +  // dl:ok writeln-in-source@5bd9 -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
     'their facts are read from %d file(s) changed since indexing (%s), whose indexed line ranges no longer match the text. ' +
     'Reindex first: drag-lint index --project <file.dproj> --db <db>', [ADecls, Length(AFiles), Named]));
 end;
@@ -1057,10 +1057,10 @@ begin
     NoteNotGraded(Part.StaleDecls, Part.StaleFiles);
     if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
     begin
-      Writeln(ErrOutput, Format('  DOC-DRIFT BREAKDOWN (%d decl(s), %d with a live doc)', [GDocDriftProfile.DeclCount, GDocDriftProfile.DiffCount]));
-      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['list documented decls', GDocDriftProfile.Decls / TStopwatch.Frequency]));
-      Writeln(ErrOutput, Format('    %-28s %10.2f s (%s)', ['ExistingDocFor'       , GDocDriftProfile.Existing / TStopwatch.Frequency, ExistingDocFileReads]));
-      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['TDocDrift.Analyze'    , GDocDriftProfile.Analyze / TStopwatch.Frequency]));
+      Writeln(ErrOutput, Format('  DOC-DRIFT BREAKDOWN (%d decl(s), %d with a live doc)', [GDocDriftProfile.DeclCount, GDocDriftProfile.DiffCount]));  // dl:ok writeln-in-source@b5cc -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
+      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['list documented decls', GDocDriftProfile.Decls / TStopwatch.Frequency]));  // dl:ok writeln-in-source@7530 -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
+      Writeln(ErrOutput, Format('    %-28s %10.2f s (%s)', ['ExistingDocFor'       , GDocDriftProfile.Existing / TStopwatch.Frequency, ExistingDocFileReads]));  // dl:ok writeln-in-source@1edf -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
+      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['TDocDrift.Analyze'    , GDocDriftProfile.Analyze / TStopwatch.Frequency]));  // dl:ok writeln-in-source@9dd0 -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
       Writeln(ErrOutput, Format('    %-28s %10.2f s', ['  of which facts rebuild', TDocDrift.FactsBuildTicks / TStopwatch.Frequency]));
       Writeln(ErrOutput, DocFactsBuildProfile);
       Flush(ErrOutput);
