@@ -74,7 +74,6 @@ begin
   Result:= [
     Rule(RULE_MIXED_AND_OR, CATEGORY_BUGS, SEV_HINT, 'and and or in one condition without brackets around the and: A or B and C means A or (B and C)', CheckMixedAndOr),
     Rule(RULE_CALL_TWICE, CATEGORY_BUGS, SEV_WARNING, 'The same call with the same arguments stands twice in a row', CheckCallTwice),
-    Rule(RULE_GOTO_INTO_LOOP, CATEGORY_BUGS, SEV_WARNING, 'goto jumps into a loop from outside: the loop starts with a counter or a condition that was never set', CheckGotoIntoLoop),
     Rule(RULE_INLINE_TOO_LATE, CATEGORY_OTHER, SEV_HINT, 'Body of an inline routine stands below a call of it in the same unit: that call is not expanded, and the compiler does not say so', CheckInlineTooLate),
     Rule(RULE_WARN_LEFT_OFF, CATEGORY_OTHER, SEV_HINT, 'One compiler message switched off ({$WARN X OFF}) between two routines or inside one and not switched back on: it stays off for the rest of the unit', CheckWarnLeftOff),
     Rule(RULE_VAR_COULD_BE_OUT, CATEGORY_REFACTOR, SEV_HINT, 'var parameter that the routine always writes before it reads it: out says so to the caller', CheckVarCouldBeOut),

@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 769. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 768. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -134,7 +134,6 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`getlasterror-after-other-call`](getlasterror-after-other-call.md) - GetLastError or RaiseLastOSError in the failure path of a Win32 call, after another call that may have replaced the code (CloseHandle, ShowMessage, a logging routine): the wrong error is reported. Store GetLastError directly after the call that failed. Needs --db to judge the project's own routines
 * [`global-form-variable`](global-form-variable.md) - Unit-level global variable of the form class type -- potential leak
 * [`global-formatsettings-modified`](global-formatsettings-modified.md) - The process-wide FormatSettings (or one of the deprecated global format variables) is assigned: every thread and every later conversion sees the change. Keep a local TFormatSettings (TFormatSettings.Create / TFormatSettings.Invariant) and pass it to the conversion instead.
-* [`goto-into-loop`](goto-into-loop.md) - goto jumps into a loop from outside: the loop starts with a counter or a condition that was never set
 * [`guid-on-generic-interface`](guid-on-generic-interface.md) - Generic interface carries a GUID -- all instantiations share it, so Supports / QueryInterface cannot tell them apart; drop the GUID or put it on a non-generic base interface.
 * [`handler-type-never-raised`](handler-type-never-raised.md) - Exception handler for a project type that nothing raises or builds
 * [`hides-ancestor-virtual`](hides-ancestor-virtual.md) - Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)

@@ -1,6 +1,6 @@
-# Eight rules about names, parameters, calls and directives of one unit
+# Seven rules about names, parameters, calls and directives of one unit
 
-Since 2.9. All eight are **OFF** by default and have no autofix. Switch one on with `--enable <id>` or in the
+Since 2.9. All seven are **OFF** by default and have no autofix. Switch one on with `--enable <id>` or in the
 configuration, or run it alone:
 
 ```text
@@ -13,7 +13,6 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 |---|---|---|---|
 | `mixed-and-or-without-brackets` | hint | `A or B and C`: `and` binds tighter, the text means `A or (B and C)` | `lint`, `lint-all` |
 | `same-call-twice-in-a-row` | warning | a call that loads, assigns, clears, opens, closes, saves or frees, twice in a row with the same arguments | `lint`, `lint-all` |
-| `goto-into-loop` | warning | a `goto` from outside to a label in a loop | `lint`, `lint-all` |
 | `inline-body-after-call` | hint | an `inline` routine that is called above its body: the call is not expanded | `lint`, `lint-all` |
 | `warning-message-off-not-restored` | hint | `{$WARN X OFF}` for one routine that stays off for the rest of the unit | `lint`, `lint-all` |
 | `var-param-could-be-out` | hint | a `var` parameter that every path writes before it is read | both, with an index |
@@ -37,11 +36,6 @@ Reported only for names that start with a word for a state: `Load`, `Assign`, `C
 `Copy`, `Save`, `Sort`, `Reset`, `Update`, `Refresh`, `Register`, `Validate`. `Add`, `Delete`, `Next` and `Read` mean
 something else the second time; `BeginUpdate` and `EnableControls` count; `SetTab` of a report adds one more tab. Silent when an
 argument is a call, and when a remark stands beside the call or between the two.
-
-## goto-into-loop
-
-The compiler allows the jump. The start of the `for` loop is skipped, so its counter has no value. A jump inside the loop or out of
-it is silent.
 
 ## inline-body-after-call
 
@@ -83,4 +77,17 @@ type needs, overloads, `Register`, exported routines, and a list of constants wh
 
 ## Measured
 
-MEASURED
+32 code bases, applications and open source libraries. The rules that need an index ran on eight of them, `interface-name-used-only-here`
+on two applications. "Read" is the number of findings compared with the source.
+
+| Rule | Findings | Read | Right |
+|---|---|---|---|
+| `mixed-and-or-without-brackets` | 260 | 75 | all; a bit mask found at first is silent now |
+| `inline-body-after-call` | 91 | 25 | all |
+| `var-param-could-be-out` | 419 | 26 | all |
+| `local-hides-unit-level-name` | 84 | 34 | all; often a harmless short name such as `cr` |
+| `interface-name-used-only-here` | 102 | 102 by a text search | 87; the others are used by test programs whose index the run did not have |
+| `same-call-twice-in-a-row` | 4 | 4 | all; too few to say more |
+| `warning-message-off-not-restored` | 4 | 4 | all; too few to say more |
+
+A rule for `goto` into a loop was tried and left out: one finding in 32 code bases, and that one was meant so.

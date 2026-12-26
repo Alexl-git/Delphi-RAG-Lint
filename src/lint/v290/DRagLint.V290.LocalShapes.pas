@@ -1,6 +1,6 @@
 unit DRagLint.V290.LocalShapes;
 
-{ Four shapes that one parse tree answers: and / or without brackets, the same call twice in a row, goto into a loop, and an
+{ Three shapes that one parse tree answers: and / or without brackets, the same call twice in a row, and an
   inline routine whose body comes too late for a call above it. No index is needed. }
 
 interface
@@ -15,8 +15,6 @@ const
   RULE_MIXED_AND_OR = 'mixed-and-or-without-brackets';
   /// <summary>Rule id: the same call statement twice in a row.</summary>
   RULE_CALL_TWICE = 'same-call-twice-in-a-row';
-  /// <summary>Rule id: a goto whose label stands inside a loop the goto is not in.</summary>
-  RULE_GOTO_INTO_LOOP = 'goto-into-loop';
   /// <summary>Rule id: an inline routine called above its body.</summary>
   RULE_INLINE_TOO_LATE = 'inline-body-after-call';
 
@@ -32,11 +30,6 @@ function CheckMixedAndOr(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 /// moves on, adds or reads (Next, Add, Read) does something new each time and is silent, as is a pair with a comment or a compiler
 /// directive between or behind the calls.</returns>
 function CheckCallTwice(AUnit: TBugShapeUnit): TArray<TLintFinding>;
-
-/// <summary>Finds a goto to a label inside a for, while or repeat loop that the goto itself is not in.</summary>
-/// <param name="AUnit">The parsed unit.</param>
-/// <returns>One finding per goto.</returns>
-function CheckGotoIntoLoop(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 
 /// <summary>Finds inline routines with a body below a call in the same unit.</summary>
 /// <param name="AUnit">The parsed unit.</param>
@@ -59,8 +52,6 @@ const
   N_CALL   = 'exprCall';
   N_DOT    = 'exprDot';
   N_IDENT  = 'identifier';
-  N_LABEL  = 'label';
-  N_GOTO   = 'goto';
   N_ROUTINE   = 'defProc';
   N_STATEMENT = 'statement';
   N_ATTRIBUTE = 'procAttribute';
@@ -72,7 +63,6 @@ const
   K_AND = 'kAnd';
   K_OR  = 'kOr';
   COMPARISONS: array[0..7] of string = ('kEq', 'kNeq', 'kLt', 'kLte', 'kGt', 'kGte', 'kIn', 'kIs');
-  LOOPS: array[0..3] of string = ('for', 'foreach', 'while', 'repeat');
   LATE_BOUND: array[0..3] of string = ('kVirtual', 'kDynamic', 'kOverride', 'kAbstract');
   { First words of routines that bring something into a state: the second call finds that state already. }
   { Not Set..: SetTab adds a tab with each call. Not Enable.. / Disable.. / Show..: EnableControls counts, ShowMessage shows again. }
@@ -80,7 +70,6 @@ const
     'update', 'refresh', 'register', 'validate');
   MSG_MIXED = 'and binds tighter than or: this reads as %s. Put the brackets there, or around the or when that was meant';
   MSG_TWICE = '%s stands twice in a row with the same arguments: one of the two is too much, or one was meant for something else';
-  MSG_GOTO  = 'goto %s jumps into the %s loop of line %d from outside: its counter or condition is not set. Move the label in front of the loop';
   MSG_INLINE = '%s is inline, but its body starts in line %d, below this call: the compiler makes a normal call here and does not report it. ' +
     'Move the body above its first call';
   SHOWN_CHARS = 60;
@@ -202,31 +191,6 @@ begin
     if (CalledName(AUnit, LSecond) = '') or (AUnit.Text(LFirst) <> AUnit.Text(LSecond)) then Continue;
     if AUnit.TextAfter(LSecond).Contains('//') or AUnit.TextAfter(LSecond).Contains('{') or HasInnerCall(LFirst) then Continue;
     Result:= Result + [AUnit.Finding(RULE_CALL_TWICE, LSecond, Format(MSG_TWICE, [LName]))];
-  end;
-end;
-
-{ ---- goto-into-loop ---- }
-
-function CheckGotoIntoLoop(AUnit: TBugShapeUnit): TArray<TLintFinding>;
-begin
-  Result:= nil;
-  if not AUnit.SourceHas(N_GOTO) then Exit;
-  for var LRoutine: TTSNode in AUnit.Nodes(N_ROUTINE) do
-  begin
-    var LGotos: TArray<TTSNode>:= NodesUnder(LRoutine, N_GOTO);
-    if LGotos = nil then Continue;
-    for var LLabel: TTSNode in NodesUnder(LRoutine, N_LABEL) do
-    begin
-      if not (TBugShapeUnit.Routine(LLabel) = LRoutine) then Continue;
-      var LLoop: TTSNode:= LLabel.Parent;
-      while not (LLoop = LRoutine) and not MatchStr(LLoop.NodeType, LOOPS) do LLoop:= LLoop.Parent;
-      if LLoop = LRoutine then Continue;
-      for var LGoto: TTSNode in LGotos do
-        if (LGoto.NamedChildCount > 1) and (AUnit.Key(LGoto.NamedChild(1)) = AUnit.Key(LLabel.NamedChild(0))) and
-          ((LGoto.StartByte < LLoop.StartByte) or (LGoto.StartByte >= LLoop.EndByte)) then
-          Result:= Result + [AUnit.Finding(RULE_GOTO_INTO_LOOP, LGoto, Format(MSG_GOTO,
-            [AUnit.Text(LLabel.NamedChild(0)), if LLoop.NodeType = 'foreach' then 'for' else LLoop.NodeType, TBugShapeUnit.LineOf(LLoop)]))];
-    end;
   end;
 end;
 

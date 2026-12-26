@@ -420,7 +420,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "42e546f878b9e1ca3148bc60af7b0ffc814f43424fe1a5899f40453f0f9583d9",
+    "hash": "e05db47270986b8cc962176bb85e91ff6fae84b6816a4d8e2f8844e81a0b137f",
     "version": "2.7.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -576,7 +576,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "822ec402e86d8266574856e10e257e08ae3752b8615b2af07bf95eefcd6302e3",
+    "hash": "890e62d66a165a672eb13e38e4f09b3e30d7d588fcbd9d021c920dfcc6b983f4",
     "version": "2.7.0"
   },
   "features/fix-all-reliability.md": {
@@ -584,7 +584,7 @@
     "version": "2.4.0"
   },
   "features/fix-it.md": {
-    "hash": "45ecf922fbe350eb8891297c996758719f672bedadf523f43b47b703fb74718c",
+    "hash": "819bff53818dce129d4c8cbb679f16ed3b5f9e79eb4ab1fd1b37d26992e7053e",
     "version": "2.7.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -832,7 +832,7 @@
     "version": "2.6.0"
   },
   "features/lint-rules.md": {
-    "hash": "1657d102234f1a702773271785d66a1382b5740dd6a0979fb2485c2b32d068c8",
+    "hash": "d4e3cb0d11fbc75a07750e02104e0a4b2af1d19a01ee7e3b1b78a953138792ab",
     "version": "2.7.0"
   },
   "features/lint-tree.md": {
@@ -1248,7 +1248,7 @@
     "version": "2.5.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "6a62c68c2add37cbb357cc1f1849a3059e8d5e54428a4b3d6b95ff833d6cc652",
+    "hash": "7d840169a2ac7667b65ebd5bd8a4834fed190ea943c47305611322fe370c4436",
     "version": "2.7.0"
   },
   "features/safe-delete.md": {
@@ -1380,7 +1380,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "e30f3a4a6c2b0129df3b0b7f34e27b87575efad18421c34a8c952f49df7d69ea",
+    "hash": "fbdafc0441ac1d53e8cf8c64d45b60212d957bdb0a9dfb3bd5e63d4d2abfa299",
     "version": "2.7.0"
   },
   "features/team-export.md": {
@@ -1860,7 +1860,7 @@
     "version": "2.7.0"
   },
   "features/v290-local-rules.md": {
-    "hash": "997e4367afe6ef8fd5f8ab015c74cc072ba3c319d10da1ee3ae0165f6a9a9f43",
+    "hash": "1c78c1c549d37d65e816e5c8b80272b8e96816be9fb8a7980ff84de986bbb57f",
     "version": "2.7.0"
   },
   "features/verify-before-write.md": {

@@ -34,9 +34,6 @@ type
     /// argument that is a call, and a remark beside the call.</summary>
     [Test]
     procedure SameCallTwice;
-    /// <summary>goto-into-loop reports a jump from outside; silent for a jump inside the loop and out of it.</summary>
-    [Test]
-    procedure GotoIntoLoop;
     /// <summary>inline-body-after-call reports the first call above the body; silent for overloads, virtual methods and names a parameter hides.</summary>
     [Test]
     procedure InlineTooLate;
@@ -86,13 +83,12 @@ const
   FIXTURE       = 'tests\lint-project\localrules';
   RULE_MIXED    = 'mixed-and-or-without-brackets';
   RULE_TWICE    = 'same-call-twice-in-a-row';
-  RULE_GOTO     = 'goto-into-loop';
   RULE_INLINE   = 'inline-body-after-call';
   RULE_WARN_OFF = 'warning-message-off-not-restored';
   RULE_OUT      = 'var-param-could-be-out';
   RULE_HIDES    = 'local-hides-unit-level-name';
   RULE_ONLY     = 'interface-name-used-only-here';
-  ALL_RULES: array[0..7] of string = (RULE_MIXED, RULE_TWICE, RULE_GOTO, RULE_INLINE, RULE_WARN_OFF, RULE_OUT, RULE_HIDES, RULE_ONLY);
+  ALL_RULES: array[0..6] of string = (RULE_MIXED, RULE_TWICE, RULE_INLINE, RULE_WARN_OFF, RULE_OUT, RULE_HIDES, RULE_ONLY);
   { the units whose interface holds a name that only they use }
   ONLY_UNITS: array[0..3] of string = ('uKeep', 'uKeepOther', 'uInline', 'uHidden');
   MARK_HIT     = '// HIT';
@@ -100,6 +96,15 @@ const
   MARK_BELOW   = '+2';
   LINES_BELOW  = 2;
   SHOWN_CHARS  = 200;
+
+/// <summary>The numbers as a comma list.</summary>
+function Joined(const pLines: TList<Integer>): string;
+begin
+  var Texts: TArray<string>:= nil;
+  SetLength(Texts, pLines.Count);
+  for var I: Integer:= 0 to pLines.Count - 1 do Texts[I]:= IntToStr(pLines[I]);
+  Result:= string.Join(',', Texts);
+end;
 
 /// <summary>The finding lines of pRule in pUnit of a findings array, sorted, each line once, as a comma list. pUnit '' = in all units.</summary>
 function FindingLines(const pJson, pRule, pUnit: string): string;
@@ -115,8 +120,7 @@ begin
         not Lines.Contains(Line) then Lines.Add(Line);
     end;
     Lines.Sort;
-    Result:= '';
-    for var Line: Integer in Lines do Result:= Result + (if Result = '' then '' else ',') + IntToStr(Line);
+    Result:= Joined(Lines);
   finally
     Lines.Free;
     Doc.Free;
@@ -126,11 +130,15 @@ end;
 /// <summary>The numbers of the lines of pUnit that pMark means, as a comma list.</summary>
 function MarkedLines(const pUnit, pMark: string): string;
 begin
-  Result:= '';
   var Text: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo(FIXTURE + '\' + pUnit + '.pas'));
-  for var I: Integer:= 0 to High(Text) do
-    if Text[I].Contains(pMark) then
-      Result:= Result + (if Result = '' then '' else ',') + IntToStr(I + 1 + (if Text[I].Contains(pMark + MARK_BELOW) then LINES_BELOW else 0));
+  var Lines: TList<Integer>:= TList<Integer>.Create;
+  try
+    for var I: Integer:= 0 to High(Text) do
+      if Text[I].Contains(pMark) then Lines.Add(I + 1 + (if Text[I].Contains(pMark + MARK_BELOW) then LINES_BELOW else 0));
+    Result:= Joined(Lines);
+  finally
+    Lines.Free;
+  end;
   Assert.IsTrue(Result <> '', pUnit + ' has marks ' + pMark);
 end;
 
@@ -173,12 +181,6 @@ procedure TDLTV290LocalRulesTest.SameCallTwice;
 begin
   // positive-control: same-call-twice-in-a-row
   CheckUnit('uTwice', RULE_TWICE);
-end;
-
-procedure TDLTV290LocalRulesTest.GotoIntoLoop;
-begin
-  // positive-control: goto-into-loop
-  CheckUnit('uJump', RULE_GOTO);
 end;
 
 procedure TDLTV290LocalRulesTest.InlineTooLate;

@@ -299,7 +299,6 @@
   "global-only-uses-edge": {"type": "maintainability"},
   "global-set-in-initialization-never-freed": {"type": "reliability"},
   "god-class": {"type": "maintainability"},
-  "goto-into-loop": {"type": "reliability"},
   "goto-statement": {"type": "reliability"},
   "grouped-declaration": {"type": "maintainability"},
   "guarded-variable-reassigned": {"type": "reliability"},

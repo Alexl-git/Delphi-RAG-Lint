@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 769. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 768. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -132,7 +132,6 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 769. A 
 * [`getlasterror-after-other-call`](Rule-Examples-bug-patterns-e-m#getlasterror-after-other-call) - GetLastError or RaiseLastOSError in the failure path of a Win32 call, after another call that may have replaced the code (CloseHandle, ShowMessage, a logging routine): the wrong error is reported. Store GetLastError directly after the call that failed. Needs --db to judge the project's own routines
 * [`global-form-variable`](Rule-Examples-bug-patterns-e-m#global-form-variable) - Unit-level global variable of the form class type -- potential leak
 * [`global-formatsettings-modified`](Rule-Examples-bug-patterns-e-m#global-formatsettings-modified) - The process-wide FormatSettings (or one of the deprecated global format variables) is assigned: every thread and every later conversion sees the change. Keep a local TFormatSettings (TFormatSettings.Create / TFormatSettings.Invariant) and pass it to the conversion instead.
-* [`goto-into-loop`](Rule-Examples-bug-patterns-e-m#goto-into-loop) - goto jumps into a loop from outside: the loop starts with a counter or a condition that was never set
 * [`guid-on-generic-interface`](Rule-Examples-bug-patterns-e-m#guid-on-generic-interface) - Generic interface carries a GUID -- all instantiations share it, so Supports / QueryInterface cannot tell them apart; drop the GUID or put it on a non-generic base interface.
 * [`handler-type-never-raised`](Rule-Examples-bug-patterns-e-m#handler-type-never-raised) - Exception handler for a project type that nothing raises or builds
 * [`hides-ancestor-virtual`](Rule-Examples-bug-patterns-e-m#hides-ancestor-virtual) - Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)

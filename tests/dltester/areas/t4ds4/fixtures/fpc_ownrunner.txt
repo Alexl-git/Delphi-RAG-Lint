@@ -334,7 +334,6 @@ rtl-result-discarded	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pa
 dfm-tab-order-not-visual	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 mixed-and-or-without-brackets	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
 same-call-twice-in-a-row	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
-goto-into-loop	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
 inline-body-after-call	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
 warning-message-off-not-restored	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
 var-param-could-be-out	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas

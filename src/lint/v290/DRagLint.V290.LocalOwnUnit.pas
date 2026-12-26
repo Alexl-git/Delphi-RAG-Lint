@@ -275,7 +275,7 @@ begin
     while not LRows.Eof do
     begin
       var LSuspect: TSuspect;
-      LSuspect.Id:= LRows.FieldByName('id').AsLargeInt;
+      LSuspect.Id:= LRows.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-25 W37: one pass over a small result, names keep the columns readable
       LSuspect.FileId:= LRows.FieldByName('file_id').AsLargeInt;
       LSuspect.Name:= LRows.FieldByName('name').AsString;
       LSuspect.Kind:= LRows.FieldByName('kind').AsString;
@@ -349,7 +349,7 @@ begin
         end, LPrograms);
       if LVerdict = svUndecided then NoteUndecidedSite(LPath, LSuspect.Line, RULE_USED_ONLY_HERE, LShared.Blocker);
       if (LVerdict = svNotShared) and (LOthers.Lists(LPath) <> '') then Continue;  // a program this run has no index of
-      if not (LVerdict in [svUsedElsewhere, svUndecided]) then Result:= Result + [FindingOf(LSuspect)];
+      if LVerdict not in [svUsedElsewhere, svUndecided] then Result:= Result + [FindingOf(LSuspect)];
     end;
   finally
     LOthers.Free;

@@ -306,7 +306,6 @@ global-formatsettings-modified	22	text	(TFormatSettings.Create / TFormatSettings
 global-only-uses-edge	0	any
 global-set-in-initialization-never-freed	0	any
 god-class	0	any
-goto-into-loop	0	any
 goto-statement	0	any
 grouped-declaration	0	any
 guarded-variable-reassigned	0	any

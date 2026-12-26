@@ -40,7 +40,7 @@ const
 function CheckVarCouldBeOut(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 begin
   Result:= nil;
-  if (AUnit.Ctx.Store = nil) or (AUnit.Ctx.FileId = 0) or not (AUnit.Ctx.Store is TSQLiteSymbolStore) then Exit;
+  if (AUnit.Ctx.Store = nil) or (AUnit.Ctx.FileId = 0) or (AUnit.Ctx.Store is not TSQLiteSymbolStore) then Exit;
   var LStore: TSQLiteSymbolStore:= AUnit.Ctx.Store as TSQLiteSymbolStore;
   var LParsed: TParsedFile:= TAstParseCache.Get(AUnit.Ctx.Path);
   for var LParam: TOutParam in OutParamCandidates(LParsed.Tree.RootNode, LParsed.Src) do

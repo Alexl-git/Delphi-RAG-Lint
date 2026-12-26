@@ -5,7 +5,6 @@ program LocalRules;
 uses
   uMixed in 'uMixed.pas',
   uTwice in 'uTwice.pas',
-  uJump in 'uJump.pas',
   uInline in 'uInline.pas',
   uWarnOff in 'uWarnOff.pas',
   uWarnWhole in 'uWarnWhole.pas',

@@ -2643,46 +2643,6 @@ end;
 
 TFormatSettings came with Delphi 7. In Delphi 5 convert with the process settings and replace the separator in the result string.
 
-## goto-into-loop
-
-goto jumps into a loop from outside: the loop starts with a counter or a condition that was never set
-
-The jump skips the start of the for loop: the counter has no value yet, so the loop runs an unknown number of times and can read outside the array.
-
-Default: OFF, warning.
-
-**Wrong**
-
-```pascal
-function SumFrom(const AValues: array of Integer; ASkipFirst: Boolean): Integer;
-label
-  NextValue;
-var
-  Index: Integer;
-begin
-  Result := 0;
-  if ASkipFirst then goto NextValue;
-  for Index := 0 to High(AValues) do
-  begin
-    Result := Result + AValues[Index];
-    NextValue:
-  end;
-end;
-```
-
-**Right**
-
-```pascal
-function SumFrom(const AValues: array of Integer; ASkipFirst: Boolean): Integer;
-var
-  Index: Integer;
-begin
-  Result := 0;
-  for Index := Ord(ASkipFirst) to High(AValues) do
-    Result := Result + AValues[Index];
-end;
-```
-
 ## guid-on-generic-interface
 
 Generic interface carries a GUID -- all instantiations share it, so Supports / QueryInterface cannot tell them apart; drop the GUID or put it on a non-generic base interface.

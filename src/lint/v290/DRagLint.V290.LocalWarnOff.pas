@@ -128,12 +128,13 @@ begin
   Result:= nil;
   var LSource: string:= TEncoding.UTF8.GetString(TAstParseCache.Get(AUnit.Ctx.Path).RawSrc);
   if not LSource.ToUpper.Contains('$WARN ') or LSource.ToUpper.Contains(WORD_POP) then Exit;
+  var LDirective: TRegEx:= TRegEx.Create(DIRECTIVE);
   var LOff: TDictionary<string, TNote>:= TDictionary<string, TNote>.Create;
   var LOrder: TList<string>:= TList<string>.Create;
   try
     for var LNote: TNote in NotesOf(LSource) do
     begin
-      var LMatch: TMatch:= TRegEx.Match(LNote.Text, DIRECTIVE);
+      var LMatch: TMatch:= LDirective.Match(LNote.Text);
       if not LMatch.Success then Continue;
       var LId: string:= LMatch.Groups[GROUP_ID].Value.ToUpper;
       if not SameText(LMatch.Groups[GROUP_STATE].Value, WORD_OFF) then LOff.Remove(LId)

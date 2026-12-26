@@ -299,7 +299,6 @@
   "global-only-uses-edge": {},
   "global-set-in-initialization-never-freed": {"cwe": ["CWE-401"]},
   "god-class": {},
-  "goto-into-loop": {"misra": ["MISRA-C-2012-R15.3"]},
   "goto-statement": {"cwe": ["CWE-1075"], "misra": ["MISRA-C-2012-R15.1"]},
   "grouped-declaration": {},
   "guarded-variable-reassigned": {"cwe": ["CWE-401"], "cert": ["MEM31-C"], "misra": ["MISRA-C-2012-R22.1"], "weak": ["MISRA-C-2012-R22.1"]},
