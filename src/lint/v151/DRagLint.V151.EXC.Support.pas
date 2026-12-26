@@ -394,6 +394,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsBareInherited(const AStmt: TTSNode): Boolean; static;
+    /// <summary>Finds the first bare `inherited;` below a node, at any depth, outside nested routines.</summary>
+    /// <param name="N">Where to look; the node itself counts.</param>
+    /// <param name="AFound">The statement; only meaningful when the answer is True.</param>
+    /// <returns>True when there is one.</returns>
+    class function FindBareInherited(const N: TTSNode; out AFound: TTSNode): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->Lower-case method name an `inherited`
     /// statement names ('' for the bare form); AArgs = call args or null.</summary>
     /// <param name="AStmt"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -1703,33 +1708,32 @@ begin
 end;
 
 { inherited-without-ancestor: bare inherited in a plain new method no ancestor declares. }
+{ The first bare `inherited;` below N at any depth (2.9: also inside an if or a try), not in a nested routine or an
+  anonymous method. }
+class function TExcRun.FindBareInherited(const N: TTSNode; out AFound: TTSNode): Boolean;
+var
+  I: Integer;
+begin
+  AFound:= N;
+  Result:= IsBareInherited(N);
+  I:= 0;
+  while (not Result) and (I < N.NamedChildCount) do
+  begin
+    Result:= (N.NamedChild(I).NodeType <> 'defProc') and (N.NamedChild(I).NodeType <> 'lambda') and FindBareInherited(N.NamedChild(I), AFound);
+    Inc(I);
+  end;
+end;
+
 procedure TExcRun.CheckNoAncestor(const ADef: TTSNode; const AInfo: TExcMethodInfo; const AClass: string);
 var
   Body    : TTSNode;
-  Stmts    : TList<TTSNode>;
-  S        : TTSNode;
   Vis      : string;
   Bare     : TTSNode;
-  Found    : Boolean;
 begin
   if AInfo.IsOverride or AInfo.IsReintro or AInfo.IsMessage or AInfo.IsVirtual or AInfo.IsCtorDtor  // dl:ok boolean-expression-complexity@bd59 -- REVIEWED 2026-11-14 v151 INT: one flat predicate over fixed values; splitting it does not make it clearer
      or AInfo.IsClassProc then Exit;
   Body:= ADef.ChildByField('body');
-  if Body.IsNull or (Body.NodeType <> 'block') then Exit;
-  Found:= False;
-  Bare:= Default(TTSNode);
-  Stmts:= BodyStatements(Body);
-  try
-    for S in Stmts do
-      if IsBareInherited(S) then begin
-        Bare:= S;
-        Found:= True;
-        Break;
-      end;
-  finally
-    Stmts.Free;
-  end;
-  if not Found then Exit;
+  if Body.IsNull or (Body.NodeType <> 'block') or not FindBareInherited(Body, Bare) then Exit;
   if AncestorMember(AClass, AInfo.Name, Vis) <> 0 then Exit;
   EmitAt(Bare, 'inherited-without-ancestor',
     Format('"inherited" in "%s" does nothing: no ancestor of %s declares a method of that name (forgotten override?)',

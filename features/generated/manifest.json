@@ -46040,7 +46040,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comm... (dead-code, hint, fixable)",
+        "summary": "Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comm... (dead-code, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

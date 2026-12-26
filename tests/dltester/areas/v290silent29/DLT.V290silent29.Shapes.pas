@@ -119,6 +119,43 @@ type
     /// <summary>large-stack-local: the size of an element is what SizeOf says on Win64; one element above the limit of
     /// 65536 bytes is reported, one below is not.</summary>
     [Test] procedure StackElementSizes;
+    /// <summary>create-inside-try, constructor first in the try: silent when the variable is nil there, because it was set to nil
+    /// (also inline, or above an enclosing if or try) or because an anonymous method captures it.</summary>
+    /// <param name="pText">The routine.</param>
+    /// <param name="pLines">Expected lines, '-' for none.</param>
+    [Test]
+    [TestCase('Plain', 'procedure P;~var L: TStringList;~begin~  try~    L := TStringList.Create;~  finally~    L.Free;~  end;~end;|9', '|')]
+    [TestCase('InlineNil', 'procedure P;~begin~  var L: TStringList := nil;~  try~    L := TStringList.Create;~  finally~    L.Free;~  end;~end;|-', '|')]
+    [TestCase('NilAboveTry', 'procedure P;~var L: TStringList;~begin~  L := nil;~  try~    try~      L := TStringList.Create;~    finally~      L.Free;~    end;~  except~  end;~end;|-', '|')]
+    [TestCase('NilAboveIf', 'procedure P(B: Boolean);~var L: TStringList;~begin~  L := nil;~  if B then~  begin~    try~      L := TStringList.Create;~    finally~      L.Free;~    end;~  end;~end;|-', '|')]
+    [TestCase('NilAboveLoop', 'procedure P(N: Integer);~var L: TStringList;~begin~  L := nil;~  while N > 0 do~  begin~    try~      L := TStringList.Create;~    finally~      L.Free;~    end;~  end;~end;|12', '|')]
+    [TestCase('SetAgain', 'procedure P(X: TStringList);~var L: TStringList;~begin~  L := nil;~  L := X;~  try~    L := TStringList.Create;~  finally~    L.Free;~  end;~end;|11', '|')]
+    [TestCase('Captured', 'procedure P;~var L: TStringList; Q: TProc;~begin~  try~    L := TStringList.Create;~    Q := procedure begin L.Clear; end;~    Q();~  finally~    L.Free;~  end;~end;|-', '|')]
+    [TestCase('CapturedDestroy', 'procedure P;~var L: TStringList; Q: TProc;~begin~  try~    L := TStringList.Create;~    Q := procedure begin L.Clear; end;~    Q();~  finally~    L.Destroy;~  end;~end;|9', '|')]
+    [TestCase('OtherCaptured', 'procedure P(X: TStringList);~var L: TStringList; Q: TProc;~begin~  try~    L := TStringList.Create;~    Q := procedure begin X.Clear; end;~    Q();~  finally~    L.Free;~  end;~end;|9', '|')]
+    [TestCase('OwnOfTheMethod', 'procedure P;~var Q: TProc;~begin~  Q := procedure~    var L: TStringList;~    begin~      try~        L := TStringList.Create;~      finally~        L.Free;~      end;~    end;~  Q();~end;|12', '|')]
+    procedure CreateFirstInTry(const pText, pLines: string);
+    /// <summary>Shapes of six more rules: commented-out if and for, inline variables, inherited and Exit inside an if.</summary>
+    /// <param name="pRule">The rule.</param>
+    /// <param name="pText">The routine.</param>
+    /// <param name="pLines">Expected lines, '-' for none.</param>
+    [Test]
+    [TestCase('CommentedIf', 'commented-out-code|procedure P(A: Integer);~begin~  // if A > 1 then Beep;~  // if (A = 2) then~  // if A = 3 then begin~  Beep;~end;|7 8 9', '|')]
+    [TestCase('CommentedFor', 'commented-out-code|procedure P(L: TStringList);~begin~  // for I := 0 to L.Count - 1 do~  // for var S in L do Writeln(S);~  Beep;~end;|7 8', '|')]
+    [TestCase('CommentedProse', 'commented-out-code|procedure P;~begin~  // if the list is empty then nothing happens;~  // if needed then~  // for each item in the list do the same~  // for example: see above~  // if this was set, then we are done;~  Beep;~end;|-', '|')]
+    [TestCase('CommentedBehindCode', 'commented-out-code|procedure P(L: TStringList);~begin~  for var S in L do begin~    Beep;~  end; // for S in L do~  Beep; { if L.Count = 0 then Beep; }~end;|-', '|')]
+    [TestCase('ContinueArm', 'redundant-continue-exit|procedure P(N: Integer);~begin~  while N > 0 do~  begin~    Dec(N);~    if N = 3 then Continue~    else if N = 4 then begin Continue; end~    else Beep;~  end;~end;|-', '|')]
+    [TestCase('ExitInLastIf', 'redundant-continue-exit|procedure P(B: Boolean);~begin~  Beep;~  if B then~  begin~    Beep;~    Exit;~  end;~end;|11', '|')]
+    [TestCase('ExitInBothBranches', 'redundant-continue-exit|procedure P(B: Boolean);~begin~  if B then~  begin~    Beep;~    Exit;~  end~  else~  begin~    Writeln;~    Exit;~  end;~end;|10 15', '|')]
+    [TestCase('ContinueInLastIf', 'redundant-continue-exit|procedure P(N: Integer);~begin~  while N > 0 do~  begin~    Dec(N);~    if N = 3 then~    begin~      Beep;~      Continue;~    end;~  end;~end;|13', '|')]
+    [TestCase('ExitBeforeMore', 'redundant-continue-exit|procedure P(B: Boolean);~begin~  if B then~  begin~    Beep;~    Exit;~  end;~  Beep;~end;|-', '|')]
+    [TestCase('ExitInLoopOfLastIf', 'redundant-continue-exit|procedure P(N: Integer);~begin~  while N > 0 do~  begin~    Dec(N);~    if N = 3 then Exit;~  end;~end;|-', '|')]
+    [TestCase('InheritedInIf', 'inherited-without-ancestor|type~  TA = class(TObject)~    procedure Work(B: Boolean);~  end;~procedure TA.Work(B: Boolean);~begin~  if B then~  begin~    inherited;~  end;~end;|13', '|')]
+    [TestCase('InheritedOfAncestor', 'inherited-without-ancestor|type~  TA = class(TObject)~    procedure Work; virtual;~  end;~  TB = class(TA)~    procedure Work(B: Boolean);~  end;~procedure TA.Work;~begin~end;~procedure TB.Work(B: Boolean);~begin~  if B then inherited;~end;|-', '|')]
+    [TestCase('InlineUnsorted', 'stringlist-unsorted|procedure P;~var I: Integer;~begin~  var L := TStringList.Create;~  try~    L.Find(''a'', I);~  finally~    L.Free;~  end;~end;~procedure Q;~begin~  var L := TStringList.Create;~  try~    L.Sorted := True;~  finally~    L.Free;~  end;~end;|10', '|')]
+    procedure OtherRules(const pRule, pText, pLines: string);
+    /// <summary>too-many-locals counts inline variables too, a name that several blocks declare once.</summary>
+    [Test] procedure InlineVariablesAreLocals;
     /// <summary>A rule that is switched off stays off for the new shapes too.</summary>
     [Test] procedure SwitchedOffStaysOff;
   end;
@@ -234,6 +271,28 @@ begin
     Expected:= Expected + ' ' + (LINES_BEFORE + I * LINES_PER_TYPE + 2).ToString;
   end;
   Assert.AreEqual(Expected.Trim, LintedLines(Body, 'large-stack-local'));
+end;
+
+procedure TDLTV290SilentTest.CreateFirstInTry(const pText, pLines: string);
+begin
+  Assert.AreEqual(pLines, LintedLines(pText, RULE_CREATE));
+end;
+
+procedure TDLTV290SilentTest.OtherRules(const pRule, pText, pLines: string);
+begin
+  Assert.AreEqual(pLines, LintedLines(pText, pRule));
+end;
+
+procedure TDLTV290SilentTest.InlineVariablesAreLocals;
+const
+  LIMIT = 25;
+begin
+  var Many: string:= 'procedure P;~begin~';
+  for var I: Integer:= 0 to LIMIT do Many:= Many + Format('  var V%d := %0:d;~', [I]);
+  Assert.AreEqual('5', LintedLines(Many + 'end;', 'too-many-locals'));
+  var Same: string:= 'procedure P;~begin~';
+  for var I: Integer:= 0 to LIMIT do Same:= Same + '  for var K := 1 to 2 do Writeln(K);~';
+  Assert.AreEqual(NO_LINES, LintedLines(Same + 'end;', 'too-many-locals'));
 end;
 
 procedure TDLTV290SilentTest.SwitchedOffStaysOff;
