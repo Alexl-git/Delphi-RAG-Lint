@@ -1,0 +1,43 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV290w33FactsTest.V290w33EditedDuringTheRun
+@TDLTV290w33FactsTest.V290w33Effect
+	.ElementAsArgument
+	.ElementIsCalled
+	.ElementIsTested
+	.LibraryOperator
+	.PairOfLocals
+	.PlainElement
+	.WriteThroughPair
+	.WriteThroughPairBack
+TDLTV290w33FactsTest.V290w33FieldAccesses
+@TDLTV290w33FactsTest.V290w33LastUnitWins
+	.ConstBeforeEnumType
+	.ConstInImplementationUses
+	.ConstLast
+	.EnumInImplementationUses
+	.EnumLast
+	.EnumTypeLast
+	.OwnUnit
+@TDLTV290w33FactsTest.V290w33NamelessEnum
+	.ArrayIndex
+	.Field
+	.Local
+	.LocalSet
+	.LocalType
+	.NestedType
+	.SetField
+	.Type
+	.UnitSet
+	.UnitVar
+TDLTV290w33FactsTest.V290w33Namesake
+@TDLTV290w33NearScopesTest.V290w33AsTheCompiler
+	.AnonymousMethod
+	.HelperOfTheSite
+	.HelperOverloads
+	.HiddenValues
+	.NilArgument
+	.ParentHelper
+	.ProtectedThroughDescendant
+	.TwoHelpers
+	.Visibility

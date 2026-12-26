@@ -1386,7 +1386,10 @@ uses
   DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas',
   DLT.V290resolve29.WithCompiler in 'areas\v290resolve29\DLT.V290resolve29.WithCompiler.pas',
   DLT.V290resolve29.Memo in 'areas\v290resolve29\DLT.V290resolve29.Memo.pas',
-  DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas';
+  DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas',
+  DLT.V290w33.NearScopes in 'areas\v290w33\DLT.V290w33.NearScopes.pas',
+  DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
+  DLT.Area.V290w33 in 'areas\v290w33\DLT.Area.V290w33.pas';
 
 const
   EXIT_FAILED = 1;
