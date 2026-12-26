@@ -131,7 +131,7 @@
   },
   "lastVerified": {
     "date": "2026-10-23",
-    "by": "ENGINE lane W3-menu (e3d/menu-impl)",
+    "by": "ENGINE",
     "build": "1.33.0-alpha"
   },
   "verified": {

@@ -1,6 +1,7 @@
 {
   "id": "classname-string-compare",
   "severity": "warning",
+  "enabled": false,
   "message": "Comparing ClassName (or ClassNameIs) to a string literal is fragile -- use 'is' or InheritsFrom().",
   "warn_capture": "warn"
 }

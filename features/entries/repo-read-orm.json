@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.9.0",
-  "summary": "repo read-orm: a property somebody added to a generated ORM unit, or changed the type of, becomes a change of the field repository and from there a column of the database",
+  "summary": "repo read-orm: a property added to a generated ORM unit, or given another type, becomes a repository change and from there a column of the database",
   "intro": "Read this when developers add a property to a generated ORM class and the table has no such column yet. repo read-orm compares the units with what the generator would write, offers each new property as an unchecked new column with its Firebird type, names changed and removed ones, and writes only the lines you select. repo alter-table or repo ddl then carry the column out.",
   "help": {
     "what": "`drag-lint repo read-orm --code-dir <folder> --repo <file>` reads the properties of the units `i<T>.PAS` and `u<T>.PAS` and compares them with what `repo gen-orm` would write. A new property is an `add-column` change, a type that needs another column an update of FIELD_TYPE, a removed property is only named. Every change is unchecked; `--select <id file>` writes the chosen ones to the repository, never to a database. Stored event code and the side of an event stay as they are.",
@@ -76,5 +76,11 @@
       "ask": "How does a property I added to a generated ORM class become a column?",
       "command": "drag-lint repo read-orm --code-dir <folder> --repo <file> --select <id file>   (then repo alter-table)"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.7.0",
+    "surfaceHash": "1cfebd6cfe287b60ea65c464d4fd748975980ac9454e15348a9294d89f1c5999"
+  }
 }

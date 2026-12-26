@@ -96,7 +96,7 @@ uses
   DRagLint.FieldRepo.DbProvider,
   DRagLint.FieldRepo.DbProviderFb,
   DRagLint.FieldRepo.DomainBind,
-  DRagLint.FieldRepo.OrmGen,
+  DRagLint.FieldRepo.OrmGen,  // dl:ok uses-global-census@2e49 -- REVIEWED 2026-12-25 FEV29-D: the generator decides how its units are named
   DRagLint.FieldRepo.OrmNames;
 
 const
@@ -386,7 +386,7 @@ type
     function Where(const pProperty: TFrOrmProperty): string;
   end;
 
-  TOrmReader = class  // dl:ok high-response -- REVIEWED 2026-12-25 FEV29-D: one private reader for one call; its response set is list, text and row helpers, one method per kind of difference
+  TOrmReader = class  // dl:ok high-response@0d53 -- REVIEWED 2026-12-25 FEV29-D: one private reader for one call; its response set is list, text and row helpers, one method per kind of difference
   strict private
     FRepo: TFDConnection;
     FCodeDir: string;
@@ -402,7 +402,7 @@ type
     procedure Note(const pText: string);
     procedure ReadSide(var pSide: TOrmSide; const pUnitPrefix, pTypePrefix: string; pGenerated: TStrings);
     procedure ReadTable(const pTable: string);
-    function SizeOf(const pField: string; out pSize: TFrOrmSize): Boolean;
+    function FindSize(const pField: string; out pSize: TFrOrmSize): Boolean;
     function Disagreement(const pName: string): string;
     procedure Compare(const pProperty: TFrOrmProperty; const pSide: TOrmSide);
     procedure AddProperty(const pProperty: TFrOrmProperty; const pSide: TOrmSide);
@@ -601,7 +601,7 @@ begin
     ChangeProperty(VIntf, VWas, FIntf); // only the interface was edited
 end;
 
-function TOrmReader.SizeOf(const pField: string; out pSize: TFrOrmSize): Boolean;
+function TOrmReader.FindSize(const pField: string; out pSize: TFrOrmSize): Boolean;
 var
   VI: Integer;
 begin
@@ -621,7 +621,7 @@ var
   VSize: TFrOrmSize;
   VSized: Boolean;
 begin
-  VSized := SizeOf(pField, VSize);
+  VSized := FindSize(pField, VSize);
   if not VSized and (ColumnOfDelphiType(pTypeName, 1, 0).Problem = '')
     and (ColumnOfDelphiType(pTypeName, 0, 0).Problem <> '') then
   begin

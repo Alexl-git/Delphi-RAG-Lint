@@ -28,7 +28,9 @@ dry run: nothing written (every change is unchecked: name its id in --select <fi
 3. `repo alter-table --table DEMO_ORDER --direction repo-to-db --connection "..."` shows the statement
    (`ALTER TABLE "DEMO_ORDER" ADD "NOTE" INTEGER`). It changes the database only with `--apply`. For a new database, `repo ddl` writes
    the column behind the last one of the table.
-4. `repo update-orm` writes the generated parts of the units for the new column.
+4. `repo update-orm --table DEMO_ORDER --overwrite-edited 2` writes the generated parts of the units for the new column. A property typed
+   into generated region 2 makes that region hand-edited, so `update-orm` keeps it until `--overwrite-edited` names it. Look at the
+   dry run first: other hand code in the region goes too.
 
 A new column can hold NULL and has no default, no domain and no character set of its own. The unit does not say more. Set
 such things in the repository or in the database.

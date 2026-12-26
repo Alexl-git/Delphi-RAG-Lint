@@ -436,7 +436,7 @@ begin
   begin
     var T: string:= Line.TrimLeft;
     if T.StartsWith('//') or not Use.IsMatch(T) then Continue;
-    if TRegEx.IsMatch(T, '(?i)^(class\s+)?(function|procedure|constructor|destructor)\b') then Continue;
+    if TRegEx.IsMatch(T, '(?i)^(class\s+)?(function|procedure|constructor|destructor)\b') then Continue;  // dl:ok regex-created-in-loop@c1f6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     Exit(True);
   end;
 end;
@@ -3983,12 +3983,51 @@ var
   { 2.8: ASym may act in a way its facts do not show: a nested routine writes variables of its host, a pointer or
     untyped parameter is a door to foreign memory, and Inc or Delete is the System routine when a method of that name is
     not what the caller means. }
+  { A virtual method that only answers a constant. }
+  function IsEmptyHook(const ASym: TSymbol): Boolean;
+  begin
+    if not ASym.IsVirtual then Exit(False);
+    var Lines: TArray<string>:= LinesOf(AStore.GetFilePath(ASym.FileId));
+    if (ASym.ImplStartLine <= 0) or (ASym.ImplEndLine > Length(Lines)) then Exit(False);
+    Result:= TRegEx.IsMatch(string.Join(sLineBreak, Copy(Lines, ASym.ImplStartLine - 1, ASym.ImplEndLine - ASym.ImplStartLine + 1)),
+      '\bbegin\s*(?:Result\s*:=\s*(?:True|False|nil|-?\d+|'''')\s*;?\s*)?end\b', [roIgnoreCase]);
+  end;
+
+  { A pointer parameter is a door to foreign memory when a call gets it or what it points to: Move(X, P^, 4). Reading P[0] or
+    P^.X is none; a write through it is in the facts already. }
+  function HandsPointerOn(const ASym: TSymbol; const ABody: string): Boolean;
+  begin
+    Result:= False;
+    for var Names: TMatch in TRegEx.Matches(ASym.Signature, '(\w+(?:\s*,\s*\w+)*)\s*:\s*(?:P[A-Z]\w*|Pointer|\^\w+)\s*[;)=]') do
+      for var Name: string in Names.Groups[1].Value.Split([',']) do
+        if TRegEx.IsMatch(ABody.Substring(Max(0, ABody.IndexOf('begin'))), '\w\s*\((?:[^;]*[(,])?\s*@?' + Trim(Name) + '\b\s*\^?\s*[,)]', [roIgnoreCase]) then Exit(True);
+  end;
+
+  { 2.8: what the text of the routine tells: it changes a container through a member call, the compiler chooses between two
+    bodies (IFDEF), or it is the empty hook of a virtual method (Result := True), which an override calls by habit. No hook when every
+    override the index knows is proven to do nothing. }
+  function BodyTells(const ASym: TSymbol): Boolean;
+  begin
+    var Lines: TArray<string>:= LinesOf(AStore.GetFilePath(ASym.FileId));
+    if (ASym.ImplStartLine <= 0) or (ASym.ImplEndLine > Length(Lines)) then Exit(False);
+    var Body: string:= string.Join(sLineBreak, Copy(Lines, ASym.ImplStartLine - 1, ASym.ImplEndLine - ASym.ImplStartLine + 1));
+    Body:= TRegEx.Replace(Body, '\{\$IFDEF[^}]*\}\s*inline\s*;\s*\{\$ENDIF[^}]*\}', '', [roIgnoreCase]); { a directive only, the body is the same }
+    Result:= TRegEx.IsMatch(Body, '\{\$IF|\.\s*(?:Insert|Add|AddObject|Delete|Remove|Clear)\s*(?:\(|;)', [roIgnoreCase])
+      or HandsPointerOn(ASym, Body);
+    if Result or not IsEmptyHook(ASym) then Exit;
+    var Seen: TList<Int64>:= TList<Int64>.Create;
+    try
+      Result:= (AStore.FindDispatchLinks(ASym.Id, False) = nil) or OverrideMayAct(ASym.Id, Seen);
+    finally
+      Seen.Free;
+    end;
+  end;
+
   function MayActUnseen(const ASym: TSymbol): Boolean;
   const
     SYSTEM_NAMES: array[0..7] of string = ('Inc', 'Dec', 'Insert', 'Delete', 'Include', 'Exclude', 'New', 'Dispose');
   begin
-    if MatchText(ASym.Name, SYSTEM_NAMES) then Exit(True);
-    if TRegEx.IsMatch(ASym.Signature, ':\s*(?:P[A-Z]\w*|Pointer|\^\w+)\s*[;)=]') then Exit(True);
+    if MatchText(ASym.Name, SYSTEM_NAMES) or BodyTells(ASym) then Exit(True);
     if (ASym.ParentId > 0) and
       (AStore.GetSymbolById(ASym.ParentId).Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Exit(True);
     { an overload that calls its sibling: the proof takes that call for a recursion }
@@ -4047,6 +4086,8 @@ begin
         if DispatchActs and not StartsText(CInheritedKw, StatementText(L[C.CallSiteLine - 1])) then Continue;
         if Unseen < 0 then Unseen:= Ord(MayActUnseen(Sym));
         if Unseen = 1 then Break;
+        { 2.8: inherited Ready; calls the empty hook by habit }
+        if StartsText(CInheritedKw, StatementText(L[C.CallSiteLine - 1])) and IsEmptyHook(Sym) then Continue;
         var Fd: TLintFinding:= Default(TLintFinding);
         Fd.RuleId    := 'discarded-effect-free-result';
         Fd.FilePath  := C.FullPath;
@@ -6276,10 +6317,10 @@ begin
                 { v156 FP-INJ: DI-injected by RTTI -- not dead code, skip }
               else
               { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
-              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name))
+              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name))  // dl:ok boolean-expression-complexity@883a -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
                  and (not RequiredByInterface(Sym)) and (not KeepsForeignLayout(AStore, Path, Sym))
                  { a field that only keeps the layout of a record or a class }
-                 and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then
+                 and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then  // dl:ok regex-created-in-loop@318e -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
                 Add('unused-private-member', 'warning',
                   Format('Private member ''%s'' has no references in the index -- possible dead code', [Sym.Name]), Sym);
             end;

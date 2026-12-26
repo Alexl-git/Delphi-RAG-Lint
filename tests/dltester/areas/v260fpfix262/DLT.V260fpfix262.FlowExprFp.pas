@@ -530,7 +530,7 @@ begin
       ['ep1', 'empty-procedure-body', 'T', 'EP1', '0', 'interface method of a test double'],
       ['ep3', 'empty-procedure-body', 'U', 'EP3', '0', 'body holds a conditional statement'],
       ['ep2', 'empty-procedure-body', 'V', 'EP2', '1', 'empty event handler (control)'],
-      ['ep4', 'empty-procedure-body', 'U', 'EP4', '1', 'interface method in production code (control)'],
+      ['ep4', 'empty-procedure-body', 'U', 'EP4', '0', '2.8: a method the interface demands is empty by contract, in production code as well'],
       ['ep5', 'empty-procedure-body', 'T', 'EP5', '1', 'method of a test class without an interface (control)'],
       ['cm1', 'case-magic-numbers', 'U', 'CM1', '0', 'month numbers'],
       ['cm3', 'case-magic-numbers', 'U', 'CM3', '0', 'number to enum value, one to one'],

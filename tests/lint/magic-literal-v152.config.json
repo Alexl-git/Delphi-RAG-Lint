@@ -1,1 +1,1 @@
-{ "enabled": ["magic-literal"] }
+{ "enabled": ["magic-literal", "large-magic-number"] }

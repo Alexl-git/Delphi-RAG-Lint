@@ -11150,7 +11150,7 @@
       "groupId": "maintenance",
       "entry": "repo-read-orm",
       "title": "Field repository: read hand-edited ORM units back",
-      "about": "repo read-orm: a property somebody added to a generated ORM unit, or changed the type of, becomes a change of the field repository and from there a column of the database",
+      "about": "repo read-orm: a property added to a generated ORM unit, or given another type, becomes a repository change and from there a column of the database",
       "wikiPage": "repo-read-orm",
       "usage": "repo read-orm --code-dir <folder> [--table <T,...>] (--repo <file> | --project <project file>) [--size <TABLE.FIELD>=<n>[,<scale>] ...] [--select <id file>] [--dry-run] [--json]",
       "summary": "(2.9; the properties of hand-edited ORM units i<T>.PAS / u<T>.PAS against the repository: a property gen-orm does not write = add-column, another type that needs another column type = update FIELD_TYPE, a property that is gone is only named; every change is unchecked, only --select writes, and only to the repository -- repo ddl and repo alter-table carry a new column out; all in the id file never takes an add-column; the length of a string and the precision of a TBCD are not declared: BLOCKED until --size gives them; read-only and stored False properties are no columns; stored event code and the sides of events are never touched; exit 1 repository, folder or table missing, 2 usage, --apply without --select or a bad --select file)",
@@ -15951,7 +15951,7 @@
       "about": "Lints one file or a project file set, and previews or applies automatic fixes",
       "wikiPage": "lint",
       "usage": "lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]]",
-      "summary": "(default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)\nsee wiki page: index-possibly-out-of-range",
+      "summary": "(default OFF from 2.4 -- the narrower rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)\nsee wiki page: index-possibly-out-of-range",
       "params": [
         {
           "name": "",
@@ -16161,7 +16161,7 @@
       "about": "Lints one file or a project file set, and previews or applies automatic fixes",
       "wikiPage": "lint",
       "usage": "lint <file.pas> [--rule fixed-array-counter-unchecked]",
-      "summary": "(default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)\nsee wiki page: fixed-array-counter-unchecked",
+      "summary": "(default OFF since 2.8, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)\nsee wiki page: fixed-array-counter-unchecked",
       "params": [
         {
           "name": "",
@@ -17849,117 +17849,6 @@
           "alternatives": [
             ["--conn-file"],
             ["--conn-env"]
-          ]
-        },
-        {
-          "required": true,
-          "alternatives": [
-            ["--repo"],
-            ["--project"]
-          ]
-        },
-        {
-          "alternatives": [
-            ["--apply"],
-            ["--select"]
-          ]
-        }
-      ]
-    },
-    {
-      "verb": "repo read-dfm",
-      "group": "Maintenance and diagnostics",
-      "groupId": "maintenance",
-      "entry": "repo-read-dfm",
-      "title": "Read a form into the field repository",
-      "about": "Reads the fields and calc / event code of a DFM into the field repository; a join field gets its own table, a calc over several tables its child end",
-      "wikiPage": "repo-read-dfm",
-      "usage": "repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] --project-dfms",
-      "summary": "(the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed.\nsee wiki page: repo-lookup-caches",
-      "params": [
-        {
-          "name": "--dfm",
-          "arg": "<file.dfm>[;...]",
-          "help": "the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project).",
-          "kind": "path-file",
-          "required": true,
-          "alternative": true
-        },
-        {
-          "name": "--project-dfms",
-          "help": "discover the .dfm files from the project instead of naming them.",
-          "kind": "switch",
-          "required": true,
-          "alternative": true
-        },
-        {
-          "name": "--db",
-          "arg": "<project index>",
-          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
-          "kind": "db",
-          "required": true,
-          "alternative": true
-        },
-        {
-          "name": "--dataset",
-          "arg": "<Name>",
-          "help": "name of the dataset (TFDQuery / TFDMemTable component) of the form the command works on.",
-          "kind": "value"
-        },
-        {
-          "name": "--direction",
-          "arg": "dfm-to-repo",
-          "help": "which way to follow the call graph: callers (who calls it) or callees (what it calls).",
-          "kind": "enum",
-          "values": ["dfm-to-repo"],
-          "required": true
-        },
-        {
-          "name": "--repo",
-          "arg": "<file>",
-          "help": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes.",
-          "kind": "path-file",
-          "required": true,
-          "alternative": true
-        },
-        {
-          "name": "--project",
-          "arg": "<project file>",
-          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
-          "kind": "path-file",
-          "required": true,
-          "alternative": true
-        },
-        {
-          "name": "--apply",
-          "help": "write the change; without it the command is a dry run that prints what it would do and touches nothing.",
-          "kind": "switch",
-          "writes": true
-        },
-        {
-          "name": "--select",
-          "arg": "<id file>",
-          "help": "file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them.",
-          "kind": "path-file",
-          "writes": true
-        },
-        {
-          "name": "--dry-run",
-          "help": "only report what would be done; nothing is written, started or changed.",
-          "kind": "switch"
-        },
-        {
-          "name": "--json",
-          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
-          "kind": "switch"
-        }
-      ],
-      "exclusive": [
-        {
-          "required": true,
-          "alternatives": [
-            ["--dfm"],
-            ["--project-dfms", "--db"]
           ]
         },
         {

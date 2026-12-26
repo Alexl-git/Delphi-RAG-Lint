@@ -265,8 +265,8 @@ begin
   Assert.AreEqual('server/set', Scalar(SQL_SIDE));
   Ok(['event-side', '--derive', '--apply']);
   Assert.AreEqual('server/set', Scalar(SQL_SIDE), 'after --derive');
-  Ok(['update-orm', '--code-dir', PathOf('orm'), '--apply', '--no-backup', '--no-manifest']);
-  Read;
+  Ok(['update-orm', '--code-dir', PathOf('orm'), '--apply', '--no-backup', '--no-manifest', '--overwrite-edited', '2']);
+  Assert.IsFalse(Read.Contains('NOTE'), 'the written units hold no difference');
   Assert.AreEqual('server/set', Scalar(SQL_SIDE), 'after the units are written and read again');
 end;
 
