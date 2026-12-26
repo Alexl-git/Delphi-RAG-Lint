@@ -232,6 +232,7 @@ const
   XREF_TXT = 'xref.txt';
   PATH_QUESTION = 'path';
   CROSSES_BOUNDARY = 'crosses-boundary';
+  KNOWLEDGE_MAP = 'knowledge-map';
   SENT_NOT_HANDLED = 'sent-not-handled';  { v156 CHB-2: the second question that reads --counterpart-db }
   ARCH_DELTA = 'architecture-delta';  { v156 G47: the third }
   ISO_UTC = 'yyyy"-"mm"-"dd"T"hh":"nn":"ss"Z"';
@@ -268,11 +269,11 @@ const
   { New-DiagramArtifact's per-question regenerate arguments }
   REGEN_DEPTH: array[0..9] of string = ('butterfly', 'who-calls', 'what-it-calls', 'change-impact',
     'exception-paths', 'round-trip', 'class-diagram', 'value-origin', 'value-use', 'table-relations');
-  REGEN_CAP: array[0..29] of string = ('who-writes', 'who-reads', 'hierarchy', 'wiring', 'protocol-trace',
+  REGEN_CAP: array[0..30] of string = ('who-writes', 'who-reads', 'hierarchy', 'wiring', 'protocol-trace',
     'shown-where', 'tested-by', 'crosses-boundary', 'exception-paths', 'consumers', 'feeds-from',
     'lands-where', 'path', 'class-diagram', 'sequence', 'control-flow', SENT_NOT_HANDLED, 'dependency-matrix',
     'main-sequence', 'hotspots', 'value-origin', 'value-use', 'change-coupling', 'container-map',
-    'field-journey', 'table-relations', 'form-data-map', 'findings-map', 'thread-map', 'datamodule-map');
+    'field-journey', 'table-relations', 'form-data-map', 'findings-map', 'thread-map', 'datamodule-map', KNOWLEDGE_MAP);
 
   { The bundle page: New-DiagramArtifact.ps1's index.html grown into viewer v1 (G-77 S1). The style and the script
     are DRagLint.Charts.Viewer's, inlined; the @@NAME@@ tokens are filled by .Replace (the source holds '%', so no
@@ -355,6 +356,12 @@ const
     '    source file (.pas .dfm .dpr .inc .sql .fmx) and, when the IDE is not' + LF +
     '    running, shows it in Notepad.</p>';
 
+  { knowledge-map is a text question too, but no Form A trace }
+  NOTE_KNOWLEDGE =
+    '    <p><b>The answer is the text; the picture shows the most used units.</b> The picture and facts.json hold no names of' + LF +
+    '    people. <code class="k">knowledge_map.html</code> beside this page is the whole map as one page to read and to pass on, and' + LF +
+    '    <code class="k">knowledge_map.json</code> the same as data. This page holds full paths; pass on the other one.</p>';
+
   ANCHOR_SPAN = '<span><b>%d</b> click targets</span>';
   FOOT_FILES = 'graph.svg &middot; graph.png &middot; graph.pdf &middot; graph.plain (geometry, same layout run) &middot; ';
 
@@ -390,6 +397,14 @@ begin
   Result:= if Length(Parts) > 1 then Parts[High(Parts) - 1] + '_' + Parts[High(Parts)] else pQ;
 end;
 
+{ v290 KNOWMAP29: with --no-names the person of --if-leaves is not repeated in the answer; a letter is no name. }
+function ShownLeaver(const pCmd: TReportCommand): string;
+begin
+  Result:= pCmd.Get('IfLeaves');
+  if pCmd.Has('NoNames') and not TRegEx.IsMatch(Result, '^A\d+$') then
+    Result:= 'the person';
+end;
+
 function ReportCommandText(const pCmd: TReportCommand): string;
 var
   Shown: TReportCommand;
@@ -420,6 +435,10 @@ begin
   for var N in ['Control', 'Mode', 'Since', 'MinSupport', 'CoverageDb'] do
     if pCmd.Get(N) <> '' then
       Keep(N, pCmd.Get(N));
+  if pCmd.Get('IfLeaves') <> '' then
+    Keep('IfLeaves', ShownLeaver(pCmd));
+  if pCmd.Has('NoNames') then
+    Keep('NoNames', '');
   Result:= 'COMMAND ' + BuildCommandLine(Shown);
 end;
 
@@ -632,6 +651,10 @@ begin
     Result:= Result + ' --since ' + pArgs.Command.Get('Since');
   if pArgs.Command.Get('MinSupport') <> '' then
     Result:= Result + ' --min-support ' + pArgs.Command.Get('MinSupport');
+  if pArgs.Command.Get('IfLeaves') <> '' then { v290 KNOWMAP29 }
+    Result:= Result + ' --if-leaves "' + ShownLeaver(pArgs.Command) + '"';
+  if pArgs.Command.Has('NoNames') then
+    Result:= Result + ' --no-names';
   if pArgs.Command.Get('CoverageDb') <> '' then { v210 N21 }
     Result:= Result + ' --coverage-db "' + pArgs.Command.Get('CoverageDb') + '"';
 end;
@@ -791,7 +814,7 @@ begin
     .Replace('@@GENERATED@@', pGenerated)
     .Replace('@@FOOTFILES@@', FootFiles)
     .Replace('@@NODES@@', pNodesJson)
-    .Replace('@@NOTE@@', NOTE_TEXT.Replace('@@QUESTION@@', pArgs.Question))
+    .Replace('@@NOTE@@', if SameText(pArgs.Question, KNOWLEDGE_MAP) then NOTE_KNOWLEDGE else NOTE_TEXT.Replace('@@QUESTION@@', pArgs.Question))
     .Replace('@@SVG@@', Body);
   Result:= ToCrlf(Result);
 end;

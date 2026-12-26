@@ -32,8 +32,8 @@
     "version": "2.4.0"
   },
   "features/ask.md": {
-    "hash": "e96d4903610a297772fe419124345ed5de3801482b732165cf449aab115d6167",
-    "version": "2.6.0"
+    "hash": "80c68968a492c0d095602cefac54ae8073267f69e013b4f0824e8049b05817f7",
+    "version": "2.7.0"
   },
   "features/auto-document-whole-project.md": {
     "hash": "92d908770f2f31e78f4a57437bc6b81c3be14222673ea5268638526f05979ac8",
@@ -484,8 +484,8 @@
     "version": "2.6.0"
   },
   "features/explorer.md": {
-    "hash": "f373f0033e04c1d4ded6bef369719250f650fa8d1964a27cd949803f57e93b62",
-    "version": "2.6.0"
+    "hash": "400fb0723e5a04cb5956ce3d118aaba0eb924a61660da041d312c6a908b6457f",
+    "version": "2.7.0"
   },
   "features/export-enums-delphi-const.md": {
     "hash": "09bd08e8e185b29af94a0ba3e87f8241386746c19ed58a079a10ce78063b018c",

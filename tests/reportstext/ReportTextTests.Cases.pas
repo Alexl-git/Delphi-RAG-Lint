@@ -161,7 +161,7 @@ const
     'sent-not-handled', 'dependency-matrix', 'main-sequence',
     'architecture-delta', 'risk', 'hotspots', 'change-coupling',
     'container-map', 'field-journey', 'table-relations', 'form-data-map',
-    'findings-map', 'thread-map', 'datamodule-map');
+    'findings-map', 'thread-map', 'datamodule-map', 'knowledge-map');
 var
   Q: TReportQuestion;
 begin

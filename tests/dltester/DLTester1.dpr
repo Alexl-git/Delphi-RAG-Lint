@@ -1239,6 +1239,8 @@ uses
   DLT.Area.V280Risk28 in 'areas\v280risk28\DLT.Area.V280Risk28.pas',
   DLT.V280Risk28.Console in 'areas\v280risk28\DLT.V280Risk28.Console.pas',
   DLT.V280Risk28.RepairOrder in 'areas\v280risk28\DLT.V280Risk28.RepairOrder.pas',
+  DLT.Area.V290Knowmap29 in 'areas\v290knowmap29\DLT.Area.V290Knowmap29.pas',
+  DLT.V290Knowmap29.KnowledgeMap in 'areas\v290knowmap29\DLT.V290Knowmap29.KnowledgeMap.pas',
   DLT.Area.V270viewer27 in 'areas\v270viewer27\DLT.Area.V270viewer27.pas',
   DLT.V270viewer27.Viewers in 'areas\v270viewer27\DLT.V270viewer27.Viewers.pas',
   DLT.Area.V280testprojects in 'areas\v280testprojects\DLT.Area.V280testprojects.pas',
