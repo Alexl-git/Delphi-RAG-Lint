@@ -21,6 +21,14 @@ type
     [Test]
     [TestCase('credentials, addresses, plain FTP', 'g28_sec,18')]
     [TestCase('rules that are queries', 'g28_qry,18')]
+    [TestCase('double free, interfaces that are nil', 'g28_f_a,10')]
+    [TestCase('leaks of a conditional creation, a Release that frees nothing', 'g28_f_b,3')]
+    [TestCase('reads before a value: loops, with, addresses', 'g28_f_c,5')]
+    [TestCase('double stores, results and out parameters', 'g28_f_d,3')]
+    [TestCase('leak behind an except arm', 'g28_f_e,1')]
+    [TestCase('unused parameters of plain methods', 'g28_f_f,2')]
+    [TestCase('getters two calls deep, private members', 'g28_f_h,3')]
+    [TestCase('fields and globals nobody sets, text files', 'g28_f_i,8')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 
@@ -34,6 +42,7 @@ uses
   System.Generics.Collections,
   DLT.Engine,
   DLT.Paths,
+  DLT.Process,
   DLT.WorkDir;
 
 type
@@ -99,6 +108,7 @@ begin
     TFile.WriteAllText(Cfg, '{}', TEncoding.ASCII);
     var Db: string:= TPath.Combine(Work, 'm.sqlite');
     TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], Work);
+    TDLProcess.PlainDefaults:= True; { the marks name a rule and its maybe- arm apart }
     var Json: string:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--quiet', '--config', Cfg,
       '--rules-dir', TDLPaths.Repo('rules'), '--enable', string.Join(',', Rules.ToArray)], Work).StdOut;
     var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Json);
@@ -115,6 +125,7 @@ begin
         Wrong:= Wrong + [(if M.IsHit then 'missing ' else 'false ') + M.Key];
     Assert.AreEqual('', string.Join('; ', Wrong), 'marks that are not met');
   finally
+    TDLProcess.PlainDefaults:= False;
     Found.Free;
     Rules.Free;
     TDLWorkDir.Drop(Work);

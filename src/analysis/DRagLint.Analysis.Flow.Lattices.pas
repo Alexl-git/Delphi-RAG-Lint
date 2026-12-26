@@ -804,6 +804,12 @@ type
   /// </remarks>
   TCallArgOwns = reference to function(const ACalleeName: string; AArgIdx: Integer): Boolean;
 
+  /// <summary>True when calling this member of an object of this class neither frees the object nor hands it to anybody.</summary>
+  /// <param name="ATypeName">Declared type of the variable; may be empty.</param>
+  /// <param name="AMember">Name of the member.</param>
+  /// <returns>False when the class or the member is not known.</returns>
+  TMemberKeepsObject = reference to function(const ATypeName, AMember: string): Boolean;
+
   /// <summary>A variable passed as a call argument: the callee's bare-identifier
   /// name (empty for method calls), the 0-based argument position, and the var.</summary>
   /// <remarks>
@@ -832,10 +838,13 @@ type
     FVars: TRoutineVarTable;
     FSrc : TBytes;
     FOwns: TCallArgOwns;
+    FKeeps: TMemberKeepsObject;
   public
     /// <param name="AVars"><!-- drag-lint:auto type -->TRoutineVarTable</param>
     /// <param name="ASrc"><!-- drag-lint:auto type -->const TBytes</param>
     /// <param name="AOwns"><!-- drag-lint:auto type -->TCallArgOwns = nil</param>
+    /// <param name="AKeeps">Tells a method named Release that ends nothing from one that ends the object; nil = every
+    /// Release ends it.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas)</para>
@@ -848,7 +857,7 @@ type
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TEscape.Join"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    constructor Create(AVars: TRoutineVarTable; const ASrc: TBytes; AOwns: TCallArgOwns = nil);
+    constructor Create(AVars: TRoutineVarTable; const ASrc: TBytes; AOwns: TCallArgOwns = nil; AKeeps: TMemberKeepsObject = nil);
     /// <returns><!-- drag-lint:auto -->TFlowDir -- Observed: fdForward.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -1314,10 +1323,19 @@ function AssignmentDefIndex(const ANode: TTSNode; const ASrc: TBytes; AVars: TRo
 /// <remarks>Both sides must be plain locals with a written type; <c>S := Buf</c> into a string reads Buf.</remarks>
 procedure ApplyArrayHandOver(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AReads, ACallDefs: TList<Integer>);
 
+/// <summary>True for the array in `P := Buf` when nothing can fill it any more: the routine only reads through the local
+/// pointer P and does not name the array again.</summary>
+/// <param name="AValue">The right side of the assignment, a plain name.</param>
+/// <param name="ASrc">Source bytes of the unit.</param>
+/// <param name="AVars">Variables of the routine.</param>
+/// <returns>False when the pointer is handed on, written through or not a local.</returns>
+function ArrayOnlyReadAsText(const AValue: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable): Boolean;
+
 implementation
 
 uses
-  System.StrUtils { MatchText };
+  System.StrUtils { MatchText },
+  System.RegularExpressions;
 
 const
   { the overlay records of System and System.SysUtils: known without an index }
@@ -1859,6 +1877,18 @@ var Idx: Integer;
 begin
   if not AItem.WithEntity then Exit;
   if not Assigned(AIsRecordMethodDef) then Exit;
+  { 2.9 GUARDS28: `with Result do`, `with Item, Result do`, `with Result.Head do`: the fields of the result are filled here.
+    The flow graph has an item for the first entity only, so the others are read from the statement. }
+  if not AItem.Node.Parent.IsNull then
+    for var K: Integer := 0 to AItem.Node.Parent.NamedChildCount - 1 do
+    begin
+      var Entity: TTSNode := AItem.Node.Parent.NamedChild(K);
+      if Entity.NodeType = 'kDo' then Break;
+      Idx := LeftmostBaseVar(Entity, ASrc, AVars);
+      if (Idx < 0) or (AVars.Get(Idx).Kind <> vkResult) or NodeStr(Entity, ASrc).Contains('^') then Continue;
+      AReads.Remove(Idx);
+      if ACallDefs.IndexOf(Idx) < 0 then ACallDefs.Add(Idx);
+    end;
   var Name: TTSNode := AItem.Node;
   var Element: Boolean := Name.NodeType = 'exprSubscript'; { 2.8 PREC28-B: `with Stack[Top] do` }
   if Element then Name := Name.ChildByField('entity');
@@ -1870,10 +1900,68 @@ begin
   if ACallDefs.IndexOf(Idx) < 0 then ACallDefs.Add(Idx);
 end;
 
+{ 2.9 GUARDS28: AValue is the right side of `P := ..` with P a local pointer the routine only reads through: every other mention
+  of P is P^ or P[I] in a place that reads, or P in a Write. Then nothing fills what P points to by way of P. }
+function PointerOnlyReads(const AValue: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; const AParamMode: TParamModeLookup): Boolean;
+var
+  Pointer: Integer;
+
+  function IsPlainWrite(const ACall: TTSNode): Boolean;
+  begin
+    Result := MatchText(Trim(NodeStr(ACall.ChildByField('entity'), ASrc)), ['Write', 'WriteLn']);
+  end;
+
+  { ATop is the pointer with everything that is read through it: P^.Next, P[3] }
+  function OnlyRead(const AName: TTSNode): Boolean;
+  begin
+    var Top: TTSNode := AName;
+    while MatchStr(Top.Parent.NodeType, ['exprUnary', 'exprSubscript', 'exprDot']) and (Top.Parent.StartByte = AName.StartByte) do
+      Top := Top.Parent;
+    var Up: TTSNode := Top.Parent;
+    var Bare: Boolean := Top = AName;
+    if Up.NodeType = 'exprArgs' then
+    begin
+      if IsPlainWrite(Up.Parent) then Exit(True);
+      if Bare or not Assigned(AParamMode) or (Up.Parent.ChildByField('entity').NodeType <> 'identifier') then Exit(False);
+      for var K: Integer := 0 to Up.NamedChildCount - 1 do
+        if Up.NamedChild(K) = Top then Exit(AParamMode(Trim(NodeStr(Up.Parent.ChildByField('entity'), ASrc)), K) in [pmConst, pmValue]);
+      Exit(False);
+    end;
+    if Up.NodeType = 'assignment' then Exit((Up.ChildByField('lhs') = Top) = Bare);
+    Result := not Bare and (Up.NodeType = 'exprBinary');
+  end;
+
+  function Walk(const N: TTSNode): Boolean;
+  begin
+    if (N.NodeType = 'identifier') and (AVars.IndexOfAt(NodeText(N, ASrc), Integer(N.StartByte)) = Pointer)
+       and not StartsText('decl', N.Parent.NodeType) then Exit(OnlyRead(N));
+    Result := True;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if not Walk(N.NamedChild(K)) then Exit(False);
+  end;
+
+begin
+  var Up: TTSNode := AValue.Parent;
+  if Up.IsNull or (Up.NodeType <> 'assignment') or (Up.ChildByField('rhs').StartByte <> AValue.StartByte) or (Up.ChildByField('lhs').NodeType <> 'identifier') then Exit(False);
+  Pointer := AssignmentTargetIndex(Up, ASrc, AVars);
+  if (Pointer < 0) or (AVars.Get(Pointer).Kind <> vkLocal) or AVars.Get(Pointer).Captured then Exit(False);
+  var Routine: TTSNode := Up;
+  while not Routine.Parent.IsNull and (Routine.NodeType <> 'defProc') and (Routine.NodeType <> 'lambda') do Routine := Routine.Parent;
+  Result := Walk(Routine);
+end;
+
 procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
   AVars: TRoutineVarTable; AReads, ACallDefs: TList<Integer>;
   const AIsRecordMethodDef: TRecordMethodDefPredicate = nil;
   const AParamMode: TParamModeLookup = nil);
+
+  { The whole right side `@Buf[0]` that the address operator N starts. }
+  function WholeAddress(const N: TTSNode): TTSNode;
+  begin
+    Result := N;
+    while not Result.Parent.IsNull and MatchStr(Result.Parent.NodeType, ['exprSubscript', 'exprDot']) and (Result.Parent.StartByte = N.StartByte) do
+      Result := Result.Parent;
+  end;
 
   { 2.8 PREC28-B: `P := @Buf[0]` takes the ADDRESS of the local, it reads nothing, and the callee or the pointer
     usually fills it. Only the local's own storage counts: `@Ptr^.F`, `@Ptr[0]` and `@Obj.F` read the pointer / the
@@ -1975,7 +2063,8 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
     if K = 'varDef' then Exit;
     if Assigned(AIsRecordMethodDef) and AddressTakenOf(N, Idx) then
     begin
-      if ACallDefs.IndexOf(Idx) < 0 then ACallDefs.Add(Idx);
+      { 2.9 GUARDS28: a pointer that is only read through fills nothing: no read, and no definition either }
+      if (ACallDefs.IndexOf(Idx) < 0) and not PointerOnlyReads(WholeAddress(N), ASrc, AVars, AParamMode) then ACallDefs.Add(Idx);
       var WasRead: Boolean := AReads.IndexOf(Idx) >= 0;
       for I := 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I), False);  { the index expressions }
       if not WasRead then AReads.Remove(Idx);
@@ -2243,6 +2332,20 @@ begin
   Result := LeftmostBaseVar(CastOperand(Cast), ASrc, AVars);
 end;
 
+{ True when the routine around AName names the same variable again behind it. }
+function NamedLater(const AName: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  var Routine: TTSNode := AName;
+  while not Routine.Parent.IsNull and (Routine.NodeType <> 'defProc') and (Routine.NodeType <> 'lambda') do Routine := Routine.Parent;
+  var Rest: string := TEncoding.ANSI.GetString(ASrc, Integer(AName.EndByte), Integer(Routine.EndByte) - Integer(AName.EndByte));
+  Result := TRegEx.IsMatch(Rest, '\b' + NodeText(AName, ASrc) + '\b', [roIgnoreCase]);
+end;
+
+function ArrayOnlyReadAsText(const AValue: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable): Boolean;
+begin
+  Result := PointerOnlyReads(AValue, ASrc, AVars, nil) and not NamedLater(AValue, ASrc);
+end;
+
 procedure ApplyArrayHandOver(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AReads, ACallDefs: TList<Integer>);
 var Rhs: TTSNode; Src, Dst: Integer; T: string;
 begin
@@ -2253,6 +2356,7 @@ begin
   if (Src < 0) or (Dst < 0) then Exit;
   T := LowerCase(AVars.Get(Src).TypeText);
   if not (T.StartsWith('array') and T.Contains('[') and T.EndsWith('char') and IsPointerTypeText(AVars.Get(Dst).TypeText)) then Exit;
+  if ArrayOnlyReadAsText(Rhs, ASrc, AVars) then Exit;
   AReads.Remove(Src);
   if ACallDefs.IndexOf(Src) < 0 then ACallDefs.Add(Src);
 end;
@@ -2964,8 +3068,9 @@ begin
 end;
 
 { 2.8 PREC28-B: `X.Destroy`, `X.Release` (forms, COM objects) and `Thread.FreeOnTerminate := True` end the care for X as
-  Free does. Known to the leak lattice only: the double-free rule has its own list, the doc facts keep theirs. }
-function EndsItsOwnLife(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable): Integer;
+  Free does. Known to the leak lattice only: the double-free rule has its own list, the doc facts keep theirs. 2.9 GUARDS28:
+  a Release whose body AKeeps has read and that frees nothing (a lock, a counter of its own) ends nothing. }
+function EndsItsOwnLife(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; const AKeeps: TMemberKeepsObject): Integer;
 begin
   Result := -1;
   if ANode.IsNull then Exit;
@@ -2978,10 +3083,12 @@ begin
   var Member: string := NodeText(Call.ChildByField('rhs'), ASrc);
   if (if OnThread then Member = 'freeonterminate' else (Member = 'destroy') or (Member = 'release')) then
     Result := FreedOperandVar(Call.ChildByField('lhs'), ASrc, AVars);
+  if (Result >= 0) and (Member = 'release') and Assigned(AKeeps) and AKeeps(Trim(AVars.Get(Result).TypeText), Member) then Result := -1;
 end;
 
-constructor TEscape.Create(AVars: TRoutineVarTable; const ASrc: TBytes; AOwns: TCallArgOwns);
+constructor TEscape.Create(AVars: TRoutineVarTable; const ASrc: TBytes; AOwns: TCallArgOwns; AKeeps: TMemberKeepsObject);
 begin inherited Create;
+FKeeps := AKeeps;
 FVars := AVars;
 FSrc := ASrc;
 FOwns := AOwns; end;
@@ -3015,7 +3122,7 @@ begin
       It := ABlock.Items[I];
       FreedV := DetectFreedVar(It.Node, FSrc, FVars);
       if FreedV >= 0 then Result[FreedV] := False;            { freed }
-      var Gone: Integer := EndsItsOwnLife(It.Node, FSrc, FVars);
+      var Gone: Integer := EndsItsOwnLife(It.Node, FSrc, FVars, FKeeps);
       if Gone >= 0 then Result[Gone] := False;
       { passed to a call -> escaped, UNLESS the oracle proves the callee non-owning }
       for CA in CollectCallArgs(It.Node, FSrc, FVars) do
