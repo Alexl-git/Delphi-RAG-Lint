@@ -270,7 +270,7 @@ function PlanAlter(const pRepo: TFrRepoTable; const pLive: TFrTableFacts; const 
 /// </remarks>
 function LiveFingerprint(const pLive: TFrTableFacts): string;
 
-/// <summary>True when two types are the same for the repository (precision is ignored: it holds none).</summary>
+/// <summary>True when two types are the same for the repository (precision is ignored: below schema 8 it holds none).</summary>
 /// <param name="pLeft">One type.</param>
 /// <param name="pRight">The other type.</param>
 /// <returns>True when equal.</returns>

@@ -944,6 +944,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CacheOrigin.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CacheOriginTrace.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventSide.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.AddColumn.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmReadBack.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaFactsEx.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWrite.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWritePlan.pas"/>
@@ -1018,6 +1020,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ServerEvents.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FieldEvents.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoEventGlobals.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoOrmRead.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfmWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoHandlers.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoFib.pas"/>

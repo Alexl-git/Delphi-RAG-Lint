@@ -447,7 +447,7 @@ const
   COMMON_ITEM_PROPS: array[0..14] of string = ('Caption', 'PropertiesClassName', 'RepositoryItem', 'Visible', 'Tag',
     'SortIndex', 'SortOrder', 'BestFitMaxWidth', 'DateTimeGrouping', 'Options.Editing', 'Options.Filtering',
     'Options.Focusing', 'Options.IncSearch', 'Options.ShowEditButtons', 'Styles.Content');
-  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete');
+  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete', 'add-column');
 
   GC_VIEWS: array[0..7] of TGcView = (
     (ViewClass: 'TcxGridDBTableView'; ItemClass: 'TcxGridDBColumn'; Layout: gclTable; DataBound: True),
