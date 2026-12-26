@@ -1,9 +1,9 @@
 rules --json lists <*>	static+runtime	1	
-<*> is project-wide, warning, ON	static+runtime	1	
+<*> is project-wide, warning, OFF	static+runtime	1	
 fixture has three FIRE lines	static+runtime	1	
 fires <*>	static+runtime	3	
 silent on every CONTROL form	static+runtime	1	
-ON by default: a plain lint-all reports the same lines	static+runtime	1	
+OFF by default: a plain lint-all is silent, --enable reports the same lines	static+runtime	1	
 --disable silences it	static+runtime	1	
 without popupForms frmPopupN fires (the exclusion keeps it quiet)	static+runtime	1	
 without popupForms the other results are unchanged	static+runtime	1	

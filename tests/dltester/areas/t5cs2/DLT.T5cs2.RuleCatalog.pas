@@ -105,12 +105,12 @@ begin
   Check('taint-sql-injection builtin + security + error + ON',
     Find(Cat, 'taint-sql-injection', Info) and (Info.Source = 'builtin') and (Info.Category = 'security')
     and (Info.DefaultSeverity = 'error') and Info.DefaultEnabled);
-  Check('taint-command-injection builtin + security + error + ON',
+  Check('taint-command-injection builtin + security + error + OFF (2.8)',
     Find(Cat, 'taint-command-injection', Info) and (Info.Source = 'builtin') and (Info.Category = 'security')
-    and (Info.DefaultSeverity = 'error') and Info.DefaultEnabled);
-  Check('taint-path-traversal builtin + security + warning + ON',
+    and (Info.DefaultSeverity = 'error') and not Info.DefaultEnabled);
+  Check('taint-path-traversal builtin + security + warning + OFF (2.8)',
     Find(Cat, 'taint-path-traversal', Info) and (Info.Source = 'builtin') and (Info.Category = 'security')
-    and (Info.DefaultSeverity = 'warning') and Info.DefaultEnabled);
+    and (Info.DefaultSeverity = 'warning') and not Info.DefaultEnabled);
 
   { built-in still wins dedup + keeps builtin source }
   Check('too-many-parameters still builtin after merge',
@@ -195,7 +195,7 @@ begin
   Check('reserved-word-casing category naming', Info.Category = 'naming');
   Check('reserved-word-casing default enabled', Info.DefaultEnabled);
   Check('hungarian-or-short-identifier default DISABLED', Find(Reg, 'hungarian-or-short-identifier', Info) and (not Info.DefaultEnabled));
-  Check('param-name-prefix default ENABLED (1.52.2, owner Q7)', Find(Reg, 'param-name-prefix', Info) and Info.DefaultEnabled);
+  Check('param-name-prefix default OFF (2.8)', Find(Reg, 'param-name-prefix', Info) and not Info.DefaultEnabled);
 
   // representative: data-flow + dead-code + project-wide present
   Check('used-before-assignment is data-flow', Find(Reg, 'used-before-assignment', Info) and (Info.Category = 'data-flow'));
@@ -383,7 +383,7 @@ initialization
     'reserved-word-casing category naming',
     'reserved-word-casing default enabled',
     'hungarian-or-short-identifier default DISABLED',
-    'param-name-prefix default ENABLED (1.52.2, owner Q7)',
+    'param-name-prefix default OFF (2.8)',
     'used-before-assignment is data-flow',
     'unused-parameter is dead-code',
     'god-class is project-wide',
@@ -394,8 +394,8 @@ initialization
     'goto-statement category structure',
     'sql-injection-concat present + scm + security',
     'taint-sql-injection builtin + security + error + ON',
-    'taint-command-injection builtin + security + error + ON',
-    'taint-path-traversal builtin + security + warning + ON',
+    'taint-command-injection builtin + security + error + OFF (2.8)',
+    'taint-path-traversal builtin + security + warning + OFF (2.8)',
     'too-many-parameters still builtin after merge',
     'summary total matches length',
     'summary categories >= 8',

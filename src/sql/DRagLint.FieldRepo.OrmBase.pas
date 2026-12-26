@@ -74,7 +74,7 @@ const
     '  /// on the connection of its thread storage, one transaction per call.</summary>',
     '  /// <remarks>Not thread-safe: one instance per thread storage. The queries are prepared on first use.',
     '  /// A descendant implements the six abstract methods; their bodies are DB-RAD regions.</remarks>',
-    '  TMicServerDataService<I: IMicObject> = class(TInterfacedObject, IDataService, IDataService<I>)  // dl:ok high-response@6e00 -- REVIEWED by the drag-lint ORM generator (1.67 L2C T-12): 52 of 50; the commit and the rollback of Load / Save are two helpers instead of one Finish(pOk: Boolean) (boolean-flag-parameter), the six abstract region methods count as methods',
+    '  TMicServerDataService<I: IMicObject> = class(TInterfacedObject, IDataService, IDataService<I>)',
     '  strict private',
     '    FThreadStorage: IThreadStorage;',
     '    FLog: IABZLoggingSys;',

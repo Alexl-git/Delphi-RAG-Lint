@@ -5,7 +5,7 @@ if not defined EXE set EXE=%HERE%..\..\third_party\dll-win64\drag-lint.exe
 REM 2.4 FPFIX24-8: large-magic-number skips a unit whose file name reads as a test unit (*Test.pas), so the
 REM pack is linted on a copy under a neutral name; the text is RuleTest.pas byte for byte.
 copy /y "%HERE%RuleTest.pas" "%HERE%t44_rulesample.pas" >NUL
-"%EXE%" lint "%HERE%t44_rulesample.pas" > "%HERE%t44_out.txt" 2>&1
+"%EXE%" lint --enable large-magic-number "%HERE%t44_rulesample.pas" > "%HERE%t44_out.txt" 2>&1
 type "%HERE%t44_out.txt"
 findstr /c:"goto-statement" "%HERE%t44_out.txt" >NUL || (echo FAIL: goto rule did not fire && exit /b 1)
 findstr /c:"with-statement" "%HERE%t44_out.txt" >NUL || (echo FAIL: with rule did not fire && exit /b 1)

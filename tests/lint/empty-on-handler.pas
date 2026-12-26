@@ -26,8 +26,8 @@ begin
 end;
 
 
-{ A comment between `do` and the separating `;` is a node of the handler too (v151 RMU).
-  2.8: with one named class it says why nothing is done. }
+{ A comment between `do` and the separating `;` is a node of the handler too (v151 RMU): it does not silence the rule.
+  2.8: EAbort alone is silent, it is the exception that says nothing. }
 procedure R;
 begin
   try

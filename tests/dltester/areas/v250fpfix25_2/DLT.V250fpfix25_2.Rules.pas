@@ -104,7 +104,7 @@ begin
     'begin',
     '  Foo;',
     '  Bar;',
-    ' if A then Baz;  // HIT',
+    'if A then Baz;  // HIT',  { 2.8: one space less is a slip of the hand, so two }
     '  Qux;',
     'end;',
     'procedure Q(A: Boolean);',
