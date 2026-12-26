@@ -2073,6 +2073,7 @@ Described in:
 * [Files under a lock or in frequent events, old names in comments (three rules)](../../docs/wiki/fact-rules.md)
 * [Names, parameters, calls and directives of one unit: seven rules (OFF)](../../docs/wiki/local-rules.md)
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
+* [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 * [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
 
 ### lint-project
