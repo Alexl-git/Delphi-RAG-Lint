@@ -1,0 +1,24 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLGuideSiteTest.BuildCountsDeadLinks
+TDLGuideSiteTest.CheckNamesTheDeadLinks
+TDLGuideSiteTest.CutPagesAreNoError
+TDLGuideSiteTest.HostileGuide
+TDLGuideSiteTest.OwnsItsFolder
+TDLGuideSiteTest.PagesAndLinks
+TDLGuideSiteTest.ReferenceLinksBack
+TDLGuideSiteTest.Refusals
+TDLGuideSiteTest.RegionFromTheSource
+TDLGuideSiteTest.SearchFindsGuides
+TDLGuideSiteTest.SearchInABrowser
+TDLGuideSiteTest.WikiToo
+TDLGuideSiteTest.WritesOnlyChanges
+TDLGuideTextTest.Blocks
+TDLGuideTextTest.Headings
+TDLGuideTextTest.HostileShapesEnd
+TDLGuideTextTest.HostileTextStaysText
+TDLGuideTextTest.Inlines
+TDLGuideTextTest.LinksKnowTheirLine
+TDLGuideTextTest.NoAnswerNoLink
+TDLGuideTextTest.OtherLetters
+TDLGuideTextTest.WhatIsLeftOut
