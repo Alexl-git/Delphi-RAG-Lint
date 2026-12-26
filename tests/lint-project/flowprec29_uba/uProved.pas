@@ -3,7 +3,9 @@ unit uProved;
 interface
 
 uses
-  Vendor.Reader;
+  Other.Frames,
+  Vendor.Reader,
+  Vendor.Styles;
 
 type
   TPlain = record
@@ -311,6 +313,28 @@ begin
   Result := 0;
   for I := 0 to High(AItems) do
     if (I > 0) and (AItems[I] <= Limit) then Inc(Result); // HIT
+end;
+
+{ writing a field of a record reads nothing }
+function Framed(AOwn: Boolean): Integer;
+var
+  Edge: TStyleFrame;
+begin
+  if AOwn then
+  begin
+    Edge.Left := 2; // MAYBE
+    Edge.Right := Edge.Left;
+  end
+  else
+    Measured(Edge);
+  Result := Edge.Left;
+end;
+
+function Unframed: Integer;
+var
+  Edge: TStyleFrame;
+begin
+  Result := Edge.Left; // HIT
 end;
 
 end.

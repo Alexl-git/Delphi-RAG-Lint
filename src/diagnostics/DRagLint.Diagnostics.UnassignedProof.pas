@@ -66,6 +66,7 @@ implementation
 uses
   DRagLint.Core.Model,
   DRagLint.Diagnostics.LeakProof,
+  System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
   System.RegularExpressions;
@@ -131,20 +132,22 @@ var
     Result := ARead.Vars.IndexOfAt(NodeText(N, ARead.Src).TrimLeft(['&']), Integer(N.StartByte)) = ARead.Slot;
   end;
 
-  { The declarations a type name can mean: the project's own, else the library's. }
+  { The declarations a type name can mean: the project's own, else the library's. A name with its unit means the one there. }
   function TypesOf(const AText: string): TArray<TTypeRef>;
   begin
     Result := nil;
     if ARead.Store = nil then Exit;
     var Bare: string := TRegEx.Replace(AText, '<.*$', '', [roSingleLine]).Trim;
+    if not IsValidIdent(Bare, True) then Exit;
+    var Home: string := if Bare.Contains('.') then Bare.Substring(0, Bare.LastIndexOf('.')) else '';
     Bare := Bare.Substring(Bare.LastIndexOf('.') + 1);
-    if not IsValidIdent(Bare) then Exit;
     for var From: ISymbolStore in [ARead.Store, ARead.LibStore] do
     begin
       if (From = nil) or (Result <> nil) then Continue;
       for var Sym: TSymbol in From.FindSymbolsByNameAnyCase(Bare) do
         if (Sym.Kind in [skClass, skRecord, skInterface, skEnum, skTypeAlias, skClassRef]) and not Sym.IsHelper
-           and UnitIsSeen(ARead.Store, ARead.FileId, From.GetFilePath(Sym.FileId)) then
+           and (if Home = '' then UnitIsSeen(ARead.Store, ARead.FileId, From.GetFilePath(Sym.FileId))
+                else SameText(TPath.GetFileNameWithoutExtension(From.GetFilePath(Sym.FileId)), Home)) then
         begin
           var Ref: TTypeRef;
           Ref.Store := From;
@@ -154,7 +157,8 @@ var
     end;
   end;
 
-  { The type that a name like TABC = _ABC stands for. }
+  { The type that a name like TABC = _ABC stands for. The second name is looked for in the unit of the first: the unit of the
+    variable may see another type of that name. }
   function BehindName(const ATypeText: string): string;
   const
     MAX_NAMES = 8;
@@ -166,7 +170,10 @@ var
       if (Length(Types) <> 1) or (Types[0].Sym.Kind <> skTypeAlias) then Exit;
       var Target: string := Types[0].Sym.Signature.Trim;
       if StartsText('type ', Target) then Target := Target.Substring(Length('type ')).Trim;
-      if not IsValidIdent(Target, True) then Exit;
+      if TRegEx.IsMatch(Target, PLAIN_TYPE, [roIgnoreCase]) then Exit(Target);
+      if not Target.Contains('.') then
+        Target := TPath.GetFileNameWithoutExtension(Types[0].Store.GetFilePath(Types[0].Sym.FileId)) + '.' + Target;
+      if TypesOf(Target) = nil then Exit;
       Result := Target;
     end;
   end;
@@ -284,7 +291,7 @@ var
         if not MemberIsRead(NodeStr(Up.ChildByField('rhs'), ARead.Src).Trim) then Exit(False);
         var Types: TArray<TTypeRef> := TypesOf(VarText);
         if not AreOneKind(Types) then Exit(False);
-        Through := (Types = nil) or (Types[0].Sym.Kind <> skRecord);
+        Through := (Types <> nil) and (Types[0].Sym.Kind <> skRecord);
         First := False;
       end
       else if First and (Up.NodeType = 'exprSubscript') then
