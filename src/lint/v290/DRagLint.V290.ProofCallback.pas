@@ -7,8 +7,8 @@ unit DRagLint.V290.ProofCallback;
   PROOF. A raise statement stands in the routine or in a routine it reaches through certain calls, and no try..except stands around the raise
   or around a call on the way. Every except block counts as one that catches.
 
-  SILENT when the address goes only to routines of the project that have a body here (they are Delphi code) or into a variable, and for methods
-  of an interface or object: their address is taken by nobody. }
+  SILENT when the address goes only to routines of the project that have a body here (they are Delphi code) or into a variable outside
+  the routine, and for methods of an interface or object: their address is taken by nobody. }
 
 interface
 
@@ -45,6 +45,7 @@ const
   NO_PLACE = 0;
   N_RAISE = 'raise';
   N_ARGS  = 'exprArgs';
+  N_VARS  = 'declVars';
   { The routine and where its address is taken: routine around that place, line, column. An exported routine has no such place. }
   SQL_CALLBACKS =
     'SELECT s.id, COALESCE(r.enclosing_symbol_id, 0), r.start_line, r.start_col FROM symbols s ' +
@@ -81,8 +82,22 @@ begin
   FPaths:= APaths;
 end;
 
-{ The address goes to a Delphi routine of the project, or into a variable: who calls it from there is not known. A field of a record
-  (WndClass.lpfnWndProc := @WndProc) and an argument of a library routine count as given to foreign code. }
+{ The routine around ABody declares AName in its var section. }
+function DeclaresLocal(const ASource: TBytes; const ABody: TTSNode; const AName: string): Boolean;
+begin
+  Result:= False;
+  var LNames: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    for var LPart: TTSNode in V210Children(ABody.Parent) do
+      if LPart.NodeType = N_VARS then V210Collect(LPart, V210_IDENT, LNames);
+    for var LName: TTSNode in LNames do Result:= Result or SameText(CmpText(ASource, LName), AName);
+  finally
+    LNames.Free;
+  end;
+end;
+
+{ The address goes to a Delphi routine of the project, or into a variable outside the routine: who calls it from there is not known. A field
+  of a record (WndClass.lpfnWndProc := @WndProc), a local variable and an argument of a library routine count as given to foreign code. }
 function TCallbackRun.StaysInProject(ARoutineId: Int64; ALine, ACol: Integer): Boolean;
 var
   LRoutine: TPathRoutine;
@@ -92,7 +107,12 @@ begin
   var LNode: TTSNode:= FPaths.NodeAt(LRoutine, ALine, ACol);
   while not (LNode.IsNull or MatchStr(LNode.NodeType, [N_ARGS, V210_ASSIGN])) do LNode:= LNode.Parent;
   if LNode.IsNull then Exit(True);
-  if LNode.NodeType = V210_ASSIGN then Exit(V210Unwrap(LNode.ChildByField(V210_F_LHS)).NodeType <> V210_DOT);
+  if LNode.NodeType = V210_ASSIGN then
+  begin
+    var LTaker: TTSNode:= V210Unwrap(LNode.ChildByField(V210_F_LHS));
+    var LText: TBytes:= FPaths.SourceOf(LRoutine);
+    Exit((LTaker.NodeType <> V210_DOT) and not DeclaresLocal(LText, FPaths.Body(LRoutine), CmpText(LText, LTaker)));
+  end;
   var LCallee: TTSNode:= V210Leaf(LNode.Parent);
   for var LCall: TPathNode in FPaths.NodesOf(LRoutine) do
     if V210Same(LCall.Node, LCallee) then Exit(LRoutine.Calls[LCall.Call].TargetId <> 0);

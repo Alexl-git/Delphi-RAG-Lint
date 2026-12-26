@@ -91,6 +91,13 @@ begin
   Result := DefWindowProc(AWnd, AMessage, AParam, ALong);
 end;
 
+{ its address goes to Windows by way of a local variable }
+function ByWayOfLocal(AWnd: HWND; AParam: LPARAM): BOOL; stdcall; // HIT
+begin
+  CheckTwice(AParam);
+  Result := True;
+end;
+
 var
   Step: TStep = ForVariable;
   Other: TStep;
@@ -111,7 +118,10 @@ end;
 procedure ListWindows;
 var
   Data: TWndClass;
+  Proc: Pointer;
 begin
+  Proc := @ByWayOfLocal;
+  EnumWindows(Proc, 1);
   Data.lpfnWndProc := @InRecord;
   RegisterClass(Data);
   Other := ForVariable;

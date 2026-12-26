@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 767. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -51,6 +51,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`criticalsection-not-released`](criticalsection-not-released.md) - Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally
 * [`dangling-else`](dangling-else.md) - An else indented like an outer if belongs to the inner one
 * [`dataset-edit-without-post`](dataset-edit-without-post.md) - Dataset Edit/Append/Insert whose record is changed but never posted or cancelled
+* [`dataset-loop-without-disablecontrols`](dataset-loop-without-disablecontrols.md) - A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
 * [`debug-display-placeholder`](debug-display-placeholder.md) - DebuggerDisplay attribute placeholder names no member of the decorated type
 * [`delimited-text-without-strict`](delimited-text-without-strict.md) - DelimitedText is parsed after Delimiter was set, but StrictDelimiter is never set in this routine: without it the list also splits at every blank and honours the quote character. Set StrictDelimiter := True next to the Delimiter assignment.
 * [`destroy-called-directly`](destroy-called-directly.md) - Destroy called instead of Free
@@ -105,6 +106,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`exception-as-loop-control`](exception-as-loop-control.md) - Inside a loop an exception is raised and caught again only to skip a value
 * [`exception-constructed-but-not-raised`](exception-constructed-but-not-raised.md) - Exception E...Create(...) constructed as a statement but never raised
 * [`exception-empty-message`](exception-empty-message.md) - Exception raised with an empty message
+* [`exception-escapes-native-callback`](exception-escapes-native-callback.md) - An exception leaves a stdcall or cdecl routine that Windows or another library calls; lint-all only
 * [`exception-escapes-thread`](exception-escapes-thread.md) - Thread body has no top-level try..except -- an unhandled exception silently ends the thread
 * [`exception-freed`](exception-freed.md) - Exception object freed by hand in its handler
 * [`exhaustive-enum-case`](exhaustive-enum-case.md) - case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)
@@ -209,6 +211,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`operand-applied-twice`](operand-applied-twice.md) - The updated variable is added to itself again: Total:= Total + X + Total
 * [`overflow-before-widening`](overflow-before-widening.md) - Integer product computed in 32 bits and widened afterwards -- it can overflow before the assignment; cast an operand first (Int64(A) \* B) (CWE-190).
 * [`overflow-test-after-arithmetic`](overflow-test-after-arithmetic.md) - An overflow test on the result of the arithmetic (`A + B \< A`): it never fires when the sum is wider than the operands, and with overflow checks on the sum raises first
+* [`override-reads-field-set-later`](override-reads-field-set-later.md) - A base constructor calls an override that reads a field its own constructor sets later, behind inherited; lint-all only
 * [`owning-record-copied`](owning-record-copied.md) - Record that frees a resource is copied with := -- both copies free the same resource
 * [`parallel-for-shared-write`](parallel-for-shared-write.md) - Parallel loop or task-in-loop body writes a variable declared outside it without a lock -- the iterations race
 * [`parser-error`](parser-error.md) - Syntax error: parser failed to recognize this construct
@@ -644,6 +647,8 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`extract-constant`](extract-constant.md) - Extract the literal at --fix-line / --col into a named constant (on demand: reports only when its fix is asked for)
 * [`feature-envy`](feature-envy.md) - Method accesses another class more than its own -- Move Method closer to the data it uses
 * [`free-then-nil-to-freeandnil`](free-then-nil-to-freeandnil.md) - X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.
+* [`local-string-set-empty-at-start`](local-string-set-empty-at-start.md) - A local string gets '' as the first action of its routine: it is empty already
+* [`local-used-only-in-nested-routine`](local-used-only-in-nested-routine.md) - Local variable of a routine that only one of its nested routines uses: declare it there
 * [`loop-control-flag`](loop-control-flag.md) - Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)
 * [`magic-literal`](magic-literal.md) - Unexplained numeric literal -- extract a named constant
 * [`manual-inrange`](manual-inrange.md) - Two-sided inclusive bounds check on one value -- System.Math.InRange(X, A, B) states the intent and evaluates X once.
@@ -813,6 +818,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`explicit-default-property-reference`](explicit-default-property-reference.md) - X.Items\[I] names a default array property explicitly -- X\[I] is the same access
 * [`explicit-tobject-inheritance`](explicit-tobject-inheritance.md) - class(TObject): every class already descends from TObject; write class.
 * [`foreign-form-control-access`](foreign-form-control-access.md) - Code reaches a control of another unit's form through its global variable (Form2.Edit1) -- the units are coupled to the form layout
+* [`function-body-omits-result-type`](function-body-omits-result-type.md) - The head of a function body leaves the result type out: it stands in the declaration only
 * [`goto-statement`](goto-statement.md) - goto statement is generally considered harmful
 * [`grouped-declaration`](grouped-declaration.md) - Several names are declared in one declaration (A, B: T); declare each name on its own line.
 * [`implicit-package-import`](implicit-package-import.md) - Package unit uses a project unit that is not in contains or a required package (W1033)

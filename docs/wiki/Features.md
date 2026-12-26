@@ -157,11 +157,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**766 rules. 166 have an auto-fix. 531 are on by default.** 609 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**772 rules. 166 have an auto-fix. 531 are on by default.** 615 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 299 | 48 |
+| bug-patterns | 302 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
@@ -177,13 +177,13 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 20 | 4 |
 | policy | 8 | - |
 | project-wide | 83 | 9 |
-| refactoring | 42 | 19 |
+| refactoring | 44 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
 | security | 76 | 2 |
-| structure | 37 | 17 |
+| structure | 38 | 17 |
 | ui | 1 | 1 |
-| **Total** | **766** | **166** |
+| **Total** | **772** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -200,6 +200,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Component-authoring lint rules](component-authoring-rules) | `lint`; `lint-all` |  |
 | [Connection and input security rules](v210-connection-and-input-security) | `lint-all`; `lint` |  |
 | [const-string-param-mutated: const string parameter mutated in place](v169-const-string-param-mutated) | `lint` |  |
+| [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](proof-rules) | `lint-all`; `lint` |  |
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |
@@ -284,7 +285,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 766 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 772 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |

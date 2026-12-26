@@ -406,6 +406,98 @@ begin
 end;
 ```
 
+## local-string-set-empty-at-start
+
+A local string gets '' as the first action of its routine: it is empty already
+
+The compiler sets every local string to an empty text when the routine starts. The line does nothing, and the reader wonders which value it removes.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function Joined(const AParts: array of string): string;
+var
+  Line: string;
+  Index: Integer;
+begin
+  Line := '';
+  for Index := 0 to High(AParts) do
+    Line := Line + AParts[Index];
+  Result := Line;
+end;
+```
+
+**Right**
+
+```pascal
+function Joined(const AParts: array of string): string;
+var
+  Line: string;
+  Index: Integer;
+begin
+  for Index := 0 to High(AParts) do
+    Line := Line + AParts[Index];
+  Result := Line;
+end;
+```
+
+## local-used-only-in-nested-routine
+
+Local variable of a routine that only one of its nested routines uses: declare it there
+
+Row belongs to AddTo, but it stands among the variables of Total. Everybody who changes Total has to read AddTo to learn that no value goes from one to the other.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function Total(const AValues: array of Integer): Integer;
+var
+  Sum: Integer;
+  Row: Integer;
+  Index: Integer;
+
+  procedure AddTo(AValue: Integer);
+  begin
+    Row := AValue * 2;
+    Sum := Sum + Row;
+  end;
+
+begin
+  Sum := 0;
+  for Index := 0 to High(AValues) do
+    AddTo(AValues[Index]);
+  Result := Sum;
+end;
+```
+
+**Right**
+
+```pascal
+function Total(const AValues: array of Integer): Integer;
+var
+  Sum: Integer;
+  Index: Integer;
+
+  procedure AddTo(AValue: Integer);
+  var
+    Row: Integer;
+  begin
+    Row := AValue * 2;
+    Sum := Sum + Row;
+  end;
+
+begin
+  Sum := 0;
+  for Index := 0 to High(AValues) do
+    AddTo(AValues[Index]);
+  Result := Sum;
+end;
+```
+
 ## loop-control-flag
 
 Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)

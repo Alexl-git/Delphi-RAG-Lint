@@ -32,11 +32,11 @@ comparison, a Boolean), leaves early before the read, or sets the field itself; 
 ## exception-escapes-native-callback
 
 The routine must be `stdcall` or `cdecl`, and its address must go to foreign code: as an argument of a routine without a body in the
-project, or into a field of a record such as `WndClass.lpfnWndProc`. An exported routine counts too. The message names the
+project, into a field of a record such as `WndClass.lpfnWndProc`, or into a local variable. An exported routine counts too. The message names the
 shortest way to the `raise`, up to four calls deep. Only a `raise` of the project counts; what the VCL or the RTL may raise does not.
 
 A `try..except` around the raise, or around a call on the way, makes the rule silent, whatever its handlers say. So does an
-address that goes into a variable, or to a routine of the project.
+address that goes into a variable outside the routine, or to a routine of the project.
 
 ## dataset-loop-without-disablecontrols
 
@@ -73,7 +73,7 @@ Eleven code bases: four applications, six open source libraries and drag-lint. "
 | `dataset-loop-without-disablecontrols` | 57 | 20 | all; about a quarter runs before the form is visible or over a few records |
 | `local-used-only-in-nested-routine` | 28 | 28 | all |
 | `function-body-omits-result-type` | 12 | 12 | all |
-| `exception-escapes-native-callback` | 2 | 2 | all; too few to say more |
+| `exception-escapes-native-callback` | 3 | 3 | all; too few to say more |
 | `override-reads-field-set-later` | 1 | 1 | right; too few to say more |
 
 The last two are rare, and each finding was a defect: a multimedia timer callback that raises an exception, and a stream that reads its

@@ -72,7 +72,6 @@ type
     FQuiet: TDictionary<Int64, Boolean>;     { routines that switch the controls off }
     procedure Load;
     procedure ReadLoops(ARoutine: TPathRoutine);
-    function IsWalked(const ASource: TBytes; const ALoop: TTSNode; out ADataset: string): Boolean;
     procedure DropGuarded;
   public
     constructor Create(APaths: TCallPaths);
@@ -154,7 +153,7 @@ begin
 end;
 
 { The loop ends at the end of ADataset and steps through it. }
-function TDatasetLoopRun.IsWalked(const ASource: TBytes; const ALoop: TTSNode; out ADataset: string): Boolean;  // dl:ok method-could-be-static -- REVIEWED 2026-12-25 W38: one question of this walk
+function IsWalked(const ASource: TBytes; const ALoop: TTSNode; out ADataset: string): Boolean;
 begin
   ADataset:= FindMember(ASource, ALoop.ChildByField(V210_F_CONDITION), WORD_EOF, '');
   Result:= (ADataset <> '') and (FindMember(ASource, ALoop, WORD_NEXT, ADataset) <> '');

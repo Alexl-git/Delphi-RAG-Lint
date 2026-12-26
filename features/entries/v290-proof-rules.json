@@ -1,6 +1,6 @@
 {
   "id": "v290-proof-rules",
-  "title": "Constructor order, native callbacks, dataset loops and three shapes of one unit: six rules (OFF)",
+  "title": "Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)",
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",

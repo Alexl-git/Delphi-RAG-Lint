@@ -37,10 +37,10 @@ uses
   , DRagLint.Storage.SQLite
   , DRagLint.V210.BugShape.Support
   , DRagLint.V270.CallPaths
-  , DRagLint.V290.ProofShapes
-  , DRagLint.V290.ProofDataset
-  , DRagLint.V290.ProofCallback
-  , DRagLint.V290.ProofCtorOrder
+  , DRagLint.V290.ProofShapes  // dl:unit DRagLint.V290.ProofShapes accepted -- registers that unit's rules by their ids
+  , DRagLint.V290.ProofDataset  // dl:unit DRagLint.V290.ProofDataset accepted -- registers that unit's rules by their ids
+  , DRagLint.V290.ProofCallback  // dl:unit DRagLint.V290.ProofCallback accepted -- registers that unit's rules by their ids
+  , DRagLint.V290.ProofCtorOrder  // dl:unit DRagLint.V290.ProofCtorOrder accepted -- registers that unit's rules by their ids
   ;
 
 const

@@ -64,7 +64,7 @@ const
 type
   TFieldSets = TDictionary<string, Integer>;  { field, lower case -> line of the assignment behind inherited }
 
-  TCtorOrderRun = class
+  TCtorOrderRun = class  // dl:ok high-response@c767 -- REVIEWED 2026-12-25 W38: one walk from a constructor to the read; small methods over shared maps
   strict private
     FPaths: TCallPaths;
     FBases: TDictionary<Int64, Int64>;           { class -> its base class }
@@ -78,6 +78,7 @@ type
     function BaseConstructor(ARoutine: TPathRoutine; const AInherited: TTSNode): TPathRoutine;
     function InheritedCall(ARoutine: TPathRoutine): TTSNode;
     function SetsBehindInherited(ARoutine: TPathRoutine; const AInherited: TTSNode): TFieldSets;
+    function IsOwnCall(const ANode: TPathNode; const ACall: TPathCall; const ABody: TTSNode): Boolean;
     procedure FollowCalls(ACaller, ACtor: TPathRoutine; ASets: TFieldSets; ADepth: Integer; const AWay: string);
     function IsReadUnguarded(AOverride: TPathRoutine; const AField: string; out APlace: TTSNode): Boolean;
     procedure ReportReads(AOverride, ACtor: TPathRoutine; ASets: TFieldSets; const AWay: string);
@@ -296,6 +297,14 @@ begin
   end;
 end;
 
+{ A method of this object that the caller calls each time it runs. A constructor and a property are none. }
+function TCtorOrderRun.IsOwnCall(const ANode: TPathNode; const ACall: TPathCall; const ABody: TTSNode): Boolean;
+begin
+  if ANode.InLambda or ACall.IsProperty or (ACall.TargetId = 0) or FCtorNames.ContainsKey(ACall.TargetId) then Exit(False);
+  if (ACall.Receiver <> '') and not SameText(ACall.Receiver, 'Self') then Exit(False);
+  Result:= (ANode.Node.Parent.NodeType <> N_INHERITED) and AlwaysRuns(ANode.Node, ABody);
+end;
+
 { The calls ACaller makes on this object each time it runs. ACtor stands for the class of the object that is built. }
 procedure TCtorOrderRun.FollowCalls(ACaller, ACtor: TPathRoutine; ASets: TFieldSets; ADepth: Integer; const AWay: string);
 var
@@ -307,8 +316,7 @@ begin
   for var LNode: TPathNode in FPaths.NodesOf(ACaller) do
   begin
     var LCall: TPathCall:= ACaller.Calls[LNode.Call];
-    if LNode.InLambda or not ((LCall.Receiver = '') or SameText(LCall.Receiver, 'Self')) or (LNode.Node.Parent.NodeType = N_INHERITED) or
-      (LCall.TargetId = 0) or FCtorNames.ContainsKey(LCall.TargetId) or LCall.IsProperty or not AlwaysRuns(LNode.Node, LBody) then Continue;
+    if not IsOwnCall(LNode, LCall, LBody) then Continue;
     var LWay: string:= AWay + ' > ' + LCall.Name;
     if FOverrides.TryGetValue(PairKey(ACtor.OwnerId, LowerCase(LCall.Name)), LOverride) then
     begin

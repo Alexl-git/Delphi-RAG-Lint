@@ -85,20 +85,20 @@ end;
 
 { ---- function-body-omits-result-type ---- }
 
-{ The text of a routine head behind its name and parameters, up to the first directive. }
-function TailOfHead(AUnit: TBugShapeUnit; const AHead: TTSNode): string;
+{ Something stands behind the name and the parameters of a routine head, before the first directive: the result type. }
+function HasResultType(const AHead: TTSNode): Boolean;
 begin
-  Result:= '';
+  Result:= False;
   var LBehind: Boolean:= False;
   for var I: Integer:= 0 to Integer(AHead.NamedChildCount) - 1 do
   begin
     var LPart: TTSNode:= AHead.NamedChild(I);
     if LPart.NodeType = N_ATTRIBUTE then Exit;
-    if LBehind and (LPart.NodeType <> N_COMMENT) then Result:= Result + AUnit.Text(LPart);
+    if LBehind and (LPart.NodeType <> N_COMMENT) then Result:= True;
     if (LPart.NodeType = N_ARGS) or V210Same(LPart, AHead.ChildByField(F_NAME)) then
     begin
       LBehind:= True;
-      Result:= '';
+      Result:= False;
     end;
   end;
 end;
@@ -111,7 +111,7 @@ begin
     var LHead: TTSNode:= LRoutine.ChildByField(F_HEADER);
     if LHead.IsNull or ShapeChild(LHead, K_FUNCTION).IsNull or LRoutine.ChildByField(V210_F_BODY).IsNull then Continue;
     var LName: TTSNode:= LHead.ChildByField(F_NAME);
-    if LName.IsNull or (TailOfHead(AUnit, LHead) <> '') or AUnit.HasDirective(LHead) then Continue;
+    if LName.IsNull or HasResultType(LHead) or AUnit.HasDirective(LHead) then Continue;
     Result:= Result + [AUnit.Finding(RULE_NO_RESULT_TYPE, LName, Format(MSG_RESULT, [AUnit.Text(LName)]))];
   end;
 end;

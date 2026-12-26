@@ -1072,6 +1072,82 @@ begin
 end;
 ```
 
+## exception-escapes-native-callback
+
+An exception leaves a stdcall or cdecl routine that Windows or another library calls; lint-all only
+
+Windows calls CountOne. A Delphi exception that leaves it runs through code of Windows that knows nothing about it: the loop inside EnumWindows is torn, and on Win64 the program can end without a message. Return a value that stops the loop instead.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit WindowCount;
+
+interface
+
+function CountWindows(ALimit: Integer): Integer;
+
+implementation
+
+uses
+  Winapi.Windows, System.SysUtils;
+
+var
+  Found: Integer;
+
+function CountOne(AWindow: HWND; ALimit: LPARAM): BOOL; stdcall;
+begin
+  Inc(Found);
+  if Found > ALimit then
+    raise Exception.Create('Too many windows');
+  Result := True;
+end;
+
+function CountWindows(ALimit: Integer): Integer;
+begin
+  Found := 0;
+  EnumWindows(@CountOne, ALimit);
+  Result := Found;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit WindowCount;
+
+interface
+
+function CountWindows(ALimit: Integer): Integer;
+
+implementation
+
+uses
+  Winapi.Windows, System.SysUtils;
+
+var
+  Found: Integer;
+
+function CountOne(AWindow: HWND; ALimit: LPARAM): BOOL; stdcall;
+begin
+  Inc(Found);
+  Result := Found <= ALimit;
+end;
+
+function CountWindows(ALimit: Integer): Integer;
+begin
+  Found := 0;
+  EnumWindows(@CountOne, ALimit);
+  Result := Found;
+end;
+
+end.
+```
+
 ## exception-escapes-thread
 
 Thread body has no top-level try..except -- an unhandled exception silently ends the thread
