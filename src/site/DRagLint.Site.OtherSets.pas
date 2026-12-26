@@ -53,11 +53,12 @@ type
     function UrlOf(const pQName: string): string;
     /// <summary>True when the list of names holds it, with or without its page.</summary>
     /// <param name="pQName">A qualified name; case does not matter.</param>
+    /// <returns>False also for a name the set does not know.</returns>
     function Holds(const pQName: string): Boolean;
   end;
 
   /// <summary>All sets one site links to.</summary>
-  TSiteOtherSets = class  // dl:ok high-response@44bb -- REVIEWED 2026-12-25: one lookup over three sources: the site itself, the other sites, the library
+  TSiteOtherSets = class
   strict private
     FModel: TSiteModel;
     FOwn: ISymbolStore;
