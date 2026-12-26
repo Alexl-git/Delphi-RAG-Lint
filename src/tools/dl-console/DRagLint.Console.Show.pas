@@ -50,6 +50,11 @@ function PlanShow(const pCommand, pProject, pDb: string): TDLShowPlan;
 /// <returns>The arguments, quotes removed; nil for a blank text.</returns>
 function SplitArgs(const pArgs: string): TArray<string>;
 
+/// <summary>The reverse of SplitArgs.</summary>
+/// <param name="pParts">The arguments.</param>
+/// <returns>One line, quoted where needed.</returns>
+function JoinArgs(const pParts: TArray<string>): string;
+
 /// <summary>The value that follows a flag.</summary>
 /// <param name="pArgs">The arguments.</param>
 /// <param name="pFlag">The flag, e.g. --target.</param>

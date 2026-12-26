@@ -53,6 +53,7 @@ type
     FRunArgs: string;
     FRunPage: string;
     FRunText: string;
+    FRunExit: Integer;
     FRunMode: TChartTabMode;
     FReindexing: Boolean;
     FReindexArgs: string;
@@ -90,6 +91,7 @@ type
     procedure Recentre(const pQuestion, pTarget: string);
     procedure ReplaceFonts(const pPlan: string; const pIds: TArray<string>);
     procedure ChooseFont(const pFont: string);
+    procedure CodeMapClick(const pEvent: TChartEvent);
     function PickedPage: Integer;
     procedure OpenSource(const pFile: string; pLine: Integer);
     function FindViewHost: string;
@@ -147,6 +149,7 @@ uses
   Winapi.Windows,
   DragLint.Plugin.OpenSourcePath,
   DragLint.Plugin.ReportText,  // dl:unit DragLint.Plugin.ReportText accepted -- REPORT_QUESTIONS is the one list of questions; the console shows the same
+  DRagLint.CodeMap.Steps,
   DRagLint.Core.DirWalk,
   DRagLint.Console.Confirm,
   DRagLint.Console.Engine,
@@ -191,7 +194,7 @@ const
   CHOSEN_FILE = 'font-replace-chosen.txt';
   FLAG_APPLY = '--apply';
   GROUP_NAMES: array[TReportTargetKind] of string = ('Routine', 'Field', 'Type', 'Unit', 'Project', 'Table');
-  PAGES: array[0..7] of TPageCommand = (
+  PAGES: array[0..8] of TPageCommand = (
     (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
@@ -199,7 +202,8 @@ const
     (Caption: 'Project: Reference site'; Args: 'site --output %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
     (Caption: 'Project: Fonts'; Args: 'font-report --html --output %s'; Page: 'fonts.html'; ToFolder: False; FromFiles: True),
     (Caption: 'Project: Replace a font'; Args: FONT_REPLACE + ' --html --output %s'; Page: 'font-replace.html'; ToFolder: False; FromFiles: True; TwoFonts: True),
-    (Caption: 'Project: Code lists'; Args: 'code-list all --html --output %s'; Page: 'code-lists.html'; ToFolder: False; FromFiles: False));
+    (Caption: 'Project: Code lists'; Args: 'code-list all --html --output %s'; Page: 'code-lists.html'; ToFolder: False; FromFiles: False),
+    (Caption: 'Project: Maps'; Args: 'codemap list --html --output %s'; Page: 'codemaps.html'; ToFolder: False; FromFiles: False));
 
 function ChartFileFor(const pPage, pTarget: string): string;
 var
@@ -362,6 +366,7 @@ begin
   FView.OnRecentre := Recentre;
   FView.OnReplaceFonts := ReplaceFonts;
   FView.OnChooseFont := ChooseFont;
+  FView.OnCodeMap := CodeMapClick;
   FView.OnPageChange := PageChanged;
   FView.OnLog := LogView;
 end;
@@ -667,6 +672,7 @@ begin
   end;
   FPoll.Enabled := False;
   ExitCode := FRun.ExitCode;
+  FRunExit := ExitCode;
   Cancelled := FRun.Cancelled;
   FreeAndNil(FRun);
   Finished(ExitCode, Cancelled);
@@ -712,8 +718,9 @@ begin
     Status('replaced; the files and their backups are listed below; press Refresh for the places that are left');
     Exit;
   end;
-  if pExit = 0 then
+  if (pExit = 0) or (pExit = CODE_MAP_REFUSED) and IsCodeMapPage(SplitArgs(FRunArgs)) then
   begin
+    FRetryArgs := ''; { a refused step has its page, which says why }
     AnswerArrived;
     Exit;
   end;
@@ -744,6 +751,12 @@ begin
   FLastPage := BundleIndexHtml(Bundle);
   FPageArgs.AddOrSetValue(FLastPage.ToLower, FRunArgs);
   Title := if Question <> '' then Question + ' ' + FlagValue(FRunArgs, '--target') else SplitArgs(FRunArgs)[0];
+  if IsCodeMapPage(SplitArgs(FRunArgs)) then
+  begin
+    { Refresh draws the map again; it must not repeat the step }
+    FPageArgs[FLastPage.ToLower] := JoinArgs(CodeMapShown(SplitArgs(FRunArgs), FRunExit) + ['--output', FLastPage]);
+    Title := CodeMapPageTitle(SplitArgs(FRunArgs));
+  end;
   FView.ShowBundle(Bundle, Title, FRunMode);
   Status('shown: ' + FLastPage);
 end;
@@ -829,6 +842,22 @@ begin
     Status('name the new font under "to" and press Show; nothing is written yet');
     Exit;
   end;
+end;
+
+{ A click in a page about code maps. The index and the map are those of the command that drew the page. }
+procedure TDLChartsTab.CodeMapClick(const pEvent: TChartEvent);
+var
+  Args: TArray<string>;
+  Page: string;
+begin
+  Args := CodeMapCommand(SplitArgs(ShownArgs), TCodeMapClick.Create(pEvent.Map, pEvent.Step, pEvent.Node, pEvent.Text));
+  if (FRun <> nil) or (Args = nil) then
+  begin
+    Status(if FRun <> nil then 'the last click is still being worked on' else 'this page is out of date: press Refresh, then try again');
+    Exit;
+  end;
+  Page := TPath.Combine(TPath.GetDirectoryName(ShownPage), CodeMapPageFile(Args));
+  Start(JoinArgs(Args + ['--output', Page]), Page, ctmCurrent);
 end;
 
 procedure TDLChartsTab.OpenSource(const pFile: string; pLine: Integer);

@@ -3023,6 +3023,8 @@ begin
   CheckText('Console.SelectBesideApplyDoesNotWrite', '--plan:flag --apply:flag! --project:file --select:text', ConsoleShape(lC));
   lC := OneCommand('demo [--build-config <c>] [--config C] [--name N] [--limit N] [--target "<connection of a NEW local file>"]');
   CheckText('Console.KindsOfShortPlaceholders', '--build-config:text --config:text --name:text --limit:number --target:text', ConsoleShape(lC));
+  CheckText('Console.GroupNameIsNoFile', '<map>:text --group:text', ConsoleShape(OneCommand('demo <map> --group <group>')));
+  CheckText('Console.GroupProjectIsAFile', '--group:file', ConsoleShape(OneCommand('demo --group <x.groupproj>')));
   lC := OneCommand('document [--stubs|--apply|--json|--format json|--no-backup]');
   CheckText('Console.ModifiersDoNotExclude', '', ExclusiveShape(lC));
   lC := OneCommand('rename --to <New> [--json|--plan|--apply|--no-backup] [--format json|--json]');

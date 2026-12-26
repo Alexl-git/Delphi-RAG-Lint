@@ -10,6 +10,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Hover: the line "Last changed: ..." when the history of the routines was read before (`routine-history`). The card never starts git or hg.
 - **`drag-lint > Reports > Fonts of the project`** lists the fonts of the active project. **Replace this font...** asks for the new font and shows every place with a box; **Replace selected** shows the changed lines, asks, then writes. A file with unsaved changes in its editor is named and nothing is written. A form that is open in the designer and depends on a changed one (itself, a descendant, the host of a frame) is named and must be closed first. Sizes stay unless you name others.
 - DL Console, Charts tab: a **Sizes** field for "Project: Replace a font" (`8=9`), and **Replace this font...** in the page "Project: Fonts".
+- Saved maps grow by clicking: DL Console > Charts > **Project: Maps** and `drag-lint > Reports > Maps of the project` list the maps of the project; a click on a node shows its callers, what it calls, its users, ancestors, descendants or fields, puts it in a group, sets a note or removes it. Changes stay in a working copy until **Save** or **Save as**; a map that somebody else changed meanwhile is not overwritten. In code: `codemap edit <map> [<qname>] --do <step>`, `codemap list --html`.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -27,6 +28,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `explorer --owners`: colour the project map by the number of people who changed each unit (counts, no names).
 - `site --history [--no-names]`: the same line on every routine.
 - `metrics --repair-order`: a routine is rated by the commits its lines come from, no longer by those of its file; the entry says which one it is. JSON: new field `change_from` (`routine` or `file`) on routines.
+- **Saved maps of the code, new command `codemap`:** a map of the units, types, routines and fields you choose, kept in `<index folder>\maps\<name>.dlmap.json`. `add` / `remove`, `related --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add]`, groups and notes, `show` as text, JSON, DOT or one HTML page without Graphviz. The links are read from the index at every show, never stored; `check` names the entries that are gone (exit 1).
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.

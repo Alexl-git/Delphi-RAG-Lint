@@ -40,6 +40,10 @@ type
   /// <param name="pTarget">The new --target (qualified name).</param>
   /// <param name="pInFile">The --in file of the chart shown last ('' when unknown).</param>
   TChartRecentreProc = reference to procedure(const pQuestion, pTarget, pInFile: string);
+  /// <summary>Answers a click in a page about code maps.</summary>
+  /// <param name="pPage">The page on screen.</param>
+  /// <param name="pEvent">The click.</param>
+  TChartCodeMapProc = reference to procedure(const pPage: string; const pEvent: TChartEvent);
 
   /// <summary>Runs "Replace this font..." of a font-report page.</summary>
   /// <param name="pPage">The page on screen.</param>
@@ -72,6 +76,10 @@ procedure SetChartRecentreHandler(const pProc: TChartRecentreProc);
 /// <param name="pChosen">"Replace this font..."; nil = the click does nothing.</param>
 /// <param name="pPlaces">"Replace selected"; nil = the click does nothing.</param>
 procedure SetChartFontHandlers(const pChosen: TChartFontChosenProc; const pPlaces: TChartFontPlacesProc);
+
+/// <summary>Sets the handler of the pages about code maps (DragLint.Plugin.CodeMapsIde sets it).</summary>
+/// <param name="pProc">The handler; nil = the clicks do nothing.</param>
+procedure SetChartCodeMapHandler(const pProc: TChartCodeMapProc);
 
 /// <summary>Unregisters the dockable form and forgets it. Idempotent; the IDE frees the window, whose frame kills
 /// the host.</summary>
@@ -110,6 +118,7 @@ type
     procedure Recentre(const pQuestion, pTarget: string);
     procedure FontChosen(const pFont: string);
     procedure FontPlaces(const pPlan: string; const pIds: TArray<string>);
+    procedure CodeMapClick(const pEvent: TChartEvent);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -153,6 +162,7 @@ var
   GRecentre: TChartRecentreProc = nil;
   GFontChosen: TChartFontChosenProc = nil;
   GFontPlaces: TChartFontPlacesProc = nil;
+  GCodeMap: TChartCodeMapProc = nil;
 
 function FindViewHostExe: string;
 var
@@ -182,6 +192,7 @@ begin
   FView.OnRecentre:= Recentre;
   FView.OnChooseFont:= FontChosen;
   FView.OnReplaceFonts:= FontPlaces;
+  FView.OnCodeMap:= CodeMapClick;
   FView.OnLog:=
     procedure(const pText: string)
     begin
@@ -206,6 +217,11 @@ procedure TDragLintChartFrame.OpenSource(const pFile: string; pLine: Integer);
 begin
   if not SendOpenSource(pFile, pLine) then
     DebugLog(Format(LOG_PREFIX + 'open %s:%d not delivered (open-source pipe not listening?)', [pFile, pLine]));
+end;
+
+procedure TDragLintChartFrame.CodeMapClick(const pEvent: TChartEvent);
+begin
+  if Assigned(GCodeMap) then GCodeMap(FView.ShownPage, pEvent);
 end;
 
 procedure TDragLintChartFrame.Recentre(const pQuestion, pTarget: string);
@@ -316,6 +332,11 @@ begin
   GFontPlaces:= pPlaces;
 end;
 
+procedure SetChartCodeMapHandler(const pProc: TChartCodeMapProc);
+begin
+  GCodeMap:= pProc;
+end;
+
 procedure ShowChartBundle(const pBundle, pTitle: string; pMode: TChartTabMode; const pInFile: string);
 var
   NTA: INTAServices;
@@ -369,6 +390,7 @@ begin
   GRecentre:= nil;
   GFontChosen:= nil;
   GFontPlaces:= nil;
+  GCodeMap:= nil;
   FreeAndNil(GChartWatch);
 end;
 

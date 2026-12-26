@@ -868,6 +868,14 @@
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReport.pas"/>
+        <DCCReference Include="DRagLint.CLI.CodeMap.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.Model.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.Store.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.Index.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.Render.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.Steps.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.EditPage.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.Edit.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FindingsSource.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ChangeHistory.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TestReach.pas"/>
