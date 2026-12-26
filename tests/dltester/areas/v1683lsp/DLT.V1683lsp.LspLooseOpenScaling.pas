@@ -92,6 +92,8 @@ begin
   var Text: string:= BigUnit(pLines);
   var Rel: string:= 's' + IntToStr(pLines) + '\uBig.pas';
   pFx.Put(Rel, Text);
+  { OFF by default since 2.8; the language server gets no --enable, so the file's own config switches it on }
+  pFx.Put('s' + IntToStr(pLines) + '\drag-lint-lint.json', '{"enabled":["' + PcharRule + '"]}');
   var K: Integer:= 0;
   for var Ln: string in Text.Split([#13#10]) do
   begin

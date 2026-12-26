@@ -216,6 +216,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedGlobal.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DataModuleFormGlobal.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ParamTooWide.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.InReach.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.InitSections.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RefTypeRules.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.SharedScope.pas"/>
@@ -1155,6 +1156,7 @@
     <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplit.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplitApply.pas"/>
+    <DCCReference Include="..\core\DRagLint.Core.EditorArgs.pas"/>
   </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

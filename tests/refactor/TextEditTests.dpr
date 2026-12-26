@@ -6,7 +6,8 @@ uses
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.Interfaces in '..\..\src\core\DRagLint.Core.Interfaces.pas',
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
-  DRagLint.Preprocess.Types in '..\..\src\preprocess\DRagLint.Preprocess.Types.pas';
+  DRagLint.Preprocess.Types in '..\..\src\preprocess\DRagLint.Preprocess.Types.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas';
 var GPass, GFail: Integer;
 procedure Check(const AName: string; ACond: Boolean);
 begin

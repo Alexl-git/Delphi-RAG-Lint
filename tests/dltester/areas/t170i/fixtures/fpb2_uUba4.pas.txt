@@ -4,8 +4,7 @@ interface
 
 implementation
 
-{ INT3: the ORM3 shape fills over ANOTHER array (PlanCols); an empty PlanCols stores nothing, so the read is a true
-  positive (the rule cannot see the read loop has the same bound). Only a bound over the read array itself is exempt. }
+{ The fill runs over ANOTHER array (PlanCols): an empty PlanCols stores nothing, and the read runs to the end of Fields. }
 procedure TpFilledOverOtherHigh(const PlanCols: TArray<Integer>);
 var
   Fields: array[0..3] of TObject;
@@ -13,8 +12,20 @@ var
 begin
   for I:= 0 to High(PlanCols) do
     Fields[I]:= TObject(PlanCols[I]);
-  for J:= 0 to High(PlanCols) do
+  for J:= 0 to 3 do
     Writeln(Integer(Fields[J])); // TP
+end;
+
+{ INT3: the ORM3 shape. The read loop has the bound of the fill loop, so it reads only what was filled (silent since 2.8). }
+procedure FpFilledAndReadToTheSameBound(const PlanCols: TArray<Integer>);
+var
+  Fields: array[0..3] of TObject;
+  I, J: Integer;
+begin
+  for I:= 0 to High(PlanCols) do
+    Fields[I]:= TObject(PlanCols[I]);
+  for J:= 0 to High(PlanCols) do
+    Writeln(Integer(Fields[J]));
 end;
 
 procedure FpFilledUpToHighOfItself;

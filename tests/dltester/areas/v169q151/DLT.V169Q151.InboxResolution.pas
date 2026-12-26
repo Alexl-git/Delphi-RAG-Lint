@@ -2,7 +2,7 @@ unit DLT.V169Q151.InboxResolution;
 
 /// <summary>1.69 Q151-REST: the INBOX-151 owner rows whose default "measurement decides" (owner 2026-12-04) and
 /// that MEASURE-ON (1.67) measured -- hardcoded-string and todo-comment (row 19), unchecked-conversion (row 16) --
-/// carry that measured reason on the product surface: `rules --json` default_reason names INBOX-151, states the
+/// carry that measured reason on the product surface: `rules --json` default_reason names the release (measured in 1.67), states the
 /// default the rule ships with (OFF) and quotes a count.</summary>
 /// <remarks>Runs `rules --json` in-process once; no index, no scratch folder. Category v169q151.</remarks>
 
@@ -26,9 +26,9 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the parsed JSON.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>Positive control: an existing DEFAULTS168 row (sql-select-star) is read back.</summary>
+    /// <summary>Positive control: an existing row of 1.68 (sql-select-star) is read back.</summary>
     [Test] procedure ParserReadsKnownReason;
-    /// <summary>Each measured INBOX-151 rule ships OFF and its default_reason names INBOX-151, OFF and a count.</summary>
+    /// <summary>Each measured INBOX-151 rule ships OFF and its default_reason names the release (measured in 1.67), OFF and a count.</summary>
     [Test] procedure MeasuredRulesCarryInbox151Reason;
   end;
 
@@ -39,7 +39,7 @@ uses
   DLT.Engine;
 
 const
-  REASON_TAG = 'INBOX-151';
+  REASON_TAG = 'measured in 1.67';
   MEASURED_OFF: array[0..2] of string = ('hardcoded-string', 'todo-comment', 'unchecked-conversion');
 
 procedure TDLV169Q151InboxResolutionTest.SetupFixture;
@@ -70,7 +70,7 @@ begin
   Assert.IsNotNull(Row, 'sql-select-star is in rules --json');
   var Why: string:= '';
   Assert.IsTrue(Row.TryGetValue<string>('default_reason', Why), 'sql-select-star has a default_reason');
-  Assert.Contains(Why, 'DEFAULTS168');
+  Assert.Contains(Why, 'since 1.68');
 end;
 
 procedure TDLV169Q151InboxResolutionTest.MeasuredRulesCarryInbox151Reason;
