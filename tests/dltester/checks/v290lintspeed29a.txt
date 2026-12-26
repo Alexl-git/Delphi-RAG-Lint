@@ -1,0 +1,33 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290lintspeed29aNarrowedRunsTest.V290lintspeed29aCheck
+	.F one flow rule: less than half of the solver runs of the full run
+	.G a list of rule-group rules calls only the groups that have them
+	.G a list of rule-group rules: the rows of the full run
+	.L a list of all these rules: the rows of the full run
+	.R alone as in the full run: dead-store-before-out-arg
+	.R alone as in the full run: double-free
+	.R alone as in the full run: empty-except
+	.R alone as in the full run: function-result-not-set
+	.R alone as in the full run: length-zero-compare
+	.R alone as in the full run: local-only-out-arg
+	.R alone as in the full run: loop-var-after-loop
+	.R alone as in the full run: member-could-be-private
+	.R alone as in the full run: missing-doc
+	.R alone as in the full run: not-assigned-interface
+	.R alone as in the full run: object-leak
+	.R alone as in the full run: out-param-not-set
+	.R alone as in the full run: overwrite-before-read
+	.R alone as in the full run: random-without-randomize
+	.R alone as in the full run: split-variable
+	.R alone as in the full run: string-equality-comparison
+	.R alone as in the full run: unused-parameter
+	.R alone as in the full run: unused-public-symbol
+	.R alone as in the full run: used-before-assignment
+	.R alone as in the full run: write-only-local
+	.T --notices-file: the timings object has the phases
+	.T --timings changes nothing on stdout
+	.T a flow rule alone: the flow checks ran, the rule groups and the project rules are skipped
+	.T a project rule alone: the per-file scan is skipped, with the reason
+	.T full run: the phases and the checks of the scan have run
+	.T without --timings there is no table
