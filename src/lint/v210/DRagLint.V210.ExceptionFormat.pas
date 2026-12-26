@@ -22,6 +22,7 @@ function CheckExceptionFormat(AUnit: TBugShapeUnit): TArray<TModernHit>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , TreeSitter
@@ -86,7 +87,7 @@ begin
   Result:= vUnknown;
   var LStore: ISymbolStore:= AUnit.Ctx.Store;
   if (LStore = nil) or (AUnit.Reader.Descends(AClass, 'Exception') <> tdYes) then Exit;
-  var LClassId: Int64:= LStore.ResolveTypeNameToClass(AClass, AUnit.Ctx.FileId).Id;
+  var LClassId: Int64:= ClassInReach(LStore, AClass, AUnit.Ctx.FileId).Id;
   if LClassId = 0 then Exit;
   var LOwnCreate: Boolean:= LStore.FindChildSymbolByName(LClassId, CREATE_NAME).Id <> 0;
   for var LAncestor: TTypeAncestor in LStore.GetTransitiveAncestors(LClassId) do

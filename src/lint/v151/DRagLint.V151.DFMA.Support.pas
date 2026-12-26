@@ -652,6 +652,7 @@ procedure ResetDfmaRunCaches;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.Classes
   , System.IOUtils
   , System.StrUtils
@@ -1536,14 +1537,15 @@ end;
 
 { ---- class chains ---- }
 
-function UniqueClass(const AStore: ISymbolStore; const AName: string; out ASym: TSymbol): Boolean;
+{ The only class of that name that the file AFileId (0: every file) can see. }
+function UniqueClass(const AStore: ISymbolStore; AFileId: Int64; const AName: string; out ASym: TSymbol): Boolean;
 var
   Hits: Integer;
 begin
   ASym:= Default(TSymbol);
   Hits:= 0;
   if AStore <> nil then
-    for var S in AStore.FindSymbolsByExactName(AName) do
+    for var S in NamedInReach(AStore, AFileId, AName) do
       if S.Kind = skClass then
       begin
         Inc(Hits);
@@ -1552,11 +1554,17 @@ begin
   Result:= Hits = 1;
 end;
 
+{ The file of a parsed unit in the index; 0 when the index does not hold it. }
+function FileOf(const AStore: ISymbolStore; const AUnit: TPasUnit): Int64;
+begin
+  Result:= if AStore = nil then 0 else AStore.FindFileIdByPath(AUnit.Path);
+end;
+
 function IsProjectClass(const AClass: string; const ALocal: TPasUnit; const AStore: ISymbolStore): Boolean;
 var
   S: TSymbol;
 begin
-  Result:= (ALocal.ClassIndex(AClass) >= 0) or UniqueClass(AStore, AClass, S);
+  Result:= (ALocal.ClassIndex(AClass) >= 0) or UniqueClass(AStore, FileOf(AStore, ALocal), AClass, S);
 end;
 
 function ClassChain(const AClass: string; const ALocal: TPasUnit; const AStore, ALib: ISymbolStore;
@@ -1565,16 +1573,18 @@ var
   Names: TList<string>;
   Cur  : string;
   Guard: Integer;
+  From : Int64;   { the file of the project that writes Cur }
 
   { Adds the store's view of ACls; returns the next name to continue from ('' = done),
-    False when the store does not know ACls. }
+    False when the store does not know ACls, or the file From cannot see it. }
   function FromStore(const AStore2: ISymbolStore; const ACls: string; out ANext: string): Boolean;
   var
     Sym: TSymbol;
   begin
     ANext:= '';
-    Result:= UniqueClass(AStore2, ACls, Sym);
+    Result:= UniqueClass(AStore2, if AStore2 = AStore then From else 0, ACls, Sym);
     if not Result then Exit;
+    if AStore2 = AStore then From:= Sym.FileId;
     for var A in AStore2.GetTransitiveAncestors(Sym.Id) do
       if (A.Name <> '') and not Names.Contains(LowerCase(LastSegment(A.Name))) then
         Names.Add(LowerCase(LastSegment(A.Name)));
@@ -1589,6 +1599,7 @@ begin
   Names:= TList<string>.Create;
   try
     Cur:= AClass;
+    From:= FileOf(AStore, ALocal);
     Guard:= 0;
     while (Cur <> '') and (Guard < MAX_CHAIN) do
     begin

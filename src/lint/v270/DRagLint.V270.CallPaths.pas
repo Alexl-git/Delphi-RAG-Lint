@@ -430,7 +430,7 @@ var
       Exit;
     end;
     for var I: Integer:= 0 to TLiveCode.DeadFrom(LSource, ANode) - 1 do
-      if not FLive.IsExcluded(LSource, ANode, ANode.NamedChild(I)) then
+      if not FLive.IsExcluded(ARoutine.Path, LSource, ANode, ANode.NamedChild(I)) then
         Walk(ANode.NamedChild(I), AInLambda or (ANode.NodeType = V210_LAMBDA));
   end;
 
@@ -486,7 +486,7 @@ begin
     if LUp.IsNull then Exit;
     var LDead: Integer:= TLiveCode.DeadFrom(LSource, LUp);
     if (LDead < Integer(LUp.NamedChildCount)) and (LUp.NamedChild(LDead).StartByte <= LNode.StartByte) then Exit(True);
-    if FLive.IsExcluded(LSource, LUp, LNode) then Exit(True);
+    if FLive.IsExcluded(ARoutine.Path, LSource, LUp, LNode) then Exit(True);
     LNode:= LUp;
   end;
 end;

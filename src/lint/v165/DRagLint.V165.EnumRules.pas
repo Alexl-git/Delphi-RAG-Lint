@@ -134,6 +134,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.RegularExpressions
   , TreeSitter
@@ -294,7 +295,7 @@ begin
   if FStore = nil then Exit(False);
   if FStoreEnum.TryGetValue(ALowerType, Result) then Exit;
   var LCount: Integer:= 0;
-  for var LSym: TSymbol in FStore.FindSymbolsByExactName(ALowerType) do
+  for var LSym: TSymbol in NamedInReach(FStore, FStore.FindFileIdByPath(FPath), ALowerType) do
     if (LSym.Kind = skEnum) and SameText(LSym.Name, ALowerType) then Inc(LCount);
   Result:= LCount = 1;
   FStoreEnum.Add(ALowerType, Result);

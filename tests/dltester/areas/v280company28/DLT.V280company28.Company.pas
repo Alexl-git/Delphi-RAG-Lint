@@ -5,6 +5,8 @@ unit DLT.V280company28.Company;
 /// <remarks><para>The project also has two units that no unit uses. They declare every outside type (TForm, TTask, ..), routine
 /// and member that an example names. A rule that asks "does the project have a TTask of its own?" instead of "can this unit see
 /// one?" falls silent there; that was the fault of quit-from-thread and task-synchronize-deadlock.</para>
+/// <para>2.9 BYNAME29: a third unit that nobody uses declares what the examples declare themselves, each name as something
+/// else: a class as a record, a constant with another value, a routine as a member of an interface.</para>
 /// <para>An example whose rule misses the wrong version or reports the right one is linted alone as well: the same answer there
 /// is a matter for the area v280examples28, not for this one. company-exempt.txt lists the rules whose answer rightly depends on the whole project, with the reason. A rule there that
 /// agrees after all turns the area red too. About fifteen examples whose file names occur in others are left out. Category
@@ -32,6 +34,7 @@ type
     class function Folder(const pRoot: string; const pExample: TRuleExample; pWrong: Boolean): string; static;
     procedure ReadExempt;
     procedure WriteBystanders(const pExamples: TArray<TRuleExample>);
+    procedure WriteNamesakes(const pExamples: TArray<TRuleExample>);
     procedure Lint(const pName: string; const pExamples: TArray<TRuleExample>; pWrong, pInCompany: Boolean);
     function DiffersAlone(const pExample: TRuleExample; pWrong: Boolean): Boolean;
     function Reports(const pExample: TRuleExample; pWrong: Boolean): Boolean;
@@ -66,7 +69,7 @@ const
   EXEMPT_FILE = 'tests\dltester\areas\v280company28\company-exempt.txt';
   LIBRARY_SOURCE = 'tests\fixtures\v280examples28\library';
   ENGINE_TIMEOUT_MS = 900000;
-  BYSTANDERS: array[0..1] of string = ('Zz_Bystander', 'Zz_Members');
+  BYSTANDERS: array[0..2] of string = ('Zz_Bystander', 'Zz_Members', 'Zz_Namesakes');
   MIN_GROUP = 7;
   MIN_EXAMPLES = 500;  { fewer means that the selection is broken, not that the collection shrank }
   NOT_NAMES = '|begin|end|if|then|else|for|to|do|while|repeat|until|case|of|try|except|finally|raise|var|const|type|procedure|'
@@ -179,6 +182,44 @@ begin
   end;
 end;
 
+{ A third unit that no unit uses: every type, constant and routine the examples declare, as something else. }
+procedure TDLTV280CompanyTest.WriteNamesakes(const pExamples: TArray<TRuleExample>);
+const
+  NOT_CODE = '''[^''\r\n]*''|//[^\r\n]*|\{[^}]*\}';
+  RX_DECLARED = '(?im)^\s*(?:type\s+)?(\w+)\s*=\s*(?:packed\s+)?(?:class|record|interface|\(|set\s+of|\^|type\b|procedure|function|reference)'
+    + '|^\s*(?:const\s+)?([A-Z_]\w*)\s*(?::\s*[\w.]+\s*)?=\s*[-+$\w.]+\s*;|^\s*(?:class\s+)?(?:procedure|function)\s+(?:\w+\.)*(\w+)';
+  TYPES = 1;
+  CONSTANTS = 2;
+  ROUTINES = 3;
+  AS_RECORD = '  %s = record'#13#10'    ZzPart: Integer;'#13#10'  end;'#13#10;
+  AS_CLASS = '  %s = class'#13#10'  end;'#13#10;
+  AS_CONSTANT = '  %s = ''zz'';'#13#10;
+  AS_METHOD = '    procedure %s(var pZz: Integer);'#13#10;
+begin
+  var Known: TStringList:= TStringList.Create(dupIgnore, True, False);
+  try
+    var Parts: array[TYPES..ROUTINES] of string;
+    for var Kind: Integer:= TYPES to ROUTINES do
+      for var Example: TRuleExample in pExamples do
+        for var Source: TExampleSource in ExampleSources(Example, True) do
+          for var Match: TMatch in TRegEx.Matches(TRegEx.Replace(Source.Text, NOT_CODE, ''), RX_DECLARED) do
+          begin
+            var Name: string:= Match.Groups[Match.Groups.Count - 1].Value;
+            if not Source.FileName.EndsWith('.pas') or (Match.Groups.Count - 1 <> Kind) or ContainsText(NOT_NAMES, '|' + Name + '|')
+              or (Known.IndexOf(Name) >= 0) then Continue;
+            Known.Add(Name);
+            var Shape: string:= if Kind = CONSTANTS then AS_CONSTANT else if Kind = ROUTINES then AS_METHOD
+              else if ContainsText(Match.Value, 'record') then AS_CLASS else AS_RECORD;
+            Parts[Kind]:= Parts[Kind] + Format(Shape, [Name]);
+          end;
+    TFile.WriteAllText(TPath.Combine(FWork, 'Zz_Namesakes.pas'), 'unit Zz_Namesakes;'#13#10#13#10'interface'#13#10#13#10'const'#13#10 + Parts[CONSTANTS]
+      + #13#10'type'#13#10 + Parts[TYPES] + '  IZzNamesakes = interface'#13#10 + Parts[ROUTINES] + '  end;'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10,
+      TEncoding.ASCII);
+  finally
+    Known.Free;
+  end;
+end;
+
 { Lints one version of the examples as one project and notes the reports of their own rules. }
 procedure TDLTV280CompanyTest.Lint(const pName: string; const pExamples: TArray<TRuleExample>; pWrong, pInCompany: Boolean);
 begin
@@ -252,6 +293,7 @@ begin
         TFile.WriteAllText(TPath.Combine(Folder(FWork, Example, Wrong), Source.FileName), Source.Text, TEncoding.ASCII);
     end;
   WriteBystanders(Examples);
+  WriteNamesakes(Examples);
   FGroups:= GroupsOf(Examples);
   FLibrary:= TPath.Combine(FWork, 'library.sqlite');
   TDLProcess.Run(TDLPaths.EngineExe, ['index', TDLPaths.Repo(LIBRARY_SOURCE), '--db', FLibrary, '--library-db', 'none'], FWork, ENGINE_TIMEOUT_MS);

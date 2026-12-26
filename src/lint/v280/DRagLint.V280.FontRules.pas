@@ -44,6 +44,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
@@ -147,8 +148,8 @@ begin
   end;
 end;
 
-{ The files that declare the constants a computed name is made of. }
-function ConstantFiles(const AStore: ISymbolStore; const APlaces: TArray<TFontPlace>): TArray<string>;
+{ The files that declare the constants a computed name of the unit AFileId is made of. }
+function ConstantFiles(const AStore: ISymbolStore; AFileId: Int64; const APlaces: TArray<TFontPlace>): TArray<string>;
 begin
   Result:= nil;
   var LWords: TRegEx:= TRegEx.Create('[A-Za-z_]\w*');
@@ -156,7 +157,7 @@ begin
   begin
     if (LPlace.Kind <> fpkComputed) or LPlace.Text.Contains('(') then Continue;
     for var LWord: TMatch in LWords.Matches(LPlace.Text) do
-      for var LSymbol: TSymbol in AStore.FindSymbolsByNameAnyCase(LWord.Value) do
+      for var LSymbol: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(LWord.Value)) do
       begin
         var LPath: string:= AStore.GetFilePath(LSymbol.FileId);
         if (LSymbol.Kind = skConstDecl) and (Length(Result) < MOST_CONSTANT_UNITS) and not MatchText(LPath, Result) then Result:= Result + [LPath];
@@ -227,7 +228,7 @@ begin
   var LPlaces: TArray<TFontPlace>:= ReadFontReport('', LOwn, nil).Places;
   if ACtx.Store <> nil then
   begin
-    var LMore: TArray<string>:= ConstantFiles(ACtx.Store, LPlaces);
+    var LMore: TArray<string>:= ConstantFiles(ACtx.Store, ACtx.FileId, LPlaces);
     if LMore <> nil then
     begin
       LRead:= LOwn + LMore;

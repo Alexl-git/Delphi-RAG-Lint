@@ -80,6 +80,7 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, System.Math,
+  DRagLint.Core.Encoding,
   DRagLint.Charts.Q.ChangeCoupling; // dl:unit DRagLint.Charts.Q.ChangeCoupling accepted -- mechanical_files: all history reports leave out the same commits
 
 const
@@ -105,7 +106,7 @@ begin
   Result:= '';
   var Path:= TPath.Combine(pRoot, MAILMAP_FILE);
   if TFile.Exists(Path) then
-    Result:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(Path)).TrimLeft([#$FEFF]);
+    Result:= TEncoding.UTF8.GetString(TSourceFile.ReadAllBytes(Path)).TrimLeft([#$FEFF]);
 end;
 
 constructor TKnowledgeHistory.Create(const pFiles: TArray<string>);

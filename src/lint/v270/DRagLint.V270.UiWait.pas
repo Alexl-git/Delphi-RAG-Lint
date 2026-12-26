@@ -46,6 +46,8 @@ function UiHandlersThatWait(APaths: TCallPaths): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
+  DRagLint.Core.Interfaces,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -126,7 +128,7 @@ type
     FAware: TDictionary<Int64, Boolean>;
     procedure LoadHandlers;
     function KnowsItsThread(ARoutine: TPathRoutine): Boolean;
-    function ConstantOf(const AName: string): Int64;
+    function ConstantOf(const APath, AName: string): Int64;
     function TimeOf(ARoutine: TPathRoutine; const AArg: TTSNode; ACaller: TPathRoutine; const AVia: TPathNode): Int64;
     function TakesLock(ARoutine: TPathRoutine; const AWait: TPathNode): Boolean;
     function IsPumped(ARoutine: TPathRoutine; const AWait: TTSNode): Boolean;
@@ -185,13 +187,14 @@ begin
   FAware.Add(ARoutine.Id, Result);
 end;
 
-{ The value of a constant of the project; UNKNOWN_MS when there is none, or two with different values. }
-function TUiWaitRun.ConstantOf(const AName: string): Int64;
+{ The value of a constant that the file APath can see; UNKNOWN_MS when there is none, or two with different values. }
+function TUiWaitRun.ConstantOf(const APath, AName: string): Int64;
 var
   LValue: Int64;
 begin
   Result:= UNKNOWN_MS;
-  for var LSymbol: TSymbol in FPaths.Ctx.Store.FindSymbolsByNameOfKinds(AName, [skConstDecl]) do
+  var LStore: ISymbolStore:= FPaths.Ctx.Store;
+  for var LSymbol: TSymbol in InReach(LStore, LStore.FindFileIdByPath(APath), LStore.FindSymbolsByNameOfKinds(AName, [skConstDecl])) do
   begin
     if not CmpIntLiteral(Copy(LSymbol.Signature, Pos('=', LSymbol.Signature) + 1, MaxInt), LValue) then Exit(UNKNOWN_MS);
     if (Result <> UNKNOWN_MS) and (Result <> LValue) then Exit(UNKNOWN_MS);
@@ -225,7 +228,7 @@ begin
       Exit(TimeOf(ACaller, LArgs[LFound], nil, AVia));
     end;
   end;
-  Result:= ConstantOf(LText);
+  Result:= ConstantOf(ARoutine.Path, LText);
 end;
 
 { The wait takes a lock: it ends as soon as the other thread lets go. }
