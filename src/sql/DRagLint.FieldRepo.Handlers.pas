@@ -406,6 +406,7 @@ uses
   DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.DfmReadPlan,
+  DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.HandlersRegions;  // dl:ok uses-global-census@41ef -- REVIEWED 2026-11-24 INT-W2: DLFR_CRLF is the line end the region hash is made over
 
 const
@@ -1320,7 +1321,7 @@ end;
 
 function MaxLenName(const pTable, pColumn: string): string;
 begin
-  Result := (pTable + '_' + pColumn + '_MAXLEN').ToUpper.Replace('$', '_');
+  Result := OrmIdentifier((pTable + '_' + pColumn + '_MAXLEN').ToUpper);
 end;
 
 { Constants of the unit itself; those of methods and types are other names. }

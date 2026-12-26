@@ -35,8 +35,8 @@ The tables of the file, column by column: [[field-repository-schema]].
 drag-lint repo init           (--repo <file> | --project <project file>)
 drag-lint repo info           (--repo <file> | --project <project file>) [--json]
 drag-lint repo import-fb      --connection "<Firebird connection string>" (--repo | --project) [--replace]
-drag-lint repo seed-fb        (--connection "<Firebird connection string>" | --ddl <file.sql>[;...]) (--repo | --project) [--apply | --select <id file>] [--json]
-drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...]) (--repo | --project) [--apply | --select <id file>] [--json]
+drag-lint repo seed-fb        (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo | --project) [--apply | --select <id file>] [--json]
+drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo | --project) [--apply | --select <id file>] [--json]
 drag-lint repo backup         (--repo | --project) [--format text|sql|zip] [--output <file>]
 drag-lint repo restore        --in <backup file> (--repo | --project) [--format text|sql|zip] [--replace]
 drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]
@@ -362,8 +362,32 @@ empty text in a column whose default is another one. A complete program with a v
 
 A table or a column may have the name of a reserved word. Where Delphi reserves it (`LABEL`, `TYPE`, `STRING`), the units
 write `&` before it, and so does your code: `Row.&LABEL:= 'x'`. Where Firebird reserves it (`ORDER`, `DATE`, `VALUE`,
-`GROUP`), the SQL has the name in double quotes, spelled as in the repository. All other names are written as before. One
-name is refused: a column `CREATE` would be a property with the name of the constructor.
+`GROUP`), the SQL has the name in double quotes, spelled as in the repository.
+
+2.9: any other name works as well.
+
+| Name in the database | In Delphi | In the SQL |
+|---|---|---|
+| `order line`, `a-b`, `A$B` | `Order_line`, `A_b`, `A_B`: `_` for each character a Delphi name cannot have | in double quotes (`A$B` without) |
+| `amount` | `Amount`: the first letter in upper case | `"amount"` |
+| `1st` | `_1st` | `"1st"` |
+| `A B` beside `A_B` | `A_B_2`: a column whose name is a Delphi name keeps it, the other one gets a number | `"A B"` |
+| `X` beside `FX` | the field of `X` is `fX_`; the properties are `X` and `FX` | as they are |
+| `LENGTH`, `COPY`, `BYTE` and other names of the run-time library | the class writes the unit before the name it hides: `System.Length(..)` | as they are |
+
+The key of a table with such a name draws from the sequence the repository has for the column (`SEQUENCE_NAME`), not from
+`GEN_<table>_<column>`.
+
+A table is refused, with the name in the way, when no class can be written: a column with the name of a method of the
+class (`CREATE`, `ASSIGN`, `ASSIGNTO`, `INITIALIZE`, `DESTROY`, `READER`, `WRITER`, `BINREAD`, `BINWRITE`,
+`DEFINEPROPERTIES`, and `GETX` or `SETX` beside a column `X`), a name with a quotation mark, a brace or a letter outside
+ASCII, and a table whose class would have the name of the class of another table.
+
+Not covered: a column `MODIFIED` that is no Boolean, in a table with a text blob or a picture. The class has a property
+`Modified` of its own, and the unit does not compile; give the column another name.
+
+A column of one byte (`Byte` or an enumeration in the repository) may be `BINARY(1)`, or since 2.9 `VARBINARY` or
+`VARCHAR ... CHARACTER SET OCTETS`.
 
 `TStream.WriteComponent` leaves out a property that holds bytes (`TBytes`) or a stream object, and says nothing. The units
 now write and read these columns in `DefineProperties` (regions 16 / 17), as they do time stamps and enumerations; run

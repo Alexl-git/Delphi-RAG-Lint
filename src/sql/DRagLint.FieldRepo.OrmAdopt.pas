@@ -170,6 +170,7 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.HandlersRegions,
   DRagLint.FieldRepo.OrmLegacyForm,
+  DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun;
 
@@ -795,7 +796,7 @@ begin
   try
     for var VTable in CheckedTables(VGen, pTables) do
     begin
-      var VIdent: string := VTable.Replace('$', '_');
+      var VIdent: string := OrmIdentifier(VTable);
       VGen.LoadTable(VTable);  // dl:ok query-in-loop@9da8 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
       if VGen.FieldCount = 0 then
       begin

@@ -11,6 +11,7 @@ interface
 uses
   System.SysUtils,
   DRagLint.FieldRepo.FbSchemaRead,
+  DRagLint.FieldRepo.NoneRecord,
   DRagLint.FieldRepo.RegenProc;
 
 const
@@ -22,6 +23,8 @@ const
   RG_FILE_LOAD = '30-load.json';
   /// <summary>The human summary (spec section 3).</summary>
   RG_FILE_REPORT = 'report.txt';
+  /// <summary>2.9: the INSERTs of the none records, run after the load; written only when the repository has some.</summary>
+  RG_FILE_NONE = '35-none-records.sql';
   /// <summary>Written by regen-build into the plan directory; its presence means a build started from the plan.</summary>
   RG_FILE_JOURNAL = 'journal.txt';
   /// <summary>Load source of a table read from the source database.</summary>
@@ -120,6 +123,8 @@ type
     /// <summary>'' or 'all' = every change that is not BLOCKED; otherwise a comma list of change ids, optionally with
     /// 'all'. A BLOCKED change is selected only by its own id.</summary>
     Select: string;
+    /// <summary>2.9: the none records of the repository; regen-build adds each one the load did not bring.</summary>
+    NoneRecords: TArray<TNoneRecord>;
   end;
 
   /// <summary>One file of the plan directory.</summary>
@@ -172,6 +177,8 @@ type
     ExpectedRows: Int64;
     /// <summary>True when an identity column is GENERATED ALWAYS (the insert needs OVERRIDING SYSTEM VALUE).</summary>
     IdentityAlways: Boolean;
+    /// <summary>2.9: the condition that finds the none record regen-build adds to the table; '' = none.</summary>
+    NoneKey: string;
   end;
 
   /// <summary>A regeneration plan.</summary>
@@ -358,13 +365,14 @@ const
   RANK_BIGINT = 3;
   RANK_INT128 = 4;
   UNKNOWN_ROWS = -1;
-  { the plan files of spec section 3 }
+  { the plan files of spec section 3; 35 (2.9) only when the repository has none records }
   F_DATABASE = '00-database.sql';
   F_DOMAINS = '10-domains.sql';
   F_TABLES = '20-tables.sql';
   F_GENERATORS = '25-generators.sql';
   F_KEYS = '40-keys.sql';
   F_COMPUTED = '45-computed.sql';
+  OPTIONAL_FILES: array[0..0] of string = (RG_FILE_NONE);
   F_CHECKS = '50-checks.sql';
   F_FKS = '55-fks.sql';
   F_INDICES = '57-indices.sql';
@@ -1254,7 +1262,8 @@ begin
         else JsonStr(VCol.Expression)) + '}'];
     VLines := VLines + ['    {"table": ' + JsonStr(VLoad.Table) + ', "from": ' + JsonStr(VLoad.From) + ', "expected_rows": '
       + (if VLoad.ExpectedRows < 0 then 'null' else IntToStr(VLoad.ExpectedRows)) + ', "order_by": ' + JsonList(VLoad.OrderBy)
-      + ', "identity_always": ' + JsonBool(VLoad.IdentityAlways) + ',' + CRLF + '     "columns": [' + string.Join(', ', VCols) + ']}'];
+      + ', "identity_always": ' + JsonBool(VLoad.IdentityAlways)
+      + (if VLoad.NoneKey = '' then '' else ', "none_key": ' + JsonStr(VLoad.NoneKey)) + ',' + CRLF + '     "columns": [' + string.Join(', ', VCols) + ']}'];
   end;
   Result := '{' + CRLF + '  "format": "drag-lint regen-load 1",' + CRLF + '  "tables": [' + CRLF
     + string.Join(',' + CRLF, VLines) + (if Length(VLines) > 0 then CRLF else '') + '  ]' + CRLF + '}' + CRLF;
@@ -1393,6 +1402,8 @@ begin
     VText := '';
     if VLoad.ExpectedRows >= 0 then
       VText := Format(', %d rows', [VLoad.ExpectedRows]);
+    if VLoad.NoneKey <> '' then
+      VText := VText + ', none record where ' + VLoad.NoneKey;
     VLines := VLines + [Format('  %s from %s%s', [VLoad.Table, VLoad.From, VText])];
   end;
   VLines := VLines + ['', 'users and other server-level objects are not created (spec 3, 80-grants); the hook statements',
@@ -1452,6 +1463,16 @@ begin
   Result := LowerCase(VHash.HashAsString);
 end;
 
+function NoneFile(const pNone: TArray<TRgNoneInsert>): TRgPlanFile;
+var
+  VStatements: TArray<string>;
+begin
+  VStatements := nil;
+  for var VInsert: TRgNoneInsert in pNone do
+    VStatements := VStatements + [VInsert.Statement];
+  Result := SqlFile(RG_FILE_NONE, '35-none-records (after the load, before the keys; a row the load brought stays as it is)', VStatements);
+end;
+
 function BuildRegenPlan(const pInput: TRgPlanInput): TRgPlan;
 var
   VPlanner: TPlanner;
@@ -1459,6 +1480,8 @@ var
   VFiles: TArray<TRgPlanFile>;
   VByteChanges: TArray<string>;
   VByteReport: string;
+  VNone: TArray<TRgNoneInsert>;
+  VNoneLeft: TArray<string>;
 begin
   VPlanner := TPlanner.Create(pInput);
   try
@@ -1474,6 +1497,12 @@ begin
   if Length(VByteChanges) > 0 then
     VByteReport := #13#10'byte literals (one-byte binary columns):'#13#10'  ' + string.Join(#13#10'  ', VByteChanges) + #13#10;
   Result.Loads := BuildLoads(pInput, Result);
+  VNone := NoneRecordStatements(Result.Target, pInput.NoneRecords, VNoneLeft);
+  Result.Skipped := Result.Skipped + VNoneLeft;
+  for var i: Integer := 0 to High(Result.Loads) do
+    for var VInsert: TRgNoneInsert in VNone do
+      if VInsert.Table = Result.Loads[i].Table then
+        Result.Loads[i].NoneKey := VInsert.KeyTest;
   VFiles := [
     MakeFile(F_DATABASE, SqlFileText(['drag-lint repo regen-plan: 00-database -- options as comments only, regen-build',
       'creates the database through the provider, never by script.', 'source: ' + (if pInput.HasSource then pInput.SourceName
@@ -1494,6 +1523,8 @@ begin
     SqlFile(F_COMMENTS, '90-comments', CommentStatementsOf(pInput, Result.Target)),
     MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, VDropped) + VByteReport, nil),
     MakeFile(RG_FILE_FACTS, SchemaFactsText(Result.Target), nil)];
+  if VNone <> nil then
+    VFiles := VFiles + [NoneFile(VNone)];
   TArray.Sort<TRgPlanFile>(VFiles, TComparer<TRgPlanFile>.Construct(
     function(const pLeft, pRight: TRgPlanFile): Integer
     begin
@@ -1554,6 +1585,12 @@ begin
     if not TFile.Exists(VPath) then
       Exit(False);
     VFiles := VFiles + [MakeFile(VName, TEncoding.ASCII.GetString(TFile.ReadAllBytes(VPath)), nil)];
+  end;
+  for VName in OPTIONAL_FILES do
+  begin
+    VPath := TPath.Combine(pDir, VName);
+    if TFile.Exists(VPath) then
+      VFiles := VFiles + [MakeFile(VName, TEncoding.ASCII.GetString(TFile.ReadAllBytes(VPath)), nil)];
   end;
   Result := (pHash <> '') and (PlanHashOf(VFiles) = pHash);
 end;

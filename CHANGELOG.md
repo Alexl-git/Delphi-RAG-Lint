@@ -15,6 +15,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
 - **New command `routine-history --db <db>`:** who changed each routine last and when, how many commits and people its lines come from, and the lines not committed; git and hg. The answer is kept beside the index, so a second run reads only changed files. `--no-names` prints letters.
+- `repo regen-plan` writes the saved none records as `35-none-records.sql`; `repo regen-build` adds each one that the loaded rows do not have; `repo regen-verify` wants it in the new database. Plans without none records are unchanged.
+- ORM generator: generated units have no finding of `nil-comparison` and `inline-declaration-explicit-type`. **`update-orm` changes these lines** in regions 4 to 7 of units that exist.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -75,6 +77,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Site pages: a character outside the first 65536 (an emoji) is shown; it was two broken characters.
 - `site`: when the charts cannot be laid out the error keeps its cause.
 - The help of `index` says what `--recompile`, `--deep` and `--shallow` do: `--recompile` (the default) parses only changed files; a folder or project walk is deep by default.
+- `repo seed-fb` and `repo refresh-schema` read every file when `--ddl` is given more than once; only the first one was read.
+- ORM generator: names with small letters, blanks or other characters, a column `X` beside `FX`, and columns with the name of a run-time library routine or type (`LENGTH`, `COPY`, `BYTE` ..) give units that compile and SQL that runs. A name no class can be written for is refused with its name.
+- ORM generator: a one-byte column in VARBINARY or VARCHAR .. OCTETS is saved as one byte (it was Firebird error -338).
 
 ### Repository
 - A test run that selects no test fails and says why.

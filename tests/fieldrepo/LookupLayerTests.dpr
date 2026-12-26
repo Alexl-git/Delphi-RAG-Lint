@@ -19,6 +19,7 @@ uses
   DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.LookupTier,
   DRagLint.FieldRepo.LookupSource,
+  DRagLint.FieldRepo.OrmNames in '..\..\src\sql\DRagLint.FieldRepo.OrmNames.pas',
   DRagLint.FieldRepo.LookupLayer in '..\..\src\sql\DRagLint.FieldRepo.LookupLayer.pas',
   DRagLint.Analysis.V163Facts in '..\..\src\analysis\DRagLint.Analysis.V163Facts.pas',
   DRagLint.Core.ControlChannel in '..\..\src\core\DRagLint.Core.ControlChannel.pas',

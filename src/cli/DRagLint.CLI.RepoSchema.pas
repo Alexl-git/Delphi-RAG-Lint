@@ -97,6 +97,26 @@ begin
       Exit(ParamStr(VI + 1));
 end;
 
+{ the values of an option that may be given more than once, joined with ';' in command line order }
+function CommandLineValues(const pFlag: string): string;
+var
+  VI: Integer;
+  Values: TArray<string>;
+begin
+  Values := nil;
+  VI := 1;
+  while VI < ParamCount do
+  begin
+    if SameText(ParamStr(VI), pFlag) then
+    begin
+      Inc(VI);
+      Values := Values + [ParamStr(VI)];
+    end;
+    Inc(VI);
+  end;
+  Result := string.Join(';', Values);
+end;
+
 function IsRepoSchemaSub(const pSub: string): Boolean;
 begin
   Result := MatchText(pSub, [SUB_SEED, SUB_REFRESH]);
@@ -267,7 +287,7 @@ var
   VModel: TFbSchemaModel;
   VExtras: TScriptExtras;
 begin
-  VDdl := CommandLineValue('--ddl');
+  VDdl := CommandLineValues('--ddl');
   VSelect := CommandLineValue('--select');
   if (pConnection = '') = (VDdl = '') then
   begin
