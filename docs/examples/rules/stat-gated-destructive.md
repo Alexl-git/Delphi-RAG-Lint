@@ -1,7 +1,6 @@
 ---
 rule: stat-gated-destructive
 units: System.SysUtils
-also: ignored-must-use-result
 ---
 
 # stat-gated-destructive
