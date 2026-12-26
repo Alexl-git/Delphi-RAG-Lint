@@ -97,6 +97,7 @@ function CollectReadNeverAssigned(const AStore, ALibStore: ISymbolStore; const A
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Math
@@ -166,19 +167,19 @@ type
   private
     FStore, FLib : ISymbolStore;
     FTexts       : TObjectDictionary<Int64, TSrcText>;
-    FCalleeModes : TDictionary<string, TArray<Boolean>>;  { lower callee -> union of var/out per index }
-    FCalleeKnown : TDictionary<string, Integer>;          { lower callee -> 0 unknown, 1 routine, 2 non-routine }
+    FCalleeModes : TDictionary<string, TArray<Boolean>>;  { CalleeKey -> union of var/out per index }
+    FCalleeKnown : TDictionary<string, Integer>;          { CalleeKey -> 0 unknown, 1 routine, 2 non-routine }
     FIntrinsics  : TDictionary<string, Boolean>;          { 'name:index' }
     FNotCallees  : TDictionary<string, Boolean>;
     FBoundCalls  : TObjectDictionary<Int64, TDictionary<Integer, Int64>>;  { file -> callee-name offset -> bound symbol id }
     FBoundModes  : TDictionary<Int64, TArray<Boolean>>;   { bound routine id -> var/out per index of its overload set }
     FBoundIsCall : TDictionary<Int64, Boolean>;           { bound symbol id -> is a routine }
     function TextOf(AFileId: Int64): TSrcText;
-    function ArgIsVar(const ACallee: string; AIndex: Integer): Boolean;
-    procedure LearnCallee(const ACallee, ALower: string);
+    function ArgIsVar(AFileId: Int64; const ACallee: string; AIndex: Integer): Boolean;
+    procedure LearnCallee(AFileId: Int64; const ACallee, AKey: string);
     function BoundCallee(AFileId: Int64; ASrc: TSrcText; AOffset: Integer; out AModes: TArray<Boolean>): Boolean;
     function ArgVerdict(AFileId: Int64; ASrc: TSrcText; B: Integer): TWriteVerdict;
-    function RecordOf(const ATypeText: string; out ARec: TSymbol; out AIn: ISymbolStore): Boolean;
+    function RecordOf(const ATypeText: string; AFileId: Int64; out ARec: TSymbol; out AIn: ISymbolStore): Boolean;
     function HandsOverCharArray(const ARef: TReference; const ASym: TSymbol): Boolean;
     function ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;
     function OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
@@ -443,7 +444,13 @@ begin
   FTexts.Add(AFileId, Result);
 end;
 
-procedure TCollector.LearnCallee(const ACallee, ALower: string);
+{ A callee is remembered per file: 2.9, a routine of the project that the file cannot see says nothing about the call. }
+function CalleeKey(AFileId: Int64; const ACallee: string): string;
+begin
+  Result:= AFileId.ToString + '|' + LowerCase(ACallee);
+end;
+
+procedure TCollector.LearnCallee(AFileId: Int64; const ACallee, AKey: string);
 var
   Modes: TArray<Boolean>;
   Known: Integer;
@@ -459,7 +466,7 @@ var
 
   { 152b DC: the parameter list of a holder's procedural type -- inline in its
     signature, or of the named type it spells (project, then library). }
-  function HolderParams(const ASig: string): string;
+  function HolderParams(const ASig: string; AHolderFile: Int64): string;
   begin
     Result:= ProcTypeParams(ASig);
     if Result <> '' then Exit;
@@ -467,7 +474,7 @@ var
     var Dot: Integer:= LastDelimiter('.', TypeName);
     if Dot > 0 then TypeName:= Copy(TypeName, Dot + 1, MaxInt);
     if (TypeName = '') or not CharInSet(TypeName[1], IDENT_START) then Exit;
-    for var T in FStore.FindSymbolsByExactName(TypeName) do
+    for var T in NamedInReach(FStore, AHolderFile, TypeName) do
       if not (IsRoutineKind(T.Kind) or IsCallableHolderKind(T.Kind)) then
       begin
         Result:= ProcTypeParams(T.Signature);
@@ -482,7 +489,7 @@ var
         end;
   end;
 
-  procedure Take(const ASyms: TArray<TSymbol>);
+  procedure Take(const ASyms: TArray<TSymbol>; AOwn: Boolean);
   begin
     for var Sy in ASyms do
       if IsRoutineKind(Sy.Kind) then
@@ -493,7 +500,7 @@ var
           callee too -- `ALoadFolders(S.Folders, S.FolderRows, Err)` with
           ALoadFolders: reference to function(out ..; out ..; out ..).
           (docs\INBOX-default-encoding-io-name-match-and-out-arg-writes.md #2.) }
-        var Params: string:= if IsCallableHolderKind(Sy.Kind) then HolderParams(Sy.Signature) else '';
+        var Params: string:= if IsCallableHolderKind(Sy.Kind) then HolderParams(Sy.Signature, if AOwn then Sy.FileId else 0) else '';
         if Params <> '' then Merge(Params)
         else if Known = CALLEE_UNKNOWN then Known:= CALLEE_OTHER;
       end;
@@ -502,25 +509,27 @@ var
 begin
   Modes:= nil;
   Known:= CALLEE_UNKNOWN;
-  Take(FStore.FindSymbolsByExactName(ACallee));
-  if FLib <> nil then Take(FLib.FindSymbolsByExactName(ACallee));
-  FCalleeModes.AddOrSetValue(ALower, Modes);
-  FCalleeKnown.AddOrSetValue(ALower, Known);
+  Take(NamedInReach(FStore, AFileId, ACallee), {AOwn=}True);
+  if FLib <> nil then Take(FLib.FindSymbolsByExactName(ACallee), {AOwn=}False);
+  FCalleeModes.AddOrSetValue(AKey, Modes);
+  FCalleeKnown.AddOrSetValue(AKey, Known);
 end;
 
-function TCollector.ArgIsVar(const ACallee: string; AIndex: Integer): Boolean;
+function TCollector.ArgIsVar(AFileId: Int64; const ACallee: string; AIndex: Integer): Boolean;
 var
   Lc   : string;
+  Key  : string;
   Modes: TArray<Boolean>;
 begin
   Lc:= LowerCase(ACallee);
   if FIntrinsics.ContainsKey(Lc + ':' + IntToStr(AIndex)) or FIntrinsics.ContainsKey(Lc + ':' + IntToStr(ANY_ARG)) then
     Exit(True);
-  if not FCalleeKnown.ContainsKey(Lc) then LearnCallee(ACallee, Lc);
-  var Known: Integer:= FCalleeKnown[Lc];
+  Key:= CalleeKey(AFileId, ACallee);
+  if not FCalleeKnown.ContainsKey(Key) then LearnCallee(AFileId, ACallee, Key);
+  var Known: Integer:= FCalleeKnown[Key];
   if Known = CALLEE_UNKNOWN then Exit(True);   { nothing declares it: may take it by var }
   if Known = CALLEE_OTHER then Exit(False);
-  Modes:= FCalleeModes[Lc];
+  Modes:= FCalleeModes[Key];
   Result:= (AIndex < Length(Modes)) and Modes[AIndex];
 end;
 
@@ -683,11 +692,11 @@ begin
   if (Callee = '') or FNotCallees.ContainsKey(LowerCase(Callee)) then Exit(wvRead);
   if BoundCallee(AFileId, ASrc, NStart, Modes) then
     Exit(if (Index < Length(Modes)) and Modes[Index] then wvWrite else wvRead);
-  if ArgIsVar(Callee, Index) then Exit(wvWrite);
+  if ArgIsVar(AFileId, Callee, Index) then Exit(wvWrite);
   Result:= wvRead;
   { 2.8 PREC28-B: `SetDriver(IDriver(FReader), IDriver(AValue))` -- a hard cast to a type hands the variable on, so the
     argument of the outer call decides }
-  if (Index <> 0) or (FCalleeKnown[LowerCase(Callee)] <> CALLEE_OTHER) then Exit;
+  if (Index <> 0) or (FCalleeKnown[CalleeKey(AFileId, Callee)] <> CALLEE_OTHER) then Exit;
   var After: Integer:= SkipWsFwd(S, SkipBalancedFwd(S, Open));
   if (After > Length(S)) or not CharInSet(S[After], [',', ')']) then Exit;
   var Outer: Integer:= SkipWsBack(S, NStart - 1);
@@ -717,14 +726,15 @@ begin
   Result:= ArgVerdict(ARef.FileId, Src, B);
 end;
 
-{ The record a type text names, through aliases, with the index that declares it (the project first). False for
+{ The record a type text of the file AFileId names, through aliases, with the index that declares it (the project first). False for
   every other type: `^TRec`, an array and a class answer no record. }
-function TCollector.RecordOf(const ATypeText: string; out ARec: TSymbol; out AIn: ISymbolStore): Boolean;
+function TCollector.RecordOf(const ATypeText: string; AFileId: Int64; out ARec: TSymbol; out AIn: ISymbolStore): Boolean;
 begin
   Result:= False;
   ARec  := Default(TSymbol);
   AIn   := nil;
   var Name: string:= Trim(ATypeText);
+  var From: Int64:= AFileId; { the file that writes Name }
   for var Hop: Integer:= 0 to MAX_ALIAS_HOPS do
   begin
     if StartsText('type ', Name) then Name:= Trim(Copy(Name, Length('type ') + 1, MaxInt));
@@ -735,7 +745,9 @@ begin
     for var S: ISymbolStore in [FStore, FLib] do
     begin
       if (S = nil) or (Alias <> '') then Continue;
-      for var T: TSymbol in S.FindSymbolsByNameAnyCase(Leaf) do
+      var Named: TArray<TSymbol>:= S.FindSymbolsByNameAnyCase(Leaf);
+      if S = FStore then Named:= InReach(S, From, Named);
+      for var T: TSymbol in Named do
         if T.Kind = skRecord then
         begin
           ARec:= T;
@@ -743,7 +755,11 @@ begin
           Exit(True);
         end
         else if T.Kind in [skClass, skInterface, skEnum] then Exit
-        else if T.Kind = skTypeAlias then Alias:= Trim(T.Signature);
+        else if T.Kind = skTypeAlias then
+        begin
+          Alias:= Trim(T.Signature);
+          if S = FStore then From:= T.FileId;
+        end;
     end;
     if Alias = '' then Exit;
     Name:= Alias;
@@ -773,6 +789,7 @@ begin
   var S: string:= Src.Text;
   var P: Integer:= Src.OffsetOf(ARef.StartLine, ARef.StartCol);
   var TypeText: string:= if P > 0 then Trim(ASym.Signature) else '';
+  var From: Int64:= ASym.FileId; { the file that writes TypeText }
   P:= SkipWsFwd(S, P + Length(ARef.NameText));
   while P < Length(S) do
   begin
@@ -782,13 +799,14 @@ begin
       P:= SkipWsFwd(S, SkipBalancedFwd(S, P));
       Continue;
     end;
-    if (S[P] <> '.') or not RecordOf(TypeText, Rec, Hit) then Exit;
+    if (S[P] <> '.') or not RecordOf(TypeText, From, Rec, Hit) then Exit;
     var First: Integer:= SkipWsFwd(S, P + 1);
     P:= First;
     while (P <= Length(S)) and CharInSet(S[P], IDENT_PART) do Inc(P);
     var M: TSymbol:= Hit.FindChildSymbolByName(Rec.Id, Copy(S, First, P - First));
     if (M.Id <= 0) or (M.Kind <> skField) then Exit((M.Id > 0) and IsRoutineKind(M.Kind) and not M.IsClassMethod);
     TypeText:= Trim(M.Signature);  { a record inside the record: go on }
+    if Hit = FStore then From:= M.FileId;
     P:= SkipWsFwd(S, P);
   end;
 end;
@@ -852,7 +870,7 @@ begin
   if P = 0 then Exit;
   var B: Integer:= BeforeReceiver(S, P);
   if (B < Length('with')) or not SameText(Copy(S, B - Length('with') + 1, Length('with')), 'with') then Exit;
-  Result:= not (FStore.ResolveTypeCategory(Trim(ASym.Signature), ASym.FileId) in [tcClass, tcInterface]);
+  Result:= not (CategoryInReach(FStore, Trim(ASym.Signature), ASym.FileId) in [tcClass, tcInterface]);
 end;
 
 { 2.8 PREC28-B: `var OnSaveProc: procedure(..) = nil;` in the interface section is there for the program that uses the

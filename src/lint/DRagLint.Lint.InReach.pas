@@ -3,7 +3,10 @@ unit DRagLint.Lint.InReach;
 { 2.8 -- which of the symbols of a name can this file mean?
 
   A rule about TCriticalSection, TTask or Sleep stands down when the project declares one of its own. Asking "is there one
-  in the project?" silenced the rule everywhere because of one class in a unit that the linted file never names. }
+  in the project?" silenced the rule everywhere because of one class in a unit that the linted file never names.
+
+  2.9: every lookup of a bare name in a rule unit goes through this unit, or stands with its reason in
+  tests\dltester\areas\v290byname29\by-name-lookups.txt. }
 
 interface
 
@@ -12,44 +15,221 @@ uses
   , DRagLint.Core.Model
   ;
 
+const
+  /// <summary>Instead of a file: the name stands in a unit of the platform library, which cannot mean a symbol of the
+  /// project.</summary>
+  IN_LIBRARY = -1;
+
+/// <summary>Whether a uses clause names a unit, with or without its scope in front.</summary>
+/// <param name="AUses">The unit names of the uses clauses of a file, as written.</param>
+/// <param name="AUnit">The full name of the unit.</param>
+/// <returns>True also for System and SysInit, which every file uses.</returns>
+function IsUsedUnit(const AUses: TArray<string>; const AUnit: string): Boolean;
+
 /// <summary>The symbols that a plain name in a file can mean: those of the file itself, and those in the interface of a unit
 /// it uses.</summary>
 /// <param name="AStore">The index that holds the file and the symbols; nil gives an empty result.</param>
-/// <param name="AFileId">The file that contains the name; 0 when it is not indexed, then nothing is taken away.</param>
+/// <param name="AFileId">The file that contains the name; 0 when it is not indexed, then nothing is taken away; IN_LIBRARY takes
+/// all away.</param>
 /// <param name="ASymbols">Symbols of one name, of any kind.</param>
 /// <returns>The part of ASymbols in reach, in the same order.</returns>
-/// <remarks>The members of a class always stay: a call can reach a method of a class whose unit the file does not use. Reads
-/// the index only when a symbol of another file is among ASymbols.</remarks>
+/// <remarks>The members of a class always stay: a call can reach a method of a class whose unit the file does not use. An
+/// include file or a form file has no uses clause of its own, so nothing is taken away there either. Reads the index only when a
+/// symbol of another file is among ASymbols.</remarks>
 function InReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+
+/// <summary>InReach over the symbols of a name (FindSymbolsByExactName).</summary>
+/// <param name="AStore">The index of the project; nil gives an empty result.</param>
+/// <param name="AFileId">The file that contains the name; 0 takes nothing away.</param>
+/// <param name="AName">The name without a unit and without type arguments.</param>
+/// <returns>The symbols of that name the file can mean.</returns>
+function NamedInReach(const AStore: ISymbolStore; AFileId: Int64; const AName: string): TArray<TSymbol>;
+
+/// <summary>InReach for a name written without a receiver: a member counts only when its class stands in the file or in a used
+/// unit, or is an ancestor of a class of the file.</summary>
+/// <param name="AStore">The index that holds the file and the symbols; nil gives an empty result.</param>
+/// <param name="AFileId">The file that contains the name; 0 takes nothing away.</param>
+/// <param name="ASymbols">Symbols of one name, of any kind.</param>
+/// <returns>The part of ASymbols in reach, in the same order.</returns>
+/// <remarks>The members of the classes of used units stay for the sake of the with statement.</remarks>
+function BareInReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+
+/// <summary>The symbols a type name can mean when the file that wrote it is not certain (the type of an expression): those of
+/// exactly that qualified name, else those in reach of the file, else all.</summary>
+/// <param name="AStore">The index of the project; must not be nil.</param>
+/// <param name="AFileId">The file with the expression.</param>
+/// <param name="ATypeName">The type name; a unit in front is allowed, type arguments are not.</param>
+/// <returns>Symbols of the last part of the name, of any kind.</returns>
+function TypesMeant(const AStore: ISymbolStore; AFileId: Int64; const ATypeName: string): TArray<TSymbol>;
+
+/// <summary>ISymbolStore.ResolveTypeCategory for a type name the file writes: a type of the project that the file cannot see
+/// says nothing about it.</summary>
+/// <param name="AStore">The index of the project; must not be nil.</param>
+/// <param name="ATypeName">The type as written; a unit in front and type arguments are allowed.</param>
+/// <param name="AFileId">The file that writes the name; 0 takes nothing away.</param>
+/// <returns>The category; tcUnknown when no type in reach has the name, or when two in reach differ.</returns>
+function CategoryInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TTypeCategory;
+
+/// <summary>ISymbolStore.ResolveTypeNameToClass for a type name the file writes: Id 0 when the project has types of that name
+/// and the file can see none of them.</summary>
+/// <param name="AStore">The index of the project; must not be nil.</param>
+/// <param name="ATypeName">The type as written.</param>
+/// <param name="AFileId">The file that writes the name; 0 takes nothing away.</param>
+/// <returns>The class, interface or record behind the name and its aliases; Id 0 when unknown.</returns>
+function ClassInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TSymbol;
 
 implementation
 
 uses
-  System.SysUtils
+  System.StrUtils
+  , System.SysUtils
   ;
 
-function InReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+const
+  TYPE_KINDS = [skClass, skInterface, skRecord, skTypeAlias, skEnum];
+  MEMBER_KINDS = [skMethod, skConstructor, skDestructor, skField, skProperty, skComponent];
+
+{ The ids of the ancestors of every class the file declares. }
+function AncestorsInFile(const AStore: ISymbolStore; AFileId: Int64): TArray<Int64>;
+begin
+  Result:= nil;
+  for var LSymbol: TSymbol in AStore.FindSymbolsByFile(AStore.GetFilePath(AFileId)) do
+    if LSymbol.Kind = skClass then
+      for var LAncestor: TTypeAncestor in AStore.GetTransitiveAncestors(LSymbol.Id) do
+        if LAncestor.SymbolId > 0 then Result:= Result + [LAncestor.SymbolId];
+end;
+
+{ The path of a file of the index with backslashes. }
+function PathOf(const AStore: ISymbolStore; AFileId: Int64): string;
+begin
+  Result:= AStore.GetFilePath(AFileId).Replace('/', '\');
+end;
+
+{ The unit names of the uses clauses of a file. }
+function UsesOf(const AStore: ISymbolStore; AFileId: Int64): TArray<string>;
+begin
+  Result:= nil;
+  for var LUse: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do Result:= Result + [LUse.UnitName];
+end;
+
+function IsUsedUnit(const AUses: TArray<string>; const AUnit: string): Boolean;
+const
+  DOT = '.';
+  ALWAYS_USED: array[0..1] of string = ('System', 'SysInit');
+begin
+  Result:= MatchText(AUnit, ALWAYS_USED);
+  for var LUse: string in AUses do
+    Result:= Result or SameText(AUnit, LUse) or AUnit.EndsWith(DOT + LUse, {IgnoreCase=}True);
+end;
+
+{ ABare: a member counts only for its class; else every member stays. }
+function Seen(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>; ABare: Boolean): TArray<TSymbol>;
 const
   SECTION_IMPLEMENTATION = 'implementation';
-  DOT = '.';
-  MEMBER_KINDS = [skMethod, skConstructor, skDestructor, skField, skProperty, skComponent];
+  HAS_USES: array[0..2] of string = ('.pas', '.dpr', '.dpk');
 begin
-  if (AStore = nil) or (ASymbols = nil) then Exit(nil);
+  if (AStore = nil) or (ASymbols = nil) or (AFileId = IN_LIBRARY) then Exit(nil);
   if AFileId = 0 then Exit(ASymbols);
   Result:= nil;
-  var LUses: TArray<TUnitUse>:= nil;
+  var LUses: TArray<string>:= nil;
+  var LAncestors: TArray<Int64>:= nil;
+  var LRead: Boolean:= False;
+  var LClimbed: Boolean:= False;
   for var LSymbol: TSymbol in ASymbols do
   begin
-    var LSeen: Boolean:= (LSymbol.FileId = AFileId) or (LSymbol.Kind in MEMBER_KINDS);
-    if (not LSeen) and not SameText(LSymbol.Section, SECTION_IMPLEMENTATION) then
+    var LMember: Boolean:= LSymbol.Kind in MEMBER_KINDS;
+    var LSeen: Boolean:= (LSymbol.FileId = AFileId) or (LMember and not ABare);
+    if not LSeen then
     begin
-      if LUses = nil then LUses:= AStore.GetUnitUsesForFile(AFileId);
-      var LUnit: string:= ChangeFileExt(ExtractFileName(AStore.GetFilePath(LSymbol.FileId).Replace('/', '\')), '');
-      for var LUse: TUnitUse in LUses do
-        LSeen:= LSeen or SameText(LUnit, LUse.UnitName) or LUnit.EndsWith(DOT + LUse.UnitName, {IgnoreCase=}True);
+      if not LRead then LUses:= UsesOf(AStore, AFileId);
+      if not LRead and (LUses = nil) and not MatchText(ExtractFileExt(PathOf(AStore, AFileId)), HAS_USES) then Exit(ASymbols);
+      LRead:= True;
+      LSeen:= (LMember or not SameText(LSymbol.Section, SECTION_IMPLEMENTATION))
+        and IsUsedUnit(LUses, ChangeFileExt(ExtractFileName(PathOf(AStore, LSymbol.FileId)), ''));
+    end;
+    if LMember and not LSeen then
+    begin
+      if not LClimbed then LAncestors:= AncestorsInFile(AStore, AFileId);
+      LClimbed:= True;
+      for var LId: Int64 in LAncestors do LSeen:= LSeen or (LId = LSymbol.ParentId);
     end;
     if LSeen then Result:= Result + [LSymbol];
   end;
+end;
+
+function InReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+begin
+  Result:= Seen(AStore, AFileId, ASymbols, {ABare=}False);
+end;
+
+function BareInReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+begin
+  Result:= Seen(AStore, AFileId, ASymbols, {ABare=}True);
+end;
+function NamedInReach(const AStore: ISymbolStore; AFileId: Int64; const AName: string): TArray<TSymbol>;
+begin
+  if AStore = nil then Exit(nil);
+  Result:= InReach(AStore, AFileId, AStore.FindSymbolsByExactName(AName));
+end;
+
+function TypesMeant(const AStore: ISymbolStore; AFileId: Int64; const ATypeName: string): TArray<TSymbol>;
+begin
+  Result:= nil;
+  var LName: string:= ATypeName.Trim;
+  var LNamed: TArray<TSymbol>:= AStore.FindSymbolsByExactName(LName.Substring(LName.LastIndexOf('.') + 1));
+  if LName.Contains('.') then
+    for var LSymbol: TSymbol in LNamed do
+      if SameText(LSymbol.QualifiedName, LName) then Result:= Result + [LSymbol];
+  if Result = nil then Result:= InReach(AStore, AFileId, LNamed);
+  if Result = nil then Result:= LNamed;
+end;
+
+{ The types of the project with the name at the end of ATypeName. }
+function TypesNamed(const AStore: ISymbolStore; const ATypeName: string): TArray<TSymbol>;
+begin
+  Result:= nil;
+  if ATypeName.Trim = '' then Exit;
+  var LLeaf: string:= ATypeName.Split(['<'])[0].Trim;
+  LLeaf:= LLeaf.Substring(LLeaf.LastIndexOf('.') + 1);
+  if LLeaf <> '' then Result:= AStore.FindSymbolsByNameOfKinds(LLeaf, TYPE_KINDS);
+end;
+
+function CategoryInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TTypeCategory;
+
+  function CategoryOf(const ASymbol: TSymbol): TTypeCategory;
+  begin
+    case ASymbol.Kind of
+      skClass    : Result:= tcClass;
+      skInterface: Result:= tcInterface;
+      skRecord   : Result:= tcRecord;
+      skEnum     : Result:= tcEnum;
+    else           Result:= AStore.ResolveTypeCategory(ASymbol.Signature, ASymbol.FileId);
+    end;
+  end;
+
+begin
+  Result:= AStore.ResolveTypeCategory(ATypeName, AFileId);
+  if (Result = tcUnknown) or (AFileId = 0) then Exit;
+  var LNamed: TArray<TSymbol>:= TypesNamed(AStore, ATypeName);
+  if LNamed = nil then Exit;  { a type of the language }
+  var LSeen: TArray<TSymbol>:= InReach(AStore, AFileId, LNamed);
+  if Length(LSeen) = Length(LNamed) then Exit;
+  Result:= tcUnknown;
+  for var LSymbol: TSymbol in LSeen do
+  begin
+    var LOne: TTypeCategory:= CategoryOf(LSymbol);
+    if LSymbol.FileId = AFileId then Exit(LOne);
+    if (Result <> tcUnknown) and (LOne <> Result) then Exit(tcUnknown);
+    Result:= LOne;
+  end;
+end;
+
+function ClassInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TSymbol;
+begin
+  Result:= AStore.ResolveTypeNameToClass(ATypeName, AFileId);
+  if (Result.Id = 0) or (Result.FileId = AFileId) then Exit;
+  var LNamed: TArray<TSymbol>:= TypesNamed(AStore, ATypeName);
+  if (LNamed <> nil) and (InReach(AStore, AFileId, LNamed) = nil) then Result:= Default(TSymbol);
 end;
 
 end.

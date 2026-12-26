@@ -32,6 +32,7 @@ function HelperMayHaveFree(const AStore: ISymbolStore; AFileId: Int64; const ALi
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
@@ -67,7 +68,7 @@ var
 begin
   Plain:= MatchText(AName, ONLY_RTL);
   Rx:= TRegEx.Create(RX_ONLY_RTL, [roIgnoreCase]);
-  if (AStore = nil) or (AFileId = 0) or (AStore.FindSymbolsByNameOfKinds(AName, AKinds) <> nil) then Exit(False);
+  if (AStore = nil) or (AFileId = 0) or (InReach(AStore, AFileId, AStore.FindSymbolsByNameOfKinds(AName, AKinds)) <> nil) then Exit(False);
   for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do
   begin
     Name:= LowerCase(U.UnitName);
@@ -83,15 +84,15 @@ begin
   Result:= True;
 end;
 
-{ Does a class helper of AStore declare a Free? }
-function StoreHasHelper(const AStore: ISymbolStore): Boolean;
+{ Does a class helper of AStore that the file AFileId can see (0: any) declare a Free? }
+function StoreHasHelper(const AStore: ISymbolStore; AFileId: Int64): Boolean;
 var
   Owner: TSymbol;
 begin
   for var S: TSymbol in AStore.FindSymbolsByNameOfKinds('Free', [skFunction, skProcedure, skMethod]) do
   begin
     Owner:= AStore.GetSymbolById(S.ParentId);
-    if Owner.IsHelper and (Owner.Kind = skClass) then Exit(True);
+    if Owner.IsHelper and (Owner.Kind = skClass) and (InReach(AStore, AFileId, [Owner]) <> nil) then Exit(True);
   end;
   Result:= False;
 end;
@@ -101,9 +102,9 @@ var
   Lib: ISymbolStore;
   Rx : TRegEx      ;
 begin
-  if (AStore = nil) or (AFileId = 0) or StoreHasHelper(AStore) then Exit(True);
+  if (AStore = nil) or (AFileId = 0) or StoreHasHelper(AStore, AFileId) then Exit(True);
   for Lib in ALibraries do
-    if StoreHasHelper(Lib) then Exit(True);
+    if StoreHasHelper(Lib, 0) then Exit(True);
   Rx:= TRegEx.Create(RX_ONLY_RTL, [roIgnoreCase]);
   for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do
     if not Rx.IsMatch(U.UnitName) and (AStore.FindSymbolsByNameOfKinds(U.UnitName, [skUnit]) = nil)

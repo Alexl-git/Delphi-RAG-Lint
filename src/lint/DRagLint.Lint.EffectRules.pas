@@ -1768,7 +1768,7 @@ begin
       begin
         { a record passed by value is a copy: what the routine does to it is gone when it returns }
         var IsObject: Boolean:= SameText(P.Mode, 'const') or
-          (FStore.ResolveTypeCategory(P.TypeName, ASym.FileId) in [tcClass, tcInterface]);
+          (CategoryInReach(FStore, P.TypeName, ASym.FileId) in [tcClass, tcInterface]);
         if IsObject and ContainsText(SF.EffectWitness, '; receiver ' + P.Name + ' is a parameter') then
           Result:= Result or CallsPlainFieldWriter(ASym, SF.EffectWitness, Visited);
         if IsObject then Result:= Result or AssignsMemberOf(ASym, P.Name);
