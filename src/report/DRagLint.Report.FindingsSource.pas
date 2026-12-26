@@ -66,11 +66,10 @@ end;
 { What the run said, without the progress lines. }
 function SaidBy(const pStdErr: string): string;
 begin
-  Result:= '';
+  var Kept: TArray<string>:= nil;
   for var Line in pStdErr.Split([#10]) do
-    if not IsProgressLine(Line) then
-      Result:= Result + Line + #10;
-  Result:= Result.Trim;
+    if not IsProgressLine(Line) then Kept:= Kept + [Line];
+  Result:= string.Join(#10, Kept).Trim;
 end;
 
 function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; const pOnProgress: TProc<string>): TJSONArray;
