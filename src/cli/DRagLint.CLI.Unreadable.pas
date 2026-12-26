@@ -29,7 +29,7 @@ procedure BeginReadWatch(const pArgs: TArgs);
 
 /// <summary>Ends the watch: writes held-back output (with the skipped files in the JSON document), clears the hook.</summary>
 /// <param name="pCode">The command's exit code.</param>
-/// <returns>pCode, or 2 instead of an "answered" code when a file was not read, or a lint verb's 0 when a rule failed. Unchanged for a command that wrote
+/// <returns>pCode, or 2 instead of an "answered" code when a file was not read, or a lint verb's 0 when a rule failed or ran over its time budget. Unchanged for a command that wrote
 /// something (--apply, index ..).</returns>
 /// <remarks>Harmless without BeginReadWatch.</remarks>
 function EndReadWatch(pCode: Integer): Integer;
@@ -85,6 +85,7 @@ uses
   System.SyncObjs,
   System.Generics.Collections,
   DRagLint.Core.CliError,  // dl:ok uses-global-census@e5fd -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
+  DRagLint.Core.LintBudget,
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
   DRagLint.Core.Notices,  // dl:ok uses-global-census@639c -- REVIEWED 2026-12-25, 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
   DRagLint.Lint.RuleGuard;
@@ -104,6 +105,7 @@ const
   { They write; their exit code says whether that worked. }
   WRITERS: array[0..9] of string = ('index', 'warm-rule-cache', 'refresh-findings', 'convert-apply', 'import-log',
     'import-coverage', 'import-tests', 'settings', 'repo', 'data');
+  LINT_ALL_VERB = 'lint-all';
   LINT_VERBS: array[0..2] of string = ('lint', 'lint-all', 'lint-project');
 
 var
@@ -113,6 +115,7 @@ var
   GJson      : Boolean;
   GRefused   : Boolean;  // RefusedForUnreadable wrote the error line
   GKeepCode  : Boolean;  // a writer
+  GTimeVerb  : string;   // the verb that names the rules that ran over their time at its end; '' = it does so itself
   GLint      : Boolean;  // exit 1 = findings, not "nothing found"
   GHeldFile  : string;   // the file stdout goes to, '' = not held
   GHeldBuffer: TBytes;   // its buffer; the default one of 128 bytes makes a write per 128 bytes
@@ -280,6 +283,7 @@ begin
   if MatchText(pArgs.Command, ['lsp', 'serve']) then Exit;
   GJson    := pArgs.AsJson or SameText(pArgs.Format, 'json') or CommandLineWantsJson; { metrics parses its own flags }
   GLint    := MatchText(pArgs.Command, LINT_VERBS);
+  GTimeVerb:= if GLint and not pArgs.Quiet and not SameText(pArgs.Command, LINT_ALL_VERB) then pArgs.Command else '';
   GSkips   := MatchText(pArgs.Command, SKIP_VERBS) or SameText(pArgs.Command, SKIP_LISTING);
   GKeepCode:= pArgs.Apply or MatchText(pArgs.Command, WRITERS);
   TSourceFile.ForgetUnreadable;
@@ -298,7 +302,9 @@ begin
   var Missed: TArray<TPair<string, string>>:= GUnreadable;
   GUnreadable:= nil;
   TSourceFile.ForgetUnreadable;
-  if (GLint or not GKeepCode) and (pCode = 0) and not GRefused and (Length(RuleSkips) > 0) then Result:= EXIT_NOT_ANSWERED; { a rule that failed: incomplete, never clean }
+  if (GLint or not GKeepCode) and (pCode = 0) and not GRefused and (Length(RuleSkips) > 0) then Result:= EXIT_NOT_ANSWERED; { a rule that failed or ran over its time: incomplete, never clean }
+  if (GTimeVerb <> '') and (RuleBudgetSummaryLine <> '') then
+    Writeln(ErrOutput, GTimeVerb, ': incomplete -- ', RuleBudgetSummaryLine, '; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget');
   if (Length(Missed) = 0) or GRefused then Exit;
   if not GKeepCode and (pCode <> EXIT_NOT_ANSWERED) and ((pCode = 0) or (GSkips and not GLint)) then Result:= EXIT_NOT_ANSWERED;
   if GSkips then Exit;

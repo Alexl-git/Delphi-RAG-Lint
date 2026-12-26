@@ -518,6 +518,7 @@ begin
       if not TryParseFindingLine(Line, LineNo, ColNo, Tag, Rest) then
       begin
         if Trim(Line) <> '' then Inc(Rejected);
+        if Pos(' -- incomplete: ', Line) > 0 then LiveLog('lint: ' + Trim(Line)); { rules left out by their time budget }
         Continue;
       end;
       p:= Pos(':', Rest);
