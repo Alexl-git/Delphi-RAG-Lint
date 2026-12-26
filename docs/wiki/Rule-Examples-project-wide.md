@@ -2185,7 +2185,7 @@ Program, package or .dproj marks a unit as the unit of a form, but there is no f
 
 The project says that the unit has a form, and there is no form file. Either the form was removed and the mark stayed, or the form file is missing from the source control.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 
@@ -2451,7 +2451,7 @@ Program lists the unit of a form, frame or data module without the name of the f
 
 The project lists the unit of a form as a plain unit. The program still compiles and runs, but the project no longer says that the unit has a form.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 

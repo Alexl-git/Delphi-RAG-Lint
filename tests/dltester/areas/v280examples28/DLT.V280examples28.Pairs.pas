@@ -253,12 +253,35 @@ begin
   end;
 end;
 
+{ The name of the form of a unit, from the form file beside it; '' = no form file. The IDE writes it behind the unit in the program
+  and into the project file; form-unit-not-marked, on since 2.9, reports a program without it. }
+function FormOf(const pUnitFile: string): string;
+begin
+  var FormFile: string:= TPath.ChangeExtension(pUnitFile, '.dfm');
+  if not TFile.Exists(FormFile) then Exit('');
+  Result:= TRegEx.Match(TFile.ReadAllText(FormFile), '(?:object|inherited|inline) (\w+)').Groups[1].Value;
+end;
+
+{ The entry of a unit in the uses clause of a program. }
+function UsesEntry(const pUnitFile, pWritten: string): string;
+begin
+  Result:= #13#10'  ' + TPath.GetFileNameWithoutExtension(pUnitFile) + ' in ''' + pWritten + '''';
+  if FormOf(pUnitFile) <> '' then Result:= Result + ' {' + FormOf(pUnitFile) + '}';
+end;
+
+{ The entry of a unit in a project file. }
+function MemberEntry(const pUnitFile, pWritten: string): string;
+begin
+  var Form: string:= FormOf(pUnitFile);
+  Result:= '<DCCReference Include="' + pWritten + '"' + (if Form = '' then '/>' else '><Form>' + Form + '</Form></DCCReference>');
+end;
+
 { The member entries of the units that a program names with their file. }
-function MembersOf(const pProgram: string): string;
+function MembersOf(const pFolder, pProgram: string): string;
 begin
   var Members: TArray<string>:= nil;
   for var Member: TMatch in TRegEx.Matches(pProgram, ' in ''([^'']+)''') do
-    Members:= Members + ['<DCCReference Include="' + Member.Groups[1].Value + '"/>'];
+    Members:= Members + [MemberEntry(TPath.Combine(pFolder, Member.Groups[1].Value), Member.Groups[1].Value)];
   Result:= string.Join('', Members);
 end;
 
@@ -369,8 +392,10 @@ begin
   for var Example: TRuleExample in pGroup do
     for var Source: TExampleSource in ExampleSources(Example, pWrong) do
       if Source.FileName.EndsWith('.pas') then
-        Units:= Units + [#13#10'  ' + TPath.GetFileNameWithoutExtension(Source.FileName) + ' in '''
-          + TPath.Combine(FolderOf(FWork, Example, pWrong), Source.FileName) + ''''];
+      begin
+        var UnitFile: string:= TPath.Combine(FolderOf(FWork, Example, pWrong), Source.FileName);
+        Units:= Units + [UsesEntry(UnitFile, UnitFile)];
+      end;
   Result:= string.Join(',', Units);
 end;
 /// <summary>Indexes one side of a group of examples as one project, and lints it once.</summary>
@@ -536,8 +561,8 @@ begin
       Project:= Source.FileName
     else if Source.FileName.EndsWith('.pas') then
     begin
-      Units:= Units + (if Units = '' then '' else ',') + #13#10'  ' + TPath.GetFileNameWithoutExtension(Source.FileName) + ' in ''' + Source.FileName + '''';
-      Members:= Members + '<DCCReference Include="' + Source.FileName + '"/>';
+      Units:= Units + (if Units = '' then '' else ',') + UsesEntry(TPath.Combine(Folder, Source.FileName), Source.FileName);
+      Members:= Members + MemberEntry(TPath.Combine(Folder, Source.FileName), Source.FileName);
     end;
   if Main = '' then
   begin
@@ -546,7 +571,7 @@ begin
   end;
   if Project = '' then
   begin
-    if Main <> 'Example.dpr' then Members:= MembersOf(TFile.ReadAllText(TPath.Combine(Folder, Main), TEncoding.ASCII));
+    if Main <> 'Example.dpr' then Members:= MembersOf(Folder, TFile.ReadAllText(TPath.Combine(Folder, Main), TEncoding.ASCII));
     Project:= TPath.ChangeExtension(Main, '.dproj');
     TFile.WriteAllText(TPath.Combine(Folder, Project), Format(PROJECT_TEXT, [Main, Main, Members]), TEncoding.ASCII);
   end;
