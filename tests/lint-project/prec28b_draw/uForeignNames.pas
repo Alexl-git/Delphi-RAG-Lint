@@ -42,7 +42,8 @@ type
     Lo: Double;
   end;
 
-implementation
+procedure ReadJpeg(var ASource: jpeg_source_mgr); cdecl; external 'jpeg.dll';
 
+implementation
 
 end.

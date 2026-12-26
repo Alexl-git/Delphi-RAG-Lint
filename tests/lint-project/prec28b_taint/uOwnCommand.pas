@@ -1,6 +1,6 @@
 unit uOwnCommand;
 
-{ taint-command-injection: a value the user of the program chose is a hint, typed or received text an error (PREC28-B). }
+{ taint-command-injection: an error whoever gave the value (PREC28-B). }
 
 interface
 
@@ -20,17 +20,17 @@ var
 
 procedure StartNamed;
 begin
-  ShellExecute(0, 'open', PChar(ParamStr(1)), nil, nil, SW_SHOWNORMAL); // HIT hint
+  ShellExecute(0, 'open', PChar(ParamStr(1)), nil, nil, SW_SHOWNORMAL); // HIT error
 end;
 
 procedure OpenPicked;
 begin
-  ShellExecute(0, 'open', PChar(OpenDialog1.FileName), nil, nil, SW_SHOWNORMAL); // HIT hint
+  ShellExecute(0, 'open', PChar(OpenDialog1.FileName), nil, nil, SW_SHOWNORMAL); // HIT error
 end;
 
 procedure StartTyped;
 begin
-  ShellExecute(0, 'open', PChar(Edit1.Text), nil, nil, SW_SHOWNORMAL); // HIT
+  ShellExecute(0, 'open', PChar(Edit1.Text), nil, nil, SW_SHOWNORMAL); // HIT error
 end;
 
 procedure StartEither(AFirst: Boolean);
@@ -41,7 +41,7 @@ begin
     Target := ParamStr(1)
   else
     Target := Edit1.Text;
-  ShellExecute(0, 'open', PChar(Target), nil, nil, SW_SHOWNORMAL); // HIT
+  ShellExecute(0, 'open', PChar(Target), nil, nil, SW_SHOWNORMAL); // HIT error
 end;
 
 end.

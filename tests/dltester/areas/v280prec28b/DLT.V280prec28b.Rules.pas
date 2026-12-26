@@ -60,7 +60,7 @@ type
     [TestCase('begin update: a model object has no repaint', 'missing-begin-update,prec28b_mixed,uBeginUpdate.pas,1')]
     [TestCase('stream: a memory stream writes all', 'stream-read-result-ignored,prec28b_mixed,uStreams.pas,2')]
     [TestCase('C strings: StrLen and StrPos only read', 'unsafe-string-api,prec28b_mixed,uCStrings.pas,3')]
-    [TestCase('literal: a const that is a code', 'unreadable-literal,prec28b_mixed,uLiterals.pas,2')]
+    [TestCase('literal: a const that is a code', 'unreadable-literal,prec28b_mixed,uLiterals.pas,4')]
     [TestCase('out param: a bare inherited sets it', 'out-param-not-set,prec28b_mixed,uOutParam.pas,1')]
     [TestCase('local: an interface kept for its reference', 'write-only-local,prec28b_mixed,uKeepAlive.pas,1')]
     [TestCase('debug text: Login is no log routine', 'outputdebugstring,prec28b_mixed,uDebugNames.pas,3')]
@@ -79,6 +79,7 @@ type
     [TestCase('dead store: a property switched off and on again', 'overwrite-before-read,prec28b_small,uSwitchAgain.pas,3')]
     [TestCase('dead store: read on another way or in another build', 'overwrite-before-read,prec28b_small,uDeadStores.pas,2')]
     [TestCase('draw: uForeignNames.pas', 'type-name-prefix,prec28b_draw,uForeignNames.pas,3')]
+    [TestCase('draw: uOwnNames.pas', 'type-name-prefix,prec28b_draw,uOwnNames.pas,2')]
     [TestCase('draw: uGenerated.pas', 'type-name-prefix,prec28b_draw,uGenerated.pas,0')]
     [TestCase('a signature something else dictates', 'unused-parameter,prec28b_contract,uContract.pas,4')]
     [TestCase('interface method in a private section, address through the class, second body', 'unused-parameter,prec28b_contract,uContract2.pas,3')]
@@ -138,7 +139,8 @@ type
     [TestCase('one space, below a directive', 'misleading-indentation,prec28b_small,uIndented.pas,1')]
     [TestCase('an anonymous method', 'sleep-in-vcl,prec28b_small,uSleeps.pas,1')]
     [TestCase('controls reached by a loop or an up-down', 'unconnected-control,prec28b_form,uChoices.pas,2')]
-    [TestCase('Raise.., EAbort, a kept text', 'try-except-swallowed,prec28b_small,uSwallows.pas,1')]
+    [TestCase('a helper hides the method', 'used-before-assignment,prec28b_small,uHelperFill.pas,1')]
+    [TestCase('Raise.., EAbort, a kept text', 'try-except-swallowed,prec28b_small,uSwallows.pas,2')]
     [TestCase('pages and TypeInfo', 'prefer-case,prec28b_small,uPages.pas,2')]
     [TestCase('a menu', 'missing-begin-update,prec28b_small,uFills.pas,1')]
     [TestCase('Self of a class helper', 'unrelated-class-cast,prec28b_typename,uHelperSelf.pas,1')]
@@ -172,6 +174,7 @@ uses
 const
   HIT_MARK    = '// HIT';
   HINT_MARK   = '// HIT hint';
+  ERROR_MARK  = '// HIT error';
   LIB_DIR     = 'lib';
   SHOWN_CHARS = 300;
 
@@ -227,6 +230,7 @@ begin
       '--rules-dir', TDLPaths.Repo('rules'), '--rule', pRule], Work).StdOut;
     var Want: TArray<string>:= nil;
     var Hints: TArray<string>:= nil;
+    var Errors: TArray<string>:= nil;
     var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Src, pFile));
     for var I: Integer:= 0 to High(Text) do
       if Text[I].Contains(HIT_MARK) then
@@ -234,11 +238,14 @@ begin
         for var Twice: Integer:= 1 to High(Text[I].Split([HIT_MARK])) do { one mark per finding }
           Want:= Want + [(I + 1).ToString];
         if Text[I].Contains(HINT_MARK) then Hints:= Hints + [(I + 1).ToString];
+        if Text[I].Contains(ERROR_MARK) then Errors:= Errors + [(I + 1).ToString];
       end;
     Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
     Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile, ''), pRule + ': finding lines vs HIT lines');
     if Hints <> nil then
       Assert.AreEqual(string.Join(',', Hints), FindingLines(Json, pRule, pFile, 'hint'), pRule + ': hint lines vs HIT hint lines');
+    if Errors <> nil then
+      Assert.AreEqual(string.Join(',', Errors), FindingLines(Json, pRule, pFile, 'error'), pRule + ': error lines vs HIT error lines');
   finally
     TDLWorkDir.Drop(Work);
   end;

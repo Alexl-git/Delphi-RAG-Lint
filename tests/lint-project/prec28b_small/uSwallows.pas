@@ -8,11 +8,13 @@ type
   TReader = class
   private
     FErrorMessage: string;
+    FHiddenText: string;
   public
     procedure RaiseReadError(ACode: Integer);
     procedure ReadAll(AValue: Integer);
     procedure ReadSome(AValue: Integer);
     procedure ReadText(AValue: Integer);
+    procedure ReadHidden(AValue: Integer);
     procedure ReadNothing(AValue: Integer);
     property ErrorMessage: string read FErrorMessage;
   end;
@@ -52,6 +54,17 @@ begin
   except
     on E: Exception do
       FErrorMessage := E.Message;
+  end;
+end;
+
+{ no property reads the field: nobody outside learns of the error. property HiddenText: string read FHiddenText; }
+procedure TReader.ReadHidden(AValue: Integer);
+begin
+  try
+    Writeln(AValue);
+  except // HIT
+    on E: Exception do
+      FHiddenText := E.Message;
   end;
 end;
 

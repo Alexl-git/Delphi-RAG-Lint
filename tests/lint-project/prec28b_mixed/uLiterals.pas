@@ -1,11 +1,13 @@
 unit uLiterals;
 
-{ unreadable-literal: the number of a named const that is no round number is a code (PREC28-B). }
+{ unreadable-literal: the number of a named const that is spelled as in a C header is a code (PREC28-B). }
 
 interface
 
 const
-  ERR_NO_META_UPDATE = 335544351;
+  isc_no_meta_update = 335544351;
+  FILE_LIMIT = 2147483647; // HIT
+  LONG_MASK: Int64 = 123456789; // HIT
   MAX_ROWS = 2000000; // HIT
 
 function Scale(AValue: Int64): Int64;

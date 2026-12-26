@@ -4,7 +4,7 @@ unit uArgvQuote;
   (QuoteArg: wraps in double quotes, escapes embedded quotes) into the command line of a
   CreateProcess call (no shell: only argv splitting applies) is sanitised for
   taint-command-injection (CWE-78). Lines tagged CLEAN must carry NO taint-command-injection
-  finding. Lines tagged FIRES must carry exactly one at severity hint: the positive controls
+  finding. Lines tagged FIRES must carry exactly one at severity error: the positive controls
   (unquoted text into CreateProcess, quoted text into ShellExecute, quoted text into a
   command line that starts a shell with cmd /c or powershell). }
 
