@@ -18,11 +18,12 @@
   (#not-match? @exe "[\\/:]")
   (#match? @exe "(?i)\\.(exe|com|bat)'")
   (#not-match? @exe "(?i)^'(cmd|powershell|pwsh|command)\\.exe'"))
-; (c) CreateProcess(nil, 'tool.exe args', ...) -- the command line is the second argument
+; (c) CreateProcess(nil, 'tool.exe args', ...) -- the command line is the second argument; it names the program only while the first is nil
 ((exprCall
    entity: (identifier) @fn
-   args: (exprArgs . (_) . (literalString) @exe)) @warn
+   args: (exprArgs . (_) @app . (literalString) @exe)) @warn
   (#any-of? @fn "CreateProcess" "CreateProcessA" "CreateProcessW")
+  (#match? @app "(?i)^nil$")
   (#not-match? @exe "^'[^ ']*[\\/:]")
   (#match? @exe "(?i)^'[A-Za-z0-9_.-]+(\\.exe)?( |')"))
 ; (d) CreateProcess('tool.exe', ...) -- the application name is the first argument

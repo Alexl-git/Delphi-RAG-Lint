@@ -9,4 +9,11 @@
   (#match? @list "^(?i)(Items|Lines|Nodes|Strings)$")
   ; FPFIX25-9: a non-visual list (TStringList, TCollection, TList) has no repaint to batch.
   (#not-declared-type? @ctl "(?i)^(System\\.Classes\\.|System\\.Generics\\.Collections\\.)?(TStringList|TCollection|TOwnedCollection|TObjectList|TList)(<.*)?$")
+  ; 2.8 PREC28-B: a declared type without a word for a control in its name (Sec: TTraceSection) is a model object.
+  (#not-declared-type? @ctl "(?i)^(?!.*(box|list|view|memo|edit|grid|tree|combo|radio|tab|menu|bar|panel|pane|form|frame|control|browser|outline)).*$")
+  ; 2.8 PREC28-B: a menu has no BeginUpdate, an XML tree no screen.
+  (#not-match? @ctl "(?i)(menu|^mnu|xml|^Self$)")
+  (#not-declared-type? @ctl "(?i)^(Vcl\\.Menus\\.)?(TPopupMenu|TMainMenu|TMenuItem|TMenu)$")
+  ; 2.8 PREC28-B: a loop that repaints or waits shows every line on purpose; the values of an enumeration are few.
+  (#not-enclosing-text? @warn "loop" "(?i)(\\b(ProcessMessages|Update|Repaint|Refresh|Sleep)\\b|:=\\s*Low\\s*\\(\\s*T\\w+\\s*\\)\\s*to\\s+High\\s*\\()")
   (#match? @verb "^(?i)(Add|AddObject|Append|Insert)$"))

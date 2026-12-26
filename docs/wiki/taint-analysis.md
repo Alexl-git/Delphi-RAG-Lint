@@ -7,7 +7,7 @@ Six lint rules follow a value from a catalogued source to a dangerous sink acros
 drag-lint lint-all --db <db> --rule taint-sql-injection
 drag-lint lint <file.pas> --db <db> --rule taint-path-traversal
 ```
-`lint-all` runs the five default-on rules (`taint-log` is off by default). `lint <file>` runs them only with `--db`. A run that disables every taint rule skips the taint stage. Findings carry the path from source to sink.
+`lint-all` runs the taint rules that are on. `taint-command-injection` and `taint-path-traversal` are OFF by default since 2.8: in a desktop or console program the command line and the paths come from the user himself (2 of 29 and 1 of 46 findings were right). **Switch both on for a server**: `"enabled": ["taint-command-injection", "taint-path-traversal"]`. `taint-log` is off too. `lint <file>` runs them only with `--db`. A run that disables every taint rule skips the taint stage. Findings carry the path from source to sink.
 
 Since 1.52 each rule reports **one finding per sink site** (file, line, column, rule), however many sources or paths reach it. The message names the best path (certain before weak, then the shortest) and, when more than one distinct path reaches the sink, ends with a summary such as `(4 sources, 6 paths)`. Nothing is dropped: in `--format json` the `path` key holds that best path (source first, sink last) and `paths` lists every distinct path, best first. A `dl:ok` marker on the sink line reviews the whole site, as it did each per-path finding before (the marker hash is unchanged). `max_paths_per_sink` is still accepted in the config and ignored.
 
@@ -53,6 +53,19 @@ reported at severity **hint** instead of error. The sink line must name the chec
 local assigned from it after the check (`CmdLine := '"' + AExe + '" ' + AArgs`). The finding is not
 dropped: an existence check proves the program is there, not that the command line is safe, so it is
 not a sanitizer. A check on another value (a config file) does not count.
+
+## A value the user chose is a hint (2.8)
+
+A `taint-command-injection` or `taint-path-traversal` finding is a **hint** when every value that reaches the call was chosen
+by the user who runs the program: the command line, an environment variable, the program's own registry keys and INI files,
+the file name of a dialog, and, for paths, the text of a control. That user has the rights of the program already. The
+message ends with `(hint: the value comes from the user who runs the program, with the same rights)`. As soon as one
+other source reaches the call (a network read, typed text in a command) the usual severity applies and that source names the
+message. SQL findings keep their severity: a quote character in the value breaks the statement whoever typed it.
+The [desktop profile](v240-taint-desktop-profile) still drops the `local` sources altogether.
+
+Since 2.8 two more things are no findings: `System.Move` and `System.Delete` (memory and text, not files), and the rows
+read through a connection whose database file name the user gave.
 
 ## Credential values use the same walk (2.0)
 

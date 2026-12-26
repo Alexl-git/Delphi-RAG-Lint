@@ -6007,6 +6007,7 @@ type
 implementation
 
 uses
+  DRagLint.Index.AncestorScope, // IsEmbarcaderoUnitName
   DRagLint.Core.FileTime,
   System.Diagnostics, // TStopwatch -- the 151 PF calls-stage profile
   System.Generics.Defaults, // IComparer -- OrderCandidates
@@ -19733,20 +19734,6 @@ end;
 
 { 2.2 X6 (c): an unresolved uses entry in an Embarcadero namespace (or its pre-XE2 bare name) re-declares no compiler
   intrinsic; any other unresolved unit may. }
-function IsEmbarcaderoUnitName(const ALc: string): Boolean;
-const
-  PREFIXES: array[0..12] of string = ('system.', 'winapi.', 'vcl.', 'data.', 'firedac.', 'xml.', 'soap.', 'web.',
-    'rest.', 'fmx.', 'datasnap.', 'bde.', 'ibx.');
-  BARE: string = '|windows|messages|sysutils|classes|variants|graphics|controls|forms|dialogs|stdctrls|extctrls|' +
-    'comctrls|math|strutils|dateutils|types|typinfo|activex|comobj|shellapi|shlobj|registry|inifiles|syncobjs|' +
-    'contnrs|db|menus|buttons|grids|imglist|commctrl|richedit|multimon|wininet|zlib|sysconst|rtlconsts|uitypes|' +
-    'printers|clipbrd|jpeg|pngimage|mmsystem|winsock|winsock2|ansistrings|widestrings|character|ioutils|rtti|';
-begin
-  Result:= ContainsStr(BARE, '|' + ALc + '|');
-  for var P: string in PREFIXES do
-    Result:= Result or ALc.StartsWith(P);
-end;
-
 function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
 begin
   Result:= False;

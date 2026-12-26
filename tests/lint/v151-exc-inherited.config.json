@@ -1,1 +1,1 @@
-{ "enabled": ["inherited-order"] }
+{ "enabled": ["inherited-order", "message-handler-without-inherited"] }

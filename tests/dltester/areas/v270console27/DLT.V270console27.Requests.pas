@@ -437,7 +437,7 @@ begin
         RefusesAll(App, Broken, 'half a character', Opened);
         Broken.cbData := 0;
         RefusesAll(App, Broken, 'length 0', Opened);
-        RefusesAll(App, Data(Text.Substring(0, Text.LastIndexOf(#0)), HANDOVER_ID), 'cut before the command', Opened);
+        RefusesAll(App, Data(Text.Substring(0, Text.IndexOf(#0'info')), HANDOVER_ID), 'cut before the command', Opened);
         RefusesAll(App, Data(Text + StringOfChar(' ', TOO_LONG), HANDOVER_ID), 'more than 64 KB', Opened);
         RefusesAll(App, Data(Text, HANDOVER_ID + 1), 'another message', Opened);
         RefusesAll(App, Data(string.Join(#0, ['--engine', 'cmd.exe', '--open-with', 'cmd.exe', '--state', 'x.json']), HANDOVER_ID), 'switches of a start', Opened);
