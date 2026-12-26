@@ -418,7 +418,7 @@ begin
     Edit.Run(StepOf(pArgs), string.Join('', pArgs.Names), pArgs.Values[cmfText]);
     WriteOut(pArgs, Edit.Page);
     if Edit.State.Said <> '' then Writeln(Edit.State.Said);
-    Result:= if Edit.State.Refused then EXIT_NAME else EXIT_OK;
+    Result:= if Edit.State.Refused then CODE_MAP_REFUSED else EXIT_OK;
   finally
     Edit.Free;
   end;
