@@ -8,6 +8,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### IDE plugin and DL Console
 - Rules of your own have a window: DL Console, tab **Own rules**, in the IDE `drag-lint > Rules > New Rule from a Query...`. It shows the tables of the index, tries a query, opens the rows and saves the query as a rule.
 - Hover: the line "Last changed: ..." when the history of the routines was read before (`routine-history`). The card never starts git or hg.
+- **`drag-lint > Reports > Fonts of the project`** lists the fonts of the active project. **Replace this font...** asks for the new font and shows every place with a box; **Replace selected** shows the changed lines, asks, then writes. A file with unsaved changes in its editor is named and nothing is written. A form that is open in the designer and depends on a changed one (itself, a descendant, the host of a frame) is named and must be closed first. Sizes stay unless you name others.
+- DL Console, Charts tab: a **Sizes** field for "Project: Replace a font" (`8=9`), and **Replace this font...** in the page "Project: Fonts".
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.

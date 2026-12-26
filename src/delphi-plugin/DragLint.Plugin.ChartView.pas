@@ -55,6 +55,7 @@ type
     FOnOpenSource: TChartSourceProc;
     FOnRecentre: TChartAskProc;
     FOnReplaceFonts: TChartReplaceProc;
+    FOnChooseFont: TChartTextProc;
     FOnLog: TChartTextProc;
     FOnPageChange: TNotifyEvent;
     procedure AddOffer(const pName, pCaption: string; pLeft: Integer; pClick: TNotifyEvent);
@@ -113,6 +114,9 @@ type
     /// <summary>"Replace selected" in a font-replace page. Not set = the click does nothing.</summary>
     /// <remarks>The values come from another process: check them, and ask the user, before anything is written.</remarks>
     property OnReplaceFonts: TChartReplaceProc read FOnReplaceFonts write FOnReplaceFonts;
+    /// <summary>"Replace this font..." in a font-report page: the font. Not set = the click does nothing.</summary>
+    /// <remarks>The value comes from another process.</remarks>
+    property OnChooseFont: TChartTextProc read FOnChooseFont write FOnChooseFont;
     /// <summary>One line for a log.</summary>
     property OnLog: TChartTextProc read FOnLog write FOnLog;
     /// <summary>ShownPage changed.</summary>
@@ -418,6 +422,8 @@ begin
       end;
     cekReplaceFonts:
       if Assigned(FOnReplaceFonts) then FOnReplaceFonts(pEvent.Plan, pEvent.Ids);
+    cekChooseFont:
+      if Assigned(FOnChooseFont) then FOnChooseFont(pEvent.Font);
     cekTab:
       if FTabs.Activate(pEvent.Id, B) then NavigateTo(B);
     cekCloseTab:

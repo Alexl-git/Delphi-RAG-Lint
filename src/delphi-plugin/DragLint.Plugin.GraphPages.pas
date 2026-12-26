@@ -37,11 +37,12 @@ function CommunitiesCmdLine(const pExe, pDb: string): string;
 function CommunitiesPageHtml(const pText, pTitle: string): string;
 
 /// <summary>Why the engine wrote no page, in words for a message box.</summary>
-/// <param name="pVerb">graph or communities.</param>
+/// <param name="pVerb">graph, communities, font-report or font-replace.</param>
 /// <param name="pExit">The exit code; not 0.</param>
 /// <param name="pOutput">stdout and stderr of the run.</param>
+/// <param name="pSince">The first version whose engine has the verb.</param>
 /// <returns>The reason, without the usage line.</returns>
-function GraphFailureMessage(const pVerb: string; pExit: Integer; const pOutput: string): string;
+function GraphFailureMessage(const pVerb: string; pExit: Integer; const pOutput: string; const pSince: string = '2.2'): string;
 
 implementation
 
@@ -106,13 +107,13 @@ begin
     '<pre>' + EscapeHtml(pText) + '</pre>'#13#10'</body></html>'#13#10;
 end;
 
-function GraphFailureMessage(const pVerb: string; pExit: Integer; const pOutput: string): string;
+function GraphFailureMessage(const pVerb: string; pExit: Integer; const pOutput, pSince: string): string;
 begin
   var Reason:= TRegEx.Match(pOutput, '(?m)^(?:ERROR: )?' + TRegEx.Escape(pVerb) + ': ([^\r\n]*)');
   if Reason.Success then
     Result:= Reason.Groups[1].Value
   else if (pExit = EXIT_USAGE) or (pExit = EXIT_UNKNOWN_FLAG) then
-    Result:= 'this drag-lint.exe is too old for ' + pVerb + '. Version 2.2 or later is needed.'
+    Result:= 'this drag-lint.exe is too old for ' + pVerb + '. Version ' + pSince + ' or later is needed.'
   else
     Result:= Format('drag-lint ended with exit code %d.', [pExit]) + sLineBreak + pOutput.Trim;
 end;

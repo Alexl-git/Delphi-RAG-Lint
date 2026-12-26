@@ -36,6 +36,12 @@ function NewIdeRefactorSpec(const pWhat, pVerb: string; out pSpec: TRefactorDial
 /// <remarks>Main thread only. Returns when the user closes the dialog; the dialog cannot close during a run.</remarks>
 procedure ShowIdeRefactorDialog(const pSpec: TRefactorDialogSpec);
 
+/// <summary>ShowIdeRefactorDialog for a caller that must know whether files may have changed.</summary>
+/// <param name="pSpec">The spec.</param>
+/// <returns>True when an Apply ran, whatever its exit code.</returns>
+/// <remarks>Main thread only.</remarks>
+function RunIdeRefactorDialog(const pSpec: TRefactorDialogSpec): Boolean;
+
 implementation
 
 uses
@@ -62,9 +68,16 @@ begin
 end;
 
 procedure ShowIdeRefactorDialog(const pSpec: TRefactorDialogSpec);
+begin
+  RunIdeRefactorDialog(pSpec);
+end;
+
+function RunIdeRefactorDialog(const pSpec: TRefactorDialogSpec): Boolean;
 var
   Before: TDiskStamps;
+  Applied: Boolean;
 begin
+  Applied:= False;
   ShowSharedRefactorDialog(pSpec, DefaultRefactorRunner(), BufferIsModified,
     procedure(const pFiles: TArray<string>)
     begin
@@ -73,8 +86,10 @@ begin
     function(pExitCode: Integer; const pOutput: string; const pFiles: TArray<string>): string
     begin
       { reload what changed on disk, whatever the exit code (1.69.1 ApplyReload rule) }
+      Applied:= True;
       Result:= KeptNote(ReloadAfterRun(Before, pFiles).Keep);
     end);
+  Result:= Applied;
 end;
 
 end.
