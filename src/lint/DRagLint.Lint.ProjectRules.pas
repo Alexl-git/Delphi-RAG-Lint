@@ -436,7 +436,7 @@ begin
   begin
     var T: string:= Line.TrimLeft;
     if T.StartsWith('//') or not Use.IsMatch(T) then Continue;
-    if TRegEx.IsMatch(T, '(?i)^(class\s+)?(function|procedure|constructor|destructor)\b') then Continue;
+    if TRegEx.IsMatch(T, '(?i)^(class\s+)?(function|procedure|constructor|destructor)\b') then Continue;  // dl:ok regex-created-in-loop@c1f6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     Exit(True);
   end;
 end;
@@ -6276,10 +6276,10 @@ begin
                 { v156 FP-INJ: DI-injected by RTTI -- not dead code, skip }
               else
               { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
-              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name))
+              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name))  // dl:ok boolean-expression-complexity@883a -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
                  and (not RequiredByInterface(Sym)) and (not KeepsForeignLayout(AStore, Path, Sym))
                  { a field that only keeps the layout of a record or a class }
-                 and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then
+                 and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then  // dl:ok regex-created-in-loop@318e -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
                 Add('unused-private-member', 'warning',
                   Format('Private member ''%s'' has no references in the index -- possible dead code', [Sym.Name]), Sym);
             end;

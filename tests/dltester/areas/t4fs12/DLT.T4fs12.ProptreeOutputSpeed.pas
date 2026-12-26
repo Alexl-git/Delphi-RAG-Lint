@@ -601,8 +601,10 @@ begin
     else
       FRec.Add(IdEd(I, 0), (Sep.ExitCode = 0) and not C4Rx(ErrTxt, 'loaded defaults'), 'exit=' + IntToStr(Sep.ExitCode) + ' stderr=' + ErrTxt.Trim);
     // The --apply case runs on per-run copies (s<i> / m<i>): the copy's directory name is the only byte allowed to differ.
-    var Mt: string:= AsciiOf(Mrg).Replace('\\m' + Ci + '\\', '\\RUN\\');  // dl:ok hardcoded-absolute-path@b961 -- REVIEWED 2026-12-09 DTEST4F: the JSON-escaped directory fragment the runner strips from the merged text, a string replace and no filesystem operation
-    var Ct: string:= AsciiOf(Sep.StdErr + Sep.StdOut).Replace('\\s' + Ci + '\\', '\\RUN\\');  // dl:ok hardcoded-absolute-path@96c8 -- REVIEWED 2026-12-09 DTEST4F: the JSON-escaped directory fragment the runner strips from the merged text, a string replace and no filesystem operation
+    // With the whole path in front: a parent folder may be named s1 or m4 as well.
+    var Copies: string:= FEx.Replace('\', '\\') + '\\';
+    var Mt: string:= AsciiOf(Mrg).Replace(Copies + 'm' + Ci + '\\', Copies + 'RUN\\');
+    var Ct: string:= AsciiOf(Sep.StdErr + Sep.StdOut).Replace(Copies + 's' + Ci + '\\', Copies + 'RUN\\');
     FRec.Add(IdEd(I, 1), NoElapsed(Mt) = NoElapsed(Ct), Format('merged=%d B, stderr+stdout=%d B', [Length(Mrg), Length(Sep.StdErr) + Length(Sep.StdOut)]));
     var J: TJSONValue:= SliceBy(AsciiOf(Mrg), EdOpen[I], EdClose[I]);
     try

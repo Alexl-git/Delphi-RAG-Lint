@@ -17119,7 +17119,7 @@
       ],
       "audience": "both",
       "requires": ["index"],
-      "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read or a rule failed (notices `unreadable-files` and `rule-skipped-error`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
+      "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read, a rule failed or a rule ran over its time budget (notices `unreadable-files`, `rule-skipped-error` and `rule-skipped-budget`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -18511,7 +18511,7 @@
       "summary": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "intro": "Read this when a lint run shows a rule-skipped-budget note, when you want to change or turn off the per-rule time budget, or when index warns that a unit is near the parse limit.",
       "help": {
-        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
+        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. Such a run is incomplete, not clean (2.8): its count line ends `-- incomplete: N rule(s) not finished in time on M file(s): <rules>`, `--json` has a row with `skipped_rules` and `incomplete` per file, and exit 0 becomes 2, also with `--rule`. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
         "when": "Read it when a lint run prints a rule-skipped-budget note, when you want to change or disable the budget, or when index warns about a unit near the parse limit.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --no-budget\n```\n\nruns every rule on every file however long it takes, the right mode for measuring. Without the flag a slow rule on a slow machine produces a note of the form `<rule> (<ms> ms) exceeded the per-rule time budget of 2000 ms on this file and was skipped for it; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings`. (A normal lint-all of DL's own 909 units printed no such note; the text is the format string in the code.)",
         "flags": "--no-budget (lint, lint-all) switches the budget off for the run; the limit itself is `rule_time_budget_ms` in the lint configuration; index: --max-file-kb sets the file-size ceiling that decides whether a unit is parsed."
@@ -18619,10 +18619,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "d2e0226b085c2c78d2f31b662a8c34eff7736462388fb1f061c22398f5fcd4d1"
+        "build": "2.7.0",
+        "surfaceHash": "6505d17f660eda7b8d3c9813f2d4a7fe01220845ee98fc8681706a70f7e0c290"
       }
     },
     {
@@ -19653,7 +19653,7 @@
       "summary": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
       "intro": "Read this when a --json array or SARIF result list held rows that are not findings, when a script counts findings, or when you need the run's own remarks (skipped rules, call-edge census, stale index) in one file.",
       "help": {
-        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings. Another id is `rule-skipped-error`: a rule raised an exception, so its findings for that unit are missing; it follows the same rules (named on stderr, a row in the `--json` array, exit 2 instead of 0).",
+        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings. Another id is `rule-skipped-error`: a rule raised an exception, so its findings for that unit are missing; it follows the same rules (named on stderr, a row in the `--json` array, exit 2 instead of 0), and so does `rule-skipped-budget`, a rule that ran over its time budget on a file (2.8).",
         "when": "Use it when a script or CI job counts findings and must not count notes, or when you want the run's remarks in one file. `drag-lint rules --json` marks each notice rule with `\"notice\": true`. `--notices-in-findings` brings back the old shape, with the notices mixed into the findings; it will be removed in a later release.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --json --notices-file notices.json --quiet\n```\n\nprints the findings as JSON and writes notices.json, a JSON array whose first row here is `{\"rule\": \"library-rules-not-run\", \"severity\": \"info\", ...}` with the full message.",
         "flags": "`--notices-file <path>` writes the notice rows. --notices-in-findings puts them back into the --json findings (will be removed in a later release). --json and --format sarif print findings only."
@@ -19703,8 +19703,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "82281e1c4e89a8e10b645163728ec65014c051e78080843b909336752bece6b0"
+        "build": "2.7.0",
+        "surfaceHash": "4dd43443ba05e5f2aa05039921cdb49b57bf42d5d345fa26645e7262c03ad330"
       }
     },
     {
