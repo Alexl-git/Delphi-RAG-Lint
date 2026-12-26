@@ -1289,6 +1289,8 @@ uses
   DLT.Area.V290docex29 in 'areas\v290docex29\DLT.Area.V290docex29.pas',
   DLT.V290docex29.Examples in 'areas\v290docex29\DLT.V290docex29.Examples.pas',
   DLT.V290docex29.WikiLinks in 'areas\v290docex29\DLT.V290docex29.WikiLinks.pas',
+  DLT.Area.V290int29 in 'areas\v290int29\DLT.Area.V290int29.pas',
+  DLT.V290int29.ProjectDefines in 'areas\v290int29\DLT.V290int29.ProjectDefines.pas',
   DLT.Area.V290W35 in 'areas\v290w35\DLT.Area.V290W35.pas',
   DLT.V290W35.SiteLinks in 'areas\v290w35\DLT.V290W35.SiteLinks.pas',
   DLT.V290W35.FeatureGenRules in 'areas\v290w35\DLT.V290W35.FeatureGenRules.pas',
