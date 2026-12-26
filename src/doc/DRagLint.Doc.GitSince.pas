@@ -1,6 +1,8 @@
 unit DRagLint.Doc.GitSince;
 
 { AutoDocument (ADF T5) -- the <since> doc-source's ISOLATED git helper.
+  2.9 HISTORY29: a file in an hg working copy is asked with hg annotate, the whole file at once (hg takes long to start) and kept for the
+  next declaration of the same file; the contract below holds for it too, but for the time limit.
 
   Derives a YYYY-MM-DD date for a declaration line from git, for the OPT-IN
   <since> tag. This is the milestone's ONE external dependency (git), so it
@@ -52,6 +54,8 @@ type
     /// unparseable output, timeout, or exception). NEVER a guessed or wrong
     /// date.</returns>
     /// <remarks>
+    /// In an hg working copy the date comes from hg annotate over the file on disk, with the same
+    /// contract; not thread-safe there.
     /// Degrades silently: absence over a wrong fact. Spawns a git
     /// subprocess -- the caller must gate this behind the --since opt-in so a
     /// batch run without --since never pays the per-decl process cost.
@@ -80,7 +84,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.DateUtils,
-  System.RegularExpressions, Winapi.Windows;
+  System.RegularExpressions, Winapi.Windows, DRagLint.Core.FileTime, DRagLint.Query.Vcs;
 
 const
   // Bounded timeout for the git spawn (ms). A well-behaved `git log -L` on one
@@ -216,6 +220,44 @@ begin
   if not TRegEx.IsMatch(Result, '^\d{4}-\d{2}-\d{2}$') then Result := '';
 end;
 
+type
+  { The days of the lines of the hg file that was asked last. }
+  THgDays = class
+  strict private
+    class var FFile: string;
+    class var FTime, FSize: Int64;
+    class var FDays: TArray<string>;
+  public
+    class function DayOf(const pCopy: TVcsWorkingCopy; const pFile: string; pLine: Integer): string; static;
+  end;
+
+const
+  HG_DAYS = 'annotate --text -r "wdir()" --template "{lines %% ''{node} {date|shortdate}\n''}" "path:%s"';
+  HG_NOT_COMMITTED = 'ffffffff';
+  HG_DAY_LINE = '^[0-9a-f]{40,} (\d{4}-\d{2}-\d{2})$';
+
+class function THgDays.DayOf(const pCopy: TVcsWorkingCopy; const pFile: string; pLine: Integer): string;
+begin
+  Result:= '';
+  var Time, Size: Int64;
+  if not TryGetFileMTimeAndSize(pFile, Time, Size) then
+    Exit;
+  if not SameText(FFile, pFile) or (FTime <> Time) or (FSize <> Size) then
+  begin
+    var Text, Refusal: string;
+    var Below:= ExtractRelativePath(IncludeTrailingPathDelimiter(pCopy.Root), pFile).Replace('\', '/');
+    FDays:= if ReadToolText(pCopy, '', Format(HG_DAYS, [Below]), 'the lines', Text, Refusal) then Text.Replace(#13, '').Split([#10]) else nil;
+    FFile:= pFile;
+    FTime:= Time;
+    FSize:= Size;
+  end;
+  if (pLine < 1) or (pLine > Length(FDays)) or FDays[pLine - 1].StartsWith(HG_NOT_COMMITTED) then
+    Exit;
+  var Match:= TRegEx.Match(FDays[pLine - 1], HG_DAY_LINE);
+  if Match.Success then
+    Result:= Match.Groups[1].Value;
+end;
+
 class function TGitSince.FirstCommitDate(const ARepoDir, AFile: string; ALine: Integer): string;
 var
   RepoDir : string ;
@@ -229,6 +271,11 @@ begin
   Result := '';
   try
     if (AFile = '') or (ALine <= 0) then Exit;
+
+    var WorkingCopy: TVcsWorkingCopy;
+    var Refusal: string;
+    if FindWorkingCopy(System.SysUtils.ExtractFileDir(System.SysUtils.ExpandFileName(AFile)), WorkingCopy, Refusal) and (WorkingCopy.Kind = vkHg) then
+      Exit(THgDays.DayOf(WorkingCopy, System.SysUtils.ExpandFileName(AFile), ALine));
 
     // Repo root for `git -C`. '' -> the file's own directory, so git discovers
     // the enclosing repo (if any); a non-repo dir simply makes git exit non-zero.

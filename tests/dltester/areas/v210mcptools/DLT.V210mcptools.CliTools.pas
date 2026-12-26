@@ -49,8 +49,12 @@ type
     [Test] procedure FindUnit_WrongArgument;
     /// <summary>find_unit refuses a value that would smuggle in --apply; the source file stays as it was.</summary>
     [Test] procedure FindUnit_QuoteCannotAddASwitch;
+    /// <summary>A name with quotes in pairs stays one value: the switches in it are text and no file is written.</summary>
+    [Test] procedure FindUnit_QuotedPairIsOneValue;
     /// <summary>search_text returns the rows of `query --text --json`, accents intact.</summary>
     [Test] procedure SearchText_SameAsCli;
+    /// <summary>A phrase with a word in double quotes is searched as it stands (2.9; it was refused).</summary>
+    [Test] procedure SearchText_QuotedWord;
     /// <summary>search_text with limit 1 returns one row and says that more exist.</summary>
     [Test] procedure SearchText_Bounded;
     /// <summary>search_text refuses a source it does not know.</summary>
@@ -122,6 +126,8 @@ const
   R_CALLEES_BAD = 17;
   R_STATUS = 18;
   R_STATUS_BAD = 19;
+  R_TEXT_QUOTED = 20;
+  R_UNIT_PAIR = 21;
   W_STATUS_OLD = 1;
   W_REINDEX = 2;
   W_STATUS_NEW = 3;
@@ -133,7 +139,7 @@ const
   DPR = 'program mtapp;'#13#10'uses'#13#10'  uMtLib in ''uMtLib.pas'','#13#10'  uMtUse in ''uMtUse.pas'','#13#10 +
     '  uMtNew in ''uMtNew.pas'';'#13#10'begin'#13#10'  RunUse;'#13#10'end.'#13#10;
   LIB = 'unit uMtLib;'#13#10'interface'#13#10'type'#13#10'  TMtThing = class'#13#10'    procedure Go(pCount: Integer);'#13#10 +
-    '  end;'#13#10'procedure MtOne;'#13#10'procedure MtTwo;'#13#10'implementation'#13#10 +
+    '  end;'#13#10'procedure MtOne;'#13#10'procedure MtTwo;'#13#10'const'#13#10'  MT_HINT = ''Press "Save all" before you leave'';'#13#10'implementation'#13#10 +
     'procedure TMtThing.Go(pCount: Integer);'#13#10'var'#13#10'  Local: Integer;'#13#10'begin'#13#10'  Local:= pCount;'#13#10'end;'#13#10 +
     'procedure MtOne;'#13#10'begin'#13#10'  raise Exception.Create(''Cannot open the ledger'');'#13#10'end;'#13#10 +
     'procedure MtTwo;'#13#10'begin'#13#10'  raise Exception.Create(''Cannot open the ledger again'');'#13#10'end;'#13#10'end.'#13#10;
@@ -280,6 +286,8 @@ begin
     Call(R_UNIT_USED, 'find_unit', '{"name":"MtOne","in":' + J(TPath.Combine(FDir, 'uMtUse.pas')) + '}'),
     Call(R_UNIT_BAD, 'find_unit', '{"name":"TMtThing"}'),
     Call(R_UNIT_QUOTE, 'find_unit', '{"in":' + NewPas + ',"name":' + J('TMtThing" --apply --no-compile-gate "') + '}'),
+    Call(R_UNIT_PAIR, 'find_unit', '{"in":' + NewPas + ',"name":' + J('TMtThing "x" --apply --no-compile-gate "y"') + '}'),
+    Call(R_TEXT_QUOTED, 'search_text', '{"text":' + J('Press "Save all" before') + '}'),
     Call(R_TEXT, 'search_text', '{"text":"open the ledger"}'),
     Call(R_TEXT_CAP, 'search_text', '{"text":"open the ledger","limit":1}'),
     Call(R_TEXT_BAD, 'search_text', '{"text":"ledger","source":"doc"}'),
@@ -359,6 +367,18 @@ procedure TDLV210McpToolsTest.FindUnit_QuoteCannotAddASwitch;
 begin
   Refused(R_UNIT_QUOTE, 'double quote');
   Assert.IsFalse(TFile.ReadAllText(TPath.Combine(FDir, 'uMtNew.pas')).Contains('uMtLib'), 'the source file was not edited');
+end;
+
+procedure TDLV210McpToolsTest.FindUnit_QuotedPairIsOneValue;
+begin
+  Assert.IsNull(FRead.ErrorOf(R_UNIT_PAIR), 'the value is accepted');
+  Assert.IsFalse(Text(FRead, R_UNIT_PAIR, 0).Contains('uMtLib'), 'nothing has this name: ' + Text(FRead, R_UNIT_PAIR, 0));
+  Assert.IsFalse(TFile.ReadAllText(TPath.Combine(FDir, 'uMtNew.pas')).Contains('uMtLib'), 'the source file was not edited');
+end;
+
+procedure TDLV210McpToolsTest.SearchText_QuotedWord;
+begin
+  SameAsCli(R_TEXT_QUOTED, ['query', '--text', 'Press "Save all" before'], 'before you leave');
 end;
 
 procedure TDLV210McpToolsTest.SearchText_SameAsCli;

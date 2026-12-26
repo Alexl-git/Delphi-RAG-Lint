@@ -19,7 +19,7 @@ function RunLspStatsVerb(const pArgs: TArgs): Integer;
 implementation
 
 uses
-    System.SysUtils
+    DRagLint.Core.CmdArgs, System.SysUtils
   , System.IOUtils
   , FireDAC.Comp.Client
   , DRagLint.Storage.FileMembership

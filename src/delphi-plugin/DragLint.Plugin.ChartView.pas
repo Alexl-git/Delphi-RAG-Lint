@@ -30,6 +30,9 @@ type
   /// <param name="pTarget">The new target.</param>
   TChartAskProc = reference to procedure(const pQuestion, pTarget: string);
 
+  /// <summary>Answers a click in a page about code maps.</summary>
+  /// <param name="pEvent">The click; its Kind is cekCodeMap.</param>
+  TChartMapProc = reference to procedure(const pEvent: TChartEvent);
   /// <summary>Receives the places ticked in a font-replace page.</summary>
   /// <param name="pPlan">The plan the page shows.</param>
   /// <param name="pIds">The ids of the places, at least one.</param>
@@ -54,7 +57,9 @@ type
     FOnBrowse: TChartTextProc;
     FOnOpenSource: TChartSourceProc;
     FOnRecentre: TChartAskProc;
+    FOnCodeMap: TChartMapProc;
     FOnReplaceFonts: TChartReplaceProc;
+    FOnChooseFont: TChartTextProc;
     FOnLog: TChartTextProc;
     FOnPageChange: TNotifyEvent;
     procedure AddOffer(const pName, pCaption: string; pLeft: Integer; pClick: TNotifyEvent);
@@ -110,9 +115,15 @@ type
     /// ctmCurrent.</summary>
     /// <remarks>Both values come from another process: check them before use.</remarks>
     property OnRecentre: TChartAskProc read FOnRecentre write FOnRecentre;
+    /// <summary>A click in a page about code maps. Not set = the click does nothing.</summary>
+    /// <remarks>The values come from another process: CodeMapCommand checks them against the command that drew the page.</remarks>
+    property OnCodeMap: TChartMapProc read FOnCodeMap write FOnCodeMap;
     /// <summary>"Replace selected" in a font-replace page. Not set = the click does nothing.</summary>
     /// <remarks>The values come from another process: check them, and ask the user, before anything is written.</remarks>
     property OnReplaceFonts: TChartReplaceProc read FOnReplaceFonts write FOnReplaceFonts;
+    /// <summary>"Replace this font..." in a font-report page: the font. Not set = the click does nothing.</summary>
+    /// <remarks>The value comes from another process.</remarks>
+    property OnChooseFont: TChartTextProc read FOnChooseFont write FOnChooseFont;
     /// <summary>One line for a log.</summary>
     property OnLog: TChartTextProc read FOnLog write FOnLog;
     /// <summary>ShownPage changed.</summary>
@@ -416,8 +427,12 @@ begin
         Log(Format('recentre %s on %s', [pEvent.Question, pEvent.Target]));
         if Assigned(FOnRecentre) then FOnRecentre(pEvent.Question, pEvent.Target);
       end;
+    cekCodeMap:
+      if Assigned(FOnCodeMap) then FOnCodeMap(pEvent);
     cekReplaceFonts:
       if Assigned(FOnReplaceFonts) then FOnReplaceFonts(pEvent.Plan, pEvent.Ids);
+    cekChooseFont:
+      if Assigned(FOnChooseFont) then FOnChooseFont(pEvent.Font);
     cekTab:
       if FTabs.Activate(pEvent.Id, B) then NavigateTo(B);
     cekCloseTab:

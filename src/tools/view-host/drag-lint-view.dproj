@@ -67,6 +67,7 @@
         <DCCReference Include="DRagLint.ViewHost.Main.pas"/>
         <DCCReference Include="..\..\common\DRagLint.UI.CmdHelp.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.Model.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.DirWalk.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

@@ -12,14 +12,15 @@ unit DRagLint.MCP.CliTools;
   the argument check and the command line are all derived from it.
 
   No tool here can write a source file: --apply is never passed (a refactoring tool passes --preview-json), and a value holding a double quote
-  is refused, because the RTL's ParamStr ends a quoted argument at the next quote whatever precedes
-  it, so such a value could smuggle in a switch. Only reindex writes, and only an index. }
+  goes out only when the engine's own reader (DRagLint.Core.CmdArgs) gives exactly this value back: any other one is refused,
+  because it could end the argument early and smuggle in a switch. Only reindex writes, and only an index. }
 
 interface
 
 uses
   System.SysUtils // dl:unit System.SysUtils accepted -- MSecsPerSec is the time-unit const that travels with the TDateTime / TStopwatch arithmetic this unit does
   , System.JSON
+  , DRagLint.Core.Model
   ;
 
 type
@@ -69,7 +70,8 @@ function CliToolSchema(const pTool: string): string;
 /// was refused.</exception>
 /// <remarks>
 /// Read tools never write an index. An array answer holds at most `limit` rows (default 100,
-/// at most 500) and stops at about 100,000 characters; Note says how many rows were left out.
+/// at most 500) and stops at about 100,000 characters; an object answer loses the end of its longest lists until it is
+/// that short. Note says what was left out.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.MCP.CliTools.ArgsError, DRagLint.MCP.CliTools.Bounded, DRagLint.MCP.CliTools.LimitOf, DRagLint.MCP.CliTools.RunPreview, DRagLint.MCP.CliTools.RunReindex, DRagLint.MCP.CliTools.RunVerb, DRagLint.MCP.CliTools.SpecOf, DRagLint.MCP.CliTools.VerbLine, System.SysUtils.Format/2, System.SysUtils.Trim</para>
@@ -83,10 +85,23 @@ function CliToolSchema(const pTool: string): string;
 /// </remarks>
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
 
+/// <summary>The tool lint: what `lint PATH --json` of the command line reports, with the same settings, review markers (dl:ok) and
+/// rules switched off by default.</summary>
+/// <param name="pPath">An existing file or folder.</param>
+/// <param name="pDb">The served index that holds the file or files of the folder; '' = the verb looks for one itself.</param>
+/// <param name="pLibraryDb">The served library index; '' = the verb takes the one of the manifest.</param>
+/// <param name="pNote">What the verb said beside its answer, or ''.</param>
+/// <returns>The findings, then the notices about rules that did not answer and files that could not be read.</returns>
+/// <exception cref="ECliToolError">The verb could not be started, timed out or gave no answer.</exception>
+/// <remarks>Never writes an index: a stale one is only reported.</remarks>
+function RunLintTool(const pPath, pDb, pLibraryDb: string; out pNote: string): TArray<TLintFinding>;
+
 implementation
 
 uses
+  DRagLint.Core.CmdArgs, { how the engine reads its command line }
   DRagLint.CLI.RenewHint,
+  DRagLint.MCP.AnswerCut,
   DRagLint.CLI.Unreadable,
   System.Classes
   , System.IOUtils
@@ -155,6 +170,8 @@ const
   T_FLOW         = 'flow'          ; { 2.7 FLOW28 }
   T_REPAIR_ORDER = 'repair_order'  ; { 2.8 RISK28 }
   T_BORDER_LINKS = 'border_links'  ;
+  T_FIND_DEADCODE = 'find_deadcode' ; { 2.9 W3-6 }
+  T_METRICS       = 'metrics'       ; { 2.9 W3-6 }
 
   { A TArgSpec.Switch: the value is the verb's positional argument, placed right after the verb. }
   POSITIONAL = '<>';
@@ -167,7 +184,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..29] of TToolSpec = (
+  TOOLS: array[0..31] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -290,10 +307,24 @@ const
      Help: 'USE FOR "which program handles the command this one sends", and for commands nobody handles or nobody sends. No call leads over a '
        + 'process border: the link is the constant both programs share. READ-ONLY, asks the indexes of a group of projects. Each constant has '
        + 'a state (linked, no-handler, no-sender, same-side), its senders and its handlers with file and line; an index that cannot answer is '
-       + 'named. A link does not prove that a message arrives. Returns the JSON of drag-lint query border-links --json.')
+       + 'named. A link does not prove that a message arrives. Returns the JSON of drag-lint query border-links --json.'),
+    (Name: T_FIND_DEADCODE; Verb: 'find-deadcode';
+     Help: 'USE FOR "which routines, methods and fields does nothing in this index use". READ-ONLY. Candidates, not a verdict: a use by RTTI, ' +
+       'by another project or by code outside the index is not seen. Each has kind, name, file, line; count is the number found, also when ' +
+       'the list was shortened. Returns the JSON of drag-lint find-deadcode --json.'),
+    (Name: T_METRICS; Verb: 'metrics';
+     Help: 'USE FOR "how large and how complex is this project, folder, unit, class or routine". READ-ONLY. A total, then folders, units, ' +
+       'classes and routines with cyclomatic complexity, body lines, comment lines, parameters, fan-in and fan-out. On a large project pass ' +
+       'level and in: an answer over the size limit loses the end of its longest lists. For "where do I start with many findings" use ' +
+       'repair_order. Returns the JSON of drag-lint metrics --json (schema metrics/1).')
   );
 
-  ARGS: array[0..100] of TArgSpec = (
+  ARGS: array[0..105] of TArgSpec = (
+    (Tool: T_FIND_DEADCODE; Name: 'kind'; Switch: '--kind'; Kind: akText; Help: 'Only this kind of symbol, e.g. method, function, field (optional)'),
+    (Tool: T_FIND_DEADCODE; Name: 'include_private'; Switch: '--include-private'; Kind: akFlag; Help: 'Private members too (optional)'),
+    (Tool: T_METRICS; Name: 'level'; Switch: '--level'; Kind: akText; Help: 'Comma list of routine, class, unit, folder, or all (optional, default all)'),
+    (Tool: T_METRICS; Name: 'in'; Switch: '--in'; Kind: akText; Help: 'Only the files under this path (optional)'),
+    (Tool: T_METRICS; Name: 'halstead'; Switch: '--halstead'; Kind: akFlag; Help: 'Add Halstead volume and the maintainability index per routine (optional)'),
     (Tool: T_BORDER_LINKS; Name: 'group'; Switch: '--group'; Kind: akText; Required: True; Help: 'A group of the manifest, a .groupproj file, or all'),
     (Tool: T_BORDER_LINKS; Name: A_QNAME; Switch: '--qname'; Kind: akText; Help: 'A protocol of the manifest, an enum (Unit.TType), one constant (Unit.CONSTANT, Unit.TType.Value) or constants (Unit.PREFIX*); optional, default all declared protocols'),
     (Tool: T_BORDER_LINKS; Name: A_NAME; Switch: '--name'; Kind: akText; Help: 'Only this constant (optional)'),
@@ -324,7 +355,7 @@ const
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
 
-    (Tool: T_SEARCH_TEXT; Name: 'text'; Switch: '--text'; Kind: akText; Required: True; Help: 'The phrase to find; leave double quotes out'),
+    (Tool: T_SEARCH_TEXT; Name: 'text'; Switch: '--text'; Kind: akText; Required: True; Help: 'The phrase to find; a double quote only in a pair around words'),
     (Tool: T_SEARCH_TEXT; Name: 'any_order'; Switch: '--any-order'; Kind: akFlag; Help: 'All the words, in any order (optional)'),
     (Tool: T_SEARCH_TEXT; Name: 'substring'; Switch: '--substring'; Kind: akFlag; Help: 'Match inside words, at least 3 characters (optional)'),
     (Tool: T_SEARCH_TEXT; Name: 'source'; Switch: '--source'; Kind: akText; Choices: 'pas,dfm,sql,md'; Help: 'Only this kind of source (optional)'),
@@ -415,6 +446,7 @@ const
   LIMIT_HELP     = 'Most rows returned, 1..500 (optional, default 100); the rows left out are counted in a note';
 
   QUOTE = '"';
+  BACKSLASH = '\';
   EMPTY_ARRAY     = '[]';
   EXIT_EMPTY      = 1; { the verb found nothing }
   EXIT_USAGE      = 2; { the verb refused its arguments or a database }
@@ -510,6 +542,35 @@ begin
   end;
 end;
 
+{ The argument in double quotes. A value without a quote is not escaped: the engine reads such an argument as ParamStr does,
+  which keeps every backslash. A value with quotes is escaped for CommandLineToArgvW; ValueError lets only those through that
+  SplitCommandLine gives back unchanged. }
+function Quoted(const pValue: string): string;
+var
+  Slashes: Integer;
+begin
+  if not pValue.Contains(QUOTE) then Exit(QUOTE + pValue + QUOTE);
+  Result := QUOTE;
+  Slashes:= 0;
+  for var C: Char in pValue do
+  begin
+    if C = QUOTE then Result:= Result + StringOfChar(BACKSLASH, Slashes + 1);
+    Slashes:= if C = BACKSLASH then Slashes + 1 else 0;
+    Result := Result + C;  { one argument of a command line }
+  end;
+  Result:= Result + StringOfChar(BACKSLASH, Slashes) + QUOTE;
+end;
+
+{ True when the engine reads the quoted value back as one argument with this text, and the switch behind it as the next one. }
+function SurvivesTheLine(const pValue: string): Boolean;
+const
+  NEXT_SWITCH = '--next';
+var
+  Escaped: Boolean;
+begin
+  var Args: TArray<string>:= SplitCommandLine('exe ' + Quoted(pValue) + ' ' + NEXT_SWITCH, Escaped);
+  Result:= (High(Args) = 2) and (Args[1] = pValue) and (Args[2] = NEXT_SWITCH);
+end;
 { Why one given value does not fit its argument; '' when it does. }
 function ValueError(const pArg: TArgSpec; pValue: TJSONValue): string;
 var
@@ -521,7 +582,8 @@ begin
       { TJSONNumber descends from TJSONString }
       if (pValue is not TJSONString) or (pValue is TJSONNumber) then Result:= pArg.Name + ' must be a string'
       else if Trim(pValue.Value) = '' then Result:= pArg.Name + ' must not be empty'
-      else if pValue.Value.Contains(QUOTE) then Result:= pArg.Name + ' must not contain a double quote'
+      else if pValue.Value.Contains(QUOTE) and not SurvivesTheLine(pValue.Value) then
+        Result:= pArg.Name + ' has a double quote a command line cannot carry: only a pair around words, "like this", is possible'
       { a positional value is read as a switch when it starts like one, quoted or not }
       else if (pArg.Switch = POSITIONAL) and pValue.Value.StartsWith('-') then Result:= pArg.Name + ' must not start with -'
       else if (pArg.Choices <> '') and not MatchStr(pValue.Value, pArg.Choices.Split([','])) then
@@ -571,13 +633,6 @@ begin
     Result:= 'line requires in';
 end;
 
-{ The argument in double quotes. Not the CommandLineToArgvW escaping: the engine reads ParamStr,
-  which ends at the next quote and keeps backslashes; ValueError has refused quotes. }
-function Quoted(const pValue: string): string;
-begin
-  Result:= QUOTE + pValue + QUOTE;
-end;
-
 { The --db / --library-db part of the command line. }
 function DbSwitches(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): string;
 var
@@ -593,7 +648,8 @@ begin
         if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
   if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS,
-    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW, T_REPAIR_ORDER]) then Dbs:= Copy(Dbs, 0, 1);
+    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW, T_REPAIR_ORDER,
+    T_FIND_DEADCODE, T_METRICS]) then Dbs:= Copy(Dbs, 0, 1);
   if MatchStr(pTool, [T_EXTRACT_METHOD, T_BORDER_LINKS]) then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do
@@ -765,6 +821,36 @@ begin
   end;
 end;
 
+function RunLintTool(const pPath, pDb, pLibraryDb: string; out pNote: string): TArray<TLintFinding>;
+begin
+  if pPath.Contains(QUOTE) then raise ECliToolError.Create('a path holds no double quote: ' + pPath);
+  var Line: string:= 'lint ' + Quoted(pPath) + ' --json --notices-in-findings --no-reindex';
+  if pDb <> '' then Line:= Line + ' --db ' + Quoted(pDb);
+  if pLibraryDb <> '' then Line:= Line + ' --library-db ' + Quoted(pLibraryDb);
+  var Run: TProcessResult:= RunVerb(Line, LINT_TIMEOUT_MS);
+  pNote:= Copy(Trim(Run.StdErr), 1, NOTE_MAX_CHARS);
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Run.StdOut);
+  try
+    if Doc is not TJSONArray then raise ECliToolError.Create('lint gave no answer: ' + Trim(Run.StdErr + sLineBreak + Run.StdOut));
+    SetLength(Result, TJSONArray(Doc).Count);
+    for var I: Integer:= 0 to High(Result) do
+    begin
+      var Row: TJSONValue:= TJSONArray(Doc)[I];
+      Result[I]:= Default(TLintFinding);
+      Result[I].RuleId   := Row.GetValue<string>('rule', '');
+      Result[I].Severity := Row.GetValue<string>('severity', '');
+      Result[I].FilePath := Row.GetValue<string>('file_path', '');
+      Result[I].StartLine:= Row.GetValue<Integer>('start_line', 0);
+      Result[I].StartCol := Row.GetValue<Integer>('start_col', 0);
+      Result[I].EndLine  := Row.GetValue<Integer>('end_line', 0);
+      Result[I].EndCol   := Row.GetValue<Integer>('end_col', 0);
+      Result[I].Message  := Row.GetValue<string>('message', '');
+    end;
+  finally
+    Doc.Free;
+  end;
+end;
+
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
 var
   LeftOut: Integer;
@@ -788,6 +874,9 @@ begin
   { Nothing found: the verb says so on stderr and may print no document. }
   if (Run.ExitCode = EXIT_EMPTY) and (Result.Text = '') then Result.Text:= EMPTY_ARRAY;
   Result.Text:= Bounded(Result.Text, LimitOf(pArgs), LeftOut);
+  var Cut: string;
+  Result.Text:= CutDocument(Result.Text, ANSWER_MAX_CHARS, Cut);
+  if Cut <> '' then Said:= Trim('answer shortened; entries kept: ' + Cut + '; narrow the question for the rest' + sLineBreak + Said);
   if LeftOut > 0 then
     Said:= Trim(Format('%d more row(s) left out; narrow the question or raise limit (at most %d)', [LeftOut, LIMIT_MAX]) + sLineBreak + Said);
   Result.Note:= Copy(Said, 1, NOTE_MAX_CHARS);

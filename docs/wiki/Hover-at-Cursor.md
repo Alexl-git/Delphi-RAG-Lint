@@ -23,6 +23,12 @@ drag-lint hover --qname <Foo.Bar> [--db <file.sqlite>] [--format plain|md|json]
 `--qname` is the fully qualified symbol; `--format` selects plain text,
 markdown, or JSON. Hover never writes the index.
 
+## Who changed it last
+
+A routine with a body has the line `Last changed: 2026-06-30 by Ada North; 3 changes by 2 people in its lines` (the name is invented) when
+its history was read before with [routine-history](routine-history), `site --history` or the repair order. The card reads the file beside
+the index and never starts git or hg. When the unit changed after that, the line is left out until the history is read again.
+
 ## What the card says about types
 
 A property, field, var, const, parameter or local variable shows its declared

@@ -5,9 +5,11 @@ you need the `uses` graph outside the IDE -- in a spreadsheet or another tool.
 
 ## Running it from the CLI
 ```
-drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>]
+drag-lint uses-report [--output <out.csv>] [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] [--json]
 ```
-`--output` is where the CSV is written; `--depth` bounds how far the report
+`--output` is where the CSV is written. With `--json` and no `--output` (2.9) no file is written: the document
+`drag-lint/uses-report/1` on stdout holds the rows as `rows[]` with `source_unit`, `used_unit`, `depth`,
+`first_section`, `via_chain` and `external`. One of the two is required. `--depth` bounds how far the report
 follows dependencies; `--include-external` adds units outside the project;
 `--all-sources` and `--name <pattern>` broaden or filter the scope.
 

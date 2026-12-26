@@ -354,7 +354,8 @@ begin
   Q.CounterpartDb:= Other;
   Q.ServerDbPath:= Server;
   Q.SqlDbPath:= Sql;
-  Q.OutRoot:= if pOptions.OutRoot <> '' then pOptions.OutRoot else FOutRoot;
+  { 2.9 W3-6: a relative folder is one of the current folder; TPath.Combine and the creation of the bundle need the full path }
+  Q.OutRoot:= TPath.GetFullPath(if pOptions.OutRoot <> '' then pOptions.OutRoot else FOutRoot);
   Q.ChartsRoot:= ChartsRoot;
   Q.ScriptDir:= ScriptDir;  { installed copy: <app>\bin, where graphviz\bin sits beside the engine }
   Q.Cap:= NumArg(pCommand, 'Cap', DEFAULT_CAP);

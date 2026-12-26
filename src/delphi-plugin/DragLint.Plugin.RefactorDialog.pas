@@ -97,6 +97,9 @@ type
     procedure ShowPreview(pExitCode: Integer; const pOutput: string);
     procedure Run(const pCmdLine: string; pStallMs: Integer; const pDone: TRefactorRunnerDone);
     function GetBannerText: string;
+  protected
+    /// <summary>Starts the first preview of a dialog with PreviewOnShow.</summary>
+    procedure DoShow; override;
   public
     /// <summary>Builds the dialog for one refactoring.</summary>
     /// <param name="AOwner">The owner (nil for a dialog the caller frees).</param>
@@ -174,6 +177,8 @@ implementation
 
 uses
   System.Math,
+  System.UITypes,
+  Vcl.Dialogs,
   Vcl.Graphics,
   DragLint.Plugin.ThemeHook,
   DragLint.Plugin.RefactorRun;  // dl:ok uses-global-census@b06d -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
@@ -840,6 +845,14 @@ begin
     end);
 end;
 
+procedure TRefactorDialog.DoShow;
+begin
+  inherited DoShow;
+  if not FSpec.PreviewOnShow then Exit;
+  FSpec.PreviewOnShow:= False;  { once: a dialog can be shown again after a change of its window }
+  PreviewClick(FBtnPreview);
+end;
+
 procedure TRefactorDialog.PreviewClick(Sender: TObject);
 begin
   if FBusy then Exit;
@@ -901,6 +914,16 @@ procedure TRefactorDialog.ApplyClick(Sender: TObject);
 begin
   if FBusy or not CanApplyPreview(FPreview, FPreviewedValues, FieldValues) then Exit;
   var Files: TArray<string>:= FPreview.Paths;
+  if Assigned(FSpec.ApplyRefusal) then
+  begin
+    var Refusal: string:= FSpec.ApplyRefusal(Files);
+    if Refusal <> '' then
+    begin
+      FBanner.Caption:= Refusal;
+      FHunkMemo.Lines.Text:= Refusal; { a long list of names has room there }
+      Exit;
+    end;
+  end;
   if Assigned(FIsModified) then
   begin
     var Unsaved: string:= UnsavedTargetRefusal(FSpec.What, Files, FIsModified);
@@ -909,6 +932,11 @@ begin
       FBanner.Caption:= Unsaved;
       Exit;
     end;
+  end;
+  if (FSpec.ApplyQuestion <> '') and (IdeMessageDlg(FSpec.ApplyQuestion, mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes) then
+  begin
+    FBanner.Caption:= 'Not applied. Nothing was written.';
+    Exit;
   end;
   if Assigned(FOnBeforeApply) then FOnBeforeApply(Files);
   var Cmd: string:= FPreview.ApplyCmd;

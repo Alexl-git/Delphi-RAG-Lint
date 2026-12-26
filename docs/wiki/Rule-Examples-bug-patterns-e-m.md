@@ -1072,6 +1072,82 @@ begin
 end;
 ```
 
+## exception-escapes-native-callback
+
+An exception leaves a stdcall or cdecl routine that Windows or another library calls; lint-all only
+
+Windows calls CountOne. A Delphi exception that leaves it runs through code of Windows that knows nothing about it: the loop inside EnumWindows is torn, and on Win64 the program can end without a message. Return a value that stops the loop instead.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit WindowCount;
+
+interface
+
+function CountWindows(ALimit: Integer): Integer;
+
+implementation
+
+uses
+  Winapi.Windows, System.SysUtils;
+
+var
+  Found: Integer;
+
+function CountOne(AWindow: HWND; ALimit: LPARAM): BOOL; stdcall;
+begin
+  Inc(Found);
+  if Found > ALimit then
+    raise ERangeError.Create('Too many windows');
+  Result := True;
+end;
+
+function CountWindows(ALimit: Integer): Integer;
+begin
+  Found := 0;
+  EnumWindows(@CountOne, ALimit);
+  Result := Found;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit WindowCount;
+
+interface
+
+function CountWindows(ALimit: Integer): Integer;
+
+implementation
+
+uses
+  Winapi.Windows, System.SysUtils;
+
+var
+  Found: Integer;
+
+function CountOne(AWindow: HWND; ALimit: LPARAM): BOOL; stdcall;
+begin
+  Inc(Found);
+  Result := Found <= ALimit;
+end;
+
+function CountWindows(ALimit: Integer): Integer;
+begin
+  Found := 0;
+  EnumWindows(@CountOne, ALimit);
+  Result := Found;
+end;
+
+end.
+```
+
 ## exception-escapes-thread
 
 Thread body has no top-level try..except -- an unhandled exception silently ends the thread
@@ -5112,7 +5188,7 @@ end;
 
 ## member-hides-ancestor-member
 
-Field, method or property hides a member of the same name of an ancestor or of the class a helper extends
+Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends
 
 The class now has two fields of the same name. Base class code writes one of them and new code reads the other.
 
@@ -5417,6 +5493,32 @@ destructor TNameList.Destroy;
 begin
   FIndex.Free;
   inherited;
+end;
+```
+
+## mixed-and-or-without-brackets
+
+and and or in one condition without brackets around the and: A or B and C means A or (B and C)
+
+In Pascal, and binds tighter than or. The first version lets everybody in who is an administrator, also with a locked account, and nobody sees it in the review.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function MayOpen(AIsOwner, AIsAdmin, AIsLocked: Boolean): Boolean;
+begin
+  Result := AIsAdmin or AIsOwner and not AIsLocked;
+end;
+```
+
+**Right**
+
+```pascal
+function MayOpen(AIsOwner, AIsAdmin, AIsLocked: Boolean): Boolean;
+begin
+  Result := (AIsAdmin or AIsOwner) and not AIsLocked;
 end;
 ```
 

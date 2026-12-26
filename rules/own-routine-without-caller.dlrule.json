@@ -1,0 +1,20 @@
+{
+  "id": "own-routine-without-caller",
+  "title": "A routine in the interface section has no caller in this project",
+  "description": "Sample. It looks only at units in a folder named Services; change the folder in the query. A caller in another project is not seen.",
+  "severity": "hint",
+  "category": "dead-code",
+  "enabled": false,
+  "message": "nothing in this project uses {symbol}",
+  "needs": { "tables": ["symbols", "refs", "call_edges", "files"] },
+  "sql": [
+    "SELECT f.path AS file, s.start_line AS line, s.start_col AS col, s.name AS symbol",
+    "FROM symbols s",
+    "JOIN files f ON f.id = s.file_id",
+    "WHERE s.kind IN ('procedure', 'function') AND s.section = 'interface'",
+    "  AND lower(f.path) LIKE '%\\services\\%'",
+    "  AND NOT EXISTS (SELECT 1 FROM refs r WHERE r.symbol_id = s.id)",
+    "  AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.target_symbol_id = s.id)",
+    "ORDER BY f.path, s.start_line"
+  ]
+}

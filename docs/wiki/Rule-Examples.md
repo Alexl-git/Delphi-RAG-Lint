@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -49,6 +49,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`criticalsection-not-released`](Rule-Examples-bug-patterns-a-d#criticalsection-not-released) - Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally
 * [`dangling-else`](Rule-Examples-bug-patterns-a-d#dangling-else) - An else indented like an outer if belongs to the inner one
 * [`dataset-edit-without-post`](Rule-Examples-bug-patterns-a-d#dataset-edit-without-post) - Dataset Edit/Append/Insert whose record is changed but never posted or cancelled
+* [`dataset-loop-without-disablecontrols`](Rule-Examples-bug-patterns-a-d#dataset-loop-without-disablecontrols) - A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
 * [`debug-display-placeholder`](Rule-Examples-bug-patterns-a-d#debug-display-placeholder) - DebuggerDisplay attribute placeholder names no member of the decorated type
 * [`delimited-text-without-strict`](Rule-Examples-bug-patterns-a-d#delimited-text-without-strict) - DelimitedText is parsed after Delimiter was set, but StrictDelimiter is never set in this routine: without it the list also splits at every blank and honours the quote character. Set StrictDelimiter := True next to the Delimiter assignment.
 * [`destroy-called-directly`](Rule-Examples-bug-patterns-a-d#destroy-called-directly) - Destroy called instead of Free
@@ -104,6 +105,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`exception-as-loop-control`](Rule-Examples-bug-patterns-e-m#exception-as-loop-control) - Inside a loop an exception is raised and caught again only to skip a value
 * [`exception-constructed-but-not-raised`](Rule-Examples-bug-patterns-e-m#exception-constructed-but-not-raised) - Exception E...Create(...) constructed as a statement but never raised
 * [`exception-empty-message`](Rule-Examples-bug-patterns-e-m#exception-empty-message) - Exception raised with an empty message
+* [`exception-escapes-native-callback`](Rule-Examples-bug-patterns-e-m#exception-escapes-native-callback) - An exception leaves a stdcall or cdecl routine that Windows or another library calls; lint-all only
 * [`exception-escapes-thread`](Rule-Examples-bug-patterns-e-m#exception-escapes-thread) - Thread body has no top-level try..except -- an unhandled exception silently ends the thread
 * [`exception-freed`](Rule-Examples-bug-patterns-e-m#exception-freed) - Exception object freed by hand in its handler
 * [`exhaustive-enum-case`](Rule-Examples-bug-patterns-e-m#exhaustive-enum-case) - case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)
@@ -177,7 +179,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`manual-rounding`](Rule-Examples-bug-patterns-e-m#manual-rounding) - Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.
 * [`math-argument-out-of-domain`](Rule-Examples-bug-patterns-e-m#math-argument-out-of-domain) - Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it
 * [`math-single-overload`](Rule-Examples-bug-patterns-e-m#math-single-overload) - Power on all-Single variable arguments binds the Single overload; the result feeds a Double / Extended variable
-* [`member-hides-ancestor-member`](Rule-Examples-bug-patterns-e-m#member-hides-ancestor-member) - Field, method or property hides a member of the same name of an ancestor or of the class a helper extends
+* [`member-hides-ancestor-member`](Rule-Examples-bug-patterns-e-m#member-hides-ancestor-member) - Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends
 * [`memory-op-count-exceeds-buffer`](Rule-Examples-bug-patterns-e-m#memory-op-count-exceeds-buffer) - Move / CopyMemory / MoveMemory / FillChar with a byte count (a literal or SizeOf of a larger variable) larger than the destination buffer. Only variables of known size are judged: scalars and arrays with literal bounds
 * [`message-handler-without-inherited`](Rule-Examples-bug-patterns-e-m#message-handler-without-inherited) - Message handler without inherited or default handler
 * [`min-max-constant-result`](Rule-Examples-bug-patterns-e-m#min-max-constant-result) - Nested Min / Max with swapped bounds: the result is always the outer bound
@@ -185,6 +187,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`missing-inherited-call`](Rule-Examples-bug-patterns-e-m#missing-inherited-call) - Component hook override without inherited
 * [`missing-inherited-ctor`](Rule-Examples-bug-patterns-e-m#missing-inherited-ctor) - Constructor without an inherited call
 * [`missing-inherited-dtor`](Rule-Examples-bug-patterns-e-m#missing-inherited-dtor) - Destructor without an inherited call
+* [`mixed-and-or-without-brackets`](Rule-Examples-bug-patterns-e-m#mixed-and-or-without-brackets) - and and or in one condition without brackets around the and: A or B and C means A or (B and C)
 * [`money-as-float`](Rule-Examples-bug-patterns-e-m#money-as-float) - Money amount held as floating point
 * [`multiple-loop-jumps`](Rule-Examples-bug-patterns-e-m#multiple-loop-jumps) - A loop with more than one Break or Continue (Sonar S135)
 * [`mutable-dictionary-key`](Rule-Examples-bug-patterns-e-m#mutable-dictionary-key) - Dictionary key whose GetHashCode reads a field that can change after the key was added
@@ -209,6 +212,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`operand-applied-twice`](Rule-Examples-bug-patterns-n-r#operand-applied-twice) - The updated variable is added to itself again: Total:= Total + X + Total
 * [`overflow-before-widening`](Rule-Examples-bug-patterns-n-r#overflow-before-widening) - Integer product computed in 32 bits and widened afterwards -- it can overflow before the assignment; cast an operand first (Int64(A) \* B) (CWE-190).
 * [`overflow-test-after-arithmetic`](Rule-Examples-bug-patterns-n-r#overflow-test-after-arithmetic) - An overflow test on the result of the arithmetic (`A + B \< A`): it never fires when the sum is wider than the operands, and with overflow checks on the sum raises first
+* [`override-reads-field-set-later`](Rule-Examples-bug-patterns-n-r#override-reads-field-set-later) - A base constructor calls an override that reads a field its own constructor sets later, behind inherited; lint-all only
 * [`owning-record-copied`](Rule-Examples-bug-patterns-n-r#owning-record-copied) - Record that frees a resource is copied with := -- both copies free the same resource
 * [`parallel-for-shared-write`](Rule-Examples-bug-patterns-n-r#parallel-for-shared-write) - Parallel loop or task-in-loop body writes a variable declared outside it without a lock -- the iterations race
 * [`parser-error`](Rule-Examples-bug-patterns-n-r#parser-error) - Syntax error: parser failed to recognize this construct
@@ -242,6 +246,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 
 ## bug patterns, S-Z
 
+* [`same-call-twice-in-a-row`](Rule-Examples-bug-patterns-s-z#same-call-twice-in-a-row) - The same call with the same arguments stands twice in a row
 * [`same-variable-two-var-params`](Rule-Examples-bug-patterns-s-z#same-variable-two-var-params) - One variable passed to two parameters that can change it
 * [`screen-cursor-not-restored`](Rule-Examples-bug-patterns-s-z#screen-cursor-not-restored) - Screen.Cursor set to a busy cursor and not restored in a finally: an exception or Exit leaves the hourglass on
 * [`self-as-interface-in-constructor`](Rule-Examples-bug-patterns-s-z#self-as-interface-in-constructor) - Self handed out as an interface while construction can still free the object
@@ -286,7 +291,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`thread-start-in-constructor`](Rule-Examples-bug-patterns-s-z#thread-start-in-constructor) - Start or Resume called inside a constructor of a TThread descendant -- Execute runs before a descendant's constructor finishes; inherited Create(False) alone is safe (AfterConstruction starts it); needs an index
 * [`thread-unsafe-increment`](Rule-Examples-bug-patterns-s-z#thread-unsafe-increment) - Thread code increments a global or class var without a lock -- concurrent Inc/Dec lose updates; use TInterlocked
 * [`thread-use-after-free-on-terminate`](Rule-Examples-bug-patterns-s-z#thread-use-after-free-on-terminate) - Thread used after Start although it frees itself on termination
-* [`thread-writes-global-unlocked`](Rule-Examples-bug-patterns-s-z#thread-writes-global-unlocked) - A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches over bare-name or Self. calls, with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
+* [`thread-writes-global-unlocked`](Rule-Examples-bug-patterns-s-z#thread-writes-global-unlocked) - A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches (plain, Self and inherited calls, objects of the unit, overrides, nested routines), with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
 * [`threadvar-managed`](Rule-Examples-bug-patterns-s-z#threadvar-managed) - threadvar of a managed type is never finalized
 * [`transaction-without-rollback`](Rule-Examples-bug-patterns-s-z#transaction-without-rollback) - Transaction is started and committed but never rolled back
 * [`try-except-swallowed`](Rule-Examples-bug-patterns-s-z#try-except-swallowed) - try..except swallows the exception (no raise/log)
@@ -367,7 +372,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`boolean-comparison-true`](Rule-Examples-dead-code#boolean-comparison-true) - Redundant comparison with boolean literal (use the expression directly)
 * [`boolean-result-returned-directly`](Rule-Examples-dead-code#boolean-result-returned-directly) - Redundant if/else assigning True/False to Result. Write 'Result := \<cond>' (or 'Result := not \<cond>') directly.
 * [`case-same-branches`](Rule-Examples-dead-code#case-same-branches) - Case branches have identical bodies -- merge the labels or the branches are a copy-paste error
-* [`commented-out-code`](Rule-Examples-dead-code#commented-out-code) - Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
+* [`commented-out-code`](Rule-Examples-dead-code#commented-out-code) - Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 * [`dfm-component-unused`](Rule-Examples-dead-code#dfm-component-unused) - Non-visual form-file component that no form-file property links, that binds no event, that no code names and that no string looks up (FindComponent); lint-all only
 * [`function-result-ignored`](Rule-Examples-dead-code#function-result-ignored) - Result of a same-unit function call is discarded
 * [`hanging-handler`](Rule-Examples-dead-code#hanging-handler) - Event-handler-shaped method bound in no form file and assigned or called nowhere in code
@@ -412,6 +417,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`doc-cref-unresolved`](Rule-Examples-documentation#doc-cref-unresolved) - A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
 * [`doc-drift`](Rule-Examples-documentation#doc-drift) - DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)
 * [`doc-engine-refresh`](Rule-Examples-documentation#doc-engine-refresh) - Engine-written doc text (managed facts block or marked \<summary>) is behind the index -- run lint --fix or document --apply to refresh it
+* [`doc-example-does-not-compile`](Rule-Examples-documentation#doc-example-does-not-compile) - An example in a doc comment that is marked checked="true" does not compile against the project
 * [`doc-malformed-summary`](Rule-Examples-documentation#doc-malformed-summary) - Doc summary opens like a declaration (procedure Foo(...)) instead of a description
 * [`doc-orphan-block`](Rule-Examples-documentation#doc-orphan-block) - Managed facts block is attached to no declaration -- a previous --apply stacked it above an existing block
 * [`doc-param-no-description`](Rule-Examples-documentation#doc-param-no-description) - A \<param> tag is present but has no description -- the parameter's meaning is still undocumented
@@ -506,11 +512,13 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`halt-in-library`](Rule-Examples-other#halt-in-library) - Halt/ExitProcess in a unit ends the whole process from code no caller can see -- raise an exception or return an error and let the main program decide.
 * [`hardcoded-string`](Rule-Examples-other#hardcoded-string) - String literal with text for people in a statement: use a resourcestring
 * [`inherited-bare`](Rule-Examples-other#inherited-bare) - Bare 'inherited' call - verify it invokes the intended ancestor method
+* [`inline-body-after-call`](Rule-Examples-other#inline-body-after-call) - Body of an inline routine stands below a call of it in the same unit: that call is not expanded, and the compiler does not say so
 * [`outputdebugstring`](Rule-Examples-other#outputdebugstring) - OutputDebugString -- debug output left in code; remove it or guard with {$IFDEF DEBUG}.
 * [`report-memory-leaks-in-release`](Rule-Examples-other#report-memory-leaks-in-release) - ReportMemoryLeaksOnShutdown := True outside a positive DEBUG conditional ({$IFDEF DEBUG}, {$IFNDEF RELEASE}, {$IF DEFINED(DEBUG)}): the release build then shows the leak report to the customer. Guard it or assign DebugHook \<> 0
 * [`shared-marker-legacy-shape`](Rule-Examples-other#shared-marker-legacy-shape) - Legacy two-slash dl:shared marker: the reader only honours the tag as the FIRST token of its own comment, so this unit reads as UNSHARED and adding a project silently drops the listed ones -- move the tag to the front: // dl:shared A, B // note
 * [`todo-comment`](Rule-Examples-other#todo-comment) - Comment starts with an open-work marker (TODO, FIXME)
 * [`undocumented-check-suppression`](Rule-Examples-other#undocumented-check-suppression) - Range/overflow checking is switched off with no explaining comment just above -- say why it is safe.
+* [`warning-message-off-not-restored`](Rule-Examples-other#warning-message-off-not-restored) - One compiler message switched off ({$WARN X OFF}) between two routines or inside one and not switched back on: it stays off for the rest of the unit
 * [`writeln-in-source`](Rule-Examples-other#writeln-in-source) - Direct WriteLn call -- consider a logger.
 
 ## platform
@@ -582,6 +590,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`ifdef-undefined-symbol`](Rule-Examples-project-wide#ifdef-undefined-symbol) - IFDEF/IFNDEF/defined() tests a symbol no build of the project defines -- dead branch, usually a typo
 * [`init-order-hazard`](Rule-Examples-project-wide#init-order-hazard) - An initialization section reaches a global that a unit initializing later in the computed order sets in its own initialization -- works by accident in one uses order, reads an unset variable in another
 * [`interface-holder-of-non-refcounted`](Rule-Examples-project-wide#interface-holder-of-non-refcounted) - An interface variable is assigned a TComponent-like object: \_AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref\_types)
+* [`interface-name-used-only-here`](Rule-Examples-project-wide#interface-name-used-only-here) - Routine or constant of the interface section that only the implementation of its own unit uses. Needs every program that compiles the unit in the index; silent for packages and libraries
 * [`interface-reference-cycle`](Rule-Examples-project-wide#interface-reference-cycle) - Interface reference cycle (ARC leak)
 * [`is-always-true`](Rule-Examples-project-wide#is-always-true) - x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref\_types)
 * [`is-never-true`](Rule-Examples-project-wide#is-never-true) - x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref\_types), and a 1.46 parse for sealed
@@ -646,6 +655,8 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`extract-constant`](Rule-Examples-refactoring#extract-constant) - Extract the literal at --fix-line / --col into a named constant (on demand: reports only when its fix is asked for)
 * [`feature-envy`](Rule-Examples-refactoring#feature-envy) - Method accesses another class more than its own -- Move Method closer to the data it uses
 * [`free-then-nil-to-freeandnil`](Rule-Examples-refactoring#free-then-nil-to-freeandnil) - X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.
+* [`local-string-set-empty-at-start`](Rule-Examples-refactoring#local-string-set-empty-at-start) - A local string gets '' as the first action of its routine: it is empty already
+* [`local-used-only-in-nested-routine`](Rule-Examples-refactoring#local-used-only-in-nested-routine) - Local variable of a routine that only one of its nested routines uses: declare it there
 * [`loop-control-flag`](Rule-Examples-refactoring#loop-control-flag) - Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)
 * [`magic-literal`](Rule-Examples-refactoring#magic-literal) - Unexplained numeric literal -- extract a named constant
 * [`manual-inrange`](Rule-Examples-refactoring#manual-inrange) - Two-sided inclusive bounds check on one value -- System.Math.InRange(X, A, B) states the intent and evaluates X once.
@@ -675,6 +686,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`use-last-element`](Rule-Examples-refactoring#use-last-element) - L\[L.Count - 1] reads the last element; write L.Last.
 * [`used-as-enum`](Rule-Examples-refactoring#used-as-enum) - A variable, parameter, field, property or dataset field that the unit only compares with, tests with `in`, case's over or assigns a closed set of 2-10 code literals (short strings / characters, or byte-sized integers; an integer needs a case or three values): make it an enum (a column: D\_BYTETAG). Any other compare, an ordering compare or a range taints it. Project view: repo enum-candidates. OFF by default
 * [`value-param-assigned`](Rule-Examples-refactoring#value-param-assigned) - By-value parameter used as a local variable
+* [`var-param-could-be-out`](Rule-Examples-refactoring#var-param-could-be-out) - var parameter that the routine always writes before it reads it: out says so to the caller
 * [`var-param-never-written`](Rule-Examples-refactoring#var-param-never-written) - var parameter that is never written
 * [`variant-in-loop`](Rule-Examples-refactoring#variant-in-loop) - Arithmetic on a Variant inside a loop (late-bound calls)
 
@@ -684,7 +696,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`class-passed-as-interface`](Rule-Examples-resource-lifetime#class-passed-as-interface) - Object of a reference-counted class passed to an interface parameter
 * [`com-string-ownership`](Rule-Examples-resource-lifetime#com-string-ownership) - SysFreeString on a Delphi string, or SysAllocString copied into one
 * [`container-items-leak`](Rule-Examples-resource-lifetime#container-items-leak) - Objects added to a container that does not own them are never freed
-* [`create-inside-try`](Rule-Examples-resource-lifetime#create-inside-try) - Object constructed as the first statement inside its try..finally -- construct before the try
+* [`create-inside-try`](Rule-Examples-resource-lifetime#create-inside-try) - Object constructed inside the try..finally that frees it, with no value before -- construct before the try
 * [`destructor-not-nil-safe`](Rule-Examples-resource-lifetime#destructor-not-nil-safe) - Destructor dereferences a field that a raising constructor may have left nil
 * [`destructor-without-override`](Rule-Examples-resource-lifetime#destructor-without-override) - Destructor not declared 'override' -- hides the inherited destructor (leak)
 * [`field-created-not-freed`](Rule-Examples-resource-lifetime#field-created-not-freed) - Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed
@@ -783,6 +795,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`taint-open-redirect`](Rule-Examples-security#taint-open-redirect) - Tainted data reaches a redirect target -- a catalogued source (request field) flows across routines into TWebResponse.SendRedirect / .Location or TIdHTTPResponseInfo.Redirect / .Location (CWE-601 open redirect); every tainted target reports (a relative path cannot be told from an absolute URL). OFF by default
 * [`taint-path-traversal`](Rule-Examples-security#taint-path-traversal) - Tainted data reaches a file-system path sink -- a catalogued source flows across routines into a file / directory API (CWE-22)
 * [`taint-regex-injection`](Rule-Examples-security#taint-regex-injection) - Tainted data reaches a regular-expression PATTERN -- a catalogued source flows across routines into TRegEx.Create, the static TRegEx.IsMatch / Match / Matches / Replace / Split pattern argument or TPerlRegEx.RegEx (CWE-1333); the input argument is not a sink; TRegEx.Escape / TPerlRegEx.EscapeRegExChars stop the path. OFF by default
+* [`taint-resource-injection`](Rule-Examples-security#taint-resource-injection) - Text names the database a program opens -- a catalogued source (request field, edit box, command line, file, database column) flows across routines into ConnectionString of a FireDAC or ADO connection or Params.Database of a FireDAC connection or definition (CWE-99 resource injection); a fixed name never fires. The FireDAC raw macro writes (AsRaw, Value) stay with taint-sql-injection. OFF by default
 * [`taint-sql-injection`](Rule-Examples-security#taint-sql-injection) - Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)
 * [`taint-ssrf`](Rule-Examples-security#taint-ssrf) - Tainted data reaches the URL of an outgoing HTTP request -- a catalogued source (request field, command line, file, database column) flows across routines into the URL argument of TIdHTTP.Get / Post / Put / Head / Options / Patch, THTTPClient.Get / Post / Put / Head / Options / Patch / Trace / GetRange / GetRequest or TNetHTTPClient.\* (CWE-918 server-side request forgery); only the URL argument is a sink, a fixed URL never fires, and there is no catalogued sanitizer (an allow-list check needs a dl:ok review); the Delete verbs are not catalogued (they collide with System.Delete). OFF by default
 * [`taint-weak-crypto`](Rule-Examples-security#taint-weak-crypto) - Text from another machine picks a cipher or decides a certificate check -- a request field or a response body flows across routines into the Indy SSLOptions.CipherList, OpenSSL EVP\_get\_cipherbyname / EVP\_get\_digestbyname or the CNG BCryptOpenAlgorithmProvider algorithm id (CWE-327), or into Indy SSLOptions.VerifyMode / .VerifyDepth, the Accepted result of a TCertificate validation handler, the Result of a TIdX509 verify handler or the WinHTTP / WinInet SECURITY\_FLAGS option (CWE-295). A fixed name never fires; a conversion such as StrToIntDef or StrToBool does not clean the value. tls-verification-disabled reports the fixed off-switches. OFF by default
@@ -815,12 +828,14 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`explicit-default-property-reference`](Rule-Examples-structure#explicit-default-property-reference) - X.Items\[I] names a default array property explicitly -- X\[I] is the same access
 * [`explicit-tobject-inheritance`](Rule-Examples-structure#explicit-tobject-inheritance) - class(TObject): every class already descends from TObject; write class.
 * [`foreign-form-control-access`](Rule-Examples-structure#foreign-form-control-access) - Code reaches a control of another unit's form through its global variable (Form2.Edit1) -- the units are coupled to the form layout
+* [`function-body-omits-result-type`](Rule-Examples-structure#function-body-omits-result-type) - The head of a function body leaves the result type out: it stands in the declaration only
 * [`goto-statement`](Rule-Examples-structure#goto-statement) - goto statement is generally considered harmful
 * [`grouped-declaration`](Rule-Examples-structure#grouped-declaration) - Several names are declared in one declaration (A, B: T); declare each name on its own line.
 * [`implicit-package-import`](Rule-Examples-structure#implicit-package-import) - Package unit uses a project unit that is not in contains or a required package (W1033)
 * [`inline-declaration-explicit-type`](Rule-Examples-structure#inline-declaration-explicit-type) - Inline declaration without a written type (var X := ..., for var I := ..., for var S in ..., const C = ...): the type is inferred from the initializer -- write it (var X: Integer := 5) where the code style asks for explicit types.
 * [`interface-without-guid`](Rule-Examples-structure#interface-without-guid) - Interface declared without a GUID -- Supports / QueryInterface / 'as' cannot ask for it; add \['{...}'] (Ctrl+Shift+G in the IDE).
 * [`line-too-long`](Rule-Examples-structure#line-too-long) - Line longer than 1020 characters -- dcc64 compiles it only at some file offsets (F2069)
+* [`local-hides-unit-level-name`](Rule-Examples-structure#local-hides-unit-level-name) - Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit
 * [`local-shadows-field`](Rule-Examples-structure#local-shadows-field) - Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes
 * [`method-order`](Rule-Examples-structure#method-order) - Method bodies are not in the order of the class declaration
 * [`mixed-case-hex`](Rule-Examples-structure#mixed-case-hex) - Hex literal mixes upper- and lower-case digits -- pick one case so the value reads consistently.

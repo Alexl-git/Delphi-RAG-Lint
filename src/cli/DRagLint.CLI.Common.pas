@@ -144,6 +144,8 @@ type
     AsJson          : Boolean       ;
     JsonWrap        : Boolean       ; // 2.8 JSON28: `cycles --json` -- the documents under their schema names
     DryRun          : Boolean       ;
+    /// <summary>rule-allow --revoke: takes the permission back.</summary>
+    Revoke          : Boolean       ;
     ShowDiff        : Boolean       ; // v(row 2): `format --diff` -- format a COPY, print the diff, write nothing
     Watch           : Boolean       ;
     Interval        : Integer       ;
@@ -214,6 +216,7 @@ type
     CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges; 2.6 find-callers lists calls only
     OnlyProject   : Boolean; // 2.7 FLOW28: --only-project -- flow leaves out library calls and messages without a handler
     MinConfidence : string ; // 2.8 FLOW28: flow --min-confidence high|medium|low
+    Deadlocks     : Boolean; // 2.9 DEADLOCK29: flow --deadlocks -- where threads can wait for each other for ever
     RunTimeLinks  : Boolean; // 2.8 FLOW28: call-path --run-time -- messages, timers, events, forms, threads and datasets count as steps
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
@@ -485,6 +488,7 @@ type
     // the owner's deferral of the purity migration to one explicit run.
     // Consumed by DoDocument / DoDocumentAll via TSharedFacts.MigrateLegacyPure.
     DocMigratePure: Boolean; // document [...] --migrate-pure
+    DocCheckExamples: Boolean; // document [...] --check-examples (2.9, DRagLint.CLI.DocExamples)
     DocDescribeBundle: string; // v220 AIDESC3: document --qname X --describe-in-remarks <bundle> (DRagLint.Ai.Remarks)
     // doc-forget (2026-09-23): the project-tag reaping command. --project <Name>
     // is shared with the other verbs' ProjectPath field (the verb reads it as a
@@ -511,6 +515,8 @@ type
     GhostOverlays: string; // --overlays <manifest>
     // v0.57: text-constant search (Tasks 3-8)
     TextQuery    : string ; // --text "<phrase>"
+    ScmQuery     : string ; // query --scm "<tree-sitter query>" | @<file>
+    ScmPattern   : string ; // query --pattern <named query>
     ConceptQuery : string ; // --concept "<words>" (xj-5 concept search)
     TextAnyOrder : Boolean; // --any-order
     TextSubstring: Boolean; // --substring

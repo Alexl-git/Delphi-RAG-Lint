@@ -31,7 +31,7 @@ function RunMapReportVerb: Integer;
 implementation
 
 uses
-  DRagLint.Core.JsonFile, { JsonDocText }
+  DRagLint.Core.CmdArgs, DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils
 , System.JSON
 , System.Math

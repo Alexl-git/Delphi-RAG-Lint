@@ -54,7 +54,7 @@ function RunRepoLookupVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
-  System.SysUtils,
+  DRagLint.Core.CmdArgs, System.SysUtils,
   System.IOUtils,
   System.JSON,
   System.Classes,

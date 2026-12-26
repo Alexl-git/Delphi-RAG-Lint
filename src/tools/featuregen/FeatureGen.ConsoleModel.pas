@@ -128,23 +128,24 @@ const
   WRITE_FLAGS: TArray<string> = [FLAG_APPLY, '--replace', '--in-place', '--discard', '--save', '--update-doc'];
 
   { Commands whose plain run writes although their usage line does not show it (no --dry-run, no needed --output). }
-  WRITING: TArray<string> = ['ai-credential clear', 'ai-credential set', 'compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
-    'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'lsp-stats', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'repo backup', 'repo import-fb',
-    'repo init', 'repo restore', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'warm-rule-cache', 'workspace add',
+  WRITING: TArray<string> = ['ai-credential clear', 'ai-credential set', 'codemap add', 'codemap edit', 'codemap group', 'codemap new', 'codemap note', 'codemap remove',
+    'compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
+    'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'lsp-stats', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'rule-allow', 'repo backup', 'repo import-fb',
+    'repo init', 'repo restore', 'routine-history', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'warm-rule-cache', 'workspace add',
     'workspace index'];
 
   { Commands that only read: they answer, or write the one report the user names with --output. }
   READ_ONLY: TArray<string> = ['ai-credential status', 'ambiguous-calls', 'arch-diagram', 'ask', 'ask round-trip', 'bench-context', 'bookmarks', 'butterfly', 'call-path',
-    'callgraph', 'check-ast', 'check-init', 'check-unit', 'code-list', 'communities', 'compare', 'context', 'convert-scaffold', 'convert-validate', 'coverage', 'cycles', 'data list',
-    'data modules', 'data probe', 'datamodule list', 'datamodule report', 'datamodule split', 'deps-report', 'diff', 'doc-coverage', 'doc-drift', 'dump-call-edges', 'dump-refs',
+    'callgraph', 'check-ast', 'check-init', 'check-unit', 'code-list', 'codemap check', 'codemap list', 'codemap show', 'communities', 'compare', 'context', 'convert-scaffold', 'convert-validate', 'coverage', 'cycles', 'data list',
+    'data modules', 'data probe', 'datamodule list', 'datamodule report', 'datamodule split', 'deps-report', 'diff', 'doc-coverage', 'doc-drift', 'document', 'dump-call-edges', 'dump-refs',
     'exception-facts', 'explain', 'explorer', 'explorer', 'export enums', 'find-callees', 'find-deadcode', 'flow', 'font-report', 'forms-csv', 'gain', 'generate-docs', 'generate-test',
     'graph', 'happens-before', 'helpers-of', 'hover', 'impact', 'implementors', 'info', 'library-drift', 'lint', 'lint-all', 'lint-project', 'lint-tree',
     'manifest where', 'map-report', 'menu-drift', 'menu-tree', 'metrics', 'outline', 'overview', 'pp-profile', 'preprocess-file', 'project-facts',
     'protocol status', 'query', 'query ancestors', 'query border-links', 'query descendants', 'query find', 'query find-callers', 'query hints', 'query implementors',
     'query regions', 'query type-usage', 'query typecat', 'query unit-usage', 'repo backup list', 'repo check', 'repo check-const', 'repo describe',
     'repo enum-candidates', 'repo enum-gen', 'repo fib-readers', 'repo field-usage', 'repo gen-memtable', 'repo info', 'repo lookup-source',
-    'repo paths', 'repo regen-verify', 'repo verify-preserve', 'report', 'resolve-dbs', 'reverse-calltree', 'rules', 'sbom', 'schema',
-    'settings get', 'settings list', 'slice', 'sql', 'surface', 'syntax-count', 'tests', 'todos', 'top', 'typeat', 'usages', 'uses-audit', 'verify-edit', 'wiki', 'wiring',
+    'repo paths', 'repo regen-verify', 'repo verify-preserve', 'report', 'resolve-dbs', 'reverse-calltree', 'rule-check', 'rules', 'sbom', 'schema',
+    'settings get', 'settings list', 'site', 'slice', 'sql', 'surface', 'syntax-count', 'tests', 'todos', 'top', 'typeat', 'usages', 'uses-audit', 'uses-report', 'verify-edit', 'wiki', 'wiring',
     'workspace status'];
 
   { Modifiers the help writes into a '|' list although they combine with their neighbours ([--apply|--json|--no-backup]). }
@@ -492,7 +493,9 @@ end;
 
 procedure RefineText(const pWords: string; var pParam: TDLParam);
 begin
-  if MatchStr(pParam.Arg, ['<full|quick>', '<report|csv|bundle>']) then
+  if pParam.Arg = '<group>' then
+    Exit  // a name; <x.groupproj> is a file
+  else if MatchStr(pParam.Arg, ['<full|quick>', '<report|csv|bundle>']) then
     SetChoices(pParam, pParam.Arg.Trim(['<', '>']).Split(['|']))
   else if (pParam.Flag = '--platform') and not MatchStr(pWords, ['index', 'library-drift']) then
     SetChoices(pParam, ['win32', 'win64'])
@@ -554,6 +557,8 @@ begin
     Result := pCmd.Form.Words = 'reconcile-project'  // it heals the index
   else if pParam.Flag = '--project' then
     Result := HasFlag(pCmd.Form, '--no-create')  // a query verb builds the project's missing index
+  else if pParam.Flag = '--add' then
+    Result := pCmd.Form.Words = 'codemap related'  // elsewhere, a parameter to add
   else
     Result := MatchStr(pParam.Flag, WRITE_FLAGS);
 end;

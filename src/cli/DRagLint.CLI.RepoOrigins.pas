@@ -32,7 +32,7 @@ function RunRepoOriginsVerb(const pPath: string): Integer;
 implementation
 
 uses
-  System.SysUtils,
+  DRagLint.Core.CmdArgs, System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,

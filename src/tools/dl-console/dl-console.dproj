@@ -75,6 +75,8 @@
         <DCCReference Include="DRagLint.Console.Rpc.pas"/>
         <DCCReference Include="DRagLint.Console.McpForms.pas"/>
         <DCCReference Include="DRagLint.Console.McpTab.pas"/>
+        <DCCReference Include="DRagLint.Console.RuleDraft.pas"/>
+        <DCCReference Include="DRagLint.Console.RuleTab.pas"/>
         <DCCReference Include="DRagLint.Console.Ui.pas"/>
         <DCCReference Include="DRagLint.Console.Catalog.pas"/>
         <DCCReference Include="DRagLint.Console.Writes.pas"/>
@@ -112,6 +114,7 @@
         <DCCReference Include="DRagLint.Console.Results.pas"/>
         <DCCReference Include="DRagLint.Console.OpenAt.pas"/>
         <DCCReference Include="..\..\charts\DRagLint.Charts.DocInsight.pas"/>
+        <DCCReference Include="..\..\charts\DRagLint.CodeMap.Steps.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas"/>
@@ -132,6 +135,8 @@
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LogPaths.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LspStderr.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LspClient.Transport.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LspClient.Requests.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LspClient.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallView.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallViewLsp.pas"/>

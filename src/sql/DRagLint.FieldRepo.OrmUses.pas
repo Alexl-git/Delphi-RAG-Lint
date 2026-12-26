@@ -508,18 +508,22 @@ var
   Code: string;
   Declared, Seen, Listed: TDictionary<string, Boolean>;
   M: TMatch;
-  Ident, U: string;
+  Ident: string;
   Order: TList<TPair<Integer, string>>;
   I: Integer;
 
+  procedure AddUnit(pAt: Integer; const pUnit: string);
+  begin
+    if (pUnit <> '') and not SameText(pUnit, 'System') and not SameText(pUnit, pOwnUnit) and not Listed.ContainsKey(pUnit) then
+    begin
+      Listed.Add(pUnit, True);
+      Order.Add(TPair<Integer, string>.Create(pAt, pUnit));
+    end;
+  end;
+
   procedure Need(pAt: Integer; const pSymbol: string);
   begin
-    U:= UnitOf(pSymbol, pResolver, pMap);
-    if (U <> '') and not SameText(U, 'System') and not SameText(U, pOwnUnit) and not Listed.ContainsKey(U) then
-    begin
-      Listed.Add(U, True);
-      Order.Add(TPair<Integer, string>.Create(pAt, U));
-    end;
+    AddUnit(pAt, UnitOf(pSymbol, pResolver, pMap));
   end;
 
 begin
@@ -537,6 +541,14 @@ begin
         Continue;
       Seen.Add(Ident, True);
       Need(M.Index, Ident);
+    end;
+    { 2.9: a unit named before the symbol (System.Classes.TStream, where a column hides the name) }
+    if Assigned(pMap) then
+    begin
+      var Known: TArray<string>:= pMap.Values.ToArray;
+      for M in TRegEx.Matches(Code, '(?<![\w.&])(\w+(?:\.\w+)*)\.\w') do
+        if MatchText(M.Groups[1].Value, Known) then
+          AddUnit(M.Index, M.Groups[1].Value);
     end;
     for I:= Low(MEMBER_NEEDS) to High(MEMBER_NEEDS) do
     begin

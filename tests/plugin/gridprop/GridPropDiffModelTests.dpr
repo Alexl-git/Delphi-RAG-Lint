@@ -15,6 +15,7 @@ uses
   System.IOUtils,
   Vcl.Forms,
   Vcl.ComCtrls,
+  DRagLint.FieldRepo.OrmNames in '..\..\..\src\sql\DRagLint.FieldRepo.OrmNames.pas',
   DRagLint.FieldRepo.ChangeSet in '..\..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
   DRagLint.FieldRepo.Kinds in '..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
   DRagLint.Core.Encoding in '..\..\..\src\core\DRagLint.Core.Encoding.pas',

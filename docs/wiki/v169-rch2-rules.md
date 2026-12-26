@@ -61,16 +61,52 @@ end;
 ```
 
 Thread code is `TX.Execute` of a class the index proves descends from `TThread`, and every routine of the same unit it
-reaches over bare-name or `Self.` calls (methods of the same class, unit-level routines; up to 8 calls deep; an
-overloaded name is not followed). A write is `G := ..` or the first argument of `SetLength`, `Delete`, `Include`,
+reaches, up to 8 calls deep. Since 2.9 the path goes through every form of a call:
+
+* a bare name, `Self.Name`, `TClass.Name`, `Obj.Name` when the unit declares the class of `Obj`, and `inherited`, with or
+  without parentheses;
+* a function without parentheses in a condition (`if not Ready then`), in an expression, or assigned to a variable of its type;
+* a nested routine, and a method of an ancestor declared in the unit;
+* a virtual method: the override of the thread class, and of each descendant in the unit that has no `Execute` of its own.
+
+Not followed: an overloaded name, a virtual method of another object, and a method that is only named
+(`Report(OnDone)`, `Handler:= Ready` with a method pointer). A write is `G := ..` or the first argument of `SetLength`, `Delete`, `Include`,
 `Exclude`. The variable must be a unit-level `var` of the same unit the index lists (not a `threadvar`, not a class var).
 The message prints the call path.
 
 Silent on purpose: `Inc` / `Dec` / `G := G + e` (that is `thread-unsafe-increment`), a write inside an anonymous method
-(`Synchronize` / `Queue` / task bodies), under `with`, or of a name a local, parameter or field hides; a write and a
+(`Synchronize` / `Queue` / task bodies), under `with`, or of a name a local, a parameter or a member of the class or of an
+ancestor hides; a write and a
 call between a lock (`Enter`, `Acquire`, `Lock`, `LockList`, `BeginWrite`, `TryEnter`, `EnterCriticalSection`, ..) and the
 last release of the same lock in the routine; a method passed by name to `Synchronize`; a class whose `TThread` ancestry
-the index cannot prove. A lock the routine takes later, or has given back, guards nothing: that write is reported.
+the index cannot prove; a write that a signal hands over (below). A lock the routine takes later, or has given back, guards nothing: that write is reported.
+
+### Write, then signal
+
+```pascal
+procedure TWorker.Execute;
+begin
+  GAnswer := 42;
+  GReady.SetEvent;
+end;
+
+procedure ShowAnswer;
+begin
+  GReady.WaitFor(INFINITE);
+  Writeln(GAnswer);      // right: the value is there
+end;
+
+procedure TMain.TimerTick(Sender: TObject);
+begin
+  if GAnswer > 0 then ..  // wrong: polls without the event, so the write in Execute is reported
+end;
+```
+
+Silent when the routine writes the variable, then signals, and every reader in the project waits for that signal first. Signals:
+`SetEvent`, `ReleaseSemaphore`, `PostMessage` (the reader is the `message` method of that constant), `Queue`, `ForceQueue`,
+`Synchronize`. A wait counts with `INFINITE`, or in a condition that tests for `wrSignaled` / `WAIT_OBJECT_0`. Still reported: a reader
+that waits for another event, a write in a loop of that routine or after the signal, and a variable nobody reads. Not seen: a
+routine the thread calls again before the reader took the value.
 
 Not seen (first cut): `TTask` / anonymous-thread bodies, routines of other units, writes through a pointer or a
 `var` parameter, a variable of another unit.
@@ -86,3 +122,7 @@ lint-all on DB copies, both rules enabled (1.69 RC-H-2; with and without the pla
 
 The drag-lint hit is `GShutdownSeen` in `DRagLint.LSP.Proxy`: the pump thread sets it
 (`TPumpThread.Execute -> PumpFramed -> DrainFramed`) and the main thread reads and resets it with no lock or barrier.
+
+Measured again for 2.9 on 23 code bases: 4 findings, all read: a shutdown flag written two calls below `Execute` (new; it is set before an event, but both readers poll it), a flag of a
+freeze watcher (two places) and an address that a thread hands over. Each is written with no lock; three of them are single
+aligned values that work on x86 today.

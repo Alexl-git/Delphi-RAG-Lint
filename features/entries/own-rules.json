@@ -1,0 +1,98 @@
+{
+  "id": "own-rules",
+  "title": "Rules of your own",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity",
+  "intro": "Read this when your team has a rule no shipped rule covers: write one SELECT on the index into a file, and lint, lint-all and the editor report its rows as findings.",
+  "help": {
+    "what": "A file `<name>.dlrule.json` holds an id, a title, a severity and one `SELECT` that returns `file` and `line`. The files in `_D-RAG\\rules` of the project and in the rules folder are rules of `lint`, `lint-all`, `lint-project`, the MCP tool `lint` and the editor. `drag-lint rule-check` checks one file, runs it and prints its rows and the time. Rules that came with a project run only after `drag-lint rule-allow`. The tab Own rules of the DL Console writes, tries and saves a rule. IDE: drag-lint > Rules > New Rule from a Query....",
+    "when": "Use it for a rule of your team, for example \"no query component on a form\". For a question you ask once, use `drag-lint sql`.",
+    "example": "```text\ndrag-lint rule-check _D-RAG\\rules\\own-class-member-count.dlrule.json --db _D-RAG\\App.sqlite\n```",
+    "flags": "`--db <file.sqlite>` or `--project <X.dproj>` names the index; `--rules-dir <dir>` is the rules folder whose ids are taken; `--json` or `--format json` prints one document (schema rule-check/1). `rule-allow`: `--dry-run` names the rules and stores nothing, `--revoke` takes the yes back."
+  },
+  "wikiPage": "own-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "rule-check",
+      "usage": "drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json] (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        }
+      ],
+      "helpOrder": 53,
+      "help": ["  drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]   (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)"]
+    },
+    {
+      "type": "cli",
+      "verb": "rule-allow",
+      "usage": "drag-lint rule-allow <project folder>\\_D-RAG\\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json] (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--revoke",
+          "summary": "takes the yes back."
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        }
+      ],
+      "helpOrder": 53,
+      "help": ["  drag-lint rule-allow <project folder>\\_D-RAG\\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Rules > New Rule from a Query...",
+      "steps": ["Open the project; it needs an index", "Choose drag-lint > Rules > New Rule from a Query...", "In the tab Own rules type the query and press Try, then Save as rule"]
+    }
+  ],
+  "audience": "both",
+  "requires": ["index"],
+  "questions": [
+    {
+      "ask": "How do I write a lint rule of my own?",
+      "command": "drag-lint rule-check <file.dlrule.json> --db <file.sqlite>"
+    },
+    {
+      "ask": "Why do the rules that came with a project not run?",
+      "command": "drag-lint rule-allow --db <file.sqlite> --dry-run"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-25",
+    "by": "ENGINE"
+  }
+}

@@ -52,6 +52,9 @@ type
     Table: string;
     /// <summary>Rows read.</summary>
     Rows: Int64;
+    /// <summary>2.9: rows that are the none record of the table (Rows and Digest leave it out when only the target has
+    /// it); 0 when the table has none or was not asked.</summary>
+    NoneRows: Int64;
     /// <summary>SHA-256 over the row hashes (PK order, or sorted when the table has no key); '' = not read.</summary>
     Digest: string;
   end;
@@ -102,6 +105,8 @@ type
     Table: string;
     /// <summary>source, seed or empty.</summary>
     From: string;
+    /// <summary>2.9: the condition that finds the none record of the table; '' = the plan writes none.</summary>
+    NoneKey: string;
   end;
 
 /// <summary>The tables of a 30-load.json and where each is loaded from.</summary>
@@ -236,6 +241,7 @@ begin
     begin
       VEntry.Table := VItem.GetValue<string>('table');
       VEntry.From := VItem.GetValue<string>('from');
+      VEntry.NoneKey := VItem.GetValue<string>('none_key', '');
       Result := Result + [VEntry];
     end;
   finally
@@ -327,6 +333,8 @@ begin
   Result := nil;
   for VLoad in pLoads do
   begin
+    if (VLoad.NoneKey <> '') and FindData(pTarget, VLoad.Table, VTgt) and (VTgt.NoneRows <> 1) then
+      Result := Result + [Item(rvkRows, VLoad.Table, Format('the none record (%s) is missing in the target', [VLoad.NoneKey]))];
     if VLoad.From = RG_FROM_SEED then
       Continue;
     if not FindData(pTarget, VLoad.Table, VTgt) then

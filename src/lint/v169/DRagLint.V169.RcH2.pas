@@ -14,11 +14,11 @@ unit DRagLint.V169.RcH2;
   thread-writes-global-unlocked (#33, bug-patterns, warning, CWE-362): a plain write (`G := ..`, SetLength / Delete / Include /
     Exclude of G) of a unit-level variable of the same unit (the index lists it, the unit declares it with `var`, not
     `threadvar`) in TX.Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute
-    reaches over bare-name or Self. calls (methods of the same class, unit-level routines; an overloaded name is not followed),
+    reaches (2.9: every form of a call, DRagLint.V290.ThreadReach; an overloaded name is not followed),
     where neither that routine nor a routine on the path to it holds a lock at that place (2.7: a lock a routine takes
     AFTER the call, or gave back before it, guards nothing). Inc / Dec / `G := G + e` are thread-unsafe-increment;
     writes inside an anonymous method (Synchronize / Queue / task bodies), under `with`, of a name a local, parameter or field
-    hides, and under a lock are not reported. One finding per write; the call path is in the message.
+    hides, under a lock, and before a signal every reader waits for (DRagLint.V290.HandOver) are not reported. One finding per write; the call path is in the message.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism). }
 
@@ -160,6 +160,8 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V151.THRB.Support
+  , DRagLint.V290.ThreadReach
+  , DRagLint.V290.HandOver
   , DRagLint.Lint.RefTypeRules
   ;
 
@@ -170,7 +172,6 @@ const
   SYSTEM_PREFIX = 'system.';
   N_ASSIGN = 'assignment';
   N_CALL = 'exprCall';
-  N_DOT = 'exprDot';
   N_PARENS = 'exprParens';
   N_IDENT = 'identifier';
   N_ARGS = 'exprArgs';
@@ -179,20 +180,13 @@ const
   N_GOTO = 'goto';
   N_ROUTINE = 'defProc';
   N_LAMBDA = 'lambda';
-  N_GENERIC_DOT = 'genericDot';
   DECL_NODES: array[0..2] of string = ('declVar', 'declVars', 'varDef');
-  F_LHS = 'lhs';
   F_RHS = 'rhs';
   F_ENTITY = 'entity';
   F_ARGS = 'args';
-  F_HEADER = 'header';
-  F_NAME = 'name';
   F_BODY = 'body';
   NAME_SETLENGTH = 'setlength';
   NAME_EXIT = 'exit';
-  NAME_SELF = 'self';
-  NAME_EXECUTE = 'execute';
-  ANCESTOR_THREAD = 'tthread';
   LITERAL_ZERO = '0';
   STRING_TYPES: array[0..5] of string = ('string', 'unicodestring', 'ansistring', 'rawbytestring', 'utf8string', 'widestring');
   ANSI_CP_PREFIX = 'ansistring(';
@@ -479,10 +473,9 @@ begin
 end;
 
 type
-  { One routine to scan for #33: its node, the class key its fields belong to, the call path to it. }
+  { One routine to scan for #33 and the call path to it. }
   TRcH2Visit = record
-    Routine: TTSNode;
-    ClassKey: string;
+    Routine: TReachedRoutine;
     Path: string;
     Depth: Integer;
   end;
@@ -490,7 +483,7 @@ type
 class function TRcH2Checks.ThreadGlobals(const ACtx: TV151FileCtx; ALocals: TRcH2Locals): TArray<TLintFinding>;
 var
   LFile: TThrbFile;
-  LRoutines: TObjectDictionary<string, TList<TTSNode>>;  // 'cls.meth' or 'name' -> defProc nodes
+  LReach: TThreadCodeReach;
   LReported: TDictionary<UInt32, Boolean>;
   LOut: TList<TLintFinding>;
 
@@ -516,36 +509,7 @@ var
     end;
   end;
 
-  { The routine key of a defProc and its class key ('' for a unit-level routine). }
-  function RoutineKey(const ADef: TTSNode; out AClassKey: string): string;
-  begin
-    Result:= '';
-    AClassKey:= '';
-    var LHdr: TTSNode:= ADef.ChildByField(F_HEADER);
-    var LName: TTSNode:= if LHdr.IsNull then Default(TTSNode) else LHdr.ChildByField(F_NAME);
-    if LName.IsNull then Exit;
-    if LName.NodeType = N_GENERIC_DOT then
-    begin
-      AClassKey:= ThrbLeaf(LFile.Canon(LName.ChildByField(F_LHS)));
-      Result:= AClassKey + '.' + LFile.Canon(LName.ChildByField(F_RHS));
-    end
-    else if LName.NodeType = N_IDENT then Result:= LFile.Canon(LName);
-  end;
-
-  { The one defProc a bare / Self. call from a routine of AClassKey names; False when none or several. }
-  function Callee(const AName, AClassKey: string; out ADef: TTSNode): Boolean;
-  begin
-    ADef:= Default(TTSNode);
-    var LList: TList<TTSNode>;
-    Result:= False;
-    if (AClassKey <> '') and LRoutines.TryGetValue(AClassKey + '.' + AName, LList) then
-      Result:= LList.Count = 1
-    else if LRoutines.TryGetValue(AName, LList) then
-      Result:= LList.Count = 1;
-    if Result then ADef:= LList[0];
-  end;
-
-  procedure Scan(const AVisit: TRcH2Visit; const AQueue: TQueue<TRcH2Visit>);
+  procedure Scan(const AVisit: TRcH2Visit; const ARoot: TReachedRoutine; const AQueue: TQueue<TRcH2Visit>);
   var
     LHeld: TArray<TThrbLockSpan>;
 
@@ -565,8 +529,9 @@ var
       if (not LTarget.IsNull) and not LIsInc then
       begin
         var LName: string:= LFile.Canon(LTarget);
-        if ALocals.IsUnitVar(LName) and LFile.IsGlobal(LName) and not LFile.IsFieldOf(AVisit.ClassKey, LName) and
-          not LockHeld(N) and not Shadowed(N, LName) and not LReported.ContainsKey(LTarget.StartByte) then
+        var LIsShared: Boolean:= ALocals.IsUnitVar(LName) and LFile.IsGlobal(LName) and not LReach.IsMember(AVisit.Routine.ClassKey, LName) and not Shadowed(N, LName);
+        if LIsShared and not LockHeld(N) and not LReported.ContainsKey(LTarget.StartByte)
+          and not IsHandedOver(ACtx, LFile, AVisit.Routine.Def, ARoot.Def, LTarget) then
         begin
           LReported.Add(LTarget.StartByte, True);
           LOut.Add(CmpFinding(ACtx.Path, RULE_THREAD_GLOBAL, SEV_WARNING,
@@ -576,35 +541,19 @@ var
               [LFile.Text(LTarget), AVisit.Path]), LTarget, LTarget));
         end;
       end;
-      { follow calls: a bare identifier statement, the entity of a call, or Self.X }
       if (AVisit.Depth < MAX_CALL_DEPTH) and not LockHeld(N) then
-      begin
-        var LCallName: TTSNode:= Default(TTSNode);
-        if (N.NodeType = N_STATEMENT) and (N.NamedChildCount > 0) and (N.NamedChild(0).NodeType = N_IDENT) then
-          LCallName:= N.NamedChild(0)
-        else if N.NodeType = N_CALL then LCallName:= N.ChildByField(F_ENTITY);
-        if (not LCallName.IsNull) and (LCallName.NodeType = N_DOT) and
-          (LFile.Canon(LCallName.ChildByField(F_LHS)) = NAME_SELF) then
-          LCallName:= LCallName.ChildByField(F_RHS);
-        if (not LCallName.IsNull) and (LCallName.NodeType = N_IDENT) then
+        for var LCallee: TReachedRoutine in LReach.Callees(N, AVisit.Routine, ARoot.ClassKey) do
         begin
-          var LDef: TTSNode;
-          var LName: string:= LFile.Canon(LCallName);
-          if Callee(LName, AVisit.ClassKey, LDef) then
-          begin
-            var LNext: TRcH2Visit;
-            LNext.Routine:= LDef;
-            RoutineKey(LDef, LNext.ClassKey);
-            LNext.Path:= AVisit.Path + PATH_SEP + Trim(LFile.Text(LCallName));
-            LNext.Depth:= AVisit.Depth + 1;
-            AQueue.Enqueue(LNext);
-          end;
+          var LNext: TRcH2Visit;
+          LNext.Routine:= LCallee;
+          LNext.Path:= AVisit.Path + PATH_SEP + ThrbLeaf(LCallee.Name);
+          LNext.Depth:= AVisit.Depth + 1;
+          AQueue.Enqueue(LNext);
         end;
-      end;
       for var I: Integer:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
     end;
   begin
-    var LBody: TTSNode:= AVisit.Routine.ChildByField(F_BODY);
+    var LBody: TTSNode:= AVisit.Routine.Def.ChildByField(F_BODY);
     if LBody.IsNull then Exit;
     LHeld:= ThrbLockSpans(LFile, LBody); { a write or a call inside one of them counts as guarded }
     for var I: Integer:= 0 to LBody.NamedChildCount - 1 do Visit(LBody.NamedChild(I));
@@ -613,49 +562,31 @@ var
 begin
   Result:= nil;
   LFile:= TThrbFile.Create(ACtx.Path, ACtx.Store, ACtx.FileId, ACtx.LibStore);
-  LRoutines:= TObjectDictionary<string, TList<TTSNode>>.Create([doOwnsValues]);
   LReported:= TDictionary<UInt32, Boolean>.Create;
   LOut:= TList<TLintFinding>.Create;
+  LReach:= nil;
   var LReader: TExprTypeReader:= nil;
   try
     if not LFile.Ok then Exit;
     LReader:= TExprTypeReader.Create(ACtx.Store, ACtx.LibStore, ACtx.FileId, TAstParseCache.Get(ACtx.Path).Src);
     if not LReader.Ready then Exit;
-    for var N: TTSNode in LFile.Nodes do
-      if N.NodeType = N_ROUTINE then
-      begin
-        var LClassKey: string;
-        var LKey: string:= RoutineKey(N, LClassKey);
-        if LKey = '' then Continue;
-        var LList: TList<TTSNode>;
-        if not LRoutines.TryGetValue(LKey, LList) then
-        begin
-          LList:= TList<TTSNode>.Create;
-          LRoutines.Add(LKey, LList);
-        end;
-        LList.Add(N);
-      end;
-    for var LPair: TPair<string, TList<TTSNode>> in LRoutines do
+    LReach:= TThreadCodeReach.Create(ACtx, LFile, LReader);
+    for var LRoot: TReachedRoutine in LReach.Roots do
     begin
-      var LDot: Integer:= Pos('.', LPair.Key);
-      if (LDot = 0) or (Copy(LPair.Key, LDot + 1, MaxInt) <> NAME_EXECUTE) or (LPair.Value.Count <> 1) then Continue;
-      var LClassKey: string:= Copy(LPair.Key, 1, LDot - 1);
-      if LReader.Descends(LClassKey, ANCESTOR_THREAD) <> tdYes then Continue;
       var LQueue: TQueue<TRcH2Visit>:= TQueue<TRcH2Visit>.Create;
       var LSeen: TDictionary<UInt32, Boolean>:= TDictionary<UInt32, Boolean>.Create;
       try
         var LStart: TRcH2Visit;
-        LStart.Routine:= LPair.Value[0];
-        LStart.ClassKey:= LClassKey;
-        LStart.Path:= Trim(LFile.Text(LPair.Value[0].ChildByField(F_HEADER).ChildByField(F_NAME)));
+        LStart.Routine:= LRoot;
+        LStart.Path:= LRoot.Name;
         LStart.Depth:= 0;
         LQueue.Enqueue(LStart);
         while LQueue.Count > 0 do
         begin
           var LVisit: TRcH2Visit:= LQueue.Dequeue;
-          if LSeen.ContainsKey(LVisit.Routine.StartByte) then Continue;
-          LSeen.Add(LVisit.Routine.StartByte, True);
-          Scan(LVisit, LQueue);
+          if LSeen.ContainsKey(LVisit.Routine.Def.StartByte) then Continue;
+          LSeen.Add(LVisit.Routine.Def.StartByte, True);
+          Scan(LVisit, LRoot, LQueue);
         end;
       finally
         LSeen.Free;
@@ -667,7 +598,7 @@ begin
     LReader.Free;
     LOut.Free;
     LReported.Free;
-    LRoutines.Free;
+    LReach.Free;
     LFile.Free;
   end;
 end;
@@ -682,7 +613,7 @@ begin
     'types only; dynamic arrays are zero-filled by the RTL and not reported. Fill the string first or build it directly', False));
   ADecls.Add(V151Rule(RULE_THREAD_GLOBAL, CATEGORY, SEV_WARNING, 'A unit-level variable written (G := .., SetLength, ' +
     'Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute ' +
-    'reaches over bare-name or Self. calls, with no lock on the path: the threads race on it (CWE-362). Inc / Dec / ' +
+    'reaches (plain, Self and inherited calls, objects of the unit, overrides, nested routines), with no lock on the path: the threads race on it (CWE-362). Inc / Dec / ' +
     'G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db', False));
 end;
 

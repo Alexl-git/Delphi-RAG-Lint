@@ -469,7 +469,7 @@ begin
       Exit;
     end;
 
-    if Created <> '' then TDirectory.CreateDirectory(ExtractFileDir(Created));
+    if Created <> '' then CreateFolderOf(Created);
     for var i: Integer:= 0 to High(NewTexts) do
       TFile.WriteAllText(Result.Written[i], NewTexts[i], TEncoding.UTF8);
 

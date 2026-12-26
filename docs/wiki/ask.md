@@ -25,7 +25,7 @@ except `round-trip` ([Field-Round-Trip-Report](Field-Round-Trip-Report)) and
 ```
 drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <index>]
               [--to <routine B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>]
-              [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>]
+              [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>]
               [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only]
 ```
 
@@ -42,8 +42,9 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--depth`, `--cap`, `--surface-cap`, `--control`, `--mode` | Passed to the chart, as the question's page describes. |
 | `--mode data-flow` | `round-trip` only: draw the [data-flow diagram](round-trip-data-flow) instead of the full chart (`full`, the default). The text answer is the same. |
 | `--max-rows N` | Rows printed from the chart (default 80). |
-| `--since <rev\|YYYY-MM-DD>` | `change-coupling` only: the history read. A revision is exclusive, a date inclusive. Default: the whole history. |
+| `--since <rev\|YYYY-MM-DD>` | `change-coupling` and `knowledge-map`: the history read. A revision is exclusive, a date inclusive. Default: the whole history. |
 | `--min-support N` | `change-coupling` only: the least number of shared commits a pair needs to be listed (default 2). |
+| `--if-leaves <person>`, `--no-names`, `--html` | `knowledge-map` only: the units nobody but this person changed; letters instead of names; the map as one page on stdout. See [ask: knowledge-map](ask-knowledge-map). |
 | `--coverage-db <idx>` | `risk` only: the index that holds `import-coverage` and `import-tests` (the test project's), when `--db` is the production project. Routines are matched to the report by file and name. The chart heading names the date of the coverage and the last test result; with no import it shows neither. `tested-by` marks each test with its last result and the date of the import (a fixture with a failure is red); `context` adds one line under the routine with its coverage and the last test result. A number without its date is not shown, and a missing import shows nothing, not 0 %. |
 | `--out-root <dir>` | Where the bundle folder (chart, page, trace) is written. Default `%TEMP%\drag-lint-reports`. |
 | `--pairs-file <f>` | The pairing file. Default, the same order in the engine and `Ask-Report.ps1` (2.5): `report-pairs.json` in the charts home `DRAGLINT_CHARTS_DIR` names, when set and present; else your own `%APPDATA%\drag-lint\report-pairs.json`; else the repository's `charts\report-pairs.json` (the layout beside the exe). |

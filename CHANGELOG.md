@@ -3,6 +3,110 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.9.0 -- unreleased
+
+### IDE plugin and DL Console
+- Rules of your own have a window: DL Console, tab **Own rules**, in the IDE `drag-lint > Rules > New Rule from a Query...`. It shows the tables of the index, tries a query, opens the rows and saves the query as a rule.
+- Hover: the line "Last changed: ..." when the history of the routines was read before (`routine-history`). The card never starts git or hg.
+- **`drag-lint > Reports > Fonts of the project`** lists the fonts of the active project. **Replace this font...** asks for the new font and shows every place with a box; **Replace selected** shows the changed lines, asks, then writes. A file with unsaved changes in its editor is named and nothing is written. A form that is open in the designer and depends on a changed one (itself, a descendant, the host of a frame) is named and must be closed first. Sizes stay unless you name others.
+- DL Console, Charts tab: a **Sizes** field for "Project: Replace a font" (`8=9`), and **Replace this font...** in the page "Project: Fonts".
+- Saved maps grow by clicking: DL Console > Charts > **Project: Maps** and `drag-lint > Reports > Maps of the project` list the maps of the project; a click on a node shows its callers, what it calls, its users, ancestors, descendants or fields, puts it in a group, sets a note or removes it. Changes stay in a working copy until **Save** or **Save as**; a map that somebody else changed meanwhile is not overwritten. In code: `codemap edit <map> [<qname>] --do <step>`, `codemap list --html`.
+
+### Command line and MCP server
+- **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
+- **New command `routine-history --db <db>`:** who changed each routine last and when, how many commits and people its lines come from, and the lines not committed; git and hg. The answer is kept beside the index, so a second run reads only changed files. `--no-names` prints letters.
+- `repo regen-plan` writes the saved none records as `35-none-records.sql`; `repo regen-build` adds each one that the loaded rows do not have; `repo regen-verify` wants it in the new database. Plans without none records are unchanged.
+- ORM generator: generated units have no finding of `nil-comparison` and `inline-declaration-explicit-type`. **`update-orm` changes these lines** in regions 4 to 7 of units that exist.
+- **Field repository: every stored field event has a side,** client, server or both. `repo event-side --list` shows it with the reason, `--set TABLE.FIELD.Event=<side>` stores your own choice, `--derive --apply` stores the sides of the rule. Every event may run on the server; code for the server that uses the user interface gets a warning. `repo describe` and `repo info` show the sides (`describe --json` with `--event-sides`).
+- Field repository schema 13: new table `DL_EVENT_SIDES`. `repo migrate --apply` adds it and derives the side of every stored event; event code is not touched.
+- **Stored field events in the generated units:** `repo gen-orm`, `repo gen-dataservice` and `repo update-orm` take `--field-events on|off` (default: off). `on` writes the stored field events marked server or both: calculations and `EventRow` into `Tmc<T>`, every other event into `u<T>_SERVER`, and `ValidateRow` in front of every `Save`. Form and server share one text of a calculation. `Save` runs the checks (`OnValidate`) by itself; the other events are called by your own code.
+- That run warns about a user interface name, a variable of a unit in stored code (needs `--db`) and `IsNull` of a type without NULL. A generated method changed by hand is kept, named and still declared. `gen-orm` and `gen-dataservice` do not write over units with event code unless `--field-events` says on or off.
+- `repo read-dfm`: a data field of a form that its table has no column for is offered as an unchecked `add-column` change with the column type of its class and size. Selected by its id it goes into the repository; `repo alter-table` and `repo ddl` carry it out. Calculated and lookup fields never become columns.
+- **New command `repo read-orm`:** compares hand-edited ORM units `i<T>.PAS` / `u<T>.PAS` with the repository. A new property is an `add-column` change, a changed type a change; a removed property is only named. `--select` writes, and only to the repository.
+- `repo alter-table` and the readers take the precision of a NUMERIC column from the repository when the schema holds it.
+- **`flow --deadlocks`** lists where threads of a project can wait for each other for ever: the main thread and a worker, two locks in opposite order, callbacks run under a lock. Proved entries show both sides with their calls; possible ones say what is not proved. `--json` prints the schema `deadlocks/1`.
+- `cycles --unit <stem>` limits the list, `--edges`, `--causes`, `--plan` and the graph to the group of that unit. `cycles --fix` names the other projects that need the new unit (`cycles[].other_projects`), and a new `.Untangle` unit no longer takes over uses its text does not need.
+- MCP: new tools `find_deadcode` and `metrics`; an object answer over 100,000 characters loses the end of its longest lists and says so.
+- `pr-report --previous` counts a new circle of units or a routine that became too complex although the changed lines are elsewhere.
+- `lint-all`: the notice `other-project-indexes` names the indexes of other projects that judged shared units and those left out, with the reason; `--shared-db none` asks no other project.
+- `index`: a wait before the database is open is named on stderr after 20 s and ends after 10 min with exit code 8.
+- Command line: `\"` inside a quoted argument is a double quote (`--text "say \"hi\" twice"`). A path that ends in a backslash before the closing quote is read as before.
+- MCP tools take a value with a pair of double quotes around words (`Press "Save all" before`); it was refused.
+
+### Reports
+- **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
+- `site --guides <dir> --check-guides` writes nothing and names every link that leads nowhere with file, line and the nearest name; exit 1 when there is one.
+- `site --link <name>=<folder>[=<url>]`: a type or unit of another project links to its page in the site of that project. A name that site does not hold gets no link.
+- `site --rtl-help`: units and types of the RTL, VCL and FireDAC link to the online help of Embarcadero. The build opens no connection. `--library-db <db>|none` names the library index that says which unit declares a name.
+- `site` and `explorer --wiki`: a type page lists its **inherited members**, the nearest ancestor first, each with a link.
+- Graph viewer: a README.md, .ini, .json, .pdf or .sql text that names a declaration is drawn as a yellow note with dashed lines to its units; a check box takes the notes out.
+- `explorer --wiki` takes `--link`, `--rtl-help` and `--library-db`, as `site` does.
+- **Units at risk because few people know them:** `ask knowledge-map` (IDE: Reports > Units at risk: few people know them) reads the git or hg history: people and shares per unit, units with a single owner, the most used first; `--if-leaves "<person>"` = the units nobody else has changed. `--no-names` prints letters for names, `--since` limits the time, `--html` writes one page to pass on, `--json` the whole map. It is a map of units, never a rating of people: no form of it has a total per person. A `.mailmap` file joins two names of one person, for hg too; renames are followed.
+- `explorer --owners`: colour the project map by the number of people who changed each unit (counts, no names).
+- `site --history [--no-names]`: the same line on every routine.
+- `metrics --repair-order`: a routine is rated by the commits its lines come from, no longer by those of its file; the entry says which one it is. JSON: new field `change_from` (`routine` or `file`) on routines.
+- **Saved maps of the code, new command `codemap`:** a map of the units, types, routines and fields you choose, kept in `<index folder>\maps\<name>.dlmap.json`. `add` / `remove`, `related --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add]`, groups and notes, `show` as text, JSON, DOT or one HTML page without Graphviz. The links are read from the index at every show, never stored; `check` names the entries that are gone (exit 1).
+
+### Documentation
+- The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
+- **Code examples in doc comments are checked by the compiler.** An example marked `<code checked="true">` is compiled against the project: `document --check-examples` with `--qname`, `--unit` or `--project` reports each one that no longer compiles, on its line in the comment, with the message of the compiler. No source file is changed and nothing is run. The new rule `doc-example-does-not-compile` (off by default) does the same in `lint-all` when you name it. Needs RAD Studio on the machine.
+- `document --since` dates declarations in hg working copies too.
+
+### Lint
+- A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.
+- `member-hides-ancestor-member` compares class variables, constants and class properties too.
+- `thread-writes-global-unlocked` follows `inherited`, `Obj.Method`, `TClass.Method`, overrides, nested routines and functions without parentheses, up to 8 calls deep. It is silent for a value that a signal hands over (`SetEvent`, `PostMessage`, `Queue` ..) when every reader waits for that signal.
+- `rtl-result-discarded` reports the dropped result of any library function that is proven to do nothing else (`DelSpace(S);`).
+- `create-inside-try` also reports a constructor below other statements of the `try` when the `finally` frees the variable and nothing gives it a value before. It is silent when the variable is certainly nil at the `try`, also when an anonymous method captures it.
+- `loop-off-by-one` also reports `I := 0; while I <= List.Count do` when the body reads `List[I]`.
+- `string-index-base` also reports a result of `Pos` that is compared with -1, or with `>= 0` and `< 0`, directly or through a local variable.
+- `bad-bit-mask` knows named constants of the unit; `nativeint-truncation` sees `Integer(AEnd - AStart)`.
+- `win64-pointer-cast` also reports a 32-bit variable that is cast to a pointer and read through, once per variable and routine.
+- `large-stack-local` reads constants, sums of constants and digit separators in array bounds, and counts the sizes of Win64.
+- `too-many-locals` counts inline variables too, so a `dl:ok` mark for it is measured again.
+- `commented-out-code` reports commented `if` and `for` statements.
+- `stringlist-unsorted` knows `var L := TStringList.Create`. `inherited-without-ancestor` looks into `if` and `try`. `redundant-continue-exit` follows the last `if` into its branches.
+- `constructor-call-on-instance` also reports `Other := X.Create`; its fix writes the type there.
+- New rule `taint-resource-injection` (CWE-99, off by default): text from outside in `ConnectionString` of a FireDAC or ADO connection or in `Params.Database`.
+- `taint-sql-injection` reports `.Value` of a FireDAC macro also when the routine sets `DataType` to `mdRaw`, `mdString` or `mdIdentifier`. `QuotedStr` no longer cleans text for `AsString` or `AsIdentifier`, because a `}` ends the escape.
+- `taint-path-traversal`: the folder argument of `TZipFile.Extract` counts for text from another machine.
+- `regex-created-in-loop` is silent when the pass that makes the call is the last one (`Exit`, `raise` or `Break` always follows).
+- `repeated-type-switch` counts `case` statements over fields of one name but different enumerations apart.
+- Seven new rules about one unit, all off by default: `mixed-and-or-without-brackets` (`A or B and C`), `same-call-twice-in-a-row`, `inline-body-after-call` (the compiler does not expand such a call and does not say so), `warning-message-off-not-restored` (`{$WARN X OFF}`), `var-param-could-be-out`, `local-hides-unit-level-name`, `interface-name-used-only-here` (`lint-all`, programs only).
+- Six new rules that were measured on real code before they were written, all off by default: `override-reads-field-set-later`, `exception-escapes-native-callback`, `dataset-loop-without-disablecontrols` (these three in `lint-all`), `function-body-omits-result-type`, `local-string-set-empty-at-start`, `local-used-only-in-nested-routine`.
+- **Rules of your own as queries on the index.** A file `*.dlrule.json` holds one read-only `SELECT`; its rows are findings of `lint`, `lint-all`, `lint-project`, the MCP tool `lint` and the editor, with `dl:ok`, baseline, `--rule` and SARIF. `drag-lint rule-check` tries one file. Five samples come with drag-lint, all off, each with a wrong and a right version. See the wiki page [own-rules](docs/wiki/own-rules.md).
+- Rules in `_D-RAG\rules` of a project run on a machine only after its user has allowed them once: `drag-lint rule-allow` (`--dry-run` names them, `--revoke` takes it back). Without it a run gives the notice `index-rules-not-allowed` and exits 2 instead of 0. Other new notices: `index-rule-failed` (exit 2) and `index-rule-limited`.
+- Limits of such a rule: a time limit that also stops a long `instr`, `replace`, `trim`, `ltrim` or `rtrim`; a pattern of `LIKE` or `GLOB` holds at most 200 characters; `unhex` is not allowed.
+
+### Fixed
+- `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
+- Class and record helpers: the helper that is active at the place comes before the members of the type itself, also for `X.M`. The `overload` routines of a type and of its helper are one set, and the arguments choose. A number, a text or a Boolean is never passed to a pointer such as `PByte` or `PInteger`. Where two helpers of the same type are in reach nothing is bound.
+- Effects of a routine: a function that keeps its answers in a dictionary of its own object, and its callers, are "not proven" and no longer "writes its own fields". `TFile.ReadAllText`, `TFile.OpenRead` and a stream opened with `fmOpenRead` are no longer "writes global state".
+- `code-list var-params`: a method called as `Reader.Fill(N)` was taken for an event handler and left out; it is listed now.
+- MCP tool `lint` reports what `drag-lint lint` reports: the settings, the rules that are off by default, the checks beyond the query rules and `dl:ok` markers count. It never writes an index.
+- `lint <file> --rule a,b` runs only `a` and `b` (it ran every rule and filtered), and `--rule missing-doc,doc-drift` reports again instead of nothing. It also reports the stale and unused `dl:ok` markers that name one of them, as `--rule a` does.
+- `lint`, `lint-project` and `check-ast` write their text to `--output <file>`; without `--json` the switch was ignored.
+- `drag-lint sql --timeout-ms` stops one long call of `instr`, `replace`, `trim`, `ltrim` or `rtrim`.
+- `layering-violation` says when it cannot run: a layers file that is missing, is no JSON object or describes no layer is a failed rule (stderr, a `rule-skipped-error` row, exit code 2) in `lint-all` and `lint-project`. Without a layers file a default run says nothing.
+- Folders that two programs make at the same moment: the repository tools, DL Console, the viewer, the converter editor and the link handler no longer fail.
+- Site pages: a character outside the first 65536 (an emoji) is shown; it was two broken characters.
+- `site`: when the charts cannot be laid out the error keeps its cause.
+- The help of `index` says what `--recompile`, `--deep` and `--shallow` do: `--recompile` (the default) parses only changed files; a folder or project walk is deep by default.
+- `repo seed-fb` and `repo refresh-schema` read every file when `--ddl` is given more than once; only the first one was read.
+- ORM generator: names with small letters, blanks or other characters, a column `X` beside `FX`, and columns with the name of a run-time library routine or type (`LENGTH`, `COPY`, `BYTE` ..) give units that compile and SQL that runs. A name no class can be written for is refused with its name.
+- ORM generator: a one-byte column in VARBINARY or VARCHAR .. OCTETS is saved as one byte (it was Firebird error -338).
+- `main-thread-deadlock` no longer takes a lock in a `threadvar` for one lock.
+- `proptree` and the converter take the VCL or FMX class of a bare unit name from the framework of the form or project.
+- `uses-report --json` without `--output` prints the rows. `ask --out-root` takes a relative folder.
+- Options page: a settings file that another program holds is reported when the presets are read or deleted.
+- Converter: the texts say what an older engine cannot do.
+- A `DCC_Define` in a property group without a condition counts for the index and for lint, in the order of the file. It was ignored.
+- `check-unit`, `ghost-check`, `uses-fix`, `uses-audit` and the lint tree compile a unit with the defines of the project. They compiled it without them.
+
+### Repository
+- A test run that selects no test fails and says why.
+- `featuregen` stops with an error that names the folder when the engine has no `rules` folder or no rule file in it, before a page is written.
+
 ## v2.8.0 -- 2026-12-25
 
 ### IDE plugin and DL Console

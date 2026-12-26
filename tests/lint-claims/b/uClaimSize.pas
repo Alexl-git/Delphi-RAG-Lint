@@ -615,7 +615,7 @@ begin
   V27:= 27; Inc(Counter, V27);
 end;
 
-function ManyLocalsToo(pCount: Integer): Integer; //~G:many-locals
+function ManyLocalsToo(pCount: Integer): Integer; //~V:many-locals
 begin
   Result:= 0;
   var W1: Integer:= pCount + 1; Inc(Result, W1);

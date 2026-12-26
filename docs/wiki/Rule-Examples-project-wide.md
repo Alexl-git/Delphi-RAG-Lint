@@ -2635,6 +2635,89 @@ begin
 end;
 ```
 
+## interface-name-used-only-here
+
+Routine or constant of the interface section that only the implementation of its own unit uses. Needs every program that compiles the unit in the index; silent for packages and libraries
+
+Everybody who uses the unit sees RoundedUp and may start to call it. As long as only this unit needs it, it belongs in the implementation section: then it can change without a look at other units.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Pages;
+
+interface
+
+function PageCount(ALines, ALinesPerPage: Integer): Integer;
+function RoundedUp(AValue, AStep: Integer): Integer;
+
+implementation
+
+function RoundedUp(AValue, AStep: Integer): Integer;
+begin
+  Result := (AValue + AStep - 1) div AStep;
+end;
+
+function PageCount(ALines, ALinesPerPage: Integer): Integer;
+begin
+  Result := RoundedUp(ALines, ALinesPerPage);
+end;
+
+end.
+```
+
+```pascal
+program PageDemo;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Pages in 'Pages.pas';
+
+begin
+  Writeln(PageCount(100, 60));
+end.
+```
+
+**Right**
+
+```pascal
+unit Pages;
+
+interface
+
+function PageCount(ALines, ALinesPerPage: Integer): Integer;
+
+implementation
+
+function RoundedUp(AValue, AStep: Integer): Integer;
+begin
+  Result := (AValue + AStep - 1) div AStep;
+end;
+
+function PageCount(ALines, ALinesPerPage: Integer): Integer;
+begin
+  Result := RoundedUp(ALines, ALinesPerPage);
+end;
+
+end.
+```
+
+```pascal
+program PageDemo;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Pages in 'Pages.pas';
+
+begin
+  Writeln(PageCount(100, 60));
+end.
+```
+
 ## interface-reference-cycle
 
 Interface reference cycle (ARC leak)
@@ -2816,7 +2899,7 @@ end;
 
 Unit dependency crosses an architectural layer
 
-A lower layer that uses a form can no longer be built, tested or reused without the user interface.
+A lower layer that uses a form can no longer be built, tested or reused without the user interface. The rule needs a file that names the layers and says which may use which: `drag-lint-layers.json` in the folder of the run, or `--layers <file>`. The wiki page lint-project shows it. Without that file the rule is silent.
 
 Default: ON, warning.
 

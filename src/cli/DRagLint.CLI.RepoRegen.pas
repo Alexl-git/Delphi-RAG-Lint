@@ -248,7 +248,7 @@ function RunRepoDdlVerb(const pRepoPath: string): Integer;
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
@@ -451,6 +451,7 @@ begin
     VRepo := OpenRepository(pRepoPath, True);
     try
       VInput.Repo := ReadRepoSchemaModel(VRepo);
+      VInput.NoneRecords := LoadNoneRecords(VRepo);
     finally
       VRepo.Free;
     end;
@@ -466,6 +467,8 @@ begin
     on E: Exception do
       if (E is ERgRepoReadError) or (E is ERgPlanError) or (E is EFbConnStringError) then
         Exit(Refuse(SUB_PLAN, E.Message))
+      else if E is ENoneRecordError then
+        Exit(Refuse(SUB_PLAN, E.Message + ' (correct or remove it with repo ddl ' + OPT_NONE_RECORD + ' .. --save)'))
       else
         raise;
   end;

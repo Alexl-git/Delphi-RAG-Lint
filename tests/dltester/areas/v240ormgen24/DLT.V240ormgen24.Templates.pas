@@ -61,10 +61,10 @@ type
     [TearDownFixture] procedure TearDownFixture;
 
     { white box: the header upgrader }
-    /// <summary>Removing the `with Source as T do` header qualifies region 4: `var LSource:= T(Source);` and
+    /// <summary>Removing the `with Source as T do` header qualifies region 4: `var LSource: T:= T(Source);` and
     /// `Self.f&lt;C&gt; := LSource.&lt;C&gt;;`, no `f&lt;C&gt; := &lt;C&gt;;` is left.</summary>
     [Test] procedure HeadersQualifyAssignRegion;
-    /// <summary>Removing the `with Dest as T do` header qualifies region 6: `var LDest:= T(Dest);` and
+    /// <summary>Removing the `with Dest as T do` header qualifies region 6: `var LDest: T:= T(Dest);` and
     /// `LDest.&lt;C&gt; := Self.f&lt;C&gt;;`, no `&lt;C&gt; := f&lt;C&gt;;` is left.</summary>
     [Test] procedure HeadersQualifyAssignToRegion;
     /// <summary>A unit the 2.3 upgrader left with the new header and an unqualified region 4 / 6 is repaired on the
@@ -454,7 +454,7 @@ begin
   Assert.AreEqual('', FSetupError, 'setup');
   var Body: string:= RegionBody(HeaderText(FPart.Text(U_FILE)), '4');
   Assert.IsFalse(TRegEx.IsMatch(Body, PAT_SELF_4), 'self-assignment left in region 4: ' + Body);
-  Assert.IsTrue(TRegEx.IsMatch(Body, 'var\s+LSource\s*:=\s*TmcORMGEN24\(Source\)\s*;'), 'no LSource: ' + Body);
+  Assert.IsTrue(TRegEx.IsMatch(Body, 'var\s+LSource: TmcORMGEN24:=\s*TmcORMGEN24\(Source\)\s*;'), 'no LSource: ' + Body);
   Assert.IsTrue(TRegEx.IsMatch(Body, PAT_QUAL_4), 'region 4: ' + Body);
 end;
 
@@ -463,7 +463,7 @@ begin
   Assert.AreEqual('', FSetupError, 'setup');
   var Body: string:= RegionBody(HeaderText(FPart.Text(U_FILE)), '6');
   Assert.IsFalse(TRegEx.IsMatch(Body, PAT_SELF_6), 'self-assignment left in region 6: ' + Body);
-  Assert.IsTrue(TRegEx.IsMatch(Body, 'var\s+LDest\s*:=\s*TmcORMGEN24\(Dest\)\s*;'), 'no LDest: ' + Body);
+  Assert.IsTrue(TRegEx.IsMatch(Body, 'var\s+LDest: TmcORMGEN24:=\s*TmcORMGEN24\(Dest\)\s*;'), 'no LDest: ' + Body);
   Assert.IsTrue(TRegEx.IsMatch(Body, PAT_QUAL_6), 'region 6: ' + Body);
 end;
 

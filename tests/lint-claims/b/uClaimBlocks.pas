@@ -321,7 +321,7 @@ begin
     if FCount = 4 then
     begin
       Report('four');
-      Continue; //~G:redundant-jump
+      Continue; //~V:redundant-jump
     end;
   end;
   for var I: Integer:= 1 to pCount do
@@ -343,12 +343,12 @@ begin
   if pCount > 1 then
   begin
     Work;
-    Exit; //~G:redundant-exit
+    Exit; //~V:redundant-exit
   end
   else
   begin
     Report('x');
-    exit; //~G:redundant-exit
+    exit; //~V:redundant-exit
   end;
 end;
 

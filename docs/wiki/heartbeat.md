@@ -68,6 +68,14 @@ The open transaction rolls back, as after a kill. **Re-run a library killed afte
 a plain re-run re-parses every file, because the indexer fingerprint is stamped only at the end of a run.
 To stop a run from outside, use the existing `stop-now --db <its database> --force` (without a scope every engine of this user is asked); there is no separate nudge.
 
+## A wait before the database is open (2.9)
+
+The stages begin when the database is open. Before that the start is watched too: when the main thread of `index`
+uses no processor time for 20 seconds, a line on stderr says what it waits for, and again every 20 seconds:
+`NOTE: index: waiting for 20 s while taking the lock <db>.indexing.lock (the run ends after 600 s without progress).`
+After 10 minutes the run ends with exit 8 and a line `ERROR: index: nothing moved ...`. No database was changed and
+the lock file is gone, so the same command can be started again. A start that works is never ended, however slow.
+
 ## A second writer waits on it (1.41)
 
 Asked `status<TAB>beat<TAB>writing`, the pipe adds `writing=<db>|<db>...`: the

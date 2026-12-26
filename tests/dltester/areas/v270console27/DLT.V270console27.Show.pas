@@ -86,7 +86,8 @@ var
   Command: string;
 begin
   for Command in ['', 'drag-lint', 'index --project a.dproj', 'format a.pas', 'purge-locals', 'font-replace --from A --to B', 'describe x',
-    'serve', 'rename --name A', 'protocol register', 'rules disable x', 'settings set a b', 'stop-now', 'brand-new-verb'] do
+    'serve', 'rename --name A', 'protocol register', 'rules disable x', 'settings set a b', 'stop-now', 'brand-new-verb',
+    'rule-check a.dlrule.json --db a.sqlite', 'rule-allow --db a.sqlite', 'rule-allow --db a.sqlite --dry-run'] do
   begin
     Assert.AreNotEqual('', PlanShow(Command, PROJECT, DB).Refusal, 'refused: ' + Command);
     Assert.AreEqual('', PlanShow(Command, PROJECT, DB).Args, 'nothing to run: ' + Command);
@@ -96,12 +97,12 @@ end;
 procedure TDLTV270Console27ShowTest.RealVerbs_OnlyReviewedReadersRun;
 const
   { reviewed 2026-12-24: without a flag off the console's list none of them writes a source, a report or a setting; lint and lint-all may
-    refresh a stale index first }
-  REVIEWED: array[0..45] of string = ('flow', 'font-report', 'site', 'ambiguous-calls', 'ask', 'butterfly', 'call-path', 'callgraph', 'check-init', 'communities',
+    refresh a stale index first; rule-check without a file only opens the tab Own rules }
+  REVIEWED: array[0..46] of string = ('flow', 'font-report', 'site', 'ambiguous-calls', 'ask', 'butterfly', 'call-path', 'callgraph', 'check-init', 'communities',
     'context', 'coverage', 'cycles', 'deps-report', 'doc-drift', 'exception-facts', 'explain', 'find-callees', 'find-deadcode', 'find-unit',
     'happens-before', 'helpers-of', 'hover', 'impact', 'implementors', 'info', 'lint', 'lint-all', 'lint-project', 'metrics', 'outline',
     'overview', 'query', 'report', 'resolve-dbs', 'reverse-calltree', 'schema', 'slice', 'sql', 'surface', 'todos', 'top', 'typeat',
-    'usages', 'uses-audit', 'wiring');
+    'usages', 'uses-audit', 'wiring', 'rule-check');
   MIN_VERBS = 100;  { a harvest that finds fewer read the help wrongly }
   EXEMPT_VERB = 'verb'#9;
 var

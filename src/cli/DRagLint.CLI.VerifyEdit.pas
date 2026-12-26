@@ -98,7 +98,7 @@ function RunVerifyEditVerb(const pArgs: TArgs): Integer;
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
     Winapi.Windows
   , System.SysUtils
   , System.Classes

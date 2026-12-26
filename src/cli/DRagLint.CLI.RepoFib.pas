@@ -53,7 +53,7 @@ function RunRepoFibVerb(const pSub, pProject, pOutFile: string; pJson: Boolean):
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   System.SysUtils,
   System.IOUtils,
   DRagLint.Core.Model,

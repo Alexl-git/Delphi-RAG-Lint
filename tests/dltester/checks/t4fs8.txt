@@ -285,6 +285,7 @@
 	.4a LOCKED NON-MEMBER: the walk never opened it (no SKIP line)
 	.4b and the in-closure finding is still reported
 	.4c POSITIVE CONTROL: locking a MEMBER does produce a SKIP line
+	.4d and the run ends in order: exit 2, no FATAL
 	.EXPLICIT: and nothing is reported as skipped
 	.EXPLICIT: pointing at the very same file DOES offer the fix
 	.REPORT: and the skip is NAMED, not silent

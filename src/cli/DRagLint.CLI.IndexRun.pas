@@ -170,6 +170,7 @@ implementation
 
 uses
   DRagLint.CLI.RenewHint
+  , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
@@ -2056,8 +2057,14 @@ begin
 
   T0:= TStopwatch.StartNew;
   try
-    if not AcquireIndexLock(AItem.DbPath) then Exit(False); { #17: another run owns this database }
-    Store:= TSQLiteSymbolStore.Create(AItem.DbPath);
+    try
+      StartWatchStep('index', 'taking the lock ' + AItem.DbPath + '.indexing.lock');
+      if not AcquireIndexLock(AItem.DbPath) then Exit(False); { #17: another run owns this database }
+      StartWatchStep('index', 'opening the database ' + AItem.DbPath);
+      Store:= TSQLiteSymbolStore.Create(AItem.DbPath);
+    finally
+      StartWatchEnd;
+    end;
     if GetEnvironmentVariable(SECTION_RAISE_ENV) = '1' then raise EInvalidOpException.Create('test seam ' + SECTION_RAISE_ENV);
     (Store as TSQLiteSymbolStore).ProjectScoped:= AItem.Mode = smClosure; { 1.69 FWREC-2: see LinkFormFiles }
     { Ruling 1: never downgrade. Before Migrate, so a refusal leaves the file
@@ -3120,6 +3127,7 @@ var
     reads. DLTester DLT.T4fs2.IndexRebuildRecompile group 7 pins both halves. }
 
 begin
+  StartWatchEnd; { every section watches its own start }
   EngineDir:= ExtractFilePath(ParamStr(0));
   ConfigPath:= AArgs.WorkspaceConfig; // --config <path>
 
@@ -4514,6 +4522,7 @@ begin
     guard) and a broken one is the user's to fix, not ours to half-read. BOTH
     walks this verb makes are checked: from the target (DB selection, below)
     and from the CWD (the size guard). Each is loaded ONCE and reused. }
+  StartWatchStep('index', 'reading the manifest for ' + IndexTarget);
   var TargetManifest: TIndexManifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), IndexTarget);
   if ManifestWriteRefused('index', TargetManifest) then Exit(2);
   var CwdManifest: TIndexManifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
@@ -4600,6 +4609,7 @@ begin
     fingerprint stamp on an existing one. The pipeline below needs a store to report what it
     would do, so a dry run gets a throw-away in-memory one. The cost: a dry run does not
     preview refusals that read the stored DB (project-tag conflict, engine older than DB). }
+  StartWatchStep('index', 'checking the folder and the state of ' + ResolvedDb);
   if not AArgs.DryRun then CreateFolderIfMissing(DbHome);
 
   { REFUSE A FOLDER INTO A PROJECT DATABASE BEFORE ANYTHING WRITES. The same
@@ -4684,8 +4694,11 @@ begin
 
   { #17: another run owns this database. --dry-run writes nothing (an in-memory
     store), so it never takes the lock and runs beside a writer. }
+  StartWatchStep('index', 'taking the lock ' + ResolvedDb + '.indexing.lock');
   if (not AArgs.DryRun) and (not AcquireIndexLock(ResolvedDb)) then Exit(2);
+  StartWatchStep('index', 'opening the database ' + ResolvedDb);
   Store:= TSQLiteSymbolStore.Create(if AArgs.DryRun then ':memory:' else ResolvedDb);
+  StartWatchEnd;
   { Ruling 1: never downgrade. Before Migrate, so a refusal leaves the file
     byte-identical. Exit 2, the code every other refusal in this verb uses. }
   if RefuseIfEngineOlderThanDb(Store, ResolvedDb) then Exit(2);

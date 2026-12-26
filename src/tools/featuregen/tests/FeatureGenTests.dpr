@@ -559,7 +559,7 @@ end;
 { 1.70 FEATUREGEN-ENGINE: one engine resolution for build / check / find / verify / audit / import-help. }
 procedure TestResolveEngine;
 var
-  lWork, lWt, lFake, lMsg: string;
+  lWork, lWt, lFake, lRules, lMsg: string;
 
   function TryResolve(const pRepo, pExplicit, pEnv: string): string;
   begin
@@ -577,6 +577,15 @@ begin
   lWork := FreshDir('resolve-engine');
   lFake := TPath.Combine(lWork, 'my-engine.exe');
   TFile.WriteAllText(lFake, 'x', TEncoding.ASCII);
+  // without its rule files the engine names a part of the rules only, and exits 0
+  lRules := TPath.Combine(lWork, 'rules');
+  TryResolve(SiteDir, lFake, '');
+  Check('Engine.NoRulesFolder', Pos(lRules + ' is missing', lMsg) > 0, lMsg);
+  TDirectory.CreateDirectory(lRules);
+  TFile.WriteAllText(TPath.Combine(lRules, 'compliance.json'), '{}', TEncoding.ASCII);
+  TryResolve(SiteDir, '', lFake);
+  Check('Engine.EmptyRulesFolder', Pos(lRules + ' holds no', lMsg) > 0, lMsg);
+  TFile.WriteAllText(TPath.Combine(lRules, 'a.scm'), '; x', TEncoding.ASCII);
   // a plain checkout (no .git file): the explicit one, then the environment, then the site-format default
   Check('Engine.ExplicitWins', TryResolve(SiteDir, lFake, 'C:\no\such.exe') = lFake, lMsg);
   Check('Engine.EnvBeatsDefault', TryResolve(SiteDir, '', lFake) = lFake, lMsg);
@@ -592,6 +601,8 @@ begin
   TFile.WriteAllText(TPath.Combine(lWt, 'features\site-format.json'),
     TFile.ReadAllText(TPath.Combine(SiteDir, 'features\site-format.json')).Replace('none.exe', 'here.exe'), TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(lWt, 'here.exe'), 'x', TEncoding.ASCII);
+  TDirectory.CreateDirectory(TPath.Combine(lWt, 'rules'));
+  TFile.WriteAllText(TPath.Combine(lWt, 'rules\a.scm'), '; x', TEncoding.ASCII);
   TFile.Copy(TPath.Combine(SiteDir, 'exemptions.tsv'), TPath.Combine(lWt, 'exemptions.tsv'));
   TFile.WriteAllText(TPath.Combine(lWt, '.git'), 'gitdir: elsewhere', TEncoding.ASCII);
   TryResolve(lWt, '', '');
@@ -1547,6 +1558,9 @@ begin
   TFile.Copy(ParamStr(0), TPath.Combine(lDir, GOLDEN_STUB_NAME), True);
   for lName in ['help.txt', 'rules.json'] do
     TFile.Copy(GoldenFile(pRepo, 'engine\' + lName), TPath.Combine(lDir, lName), True);
+  // the frozen rules.json is complete; ResolveEngine asks for the folder
+  TDirectory.CreateDirectory(TPath.Combine(lDir, 'rules'));
+  TFile.WriteAllText(TPath.Combine(lDir, 'rules\stub.scm'), '; stub', TEncoding.ASCII);
   GGoldenEngine := TPath.Combine(lDir, GOLDEN_STUB_NAME);
   Result := GGoldenEngine;
 end;
@@ -3009,6 +3023,8 @@ begin
   CheckText('Console.SelectBesideApplyDoesNotWrite', '--plan:flag --apply:flag! --project:file --select:text', ConsoleShape(lC));
   lC := OneCommand('demo [--build-config <c>] [--config C] [--name N] [--limit N] [--target "<connection of a NEW local file>"]');
   CheckText('Console.KindsOfShortPlaceholders', '--build-config:text --config:text --name:text --limit:number --target:text', ConsoleShape(lC));
+  CheckText('Console.GroupNameIsNoFile', '<map>:text --group:text', ConsoleShape(OneCommand('demo <map> --group <group>')));
+  CheckText('Console.GroupProjectIsAFile', '--group:file', ConsoleShape(OneCommand('demo --group <x.groupproj>')));
   lC := OneCommand('document [--stubs|--apply|--json|--format json|--no-backup]');
   CheckText('Console.ModifiersDoNotExclude', '', ExclusiveShape(lC));
   lC := OneCommand('rename --to <New> [--json|--plan|--apply|--no-backup] [--format json|--json]');

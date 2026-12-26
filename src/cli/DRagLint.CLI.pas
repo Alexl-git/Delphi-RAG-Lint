@@ -23,12 +23,13 @@ function Run: Integer;
 implementation
 
 uses
-  DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
+  DRagLint.Core.CmdArgs, DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
   DRagLint.CLI.JsonAnswers { 2.8 JSON28: --json aliases },
   DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.RenewHint
   , DRagLint.CLI.VerbHint
+  , DRagLint.Core.DirWalk { TryCreateFolder }
   , DRagLint.Core.FileTime
   , Winapi.Windows
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
@@ -43,6 +44,8 @@ uses
   , DRagLint.CLI.CoverageVerb { v210 N24: coverage verb: own flags, read-only }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.FontReport { v270 FONTS27: font-report verb: own flags }
+  , DRagLint.CLI.RoutineHistory { v290 HISTORY29: routine-history verb: own flags }
+  , DRagLint.CLI.CodeMap { 2.9: codemap verb: own flags }
   , DRagLint.CLI.FontReplace { v280 FONTREPL28: font-replace verb: own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
@@ -132,7 +135,9 @@ uses
   , DRagLint.CLI.MigrateDbs { migrate-dbs verb + the manifest pair rule (v1511 SPLIT) }
   , DRagLint.CLI.Workspace { workspace / forms-csv / menu-tree / menu-drift verbs (v1511 SPLIT) }
   , DRagLint.CLI.Sql { sql verb (v1511 SPLIT) }
+  , DRagLint.CLI.IndexRules { 2.9 QRULE29: rule-check, the rules on the index }
   , DRagLint.CLI.Wiki { wiki verb (v1511 SPLIT) }
+  , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.CLI.IndexRunMark { 2.6: the started-not-finished mark of an index run }
   , DRagLint.CLI.Shutdown { ide-release / shutdown verbs (v1511 SPLIT) }
   , DRagLint.CLI.Schema { schema verb (v1511 SPLIT) }
@@ -872,7 +877,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -1074,6 +1079,7 @@ begin
     // INBOX 2.4: no fuzzy suggestions -- zero rows means "no such symbol".
     else if A = '--exact' then Result.ExactOnly:= True
     else if A = '--dry-run' then Result.DryRun:= True
+    else if A = '--revoke' then Result.Revoke:= True
     else if A = '--diff' then Result.ShowDiff:= True
     else if A = '--quiet'   then Result.Quiet := True
     else if A = '--no-user-defaults' then { applied at the top of ParseArgs (environment), nothing to record }
@@ -1381,6 +1387,7 @@ begin
       Inc(i);
       Result.MinConfidence:= ParamStr(i);
     end
+    else if A = '--deadlocks' then Result.Deadlocks:= True // 2.9 DEADLOCK29: flow
     else if A = '--run-time' then Result.RunTimeLinks:= True // 2.8 FLOW28: call-path
     else if A = '--candidates' then Result.Candidates:= True // 2.8 query border-links: likely protocols
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
@@ -1804,6 +1811,7 @@ begin
     end
     else if A = '--since' then Result.DocSince:= True
     else if A = '--migrate-pure' then Result.DocMigratePure:= True
+    else if A = '--check-examples' then Result.DocCheckExamples:= True
     { 1.52 FRAME F2: flags of check-init, repo, explain and rules disable / enable (verbs in their own units) }
     else if (A = '--scope') and (Result.Command = 'rules') and (i < ParamCount) then
     begin
@@ -1874,6 +1882,10 @@ begin
     else if (A = '--dataset') and (i < ParamCount) then Inc(i) // repo read-dfm: DRagLint.CLI.RepoDfm reads it from ParamStr
     else if (A = '--select') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: the change-set id file, read from ParamStr
     else if (A = '--table') and (i < ParamCount) then Inc(i)
+    { 2.9 FEV29-A: repo event-side and repo describe --event-sides; read from ParamStr }
+    else if (A = '--set') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--size') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) { 2.9 FEV29-D: repo read-orm }
+    else if ((A = '--derive') or (A = '--event-sides')) and (Result.Command = 'repo') then { switch, read from ParamStr }
     else if (A = '--mode') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) // repo gen-fib-consumer (v163 RG-FIB): DRagLint.CLI.RepoFibConsumer reads it from ParamStr
     else if (A = '--form') and (i < ParamCount) then Inc(i) // repo describe (v162 FR3-CLI): DRagLint.FieldRepo.Describe reads it from ParamStr
     else if (A = '--view') and (i < ParamCount) then Inc(i) // repo describe: ditto
@@ -1922,6 +1934,16 @@ begin
     else if (A = '--overlays') and (i < ParamCount) then begin Inc(i); Result.GhostOverlays:= ParamStr(i); end
     // v0.57: text-constant search flags
     else if (A = '--text') and (i < ParamCount) then begin Inc(i); Result.TextQuery:= ParamStr(i); end
+    else if (A = '--scm') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ScmQuery:= ParamStr(i);
+    end
+    else if (A = '--pattern') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ScmPattern:= ParamStr(i);
+    end
     else if (A = '--concept') and (i < ParamCount) then
     begin
       Inc(i);
@@ -2067,6 +2089,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--timestamp-bind') and (i < ParamCount) then Inc(i) { 2.5 ORMBINDTS25 }
     else if (Result.Command = 'repo') and (A = '--domain-bind') and (i < ParamCount) then Inc(i) { 2.6 ORMBIND26: repeatable, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--stream-form') and (i < ParamCount) then Inc(i) { 2.7 ORMBIN27: read by CLI.Repo, as the next one }
+    else if (Result.Command = 'repo') and (A = '--field-events') and (i < ParamCount) then Inc(i) { 2.9 FEV29-B: read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--base-units') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
@@ -2562,6 +2585,7 @@ begin
       Exit(2);
     end;
 
+    if MatchText(Args.Command, ['lint', 'lint-all', 'lint-project', 'rules', 'explain', 'allow', 'review-markers', 'rule-check', 'team-export']) then UseIndexRules(Args); { 2.9 QRULE29 }
     { --rule a,b,c (wave 148 RO): a comma list limits the report to those rules AND enables
       each one (an explicit request, like --enable). Every id is validated first, so an
       unknown id is still exit 2 and never a silent empty report. Rule is cleared: the
@@ -2638,6 +2662,8 @@ begin
     TSharedFacts.ProjectTag:= if Length(Args.DbPaths) > 1 then '' else ProjectTagOfDb(Args.DbPath);
     { 1.40 heartbeat: the verbs the IDE waits on publish their status record on a status-only pipe; it closes
       at exit (the unit's finalization). Advisory -- a run without one is judged the old way. }
+    if Args.Command = 'index' then StartWatchStep(Args.Command, 'loading sqlite3.dll'); { 2.9: ended when the database is open }
+    if BeatChannelEnabledFor(Args.Command) then LoadSqliteEarly; { before the status thread of the next line starts }
     BeatChannelOpen(if (Args.Command = 'cycles') and Args.Fix then 'cycles --fix' else Args.Command, // 142-cyc D4: only the fix run reports
       DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION);
     GStageStallExitMin:= Args.StallExitMin;
@@ -2723,12 +2749,14 @@ begin
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'import-tests'      then Result:= RunImportTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
     else if Args.Command = 'tests'             then Result:= RunTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
+    else if Args.Command = 'routine-history'   then Result:= RunRoutineHistoryVerb
     else if Args.Command = 'code-list'         then Result:= RunCodeListVerb
   else if Args.Command = 'doc-coverage'      then Result:= RunDocCoverageVerb
     else if Args.Command = 'coverage'          then Result:= RunCoverageGateVerb { v210 N24: own flags, DRagLint.CLI.CoverageVerb }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'font-report'       then Result:= RunFontReportVerb { v270 FONTS27 }
+    else if Args.Command = 'codemap'           then Result:= RunCodeMapVerb { v290 }
     else if Args.Command = 'font-replace'      then Result:= RunFontReplaceVerb { v280 FONTREPL28 }
     else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }
     else if Args.Command = 'happens-before'    then Result:= RunHappensBeforeVerb { v156 W2FRAME: own flags, DRagLint.CLI.HappensBefore (lane HB4) }
@@ -2743,6 +2771,8 @@ begin
     else if Args.Command = 'deps-report'       then Result:= DoDepsReport      (Args)
     else if Args.Command = 'schema'            then Result:= DoSchema          (Args)
     else if Args.Command = 'sql'               then Result:= DoSql             (Args)
+    else if Args.Command = 'rule-check'        then Result:= DoRuleCheck       (Args)
+    else if Args.Command = 'rule-allow'        then Result:= DoRuleAllow       (Args)
     else if Args.Command = 'wiki'              then Result:= DoWiki            (Args)
     else if Args.Command = 'ide-release'       then Result:= DoIdeRelease      (Args)
     else if Args.Command = 'manifest'          then Result:= DoManifest        (Args)
@@ -3091,7 +3121,7 @@ begin
         and this runs while an exception is already in flight. }
       try
         var FatalDir:= TInstalledLayout.LogDir(ExtractFilePath(ParamStr(0)));
-        if (FatalDir <> '') and ForceDirectories(FatalDir) then
+        if (FatalDir <> '') and TryCreateFolder(FatalDir) then
         begin
           TFile.AppendAllText(TPath.Combine(FatalDir, 'drag-lint-fatal.log'),
             Format('%s  cmd=%s  %s: %s'#13#10,

@@ -186,7 +186,7 @@ const
   VERB = 'gen-calc';
   EVENT_SUFFIX = '.OnCalcFields';
   STATE_NAMES: array[TFrhState] of string = ('unchanged', 'inserted', 'updated', 'skipped', 'REFUSED');
-  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete');
+  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete', 'add-column');
   PAT_PLAN_LINE = '^#\s*plan\s+(\S+)\s*$';
 
 function CountState(const pPlan: TCalcGenPlan; pState: TFrhState): Integer;

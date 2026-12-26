@@ -58,7 +58,7 @@ function RunRepoCheckConst(const pRepoPath: string): Integer;
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   System.SysUtils,
   System.Classes,
   System.IOUtils,

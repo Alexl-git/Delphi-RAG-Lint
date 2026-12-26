@@ -21,7 +21,7 @@ function RunCoverageGateVerb: Integer;
 implementation
 
 uses
-  System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults, System.Math,
+  DRagLint.Core.CmdArgs, System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults, System.Math,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.Query.Metrics,
   DRagLint.Query.Vcs,

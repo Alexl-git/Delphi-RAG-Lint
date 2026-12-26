@@ -169,6 +169,13 @@ const
 /// </remarks>
 function CalcRegionContent(const pFields: TArray<TFrhField>; out pContent, pReason: string): Boolean;
 
+/// <summary>The calculated fields in the order they have to be calculated.</summary>
+/// <param name="pFields">The fields; those with a Body are ordered. The macros of every Body can be read.</param>
+/// <param name="pCycle">Receives a cycle, `A -> B -> A`; '' when there is none.</param>
+/// <returns>The fields with a body, each after the ones it reads; without meaning when there is a cycle.</returns>
+/// <remarks>A field that reads itself is no cycle, as in CalcRegionContent.</remarks>
+function CalcFieldOrder(const pFields: TArray<TFrhField>; out pCycle: string): TArray<TFrhField>;
+
 /// <summary>Text of a field-event region.</summary>
 /// <param name="pFields">Persistent fields of the dataset.</param>
 /// <param name="pBody">Stored code with field macros.</param>
@@ -406,6 +413,7 @@ uses
   DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.DfmReadPlan,
+  DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.HandlersRegions;  // dl:ok uses-global-census@41ef -- REVIEWED 2026-11-24 INT-W2: DLFR_CRLF is the line end the region hash is made over
 
 const
@@ -714,6 +722,18 @@ begin
     end;
   pContent := string.Join('', VBlocks);
   Result := True;
+end;
+
+function CalcFieldOrder(const pFields: TArray<TFrhField>; out pCycle: string): TArray<TFrhField>;
+var
+  VOrder: TCalcOrder;
+begin
+  VOrder := TCalcOrder.Create(pFields);
+  try
+    Result := VOrder.Order(pCycle);
+  finally
+    VOrder.Free;
+  end;
 end;
 
 function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: string; out pContent, pReason: string): Boolean;
@@ -1320,7 +1340,7 @@ end;
 
 function MaxLenName(const pTable, pColumn: string): string;
 begin
-  Result := (pTable + '_' + pColumn + '_MAXLEN').ToUpper.Replace('$', '_');
+  Result := OrmIdentifier((pTable + '_' + pColumn + '_MAXLEN').ToUpper);
 end;
 
 { Constants of the unit itself; those of methods and types are other names. }

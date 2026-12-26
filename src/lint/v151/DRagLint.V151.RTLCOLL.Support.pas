@@ -657,6 +657,15 @@ begin
       else Result.Add(L, IsTarget);
     end;
   end;
+  { 2.9: `var X:= TFoo.Create`; without its declaration X would be looked for in the whole file }
+  for var M: TMatch in TRegEx.Matches(AText, '\bvar\s+(' + IDENT + ')\s*:=\s*(?:(' + IDENT + '(?:\.' + IDENT + ')*?)\s*(?:<[^;()]*>\s*)?\.\s*Create\b)?', [roIgnoreCase]) do
+  begin
+    var L: string:= LowerCase(M.Groups[1].Value);
+    var IsTarget: Boolean:= (M.Groups.Count > 2) and FTargets.Contains(LowerCase(BaseTypeName(M.Groups[2].Value)));
+    var Old: Boolean;
+    if Result.TryGetValue(L, Old) then IsTarget:= IsTarget and Old;
+    Result.AddOrSetValue(L, IsTarget);
+  end;
 end;
 
 function TScan.Body(AIdx: Integer): string;

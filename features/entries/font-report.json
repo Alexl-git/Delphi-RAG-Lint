@@ -10,11 +10,16 @@
   "help": {
     "what": "`drag-lint font-report --project <x.dproj>` lists every font the forms and the code of a project set: the number of units and places, the sizes and styles, and for each unit its fonts. A font that the source does not tell (computed, copied from another font, or left to the ancestor form) is listed too.",
     "when": "Use it before you reduce the number of fonts, unify the look of the forms, or tell a customer which fonts the application needs.",
-    "example": "```text\ndrag-lint font-report --project App.dpr --html --output fonts.html\n```\n\nwrites one page. Select a font to see its units, and a unit to see its places; a place opens the source in the IDE.",
+    "example": "```text\ndrag-lint font-report --project App.dpr --html --output fonts.html\n```\n\nwrites one page. Select a font to see its units, and a unit to see its places; a place opens the source in the IDE. In RAD Studio, **drag-lint > Reports > Fonts of the project** shows the same page.",
     "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--places` adds every place to the text; `--json` or `--html` choose another format; `--output <file>` writes to a file."
   },
   "wikiPage": "font-report",
   "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Reports > Fonts of the project",
+      "steps": ["Open the project", "Choose drag-lint > Reports > Fonts of the project", "Select a font to see its units and places; press Replace this font... to name another one and tick the places that change"]
+    },
     {
       "type": "cli",
       "verb": "font-report",
@@ -71,11 +76,10 @@
       "command": "drag-lint sbom --project <App.dproj> --fonts --output <App.cdx.json>   (each font is an external component: needed, not delivered)"
     }
   ],
-  "access": "cli-only",
   "verified": {
     "date": "2026-12-25",
     "by": "ENGINE",
     "build": "2.7.0",
-    "surfaceHash": "d91c021659d26ced646fbcb2f9eee3a8afc3b3ec4b0931f901676dee7de102cd"
+    "surfaceHash": "edd5d2251c859fcf40910d87d5d8fefb254c2476031fa0578d508164682b730f"
   }
 }

@@ -61,6 +61,7 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.DragLintUri;
 
 const
@@ -128,7 +129,7 @@ begin
   end;
   Bytes:= TEncoding.UTF8.GetBytes(FormatLogLine(pText) + sLineBreak);
   try
-    if (LogDir <> '') and not DirectoryExists(LogDir) and not ForceDirectories(LogDir) then
+    if not TryCreateFolder(LogDir) then
       Exit;
     Stream:= TFileStream.Create(LogPath, (if FileExists(LogPath) then fmOpenWrite else fmCreate) or fmShareDenyWrite);
     try

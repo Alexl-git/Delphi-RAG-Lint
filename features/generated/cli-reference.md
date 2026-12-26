@@ -83,7 +83,7 @@ Described in [arch-diagram](../../docs/wiki/arch-diagram.md).
 Ask one report question and print the answer as text.
 
 ```text
-drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json] [--dl-only]
+drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -106,6 +106,9 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--max-rows` | `N` |  |  |
 | `--since` | `<rev\|YYYY-MM-DD>` |  |  |
 | `--min-support` | `N` |  |  |
+| `--if-leaves` | `<person>` | knowledge-map: also list the units that nobody but this person has changed. |  |
+| `--no-names` |  | knowledge-map: letters (A1, A2, ...) instead of the names of people, and no full path. |  |
+| `--html` |  | knowledge-map: print the map as one page that can be passed on. |  |
 | `--coverage-db` | `<idx>` |  |  |
 | `--out-root` | `<dir>` |  |  |
 | `--pairs-file` | `<f.json>` |  |  |
@@ -844,6 +847,8 @@ drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--appl
 | `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
 | `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--strip` |  | remove the generated documentation instead of writing it. |  |
+| `--check-examples` |  | compile the examples in doc comments that are marked checked="true" instead of writing comments. |  |
+| `--platform` | `<p>` | the platform to compile for; default: the active one of the project. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--migrate-pure` |  | also move documentation of pure forwarding routines to their target. |  |
 | `--only-stale` |  | only symbols whose documentation is older than the code. |  |
@@ -860,6 +865,7 @@ drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--appl
 Described in:
 
 * [AI chart description](../../docs/wiki/ai-chart-description.md)
+* [doc-example-does-not-compile: checked examples in doc comments](../../docs/wiki/doc-examples.md)
 * [document](../../docs/wiki/document.md)
 * [Document it](../../docs/wiki/Document-it.md)
 * [Document project](../../docs/wiki/Document-project.md)
@@ -976,7 +982,7 @@ Described in:
 Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source.
 
 ```text
-drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]
+drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -986,9 +992,14 @@ drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file
 | `--output` | `<file.html>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--findings` | `<lint.json>` | the lint findings file (JSON) shown in the explorer. |  |
 | `--changes-since` | `<rev\|YYYY-MM-DD>` | only what changed since this revision or date. |  |
+| `--owners` |  | colour the map by the number of people who changed each unit (counts, no names). |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--no-source-links` |  | leave the links to the source out. |  |
 | `--wiki` | `<dir>` |  |  |
+| `--guides` | `<dir>` | with --wiki: also make a page of every Markdown file below this folder, linked both ways with the reference. |  |
+| `--link` | `<name>=<folder>[=<url>]` | with --wiki: link the names of another project to its site or wiki in this folder; repeat it for more. |  |
+| `--rtl-help` |  | with --wiki: link the units and types of the RTL, VCL and FireDAC to the online help of Embarcadero. |  |
+| `--library-db` | `<db>\|none` | with --wiki: the library index that says which unit declares a name; default: the one of the manifest. |  |
 
 Described in [Project Explorer](../../docs/wiki/explorer.md).
 
@@ -1189,7 +1200,7 @@ Described in [find-unit](../../docs/wiki/find-unit.md).
 Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets.
 
 ```text
-drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to)
+drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1199,8 +1210,9 @@ drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence h
 | `--depth` | `N` | steps to follow; default 6, with --to 20. |  |
 | `--min-confidence` | `high\|medium\|low` | lowest confidence to list; medium leaves out the candidates. Default low. A target only known at run time is always listed. |  |
 | `--only-project` |  | leave out library calls and messages without a handler in the project. |  |
+| `--deadlocks` |  | list where threads of the project can wait for each other for ever: proved with both ways, possible with what is missing. Takes only --json and --db. |  |
 | `--db` | `PATH` | the index database to read. |  |
-| `--json` |  | print the result as JSON (schema flow/1). |  |
+| `--json` |  | print the result as JSON (schema flow/1; with --deadlocks deadlocks/1). |  |
 
 Described in [flow](../../docs/wiki/flow.md).
 
@@ -1593,20 +1605,25 @@ drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line end
 | `--resolve-only` |  | run only the resolve pass over the files already parsed; no parsing. |  |
 | `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--build-config` | `<Release\|Debug\|name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
-| `--workers` | `N` | number of parallel parse workers; default: from the CPU count. |  |
-| `--all` |  | process every project or section of the manifest instead of one. |  |
-| `--fresh` |  |  |  |
-| `--only` | `<Library>` | run only the named sections (comma list of project or manifest section names). |  |
-| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
-| `--sequential` |  | build the libraries one after the other instead of in parallel. |  |
-| `--no-keep` |  | delete the previous database after a successful swap. |  |
-| `--progress-sec` | `<n>` | seconds between two progress lines. |  |
-| `--rebuild` |  | discard the index content and rebuild it from scratch instead of updating it incrementally. |  |
-| `--config` | `<path>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
-| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
-| `--fresh-into` | `<file>` |  |  |
-| `--recompile` |  | run the project compile after indexing to refresh the compiler-fact tables. |  |
-| `--rule-cache-warm` | `background\|wait\|off` | how the lint rule cache is warmed after a project index: wait (default), background (detached) or off. |  |
+| `--dir` | `<path>` | the same as the path without a flag: the folder or file to index. |  |
+| `--all` |  | every section of the manifest instead of one project. |  |
+| `--only` | `<Sec1,Sec2>` | with --all: only the named sections. |  |
+| `--config` | `<path>` | the manifest to use instead of the one beside the exe. |  |
+| `--platform` | `<win32\|win64>` | with --all: only the sections of this platform. |  |
+| `--recompile` |  | update the index in place; the default. |  |
+| `--rebuild` |  | empty the index of its sources first, then read every file again. |  |
+| `--force-reparse` |  | parse every file again, also the unchanged ones. |  |
+| `--dry-run` |  | list the files and the build configuration; write nothing. |  |
+| `--rule-cache-warm` | `<background\|wait\|off>` | how the cache of the lint rules is filled after a project index; default: wait. |  |
+| `--workers` | `<N>` | how many processes parse; default: from the number of processors. |  |
+| `--use-ignore` |  | honour .gitignore and .hgignore; the default. |  |
+| `--prune` |  | with one file: also remove the files that are gone. |  |
+| `--no-prune` |  | remove nothing; report what would be removed. |  |
+| `--fresh` |  | with --all: build each library index beside the live one and swap it in when it is complete. |  |
+| `--fresh-into` | `<file>` | what a child of --fresh runs with: the file it builds; not for typing. |  |
+| `--sequential` |  | with --fresh: one library after the other. |  |
+| `--no-keep` |  | with --fresh: delete the replaced index. |  |
+| `--progress-sec` | `<n>` | with --fresh: seconds between two progress lines. |  |
 
 Described in:
 
@@ -1881,6 +1898,7 @@ Described in:
 * [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](../../docs/wiki/nil-use-and-hiding-rules.md)
 * [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Dropped results of value-returning RTL functions (OFF)](../../docs/wiki/rtl-result-discarded.md)
+* [Names, parameters, calls and directives of one unit: seven rules (OFF)](../../docs/wiki/local-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1912,6 +1930,7 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--fix` |  | apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--fix-rule` | `<id>` | the id of the rule whose finding is fixed or allowed (with --fix-line). |  |
+| `--platform` | `<p>` | the platform the examples are compiled for; default: the active one of the project. |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--output` | `<report.txt>` |  |  |
 | `--quiet` |  | suppress per-file progress lines written to stderr |  |
@@ -1940,6 +1959,7 @@ Described in:
 * [Spring4D container rules: resolve, registration, captive and build order](../../docs/wiki/di-container-rules.md)
 * [doc-cref-unresolved: references in doc comments that lead nowhere](../../docs/wiki/doc-cref.md)
 * [doc-engine-refresh: engine-written doc text is behind the index](../../docs/wiki/doc-engine-refresh.md)
+* [doc-example-does-not-compile: checked examples in doc comments](../../docs/wiki/doc-examples.md)
 * [Effect-free call in a loop that could move out (lint rule)](../../docs/wiki/effect-free-in-loop-invariant.md)
 * [Finalization reaching a unit already finalized (lint rule)](../../docs/wiki/finalization-after-dependency.md)
 * [Portable finding fingerprints](../../docs/wiki/finding-fingerprints.md)
@@ -2023,6 +2043,7 @@ Described in:
 * [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
 * [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Deadlock with the main thread lint rule (OFF)](../../docs/wiki/main-thread-deadlock.md)
+* [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
 
 ### lint-project
 
@@ -2579,6 +2600,9 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--region` | `<id\|key\|mask>` | the region to select: an id, a key or a mask. |  |
 | `--list` |  | list the available entries and exit; nothing else runs. |  |
+| `--scm` | `"<query>"\|@<file>` | a tree-sitter query, or @ and the file that holds it. |  |
+| `--pattern` | `<name>` | a ready-made query: call, call-inside-except, call-inside-finally, call-inside-loop, call-inside-with, assignment. |  |
+| `--no-preprocess` |  | search inactive conditional branches too. |  |
 | `--text` | `"<phrase>"` | phrase searched for in messages, captions and SQL error strings. |  |
 | `--near` | `<QName>` | the symbol the search is centred on. |  |
 | `--hops` | `1..3` | how many hops to follow (1 to 3). |  |
@@ -2602,6 +2626,7 @@ Described in:
 * [query --kind --all](../../docs/wiki/query-kind-all.md)
 * [query --name-like](../../docs/wiki/query-name-like.md)
 * [query regions](../../docs/wiki/query-regions.md)
+* [query --scm and --pattern](../../docs/wiki/query-scm.md)
 * [query --text --near](../../docs/wiki/query-text-near.md)
 * [query type-usage](../../docs/wiki/query-type-usage.md)
 * [query typecat](../../docs/wiki/query-typecat.md)
@@ -2720,10 +2745,10 @@ drag-lint repo <init|info|import-fb|seed-fb|refresh-schema|backup|restore|gen-me
 drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection "<firebird>"] [--fields "A,B"] [--json] [--output <file>]
 drag-lint repo enum-gen [--in <enum-candidates.json> | --db <index> ... | --project <x.dproj>] [--repo <file.dlrepo>] [--connection "<firebird>"] [--fields "A,B"] [--legacy <file.pas|dir> ...] [--output <Unit.pas>]
 drag-lint repo init (--repo <file> | --project <project file>) (create an empty field repository; exit 1 when the file exists)
-drag-lint repo info (--repo <file> | --project <project file>) [--json|--format json] (path, schema version, rows per table, DL_META keys; 2.6: one line domain binding: <DOMAIN> = ... per saved --domain-bind, with --json the array domainBindings; exit 1 when not a repository)
+drag-lint repo info (--repo <file> | --project <project file>) [--json|--format json] (path, schema version, rows per table, DL_META keys; 2.6: one line domain binding: <DOMAIN> = ... per saved --domain-bind, with --json the array domainBindings; 2.9: the events per side, with --json the object eventSides; exit 1 when not a repository)
 drag-lint repo import-fb --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--replace] (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)
-drag-lint repo seed-fb (--connection "<Firebird connection string>" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)
-drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)
+drag-lint repo seed-fb (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)
+drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)
 drag-lint repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] [--text-size <T.F|DOMAIN>=<n|text|none>[,...]] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (experimental: fill or refresh the repository from the tables a data module describes (cap field-meta: csv, excel, paradox): the same change set as refresh-schema, dry run by default; names normalised to UPPER_CASE identifiers; no row data moves; a kind without field-meta, e.g. firebird, is refused E_CAP_MISSING; exit 0 done, 1 failure, 2 refused)
 drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>] (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)
 drag-lint repo restore --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace] (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing) A #DLREPO 7 or 8 text backup restores into the current schema (9, 1.67).
@@ -2733,7 +2758,7 @@ drag-lint repo gen-orm (--repo <file> | --project <project file>) --code-dir <fo
 drag-lint repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]] (2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as another region of the table's i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..." (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)
 drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--fix-callers --db <index>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]] (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line); --fix-callers --db <index> (1.66): also rewrites the calls of AssignI that the index (built before the upgrade) resolves onto a converted pair's Tmc<T> / Imc<T> (find-callers --receiver-type), in any file, each listed as caller L:C AssignI -> Assign (type) in the dry run; other receivers and untyped calls stay, and a file whose sites no longer read AssignI( is left alone and listed as stale; run repo update-orm as well, it rewrites the regions; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)
 drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]] (2.7: --stream-form services|binary sends the object with WriteTo / ReadFrom; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.
-drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)
+drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 12 -> 13: 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)
 drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)
 drag-lint repo paths (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json] (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)
 drag-lint repo gen-const (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run] (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.
@@ -2743,19 +2768,21 @@ drag-lint repo gen-calc --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] 
 drag-lint repo <gen-handlers|gen-maxlen|renumber-regions> (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--dataset <Name>] [--code-dir <folder>] [--table <T,...>] [--in <file.pas>[;...]] [--apply] [--dry-run] [--json]
 drag-lint repo gen-maxlen --code-dir <folder> [--table <T,...>] (--repo <file> | --project <project file>) [--apply] [--dry-run] [--json] (writes the <TABLE>_<FIELD>_MAXLEN constants into region DLFR 2a of each interface unit i<TABLE>.pas; no --apply = dry run; exit codes as gen-handlers)
 drag-lint repo renumber-regions (--code-dir <folder> | --in <file.pas>[;...]) (--repo <file> | --project <project file>) [--apply] [--dry-run] [--json] (renames the numbered ORM region markers DB-RAD n to DLFR n, whole units only; update-orm reads both; no --apply = dry run; exit codes as gen-handlers)
-drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]
+drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]
 drag-lint repo adopt-regions (--repo <file> | --project <project file>) [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--include-edited] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]
 drag-lint repo alter-table --table <T> --direction repo-to-db --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]
 drag-lint repo copy-grid --dfm <file.dfm> [--unit <file.pas>] (--from <view> --to <view> [--event <name> [--from-column <col> [--to-column <col>]]] | --list [--from <view>]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo event-side (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD.Event>=<side> [--set ...] | --derive [--table <T>] [--apply]
 drag-lint repo fib-readers (--db <index> | --project <project file>) [--all] [--json] [--output <file>]
 drag-lint repo field-usage --fields "A,B,C" [--json] [--db <index> | --project <project file>]
 drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--from <form.view>] [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo gen-fib-consumer (--repo <file> | --project <project file>) --table <DL_ or FIB$ table> [--mode const|dfm] [--unit <name>] [--datamodule <name>] --output <file.pas>
 drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm] [--table <T,...>] [--apply [--no-backup]] [--json]
-drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed.
+drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed. 2.9: a data field of a known table that the schema facts do not have is offered as add-column with the column type of its class and size, unchecked and never taken by all: select its id, then repo ddl or repo alter-table carry it out.
 drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]
 drag-lint repo read-grid --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo read-origins (--repo <file> | --project <project file>) --db <project index> [--apply]
+drag-lint repo read-orm --code-dir <folder> [--table <T,...>] (--repo <file> | --project <project file>) [--size <TABLE.FIELD>=<n>[,<scale>] ...] [--select <id file>] [--dry-run] [--json]
 drag-lint repo regen-plan (--repo <file> | --project <project file>) [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]
 drag-lint repo regen-verify --plan-dir <plan dir> --source "<connection>" --target "<connection>" [--for-swap [--backup-manifest <file>]] [--json]
 drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW local file>" [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--via-modules] [--json]
@@ -2780,7 +2807,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--legacy` | `<file.pas\|dir>` | the legacy unit or folder. |  |
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 | `--replace` |  | replace an existing target (database file or restored data) instead of refusing. |  |
-| `--ddl` | `<file.sql>` | DDL script file(s), separated by semicolons, run to create or refresh the schema. |  |
+| `--ddl` | `<file.sql>` | DDL script file(s), separated by semicolons; may be given more than once, every file is read (2.9). |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--select` | `<id file>` | file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them. |  |
 | `--kind` | `<k>` | the data module that reads the source (csv, excel or paradox: a module with the field-meta capability); any other kind, e.g. firebird, is refused E_CAP_MISSING. |  |
@@ -2834,6 +2861,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--form` | `<F>` | the form (.dfm file) the command works on. |  |
 | `--view` | `<V>` | name of the database view the command works on. |  |
 | `--kinds` | `<list>` | comma list of kinds. |  |
+| `--event-sides` |  | with --json: add the list event_sides, the side (client, server, both) that runs each stored event. |  |
 | `--include-edited` |  | also regions that were edited. |  |
 | `--safe-path` |  | use the conservative generation path (fewer assumptions, slower). |  |
 | `--rename` | `<OLD=NEW[,...]>` | rename a tag or column, written Old=New. |  |
@@ -2849,6 +2877,8 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--to-column` | `<col>` | last column (1-based) of the range. |  |
 | `--list` |  | list the available entries and exit; nothing else runs. |  |
 | `--keep` | `<N>` | how many entries to keep. |  |
+| `--set` | `<TABLE.FIELD.Event>=<side>` | store a side by hand: client, server or both; derived goes back to the rule. Repeatable; all or none. |  |
+| `--derive` |  | compare the stored sides with the rule; a side set by hand is never changed. |  |
 | `--mode` | `const\|dfm` | the generation mode of the verb (const or dfm for the generators; the verb's own values otherwise). |  |
 | `--impl` | `none\|orm` | implementation style: none or orm. |  |
 | `--tables` |  | list the tables the source reads. |  |
@@ -2856,6 +2886,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--server-unit` | `<file>` | the server unit file to look in. |  |
 | `--explain` |  | explain in text how each answer was reached. |  |
 | `--fail-on` | `blocked\|ranked` | exit non-zero when a row of this class exists: blocked or ranked. |  |
+| `--size` | `<TABLE.FIELD>=<n>[,<scale>]` | length of a string or byte array, precision and scale of a TBCD; repeatable. |  |
 | `--source` | `"<connection>"` | the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot) |  |
 | `--seed-dir` | `<folder of TABLE.csv>` | folder of TABLE.csv files for the plan's seed tables, loaded instead of the source |  |
 | `--plan-dir` | `<plan dir>` | the plan directory regen-plan wrote (hash-checked; regen-build adds journal.txt and dropped\) |  |
@@ -2892,6 +2923,7 @@ Described in:
 * [Field repository backup formats: text, SQL, zip](../../docs/wiki/repo-backup-formats.md)
 * [Copy events and columns between grid views](../../docs/wiki/repo-copy-grid.md)
 * [Verified database backups and their purge](../../docs/wiki/repo-db-backup.md)
+* [Field repository: which side runs a field event](../../docs/wiki/repo-event-side.md)
 * [FIB$ reader inventory](../../docs/wiki/repo-fib-readers.md)
 * [Where a field is used](../../docs/wiki/repo-field-usage.md)
 * [Generate grid column event handlers from the field repository](../../docs/wiki/repo-gen-events.md)
@@ -2903,6 +2935,7 @@ Described in:
 * [Datasets of an inherited form or data module](../../docs/wiki/repo-read-dfm-ancestor.md)
 * [Read grid columns into the field repository](../../docs/wiki/repo-read-grid.md)
 * [Memory tables: record which table fills them](../../docs/wiki/repo-read-origins.md)
+* [Field repository: read hand-edited ORM units back](../../docs/wiki/repo-read-orm.md)
 * [Database regeneration: plan, build and verify](../../docs/wiki/repo-regen-db.md)
 * [Field repository: ORM preservation proof and run rollback](../../docs/wiki/repo-verify-preserve.md)
 * [Write the field repository into a form](../../docs/wiki/repo-write-dfm.md)
@@ -2978,6 +3011,26 @@ Described in:
 * [Reverse Call Tree (clickable, Messages window)](../../docs/wiki/Reverse-Call-Tree-clickable-Messages-window.md)
 * [Reverse Call Tree (who calls this, N-deep)](../../docs/wiki/Reverse-Call-Tree-who-calls-this-N-deep.md)
 * [Show in Call Graph](../../docs/wiki/Show-in-Call-Graph.md)
+
+### routine-history
+
+Who changed each routine last, and when, from git blame or hg annotate; kept beside the index, so only changed files are read again.
+
+```text
+drag-lint routine-history --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<file.sqlite>` | the index of the project; the history is kept in a file beside it. |  |
+| `--in` | `<path prefix>` | only routines whose file path starts with this. |  |
+| `--name` | `<part>` | only routines whose qualified name contains this text; case does not matter. |  |
+| `--top` | `<n>` | how many routines are listed, the newest change first; default 50, 0 = all. |  |
+| `--max-files` | `<n>` | how many files one run reads with git or hg; the next run goes on; default 500, 0 = all. |  |
+| `--no-names` |  | letters (A1, A2, ...) instead of the names of people, for an answer that leaves the team. |  |
+| `--json` |  | print the result as JSON (schema routine-history/1) on stdout. |  |
+
+Described in [routine-history](../../docs/wiki/routine-history.md).
 
 ### rules
 
@@ -3145,7 +3198,7 @@ Described in [shared-unit](../../docs/wiki/shared-unit.md).
 Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental.
 
 ```text
-drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) (--output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...] | --guides <dir> --check-guides)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3156,6 +3209,11 @@ drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--m
 | `--max-pages` | `N` | most pages written. |  |
 | `--full` |  | do the complete job instead of the incremental one (slower, ignores cached results). |  |
 | `--source` |  | also write a page with the highlighted source text of each unit. |  |
+| `--guides` | `<dir>` | also make a page of every Markdown file below this folder, linked both ways with the reference. |  |
+| `--check-guides` |  | write nothing: list every link of the guides that leads nowhere as file(line), exit 1 when there is one. |  |
+| `--link` | `<name>=<folder>[=<url>]` | link the types and units of another project to the site in this folder, or to the address where that site is published; repeatable. |  |
+| `--rtl-help` |  | link the types and units of the RTL, VCL and FireDAC to the online help of Embarcadero. |  |
+| `--library-db` | `<db>\|none` | the library index that says which unit declares a name outside the project; default: the one of the manifest; none = without; repeatable. |  |
 
 Described in [site](../../docs/wiki/site.md).
 
@@ -3487,12 +3545,12 @@ Described in [uses-recover](../../docs/wiki/uses-recover.md).
 Exports the project's unit-dependency data as a CSV file.
 
 ```text
-drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)
+drag-lint uses-report [--output <out.csv>] [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] [--json] (--json without --output: the rows in the document on stdout, no file; --name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--json` |  | print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output. |  |
+| `--json` |  | print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output, and without --output the document holds the rows (`rows`) and no file is written. |  |
 | `--output` | `<out.csv>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--db` |  | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |

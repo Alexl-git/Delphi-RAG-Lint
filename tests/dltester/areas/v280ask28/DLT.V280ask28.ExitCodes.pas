@@ -41,10 +41,12 @@ type
   end;
 
 const
-  VERBS: array[0..29] of TVerbForms = (
+  VERBS: array[0..31] of TVerbForms = (
     (Verb: 'query --name'; Found: 'query --name TAlpha'; None: 'query --name Zzq9'; Usage: 'query'),
     (Verb: 'query --qname'; Found: 'query --qname uA.TAlpha'; None: 'query --qname uA.Zzq'; Usage: 'query --qname'),
     (Verb: 'query --text'; Found: 'query --text "needle text"'; None: 'query --text zzq9q'; Usage: 'query --text'),
+    (Verb: 'query --pattern'; Found: 'query --pattern call --name Leaf'; None: 'query --pattern call --name Zzq'; Usage: 'query --pattern call-zzq'),
+    (Verb: 'query --scm'; Found: 'query --scm "(statement) @x"'; None: 'query --scm "(with) @x"'; Usage: 'query --scm "(zzq) @x"'),
     (Verb: 'query --name-like'; Found: 'query --name-like Alp'; None: 'query --name-like Zzq'; Usage: 'query --name-like'),
     (Verb: 'query --concept'; Found: 'query --concept alpha'; None: 'query --concept zzqxx'; Usage: 'query --concept'),
     (Verb: 'query find-callers'; Found: 'query find-callers --name Leaf'; None: 'query find-callers --name Zzq'; Usage: 'query find-callers'),

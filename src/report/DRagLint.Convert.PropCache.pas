@@ -550,6 +550,7 @@ uses
 constructor TPropMemberCache.Create(const AStore: ISymbolStore; const AOpts: TPropTreeOptions);
 begin
   inherited Create;
+  AStore.UseStoredFrameworks;
   FResolver := TPropMemberResolver.Create(AStore, AOpts);
   FIdByQName:= TDictionary<string, Int64>.Create;
   FById     := TDictionary<Int64, TClassMembers>.Create;

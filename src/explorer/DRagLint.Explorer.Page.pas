@@ -577,6 +577,8 @@ begin
     Result:= Result + '<option value="coverage">test coverage</option>';
   if pModel.ChangesSince <> '' then
     Result:= Result + '<option value="changes">changes</option>';
+  if pModel.HasOwners then
+    Result:= Result + '<option value="owners">number of authors</option>';
   Result:= Result + '</select></label>';
 end;
 

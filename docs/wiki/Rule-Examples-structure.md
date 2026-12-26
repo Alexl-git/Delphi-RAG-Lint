@@ -825,6 +825,50 @@ object FormOptions: TFormOptions
 end
 ```
 
+## function-body-omits-result-type
+
+The head of a function body leaves the result type out: it stands in the declaration only
+
+The compiler accepts the short head. The reader of the body has to go up to the declaration to learn what comes back, and a search for `: Currency` does not find this function.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TInvoice = class
+  private
+    FNet: Currency;
+  public
+    function Total(ARate: Integer): Currency;
+    property Net: Currency read FNet write FNet;
+  end;
+
+function TInvoice.Total;
+begin
+  Result := FNet + FNet * ARate / 100;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TInvoice = class
+  private
+    FNet: Currency;
+  public
+    function Total(ARate: Integer): Currency;
+    property Net: Currency read FNet write FNet;
+  end;
+
+function TInvoice.Total(ARate: Integer): Currency;
+begin
+  Result := FNet + FNet * ARate / 100;
+end;
+```
+
 ## goto-statement
 
 goto statement is generally considered harmful
@@ -1070,6 +1114,68 @@ Default: ON, warning.
     ' FROM customers' +
     ' WHERE active = 1';
 ```
+
+## local-hides-unit-level-name
+
+Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit
+
+The local Margin hides the constant. The author meant the constant of the unit in the last line; the compiler takes the local one, and the text stands in the wrong place.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit PageLayout;
+
+interface
+
+const
+  Margin = 20;
+
+function TextWidth(APageWidth: Integer; AWide: Boolean): Integer;
+
+implementation
+
+function TextWidth(APageWidth: Integer; AWide: Boolean): Integer;
+var
+  Margin: Integer;
+begin
+  Margin := if AWide then 5 else 10;
+  Result := APageWidth - 2 * Margin;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit PageLayout;
+
+interface
+
+const
+  Margin = 20;
+
+function TextWidth(APageWidth: Integer; AWide: Boolean): Integer;
+
+implementation
+
+function TextWidth(APageWidth: Integer; AWide: Boolean): Integer;
+var
+  Indent: Integer;
+begin
+  Indent := if AWide then 5 else 10;
+  Result := APageWidth - 2 * (Margin + Indent);
+end;
+
+end.
+```
+
+**Delphi 5**
+
+The if expression came with Delphi 13. Before it, write `if AWide then Indent := 5 else Indent := 10;`.
 
 ## local-shadows-field
 

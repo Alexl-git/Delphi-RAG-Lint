@@ -52,6 +52,7 @@ uses
   DLT.RunLogger in 'common\DLT.RunLogger.pas',
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
   DLT.RunFilter in 'common\DLT.RunFilter.pas',
+  DLT.EmptyRun in 'common\DLT.EmptyRun.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
@@ -183,6 +184,8 @@ uses
   DragLint.Plugin.Telemetry in '..\..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.LspWriteQueue in '..\..\src\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas',
   DragLint.Plugin.LspStderr in '..\..\src\delphi-plugin\DragLint.Plugin.LspStderr.pas',
+  DragLint.Plugin.LspClient.Transport in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.Transport.pas',
+  DragLint.Plugin.LspClient.Requests in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.Requests.pas',
   DragLint.Plugin.LspClient in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.pas',
   DragLint.Plugin.HoverGate in '..\..\src\delphi-plugin\DragLint.Plugin.HoverGate.pas',
   DragLint.Plugin.CodeLensCache in '..\..\src\delphi-plugin\DragLint.Plugin.CodeLensCache.pas',
@@ -385,6 +388,9 @@ uses
   DLT.Area.V171graphjson in 'areas\v171graphjson\DLT.Area.V171graphjson.pas',
   DLT.Area.V171obrpath in 'areas\v171obrpath\DLT.Area.V171obrpath.pas',
   DLT.Area.V171lookupcache in 'areas\v171lookupcache\DLT.Area.V171lookupcache.pas',
+  DLT.Area.V290fev29a in 'areas\v290fev29a\DLT.Area.V290fev29a.pas',
+  DLT.Area.V290fev29b in 'areas\v290fev29b\DLT.Area.V290fev29b.pas',
+  DLT.Area.V290fev29d in 'areas\v290fev29d\DLT.Area.V290fev29d.pas',
   ConvRules.CapabilityProbe in '..\..\src\tools\convrules-editor\ConvRules.CapabilityProbe.pas',
   DLT.Area.V171version20 in 'areas\v171version20\DLT.Area.V171version20.pas',
   DLT.Area.V171lookupspeed in 'areas\v171lookupspeed\DLT.Area.V171lookupspeed.pas',
@@ -648,6 +654,8 @@ uses
   DLT.V270lock27.ServerReads in 'areas\v270lock27\DLT.V270lock27.ServerReads.pas',
   DLT.Area.V270optsave in 'areas\v270optsave\DLT.Area.V270optsave.pas',
   DLT.V270optsave.OptionsPages in 'areas\v270optsave\DLT.V270optsave.OptionsPages.pas',
+  DLT.Area.V290scmfind29 in 'areas\v290scmfind29\DLT.Area.V290scmfind29.pas',
+  DLT.V290scmfind29.Search in 'areas\v290scmfind29\DLT.V290scmfind29.Search.pas',
   DLT.Area.V280lock28 in 'areas\v280lock28\DLT.Area.V280lock28.pas',
   DLT.V280lock28.IndexSettings in 'areas\v280lock28\DLT.V280lock28.IndexSettings.pas',
   DLT.V280lock28.UnreadFiles in 'areas\v280lock28\DLT.V280lock28.UnreadFiles.pas',
@@ -679,6 +687,12 @@ uses
   DLT.V280budget28.Incomplete in 'areas\v280budget28\DLT.V280budget28.Incomplete.pas',
   DLT.Area.V280json28 in 'areas\v280json28\DLT.Area.V280json28.pas',
   DLT.V280json28.Stdout in 'areas\v280json28\DLT.V280json28.Stdout.pas',
+  DLT.Area.V290w36 in 'areas\v290w36\DLT.Area.V290w36.pas',
+  DLT.V290w36.Cycles in 'areas\v290w36\DLT.V290w36.Cycles.pas',
+  DLT.V290w36.Framework in 'areas\v290w36\DLT.V290w36.Framework.pas',
+  DLT.V290w36.Answers in 'areas\v290w36\DLT.V290w36.Answers.pas',
+  DLT.V290w36.OtherIndexes in 'areas\v290w36\DLT.V290w36.OtherIndexes.pas',
+  DLT.V290w36.PrGate in 'areas\v290w36\DLT.V290w36.PrGate.pas',
   DLT.Area.V240idxflags24 in 'areas\v240idxflags24\DLT.Area.V240idxflags24.pas',
   DLT.V240idxflags24.IndexFlags in 'areas\v240idxflags24\DLT.V240idxflags24.IndexFlags.pas',
   DRagLint.UI.Theme in '..\..\src\common\DRagLint.UI.Theme.pas',
@@ -1089,6 +1103,8 @@ uses
   DLT.Area.V280flow28 in 'areas\v280flow28\DLT.Area.V280flow28.pas',
   DLT.V280flow28.LifeCycle in 'areas\v280flow28\DLT.V280flow28.LifeCycle.pas',
   DLT.V280flow28.Deadlock in 'areas\v280flow28\DLT.V280flow28.Deadlock.pas',
+  DLT.Area.V290deadlock29 in 'areas\v290deadlock29\DLT.Area.V290deadlock29.pas',
+  DLT.V290deadlock29.Report in 'areas\v290deadlock29\DLT.V290deadlock29.Report.pas',
   DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
   DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
   DLT.Area.V270flowsmall27 in 'areas\v270flowsmall27\DLT.Area.V270flowsmall27.pas',
@@ -1226,6 +1242,10 @@ uses
   DLT.V280borderui28.Candidates in 'areas\v280borderui28\DLT.V280borderui28.Candidates.pas',
   DLT.V280borderui28.Markers in 'areas\v280borderui28\DLT.V280borderui28.Markers.pas',
   DLT.Area.V280xproj28 in 'areas\v280xproj28\DLT.Area.V280xproj28.pas',
+  DLT.Area.V290ormgen29 in 'areas\v290ormgen29\DLT.Area.V290ormgen29.pas',
+  DLT.V290ormgen29.Names in 'areas\v290ormgen29\DLT.V290ormgen29.Names.pas',
+  DLT.V290ormgen29.Regen in 'areas\v290ormgen29\DLT.V290ormgen29.Regen.pas',
+  DLT.V290ormgen29.Streams in 'areas\v290ormgen29\DLT.V290ormgen29.Streams.pas',
   DLT.V280xproj28.Fixture in 'areas\v280xproj28\DLT.V280xproj28.Fixture.pas',
   DLT.V280xproj28.Callers in 'areas\v280xproj28\DLT.V280xproj28.Callers.pas',
   DLT.V280xproj28.Servers in 'areas\v280xproj28\DLT.V280xproj28.Servers.pas',
@@ -1241,9 +1261,39 @@ uses
   DLT.V270hints27.Hints in 'areas\v270hints27\DLT.V270hints27.Hints.pas',
   DLT.Area.V270hints27gui in 'areas\v270hints27gui\DLT.Area.V270hints27gui.pas',
   DLT.V270hints27gui.Exes in 'areas\v270hints27gui\DLT.V270hints27gui.Exes.pas',
+  DLT.Area.V290SavedMap29 in 'areas\v290savedmap29\DLT.Area.V290SavedMap29.pas',
+  DLT.V290SavedMap29.CodeMap in 'areas\v290savedmap29\DLT.V290SavedMap29.CodeMap.pas',
+  DLT.V290SavedMap29.Common in 'areas\v290savedmap29\DLT.V290SavedMap29.Common.pas',
+  DLT.V290SavedMap29.Edit in 'areas\v290savedmap29\DLT.V290SavedMap29.Edit.pas',
+  DLT.V290SavedMap29.Hostile in 'areas\v290savedmap29\DLT.V290SavedMap29.Hostile.pas',
+  DLT.V290SavedMap29.Window in 'areas\v290savedmap29\DLT.V290SavedMap29.Window.pas',
   DLT.Area.V280Risk28 in 'areas\v280risk28\DLT.Area.V280Risk28.pas',
   DLT.V280Risk28.Console in 'areas\v280risk28\DLT.V280Risk28.Console.pas',
   DLT.V280Risk28.RepairOrder in 'areas\v280risk28\DLT.V280Risk28.RepairOrder.pas',
+  DLT.Area.V290QRule29 in 'areas\v290qrule29\DLT.Area.V290QRule29.pas',
+  DLT.V290QRule29.Allowed in 'areas\v290qrule29\DLT.V290QRule29.Allowed.pas',
+  DLT.V290QRule29.Hostile in 'areas\v290qrule29\DLT.V290QRule29.Hostile.pas',
+  DLT.V290QRule29.Lint in 'areas\v290qrule29\DLT.V290QRule29.Lint.pas',
+  DLT.V290QRule29.Page in 'areas\v290qrule29\DLT.V290QRule29.Page.pas',
+  DLT.Area.V290Tails29 in 'areas\v290tails29\DLT.Area.V290Tails29.pas',
+  DLT.V290Tails29.Layers in 'areas\v290tails29\DLT.V290Tails29.Layers.pas',
+  DLT.V290Tails29.Lint in 'areas\v290tails29\DLT.V290Tails29.Lint.pas',
+  DLT.V290Tails29.Sql in 'areas\v290tails29\DLT.V290Tails29.Sql.pas',
+  DLT.Area.V290History29 in 'areas\v290history29\DLT.Area.V290History29.pas',
+  DLT.V290History29.RoutineHistory in 'areas\v290history29\DLT.V290History29.RoutineHistory.pas',
+  DLT.Area.V290Knowmap29 in 'areas\v290knowmap29\DLT.Area.V290Knowmap29.pas',
+  DLT.V290Knowmap29.KnowledgeMap in 'areas\v290knowmap29\DLT.V290Knowmap29.KnowledgeMap.pas',
+  DLT.Area.V290Guide29 in 'areas\v290guide29\DLT.Area.V290Guide29.pas',
+  DLT.V290Guide29.Text in 'areas\v290guide29\DLT.V290Guide29.Text.pas',
+  DLT.V290Guide29.Site in 'areas\v290guide29\DLT.V290Guide29.Site.pas',
+  DLT.Area.V290docex29 in 'areas\v290docex29\DLT.Area.V290docex29.pas',
+  DLT.V290docex29.Examples in 'areas\v290docex29\DLT.V290docex29.Examples.pas',
+  DLT.V290docex29.WikiLinks in 'areas\v290docex29\DLT.V290docex29.WikiLinks.pas',
+  DLT.Area.V290int29 in 'areas\v290int29\DLT.Area.V290int29.pas',
+  DLT.V290int29.ProjectDefines in 'areas\v290int29\DLT.V290int29.ProjectDefines.pas',
+  DLT.Area.V290W35 in 'areas\v290w35\DLT.Area.V290W35.pas',
+  DLT.V290W35.SiteLinks in 'areas\v290w35\DLT.V290W35.SiteLinks.pas',
+  DLT.V290W35.FeatureGenRules in 'areas\v290w35\DLT.V290W35.FeatureGenRules.pas',
   DLT.Area.V270viewer27 in 'areas\v270viewer27\DLT.Area.V270viewer27.pas',
   DLT.V270viewer27.Viewers in 'areas\v270viewer27\DLT.V270viewer27.Viewers.pas',
   DLT.Area.V280testprojects in 'areas\v280testprojects\DLT.Area.V280testprojects.pas',
@@ -1366,9 +1416,17 @@ uses
   DLT.V280inbox28.Points in 'areas\v280inbox28\DLT.V280inbox28.Points.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
+  DLT.Area.V290silent29 in 'areas\v290silent29\DLT.Area.V290silent29.pas',
+  DLT.V290silent29.Shapes in 'areas\v290silent29\DLT.V290silent29.Shapes.pas',
+  DLT.Area.V290w37 in 'areas\v290w37\DLT.Area.V290w37.pas',
+  DLT.V290w37.Rules in 'areas\v290w37\DLT.V290w37.Rules.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
   DLT.V280palgap28.CodeLists in 'areas\v280palgap28\DLT.V280palgap28.CodeLists.pas',
   DLT.V280palgap28.Rules in 'areas\v280palgap28\DLT.V280palgap28.Rules.pas',
+  DLT.Area.V290rules29 in 'areas\v290rules29\DLT.Area.V290rules29.pas',
+  DLT.V290rules29.Rules in 'areas\v290rules29\DLT.V290rules29.Rules.pas',
+  DLT.Area.V290w34 in 'areas\v290w34\DLT.Area.V290w34.pas',
+  DLT.V290w34.Rules in 'areas\v290w34\DLT.V290w34.Rules.pas',
   DLT.Area.V270Fonts27 in 'areas\v270fonts27\DLT.Area.V270Fonts27.pas',
   DLT.V270Fonts27.Report in 'areas\v270fonts27\DLT.V270Fonts27.Report.pas',
   DLT.Area.V270docsite27 in 'areas\v270docsite27\DLT.Area.V270docsite27.pas',
@@ -1386,12 +1444,18 @@ uses
   DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas',
   DLT.V280FontLic28.Rules in 'areas\v280fontlic28\DLT.V280FontLic28.Rules.pas',
   DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas',
+  DragLint.Plugin.FormDeps in '..\..\src\delphi-plugin\DragLint.Plugin.FormDeps.pas',
+  DragLint.Plugin.FontReport in '..\..\src\delphi-plugin\DragLint.Plugin.FontReport.pas',
+  DLT.V290FontIde29.Pages in 'areas\v290fontide29\DLT.V290FontIde29.Pages.pas',
+  DLT.Area.V290FontIde29 in 'areas\v290fontide29\DLT.Area.V290FontIde29.pas',
   DLT.V280purity28.Sources in 'areas\v280purity28\DLT.V280purity28.Sources.pas',
   DLT.V280purity28.Hostile in 'areas\v280purity28\DLT.V280purity28.Hostile.pas',
   DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas',
   DLT.V290resolve29.WithCompiler in 'areas\v290resolve29\DLT.V290resolve29.WithCompiler.pas',
   DLT.V290resolve29.Memo in 'areas\v290resolve29\DLT.V290resolve29.Memo.pas',
   DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas',
+  DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',
+  DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas';
   DLT.V290w33.NearScopes in 'areas\v290w33\DLT.V290w33.NearScopes.pas',
   DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
   DLT.Area.V290w33 in 'areas\v290w33\DLT.Area.V290w33.pas';
@@ -1399,6 +1463,7 @@ uses
 const
   EXIT_FAILED = 1;
   EXIT_CRASH = 3;
+  EMPTY_RUN_PREFIX = 'DLTester1: ERROR ';  { DLB.Tester repeats these lines (ERROR_MARK) }
 
 var
   Runner : ITestRunner;
@@ -1406,6 +1471,8 @@ var
   StatusExit: Integer;
   Leftovers: Integer;
   PlantedNil: PInteger;
+  Problem: string;
+  Problems: TArray<string>;
 
 begin
   {$IFDEF EurekaLog}
@@ -1458,6 +1525,7 @@ begin
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }
+    TDLEmptyRun.Install;  { a name or category without a test is an error, not a pass }
     Runner:= TDUnitX.CreateRunner;
     Runner.UseRTTI:= True;
     Runner.FailsOnNoAsserts:= True;
@@ -1467,7 +1535,9 @@ begin
       Runner.AddLogger(TDUnitXXMLNUnitFileLogger.Create(TDUnitX.Options.XMLOutputFile));
     Runner.AddLogger(TDLRunLogger.Create);
     Results:= Runner.Execute;
-    System.ExitCode:= if Results.AllPassed then 0 else EXIT_FAILED;
+    Problems:= TDLEmptyRun.Problems(Results.TestCount);
+    for Problem in Problems do Writeln(ErrOutput, EMPTY_RUN_PREFIX, Problem);
+    System.ExitCode:= if Results.AllPassed and (Problems = nil) then 0 else EXIT_FAILED;
     Leftovers:= TDLTemp.EndRun;
     if Leftovers > 0 then Writeln(ErrOutput, 'DLTester1: run end swept ', Leftovers, ' leftover temp item(s)');
   except

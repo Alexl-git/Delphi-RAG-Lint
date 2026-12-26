@@ -60,6 +60,7 @@ Both sides must be proven. If one is not certain, the rule is silent.
 * The lock is given back before `Synchronize`, also when that happens only under a condition.
 * `TryEnter`, `TMonitor.Enter` with a time limit, `WaitForSingleObject` with a time limit.
 * `TThread.WaitFor` on the main thread: the run-time library runs waiting `Synchronize` calls while it waits.
+* A lock in a `threadvar`: every thread has its own.
 * A thread class that nothing in the project creates.
 * A routine that reads `MainThreadID`: it knows which thread it is on.
 * Events (`TEvent`), semaphores, mutex handles and `WaitForMultipleObjects`: the source does not show who sets them.
@@ -70,6 +71,8 @@ Both sides must be proven. If one is not certain, the rule is silent.
   worker that waits for another thread while it holds a lock of the main thread.
 * `wait-while-holding-lock` and `task-synchronize-deadlock` look at one unit; `lock-order-inversion` compares the
   order of two locks.
+* `drag-lint flow --deadlocks` lists the findings of this rule and of `waitfor-synchronize-deadlock` with both sides in
+  parts, and adds two locks in opposite order and callbacks under a lock. See [flow](flow.md).
 
 ## Why it is OFF
 

@@ -26,6 +26,8 @@ const
   NOTICE_LIBRARY_RULES_NOT_RUN = 'library-rules-not-run';
   /// <summary>Checks on a shared unit were withheld because the sibling index is not current.</summary>
   NOTICE_SHARED_WITHHELD = 'shared-unit-checks-withheld';
+  /// <summary>Which indexes of other projects judged shared units, and which were left out (2.9).</summary>
+  NOTICE_OTHER_INDEXES = 'other-project-indexes';
   /// <summary>A project index was stale when lint / lint-all started; says whether it was refreshed first (2.4 STALEREIDX24).</summary>
   NOTICE_STALE_INDEX = 'stale-index';
   /// <summary>The rules that start at a program file did not run: the index holds no .dpr (2.5 DPRLESSRULES25).</summary>
@@ -38,6 +40,12 @@ const
   NOTICE_RULE_SKIPPED_ERROR = 'rule-skipped-error';
   /// <summary>Member (true) of a notice row that says findings are missing (2.8); in SARIF a property of the invocation.</summary>
   NOTICE_INCOMPLETE_MEMBER = 'incomplete';
+  /// <summary>A rule of your own (*.dlrule.json) gave no findings: a broken file, a refused or wrong query, the time limit.</summary>
+  NOTICE_INDEX_RULE_FAILED = 'index-rule-failed';
+  /// <summary>A rule of your own was not run because the index lacks what it needs, or not all its rows are reported.</summary>
+  NOTICE_INDEX_RULE_LIMITED = 'index-rule-limited';
+  /// <summary>The project has rules of its own and the user has not allowed them on this machine, so they did not run.</summary>
+  NOTICE_INDEX_RULES_NOT_ALLOWED = 'index-rules-not-allowed';
 
 /// <summary>Is this rule id a run notice rather than a finding rule?</summary>
 /// <param name="pRuleId">The "rule" member of a finding or note row; matched case-insensitively.</param>
@@ -80,8 +88,9 @@ uses
 function IsNoticeRule(const pRuleId: string): Boolean;
 begin
   Result:= IndexText(pRuleId, [NOTICE_RULE_SKIPPED_BUDGET, NOTICE_THIRD_PARTY_SKIPPED, NOTICE_OWN_ROOTS_MALFORMED, NOTICE_LINT_EDGES,
-    NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
-    NOTICE_MISSING_INDEXED_FILES, NOTICE_UNREADABLE_FILES, NOTICE_RULE_SKIPPED_ERROR]) >= 0;
+    NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_OTHER_INDEXES, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
+    NOTICE_MISSING_INDEXED_FILES, NOTICE_UNREADABLE_FILES, NOTICE_RULE_SKIPPED_ERROR, NOTICE_INDEX_RULE_FAILED, NOTICE_INDEX_RULE_LIMITED,
+    NOTICE_INDEX_RULES_NOT_ALLOWED]) >= 0;
 end;
 
 function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;

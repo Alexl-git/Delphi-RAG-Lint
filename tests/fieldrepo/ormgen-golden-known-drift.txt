@@ -18,10 +18,10 @@ uTOOLS.PAS                           same
 # same region is still DIFFERENT. An @region no unit shows any more is STALE and fails: delete it.
 @region 1A  1.54 TT-GENFIX: SetZNAME/GetZNAME -> SetNAME (reintroduce) / GetNAME (property-accessor-name)
 @region 2   1.54 TT-GENFIX: 'Summary here' + 'Remarks here' -> a summary built from the row; NAME accessors; v170 ORMGENLINT: a '// dl:ok rtti-unavailable@' generator marker on a record column regions 16 / 17 stream
-@region 4   1.54 TT-GENFIX: 'fX:= X' -> 'var LSource' + 'Self.fX:= LSource.X' (Assign copied nothing)
-@region 5   1.54 TT-GENFIX: fX:= Value.X -> var LX:= Value.X + a content copy of an owned list / stream (AssignI took over the list)
-@region 6   1.54 TT-GENFIX: 'X:= fX' -> 'var LDest' + 'LDest.X:= Self.fX' (AssignTo copied nothing)
-@region 7   1.54 TT-GENFIX: GetZNAME/SetZNAME -> GetNAME/SetNAME; 1.65 ORMT-A2: owned setter copies the content (A5 / A9), TBytes setter Copy(Value) (A7)
+@region 4   1.54 TT-GENFIX: 'fX:= X' -> 'var LSource' + 'Self.fX:= LSource.X' (Assign copied nothing); 2.9: Assigned(X) for X <> nil, the type written at each local
+@region 5   1.54 TT-GENFIX: fX:= Value.X -> var LX:= Value.X + a content copy of an owned list / stream (AssignI took over the list); 2.9: Assigned(X) for X <> nil, the type written at each local
+@region 6   1.54 TT-GENFIX: 'X:= fX' -> 'var LDest' + 'LDest.X:= Self.fX' (AssignTo copied nothing); 2.9: Assigned(X) for X <> nil, the type written at each local
+@region 7   1.54 TT-GENFIX: GetZNAME/SetZNAME -> GetNAME/SetNAME; 1.65 ORMT-A2: owned setter copies the content (A5 / A9), TBytes setter Copy(Value) (A7); 2.9: Assigned(X) for X <> nil, the type written at each local
 @region 11  1.54 TT-GENFIX: ByteTemp of the method header -> 'var EnumByte' of the region (unused-local); 1.65 ORMT-A2: TBytes count read (A7), list via a temporary (A10), enumeration into the field (A11)
 @region 3   v158 ORMGEN S3: StrToDate / StrToTime / StrToDateTime default -> the same call with FormatSettings (locale-sensitive-conversion); 1.65 ORMT-A2: a reset line per column (A13), zero time -> 0 (A14) (TemplateNeutral)
 @region 8   v158 ORMGEN S3: STmp if-statement -> if-expression (ifthen-to-if-expression); the row read inside try .. finally QRYLoad.Close (dataset-open-without-close); 1.65 ORMT-A2: not IsEmpty + if result (A15), no Ord test on an enumeration key (A16)

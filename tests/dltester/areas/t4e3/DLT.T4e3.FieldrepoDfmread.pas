@@ -313,7 +313,7 @@ begin
   R:= Dfm([], GDfm, Z);
   pSeq.Add(Has(R, 'ORDERS|TOTAL FIELD_KIND: 1 -> 2'#10'  BLOCKED: TOTAL is a real column of ORDERS'), R.StdOut);
   pSeq.Add(TT4e3.Rx(R.StdOut, 'ORDERS\|TOTAL CALC_BODY: [^\n]*\n  \(unchecked\)'), R.StdOut);
-  pSeq.Add(TT4e3.Rx(R.StdOut, 'insert DL_FIELDS_INFO ORDERS\|PRICE: [^\n]*\n  BLOCKED: not a column of ORDERS in the repository schema facts'), R.StdOut);
+  pSeq.Add(TT4e3.Rx(R.StdOut, 'add-column DL_FIELDS_INFO ORDERS\|PRICE:  -> [^\n]*\n  \(unchecked\)'), R.StdOut);
   pSeq.Add(Has(R, 'update DL_FIELDS_INFO ORDERS|QTY DISPLAY_FORMAT:  -> #,##0') and not TT4e3.Rx(R.StdOut, '\] update [^\n]* (FIELD_AS_TYPE|VAR_TYPE|STRING_SIZE)'), R.StdOut);
   pSeq.Add(Has(R, 'lookup key ID is not the primary key of TOOLS (TOOLNO)'), R.StdOut);
 end;

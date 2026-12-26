@@ -98,7 +98,8 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..23] of TSelfParsing = (
+  SELF_PARSING: array[0..25] of TSelfParsing = (
+    (Verb: 'routine-history'; Rel: 'src\cli\DRagLint.CLI.RoutineHistory.pas'; ConstName: 'ROUTINE_HISTORY_FLAG_NAMES'; TypeName: 'TRoutineHistoryFlag'; MinCount: 7),
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),
     (Verb: 'mcp-config'; Rel: 'src\mcp\DRagLint.MCP.ClientConfig.pas'; ConstName: 'MCP_CONFIG_FLAG_NAMES'; TypeName: 'TMcpConfigFlag'; MinCount: 12),
@@ -108,6 +109,7 @@ const
     (Verb: 'sbom'; Rel: 'src\cli\DRagLint.CLI.Sbom.pas'; ConstName: 'SBOM_FLAG_NAMES'; TypeName: 'TSbomFlag'; MinCount: 6),
     (Verb: 'map-report'; Rel: 'src\cli\DRagLint.CLI.MapReport.pas'; ConstName: 'MAP_REPORT_FLAG_NAMES'; TypeName: 'TMapReportFlag'; MinCount: 4),
     (Verb: 'font-report'; Rel: 'src\cli\DRagLint.CLI.FontReport.pas'; ConstName: 'FONT_REPORT_FLAG_NAMES'; TypeName: 'TFontReportFlag'; MinCount: 6),
+    (Verb: 'codemap'; Rel: 'src\cli\DRagLint.CLI.CodeMap.pas'; ConstName: 'CODE_MAP_FLAG_NAMES'; TypeName: 'TCodeMapFlag'; MinCount: 10),
     (Verb: 'font-replace'; Rel: 'src\cli\DRagLint.CLI.FontReplace.pas'; ConstName: 'FONT_REPLACE_FLAG_NAMES'; TypeName: 'TFontReplaceFlag'; MinCount: 12),
     (Verb: 'happens-before'; Rel: 'src\cli\DRagLint.CLI.HappensBefore.pas'; ConstName: 'HAPPENS_BEFORE_FLAG_NAMES'; TypeName: 'THappensBeforeFlag'; MinCount: 6),
     (Verb: 'site'; Rel: 'src\cli\DRagLint.CLI.Site.pas'; ConstName: 'SITE_FLAG_NAMES'; TypeName: 'TSiteFlag'; MinCount: 5),
@@ -496,13 +498,14 @@ begin
     end;
 
     // ---------------- CHECK 2 -- rule counts vs the live catalog
-    var Total, Fixable, DefaultOn, CatCount, Builtin, External: Integer;
+    var Total, Fixable, DefaultOn, CatCount, Builtin, External, Queries: Integer;
     Total:= 0;
     Fixable:= 0;
     DefaultOn:= 0;
     CatCount:= 0;
     Builtin:= 0;
     External:= 0;
+    Queries:= 0;
     var RulesRun: TDLProcResult:= TDLProcess.Run(Exe, ['rules', '--json'], '', PROBE_TIMEOUT_MS);
     var Cat: TJSONValue:= TJSONObject.ParseJSONValue(RulesRun.StdOut);
     try
@@ -519,6 +522,7 @@ begin
             var Src: string:= R.GetValue<string>('source', '');
             if SameText(Src, 'builtin') then Inc(Builtin);
             if SameText(Src, 'scm') then Inc(External);
+            if SameText(Src, 'index-query') then Inc(Queries); { 2.9: the sample rules on the index }
           end;
           CatCount:= Cats.Count;
         finally
@@ -530,7 +534,7 @@ begin
     end;
     FRec.Add('live rule catalog read', (Total > 0) and (Fixable > 0) and (DefaultOn > 0) and (CatCount > 0) and (Builtin > 0) and (External > 0),  // dl:ok boolean-expression-complexity@1e2c -- REVIEWED 2026-12-06 DTEST4G: the runner check condition, transcribed as one expression so the test reads like the Check line
       Format('total=%d fixable=%d defaultOn=%d categories=%d builtin=%d external=%d', [Total, Fixable, DefaultOn, CatCount, Builtin, External]));
-    FRec.Add('builtin + external accounts for every rule', (Builtin + External) = Total, Format('%d + %d vs total %d', [Builtin, External, Total]));
+    FRec.Add('builtin + external accounts for every rule', (Builtin + External + Queries) = Total, Format('%d + %d, and %d queries on the index, vs total %d', [Builtin, External, Queries, Total]));
     var CountDocs: TList<string>:= TList<string>.Create;
     var BadCount: TList<string>:= TList<string>.Create;
     try

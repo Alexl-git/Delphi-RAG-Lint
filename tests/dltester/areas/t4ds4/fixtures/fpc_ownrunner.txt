@@ -68,6 +68,7 @@ foreign-form-control-access	tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRul
 random-without-randomize	tests\dltester\areas\t4bs4\DLT.T4bs4.RtlCollRandomWithoutRandomize.pas
 doc-placeholder	tests\dltester\areas\t4ds6\DLT.T4ds6.V152Docpol.pas
 doc-cref-unresolved	tests\dltester\areas\v270docsite27\DLT.V270docsite27.Cref.pas
+doc-example-does-not-compile	tests\dltester\areas\v290docex29\DLT.V290docex29.Examples.pas
 doc-malformed-summary	tests\dltester\areas\t4ds6\DLT.T4ds6.V152Docpol.pas
 rule-skipped-budget	tests\dltester\areas\t3s6\DLT.T3s6.V152Budget.pas
 member-could-be-private	tests\dltester\areas\t4cs6\DLT.T4cs6.Atlb.pas
@@ -332,3 +333,16 @@ override-changes-default-param	tests\dltester\areas\v270newrulea\DLT.V270newrule
 start-value-lost-in-trygetvalue	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 rtl-result-discarded	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 dfm-tab-order-not-visual	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
+mixed-and-or-without-brackets	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+same-call-twice-in-a-row	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+inline-body-after-call	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+warning-message-off-not-restored	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+var-param-could-be-out	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+local-hides-unit-level-name	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+interface-name-used-only-here	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+dataset-loop-without-disablecontrols	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+exception-escapes-native-callback	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+function-body-omits-result-type	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+local-string-set-empty-at-start	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+local-used-only-in-nested-routine	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
+override-reads-field-set-later	tests\dltester\areas\v290w38\DLT.V290w38.Rules.pas
