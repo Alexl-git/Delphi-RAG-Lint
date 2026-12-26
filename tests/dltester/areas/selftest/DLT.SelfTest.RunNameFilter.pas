@@ -27,6 +27,15 @@ type
   public
     /// <summary>A cut-off fixture name given to --run selects 0 tests; the whole test name selects 1 (positive control).</summary>
     [Test] procedure CutOffNameSelectsNothing;
+    /// <summary>A name or category without a test ends with exit code 1 and is named, also beside one that has tests.</summary>
+    /// <param name="pArg">The option given to the child.</param>
+    /// <param name="pNamed">What the error line names.</param>
+    [Test]
+    [TestCase('Name', '--run:DLT.No.Such|--run:DLT.No.Such selects no test', '|')]
+    [TestCase('NameBesideAGoodOne', '--run:DLT.SelfTest.RunNameFilter.TDLRunNameFilterCases,DLT.No.Such|--run:DLT.No.Such selects no test', '|')]
+    [TestCase('Category', '--include:nosucharea|--include:nosucharea selects no test', '|')]
+    [TestCase('TwoWordsAreNoCategory', '--include:nosuch area|no test ran', '|')]
+    procedure NothingSelectedIsAnError(const pArg, pNamed: string);
   end;
 
 implementation
@@ -59,10 +68,18 @@ begin
   var Found: TMatch:= TRegEx.Match(Cut.Both, 'Tests Found\s*:\s*(\d+)');
   Assert.IsTrue(Found.Success, 'child printed a summary: ' + Cut.Both);
   Assert.AreEqual('0', Found.Groups[1].Value, 'cut-off name selects no test');
+  Assert.AreEqual(1, Cut.ExitCode, 'a run of no test is an error');
   var Whole: TDLProcResult:= TDLProcess.Run(ParamStr(0), ['--run:' + FIXTURE_NAME, '--exitbehavior:Continue']);
   Found:= TRegEx.Match(Whole.Both, 'Tests Found\s*:\s*(\d+)');
   Assert.AreEqual('1', Found.Groups[1].Value, 'the whole fixture name selects exactly its one test (positive control)');
   Assert.AreEqual(0, Whole.ExitCode, 'child passed');
+end;
+
+procedure TDLRunNameFilterE2E.NothingSelectedIsAnError(const pArg, pNamed: string);
+begin
+  var Child: TDLProcResult:= TDLProcess.Run(ParamStr(0), [pArg, '--exitbehavior:Continue']);
+  Assert.AreEqual(1, Child.ExitCode, Child.Both);
+  Assert.Contains(Child.Both, 'DLTester1: ERROR ' + pNamed);
 end;
 
 initialization

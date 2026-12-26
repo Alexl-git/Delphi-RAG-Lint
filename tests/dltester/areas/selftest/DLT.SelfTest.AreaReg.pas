@@ -6,7 +6,8 @@ unit DLT.SelfTest.AreaReg;
 /// 'DLT.Area.X in ''areas\x\...''' line, and an area unit runs a fixture only through its uses list. A folder with no
 /// dpr line, or a fixture unit its area unit never uses, is not compiled in: DUnitX finds nothing, no test fails, the
 /// run reads green. Three checks: (a) every folder under tests\dltester\areas has its DLT.Area.* unit listed in
-/// DLTester1.dpr; (b) every unit of an area folder that declares a fixture is named in its area unit; (c) a battery
+/// DLTester1.dpr; (b) every unit of an area folder that declares a fixture is named in its area unit, and every fixture
+/// class is given to RegisterTestFixture (the linker drops a class nobody names); (c) a battery
 /// run report (a results.tsv, see DLT.Results) shows at least one PASS/FAIL line for every area folder, unless the
 /// folder is listed in tests\dltester\AREAREG-ALLOW.tsv (folder TAB reason, # starts a comment; a reason is required).
 /// (c) reads the file named by the environment variable DLTESTER_AREAREG_REPORT, which DLBattery.exe sets for the
@@ -37,6 +38,10 @@ type
     /// <param name="pAreasDir">The areas folder.</param>
     /// <returns>One entry per offender: folder\File.pas.</returns>
     class function UnusedFixtureUnits(const pAreasDir: string): TArray<string>; static;
+    /// <summary>Check (b), second half: fixture classes of the area units that no RegisterTestFixture names.</summary>
+    /// <param name="pAreasDir">The areas folder; only the units directly in an area folder are read, not its test data.</param>
+    /// <returns>One entry per offender: folder\File.pas(TClass).</returns>
+    class function UnregisteredFixtures(const pAreasDir: string): TArray<string>; static;
     /// <summary>The allow-list of areas that may run 0 tests.</summary>
     /// <param name="pText">File text: folder TAB reason per line; # comments and blank lines ignored.</param>
     /// <returns>Dictionary folder (lower case) -> reason; the caller frees it. A line without a reason maps to ''.</returns>
@@ -62,12 +67,16 @@ type
     [Test] procedure EveryAreaFolderIsListedInTheDpr;
     /// <summary>(b) every fixture unit of an area folder is used by its area unit.</summary>
     [Test] procedure EveryFixtureUnitIsUsedByItsAreaUnit;
+    /// <summary>(b) every fixture class of an area unit is registered.</summary>
+    [Test] procedure EveryFixtureClassIsRegistered;
     /// <summary>(c) the battery report (when given) has tests for every area folder or an allow-list reason.</summary>
     [Test] procedure NoAreaRanZeroTestsInTheBatteryReport;
     /// <summary>Positive control: a planted folder missing from the dpr text is reported, a listed one is not.</summary>
     [Test] procedure PlantedUnlistedAreaIsRed;
     /// <summary>Positive control: a planted fixture unit the area unit does not use is reported, a used one is not.</summary>
     [Test] procedure PlantedUnusedFixtureUnitIsRed;
+    /// <summary>Positive control: of two planted fixture classes the one without RegisterTestFixture is reported.</summary>
+    [Test] procedure PlantedUnregisteredFixtureIsRed;
     /// <summary>Positive control: a planted report without an area is red, allowed with a reason is green, allowed without is red.</summary>
     [Test] procedure PlantedZeroRunAreaIsRed;
   end;
@@ -91,6 +100,9 @@ const
   REPORT_ENV = 'DLTESTER_AREAREG_REPORT';
   COL_AREA = 3;
   COL_OUTCOME = 5;
+  FIXTURE_MARK = '[Test' + 'Fixture';
+  { the attribute, further attributes and comments, then the class name }
+  FIXTURE_CLASS = '\[TestFixture[^\]]*\](?:\s*(?:\[[^\]]*\]|//[^\r\n]*|\{[^}]*\}))*\s*(\w+)(?:<[^>]*>)?\s*=\s*class';
   MAX_LISTED = 40;  { offenders spelled out in a failure message }
 
 function ReadAscii(const pPath: string): string;
@@ -187,6 +199,22 @@ begin
   end;
 end;
 
+class function TDLAreaReg.UnregisteredFixtures(const pAreasDir: string): TArray<string>;
+var
+  vFolder, vFile, vText: string;
+begin
+  Result:= nil;
+  for vFolder in FolderNames(pAreasDir) do
+    for vFile in TDirectory.GetFiles(TPath.Combine(pAreasDir, vFolder), '*.pas') do
+    begin
+      vText:= ReadAscii(vFile);
+      if not vText.Contains(FIXTURE_MARK) then Continue;
+      for var vClass: TMatch in TRegEx.Matches(vText, FIXTURE_CLASS, [roSingleLine]) do
+        if not TRegEx.IsMatch(vText, '\bRegisterTestFixture\s*\(\s*' + vClass.Groups[1].Value + '\s*[,)<]', [roIgnoreCase]) then  // dl:ok regex-created-in-loop -- REVIEWED 2026-12-25 W3-1: the pattern holds the class name, another one on every pass
+          Result:= Result + [Format('%s\%s(%s)', [vFolder, ExtractFileName(vFile), vClass.Groups[1].Value])];
+    end;
+end;
+
 class function TDLAreaReg.ParseAllowList(const pText: string): TDictionary<string, string>;
 var
   vLine, vTrim: string;
@@ -278,6 +306,15 @@ begin
     'fixture unit(s) its area unit never uses (not compiled in, found 0 times): ' + Join(vOffenders));
 end;
 
+procedure TDLAreaRegCases.EveryFixtureClassIsRegistered;
+var
+  vOffenders: TArray<string>;
+begin
+  vOffenders:= TDLAreaReg.UnregisteredFixtures(TDLPaths.Repo(AREAS_REL));
+  Assert.AreEqual<Integer>(0, Length(vOffenders),
+    'fixture class(es) without TDUnitX.RegisterTestFixture (found 0 times, silently): ' + Join(vOffenders));
+end;
+
 procedure TDLAreaRegCases.NoAreaRanZeroTestsInTheBatteryReport;
 var
   vReport, vAllow: string;
@@ -337,6 +374,26 @@ begin
     vOff:= TDLAreaReg.UnusedFixtureUnits(TPath.Combine(vDir, 'areas'));
     Assert.AreEqual<Integer>(1, Length(vOff), 'only the forgotten fixture unit is reported: ' + Join(vOff));
     Assert.AreEqual<string>('planty\DLT.PlantY.Forgotten.pas', vOff[0]);
+  finally
+    TDLWorkDir.Drop(vDir);
+  end;
+end;
+
+procedure TDLAreaRegCases.PlantedUnregisteredFixtureIsRed;
+const
+  TWO = 'unit DLT.PlantZ.Two; [Test' + 'Fixture] [Category(''plantz'')] TSeen = class end; [Test' + 'Fixture] TLost = class end; ' +
+    'initialization TDUnitX.RegisterTestFixture(TSeen);';
+var
+  vDir, vFolder: string;
+  vOff: TArray<string>;
+begin
+  vDir:= TDLWorkDir.New('areareg');
+  try
+    vFolder:= TPath.Combine(TPath.Combine(vDir, 'areas'), 'plantz');
+    TDirectory.CreateDirectory(vFolder);
+    TFile.WriteAllText(TPath.Combine(vFolder, 'DLT.PlantZ.Two.pas'), TWO, TEncoding.ANSI);
+    vOff:= TDLAreaReg.UnregisteredFixtures(TPath.Combine(vDir, 'areas'));
+    Assert.AreEqual<string>('plantz\DLT.PlantZ.Two.pas(TLost)', Join(vOff));
   finally
     TDLWorkDir.Drop(vDir);
   end;

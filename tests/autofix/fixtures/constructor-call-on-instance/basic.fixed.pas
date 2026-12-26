@@ -10,10 +10,11 @@ uses
 procedure Bad;
 var
   SL: TStringList;
-  Q: TStringList;
+  Q, R: TStringList;
 begin
   SL := TStringList.Create;
   Q := TStringList.Create(True);
+  R := TStringList.Create(True);
 end;
 
 end.

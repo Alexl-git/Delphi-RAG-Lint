@@ -369,7 +369,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`boolean-comparison-true`](boolean-comparison-true.md) - Redundant comparison with boolean literal (use the expression directly)
 * [`boolean-result-returned-directly`](boolean-result-returned-directly.md) - Redundant if/else assigning True/False to Result. Write 'Result := \<cond>' (or 'Result := not \<cond>') directly.
 * [`case-same-branches`](case-same-branches.md) - Case branches have identical bodies -- merge the labels or the branches are a copy-paste error
-* [`commented-out-code`](commented-out-code.md) - Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
+* [`commented-out-code`](commented-out-code.md) - Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 * [`dfm-component-unused`](dfm-component-unused.md) - Non-visual form-file component that no form-file property links, that binds no event, that no code names and that no string looks up (FindComponent); lint-all only
 * [`function-result-ignored`](function-result-ignored.md) - Result of a same-unit function call is discarded
 * [`hanging-handler`](hanging-handler.md) - Event-handler-shaped method bound in no form file and assigned or called nowhere in code
@@ -686,7 +686,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`class-passed-as-interface`](class-passed-as-interface.md) - Object of a reference-counted class passed to an interface parameter
 * [`com-string-ownership`](com-string-ownership.md) - SysFreeString on a Delphi string, or SysAllocString copied into one
 * [`container-items-leak`](container-items-leak.md) - Objects added to a container that does not own them are never freed
-* [`create-inside-try`](create-inside-try.md) - Object constructed as the first statement inside its try..finally -- construct before the try
+* [`create-inside-try`](create-inside-try.md) - Object constructed inside the try..finally that frees it, with no value before -- construct before the try
 * [`destructor-not-nil-safe`](destructor-not-nil-safe.md) - Destructor dereferences a field that a raising constructor may have left nil
 * [`destructor-without-override`](destructor-without-override.md) - Destructor not declared 'override' -- hides the inherited destructor (leak)
 * [`field-created-not-freed`](field-created-not-freed.md) - Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed

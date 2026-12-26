@@ -1,0 +1,96 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290SilentTest.CreateBelowOtherStatement
+	.Captured
+	.FlagTold
+	.NilBefore
+	.NilInTry
+	.OtherFreed
+	.OuterLocal
+	.Parameter
+	.SecondObject
+	.SecondStatement
+@TDLTV290SilentTest.CreateFirstInTry
+	.Captured
+	.CapturedDestroy
+	.InlineNil
+	.NilAboveIf
+	.NilAboveLoop
+	.NilAboveTry
+	.OtherCaptured
+	.OwnOfTheMethod
+	.Plain
+	.SetAgain
+TDLTV290SilentTest.InlineVariablesAreLocals
+@TDLTV290SilentTest.NamedMask
+	.AndNotZero
+	.AndOther
+	.AndSame
+	.OrNotZero
+	.OrSame
+	.ShadowedName
+	.ZeroMask
+@TDLTV290SilentTest.NativeDifference
+	.AddressDistance
+	.AddressDistanceAndMore
+	.Difference
+	.Int32
+	.Masked
+	.Plain
+	.Sum
+@TDLTV290SilentTest.NumberAsAddress
+	.Member
+	.Native
+	.OncePerVariable
+	.Pointer
+	.Read
+	.Stored
+@TDLTV290SilentTest.OtherRules
+	.CommentedBehindCode
+	.CommentedFor
+	.CommentedIf
+	.CommentedProse
+	.ContinueArm
+	.ContinueInLastIf
+	.CtorAssigned
+	.ExitBeforeMore
+	.ExitBeforeOtherBuild
+	.ExitInBothBranches
+	.ExitInLastIf
+	.ExitInLoopOfLastIf
+	.InheritedInIf
+	.InheritedOfAncestor
+	.InlineUnsorted
+@TDLTV290SilentTest.PosThroughLocal
+	.BelowZero
+	.ByReference
+	.CallMinusOneOnce
+	.CallRight
+	.CallZeroOrMore
+	.Greater
+	.IndexOf
+	.Lowered
+	.OwnPos
+	.StartValue
+	.ThroughLocal
+	.Zero
+	.ZeroOrMore
+@TDLTV290SilentTest.StackBound
+	.Constant
+	.ConstantMinusOne
+	.Literal
+	.NamesItself
+	.Separators
+	.SmallConstant
+	.TwoValues
+TDLTV290SilentTest.StackElementSizes
+TDLTV290SilentTest.SwitchedOffStaysOff
+@TDLTV290SilentTest.WhileUpToCount
+	.ArrayLength
+	.Count
+	.FromOne
+	.ItemsAndFlag
+	.LeavesInTime
+	.OneBasedItems
+	.Right
+	.StringPositions

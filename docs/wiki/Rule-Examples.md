@@ -367,7 +367,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`boolean-comparison-true`](Rule-Examples-dead-code#boolean-comparison-true) - Redundant comparison with boolean literal (use the expression directly)
 * [`boolean-result-returned-directly`](Rule-Examples-dead-code#boolean-result-returned-directly) - Redundant if/else assigning True/False to Result. Write 'Result := \<cond>' (or 'Result := not \<cond>') directly.
 * [`case-same-branches`](Rule-Examples-dead-code#case-same-branches) - Case branches have identical bodies -- merge the labels or the branches are a copy-paste error
-* [`commented-out-code`](Rule-Examples-dead-code#commented-out-code) - Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
+* [`commented-out-code`](Rule-Examples-dead-code#commented-out-code) - Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 * [`dfm-component-unused`](Rule-Examples-dead-code#dfm-component-unused) - Non-visual form-file component that no form-file property links, that binds no event, that no code names and that no string looks up (FindComponent); lint-all only
 * [`function-result-ignored`](Rule-Examples-dead-code#function-result-ignored) - Result of a same-unit function call is discarded
 * [`hanging-handler`](Rule-Examples-dead-code#hanging-handler) - Event-handler-shaped method bound in no form file and assigned or called nowhere in code
@@ -684,7 +684,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`class-passed-as-interface`](Rule-Examples-resource-lifetime#class-passed-as-interface) - Object of a reference-counted class passed to an interface parameter
 * [`com-string-ownership`](Rule-Examples-resource-lifetime#com-string-ownership) - SysFreeString on a Delphi string, or SysAllocString copied into one
 * [`container-items-leak`](Rule-Examples-resource-lifetime#container-items-leak) - Objects added to a container that does not own them are never freed
-* [`create-inside-try`](Rule-Examples-resource-lifetime#create-inside-try) - Object constructed as the first statement inside its try..finally -- construct before the try
+* [`create-inside-try`](Rule-Examples-resource-lifetime#create-inside-try) - Object constructed inside the try..finally that frees it, with no value before -- construct before the try
 * [`destructor-not-nil-safe`](Rule-Examples-resource-lifetime#destructor-not-nil-safe) - Destructor dereferences a field that a raising constructor may have left nil
 * [`destructor-without-override`](Rule-Examples-resource-lifetime#destructor-without-override) - Destructor not declared 'override' -- hides the inherited destructor (leak)
 * [`field-created-not-freed`](Rule-Examples-resource-lifetime#field-created-not-freed) - Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed

@@ -32,6 +32,12 @@ type
     /// <param name="test">The test DUnitX asks about.</param>
     /// <returns>True to run the test.</returns>
     function Match(const test: ITest): Boolean;
+    /// <summary>True when one --run name selects the test: by the name of its fixture, its own full name, or (a test
+    /// case) its bare method name.</summary>
+    /// <param name="pPattern">One `--run` name.</param>
+    /// <param name="pTest">The test.</param>
+    /// <returns>True on a match.</returns>
+    class function Selects(const pPattern: string; const pTest: ITest): Boolean; static;
     /// <summary>True when pPattern selects pName: the same name, or pName below pPattern at a dot
     /// boundary, or -- when pPattern ends with `*` -- pName starts with the rest (case-insensitive).</summary>
     /// <param name="pPattern">One `--run` name.</param>
@@ -78,11 +84,14 @@ end;
 function TDLRunNameFilter.Match(const test: ITest): Boolean;
 begin
   for var N: string in FNames do
-  begin
-    if NameSelects(N, test.Fixture.FullName) or NameSelects(N, test.FullName) then Exit(True);
-    if test.IsTestCase and SameText(N, test.MethodName) then Exit(True);
-  end;
+    if Selects(N, test) then Exit(True);
   Result:= False;
+end;
+
+class function TDLRunNameFilter.Selects(const pPattern: string; const pTest: ITest): Boolean;
+begin
+  Result:= NameSelects(pPattern, pTest.Fixture.FullName) or NameSelects(pPattern, pTest.FullName)
+    or (pTest.IsTestCase and SameText(pPattern, pTest.MethodName));
 end;
 
 class procedure TDLRunNameFilter.Install;

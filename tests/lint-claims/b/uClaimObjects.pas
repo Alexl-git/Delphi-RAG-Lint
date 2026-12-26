@@ -384,7 +384,7 @@ procedure TNoParent.AloneNamed;
 begin
   Sleep(1);
   if GetTickCount > 5 then
-    inherited; //~G:inherited-nothing
+    inherited; //~V:inherited-nothing
 end;
 
 procedure TNoParent.Fine;

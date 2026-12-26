@@ -104,7 +104,7 @@ end;
 
 ## commented-out-code
 
-Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
+Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 
 Nobody knows whether the line is still needed, wrong or a reminder, so nobody dares to delete it. The version control keeps the old text.
 

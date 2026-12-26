@@ -169,13 +169,14 @@ const
     re-measured, not stale. Bump an entry whenever its checker, or a grammar
     change, moves the value it reports for unchanged code.
     cyclomatic-complexity 2 / cognitive-complexity 2 = 1.52 GA-1: an if-EXPRESSION
-    (exprIf) is a decision point (owner ruling 2026-11-18). }
+    (exprIf) is a decision point (owner ruling 2026-11-18).
+    too-many-locals 2 = 2.9: inline variables count too. }
   ALGO_VERSIONS: array[0..6] of TAlgoVersion = (
     (RuleId: 'too-many-exit-points' ; Version: 1),
     (RuleId: 'cyclomatic-complexity'; Version: 2),
     (RuleId: 'cognitive-complexity' ; Version: 2),
     (RuleId: 'method-too-long'      ; Version: 1),
-    (RuleId: 'too-many-locals'      ; Version: 1),
+    (RuleId: 'too-many-locals'      ; Version: 2),
     (RuleId: 'too-many-parameters'  ; Version: 1),
     (RuleId: 'deep-nesting'         ; Version: 2));
 

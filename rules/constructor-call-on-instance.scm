@@ -25,3 +25,24 @@
  (#declared-type? @recv ".+")
  (#not-metaclass-receiver? @recv)
   (#not-in-scope-text? @warn "routine" "(?i)\\bNewInstance\\b"))
+; 2.9: `Other := X.Create` too: it hands back X itself, initialised again. Only for a receiver of a class type by its
+; name: `Factory.Create` of an interface is an ordinary function, and a class reference (`AClass: TFormClass`) allocates.
+((assignment
+  rhs: (exprDot
+    lhs: (identifier) @recv
+    rhs: (identifier) @m) @warn)
+ (#eq? @m "Create")
+ (#declared-type? @recv "^T[A-Z]\\w*$")
+ (#not-declared-type? @recv "(?i)(class|ref|reference|type|factory|creator|builder)$")
+ (#not-metaclass-receiver? @recv)
+  (#not-in-scope-text? @warn "routine" "(?i)\\bNewInstance\\b"))
+((assignment
+  rhs: (exprCall
+    entity: (exprDot
+      lhs: (identifier) @recv
+      rhs: (identifier) @m)) @warn)
+ (#eq? @m "Create")
+ (#declared-type? @recv "^T[A-Z]\\w*$")
+ (#not-declared-type? @recv "(?i)(class|ref|reference|type|factory|creator|builder)$")
+ (#not-metaclass-receiver? @recv)
+  (#not-in-scope-text? @warn "routine" "(?i)\\bNewInstance\\b"))

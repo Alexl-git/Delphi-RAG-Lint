@@ -155,7 +155,8 @@ begin
   E.Col       := AFinding.StartCol;
   E.EndCol    := AFinding.EndCol;
   E.ExpectText:= Span;
-  E.Text      := Match.Groups[1].Value + ' := ' + TypeName + '.Create' + Match.Groups[2].Value;
+  { `Other := X.Create`: the assignment is there already }
+  E.Text      := (if TrimRight(Copy(Line, 1, AFinding.StartCol - 1)).EndsWith(':=') then '' else Match.Groups[1].Value + ' := ') + TypeName + '.Create' + Match.Groups[2].Value;
   Result:= [E];
 end;
 

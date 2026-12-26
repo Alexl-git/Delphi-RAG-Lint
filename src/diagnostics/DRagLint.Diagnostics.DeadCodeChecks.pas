@@ -843,6 +843,38 @@ var
     Result:= (J >= 1) and (S[J] = ')');
   end;
 
+  { commented-out-code (2.9): the text starts as an if or a for statement. An if needs a condition that reads as code (no
+    two plain words side by side, so not "if the list is empty then") and an end that does: `;`, begin, or no more text
+    behind a condition with an operator or a member. }
+  function LooksLikeIfOrFor(const S: string): Boolean;
+  const
+    OPERATORS = '(?:not|and|or|xor|in|is|as|div|mod|shl|shr)\b';
+    FOR_HEAD  = '^for\s+(?:var\s+)?\w+(?:\s*:\s*[\w.]+)?\s*(?::=.+\b(?:to|downto)\b.+|\s+in\s+\S+\s+)\bdo\b';
+  var
+    Code, Cond, Tail: string;
+    M               : TMatch;
+  begin
+    if not (StartsText('if ', S) or StartsText('if(', S) or StartsText('for ', S)) then Exit(False);
+    Code:= TRegEx.Replace(S, '''' + '[^'''']*' + '''', '""');  { a text may hold any words }
+    if StartsText('for ', Code) then Exit(TRegEx.IsMatch(Code, FOR_HEAD, [roIgnoreCase, roSingleLine]));
+    M:= TRegEx.Match(Code, '^if\b\s*(.+?)\s*\bthen\b(.*)$', [roIgnoreCase, roSingleLine]);
+    if not M.Success then Exit(False);
+    Cond:= M.Groups[1].Value;
+    Tail:= Trim(M.Groups[2].Value);
+    if TRegEx.IsMatch(Cond, '\b(?!' + OPERATORS + ')[a-z_]\w*\s+(?!' + OPERATORS + ')[a-z_]', [roIgnoreCase]) then Exit(False);
+    Result:= if Tail = '' then TRegEx.IsMatch(Cond, '[(=<>\[.]') else EndsStr(';', Tail) or StartsText('begin', Tail) or EndsText(' begin', Tail);
+  end;
+
+  { commented-out-code (2.9): True when code stands in front of the comment on its row. `end; // for I:= 0 to N do` and
+    `Next(E) // if X = 1 then Work;` name or explain that code. }
+  function IsBehindCode(const AComment: TTSNode): Boolean;
+  var
+    Row: Integer;
+  begin
+    Row:= Integer(AComment.StartPoint.Row);
+    Result:= (Row <= High(SrcRows)) and (Trim(Copy(SrcRows[Row], 1, Integer(AComment.StartPoint.Column))) <> '');
+  end;
+
   { commented-out-code (1.67 FP-F1): True when source row ARow holds nothing but a `//` comment (not `///`);
     AInner is the text after the slashes and AIndent the number of blanks it starts with. }
   function RowIsSlashComment(ARow: Integer; out AIndent: Integer; out AInner: string): Boolean;
@@ -2873,34 +2905,81 @@ var
     end;
   end;
 
-  { 2.1 TAILS21A: True when the statement list holding ATryNode set ALhsNorm to
-    nil before the try -- the NEAREST earlier sibling statement that assigns it
-    decides, so `X:= nil; ... X:= Y; try X:= TFoo.Create` is not exempt. With
-    `X:= nil` first, a constructor that raises leaves X nil, and X.Free /
-    FreeAndNil(X) in the finally is a no-op, not a touch of an undefined
-    reference. }
+  { 2.1 TAILS21A: True when X is nil at the try: the NEAREST earlier statement that assigns it decides, so
+    `X:= nil; ... X:= Y; try X:= TFoo.Create` is not exempt. With `X:= nil` first, a constructor that raises leaves
+    X nil, and X.Free / FreeAndNil(X) in the finally is a no-op, not a touch of an undefined reference.
+    2.9: also `var X: T:= nil`, and a nil set above an enclosing if / try / with / case. A loop ends the search: on
+    its second pass X still holds the object the finally freed. }
   function NilAssignedBeforeTry(const ATryNode: TTSNode; const ALhsNorm: string): Boolean;
+
+    { 1: AStmt sets X to nil, 0: it sets X to something else, -1: it does not assign X }
+    function NilState(const AStmt: TTSNode): Integer;
+    var
+      Lhs, Rhs: TTSNode;
+    begin
+      Result:= -1;
+      if AStmt.IsNull or (AStmt.NodeType <> 'assignment') then Exit;
+      Lhs:= AStmt.ChildByField('lhs');
+      Rhs:= AStmt.ChildByField('rhs');
+      if Lhs.IsNull then Exit;
+      if (Lhs.NodeType = 'varAssignDef') and (Lhs.NamedChildCount > 1) then Lhs:= Lhs.NamedChild(1);  { kVar, name, type }
+      if SameText(LowerCase(NormaliseText(NodeStr(Lhs))), ALhsNorm) then
+        Result:= Ord((not Rhs.IsNull) and SameText(Trim(NodeStr(Rhs)), 'nil'));
+    end;
+
   var
-    Cur, Prev, Stmt, Lhs, Rhs: TTSNode;
+    Cur, Up, Prev: TTSNode;
+    State        : Integer;
   begin
     Result:= False;
     Cur:= ATryNode;
-    { a try wrapped in a 'statement' node has its siblings one level up }
-    while Cur.PrevNamedSibling.IsNull and (not Cur.Parent.IsNull) and (Cur.Parent.NodeType = 'statement') do
-      Cur:= Cur.Parent;
-    Prev:= Cur.PrevNamedSibling;
-    while not Prev.IsNull do
+    Up := Cur.Parent;
+    while (not Up.IsNull) and MatchStr(Up.NodeType, ['statement', 'statements', 'block', 'try', 'if', 'ifElse', 'with', 'case', 'caseCase']) do
     begin
-      Stmt:= UnwrapStmt(Prev);
-      if (not Stmt.IsNull) and (Stmt.NodeType = 'assignment') then
+      if MatchStr(Up.NodeType, ['statements', 'block', 'try']) then  { the lists: elsewhere a sibling is another branch }
       begin
-        Lhs:= Stmt.ChildByField('lhs');
-        Rhs:= Stmt.ChildByField('rhs');
-        if (not Lhs.IsNull) and SameText(LowerCase(NormaliseText(NodeStr(Lhs))), ALhsNorm) then
-          Exit((not Rhs.IsNull) and SameText(Trim(NodeStr(Rhs)), 'nil'));
+        Prev:= Cur.PrevNamedSibling;
+        while not Prev.IsNull do
+        begin
+          State:= NilState(UnwrapStmt(Prev));
+          if State >= 0 then Exit(State = 1);
+          Prev:= Prev.PrevNamedSibling;
+        end;
       end;
-      Prev:= Prev.PrevNamedSibling;
+      Cur:= Up;
+      Up := Cur.Parent;
     end;
+  end;
+
+  { True when an anonymous method in the routine around ANode uses the local ALower. The compiler keeps such a local in
+    an object of its own, and the fields of an object start as nil. }
+  function CapturedByAnonymousMethod(const ANode: TTSNode; const ALower: string): Boolean;
+
+    function UsesIn(const N: TTSNode; AInLambda: Boolean): Boolean;
+    var
+      I: Integer;
+    begin
+      Result:= AInLambda and (N.NodeType = 'identifier') and SameText(NodeStr(N), ALower)
+        and not ((N.Parent.NodeType = 'exprDot') and (N.Parent.ChildByField('rhs') = N));
+      I:= 0;
+      while (not Result) and (I < N.NamedChildCount) do
+      begin
+        Result:= UsesIn(N.NamedChild(I), AInLambda or (N.NodeType = 'lambda'));
+        Inc(I);
+      end;
+    end;
+
+  var
+    Cur, Routine: TTSNode;
+  begin
+    Cur:= ANode;
+    Routine:= Default(TTSNode);
+    while (not Cur.IsNull) and (Cur.NodeType <> 'lambda') do  { inside a method of its own the local is not captured by that method }
+    begin
+      if Cur.NodeType = 'defProc' then Routine:= Cur;
+      Cur:= Cur.Parent;
+    end;
+    Result:= Cur.IsNull and (not Routine.IsNull) and UsesIn(Routine, False);
   end;
 
   { create-inside-try, 2.5 FPFIX26-A: True when ALower (a bare lower-case name) is declared as a local var,
@@ -3024,7 +3103,8 @@ var
       if not (Raw.StartsWith('///') or Raw.StartsWith('{$') or Raw.StartsWith('(*$')) then
       begin
         var Inner: string:= StripComment(Raw);
-        if (Inner <> '') and (LooksLikeAssignment(Inner) or LooksLikeCallStatement(Inner))
+        var IsCode: Boolean:= LooksLikeAssignment(Inner) or LooksLikeCallStatement(Inner) or (LooksLikeIfOrFor(Inner) and not IsBehindCode(N));
+        if (Inner <> '') and IsCode
            and (not IsIndentedDocExample(Integer(N.StartPoint.Row))) and (not InGeneratorRoutine(N)) then
         begin
           EmitAt(N, 'commented-out-code',
@@ -3431,7 +3511,7 @@ var
             { 2.5 FPFIX26-A: a BARE target that no enclosing routine declares is a field or a global
               (zero-initialised); qualified targets keep the Fix 4 behaviour. }
             if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm)
-              and not (NilAssignedBeforeTry(N, CtorLhsNorm) and TryFinallyFreesVar(N, CtorLhsNorm, False))
+              and not ((NilAssignedBeforeTry(N, CtorLhsNorm) or CapturedByAnonymousMethod(N, CtorLhsNorm)) and TryFinallyFreesVar(N, CtorLhsNorm, False))
               and ((CtorLhs.NodeType <> 'identifier') or DeclaredInEnclosingRoutine(N, CtorLhsNorm)) then
               EmitAt(Stmt, 'create-inside-try',
                 'Object is constructed as the first statement INSIDE its try..finally -- if the constructor raises, the finally frees an undefined reference. Construct it before the try.');

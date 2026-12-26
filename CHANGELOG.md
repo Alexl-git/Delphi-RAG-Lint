@@ -10,11 +10,24 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `member-hides-ancestor-member` compares class variables, constants and class properties too.
 - `thread-writes-global-unlocked` follows `inherited`, `Obj.Method`, `TClass.Method`, overrides, nested routines and functions without parentheses, up to 8 calls deep. It is silent for a value that a signal hands over (`SetEvent`, `PostMessage`, `Queue` ..) when every reader waits for that signal.
 - `rtl-result-discarded` reports the dropped result of any library function that is proven to do nothing else (`DelSpace(S);`).
+- `create-inside-try` also reports a constructor below other statements of the `try` when the `finally` frees the variable and nothing gives it a value before. It is silent when the variable is certainly nil at the `try`, also when an anonymous method captures it.
+- `loop-off-by-one` also reports `I := 0; while I <= List.Count do` when the body reads `List[I]`.
+- `string-index-base` also reports a result of `Pos` that is compared with -1, or with `>= 0` and `< 0`, directly or through a local variable.
+- `bad-bit-mask` knows named constants of the unit; `nativeint-truncation` sees `Integer(AEnd - AStart)`.
+- `win64-pointer-cast` also reports a 32-bit variable that is cast to a pointer and read through, once per variable and routine.
+- `large-stack-local` reads constants, sums of constants and digit separators in array bounds, and counts the sizes of Win64.
+- `too-many-locals` counts inline variables too, so a `dl:ok` mark for it is measured again.
+- `commented-out-code` reports commented `if` and `for` statements.
+- `stringlist-unsorted` knows `var L := TStringList.Create`. `inherited-without-ancestor` looks into `if` and `try`. `redundant-continue-exit` follows the last `if` into its branches.
+- `constructor-call-on-instance` also reports `Other := X.Create`; its fix writes the type there.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
 - Class and record helpers: the helper that is active at the place comes before the members of the type itself, also for `X.M`. The `overload` routines of a type and of its helper are one set, and the arguments choose. A number, a text or a Boolean is never passed to a pointer such as `PByte` or `PInteger`. Where two helpers of the same type are in reach nothing is bound.
 - Effects of a routine: a function that keeps its answers in a dictionary of its own object, and its callers, are "not proven" and no longer "writes its own fields". `TFile.ReadAllText`, `TFile.OpenRead` and a stream opened with `fmOpenRead` are no longer "writes global state".
+
+### Repository
+- A test run that selects no test fails and says why.
 
 ## v2.8.0 -- 2026-12-25
 

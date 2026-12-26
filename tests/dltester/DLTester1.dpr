@@ -52,6 +52,7 @@ uses
   DLT.RunLogger in 'common\DLT.RunLogger.pas',
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
   DLT.RunFilter in 'common\DLT.RunFilter.pas',
+  DLT.EmptyRun in 'common\DLT.EmptyRun.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
@@ -1368,6 +1369,8 @@ uses
   DLT.V280inbox28.Points in 'areas\v280inbox28\DLT.V280inbox28.Points.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
+  DLT.Area.V290silent29 in 'areas\v290silent29\DLT.Area.V290silent29.pas',
+  DLT.V290silent29.Shapes in 'areas\v290silent29\DLT.V290silent29.Shapes.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
   DLT.V280palgap28.CodeLists in 'areas\v280palgap28\DLT.V280palgap28.CodeLists.pas',
   DLT.V280palgap28.Rules in 'areas\v280palgap28\DLT.V280palgap28.Rules.pas',
@@ -1400,6 +1403,7 @@ uses
 const
   EXIT_FAILED = 1;
   EXIT_CRASH = 3;
+  EMPTY_RUN_PREFIX = 'DLTester1: ERROR ';  { DLB.Tester repeats these lines (ERROR_MARK) }
 
 var
   Runner : ITestRunner;
@@ -1407,6 +1411,8 @@ var
   StatusExit: Integer;
   Leftovers: Integer;
   PlantedNil: PInteger;
+  Problem: string;
+  Problems: TArray<string>;
 
 begin
   {$IFDEF EurekaLog}
@@ -1459,6 +1465,7 @@ begin
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }
+    TDLEmptyRun.Install;  { a name or category without a test is an error, not a pass }
     Runner:= TDUnitX.CreateRunner;
     Runner.UseRTTI:= True;
     Runner.FailsOnNoAsserts:= True;
@@ -1468,7 +1475,9 @@ begin
       Runner.AddLogger(TDUnitXXMLNUnitFileLogger.Create(TDUnitX.Options.XMLOutputFile));
     Runner.AddLogger(TDLRunLogger.Create);
     Results:= Runner.Execute;
-    System.ExitCode:= if Results.AllPassed then 0 else EXIT_FAILED;
+    Problems:= TDLEmptyRun.Problems(Results.TestCount);
+    for Problem in Problems do Writeln(ErrOutput, EMPTY_RUN_PREFIX, Problem);
+    System.ExitCode:= if Results.AllPassed and (Problems = nil) then 0 else EXIT_FAILED;
     Leftovers:= TDLTemp.EndRun;
     if Leftovers > 0 then Writeln(ErrOutput, 'DLTester1: run end swept ', Leftovers, ' leftover temp item(s)');
   except
