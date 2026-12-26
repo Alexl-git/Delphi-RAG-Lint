@@ -440,6 +440,36 @@ function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: strin
 /// </remarks>
 procedure NoteOtherIndex(const AName, ADb: string; AOpened: Boolean);
 
+type
+  /// <summary>What this run did with the index of one other project.</summary>
+  TOtherIndexUse = record
+    /// <summary>The project's name, lower case.</summary>
+    Name: string;
+    /// <summary>The index file; '' when none was found.</summary>
+    Db: string;
+    /// <summary>False when the file exists and cannot be read as an index.</summary>
+    Opened: Boolean;
+    /// <summary>True when at least one check asked it.</summary>
+    Asked: Boolean;
+    /// <summary>The checks that report nothing because this project uses the symbol.</summary>
+    UsedThere: Integer;
+  end;
+
+/// <summary>The indexes of other projects this run opened, tried to open or asked (`lint-all --json`).</summary>
+/// <returns>One record per project, sorted by name.</returns>
+/// <remarks>
+/// Thread-safe.
+/// </remarks>
+function OtherIndexUses: TArray<TOtherIndexUse>;
+
+/// <summary>Judges every unit with the index of its own project only (`lint-all --shared-db none`): no index of another
+/// project is asked and none that is missing withholds a check.</summary>
+/// <param name="AAlone">True to judge alone; False = the default.</param>
+/// <remarks>
+/// Set it before the rules run; it holds until the next call.
+/// </remarks>
+procedure JudgeAlone(AAlone: Boolean);
+
 /// <summary>Which other project indexes this run asked about shared units: one line that names each asked index, its answers
 /// "used there" and its file, and one line per index that is declared but could not be opened.</summary>
 /// <returns>The lines, sorted by name; nil when no index was asked and none failed to open.</returns>
@@ -608,6 +638,8 @@ var
   GUndecided: TDictionary<string, TUndecidedSite>;
   { 2.8 SIBLING28: lowercased project name -> its index in this run. Guarded by itself. }
   GOtherIndex: TDictionary<string, TOtherIndex>;
+  { 2.9 W3-6: lint-all --shared-db none. Written before the rules run, only read by them. }
+  GJudgeAlone: Boolean;
   { 1.52 BK-TAILS-ENG: lowercased full unit path -> the .dproj of a .groupproj peer that LISTS the unit
     but has no index; rebuilt by every AddDiscoveredPeers. }
   GUnindexedPeerOf: TDictionary<string, string>;
@@ -715,6 +747,36 @@ begin
   if Asked = nil then Exit;
   Result:= [Format('lint-all: note: shared units were also judged by %d other %s: %s -- "used there" = a check that reports nothing because that ' +
     'project uses the symbol', [Length(Asked), (if Length(Asked) = 1 then 'index' else 'indexes'), string.Join('; ', Asked)])] + Result;
+end;
+
+function OtherIndexUses: TArray<TOtherIndexUse>;
+var
+  Entry: TOtherIndex;
+  Use  : TOtherIndexUse;
+begin
+  Result:= nil;
+  TMonitor.Enter(GOtherIndex);
+  try
+    var Names: TArray<string>:= GOtherIndex.Keys.ToArray;
+    TArray.Sort<string>(Names);
+    for var Name: string in Names do
+    begin
+      if not GOtherIndex.TryGetValue(Name, Entry) then Continue;
+      Use.Name     := Name;
+      Use.Db       := Entry.Db;
+      Use.Opened   := Entry.Opened;
+      Use.Asked    := Entry.Asked;
+      Use.UsedThere:= Entry.UsedThere;
+      Result:= Result + [Use];
+    end;
+  finally
+    TMonitor.Exit(GOtherIndex);
+  end;
+end;
+
+procedure JudgeAlone(AAlone: Boolean);
+begin
+  GJudgeAlone:= AAlone;
 end;
 
 function UndecidedSites: TArray<TUndecidedSite>;
@@ -1196,6 +1258,7 @@ function GroupProjsIn(const ADir: string): TArray<string>;
 begin
   try
     Result:= TDirectory.GetFiles(ADir, '*.groupproj');
+    TArray.Sort<string>(Result); { the file system promises no order, and the first peer of a name wins }
   except  { a folder that cannot be listed names no peer }
     on E: Exception do Result:= nil;
   end;
@@ -1344,8 +1407,13 @@ end;
 destructor TSharedScope.Destroy;
 begin
   if IsConsole and (FBlocked <> nil) then
-    for var Blocked: TPair<string, Integer> in FBlocked do
-      AnnounceBlocked(Blocked.Key, Blocked.Value);
+  begin
+    var Names: TArray<string>:= FBlocked.Keys.ToArray;
+    TArray.Sort<string>(Names);
+    var Withheld: Integer;
+    for var Name: string in Names do
+      if FBlocked.TryGetValue(Name, Withheld) then AnnounceBlocked(Name, Withheld);
+  end;
   if IsConsole then AnnounceScanWithheld;
   FWhyProj.Free;
   FBlocked.Free;
@@ -1415,6 +1483,13 @@ var
   WhyOf: string;
   St   : ISymbolStore;
 begin
+  if GJudgeAlone then
+  begin
+    FListing.AddOrSetValue(LowerCase(APath), nil);
+    FWhyNot .AddOrSetValue(LowerCase(APath), '');
+    FWhyProj.AddOrSetValue(LowerCase(APath), '');
+    Exit;
+  end;
   Names:= TList<string>.Create;
   Seen := TDictionary<string, Boolean>.Create;
   try
@@ -1446,6 +1521,7 @@ begin
       FNamesOk:= True;
       try
         FNames:= FLister();
+        TArray.Sort<string>(FNames); { keys of a dictionary: which project is asked first must not depend on their order }
       except
         on E: Exception do FNames:= nil;
       end;

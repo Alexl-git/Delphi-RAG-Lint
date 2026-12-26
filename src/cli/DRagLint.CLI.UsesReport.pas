@@ -122,6 +122,7 @@ var
   StemToGlobal: TDictionary<string, Integer>           ; { stem -> index into AllFiles }
   Edges       : TDictionary<Integer, TArray<TUsesEdge>>; { source = global file index }
   CsvOut      : TStringWriter                          ;
+  JsonRows    : TJSONArray                             ; { 2.9 W3-6: --json without --output: the rows go into the document }
   MaxDepth    : Integer                                ;
   RootPattern : string                                 ;
 
@@ -299,6 +300,13 @@ var
 
   procedure EmitCsvRow(const ASource, AUsed: string; ADepth: Integer; const ASection, AVia: string; AExternal: Boolean);
   begin
+    if JsonRows <> nil then
+    begin
+      JsonRows.AddElement(TJSONObject.Create.AddPair('source_unit', ASource).AddPair('used_unit', AUsed)
+        .AddPair('depth', TJSONNumber.Create(ADepth)).AddPair('first_section', ASection).AddPair('via_chain', AVia)
+        .AddPair('external', TJSONBool.Create(AExternal)));
+      Exit;
+    end;
     CsvOut.WriteLine( CsvEscape(ASource) + ',' + CsvEscape(AUsed) + ',' + IntToStr(ADepth) + ',' + CsvEscape(ASection) + ',' + CsvEscape(AVia) + ',' + IfThen(AExternal, '1', '0'));
   end;
 
@@ -393,9 +401,9 @@ begin
   if not ExplicitDbsExist(AArgs, 'uses-report') then Exit(2);
   Result:= 0;
 
-  if AArgs.Output = '' then
+  if (AArgs.Output = '') and not AArgs.AsJson then
   begin
-    Writeln(ErrOutput, 'uses-report: --output <path.csv> is required');
+    Writeln(ErrOutput, 'uses-report: --output <path.csv> is required (or --json for the rows on stdout)');
     Exit(2);
   end;
 
@@ -407,6 +415,7 @@ begin
   StemToGlobal:= nil;
   Edges       := nil;
   CsvOut      := nil;
+  JsonRows    := nil;
   try
     OpenStores;
     if Result <> 0 then Exit;
@@ -436,6 +445,7 @@ begin
 
     CsvOut:= TStringWriter.Create; { ENC-OUT: buffered, written once through WriteOutputFile }
     EmitCsvHeader;
+    if AArgs.Output = '' then JsonRows:= TJSONArray.Create;
 
     RowCount    := 0;
     SourceCount := 0;
@@ -446,16 +456,21 @@ begin
       WalkBfs(GlobalIdx, RowCount);
       Inc(SourceCount);
     end;
-    WriteOutputFile(AArgs.Output, CsvOut.ToString);
+    if AArgs.Output <> '' then WriteOutputFile(AArgs.Output, CsvOut.ToString);
 
     if AArgs.AsJson then { 2.8 JSON28 }
     begin
       var Doc: TJSONObject:= TJSONObject.Create;
       try
         Doc.AddPair('schema', 'drag-lint/uses-report/1');
-        Doc.AddPair('output', AArgs.Output);
+        if AArgs.Output <> '' then Doc.AddPair('output', AArgs.Output);
         Doc.AddPair('source_units', TJSONNumber.Create(SourceCount));
         Doc.AddPair('rows_written', TJSONNumber.Create(RowCount));
+        if JsonRows <> nil then
+        begin
+          Doc.AddPair('rows', JsonRows);
+          JsonRows:= nil; { the document owns it now }
+        end;
         Writeln(Doc.ToJSON);
       finally
         Doc.Free;
@@ -464,6 +479,7 @@ begin
     else
       Writeln(Format('uses-report: %d source units, %d rows written to %s', [SourceCount, RowCount, AArgs.Output]));
   finally
+    JsonRows.Free;
     if CsvOut       <> nil then CsvOut      .Free;
     if Edges        <> nil then Edges       .Free;
     if StemToGlobal <> nil then StemToGlobal.Free;

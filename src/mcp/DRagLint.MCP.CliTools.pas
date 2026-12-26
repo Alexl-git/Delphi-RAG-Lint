@@ -70,7 +70,8 @@ function CliToolSchema(const pTool: string): string;
 /// was refused.</exception>
 /// <remarks>
 /// Read tools never write an index. An array answer holds at most `limit` rows (default 100,
-/// at most 500) and stops at about 100,000 characters; Note says how many rows were left out.
+/// at most 500) and stops at about 100,000 characters; an object answer loses the end of its longest lists until it is
+/// that short. Note says what was left out.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.MCP.CliTools.ArgsError, DRagLint.MCP.CliTools.Bounded, DRagLint.MCP.CliTools.LimitOf, DRagLint.MCP.CliTools.RunPreview, DRagLint.MCP.CliTools.RunReindex, DRagLint.MCP.CliTools.RunVerb, DRagLint.MCP.CliTools.SpecOf, DRagLint.MCP.CliTools.VerbLine, System.SysUtils.Format/2, System.SysUtils.Trim</para>
@@ -99,6 +100,7 @@ implementation
 
 uses
   DRagLint.CLI.RenewHint,
+  DRagLint.MCP.AnswerCut,
   DRagLint.CLI.Unreadable,
   System.Classes
   , System.IOUtils
@@ -167,6 +169,8 @@ const
   T_FLOW         = 'flow'          ; { 2.7 FLOW28 }
   T_REPAIR_ORDER = 'repair_order'  ; { 2.8 RISK28 }
   T_BORDER_LINKS = 'border_links'  ;
+  T_FIND_DEADCODE = 'find_deadcode' ; { 2.9 W3-6 }
+  T_METRICS       = 'metrics'       ; { 2.9 W3-6 }
 
   { A TArgSpec.Switch: the value is the verb's positional argument, placed right after the verb. }
   POSITIONAL = '<>';
@@ -179,7 +183,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..29] of TToolSpec = (
+  TOOLS: array[0..31] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -302,10 +306,24 @@ const
      Help: 'USE FOR "which program handles the command this one sends", and for commands nobody handles or nobody sends. No call leads over a '
        + 'process border: the link is the constant both programs share. READ-ONLY, asks the indexes of a group of projects. Each constant has '
        + 'a state (linked, no-handler, no-sender, same-side), its senders and its handlers with file and line; an index that cannot answer is '
-       + 'named. A link does not prove that a message arrives. Returns the JSON of drag-lint query border-links --json.')
+       + 'named. A link does not prove that a message arrives. Returns the JSON of drag-lint query border-links --json.'),
+    (Name: T_FIND_DEADCODE; Verb: 'find-deadcode';
+     Help: 'USE FOR "which routines, methods and fields does nothing in this index use". READ-ONLY. Candidates, not a verdict: a use by RTTI, ' +
+       'by another project or by code outside the index is not seen. Each has kind, name, file, line; count is the number found, also when ' +
+       'the list was shortened. Returns the JSON of drag-lint find-deadcode --json.'),
+    (Name: T_METRICS; Verb: 'metrics';
+     Help: 'USE FOR "how large and how complex is this project, folder, unit, class or routine". READ-ONLY. A total, then folders, units, ' +
+       'classes and routines with cyclomatic complexity, body lines, comment lines, parameters, fan-in and fan-out. On a large project pass ' +
+       'level and in: an answer over the size limit loses the end of its longest lists. For "where do I start with many findings" use ' +
+       'repair_order. Returns the JSON of drag-lint metrics --json (schema metrics/1).')
   );
 
-  ARGS: array[0..100] of TArgSpec = (
+  ARGS: array[0..105] of TArgSpec = (
+    (Tool: T_FIND_DEADCODE; Name: 'kind'; Switch: '--kind'; Kind: akText; Help: 'Only this kind of symbol, e.g. method, function, field (optional)'),
+    (Tool: T_FIND_DEADCODE; Name: 'include_private'; Switch: '--include-private'; Kind: akFlag; Help: 'Private members too (optional)'),
+    (Tool: T_METRICS; Name: 'level'; Switch: '--level'; Kind: akText; Help: 'Comma list of routine, class, unit, folder, or all (optional, default all)'),
+    (Tool: T_METRICS; Name: 'in'; Switch: '--in'; Kind: akText; Help: 'Only the files under this path (optional)'),
+    (Tool: T_METRICS; Name: 'halstead'; Switch: '--halstead'; Kind: akFlag; Help: 'Add Halstead volume and the maintainability index per routine (optional)'),
     (Tool: T_BORDER_LINKS; Name: 'group'; Switch: '--group'; Kind: akText; Required: True; Help: 'A group of the manifest, a .groupproj file, or all'),
     (Tool: T_BORDER_LINKS; Name: A_QNAME; Switch: '--qname'; Kind: akText; Help: 'A protocol of the manifest, an enum (Unit.TType), one constant (Unit.CONSTANT, Unit.TType.Value) or constants (Unit.PREFIX*); optional, default all declared protocols'),
     (Tool: T_BORDER_LINKS; Name: A_NAME; Switch: '--name'; Kind: akText; Help: 'Only this constant (optional)'),
@@ -605,7 +623,8 @@ begin
         if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
   if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS,
-    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW, T_REPAIR_ORDER]) then Dbs:= Copy(Dbs, 0, 1);
+    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW, T_REPAIR_ORDER,
+    T_FIND_DEADCODE, T_METRICS]) then Dbs:= Copy(Dbs, 0, 1);
   if MatchStr(pTool, [T_EXTRACT_METHOD, T_BORDER_LINKS]) then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do
@@ -830,6 +849,9 @@ begin
   { Nothing found: the verb says so on stderr and may print no document. }
   if (Run.ExitCode = EXIT_EMPTY) and (Result.Text = '') then Result.Text:= EMPTY_ARRAY;
   Result.Text:= Bounded(Result.Text, LimitOf(pArgs), LeftOut);
+  var Cut: string;
+  Result.Text:= CutDocument(Result.Text, ANSWER_MAX_CHARS, Cut);
+  if Cut <> '' then Said:= Trim('answer shortened; entries kept: ' + Cut + '; narrow the question for the rest' + sLineBreak + Said);
   if LeftOut > 0 then
     Said:= Trim(Format('%d more row(s) left out; narrow the question or raise limit (at most %d)', [LeftOut, LIMIT_MAX]) + sLineBreak + Said);
   Result.Note:= Copy(Said, 1, NOTE_MAX_CHARS);

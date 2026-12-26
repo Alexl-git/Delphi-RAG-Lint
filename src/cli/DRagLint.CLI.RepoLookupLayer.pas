@@ -52,7 +52,7 @@ function RunRepoLookupLayerVerb(const pSub, pPath: string; pJson: Boolean): Inte
 implementation
 
 uses
-  System.SysUtils,
+  DRagLint.Core.CmdArgs, System.SysUtils,
   System.Classes,
   System.JSON,
   FireDAC.Comp.Client,

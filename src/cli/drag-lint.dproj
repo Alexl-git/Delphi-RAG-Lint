@@ -267,6 +267,7 @@
         <DCCReference Include="..\forms\DRagLint.MenuDrift.pas"/>
         <DCCReference Include="..\mcp\DRagLint.MCP.Server.pas"/>
         <DCCReference Include="..\mcp\DRagLint.MCP.CliTools.pas"/>
+        <DCCReference Include="..\mcp\DRagLint.MCP.AnswerCut.pas"/>
         <DCCReference Include="..\mcp\DRagLint.MCP.GraphTools.pas"/>
         <DCCReference Include="..\mcp\DRagLint.MCP.ClientConfig.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Server.pas"/>
@@ -1071,6 +1072,9 @@
         <DCCReference Include="..\report\DRagLint.Convert.UnitRules.pas"/>
         <DCCReference Include="..\report\DRagLint.Convert.UsesReconcile.pas"/>
         <DCCReference Include="DRagLint.CLI.CycleFix.pas"/>
+        <DCCReference Include="DRagLint.CLI.CycleOwners.pas"/>
+        <DCCReference Include="DRagLint.CLI.StartWatch.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.CmdArgs.pas"/>
         <DCCReference Include="DRagLint.CLI.UnitContext.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryReady.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryFresh.pas"/>

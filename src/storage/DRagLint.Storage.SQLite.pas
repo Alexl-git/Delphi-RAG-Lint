@@ -447,6 +447,7 @@ type
       // index -- no writes, so --no-write-back is unaffected.
       FAnchorCache           : TDictionary<Int64, string>; // file id -> '' | 'Vcl' | 'FMX'
       FDerivingAnchor        : Boolean;                    // re-entrancy guard
+      FStoredFrameworks      : Boolean;                    // UseStoredFrameworks was called: files.framework answers first
       FQBySql                : TObjectDictionary<string, TFDQuery>; // 152b O6F: read statements prepared on first use, keyed by SQL text (see CachedQuery)
 
       { C1b: the flow oracles' store-lifetime memo. Rides the SAME invalidation
@@ -3952,6 +3953,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetFilePath(AFileId: Int64): string                                           ;
+      /// <summary>See ISymbolStore.UseStoredFrameworks.</summary>
+      procedure UseStoredFrameworks                                                          ;
+      { files.framework of a file, '' when none is stored. }
+      function StoredFramework(AFileId: Int64): string                                       ;
       /// <summary>The index file behind this store (FConn's Database parameter); see ISymbolStore.DbPath.</summary>
       /// <returns>The path as opened, or '' when there is no connection.</returns>
       /// <remarks>
@@ -21227,6 +21232,28 @@ begin
   end;
 end;
 
+procedure TSQLiteSymbolStore.UseStoredFrameworks;
+begin
+  if FStoredFrameworks then Exit;
+  FStoredFrameworks:= True;
+  FAnchorCache.Clear;
+  FLateAncCache.Clear;
+end;
+
+function TSQLiteSymbolStore.StoredFramework(AFileId: Int64): string;
+begin
+  Result:= '';
+  if not HasFileFramework then Exit;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open('SELECT COALESCE(framework, '''') FROM files WHERE id = :id', [AFileId]);
+    if not Q.IsEmpty then Result:= Q.Fields[0].AsString;
+  finally
+    Q.Free;
+  end;
+end;
+
 function TSQLiteSymbolStore.CountSymbols: Int64;
 begin
   if FQCountSymbols.Active then FQCountSymbols.Close;
@@ -23079,6 +23106,15 @@ begin
   Result:= '';
   if AFileId <= 0 then Exit;
   if FAnchorCache.TryGetValue(AFileId, Result) then Exit;
+  if FStoredFrameworks then
+  begin
+    Result:= StoredFramework(AFileId);
+    if Result <> '' then
+    begin
+      FAnchorCache.Add(AFileId, Result);
+      Exit;
+    end;
+  end;
   // Re-entrancy guard. Today it can never fire -- the climb below reads
   // type_ancestors/symbols directly and calls no resolver -- and that is
   // precisely the invariant it exists to protect: should anyone ever make the

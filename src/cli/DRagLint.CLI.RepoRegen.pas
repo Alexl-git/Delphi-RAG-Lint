@@ -248,7 +248,7 @@ function RunRepoDdlVerb(const pRepoPath: string): Integer;
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,

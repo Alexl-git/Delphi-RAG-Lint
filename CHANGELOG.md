@@ -25,6 +25,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **New command `repo read-orm`:** compares hand-edited ORM units `i<T>.PAS` / `u<T>.PAS` with the repository. A new property is an `add-column` change, a changed type a change; a removed property is only named. `--select` writes, and only to the repository.
 - `repo alter-table` and the readers take the precision of a NUMERIC column from the repository when the schema holds it.
 - **`flow --deadlocks`** lists where threads of a project can wait for each other for ever: the main thread and a worker, two locks in opposite order, callbacks run under a lock. Proved entries show both sides with their calls; possible ones say what is not proved. `--json` prints the schema `deadlocks/1`.
+- `cycles --unit <stem>` limits the list, `--edges`, `--causes`, `--plan` and the graph to the group of that unit. `cycles --fix` names the other projects that need the new unit (`cycles[].other_projects`), and a new `.Untangle` unit no longer takes over uses its text does not need.
+- MCP: new tools `find_deadcode` and `metrics`; an object answer over 100,000 characters loses the end of its longest lists and says so.
+- `pr-report --previous` counts a new circle of units or a routine that became too complex although the changed lines are elsewhere.
+- `lint-all`: the notice `other-project-indexes` names the indexes of other projects that judged shared units and those left out, with the reason; `--shared-db none` asks no other project.
+- `index`: a wait before the database is open is named on stderr after 20 s and ends after 10 min with exit code 8.
+- Command line: `\"` inside a quoted argument is a double quote (`--text "say \"hi\" twice"`). A path that ends in a backslash before the closing quote is read as before.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -89,6 +95,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - ORM generator: names with small letters, blanks or other characters, a column `X` beside `FX`, and columns with the name of a run-time library routine or type (`LENGTH`, `COPY`, `BYTE` ..) give units that compile and SQL that runs. A name no class can be written for is refused with its name.
 - ORM generator: a one-byte column in VARBINARY or VARCHAR .. OCTETS is saved as one byte (it was Firebird error -338).
 - `main-thread-deadlock` no longer takes a lock in a `threadvar` for one lock.
+- `proptree` and the converter take the VCL or FMX class of a bare unit name from the framework of the form or project.
+- `uses-report --json` without `--output` prints the rows. `ask --out-root` takes a relative folder.
+- Options page: a settings file that another program holds is reported when the presets are read or deleted.
+- Converter: the texts say what an older engine cannot do.
 
 ### Repository
 - A test run that selects no test fails and says why.

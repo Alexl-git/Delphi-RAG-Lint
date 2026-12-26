@@ -560,6 +560,8 @@ TCycleFixHintInput = record
   /// <summary>Hub-SCC P6 prep (`--hub-surface`): asked first per group; a group whose fix object it
   /// builds is not planned (nil = none).</summary>
   FixHook: TCycleFixHook;
+  /// <summary>1-based group: only this one is planned and gets a fix object; 0 = every group.</summary>
+  Only: Integer;
 end;
 
 /// <summary>Adds a `fix` object (TCycleFixHint) to every group object of a `cycles --format json` report.</summary>
@@ -590,6 +592,7 @@ procedure AddCycleFixHints(const pIn: TCycleFixHintInput; const pGroups: TJSONAr
 /// <param name="pGraph">The uses graph the groups were computed from.</param>
 /// <param name="pGroups">The report's group objects, index-aligned with pSccs; each
 /// must be a TJSONObject. The new arrays become owned by those objects.</param>
+/// <param name="pOnly">1-based group: only this one gets its edges; 0 = every group.</param>
 /// <remarks>
 /// Edges are listed member by member in group order (from, then to), the
 /// order the impl-cycle planner weighs them. Reads every member_accesses row once.
@@ -604,7 +607,7 @@ procedure AddCycleFixHints(const pIn: TCycleFixHintInput; const pGroups: TJSONAr
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AddCycleEdgeSurfaces(const pStore: ISymbolStore; const pSccs: TList<TArray<string>>;
-  const pGraph: TCycleGraph; const pGroups: TJSONArray);
+  const pGraph: TCycleGraph; const pGroups: TJSONArray; pOnly: Integer = 0);
 
 /// <summary>Builds the unit-uses graph `cycles` works on from every indexed `.pas` file's
 /// unit_uses rows.</summary>
@@ -1367,6 +1370,13 @@ type
     procedure RenderLeafUnits(pStep: Integer);
     function LeafUnitText(const pStem: string): TArray<string>;
     function LeafEntries(const pStem: string; pSect: TSect): TArray<string>;
+    { 2.9 W3-6: may the new unit do without pUnit? True only when an index knows every name pUnit declares and pWords, the
+      identifiers of the moved text, holds none of them; a unit no index knows, one with a helper (its members are found
+      without its name) and one with an include file stay. }
+    function ProvedUnneeded(const pUnit: string; pWords: TDictionary<string, Boolean>): Boolean;
+    { Every identifier of what moves out of pStem, lower case: the bodies, for scIntf the declarations too. nil when the
+      moved text includes a file, so not every name is seen. The caller frees it. }
+    function MovedWords(const pStem: string; pSect: TSect): TDictionary<string, Boolean>;
     function LeafDeclLines(const pStem: string; pBodies: TList<TLineRange>): TArray<string>;
     function BaseClassText(const pItem: TMoveItem): TArray<string>;
     procedure RenderEdits(pStep: Integer);
@@ -6281,9 +6291,52 @@ begin
   end;
 end;
 
+const
+  INCLUDE_DIRECTIVE = '\{\$I(NCLUDE)?\s+[^\s}]|\(\*\$I(NCLUDE)?\s+[^\s*]'; // not the I+ switch of I/O checking
+
+function TCyclePlanner.ProvedUnneeded(const pUnit: string; pWords: TDictionary<string, Boolean>): Boolean;
+var
+  Path: string;
+begin
+  Result:= False;
+  var From: ISymbolStore:= nil;
+  if FGraph.UnitFile.TryGetValue(LowerCase(pUnit), Path) then From:= FStore
+  else if FLibStore <> nil then
+    for var S: TSymbol in FLibStore.FindSymbolsByNameAnyCase(pUnit) do
+      if S.Kind = skUnit then
+      begin
+        if From <> nil then Exit; { two files of that name: which one is used is not known }
+        From:= FLibStore;
+        Path:= FLibStore.GetFilePath(S.FileId);
+      end;
+  if (From = nil) or not TFile.Exists(Path) then Exit;
+  var Declared: TArray<TSymbol>:= From.FindSymbolsByFile(Path);
+  if Length(Declared) = 0 then Exit;
+  for var S: TSymbol in Declared do
+    if S.IsHelper or pWords.ContainsKey(LowerCase(S.Name)) then Exit;
+  Result:= not TRegEx.IsMatch(string.Join(#10, ReadSourceLines(Path)), INCLUDE_DIRECTIVE, [roIgnoreCase]);
+end;
+
+function TCyclePlanner.MovedWords(const pStem: string; pSect: TSect): TDictionary<string, Boolean>;
+begin
+  Result:= nil;
+  var Bodies: TList<TLineRange>:= TList<TLineRange>.Create;
+  try
+    var Text: string:= string.Join(#10, LeafDeclLines(pStem, Bodies));
+    if pSect <> scIntf then Text:= '';
+    for var R: TLineRange in Bodies do
+      Text:= Text + #10 + string.Join(#10, SliceLines(GetFile(FidOfStem(pStem)).Lines, R)); // dl:ok concat-in-loop@479f -- the bodies of one leaf, a handful
+    if TRegEx.IsMatch(Text, INCLUDE_DIRECTIVE, [roIgnoreCase]) then Exit;
+    Result:= TDictionary<string, Boolean>.Create;
+    for var M: TMatch in TRegEx.Matches(Text, '[A-Za-z_]\w*') do Result.AddOrSetValue(LowerCase(M.Value), True);
+  finally
+    Bodies.Free;
+  end;
+end;
+
 { The uses entries a leaf of pStem needs in section pSect: the source unit's own
-  entries of that section that are not members of the cycle, plus (interface)
-  the units the moved declarations use. }
+  entries of that section that are not members of the cycle and not proved unneeded
+  (ProvedUnneeded), plus (interface) the units the moved declarations use. }
 function TCyclePlanner.LeafEntries(const pStem: string; pSect: TSect): TArray<string>;
 var
   Entries: TList<string>;
@@ -6304,13 +6357,15 @@ begin
   var Own: string;
   if not FLeafName.TryGetValue(pStem, Own) then Own:= '';
   Entries:= TList<string>.Create;
+  var Words: TDictionary<string, Boolean>:= MovedWords(pStem, pSect);
   try
     { lane cyc4 (D1): a merged leaf needs what each of its sources needed }
     for var Source in MergedStems(pStem) do
     begin
       var SF:= GetFile(FidOfStem(Source));
       for var U in SectionEntries(SF, pSect) do
-        if not FMembers.ContainsKey(LowerCase(U.UnitName)) and not SameText(U.UnitName, Own) then
+        if not FMembers.ContainsKey(LowerCase(U.UnitName)) and not SameText(U.UnitName, Own) and
+          ((Words = nil) or not ProvedUnneeded(U.UnitName, Words)) then
           AddUnique(Entries, EntryText(SF, U));
       var Deps: TList<string>;
       if (pSect = scIntf) and FLeafDeps.TryGetValue(Source, Deps) then
@@ -6319,6 +6374,7 @@ begin
     end;
     Result:= Entries.ToArray;
   finally
+    Words.Free;
     Entries.Free;
   end;
 end;
@@ -8842,6 +8898,7 @@ begin
     Planner.FixNoHubSurface:= pIn.FixNoHubSurface;
     for var I:= 1 to pIn.Sccs.Count do
     begin
+      if (pIn.Only > 0) and (I <> pIn.Only) then Continue;
       var HookFix: TJSONObject;
       if Assigned(pIn.FixHook) and pIn.FixHook(I, HookFix) then
       begin
@@ -8881,7 +8938,7 @@ begin
 end;
 
 procedure AddCycleEdgeSurfaces(const pStore: ISymbolStore; const pSccs: TList<TArray<string>>;
-  const pGraph: TCycleGraph; const pGroups: TJSONArray);
+  const pGraph: TCycleGraph; const pGroups: TJSONArray; pOnly: Integer);
 var
   Planner: TCyclePlanner;
 begin
@@ -8889,6 +8946,7 @@ begin
   try
     for var I:= 1 to pSccs.Count do
     begin
+      if (pOnly > 0) and (I <> pOnly) then Continue;
       var Edges:= TJSONArray.Create;
       (pGroups.Items[I - 1] as TJSONObject).AddPair('edges', Edges);
       for var S in Planner.EdgeSurfacesOf(I) do Edges.AddElement(EdgeSurfaceToJson(S));

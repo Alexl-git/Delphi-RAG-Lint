@@ -69,7 +69,7 @@ function RunRepoGridWriteVerb(const pSub, pPath: string; pJson: Boolean): Intege
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.JSON,

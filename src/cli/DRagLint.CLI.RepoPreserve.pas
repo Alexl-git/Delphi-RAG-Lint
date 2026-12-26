@@ -54,7 +54,7 @@ function RunRepoPreserveVerb(const pSub: string; const pDefaultRunDir: TFunc<str
 implementation
 
 uses
-  System.Classes,
+  DRagLint.Core.CmdArgs, System.Classes,
   DRagLint.FieldRepo.OrmPreserve,
   DRagLint.FieldRepo.OrmRun;
 

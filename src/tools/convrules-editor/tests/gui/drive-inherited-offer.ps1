@@ -20,7 +20,7 @@
 #   passes vacuously); WITHOUT it (stage a 1.21.1 pin copy beside the same exe) engine.refusal.note -- 15 / 0.
 #   Run both stages: one stage proves only one branch. Re-measured after Task 8 fix round 1 (same exe on both):
 #   1.22.0 15 / 0 and proof 8 / 6; 1.21.1 15 / 0 and proof 7 / 7. The E6 / E7 / cancel texts branch on
-#   inherited_retype (engine N2, proposed key): absent on both pins, so the "until N2" wording is asserted.
+#   inherited_retype (engine N2, proposed key): absent on both pins, so the wording for an engine without it is asserted.
 # -ProofGateYes (opt-in, C-minors D2): LAST step, after the 15 checks -- the order gate answered YES runs a
 #   REAL conversion (~20 s on this fixture, hence opt-in). Desc is listed above Anc again, Convert is pressed, the
 #   warning is answered Yes, and order.yes.runs checks the run finished ('Converted ...' on the status line) and
@@ -673,7 +673,7 @@ try {
   # Until the engine retypes inherited instances (N2, proposed key inherited_retype) the E6 / E7 /
   # cancel texts say converting the ancestor breaks the descendant and the order changes nothing.
   $retypeCap = $caps -match '"inherited_retype"\s*:\s*true'
-  $offerText = if ($retypeCap) { 'Add Anc.pas ahead of Desc.pas?' } else { 'Add Anc.pas ahead of Desc.pas? Converting Anc.pas leaves Desc.pas''s inherited instance(s) as TLabel until engine N2 -- Desc.pas may not compile or load.' }
+  $offerText = if ($retypeCap) { 'Add Anc.pas ahead of Desc.pas?' } else { 'Add Anc.pas ahead of Desc.pas? Converting Anc.pas leaves Desc.pas''s inherited instance(s) as TLabel with this engine (1.26.0 and later retype them) -- Desc.pas may not compile or load.' }
   # C8CHAIN (owner ruling Q5): E7 is a blocking question on every engine; Yes reorders, No runs nothing.
   $orderText = '*Convert runs ancestors first: Anc.pas, Desc.pas. Reorder the list and run?*'
   $cancelText = 'Convert cancelled: nothing was run.'

@@ -65,7 +65,7 @@ function RunTestsVerb: Integer;
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Report.TestResults,
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Generics.Defaults,
   System.DateUtils,

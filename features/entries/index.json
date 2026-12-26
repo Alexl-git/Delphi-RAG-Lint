@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "0.1.0-alpha",
   "summary": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
-  "intro": "Read this before any query, lint-all or documentation run: they all answer from the index this command writes. An index of a project is its compile closure.",
+  "intro": "Read this before any query, lint-all or documentation run: they all answer from the index this command writes. An index of a project is its compile closure. A start that waits says after 20 seconds what it waits for, and ends after 10 minutes without progress with exit code 8.",
   "help": {
     "what": "`drag-lint index` parses Delphi sources and writes the index database that every query and lint verb reads. It takes a project (`--project`), a folder, every section of the manifest (`--all`) or the RAD Studio library paths, and a later run re-parses only the changed files.",
     "when": "Run it once for a new project, and again after editing or building, before you query or lint.",

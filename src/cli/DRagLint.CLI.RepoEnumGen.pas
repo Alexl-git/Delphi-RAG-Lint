@@ -59,7 +59,7 @@ function RunRepoEnumGenVerb(const pSub, pRepo, pProject, pConnection, pInFile, p
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes

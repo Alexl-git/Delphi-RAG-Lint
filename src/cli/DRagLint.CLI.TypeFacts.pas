@@ -46,7 +46,7 @@ function ProjectMemberFiles(const pProject: string): TArray<string>;  // dl:ok u
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
     System.SysUtils
   , System.Classes
   , System.Generics.Collections

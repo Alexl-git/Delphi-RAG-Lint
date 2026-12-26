@@ -28,7 +28,7 @@ function EndJsonGuard(pCode: Integer): Integer;
 implementation
 
 uses
-  System.SysUtils,
+  DRagLint.Core.CmdArgs, System.SysUtils,
   System.Classes,
   System.StrUtils,
   System.IOUtils,

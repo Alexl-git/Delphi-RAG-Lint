@@ -736,12 +736,12 @@ function EditSetRefusedNote(const ARow: TApplyRow): string;
 /// code use, nothing is left). A converted + code entry with any other pas_uses status, or no
 /// matching pas_uses entry (an engine without pas_uses), is still counted; an action 'code' entry counts as 'N inherited code
 /// use(s) left: &lt;words&gt;' (state converted: 'ancestor &lt;U&gt; converted' with retype,
-/// else 'ancestor &lt;U&gt; (ancestor converted; retype needs engine N2)'); an action
+/// else 'ancestor &lt;U&gt; converted; this engine does not retype inherited uses (1.26.0 and later do)'); an action
 /// 'unverified' entry's words are 'ancestor field use not verified against the index'. The words by ancestor_state: unconverted
-/// 'ancestor &lt;U&gt; not converted'; converted 'ancestor &lt;U&gt; converted -- retype
-/// pending (engine N2)' with retype, else 'ancestor &lt;U&gt; converted -- this unit still has
-/// &lt;Type&gt; there and may not compile or load until the engine can retype inherited
-/// instances (N2)' (an inherited object of the From type under an ancestor that now
+/// 'ancestor &lt;U&gt; not converted'; converted 'ancestor &lt;U&gt; converted -- this
+/// instance was not retyped' with retype, else 'ancestor &lt;U&gt; converted -- this unit still has
+/// &lt;Type&gt; there and may not compile or load: this engine does not retype inherited
+/// instances (1.26.0 and later do)' (an inherited object of the From type under an ancestor that now
 /// declares the To type fails at load, and From-only member uses stop compiling); mismatched 'ancestor &lt;U&gt; has &lt;Found&gt; (neither
 /// &lt;From&gt; nor &lt;To&gt;)', the three types read from the engine's reason, or
 /// 'ancestor &lt;U&gt; has another type -- &lt;reason&gt;' when the reason has another
@@ -2288,7 +2288,7 @@ const
   ACTION_UNVERIFIED = 'unverified';
   WORDS_UNVERIFIED  = 'ancestor field use not verified against the index';
   WORDS_CODE_CONV    = 'ancestor %s converted';
-  WORDS_CODE_CONV_N1 = 'ancestor %s (ancestor converted; retype needs engine N2)';
+  WORDS_CODE_CONV_N1 = 'ancestor %s converted; this engine does not retype inherited uses (1.26.0 and later do)';
   REPORT_CODE_FMT    = '%s: %s%s -- code use -- %s';
   REPORT_CODE_LINE   = ' line %d';
   STATE_UNCONV    = 'unconverted';
@@ -2296,8 +2296,8 @@ const
   STATE_MISMATCH  = 'mismatched';
   STATE_OUTSIDE   = 'outside';
   WORDS_UNCONV    = 'ancestor %s not converted';
-  WORDS_CONV      = 'ancestor %s converted -- retype pending (engine N2)';
-  WORDS_CONV_N1   = 'ancestor %s converted -- this unit still has %s there and may not compile or load until the engine can retype inherited instances (N2)';
+  WORDS_CONV      = 'ancestor %s converted -- this instance was not retyped';
+  WORDS_CONV_N1   = 'ancestor %s converted -- this unit still has %s there and may not compile or load: this engine does not retype inherited instances (1.26.0 and later do)';
   WORDS_MISMATCH  = 'ancestor %s has %s (neither %s nor %s)';
   WORDS_MIS_OTHER = 'ancestor %s has another type -- %s';
   WORDS_OUTSIDE   = 'ancestor not determinable -- %s';

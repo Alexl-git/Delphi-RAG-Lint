@@ -3545,12 +3545,12 @@ Described in [uses-recover](../../docs/wiki/uses-recover.md).
 Exports the project's unit-dependency data as a CSV file.
 
 ```text
-drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)
+drag-lint uses-report [--output <out.csv>] [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] [--json] (--json without --output: the rows in the document on stdout, no file; --name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--json` |  | print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output. |  |
+| `--json` |  | print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output, and without --output the document holds the rows (`rows`) and no file is written. |  |
 | `--output` | `<out.csv>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--db` |  | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |

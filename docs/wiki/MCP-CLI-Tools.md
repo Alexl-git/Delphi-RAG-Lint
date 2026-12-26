@@ -29,6 +29,8 @@ line are the supported ways to read it.
 | `border_links` | Which program handles the command this one sends? | **`group`**, `qname`, `name`, `only` | `query border-links --json` |
 | `happens_before` | Has A happened before B on every execution? | `a` and `b`, or `preset` | `happens-before --json` |
 | `repair_order` | There are many lint findings: where do I start? | none; pass `findings` (a saved `lint-all --json` file) on a large project | `metrics --repair-order --json` |
+| `find_deadcode` | What does nothing in this index use? (candidates) | `kind`, `include_private` | `find-deadcode --json` |
+| `metrics` | How large and how complex is this project, unit, class or routine? | `level`, `in`, `halstead` | `metrics --json` |
 
 ## Plan-only refactoring tools
 
@@ -59,12 +61,15 @@ present, is what the verb says beside its answer: files changed since the index 
 unit is already used, rows were left out.
 
 * An array holds at most `limit` rows (default 100, at most 500) and about 100,000 characters.
+* An object (`call_tree`, `metrics`, `happens_before` ...) over that size keeps every member; its longest lists lose their
+  last entries, and the second item says how many each list kept. A total in the document stays the real total. Ask
+  narrower for the rest, for example `metrics` with `level` and `in`.
 * Nothing found is an empty array, with the reason in the second item.
 * A missing, unknown or wrongly typed argument is refused with error `-32602` and the reason. A value may
   not contain a double quote.
 
 ## Reading and writing
-Fifteen of the tools only read (`lsp_stats` runs `lsp-stats --no-record`, so it stores no trend row); `datamodule_split_plan` and `datamodule_split_preview` propose a split and write nothing. `find_unit` returns the edit and never applies it. `reindex` writes the index
+Seventeen of the tools only read (`lsp_stats` runs `lsp-stats --no-record`, so it stores no trend row); `datamodule_split_plan` and `datamodule_split_preview` propose a split and write nothing. `find_unit` returns the edit and never applies it. `reindex` writes the index
 and never a source file. It runs only when called, parses only the files that changed, and refuses:
 
 * an index that belongs to another project, or that is not a project index;
