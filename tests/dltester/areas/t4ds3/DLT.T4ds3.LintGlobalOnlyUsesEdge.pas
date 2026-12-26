@@ -35,6 +35,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   System.Generics.Collections,
+  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4ds3.Common;
 
@@ -74,9 +75,15 @@ begin
     TT3.Go(Fx, ['index', '--all', '--config', Manifest, '--only', 'SecEdge', '--jobs', '1']);
     if not TFile.Exists(Db) then
       raise EFileNotFoundException.Create('index did not produce ' + Db);
-    var OnOut: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', Fx.P('on.json'), '--quiet']).Both;
-    var OffOut: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', Fx.P('off.json'), '--quiet']).Both;
-    var DefOut: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', Fx.P('default.json'), '--quiet']).Both;
+    var OnOut, OffOut, DefOut: string;
+    TDLProcess.PlainDefaults:= True;  { the subject is a run without --enable }
+    try
+      OnOut:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', Fx.P('on.json'), '--quiet']).Both;
+      OffOut:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', Fx.P('off.json'), '--quiet']).Both;
+      DefOut:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', Fx.P('default.json'), '--quiet']).Both;
+    finally
+      TDLProcess.PlainDefaults:= False;
+    end;
     var Lines: TArray<string>:= nil;
     for var S: string in OnOut.Replace(#13, '').Split([#10]) do
       if TT43.Rx(S, 'global-only-uses-edge') then

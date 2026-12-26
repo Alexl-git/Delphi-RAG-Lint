@@ -62,6 +62,7 @@ uses
   System.SysUtils,
   DLT.WorkDir,
   DLT.Engine,
+  DLT.Process,
   DLT.V240idxevid24.Kit;
 
 const
@@ -98,7 +99,13 @@ end;
 
 procedure TDLV240IdxEvidTest.DefaultRunsNeither;
 begin
-  var LAll: TArray<TIdxFind>:= TIdxEvidKit.Lint(REAL_UNIT, []);
+  var LAll: TArray<TIdxFind>;
+  TDLProcess.PlainDefaults:= True;  { the subject is a run without --enable }
+  try
+    LAll:= TIdxEvidKit.Lint(REAL_UNIT, []);
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
   Assert.AreEqual(0, TIdxEvidKit.CountRule(RULE_EVID, LAll), 'evidence rule OFF by default since 2.8 (11 of 20 findings right)');
   Assert.AreEqual(0, TIdxEvidKit.CountRule(RULE_SWEEP, LAll), 'sweep OFF by default');
 end;

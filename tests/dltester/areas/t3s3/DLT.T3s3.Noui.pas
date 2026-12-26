@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.Process,
   DLT.T3s3.Common,
   System.IOUtils,
   System.DateUtils,
@@ -82,7 +83,13 @@ begin
     for var W: string in ['uOrphan2N.pas:9 ' + Rule, 'uOrphanN.pas:9 ' + Rule, 'uTypeOnlyN.pas:9 ' + Rule] do
       FRec.Add('fires ' + W, TTwinKit.Has(Got, W), '(got: ' + TTwinKit.Join(Got) + ')');
     FRec.Add('silent on every CONTROL form', Length(TTwinKit.Minus(Got, Want)) = 0, TTwinKit.Join(TTwinKit.Minus(Got, Want)));
-    var Plain: TArray<string>:= Hits(Fx, A, []);  // OFF since 2.8: 4 of 22 findings were right
+    var Plain: TArray<string>;
+    TDLProcess.PlainDefaults:= True;  { the subject is a run without --enable }
+    try
+      Plain:= Hits(Fx, A, []);  // OFF since 2.8: 4 of 22 findings were right
+    finally
+      TDLProcess.PlainDefaults:= False;
+    end;
     var Enab: TArray<string>:= Hits(Fx, A, ['--enable', Rule]);
     FRec.Add('OFF by default: a plain lint-all is silent, --enable reports the same lines', (Length(Plain) = 0) and Same(Enab, Want), '(got: ' + TTwinKit.Join(Plain) + ' / ' + TTwinKit.Join(Enab) + ')');
     var Off: TArray<string>:= Hits(Fx, A, ['--disable', Rule]);
