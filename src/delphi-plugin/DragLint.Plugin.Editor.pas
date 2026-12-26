@@ -8121,7 +8121,11 @@ begin
       Summary: string;
     begin
       { exit 2 with the summary line = the report is there, but incomplete: a file was not read or a rule not finished }
-      if (AExit = 2) and (Pos(' file(s) scanned', AOut) = 0) then begin IdeShowMessage('drag-lint: lint-all failed (no index?). See plugin log.'); Exit; end;
+      if (AExit = 2) and not AOut.Contains(' file(s) scanned') then
+      begin
+        IdeShowMessage('drag-lint: lint-all failed (no index?). See plugin log.');
+        Exit;
+      end;
       if FileExists(OutPath) then
       begin
         PostLintReportToMessages(OutPath, Proj); { post each finding as a clickable Messages entry }
