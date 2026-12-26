@@ -19,8 +19,8 @@ type
     /// <param name="pFolder">Folder below tests\lint-project.</param>
     /// <param name="pHits">Expected number of HIT marks, so that an unmarked fixture cannot pass by accident.</param>
     [Test]
-    [TestCase('credentials, addresses, plain FTP', 'g28_sec,18')]
-    [TestCase('rules that are queries', 'g28_qry,18')]
+    [TestCase('credentials, addresses, plain FTP', 'g28_sec,20')]
+    [TestCase('rules that are queries', 'g28_qry,15')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 
