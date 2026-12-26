@@ -11,7 +11,6 @@ unit DRagLint.Refactor.FontReplace;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.FieldRepo.DfmWrite; // the output record and the all-or-nothing writer the repository verbs use
 
 type
@@ -149,7 +148,8 @@ function ApplyFontPlan(const pPlan: TFontPlan): TArray<string>;
 implementation
 
 uses
-  System.Classes
+  System.SysUtils
+, System.Classes
 , System.Hash
 , System.IOUtils
 , System.Math

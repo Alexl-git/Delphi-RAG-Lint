@@ -675,6 +675,8 @@ uses
   DLT.V280ask28.DbArg in 'areas\v280ask28\DLT.V280ask28.DbArg.pas',
   DLT.V280ask28.ExitCodes in 'areas\v280ask28\DLT.V280ask28.ExitCodes.pas',
   DLT.V280ask28.Overloads in 'areas\v280ask28\DLT.V280ask28.Overloads.pas',
+  DLT.Area.V280budget28 in 'areas\v280budget28\DLT.Area.V280budget28.pas',
+  DLT.V280budget28.Incomplete in 'areas\v280budget28\DLT.V280budget28.Incomplete.pas',
   DLT.Area.V280json28 in 'areas\v280json28\DLT.Area.V280json28.pas',
   DLT.V280json28.Stdout in 'areas\v280json28\DLT.V280json28.Stdout.pas',
   DLT.Area.V240idxflags24 in 'areas\v240idxflags24\DLT.Area.V240idxflags24.pas',

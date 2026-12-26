@@ -17,7 +17,7 @@ unit DRagLint.Site.Search;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Wiki;  // dl:ok uses-global-census@1265 -- REVIEWED 2026-12-25: the folder names and the anchor prefix belong to the model
+  System.Generics.Collections, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Wiki;  // dl:ok uses-global-census@1265 -- REVIEWED 2026-12-25: the folder names and the anchor prefix belong to the model
 
 const
   /// <summary>The folder of the search data, relative to the site root.</summary>
@@ -110,7 +110,7 @@ function IsSearchFile(const pName: string): Boolean;
 implementation
 
 uses
-  System.Hash, System.Math, System.RegularExpressions, System.Generics.Defaults;
+  System.SysUtils, System.Hash, System.Math, System.RegularExpressions, System.Generics.Defaults;
 
 const
   LF = #10;
