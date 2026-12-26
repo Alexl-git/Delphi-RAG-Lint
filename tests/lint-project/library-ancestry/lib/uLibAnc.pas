@@ -114,6 +114,7 @@ type
   TLibFiller = class(TLibBase)
   public
     procedure Fill(var B; N: Integer);
+    procedure Send(B: Byte);
   end;
 
 implementation
@@ -208,6 +209,10 @@ end;
 constructor Exception.Create(const AMsg: string);
 begin
   inherited Create;
+end;
+
+procedure TLibFiller.Send(B: Byte);
+begin
 end;
 
 procedure TLibFiller.Fill(var B; N: Integer);

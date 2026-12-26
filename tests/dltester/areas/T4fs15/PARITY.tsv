@@ -214,7 +214,7 @@ autotest__run_uba_typed_method_modes	T tarity3 is NOT reported with the table (t
 autotest__run_uba_typed_method_modes	T tarity3 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
 autotest__run_uba_typed_method_modes	T tforward1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
 autotest__run_uba_typed_method_modes	T tforward1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
-autotest__run_uba_typed_method_modes	C cconst1 is NOT reported with the table (2.8: no read is proven)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cconst1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
 autotest__run_uba_typed_method_modes	C cconst1 is NOT reported with no table (2.8: no read is proven)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
 autotest__run_uba_typed_method_modes	C cbyval1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
 autotest__run_uba_typed_method_modes	C cbyval1 is NOT reported with no table (2.8: no read is proven)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check

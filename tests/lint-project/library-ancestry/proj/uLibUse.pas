@@ -123,11 +123,13 @@ end;
 
 procedure UseFill;
 var
-  Buf: array[0..3] of Byte;
-  F  : TLibFiller;
+  Buf : array[0..3] of Byte;
+  Unset: Byte;
+  F   : TLibFiller;
 begin
   F:= TLibFiller.Create;
-  F.Fill(Buf[0], 4); // LIB-SILENT-UBA
+  F.Fill(Buf[0], 4);
+  F.Send(Unset); // LIB-ONLY-UBA (since 2.8 a callee nobody can look up proves no read)
   F.Free;
 end;
 

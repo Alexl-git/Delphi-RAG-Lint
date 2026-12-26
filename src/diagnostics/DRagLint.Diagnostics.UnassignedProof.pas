@@ -273,6 +273,9 @@ var
       begin
         if not MemberIsRead(NodeStr(Up.ChildByField('rhs'), ARead.Src).Trim) then Exit(False);
         var Types: TArray<TTypeRef> := TypesOf(VarText);
+        { two types of one name, a record and a class: which one it is decides whether the part is the variable's own }
+        for var T: TTypeRef in Types do
+          if T.Sym.Kind <> Types[0].Sym.Kind then Exit(False);
         Through := (Types = nil) or (Types[0].Sym.Kind <> skRecord);
         First := False;
       end

@@ -2,7 +2,7 @@ unit DLT.T4fs15.UbaTypedMethodModes;
 
 /// <summary>Twin of run_uba_typed_method_modes.ps1 (lane 145 L-D, survey row 7): used-before-assignment on a METHOD call's argument, with the receiver's
 /// static type from index fact F1 (ref_types). With the table a var/out argument position in every applicable overload withdraws the read (17 TRIGGERS
-/// not reported). Since 2.8 an unknown callee proves no read: without the table the triggers are silent too, and of the 17 CONTROLS nine are reported with
+/// not reported). Since 2.8 an unknown callee proves no read: without the table the triggers are silent too, and of the 17 CONTROLS ten are reported with
 /// the table and six without it. With no index at all the rule still reports them. The liveness findings
 /// (write-only-local, overwrite-before-read) are equal with and without the table.</summary>
 /// <remarks>Twin of run_uba_typed_method_modes.ps1. 74 checks, one per Check of the runner including the loop expansions (17 x 2 trigger, 17 x 2 control; 1.69 READ169: chomonym1 moved from control to trigger -- the homonym TDup is now decided by the unit's uses, which name only uUtDupA),
@@ -64,8 +64,8 @@ const
   Controls: array[0..16] of string = ('cconst1', 'cbyval1', 'cdiffer1', 'chidden1', 'chelper1', 'cnosuch1', 'cunknown1',
     'cfieldcall1', 'cother1', 'cselfidx1', 'cderef1', 'cptridx1', 'cclsfield1', 'cnested1', 'calso1', 'cbare1', 'cdflt1');
   SILENT_OFF = ' is NOT reported with no ref_types table (2.8: an unknown callee proves no read)';
-  { 2.8: the callee takes the argument by var, by an untyped const, or cannot be found: no read is proven. }
-  SilentBoth: array[0..7] of string = ('cconst1', 'cdiffer1', 'chidden1', 'chelper1', 'cnosuch1', 'cunknown1', 'cfieldcall1', 'cdflt1');
+  { 2.8: the callee takes the argument by var or cannot be found: no read is proven. Since 2.9 an untyped const (cconst1) is a proven read. }
+  SilentBoth: array[0..6] of string = ('cdiffer1', 'chidden1', 'chelper1', 'cnosuch1', 'cunknown1', 'cfieldcall1', 'cdflt1');
   { The read is in the routine itself, so the answer needs no callee. }
   NoCallInvolved: array[0..5] of string = ('cselfidx1', 'cderef1', 'cptridx1', 'cclsfield1', 'cnested1', 'cbare1');
 

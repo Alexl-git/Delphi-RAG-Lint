@@ -75,7 +75,7 @@ begin
     try
       for var L: string in Uba do
       begin
-        var M: TMatch:= TRegEx.Match(L, ':(\d+):\d+\s+\[\w+\]\s+used-before-assignment');
+        var M: TMatch:= TRegEx.Match(L, ':(\d+):\d+\s+\[\w+\]\s+(?:maybe-)?used-before-assignment');
         if M.Success then
           Hit.Add(OwnerOf(Src, StrToInt(M.Groups[1].Value)));
       end;
