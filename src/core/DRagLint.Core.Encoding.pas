@@ -240,6 +240,13 @@ var
 /// <returns>The reason on one line; the whole message when it has another form.</returns>
 function SystemReason(const pMessage: string): string;
 
+/// <summary>The lines of a source file for a fingerprint: read as UTF-8, and as ReadSourceFileLines when it is no valid UTF-8.</summary>
+/// <param name="APath">The source file; it must exist.</param>
+/// <returns>The lines.</returns>
+/// <remarks>Until 2.8.0 baselines were read as UTF-8 only. A file for which that worked keeps its lines, and with them its fingerprints;
+/// the second way is for the files that ended the run with EEncodingError. ESourceUnreadable comes out as from TSourceFile. Thread-safe.</remarks>
+function FingerprintLines(const APath: string): TArray<string>;
+
 /// <summary>TSourceFile.ReadAllBytes for a caller that can do without the file.</summary>
 /// <param name="APath">The file to read.</param>
 /// <param name="ABytes">Receives the bytes; nil when the result is False.</param>
@@ -619,6 +626,15 @@ begin
     GWaits:= 0;
   finally
     GLock.Leave;
+  end;
+end;
+
+function FingerprintLines(const APath: string): TArray<string>;
+begin
+  try
+    Result:= TSourceFile.ReadAllLines(APath, TEncoding.UTF8);
+  except
+    on EEncodingError do Result:= ReadSourceFileLines(APath);
   end;
 end;
 
