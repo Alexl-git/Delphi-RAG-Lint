@@ -117,6 +117,8 @@ implementation
 
 uses
   System.StrUtils
+  , System.IOUtils
+  , DRagLint.Core.Encoding
   , System.Math
   , System.Generics.Defaults
   , DRagLint.V151.OO.Support  // dl:ok uses-global-census@9a29 -- REVIEWED 2026-11-14 v151 INT: a frame lane unit reads only the rule-id consts of its own Support unit; the census is the intended shape
@@ -164,6 +166,12 @@ begin
     if MatchText(A.Name, ['IUnknown', 'IInspectable']) then Exit(True);
 end;
 
+{ 2.9: the unit imports a type library: only an importer writes a dispinterface. }
+function IsTypeLibraryUnit(const APath: string): Boolean;
+begin
+  Result:= TFile.Exists(APath) and ContainsText(TSourceFile.ReadAllText(APath, TEncoding.ANSI), '= dispinterface');
+end;
+
 class function TV151OORules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 const
   MAX_INTERFACES = 1000000; // dl:ok unreadable-literal@bfe1 -- REVIEWED 2026-11-14 v151 OO: sanity cap, not a magnitude to read
@@ -206,6 +214,8 @@ begin
         if (L[I].FileId = L[0].FileId) or IsSameInterface(L[I].Signature, L[I].Name, L[0].Name) then Continue;
         { 2.8: two units that describe an interface of the system or of another product, each under its own name }
         if DescribesComInterface(ACtx, L[I].Id) and DescribesComInterface(ACtx, L[0].Id) then Continue;
+        { 2.9: the import of a type library, once for each version of the program it describes }
+        if IsTypeLibraryUnit(ACtx.Store.GetFilePath(L[I].FileId)) then Continue;
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId   := DUP_GUID_RULE;
         F.FileId   := L[I].FileId;

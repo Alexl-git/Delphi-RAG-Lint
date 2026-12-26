@@ -271,6 +271,7 @@ function ElseFollows(ALines: TStrings; AEndLine, AEndCol: Integer): Boolean;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.RegularExpressions
   , DRagLint.Diagnostics.ParseCache
@@ -487,11 +488,17 @@ begin
   if Leaf = '' then Exit(tuUnknown);
   From:= Store;
   Hits:= if From = nil then nil else From.FindSymbolsByNameOfKinds(Leaf, TYPE_KINDS);
+  var InSight: Boolean:= InReach(From, FileId, Hits) <> nil;
   for var Lib: ISymbolStore in GLibraries do
-    if Hits = nil then
+    if not InSight then
     begin
+      var OfLib: TArray<TSymbol>:= Lib.FindSymbolsByNameOfKinds(Leaf, TYPE_KINDS);
+      { a type of the project that this file cannot see, and one of the library: which of them is meant is not proved }
+      if (Hits <> nil) and (OfLib <> nil) then Exit(tuUnknown);
+      if Hits <> nil then Continue;
       From:= Lib;
-      Hits:= Lib.FindSymbolsByNameOfKinds(Leaf, TYPE_KINDS);
+      Hits:= OfLib;
+      InSight:= Hits <> nil;
     end;
   Result:= tuPlain;
   for S in Hits do
@@ -573,7 +580,12 @@ begin
   end;
   Elem:= ElementType(AType, Dims);
   if (Elem = '') and (Store <> nil) then
-    for S in Store.FindSymbolsByNameOfKinds(AType, [skTypeAlias]) do Elem:= ElementType(NormType(S.Signature), Dims);
+    for S in Store.FindSymbolsByNameOfKinds(AType, [skTypeAlias]) do
+    begin
+      var One: string:= ElementType(NormType(S.Signature), Dims);
+      if (Elem <> '') and (One <> Elem) then Exit(Fail(Format('%s has two declarations', [AType])));
+      Elem:= One;
+    end;
   if Elem = '' then Exit(Fail(Format('%s is not proved to be an array, a default property may run code', [Txt(N.ChildByField('entity'))])));
   AType:= Elem;
   Result:= True;
@@ -972,13 +984,16 @@ begin
   Result:= GLibraries;
 end;
 
-{ the type declarations named ALeaf: of the project, else of the platform library }
+{ the type declarations named ALeaf: of the project, else of the platform library; of both when the file sees none of the project }
 function TypesNamed(const AProof: TProof; const ALeaf: string): TArray<TSymbol>;
 begin
   Result:= nil;
   if AProof.Store <> nil then Result:= AProof.Store.FindSymbolsByNameOfKinds(ALeaf, TYPE_KINDS);
+  if InReach(AProof.Store, AProof.FileId, Result) <> nil then Exit;
+  var OfLib: TArray<TSymbol>:= nil;
   for var Lib: ISymbolStore in GLibraries do
-    if Result = nil then Result:= Lib.FindSymbolsByNameOfKinds(ALeaf, TYPE_KINDS);
+    if OfLib = nil then OfLib:= Lib.FindSymbolsByNameOfKinds(ALeaf, TYPE_KINDS);
+  Result:= Result + OfLib;
 end;
 
 { What AType (normalised) is behind its aliases: a built-in type's own name, or pointer / array / set / classref / routine / class /
@@ -1190,6 +1205,7 @@ function DeclaresFree(const AProof: TProof; const AClass: string; ADepth: Intege
 var
   Hits: TArray<TSymbol>;
 begin
+  var Known: Boolean:= False;
   if MatchText(AClass, ['tobject', 'system.tobject']) then Exit(False);
   if ADepth > MAX_TYPE_DEPTH + MAX_TYPE_DEPTH then Exit(True);
   var Leaf: string:= TRegEx.Replace(TRegEx.Replace(NormType(AClass), '<.*$', ''), '^.*\.', '');
@@ -1209,9 +1225,10 @@ begin
         end
         else if (not TRegEx.IsMatch(A.Name, '^I[A-Z]')) and DeclaresFree(AProof, A.Name, ADepth + 1) then Exit(True);  // dl:ok regex-created-in-loop@986d -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     end;
-    Exit(False);
+    if (St <> AProof.Store) or (InReach(St, AProof.FileId, Hits) <> nil) then Exit(False);
+    Known:= True;  { nothing found here, but it may be the class of the library }
   end;
-  Result:= True;
+  Result:= not Known;
 end;
 
 function MayHaveOwnFree(const AProof: TProof; const AClass: string): Boolean;

@@ -119,7 +119,7 @@ type
     function NamedBy(const ARoutine: TRoutine): TNamed;
     procedure VisitRoutine(AId: Int64; const ANamed: TNamed; const AQueue: TQueue<Int64>);
     function ChangedElsewhere(AFieldId, ARoutineId: Int64): Boolean;
-    function IsValueField(const AField: TFieldRow): Boolean;
+    function IsValueField(const AField: TFieldRow; AFileId: Int64): Boolean;
     function RunsOnUsedObject(const ARoutine: TRoutine): Boolean;
   public
     constructor Create(const AStore, ALibStore: ISymbolStore);
@@ -314,10 +314,10 @@ begin
   end;
 end;
 
-function TResetScan.IsValueField(const AField: TFieldRow): Boolean;
+function TResetScan.IsValueField(const AField: TFieldRow; AFileId: Int64): Boolean;
 begin
-  Result:= not TRegEx.IsMatch(LowerCase(AField.Name), KEPT_NAME_RE) and not IsClassOrUnknown(FDb.Store, FLib, AField.TypeText)
-    and not HoldsLifetimeOrCode(FDb.Store, FLib, AField.TypeText);
+  Result:= not TRegEx.IsMatch(LowerCase(AField.Name), KEPT_NAME_RE) and not IsClassOrUnknown(FDb.Store, FLib, AField.TypeText, AFileId)
+    and not HoldsLifetimeOrCode(FDb.Store, FLib, AField.TypeText, AFileId);
 end;
 
 { Whether a call from outside construction reaches the routine: directly, through the method it overrides or implements, or
@@ -393,7 +393,7 @@ begin
         if Targets.ContainsKey(LowerCase(F.Name)) then Inc(Own);
         var Handled: Boolean:= Targets.ContainsKey(LowerCase(F.Name)) or Named.Ids.ContainsKey(F.Id) or Named.Names.ContainsKey(LowerCase(F.Name))
           or TRegEx.IsMatch(Raw, '\b' + LowerCase(F.Name) + '\b');
-        if not Handled and not IsValueField(F) then Continue;
+        if not Handled and not IsValueField(F, ARoutine.FileId) then Continue;
         Inc(ATotal);
         if Handled then Inc(AHandled)
         else if ChangedElsewhere(F.Id, ARoutine.Id) then Result:= Result + [F.Name];

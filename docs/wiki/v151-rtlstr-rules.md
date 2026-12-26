@@ -12,7 +12,7 @@ external tree-sitter rules (`rules\<id>.scm` + `.json`), so they need no engine 
 | `path-concat-without-delimiter` | bug-patterns | see the report | A folder from `ExtractFileDir`, `ExcludeTrailingPathDelimiter` or a `TPath.Get...Path` folder joined with `+` to a literal that does not start with a delimiter, directly or through a local assigned earlier. |
 | `filename-compare-case` | bug-patterns | see the report | `=` / `<>` where one side is the result of `ExtractFileName`, `ExtractFilePath`, `ExtractFileDir`, `ExtractFileExt`, `ExpandFileName` or a `TPath.Get...` name routine. Comparison with `''` is exempt. |
 | `unchecked-conversion` | bug-patterns | OFF | `StrToInt`, `StrToInt64`, `StrToFloat`, `StrToCurr`, `StrToDate`, `StrToDateTime`, `StrToTime` with one argument that is a control's `.Text`, a `Cells[..]` / `Lines[..]` / `Strings[..]` entry or `ParamStr(..)`, outside any `try`. Opt-in because legacy form code validates elsewhere. |
-| `string-index-base` | bug-patterns | see the report | `Copy`/`Delete` with the literal index `0`, `Insert(.., .., 0)`, and `Pos(..)` compared with `-1` (Pos returns 0 for "not found"), also when the result goes through a local variable first: `P := Pos(..); if P <> -1`. Complements `constant-index-out-of-range`, which covers `S[0]`. |
+| `string-index-base` | bug-patterns | see the report | `Delete` with the literal index `0` (it deletes nothing; `Copy` and `Insert` take `0` as `1`), and `Pos(..)` compared with `-1` (Pos returns 0 for "not found"), also when the result goes through a local variable first: `P := Pos(..); if P <> -1`. Complements `constant-index-out-of-range`, which covers `S[0]`. |
 
 No rule has an autofix: each cure changes what the code does in the defective case, so the message names the cure
 and the call site decides.
@@ -27,7 +27,7 @@ FormatSettings.DecimalSeparator := '.';    // global-formatsettings-modified
 Datei := ExtractFileDir(P) + 'export.csv'; // path-concat-without-delimiter
 if ExtractFileName(F) = 'Config.ini' then  // filename-compare-case
 Menge := StrToInt(edtMenge.Text);          // unchecked-conversion (opt-in)
-S2 := Copy(S, 0, 3);                       // string-index-base
+Delete(S, 0, 1);                           // string-index-base
 ```
 
 Fixtures: `tests\lint\<rule-id>.pas` with a sibling `.expected`.

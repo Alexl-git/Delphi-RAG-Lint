@@ -59,6 +59,7 @@ function CollectOpaqueToAnalysis(const AStore, ALibStore: ISymbolStore;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -121,7 +122,7 @@ type
     function LibNamed(const AName: string): TArray<TSymbol>;
     function ById(AId: Int64): TSymbol;
     function UsedUnits(AFileId: Int64): TArray<string>;
-    function ProjectType(const AName: string; out AType: TSymbol): Boolean;
+    function ProjectType(const AName: string; AFileId: Int64; out AType: TSymbol): Boolean;
     function LibHasKind(const AName: string; const AKinds: TOpaqueKindSet): Boolean;
     function EnclosingClass(const ARoutine: TSymbol; out AClass: TSymbol): Boolean;
     function ChainDeclares(const AType: TSymbol; const AMember: string): Boolean;
@@ -132,7 +133,7 @@ type
     function JudgeTyped(const ARef: TReference): TCallVerdict;
     function JudgeHead(const ARef: TReference; const ARoutine: TSymbol): TCallVerdict;
     function DeclaredLocal(const AName: string; const ARoutine: TSymbol; out ATypeText: string): Boolean;
-    function JudgeDeclaredType(const ATypeText, AMember: string): TCallVerdict;
+    function JudgeDeclaredType(AFileId: Int64; const ATypeText, AMember: string): TCallVerdict;
   public
     constructor Create(const AStore, ALib: ISymbolStore);
     destructor Destroy; override;
@@ -268,11 +269,12 @@ begin
   FUses.Add(AFileId, Result);
 end;
 
-function TOpaqueScan.ProjectType(const AName: string; out AType: TSymbol): Boolean;
+{ A type of the project that the file AFileId can see; 0: any. }
+function TOpaqueScan.ProjectType(const AName: string; AFileId: Int64; out AType: TSymbol): Boolean;
 begin
   Result:= False;
   AType := Default(TSymbol);
-  for var S in Named(AName) do
+  for var S in InReach(FStore, AFileId, Named(AName)) do
     if S.Kind in TYPE_KINDS then
     begin
       AType:= ById(S.Id);
@@ -324,7 +326,7 @@ begin
       for var M in Members do
         if (M.ParentId = T.Id) and (M.Kind in MEMBER_SKS) then Exit(True);
       var Next: TSymbol;
-      if not ProjectType(FirstAncestorLeaf(T.Heritage), Next) then Exit;
+      if not ProjectType(FirstAncestorLeaf(T.Heritage), T.FileId, Next) then Exit;
       T:= Next;
     end;
   finally
@@ -347,7 +349,7 @@ begin
       var Anc := FirstAncestorLeaf(T.Heritage);
       var Next: TSymbol;
       if Anc = '' then Exit;
-      if not ProjectType(Anc, Next) then Exit(Anc);
+      if not ProjectType(Anc, T.FileId, Next) then Exit(Anc);
       T:= Next;
     end;
   finally
@@ -389,7 +391,7 @@ var
   T     : TSymbol;
 begin
   if VisibleProjectRoutine(ARef, ARoutine) then Exit(cvOpaque);
-  if ProjectType(ARef.NameText, T) then Exit(cvOutside);
+  if ProjectType(ARef.NameText, ARef.FileId, T) then Exit(cvOutside);
   if LibHasKind(ARef.NameText, TYPE_KINDS) then Exit(cvOutside);
   if FOracle.BindBare(ARef.NameText, UsedUnits(ARef.FileId), ScopeTypeOf(ARoutine), Reason) <> '' then Exit(cvOutside);
   { An overload set the oracle will not pick from is still the library's. }
@@ -404,7 +406,7 @@ begin
   var Dot    := Pos('.', ARef.ReceiverTypeText);
   var Head   := if Dot > 0 then Copy(ARef.ReceiverTypeText, 1, Dot - 1) else ARef.ReceiverTypeText;
   var Pending:= if Dot > 0 then Copy(ARef.ReceiverTypeText, Dot + 1, MaxInt) else '';
-  if not ProjectType(Head.TrimLeft(['^']), T) then Exit(cvOutside);
+  if not ProjectType(Head.TrimLeft(['^']), ARef.FileId, T) and not ProjectType(Head.TrimLeft(['^']), 0, T) then Exit(cvOutside);
   var First:= if Pending <> '' then Pending.Split(['.'])[0] else ARef.NameText;
   Result:= if ChainDeclares(T, First) then cvOpaque else cvOutside;
 end;
@@ -418,17 +420,17 @@ begin
   if Chain = '' then Exit(cvOpaque);
   var Head:= Chain.Split(['.'])[0];
   { FP-F2 (1.67): `Unit.TFoo(X)` -- a unit-qualified type cast, not a call. }
-  if ProjectType(ARef.NameText, T) or LibHasKind(ARef.NameText, TYPE_KINDS) then Exit(cvOutside);
+  if ProjectType(ARef.NameText, ARef.FileId, T) or LibHasKind(ARef.NameText, TYPE_KINDS) then Exit(cvOutside);
   { FP-F2: `string.Join` / `Integer.ToString` -- a helper of an intrinsic type. }
   if FIntr.ContainsKey(LowerCase(Head)) then Exit(cvOutside);
   { FP-F2: a local or parameter of the routine (or of a routine it is nested in) with a declared type --
     inside a `with` the index leaves such a receiver untyped. }
   if (Head = Chain) and DeclaredLocal(Head, ARoutine, TypeText) and (TypeText <> '') then
-    Exit(JudgeDeclaredType(TypeText, ARef.NameText));
+    Exit(JudgeDeclaredType(ARef.FileId, TypeText, ARef.NameText));
   if Named(Head) <> nil then
-    for var S in Named(Head) do
+    for var S in InReach(FStore, ARef.FileId, Named(Head)) do
       if S.Kind in [skVarDecl, skConstDecl] then Exit(cvOpaque);
-  if ProjectType(Head, T) then Exit(if ChainDeclares(T, ARef.NameText) then cvOpaque else cvOutside);
+  if ProjectType(Head, ARef.FileId, T) then Exit(if ChainDeclares(T, ARef.NameText) then cvOpaque else cvOutside);
   if FOracle.BindHead(Chain, ARef.NameText, ekCall, UsedUnits(ARef.FileId), ScopeTypeOf(ARoutine), Reason, TypeText) <> '' then
     Exit(cvOutside);
   { `TPath.X`, `System.SysUtils.Y`: a library type or unit named in the source, whatever the oracle
@@ -464,7 +466,7 @@ end;
 
 { FP-F2 (1.67): a call on a receiver declared as ATypeText: opaque only when that is a project type whose
   chain declares AMember (the index should have placed it); a library / intrinsic type leaves the project. }
-function TOpaqueScan.JudgeDeclaredType(const ATypeText, AMember: string): TCallVerdict;
+function TOpaqueScan.JudgeDeclaredType(AFileId: Int64; const ATypeText, AMember: string): TCallVerdict;
 var
   T: TSymbol;
 begin
@@ -474,7 +476,7 @@ begin
   P:= LastDelimiter('.', Leaf);
   if P > 0 then Leaf:= Copy(Leaf, P + 1, MaxInt);
   Leaf:= Trim(Leaf);
-  if not ProjectType(Leaf, T) then Exit(cvOutside);
+  if not ProjectType(Leaf, AFileId, T) then Exit(cvOutside);
   Result:= if ChainDeclares(T, AMember) then cvOpaque else cvOutside;
 end;
 

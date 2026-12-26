@@ -146,6 +146,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.RegularExpressions
   , Data.DB
@@ -606,7 +607,7 @@ type
     FTargets: TObjectDictionary<string, TList<TCallTarget>>;
     FIntf   : TDictionary<string, Boolean>;
     procedure LoadTargets;
-    class function HasSymbol(const AStore: ISymbolStore; const ALeaf, AKinds: string): Boolean; static;
+    function HasSymbol(const AStore: ISymbolStore; const ALeaf, AKinds: string): Boolean;
     function IsInterfaceType(const AType: string): Boolean;
     function IsGuard(const ATarget: TCallTarget; out AType: string): Boolean;
   public
@@ -667,25 +668,17 @@ begin
   end;
 end;
 
-{ True when AStore declares a symbol named ALeaf of one of AKinds (comma-separated). }
-class function TGuardRun.HasSymbol(const AStore: ISymbolStore; const ALeaf, AKinds: string): Boolean;
-var
-  Q: TFDQuery;
+{ True when AStore declares a symbol named ALeaf of one of AKinds (comma-separated). 2.9: of the project those that this file can
+  see; when it sees none, all of them (the type can come from the header of a called routine). }
+function TGuardRun.HasSymbol(const AStore: ISymbolStore; const ALeaf, AKinds: string): Boolean;
 begin
   Result:= False;
-  if not IsSqlStore(AStore) then Exit;
-  Q:= NewQuery(AStore, 'SELECT kind FROM symbols WHERE name = :n COLLATE NOCASE');
-  try
-    Q.ParamByName('n').AsString:= ALeaf;
-    Q.Open;
-    while not Q.Eof do
-    begin
-      if MatchText(Q.Fields[0].AsString, AKinds.Split([','])) then Exit(True);
-      Q.Next;
-    end;
-  finally
-    Q.Free;
-  end;
+  if AStore = nil then Exit;
+  var Named: TArray<TSymbol>:= AStore.FindSymbolsByNameAnyCase(ALeaf);
+  var InSight: TArray<TSymbol>:= InReach(AStore, if AStore = FCtx.Store then FCtx.FileId else 0, Named);
+  if InSight = nil then InSight:= Named;
+  for var S: TSymbol in InSight do
+    if MatchText(S.Kind.ToText, AKinds.Split([','])) then Exit(True);
 end;
 
 { Item 2: an interface by name in the project or the library; else proven to descend from IInterface while no

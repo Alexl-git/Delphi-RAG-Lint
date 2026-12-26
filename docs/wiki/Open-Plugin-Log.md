@@ -32,5 +32,6 @@ window alive until the paint is over and writes one line to the log each time:
 [editorbar] recreate asked for during a paint, done after it (#1)
 ```
 
-To see the IDE without this help, start it with the environment variable
-`DRAGLINT_STATUSBAR_GUARD` set to `0`.
+To see the IDE without this help, clear *Protect the editor's status bar while it paints* on
+the *Editor* page of the plugin's options (Tools > Options, Third Party, drag-lint) and restart the IDE, or start it with the environment
+variable `DRAGLINT_STATUSBAR_GUARD` set to `0`.

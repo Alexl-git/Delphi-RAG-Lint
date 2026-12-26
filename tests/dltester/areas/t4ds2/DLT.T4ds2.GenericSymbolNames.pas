@@ -57,7 +57,7 @@ const
     'G3 gnA.TObjectList edge has NULL type args',
     'G6 gnB.TObjectList -> gnB.TList (not gnA.TList)',
     'G4 gnC.TWithArgs (TObjectList<TPlain>) -> gnB.TObjectList by arity',
-    'G5/G9 gnC.TNoArgs (TObjectList, no args, two uses-named candidates) stays unresolved',
+    'G5/G9 gnC.TNoArgs (TObjectList, no args) -> gnA.TObjectList, the one without type parameters, as the compiler does',
     'G7 query --name "TList<T>" finds gnB.TList (arity-preferred)',
     'G8 text table shows TPair<K, V>',
     'G8 ancestors climbs TWithArgs -> TObjectList<T: class> -> TList<T>',
@@ -151,7 +151,7 @@ begin
     var R4: TTwinRows:= TT3.Sql(Fx, Db, Resolved + '''gnC.TWithArgs''');
     FRec.Add(IDS[15], (R4.Count = 1) and (R4.Cell(0, 't') = 'gnB.TObjectList'), 'resolved_to=' + R4.Cell(0, 't'));
     var R5: TTwinRows:= TT3.Sql(Fx, Db, Resolved + '''gnC.TNoArgs''');
-    FRec.Add(IDS[16], (R5.Count = 1) and (R5.Cell(0, 'id') = ''), 'id=' + R5.Cell(0, 'id'));
+    FRec.Add(IDS[16], (R5.Count = 1) and (R5.Cell(0, 't') = 'gnA.TObjectList'), 'resolved_to=' + R5.Cell(0, 't'));
 
     // G7 / G8
     var Q7: TArray<TJSONObject>:= ByName(Fx, Keep, Db, 'TList<T>');

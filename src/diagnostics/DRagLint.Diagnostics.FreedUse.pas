@@ -34,6 +34,7 @@ function CheckFreedUses(const AFile: string; const AStore, ALibStore: ISymbolSto
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -218,7 +219,7 @@ begin
   if not (FLocals.TryGetValue(AName, T) or FNames.UnitVars.TryGetValue(AName, T)) then Exit;
   if (Length(T) > 1) and (T[1] = 'I') and CharInSet(T[2], ['A'..'Z']) then Exit(False);
   if not Assigned(FStore) or (T = '') then Exit;
-  for var Sy: TSymbol in FStore.FindSymbolsByExactName(T) do
+  for var Sy: TSymbol in NamedInReach(FStore, FStore.FindFileIdByPath(FFile), T) do
     if Sy.Kind in [skRecord, skInterface] then Exit(False);
 end;
 

@@ -54,6 +54,7 @@ function CollectDataClump(const AStore: ISymbolStore): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
@@ -105,18 +106,18 @@ begin
   Result:= SameNumeric or (HasNode and HasText);
 end;
 
-{ True when a project interface named in AHeritage declares a member named AName. }
-function InterfaceDeclares(const AStore: ISymbolStore; const AHeritage, AName: string): Boolean;
+{ True when a project interface named in the heritage of AOwner declares a member named AName. }
+function InterfaceDeclares(const AStore: ISymbolStore; const AOwner: TSymbol; const AName: string): Boolean;
 begin
   Result:= False;
-  for var Entry in AHeritage.Split([',']) do
+  for var Entry in AOwner.Heritage.Split([',']) do
   begin
     var Leaf: string:= Entry.Trim;
     var Lt: Integer:= Leaf.IndexOf('<');
     if Lt > 0 then Leaf:= Leaf.Substring(0, Lt);
     if Leaf.LastDelimiter('.') >= 0 then Leaf:= Leaf.Substring(Leaf.LastDelimiter('.') + 1);
     if Leaf = '' then Continue;
-    for var Intf in AStore.FindSymbolsByExactName(Leaf) do
+    for var Intf in NamedInReach(AStore, AOwner.FileId, Leaf) do
       if (Intf.Kind = skInterface) and (AStore.FindChildSymbolByName(Intf.Id, AName).Id > 0) then Exit(True);
   end;
 end;
@@ -137,7 +138,7 @@ begin
     if Sym.ParentId <= 0 then Continue;
     var Owner: TSymbol:= AStore.GetSymbolById(Sym.ParentId);
     if Owner.Kind = skInterface then Exit(True);
-    if (Owner.Kind = skClass) and InterfaceDeclares(AStore, Owner.Heritage, Sym.Name) then Exit(True);
+    if (Owner.Kind = skClass) and InterfaceDeclares(AStore, Owner, Sym.Name) then Exit(True);
   end;
 end;
 

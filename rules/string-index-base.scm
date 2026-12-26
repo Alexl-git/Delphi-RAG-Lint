@@ -1,6 +1,6 @@
 ; String positions are 1-based. Two off-by-one shapes from 0-based habits:
-;  (a) Copy(S, 0, N) and Delete(S, 0, N): the index argument is the literal 0 (before the first
-;      character); Insert(Sub, S, 0) likewise.
+;  (a) Delete(S, 0, N): the index argument is the literal 0 (before the first
+;      character), and Delete then does nothing. 2.9: Copy and Insert take 0 as 1, so they are not reported.
 ;  (b) Pos(Sub, S) = -1 / <> -1 / > -1 ... : Pos returns 0, never -1, for "not found", so the
 ;      comparison has a fixed answer. (IndexOf-style calls DO return -1 and are not matched.)
 ; The constant-index check of the compiler-style rule constant-index-out-of-range covers S[0]; this
@@ -12,13 +12,7 @@
 ((exprCall
    entity: (identifier) @fn
    args: (exprArgs . (identifier) @s . (literalNumber) @idx)) @warn
-  (#match? @fn "(?i)^(Copy|Delete)$")
-  (#eq? @idx "0")
-  (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String|ShortString|string\\[\\d+\\])$"))
-((exprCall
-   entity: (identifier) @fn
-   args: (exprArgs . (_) . (identifier) @s . (literalNumber) @idx)) @warn
-  (#match? @fn "(?i)^Insert$")
+  (#match? @fn "(?i)^Delete$")
   (#eq? @idx "0")
   (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String|ShortString|string\\[\\d+\\])$"))
 ((exprBinary

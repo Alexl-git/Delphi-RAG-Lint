@@ -35,6 +35,7 @@ function CheckDecidedConditions(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -79,9 +80,11 @@ type
   { what the source says about names; shared by both checks }
   TReader = class
   strict private
-    FStore: ISymbolStore;
-    FLib  : ISymbolStore;
-    class function StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean; static;
+    FStore : ISymbolStore;
+    FLib   : ISymbolStore;
+    FFileId: Int64;
+    function Meant(const AStore: ISymbolStore; const AName: string): TArray<TSymbol>;
+    function StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean;
     function IsEnumName(const ANode: TTSNode; ALocals: TNameTypes; out AName: string): Boolean;
   public
     Names: TUnitNames;
@@ -191,9 +194,10 @@ end;
 constructor TReader.Create(const ACtx: TV151FileCtx; ANames: TUnitNames);
 begin
   inherited Create;
-  FStore:= ACtx.Store;
-  FLib  := ACtx.LibStore;
-  Names := ANames;
+  FStore := ACtx.Store;
+  FLib   := ACtx.LibStore;
+  FFileId:= ACtx.FileId;
+  Names  := ANames;
 end;
 
 { identifier or dotted identifiers }
@@ -219,13 +223,20 @@ begin
   Result:= True;
 end;
 
+{ The symbols of the project that a name of this file can mean, or every symbol of the library }
+function TReader.Meant(const AStore: ISymbolStore; const AName: string): TArray<TSymbol>;
+begin
+  if not Assigned(AStore) then Exit(nil);
+  Result:= AStore.FindSymbolsByExactName(AName);
+  if AStore = FStore then Result:= BareInReach(AStore, FFileId, Result);
+end;
+
 { AStore declares AName with one of AKinds and with no other kind; ASeen: it declares the name at all }
-class function TReader.StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean;
+function TReader.StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean;
 begin
   Result:= False;
   ASeen := False;
-  if not Assigned(AStore) then Exit;
-  for var Sy: TSymbol in AStore.FindSymbolsByExactName(AName) do
+  for var Sy: TSymbol in Meant(AStore, AName) do
   begin
     ASeen:= True;
     if Sy.Kind not in AKinds then Exit(False);
@@ -334,9 +345,12 @@ begin
   if Names.IsPlainField(Name) or Names.UnitVars.ContainsKey(Name) then Exit(False);
   Result:= False;
   for var St: ISymbolStore in [FStore, FLib] do
-    if Assigned(St) then
-      for var Sy: TSymbol in St.FindSymbolsByExactName(Name) do
-        if Sy.Kind in [skFunction, skMethod] then Exit(True);
+  begin
+    var Named: TArray<TSymbol>:= Meant(St, Name);
+    if (Name <> APath) and (St = FStore) then Named:= InReach(St, FFileId, St.FindSymbolsByExactName(Name)); { any receiver }
+    for var Sy: TSymbol in Named do
+      if Sy.Kind in [skFunction, skMethod] then Exit(True);
+  end;
 end;
 
 { ---- TDecidedWalk ---- }

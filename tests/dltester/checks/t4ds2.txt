@@ -53,7 +53,7 @@
 	.G3 gnA.TObjectList edge has NULL type args
 	.G3 gnB.TObjectList edge: ancestor_name=TList, ancestor_type_args=T
 	.G4 gnC.TWithArgs (TObjectList<TPlain>) -> gnB.TObjectList by arity
-	.G5/G9 gnC.TNoArgs (TObjectList, no args, two uses-named candidates) stays unresolved
+	.G5/G9 gnC.TNoArgs (TObjectList, no args) -> gnA.TObjectList, the one without type parameters, as the compiler does
 	.G6 gnB.TObjectList -> gnB.TList (not gnA.TList)
 	.G7 query --name "TList<T>" finds gnB.TList (arity-preferred)
 	.G8 ancestors climbs TWithArgs -> TObjectList<T: class> -> TList<T>
