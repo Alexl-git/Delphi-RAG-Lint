@@ -1456,7 +1456,7 @@ uses
   DLT.V290resolve29.Memo in 'areas\v290resolve29\DLT.V290resolve29.Memo.pas',
   DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas',
   DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',
-  DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas';
+  DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas',
   DLT.V290w33.NearScopes in 'areas\v290w33\DLT.V290w33.NearScopes.pas',
   DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
   DLT.Area.V290w33 in 'areas\v290w33\DLT.Area.V290w33.pas';
