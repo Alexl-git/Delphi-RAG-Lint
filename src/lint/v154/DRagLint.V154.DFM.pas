@@ -345,14 +345,15 @@ end;
   each item. }
 procedure CheckBarLinks(var ARun: TFormRun; const ABars: TDfmObj);
 begin
+  var LLists: TRegEx:= TRegEx.Create('ItemLinks\s*=\s*<([^<>]*)>', [roIgnoreCase]);
+  var LLinks: TRegEx:= TRegEx.Create('\bItemName\s*=\s*''(\w+)''', [roIgnoreCase]);
   var LTold: TArray<TDfmObj>:= nil;
   for var LHolder: TDfmObj in ARun.Model.All do
     for var LProp: TDfmProp in LHolder.Props do
-      for var LList: TMatch in TRegEx.Matches(if SameText(LProp.Name, 'ItemLinks') then 'ItemLinks = ' + LProp.Value else LProp.Value,
-        'ItemLinks\s*=\s*<([^<>]*)>', [roIgnoreCase]) do
+      for var LList: TMatch in LLists.Matches(if SameText(LProp.Name, 'ItemLinks') then 'ItemLinks = ' + LProp.Value else LProp.Value) do
       begin
         var LSeen: TArray<TDfmObj>:= nil;
-        for var LLink: TMatch in TRegEx.Matches(LList.Groups[1].Value, '\bItemName\s*=\s*''(\w+)''', [roIgnoreCase]) do
+        for var LLink: TMatch in LLinks.Matches(LList.Groups[1].Value) do
         begin
           var LItem: TDfmObj:= ARun.Model.Find(LLink.Groups[1].Value);
           if (LItem = nil) or (LItem.Parent <> ABars) or (VisibleAccelerator(LItem) = #0) then Continue;
