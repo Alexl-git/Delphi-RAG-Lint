@@ -131,6 +131,7 @@ uses
   DRagLint.FieldRepo.DfmReadSql in '..\..\..\src\sql\DRagLint.FieldRepo.DfmReadSql.pas',
   DRagLint.FieldRepo.Exceptions in '..\..\..\src\sql\DRagLint.FieldRepo.Exceptions.pas',
   DRagLint.FieldRepo.GridColumnEvents in '..\..\..\src\sql\DRagLint.FieldRepo.GridColumnEvents.pas',
+  DRagLint.FieldRepo.DatasetEvents in '..\..\..\src\sql\DRagLint.FieldRepo.DatasetEvents.pas',
   DRagLint.FieldRepo.GridEventRegion in '..\..\..\src\sql\DRagLint.FieldRepo.GridEventRegion.pas',
   DRagLint.FieldRepo.GridRead in '..\..\..\src\sql\DRagLint.FieldRepo.GridRead.pas',
   DRagLint.FieldRepo.GridReadPlan in '..\..\..\src\sql\DRagLint.FieldRepo.GridReadPlan.pas',

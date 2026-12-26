@@ -7,7 +7,8 @@ interface
 
 uses
   System.JSON,
-  FireDAC.Comp.Client;
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.EventSide;
 
 const
   /// <summary>This unit's part of the `repo` sub-verb list in the "use one of" message.</summary>
@@ -34,19 +35,39 @@ function RunRepoEventSideVerb(const pPath: string; pJson: Boolean): Integer;
 /// <param name="pRepo">The open repository.</param>
 procedure AddEventSideInfo(pRoot: TJSONObject; pRepo: TFDConnection);
 
+/// <summary>An event with its side as the list shows it.</summary>
+/// <param name="pEvent">The event.</param>
+/// <returns>`TABLE.FIELD.Event = side (source: reason); warning: ...`.</returns>
+function EventSideLine(const pEvent: TFrEventSide): string;
+
+/// <summary>The index of a project, beside it.</summary>
+/// <param name="pProject">The .dproj file.</param>
+/// <returns>'' when there is none.</returns>
+function ProjectIndexFile(const pProject: string): string;
+
+/// <summary>Opens the index of a project read-only.</summary>
+/// <param name="pProject">The .dproj file; '' = none.</param>
+/// <param name="pNote">Receives what a project without an index means for the warnings; '' else.</param>
+/// <returns>nil without a project or an index; owned by the caller.</returns>
+/// <remarks>No index is no error: --project may only name the repository.</remarks>
+function OpenProjectIndex(const pProject: string; out pNote: string): TFDConnection;
+
 implementation
 
 uses
   System.SysUtils,
   System.IOUtils,
-  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- opens the repository of that schema
-  DRagLint.FieldRepo.EventSide;
+  DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- DRAG_HOME_DIR names the folder the project indexes live in
+  DRagLint.Storage.FileMembership,
+  DRagLint.FieldRepo.EventUiUse,
+  DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- opens the repository of that schema
 
 const
   EXIT_OK = 0;
   EXIT_FAIL = 1;
   EXIT_USAGE = 2;
   SUB_NAME = 'event-side';
+  INDEX_BUSY_MS = 5000;
 
 function IsRepoEventSideSub(const pSub: string): Boolean;
 begin
@@ -73,14 +94,74 @@ begin
       Exit(True);
 end;
 
-function EventText(const pEvent: TFrEventSide): string;
+function ProjectIndexFile(const pProject: string): string;
+begin
+  Result := TPath.Combine(TPath.Combine(ExtractFilePath(TPath.GetFullPath(pProject)), DRAG_HOME_DIR), TPath.GetFileNameWithoutExtension(pProject) + '.sqlite');
+  if not TFile.Exists(Result) then
+    Result := '';
+end;
+
+function OpenProjectIndex(const pProject: string; out pNote: string): TFDConnection;
+var
+  VFile: string;
+begin
+  pNote := '';
+  if pProject = '' then
+    Exit(nil);
+  VFile := ProjectIndexFile(pProject);
+  if VFile = '' then
+  begin
+    pNote := ExtractFileName(pProject) + ' has no index (drag-lint index --project makes it): a dialog in a routine of another unit is not found';
+    Exit(nil);
+  end;
+  Result := TFDConnection.Create(nil);
+  try
+    ConnectReadOnly(Result, VFile, INDEX_BUSY_MS);
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
+{ The warnings only a form can give: its components, and routines of its unit (with an index, of other units too). }
+procedure AddWarningsOfForm(var pEvents: TArray<TFrEventSide>; const pDfm, pProject: string);
+var
+  VForm: TFrFormCode;
+  VIndex: TFDConnection;
+  VNote: string;
+begin
+  VIndex := OpenProjectIndex(pProject, VNote);
+  if VNote <> '' then
+    Writeln(ErrOutput, 'warning: ', VNote);
+  VForm := nil;
+  try
+    VForm := TFrFormCode.Create(pDfm, VIndex);
+    AddFormWarnings(pEvents, VForm);
+  finally
+    VForm.Free;
+    VIndex.Free;
+  end;
+end;
+
+{ The first value of a flag; '' = not given. }
+function FirstValue(const pFlag: string): string;
+var
+  VValues: TArray<string>;
+begin
+  VValues := CommandLineValues(pFlag);
+  Result := if VValues = nil then '' else VValues[0];
+end;
+
+function EventSideLine(const pEvent: TFrEventSide): string;
 begin
   Result := pEvent.Path;
-  if not SameText(pEvent.Scope, REPO_LAYOUT_FIELD) then
+  if not SameText(pEvent.Scope, REPO_LAYOUT_FIELD) and not pEvent.IsOfDataset then
     Result := Result + ' [' + pEvent.Scope + ']';
   Result := Result + ' = ' + pEvent.Side + ' (' + pEvent.Source +
     (if pEvent.Reason = '' then '' else ': ' + pEvent.Reason) + ')' +
-    (if pEvent.Warning = '' then '' else '; warning: ' + pEvent.Warning);
+    (if pEvent.Warning = '' then '' else '; warning: ' + pEvent.Warning) +
+    (if pEvent.Fields = '' then '' else '; fields: ' + pEvent.Fields) +
+    (if pEvent.Note = '' then '' else '; no single table: ' + pEvent.Note);
 end;
 
 function CountsJson(const pCounts: TFrEventSideCounts): TJSONObject;
@@ -105,10 +186,12 @@ var
   VRoot: TJSONObject;
 begin
   VEvents := LoadEventSides(pRepo, pTable);
+  if FirstValue('--dfm') <> '' then
+    AddWarningsOfForm(VEvents, FirstValue('--dfm'), FirstValue('--project'));
   if not pJson then
   begin
     for VEvent in VEvents do
-      Writeln(EventText(VEvent));
+      Writeln(EventSideLine(VEvent));
     Writeln(EventSideCountsText(CountEventSides(VEvents)));
     Exit;
   end;
@@ -136,7 +219,7 @@ begin
   try
     for VAssignment in pAssignments do
       for VEvent in SetEventSide(pRepo, VAssignment) do
-        VLines := VLines + [EventText(VEvent)];
+        VLines := VLines + [EventSideLine(VEvent)];
     pRepo.Commit;
   except
     pRepo.Rollback;
@@ -165,8 +248,8 @@ begin
   end;
   for VChange in VChanges do
     case VChange.Kind of
-      esAdd: Writeln('+ ', EventText(VChange.Event));
-      esUpdate: Writeln('~ ', EventText(VChange.Event), ', was ', VChange.OldSide);
+      esAdd: Writeln('+ ', EventSideLine(VChange.Event));
+      esUpdate: Writeln('~ ', EventSideLine(VChange.Event), ', was ', VChange.OldSide);
       esRemove: Writeln('- ', VChange.Event.Path, ' (no code any more)');
     end;
   Writeln(Format('%d changes %s; %d set by hand kept', [Length(VChanges), if pApply then 'written' else '(dry run: --apply writes them)',
@@ -178,9 +261,13 @@ function UsageProblem(const pAssignments: TArray<string>): string;
 begin
   Result := '';
   if Ord(CommandLineFlag('--list')) + Ord(CommandLineFlag('--set')) + Ord(CommandLineFlag('--derive')) <> 1 then
-    Result := 'give one of --list, --set TABLE.FIELD.Event=client|server|both|derived, --derive [--apply]'
+    Result := 'give one of --list, --set TABLE.FIELD.Event=client|server|both|derived (TABLE.Event for a dataset), --derive [--apply]'
   else if CommandLineFlag('--set') and (pAssignments = nil) then
-    Result := '--set needs TABLE.FIELD.Event=client|server|both|derived';
+    Result := '--set needs TABLE.FIELD.Event=client|server|both|derived (TABLE.Event for a dataset)'
+  else if (FirstValue('--dfm') <> '') and not CommandLineFlag('--list') then
+    Result := '--dfm goes with --list'
+  else if (FirstValue('--dfm') <> '') and not TFile.Exists(FirstValue('--dfm')) then
+    Result := 'the form does not exist: ' + FirstValue('--dfm');
 end;
 
 function RunRepoEventSideVerb(const pPath: string; pJson: Boolean): Integer;

@@ -65,7 +65,7 @@ uses
   System.Math,
   System.JSON,
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.EventSide,
+  DRagLint.FieldRepo.EventSide, // dl:unit DRagLint.FieldRepo.EventSide accepted -- the sides belong to the event sides
   DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- Schema owns the repository table names; describe reads two of its tables
 
 const
@@ -196,7 +196,7 @@ begin
   end;
 end;
 
-{ One text line per stored event of a field. }
+{ One text line per stored event of a field; pField '' = the events of the dataset. }
 procedure AppendEventLines(pText: TStringBuilder; const pSides: TArray<TFrEventSide>; const pField: string);
 var
   VSide: TFrEventSide;
@@ -204,11 +204,13 @@ begin
   for VSide in pSides do
     if SameText(VSide.Item, pField) and not SameText(VSide.Scope, EVENT_SCOPE_VIEW) then
     begin
-      pText.Append('EVENT ').Append(VSide.Item).Append('.').Append(VSide.Event).Append(' side=')
+      pText.Append('EVENT ').Append(if VSide.IsOfDataset then '' else VSide.Item + '.').Append(VSide.Event).Append(' side=')
         .Append(VSide.Side).Append(' source=').Append(VSide.Source)
         .Append(' reason="').Append(VSide.Reason).Append('"');
       if VSide.Warning <> '' then
         pText.Append(' warning="').Append(VSide.Warning).Append('"');
+      if VSide.Fields <> '' then
+        pText.Append(' fields="').Append(VSide.Fields).Append('"');
       pText.Append(#10);
     end;
 end;
@@ -757,6 +759,7 @@ begin
         VSb.Append(' offer=').Append(VField.Offer).Append(#10);
         AppendEventLines(VSb, VSides, VField.Name);
       end;
+      AppendEventLines(VSb, VSides, '');
       for var LItem in VRemarks do
         VSb.Append('REMARK ').Append(LItem).Append(#10);
     end;

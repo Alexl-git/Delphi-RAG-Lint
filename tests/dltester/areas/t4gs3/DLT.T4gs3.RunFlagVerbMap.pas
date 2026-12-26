@@ -85,7 +85,9 @@ const
     // 2.2 LSPSTATS: lsp-stats parses --dl-version and --examples itself (DRagLint.CLI.LspStats), not into TArgs.
     '--dl-version', '--examples',
     // 2.5 ORMDDL25: repo ddl parses these itself (DRagLint.CLI.RepoRegen.ParseRegenArgs), not into TArgs.
-    '--phase', '--constraints-late', '--none-record'];
+    '--phase', '--constraints-late', '--none-record',
+    // 2.9 FEV29: repo event-side, repo describe and repo sync-events read these from ParamStr, not into TArgs.
+    '--derive', '--event-sides', '--set', '--server-project', '--targets', '--to-server'];
 
 type
   TGap = record

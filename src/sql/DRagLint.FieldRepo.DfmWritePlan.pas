@@ -62,6 +62,21 @@ type
     Classes: TArray<string>;
   end;
 
+  /// <summary>True when an event of a table's field is wanted in the form being planned.</summary>
+  /// <remarks>Arguments: table, field, event (OnCalcFields for a calculation body).</remarks>
+  TDfmwEventWanted = reference to function(const pTable, pField, pEvent: string): Boolean;
+
+  /// <summary>What PlanDfmWriteEvents adds to a plan of PlanDfmWriteWithRules.</summary>
+  TDfmwEventRules = record
+    /// <summary>Which stored events get a handler; nil = every one.</summary>
+    Wanted: TDfmwEventWanted;
+    /// <summary>True: a binary DFM is planned over its text form and written as binary again. False: it is refused.</summary>
+    BinaryForms: Boolean;
+    /// <summary>Dataset component -> owner of the dataset events it can get (DL_DATASET_EVENTS.OWNER_NAME), '' = none. nil = no
+    /// dataset event is planned.</summary>
+    DatasetOwner: TFunc<string, string>;
+  end;
+
   /// <summary>What a change does to the DFM text.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -105,6 +120,10 @@ type
     Siblings: TArray<string>;
     /// <summary>Ids of changes that must be applied with this one.</summary>
     Requires: TArray<Integer>;
+    /// <summary>dwaEvent: the table of the field; for OnCalcFields (Component = the dataset, Dataset = '') the table of the
+    /// calculated fields, whose names are in CalcFields.</summary>
+    TableName: string;
+    CalcFields: TArray<string>;
     /// <summary>dwaEvent: parameter list of the new handler (PropName = the event, Literal = the handler name).</summary>
     MethodParams: string;
     /// <summary>dwaEvent: the lines between begin and end of the new handler (a DLFR region), CRLF.</summary>
@@ -122,6 +141,8 @@ type
     /// <summary>Path of the DFM and its bytes.</summary>
     DfmName: string;
     DfmBytes: TBytes;
+    /// <summary>A binary DFM: the bytes of the file, and DfmBytes is its text form; nil = a text DFM.</summary>
+    BinaryBytes: TBytes;
     /// <summary>Path of the unit beside it ('' = none) and its bytes.</summary>
     PasName: string;
     PasBytes: TBytes;
@@ -161,7 +182,8 @@ type
 /// <param name="pBde"><!-- drag-lint:auto type -->TDfmwBdePolicy = dbpFull</param>
 /// <returns>The plan. Checked: property changes and added fields. Unchecked: removed fields, the grid and layout items bound
 /// to a removed field (the field's removal Requires them), new field-event handlers for code the repository holds (one of an
-/// added field Requires its insert), a new TcxGridDBColumn for a graphical row whose column the form lacks and its
+/// added field Requires its insert), a new OnCalcFields handler for a dataset that has none and whose calculated fields the
+/// repository holds code for, a new TcxGridDBColumn for a graphical row whose column the form lacks and its
 /// OnGetDisplayText / OnCustomDrawCell handlers (each Requires the column; the column goes where DL_GRID_COLUMNS puts it,
 /// else into the only TcxGridDBTableView of the dataset; it carries the editor that row holds), hidden fields, changed kinds
 /// and the first persistent fields of a dataset, and an OnGetDisplayText / OnCustomDrawCell handler that the column of a
@@ -216,6 +238,17 @@ function PlanDfmWrite(pRepo: TFDConnection; const pFiles: TArray<string>; const 
 /// </remarks>
 function PlanDfmWriteWithRules(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
   const pFields: TArray<string>; const pBde: TDfmwBdeRules): TDfmwPlan;
+
+/// <summary>PlanDfmWriteWithRules over whole forms, with a choice of events and binary DFMs (2.9, repo sync-events).</summary>
+/// <param name="pRepo">Open repository, schema 2 or later; read only.</param>
+/// <param name="pFiles">DFM files.</param>
+/// <param name="pBde">The policies and the BDE classes.</param>
+/// <param name="pEvents">Which events get a handler, and whether a binary DFM is taken.</param>
+/// <returns>As PlanDfmWrite.</returns>
+/// <remarks>Passes on what PlanDfmWrite raises, and EDfmWriteError for a binary DFM whose text form does not give the same bytes
+/// again.</remarks>
+function PlanDfmWriteEvents(pRepo: TFDConnection; const pFiles: TArray<string>; const pBde: TDfmwBdeRules;
+  const pEvents: TDfmwEventRules): TDfmwPlan;
 
 /// <summary>The classes whose descendants are BDE datasets.</summary>
 /// <returns>The built-in BDE class names and the two BDE base classes (TBDEDataSet, TDBDataSet).</returns>
@@ -325,6 +358,7 @@ uses
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DatasetHome,
+  DRagLint.FieldRepo.DatasetEvents,
   DRagLint.FieldRepo.Handlers;
 
 const
@@ -346,6 +380,8 @@ const
   EVENT_GET_TEXT = 'OnGetText';
   EVENT_SET_TEXT = 'OnSetText';
   EVENT_GET_DISPLAY_TEXT = 'OnGetDisplayText';
+  EVENT_CALC = 'OnCalcFields';
+  CALC_SIGNATURE = 'DataSet: TDataSet';
   PROP_CAPTION = 'Caption';
   CLASS_GRID_COLUMN = 'TcxGridDBColumn';
   { units a new grid column and its handlers are declared with }
@@ -520,6 +556,7 @@ type
     FRepo: TFDConnection;
     FBde: TDfmwBdePolicy;
     FRules: TDfmwBdeRules;
+    FEvents: TDfmwEventRules;
     FPlan: TDfmwPlan;
     FRows: TDictionary<string, TRepoField>;
     FOrder: TList<TRepoField>;
@@ -596,6 +633,10 @@ type
     procedure PlanEvents(const pComponent, pFieldClass: string; const pHandlers: TArray<TDfmrPair>; const pRow: TRepoField;
       const pRequires: TArray<Integer>);
     procedure TryEvent(const pItem: TDfmwItem);
+    function IsWanted(const pRow: TRepoField; const pEvent: string): Boolean;
+    procedure PlanCalcEvent;
+    function PlanDatasetEvents: Boolean;
+    procedure PlanDatasetEvent(const pRow: TFrDatasetEvent; const pFields: TArray<TFrhField>);
     function HandlerClash(pIndex: Integer): string;
     function BdeBlockReason: string;
     function MissingUnit(const pUnits: TArray<string>): string;
@@ -610,7 +651,7 @@ type
     procedure PlanGridColumn(const pRow: TRepoField; const pPlace: TGridPlace);
     procedure PlanGridColumns;
   public
-    constructor Create(pRepo: TFDConnection; const pBde: TDfmwBdeRules);
+    constructor Create(pRepo: TFDConnection; const pBde: TDfmwBdeRules; const pEvents: TDfmwEventRules);
     destructor Destroy; override;
     function Execute(const pFiles: TArray<string>; const pDataset: string; const pFields: TArray<string>): TDfmwPlan;
   end;
@@ -842,10 +883,11 @@ end;
 
 { TDfmWritePlanner }
 
-constructor TDfmWritePlanner.Create(pRepo: TFDConnection; const pBde: TDfmwBdeRules);
+constructor TDfmWritePlanner.Create(pRepo: TFDConnection; const pBde: TDfmwBdeRules; const pEvents: TDfmwEventRules);
 begin
   inherited Create;
   FRepo := pRepo;
+  FEvents := pEvents;
   FRules := pBde;
   FBde := dbpFull;
   FRows := TDictionary<string, TRepoField>.Create;
@@ -1086,7 +1128,13 @@ begin
     raise EDfmReadError.CreateFmt('the DFM does not exist: %s', [pFile]);
   VFile.DfmBytes := TSourceFile.ReadAllBytes(VFile.DfmName);
   NoteRead(VFile.DfmName, VFile.DfmBytes);
-  FDoc := TDfmDocument.Create(VFile.DfmBytes, ExtractFileName(VFile.DfmName));
+  FDoc := if FEvents.BinaryForms then TDfmDocument.CreateAny(VFile.DfmBytes, ExtractFileName(VFile.DfmName))
+    else TDfmDocument.Create(VFile.DfmBytes, ExtractFileName(VFile.DfmName));
+  if FDoc.IsBinary then
+  begin
+    VFile.BinaryBytes := VFile.DfmBytes;
+    VFile.DfmBytes := FDoc.Output; // no edit yet: the text form
+  end;
   FForm := LoadDfmForm(VFile.DfmName);
   CheckReaders;
   VFile.FormClass := FForm.FormClass;
@@ -2071,6 +2119,111 @@ begin
       Exit('handler ' + FItems[pIndex].Literal + ' is the name of two fields: ' + FItems[VI].FieldName + ' and ' + FItems[pIndex].FieldName);
 end;
 
+function TDfmWritePlanner.IsWanted(const pRow: TRepoField; const pEvent: string): Boolean;
+begin
+  Result := not Assigned(FEvents.Wanted) or FEvents.Wanted(pRow.TableName, pRow.FieldName, pEvent);
+end;
+
+{ One unchecked OnCalcFields handler for a dataset that has none while the repository holds code for its calculated fields.
+  Its body is the region repo gen-handlers keeps up to date. }
+procedure TDfmWritePlanner.PlanCalcEvent;
+var
+  VField: TDfmrField;
+  VRow: TRepoField;
+  VFields: TArray<TFrhField>;
+  VItem: TDfmwItem;
+  VTable, VColumn, VContent, VReason: string;
+  VI, VIndex: Integer;
+begin
+  if (FDataset.OnCalcFields <> '') or (FSource.TableName = '') then
+    Exit;
+  VItem := NewItem(dwaEvent, FDataset.Name, FDataset.DatasetClass);
+  VFields := HandlerFields;
+  for VI := 0 to High(FDataset.Fields) do
+  begin
+    VField := FDataset.Fields[VI];
+    VFields[VI].IsCalc := VField.Kind in [frkCalc, frkInternalCalc];
+    if VFields[VI].IsCalc and FieldSource(FSource, VField, VTable, VColumn) and FRows.TryGetValue(KeyOf(VTable, VColumn), VRow)
+      and (Trim(VRow.Body) <> '') and IsWanted(VRow, EVENT_CALC) then
+    begin
+      VFields[VI].Body := VRow.Body;
+      VItem.CalcFields := VItem.CalcFields + [VRow.FieldName];
+      VItem.TableName := VRow.TableName;
+    end;
+  end;
+  if VItem.CalcFields = nil then
+    Exit;
+  VItem.Dataset := '';
+  VItem.PropName := EVENT_CALC;
+  VItem.Literal := FDataset.Name + Copy(EVENT_CALC, Length(EVENT_PREFIX) + 1, MaxInt);
+  VItem.FieldName := string.Join(', ', VItem.CalcFields);
+  VItem.MethodParams := CALC_SIGNATURE;
+  if CalcRegionContent(VFields, VContent, VReason) then
+    VItem.MethodBody := NewCalcRegion(FDataset.Name, VContent, sLineBreak);
+  VIndex := AddItem(VItem, fcoInsert, '', VItem.Literal);
+  FChanges.List[VIndex].Checked := False;
+  Block(VIndex, BdeBlockReason);
+  if FDoc.Objects[FDoc.FindObject(FDataset.Name, '')].Kind <> OBJECT_KIND then
+    Block(VIndex, 'the dataset is inherited: its ancestor may assign OnCalcFields, and a handler here would replace that one');
+  if VItem.MethodBody = '' then
+    Block(VIndex, VReason);
+end;
+
+{ 2.9: a handler for one event of the dataset itself, unchecked. }
+procedure TDfmWritePlanner.PlanDatasetEvent(const pRow: TFrDatasetEvent; const pFields: TArray<TFrhField>);
+var
+  VItem: TDfmwItem;
+  VReason: string;
+  VIndex: Integer;
+begin
+  VItem := NewItem(dwaEvent, FDataset.Name, FDataset.DatasetClass);
+  VItem.Dataset := '';
+  VItem.TableName := pRow.Owner;
+  VItem.PropName := pRow.Event;
+  VItem.Literal := FDataset.Name + (if StartsText(EVENT_PREFIX, pRow.Event) then Copy(pRow.Event, Length(EVENT_PREFIX) + 1) else pRow.Event);
+  VItem.MethodParams := DatasetEventParams(pRow.Event);
+  if not NewHandlerRegion(pFields, FDataset.Name, pRow.Event, pRow.Code, sLineBreak, VItem.MethodBody, VReason) then
+    VItem.MethodBody := '';
+  VIndex := AddItem(VItem, fcoInsert, '', VItem.Literal);
+  FChanges.List[VIndex].Checked := False;
+  Block(VIndex, BdeBlockReason);
+  if (FUnit <> nil) and not FUnit.UsesAny([UNIT_DB, UNIT_OLD_DB]) then
+    Block(VIndex, 'the interface section of the unit does not use ' + UNIT_DB);
+  if FDoc.Objects[FDoc.FindObject(FDataset.Name, '')].Kind <> OBJECT_KIND then
+    Block(VIndex, Format('the dataset is inherited: its ancestor may assign %s, and a handler here would replace that one', [pRow.Event]));
+  if FChanges.List[VIndex].Blocked = '' then
+    Block(VIndex, HandlerClash(VIndex));
+  if VItem.MethodBody = '' then
+    Block(VIndex, VReason);
+end;
+
+{ The events of the dataset the repository has code for and the form has no handler for. True = the whole OnCalcFields handler
+  is stored: the code of the calculated fields is part of it. }
+function TDfmWritePlanner.PlanDatasetEvents: Boolean;
+var
+  VOwner: string;
+  VRow: TFrDatasetEvent;
+  VEvent: TDfmrPair;
+  VAssigned: TArray<string>;
+  VFields: TArray<TFrhField>;
+begin
+  Result := False;
+  VOwner := if Assigned(FEvents.DatasetOwner) then FEvents.DatasetOwner(FDataset.Name) else '';
+  if VOwner = '' then
+    Exit;
+  VAssigned := nil;
+  for VEvent in FDataset.Events do
+    VAssigned := VAssigned + [VEvent.Name];
+  VFields := if SameText(VOwner, FSource.TableName) then HandlerFields else NamedFieldsOf(FDataset);
+  for VRow in LoadDatasetEvents(FRepo, VOwner) do
+    if not Assigned(FEvents.Wanted) or FEvents.Wanted(VRow.Owner, '', VRow.Event) then
+    begin
+      Result := Result or SameText(VRow.Event, EVENT_CALC);
+      if not MatchText(VRow.Event, VAssigned) then
+        PlanDatasetEvent(VRow, VFields);
+    end;
+end;
+
 { One unchecked change per TField event the repository holds code for and the field has no handler for. }
 procedure TDfmWritePlanner.PlanEvents(const pComponent, pFieldClass: string; const pHandlers: TArray<TDfmrPair>;
   const pRow: TRepoField; const pRequires: TArray<Integer>);
@@ -2084,7 +2237,7 @@ begin
   for VI := 0 to Min(High(FR_EVENT_COLUMNS), High(pRow.Events)) do
   begin
     VEvent := FR_EVENT_COLUMNS[VI].Event;
-    if FR_EVENT_COLUMNS[VI].IsGrid or (Trim(pRow.Events[VI]) = '') then
+    if FR_EVENT_COLUMNS[VI].IsGrid or (Trim(pRow.Events[VI]) = '') or not IsWanted(pRow, VEvent) then
       Continue;
     VAssigned := False;
     for VPair in pHandlers do
@@ -2095,6 +2248,7 @@ begin
     VItem.PropName := VEvent;
     VItem.Literal := HandlerName(FDataset.Name, pRow.FieldName, VEvent);
     VItem.FieldName := pRow.FieldName;
+    VItem.TableName := pRow.TableName;
     VItem.MethodParams := FieldEventSignature(VEvent);
     VItem.Requires := pRequires;
     if not NewHandlerRegion(HandlerFields, pComponent, VEvent, pRow.Events[VI], sLineBreak, VItem.MethodBody, VReason) then
@@ -2232,13 +2386,15 @@ begin
   for VI := 0 to Min(High(FR_EVENT_COLUMNS), High(pRow.Events)) do
   begin
     VEvent := FR_EVENT_COLUMNS[VI].Event;
-    if not FR_EVENT_COLUMNS[VI].IsGrid or (Trim(pRow.Events[VI]) = '') or ((pOnly <> nil) and not MatchText(VEvent, pOnly)) then
+    if not FR_EVENT_COLUMNS[VI].IsGrid or (Trim(pRow.Events[VI]) = '') or ((pOnly <> nil) and not MatchText(VEvent, pOnly))
+      or not IsWanted(pRow, VEvent) then
       Continue;
     VItem := NewItem(dwaEvent, pColumn.Component, CLASS_GRID_COLUMN);
     VItem.Dataset := pColumn.Dataset;
     VItem.PropName := VEvent;
     VItem.Literal := pColumn.Component + Copy(VEvent, Length(EVENT_PREFIX) + 1, MaxInt);
     VItem.FieldName := pRow.FieldName;
+    VItem.TableName := pRow.TableName;
     VItem.MethodParams := GridEventSignature(VEvent);
     if pColumnId > 0 then
       VItem.Requires := [pColumnId];
@@ -2754,6 +2910,8 @@ begin
         PlanEvents(VField.CompName, VField.FieldClass, VField.Events, VRow, nil);
       end;
     end;
+  if not PlanDatasetEvents then
+    PlanCalcEvent;
   PlanGridColumns;
   PlanGridEditors;
   if Length(pFields) = 0 then
@@ -2831,19 +2989,31 @@ begin
   Result := PlanDfmWriteWithRules(pRepo, pFiles, pDataset, pFields, VRules);
 end;
 
-function PlanDfmWriteWithRules(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
-  const pFields: TArray<string>; const pBde: TDfmwBdeRules): TDfmwPlan;
+function PlanForms(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; const pFields: TArray<string>;
+  const pBde: TDfmwBdeRules; const pEvents: TDfmwEventRules): TDfmwPlan;
 var
   VPlanner: TDfmWritePlanner;
 begin
   if RepoSchemaVersion(pRepo) < SCHEMA_WITH_BODIES then
     raise ERepoError.Create('the repository is schema 1: run repo migrate first');
-  VPlanner := TDfmWritePlanner.Create(pRepo, pBde);
+  VPlanner := TDfmWritePlanner.Create(pRepo, pBde, pEvents);
   try
     Result := VPlanner.Execute(pFiles, pDataset, pFields);
   finally
     VPlanner.Free;
   end;
+end;
+
+function PlanDfmWriteWithRules(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
+  const pFields: TArray<string>; const pBde: TDfmwBdeRules): TDfmwPlan;
+begin
+  Result := PlanForms(pRepo, pFiles, pDataset, pFields, pBde, Default(TDfmwEventRules));
+end;
+
+function PlanDfmWriteEvents(pRepo: TFDConnection; const pFiles: TArray<string>; const pBde: TDfmwBdeRules;
+  const pEvents: TDfmwEventRules): TDfmwPlan;
+begin
+  Result := PlanForms(pRepo, pFiles, '', nil, pBde, pEvents);
 end;
 
 { ---- render ---- }
@@ -2974,7 +3144,10 @@ var
 begin
   VUnitChanges := RenderBytes(pFile, pItems, VDfm, VPas);
   CheckDfm(VDfm, pFile, pItems);
-  AddOutput(pOutputs, pFile.DfmName, pFile.DfmBytes, VDfm);
+  if pFile.BinaryBytes = nil then
+    AddOutput(pOutputs, pFile.DfmName, pFile.DfmBytes, VDfm)
+  else
+    AddOutput(pOutputs, pFile.DfmName, pFile.BinaryBytes, DfmBinaryFileOf(pFile.BinaryBytes, VDfm, ExtractFileName(pFile.DfmName)));
   if not VUnitChanges then
     Exit;
   CheckUnit(VPas, pFile, pItems);

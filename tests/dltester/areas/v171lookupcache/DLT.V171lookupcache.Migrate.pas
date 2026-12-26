@@ -1,6 +1,6 @@
 unit DLT.V171lookupcache.Migrate;
 
-/// <summary>1.71 lane LOOKUPCACHE: repository schema 11 -> 13 widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters and adds
+/// <summary>1.71 lane LOOKUPCACHE: repository schema 11 -> 14 widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters and adds
 /// DL_DATASET_ORIGINS.</summary>
 /// <remarks>Spec: docs\wiki\repo-lookup-caches.md. The old file is made with the schema 11 table set. Category
 /// v171lookupcache.</remarks>
@@ -33,7 +33,7 @@ type
     [Test] procedure M3_Apply;
     /// <summary>M4: a migrated file and a new one have the same declared columns in DL_FIELDS_INFO.</summary>
     [Test] procedure M4_SameAsNew;
-    /// <summary>M5: the text backup of a schema 13 file with an origin row restores it.</summary>
+    /// <summary>M5: the text backup of a schema 14 file with an origin row restores it.</summary>
     [Test] procedure M5_BackupKeepsOrigins;
     /// <summary>M6: a schema 1 file migrates in one step too.</summary>
     [Test] procedure M6_FromSchema1;
@@ -123,7 +123,7 @@ begin
   VBefore := TFile.ReadAllBytes(FRepo);
   VR := TDLEngine.Run(['repo', 'migrate', '--repo', FRepo], FDir);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
-  Assert.Contains(VR.Both, 'v11 -> v13: ');
+  Assert.Contains(VR.Both, 'v11 -> v14: ');
   Assert.Contains(VR.Both, 'widen DL_FIELDS_INFO.DESTTABLE 35 to 68');
   Assert.Contains(VR.Both, 'create DL_DATASET_ORIGINS');
   Assert.AreEqual(TEncoding.ANSI.GetString(VBefore), TEncoding.ANSI.GetString(TFile.ReadAllBytes(FRepo)), 'a dry run writes nothing');
@@ -137,8 +137,8 @@ begin
   VR := TDLEngine.Run(['repo', 'migrate', '--repo', FRepo, '--apply'], FDir);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.AreEqual<Integer>(1, Length(TDirectory.GetFiles(FDir, '*.before-migrate-*.txt')), 'the backup');
-  Assert.AreEqual('13', Scalar('PRAGMA user_version'));
-  Assert.AreEqual('13', Scalar('SELECT "META_VALUE" FROM "DL_META" WHERE "META_KEY" = ''schema_version'''));
+  Assert.AreEqual('14', Scalar('PRAGMA user_version'));
+  Assert.AreEqual('14', Scalar('SELECT "META_VALUE" FROM "DL_META" WHERE "META_KEY" = ''schema_version'''));
   Assert.AreEqual('2', Scalar('SELECT COUNT(*) FROM "DL_FIELDS_INFO"'));
   Assert.AreEqual('CUSTOMERS|NAME|kept  |3', Scalar('SELECT "DESTTABLE" || ''|'' || "DESTVALUE" || ''|'' || "NOTES" || ''|'' || ' +
     '"FIELD_KIND" FROM "DL_FIELDS_INFO" WHERE "FIELD_NAME" = ''CUSTNAME'''));
@@ -197,7 +197,7 @@ begin
   VR := TDLEngine.Run(['repo', 'migrate', '--repo', FRepo, '--apply'], FDir);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.AreEqual('2', Scalar('SELECT "FIELD_KIND" FROM "DL_FIELDS_INFO"'));
-  Assert.AreEqual('13', Scalar('PRAGMA user_version'));
+  Assert.AreEqual('14', Scalar('PRAGMA user_version'));
 end;
 
 procedure TDLV171LookupCacheMigrateTest.M7_KeepsIndexAndTrigger;

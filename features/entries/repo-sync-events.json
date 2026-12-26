@@ -1,0 +1,100 @@
+{
+  "id": "repo-sync-events",
+  "title": "Field repository: the events of one form in every form and server module",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "repo sync-events: takes the field event code of one form into the field repository and writes it to other forms and server data modules, as one plan",
+  "intro": "Read this when the same field needs the same OnValidate, OnGetText or OnCalcFields on several forms, or on a form and in the server. repo sync-events reads the event code of one form, keeps it in the field repository, and adds it to every form and data module you name: a client form gets the client events, a server module the server events. It shows the plan first and never changes a handler you wrote yourself.",
+  "help": {
+    "what": "`drag-lint repo sync-events --from <form.dfm> --to <a.dfm;b.dfm> --to-server <dm.dfm> --repo <file>` prints one plan: the event code that goes from the source form into the repository, and per target the new handlers, a missing OnCalcFields, and the generated regions whose code changed. The side of an event (`repo event-side`) decides whether a client form or a server module gets it. `--apply` writes the plan, `--select` parts of it, with backups. Events of the dataset itself (BeforePost, OnNewRecord, ...) are offered too, but never checked: choose them with `--select`. A handler written by hand is named and stays. With `--server-project` it also lists server code that sets a field past a client-only check.",
+    "when": "Use it after you wrote or changed field events on one form and the other forms and the server have to follow.",
+    "example": "```\text\ndrag-lint repo sync-events --from OrderForm.dfm --to OrderList.dfm --to-server ServerDm.dfm --repo orders.dlrepo\n[8] insert ServerDm.dfm Query1QTY OnValidate:  -> Query1QTYValidate\n  DEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides)\n  needs change 1\n```\n\nshows that the server module gets the check of QTY; repeat with `--apply` to write it.",
+    "flags": "`--from <form.dfm>` is the source; `--to <form.dfm>[;...]` client targets, `--to-server <dm.dfm>[;...]` server targets, `--targets <file>` a list of both. `--server-project <X.dproj>` marks its units as server and checks its code. `--repo <file>` or `--project <project file>` names the repository. `--apply`, `--select <id file>` or `--dry-run`; `--json`."
+  },
+  "wikiPage": "repo-sync-events",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "sync-events",
+      "example": "drag-lint repo sync-events --from OrderForm.dfm --to OrderList.dfm --to-server ServerDm.dfm --repo App.dlrepo",
+      "usage": "drag-lint repo sync-events --from <form.dfm> [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "flags": [
+        {
+          "name": "--from",
+          "arg": "<form.dfm>",
+          "summary": "the form whose field events are taken; it is only read."
+        },
+        {
+          "name": "--to",
+          "arg": "<form.dfm>[;...]",
+          "summary": "client forms that get the events of side client and both; one that belongs to --server-project counts as server."
+        },
+        {
+          "name": "--to-server",
+          "arg": "<dm.dfm>[;...]",
+          "summary": "data modules or forms of the server; they get the events of side server and both."
+        },
+        {
+          "name": "--targets",
+          "arg": "<file>",
+          "summary": "a list of targets: lines `client <file>`, `server <file>`, `server-project <file>`; # is a comment."
+        },
+        {
+          "name": "--server-project",
+          "arg": "<X.dproj>",
+          "summary": "the server project: its units count as server, and its index is searched for assignments that skip a client-only event."
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "summary": "the repository file; give this or --project."
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "summary": "the project of the source form: finds the repository without --repo, the BDE policy, and dialogs in routines of other units."
+        },
+        {
+          "name": "--apply",
+          "summary": "write every checked change; without it the command is a dry run."
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>",
+          "summary": "write the changes of this file only: the # plan line of the dry run and one id per line."
+        },
+        {
+          "name": "--dry-run",
+          "summary": "print the plan and write nothing, whatever else is given."
+        },
+        {
+          "name": "--json",
+          "summary": "one JSON document: targets, events, changeSet, rows, plan, warnings, serverWrites, applied, log, errors."
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo sync-events    --from <form.dfm> [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)"]
+    }
+  ],
+  "audience": "both",
+  "related": ["repo-event-side", "repo-write-dfm"],
+  "questions": [
+    {
+      "ask": "How do I get the field events of one form into my other forms and the server?",
+      "command": "drag-lint repo sync-events --from <form.dfm> --to <a.dfm;b.dfm> --to-server <dm.dfm> --repo <file>"
+    },
+    {
+      "ask": "Which server code sets a field without its client-side check?",
+      "command": "drag-lint repo sync-events --from <form.dfm> --to-server <dm.dfm> --server-project <Server.dproj> --repo <file>"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "d5f5d913f14ba4fcc5d07315a5e87fed3b7e69a06cf5d643e68bdbb5f8318ec4"
+  }
+}

@@ -276,7 +276,8 @@ begin
     var C: TLinRes:= Run(Fx, ['repo', 'check', '--repo', X]);
     FRec.Add('B4', (C.Code = 0) and C.Out.Contains('check: clean'), C.Out);
     var A3: TLinRes:= ReadDfm(Fx, X, Dfm, WithDb);
-    FRec.Add('B5', (A3.Code = 0) and Has(A3.Out, '(?m)^direction dfm-to-repo, 0 changes, 0 blocked, 0 unchecked'), A3.Out);
+    FRec.Add('B5', (A3.Code = 0) and Has(A3.Out, '(?m)^direction dfm-to-repo, 1 changes, 1 blocked, 0 unchecked')
+      and Has(A3.Out, '(?m)^\[1\] insert DL_DATASET_EVENTS ORDERS\|AfterOpen: '), A3.Out);  // 2.9: a handler over fields without a column stays blocked
     FRec.Add('B6', Src0 = TreeHash(Fx.P('fx')), 'a source file of the fixture changed');
 
     // W: write-dfm

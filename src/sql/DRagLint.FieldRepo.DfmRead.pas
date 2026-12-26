@@ -101,6 +101,9 @@ type
     Sql: string;
     /// <summary>OnCalcFields handler name; '' = none.</summary>
     OnCalcFields: string;
+    /// <summary>The events of FR_DATASET_EVENTS this DFM assigns to the dataset (OnCalcFields too), event name -> handler
+    /// name; never those of an ancestor.</summary>
+    Events: TArray<TDfmrPair>;
     /// <summary>kbmMemTable AttachedTo as written (the dataset whose data it shares); '' = none (design
     /// 2026-11-26-cross-table-fields 3.1).</summary>
     AttachedTo: string;
@@ -630,6 +633,20 @@ begin
   end;
 end;
 
+function ReadDatasetEvents(const pRows: TDfmRows; pObject: Integer): TArray<TDfmrPair>;
+var
+  VEvent: TFrDatasetEventType;
+  VHandler: string;
+begin
+  Result := nil;
+  for VEvent in FR_DATASET_EVENTS do
+  begin
+    VHandler := pRows.Prop(pObject, VEvent.Event);
+    if VHandler <> '' then
+      AddPair(Result, VEvent.Event, VHandler);
+  end;
+end;
+
 { pLine without its first pIndent characters, as far as they are blanks. }
 function Dedent(const pLine: string; pIndent: Integer): string;
 var
@@ -772,6 +789,7 @@ begin
   Result.TableName := pRows.Prop(pObject, 'TableName');
   Result.Sql := pRows.Prop(pObject, 'SQL.Strings');
   Result.OnCalcFields := pRows.Prop(pObject, 'OnCalcFields');
+  Result.Events := ReadDatasetEvents(pRows, pObject);
   Result.AttachedTo := pRows.Prop(pObject, 'AttachedTo');
   Result.FieldDefs := StatedLines(pRows, pObject,
     function(const pName: string): Boolean
