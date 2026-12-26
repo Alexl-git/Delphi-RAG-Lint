@@ -1290,7 +1290,7 @@ begin
     ACandidates:= string.Join(', ', Copy(Names, 0, SHOWN)) + (if Length(Names) > SHOWN then Format(' and %d more', [Length(Names) - SHOWN]) else '');
 end;
 
-function DoButterfly(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@28d8 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 6 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+function DoButterfly(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@d9ba -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 7, the reason stands; REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 6 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Dbs      : TArray<string>;
   Db       : string        ;

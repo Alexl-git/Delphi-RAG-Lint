@@ -1233,7 +1233,7 @@ end;
   before `try` must end a statement (`;`) or open a block (`begin`), so a `try` that is the body of
   `if .. then` / `else` / `do` is left alone; the last body line must end in `;`; a comment on one of the three
   lines keeps them. }
-function FixEmptyFinally(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9f67 -- REVIEWED 2026-12-23 SELFLZ25: a fixer declines (Exit) on every source shape it was not written for; guard clauses by design
+function FixEmptyFinally(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@1fb1 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 9, the reason stands; REVIEWED 2026-12-23 SELFLZ25: a fixer declines (Exit) on every source shape it was not written for; guard clauses by design
 var
   Line  : string;
   Ind   : Integer;

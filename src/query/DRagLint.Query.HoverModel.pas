@@ -448,7 +448,7 @@ begin
   if AAsm.CalledFromLine <> '' then AAsm.CalledFromLine:= '[' + Tag + '] ' + AAsm.CalledFromLine;
 end;
 
-function AssembleHover(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cyclomatic-complexity@ace5 -- measured 32 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; REVIEWED 2026-12-15 v169 INT-ROLL7: project notes (COND-DOC) and the implementation-include path were added; still one assembly pass
+function AssembleHover(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cyclomatic-complexity@1656 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 35, the reason stands; measured 32 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; REVIEWED 2026-12-15 v169 INT-ROLL7: project notes (COND-DOC) and the implementation-include path were added; still one assembly pass
   AWithFacts: Boolean; const AExtraStores: TArray<ISymbolStore>;
   ASkip: THoverSkips; const ANoteStores: TArray<ISymbolStore>): THoverAssembly;
 var
