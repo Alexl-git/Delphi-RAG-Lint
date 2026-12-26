@@ -1190,6 +1190,8 @@ uses
   DLT.Area.V280prec28b in 'areas\v280prec28b\DLT.Area.V280prec28b.pas',
   DLT.V280prec28b.Defaults in 'areas\v280prec28b\DLT.V280prec28b.Defaults.pas',
   DLT.V280prec28b.Rules in 'areas\v280prec28b\DLT.V280prec28b.Rules.pas',
+  DLT.Area.V290flowprec29 in 'areas\v290flowprec29\DLT.Area.V290flowprec29.pas',
+  DLT.V290flowprec29.Arms in 'areas\v290flowprec29\DLT.V290flowprec29.Arms.pas',
   DLT.Area.V270fpharv27a in 'areas\v270fpharv27a\DLT.Area.V270fpharv27a.pas',
   DLT.V270fpharv27a.Rules in 'areas\v270fpharv27a\DLT.V270fpharv27a.Rules.pas',
   DLT.Area.V280prec28a in 'areas\v280prec28a\DLT.Area.V280prec28a.pas',

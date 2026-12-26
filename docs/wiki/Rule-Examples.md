@@ -362,11 +362,13 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 788. A 
 * [`local-only-out-arg`](Rule-Examples-data-flow#local-only-out-arg) - Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver's static type (ref\_types) on a method
 * [`loop-var-after-loop`](Rule-Examples-data-flow#loop-var-after-loop) - Loop variable used after the loop
 * [`managed-result-read-first`](Rule-Examples-data-flow#managed-result-read-first) - Result of a string, dynamic array, interface or Variant function read before it is set
+* [`maybe-object-leak`](Rule-Examples-data-flow#maybe-object-leak) - Created object may leak: some path does not free it or hand it over
+* [`maybe-used-before-assignment`](Rule-Examples-data-flow#maybe-used-before-assignment) - Variable may be used before assignment: some path to the use assigns it and another does not
 * [`not-assigned-interface`](Rule-Examples-data-flow#not-assigned-interface) - Interface variable dereferenced before assignment (nil interface call)
-* [`object-leak`](Rule-Examples-data-flow#object-leak) - Created object may leak (not freed on every path)
+* [`object-leak`](Rule-Examples-data-flow#object-leak) - Created object is lost: no path frees it, stores it or hands it over
 * [`out-param-not-set`](Rule-Examples-data-flow#out-param-not-set) - out parameter not assigned on every path
 * [`overwrite-before-read`](Rule-Examples-data-flow#overwrite-before-read) - Value overwritten before it is read
-* [`used-before-assignment`](Rule-Examples-data-flow#used-before-assignment) - Variable used before assignment; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
+* [`used-before-assignment`](Rule-Examples-data-flow#used-before-assignment) - Variable used before assignment: no path to the use assigns it; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
 * [`write-only-local`](Rule-Examples-data-flow#write-only-local) - Local assigned but never read
 
 ## dead code

@@ -87,6 +87,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New rule `io-in-frequent-ui-event` (OFF): a paint, typing or timer event uses a file, a database or the network.
 - New rule `comment-names-missing-member` (OFF): a comment names `Class.Member` and the class has no such member.
 - The fix of `begin-end-pair-not-in-finally` says of a transaction why it leaves it alone: Commit does not belong into a finally.
+- `used-before-assignment` is ON again. It reports only what is proved: nothing before the read can have set the variable. The first pass of a loop counts (`Sum := Sum + X` without a start value), an untyped `const` argument is a read, and `Write`, `Str`, `Val`, `Inc` and the other compiler routines are known by the position of the argument.
+- `object-leak` is ON again. It reports an object that is never freed, stored, returned or handed over, and an object that an `Exit` or a `raise` loses. The source of the class is read for it: a class that frees itself or hands itself to an owner is no leak.
+- New OFF rules `maybe-used-before-assignment` and `maybe-object-leak` report what is possible but not proved. A `dl:ok` marker or a configuration entry for one of the two older ids does not cover the new `maybe-` ids.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

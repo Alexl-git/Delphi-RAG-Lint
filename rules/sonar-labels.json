@@ -420,6 +420,8 @@
   "manual-rounding": {"type": "reliability"},
   "math-argument-out-of-domain": {"type": "reliability"},
   "math-single-overload": {"type": "reliability"},
+  "maybe-object-leak": {"type": "reliability"},
+  "maybe-used-before-assignment": {"type": "reliability"},
   "member-could-be-private": {"type": "reliability"},
   "member-hides-ancestor-member": {"type": "reliability"},
   "memory-op-count-exceeds-buffer": {"type": "reliability"},

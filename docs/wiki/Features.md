@@ -312,6 +312,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Per-rule time budget in the rule frame (rule-skipped-budget)](rule-time-budget) | `lint`; `lint-all`; `index` |  |
 | [Plain-text secrets by key name in config files and source reads](v210-secret-files) | `lint`; `lint-all` |  |
 | [Portable finding fingerprints](finding-fingerprints) | `lint-all` |  |
+| [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](proved-flow-findings) | `lint-all` |  |
 | [Read but never assigned (lint rule)](read-never-assigned) | `lint-all` |  |
 | [Rename across every project that compiles a shared unit](Multi-Project-Rename) | `lint`; Structure form: Fix it; Structure form: Fix all in unit |  |
 | [Rescan this unit](Rescan-this-unit) | Structure form: Rescan this unit; `index` |  |

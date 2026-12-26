@@ -207,8 +207,8 @@ end;
 
 procedure BvCases(G: TGetter; K: TKid; U: TNotIndexed; B: Boolean);
 var
-  tbvDefinite, tbvConst, tbvKid, tbvMay, tbvOuter: Integer;
-  cbvAssigned, cbvVar, cbvOut, cbvUnknown, cbvGuard, cbvP, cbvNp, cbvUntyped, cbvDiffer, cbvBoth: Integer;
+  tbvDefinite, tbvConst, tbvKid, tbvMay, tbvOuter, tbvUntyped: Integer;
+  cbvAssigned, cbvVar, cbvOut, cbvUnknown, cbvGuard, cbvP, cbvNp, cbvDiffer, cbvBoth: Integer;
   cbvStr: string;
   cbvBuf: TBuf;
   cbvPtr: PInt;
@@ -235,7 +235,7 @@ begin
   G.TakeBuf(cbvBuf);
   G.TakeP(cbvP);
   G.TakePtr(cbvPtr);
-  G.TakeUntyped(cbvUntyped);
+  G.TakeUntyped(tbvUntyped);
   G.Differ(cbvDiffer);
   G.Two(cbvBoth, cbvBoth);
   Use(cbvBare);
@@ -348,7 +348,7 @@ begin
     for var N: string in ['tdsMethod', 'tdsBare', 'tdsInline'] do
       FRec.Add('T ' + DS + ' ' + N, Has(On, DS, N));
     for var N: string in ['tbvDefinite', 'tbvConst', 'tbvKid', 'tbvMay', 'tbvOuter'] do
-      FRec.Add('T ' + BV + ' ' + N, Has(On, BV, N));
+      FRec.Add('T ' + BV + ' ' + N, Has(On, BV, N) and ((N <> 'tbvConst') or Has(On, BV, 'tbvUntyped'))); { 2.9: an untyped const parameter is a read as well }
 
     // Each trigger once, at the place the rule promises.
     FRec.Add('T tloAgain is one finding, at the declaration', CountOf(On, LO, 'tloAgain') = 1);

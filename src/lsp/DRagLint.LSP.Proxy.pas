@@ -1117,7 +1117,7 @@ begin
   if AOptions.MergeDiagnostics or AOptions.MergeCompletion or
      AOptions.MergeHover or AOptions.MergeDefinition or AOptions.MergeNavigation then
   begin
-    MergeEngine:= TProxyMergeEngine.Create(AOptions);  // dl:ok object-leak@d16a -- deliberate: unjoined daemon pumps may still be inside the engine at return; lives until process exit
+    MergeEngine:= TProxyMergeEngine.Create(AOptions);  // dl:ok maybe-object-leak@d16a -- deliberate: unjoined daemon pumps may still be inside the engine at return; lives until process exit
     GInterceptor:=
       function(ADir: TMergeDirection; const AFrame: TBytes; ALen: Integer;
         out AReplacement: TBytes): Boolean

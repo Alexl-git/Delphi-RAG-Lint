@@ -67,6 +67,7 @@ end;
 
 procedure TStrings.LoadFromFile(const AFileName: string; AEncoding: TEncoding);
 begin
+  FCount := 0;
 end;
 
 constructor TComponent.Create(AOwner: TComponent);

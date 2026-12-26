@@ -16,7 +16,8 @@ drag-lint lint-all --db <project.sqlite> --rule used-before-assignment
 |---|---|---|
 | `local-only-out-arg` | OFF, info | A local passed as an `out` argument that nothing in the routine reads |
 | `dead-store-before-out-arg` | OFF, warning | `X := 1; G.GetOut(X); Use(X);`: the store is overwritten before any read |
-| `used-before-assignment` (method by-value arm) | OFF since 2.8, error or warning | `G.Take(X);` with X not assigned. Error when no path assigned it, warning when some path did. Message: `Local "X" is passed by value to a method before it is assigned.` |
+| `used-before-assignment` (method by-value arm) | ON, error | `G.Take(X);` and nothing before it can have set X. Message: `Local "X" is passed by value to a method before it is assigned.` |
+| `maybe-used-before-assignment` (the same arm) | OFF, warning | the same when some path assigned X or when it is not proved. Which of the two rules reports: [Proved and uncertain data-flow findings](proved-flow-findings) |
 
 **1.52:** the 1.46 id `by-value-arg-before-assignment` is folded into
 `used-before-assignment` and removed from the catalogue. Its findings now report under
@@ -53,7 +54,7 @@ so the read below an inner `if` is reported.
 
 ## What fills a record or an array (2.8)
 
-A record and a static array are filled in many ways that are no assignment. `used-before-assignment` counts these as a filling
+A record and a static array are filled in many ways that are no assignment. `used-before-assignment` and `maybe-used-before-assignment` count these as a filling
 of the local, for the statement and for all that follows it in the same statement list:
 
 * a part of it in a `var` or `out` argument, or in an argument whose mode the index cannot tell: `Load(4, Head.Sign)`,
@@ -64,6 +65,7 @@ of the local, for the statement and for all that follows it in the same statemen
 * a record without fields has nothing to read, and `X: T absolute Self` is no storage of the routine at all.
 
 The price: a wrong value that goes to a routine the index does not know stays unreported.
+
 ## Limits
 
 An `out` is taken at its word: a callee that reads what it was handed is not seen. A by-value call still

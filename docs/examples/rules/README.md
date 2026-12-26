@@ -364,11 +364,13 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`local-only-out-arg`](local-only-out-arg.md) - Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver's static type (ref\_types) on a method
 * [`loop-var-after-loop`](loop-var-after-loop.md) - Loop variable used after the loop
 * [`managed-result-read-first`](managed-result-read-first.md) - Result of a string, dynamic array, interface or Variant function read before it is set
+* [`maybe-object-leak`](maybe-object-leak.md) - Created object may leak: some path does not free it or hand it over
+* [`maybe-used-before-assignment`](maybe-used-before-assignment.md) - Variable may be used before assignment: some path to the use assigns it and another does not
 * [`not-assigned-interface`](not-assigned-interface.md) - Interface variable dereferenced before assignment (nil interface call)
-* [`object-leak`](object-leak.md) - Created object may leak (not freed on every path)
+* [`object-leak`](object-leak.md) - Created object is lost: no path frees it, stores it or hands it over
 * [`out-param-not-set`](out-param-not-set.md) - out parameter not assigned on every path
 * [`overwrite-before-read`](overwrite-before-read.md) - Value overwritten before it is read
-* [`used-before-assignment`](used-before-assignment.md) - Variable used before assignment; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
+* [`used-before-assignment`](used-before-assignment.md) - Variable used before assignment: no path to the use assigns it; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
 * [`write-only-local`](write-only-local.md) - Local assigned but never read
 
 ## dead code

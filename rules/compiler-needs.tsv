@@ -428,6 +428,8 @@ manual-min-max	0	any
 manual-rounding	14	text	use Round, or SimpleRoundTo / RoundTo when half-up is intended	use Round, or Trunc(X + 0.5) for a positive and Trunc(X - 0.5) for a negative X when half-up is intended
 math-argument-out-of-domain	0	any
 math-single-overload	0	any
+maybe-object-leak	0	any
+maybe-used-before-assignment	0	any
 member-could-be-private	0	any
 member-hides-ancestor-member	0	any
 memory-op-count-exceeds-buffer	0	any

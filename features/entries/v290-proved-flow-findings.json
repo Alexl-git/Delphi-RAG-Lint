@@ -1,0 +1,46 @@
+{
+  "id": "v290-proved-flow-findings",
+  "title": "Proved and uncertain data-flow findings (used-before-assignment, object-leak)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "used-before-assignment and object-leak report what is proved and are on; the uncertain rest has the OFF rules maybe-used-before-assignment and maybe-object-leak",
+  "intro": "Read this to see what counts as a proof that a variable is read before it has a value or that an object is never freed, and which rule to enable to see the uncertain cases as well.",
+  "help": {
+    "what": "`drag-lint lint-all` reports a variable that is read before anything can have set it (used-before-assignment) and an object that is made and lost (object-leak) when the source proves it. Both rules are on. What is only possible goes to maybe-used-before-assignment and maybe-object-leak, which are off.",
+    "when": "Use the two default rules as they are: a finding is a bug to fix. Enable the two maybe- rules when you hunt a crash or a growing process and are ready to read findings that turn out to be fine.",
+    "example": "```text\ndrag-lint lint tests\\lint\\maybe-used-before-assignment.pas --rule used-before-assignment,maybe-used-before-assignment\n<fixture>.pas:8:3  [warning] maybe-used-before-assignment: Local \"value\" may be used before it is assigned.\n<fixture>.pas:19:3  [error] used-before-assignment: Local \"value\" is used before it is assigned.\n```\n\nRun on a rule fixture of the repo; the paths are cut. object-leak needs --db: the proof reads the source of the class.",
+    "flags": "--enable `<id>`[,`<id>`...] adds an OFF rule to the default set; --rule `<id>`[,`<id>`...] runs only the named rules; --db names the project index, which object-leak needs; --json gives machine-readable findings."
+  },
+  "wikiPage": "proved-flow-findings",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db app.sqlite --enable maybe-used-before-assignment,maybe-object-leak"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which object is created and never freed?",
+      "command": "drag-lint lint-all --db <db> --rule object-leak"
+    },
+    {
+      "ask": "Which variable may be read before it has a value?",
+      "command": "drag-lint lint-all --db <db> --rule used-before-assignment,maybe-used-before-assignment"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-25",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "7cdee79d0b8612ed4dfb4eb80ce816d937640df5bafb053749d0f7caa52873f3"
+  }
+}

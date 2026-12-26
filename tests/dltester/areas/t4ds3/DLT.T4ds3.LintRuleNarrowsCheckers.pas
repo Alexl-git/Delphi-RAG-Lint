@@ -36,6 +36,7 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4ds3.Common;
 
@@ -149,7 +150,10 @@ begin
     Result:= InCatalog(IdsIn(Span, '''' + ID_RX + ''''), pCatalog);
   end
   else if pGate = 'LINT_GATE_FLOW' then
-    Result:= IdsIn(Src('src\diagnostics\DRagLint.Diagnostics.FlowChecks.pas'), '\bEmit\(''([a-z0-9-]+)''')
+  begin
+    var Flow: string:= Src('src\diagnostics\DRagLint.Diagnostics.FlowChecks.pas');
+    Result:= Union(IdsIn(Flow, '\bEmit\(''([a-z0-9-]+)'''), IdsIn(Flow, '(?m)^\s*RULE_(?:MAYBE_)?(?:UBA|LEAK)\s*=\s*''([a-z0-9-]+)'''));   { the two rules split in 2.9 are emitted by constant }
+  end
   else if pGate = 'LINT_GATE_PROJECT_RULES' then
   begin
     var Prj: string:= Src('src\lint\DRagLint.Lint.ProjectRules.pas');
@@ -212,7 +216,10 @@ begin
     FRec.Add('T1 and still reports unused-local', T1.Contains('unused-local'));
     for var C: TNarrowCase in CASES do
     begin
+      var WasPlain: Boolean:= TDLProcess.PlainDefaults;
+      TDLProcess.PlainDefaults:= True;   { one id after --rule, not the pair the harness makes of a rule split in 2.9: only one id is narrowed }
       var O: string:= LintRun('DRAGLINT_DEBUG', ['--rule', C.Rule]);
+      TDLProcess.PlainDefaults:= WasPlain;
       FRec.Add(Format('T2 --rule %s enters %s', [C.Rule, C.Runs]), Ran(O, C.Runs));
       var Others: string:= '';
       for var H: string in HEAVY do

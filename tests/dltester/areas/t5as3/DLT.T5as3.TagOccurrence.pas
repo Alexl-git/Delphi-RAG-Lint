@@ -194,7 +194,7 @@ begin
       Json:= Json + [R.StdOut];
       FRec.Add(IdCycle(N, '--json payload is non-empty and carries an edits count'), TD1.M(R.StdOut, '"edits"\s*:\s*\d+'), R.StdOut);
       Md5s:= Md5s + [TD1.Md5(Target).Substring(0, HASH_PREFIX_LEN)];
-      var Snap: TDictionary<string, string>:= TDictionary<string, string>.Create;  // dl:ok object-leak@5e72 -- REVIEWED 2026-12-07 DTEST5A: freed in the finally of the same routine
+      var Snap: TDictionary<string, string>:= TDictionary<string, string>.Create;  // dl:ok maybe-object-leak@5e72 -- REVIEWED 2026-12-07 DTEST5A: freed in the finally of the same routine
       Snaps:= Snaps + [Snap];
       var Ls: TArray<string>:= LinesNoPara(Target);
       for var K: string in SHAPE_NAMES do

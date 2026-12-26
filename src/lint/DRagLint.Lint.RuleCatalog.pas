@@ -149,7 +149,9 @@ const
     'const-casing', 'local-var-casing', 'global-only-uses-edge', 'duplicate-global-decl', 'lossy-cast', 'fixed-array-counter-unchecked',
     'out-param-not-set', 'virtual-never-overridden', 'method-pascalcase',
     'param-name-prefix', 'property-getter-with-effect', 'parameter-type-too-wide', 'taint-path-traversal',
-    'used-before-assignment', 'object-leak', 'taint-command-injection'];
+    'taint-command-injection',
+    { FLOWPREC29 (2.9): the part of used-before-assignment and object-leak that depends on a condition the analysis does not follow }
+    'maybe-used-before-assignment', 'maybe-object-leak'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -652,10 +654,10 @@ const
     (Id: 'classname-string-compare';
      Why: 'OFF since 2.8: 52 findings in 26 code bases, 8 of 20 read in the source are right and useful; ' +
        'a plug-in or a converter must not link the class it asks for'),
-    (Id: 'used-before-assignment';
-     Why: 'OFF since 2.8: 45 read after the repairs of 2.8, 16 right: most others test one condition twice (if A then set; .. if A then read), which the analysis does not link; still worth a run by hand'),
-    (Id: 'object-leak';
-     Why: 'OFF since 2.8: 20 read after the repairs of 2.8, 10 right: the others are handed to an owner on a way the analysis does not see'),
+    (Id: 'maybe-used-before-assignment';
+     Why: 'OFF since 2.9: what is proved stays in used-before-assignment. Of this part about 7 of 20 are right: most others test one condition twice (if A then set; .. if A then read); worth a run by hand'),
+    (Id: 'maybe-object-leak';
+     Why: 'OFF since 2.9: what is proved stays in object-leak. 20 read before the two were split, 10 right: the others are handed to an owner on a way the analysis does not see'),
     (Id: 'outputdebugstring';
      Why: 'OFF since 2.8: 20 read, 14 right: the others are the last resort of an error handler or a trace on purpose'),
     (Id: 'taint-command-injection';
@@ -996,7 +998,8 @@ begin
     B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map');
 
     { --- data-flow --- }
-    B('used-before-assignment','data-flow', 'error',   'Variable used before assignment; with an index (ref_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)', False, [MkParam('case-else-assumed-exhaustive','int','0')]);
+    B('used-before-assignment','data-flow', 'error',   'Variable used before assignment: no path to the use assigns it; with an index (ref_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)', True, [MkParam('case-else-assumed-exhaustive','int','0')]);
+    B('maybe-used-before-assignment','data-flow', 'warning', 'Variable may be used before assignment: some path to the use assigns it and another does not', False);
     B('function-result-not-set','data-flow','warning', 'Function Result not assigned on every path');
     B('out-param-not-set',     'data-flow', 'warning', 'out parameter not assigned on every path', False);
     B('overwrite-before-read', 'data-flow', 'warning', 'Value overwritten before it is read');
@@ -1004,7 +1007,8 @@ begin
     B('local-only-out-arg', 'data-flow', 'info', 'Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver''s static type (ref_types) on a method', False); { OFF: 1.46 lane t1 }
     B('dead-store-before-out-arg', 'data-flow', 'warning', 'Value overwritten by an out argument before it is read; the out mode comes from the signature, or from the receiver''s static type (ref_types) on a method', False); { OFF: 1.46 lane t1 }
     B('loop-var-after-loop',   'data-flow', 'warning', 'Loop variable used after the loop');
-    B('object-leak',           'data-flow', 'info',    'Created object may leak (not freed on every path)', False);
+    B('object-leak',           'data-flow', 'warning', 'Created object is lost: no path frees it, stores it or hands it over');
+    B('maybe-object-leak',     'data-flow', 'info',    'Created object may leak: some path does not free it or hand it over', False);
     B('not-assigned-interface','data-flow', 'warning', 'Interface variable dereferenced before assignment (nil interface call)');
     B('double-free',           'data-flow', 'warning', 'Object freed twice on a path with no reassignment between (double free)');
 

@@ -15,9 +15,9 @@ type
 
   TEncoding = class(TObject)
   private
-    class var FUtf8: TEncoding;
+    class function GetUTF8: TEncoding; static;
   public
-    class property UTF8: TEncoding read FUtf8;
+    class property UTF8: TEncoding read GetUTF8;
   end;
 
 procedure Sleep(AMilliseconds: Cardinal);
@@ -29,6 +29,11 @@ constructor Exception.Create(const AMessage: string);
 begin
   inherited Create;
   FMessage := AMessage;
+end;
+
+class function TEncoding.GetUTF8: TEncoding;
+begin
+  Result := nil;
 end;
 
 procedure Sleep(AMilliseconds: Cardinal);
