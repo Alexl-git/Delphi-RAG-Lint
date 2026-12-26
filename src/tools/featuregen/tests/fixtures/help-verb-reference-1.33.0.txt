@@ -14,7 +14,7 @@
                                holding a .scanignore MARKER file (contents never read) is always pruned with
                                its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY
                                .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read
-                               from by default. --deep also records usage refs (--shallow is the default).
+                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.
   drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]
   drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)
   drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)

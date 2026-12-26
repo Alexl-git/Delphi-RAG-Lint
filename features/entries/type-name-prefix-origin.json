@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "lint",
       "example": "lint <unit> --db <proj> --library-db <lib> --rule type-name-prefix",
-      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>[,<id>...]|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
       "flags": [
         {
           "name": "--rule",
@@ -67,7 +67,7 @@
       "type": "cli",
       "verb": "lint",
       "example": "lint <unit> --db <proj> --fix --fix-naming --rule type-name-prefix",
-      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>[,<id>...]|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
       "flags": [
         {
           "name": "--rule",
@@ -130,9 +130,9 @@
     "build": "1.31.4-alpha"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "823d9844aff88044ce76335d27de721fbd359785f493a080bb03ff454f8a12c2"
+    "build": "2.8.0",
+    "surfaceHash": "5eee71ed8c73b3b9c3609d4541f209cd4d0b8c3d729574ae76d1888ccfb84ef3"
   }
 }

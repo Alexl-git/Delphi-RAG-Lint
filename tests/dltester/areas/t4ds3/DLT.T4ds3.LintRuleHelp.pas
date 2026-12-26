@@ -37,6 +37,7 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4ds3.Common;
 
@@ -79,9 +80,11 @@ end;
 procedure TDLT4ds3LintRuleHelpTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
+  TDLProcess.PlainDefaults:= True; { the subject is the list of ids: maybe- ids must arrive as they are written }
   var Fx: TC4Fx:= TC4Fx.Create('t4ds3rulehelp');
   try
     Fx.Put('uA.pas', 'unit uA;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+    Fx.Put('layers.json', '{"layers":[{"name":"UI","match":["u*"]}]}'); { layering-violation refuses a run without one, and that is no unknown rule }
     Fx.Put('App.dpr', 'program App;'#13#10'uses uA in ''uA.pas'';'#13#10'begin'#13#10'end.'#13#10);
     var Db: string:= Fx.P('fx.sqlite');
     var Dpr: string:= Fx.P('App.dpr');
@@ -114,10 +117,11 @@ begin
     var Named: TArray<string>:= TRegEx.Match(Entry, '--rule ([a-z|-]+)\]').Groups[1].Value.Split(['|']);
     var Rejected: string:= '';
     for var R: string in Named do
-      if TT3.Go(Fx, ['lint-project', '--db', Db, '--rule', R]).ExitCode = 2 then
+      if TT3.Go(Fx, ['lint-project', '--db', Db, '--rule', R, '--layers', Fx.P('layers.json')]).ExitCode = 2 then
         Rejected:= Rejected + ' ' + R;
     FRec.Add('8 every rule lint-project names is accepted', (Length(Named) > 5) and (Rejected = ''), 'rejected:' + Rejected);  // dl:ok magic-literal@a8d6 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
   finally
+    TDLProcess.PlainDefaults:= False;
     Fx.Free;
   end;
 end;

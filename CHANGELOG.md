@@ -38,6 +38,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo event-side --list --dfm <form>` also warns about controls of the form used by name and about your own routines that open a dialog; with `--project` also in other units.
 - The field repository keeps the events of a dataset itself (BeforePost, AfterPost, BeforeDelete, OnNewRecord, OnFilterRecord, ...) for its table, with the handler, its side and the fields it touches (new table DL_DATASET_EVENTS, repository schema 14: `repo migrate --apply`). `repo event-side` and `repo describe` show them, `repo sync-events` offers them to the datasets of the same table, never checked, and `--field-events on` writes them into the generated server units. A dataset without a table keeps its events with the reason.
 - An OnCalcFields handler that cannot be split into its fields is kept and written whole.
+- `explain` with the id of a run notice (`rule-skipped-budget`, `stale-index`, `lint-timings` ...) says that it is a notice of the lint run and has no code example; before, it named a lint command that makes no sense or refused the id.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -53,6 +54,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `metrics --repair-order`: a routine is rated by the commits its lines come from, no longer by those of its file; the entry says which one it is. JSON: new field `change_from` (`routine` or `file`) on routines.
 - **Saved maps of the code, new command `codemap`:** a map of the units, types, routines and fields you choose, kept in `<index folder>\maps\<name>.dlmap.json`. `add` / `remove`, `related --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add]`, groups and notes, `show` as text, JSON, DOT or one HTML page without Graphviz. The links are read from the index at every show, never stored; `check` names the entries that are gone (exit 1).
 - `ask field-journey`: `facts.json` lists the events of the column: event, side (client, server, both), source of the side, the names the code calls and the chart nodes. Read from the field repository and the forms, without a model. The opt-in AI description (off by default) may use them; an answer that names an event the facts do not hold is rejected.
+- `metrics --repair-order` without `--findings` says at the start that a complete lint-all runs first and how to reuse a saved run, and shows the progress of that run.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
@@ -153,6 +155,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `uses Thing` in a project with unit scope names (DCC_Namespace) finds `MyCo.Thing.pas` on the search path, so the unit is part of the index; ancestors, types and calls bind to the unit the compiler takes, in the compiler's order of the names. A unit of Vcl or FMX is taken when the list of every indexed project reaches it.
 - A unit whose own name begins with FMX or Vcl gets that framework in `files.framework`, also in a project of the other one.
 - Type names in messages of the type rules are spelled as declared, not as the first place that asked wrote them.
+- `lint-all --rule maybe-object-leak` and `--rule maybe-used-before-assignment` alone find what the full run finds; before, such a run was empty.
 
 ### Repository
 - A test run that selects no test fails and says why.
@@ -161,6 +164,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Tests: the usage-log guard runs the real node scripts; before, it checked a Delphi port of them.
 - Tests: the Paradox tests skip while a program named `Loader*` runs, also before it has loaded the BDE.
 - Tests: `DLTESTER_REPO` with an incomplete tree is an error that names the missing file. The tester ran on the tree above its exe instead.
+- `tools\reparse_acceptance.ps1` accepts the explanation `up` for a new table that is still empty.
 
 ## v2.8.0 -- 2026-12-25
 

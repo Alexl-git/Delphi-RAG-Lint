@@ -28,6 +28,9 @@ type
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure V290lintspeed29aCheck(const pId: string);
+    /// <summary>The plan of a narrowed run holds no table of rules: a rule that nobody registered runs when it is listed, and is
+    /// left out only when it is not listed or the run's filter drops it.</summary>
+    [Test] procedure Plan_RunsARuleItDoesNotKnow;
   end;
 
 implementation
@@ -41,17 +44,19 @@ uses
   System.SysUtils,
   Winapi.Windows,
   DLT.Process,
-  DLT.T3s1.Common;
+  DLT.T3s1.Common,
+  DRagLint.Lint.RunPlan;
 
 const
   ENV_PROFILE = 'DRAGLINT_PROFILE';
   SKIPPED     = 'skipped';
   { one rule for each part of the run that can be left out }
-  RULES: array[0..19] of string = (
+  RULES: array[0..21] of string = (
     'used-before-assignment', 'not-assigned-interface', 'function-result-not-set', 'out-param-not-set', 'double-free',
     'overwrite-before-read', 'write-only-local', 'split-variable', 'local-only-out-arg', 'dead-store-before-out-arg',
     'loop-var-after-loop', 'object-leak', 'string-equality-comparison', 'empty-except', 'unused-parameter',
-    'random-without-randomize', 'member-could-be-private', 'unused-public-symbol', 'missing-doc', 'length-zero-compare');
+    'random-without-randomize', 'member-could-be-private', 'unused-public-symbol', 'missing-doc', 'length-zero-compare',
+    'maybe-used-before-assignment', 'maybe-object-leak');
   { more rules of the rule groups than the ten that had a pass each before 2.9; of four groups }
   GROUP_RULES = 'except-handler-order,exception-freed,inherited-order,inherited-wrong-method,' +
     'message-handler-without-inherited,inherited-without-ancestor,override-only-inherited,destroy-called-directly,' +
@@ -80,6 +85,13 @@ const
       System.Classes, System.SysUtils, System.StrUtils;
 
     type
+      TBox = class
+      private
+        FSize: Integer;
+      public
+        procedure Grow;
+      end;
+
       IThing = interface
         ['{0C9B2C1D-5D8E-4B1A-9D57-6E4B5B8C0A11}']
         procedure Go;
@@ -99,6 +111,8 @@ const
     procedure OnlyWritten;
     procedure WrittenOver;
     procedure Leaks;
+    procedure MayLeak(AFlag: Boolean);
+    procedure SurelyLeaks;
     procedure SplitUse(AValue: Integer);
     procedure AfterLoop;
     function NoResult(AFlag: Boolean): Integer;
@@ -167,6 +181,34 @@ const
     begin
       List := TStringList.Create;
       List.Add('x');
+    end;
+
+    procedure MayLeak(AFlag: Boolean);
+    var
+      List : TStringList;
+      Total: Integer;
+    begin
+      List := TStringList.Create;
+      if AFlag then
+      begin
+        Total := 1;
+        List.Free;
+      end;
+      Writeln(Total);
+    end;
+
+    procedure TBox.Grow;
+    begin
+      Inc(FSize);
+    end;
+
+    { an own class, so no library is needed to know that its maker must free it }
+    procedure SurelyLeaks;
+    var
+      Box: TBox;
+    begin
+      Box := TBox.Create;
+      Box.Grow;
     end;
 
     procedure SplitUse(AValue: Integer);
@@ -325,6 +367,7 @@ procedure TDLTV290lintspeed29aNarrowedRunsTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v290lintspeed29a');
+  TDLProcess.PlainDefaults:= True; { maybe- ids must arrive as they are written, and nothing is switched on but the list }
   try
     Fx.Put('src\uMany.pas', CT_UNIT);
     var All: string:= string.Join(',', RULES) + ',' + GROUP_RULES;
@@ -402,6 +445,7 @@ begin
       and (RowsOf(Enabled.StdOut, OFF_QUERY) = RowsOf(Ruled.StdOut, '')), Enabled.StdErr);
     FRec.Add(IDS[12], QueryRan(Marked.StdErr), Marked.StdErr);
   finally
+    TDLProcess.PlainDefaults:= False;
     Fx.Free;
   end;
 end;
@@ -416,6 +460,18 @@ begin
   FRec.AssertCheck(pId);
 end;
 
+procedure TDLTV290lintspeed29aNarrowedRunsTest.Plan_RunsARuleItDoesNotKnow;
+const
+  UNKNOWN = 'a-rule-nobody-registered';
+begin
+  var KeepAll : TFunc<string, Boolean>:= function(AId: string): Boolean begin Result:= True; end;
+  var KeepNone: TFunc<string, Boolean>:= function(AId: string): Boolean begin Result:= False; end;
+  Assert.IsTrue(NarrowedKeep(UNKNOWN, KeepAll)(UNKNOWN), 'alone');
+  Assert.IsTrue(NarrowedKeep('empty-except,' + UNKNOWN, KeepAll)(UNKNOWN), 'in a list');
+  Assert.IsTrue(NarrowedKeep('', KeepAll)(UNKNOWN), 'a full run');
+  Assert.IsFalse(NarrowedKeep('empty-except', KeepAll)(UNKNOWN), 'not listed');
+  Assert.IsFalse(NarrowedKeep(UNKNOWN, KeepNone)(UNKNOWN), 'dropped by the filter');
+end;
 initialization
   var Names: TArray<string>:= nil;
   for var Rule: string in RULES do Names:= Names + [CHECK_RULE + Rule];

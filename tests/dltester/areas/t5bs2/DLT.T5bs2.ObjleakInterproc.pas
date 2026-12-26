@@ -1,6 +1,6 @@
 unit DLT.T5bs2.ObjleakInterproc;
 
-/// <summary>Twin of run_objleak_interproc.ps1: object-leak is interprocedural: a leak via a non-owning helper at line 12, none via the owning helper at 19.</summary>
+/// <summary>Twin of run_objleak_interproc.ps1: maybe-object-leak is interprocedural: a leak via a non-owning helper at line 12, none via the owning helper at 19.</summary>
 /// <remarks>One test per Check of the runner. The engine is SPAWNED (TT3.Go); the fixtures stay in the runner folder (read via TDLPaths.Repo). Category t5bs2.</remarks>
 
 interface
@@ -46,9 +46,11 @@ begin
   try
     TT5.CopySrc(Fx, 'tests\lint-project\objleak-interproc', 'src');
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    var Leaks: TArray<Integer>:= TT5.RuleLines(TT5.Json(Fx, ['check-ast', Fx.P('src\callers.pas'), '--db', Fx.Db]), 'object-leak');
+    { 2.9: object-leak holds what is proved; an object handed to a routine that does not free it is the uncertain maybe-object-leak }
+    var Leaks : TArray<Integer>:= TT5.RuleLines(TT5.Json(Fx, ['check-ast', Fx.P('src\callers.pas'), '--db', Fx.Db]), 'maybe-object-leak');
+    var Proved: TArray<Integer>:= TT5.RuleLines(TT5.Json(Fx, ['check-ast', Fx.P('src\callers.pas'), '--db', Fx.Db]), 'object-leak');
     var At12: Boolean:= TT3.Has(Leaks, CLeakLine);
-    var At19: Boolean:= TT3.Has(Leaks, CCleanLine);
+    var At19: Boolean:= TT3.Has(Leaks, CCleanLine) or TT3.Has(Proved, CCleanLine);
     FRec.Add('leak via non-owning at 12; clean via owning at 19', At12 and not At19, 'at12=' + BoolToStr(At12, True) + ' at19=' + BoolToStr(At19, True));
   finally
     Fx.Free;

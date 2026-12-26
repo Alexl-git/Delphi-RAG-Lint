@@ -18,6 +18,9 @@ unit DRagLint.Charts.Process;
 
 interface
 
+uses
+  System.SysUtils;
+
 type
   /// <summary>What a captured child process produced.</summary>
   /// <remarks>
@@ -43,6 +46,8 @@ type
 /// <param name="pTimeoutMs">Wall-clock limit in milliseconds; 0 waits without limit. On expiry
 /// the child is terminated and pResult.TimedOut is set.</param>
 /// <param name="pResult">The exit code and the captured streams; reset on entry.</param>
+/// <param name="pOnErrLine">2.9: called with each whole line of stderr while the child runs, on the calling thread, without the
+/// line end; nil = nobody listens. The line is in pResult.StdErr too.</param>
 /// <returns>False only when the process could not be started (CreateProcess failed); a child that
 /// ran and failed returns True with its exit code.</returns>
 /// <remarks>
@@ -61,7 +66,7 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunCapture(const pCommandLine, pWorkDir: string; pTimeoutMs: Cardinal;
-  out pResult: TProcessResult): Boolean;
+  out pResult: TProcessResult; const pOnErrLine: TProc<string> = nil): Boolean;
 
 /// <summary>Quotes one command-line argument for CreateProcess.</summary>
 /// <param name="pValue">The argument, any text.</param>
@@ -83,7 +88,7 @@ function QuoteArg(const pValue: string): string;
 implementation
 
 uses
-  Winapi.Windows, System.SysUtils, System.Classes;
+  Winapi.Windows, System.Classes;
 
 const
   PIPE_CHUNK = 4096;
@@ -92,6 +97,7 @@ const
   NUL_DEVICE = 'NUL';
   QUOTE: Char = '"';
   BACKSLASH: Char = '\';
+  LINE_END = #10;
 
 { Quotes one argument for CreateProcess the way CommandLineToArgvW splits it: n backslashes
   before an embedded quote become 2n+1 (each doubled, plus one escaping the quote), n before the
@@ -151,6 +157,21 @@ begin
   Result:= TEncoding.UTF8.GetString(pSink.Bytes, 0, Integer(pSink.Size));
 end;
 
+{ Tells the whole lines of pSink that were not told yet; pTold = the bytes that were. The line end is one byte in UTF-8, so a
+  character that is still incomplete stays for the next time. pAll = the child has ended: a last line without an end counts. }
+procedure TellLines(pSink: TBytesStream; pAll: Boolean; const pOnErrLine: TProc<string>; var pTold: Integer);
+begin
+  if not Assigned(pOnErrLine) then
+    Exit;
+  var Size:= Integer(pSink.Size);
+  for var I:= pTold to Size do
+    if ((I = Size) and pAll and (I > pTold)) or ((I < Size) and (pSink.Bytes[I] = Ord(LINE_END))) then
+    begin
+      pOnErrLine(TEncoding.UTF8.GetString(pSink.Bytes, pTold, I - pTold).TrimRight([#13]));
+      pTold:= I + 1;
+    end;
+end;
+
 procedure CloseIfOpen(var pHandle: THandle);
 begin
   if (pHandle <> 0) and (pHandle <> INVALID_HANDLE_VALUE) then CloseHandle(pHandle);
@@ -158,7 +179,7 @@ begin
 end;
 
 function RunCapture(const pCommandLine, pWorkDir: string; pTimeoutMs: Cardinal;
-  out pResult: TProcessResult): Boolean;
+  out pResult: TProcessResult; const pOnErrLine: TProc<string>): Boolean;
 var
   SA                 : TSecurityAttributes;
   SI                 : TStartupInfoW;
@@ -217,10 +238,12 @@ begin
       ErrSink:= TBytesStream.Create;
       try
         Started:= GetTickCount64;
+        var Told:= 0;
         while True do
         begin
           DrainPipe(OutRd, OutSink);
           DrainPipe(ErrRd, ErrSink);
+          TellLines(ErrSink, {pAll=}False, pOnErrLine, Told);
           if WaitForSingleObject(PI.hProcess, WAIT_SLICE_MS) = WAIT_OBJECT_0 then Break;
           Waited:= GetTickCount64 - Started;
           if (pTimeoutMs <> 0) and (Waited >= pTimeoutMs) then
@@ -234,6 +257,7 @@ begin
         // The child has ended (or been killed): take what it left in the pipes.
         DrainPipe(OutRd, OutSink);
         DrainPipe(ErrRd, ErrSink);
+        TellLines(ErrSink, {pAll=}True, pOnErrLine, Told);
         Code:= 0;
         if not pResult.TimedOut and GetExitCodeProcess(PI.hProcess, Code) then pResult.ExitCode:= Integer(Code);
         pResult.StdOut:= Decode(OutSink);
