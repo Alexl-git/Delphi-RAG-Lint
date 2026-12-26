@@ -57,8 +57,8 @@ uses
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
   DRagLint.Parser.Delphi13,
-  DRagLint.FieldRepo.Schema,
-  DRagLint.FieldRepo.EventSide;
+  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- the names of the repository are declared there once
+  DRagLint.FieldRepo.EventSide; // dl:unit DRagLint.FieldRepo.EventSide accepted -- the side rule and the names of its results
 
 const
   NOTE_UNREADABLE = 'the field repository could not be read: the events are those of the forms, with the sides of the rule';
