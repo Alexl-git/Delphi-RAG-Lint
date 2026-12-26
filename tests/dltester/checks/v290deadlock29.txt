@@ -5,12 +5,16 @@
 	.absent_Nested
 	.absent_Queued
 	.absent_Served
+	.absent_Tls
 	.agrees_dead
 	.agrees_own
 	.callback_checked
 	.callback_opposite
 	.callback_param
 	.callback_unknown
+	.chain_Balanced
+	.chain_Given
+	.chain_Taken
 	.counts
 	.index_dead
 	.index_own

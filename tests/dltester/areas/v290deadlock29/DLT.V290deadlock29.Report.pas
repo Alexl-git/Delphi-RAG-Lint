@@ -76,20 +76,21 @@ begin
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pOut.Substring(pOut.IndexOf('{')));
   try
     if (Doc is not TJSONObject) or (Doc.GetValue<string>('schema', '') <> 'deadlocks/1') then Exit;
-    Result:= Format('counts %d %d %d', [Doc.GetValue<Integer>('proved', -1), Doc.GetValue<Integer>('possible', -1), Doc.GetValue<Integer>('checked', -1)]) + LF;
+    var Rows: TArray<string>:= [Format('counts %d %d %d', [Doc.GetValue<Integer>('proved', -1), Doc.GetValue<Integer>('possible', -1), Doc.GetValue<Integer>('checked', -1)])];
     for var Row: TJSONValue in Doc.GetValue<TJSONArray>('deadlocks') do
     begin
-      Result:= Result + Format('%s %s about(%s) reason(%s)', [Row.GetValue<string>('certainty'), Row.GetValue<string>('kind'), Row.GetValue<string>('about'), Row.GetValue<string>('reason')]);
+      var Parts: TArray<string>:= [Format('%s %s about(%s) reason(%s)', [Row.GetValue<string>('certainty'), Row.GetValue<string>('kind'), Row.GetValue<string>('about'), Row.GetValue<string>('reason')])];
       for var Side: TJSONValue in Row.GetValue<TJSONArray>('sides') do
       begin
-        Result:= Result + ' | ' + Side.GetValue<string>('thread') + ' ' + Side.GetValue<TJSONArray>('path').ToJSON;
+        Parts:= Parts + [' | ' + Side.GetValue<string>('thread') + ' ' + Side.GetValue<TJSONArray>('path').ToJSON];
         var Held: TJSONValue:= Side.FindValue('held_at');
-        if Held <> nil then Result:= Result + ' held@' + PlaceText(Held) + ' ';
-        Result:= Result + ' at@' + PlaceText(Side.FindValue('at')) + ' ';
+        if Held <> nil then Parts:= Parts + [' held@' + PlaceText(Held) + ' '];
+        Parts:= Parts + [' at@' + PlaceText(Side.FindValue('at')) + ' '];
       end;
-      for var Note: TJSONValue in Row.GetValue<TJSONArray>('notes') do Result:= Result + ' note(' + Note.Value + ')';
-      Result:= Result + LF;
+      for var Note: TJSONValue in Row.GetValue<TJSONArray>('notes') do Parts:= Parts + [' note(' + Note.Value + ')'];
+      Rows:= Rows + [string.Join('', Parts)];
     end;
+    Result:= string.Join(LF, Rows) + LF;
   finally
     Doc.Free;
   end;
@@ -150,10 +151,9 @@ begin
     'var'#10'  frmChain: TfrmChain;'#10'  GDeep, GOut: TCriticalSection;'#10#10'implementation'#10#10'{$R *.dfm}'#10#10'procedure P0;'#10'begin'#10;
   if pKind <> 'Given' then Lines:= Lines + '  GDeep.Enter;'#10;
   if pKind <> 'Taken' then Lines:= Lines + '  GDeep.Leave;'#10;
-  Lines:= Lines + 'end;'#10;
-  for var I: Integer:= 1 to CHAIN_LEVELS do
-    Lines:= Lines + Format(#10'procedure P%0:d;'#10'begin'#10'  P%1:d;'#10'  P%1:d;'#10'end;'#10, [I, I - 1]);
-  Lines:= Lines + #10'procedure TChainWork.Tell;'#10'begin'#10'end;'#10#10'procedure TChainWork.Execute;'#10'begin'#10'  GOut.Enter;'#10 +
+  var Levels: TArray<string>:= ['end;'#10];
+  for var I: Integer:= 1 to CHAIN_LEVELS do Levels:= Levels + [Format('procedure P%0:d;'#10'begin'#10'  P%1:d;'#10'  P%1:d;'#10'end;'#10, [I, I - 1])];
+  Lines:= Lines + string.Join(#10, Levels) + #10'procedure TChainWork.Tell;'#10'begin'#10'end;'#10#10'procedure TChainWork.Execute;'#10'begin'#10'  GOut.Enter;'#10 +
     Format('  P%d;'#10, [CHAIN_LEVELS]) + '  Synchronize(Tell);'#10'  GOut.Leave;'#10'end;'#10#10 +
     'procedure TfrmChain.btnGoClick(Sender: TObject);'#10'begin'#10'  TChainWork.Create(False);'#10'  GOut.Enter;'#10 +
     Format('  P%d;'#10, [CHAIN_LEVELS]) + '  GOut.Leave;'#10'end;'#10#10'end.'#10;
