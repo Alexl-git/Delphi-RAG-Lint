@@ -318,6 +318,20 @@ function NameCallersForName(const AStore: ISymbolStore; const AName: string; ACo
 /// </remarks>
 function UsageRefsForName(const AStore: ISymbolStore; const AName: string; const ADecls: TArray<TSymbol>): TArray<TReference>;
 
+const
+  /// <summary>Access of an argument of a call nobody knows the parameters of: a read for certain, a write perhaps.</summary>
+  ACCESS_MAYBE_BY_REFERENCE = 'maybe by reference';
+
+/// <summary>Says what a routine argument really is. The index stores access 'var' for every argument (`F(Order.Total)`).</summary>
+/// <param name="AStore">The store the references came from; must not be nil.</param>
+/// <param name="ARefs">References, as UsageRefsForName returned them.</param>
+/// <param name="ADecls">The declarations of the name; decides for a reference that is bound to none.</param>
+/// <returns>ARefs, same order. The access of a 'var' row becomes '' for a routine (its result is passed: a call),
+/// 'read' for a property and for a parameter by value or const, ACCESS_MAYBE_BY_REFERENCE when the called routine is not
+/// known. It stays 'var' for a var / out parameter.</returns>
+/// <remarks>Reads the source file of each such row once. UsageBucketIn puts the new values under reads.</remarks>
+function WithArgumentUse(const AStore: ISymbolStore; const ARefs: TArray<TReference>; const ADecls: TArray<TSymbol>): TArray<TReference>;
+
 /// <summary>The `usages` bucket a reference belongs to, given what the
 /// resolver BOUND it to (HARDCAST-CALL, 1.42).</summary>
 /// <param name="ARef">A reference from UsageRefsForName.</param>
@@ -1272,7 +1286,8 @@ begin
   else if ARef.Kind = 'event-binding' then Result:= 'events'
   else if (ARef.Kind = REF_KIND_RAISE) or (ARef.Kind = REF_KIND_RAISE_EXPR) or (ARef.Kind = REF_KIND_RERAISE) then Result:= 'raises'
   else if (ARef.Kind = REF_KIND_HANDLE) or (ARef.Kind = REF_KIND_HANDLE_ALL) then Result:= 'handles'
-  else if ((ARef.Kind = 'member-access') or (ARef.Kind = REF_KIND_INDEX_ACCESS)) and (ARef.AccessMode = 'read' ) then Result:= 'reads'
+  else if ((ARef.Kind = 'member-access') or (ARef.Kind = REF_KIND_INDEX_ACCESS)) and
+          ((ARef.AccessMode = 'read') or (ARef.AccessMode = ACCESS_MAYBE_BY_REFERENCE)) then Result:= 'reads'
   else if ((ARef.Kind = 'member-access') or (ARef.Kind = REF_KIND_INDEX_ACCESS)) and
           ((ARef.AccessMode = REF_ACCESS_WRITE) or (ARef.AccessMode = REF_ACCESS_READWRITE) or (ARef.AccessMode = REF_ACCESS_VAR)) then Result:= 'writes'
   else Result:= 'calls'; { call + anything else }
@@ -1697,6 +1712,10 @@ type
     /// <returns>auNone when the site is no whole argument, the call is unresolved or
     /// ambiguous, the parameter is by value or const, or the source does not match.</returns>
     function Classify(const ARC: TResolvedCaller): TArgUse;
+    /// <summary>The access of an argument the index stores as 'var' without having looked at the parameter.</summary>
+    /// <param name="ARC">A site with FullPath, CallSiteLine and CallSiteCol.</param>
+    /// <returns>'var', 'read' or ACCESS_MAYBE_BY_REFERENCE.</returns>
+    function AccessOf(const ARC: TResolvedCaller): string;
     /// <summary>Is the site part of the receiver of a written member chain (`Edt` in `Edt.Binding.Field := X`)?</summary>
     /// <param name="ARC">A site with FullPath, CallSiteLine and CallSiteCol.</param>
     /// <param name="AName">The bare name the site mentions.</param>
@@ -1826,12 +1845,76 @@ begin
   FUse.Add(Key, Result);
 end;
 
+function TArgClassifier.AccessOf(const ARC: TResolvedCaller): string;
+const
+  { compiler intrinsics and RTL routines with var / out parameters, 'name:parameters'; * = all }
+  BY_REFERENCE: TArray<string> = ['setlength:0', 'fillchar:0', 'freeandnil:0', 'new:0', 'dispose:0', 'delete:0', 'insert:1', 'str:1', 'val:12',
+    'move:1', 'initialize:0', 'finalize:0', 'getmem:0', 'reallocmem:0', 'read:*', 'readln:*', 'setstring:0', 'uniquestring:0', 'decodedate:123',
+    'decodetime:1234', 'decodedatetime:1234567', 'blockread:1', 'assignfile:0', 'assign:0', 'trystrtoint:1', 'trystrtofloat:1', 'supports:2',
+    'interlockedincrement:0', 'interlockeddecrement:0', 'interlockedexchange:0', 'atomicincrement:0', 'atomicdecrement:0', 'atomicexchange:0'];
+  { routines and casts that take every argument by value or const }
+  BY_VALUE: TArray<string> = ['inttostr', 'inttohex', 'floattostr', 'floattostrf', 'formatfloat', 'currtostr', 'currtostrf', 'datetostr', 'timetostr',
+    'datetimetostr', 'formatdatetime', 'strtoint', 'strtointdef', 'strtofloat', 'strtocurr', 'strtodate', 'strtotime', 'strtodatetime', 'booltostr',
+    'vartostr', 'format', 'writeln', 'write', 'quotedstr', 'comparetext', 'comparestr', 'ansicomparetext', 'ansicomparestr', 'ansisametext',
+    'ansiuppercase', 'ansilowercase', 'trimleft', 'trimright', 'round', 'trunc', 'int', 'frac', 'abs', 'sqr', 'sqrt', 'odd', 'pred', 'succ', 'max',
+    'min', 'showmessage', 'messagedlg', 'fileexists', 'directoryexists', 'extractfilename', 'extractfilepath', 'extractfileext', 'extractfiledir',
+    'expandfilename', 'includetrailingbackslash', 'includetrailingpathdelimiter', 'stringreplace', 'strpas', 'integer', 'cardinal', 'int64', 'word',
+    'byte', 'longint', 'smallint', 'string', 'ansistring', 'widestring', 'pchar', 'char', 'double', 'extended', 'currency', 'boolean', 'pointer'];
+var
+  Callee: string;
+  CL, CC, Idx: Integer;
+begin
+  Result:= ACCESS_MAYBE_BY_REFERENCE;
+  if Classify(ARC) <> auNone then Exit(REF_ACCESS_VAR);
+  var Lines: TArray<string>:= LinesOf(ARC.FullPath);
+  if (Length(Lines) = 0) or not LocateArgument(Lines, ARC.CallSiteLine, ARC.CallSiteCol, Callee, CL, CC, Idx) then Exit;
+  if TargetOf(ARC, Callee, CL, CC).Id > 0 then Exit('read'); { Classify saw its parameter: by value or const }
+  if MatchText(Callee, BY_VALUE) then Exit('read');
+  for var Known: string in BY_REFERENCE do
+  begin
+    var Parts: TArray<string>:= Known.Split([':']);
+    if SameText(Parts[0], Callee) then Exit(if (Parts[1] = '*') or Parts[1].Contains(Idx.ToString) then REF_ACCESS_VAR else 'read');
+  end;
+end;
+
 function TArgClassifier.IsWriteThrough(const ARC: TResolvedCaller; const AName: string): Boolean;
 begin
   if FThroughNames.TryAdd(LowerCase(AName), True) then
     for var R: TReference in RefsNamed(AName) do
       if R.Kind = REF_KIND_WRITE_THROUGH then FThrough.AddOrSetValue(SiteKey(PathOf(R.FileId), R.StartLine, R.StartCol), True);
   Result:= FThrough.ContainsKey(SiteKey(ARC.FullPath, ARC.CallSiteLine, ARC.CallSiteCol));
+end;
+
+function WithArgumentUse(const AStore: ISymbolStore; const ARefs: TArray<TReference>; const ADecls: TArray<TSymbol>): TArray<TReference>;
+const
+  ROUTINES = [skFunction, skProcedure, skMethod, skConstructor, skDestructor];
+begin
+  Result:= Copy(ARefs);
+  var AllKinds: TSymbolKindFilter:= [];
+  for var D: TSymbol in ADecls do Include(AllKinds, D.Kind);
+  var Args: TArgClassifier:= TArgClassifier.Create(AStore);
+  try
+    for var I: Integer:= 0 to High(Result) do
+    begin
+      if (Result[I].AccessMode <> REF_ACCESS_VAR) or not MatchText(Result[I].Kind, ['member-access', REF_KIND_INDEX_ACCESS]) then Continue;
+      var Kinds: TSymbolKindFilter:= AllKinds;
+      for var D: TSymbol in ADecls do
+        if D.Id = Result[I].SymbolId then Kinds:= [D.Kind];
+      if (Kinds <> []) and (Kinds <= ROUTINES) then Result[I].AccessMode:= ''
+      else if Kinds = [skProperty] then Result[I].AccessMode:= 'read' { the compiler takes no property for a var parameter }
+      else
+      begin
+        var Site: TResolvedCaller:= Default(TResolvedCaller);
+        Site.FullPath:= AStore.GetFilePath(Result[I].FileId);
+        Site.CallSiteLine:= Result[I].StartLine;
+        Site.CallSiteCol := Result[I].StartCol;
+        Site.EnclosingSymbolId:= Result[I].EnclosingSymbolId;
+        Result[I].AccessMode:= Args.AccessOf(Site);
+      end;
+    end;
+  finally
+    Args.Free;
+  end;
 end;
 
 { The directions a site is listed under, given its argument use and its stored mode. }
@@ -1982,7 +2065,7 @@ function UnboundUsersForName(const AStore: ISymbolStore; const AName: string): T
 begin
   Result:= Default(TUnboundUsers);
   if (AStore = nil) or (Trim(AName) = '') or (LastDelimiter('.', AName) > 0) then Exit;
-  for var R: TReference in DropMemberAccessUnderCall(AStore.FindCallersByName(AName)) do
+  for var R: TReference in WithArgumentUse(AStore, DropMemberAccessUnderCall(AStore.FindCallersByName(AName)), nil) do
   begin
     if R.SymbolId > 0 then Continue;
     var Bucket: string:= UsageBucketOf(R);
