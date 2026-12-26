@@ -15,6 +15,13 @@ interface
 /// that works, however slowly, is never ended. Nothing happens in an in-process host.</remarks>
 procedure StartWatchStep(const ACommand, AStep: string);
 
+/// <summary>Loads sqlite3.dll from the folder of the engine now instead of at the first connect of the process.</summary>
+/// <remarks>For a process that is about to start its first thread. Loading a library and starting a thread both take
+/// the lock of the Windows loader; one index start stood still for ever at exactly this load, in the second its status
+/// thread started (seen once, with a test engine that carries EurekaLog). A missing file is no error here: the first
+/// connect reports it.</remarks>
+procedure LoadSqliteEarly;
+
 /// <summary>Ends the watch: the database is open. Safe to call when none runs.</summary>
 procedure StartWatchEnd;
 
@@ -52,8 +59,11 @@ type
     FStop   : TEvent          ;
     FReady  : TEvent          ;
     FMain   : THandle         ;
+    FMute   : Boolean         ; { a write to stderr failed: no more lines }
     function MainWork: Int64;
     function StepText: string;
+    procedure Tell(const AText: string);
+    procedure Watch;
   protected
     procedure Execute; override;
   public
@@ -105,7 +115,28 @@ begin
   Result:= Int64(Kernel) + Int64(User);
 end;
 
+{ A closed stderr must not end the watch: the limit holds without the line too. }
+procedure TStartWatch.Tell(const AText: string);
+begin
+  if FMute then Exit;
+  try
+    Writeln(ErrOutput, AText);
+    Flush(ErrOutput);
+  except // dl:ok try-except-swallowed@a280 -- REVIEWED 2026-12-26 W3-6: stderr is the only place this unit could report to, and it is what failed; the limit still ends the run
+    on E: EInOutError do FMute:= True; { nobody reads stderr }
+  end;
+end;
+
 procedure TStartWatch.Execute;
+begin
+  try
+    Watch;
+  except
+    on E: Exception do Tell('NOTE: ' + FCommand + ': the start is not watched any more: ' + E.ClassName + ': ' + E.Message);
+  end;
+end;
+
+procedure TStartWatch.Watch;
 var
   NoteMs, LimitMs: Int64 ;
   Work, Seen     : Int64 ;
@@ -119,7 +150,7 @@ begin
   NextAt := MovedAt + UInt64(NoteMs);
   Last   := StepText;
   FReady.SetEvent;
-  while FStop.WaitFor(TICK_MS) = wrTimeout do
+  while not Terminated and (FStop.WaitFor(TICK_MS) = wrTimeout) do
   begin
     var Now64: UInt64:= GetTickCount64;
     Work:= MainWork;
@@ -134,19 +165,17 @@ begin
     end;
     if Now64 - MovedAt >= UInt64(LimitMs) then
     begin
-      Writeln(ErrOutput, Format('ERROR: %s: nothing moved for %d s while %s; the run ends with exit code %d. No database was changed. Start it again.',
+      Tell(Format('ERROR: %s: nothing moved for %d s while %s; the run ends with exit code %d. No database was changed. Start it again.',
         [FCommand, (Now64 - MovedAt) div MSEC_PER_SEC, Step, EXIT_START_STALLED]));
-      Flush(ErrOutput);
       { TerminateProcess, not ExitProcess: the thread that stands still may hold the lock of the Windows loader, and
         ExitProcess would wait for it. The lock file of the index is deleted by Windows with its handle. }
-      TerminateProcess(GetCurrentProcess, EXIT_START_STALLED);
+      TerminateProcess(GetCurrentProcess, EXIT_START_STALLED); // dl:ok halt-in-library@6c90 -- REVIEWED 2026-12-26 W3-6: ending a start that stands still is what this unit is for; the CLI owns the process, an in-process host never starts the watch
     end;
     if Now64 >= NextAt then
     begin
       NextAt:= Now64 + UInt64(NoteMs);
-      Writeln(ErrOutput, Format('NOTE: %s: waiting for %d s while %s (the run ends after %d s without progress).',
+      Tell(Format('NOTE: %s: waiting for %d s while %s (the run ends after %d s without progress).',
         [FCommand, (Now64 - MovedAt) div MSEC_PER_SEC, Step, LimitMs div MSEC_PER_SEC]));
-      Flush(ErrOutput);
     end;
   end;
 end;
@@ -170,6 +199,11 @@ begin
   end;
   var Hang: string:= GetEnvironmentVariable(START_HANG_ENV);
   if (Hang <> '') and AStep.Contains(Hang) then Winapi.Windows.Sleep(INFINITE);
+end;
+
+procedure LoadSqliteEarly;
+begin
+  LoadLibrary(PChar(ExtractFilePath(ParamStr(0)) + 'sqlite3.dll')); { stays loaded: every database verb needs it to its end }
 end;
 
 procedure StartWatchEnd;

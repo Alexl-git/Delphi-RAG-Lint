@@ -469,12 +469,6 @@ function MembershipScanCount: Integer;
 /// (which sets the flag for one pass) sees no facts either.</returns>
 function DlOnlyActive: Boolean;
 
-/// <summary>Loads sqlite3.dll now instead of at the first connect of the process.</summary>
-/// <remarks>For a process that is about to start its first thread. Loading a library and starting a thread both take
-/// the lock of the Windows loader; one index start stood still for ever at exactly this load, in the second its status
-/// thread started (seen once, with a test engine that carries EurekaLog). Does nothing on a second call.</remarks>
-procedure LoadSqliteEarly;
-
 implementation
 
 uses
@@ -574,11 +568,6 @@ begin
   if H = 0 then Exit;
   @Fn:= GetProcAddress(H, 'sqlite3_config');
   GUriFilenames:= Assigned(Fn) and (Fn(SQLITE_CONFIG_URI, 1) = SQLITE_RESULT_OK);
-end;
-
-procedure LoadSqliteEarly;
-begin
-  EnsureUriFilenames;
 end;
 
 function IsImmutableIndexFile(const APath: string): Boolean;

@@ -31,11 +31,12 @@ function ParamStr(AIndex: Integer): string;
 /// its first character. Every other argument, "C:\dir\" and "C:\a\";"D:\b\" among them, is read as
 /// System.ParamStr reads it. A quote behind a letter alone ("ab\"c") stays unread: it can not be told from
 /// a folder followed by a file name ("C:\dir\"file.txt).</remarks>
-function SplitCommandLine(const ALine: string; out AEscaped: Boolean): TArray<string>;
+function SplitCommandLine(const ALine: string; out AEscaped: Boolean): TArray<string>; // dl:ok unused-public-symbol@919d -- REVIEWED 2026-12-26 W3-6: the tests feed whole command lines to it; a process can read only its own
 
 implementation
 
 uses
+  System.Math,
   System.SysUtils,
   Winapi.Windows;
 
@@ -52,7 +53,7 @@ var
 
 function CharAt(const ALine: string; APos: Integer): Char;
 begin
-  Result:= if (APos >= 1) and (APos <= Length(ALine)) then ALine[APos] else #0;
+  Result:= if InRange(APos, 1, Length(ALine)) then ALine[APos] else #0;
 end;
 
 function IsBlankOrEnd(C: Char): Boolean;
@@ -98,15 +99,15 @@ begin
 end;
 
 { One argument as System.ParamStr reads it; AEscape = True as soon as a quoted part holds an escaped quote. }
-function ReadPlain(const ALine: string; var APos: Integer; out AEscape: Boolean): string;
+procedure ReadPlain(const ALine: string; var APos: Integer; AText: TStringBuilder; out AEscape: Boolean);
 begin
-  Result := '';
+  AText.Clear;
   AEscape:= False;
   while not IsBlankOrEnd(CharAt(ALine, APos)) do
   begin
     if ALine[APos] <> QUOTE then
     begin
-      Result:= Result + ALine[APos];
+      AText.Append(ALine[APos]);
       Inc(APos);
       Continue;
     end;
@@ -119,7 +120,7 @@ begin
         AEscape:= True;
         Exit;
       end;
-      Result:= Result + ALine[APos];
+      AText.Append(ALine[APos]);
       Inc(APos);
     end;
     if APos <= Length(ALine) then Inc(APos);
@@ -128,12 +129,12 @@ end;
 
 { One argument by the rule of CommandLineToArgvW: 2n backslashes and a quote are n backslashes and the end of the
   quoted part, one backslash more makes the quote a character; "" inside a quoted part is a quote. }
-function ReadStandard(const ALine: string; var APos: Integer): string;
+procedure ReadStandard(const ALine: string; var APos: Integer; AText: TStringBuilder);
 var
   Inside : Boolean;
   Slashes: Integer;
 begin
-  Result:= '';
+  AText.Clear;
   Inside:= False;
   while (APos <= Length(ALine)) and (Inside or not IsBlankOrEnd(ALine[APos])) do
   begin
@@ -145,17 +146,17 @@ begin
     end;
     if CharAt(ALine, APos) <> QUOTE then
     begin
-      Result:= Result + StringOfChar(BACKSLASH, Slashes);
+      AText.Append(BACKSLASH, Slashes);
       if Slashes > 0 then Continue; { the character behind them is read by the next pass }
-      Result:= Result + ALine[APos];
+      AText.Append(ALine[APos]);
     end
     else
     begin
-      Result:= Result + StringOfChar(BACKSLASH, Slashes div PAIR_LEN);
-      if Odd(Slashes) then Result:= Result + QUOTE
+      AText.Append(BACKSLASH, Slashes div PAIR_LEN);
+      if Odd(Slashes) then AText.Append(QUOTE)
       else if Inside and (CharAt(ALine, APos + 1) = QUOTE) then
       begin
-        Result:= Result + QUOTE;
+        AText.Append(QUOTE);
         Inc(APos);
       end
       else Inside:= not Inside;
@@ -169,27 +170,32 @@ var
   At    : Integer;
   Start : Integer;
   Escape: Boolean;
-  Arg   : string;
+  Arg   : TStringBuilder;
 begin
   Result  := nil;
   AEscaped:= False;
   At      := 1;
-  while True do
-  begin
-    { an empty pair of quotes between blanks is no argument for System.ParamStr either }
-    while (At <= Length(ALine)) and ((ALine[At] <= LAST_BLANK) or ((ALine[At] = QUOTE) and (CharAt(ALine, At + 1) = QUOTE))) do
-      Inc(At, if ALine[At] = QUOTE then PAIR_LEN else 1);
-    if At > Length(ALine) then Break;
-    Start:= At;
-    Arg:= ReadPlain(ALine, At, Escape);
-    if Escape and (Length(Result) > 0) then { the program's own path is never read this way }
+  Arg     := TStringBuilder.Create;
+  try
+    while True do
     begin
-      AEscaped:= True;
-      At:= Start;
-      Arg:= ReadStandard(ALine, At);
+      { an empty pair of quotes between blanks is no argument for System.ParamStr either }
+      while (At <= Length(ALine)) and ((ALine[At] <= LAST_BLANK) or ((ALine[At] = QUOTE) and (CharAt(ALine, At + 1) = QUOTE))) do
+        Inc(At, if ALine[At] = QUOTE then PAIR_LEN else 1);
+      if At > Length(ALine) then Break;
+      Start:= At;
+      ReadPlain(ALine, At, Arg, Escape);
+      if Escape and (Length(Result) > 0) then { the program's own path is never read this way }
+      begin
+        AEscaped:= True;
+        At:= Start;
+        ReadStandard(ALine, At, Arg);
+      end;
+      if Arg.Length = 0 then Break; { System.ParamStr stops here too }
+      Result:= Result + [Arg.ToString];
     end;
-    if Arg = '' then Break; { System.ParamStr stops here too }
-    Result:= Result + [Arg];
+  finally
+    Arg.Free;
   end;
 end;
 
