@@ -148,6 +148,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Lint.Config
+  , DRagLint.V151.Dfm.Common  { TDfmProp }
   , DRagLint.V151.DFMB.Support
   , DRagLint.V154.DFM.Support
   , DRagLint.Core.FormText  { 2.7: a binary form as its text }
@@ -331,12 +332,53 @@ end;
   G-12 dfm-conflicting-accelerator
   --------------------------------------------------------------------------- }
 
+{ The accelerator of an object with a visible caption; #0 when it has none. }
+function VisibleAccelerator(const AObj: TDfmObj): Char;
+begin
+  Result:= #0;
+  if not IsAcceleratorClass(AObj.ClsName) or not AObj.Has('Caption') then Exit;
+  if BoolPropIs(AObj, 'Visible', False) or BoolPropIs(AObj, 'ShowAccelChar', False) then Exit;
+  Result:= AcceleratorOf(DecodeDfmString(AObj.Val('Caption')));
+end;
+
+{ 2.9: two items of the bar manager ABars with one letter in the same ItemLinks list: one menu or one bar shows both. One finding for
+  each item. }
+procedure CheckBarLinks(var ARun: TFormRun; const ABars: TDfmObj);
+begin
+  var LTold: TArray<TDfmObj>:= nil;
+  for var LHolder: TDfmObj in ARun.Model.All do
+    for var LProp: TDfmProp in LHolder.Props do
+      for var LList: TMatch in TRegEx.Matches(if SameText(LProp.Name, 'ItemLinks') then 'ItemLinks = ' + LProp.Value else LProp.Value,
+        'ItemLinks\s*=\s*<([^<>]*)>', [roIgnoreCase]) do
+      begin
+        var LSeen: TArray<TDfmObj>:= nil;
+        for var LLink: TMatch in TRegEx.Matches(LList.Groups[1].Value, '\bItemName\s*=\s*''(\w+)''', [roIgnoreCase]) do
+        begin
+          var LItem: TDfmObj:= ARun.Model.Find(LLink.Groups[1].Value);
+          if (LItem = nil) or (LItem.Parent <> ABars) or (VisibleAccelerator(LItem) = #0) then Continue;
+          for var LFirst: TDfmObj in LSeen do
+            if (LFirst <> LItem) and (VisibleAccelerator(LFirst) = VisibleAccelerator(LItem)) and not TArray.Contains<TDfmObj>(LTold, LItem) then
+            begin
+              LTold:= LTold + [LItem];
+              ARun.AddAtProp(RULE_CONFLICT_ACCEL, SEV_INFO, LItem, 'Caption',
+                Format('%s: %s uses the accelerator Alt+%s, the same as %s in the same menu or bar -- one of them can not be reached by its letter.',
+                  [LItem.ObjName, LItem.ClsName, VisibleAccelerator(LItem), LFirst.ObjName]));
+            end;
+          LSeen:= LSeen + [LItem];
+        end;
+      end;
+end;
+
 procedure CheckAccelerators(var ARun: TFormRun);
 begin
   for var P: TDfmObj in ARun.Model.All do
   begin
     { 2.9: a bar manager holds the items of all its menus and bars in one list; which of them stand in one menu is in ItemLinks }
-    if ContainsText(P.ClsName, 'BarManager') then Continue;
+    if ContainsText(P.ClsName, 'BarManager') then
+    begin
+      CheckBarLinks(ARun, P);
+      Continue;
+    end;
     var Seen: TDictionary<Char, TDfmObj>:= TDictionary<Char, TDfmObj>.Create;
     try
       for var K: TDfmObj in P.Kids do

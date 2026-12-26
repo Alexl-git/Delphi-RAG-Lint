@@ -3369,14 +3369,23 @@ begin
   FillChar(GTaEntered, SizeOf(GTaEntered), 0);
 end;
 
-{ 2.9: Integer(P2) - Integer(P1), the distance of two addresses: the low halves give it right for less than 2 GB. }
-function IsCastDifference(const ACast: TTSNode): Boolean;
+{ 2.9: Integer(P2) - Integer(P1), the distance of two addresses: the low halves give it right for less than 2 GB.
+  Integer(P) - SizeOf(T) is an address. }
+function IsCastDifference(const ACast: TTSNode; const ASrc: TBytes): Boolean;
+const
+  INT_TYPES: array[0..9] of string = ('Integer', 'Cardinal', 'LongInt', 'LongWord', 'DWORD', 'UINT', 'NativeInt', 'NativeUInt', 'Int64', 'UInt64');
+
+  function IsIntegerCast(const ACall: TTSNode): Boolean;
+  begin
+    var Ent: TTSNode:= ACall.ChildByField('entity');
+    Result:= (ACall.NodeType = 'exprCall') and (Ent.NodeType = 'identifier')
+      and MatchText(TEncoding.ANSI.GetString(ASrc, Ent.StartByte, Ent.EndByte - Ent.StartByte), INT_TYPES);
+  end;
+
 begin
   var Up: TTSNode:= ACast.Parent;
   Result:= (not Up.IsNull) and (Up.NodeType = 'exprBinary') and (Up.ChildByField('operator').NodeType = 'kSub')
-    and (Up.ChildByField('lhs').NodeType = 'exprCall') and (Up.ChildByField('rhs').NodeType = 'exprCall')
-    and (Up.ChildByField('lhs').ChildByField('entity').NodeType = 'identifier')
-    and (Up.ChildByField('rhs').ChildByField('entity').NodeType = 'identifier');
+    and IsIntegerCast(Up.ChildByField('lhs')) and IsIntegerCast(Up.ChildByField('rhs'));
 end;
 
 { 2.8 PREC28-B: Cardinal(P) mod 16 asks for the alignment: the low half answers it on every platform. }
@@ -4534,7 +4543,7 @@ var
             A0:= Args.NamedChild(0);
             if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))  // dl:ok boolean-expression-complexity@24a7 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
                and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) and not UnderGuard(N, NodeStr(A0))
-               and not IsCastDifference(N) then
+               and not IsCastDifference(N, PF.RawSrc) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
@@ -10533,6 +10542,7 @@ var
     Body:= ALit;
     if (Length(Body) >= 2) and (Body[1] = '''') then Body:= Copy(Body, 2, Length(Body) - 2);
     Body:= StringReplace(Body, '%%', '', [rfReplaceAll]);
+    Body:= TRegEx.Replace(Body, '^([^%]*%)\s*:', '$1'); { %: is index 0: in front of the others it changes nothing }
     if TRegEx.IsMatch(Body, '%\d*\s*:') then AComplex:= True; { %N: argument index; %: is index 0 }
     if BadSpec(ALit) <> '' then AComplex:= True; { what follows a malformed specifier pairs with no known argument }
     Kinds:= TList<Char>.Create;

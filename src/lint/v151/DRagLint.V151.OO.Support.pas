@@ -473,8 +473,8 @@ begin
       var Ty: string:= Low(TypeN);
       if not MatchStr(Ty, FLOAT_TYPES) then Continue;
       var Money: Boolean:= False;
-      { 2.9: the amount by which a routine changes a colour }
-      var Other: Boolean:= (D.NodeType = 'declArg') and MatchStr('amount', NameTokens(Txt(NameN))) and (ContainsStr(Low(D.Parent), 'color') or ContainsStr(Low(D.Parent), 'rgb'));
+      { 2.9: the amount by which a routine changes a colour: Amount and no word more }
+      var Other: Boolean:= (D.NodeType = 'declArg') and MatchText(Txt(NameN), ['Amount', 'AAmount', 'pAmount']) and (ContainsStr(Low(D.Parent), 'color') or ContainsStr(Low(D.Parent), 'rgb'));
       for var Tok: string in NameTokens(Txt(NameN)) do
       begin
         if MatchStr(Tok, NOT_MONEY_TOKENS) then Other:= True;

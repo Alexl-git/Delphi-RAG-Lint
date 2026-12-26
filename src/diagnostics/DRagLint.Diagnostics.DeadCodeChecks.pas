@@ -2951,10 +2951,11 @@ var
     end;
   end;
 
-  { 2.9: True when the statement right before the try constructs ALhsNorm: a constructor that raises inside the try leaves
-    that object in the variable, and the finally frees it (a decorator built around the object it replaces). }
-  function ConstructedRightBefore(const ATryNode: TTSNode; const ALhsNorm: string): Boolean;
+  { 2.9: True when the statement right before the try constructs ALhsNorm and ACtor receives that object: a constructor that
+    raises inside the try leaves it in the variable, and the finally frees it (a decorator built around the object it replaces). }
+  function ConstructedRightBefore(const ATryNode, ACtor: TTSNode; const ALhsNorm: string): Boolean;
   begin
+    if not TRegEx.IsMatch(NodeStr(ACtor.ChildByField('rhs')), '\((?:[^;]*[^\w.;])?' + TRegEx.Escape(ALhsNorm) + '\b', [roIgnoreCase]) then Exit(False);
     var LTry: TTSNode:= ATryNode;
     if (not LTry.Parent.IsNull) and (LTry.Parent.NodeType = 'statement') then LTry:= LTry.Parent;
     var LPrev: TTSNode:= LTry.PrevNamedSibling;
@@ -3524,7 +3525,7 @@ var
             { 2.5 FPFIX26-A: a BARE target that no enclosing routine declares is a field or a global
               (zero-initialised); qualified targets keep the Fix 4 behaviour. }
             if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm)
-              and not ConstructedRightBefore(N, CtorLhsNorm)
+              and not ConstructedRightBefore(N, Stmt, CtorLhsNorm)
               and not ((NilAssignedBeforeTry(N, CtorLhsNorm) or CapturedByAnonymousMethod(N, CtorLhsNorm)) and TryFinallyFreesVar(N, CtorLhsNorm, False))
               and ((CtorLhs.NodeType <> 'identifier') or DeclaredInEnclosingRoutine(N, CtorLhsNorm)) then
               EmitAt(Stmt, 'create-inside-try',
@@ -4604,14 +4605,45 @@ var
   end;
 
   { 2.9: a line of the unit that is no comment sets AField by its bare name (a nested routine, a with block, a method of a
-    class the walk did not join), or an attribute stands before the field: a container sets it. }
-  function SetElsewhere(const AField: TFieldInfo): Boolean;
+    class the walk did not join), or an attribute stands before the field: a container sets it. A write in a method of another
+    class that has a field of the same name is a write of that field; [Weak], [Unsafe] and [Volatile] set nothing. }
+  function SetElsewhere(const AField: TFieldInfo; AClass: Integer; const AClassMap: TDictionary<string, Integer>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>): Boolean;
+  const
+    NO_CONTAINER = '^\s*\[\s*(?:Weak|Unsafe|Volatile)(?:\s*,\s*(?:Weak|Unsafe|Volatile))*\s*\]';
+
+    { from the root down to the write at byte AAt: the method on the way tells the class }
+    function WritesOwnField(AAt: Integer): Boolean;
+    begin
+      Result:= False;
+      var Node: TTSNode:= PF.Tree.RootNode;
+      while not Node.IsNull do
+      begin
+        if (Node.NodeType = 'defProc') and not Node.ChildByField('header').IsNull then
+        begin
+          var Full: string:= LowerCase(Trim(NodeStr(Node.ChildByField('header').ChildByField('name'))));
+          var Other: Integer;
+          if (LastDelimiter('.', Full) > 0) and AClassMap.TryGetValue(Copy(Full, 1, LastDelimiter('.', Full) - 1), Other) then
+            Exit((Other <> AClass) and AFieldMaps[Other].ContainsKey(AField.NameLower));
+        end;
+        var Next: TTSNode:= Default(TTSNode);
+        for var I: Integer:= 0 to Node.NamedChildCount - 1 do
+          if (Integer(Node.NamedChild(I).StartByte) <= AAt) and (Integer(Node.NamedChild(I).EndByte) > AAt) then Next:= Node.NamedChild(I);
+        Node:= Next;
+      end;
+    end;
+
   begin
     var LDecl: TTSNode:= AField.DeclNode.Parent;
-    Result:= StartsStr('[', Trim(NodeStr(LDecl)));
-    if not Result and not LDecl.PrevNamedSibling.IsNull then Result:= ContainsText(LDecl.PrevNamedSibling.NodeType, 'attr');
-    Result:= Result or TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.RawSrc),
-      '^(?:(?!//).)*(?<![\w.])' + TRegEx.Escape(AField.NameLower) + '\s*:=', [roIgnoreCase, roMultiLine]);
+    var LAttr: string:= '';
+    if StartsStr('[', Trim(NodeStr(LDecl))) then LAttr:= NodeStr(LDecl)
+    else if not LDecl.PrevNamedSibling.IsNull and ContainsText(LDecl.PrevNamedSibling.NodeType, 'attr') then
+      LAttr:= NodeStr(LDecl.PrevNamedSibling);
+    if (LAttr <> '') and not TRegEx.IsMatch(LAttr, NO_CONTAINER, [roIgnoreCase]) then Exit(True);
+    Result:= False;
+    for var LWrite: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(PF.RawSrc),
+      '^(?:(?!//).)*?(?<![\w.])(' + TRegEx.Escape(AField.NameLower) + ')\s*:=', [roIgnoreCase, roMultiLine]) do
+      if not WritesOwnField(LWrite.Groups[1].Index - 1) then Exit(True);
   end;
 
   { Main referenced-never-set check. }
@@ -4669,7 +4701,7 @@ var
             ReadMaps[I].TryGetValue(FI.NameLower, ReadCnt);
             WriteCnt:= 0;
             WriteMaps[I].TryGetValue(FI.NameLower, WriteCnt);
-            if (ReadCnt > 0) and (WriteCnt = 0) and not AtTaken.ContainsKey(FI.NameLower) and not SetElsewhere(FI) then
+            if (ReadCnt > 0) and (WriteCnt = 0) and not AtTaken.ContainsKey(FI.NameLower) and not SetElsewhere(FI, I, ClassMap, FieldMaps) then
               EmitAt(FI.DeclNode, 'referenced-never-set',
                 Format('Field "%s" is read but never written -- it always holds its zero value',
                   [Trim(NodeStr(FI.DeclNode))]));
