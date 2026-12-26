@@ -34,3 +34,7 @@ begin
     ATarget[I] := ASource[I] * 2;
 end;
 ```
+
+## Delphi 5
+
+TArray came with Delphi 2009. In older versions declare the type: `type TValues = array of Integer`, with the element type that you need.

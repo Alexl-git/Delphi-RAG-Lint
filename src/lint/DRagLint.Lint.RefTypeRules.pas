@@ -535,7 +535,12 @@ type
     HomonymBase: Boolean;
     /// <summary>Declared `class sealed`; of a homonym, every one of them.</summary>
     Sealed    : Boolean;
+    /// <summary>The names of Closure that are the project's own class of an RTL, VCL or FMX root's name.</summary>
+    OwnRoots  : TArray<string>;
+    /// <summary>True when the type or an ancestor of it has this lower-case leaf name.</summary>
     function HasAncestor(const ALeaf: string): Boolean;
+    /// <summary>Adds a class to OwnRoots when it has a root's name and is not the root itself.</summary>
+    procedure NoteOwnRoot(const AClass: TSymbol);
   end;
 
   /// <summary>The static type of one expression.</summary>
@@ -608,11 +613,11 @@ type
       FReach   : TDictionary<Int64, TThreadReach>;
       FQuitReach: TDictionary<Int64, TThreadReach>;
       FUiOwners: TDictionary<string, TArray<string>>;
-      FOwnRoots: TDictionary<string, Boolean>;
       FEmitted : TDictionary<Int64, Boolean>;
       { True while the Execute being checked belongs to a class nothing constructs (1.47 U1). }
       FNeverBuilt: Boolean;
-      function ProjectOwnsName(const ALeaf: string): Boolean;
+      function SeesOwnClass(const ALeaf: string): Boolean;
+      function DescendsFromRoot(const AFacts: TTypeFacts; const ARoot: string): Boolean;
       function ClassNeverConstructed(const ALeaf: string): Boolean;
       function UiRootOf(const AFacts: TTypeFacts): string;
       function SourceNames(const APattern: string): Boolean;
@@ -789,6 +794,19 @@ begin
     if S = ALeaf then Exit(True);
 end;
 
+{ True for a class of the project, not one that comes with Delphi. }
+function IsOwnClass(const ASym: TSymbol): Boolean;
+begin
+  Result:= (ASym.Kind = skClass) and not (ASym.QualifiedName.StartsWith('Vcl.', True) or ASym.QualifiedName.StartsWith('FMX.', True)
+    or ASym.QualifiedName.StartsWith('System.', True));
+end;
+
+procedure TTypeFacts.NoteOwnRoot(const AClass: TSymbol);
+begin
+  var LName: string:= AClass.Name.ToLower;
+  if (MatchStr(LName, UI_ROOTS) or (LName = THREAD_ROOT)) and IsOwnClass(AClass) then OwnRoots:= OwnRoots + [LName];
+end;
+
 function PosKey(ALine, ACol: Integer): Int64;
 begin
   Result:= (Int64(ALine) shl POS_LINE_SHIFT) or Int64(ACol);
@@ -890,7 +908,6 @@ begin
   FReach   := TDictionary<Int64, TThreadReach>.Create;
   FQuitReach:= TDictionary<Int64, TThreadReach>.Create;
   FUiOwners:= TDictionary<string, TArray<string>>.Create;
-  FOwnRoots:= TDictionary<string, Boolean>.Create;
   FEmitted := TDictionary<Int64, Boolean>.Create;
   FQuery   := TFDQuery.Create(nil);
   FQuery.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
@@ -908,7 +925,6 @@ begin
   FRefQuery.Free;
   FQuery.Free;
   FEmitted.Free;
-  FOwnRoots.Free;
   FUiOwners.Free;
   FQuitReach.Free;
   FReach.Free;
@@ -1120,7 +1136,12 @@ begin
       if not Names.Contains(Leaf) then Names.Add(Leaf);
       { An alias in a heritage list: the class it landed on counts too, or is-never-true calls it unrelated. }
       if (A.ResolvedName <> '') and not Names.Contains(LeafOf(A.ResolvedName).ToLower) then Names.Add(LeafOf(A.ResolvedName).ToLower);
-      if A.Resolved then Continue;
+      if A.Resolved then
+      begin
+        var Root: string:= LeafOf(if A.ResolvedName <> '' then A.ResolvedName else A.Name).ToLower;
+        if (A.SymbolId > 0) and (MatchStr(Root, UI_ROOTS) or (Root = THREAD_ROOT)) then AFacts.NoteOwnRoot(AStore.GetSymbolById(A.SymbolId));
+        Continue;
+      end;
       if not AOutermost then
       begin
         Result:= False;
@@ -1154,6 +1175,7 @@ begin
   Result.IsIntf := ASym.Kind = skInterface;
   Result.Sealed := Result.IsClass and SameText(ASym.Directives, CLASS_DIRECTIVE_SEALED);
   if not (Result.IsClass or Result.IsIntf) then Exit;
+  Result.NoteOwnRoot(ASym);
   Result.Complete:= ClosureFromStore(AStore, ASym, AOutermost, Result);
 end;
 
@@ -1180,6 +1202,7 @@ begin
     Result.Sealed  := Result.Sealed and One.Sealed;
     Result.Complete:= Result.Complete and One.Complete;
     Result.HomonymBase:= Result.HomonymBase or One.HomonymBase;
+    Result.OwnRoots:= Result.OwnRoots + One.OwnRoots;
     var Keep: TArray<string>:= nil;
     for var N: string in Result.Closure do
       if One.HasAncestor(N) then Keep:= Keep + [N];
@@ -1909,20 +1932,25 @@ begin
   end;
 end;
 
-function TRefTypeScan.ProjectOwnsName(const ALeaf: string): Boolean;
+{ True when the file can see a class ALeaf of the project: its own, or one of a unit it uses. One elsewhere in the project
+  says nothing about this file. }
+function TRefTypeScan.SeesOwnClass(const ALeaf: string): Boolean;
 begin
-  if FOwnRoots.TryGetValue(ALeaf, Result) then Exit;
   Result:= False;
-  for var S: TSymbol in FStore.FindSymbolsByExactName(ALeaf) do
-    if (S.Kind = skClass) and not (S.QualifiedName.StartsWith('Vcl.', True) or S.QualifiedName.StartsWith('FMX.', True)
-      or S.QualifiedName.StartsWith('System.', True)) then
-    begin
-      Result:= True;
-      Break;
-    end;
-  FOwnRoots.Add(ALeaf, Result);
+  for var S: TSymbol in TypeRows(False, ALeaf) do
+  begin
+    if not IsOwnClass(S) then Continue;
+    if S.QualifiedName.StartsWith(FFileUnit + DOT_SEP, {IgnoreCase=}True) then Exit(True);
+    for var U: string in FFileUses do
+      if UnitNamed(UnitOfRow(S), U) then Exit(True);
+  end;
 end;
 
+{ True for a descendant of the RTL, VCL or FMX class ARoot, not of a project class of that name. }
+function TRefTypeScan.DescendsFromRoot(const AFacts: TTypeFacts; const ARoot: string): Boolean;
+begin
+  Result:= AFacts.HasAncestor(ARoot) and not MatchStr(ARoot, AFacts.OwnRoots) and not SeesOwnClass(ARoot);
+end;
 { True when no reference in the project names the class except the headers of its own method
   implementations (`procedure TExit.Execute`). Any other mention -- `TExit.Create`, a variable
   of the type, a descendant's heritage, a `class of` -- counts as a possible construction, as
@@ -1947,7 +1975,7 @@ begin
   Result:= '';
   if not AFacts.IsClass then Exit;
   for var I: Integer:= Low(UI_ROOTS) to High(UI_ROOTS) do
-    if AFacts.HasAncestor(UI_ROOTS[I]) and not ProjectOwnsName(UI_ROOTS[I]) then Exit(UI_ROOT_NAMES[I]);
+    if DescendsFromRoot(AFacts, UI_ROOTS[I]) then Exit(UI_ROOT_NAMES[I]);
 end;
 
 function TRefTypeScan.SourceNames(const APattern: string): Boolean;
@@ -1966,7 +1994,7 @@ begin
   if (FWithDepth > 0) or (not FactAt(ANode, Fact)) or (Fact.MemberSym > 0) or
      (not SourceNames(FORMS_UNIT_RX)) or SourceNames(OTHER_APP_UNIT_RX) then Exit;
   var Leaf: string:= if SameText(Name, APPLICATION_NAME) then ROOT_APPLICATION else ROOT_SCREEN;
-  if ProjectOwnsName(Leaf) then Exit;
+  if SeesOwnClass(Leaf) then Exit;
   for var I: Integer:= Low(UI_ROOTS) to High(UI_ROOTS) do
     if UI_ROOTS[I] = Leaf then Exit(UI_ROOT_NAMES[I]);
 end;
@@ -2475,7 +2503,7 @@ begin
   var Name: TTSNode:= Hdr.ChildByField(FIELD_NAME);
   if Name.IsNull or (not SameText(Text(Name.ChildByField(FIELD_RHS)), EXECUTE_NAME)) then Exit;
   var Cls: string:= Text(Name.ChildByField(FIELD_LHS));
-  if (not FactsOfName(Cls).HasAncestor(THREAD_ROOT)) or ProjectOwnsName(THREAD_ROOT) then Exit;
+  if not DescendsFromRoot(FactsOfName(Cls), THREAD_ROOT) then Exit;
   FNeverBuilt:= ClassNeverConstructed(LeafOf(Cls));
   try
     CheckThreadBody(ANode.ChildByField(FIELD_BODY), LeafOf(Cls) + DOT_SEP + EXECUTE_NAME);
@@ -2502,8 +2530,8 @@ begin
   var Known: Boolean:= False;
   for var S: string in THREAD_STARTS do
     if S = Start then Known:= True;
-  { A project class of that name is not the RTL's. }
-  if (not Known) or ProjectOwnsName(Parts[High(Parts) - 1]) then Exit;
+  { A project class of that name is not the RTL's, where the file can see it. }
+  if (not Known) or SeesOwnClass(Parts[High(Parts) - 1]) then Exit;
   var Entry: string:= TRegEx.Replace(Text(Ent), '\s+', '') + ' body';
   for var I: Integer:= 0 to Integer(Args.NamedChildCount) - 1 do
   begin

@@ -46,3 +46,7 @@ begin
   Result := TdxPBKDF2.DeriveKey(APassword, ASalt, ITERATIONS, 32);
 end;
 ```
+
+## Delphi 5
+
+The directive `static` came with Delphi 2006. In older versions leave it out: a class function works without it.

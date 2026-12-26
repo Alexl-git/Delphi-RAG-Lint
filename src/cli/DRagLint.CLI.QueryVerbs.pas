@@ -3454,7 +3454,7 @@ var
     O.AddPair('line', TJSONNumber.Create(ALine));
     O.AddPair('col' , TJSONNumber.Create(ACol ));
     { v164 CLI-TAILS: a readwrite / var site sits in writes but is NOT a plain write -- say so (absent on a plain row and on a pre-1.63 index). }
-    if MatchText(AAccess, [REF_ACCESS_READWRITE, REF_ACCESS_VAR]) then O.AddPair('access', AAccess);
+    if MatchText(AAccess, [REF_ACCESS_READWRITE, REF_ACCESS_VAR, ACCESS_MAYBE_BY_REFERENCE]) then O.AddPair('access', AAccess);
     if AResolvedBy <> '' then O.AddPair('resolved_by', AResolvedBy); { 2.2 LSPS7P: lsp rows only }
     if AResolution <> '' then O.AddPair('resolution', AResolution); { XERJ item 3: LAST key }
     AArr.AddElement(O);
@@ -3676,6 +3676,7 @@ begin
         Decls:= Store.FindSymbolsByExactName(QueryName);
         Refs := UsageRefsForName(Store, QueryName, Decls);
       end;
+      Refs:= WithArgumentUse(Store, Refs, Decls);
       for S in KeepSymbols(Shadow, DbPath, Store, Decls) do
       begin
         DeclO:= TJSONObject.Create;

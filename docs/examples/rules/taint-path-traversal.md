@@ -27,3 +27,7 @@ begin
   Result := TFile.ReadAllText(AFolder + '\' + Name, TEncoding.UTF8);
 end;
 ```
+
+## Delphi 5
+
+TPath and TFile came with Delphi 2010. In older versions use ExtractFileName for the name, and read the text with a TStringList.

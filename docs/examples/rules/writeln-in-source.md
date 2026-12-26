@@ -24,3 +24,7 @@ begin
   ALog('saving ' + AName);
 end;
 ```
+
+## Delphi 5
+
+Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
