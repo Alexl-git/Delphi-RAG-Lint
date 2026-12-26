@@ -61,7 +61,7 @@ type
       FInFlight: TDictionary<string, Boolean>                     ;
       { files whose notes are asked for again at the next Populate; until the answer the old ones show }
       FStale   : TDictionary<string, Boolean>;
-      function HasEntry(const pKey: string): Boolean;
+      function IsStale(const pKey: string): Boolean;
 
       { Both assume FLock is already held. }
       /// <summary><!-- drag-lint:auto sum -->Both assume FLock is already held.</summary>
@@ -255,8 +255,8 @@ type
       procedure PopulateOnce(const AFilePath, AExePath, ADbPath: string; const AOnStored: TProc = nil);
 
       /// <summary>The index changed: PopulateOnce asks once more for every file that has notes.</summary>
-      /// <remarks>The old notes stay until the new ones arrive. A file without any is not asked again: its answer may have
-      /// been a time-out, and a file too large to answer would then load the engine after every save.</remarks>
+      /// <remarks>The old notes go at once: until the new ones arrive the editor shows none, never an outdated number. A file
+      /// without any is not asked again: its answer may have been a time-out.</remarks>
       procedure ExpireAll;
 
       /// <remarks>
@@ -727,6 +727,7 @@ begin
     { Replacing an existing entry must free the old map, or the overwrite leaks
       exactly what the cap was added to bound. }
     if FByFile.TryGetValue(Key, Prev) and (Prev <> AInner) then Prev.Free;
+    FStale.Remove(Key);
     FByFile.AddOrSetValue(Key, AInner);
     TouchLocked(Key);
     EvictLocked;
@@ -834,8 +835,7 @@ begin
     out from under them. }
   FLock.Enter;
   try
-    HaveIt:= FByFile.ContainsKey(Key) and not FStale.ContainsKey(Key);
-    FStale.Remove(Key);
+    HaveIt:= FByFile.ContainsKey(Key);
     if HaveIt then TouchLocked(Key);
   finally
     FLock.Leave;
@@ -858,7 +858,7 @@ begin
       var
         Inn: TDictionary<Integer, string>;
       begin
-        if not AOk and HasEntry(Key) then Exit; { asked again after an index run: the notes of before stay }
+        if not AOk and IsStale(Key) then Exit; { it had notes before the index run: the next activation asks again }
         Inn:= TDictionary<Integer, string>.Create;
         if AOk and (Length(HLines) = Length(HCounts)) then
           for var K: Integer:= 0 to High(HLines) do
@@ -927,11 +927,11 @@ begin
   if AInner <> nil then StoreForFile(AKey, AInner);
 end;
 
-function TDragLintCodeLensCache.HasEntry(const pKey: string): Boolean;
+function TDragLintCodeLensCache.IsStale(const pKey: string): Boolean;
 begin
   FLock.Enter;
   try
-    Result:= FByFile.ContainsKey(pKey);
+    Result:= FStale.ContainsKey(pKey);
   finally
     FLock.Leave;
   end;
@@ -941,8 +941,14 @@ procedure TDragLintCodeLensCache.ExpireAll;
 begin
   FLock.Enter;
   try
-    for var Notes: TPair<string, TDictionary<Integer, string>> in FByFile do
-      if Notes.Value.Count > 0 then FStale.AddOrSetValue(Notes.Key, True);
+    for var Notes: TPair<string, TDictionary<Integer, string>> in FByFile.ToArray do
+      if Notes.Value.Count > 0 then
+      begin
+        FStale.AddOrSetValue(Notes.Key, True);
+        Notes.Value.Free;
+        FByFile.Remove(Notes.Key);
+        FOrder.Remove(Notes.Key);
+      end;
   finally
     FLock.Leave;
   end;
