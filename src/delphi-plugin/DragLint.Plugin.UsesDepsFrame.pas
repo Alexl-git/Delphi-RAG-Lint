@@ -851,6 +851,7 @@ const
   BTN_W      = 110;  { every button in this frame is the same width      }
   BTN_H      =  25;
   CAPTION_EXTRA = 20; { the frame line left and right of the caption of a section }
+  FRAME_PAD  =   4;  { room between the frame of a section and what is in it }
   BTN_PAD    =   8;  { room above and below a button caption             }
   BTN_TOP    =   3;  { room above and below a button in its strip        }
   BTN_GAP    =   6;  { horizontal gap between adjacent buttons           }
@@ -1063,6 +1064,8 @@ begin
   FTitle  := ACaption;
   ShowHint:= True;
   FitTitle;
+  { the list lay over the lower part of the caption and over the frame }
+  Padding.SetBounds(ScaleValue(FRAME_PAD), ScaleValue(FRAME_PAD), ScaleValue(FRAME_PAD), ScaleValue(FRAME_PAD));
   BuildControls;
 end;
 

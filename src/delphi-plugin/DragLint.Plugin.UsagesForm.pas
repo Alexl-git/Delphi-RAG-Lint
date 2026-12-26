@@ -136,6 +136,7 @@ uses
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.UsagesQuery
+  , DragLint.Plugin.TreeSelection
   , DragLint.Plugin.Theme       { ApplyIdeTheme / ThemedColor: follow the IDE light/dark theme }
   , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   , DragLint.Plugin.PlugUiCore   { UsageRowColors }
@@ -339,6 +340,7 @@ begin
   { v0.42: custom-draw caller rows so the searched identifier is highlighted
     (bold + amber) inside the code snippet. }
   FTree.OnAdvancedCustomDrawItem:= TreeAdvancedCustomDrawItem;
+  ShowSelectionInThemeColors(FTree); { the rows the routine above leaves to the tree }
 
   FLastCallerNode:= nil;
   FWidth:= 'narrow';

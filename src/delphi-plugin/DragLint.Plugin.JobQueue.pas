@@ -377,6 +377,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetState: TQueueState;
+    /// <summary>True while an index job (jkReindex) runs or waits in the queue.</summary>
+    /// <returns>False when the index is as fresh as the queue can make it.</returns>
+    /// <remarks>Any thread. A job held by HoldDb counts: the caller needs a time limit of its own.</remarks>
+    function IndexJobOpen: Boolean;
     /// <summary>Holds every pending and later-queued jkReindex / jkLintAll job whose
     /// first --db is ADb, until ReleaseDb(ADb). Other jobs, and jobs on other DBs, run
     /// as usual, in FIFO order past the held ones (C12 ask N6).</summary>
@@ -804,6 +808,19 @@ begin
   FLock.Enter;
   try
     Result:= FState;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+function TDragLintJobQueue.IndexJobOpen: Boolean;
+begin
+  FLock.Enter;
+  try
+    Result:= FState.Running and (FState.CurrentKind = jkReindex);
+    if Result then Exit;
+    for var J: TDragLintJob in FPending do
+      if J.Kind = jkReindex then Exit(True);
   finally
     FLock.Leave;
   end;

@@ -37,6 +37,11 @@ Preview disables Apply until you Preview again, and Apply refuses while a file i
 editor (save it first; the dialog never saves for you). Apply runs the preview's own command line, so a rename of a unit that
 several projects compile covers every owner, as the CLI does.
 
+**One rename after the other (2.9).** Apply writes the source files, not the index, so the plugin queues an index run for
+the project right after it. A Rename Symbol asked for while that run is open waits for it: the status bar shows
+*Rename Symbol waits until the index knows the last change...* and the dialog opens as soon as the index is ready (after
+60 seconds at the latest).
+
 ## Running it from the CLI
 The feature map's Mechanism column marks this row "delegates" -- the menu
 item runs the CLI `rename` verb rather than an in-process edit:

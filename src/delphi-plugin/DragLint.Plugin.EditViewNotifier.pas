@@ -141,6 +141,7 @@ uses
       with GDI rather than rasterised from the supplied SVGs }
     DragLint.Plugin.SeverityGlyph
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.EditorBarGuard
   ;
 
 { ---- TDragLintEditViewNotifier -------------------------------------------- }
@@ -642,9 +643,29 @@ procedure TDragLintEditServicesNotifier.AfterSave ; begin end;
 procedure TDragLintEditServicesNotifier.BeforeSave; begin end;
 procedure TDragLintEditServicesNotifier.Destroyed ; begin end;
 procedure TDragLintEditServicesNotifier.Modified  ; begin end;
-procedure TDragLintEditServicesNotifier.WindowShow(const EditWindow: INTAEditWindow; Show, LoadedFromDesktop: Boolean); begin end;
-procedure TDragLintEditServicesNotifier.WindowNotification( const EditWindow: INTAEditWindow; Operation: TOperation); begin end;
-procedure TDragLintEditServicesNotifier.WindowActivated( const EditWindow: INTAEditWindow); begin end;
+{ IDECLOSE29: the status bar of every editor window, as early as the IDE names the window. Idempotent. }
+procedure GuardWindowBar(const pEditWindow: INTAEditWindow);
+begin
+  if pEditWindow = nil then Exit;
+  try
+    GuardEditorBar(pEditWindow.StatusBar);
+  except
+    on E: Exception do DLT('editorbar', 'not guarded: ' + E.ClassName + ' ' + E.Message);
+  end;
+end;
+
+procedure TDragLintEditServicesNotifier.WindowShow(const EditWindow: INTAEditWindow; Show, LoadedFromDesktop: Boolean);
+begin
+  GuardWindowBar(EditWindow);
+end;
+procedure TDragLintEditServicesNotifier.WindowNotification( const EditWindow: INTAEditWindow; Operation: TOperation);
+begin
+  if Operation = opInsert then GuardWindowBar(EditWindow);
+end;
+procedure TDragLintEditServicesNotifier.WindowActivated( const EditWindow: INTAEditWindow);
+begin
+  GuardWindowBar(EditWindow);
+end;
 procedure TDragLintEditServicesNotifier.WindowCommand(const EditWindow: INTAEditWindow; Command, Param: Integer; var Handled: Boolean); begin end;
 procedure TDragLintEditServicesNotifier.EditorViewModified( const EditWindow: INTAEditWindow; const EditView: IOTAEditView);
 begin
@@ -784,6 +805,8 @@ begin
   if GESNotifierIdx >= 0 then Exit;
   if not Supports(BorlandIDEServices, IOTAEditorServices80, ESS) then Exit;
   GESNotifierIdx:= ESS.AddNotifier( TDragLintEditServicesNotifier.Create);
+  { the package can be installed into a running IDE: its windows are announced to nobody any more }
+  if ESS.TopView <> nil then GuardWindowBar(ESS.TopView.GetEditWindow);
 end;
 
 procedure UnregisterDragLintEditViewNotifier;
@@ -794,6 +817,7 @@ begin
     holding interface pointers into our soon-to-be-unloaded BPL and AVs
     on next paint / shutdown. }
   UnregisterAllViewNotifiers;
+  UnguardEditorBars;
   if GESNotifierIdx < 0 then Exit;
   if Supports(BorlandIDEServices, IOTAEditorServices80, ESS) then ESS.RemoveNotifier(GESNotifierIdx);
   GESNotifierIdx:= -1;

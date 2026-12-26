@@ -175,6 +175,7 @@ uses
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.TreeSelection
   , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   ;
 
@@ -204,6 +205,7 @@ type
       FRegex      : TCheckBox                  ; { v0.42: treat filter as regex }
       FCurrentFile: string                     ;
       FSyms       : TArray<TSymbolInfo>        ; { cached so filtering doesn't re-shell }
+      FSymsAsked  : Boolean                    ; { the engine's answer for FCurrentFile is still out }
       FDiags      : TArray<TDragLintDiagnostic>;
       FPopup      : TPopupMenu                 ; { v0.43: right-click nav menu }
       { v0.88 AutoFix: right-click Fix menu state. }
@@ -576,8 +578,9 @@ begin
               Break;
             end;
         if (Resolved <> '') and (GDbForFileMemo <> nil) then GDbForFileMemo.AddOrSetValue(Key, Resolved);
-        if (Resolved <> Shown) and (GStructureForm <> nil) and SameText(GStructureForm.FCurrentFile, FilePath) then
-          GStructureForm.RefreshForFile(FilePath);
+        if (Resolved <> Shown) and (GLiveStructureForms <> nil) then
+          for var Panel: TDragLintStructureForm in GLiveStructureForms do
+            if SameText(Panel.FCurrentFile, FilePath) then Panel.RefreshForFile(FilePath);
       end);
   except
     Result:= '';
@@ -719,6 +722,7 @@ begin
   FTree.ReadOnly     := True;
   FTree.ShowLines    := True;
   FTree.HideSelection:= False;
+  ShowSelectionInThemeColors(FTree);
   FTree.OnDblClick   := TreeDblClick;
   FTree.OnMouseDown  := TreeMouseDown;
   { 2026-10-13: Ctrl/Shift-click several Diagnostics rows, then Copy / Ctrl+C. }
@@ -852,6 +856,7 @@ begin
     FLblFile.Caption:= '(no active editor)';
     SetLength(FDiags, 0);
     SetLength(FSyms , 0);
+    FSymsAsked:= False;
     BuildTree(FSearch.Text);
     Exit;
   end;
@@ -872,10 +877,13 @@ begin
   FMetricsDb := DbPath;
   StructureCache.TryGetSymbols(AFilePath, FSyms);
   var Me: TObject:= Self;
+  FSymsAsked:= True;
   StructureCache.RefreshSymbolsAsync(AFilePath, ExePath, DbPath,
     procedure(const AFile: string; const ASymbols: TArray<TSymbolInfo>)
     begin
-      if (TObject(GStructureForm) <> Me) or not SameText(AFile, FCurrentFile) then Exit;
+      { every live panel, not the stand-alone window only: the one in the dock never saw its answer and stayed at (0) }
+      if (GLiveStructureForms = nil) or (GLiveStructureForms.IndexOf(TDragLintStructureForm(Me)) < 0) or not SameText(AFile, FCurrentFile) then Exit;
+      FSymsAsked:= False;
       FSyms:= ASymbols;
       DLT('structure', Format('RefreshForFile %s -> %d sym(s) (engine answered)', [ExtractFileName(AFile), Length(FSyms)]));
       BuildTree(FSearch.Text);
@@ -1022,7 +1030,8 @@ begin
       SetNodeGlyph(Node, KindGlyphIndex(GlyphClassFor(S.Kind)));
     end; // for
 
-    if AFilter = '' then RootSym.Text:= Format('Code Elements (%d)', [Shown])
+    if FSymsAsked and (Length(FSyms) = 0) then RootSym.Text:= 'Code Elements (asking the engine...)'
+    else if AFilter = '' then RootSym.Text:= Format('Code Elements (%d)', [Shown])
     else RootSym.Text:= Format('Code Elements (%d of %d)', [Shown, Length(FSyms)]);
 
     RootDiag.Expand(False);
@@ -1112,6 +1121,7 @@ begin
   // view leaves the tree showing the wrong region until the next paint.
   N.MakeVisible;
   FTree.Select(N); { a plain Select replaces any multi-row selection }
+  ScrollTreeToLeft(FTree);
   Result:= True;
 end;
 
@@ -1147,6 +1157,7 @@ begin
     if Root.getFirstChild <> nil then FTree.Select(Root.getFirstChild) { focus the top message line }
     else FTree.Select(Root); { no messages -> just the header }
     FTree.TopItem:= Root; { pin the Diagnostics header to the top of the view }
+    ScrollTreeToLeft(FTree);
   finally
     FTree.Items.EndUpdate;
   end;
