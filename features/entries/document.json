@@ -91,9 +91,9 @@
   "requires": ["index"],
   "pitfalls": ["Reindex first: the comment is written from what the index holds."],
   "verified": {
-    "date": "2026-12-24",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.5.0",
-    "surfaceHash": "b8a7046e5b9eee6f159cdaa673c4cb7c0c2281fe1fc31aee391443d528e514b9"
+    "build": "2.8.0",
+    "surfaceHash": "76ad1ace56dfac27834c35536631c22daa4f981e8ea6598816703fe20fe02d03"
   }
 }

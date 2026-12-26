@@ -436,7 +436,7 @@ uses
   DRagLint.Core.ReparseEstimate,
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir, draglint_description, draglint_extractor_version, draglint_resolver_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
-  , DRagLint.CLI.WriteTarget { which file a unit argument / a qualified name writes }
+  , DRagLint.CLI.WriteTarget // dl:unit DRagLint.CLI.WriteTarget accepted -- the refusal code belongs to the unit that decides which file a unit argument or a qualified name writes; this unit only prints it
   , Winapi.Windows
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
