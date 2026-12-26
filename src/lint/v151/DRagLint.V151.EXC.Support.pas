@@ -1378,6 +1378,8 @@ begin
   Todo:= TList<TPair<ISymbolStore, Int64>>.Create;
   try
     Result:= 0;
+    { AClassOrig is an ancestor already: its own members count (2.9) }
+    Todo.Add(TPair<ISymbolStore, Int64>.Create(FStore, Cls.Id));
     for Anc in FStore.GetTransitiveAncestors(Cls.Id) do  // dl:ok maybe-used-before-assignment@4d95 -- REVIEWED 2026-11-14 v151 INT: assigned on the path where the Seen flag is set; the Exit on not Seen guards the use
     begin
       if Anc.Resolved and (Anc.SymbolId > 0) then
@@ -1793,18 +1795,18 @@ end;
 procedure TExcRun.CheckMissingInherited(const ADef: TTSNode; const AInfo: TExcMethodInfo; const AClass: string);
 var
   Body, Hdr: TTSNode;
-  Cls      : TExcClassInfo;
 begin
   if (not AInfo.IsOverride) or AInfo.IsCtorDtor then Exit;
-  if not MatchText(AInfo.Name, ['loaded', 'createparams', 'createwnd', 'notification', 'setparent', 'paint']) then Exit;
-  if (AInfo.Name = 'paint') and FClasses.TryGetValue(AClass, Cls) and (Length(Cls.Parents) > 0)
-     and MatchText(Cls.Parents[0], ['tcustomcontrol', 'tgraphiccontrol', 'tcontrol', 'twincontrol']) then Exit;
+  { 2.9: no Paint here: a control that draws itself replaces the picture of its ancestor, that is the use of the hook }
+  if not MatchText(AInfo.Name, ['loaded', 'createparams', 'createwnd', 'notification', 'setparent']) then Exit;
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') then Exit;
   if ContainsNode(Body, 'inherited') or ContainsNode(Body, 'asm') then Exit;
   { 2.8 PREC28-B: every ancestor's body is empty (TStyleHook.Paint) }
   if LifeAbove(AClass, skMethod, AInfo.Name) = 0 then Exit;
   Hdr:= ADef.ChildByField('header');
+  { 2.9: the hooks are procedures; a function CreateParams makes an object of the descendant's own class }
+  if StartsText('function', Trim(NodeStr(Hdr))) then Exit;
   EmitAt(Hdr.ChildByField('name'), 'missing-inherited-call',
     Format('Override "%s" does not call inherited: the ancestor''s own work for this hook is skipped', [AInfo.Name]),
     'warning');

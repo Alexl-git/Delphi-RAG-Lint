@@ -122,9 +122,10 @@ type
   end;
 
 const
-  MONEY_TOKENS: array[0..29] of string = ('price', 'preis', 'amount', 'betrag', 'cost', 'kosten', 'salary',
+  { 2.9: no discount: that is as often a percentage }
+  MONEY_TOKENS: array[0..26] of string = ('price', 'preis', 'amount', 'betrag', 'cost', 'kosten', 'salary',
     'gehalt', 'balance', 'saldo', 'money', 'geld', 'wage', 'lohn', 'fee', 'gebuehr', 'invoice', 'rechnung',
-    'vat', 'mwst', 'tax', 'steuer', 'revenue', 'umsatz', 'discount', 'rabatt', 'skonto', 'payment', 'zahlung',
+    'vat', 'mwst', 'tax', 'steuer', 'revenue', 'umsatz', 'payment', 'zahlung',
     'currency');
   { x .. sat: the amount of a drawing on an axis or of a colour part; estimated: the cost unit of a query plan (PREC28-B) }
   NOT_MONEY_TOKENS: array[0..30] of string = ('ambient', 'diffuse', 'specular', 'x', 'y', 'z', 'ax', 'ay', 'az', 'as', 'al', 'hue', 'sat', 'estimated', 'percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',

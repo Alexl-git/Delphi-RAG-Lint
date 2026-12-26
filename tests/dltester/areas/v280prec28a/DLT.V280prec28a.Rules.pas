@@ -151,6 +151,21 @@ type
     [TestCase('empty loop: the condition does the work', 'empty-loop-body,p29_rules,uShapes.pas,1')]
     [TestCase('and chain: a routine that reads on', 'duplicate-logical-operand,p29_rules,uShapes.pas,1')]
     [TestCase('two var parameters: EmptyParam', 'same-variable-two-var-params,p29_rules,uTwoVars.pas,1')]
+    [TestCase('free: only a guard that raises stands between', 'unprotected-object-free,p29_more,uShapesB.pas,1')]
+    [TestCase('free: a unit of tests', 'unprotected-object-free,p29_more,uTestsB.pas,0')]
+    [TestCase('field: a container, a nested routine or a with block sets it', 'referenced-never-set,p29_more,uShapesB.pas,1')]
+    [TestCase('hook: a control that paints itself', 'missing-inherited-call,p29_more,uShapesB.pas,1')]
+    [TestCase('cast: the distance of two addresses', 'win64-pointer-cast,p29_more,uShapesB.pas,1')]
+    [TestCase('indentation: a block head that is commented out', 'misleading-indentation,p29_more,uShapesB.pas,1')]
+    [TestCase('string base: Copy and Insert take 0 as 1', 'string-index-base,p29_more,uShapesB.pas,1')]
+    [TestCase('list: a combo box and the last line before Exit', 'missing-begin-update,p29_more,uShapesB.pas,1')]
+    [TestCase('stream: a read of the whole stream', 'stream-read-result-ignored,p29_more,uShapesB.pas,1')]
+    [TestCase('handle: a library kept for its entry points', 'handle-leak,p29_more,uShapesB.pas,1')]
+    [TestCase('money: a discount', 'money-as-float,p29_more,uShapesB.pas,1')]
+    [TestCase('uses: a type inside the ancestor', 'unit-missing-from-uses,p29_more,uNames.pas,1')]
+    [TestCase('taint: the user writes the whole statement', 'taint-sql-injection,p29_more,uSqlTool.pas,2')]
+    [TestCase('sql: UPDATE OR INSERT names its row', 'sql-update-delete-without-where,p29_more,uSqlTool.pas,1')]
+    [TestCase('inherited: the ancestor of another unit declares it', 'inherited-without-ancestor,p29_more,uFormChild.pas,1')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
     /// <summary>The finding lines of a rule in a form file.</summary>
     /// <param name="pRule">Rule id.</param>

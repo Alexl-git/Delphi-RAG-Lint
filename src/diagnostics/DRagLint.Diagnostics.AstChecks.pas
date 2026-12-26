@@ -3368,6 +3368,16 @@ begin
   FillChar(GTaEntered, SizeOf(GTaEntered), 0);
 end;
 
+{ 2.9: Integer(P2) - Integer(P1), the distance of two addresses: the low halves give it right for less than 2 GB. }
+function IsCastDifference(const ACast: TTSNode): Boolean;
+begin
+  var Up: TTSNode:= ACast.Parent;
+  Result:= (not Up.IsNull) and (Up.NodeType = 'exprBinary') and (Up.ChildByField('operator').NodeType = 'kSub')
+    and (Up.ChildByField('lhs').NodeType = 'exprCall') and (Up.ChildByField('rhs').NodeType = 'exprCall')
+    and (Up.ChildByField('lhs').ChildByField('entity').NodeType = 'identifier')
+    and (Up.ChildByField('rhs').ChildByField('entity').NodeType = 'identifier');
+end;
+
 { 2.8 PREC28-B: Cardinal(P) mod 16 asks for the alignment: the low half answers it on every platform. }
 function OnlyLowBitsUsed(const ACast: TTSNode): Boolean;
 begin
@@ -4522,7 +4532,8 @@ var
           begin
             A0:= Args.NamedChild(0);
             if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))  // dl:ok boolean-expression-complexity@24a7 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
-               and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) and not UnderGuard(N, NodeStr(A0)) then
+               and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) and not UnderGuard(N, NodeStr(A0))
+               and not IsCastDifference(N) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
@@ -5387,6 +5398,9 @@ var
     Result:= AInTry and NilAssignFollows(Integer(AFree.EndByte), AVar);
     Result:= Result or (AInBranch and Handed.ContainsKey(AVar));
     Result:= Result or OnlySeparators(AConstructedEnd, Integer(AFree.StartByte));
+    { 2.9: only a test that the object is there, which raises when it is not }
+    Result:= Result or TRegEx.IsMatch(SrcSpan(AConstructedEnd, Integer(AFree.StartByte)),
+      '^[\s;]*if\s+(?:not\s+Assigned\s*\(\s*(\w+)\s*\)|(\w+)\s*=\s*nil)\s+then\s+raise\b[^;]*;\s*$', [roIgnoreCase]);
   end;
 
   { SLZ-RULE1: every local the routine passes as a call argument (FreeAndNil /
@@ -5622,6 +5636,8 @@ begin
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
+  { 2.9: a test that raises has failed and its process ends soon: what it did not free costs nothing }
+  if TRegEx.IsMatch(SrcSpan(0, Length(Src)), '\buses\b[^;]*\b(?:DUnitX\.)?TestFramework\b', [roIgnoreCase]) then Exit;
   Findings:= TList<TLintFinding>.Create;
   try
 
