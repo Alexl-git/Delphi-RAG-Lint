@@ -3653,35 +3653,35 @@ begin
       var GroupNo: TArray<Integer>:= Splitter.Split(LabelsOfSites);
       for var First: Integer:= 0 to High(GroupNo) do
       begin
-      if GroupNo[First] <> First then Continue;
-      Sorted:= TList<TSwitchSite>.Create;
-      try
-        for var SiteNo: Integer:= 0 to High(GroupNo) do
-          if GroupNo[SiteNo] = First then Sorted.Add(Sites[SiteNo]);
-        NDistinct:= CountDistinctMethods(Sorted);
-        if NDistinct < MIN_DISTINCT_METHODS then Continue;
-        Sorted.Sort(TComparer<TSwitchSite>.Construct(
-          function(const A, B: TSwitchSite): Integer
+        if GroupNo[First] <> First then Continue;
+        Sorted:= TList<TSwitchSite>.Create;
+        try
+          for var SiteNo: Integer:= 0 to High(GroupNo) do
+            if GroupNo[SiteNo] = First then Sorted.Add(Sites[SiteNo]);
+          NDistinct:= CountDistinctMethods(Sorted);
+          if NDistinct < MIN_DISTINCT_METHODS then Continue;
+          Sorted.Sort(TComparer<TSwitchSite>.Construct(
+            function(const A, B: TSwitchSite): Integer
+            begin
+              Result:= CompareText(A.FilePath, B.FilePath);
+              if Result = 0 then Result:= A.Line - B.Line;
+            end));
+          for S in Sorted do
           begin
-            Result:= CompareText(A.FilePath, B.FilePath);
-            if Result = 0 then Result:= A.Line - B.Line;
-          end));
-        for S in Sorted do
-        begin
-          F:= Default(TLintFinding);
-          F.RuleId  := 'repeated-type-switch';
-          F.Severity:= 'info';
-          F.Message := Format('Type-switch on ''%s'' is repeated across %d methods -- consider replacing the conditional with polymorphism.', [S.Original, NDistinct]);
-          F.FilePath:= S.FilePath;
-          F.StartLine:= S.Line;
-          F.StartCol := S.Col;
-          F.EndLine  := S.Line;
-          F.EndCol   := S.Col + 4; { length of 'case' keyword }  // dl:ok magic-literal@656e -- REVIEWED 2026-11-21 SLZ-S05: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-          Findings.Add(F);
+            F:= Default(TLintFinding);
+            F.RuleId  := 'repeated-type-switch';
+            F.Severity:= 'info';
+            F.Message := Format('Type-switch on ''%s'' is repeated across %d methods -- consider replacing the conditional with polymorphism.', [S.Original, NDistinct]);
+            F.FilePath:= S.FilePath;
+            F.StartLine:= S.Line;
+            F.StartCol := S.Col;
+            F.EndLine  := S.Line;
+            F.EndCol   := S.Col + 4; { length of 'case' keyword }  // dl:ok magic-literal@656e -- REVIEWED 2026-11-21 SLZ-S05: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+            Findings.Add(F);
+          end;
+        finally
+          Sorted.Free;
         end;
-      finally
-        Sorted.Free;
-      end;
       end;
     end;
     Result:= Findings.ToArray;
