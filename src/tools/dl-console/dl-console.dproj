@@ -112,6 +112,7 @@
         <DCCReference Include="DRagLint.Console.Results.pas"/>
         <DCCReference Include="DRagLint.Console.OpenAt.pas"/>
         <DCCReference Include="..\..\charts\DRagLint.Charts.DocInsight.pas"/>
+        <DCCReference Include="..\..\charts\DRagLint.CodeMap.Steps.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas"/>

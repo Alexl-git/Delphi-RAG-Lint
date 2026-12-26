@@ -40,6 +40,10 @@ type
   /// <param name="pTarget">The new --target (qualified name).</param>
   /// <param name="pInFile">The --in file of the chart shown last ('' when unknown).</param>
   TChartRecentreProc = reference to procedure(const pQuestion, pTarget, pInFile: string);
+  /// <summary>Answers a click in a page about code maps.</summary>
+  /// <param name="pPage">The page on screen.</param>
+  /// <param name="pEvent">The click.</param>
+  TChartCodeMapProc = reference to procedure(const pPage: string; const pEvent: TChartEvent);
 
 /// <summary>Whether the chart panel can be used: drag-lint-view.exe sits beside the plugin BPL or the engine.</summary>
 /// <returns>True when the host exe was found; Reports then asks without --open and calls ShowChartBundle.</returns>
@@ -57,6 +61,10 @@ procedure ShowChartBundle(const pBundle, pTitle: string; pMode: TChartTabMode; c
 /// <summary>Sets the handler that runs a recentre from the chart page (DragLint.Plugin.Reports sets it).</summary>
 /// <param name="pProc">The handler; nil clears it, and a recentre is then only logged.</param>
 procedure SetChartRecentreHandler(const pProc: TChartRecentreProc);
+
+/// <summary>Sets the handler of the pages about code maps (DragLint.Plugin.CodeMapsIde sets it).</summary>
+/// <param name="pProc">The handler; nil = the clicks do nothing.</param>
+procedure SetChartCodeMapHandler(const pProc: TChartCodeMapProc);
 
 /// <summary>Unregisters the dockable form and forgets it. Idempotent; the IDE frees the window, whose frame kills
 /// the host.</summary>
@@ -93,6 +101,7 @@ type
     FInFile: string;
     procedure OpenSource(const pFile: string; pLine: Integer);
     procedure Recentre(const pQuestion, pTarget: string);
+    procedure CodeMapClick(const pEvent: TChartEvent);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -134,6 +143,7 @@ var
   GChartWatch: TChartFormWatch = nil;
   GChartFrame: TDragLintChartFrame = nil;  // dl:ok global-form-variable@764f -- a weak pointer to the IDE-owned frame, set and cleared by the frame itself
   GRecentre: TChartRecentreProc = nil;
+  GCodeMap: TChartCodeMapProc = nil;
 
 function FindViewHostExe: string;
 var
@@ -161,6 +171,7 @@ begin
   FView.OnFindHost:= FindViewHostExe;
   FView.OnOpenSource:= OpenSource;
   FView.OnRecentre:= Recentre;
+  FView.OnCodeMap:= CodeMapClick;
   FView.OnLog:=
     procedure(const pText: string)
     begin
@@ -185,6 +196,11 @@ procedure TDragLintChartFrame.OpenSource(const pFile: string; pLine: Integer);
 begin
   if not SendOpenSource(pFile, pLine) then
     DebugLog(Format(LOG_PREFIX + 'open %s:%d not delivered (open-source pipe not listening?)', [pFile, pLine]));
+end;
+
+procedure TDragLintChartFrame.CodeMapClick(const pEvent: TChartEvent);
+begin
+  if Assigned(GCodeMap) then GCodeMap(FView.ShownPage, pEvent);
 end;
 
 procedure TDragLintChartFrame.Recentre(const pQuestion, pTarget: string);
@@ -279,6 +295,11 @@ begin
   GRecentre:= pProc;
 end;
 
+procedure SetChartCodeMapHandler(const pProc: TChartCodeMapProc);
+begin
+  GCodeMap:= pProc;
+end;
+
 procedure ShowChartBundle(const pBundle, pTitle: string; pMode: TChartTabMode; const pInFile: string);
 var
   NTA: INTAServices;
@@ -330,6 +351,7 @@ begin
   GChartForm:= nil;  { owned and freed by the IDE (the frame's destructor kills the host) }
   GChartDockable:= nil;
   GRecentre:= nil;
+  GCodeMap:= nil;
   FreeAndNil(GChartWatch);
 end;
 

@@ -1020,8 +1020,8 @@ begin
   Writeln('                               A map is the file <index folder>\maps\<map>.dlmap.json: names, groups and notes, no path and no link. Commit it and share it.');
   Writeln('                               In every codemap verb <map> may also be the full path of a *.dlmap.json file.');
   Writeln('                               Exit 0 = done; 1 = a name does not stand for one node or symbol (check: such a node; else nothing is changed); 2 = usage, no index, or a map that cannot be used; 3 = unknown flag.');
-  Writeln('  drag-lint codemap list       [--json] (--db <file.sqlite> | --project <X.dproj>)');
-  Writeln('                               The maps in the maps folder of the index.');
+  Writeln('  drag-lint codemap list       [--json | --html [--output <file>]] (--db <file.sqlite> | --project <X.dproj>)');
+  Writeln('                               The maps in the maps folder of the index. --html is the page the DL Console and RAD Studio show.');
   Writeln('  drag-lint codemap add        <map> <qname>... [--group <group>] (--db <file.sqlite> | --project <X.dproj>)');
   Writeln('                               All of the names or none. An overload needs its parameter types: "Unit.Class.Method(Integer)".');
   Writeln('  drag-lint codemap remove     <map> <qname>... (--db <file.sqlite> | --project <X.dproj>)');
@@ -1036,6 +1036,10 @@ begin
   Writeln('                               The nodes and the links between them, read from the index at every show and never stored. --html is one page that needs no Graphviz. Same map and same index give the same bytes.');
   Writeln('  drag-lint codemap check      <map> [--json] (--db <file.sqlite> | --project <X.dproj>)');
   Writeln('                               Names each node that is not in the index any more, or means more than one symbol now, with the nearest names.');
+  Writeln('  drag-lint codemap edit       <map> [<qname>] --do <step> [--text <text>] --output <file> (--db <file.sqlite> | --project <X.dproj>)');
+  Writeln('                               One click in the window of a map: changes a working copy below the temporary folder, writes its page to <file>; exit 1 = refused, the page says why.');
+  Writeln('                               Steps with <qname>: add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note. Without: open, new, save, save-as, discard.');
+  Writeln('                               --text is the group, the note or the new name. Only save, save-as and new write a map file; the working copy stays until then.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -2747,8 +2751,8 @@ begin
     Writeln('                               A map is the file <index folder>\maps\<map>.dlmap.json: names, groups and notes, no path and no link. Commit it and share it.');
     Writeln('                               In every codemap verb <map> may also be the full path of a *.dlmap.json file.');
     Writeln('                               Exit 0 = done; 1 = a name does not stand for one node or symbol (check: such a node; else nothing is changed); 2 = usage, no index, or a map that cannot be used; 3 = unknown flag.');
-    Writeln('  drag-lint codemap list       [--json] (--db <file.sqlite> | --project <X.dproj>)');
-    Writeln('                               The maps in the maps folder of the index.');
+    Writeln('  drag-lint codemap list       [--json | --html [--output <file>]] (--db <file.sqlite> | --project <X.dproj>)');
+    Writeln('                               The maps in the maps folder of the index. --html is the page the DL Console and RAD Studio show.');
     Writeln('  drag-lint codemap add        <map> <qname>... [--group <group>] (--db <file.sqlite> | --project <X.dproj>)');
     Writeln('                               All of the names or none. An overload needs its parameter types: "Unit.Class.Method(Integer)".');
     Writeln('  drag-lint codemap remove     <map> <qname>... (--db <file.sqlite> | --project <X.dproj>)');
@@ -2763,6 +2767,10 @@ begin
     Writeln('                               The nodes and the links between them, read from the index at every show and never stored. --html is one page that needs no Graphviz. Same map and same index give the same bytes.');
     Writeln('  drag-lint codemap check      <map> [--json] (--db <file.sqlite> | --project <X.dproj>)');
     Writeln('                               Names each node that is not in the index any more, or means more than one symbol now, with the nearest names.');
+    Writeln('  drag-lint codemap edit       <map> [<qname>] --do <step> [--text <text>] --output <file> (--db <file.sqlite> | --project <X.dproj>)');
+    Writeln('                               One click in the window of a map: changes a working copy below the temporary folder, writes its page to <file>; exit 1 = refused, the page says why.');
+    Writeln('                               Steps with <qname>: add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note. Without: open, new, save, save-as, discard.');
+    Writeln('                               --text is the group, the note or the new name. Only save, save-as and new write a map file; the working copy stays until then.');
     Exit;
   end;
   Result := False;

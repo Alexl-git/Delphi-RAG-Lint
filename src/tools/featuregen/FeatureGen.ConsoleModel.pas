@@ -128,7 +128,7 @@ const
   WRITE_FLAGS: TArray<string> = [FLAG_APPLY, '--replace', '--in-place', '--discard', '--save', '--update-doc'];
 
   { Commands whose plain run writes although their usage line does not show it (no --dry-run, no needed --output). }
-  WRITING: TArray<string> = ['ai-credential clear', 'ai-credential set', 'codemap add', 'codemap group', 'codemap new', 'codemap note', 'codemap remove',
+  WRITING: TArray<string> = ['ai-credential clear', 'ai-credential set', 'codemap add', 'codemap edit', 'codemap group', 'codemap new', 'codemap note', 'codemap remove',
     'compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
     'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'lsp-stats', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'repo backup', 'repo import-fb',
     'repo init', 'repo restore', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'warm-rule-cache', 'workspace add',
@@ -493,7 +493,9 @@ end;
 
 procedure RefineText(const pWords: string; var pParam: TDLParam);
 begin
-  if MatchStr(pParam.Arg, ['<full|quick>', '<report|csv|bundle>']) then
+  if pParam.Arg = '<group>' then
+    Exit  // a name; <x.groupproj> is a file
+  else if MatchStr(pParam.Arg, ['<full|quick>', '<report|csv|bundle>']) then
     SetChoices(pParam, pParam.Arg.Trim(['<', '>']).Split(['|']))
   else if (pParam.Flag = '--platform') and not MatchStr(pWords, ['index', 'library-drift']) then
     SetChoices(pParam, ['win32', 'win64'])

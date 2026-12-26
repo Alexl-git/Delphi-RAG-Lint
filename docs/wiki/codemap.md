@@ -9,7 +9,37 @@ drawing is as current as the index.
 
 No AI model is used. The index is only read.
 
-## A first map
+## Grow a map by clicking
+
+* **DL Console:** open the project, go to the **Charts** tab, pick **Project: Maps** and press **Show**.
+* **RAD Studio:** choose `drag-lint > Reports > Maps of the project`. The page opens in the drag-lint Chart window.
+
+The page lists the maps beside the index of the project. Press a name to open that map, or type a name and press **New map**.
+
+A click on a node (or Enter, when it has the focus) opens its menu:
+
+| Entry | What it does |
+|---|---|
+| **Show callers**, **Show what it calls** | puts these routines on the map |
+| **Show users**, **Show what it uses** | puts the units or types and routines that use it, or that it uses, on the map |
+| **Show ancestors**, **Show descendants**, **Show fields** | for a type; the fields also for a routine |
+| **Put in group**, **Take out of its group**, **Set note** | the group gives the node its colour |
+| **Open the declaration** | opens the source; a double click on the node does the same |
+| **Remove from the map** | takes the node off; the source is not touched |
+
+A double quote that you type in a group or a note is kept as a single quote.
+
+**Add to the map** adds a unit, type or routine by its name. One step adds at most 60 nodes; with more the page says how many
+there are, and you add the ones you want by name.
+
+**Your changes are kept apart until you press Save.** The mark at the top says *unsaved changes* or *saved*. The working copy lies below
+your temporary folder. When you close the window, it is still there the next time you open the map. **Discard changes** goes back to the saved map.
+**Save as** writes a new map, goes on with that one, and leaves the old one as it was. When somebody else changed the file of the map since you
+opened it, for example by an update from version control, **Save** refuses and says so.
+
+In a web browser the same page can only be read, and it says so.
+
+## A first map from the command line
 
 ```text
 drag-lint codemap new orders --text "how an order is saved" --project App.dproj
@@ -43,7 +73,8 @@ links (read from the index now):
 | `note <map> [<qname>] --text "<note>"` | writes a note on a node, or on the map; `--clear` instead of `--text` removes it |
 | `show <map> [--html, --dot or --json] [--output <file>]` | the nodes and the links between them |
 | `check <map> [--json]` | names the nodes that no longer fit |
-| `list [--json]` | the maps of the project |
+| `list [--json, or --html [--output <file>]]` | the maps of the project |
+| `edit <map> [<qname>] --do <step> [--text <text>] --output <file>` | one click in the window of a map, see below |
 
 An action on several names does all of them or none.
 
@@ -96,8 +127,23 @@ interface leads to the method of the interface, not to the classes behind it.
 drag-lint codemap show orders --html --output orders.html --project App.dproj
 ```
 
-This writes one page with the drawing and two tables. It needs no Graphviz and no network, and follows the light or dark setting
+This writes one page with the drawing and two tables, for reading and passing on. It needs no Graphviz and no network, and follows the light or dark setting
 of your system. Paths on it are relative to the project folder, and a file from another top folder or drive is named without its path, so the page can be passed on. Look at your notes first: they are on it.
+
+No two labels of lines cover each other. On a crowded map a label without a free place is left out: hold the mouse on the line, or
+read the table of links.
+
+### What the windows run
+
+Each click in the DL Console or in RAD Studio is one command, for example:
+
+```text
+drag-lint codemap edit orders UOrders.TOrder.Save --do callers --output page.html --project App.dproj
+drag-lint codemap edit orders --do save --output page.html --project App.dproj
+```
+
+`--do` takes `open`, `new`, `add`, `remove`, one of the kinds of `related`, `group`, `ungroup`, `note`, `save`, `save-as` or `discard`; `--text` is
+the group, the note or the new name. The page of `edit` holds full paths for the jump to the source: pass on the page of `show`, not this one.
 
 ## When the code changes
 
@@ -137,7 +183,7 @@ A file with another `schema` or an unknown key is refused and left as it is.
 | Code | Meaning |
 |---|---|
 | 0 | done |
-| 1 | a name does not stand for one symbol or node; `check`: at least one such node |
+| 1 | a name does not stand for one symbol or node; `check`: at least one such node; `edit`: the step was refused, the page says why |
 | 2 | wrong command line, no index, no such map, or a map file that cannot be used or written |
 | 3 | unknown flag |
 

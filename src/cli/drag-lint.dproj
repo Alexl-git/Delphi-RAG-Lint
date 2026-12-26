@@ -844,6 +844,9 @@
         <DCCReference Include="..\charts\DRagLint.CodeMap.Store.pas"/>
         <DCCReference Include="..\charts\DRagLint.CodeMap.Index.pas"/>
         <DCCReference Include="..\charts\DRagLint.CodeMap.Render.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.Steps.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.EditPage.pas"/>
+        <DCCReference Include="..\charts\DRagLint.CodeMap.Edit.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FindingsSource.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ChangeHistory.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TestReach.pas"/>

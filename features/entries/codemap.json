@@ -8,17 +8,22 @@
   "summary": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
   "intro": "Read this when you explain a part of a program again and again: put the units, classes and routines that matter on a map, with groups and notes, and keep it with the project. The links are read from the index each time, so the drawing is never older than the index, and check tells you which entries were renamed or removed.",
   "help": {
-    "what": "`drag-lint codemap` keeps a hand-made map in the file `<name>.dlmap.json` beside the index: qualified names, groups and notes, no path and no link. `show` draws the nodes with the links the index has between them, as text, JSON, Graphviz dot or one page. `related` lists the callers, callees, users, used types, ancestors, descendants or fields of a symbol, so that the map can grow. `check` names the entries that no longer fit.",
+    "what": "`drag-lint codemap` keeps a hand-made map in the file `<name>.dlmap.json` beside the index: qualified names, groups and notes, no path and no link. `show` draws the nodes with the links the index has between them, as text, JSON, Graphviz dot or one page. `related` lists the callers, callees, users, used types, ancestors, descendants or fields of a symbol, so that the map can grow. `check` names the entries that no longer fit. In the DL Console (Charts, **Project: Maps**) and in RAD Studio (**drag-lint > Reports > Maps of the project**) you grow the map by clicking and save it.",
     "when": "Use it for a part of the program you come back to: a flow for a new colleague, the classes of a feature, the units you are about to change. For a chart of everything around one symbol, use `drag-lint ask`.",
     "example": "```text\ndrag-lint codemap new orders --project App.dproj\ndrag-lint codemap add orders UOrders.TOrder.Save --project App.dproj\ndrag-lint codemap related orders UOrders.TOrder.Save --kind callers --add --project App.dproj\ndrag-lint codemap show orders --html --output orders.html --project App.dproj\n```",
-    "flags": "`--db <file.sqlite>` or `--project <X.dproj>` names the index. `--kind` and `--add` belong to `related`, `--group` to `add`, `related --add` and `group`, `--text` to `new` and `note`; `--clear` takes a group or a note away. `--json`, `--html` and `--dot` choose the output of `show`, `--output <file>` writes it to a file; `related`, `check` and `list` take `--json`."
+    "flags": "`--db <file.sqlite>` or `--project <X.dproj>` names the index. `--kind` and `--add` belong to `related`, `--group` to `add`, `related --add` and `group`, `--text` to `new` and `note`; `--clear` takes a group or a note away. `--json`, `--html` and `--dot` choose the output of `show`, `--output <file>` writes it to a file; `related`, `check` and `list` take `--json`. `edit` with `--do` is what the windows of drag-lint run for a click."
   },
   "wikiPage": "codemap",
   "surfaces": [
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Reports > Maps of the project",
+      "steps": ["Open the project", "Choose drag-lint > Reports > Maps of the project", "Open a map or make a new one; click a node and choose Show callers, Put in group or Remove from the map, then press Save"]
+    },
+    {
       "type": "cli",
       "verb": "codemap",
-      "usage": "drag-lint codemap new|add|remove|related|group|note|show|check|list [<map>] [<qname>...] --db <file.sqlite> | --project <X.dproj> [--kind <kind>] [--add] [--group <group>] [--text <note>] [--clear] [--json | --html | --dot] [--output <file>]",
+      "usage": "drag-lint codemap new|add|remove|related|group|note|show|check|list|edit [<map>] [<qname>...] --db <file.sqlite> | --project <X.dproj> [--kind <kind>] [--add] [--group <group>] [--text <note>] [--clear] [--do <step>] [--json | --html | --dot] [--output <file>]",
       "flags": [
         {
           "name": "--db",
@@ -47,11 +52,16 @@
         {
           "name": "--text",
           "arg": "<note>",
-          "summary": "new, note: the note on a map or a node."
+          "summary": "new, note: the note on a map or a node; edit: the group, the note or the new name."
         },
         {
           "name": "--clear",
           "summary": "group, note: take the group or the note away."
+        },
+        {
+          "name": "--do",
+          "arg": "<step>",
+          "summary": "edit: open, new, add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note, save, save-as or discard."
         },
         {
           "name": "--json",
@@ -59,7 +69,7 @@
         },
         {
           "name": "--html",
-          "summary": "show: one page with a drawing and two tables."
+          "summary": "show: one page with a drawing and two tables; list: the page with the maps."
         },
         {
           "name": "--dot",
@@ -68,11 +78,11 @@
         {
           "name": "--output",
           "arg": "<file>",
-          "summary": "show: write to a file instead of stdout."
+          "summary": "show, list --html: write to a file instead of stdout; edit: the page (needed)."
         }
       ],
       "helpOrder": 146,
-      "help": ["  drag-lint codemap new        <map> [--text <note>] (--db <file.sqlite> | --project <X.dproj>)   (a map of units, types, routines and fields you choose and keep)", "                               A map is the file <index folder>\\maps\\<map>.dlmap.json: names, groups and notes, no path and no link. Commit it and share it.", "                               In every codemap verb <map> may also be the full path of a *.dlmap.json file.", "                               Exit 0 = done; 1 = a name does not stand for one node or symbol (check: such a node; else nothing is changed); 2 = usage, no index, or a map that cannot be used; 3 = unknown flag.", "  drag-lint codemap list       [--json] (--db <file.sqlite> | --project <X.dproj>)", "                               The maps in the maps folder of the index.", "  drag-lint codemap add        <map> <qname>... [--group <group>] (--db <file.sqlite> | --project <X.dproj>)", "                               All of the names or none. An overload needs its parameter types: \"Unit.Class.Method(Integer)\".", "  drag-lint codemap remove     <map> <qname>... (--db <file.sqlite> | --project <X.dproj>)", "                               Takes nodes off the map: all of the names or none.", "  drag-lint codemap related    <map> <qname> --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add] [--group <group>] [--json] (--db <file.sqlite> | --project <X.dproj>)", "                               The neighbours in the index, * = on the map. --add takes them; --group goes with --add.", "  drag-lint codemap group      <map> <qname>... (--group <group> | --clear) (--db <file.sqlite> | --project <X.dproj>)", "                               --clear takes the nodes out of their group.", "  drag-lint codemap note       <map> [<qname>] (--text <note> | --clear) (--db <file.sqlite> | --project <X.dproj>)", "                               A note on a node; without <qname> on the map. --clear removes it.", "  drag-lint codemap show       <map> [--html | --dot | --json] [--output <file>] (--db <file.sqlite> | --project <X.dproj>)", "                               The nodes and the links between them, read from the index at every show and never stored. --html is one page that needs no Graphviz. Same map and same index give the same bytes.", "  drag-lint codemap check      <map> [--json] (--db <file.sqlite> | --project <X.dproj>)", "                               Names each node that is not in the index any more, or means more than one symbol now, with the nearest names."]
+      "help": ["  drag-lint codemap new        <map> [--text <note>] (--db <file.sqlite> | --project <X.dproj>)   (a map of units, types, routines and fields you choose and keep)", "                               A map is the file <index folder>\\maps\\<map>.dlmap.json: names, groups and notes, no path and no link. Commit it and share it.", "                               In every codemap verb <map> may also be the full path of a *.dlmap.json file.", "                               Exit 0 = done; 1 = a name does not stand for one node or symbol (check: such a node; else nothing is changed); 2 = usage, no index, or a map that cannot be used; 3 = unknown flag.", "  drag-lint codemap list       [--json | --html [--output <file>]] (--db <file.sqlite> | --project <X.dproj>)", "                               The maps in the maps folder of the index. --html is the page the DL Console and RAD Studio show.", "  drag-lint codemap add        <map> <qname>... [--group <group>] (--db <file.sqlite> | --project <X.dproj>)", "                               All of the names or none. An overload needs its parameter types: \"Unit.Class.Method(Integer)\".", "  drag-lint codemap remove     <map> <qname>... (--db <file.sqlite> | --project <X.dproj>)", "                               Takes nodes off the map: all of the names or none.", "  drag-lint codemap related    <map> <qname> --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add] [--group <group>] [--json] (--db <file.sqlite> | --project <X.dproj>)", "                               The neighbours in the index, * = on the map. --add takes them; --group goes with --add.", "  drag-lint codemap group      <map> <qname>... (--group <group> | --clear) (--db <file.sqlite> | --project <X.dproj>)", "                               --clear takes the nodes out of their group.", "  drag-lint codemap note       <map> [<qname>] (--text <note> | --clear) (--db <file.sqlite> | --project <X.dproj>)", "                               A note on a node; without <qname> on the map. --clear removes it.", "  drag-lint codemap show       <map> [--html | --dot | --json] [--output <file>] (--db <file.sqlite> | --project <X.dproj>)", "                               The nodes and the links between them, read from the index at every show and never stored. --html is one page that needs no Graphviz. Same map and same index give the same bytes.", "  drag-lint codemap check      <map> [--json] (--db <file.sqlite> | --project <X.dproj>)", "                               Names each node that is not in the index any more, or means more than one symbol now, with the nearest names.", "  drag-lint codemap edit       <map> [<qname>] --do <step> [--text <text>] --output <file> (--db <file.sqlite> | --project <X.dproj>)", "                               One click in the window of a map: changes a working copy below the temporary folder, writes its page to <file>; exit 1 = refused, the page says why.", "                               Steps with <qname>: add, remove, callers, callees, uses, used-by, ancestors, descendants, fields, group, ungroup, note. Without: open, new, save, save-as, discard.", "                               --text is the group, the note or the new name. Only save, save-as and new write a map file; the working copy stays until then."]
     }
   ],
   "audience": "both",
@@ -90,10 +100,5 @@
       "ask": "Who calls the routines on my map?",
       "command": "drag-lint codemap related <map> <qname> --kind callers --add --db <db>"
     }
-  ],
-  "access": "cli-only",
-  "accessReviewed": {
-    "date": "2026-12-25",
-    "by": "ENGINE"
-  }
+  ]
 }

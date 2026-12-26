@@ -72,6 +72,7 @@ uses
   DRagLint.Console.RunPanel in 'DRagLint.Console.RunPanel.pas' {DLRunPanel: TFrame},
   DRagLint.Console.Results in 'DRagLint.Console.Results.pas',
   DRagLint.Charts.DocInsight in '..\..\charts\DRagLint.Charts.DocInsight.pas',
+  DRagLint.CodeMap.Steps in '..\..\charts\DRagLint.CodeMap.Steps.pas',
   DragLint.Plugin.CmdQuote in '..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
   DragLint.Plugin.ThemeHook in '..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
   DragLint.Plugin.WindowFit in '..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas',

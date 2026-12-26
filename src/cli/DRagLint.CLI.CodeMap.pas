@@ -10,16 +10,16 @@ interface
 
 type
   /// <summary>The flags `codemap` accepts.</summary>
-  TCodeMapFlag = (cmfDb, cmfProject, cmfKind, cmfAdd, cmfGroup, cmfText, cmfClear, cmfJson, cmfHtml, cmfDot, cmfOutput, cmfHelp, cmfOutputEncoding);
+  TCodeMapFlag = (cmfDb, cmfProject, cmfKind, cmfAdd, cmfGroup, cmfText, cmfClear, cmfDo, cmfJson, cmfHtml, cmfDot, cmfOutput, cmfHelp, cmfOutputEncoding);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
-  CODE_MAP_FLAG_NAMES: array[TCodeMapFlag] of string = ('--db', '--project', '--kind', '--add', '--group', '--text', '--clear', '--json', '--html', '--dot',
+  CODE_MAP_FLAG_NAMES: array[TCodeMapFlag] of string = ('--db', '--project', '--kind', '--add', '--group', '--text', '--clear', '--do', '--json', '--html', '--dot',
     '--output', '--help', '--output-encoding');
 
 /// <summary>Runs the `codemap` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = done. 1 = a name does not stand for one node or symbol: `check` found such a node, or a name typed for another
-/// action; a map is then not changed. 2 = usage, no index, no such map, or a map file that cannot be read or written. 3 = unknown flag.</returns>
+/// action; a map is then not changed. `edit`: the step was refused, the page is written and says why. 2 = usage, no index, no such map, or a map file that cannot be read or written. 3 = unknown flag.</returns>
 /// <remarks>The index is only read. An action on several names does all of them or none.</remarks>
 function RunCodeMapVerb: Integer;
 
@@ -36,7 +36,10 @@ uses
   DRagLint.Index.Manifest,
   DRagLint.CLI.Common,
   DRagLint.CLI.HelpText,
+  DRagLint.CodeMap.Edit,
+  DRagLint.CodeMap.EditPage,
   DRagLint.CodeMap.Model,
+  DRagLint.CodeMap.Steps,
   DRagLint.CodeMap.Store,
   DRagLint.CodeMap.Index,  // dl:ok uses-global-census@038a -- constant word tables of the enumerations, read only
   DRagLint.CodeMap.Render;
@@ -48,11 +51,11 @@ const
   EXIT_USAGE = 2;
   EXIT_UNKNOWN_FLAG = 3;
   FIRST_ARG = 2; { ParamStr(1) is the verb }
-  VALUE_FLAGS = [cmfDb, cmfProject, cmfKind, cmfGroup, cmfText, cmfOutput, cmfOutputEncoding];
+  VALUE_FLAGS = [cmfDb, cmfProject, cmfKind, cmfGroup, cmfText, cmfDo, cmfOutput, cmfOutputEncoding];
   COMMON_FLAGS = [cmfDb, cmfProject, cmfHelp, cmfOutputEncoding];
 
 type
-  TCodeMapAction = (cmaNew, cmaAdd, cmaRemove, cmaRelated, cmaGroup, cmaNote, cmaShow, cmaCheck, cmaList);
+  TCodeMapAction = (cmaNew, cmaAdd, cmaRemove, cmaRelated, cmaGroup, cmaNote, cmaShow, cmaCheck, cmaList, cmaEdit);
   TCodeMapFlags = set of TCodeMapFlag;
 
   { What an action takes: how many names after the map, its own flags, and its usage line. }
@@ -84,7 +87,11 @@ const
     (Word: 'note';    MinNames: 0; MaxNames: 1;    Flags: [cmfText, cmfClear]; Usage: 'note <map> [<qname>] --text "<note>" | --clear   (--clear = remove the note)'),
     (Word: 'show';    MinNames: 0; MaxNames: 0;    Flags: [cmfJson, cmfHtml, cmfDot, cmfOutput]; Usage: 'show <map> [--html | --dot | --json] [--output <file>]'),
     (Word: 'check';   MinNames: 0; MaxNames: 0;    Flags: [cmfJson]; Usage: 'check <map> [--json]'),
-    (Word: 'list';    MinNames: 0; MaxNames: 0;    Flags: [cmfJson]; Usage: 'list [--json]'));
+    (Word: 'list';    MinNames: 0; MaxNames: 0;    Flags: [cmfJson, cmfHtml, cmfOutput]; Usage: 'list [--json | --html [--output <file>]]'),
+    (Word: 'edit';    MinNames: 0; MaxNames: 1;    Flags: [cmfDo, cmfText, cmfOutput]; Usage: 'edit <map> [<qname>] --do <step> [--text <text>] --output <file>'));
+  { the steps of dit that need --text, and the ones that need a name }
+  TEXT_STEPS = [cpGroup, cpSaveAs];
+  NAME_STEPS = [cpAdd..cpNote];
 
 function TCodeMapArgs.MapName: string;
 begin
@@ -161,6 +168,24 @@ begin
   Result:= True;
 end;
 
+function StepOf(const pArgs: TCodeMapArgs): TCodeMapStep;
+begin
+  Result:= TCodeMapStep(IndexStr(pArgs.Values[cmfDo], CODE_MAP_STEPS));
+end;
+
+{ False with the reason: what is typed after `edit` must fit the step. }
+function StepFits(const pArgs: TCodeMapArgs; out pWhy: string): Boolean;
+begin
+  if not MatchStr(pArgs.Values[cmfDo], CODE_MAP_STEPS) then pWhy:= '--do takes one of: ' + string.Join(', ', CODE_MAP_STEPS)
+  else if cmfOutput not in pArgs.Given then pWhy:= 'edit needs --output <file>'
+  else if (StepOf(pArgs) in NAME_STEPS) <> (pArgs.Names <> nil) then
+    pWhy:= Format('--do %s %s a qualified name', [pArgs.Values[cmfDo], if pArgs.Names = nil then 'needs' else 'does not take'])
+  else if (StepOf(pArgs) in TEXT_STEPS) and (pArgs.Values[cmfText].Trim = '') then pWhy:= Format('--do %s needs --text <text>', [pArgs.Values[cmfDo]])
+  else if (cmfText in pArgs.Given) and (StepOf(pArgs) not in TEXT_STEPS + [cpNote]) then pWhy:= Format('--do %s does not take --text', [pArgs.Values[cmfDo]])
+  else pWhy:= '';
+  Result:= pWhy = '';
+end;
+
 { '' when the words and the flags fit together; sets the action. }
 function ArgsProblem(var pArgs: TCodeMapArgs): string;  // dl:ok too-many-exit-points@8a41 -- a list of guard clauses, one usage error each
 begin
@@ -188,6 +213,8 @@ begin
   if (pArgs.Action = cmaGroup) and ((cmfGroup in pArgs.Given) = (cmfClear in pArgs.Given)) then Exit('group needs --group <group> or --clear');
   if (pArgs.Action = cmaNote) and ((cmfText in pArgs.Given) = (cmfClear in pArgs.Given)) then Exit('note needs --text "<note>" or --clear');
   if (pArgs.Action = cmaRelated) and (cmfGroup in pArgs.Given) and (cmfAdd not in pArgs.Given) then Exit('--group goes with --add');
+  if (pArgs.Action = cmaEdit) and not StepFits(pArgs, Result) then Exit;
+  if (pArgs.Action = cmaList) and (cmfOutput in pArgs.Given) and (cmfHtml not in pArgs.Given) then Exit('list --output goes with --html');
   var Formats: Integer:= Ord(cmfJson in pArgs.Given) + Ord(cmfHtml in pArgs.Given) + Ord(cmfDot in pArgs.Given);
   if Formats > 1 then Exit('--json, --html and --dot exclude each other');
   if (cmfDb in pArgs.Given) = (cmfProject in pArgs.Given) then Exit('give --db <file.sqlite> or --project <X.dproj>, one of them');
@@ -376,6 +403,27 @@ begin
   end;
 end;
 
+procedure WriteOut(const pArgs: TCodeMapArgs; const pText: string);
+begin
+  var OutFile: string:= ExpandFileName(pArgs.Values[cmfOutput]);
+  WriteFileAtomic(OutFile, TEncoding.UTF8.GetBytes(pText));
+  Writeln(ErrOutput, VERB_NAME, ': written: ', OutFile);
+end;
+
+{ One click in a window of drag-lint. A refused step still writes its page, which says why. }
+function DoEdit(const pArgs: TCodeMapArgs): Integer;
+begin
+  var Edit: TCodeMapEdit:= TCodeMapEdit.Create(pArgs.DbPath, pArgs.MapName, StepOf(pArgs) = cpNew);
+  try
+    Edit.Run(StepOf(pArgs), string.Join('', pArgs.Names), pArgs.Values[cmfText]);
+    WriteOut(pArgs, Edit.Page);
+    if Edit.State.Said <> '' then Writeln(Edit.State.Said);
+    Result:= if Edit.State.Refused then EXIT_NAME else EXIT_OK;
+  finally
+    Edit.Free;
+  end;
+end;
+
 function DoShow(const pArgs: TCodeMapArgs): Integer;
 begin
   Result:= EXIT_OK;
@@ -392,9 +440,7 @@ begin
     Write(Text);
     Exit;
   end;
-  var OutFile: string:= ExpandFileName(pArgs.Values[cmfOutput]);
-  WriteFileAtomic(OutFile, TEncoding.UTF8.GetBytes(Text));
-  Writeln(ErrOutput, VERB_NAME, ': written: ', OutFile);
+  WriteOut(pArgs, Text);
 end;
 
 function DoCheck(const pArgs: TCodeMapArgs): Integer;
@@ -414,49 +460,67 @@ begin
 end;
 
 { A map that cannot be read is listed with the reason. }
-function DoList(const pArgs: TCodeMapArgs): Integer;
+function ListedMaps(const pDbPath: string): TArray<TCodeMapListItem>;
 begin
-  var Items: TJSONArray:= TJSONArray.Create;
-  try
-    for var Each: string in TCodeMapStore.Files(pArgs.DbPath) do
-    begin
-      var Item: TJSONObject:= TJSONObject.Create;
-      Items.AddElement(Item);
-      Item.AddPair('name', TCodeMapStore.NameOf(Each));
+  Result:= nil;
+  for var Each: string in TCodeMapStore.Files(pDbPath) do
+  begin
+    var Item: TCodeMapListItem:= Default(TCodeMapListItem);
+    Item.Name:= TCodeMapStore.NameOf(Each);
+    try
+      var Map: TCodeMap:= TCodeMapStore.Load(Each);
       try
-        var Map: TCodeMap:= TCodeMapStore.Load(Each);
-        try
-          Item.AddPair('nodes', TJSONNumber.Create(Length(Map.Nodes))).AddPair('note', Map.Note);
-          if cmfJson not in pArgs.Given then
-            Writeln(Format('%s  %d nodes%s', [TCodeMapStore.NameOf(Each), Length(Map.Nodes), if Map.Note = '' then '' else '  ' + Map.Note]));
-        finally
-          Map.Free;
-        end;
-      except
-        on E: ECodeMap do
-        begin
-          Item.AddPair('problem', E.Message);
-          if cmfJson not in pArgs.Given then Writeln(TCodeMapStore.NameOf(Each), '  ', E.Message);
-        end;
-      end;
-    end;
-    if cmfJson in pArgs.Given then
-    begin
-      var Root: TJSONObject:= TJSONObject.Create;
-      try
-        Root.AddPair('schema', 'codemap-list/1').AddPair('maps', TJSONArray(Items.Clone));
-        Writeln(AsciiJson(JsonDocText(Root)));
+        Item.Nodes:= Length(Map.Nodes);
+        Item.Note:= Map.Note;
       finally
-        Root.Free;
+        Map.Free;
       end;
-    end
-    else if Items.Count = 0 then Writeln('no maps in ', TCodeMapStore.Folder(pArgs.DbPath));
-  finally
-    Items.Free;
+    except
+      on E: ECodeMap do Item.Problem:= E.Message;
+    end;
+    Result:= Result + [Item];
   end;
-  Result:= EXIT_OK;
 end;
 
+function ListJson(const pItems: TArray<TCodeMapListItem>): string;
+begin
+  var Root: TJSONObject:= TJSONObject.Create;
+  try
+    var Maps: TJSONArray:= TJSONArray.Create;
+    Root.AddPair('schema', 'codemap-list/1').AddPair('maps', Maps);
+    for var Item: TCodeMapListItem in pItems do
+    begin
+      var One: TJSONObject:= TJSONObject.Create;
+      Maps.AddElement(One);
+      One.AddPair('name', Item.Name);
+      if Item.Problem <> '' then One.AddPair('problem', Item.Problem)
+      else One.AddPair('nodes', TJSONNumber.Create(Item.Nodes)).AddPair('note', Item.Note);
+    end;
+    Result:= AsciiJson(JsonDocText(Root));
+  finally
+    Root.Free;
+  end;
+end;
+
+function DoList(const pArgs: TCodeMapArgs): Integer;
+begin
+  Result:= EXIT_OK;
+  var Items: TArray<TCodeMapListItem>:= ListedMaps(pArgs.DbPath);
+  if cmfHtml in pArgs.Given then
+  begin
+    var Page: string:= CodeMapListHtml(Items, TCodeMapStore.Folder(pArgs.DbPath), ListJson(Items));
+    if cmfOutput in pArgs.Given then WriteOut(pArgs, Page) else Write(Page);
+    Exit;
+  end;
+  if cmfJson in pArgs.Given then
+  begin
+    Writeln(ListJson(Items));
+    Exit;
+  end;
+  for var Item: TCodeMapListItem in Items do
+    Writeln(Item.Name, '  ', if Item.Problem <> '' then Item.Problem else Format('%d nodes', [Item.Nodes]) + (if Item.Note = '' then '' else '  ' + Item.Note));
+  if Items = nil then Writeln('no maps in ', TCodeMapStore.Folder(pArgs.DbPath));
+end;
 function RunCodeMapVerb: Integer;
 begin
   var Args: TCodeMapArgs;
@@ -483,6 +547,7 @@ begin
       cmaShow: Result:= DoShow(Args);
       cmaCheck: Result:= DoCheck(Args);
       cmaList: Result:= DoList(Args);
+      cmaEdit: Result:= DoEdit(Args);
     else
       Result:= DoChange(Args);
     end;

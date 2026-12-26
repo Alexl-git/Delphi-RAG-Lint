@@ -33,8 +33,56 @@ function CodeMapDot(const pPicture: TCodeMapPicture): string;
 /// `codemap-data`.</summary>
 /// <param name="pPicture">The map with its links.</param>
 /// <returns>The whole document, 7-bit. It has no script and fetches nothing.</returns>
-/// <remarks>A node with a stored position is drawn there; the others are laid out in rows below, users above what they use.</remarks>
+/// <remarks>A node with a stored position is drawn there; the others are laid out in rows below, users above what they use. No two
+/// labels of links cover each other or a node: one without a free place is left out, counted below the drawing, and shown when the
+/// mouse is on its line.</remarks>
 function CodeMapHtml(const pPicture: TCodeMapPicture): string;
+
+type
+  /// <summary>What a page has beside the map; every part is HTML of this program, not of the map.</summary>
+  TCodeMapPageParts = record
+    /// <summary>The sources the page may run and load, as the policy in its head says them.</summary>
+    Policy: string;
+    /// <summary>More style rules.</summary>
+    Style: string;
+    /// <summary>What stands between the heading and the drawing.</summary>
+    Top: string;
+    /// <summary>What stands at the end of the body.</summary>
+    Bottom: string;
+  end;
+
+const
+  /// <summary>The policy of a page without a script.</summary>
+  CODE_MAP_POLICY = 'default-src ''none''; style-src ''unsafe-inline''';
+  /// <summary>The style rules of every page about maps.</summary>
+  CODE_MAP_CSS = ':root{--bg:#f6f7f9;--panel:#fff;--ink:#131820;--muted:#5b6674;--line:#8a96a5;--rule:#dde2e8;--bad:#b42318}' + #10 +
+    '@media (prefers-color-scheme:dark){:root{--bg:#0e1319;--panel:#1b242e;--ink:#e6ebf1;--muted:#96a2b1;--line:#75859a;--rule:#293441;--bad:#ff8a7a}}' + #10 +
+    'body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}' + #10 +
+    '.map{overflow:auto;border:1px solid var(--rule);background:var(--panel)}svg{display:block}' + #10 +
+    'svg text{fill:var(--ink);font:13px Consolas,monospace;text-anchor:middle}svg .k,svg .l{fill:var(--muted);font-size:11px}svg .l{paint-order:stroke;stroke:var(--panel);stroke-width:4px}' + #10 +
+    'svg rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}svg .bad rect{stroke:var(--bad);stroke-dasharray:5 4}' + #10 +
+    'svg path{fill:none;stroke:var(--line);stroke-width:1.5}svg path.maybe{stroke-dasharray:5 4}svg marker path{fill:var(--line);stroke:none}' + #10 +
+    'svg .g0 rect{stroke:#2f7ed8}svg .g1 rect{stroke:#d9822b}svg .g2 rect{stroke:#2a9d6f}svg .g3 rect{stroke:#a05fc4}' + #10 +
+    'svg .g4 rect{stroke:#c2485f}svg .g5 rect{stroke:#1f97a6}svg .g6 rect{stroke:#8d8a2c}svg .g7 rect{stroke:#7a6be0}' + #10 +
+    'table{border-collapse:collapse;margin:8px 0 20px}th,td{text-align:left;padding:3px 14px 3px 0;border-bottom:1px solid var(--rule);vertical-align:top}' + #10 +
+    'td:first-child{font-family:Consolas,monospace}.bad{color:var(--bad)}.muted{color:var(--muted)}' + #10;
+
+/// <summary>The page of CodeMapHtml with parts of another unit.</summary>
+/// <param name="pPicture">The map with its links.</param>
+/// <param name="pParts">The parts.</param>
+/// <returns>The whole document, 7-bit.</returns>
+function CodeMapPage(const pPicture: TCodeMapPicture; const pParts: TCodeMapPageParts): string;
+
+/// <summary>Text for HTML, SVG and dot labels.</summary>
+/// <param name="pText">Any text.</param>
+/// <returns>7-bit text in which no character opens an element, an attribute or an escape.</returns>
+function Escaped(const pText: string): string;
+
+/// <summary>A JSON document inside a page.</summary>
+/// <param name="pId">The id of its element.</param>
+/// <param name="pJson">The document.</param>
+/// <returns>The element; the data cannot end it.</returns>
+function JsonElement(const pId, pJson: string): string;
 
 /// <summary>JSON text without a character above 126: each one is written as an escape.</summary>
 /// <param name="pJson">A JSON document.</param>
@@ -47,6 +95,7 @@ uses
   System.Character,
   System.SysUtils,
   System.Math,
+  System.Types,
   System.JSON,
   System.Generics.Collections,
   DRagLint.Core.JsonFile,
@@ -69,24 +118,31 @@ const
   CAPTION_LINE = 19;
   KIND_LINE = 35;
   PALETTE = 8;
-  LABEL_FIRST = 0.26;
-  LABEL_STEP = 0.17;
-  LABEL_PLACES = 4;
-  PAGE_CSS = ':root{--bg:#f6f7f9;--panel:#fff;--ink:#131820;--muted:#5b6674;--line:#8a96a5;--rule:#dde2e8;--bad:#b42318}' + LF +
-    '@media (prefers-color-scheme:dark){:root{--bg:#0e1319;--panel:#1b242e;--ink:#e6ebf1;--muted:#96a2b1;--line:#75859a;--rule:#293441;--bad:#ff8a7a}}' + LF +
-    'body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}' + LF +
-    '.map{overflow:auto;border:1px solid var(--rule);background:var(--panel)}svg{display:block}' + LF +
-    'svg text{fill:var(--ink);font:13px Consolas,monospace;text-anchor:middle}svg .k,svg .l{fill:var(--muted);font-size:11px}svg .l{paint-order:stroke;stroke:var(--panel);stroke-width:4px}' + LF +
-    'svg rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}svg .bad rect{stroke:var(--bad);stroke-dasharray:5 4}' + LF +
-    'svg path{fill:none;stroke:var(--line);stroke-width:1.5}svg path.maybe{stroke-dasharray:5 4}svg marker path{fill:var(--line);stroke:none}' + LF +
-    'svg .g0 rect{stroke:#2f7ed8}svg .g1 rect{stroke:#d9822b}svg .g2 rect{stroke:#2a9d6f}svg .g3 rect{stroke:#a05fc4}' + LF +
-    'svg .g4 rect{stroke:#c2485f}svg .g5 rect{stroke:#1f97a6}svg .g6 rect{stroke:#8d8a2c}svg .g7 rect{stroke:#7a6be0}' + LF +
-    'table{border-collapse:collapse;margin:8px 0 20px}th,td{text-align:left;padding:3px 14px 3px 0;border-bottom:1px solid var(--rule);vertical-align:top}' + LF +
-    'td:first-child{font-family:Consolas,monospace}.bad{color:var(--bad)}.muted{color:var(--muted)}' + LF;
-
+  { the first row stands lower: a line between two nodes of it goes above them }
+  TOP_ROW = 64;
+  { rows with many lines between them stand further apart, so that the labels find room }
+  GAP_LINES = 6;
+  GAP_PER_LINE = 6;
+  GAP_Y_MAX = 240;
+  { a label is tried in the middle of its line first, then in steps to both sides }
+  LABEL_MIDDLE = 0.5;
+  LABEL_STEP = 0.04;
+  LABEL_STEPS = 10;
+  LABEL_LETTER = 7;
+  LABEL_PAD = 6;
+  LABEL_UP = 11;
+  LABEL_DOWN = 3;
 type
   TBox = record
     X, Y, Width: Integer;
+  end;
+
+  { All links of one pair of nodes: a curve with two ends and two handles, and its label. }
+  TLine = record
+    Words: string;
+    Certain, Labelled: Boolean;
+    X1, Y1, X2, Y2, Handle1, Handle2: Integer;
+    Place: TRect;
   end;
 
 function AsciiJson(const pJson: string): string;
@@ -101,7 +157,6 @@ begin
   end;
 end;
 
-{ Text for HTML, SVG and dot labels, 7-bit. }
 function Escaped(const pText: string): string;
 begin
   var Text: TStringBuilder:= TStringBuilder.Create(pText.Length);
@@ -316,10 +371,17 @@ begin
   Result:= Rows;
 end;
 
+{ The room between two rows. }
+function RowGap(const pPicture: TCodeMapPicture): Integer;
+begin
+  Result:= EnsureRange(GAP_Y + GAP_PER_LINE * (Length(pPicture.Links) - GAP_LINES), GAP_Y, GAP_Y_MAX);
+end;
+
 function LayOut(const pPicture: TCodeMapPicture): TArray<TBox>;
 begin
+  var Gap: Integer:= RowGap(pPicture);
   SetLength(Result, Length(pPicture.Spots));
-  var Top: Integer:= MARGIN;
+  var Top: Integer:= TOP_ROW;
   for var I: Integer:= 0 to High(Result) do
   begin
     var Node: TCodeMapNode:= pPicture.Spots[I].Node;
@@ -327,7 +389,7 @@ begin
     if not Node.Placed then Continue;
     Result[I].X:= Max(0, Node.X);
     Result[I].Y:= Max(0, Node.Y);
-    Top:= Max(Top, Result[I].Y + BOX_HEIGHT + GAP_Y);
+    Top:= Max(Top, Result[I].Y + BOX_HEIGHT + Gap);
   end;
   var Rows: TArray<Integer>:= RowsOf(pPicture);
   for var Row: Integer:= 0 to MaxIntValue(Rows + [0]) do
@@ -341,14 +403,14 @@ begin
       begin
         InRow:= 0;
         Left:= MARGIN;
-        Inc(Top, BOX_HEIGHT + GAP_Y);
+        Inc(Top, BOX_HEIGHT + Gap);
       end;
       Result[I].X:= Left;
       Result[I].Y:= Top;
       Inc(Left, Result[I].Width + GAP_X);
       Inc(InRow);
     end;
-    if InRow > 0 then Inc(Top, BOX_HEIGHT + GAP_Y);
+    if InRow > 0 then Inc(Top, BOX_HEIGHT + Gap);
   end;
 end;
 
@@ -366,39 +428,67 @@ begin
 end;
 
 { One line per pair of nodes; its label holds every relation of the pair. }
-procedure AppendLines(const pText: TStringBuilder; const pPicture: TCodeMapPicture; const pBoxes: TArray<TBox>);
+function LinesOf(const pPicture: TCodeMapPicture; const pBoxes: TArray<TBox>): TArray<TLine>;
 begin
-  var Lines: Integer:= 0;
+  Result:= nil;
   var I: Integer:= 0;
   while I <= High(pPicture.Links) do
   begin
     var Link: TCodeMapLink:= pPicture.Links[I];
+    var Line: TLine:= Default(TLine);
     var Words: TArray<string>:= nil;
-    var Certain: Boolean:= False;
     while (I <= High(pPicture.Links)) and (pPicture.Links[I].FromSpot = Link.FromSpot) and (pPicture.Links[I].ToSpot = Link.ToSpot) do
     begin
       Words:= Words + [LinkText(pPicture.Links[I])];
-      Certain:= Certain or pPicture.Links[I].Certain;
+      Line.Certain:= Line.Certain or pPicture.Links[I].Certain;
       Inc(I);
     end;
+    Line.Words:= string.Join(', ', Words);
     var A: TBox:= pBoxes[Link.FromSpot];
     var B: TBox:= pBoxes[Link.ToSpot];
     var Down: Boolean:= A.Y < B.Y;
     { in one row, and upwards, the line leaves at the top }
-    var X1: Integer:= A.X + A.Width div 2 + (if Down then 0 else BOX_PAD div 2);
-    var X2: Integer:= B.X + B.Width div 2 + (if Down then 0 else BOX_PAD div 2);
-    var Y1: Integer:= if Down then A.Y + BOX_HEIGHT else A.Y;
-    var Y2: Integer:= if Down or (A.Y = B.Y) then B.Y else B.Y + BOX_HEIGHT;
-    var Bend: Integer:= if A.Y = B.Y then -GAP_Y div 2 else (Y2 - Y1) div 2;
-    var EndBend: Integer:= if A.Y = B.Y then Bend else -Bend;
-    pText.AppendFormat('<path%s marker-end="url(#end)" d="M%d %dC%d %d %d %d %d %d"/>' + LF, [if Certain then '' else ' class="maybe"', X1, Y1, X1, Y1 + Bend, X2,
-      Y2 + EndBend, X2, Y2]);
-    { the words stand on the line, at another part of it for each of the next lines, so that neighbours do not cover each other }
-    var T: Double:= LABEL_FIRST + LABEL_STEP * (Lines mod LABEL_PLACES);
-    var AtX: Integer:= OnCurve(X1, X1, X2, X2, T);
-    var AtY: Integer:= OnCurve(Y1, Y1 + Bend, Y2 + EndBend, Y2, T);
-    pText.AppendFormat('<text class="l" x="%d" y="%d">%s</text>' + LF, [AtX, AtY, string.Join(', ', Words)]);
-    Inc(Lines);
+    Line.X1:= A.X + A.Width div 2 + (if Down then 0 else BOX_PAD div 2);
+    Line.X2:= B.X + B.Width div 2 + (if Down then 0 else BOX_PAD div 2);
+    Line.Y1:= if Down then A.Y + BOX_HEIGHT else A.Y;
+    Line.Y2:= if Down or (A.Y = B.Y) then B.Y else B.Y + BOX_HEIGHT;
+    var Bend: Integer:= if A.Y = B.Y then -GAP_Y div 2 else (Line.Y2 - Line.Y1) div 2;
+    Line.Handle1:= Line.Y1 + Bend;
+    Line.Handle2:= Line.Y2 + (if A.Y = B.Y then Bend else -Bend);
+    Result:= Result + [Line];
+  end;
+end;
+
+{ The label of a line with its middle at pT of the curve. }
+function LabelAt(const pLine: TLine; pT: Double): TRect;
+begin
+  var Width: Integer:= pLine.Words.Length * LABEL_LETTER + LABEL_PAD;
+  var AtX: Integer:= OnCurve(pLine.X1, pLine.X1, pLine.X2, pLine.X2, pT);
+  var AtY: Integer:= OnCurve(pLine.Y1, pLine.Handle1, pLine.Handle2, pLine.Y2, pT);
+  Result:= Rect(AtX - Width div 2, AtY - LABEL_UP, AtX - Width div 2 + Width, AtY + LABEL_DOWN);
+end;
+
+{ Each label in the order of the lines gets the free place that is nearest to the middle of its line. }
+procedure PlaceLabels(var pLines: TArray<TLine>; const pBoxes: TArray<TBox>);
+begin
+  var Taken: TList<TRect>:= TList<TRect>.Create;
+  try
+    for var Box: TBox in pBoxes do Taken.Add(Rect(Box.X, Box.Y, Box.X + Box.Width, Box.Y + BOX_HEIGHT));
+    for var I: Integer:= 0 to High(pLines) do
+      for var Step: Integer:= 1 to LABEL_STEPS * 2 + 1 do
+      begin
+        { 0, 1, -1, 2, -2 ... steps from the middle }
+        var Place: TRect:= LabelAt(pLines[I], LABEL_MIDDLE + LABEL_STEP * (if Odd(Step) then -(Step div 2) else Step div 2));
+        var Free: Boolean:= (Place.Left >= 0) and (Place.Top >= 0);
+        for var Other: TRect in Taken do Free:= Free and not Place.IntersectsWith(Other);
+        if not Free then Continue;
+        pLines[I].Place:= Place;
+        pLines[I].Labelled:= True;
+        Taken.Add(Place);
+        Break;
+      end;
+  finally
+    Taken.Free;
   end;
 end;
 
@@ -406,6 +496,8 @@ procedure AppendDrawing(const pText: TStringBuilder; const pPicture: TCodeMapPic
 begin
   var Boxes: TArray<TBox>:= LayOut(pPicture);
   var Groups: TArray<string>:= GroupsOf(pPicture);
+  var Lines: TArray<TLine>:= LinesOf(pPicture, Boxes);
+  PlaceLabels(Lines, Boxes);
   var Width: Integer:= 0;
   var Height: Integer:= 0;
   for var Box: TBox in Boxes do
@@ -413,9 +505,18 @@ begin
     Width:= Max(Width, Box.X + Box.Width + MARGIN);
     Height:= Max(Height, Box.Y + BOX_HEIGHT + MARGIN);
   end;
+  var Unlabelled: Integer:= 0;
+  for var Line: TLine in Lines do
+    if Line.Labelled then Width:= Max(Width, Line.Place.Right) else Inc(Unlabelled);
   pText.AppendFormat('<div class="map"><svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" role="img">' + LF, [Width, Height]);
   pText.Append('<defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>' + LF);
-  AppendLines(pText, pPicture, Boxes);
+  for var Line: TLine in Lines do
+    pText.AppendFormat('<path%s marker-end="url(#end)" d="M%d %dC%d %d %d %d %d %d"><title>%s</title></path>' + LF, [if Line.Certain then '' else ' class="maybe"',
+      Line.X1, Line.Y1, Line.X1, Line.Handle1, Line.X2, Line.Handle2, Line.X2, Line.Y2, Line.Words]);
+  { after all lines: a line must not strike through the words of another one }
+  for var Line: TLine in Lines do
+    if Line.Labelled then
+      pText.AppendFormat('<text class="l" x="%d" y="%d">%s</text>' + LF, [Line.Place.CenterPoint.X, Line.Place.Bottom - LABEL_DOWN, Line.Words]);
   for var I: Integer:= 0 to High(Boxes) do
   begin
     var Spot: TCodeMapSpot:= pPicture.Spots[I];
@@ -423,13 +524,15 @@ begin
     var Group: Integer:= TArray.IndexOf<string>(Groups, Spot.Node.Group);
     if Group >= 0 then Style:= Format('node g%d', [Group mod PALETTE]);
     if Spot.State <> cmsOk then Style:= Style + ' bad';
-    pText.AppendFormat('<g class="%s"><title>%s</title><rect x="%d" y="%d" width="%d" height="%d" rx="6"/>', [Style, Escaped(Spot.Node.Name), Boxes[I].X, Boxes[I].Y,
-      Boxes[I].Width, BOX_HEIGHT]);
+    pText.AppendFormat('<g class="%s" data-n="%d"><title>%s</title><rect x="%d" y="%d" width="%d" height="%d" rx="6"/>', [Style, I, Escaped(Spot.Node.Name), Boxes[I].X,
+      Boxes[I].Y, Boxes[I].Width, BOX_HEIGHT]);
     pText.AppendFormat('<text x="%d" y="%d">%s</text>', [Boxes[I].X + Boxes[I].Width div 2, Boxes[I].Y + CAPTION_LINE, Escaped(Caption(Spot))]);
     pText.AppendFormat('<text class="k" x="%d" y="%d">%s</text></g>' + LF, [Boxes[I].X + Boxes[I].Width div 2, Boxes[I].Y + KIND_LINE,
       Escaped(KindOf(Spot) + (if Spot.Node.Group = '' then '' else ', ' + Spot.Node.Group))]);
   end;
   pText.Append('</svg></div>' + LF);
+  if Unlabelled > 0 then
+    pText.AppendFormat('<p class="muted">%d lines have no words for lack of room: hold the mouse on the line, or see the table of links.</p>' + LF, [Unlabelled]);
 end;
 
 procedure AppendTables(const pText: TStringBuilder; const pPicture: TCodeMapPicture);
@@ -446,27 +549,42 @@ begin
   pText.Append('</table>' + LF);
 end;
 
-function CodeMapHtml(const pPicture: TCodeMapPicture): string;
+function JsonElement(const pId, pJson: string): string;
+begin
+  { a "<" in the data cannot end the element }
+  Result:= '<script type="application/json" id="' + pId + '">' + LF + pJson.Replace('<', '\u003c').Replace(#13#10, LF) + LF + '</script>' + LF;
+end;
+
+function CodeMapPage(const pPicture: TCodeMapPicture; const pParts: TCodeMapPageParts): string;
 begin
   var Text: TStringBuilder:= TStringBuilder.Create;
   try
-    Text.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">' + LF +
-      '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''">' + LF);
-    Text.AppendFormat('<title>Map %s</title>' + LF, [Escaped(pPicture.Name)]).Append('<style>' + LF).Append(PAGE_CSS).Append('</style></head><body>' + LF);
+    Text.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">' + LF);
+    Text.Append('<meta http-equiv="Content-Security-Policy" content="').Append(pParts.Policy).Append('">' + LF);
+    Text.AppendFormat('<title>Map %s</title>' + LF, [Escaped(pPicture.Name)]).Append('<style>' + LF).Append(CODE_MAP_CSS).Append(pParts.Style)
+      .Append('</style></head><body>' + LF);
     Text.AppendFormat('<h1>Map %s</h1>' + LF, [Escaped(pPicture.Name)]);
     if pPicture.Note <> '' then Text.AppendFormat('<p>%s</p>' + LF, [Escaped(pPicture.Note)]);
+    Text.Append(pParts.Top);
     Text.AppendFormat('<p class="muted">%d nodes, %d links. The links come from the index at the moment this page was written. A dashed line, or a "?", is not certain.</p>' + LF,
       [Length(pPicture.Spots), Length(pPicture.Links)]);
     if pPicture.Broken > 0 then Text.AppendFormat('<p class="bad">%d of the nodes are not found or not clear; see the table.</p>' + LF, [pPicture.Broken]);
     AppendDrawing(Text, pPicture);
     AppendTables(Text, pPicture);
-    { a "<" in the data cannot end the element }
-    Text.Append('<script type="application/json" id="codemap-data">' + LF).Append(CodeMapJson(pPicture).Replace('<', '\u003c').Replace(#13#10, LF))
-      .Append(LF + '</script>' + LF + '</body></html>' + LF);
+    Text.Append(JsonElement('codemap-data', CodeMapJson(pPicture))).Append(pParts.Bottom).Append('</body></html>' + LF);
     Result:= Text.ToString;
   finally
     Text.Free;
   end;
+end;
+
+function CodeMapHtml(const pPicture: TCodeMapPicture): string;
+begin
+  var Parts: TCodeMapPageParts:= Default(TCodeMapPageParts);
+  Parts.Policy:= CODE_MAP_POLICY;
+  Parts.Top:= '<p class="muted" id="readonly">This page is read only. To change the map, open it in the DL Console (Charts, "Project: Maps") or in RAD Studio ' +
+    '(drag-lint &gt; Reports &gt; Maps of the project).</p>' + LF;
+  Result:= CodeMapPage(pPicture, Parts);
 end;
 
 end.

@@ -36,6 +36,8 @@ type
     Ids: TArray<Integer>;
     /// <summary>The declaring file, relative to the project folder, with '/'; the name alone for a file in another top folder.</summary>
     FilePath: string;
+    /// <summary>The full path of that file on this machine; never on a page that is passed on.</summary>
+    FullPath: string;
     /// <summary>The line of the declaration.</summary>
     Line: Integer;
     /// <summary>1, or how many declarations share the name (copies of a unit, two $IFDEF branches).</summary>
@@ -182,6 +184,12 @@ type
     /// <returns>Every node with its state, and every link between two nodes that were found.</returns>
     function Picture(const pMap: TCodeMap; const pName: string): TCodeMapPicture;
   end;
+
+/// <summary>Whether `related` can answer a question about a symbol of a kind.</summary>
+/// <param name="pKind">The kind, as the index calls it.</param>
+/// <param name="pKin">What to look for.</param>
+/// <returns>False for the ancestors of a routine, the callers of a field, and so on.</returns>
+function KinFits(const pKind: string; pKin: TCodeMapKin): Boolean;
 
 implementation
 
@@ -362,6 +370,7 @@ begin
       if Row.I('last') - Row.I('line') <= Spans[Key] then Continue;
       Spans[Key]:= Row.I('last') - Row.I('line');
       Result[Pos].FilePath:= ShortPath(Row.S('path'));
+      Result[Pos].FullPath:= Row.S('path');
       Result[Pos].Line:= Row.I('line');
     end;
   finally
@@ -940,20 +949,23 @@ begin
   end;
 end;
 
+function KinFits(const pKind: string; pKin: TCodeMapKin): Boolean;
+begin
+  case pKin of
+    cmkCallers, cmkCallees, cmkUses: Result:= not MatchStr(pKind, DATA_KINDS);
+    cmkAncestors, cmkDescendants: Result:= MatchStr(pKind, TYPE_KINDS);
+    cmkFields: Result:= MatchStr(pKind, TYPE_KINDS + ROUTINE_KINDS);
+  else
+    Result:= True;
+  end;
+end;
+
 function TCodeMapIndex.Related(const pSubject: TCodeMapTarget; pKin: TCodeMapKin): TArray<TCodeMapCandidate>;
 begin
   Result:= nil;
   FOutside:= nil;
   var IsUnit: Boolean:= MatchStr(pSubject.Kind, UNIT_KINDS);
-  var IsType: Boolean:= MatchStr(pSubject.Kind, TYPE_KINDS);
-  var IsData: Boolean:= MatchStr(pSubject.Kind, DATA_KINDS);
-  var Fits: Boolean:= True;
-  case pKin of
-    cmkCallers, cmkCallees, cmkUses: Fits:= not IsData;
-    cmkAncestors, cmkDescendants: Fits:= IsType;
-    cmkFields: Fits:= not (IsUnit or IsData);
-  end;
-  if not Fits then raise ECodeMap.CreateFmt('%s is a %s: --kind %s does not fit it', [pSubject.Name, pSubject.Kind, CODE_MAP_KINS[pKin]]);
+  if not KinFits(pSubject.Kind, pKin) then raise ECodeMap.CreateFmt('%s is a %s: --kind %s does not fit it', [pSubject.Name, pSubject.Kind, CODE_MAP_KINS[pKin]]);
   case pKin of
     cmkCallers, cmkCallees: Result:= Calls(pSubject, pKin = cmkCallees);
     cmkUses: Result:= if IsUnit then UnitUses(pSubject, True) else Used(pSubject);
