@@ -31,8 +31,15 @@ const
 /// <param name="AKept">The run's filter: configuration, defaults, markers.</param>
 /// <returns>The combined answer. Each rule is asked once and then answered from memory.</returns>
 /// <remarks>Thread-safe as far as AKept is. A run notice (IsNoticeRule) counts as listed: it reports on the run, not on a rule.
+/// A list that names one leaves AKept as it is: only rules that run can go over their budget.
 /// AKept must give the same answer for the whole run.</remarks>
 function NarrowedKeep(const ARules: string; const AKept: TFunc<string, Boolean>): TFunc<string, Boolean>;
+
+/// <summary>Does the --rule of the run name a run notice, such as rule-skipped-budget?</summary>
+/// <param name="ARules">A comma list of rule ids, one id, or ''.</param>
+/// <returns>True when one of them is a notice (IsNoticeRule). Such a run is not narrowed: only rules that run can go over
+/// their time budget.</returns>
+function NamesNotice(const ARules: string): Boolean;
 
 /// <summary>Are all rules of a list kept by the filter?</summary>
 /// <param name="ARules">A comma list of rule ids, or one id.</param>
@@ -99,8 +106,17 @@ begin
   Result:= (',' + LowerCase(ARules) + ',').Contains(',' + LowerCase(ARuleId) + ',');
 end;
 
+function NamesNotice(const ARules: string): Boolean;
+begin
+  for var Id: string in ARules.Split([',']) do
+    if IsNoticeRule(Id) then Exit(True);
+  Result:= False;
+end;
+
 function NarrowedKeep(const ARules: string; const AKept: TFunc<string, Boolean>): TFunc<string, Boolean>;
 begin
+  Result:= AKept;
+  if NamesNotice(ARules) then Exit;
   var Rules: string:= ARules;
   var Kept : TFunc<string, Boolean>:= AKept;
   var Memo : IKeepMemo:= TKeepMemo.Create;

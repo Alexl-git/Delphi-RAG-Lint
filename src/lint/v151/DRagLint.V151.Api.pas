@@ -352,6 +352,11 @@ procedure V151EndRun;
 /// while it is positive and drops its memo whenever it changes (and when the store does).</returns>
 function V151RunGeneration: Integer;
 
+/// <summary>Counts the rules of a lane that was not called because the run drops all of them (2.9 LINTSPEED29).</summary>
+/// <param name="ACount">How many rules the lane would have asked for.</param>
+/// <remarks>Read back by V151KeepDropped.</remarks>
+procedure V151NoteDropped(ACount: Integer);
+
 /// <summary>2.4 PROFILECERT24: how many rule requests TV151FileCtx.Wants refused because the run's report filter
 /// (a --profile, --disable, the config, default-off) drops the id -- work the lanes did not do.</summary>
 /// <returns>The count since process start; 0 when no context carried a filter or every id was kept.</returns>
@@ -425,6 +430,11 @@ begin
     Exit(False);
   end;
   Result:= Result and RuleBudgetEnter(ARuleId);
+end;
+
+procedure V151NoteDropped(ACount: Integer);
+begin
+  Inc(GKeepDropped, ACount);
 end;
 
 function V151KeepDropped: Integer;

@@ -1,6 +1,8 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 @TDLTV290lintspeed29aNarrowedRunsTest.V290lintspeed29aCheck
+	.a query rule that is OFF does not run its query
+	.a review marker that names an OFF query rule keeps its query running
 	.F one flow rule: less than half of the solver runs of the full run
 	.G a list of rule-group rules calls only the groups that have them
 	.G a list of rule-group rules: the rows of the full run
@@ -31,3 +33,4 @@
 	.T a project rule alone: the per-file scan is skipped, with the reason
 	.T full run: the phases and the checks of the scan have run
 	.T without --timings there is no table
+	.the same rule runs and reports when --enable or --rule names it

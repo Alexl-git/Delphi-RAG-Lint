@@ -62,6 +62,9 @@ For a script, add `--notices-file times.json`: the row with `"rule": "lint-timin
 
 The time of writing the report is in the table, not in the object: the object is part of the report.
 
+A query rule (a `.scm` file) that is switched off does not run its query either, in `lint` and in `lint-all`. It runs when
+`--enable`, the configuration, `--rule` or a review marker names it.
+
 ## Measured
 
 CPU seconds of one run (Win64, no progress sink), before and after this change. The rows of the narrowed runs are the

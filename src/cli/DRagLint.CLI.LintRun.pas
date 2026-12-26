@@ -4507,6 +4507,25 @@ begin
     end;
 end;
 
+/// <summary>The .scm query rules that ship OFF and stay OFF in this run: the report filter drops every finding of
+/// them, so their queries need not run (2.9 LINTSPEED29).</summary>
+/// <param name="AArgs">The run's arguments; a rule that --rule lists runs.</param>
+/// <param name="ACfg">The run's LoadLintConfig result; a rule that it enables runs.</param>
+/// <param name="AOffByDefault">TLinter.DefaultDisabledRuleIds.</param>
+/// <param name="AMarked">MarkedRuleIds of the files the run reports on; a rule that a review marker names runs, so the
+/// marker is judged as before.</param>
+/// <returns>The ids for TLinter.DisabledRuleIds.</returns>
+function QueryRulesLeftOff(const AArgs: TArgs; const ACfg: TLintConfig;
+  const AOffByDefault, AMarked: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  if MatchText('*', AMarked) then Exit;
+  var Listed: TArray<string>:= AArgs.Rule.Split([',']);
+  for var I: Integer:= 0 to High(Listed) do Listed[I]:= Trim(Listed[I]);
+  for var Id: string in AOffByDefault do
+    if not MatchText(Id, AMarked) and not MatchText(Id, Listed) and not ACfg.ShouldKeep(Id, {ADefaultDisabled=}True) then Result:= Result + [Id];
+end;
+
 { Prints one `rule-cache:` line under DRAGLINT_PROFILE -- how the guard proves
   that hits really happen and why a miss was a miss. }
 procedure RuleCacheTrace(const AMsg: string);
@@ -5564,7 +5583,10 @@ begin
   begin
     Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
     Linter.OnlyRuleId:= NarrowRule; { D17: narrows execution, not only the report }
-    Linter.DisabledRuleIds:= LoadLintConfig(AArgs).ExplicitlyDisabledIds; { DISABLEFIX-167: so does --disable }
+    var QueryCfg: TLintConfig:= LoadLintConfig(AArgs);
+    { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
+    Linter.DisabledRuleIds:= QueryCfg.ExplicitlyDisabledIds
+      + QueryRulesLeftOff(AArgs, QueryCfg, Linter.DefaultDisabledRuleIds, MarkedRuleIds([EffPath]));
     try
       { Surface the deploy gap instead of silently running with no external rules:
         the exe loads <exe-dir>\rules by default (or --rules-dir). }
@@ -8063,7 +8085,7 @@ begin
   { One listed v151 id narrows the dispatch to it. Several run in ONE pass with '' (2.9 LINTSPEED29; before, up to ten ids
     took a pass each, and more than ten ran every v151 rule): the keep answer of the context is what narrows them, and the
     dispatcher does not call a lane that has none of them. The report keeps the listed ids only (RuleList). }
-  var V151Nr: string:= LintSubRule(Nr, V151Ids);
+  var V151Nr: string:= if NamesNotice(Nr) then '' else LintSubRule(Nr, V151Ids);
   if not AArgs.NoPreprocess then InstallLintIncludeContexts(Store, FilePaths, AArgs.ProjectPath);
   { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop.
     2.1 N26: the marker scan reads and lower-cases EVERY file of the run (about 14 s on a 600-unit
@@ -8084,7 +8106,8 @@ begin
   Prof.Phase(Format('per-file scan (%d files)', [Length(FilePaths)]));
   Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
   Linter.OnlyRuleId:= Nr;
-  Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds; { DISABLEFIX-167: --disable narrows execution too }
+  { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
+  Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds + QueryRulesLeftOff(AArgs, Cfg, Linter.DefaultDisabledRuleIds, RunMarked);
   Linter.ManyFiles:= Nr = ''; { 2.0 LINTSPEED: merged .scm queries; a run narrowed to a few rules has nothing to merge }
   { exception-class-unit stage 1. Empty unless the lint config carries an
     "exceptions" block with a "unit" key; empty means the harvest never runs. }

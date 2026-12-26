@@ -58,7 +58,7 @@ const
     'missing-inherited-call,random-without-randomize,member-could-be-private,method-could-be-static';
   MAX_GROUPS  = 8;  { four groups, each per file and per project }
   CHECK_RULE  = 'R alone as in the full run: ';
-  IDS: array[0..9] of string = (
+  IDS: array[0..12] of string = (
     'L a list of all these rules: the rows of the full run',
     'G a list of rule-group rules: the rows of the full run',
     'G a list of rule-group rules calls only the groups that have them',
@@ -68,7 +68,9 @@ const
     'T a flow rule alone: the flow checks ran, the rule groups and the project rules are skipped',
     'T --notices-file: the timings object has the phases',
     'T --timings changes nothing on stdout',
-    'T without --timings there is no table');
+    'T without --timings there is no table',
+    'a query rule that is OFF does not run its query', 'the same rule runs and reports when --enable or --rule names it',
+    'a review marker that names an OFF query rule keeps its query running');
   CT_UNIT = '''
     unit uMany;
 
@@ -246,6 +248,28 @@ const
     end.
     ''';
 
+  OFF_QUERY = 'empty-argument-list';
+
+  MARKED_UNIT = '''
+    unit uMarked;
+
+    interface
+
+    procedure Say;
+
+    implementation
+
+    uses
+      System.SysUtils;
+
+    procedure Say;
+    begin
+      Beep();  // dl:ok empty-argument-list -- REVIEWED 2026-12-25 LINTSPEED29: a call of the example
+    end;
+
+    end.
+    ''';
+
 { The rows of a findings document as sorted text, those of pRules only ('' for all). }
 function RowsOf(const pJson, pRules: string): string;
 begin
@@ -289,6 +313,12 @@ end;
 function WasSkipped(const pStdErr, pName: string): Boolean;
 begin
   Result:= TRegEx.IsMatch(TimeLine(pStdErr, pName), SKIPPED + '\s+\S+ \S+');
+end;
+
+{ Has the .scm breakdown of the profile a row for OFF_QUERY? }
+function QueryRan(const pStdErr: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(pStdErr, '\s' + OFF_QUERY + '\s+\d.*call\(s\)');
 end;
 
 procedure TDLTV290lintspeed29aNarrowedRunsTest.SetupFixture;
@@ -349,6 +379,28 @@ begin
       and TRegEx.IsMatch(NoteText, '"phase":\s*"per-file scan",\s*"ran":\s*false') and ContainsText(NoteText, '"skipped_because"'), NoteText);
     FRec.Add(IDS[8], (Timed.StdOut <> '') and (Timed.StdOut = Full.StdOut), Timed.StdOut);
     FRec.Add(IDS[9], TimeLine(Full.StdErr, 'per-file scan') = '', Full.StdErr);
+
+    { empty-argument-list ships OFF; the profile has one row per query that ran }
+    Fx.Put('src2\uMarked.pas', MARKED_UNIT.Replace('dl:ok', 'was ok'));
+    var MarkedDb: string:= Fx.P('marked.sqlite');
+    Ix:= TT3.Go(Fx, ['index', Fx.P('src2'), '--db', MarkedDb], True);
+    Assert.AreEqual(0, Ix.ExitCode, 'index ' + Ix.Both);
+    var Plain: TArray<string>:= ['lint-all', '--library-db', 'none', '--json', '--no-stand-down', '--db'];
+    SetEnvironmentVariable(ENV_PROFILE, '1');
+    var Off, Enabled, Ruled, Marked: TDLProcResult;
+    try
+      Off    := TT3.Go(Fx, Plain + [MarkedDb], True);
+      Enabled:= TT3.Go(Fx, Plain + [MarkedDb, '--enable', OFF_QUERY], True);
+      Ruled  := TT3.Go(Fx, Plain + [MarkedDb, '--rule', OFF_QUERY], True);
+      Fx.Put('src2\uMarked.pas', MARKED_UNIT);
+      Marked := TT3.Go(Fx, Plain + [MarkedDb], True);
+    finally
+      SetEnvironmentVariable(ENV_PROFILE, nil);
+    end;
+    FRec.Add(IDS[10], ContainsText(Off.StdErr, 'PER-RULE .scm BREAKDOWN') and not QueryRan(Off.StdErr) and QueryRan(Enabled.StdErr), Off.StdErr);
+    FRec.Add(IDS[11], (RowsOf(Enabled.StdOut, OFF_QUERY) <> '')
+      and (RowsOf(Enabled.StdOut, OFF_QUERY) = RowsOf(Ruled.StdOut, '')), Enabled.StdErr);
+    FRec.Add(IDS[12], QueryRan(Marked.StdErr), Marked.StdErr);
   finally
     Fx.Free;
   end;

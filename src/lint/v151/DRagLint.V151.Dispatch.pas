@@ -567,9 +567,15 @@ end;
   ACtx.Wants, which would open the time slice of a rule that is not computed yet. }
 function LaneWanted(const ALane: TLaneEntry; const ACtx: TV151FileCtx): Boolean;
 begin
-  for var Id: string in ALane.Ids do
-    if ((ACtx.NarrowRule = '') or SameText(ACtx.NarrowRule, Id)) and (not Assigned(ACtx.Keep) or ACtx.Keep(Id)) then Exit(True);
   Result:= False;
+  var Dropped: Integer:= 0;
+  for var Id: string in ALane.Ids do
+  begin
+    if (ACtx.NarrowRule <> '') and not SameText(ACtx.NarrowRule, Id) then Continue;
+    if not Assigned(ACtx.Keep) or ACtx.Keep(Id) then Exit(True);
+    Inc(Dropped);
+  end;
+  V151NoteDropped(Dropped);
 end;
 
 { The project form of LaneWanted. }
