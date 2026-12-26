@@ -105,7 +105,7 @@ type
     procedure MarkWithoutForm(const pMark, pMember, pLines: string);
     /// <summary>A .xfm beside the unit is a form file; a unit that is not on disk proves nothing.</summary>
     [Test] procedure MarkWithoutFormStaysSilent;
-    /// <summary>manual-min-max sees Result; new-object-read-and-dropped sees a class that inherits its constructor from a library class.</summary>
+    /// <summary>manual-min-max sees Result; closure-captures-loop-local sees every name of a declaration; new-object-read-and-dropped sees a class that inherits its constructor from a library class.</summary>
     [Test] procedure KeptShapes;
   end;
 
@@ -120,7 +120,7 @@ uses
   DLT.Paths,
   DLT.WorkDir;
 
-// positive-control: gettickcount-wraparound, thread-use-after-free-on-terminate, freeonterminate-then-wait, form-unit-not-marked, form-mark-without-form-file, manual-min-max, new-object-read-and-dropped
+// positive-control: gettickcount-wraparound, thread-use-after-free-on-terminate, freeonterminate-then-wait, form-unit-not-marked, form-mark-without-form-file, manual-min-max, new-object-read-and-dropped, closure-captures-loop-local
 const
   AREA = 'v290w43';
   NO_LINES = '-';
@@ -254,6 +254,8 @@ end;
 procedure TDLTV290W43Test.KeptShapes;
 begin
   Assert.AreEqual('8', InBody('function F(A, B: Integer): Integer;~begin~  Result := A;~  if Result > B then Result := B;~end;', 'manual-min-max'));
+  Assert.AreEqual('11', InBody('procedure P(L: TList);~var I, Number: Integer;~begin~  for I := 1 to 3 do~  begin~    Number := I;~    L.Add(procedure begin Writeln(Number); end);~  end;~end;',
+    'closure-captures-loop-local'), 'two names in one declaration');
   Put('lib\System.Classes.pas', 'unit System.Classes;~interface~type~  TStringList = class~  public~    constructor Create;~' +
     '    function Add(const S: string): Integer;~  end;~implementation~constructor TStringList.Create;~begin~end;~' +
     'function TStringList.Add(const S: string): Integer;~begin~  Result := 0;~end;~end.~');

@@ -31,6 +31,7 @@ function CheckNilUse(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
@@ -348,7 +349,7 @@ begin
   var LChain: TArray<TChainClass>:= FChains.Classes(AType, FUnit.Ctx.FileId);
   if LChain = nil then
   begin
-    var LCategory: TTypeCategory:= FUnit.Ctx.Store.ResolveTypeCategory(AType, FUnit.Ctx.FileId);
+    var LCategory: TTypeCategory:= CategoryInReach(FUnit.Ctx.Store, AType, FUnit.Ctx.FileId);
     if (LCategory = tcUnknown) and (FUnit.Ctx.LibStore <> nil) then LCategory:= FUnit.Ctx.LibStore.ResolveTypeCategory(AType, 0);
     Exit(LCategory = tcInterface);
   end;

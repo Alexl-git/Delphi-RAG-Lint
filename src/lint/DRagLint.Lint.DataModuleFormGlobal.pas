@@ -56,6 +56,7 @@ function CollectDataModuleFormGlobal(const AStore: ISymbolStore; const ALibraryS
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
@@ -97,11 +98,11 @@ var
 
   { AType is a known form name, or a project class with one in its ancestor closure: that closure names
     an ancestor the project index cannot resolve (TdxRibbonForm) and the library set can. }
-  function IsFormType(const AType: string): Boolean;
+  function IsFormType(const AType: string; AFileId: Int64): Boolean;
   begin
     if FormTypes.ContainsKey(LowerCase(AType)) then Exit(True);
     Result:= False;
-    for var C in AStore.FindSymbolsByExactName(AType) do
+    for var C in NamedInReach(AStore, AFileId, AType) do
       for var A in AStore.GetTransitiveAncestors(C.Id) do
         if FormTypes.ContainsKey(LowerCase(A.Name)) then Exit(True);
   end;
@@ -118,7 +119,7 @@ var
     for var U in AStore.FindSymbolsByKind(KIND_UNIT, False, MaxInt) do UnitNames.AddOrSetValue(U.Id, LowerCase(U.Name));
     for var V in AStore.FindSymbolsByKind(KIND_VAR, False, MaxInt) do
     begin
-      if not IsFormType(Trim(V.Signature)) then Continue;
+      if not IsFormType(Trim(V.Signature), V.FileId) then Continue;
       if not UnitNames.ContainsKey(V.ParentId) then Continue; { a unit-level var, not a local or a field }
       var Key: string:= LowerCase(V.Name);
       var List: TArray<TSymbol>;

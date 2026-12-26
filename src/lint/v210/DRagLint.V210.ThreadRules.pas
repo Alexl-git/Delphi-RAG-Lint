@@ -450,7 +450,7 @@ begin
   if ANode.IsNull or (ANode.NodeType <> N_IDENT) then Exit;
   var LName: string:= FCode.Source.Canon(ANode);
   Result:= not FCode.IsLocalAt(ANode, LName) and not FCode.Source.IsFieldOf(APart.ClassKey, LName)
-    and FCode.IsOfType(ANode, MODULE_CLASSES) and (FStore.FindSymbolsByNameOfKinds(LName, [skVarDecl]) <> nil);
+    and FCode.IsOfType(ANode, MODULE_CLASSES) and (InReach(FStore, FFileId, FStore.FindSymbolsByNameOfKinds(LName, [skVarDecl])) <> nil);
 end;
 
 { True when the body itself assigns AName: the module is the thread's own. }
