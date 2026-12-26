@@ -146,7 +146,7 @@ type
 implementation
 
 uses
-  DRagLint.Lint.InReach,
+  DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.Classes
   , System.IOUtils
   , System.RegularExpressions

@@ -1,4 +1,4 @@
-unit DRagLint.Lint.OutArgument;
+unit DRagLint.Lint.OutArgument;  // dl:ok cycle-participant-unit@a320 -- 2.9 BYNAME29: joins the cycle of AstChecks and FlowChecks because it asks FlowChecks for the mode of a parameter and AstChecks asks it
 
 { 2.9 -- is an expression handed to an out parameter?
 
@@ -25,8 +25,7 @@ function IsOutArgument(const ANode: TTSNode; const ASrc: TBytes; const AStore, A
 implementation
 
 uses
-  TreeSitterLib
-  , DRagLint.Analysis.Flow.Lattices
+  DRagLint.Analysis.Flow.Lattices
   , DRagLint.Diagnostics.FlowChecks
   ;
 

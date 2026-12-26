@@ -252,7 +252,7 @@ end;
   a record helper may declare Equal without NotEqual (TTSNode); osSafe for a built-in scalar or string
   type, a pointer, a class, an interface, an enum or a set; osUnknown otherwise. Reads the fix run's
   store when one is open, else the file's own type declarations. }
-function TypeSafety(const AType: string; AFileId: Int64; ALines: TStringList; ADepth: Integer): TOperandSafety;  // dl:ok too-many-exit-points@a212 -- REVIEWED 2026-11-21 FIXER-COMPILE: one guard clause per type shape (built-in, record, class, alias, file fallback); declining early is the fixer contract
+function TypeSafety(const AType: string; AFileId: Int64; ALines: TStringList; ADepth: Integer): TOperandSafety;  // dl:ok too-many-exit-points@3281 -- REVIEWED 2026-11-21 FIXER-COMPILE: one guard clause per type shape (built-in, record, class, alias, file fallback); declining early is the fixer contract
 var
   T    : string     ;
   S    : TSymbol    ;

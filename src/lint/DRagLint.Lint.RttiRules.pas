@@ -82,7 +82,7 @@ function CollectRttiUnavailable(const AStore: ISymbolStore; const ALibraryStore:
 implementation
 
 uses
-  DRagLint.Lint.InReach,
+  DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.StrUtils

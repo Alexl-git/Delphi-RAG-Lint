@@ -58,7 +58,6 @@ type
     /// <returns>True for the excluded part of an `if` and for the body of `while False`.</returns>
     function IsExcluded(const APath: string; const ASource: TBytes; const AParent, AChild: TTSNode): Boolean;
     /// <summary>Where the statements begin that no way leads to.</summary>
-    /// <param name="APath">The file of that text; a constant counts when this file can see it.</param>
     /// <param name="ASource">The text the node was parsed from.</param>
     /// <param name="AList">Any node; only a statement list has such statements.</param>
     /// <returns>Index of the first named child after a jump; NamedChildCount when there is none, or when a label follows.</returns>

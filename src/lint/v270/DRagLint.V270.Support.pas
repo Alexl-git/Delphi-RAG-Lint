@@ -122,7 +122,7 @@ function WordsOf(const AText: string): TArray<string>;
 implementation
 
 uses
-  DRagLint.Lint.InReach,
+  DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.SysUtils
   , System.Classes
   , System.Math
@@ -346,7 +346,7 @@ begin
     end;
 end;
 
-function Holds(const AStore, ALibStore: ISymbolStore; const AType: string; AFileId: Int64; AHops: Integer): Boolean;  // dl:ok too-many-exit-points@dc8a -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one answer of the type climb
+function Holds(const AStore, ALibStore: ISymbolStore; const AType: string; AFileId: Int64; AHops: Integer): Boolean;  // dl:ok too-many-exit-points@1167 -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one answer of the type climb
 const
   MIN_INTF_NAME = 2;
 var

@@ -1858,8 +1858,7 @@ var
     if (FStore = nil) or (ACall.Parent.NodeType <> 'assignment') or (LowerText(ACall.Parent.ChildByField('lhs')) <> 'result') then Exit;
     var Named: TArray<TSymbol>:= FStore.FindSymbolsByExactName(ACallName);
     var FileId: Int64:= FStore.FindFileIdByPath(FFile);
-    if ACall.ChildByField('entity').NodeType = 'identifier' then Named:= BareInReach(FStore, FileId, Named)
-    else Named:= InReach(FStore, FileId, Named);
+    Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
         and not TRegEx.IsMatch(S.Signature, ':\s*(\w*Int\w*|Integer|Cardinal|Boolean|Byte|Word|(\w*)string|Double|Extended|Single|Char)\s*;?\s*$', [roIgnoreCase]) then Exit(True);  // dl:ok regex-created-in-loop@9fc6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use

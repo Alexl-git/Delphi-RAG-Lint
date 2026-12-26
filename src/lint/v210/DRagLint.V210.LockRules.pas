@@ -889,8 +889,7 @@ begin
   { a call without brackets returns a new value, not a copy of a lock in use }
   var LLeaf: string:= CmpLeaf(CmpLow(FSrc, LValue));
   var LRoutines: TArray<TSymbol>:= FCtx.Store.FindSymbolsByNameOfKinds(LLeaf, [skFunction, skMethod, skConstructor]);
-  if LValue.NodeType = N_IDENT then LRoutines:= BareInReach(FCtx.Store, FCtx.FileId, LRoutines)
-  else LRoutines:= InReach(FCtx.Store, FCtx.FileId, LRoutines);
+  LRoutines:= if LValue.NodeType = N_IDENT then BareInReach(FCtx.Store, FCtx.FileId, LRoutines) else InReach(FCtx.Store, FCtx.FileId, LRoutines);
   if (LLeaf = NAME_CREATE) or (LRoutines <> nil) then Exit;
   Report(RULE_LOCK_COPIED, SEV_WARNING, Format('%s is a lock record (%s) and is copied here: the copy has its own state, so the ' +
     'two do not exclude each other, and a copy of a held or initialised lock is corrupt. Share one lock, through a ' +
