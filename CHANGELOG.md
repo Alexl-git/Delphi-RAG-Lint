@@ -146,7 +146,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - An ancestor of the same name as its descendant (`TBase<T> = class(TBase)`) is no longer dropped from the ancestry.
 - A file edited while an index run is reading is read once more before the calls are resolved; before, its calls stayed unbound until the next run (the run and the queries said so).
 - `function-result-not-set` and the other flow rules end a path at a library routine that never returns: Exception.RaiseOuterException, Exception.ThrowOuterException, EndThread, RaiseLastOSError, ListIndexError and every other routine whose declaration carries `noreturn` in the library index, or whose body always raises (not a virtual one). No name list. noreturn-contract still reads the directive only, as dcc64 does.
-- a bare name no longer binds to a private member of a library class.
+- A bare name no longer binds to a private member of a library class.
 - `uses Thing` in a project with unit scope names (DCC_Namespace) finds `MyCo.Thing.pas` on the search path, so the unit is part of the index; ancestors, types and calls bind to the unit the compiler takes, in the compiler's order of the names. A unit of Vcl or FMX is taken when the list of every indexed project reaches it.
 - A unit whose own name begins with FMX or Vcl gets that framework in `files.framework`, also in a project of the other one.
 
