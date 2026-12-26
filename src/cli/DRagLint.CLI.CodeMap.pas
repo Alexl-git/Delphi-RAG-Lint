@@ -38,7 +38,7 @@ uses
   DRagLint.CLI.HelpText,
   DRagLint.CodeMap.Model,
   DRagLint.CodeMap.Store,
-  DRagLint.CodeMap.Index,
+  DRagLint.CodeMap.Index,  // dl:ok uses-global-census@038a -- constant word tables of the enumerations, read only
   DRagLint.CodeMap.Render;
 
 const
@@ -77,10 +77,10 @@ const
   MANY = MaxInt;
   ACTIONS: array[TCodeMapAction] of TActionRule = (
     (Word: 'new';     MinNames: 0; MaxNames: 0;    Flags: [cmfText]; Usage: 'new <map> [--text "<note>"]'),
-    (Word: 'add';     MinNames: 1; MaxNames: MANY; Flags: [cmfGroup]; Usage: 'add <map> <qname>... [--group <name>]'),
+    (Word: 'add';     MinNames: 1; MaxNames: MANY; Flags: [cmfGroup]; Usage: 'add <map> <qname>... [--group <group>]'),
     (Word: 'remove';  MinNames: 1; MaxNames: MANY; Flags: []; Usage: 'remove <map> <qname>...'),
-    (Word: 'related'; MinNames: 1; MaxNames: 1;    Flags: [cmfKind, cmfAdd, cmfGroup, cmfJson]; Usage: 'related <map> <qname> --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add [--group <name>]] [--json]'),
-    (Word: 'group';   MinNames: 1; MaxNames: MANY; Flags: [cmfGroup, cmfClear]; Usage: 'group <map> <qname>... --group <name> | --clear   (--clear = out of its group)'),
+    (Word: 'related'; MinNames: 1; MaxNames: 1;    Flags: [cmfKind, cmfAdd, cmfGroup, cmfJson]; Usage: 'related <map> <qname> --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add [--group <group>]] [--json]'),
+    (Word: 'group';   MinNames: 1; MaxNames: MANY; Flags: [cmfGroup, cmfClear]; Usage: 'group <map> <qname>... --group <group> | --clear   (--clear = out of its group)'),
     (Word: 'note';    MinNames: 0; MaxNames: 1;    Flags: [cmfText, cmfClear]; Usage: 'note <map> [<qname>] --text "<note>" | --clear   (--clear = remove the note)'),
     (Word: 'show';    MinNames: 0; MaxNames: 0;    Flags: [cmfJson, cmfHtml, cmfDot, cmfOutput]; Usage: 'show <map> [--html | --dot | --json] [--output <file>]'),
     (Word: 'check';   MinNames: 0; MaxNames: 0;    Flags: [cmfJson]; Usage: 'check <map> [--json]'),
@@ -185,7 +185,7 @@ begin
     if Name.Trim = '' then Exit('a name is empty');
   for var Flag: TCodeMapFlag in pArgs.Given - Rule.Flags - COMMON_FLAGS do Exit(Rule.Word + ' does not take ' + CODE_MAP_FLAG_NAMES[Flag]);
   if (pArgs.Action = cmaRelated) and (IndexStr(pArgs.Values[cmfKind], CODE_MAP_KINS) < 0) then Exit('--kind takes one of: ' + string.Join(', ', CODE_MAP_KINS));
-  if (pArgs.Action = cmaGroup) and ((cmfGroup in pArgs.Given) = (cmfClear in pArgs.Given)) then Exit('group needs --group <name> or --clear');
+  if (pArgs.Action = cmaGroup) and ((cmfGroup in pArgs.Given) = (cmfClear in pArgs.Given)) then Exit('group needs --group <group> or --clear');
   if (pArgs.Action = cmaNote) and ((cmfText in pArgs.Given) = (cmfClear in pArgs.Given)) then Exit('note needs --text "<note>" or --clear');
   if (pArgs.Action = cmaRelated) and (cmfGroup in pArgs.Given) and (cmfAdd not in pArgs.Given) then Exit('--group goes with --add');
   var Formats: Integer:= Ord(cmfJson in pArgs.Given) + Ord(cmfHtml in pArgs.Given) + Ord(cmfDot in pArgs.Given);

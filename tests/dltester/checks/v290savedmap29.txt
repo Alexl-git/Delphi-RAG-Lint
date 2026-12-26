@@ -1,0 +1,47 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV290CodeMapHostileTest.BadFile_IsRefused
+	.half a file
+	.key
+	.name
+	.no schema
+	.node key
+	.schema
+	.twice
+TDLV290CodeMapHostileTest.GenericTwin_IsAnotherNode
+TDLV290CodeMapHostileTest.MapName_StaysInTheFolder
+TDLV290CodeMapHostileTest.New_KeepsAnExistingMap
+TDLV290CodeMapHostileTest.Output_HasNoFullPath
+TDLV290CodeMapHostileTest.Page_EscapesAndPlaces
+TDLV290CodeMapHostileTest.StoredName_IsNotATail
+TDLV290CodeMapHostileTest.UnknownName_ChangesNothing
+TDLV290CodeMapHostileTest.Usage_Errors
+TDLV290CodeMapTest.Check_NamesWhatIsGone
+TDLV290CodeMapTest.Check_NewOverloadIsAmbiguous
+TDLV290CodeMapTest.GroupsAndNotes
+TDLV290CodeMapTest.Links_AreReadAtEveryShow
+TDLV290CodeMapTest.Links_FieldsAndEvents
+TDLV290CodeMapTest.Links_GoToTheNearestOwner
+TDLV290CodeMapTest.List_NamesTheMaps
+TDLV290CodeMapTest.Output_IsTheSameEveryTime
+TDLV290CodeMapTest.Overloads_KeepTheirParameters
+TDLV290CodeMapTest.Project_FindsTheMaps
+TDLV290CodeMapTest.Related_Add
+@TDLV290CodeMapTest.Related_Finds
+	.ancestors
+	.callees
+	.callers
+	.callers of a class
+	.callers of a unit
+	.descendants
+	.fields of a class
+	.fields of a routine
+	.used-by of a class
+	.used-by of a field
+	.used-by of a unit
+	.uses of a class
+	.uses of a method
+	.uses of a unit
+	.uses of its own class
+TDLV290CodeMapTest.Related_SaysWhatIsOutside
+TDLV290CodeMapTest.Show_HasTheNodesAndTheirLinks

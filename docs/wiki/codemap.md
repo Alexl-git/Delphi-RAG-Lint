@@ -36,10 +36,10 @@ links (read from the index now):
 | Action | What it does |
 |---|---|
 | `new <map> [--text "<note>"]` | makes an empty map; an existing one is never replaced |
-| `add <map> <qname>... [--group <name>]` | adds units, types, routines, fields, properties, constants or variables |
+| `add <map> <qname>... [--group <group>]` | adds units, types, routines, fields, properties, constants or variables |
 | `remove <map> <qname>...` | takes them off |
 | `related <map> <qname> --kind <kind> [--add]` | lists the neighbours of a symbol; `*` marks those on the map; `--add` takes all of them |
-| `group <map> <qname>... --group <name>` | puts nodes into a group; `--clear` instead of `--group` takes them out |
+| `group <map> <qname>... --group <group>` | puts nodes into a group; `--clear` instead of `--group` takes them out |
 | `note <map> [<qname>] --text "<note>"` | writes a note on a node, or on the map; `--clear` instead of `--text` removes it |
 | `show <map> [--html, --dot or --json] [--output <file>]` | the nodes and the links between them |
 | `check <map> [--json]` | names the nodes that no longer fit |
