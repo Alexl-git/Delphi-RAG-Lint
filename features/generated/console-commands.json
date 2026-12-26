@@ -538,7 +538,7 @@
         {
           "name": "--qname",
           "arg": "<qualified>",
-          "help": "a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols.",
+          "help": "a protocol of the manifest, an enum, one constant, or the constants of a unit whose names begin alike; without it all declared protocols.",
           "kind": "value",
           "required": true
         },
@@ -1025,7 +1025,7 @@
       "title": "query border-links",
       "about": "Shows which program sends a constant over a pipe, socket or message and which one handles it",
       "wikiPage": "query-border-links",
-      "usage": "query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
+      "usage": "query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
       "summary": "2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname\nstates for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)\n--candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none",
       "params": [
         {
@@ -1042,8 +1042,8 @@
         },
         {
           "name": "--qname",
-          "arg": "<protocol|Unit.TEnum|Unit.PREFIX*>",
-          "help": "a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols.",
+          "arg": "<protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>",
+          "help": "a protocol of the manifest, an enum, one constant, or the constants of a unit whose names begin alike; without it all declared protocols.",
           "kind": "value"
         },
         {
@@ -3681,6 +3681,7 @@
         },
         {
           "name": "--json",
+          "help": "print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output.",
           "kind": "switch"
         }
       ]
@@ -5826,6 +5827,7 @@
         },
         {
           "name": "--json",
+          "help": "print the candidates as JSON (schema drag-lint/find-deadcode/1) instead of the text list.",
           "kind": "switch"
         }
       ]
@@ -6234,6 +6236,7 @@
         },
         {
           "name": "--json",
+          "help": "print the cycles as JSON (schema drag-lint/cycles/1).",
           "kind": "switch"
         },
         {
@@ -6444,6 +6447,7 @@
         },
         {
           "name": "--json",
+          "help": "print the findings as a JSON array, as --format json does.",
           "kind": "switch"
         }
       ]
@@ -7634,6 +7638,7 @@
         },
         {
           "name": "--json",
+          "help": "print the define profile as JSON (schema drag-lint/pp-profile/1) instead of one symbol per line.",
           "kind": "switch"
         }
       ]

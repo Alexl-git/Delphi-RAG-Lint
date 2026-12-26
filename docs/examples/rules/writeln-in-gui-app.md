@@ -80,3 +80,7 @@ begin
   ShowTotal(Application.MainForm, 2);
 end.
 ```
+
+## Delphi 5
+
+ToString of a number came with Delphi XE3. In older versions use IntToStr.

@@ -78,6 +78,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
+
 ## self-as-interface-in-constructor
 
 Self handed out as an interface while construction can still free the object
@@ -895,6 +899,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+RaiseLastOSError came with Delphi 6. In Delphi 5 the routine is RaiseLastWin32Error.
+
 ## stream-position-not-reset
 
 A local memory stream is written and then read (LoadFromStream, Read\*, CopyFrom) with no Position := 0, Seek or Clear between: the read starts at the end
@@ -1189,6 +1197,10 @@ begin
   inherited;
 end;
 ```
+
+**Delphi 5**
+
+TThread.Queue and anonymous methods are not there. Post a message to the main window with PostMessage; it does not wait.
 
 ## syntax-error
 
@@ -1626,6 +1638,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+In older versions write a class that descends from TThread and put the work into its Execute. Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
+
 ## thread-writes-global-unlocked
 
 A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches over bare-name or Self. calls, with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
@@ -1787,6 +1803,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TFile came with Delphi 2010. In older versions use `if not DeleteFile(Name) then RaiseLastWin32Error;` (RaiseLastOSError since Delphi 6).
+
 ## ui-access-in-thread
 
 UI access (.Caption :=, .SetFocus, Application.ProcessMessages, ...) in thread code named in the same file: Execute of a class whose ancestry in that file reaches a \*thread\* name, or a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future or TParallel.For; never needs an index
@@ -1842,6 +1862,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
 
 ## ui-call-in-console-or-service
 
@@ -2093,6 +2117,10 @@ object MainForm: TMainForm
 end
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## unbalanced-begin-end
 
 Unbalanced begin/end
@@ -2126,6 +2154,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine.
+
 ## unchecked-conversion
 
 User input (a control's Text, a grid cell, ParamStr) is converted straight away: invalid text raises EConvertError. Use TryStrToInt/StrToIntDef (TryStrToFloat, TryStrToDate ...) or wrap the conversion in a try..except that tells the user what is wrong.
@@ -2152,6 +2184,10 @@ begin
     Result := 0;
 end;
 ```
+
+**Delphi 5**
+
+The TryStrTo functions came with Delphi 6. In Delphi 5 use StrToIntDef for a whole number. For a date or an amount catch EConvertError and tell the user.
 
 ## unconditional-recursion
 
@@ -2538,9 +2574,9 @@ end;
 
 A wait for a thread that calls Synchronize where nothing serves it: WaitForSingleObject on the main thread, or WaitFor in a worker that holds a lock the main thread waits for; lint-all only
 
-WaitFor blocks the main thread, and the thread waits for the main thread to run its Synchronize. Neither goes on.
+WaitForSingleObject blocks the main thread, and the thread waits for the main thread to run its Synchronize. Neither goes on. TThread.WaitFor runs the Synchronize calls while it waits.
 
-Default: OFF, warning. The code uses `System.Classes, System.SysUtils, Vcl.Forms`.
+Default: OFF, warning. The code uses `Winapi.Windows, System.Classes, System.SysUtils, Vcl.Forms`.
 
 **Wrong**
 
@@ -2549,22 +2585,20 @@ type
   TWorker = class(TThread)
   private
     FState: string;
-    procedure Log(const AText: string);
     procedure Report;
-  public
-    property State: string read FState;
   protected
     procedure Execute; override;
+  public
+    property State: string read FState;
   end;
 
   TMainForm = class(TForm)
-    procedure StopWorker(AWorker: TWorker);
+  private
+    FWorker: TWorker;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
   end;
-
-procedure TWorker.Log(const AText: string);
-begin
-  FState := AText;
-end;
 
 procedure TWorker.Report;
 begin
@@ -2577,13 +2611,21 @@ begin
     Synchronize(Report);
   except
     on E: Exception do
-      Log(E.Message);
+      FState := E.Message;
   end;
 end;
 
-procedure TMainForm.StopWorker(AWorker: TWorker);
+constructor TMainForm.Create(AOwner: TComponent);
 begin
-  AWorker.WaitFor;
+  inherited Create(AOwner);
+  FWorker := TWorker.Create(False);
+end;
+
+destructor TMainForm.Destroy;
+begin
+  WaitForSingleObject(FWorker.Handle, INFINITE);
+  FWorker.Free;
+  inherited;
 end;
 ```
 
@@ -2594,22 +2636,20 @@ type
   TWorker = class(TThread)
   private
     FState: string;
-    procedure Log(const AText: string);
     procedure Report;
-  public
-    property State: string read FState;
   protected
     procedure Execute; override;
+  public
+    property State: string read FState;
   end;
 
   TMainForm = class(TForm)
-    procedure StopWorker(AWorker: TWorker);
+  private
+    FWorker: TWorker;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
   end;
-
-procedure TWorker.Log(const AText: string);
-begin
-  FState := AText;
-end;
 
 procedure TWorker.Report;
 begin
@@ -2619,16 +2659,24 @@ end;
 procedure TWorker.Execute;
 begin
   try
-    Queue(Report);
+    Synchronize(Report);
   except
     on E: Exception do
-      Log(E.Message);
+      FState := E.Message;
   end;
 end;
 
-procedure TMainForm.StopWorker(AWorker: TWorker);
+constructor TMainForm.Create(AOwner: TComponent);
 begin
-  AWorker.WaitFor;
+  inherited Create(AOwner);
+  FWorker := TWorker.Create(False);
+end;
+
+destructor TMainForm.Destroy;
+begin
+  FWorker.WaitFor;
+  FWorker.Free;
+  inherited;
 end;
 ```
 

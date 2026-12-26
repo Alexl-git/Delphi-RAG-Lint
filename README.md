@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (766 lint rules, 546 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (766 lint rules, 531 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1279,7 +1279,7 @@ Win64 build.
 
 #### Lint
 
-**766 rules across 22 categories -- 609 built-in + 157 external `.scm`, 546
+**766 rules across 22 categories -- 609 built-in + 157 external `.scm`, 531
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1625,7 +1625,7 @@ CLI-only verbs).
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
 external `.scm`). Today: **766 rules across 22 categories -- 609
-built-in and 157 external `.scm`, 546 enabled by default, and 166 with an
+built-in and 157 external `.scm`, 531 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |

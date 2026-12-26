@@ -214,6 +214,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## double-dictionary-lookup
 
 ContainsKey followed by an indexed read looks the key up twice -- use TryGetValue
@@ -370,6 +374,10 @@ begin
   Result := AOrder.Total;
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## free-then-nil-to-freeandnil
 
@@ -599,6 +607,10 @@ begin
   Result := ANet * 2;
 end;
 ```
+
+**Delphi 5**
+
+The directive `static` came with Delphi 2006. In older versions leave it out: a class function works without it.
 
 ## middle-man
 
@@ -1143,15 +1155,23 @@ type
   TKind = (skCircle, skSquare);
 
   TShape = class
-    Kind: TKind;
+  private
+    FKind: TKind;
+  public
+    constructor Create(AKind: TKind);
     function Name: string;
     function Corners: Integer;
     function Code: Char;
   end;
 
+constructor TShape.Create(AKind: TKind);
+begin
+  FKind := AKind;
+end;
+
 function TShape.Name: string;
 begin
-  case Kind of
+  case FKind of
     skCircle: Result := 'circle';
     skSquare: Result := 'square';
   else
@@ -1161,7 +1181,7 @@ end;
 
 function TShape.Corners: Integer;
 begin
-  case Kind of
+  case FKind of
     skCircle: Result := 0;
     skSquare: Result := 4;
   else
@@ -1171,7 +1191,7 @@ end;
 
 function TShape.Code: Char;
 begin
-  case Kind of
+  case FKind of
     skCircle: Result := 'C';
     skSquare: Result := 'S';
   else

@@ -1,7 +1,6 @@
 ---
 rule: bare-free-in-finally
 units: System.SysUtils, System.Classes
-also: object-leak
 ---
 
 # bare-free-in-finally
@@ -53,3 +52,7 @@ begin
   end;
 end;
 ```
+
+## Delphi 5
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.

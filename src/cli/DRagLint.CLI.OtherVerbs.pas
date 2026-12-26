@@ -4894,6 +4894,13 @@ begin
         begin
           Writeln(ErrOutput, Format('ERROR: no manifest section includes %s -- there is no index that owns this project.',
                                     [AArgs.ProjectPath]));
+          { 2.8: the index may still lie at the place of the layout; it is named, not taken }
+          var LayoutDb: string:= ConventionDbOf(AArgs.ProjectPath);
+          if TFile.Exists(LayoutDb) then
+            Writeln(ErrOutput, Format('NOTE: there is an index at the usual place beside the project: %s -- pass it with --db.', [LayoutDb]))
+          else
+            Writeln(ErrOutput, Format('NOTE: no index at the usual place beside the project either; build it with: drag-lint index --project "%s" --db "%s"',
+              [AArgs.ProjectPath, LayoutDb]));
           WriteResolveRefusal(AArgs, 'project-not-in-manifest', nil, RepoLine); { 2.8 JSON28 }
           Exit(2);
         end;

@@ -51,6 +51,7 @@ function ModelUnitCommunities(const pModel: TExplorerModel): TCommunityResult;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Report.CyclePlan,
   DRagLint.Explorer.Store;
 
@@ -364,6 +365,7 @@ begin
     Exit(CExitOk);
   end;
   try
+    CreateFolderOf(pArgs.OutFile);
     TFile.WriteAllText(pArgs.OutFile, Text, TEncoding.ASCII);
   except
     on E: Exception do

@@ -902,8 +902,8 @@ function IsProvenFreeCall(const ARef: TReference): Boolean;
 var
   BSum: TEffectSummary;
 begin
-  Result:= IsPurityAxiom(ARef.NameText) or IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) or
-    (BuiltinSummary(ARef.NameText, BSum) and BSum.IsEffectFree);
+  Result:= IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) or (IsIntrinsicReceiver(ARef.ReceiverText) and
+    (IsPurityAxiom(ARef.NameText) or (BuiltinSummary(ARef.NameText, BSum) and BSum.IsEffectFree)));
 end;
 
 { 2.7: a library call that leaves nothing behind although no purity fact says so: a for-in loop steps an enumerator it
@@ -1907,8 +1907,8 @@ begin
     { a call on a type name (a constructor, a class function) writes no field of ours }
     if SameText(R.ReceiverTypeText, CStringHelper) or SameText(TargetRoot(R.ReceiverTypeText), Root) then Continue;
     var BSum: TEffectSummary;
-    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) or
-       (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Continue;
+    if IsReadOnlyFactCall(R.NameText, R.ReceiverText) or (IsIntrinsicReceiver(R.ReceiverText) and
+       (IsPurityAxiom(R.NameText) or (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree))) then Continue;
     Exit;
   end;
   Result:= True;
@@ -1973,8 +1973,8 @@ begin
   for var R in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
   begin
     var BSum: TEffectSummary;
-    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
-    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
+    if (IsIntrinsicReceiver(R.ReceiverText) and IsPurityAxiom(R.NameText)) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
+    if not (IsIntrinsicReceiver(R.ReceiverText) and BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
   end;
   Result:= True;
 end;
@@ -2014,8 +2014,8 @@ begin
   for var R in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
   begin
     var BSum: TEffectSummary;
-    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
-    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit(False);
+    if (IsIntrinsicReceiver(R.ReceiverText) and IsPurityAxiom(R.NameText)) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
+    if not (IsIntrinsicReceiver(R.ReceiverText) and BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit(False);
   end;
 end;
 
@@ -2054,6 +2054,30 @@ begin
   end;
   Result:= Lazy and AllOk;
 end;
+
+{ 2.8 PREC28-B: True when the state change belongs to the getter: its own body writes the field or the global, or it
+  calls a method of the same object whose own body writes a field. An effect further down (StrToBoolDef fills a table
+  of the RTL, a driver call keeps its status record) is nothing a reader of the property can notice; the 245 first
+  findings on the platform library held 200 of these. The witness text of the purity stage says which it is:
+  calls X (...; receiver Self) against writes .... }
+function EffectIsNear(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>; const AGetter: TSymbol): Boolean;
+const
+  BY_CALL = 'calls ';
+  ON_SELF = 'receiver Self';
+begin
+  var Facts: TSymbolFacts:= AFacts[AGetter.Id];
+  if not Facts.EffectWitness.StartsWith(BY_CALL) then Exit(True);
+  Result:= False;
+  if not Facts.EffectWitness.Contains(ON_SELF) then Exit;
+  var Callee: string:= Facts.EffectWitness.Substring(Length(BY_CALL)).Split([' '])[0];
+  for var Edge in AStore.GetCallEdgesFromSymbol(AGetter.Id) do
+  begin
+    var Inner: TSymbolFacts;
+    if AFacts.TryGetValue(Edge.TargetSymbolId, Inner) and SameText(AStore.GetSymbolById(Edge.TargetSymbolId).Name, Callee)
+      and (Inner.EffectFree = CEffectFreeNotProven) and not Inner.EffectWitness.StartsWith(BY_CALL) then Exit(True);
+  end;
+end;
+
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
   AOnlyFileId: Int64): TArray<TLintFinding>;
 var
@@ -2105,6 +2129,7 @@ begin
         if not Pair.Value.TryGetValue(LowerCase(Cls + '.' + GName), Getter) then Continue;
         if IsLazyInitGetter(PF.Tree.RootNode, PF.Src, Getter) then Continue;
         if IsLazyChainGetter(AStore, Facts, Getter, 0) then Continue; { 2.4 FPFIX24-6 P2 }
+        if not EffectIsNear(AStore, Facts, Getter) then Continue;
         var SF: TSymbolFacts:= Facts[Getter.Id];
         var PName: string:= NodeText(P.ChildByField('name'), PF.Src);
         var Fd: TLintFinding:= Default(TLintFinding);

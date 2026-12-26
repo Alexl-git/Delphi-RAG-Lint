@@ -64,6 +64,8 @@ type
     SymbolId: Int64;
     /// <summary>refs.enclosing_symbol_id: the routine whose body holds the ref; 0 outside a body.</summary>
     EnclosingId: Int64;
+    /// <summary>The use is a call, with or without parentheses (`N := Next;`). Kind says erCall for the first only.</summary>
+    IsCall: Boolean;
   end;
 
   /// <summary>One type a routine signature names.</summary>
@@ -1248,7 +1250,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.StrUtils, System.Classes, System.RegularExpressions, System.Math,
-  System.Generics.Defaults, System.Hash, System.IOUtils, DRagLint.Lint.InitSections;
+  System.Generics.Defaults, System.Hash, System.IOUtils, DRagLint.Index.CallSites, DRagLint.Lint.InitSections;
 
 const
   { The Delphi default unit-scope names (.dproj DCC_Namespace when it sets none); a type written
@@ -1370,6 +1372,8 @@ type
     FClassUses: TList<TReference>;
     FSurface  : TEdgeSurface;
     FNameFilter: TDictionary<string, Boolean>;  // lane 150 CY3: BuildEdgeSurfaces' key pass only -- the names the target stems declare
+    FBareCalls: TArray<Int64>;    // the calls of FFromFid without parentheses; set before CollectRefs and TargetKeys
+    function IsCall(const pR: TReference): Boolean;
     function MayBindToTarget(const pName: string): Boolean;
     function Sym(pId: Int64): TSymbol;
     function Child(pParentId: Int64; const pName: string): TSymbol;
@@ -1413,6 +1417,11 @@ begin
   FOwners   := TDictionary<Int64, TSymbol>.Create;
   FRcvLines := TDictionary<string, Boolean>.Create;
   FClassUses:= TList<TReference>.Create;
+end;
+
+function TSurfaceBuilder.IsCall(const pR: TReference): Boolean;
+begin
+  Result:= SameText(pR.Kind, REF_KIND_CALL) or HoldsRef(FBareCalls, pR.Id);
 end;
 
 destructor TSurfaceBuilder.Destroy;
@@ -1491,6 +1500,7 @@ begin
   E.SymbolId:= pSymbolId;
   E.EnclosingId:= pR.EnclosingSymbolId;
   if pR.EnclosingSymbolId > 0 then E.Enclosing:= Sym(pR.EnclosingSymbolId).Name;
+  E.IsCall:= IsCall(pR);
   FRefs.Add(E);
 end;
 
@@ -1526,7 +1536,7 @@ var
 begin
   if pR.ReceiverText = '' then Exit(False);
   Result:= True;
-  if not SameText(pR.Kind, 'call') then Exit;
+  if not IsCall(pR) then Exit;
   var Rcv:= pR.ReceiverText.Substring(pR.ReceiverText.LastIndexOf('.') + 1);
   if FSource.BindName(FFromFid, pR.StartLine, Rcv, Cls, Stem) and (Stem = FSurface.ToStem) and
     (Cls.Kind = skClass) then
@@ -1600,7 +1610,8 @@ begin
     Kind:= erMemberWrite;
     FSurface.HasWrite:= True;
   end
-  else if SameText(pR.Kind, 'read') and (Owner.Kind = skClass) then FClassUses.Add(pR);
+  else if SameText(pR.Kind, 'read') and (Owner.Kind = skClass) then FClassUses.Add(pR)
+  else if IsCall(pR) then Inc(FSurface.CallCount);  { `N := Next;`: Kind stays erOther, CallRefusal judges the text }
   AddRef(pR, Kind, Owner.Id);
   if Kind = erTypeCast then TakeCastMembers(pR, Owner);
 end;
@@ -1672,6 +1683,7 @@ end;
 
 procedure TSurfaceBuilder.Collect;
 begin
+  FBareCalls:= CallsWithoutParenthesesInFile(FStore, FFromFid);
   CollectRefs(if FCache <> nil then FCache.CachedRefsFromFile(FFromFid) else FStore.GetReferencesFromFile(FFromFid));
 end;
 
@@ -1706,7 +1718,7 @@ begin
     var Rcv:= pR.ReceiverText.Substring(pR.ReceiverText.LastIndexOf('.') + 1);
     if MayBindToTarget(Rcv) and FSource.BindName(FFromFid, pR.StartLine, Rcv, Cls, Stem) then pKeys.Add('stem#' + Stem);
     { TakeReceiverRef's second arm: a call bound to a routine of the edge's unit }
-    if SameText(pR.Kind, 'call') and (pR.SymbolId > 0) then pKeys.Add('file#' + IntToStr(Sym(pR.SymbolId).FileId));
+    if (pR.SymbolId > 0) and IsCall(pR) then pKeys.Add('file#' + IntToStr(Sym(pR.SymbolId).FileId));
     Exit;
   end;
   { TakeBareRef -> BindBare; IsLocal is left to the edge: a local binds to its own unit (never an edge
@@ -1727,7 +1739,7 @@ begin
       Guard: tests\autotest\run_cyclefix_b1_memberwrite.ps1 a4. }
     if SameText(R.Kind, REF_KIND_WRITE_THROUGH) then Continue;
     if TakeMemberAccess(R) then Continue;
-    if SameText(R.Kind, 'member-access') then
+    if SameText(R.Kind, 'member-access') and not IsCall(R) then
     begin
       { the companion row of a call -- or, without one, a member reached through a
         class of B with no call row (`TFoo.ClassName`): a class method (E18 T6) }
@@ -1799,6 +1811,7 @@ begin
       for var T in pToStems do
         for var N in Probe.FCache.CachedNamesOfStem(T).Keys do Probe.FNameFilter.AddOrSetValue(N, True);
     end;
+    Probe.FBareCalls:= CallsWithoutParenthesesInFile(Probe.FStore, pFromFid);
     Refs:= if Probe.FCache <> nil then Probe.FCache.CachedRefsFromFile(pFromFid)
       else Probe.FStore.GetReferencesFromFile(pFromFid);
     for var I:= 0 to High(Refs) do
@@ -1819,6 +1832,7 @@ begin
     begin
       B:= TSurfaceBuilder.Create(pSource, pFromFid, pToStems[T]);
       try
+        B.FBareCalls:= Probe.FBareCalls;
         if B.FToFid > 0 then
         begin
           Picked.Clear;
@@ -2875,7 +2889,7 @@ begin
       if R.SymbolId = pRoutineId then
       begin
         Refs.Add(R);
-        if R.Kind = erCall then Inc(Result.CallCount);
+        if R.IsCall then Inc(Result.CallCount);
       end;
     Result.Refs:= Refs.ToArray;
   finally
@@ -3612,6 +3626,7 @@ type
     function Refuse(const pKind, pSymbol: string; pFid: Int64; pLine: Integer; const pReason: string): Boolean;
     function Stored(const pSym: TSymbol): TStoredType;
     function StartOf(pLine: Integer): TCodeStart;
+    function IsCallOnNamedInterface(const pR: TEdgeRef): Boolean;
     function RefRefusal(const pR: TEdgeRef; out pKind, pWhat: string): Boolean;
     function HardCastWhat(const pR: TEdgeRef; const pCls: TSymbol): string;
     function GuardedBefore(const pX: string; pEnclosing: Int64; pLine: Integer): Boolean;
@@ -3834,6 +3849,17 @@ begin
   Result:= '';
 end;
 
+{ A method of an interface the edge tests or casts against (`(X as IThing).Port`). }
+function TMemberPlan.IsCallOnNamedInterface(const pR: TEdgeRef): Boolean;
+begin
+  Result:= False;
+  if (pR.Kind <> erCall) or (pR.SymbolId <= 0) then Exit;
+  var Owner: TSymbol:= FStore.GetSymbolById(FStore.GetSymbolById(pR.SymbolId).ParentId);
+  if Owner.Kind <> skInterface then Exit;
+  for var R: TEdgeRef in FSurface.Refs do
+    if (R.Kind in [erTypeIs, erTypeAs]) and (R.SymbolId = Owner.Id) then Exit(True);
+end;
+
 { Every ref is an `is` / `as` operand or a member read, on one class; no `B.X` in A. }
 function TMemberPlan.CheckShape: Boolean;
 var
@@ -3855,6 +3881,8 @@ begin
   for var R in FSurface.Refs do
   begin
     if not RefRefusal(R, Kind, What) then Continue;
+    { no class at all: the interface named by the `is` / `as` is the reason, given below, not its method }
+    if (Length(FSurface.ClassNames) = 0) and IsCallOnNamedInterface(R) then Continue;
     var Earlier := (Best.Line = 0) or (R.Line < Best.Line);
     var Stronger:= (R.Line = Best.Line) and (Best.Kind = erOther) and (R.Kind <> erOther);
     if Earlier or Stronger then
