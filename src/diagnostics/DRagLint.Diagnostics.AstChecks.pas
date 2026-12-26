@@ -7177,9 +7177,9 @@ var
           end;
         { A unit-level FUNCTION named by the entity (`with GetObj do`): its declared
           return type, when exactly ONE function of that name is indexed and no
-          local shadows it. The resolver leaves such a with-target untyped and
-          binds a same-named bare read to the enum value -- the residual this rule
-          still reports after the 1.47 same-named-type tie-break (B5). Two
+          local shadows it. Since 2.9 the resolver types such a target too; where
+          another target of the list is untyped it still binds a same-named bare
+          read to the enum value -- the residual this rule reports. Two
           candidates = silence. }
         if (AStore <> nil) and not LocalNames.ContainsKey(Nm) then
         begin

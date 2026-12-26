@@ -19134,7 +19134,7 @@
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "2.7.0",
+      "since": "2.9.0",
       "summary": "used-before-assignment and object-leak report what is proved and are on; the uncertain rest has the OFF rules maybe-used-before-assignment and maybe-object-leak",
       "intro": "Read this to see what counts as a proof that a variable is read before it has a value or that an object is never freed, and which rule to enable to see the uncertain cases as well.",
       "help": {
