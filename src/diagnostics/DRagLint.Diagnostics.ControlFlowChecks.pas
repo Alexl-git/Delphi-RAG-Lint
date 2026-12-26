@@ -125,7 +125,7 @@ type
     procedure CheckFor(const N: TTSNode);
     procedure CheckLoopTail(const N: TTSNode);
     function IsOnly(const ABranch: TTSNode; const AWord: string): Boolean;
-    procedure CheckTail(const ABody: TTSNode; const AWord, AMessage: string);
+    procedure CheckTail(const ABody: TTSNode; const AWord, AMessage: string; AEndLine: Integer);
     function BranchLeaves(const ABranch: TTSNode): Boolean;
     function ChainArmsLeave(const N: TTSNode): Boolean;
     procedure CheckIfElse(const N: TTSNode);
@@ -734,8 +734,9 @@ end;
 
 { redundant-continue-exit: AWord as the last statement of ABody, or (2.9) of a branch of the if that is the last
   statement: nothing follows the if, so leaving there does nothing either. Not when the word is all there is before an
-  else: `if A then Continue else if B then ..` needs a statement there and says that A is done. }
-procedure TCfRun.CheckTail(const ABody: TTSNode; const AWord, AMessage: string);
+  else: `if A then Continue else if B then ..` needs a statement there and says that A is done. AEndLine is the last row of
+  the routine or loop. }
+procedure TCfRun.CheckTail(const ABody: TTSNode; const AWord, AMessage: string; AEndLine: Integer);
 var
   Last, Branch: TTSNode;
 begin
@@ -743,20 +744,25 @@ begin
   while (not Last.IsNull) and (Last.NodeType = 'statement') and (Last.NamedChildCount = 1) and MatchStr(Last.NamedChild(0).NodeType, ['if', 'ifElse', 'block']) do
     Last:= Last.NamedChild(0);
   if Last.IsNull then Exit;
-  if BareWord(Last, AWord) then EmitAt(Last, 'redundant-continue-exit', AMessage, 'hint')
-  else if Last.NodeType = 'block' then CheckTail(Last, AWord, AMessage)
+  if BareWord(Last, AWord) then
+  begin
+    { code of another conditional branch behind it: in that build the word does something }
+    if TAstParseCache.InactiveText(FFile, Integer(Last.EndPoint.Row) + 1, AEndLine) = '' then
+      EmitAt(Last, 'redundant-continue-exit', AMessage, 'hint');
+  end
+  else if Last.NodeType = 'block' then CheckTail(Last, AWord, AMessage, AEndLine)
   else if (Last.NodeType = 'if') or (Last.NodeType = 'ifElse') then
   begin
     Branch:= Last.ChildByField('then');
-    if Last.ChildByField('else').IsNull or not IsOnly(Branch, AWord) then CheckTail(Branch, AWord, AMessage);
-    CheckTail(Last.ChildByField('else'), AWord, AMessage);
+    if Last.ChildByField('else').IsNull or not IsOnly(Branch, AWord) then CheckTail(Branch, AWord, AMessage, AEndLine);
+    CheckTail(Last.ChildByField('else'), AWord, AMessage, AEndLine);
   end;
 end;
 
 { redundant-continue-exit (loop part): Continue as the last statement of a loop body. }
 procedure TCfRun.CheckLoopTail(const N: TTSNode);
 begin
-  CheckTail(N.ChildByField('body'), 'Continue', 'Continue as the last statement of the loop body does nothing');
+  CheckTail(N.ChildByField('body'), 'Continue', 'Continue as the last statement of the loop body does nothing', Integer(N.EndPoint.Row) + 1);
 end;
 
 { True when the last statement of ABranch leaves: Exit / Break / Continue / raise. }
@@ -955,7 +961,7 @@ begin
   try
     Stmts(Body, L);
     if L.Count = 0 then Exit;
-    CheckTail(Body, 'Exit', 'Exit as the last statement of the routine does nothing');
+    CheckTail(Body, 'Exit', 'Exit as the last statement of the routine does nothing', Integer(Body.EndPoint.Row) + 1);
 
     Key:= ProcKey(Header, Method);
     if (Key = '') or (not FProcCount.TryGetValue(Key, Cnt)) or (Cnt <> 1) then Exit;

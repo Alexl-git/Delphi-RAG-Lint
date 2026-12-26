@@ -3103,7 +3103,8 @@ var
       if not (Raw.StartsWith('///') or Raw.StartsWith('{$') or Raw.StartsWith('(*$')) then
       begin
         var Inner: string:= StripComment(Raw);
-        if (Inner <> '') and (LooksLikeAssignment(Inner) or LooksLikeCallStatement(Inner) or (LooksLikeIfOrFor(Inner) and not IsBehindCode(N)))
+        var IsCode: Boolean:= LooksLikeAssignment(Inner) or LooksLikeCallStatement(Inner) or (LooksLikeIfOrFor(Inner) and not IsBehindCode(N));
+        if (Inner <> '') and IsCode
            and (not IsIndentedDocExample(Integer(N.StartPoint.Row))) and (not InGeneratorRoutine(N)) then
         begin
           EmitAt(N, 'commented-out-code',

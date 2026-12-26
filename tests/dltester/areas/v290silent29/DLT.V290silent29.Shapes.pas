@@ -145,6 +145,7 @@ type
     [TestCase('CommentedProse', 'commented-out-code|procedure P;~begin~  // if the list is empty then nothing happens;~  // if needed then~  // for each item in the list do the same~  // for example: see above~  // if this was set, then we are done;~  Beep;~end;|-', '|')]
     [TestCase('CommentedBehindCode', 'commented-out-code|procedure P(L: TStringList);~begin~  for var S in L do begin~    Beep;~  end; // for S in L do~  Beep; { if L.Count = 0 then Beep; }~end;|-', '|')]
     [TestCase('ContinueArm', 'redundant-continue-exit|procedure P(N: Integer);~begin~  while N > 0 do~  begin~    Dec(N);~    if N = 3 then Continue~    else if N = 4 then begin Continue; end~    else Beep;~  end;~end;|-', '|')]
+    [TestCase('ExitBeforeOtherBuild', 'redundant-continue-exit|procedure P(B: Boolean);~begin~  if B then~  begin~    Beep;~    Exit;~  end;~  {$IFDEF OTHER_BUILD}~  Beep;~  {$ENDIF}~end;|-', '|')]
     [TestCase('ExitInLastIf', 'redundant-continue-exit|procedure P(B: Boolean);~begin~  Beep;~  if B then~  begin~    Beep;~    Exit;~  end;~end;|11', '|')]
     [TestCase('ExitInBothBranches', 'redundant-continue-exit|procedure P(B: Boolean);~begin~  if B then~  begin~    Beep;~    Exit;~  end~  else~  begin~    Writeln;~    Exit;~  end;~end;|10 15', '|')]
     [TestCase('ContinueInLastIf', 'redundant-continue-exit|procedure P(N: Integer);~begin~  while N > 0 do~  begin~    Dec(N);~    if N = 3 then~    begin~      Beep;~      Continue;~    end;~  end;~end;|13', '|')]
@@ -152,6 +153,7 @@ type
     [TestCase('ExitInLoopOfLastIf', 'redundant-continue-exit|procedure P(N: Integer);~begin~  while N > 0 do~  begin~    Dec(N);~    if N = 3 then Exit;~  end;~end;|-', '|')]
     [TestCase('InheritedInIf', 'inherited-without-ancestor|type~  TA = class(TObject)~    procedure Work(B: Boolean);~  end;~procedure TA.Work(B: Boolean);~begin~  if B then~  begin~    inherited;~  end;~end;|13', '|')]
     [TestCase('InheritedOfAncestor', 'inherited-without-ancestor|type~  TA = class(TObject)~    procedure Work; virtual;~  end;~  TB = class(TA)~    procedure Work(B: Boolean);~  end;~procedure TA.Work;~begin~end;~procedure TB.Work(B: Boolean);~begin~  if B then inherited;~end;|-', '|')]
+    [TestCase('CtorAssigned', 'constructor-call-on-instance|procedure P(F: IInterface; K: TClass; X: TMakerFactory);~var L: TStringList; M: TObject;~begin~  L := TStringList.Create;~  M := L.Create;~  M := K.Create;~  M := X.Create;~end;|9', '|')]
     [TestCase('InlineUnsorted', 'stringlist-unsorted|procedure P;~var I: Integer;~begin~  var L := TStringList.Create;~  try~    L.Find(''a'', I);~  finally~    L.Free;~  end;~end;~procedure Q;~begin~  var L := TStringList.Create;~  try~    L.Sorted := True;~  finally~    L.Free;~  end;~end;|10', '|')]
     procedure OtherRules(const pRule, pText, pLines: string);
     /// <summary>too-many-locals counts inline variables too, a name that several blocks declare once.</summary>

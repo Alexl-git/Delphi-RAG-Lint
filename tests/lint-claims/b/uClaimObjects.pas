@@ -231,7 +231,7 @@ begin
   end;
   try
     Sleep(1);
-    List:= TStringList.Create; //~G:create-in-try
+    List:= TStringList.Create; //~V:create-in-try
     List.LoadFromFile(pFile);
   finally
     List.Free;
@@ -384,7 +384,7 @@ procedure TNoParent.AloneNamed;
 begin
   Sleep(1);
   if GetTickCount > 5 then
-    inherited; //~G:inherited-nothing
+    inherited; //~V:inherited-nothing
 end;
 
 procedure TNoParent.Fine;
