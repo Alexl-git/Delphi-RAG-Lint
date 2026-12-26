@@ -441,77 +441,77 @@
 	.index exits 0
 	.the fixture indexes exactly 13 symbols
 @TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck
-	.C calso1 is reported with no table
+	.C calso1 is NOT reported with no table (2.8: no read is proven)
 	.C calso1 is reported with the table
 	.C cbare1 is reported with no table
 	.C cbare1 is reported with the table
-	.C cbyval1 is reported with no table
+	.C cbyval1 is NOT reported with no table (2.8: no read is proven)
 	.C cbyval1 is reported with the table
 	.C cclsfield1 is reported with no table
 	.C cclsfield1 is reported with the table
-	.C cconst1 is reported with no table
-	.C cconst1 is reported with the table
+	.C cconst1 is NOT reported with no table (2.8: no read is proven)
+	.C cconst1 is NOT reported with the table (2.8: no read is proven)
 	.C cderef1 is reported with no table
 	.C cderef1 is reported with the table
-	.C cdflt1 is reported with no table
-	.C cdflt1 is reported with the table
-	.C cdiffer1 is reported with no table
-	.C cdiffer1 is reported with the table
-	.C cfieldcall1 is reported with no table
-	.C cfieldcall1 is reported with the table
-	.C chelper1 is reported with no table
-	.C chelper1 is reported with the table
-	.C chidden1 is reported with no table
-	.C chidden1 is reported with the table
+	.C cdflt1 is NOT reported with no table (2.8: no read is proven)
+	.C cdflt1 is NOT reported with the table (2.8: no read is proven)
+	.C cdiffer1 is NOT reported with no table (2.8: no read is proven)
+	.C cdiffer1 is NOT reported with the table (2.8: no read is proven)
+	.C cfieldcall1 is NOT reported with no table (2.8: no read is proven)
+	.C cfieldcall1 is NOT reported with the table (2.8: no read is proven)
+	.C chelper1 is NOT reported with no table (2.8: no read is proven)
+	.C chelper1 is NOT reported with the table (2.8: no read is proven)
+	.C chidden1 is NOT reported with no table (2.8: no read is proven)
+	.C chidden1 is NOT reported with the table (2.8: no read is proven)
 	.C cnested1 is reported with no table
 	.C cnested1 is reported with the table
-	.C cnosuch1 is reported with no table
-	.C cnosuch1 is reported with the table
-	.C cother1 is reported with no table
+	.C cnosuch1 is NOT reported with no table (2.8: no read is proven)
+	.C cnosuch1 is NOT reported with the table (2.8: no read is proven)
+	.C cother1 is NOT reported with no table (2.8: no read is proven)
 	.C cother1 is reported with the table
 	.C cptridx1 is reported with no table
 	.C cptridx1 is reported with the table
 	.C cselfidx1 is reported with no table
 	.C cselfidx1 is reported with the table
-	.C cunknown1 is reported with no table
-	.C cunknown1 is reported with the table
+	.C cunknown1 is NOT reported with no table (2.8: no read is proven)
+	.C cunknown1 is NOT reported with the table (2.8: no read is proven)
 	.LIVENESS byte-equal with and without the table
 	.LIVENESS overwrite-before-read and write-only-local fired
 	.NOINDEX a trigger stays reported
 	.NOINDEX the rule is on (cbare1 reported)
 	.SETUP the DB has ref_types rows
 	.SETUP the control DB really has no ref_types
-	.T chomonym1 IS reported with no ref_types table (today's logic)
+	.T chomonym1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T chomonym1 is NOT reported with the table (the fill line)
-	.T tagree1 IS reported with no ref_types table (today's logic)
+	.T tagree1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tagree1 is NOT reported with the table (the fill line)
-	.T tarity1 IS reported with no ref_types table (today's logic)
+	.T tarity1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tarity1 is NOT reported with the table (the fill line)
-	.T tarity3 IS reported with no ref_types table (today's logic)
+	.T tarity3 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tarity3 is NOT reported with the table (the fill line)
-	.T tcallrecv1 IS reported with no ref_types table (today's logic)
+	.T tcallrecv1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tcallrecv1 is NOT reported with the table (the fill line)
-	.T tcasefold1 IS reported with no ref_types table (today's logic)
+	.T tcasefold1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tcasefold1 is NOT reported with the table (the fill line)
-	.T tdirect1 IS reported with no ref_types table (today's logic)
+	.T tdirect1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tdirect1 is NOT reported with the table (the fill line)
-	.T tdotted1 IS reported with no ref_types table (today's logic)
+	.T tdotted1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tdotted1 is NOT reported with the table (the fill line)
-	.T tforward1 IS reported with no ref_types table (today's logic)
+	.T tforward1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tforward1 is NOT reported with the table (the fill line)
-	.T tinherited1 IS reported with no ref_types table (today's logic)
+	.T tinherited1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tinherited1 is NOT reported with the table (the fill line)
-	.T tinif1 IS reported with no ref_types table (today's logic)
+	.T tinif1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tinif1 is NOT reported with the table (the fill line)
-	.T tintf1 IS reported with no ref_types table (today's logic)
+	.T tintf1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tintf1 is NOT reported with the table (the fill line)
-	.T tnamedarr1 IS reported with no ref_types table (today's logic)
+	.T tnamedarr1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T tnamedarr1 is NOT reported with the table (the fill line)
-	.T toutparam1 IS reported with no ref_types table (today's logic)
+	.T toutparam1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T toutparam1 is NOT reported with the table (the fill line)
-	.T trecfield1 IS reported with no ref_types table (today's logic)
+	.T trecfield1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T trecfield1 is NOT reported with the table (the fill line)
-	.T trecrecv1 IS reported with no ref_types table (today's logic)
+	.T trecrecv1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T trecrecv1 is NOT reported with the table (the fill line)
-	.T ttwovar1 IS reported with no ref_types table (today's logic)
+	.T ttwovar1 is NOT reported with no ref_types table (2.8: an unknown callee proves no read)
 	.T ttwovar1 is NOT reported with the table (the fill line)
