@@ -192,7 +192,18 @@ type
     /// <returns>The lines.</returns>
     /// <exception cref="ESourceUnreadable">The file exists and cannot be read; reported first when a hook is set.</exception>
     class function ReadAllLines(const pPath: string; const pEncoding: TEncoding): TArray<string>; overload; static;
-    /// <summary>The UTF-8 text of a settings file of the run.</summary>
+    /// <summary>The text of a file the user owns and writes with an editor of his choice (project, settings, list): BOM
+    /// honoured, BOM-less valid UTF-8 as UTF-8, else Windows-1252.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <returns>The text, without a BOM.</returns>
+    /// <exception cref="ESourceUnreadable">The file exists and cannot be read; reported first when a hook is set.</exception>
+    class function ReadUserText(const pPath: string): string; static;
+    /// <summary>ReadUserText, split into lines.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <returns>The lines.</returns>
+    /// <exception cref="ESourceUnreadable">The file exists and cannot be read; reported first when a hook is set.</exception>
+    class function ReadUserLines(const pPath: string): TArray<string>; static;
+    /// <summary>The text of a settings file of the run, decoded as ReadUserText decodes.</summary>
     /// <param name="pPath">The settings file.</param>
     /// <returns>The text.</returns>
     /// <exception cref="ESettingsUnreadable">The file exists and cannot be read. Never skipped and never reported as a
@@ -574,8 +585,24 @@ end;
 class function TSourceFile.ReadSettings(const pPath: string): string;
 begin
   var Read: string;
-  Attempt(pPath, procedure begin Read:= TFile.ReadAllText(pPath, TEncoding.UTF8); end, True);
+  Attempt(pPath, procedure begin Read:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(pPath))); end, True);
   Result:= Read;
+end;
+
+class function TSourceFile.ReadUserText(const pPath: string): string;
+begin
+  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(ReadAllBytes(pPath)));
+end;
+
+class function TSourceFile.ReadUserLines(const pPath: string): TArray<string>;
+begin
+  var Lines:= TStringList.Create;
+  try
+    Lines.Text:= ReadUserText(pPath);
+    Result:= Lines.ToStringArray;
+  finally
+    Lines.Free;
+  end;
 end;
 
 class function TSourceFile.TextOrSkip(const pPath: string): string;

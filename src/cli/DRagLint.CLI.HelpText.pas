@@ -597,7 +597,7 @@ begin
   Writeln('    --write-baseline <file>   record current findings as the baseline and exit 0');
   Writeln('    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk');
   Writeln('                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working');
-  Writeln('                              copy is the one holding --project''s folder, else the current directory. Refused with exit 2 BEFORE the');
+  Writeln('                              copy is found from --project''s folder, else from the index''s sources (never from a folder outside them). Refused with exit 2 BEFORE the');
   Writeln('                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several');
   Writeln('                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts.');
   Writeln('  drag-lint workspace index  [--config <.drag-lint-workspace.json>]');
@@ -2258,7 +2258,7 @@ begin
     Writeln('    --write-baseline <file>   record current findings as the baseline and exit 0');
     Writeln('    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk');
     Writeln('                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working');
-    Writeln('                              copy is the one holding --project''s folder, else the current directory. Refused with exit 2 BEFORE the');
+    Writeln('                              copy is found from --project''s folder, else from the index''s sources (never from a folder outside them). Refused with exit 2 BEFORE the');
     Writeln('                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several');
     Writeln('                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts.');
     Exit;

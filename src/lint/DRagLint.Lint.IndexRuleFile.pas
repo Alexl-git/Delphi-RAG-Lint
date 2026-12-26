@@ -165,7 +165,7 @@ begin
   {$WARN SYMBOL_PLATFORM ON}
   if TFile.GetSize(pFileName) > MAX_FILE_BYTES then
     raise EIndexRuleFile.CreateFmt('%s is larger than %d bytes', [pWhat, MAX_FILE_BYTES]);
-  Result:= TSourceFile.ReadAllText(pFileName, TEncoding.UTF8);
+  Result:= TSourceFile.ReadUserText(pFileName);
 end;
 
 function TextOf(pRoot: TJSONObject; const pKey: string; pNeeded: Boolean): string;

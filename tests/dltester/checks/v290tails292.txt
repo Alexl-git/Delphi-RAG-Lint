@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV290Tails292AnsiTest.Index_Reads
+	.dpr
+	.dproj
+TDLV290Tails292AnsiTest.ProjectSettings_AreRead
+TDLV290Tails292AnsiTest.Resolver_ReadsDproj
+TDLV290Tails292AnsiTest.SettingsFile_IsRead
+TDLV290Tails292AnsiTest.WorkspaceFile_IsRead
+@TDLV290Tails292SinceTest.FoundFromTheIndex
+	.another repository
+	.index outside, another repository
+	.index outside, plain folder
+	.inside
+	.plain folder
+TDLV290Tails292SinceTest.Lint_RefusesTheFlag
+TDLV290Tails292SinceTest.NoRepository_IsRefused
