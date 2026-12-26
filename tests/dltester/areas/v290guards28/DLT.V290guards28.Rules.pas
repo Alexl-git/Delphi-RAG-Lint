@@ -25,6 +25,7 @@ type
     [TestCase('registry, ciphers, command line', 'g28_v_reg,7')]
     [TestCase('console', 'g28_v_con,4')]
     [TestCase('memory, handles', 'g28_v_mem,3')]
+    [TestCase('command lines, addresses, casts, locks', 'g28_a_sec,11')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 
