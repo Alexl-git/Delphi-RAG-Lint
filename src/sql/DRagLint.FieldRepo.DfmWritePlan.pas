@@ -242,8 +242,8 @@ function PlanDfmWriteWithRules(pRepo: TFDConnection; const pFiles: TArray<string
 /// <param name="pBde">The policies and the BDE classes.</param>
 /// <param name="pEvents">Which events get a handler, and whether a binary DFM is taken.</param>
 /// <returns>As PlanDfmWrite.</returns>
-/// <exception cref="EDfmWriteError">As PlanDfmWrite, with its other exceptions; a binary DFM whose text form does not give
-/// the same bytes again.</exception>
+/// <remarks>Passes on what PlanDfmWrite raises, and EDfmWriteError for a binary DFM whose text form does not give the same bytes
+/// again.</remarks>
 function PlanDfmWriteEvents(pRepo: TFDConnection; const pFiles: TArray<string>; const pBde: TDfmwBdeRules;
   const pEvents: TDfmwEventRules): TDfmwPlan;
 

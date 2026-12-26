@@ -36,9 +36,9 @@ uses
   DRagLint.CLI.RepoDfmWrite,
   DRagLint.CLI.RepoEventSide,
   DRagLint.CLI.TypeFacts,
-  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- opens the repository of that schema
+  DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.ChangeSet,
-  DRagLint.FieldRepo.EventSide,
+  DRagLint.FieldRepo.EventSide, // dl:unit DRagLint.FieldRepo.EventSide accepted -- the sides belong to the event sides
   DRagLint.FieldRepo.EventSync,
   DRagLint.FieldRepo.EventWrites;
 

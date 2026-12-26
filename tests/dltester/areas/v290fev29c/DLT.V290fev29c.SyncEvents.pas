@@ -85,6 +85,8 @@ type
     [Test] procedure C9_AnsiUnit;
     /// <summary>C10: an event of the source that has no code there and no handler in the target is not made up.</summary>
     [Test] procedure C10_EventNotInSource;
+    /// <summary>C11: events of a dataset without a table go into the repository only, and the run says so.</summary>
+    [Test] procedure C11_DatasetWithoutTable;
     /// <summary>D1: a display event somebody gave to both sides gets into the server module; the line says so.</summary>
     [Test] procedure D1_DisplayEventOnServer;
     /// <summary>D2: a check somebody gave to one side stays out of the other.</summary>
@@ -673,6 +675,20 @@ begin
   VOut := SyncBoth(['--apply']);
   Assert.AreEqual<Integer>(0, CountOf('EVMARK_GETTEXT', Text('SecondForm.pas')), VOut);
   Assert.AreEqual<Integer>(1, CountOf('EVMARK_SETTEXT', Text('SecondForm.pas')), VOut);
+end;
+
+procedure TDLV290Fev29cTest.C11_DatasetWithoutTable;
+const
+  SQL_PART = '    SQL.Strings = ('#13#10'      ''SELECT ID, QTY, CODE FROM DEMO_ORDER'')'#13#10;
+var
+  VOut: string;
+begin
+  Assert.AreEqual<Integer>(0, CountOf('without a table', SyncBoth([])), 'a dataset on a table');
+  Change('ClientForm.dfm', SQL_PART, '');
+  VOut := SyncBoth(['--apply']);
+  Assert.Contains(VOut, 'warning: 4 events are of datasets without a table');
+  Assert.Contains(VOut, '@ClientForm.Query1');
+  Assert.AreEqual<Integer>(0, CountOf('EVMARK_', Text('SecondForm.pas') + Text('ServerDm.pas')));
 end;
 
 { ---- D: sides ---- }

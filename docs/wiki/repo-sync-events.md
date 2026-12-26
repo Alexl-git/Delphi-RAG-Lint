@@ -106,6 +106,8 @@ dry run, the ids are refused (exit code 1). A change that `needs` another one is
 
 * Events of grid views and layouts go into the repository only; `repo write-grid` writes them to a form.
 * Handlers of a dataset (`BeforePost`, ...) are not read from a form.
+* A dataset without a table (a memory table) belongs to its form: its events go into the repository, not into other forms. A
+  warning names it.
 * A field of a join gets a new handler, but a handler that is there is not brought up to date.
 * A unit with characters outside ASCII gets new handlers; the ones it has are not compared, and a warning says so.
 

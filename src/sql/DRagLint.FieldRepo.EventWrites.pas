@@ -8,7 +8,7 @@ interface
 
 uses
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.EventSide;
+  DRagLint.FieldRepo.EventSide; // dl:unit DRagLint.FieldRepo.EventSide accepted -- the sides belong to the event sides
 
 type
   /// <summary>One write that a client-only event does not see.</summary>
@@ -48,7 +48,7 @@ uses
   System.Generics.Defaults,
   Data.DB,
   FireDAC.Stan.Param,
-  DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- the scope of a field event is a word of the schema
   DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.Storage.FileMembership;

@@ -22,7 +22,7 @@ uses
   DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.DfmWritePlan,
-  DRagLint.FieldRepo.EventSide,
+  DRagLint.FieldRepo.EventSide, // dl:unit DRagLint.FieldRepo.EventSide accepted -- the sides belong to the event sides
   DRagLint.FieldRepo.EventUiUse;
 
 type
@@ -110,6 +110,7 @@ type
     procedure CarryGenerated;
     function IsEventChange(const pItem: TDfmrChangeItem): Boolean;
     procedure LoadSides;
+    procedure NoteHomes;
     function EventOf(const pTable, pField, pEvent: string; out pSide: TFrEventSide): Boolean;
     function EventsOfItem(const pItem: TDfmrChangeItem): TArray<TFrEventSide>;
     function IsWanted(const pSide, pTable, pField, pEvent: string): Boolean;
@@ -128,9 +129,9 @@ type
     /// <summary>Plans a sync; nothing but the temporary copy is written.</summary>
     /// <param name="pRepoPath">The repository file.</param>
     /// <param name="pOptions">Source, targets, policy and index.</param>
-    /// <exception cref="EDfmReadError">The source form does not exist or cannot be read.</exception>
-    /// <exception cref="ERepoError">The repository cannot be used, or the list of user interface names is missing.</exception>
-    /// <remarks>A target that cannot be read is a row that is blocked, no exception.</remarks>
+    /// <remarks>Passes on EDfmReadError and EDfmWriteError for a source form that cannot be read, and ERepoError for a
+    /// repository that cannot be used or a missing list of user interface names. A target that cannot be read is a row that is
+    /// blocked, no exception.</remarks>
     constructor Create(const pRepoPath: string; const pOptions: TFesOptions);
     /// <summary>Deletes the temporary copy.</summary>
     destructor Destroy; override;
@@ -172,8 +173,8 @@ uses
   System.Hash,
   System.RegularExpressions,
   DRagLint.Core.Encoding,
-  DRagLint.FieldRepo.Kinds,
-  DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.Kinds, // dl:unit DRagLint.FieldRepo.Kinds accepted -- the event columns of the field table
+  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- the scope of a field event is a word of the schema
   DRagLint.FieldRepo.Handlers,
   DRagLint.FieldRepo.HandlersRegions;
 
@@ -185,6 +186,7 @@ const
   TABLE_VIEW_EVENTS = 'DL_GRID_VIEW_EVENTS';
   NOT_STORED = 'is not in the repository'; // a warning of the write plan about fields that are none of ours
   REGION_FRONT = 'DLFR ';
+  HOME_MARK = '@'; // @form.dataset: the owner of the fields of a dataset without a table
   PAT_ASSIGNED_IN_CODE = '\b%s\s*\.\s*%s\s*:=';
 
 { The key of an event; the table of a grid view event is its form. }
@@ -376,6 +378,27 @@ begin
       Result := Result + [VSide];
 end;
 
+{ A dataset without a table is known by its form and name: no other form can have the same one. }
+procedure TEventSync.NoteHomes;
+var
+  VEvent: TFrEventSide;
+  VHomes: TArray<string>;
+  VCount: Integer;
+begin
+  VHomes := nil;
+  VCount := 0;
+  for VEvent in Events do
+    if VEvent.Owner.StartsWith(HOME_MARK) then
+    begin
+      Inc(VCount);
+      if not MatchText(VEvent.Owner, VHomes) then
+        VHomes := VHomes + [VEvent.Owner];
+    end;
+  if VCount > 0 then
+    FNotes := FNotes + [Format('%d events are of datasets without a table, which only this form has; they go into the repository, not into the targets: %s',
+      [VCount, string.Join(', ', VHomes)])];
+end;
+
 procedure TEventSync.ReadSource;
 var
   VReal: TFDConnection;
@@ -407,6 +430,7 @@ begin
   if VChecked <> nil then
     ApplyDfmRead(FCopy, FRead, VChecked);
   LoadSides;
+  NoteHomes;
   for VI := 0 to High(FRead.Items) do
     if IsEventChange(FRead.Items[VI]) then
     begin

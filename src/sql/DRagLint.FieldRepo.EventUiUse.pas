@@ -11,7 +11,7 @@ uses
   System.Generics.Collections,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.DfmWrite,
-  DRagLint.FieldRepo.EventSide;
+  DRagLint.FieldRepo.EventSide; // dl:unit DRagLint.FieldRepo.EventSide accepted -- the sides and the warning text belong to the event sides
 
 type
   /// <summary>The routines of one unit and the words of its code.</summary>
@@ -113,7 +113,6 @@ uses
 
 const
   N_PROC = 'defProc';
-  N_HEAD = 'declProc';
   KIND_INHERITED = 'inherited';
   PAS_EXT = '.pas';
   PAT_HEAD = '^\s*(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+([\w.&]+)';
