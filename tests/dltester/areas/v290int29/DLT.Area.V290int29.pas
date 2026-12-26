@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V290int29.ExplainNotices,
   DLT.V290int29.ProjectDefines,
   DLT.V290int29.TesterTree;
 

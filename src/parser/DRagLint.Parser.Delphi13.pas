@@ -2252,6 +2252,21 @@ begin
   end;
 end;
 
+{ 2.9 W3-3: symbols.heritage of a helper: the parent helpers of `class helper (TBase) for TX`, then its target, which
+  is always the LAST entry (HelpedTypeText): 'TBase, TX', or 'TX' alone. }
+function HelperHeritageOf(const AHelperNode: TTSNode; const ASource: TBytes): string;
+begin
+  Result:= '';
+  for var i: Integer:= 0 to AHelperNode.NamedChildCount - 1 do
+  begin
+    var C: TTSNode:= AHelperNode.NamedChild(i);
+    if C.NodeType = 'kFor' then Break;
+    if C.NodeType = 'typeref' then Result:= Result + Trim(NodeText(C, ASource)) + ', ';  // dl:ok concat-in-loop@f62e -- REVIEWED 2026-12-26 W33: the names of one heritage list
+  end;
+  var Target: string:= HelperTargetOf(AHelperNode, ASource);
+  Result:= if Target = '' then '' else Result + Target;
+end;
+
 // v15: `record helper for TX` / `class helper for TX`. A DISTINCT grammar node
 // (declHelper) from declClass -- confirmed via the tree-sitter-delphi13
 // node-types.json grammar (declHelper := {kClass|kRecord|kType}, kHelper,
@@ -2295,7 +2310,7 @@ begin
   if TypeName = '' then Exit;
   QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   Kind:= if HelperNodeIsRecord(HelperNode) then skRecord else skClass;
-  Target:= HelperTargetOf(HelperNode, AState.Source);
+  Target:= HelperHeritageOf(HelperNode, AState.Source);
   TypeIdx:= AState.Emit(Kind, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, '', '', Target, False, True);
   { Same member-walk convention as TryWalkClassOrRecord: default visibility
     'public', save/restore so a nested type doesn't leak sections outward. }
@@ -2408,34 +2423,10 @@ begin
   Result:= True;
 end; // function
 
-function TryWalkEnum(const ADeclTypeNode: TTSNode; const AState: TWalkState; AParentSymbolIdx: Integer; const AParentQualifiedName: string): Boolean;
-var
-  TypeWrapNode: TTSNode;
-  EnumNode    : TTSNode;
-  NameNode    : TTSNode;
-  ValNode     : TTSNode;
-  ValNameNode : TTSNode;
-  TypeName    : string ;
-  QName       : string ;
-  ValName     : string ;
-  EnumIdx     : Integer;
-  i           : Integer;
+{ The values of one enumeration as children of AOwnerIdx: the enum type, or for an enumeration written inside another
+  type the declaration that holds it (EmitInlineEnums). }
+procedure EmitEnumValues(const AEnumNode: TTSNode; const AState: TWalkState; AOwnerIdx: Integer; const AOwnerQName: string);
 begin
-  Result:= False;
-  TypeWrapNode:= ADeclTypeNode.ChildByField('type');
-  if TypeWrapNode.IsNull then Exit;
-  EnumNode:= FindNamedChildOfType(TypeWrapNode, 'declEnum');
-  if EnumNode.IsNull then Exit;
-  NameNode:= ADeclTypeNode.ChildByField('name');
-  if NameNode.IsNull then Exit;
-  TypeName:= NodeText(NameNode, AState.Source);
-  if TypeName = '' then Exit;
-  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
-  // X4 (INBOX-new-rules A3): the SCOPEDENUMS state in force at the declaration
-  // travels as directives = 'scopedenums' on the enum TYPE (never on its
-  // values); '' when unscoped. enum-bare-read-scoped reads it.
-  EnumIdx:= AState.Emit(skEnum, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, '', '', '', False, False, '',
-    (if AState.ScopedEnumsAt(Integer(ADeclTypeNode.StartByte)) then 'scopedenums' else ''));
   // Emit each enum value as a child symbol, carrying its ORDINAL VALUE in the
   // signature (like the IDE's "= 128"). The ordinal runs by declaration position
   // (0-based) and is RESET by an explicit `name = N` initializer, matching Pascal
@@ -2454,33 +2445,69 @@ begin
   // THE GENERAL RULE: a value read from SOURCE TEXT must not be incremented in a
   // type it can saturate. Guarded by tests\autotest\run_enum_ordinal_overflow.ps1.
   var EnumOrd: Int64:= 0;
+  for var i: Integer:= 0 to AEnumNode.NamedChildCount - 1 do
+  begin
+    var ValNode: TTSNode:= AEnumNode.NamedChild(i);
+    if ValNode.NodeType <> 'declEnumValue' then Continue;
+    var ValNameNode: TTSNode:= ValNode.ChildByField('name');
+    if ValNameNode.IsNull then Continue;
+    var ValName: string:= NodeText(ValNameNode, AState.Source);
+    if ValName = '' then Continue;
+    var ValText: string := NodeText(ValNode, AState.Source); // 'ptObject' or 'foo = 5'
+    var EqP    : Integer:= Pos('=', ValText);
+    var ExplicitVal: Integer;
+    if (EqP > 0) and TryStrToInt(Trim(Copy(ValText, EqP + 1, MaxInt)), ExplicitVal) then EnumOrd:= ExplicitVal;
+    AState.Emit(skEnumValue, ValName, AOwnerQName + '.' + ValName, AOwnerIdx, ValNode, IntToStr(EnumOrd));
+    Inc(EnumOrd);
+  end;
+end;
+
+{ 2.9 W3-3: the values of an enumeration without a name of its own: `set of (flOne, flTwo)`, `array [(aOne, aTwo)] of T`,
+  `FMode: (moOne, moTwo)`. They hang under the declaration that holds the type, as the members of an inline record do, so
+  their scope is that declaration's. Under SCOPEDENUMS no name reaches them. }
+procedure EmitInlineEnums(const ATypeNode: TTSNode; const AState: TWalkState; AOwnerIdx: Integer; const AOwnerQName: string);
+begin
+  if ATypeNode.IsNull or (AOwnerIdx < 0) then Exit;
+  if ATypeNode.NodeType = 'declEnum' then
+  begin
+    if not AState.ScopedEnumsAt(Integer(ATypeNode.StartByte)) then EmitEnumValues(ATypeNode, AState, AOwnerIdx, AOwnerQName);
+  end
+  else if (ATypeNode.NodeType = 'type') or (ATypeNode.NodeType = 'declSet') or (ATypeNode.NodeType = 'declArray') then
+    for var i: Integer:= 0 to ATypeNode.NamedChildCount - 1 do
+      EmitInlineEnums(ATypeNode.NamedChild(i), AState, AOwnerIdx, AOwnerQName);
+end;
+function TryWalkEnum(const ADeclTypeNode: TTSNode; const AState: TWalkState; AParentSymbolIdx: Integer; const AParentQualifiedName: string): Boolean;
+var
+  TypeWrapNode: TTSNode;
+  EnumNode    : TTSNode;
+  NameNode    : TTSNode;
+  TypeName    : string ;
+  QName       : string ;
+  EnumIdx     : Integer;
+  i           : Integer;
+begin
+  Result:= False;
+  TypeWrapNode:= ADeclTypeNode.ChildByField('type');
+  if TypeWrapNode.IsNull then Exit;
+  EnumNode:= FindNamedChildOfType(TypeWrapNode, 'declEnum');
+  if EnumNode.IsNull then Exit;
+  NameNode:= ADeclTypeNode.ChildByField('name');
+  if NameNode.IsNull then Exit;
+  TypeName:= NodeText(NameNode, AState.Source);
+  if TypeName = '' then Exit;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
+  // X4 (INBOX-new-rules A3): the SCOPEDENUMS state in force at the declaration
+  // travels as directives = 'scopedenums' on the enum TYPE (never on its
+  // values); '' when unscoped. enum-bare-read-scoped reads it.
+  EnumIdx:= AState.Emit(skEnum, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, '', '', '', False, False, '',
+    (if AState.ScopedEnumsAt(Integer(ADeclTypeNode.StartByte)) then 'scopedenums' else ''));
+  EmitEnumValues(EnumNode, AState, EnumIdx, QName);
+  { Lane REFTYPE: `roA = RiH` -- the explicit ordinal is a usage of RiH.
+    This walker Exits the dispatch, so walk the defaultValue here. }
   for i:= 0 to EnumNode.NamedChildCount - 1 do
   begin
-    ValNode:= EnumNode.NamedChild(i);
-    if ValNode.NodeType = 'declEnumValue' then
-    begin
-      ValNameNode:= ValNode.ChildByField('name');
-      if not ValNameNode.IsNull then
-      begin
-        ValName:= NodeText(ValNameNode, AState.Source);
-        if ValName <> '' then
-        begin
-          var ValText: string:= NodeText(ValNode, AState.Source); // 'ptObject' or 'foo = 5'
-          var EqP: Integer:= Pos('=', ValText);
-          if EqP > 0 then
-          begin
-            var ExplicitVal: Integer;
-            if TryStrToInt(Trim(Copy(ValText, EqP + 1, MaxInt)), ExplicitVal) then EnumOrd:= ExplicitVal;
-          end;
-          AState.Emit(skEnumValue, ValName, QName + '.' + ValName, EnumIdx, ValNode, IntToStr(EnumOrd));
-          Inc(EnumOrd);
-          { Lane REFTYPE: `roA = RiH` -- the explicit ordinal is a usage of RiH.
-            This walker Exits the dispatch, so walk the defaultValue here. }
-          var EnumDefNode:= FindNamedChildOfType(ValNode, 'defaultValue');
-          if not EnumDefNode.IsNull then Walk(EnumDefNode, AState, AParentSymbolIdx, AParentQualifiedName);
-        end;
-      end;
-    end;
+    var EnumDefNode:= FindNamedChildOfType(EnumNode.NamedChild(i), 'defaultValue');
+    if not EnumDefNode.IsNull then Walk(EnumDefNode, AState, AParentSymbolIdx, AParentQualifiedName);
   end;
   Result:= True;
 end; // function
@@ -2697,6 +2724,18 @@ begin
   Result:= True;
 end; // function
 
+// `System.SysUtils        .EHeapException` -> `System.SysUtils.EHeapException`: the blanks a
+// skipped $IFDEF arm leaves inside a qualified name. Any other text comes back as it is.
+function WithoutBlanksAtDots(const AText: string): string;
+begin
+  Result:= AText;
+  if not AText.Contains('.') then Exit;
+  var Parts: TArray<string>:= AText.Split(['.']);
+  for var I: Integer:= 0 to High(Parts) do Parts[I]:= Trim(Parts[I]);
+  var Joined: string:= string.Join('.', Parts);
+  if IsValidIdent(Joined, True) then Result:= Joined;
+end; // function
+
 // v11 (M1): simple type-reference alias `type X = SomeType;` -> emit skTypeAlias
 // with the target type text in Signature, so ResolveTypeCategory can chase
 // `type TMyFloat = Double;` to its intrinsic. ONLY a direct `typeref` target
@@ -2721,7 +2760,7 @@ begin
   if NameNode.IsNull then Exit;
   TypeName:= NodeText(NameNode, AState.Source);
   if TypeName = '' then Exit;
-  Target:= Trim(NodeText(RefNode, AState.Source));
+  Target:= WithoutBlanksAtDots(Trim(NodeText(RefNode, AState.Source)));
   QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   { MEMBER C. Also carry the target into HERITAGE, so ResolveAncestry can build
     the ordinal-0 type_ancestors row that lets CallResolver climb from an
@@ -2735,26 +2774,15 @@ begin
     kind IN ('class','interface'), so an alias's heritage was never split into
     rows. Both halves ship together (Storage.SQLite.pas, the same commit).
 
-    v1 SCOPE IS THE MEASURED REPRO: a BARE named target only. A generic
-    instantiation (`TFoo = TBar<Integer>`), a qualified name and a strong alias
-    (`= type TBase`, which TryWalkStrongAlias claims before this) are left with
-    empty heritage rather than guessed at -- NormalizeAncestorName /
-    SplitHeritageList were never exercised on those shapes, and a wrong ancestor
-    row is worse than none: it would bind calls to the wrong method silently.
-    SIGNATURE IS UNCHANGED and still carries the full target text, so
-    ResolveTypeCategory keeps chasing `type TMyFloat = Double;` exactly as
-    before. }
-  Her:= '';
-  if (Target <> '') and CharInSet(Target[1], ['A'..'Z', 'a'..'z', '_']) then
-  begin
-    Her:= Target;
-    for var ci:= 2 to Length(Target) do
-      if not CharInSet(Target[ci], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then
-      begin
-        Her:= '';   // qualified, generic or otherwise not a bare name -- out of v1 scope
-        Break;
-      end;
-  end;
+    SCOPE: a bare or a qualified name (2.9: `EMemoryError = System.SysUtils.EHeapException`,
+    also with the unit name written per compiler in an $IFDEF). A generic
+    instantiation (`TFoo = TBar<Integer>`) and a strong alias (`= type TBase`,
+    which TryWalkStrongAlias claims before this) are left with empty heritage
+    rather than guessed at: a wrong ancestor row is worse than none, it would
+    bind calls to the wrong method silently. The signature still carries the
+    full target text, so ResolveTypeCategory keeps chasing
+    `type TMyFloat = Double;` exactly as before. }
+  Her:= if IsValidIdent(Target, True) then Target else '';
   AState.Emit(skTypeAlias, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, Target, '', Her);
   { W5-ext: the TARGET is a type USE. This handler Exits the dispatch, so nothing
     else visits the typeref -- `TTokList = TList<TTok>` emitted no ref for TList
@@ -2861,7 +2889,7 @@ begin
   if StartsText(CLASSREF_PREFIX, Target) then
     AState.Emit(skClassRef, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, Target, '', ClassRefTargetOf(Target), False, False, '', '', True, GenParams)
   else
-    AState.Emit(skTypeAlias, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, Target, '', '', False, False, '', '', True, GenParams);
+    EmitInlineEnums(TypeWrapNode, AState, AState.Emit(skTypeAlias, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, Target, '', '', False, False, '', '', True, GenParams), QName);
   Result:= True;
 end; // function
 
@@ -3878,6 +3906,7 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
       member set under vP). Before, a classic local's members were never walked, and an inline `var`
       statement's -- or an anonymous method's own `var` section's -- were emitted under the UNIT by the
       body walk (Walk now skips them there). }
+    EmitInlineEnums(LTypeField, AState, FirstIdx, FirstQN);
     if FirstIdx >= 0 then
     begin
       var InlineRec:= InlineRecordOf(ADeclVar);
@@ -4993,6 +5022,7 @@ begin
       end;
       FFirst:= False;
     end;
+    EmitInlineEnums(ANode.ChildByField('type'), AState, FFirstIdx, FFirstQName);
     // Walk children so the field's type is visited and emits a type_use ref.
     for i:= 0 to ANode.NamedChildCount - 1 do
     begin
@@ -5045,6 +5075,16 @@ begin
     Exit;
   end; // if
 
+  { 2.9 W3-3: the `const` and `type` sections of an anonymous method: their names belong to the enclosing named routine,
+    as its variables do (EmitRoutineLocals), not to the unit. }
+  if ((NodeType = 'declConsts') or (NodeType = 'declTypes')) and (AState.CurrentRoutineIdx >= 0)
+     and (AParentSymbolIdx <> AState.CurrentRoutineIdx) and (ANode.Parent.NodeType = 'lambda') then
+  begin
+    for i:= 0 to ANode.NamedChildCount - 1 do
+      Walk(ANode.NamedChild(i), AState, AState.CurrentRoutineIdx, AState.Symbols[AState.CurrentRoutineIdx].QualifiedName);
+    Exit;
+  end;
+
   // declSection: a visibility section inside a class/record/interface body.
   // Record the visibility so the members it contains carry it (UML glyphs),
   // then recurse into those members.
@@ -5087,6 +5127,7 @@ begin
         KOwner:= KQName;
       end;
     end;
+    EmitInlineEnums(ANode.ChildByField('type'), AState, KIdx, KOwner);
     // Walk children so a typed const's type emits a type_use ref. 1.71: the members of an inline
     // `CA: record ... end = (..)` hang under the constant, as a variable's do (WalkAnonRecordMembers).
     for i:= 0 to ANode.NamedChildCount - 1 do
@@ -5178,6 +5219,7 @@ begin
         VFirstQName:= VQName;
       end;
     end;
+    EmitInlineEnums(VTypeField, AState, VFirstIdx, VFirstQName);
     if not VAnonRec.IsNull then
     begin
       if VFirstIdx >= 0 then WalkAnonRecordMembers(VAnonRec, AState, VFirstIdx, VFirstQName)

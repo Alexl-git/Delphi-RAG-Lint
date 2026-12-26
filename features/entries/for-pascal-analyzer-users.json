@@ -8,7 +8,7 @@
   "summary": "One table: each report of Pascal Analyzer and the drag-lint command or rule that answers the same question",
   "intro": "Read this when you know the reports of Pascal Analyzer and look for the same answer in drag-lint. The table also says what drag-lint does not offer.",
   "help": {
-    "what": "The page `docs/wiki/for-pascal-analyzer-users.md` lists the reports of Pascal Analyzer by name and, for each, the drag-lint command or lint rules for the same question, for example `drag-lint code-list own-unit --project <x.dproj>`.",
+    "what": "The tables below list the reports of Pascal Analyzer by name and, for each, the drag-lint command or lint rules for the same question, for example `drag-lint code-list own-unit --project <x.dproj>`.",
     "when": "Use it when you change over, or use both tools and want to know which command to run.",
     "example": "```text\ndrag-lint code-list all --project App.dproj --html --output code-lists.html\ndrag-lint metrics --db App.sqlite --level routine --top 20\n```\n\nthe first gives the lists of names, the second the largest and most complex routines."
   },

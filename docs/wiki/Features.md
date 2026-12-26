@@ -158,14 +158,14 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**789 rules. 166 have an auto-fix. 515 are on by default.** 627 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**791 rules. 166 have an auto-fix. 517 are on by default.** 629 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
 | bug-patterns | 306 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
-| data-flow | 13 | 3 |
+| data-flow | 15 | 3 |
 | dead-code | 27 | 16 |
 | dependency-injection | 13 | - |
 | documentation | 12 | 6 |
@@ -184,7 +184,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 77 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
-| **Total** | **789** | **166** |
+| **Total** | **791** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -287,7 +287,8 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 789 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 791 rules, 166 fixable; `rules` |  |
+| [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |

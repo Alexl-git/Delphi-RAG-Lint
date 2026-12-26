@@ -1160,8 +1160,6 @@ begin
   Writeln('       see wiki page: lazy-init');
   Writeln('  drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]');
   Writeln('       see wiki page: autofix-wave');
-  Writeln('  drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]');
-  Writeln('       see wiki page: Copy-Diagnostics-Current-File');
   Writeln('  drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]');
   Writeln('       see wiki page: lint-fix-compile-gate');
   Writeln('  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--format json]');
@@ -1221,6 +1219,8 @@ begin
   Writeln('       see wiki page: run-notices');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (same refresh and notice as lint, once per run)');
   Writeln('       see wiki page: stale-index-reindex');
+  Writeln('  drag-lint lint-all --db <file.sqlite> [--rule <id>[,<id>...]] [--timings] (--timings: seconds and processor seconds per phase on stderr, the skipped phases with the reason; a run narrowed by --rule computes only what its rules need)');
+  Writeln('       see wiki page: lint-all-speed');
   Writeln('  drag-lint lsp --db <file.sqlite> [--no-exception-facts]');
   Writeln('       see wiki page: editor-exception-facts');
   Writeln('  drag-lint lsp --db <file.sqlite> --full-rules [--no-preprocess]');

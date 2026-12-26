@@ -170,6 +170,7 @@ type
     Profile      : string ; // --profile <name>: merge a named enable/disable set
     TaintProfile : string ; // 2.4 --taint-profile strict|desktop: taint source profile, wins over the config's taint.profile
     NoStandDown  : Boolean; // --no-stand-down (1.52 B17): lint-all opens no stand-down channel, so a measurement run is never cut to PARTIAL
+    Timings      : Boolean; // --timings (2.9): lint-all says where its time went, per phase
     TargetCompiler: string ; // --target-compiler <ver|auto> (1.38): lint / lint-all / rules; '' = config, then 37
     // v0.16: query find flags
     DocTag     : string ;
@@ -772,7 +773,7 @@ function WithLineEnd(const ASource: TTextSource): TTextSource;
 /// <param name="ASource">The complete document, line breaks included; run once.</param>
 /// <exception cref="EInOutError">stdout cannot take the bytes (closed reader, full disk); the run then ends with a
 /// non-zero exit code, which is what marks the bytes already written as incomplete.</exception>
-procedure WriteStdoutDocument(const ASource: TTextSource); overload;  // dl:ok doc-drift@bd59 -- REVIEWED 2026-12-16 v169 INT-ROLL9: raised by the RTL Write / Flush (I/O checks on), which the rule does not follow; documented on purpose
+procedure WriteStdoutDocument(const ASource: TTextSource); overload;
 
 /// <summary>The version limb of a stored fingerprint whose FIRST limb is `&lt;APrefix&gt;&lt;ver&gt;`, or ''.</summary>
 /// <param name="AFingerprint">The stored stamp, e.g. `v=1.39.0-alpha;...`.</param>

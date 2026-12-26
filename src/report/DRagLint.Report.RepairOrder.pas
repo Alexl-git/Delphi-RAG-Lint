@@ -78,6 +78,8 @@ type
     ProjectConfig: string;
     /// <summary>The column that decides the places.</summary>
     Sort: TRepairSort;
+    /// <summary>Gets the progress lines of the lint-all that runs without FindingsPath; nil = nobody listens.</summary>
+    OnProgress: TProc<string>;
   end;
 
   /// <summary>One finding, as lint-all wrote it.</summary>
@@ -654,7 +656,7 @@ begin
       begin
         FReport.Source:= 'lint-all run now';
         var Said: string;
-        Doc:= RunLintAllFindings(FReport.Options.DbPath, FReport.Options.ConfigPath, Said);
+        Doc:= RunLintAllFindings(FReport.Options.DbPath, FReport.Options.ConfigPath, Said, FReport.Options.OnProgress);
         Note(Said);
       end;
     except

@@ -4991,6 +4991,9 @@ begin
   Origin:= nil;
   Unseen:= TDictionary<string, TTypeCategory>.Create;
   FillChar(Reported, SizeOf(Reported), 0);
+  if Assigned(AKeep) then { 2.9 LINTSPEED29: a rule the run does not report counts as full, so its branch pays for nothing more }
+    for var R: TTaRule:= Low(TTaRule) to High(TTaRule) do
+      if not AKeep(TA_RULE_IDS[R]) then Reported[R]:= TA_MAX_PER_RULE;
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
   Guards  := TDictionary<string,Integer>.Create;
@@ -7177,9 +7180,9 @@ var
           end;
         { A unit-level FUNCTION named by the entity (`with GetObj do`): its declared
           return type, when exactly ONE function of that name is indexed and no
-          local shadows it. The resolver leaves such a with-target untyped and
-          binds a same-named bare read to the enum value -- the residual this rule
-          still reports after the 1.47 same-named-type tie-break (B5). Two
+          local shadows it. Since 2.9 the resolver types such a target too; where
+          another target of the list is untyped it still binds a same-named bare
+          read to the enum value -- the residual this rule reports. Two
           candidates = silence. }
         if (AStore <> nil) and not LocalNames.ContainsKey(Nm) then
         begin

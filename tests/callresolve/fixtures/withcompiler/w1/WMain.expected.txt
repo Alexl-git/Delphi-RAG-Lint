@@ -112,10 +112,10 @@ inline-in-body|WMain.TRec.Hit|bind
 inline-before|WMain.TRec.Hit|bind
 inline-loop|WMain.TRec.Val|bind
 inline-outside-has|WMain.TRec.Hit|bind
-inline-outside-lacks|WMain.THost.RunInline.inlineout2|leak
+inline-outside-lacks|WMain.THost.RunInline.Hit|bind
 anon-param|WMain.TKid.Hit|bind
 anon-body|WMain.TKid.Hit|bind
 anon-var|WMain.TKid.Hit|bind
 anon-nested|WMain.TKid.Hit|bind
-anon-with-lacks|WMain.THost.Hit|leak
+anon-with-lacks|WMain.THost.Hit|open
 anon-fn-lacks|WMain.THost.RunInline.anonfn|open

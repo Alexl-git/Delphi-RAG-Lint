@@ -233,6 +233,7 @@ type
     Usable   : Boolean;
     IsMember : Boolean;
     IsCtor   : Boolean;
+    IsDeep   : Boolean;  { every overload stands in a deep-parsed file: a '?' of it is a finding, not a gap }
     OwnerName: string;
     Sum      : TEffectSummary;
   end;
@@ -347,6 +348,7 @@ type
     FOverlaid    : TDictionary<string, string>;              // NameKey(routine, local) -> the name it is declared `absolute` on
     FTypeClasses : TDictionary<string, TTypeClass>;          // lowercased type name -> TypeClassOf
     FCastNames   : TDictionary<string, Boolean>;             // lowercased name -> IsCastName
+    FLibOperators: TDictionary<string, TEffectSummary>;      // 2.9: lowercased library record type name -> the joined effects of its class operators
     FOperatorsOf : TDictionary<string, TArray<Int64>>;       // 2.8: lowercased record type name -> its class operators (OperatorsOf)
     FDefaultProps: TDictionary<string, TDefaultProp>;        // 2.8: lowercased type name -> its default array property (DefaultPropOf)
     FMemoLookups : TDictionary<string, Boolean>;   // 2.9: the routine being scanned: own field (lower) -> it is the dictionary of its answers
@@ -390,6 +392,8 @@ type
     class function CallsIntrinsic(AClassId: Int64; const ARef: TReference; const ALines: TArray<string>): Boolean;
     function  IsInheritedLibraryCall(AIndex: Integer; const ARef: TReference): Boolean;
     function  OperatorsOf(const AType: string): TArray<Int64>;
+    function  LibOperatorsOf(const AType: string): TEffectSummary;
+    function  ElementIsFunction(const AType: string): Boolean;
     procedure AddOperatorUses(AIndex: Integer; ARefs: TList<TReference>; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     function  DeclaredTypeOf(const ARef: TReference): string;
@@ -546,6 +550,7 @@ begin
   FOverlaid   := TDictionary<string, string>.Create;
   FTypeClasses:= TDictionary<string, TTypeClass>.Create;
   FCastNames  := TDictionary<string, Boolean>.Create;
+  FLibOperators:= TDictionary<string, TEffectSummary>.Create;
   FOperatorsOf := TDictionary<string, TArray<Int64>>.Create;
   FDefaultProps:= TDictionary<string, TDefaultProp>.Create;
   FEmptySet   := NewSet;
@@ -556,6 +561,7 @@ destructor TPurityRun.Destroy;
 begin
   FProcTypes := nil;
   FDefaultProps.Free;
+  FLibOperators.Free;
   FOperatorsOf.Free;
   FCastNames.Free;
   FTypeClasses.Free;
@@ -2485,7 +2491,7 @@ begin
 end;
 
 { 2.8: the class operators the record type AType declares in this index. `A + B`, `R:= 5` and a managed record going out
-  of scope run them, and no ref names them. Library records are not looked at. }
+  of scope run them, and no ref names them. A library record: LibOperatorsOf. }
 function TPurityRun.OperatorsOf(const AType: string): TArray<Int64>;
 begin
   var Name: string:= PlainTypeName(AType);
@@ -2501,6 +2507,58 @@ begin
            InRange(S.StartLine, 1, Length(Lines)) and ContainsText(Lines[S.StartLine - 1], 'operator') then Result:= Result + [S.Id];
       end;
   FOperatorsOf.Add(Name, Result);
+end;
+
+{ 2.9 W3-3: what the class operators of the LIBRARY record AType do, joined; empty for a type of this index, no record,
+  or no library. A library parsed without bodies proves no '?', so it adds none. What an operator writes through its
+  parameters is the operand the statement names itself, and is left to that statement. }
+function TPurityRun.LibOperatorsOf(const AType: string): TEffectSummary;
+begin
+  Result:= Default(TEffectSummary);
+  var Name: string:= PlainTypeName(AType);
+  if (Name = '') or not Assigned(TPurityStage.LibraryEffects) then Exit;
+  if FLibOperators.TryGetValue(Name, Result) then Exit;
+  if FStore.FindSymbolsByNameOfKinds(Name, TYPE_KINDS) = nil then
+    for var T: TSymbol in TPurityStage.LibraryEffects.FindSymbolsByNameOfKinds(Name, [skRecord]) do
+      for var Op: string in CLASS_OPERATORS do
+      begin
+        var C: TLibCallee:= LibCallee(T.QualifiedName + '.' + Op);
+        if not C.Usable then Continue;
+        var Changed: Boolean:= False;
+        for var Flag: TEffectFlag in C.Sum.Flags do
+          if (Flag <> efUnknown) or C.IsDeep then Result.AddFlag(Flag, 'runs ' + T.Name + '.' + Op, Changed);
+      end;
+  FLibOperators.Add(Name, Result);
+end;
+
+{ 2.9 W3-3: AType is an array whose elements are functions without parameters, `array of function: Integer` or of a type
+  declared so in this index: an element read as a value runs it. }
+function TPurityRun.ElementIsFunction(const AType: string): Boolean;
+const
+  CMaxAliasDepth = 8;
+  CTArray = 'tarray<';
+
+  { The text behind a type name of this index; AText itself for anything else. }
+  function Meaning(const AText: string): string;
+  begin
+    Result:= AText;
+    if PlainTypeName(AText) <> '' then
+      for var T: TSymbol in FStore.FindSymbolsByNameOfKinds(PlainTypeName(AText), [skTypeAlias]) do Result:= LowerCase(Trim(T.Signature));
+  end;
+
+begin
+  Result:= False;
+  var Text: string:= LowerCase(Trim(AType));
+  for var Hop: Integer:= 1 to CMaxAliasDepth do
+  begin
+    var Element: string:= '';
+    if Text.StartsWith(CTArray) and Text.EndsWith('>') then Element:= Copy(Text, Length(CTArray) + 1, Length(Text) - Length(CTArray) - 1)
+    else if Text.StartsWith('array') then Element:= Copy(Text, Pos(' of ', Text) + Length(' of '), MaxInt);
+    if Element <> '' then Exit(TRegEx.IsMatch(Meaning(Trim(Element)), '^function\s*(\(\s*\))?\s*:'));  // dl:ok regex-created-in-loop@6d67 -- REVIEWED 2026-12-26 W33: the match leaves the loop, it runs once
+    var Next: string:= Meaning(Text);
+    if Next = Text then Exit;
+    Text:= Next;
+  end;
 end;
 
 { 2.8: the declared type of what a read or member ref names; '' when it is not known or names no variable. }
@@ -2543,6 +2601,11 @@ begin
         var Declared: string:= DeclaredTypeOf(Ref);
         if (Declared <> '') and not MatchText(Declared, Types) then Types:= Types + [Declared];
       end;
+    for var T: string in Types do
+    begin
+      var Lib: TEffectSummary:= LibOperatorsOf(T);
+      for var Flag: TEffectFlag in Lib.Flags do ASum.AddFlag(Flag, Lib.Witness, AChanged);
+    end;
     for var T: string in Types do
       for var Id: Int64 in OperatorsOf(T) do
         if Seen.TryAdd(Id, True) then
@@ -2673,6 +2736,14 @@ begin
   if (P > Length(Line)) or (Line[P] <> '[') then Exit;
   var Declared: string:= DeclaredTypeOf(ARef);
   if Declared = '' then Exit;
+  var Masked: string:= MaskLinePreservingColumns(Line);
+  if ElementIsFunction(Declared) then
+  begin
+    { `X:= F[1]` calls it; `F[1](..)` is seen by TPointerBody.CallsExpression }
+    if TRegEx.IsMatch(Copy(Masked, P, MaxInt), '^\[[^\[\]]*\]\s*($|[^\s:=<(\[.]|<[^>])') and IsImplicitProcCall(ALines, ARef) then
+      ASum.AddFlag(efUnknown, 'calls what ' + ARef.NameText + '[..] yields (target not followed)', AChanged);
+    Exit;
+  end;
   var Prop: TDefaultProp:= DefaultPropOf(Declared);
   if not Prop.IsKnown then
   begin
@@ -2680,7 +2751,6 @@ begin
     Exit;
   end;
   { which accessor: `:=` after the closing bracket; not seen on this line = both }
-  var Masked: string:= MaskLinePreservingColumns(Line);
   var Depth: Integer:= 0;
   while P <= Length(Masked) do
   begin
@@ -2771,6 +2841,7 @@ begin
     for var K in D.Params do Result.Sum.AddParam(K, 'library ' + AQName, Changed);
   end;
   Result.Usable:= Seen and not Virt;
+  Result.IsDeep:= AllDeep;
   { 2.3.1 RTLFACTS23: a verdict from a deep-parsed library file is a proof (its own `?`, if any, came
     through the loop above); one shallow overload makes the joined verdict a gap again. }
   if not (TPurityStage.LibraryEffectsTrustFree or AllDeep) then

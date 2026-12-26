@@ -10,7 +10,7 @@ TDLCrWriteRefsBindTest.Check3aNoNonMemberRows	engine replaced by a stub (stub-en
 TDLCrWriteRefsBindTest.Check3bMemberWritesOwnRow	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
 TDLCrWriteRefsBindTest.Check4LogLinePinsCounters	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
 TDLCrWriteRefsBindTest.Check5ReindexWasScoped	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
-TDLCrWriteRefsBindTest.Check5UsedUnitNowAmbiguous	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrWriteRefsBindTest.Check5UsedUnitNamedLastWins	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
 TDLCrWriteRefsBindTest.Check5WriteStillBinds	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 14 of 14
 TDLT5as4InlineVarCtorBindTest.Check	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 32 of 32
 TDLCrParenlessCallBindTest.Check1StatementCallIsBound	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1

@@ -212,7 +212,7 @@ uses
   DRagLint.Core.FileTime,
   Winapi.Windows, System.Classes, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
-  , DRagLint.Charts.Index // dl:unit DRagLint.Charts.Index accepted -- QualifiedTarget turns a typed name into the qualified one before any question reads it
+  , DRagLint.Charts.Index // QualifiedTarget turns a typed name into the qualified one before any question reads it
   , DRagLint.Charts.Viewer // dl:unit DRagLint.Charts.Viewer accepted -- the viewer css/js/version consts are one versioned source that HTML_TEMPLATE inlines; Ask reads all three
   , DRagLint.Charts.Facts // dl:unit DRagLint.Charts.Facts accepted -- the facts.json packet of the chart this bundle holds is built from the same graph.dot and viewer nodes written here
   , DRagLint.Charts.Tools // dl:unit DRagLint.Charts.Tools accepted -- the clone-guard override's variable name travels with the guard (CloneDb) that reads it
@@ -909,7 +909,7 @@ end;
 
 { facts.json: the dl-chart-facts/2 packet of the chart this bundle holds (owner Q8: in EVERY bundle). Built from the
   graph.dot just written, so the picture and the packet cannot drift; deterministic, ASCII, no absolute path. }
-function WriteFacts(const pArgs: TQuestionArgs; const pDir: string; const pNodes: TArray<TViewerNode>): string;
+function WriteFacts(const pArgs: TQuestionArgs; const pChart: TChartResult; const pDir: string; const pNodes: TArray<TViewerNode>): string;
 begin
   var FactsIn:= Default(TFactsInput);
   FactsIn.Question:= pArgs.Question;
@@ -919,6 +919,10 @@ begin
   FactsIn.Depth:= pArgs.Depth;
   FactsIn.Cap:= pArgs.Cap;
   FactsIn.Nodes:= pNodes;
+  FactsIn.ListsEvents:= pChart.ListsEvents;
+  FactsIn.Events:= pChart.Events;
+  FactsIn.EventsNote:= pChart.EventsNote;
+  FactsIn.EventsAnchor:= pChart.EventsAnchor;
   FactsIn.DbPath:= pArgs.DbPath;
   FactsIn.MaxBytes:= StrToIntDef(pArgs.Command.Get('FactsMaxBytes'), 0);
   var Proj:= pArgs.Command.Get('Project');
@@ -1020,7 +1024,7 @@ begin
   var Nodes:= if TFile.Exists(SvgPath) then SvgLinkNodes(TFile.ReadAllText(SvgPath, TEncoding.UTF8)) else nil;
   { the index the emitter read: GuardedDb returns this same path once the emitter accepted it }
   ResolveViewerNodes(Nodes, pArgs.DbPath, pArgs.Question, pArgs.Target);
-  var FactsText:= WriteFacts(pArgs, Dir, Nodes);
+  var FactsText:= WriteFacts(pArgs, Chart, Dir, Nodes);
   TFile.WriteAllText(TPath.Combine(Dir, META_JSON), MetaJson(pArgs, Chart, LeftLabel, RightLabel, Generated, Regenerate,
     ViewerNodesJson(Nodes, '    ', CRLF), FactsText),
     TEncoding.ASCII);

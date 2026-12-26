@@ -1,6 +1,6 @@
 unit DLT.T2e2.EnumReadInsideWith;
 
-/// <summary>enum-read-inside-with fires once on a bare enum value read inside `with <function result> do` (undecidable target), stays silent where the index binds the with-member (record / class / two-declaration target) or no member shadows, and honours a disabling config and the per-file --rule path.</summary>
+/// <summary>enum-read-inside-with fires once on a bare enum value read inside `with U, <function result> do` (U of a type that is in no index: an undecidable target list), stays silent where the index binds the with-member (record / class / two-declaration target) or no member shadows, and honours a disabling config and the per-file --rule path.</summary>
 /// <remarks>Twin of testsautotest${s.runner}.ps1 (19 Checks -> 19 tests).  A stateful scenario runs once in SetupFixture; each test asserts one named outcome. Category t2e2.</remarks>
 
 interface
@@ -26,9 +26,9 @@ type
     [Test] procedure R7RecordFieldBoundToField;
     /// <summary>Line 56 cmdPlain binds uEwTypes2.TEwDup.cmdPlain.</summary>
     [Test] procedure B5TieBreakBindsLastUnit;
-    /// <summary>Line 63 cmdOther (with GetEwObj do) is still bound to the enum value.</summary>
+    /// <summary>Line 63 cmdOther (with U, GetEwObj do; the type of U is in no index) is still bound to the enum value.</summary>
     [Test] procedure ResidualFunctionResultBoundToEnum;
-    /// <summary>with GetEwObj do X := cmdOther fires once.</summary>
+    /// <summary>with U, GetEwObj do X := cmdOther fires once.</summary>
     [Test] procedure UndecidableTargetFiresOnce;
     /// <summary>The finding names the with-target member TEwObj.cmdOther.</summary>
     [Test] procedure NamesWithMember;
@@ -129,7 +129,7 @@ begin
   TT2e.Put(UseSrc, '''
     unit uEwUse;
     interface
-    uses uEwTypes, uEwTypes2;
+    uses uEwTypes, uEwTypes2, uEwMissing;
     procedure RecPositive(var R: TEwRec);
     procedure ObjPositive(const O: TEwObj);
     procedure NoMember(var R: TEwRec);
@@ -185,10 +185,10 @@ begin
         C := cmdPlain;
       if C = cmdOther then Exit;
     end;
-    procedure FnTarget;
+    procedure FnTarget(const U: TEwUnindexed);
     var X: Integer;
     begin
-      with GetEwObj do
+      with U, GetEwObj do
         X := cmdOther;
       if X > 0 then Exit;
     end;

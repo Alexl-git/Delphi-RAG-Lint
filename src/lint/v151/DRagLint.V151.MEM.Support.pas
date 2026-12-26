@@ -1903,7 +1903,7 @@ var
           if (Nm = 'changekey') or ((StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited'))
             and not StartsText('indexof', Nm.Substring(Nm.LastIndexOf(' ') + 1))) then Exit(True);
           for Pre in ESCAPE_PREFIXES do
-            if StartsStr(Pre, Nm) then Exit(True);
+            if StartsStr(Pre, Nm) and not MatchStr(Nm, HANDLE_READERS) then Exit(True);
           { a cast passes the value on to its own parent; any other call only reads it }
           if not IsCastCall(P) then
             Exit(WrapsIntoResult(P, Nm) or (InClosure(P) and not MatchStr(Nm, HANDLE_READERS)));

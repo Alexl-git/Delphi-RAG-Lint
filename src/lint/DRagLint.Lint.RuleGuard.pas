@@ -63,6 +63,7 @@ type
     FOpened: Integer;        { the last one that opened; 0 = none }
     FDone  : Integer;        { gates up to here are closed }
     FAgain : Boolean;
+    FAny   : Boolean;        { a gate opened in any pass }
   public
     /// <summary>A guard for one pass.</summary>
     /// <param name="AFile">The source file the rules look at; '' for the whole project.</param>
@@ -77,6 +78,10 @@ type
     /// <param name="ASelfGuarded">True for a call that leaves out its own failing rules; the test seam then waits for the inner gate.</param>
     /// <returns>AWanted, but False for a call that has been made in an earlier pass.</returns>
     function Open(const ARules: array of string; AWanted: Boolean; ASelfGuarded: Boolean = False): Boolean;
+    /// <summary>Did any gate open since Start?</summary>
+    /// <returns>False when the run wants none of the calls behind this guard. The gates of a run answer alike for every
+    /// file, so False for one file means that no file needs this pass.</returns>
+    function AnyOpened: Boolean;
     /// <summary>Records the rules of the last open gate as skipped; the next pass goes on behind it.</summary>
     /// <param name="AError">The exception being handled.</param>
     /// <exception cref="Exception">AError itself, when it must pass (see MustPass) or came before any gate opened.</exception>
@@ -394,9 +399,15 @@ begin
   Inc(FAsked);
   Result:= AWanted and (FAsked > FDone);
   if not Result then Exit;
+  FAny   := True;
   FOpened:= FAsked;
   FRules := IdsOf(ARules);
   if not ASelfGuarded then TestFault(ARules);
+end;
+
+function TRuleGuard.AnyOpened: Boolean;
+begin
+  Result:= FAny;
 end;
 
 procedure TRuleGuard.Failed(AError: Exception);

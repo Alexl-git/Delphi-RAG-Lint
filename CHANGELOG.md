@@ -38,6 +38,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo event-side --list --dfm <form>` also warns about controls of the form used by name and about your own routines that open a dialog; with `--project` also in other units.
 - The field repository keeps the events of a dataset itself (BeforePost, AfterPost, BeforeDelete, OnNewRecord, OnFilterRecord, ...) for its table, with the handler, its side and the fields it touches (new table DL_DATASET_EVENTS, repository schema 14: `repo migrate --apply`). `repo event-side` and `repo describe` show them, `repo sync-events` offers them to the datasets of the same table, never checked, and `--field-events on` writes them into the generated server units. A dataset without a table keeps its events with the reason.
 - An OnCalcFields handler that cannot be split into its fields is kept and written whole.
+- `explain` with the id of a run notice (`rule-skipped-budget`, `stale-index`, `lint-timings` ...) says that it is a notice of the lint run and has no code example; before, it named a lint command that makes no sense or refused the id.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -52,6 +53,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `site --history [--no-names]`: the same line on every routine.
 - `metrics --repair-order`: a routine is rated by the commits its lines come from, no longer by those of its file; the entry says which one it is. JSON: new field `change_from` (`routine` or `file`) on routines.
 - **Saved maps of the code, new command `codemap`:** a map of the units, types, routines and fields you choose, kept in `<index folder>\maps\<name>.dlmap.json`. `add` / `remove`, `related --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add]`, groups and notes, `show` as text, JSON, DOT or one HTML page without Graphviz. The links are read from the index at every show, never stored; `check` names the entries that are gone (exit 1).
+- `ask field-journey`: `facts.json` lists the events of the column: event, side (client, server, both), source of the side, the names the code calls and the chart nodes. Read from the field repository and the forms, without a model. The opt-in AI description (off by default) may use them; an answer that names an event the facts do not hold is rejected.
+- `metrics --repair-order` without `--findings` says at the start that a complete lint-all runs first and how to reuse a saved run, and shows the progress of that run.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
@@ -104,6 +107,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `needless-exit` has an example of its own (`Exit(Result)`).
 - `bare-except` also reports an `else` behind the handlers that swallows the exception; `empty-except` an `else` without a statement.
 - `writeln-in-source` (off) finds every spelling of the name.
+- `handle-leak`: `SetEvent(H)` uses the handle and does not take it over.
+- `reraise-loses-stack` finds `raise E` below an `if` of the handler.
+- `object-leak`: a generic type is not taken for a class of the same name without type parameters, and a class of a unit that the file does not use proves nothing.
+- `lint-all --timings`: a table on stderr says where the time of the run went, per phase and per check of the file scan, and which phases were skipped and why; `--notices-file` gets it as the row `lint-timings`.
+- `lint-all --rule a,b` computes only what the listed rules need: one flow rule no longer runs every flow analysis, and rules of the newer groups are one pass. The findings are those of the full run.
+- Query rules (.scm) that are switched off no longer run their queries in `lint` and `lint-all`; `--enable`, `--rule` and a review marker that names one still run it.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
@@ -129,6 +138,24 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Converter: the texts say what an older engine cannot do.
 - A `DCC_Define` in a property group without a condition, or with one on configuration and platform alone, counts for the index and for lint at its place in the file. It was ignored. The same holds for the compiler switches.
 - `check-unit`, `ghost-check`, `uses-fix`, `uses-audit` and the lint tree compile a unit with the defines of the project. They compiled it without them.
+- The values of an enumeration written in place, `TFlags = set of (flOne, flTwo)`, `FMode: (moOne, moTwo)`, and in variables and array indexes, are symbols, and their reads bind.
+- A name declared inside an anonymous method (variable, parameter, constant, type) ends where the method ends.
+- An unqualified call in a method sees the overloads of the class's helper; a bare name passes over ancestor members the method may not see; a protected member opened through a descendant of the own unit binds.
+- A helper with a parent helper: the parent is indexed and its members are found.
+- Two helpers for one type: a variable keeps the helper that was active where it was declared, as the compiler decides. A shape the rule was not proved for gets no edge.
+- `F(nil)`: an overload that cannot take nil is out; a tie between the class and its helper gets no edge.
+- `ds_field_accesses` (read by `ask field-journey`) no longer holds `Query.SQL.Clear` or `.Value` of a plain record.
+- Effects: a function read from an array without brackets, a write through an `absolute` pair of pointers and the class operators of library records are seen.
+- A file that is not in the index no longer answers from another indexed file of the same name, unless one of the two is gone from the disk or both hold the same text.
+- Two units of the uses clauses that declare a constant, variable or enum value of one name: the unit named last wins, as in the compiler; before, such a name stayed unbound.
+- An ancestor of the same name as its descendant (`TBase<T> = class(TBase)`) is no longer dropped from the ancestry.
+- A file edited while an index run is reading is read once more before the calls are resolved; before, its calls stayed unbound until the next run (the run and the queries said so).
+- `function-result-not-set` and the other flow rules end a path at a library routine that never returns: Exception.RaiseOuterException, Exception.ThrowOuterException, EndThread, RaiseLastOSError, ListIndexError and every other routine whose declaration carries `noreturn` in the library index, or whose body always raises (not a virtual one). No name list. noreturn-contract still reads the directive only, as dcc64 does.
+- A bare name no longer binds to a private member of a library class.
+- `uses Thing` in a project with unit scope names (DCC_Namespace) finds `MyCo.Thing.pas` on the search path, so the unit is part of the index; ancestors, types and calls bind to the unit the compiler takes, in the compiler's order of the names. A unit of Vcl or FMX is taken when the list of every indexed project reaches it.
+- A unit whose own name begins with FMX or Vcl gets that framework in `files.framework`, also in a project of the other one.
+- Type names in messages of the type rules are spelled as declared, not as the first place that asked wrote them.
+- `lint-all --rule maybe-object-leak` and `--rule maybe-used-before-assignment` alone find what the full run finds; before, such a run was empty.
 
 ### Repository
 - A test run that selects no test fails and says why.
@@ -137,6 +164,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Tests: the usage-log guard runs the real node scripts; before, it checked a Delphi port of them.
 - Tests: the Paradox tests skip while a program named `Loader*` runs, also before it has loaded the BDE.
 - Tests: `DLTESTER_REPO` with an incomplete tree is an error that names the missing file. The tester ran on the tree above its exe instead.
+- `tools\reparse_acceptance.ps1` accepts the explanation `up` for a new table that is still empty.
 
 ## v2.8.0 -- 2026-12-25
 

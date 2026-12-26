@@ -9,7 +9,8 @@ the same whether this layer is on or off.
 
 Every `ask` bundle holds `facts.json` (schema `dl-chart-facts/2`): qualified names, units,
 relative file paths, line numbers, zones (project-relative folders), a per-node certainty
-(`resolved` or `by-name`), edge kinds, the call-site line of each calls edge, counts. The model gets the fixed prompt
+(`resolved` or `by-name`), edge kinds, the call-site line of each calls edge, counts; for [field-journey](ask-field-journey) also
+the events of the column with their side and the names they call. The model gets the fixed prompt
 (`dl-describe-prompt/1`), the question name and that packet. **Never** sent: source text,
 comments, SQL, DFM values, string constants, absolute paths, the index, user or machine
 names. `--describe-dry-run` prints the exact request and destination and sends nothing.
@@ -49,7 +50,8 @@ drag-lint describe --bundle <bundle folder> [--dry-run]
 
 Off, `--describe` exits 2 naming the setting and writes nothing. The answer is validated:
 every cited id (`[n3]`, `[n3,n7]`) exists in the facts, every sentence with a number or a
-node name is cited, 120 words at most. A rejected answer writes nothing (exit 1).
+node name is cited, 120 words at most. With an event list in the facts, an event name counts as a
+name, and an event the facts do not hold (`OnExit`) rejects the answer. A rejected answer writes nothing (exit 1).
 
 ## Where the text goes, and its label
 

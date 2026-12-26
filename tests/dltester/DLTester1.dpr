@@ -392,6 +392,7 @@ uses
   DLT.Area.V290fev29b in 'areas\v290fev29b\DLT.Area.V290fev29b.pas',
   DLT.Area.V290fev29d in 'areas\v290fev29d\DLT.Area.V290fev29d.pas',
   DLT.Area.V290fev29c in 'areas\v290fev29c\DLT.Area.V290fev29c.pas',
+  DLT.Area.V290fevdesc29 in 'areas\v290fevdesc29\DLT.Area.V290fevdesc29.pas',
   ConvRules.CapabilityProbe in '..\..\src\tools\convrules-editor\ConvRules.CapabilityProbe.pas',
   DLT.Area.V171version20 in 'areas\v171version20\DLT.Area.V171version20.pas',
   DLT.Area.V171lookupspeed in 'areas\v171lookupspeed\DLT.Area.V171lookupspeed.pas',
@@ -746,6 +747,8 @@ uses
   DLT.Area.V270extr27 in 'areas\v270extr27\DLT.Area.V270extr27.pas',
   DLT.V270extr27.StoredFacts in 'areas\v270extr27\DLT.V270extr27.StoredFacts.pas',
   DLT.V270extr27.BinaryForms in 'areas\v270extr27\DLT.V270extr27.BinaryForms.pas',
+  DLT.Area.V290lintspeed29a in 'areas\v290lintspeed29a\DLT.Area.V290lintspeed29a.pas',
+  DLT.V290lintspeed29a.NarrowedRuns in 'areas\v290lintspeed29a\DLT.V290lintspeed29a.NarrowedRuns.pas',
   DLT.Area.V280sibling28 in 'areas\v280sibling28\DLT.Area.V280sibling28.pas',
   DLT.V280sibling28.DeclaredPeers in 'areas\v280sibling28\DLT.V280sibling28.DeclaredPeers.pas',
   DLT.V280sibling28.Forms in 'areas\v280sibling28\DLT.V280sibling28.Forms.pas',
@@ -1472,7 +1475,10 @@ uses
   DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',
   DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas',
   DLT.Area.V290newrule29b in 'areas\v290newrule29b\DLT.Area.V290newrule29b.pas',
-  DLT.V290newrule29b.Rules in 'areas\v290newrule29b\DLT.V290newrule29b.Rules.pas';
+  DLT.V290newrule29b.Rules in 'areas\v290newrule29b\DLT.V290newrule29b.Rules.pas',
+  DLT.V290w33.NearScopes in 'areas\v290w33\DLT.V290w33.NearScopes.pas',
+  DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
+  DLT.Area.V290w33 in 'areas\v290w33\DLT.Area.V290w33.pas';
 
 const
   EXIT_FAILED = 1;

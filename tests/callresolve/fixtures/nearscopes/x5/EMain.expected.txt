@@ -1,0 +1,15 @@
+num|EMain.TAHelper.Num|bind
+text|EMain.TAHelper.Text|bind
+obj|EMain.TA.Obj|bind
+many|EMain.TAHelper.Many|bind
+own|EMain.TA.Own|bind
+second|EMain.TAHelper.Second|bind
+arr|EMain.TAHelper.Arr|bind
+rout|EMain.TAHelper.Rout|bind
+intf|EMain.TAHelper.Intf|bind
+vari|EMain.TAHelper.Vari|bind
+in-num|EMain.TAHelper.Num|bind
+in-text|EMain.TAHelper.Text|bind
+in-obj|EMain.TA.Obj|bind
+in-many|EMain.TAHelper.Many|bind
+in-second|EMain.TAHelper.Second|bind

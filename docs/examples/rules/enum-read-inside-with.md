@@ -1,12 +1,13 @@
 ---
 rule: enum-read-inside-with
 scope: project
-also: with-statement
+units: System.Classes
+also: with-statement, with-multiple-items
 ---
 
 # enum-read-inside-with
 
-Inside "with" the name Paid is the property of the order, not the value of the enumeration. The compiler takes the property, and the reader takes the other one.
+Inside "with" the name Paid is the property of the order, not the value of the enumeration. The compiler takes the property, and the reader takes the other one. The index knows the property too when it knows the type of every target; here it does not know TStrings, because no library index is in use.
 
 ## Wrong
 
@@ -27,10 +28,13 @@ begin
   Result.Paid := AState;
 end;
 
-function StateOfNewOrder: TOrderState;
+function StateOfNewOrder(Lines: TStrings): TOrderState;
 begin
-  with NewOrder(Open) do
+  with Lines, NewOrder(Open) do
+  begin
+    Add('new order');
     Result := Paid;
+  end;
 end;
 ```
 
@@ -53,10 +57,11 @@ begin
   Result.Paid := AState;
 end;
 
-function StateOfNewOrder: TOrderState;
+function StateOfNewOrder(Lines: TStrings): TOrderState;
 var
   Order: TOrder;
 begin
+  Lines.Add('new order');
   Order := NewOrder(TOrderState.Open);
   try
     Order.Paid := TOrderState.Paid;

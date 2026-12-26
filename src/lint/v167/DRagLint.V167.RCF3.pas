@@ -640,7 +640,7 @@ begin
       begin
         if (S.ParentId <> U.Id) or not SameText(S.Section, N_INTERFACE) then Continue;
         Result:= Result + [LowerCase(S.Name)];
-        if S.IsHelper then Result:= Result + ['helper for ' + LowerCase(S.Heritage)];
+        if S.IsHelper then Result:= Result + ['helper for ' + LowerCase(HelpedTypeText(S.Heritage))];
       end;
       Exit;
     end;

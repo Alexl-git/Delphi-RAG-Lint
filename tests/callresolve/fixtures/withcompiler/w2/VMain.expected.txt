@@ -62,5 +62,5 @@ two-dep-l|VMain.THost.Nothing|open
 ovl-own|VMain.TOvl.Ovl|bind
 anon-loc|VMain.THost.RunB.Loc|bind
 anon-hit-local|VMain.THost.RunB.Hit|bind
-anon-hit-after|VMain.THost.Hit|leak
-plain-hit-after|VMain.THost.Hit|leak
+anon-hit-after|VMain.THost.Hit|bind
+plain-hit-after|VMain.THost.Hit|bind

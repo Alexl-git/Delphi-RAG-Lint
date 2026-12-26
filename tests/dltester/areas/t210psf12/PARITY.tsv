@@ -319,7 +319,7 @@ callresolve__run_with_scope_bind	W-UNKNOWN bare Execute stays unbound (no edge, 
 callresolve__run_write_refs_bind	{0} {1}: write {2} binds to {3}	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
 callresolve__run_write_refs_bind	check 1	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
 callresolve__run_write_refs_bind	check 2 {0}: write {1} stays unbound	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
-callresolve__run_write_refs_bind	check 2 NEG-AMBIGUOUS: write GClash stays unbound (sid= tq=)	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
+callresolve__run_write_refs_bind	check 2 NEG-AMBIGUOUS: write GClash stays unbound (sid= tq=)	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
 callresolve__run_write_refs_bind	check 2 NEG-NOT-FOUND: write GUnknown stays unbound (sid= tq=)	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
 callresolve__run_write_refs_bind	check 2 NEG-OWN-NAME: write Compute stays unbound (sid= tq=)	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
 callresolve__run_write_refs_bind	check 2 NEG-RESULT: write Result stays unbound (sid= tq=)	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
@@ -329,7 +329,7 @@ callresolve__run_write_refs_bind	check 3b every write bound to a property/field 
 callresolve__run_write_refs_bind	check 4 the writes: log line pins every counter	TDLCrWriteRefsBindTest.Check4LogLinePinsCounters	exe	check-for-check
 callresolve__run_write_refs_bind	check 5	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
 callresolve__run_write_refs_bind	check 5 the re-index ran a SCOPED pass	TDLCrWriteRefsBindTest.Check5ReindexWasScoped	exe	check-for-check
-callresolve__run_write_refs_bind	check 5 W-USED-UNIT is now ambiguous and unbound	TDLCrWriteRefsBindTest.Check5UsedUnitNowAmbiguous	exe	check-for-check
+callresolve__run_write_refs_bind	check 5 W-USED-UNIT is now ambiguous and unbound	TDLCrWriteRefsBindTest.Check5UsedUnitNamedLastWins	exe	check-for-check
 charts__run_charts_tests	runner exit code 0	TDLT5bs1ChartsTestsTest.RunnerExitCodeZero	exe	check-for-check
 ergonomics__run_exitcode_tests	absent: default 0 preserved	TDLT5bs1ExitCodeTestsTest.T1ExitCodeCheck	exe	check-for-check
 ergonomics__run_exitcode_tests	absent: default 1 preserved	TDLT5bs1ExitCodeTestsTest.T1ExitCodeCheck	exe	check-for-check

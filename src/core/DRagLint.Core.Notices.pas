@@ -38,6 +38,8 @@ const
   NOTICE_UNREADABLE_FILES = 'unreadable-files';
   /// <summary>A rule raised an exception; its findings are missing, all other rules reported (2.7).</summary>
   NOTICE_RULE_SKIPPED_ERROR = 'rule-skipped-error';
+  /// <summary>Where the time of a lint-all run went; only with --timings (2.9).</summary>
+  NOTICE_LINT_TIMINGS = 'lint-timings';
   /// <summary>Member (true) of a notice row that says findings are missing (2.8); in SARIF a property of the invocation.</summary>
   NOTICE_INCOMPLETE_MEMBER = 'incomplete';
   /// <summary>A rule of your own (*.dlrule.json) gave no findings: a broken file, a refused or wrong query, the time limit.</summary>
@@ -90,7 +92,7 @@ begin
   Result:= IndexText(pRuleId, [NOTICE_RULE_SKIPPED_BUDGET, NOTICE_THIRD_PARTY_SKIPPED, NOTICE_OWN_ROOTS_MALFORMED, NOTICE_LINT_EDGES,
     NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_OTHER_INDEXES, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
     NOTICE_MISSING_INDEXED_FILES, NOTICE_UNREADABLE_FILES, NOTICE_RULE_SKIPPED_ERROR, NOTICE_INDEX_RULE_FAILED, NOTICE_INDEX_RULE_LIMITED,
-    NOTICE_INDEX_RULES_NOT_ALLOWED]) >= 0;
+    NOTICE_INDEX_RULES_NOT_ALLOWED, NOTICE_LINT_TIMINGS]) >= 0;
 end;
 
 function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;

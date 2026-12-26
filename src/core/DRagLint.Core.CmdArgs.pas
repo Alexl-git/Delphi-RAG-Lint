@@ -31,7 +31,7 @@ function ParamStr(AIndex: Integer): string;
 /// its first character. Every other argument, "C:\dir\" and "C:\a\";"D:\b\" among them, is read as
 /// System.ParamStr reads it. A quote behind a letter alone ("ab\"c") stays unread: it can not be told from
 /// a folder followed by a file name ("C:\dir\"file.txt).</remarks>
-function SplitCommandLine(const ALine: string; out AEscaped: Boolean): TArray<string>; // dl:ok unused-public-symbol@919d -- REVIEWED 2026-12-26 W3-6: the tests feed whole command lines to it; a process can read only its own
+function SplitCommandLine(const ALine: string; out AEscaped: Boolean): TArray<string>;
 
 implementation
 

@@ -7280,7 +7280,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -7328,10 +7328,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "5dc66cc85af35f6b6bcaa3ff8d8de26fd9ad4172b12802fba0b8851c2cc4d328"
+        "build": "2.8.0",
+        "surfaceHash": "96576e18d2da94069b388703fd6116691d526d34fa2bb9ee360ecb0a28e65184"
       }
     },
     {
@@ -10257,7 +10257,7 @@
         "date": "2026-12-26",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "bb8177d6ddbe720ba3dedb59debde99a6e94c560cec2fb085131cb42bf2b2ea4"
+        "surfaceHash": "429d351855fd1222ffad56acda91b55f29402b13dc879dba7e1ab22873ee1f0b"
       }
     },
     {
@@ -10375,7 +10375,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10427,10 +10427,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "6255996d04c3d3e19ce321b3211599f60f76222db36aa61d1436fd0c16add97d"
+        "build": "2.8.0",
+        "surfaceHash": "b1d24941c71b52c0b3cd691cfe88ef860ea11f35e91e9306ecd06b9b11370553"
       }
     },
     {
@@ -10459,7 +10459,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10512,10 +10512,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "6255996d04c3d3e19ce321b3211599f60f76222db36aa61d1436fd0c16add97d"
+        "build": "2.8.0",
+        "surfaceHash": "b1d24941c71b52c0b3cd691cfe88ef860ea11f35e91e9306ecd06b9b11370553"
       }
     },
     {
@@ -10544,7 +10544,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10636,10 +10636,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "2db1b77ce89e43014c9aa326362ea1304d3a3e4efd86aed96aeb01444366e837"
+        "build": "2.8.0",
+        "surfaceHash": "e648fb53eeb7e98350533212ecac94d234726586daad6960d2f17c14446eb0d0"
       }
     },
     {
@@ -12397,7 +12397,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -12449,10 +12449,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "7c565a9935195f08b741a31594253ff9a0adc999d80b15217e85bc42b41bdb52"
+        "build": "2.8.0",
+        "surfaceHash": "01efb440f106404e6c97eb8f5b9b7e6919641b4c485d898953cdb2f4eb8a0546"
       }
     },
     {
@@ -17367,6 +17367,44 @@
       }
     },
     {
+      "id": "v290-lint-all-speed",
+      "title": "lint-all says where its time went (--timings)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.9.0",
+      "summary": "lint-all --rule computes only what the listed rules need; --timings names the seconds of every phase and the skipped ones",
+      "intro": "Read this when a lint-all takes too long, or when you want a few rules only and do not want to pay for the rest.",
+      "help": {
+        "what": "`drag-lint lint-all --timings` prints a table on stderr when the run is over: each phase with its elapsed seconds and the processor seconds of the process, then the checks of the per-file scan. A phase that no rule of the run needs is listed as skipped, with the reason. A run with `--rule` computes only what the listed rules need and reports the same rows for them as the full run.",
+        "when": "Use it when a lint-all takes long and you want to know which part, or to see what a list of rules costs. On a busy PC compare the processor seconds, not the elapsed ones.",
+        "example": "```text\ndrag-lint lint-all --db demo.sqlite --rule object-leak,write-only-local --timings\n```\n\nprints the findings of the two rules, then the table. The rule groups and the project rules are in it as skipped.",
+        "flags": "`--timings` prints the table; stdout and the exit code stay the same. `--notices-file <path>` also writes it as a row with the notice id `lint-timings` and a `timings` object."
+      },
+      "wikiPage": "lint-all-speed",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db app.sqlite --rule object-leak --timings",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--rule <id>[,<id>...]] [--timings] (--timings: seconds and processor seconds per phase on stderr, the skipped phases with the reason; a run narrowed by --rule computes only what its rules need)",
+          "flags": [
+            {
+              "name": "--timings",
+              "summary": "print a table on stderr when the run is over: each phase with its seconds and processor seconds, or skipped and why; --notices-file gets it as the row lint-timings with a timings object"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.7.0",
+        "surfaceHash": "b018be035efd7a36a2aba56124829a96e2be8c57a6caa609edcd889df20e5afe"
+      }
+    },
+    {
       "id": "lint-all",
       "title": "lint-all",
       "group": "linting",
@@ -19134,7 +19172,7 @@
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "2.7.0",
+      "since": "2.9.0",
       "summary": "used-before-assignment and object-leak report what is proved and are on; the uncertain rest has the OFF rules maybe-used-before-assignment and maybe-object-leak",
       "intro": "Read this to see what counts as a proof that a variable is read before it has a value or that an object is never freed, and which rule to enable to see the uncertain cases as well.",
       "help": {
@@ -19171,7 +19209,7 @@
         "date": "2026-12-26",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "7cdee79d0b8612ed4dfb4eb80ce816d937640df5bafb053749d0f7caa52873f3"
+        "surfaceHash": "718011f2e21fa4e32a44ddb80d7332308db3a7bf69a46389997c869539b99e6c"
       }
     },
     {
@@ -19241,7 +19279,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint --in <f> --fix --fix-line <L> --fix-rule const-casing --db <db>",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -19306,10 +19344,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "04380f21398ad0fbcf69dba959fce707b1de728ed1afa49bf928f972d27e8161"
+        "build": "2.8.0",
+        "surfaceHash": "72446d5261c6ad286d8a99ddde4001f99895191f4220f1db6b84968b4289c0f1"
       }
     },
     {
@@ -20304,7 +20342,7 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.7.0",
-        "surfaceHash": "4dd43443ba05e5f2aa05039921cdb49b57bf42d5d345fa26645e7262c03ad330"
+        "surfaceHash": "8e4227a99589fc0e43df407ab5b57e7127642f0d21db452a9569c8ff466e8c2e"
       }
     },
     {
@@ -21956,7 +21994,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n786 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n791 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -23025,7 +23063,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint <unit> --db <proj> --library-db <lib> --rule type-name-prefix",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -23073,7 +23111,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint <unit> --db <proj> --fix --fix-naming --rule type-name-prefix",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -23131,10 +23169,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-26",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "823d9844aff88044ce76335d27de721fbd359785f493a080bb03ff454f8a12c2"
+        "build": "2.8.0",
+        "surfaceHash": "5eee71ed8c73b3b9c3609d4541f209cd4d0b8c3d729574ae76d1888ccfb84ef3"
       }
     },
     {

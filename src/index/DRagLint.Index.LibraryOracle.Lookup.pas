@@ -1399,7 +1399,9 @@ begin
   AHitStore:= ACand.Store;
   for var L: TOracleLink in VisitLinks(ACand, 0) do
     for var S: TSymbol in Kids(L.Store, L.Id) do
-      if SameText(S.Name, AName) and (S.Kind <> skParam) then
+      if SameText(S.Name, AName) and (S.Kind <> skParam)
+         { a bare name (SiteUses is set around those alone) never means the private member of a library class }
+         and ((FSiteUses = nil) or (L.Store = FOverlay) or not ContainsText(S.Modifiers, 'private')) then
       begin
         AHit     := S;
         AHitStore:= L.Store;

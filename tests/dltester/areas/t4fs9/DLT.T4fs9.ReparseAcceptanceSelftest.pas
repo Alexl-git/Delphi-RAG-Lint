@@ -50,7 +50,8 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common,
-  DLT.T4f.Common;
+  DLT.T4f.Common,
+  DLT.T4fs1.Sqlite;
 
 const
   RegEnv = 'DRAGLINT_TEST_BDS_REGISTRY';
@@ -61,6 +62,8 @@ const
   IdB1 = 'B: at least one table changed between the two DBs';
   IdB2 = 'B: every changed table explained in the right direction -> exit 0';
   IdB3 = 'B: CONTROL: an Explain row with the wrong direction does not explain (exit 1)';
+  IdB4 = 'B: a new, empty table needs an explanation; up explains it, and the draft proposes up';
+  IdB5 = 'B: CONTROL: down does not explain a new, empty table';
   IdC1 = 'C: OldDb == NewDb -> exit 2';
   IdC2 = 'C: a DB inside a _D-RAG folder is refused -> exit 2';
   IdD1 = 'D: equal summaries pass';
@@ -281,6 +284,16 @@ begin
       FRec.Add(IdB2, (Rb.Code = 0) and C4Rx(Rb.Out, 'explained by X-TEST'), 'exit=' + IntToStr(Rb.Code));
       Rb:= Sc.RunTool(['-OldDb', Old, '-NewDb', New, '-Explain', Sc.WriteScratch('explain-bad.txt', BadText)]);
       FRec.Add(IdB3, Rb.Code = 1, 'exit=' + IntToStr(Rb.Code));
+      var Added: string:= TT4fDb.Guard(Fx.P('added.sqlite'));
+      TFile.Copy(Old, Added);
+      TT4fSqlite.Exec(Added, 'CREATE TABLE later_facts (id INTEGER PRIMARY KEY)');
+      var DraftB: string:= Fx.P('draft-added.txt');
+      Rb:= Sc.RunTool(['-OldDb', Old, '-NewDb', Added, '-WriteExplain', DraftB]);
+      var ByUp: TToolRun:= Sc.RunTool(['-OldDb', Old, '-NewDb', Added, '-Explain', Sc.WriteScratch('explain-added.txt', 'later_facts|X-NEW|up'#13#10)]);
+      FRec.Add(IdB4, (Rb.Code = 1) and (ByUp.Code = 0) and C4Rx(ByUp.Out, 'ADDED explained by X-NEW') and TFile.Exists(DraftB)
+        and TRegEx.IsMatch(TFile.ReadAllText(DraftB), 'later_facts\|.*\|up'), Format('alone=%d up=%d', [Rb.Code, ByUp.Code]));
+      Rb:= Sc.RunTool(['-OldDb', Old, '-NewDb', Added, '-Explain', Sc.WriteScratch('explain-added-down.txt', 'later_facts|X-NEW|down'#13#10)]);
+      FRec.Add(IdB5, Rb.Code = 1, 'exit=' + IntToStr(Rb.Code));
 
       // C
       var Rc: TToolRun:= Sc.RunTool(['-OldDb', Old, '-NewDb', Old]);
@@ -429,7 +442,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T9ReparseCheck', [IdSetup, IdA1, IdA2, IdB1, IdB2, IdB3, IdC1, IdC2, IdD1, IdD2, IdD3, IdD4, IdD5, IdE1, IdE2, IdE3, IdE4, IdG1, IdG2, IdG3, IdG4, IdG5, IdG6,
+  TC4Registry.Add('T9ReparseCheck', [IdSetup, IdA1, IdA2, IdB1, IdB2, IdB3, IdB4, IdB5, IdC1, IdC2, IdD1, IdD2, IdD3, IdD4, IdD5, IdE1, IdE2, IdE3, IdE4, IdG1, IdG2, IdG3, IdG4, IdG5, IdG6,
     IdH1, IdH2, IdH3, IdH4, IdI1, IdI2, IdI3, IdI4, IdI5, IdI6, IdI7, IdF1, IdF2, IdF3]);
   TDUnitX.RegisterTestFixture(TDLT4fs9ReparseAcceptanceSelftestTest);
 

@@ -572,7 +572,7 @@ begin
   try
     Content:= TSourceFile.ReadSettings(Candidate); { 2.7 LOCK27 }
     J:= TJSONObject.ParseJSONValue(Content) as TJSONObject;
-  except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+  except  // dl:ok try-except-swallowed@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
     on ESettingsUnreadable do raise; { locked is not absent }
     on Exception do Exit;  // dl:ok catch-all-not-handled@85fa -- REVIEWED 2026-12-24 LOCK27: a malformed defaults file counts as absent, as before; a locked one is raised above
   end;
@@ -1095,6 +1095,7 @@ begin
     else if A = '--no-locals' then Result.NoLocals:= True
     else if A = '--lint-third-party' then Result.LintThirdParty:= True
     else if A = '--no-stand-down' then Result.NoStandDown:= True
+    else if A = '--timings' then Result.Timings:= True
     else if A = '--no-budget' then Result.NoBudget:= True  { 1.52 BUDGET (D9): lint / lint-all without the per-rule time budget }
     else if (A = '--notices-file') and (i < ParamCount) then
     begin
@@ -1889,7 +1890,8 @@ begin
     else if (A = '--targets') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--server-project') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--size') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) { 2.9 FEV29-D: repo read-orm }
-    else if ((A = '--derive') or (A = '--event-sides')) and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--derive') and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--event-sides') and (Result.Command = 'repo') then { switch, read from ParamStr }
     else if (A = '--mode') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) // repo gen-fib-consumer (v163 RG-FIB): DRagLint.CLI.RepoFibConsumer reads it from ParamStr
     else if (A = '--form') and (i < ParamCount) then Inc(i) // repo describe (v162 FR3-CLI): DRagLint.FieldRepo.Describe reads it from ParamStr
     else if (A = '--view') and (i < ParamCount) then Inc(i) // repo describe: ditto

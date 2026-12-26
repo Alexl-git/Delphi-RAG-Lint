@@ -258,19 +258,32 @@ begin
 end;
 
 { The candidates for a type name: the one class the project resolves it to, else every class of that name in the library
-  that this file can name (TBitmap is one of the VCL and one of FMX); an answer has to hold for all of them. }
+  that this file can name (TBitmap is one of the VCL and one of FMX); an answer has to hold for all of them. A class of a
+  unit this file does not use, or with another number of type parameters, is not the one that is meant: TMock<T> of one
+  library is a record, TMock of another a class. }
 function TObjectCare.ChainsOf(const ATypeName: string): TArray<TChain>;
+var
+  Arity: Integer;
+
+  function IsMeant(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+  begin
+    Result := (GenericArity(ASym.GenericParams) = Arity) and UnitIsSeen(FStore, FFileId, AStore.GetFilePath(ASym.FileId));
+  end;
+
 begin
   var Key: string := LowerCase(ATypeName);
   if FChains.TryGetValue(Key, Result) then Exit;
   Result := nil;
   var Bare: string := TRegEx.Replace(ATypeName, '<.*$', '').Trim;
   Bare := Bare.Substring(Bare.LastIndexOf('.') + 1);
+  var Open: Integer := ATypeName.IndexOf('<');
+  Arity := if Open < 0 then 0 else GenericArity(ATypeName.Substring(Open + 1, ATypeName.LastIndexOf('>') - Open - 1));
   var Own: TSymbol := FStore.ResolveTypeNameToClass(Bare, FFileId);
+  if (Own.Id > 0) and not IsMeant(FStore, Own) then Own.Id := 0;
   if (Own.Id > 0) and (Own.Kind = skClass) then Result := [ChainFrom(FStore, Own)]
   else if (Own.Id <= 0) and Assigned(FLibStore) then
     for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Bare) do
-      if (Sym.Kind in [skClass, skRecord, skInterface]) and not Sym.IsHelper and UnitIsSeen(FStore, FFileId, FLibStore.GetFilePath(Sym.FileId)) then
+      if (Sym.Kind in [skClass, skRecord, skInterface]) and not Sym.IsHelper and IsMeant(FLibStore, Sym) then
       begin
         if Sym.Kind <> skClass then Exit(nil); { it may be the one that is meant }
         Result := Result + [ChainFrom(FLibStore, Sym)];

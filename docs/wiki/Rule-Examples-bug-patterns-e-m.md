@@ -383,9 +383,9 @@ end;
 
 A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, drag-lint's index records the enum value
 
-Inside "with" the name Paid is the property of the order, not the value of the enumeration. The compiler takes the property, and the reader takes the other one.
+Inside "with" the name Paid is the property of the order, not the value of the enumeration. The compiler takes the property, and the reader takes the other one. The index knows the property too when it knows the type of every target; here it does not know TStrings, because no library index is in use.
 
-Default: ON, warning.
+Default: ON, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -406,10 +406,13 @@ begin
   Result.Paid := AState;
 end;
 
-function StateOfNewOrder: TOrderState;
+function StateOfNewOrder(Lines: TStrings): TOrderState;
 begin
-  with NewOrder(Open) do
+  with Lines, NewOrder(Open) do
+  begin
+    Add('new order');
     Result := Paid;
+  end;
 end;
 ```
 
@@ -432,10 +435,11 @@ begin
   Result.Paid := AState;
 end;
 
-function StateOfNewOrder: TOrderState;
+function StateOfNewOrder(Lines: TStrings): TOrderState;
 var
   Order: TOrder;
 begin
+  Lines.Add('new order');
   Order := NewOrder(TOrderState.Open);
   try
     Order.Paid := TOrderState.Paid;

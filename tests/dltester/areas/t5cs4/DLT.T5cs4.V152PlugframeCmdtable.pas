@@ -86,6 +86,8 @@ const
   CALLERS_LINE = '\bInvokeCallView\b|\bGCallViewToolWinItem\.Caption\b';
   { 2.8: Rebuild Library Index, added after the base commit (on purpose). Area v280viewer28 pins it. }
   REBUILD_LIBRARY_LINE = '\bInvokeRebuildLibraryIndex\b';
+  { 2.9: two items of the Reports menu with their headings, added after the base commit (on purpose). }
+  REPORTS_29_LINE = '\bInvokeProject(Fonts|Maps)\b|\bAddSectionHeader\(SubReports, ''(The forms|Kept by you)''\)';
 
 procedure Check(pCond: Boolean; const pWhat: string);
 begin
@@ -108,7 +110,7 @@ end;
 function IsHookLine(const pLine: string): Boolean;
 begin
   Result:= (pLine = HOOK_FACTORY_LINE) or (pLine = PROGRESS_FORM_LINE);
-  for var Pattern: string in [SHOW_GRAPH_LINE, EXPLORER_LINE, FIND_COMMAND_LINE, COMMUNITIES_LINE, CALLERS_LINE, REBUILD_LIBRARY_LINE] do
+  for var Pattern: string in [SHOW_GRAPH_LINE, EXPLORER_LINE, FIND_COMMAND_LINE, COMMUNITIES_LINE, CALLERS_LINE, REBUILD_LIBRARY_LINE, REPORTS_29_LINE] do
     Result:= Result or C4Rx(pLine, Pattern);
 end;
 
