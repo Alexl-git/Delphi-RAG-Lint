@@ -214,6 +214,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## double-dictionary-lookup
 
 ContainsKey followed by an indexed read looks the key up twice -- use TryGetValue
@@ -370,6 +374,10 @@ begin
   Result := AOrder.Total;
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## free-then-nil-to-freeandnil
 
@@ -599,6 +607,10 @@ begin
   Result := ANet * 2;
 end;
 ```
+
+**Delphi 5**
+
+The directive `static` came with Delphi 2006. In older versions leave it out: a class function works without it.
 
 ## middle-man
 

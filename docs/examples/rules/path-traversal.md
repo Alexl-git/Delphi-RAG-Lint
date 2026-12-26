@@ -24,3 +24,7 @@ begin
   Result := FileOpen(TPath.Combine('docs', ExtractFileName(AName)), fmOpenRead);
 end;
 ```
+
+## Delphi 5
+
+TPath came with Delphi 2010. In older versions use ExtractFileName, ExpandFileName and `IncludeTrailingBackslash(Folder) + Name`.

@@ -59,6 +59,7 @@ function RunRepoEnumGenVerb(const pSub, pRepo, pProject, pConnection, pInFile, p
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
@@ -207,6 +208,7 @@ begin
   LUnitName:= TPath.GetFileNameWithoutExtension(pOutFile);
   if Length(LPlan.Specs) > 0 then
   begin
+    CreateFolderOf(pOutFile);
     TFile.WriteAllText(pOutFile, TEnumGen.GenerateUnit(LUnitName, LPlan.Specs), TEncoding.ASCII);
     TFile.WriteAllText(TPath.Combine(TPath.GetDirectoryName(TPath.GetFullPath(pOutFile)), LUnitName + 'Tests.pas'),
       TEnumGen.GenerateTests(LUnitName, LPlan.Specs), TEncoding.ASCII);
