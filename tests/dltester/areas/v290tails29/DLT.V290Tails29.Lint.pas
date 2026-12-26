@@ -143,9 +143,9 @@ end;
 { `<file>:<line>:<col>  [severity] rule: message` lines, in the order given. }
 function FindingLines(const pText: string): string;
 begin
-  Result:= '';
-  for var Line: string in pText.Replace(#13, '').Split([#10]) do
-    if TRegEx.IsMatch(Line, ':\d+:\d+  \[\w+\] ') then Result:= Result + Line + #10;
+  var Lines: TArray<string>:= nil;
+  for var Line: TMatch in TRegEx.Matches(pText, '^.*:\d+:\d+  \[\w+\] [^\r\n]*', [roMultiLine]) do Lines:= Lines + [Line.Value];
+  Result:= string.Join(#10, Lines);
 end;
 
 procedure TDLV290TailsLintTest.Mcp_IsTheCommandLine(const pPath: string; pServed: Boolean);
@@ -237,19 +237,25 @@ begin
   Assert.AreEqual(1, C4Cnt(Rows, 'review-marker-unused|'), 'only the marker without a finding: ' + Rows);
 end;
 
+{ lint-project writes NOTE: ... lines about the run before its answer; they stay on stdout. }
+function WithoutNotes(const pText: string): string;
+begin
+  Result:= TRegEx.Replace(pText, '^NOTE: .*\r?\n', '', [roMultiLine]);
+end;
+
 procedure TDLV290TailsLintTest.Output_TakesTheText(const pVerb, pTarget: string);
 begin
   var Args: TArray<string>:= [pVerb, '--db', FDb];
   if pTarget <> 'db' then Args:= [pVerb, FFx.P(pTarget)];
   if pVerb = 'check-ast' then Args:= Args + ['--db', FDb]; { it needs an index }
-  var Want: string:= Text(Args);
+  var Want: string:= WithoutNotes(Text(Args));
   Assert.IsTrue(Trim(Want) <> '', 'control: a text');
   var Target: string:= FFx.P('answers\' + pVerb + '.txt');
   if TFile.Exists(Target) then TFile.Delete(Target);
   var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, Args + ['--output', Target], FFx.Work, RUN_MS);
   Assert.IsTrue(TFile.Exists(Target), 'the file is written: ' + Ran.StdErr);
   Assert.AreEqual(Want, TFile.ReadAllText(Target, TEncoding.UTF8));
-  Assert.AreEqual('', Ran.StdOut, 'stdout stays empty');
+  Assert.AreEqual('', WithoutNotes(Ran.StdOut), 'stdout stays empty');
   Assert.Contains(Ran.StdErr, 'findings written to ' + Target);
 end;
 

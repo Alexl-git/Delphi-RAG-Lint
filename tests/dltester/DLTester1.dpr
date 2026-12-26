@@ -1247,6 +1247,7 @@ uses
   DLT.V290QRule29.Lint in 'areas\v290qrule29\DLT.V290QRule29.Lint.pas',
   DLT.V290QRule29.Page in 'areas\v290qrule29\DLT.V290QRule29.Page.pas',
   DLT.Area.V290Tails29 in 'areas\v290tails29\DLT.Area.V290Tails29.pas',
+  DLT.V290Tails29.Layers in 'areas\v290tails29\DLT.V290Tails29.Layers.pas',
   DLT.V290Tails29.Lint in 'areas\v290tails29\DLT.V290Tails29.Lint.pas',
   DLT.V290Tails29.Sql in 'areas\v290tails29\DLT.V290Tails29.Sql.pas',
   DLT.Area.V270viewer27 in 'areas\v270viewer27\DLT.Area.V270viewer27.pas',

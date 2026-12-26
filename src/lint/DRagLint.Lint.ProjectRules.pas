@@ -135,14 +135,15 @@ type
                        const ALibraryStore: ISymbolStore = nil): TArray<TLintFinding>;
     /// <summary>Flags forbidden cross-layer 'uses' edges per a layer-config JSON file.</summary>
     /// <param name="AStore">An open, migrated symbol store; nil yields no findings.</param>
-    /// <param name="AConfigPath">Path to a layers JSON file (see remarks); missing/invalid -> no findings.</param>
+    /// <param name="AConfigPath">Path to a layers JSON file (see remarks).</param>
     /// <returns>'layering-violation' findings; empty if none.</returns>
+    /// <exception cref="ELayersFile">The layers file is missing or describes no layer.</exception>
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// Config: { "layers":[{"name":"UI","match":["*.UI.*"]},...], "allow":[{"from":"UI","to":["Business"]},...] }.
     /// A unit's layer is the first whose match-globs accept its (qualified) unit name. Default-deny among
     /// DEFINED layers: a use A(layerX)->B(layerY), X&lt;&gt;Y, is a violation unless Y is in allow[X]. Units
-    /// matching no layer are ignored (e.g. RTL/third-party). Never raises.
+    /// matching no layer are ignored (e.g. RTL/third-party).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix, DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf, System.Classes.TStringList.Add (+22 more)</para>
@@ -281,6 +282,7 @@ uses
   DRagLint.Lint.SpeculativeGenerality, { speculative-generality (v162 Q2RULES G-59) } // dl:unit DRagLint.Lint.SpeculativeGenerality accepted -- the rule id const travels with the collector ProjectRules dispatches to
   DRagLint.Lint.IncludeCycleRules, { cycle-edge-in-include (wave 152c lane INCR) } // dl:unit DRagLint.Lint.IncludeCycleRules accepted -- CYCLE_EDGE_IN_INCLUDE_RULE is the rule id the dispatch names; it travels with CollectCycleEdgeInInclude, the collector this unit calls
   DRagLint.Lint.RuleGuard, { 2.7: a rule that raises costs only its own findings }
+  DRagLint.Lint.LayersFile, { ReadLayersFile -- layering-violation }
   DRagLint.Lint.UsesCertainty, { TUsesCertainty -- certain / possible of the two uses rules (2.4 UNUSEDUNIT24) }
   DRagLint.Lint.UsesAudit; { TUsesAuditor -- uses-movable-to-implementation (lane G8) } // dl:unit DRagLint.Lint.UsesAudit accepted -- USES_VERDICT_MOVE is how this unit reads the verdict TUsesAuditor returns; it travels with TUsesAuditor, the auditor this unit calls
 
@@ -6411,7 +6413,6 @@ end;
 class function TProjectLintRules.CheckLayering(const AStore: ISymbolStore; const AConfigPath: string): TArray<TLintFinding>;
 var
   Findings  : TList<TLintFinding>             ;
-  Root      : TJSONValue                      ;
   Obj       : TJSONObject                     ;
   LayerNames: TStringList                     ;
   LayerPats : TDictionary<string, TStringList>;
@@ -6440,24 +6441,8 @@ var
 
 begin
   Result:= nil;
-  if (AStore = nil) or (AConfigPath = '') or (not TFile.Exists(AConfigPath)) then Exit;
-  Root:= nil;
-  { Per the <remarks>Never raises</remarks> contract, a bad/unreadable config must
-    NOT propagate -- log a single diagnostic line and return an empty result. }
-  try
-    Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(AConfigPath));
-  except // drag-lint:ignore try-except-swallowed (log-then-return-empty: honors the Never-raises contract)
-    on E: Exception do
-    begin
-      if E is ESettingsUnreadable then raise; { 2.7 LOCK27: locked is not bad; the layers are the user's settings }
-      Writeln(ErrOutput, Format('[layering] skipping bad config %s: %s', [AConfigPath, E.Message]));
-      Root.Free;
-      Exit;
-    end;
-  end;
-  if (Root is not TJSONObject) then begin Root.Free;
-  Exit; end;
-  Obj:= TJSONObject(Root);
+  if AStore = nil then Exit;
+  Obj:= ReadLayersFile(AConfigPath);
 
   Findings  := TList<TLintFinding>.Create;
   LayerNames:= TStringList.Create;
@@ -6547,7 +6532,7 @@ begin
     Allow.Free;
     LayerNames.Free;
     Findings.Free;
-    Root.Free;
+    Obj.Free;
   end;
 end; // function
 

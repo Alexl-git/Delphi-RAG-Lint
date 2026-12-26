@@ -241,6 +241,7 @@ uses
   , DRagLint.Lint.PlatformDivergent // dl:unit DRagLint.Lint.PlatformDivergent accepted -- the rule id travels with the checker that emits it, so --rule gating and the findings cannot drift apart
   , DRagLint.Lint.ProjectRules
   , DRagLint.Lint.RuleGuard { 2.7: a rule that raises costs only its own findings }
+  , DRagLint.Lint.LayersFile { layering-violation: which file, and why it cannot be used }
   , DRagLint.Lint.SharedScope { TSiblingStoreResolver / TSiblingProjectLister -- SHARED-UNIT-SCOPE (1.41) }
   , DRagLint.Lint.ClassMetrics
   , DRagLint.Lint.TaintRules
@@ -4521,6 +4522,24 @@ begin
     end;
 end;
 
+const
+  LAYERING_RULE = 'layering-violation';
+
+{ layering-violation cannot run without a file that describes the layers. A file that is named (or lies in the current folder) and
+  cannot be used is a failed rule, and so is a rule the user asked for by name without a file: ELayersFile goes to the guard of the
+  caller. A project that never set up layers gets one line and no failure. }
+function LayeringFindings(const AArgs: TArgs; const ACfg: TLintConfig; const AStore: ISymbolStore): TArray<TLintFinding>;
+const
+  HOW = 'name one with --layers <file.json> or put drag-lint-layers.json into the current folder';
+begin
+  Result:= nil;
+  var LayersFile: string:= LayersFileOf(AArgs.LayersPath);
+  if LayersFile <> '' then Exit(DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering(AStore, LayersFile));
+  if SameText(AArgs.Rule, LAYERING_RULE) or MatchText(LAYERING_RULE, AArgs.RuleList.Split([','])) or MatchText(LAYERING_RULE, ACfg.EnabledIds) then
+    raise ELayersFile.Create('there is no layers file; ' + HOW);
+  EmitNoteLine(AArgs, 'NOTE: ' + LAYERING_RULE + ': not judged, no layers file -- ' + HOW);
+end;
+
 { Prints one `rule-cache:` line under DRAGLINT_PROFILE -- how the guard proves
   that hits really happen and why a miss was a miss. }
 procedure RuleCacheTrace(const AMsg: string);
@@ -5971,7 +5990,7 @@ begin
         library interface the class implements, e.g. IInterface / ToolsAPI), and
         property-accessor-name (1.67 L5-LINTFIX: a library ancestor's virtual Get/Set<Prop>) and
         hides-ancestor-virtual (1.68 FP168-MISC ORM3S-17: the same library ancestor walk). }
-      if (FlowStore <> nil) and  // dl:ok boolean-expression-complexity@536c -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
+      if (FlowStore <> nil) and  // dl:ok boolean-expression-complexity@1c27 -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
          (LintRuleWants(GateRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name', 'hides-ancestor-virtual'])
           or LintRuleWants(GateRule, LINT_GATE_FLOW) or LintRuleWants(GateRule, LINT_GATE_PROJECT_RULES)
           or LintRuleWants(GateRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
@@ -7678,7 +7697,6 @@ var
   Linter   : DRagLint.Lint.Linter.TLinter;
   F        : TLintFinding                ;
   OutPath  : string                      ;
-  LayersCfg: string                      ;
   FileIdx  : Integer                     ;
   LastPct  : Integer                     ;
   Pct      : Integer                     ;
@@ -8752,12 +8770,8 @@ begin
   LintPhase('interface-cycles');
   if WantsDue(ProjGuard, Nr, ['interface-reference-cycle']) then
     Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles(FilePaths);
-  { Architecture layering (only if config present) }
   LintPhase('layering');
-  LayersCfg:= AArgs.LayersPath;
-  if (LayersCfg = '') and FileExists('drag-lint-layers.json') then LayersCfg:= 'drag-lint-layers.json';
-  if (LayersCfg <> '') and WantsDue(ProjGuard, Nr, ['layering-violation']) then
-    Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering(Store, LayersCfg);
+  if WantsDue(ProjGuard, Nr, [LAYERING_RULE]) and FlowKeep(LAYERING_RULE) then Findings:= Findings + LayeringFindings(AArgs, Cfg, Store);
   { DPR/dproj membership cross-check (unit-not-in-dpr) }
   LintPhase('unit-not-in-dpr');
   var DprDue: Boolean:= WantsDue(ProjGuard, Nr, ['unit-not-in-dpr']) and DprRootsKnown;
@@ -9452,13 +9466,9 @@ begin
     for Fid2 in Store.GetAllFileIds do Paths:= Paths + [Store.GetFilePath(Fid2)];
     Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles(Paths);
   end;
-  { v0.54: architecture layering -- needs a layer config (--layers, or drag-lint-layers.json in CWD) }
-  if Guard.Open(['layering-violation'], (AArgs.Rule = '') or (AArgs.Rule = 'layering-violation')) then
-  begin
-    var Cfg: string:= AArgs.LayersPath;
-    if (Cfg = '') and FileExists('drag-lint-layers.json') then Cfg:= 'drag-lint-layers.json';
-    if Cfg <> '' then Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering(Store, Cfg);
-  end;
+  var LayerCfg: TLintConfig:= LoadLintConfig(AArgs);
+  if Guard.Open([LAYERING_RULE], LintRuleWants(AArgs.Rule + AArgs.RuleList, [LAYERING_RULE])) and RuleKeptByRun(AArgs, LayerCfg, nil)(LAYERING_RULE) then
+    Findings:= Findings + LayeringFindings(AArgs, LayerCfg, Store);
   { used-unit-not-resolvable -- flags used units resolving to no known unit }
   if Guard.Open(['used-unit-not-resolvable'], (AArgs.Rule = '') or (AArgs.Rule = 'used-unit-not-resolvable')) then
   begin

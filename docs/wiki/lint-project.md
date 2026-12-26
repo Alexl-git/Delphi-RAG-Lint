@@ -11,6 +11,20 @@ cross-file architectural findings, not per-file diagnostics.
 drag-lint lint-project --db <file.sqlite> [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted] [--layers <f.json>] [--json]
 ```
 
+## layering-violation needs a layers file
+
+Name it with `--layers <file.json>`, or put `drag-lint-layers.json` into the current folder:
+
+```json
+{ "layers": [ { "name": "UI", "match": ["*Form"] }, { "name": "Data", "match": ["*Store"] } ],
+  "allow": [ { "from": "UI", "to": ["Data"] } ] }
+```
+
+A file that is missing, is no JSON object or describes no layer is a failed rule: one line on stderr, a
+`rule-skipped-error` row in the JSON, exit code 2 when there are no findings. The same holds when you ask for the rule
+by name and there is no file. A project that has no layers file gets one NOTE line in the text output and no failure.
+`lint-all` behaves the same way.
+
 ## enum-ordinal-persisted
 
 ON by default (warning). Flags an enum type whose ORDINAL crosses a

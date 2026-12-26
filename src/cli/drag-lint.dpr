@@ -169,6 +169,7 @@ uses
   DRagLint.Lint.PlatformDivergent in '..\lint\DRagLint.Lint.PlatformDivergent.pas',
   DRagLint.Lint.ProjectChecks.Parse in '..\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
   DRagLint.Lint.ProjectRules in '..\lint\DRagLint.Lint.ProjectRules.pas',
+  DRagLint.Lint.LayersFile in '..\lint\DRagLint.Lint.LayersFile.pas',
   DRagLint.Lint.UsesCertainty in '..\lint\DRagLint.Lint.UsesCertainty.pas',
   DRagLint.Lint.FormatSettingsWrites in '..\lint\DRagLint.Lint.FormatSettingsWrites.pas', { v163 FP-TAIL163 }
   DRagLint.Lint.TaintRules in '..\lint\DRagLint.Lint.TaintRules.pas',
