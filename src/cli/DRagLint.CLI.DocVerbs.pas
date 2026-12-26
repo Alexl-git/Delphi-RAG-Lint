@@ -116,6 +116,8 @@ uses
   , DRagLint.Index.Freshness { ProbeIndexFreshness -- the 2026-08-13 staleness ruling }
   , DRagLint.Lint.ReviewMarker { dl:ok reviewed-marker parse/hash/insert }
   , DRagLint.Ai.Remarks { v220 AIDESC3: document --qname X --describe-in-remarks <bundle> } // dl:unit DRagLint.Ai.Remarks accepted -- AI_REMARKS_FLAG names the flag its writer serves
+  , DRagLint.CLI.DocExamples { 2.9 DOCEX29: document --check-examples }
+  , DRagLint.CLI.LintRun { IfdefProjectFile }
   , DRagLint.CLI.ConsumerDbs { ResolveConsumerDbs + platform detection + project index auto-create (v1511 SPLIT) }
   , DRagLint.CLI.Support  // dl:unit DRagLint.CLI.Support accepted -- indexer_fp_key belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.IndexRun;  // dl:unit DRagLint.CLI.IndexRun accepted -- fp_config_json, fp_limb_config, fp_limb_platform belong to the interface of that unit; this unit only reads or sets them there
@@ -1361,6 +1363,7 @@ var
   O      : TJSONObject                          ;
   Applied: Boolean                              ;
 begin
+  if AArgs.DocCheckExamples then Exit(DoCheckExamples(AArgs, IfdefProjectFile(AArgs, AArgs.DbPath)));
   Result:= CheckDocStripStubsConflict(AArgs);
   if Result <> 0 then Exit;
   { 2.3 SMALL23A: document never opens a library index (OpenExtraStores reads extra --db only); say so instead of ignoring the flag silently. }

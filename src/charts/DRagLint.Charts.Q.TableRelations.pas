@@ -55,8 +55,6 @@ const
   KIND_LOOKUP = 'lookup';
   SOURCE_FK = 'FK';
   ALL_TARGETS: array[0..2] of string = ('', 'project', '*');
-  DRAG_DIR = '_D-RAG';
-  DPROJ_EXT = '.dproj';
   ARG_PROJECT = 'project';
   ARG_DEPTH = 'depth';
   SQL_LOOKUPS = 'SELECT * FROM "DL_FIELDS_INFO" WHERE "DESTTABLE" IS NOT NULL AND TRIM("DESTTABLE") <> ''''';
@@ -166,15 +164,9 @@ end;
 // --project of the ask command line, else the _D-RAG convention of the index path
 procedure TTableRelations.LocateRepository;
 begin
-  var Project:= FArgs.Command.Get(ARG_PROJECT);
-  if Project = '' then
-  begin
-    var Dir:= ExtractFileDir(ExpandFileName(FArgs.DbPath));
-    if SameText(ExtractFileName(Dir), DRAG_DIR) then
-      Project:= TPath.Combine(ExtractFileDir(Dir), ChangeFileExt(ExtractFileName(FArgs.DbPath), DPROJ_EXT));
-  end;
+  var Project:= ProjectOfIndex(FArgs.Command.Get(ARG_PROJECT), FArgs.DbPath);
   if Project <> '' then
-    FRepoFile:= LocateFieldRepository(ExpandFileName(Project), '');
+    FRepoFile:= LocateFieldRepository(Project, '');
   if FRepoFile = '' then
     raise EChartsQuestion.CreateFmt('table-relations: this index names no field repository (the project''s ' +
       '_D-RAG\drag-lint-project.json "fieldRepository", or its manifest section; project looked at: ''%s''). ' +

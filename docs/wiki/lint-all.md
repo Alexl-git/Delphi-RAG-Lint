@@ -38,6 +38,8 @@ stale index lints code that no longer exists. A second `--db` is the library slo
 - Run both `lint <file>` and `lint-all` before calling code lint-clean; the per-file run misses the project-wide rules.
 - `--fix` can rewrite many files at once: read the preview first.
 
+Rules of your own, written as a query on the index, run here too: see [own-rules](own-rules).
+
 ## Per-rule examples
 Pages that show one rule or switch through lint-all (for example the taint rules, secret-files or the
 changed-since gate) carry their own example; this page owns the verb's usage, flags and pitfalls.

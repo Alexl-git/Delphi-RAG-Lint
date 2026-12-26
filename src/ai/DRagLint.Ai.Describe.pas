@@ -183,7 +183,8 @@ function PrivacyLeaks(const pBody: string): TArray<string>;
 /// <param name="pAnswer">The model's text.</param>
 /// <param name="pFactsJson">The packet it was written from.</param>
 /// <returns>Ok with the ASCII-folded text, or the reason it was rejected (empty, too long, no citation, unknown id,
-/// an uncited sentence that carries a number or a node name, or a packet that is not schema dl-chart-facts/2).</returns>
+/// an uncited sentence that carries a number, a node name or an event name, an event that a packet with an event list does not
+/// hold, or a packet that is not schema dl-chart-facts/2).</returns>
 function ValidateDescription(const pAnswer, pFactsJson: string): TAiValidation;
 
 /// <summary>Reads the answer out of an OpenAI-compatible chat response.</summary>
@@ -485,6 +486,26 @@ begin
   end;
 end;
 
+{ The names in the `events` of a packet; False when it has no such list. }
+function EventNames(pPacket: TJSONValue; out pNames: TArray<string>): Boolean;
+begin
+  pNames:= [];
+  var Events: TJSONArray:= nil;
+  Result:= (pPacket is TJSONObject) and TJSONObject(pPacket).TryGetValue<TJSONArray>('events', Events);
+  if Result then
+    for var Item in Events do
+      pNames:= pNames + [Item.GetValue<string>('event')];
+end;
+
+{ The first word of an answer that looks like an event (OnExit, BeforeDelete) and is nowhere in the packet; '' = none. }
+function UnknownEvent(const pText, pFactsJson: string): string;
+begin
+  Result:= '';
+  for var M in TRegEx.Matches(pText, '\b(On|Before|After)[A-Z]\w*') do
+    if not TRegEx.IsMatch(pFactsJson, '(?i)\b' + M.Value + '\b') then
+      Exit(M.Value);
+end;
+
 function ValidateDescription(const pAnswer, pFactsJson: string): TAiValidation;
 const
   RE_CITE = '\[(n\d+(?:\s*,\s*n\d+)*)\]';
@@ -504,6 +525,8 @@ begin
   end;
   var Ids:= TDictionary<string, Boolean>.Create;
   var Names: TArray<string>:= [];
+  var Events: TArray<string>;
+  var HasEvents: Boolean;
   try
     var Root:= TJSONObject.ParseJSONValue(pFactsJson);
     try
@@ -531,6 +554,8 @@ begin
                 Names:= Names + [Copy(QName, Dot + 2, MaxInt)];
             end;
           end;
+      HasEvents:= EventNames(Root, Events);
+      Names:= Names + Events;
     finally
       Root.Free;
     end;
@@ -547,6 +572,12 @@ begin
           Result.Reason:= 'the answer cites ' + Trim(Id) + ', which is not in the facts';
           Exit;
         end;
+    var Unknown:= if HasEvents then UnknownEvent(Result.Text, pFactsJson) else '';
+    if Unknown <> '' then
+    begin
+      Result.Reason:= 'the answer names the event ' + Unknown + ', which is not in the facts';
+      Exit;
+    end;
     { a trailing citation after the full stop belongs to the sentence before it }
     var Flowed:= TRegEx.Replace(Result.Text, '([.!?])\s+(' + RE_CITE + ')', '$2$1');
     for var Sentence in TRegEx.Split(Flowed, '(?<=[.!?])\s+') do
@@ -804,7 +835,7 @@ begin
     pOut('DESTINATION POST ' + Req.Url);
     pOut('Content-Type: application/json');
     pOut(if Key <> '' then 'Authorization: Bearer ***' else 'Authorization: (none: no credential stored for ' + Host + ')');
-    pOut('SENT: the fixed prompt ' + AI_PROMPT_VERSION + ', the question name, and the facts packet below (qualified names, units, files, lines, counts).');
+    pOut('SENT: the fixed prompt ' + AI_PROMPT_VERSION + ', the question name, and the facts packet below (qualified names, units, files, lines, counts; for field-journey also the events of a field with their sides and callees).');
     pOut('NEVER SENT: source text, comments, SQL, DFM values, string constants, absolute paths, the index, user or machine names.');
     if Length(Leaks) > 0 then
       pOut('PRIVACY GUARD FAILED: the request carries ' + string.Join(', ', Leaks) + '; a real run would be refused');

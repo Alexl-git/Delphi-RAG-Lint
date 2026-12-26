@@ -53,7 +53,13 @@ unit DRagLint.Lint.TaintRules;
 ///                resolved target's owner must be it or a descendant), "proven": bool (optional,
 ///                default false; true = a receiver of unknown type never matches by name),
 ///                "unless_mentions": str (optional; no sink in a routine whose code names this
-///                identifier: a macro whose DataType the routine sets), "cwe": "CWE-89",
+///                identifier: a macro whose DataType the routine sets),
+///                "harmless_mention": str (optional, 2.9; a regex of the mentions unless_mentions does not count:
+///                a DataType set to mdIdentifier or mdString still lets the text through), "cwe": "CWE-89",
+///                "braces": bool (optional, 2.9; the text goes into a FireDAC escape, {s '..'} or {id '..'}, which ends
+///                at the first closing brace: doubling the quotes (QuotedStr, a project quoter) does not clear it),
+///                "remote_only": bool (optional, 2.9; only a source marked "remote" counts: a folder the user of a
+///                desktop program picks is wanted, one a request names is not),
 ///                "safe_last_arg": str (optional; a call whose LAST argument is written exactly so is
 ///                no sink: TZipFile.Extract(Name, Path, False) drops the folders of the entry name),
 ///                "args_match": str (optional, 2.2; a regex the call's argument list must match: WinHttpSetOption
@@ -167,6 +173,11 @@ const
   TAINT_RULE_CRYPTO   = 'taint-weak-crypto';
   /// <summary>Sanitizer category of TAINT_RULE_CRYPTO.</summary>
   TAINT_CAT_CRYPTO    = 'crypto';
+  /// <summary>Rule id (2.9): text that names the database a connection opens -- ConnectionString of a FireDAC or ADO connection, Params.Database of a FireDAC connection or definition (CWE-99, warning); OFF by default.</summary>
+  /// <remarks>Every catalogued source counts, a desktop edit box included: the caller picks the database the program opens, not only the data in it. A fixed name never fires. The FireDAC raw macro sinks (AsRaw, Value) stay with taint-sql-injection (CWE-89).</remarks>
+  TAINT_RULE_RESOURCE = 'taint-resource-injection';
+  /// <summary>Sanitizer category of TAINT_RULE_RESOURCE.</summary>
+  TAINT_CAT_RESOURCE  = 'resource';
   /// <summary>Sanitizer category of TAINT_RULE_DESER.</summary>
   TAINT_CAT_DESER  = 'deser';
   /// <summary>Sanitizer category of TAINT_RULE_HTML.</summary>
@@ -285,6 +296,13 @@ type
     Proven        : Boolean;
     /// <summary>JSON unless_mentions: no sink in a routine whose code names this identifier ('' = always a sink).</summary>
     UnlessMentions: string ;
+    /// <summary>JSON harmless_mention (2.9): a regex of the mentions UnlessMentions does not count ('' = every mention counts).</summary>
+    HarmlessMention: string;
+    /// <summary>JSON braces (2.9): True = the text goes into a FireDAC escape that ends at the first closing brace, so quote
+    /// doubling does not clean it.</summary>
+    Braces        : Boolean;
+    /// <summary>JSON remote_only (2.9): True = only a source marked remote counts.</summary>
+    RemoteOnly    : Boolean;
     /// <summary>'CWE-89' etc.</summary>
     Cwe           : string ;
     /// <summary>JSON safe_last_arg: a call whose last argument is written exactly so is no sink ('' = no such form).</summary>
@@ -713,6 +731,7 @@ const
   CWE_TEXT_MAIL     = 'CWE-93 mail header injection: remove line breaks first';
   CWE_TEXT_ALGO     = 'CWE-327 algorithm chosen by the caller: pick it from a fixed list';
   CWE_TEXT_CERT     = 'CWE-295 certificate check decided by the caller';
+  CWE_TEXT_RESOURCE = 'CWE-99 resource named by the caller: open it from a fixed list';
   { 2.2 CRYPTOSINK: the sink kinds that judge the routine's own out parameter / Result }
   KIND_OUTPARAM  = 'outparam';
   KIND_RESULT    = 'result';
@@ -824,6 +843,9 @@ type
     { 2.3 TAINT23: True while a taint-command-injection sink marked no_shell, whose call text starts no shell, is
       walked -- an "argv" sanitizer (argument quoting) stops a branch then. Part of every memo key (CatKey). }
     FArgvSink    : Boolean;
+    { 2.9: True while a sink marked braces / remote_only is walked. Both are part of every memo key (CatKey). }
+    FBraceSink   : Boolean;
+    FRemoteSink  : Boolean;
     FStats       : TTaintStats;
     FMemo        : TDictionary<string, TMemoEntry>;
     FStack       : TDictionary<string, Boolean>;
@@ -1022,6 +1044,7 @@ type
     function  Top(AStore: Integer; const X: TSymbol; const ASum: TSummary): TSummary;
     function  Implementations(AStore: Integer; const T: TSymbol): TArray<TSymbol>;
     function  BaseMethods(const X: TSymbol): TArray<TSymbol>;
+    function  MentionsBeyond(const X: TSymbol; const AName, AHarmless: string): Boolean;
     function  SinkMatches(const AEntry: TTaintSinkEntry; const X: TSymbol; const ARow: TDataFlowRow; out AWeak: Boolean): Boolean;
     function  EvalSink(const X: TSymbol; const ARows: TArray<TDataFlowRow>): TSummary;
     function  SinkRow(const ARow: TDataFlowRow): TDataFlowRow;
@@ -1107,6 +1130,7 @@ begin
   else if SameText(ARule, TAINT_RULE_CRED) then Result:= TAINT_CAT_CRED
   else if SameText(ARule, TAINT_RULE_MAIL) then Result:= TAINT_CAT_MAIL
   else if SameText(ARule, TAINT_RULE_CRYPTO) then Result:= TAINT_CAT_CRYPTO
+  else if SameText(ARule, TAINT_RULE_RESOURCE) then Result:= TAINT_CAT_RESOURCE
   else Result:= TAINT_CAT_SQL;
 end;
 
@@ -1124,6 +1148,7 @@ begin
   else if SameText(ARule, TAINT_RULE_CRED) then Result:= CWE_TEXT_LOGGED
   else if SameText(ARule, TAINT_RULE_MAIL) then Result:= CWE_TEXT_MAIL
   else if SameText(ARule, TAINT_RULE_CRYPTO) then Result:= CWE_TEXT_ALGO
+  else if SameText(ARule, TAINT_RULE_RESOURCE) then Result:= CWE_TEXT_RESOURCE
   else Result:= 'CWE-89 SQL injection';
 end;
 
@@ -1150,13 +1175,14 @@ begin
   else if SameText(ACwe, 'CWE-93') then Result:= CWE_TEXT_MAIL
   else if SameText(ACwe, 'CWE-327') then Result:= CWE_TEXT_ALGO
   else if SameText(ACwe, 'CWE-295') then Result:= CWE_TEXT_CERT
+  else if SameText(ACwe, 'CWE-99') then Result:= CWE_TEXT_RESOURCE
   else Result:= ACwe;
 end;
 
 function RuleBaseSeverity(const ARule: string): string;
 begin
   Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL,
-                            TAINT_RULE_CRYPTO])
+                            TAINT_RULE_CRYPTO, TAINT_RULE_RESOURCE])
            then SEV_WARNING else SEV_ERROR;
 end;
 
@@ -1286,7 +1312,7 @@ begin
       for Cat in Src.Categories + Src.HostCategories + Src.OwnCategories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
                                TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED, TAINT_CAT_MAIL,
-                               TAINT_CAT_CRYPTO]) then
+                               TAINT_CAT_CRYPTO, TAINT_CAT_RESOURCE]) then
           raise ELintConfigError.CreateFmt('taint: source "%s" in %s names unknown category "%s"', [Src.Id, AWhat, Cat]);
       if Src.Name <> '' then ACfg.Sources:= ACfg.Sources + [Src];
     end;
@@ -1312,6 +1338,9 @@ begin
       Snk.TypeName      := JStr(O, 'type', '');
       Snk.Proven        := JBool(O, 'proven', False);
       Snk.UnlessMentions:= JStr(O, 'unless_mentions', '');
+      Snk.HarmlessMention:= JStr(O, 'harmless_mention', '');
+      Snk.Braces        := JBool(O, 'braces', False);
+      Snk.RemoteOnly    := JBool(O, 'remote_only', False);
       Snk.Cwe           := JStr(O, 'cwe', '');
       Snk.SafeLastArg   := JStr(O, 'safe_last_arg', '');
       Snk.ArgsMatch     := JStr(O, 'args_match', '');
@@ -1321,7 +1350,7 @@ begin
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s is kind %s without a signature', [Snk.Id, AWhat, Snk.Kind]);
       if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
                                   TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL,
-                                  TAINT_RULE_CRYPTO]) then
+                                  TAINT_RULE_CRYPTO, TAINT_RULE_RESOURCE]) then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s names unknown rule "%s"', [Snk.Id, AWhat, Snk.Rule]);
       if Snk.Name <> '' then ACfg.Sinks:= ACfg.Sinks + [Snk];
     end;
@@ -2711,11 +2740,11 @@ begin
 end;
 
 { True when the rule being evaluated takes a value of ASource as harmless: the row names other categories, or the rule is
-  about mail headers and the value does not come from another machine. }
+  about mail headers (or the sink is remote_only) and the value does not come from another machine. }
 function TTaintWalker.Trusts(const ASource: TTaintSourceEntry): Boolean;
 begin
   Result:= ((ASource.Categories <> nil) and not InStrs(FCat, ASource.Categories))
-    or (MatchText(FCat, [TAINT_CAT_MAIL, TAINT_CAT_CRYPTO]) and not ASource.Remote);
+    or ((FRemoteSink or MatchText(FCat, [TAINT_CAT_MAIL, TAINT_CAT_CRYPTO])) and not ASource.Remote);
 end;
 
 { The name a hit of ASource carries in the message: Type.Member, or the bare routine. }
@@ -3917,6 +3946,8 @@ end;
 function TTaintWalker.CatKey: string;
 begin
   Result:= if FArgvSink then FCat + '+' + TAINT_CAT_ARGV else FCat;
+  if FBraceSink then Result:= Result + '+brace';
+  if FRemoteSink then Result:= Result + '+remote';
 end;
 
 { 2.3 TAINT23: ASan is an argv sanitizer (argument quoting) that clears the call R at ARow: the walk is under a
@@ -4088,7 +4119,7 @@ begin
     `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
   if (FCat <> TAINT_CAT_CRED) and ChainTailHit(AStore, X, ARow, Result) then Exit;
   { e. an unresolved `X.Text` on a receiver named like an input control }
-  var ReadsControls: Boolean:= (FCfg.WeakReceiverRegex <> '') and not MatchText(FCat, [TAINT_CAT_CRED, TAINT_CAT_MAIL, TAINT_CAT_CRYPTO]);
+  var ReadsControls: Boolean:= (FCfg.WeakReceiverRegex <> '') and not FRemoteSink and not MatchText(FCat, [TAINT_CAT_CRED, TAINT_CAT_MAIL, TAINT_CAT_CRYPTO]);
   if (not R.Found) and ReadsControls and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
      and FWeakRegex.IsMatch(R.Receiver) then
   begin
@@ -4111,7 +4142,9 @@ begin
     begin
       { 2.2 CRYPTOSINK: a conversion (StrToIntDef, StrToBool) keeps the attacker's choice of a setting: it carries
         its first argument instead of cleaning it }
-      if SameText(FCat, TAINT_CAT_CRYPTO) and not InStrs(FCat, San.Sanitizes) then
+      { 2.9: a sanitizer of SQL text only doubles quotes; a closing brace in its argument still ends a FireDAC escape }
+      if (SameText(FCat, TAINT_CAT_CRYPTO) and not InStrs(FCat, San.Sanitizes))
+         or (FBraceSink and not InStrs(TAINT_CAT_ALL, San.Sanitizes)) then
         Exit(EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, [0])));
       Exit;
     end;
@@ -4154,8 +4187,8 @@ begin
   if SameText(FCat, TAINT_CAT_MAIL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
      and BreaksHandled(R.Store, R.Sym, R.Sym.ImplEndLine) then Exit;
   { c2b. 2.5 FPFIX25-5: a project function that doubles the quote character (QuoteRepoIdent) hands back a quoted piece of SQL }
-  if SameText(FCat, TAINT_CAT_SQL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
-     and QuoteDoubler(R.Store, R.Sym) then Exit;
+  var QuotingCounts: Boolean:= SameText(FCat, TAINT_CAT_SQL) and not FBraceSink;
+  if QuotingCounts and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym) and QuoteDoubler(R.Store, R.Sym) then Exit;
   { c3. 2.2 CRYPTOSINK: a cast to a number, a flag, an enumeration or a set (Byte(N), TIdSSLVerifyModeSet(B)) keeps
     the attacker's choice under taint-weak-crypto }
   if SameText(FCat, TAINT_CAT_CRYPTO)
@@ -4775,6 +4808,16 @@ begin
   Result:= (X.ImplStartLine <= 0) and (' ' + X.Directives + ' ').Contains(' external ');
 end;
 
+{ 2.9: True when the code of X still names AName after every text AHarmless matches is taken out ("M.DataType:= mdString"). An
+  empty AHarmless, or a body that cannot be read, answers True: every mention counts then. }
+function TTaintWalker.MentionsBeyond(const X: TSymbol; const AName, AHarmless: string): Boolean;
+begin
+  var Lines: TArray<string>:= LinesOf(STORE_PROJECT, X.FileId);
+  if (AHarmless = '') or (X.ImplStartLine <= 0) or (X.ImplEndLine > Length(Lines)) then Exit(True);
+  var Code: string:= string.Join(' ', CodeOnly(Lines, X.ImplStartLine - 1, X.ImplEndLine - 1));
+  Result:= TRegEx.IsMatch(TRegEx.Replace(Code, AHarmless, ' ', [roIgnoreCase]), '\b' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
+end;
+
 function TTaintWalker.SinkMatches(const AEntry: TTaintSinkEntry; const X: TSymbol; const ARow: TDataFlowRow;
                                   out AWeak: Boolean): Boolean;
 var
@@ -4783,7 +4826,8 @@ var
 begin
   AWeak:= False;
   if not SinkShapeMatches(AEntry, ARow) then Exit(False);
-  if (AEntry.UnlessMentions <> '') and BodyMentions(STORE_PROJECT, X, AEntry.UnlessMentions) then Exit(False);
+  if (AEntry.UnlessMentions <> '') and BodyMentions(STORE_PROJECT, X, AEntry.UnlessMentions)
+     and MentionsBeyond(X, AEntry.UnlessMentions, AEntry.HarmlessMention) then Exit(False);
   { 2.2 CRYPTOSINK: the routine must be the handler the entry names; its own out parameter or Result needs nothing more }
   if (AEntry.Signature <> '') and not TRegEx.IsMatch(X.Signature, AEntry.Signature, [roIgnoreCase]) then Exit(False);
   if MatchText(AEntry.Kind, [KIND_OUTPARAM, KIND_RESULT]) then Exit(True);
@@ -5197,6 +5241,8 @@ begin
           Rules:= nil;
           WeakSink:= nil;
           NoShell:= nil;
+          var Braces: TArray<Boolean>:= nil;
+          var RemoteOnly: TArray<Boolean>:= nil;
           Cwes:= nil;
           for EntryNo in Entries do
           begin
@@ -5214,11 +5260,15 @@ begin
                 WeakSink:= WeakSink + [Weak];
                 Cwes:= Cwes + [Entry.Cwe];
                 NoShell:= NoShell + [Entry.NoShell];
+                Braces:= Braces + [Entry.Braces];
+                RemoteOnly:= RemoteOnly + [Entry.RemoteOnly];
               end
               else
               begin
                 if not Weak then WeakSink[K]:= False;
                 NoShell[K]:= NoShell[K] and Entry.NoShell;
+                Braces[K]:= Braces[K] or Entry.Braces;
+                RemoteOnly[K]:= RemoteOnly[K] and Entry.RemoteOnly;
               end;
             end;
           end;
@@ -5231,6 +5281,8 @@ begin
             { 2.3 TAINT23: a no-shell sink (CreateProcess) whose own call text starts no shell }
             FArgvSink:= SameText(FCat, TAINT_CAT_CMD) and NoShell[I]
               and not FShellRx.IsMatch(CallArgText(STORE_PROJECT, Dst.FileId, Dst.DstLine, Dst.DstCol));
+            FBraceSink:= Braces[I];
+            FRemoteSink:= RemoteOnly[I];
             try
               { 2.5 TAINTGUARD26: a value a whitelist guard checked before the sink is no SQL text an attacker shapes }
               var SinkRows: TArray<TDataFlowRow>:= if FValuesCarry then Group else GroupPlain;
@@ -5239,6 +5291,8 @@ begin
             finally
               FValuesCarry:= False;
               FArgvSink:= False;
+              FBraceSink:= False;
+              FRemoteSink:= False;
             end;
             Inc(FStats.Hits, Length(Sum.Hits));
             { TAINTDEDUP: every argument row of one call merges into ONE site per rule }

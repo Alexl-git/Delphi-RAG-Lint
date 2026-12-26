@@ -1271,6 +1271,8 @@ begin
     RunFileInOneTx(F_TABLES);
     RunFileInOneTx(F_SEQUENCES);
     Load;
+    if PlanStatements(FPlan, RG_FILE_NONE) <> nil then
+      RunFileInOneTx(RG_FILE_NONE);
     for var VName in F_POST_LOAD do
       RunFileEach(VName);
     SetSequences;

@@ -150,6 +150,12 @@ type
     /// <remarks>2.4 PROFILECERT24: set by the verb after Make. Wants answers False for an id it drops, so a lane never
     /// computes a rule whose findings the filter would remove (cost only; the findings are the same).</remarks>
     Keep: TFunc<string, Boolean>;
+    /// <summary>The rule --fix-rule names, or '' (2.9).</summary>
+    /// <remarks>Set by the lint of one file after Make. A lane that leaves a line to another rule still reports it when the fix of its
+    /// own rule is asked for.</remarks>
+    FixAsked: string;
+    /// <summary>True when the run was narrowed by --rule, to one rule or to a list (2.9). NarrowRule holds only a single one.</summary>
+    Narrowed: Boolean;
     /// <summary>True when this run reports ARuleId (no --rule, or --rule ARuleId).</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
     /// <returns>False when --rule names another rule, when Keep is set and drops ARuleId, or when ARuleId already
@@ -244,6 +250,9 @@ type
     /// <remarks>Set by lint-all after Make; owned (kept alive) by lint-all for the whole run. Make leaves it nil.
     /// Read by sent-not-handled only.</remarks>
     CounterpartStore: ISymbolStore;
+    /// <summary>The run's filter without its --rule (2.9): would a full run report the rule? nil when the host sets none.</summary>
+    /// <remarks>For a rule that leaves out what another rule reports: it must leave that out in a narrowed run too.</remarks>
+    KeptInFullRun: TFunc<string, Boolean>;
     /// <summary>True when this run reports ARuleId.</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
     /// <returns>False when --rule names another rule, or when the run does not report ARuleId: --disable / config disabled it, or it is OFF by default and not enabled (FIX165 item 4; RuleKept, else Cfg alone).</returns>
@@ -347,6 +356,11 @@ procedure V151EndRun;
 /// while it is positive and drops its memo whenever it changes (and when the store does).</returns>
 function V151RunGeneration: Integer;
 
+/// <summary>Counts the rules of a lane that was not called because the run drops all of them (2.9 LINTSPEED29).</summary>
+/// <param name="ACount">How many rules the lane would have asked for.</param>
+/// <remarks>Read back by V151KeepDropped.</remarks>
+procedure V151NoteDropped(ACount: Integer);
+
 /// <summary>2.4 PROFILECERT24: how many rule requests TV151FileCtx.Wants refused because the run's report filter
 /// (a --profile, --disable, the config, default-off) drops the id -- work the lanes did not do.</summary>
 /// <returns>The count since process start; 0 when no context carried a filter or every id was kept.</returns>
@@ -420,6 +434,11 @@ begin
     Exit(False);
   end;
   Result:= Result and RuleBudgetEnter(ARuleId);
+end;
+
+procedure V151NoteDropped(ACount: Integer);
+begin
+  Inc(GKeepDropped, ACount);
 end;
 
 function V151KeepDropped: Integer;

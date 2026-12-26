@@ -23,11 +23,13 @@ type
     Answer: TArray<string>;
     /// <summary>What the run noted on stderr about overloads.</summary>
     Notes: TArray<string>;
+    /// <summary>The answer as data, one JSON object; '' for a question that has none (all but knowledge-map).</summary>
+    Report: string;
   end;
 
 /// <summary>The one line of JSON for a run.</summary>
 /// <param name="pDoc">The run.</param>
-/// <returns>An object with schema, question, target, to, found, exit_code, message, notes and answer.</returns>
+/// <returns>An object with schema, question, target, to, found, exit_code, message, notes and answer, and with report when there is one.</returns>
 function AskDocumentText(const pDoc: TAskDocument): string;
 
 implementation
@@ -57,6 +59,8 @@ begin
     Doc.AddPair('message', pDoc.Message);
     Doc.AddPair('notes', StringArray(pDoc.Notes));
     Doc.AddPair('answer', StringArray(pDoc.Answer));
+    if pDoc.Report <> '' then
+      Doc.AddPair('report', TJSONObject.ParseJSONValue(pDoc.Report));
     Result:= Doc.ToJSON;
   finally
     Doc.Free;

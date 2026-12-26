@@ -104,7 +104,7 @@ end;
 
 ## commented-out-code
 
-Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
+Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 
 Nobody knows whether the line is still needed, wrong or a reminder, so nobody dares to delete it. The version control keeps the old text.
 
@@ -343,26 +343,26 @@ end;
 
 Exit as the last statement of a routine does nothing -- remove it
 
-The routine ends there anyway. The reader looks for code after it that should be skipped.
+The routine ends there anyway. `Exit(Result)` as the last statement gives the function the value it has already. A plain `Exit` there is reported by `redundant-continue-exit`.
 
 Default: ON, hint.
 
 **Wrong**
 
 ```pascal
-procedure Report(ACount: Integer);
+function Twice(AValue: Integer): Integer;
 begin
-  Writeln(ACount);
-  Exit;
+  Result := AValue * 2;
+  Exit(Result);
 end;
 ```
 
 **Right**
 
 ```pascal
-procedure Report(ACount: Integer);
+function Twice(AValue: Integer): Integer;
 begin
-  Writeln(ACount);
+  Result := AValue * 2;
 end;
 ```
 
@@ -439,6 +439,69 @@ procedure TBase.Save;
 begin
   Writeln('saved');
 end;
+```
+
+## own-routine-without-caller
+
+A routine in the interface section has no caller in this project
+
+A sample of a rule of your own (a query on the index). Nothing calls `OldPrice` any more, but everybody who changes the prices still reads and repairs it. Put the folder of your units into the query.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit PriceService;
+
+interface
+
+function NetPrice(APrice: Integer): Integer;
+function OldPrice(APrice: Integer): Integer;
+function GrossPrice(APrice: Integer): Integer;
+
+implementation
+
+function NetPrice(APrice: Integer): Integer;
+begin
+  Result := APrice - APrice div 10;
+end;
+
+function OldPrice(APrice: Integer): Integer;
+begin
+  Result := APrice - APrice div 20;
+end;
+
+function GrossPrice(APrice: Integer): Integer;
+begin
+  Result := NetPrice(APrice) * 6 div 5;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit PriceService;
+
+interface
+
+function GrossPrice(APrice: Integer): Integer;
+
+implementation
+
+function NetPrice(APrice: Integer): Integer;
+begin
+  Result := APrice - APrice div 10;
+end;
+
+function GrossPrice(APrice: Integer): Integer;
+begin
+  Result := NetPrice(APrice) * 6 div 5;
+end;
+
+end.
 ```
 
 ## redundant-as-tobject

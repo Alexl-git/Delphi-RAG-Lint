@@ -1,0 +1,59 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV290TailsLayersTest.BadFile_IsAFailedRule
+	.lint-all, missing
+	.lint-all, no JSON
+	.lint-all, no layer
+	.lint-project, missing
+	.lint-project, no JSON
+	.lint-project, no layer
+@TDLV290TailsLayersTest.EnabledWithoutFile_IsNamed
+	.lint-all
+	.lint-project
+@TDLV290TailsLayersTest.GoodFile_Reports
+	.lint-all
+	.lint-project
+@TDLV290TailsLayersTest.NamedWithoutFile_IsAFailedRule
+	.lint-all
+	.lint-project
+@TDLV290TailsLayersTest.NotConfigured_IsSilent
+	.lint-all
+	.lint-project
+@TDLV290TailsLayersTest.SwitchedOff_IsSilent
+	.lint-all
+	.lint-project
+TDLV290TailsLintTest.IndexCopy_ChangesNothing
+TDLV290TailsLintTest.List_CompilesOnlyItsRules
+@TDLV290TailsLintTest.List_IsTheSumOfItsRules
+	.checker and query
+	.documentation
+	.late lanes
+	.off by default
+	.project rules
+	.query rules
+TDLV290TailsLintTest.List_MarkerRuleSeesEveryRule
+TDLV290TailsLintTest.List_ReportsItsMarkers
+@TDLV290TailsLintTest.Mcp_IsTheCommandLine
+	.file, index
+	.file, no index
+	.folder, index
+	.folder, no index
+TDLV290TailsLintTest.Mcp_NoSuchPath
+TDLV290TailsLintTest.Mcp_ReviewedIsSilent
+TDLV290TailsLintTest.Mcp_SettingsCount
+@TDLV290TailsLintTest.Output_TakesTheText
+	.check-ast
+	.file
+	.folder
+	.project
+	.settings file
+@TDLV290TailsSqlTest.Answers
+	.instr
+	.instr, none
+	.ltrim
+	.replace
+	.rtrim
+	.trim
+@TDLV290TailsSqlTest.LongCall_IsStopped
+	.instr
+	.trim

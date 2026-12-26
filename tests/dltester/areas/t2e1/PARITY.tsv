@@ -56,7 +56,7 @@ autotest__run_ex3_project_facts	E2b <*> parented to the program, qualified Ex3Ap
 autotest__run_ex3_project_facts	E2b <*> parented to the program, qualified Ex3App.<*>	TDLT2eEx3ProjectFactsTest.E2bGCountParented	exe	check-for-check
 autotest__run_ex3_project_facts	E4a headerless .dpr gets program symbol Ex3Headerless from the file name	TDLT2eEx3ProjectFactsTest.E4aHeaderlessProgram	exe	check-for-check
 autotest__run_ex3_project_facts	E4b GBare parented to the headerless program	TDLT2eEx3ProjectFactsTest.E4bGBareParented	exe	check-for-check
-autotest__run_ex3_project_facts	E3a project_settings DCC_Namespace = System;Xml;Data;Winapi;System.Win;Vcl (order, dedup, macro dropped)	TDLT2eEx3ProjectFactsTest.E3aNamespaceSetting	exe	check-for-check
+autotest__run_ex3_project_facts	E3a project_settings DCC_Namespace = Winapi;System.Win;Vcl;Data;System;Xml (order, dedup, macro dropped)	TDLT2eEx3ProjectFactsTest.E3aNamespaceSetting	exe	check-for-check
 autotest__run_ex3_project_facts	E3b control: a .dpr without a .dproj stores no setting (table present, 0 rows)	TDLT2eEx3ProjectFactsTest.E3bNoDprojNoSetting	exe	check-for-check
 autotest__run_ex3_project_facts	C1 control: both unit symbols are kind unit, parent NULL	TDLT2eEx3ProjectFactsTest.C1UnitSymbolsUnchanged	exe	check-for-check
 autotest__run_ex3_project_facts	E1a CLocal is a const symbol parented to LocalSum	TDLT2eEx3ProjectFactsTest.E1aLocalConst	exe	check-for-check

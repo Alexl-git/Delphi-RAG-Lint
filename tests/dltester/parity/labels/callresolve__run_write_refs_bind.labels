@@ -22,7 +22,7 @@ Check3aNoNonMemberRows	static+runtime	1
 Check3bMemberWritesOwnRow	static+runtime	1	
 Check4LogLinePinsCounters	static+runtime	1	
 Check5ReindexWasScoped	static+runtime	1	
-Check5UsedUnitNowAmbiguous	static+runtime	1	
+Check5UsedUnitNamedLastWins	static+runtime	1	
 W-FIELD-SETTER	static+runtime	1	
 W-OUTER-LOCAL	static+runtime	1	
 W-LOCAL	static+runtime	1	

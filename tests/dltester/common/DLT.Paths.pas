@@ -18,9 +18,9 @@ type
   public
     /// <summary>The repository root (the folder holding rules\ and src\cli\).</summary>
     /// <returns>Absolute path without a trailing delimiter.</returns>
-    /// <exception cref="EDLPathError">Raised when neither DLTESTER_REPO nor a parent of
-    /// the exe holds rules\ and src\cli\drag-lint.dpr.</exception>
-    /// <remarks>DLTESTER_REPO overrides the walk up from the exe folder.</remarks>
+    /// <exception cref="EDLPathError">Raised when DLTESTER_REPO names a folder without rules\ or src\cli\drag-lint.dpr (the
+    /// tree above the exe must never stand in for it), or when it is not set and no parent of the exe has both.</exception>
+    /// <remarks>DLTESTER_REPO overrides the walk up from the exe folder. The variable is checked when the program starts: exit code 3.</remarks>
     class function RepoRoot: string;
     /// <summary>A path below the repository root.</summary>
     /// <param name="pRelative">Relative path, backslash-separated (e.g. 'tests\autodoc\fixtures\cap').</param>
@@ -62,10 +62,13 @@ uses
 var
   GRepoRoot: string;
 
-function LooksLikeRepo(const pDir: string): Boolean;
+{ The first part of a tree that pDir does not have; '' = it is one. }
+function MissingPart(const pDir: string): string;
 begin
-  Result:= TDirectory.Exists(TPath.Combine(pDir, 'rules'))
-    and TFile.Exists(TPath.Combine(pDir, 'src\cli\drag-lint.dpr'));
+  Result:= TPath.Combine(pDir, 'rules');
+  if not TDirectory.Exists(Result) then Exit;
+  Result:= TPath.Combine(pDir, 'src\cli\drag-lint.dpr');
+  if TFile.Exists(Result) then Result:= '';
 end;
 
 class function TDLPaths.RepoRoot: string;
@@ -74,15 +77,19 @@ var
 begin
   if GRepoRoot <> '' then Exit(GRepoRoot);
   Dir:= GetEnvironmentVariable('DLTESTER_REPO');
-  if (Dir <> '') and LooksLikeRepo(Dir) then
+  if Dir <> '' then
   begin
-    GRepoRoot:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(Dir));
+    Dir:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(Dir));
+    var Missing: string:= MissingPart(Dir);
+    if Missing <> '' then
+      raise EDLPathError.CreateFmt('DLTESTER_REPO names %s, but %s is missing', [Dir, Missing]);
+    GRepoRoot:= Dir;
     Exit(GRepoRoot);
   end;
   Dir:= ExeDir;
   while Dir <> '' do
   begin
-    if LooksLikeRepo(Dir) then
+    if MissingPart(Dir) = '' then
     begin
       GRepoRoot:= Dir;
       Exit(GRepoRoot);
@@ -137,5 +144,25 @@ begin
   Result:= TPath.Combine(pRepo, 'third_party\dll-win64\drag-lint.exe');
   if not TFile.Exists(Result) then Result:= '';
 end;
+
+{ Units ask for the root in their initialization, where an exception ends the program without its message. }
+procedure CheckNamedRepo;
+const
+  EXIT_WRONG_TREE = 3;
+begin
+  if GetEnvironmentVariable('DLTESTER_REPO') = '' then Exit;
+  try
+    TDLPaths.RepoRoot;
+  except
+    on E: EDLPathError do
+    begin
+      Writeln(ErrOutput, ExtractFileName(ParamStr(0)), ': FATAL ', E.Message);
+      Halt(EXIT_WRONG_TREE);
+    end;
+  end;
+end;
+
+initialization
+  CheckNamedRepo;
 
 end.

@@ -3084,6 +3084,37 @@ var
     Result:= TEncoding.UTF8.GetString(Src, S, L);
   end;
 
+  { 2.9: the different names of the inline variables (`var X:= ..`, `var X: T`, `for var X ..`) below N, without the
+    routines and anonymous methods in it. Two blocks that both declare I count as one name. }
+  procedure CollectInlineNames(const N: TTSNode; ANames: TDictionary<string, Boolean>);
+  var
+    I, First: Integer;
+  begin
+    if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'lambda') then Exit;
+    if (N.NodeType = 'varDef') or (N.NodeType = 'varAssignDef') then
+    begin
+      First:= if N.ChildByField('type').IsNull then MaxInt else Integer(N.ChildByField('type').StartByte);
+      for I:= 0 to N.NamedChildCount - 1 do
+        if (N.NamedChild(I).NodeType = 'identifier') and (Integer(N.NamedChild(I).StartByte) < First) then
+          ANames.AddOrSetValue(LowerCase(NodeStr(N.NamedChild(I))), True);
+      Exit;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do CollectInlineNames(N.NamedChild(I), ANames);
+  end;
+
+  function CountInlineNames(const N: TTSNode): Integer;
+  var
+    Names: TDictionary<string, Boolean>;
+  begin
+    Names:= TDictionary<string, Boolean>.Create;
+    try
+      CollectInlineNames(N, Names);
+      Result:= Names.Count;
+    finally
+      Names.Free;
+    end;
+  end;
+
   { Counts the declared names in a declArgs/declVars container (handles 'A, B: T'
     multi-name items by counting identifiers that precede the item's 'type' field). }
   function CountNames(const ADecls: TTSNode; const AItemKind: string): Integer;
@@ -3268,6 +3299,7 @@ var
 
     Loc:= ADefProc.ChildByField('local');
     NL:= CountNames(Loc, 'declVar');
+    if AMaxLocals > 0 then Inc(NL, CountInlineNames(ADefProc.ChildByField('body')));
     if (AMaxLocals > 0) and (NL > AMaxLocals) then
       Emit('too-many-locals', Format('Routine %s declares %d local variables (max %d) -- consider extracting sub-routines', [Name, NL, AMaxLocals]), NL);
 
@@ -4961,6 +4993,9 @@ begin
   Origin:= nil;
   Unseen:= TDictionary<string, TTypeCategory>.Create;
   FillChar(Reported, SizeOf(Reported), 0);
+  if Assigned(AKeep) then { 2.9 LINTSPEED29: a rule the run does not report counts as full, so its branch pays for nothing more }
+    for var R: TTaRule:= Low(TTaRule) to High(TTaRule) do
+      if not AKeep(TA_RULE_IDS[R]) then Reported[R]:= TA_MAX_PER_RULE;
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
   Guards  := TDictionary<string,Integer>.Create;
@@ -7147,9 +7182,9 @@ var
           end;
         { A unit-level FUNCTION named by the entity (`with GetObj do`): its declared
           return type, when exactly ONE function of that name is indexed and no
-          local shadows it. The resolver leaves such a with-target untyped and
-          binds a same-named bare read to the enum value -- the residual this rule
-          still reports after the 1.47 same-named-type tie-break (B5). Two
+          local shadows it. Since 2.9 the resolver types such a target too; where
+          another target of the list is untyped it still binds a same-named bare
+          read to the enum value -- the residual this rule reports. Two
           candidates = silence. }
         if (AStore <> nil) and not LocalNames.ContainsKey(Nm) then
         begin

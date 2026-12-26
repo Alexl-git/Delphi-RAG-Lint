@@ -64,6 +64,9 @@ type
     [Test] procedure Page_StandsAlone;
     /// <summary>Without --findings the engine runs lint-all itself, and leaves out what exclude_paths leaves out.</summary>
     [Test] procedure Findings_FromLintAll;
+    /// <summary>That run is announced on stderr, with the way to reuse saved findings, and shows the progress of lint-all;
+    /// stdout stays one JSON document. With --findings nothing is announced.</summary>
+    [Test] procedure LintAllRun_SaysSoAndShowsProgress;
     /// <summary>Flags that do not fit together are refused with exit 2.</summary>
     [Test] procedure Usage_Refusals;
     /// <summary>The MCP tool gives the same document.</summary>
@@ -380,7 +383,7 @@ begin
   Assert.Contains(Answer, 'why: 2 warnings of 2 rules; 4 commits, 3 of them in the last 90 days of the history; 3 units use it');
   Assert.Contains(Answer, 'by number of findings alone: place 2');
   Assert.Contains(Answer, 'next: drag-lint lint ');
-  Assert.Contains(Answer, 'lines, not of a routine', 'the text says that commits are counted per file');
+  Assert.Contains(Answer, 'For a routine s = the commits its lines come from', 'the text says whose commits a routine has');
 end;
 
 procedure TDLV280RepairOrderTest.Routines_ByTheirOwnFindings;
@@ -472,6 +475,26 @@ begin
   Assert.AreEqual(0, R.ExitCode, R.Both);
   Assert.Contains(R.Both, '"UBad"');
   Assert.IsFalse(R.Both.Contains('UGen'), 'exclude_paths holds for the report too');
+end;
+
+procedure TDLV280RepairOrderTest.LintAllRun_SaysSoAndShowsProgress;
+begin
+  var R:= TDLProcess.Run(TS2.Exe, ['metrics', '--repair-order', '--db', FDbs[NO_VCS_DB], '--json'], FFx.Work, TOOL_MS);
+  Assert.AreEqual(0, R.ExitCode, R.Both);
+  Assert.StartsWith('metrics --repair-order: no --findings file, so a complete lint-all runs first', R.StdErr.TrimLeft);
+  Assert.Contains(R.StdErr, '--json > findings.json, then add --findings findings.json');
+  Assert.IsMatch('lint-all: \[1/\d+\] \d+% \w+\.pas', R.StdErr, 'the first file');
+  Assert.IsMatch('lint-all: \d+% ', R.StdErr, 'the checks behind the file scan');
+  var Doc:= TJSONObject.ParseJSONValue(R.StdOut);
+  try
+    Assert.IsTrue(Doc is TJSONObject, 'stdout is one JSON document');
+    Assert.IsFalse(R.StdOut.Contains('lint-all: ['), 'no progress line in the document');
+  finally
+    Doc.Free;
+  end;
+  R:= TDLProcess.Run(TS2.Exe, ['metrics', '--repair-order', '--db', FDbs[NO_VCS_DB], '--json', '--findings', FFx.P(FINDINGS)], FFx.Work, TOOL_MS);
+  Assert.AreEqual(0, R.ExitCode, R.Both);
+  Assert.AreEqual('', R.StdErr.Trim, 'nothing is announced');
 end;
 
 procedure TDLV280RepairOrderTest.Usage_Refusals;

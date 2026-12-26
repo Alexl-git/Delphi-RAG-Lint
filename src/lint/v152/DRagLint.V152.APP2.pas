@@ -155,7 +155,8 @@ begin
     findings computed for that are dropped by the dispatcher's --rule narrowing when this pass is reach-only. }
   Whole:= ACtx;
   Whole.NarrowRule:= '';
-  if Reach and not Host then Host:= Whole.Wants(APP2_RULE_UI_CALL);
+  if Reach and not Host then
+    Host:= if Assigned(ACtx.KeptInFullRun) then ACtx.KeptInFullRun(APP2_RULE_UI_CALL) else Whole.Wants(APP2_RULE_UI_CALL);
   if Host or Reach then
     Result:= TApp2CrossUnit.Run(ACtx.FilePaths, ACtx.ProjectPath, ACtx.ProgramHasConsole, ACtx.Store, Host, Reach);
 end;

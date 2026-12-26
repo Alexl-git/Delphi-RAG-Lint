@@ -16,9 +16,9 @@
 //   fields converted here live INSIDE the datasets the BDE book converts, and a FireDAC
 //   field under a BDE dataset does not load.
 //
-// The #migrate lines in section 2 are inert in the engine (a file-scope #migrate, before
-//   the first #convert, is not a member migration and is left alone -- plan section 2);
-//   they are kept so every corpus rename stays searchable.
+// The #migrate lines in section 2 stand before the first #convert, so they rename the TYPE and
+//   its enum members in the code of the unit (dcrSQLWait -> gcrSQLWait) and add the unit named
+//   on the line; an enum value with no line of its own is matched by name (docs\wiki\convert-apply-migrate.md).
 //
 // Plain 7-bit ASCII, CRLF.
 

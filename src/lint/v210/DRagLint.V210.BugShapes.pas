@@ -137,9 +137,9 @@ begin
   Add(RULE_NIL_THEN_USED, CheckNilUse, 'Reference used where it is nil on every path: after X:= nil, in the then branch of X = nil', False);
   Add(RULE_PROPERTY_FIELD_MISMATCH, CheckPropertyFields, 'Property reads one field and writes another one that belongs to a different property', False);
   Add(RULE_BARE_FREE_IN_FINALLY, CheckBareFree, 'Free without a receiver in a finally section frees Self, the local object of the method is left', False);
-  Add(RULE_MEMBER_HIDES, CheckMemberHides, 'Field, method or property hides a member of the same name of an ancestor or of the class a helper extends', False);
+  Add(RULE_MEMBER_HIDES, CheckMemberHides, 'Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends', False);
   Add(RULE_START_VALUE_LOST, CheckStartValue, 'V:= 1; Map.TryGetValue(Key, V); -- a missing key writes Default(T), the start value is lost', False);
-  Add(RULE_RTL_RESULT_DISCARDED, CheckDroppedRtl, 'Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);', False);
+  Add(RULE_RTL_RESULT_DISCARDED, CheckDroppedRtl, 'Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);', False);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

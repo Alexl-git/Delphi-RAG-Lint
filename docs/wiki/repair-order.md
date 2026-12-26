@@ -80,8 +80,11 @@ formatter run, a first import) is left out and counted, and a renamed file start
 commits.
 
 * Without a repository the report says `history: none` and orders by the rest; C is then "not known", which is not the same as 0.
-* The history is one of files and lines, not of routines: a routine has the C of its file. Among the routines of one unit C therefore
-  says nothing; findings, callers and complexity decide.
+* A unit has the commits of its file. A routine has the commits its lines come from ([routine-history](routine-history)): a commit whose
+  lines were all changed again is not counted, so the number is the least that can have happened.
+* A run reads at most 200 files line by line, those with the heaviest findings first, and keeps the answer beside the index; the next run
+  goes on. A routine in a file that was not read has the C of the file, and its line says so: "not read line by line, its file has 3
+  commits". In the JSON `change_from` is `routine` or `file`.
 * The answer holds commit ids and days. It holds no author, no commit message and no count per person.
 
 ## Tests

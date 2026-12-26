@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 790. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -17,7 +17,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`assign-override-unsafe-cast`](assign-override-unsafe-cast.md) - Assign(Source: TPersistent) override that hard-casts Source without an is test, or never reaches inherited Assign for a Source of another class. Source as T is a checked cast and is not reported
 * [`assignment-narrows`](assignment-narrows.md) - Wider integer assigned to a narrower integer variable
 * [`bad-bit-mask`](bad-bit-mask.md) - Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong
-* [`bare-except`](bare-except.md) - Bare except (no 'on E: ... do') catches every exception, even EOutOfMemory -- catch a specific exception class.
+* [`bare-except`](bare-except.md) - Bare except (no 'on E: ... do'), or an else behind the handlers, catches every exception, even EOutOfMemory -- catch a specific exception class.
 * [`bare-free-in-finally`](bare-free-in-finally.md) - Free without a receiver in a finally section frees Self, the local object of the method is left
 * [`bare-reraise-outside-handler`](bare-reraise-outside-handler.md) - Bare raise outside every except handler: no exception to re-raise, fails at run time
 * [`begin-end-pair-not-in-finally`](begin-end-pair-not-in-finally.md) - BeginUpdate/EndUpdate style pair whose closing call is missing or not in a finally -- an exception leaves the resource held
@@ -51,6 +51,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`criticalsection-not-released`](criticalsection-not-released.md) - Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally
 * [`dangling-else`](dangling-else.md) - An else indented like an outer if belongs to the inner one
 * [`dataset-edit-without-post`](dataset-edit-without-post.md) - Dataset Edit/Append/Insert whose record is changed but never posted or cancelled
+* [`dataset-loop-without-disablecontrols`](dataset-loop-without-disablecontrols.md) - A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
 * [`debug-display-placeholder`](debug-display-placeholder.md) - DebuggerDisplay attribute placeholder names no member of the decorated type
 * [`delimited-text-without-strict`](delimited-text-without-strict.md) - DelimitedText is parsed after Delimiter was set, but StrictDelimiter is never set in this routine: without it the list also splits at every blank and honours the quote character. Set StrictDelimiter := True next to the Delimiter assignment.
 * [`destroy-called-directly`](destroy-called-directly.md) - Destroy called instead of Free
@@ -106,6 +107,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`exception-as-loop-control`](exception-as-loop-control.md) - Inside a loop an exception is raised and caught again only to skip a value
 * [`exception-constructed-but-not-raised`](exception-constructed-but-not-raised.md) - Exception E...Create(...) constructed as a statement but never raised
 * [`exception-empty-message`](exception-empty-message.md) - Exception raised with an empty message
+* [`exception-escapes-native-callback`](exception-escapes-native-callback.md) - An exception leaves a stdcall or cdecl routine that Windows or another library calls; lint-all only
 * [`exception-escapes-thread`](exception-escapes-thread.md) - Thread body has no top-level try..except -- an unhandled exception silently ends the thread
 * [`exception-freed`](exception-freed.md) - Exception object freed by hand in its handler
 * [`exhaustive-enum-case`](exhaustive-enum-case.md) - case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)
@@ -157,11 +159,13 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`integer-division-to-float`](integer-division-to-float.md) - Integer `div` assigned to a floating-point variable -- the fraction is lost before the assignment; use `/` if a real quotient was meant.
 * [`interface-object-mixing-across-routines`](interface-object-mixing-across-routines.md) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](invalid-regex-literal.md) - Regular-expression literal does not compile -- the call will raise at run time
+* [`io-in-frequent-ui-event`](io-in-frequent-ui-event.md) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
 * [`label-accelerator-without-focuscontrol`](label-accelerator-without-focuscontrol.md) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 * [`large-magic-number`](large-magic-number.md) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](length-zero-compare.md) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](local-time-as-instant.md) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
 * [`lock-empty-region`](lock-empty-region.md) - A lock is taken and given back at once, with nothing in between. A destructor and a pair with a comment between the calls are not reported. Needs --db
+* [`lock-held-over-io`](lock-held-over-io.md) - A file, a database or the network is used while a lock is held that another routine takes for work in memory: that routine waits for it; lint-all only
 * [`lock-on-shared-object`](lock-on-shared-object.md) - Monitor taken on Self of a class other units can see: any caller holding the instance can take the same lock
 * [`lock-on-unsuitable-object`](lock-on-unsuitable-object.md) - A lock is taken on a string, a class reference, the global Application or Screen, or on an object that only this call of the routine can see. Needs --db
 * [`lock-order-inversion`](lock-order-inversion.md) - Two locks are taken in opposite order in two places (directly or through a call) -- two threads can deadlock
@@ -179,7 +183,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`manual-rounding`](manual-rounding.md) - Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.
 * [`math-argument-out-of-domain`](math-argument-out-of-domain.md) - Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it
 * [`math-single-overload`](math-single-overload.md) - Power on all-Single variable arguments binds the Single overload; the result feeds a Double / Extended variable
-* [`member-hides-ancestor-member`](member-hides-ancestor-member.md) - Field, method or property hides a member of the same name of an ancestor or of the class a helper extends
+* [`member-hides-ancestor-member`](member-hides-ancestor-member.md) - Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends
 * [`memory-op-count-exceeds-buffer`](memory-op-count-exceeds-buffer.md) - Move / CopyMemory / MoveMemory / FillChar with a byte count (a literal or SizeOf of a larger variable) larger than the destination buffer. Only variables of known size are judged: scalars and arrays with literal bounds
 * [`message-handler-without-inherited`](message-handler-without-inherited.md) - Message handler without inherited or default handler
 * [`min-max-constant-result`](min-max-constant-result.md) - Nested Min / Max with swapped bounds: the result is always the outer bound
@@ -187,6 +191,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`missing-inherited-call`](missing-inherited-call.md) - Component hook override without inherited
 * [`missing-inherited-ctor`](missing-inherited-ctor.md) - Constructor without an inherited call
 * [`missing-inherited-dtor`](missing-inherited-dtor.md) - Destructor without an inherited call
+* [`mixed-and-or-without-brackets`](mixed-and-or-without-brackets.md) - and and or in one condition without brackets around the and: A or B and C means A or (B and C)
 * [`money-as-float`](money-as-float.md) - Money amount held as floating point
 * [`multiple-loop-jumps`](multiple-loop-jumps.md) - A loop with more than one Break or Continue (Sonar S135)
 * [`mutable-dictionary-key`](mutable-dictionary-key.md) - Dictionary key whose GetHashCode reads a field that can change after the key was added
@@ -211,6 +216,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`operand-applied-twice`](operand-applied-twice.md) - The updated variable is added to itself again: Total:= Total + X + Total
 * [`overflow-before-widening`](overflow-before-widening.md) - Integer product computed in 32 bits and widened afterwards -- it can overflow before the assignment; cast an operand first (Int64(A) \* B) (CWE-190).
 * [`overflow-test-after-arithmetic`](overflow-test-after-arithmetic.md) - An overflow test on the result of the arithmetic (`A + B \< A`): it never fires when the sum is wider than the operands, and with overflow checks on the sum raises first
+* [`override-reads-field-set-later`](override-reads-field-set-later.md) - A base constructor calls an override that reads a field its own constructor sets later, behind inherited; lint-all only
 * [`owning-record-copied`](owning-record-copied.md) - Record that frees a resource is copied with := -- both copies free the same resource
 * [`parallel-for-shared-write`](parallel-for-shared-write.md) - Parallel loop or task-in-loop body writes a variable declared outside it without a lock -- the iterations race
 * [`parser-error`](parser-error.md) - Syntax error: parser failed to recognize this construct
@@ -240,10 +246,11 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`replace-without-effect`](replace-without-effect.md) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](reraise-loses-stack.md) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](reserved-word-identifier.md) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
-* [`rtl-result-discarded`](rtl-result-discarded.md) - Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..);
+* [`rtl-result-discarded`](rtl-result-discarded.md) - Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
+* [`same-call-twice-in-a-row`](same-call-twice-in-a-row.md) - The same call with the same arguments stands twice in a row
 * [`same-variable-two-var-params`](same-variable-two-var-params.md) - One variable passed to two parameters that can change it
 * [`screen-cursor-not-restored`](screen-cursor-not-restored.md) - Screen.Cursor set to a busy cursor and not restored in a finally: an exception or Exit leaves the hourglass on
 * [`self-as-interface-in-constructor`](self-as-interface-in-constructor.md) - Self handed out as an interface while construction can still free the object
@@ -288,7 +295,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`thread-start-in-constructor`](thread-start-in-constructor.md) - Start or Resume called inside a constructor of a TThread descendant -- Execute runs before a descendant's constructor finishes; inherited Create(False) alone is safe (AfterConstruction starts it); needs an index
 * [`thread-unsafe-increment`](thread-unsafe-increment.md) - Thread code increments a global or class var without a lock -- concurrent Inc/Dec lose updates; use TInterlocked
 * [`thread-use-after-free-on-terminate`](thread-use-after-free-on-terminate.md) - Thread used after Start although it frees itself on termination
-* [`thread-writes-global-unlocked`](thread-writes-global-unlocked.md) - A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches over bare-name or Self. calls, with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
+* [`thread-writes-global-unlocked`](thread-writes-global-unlocked.md) - A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches (plain, Self and inherited calls, objects of the unit, overrides, nested routines), with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
 * [`threadvar-managed`](threadvar-managed.md) - threadvar of a managed type is never finalized
 * [`transaction-without-rollback`](transaction-without-rollback.md) - Transaction is started and committed but never rolled back
 * [`try-except-swallowed`](try-except-swallowed.md) - try..except swallows the exception (no raise/log)
@@ -357,11 +364,13 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`local-only-out-arg`](local-only-out-arg.md) - Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver's static type (ref\_types) on a method
 * [`loop-var-after-loop`](loop-var-after-loop.md) - Loop variable used after the loop
 * [`managed-result-read-first`](managed-result-read-first.md) - Result of a string, dynamic array, interface or Variant function read before it is set
+* [`maybe-object-leak`](maybe-object-leak.md) - Created object may leak: some path does not free it or hand it over
+* [`maybe-used-before-assignment`](maybe-used-before-assignment.md) - Variable may be used before assignment: some path to the use assigns it and another does not
 * [`not-assigned-interface`](not-assigned-interface.md) - Interface variable dereferenced before assignment (nil interface call)
-* [`object-leak`](object-leak.md) - Created object may leak (not freed on every path)
+* [`object-leak`](object-leak.md) - Created object is lost: no path frees it, stores it or hands it over
 * [`out-param-not-set`](out-param-not-set.md) - out parameter not assigned on every path
 * [`overwrite-before-read`](overwrite-before-read.md) - Value overwritten before it is read
-* [`used-before-assignment`](used-before-assignment.md) - Variable used before assignment; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
+* [`used-before-assignment`](used-before-assignment.md) - Variable used before assignment: no path to the use assigns it; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
 * [`write-only-local`](write-only-local.md) - Local assigned but never read
 
 ## dead code
@@ -369,7 +378,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`boolean-comparison-true`](boolean-comparison-true.md) - Redundant comparison with boolean literal (use the expression directly)
 * [`boolean-result-returned-directly`](boolean-result-returned-directly.md) - Redundant if/else assigning True/False to Result. Write 'Result := \<cond>' (or 'Result := not \<cond>') directly.
 * [`case-same-branches`](case-same-branches.md) - Case branches have identical bodies -- merge the labels or the branches are a copy-paste error
-* [`commented-out-code`](commented-out-code.md) - Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
+* [`commented-out-code`](commented-out-code.md) - Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 * [`dfm-component-unused`](dfm-component-unused.md) - Non-visual form-file component that no form-file property links, that binds no event, that no code names and that no string looks up (FindComponent); lint-all only
 * [`function-result-ignored`](function-result-ignored.md) - Result of a same-unit function call is discarded
 * [`hanging-handler`](hanging-handler.md) - Event-handler-shaped method bound in no form file and assigned or called nowhere in code
@@ -378,6 +387,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`needless-exit`](needless-exit.md) - Exit as the last statement of a routine does nothing -- remove it
 * [`nonminimal-bool`](nonminimal-bool.md) - Negated comparison can be written without not: use \<> for not (A = B), = for not (A \<> B), A not in S for not (A in S).
 * [`override-only-inherited`](override-only-inherited.md) - Override that only calls inherited
+* [`own-routine-without-caller`](own-routine-without-caller.md) - A routine in the interface section has no caller in this project
 * [`redundant-as-tobject`](redundant-as-tobject.md) - Redundant 'as TObject' cast - every Delphi object is already a TObject
 * [`redundant-cast`](redundant-cast.md) - Cast of a value to the type it already has (no-op); with a 1.44 index (ref\_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map
 * [`redundant-continue-exit`](redundant-continue-exit.md) - Continue or Exit as the last statement of a loop or routine does nothing -- remove it
@@ -411,9 +421,11 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 
 ## documentation
 
+* [`comment-names-missing-member`](comment-names-missing-member.md) - A comment names Class.Member and the class has no such member (renamed, moved or removed)
 * [`doc-cref-unresolved`](doc-cref-unresolved.md) - A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
 * [`doc-drift`](doc-drift.md) - DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)
 * [`doc-engine-refresh`](doc-engine-refresh.md) - Engine-written doc text (managed facts block or marked \<summary>) is behind the index -- run lint --fix or document --apply to refresh it
+* [`doc-example-does-not-compile`](doc-example-does-not-compile.md) - An example in a doc comment that is marked checked="true" does not compile against the project
 * [`doc-malformed-summary`](doc-malformed-summary.md) - Doc summary opens like a declaration (procedure Foo(...)) instead of a description
 * [`doc-orphan-block`](doc-orphan-block.md) - Managed facts block is attached to no declaration -- a previous --apply stacked it above an existing block
 * [`doc-param-no-description`](doc-param-no-description.md) - A \<param> tag is present but has no description -- the parameter's meaning is still undocumented
@@ -508,11 +520,13 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`halt-in-library`](halt-in-library.md) - Halt/ExitProcess in a unit ends the whole process from code no caller can see -- raise an exception or return an error and let the main program decide.
 * [`hardcoded-string`](hardcoded-string.md) - String literal with text for people in a statement: use a resourcestring
 * [`inherited-bare`](inherited-bare.md) - Bare 'inherited' call - verify it invokes the intended ancestor method
+* [`inline-body-after-call`](inline-body-after-call.md) - Body of an inline routine stands below a call of it in the same unit: that call is not expanded, and the compiler does not say so
 * [`outputdebugstring`](outputdebugstring.md) - OutputDebugString -- debug output left in code; remove it or guard with {$IFDEF DEBUG}.
 * [`report-memory-leaks-in-release`](report-memory-leaks-in-release.md) - ReportMemoryLeaksOnShutdown := True outside a positive DEBUG conditional ({$IFDEF DEBUG}, {$IFNDEF RELEASE}, {$IF DEFINED(DEBUG)}): the release build then shows the leak report to the customer. Guard it or assign DebugHook \<> 0
 * [`shared-marker-legacy-shape`](shared-marker-legacy-shape.md) - Legacy two-slash dl:shared marker: the reader only honours the tag as the FIRST token of its own comment, so this unit reads as UNSHARED and adding a project silently drops the listed ones -- move the tag to the front: // dl:shared A, B // note
 * [`todo-comment`](todo-comment.md) - Comment starts with an open-work marker (TODO, FIXME)
 * [`undocumented-check-suppression`](undocumented-check-suppression.md) - Range/overflow checking is switched off with no explaining comment just above -- say why it is safe.
+* [`warning-message-off-not-restored`](warning-message-off-not-restored.md) - One compiler message switched off ({$WARN X OFF}) between two routines or inside one and not switched back on: it stays off for the rest of the unit
 * [`writeln-in-source`](writeln-in-source.md) - Direct WriteLn call -- consider a logger.
 
 ## platform
@@ -584,6 +598,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`ifdef-undefined-symbol`](ifdef-undefined-symbol.md) - IFDEF/IFNDEF/defined() tests a symbol no build of the project defines -- dead branch, usually a typo
 * [`init-order-hazard`](init-order-hazard.md) - An initialization section reaches a global that a unit initializing later in the computed order sets in its own initialization -- works by accident in one uses order, reads an unset variable in another
 * [`interface-holder-of-non-refcounted`](interface-holder-of-non-refcounted.md) - An interface variable is assigned a TComponent-like object: \_AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref\_types)
+* [`interface-name-used-only-here`](interface-name-used-only-here.md) - Routine or constant of the interface section that only the implementation of its own unit uses. Needs every program that compiles the unit in the index; silent for packages and libraries
 * [`interface-reference-cycle`](interface-reference-cycle.md) - Interface reference cycle (ARC leak)
 * [`is-always-true`](is-always-true.md) - x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref\_types)
 * [`is-never-true`](is-never-true.md) - x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref\_types), and a 1.46 parse for sealed
@@ -648,6 +663,8 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`extract-constant`](extract-constant.md) - Extract the literal at --fix-line / --col into a named constant (on demand: reports only when its fix is asked for)
 * [`feature-envy`](feature-envy.md) - Method accesses another class more than its own -- Move Method closer to the data it uses
 * [`free-then-nil-to-freeandnil`](free-then-nil-to-freeandnil.md) - X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.
+* [`local-string-set-empty-at-start`](local-string-set-empty-at-start.md) - A local string gets '' as the first action of its routine: it is empty already
+* [`local-used-only-in-nested-routine`](local-used-only-in-nested-routine.md) - Local variable of a routine that only one of its nested routines uses: declare it there
 * [`loop-control-flag`](loop-control-flag.md) - Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)
 * [`magic-literal`](magic-literal.md) - Unexplained numeric literal -- extract a named constant
 * [`manual-inrange`](manual-inrange.md) - Two-sided inclusive bounds check on one value -- System.Math.InRange(X, A, B) states the intent and evaluates X once.
@@ -677,6 +694,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`use-last-element`](use-last-element.md) - L\[L.Count - 1] reads the last element; write L.Last.
 * [`used-as-enum`](used-as-enum.md) - A variable, parameter, field, property or dataset field that the unit only compares with, tests with `in`, case's over or assigns a closed set of 2-10 code literals (short strings / characters, or byte-sized integers; an integer needs a case or three values): make it an enum (a column: D\_BYTETAG). Any other compare, an ordering compare or a range taints it. Project view: repo enum-candidates. OFF by default
 * [`value-param-assigned`](value-param-assigned.md) - By-value parameter used as a local variable
+* [`var-param-could-be-out`](var-param-could-be-out.md) - var parameter that the routine always writes before it reads it: out says so to the caller
 * [`var-param-never-written`](var-param-never-written.md) - var parameter that is never written
 * [`variant-in-loop`](variant-in-loop.md) - Arithmetic on a Variant inside a loop (late-bound calls)
 
@@ -686,7 +704,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`class-passed-as-interface`](class-passed-as-interface.md) - Object of a reference-counted class passed to an interface parameter
 * [`com-string-ownership`](com-string-ownership.md) - SysFreeString on a Delphi string, or SysAllocString copied into one
 * [`container-items-leak`](container-items-leak.md) - Objects added to a container that does not own them are never freed
-* [`create-inside-try`](create-inside-try.md) - Object constructed as the first statement inside its try..finally -- construct before the try
+* [`create-inside-try`](create-inside-try.md) - Object constructed inside the try..finally that frees it, with no value before -- construct before the try
 * [`destructor-not-nil-safe`](destructor-not-nil-safe.md) - Destructor dereferences a field that a raising constructor may have left nil
 * [`destructor-without-override`](destructor-without-override.md) - Destructor not declared 'override' -- hides the inherited destructor (leak)
 * [`field-created-not-freed`](field-created-not-freed.md) - Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed
@@ -785,6 +803,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`taint-open-redirect`](taint-open-redirect.md) - Tainted data reaches a redirect target -- a catalogued source (request field) flows across routines into TWebResponse.SendRedirect / .Location or TIdHTTPResponseInfo.Redirect / .Location (CWE-601 open redirect); every tainted target reports (a relative path cannot be told from an absolute URL). OFF by default
 * [`taint-path-traversal`](taint-path-traversal.md) - Tainted data reaches a file-system path sink -- a catalogued source flows across routines into a file / directory API (CWE-22)
 * [`taint-regex-injection`](taint-regex-injection.md) - Tainted data reaches a regular-expression PATTERN -- a catalogued source flows across routines into TRegEx.Create, the static TRegEx.IsMatch / Match / Matches / Replace / Split pattern argument or TPerlRegEx.RegEx (CWE-1333); the input argument is not a sink; TRegEx.Escape / TPerlRegEx.EscapeRegExChars stop the path. OFF by default
+* [`taint-resource-injection`](taint-resource-injection.md) - Text names the database a program opens -- a catalogued source (request field, edit box, command line, file, database column) flows across routines into ConnectionString of a FireDAC or ADO connection or Params.Database of a FireDAC connection or definition (CWE-99 resource injection); a fixed name never fires. The FireDAC raw macro writes (AsRaw, Value) stay with taint-sql-injection. OFF by default
 * [`taint-sql-injection`](taint-sql-injection.md) - Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)
 * [`taint-ssrf`](taint-ssrf.md) - Tainted data reaches the URL of an outgoing HTTP request -- a catalogued source (request field, command line, file, database column) flows across routines into the URL argument of TIdHTTP.Get / Post / Put / Head / Options / Patch, THTTPClient.Get / Post / Put / Head / Options / Patch / Trace / GetRange / GetRequest or TNetHTTPClient.\* (CWE-918 server-side request forgery); only the URL argument is a sink, a fixed URL never fires, and there is no catalogued sanitizer (an allow-list check needs a dl:ok review); the Delete verbs are not catalogued (they collide with System.Delete). OFF by default
 * [`taint-weak-crypto`](taint-weak-crypto.md) - Text from another machine picks a cipher or decides a certificate check -- a request field or a response body flows across routines into the Indy SSLOptions.CipherList, OpenSSL EVP\_get\_cipherbyname / EVP\_get\_digestbyname or the CNG BCryptOpenAlgorithmProvider algorithm id (CWE-327), or into Indy SSLOptions.VerifyMode / .VerifyDepth, the Accepted result of a TCertificate validation handler, the Result of a TIdX509 verify handler or the WinHTTP / WinInet SECURITY\_FLAGS option (CWE-295). A fixed name never fires; a conversion such as StrToIntDef or StrToBool does not clean the value. tls-verification-disabled reports the fixed off-switches. OFF by default
@@ -817,17 +836,23 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`explicit-default-property-reference`](explicit-default-property-reference.md) - X.Items\[I] names a default array property explicitly -- X\[I] is the same access
 * [`explicit-tobject-inheritance`](explicit-tobject-inheritance.md) - class(TObject): every class already descends from TObject; write class.
 * [`foreign-form-control-access`](foreign-form-control-access.md) - Code reaches a control of another unit's form through its global variable (Form2.Edit1) -- the units are coupled to the form layout
+* [`function-body-omits-result-type`](function-body-omits-result-type.md) - The head of a function body leaves the result type out: it stands in the declaration only
 * [`goto-statement`](goto-statement.md) - goto statement is generally considered harmful
 * [`grouped-declaration`](grouped-declaration.md) - Several names are declared in one declaration (A, B: T); declare each name on its own line.
 * [`implicit-package-import`](implicit-package-import.md) - Package unit uses a project unit that is not in contains or a required package (W1033)
 * [`inline-declaration-explicit-type`](inline-declaration-explicit-type.md) - Inline declaration without a written type (var X := ..., for var I := ..., for var S in ..., const C = ...): the type is inferred from the initializer -- write it (var X: Integer := 5) where the code style asks for explicit types.
 * [`interface-without-guid`](interface-without-guid.md) - Interface declared without a GUID -- Supports / QueryInterface / 'as' cannot ask for it; add \['{...}'] (Ctrl+Shift+G in the IDE).
 * [`line-too-long`](line-too-long.md) - Line longer than 1020 characters -- dcc64 compiles it only at some file offsets (F2069)
+* [`local-hides-unit-level-name`](local-hides-unit-level-name.md) - Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit
 * [`local-shadows-field`](local-shadows-field.md) - Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes
 * [`method-order`](method-order.md) - Method bodies are not in the order of the class declaration
 * [`mixed-case-hex`](mixed-case-hex.md) - Hex literal mixes upper- and lower-case digits -- pick one case so the value reads consistently.
 * [`multiple-statements-per-line`](multiple-statements-per-line.md) - Two or more statements share one source line
 * [`nested-with`](nested-with.md) - Nested with statement (scope highly ambiguous)
+* [`own-class-member-count`](own-class-member-count.md) - A class has more than 60 members
+* [`own-form-uses-data-layer`](own-form-uses-data-layer.md) - A form unit uses a unit of the data layer
+* [`own-query-outside-datamodule`](own-query-outside-datamodule.md) - A query component lies on a form, not on a data module
+* [`own-sql-names-table`](own-sql-names-table.md) - SQL text in the code names a table of the list
 * [`public-field`](public-field.md) - Public field on a class breaks encapsulation -- a read-only property already fronts it; keep the field private behind that property.
 * [`sql-select-star`](sql-select-star.md) - SELECT \* returns whatever columns the table has today -- name the columns you need.
 * [`superfluous-semicolon`](superfluous-semicolon.md) - A ';' that forms an empty statement: after another ';', after a statement that already ends in ';', or right after begin / try / repeat / except / finally / else / initialization. The empty body of if / for / while / with is left to empty-conditional / empty-loop-body

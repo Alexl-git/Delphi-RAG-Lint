@@ -121,7 +121,7 @@ const
     '}' + LF +
     '' + LF +
     '/* ---- measures: what the map can be coloured by. of gives the number for the colour, the text, and a shorter text for a box when the first is too long.' + LF +
-    '   m of a unit = lines, routines, complex routines, findings, covered lines, counted lines, changes ---- */' + LF +
+    '   m of a unit = lines, routines, complex routines, findings, covered lines, counted lines, changes, authors ---- */' + LF +
     'const total=(us,k)=>us.reduce((n,u)=>n+U[u].m[k],0),short=v=>v>=10||v===Math.round(v)?big(Math.round(v)):v.toFixed(1);' + LF +
     'const upTo=(s,end)=>s.map((n,i)=>(i?"to ":"up to ")+big(n)+end).concat("more");' + LF +
     'const MEASURES={' + LF +
@@ -134,7 +134,9 @@ const
     '  coverage:{name:"Test coverage",of:us=>{const n=total(us,5),c=total(us,4);return n?[100-100*c/n,Math.floor(100*c/n)+"% of "+num(n,"line")+" tested"]:[null,"not in the report"];},area:[20,40,60,80],label:()=>["80% or more","60 to 80%","40 to 60%","20 to 40%","less"],head:"Lines that the tests ran",' + LF +
     '    why:"From the coverage report that was imported. A strong colour means that the tests run little of the code. A dashed box is not in the report.",top:"Units with most untested lines",rank:u=>U[u].m[5]-U[u].m[4],say:u=>num(U[u].m[5]-U[u].m[4],"line")},' + LF +
     '  changes:{name:"Changes",of:us=>{const n=total(us,6);return [n/us.length,us.length>1?short(n/us.length)+" changes a unit":num(n,"change")];},area:[1,3,8,20],label:s=>upTo(s,""),head:"Changes a unit",' + LF +
-    '    why:"How often a commit changed a file since "+M.has.changes+", as the average of the units. Code that changes often is worth good tests. Merges and commits with more than 40 files are not counted.",top:"Units changed most often",rank:u=>U[u].m[6],say:u=>num(U[u].m[6],"change")}' + LF +
+    '    why:"How often a commit changed a file since "+M.has.changes+", as the average of the units. Code that changes often is worth good tests. Merges and commits with more than 40 files are not counted.",top:"Units changed most often",rank:u=>U[u].m[6],say:u=>num(U[u].m[6],"change")},' + LF +
+    '  owners:{name:"Authors",of:us=>{const k=us.filter(u=>U[u].m[7]>0),n=total(k,7)/k.length;return k.length?[-n,us.length>1?short(n)+(n===1?" author a unit":" authors a unit"):num(n,"author")]:[null,"no commits"];},area:[-4,-3,-2,-1.5],label:()=>["4 or more","3 to 4","2 to 3","1.5 to 2","fewer"],head:"Authors a unit",' + LF +
+    '    why:"How many people changed a file, as the average of the units. A strong colour means that few people know the code from changing it: units at risk, not a measure of people. Who read or reviewed the code is not in the history.",top:"Most used units with one author",rank:u=>U[u].m[7]===1?U[u].users+1:0,say:u=>"used by "+big(U[u].users)}' + LF +
     '};' + LF +
     'const colour=$("colour"),legend=$("legend");' + LF +
     'function step(v,limits){if(v===null)return"n";const i=limits.findIndex(n=>v<=n);return i<0?limits.length:i;}' + LF +

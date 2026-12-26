@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290FontIdeTest.Bridge_ChooseFont
+@TDLV290FontIdeTest.ChoiceFault
+	.31 characters
+	.32 characters
+	.accepted
+	.empty
+	.other case is another name
+	.same
+	.sizes with a gap
+	.sizes without =
+	.with sizes
+TDLV290FontIdeTest.CommandLines
+TDLV290FontIdeTest.FormLinksNotKnown
+TDLV290FontIdeTest.FormsToCloseRules
+TDLV290FontIdeTest.Gui_ConsoleHasSizes
+TDLV290FontIdeTest.Gui_FrameWithOpenHost
+TDLV290FontIdeTest.Gui_ParentWithOpenChild
+TDLV290FontIdeTest.Gui_ParentWithOpenUnchangedGrandchild
+TDLV290FontIdeTest.Gui_ReplacesTheTickedPlaces
+TDLV290FontIdeTest.Gui_SizesChangeOnlyWhenAsked
+TDLV290FontIdeTest.Gui_UnsavedFileIsRefused
+TDLV290FontIdeTest.MenuEntry
+TDLV290FontIdeTest.QuestionFits

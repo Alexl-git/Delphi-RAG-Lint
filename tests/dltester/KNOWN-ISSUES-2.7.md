@@ -18,14 +18,13 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | A call through an element of an array of routines (`FList[1]()`) and `Inc` of a local declared `absolute` on a global were called effect-free; both have an effect. | Both count as an effect now, also through casts and pointer targets. |
 | `lint` and `lint-all` ended with FATAL when another program held `drag-lint-lint.json` open without read sharing. | The settings are read again after a short wait; a file that stays locked ends the run with exit 2 and its name, nothing is linted. |
 | DRagLint.CLI.pas was at 94 % of the largest file the engine parses (2048 KB). | Split into eight units without a change of the code; the largest one, DRagLint.CLI.LintRun.pas, is at 27 %. |
-| A rule that raised on a unit silenced every rule of its group for that unit. | The group runs again rule by rule; only the failing rule has no findings, and stderr names it. The older checks outside the groups still lose the rest of the unit in `lint-all`. |
+| A rule that raised on a unit silenced every rule of its group for that unit. | The group runs again rule by rule; only the failing rule has no findings, and stderr names it. This holds for the older checks outside the groups too, in `lint`, `lint-all` and `lint-project`. |
 
 ## Not run or red for a known reason
 
 | What | Class | Next step |
 |---|---|---|
 | T4fs19 YadfMirror; v169allowfix ReviewMarkerMirrorIdentical (the same copy). | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
-| v169int T2PlainWriteIsReported. `thread-writes-global-unlocked` misses a plain write that is reached through three calls (Execute, PumpFramed, DrainFramed). Red since 2.2. | DESIGN | Engine: follow the calls of the thread routine further. |
 | T4fs19 VscodeInstalled. | OWNER | The engine copy of the installed VS Code extension is 1.70.0: reload the window. |
 | v260guidesk26 OwnStation_HoldsTheProgramsOfTheDriver and, in most runs, VclProgram_ClosesAndLeavesNoAtom. Edge, WebView2 and a monitor program keep the unnamed window station alive since the sign-in, so it never becomes empty; about 2490 names of killed programs are in it, and a new program that gets a used process id leaves the old name behind. Table listed before and after 6 runs: new names only from the test that kills on purpose. | ENV | Sign out and in. A station with a name needs administrator rights. |
 | `areareg` in a battery that is run in parts names the areas of the other parts, and v210celog, whose tests run under v170console. | BYDESIGN | None. |
@@ -39,7 +38,7 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 |---|---|---|
 | A routine that lazily creates a unit-level object and then adds to it has no `g` witness. Never stored effect-free. | DESIGN | Do not treat the creation as a memo when the same routine writes through the object. |
 | LspClient.pas is at the unit-too-large limit (2000 lines). | DESIGN | Split. |
-| One call that 2.5.0 bound is unbound in 2.6, on each platform: `CircleClock` inside `with FClockRect do` in the archived JVCL unit `JvxClock.pas` (line 544). 2.5.0 bound it to `TJvxClock.CircleClock`, which reads right. | OPEN | Found when the library indexes were compared (945 more bindings on Win64, 477 on Win32). |
+| One call that 2.5.0 bound is unbound in 2.6, on each platform: `CircleClock` inside `with FClockRect do` in the archived JVCL unit `JvxClock.pas` (line 544). 2.5.0 bound it to `TJvxClock.CircleClock`, which reads right. | FIXED in 2.7.0 | The type of the `with` target is an alias in a library unit; 2.7.0 follows it. 2.5.0 was right by accident: it stored the name one line above the `with` body. |
 | `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | Open. |
 | `used-before-assignment` reports two shapes that are right: a variable set in a loop from 1 to a constant (the loop always runs), and a record whose field is filled through an `out` argument. | DESIGN | Open. |
 
@@ -48,11 +47,11 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | What | Class | Next step |
 |---|---|---|
 | Generated Save / Load of text in a CHAR / VARCHAR CHARACTER SET OCTETS column still fails (-338) or reads other characters when the repository holds neither its character set nor sub type 1 (a repository below schema 8, or never refreshed since). | DESIGN | Run `repo migrate` and `repo refresh-schema`, then `repo update-orm`. |
-| A VARBINARY / VARCHAR OCTETS column whose repository type was set by hand to Byte or to an enumeration is still bound with `Set1Byte`, which makes the parameter ftBytes: by reading the code Save and Load by key fail with -338 (not run). BINARY(1), the type seed-fb gives Byte, works. | DESIGN | Declare the column BINARY(1), or type it TBytes. |
+| A VARBINARY / VARCHAR OCTETS column whose repository type was set by hand to Byte or to an enumeration is still bound with `Set1Byte`, which makes the parameter ftBytes: by reading the code Save and Load by key fail with -338 (not run). BINARY(1), the type seed-fb gives Byte, works. | FIXED 2.9 | Run `repo update-orm` with 2.9: such a column is saved as one byte. |
 | Text in OCTETS uses the Windows ANSI code page: a character it lacks raises ERangeError on Save; bytes written on a computer with another code page read as other characters. | BYDESIGN | Use a UTF8 column for such text. |
 | Loading a NULL text or VARBINARY and saving it stores an empty value instead of NULL, as for every string column. | BYDESIGN | A decision on NULL semantics of the generated units. |
 | `repo ddl --none-record`: a none record whose own foreign key points to a parent without a none record gets no warning; phase 3 then fails and names the key. | DESIGN | Add a none record for that parent too. |
-| `repo regen-plan` and `repo regen-build` write no none records; only `repo ddl` does. | DESIGN | Run `repo ddl` for them. |
+| `repo regen-plan` and `repo regen-build` write no none records; only `repo ddl` does. | FIXED 2.9 | The plan has them as `35-none-records.sql`. |
 
 ## Carried to 2.8
 

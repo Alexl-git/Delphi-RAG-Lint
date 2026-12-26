@@ -63,7 +63,7 @@ function RunSbomVerb: Integer;
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.CLI.RenewHint,
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,

@@ -1,0 +1,93 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290Fev29dAddColumnTest.A10_Json
+TDLV290Fev29dAddColumnTest.A11_SameAsSchema
+TDLV290Fev29dAddColumnTest.A12_EventSideStays
+TDLV290Fev29dAddColumnTest.A1_Offered
+@TDLV290Fev29dAddColumnTest.A2_NoColumn
+	.calc
+	.internal calc
+	.lookup
+@TDLV290Fev29dAddColumnTest.A3_Types
+	.bcd
+	.bcd default
+	.bcd small
+	.blob
+	.blob memo
+	.boolean
+	.bytes
+	.currency
+	.date
+	.datetime
+	.fixed
+	.float
+	.fmtbcd
+	.fmtbcd default
+	.fmtbcd whole
+	.graphic
+	.integer
+	.largeint
+	.memo
+	.single
+	.smallint
+	.stamp
+	.stamp zone
+	.string
+	.time
+	.varbytes
+	.wide
+	.word
+@TDLV290Fev29dAddColumnTest.A4_Blocked
+	.autoinc
+	.digits
+	.guid
+	.long
+	.name
+	.scale
+	.system
+	.variant
+TDLV290Fev29dAddColumnTest.A5_Select
+TDLV290Fev29dAddColumnTest.A6_Disagree
+TDLV290Fev29dAddColumnTest.A7_Copy
+TDLV290Fev29dAddColumnTest.A8_Ddl
+TDLV290Fev29dAddColumnTest.A9_Alter
+TDLV290Fev29dOrmReadTest.O10_Disagree
+TDLV290Fev29dOrmReadTest.O11_Usage
+TDLV290Fev29dOrmReadTest.O12_EventSideStays
+TDLV290Fev29dOrmReadTest.O13_NoUnit
+TDLV290Fev29dOrmReadTest.O14_Json
+TDLV290Fev29dOrmReadTest.O1_Untouched
+TDLV290Fev29dOrmReadTest.O2_NewProperty
+@TDLV290Fev29dOrmReadTest.O3_Types
+	.boolean
+	.byte
+	.cardinal
+	.currency
+	.date
+	.datetime
+	.double
+	.int64
+	.list
+	.picture
+	.single
+	.smallint
+	.stamp
+	.stamp zone
+	.time
+	.unit name
+	.word
+TDLV290Fev29dOrmReadTest.O4_Size
+TDLV290Fev29dOrmReadTest.O5_UnknownType
+TDLV290Fev29dOrmReadTest.O6_ChangedType
+TDLV290Fev29dOrmReadTest.O7_Removed
+@TDLV290Fev29dOrmReadTest.O8_NotAColumn
+	.array
+	.brace
+	.comment
+	.control
+	.control two lines
+	.not stored
+	.private
+	.read only
+	.redeclared
+TDLV290Fev29dOrmReadTest.O9_Conditional

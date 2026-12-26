@@ -213,7 +213,7 @@ end;
 
 function JsonChange(const pChange: TFrAlterChange): TJSONObject;
 const
-  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete');
+  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete', 'add-column');
 begin
   Result := TJSONObject.Create;
   Result.AddPair('id', TJSONNumber.Create(pChange.Change.Id));

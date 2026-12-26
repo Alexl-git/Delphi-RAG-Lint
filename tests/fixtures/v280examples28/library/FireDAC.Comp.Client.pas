@@ -16,6 +16,11 @@ type
     function ExecSQL(const ASQL: string): Integer;
   end;
 
+  TFDQuery = class(TComponent)
+  public
+    procedure Open;
+  end;
+
 implementation
 
 procedure TFDConnection.StartTransaction;
@@ -33,6 +38,10 @@ end;
 function TFDConnection.ExecSQL(const ASQL: string): Integer;
 begin
   Result := 0;
+end;
+
+procedure TFDQuery.Open;
+begin
 end;
 
 end.

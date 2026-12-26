@@ -1,0 +1,30 @@
+{
+  "id": "v290-taint-resource-injection",
+  "title": "Resource injection taint rule",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.7.0",
+  "summary": "taint-resource-injection: text that names the database a connection opens (OFF by default)",
+  "intro": "Read this for the 2.9 taint rule taint-resource-injection: text from a request, an edit box, the command line, a file or a database column that reaches the connection string or the database name of a FireDAC or ADO connection (CWE-99).",
+  "help": {
+    "what": "The opt-in rule `taint-resource-injection` of `drag-lint lint-all` reports text that decides which database a FireDAC or ADO connection opens (CWE-99), with the path from the source to the assignment.",
+    "when": "Use it on code that opens a database whose name or connection string comes from a request, a message or a settings file: whoever writes that text chooses the server and the file.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-resource-injection\n```\n\nreports, for example, `Conn.Params.Database := ARequest.QueryFields.Values['db']`, with the call path.",
+    "flags": "--db is required (the taint paths cross routines and units); --rule switches the rule on and limits the run; --json for tools."
+  },
+  "wikiPage": "v290-taint-resource-injection",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "718011f2e21fa4e32a44ddb80d7332308db3a7bf69a46389997c869539b99e6c"
+  }
+}

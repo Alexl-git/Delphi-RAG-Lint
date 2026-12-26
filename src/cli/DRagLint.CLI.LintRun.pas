@@ -73,6 +73,13 @@ var
 /// <returns>The active define profile for the index run.</returns>
 function ResolveIndexProfile(const ADproj, APlatform, AConfig: string): TDefineProfile;
 
+/// <summary>The .dproj a run belongs to.</summary>
+/// <param name="AArgs">The run's arguments; --project wins.</param>
+/// <param name="ADbPath">The project index, or ''.</param>
+/// <returns>--project, else the manifest section of the index, else the project beside its _D-RAG folder, else the one the index
+/// recorded; '' when there is none or the file is gone.</returns>
+function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string;
+
 /// <summary>Installs the defines per file for a verb that lints files.</summary>
 /// <param name="AArgs">The parsed command line.</param>
 /// <param name="ADbPaths">The indexes of the run.</param>
@@ -146,6 +153,13 @@ function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; 
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
   const AUnjudgedRules: TArray<string> = nil; AMarkerUnion: TMarkerUnion = nil; const AOwnFilter: IOwnFilter = nil;
   const AHintChangedSince: string = ''; const ARunNoteRows: TFunc<TArray<TJSONObject>> = nil): Integer;
+
+/// <summary>Writes the answer of a lint verb, a JSON or SARIF document or the text: to the file of --output when given, else to stdout.</summary>
+/// <param name="AArgs">The parsed command line; only Output is read.</param>
+/// <param name="ADoc">The complete answer, without the last line break.</param>
+/// <remarks>The file is UTF-8 without a BOM, like the text report of lint-all. A short note goes to stderr, so stdout stays empty
+/// and the destination is visible. EInOutError / EFileStreamError when the file cannot be written.</remarks>
+procedure EmitFindingsDoc(const AArgs: TArgs; const ADoc: string);
 
 /// <summary>The library indexes the proof of a rewrite reads.</summary>
 /// <param name="AArgs">The parsed command line.</param>
@@ -233,7 +247,10 @@ uses
   , DRagLint.Lint.IfdefUndefined // dl:unit DRagLint.Lint.IfdefUndefined accepted -- the rule id travels with the checker that emits it, so --rule gating and the findings cannot drift apart
   , DRagLint.Lint.PlatformDivergent // dl:unit DRagLint.Lint.PlatformDivergent accepted -- the rule id travels with the checker that emits it, so --rule gating and the findings cannot drift apart
   , DRagLint.Lint.ProjectRules
+  , DRagLint.Lint.RunPlan { 2.9: the keep answer of a run narrowed by --rule }
+  , DRagLint.Lint.PhaseTimer { 2.9: --timings }
   , DRagLint.Lint.RuleGuard { 2.7: a rule that raises costs only its own findings }
+  , DRagLint.Lint.LayersFile { layering-violation: which file, and why it cannot be used }
   , DRagLint.Lint.SharedScope { TSiblingStoreResolver / TSiblingProjectLister -- SHARED-UNIT-SCOPE (1.41) }
   , DRagLint.Lint.ClassMetrics
   , DRagLint.Lint.TaintRules
@@ -269,6 +286,8 @@ uses
   , DRagLint.Diagnostics.ModernizeChecks
   , DRagLint.Diagnostics.PpChecks
   , DRagLint.Index.PPUnitSource
+  , DRagLint.Doc.ExampleCheck { 2.9 DOCEX29: the rule id }  // dl:ok uses-global-census@27e1 -- the id of the rule belongs to the check
+  , DRagLint.CLI.DocExamples { 2.9 DOCEX29: doc-example-does-not-compile }
   , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: edge census, [lsp] attribution, edge-mode guard of baselines }
   , DRagLint.Diagnostics.OwnershipChecks
   , DRagLint.Diagnostics.BoundsNilChecks
@@ -278,6 +297,7 @@ uses
   , DRagLint.Diagnostics.LifetimeShapeChecks // dl:unit DRagLint.Diagnostics.LifetimeShapeChecks accepted -- the three *_RULE ids name the gate list; they travel with TLifetimeShapeChecker, the checker this unit calls
   , DRagLint.Diagnostics.CloneChecks  // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- duplicate_code_min_tokens belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.CLI.IndexRules { 2.9 QRULE29 }
   , DRagLint.V151.Api { v151 lane FRAME: TV151FileCtx / TV151ProjectCtx }
   , DRagLint.V151.APP.Support { 1.54.1 CONSOLE: ProjectHasConsole }
   , DRagLint.V151.Dispatch { v151 lane FRAME: the one entry to the v151 rule lanes }
@@ -319,9 +339,6 @@ function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: stri
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>; forward;
 function UsedUnitLibraryDb(const AArgs: TArgs): string; forward;
 function DropUnreadableLibraryDb(var ALibDb: string; AQuiet: Boolean = False): Boolean; forward;
-{ Forward: DoLint and DoLintAll both ask which .dproj owns the run for
-  ifdef-undefined-symbol; it sits beside ManifestProjectFileForDb, far below. }
-function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string; forward;
 
 const
   { T-22: the third-party half of "used, but neither in the project nor in the
@@ -345,6 +362,18 @@ function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
   const AOwned: TObjectList<TObject>): DRagLint.Lint.SharedScope.TSiblingStoreResolver; forward;
 procedure LoadSiblingNameToDb(const AArgs: TArgs; const ANameToDb: TDictionary<string, string>); forward;
+
+const
+  NO_OTHER_INDEX = 'none'; { --shared-db none }
+
+/// <summary>2.9 W3-6: does this run judge with its own index only?</summary>
+/// <param name="AArgs">Parsed args; SharedDbs is read.</param>
+/// <returns>True for `--shared-db none`.</returns>
+function AsksNoOtherProject(const AArgs: TArgs): Boolean;
+begin
+  Result:= (Length(AArgs.SharedDbs) = 1) and SameText(AArgs.SharedDbs[0], NO_OTHER_INDEX);
+end;
+
 procedure LoadManifestNameToDb(const AArgs: TArgs; const ANameToDb: TDictionary<string, string>); forward;
 function PrimaryDbRegistered(const AArgs: TArgs; const ANameToDb: TDictionary<string, string>): Boolean; forward;
 procedure PeerTrace(const ALine: string); forward;
@@ -462,7 +491,7 @@ end;
   it was a pointer to the growing findings ARRAY, and every append copied that
   array -- quadratic in the finding count; a TList appends in amortised O(1). }
 const
-  SCAN_SLOTS = 38;
+  SCAN_SLOTS = SCAN_CHECKS; { DRagLint.Lint.RunPlan: SCAN_LABELS names the same slots for --timings }
   V151_PROFILE_TOP = 12;  { 1.68 LINTPERF3: v151 lanes listed by name in each profile breakdown }
   { Slots in execution order, named for the routine that owns each -- a hot slot
     should name code to open, not a rule id that several checks can emit. }
@@ -484,6 +513,8 @@ const
 var
   GScanT     : array[0..SCAN_SLOTS - 1] of Int64; { compute ticks per slot   }
   GScanN     : array[0..SCAN_SLOTS - 1] of Int64; { files the slot ran on    }
+  GScanRan   : array[0..SCAN_SLOTS - 1] of Boolean; { 2.9: a rule of the run needed the slot }
+  GScanDue   : Boolean;                           { 2.9: a gate opened since the last slot was closed }
   GScanAppend: Int64;                             { pooled cost of the appends }
   GProjectRulesSkipped: Integer;                  { 2.5 PROFILECERT25: project-rule ids the run did not hand TProjectLintRules.Run }
   GScanPrev  : Int64;                             { start of the current slot  }
@@ -499,6 +530,8 @@ begin
   Inc(GScanT[AIdx], N - GScanPrev);
   Inc(GScanN[AIdx]);
   GScanPrev:= N;
+  GScanRan[AIdx]:= GScanRan[AIdx] or GScanDue;
+  GScanDue:= False;
 end;
 
 { Same, but performs the append itself so its cost lands in GScanAppend rather
@@ -510,6 +543,8 @@ begin
   var N: Int64:= TStopwatch.GetTimeStamp;
   Inc(GScanT[AIdx], N - GScanPrev);
   Inc(GScanN[AIdx]);
+  GScanRan[AIdx]:= True;
+  GScanDue:= False;
   GScanTgt.AddRange(AF);
   var M: Int64:= TStopwatch.GetTimeStamp;
   Inc(GScanAppend, M - N);
@@ -1706,7 +1741,9 @@ begin
       Exit;
     end;
     var Primary: string:= LowerCase(ExpandFileName(APrimaryDb));
-    for var Key: string in Wanted.Keys do
+    var Sorted: TArray<string>:= Wanted.Keys.ToArray;
+    TArray.Sort<string>(Sorted);
+    for var Key: string in Sorted do
     begin
       var Db: string;
       if not Names.TryGetValue(Key, Db) then Continue;
@@ -1753,6 +1790,7 @@ var
 
 begin
   Result:= nil;
+  if AsksNoOtherProject(AArgs) then Exit;
   Peers:= AArgs.SharedDbs;
   if Length(Peers) = 0 then Peers:= DeriveSharedPeers(AArgs, APrimaryDb, AFilePaths);
   if Length(Peers) = 0 then Exit;
@@ -2593,13 +2631,6 @@ begin
   ARename.Refusal:= string.Join('; ', Reasons);
 end;
 
-/// <summary>Emits a machine-readable findings document (--json / --format sarif):
-/// to the file named by --output when given, else to stdout.</summary>
-/// <param name="AArgs">Parsed arguments; only Output is read.</param>
-/// <param name="ADoc">The complete JSON or SARIF document.</param>
-/// <remarks>The file is UTF-8 without a BOM (same as the lint-all text report). A
-/// short note goes to STDERR so stdout stays empty and the destination is visible.
-/// Raises EInOutError / EFileStreamError if the file cannot be written.</remarks>
 procedure EmitFindingsDoc(const AArgs: TArgs; const ADoc: string);
 begin
   if AArgs.Output = '' then Writeln(ADoc)
@@ -2608,6 +2639,24 @@ begin
     WriteOutputFile(AArgs.Output, ADoc + sLineBreak);
     Writeln(ErrOutput, 'drag-lint: findings written to ' + AArgs.Output);
   end;
+end;
+
+{ The text answer of lint and lint-project: one line per finding, then the count. It goes where EmitFindingsDoc puts the
+  document; until 2.9 --output was ignored without --json. }
+function FindingsTextEmitter(const AArgs: TArgs): TProc<TArray<TLintFinding>>;
+begin
+  Result:= procedure(ASurv: TArray<TLintFinding>)
+    begin
+      var Text: TStringBuilder:= TStringBuilder.Create;
+      try
+        for var F: TLintFinding in ASurv do
+          Text.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
+        Text.Append(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix);
+        EmitFindingsDoc(AArgs, Text.ToString);
+      finally
+        Text.Free;
+      end;
+    end;
 end;
 
 function ComplianceToJson(const ALabels: TComplianceLabels; AAlways: Boolean): TJSONObject;
@@ -2885,6 +2934,17 @@ function CycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore
 /// review verifies, `lint FILE` drops the member finding and so does this (marker unused in both scopes).</remarks>
 function ReviewedCycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>; forward;
 
+{ Is pFinding part of the answer to --rule pIds (one id or a,b; '' = every rule)? A finding of a listed rule is, and so is what a
+  review-marker rule says about a marker that names one. }
+function AskedFor(const pFinding: TLintFinding; const pIds: string): Boolean;
+begin
+  var Ids: TArray<string>:= pIds.Split([',']);
+  Result:= (pIds = '') or MatchText(pFinding.RuleId, Ids);
+  if Result or not StartsText('review-marker-', pFinding.RuleId) then Exit;
+  for var Id: string in Ids do
+    if ContainsText(pFinding.Message, '"' + Id + '"') then Exit(True);
+end;
+
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
@@ -3098,7 +3158,7 @@ begin
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere, ProjectFileOfStore(AStore));
+      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere + IndexRulesNotJudged, ProjectFileOfStore(AStore));
     if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
   finally
     AcceptedList.Free;
@@ -3150,9 +3210,7 @@ begin
     begin
       if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath, F.StartLine) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
       if HouseFilter.Active and HouseFilter.Drops(F) then Continue;
-      if (AArgs.RuleList <> '') and not MatchText(F.RuleId, AArgs.RuleList.Split([','])) then Continue;
-      if (AArgs.Rule <> '') and not SameText(F.RuleId, AArgs.Rule)
-         and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
+      if not AskedFor(F, if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule) then Continue;
       { 1.38: a modernize finding the target compiler cannot take is not advice }
       if GRunTargetGate.Drops(F.RuleId) then Continue;
       { NOISEFIX-167: a dl:ok for a rule this run does not keep (OFF by default and not
@@ -3172,7 +3230,7 @@ begin
       if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
       { NOISEFIX-167: under --rule X a review-marker-remeasured hint ABOUT X (it survived the
         narrowing above) is part of X's answer, as for every review-marker-* (D4) -- listed. }
-      if IsDefDis and (AArgs.Rule <> '') and SameText(F.RuleId, RULE_MARKER_REMEASURED) then IsDefDis:= False;
+      if IsDefDis and (AArgs.Rule + AArgs.RuleList <> '') and SameText(F.RuleId, RULE_MARKER_REMEASURED) then IsDefDis:= False;
       if Cfg.ShouldKeep(F.RuleId, IsDefDis) then
       begin
         MF:= F;
@@ -4163,7 +4221,8 @@ const
     'length-zero-compare', 'freeandnil-on-interface', 'win64-pointer-cast',
     'nativeint-truncation', 'redundant-cast', 'unsafe-typecast-without-is', 'lossy-cast',
     'abstract-method-instantiation', 'interface-object-mixing');
-  LINT_GATE_FLOW: array[0..11] of string = (
+  LINT_GATE_FLOW: array[0..13] of string = (
+    'maybe-used-before-assignment', 'maybe-object-leak',
     'used-before-assignment', 'not-assigned-interface', 'double-free', 'function-result-not-set',
     'out-param-not-set', 'overwrite-before-read', 'write-only-local', 'split-variable',
     'loop-var-after-loop', 'object-leak', 'local-only-out-arg', 'dead-store-before-out-arg');
@@ -4270,7 +4329,8 @@ const
   LINT_GATE_LIFETIME_SHAPE: array[0..2] of string = (
     STREAM_BUFFER_AFTER_FREE_RULE, INTERFACED_OBJECT_NIL_LEAK_RULE, IDENTIFIER_CASE_MISMATCH_RULE);
   { taint wave T2: the store-backed interprocedural taint rules (DRagLint.Lint.TaintRules) }
-  LINT_GATE_TAINT: array[0..12] of string = (
+  LINT_GATE_TAINT: array[0..13] of string = (
+    'taint-resource-injection', { 2.9 }
     'taint-sql-injection', 'taint-command-injection', 'taint-path-traversal',
     'taint-deserialization', 'taint-html-output', 'taint-log', { v156 TAINT-1 }
     'taint-format-string', 'taint-open-redirect', 'taint-regex-injection', { v167 RC-G5 }
@@ -4316,6 +4376,7 @@ end;
 function GateDue(var AGuard: TRuleGuard; const ARule: string; const AKept: TFunc<string, Boolean>; const AIds: array of string): Boolean;
 begin
   Result:= AGuard.Open(AIds, LintGateOpen(ARule, AKept, AIds));
+  GScanDue:= GScanDue or Result;
 end;
 
 { 2.7: LintRuleWants as a gate of AGuard. }
@@ -4502,6 +4563,48 @@ begin
     end;
 end;
 
+const
+  LAYERING_RULE = 'layering-violation';
+
+{ layering-violation was named by --rule, --enable or the settings, not only on by default }
+function LayeringAsked(const AArgs: TArgs; const ACfg: TLintConfig): Boolean;
+begin
+  Result:= SameText(AArgs.Rule, LAYERING_RULE) or MatchText(LAYERING_RULE, AArgs.RuleList.Split([','])) or MatchText(LAYERING_RULE, ACfg.EnabledIds);
+end;
+
+{ layering-violation cannot run without a file that describes the layers. A file that is named (or lies in the current folder) and
+  cannot be used is a failed rule, and so is a rule the user asked for by name without a file: ELayersFile goes to the guard of the
+  caller. The rule is on by default, so a project that never set up layers hears nothing. }
+function LayeringFindings(const AArgs: TArgs; const ACfg: TLintConfig; const AStore: ISymbolStore): TArray<TLintFinding>;
+const
+  HOW = 'name one with --layers <file.json> or put drag-lint-layers.json into the current folder';
+begin
+  Result:= nil;
+  var LayersFile: string:= LayersFileOf(AArgs.LayersPath);
+  if LayersFile <> '' then Exit(DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering(AStore, LayersFile));
+  if LayeringAsked(AArgs, ACfg) then
+    raise ELayersFile.Create('there is no layers file; ' + HOW);
+end;
+
+/// <summary>The .scm query rules that ship OFF and stay OFF in this run: the report filter drops every finding of
+/// them, so their queries need not run (2.9 LINTSPEED29).</summary>
+/// <param name="AArgs">The run's arguments; a rule that --rule lists runs.</param>
+/// <param name="ACfg">The run's LoadLintConfig result; a rule that it enables runs.</param>
+/// <param name="AOffByDefault">TLinter.DefaultDisabledRuleIds.</param>
+/// <param name="AMarked">MarkedRuleIds of the files the run reports on; a rule that a review marker names runs, so the
+/// marker is judged as before.</param>
+/// <returns>The ids for TLinter.DisabledRuleIds.</returns>
+function QueryRulesLeftOff(const AArgs: TArgs; const ACfg: TLintConfig;
+  const AOffByDefault, AMarked: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  if MatchText('*', AMarked) then Exit;
+  var Listed: TArray<string>:= AArgs.Rule.Split([',']);
+  for var I: Integer:= 0 to High(Listed) do Listed[I]:= Trim(Listed[I]);
+  for var Id: string in AOffByDefault do
+    if not MatchText(Id, AMarked) and not MatchText(Id, Listed) and not ACfg.ShouldKeep(Id, {ADefaultDisabled=}True) then Result:= Result + [Id];
+end;
+
 { Prints one `rule-cache:` line under DRAGLINT_PROFILE -- how the guard proves
   that hits really happen and why a miss was a miss. }
 procedure RuleCacheTrace(const AMsg: string);
@@ -4531,7 +4634,7 @@ function ResolveRuleCacheEntry(const AStore, ALibStore: ISymbolStore;
 begin
   var Need: TArray<string>:= nil;
   for var R: string in CACHED_RULES do
-    if ((ANarrowRule = '') or SameText(ANarrowRule, R)) and AKept(R) then Need:= Need + [R];
+    if LintRuleWants(ANarrowRule, [R]) and AKept(R) then Need:= Need + [R];
   var KeyBefore: TRuleCacheKey:= TRuleCacheKey.Take(AProjectDb, ALibraryDbUsed);
   var Why: string:= 'disabled';
   { An entry with the SAME key that merely lacks a rule this run needs: its other
@@ -4625,7 +4728,7 @@ begin
       if not MatchText(AId, CACHED_RULES) then
       begin
         Result:= nil;
-        if ((Narrow = '') or SameText(Narrow, AId)) and Kept(AId) then
+        if LintRuleWants(Narrow, [AId]) and Kept(AId) then
           Result:= TProjectLintRules.CollectWholeGraphRule(AId, Store, Lib);
         Exit;
       end;
@@ -4682,7 +4785,9 @@ end;
   exception the OptedIn-gated project rules make for the one --rule names. }
 function LintFileRunsDocRules(const AArgs: TArgs): Boolean;
 begin
-  Result:= AArgs.ProjectRules or MatchText(AArgs.Rule, LINT_GATE_DOC_DRIFT) or SameText(AArgs.Rule, 'missing-doc');
+  if AArgs.ProjectRules then Exit(True);
+  Result:= (AArgs.Rule + AArgs.RuleList <> '') and (LintRuleWants(AArgs.Rule + AArgs.RuleList, LINT_GATE_DOC_DRIFT)
+    or LintRuleWants(AArgs.Rule + AArgs.RuleList, ['missing-doc']));
 end;
 
 /// <summary>The rule ids a `lint` run does not evaluate the way lint-all does, so
@@ -4718,7 +4823,7 @@ begin
   { MARKSCOPE23 (2.3): project-wide rules a single-file run never evaluates -- a marker for one is lint-all's to judge. }
   AddAll(['unit-used-by-no-unit', 'unused-global', 'unused-public-symbol', 'taint-command-injection', 'taint-deserialization',
     'taint-format-string', 'taint-html-output', 'taint-log', 'taint-mail-header', 'taint-open-redirect', 'taint-path-traversal',
-    'taint-regex-injection', 'taint-sql-injection', 'taint-ssrf', 'taint-weak-crypto']);
+    'taint-regex-injection', 'taint-resource-injection', 'taint-sql-injection', 'taint-ssrf', 'taint-weak-crypto']);
   AddAll(LintAllOnlyRules);
   AddAll([SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]);   { 1.53 FR-LINT: silent without a field repository }
   if not (AStoreSeen and LintFileRunsDocRules(AArgs)) then
@@ -5296,6 +5401,7 @@ begin
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   SetRuleBudgetExplicitOnly(False);  { 2.5 NONDET25: lint (the IDE's per-file path) keeps the default budget }
+  BeginIndexRules;
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
   begin
@@ -5365,7 +5471,7 @@ begin
   begin
     if SkipUnreadable(EffPath) then { 2.6 LOCKENABLE26: nothing to analyse; the wrapper exits 2 }
     begin
-      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end));
+      Exit(FinalizeAndOutput(AArgs, nil, nil, FindingsTextEmitter(AArgs)));
     end;
   end;
   { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
@@ -5373,9 +5479,7 @@ begin
   var IsSql: Boolean:= TV200SqlRules.IsSqlFile(EffPath);  { 2.0: a .sql file goes to the SQL text rules the same way }
   if (EffPath <> '') and TFile.Exists(EffPath) and (IsSql or TSonar4Checks.IsConfigFile(EffPath)) then
     Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) + TV210SchemaRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath) + TSecretFileChecks.ScanConfigFile(EffPath),
-      ExceptRuleId(LaneRulesOff, AArgs.Rule),
-      procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
-        [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end));
+      ExceptRuleId(LaneRulesOff, AArgs.Rule), FindingsTextEmitter(AArgs)));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
 
     The IDE lints an unsaved buffer by writing %TEMP%\drag-lint-live-<tick>.pas
@@ -5488,6 +5592,9 @@ begin
     a review-marker-* rule (see LintNarrowRule). The report is still filtered to
     AArgs.Rule in FinalizeAndOutput. }
   var NarrowRule: string:= LintNarrowRule(AArgs.Rule);
+  { 2.9: the ids the gates let through: NarrowRule, or a --rule a,b list. A checker that takes ONE id still gets NarrowRule
+    ('' for a list: all its rules, as for lint-all); FinalizeAndOutput keeps the listed ones. }
+  var GateRule: string:= if AArgs.RuleList <> '' then LintNarrowRule(AArgs.RuleList) else NarrowRule;
   Findings:= nil;
   var HeadGuard: TRuleGuard:= TRuleGuard.Start(EffPath); { 2.7: one guard for the passes before the per-file block }
   while HeadGuard.NextPass do
@@ -5495,7 +5602,7 @@ begin
   // Project-level lint: --project triggers DCC/DPR membership check.
   if AArgs.ProjectPath <> '' then
   begin
-    if WantsDue(HeadGuard, NarrowRule, ['unit-not-in-dpr']) then
+    if WantsDue(HeadGuard, GateRule, ['unit-not-in-dpr']) then
     begin
       { Give the check the project's own scoped closure so its THIRD direction
         (in the closure, in neither project file) can run here too. Without
@@ -5523,13 +5630,13 @@ begin
     end;
     { T-22: the same project-level answer lint-all gives, so the rule's guard can
       drive either verb. }
-    if WantsDue(HeadGuard, NarrowRule, [UNIT_NOT_IN_LIBRARY_RULE_ID]) then
+    if WantsDue(HeadGuard, GateRule, [UNIT_NOT_IN_LIBRARY_RULE_ID]) then
       Findings:= Findings + UnitNotInLibraryFindings(AArgs.ProjectPath);
   end;
   { ifdef-undefined-symbol: one file, and only with a project. The snapshot of a
     stand-in lives in a temp folder, so the REAL file's folder is passed for its
     includes; the output seam below rewrites the path back. }
-  if WantsDue(HeadGuard, NarrowRule, [IFDEF_UNDEFINED_RULE_ID]) and TFile.Exists(EffPath) then
+  if WantsDue(HeadGuard, GateRule, [IFDEF_UNDEFINED_RULE_ID]) and TFile.Exists(EffPath) then
   begin
     var IfdefProj: string:= IfdefProjectFile(AArgs, AArgs.DbPath);
     if IfdefProj <> '' then
@@ -5541,7 +5648,7 @@ begin
     end;
   end;
   { platform-divergent-define: same gate and include plumbing as the rule above. }
-  if WantsDue(HeadGuard, NarrowRule, [PLATFORM_DIVERGENT_RULE_ID]) and TFile.Exists(EffPath) then
+  if WantsDue(HeadGuard, GateRule, [PLATFORM_DIVERGENT_RULE_ID]) and TFile.Exists(EffPath) then
   begin
     var DivProj: string:= IfdefProjectFile(AArgs, AArgs.DbPath);
     if DivProj <> '' then
@@ -5558,8 +5665,11 @@ begin
   if EffPath <> '' then
   begin
     Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
-    Linter.OnlyRuleId:= NarrowRule; { D17: narrows execution, not only the report }
-    Linter.DisabledRuleIds:= LoadLintConfig(AArgs).ExplicitlyDisabledIds; { DISABLEFIX-167: so does --disable }
+    Linter.OnlyRuleId:= GateRule; { D17: narrows execution, not only the report }
+    var QueryCfg: TLintConfig:= LoadLintConfig(AArgs);
+    { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
+    Linter.DisabledRuleIds:= QueryCfg.ExplicitlyDisabledIds
+      + QueryRulesLeftOff(AArgs, QueryCfg, Linter.DefaultDisabledRuleIds, MarkedRuleIds([EffPath]));
     try
       { Surface the deploy gap instead of silently running with no external rules:
         the exe loads <exe-dir>\rules by default (or --rules-dir). }
@@ -5789,9 +5899,9 @@ begin
         HeadGuard:= TRuleGuard.Start('');
         while HeadGuard.NextPass do
         try
-        if WantsDue(HeadGuard, NarrowRule, [IFDEF_UNDEFINED_RULE_ID]) then
+        if WantsDue(HeadGuard, GateRule, [IFDEF_UNDEFINED_RULE_ID]) then
           DirOut.AddRange(TIfdefUndefinedCheck.CheckFiles(PerFileTargets, DirProj, LoadLintConfig(AArgs).IfdefAllow, nil));
-        if WantsDue(HeadGuard, NarrowRule, [PLATFORM_DIVERGENT_RULE_ID]) then
+        if WantsDue(HeadGuard, GateRule, [PLATFORM_DIVERGENT_RULE_ID]) then
           DirOut.AddRange(TPlatformDivergentCheck.CheckFiles(PerFileTargets, DirProj, LoadLintConfig(AArgs).PlatformDivergentAllow, nil));
         except
           on E: Exception do HeadGuard.Failed(E);
@@ -5948,14 +6058,14 @@ begin
         library interface the class implements, e.g. IInterface / ToolsAPI), and
         property-accessor-name (1.67 L5-LINTFIX: a library ancestor's virtual Get/Set<Prop>) and
         hides-ancestor-virtual (1.68 FP168-MISC ORM3S-17: the same library ancestor walk). }
-      if (FlowStore <> nil) and
-         (LintRuleWants(NarrowRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name', 'hides-ancestor-virtual'])  // dl:ok boolean-expression-complexity@536c -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
-          or LintRuleWants(NarrowRule, LINT_GATE_FLOW) or LintRuleWants(NarrowRule, LINT_GATE_PROJECT_RULES)
-          or LintRuleWants(NarrowRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
-          or LintRuleWants(NarrowRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(NarrowRule, LINT_GATE_DEAD_CODE)
-          or LintRuleWants(NarrowRule, LINT_GATE_EXPR) or LintRuleWants(NarrowRule, LINT_GATE_CONCURRENCY)
-          or LintRuleWants(NarrowRule, LINT_GATE_EXCEPTION_THREAD) or LintRuleWants(NarrowRule, ['dataset-open-without-close'])
-          or TV151Dispatch.Wants(NarrowRule)) then
+      if (FlowStore <> nil) and  // dl:ok boolean-expression-complexity@1c27 -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
+         (LintRuleWants(GateRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name', 'hides-ancestor-virtual'])
+          or LintRuleWants(GateRule, LINT_GATE_FLOW) or LintRuleWants(GateRule, LINT_GATE_PROJECT_RULES)
+          or LintRuleWants(GateRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
+          or LintRuleWants(GateRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(GateRule, LINT_GATE_DEAD_CODE)
+          or LintRuleWants(GateRule, LINT_GATE_EXPR) or LintRuleWants(GateRule, LINT_GATE_CONCURRENCY)
+          or LintRuleWants(GateRule, LINT_GATE_EXCEPTION_THREAD) or LintRuleWants(GateRule, ['dataset-open-without-close'])
+          or LintRuleWants(GateRule, TV151Dispatch.RuleIds)) then
       begin
         var FlowLibDb: string := LintLibraryDb(AArgs);
         { A STALE library index degrades to project-only exactly like an
@@ -6013,40 +6123,40 @@ begin
       while Guard.NextPass do
       try
       TraceLintChecker('ast-checks');
-      if GateDue(Guard, NarrowRule, GateKept, ['unused-local']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnusedLocals(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['unused-local']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnusedLocals(EffPath);
       { syntax errors (tree-sitter ERROR/MISSING) -- this is what makes a typed
         syntax error show up in the editor like the IDE's Error Insight. }
-      if GateDue(Guard, NarrowRule, GateKept, ['syntax-error']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['syntax-error']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors(EffPath);
       { unbalanced begin/end (a common edit-time mistake) }
-      if GateDue(Guard, NarrowRule, GateKept, ['unbalanced-begin-end']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnbalancedBeginEnd(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['unbalanced-begin-end']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnbalancedBeginEnd(EffPath);
       { v0.47: raise inside a finally block (masks the in-flight exception) }
-      if GateDue(Guard, NarrowRule, GateKept, ['raise-in-finally']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckRaiseInFinally(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['raise-in-finally']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckRaiseInFinally(EffPath);
       { v0.47: unreachable code after Exit/raise/Break/Continue/Halt }
-      if GateDue(Guard, NarrowRule, GateKept, ['code-after-exit']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['code-after-exit']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit(EffPath);
       { v0.47: Exit/Break/Continue/Halt inside a finally block }
-      if GateDue(Guard, NarrowRule, GateKept, ['control-flow-in-finally']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['control-flow-in-finally']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(EffPath);
       { v0.48: routine size/complexity metrics (conservative defaults: params>7, locals>25, body>120 lines, nesting>5) }
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_ROUTINE_METRICS) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_ROUTINE_METRICS) then
         for F in RoutineMetricFindings(EffPath, 'method-too-long', Cfg) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { with-scope hiding: ONE walk emits both ids. It used to sit under the
         type-aware gate below, whose id list names enum-read-inside-with but not
         with-hides-outer-symbol, so `--rule with-hides-outer-symbol` never ran it
         (INBOX-defects-found-2026-09-23-rule-work.md, D2). Its own gate now. }
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_WITH_HIDING) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_WITH_HIDING) then
       begin
         TraceLintChecker('with-hiding');
         for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(EffPath, FlowStore, FlowLibStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       end;
       { X4: a bare read the index bound to a scoped-enum value (needs the index) }
-      if GateDue(Guard, NarrowRule, GateKept, ['enum-bare-read-scoped']) then
+      if GateDue(Guard, GateRule, GateKept, ['enum-bare-read-scoped']) then
         Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped(EffPath, FlowStore, FlowFid);
       { a name declared in a unit the file does not use (project index + library) }
-      if GateDue(Guard, NarrowRule, GateKept, [MISSING_USES_RULE]) then
+      if GateDue(Guard, GateRule, GateKept, [MISSING_USES_RULE]) then
         Findings:= Findings + TMissingUsesChecker.Check(EffPath, FlowStore, FlowFid, [FlowStore, FlowLibStore]);
       { B-ENUM: a hard-coded enum ordinal (the index widens what counts as an enum) }
-      if GateDue(Guard, NarrowRule, GateKept, [ENUM_ORDINAL_CAST_RULE]) then
+      if GateDue(Guard, GateRule, GateKept, [ENUM_ORDINAL_CAST_RULE]) then
         Findings:= Findings + TEnumOrdinalCastChecker.Check(EffPath, FlowStore, FlowFid);
       { v0.48: type-aware checks (float equality, FreeAndNil-on-interface, v0.52 win64 cast) via a per-file type map.
         Gated on LINT_GATE_TYPE_AWARE (D3); before that it ran for every --rule. }
@@ -6057,56 +6167,56 @@ begin
         0 findings for 0.5 s of the per-file budget. The structural AST checks
         that follow keep running; they are what an RTL file still shows.
         tests\autotest\run_lsp_library_margin_guard.ps1. }
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_TYPE_AWARE) and (not FlowIsLibrary) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_TYPE_AWARE) and (not FlowIsLibrary) then
       begin
         TraceLintChecker('type-aware');
         for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(EffPath, FlowStore, FlowFid, FlowLibStore, GateKept) do { 2.5 PROFILECERT26: a dropped id's branch is not computed }
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       end;
       { v0.49: FireDAC Open/ExecSQL vs SQL-kind mismatch }
-      if GateDue(Guard, NarrowRule, GateKept, ['firedac-open-execsql-mismatch']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFireDacSqlMismatch(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['firedac-open-execsql-mismatch']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFireDacSqlMismatch(EffPath);
       { v0.50: object created + freed without try-finally (leak on exception) }
-      if GateDue(Guard, NarrowRule, GateKept, ['unprotected-object-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['unprotected-object-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree(EffPath);
       { v0.52: use of an object after X.Free (dangling reference) }
-      if GateDue(Guard, NarrowRule, GateKept, ['use-after-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree(EffPath, FlowStore, FlowLibStore);
+      if GateDue(Guard, GateRule, GateKept, ['use-after-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree(EffPath, FlowStore, FlowLibStore);
       { v0.56: UI access inside a TThread.Execute (not thread-safe) }
-      if GateDue(Guard, NarrowRule, GateKept, ['ui-access-in-thread']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUiThread(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['ui-access-in-thread']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUiThread(EffPath);
       { v0.61: unit-level global variable whose type is the form class -- potential leak }
-      if GateDue(Guard, NarrowRule, GateKept, ['global-form-variable']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckGlobalFormVars(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['global-form-variable']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckGlobalFormVars(EffPath);
       { v0.80: any unit-level writable var -- Fowler "Global Data" refactoring smell (#14) }
-      if GateDue(Guard, NarrowRule, GateKept, ['mutable-global-variable']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMutableGlobalVars(EffPath, FlowStore, FlowFid);
+      if GateDue(Guard, GateRule, GateKept, ['mutable-global-variable']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMutableGlobalVars(EffPath, FlowStore, FlowFid);
       { v0.83: value-returning function that also mutates a field -- Command-Query Separation (OFF) }
-      if GateDue(Guard, NarrowRule, GateKept, ['separate-query-from-modifier']) then Findings:= Findings
+      if GateDue(Guard, GateRule, GateKept, ['separate-query-from-modifier']) then Findings:= Findings
         + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSeparateQueryFromModifier(EffPath);
       { v0.63: WinExec/ShellExecute/CreateProcess with a non-literal command -- injection risk }
-      if GateDue(Guard, NarrowRule, GateKept, ['unsafe-shellexecute']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckShellExec(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['unsafe-shellexecute']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckShellExec(EffPath);
       { v0.63: concatenated path to a file API -- path traversal risk }
-      if GateDue(Guard, NarrowRule, GateKept, ['path-traversal']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['path-traversal']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal(EffPath);
       { v1.10: a hardcoded path PORTION that actually reaches a filesystem sink. Built-in
         because it needs a backward walk a .scm predicate cannot express -- it SUPERSEDES
         and replaces rules\hardcoded-absolute-path.scm, which was deleted in the same
         change, so unlike string-equality-comparison there is no .scm left to filter out. }
-      if GateDue(Guard, NarrowRule, GateKept, ['hardcoded-absolute-path']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckHardcodedPath(EffPath, FlowStore);
+      if GateDue(Guard, GateRule, GateKept, ['hardcoded-absolute-path']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckHardcodedPath(EffPath, FlowStore);
       { v0.63: loop whose first body statement is Exit/Break/raise -- runs at most once }
-      if GateDue(Guard, NarrowRule, GateKept, ['loop-executes-at-most-once']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['loop-executes-at-most-once']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce(EffPath);
       { v0.63: Format() specifier/argument count + literal type mismatch (one walk, two ids) }
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_FORMAT_CALL) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_FORMAT_CALL) then
         for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(EffPath, FlowStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v0.63: try..except that swallows the exception (no raise/log/HandleException) }
-      if GateDue(Guard, NarrowRule, GateKept, ['try-except-swallowed']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['try-except-swallowed']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(EffPath);
       { v0.63: dataset opened without a matching Close in a finally block }
-      if GateDue(Guard, NarrowRule, GateKept, ['dataset-open-without-close']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen(EffPath, FlowStore, FlowFid, FlowLibStore);
+      if GateDue(Guard, GateRule, GateKept, ['dataset-open-without-close']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen(EffPath, FlowStore, FlowFid, FlowLibStore);
       { v0.63: critical section acquired without a matching Leave/Release in finally }
-      if GateDue(Guard, NarrowRule, GateKept, ['criticalsection-not-released']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection(EffPath, FlowStore, FlowFid, FlowLibStore);
+      if GateDue(Guard, GateRule, GateKept, ['criticalsection-not-released']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection(EffPath, FlowStore, FlowFid, FlowLibStore);
       { v0.63: routine with more than 5 Exit statements }
-      if GateDue(Guard, NarrowRule, GateKept, ['too-many-exit-points']) then Findings:= Findings + RoutineMetricFindings(EffPath, 'too-many-exit-points', Cfg);
-      if GateDue(Guard, NarrowRule, GateKept, ['stat-gated-destructive']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckStatGatedDestructive(EffPath);
+      if GateDue(Guard, GateRule, GateKept, ['too-many-exit-points']) then Findings:= Findings + RoutineMetricFindings(EffPath, 'too-many-exit-points', Cfg);
+      if GateDue(Guard, GateRule, GateKept, ['stat-gated-destructive']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckStatGatedDestructive(EffPath);
       { v0.63: cyclomatic complexity over 15 }
-      if GateDue(Guard, NarrowRule, GateKept, ['cyclomatic-complexity']) then Findings:= Findings + RoutineMetricFindings(EffPath, 'cyclomatic-complexity', Cfg);
-      if GateDue(Guard, NarrowRule, GateKept, ['cognitive-complexity']) then Findings:= Findings + RoutineMetricFindings(EffPath, 'cognitive-complexity', Cfg);
+      if GateDue(Guard, GateRule, GateKept, ['cyclomatic-complexity']) then Findings:= Findings + RoutineMetricFindings(EffPath, 'cyclomatic-complexity', Cfg);
+      if GateDue(Guard, GateRule, GateKept, ['cognitive-complexity']) then Findings:= Findings + RoutineMetricFindings(EffPath, 'cognitive-complexity', Cfg);
       { v0.63: virtual/dynamic method called from a constructor of its own class }
-      if GateDue(Guard, NarrowRule, GateKept, ['virtual-method-in-constructor']) then Findings:= Findings
+      if GateDue(Guard, GateRule, GateKept, ['virtual-method-in-constructor']) then Findings:= Findings
         + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckVirtualInConstructor(EffPath, FlowStore, FlowFid);
       { M2: flow-sensitive checks (definite-assignment etc.).
 
@@ -6148,7 +6258,7 @@ begin
         dataflow findings are noise; a project file's store is never named
         `library-`, so its flow run is unchanged.
         DLTester DLT.T4fs3.LspLibraryFlowTimeoutGuard. }
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_FLOW) and (not FlowIsLibrary) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_FLOW) and (not FlowIsLibrary) then
       begin
         TraceLintChecker('flow');
         for F in DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(EffPath, FlowStore, FlowFid, FlowLibStore,
@@ -6160,7 +6270,7 @@ begin
         continues the chain -- without them EFoo = class(Exception) is reported
         as needing a 'T' prefix. }
       TraceLintChecker('naming');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_NAMING) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_NAMING) then
         for F in DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check(EffPath, Cfg.Naming, FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v0.68: dead-code checks (unused-parameter, identical-then-else, referenced-never-set)
@@ -6170,79 +6280,80 @@ begin
         boolean-expression-complexity (#6, thresholds) + exception-constructed-but-not-raised
         + duplicate-exception-handler (#7) -- all from the same TDeadCodeChecker.Check }
       TraceLintChecker('dead-code');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_DEAD_CODE) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_DEAD_CODE) then
         for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
           EffPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
           Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0, GateKept) do { 2.5 PROFILECERT26 }
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { Clippy-parity wave (L0): the seven new per-file checker units. }
       TraceLintChecker('controlflow');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_CONTROL_FLOW) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_CONTROL_FLOW) then
         for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('expr');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_EXPR) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_EXPR) then
         for F in DRagLint.Diagnostics.ExprChecks.TExprChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('decl');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_DECL) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_DECL) then
         for F in DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('size');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_SIZE) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_SIZE) then
         for F in DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('concurrency');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_CONCURRENCY) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_CONCURRENCY) then
         for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('disallowed');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_DISALLOWED) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_DISALLOWED) then
         for F in DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('modernize');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_MODERNIZE) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_MODERNIZE) then
         for F in DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('pp');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_PP) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_PP) then
         for F in DRagLint.Diagnostics.PpChecks.TPpChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { Gap-rules wave (G0): the five new per-file checker units. }
       TraceLintChecker('ownership');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_OWNERSHIP) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_OWNERSHIP) then
         for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('boundsnil');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_BOUNDS_NIL) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_BOUNDS_NIL) then
         for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(EffPath, Cfg, FlowStore, FlowFid,
-          LintGateOpen(NarrowRule, GateKept, ['fixed-array-counter-unchecked'])) do
+          LintGateOpen(GateRule, GateKept, ['fixed-array-counter-unchecked'])) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('exceptionthread');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_EXCEPTION_THREAD) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_EXCEPTION_THREAD) then
         for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('declparity');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_DECL_PARITY) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_DECL_PARITY) then
         for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('parityext');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_PARITY_EXT) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_PARITY_EXT) then
         for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('lifetimeshape');
-      if GateDue(Guard, NarrowRule, GateKept, LINT_GATE_LIFETIME_SHAPE) then
+      if GateDue(Guard, GateRule, GateKept, LINT_GATE_LIFETIME_SHAPE) then
         for F in TLifetimeShapeChecker.Check(EffPath, FlowStore, FlowFid,
             (NarrowRule = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v151 lane FRAME: the v151 rule lanes (DRagLint.V151.Dispatch) -- .pas, its raw
         bytes and its sibling .dfm. Wants is False while no lane declares a rule. }
       TraceLintChecker('v151');
-      if Guard.Open(TV151Dispatch.RuleIds, TV151Dispatch.Wants(NarrowRule) and LintGateOpen(NarrowRule, GateKept, TV151Dispatch.RuleIds), {ASelfGuarded=}True) then { TAILS168 }
+      if Guard.Open(TV151Dispatch.RuleIds, TV151Dispatch.Wants(LintSubRule(GateRule, TV151Dispatch.RuleIds)) and LintGateOpen(GateRule, GateKept, TV151Dispatch.RuleIds), {ASelfGuarded=}True) then { TAILS168 }
       begin
-        var FileCtx: TV151FileCtx:= TV151FileCtx.Make(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore, NarrowRule);
+        var FileCtx: TV151FileCtx:= TV151FileCtx.Make(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore, LintSubRule(GateRule, TV151Dispatch.RuleIds));
         if (FlowStore <> nil) or (AArgs.ProjectPath <> '') then
           FileCtx.ProgramHasConsole:= ProgramConsoleProbe(FlowStore, FlowDb, AArgs.ProjectPath);
+        FileCtx.FixAsked:= AArgs.FixRule;
         FileCtx.Keep:= GateKept; { 2.6 KNOWN26: as in lint-all; without it the lanes ran every rule and --disable only hid the findings }
         for F in TV151Dispatch.CheckFile(FileCtx) do
           if (NarrowRule = '') or SameText(NarrowRule, F.RuleId) then Findings:= Findings + [F];
@@ -6251,7 +6362,7 @@ begin
         lint-all uses CheckProject instead (LATER task) so within-file clones are
         not double-reported. }
       TraceLintChecker('clone');
-      if WantsDue(Guard, NarrowRule, ['duplicate-code']) and Cfg.IsEnabled('duplicate-code') then { DISABLEFIX-167 }
+      if WantsDue(Guard, GateRule, ['duplicate-code']) and Cfg.IsEnabled('duplicate-code') then { DISABLEFIX-167 }
         for F in DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check(EffPath, Cfg.ThresholdFor('duplicate-code', DRagLint.Diagnostics.CloneChecks.DUPLICATE_CODE_MIN_TOKENS)) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { THE PROJECT-WIDE RULES THAT ARE COMPUTABLE FOR ONE FILE.
@@ -6316,17 +6427,17 @@ begin
           { Which rules a marker in this file names -- read once, for the two passes
             below that may skip a rule the final filter would drop. }
           var Marked: TArray<string>:= MarkedRuleIds([EffPath, MyPath]);
-          if Guard.Open(LINT_GATE_PROJECT_RULES, LintRuleWants(NarrowRule, LINT_GATE_PROJECT_RULES), {ASelfGuarded=}True) then
+          if Guard.Open(LINT_GATE_PROJECT_RULES, LintRuleWants(GateRule, LINT_GATE_PROJECT_RULES), {ASelfGuarded=}True) then
           begin
             TraceLintChecker('project-rules');
             { The opt-in-gated rules through the same ShouldKeep gate lint-all uses: the ON ones
               (LINT_FILE_OPTIN_ON) unless disabled, and the OFF ones the config / --enable turns on. }
             var FileOptIn: TArray<string>:= LintFileOptIn(Cfg);
             var WholeGraph: TFunc<string, TArray<TLintFinding>>:=
-              WholeGraphProvider(FlowStore, FlowLibStore, FlowDb, FlowLibUsed, NarrowRule,
+              WholeGraphProvider(FlowStore, FlowLibStore, FlowDb, FlowLibUsed, GateRule,
                                  RuleKeptByRun(AArgs, Cfg, Marked));
             for F in DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
-                       FlowStore, NarrowRule, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), FlowLibStore,
+                       FlowStore, LintListedRules(GateRule, LINT_GATE_PROJECT_RULES), MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), FlowLibStore,
                        FileOptIn, {AOnlyFileId=}FlowFid, WholeGraph, MakeSiblingProjectLister(AArgs),
                        LoadLintConfig(AArgs).EffectiveIdeRequiredUnits) do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
@@ -6334,14 +6445,14 @@ begin
             { E18 T15b: circular-uses for EVERY unit of a cycle, on the uses line, with the
               `cycles --fix` command -- the Structure tree's "Fix this cycle" node. WholeGraph is
               memoised, so the second ask is the same answer Run just used. }
-            if (NarrowRule = '') or SameText(NarrowRule, 'circular-uses') then
+            if LintRuleWants(GateRule, ['circular-uses']) then
               Findings:= CircularUsesForFile(Findings, FlowStore, FlowFid, MyPath, WholeGraph('circular-uses'),
                 AArgs.ProjectPath, (if FlowDb <> '' then FlowDb else AArgs.DbPath));
             { the pass above read this file's uses from the INDEX; the buffer is
               what the user is looking at }
             Findings:= ReconcileUnusedUnitsWithBuffer(Findings, EffPath);
           end;
-          if WantsDue(Guard, NarrowRule, ['used-unit-not-resolvable']) then
+          if WantsDue(Guard, GateRule, ['used-unit-not-resolvable']) then
           begin
             TraceLintChecker('used-unit-resolvable');
             var UnitLibDb: string:= UsedUnitLibraryDb(AArgs);
@@ -6350,7 +6461,7 @@ begin
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
                 Findings:= Findings + [F];
           end;
-          if WantsDue(Guard, NarrowRule, LINT_GATE_CLASS_METRICS) then
+          if WantsDue(Guard, GateRule, LINT_GATE_CLASS_METRICS) then
           begin
             TraceLintChecker('class-metrics');
             for F in DRagLint.Lint.ClassMetrics.TClassMetrics.Run(FlowStore, Cfg, NarrowRule,
@@ -6358,17 +6469,24 @@ begin
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
                 Findings:= Findings + [F];
           end;          { taint wave T2: the sinks of THIS file; the walk may leave it (callers, fields, library) }
-          if WantsDue(Guard, NarrowRule, LINT_GATE_TAINT) and TaintWanted(RuleKeptByRun(AArgs, Cfg, Marked)) then
+          if WantsDue(Guard, GateRule, LINT_GATE_TAINT) and TaintWanted(RuleKeptByRun(AArgs, Cfg, Marked)) then
           begin
             TraceLintChecker('taint');
             Findings:= Findings + RunTaintRules(FlowStore, FlowLibStore, [FlowFid], Cfg, NarrowRule, MyPath);
           end;
-          if WantsDue(Guard, NarrowRule, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]) then   { 1.53 FR-LINT: field repository facts }
+          if WantsDue(Guard, GateRule, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]) then   { 1.53 FR-LINT: field repository facts }
           begin
-            var SchemaRun: TSchemaLintResult:= RunSchemaRules(FlowStore, LocateFieldRepository(IfdefProjectFile(AArgs, FlowDb), AArgs.RepoPath), FlowFid);  // dl:ok query-in-loop@4d2b -- REVIEWED 2026-12-21 LSPS2: lint <path> runs the schema rules once per linted file; the repository is opened once per file by design (pre-existing loop, only the --repo argument changed)
+            var SchemaRun: TSchemaLintResult:= RunSchemaRules(FlowStore, LocateFieldRepository(IfdefProjectFile(AArgs, FlowDb), AArgs.RepoPath), FlowFid);
             ReportSchemaRun(SchemaRun, AArgs.Quiet);
             for F in SchemaRun.Findings do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then Findings:= Findings + [F];
+          end;
+          if Guard.Open(['index rules'], True, {ASelfGuarded=}True) then { 2.9 QRULE29: *.dlrule.json }
+          begin
+            UseIndexRules(AArgs, FlowDb);
+            var IndexKept: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, nil);
+            Findings:= Findings + IndexRuleFindings(FlowDb,
+              function(AId: string): Boolean begin Result:= LintRuleWants(GateRule, [AId]) and IndexKept(AId); end, MyPath, INDEX_RULES_LINT_MS);
           end;
         finally
           SibKeep .Free;
@@ -6378,11 +6496,11 @@ begin
       if (FlowStore <> nil) and (FlowFid > 0) and LintFileRunsDocRules(AArgs) then
       begin
         var DocDb: string := if FlowDb <> '' then FlowDb else AArgs.DbPath;
-        if WantsDue(Guard, NarrowRule, LINT_GATE_DOC_DRIFT) then
+        if WantsDue(Guard, GateRule, LINT_GATE_DOC_DRIFT) then
           for F in DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(
                      FlowStore, DocRenderOptionsFor(AArgs, DocDb), FlowFid) do
             if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
-        if WantsDue(Guard, NarrowRule, ['missing-doc']) then
+        if WantsDue(Guard, GateRule, ['missing-doc']) then
           for F in DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc(FlowStore, FlowFid) do
             if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       end;
@@ -6551,6 +6669,9 @@ begin
     (run_flag_verb_map caught the note pointing them at a flag they lack). }
   if AArgs.Fix and AArgs.Apply and (not LintFileRunsDocRules(AArgs)) then
     Writeln(ErrOutput, 'drag-lint: note: --fix --apply without --project-rules: doc-drift/missing-doc findings are not produced, so no doc fixes are applied.');
+  { 2.9 DOCEX29: named here it would answer 0 findings, and that is not "every example compiles" }
+  if SameText(AArgs.Rule, RULE_DOC_EXAMPLE) then
+    EmitStatusLine(AArgs, 'drag-lint: note: ' + RULE_DOC_EXAMPLE + ' runs in lint-all only; for one unit use document --check-examples --unit <file.pas>.');
   { v1511 R10: a one-file --fix was silent that some rules are judged only by lint-all, so
     neither their findings nor a review-marker-unused on a dl:ok naming them is fixed by
     this run. Same list the marker judgement withholds (LintUnjudgedMarkerRules). }
@@ -6565,8 +6686,7 @@ begin
 
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
-    procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end,
+    FindingsTextEmitter(AArgs),
     { Item 1b: the scanned set makes review-marker-unused and
       review-marker-malformed reachable from `lint` at all. Both were structurally
       impossible here -- this argument was nil -- so a file could carry a marker
@@ -7019,6 +7139,17 @@ begin
   Result.AddPair('rules', Rules);
 end;
 
+{ 2.9 --timings: the times as a notice row; nil without the flag. The time of writing the report is not in it: the row is
+  part of the report. The table on stderr has it. }
+function TimingsRow(const ATimer: ILintPhaseTimer): TJSONObject;
+begin
+  var Times: TJSONObject:= ATimer.ToJson;
+  if Times = nil then Exit(nil);
+  Result:= TJSONObject.Create;
+  AddNoteRowPairs(Result, NOTICE_LINT_TIMINGS, 'where the time of this run went', 'timings-asked');
+  Result.AddPair('timings', Times);
+end;
+
 /// <summary>2.5 DPRLESSRULES25: the program-file rules this lint-all run wants over an index with no .dpr.</summary>
 /// <param name="AArgs">The run's arguments: --rule / --rules narrow "wanted" as in LibraryRulesNotRun.</param>
 /// <param name="ACfg">The run's lint config (enable / disable over the catalog default).</param>
@@ -7082,6 +7213,58 @@ type
     /// <returns>The row; nil when nothing was withheld.</returns>
     function JsonRow: TJSONObject;
   end;
+
+/// <summary>2.9 W3-6: the notice row on the indexes of other projects: "used" names each one that was asked, its file and
+/// the checks that report nothing because that project uses the symbol; "left_out" each one that could not be opened
+/// (not-opened) or is missing or older than its sources (not-current).</summary>
+/// <param name="AArgs">Parsed args (--shared-db none).</param>
+/// <param name="ANotes">The lines stderr got; they are the row's message.</param>
+/// <param name="AWithheld">The withheld checks, which name the projects that are not current.</param>
+/// <returns>The row, owned by the caller; nil when no other project was concerned.</returns>
+function OtherIndexesRow(const AArgs: TArgs; const ANotes: TArray<string>; const AWithheld: TSharedChecksWithheld): TJSONObject;
+var
+  Item: TJSONObject;
+begin
+  var Used: TJSONArray:= TJSONArray.Create;
+  var LeftOut: TJSONArray:= TJSONArray.Create;
+  var Shut: TArray<string>:= nil;
+  for var Use: TOtherIndexUse in OtherIndexUses do
+  begin
+    if Use.Opened and not Use.Asked then Continue; { it does not list the unit, or it is among AWithheld }
+    Item:= TJSONObject.Create;
+    Item.AddPair('name', Use.Name);
+    if Use.Opened then
+    begin
+      Item.AddPair('db', Use.Db);
+      Item.AddPair('used_there', TJSONNumber.Create(Use.UsedThere));
+      Used.AddElement(Item);
+      Continue;
+    end;
+    Item.AddPair('reason', 'not-opened');
+    Item.AddPair('db', Use.Db);
+    LeftOut.AddElement(Item);
+    Shut:= Shut + [Use.Name];
+  end;
+  for var P: TPair<string, Integer> in AWithheld.Projects do
+  begin
+    if MatchText(P.Key, Shut) then Continue;
+    Item:= TJSONObject.Create;
+    Item.AddPair('name', P.Key);
+    Item.AddPair('reason', 'not-current');
+    Item.AddPair('checks_withheld', TJSONNumber.Create(P.Value));
+    LeftOut.AddElement(Item);
+  end;
+  if (Used.Count = 0) and (LeftOut.Count = 0) and not AsksNoOtherProject(AArgs) then
+  begin
+    Used.Free;
+    LeftOut.Free;
+    Exit(nil);
+  end;
+  Result:= TJSONObject.Create;
+  AddNoteRowPairs(Result, NOTICE_OTHER_INDEXES, (if ANotes = nil then AWithheld.NoteLine else string.Join(' ', ANotes)), 'shared-units');
+  Result.AddPair('used', Used);
+  Result.AddPair('left_out', LeftOut);
+end;
 
 function TSharedChecksWithheld.NoteLine: string;
 begin
@@ -7295,20 +7478,23 @@ type
     FOpen  : string ; { name of the phase in progress, '' when none }
     FMark  : Int64  ; { tick stamp at which FOpen began }
     FStart : Int64  ; { tick stamp of Init, for the TOTAL line }
+    FTimer : ILintPhaseTimer; { 2.9 --timings; the same phases }
     procedure CloseOpenPhase;
   public
     /// <summary>Arms the profiler if DRAGLINT_PROFILE is set; otherwise every
     /// method on this record is a no-op.</summary>
     /// <param name="AHeader">Run identification printed above the breakdown.</param>
-    procedure Init(const AHeader: string);
+    /// <param name="ATimer">Gets every phase too (--timings).</param>
+    procedure Init(const AHeader: string; const ATimer: ILintPhaseTimer);
     /// <summary>Closes the phase in progress (printing its cost) and opens AName.</summary>
     procedure Phase(const AName: string);
     /// <summary>Closes the last phase and prints the TOTAL line. Safe to call twice.</summary>
     procedure Done;
   end;
 
-procedure TLintPhaseProfiler.Init(const AHeader: string);
+procedure TLintPhaseProfiler.Init(const AHeader: string; const ATimer: ILintPhaseTimer);
 begin
+  FTimer := ATimer;
   FActive:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
   FOpen  := '';
   if not FActive then Exit;
@@ -7333,6 +7519,7 @@ end; // procedure
 procedure TLintPhaseProfiler.Phase(const AName: string);
 begin
   BeatStep(AName); { 1.40 heartbeat: every lint-all phase, profiled or not }
+  FTimer.Enter(AName);
   if not FActive then Exit;
   CloseOpenPhase;
   FOpen:= AName;
@@ -7359,7 +7546,7 @@ const
     cannot silently skew: DLTester DLT.T4as1.LintallProgressPhases asserts the sequence
     is monotonic and that 100 appears only last. }
   LINTALL_SCAN_PCT    = 90;
-  LINTALL_TAIL_PHASES = 14;
+  LINTALL_TAIL_PHASES = 15;
 
 /// <summary>152c INCR (M4): drops the parser-error / syntax-error findings of an include file that is
 /// only ever included inside a uses clause.</summary>
@@ -7587,11 +7774,6 @@ begin
   ASetup.Counts:= function(AId: string): Boolean begin Result:= LintRuleWants(Asked, [AId]) and Kept(AId); end;
 end;
 
-const
-  { 1.67 TAILS167-LINT T2: a lint-all --rule list naming more v151-lane ids than this runs the v151 dispatch
-    once, unnarrowed, instead of once per id (see DoLintAll). }
-  V151_PER_ID_MAX = 10;
-
 { 1.69 SONAR-4 (G-71): the index lint-all --counterpart-db names, opened read-only once per run; nil (with a note on
   stderr) when the flag is absent or the file cannot be opened -- sent-not-handled is then silent, never guessed. }
 function OpenCounterpartStore(const AArgs: TArgs): ISymbolStore;
@@ -7649,7 +7831,6 @@ var
   Linter   : DRagLint.Lint.Linter.TLinter;
   F        : TLintFinding                ;
   OutPath  : string                      ;
-  LayersCfg: string                      ;
   FileIdx  : Integer                     ;
   LastPct  : Integer                     ;
   Pct      : Integer                     ;
@@ -7704,6 +7885,7 @@ begin
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
   if RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
+  BeginIndexRules;
   { wave 148 RO: an unknown --rule id was a silent empty report here (lint and lint-project already refuse it). }
   if AArgs.Rule <> '' then
   begin
@@ -7717,8 +7899,14 @@ begin
     Exit(2);
   end;
   if LintAllRefusesFile(AArgs) or not ExplicitDbsExist(AArgs, 'lint-all') then Exit(2);
+  if (Length(AArgs.SharedDbs) > 1) and MatchText(NO_OTHER_INDEX, AArgs.SharedDbs) then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint-all: --shared-db none asks no other project; it cannot stand beside a --shared-db <db>. Nothing was answered.');
+    Exit(2);
+  end;
+  JudgeAlone(AsksNoOtherProject(AArgs));
   for var SharedDb: string in AArgs.SharedDbs do
-    if not TFile.Exists(SharedDb) then
+    if not AsksNoOtherProject(AArgs) and not TFile.Exists(SharedDb) then
     begin
       Writeln(ErrOutput, Format('ERROR: lint-all: --shared-db does not exist: %s. Nothing was answered.', [SharedDb]));
       Exit(2);
@@ -7821,7 +8009,9 @@ begin
   if ProjectDb = '' then begin EmitStatusLine(AArgs, 'ERROR: no drag-lint index found. Pass --db <index.sqlite> or build the index first.'); Exit (2 ); end;
 
   { Open project store }
-  Prof.Init('lint-all ' + ExtractFileName(ProjectDb));
+  var Timer: ILintPhaseTimer:= NewPhaseTimer(AArgs.Timings,
+    if LintNarrowRule(AArgs.Rule + AArgs.RuleList) <> '' then 'no rule of this run needs it' else 'its rules are switched off');
+  Prof.Init('lint-all ' + ExtractFileName(ProjectDb), Timer);
   Prof.Phase('open store');
   { READ-ONLY (D24): lint-all reads the index and writes source only (--fix).
     The writable open plus Migrate rewrote the stamp pages on every run --
@@ -8048,28 +8238,19 @@ begin
   var V151Ids: TArray<string>:= TV151Dispatch.RuleIds;
   var V151Wanted: Boolean:= (Length(V151Ids) > 0) and LintRuleWants(Nr, V151Ids);
   var HasConsole: TProgramConsoleProbe:= ProgramConsoleProbe(Store, ProjectDb, AArgs.ProjectPath);
-  { A list naming SEVERAL v151 ids runs the dispatch once per id, each narrowed to its
-    lane, keeping only that id's findings: narrowed to '' every v151 lane ran (121 s of
-    the 125 s list run on YADF vs 5.8 s for one id). }
-  var V151Runs: TArray<string>:= [LintSubRule(Nr, V151Ids)];
-  if Nr.Contains(',') and (V151Runs[0] = '') then
-  begin
-    V151Runs:= nil;
-    for var V151Id: string in Nr.Split([',']) do
-      if MatchText(V151Id, V151Ids) then V151Runs:= V151Runs + [V151Id];
-    { 1.67 TAILS167-LINT T2: but every run re-makes the context and re-reads the bytes and the form of every
-      file, so past V151_PER_ID_MAX listed ids ONE unnarrowed pass is cheaper (the 139 OFF ids on YADF: the
-      per-id passes made the scan slot 3.4x slower). Same findings: main dispatch opts the --rule list in
-      (Enable), so every listed OFF rule still runs, and the report keeps the listed ids only (RuleList). }
-    if Length(V151Runs) > V151_PER_ID_MAX then V151Runs:= [''];
-  end;
+  { One listed v151 id narrows the dispatch to it. Several run in ONE pass with '' (2.9 LINTSPEED29; before, up to ten ids
+    took a pass each, and more than ten ran every v151 rule): the keep answer of the context is what narrows them, and the
+    dispatcher does not call a lane that has none of them. The report keeps the listed ids only (RuleList). }
+  var V151Nr: string:= if NamesNotice(Nr) then '' else LintSubRule(Nr, V151Ids);
   if not AArgs.NoPreprocess then InstallLintIncludeContexts(Store, FilePaths, AArgs.ProjectPath);
   { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop.
     2.1 N26: the marker scan reads and lower-cases EVERY file of the run (about 14 s on a 600-unit
     client); FilePaths is fixed from here on and nothing below edits a source before
-    FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan. }
-  var RunMarked: TArray<string>:= MarkedRuleIds(FilePaths);
-  var FlowKeep: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, RunMarked);
+    FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan.
+    2.9 LINTSPEED29: a marker can only keep a rule the filter drops, so a narrowed run whose rules are all kept
+    does not look for them. And the answer covers the --rule list: what is not listed is not computed. }
+  var RunMarked: TArray<string>:= if AllKept(Nr, OwnKept) then nil else MarkedRuleIds(FilePaths);
+  var FlowKeep: TFunc<string, Boolean>:= NarrowedKeep(Nr, RuleKeptByRun(AArgs, Cfg, RunMarked));
   DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.ResetRuleCounters; { 2.5 PROFILECERT26: per-run rule-work counters }
   DRagLint.Diagnostics.AstChecks.TAstChecker.ResetTypeAwareCounters;
   V151Wanted:= V151Wanted and LintGateOpen(Nr, FlowKeep, V151Ids); { TAILS168: every v151 id dropped -> no dispatch }
@@ -8081,11 +8262,18 @@ begin
   Prof.Phase(Format('per-file scan (%d files)', [Length(FilePaths)]));
   Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
   Linter.OnlyRuleId:= Nr;
-  Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds; { DISABLEFIX-167: --disable narrows execution too }
+  { DISABLEFIX-167: --disable narrows execution too; 2.9: so does the OFF state of a query rule }
+  Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds + QueryRulesLeftOff(AArgs, Cfg, Linter.DefaultDisabledRuleIds, RunMarked);
   Linter.ManyFiles:= Nr = ''; { 2.0 LINTSPEED: merged .scm queries; a run narrowed to a few rules has nothing to merge }
   { exception-class-unit stage 1. Empty unless the lint config carries an
     "exceptions" block with a "unit" key; empty means the harvest never runs. }
   Linter.ExceptionsUnit:= Cfg.ExceptionsUnit;
+  var QueryWanted: Boolean:= Linter.WantsPascal; { 2.9: a query rule is among the rules of the run }
+  var ScanIdle: Boolean:= False;                { 2.9: the first file showed that no rule of the run is a per-file one }
+  FillChar(GScanT, SizeOf(GScanT), 0);
+  FillChar(GScanN, SizeOf(GScanN), 0);
+  FillChar(GScanRan, SizeOf(GScanRan), 0);
+  GScanAppend:= 0;
   { PF2 (150): unit-missing-from-uses' store-wide bound-ref memo, owned by this run }
   var MissingMemo: TMissingUsesMemo:= TMissingUsesMemo.Create;
   var MissingLookups, MissingReads: Int64;
@@ -8119,6 +8307,11 @@ begin
         { v12 (M1): the precise store-path string-equality built-in (in CheckTypeAware
           below) supersedes the broad .scm rule when a store is present -- drop the
           .scm findings so we don't double-report and so its type-blind FPs are gone. }
+        if ScanIdle then
+        begin
+          TSourceFile.ReadAllBytes(PasPath); { a file that cannot be read is named in every run }
+          Continue;
+        end;
         var ScanFid: Int64:= if Store <> nil then Store.FindFileIdByPath(PasPath) else 0; { 2.0 LINTSPEED: one lookup per file, every check below takes it }
         GScanTgt := ScanList;               { B2 attribution -- see ScanAdd }
         GScanPrev:= TStopwatch.GetTimeStamp;
@@ -8126,7 +8319,7 @@ begin
         var Guard: TRuleGuard:= TRuleGuard.Start(PasPath);
         while Guard.NextPass do
         try
-        if Guard.Open(['query rules'], True, {ASelfGuarded=}True) then
+        if Guard.Open(['query rules'], QueryWanted, {ASelfGuarded=}True) then
         begin
         var LintF: TArray<TLintFinding>;
         var QueryOracle: ITypeOracle:= nil;
@@ -8270,18 +8463,19 @@ begin
         ScanMark(36);  // dl:ok large-magic-number@e974 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { v151 lane FRAME: the v151 rule lanes, per file (same hook as DoLint). }
         if Guard.Open(V151Ids, V151Wanted, {ASelfGuarded=}True) then
-          for var V151Nr: string in V151Runs do
           begin
+            GScanDue:= True;
             var FileCtx: TV151FileCtx:= TV151FileCtx.Make(PasPath, Cfg, Store, ScanFid, LibStore, V151Nr);
             FileCtx.Keep:= FlowKeep; { 2.4 PROFILECERT24: a lane skips an id the run's filter drops }
+            FileCtx.Narrowed:= Nr <> '';
             FileCtx.ProgramHasConsole:= HasConsole;
-            for F in TV151Dispatch.CheckFile(FileCtx) do
-              if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then ScanList.Add(F);
+            ScanList.AddRange(TV151Dispatch.CheckFile(FileCtx));
           end;
         ScanMark(37);  // dl:ok large-magic-number@96e9 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         except
           on E: Exception do Guard.Failed(E);
         end;
+        ScanIdle:= not Guard.AnyOpened;
       except
         on E: EIndexTooOld do raise; { every file would be skipped for it: say it once and report nothing }
         on ESettingsUnreadable do raise; { an ESourceUnreadable, but it ends the run }
@@ -8319,6 +8513,8 @@ begin
     GScanTgt:= nil; { the list dies below; ScanAdd must not see it again }
     ScanList.Free;
   end; // try
+  Timer.Due((Length(FilePaths) = 0) or not ScanIdle);
+  for var Slot: Integer:= 0 to SCAN_SLOTS - 1 do Timer.AddCheck(SCAN_LABELS[Slot], GScanT[Slot] / TStopwatch.Frequency, GScanRan[Slot]);
   if LintStoodAt >= 0 then
   begin
     Writeln(ErrOutput, Format('lint-all: stopped by a maintenance stand-down after %d of %d file(s) -- PARTIAL result (project-wide rules not run); re-run to complete.', [LintStoodAt, Length(FilePaths)]));
@@ -8614,7 +8810,7 @@ begin
       ProjWanted:= ProjectRulesKept(FlowKeep, OptIn, ProjRules);
     if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then { after the count is known: the scan table above is printed before it }
       Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
-    if ProjGuard.Open(LINT_GATE_PROJECT_RULES, ProjWanted, {ASelfGuarded=}True) then
+    if Timer.Due(ProjGuard.Open(LINT_GATE_PROJECT_RULES, ProjWanted, {ASelfGuarded=}True)) then
     begin
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
         Store, ProjRules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
@@ -8641,20 +8837,20 @@ begin
     verb's final filter would drop and no marker names -- on defaults that is
     ComputeAllFanIn. }
   LintPhase('class-metrics');
-  if WantsDue(ProjGuard, Nr, LINT_GATE_CLASS_METRICS) then
+  if Timer.Due(WantsDue(ProjGuard, Nr, LINT_GATE_CLASS_METRICS)) then
     Findings:= Findings + DRagLint.Lint.ClassMetrics.TClassMetrics.Run(Store, Cfg, LintSubRule(Nr, LINT_GATE_CLASS_METRICS),
-      {AOnlyFileId=}0, RuleKeptByRun(AArgs, Cfg, RunMarked));  { taint wave T2: store-backed interprocedural taint over every file of the index }
+      {AOnlyFileId=}0, FlowKeep);  { taint wave T2: store-backed interprocedural taint over every file of the index }
   LintPhase('taint');
-  if WantsDue(ProjGuard, Nr, LINT_GATE_TAINT) and TaintWanted(RuleKeptByRun(AArgs, Cfg, RunMarked)) then
+  if Timer.Due(WantsDue(ProjGuard, Nr, LINT_GATE_TAINT) and TaintWanted(FlowKeep)) then
     Findings:= Findings + RunTaintRules(Store, LibStore, Store.GetAllFileIds, Cfg, LintSubRule(Nr, LINT_GATE_TAINT), '');
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join), so it can only
     run where a store is open; ON by default (see RuleCatalog). }
   LintPhase('missing-doc');
-  if WantsDue(ProjGuard, Nr, ['missing-doc']) then
+  if Timer.Due(WantsDue(ProjGuard, Nr, ['missing-doc'])) then
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc(Store);
   { 1.53 FR-LINT: schema rules read the FIELD REPOSITORY (FR-3); the banner is printed once per run. }
   LintPhase('schema');
-  if WantsDue(ProjGuard, Nr, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]) then
+  if Timer.Due(WantsDue(ProjGuard, Nr, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE])) then
   begin
     var SchemaRun: TSchemaLintResult:= RunSchemaRules(Store, LocateFieldRepository(IfdefProjectFile(AArgs, ProjectDb), AArgs.RepoPath), 0);
     ReportSchemaRun(SchemaRun, AArgs.Quiet);
@@ -8665,9 +8861,14 @@ begin
   { The seealso flag MUST match what `document` wrote the managed blocks under,
     or the staleness compare measures the option difference, not drift. }
   LintPhase('doc-drift');
-  if WantsDue(ProjGuard, Nr, LINT_GATE_DOC_DRIFT) and (AArgs.Fix or LintGateOpen(Nr, FlowKeep, LINT_GATE_DOC_DRIFT)) then { 2.4 PROFILECERT24: every doc id dropped (a --profile) -> no doc-drift build }
+  if Timer.Due(WantsDue(ProjGuard, Nr, LINT_GATE_DOC_DRIFT) and (AArgs.Fix or LintGateOpen(Nr, FlowKeep, LINT_GATE_DOC_DRIFT))) then { 2.4 PROFILECERT24: every doc id dropped (a --profile) -> no doc-drift build }
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, ProjectDb));
   { 1.68 LINTPERF3: the v151 CheckProject lanes get a row of their own -- doc-drift's row carried them (ORM3 SERVER 532 s, of which TDocDrift 293 s). }
+  if WantsDue(ProjGuard, Nr, [RULE_DOC_EXAMPLE]) and OwnKept(RULE_DOC_EXAMPLE) then { 2.9 DOCEX29: starts the compiler, so only when it is asked for }
+  begin
+    LintPhase(RULE_DOC_EXAMPLE);
+    Findings:= Findings + DocExampleFindings(AArgs, Store, FilePaths, IfdefProjectFile(AArgs, ProjectDb));
+  end;
   LintPhase('v151 project checks');
   { 1.52.2 Q5 (owner): unit-not-in-dpr covers the whole compile closure minus the library /
     third-party roots; computed once, for the host check below and the v152 PROJ2 lane (O05). }
@@ -8680,6 +8881,7 @@ begin
     DprRootsKnown:= True;
   end;
   { v151 lane FRAME: the v151 rule lanes' project-wide checks, once per run. }
+  Timer.Due(V151Wanted);
   if ProjGuard.Open(V151Ids, V151Wanted, {ASelfGuarded=}True) then
   begin
     { 1.52 BK-XPROJ: the sibling resolver + lister reach the project-wide v151/v152 checks
@@ -8687,18 +8889,17 @@ begin
     var V151SibKeep : TList<ISymbolStore>:= TList<ISymbolStore>.Create;
     var V151SibOwned: TObjectList<TObject>:= TObjectList<TObject>.Create(True);
     try
-      for var V151Nr: string in V151Runs do
-      begin
-        var PCtx: TV151ProjectCtx:= TV151ProjectCtx.Make(Store, LibStore, Cfg, V151Nr, FilePaths, AArgs.ProjectPath);
-        PCtx.SiblingStore:= MakeSiblingStoreResolver(AArgs, V151SibKeep, V151SibOwned);
-        PCtx.SiblingNames:= MakeSiblingProjectLister(AArgs);
-        PCtx.LibraryRoots:= DprLibRoots;
-        PCtx.RuleKept:= function(const AId: string): Boolean begin Result:= OwnKept(AId); end;  { FIX165 item 4: Wants honours the config + --rule / --enable / --disable }
-        PCtx.ProgramHasConsole:= HasConsole;  { 1.54.1 INT: the cross-unit ui-call pass asks the program too }
-        PCtx.CounterpartStore:= V151Counterpart;  { 1.69 SONAR-4 (G-71): sent-not-handled; nil without --counterpart-db }
-        for var PF: TLintFinding in TV151Dispatch.CheckProject(PCtx) do
-          if ((Length(V151Runs) = 1) or SameText(PF.RuleId, V151Nr)) and (DprRootsKnown or not SameText(PF.RuleId, 'unit-not-in-dpr')) then Findings:= Findings + [PF];
-      end;
+      var PCtx: TV151ProjectCtx:= TV151ProjectCtx.Make(Store, LibStore, Cfg, V151Nr, FilePaths, AArgs.ProjectPath);
+      PCtx.SiblingStore:= MakeSiblingStoreResolver(AArgs, V151SibKeep, V151SibOwned);
+      PCtx.SiblingNames:= MakeSiblingProjectLister(AArgs);
+      PCtx.LibraryRoots:= DprLibRoots;
+      var ListKept: TFunc<string, Boolean>:= NarrowedKeep(Nr, OwnKept);
+      PCtx.RuleKept:= function(const AId: string): Boolean begin Result:= ListKept(AId); end;  { FIX165 item 4: Wants honours the config + --rule / --enable / --disable }
+      PCtx.KeptInFullRun:= OwnKept;
+      PCtx.ProgramHasConsole:= HasConsole;  { 1.54.1 INT: the cross-unit ui-call pass asks the program too }
+      PCtx.CounterpartStore:= V151Counterpart;  { 1.69 SONAR-4 (G-71): sent-not-handled; nil without --counterpart-db }
+      for var PF: TLintFinding in TV151Dispatch.CheckProject(PCtx) do
+        if DprRootsKnown or not SameText(PF.RuleId, 'unit-not-in-dpr') then Findings:= Findings + [PF];
     finally
       V151SibKeep .Free;
       V151SibOwned.Free;
@@ -8706,24 +8907,31 @@ begin
   end;
   if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then  { 1.68 LINTPERF3: the lanes of the row above }
     for var PLine: string in TV151Dispatch.ProfileLines({AProject=}True, V151_PROFILE_TOP) do Writeln(ErrOutput, '    v151 lane ' + PLine);
+  LintPhase('rules on the index');
+  if ProjGuard.Open(['index rules'], True, {ASelfGuarded=}True) then { 2.9 QRULE29: *.dlrule.json }
+  begin
+    UseIndexRules(AArgs, ProjectDb);
+    Findings:= Findings + IndexRuleFindings(ProjectDb,
+      function(AId: string): Boolean begin Result:= LintRuleWants(Nr, [AId]) and FlowKeep(AId); end, '', INDEX_RULES_LINT_ALL_MS);
+  end;
   { v0.77: cross-file + within-file clone detection (#6). Runs ONLY here in
     lint-all (never the per-file Check) so within-file clones are reported once. }
   LintPhase('duplicate-code');
-  if WantsDue(ProjGuard, Nr, ['duplicate-code']) and Cfg.IsEnabled('duplicate-code') then { DISABLEFIX-167 }
+  if Timer.Due(WantsDue(ProjGuard, Nr, ['duplicate-code']) and Cfg.IsEnabled('duplicate-code')) then { DISABLEFIX-167 }
     Findings:= Findings + DRagLint.Diagnostics.CloneChecks.TCloneChecker.CheckProject(FilePaths, Cfg.ThresholdFor('duplicate-code', DRagLint.Diagnostics.CloneChecks.DUPLICATE_CODE_MIN_TOKENS));
   { Interface reference cycles (needs all file paths) }
   LintPhase('interface-cycles');
-  if WantsDue(ProjGuard, Nr, ['interface-reference-cycle']) then
+  if Timer.Due(WantsDue(ProjGuard, Nr, ['interface-reference-cycle'])) then
     Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles(FilePaths);
-  { Architecture layering (only if config present) }
   LintPhase('layering');
-  LayersCfg:= AArgs.LayersPath;
-  if (LayersCfg = '') and FileExists('drag-lint-layers.json') then LayersCfg:= 'drag-lint-layers.json';
-  if (LayersCfg <> '') and WantsDue(ProjGuard, Nr, ['layering-violation']) then
-    Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering(Store, LayersCfg);
+    { 2.9: with no layers file the check still runs when the rule was asked for by name: it says that the file is missing }
+    if Timer.Due(WantsDue(ProjGuard, Nr, [LAYERING_RULE]) and FlowKeep(LAYERING_RULE)
+        and ((LayersFileOf(AArgs.LayersPath) <> '') or LayeringAsked(AArgs, Cfg)),
+        (if LayersFileOf(AArgs.LayersPath) = '' then 'the project has no layers file' else '')) then
+      Findings:= Findings + LayeringFindings(AArgs, Cfg, Store);
   { DPR/dproj membership cross-check (unit-not-in-dpr) }
   LintPhase('unit-not-in-dpr');
-  var DprDue: Boolean:= WantsDue(ProjGuard, Nr, ['unit-not-in-dpr']) and DprRootsKnown;
+  var DprDue: Boolean:= Timer.Due(WantsDue(ProjGuard, Nr, ['unit-not-in-dpr']) and DprRootsKnown);
   if DprDue and (AArgs.ProjectPath <> '') then
     Findings:= Findings + DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr(AArgs.ProjectPath, FilePaths, True, DprLibRoots)
   else if DprDue then
@@ -8747,7 +8955,7 @@ begin
   { T-22: used third-party units that are neither project members nor in the
     library. Same project inference as unit-not-in-dpr above, and as narrow. }
   LintPhase(UNIT_NOT_IN_LIBRARY_RULE_ID);
-  if WantsDue(ProjGuard, Nr, [UNIT_NOT_IN_LIBRARY_RULE_ID]) then
+  if Timer.Due(WantsDue(ProjGuard, Nr, [UNIT_NOT_IN_LIBRARY_RULE_ID])) then
   begin
     var LibProj: string:= AArgs.ProjectPath;
     if LibProj = '' then LibProj:= ManifestProjectFileForDb(ProjectDb);
@@ -8759,7 +8967,7 @@ begin
     tests often sit (Micronite2027.dpr's EurekaLog block). No project -> no run:
     IfdefProjectFile returns '' and the rule reports nothing. }
   LintPhase(IFDEF_UNDEFINED_RULE_ID);
-  if WantsDue(ProjGuard, Nr, [IFDEF_UNDEFINED_RULE_ID]) then
+  if Timer.Due(WantsDue(ProjGuard, Nr, [IFDEF_UNDEFINED_RULE_ID])) then
   begin
     var IfdefProj: string:= IfdefProjectFile(AArgs, ProjectDb);
     if IfdefProj <> '' then
@@ -8775,7 +8983,7 @@ begin
   { platform-divergent-define over the same files (units + program file): a
     define one platform build has and the other lacks, where the code tests it. }
   LintPhase(PLATFORM_DIVERGENT_RULE_ID);
-  if WantsDue(ProjGuard, Nr, [PLATFORM_DIVERGENT_RULE_ID]) then
+  if Timer.Due(WantsDue(ProjGuard, Nr, [PLATFORM_DIVERGENT_RULE_ID])) then
   begin
     var DivProj: string:= IfdefProjectFile(AArgs, ProjectDb);
     if DivProj <> '' then
@@ -8814,7 +9022,7 @@ begin
   ProjGuard:= TRuleGuard.Start('');
   while ProjGuard.NextPass do
   try
-    if WantsDue(ProjGuard, Nr, ['used-unit-not-resolvable']) then
+    if Timer.Due(WantsDue(ProjGuard, Nr, ['used-unit-not-resolvable'])) then
         Findings := Findings + DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(Store, LibDb, (if AArgs.ProjectPath <> '' then AArgs.ProjectPath else ManifestProjectFileForDb(ProjectDb)));
   except
     on E: Exception do ProjGuard.Failed(E);
@@ -8956,7 +9164,9 @@ begin
       var InScope: Boolean:= (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(AFile));
       Result:= Ours and InScope and not Cfg.IsPathExcluded(AFile);
     end);
-  var OtherIndexes: TArray<string>:= OtherIndexNotes;  { 2.8 SIBLING28: which other project indexes took part, on stderr and in the report }
+  var OtherIndexes: TArray<string>:= OtherIndexNotes;
+  if AsksNoOtherProject(AArgs) then OtherIndexes:= ['lint-all: note: --shared-db none: shared units were judged with the index of ' +
+    'this project only; a symbol that only another project uses is reported'];  { 2.8 SIBLING28: which other project indexes took part, on stderr and in the report }
   for var OtherIndex: string in OtherIndexes do Writeln(ErrOutput, OtherIndex);
   LintPhase('--project scope filter');
   if ScopeSet <> nil then
@@ -9203,7 +9413,9 @@ begin
     AArgs.ChangedSince, { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
     { 1.70 LIBWARN: asked only on the --json path, which owns the row. --library-db none declares "no library" and
       keeps the JSON document as it was (the warning line is silenced the same way); the text note still says it. }
-    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow, ProgNotRun.JsonRow]; end
+    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow, ProgNotRun.JsonRow,
+          { --notices-in-findings is the 2.3 document for a consumer that never knew this notice }
+          (if AArgs.NoticesInFindings then nil else OtherIndexesRow(AArgs, OtherIndexes, Withheld)), TimingsRow(Timer)]; end
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +
@@ -9234,6 +9446,7 @@ begin
   end;
 
   Prof.Done;
+  for var TimeLine: string in Timer.Lines do Writeln(ErrOutput, TimeLine);
 end; // function
 
 // v0.48: drag-lint lint-project --db <index.sqlite> [--rule <id>] [--json]
@@ -9273,6 +9486,8 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if not RoOk then Exit(2);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
+  BeginIndexRules;
+  UseIndexRules(AArgs, AArgs.DbPath); { before the list of the rules that are off }
   { The project-level rules that ship OFF by default -- repeated-type-switch
     (v0.80 review fix: medium name-based FP, see
     .superpowers/sdd/v080-task-4-report.md) and missing-doc (ADF Task 13: a
@@ -9413,13 +9628,9 @@ begin
     for Fid2 in Store.GetAllFileIds do Paths:= Paths + [Store.GetFilePath(Fid2)];
     Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles(Paths);
   end;
-  { v0.54: architecture layering -- needs a layer config (--layers, or drag-lint-layers.json in CWD) }
-  if Guard.Open(['layering-violation'], (AArgs.Rule = '') or (AArgs.Rule = 'layering-violation')) then
-  begin
-    var Cfg: string:= AArgs.LayersPath;
-    if (Cfg = '') and FileExists('drag-lint-layers.json') then Cfg:= 'drag-lint-layers.json';
-    if Cfg <> '' then Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering(Store, Cfg);
-  end;
+  var LayerCfg: TLintConfig:= LoadLintConfig(AArgs);
+  if Guard.Open([LAYERING_RULE], LintRuleWants(AArgs.Rule + AArgs.RuleList, [LAYERING_RULE])) and RuleKeptByRun(AArgs, LayerCfg, nil)(LAYERING_RULE) then
+    Findings:= Findings + LayeringFindings(AArgs, LayerCfg, Store);
   { used-unit-not-resolvable -- flags used units resolving to no known unit }
   if Guard.Open(['used-unit-not-resolvable'], (AArgs.Rule = '') or (AArgs.Rule = 'used-unit-not-resolvable')) then
   begin
@@ -9457,14 +9668,20 @@ begin
     ProjectPhase('doc-drift');
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, AArgs.DbPath));
   end;
+  if Guard.Open(['index rules'], True, {ASelfGuarded=}True) then { 2.9 QRULE29: *.dlrule.json }
+  begin
+    ProjectPhase('rules on the index');
+    var IndexKept: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, LoadLintConfig(AArgs), nil);
+    Findings:= Findings + IndexRuleFindings(AArgs.DbPath,
+      function(AId: string): Boolean begin Result:= LintRuleWants(AArgs.Rule, [AId]) and IndexKept(AId); end, '', INDEX_RULES_LINT_ALL_MS);
+  end;
   except
     on E: Exception do Guard.Failed(E);
   end;
   ProjectPhase('report');
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
-    procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end,
+    FindingsTextEmitter(AArgs),
     Store { ADF Task 8: enables the store-backed doc-drift --fix path }
   );
 end; // function
@@ -9477,6 +9694,7 @@ end; // function
   check". Shared by MakeSiblingStoreResolver and MakeSiblingProjectLister (1.41). }
 procedure LoadSiblingNameToDb(const AArgs: TArgs; const ANameToDb: TDictionary<string, string>);
 begin
+  if AsksNoOtherProject(AArgs) then Exit;
   LoadManifestNameToDb(AArgs, ANameToDb);
   var IsCopy: Boolean:= not PrimaryDbRegistered(AArgs, ANameToDb);
   if IsCopy then
@@ -9648,7 +9866,7 @@ begin
       RoOk  : Boolean;
     begin
       Result:= nil;
-      if AProjectName = '' then Exit;
+      if (AProjectName = '') or AsksNoOtherProject(AArgs) then Exit;
       if not Resolved then
       begin
         Resolved:= True; { one attempt, success or not -- a broken manifest must not be re-parsed per symbol }

@@ -2,6 +2,78 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## comment-names-missing-member
+
+A comment names Class.Member and the class has no such member (renamed, moved or removed)
+
+The method was called Clear before. The compiler reads no comments, so the old name stays there, and the next reader searches for a method that does not exist.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Carts;
+
+interface
+
+type
+  TCart = class
+  private
+    FCount: Integer;
+  public
+    procedure Add;
+    procedure Empty;
+  end;
+
+implementation
+
+procedure TCart.Add;
+begin
+  // The counter starts again only in TCart.Clear
+  Inc(FCount);
+end;
+
+procedure TCart.Empty;
+begin
+  FCount := 0;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Carts;
+
+interface
+
+type
+  TCart = class
+  private
+    FCount: Integer;
+  public
+    procedure Add;
+    procedure Empty;
+  end;
+
+implementation
+
+procedure TCart.Add;
+begin
+  // The counter starts again only in TCart.Empty
+  Inc(FCount);
+end;
+
+procedure TCart.Empty;
+begin
+  FCount := 0;
+end;
+
+end.
+```
+
 ## doc-cref-unresolved
 
 A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
@@ -177,6 +249,76 @@ implementation
 procedure PrintTotal(ATotal: Integer);
 begin
   Writeln('Total: ', ATotal);
+end;
+
+end.
+```
+
+## doc-example-does-not-compile
+
+An example in a doc comment that is marked checked="true" does not compile against the project
+
+The method was called Add before. The example in its comment still calls the old name, and everybody who copies it gets an error. The mark checked="true" says that the example is meant to compile, so the rule compiles it.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Shelves;
+
+interface
+
+type
+  TShelf = class
+  private
+    FCount: Integer;
+  public
+    /// <summary>Puts pieces on the shelf.</summary>
+    /// <example><code checked="true">
+    /// var Shelf := TShelf.Create;
+    /// Shelf.Add(3);
+    /// Shelf.Free;
+    /// </code></example>
+    procedure Put(ACount: Integer);
+  end;
+
+implementation
+
+procedure TShelf.Put(ACount: Integer);
+begin
+  Inc(FCount, ACount);
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Shelves;
+
+interface
+
+type
+  TShelf = class
+  private
+    FCount: Integer;
+  public
+    /// <summary>Puts pieces on the shelf.</summary>
+    /// <example><code checked="true">
+    /// var Shelf := TShelf.Create;
+    /// Shelf.Put(3);
+    /// Shelf.Free;
+    /// </code></example>
+    procedure Put(ACount: Integer);
+  end;
+
+implementation
+
+procedure TShelf.Put(ACount: Integer);
+begin
+  Inc(FCount, ACount);
 end;
 
 end.

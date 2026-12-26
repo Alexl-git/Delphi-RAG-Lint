@@ -27,6 +27,23 @@ A database column as `TABLE.FIELD`, case-blind. Quotes, a schema prefix and a Pa
 
 Rows click through to the source line (a DFM event row to its handler in the unit beside the .dfm).
 
+## The events in facts.json
+
+`facts.json` of this question has a list `events` (2.9): the events of the column with the side that runs them. It is always there, also when it is empty; the picture, `field_journey.csv` and `meta.json` do not show it. No model takes part.
+
+```json
+{"event": "OnValidate", "of": "DEMO_ORDER.QTY", "scope": "Field", "side": "both", "source": "derived", "calls": ["CheckStock", "Exception.Create"], "nodes": ["n4"]}
+```
+
+* `of`: the column, the table for an event of its dataset, or `@form.dataset` for a dataset that the [field repository](repo-event-side) does not know under the table.
+* `side`: client, server or both. `source`: `derived` by the rule, or `set` by hand with `repo event-side --set`.
+* `calls`: the names the code calls, each once; no arguments, no text. For a stored event it is the stored code, else the handler in the form.
+* `nodes`: the chart rows of its handlers. An event that no form in the index has rests on the node of the column.
+
+A project with a field repository (`fieldRepository` in `_D-RAG\drag-lint-project.json` or in the manifest) gives its stored events of the column and the dataset events whose code touches it; handlers that are only in a form are added with the side of the rule. Without a repository all events come from the forms. If the repository cannot be read, the question is answered all the same and `notes` says so.
+
+The opt-in [AI description](ai-chart-description) may use the list. It is off by default.
+
 ## It stands on
 
 Facts already in the index, nothing new extracted: `dfm_objects` / `dfm_properties` (datasets, persistent fields, bindings, data sources, events), `ds_field_accesses` (code reads and writes), call references for Post / ApplyUpdates / CommitUpdates, `symbols` (the handler line) and, when present, the Firebird snapshot `fb_relations` / `fb_columns` / `fb_field_info`.

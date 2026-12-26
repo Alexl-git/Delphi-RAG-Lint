@@ -514,13 +514,14 @@ function SetFileWriteTime(const APath: string; const AFT: TFileTime): Boolean;
 /// CompileUnitInContext. A file dcc still holds leaves the folder behind; it never raises.</remarks>
 procedure DropCheckUnitWorkDir;
 
-/// <summary>Compiles one unit with the search path and defines of its project.</summary>
+/// <summary>Compiles one unit with the search path of its project.</summary>
 /// <param name="AUnitPath">The unit.</param>
 /// <param name="AProject">The project file.</param>
 /// <param name="APlatform">The platform, or ''.</param>
 /// <param name="AShadow">A folder whose copy of the unit is compiled instead, or ''.</param>
+/// <param name="ADefines">Conditional defines separated by ';', or '' for those of the active build of AProject.</param>
 /// <returns>The compiler's findings and exit code.</returns>
-function CompileUnitInContext(const AUnitPath, AProject, APlatform, AShadow: string): TCompileCheckResult;
+function CompileUnitInContext(const AUnitPath, AProject, APlatform, AShadow: string; const ADefines: string = ''): TCompileCheckResult;
 
 /// <summary>The name of a kind of doc drift in the output.</summary>
 /// <param name="AKind">The kind.</param>
@@ -1822,7 +1823,7 @@ end;
 // on the unit search path so a modified copy of the unit there is compiled
 // instead of the on-disk file. Picks dcc32/dcc64 + that platform's lib to match
 // the project (avoids F2048). Returns parsed compiler findings.
-function CompileUnitInContext(const AUnitPath, AProject, APlatform, AShadow: string): TCompileCheckResult;
+function CompileUnitInContext(const AUnitPath, AProject, APlatform, AShadow: string; const ADefines: string = ''): TCompileCheckResult;
 var
   Resolver     : DRagLint.Project.Resolver.TProjectResolver;
   Folders      : TArray<string>                            ;
@@ -1986,6 +1987,8 @@ begin
     Keep.Free;
   end;
   Namespaces:= ReadDccNamespaces(ProjFull);
+  { without them a unit is judged in a build that does not exist: the conditional code of the project was off until 2.9 }
+  var Defines: string:= if (ADefines = '') and (ProjFull <> '') then string.Join(';', ResolveActiveBuild(ProjFull, PlatDir, '', True).Profile.Defines) else ADefines;
 
   TmpRoot:= CheckUnitWorkDir;
   CfgDir:= TPath.Combine(TmpRoot, 'cfg');
@@ -1998,7 +2001,8 @@ begin
     after the project's own DCUs, so neither is displaced. }
   var SearchPath: string:= UPath;
   SearchPath:= if SearchPath = '' then DcuDir else SearchPath + ';' + DcuDir;
-  TFile.WriteAllText(TPath.Combine(CfgDir, DccExe + '.cfg'), Format('-U"%s"'#13#10'-I"%s"'#13#10'-NS%s'#13#10'-NU"%s"'#13#10'-Q'#13#10, [SearchPath, IncPath, Namespaces, DcuDir]));
+  TFile.WriteAllText(TPath.Combine(CfgDir, DccExe + '.cfg'), Format('-U"%s"'#13#10'-I"%s"'#13#10'-NS%s'#13#10'-NU"%s"'#13#10'-Q'#13#10, [SearchPath, IncPath, Namespaces, DcuDir]) +
+    (if Defines = '' then '' else '-D' + Defines + #13#10));
 
   RsVars:= TStudioEnv.RsvarsBat;
   Cmd:= Format('cmd.exe /c "call "%s" && cd /d "%s" && %s "%s" 2>&1"', [RsVars, CfgDir, DccExe, CompileTarget]);

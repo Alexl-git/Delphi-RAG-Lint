@@ -1,0 +1,17 @@
+# autotest__run_pack_vcruntime_guard	static+runtime labels; seed log: the green run of the runner in lane PSZERO29 (2.9)
+A <*> (x64) imports vcruntime140.dll	static+runtime	3	
+A control: a text file is refused as a PE image	static+runtime	1	
+B <*> control: before, vcruntime140.dll is reported missing	static+runtime	2	
+B <*> vcruntime140.dll added	static+runtime	2	
+B <*> it is signed by Microsoft and <*>	static+runtime	2	
+B <*> nothing is missing afterwards	static+runtime	2	
+B <*> a second run adds nothing	static+runtime	2	
+C missing redist folder: throws	static+runtime	1	
+C unsigned runtime: throws	static+runtime	1	
+C wrong bitness: throws	static+runtime	1	
+C nothing was copied by the failed runs	static+runtime	1	
+D wrong hash: exit 1, both hashes named	static+runtime	1	
+D hash missing: exit 1	static+runtime	1	
+D control: right hash gets past the check (stops at the WWW check)	static+runtime	1	
+E <*>	static+runtime	7	
+E the runtime is not taken from git	static+runtime	1	

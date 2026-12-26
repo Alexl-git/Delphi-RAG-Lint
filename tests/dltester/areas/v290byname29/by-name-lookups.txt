@@ -125,3 +125,13 @@ V270.FieldNeverRead |  | 1 | harmless -- limited to one file by its id
 V270.MemberHides | OwnClass | 1 | harmless -- takes only the class of the file itself
 V270.OverrideDefault |  | 1 | harmless -- limited to one file by its id
 V270.Support | TIndexReader.HasColumn | 1 | harmless -- the name of a table or column of the index or of the database, no Pascal name
+Diagnostics.FlowChecks | DeclaredCounted | 2 | later -- came with FLOWPREC29; a stranger that is no interface makes a release by nil look like a dead store
+Diagnostics.FlowChecks | IsIntrinsicHere | 1 | later -- came with FLOWPREC29; a stranger named like a routine of the compiler takes the reading positions away
+Diagnostics.LeakProof | IsMeant | 1 | harmless -- what the store returns counts only when UnitIsSeen says that the file uses its unit; else the library is asked
+Diagnostics.LeakProof | TObjectCare.HelperHas | 1 | later -- came with a lane of 2.9; a helper in a unit that nobody uses here withholds the proof
+Diagnostics.UnassignedProof | TypesOf | 1 | harmless -- every type found is checked with UnitIsSeen, or with the unit written before the name
+Diagnostics.UnassignedProof | MayBeOther | 1 | later -- came with a lane of 2.9; a method or variable of the name anywhere withholds the proof
+Lint.SwitchGroups | TSwitchGroups.EnumsOf | 1 | later -- came with a lane of 2.9; an enumeration with the same values in a unit that is not used makes the answer ambiguous
+V290.LibraryProof | IsProjectName | 1 | later -- came with a lane of 2.9; a routine of the name in a unit that is not used withholds the proof
+V290.NewbComment |  | 1 | harmless -- the query reads the members of a type that a comment names; a comment may name a type of any unit
+V290.NewbComment | TCommentReader.IsOpenQuestion | 1 | harmless -- a comment may name a type of any unit, used or not

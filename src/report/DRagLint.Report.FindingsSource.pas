@@ -24,14 +24,16 @@ function ReadFindingsDocument(const pPath: string): TJSONArray;
 /// third-party code apply.</param>
 /// <param name="pConfig">A drag-lint-lint.json to use instead; '' = the project's own.</param>
 /// <param name="pNote">What the run said when a rule was skipped (exit 2 with an answer); '' otherwise.</param>
+/// <param name="pOnProgress">2.9: gets the progress lines of lint-all ("lint-all: [12/340] 3% U.pas") while it runs, which takes minutes
+/// on a large project; nil = nobody listens.</param>
 /// <returns>The findings; the caller owns the array.</returns>
 /// <exception cref="EFindingsSource">The run did not start, took over 30 minutes, failed, or wrote no findings array.</exception>
-function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string): TJSONArray;
+function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; const pOnProgress: TProc<string> = nil): TJSONArray;
 
 implementation
 
 uses
-  System.IOUtils, DRagLint.Charts.Process, DRagLint.Storage.FileMembership { DlOnlyActive: the child inherits --dl-only };
+  System.IOUtils, System.RegularExpressions, DRagLint.Charts.Process, DRagLint.Storage.FileMembership { DlOnlyActive: the child inherits --dl-only };
 
 const
   LINT_TIMEOUT_MS = 30 * 60 * 1000;
@@ -55,7 +57,23 @@ begin
   Result:= ParseFindings(TFile.ReadAllText(pPath, TEncoding.UTF8).Trim, pPath);
 end;
 
-function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string): TJSONArray;
+{ "lint-all: [12/340] 3% U.pas" and "lint-all: 95% taint": how far the run is; every other line is something it has to say }
+function IsProgressLine(const pLine: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(pLine, '^lint-all: (\[\d+/\d+\] )?\d+% ');
+end;
+
+{ What the run said, without the progress lines. }
+function SaidBy(const pStdErr: string): string;
+begin
+  Result:= '';
+  for var Line in pStdErr.Split([#10]) do
+    if not IsProgressLine(Line) then
+      Result:= Result + Line + #10;
+  Result:= Result.Trim;
+end;
+
+function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; const pOnProgress: TProc<string>): TJSONArray;
 var
   Run: TProcessResult;
 begin
@@ -65,17 +83,25 @@ begin
     Line:= Line + ' --config ' + QuoteArg(pConfig);
   if DlOnlyActive then
     Line:= Line + ' --dl-only'; { 2.4: a report of a --dl-only run reads no DelphiLSP data either }
-  if not RunCapture(Line, '', LINT_TIMEOUT_MS, Run) then
+  var OnProgress:= pOnProgress;
+  var OnLine: TProc<string>:= nil;
+  if Assigned(OnProgress) then
+    OnLine:= procedure(pLine: string)
+      begin
+        if IsProgressLine(pLine) then
+          OnProgress(pLine);
+      end;
+  if not RunCapture(Line, '', LINT_TIMEOUT_MS, Run, OnLine) then
     raise EFindingsSource.Create('cannot start lint-all: ' + Line);
   var At:= Run.StdOut.IndexOf('[');
   if Run.TimedOut or (Run.ExitCode < 0) or (Run.ExitCode > LINT_EXIT_RULE_SKIPPED) or ((Run.ExitCode = LINT_EXIT_RULE_SKIPPED) and (At < 0)) then
     raise EFindingsSource.CreateFmt('lint-all did not run (exit %d%s): %s',
-      [Run.ExitCode, if Run.TimedOut then ', timed out' else '', Run.StdErr.Trim]);
+      [Run.ExitCode, if Run.TimedOut then ', timed out' else '', SaidBy(Run.StdErr)]);
   if At < 0 then
     raise EFindingsSource.Create('lint-all wrote no findings array: ' + Run.StdOut.Trim);
   Result:= ParseFindings(Run.StdOut.Substring(At), 'the lint-all output');
   if Run.ExitCode = LINT_EXIT_RULE_SKIPPED then
-    pNote:= 'lint-all skipped a rule on a file, so findings can be missing: ' + Run.StdErr.Trim;
+    pNote:= 'lint-all skipped a rule on a file, so findings can be missing: ' + SaidBy(Run.StdErr);
 end;
 
 end.

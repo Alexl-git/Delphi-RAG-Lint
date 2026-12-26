@@ -286,10 +286,18 @@ begin
     and (TRcf3Checks.UsesRoot(UsesKeyOf(AEarlier.Name)) = TRcf3Checks.UsesRoot(UsesKeyOf(ALater.Name)));
 end;
 
-function FixUsesNotAlphabetical(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@d982 -- REVIEWED 2026-12-18 v167 RC-F3 + 1.70.1 USESALPHA: every Exit is one named decline of the spec (F3.4), two more for a finding whose group is not found
+function FixUsesNotAlphabetical(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@0d8b -- REVIEWED 2026-12-25 v167 RC-F3 + 1.70.1 USESALPHA: every Exit is one named decline of the spec (F3.4), two more for a finding whose group is not found
 var
   PF: TParsedFile;
   LSlots: TArray<TUsesSlot>;
+
+  { Notes why the clause stays when AStays is True; the answer is AStays. }
+  function Stays(AStays: Boolean; const AWhy: string): Boolean;
+  begin
+    Result:= AStays;
+    if AStays then NoteFixRefused(AFinding, AWhy);
+  end;
+
 begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFinding.FilePath);
@@ -305,9 +313,10 @@ begin
   finally
     LClauses.Free;
   end;
-  if LClause.IsNull then Exit;
-  if HasCommentText(RawText(RawOf(PF), LClause.StartByte, LClause.EndByte)) then Exit;
-  if not ReadSlots(PF.Src, LClause, ALines, LSlots) or not LayoutKept(LSlots) then Exit;
+  if Stays(LClause.IsNull, 'no uses clause was found at that line; reindex the file') then Exit;
+  if Stays(HasCommentText(RawText(RawOf(PF), LClause.StartByte, LClause.EndByte)), 'a comment or directive in the uses clause belongs to one of its units') then Exit;
+  if Stays(not ReadSlots(PF.Src, LClause, ALines, LSlots), 'the uses clause is not a plain list of unit names') then Exit;
+  if Stays(not LayoutKept(LSlots), 'some lines of the uses clause hold one unit and others several') then Exit;
   { only the finding's GROUP moves (1.70.1 USESALPHA): a blank line or a change of namespace root bounds it, exactly
     as the rule's groups; the rule already declined a group with an order-dependent pair }
   var LHit: Integer:= -1;
@@ -325,7 +334,7 @@ begin
   var LLastRow: Integer:= LSlots[High(LSlots)].Row;
   for var R: Integer:= LFirstRow to LLastRow do
     for var Ch: Char in ALines[R] do
-      if Ch > MAX_ASCII then Exit;
+      if Stays(Ch > MAX_ASCII, 'a non-ASCII character stands in the uses clause') then Exit;
   var LSorted: TArray<string>:= nil;
   for var S: TUsesSlot in LSlots do LSorted:= LSorted + [S.Name];
   TArray.Sort<string>(LSorted, TComparer<string>.Construct(
@@ -336,7 +345,7 @@ begin
   var LChanged: Boolean:= False;
   for var I: Integer:= 0 to Min(High(LSorted), High(LSlots)) do
   begin
-    if (I > 0) and (CompareText(UsesKeyOf(LSorted[I]), UsesKeyOf(LSorted[I - 1])) = 0) then Exit;
+    if (I > 0) and (CompareText(UsesKeyOf(LSorted[I]), UsesKeyOf(LSorted[I - 1])) = 0) and Stays(True, 'the clause names a unit twice') then Exit;
     if LSorted[I] <> LSlots[I].Name then LChanged:= True;
   end;
   if not LChanged then Exit;

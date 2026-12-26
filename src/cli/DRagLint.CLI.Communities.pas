@@ -51,7 +51,7 @@ function ModelUnitCommunities(const pModel: TExplorerModel): TCommunityResult;
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Report.CyclePlan,
   DRagLint.Explorer.Store;
 

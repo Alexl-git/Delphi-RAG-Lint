@@ -91,6 +91,15 @@ type
     IsGrid: Boolean;
   end;
 
+  /// <summary>A dataset event whose code is a row of DL_DATASET_EVENTS (schema 14).</summary>
+  TFrDatasetEventType = record
+    /// <summary>Event property, e.g. BeforePost.</summary>
+    Event: string;
+    /// <summary>The parameters as the event type declares them; '' = they depend on the dataset class, the event is not
+    /// stored.</summary>
+    Params: string;
+  end;
+
   /// <summary>One DL_GRID_COLUMNS row (schema 5): where a grid column sits and which in-place editor it has.</summary>
   /// <remarks>
   /// The column model the DFM readers, writers and the grid copy share. A value type: no ownership, no
@@ -147,6 +156,38 @@ const
     (Event: 'OnChange'; Column: 'ONCHANGE_BODY'; Params: 'Sender'; IsGrid: False),
     (Event: 'OnGetDisplayText'; Column: 'GRID_DISPLAYTEXT_BODY'; Params: 'Sender,ARecord,AText'; IsGrid: True),
     (Event: 'OnCustomDrawCell'; Column: 'GRID_DRAWCELL_BODY'; Params: 'Sender,ACanvas,AViewInfo,ADone'; IsGrid: True));
+
+  /// <summary>The parameters of the most dataset events.</summary>
+  FR_DATASET_NOTIFY = 'DataSet: TDataSet';
+  /// <summary>The parameters of the dataset events about an error.</summary>
+  FR_DATASET_ERROR = 'DataSet: TDataSet; E: EDatabaseError; var Action: TDataAction';
+  /// <summary>The events of a dataset the repository keeps for its table (2.9), in the order TDataSet publishes them.</summary>
+  FR_DATASET_EVENTS: array[0..24] of TFrDatasetEventType = (
+    (Event: 'BeforeOpen'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterOpen'; Params: FR_DATASET_NOTIFY),
+    (Event: 'BeforeClose'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterClose'; Params: FR_DATASET_NOTIFY),
+    (Event: 'BeforeInsert'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterInsert'; Params: FR_DATASET_NOTIFY),
+    (Event: 'BeforeEdit'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterEdit'; Params: FR_DATASET_NOTIFY),
+    (Event: 'BeforePost'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterPost'; Params: FR_DATASET_NOTIFY),
+    (Event: 'BeforeCancel'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterCancel'; Params: FR_DATASET_NOTIFY),
+    (Event: 'BeforeDelete'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterDelete'; Params: FR_DATASET_NOTIFY),
+    (Event: 'BeforeScroll'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterScroll'; Params: FR_DATASET_NOTIFY),
+    (Event: 'BeforeRefresh'; Params: FR_DATASET_NOTIFY),
+    (Event: 'AfterRefresh'; Params: FR_DATASET_NOTIFY),
+    (Event: 'OnCalcFields'; Params: FR_DATASET_NOTIFY),
+    (Event: 'OnDeleteError'; Params: FR_DATASET_ERROR),
+    (Event: 'OnEditError'; Params: FR_DATASET_ERROR),
+    (Event: 'OnFilterRecord'; Params: 'DataSet: TDataSet; var Accept: Boolean'),
+    (Event: 'OnNewRecord'; Params: FR_DATASET_NOTIFY),
+    (Event: 'OnPostError'; Params: FR_DATASET_ERROR),
+    (Event: 'OnUpdateRecord'; Params: ''));
 
 /// <summary>Maps a FIELD_KIND column value to its kind.</summary>
 /// <param name="pCode">The column value: Null or Unassigned (a legacy row) or an integer code.</param>
@@ -261,6 +302,11 @@ function IsDatasetHome(const pTableName: string): Boolean;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DatasetHomeName(const pFormName, pDataset: string): string;
+
+/// <summary>Stored event code with its strings, comments and directives blanked out.</summary>
+/// <param name="pBody">Pascal code; `{{FIELD}}` macros stay as they are.</param>
+/// <returns>Text of the same length, so an offset in it is an offset in pBody.</returns>
+function BlankStringsAndComments(const pBody: string): string;
 
 /// <summary>Finds every `{{FIELD}}` macro of a calc body (grammar of spec 4.3); one in a string or a comment is text.</summary>
 /// <param name="pBody">The CALC_BODY text; '' or Pascal text without macros gives an empty array.</param>

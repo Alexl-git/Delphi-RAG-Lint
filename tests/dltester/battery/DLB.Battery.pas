@@ -852,7 +852,7 @@ begin
     J.LogFile:= TPath.Combine(FLogDir, TDLBReport.LogName(Rel));
     if J.Kind = jkTester then Continue;
     J.NeedsExe:= TDLBDiscover.NeedsExe(J.FullPath);
-    J.Budget:= Max(FEffective, TDLBDiscover.BudgetFloor(J.Name));
+    J.Budget:= FEffective;
   end;
   FTotal:= FJobs.Count;
 end;

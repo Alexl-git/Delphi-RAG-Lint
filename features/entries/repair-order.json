@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "2.8.0",
   "summary": "Orders the units and routines with lint findings by findings, change history, callers, complexity and tests, and says why",
-  "intro": "Read this when lint-all gives you hundreds of findings and you want to know where to start. metrics --repair-order puts units and routines in an order from the weight of their findings, how often and how recently the file changed (git or hg), who depends on it, how complex it is and whether tests reach it. The formula stands in the answer, the weights are in the config, and each entry names its findings, its commits and the next command.",
+  "intro": "Read this when lint-all gives you hundreds of findings and you want to know where to start. metrics --repair-order puts units and routines in an order from the weight of their findings, how often and how recently the file or the routine changed (git or hg), who depends on it, how complex it is and whether tests reach it. The formula stands in the answer, the weights are in the config, and each entry names its findings, its commits and the next command.",
   "help": {
     "what": "`drag-lint metrics --repair-order --db <file.sqlite>` orders the units and routines that have lint findings by where a repair pays most: findings weighted by severity, change history from git or hg, callers, complexity and tests. Each entry has one line that says why it stands there and the commands for the next step. It is an order, not a grade, and names no author.",
     "when": "Use it when a project has more findings than you can repair now, before a clean-up week, or to choose the first unit for tests.",
@@ -61,7 +61,7 @@
         }
       ],
       "helpOrder": 124,
-      "help": ["  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]", "                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).", "                               F = findings by severity, the square root per rule; C = commits of the file, a recent one counts more (git and hg, no merges, no commit over 40 files);", "                               K = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.", "                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.", "                               Without --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).", "                               No repository or no tests: said so, and ordered without them. Weights: \"repair_order\" in drag-lint-lint.json (--config <file> for another one).", "                               Exit 0 = written; 1 = the output cannot be written; 2 = refused (flags, index, config, findings document, --since); 3 = unknown flag."]
+      "help": ["  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]", "                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).", "                               F = findings by severity, the square root per rule; C = commits of the file, for a routine those its lines come from; a recent one counts more (git and hg, no merges, no commit over 40 files);", "                               K = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.", "                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.", "                               Without --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).", "                               No repository or no tests: said so, and ordered without them. Weights: \"repair_order\" in drag-lint-lint.json (--config <file> for another one).", "                               Exit 0 = written; 1 = the output cannot be written; 2 = refused (flags, index, config, findings document, --since); 3 = unknown flag."]
     }
   ],
   "audience": "both",
@@ -81,9 +81,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.6.0",
-    "surfaceHash": "d588b7b172bf62f016923c85f264bebf54d9bd278f65d1f9408edad174c6d5d8"
+    "build": "2.8.0",
+    "surfaceHash": "b7a38af3e1452d4298d9ec9de0fbc79aea3ed7a8e00f352b1810b127855fbfbb"
   }
 }

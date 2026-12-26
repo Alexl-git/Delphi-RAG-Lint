@@ -14,17 +14,21 @@ and the linter disagrees.
 The authoritative source is always the tool:
 
 ```
-drag-lint rules --json          # every rule, its severity, and its parameters
-drag-lint rules | findstr naming
+drag-lint rules --json          # every rule: severity, on or off by default, parameters
+drag-lint rules                 # the same as text, by category
 ```
+
+Many rules are **off by default** because they police a style or are right in too few cases. In this file they are marked
+*(off)*: follow them when you write new code, but `lint-all` reports them only with `--enable <rule>` or in a profile.
+(Compared with the catalog of 2.9.)
 
 ---
 
 ## 1. Naming
 
 These map 1:1 onto the `naming` rule family and its configured parameters
-(`field_prefix=F`, `method_case=PascalCase`, `local_case=PascalCase`,
-`const_case=PascalCase,UPPER_CASE`).
+(`class_prefix=T`, `interface_prefix=I`, `exception_prefix=E`, `pointer_prefix=P`, `field_prefix=F`,
+`param_prefixes=p,A`, `method_case=PascalCase`, `local_case=PascalCase`, `const_case=PascalCase,UPPER_CASE`).
 
 | Thing | Rule | Convention | Good | Bad |
 |---|---|---|---|---|
@@ -35,9 +39,9 @@ These map 1:1 onto the `naming` rule family and its configured parameters
 | **Object field** | `field-name-prefix` | **`F` prefix**, PascalCase after | `FCount`, `FOwner` | `Count`, `fcount` |
 | **Local variable** | `local-var-casing` | **PascalCase, NO `F`** | `Idx`, `NodeCount` | `nodeCount` |
 | **Local variable** | `local-field-prefix` | **never wear `F`** | `Name` | `FName` (reads as a field) |
-| Method / routine | `method-pascalcase` | PascalCase | `ApplyDelta` | `applyDelta`, `apply_delta` |
+| Method / routine | `method-pascalcase` *(off)* | PascalCase | `ApplyDelta` | `applyDelta`, `apply_delta` |
 | Constant | `const-casing` | PascalCase or `UPPER_CASE` | `MaxRows`, `AUTO_TOKEN` | `maxRows` |
-| Parameter | `param-name-prefix` | `p`/`A` prefix **only if configured** | see below | -- |
+| Parameter | `param-name-prefix` *(off)* | `p` or `A` prefix where the project uses one | `pDelta`, `ADelta` | `FDelta` |
 | Unit | `unit-name-matches-file` | unit name = file base name | `unit DRagLint.Doc.Drift;` in `DRagLint.Doc.Drift.pas` | mismatch |
 
 ### The two that agents get wrong most often
@@ -54,12 +58,10 @@ wrong for a different reason: it invents an `F` prefix -- use `Idx`).
 
 ### Parameter prefixes are project-scoped
 
-`param_prefix` ships **empty**, i.e. the rule is OFF by default. Some
-codebases in this ecosystem use `p` (`pDelta`) and some use `A` (`ADelta`).
-**Read the project's own config before assuming** -- `drag-lint rules | findstr
-param-name-prefix` shows the active value. Do not introduce a prefix the
-project has not configured; a wrong prefix is worse than none.
-
+`param-name-prefix` is off by default and accepts `p` (`pDelta`) and `A` (`ADelta`); `Value`, `Source` and `Owner` need no
+prefix. **Read the project before assuming:** its `drag-lint-lint.json` (`param_prefixes`), else the units around the one you
+change. Do not introduce a prefix the project does not use. The parameters of an event handler or an override keep the names
+of the declaration they follow. A parameter with `F` is wrong everywhere: `F` belongs to fields.
 ---
 
 ## 2. Documentation (CDD)
@@ -77,15 +79,15 @@ non-obvious. Format is **DocInsight** (`///` triple-slash XML), NOT Doxygen.
 function ApplyDelta(const ADelta: IDeltaSet): Integer;
 ```
 
-Rules that police this: `missing-doc`, `doc-drift`, `doc-param-no-description`,
+Rules that police this: `missing-doc` *(off)*, `doc-drift`, `doc-param-no-description`,
 `doc-param-not-in-signature`.
 
 Three things the engine has opinions about:
 
 - **A constructor gets no `<returns>`.** It has no return type, so the engine
   emits none and the linter does not ask for one. It writes a `constructor`
-  marker into the managed facts block instead (`local` rule:
-  `ddConstructorNotMarked`).
+  marker into the managed facts block instead; `doc-drift` reports a
+  constructor whose block does not have it, and `document` adds it.
 - **Never hand-edit inside `<!-- drag-lint:auto BEGIN -->` / `END`.** That block
   is regenerated on every `document` run; your edit is destroyed. Write prose
   *outside* the fence -- it is preserved verbatim.
@@ -106,7 +108,7 @@ Non-negotiables YADF will not fix for you, because they are file-level:
 - **Strict 7-bit ASCII.** No UTF-8, no BOM, no smart quotes, no em-dashes in
   source. Use `--` in comments.
 - **CRLF line endings.** A scripted or regex-based edit that writes LF silently
-  converts the whole file; `tests\autotest\run_encoding_guard.ps1` fails on it.
+  converts the whole file. Check the bytes after such an edit.
 - Provide **complete units** (interface + implementation), not fragments.
 
 ---
@@ -118,11 +120,11 @@ by construction:
 
 | Rule | What it wants |
 |---|---|
-| `object-leak`, `create-inside-try` | `try-finally` around every manual `Create`, with the `Create` **outside** the `try` |
-| `try-except-swallowed`, `bare-except`, `empty-except` | Never swallow. Re-raise, or log with a reason. `except` with an empty body is always a defect |
-| `double-free`, `unprotected-object-free` | Free once, and guard the path |
-| `raise-bare-exception` | `raise EMyThing.Create('why')`, never bare `raise Exception.Create` with no context |
-| `function-result-not-set`, `out-param-not-set` | Assign `Result` (and every `out`) on **every** path |
+| `object-leak` *(off)*, `create-inside-try` | `try-finally` around every manual `Create`, with the `Create` **outside** the `try` |
+| `try-except-swallowed`, `bare-except`, `empty-except` | Never swallow. Catch the class you can handle (`on E: EPipeError do`), and re-raise or log. An `except` with an empty body is always a defect |
+| `double-free`, `unprotected-object-free` | Free once, in a `finally` |
+| `raise-bare-exception` | `raise EMyThing.Create('why')`, never the root class `Exception`: a caller cannot catch it selectively |
+| `function-result-not-set`, `out-param-not-set` *(off)* | Assign `Result` (and every `out`) on **every** path |
 | `dataset-open-without-close` | Pair `Open` with `Close`, normally in `try-finally` |
 | `missing-inherited-ctor` | Call `inherited Create` |
 
@@ -134,21 +136,30 @@ Spring4D-managed lifetimes need no `try-finally`.
 ## 5. Verify before you claim done
 
 ```
-drag-lint index <dir> --db <db>          # index must match disk FIRST
-drag-lint lint-all --db <db> --config drag-lint-lint.json
+drag-lint index --project <App.dproj>       # the index must match the disk FIRST
+drag-lint lint <changed unit>               # one unit per call
+drag-lint lint-all --db <db>                # the rules that need the whole project
 yadf <changed files>
 ```
+
+Run both lint commands: rules such as `unused-public-symbol` or `circular-uses` exist only in `lint-all`. For new code add
+`--enable magic-literal,multiple-statements-per-line`; they are off only because old code has too many of them.
+`drag-lint resolve-dbs --project <App.dproj>` prints the `<db>` of a project. Never index a folder into the database of a
+project: it would then hold files that the project does not compile. The settings file `drag-lint-lint.json` is found by
+itself (beside the project or above the unit).
 
 **Reindex before linting.** A stale index makes the linter report on code that
 no longer exists -- and, worse, makes a doc pass compute facts from stale data.
 The `relint` skill automates the whole loop; see `docs/AI-USAGE.md`.
 
-Two honest caveats, so you calibrate:
+**A finding is not automatically a defect.** Some are the rule being wrong. Do not contort the code to silence one. When you
+have read the line and it is right as it is, record that on the line, with the reason:
 
-- **A finding is not automatically a defect.** Some are the rule being wrong.
-  If you believe a finding is a false positive, say so with the reason rather
-  than contorting the code to silence it -- false positives are tracked in
-  `docs/BACKLOG-lint-false-positives.md` and fixing the *rule* is often correct.
-- **There is currently no inline suppression.** A `// drag-lint:ignore <rule>`
-  comment does **nothing** -- nothing parses it. Suppress via config
-  (`disabled` / `exclude_paths` in `drag-lint-lint.json`), not comments.
+```
+drag-lint allow <unit> --fix-line <N> --fix-rule <id> --reason "<why this line is right>" --apply
+```
+
+This writes `// dl:ok <rule>@<hash> -- <reason>`. The hash belongs to the text of the line: change the line and
+`review-marker-stale` asks for a new look; when the finding is gone, `review-marker-unused` asks to remove the marker. Do not
+type the hash yourself. For a whole unit or project use `drag-lint rules disable --rule <id> --scope unit|project
+--reason "<why>"`, or `disabled` and `exclude_paths` in `drag-lint-lint.json`.

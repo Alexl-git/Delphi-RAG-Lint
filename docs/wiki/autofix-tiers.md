@@ -101,7 +101,7 @@ What is assumed: other threads do not change a field, a global or a list between
 - `manual-min-max` writes `System.Math.Min(A, B)` qualified, so a `Min` of the unit itself can never take the call.
 
 ## What changed in the rules for 2.7
-- `nil-comparison` is silent when the operand is a dynamic array: there `= nil` is the test for empty.
+- `nil-comparison` is silent when the operand is a dynamic array: there `= nil` is the test for empty. Since 2.9 also for an element of a nested array (`Rows[0] = nil` with `Rows: TArray<TArray<Integer>>`).
 - `local-var-casing` accepts `lName` in a unit where at least three locals and three quarters of all of them wear the `l` prefix.
 
 ## Reaching it in the IDE

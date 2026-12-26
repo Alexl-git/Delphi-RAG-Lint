@@ -35,6 +35,8 @@ routines), what the hub takes from the spokes, and the dead `uses` inside the gr
 (read-only, no planner; JSON adds `hubs[]` and `zero_ref_edges` per group); `--plan` (since 1.51 without a switch, when the recipe predicts that the group breaks; `--no-hub-surface` = the planner's own plan for every group) and `--plan --hub-surface` (by name: also a group R3 cannot break, a note per group it refuses, and what `--apply` and the `--causes --format json` fix object need) plan recipe R3 for such a star with one hub read through one global: a new leaf unit `<Hub>.Hub` holding an interface with one property per field and one method per method the spokes read through the global, the hub class implementing it with an AfterConstruction / BeforeDestruction hand-over, and a receiver-only rewrite in each spoke (`frmMain.edtX` becomes `MainHub.edtX`); `Inc` / `Dec` of an integer field becomes an assignment; `Assigned(<global>)` becomes `Assigned(MainHub)` and any other bare use of the global (passed as a value, compared with nil, cast) becomes `MainHubAsForm`, a nil-safe function in `<Hub>.Hub` over the interface's `AsForm` property, typed with the hub class's one library class ancestor (`TForm`, `TdxRibbonForm`, `TComponent`; phase P4, 1.49); `with <global> do` (with-member), a write to the global or a designer field, `FreeAndNil` / `CreateForm` / `@` of the global or another var-parameter use, or an ancestor's member the platform library does not declare, refuses only that spoke; a free routine of the hub that a spoke still calls goes through an R1 pointer in `<Hub>.Hub` (`<Name>Ptr`, assigned in the hub's initialization; a call from the spoke's initialization keeps that spoke's edge); the dry run is the normal playbook with R3 and the `--hub` block in place of Part A for a hub-shaped group (a group R3 refuses gets one note line and the planner's plan), and `--causes --format json --hub-surface` gives R3's `fix` object (`part: r3`) for such a group without running the planner; `--apply` needs the switch by name, writes one group (`.BCK<n>` backups) and runs no compile gate yet (build after it); `--plan` produces the
 refactoring playbook; `--f2047` narrows the report to the interface-only cycles
 the compiler rejects with F2047 (`--unit <stem>` limits it to one unit's cycle);
+`--unit <stem>` without `--f2047` (2.9) keeps the plain list, `--edges`, `--causes`, `--plan` and `--format dot` to
+the group that unit is in; group numbers do not change, and a unit in no group gives an empty answer with a note;
 `--format` selects `json` or `text` output. `--fix` makes the edits
 for you -- see [Fix it mechanically](#fix-it-mechanically-cycles---fix) below.
 
@@ -58,6 +60,8 @@ follow it literally:
   base class with just the members its consumers use is extracted instead, and
   the playbook says why. Every consuming unit is listed with its section and
   first-use line.
+* **Uses of the new leaf** -- the entries of the unit the declarations come from, less those an index knows and none of
+  whose names occurs in the moved text (2.9). An entry no index knows stays: the compiler decides.
 * **Uses decisions** -- per unit: keep the old partner, move it from the
   interface to the implementation uses, or remove it.
 * **The new units' full text**, and the rule for their uses clause.
@@ -130,6 +134,10 @@ drag-lint cycles --fix --project <X.dproj> --db <file.sqlite> [--cycle <n> | --u
                  [--platform win32|win64] [--library-db <lib.sqlite>] [--rules-dir <dir>]
                  [--format json|text]
 ```
+
+**Other projects that use a changed file (2.9).** The gate compiles `--project` only. When the fix adds a new unit and a file it changes is also
+used by another project (an index of the manifest holds it, or another `.dpr` / `.dpk` of the repository names it), the
+run names each such project (the new unit has to be added to it), and the JSON has `cycles[].other_projects[]`. Build those yourself.
 
 **Which group.** `--cycle <n>` (the number `drag-lint cycles` prints) or `--unit <stem>` (the
 group that unit belongs to). Without either, the run walks the groups in order, prints each

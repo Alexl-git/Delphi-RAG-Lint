@@ -35,8 +35,8 @@ The tables of the file, column by column: [[field-repository-schema]].
 drag-lint repo init           (--repo <file> | --project <project file>)
 drag-lint repo info           (--repo <file> | --project <project file>) [--json]
 drag-lint repo import-fb      --connection "<Firebird connection string>" (--repo | --project) [--replace]
-drag-lint repo seed-fb        (--connection "<Firebird connection string>" | --ddl <file.sql>[;...]) (--repo | --project) [--apply | --select <id file>] [--json]
-drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...]) (--repo | --project) [--apply | --select <id file>] [--json]
+drag-lint repo seed-fb        (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo | --project) [--apply | --select <id file>] [--json]
+drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo | --project) [--apply | --select <id file>] [--json]
 drag-lint repo backup         (--repo | --project) [--format text|sql|zip] [--output <file>]
 drag-lint repo restore        --in <backup file> (--repo | --project) [--format text|sql|zip] [--replace]
 drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]
@@ -53,6 +53,24 @@ drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]
 | `restore` | Reads a backup into the repository, creating it when missing; give the `--format` the file was written in (`text` is the default). A malformed or damaged backup prints a message, exits 2 and changes nothing. See [[repo-backup-formats]]. A non-empty repository needs `--replace`. The whole file is validated first; a malformed file prints `line <n>: ...` and changes nothing (a missing repository is not left behind). | 0; 1; 2 malformed backup |
 | `gen-memtable` | Prints (or writes with `--output`) the Pascal source of `Create<Name>Fields`, a procedure that builds the fields of a `TFDMemTable` from a CSV (`FieldName,FieldType,Size,FieldKind,...`). `--name` defaults to `FDMemTable`. | 0; 1; 2 bad CSV |
 
+## Directions
+
+The repository stands between the database, the forms and the units. Each verb goes one way, shows its changes first and
+writes only when you say so.
+
+| From | To | Verbs |
+|---|---|---|
+| database or DDL script | repository | `import-fb`, `seed-fb`, `refresh-schema` |
+| data module, CSV, Excel, Paradox | repository | `import-fields` (experimental) |
+| repository | a new database | `ddl` |
+| repository | one table of a database | `alter-table` |
+| forms | repository | [`read-dfm`](repo-read-dfm), [`read-grid`](repo-read-grid), `reconcile` |
+| repository | forms and data modules | `write-dfm`, `write-grid`, `copy-grid`, `gen-handlers`, `gen-calc`, `gen-events` |
+| repository | Delphi units | `gen-orm`, `update-orm`, `gen-dataservice`, `gen-const`, `gen-lookup-layer`, `gen-orm-tests` |
+| ORM units edited by hand | repository | [`read-orm`](repo-read-orm) (2.9) |
+| a new field in a form or an ORM unit | database | `read-dfm` or `read-orm` offers an unchecked `add-column`; select it, then `alter-table` or `ddl` (2.9) |
+
+Which side runs the stored code of an event is a setting of its own: [`event-side`](repo-event-side).
 ## gen-orm, update-orm, upgrade-orm-headers, gen-dataservice
 
 Ports of the TableTools ORM / DataService generators, fed by `DL_FIELDS_INFO` (rows with `FIELD_KIND = 1`).
@@ -315,6 +333,71 @@ a unit still needs `MStreams`, the unit stays in the `uses` clause.
 The run stops before it writes anything when `uMicObjectBase` still declares `Writer` / `Reader` as `abstract` (a class
 without them could not be created), or when `IMicObject` has no `WriteTo` / `ReadFrom`.
 
+### Stored field events in the units: `--field-events on` (2.9)
+
+The repository stores event code: `OnValidate`, `OnChange`, calculations, dataset events. Without a form nothing runs it, so a
+row that comes from another program is saved unchecked. `--field-events on` writes that code into the generated units, for the
+events [[repo-event-side]] gives the side `server` or `both`. An event of the client never gets there.
+
+```
+drag-lint repo gen-orm --repo App.dlrepo --code-dir orm --field-events on --db App.sqlite --apply
+drag-lint repo gen-dataservice --repo App.dlrepo --code-dir orm --server-dir server --client-dir client --field-events on --db App.sqlite --apply
+drag-lint repo update-orm --repo App.dlrepo --code-dir orm --server-dir server --field-events on --db App.sqlite --apply
+```
+
+Take `update-orm` for units you already have: it touches the regions only. The option is off by default.
+
+**The row object.** For a calculated field `TOTAL` of `DEMO_ORDER`, `uDEMO_ORDER.PAS` gets the stored code as a method, and
+`TmcDEMO_ORDER.CalcFields`, which runs all calculations in the order they depend on each other. Client and server share it:
+
+```pascal
+procedure TdmOrders.tblOrdersCalcFields(DataSet: TDataSet);
+begin
+  TmcDEMO_ORDER.CalcFields(DataSet);   // the client form
+end;
+
+Total:= Order.CalcTOTAL;               // any row object, on either side
+```
+
+You write that handler yourself: `gen-handlers` and `gen-calc` still put a copy of the code into the form.
+
+**The server unit.** `uDEMO_ORDER_SERVER.PAS` gets one method per event, with the parameters the component gives it, and one that
+takes a row object: `ValidateQTY(Order)`, `ChangeTITLE(Order)`, `GetTextTITLE(Order, True)`, `BeforePostTITLE(Order)`.
+
+* `ValidateRow(Order)` runs every `OnValidate`. The first that fails raises its own message. `Save` calls it before anything is
+  written; it then rolls back, logs that message and returns False.
+* The other events have no moment of their own on a server. Your code calls them. The columns they change go back into the object.
+* The code of a grid or editor event gets the row as a first parameter, `pRow`. No method calls it with a row object.
+
+The code works on a dataset with one row, made for the call (`EventRow`, class `TMicEventRow` in `uMicFieldEvents.PAS`, written
+once). So `AsFloat` or `DisplayText` do on the server what they do in the form. Three things differ:
+
+* A row object has no NULL. An empty text, a date 0 and an empty list are NULL in the row; a number and a Boolean never are. Code
+  that asks `IsNull` of such a column gets a warning.
+* Setting a field starts no other event.
+* The row has the columns and the generated calculations. A lookup field, a picture and a calculation of the client are missing.
+
+**Not generated**, with a `REFUSED region` line that says why: code that reads a field of another table (`{{C.LIMIT}}`) or one
+the row does not have, a calculation that reads a calculation that is not generated, a cycle, an event with unknown parameters. The
+other events of the unit are written. With `--apply` the exit code is then 1, of `update-orm` 4. To accept it, set the event to `client`.
+
+**Threads.** Several threads can run the events at once. The generated methods keep their data in parameters and locals. Your code
+must do the same. With `--db <project index>` each name the code takes from outside is looked up: a variable of a unit, or a
+constant with a type under `{$J+}`, gives a warning with unit and line. A `threadvar`, a local and a name behind a dot do not. A
+variable inside a routine your code calls is not seen. Without an index the run says that the check did not run.
+
+**User interface names** such as `ShowMessage` do not stop an event. The method has a comment, and the run prints a warning.
+
+**Hand edits.** Every method is a region with a hash (`DLFR DEMO_ORDER.Event.QTY.Field.OnValidate`).
+
+* A method you changed is kept, named and still declared, also when its event is gone. `update-orm --overwrite-edited <id>` replaces it.
+* When the shared part (the declarations, or the methods on the row) was changed by hand and would have to change, the event
+  code of that unit stays as it is and the run says so.
+* `--field-events off` takes the code out of all units of a table, or out of none when a method was changed. Units in the `uses`
+  clauses stay.
+* Without the option `update-orm` leaves event code alone. `gen-orm` and `gen-dataservice` write whole units, so they refuse a table
+  whose units have event code until you say `on` or `off`.
+
 ### A new project: `--base-units on` (2.7)
 
 The generated units derive from a few base units. `--base-units on` writes those that are absent, so the units compile
@@ -362,8 +445,32 @@ empty text in a column whose default is another one. A complete program with a v
 
 A table or a column may have the name of a reserved word. Where Delphi reserves it (`LABEL`, `TYPE`, `STRING`), the units
 write `&` before it, and so does your code: `Row.&LABEL:= 'x'`. Where Firebird reserves it (`ORDER`, `DATE`, `VALUE`,
-`GROUP`), the SQL has the name in double quotes, spelled as in the repository. All other names are written as before. One
-name is refused: a column `CREATE` would be a property with the name of the constructor.
+`GROUP`), the SQL has the name in double quotes, spelled as in the repository.
+
+2.9: any other name works as well.
+
+| Name in the database | In Delphi | In the SQL |
+|---|---|---|
+| `order line`, `a-b`, `A$B` | `Order_line`, `A_b`, `A_B`: `_` for each character a Delphi name cannot have | in double quotes (`A$B` without) |
+| `amount` | `Amount`: the first letter in upper case | `"amount"` |
+| `1st` | `_1st` | `"1st"` |
+| `A B` beside `A_B` | `A_B_2`: a column whose name is a Delphi name keeps it, the other one gets a number | `"A B"` |
+| `X` beside `FX` | the field of `X` is `fX_`; the properties are `X` and `FX` | as they are |
+| `LENGTH`, `COPY`, `BYTE` and other names of the run-time library | the class writes the unit before the name it hides: `System.Length(..)` | as they are |
+
+The key of a table with such a name draws from the sequence the repository has for the column (`SEQUENCE_NAME`), not from
+`GEN_<table>_<column>`.
+
+A table is refused, with the name in the way, when no class can be written: a column with the name of a method of the
+class (`CREATE`, `ASSIGN`, `ASSIGNTO`, `INITIALIZE`, `DESTROY`, `READER`, `WRITER`, `BINREAD`, `BINWRITE`,
+`DEFINEPROPERTIES`, and `GETX` or `SETX` beside a column `X`), a name with a quotation mark, a brace or a letter outside
+ASCII, and a table whose class would have the name of the class of another table.
+
+Not covered: a column `MODIFIED` that is no Boolean, in a table with a text blob or a picture. The class has a property
+`Modified` of its own, and the unit does not compile; give the column another name.
+
+A column of one byte (`Byte` or an enumeration in the repository) may be `BINARY(1)`, or since 2.9 `VARBINARY` or
+`VARCHAR ... CHARACTER SET OCTETS`.
 
 `TStream.WriteComponent` leaves out a property that holds bytes (`TBytes`) or a stream object, and says nothing. The units
 now write and read these columns in `DefineProperties` (regions 16 / 17), as they do time stamps and enumerations; run
@@ -684,8 +791,8 @@ drag-lint repo migrate (--repo <file> | --project <project file>) [--apply]
 Without `--apply` it prints the plan and changes no byte: `v4 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ALIGNMENT -2 to NULL in N rows, user_version 5` (one `add` per table that gets columns; `create ...` only when a table is new; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS`); from schema 2 also `add DL_FIELDS_INFO.ONGETTEXT_BODY, ...`, `DL_GRID_COLUMNS`,
 `move N Field events into columns`; from schema 1 also the columns and tables of schema 2 and `FIELD_KIND 2 for N ISCALCULATED
 rows` (kind NULL or 1). With `--apply` it first writes
-`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-12
-file prints `already at schema 12` (exit 0). To schema 12 (2.0) the plan has `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`: the
+`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-14
+file prints `already at schema 14` (exit 0). To schema 14 (2.9) the plan has `create DL_DATASET_EVENTS`. To schema 13 (2.9) the plan has `create DL_EVENT_SIDES` and `derive the side of N events` ([[repo-event-side]]). To schema 12 (2.0) the plan has `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`: the
 rows go into a new table of the same name. A `Field` event whose field has no row, or that has no column, stays where it is.
 
 ### `repo check`

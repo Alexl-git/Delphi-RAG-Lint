@@ -14,7 +14,9 @@ To get the same pages with a project overview, a page for each area and a map in
 ## Running it from the CLI
 
 ```
-drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--history [--no-names]]
+               [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides
 ```
 
 * `--db` -- the project index to document.
@@ -41,7 +43,8 @@ as the index.
 |---|---|
 | `index.html` | the hub: every unit, its classes and interfaces under it, with their one-line summary |
 | `units\<Unit>.html` | one unit: its DocInsight text, the uses chart, uses (interface / implementation), used by, its classes, and every interface-section declaration with its doc and depth facts |
-| `types\<Unit.TClass>.html` | one class or interface: its DocInsight text, the inheritance chart, ancestors, descendants, every non-private member with its declaration, doc and depth facts, its .dfm event wiring (a form), the tables its members touch, and the collaboration chart |
+| `types\<Unit.TClass>.html` | one class or interface: its DocInsight text, the inheritance chart, ancestors, descendants, every non-private member with its declaration, doc and depth facts, the [members it inherits](#inherited-members), its .dfm event wiring (a form), the tables its members touch, and the collaboration chart |
+| `guides\<name>.html` | only with `--guides`: one guide of the project ([below](#guides)) |
 | `source\<Unit>.html` | only with `--source`: the highlighted source text of a unit |
 | `site.css`, `viewer.js` | the shared chart viewer v1 (the same script as `ask` bundles and the IDE chart panel) and the site styles |
 | `search.js`, `search-data\` | the search field of every page and what it searches (below) |
@@ -66,6 +69,50 @@ those of the method itself. `drag-lint hover`, the tooltips of the editor and th
 project, such as a class of the RTL, is not in the project index and is not asked.
 
 Private and strict-private members are not listed; a type page says how many it left out.
+
+## Inherited members
+
+A type page ends its member list with **Inherited members**: one line for each type it descends from, the nearest first, with a
+link to every member that type declares. A name the class or a nearer ancestor declares again is not repeated, so each name leads
+to the text that applies; overloads count as one name. Private members are left out. An interface lists the members of its parent
+interfaces in the same way.
+
+A type outside the project ends the list: *The members of TComponent are not listed: it is outside the project.* With `--rtl-help`
+its name is a link.
+
+## Links to other documentation
+
+Without these flags a type of another project or of Delphi is shown without a link.
+
+| Flag | Leads to |
+|---|---|
+| `--link <name>=<folder>` | the site that `drag-lint site` wrote for another project into that folder: the links are relative, so both folders can move together |
+| `--link <name>=<folder>=<url>` | the same site at the address where you publish it. The folder is still read, to know which names it holds |
+| `--rtl-help` | the online help of Embarcadero, for the units of the RTL, the VCL and FireDAC that come with Delphi |
+| `--library-db <db>` | nothing by itself: the library index that says which unit declares a name. Default: the one of the manifest; `none` = without |
+
+```
+drag-lint site --project Common\Common.dproj --output docs\common
+drag-lint site --project App\App.dproj --output docs\app --link Common=docs\common --rtl-help
+```
+
+`--link` can be given more than once; the sites are asked in that order. `<name>` is your word for the site; messages use it.
+Linked are the used units, the ancestors, the types of a chart, and `<see cref>` in a doc comment.
+
+**A link is never dead by guess.** A name is looked up the way the compiler does it: the units of the `uses` clause from the last
+to the first, and the first one that declares the name decides. Only when the other site has a page for exactly that unit and name is
+there a link. When a unit on the way is in no index, the name stays without a link and the summary counts it:
+
+```text
+site: 2 name(s) without a link: a used unit that may declare them is in no index (Vendor.Grids); --library-db names a library index
+```
+
+The site is built **without a connection**: nothing is asked or loaded, also not for `--rtl-help`. Its links open the search
+of the help with the full name, for example `System.Classes.TStream`, which leads to the page of that name; for a name the help
+does not have it shows the search result. Units of other vendors in the library index get no link to that help.
+
+Run the site of the other project first. After it changed, run this one again: a name that is gone there loses its link here.
+[`explorer --wiki`](explorer) does not take these flags.
 
 ## Search
 
@@ -97,6 +144,78 @@ needs. Its cost:
 
 (Measured in Edge, from disk.) The one large file of earlier versions, `search-index.js`, is gone, so a site is a little smaller than before;
 a later run removes it.
+
+## Last change of a routine
+
+`--history` puts a line on each routine: when and by whom it was last changed, and how many commits and people its lines come from.
+
+```text
+last changed 2026-06-30 by Ada North; 3 changes by 2 people in its lines
+```
+
+(The name is invented.) It is read with `git blame` or `hg annotate` and kept beside the index, as [routine-history](routine-history)
+describes, with the limits of the numbers. One run reads at most 500 files; the next one goes on. `--no-names` prints letters instead of
+names: use it for a site that leaves your team. Without `--history` no page names anybody.
+
+## Guides
+`--guides <dir>` makes a page of every Markdown file (`.md`) below that folder, folders in it included. The first page of the site lists
+them, each page links to the one before and after it, and the search field finds their titles and words.
+
+Guides and reference link both ways:
+
+| In a guide | Leads to |
+|---|---|
+| `[[Unit]]`, `[[Unit.TClass]]`, `[[Unit.TClass.Member]]` | the entry of that name; upper and lower case do not matter. `[[TClass]]` works while only one page has that name |
+| `[[Unit.TClass.Load(Integer; string)]]` | the overload with these parameter types; `Load()` is the one without parameters. Without brackets: the first one |
+| `[[Unit.TClass\|the words to show]]` | the same with your own text |
+| `[[guide:name]]`, `[[guide:folder/name#heading]]` | another guide, or a heading in it; `name` alone works while only one guide has it |
+| `[text](other.md)`, `[text](other.md#heading)`, `[text](#heading)` | the same in plain Markdown |
+| `[text](https://...)`, `<https://...>`, `[text](mailto:...)` | that address; any other address is shown as text without a link |
+
+The page of a unit or class lists the guides that link to it or to a member on it under **mentioned in**.
+
+A code block that names a source region is filled from the source file each time the site is written, so an example is always the
+code that compiles:
+
+````markdown
+```pascal region:Store.Orders.Open the store
+```
+````
+
+shows the lines between `{$REGION 'Open the store'}` and its `{$ENDREGION}` in the unit `Store.Orders`, with a link to the place.
+
+**A name that is gone is found.** `--check-guides` reads the guides, writes nothing, and prints every link and region that leads
+nowhere; the exit code is then 1, for a build server:
+
+```text
+docs\guides\start.md(14): Store.Orders.TOrderLst, nearest: Store.Orders.TOrderList
+site: 3 guide(s) checked, 1 link(s) without a target
+```
+
+A normal run prints the same lines on stderr, counts them in its summary, shows the name without a link and still ends with 0. A name that
+exists without an entry of its own -- a private member, a field of a record -- links to the class or unit around it and is no
+error. Index the project first: the names are those of the index. A member that a class only inherits is written with the class that declares it.
+
+An optional `guides.json` in the folder sets the order and titles; guides it does not name follow by file name:
+
+```json
+[
+  "start.md",
+  { "file": "packing.md", "title": "How to pack" }
+]
+```
+
+Without a title there, the first heading is the title, else the file name.
+
+**What is read:** headings, paragraphs, bold, italic, struck out, code, code blocks, lists in lists, quotes, tables, rules, line breaks
+and the links above. Everything else stays text as you wrote it: HTML tags, links with a separate definition (`[text][1]`), footnotes.
+A picture is shown as its description, because the site copies and loads no picture. A front matter block at the start is dropped, and so is
+an HTML comment that starts a line, to the end of the line where it ends.
+
+The text of a guide is never run: a page holds no script, tag or remote content from it.
+
+A later run without `--guides` removes the folder `guides`; a folder of that name that the site did not make is refused.
+[`explorer --wiki`](explorer) takes `--guides` too.
 
 ## Source pages
 With `--source` every unit also has a page with its whole source text: highlighted, with line numbers, and an anchor per line
@@ -194,8 +313,8 @@ exactly that). A re-published folder therefore only differs where the index diff
 | Code | Meaning |
 |---|---|
 | 0 | site written; stdout names the page and chart counts, then the written / unchanged / removed pages and the charts laid out / reused |
-| 1 | the index cannot be read, `dot.exe` is missing, or a chart could not be laid out |
-| 2 | usage: no `--db` / `--project`, no `--output`, a bad `--max-pages`, no index, or `--output` holds files and no site marker |
+| 1 | `--check-guides` found a link that leads nowhere; the index cannot be read, `dot.exe` is missing, or a chart could not be laid out |
+| 2 | usage: no `--db` / `--project`, no `--output`, a bad `--max-pages`, no index, a `--guides` folder without a `.md` file or with a `guides.json` that is no list, a `--link` to a folder without a site, `--rtl-help` without a library index, or `--output` holds files and no site marker |
 | 3 | unknown flag |
 
 ## Limits of the MVP

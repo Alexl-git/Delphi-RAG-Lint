@@ -49,6 +49,8 @@ type
     FPath    : string;
     FSrc     : TBytes;
     FEdges   : TDictionary<string, Int64>;
+    FExternal: TDictionary<string, string>; { call site -> the library routine it is bound to }
+    FByBody  : Boolean;
     FById    : TDictionary<Int64, Boolean>;
     FByName  : TDictionary<string, Boolean>;
     FHits    : TList<TTSNode>;
@@ -177,6 +179,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NameNeverReturns(const AName: string): Boolean;
+    /// <summary>2.9 W3-3: the library's own facts of a routine by its qualified name: the noreturn directive (as on
+    /// Exception.RaiseOuterException) or, with ByBody, a body that always raises or halts.</summary>
+    /// <param name="AQName">What the call is bound to in the library.</param>
+    /// <returns>True when every overload of the name never returns; a virtual one may be overridden, so its body proves nothing.</returns>
+    function LibraryNeverReturns(const AQName: string): Boolean;
     /// <summary><!-- drag-lint:auto sum -->A finally body is emitted once per way out of
     /// its try, so one statement can be asked about twice.</summary>
     /// <param name="AStatement"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -263,6 +270,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Oracle: TCfgNoReturnCall;
+    /// <summary>Whether a library routine without the directive counts when its body always raises or halts. False by
+    /// default: the noreturn contract is about the directive the compiler reads.</summary>
+    property ByBody: Boolean read FByBody write FByBody;
     /// <summary>The callee of a call statement as written, '' when it is not a plain or dotted call.</summary>
     /// <param name="AStatement">As for CallNeverReturns.</param>
     /// <returns>The last name of the callee, e.g. 'Fail' for <c>UOther.Fail('x');</c>.</returns>
@@ -621,6 +631,7 @@ uses
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Index.IndexFacts
   , DRagLint.Storage.SQLite
   ;
 
@@ -652,6 +663,8 @@ const
   EVENT_PARAM = '(sender:';
   KNOWN_NO = 1;
   KNOWN_YES = 2;
+  EXTERNAL_SQL = 'SELECT start_line, start_col, external_target FROM refs WHERE file_id = :f AND external_target IS NOT NULL ' +
+    'AND kind IN (''call'', ''member-access'')';
   EDGE_SQL = 'SELECT r.start_line, r.start_col, e.target_symbol_id FROM refs r JOIN call_edges e ON e.ref_id = r.id ' +
     'AND e.confidence = ''certain'' WHERE r.file_id = :f';
   MSG_AFTER = 'Code after the call to "%s" is never reached: "%s" is a noreturn routine';
@@ -818,6 +831,7 @@ end;
 
 destructor TNoReturnFacts.Destroy;
 begin
+  FExternal.Free;
   FImplNoRet.Free;
   FHits.Free;
   FByName.Free;
@@ -833,6 +847,7 @@ var
 begin
   if FEdges <> nil then Exit;
   FEdges:= TDictionary<string, Int64>.Create;
+  FExternal:= TDictionary<string, string>.Create;
   if (FStore is not TSQLiteSymbolStore) or (FFileId = 0) then Exit;
   Query:= TFDQuery.Create(nil);
   try
@@ -843,6 +858,16 @@ begin
     while not Query.Eof do
     begin
       FEdges.AddOrSetValue(SiteKey(Query.Fields[0].AsInteger, Query.Fields[1].AsInteger), Query.Fields[2].AsLargeInt);
+      Query.Next;
+    end;
+    if FLibStore = nil then Exit;
+    Query.Close;
+    Query.SQL.Text:= EXTERNAL_SQL;
+    Query.ParamByName('f').AsLargeInt:= FFileId;
+    Query.Open;
+    while not Query.Eof do
+    begin
+      FExternal.AddOrSetValue(SiteKey(Query.Fields[0].AsInteger, Query.Fields[1].AsInteger), Query.Fields[2].AsString);
       Query.Next;
     end;
   finally
@@ -953,6 +978,22 @@ begin
   FByName.Add(LowerCase(AName), Result);
 end;
 
+function TNoReturnFacts.LibraryNeverReturns(const AQName: string): Boolean;
+begin
+  if FByName.TryGetValue(LowerCase(AQName), Result) then Exit;
+  var Routines: TArray<TSymbol>:= FLibStore.FindSymbolsByQualifiedName(AQName);
+  Result:= Routines <> nil;
+  for var Symbol: TSymbol in Routines do
+  begin
+    var Never: Boolean:= (Symbol.Kind in [skProcedure, skFunction, skMethod]) and (FLibStore.GetSymbolExtra(Symbol.Id).NoReturn <> NORETURN_NONE);
+    if not Never and FByBody and not MatchStr('virtual', Symbol.Directives.Split([' '])) and not MatchStr('dynamic', Symbol.Directives.Split([' ']))
+       and not MatchStr('override', Symbol.Directives.Split([' '])) then
+      Never:= TIndexFactText.NoReturn(FLibStore.GetSymbolFacts(Symbol.Id).IndexFacts);
+    Result:= Result and Never;
+  end;
+  FByName.Add(LowerCase(AQName), Result);
+end;
+
 { A finally body is emitted once per way out of its try, so one statement can be asked about twice. }
 procedure TNoReturnFacts.AddHit(const AStatement: TTSNode);
 var
@@ -969,6 +1010,7 @@ var
   Owner: string;
   Id   : Int64;
   Line : Integer;
+  Bound: string;
 begin
   Result:= False;
   if (FStore = nil) or not Callee(AStatement, Name, Owner) then Exit;
@@ -979,6 +1021,8 @@ begin
     if not DeclOnlyNoReturn(Id, Line, Result) then
       Result:= SymbolNeverReturns(Id) or ImplHeaderNoReturn(Id, Line);
   end
+  else if FExternal.TryGetValue(SiteKey(Line, TAstParseCache.CharCol(FPath, Name.StartPoint)), Bound) then
+    Result:= LibraryNeverReturns(Bound)
   else if (Owner = '') or MatchStr(Owner, RTL_OWNERS) then
     Result:= NameNeverReturns(NodeText(Name, FSrc));
   if Result then AddHit(AStatement);

@@ -7,7 +7,7 @@
 | rule | default | reports | fix |
 |---|---|---|---|
 | fillchar-args-swapped | ON | `FillChar(Buf, 0, SizeOf(Buf))` -- count and fill value swapped (CWE-665) | risky |
-| memory-op-count-exceeds-buffer | ON | Move / FillChar with a count larger than the known destination size (CWE-787) | |
+| memory-op-count-exceeds-buffer | ON | Move / FillChar with a count larger than the known destination size (CWE-787); where the bytes come from does not matter (2.9: `Move(Items[0], Header, 32)`) | |
 | loop-var-too-narrow | ON | `for b := 0 to List.Count - 1` with a Byte / ShortInt / Word counter (CWE-197) | risky: widen to Integer |
 | sql-add-without-clear | OFF | `Q.SQL.Add(..)` then Open with no `SQL.Clear` first | |
 | thread-configured-after-start | ON | `T := TWorker.Create(False); T.Data := D;` -- the thread already runs (CWE-362) | |

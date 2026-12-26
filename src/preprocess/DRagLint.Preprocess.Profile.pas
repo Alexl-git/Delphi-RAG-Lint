@@ -10,6 +10,8 @@ unit DRagLint.Preprocess.Profile;
 // cli.js:38-43) extended per platform. All symbols are lowercased.
 //
 // ProfileFromDproj parses the .dproj MSBuild XML through DprojEffectiveDefines:
+// the DCC_Define of a PropertyGroup without a config selector (no Condition, or one
+// on Config / Platform alone) at its place in the file, and
 // the DCC_Define of the Base PropertyGroup, the Base_<Platform> group, then each
 // config of the selected config's chain (the NAME mapped to its Cfg_N key by the
 // .dproj's own '$(Config)'=='Name' selector groups, CfgParent walked root
@@ -182,7 +184,7 @@ type
 /// every config of the chain from the root ancestor down to AConfig, each
 /// followed by its _&lt;P&gt; group. A DCC_Define that contains the
 /// $(DCC_Define) recursion token APPENDS; one without it REPLACES the set
-/// inherited so far. Platform built-ins are NOT included.</summary>
+/// inherited so far. A group that names no config group counts at its place in the file when its Condition holds. Platform built-ins are NOT included.</summary>
 /// <param name="AContent">The .dproj text.</param>
 /// <param name="APlatform">The platform group suffix, used verbatim ('Win32',
 /// 'Win64').</param>
@@ -246,6 +248,14 @@ function DprojConfigNames(const AContent: string): TArray<string>;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DprojGroupChain(const AContent, APlatform, AConfig: string): TArray<string>;
+
+/// <summary>The unit scope names (DCC_Namespace) of a .dproj in the order the compiler searches them: a later group
+/// that writes 'Winapi;$(DCC_Namespace)' puts its own names before those of the groups above it.</summary>
+/// <param name="AContent">The .dproj text.</param>
+/// <returns>The names of every config and platform as spelled, each once; empty without a DCC_Namespace.</returns>
+/// <remarks>Pure. A group that replaces the list keeps the names above it at the end: they may belong to another
+/// config.</remarks>
+function DprojUnitScopes(const AContent: string): TArray<string>;
 
 /// <summary>The platforms a .dproj enables:
 /// &lt;Platform value="P"&gt;True&lt;/Platform&gt; entries, in document
@@ -392,6 +402,10 @@ const
   // PPUNSET24: an extra clause of a group Condition on a build property of its own:
   // and '$(NAME)'=='value' (group 1 = NAME, 2 = == or !=, 3 = value).
   EXTRA_CLAUSE_PATTERN = '\sand\s+''\$\(([A-Za-z0-9_]+)\)''\s*(==|!=)\s*''([^'']*)''';
+  // One comparison of a Condition: 'left'=='right' (1 = left, 2 = == or !=, 3 = right).
+  CLAUSE_PATTERN = '^[\s(]*''([^'']*)''\s*(==|!=)\s*''([^'']*)''[\s)]*$';
+  // The name shown for a PropertyGroup without a config selector.
+  PLAIN_GROUP = 'PropertyGroup';
   // <Platform value="Win64">True</Platform> in the BorlandProject section.
   PLATFORM_ENABLED_PATTERN = '<Platform\s+value="([^"]+)"\s*>\s*True\s*</Platform>';
 
@@ -403,6 +417,16 @@ const
   BDS_COMPILER_OFFSET  = 13;
   BDS_LAST_OFFSET      = 23;
   BDS_FIRST_OFFSET     = 14;
+
+type
+  // What one PropertyGroup says about a property.
+  TPropertyStep = record
+    // Where the group begins in the .dproj.
+    At   : Integer;
+    // The config alias of the group (Base, Cfg_1_Win64), or PLAIN_GROUP.
+    Group: string;
+    Value: string;
+  end;
 
 var
   GTargetCompilerVersion: Integer = DEFAULT_COMPILER_VERSION;
@@ -563,13 +587,13 @@ end;
 // does not contain '$(Cfg_1)'. The config-selector groups carry no
 // DCC_Define, so they are passed over.
 function TryPropertyInGroup(const AContent, AConditionNeedle, AProperty: string;
-  out AValue: string): Boolean;
+  out AStep: TPropertyStep): Boolean;
 var
   M : TMatch;
   DM: TMatch;
 begin
   Result := False;
-  AValue := '';
+  AStep := Default(TPropertyStep);
   M := TRegEx.Match(AContent, GROUP_PATTERN, [roIgnoreCase, roSingleLine]);
   while M.Success do
   begin
@@ -580,7 +604,8 @@ begin
         [roIgnoreCase, roSingleLine]);
       if DM.Success then
       begin
-        AValue := DM.Groups[1].Value;
+        AStep.At := M.Index;
+        AStep.Value := DM.Groups[1].Value;
         Exit(True);
       end;
     end;
@@ -588,11 +613,81 @@ begin
   end;
 end;
 
-// The DCC_Define of that group (lane INC2: TryPropertyInGroup generalises it).
-function TryDccDefineInGroup(const AContent, AConditionNeedle: string;
-  out AValue: string): Boolean;
+// True for a group that no config selector ($(Base..), $(Cfg_..)) governs and that MSBuild applies for this platform
+// and config: it has no Condition, or only comparisons that hold. A property the .dproj does not set reads as ''.
+// A condition with 'or' or a function is not evaluated: such a group is left out.
+function PlainGroupHolds(const AContent, AAttributes, APlatform, AConfig: string): Boolean;
+
+  function Expanded(const AText: string): string;
+  begin
+    Result := AText;
+    for var LName: TMatch in TRegEx.Matches(AText, '\$\(([A-Za-z0-9_]+)\)') do
+    begin
+      var LProperty: string := LName.Groups[1].Value;
+      var LValue: string;
+      if SameText(LProperty, 'Platform') then LValue := APlatform
+      else if SameText(LProperty, 'Config') then LValue := if AConfig = '' then DEFAULT_CONFIG else AConfig
+      else
+      begin
+        var LSet: TMatch := TRegEx.Match(AContent, '<' + LProperty + '>([^<]*)</' + LProperty + '>', [roIgnoreCase]);
+        LValue := if LSet.Success then Trim(LSet.Groups[1].Value) else '';
+      end;
+      Result := Result.Replace(LName.Value, LValue);
+    end;
+  end;
+
 begin
-  Result := TryPropertyInGroup(AContent, AConditionNeedle, 'DCC_Define', AValue);
+  var LCondition: TMatch := TRegEx.Match(AAttributes, '\bCondition\s*=\s*"([^"]*)"', [roIgnoreCase]);
+  if not LCondition.Success then Exit(True);
+  var LText: string := LCondition.Groups[1].Value;
+  if TRegEx.IsMatch(LText, '\$\((Base|Cfg_)|\sor\s', [roIgnoreCase]) then Exit(False);
+  for var LPart: string in TRegEx.Split(LText, '\s+and\s+', [roIgnoreCase]) do
+  begin
+    var LClause: TMatch := TRegEx.Match(LPart, CLAUSE_PATTERN);  // dl:ok regex-created-in-loop@1efd -- REVIEWED 2026-12-26 INT29: a project file has a few groups; it is read once per run
+    if not LClause.Success then Exit(False);
+    if SameText(Expanded(LClause.Groups[1].Value), Expanded(LClause.Groups[3].Value)) <> (LClause.Groups[2].Value = '==') then Exit(False);
+  end;
+  Result := True;
+end;
+
+// Every group that sets AProperty for this platform and config, in the order MSBuild applies them: the config groups in
+// the order of DprojGroupChain, each plain group (PlainGroupHolds) at its place in the file.
+function PropertySteps(const AContent, APlatform, AConfig, AProperty: string): TArray<TPropertyStep>;
+var
+  Plain: TArray<TPropertyStep>;
+  Next : Integer;
+  Step : TPropertyStep;
+
+  procedure TakePlain(ABefore: Integer);
+  begin
+    while (Next <= High(Plain)) and (Plain[Next].At < ABefore) do
+    begin
+      Result := Result + [Plain[Next]];
+      Inc(Next);
+    end;
+  end;
+
+begin
+  Result := nil;
+  Plain := nil;
+  Next := 0;
+  for var LGroup: TMatch in TRegEx.Matches(AContent, GROUP_PATTERN, [roIgnoreCase, roSingleLine]) do
+  begin
+    var LValue: TMatch := TRegEx.Match(LGroup.Groups[2].Value, '<' + AProperty + '>(.*?)</' + AProperty + '>', [roIgnoreCase, roSingleLine]);  // dl:ok regex-created-in-loop@e88d -- REVIEWED 2026-12-26 INT29: a project file has a few groups; it is read once per run
+    if not LValue.Success or not PlainGroupHolds(AContent, LGroup.Groups[1].Value, APlatform, AConfig) then Continue;
+    Step.At := LGroup.Index;
+    Step.Group := PLAIN_GROUP;
+    Step.Value := LValue.Groups[1].Value;
+    Plain := Plain + [Step];
+  end;
+  for var LAlias: string in DprojGroupChain(AContent, APlatform, AConfig) do
+    if TryPropertyInGroup(AContent, '$(' + LAlias + ')', AProperty, Step) then
+    begin
+      Step.Group := LAlias;
+      TakePlain(Step.At);
+      Result := Result + [Step];
+    end;
+  TakePlain(MaxInt);
 end;
 
 // Read the config-selector groups -- Condition
@@ -675,9 +770,7 @@ end;
 
 function DprojEffectiveDefines(const AContent, APlatform, AConfig: string): TArray<TDprojDefine>;
 var
-  Aliases: TArray<string>;
-  Alias  : string;
-  Value  : string;
+  Step   : TPropertyStep;
   Part   : string;
   Sym    : string;
   Val    : string;
@@ -690,20 +783,18 @@ begin
   // from the root ancestor down, each followed by its own _<P> group. The two
   // platform groups were missed until 2026-09-23 (Micronite2027's EUREKALOG);
   // REPLACE semantics and the name -> Cfg_N mapping until 2026-10-25 (X5).
-  Aliases := DprojGroupChain(AContent, APlatform, AConfig);
   Order := TList<TDprojDefine>.Create;
   Seen  := TDictionary<string, Integer>.Create;
   try
-    for Alias in Aliases do
+    for Step in PropertySteps(AContent, APlatform, AConfig, 'DCC_Define') do
     begin
-      if not TryDccDefineInGroup(AContent, '$(' + Alias + ')', Value) then Continue;
       // No recursion token: this group's value IS the set from here on.
-      if not ContainsText(Value, RECURSION_TOKEN) then
+      if not ContainsText(Step.Value, RECURSION_TOKEN) then
       begin
         Order.Clear;
         Seen.Clear;
       end;
-      for Part in Value.Split([';']) do
+      for Part in Step.Value.Split([';']) do
       begin
         Sym := Trim(Part);
         // Drop blanks and MSBuild property references, the recursion token
@@ -715,7 +806,7 @@ begin
         if Seen.TryGetValue(LowerCase(Sym), Idx) then
         begin
           Def := Order[Idx];
-          if IndexText(Alias, Def.Groups) < 0 then Def.Groups := Def.Groups + [Alias];
+          if IndexText(Step.Group, Def.Groups) < 0 then Def.Groups := Def.Groups + [Step.Group];
           if Val <> '' then Def.Value := Val;
           Order[Idx] := Def;
           Continue;
@@ -723,8 +814,8 @@ begin
         Seen.Add(LowerCase(Sym), Order.Count);
         Def.Name   := Sym;
         Def.Value  := Val;
-        Def.Group  := Alias;
-        Def.Groups := [Alias];
+        Def.Group  := Step.Group;
+        Def.Groups := [Step.Group];
         Order.Add(Def);
       end;
     end;
@@ -732,6 +823,32 @@ begin
   finally
     Seen.Free;
     Order.Free;
+  end;
+end;
+
+function DprojUnitScopes(const AContent: string): TArray<string>;
+const
+  SCOPE_TOKEN = '$(DCC_Namespace)';
+var
+  Above: TArray<string>;
+
+  procedure Take(const AName: string);
+  begin
+    if (AName <> '') and (IndexText(AName, Result) < 0) then Result := Result + [AName];
+  end;
+
+begin
+  Result := nil;
+  for var LValue: TMatch in TRegEx.Matches(AContent, '<DCC_Namespace\b[^>]*>([^<]*)</DCC_Namespace>', [roIgnoreCase]) do
+  begin
+    Above := Result;
+    Result := nil;
+    for var LPart: string in LValue.Groups[1].Value.Split([';']) do
+      if SameText(Trim(LPart), SCOPE_TOKEN) then
+        for var LName: string in Above do Take(LName)
+      else
+        Take(Trim(LPart));
+    for var LName: string in Above do Take(LName);
   end;
 end;
 
@@ -821,28 +938,18 @@ end;
 
 function DprojEffectiveSwitches(const AContent, APlatform, AConfig: string): TArray<TPair<string, Boolean>>;
 var
-  Aliases: TArray<string>;
-  Alias  : string;
-  Value  : string;
-  Last   : string;
-  Found  : Boolean;
-  K      : Integer;
+  Steps: TArray<TPropertyStep>;
+  Last : string;
+  K    : Integer;
 begin
   Result := nil;
-  Aliases := DprojGroupChain(AContent, APlatform, AConfig);
   for K := Low(SWITCH_PROPERTIES) to High(SWITCH_PROPERTIES) do
   begin
-    Found := False;
-    Last  := '';
-    for Alias in Aliases do
-      if TryPropertyInGroup(AContent, '$(' + Alias + ')', SWITCH_PROPERTIES[K], Value) then
-      begin
-        Found := True;
-        Last  := Trim(Value);
-      end;
-    if Found then
-      Result := Result + [TPair<string, Boolean>.Create(SWITCH_PROPERTY_LETTERS[K],
-        not (SameText(Last, 'false') or (Last = '0')))];
+    Steps := PropertySteps(AContent, APlatform, AConfig, SWITCH_PROPERTIES[K]);
+    if Steps = nil then Continue;
+    Last := Trim(Steps[High(Steps)].Value);
+    Result := Result + [TPair<string, Boolean>.Create(SWITCH_PROPERTY_LETTERS[K],
+      not (SameText(Last, 'false') or (Last = '0')))];
   end;
 end;
 

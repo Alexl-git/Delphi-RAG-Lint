@@ -43,7 +43,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
-  System.SysUtils, System.Classes, System.IOUtils,
+  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils,
   DRagLint.Report.TeamBundle,
   DRagLint.Site.PrReport, // dl:unit DRagLint.Site.PrReport accepted
   DRagLint.Query.Vcs, DRagLint.CLI.Coverage,
@@ -54,6 +54,9 @@ const
   EXIT_OK = 0;
   EXIT_FAIL = 1;
   EXIT_ERROR = 2;
+  { 2.9 W3-6: these are about a routine or a group of units as a whole and stand on a line of its head, which the change that
+    caused them often leaves as it is }
+  WHOLE_RULES: array[0..3] of string = ('circular-uses', 'interface-reference-cycle', 'cyclomatic-complexity', 'cognitive-complexity');
 
 function Fail(const pText: string): Integer;
 begin
@@ -62,8 +65,9 @@ begin
 end;
 
 { One flag per finding of Open + Accepted: the finding's lines overlap a line the change touched. A file the version control
-  tool does not track yet counts as changed (the tool says WholeFile). }
-function ChangedFlags(const pRun: TTeamExportRun; const pBase: string; out pChanged: IVcsChangedLines; out pFlags: TArray<Boolean>;
+  tool does not track yet counts as changed (the tool says WholeFile). With a bundle of the base revision a finding of
+  WHOLE_RULES counts wherever it stands: that bundle, not the line, tells whether it is new. }
+function ChangedFlags(const pRun: TTeamExportRun; const pBase: string; pHasPrevious: Boolean; out pChanged: IVcsChangedLines; out pFlags: TArray<Boolean>;
   out pWhy: string): Boolean;
 begin
   pFlags:= nil;
@@ -74,7 +78,7 @@ begin
   var All:= pRun.Open + pRun.Accepted;
   SetLength(pFlags, Length(All));
   for var I:= 0 to High(All) do
-    pFlags[I]:= pChanged.IsChanged(All[I].FilePath, All[I].StartLine, All[I].EndLine);
+    pFlags[I]:= pChanged.IsChanged(All[I].FilePath, All[I].StartLine, All[I].EndLine) or (pHasPrevious and MatchText(All[I].RuleId, WHOLE_RULES));
 end;
 
 { A percentage from 0 to 100. }
@@ -182,7 +186,7 @@ begin
   var Changed: IVcsChangedLines;
   var Flags: TArray<Boolean>;
   var Reason: string;
-  if not ChangedFlags(pRun, pOptions.Base, Changed, Flags, Reason) then
+  if not ChangedFlags(pRun, pOptions.Base, Report.HasPrevious, Changed, Flags, Reason) then
     Exit(Fail('--base ' + pOptions.Base + ': ' + Reason));
   Reason:= GatherCoverage(pRun, pOptions, Changed, Report.Coverage);
   if Reason <> '' then

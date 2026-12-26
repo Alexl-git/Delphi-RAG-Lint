@@ -170,6 +170,7 @@ implementation
 
 uses
   DRagLint.CLI.RenewHint
+  , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
@@ -1352,6 +1353,24 @@ begin
   until False;
 end;
 
+{ 2.9 W3-3: a file edited while the walk was going is read once more, so that the resolve passes meet the source they
+  were parsed from. A file that cannot be extracted is skipped with its line, as in a tolerant walk. }
+procedure RereadEdited(const AStore: ISymbolStore; const AIndexer: IIndexer; const AIndent: string);
+begin
+  AStore.BeginFileBatch;
+  try
+    try
+      for var Path: string in AIndexer.RereadEditedFiles do
+        Writeln(Format('%sread again, edited during this run: %s', [AIndent, Path]));
+    except
+      on E: EIndexWorkerFailed do
+        Writeln(Format('%sSKIP %s: %s: %s', [AIndent, E.FilePath, E.FailClass, E.FailText]));
+    end;
+  finally
+    AStore.EndFileBatch;
+  end;
+end;
+
 { ARebuild selects the MODE, and False is the default because --recompile is:
   a caller that passes nothing gets an incremental refresh, not a wipe. See the
   note where RecreateSectionDb used to live for what this replaced. }
@@ -1994,7 +2013,7 @@ begin
   Result:= string.Join(',', Names);
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@232a, cyclomatic-complexity@1cda, method-too-long@ed21, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@232a, cyclomatic-complexity@1cda, method-too-long@d5c4, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -2038,8 +2057,14 @@ begin
 
   T0:= TStopwatch.StartNew;
   try
-    if not AcquireIndexLock(AItem.DbPath) then Exit(False); { #17: another run owns this database }
-    Store:= TSQLiteSymbolStore.Create(AItem.DbPath);
+    try
+      StartWatchStep('index', 'taking the lock ' + AItem.DbPath + '.indexing.lock');
+      if not AcquireIndexLock(AItem.DbPath) then Exit(False); { #17: another run owns this database }
+      StartWatchStep('index', 'opening the database ' + AItem.DbPath);
+      Store:= TSQLiteSymbolStore.Create(AItem.DbPath);
+    finally
+      StartWatchEnd;
+    end;
     if GetEnvironmentVariable(SECTION_RAISE_ENV) = '1' then raise EInvalidOpException.Create('test seam ' + SECTION_RAISE_ENV);
     (Store as TSQLiteSymbolStore).ProjectScoped:= AItem.Mode = smClosure; { 1.69 FWREC-2: see LinkFormFiles }
     { Ruling 1: never downgrade. Before Migrate, so a refusal leaves the file
@@ -2371,6 +2396,7 @@ begin
     finally
       Store.EndFileBatch;
     end; // try
+    RereadEdited(Store, Indexer, '  ');
     end;
 
     { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): the project-copy stage, as in DoIndex --
@@ -3101,6 +3127,7 @@ var
     reads. DLTester DLT.T4fs2.IndexRebuildRecompile group 7 pins both halves. }
 
 begin
+  StartWatchEnd; { every section watches its own start }
   EngineDir:= ExtractFilePath(ParamStr(0));
   ConfigPath:= AArgs.WorkspaceConfig; // --config <path>
 
@@ -4495,6 +4522,7 @@ begin
     guard) and a broken one is the user's to fix, not ours to half-read. BOTH
     walks this verb makes are checked: from the target (DB selection, below)
     and from the CWD (the size guard). Each is loaded ONCE and reused. }
+  StartWatchStep('index', 'reading the manifest for ' + IndexTarget);
   var TargetManifest: TIndexManifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), IndexTarget);
   if ManifestWriteRefused('index', TargetManifest) then Exit(2);
   var CwdManifest: TIndexManifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
@@ -4581,6 +4609,7 @@ begin
     fingerprint stamp on an existing one. The pipeline below needs a store to report what it
     would do, so a dry run gets a throw-away in-memory one. The cost: a dry run does not
     preview refusals that read the stored DB (project-tag conflict, engine older than DB). }
+  StartWatchStep('index', 'checking the folder and the state of ' + ResolvedDb);
   if not AArgs.DryRun then CreateFolderIfMissing(DbHome);
 
   { REFUSE A FOLDER INTO A PROJECT DATABASE BEFORE ANYTHING WRITES. The same
@@ -4665,8 +4694,11 @@ begin
 
   { #17: another run owns this database. --dry-run writes nothing (an in-memory
     store), so it never takes the lock and runs beside a writer. }
+  StartWatchStep('index', 'taking the lock ' + ResolvedDb + '.indexing.lock');
   if (not AArgs.DryRun) and (not AcquireIndexLock(ResolvedDb)) then Exit(2);
+  StartWatchStep('index', 'opening the database ' + ResolvedDb);
   Store:= TSQLiteSymbolStore.Create(if AArgs.DryRun then ':memory:' else ResolvedDb);
+  StartWatchEnd;
   { Ruling 1: never downgrade. Before Migrate, so a refusal leaves the file
     byte-identical. Exit 2, the code every other refusal in this verb uses. }
   if RefuseIfEngineOlderThanDb(Store, ResolvedDb) then Exit(2);
@@ -5246,6 +5278,7 @@ begin
       finally
         Store.EndFileBatch;
       end; // try
+      RereadEdited(Store, Indexer, '');
     end;
     { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): after the project walk, so the project's
       own uses rows are current; before prune / eviction, so the copies join the

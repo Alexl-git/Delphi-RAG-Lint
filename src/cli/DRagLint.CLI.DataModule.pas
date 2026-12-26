@@ -55,7 +55,7 @@ function RunDataModuleVerb: Integer;
 implementation
 
 uses
-  DRagLint.CLI.RenewHint,
+  DRagLint.Core.CmdArgs, DRagLint.CLI.RenewHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, DRagLint.Core.Interfaces,

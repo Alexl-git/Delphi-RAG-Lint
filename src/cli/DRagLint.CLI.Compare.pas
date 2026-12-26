@@ -39,6 +39,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.DirWalk, { CreateFolderOf }
   Winapi.Windows, DRagLint.Core.CliError, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections, System.SyncObjs,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Charts.ReportHeader,
@@ -73,8 +74,7 @@ end;
 { Text/JSON/HTML are Delphi strings; the HTML declares utf-8, so every file is UTF-8 without BOM. }
 procedure CompareWriteFile(const APath, AText: string);
 begin
-  var Dir:= ExtractFilePath(ExpandFileName(APath));
-  if Dir <> '' then ForceDirectories(Dir);  // dl:ok ignored-must-use-result@f55c -- REVIEWED 2026-11-22 SLZ-S02: ignored-must-use-result best-effort: a failed ForceDirectories surfaces as the next file write raising with the path; a failed temp DeleteFile is harmless
+  CreateFolderOf(APath);
   TFile.WriteAllText(APath, AText, TUTF8Encoding.Create(False));
 end;
 

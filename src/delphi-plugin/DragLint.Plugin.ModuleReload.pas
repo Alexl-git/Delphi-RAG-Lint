@@ -29,6 +29,12 @@ function OpenFileStamps(const pAlso: TArray<string> = nil): TDiskStamps;  // dl:
 /// <remarks>MAIN THREAD ONLY.</remarks>
 function UnsavedOpenFiles: TArray<string>;
 
+/// <summary>The files of every form, frame and data module the designer holds, changed or not.</summary>
+/// <returns>One path per module; empty when none is open. A form shown as text is not one of them.</returns>
+/// <remarks>MAIN THREAD ONLY. A parent form or a frame that the IDE loaded itself, for a form that is open, counts too. An error is
+/// raised, not hidden: the caller must not take it for "none".</remarks>
+function OpenFormFiles: TArray<string>;
+
 /// <summary>Saves open files with unsaved changes before an engine run, after asking (Yes/No, default No).</summary>
 /// <param name="pOnly">The files the run reads or rewrites; nil = every open file.</param>
 /// <param name="pWhy">Why the run needs them on disk, one sentence (shown in the question).</param>
@@ -132,6 +138,25 @@ end;
 function OpenFileStamps(const pAlso: TArray<string>): TDiskStamps;
 begin
   Result:= StampFiles(OpenSourceFiles(False) + pAlso);
+end;
+
+function OpenFormFiles: TArray<string>;
+var
+  MS: IOTAModuleServices;
+  Designer: IOTAFormEditor;
+begin
+  Result:= nil;
+  if not Supports(BorlandIDEServices, IOTAModuleServices, MS) then Exit;
+  for var I: Integer:= 0 to MS.ModuleCount - 1 do
+  begin
+    var Module: IOTAModule:= MS.Modules[I];
+    for var K: Integer:= 0 to Module.ModuleFileCount - 1 do
+      if Supports(Module.ModuleFileEditors[K], IOTAFormEditor, Designer) then
+      begin
+        Result:= Result + [Module.FileName];
+        Break;
+      end;
+  end;
 end;
 
 function UnsavedOpenFiles: TArray<string>;

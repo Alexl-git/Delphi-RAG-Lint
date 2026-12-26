@@ -457,7 +457,7 @@ begin
       CloseHandle(HErr);
       if HIn <> INVALID_HANDLE_VALUE then CloseHandle(HIn);
     end;
-    Result.StdOut:= ReadCapture(OutPath);
+    Result.StdOut:= TDLProcess.WithRulesJoined(pArgs, ReadCapture(OutPath));
     Result.StdErr:= ReadCapture(ErrPath);
   finally
     TInterlocked.Exchange(GBusy, 0);

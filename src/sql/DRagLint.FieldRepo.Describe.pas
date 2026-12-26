@@ -63,7 +63,9 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.Math,
+  System.JSON,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.EventSide, // dl:unit DRagLint.FieldRepo.EventSide accepted -- the sides belong to the event sides
   DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- Schema owns the repository table names; describe reads two of its tables
 
 const
@@ -169,6 +171,49 @@ begin
 end;
 
 { ---- row helpers: a NULL column is an absent key ---- }
+
+{ --event-sides: the JSON document gets the list event_sides. Without it the document keeps the frozen shape that the SDK
+  reader answers byte for byte; the text listing always has the sides. }
+function WantsEventSides: Boolean;
+var
+  VI: Integer;
+begin
+  Result := False;
+  for VI := 1 to ParamCount do
+    Result := Result or SameText(ParamStr(VI), '--event-sides');
+end;
+
+{ ',"event_sides":[...]' }
+function EventSidesMember(const pSides: TArray<TFrEventSide>): string;
+var
+  VList: TJSONArray;
+begin
+  VList := EventSidesJson(pSides);
+  try
+    Result := ',"event_sides":' + VList.ToJSON;
+  finally
+    VList.Free;
+  end;
+end;
+
+{ One text line per stored event of a field; pField '' = the events of the dataset. }
+procedure AppendEventLines(pText: TStringBuilder; const pSides: TArray<TFrEventSide>; const pField: string);
+var
+  VSide: TFrEventSide;
+begin
+  for VSide in pSides do
+    if SameText(VSide.Item, pField) and not SameText(VSide.Scope, EVENT_SCOPE_VIEW) then
+    begin
+      pText.Append('EVENT ').Append(if VSide.IsOfDataset then '' else VSide.Item + '.').Append(VSide.Event).Append(' side=')
+        .Append(VSide.Side).Append(' source=').Append(VSide.Source)
+        .Append(' reason="').Append(VSide.Reason).Append('"');
+      if VSide.Warning <> '' then
+        pText.Append(' warning="').Append(VSide.Warning).Append('"');
+      if VSide.Fields <> '' then
+        pText.Append(' fields="').Append(VSide.Fields).Append('"');
+      pText.Append(#10);
+    end;
+end;
 
 function RowStr(pRow: TRow; const pKey: string): string;
 begin
@@ -625,7 +670,9 @@ var
   VCode, VOrder: Integer;
   VSb: TStringBuilder;
   VAnyOverlay: Boolean;
+  VSides: TArray<TFrEventSide>;
 begin
+  VSides := nil;
   VVersion := RepoSchemaVersion(pConn);
   VTable := ResolveTable(pConn, pTableArg);
   VRows := LoadRows(pConn, 'SELECT * FROM DL_FIELDS_INFO WHERE TABLE_NAME = :t', VTable);
@@ -659,6 +706,8 @@ begin
       if not VAnyOverlay then
         VRemarks.Add('no grid rows for form ' + pForm + ' view ' + pView + ' on table ' + VTable + '; field defaults used');
     end;
+    if WantsEventSides or not pJson then
+      VSides := LoadEventSides(pConn, VTable);
     VOrder := 0;
     for VRow in VRows do
     begin
@@ -690,7 +739,10 @@ begin
         if VI > 0 then VSb.Append(',');
         VSb.Append(JStr(VRemarks[VI]));
       end;
-      VSb.Append(']}').Append(#10);
+      VSb.Append(']');
+      if WantsEventSides then
+        VSb.Append(EventSidesMember(VSides));
+      VSb.Append('}').Append(#10);
     end
     else
     begin
@@ -705,7 +757,9 @@ begin
         for VI := 0 to High(VField.Attrs) do
           if VField.Attrs[VI].Key = 'WIDTH' then VSb.Append(VField.Attrs[VI].Value);
         VSb.Append(' offer=').Append(VField.Offer).Append(#10);
+        AppendEventLines(VSb, VSides, VField.Name);
       end;
+      AppendEventLines(VSb, VSides, '');
       for var LItem in VRemarks do
         VSb.Append('REMARK ').Append(LItem).Append(#10);
     end;

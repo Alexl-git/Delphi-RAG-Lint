@@ -1,0 +1,6 @@
+# autotest__run_stage_engine_scope_guard	static+runtime labels; seed log: the green run of the runner in lane PSZERO29 (2.9)
+one assignment line	static+runtime	1	
+default scope is the target folder	static+runtime	1	
+with a db the scope is the target folder and --db <file>	static+runtime	1	
+POSITIVE CONTROL: retired form splats char by char	static+runtime	1	
+POSITIVE CONTROL: the retired unscoped default is caught	static+runtime	1	

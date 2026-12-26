@@ -114,6 +114,7 @@ const
     { public-writable-field: OFF again 1.67 DECIDE (owner 2026-12-07): superseded by public-field, which now says "writable" itself }
     'public-writable-field',
     'separate-query-from-modifier', 'ifdef-undefined-symbol', 'review-marker-reason-unreviewed',
+    'doc-example-does-not-compile', { 2.9: starts the compiler }
     { NOISEFIX-167: housekeeping, summarised in one stderr line by FinalizeAndOutput }
     'review-marker-remeasured',
     { clippy-parity wave (L0): OFF-by-default new built-ins }
@@ -136,6 +137,7 @@ const
     { v167 RC-G5 (PLAN-RULES-167 P2.5, K2): every 1.67 rule ships OFF }
     'taint-format-string', 'taint-open-redirect', 'taint-regex-injection', 'taint-ssrf', { v169 SONAR-3 }
     'taint-mail-header', 'taint-weak-crypto', { 2.2 CRYPTOSINK }
+    'taint-resource-injection', { 2.9 }
     { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) } 'speculative-generality',
     { DEFAULTS168 (1.68): design-tier floods switched OFF -- the measured reason is DefaultReasonFor(id) }
     'boolean-flag-parameter', 'data-clump',
@@ -147,7 +149,9 @@ const
     'const-casing', 'local-var-casing', 'global-only-uses-edge', 'duplicate-global-decl', 'lossy-cast', 'fixed-array-counter-unchecked',
     'out-param-not-set', 'virtual-never-overridden', 'method-pascalcase',
     'param-name-prefix', 'property-getter-with-effect', 'parameter-type-too-wide', 'taint-path-traversal',
-    'used-before-assignment', 'object-leak', 'taint-command-injection'];
+    'taint-command-injection',
+    { FLOWPREC29 (2.9): the part of used-before-assignment and object-leak that depends on a condition the analysis does not follow }
+    'maybe-used-before-assignment', 'maybe-object-leak'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -203,7 +207,7 @@ type
     Category       : string;  // one of the 12 canonical buckets
     Title          : string;
     DefaultSeverity: string;  // 'hint' | 'info' | 'warning' | 'error'
-    Source         : string;  // 'builtin' | 'scm'
+    Source         : string;  // 'builtin' | 'scm' | 'index-query' (a *.dlrule.json)
     DefaultEnabled : Boolean;
     HasSidecarFix  : Boolean; // .scm only: its sidecar .json carries a "fix" key (autofix wave A0)
     Params         : TArray<TRuleParam>;
@@ -519,6 +523,18 @@ function LintAllOnlyRules: TArray<string>;
 /// </remarks>
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
 
+/// <summary>Sets the rules on the index (*.dlrule.json) that the catalog lists; they replace the ones of the last call.</summary>
+/// <param name="ARows">The rows. An id that is a rule of drag-lint already is left out: that rule wins.</param>
+/// <remarks>Thread-safe. Called by DRagLint.Lint.IndexRule whenever the folders of a run are known. The rows with DefaultEnabled
+/// False join BUILTIN_RULES_OFF_BY_DEFAULT, so every verb treats them as any other rule that is off.</remarks>
+procedure SetIndexRules(const ARows: TArray<TRuleInfo>);
+
+/// <summary>Is this the id of a rule that comes with drag-lint?</summary>
+/// <param name="AId">The rule id.</param>
+/// <param name="ARulesDir">The folder of the tree-sitter rules (*.scm).</param>
+/// <returns>True for a built-in rule and for one with an .scm file in ARulesDir.</returns>
+function IsShippedRule(const AId, ARulesDir: string): Boolean;
+
 implementation
 
 uses
@@ -534,10 +550,47 @@ var
     only during unit initialization. }
   GProviderRows: TArray<TRuleInfo>;
   GProviderOff : TArray<string>;
+  { the rules on the index of the present run and the OFF ids among them; guarded by TMonitor on GSidecarFixes }
+  GIndexRows: TArray<TRuleInfo>;
+  GIndexOff : TArray<string>;
 
-function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalcase@246e -- REVIEWED 2026-11-13 v151 FRAME: keeps the former const name so every consumer compiles unchanged
+function IndexRows(out AOff: TArray<string>): TArray<TRuleInfo>;
 begin
-  Result:= BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff;
+  TMonitor.Enter(GSidecarFixes);
+  try
+    Result:= GIndexRows;
+    AOff:= GIndexOff;
+  finally
+    TMonitor.Exit(GSidecarFixes);
+  end;
+end;
+
+procedure SetIndexRules(const ARows: TArray<TRuleInfo>);
+begin
+  var Off: TArray<string>:= nil;
+  for var R: TRuleInfo in ARows do
+    if not R.DefaultEnabled then Off:= Off + [R.Id];
+  TMonitor.Enter(GSidecarFixes);
+  try
+    GIndexRows:= Copy(ARows);
+    GIndexOff:= Off;
+  finally
+    TMonitor.Exit(GSidecarFixes);
+  end;
+end;
+
+function IsShippedRule(const AId, ARulesDir: string): Boolean;
+begin
+  Result:= (ARulesDir <> '') and TFile.Exists(TPath.Combine(ARulesDir, AId + '.scm'));
+  if not Result then
+    for var R: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+      if SameText(R.Id, AId) then Exit(True);
+end;
+function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;
+begin
+  var IndexOff: TArray<string>;
+  IndexRows(IndexOff);
+  Result:= BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff + IndexOff;
 end;
 
 type
@@ -601,10 +654,10 @@ const
     (Id: 'classname-string-compare';
      Why: 'OFF since 2.8: 52 findings in 26 code bases, 8 of 20 read in the source are right and useful; ' +
        'a plug-in or a converter must not link the class it asks for'),
-    (Id: 'used-before-assignment';
-     Why: 'OFF since 2.8: 45 read after the repairs of 2.8, 16 right: most others test one condition twice (if A then set; .. if A then read), which the analysis does not link; still worth a run by hand'),
-    (Id: 'object-leak';
-     Why: 'OFF since 2.8: 20 read after the repairs of 2.8, 10 right: the others are handed to an owner on a way the analysis does not see'),
+    (Id: 'maybe-used-before-assignment';
+     Why: 'OFF since 2.9: what is proved stays in used-before-assignment. Of this part about 7 of 20 are right: most others test one condition twice (if A then set; .. if A then read); worth a run by hand'),
+    (Id: 'maybe-object-leak';
+     Why: 'OFF since 2.9: what is proved stays in object-leak. 20 read before the two were split, 10 right: the others are handed to an owner on a way the analysis does not see'),
     (Id: 'outputdebugstring';
      Why: 'OFF since 2.8: 20 read, 14 right: the others are the last resort of an error handler or a trace on purpose'),
     (Id: 'taint-command-injection';
@@ -701,7 +754,7 @@ begin
   Result:= ['ambiguous-unit-reference', 'datamodule-component-unused', 'datamodule-too-large', 'datamodule-ui-unit-in-uses',
     'dataset-shared-by-unrelated-forms', 'dfm-component-unused', 'di-build-missing', 'di-captive-dependency',
     'di-duplicate-registration', 'di-impl-not-implementing', 'di-per-thread-in-task', 'di-registered-never-resolved',
-    'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'duplicate-interface-guid',
+    'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'doc-example-does-not-compile', 'duplicate-interface-guid',
     'form-no-ui-path', 'implicit-package-import', 'lock-order-inversion', 'main-thread-deadlock', 'member-could-be-private',
     'privileged-action-without-check', 'random-without-randomize', 'repeated-string-literal', 'sent-not-handled',
     'ui-call-in-console-or-service', 'ui-call-reachable-in-console-or-service', 'waitfor-synchronize-deadlock'];
@@ -802,7 +855,7 @@ begin
   Result.DefaultVal:= ADefault;
 end;
 
-class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@b26b -- REVIEWED 2026-12-01 INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit; REVIEWED 2026-12-15 v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule; REVIEWED 2026-12-20 v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: registry table grew with the 2.4 rules; still one declarative list, splitting would scatter the catalog
+class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@6e1f -- REVIEWED 2026-12-01 INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit; REVIEWED 2026-12-15 v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule; REVIEWED 2026-12-20 v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: registry table grew with the 2.4 rules; still one declarative list, splitting would scatter the catalog; REVIEWED 2026-12-26 DOCEX29: one row added
 var
   L: TList<TRuleInfo>;
   procedure B(const AId, ACat, ASev, ATitle: string; AEnabled: Boolean = True;  // dl:ok too-many-parameters@2c1c -- REVIEWED 2026-11-21 SLZ-S05: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -858,7 +911,7 @@ begin
     B('unprotected-object-free',       'resource-lifetime', 'warning', 'Object created + freed without try-finally');
     B('use-after-free',                'resource-lifetime', 'warning', 'Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil)');
     B('destructor-without-override',   'resource-lifetime', 'warning', 'Destructor not declared ''override'' -- hides the inherited destructor (leak)');
-    B('create-inside-try',             'resource-lifetime', 'warning', 'Object constructed as the first statement inside its try..finally -- construct before the try');
+    B('create-inside-try',             'resource-lifetime', 'warning', 'Object constructed inside the try..finally that frees it, with no value before -- construct before the try');
     B('abstract-method-instantiation', 'resource-lifetime', 'warning', 'TFoo.Create on a class with an unimplemented abstract method -- raises EAbstractError (store-backed)');
 
     { --- security --- }
@@ -940,12 +993,13 @@ begin
       It also cannot tell code from PROSE ABOUT code: both YADF findings were a
       doc comment showing a before/after example of what the formatter does.
       Opt back in per project with "enabled":["commented-out-code"]. }
-    B('commented-out-code',    'dead-code', 'hint',    'Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported', True);
+    B('commented-out-code',    'dead-code', 'hint',    'Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported', True);
     B('function-result-ignored','dead-code','hint',    'Result of a same-unit function call is discarded', False); { OFF by default -- FP-prone (builders/adders/runners legitimately discard results); opt in via "enabled" }
     B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map');
 
     { --- data-flow --- }
-    B('used-before-assignment','data-flow', 'error',   'Variable used before assignment; with an index (ref_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)', False, [MkParam('case-else-assumed-exhaustive','int','0')]);
+    B('used-before-assignment','data-flow', 'error',   'Variable used before assignment: no path to the use assigns it; with an index (ref_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)', True, [MkParam('case-else-assumed-exhaustive','int','0')]);
+    B('maybe-used-before-assignment','data-flow', 'warning', 'Variable may be used before assignment: some path to the use assigns it and another does not', False);
     B('function-result-not-set','data-flow','warning', 'Function Result not assigned on every path');
     B('out-param-not-set',     'data-flow', 'warning', 'out parameter not assigned on every path', False);
     B('overwrite-before-read', 'data-flow', 'warning', 'Value overwritten before it is read');
@@ -953,7 +1007,8 @@ begin
     B('local-only-out-arg', 'data-flow', 'info', 'Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver''s static type (ref_types) on a method', False); { OFF: 1.46 lane t1 }
     B('dead-store-before-out-arg', 'data-flow', 'warning', 'Value overwritten by an out argument before it is read; the out mode comes from the signature, or from the receiver''s static type (ref_types) on a method', False); { OFF: 1.46 lane t1 }
     B('loop-var-after-loop',   'data-flow', 'warning', 'Loop variable used after the loop');
-    B('object-leak',           'data-flow', 'info',    'Created object may leak (not freed on every path)', False);
+    B('object-leak',           'data-flow', 'warning', 'Created object is lost: no path frees it, stores it or hands it over');
+    B('maybe-object-leak',     'data-flow', 'info',    'Created object may leak: some path does not free it or hand it over', False);
     B('not-assigned-interface','data-flow', 'warning', 'Interface variable dereferenced before assignment (nil interface call)');
     B('double-free',           'data-flow', 'warning', 'Object freed twice on a path with no reassignment between (double free)');
 
@@ -1184,6 +1239,7 @@ begin
       there is nothing a fix could write, since the whole point is that the
       meaning is not in the code (ruling D-3). }
     B('doc-param-no-description', 'documentation', 'warning', 'A <param> tag is present but has no description -- the parameter''s meaning is still undocumented'); { ON by default; NOT fixable (lane A5B, 2026-10-27): the finding asks for prose only a human can write -- a stub description would still read as empty to the rule. doc-drift's --fix refreshes the facts block of the same decl }
+    B('doc-example-does-not-compile', 'documentation', 'warning', 'An example in a doc comment that is marked checked="true" does not compile against the project', False); { 2.9 DOCEX29 }
 
     { --- metrics (CK class metrics; v0.78) --- }
     B('too-many-children', 'metrics', 'info', 'Class has too many direct subclasses (NOC)', True, [MkParam('threshold','int','10')]);
@@ -1293,6 +1349,7 @@ begin
     B('taint-ssrf', 'security', 'warning', 'Tainted data reaches the URL of an outgoing HTTP request -- a catalogued source (request field, command line, file, database column) flows across routines into the URL argument of TIdHTTP.Get / Post / Put / Head / Options / Patch, THTTPClient.Get / Post / Put / Head / Options / Patch / Trace / GetRange / GetRequest or TNetHTTPClient.* (CWE-918 server-side request forgery); only the URL argument is a sink, a fixed URL never fires, and there is no catalogued sanitizer (an allow-list check needs a dl:ok review); the Delete verbs are not catalogued (they collide with System.Delete). OFF by default', False);
     B('taint-mail-header', 'security', 'warning', 'Text from another machine reaches a mail header -- a request field or a response body flows across routines into TIdMessage.Subject / .Organization / .References / .InReplyTo / .MsgId / .ContentType / .ExtraHeaders / .AddHeader, TIdEMailAddressItem.Address or the subject of TIdSMTP.QuickSend (CWE-93); a line break in it adds headers or recipients. A routine that tests for or removes line breaks stops the path. OFF by default', False);
     B('taint-weak-crypto', 'security', 'warning', 'Text from another machine picks a cipher or decides a certificate check -- a request field or a response body flows across routines into the Indy SSLOptions.CipherList, OpenSSL EVP_get_cipherbyname / EVP_get_digestbyname or the CNG BCryptOpenAlgorithmProvider algorithm id (CWE-327), or into Indy SSLOptions.VerifyMode / .VerifyDepth, the Accepted result of a TCertificate validation handler, the Result of a TIdX509 verify handler or the WinHTTP / WinInet SECURITY_FLAGS option (CWE-295). A fixed name never fires; a conversion such as StrToIntDef or StrToBool does not clean the value. tls-verification-disabled reports the fixed off-switches. OFF by default', False);
+    B('taint-resource-injection', 'security', 'warning', 'Text names the database a program opens -- a catalogued source (request field, edit box, command line, file, database column) flows across routines into ConnectionString of a FireDAC or ADO connection or Params.Database of a FireDAC connection or definition (CWE-99 resource injection); a fixed name never fires. The FireDAC raw macro writes (AsRaw, Value) stay with taint-sql-injection. OFF by default', False);
     { lane INC3: the preprocessor's IF symbol table (DRagLint.Diagnostics.PpChecks) }
     B('pp-unresolved-if', 'bug-patterns', 'hint', '$IF names a constant the index cannot resolve -- the directive was taken as False, so the wrong branch (and include) may be indexed');
     { v151 (lane FRAME): rows registered by RegisterProviderRules -- the v151 rule lanes, via DRagLint.V151.Dispatch }
@@ -1367,6 +1424,7 @@ begin
       for F in Files do
       begin
         if SameText(TPath.GetFileName(F), 'compliance.json') then Continue; { label data, not a rule sidecar }
+        if F.EndsWith('.dlrule.json', {IgnoreCase=}True) then Continue; { a rule on the index: below }
         Raw:= '';  // dl:ok overwrite-before-read@e9fe -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         try Raw:= TSourceFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;  // dl:ok try-except-swallowed@6341, bare-except@6341 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently; LOCK27: best-effort listing; the reader names the file
         Root:= TJSONObject.ParseJSONValue(Raw);
@@ -1408,6 +1466,15 @@ begin
         end;
       end;
     end;
+
+    { rules on the index; a rule of drag-lint with the same id wins }
+    var IndexOff: TArray<string>;
+    for R in IndexRows(IndexOff) do
+      if not ById.ContainsKey(R.Id) then
+      begin
+        ById.Add(R.Id, R);
+        Order.Add(R.Id);
+      end;
 
     { emit in (category, id) order; optional single-category filter }
     Res:= TList<TRuleInfo>.Create;

@@ -111,6 +111,12 @@ function HtmlEscape(const pText: string): string;
 /// </remarks>
 function SiteSlug(const pQName: string): string;
 
+/// <summary>The address of a link on a page.</summary>
+/// <param name="pPrefix">What leads from the page to the root of the site.</param>
+/// <param name="pUrl">Relative to the root, or an absolute address, which stays as it is.</param>
+/// <returns>The address, not escaped.</returns>
+function PrefixedUrl(const pPrefix, pUrl: string): string;
+
 /// <summary>A doc text as one short plain line, for a list, a search index or a tooltip.</summary>
 /// <param name="pXml">The XMLDoc text as symbol_docs stores it.</param>
 /// <param name="pMaxChars">Longest result; a longer text is cut and ends with '...'.</param>
@@ -152,12 +158,17 @@ function RenderDocBlock(const pDoc: TSiteDoc; const pResolve: TSiteLinkResolver;
 implementation
 
 uses
-  System.RegularExpressions, System.Generics.Collections, System.StrUtils;
+  System.Character, System.RegularExpressions, System.Generics.Collections, System.StrUtils;
 
 const
   LF = #10;
   FIRST_PRINTABLE = #32;
   LAST_PRINTABLE = #126;
+  FIRST_HIGH = #$D800;
+  LAST_HIGH = #$DBFF;
+  FIRST_LOW = #$DC00;
+  LAST_LOW = #$DFFF;
+  NO_CHARACTER = '&#65533;';
   { one token: an XML comment, a tag, or a run of text }
   RE_TOKEN = '(?s)<!--.*?-->|<(/?)([A-Za-z][A-Za-z0-9]*)((?:\s+[A-Za-z_:][-A-Za-z0-9_:.]*\s*=\s*(?:"[^"]*"|''[^'']*''))*)\s*(/?)>';
   RE_ATTR = '([A-Za-z_:][-A-Za-z0-9_:.]*)\s*=\s*(?:"([^"]*)"|''([^'']*)'')';
@@ -186,23 +197,40 @@ function HtmlEscape(const pText: string): string;
 begin
   var SB:= TStringBuilder.Create(Length(pText) + Length(pText) div ESCAPE_SLACK_DIVISOR);
   try
-    for var C in pText do
+    for var I:= 1 to Length(pText) do
+    begin
+      var C:= pText[I];
       case C of
         '&': SB.Append('&amp;');
         '<': SB.Append('&lt;');
         '>': SB.Append('&gt;');
         '"': SB.Append('&quot;');
         #9, #10, #13: SB.Append(C);
+        { a character of two halves has one number; a half alone has none }
+        FIRST_HIGH..LAST_HIGH:
+          if (I < Length(pText)) and pText[I + 1].IsLowSurrogate then
+            SB.Append('&#').Append(Char.ConvertToUtf32(C, pText[I + 1])).Append(';')
+          else
+            SB.Append(NO_CHARACTER);
+        FIRST_LOW..LAST_LOW:
+          if (I = 1) or not pText[I - 1].IsHighSurrogate then
+            SB.Append(NO_CHARACTER);
       else
         if (C < FIRST_PRINTABLE) or (C > LAST_PRINTABLE) then
           SB.Append('&#').Append(Ord(C)).Append(';')
         else
           SB.Append(C);
       end;
+    end;
     Result:= SB.ToString;
   finally
     SB.Free;
   end;
+end;
+
+function PrefixedUrl(const pPrefix, pUrl: string): string;
+begin
+  Result:= if pUrl.Contains('://') then pUrl else pPrefix + pUrl;
 end;
 
 function SiteSlug(const pQName: string): string;
@@ -311,7 +339,7 @@ function TDocWriter.Href(const pCref: string): string;
 begin
   Result:= if Assigned(FResolve) then FResolve(pCref) else '';
   if Result <> '' then
-    Result:= FPrefix + Result;
+    Result:= PrefixedUrl(FPrefix, Result);
 end;
 
 procedure TDocWriter.Text(const pRaw: string);

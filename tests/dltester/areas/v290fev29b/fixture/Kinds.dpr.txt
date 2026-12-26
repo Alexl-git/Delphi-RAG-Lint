@@ -1,0 +1,22 @@
+program Kinds;
+
+{ An event that works on enumeration columns, in units of the older form: both stream forms, the base units of a project. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils,
+  MSCTYPES,
+  uMicFieldEvents,
+  iDEMO_KIND,
+  uDEMO_KIND,
+  uDEMO_KIND_SERVER;
+
+var
+  Row: ImcDEMO_KIND;
+begin
+  Row:= TmcDEMO_KIND.Create(nil);
+  Row.STATUS:= osDone;
+  TDataService_DEMO_KIND_SERVER.ChangeSTATUS(Row);
+  Writeln(if (Row.KIND = okWholesale) and (Row.STATUS = osDone) then 'ALL OK' else 'NOT OK');
+end.

@@ -1,0 +1,46 @@
+{
+  "id": "v290-proof-rules",
+  "title": "Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "Reports an override that runs before its constructor, an exception that leaves a callback, a visible dataset loop and three small shapes",
+  "intro": "Read this to see what the six rules report, what keeps each of them silent, and what they found in real code before they were added.",
+  "help": {
+    "what": "Six lint rules, all OFF by default, no automatic fix. override-reads-field-set-later, exception-escapes-native-callback and dataset-loop-without-disablecontrols follow the calls of a project and run in lint-all only. function-body-omits-result-type, local-string-set-empty-at-start and local-used-only-in-nested-routine read one unit.",
+    "when": "Use the first three once over each project: they find few places, and most of these are defects. Use the other three when you tidy up a unit.",
+    "example": "drag-lint lint-all --db App.sqlite --enable override-reads-field-set-later,exception-escapes-native-callback",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
+  },
+  "wikiPage": "proof-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable override-reads-field-set-later"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint Orders.pas --db <db> --rule function-body-omits-result-type"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which override runs before its own constructor has set its fields?",
+      "command": "drag-lint lint-all --db <db> --rule override-reads-field-set-later"
+    },
+    {
+      "ask": "Which loops over a dataset redraw a grid for every record?",
+      "command": "drag-lint lint-all --db <db> --rule dataset-loop-without-disablecontrols"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "bb8177d6ddbe720ba3dedb59debde99a6e94c560cec2fb085131cb42bf2b2ea4"
+  }
+}

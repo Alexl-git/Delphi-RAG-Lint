@@ -38,7 +38,7 @@ type
     CharLength: Integer;
     /// <summary>RDB$FIELD_SCALE (zero or negative).</summary>
     Scale: Integer;
-    /// <summary>Declared precision; 0 = unknown (the repository does not hold it for columns).</summary>
+    /// <summary>Declared precision; 0 = unknown (the repository holds it for columns since schema 8).</summary>
     Precision: Integer;
     /// <summary>Character set; '' = the database default or unknown.</summary>
     Charset: string;

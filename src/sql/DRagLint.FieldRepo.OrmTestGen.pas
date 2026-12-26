@@ -77,6 +77,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DRagLint.Lint.ReviewMarker,
+  DRagLint.Lint.RuleCatalog, // dl:unit DRagLint.Lint.RuleCatalog accepted -- the default limit of method-too-long has one source
   DRagLint.Lint.MarkerHash;
 
 const
@@ -130,8 +131,6 @@ const
   CHECK_EQUAL_MSG = '    Assert.AreEqual('''', Diff, ''first column that differs: '' + Diff);';
   { the most text a wrapped string constant of a generated unit holds per line }
   WRAP_WIDTH = 96;
-  { method-too-long (default threshold): a longer FirstDiffNamesEachColumn carries an emitted dl:ok }
-  METHOD_LINE_LIMIT = 250;
   { the reasons of the dl:ok markers the generator writes }
   REASON_LONG = 'REVIEWED by the drag-lint ORM test generator (gen-orm-tests, 1.67 ORM167): one or two lines per ' +
     'stored column of a wide table, in BinWrite order -- splitting the routine would only hide the column list';
@@ -318,8 +317,8 @@ begin
       '    Bmp.Canvas.Pixels[0, 0]:= clRed;', '    pPicture.Assign(Bmp);', '  finally', '    Bmp.Free;', '  end;', 'end;', '',
       'function SamePicture(pA, pB: TPicture): Boolean;', 'var', '  BytesA, BytesB: TMemoryStream;', 'begin',
       '  BytesA:= TMemoryStream.Create;', '  BytesB:= TMemoryStream.Create;', '  try',
-      '    if (pA.Graphic <> nil) and not pA.Graphic.Empty then', '      pA.SaveToStream(BytesA);',
-      '    if (pB.Graphic <> nil) and not pB.Graphic.Empty then', '      pB.SaveToStream(BytesB);',
+      '    if Assigned(pA.Graphic) and not pA.Graphic.Empty then', '      pA.SaveToStream(BytesA);',
+      '    if Assigned(pB.Graphic) and not pB.Graphic.Empty then', '      pB.SaveToStream(BytesB);',
       '    Result:= SameStream(BytesA, BytesB);', '  finally', '    BytesB.Free;', '    BytesA.Free;', '  end;', 'end;', '']);
   { a timestamp record has no padding: its bytes are its fields }
   if HasKind(Compared, obkTimeStamp) then
@@ -367,8 +366,8 @@ begin
   while (First < pLines.Count) and (pLines[First] <> 'begin') do
     Inc(First);
   Body:= pLines.Count - 1 - First;
-  { method-too-long is a whole-routine metric rule: its hash binds the measured body length (StampMarkers) }
-  if Body > METHOD_LINE_LIMIT then
+  { above the default threshold of the rule the routine carries an emitted dl:ok; method-too-long is a whole-routine metric rule: its hash binds the measured body length (StampMarkers) }
+  if Body > DEFAULT_METHOD_TOO_LONG then
     pLines[pHeader]:= pLines[pHeader] + '  // dl:ok method-too-long@%METRIC:' + IntToStr(Body) + '% -- ' + REASON_LONG;
 end;
 
@@ -643,7 +642,7 @@ procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBin
 var
   Ident, ClassName0, TestClass: string;
 begin
-  Ident:= pTable.Replace('$', '_');
+  Ident:= OrmIdentifier(pTable);
   ClassName0:= 'Tmc' + Ident;
   TestClass:= 'TBinRoundTrip' + Ident + 'Tests';
   AddLines(pLines, [Format('unit %s%s;', [TEST_UNIT_PREFIX, Ident]), '',
@@ -760,13 +759,13 @@ begin
 end;
 
 { 1.67 ORM167: the SERVER Load test unit of table pTable (it has a key, every key column of SERVER_KEY_KINDS) }
-procedure GenerateServerTest(const pTable: string; const pFields: TArray<TOrmBinField>; pLines: TStrings);
+procedure GenerateServerTest(const pTable: string; const pFields: TArray<TOrmBinField>; pGenerator: TOrmGenerator; pLines: TStrings);
 var
   Ident, ClassName0, TestClass, Service, Fix, Where, Args: string;
   Keys, KeyArgs, NullSets, NullTests, NullNames: TArray<string>;
   Field: TOrmBinField;
 begin
-  Ident:= pTable.Replace('$', '_');
+  Ident:= OrmIdentifier(pTable);
   ClassName0:= 'Tmc' + Ident;
   TestClass:= 'TServerLoad' + Ident + 'Tests';
   Service:= 'TDataService_' + Ident + SERVER_UNIT_SUFFIX;
@@ -779,13 +778,13 @@ begin
   for Field in pFields do
     if Field.Key then
     begin
-      Keys:= Keys + [Format('%s = :P%d', [OrmSqlName(Field.Column), Length(Keys)])];
+      Keys:= Keys + [Format('%s = :P%d', [pGenerator.SqlName(Field.Column), Length(Keys)])];
       KeyArgs:= KeyArgs + ['pObj.' + Field.Name];
     end
     else if not Field.NotNull then
     begin
-      NullSets:= NullSets + [OrmSqlName(Field.Column) + ' = NULL'];
-      NullTests:= NullTests + [OrmSqlName(Field.Column) + ' IS NULL'];
+      NullSets:= NullSets + [pGenerator.SqlName(Field.Column) + ' = NULL'];
+      NullTests:= NullTests + [pGenerator.SqlName(Field.Column) + ' IS NULL'];
       NullNames:= NullNames + [Field.Column];
     end;
   Where:= ' WHERE ' + string.Join(' AND ', Keys);
@@ -814,11 +813,11 @@ begin
     Format('  { the row of the key %s.Fill sets: SQL_DELETE deletes it; NullSurvivesLoadSave sets the nullable', [Fix]),
     '    columns outside the key NULL (SQL_SET_NULL) and reads which of them still hold NULL (SQL_NULLS: one Boolean',
     '    per name of NULL_COLUMNS) }']);
-  AddSqlConst(pLines, 'SQL_DELETE', 'DELETE FROM ' + OrmSqlName(pTable) + Where);
+  AddSqlConst(pLines, 'SQL_DELETE', 'DELETE FROM ' + pGenerator.SqlName(pTable) + Where);
   if NullSets <> nil then
   begin
-    AddSqlConst(pLines, 'SQL_SET_NULL', 'UPDATE ' + OrmSqlName(pTable) + ' SET ' + string.Join(', ', NullSets) + Where);
-    AddSqlConst(pLines, 'SQL_NULLS', 'SELECT ' + string.Join(', ', NullTests) + ' FROM ' + OrmSqlName(pTable) + Where);
+    AddSqlConst(pLines, 'SQL_SET_NULL', 'UPDATE ' + pGenerator.SqlName(pTable) + ' SET ' + string.Join(', ', NullSets) + Where);
+    AddSqlConst(pLines, 'SQL_NULLS', 'SELECT ' + string.Join(', ', NullTests) + ' FROM ' + pGenerator.SqlName(pTable) + Where);
     AddNameArray(pLines, 'NULL_COLUMNS', NullNames);
   end;
   AddLines(pLines, ['', '{ deletes the row of the key of pObj }', Format('procedure DeleteRow(pObj: %s);', [ClassName0]), 'begin',
@@ -872,7 +871,7 @@ begin
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     for T in CheckedTables(Gen, pTables) do
     begin
-      FileName:= TPath.Combine(pTestsDir, TEST_UNIT_PREFIX + T.Replace('$', '_') + TEST_FILE_EXT);
+      FileName:= TPath.Combine(pTestsDir, TEST_UNIT_PREFIX + OrmIdentifier(T) + TEST_FILE_EXT);
       Gen.LoadTable(T);  // dl:ok query-in-loop@7279 -- REVIEWED 2026-12-04 v166 ORMT2-C (re-stamped v167 ORM167): one LoadTable per --table is the generator's unit of work (PlanGenOrm / PlanUpdateOrm load the same way); BinFields is built from the field list LoadTable fills
       Fields:= Gen.BinFields;
       Unstreamed:= '';
@@ -882,7 +881,7 @@ begin
       if Unstreamed <> '' then
       begin
         pSkipped.Add(Format('%s: %s; region 19 of %s%s does not compile either -- give the column a type gen-orm streams',
-          [FileName, Unstreamed, ORM_PAS_PREFIX, T.Replace('$', '_')]));
+          [FileName, Unstreamed, ORM_PAS_PREFIX, OrmIdentifier(T)]));
         Continue;
       end;
       Gap:= ServerTestGap(Fields);
@@ -891,14 +890,14 @@ begin
       Gen.EscapeKeywords(Lines);
       Result:= Result + [OrmPlanFile(FileName, Lines)];
       { 1.67 ORM167: the SERVER Load test of a keyed table }
-      FileName:= TPath.Combine(pTestsDir, SERVER_TEST_UNIT_PREFIX + T.Replace('$', '_') + TEST_FILE_EXT);
+      FileName:= TPath.Combine(pTestsDir, SERVER_TEST_UNIT_PREFIX + OrmIdentifier(T) + TEST_FILE_EXT);
       if Gap <> '' then
       begin
         pSkipped.Add(Format('%s: no SERVER Load test: %s', [FileName, Gap]));
         Continue;
       end;
       Lines.Clear;
-      GenerateServerTest(T, Fields, Lines);
+      GenerateServerTest(T, Fields, Gen, Lines);
       Gen.EscapeKeywords(Lines);
       Result:= Result + [OrmPlanFile(FileName, Lines)];
     end;

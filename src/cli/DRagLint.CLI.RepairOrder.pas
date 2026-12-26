@@ -46,7 +46,8 @@ type
 /// <param name="pArgs">The run; AsJson and AsHtml exclude each other, neither = text.</param>
 /// <returns>0 = written; 1 = the output file cannot be written; 2 = refused, with the reason on stderr: an index, a config, a findings
 /// document, a sort column or a start of the history that cannot be used.</returns>
-/// <remarks>Read-only on the index and the repository.</remarks>
+/// <remarks>Without FindingsPath it says on stderr that a complete lint-all runs first and how to reuse a saved one, and passes the
+/// progress lines of that run on. Read-only on the index and the repository; keeps what it read of the history in a file beside the index.</remarks>
 function RunRepairOrder(const pArgs: TRepairOrderArgs): Integer;
 
 implementation
@@ -66,6 +67,12 @@ begin
   Writeln(ErrOutput, 'ERROR: metrics --repair-order: ' + pWhy);
   Flush(ErrOutput);
   Result:= pExitCode;
+end;
+
+procedure Say(pLine: string);
+begin
+  Writeln(ErrOutput, pLine);
+  Flush(ErrOutput);
 end;
 
 { '' when the sort column exists and every file named on the command line is there. }
@@ -114,6 +121,12 @@ begin
   Options.ConfigPath:= pArgs.ConfigPath;
   if (pArgs.ConfigPath = '') and Assigned(pArgs.ConfigOfIndex) then
     Options.ProjectConfig:= pArgs.ConfigOfIndex(Options.DbPath);
+  if pArgs.FindingsPath = '' then
+  begin
+    Say(Format('metrics --repair-order: no --findings file, so a complete lint-all runs first; on a large project that takes minutes.'#13#10 +
+      '  To reuse one run: drag-lint lint-all --db "%s" --json > findings.json, then add --findings findings.json', [Options.DbPath]));
+    Options.OnProgress:= Say;
+  end;
   var Report: TRepairReport;
   try
     Report:= BuildRepairOrder(Options);

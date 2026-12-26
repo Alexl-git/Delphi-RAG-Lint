@@ -1218,7 +1218,9 @@ begin
       if One.HasAncestor(N) then Keep:= Keep + [N];
     Result.Closure:= Keep;
   end;
-  if Result.Known then Result.Name:= AName;
+  { 2.9 LINTSPEED29: the declared spelling. The answer is kept for the run, so the spelling of whoever asked first made a
+    message depend on the rules that ran. A row named otherwise (TList<T>) answers with the asked name. }
+  if Result.Known and not SameText(Result.Name, AName) then Result.Name:= AName;
 end;
 
 function TRefTypeScan.LibraryFacts(const ALeaf: string): TTypeFacts;

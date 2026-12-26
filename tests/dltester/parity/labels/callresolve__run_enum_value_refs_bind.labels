@@ -44,11 +44,11 @@ check 6: N6 symbol_id IS NULL	static+runtime	1
 check 6: no write ref anywhere is bound to an enum value (spec N1: write is never an enum candidate)	static+runtime	1	
 check 6: the enum-values line counts the unit-receiver declines (N5 local, N6 with)	static+runtime	1	
 check 14: the UNMUTATED fixture-A index printed exactly one "enum-values:" counter line	static+runtime	1	
-check 14: Shape A: bare reads bound (A1-A5 + pvHidden; N2/N3/N4 decline)	static+runtime	1	
+check 14: Shape A: bare reads bound (A1-A5 + pvHidden + N3 to its const; N2/N4 decline)	static+runtime	1	
 check 14: Shape B: qualified bound (B1, B2)	static+runtime	1	
 check 14: R1: not-visible = 0 -- every candidate name in fixture A has a reachable declaration	static+runtime	1	
 check 14: R2: ambiguous = 1 -- N4 only (uEnumBoth sees TCmd.cmdDelta and TOther.cmdDelta)	static+runtime	1	
-check 14: R3: shadowed = 2 -- N2 (local, R3a) and N3 (unit const, R3c)	static+runtime	1	
+check 14: R3: shadowed = 1 -- N2 (local, R3a)	static+runtime	1	
 check 14: the printed counters reconcile: bound + not-visible + ambiguous + shadowed = candidates	static+runtime	1	
 check 14: the resolver/store reconciliation line is present and is NOT the WARNING form	static+runtime	1	
 check 9: cmdLoad: one resolved row per bound site	static+runtime	1	
@@ -80,6 +80,6 @@ check 13: MECHANISM (pinned, R12): "enum-values:" reports collapsed = 0 -- rule 
 check 13: OUTCOME: A1 in project B binds to uEnumDecl.TCmd.cmdLoad despite the duplicate	static+runtime	1	
 check 12: incremental index exits 0	static+runtime	1	
 check 12: the calls stage ran SCOPED (a WHOLE-DB pass would mask the trap)	static+runtime	1	
-check 12: A5 is now NULL: uEnumDecl2 interface const cmdLoad shadows it (R3c)	static+runtime	1	
+check 12: A5 now binds to the interface const uEnumDecl2.cmdLoad: the unit named last wins	static+runtime	1	
 check 12: A1 is STILL bound: it is nulled by the scoped universe and re-binds (uEnumUse cannot see uEnumDecl2)	static+runtime	1	
 check 12: A4 is STILL bound: cmdOther is untouched by the edit	static+runtime	1	

@@ -86,12 +86,15 @@
 	.P3 Double range -> fires
 	.all routine headers located
 @TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck
+	.control: the free file gives its preset and no message
 	.delete: no presets remain
 	.delete: sibling "profiles" key still preserved
 	.delete: sibling "rules" key still preserved
 	.exactly one saved preset
 	.fixture seeded: profiles present
 	.fixture seeded: rules present
+	.held: a delete fails aloud
+	.held: the page is told why the presets are not there
 	.overwrite-by-name: still exactly one preset (no duplicate)
 	.overwrite-by-name: values updated ("A")
 	.overwrite: sibling "rules" key still preserved

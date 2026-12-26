@@ -1,0 +1,17 @@
+dot-int|OMain.TA.F|bind
+dot-int-var|OMain.TA.F|bind
+dot-text|OMain.TA.F|bind
+dot-pointer|OMain.TAHelper.F|bind
+dot-nil|OMain.TAHelper.F|bind
+dot-other-text|OMain.TAHelper.G|bind
+dot-other-int|OMain.TA.G|bind
+dot-same|OMain.TAHelper.H|bind
+dot-one|OMain.TAHelper.K|bind
+dot-two|OMain.TA.K|bind
+with-int|OMain.TA.F|bind
+with-int-var|OMain.TA.F|bind
+with-text|OMain.TA.F|bind
+with-pointer|OMain.TAHelper.F|bind
+with-same|OMain.TAHelper.H|bind
+with-one|OMain.TAHelper.K|bind
+with-two|OMain.TA.K|bind

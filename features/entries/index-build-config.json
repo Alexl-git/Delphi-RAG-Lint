@@ -11,7 +11,7 @@
     "what": "`drag-lint index --project <file.dproj> --db <file.sqlite>` parses the project against its active build configuration (the .dproj Config marker or delphilsp.json) instead of a fixed Release, and records which one it used. --build-config `<Release|Debug|name>` overrides it.",
     "when": "Use it when the index must show the code your IDE compiles (for example {$IFDEF DEBUG} branches), or when you want a Release view for a ship check.",
     "example": "```text\ndrag-lint index --project src\\cli\\drag-lint.dproj --db _D-RAG\\drag-lint.sqlite --build-config Release\nPreprocess: ON  (per-config directive resolution; platform=Win64)\nIndexer changed since this DB was built (...plat=win32 -> ...plat=win64;cfg=release;defs=a59d4317): re-parsing\nCompile closure: 879 file(s):\n```\n\nRun on 2.3.0 against a scratch index (cut; stopped after 60 s): the index records the configuration and re-parses when it differs from the one the DB was built with. Leave --build-config off to follow the active configuration.",
-    "flags": "--project `<file.dproj>` and --db `<file.sqlite>` name the project and its index; --build-config `<Release|Debug|name>` forces a configuration."
+    "flags": "--project `<file.dproj>` and --db `<file.sqlite>` name the project and its index; --build-config `<Release|Debug|name>` forces a configuration. It works with every other flag of the verb: which files (--exclude, --exclude-under, --include-only, --max-file-kb, --use-ignore, --no-use-ignore, --no-sql-ms, --deep, --shallow), how much is read again (--recompile, --rebuild, --force-reparse, --resolve-only, --prune, --no-prune, --dry-run), the library (--library-db, --wait-library, --require-library), the language (--target-compiler, --no-preprocess), the run (--watch, --interval, --jobs, --workers, --stall-exit-min, --rule-cache-warm) and the manifest (--all, --only, --config, --platform). `drag-lint index --help` has the details."
   },
   "wikiPage": "index-build-config",
   "surfaces": [
@@ -34,6 +34,184 @@
           "name": "--build-config",
           "arg": "<Release|Debug|name>",
           "summary": "build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one."
+        },
+        {
+          "name": "--dir",
+          "arg": "<path>",
+          "summary": "the same as the path without a flag: the folder or file to index."
+        },
+        {
+          "name": "--all",
+          "summary": "every section of the manifest instead of one project."
+        },
+        {
+          "name": "--only",
+          "arg": "<Sec1,Sec2>",
+          "summary": "with --all: only the named sections."
+        },
+        {
+          "name": "--config",
+          "arg": "<path>",
+          "summary": "the manifest to use instead of the one beside the exe."
+        },
+        {
+          "name": "--platform",
+          "arg": "<win32|win64>",
+          "summary": "with --all: only the sections of this platform."
+        },
+        {
+          "name": "--recompile",
+          "summary": "update the index in place; the default."
+        },
+        {
+          "name": "--rebuild",
+          "summary": "empty the index of its sources first, then read every file again."
+        },
+        {
+          "name": "--force-reparse",
+          "summary": "parse every file again, also the unchanged ones."
+        },
+        {
+          "name": "--resolve-only",
+          "summary": "bind the calls and types again from the stored parses; reads no source."
+        },
+        {
+          "name": "--dry-run",
+          "summary": "list the files and the build configuration; write nothing."
+        },
+        {
+          "name": "--json",
+          "summary": "with --all --dry-run: the plan as JSON."
+        },
+        {
+          "name": "--no-preprocess",
+          "summary": "parse the text as written, without evaluating {$IFDEF} / {$IF}."
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>",
+          "summary": "the Delphi version the sources are parsed for, for example 37.0; auto reads it from the project."
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>",
+          "summary": "another index for the calls this one cannot bind; repeatable; none = no library."
+        },
+        {
+          "name": "--wait-library",
+          "arg": "<min>",
+          "summary": "wait up to this many minutes for a library index that is being built."
+        },
+        {
+          "name": "--require-library",
+          "summary": "end with exit 2 when the library index is not ready, instead of going on without it."
+        },
+        {
+          "name": "--rule-cache-warm",
+          "arg": "<background|wait|off>",
+          "summary": "how the cache of the lint rules is filled after a project index; default: wait."
+        },
+        {
+          "name": "--watch",
+          "summary": "stay and index again when a source file changes."
+        },
+        {
+          "name": "--interval",
+          "arg": "<N>",
+          "summary": "with --watch: seconds between two looks."
+        },
+        {
+          "name": "--jobs",
+          "arg": "<n>",
+          "summary": "with --all: how many sections run at the same time."
+        },
+        {
+          "name": "--workers",
+          "arg": "<N>",
+          "summary": "how many processes parse; default: from the number of processors."
+        },
+        {
+          "name": "--stall-exit-min",
+          "arg": "<min>",
+          "summary": "end the run (exit 8 or 9) when its counters stand still this long; off by default."
+        },
+        {
+          "name": "--exclude",
+          "arg": "<glob>",
+          "summary": "leave out the matching files; repeatable. A unit of the project stays."
+        },
+        {
+          "name": "--exclude-under",
+          "arg": "<dir>",
+          "summary": "leave out this folder; repeatable. A unit of the project stays."
+        },
+        {
+          "name": "--include-only",
+          "arg": "<glob>",
+          "summary": "a folder walk: only the matching files; repeatable."
+        },
+        {
+          "name": "--max-file-kb",
+          "arg": "<N>",
+          "summary": "skip a file over this size and say so."
+        },
+        {
+          "name": "--use-ignore",
+          "summary": "honour .gitignore and .hgignore; the default."
+        },
+        {
+          "name": "--no-use-ignore",
+          "summary": "read the files that .gitignore and .hgignore name too."
+        },
+        {
+          "name": "--no-sql-ms",
+          "summary": "every .sql file, not only the MS*.sql scripts."
+        },
+        {
+          "name": "--deep",
+          "summary": "also store the uses of names; the default, except for a scan of the library paths."
+        },
+        {
+          "name": "--shallow",
+          "summary": "leave out the uses of names; the default of a scan of the library paths."
+        },
+        {
+          "name": "--prune",
+          "summary": "with one file: also remove the files that are gone."
+        },
+        {
+          "name": "--no-prune",
+          "summary": "remove nothing; report what would be removed."
+        },
+        {
+          "name": "--scan-libraries-win",
+          "summary": "index the Win32 and Win64 library and browsing paths of the installed Delphi."
+        },
+        {
+          "name": "--scan-libraries-all",
+          "summary": "the same for every installed platform."
+        },
+        {
+          "name": "--fresh",
+          "summary": "with --all: build each library index beside the live one and swap it in when it is complete."
+        },
+        {
+          "name": "--fresh-into",
+          "arg": "<file>",
+          "summary": "what a child of --fresh runs with: the file it builds; not for typing."
+        },
+        {
+          "name": "--sequential",
+          "summary": "with --fresh: one library after the other."
+        },
+        {
+          "name": "--no-keep",
+          "summary": "with --fresh: delete the replaced index."
+        },
+        {
+          "name": "--progress-sec",
+          "arg": "<n>",
+          "summary": "with --fresh: seconds between two progress lines."
         }
       ]
     }

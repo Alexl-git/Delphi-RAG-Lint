@@ -53,7 +53,7 @@ function RunRepoWikiVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,

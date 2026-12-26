@@ -174,7 +174,7 @@ function ScrubSecrets(const pText, pConnection: string): string;
 implementation
 
 uses
-  System.SysUtils,
+  DRagLint.Core.CmdArgs, System.SysUtils,
   System.Classes,
   System.IOUtils,
   System.StrUtils,

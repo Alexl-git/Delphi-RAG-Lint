@@ -182,7 +182,7 @@ begin
   Result:= nil;
   for var Skip: TPair<string, string> in GUnreadable do
   begin
-    var Row: TJSONObject:= TJSONObject.Create; // dl:ok object-leak@8226 -- REVIEWED 2026-12-24 LOCKENABLE26: returned to the caller, which owns it
+    var Row: TJSONObject:= TJSONObject.Create;
     Row.AddPair('rule', NOTICE_UNREADABLE_FILES);
     Row.AddPair('severity', 'warning');
     Row.AddPair('file_path', Skip.Key);
@@ -302,7 +302,7 @@ begin
   var Missed: TArray<TPair<string, string>>:= GUnreadable;
   GUnreadable:= nil;
   TSourceFile.ForgetUnreadable;
-  if (GLint or not GKeepCode) and (pCode = 0) and not GRefused and (Length(RuleSkips) > 0) then Result:= EXIT_NOT_ANSWERED; { a rule that failed or ran over its time: incomplete, never clean }
+  if (GLint or not GKeepCode) and (pCode = 0) and not GRefused and RuleFailed then Result:= EXIT_NOT_ANSWERED; { a rule that failed or ran over its time: incomplete, never clean }
   if (GTimeVerb <> '') and (RuleBudgetSummaryLine <> '') then
     Writeln(ErrOutput, GTimeVerb, ': incomplete -- ', RuleBudgetSummaryLine, '; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget');
   if (Length(Missed) = 0) or GRefused then Exit;

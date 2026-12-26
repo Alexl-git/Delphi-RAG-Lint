@@ -125,6 +125,7 @@ uses
   , DRagLint.Charts.Q.Risk in '..\..\src\charts\DRagLint.Charts.Q.Risk.pas'
   , DRagLint.Charts.Q.Hotspots in '..\..\src\charts\DRagLint.Charts.Q.Hotspots.pas'
   , DRagLint.Charts.Q.ChangeCoupling in '..\..\src\charts\DRagLint.Charts.Q.ChangeCoupling.pas'
+  , DRagLint.Charts.Q.KnowledgeMap in '..\..\src\charts\DRagLint.Charts.Q.KnowledgeMap.pas'
   , DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas'
   , DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas'
   , DRagLint.Charts.Q.ContainerMap in '..\..\src\charts\DRagLint.Charts.Q.ContainerMap.pas'
@@ -314,7 +315,9 @@ uses
   DRagLint.Report.TestReach in '..\..\src\report\DRagLint.Report.TestReach.pas',
   DRagLint.Site.Html in '..\..\src\site\DRagLint.Site.Html.pas',
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
-  DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas';
+  DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas',
+  DRagLint.Charts.FieldEvents in '..\..\src\charts\DRagLint.Charts.FieldEvents.pas',
+  DRagLint.FieldRepo.EventSide in '..\..\src\sql\DRagLint.FieldRepo.EventSide.pas';
 
 const
   EXIT_FAILED = 1;

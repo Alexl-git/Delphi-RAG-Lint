@@ -46,10 +46,15 @@ A finding row never has a `kind` member. A row about rules that were left out (`
 | `library-rules-not-run` | platform-library rules did not run |
 | `program-file-rules-not-run` | the index holds no program file (.dpr), so the rules that start at one did not run (2.5) |
 | `shared-unit-checks-withheld` | checks on a shared unit were withheld because a sibling index is not current |
+| `other-project-indexes` | which indexes of other projects judged the shared units: `used[]` (`name`, `db`, `used_there`) and `left_out[]` (`name`, `reason` = `not-opened` or `not-current`) (2.9); see [shared-unit](shared-unit) |
 | `stale-index` | the project index was stale when the run started; says whether it was refreshed first (see [stale-index-reindex](stale-index-reindex)) |
 | `missing-indexed-files` | N of M indexed files are gone from disk (a moved or deleted source tree), so they were not linted; row members `missing`, `indexed`, `example`. When ALL are gone `lint-all` stops with exit 2 and `nothing to lint` -- reindex, or point `--db` at the right tree |
 | `unreadable-files` | a source file exists but could not be opened (locked, no access), so it was skipped: one row and one stderr line `SKIP <path>: <reason>` per file, printed even with `--quiet`; the lint-all summary ends `-- N file(s) not read`; a run that would exit 0 exits 2. From 2.7 these rows are also in the `--json` findings array, marked `"kind": "notice"`, because the findings are incomplete without them. A locked settings file is no notice: it ends the run with `error[unreadable-settings]` and exit 2. The servers name the file per request: MCP in the tool's answer, LSP as a `window/showMessage` warning |
 | `rule-skipped-error` | a rule raised an exception on a file (or in a pass over the project), so its findings there are missing; every other rule reported. One row and one stderr line `rule <id>: skipped for <file> (<class>: <message>)` per failure, row member `skipped_rules`; the lint-all summary ends `-- N rule call(s) failed`; a run that would exit 0 exits 2. The rows are also in the `--json` findings array, marked `"kind": "notice"` (2.7). Please report such a line as a bug |
+| `index-rule-failed` | a rule of your own (`*.dlrule.json`) gave no findings: its file is broken, its query was refused or is wrong, or it reached its time limit; a run that would exit 0 exits 2 (2.9, see [own-rules](own-rules)) |
+| `index-rule-limited` | a rule of your own was not run because the index lacks what it needs, or not all of its rows are reported; the exit code stays (2.9) |
+| `index-rules-not-allowed` | the project has rules of your own that this machine has not allowed yet, so they did not run; the text names the folder and the command `rule-allow`; a run that would exit 0 exits 2 (2.9, see [own-rules](own-rules)) |
+| `lint-timings` | where the time of a lint-all went, only with `--timings` (2.9); row member `timings` (see [lint-all-speed](lint-all-speed)) |
 
 `drag-lint rules --json` carries `"notice": true` on these ids (when the catalog lists them) and
 `"notice": false` on every finding rule, so a tool can ask the engine instead of keeping its own list.
@@ -57,7 +62,7 @@ A finding row never has a `kind` member. A row about rules that were left out (`
 ## `--notices-in-findings` (the old shape)
 
 Restores the 2.3 shape: the notice rows go back into the `--json` array (without the `kind` member a 2.3
-consumer never saw). It exists so an existing consumer can move at its own pace. It still works in 2.5 and will be removed in a later release.
+consumer never saw), except `other-project-indexes`, which no 2.3 consumer knows. It exists so an existing consumer can move at its own pace. It still works in 2.5 and will be removed in a later release.
 
 ## Message fixes in the same change
 

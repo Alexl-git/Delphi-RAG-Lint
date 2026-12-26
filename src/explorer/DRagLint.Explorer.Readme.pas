@@ -41,6 +41,11 @@ procedure FindReadme(var pModel: TExplorerModel);
 /// <returns>Plain text. Badges, images, quoted notices, code, lists, tables and comments are no paragraph.</returns>
 function ParseReadme(const pText: string): TReadmeText;
 
+/// <summary>Reads a text file that people write.</summary>
+/// <param name="pFile">The file; it must exist.</param>
+/// <returns>Its text as UTF-8, else as Windows-1252: the same result on every machine.</returns>
+function ReadmeFileText(const pFile: string): string;
+
 implementation
 
 uses
@@ -114,8 +119,7 @@ begin
   end;
 end;
 
-{ UTF-8, else Windows-1252: the same result on every machine }
-function TextOf(const pFile: string): string;
+function ReadmeFileText(const pFile: string): string;
 begin
   var Bytes:= TFile.ReadAllBytes(pFile);
   if TEncoding.UTF8.IsBufferValid(Bytes) then
@@ -179,7 +183,7 @@ begin
     var Name:= ReadmeIn(Folder);
     if Name <> '' then
     begin
-      var Found:= ParseReadme(TextOf(TPath.Combine(Folder, Name)));
+      var Found:= ParseReadme(ReadmeFileText(TPath.Combine(Folder, Name)));
       pModel.Facts.ReadmeFile:= Above + Name;
       pModel.Facts.ReadmeTitle:= Found.Title;
       pModel.Facts.ReadmeText:= Found.Text;

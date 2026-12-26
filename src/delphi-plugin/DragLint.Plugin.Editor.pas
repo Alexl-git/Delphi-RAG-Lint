@@ -838,8 +838,10 @@ uses
   , DragLint.Plugin.Reports
   , DragLint.Plugin.ReportText  // dl:unit DragLint.Plugin.ReportText accepted -- the command builders of Find Unit, Ancestors and Type at Cursor live there beside their parsers, with no ToolsAPI, so a console test pins them
   , DragLint.Plugin.Cmd152
+  , DragLint.Plugin.CodeMapsIde
   , DragLint.Plugin.ExplorerPage
   , DragLint.Plugin.GraphPages
+  , DragLint.Plugin.FontReportIde
   , DragLint.Plugin.IndexJob
   , DragLint.Plugin.EditorLocalMenu
   , DragLint.Plugin.ConvertLaunch
@@ -8338,8 +8340,12 @@ begin
   { MOVED here from the root menu (2026-10-05, forms-csv v6): the tester CSV is
     a report, so it sits last on Reports instead of as a stand-alone item. }
   AddSeparator(SubReports);
+  AddSectionHeader(SubReports, 'The forms');
+  AddWrappedItem(SubReports, 'Fonts of the project', InvokeProjectFonts);
   AddSectionHeader(SubReports, 'For testers');
   AddWrappedItem(SubReports, 'Forms for testers (CSV)...', InvokeGenerateFormsCsv);
+  AddSectionHeader(SubReports, 'Kept by you');
+  AddWrappedItem(SubReports, 'Maps of the project', InvokeProjectMaps);
   AddSectionHeader(SubReports, 'Is a saved report still true?');
   AddWrappedItem(SubReports, 'Compare a Saved Report or Chart with Current Code...', InvokeCompareReport);
 

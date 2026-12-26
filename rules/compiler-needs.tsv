@@ -58,6 +58,7 @@ collapsible-if	0	any
 collection-modified-in-loop	0	any
 com-in-thread-without-coinitialize	0	any
 com-string-ownership	0	any
+comment-names-missing-member	0	any
 commented-out-code	0	any
 compare-result-equals-literal	0	any
 comparison-plus-one	0	any
@@ -112,6 +113,7 @@ datamodule-form-global	0	any
 datamodule-too-large	0	any
 datamodule-ui-unit-in-uses	0	any
 dataset-edit-without-post	0	any
+dataset-loop-without-disablecontrols	0	any
 dataset-open-without-close	0	any
 dataset-shared-by-unrelated-forms	0	any
 db-component-on-form	0	any
@@ -180,6 +182,7 @@ doc-deprecated-without-directive	14	silent
 doc-deprecated-without-directive	21	text	Add deprecated '<what to use instead>'	Add the directive deprecated
 doc-drift	0	any
 doc-engine-refresh	0	any
+doc-example-does-not-compile	0	any
 doc-malformed-summary	0	any
 doc-orphan-block	0	any
 doc-param-no-description	0	any
@@ -235,6 +238,7 @@ exception-as-loop-control	14	text	/Use TryStrTo\w+, which returns False instead	
 exception-constructed-but-not-raised	0	any
 exception-create-format	0	any
 exception-empty-message	0	any
+exception-escapes-native-callback	0	any
 exception-escapes-thread	0	any
 exception-freed	0	any
 exception-text-in-response	0	any
@@ -294,6 +298,7 @@ freeandnil-on-interface	0	any
 freeonterminate-then-wait	0	any
 fresh-instance-as-argument	0	any
 full-evaluation-defeats-guard	0	any
+function-body-omits-result-type	0	any
 function-name-reads-itself	0	any
 function-result-ignored	0	any
 function-result-not-set	0	any
@@ -354,6 +359,7 @@ inherited-without-ancestor	0	any
 inherited-wrong-method	0	any
 init-order-hazard	0	any
 inline-assembly	0	any
+inline-body-after-call	0	any
 inline-declaration-captured-by-anonymous	33	silent
 inline-declaration-explicit-type	33	silent
 inline-on-large-routine	0	any
@@ -361,6 +367,7 @@ insecure-temp-file	21	text	Use TPath.GetTempFileName	Use GetTempPath and GetTemp
 instability	0	any
 integer-division-to-float	0	any
 interface-holder-of-non-refcounted	0	any
+interface-name-used-only-here	0	any
 interface-object-mixing	0	any
 interface-object-mixing-across-routines	0	any
 interface-reference-cycle	31	text	under ARC this leaks; mark one side's field [weak] or [unsafe]	the two reference counts never reach 0 and both objects leak; keep one side as a plain Pointer or as an object reference
@@ -368,6 +375,7 @@ interface-without-guid	0	any
 interfaced-object-nil-leak	0	any
 invalid-regex-literal	22	silent
 invisible-char	0	any
+io-in-frequent-ui-event	0	any
 is-always-true	0	any
 is-never-true	0	any
 is-not-operator	37	silent
@@ -385,12 +393,16 @@ length-zero-compare	0	any
 line-too-long	0	any
 loadlibrary-relative-name	0	any
 local-field-prefix	0	any
+local-hides-unit-level-name	0	any
 local-only-out-arg	0	any
 local-shadows-field	0	any
+local-string-set-empty-at-start	0	any
 local-time-as-instant	29	silent
+local-used-only-in-nested-routine	0	any
 local-var-casing	0	any
 locale-sensitive-conversion	15	text	Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.	Locale-sensitive conversion -- behaves differently per regional settings. For text that a program reads back set DecimalSeparator, ShortDateFormat and the like once at start-up, or convert with Str and Val.
 lock-empty-region	0	any
+lock-held-over-io	0	any
 lock-on-shared-object	20	silent
 lock-on-unsuitable-object	0	any
 lock-order-inversion	0	any
@@ -416,6 +428,8 @@ manual-min-max	0	any
 manual-rounding	14	text	use Round, or SimpleRoundTo / RoundTo when half-up is intended	use Round, or Trunc(X + 0.5) for a positive and Trunc(X - 0.5) for a negative X when half-up is intended
 math-argument-out-of-domain	0	any
 math-single-overload	0	any
+maybe-object-leak	0	any
+maybe-used-before-assignment	0	any
 member-could-be-private	0	any
 member-hides-ancestor-member	0	any
 memory-op-count-exceeds-buffer	0	any
@@ -436,6 +450,7 @@ missing-doc	0	any
 missing-inherited-call	0	any
 missing-inherited-ctor	0	any
 missing-inherited-dtor	0	any
+mixed-and-or-without-brackets	0	any
 mixed-case-hex	0	any
 money-as-float	0	any
 monitor-wait-not-in-loop	20	silent
@@ -482,6 +497,7 @@ overflow-before-widening	0	any
 overflow-test-after-arithmetic	0	any
 override-changes-default-param	0	any
 override-only-inherited	0	any
+override-reads-field-set-later	0	any
 overwrite-before-read	0	any
 owning-record-copied	34	text	Declare class operator Assign, or pass the record by reference	Pass the record by reference
 parallel-for-shared-write	28	silent
@@ -587,6 +603,7 @@ rsa-weak-padding	0	any
 rtl-result-discarded	0	any
 rtti-unavailable	14	silent
 rule-skipped-budget	0	any
+same-call-twice-in-a-row	0	any
 same-variable-two-var-params	0	any
 schema-length-bound	0	any
 schema-maxlen-drift	0	any
@@ -746,6 +763,7 @@ uses-global-census	0	any
 uses-movable-to-implementation	0	any
 uses-not-alphabetical	0	any
 value-param-assigned	0	any
+var-param-could-be-out	0	any
 var-param-never-written	0	any
 variant-in-loop	0	any
 variant-record-punning	0	any
@@ -754,6 +772,7 @@ virtual-never-overridden	0	any
 wait-while-holding-lock	0	any
 waitfor-result-ignored	0	any
 waitfor-synchronize-deadlock	0	any
+warning-message-off-not-restored	0	any
 warnings-off-not-restored	0	any
 weak-cipher	0	any
 weak-hash	29	text	 (THashSHA2)	

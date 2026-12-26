@@ -2054,3 +2054,14 @@ autotest__run_busy_beat_guard	2abe56a19	PASS	PASS	exe
 autotest__setup_owner_circular_fx	f0b2f679d	PASS	PASS	exe
 autotest__setup_owner_converter_sandbox	f0b2f679d	PASS	PASS	exe
 autotest__pending_stale_library_store_degrades	f0b2f679d	PASS	PASS	exe
+autotest__run_charts_interface_loop	0d07f8d67	PASS	PASS	exe
+autotest__run_stage_engine_scope_guard	0d07f8d67	PASS	PASS	exe
+autotest__run_pack_vcruntime_guard	0d07f8d67	PASS	PASS	exe
+autotest__run_charts_cycles_fixit	0d07f8d67	PASS	PASS	exe
+autotest__run_publish_release_guard	0d07f8d67	PASS	PASS	exe
+autotest__run_reparse_libraries_guard	0d07f8d67	PASS	PASS	exe
+autotest__run_v152_PS5STDERR	0d07f8d67	PASS	PASS	exe
+autotest__run_v154_EXPR	0d07f8d67	PASS	PASS	exe
+autotest__run_v154_DFM	0d07f8d67	PASS	PASS	exe
+autotest__run_usage_log_contract_guard	0d07f8d67	PASS	PASS	exe
+pipemod__fixtures__paradox__run_pipemod_paradox	0d07f8d67	PASS	PASS	exe

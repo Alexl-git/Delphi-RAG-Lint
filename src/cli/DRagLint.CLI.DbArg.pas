@@ -20,7 +20,7 @@ function DbHintWritten: Boolean;
 implementation
 
 uses
-  System.SysUtils,
+  DRagLint.Core.CmdArgs, System.SysUtils,
   System.StrUtils,
   System.IOUtils;
 

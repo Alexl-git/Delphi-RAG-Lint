@@ -46,6 +46,10 @@ const
   ASK_VERB_ERR_PREFIX = 'ask-report: ';
 
 type
+  /// <summary>Receives one output line (no line end).</summary>
+  /// <param name="pLine">The line.</param>
+  TAskWriter = reference to procedure(const pLine: string);
+
   /// <summary>The parsed arguments of `drag-lint ask`.</summary>
   /// <remarks>
   /// A value record. A numeric argument is kept as typed ('' = not given), so the
@@ -87,7 +91,7 @@ type
     SurfaceCap   : string;
     /// <summary>--max-rows, as typed.</summary>
     MaxRows      : string;
-    /// <summary>--since: change-coupling's start of history, a revision or YYYY-MM-DD; '' = all.</summary>
+    /// <summary>--since: change-coupling's and knowledge-map's start of history, a revision or YYYY-MM-DD; '' = all.</summary>
     Since        : string;
     /// <summary>--min-support, as typed: change-coupling's minimum shared commits.</summary>
     MinSupport   : string;
@@ -126,17 +130,15 @@ type
     Help         : Boolean;
     /// <summary>2.8 ASK28 --json: stdout is one drag-lint/ask/1 document for exit 0 and 1; nothing for 2 and 3.</summary>
     Json         : Boolean;
+    /// <summary>2.9 KNOWMAP29 --html: knowledge-map as one page on stdout.</summary>
+    Html         : Boolean;
+    /// <summary>--if-leaves: knowledge-map's person who leaves; '' = not asked.</summary>
+    IfLeaves     : string;
+    /// <summary>--no-names: knowledge-map shows letters instead of names.</summary>
+    NoNames      : Boolean;
+    /// <summary>Receives the answer as data for --json; nil = not asked. Not a command-line flag.</summary>
+    OnReport     : TAskWriter;
   end;
-
-  /// <summary>Receives one output line (no line end).</summary>
-  /// <param name="pLine">The line.</param>
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.RunAsk (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.TAskRun.CheckFreshness (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.WriteText (DRagLint.Charts.AskVerb.pas)</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
-  TAskWriter = reference to procedure(const pLine: string);
-
 /// <summary>Parses the arguments that follow the verb.</summary>
 /// <param name="pArgv">The tokens after `ask`, in order.</param>
 /// <param name="pArgs">The parsed arguments; Default(TAskVerbArgs) plus what was given.</param>
@@ -256,7 +258,7 @@ function RunAskVerbFromCommandLine: Integer;
 implementation
 
 uses
-  DRagLint.CLI.RenewHint,
+  DRagLint.Core.CmdArgs, DRagLint.CLI.RenewHint,
   System.SysUtils, System.IOUtils, System.JSON, System.StrUtils
   , DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Index.Freshness
   , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the stale-index reason constant travels with CliErrorLine, which formats it
@@ -264,6 +266,8 @@ uses
   , DRagLint.Charts.AskJson { 2.8 ASK28: ask --json }
   , DRagLint.Charts.Overload { 2.8 ASK28: the note about one overload of several }
   , DRagLint.Charts.Question
+  , DRagLint.Charts.Q.KnowledgeMap // dl:unit DRagLint.Charts.Q.KnowledgeMap accepted -- its id and argument names belong to the question
+  , DRagLint.Report.KnowledgeText, DRagLint.Report.KnowledgeHtml { 2.9 KNOWMAP29 }
   , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs, DRagLint.Charts.Tools
   , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: --dl-only and the edge census line every chart run prints }
   ;
@@ -301,7 +305,8 @@ begin
     '         [--to <routine B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>]',
     '         [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--max-rows N]',
     '         [--mode write|read|both|density|severity|full|data-flow]   (who-writes / who-reads; findings-map; round-trip: which picture)',
-    '         [--since <rev|YYYY-MM-DD>] [--min-support N]   (change-coupling: the history read, and the least shared commits of a pair)',
+    '         [--since <rev|YYYY-MM-DD>] [--min-support N]   (change-coupling, knowledge-map: the history read; change-coupling: the least shared commits of a pair)',
+    '         [--if-leaves <person>] [--no-names] [--html]   (knowledge-map: the units one person alone changed; letters for names; one page on stdout)',
     '         [--coverage-db <idx>]   (risk: the index that holds import-coverage / import-tests, the test project''s)',
     '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--dl-only]',
     '         [--json] [--describe] [--describe-dry-run]   (an opt-in, labelled AI paragraph beside the chart; off unless aiDescribe.enabled; see drag-lint describe)',
@@ -319,14 +324,14 @@ type
   { Every flag `ask` takes; FLAG_NAMES spells them. }
   TAskFlag = (afQuestion, afTarget, afTo, afProject, afIn, afDb, afServerDb, afSqlDb, afCounterpartDb, afControl,
     afMode, afDepth, afCap, afSurfaceCap, afMaxRows, afSince, afMinSupport, afCoverageDb, afOutRoot, afPairsFile, afAllowStale, afPlain, afOpen,
-    afDescribe, afDescribeDryRun, afResolveOnly, afJson, afHelp, afHelpShort);
+    afDescribe, afDescribeDryRun, afResolveOnly, afJson, afIfLeaves, afNoNames, afHtml, afHelp, afHelpShort);
 
 const
   FLAG_NAMES: array[TAskFlag] of string = ('--question', '--target', '--to', '--project', '--in', '--db', '--server-db',
     '--sql-db', '--counterpart-db', '--control', '--mode', '--depth', '--cap', '--surface-cap', '--max-rows', '--since', '--min-support', '--coverage-db', '--out-root',
-    '--pairs-file', '--allow-stale', '--plain', '--open', '--describe', '--describe-dry-run', '--resolve-only', '--json', '--help', '-h');
+    '--pairs-file', '--allow-stale', '--plain', '--open', '--describe', '--describe-dry-run', '--resolve-only', '--json', '--if-leaves', '--no-names', '--html', '--help', '-h');
   INT_FLAGS = [afDepth, afCap, afSurfaceCap, afMaxRows, afMinSupport];
-  SWITCH_FLAGS = [afAllowStale, afPlain, afOpen, afDescribe, afDescribeDryRun, afResolveOnly, afJson, afHelp, afHelpShort];
+  SWITCH_FLAGS = [afAllowStale, afPlain, afOpen, afDescribe, afDescribeDryRun, afResolveOnly, afJson, afNoNames, afHtml, afHelp, afHelpShort];
 
 function FindFlag(const pText: string; out pFlag: TAskFlag): Boolean;
 begin
@@ -350,6 +355,8 @@ begin
     afDescribeDryRun: pArgs.DescribeDryRun:= True;
     afResolveOnly: pArgs.ResolveOnly:= True;
     afJson       : pArgs.Json:= True;
+    afNoNames    : pArgs.NoNames:= True;
+    afHtml       : pArgs.Html:= True;
   else
     pArgs.Help:= True;
   end;
@@ -375,6 +382,7 @@ begin
     afMaxRows      : pArgs.MaxRows:= pValue;
     afSince        : pArgs.Since:= pValue;
     afMinSupport   : pArgs.MinSupport:= pValue;
+    afIfLeaves     : pArgs.IfLeaves:= pValue;
     afCoverageDb   : pArgs.CoverageDb:= pValue;
     afOutRoot      : pArgs.OutRoot:= pValue;
   else
@@ -412,9 +420,9 @@ begin
     if pError <> '' then Exit(False);
     Inc(I);
   end;
-  { thread-map is a question about the project: without a target it means every thread entry }
+  { thread-map and knowledge-map are questions about the project: without a target they mean all of it }
   var Id: string;
-  if (Trim(pArgs.Target) = '') and NormaliseAskQuestion(pArgs.Question, Id) and (Id = QUESTION_THREAD_MAP) then pArgs.Target:= TARGET_ALL;
+  if NormaliseAskQuestion(pArgs.Question, Id) and ((Id = KNOWLEDGE_MAP_ID) or ((Id = QUESTION_THREAD_MAP) and (Trim(pArgs.Target) = ''))) then pArgs.Target:= TARGET_ALL;
   Result:= True;
 end;
 
@@ -467,6 +475,14 @@ begin
   AddArg(Result, 'MaxRows', pArgs.MaxRows);
   AddArg(Result, 'Since', pArgs.Since);
   AddArg(Result, 'MinSupport', pArgs.MinSupport);
+  AddArg(Result, ARG_IF_LEAVES, pArgs.IfLeaves);
+  if pArgs.NoNames then
+  begin
+    var Switch: TCommandArg; { it has no value, which AddArg takes for not given }
+    Switch.Name:= ARG_NO_NAMES;
+    Switch.Value:= '';
+    Result.Args:= Result.Args + [Switch];
+  end;
   AddArg(Result, 'CoverageDb', if pArgs.CoverageDb <> '' then ExpandFileName(pArgs.CoverageDb) else '');
   if pArgs.FactsMaxBytes > 0 then
     AddArg(Result, 'FactsMaxBytes', IntToStr(pArgs.FactsMaxBytes));
@@ -664,16 +680,16 @@ begin
       on E: Exception do
         Stop(ASK_VERB_EXIT_REFUSED, Format('the engine could not open %s (%s: %s)', [Db, E.ClassName, E.Message]));
     end;
-    if Rep.Verdict = fvUnknown then  // dl:ok used-before-assignment@10b9 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
+    if Rep.Verdict = fvUnknown then  // dl:ok maybe-used-before-assignment@10b9 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
       pErr(ASK_VERB_ERR_PREFIX + 'note -- the engine reports no freshness for ' + Db + '; answering unchecked')
-    else if Rep.Verdict = fvStale then  // dl:ok used-before-assignment@2a26 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
+    else if Rep.Verdict = fvStale then  // dl:ok maybe-used-before-assignment@2a26 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
     begin
       var Cmd:= ReindexCommand(Db);
-      Lines:= Lines + [Format('  %s: %d file(s) changed since it was indexed', [Db, Rep.Changed]),  // dl:ok used-before-assignment@f1fa -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
+      Lines:= Lines + [Format('  %s: %d file(s) changed since it was indexed', [Db, Rep.Changed]),  // dl:ok maybe-used-before-assignment@f1fa -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
         if Cmd <> '' then '    ' + Cmd
         else '    no reindex command can be derived for it (not a <project>\_D-RAG\<name>.sqlite the manifest resolves; ' +
           'a clone under charts\scratch\db is re-taken, not reindexed)'];
-      Allowed:= Allowed + [Format('%s: %d file(s)', [Db, Rep.Changed])];  // dl:ok used-before-assignment@3a48 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
+      Allowed:= Allowed + [Format('%s: %d file(s)', [Db, Rep.Changed])];  // dl:ok maybe-used-before-assignment@3a48 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
     end;
   end;
   if Length(Lines) = 0 then Exit;
@@ -695,6 +711,21 @@ begin
   Result:= TDelphiProducer.Create(True, pOutRoot);
 end;
 
+{ 2.9 KNOWMAP29: knowledge-map as page or as data. No bundle and no header with the time of the question, so the same index and history give
+  the same bytes. }
+function AnswerKnowledge(const pArgs: TAskVerbArgs; const pOut: TAskWriter): Integer;
+begin
+  Result:= ASK_VERB_EXIT_ANSWERED;
+  var Report:= KnowledgeOf(pArgs.DbPath, AskCommandOf(pArgs));
+  if pArgs.Html then
+  begin
+    WriteText(pOut, KnowledgeHtml(Report));
+    Exit;
+  end;
+  WriteText(pOut, KnowledgeText(Report, StrToIntDef(pArgs.Cap, DEFAULT_CAP)));
+  pArgs.OnReport(KnowledgeJson(Report));
+end;
+
 function RunAskCore(const pArgs: TAskVerbArgs; const pProducer: IReportProducer;
   const pOut, pErr: TAskWriter): Integer;
 var
@@ -711,6 +742,10 @@ begin
       string.Join(CRLF, AskUsage));
   if not NormaliseAskQuestion(pArgs.Question, Id) then
     raise EAskStop.CreateCode(ASK_VERB_EXIT_SETUP, Format('unknown question ''%s'' -- one of: %s', [pArgs.Question, string.Join(', ', QuestionIds)]));
+  if (Id <> KNOWLEDGE_MAP_ID) and (pArgs.Html or pArgs.NoNames or (pArgs.IfLeaves <> '')) then
+    raise EAskStop.CreateCode(ASK_VERB_EXIT_SETUP, '--if-leaves, --no-names and --html belong to the question ' + KNOWLEDGE_MAP_ID);
+  if pArgs.Html and pArgs.Json then
+    raise EAskStop.CreateCode(ASK_VERB_EXIT_SETUP, 'choose --json or --html');
   if Trim(pArgs.Target) = '' then
     raise EAskStop.CreateCode(ASK_VERB_EXIT_SETUP, 'name the target: --target <T>');
 
@@ -767,6 +802,9 @@ begin
   { 2.2 LSPLINT: --dl-only hides the lsp edges from every reader of the chart; the census says which edges it read }
   SetDlOnlyEdges(pArgs.DlOnly);
   pErr(TakeEdgeCensus(R.Args.DbPath).Line);
+
+  if (Id = KNOWLEDGE_MAP_ID) and (pArgs.Html or Assigned(pArgs.OnReport)) then
+    Exit(AnswerKnowledge(R.Args, pOut));
 
   var Opts:= DefaultProduceOptions;
   Opts.EnginePath:= R.Engine;
@@ -843,7 +881,13 @@ begin
   var Doc:= Default(TAskDocument);
   var Answer: TArray<string>:= nil;
   var Refusal: TArray<string>:= nil;
-  Result:= RunAsk(pArgs, nil,
+  var Args:= pArgs;
+  Args.OnReport:=
+    procedure(const pLine: string)
+    begin
+      Doc.Report:= pLine;
+    end;
+  Result:= RunAsk(Args, nil,
     procedure(const pLine: string)
     begin
       Answer:= Answer + [pLine];
@@ -851,7 +895,9 @@ begin
     procedure(const pLine: string)
     begin
       Writeln(ErrOutput, pLine);
-      if pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then Doc.Notes:= Doc.Notes + [pLine.Substring(Length(ASK_VERB_ERR_PREFIX))];
+      if pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then
+        { the only note of a question that takes --no-names is about a stale index and names its folder }
+        Doc.Notes:= Doc.Notes + [if pArgs.NoNames then 'the index is older than some of the sources' else pLine.Substring(Length(ASK_VERB_ERR_PREFIX))];
       { the refusal is the line with the prefix and, when it has more than one, the lines after it }
       if pLine.StartsWith(ASK_VERB_ERR_PREFIX) and not pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then
         Refusal:= [pLine.Substring(Length(ASK_VERB_ERR_PREFIX))]

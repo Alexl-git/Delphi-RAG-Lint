@@ -163,16 +163,16 @@ begin
   try
     Form.ClientWidth := 300; // dl:ok control-fixed-bounds@cc34 -- REVIEWED 2026-12-23 EXETHEME25B: planted fixture form, never shown
     Form.ClientHeight := 200; // dl:ok control-fixed-bounds@ab68 -- REVIEWED 2026-12-23 EXETHEME25B: planted fixture form, never shown
-    var Lbl: TLabel := TLabel.Create(Form); // dl:ok object-leak@0a0b -- REVIEWED 2026-12-23 EXETHEME25B: owned and parented by Form
+    var Lbl: TLabel := TLabel.Create(Form); // dl:ok maybe-object-leak@0a0b -- REVIEWED 2026-12-23 EXETHEME25B: owned and parented by Form
     Lbl.Parent := Form;
     Lbl.AutoSize := False;
     Lbl.Caption := 'a caption much wider than ten pixels';
     Lbl.SetBounds(10, 10, PLANTED_LABEL_WIDTH, 20); // dl:ok magic-literal@10d5 -- REVIEWED 2026-12-23 EXETHEME25B: planted geometry of the control fixture
-    var Btn: TButton := TButton.Create(Form); // dl:ok object-leak@6103 -- REVIEWED 2026-12-23 EXETHEME25B: owned and parented by Form
+    var Btn: TButton := TButton.Create(Form); // dl:ok maybe-object-leak@6103 -- REVIEWED 2026-12-23 EXETHEME25B: owned and parented by Form
     Btn.Parent := Form;
     Btn.Caption := 'A long button caption';
     Btn.SetBounds(10, 100, 30, 25); // dl:ok magic-literal@eecf -- REVIEWED 2026-12-23 EXETHEME25B: planted geometry of the control fixture
-    var Over: TButton := TButton.Create(Form); // dl:ok object-leak@43ad -- REVIEWED 2026-12-23 EXETHEME25B: owned and parented by Form
+    var Over: TButton := TButton.Create(Form); // dl:ok maybe-object-leak@43ad -- REVIEWED 2026-12-23 EXETHEME25B: owned and parented by Form
     Over.Parent := Form;
     Over.Caption := 'Ok';
     Over.SetBounds(20, 105, 60, 25); // dl:ok magic-literal@4a5d -- REVIEWED 2026-12-23 EXETHEME25B: planted geometry of the control fixture

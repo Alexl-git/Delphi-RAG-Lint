@@ -406,6 +406,96 @@ begin
 end;
 ```
 
+## local-string-set-empty-at-start
+
+A local string gets '' as the first action of its routine: it is empty already
+
+The compiler sets every local string to an empty text when the routine starts. The line does nothing, and the reader wonders which value it removes.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function Greeting(const AName: string; AIsFormal: Boolean): string;
+var
+  Title: string;
+begin
+  Title := '';
+  if AIsFormal then
+    Title := 'Dear ';
+  Result := Title + AName;
+end;
+```
+
+**Right**
+
+```pascal
+function Greeting(const AName: string; AIsFormal: Boolean): string;
+var
+  Title: string;
+begin
+  if AIsFormal then
+    Title := 'Dear ';
+  Result := Title + AName;
+end;
+```
+
+## local-used-only-in-nested-routine
+
+Local variable of a routine that only one of its nested routines uses: declare it there
+
+Row belongs to AddTo, but it stands among the variables of Total. Everybody who changes Total has to read AddTo to learn that no value goes from one to the other.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function Total(const AValues: array of Integer): Integer;
+var
+  Sum: Integer;
+  Row: Integer;
+  Value: Integer;
+
+  procedure AddTo(AValue: Integer);
+  begin
+    Row := AValue * 2;
+    Sum := Sum + Row;
+  end;
+
+begin
+  Sum := 0;
+  for Value in AValues do
+    AddTo(Value);
+  Result := Sum;
+end;
+```
+
+**Right**
+
+```pascal
+function Total(const AValues: array of Integer): Integer;
+var
+  Sum: Integer;
+  Value: Integer;
+
+  procedure AddTo(AValue: Integer);
+  var
+    Row: Integer;
+  begin
+    Row := AValue * 2;
+    Sum := Sum + Row;
+  end;
+
+begin
+  Sum := 0;
+  for Value in AValues do
+    AddTo(Value);
+  Result := Sum;
+end;
+```
+
 ## loop-control-flag
 
 Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)
@@ -1619,6 +1709,68 @@ begin
     Rest := Rest div 10;
     Inc(Result);
   end;
+end;
+```
+
+## var-param-could-be-out
+
+var parameter that the routine always writes before it reads it: out says so to the caller
+
+var tells the caller to bring a value. Nobody reads it: the caller sets a start value for nothing and has to look into the routine to find that out.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TGrid = class
+  private
+    FColumnWidth: Integer;
+    FRowHeight: Integer;
+  public
+    constructor Create(AColumnWidth, ARowHeight: Integer);
+    procedure CellAt(AX, AY: Integer; var AColumn, ARow: Integer);
+  end;
+
+constructor TGrid.Create(AColumnWidth, ARowHeight: Integer);
+begin
+  inherited Create;
+  FColumnWidth := AColumnWidth;
+  FRowHeight := ARowHeight;
+end;
+
+procedure TGrid.CellAt(AX, AY: Integer; var AColumn, ARow: Integer);
+begin
+  AColumn := AX div FColumnWidth;
+  ARow := AY div FRowHeight;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TGrid = class
+  private
+    FColumnWidth: Integer;
+    FRowHeight: Integer;
+  public
+    constructor Create(AColumnWidth, ARowHeight: Integer);
+    procedure CellAt(AX, AY: Integer; out AColumn, ARow: Integer);
+  end;
+
+constructor TGrid.Create(AColumnWidth, ARowHeight: Integer);
+begin
+  inherited Create;
+  FColumnWidth := AColumnWidth;
+  FRowHeight := ARowHeight;
+end;
+
+procedure TGrid.CellAt(AX, AY: Integer; out AColumn, ARow: Integer);
+begin
+  AColumn := AX div FColumnWidth;
+  ARow := AY div FRowHeight;
 end;
 ```
 

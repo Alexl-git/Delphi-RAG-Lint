@@ -11,7 +11,7 @@
     "what": "`drag-lint pr-report --project <x.dproj> --base <rev> --output <file>` runs lint-all, keeps the findings on lines the change touched, lists the ones fixed since the previous bundle and writes the text of a pull-request comment with a pass or fail status and a hidden marker line. drag-lint never posts the comment itself; your build step does.",
     "when": "Use it in a pull-request pipeline so reviewers see only what the change adds or fixes, instead of the whole findings list of an old project.",
     "example": "```text\ndrag-lint pr-report --project App.dproj --base origin/main --output pr-comment.md --format github --fail-on error\n```\n\nwrites `pr-comment.md` and exits non-zero when a new finding is an error; the build step posts the file with the platform's own command line.",
-    "flags": "`--base <rev>` is the revision to compare with; `--output <file>` the comment; `--format markdown|github|gitlab` the dialect; `--previous <bundle.zip>` a bundle from the base run, to count fixed findings; `--fail-on error|warning|info|hint|none` the exit rule; `--min-new-coverage <pct>` a coverage gate; `--dl-only` uses the reproducible DL edges only. The lint-all configuration flags also apply."
+    "flags": "`--base <rev>` is the revision to compare with; `--output <file>` the comment; `--format markdown|github|gitlab` the dialect; `--previous <bundle.zip>` a bundle from the base run, to count fixed findings and to see a new circle of units or a routine that became too complex although the changed lines are elsewhere; `--fail-on error|warning|info|hint|none` the exit rule; `--min-new-coverage <pct>` a coverage gate; `--dl-only` uses the reproducible DL edges only. The lint-all configuration flags also apply."
   },
   "wikiPage": "pr-report",
   "surfaces": [
@@ -91,9 +91,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.8.0",
     "surfaceHash": "65e6d6db57a607c0d9c32b01e39ccd100c84263a39ffbe80f4af2c2f675618fc"
   }
 }

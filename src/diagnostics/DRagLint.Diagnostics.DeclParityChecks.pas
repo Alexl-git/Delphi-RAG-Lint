@@ -696,7 +696,8 @@ begin
   if Last.IsNull or (Last.NodeType = 'kBegin') then Exit;
   T:= LowerText(Last);
   if EndsStr(';', T) then T:= Copy(T, 1, Length(T) - 1);
-  if (T = 'exit') or (T = 'exit(result)') then
+  { a plain Exit is redundant-continue-exit's line too: DRagLint.V290.OtherShapes reports it when that rule does not }
+  if T = 'exit(result)' then
     EmitAt(Last, 'needless-exit', 'Exit as the last statement of the routine does nothing: remove it', 'hint');
 end;
 

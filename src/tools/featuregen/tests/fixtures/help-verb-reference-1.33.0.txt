@@ -14,7 +14,7 @@
                                holding a .scanignore MARKER file (contents never read) is always pruned with
                                its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY
                                .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read
-                               from by default. --deep also records usage refs (--shallow is the default).
+                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.
   drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]
   drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)
   drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)
@@ -92,8 +92,8 @@
                                :line anchors, the header date/engine, BUNDLE/INDEX/AS OF/REGENERATE lines and wrapping.
   drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]
                                [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]
-                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]
-                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (46 ids; `ask --help` lists them) as text:
+                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]
+                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (47 ids; `ask --help` lists them) as text:
                                the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process
                                (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.
   drag-lint query type-usage   --in <file.pas> (--names A,B,C | --names-file <f>) [--db ...] [--json]
@@ -248,7 +248,7 @@
      --strip is also accepted on --qname/--project/document-all (strips just that symbol's doc region, or every file in scope); mutually exclusive with --stubs
      <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;
      --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)
-     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent
+     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; degrades silently without a repository
      @deprecated is auto-detected from the Pascal 'deprecated' directive on the decl -- no flag needed
      --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees
      PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --

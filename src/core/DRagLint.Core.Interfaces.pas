@@ -1104,6 +1104,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetFilePath(AFileId: Int64): string                                           ;
+    /// <summary>From now on a bare unit name (`uses Knobs`) that fits a Vcl.* and an FMX.* unit is settled by the framework the
+    /// index stored for the using file (its form file, else its project) before the ancestors of the file's classes are asked.</summary>
+    /// <remarks>For readers only, once per store: what an earlier question derived is dropped. The index passes never call it, so
+    /// what they write does not change. A unit whose own name begins with Vcl or FMX is judged by that name as before.</remarks>
+    procedure UseStoredFrameworks                                                          ;
     /// <summary>The index file this store reads (the connection's Database parameter).</summary>
     /// <returns>The path as opened, or '' for a store with no file behind it (an in-memory
     /// database). Callers that need the file itself (check-init, a write-time cache key)
@@ -4747,6 +4752,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function VisitedFiles: TArray<string>;
+    /// <summary>2.9 W3-3: reads every visited file again whose write time or size is no longer what this run saw. An
+    /// edit between the walk and the resolve passes would else leave the file without call edges until the next run.</summary>
+    /// <returns>The files read once more, in walk order; empty when nothing was edited.</returns>
+    /// <exception cref="EIndexWorkerFailed">Raised as by Drain when a file could not be extracted.</exception>
+    /// <remarks>Call it after the walk, inside a file batch, before the first resolve pass. One round: a file edited later
+    /// still has its edges withheld, the run and every query name it as changed.</remarks>
+    function RereadEditedFiles: TArray<string>;
     /// <summary>2.3 G4LIBDECL: the files a walk of APath WOULD index, without indexing any.</summary>
     /// <param name="APath">The folder to walk.</param>
     /// <param name="ARecursive">Descend into sub folders.</param>

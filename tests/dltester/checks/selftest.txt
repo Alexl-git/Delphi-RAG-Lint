@@ -1,9 +1,11 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLAreaRegCases.EveryAreaFolderIsListedInTheDpr
+TDLAreaRegCases.EveryFixtureClassIsRegistered
 TDLAreaRegCases.EveryFixtureUnitIsUsedByItsAreaUnit
 TDLAreaRegCases.NoAreaRanZeroTestsInTheBatteryReport
 TDLAreaRegCases.PlantedUnlistedAreaIsRed
+TDLAreaRegCases.PlantedUnregisteredFixtureIsRed
 TDLAreaRegCases.PlantedUnusedFixtureUnitIsRed
 TDLAreaRegCases.PlantedZeroRunAreaIsRed
 TDLCrashGuardCases.FixRunIsJudgedOnStdOut
@@ -33,6 +35,11 @@ TDLRulesOffCases.ArgsAreRewrittenOnlyWhenOnForLint
 TDLRulesOffCases.DisabledRuleVanishesFromARealLint
 TDLRunNameFilterCases.SegmentCases
 TDLRunNameFilterE2E.CutOffNameSelectsNothing
+@TDLRunNameFilterE2E.NothingSelectedIsAnError
+	.Category
+	.Name
+	.NameBesideAGoodOne
+	.TwoWordsAreNoCategory
 TDLZeroAreaCases.NoListedAreaRunsZeroTests
 TDLZeroAreaCases.NoListedAreaUnitLeavesAFixtureUnregistered
 TDLZeroAreaCases.PlantedEmptyAreaIsRed

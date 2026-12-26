@@ -135,9 +135,9 @@ begin
   BytesA:= TMemoryStream.Create;
   BytesB:= TMemoryStream.Create;
   try
-    if (pA.Graphic <> nil) and not pA.Graphic.Empty then
+    if Assigned(pA.Graphic) and not pA.Graphic.Empty then
       pA.SaveToStream(BytesA);
-    if (pB.Graphic <> nil) and not pB.Graphic.Empty then
+    if Assigned(pB.Graphic) and not pB.Graphic.Empty then
       pB.SaveToStream(BytesB);
     Result:= SameStream(BytesA, BytesB);
   finally

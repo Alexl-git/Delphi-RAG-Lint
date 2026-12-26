@@ -20,6 +20,7 @@ uses
   DRagLint.Console.Model,
   DRagLint.Console.ChartsTab,
   DRagLint.Console.McpTab,
+  DRagLint.Console.RuleTab,
   DRagLint.Console.SettingsTab,
   DRagLint.Console.FileTab,
   DRagLint.Console.Handover,
@@ -57,6 +58,7 @@ type
     tsCharts: TTabSheet;
     tsSettings: TTabSheet;
     tsMcp: TTabSheet;
+    tsRules: TTabSheet;
     mnuMain: TMainMenu;
     mniOptions: TMenuItem;
     mniAskBeforeWrites: TMenuItem;
@@ -93,6 +95,7 @@ type
     FStateFile: string;
     FSettingsTab: TDLSettingsTab;
     FMcpTab: TDLMcpTab;
+    FRuleTab: TDLRuleTab;
     FChartsTab: TDLChartsTab;
     FFileTab: TDLFileTab;
     FRequest: TDLRequest;
@@ -224,6 +227,8 @@ begin
   FSettingsTab.OnAskChanged := SettingsAskChanged;
   FMcpTab := TDLMcpTab.CreateIn(tsMcp);
   FMcpTab.Align := alClient;
+  FRuleTab := TDLRuleTab.CreateIn(tsRules, Ask);
+  FRuleTab.Align := alClient;
   FRefresh := TButton.Create(Self);
   FRefresh.Name := 'btnRefreshShown';
   FRefresh.Caption := 'The index has changed. Refresh what is shown (F5)';
@@ -509,6 +514,7 @@ begin
   FMcpTab.Configure(FEngine, ProjectBar.Db);
   FChartsTab.Configure(FEngine, ProjectBar.Project, ProjectBar.Db);
   FFileTab.Configure(FEngine, ProjectBar.Db);
+  FRuleTab.Configure(FEngine, ProjectBar.Db);
   WatchIndex;
 end;
 
@@ -701,6 +707,8 @@ begin
     RunPanel.CommandText := pCommand;
     lblStatus.Caption := 'not run: ' + Plan.Refusal;
   end
+  else if Plan.View = svRule then
+    pcMain.ActivePage := tsRules
   else if Plan.View = svFile then
   begin
     pcMain.ActivePage := tsFile;

@@ -217,7 +217,7 @@ const
   PAT_REGION_BODY = '(?s)\G(\s*\{\$REGION\s+''(?:DB-RAD|DLFR) %3:s)( hash=[0-9a-f]{16})?(''\s*\})(.*?)' +
     '(?=\{\$ENDREGION\s+''(?:DB-RAD|DLFR) %3:s''\s*\})';
   { the local the generator declares first in region 4 / 6 (GenerateSection4 / 6) }
-  PAT_QUALIFIED_LOCAL = '^\s*var\s+(LSource|LDest)\s*:=';
+  PAT_QUALIFIED_LOCAL = '^\s*var\s+(LSource|LDest)\s*(?::\s*\w+\s*)?:=';
   { 1 = indent, 2 = target, 3 = source of a TableTools region 4 / 6 line }
   PAT_PLAIN_ASSIGN = '^(\s*)(\w+)\s*:=\s*(\w+)\s*;\s*$';
   REGION_ASSIGN_TO = '6';
@@ -394,8 +394,8 @@ begin
   end;
   if Indent.IsEmpty then
     Exit(True);
-  Lines[0]:= Lines[0] + Eol + Indent + (if pAssignTo then 'var LDest:= ' + pClass + '(Dest);' else
-    'var LSource:= ' + pClass + '(Source);');
+  Lines[0]:= Lines[0] + Eol + Indent + (if pAssignTo then 'var LDest: ' + pClass + ':= ' + pClass + '(Dest);' else
+    'var LSource: ' + pClass + ':= ' + pClass + '(Source);');
   pNew:= string.Join(Eol, Lines);
   Result:= True;
 end;

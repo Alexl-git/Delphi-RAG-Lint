@@ -1,0 +1,92 @@
+{
+  "id": "query-scm",
+  "title": "query --scm and --pattern",
+  "group": "search-navigation",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "Finds places by syntax: a tree-sitter query, or a ready-made pattern such as calls of X inside except",
+  "intro": "Read this when a text search gives too much, because the place is a matter of syntax: a call inside an except part, an assignment to one field, a with inside a with. It runs a tree-sitter query, your own or a ready-made one, over one unit or all units of an index.",
+  "help": {
+    "what": "`drag-lint query --scm \"<tree-sitter query>\"` prints every place where the parse of the code has that shape, as path:line:col with the source line. `--pattern <name> --name <n>` uses a ready-made query: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. Strings, comments and inactive conditional branches never match.",
+    "when": "Use it when the question is about the form of the code and not about a symbol: which calls of `Free` stand in an `except` part, where a field is written, where a `with` stands in a `with`. For who calls one particular routine use `query find-callers`.",
+    "example": "```text\ndrag-lint query --pattern call-inside-except --name Free --db src\\cli\\_D-RAG\\drag-lint.sqlite\n...\\src\\cli\\DRagLint.CLI.LspStats.pas:<line>:12  Result.Free;\n...\n97 place(s) in 64 file(s); 1003 file(s) searched\n```\n\nlists every call of `Free` that stands in an `except` part, in a handler or in its `else`.",
+    "flags": "`--scm \"<query>\"` or `--scm @<file>` an own query; `--pattern <name>` a ready-made one, `--name <n>` its routine or variable; `--in <unit>` one file; `--db <db>` all files of an index (with `--in` a name or mask among them); `--project <x.dproj>` the index of the project; `--limit N`; `--no-preprocess` searches inactive branches too; `--json`."
+  },
+  "wikiPage": "query-scm",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "query",
+      "example": "drag-lint query --pattern call-inside-except --name Free --db <db>",
+      "usage": "drag-lint query --scm \"<tree-sitter query>\"|@<file> | --pattern <p> [--name <n>] (--in <unit> | --db <db> | --project <x.dproj>) [--limit N] [--no-preprocess] [--json]",
+      "flags": [
+        {
+          "name": "--scm",
+          "arg": "\"<query>\"|@<file>",
+          "summary": "a tree-sitter query, or @ and the file that holds it."
+        },
+        {
+          "name": "--pattern",
+          "arg": "<name>",
+          "summary": "a ready-made query: call, call-inside-except, call-inside-finally, call-inside-loop, call-inside-with, assignment."
+        },
+        {
+          "name": "--name",
+          "arg": "<n>",
+          "summary": "with --pattern: the bare name of the routine or variable."
+        },
+        {
+          "name": "--in",
+          "arg": "<unit>",
+          "summary": "one source file; with --db a name or mask among the files of the index."
+        },
+        {
+          "name": "--db"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "summary": "search the files of the index of this project."
+        },
+        {
+          "name": "--limit",
+          "arg": "N",
+          "summary": "print the first N places; the total is still given."
+        },
+        {
+          "name": "--no-preprocess",
+          "summary": "search inactive conditional branches too."
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 4,
+      "help": ["  drag-lint query --scm \"<tree-sitter query>\"|@<file> (--in <unit> | --db <file.sqlite> [--in <name|mask>] | --project <x.dproj>) [--limit N] [--no-preprocess] [--json]", "  drag-lint query --pattern <p> [--name <n>] (--in <unit> | --db <file.sqlite> [--in <name|mask>] | --project <x.dproj>) [--limit N] [--no-preprocess] [--json]", "                               search by SYNTAX: prints path:line:col and the source line of every place whose parse has the shape.", "                               Strings, comments and inactive conditional branches never match. The place is the capture @warn, else the first one.", "                               --pattern: call, call-inside-except, call-inside-finally, call-inside-loop, call-inside-with, assignment;", "                               --name = the bare name of the routine or variable. All predicates of the .scm rules work (rules\\README.md).", "                               Files are parsed as they are now; the index only gives the list. A wrong query: line, column and a mark under the place.", "                               Exit 0 = found, 1 = nothing found, 2 = wrong usage, wrong query, or nothing found while files could not be read."]
+    }
+  ],
+  "audience": "both",
+  "pitfalls": ["With --name, a qualified name used as a value counts as a call (X := TBox.Create); a property looks the same.", "The answer is about syntax, not about which routine is meant: use query find-callers for that."],
+  "questions": [
+    {
+      "ask": "Where is Free called inside an except part?",
+      "command": "drag-lint query --pattern call-inside-except --name Free --db <db>"
+    },
+    {
+      "ask": "Where does a with stand inside a with?",
+      "command": "drag-lint query --scm \"(with body: (with) @inner)\" --db <db>"
+    },
+    {
+      "ask": "Where is the field FCount written in this unit?",
+      "command": "drag-lint query --pattern assignment --name FCount --in <unit>"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "21de740ea76c094cb2ef99f053b87b38ca01d860dacb2ffa9fb1a5ef128eaa4e"
+  }
+}

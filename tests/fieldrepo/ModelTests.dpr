@@ -42,6 +42,7 @@ uses
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.Check in '..\..\src\sql\DRagLint.FieldRepo.Check.pas',
+  DRagLint.FieldRepo.EventSide in '..\..\src\sql\DRagLint.FieldRepo.EventSide.pas',
   DRagLint.FieldRepo.Migrate in '..\..\src\sql\DRagLint.FieldRepo.Migrate.pas',
   DRagLint.FieldRepo.ChangeSet in '..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
   DRagLint.FieldRepo.CacheOrigin in '..\..\src\sql\DRagLint.FieldRepo.CacheOrigin.pas',
@@ -259,7 +260,7 @@ var
   vOut: TStringList;
   vLine, vCur: string;
 begin
-  vLines := pV1Text.Replace('#DLREPO 1', '#DLREPO 12').Replace('META_VALUE=1', 'META_VALUE=12').Split([#13#10]);
+  vLines := pV1Text.Replace('#DLREPO 1', '#DLREPO 14').Replace('META_VALUE=1', 'META_VALUE=14').Split([#13#10]);
   vOut := TStringList.Create;
   try
     vCur := '';
@@ -281,7 +282,7 @@ begin
   { TStringList.Text ends with a line break; the split left one empty last element, so the join is exact }
   Result := Result.Substring(0, Length(Result) - Length(sLineBreak))
     + '#end DL_LAYOUT_EVENTS 0' + #13#10 + '#end DL_EXCEPTIONS 0' + #13#10 + '#end DL_DOMAINS 0' + #13#10 + '#end DL_CONSTRAINTS 0' + #13#10 + '#end DL_CONSTRAINT_COLUMNS 0' + #13#10 + '#end DL_GENERATORS 0' + #13#10 + '#end DL_GRID_COLUMNS 0' + #13#10
-    + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V12_TRAILERS;
+    + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V14_TRAILERS;
 end;
 
 { The backup of a new v3 repository that pFile (in the work folder) was restored into. }
@@ -333,7 +334,7 @@ begin
   vAfter := TFile.ReadAllBytes(vPath);
   Check('M1a dry run reports 2 calc rows and the plan line (NULL and 1 count, 10 does not)',
     (not vRes.AlreadyCurrent) and (not vRes.Applied) and (vRes.CalcRows = 2)
-    and (vRes.Plan = Pin12('v1 -> v7: add DL_FIELDS_INFO.CALC_BODY, DOMAIN_NAME, CHAR_LENGTH, ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, '
+    and (vRes.Plan = Pin14('v1 -> v7: add DL_FIELDS_INFO.CALC_BODY, DOMAIN_NAME, CHAR_LENGTH, ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, '
       + 'ONCHANGE_BODY, GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, create DL_LAYOUT_EVENTS, DL_EXCEPTIONS, DL_DOMAINS, DL_CONSTRAINTS, '
       + 'DL_CONSTRAINT_COLUMNS, DL_GENERATORS, DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, FIELD_KIND 2 for 2 ISCALCULATED rows, ALIGNMENT -2 to NULL in 0 rows, user_version 7')), vRes.Plan);
   Check('M1b dry run leaves the file byte-identical', (Length(vBefore) = Length(vAfter))
@@ -361,8 +362,8 @@ begin
     vConn.Free;
   end;
   vText := FileBytesText(TPath.Combine(GDir, 'v2-after.txt'));
-  Check('M2g backup(migrated) starts with #DLREPO 12 and ends with the empty trailers',
-    vText.StartsWith('#DLREPO 12' + #13#10) and vText.EndsWith('#end DL_LAYOUT_EVENTS 0' + #13#10 + '#end DL_EXCEPTIONS 0' + #13#10 + '#end DL_DOMAINS 0' + #13#10 + '#end DL_CONSTRAINTS 0' + #13#10 + '#end DL_CONSTRAINT_COLUMNS 0' + #13#10 + '#end DL_GENERATORS 0' + #13#10 + '#end DL_GRID_COLUMNS 0' + #13#10 + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V12_TRAILERS));
+  Check('M2g backup(migrated) starts with #DLREPO 14 and ends with the empty trailers',
+    vText.StartsWith('#DLREPO 14' + #13#10) and vText.EndsWith('#end DL_LAYOUT_EVENTS 0' + #13#10 + '#end DL_EXCEPTIONS 0' + #13#10 + '#end DL_DOMAINS 0' + #13#10 + '#end DL_CONSTRAINTS 0' + #13#10 + '#end DL_CONSTRAINT_COLUMNS 0' + #13#10 + '#end DL_GENERATORS 0' + #13#10 + '#end DL_GRID_COLUMNS 0' + #13#10 + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V14_TRAILERS));
   vExpect := ExpectedMigrated(vV1Text);
   Check('M2i the v1 backup restored into a v3 file = the migrated file', RestoredIntoV3('v1-before.txt') = vText, RestoredIntoV3('v1-before.txt'));
   Check('M2h the migrated backup differs from the v1 backup ONLY by magic, schema_version, FIELD_KIND 2 and the trailers',
@@ -376,11 +377,11 @@ end;
 { The v2 backup text as the migration must change it: TOTAL has its OnGetText column, AMOUNT no ALIGNMENT. }
 function ExpectedFromV2(const pText: string): string;
 begin
-  Result := pText.Replace('#DLREPO 2', '#DLREPO 12').Replace('META_VALUE=2', 'META_VALUE=12').Replace('ALIGNMENT=-2' + #13#10, '')
+  Result := pText.Replace('#DLREPO 2', '#DLREPO 14').Replace('META_VALUE=2', 'META_VALUE=14').Replace('ALIGNMENT=-2' + #13#10, '')
     .Replace(' |{{TOTAL}} := {{AMOUNT}} * 2;' + #13#10, ' |{{TOTAL}} := {{AMOUNT}} * 2;' + #13#10 + 'ONGETTEXT_BODY:' + #13#10
       + ' |Text := ''T'';' + #13#10)
     .Replace('[DL_LAYOUT_EVENTS ORDERS|TOTAL|Field|OnGetText]' + #13#10 + 'EVENT_CODE:' + #13#10 + ' |Text := ''T'';' + #13#10 + #13#10, '')
-    .Replace('#end DL_LAYOUT_EVENTS 5', '#end DL_LAYOUT_EVENTS 4') + '#end DL_GRID_COLUMNS 0' + #13#10 + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V12_TRAILERS;
+    .Replace('#end DL_LAYOUT_EVENTS 5', '#end DL_LAYOUT_EVENTS 4') + '#end DL_GRID_COLUMNS 0' + #13#10 + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V14_TRAILERS;
 end;
 
 { A data step that fails restores nothing. }
@@ -458,14 +459,16 @@ begin
   vBefore := TFile.ReadAllBytes(vPath);
   vRes := MigrateRepository(vPath, False);
   vAfter := TFile.ReadAllBytes(vPath);
-  Check('M5a v2 -> v7 plan', vRes.Plan = Pin12('v2 -> v7: add DL_FIELDS_INFO.ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, ONCHANGE_BODY, '
-    + 'GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 1 rows, move 1 Field events into columns, user_version 7'), vRes.Plan);
+  Check('M5a v2 -> v7 plan', vRes.Plan = Pin14('v2 -> v7: add DL_FIELDS_INFO.ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, ONCHANGE_BODY, '
+    + 'GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 1 rows, move 1 Field events into columns, derive the side of 6 events, user_version 7'), vRes.Plan);
   Check('M5b dry run leaves the file byte-identical', (Length(vBefore) = Length(vAfter)) and CompareMem(@vBefore[0], @vAfter[0], Length(vBefore)));
   vRes := MigrateRepository(vPath, True);
   vText := FileBytesText(TPath.Combine(GDir, 'v2-before.txt'));
   Check('M5c the before-migrate backup is the #DLREPO 2 text byte for byte', vRes.Applied and (FileBytesText(vRes.BackupFile) = vText));
   vConn := OpenRepository(vPath, False);
   try
+    Check('M5l the side of every stored event is derived', ScalarInt(vConn, 'SELECT COUNT(*) FROM "DL_EVENT_SIDES" WHERE "SIDE_SOURCE" = ''derived''') = 6);
+    vConn.ExecSQL('DELETE FROM "DL_EVENT_SIDES"'); // M5e and M5j compare what the file had before
     BackupRepository(vConn, TPath.Combine(GDir, 'v3-after.txt'));
     Check('M5d a Field event without a field row, and one without a column, stay',
       ScalarInt(vConn, 'SELECT COUNT(*) FROM "DL_LAYOUT_EVENTS" WHERE "LAYOUT_TYPE" = ''Field''') = 2);

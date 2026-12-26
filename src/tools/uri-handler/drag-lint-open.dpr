@@ -55,6 +55,7 @@ uses
   System.SysUtils,
   DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
   DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
+  DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
   DragLint.Plugin.OpenSourcePath in '..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
   DRagLint.Core.DragLintUri in '..\..\core\DRagLint.Core.DragLintUri.pas',
   DragLint.Open.Main in 'DragLint.Open.Main.pas';

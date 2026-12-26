@@ -338,7 +338,7 @@ const
     // declaration linked to its target type (e.g. 'record helper for TColor').
     // Captured at parse time from the declHelper node (the target type in the
     // typeref after the 'for' keyword; helper-marked symbols carry is_helper=1
-    // and the target text in heritage), resolved and linked at index time
+    // and the target text as the last entry of heritage, behind parent helpers), resolved and linked at index time
     // (like type_ancestors).
     'CREATE TABLE IF NOT EXISTS type_helpers (' +
       '  helper_symbol_id INTEGER NOT NULL REFERENCES symbols(id) ON DELETE CASCADE,' +

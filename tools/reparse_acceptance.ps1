@@ -25,7 +25,8 @@
        either side = whole-table counts, exactly as before.
     1. per-table row counts (drag-lint schema --format json, read-only): old / new / delta; a table whose
        count changed must be EXPLAINED by an X row (-Explain), else it is UNEXPLAINED and the run fails;
-       a table present on only one side is reported as ADDED / DROPPED and needs an explanation too.
+       a table present on only one side is reported as ADDED / DROPPED and needs an explanation too: `up` for
+       a new one (also when it is empty), `down` for one that is gone.
     2. the summary-line fields of the two re-parse logs (-OldLog / -NewLog; `=== name ... files=N symbols=N
        refs=N walked=N attempted=N up-to-date=N committed=N [..] parse-errors=N ===` per project): files,
        walked, committed, parse-errors per project, old vs new. Rule: committed must equal attempted (no
@@ -370,10 +371,12 @@ foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
   $tag = if ($null -eq $o) { 'ADDED' } elseif ($null -eq $n) { 'DROPPED' } elseif ($d -eq 0) { 'same' } else { 'changed' }
   $verdict = $tag
   $sfx = if (-not $copyMode) { '' } elseif (($oc + $nc) -gt 0) { "  [copy rows $oc -> $nc]" } elseif (-not $attr -and -not $layout.ContainsKey($name)) { '  [whole table]' } else { '' }
+  # a table on one side only has a direction of its own: a new table can be empty (2.9)
+  $dir = if ($tag -eq 'ADDED') { 'up' } elseif ($tag -eq 'DROPPED') { 'down' } elseif ($d -gt 0) { 'up' } else { 'down' }
   if ($copyMode -and $tag -eq 'changed' -and $layout.ContainsKey($name)) { $verdict = 'layout: FTS5 segment rows, not attributable while project copies are present (not judged)' }
   elseif ($tag -ne 'same') {
     $e = $expl[$name.ToLowerInvariant()]
-    $dirOk = $e -and ($e.Dir -eq 'any' -or ($e.Dir -eq 'up' -and $d -gt 0) -or ($e.Dir -eq 'down' -and $d -lt 0))
+    $dirOk = $e -and ($e.Dir -eq 'any' -or $e.Dir -eq $dir)
     if ($dirOk) {
       $verdict = "$tag explained by $($e.X)"; $usedExpl[$name.ToLowerInvariant()] = $true
       if ($PairLayerRows -gt 0 -and [Math]::Abs($d) -gt $PairLayerRows -and $explFiles.Count -gt 0 -and $e.File -eq $explFiles[0]) {
@@ -385,7 +388,6 @@ foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
       $verdict = if ($e) { "$tag UNEXPLAINED (X row $($e.X) says $($e.Dir), got delta $d)" } else { "$tag UNEXPLAINED" }
       $script:Bad++
       $sp = if ($tag -eq 'changed') { Get-ShaSplit $name $o $n } else { $null }
-      $dir = if ($d -gt 0) { 'up' } else { 'down' }
       if ($null -eq $sp) { $draft.Add("# $name|TODO $tag delta $d, no sha split (not linked to a file)|$dir") }
       else {
         $verdict += "  [sha split: unchanged $($sp.Unchanged), source-changed/new/gone $($sp.Changed) on $($sp.ChangedFiles) file(s), unlinked $($sp.Unlinked)]"

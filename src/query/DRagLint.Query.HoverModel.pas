@@ -224,6 +224,7 @@ uses
   System.Generics.Collections  ,
   System.Diagnostics           ,
   DRagLint.Query.HappensBefore        ,
+  DRagLint.Report.RoutineHistory      ,
   DRagLint.Query.HappensBefore.Types  ,
   DRagLint.Query.HappensBefore.Render ,
   DRagLint.Core .LiveDocs ,
@@ -628,6 +629,8 @@ begin
     plain format and the fast first step of a deferred hover never pay for a solve. }
   if AWithFacts and (hskSetBy not in ASkip) then
     AttachHoverSetBy(AStore, ASym, Result, Watch.Elapsed.TotalSeconds);
+  if AWithFacts then
+    Result.FactLines:= Result.FactLines + HoverHistoryLines(AStore, ASym); { 2.9 HISTORY29: from the file routine-history keeps; never starts git or hg }
   { 1.67 COND-DOC: last, so the set-by and implementors lines carry the own build's label too. }
   AttachProjectNotes(Notes, Result);
 end; // function

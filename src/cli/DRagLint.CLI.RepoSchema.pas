@@ -52,7 +52,7 @@ function RunRepoSchemaVerb(const pSub, pPath, pConnection: string; pJson: Boolea
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -95,6 +95,26 @@ begin
   for VI := 1 to ParamCount - 1 do
     if SameText(ParamStr(VI), pFlag) then
       Exit(ParamStr(VI + 1));
+end;
+
+{ the values of an option that may be given more than once, joined with ';' in command line order }
+function CommandLineValues(const pFlag: string): string;
+var
+  VI: Integer;
+  Values: TArray<string>;
+begin
+  Values := nil;
+  VI := 1;
+  while VI < ParamCount do
+  begin
+    if SameText(ParamStr(VI), pFlag) then
+    begin
+      Inc(VI);
+      Values := Values + [ParamStr(VI)];
+    end;
+    Inc(VI);
+  end;
+  Result := string.Join(';', Values);
 end;
 
 function IsRepoSchemaSub(const pSub: string): Boolean;
@@ -267,7 +287,7 @@ var
   VModel: TFbSchemaModel;
   VExtras: TScriptExtras;
 begin
-  VDdl := CommandLineValue('--ddl');
+  VDdl := CommandLineValues('--ddl');
   VSelect := CommandLineValue('--select');
   if (pConnection = '') = (VDdl = '') then
   begin

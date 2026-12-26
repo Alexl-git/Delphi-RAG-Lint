@@ -27,6 +27,12 @@ interface
 /// </remarks>
 function LocateFieldRepository(const pProjectFile, pExplicit: string): string; overload;
 
+/// <summary>The project an index belongs to.</summary>
+/// <param name="pProject">The project the caller named; '' = none.</param>
+/// <param name="pDbPath">The index.</param>
+/// <returns>pProject as a full path; else `dir\base.dproj` for an index at `dir\_D-RAG\base.sqlite`; else ''.</returns>
+function ProjectOfIndex(const pProject, pDbPath: string): string;
+
 /// <summary>As the two-argument overload, with the manifest file named by the caller (resolve-dbs --config).</summary>
 /// <param name="pProjectFile">The project file, '' when none.</param>
 /// <param name="pExplicit">The --repo flag value, '' when none.</param>
@@ -103,6 +109,19 @@ begin
   finally
     VRoot.Free;
   end;
+end;
+
+function ProjectOfIndex(const pProject, pDbPath: string): string;
+const
+  PROJECT_EXT = '.dproj';
+var
+  VDir: string;
+begin
+  if pProject <> '' then
+    Exit(ExpandFileName(pProject));
+  VDir := ExtractFileDir(ExpandFileName(pDbPath));
+  Result := if SameText(ExtractFileName(VDir), CFG_DIR) then
+    TPath.Combine(ExtractFileDir(VDir), ChangeFileExt(ExtractFileName(pDbPath), PROJECT_EXT)) else '';
 end;
 
 function IncludeMatches(pIncludes: TJSONValue; const pRoot, pProject: string): Boolean;

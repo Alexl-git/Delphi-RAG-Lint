@@ -42,8 +42,22 @@ name only in a bare call or behind `System.`. `FItems.Insert(0, S)` is a method:
 followed through the project index or the library index, and is `?` when neither has it.
 The same holds for a bare `Delete(0)` in a class whose ancestor is outside the index.
 A class operator (`A + B` on a record), the getter behind `X[I]` and every overload the
-resolver could not tell apart count as called. Class operators of library records are
-not followed.
+resolver could not tell apart count as called. A class operator of a library record adds
+what the library index knows of it; an operator the library index has not proved adds `?`
+only when the library was indexed with `--deep`. (Since 2.9.)
+
+An element of an array of functions, read without brackets (`X:= F[1]`), is a call: `?`.
+Two names of the same memory (`L: PByte absolute N`) are one: what is assigned to `L` is in
+`N`, so a write through `N^` is a write through the parameter given to `L`. (Since 2.9.)
+
+A function that keeps its answers in a dictionary of its own object (it looks the key up,
+returns what it finds, and on a miss stores the answer it returns under the same key) is
+`?` with the witness `fills FMap (possibly a cache)` or that of the lookup, not `s`, and so
+are its callers. It is never called effect-free: the comparer of a dictionary is virtual. A
+counter, a `seen before` set and a fill under another key keep `s`. (Since 2.9.)
+
+Opening a file stream with `fmOpenRead` written at the call is a read (`?`), not `g`; so is
+`TFile.ReadAllText`. A mode that stands in a variable, and `fmCreate`, keep `g`. (Since 2.9.)
 
 ## Where each reader sees it
 

@@ -309,6 +309,33 @@ type
     Path: string;
   end;
 
+  /// <summary>A place in a file: what a chart row links to.</summary>
+  TChartSpot = record
+    /// <summary>The file, as the index names it.</summary>
+    Path: string;
+    /// <summary>The 1-based line.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>One event of a database column, for the facts of the chart (2.9 FEVDESC29).</summary>
+  /// <remarks>A value type; no ownership.</remarks>
+  TChartEvent = record
+    /// <summary>The event, e.g. OnValidate.</summary>
+    Event: string;
+    /// <summary>What it belongs to: `TABLE.FIELD`, the table, or `@form.dataset`.</summary>
+    Subject: string;
+    /// <summary>Field, Dataset, or the layout type of the repository.</summary>
+    Scope: string;
+    /// <summary>client, server or both.</summary>
+    Side: string;
+    /// <summary>derived (by the rule) or set (by hand).</summary>
+    Source: string;
+    /// <summary>The names its code calls, each once.</summary>
+    Calls: TArray<string>;
+    /// <summary>The chart rows of its handlers; none when no form of the index has one.</summary>
+    Handlers: TArray<TChartSpot>;
+  end;
+
   /// <summary>What a ported chart emitter hands back (the PS emitter's result object).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -350,6 +377,14 @@ type
     /// <summary>The emitter's AnchorPaths: leaf -> the ONE full path the indexes hold; a text question only.
     /// An anchor whose leaf is absent stays plain text on the shell page.</summary>
     AnchorPaths : TArray<TAnchorPath>;
+    /// <summary>True when the question reads the events of a column: facts.json then has an `events` list, also an empty one.</summary>
+    ListsEvents : Boolean;
+    /// <summary>The events of the column the chart is about.</summary>
+    Events      : TArray<TChartEvent>;
+    /// <summary>What a reader of Events must know; '' = nothing. It becomes a note of facts.json.</summary>
+    EventsNote  : string;
+    /// <summary>The dot node of the column: an event without a drawn handler rests on it.</summary>
+    EventsAnchor: string;
   end;
 
   /// <summary>A ported chart emitter.</summary>
@@ -614,7 +649,7 @@ const
   V156_CAPTION = 1;
   V156_LEFT = 2;
   V156_RIGHT = 3;
-  V156_QUESTIONS: array[0..16] of array[V156_ID..V156_RIGHT] of string = (
+  V156_QUESTIONS: array[0..17] of array[V156_ID..V156_RIGHT] of string = (
     ('class-diagram', 'Class diagram of this type...', 'classes', 'relations'),
     ('sequence', 'Sequence of calls in this routine...', 'calls', 'participants'),
     ('control-flow', 'Control flow of this routine...', 'nodes', 'edges'),
@@ -638,7 +673,9 @@ const
     ('findings-map', 'Findings map: lint findings per unit (treemap)...', 'units', 'with findings'),
     ('thread-map', 'Thread map: what thread code touches...', 'thread entries', 'UI touches off the main thread'),
     { v167 DATAMOD-2 }
-    ('datamodule-map', 'Data module map (components, connections, consumers)...', 'components', 'consumers'));
+    ('datamodule-map', 'Data module map (components, connections, consumers)...', 'components', 'consumers'),
+    { v290 KNOWMAP29 }
+    ('knowledge-map', 'Units at risk: few people know them (knowledge map)...', 'units', 'with a single owner'));
   NO_ROW = -1;
 
 var

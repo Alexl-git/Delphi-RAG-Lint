@@ -65,6 +65,17 @@ uses
   DRagLint.FieldRepo.OrmHeaders in '..\..\src\sql\DRagLint.FieldRepo.OrmHeaders.pas',
   DRagLint.FieldRepo.OrmUses in '..\..\src\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.DataServiceGen in '..\..\src\sql\DRagLint.FieldRepo.DataServiceGen.pas',
+  DRagLint.FieldRepo.EventRow in '..\..\src\sql\DRagLint.FieldRepo.EventRow.pas',
+  DRagLint.FieldRepo.EventRegions in '..\..\src\sql\DRagLint.FieldRepo.EventRegions.pas',
+  DRagLint.FieldRepo.OrmCalc in '..\..\src\sql\DRagLint.FieldRepo.OrmCalc.pas',
+  DRagLint.FieldRepo.ServerEvents in '..\..\src\sql\DRagLint.FieldRepo.ServerEvents.pas',
+  DRagLint.FieldRepo.FieldEvents in '..\..\src\sql\DRagLint.FieldRepo.FieldEvents.pas',
+  DRagLint.FieldRepo.EventSide in '..\..\src\sql\DRagLint.FieldRepo.EventSide.pas',
+  DRagLint.FieldRepo.Handlers in '..\..\src\sql\DRagLint.FieldRepo.Handlers.pas',
+  DRagLint.FieldRepo.GridColumnEvents in '..\..\src\sql\DRagLint.FieldRepo.GridColumnEvents.pas',
+  DRagLint.FieldRepo.GridViewEvents in '..\..\src\sql\DRagLint.FieldRepo.GridViewEvents.pas',
+  DRagLint.FieldRepo.ChangeSet in '..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
+  DRagLint.FieldRepo.GridModel in '..\..\src\sql\DRagLint.FieldRepo.GridModel.pas',
   DRagLint.Lint.Compliance in '..\..\src\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Lint.MarkerHash in '..\..\src\lint\DRagLint.Lint.MarkerHash.pas',
   DRagLint.Lint.RuleCatalog in '..\..\src\lint\DRagLint.Lint.RuleCatalog.pas',
@@ -290,20 +301,20 @@ begin
     end;
     { regions 4 / 6: both objects named; nothing for a table without stored columns }
     Check('C1 region 6', RegionBody(vGen.UpdateRegions(Region('6', ''), 'LINE$ITEM', False, vCount), '6').StartsWith(
-      '      var LDest:= TmcLINE_ITEM(Dest);'#13#10'      LDest.LINE_NO' + Sp(18) + ':= Self.fLINE_NO' + Sp(18) + ';'#13#10));
+      '      var LDest: TmcLINE_ITEM:= TmcLINE_ITEM(Dest);'#13#10'      LDest.LINE_NO' + Sp(18) + ':= Self.fLINE_NO' + Sp(18) + ';'#13#10));
     { a column the generator creates (region 14) and frees (region 15) is copied by content, any other class column by reference }
     vBody := RegionBody(vGen.UpdateRegions(Region('4', ''), 'LINE$ITEM', False, vCount), '4');
     Check('C4 region 4: the owned list is assigned, nil source clears, nil destination and self-assignment are skipped',
-      vBody.Contains('      if (Self.fMEMO <> nil) and (LSource <> Self) then'#13#10'        if LSource.MEMO <> nil then'#13#10 +
+      vBody.Contains('      if Assigned(Self.fMEMO) and (LSource <> Self) then'#13#10'        if Assigned(LSource.MEMO) then'#13#10 +
         '          Self.fMEMO.Assign(LSource.MEMO)'#13#10'        else'#13#10'          Self.fMEMO.Clear;'#13#10) and not vBody.Contains('Self.fMEMO:='), vBody);
     vBody := RegionBody(vGen.UpdateRegions(Region('6', ''), 'LINE$ITEM', False, vCount), '6');
     Check('C5 region 6: same for AssignTo, then Modified (an owned column has no setter call)',
-      vBody.Contains('      if (LDest.MEMO <> nil) and (LDest <> Self) then'#13#10'        if Self.fMEMO <> nil then'#13#10 +
+      vBody.Contains('      if Assigned(LDest.MEMO) and (LDest <> Self) then'#13#10'        if Assigned(Self.fMEMO) then'#13#10 +
         '          LDest.MEMO.Assign(Self.fMEMO)'#13#10'        else'#13#10'          LDest.MEMO.Clear;'#13#10) and vBody.EndsWith('      LDest.Modified:= True;'#13#10) and not vBody.Contains('LDest.MEMO:='), vBody);
     vBody := RegionBody(vGen.UpdateRegions(Region('5', ''), 'LINE$ITEM', False, vCount), '5');
     Check('C7 region 5 (AssignI): the content is copied, the alias test is by instance, the getter is read once',
-      vBody.Contains('    var LMEMO:= Value.MEMO;'#13#10'    if (Self.fMEMO <> nil) and (Self.fMEMO <> LMEMO) then'#13#10 +
-        '      if LMEMO <> nil then'#13#10'        Self.fMEMO.Assign(LMEMO)'#13#10'      else'#13#10'        Self.fMEMO.Clear;'#13#10) and
+      vBody.Contains('    var LMEMO: TStringList:= Value.MEMO;'#13#10'    if Assigned(Self.fMEMO) and (Self.fMEMO <> LMEMO) then'#13#10 +
+        '      if Assigned(LMEMO) then'#13#10'        Self.fMEMO.Assign(LMEMO)'#13#10'      else'#13#10'        Self.fMEMO.Clear;'#13#10) and
       not vBody.Contains('fMEMO' + Sp(20) + ':=') and not vBody.Contains('Self <>'), vBody);
     Check('C6 the owned test is the one regions 14 / 15 use',
       RegionBody(vGen.UpdateRegions(Region('14', ''), 'LINE$ITEM', False, vCount), '14').Contains('fMEMO:= TStringList.Create;') and
@@ -370,7 +381,7 @@ begin
     vText := 'unit uORDERS;'#10'  x := 1;  '#9#10 + '  {$REGION ''DB-RAD 4''}'#10'      fID:= ID;'#10 +
       '  {$ENDREGION ''DB-RAD 4''}'#10'end.';
     vOut := vGen.UpdateRegions(vText, 'ORDERS', False, vCount);
-    vWant := '      var LSource:= TmcORDERS(Source);'#13#10 +
+    vWant := '      var LSource: TmcORDERS:= TmcORDERS(Source);'#13#10 +
       '      Self.fID' + Sp(23) + ':= LSource.ID' + Sp(23) + ';'#13#10 +
       '      Self.fNAME' + Sp(21) + ':= LSource.NAME' + Sp(21) + ';'#13#10 +
       '      Self.fSTATUS' + Sp(19) + ':= LSource.STATUS' + Sp(19) + ';'#13#10;
@@ -875,8 +886,8 @@ begin
     Check('P20a a unit with a byte above 127 is REFUSED and not planned (no silent ? rewrite)', (Length(vPlan) = 1) and (vSkipped.Count = 1) and
       vSkipped[0].Contains('uORDERS.PAS: REFUSED') and vSkipped[0].Contains('above 127'), KindsOf(vPlan) + vSkipped.Text);
     TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText);    { 1.55 UPDORM Q2: a hand-edited region (its body no longer matches its hash) is kept and named; asked or listed, it is overwritten }
-    Check('P21 control: the gen-orm unit carries hashed markers', vText.Contains('{$REGION ''DB-RAD 4 hash=') and vText.Contains('var LSource:= TmcORDERS(pSource);'), Copy(vText, 1, 400));  // dl:ok magic-literal@ce97 -- REVIEWED 2026-11-29 NITS: test data (the first 400 chars of a generated text shown as failure detail)
-    TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText.Replace('var LSource:= TmcORDERS(pSource);', 'var LSource:= TmcORDERS(pSource); // mine'));
+    Check('P21 control: the gen-orm unit carries hashed markers', vText.Contains('{$REGION ''DB-RAD 4 hash=') and vText.Contains('var LSource: TmcORDERS:= TmcORDERS(pSource);'), Copy(vText, 1, 400));  // dl:ok magic-literal@ce97 -- REVIEWED 2026-11-29 NITS: test data (the first 400 chars of a generated text shown as failure detail)
+    TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText.Replace('var LSource: TmcORDERS:= TmcORDERS(pSource);', 'var LSource: TmcORDERS:= TmcORDERS(pSource); // mine'));
     vSkipped.Clear;
     vPlan := PlanUpdateOrm(pRepo, vCode, '', '', ['ORDERS'], vSkipped);
     Check('P21a a hand-edited region is kept, named REFUSED region 4, the unit still planned', (Length(vPlan) = 2) and (vSkipped.Count = 1) and
@@ -1716,6 +1727,11 @@ var
 begin
   Result := '';
   vSynth := False;
+  { 2.9: Assigned(X) and the written type of a local, back to the lines before }
+  pBody := TRegEx.Replace(pBody, '\bvar (L\w+): \w+:= (?!nil)', 'var $1:= ');
+  pBody := TRegEx.Replace(pBody, '\bif not Assigned\((\w+)\) then', 'if $1 = nil then');
+  pBody := TRegEx.Replace(pBody, '\bif Assigned\(([\w.]+)\) and', 'if ($1 <> nil) and');
+  pBody := TRegEx.Replace(pBody, '\bif Assigned\(([\w.]+)\) then', 'if $1 <> nil then');
   pBody := LegacyTemplateForm(pId, pBody);
   if pId = '4' then
     pBody := TRegEx.Replace(pBody, '(?m)^      if \(Self\.f(\w+) <> nil\) and \(LSource <> Self\) then\r?\n(?:(?:        [^\r\n]*|      begin|      end;)\r?\n)+', '      f$1:= $1;'#13#10)
@@ -2134,7 +2150,7 @@ begin
     Check('N1 fresh u unit: AssignTo(pDest) / Assign(pSource), region 6 casts pDest',
       UnitText.Contains('procedure AssignTo(pDest: TPersistent); override;') and
       UnitText.Contains('procedure TmcORDERS.Assign(pSource: TPersistent);') and
-      UnitText.Contains('var LDest:= TmcORDERS(pDest);') and not NamesWord(UnitText, 'Dest') and not NamesWord(UnitText, 'Source'), UnitText);
+      UnitText.Contains('var LDest: TmcORDERS:= TmcORDERS(pDest);') and not NamesWord(UnitText, 'Dest') and not NamesWord(UnitText, 'Source'), UnitText);
     Check('N2 fresh i unit: Assign(const pValue)', IntfLines.Text.Contains('procedure Assign(const pValue: ImcORDERS);') and
       not NamesWord(IntfLines.Text, 'IValue'), IntfLines.Text);
     PasLines.Clear;

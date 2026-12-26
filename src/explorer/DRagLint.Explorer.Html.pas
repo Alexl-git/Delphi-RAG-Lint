@@ -159,6 +159,8 @@ begin
   end;
   if pModel.ChangesSince <> '' then
     AddNumber(Result, 'changes', pMeasures.Changes);
+  if pModel.HasOwners then
+    AddNumber(Result, 'authors', pMeasures.Authors);
 end;
 
 function CodeJson(const pCode: TExplorerCode): TJSONObject;
@@ -330,7 +332,10 @@ begin
   AddNumber(Result, 'users', pUnit.Users);
   AddSummary(Result, pUnit.Summary);
   var M:= pUnit.Measures;
-  Result.AddPair('m', Numbers([M.Lines, M.Routines, M.Complex, M.Findings, M.CoveredLines, M.CoverLines, M.Changes]));
+  var Values:= [M.Lines, M.Routines, M.Complex, M.Findings, M.CoveredLines, M.CoverLines, M.Changes];
+  if pModel.HasOwners then
+    Values:= Values + [M.Authors];
+  Result.AddPair('m', Numbers(Values));
   var Classes:= TJSONArray.Create;
   Result.AddPair('classes', Classes);
   for var C in pUnit.Classes do
@@ -358,6 +363,8 @@ begin
       AddNumber(Has, 'coverage', 1);
     if pModel.ChangesSince <> '' then
       Has.AddPair('changes', pModel.ChangesSince);
+    if pModel.HasOwners then
+      AddNumber(Has, 'owners', 1);
     var Areas:= TJSONArray.Create;
     Doc.AddPair('areas', Areas);
     for var A in pModel.Areas do

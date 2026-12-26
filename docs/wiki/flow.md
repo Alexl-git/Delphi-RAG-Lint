@@ -64,6 +64,46 @@ places where the trail was lost are then listed.
 `not_followed`, `left_out`, and `library_calls` and `messages_without_handler`. With `--to`: `found`, `path`, and `unknown` when there is no way.
 The MCP tool `flow` returns the same.
 
+## Where threads can wait for each other (--deadlocks)
+```
+drag-lint flow --deadlocks [--json] --db PATH
+```
+Looks at the whole project, so it takes no `--from`. It reports, it never changes anything; the exit code is 0 when it answered.
+
+| Kind | Side 1 | Side 2 |
+|---|---|---|
+| `main-thread-lock` | the main thread waits for a lock | a worker holds it and calls `Synchronize`, or `SendMessage` to a form |
+| `main-thread-wait` | the main thread waits with `WaitForSingleObject(T.Handle, INFINITE)` | that thread calls `Synchronize` or `SendMessage` |
+| `worker-wait` | the main thread waits for a lock | a worker holds it and waits for a second thread, which needs the main thread |
+| `lock-order` | holds lock A, waits for lock B | holds lock B, waits for lock A |
+| `callback-under-lock` | an event or callback runs while a lock is held | its handlers, as far as they are known |
+
+The first three are the findings of the rules `main-thread-deadlock` and `waitfor-synchronize-deadlock`: same code, same number.
+
+* `PROVED`: both sides are shown, each with the calls from the start of its thread, and both name the same lock. They can
+  meet; whether they do is a matter of time.
+* `POSSIBLE`: the line `missing` says what is not proved: that two threads run the two places, that both mean the locks of
+  one object, or what the callback does.
+* `CHECKED`: a callback under a lock whose handlers are known, take no lock in the opposite order and call no `Synchronize`.
+  Only calls the index is sure of count.
+
+```
+PROVED 1  main-thread-lock: the main thread waits for GPlain, its holder needs the main thread
+  main    TfrmMain.btnPlainClick (btnPlain.OnClick)
+            waits for GPlain  (uMain.pas:62)
+  worker  TPlainWork.Execute > TPlainWork.Tell
+            holds GPlain  (uWork.pas:81)
+            waits for the main thread (Synchronize)  (uWork.pas:76)
+  same     the same variable, reached the same way
+```
+Not reported: `Queue` and `PostMessage`, a lock given back before, `TryEnter`, a wait with a time limit, a loop with
+`CheckSynchronize`, `TThread.WaitFor` on the main thread (it serves `Synchronize`), two orders under one common third lock,
+and a lock that is taken only under a condition. A local lock, a `threadvar`, a parameter and an array element name no lock here.
+
+JSON, schema `deadlocks/1`: the counts `proved`, `possible`, `checked`, then `worker_starts`, `main_starts` and `deadlocks` with
+`certainty`, `kind`, `about`, `reason`, `sides` (`thread`, `path`, `holds`, `held_at`, `waits_for` or `runs`, `at`) and `notes`. The
+MCP tool `flow` does not have this report.
+
 ## What it does not follow
 Messages sent by Windows or by a library, what a user does while a modal form is open, `OnPaint`, the action linked to a
 button that is clicked in code, and a form created through a class variable. Of `OnResize`: controls that change size only

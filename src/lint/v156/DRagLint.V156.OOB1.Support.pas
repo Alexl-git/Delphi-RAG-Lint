@@ -81,6 +81,11 @@ type
     class function RepeatedLiterals(const AStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>; static;
   end;
 
+/// <summary>Whether the heading of a unit says that a tool wrote it and forbids editing.</summary>
+/// <param name="ALines">The source, by line.</param>
+/// <returns>True when a comment before the first section names a generator and says do not edit / do not modify.</returns>
+function IsGeneratedUnitHeader(const ALines: TArray<string>): Boolean;
+
 implementation
 
 uses

@@ -112,8 +112,14 @@ INSERT INTO "MEASURE" ("CODE", "LABEL") VALUES ('N/A', '-');
 - `repo seed-fb` and `repo refresh-schema` with `--ddl` read such an INSERT back: a one-row `INSERT INTO t (...) VALUES (...)`
   whose key columns are all 0 or 'N/A' is listed as `none record <TABLE>: ...` and kept with `--apply` (not with
   `--select`). Every other INSERT stays an unknown statement. With `--connection` no rows are read.
-- A table without a none record gets no INSERT. regen-plan / regen-build do not write none records: their rows come from
-  the source or the seed folder.
+- A table without a none record gets no INSERT.
+- 2.9: `regen-plan` writes the saved none records too, as `35-none-records.sql`; `regen-build` runs it after the load and
+  before the keys. Each statement adds its row only when the load brought no row with that key, so a none record of the
+  source or of a seed file stays as it is, whatever its other columns hold. `report.txt` names the record at the table.
+  Without none records the file is not written and the plan is the one of 2.8. A table of a record that is not in the new
+  database is listed as left out; a record without a value for a required column stops the plan (exit 2).
+- `regen-verify` wants the record in the new database. When the source has no such row, the row is left out of the row
+  count and of the digest, so it is no difference; every other row is compared.
 - A none record is a child row too: a foreign key column that defaults to 0 or 'N/A' needs the none record of that parent,
   or a row your loader adds, else phase 3 stops naming the key. Since 2.8 `repo ddl` says so beforehand: one `WARNING:`
   line per such key on stderr, with child, parent and key; `--json` counts them in `none_record_gaps`. The exit code stays 0.
@@ -179,7 +185,7 @@ drag-lint repo regen-plan (--repo F | --project P) [--source "Database=..."] [--
   a BLOCKED change; it needs its own id in `--select`. An unselected change keeps the source shape.
 * `--seed-dir`: tables loaded from `TABLE.csv` files instead of the source.
 * Plan directory: `00-database.sql` (options as comments), `10-domains`, `20-tables` (stored columns only),
-  `25-generators`, `30-load.json`, `40-keys`, `45-computed`, `50-checks`, `55-fks`, `57-indices`, `60-generators`
+  `25-generators`, `30-load.json`, `35-none-records` (2.9, only with none records in the repository), `40-keys`, `45-computed`, `50-checks`, `55-fks`, `57-indices`, `60-generators`
   (formula only), `70-procedural`, `80-grants`, `90-comments`, `report.txt`, `schema.facts` (the target's canonical
   facts, what verify compares), `plan.json` (inputs, changes, steps and the PLAN HASH over every other file).
   7-bit ASCII, CRLF, deterministic: the same inputs give the same bytes.
@@ -200,7 +206,8 @@ the load map and the BLOCKED count; nothing is written.
 
 With `--apply`: dropped-column CSVs (`<plan>\dropped\TABLE.COLUMN.csv`) first, then create the file (page size and default
 character set of the source), 10-domains / 20-tables / 25-generators (one transaction per file), the load (ONE read-only
-SNAPSHOT of the source for every table, one commit per table; seed tables from their CSV), 40-keys / 45-computed /
+SNAPSHOT of the source for every table, one commit per table; seed tables from their CSV), 35-none-records when the plan
+has it (2.9), 40-keys / 45-computed /
 50-checks / 55-fks / 57-indices (statement by statement), sequences and identity columns to the source values (a generator the source cannot feed -- a load fed by a data module -- is raised to the largest value of its DL_FIELDS_INFO.SEQUENCE_NAME column, never lowered; 2.4),
 70-procedural / 80-grants / 90-comments (compiled under the character set the source's PSQL depends on), index
 statistics, then regen-verify. When the build is verified and has a source, it prints the next steps -- all of them

@@ -1,0 +1,5 @@
+# Sometimes: one path does not free the list; without an index the class is not known -> maybe
+maybe-object-leak 12
+!object-leak 12
+# Always: freed in finally
+!maybe-object-leak 19

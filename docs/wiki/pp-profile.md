@@ -18,6 +18,9 @@ PropertyGroups, read in MSBuild order: `Base`, `Base_<Platform>`, `Cfg_N` and
 (extractor 1.18.0-alpha); before that a define set ONLY per platform -- the
 usual home of `EUREKALOG` -- was silently inactive, so its `{$IFDEF}` branches
 were blanked and units used only inside them fell out of the project closure.
+Since 2.9 a PropertyGroup that names no config group counts too: one without a `Condition`, or with
+comparisons such as `'$(Config)'=='Release'` or `'$(Config)|$(Platform)'=='Release|Win64'` that hold. It is
+applied at its place in the file, and a value without `$(DCC_Define)` replaces what stands before it.
 The same profile drives every `index` preprocess and every project closure, so
 what this prints is what the indexer parses.
 

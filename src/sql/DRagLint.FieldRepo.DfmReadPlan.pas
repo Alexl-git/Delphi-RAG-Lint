@@ -45,6 +45,7 @@ uses
   DRagLint.FieldRepo.RelationGraph,
   DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.GridColumnEvents,
+  DRagLint.FieldRepo.DatasetEvents,
   DRagLint.FieldRepo.CacheOrigin,
   DRagLint.FieldRepo.DfmRead;
 
@@ -164,13 +165,16 @@ type
     /// <summary>Columns to write.</summary>
     Columns: TArray<TDfmrPair>;
     /// <summary>DL_RELATIONS or DL_FIELD_INPUTS for a cross-table change (schema 4), DL_DATASET_HOMES for a dataset home
-    /// (schema 9), DL_GRID_VIEW_EVENTS for a view event (schema 11, 1.69.1); '' = a field or grid change.</summary>
+    /// (schema 9), DL_GRID_VIEW_EVENTS for a view event (schema 11, 1.69.1),
+    /// DL_DATASET_EVENTS for a dataset event (schema 14, 2.9); '' = a field or grid change.</summary>
     RowTable: string;
     /// <summary>DL_GRID_VIEW_EVENTS only: the change.</summary>
     ViewEvent: TFrViewEventChange;
     /// <summary>1.71: DL_LAYOUT_EVENTS only (a column event, DRagLint.FieldRepo.GridColumnEvents): the change. `repo read-grid`
     /// takes these changes of its form's read.</summary>
     LayoutEvent: TFrLayoutEventChange;
+    /// <summary>DL_DATASET_EVENTS only (schema 14, 2.9): the change.</summary>
+    DatasetEvent: TFrDatasetEventChange;
     /// <summary>1.71: DL_DATASET_ORIGINS only: the rows of the home TableName after the change (all of them).</summary>
     CacheOrigins: TArray<TFrCacheOrigin>;
     /// <summary>DL_RELATIONS only: the DL_RELATION_COLUMNS rows, Name = CHILD_COLUMN, Value = PARENT_COLUMN, in
@@ -196,6 +200,9 @@ type
     Warnings: TArray<string>;
     /// <summary>Calc fields of joins over several tables.</summary>
     CrossTable: TDfmrCrossTotals;
+    /// <summary>2.9: every dataset event of the read that has code, stored already or not; one with Blocked cannot be stored.
+    /// Empty below repository schema 14.</summary>
+    DatasetEvents: TArray<TFrDatasetEvent>;
   end;
 
   /// <summary>Where the fields of a dataset come from (SourceOf).</summary>
@@ -702,6 +709,7 @@ uses
   DRagLint.FieldRepo.GridViewEventRead,
   DRagLint.FieldRepo.CaptionRule,
   DRagLint.FieldRepo.CacheOriginTrace,
+  DRagLint.FieldRepo.AddColumn,
   DRagLint.FieldRepo.DatasetHome;
 
 const
@@ -731,6 +739,8 @@ const
   CODE_TRUE = '1';
   CODE_FALSE = '0';
   COL_BODY = 'CALC_BODY';
+  EVENT_CALC = 'OnCalcFields';
+  OWNER_NAME_LEN = 128; // DL_DATASET_EVENTS.OWNER_NAME
   COL_SOURCE_KEY = 'SOURCEKEY';
   COL_DEST_TABLE = 'DESTTABLE';
   COL_DEST_KEY = 'DESTKEY';
@@ -783,6 +793,8 @@ type
     FieldName: string;
     Columns: TArray<TFactColumn>;
     OnAdded: TFactAdded; // nil = no fact observer
+    NewColumns: TArray<TFrNewColumn>; // the column each data field would get when the schema has none (2.9 FEV29-D)
+    procedure AddNewColumn(const pColumn: TFrNewColumn);
     procedure Add(const pColumn, pValue, pBlocked, pSource: string);
     function Kinds: TArray<TFactValue>;
   end;
@@ -860,6 +872,8 @@ type
     FGridSeen: TDictionary<string, Boolean>; // key of every row of FGridRows
     FGridForms: TArray<TFrGridReadForm>; // the forms with view events, in file order (ReadViewEvents)
     FLayoutRows: TArray<TFrLayoutEvent>; // 1.71: the column events of DL_LAYOUT_EVENTS, one per key (ReadLayoutEvents)
+    FDatasetEvents: TArray<TFrDatasetEvent>; // 2.9: the events of the datasets themselves (ReadDatasetEvents)
+    FDatasetEventsLeftOut: Integer; // datasets with events an older repository cannot hold
     FEditors: Boolean;        // the repository has the editor columns of DL_GRID_COLUMNS (schema 5)
     FEditorsLeftOut: Integer; // read columns with an editor that an older repository cannot hold
     FSlice2: Boolean;         // the repository has LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS (schema 7)
@@ -955,6 +969,9 @@ type
     function AddChange(pOp: TFrChangeOp; const pFacts: TFieldFacts; const pProp, pOld, pNew: string): Integer;
     procedure WarnNoRow(pFacts: TFieldFacts);
     procedure PlanNew(pFacts: TFieldFacts);
+    function LacksColumn(pFacts: TFieldFacts): Boolean;
+    function PlanAddColumn(pFacts: TFieldFacts; const pCells: TArray<TDfmrPair>): Boolean;
+    procedure ReadNewColumn(const pField: TDfmrField; const pSource: TDatasetSource; pFacts: TFieldFacts; const pWhere: string);
     procedure PlanExisting(pFacts: TFieldFacts; const pRow: TRepoRow);
     procedure ListRoots(const pFolder: string);
     function PlanKind(pFacts: TFieldFacts; const pRow: TRepoRow; pQuery: TFDQuery): TFrFieldKind;
@@ -968,6 +985,11 @@ type
     procedure AddLayoutRow(const pRow: TFrLayoutEvent; const pWhere: string);
     procedure ReadLayoutEvents(const pForm: TDfmrForm; const pGrid: TFrGridReadForm);
     procedure PlanLayoutEventChanges;
+    procedure ReadDatasetEvents(const pForm: TDfmrForm; const pOwn, pFull: TDfmrDataset; const pSource: TDatasetSource;
+      const pReason: string; pWithCalc: Boolean);
+    procedure ReadDatasetEvent(const pForm: TDfmrForm; const pEvent: TDfmrPair; const pContext: TDfmrCodeContext;
+      const pRow: TFrDatasetEvent);
+    procedure PlanDatasetEventChanges;
   public
     constructor Create(pRepo: TFDConnection);
     destructor Destroy; override;
@@ -1123,6 +1145,20 @@ begin
   AddFact(Columns, pColumn, pValue, VBlocked, pSource);
   if Assigned(OnAdded) then
     OnAdded(Self, pColumn, pValue, VBlocked);
+end;
+
+{ One entry per type; one without a type only as long as there is no other. }
+procedure TFieldFacts.AddNewColumn(const pColumn: TFrNewColumn);
+var
+  VColumn: TFrNewColumn;
+begin
+  for VColumn in NewColumns do
+    if VColumn.TypeText = pColumn.TypeText then
+      Exit;
+  if pColumn.Problem = '' then
+    NewColumns := NewColumns + [pColumn]
+  else
+    NewColumns := [pColumn] + NewColumns;
 end;
 
 function TFieldFacts.Kinds: TArray<TFactValue>;
@@ -2323,10 +2359,31 @@ begin
     ReadNonDataCells(pField, VFacts, VSource)
   else if FSlice2 and (pField.Props <> '') then
     VFacts.Add(REPO_COL_FIELD_PROPS, pField.Props, '', VSource); // 1.67 TT-1 part B: Required, EditMask, ReadOnly, ...
+  if pField.Kind = frkData then
+    ReadNewColumn(pField, pOwnerSource, VFacts, VSource);
   if pField.Kind = frkLookup then
     ReadLookup(pForm, pDataset, pOwnerSource, pField, VFacts, VSource);
   if (pField.Kind = frkAggregate) and (pField.Expression <> '') then
     VFacts.Add(COL_BODY, pField.Expression, '', VSource);
+end;
+
+{ The column the field would get when the schema has none (2.9 FEV29-D). A dataset that takes its rows from another one, or
+  whose SQL is not read, proves no column of the table. }
+procedure TDfmRead.ReadNewColumn(const pField: TDfmrField; const pSource: TDatasetSource; pFacts: TFieldFacts;
+  const pWhere: string);
+var
+  VColumn: TFrNewColumn;
+begin
+  VColumn := ColumnOfDatasetField(pField);
+  FitToRepository(FRepo, VColumn);
+  VColumn.Source := pField.FieldClass + ' (' + pWhere + ')';
+  if pSource.Linked or (pSource.Via <> '') then
+    VColumn.Problem := 'the dataset of ' + pWhere + ' takes its rows from another dataset'
+  else if pSource.HasSql and (pSource.Sql.Reason <> '') then
+    VColumn.Problem := 'the SQL of the dataset of ' + pWhere + ' is not read: ' + pSource.Sql.Reason
+  else if NewColumnNameProblem(pFacts.FieldName) <> '' then
+    VColumn.Problem := NewColumnNameProblem(pFacts.FieldName);
+  pFacts.AddNewColumn(VColumn);
 end;
 
 { The schema-7 cells of a non-data field (CONTRACTS-161 2.1): LOOKUP_DATASET and LOOKUP_CACHE of a lookup as the DFM
@@ -2491,6 +2548,15 @@ begin
   end;
 end;
 
+function HasCalcField(const pDataset: TDfmrDataset): Boolean;
+var
+  VField: TDfmrField;
+begin
+  Result := False;
+  for VField in pDataset.Fields do
+    Result := Result or (VField.Kind in [frkCalc, frkInternalCalc]);
+end;
+
 { pOwn is the dataset as the DFM of pForm states it. An `inherited` one is read as the form has it at run time: completed
   from the ancestor DFM (1.56 GCR-2); when no ancestor is found it is read as stated, and is unresolved. }
 procedure TDfmRead.ReadDataset(const pForm: TDfmrForm; const pOwn: TDfmrDataset);
@@ -2510,12 +2576,15 @@ var
   VOrigins: TOrigins;
   VBodies: TDictionary<string, TDfmrBody>;
   VBody: TDfmrBody;
+  VOwnReason: string;
+  VIsCalcBlocked: Boolean;
 begin
   VFull := pOwn;
   VInherited := SameText(pOwn.ObjKind, KIND_INHERITED) and FAncestry.FindDataset(pForm, pOwn.Name, VFull)
     and (FAncestry.AncestorFile(pForm.FileName) <> '');
   VCalcForm := if VInherited then CodeForm(pForm, VFull.Name, '') else pForm;
   VSource := LinkedSource(pForm, VFull, [LowerCase(pForm.FileName + '|' + VFull.Name)], [VFull.Name]);
+  VOwnReason := VSource.Reason;
   if VSource.Homeless and (SameText(VFull.ObjKind, OBJECT_KIND) or VInherited) then
   begin
     if FHomes then
@@ -2551,6 +2620,7 @@ begin
       + ': its own properties are in the ancestor''s DFM)');
   VOrigins := nil;
   VBodies := nil;
+  VIsCalcBlocked := False;
   if VSource.IsJoin then
   begin
     VOrigins := TOrigins.Create;
@@ -2610,6 +2680,7 @@ begin
         if (VBodies = nil) or (not VBodies.TryGetValue(LowerCase(VField.CompName), VBody)) then
           VBody := CalcBodyOf(VCalcForm, VFull, CodeContext(VCalcForm, VFull, VSource), VField);
         ReadCalc(VCalcForm, VFull, VBody, VField, FactsOf(VTable, VColumn), VReport);
+        VIsCalcBlocked := VIsCalcBlocked or (VBody.Blocked <> '');
       end;
       VFieldForm := if VInherited then CodeForm(pForm, VFull.Name, VField.CompName) else pForm;
       ReadEvents(VFieldForm, if VInherited then CodeContext(VFieldForm, VFull, VSource) else VContext, VField.Events,
@@ -2622,7 +2693,122 @@ begin
   if Length(VFull.InheritedFields) > 0 then
     FWarnings.Add(Format('%s %s: %d inherited fields not read (FieldName is in the ancestor''s DFM): %s', [VReport.DfmName,
       VFull.Name, Length(VFull.InheritedFields), string.Join(', ', VFull.InheritedFields)]));
+  ReadDatasetEvents(pForm, pOwn, VFull, VSource, VOwnReason, VIsCalcBlocked or not HasCalcField(VFull));
   FPlan.Datasets := FPlan.Datasets + [VReport];
+end;
+
+{ 2.9: the events of the dataset itself. They belong to its table; a dataset without one table keeps them under its home
+  name, and the code then names the fields of the dataset, not the columns of a table. pWithCalc = OnCalcFields too: a
+  calculated field whose part could not be cut out of it would else be lost. }
+procedure TDfmRead.ReadDatasetEvents(const pForm: TDfmrForm; const pOwn, pFull: TDfmrDataset; const pSource: TDatasetSource;
+  const pReason: string; pWithCalc: Boolean);
+var
+  VEvent: TDfmrPair;
+  VEvents: TArray<TDfmrPair>;
+  VContext: TDfmrCodeContext;
+  VRow: TFrDatasetEvent;
+  VI: Integer;
+begin
+  VEvents := nil;
+  for VEvent in pOwn.Events do
+    if pWithCalc or (VEvent.Name <> EVENT_CALC) then
+      VEvents := VEvents + [VEvent];
+  if VEvents = nil then
+    Exit;
+  if RepoSchemaVersion(FRepo) < REPO_SCHEMA_VERSION_DATASET_EVENTS then
+  begin
+    Inc(FDatasetEventsLeftOut);
+    Exit;
+  end;
+  VContext := CodeContext(pForm, pFull, pSource);
+  VContext.KeepsNames := True;
+  VRow := Default(TFrDatasetEvent);
+  VRow.Owner := pSource.TableName;
+  VRow.Dataset := pFull.Name;
+  VRow.Source := ExtractFileName(pForm.FileName) + ' ' + pFull.Name;
+  if (VRow.Owner = '') or IsDatasetHome(VRow.Owner) then
+  begin
+    VRow.Owner := DatasetHomeName(pForm.FormName, pFull.Name);
+    VRow.Note := if pReason = '' then 'the dataset has no table' else pReason;
+    for VI := 0 to High(VContext.Fields) do
+      VContext.Fields[VI].MacroName := if IsValidIdent(VContext.Fields[VI].DataName.Trim) then VContext.Fields[VI].DataName.Trim.ToUpper else '';
+  end;
+  for VEvent in VEvents do
+    ReadDatasetEvent(pForm, VEvent, VContext, VRow);
+end;
+
+{ The fields a body touches, by the names its macros have. }
+function TouchedFields(const pContext: TDfmrCodeContext; const pBody: TDfmrBody): string;
+var
+  VComp: string;
+  VField: TDfmrCodeField;
+  VNames: TArray<string>;
+begin
+  VNames := nil;
+  for VComp in pBody.FieldsUsed do
+    for VField in pContext.Fields do
+      if SameText(VField.CompName, VComp) then
+        VNames := VNames + [if VField.MacroName = '' then VField.DataName.ToUpper else VField.MacroName];
+  Result := string.Join(', ', VNames + pBody.NamesUsed);
+end;
+
+{ pRow = the owner and the source of the event; adds the row to FDatasetEvents, or says why there is none. }
+procedure TDfmRead.ReadDatasetEvent(const pForm: TDfmrForm; const pEvent: TDfmrPair; const pContext: TDfmrCodeContext;
+  const pRow: TFrDatasetEvent);
+var
+  VUnit: TDfmrUnit;
+  VBody: TDfmrBody;
+  VRow, VOther: TFrDatasetEvent;
+  VWhere, VParams: string;
+begin
+  VWhere := pRow.Source + '.' + pEvent.Name;
+  VParams := DatasetEventParams(pEvent.Name);
+  VUnit := UnitOf(pForm.FileName);
+  if (VUnit = nil) or (VParams = '') then
+  begin
+    FWarnings.Add(VWhere + ': not stored: ' + (if VUnit = nil then 'the form has no unit' else
+      'its parameters depend on the dataset class'));
+    Exit;
+  end;
+  VBody := VUnit.EventBody(pContext, pEvent.Value, EventParamNames(VParams));
+  if VBody.Text = '' then
+  begin
+    if pEvent.Name <> EVENT_CALC then // the calculated fields say it already
+      FWarnings.Add(VWhere + ': not stored: ' + (if VBody.Blocked = '' then 'the handler is empty' else VBody.Blocked));
+    Exit;
+  end;
+  WarnForm(VWhere, VBody);
+  VRow := pRow;
+  VRow.Event := pEvent.Name;
+  VRow.Code := VBody.Text;
+  VRow.Fields := TouchedFields(pContext, VBody);
+  VRow.Blocked := VBody.Blocked;
+  if Length(VRow.Owner) > OWNER_NAME_LEN then
+    VRow.Blocked := Format('longer than OWNER_NAME(%d)', [OWNER_NAME_LEN]);
+  for VOther in FDatasetEvents do
+    if SameText(VOther.Owner, VRow.Owner) and SameText(VOther.Event, VRow.Event) and (VOther.Code <> VRow.Code) then
+      FWarnings.Add(Format('%s: other code for %s.%s than %s', [VWhere, VRow.Owner, VRow.Event, VOther.Source]));
+  FDatasetEvents := FDatasetEvents + [VRow];
+end;
+
+{ 2.9: the DL_DATASET_EVENTS changes of the read; like every read it never deletes a row. }
+procedure TDfmRead.PlanDatasetEventChanges;
+var
+  VEvent: TFrDatasetEventChange;
+  VChange: Integer;
+begin
+  if FDatasetEventsLeftOut > 0 then
+    FWarnings.Add(Format('the repository is schema %d: the events of %d datasets (BeforePost, ...) are not read (run repo ' +
+      'migrate --apply)', [RepoSchemaVersion(FRepo), FDatasetEventsLeftOut]));
+  if FDatasetEvents = nil then
+    Exit;
+  for VEvent in PlanDatasetEvents(FRepo, FDatasetEvents) do
+  begin
+    VChange := AddRowChange(VEvent.Op, REPO_TABLE_DATASET_EVENTS, VEvent.Key, if VEvent.Op = fcoUpdate then REPO_COL_EVENT_CODE
+      else '', VEvent.OldValue, VEvent.NewValue, nil, (VEvent.Row.Blocked = '') and not VEvent.IsAlternative);
+    FItems.List[VChange].DatasetEvent := VEvent;
+    FChanges.List[VChange].Blocked := VEvent.Row.Blocked;
+  end;
 end;
 
 { ---- grid views ---- }
@@ -2862,6 +3048,54 @@ begin
   end;
 end;
 
+{ A data field of a table whose columns the repository knows, and this is none of them. }
+function TDfmRead.LacksColumn(pFacts: TFieldFacts): Boolean;
+var
+  VKinds: TArray<TFactValue>;
+begin
+  VKinds := pFacts.Kinds;
+  Result := (Length(VKinds) = 1) and (VKinds[0].Value = IntToStr(FrKindToCode(frkData)))
+    and FSchemaTables.ContainsKey(UpperCase(pFacts.TableName));
+end;
+
+{ One unchecked add-column per type the forms state (2.9 FEV29-D), with the agreed cells of the field; False = no type. }
+function TDfmRead.PlanAddColumn(pFacts: TFieldFacts; const pCells: TArray<TDfmrPair>): Boolean;
+var
+  VColumn: TFrNewColumn;
+  VTypeCells: TArray<TDfmrPair>;
+  VCell, VTypeCell: TDfmrPair;
+  VText: string;
+  VOwned: Boolean;
+  VI: Integer;
+begin
+  Result := False;
+  for VColumn in pFacts.NewColumns do
+  begin
+    if VColumn.Problem <> '' then
+      Continue;
+    VTypeCells := NewColumnCells(FRepo, VColumn.DataType);
+    VText := VColumn.TypeText + '; from ' + VColumn.Source;
+    VI := AddChange(fcoAddColumn, pFacts, '', '', '');
+    for VCell in pCells do
+    begin
+      VOwned := False; // the class of the form field says AsFloat where the column needs AsBCD: the type decides
+      for VTypeCell in VTypeCells do
+        VOwned := VOwned or (VTypeCell.Name = VCell.Name);
+      if VOwned then
+        Continue;
+      FItems.List[VI].Columns := FItems.List[VI].Columns + [VCell];
+      VText := VText + '; ' + VCell.Name + '=' + VCell.Value;
+    end;
+    FItems.List[VI].Columns := FItems.List[VI].Columns + VTypeCells;
+    FChanges.List[VI].NewValue := VText;
+    FChanges.List[VI].Checked := False;
+    if Result then
+      FWarnings.Add(Format('%s.%s: the forms disagree about the type of the new column: select one', [pFacts.TableName,
+        pFacts.FieldName]));
+    Result := True;
+  end;
+end;
+
 { Why a field row the repository does not have cannot be inserted. }
 function TDfmRead.NewRowBlock(pFacts: TFieldFacts): string;
 var
@@ -2878,9 +3112,9 @@ begin
     for VKind in VKinds do
       Result := Result + ' ' + VKind.Source + ' = ' + FrKindName(FrKindFromCode(StrToInt(VKind.Value)));
   end
-  else if (Length(VKinds) = 1) and (VKinds[0].Value = IntToStr(FrKindToCode(frkData)))
-    and FSchemaTables.ContainsKey(UpperCase(pFacts.TableName)) then
-    Result := 'not a column of ' + pFacts.TableName + ' in the repository schema facts'
+  else if LacksColumn(pFacts) then
+    Result := 'not a column of ' + pFacts.TableName + ' in the repository schema facts' +
+      (if pFacts.NewColumns = nil then '' else '; ' + pFacts.NewColumns[0].Problem)
   else if FindRepoTable(FIELDS_TABLE, VTable) and VTable.FindColumn(COL_FIELD, VColumn)
     and ((Length(pFacts.FieldName) > VColumn.MaxLen) or (Length(pFacts.TableName) > VColumn.MaxLen)) then
     Result := 'name too long';
@@ -2919,6 +3153,8 @@ begin
     if (Length(VValues) = 1) and (VValues[0].Blocked = '') then
       VCols := VCols + [MakePair(VColumn.Name, VValues[0].Value)];
   end;
+  if LacksColumn(pFacts) and PlanAddColumn(pFacts, VCols) then
+    Exit;
   for VPair in VCols do
     VSummary := VSummary + (if VSummary = '' then '' else '; ') + VPair.Name + '=' + VPair.Value;
   VI := AddChange(fcoInsert, pFacts, '', '', VSummary);
@@ -3818,12 +4054,14 @@ begin
   UncheckOrphanInputs;
   PlanViewEvents(pDataset = '');
   PlanLayoutEventChanges;
+  PlanDatasetEventChanges;
   FWarnings.AddStrings(FAncestry.Notes);
   FWarnings.AddStrings(FModules.Notes);
   FPlan.ChangeSet.Changes := FChanges.ToArray;
   FPlan.Items := FItems.ToArray;
   FPlan.Warnings := FWarnings.ToStringArray;
   FPlan.CrossTable := FCross;
+  FPlan.DatasetEvents := FDatasetEvents;
   Result := FPlan;
 end;
 
@@ -3900,13 +4138,14 @@ begin
   end;
 end;
 
-procedure ApplyField(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem);
+{ pPosition: FIELD_POSITION of an add-column; below 0 = the repository has none. }
+procedure ApplyField(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem; pPosition: Integer);
 begin
   pQuery.Open(SQL_FIELD_ROW, [pItem.TableName, pItem.FieldName]);
-  if (pChange.Op = fcoInsert) <> pQuery.Eof then
+  if (pChange.Op in [fcoInsert, fcoAddColumn]) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist (select its insert too)' else 'already exists']);
-  if pChange.Op = fcoInsert then
+  if pChange.Op <> fcoUpdate then
   begin
     pQuery.Append;
     pQuery.FieldByName(COL_TABLE).AsString := pItem.TableName;
@@ -3916,6 +4155,8 @@ begin
   else
     pQuery.Edit;
   WriteColumns(pQuery, pItem);
+  if pChange.Op = fcoAddColumn then
+    CompleteNewRow(pQuery, pPosition);
   pQuery.Post;
 end;
 
@@ -4088,8 +4329,11 @@ begin
           ApplyViewEventChange(pRepo, pPlan.Items[VChange.Id - 1].ViewEvent)
         else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_LAYOUT_EVENTS then
           ApplyLayoutEventChange(pRepo, pPlan.Items[VChange.Id - 1].LayoutEvent)
+        else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_DATASET_EVENTS then
+          ApplyDatasetEventChange(pRepo, pPlan.Items[VChange.Id - 1].DatasetEvent)
         else if pPlan.Items[VChange.Id - 1].FormName = '' then
-          ApplyField(VQuery, VChange, pPlan.Items[VChange.Id - 1])
+          ApplyField(VQuery, VChange, pPlan.Items[VChange.Id - 1],
+            if VChange.Op = fcoAddColumn then NextFieldPosition(pRepo, pPlan.Items[VChange.Id - 1].TableName) else -1)
         else
           ApplyGrid(VQuery, VChange, pPlan.Items[VChange.Id - 1]);
         VQuery.Close;

@@ -330,6 +330,14 @@ var
   E    : TTextEdit;
   Clash: Boolean;
   Body : string;
+
+  { Notes why the entry stays when AStays is True; the answer is AStays. }
+  function Stays(const AFinding: TLintFinding; AStays: Boolean; const AWhy: string): Boolean;
+  begin
+    Result:= AStays;
+    if AStays then NoteFixRefused(AFinding, AWhy);
+  end;
+
 begin
   Result:= nil;
   AFixed:= 0;
@@ -343,17 +351,18 @@ begin
     for var F0: TLintFinding in AFindings do
     begin
       if not SameText(F0.RuleId, 'unused-unit-in-uses') or not SameText(F0.FilePath, APath) then Continue;
-      if F0.Certainty <> 'certain' then Continue;   { 2.4 UNUSEDUNIT24: possible (or no category) is never removed }
+      { 2.4 UNUSEDUNIT24: possible (or no category) is never removed }
+      if Stays(F0, F0.Certainty <> 'certain', 'the unit can be needed for what it does when the program starts; uses-fix tries it with the compiler') then Continue;
       var F: TLintFinding:= WithCharColumns(F0, Lines);   { index columns are UTF-8 bytes (CLIFIX C3) }
       M:= TRegEx.Match(F.Message, '^Unit ''([A-Za-z_][\w.]*)''');
       if not M.Success or (F.StartLine < 1) or (F.StartLine > Lines.Count) then Continue;
-      if not SameText(StringReplace(Copy(Lines[F.StartLine - 1], F.StartCol, F.EndCol - F.StartCol), ' ', '', [rfReplaceAll]), M.Groups[1].Value) then Continue;
+      if Stays(F0, not SameText(StringReplace(Copy(Lines[F.StartLine - 1], F.StartCol, F.EndCol - F.StartCol), ' ', '', [rfReplaceAll]), M.Groups[1].Value), 'the unit is not at that place any more; reindex the file') then Continue;
       One.Clear;
-      if not RemoveUsesEntry(F, Lines, One) then Continue;
+      if Stays(F0, not RemoveUsesEntry(F, Lines, One), 'its entry shares lines with a comment, a directive, a path or the uses keyword in a way the fix cannot take apart') then Continue;
       E:= One[0];
       Clash:= False;
       for var L:= E.Line to Max(E.Line, E.EndLine) do Clash:= Clash or Taken.ContainsKey(L);
-      if Clash then Continue;
+      if Stays(F0, Clash, 'another unit on the same line is removed in this run; reindex and run --fix again') then Continue;
       for var L:= E.Line to Max(E.Line, E.EndLine) do Taken.AddOrSetValue(L, True);
       E.Owner:= FixOwnerKey(F0);   { lane IATOM: the applier writes a finding's edits all-or-nothing }
       Result:= Result + [E];

@@ -77,7 +77,7 @@ end;
 function ChildBeatOpen: Boolean;
 begin
   BeatBegin('index');
-  var Ch: TControlChannel:= TControlChannel.Create([], 'test', 'test', 'index', True);  // dl:ok object-leak@f617 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts (on success the object lives until the child process ends, by design)
+  var Ch: TControlChannel:= TControlChannel.Create([], 'test', 'test', 'index', True);  // dl:ok maybe-object-leak@f617 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts (on success the object lives until the child process ends, by design)
   var Err: string;
   Result:= Ch.Start(Err);
   if not Result then

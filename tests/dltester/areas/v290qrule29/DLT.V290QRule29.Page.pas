@@ -1,0 +1,261 @@
+unit DLT.V290QRule29.Page;
+
+/// <summary>2.9 QRULE29-B: the Own rules tab of the DL Console, driven in its own window.</summary>
+/// <remarks>Every step reads the controls again after the click; the message sent proves nothing.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.GuiDriver,
+  DLT.V290QRule29.Allowed;
+
+type
+  /// <summary>Three classes called TBad.. and one that is not, indexed as a project.</summary>
+  [TestFixture]
+  [Category('v290qrule29')]
+  TDLV290RulePageTest = class
+  strict private
+    FUser: TDLOwnUserFolder;
+    FExe: string;
+    FWork: string;
+    function Scratch(const pFile: string): string;
+    function RuleFile(const pId: string): string;
+    function Engine(const pArgs: TArray<string>): Integer;
+    function Start(const pName: string): TDLGuiApp;
+  public
+    /// <summary>Builds the console and the project.</summary>
+    [Setup] procedure Setup;
+    /// <summary>Gives the user folder back.</summary>
+    [TearDown] procedure TearDown;
+    /// <summary>Try shows the 3 rows, a row opens its place, Save writes a file rule-check takes and the next run reports.</summary>
+    [Test] procedure Gui_TryAndSave;
+    /// <summary>A query that writes and one with a wrong column: the reason of the engine, no rows, and nothing is saved.</summary>
+    [Test] procedure Gui_BadQueryShowsTheReason;
+    /// <summary>A rule that is there already is not overwritten; one saved in this window is.</summary>
+    [Test] procedure Gui_SaveKeepsForeignFiles;
+    /// <summary>Rules that came with the project are named and run only after the button.</summary>
+    [Test] procedure Gui_AllowButton;
+    /// <summary>Saving beside rules that are not allowed does not allow them.</summary>
+    [Test] procedure Gui_SaveAllowsNoForeignRules;
+    /// <summary>From the command form of the console rule-allow asks before it runs.</summary>
+    [Test] procedure Allow_AsksInTheConsole;
+  end;
+
+implementation
+
+uses
+  System.IOUtils,
+  System.SysUtils,
+  Winapi.Windows,
+  DLT.Paths,
+  DLT.Process,
+  DLT.T4e.BuiltExes,
+  DLT.Temp,
+  DRagLint.Console.Writes;
+
+const
+  DB_FILE = '_D-RAG\Small.sqlite';
+  QUERY = 'SELECT f.path AS file, s.start_line AS line, s.name AS symbol'#13#10'FROM symbols s JOIN files f ON f.id = s.file_id'#13#10
+    + 'WHERE s.kind = ''class'' AND s.name LIKE ''TBad%'''#13#10'ORDER BY s.start_line';
+  THREE_ROWS = '3 row(s) in ';
+  FOREIGN_RULE = '{"id":"own-foreign","title":"came along","severity":"warning","sql":"SELECT path AS file, 1 AS line, path AS message FROM files"}';
+  WAIT_MS = 60000;
+  STEP_MS = 100;
+
+{ The answer of the engine arrives in the window a moment after its process has ended. }
+function Waited(const pCondition: TFunc<Boolean>): Boolean;
+begin
+  var Until_: UInt64 := GetTickCount64 + WAIT_MS;
+  while not pCondition() and (GetTickCount64 < Until_) do
+    Sleep(STEP_MS);
+  Result := pCondition();
+end;
+
+function TDLV290RulePageTest.Scratch(const pFile: string): string;
+begin
+  Result := TPath.Combine(FWork, pFile);
+end;
+
+function TDLV290RulePageTest.RuleFile(const pId: string): string;
+begin
+  Result := Scratch('_D-RAG\rules\' + pId + '.dlrule.json');
+end;
+
+function TDLV290RulePageTest.Engine(const pArgs: TArray<string>): Integer;
+begin
+  Result := TDLProcess.Run(TDLPaths.EngineExe, pArgs, FWork).ExitCode;
+end;
+
+procedure TDLV290RulePageTest.Setup;
+begin
+  FExe := DlConsoleExe;
+  FWork := TPath.Combine(TDLTemp.NewTestDir('V290QRule29', 'page'), 'a b');
+  TDirectory.CreateDirectory(FWork);
+  FUser := TDLOwnUserFolder.Create(Scratch('user'));
+  TFile.WriteAllText(Scratch('Small.dpr'), 'program Small;'#13#10'uses uSmall in ''uSmall.pas'';'#13#10'begin'#13#10'end.'#13#10);
+  TFile.WriteAllText(Scratch('uSmall.pas'), 'unit uSmall;'#13#10'interface'#13#10'type'#13#10'  TBadOne = class'#13#10'  end;'#13#10
+    + '  TBadTwo = class'#13#10'  end;'#13#10'  TGood = class'#13#10'  end;'#13#10'  TBadThree = class'#13#10'  end;'#13#10'implementation'#13#10'end.'#13#10);
+  Assert.AreEqual(0, Engine(['index', '--project', Scratch('Small.dpr'), '--db', Scratch(DB_FILE)]), 'the index');
+end;
+
+procedure TDLV290RulePageTest.TearDown;
+begin
+  FreeAndNil(FUser);
+end;
+
+{ The console with the tab in front and the query typed. }
+function TDLV290RulePageTest.Start(const pName: string): TDLGuiApp;
+begin
+  Result := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch(pName + '.json'), '--project',
+    Scratch('Small.dpr'), '--open-log', Scratch(pName + '.log'), '--show', 'rule-check']);
+  try
+    Assert.IsTrue(Result.WaitShown('pnlRules'), 'the tab is in front');
+    Assert.IsTrue(Result.WaitNoChildren, 'idle');
+    Assert.IsTrue(Result.Enabled('btnRuleTry'), Result.Text('lblRuleState'));
+    Result.SetText('edtRuleTitle', 'A type is called bad');
+    Result.SetText('edtRuleMessage', '{symbol} is a bad name');
+    Result.SetText('memRuleSql', QUERY);
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
+procedure TDLV290RulePageTest.Gui_TryAndSave;
+begin
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App: TDLGuiApp := Start('try');
+      try
+        Assert.IsTrue(Waited(function: Boolean begin Result := App.TreeCount('trvRuleSchema') > 5; end), 'the tables of the index');
+        App.SetText('edtRuleId', 'own-bad-type');
+        App.Click('btnRuleTry');
+        Assert.IsTrue(App.WaitText('lblRuleState', THREE_ROWS), App.Text('lblRuleState'));
+        Assert.AreEqual(3, App.ViewCount('lvwRuleRows'), 'one row for each bad class');
+        Assert.IsFalse(TFile.Exists(RuleFile('own-bad-type')), 'a try saves nothing');
+        App.DoubleClickRow('lvwRuleRows', 1);
+        Assert.IsTrue(Waited(function: Boolean begin Result := TFile.Exists(Scratch('try.log')); end), 'the row was opened');
+        Assert.Contains(TFile.ReadAllText(Scratch('try.log')), 'uSmall.pas:6', 'the second row opens its place');
+        App.Click('btnRuleSave');
+        Assert.IsTrue(App.WaitText('lblRuleState', 'saved: '), App.Text('lblRuleState'));
+        Assert.IsTrue(App.WaitNoChildren, 'idle');
+        Assert.IsFalse(App.Shown('pnlRuleAllow'), 'the first own rule needs no question');
+      finally
+        App.Free;
+      end;
+    end);
+  Assert.AreEqual(0, Engine(['rule-check', RuleFile('own-bad-type'), '--db', Scratch(DB_FILE)]), 'rule-check takes the file');
+  var Ran: TDLProcResult := TDLProcess.Run(TDLPaths.EngineExe, ['lint-all', '--db', Scratch(DB_FILE), '--library-db', 'none', '--rule', 'own-bad-type'], FWork);
+  Assert.AreEqual(1, Ran.ExitCode, Ran.Both);
+  Assert.Contains(Ran.Both, 'TBadThree is a bad name');
+end;
+
+procedure TDLV290RulePageTest.Gui_BadQueryShowsTheReason;
+begin
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App: TDLGuiApp := Start('bad');
+      try
+        App.Click('btnRuleTry');
+        Assert.IsTrue(App.WaitText('lblRuleState', THREE_ROWS), 'positive control: ' + App.Text('lblRuleState'));
+        App.SetText('memRuleSql', 'SELECT no_such_column AS file FROM files');
+        App.Click('btnRuleTry');
+        Assert.IsTrue(App.WaitText('lblRuleState', 'no_such_column'), App.Text('lblRuleState'));
+        Assert.AreEqual(0, App.ViewCount('lvwRuleRows'), 'the old rows are gone');
+        App.SetText('memRuleSql', 'DELETE FROM files');
+        App.Click('btnRuleSave');
+        Assert.IsTrue(App.WaitNoChildren, 'answered');
+        Assert.IsTrue(App.WaitText('lblRuleState', 'SELECT'), App.Text('lblRuleState'));
+        App.SetText('edtRuleId', '..\x');
+        App.Click('btnRuleSave');
+        Assert.IsTrue(App.WaitText('lblRuleState', 'a-z, 0-9'), App.Text('lblRuleState'));
+      finally
+        App.Free;
+      end;
+    end);
+  Assert.IsFalse(TDirectory.Exists(Scratch('_D-RAG\rules')), 'nothing was saved');
+end;
+
+procedure TDLV290RulePageTest.Gui_SaveKeepsForeignFiles;
+begin
+  TDirectory.CreateDirectory(Scratch('_D-RAG\rules'));
+  TFile.WriteAllText(RuleFile('own-foreign'), FOREIGN_RULE);
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App: TDLGuiApp := Start('keep');
+      try
+        App.SetText('edtRuleId', 'own-foreign');
+        App.Click('btnRuleSave');
+        Assert.IsTrue(App.WaitText('lblRuleState', 'Not saved'), App.Text('lblRuleState'));
+        Assert.AreEqual(FOREIGN_RULE, TFile.ReadAllText(RuleFile('own-foreign')));
+        App.SetText('edtRuleId', 'own-mine');
+        App.Click('btnRuleSave');
+        Assert.IsTrue(App.WaitText('lblRuleState', 'saved: '), App.Text('lblRuleState'));
+        Assert.IsTrue(App.WaitNoChildren, 'idle');
+        App.SetText('edtRuleTitle', 'A second version');
+        App.Click('btnRuleSave');
+        Assert.IsTrue(App.WaitNoChildren, 'answered');
+        Assert.IsTrue(App.WaitText('lblRuleState', 'saved: '), App.Text('lblRuleState'));
+        Assert.Contains(TFile.ReadAllText(RuleFile('own-mine')), 'A second version');
+      finally
+        App.Free;
+      end;
+    end);
+end;
+
+procedure TDLV290RulePageTest.Gui_AllowButton;
+begin
+  TDirectory.CreateDirectory(Scratch('_D-RAG\rules'));
+  TFile.WriteAllText(RuleFile('own-foreign'), FOREIGN_RULE);
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App: TDLGuiApp := Start('allow');
+      try
+        Assert.IsTrue(App.WaitShown('pnlRuleAllow'), 'the question');
+        Assert.Contains(App.Text('lblRuleAllow'), 'own-foreign (came along)');
+        Assert.AreEqual(1, Engine(['rule-allow', '--db', Scratch(DB_FILE), '--dry-run']), 'opening the page allows nothing');
+        App.Click('btnRuleAllow');
+        Assert.IsTrue(Waited(function: Boolean begin Result := not App.Shown('pnlRuleAllow'); end), 'the question is gone');
+      finally
+        App.Free;
+      end;
+    end);
+  Assert.AreEqual(0, Engine(['rule-allow', '--db', Scratch(DB_FILE), '--dry-run']), 'allowed');
+end;
+
+procedure TDLV290RulePageTest.Gui_SaveAllowsNoForeignRules;
+begin
+  TDirectory.CreateDirectory(Scratch('_D-RAG\rules'));
+  TFile.WriteAllText(RuleFile('own-foreign'), FOREIGN_RULE);
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App: TDLGuiApp := Start('beside');
+      try
+        App.SetText('edtRuleId', 'own-mine');
+        App.Click('btnRuleSave');
+        Assert.IsTrue(App.WaitText('lblRuleState', 'saved: '), App.Text('lblRuleState'));
+        Assert.IsTrue(App.WaitNoChildren, 'idle');
+        Assert.IsTrue(App.Shown('pnlRuleAllow'), 'the question stays');
+      finally
+        App.Free;
+      end;
+    end);
+  Assert.AreEqual(1, Engine(['rule-allow', '--db', Scratch(DB_FILE), '--dry-run']), 'not allowed');
+end;
+
+procedure TDLV290RulePageTest.Allow_AsksInTheConsole;
+begin
+  Assert.AreNotEqual('', WriteReason('rule-allow --db a.sqlite'));
+  Assert.AreEqual('', WriteReason('rule-allow --db a.sqlite --dry-run'));
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLV290RulePageTest);
+
+end.

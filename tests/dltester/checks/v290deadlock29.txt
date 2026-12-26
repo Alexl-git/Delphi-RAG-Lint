@@ -1,0 +1,29 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290DeadlockReportTest.DeadlockReportCheck
+	.absent_Gated
+	.absent_Nested
+	.absent_Queued
+	.absent_Served
+	.absent_Tls
+	.agrees_dead
+	.agrees_own
+	.callback_checked
+	.callback_opposite
+	.callback_param
+	.callback_unknown
+	.chain_Balanced
+	.chain_Given
+	.chain_Taken
+	.counts
+	.index_dead
+	.index_own
+	.json_schema
+	.no_start
+	.one_creation_is_possible
+	.possible_one_thread
+	.possible_two_objects
+	.proved_Ended
+	.proved_Order
+	.proved_Plain
+	.text

@@ -352,6 +352,7 @@ type
         file is reached twice whenever two walked roots overlap. }
       FVisited        : TList<string>                      ;
       FVisitedKeys    : TDictionary<string, Boolean>       ;
+      FReadStamps     : TDictionary<string, TPair<Int64, Int64>>; { lowercased path -> write time and size when this run looked at it; size -1 = not read }
       FDocConfig      : TDocConfig                         ;
       FExcludeRoots   : TList<string>                      ; { v0.42: normalized lowercase, trailing-sep }
       FWalkFilter     : TWalkFilter                        ; { v0.45: glob/ignore filtering }
@@ -960,6 +961,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function VisitedFiles: TArray<string>;
+      /// <summary>See IIndexer.RereadEditedFiles.</summary>
+      /// <returns>The files read once more.</returns>
+      function RereadEditedFiles: TArray<string>;
       /// <summary>See IIndexer.AdmittedFiles.</summary>
       /// <param name="APath">The folder to walk.</param>
       /// <param name="ARecursive">Descend into sub folders.</param>
@@ -1421,8 +1425,6 @@ end;
 function ReadDprojUnitScopes(const ADprojPath: string): TArray<string>;
 var
   Text: string;
-  Seen: TDictionary<string, Boolean>;
-  Scopes: TList<string>;
 begin
   Result:= nil;
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
@@ -1433,22 +1435,7 @@ begin
     on EFOpenError do Exit;
     on EEncodingError do Exit;
   end;
-  Seen:= TDictionary<string, Boolean>.Create;
-  Scopes:= TList<string>.Create;
-  try
-    for var M: TMatch in TRegEx.Matches(Text, '<DCC_Namespace\b[^>]*>([^<]*)</DCC_Namespace>', [roIgnoreCase]) do
-      for var Part: string in M.Groups[1].Value.Split([';']) do
-      begin
-        var S:= Trim(Part);
-        if (S = '') or SameText(S, '$(DCC_Namespace)') or Seen.ContainsKey(LowerCase(S)) then Continue;
-        Seen.Add(LowerCase(S), True);
-        Scopes.Add(S);
-      end;
-    Result:= Scopes.ToArray;
-  finally
-    Scopes.Free;
-    Seen.Free;
-  end;
+  Result:= DprojUnitScopes(Text);
 end;
 
 { 2.1 N28: the units a .dproj names (<DCCReference Include="x.pas">), full paths against the .dproj folder, in document order,
@@ -1910,6 +1897,7 @@ begin
   FExcludeRoots:= TList<string>.Create;
   FVisited     := TList<string>.Create;
   FVisitedKeys := TDictionary<string, Boolean>.Create;
+  FReadStamps  := TDictionary<string, TPair<Int64, Int64>>.Create;
   FHeld        := TList<THeldFieldFacts>.Create;
   FHeldUi      := TList<THeldUiFacts>.Create;
   FWorkers    := 1;
@@ -1951,6 +1939,7 @@ begin
   FExcludeRoots.Free;
   FVisited.Free;
   FVisitedKeys.Free;
+  FReadStamps.Free;
   FIntern.Free;
   FParsedPaths.Free;
   FHeld.Free;
@@ -2260,6 +2249,20 @@ end;
 function TIndexer.VisitedFiles: TArray<string>;
 begin
   Result:= FVisited.ToArray;
+end;
+
+function TIndexer.RereadEditedFiles: TArray<string>;
+begin
+  Drain;
+  Result:= nil;
+  for var Path: string in FVisited do
+  begin
+    var Seen: TPair<Int64, Int64>;
+    if not FReadStamps.TryGetValue(LowerCase(Path), Seen) or not TFile.Exists(Path) then Continue;
+    if (FileMTimeUnix(Path) <> Seen.Key) or ((Seen.Value >= 0) and (TFile.GetSize(Path) <> Seen.Value)) then Result:= Result + [Path];
+  end;
+  for var Edited: string in Result do IndexFile(Edited);
+  Drain;
 end;
 
 procedure TIndexer.AddExcludeRoot(const APath: string);
@@ -3471,6 +3474,7 @@ begin
   { Same guards as the full test below: an .inc carrying its host's context
     (Lane INC) and a file whose include origins moved (N-06) never skip here. }
   Mtime:= FileMTimeUnix(AFilePath);
+  FReadStamps.AddOrSetValue(LowerCase(AFilePath), TPair<Int64, Int64>.Create(Mtime, -1));
   var MayResume: Boolean:= (FResumeFingerprint <> '') and
                            SameStr(FStore.FileIndexedFingerprint(AFilePath), FResumeFingerprint);
   var IncRun: TList<TIncInclusion>:= nil;
@@ -3497,6 +3501,7 @@ begin
     size is recorded settled. Mtime was sampled before the read. }
   var StampSettled: Boolean:= NowUnixUtc > Mtime;
   Source:= TFile.ReadAllBytes(AFilePath);
+  FReadStamps.AddOrSetValue(LowerCase(AFilePath), TPair<Int64, Int64>.Create(Mtime, Length(Source)));
   // Sha/Mtime/up-to-date stay computed over the RAW on-disk bytes so file
   // identity + the incremental-skip contract are byte-identical to before the
   // v0.86 encoding fix (changing the sha basis would invalidate every already
