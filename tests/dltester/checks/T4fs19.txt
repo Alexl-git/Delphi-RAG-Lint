@@ -253,6 +253,7 @@ TDLT4fs19Hb6Test.T2S19Hb6BaseArmCheck
 	.contract glob: exception class and class reference not reported
 	.implicit-package-import: AtlaB (line 5) reported from the parent-folder package
 	.implicit-package-import: a unit outside contains is not checked
+	.implicit-package-import: silent when a package beside it has the unit
 	.suffix unit + matching glob: reported once (got 1)
 @TDLT4fs19V156Hb5Test.T1S19V156Hb5Check
 	.BASE F1 the HB4 engine does not know --preset format-settings

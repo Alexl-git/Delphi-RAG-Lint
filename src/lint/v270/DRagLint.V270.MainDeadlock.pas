@@ -56,7 +56,7 @@ uses
   , DRagLint.Storage.SQLite
   , DRagLint.V151.CMP.Support
   , DRagLint.V151.THRB.Support
-  , DRagLint.V210.Ast
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the node kinds this unit reads; there is one table of them
   , DRagLint.V270.UiStarts
   , DRagLint.V270.LockPlaces
   , DRagLint.Query.Flow.Scope

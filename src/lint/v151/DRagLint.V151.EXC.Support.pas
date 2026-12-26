@@ -719,15 +719,15 @@ type
     /// <param name="AKind">skConstructor or skDestructor.</param>
     /// <param name="AHook">AfterConstruction or BeforeDestruction to ask for that method instead; '' otherwise.</param>
     /// <returns>1 yes, 0 no (the chain ends in TObject), -1 an ancestor is not indexed.</returns>
+    function StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
     { the text of a file of AStore, read once for the run; '' when it cannot be read }
     function UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
-    function StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
     /// <summary>Does class AName (project index first, then the library) or a class above it declare one?</summary>
     /// <param name="AName">Class name, any case, without generic arguments.</param>
     /// <param name="AKind">skConstructor or skDestructor.</param>
     /// <param name="AHook">See StoreLifeAbove.</param>
     /// <returns>1 yes, 0 no, -1 unknown. Classes that share the name are all asked; one yes or unknown wins over no.</returns>
-    function StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string): Integer;
+    function StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string; AInFile: Boolean): Integer;
     /// <summary>Does an ancestor of class AClass declare a constructor (or destructor)? The ones of TObject are empty and do not count.</summary>
     /// <param name="AClass">Lower-case name of a class of this file.</param>
     /// <param name="AKind">skConstructor or skDestructor.</param>
@@ -812,6 +812,7 @@ implementation
 uses
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , DRagLint.Diagnostics.AstChecks { TAstChecker.CheckMissingInherited }
+  , DRagLint.Lint.InReach
   , System.IOUtils
   , System.RegularExpressions
   , System.StrUtils
@@ -1361,7 +1362,7 @@ begin
   Result:= -1;
   if FStore = nil then Exit;
   Seen:= False;
-  for Sy in FStore.FindSymbolsByExactName(AClassOrig) do
+  for Sy in InReach(FStore, FFileId, FStore.FindSymbolsByExactName(AClassOrig)) do
     if Sy.Kind = skClass then begin
       Cls:= Sy;
       Seen:= True;
@@ -1662,6 +1663,8 @@ end;
 procedure TExcRun.CheckWrongMethod(const ADef: TTSNode; const AInfo: TExcMethodInfo);
 begin
   if (not AInfo.IsOverride) or AInfo.IsCtorDtor then Exit;
+  { 2.8: inherited Changed; inherited Click: the ancestor's method of the same name is called too }
+  if TRegEx.IsMatch(NodeStr(ADef.ChildByField('body')), '\binherited\s*(?:[^\w\s]|(?:end|else|' + TRegEx.Escape(AInfo.Name) + ')\b)', [roIgnoreCase]) then Exit;
   ScanWrongMethod(ADef.ChildByField('body'), AInfo);
 end;
 
@@ -1847,22 +1850,26 @@ begin
     { behind the first name of the list stand interfaces, which hold no code (TSpecification<T> = class(TInterfacedObject, Predicate<T>)) }
     if Anc.Ordinal > 0 then Continue;
     { a name the project index only knows by name: its class is in the library }
-    var Above: Integer:= if (FLib = nil) or (AStore = FLib) then -1 else StoreLifeFrom(Anc.Name, AKind, AHook);
+    var Above: Integer:= if (FLib = nil) or (AStore = FLib) then -1 else StoreLifeFrom(Anc.Name, AKind, AHook, {AInFile=}False);
     if Above > 0 then Exit(1);
     if Above < 0 then Result:= -1;
   end;
 end;
 
-function TExcRun.StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string): Integer;
+{ The class AName names a parent in this file (AInFile), or one that the project index could not bind. The file means a class of
+  the project only when it sees it; an unbound parent is a class of the library, whatever other units declare. }
+function TExcRun.StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string; AInFile: Boolean): Integer;
 begin
   Result:= -1;
   for var St: ISymbolStore in [FStore, FLib] do
   begin
-    if St = nil then Continue;
+    if (St = nil) or ((St = FStore) and not AInFile) then Continue;
     var Known: Boolean:= False;
-    for var Sy: TSymbol in St.FindSymbolsByExactName(AName) do
+    var Named: TArray<TSymbol>:= St.FindSymbolsByExactName(AName);
+    if St = FStore then Named:= InReach(FStore, FFileId, Named);
+    for var Sy: TSymbol in Named do
     begin
-      if not (Sy.Kind in [skClass, skInterface]) then Continue;
+      if Sy.Kind not in [skClass, skInterface] then Continue;
       var Above: Integer:= if Sy.Kind = skInterface then 0 else StoreLifeAbove(St, Sy.Id, AKind, AHook);
       if Above > 0 then Exit(1);
       if not Known or (Above < 0) then Result:= Above;
@@ -1872,7 +1879,7 @@ begin
   end;
 end;
 
-function TExcRun.LifeAbove(const AClass: string; AKind: TSymbolKind; const AHook: string): Integer;
+function TExcRun.LifeAbove(const AClass: string; AKind: TSymbolKind; const AHook: string): Integer;  // dl:ok too-many-exit-points@4424 -- REVIEWED 2026-12-25 INT28: guards of a tree walk: each Exit answers one case
 var
   Cls: TExcClassInfo;
 begin
@@ -1882,7 +1889,7 @@ begin
     if (Length(Cls.Parents) = 0) or SameText(Cls.Parents[0], ROOT_CLASS) then Exit(0);
     if (AHook = '') and SameText(Cls.Parents[0], 'TInterfacedObject') then Exit(0); { it declares no constructor, its Destroy is TObject's }
     var Par: string:= Cls.Parents[0];
-    if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook));
+    if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook, {AInFile=}True));
     if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, AHook) then Exit(1);
     for var MI: TExcMethodInfo in Cls.Methods.Values do
       if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and MI.Name.StartsWith('create') else MI.IsDestructor)

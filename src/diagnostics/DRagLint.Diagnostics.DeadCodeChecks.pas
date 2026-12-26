@@ -2126,6 +2126,17 @@ var
     for I:= 0 to N.ChildCount - 1 do Inc(Result, CountBoolOps(N.Child(I)));
   end;
 
+  { boolean-expression-complexity (2.8): True for and / or / xor on numbers, as in a hash function: no comparison in the whole
+    expression and no word of a truth value (Boolean(C1 xor C2) and ..), and it shifts, uses a hexadecimal mask or joins
+    with xor three times. }
+  function IsBitArithmetic(const N: TTSNode): Boolean;
+  begin
+    var Top: TTSNode:= N;
+    while (not Top.Parent.IsNull) and MatchStr(Top.Parent.NodeType, ['exprBinary', 'exprParens', 'exprUnary']) do Top:= Top.Parent;
+    var Txt: string:= NodeStr(Top);
+    Result:= not TRegEx.IsMatch(Txt, '[<>=]|\b(?:Boolean|Assigned|Odd|True|False|is|in)\b', [roIgnoreCase]) and TRegEx.IsMatch(Txt, '\b(?:shl|shr)\b|\$[0-9a-f]|(?:\bxor\b.*?){3}', [roIgnoreCase, roSingleLine]);
+  end;
+
   { boolean-expression-complexity (2.8): True for a flat list, one operator (all `and`, or all `or`) over operands of one shape:
     comparisons with one operator (A.X = B.X) and (A.Y = B.Y) ..., or calls of one routine. Such a list reads line by line;
     a name for a part of it says nothing new. }
@@ -2541,6 +2552,9 @@ var
   begin
     { 2.8: a bare LoadFromFile / SaveToFile calls the enclosing class's own method; the I/O is inside that method. }
     if (not AEnt.IsNull) and (AEnt.NodeType = 'identifier') and MatchText(Trim(NodeStr(AEnt)), ['LoadFromFile', 'SaveToFile']) then Exit(True);
+    { 2.8: a cast names the type: TPicture(Dest).LoadFromFile(..) }
+    if (not AEnt.IsNull) and (AEnt.NodeType = 'exprDot') and (AEnt.ChildByField('lhs').NodeType = 'exprCall')
+      and MatchText(Trim(NodeStr(AEnt.ChildByField('lhs').ChildByField('entity'))), ['TPicture', 'TGraphic', 'TBitmap', 'TIcon', 'TMetafile']) then Exit(True);
     Result:= ReceiverIsKnownNonText(AEnt);
     if (Reader = nil) or AEnt.IsNull or (AEnt.NodeType <> 'exprDot') then Exit;
     if not (ContainsText(NodeStr(AEnt), 'loadfromfile') or ContainsText(NodeStr(AEnt), 'savetofile')) then Exit;
@@ -3343,7 +3357,7 @@ var
         if not ParIsBool then
         begin
           var Cnt: Integer:= CountBoolOps(N);
-          if (Cnt > AMaxBoolOps) and not IsFlatBoolList(N) then
+          if (Cnt > AMaxBoolOps) and not IsFlatBoolList(N) and not IsBitArithmetic(N) then
             EmitAt(N, 'boolean-expression-complexity',
               Format('Boolean expression has %d and/or/xor operators (limit %d) -- extract named boolean sub-expressions', [Cnt, AMaxBoolOps]), 'info');
         end;
@@ -4398,12 +4412,20 @@ var
         end;
     end;
 
-    { `pNode.FParent`: the class of the unit pNode is declared as in the routine around ADot; -1 when it is not one. }
+    { `pNode.FParent`: the class of the unit pNode is declared as in the routine around ADot; `TOther(pObj).FFlag`: the
+      class of the cast. -1 when it is no class of the unit with that field. }
     function ClassOfReceiver(const ADot: TTSNode): Integer;
     begin
       Result:= -1;
       var Rec: TTSNode:= ADot.ChildByField('lhs');
-      if Rec.IsNull or (Rec.NodeType <> 'identifier') then Exit;
+      if Rec.IsNull then Exit;
+      if (Rec.NodeType = 'exprCall') and not Rec.ChildByField('args').IsNull and (Rec.ChildByField('args').NamedChildCount = 1) then
+      begin
+        if not AClassMap.TryGetValue(LowerCase(Trim(NodeStr(Rec.ChildByField('entity')))), Result) then Exit(-1);
+        if not AFieldMaps[Result].ContainsKey(LhsMemberIdent(ADot)) then Result:= -1;
+        Exit;
+      end;
+      if Rec.NodeType <> 'identifier' then Exit;
       var Routine: TTSNode:= ADot;
       while not Routine.IsNull and (Routine.NodeType <> 'defProc') do Routine:= Routine.Parent;
       if Routine.IsNull then Exit;
@@ -4461,7 +4483,7 @@ var
     if ANode.IsNull then Exit;
     var Owner: Integer:= AOwner;
     var ResIdx: Integer:= AResult;
-    if ANode.NodeType = 'defProc' then
+    if ANode.NodeType = 'defProc' then  // dl:ok string-if-chain@4ec9 -- REVIEWED 2026-12-25 INT28: each branch reads another shape of node
     begin
       var HdrN: TTSNode:= ANode.ChildByField('header');
       if not HdrN.IsNull then

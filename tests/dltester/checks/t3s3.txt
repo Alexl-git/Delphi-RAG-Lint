@@ -119,13 +119,13 @@
 	.V-4 an input that is not enum-candidates/1 is exit 1
 @TDLT3s3NouiTest.T1NouiCheck
 	.--disable silences it
-	.ON by default: a plain lint-all reports the same lines
+	.OFF by default: a plain lint-all is silent, --enable reports the same lines
 	.a library .dpr is silent (programs only)
 	.fires uOrphan2N.pas:9 form-no-ui-path
 	.fires uOrphanN.pas:9 form-no-ui-path
 	.fires uTypeOnlyN.pas:9 form-no-ui-path
 	.fixture has three FIRE lines
-	.form-no-ui-path is project-wide, warning, ON
+	.form-no-ui-path is project-wide, warning, OFF
 	.lint-all leaves the DB byte-identical (MD5)
 	.lint-all leaves the DB mtime unchanged
 	.read-only control: the rule still fires on the copy

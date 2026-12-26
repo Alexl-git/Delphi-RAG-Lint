@@ -12,6 +12,6 @@ drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list
 - A region that holds only part of a routine body names the enclosing routine (`inside X`).
 - Exit 1 when nothing matches.
 
-Regions are read from the source at query time, so no re-index is needed after adding a region marker (1.65, ORMQ165 T13).
+Regions are read from the source at query time, so no re-index is needed after adding a region marker (1.65).
 
 Related: `query find-callers --name <callee> --receiver-type <mask>` keeps only the call sites whose receiver's static type matches (1.65, T14); see [query find-callers](query-find-callers).

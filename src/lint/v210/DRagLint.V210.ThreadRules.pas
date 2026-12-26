@@ -89,6 +89,7 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Storage.SQLite
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Lint.InReach
   , DRagLint.V151.CMP.Support
   , DRagLint.V151.THRB.Support
   , DRagLint.V210.ThreadCode
@@ -207,6 +208,7 @@ type
     FOut: TList<TLintFinding>;
     FStore: ISymbolStore;
     FLibStore: ISymbolStore;
+    FFileId: Int64;
     FInitOwners: TStringList;  // lower-case routine and class names of the project that initialise COM; nil until asked
     function NamedInProject(const AName: string; const ASql: string = SQL_NAMED): Boolean;
     function HasOwnRoutine(const AName: string): Boolean;
@@ -264,6 +266,7 @@ begin
   inherited Create;
   FPath:= ACtx.Path;
   FStore:= ACtx.Store;
+  FFileId:= ACtx.FileId;
   FLibStore:= ACtx.LibStore;
   FOut:= TList<TLintFinding>.Create;
   FCode:= TThreadCode.Create(ACtx);
@@ -318,11 +321,11 @@ begin
   end;
 end;
 
-{ True when code of the project declares a routine AName that hides the RTL's one. }
+{ True when the file can see a routine AName of the project that hides the RTL's one. }
 function TThreadChecks.HasOwnRoutine(const AName: string): Boolean;
 begin
   Result:= False;
-  for var S: TSymbol in FStore.FindSymbolsByNameOfKinds(AName, [skProcedure, skFunction, skMethod]) do
+  for var S: TSymbol in InReach(FStore, FFileId, FStore.FindSymbolsByNameOfKinds(AName, [skProcedure, skFunction, skMethod])) do
     if not (StartsText('System.', S.QualifiedName) or StartsText('Winapi.', S.QualifiedName) or StartsText('Xml.', S.QualifiedName)) then
       Exit(True);
 end;

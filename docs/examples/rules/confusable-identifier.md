@@ -1,6 +1,5 @@
 ---
 rule: confusable-identifier
-also: local-var-casing
 ---
 
 # confusable-identifier

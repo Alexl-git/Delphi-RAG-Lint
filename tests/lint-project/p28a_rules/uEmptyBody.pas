@@ -29,7 +29,7 @@ begin
 end;
 
 // kept for the old packages, does nothing
-procedure Old;
+procedure Old; // HIT
 begin
 end;
 

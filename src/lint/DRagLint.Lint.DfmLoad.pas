@@ -469,11 +469,9 @@ begin
       At  := if Rows = nil then -1 else 0;
     end;
     ANode.Broken:= True;
-    { 2.8: the index keeps no row for a class it bound to itself: such a parent is looked up by its written name. }
     if (At < 0) and (ANode.Store <> FStore) then Exit;
     var Row: TTypeAncestor:= Default(TTypeAncestor);
     if At >= 0 then Row:= Rows[At];
-    if At < 0 then Row.Name:= Wanted;
     Next:= At + 1;
     var P  : TClassNode:= nil;
     var Sym: TSymbol;
@@ -489,7 +487,8 @@ begin
       IsNew:= not FNodes.TryGetValue(KeyOf(ANode.Store, Sym.Id), P);
       if IsNew then P:= NewNode(ANode.Store, Sym);
     end
-    else if ANode.Store = FStore then P:= ClassSeen(Row.Name, UnitsOf(ANode.Store, ANode.Sym.FileId));
+    { 2.8: by the written name, Vcl.Grids.TGrid; the row keeps only TGrid, which may be the class of the project itself. }
+    else if ANode.Store = FStore then P:= ClassSeen(Wanted, UnitsOf(ANode.Store, ANode.Sym.FileId));
     { A name bound to the class itself or to a descendant would close a circle: not the parent. }
     var Up: TClassNode:= P;
     while (Up <> nil) and (Up <> ANode) do Up:= Up.Parent;

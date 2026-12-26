@@ -103,7 +103,7 @@ uses
   , DRagLint.Report.OutEffect
   , DRagLint.V151.Api
   , DRagLint.V154.FLOW
-  , DRagLint.V154.FLOW.Support
+  , DRagLint.V154.FLOW.Support  // dl:unit DRagLint.V154.FLOW.Support accepted -- the rule id belongs to the rule
   ;
 
 const
