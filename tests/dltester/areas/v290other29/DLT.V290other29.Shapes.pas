@@ -167,6 +167,8 @@ type
     [TestCase('ElseMayRaise', 'else if Done then raise;|bare-except|-', '|')]
     [TestCase('ElseShows', 'else Application.HandleException(nil);|bare-except|-', '|')]
     [TestCase('ElseEmptyIsNotBare', 'else~    ;|bare-except|-', '|')]
+    [TestCase('ElseBehindTheRoot', 'on E: Exception do Beep;~  else Beep;|bare-except|-', '|')]
+    [TestCase('ElseEmptyBehindTheRoot', 'on E: SysUtils.Exception do Beep;~  else ;|empty-except|-', '|')]
     [TestCase('NoElse', 'on E: EAbort do Beep;|bare-except|-', '|')]
     [TestCase('ElseEmpty', 'else|empty-except|12', '|')]
     [TestCase('ElseSemicolon', 'else ;|empty-except|12', '|')]

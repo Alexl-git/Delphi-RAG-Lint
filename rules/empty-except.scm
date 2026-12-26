@@ -10,7 +10,10 @@
 ((try (kExcept) @warn . (statements) @b (kEnd))
  (#match? @b "^[;\\s]+$"))
 ; 2.9: `on E: EAbort do ..; else end`: an else without a statement swallows every other exception.
-((exceptionElse (kElse) @warn .))
-((exceptionElse (kElse) @warn) @b
+; Behind on E: Exception do only objects of other classes are left.
+((try (exceptionElse (kElse) @warn .)) @t
+  (#not-match? @t "(?i)\\bon\\s+(\\w+\\s*:\\s*)?((System\\.)?SysUtils\\.)?Exception\\s+do\\b"))
+((try (exceptionElse (kElse) @warn) @b) @t
+  (#not-match? @t "(?i)\\bon\\s+(\\w+\\s*:\\s*)?((System\\.)?SysUtils\\.)?Exception\\s+do\\b")
  (#match? @b "(?i)^else[;\\s]*(begin[;\\s]*end[;\\s]*)?$")
  (#not-match? @b "(?i)^else$"))
