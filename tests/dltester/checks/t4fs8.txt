@@ -285,6 +285,7 @@
 	.4a LOCKED NON-MEMBER: the walk never opened it (no SKIP line)
 	.4b and the in-closure finding is still reported
 	.4c POSITIVE CONTROL: locking a MEMBER does produce a SKIP line
+	.4d and the run ends in order: exit 2, no FATAL
 	.EXPLICIT: and nothing is reported as skipped
 	.EXPLICIT: pointing at the very same file DOES offer the fix
 	.REPORT: and the skip is NAMED, not silent
@@ -316,22 +317,22 @@
 	.control: text mode does not parse as JSON (the parse check can fail)
 	.control: text mode still reports progress on stderr
 	.lint <file> --json: stdout parses
-	.lint-all --db --json: no JSON on stderr
 	.lint-all --db --json: no 'lint-all:' text on stdout
+	.lint-all --db --json: no JSON on stderr
 	.lint-all --db --json: stderr reports the progress
 	.lint-all --db --json: stdout has findings (control)
 	.lint-all --db --json: stdout non-empty
 	.lint-all --db --json: stdout parses as JSON
 	.lint-all --db --json: stdout starts with [ and ends with ]
-	.lint-all --format json: no JSON on stderr
 	.lint-all --format json: no 'lint-all:' text on stdout
+	.lint-all --format json: no JSON on stderr
 	.lint-all --format json: stderr reports the progress
 	.lint-all --format json: stdout has findings (control)
 	.lint-all --format json: stdout non-empty
 	.lint-all --format json: stdout parses as JSON
 	.lint-all --format json: stdout starts with [ and ends with ]
-	.lint-all --project --json: no JSON on stderr
 	.lint-all --project --json: no 'lint-all:' text on stdout
+	.lint-all --project --json: no JSON on stderr
 	.lint-all --project --json: stderr reports the progress
 	.lint-all --project --json: stdout has findings (control)
 	.lint-all --project --json: stdout non-empty
