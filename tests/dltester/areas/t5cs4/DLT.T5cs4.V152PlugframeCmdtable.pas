@@ -52,7 +52,7 @@ uses
 
 const
   CHECKS = 91;
-  BASE_REF = '21cc972f0';
+  BASE_REF = '7833a66b7';
   EXACT_COUNT = 18;
   MIN_BASE_LINES = 50;
   GIT_TIMEOUT_MS = 60000;
@@ -84,6 +84,8 @@ const
   COMMUNITIES_LINE = '\bInvokeCommunities\b|\bInvokeOpenInteractiveGraph\b|\bInvokeInteractiveGraph\b';
   { 2.8: the drag-lint Callers items, added after the base commit (on purpose). Area v280callview28 pins them. }
   CALLERS_LINE = '\bInvokeCallView\b|\bGCallViewToolWinItem\.Caption\b';
+  { 2.8: Rebuild Library Index, added after the base commit (on purpose). Area v280viewer28 pins it. }
+  REBUILD_LIBRARY_LINE = '\bInvokeRebuildLibraryIndex\b';
 
 procedure Check(pCond: Boolean; const pWhat: string);
 begin
@@ -106,7 +108,7 @@ end;
 function IsHookLine(const pLine: string): Boolean;
 begin
   Result:= (pLine = HOOK_FACTORY_LINE) or (pLine = PROGRESS_FORM_LINE);
-  for var Pattern: string in [SHOW_GRAPH_LINE, EXPLORER_LINE, FIND_COMMAND_LINE, COMMUNITIES_LINE, CALLERS_LINE] do
+  for var Pattern: string in [SHOW_GRAPH_LINE, EXPLORER_LINE, FIND_COMMAND_LINE, COMMUNITIES_LINE, CALLERS_LINE, REBUILD_LIBRARY_LINE] do
     Result:= Result or C4Rx(pLine, Pattern);
 end;
 
