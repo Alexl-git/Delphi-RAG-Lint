@@ -17,6 +17,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **New command `routine-history --db <db>`:** who changed each routine last and when, how many commits and people its lines come from, and the lines not committed; git and hg. The answer is kept beside the index, so a second run reads only changed files. `--no-names` prints letters.
 - `repo regen-plan` writes the saved none records as `35-none-records.sql`; `repo regen-build` adds each one that the loaded rows do not have; `repo regen-verify` wants it in the new database. Plans without none records are unchanged.
 - ORM generator: generated units have no finding of `nil-comparison` and `inline-declaration-explicit-type`. **`update-orm` changes these lines** in regions 4 to 7 of units that exist.
+- **Field repository: every stored field event has a side,** client, server or both. `repo event-side --list` shows it with the reason, `--set TABLE.FIELD.Event=<side>` stores your own choice, `--derive --apply` stores the sides of the rule. Every event may run on the server; code for the server that uses the user interface gets a warning. `repo describe` and `repo info` show the sides (`describe --json` with `--event-sides`).
+- Field repository schema 13: new table `DL_EVENT_SIDES`. `repo migrate --apply` adds it and derives the side of every stored event; event code is not touched.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.

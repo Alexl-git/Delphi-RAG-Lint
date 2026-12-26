@@ -57,7 +57,7 @@ uses
 const
   CHECKS: array[0..14] of string = (
     'build: dl-field-repo.exe (DevExpress) builds',
-    'fixture: repository restored and migrated to schema 12',
+    'fixture: repository restored and migrated to schema 13',
     'launch: the editor window shows the Reconcile banner',
     'report: 12 rows, 10 to decide, 0 picked',
     'preselect: T|A|DISPLAY_LABEL winner Alpha (preselect)',

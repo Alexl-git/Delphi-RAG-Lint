@@ -2,7 +2,7 @@
 A0 FibTests.dpr builds	runtime	1	
 A1 unit tests: SUMMARY present, fail=0, exit 0	runtime	1	
 B1 restore of the schema-8 fixture	runtime	1	
-B2 backup gives the fixture back byte for byte bar #DLREPO 12, META_VALUE=12 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers (FIB_VERSION kept)	runtime	1	
+B2 backup gives the fixture back byte for byte bar #DLREPO 13, META_VALUE=13 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers (FIB_VERSION kept)	runtime	1	
 B3 positive control: the fixture carries three FIB_VERSION lines	runtime	1	
 C1 gen-fib-consumer writes 8 units + 4 forms (exit 0 each)	runtime	1	
 C2 two runs give identical bytes (12 files)	runtime	1	

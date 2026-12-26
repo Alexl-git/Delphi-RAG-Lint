@@ -2,7 +2,7 @@
 
 ```
 drag-lint repo describe --table <T> (--repo <file> | --project <project file>)
-                        [--form <F> --view <V>] [--kinds <list>] [--json]
+                        [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]
 ```
 
 Prints what the field repository knows about every field of ONE table, in the shape a grid builder needs: kind, type,
@@ -51,7 +51,7 @@ WideString, Bytes, Memo, Blob, Boolean, FMTBcd; empty when unknown). `size` is t
 the byte length of Bytes; `precision` comes from the field's domain; `scale` is the absolute scale. A field kind the tool
 does not know is reported as `data` with the remark `unknown FIELD_KIND n for T.F`.
 
-**Text.** Without `--json`: `TABLE <name> schema <n> repo <path>`, one `FIELD <name> kind=.. type=.. size=.. caption="..." width=.. offer=..` line per field, then `REMARK` lines.
+**Text.** Without `--json`: `TABLE <name> schema <n> repo <path>`, one `FIELD <name> kind=.. type=.. size=.. caption="..." width=.. offer=..` line per field, then `REMARK` lines. Since 2.9 a field with stored event code is followed by one `EVENT <field>.<event> side=.. source=.. reason="..."` line per event, with `warning="..."` when code for the server uses the user interface: which side runs it ([[repo-event-side]]). The JSON document has the same as the list `event_sides`, only when `--event-sides` is given.
 
 **Exit codes.** 0 ok; 1 the repository is missing, unreadable or not a repository; 2 a usage error (no `--table`, `--form`
 without `--view` or the reverse, an unknown `--kinds` word) or an unknown table (the message lists the nearest table
