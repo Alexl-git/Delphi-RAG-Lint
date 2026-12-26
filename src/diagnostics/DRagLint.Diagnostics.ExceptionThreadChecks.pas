@@ -67,9 +67,9 @@ const
   RULE_DTOR     = 'raise-in-destructor';
   RULE_NET      = 'network-client-without-timeout';
   RULE_CLOSURE  = 'closure-captures-loop-local';
-  NET_CLIENTS: array[0..8] of string = (
-    'tidhttp', 'tidtcpclient', 'tidsmtp', 'tidpop3', 'tidftp', 'tidimap4',
-    'tnethttpclient', 'thttpclient', 'trestclient');
+  { 2.9: Indy only. THTTPClient and TNetHTTPClient start with 60 seconds for every phase, a TRESTRequest gives its client 30. }
+  NET_CLIENTS: array[0..5] of string = (
+    'tidhttp', 'tidtcpclient', 'tidsmtp', 'tidpop3', 'tidftp', 'tidimap4');
   ASYNC_CALLS: array[0..4] of string = (
     'tthread.queue', 'tthread.forcequeue', 'ttask.run', 'tthread.createanonymousthread', 'ttask.future');
   GUARDED_CALLS: array[0..1] of string = ('tthread.createanonymousthread', 'ttask.run');

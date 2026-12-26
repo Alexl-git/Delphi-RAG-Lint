@@ -270,6 +270,8 @@ begin
   if LCall.Receiver = 'self' then LCall.Receiver:= '';
   if U.Target(AIdent, ASymbol) then
   begin
+    { 2.9: T.Create writes the fields of the object it makes, which no other part of the expression can see }
+    if (ASymbol.Kind = skConstructor) and (LCall.Receiver <> '') and (U.LocalType(LCall.Receiver, AWhole) = '') then Exit;
     var LFacts: TSymbolFacts:= U.Facts(ASymbol.Id);
     if (LFacts.ReadsFields = '') and (LFacts.WritesFields = '') then Exit;
     LCall.Symbol:= ASymbol;

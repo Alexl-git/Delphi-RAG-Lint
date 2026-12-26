@@ -1538,6 +1538,7 @@ begin
   if not Gui then Exit;
   { 2.8 PREC28-B: a stream class of the unit has a method Write; neither its header nor a bare call is the console }
   if TRegEx.IsMatch(ASrc.Masked, '\b(?:procedure|function)\s+(?:\w+\s*\.\s*)?Write(?:Ln)?\b', [roIgnoreCase]) then Exit;
+  var Buffer: TRegEx:= TRegEx.Create('^[a-z_][\w.\[\]^]*(?:\^\s*,|\s*,\s*(?:\d+\s*\)|[^,;)]*\b(?:SizeOf|Length|StrLen)\s*\())', [roIgnoreCase]);
   for M in TRegEx.Matches(ASrc.Masked, '(?<![\w\.])(?:System\.)?(Write|WriteLn)\s*\(\s*([^,\)]*)', [roIgnoreCase]) do
   begin
     FirstArg:= Trim(M.Groups[2].Value);
@@ -1547,6 +1548,8 @@ begin
         TRegEx.IsMatch(ASrc.Masked, '\b' + FirstArg + '\b\s*(?:,\s*\w+\s*)*:\s*(?:System\.)?(?:TextFile|Text|TStreamWriter|TTextWriter|TStringWriter)\b', [roIgnoreCase])) then Continue;
     { 2.8 PREC28-B: Write(X, SizeOf(X)) hands a buffer and its length to a stream (a method, or with Stream do) }
     Skip:= TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);  // dl:ok regex-created-in-loop@aecc -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+    { 2.9: so does Write(P^, Count) and Write(Buf, 2) or Write(Buf, StrLen(Buf) + 1); a literal in front is a text }
+    Skip:= Skip or (SameText(M.Groups[1].Value, 'Write') and Buffer.IsMatch(FirstArg + Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG)));
     Blocks:= ASrc.Enclosing(M.Index + 1);
     for B in Blocks do
       if TRegEx.IsMatch(B.Cond, 'CONSOLE|DEBUG|TESTINSIGHT') then Skip:= True;

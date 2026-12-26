@@ -1147,20 +1147,20 @@ end;
 
 Network client created without any timeout set -- a stalled peer blocks the caller indefinitely
 
-A server that stops answering keeps the calling thread waiting. In a service the threads run out one by one.
+A server that stops answering keeps the calling thread waiting: an Indy client has no limit of its own. In a service the threads run out one by one.
 
-Default: ON, warning. The code uses `System.Net.HttpClient`.
+Default: ON, warning. The code uses `IdHTTP`.
 
 **Wrong**
 
 ```pascal
 function Fetch(const AUrl: string): string;
 var
-  Client: THTTPClient;
+  Client: TIdHTTP;
 begin
-  Client := THTTPClient.Create;
+  Client := TIdHTTP.Create(nil);
   try
-    Result := Client.Get(AUrl).ContentAsString;
+    Result := Client.Get(AUrl);
   finally
     Client.Free;
   end;
@@ -1175,13 +1175,13 @@ const
 
 function Fetch(const AUrl: string): string;
 var
-  Client: THTTPClient;
+  Client: TIdHTTP;
 begin
-  Client := THTTPClient.Create;
+  Client := TIdHTTP.Create(nil);
   try
-    Client.ConnectionTimeout := TIMEOUT_MS;
-    Client.ResponseTimeout := TIMEOUT_MS;
-    Result := Client.Get(AUrl).ContentAsString;
+    Client.ConnectTimeout := TIMEOUT_MS;
+    Client.ReadTimeout := TIMEOUT_MS;
+    Result := Client.Get(AUrl);
   finally
     Client.Free;
   end;

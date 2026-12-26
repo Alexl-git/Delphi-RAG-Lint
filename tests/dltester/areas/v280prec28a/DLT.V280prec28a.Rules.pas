@@ -136,6 +136,36 @@ type
     [TestCase('same branches: empty ones, one under a directive', 'case-same-branches,p28c_rules,uBranches.pas,1')]
     [TestCase('absolute path: prefix, XPath, bare drive', 'hardcoded-absolute-path,p28c_rules,uPlaces.pas,4')]
     [TestCase('asm: both processors in one block', 'asm-without-win64-variant,p28c_rules,uTwoProcessors.pas,1')]
+    [TestCase('format specifier: %: is index 0', 'format-specifier-invalid,p29_rules,uShapes.pas,1')]
+    [TestCase('format count: nothing paired behind a malformed specifier', 'format-argument-count,p29_rules,uShapes.pas,1')]
+    [TestCase('order: constructors write their own object', 'evaluation-order-dependence,p29_rules,uShapes.pas,1')]
+    [TestCase('create inside try: an object is there already', 'create-inside-try,p29_rules,uShapes.pas,1')]
+    [TestCase('null: a character constant', 'null-compare,p29_rules,uShapes.pas,1')]
+    [TestCase('registry: opened for reading', 'registry-hklm-write,p29_rules,uShapes.pas,1')]
+    [TestCase('network: clients with a timeout of their own', 'network-client-without-timeout,p29_rules,uShapes.pas,1')]
+    [TestCase('money: the amount of a colour change', 'money-as-float,p29_rules,uShapes.pas,1')]
+    [TestCase('forward: a generic type', 'unneeded-forward-declaration,p29_rules,uShapes.pas,1')]
+    [TestCase('const string: Insert of the class', 'const-string-param-mutated,p29_rules,uShapes.pas,0')]
+    [TestCase('console: Write of a stream', 'writeln-in-gui-app,p29_rules,uStreamWrite.pas,2')]
+    [TestCase('start value: TValue.Empty', 'start-value-lost-in-trygetvalue,p29_rules,uStart.pas,1')]
+    [TestCase('empty loop: the condition does the work', 'empty-loop-body,p29_rules,uShapes.pas,1')]
+    [TestCase('and chain: a routine that reads on', 'duplicate-logical-operand,p29_rules,uShapes.pas,1')]
+    [TestCase('two var parameters: EmptyParam', 'same-variable-two-var-params,p29_rules,uTwoVars.pas,1')]
+    [TestCase('free: only a guard that raises stands between', 'unprotected-object-free,p29_more,uShapesB.pas,1')]
+    [TestCase('free: a unit of tests', 'unprotected-object-free,p29_more,uTestsB.pas,0')]
+    [TestCase('field: a container, a nested routine or a with block sets it', 'referenced-never-set,p29_more,uShapesB.pas,1')]
+    [TestCase('hook: a control that paints itself', 'missing-inherited-call,p29_more,uShapesB.pas,1')]
+    [TestCase('cast: the distance of two addresses', 'win64-pointer-cast,p29_more,uShapesB.pas,1')]
+    [TestCase('indentation: a block head that is commented out', 'misleading-indentation,p29_more,uShapesB.pas,1')]
+    [TestCase('string base: Copy and Insert take 0 as 1', 'string-index-base,p29_more,uShapesB.pas,1')]
+    [TestCase('list: a combo box and the last line before Exit', 'missing-begin-update,p29_more,uShapesB.pas,1')]
+    [TestCase('stream: a read of the whole stream', 'stream-read-result-ignored,p29_more,uShapesB.pas,1')]
+    [TestCase('handle: a library kept for its entry points', 'handle-leak,p29_more,uShapesB.pas,1')]
+    [TestCase('money: a discount', 'money-as-float,p29_more,uShapesB.pas,1')]
+    [TestCase('uses: a type inside the ancestor', 'unit-missing-from-uses,p29_more,uNames.pas,1')]
+    [TestCase('taint: the user writes the whole statement', 'taint-sql-injection,p29_more,uSqlTool.pas,2')]
+    [TestCase('sql: UPDATE OR INSERT names its row', 'sql-update-delete-without-where,p29_more,uSqlTool.pas,1')]
+    [TestCase('inherited: the ancestor of another unit declares it', 'inherited-without-ancestor,p29_more,uFormChild.pas,1')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
     /// <summary>The finding lines of a rule in a form file.</summary>
     /// <param name="pRule">Rule id.</param>
@@ -148,6 +178,16 @@ type
     [TestCase('declared property: an unknown one on the interposer itself', 'dfm-property-not-declared,uOwnGrid.dfm,5')]
     [TestCase('credential: lint-all reads the form of a unit', 'dfm-hardcoded-credential,uConn.dfm,5-9-14')]
     procedure FormLines(const pRule, pFile, pLines: string);
+    /// <summary>The finding lines of a rule in a form file of another folder.</summary>
+    /// <param name="pRule">Rule id.</param>
+    /// <param name="pFolder">Folder below tests\lint-project; its sub-folder lib is the library.</param>
+    /// <param name="pFile">Form file.</param>
+    /// <param name="pLines">Expected lines, '-' between them; empty for none.</param>
+    [Test]
+    [TestCase('declared property: a class of the name that is no component', 'dfm-property-not-declared,p29_dfm,uPicForm.dfm,8')]
+    [TestCase('password edit: the ancestor form owns it', 'dfm-password-edit-unmasked,p29_dfm,uPassForm.dfm,5')]
+    [TestCase('accelerator: the items of a bar manager', 'dfm-conflicting-accelerator,p29_dfm,uPassForm.dfm,21')]
+    procedure FormLinesIn(const pRule, pFolder, pFile, pLines: string);
     /// <summary>dfm-hardcoded-credential answers the same for the form, its unit and its folder, each place once.</summary>
     [Test]
     procedure CredentialInEveryScope;
@@ -222,6 +262,7 @@ end;
 // positive-control: classname-string-compare, filename-compare-case, loop-var-too-narrow, empty-loop-body, hardcoded-credential, hardcoded-ip-address, identity-op, ifthen-both-branches
 // positive-control: indexof-result-unchecked, global-formatsettings-modified, is-prefix-not-boolean, compiler-magic-comments, checks-disabled-directive, empty-procedure-body, empty-db-password, bare-except
 // positive-control: case-with-too-few-branches, boolean-expression-complexity, component-fixed-pixels, control-fixed-bounds, confusable-identifier, local-field-prefix, local-shadows-field, default-encoding-io, event-call-without-assigned, free-of-parameter, float-equality-comparison, function-result-not-set, abstract-method-not-overridden, abstract-method-instantiation, argument-narrows, hides-ancestor-virtual, interface-reference-cycle
+// positive-control: same-variable-two-var-params, duplicate-logical-operand, empty-loop-body, format-specifier-invalid, format-argument-count, evaluation-order-dependence, create-inside-try, null-compare, registry-hklm-write, network-client-without-timeout, money-as-float, unneeded-forward-declaration, writeln-in-gui-app, start-value-lost-in-trygetvalue
 // positive-control: begin-end-pair-not-in-finally, dictionary-get-without-check, interface-holder-of-non-refcounted
 // positive-control: is-always-true, infinite-loop-no-exit, for-bound-modified-in-body, const-string-param-mutated, enum-bare-read-scoped, inherited-wrong-method, function-name-reads-itself, constant-index-out-of-range, address-of-local-returned, format-argument-count, inherited-called-twice, criticalsection-not-released, free-of-owned-item, freeonterminate-then-wait, createprocess-readonly-commandline, loop-condition-invariant, cookie-without-secure
 procedure TDLTV280Prec28ATest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
@@ -233,7 +274,8 @@ begin
     var Want: TArray<string>:= nil;
     var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Src, pFile));
     for var I: Integer:= 0 to High(Text) do
-      if Text[I].Contains(HIT_MARK) then
+      { a line can name the rule it is marked for }
+      if Text[I].EndsWith(HIT_MARK) or Text[I].EndsWith(HIT_MARK + ' ' + pRule) then
         Want:= Want + [(I + 1).ToString];
     Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
     Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile), pRule + ': finding lines vs HIT lines');
@@ -245,10 +287,16 @@ end;
 // positive-control: dfm-control-field-type-mismatch, dfm-required-field-without-control, dfm-hardcoded-credential
 procedure TDLTV280Prec28ATest.FormLines(const pRule, pFile, pLines: string);
 begin
+  FormLinesIn(pRule, FORM_FOLDER, pFile, pLines);
+end;
+
+// positive-control: dfm-property-not-declared, dfm-password-edit-unmasked, dfm-conflicting-accelerator
+procedure TDLTV280Prec28ATest.FormLinesIn(const pRule, pFolder, pFile, pLines: string);
+begin
   var Work: string:= TDLWorkDir.New('v280prec28a');
   try
     var Src: string;
-    var Json: string:= LintFixture(Work, pRule, FORM_FOLDER, Src);
+    var Json: string:= LintFixture(Work, pRule, pFolder, Src);
     Assert.AreEqual(pLines.Replace('-', ','), FindingLines(Json, pRule, pFile), pRule + ': finding lines');
   finally
     TDLWorkDir.Drop(Work);

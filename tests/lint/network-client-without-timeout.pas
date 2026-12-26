@@ -43,7 +43,7 @@ begin
   end;
 end;
 
-procedure NetClientNoTimeout;
+procedure NetClientNoTimeout; { no finding: THTTPClient starts with 60 seconds for every phase }
 var
   C: THTTPClient;
 begin
