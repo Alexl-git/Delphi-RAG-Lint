@@ -12,7 +12,7 @@ GetTickCount starts again at zero after 49.7 days. A deadline computed with it t
 ```pascal
 function TimedOut(AStart, ATimeoutMs: Cardinal): Boolean;
 begin
-  Result := GetTickCount - AStart > ATimeoutMs;
+  Result := GetTickCount > AStart + ATimeoutMs;
 end;
 ```
 
@@ -27,4 +27,4 @@ end;
 
 ## Delphi 5
 
-GetTickCount64 came with Delphi XE and needs Windows Vista. In Delphi 5 keep both values in Cardinal and compare the difference, never two absolute times.
+GetTickCount64 came with Delphi XE and needs Windows Vista. In Delphi 5 keep both values in Cardinal and compare the difference, never two absolute times. The difference needs overflow checks off ({$Q-}): with them on it raises EIntOverflow after the restart, and the rule then reports it.

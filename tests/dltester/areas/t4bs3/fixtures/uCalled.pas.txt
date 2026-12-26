@@ -6,7 +6,7 @@ function Elapsed: Cardinal;
 var
   T: Cardinal;
 begin
-  T := GETTICKCOUNT();
-  Result := T;
+  T := GETTICKCOUNT() + 500;
+  if T > 9 then Result := T;
 end;
 end.
