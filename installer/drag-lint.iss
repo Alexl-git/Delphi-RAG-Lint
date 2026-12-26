@@ -150,6 +150,9 @@ Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.scm"
 ; compiled in since 1.56; the setups of 1.38 to 1.55 installed these two
 Type: files; Name: "{app}\bin\rules\fresh-instance-as-argument.json"
 Type: files; Name: "{app}\bin\rules\fresh-instance-as-argument.scm"
+; compiled in since 2.9
+Type: files; Name: "{app}\bin\rules\gettickcount-wraparound.json"
+Type: files; Name: "{app}\bin\rules\gettickcount-wraparound.scm"
 
 [Files]
 ; ---- core: the engine and what it loads at start-up -------------------------
