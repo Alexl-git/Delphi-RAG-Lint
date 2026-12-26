@@ -39,7 +39,7 @@ type
     /// seam: all 1000 found, no skip note (1.68.3: ~10 s of per-name re-reads, rule skipped).</summary>
     [Test] procedure B2_ManyNamesInsideBudget;
     /// <summary>S1: lint-all --rule dfm-default-component-name --json, with the rule forced past the default budget,
-    /// prints the run's "rule budget: 1 skip(s)" line on stderr (1.68.3: nothing anywhere).</summary>
+    /// prints the run's "rule budget: 1 skip(s)" line on stderr (1.68.3: nothing anywhere) and the skip row in the document (2.8).</summary>
     [Test] procedure S1_JsonRunNamesSkipOnStderr;
   end;
 
@@ -172,7 +172,10 @@ begin
   FFx.Put('cfg.json', '{ "rule_time_budget_ms": 2000 }');  // 2.5 NONDET25: lint-all applies only an explicit budget
   var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint-all', '--db', FFx.Db, '--library-db', 'none', '--config', FFx.P('cfg.json'),
     '--rule', RULE_NAME, '--json', '--notices-in-findings'], [SEAM_VAR, RULE_NAME + '=2600']);  // past the 2000 ms budget of a small unit
-  Assert.AreEqual<Integer>(0, Length(TTwinKit.FindsOf(R.StdOut)),'the skipped rule reports nothing: ' + R.StdOut);
+  var Rules: TArray<string>:= nil;
+  for var F: TTwinFind in TTwinKit.FindsOf(R.StdOut) do Rules:= Rules + [F.Rule];
+  Assert.AreEqual(0, Count(Rules, RULE_NAME), 'the skipped rule reports nothing: ' + R.StdOut);
+  Assert.AreEqual(1, Count(Rules, RULE_NOTE), '2.8: the document names the skip, also with --rule: ' + R.StdOut);
   Assert.IsTrue(ContainsText(R.StdErr, 'rule budget: 1 skip(s)'), 'stderr names the skip: ' + R.StdErr);
 end;
 

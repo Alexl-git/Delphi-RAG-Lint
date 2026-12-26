@@ -6,6 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.8.0 -- unreleased
 
 ### IDE plugin and DL Console
+- Lint All opens the report of an incomplete run; it said that lint-all failed.
 - DL Console, Charts tab: **Project: Replace a font** shows every place with a box; **Replace selected** asks, then writes.
 - **The plugin windows follow the scaling of their monitor** (100, 125, 150, 200 %), and again when a window moves to a monitor with another scaling: Completion, Hover, the parameter hint, Structure, Find Usages, Search, Uses & Deps, Lint Options, the help line and the status strip. Texts are not cut; where a narrow dock has no room, the hint has the whole text.
 - Pop-ups open on the monitor of the editor, inside its work area, also on a monitor left of or above the main one.
@@ -24,6 +25,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
 
 ### Command line and MCP server
+- **Changes that scripts will notice: a lint run that left out a rule for lack of time is incomplete, not clean.** `lint` and `lint-all` name the unfinished rules in every output: the count line ends in `-- incomplete: N rule(s) not finished in time on M file(s): <rules>`, `--json` has a row `rule-skipped-budget` with `skipped_rules` and `incomplete: true`, SARIF a notification and the property `incomplete`. Without a finding the exit code is 2; it was 0. Rows `rule-skipped-error` carry `incomplete: true` too. A larger `rule_time_budget_ms` or `lint-all --no-budget` lets the rule finish.
 - `usages` over a group or everywhere names an index that no run has completed (`UNFINISHED`) in the note of the answer (`scope_note` in `--json`), so the IDE and the MCP server show it too.
 - `repo ddl` warns when a none record points to a parent without a none record (`none_record_gaps` in `--json`).
 - `--in` / `--file` join a path that a blank cut into several arguments. `dl-console --file` also reads a path in doubled quotes, with a stray quote or as a short 8.3 name; when it cannot read the file it shows the command line as it arrived and the right parameter line.

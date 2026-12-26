@@ -463,7 +463,8 @@ begin
   Writeln('  A source file that cannot be opened (locked) is named on stderr and in the --json document; such a run exits 2,');
   Writeln('  never 0. A settings file that cannot be read ends the run: error[unreadable-settings], exit 2, nothing linted.');
   Writeln('  A rule that raises costs only its own findings for that unit: named on stderr and in --json (rule-skipped-error); a run');
-  Writeln('  that would exit 0 then exits 2.');
+  Writeln('  that would exit 0 then exits 2. The same holds for a rule that ran over its time budget (rule-skipped-budget): the count');
+  Writeln('  line then says "incomplete" and names the rules.');
   Writeln('');
   Writeln('Defaults:');
   Writeln('  --db   no default. A verb with no --db resolves its database from the');

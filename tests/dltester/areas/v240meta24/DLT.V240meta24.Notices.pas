@@ -40,20 +40,20 @@ type
     /// <summary>lint-edges: lint-all --dl-only --json has no notice rule in the array; the notices file holds the lint-edges
     /// row with kind notice and its "edges" object; positive control: --notices-in-findings puts the row back.</summary>
     [Test] procedure N1_LintEdgesLeavesTheArray;
-    /// <summary>rule-skipped-budget (a 1 ms budget over a big routine): no such row in the array and the findings count falls
-    /// by the number of skipped files; the notices file holds one per skipped file; positive control as N1.</summary>
+    /// <summary>rule-skipped-budget (a 1 ms budget over a big routine): its row is no finding: marked kind notice in the array
+    /// (2.8: the array is incomplete without it), and the notices file holds one per skipped file; positive control as N1.</summary>
     [Test] procedure N2_RuleSkippedBudgetLeavesTheArray;
     /// <summary>third-party-skipped (a vendor folder the project compiles): out of the array, in the notices file with its
     /// files_skipped; positive control as N1.</summary>
     [Test] procedure N3_ThirdPartySkippedLeavesTheArray;
     /// <summary>A notice takes no part in --fail-on, the exit code or the summary count: with --fail-on info a project whose only
-    /// row was rule-skipped-budget exits 0 (2.3: 1); the stderr summary line names the notices ("notices: N").</summary>
+    /// row was rule-skipped-budget has 0 findings and exits 2, incomplete (2.8; 2.3: 1, 2.4: 0); the stderr summary line names the notices ("notices: N").</summary>
     [Test] procedure N4_NoticeIsNotCountedNorFailsTheRun;
     /// <summary>--format sarif: no result of a notice rule; the notices sit in runs[0].invocations[0].toolExecutionNotifications
     /// (level note, descriptor id = the notice rule).</summary>
     [Test] procedure N5_SarifCarriesNoticesAsNotifications;
     /// <summary>A baseline written with a notice in play holds no notice fingerprint, and the same run compared against it
-    /// is clean (no "new finding" from a notice).</summary>
+    /// has no new finding (exit 2, because the run is incomplete; 1 would be a finding).</summary>
     [Test] procedure N6_BaselineHoldsNoNoticeFingerprint;
     /// <summary>Every notice row of the notices file carries "kind":"notice" and a rule from the registry; a finding row never
     /// carries a kind (the finding shape is unchanged).</summary>
@@ -245,14 +245,17 @@ procedure TDLV240Meta24NoticesTest.N2_RuleSkippedBudgetLeavesTheArray;
 begin
   PutBudgetProject;
   var Doc: string:= Json(['--config', FFx.P('cfg.json'), '--notices-file', FFx.P(NOTICES)]);
-  Assert.IsFalse(TArray.Contains<string>(RulesIn(Doc), 'rule-skipped-budget'), 'not a finding: ' + Copy(Doc, 1, SHOWN));
+  Assert.IsTrue(Doc.Contains('"kind"'), 'marked as a notice: ' + Copy(Doc, 1, SHOWN));
   Assert.IsTrue(TFile.ReadAllText(FFx.P(NOTICES)).Contains('"rule-skipped-budget"'), 'one notice for the skipped file');
   var Legacy: string:= Json(['--config', FFx.P('cfg.json'), '--notices-in-findings']);
   var Skips: Integer:= 0;
   for var R: string in RulesIn(Legacy) do
     if R = 'rule-skipped-budget' then Inc(Skips);
+  var Rows: Integer:= 0;
+  for var R: string in RulesIn(Doc) do
+    if R = 'rule-skipped-budget' then Inc(Rows);
+  Assert.AreEqual(Skips, Rows, 'one row per skipped file in both shapes');
   Assert.IsTrue(Skips > 0, 'control: the 1 ms budget really skipped a rule (else this test proves nothing)');
-  Assert.AreEqual(Length(RulesIn(Legacy)) - Skips, Length(RulesIn(Doc)), 'the findings count falls by exactly the notices');
 end;
 
 procedure TDLV240Meta24NoticesTest.N3_ThirdPartySkippedLeavesTheArray;
@@ -270,7 +273,8 @@ begin
   PutBudgetProject;
   var Quiet: TC4Res:= FFx.Run(['lint-all', '--db', FFx.P(DB), '--library-db', 'none', '--config', FFx.P('cfg.json'),
     '--rule', 'rule-skipped-budget', '--fail-on', 'info', '--output', FFx.P('r.txt')]);
-  Assert.AreEqual(0, Quiet.Code, 'only a notice was made: exit 0; ' + Copy(Quiet.Out, 1, SHOWN));
+  Assert.AreEqual(2, Quiet.Code, 'only a notice was made: no finding (1), but incomplete; '
+     + Copy(Quiet.Out, 1, SHOWN));
   Assert.IsTrue(Quiet.Out.Contains('notices: '), 'stderr names the notices: ' + Copy(Quiet.Out, 1, SHOWN));
 end;
 
@@ -307,7 +311,8 @@ begin
   Assert.IsFalse(TFile.ReadAllText(FFx.P('base.json')).Contains('rule-skipped-budget'), 'no notice fingerprint');
   var C: TC4Res:= FFx.Run(['lint-all', '--db', FFx.P(DB), '--library-db', 'none', '--config', FFx.P('cfg.json'),
     '--baseline', FFx.P('base.json'), '--fail-on', 'info', '--output', FFx.P('r2.txt')]);
-  Assert.AreEqual(0, C.Code, 'the same run against its baseline is clean; ' + Copy(C.Out, 1, SHOWN));
+  Assert.AreEqual(2, C.Code, 'the same run against its baseline has no new finding (1), but is incomplete; '
+     + Copy(C.Out, 1, SHOWN));
 end;
 
 procedure TDLV240Meta24NoticesTest.N7_KindFieldOnlyOnNotices;
@@ -320,7 +325,11 @@ begin
   begin
     Assert.AreEqual('notice', K, 'every notice row says kind notice');
   end;
-  Assert.IsFalse(Doc.Contains('"kind"'), 'a finding row never carries kind: ' + Copy(Doc, 1, SHOWN));
+  var Marked: Integer:= (Doc.Length - Doc.Replace('"kind"', '').Length) div Length('"kind"');
+  var Skips: Integer:= 0;
+  for var R: string in RulesIn(Doc) do
+    if R = 'rule-skipped-budget' then Inc(Skips);
+  Assert.AreEqual(Skips, Marked, 'a finding row never carries kind: ' + Copy(Doc, 1, SHOWN));
 end;
 
 procedure TDLV240Meta24NoticesTest.N8_RulesJsonCarriesNoticeFlag;

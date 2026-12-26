@@ -2975,7 +2975,10 @@ begin
   end;
   { 2.4 META24: a notice made as a finding (rule-skipped-budget) leaves HERE, before the filter, the baseline, --fail-on and the count. }
   var NoticeFindings: TArray<TLintFinding>:= nil;
-  if not AArgs.NoticesInFindings then AFindings:= PartitionNotices(AFindings, NoticeFindings);
+  if not AArgs.NoticesInFindings then AFindings:= PartitionNotices(AFindings, NoticeFindings)
+  else if not (AArgs.AsJson or SameText(AArgs.Format, 'json')) then { the 2.3 shape: a line per file; --json gets its row below }
+    for var Late: TLintFinding in RuleSkipFindings do
+      if Late.RuleId = RULE_SKIPPED_BUDGET_ID then AFindings:= AFindings + [Late];
   MarkLspFindings(AFindings);
   { 2.2 LSPLINT guard 1: which edges this run read -- stderr for text / SARIF (stdout stays the report), a note row in JSON. }
   EdgeCensus:= TakeEdgeCensus(if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath);
@@ -5362,7 +5365,7 @@ begin
   begin
     if SkipUnreadable(EffPath) then { 2.6 LOCKENABLE26: nothing to analyse; the wrapper exits 2 }
     begin
-      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
+      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end));
     end;
   end;
   { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
@@ -5372,7 +5375,7 @@ begin
     Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) + TV210SchemaRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath) + TSecretFileChecks.ScanConfigFile(EffPath),
       ExceptRuleId(LaneRulesOff, AArgs.Rule),
       procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
-        [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
+        [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
 
     The IDE lints an unsaved buffer by writing %TEMP%\drag-lint-live-<tick>.pas
@@ -6524,6 +6527,7 @@ begin
     The guard asserts that NO output line names the snapshot, because a
     half-applied rewrite reads as correct in a spot check and quietly puts marks
     in the wrong file. }
+  if StandInLogical <> '' then RenameSkippedFile(EffPath, StandInLogical); { 2.8 }
   if StandInLogical <> '' then
     for var SiI: Integer := 0 to High(Findings) do
     begin
@@ -6562,7 +6566,7 @@ begin
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
     procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end,
+            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end,
     { Item 1b: the scanned set makes review-marker-unused and
       review-marker-malformed reachable from `lint` at all. Both were structurally
       impossible here -- this argument was nil -- so a file could carry a marker
@@ -9081,7 +9085,8 @@ begin
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
         + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
-        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix; { 1.71 DOCFIX }
+        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix { 1.71 DOCFIX }
+        + RuleTimeSummarySuffix; { 2.8 }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).
@@ -9210,9 +9215,8 @@ begin
   { 1.52 BUDGET (D9): the rules the per-rule time budget skipped, once per run (each file also got a rule-skipped-budget note) }
   { v169 DFMFLAKY: a machine-readable run gets the line on stderr -- with --rule the per-file note is narrowed
     away too, and a budget skip then dropped findings without a trace (M2022: 568 or 756 on one index) }
-  if RuleBudgetSummaryLine <> '' then
-    if IsMachineReadableOutput(AArgs) then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine)
-    else EmitNoteLine(AArgs, 'lint-all: ' + RuleBudgetSummaryLine);
+  { 2.8: always on stderr; stdout has the summary line, which says "incomplete" }
+  if RuleBudgetSummaryLine <> '' then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine);
   { v162 Q2RULES (G-52): estimated repair time, once per text run; an estimate, labelled as one }
   if RepairSurv <> nil then
   begin
@@ -9460,7 +9464,7 @@ begin
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
     procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end,
+            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix); end,
     Store { ADF Task 8: enables the store-backed doc-drift --fix path }
   );
 end; // function
