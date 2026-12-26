@@ -12,6 +12,7 @@ function RunCodeListVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils
   , System.StrUtils
   , System.Classes
@@ -270,6 +271,7 @@ begin
     Exit;
   end;
   try
+    CreateFolderOf(AOptions.Values[cfOutput]);
     TFile.WriteAllBytes(AOptions.Values[cfOutput], TEncoding.UTF8.GetBytes(LText));
     var LCount: Integer:= 0;
     for var LList: TCodeList in AAnswer.Lists do Inc(LCount, Length(LList.Rows));

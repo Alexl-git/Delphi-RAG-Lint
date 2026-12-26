@@ -61,6 +61,7 @@ function NotInDocBaseline(const AFile: string; const AItems: TArray<TDocSurfaceI
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.Generics.Collections
   , System.Generics.Defaults
   , System.IOUtils
@@ -195,6 +196,7 @@ begin
       Inc(Result, LCounts[LName]);
     end;
     { one name per line: the file lives in version control and is merged there }
+    CreateFolderOf(AFile);
     TFile.WriteAllText(AFile, LRoot.Format + sLineBreak, TUTF8Encoding.Create(False));
   finally
     LRoot.Free;

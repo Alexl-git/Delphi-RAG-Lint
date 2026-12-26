@@ -52,7 +52,10 @@ begin
     Fx.Put('fixture\VarInsp.pas', TT44Fix.UsedUnitNotResolvable3);
     var Idx: TDLProcResult:= TT4.Go(Fx, ['index', Fx.P('fixture'), '--db', Fx.Db]);
     FRec.Add('index exits 0', Idx.ExitCode = 0, 'exit=' + IntToStr(Idx.ExitCode));
-    var Out: string:= TT4.Go(Fx, ['lint-project', '--db', Fx.Db, '--rule', 'used-unit-not-resolvable']).Both.Replace(#13#10, #10);
+    { 2.8: the rule judges nothing without a platform library }
+    Fx.Put('lib\uRtlStandIn.pas', 'unit uRtlStandIn;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+    TT4.Go(Fx, ['index', Fx.P('lib'), '--db', Fx.P('lib.sqlite')]);
+    var Out: string:= TT4.Go(Fx, ['lint-project', '--db', Fx.Db, '--library-db', Fx.P('lib.sqlite'), '--rule', 'used-unit-not-resolvable']).Both.Replace(#13#10, #10);
     FRec.Add('flags ovctcmmn', Rx(Out, 'ovctcmmn'), 'out=' + Out);
     FRec.Add('does NOT flag TakeJob (project member)', not Rx(Out, '\bTakeJob\b.*used-unit-not-resolvable'), 'out=' + Out);
     FRec.Add('does NOT flag System.SysUtils (RTL net)', not Rx(Out, 'SysUtils'), 'out=' + Out);

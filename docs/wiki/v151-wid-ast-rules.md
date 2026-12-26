@@ -7,7 +7,7 @@ Six built-in rules read more of the source in 1.51. Defaults are unchanged: a ru
 * `division-by-zero-literal` also reports `X / Z` where `Z` is a constant of the same file declared as 0. `div` and `mod` by a zero constant are left to the compiler (E2098).
 * `repeated-else-if-condition` also reports a branch whose condition is already implied by an earlier one: `if A or B ... else if A`, and `if A ... else if A and B`.
 * `ui-access-in-thread` also reports `ShowMessage`, `ShowMessageFmt`, `MessageDlg`, `MessageDlgPos`, `.ShowModal` and `.Invalidate` inside a `TThread.Execute`.
-* `missing-inherited-ctor` / `missing-inherited-dtor` also check `AfterConstruction` and `BeforeDestruction` overrides. A body that touches `RefCount` (the `TInterfacedObject` idiom) is skipped.
+* `missing-inherited-ctor` / `missing-inherited-dtor` also check `AfterConstruction` and `BeforeDestruction` overrides. A body that touches `RefCount` (the `TInterfacedObject` idiom) is skipped. Since 2.8 `missing-inherited-ctor` is also silent when the ancestor's own constructor is empty, and it counts only ancestor constructors whose name begins with `Create`.
 * `interface-object-mixing` (OFF by default) also follows the variable that `Supports(X, IFoo, V)` assigns, and reports `DisposeOf` on an interface-held object.
 
 ## Try it

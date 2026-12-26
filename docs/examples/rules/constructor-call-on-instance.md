@@ -1,7 +1,6 @@
 ---
 rule: constructor-call-on-instance
 units: System.Classes
-also: used-before-assignment
 ---
 
 # constructor-call-on-instance
