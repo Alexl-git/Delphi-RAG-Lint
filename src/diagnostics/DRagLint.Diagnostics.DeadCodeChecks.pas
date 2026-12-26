@@ -2951,6 +2951,19 @@ var
     end;
   end;
 
+  { 2.9: True when the statement right before the try constructs ALhsNorm: a constructor that raises inside the try leaves
+    that object in the variable, and the finally frees it (a decorator built around the object it replaces). }
+  function ConstructedRightBefore(const ATryNode: TTSNode; const ALhsNorm: string): Boolean;
+  begin
+    var LTry: TTSNode:= ATryNode;
+    if (not LTry.Parent.IsNull) and (LTry.Parent.NodeType = 'statement') then LTry:= LTry.Parent;
+    var LPrev: TTSNode:= LTry.PrevNamedSibling;
+    while (not LPrev.IsNull) and (LPrev.NodeType = 'comment') do LPrev:= LPrev.PrevNamedSibling;
+    if LPrev.IsNull then Exit(False);
+    var LStmt: TTSNode:= UnwrapStmt(LPrev);
+    Result:= IsConstructorAssignment(LStmt) and (LowerCase(NormaliseText(NodeStr(LStmt.ChildByField('lhs')))) = ALhsNorm);
+  end;
+
   { True when an anonymous method in the routine around ANode uses the local ALower. The compiler keeps such a local in
     an object of its own, and the fields of an object start as nil. }
   function CapturedByAnonymousMethod(const ANode: TTSNode; const ALower: string): Boolean;
@@ -3511,6 +3524,7 @@ var
             { 2.5 FPFIX26-A: a BARE target that no enclosing routine declares is a field or a global
               (zero-initialised); qualified targets keep the Fix 4 behaviour. }
             if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm)
+              and not ConstructedRightBefore(N, CtorLhsNorm)
               and not ((NilAssignedBeforeTry(N, CtorLhsNorm) or CapturedByAnonymousMethod(N, CtorLhsNorm)) and TryFinallyFreesVar(N, CtorLhsNorm, False))
               and ((CtorLhs.NodeType <> 'identifier') or DeclaredInEnclosingRoutine(N, CtorLhsNorm)) then
               EmitAt(Stmt, 'create-inside-try',

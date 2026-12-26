@@ -540,6 +540,25 @@ begin
   end;
 end;
 
+{ 2.9: True when the and chain compares the left side of AItem with another value too: (Get = 'R') and (Get = 'E') holds only
+  when Get is a routine that answers something new each time, so a repeated operand is no repetition. }
+function ReadsOn(const AItem: TTSNode; const AChain: TList<TTSNode>; const ASrc: TBytes): Boolean;
+
+  function Side(const ANode: TTSNode; const AField: string): string;
+  begin
+    var LNode: TTSNode:= Unwrap(ANode);
+    if (LNode.NodeType <> 'exprBinary') or LNode.ChildByField('operator').IsNull or (LNode.ChildByField('operator').NodeType <> 'kEq') then Exit('');
+    Result:= Squash(SrcText(LNode.ChildByField(AField), ASrc));
+  end;
+
+begin
+  var LLeft: string:= Side(AItem, 'lhs');
+  if LLeft = '' then Exit(False);
+  for var LOther: TTSNode in AChain do
+    if (Side(LOther, 'lhs') = LLeft) and (Side(LOther, 'rhs') <> Side(AItem, 'rhs')) then Exit(True);
+  Result:= False;
+end;
+
 procedure CheckDuplicates(const ACtx: TV151FileCtx; const AChain: TList<TTSNode>; const AOp: string; const ASrc: TBytes;
   AFound: TList<TLintFinding>);
 var
@@ -561,7 +580,7 @@ begin
         Seen.Add(Key, True);
         Continue;
       end;
-      if Told.ContainsKey(Key) then Continue;
+      if Told.ContainsKey(Key) or ((AOp = 'kAnd') and ReadsOn(Item, AChain, ASrc)) then Continue;
       Told.Add(Key, True);
       AFound.Add(NodeFinding(ACtx.Path, RULE_DUP_OPERAND, SEVERITY_WARNING,
         Format('Operand ''%s'' appears twice in the same %s chain; the second one adds nothing (copy-paste error?)',

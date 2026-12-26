@@ -2581,6 +2581,15 @@ var
     Result:= False;
   end;
 
+  { 2.9: True when the unit of the form is indexed and declares no such control: the form inherits it, and the ancestor form masks it. }
+  function InheritedControl(const AForm, AName: string): Boolean;
+  begin
+    var LSymbols: TArray<TSymbol>:= AStore.FindSymbolsByFile(ChangeFileExt(AForm, '.pas'));
+    Result:= LSymbols <> nil;
+    for var LSymbol: TSymbol in LSymbols do
+      if SameText(LSymbol.Name, AName) then Exit(False);
+  end;
+
   function NameLooksLikePassword(const AName: string): Boolean;
   begin
     Result:= ContainsText(AName, 'pass') or ContainsText(AName, 'pwd');
@@ -2626,7 +2635,7 @@ begin
         TypeLits.AddOrSetValue(Lit.StartLine, Lit);
       for Pair in Cand do
       begin
-        if Masked.ContainsKey(Pair.Key) then Continue;
+        if Masked.ContainsKey(Pair.Key) or InheritedControl(Path, Pair.Value.Name) then Continue;
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId   := 'dfm-password-edit-unmasked';
         F.Severity := 'info';

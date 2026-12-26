@@ -2343,11 +2343,15 @@ end;
 
 { The variable an argument names, '' when it is something else. }
 function TFlowRun.VariableText(const AArg: TTSNode): string;
+const
+  OMITTED_ARG = 'EmptyParam';
 begin
   Result:= '';
   if (not MatchStr(AArg.NodeType, ['identifier', 'exprDot', 'exprSubscript'])) or HasNode(AArg, ['exprCall', 'lambda']) then Exit;
   Result:= Flat(AArg);
   if StartsStr(SELF_PREFIX, Result) then Delete(Result, 1, Length(SELF_PREFIX));
+  { stands for an argument that is left out, one for every place }
+  if SameText(Result, OMITTED_ARG) or EndsText('.' + OMITTED_ARG, Result) then Result:= '';
 end;
 
 procedure TFlowRun.CheckCallArgs(const ACall: TTSNode);

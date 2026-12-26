@@ -458,6 +458,7 @@ procedure TOOScan.CheckMoney(const ARoot: TTSNode);
 const
   DECL_KINDS: array[0..3] of string = ('declField', 'declVar', 'declArg', 'declProp');
 begin
+  if IsTypeLibraryImport then Exit; { 2.9: the types are those of the library }
   var List:= TList<TTSNode>.Create;
   var Generated:= DbRadRows(FSrc);
   try
@@ -471,7 +472,8 @@ begin
       var Ty: string:= Low(TypeN);
       if not MatchStr(Ty, FLOAT_TYPES) then Continue;
       var Money: Boolean:= False;
-      var Other: Boolean:= False;
+      { 2.9: the amount by which a routine changes a colour }
+      var Other: Boolean:= (D.NodeType = 'declArg') and MatchStr('amount', NameTokens(Txt(NameN))) and (ContainsStr(Low(D.Parent), 'color') or ContainsStr(Low(D.Parent), 'rgb'));
       for var Tok: string in NameTokens(Txt(NameN)) do
       begin
         if MatchStr(Tok, NOT_MONEY_TOKENS) then Other:= True;
@@ -619,7 +621,8 @@ begin
           try
             Gather(Decls[J], 'identifier', Ids);
             for var Id: TTSNode in Ids do
-              if Low(Id) = Name then Used:= True;
+              { 2.9: a generic type is declared as IWhen<T> and used as IWhen<T> or IWhen<Integer>: the name before the < counts }
+              if (Low(Id) = Name) or StartsStr(Low(Id) + '<', Name) then Used:= True;
           finally
             Ids.Free;
           end;

@@ -10474,6 +10474,8 @@ var
     Result:= TEncoding.UTF8.GetString(Src, S, L);
   end;
 
+  function BadSpec(const ALit: string): string; forward;
+
   { Ordered conversion chars (lowercased) in a Format literal, excluding %% escapes. }
   { Conversion chars (lowercased) in a Format literal, excluding %% escapes. Sets
     AComplex when the format uses an argument index (%N:) or a *-width/precision,
@@ -10490,7 +10492,8 @@ var
     Body:= ALit;
     if (Length(Body) >= 2) and (Body[1] = '''') then Body:= Copy(Body, 2, Length(Body) - 2);
     Body:= StringReplace(Body, '%%', '', [rfReplaceAll]);
-    if TRegEx.IsMatch(Body, '%\d+\s*:') then AComplex:= True; { %N: argument index }
+    if TRegEx.IsMatch(Body, '%\d*\s*:') then AComplex:= True; { %N: argument index; %: is index 0 }
+    if BadSpec(ALit) <> '' then AComplex:= True; { what follows a malformed specifier pairs with no known argument }
     Kinds:= TList<Char>.Create;
     try
       for M in TRegEx.Matches(Body, '%[-+ 0#]*(\d+|\*)?(\.(\d+|\*)?)?([a-zA-Z])') do
@@ -10537,7 +10540,7 @@ var
         Continue;
       end;
       while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J);
-      if (J > I + 1) and (J <= Length(Body)) and (Body[J] = ':') then Inc(J) else J:= I + 1; { %N: argument index }
+      if (J <= Length(Body)) and (Body[J] = ':') then Inc(J) else J:= I + 1; { %N: argument index; %: is index 0 }
       if (J <= Length(Body)) and (Body[J] = '-') then Inc(J);
       if (J <= Length(Body)) and (Body[J] = '*') then Inc(J)
       else while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J);
@@ -10581,7 +10584,7 @@ var
     F:= Default(TLintFinding);
     F.RuleId  := 'format-specifier-invalid';
     F.Severity:= 'error';
-    F.Message := Format('Format string has an invalid specifier "%s" -- Format raises EConvertError at run time.', [Bad]);
+    F.Message := Format('Format string has an invalid specifier "%s" -- Format raises EConvertError or ends the text there.', [Bad]);
     F.FilePath:= AFile;
     F.StartLine:= Integer(P.Row   ) + 1;
     F.StartCol := TAstParseCache.CharCol(AFile, P);

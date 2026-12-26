@@ -182,4 +182,67 @@ object TabForm: TTabForm
       TabOrder = 11
     end
   end
+  object pnlHeads: TPanel
+    Left = 8
+    Top = 408
+    Width = 500
+    Height = 90
+    TabOrder = 4
+    object edBody: TEdit
+      Left = 8
+      Top = 60
+      Width = 100
+      Height = 21
+      TabOrder = 0
+    end
+    object pnlCaptionOnly: TPanel
+      Left = 8
+      Top = 8
+      Width = 100
+      Height = 21
+      TabOrder = 1
+      object pnlDeep: TPanel
+        Left = 2
+        Top = 2
+        Width = 60
+        Height = 17
+        TabOrder = 0
+        object stDeep: TStaticText
+          Left = 2
+          Top = 2
+          Width = 40
+          Height = 13
+          TabOrder = 0
+        end
+      end
+    end
+  end
+  object pnlFilled: TPanel
+    Left = 308
+    Top = 408
+    Width = 500
+    Height = 90
+    TabOrder = 5
+    object edBelow: TEdit
+      Left = 8
+      Top = 60
+      Width = 100
+      Height = 21
+      TabOrder = 0
+    end
+    object pnlWithEdit: TPanel
+      Left = 8
+      Top = 8
+      Width = 100
+      Height = 21
+      TabOrder = 1
+      object edInside: TEdit
+        Left = 2
+        Top = 2
+        Width = 60
+        Height = 17
+        TabOrder = 0
+      end
+    end
+  end
 end
