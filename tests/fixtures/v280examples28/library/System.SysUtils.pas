@@ -13,6 +13,13 @@ type
     property Message: string read FMessage write FMessage;
   end;
 
+  TEncoding = class(TObject)
+  private
+    class var FUtf8: TEncoding;
+  public
+    class property UTF8: TEncoding read FUtf8;
+  end;
+
 procedure Sleep(AMilliseconds: Cardinal);
 function Format(const AFormat: string; const AArgs: array of const): string;
 

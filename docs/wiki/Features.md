@@ -235,6 +235,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Field repository DFM lint rules (repo-size-drift and five more)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field repository lookup lint rules (keyfields drift, dataset missing)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field written but never read (lint rule)](field-written-never-read) | `lint-all` |  |
+| [Files under a lock or in frequent events, old names in comments (three rules)](fact-rules) | `lint-all`; `lint` |  |
 | [Finalization reaching a unit already finalized (lint rule)](finalization-after-dependency) | `lint-all` |  |
 | [Fix all in project](Fix-all-in-project) | Structure form: Fix all in project |  |
 | [Fix all in unit](Fix-all-in-unit) | Structure form: Fix all in unit; `lint` |  |

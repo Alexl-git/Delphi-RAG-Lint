@@ -2,6 +2,78 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## comment-names-missing-member
+
+A comment names Class.Member and the class has no such member (renamed, moved or removed)
+
+The method was called Clear before. The compiler reads no comments, so the old name stays there, and the next reader searches for a method that does not exist.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Carts;
+
+interface
+
+type
+  TCart = class
+  private
+    FCount: Integer;
+  public
+    procedure Add;
+    procedure Empty;
+  end;
+
+implementation
+
+procedure TCart.Add;
+begin
+  // The counter starts again only in TCart.Clear
+  Inc(FCount);
+end;
+
+procedure TCart.Empty;
+begin
+  FCount := 0;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Carts;
+
+interface
+
+type
+  TCart = class
+  private
+    FCount: Integer;
+  public
+    procedure Add;
+    procedure Empty;
+  end;
+
+implementation
+
+procedure TCart.Add;
+begin
+  // The counter starts again only in TCart.Empty
+  Inc(FCount);
+end;
+
+procedure TCart.Empty;
+begin
+  FCount := 0;
+end;
+
+end.
+```
+
 ## doc-cref-unresolved
 
 A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)

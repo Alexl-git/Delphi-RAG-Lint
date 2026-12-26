@@ -157,11 +157,13 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 * [`integer-division-to-float`](Rule-Examples-bug-patterns-e-m#integer-division-to-float) - Integer `div` assigned to a floating-point variable -- the fraction is lost before the assignment; use `/` if a real quotient was meant.
 * [`interface-object-mixing-across-routines`](Rule-Examples-bug-patterns-e-m#interface-object-mixing-across-routines) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](Rule-Examples-bug-patterns-e-m#invalid-regex-literal) - Regular-expression literal does not compile -- the call will raise at run time
+* [`io-in-frequent-ui-event`](Rule-Examples-bug-patterns-e-m#io-in-frequent-ui-event) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-bug-patterns-e-m#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 * [`large-magic-number`](Rule-Examples-bug-patterns-e-m#large-magic-number) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](Rule-Examples-bug-patterns-e-m#length-zero-compare) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](Rule-Examples-bug-patterns-e-m#local-time-as-instant) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
 * [`lock-empty-region`](Rule-Examples-bug-patterns-e-m#lock-empty-region) - A lock is taken and given back at once, with nothing in between. A destructor and a pair with a comment between the calls are not reported. Needs --db
+* [`lock-held-over-io`](Rule-Examples-bug-patterns-e-m#lock-held-over-io) - A file, a database or the network is used while a lock is held that another routine takes for work in memory: that routine waits for it; lint-all only
 * [`lock-on-shared-object`](Rule-Examples-bug-patterns-e-m#lock-on-shared-object) - Monitor taken on Self of a class other units can see: any caller holding the instance can take the same lock
 * [`lock-on-unsuitable-object`](Rule-Examples-bug-patterns-e-m#lock-on-unsuitable-object) - A lock is taken on a string, a class reference, the global Application or Screen, or on an object that only this call of the routine can see. Needs --db
 * [`lock-order-inversion`](Rule-Examples-bug-patterns-e-m#lock-order-inversion) - Two locks are taken in opposite order in two places (directly or through a call) -- two threads can deadlock
@@ -414,6 +416,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 771. A 
 
 ## documentation
 
+* [`comment-names-missing-member`](Rule-Examples-documentation#comment-names-missing-member) - A comment names Class.Member and the class has no such member (renamed, moved or removed)
 * [`doc-cref-unresolved`](Rule-Examples-documentation#doc-cref-unresolved) - A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
 * [`doc-drift`](Rule-Examples-documentation#doc-drift) - DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)
 * [`doc-engine-refresh`](Rule-Examples-documentation#doc-engine-refresh) - Engine-written doc text (managed facts block or marked \<summary>) is behind the index -- run lint --fix or document --apply to refresh it
