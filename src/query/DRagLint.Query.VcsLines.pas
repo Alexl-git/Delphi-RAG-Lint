@@ -265,29 +265,38 @@ begin
   end;
 end;
 
+type
+  TToolUse = record
+    Starts: Integer;
+    { why the first file that could not be read was not }
+    Refusal: string;
+  end;
+
 { One start for the files pFirst .. pLast; when it fails, one start per file, because one bad file stops the whole command. }
 procedure ReadHgFiles(const pCopy: TVcsWorkingCopy; const pPaths: TArray<string>; pFirst, pLast: Integer; const pPlace: TCommitPlace;
-  var pStarts: Integer; var pRefusal: string; var pInto: TArray<TVcsFileLines>);
+  var pUse: TToolUse; var pInto: TArray<TVcsFileLines>);
 begin
   var At:= TDictionary<string, Integer>.Create;
   try
-    var Names:= '';
+    var Names: TArray<string>;
+    SetLength(Names, pLast - pFirst + 1);
     for var I:= pFirst to pLast do
     begin
       At.AddOrSetValue(pPaths[I].Replace('\', '/').ToLowerInvariant, I);
-      Names:= Names + ' "path:' + pPaths[I] + '"';
+      Names[I - pFirst]:= ' "path:' + pPaths[I] + '"';
     end;
+    var Command:= Format(HG_LINES, [string.Join('', Names)]);
     var Text, Refusal: string;
-    Inc(pStarts);
-    if ReadToolText(pCopy, '', Format(HG_LINES, [Names]), 'the lines', Text, Refusal) then
+    Inc(pUse.Starts);
+    if ReadToolText(pCopy, '', Command, 'the lines', Text, Refusal) then
       ReadHgText(Text, At, pPlace, pInto)
     else if pLast > pFirst then
       for var I:= pFirst to pLast do
-        ReadHgFiles(pCopy, pPaths, I, I, pPlace, pStarts, pRefusal, pInto)
-    else if pRefusal = '' then
+        ReadHgFiles(pCopy, pPaths, I, I, pPlace, pUse, pInto)
+    else if pUse.Refusal = '' then
     begin
-      Inc(pStarts);
-      pRefusal:= Refusal + ': ' + ToolComplaint(pCopy, '', Format(HG_LINES, [Names]));
+      Inc(pUse.Starts);
+      pUse.Refusal:= Refusal + ': ' + ToolComplaint(pCopy, '', Command);
     end;
   finally
     At.Free;
@@ -316,6 +325,7 @@ begin
     end;
     Exit;
   end;
+  var Use:= Default(TToolUse);
   var First:= 0;
   while First <= High(pPaths) do
   begin
@@ -326,9 +336,11 @@ begin
       Inc(Last);
       Inc(Size, pPaths[Last].Length + Length(' "path:"'));
     end;
-    ReadHgFiles(pCopy, pPaths, First, Last, pPlace, pStarts, pRefusal, Result);
+    ReadHgFiles(pCopy, pPaths, First, Last, pPlace, Use, Result);
     First:= Last + 1;
   end;
+  Inc(pStarts, Use.Starts);
+  pRefusal:= Use.Refusal;
 end;
 
 end.

@@ -6,9 +6,6 @@ unit DRagLint.CLI.RoutineHistory;
 
 interface
 
-uses
-  DRagLint.Report.RoutineHistoryStore;
-
 type
   /// <summary>The flags `routine-history` accepts.</summary>
   TRoutineHistoryFlag = (rhDb, rhIn, rhName, rhTop, rhMaxFiles, rhNoNames, rhJson, rhHelp, rhOutputEncoding);
@@ -25,19 +22,13 @@ const
 /// else.</remarks>
 function RunRoutineHistoryVerb: Integer;
 
-/// <summary>Says on stderr what a refresh did and what it could not do.</summary>
-/// <param name="pVerb">The verb that ran it.</param>
-/// <param name="pCounts">What it did.</param>
-/// <param name="pStore">Names its problems.</param>
-procedure ReportRefresh(const pVerb: string; const pCounts: TRefreshCounts; pStore: TRoutineHistoryStore);
-
 implementation
 
 uses
   System.SysUtils, System.JSON, System.Math, System.Generics.Collections, System.Generics.Defaults, Data.DB,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared text every verb uses
   DRagLint.Core.JsonFile, DRagLint.CLI.HelpText, DRagLint.Report.ChangeHistory,
-  DRagLint.Report.RoutineHistory; // dl:unit DRagLint.Report.RoutineHistory accepted -- history_limits is one text for every place that shows the numbers
+  DRagLint.Report.RoutineHistoryStore, DRagLint.Report.RoutineHistory; // dl:unit DRagLint.Report.RoutineHistory accepted -- history_limits is one text for every place that shows the numbers
 
 const
   VERB = 'routine-history';
@@ -62,11 +53,11 @@ type
     NoNames, Json, ShowHelp: Boolean;
   end;
 
-procedure ReportRefresh(const pVerb: string; const pCounts: TRefreshCounts; pStore: TRoutineHistoryStore);
+procedure ReportRefresh(const pCounts: TRefreshCounts; pStore: TRoutineHistoryStore);
 begin
-  Writeln(ErrOutput, pVerb + ': history: ' + pCounts.Text);
+  Writeln(ErrOutput, VERB + ': history: ' + pCounts.Text);
   for var Problem in pStore.Problems do
-    Writeln(ErrOutput, pVerb + ': history: ' + Problem);
+    Writeln(ErrOutput, VERB + ': history: ' + Problem);
 end;
 
 function FlagOf(const pText: string): TRoutineHistoryFlag;
@@ -221,7 +212,7 @@ begin
   var Store:= TRoutineHistoryStore.Create(pOptions.DbPath);
   try
     var Counts:= Store.Refresh(FilesOfRoutines(Rows), pOptions.MaxFiles, Length(Rows) = Length(All));
-    ReportRefresh(VERB, Counts, Store);
+    ReportRefresh(Counts, Store);
     FillHistories(Rows, Store);
     var Known:= Ordered(Rows);
     if Length(Known) = 0 then

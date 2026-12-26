@@ -32,7 +32,6 @@ uses
   , DRagLint.Doc     .Regions   { v(ADP2 T9): TDocRegions.FormatPhase2FactLines -- the shared formatter }
   , DRagLint.Index   .Manifest  { v(ADP2 T9): LoadDocComplexityMin -- same threshold `document` uses }
   , DRagLint.Query   .Callers   { v(hover bundle): the shared caller queries the CLI also renders from }
-  , DRagLint.Report  .RoutineHistory { 2.9 HISTORY29: the 'Last changed:' line of the hover }
   , DRagLint.Query   .HoverModel{ v(hover bundle): the shared model assembly `hover --format json` uses }
   , DRagLint.Query   .UsageScope{ 1.52 FUSCOPE: the Find Usages scope references honour }
   , DRagLint.LSP     .Context   { S0: ILspServerContext + the feature registry }
@@ -2656,6 +2655,7 @@ implementation
 uses
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   DRagLint.Core.JobObject, { CreateProcessOwnHandles }
+  DRagLint.Report.RoutineHistory, { 2.9 HISTORY29: the 'Last changed:' line of the hover }
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
   DRagLint.Lint.FixTier, { POSSIBLE_FIX_NOTE: a possible fix is in no "fix all" }

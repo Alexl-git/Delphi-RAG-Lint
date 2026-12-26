@@ -82,7 +82,7 @@ type
     FEntries: TDictionary<string, TEntry>;
     FNames: TAuthorNames;
     FProblems: TArray<string>;
-    FTools: string;
+    FKinds: set of TVcsKind;
     FDirty: Boolean;
     procedure AddProblem(const pText: string);
     procedure Clear;
@@ -92,6 +92,7 @@ type
     procedure DropRoot(pRoot: Integer);
     function RootOf(const pCopy: TVcsWorkingCopy; var pStarts: Integer): Integer;
     procedure ReadCopy(const pCopy: TVcsWorkingCopy; pRoot: Integer; const pFiles: TArray<TIndexedFile>; const pPaths: TArray<string>; var pCounts: TRefreshCounts);
+    function GetTools: string;
     function AddCommit(const pCommit: TVcsLineCommit; pMap: TMailmap): Integer;
   public
     /// <summary>Reads the store of an index; one that is missing, damaged or of another version is empty.</summary>
@@ -115,7 +116,7 @@ type
     /// <summary>The people by position. Owned by the store.</summary>
     property Names: TAuthorNames read FNames;
     /// <summary>'git', 'hg', 'git, hg', or '' when Refresh found no working copy.</summary>
-    property Tools: string read FTools;
+    property Tools: string read GetTools;
     /// <summary>What Refresh could not read or write; each reason once.</summary>
     property Problems: TArray<string> read FProblems;
   end;
@@ -199,6 +200,14 @@ begin
   inherited;
 end;
 
+function TRoutineHistoryStore.GetTools: string;
+begin
+  var Kinds: TArray<string>:= [];
+  for var Kind in FKinds do
+    Kinds:= Kinds + [VcsKindName(Kind)];
+  Result:= string.Join(', ', Kinds);
+end;
+
 procedure TRoutineHistoryStore.AddProblem(const pText: string);
 begin
   if not TArray.Contains<string>(FProblems, pText) then
@@ -256,8 +265,11 @@ begin
   try
     Lines:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(FPath)).Split([#10], TStringSplitOptions.ExcludeEmpty);
   except
-    on EStreamError do
-      Exit; { another run writes it: this one goes without }
+    on E: EStreamError do
+    begin
+      AddProblem('the history beside the index could not be opened: ' + E.Message); { another run writes it: this one goes without }
+      Exit;
+    end;
   end;
   if (Length(Lines) = 0) or (Lines[0] <> STORE_FORMAT) then
     Exit;
@@ -272,14 +284,14 @@ end;
 { Written beside the target and moved over it, so that a reader never sees half a file. }
 procedure TRoutineHistoryStore.Save;
 begin
-  var Names:= FNames.Names;
+  var People:= FNames.Names;
   var Text:= TStringBuilder.Create;
   try
     Text.Append(STORE_FORMAT).Append(#10);
     for var R in FRoots do
       Text.Append(string.Join(#9, TArray<string>.Create(ROW_ROOT, VcsKindName(R.Kind), R.Head, R.Mailmap, R.Path))).Append(#10);
     for var C in FCommits do
-      Text.Append(string.Join(#9, TArray<string>.Create(ROW_COMMIT, C.Id, IntToStr(C.TimeUnix), Names[C.Author].Replace(#9, ' ')))).Append(#10);
+      Text.Append(string.Join(#9, TArray<string>.Create(ROW_COMMIT, C.Id, IntToStr(C.TimeUnix), People[C.Author].Replace(#9, ' ')))).Append(#10);
     for var Pair in FEntries do
       Text.Append(string.Join(#9, TArray<string>.Create(ROW_FILE, Pair.Value.Sha, IntToStr(Pair.Value.Root), Pair.Key, Pair.Value.Runs))).Append(#10);
     var Temp:= FPath + '.' + IntToStr(GetCurrentProcessId) + '.tmp';
@@ -451,8 +463,8 @@ begin
             Works.Add(Work);
             Work.Copy:= Found;
             Work.Root:= RootOf(Found, Result.Starts);
-            if (Work.Root <> NO_ROOT) and not FTools.Contains(VcsKindName(Found.Kind)) then
-              FTools:= FTools + (if FTools = '' then '' else ', ') + VcsKindName(Found.Kind);
+            if Work.Root <> NO_ROOT then
+              Include(FKinds, Found.Kind);
             if (Found.Kind = vkGit) and TFile.Exists(TPath.Combine(Found.Root, GIT_SHALLOW)) then
               AddProblem('a working copy is a shallow clone: lines older than the clone are given to its oldest commit');
           end;
