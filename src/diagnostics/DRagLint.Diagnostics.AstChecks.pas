@@ -10796,6 +10796,24 @@ var
     Result:= AHandled.IndexOf(LowerCase(Trim(NodeStr(Args.NamedChild(0))))) >= 0;
   end;
 
+  { 2.8 PREC28-B: True when a property at or below N reads the field AField: `property Error: string read FError`. }
+  function PropertyReads(const N: TTSNode; const AField: string): Boolean;
+  begin
+    if N.NodeType = 'declProp' then Exit(SameText(Trim(NodeStr(N.ChildByField('getter'))), AField));
+    Result:= False;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if PropertyReads(N.NamedChild(I), AField) then Exit(True);
+  end;
+
+  { 2.8 PREC28-B: FError := E.Message where a property hands FError out: the owner of the object reads what went wrong.
+    A field without such a property says nothing to anybody outside (ruling R22). }
+  function KeptForProperty(const AAssignment, ALhs: TTSNode): Boolean;
+  begin
+    Result:= (not ALhs.IsNull) and (ALhs.NodeType = 'identifier')
+      and TRegEx.IsMatch(NodeStr(AAssignment.ChildByField('rhs')), '\.\s*Message\b', [roIgnoreCase])
+      and PropertyReads(PF.Tree.RootNode, Trim(NodeStr(ALhs)));
+  end;
+
   function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@ce0c -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I  : Integer;
@@ -10829,8 +10847,7 @@ var
       { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form. One bare word, 'error', or '' tells nothing }
       if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^([\w.]+\.)?(Caption|SimpleText)$', [roIgnoreCase])
         and not TRegEx.IsMatch(Trim(NodeStr(N.ChildByField('rhs'))), '^''\S*''$') then Exit(True);
-      { 2.8 PREC28-B: FErrorMessage := E.Message keeps the text in a field of the object }
-      if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^F[A-Z]\w*$') and LowerCase(NodeStr(N)).Contains('.message') then Exit(True);
+      if KeptForProperty(N, Lhs) then Exit(True);
     end;
     if (N.NodeType = 'identifier') or (N.NodeType = 'exprCall') or (N.NodeType = 'exprDot') then
     begin

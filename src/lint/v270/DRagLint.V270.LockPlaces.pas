@@ -340,6 +340,23 @@ begin
   Result:= (ADeclId = UNKNOWN_LOCK) or (ALock.Place.DeclId = ADeclId);
 end;
 
+{ Two entries say the same: one lock, held in one way, taken at one place. Shared and exclusive are two. }
+function IsSameHold(const ALeft, ARight: THeldLock): Boolean;
+begin
+  Result:= (ALeft.Place.DeclId = ARight.Place.DeclId) and (ALeft.Place.Root = ARight.Place.Root) and
+    (ALeft.Place.FirstOwnerId = ARight.Place.FirstOwnerId) and (ALeft.Place.Trail = ARight.Place.Trail) and
+    (ALeft.Place.IsMonitor = ARight.Place.IsMonitor) and (ALeft.IsShared = ARight.IsShared) and
+    (ALeft.Line = ARight.Line) and (ALeft.Path = ARight.Path);
+end;
+
+{ AHeld stays a set. Without that a chain of routines that each call the next one twice doubles the list at every level. }
+procedure Hold(AHeld: TList<THeldLock>; const ALock: THeldLock);
+begin
+  for var LThere: THeldLock in AHeld do
+    if IsSameHold(LThere, ALock) then Exit;
+  AHeld.Add(ALock);
+end;
+
 { One call on the way: what it takes is added when AIsTaken, what it gives back is removed. A release of a lock that was not
   taken here goes to AGiven. }
 procedure TLockPlaces.Pass(ARoutine: TPathRoutine; const ANode: TPathNode; AHeld: TList<THeldLock>; AIsTaken: Boolean;
@@ -357,7 +374,8 @@ var
         AHeld.Delete(I);
         LFound:= True;
       end;
-    if not LFound or (ADeclId = UNKNOWN_LOCK) then AGiven:= AGiven + [ADeclId];
+    { one entry per lock, for the same reason as in Hold }
+    if (not LFound or (ADeclId = UNKNOWN_LOCK)) and not TArray.Contains<Int64>(AGiven, ADeclId) then AGiven:= AGiven + [ADeclId];
   end;
 
 begin
@@ -370,7 +388,7 @@ begin
     LLock.IsShared:= LAct = laShare;
     LLock.Path:= ARoutine.Path;
     LLock.Line:= ARoutine.Calls[ANode.Call].Line;
-    AHeld.Add(LLock);
+    Hold(AHeld, LLock);
   end
   else if FPaths.Find(ARoutine.Calls[ANode.Call].TargetId, LTarget) then
   begin
@@ -381,7 +399,7 @@ begin
       begin
         var LSeen: THeldLock:= LLock;
         LSeen.Place:= FromCaller(ARoutine, ANode, LLock.Place);
-        AHeld.Add(LSeen);
+        Hold(AHeld, LSeen);
       end;
   end;
 end;
