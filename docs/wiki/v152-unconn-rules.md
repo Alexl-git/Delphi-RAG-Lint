@@ -34,6 +34,9 @@ TcxZoomTrackBar, TcxCheckGroup, TdxBarSpinEdit, TdxBarDateCombo, TcxBarEditItem,
   in any indexed file: a reference bound to its field, or an unresolved reference of that name. Reading a control's state (`chkAll.Checked`, `btnBold.Down`)
   is a reference, so such a control is connected.
 
+* and, since 2.8, no other way in: a TUpDown does not name it in `Associate`, and the unit does not walk
+  `Controls[]` / `Components[]` while asking `is` for the control's class.
+
 The finding sits on the control's field declaration in the `.pas` (on the `.dfm` object line
 when the form class has no field for it). Never reported: labels, panels, bevels, layout items
 and every other passive class; a menu item with sub-items; a separator (`Caption = '-'`, tool

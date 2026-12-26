@@ -628,7 +628,8 @@ begin
   var Rows:= TRowList.Create;
   try
     var Decls: TArray<TSymbol>;
-    for var Ref in BoundUsageRefs(pSubject.Home, BindingOf(pSubject), Decls) do
+    var Refs:= BoundUsageRefs(pSubject.Home, BindingOf(pSubject), Decls);
+    for var Ref in WithArgumentUse(pSubject.Home, Refs, Decls) do
     begin
       var FileName:= pSubject.Home.GetFilePath(Ref.FileId);
       Rows.Add(Format('%d|%d|%d', [Ref.FileId, Ref.StartLine, Ref.StartCol]), TPath.GetFileName(FileName), '', 0, FileName, Ref.StartLine,

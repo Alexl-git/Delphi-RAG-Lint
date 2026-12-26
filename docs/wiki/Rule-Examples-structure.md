@@ -623,6 +623,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## explicit-tobject-inheritance
 
 class(TObject): every class already descends from TObject; write class.
@@ -654,6 +658,10 @@ type
     property Value: Integer read FValue write FValue;
   end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## foreign-form-control-access
 
@@ -856,6 +864,10 @@ begin
   Result := -1;
 end;
 ```
+
+**Delphi 5**
+
+Exit with a value came with Delphi 2009. In older versions write `Result := ...; Exit;`.
 
 ## grouped-declaration
 

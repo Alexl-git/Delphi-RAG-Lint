@@ -304,6 +304,8 @@ const
   LOWEST_RSA_BITS = 256;
   BITS_STEP = 8;
   IV_ARG_POSITION = 3;
+  { goto, and the jumps of an asm block (2.8 PREC28-B) }
+  RX_JUMP = '(?i)\b(?:goto|j\w{1,4}|loop\w{0,2}|call)\s+(?:(?:short|near|far)\s+)?';
   RX_LABEL_SECTION = '(?im)^[ \t]*label\s+([^;]+);';
   RX_RSA_CALL = '(?i)\b(\w*rsa\w*)\s*\(([^()]*)\)';
   RX_RSA_ASSIGN = '(?i)\b\w*rsa\w*(?:bit|size|len)\w*\s*:=\s*(\d+)';
@@ -484,7 +486,7 @@ begin
       begin
         var LTrimmed := Trim(LName);
         var LLead := Length(LName) - Length(TrimLeft(LName));
-        if (LTrimmed <> '') and not TRegEx.IsMatch(LStripped, '(?i)\bgoto\s+' + TRegEx.Escape(LTrimmed) + '\b') then
+        if (LTrimmed <> '') and not TRegEx.IsMatch(LStripped, RX_JUMP + TRegEx.Escape(LTrimmed) + '\b') then
         begin
           var LLine, LCol: Integer;
           LIdx.Locate(LList.Index + LOffset + LLead, LLine, LCol);

@@ -117,6 +117,14 @@ type
     /// <param name="pArgs">The verb and its arguments, without the exe.</param>
     /// <returns>pArgs unchanged when the hook is off, the verb is not lint / lint-all, or pArgs is empty.</returns>
     class function WithRulesOff(const pArgs: array of string): TArray<string>;
+    /// <summary>True while a test asks what a user gets who switched nothing on: WithRulesBefore28 then changes nothing.</summary>
+    class var PlainDefaults: Boolean; // dl:ok mutable-global-variable@t171 -- REVIEWED 2026-12-25 PREC28-B: test seam, set and restored by the one fixture that tests the defaults
+    /// <summary>pArgs with `--enable` for the rules 2.8 switched off (RULES_OFF_SINCE_28): the tests written while they were ON
+    /// keep their positive controls, and their 'not reported' checks do not pass on a rule that never ran.</summary>
+    /// <param name="pArgs">The verb and its arguments, without the exe.</param>
+    /// <returns>pArgs unchanged for any verb but lint / lint-all, with `--rule`, with `--enable all`, and while PlainDefaults
+    /// is set. A rule that `--disable` names is left out.</returns>
+    class function WithRulesBefore28(const pArgs: TArray<string>): TArray<string>;
     /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
     /// without it the P4 evidence says the test ran no engine.</summary>
     class procedure NoteSpawn;
@@ -216,6 +224,7 @@ uses
   System.StrUtils,
   DUnitX.TestFramework,
   DLT.GuiStop,
+  DLT.RuleCounts,
   DLT.WorkDir;
 
 var
@@ -321,6 +330,25 @@ begin
     end;
   Result:= Result + ['--disable', Off];
 end;
+
+class function TDLProcess.WithRulesBefore28(const pArgs: TArray<string>): TArray<string>;
+begin
+  Result:= Copy(pArgs);
+  if PlainDefaults or (Length(pArgs) = 0) or not MatchStr(pArgs[0], ['lint', 'lint-all']) or MatchStr('--rule', pArgs) then Exit;
+  var Off: string:= '';
+  var EnableAt: Integer:= -1;
+  for var I: Integer:= 1 to High(Result) - 1 do
+    if Result[I] = '--disable' then Off:= Off + ',' + Result[I + 1]
+    else if Result[I] = '--enable' then EnableAt:= I + 1;
+  if (EnableAt > 0) and MatchText('all', Result[EnableAt].Split([','])) then Exit;
+  var Ids: string:= '';
+  for var Id: string in RULES_OFF_SINCE_28 do
+    if not MatchText(Id, Off.Split([','])) then Ids:= Ids + ',' + Id;
+  if Ids = '' then Exit;
+  if EnableAt > 0 then Result[EnableAt]:= Result[EnableAt] + Ids
+  else Result:= Result + ['--enable', Ids.Substring(1)];
+end;
+
 class function TDLProcess.Run(const pExe: string; const pArgs: array of string; const pWorkDir: string;
   pTimeoutMs: Cardinal; pAllowCrash: Boolean): TDLProcResult;
 begin
@@ -340,7 +368,7 @@ var
 begin
   Result:= Default(TDLProcResult);
   var CmdLine: string:= QuoteArg(pExe);
-  var EngineArgs: TArray<string>:= WithRulesOff(pArgs);
+  var EngineArgs: TArray<string>:= WithRulesBefore28(WithRulesOff(pArgs));
   if not LowerCase(ExtractFileName(pExe)).StartsWith('drag-lint') then { the hook is for the engine only }
   begin
     SetLength(EngineArgs, Length(pArgs));

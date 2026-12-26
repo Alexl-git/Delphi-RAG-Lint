@@ -41,6 +41,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TArray came with Delphi 2009. In older versions declare the type: `type TValues = array of Integer`, with the element type that you need.
+
 ## bidi-control
 
 Bidirectional control character in the source: the code can read differently from how it compiles
@@ -693,6 +697,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
+
 ## file-exists-toctou
 
 FileExists / DirectoryExists followed by opening the same path is a check-then-use race (CWE-367): open it inside try..except and handle EFOpenError instead.
@@ -727,6 +735,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
 
 ## fixed-cipher-iv
 
@@ -817,6 +829,10 @@ begin
   TFile.WriteAllText(TPath.Combine(AFolder, 'summary.txt'), AText, TEncoding.UTF8);
 end;
 ```
+
+**Delphi 5**
+
+TPath and TFile came with Delphi 2010. In older versions ask Windows for the folder with SHGetSpecialFolderPath of the unit ShlObj, and write the text with a TStringList.
 
 ## hardcoded-connection-string
 
@@ -993,6 +1009,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TPath and TFile came with Delphi 2010. In older versions call GetTempPath and GetTempFileName of the unit Windows. GetTempFileName creates the file and returns a name that nobody else has.
+
 ## invisible-char
 
 Invisible or zero-width character in the source text
@@ -1064,6 +1084,10 @@ begin
   Result := TdxPBKDF2.DeriveKey(APassword, ASalt, ITERATIONS, 32);
 end;
 ```
+
+**Delphi 5**
+
+The directive `static` came with Delphi 2006. In older versions leave it out: a class function works without it.
 
 ## loadlibrary-relative-name
 
@@ -1215,6 +1239,10 @@ begin
   Result := FileOpen(TPath.Combine('docs', ExtractFileName(AName)), fmOpenRead);
 end;
 ```
+
+**Delphi 5**
+
+TPath came with Delphi 2010. In older versions use ExtractFileName, ExpandFileName and `IncludeTrailingBackslash(Folder) + Name`.
 
 ## predictable-cipher-iv
 
@@ -1823,7 +1851,7 @@ Tainted data reaches a process launch sink -- a catalogued source flows across r
 
 The text comes from outside and becomes part of a command line. A caller who writes "x & del *.*" runs two commands. For a list of files no other program is needed.
 
-Default: ON, error. The code uses `Winapi.Windows, Winapi.ShellAPI, System.IOUtils`.
+Default: OFF, error. The code uses `Winapi.Windows, Winapi.ShellAPI, System.IOUtils`.
 
 **Wrong**
 
@@ -1853,6 +1881,10 @@ begin
   ListFolder(ParamStr(1));
 end;
 ```
+
+**Delphi 5**
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine.
 
 ## taint-deserialization
 
@@ -1913,6 +1945,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine.
+
 ## taint-html-output
 
 Tainted data reaches an HTML response write -- a catalogued source (request field) flows across routines into a response content member (CWE-79); an encoded value (html sanitizer) stops the path
@@ -1940,6 +1976,10 @@ begin
   AResponse.Content := '<p>Hello ' + TNetEncoding.HTML.Encode(Name) + '</p>';
 end;
 ```
+
+**Delphi 5**
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine.
 
 ## taint-log
 
@@ -1969,6 +2009,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine.
+
 ## taint-mail-header
 
 Text from another machine reaches a mail header -- a request field or a response body flows across routines into TIdMessage.Subject / .Organization / .References / .InReplyTo / .MsgId / .ContentType / .ExtraHeaders / .AddHeader, TIdEMailAddressItem.Address or the subject of TIdSMTP.QuickSend (CWE-93); a line break in it adds headers or recipients. A routine that tests for or removes line breaks stops the path. OFF by default
@@ -1996,6 +2040,10 @@ begin
   AMail.Subject := Title.Replace(#13, ' ').Replace(#10, ' ');
 end;
 ```
+
+**Delphi 5**
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine.
 
 ## taint-open-redirect
 
@@ -2033,7 +2081,7 @@ Tainted data reaches a file-system path sink -- a catalogued source flows across
 
 The name comes from the request. With "..\..\" in it the caller reads files outside the folder.
 
-Default: ON, warning. The code uses `Web.HTTPApp, System.SysUtils, System.Classes, System.IOUtils`.
+Default: OFF, warning. The code uses `Web.HTTPApp, System.SysUtils, System.Classes, System.IOUtils`.
 
 **Wrong**
 
@@ -2054,6 +2102,10 @@ begin
   Result := TFile.ReadAllText(AFolder + '\' + Name, TEncoding.UTF8);
 end;
 ```
+
+**Delphi 5**
+
+TPath and TFile came with Delphi 2010. In older versions use ExtractFileName for the name, and read the text with a TStringList.
 
 ## taint-regex-injection
 
@@ -2082,6 +2134,10 @@ begin
   Result := TRegEx.IsMatch(AText, TRegEx.Escape(Word));
 end;
 ```
+
+**Delphi 5**
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine. TRegEx came with Delphi XE. Older versions need a library for regular expressions, or a search with Pos and Copy.
 
 ## taint-sql-injection
 
@@ -2150,6 +2206,10 @@ begin
   Result := AClient.Get(Address).ContentAsString;
 end;
 ```
+
+**Delphi 5**
+
+A variable declared inside the code came with Delphi 10.3. In older versions declare it in the var section of the routine. The `if` expression came with Delphi 13. In older versions use an if statement with two assignments.
 
 ## taint-weak-crypto
 

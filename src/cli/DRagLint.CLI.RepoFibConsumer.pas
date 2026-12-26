@@ -51,6 +51,7 @@ function RunRepoFibConsumerVerb(const pRepoPath, pOutFile: string): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
@@ -98,6 +99,7 @@ end;
 
 procedure WriteAsciiFile(const pFile, pText: string);
 begin
+  CreateFolderOf(pFile);
   TFile.WriteAllBytes(pFile, TEncoding.ASCII.GetBytes(pText));
 end;
 

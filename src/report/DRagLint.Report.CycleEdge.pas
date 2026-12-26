@@ -3626,6 +3626,7 @@ type
     function Refuse(const pKind, pSymbol: string; pFid: Int64; pLine: Integer; const pReason: string): Boolean;
     function Stored(const pSym: TSymbol): TStoredType;
     function StartOf(pLine: Integer): TCodeStart;
+    function IsCallOnNamedInterface(const pR: TEdgeRef): Boolean;
     function RefRefusal(const pR: TEdgeRef; out pKind, pWhat: string): Boolean;
     function HardCastWhat(const pR: TEdgeRef; const pCls: TSymbol): string;
     function GuardedBefore(const pX: string; pEnclosing: Int64; pLine: Integer): Boolean;
@@ -3848,6 +3849,17 @@ begin
   Result:= '';
 end;
 
+{ A method of an interface the edge tests or casts against (`(X as IThing).Port`). }
+function TMemberPlan.IsCallOnNamedInterface(const pR: TEdgeRef): Boolean;
+begin
+  Result:= False;
+  if (pR.Kind <> erCall) or (pR.SymbolId <= 0) then Exit;
+  var Owner: TSymbol:= FStore.GetSymbolById(FStore.GetSymbolById(pR.SymbolId).ParentId);
+  if Owner.Kind <> skInterface then Exit;
+  for var R: TEdgeRef in FSurface.Refs do
+    if (R.Kind in [erTypeIs, erTypeAs]) and (R.SymbolId = Owner.Id) then Exit(True);
+end;
+
 { Every ref is an `is` / `as` operand or a member read, on one class; no `B.X` in A. }
 function TMemberPlan.CheckShape: Boolean;
 var
@@ -3869,6 +3881,8 @@ begin
   for var R in FSurface.Refs do
   begin
     if not RefRefusal(R, Kind, What) then Continue;
+    { no class at all: the interface named by the `is` / `as` is the reason, given below, not its method }
+    if (Length(FSurface.ClassNames) = 0) and IsCallOnNamedInterface(R) then Continue;
     var Earlier := (Best.Line = 0) or (R.Line < Best.Line);
     var Stronger:= (R.Line = Best.Line) and (Best.Kind = erOther) and (R.Kind <> erOther);
     if Earlier or Stronger then

@@ -18,7 +18,7 @@ unit DRagLint.V210.ThreadRules;
     except part or in a branch the start is not in, or when the task's own code assigns the variable.
   task-synchronize-deadlock (CWE-833): a form or frame method starts a TParallel.For, or a task it then waits for (Wait without a
     time limit, Value, TTask.WaitForAll / WaitForAny), whose code calls TThread.Synchronize. The waiting main thread never runs
-    the synchronised call, unless the pool is Interactive (default False): silent when the project names Interactive.
+    the synchronised call, unless the pool is Interactive (default False): silent when a unit with System.Threading names Interactive.
   threadvar-set-in-initialization (CWE-665): a threadvar given its value in the initialization section and assigned nowhere else
     while a routine of the unit reads it: initialization runs on the main thread, every other thread sees the default.
 
@@ -112,6 +112,10 @@ const
   { refs.name_text has a NOCASE index }
   SQL_NAMED = 'SELECT 1 FROM refs r JOIN files f ON f.id = r.file_id WHERE r.name_text = :n COLLATE NOCASE ' +
     'AND f.path NOT LIKE ''%\Embarcadero\Studio\%'' LIMIT 1';
+  { only a unit that knows the thread pool can set its Interactive }
+  SQL_NAMED_WITH_POOL = 'SELECT 1 FROM refs r JOIN files f ON f.id = r.file_id WHERE r.name_text = :n COLLATE NOCASE ' +
+    'AND f.path NOT LIKE ''%\Embarcadero\Studio\%'' AND EXISTS (SELECT 1 FROM unit_uses u WHERE u.file_id = r.file_id ' +
+    'AND u.unit_name COLLATE NOCASE IN (''System.Threading'', ''Threading'')) LIMIT 1';
   SQL_INIT_OWNERS =
     'SELECT DISTINCT LOWER(s.name), LOWER(COALESCE(c.name, '''')) FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
     'LEFT JOIN symbols c ON c.id = s.parent_id AND c.kind = ''class'' ' +
@@ -204,7 +208,7 @@ type
     FStore: ISymbolStore;
     FLibStore: ISymbolStore;
     FInitOwners: TStringList;  // lower-case routine and class names of the project that initialise COM; nil until asked
-    function NamedInProject(const AName: string): Boolean;
+    function NamedInProject(const AName: string; const ASql: string = SQL_NAMED): Boolean;
     function HasOwnRoutine(const AName: string): Boolean;
     function InitOwners: TStringList;
     function IsCoClass(const AName: string): Boolean;
@@ -299,13 +303,13 @@ begin
 end;
 
 { True when the project mentions AName anywhere. A store that cannot be asked answers True: the caller then stays silent. }
-function TThreadChecks.NamedInProject(const AName: string): Boolean;
+function TThreadChecks.NamedInProject(const AName: string; const ASql: string = SQL_NAMED): Boolean;
 begin
   if FStore is not TSQLiteSymbolStore then Exit(True);
   var LQuery: TFDQuery:= TFDQuery.Create(nil);
   try
     LQuery.Connection:= (FStore as TSQLiteSymbolStore).GetConnection;
-    LQuery.SQL.Text:= SQL_NAMED;
+    LQuery.SQL.Text:= ASql;
     LQuery.ParamByName(P_NAME).AsString:= AName;
     LQuery.Open;
     Result:= not LQuery.Eof;
@@ -712,7 +716,7 @@ end;
 
 procedure TThreadChecks.WaitedTaskSync;
 begin
-  if not FCode.Ready or NamedInProject(NAME_INTERACTIVE) then Exit;
+  if not FCode.Ready or NamedInProject(NAME_INTERACTIVE, SQL_NAMED_WITH_POOL) then Exit;
   for var B: TThreadBody in FCode.Bodies do
   begin
     if B.Kind not in [tbkTask, tbkParallelFor] then Continue;

@@ -4173,6 +4173,20 @@ begin
     if not (L.StartsWith('v=') or L.StartsWith('schema=') or (L = FP_LIMB_MIXED)) then Result:= Result + L + ';';
 end;
 
+{ 2.8 D5FIX28. A project with only a .dpr / .dpk names no compiler version; the first index run got it from
+  --target-compiler. A renewal without that option (the hint after an edit, the re-index of lint, a chart) keeps
+  it: the newest compiler would take other $IFDEF branches. A .dproj names its version itself and is not touched. }
+procedure KeepStoredCompiler(const pStored: string; const pArgs: TArgs);
+begin
+  if (Trim(pArgs.TargetCompiler) <> '') or not MatchText(ExtractFileExt(pArgs.ProjectPath), ['.dpr', '.dpk']) or
+     TFile.Exists(ChangeFileExt(pArgs.ProjectPath, '.dproj')) then Exit;
+  var Kept: Integer:= StrToIntDef(FingerprintLimbValue(pStored, 'cv='), 0);
+  if (Kept = 0) or (Kept = TargetCompilerVersion) then Exit;
+  SetTargetCompilerVersion(Kept);
+  Writeln(Format('target compiler: %s, as this index was built (%s names no version; --target-compiler changes it)',
+    [CompilerDisplayName(Kept), ExtractFileName(pArgs.ProjectPath)]));
+end;
+
 { Reads how the database was built (TOneFilePlan). Inactive for a project / folder run, for --rebuild
   (it clears the database and walks afresh) and for a database nothing was ever indexed into. }
 function PlanOneFileIndex(const AStore: ISymbolStore; const ADbPath: string; const AArgs: TArgs; ADbWasEmpty: Boolean): TOneFilePlan;
@@ -4742,6 +4756,7 @@ begin
   var NoPp: Boolean:= AArgs.NoPreprocess or OneFile.NoPreprocess;
   if OneFile.Applies and (OneFile.Stored <> '') and (Trim(AArgs.TargetCompiler) = '') then
     SetTargetCompilerVersion(OneFile.CompilerVer);
+  KeepStoredCompiler(Store.GetMetaValue(INDEXER_FP_KEY), AArgs);
   var IdxBuild: TActiveBuild:= ResolveIndexBuild((if OneFile.Applies then OneFile.BuildDproj else AArgs.ProjectPath),
     (if AArgs.CheckPlatform <> '' then AArgs.CheckPlatform else OneFile.Platform),
     (if AArgs.BuildConfig <> '' then AArgs.BuildConfig else OneFile.Config));

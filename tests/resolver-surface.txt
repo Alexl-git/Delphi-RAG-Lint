@@ -29,6 +29,8 @@ src/index/DRagLint.Index.CallResolver.pas::*
 # The four writers.
 src/storage/DRagLint.Storage.SQLite.pas::ResolveUnitUseTargets
 src/storage/DRagLint.Storage.SQLite.pas::ResolveAncestry
+# 2.8: which types a unit can name; ResolveAncestry asks it for every candidate.
+src/index/DRagLint.Index.AncestorScope.pas::*
 src/storage/DRagLint.Storage.SQLite.pas::ResolveHelpers
 src/storage/DRagLint.Storage.SQLite.pas::ResolveAttributeRefs
 src/storage/DRagLint.Storage.SQLite.pas::ResolveCallTargets
