@@ -285,6 +285,7 @@ type
     Candidates    : TArray<string>;
     HasClassMember: Boolean;
     HasAnyMember  : Boolean;
+    NestedIn      : TArray<string>; { classes that hold a type of this name }
   end;
 
   TOccurrence = record
@@ -641,8 +642,8 @@ var
           Continue;
         end;
         var U: string:= DeclaringUnit(Si, S);
-        { 2.9: a type inside a class is known by its bare name in every descendant }
-        if (U = '') and (ParentOf(Si, S.ParentId).Kind = skClass) then Result.HasClassMember:= True;
+        { 2.9: a type inside a class is known by its bare name in that class and its descendants, nowhere else }
+        if (U = '') and (ParentOf(Si, S.ParentId).Kind = skClass) then Result.NestedIn:= Result.NestedIn + [ParentOf(Si, S.ParentId).Name];
         if U = '' then Continue;
         if IsUsed(U) then
         begin
@@ -688,6 +689,35 @@ var
       end;
       Cur:= P;
     end;
+  end;
+
+  { True when the class of AMethod, a class around it or an ancestor of one of them is named in AOwners. Ancestors are followed
+    by name through every store: the chain of a project class ends where the library begins. }
+  function InheritsFromAny(const AMethod: TSymbol; const AOwners: TArray<string>): Boolean;
+  const
+    MAX_CLASSES = 200;
+  begin
+    var Names: TArray<string>:= nil;
+    var Up: TSymbol:= if AMethod.ParentId > 0 then AFileStore.GetSymbolById(AMethod.ParentId) else Default(TSymbol);
+    while (Up.Id > 0) and IsTypeKind(Up.Kind) do
+    begin
+      Names:= Names + [Up.Name];
+      Up:= if Up.ParentId > 0 then AFileStore.GetSymbolById(Up.ParentId) else Default(TSymbol);
+    end;
+    var I: Integer:= 0;
+    while (I < Length(Names)) and (I < MAX_CLASSES) do
+    begin
+      if MatchText(Names[I], AOwners) then Exit(True);
+      for var St: ISymbolStore in Stores do
+        for var S: TSymbol in St.FindSymbolsByNameOfKinds(Names[I], [skClass]) do
+          for var A: TTypeAncestor in St.GetTransitiveAncestors(S.Id) do
+          begin
+            var Bare: string:= Copy(A.Name, LastDelimiter('.', A.Name) + 1, MaxInt);
+            if not MatchText(Bare, Names) then Names:= Names + [Bare];
+          end;
+      Inc(I);
+    end;
+    Result:= False;
   end;
 
   function RoutineHasWith(const ARoutine: TSymbol): Boolean;
@@ -864,11 +894,11 @@ begin
           if not KnownUnit(E) then GuardState:= 2;
       end;
       if GuardState = 2 then Exit;
-      if Info.HasAnyMember or Info.HasClassMember then
+      if Info.HasAnyMember or Info.HasClassMember or (Info.NestedIn <> nil) then
       begin
         var IsMethod: Boolean;
         var Outer: TSymbol:= OuterRoutine(R.EnclosingSymbolId, IsMethod);
-        if IsMethod and Info.HasClassMember then Continue;
+        if IsMethod and (Info.HasClassMember or ((Info.NestedIn <> nil) and InheritsFromAny(Outer, Info.NestedIn))) then Continue;
         if Info.HasAnyMember and RoutineHasWith(Outer) then Continue;
       end;
       var O: TOccurrence;

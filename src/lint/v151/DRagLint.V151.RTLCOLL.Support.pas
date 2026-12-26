@@ -983,6 +983,16 @@ begin
   Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring', 'type']);
 end;
 
+{ True when the name in front of the ^ before AAt is declared as a pointer to a Variant somewhere in the unit. }
+function PointsToVariant(const AMasked: string; AAt: Integer): Boolean;
+const
+  MAX_NAME = 200;
+begin
+  var LFrom: Integer:= if AAt > MAX_NAME then AAt - MAX_NAME else 1;
+  var Name: string:= TRegEx.Match(Copy(AMasked, LFrom, AAt - LFrom), '(\w+)\s*\^\s*$').Groups[1].Value;
+  Result:= (Name <> '') and TRegEx.IsMatch(AMasked, '\b' + Name + '\b[\w\s,]*:\s*(?:P(?:Ole)?Variant\b|\^\s*(?:Ole)?Variant\b)', [roIgnoreCase]);
+end;
+
 function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
 const
   MSG = 'Comparison with Null: the result depends on System.Variants.NullEqualityRule and is not a reliable null test -- use VarIsNull(X) or X.IsNull';
@@ -992,8 +1002,8 @@ begin
   begin
     var Re1: TRegEx:= TRegEx.Create('(?<![:<>=!])(=|<>)\s*(?:(?:System\s*\.\s*)?Variants\s*\.\s*)?Null\b(?!\s*\.)', [roIgnoreCase]);
     for var M: TMatch in Re1.Matches(AMasked) do
-      { 2.9: P^ = NULL compares a character with a constant of that name }
-      if not TrimRight(Copy(AMasked, 1, M.Index - 1)).EndsWith('^') then
+      { 2.9: P^ = NULL compares a character with a constant of that name, unless P points to a Variant }
+      if not TrimRight(Copy(AMasked, 1, M.Index - 1)).EndsWith('^') or PointsToVariant(AMasked, M.Index) then
         Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
     var Re2: TRegEx:= TRegEx.Create('(?<![\w.])Null\s*(=|<>)(?![=])', [roIgnoreCase]);
     for var M: TMatch in Re2.Matches(AMasked) do
@@ -1031,7 +1041,8 @@ begin
       { 2.9: opened for reading only, so CanCreate = True creates nothing; the call fails where the key is missing }
       var Made: TMatch:= TRegEx.Create('^[\s\S]*\b' + Esc(Obj) + '\s*:=\s*TRegistry\s*\.\s*Create\b([^;]*);', [roIgnoreCase]).Match(Copy(Body, 1, M.Index - 1));
       if ContainsText(W.Value, 'OpenKey') and Made.Success and ReadKey.IsMatch(Made.Groups[1].Value) and
-        not WriteKey.IsMatch(Made.Groups[1].Value) then Continue;
+        not WriteKey.IsMatch(Made.Groups[1].Value) and
+        not TRegEx.IsMatch(Copy(Body, Made.Length, W.Index - Made.Length), Pfx + 'Access\s*:=', [roIgnoreCase]) then Continue;
       var Off: Integer:= R.First + W.Index - 1;
       Result:= Result + [Hit(RULE_REG_HKLM, Off, W.Length,
         'Write below HKEY_LOCAL_MACHINE: it needs administrator rights and fails (or is virtualised) for a normal user -- write below HKEY_CURRENT_USER, or keep this in an installer / elevated helper')];

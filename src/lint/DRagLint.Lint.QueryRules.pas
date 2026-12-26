@@ -3678,7 +3678,7 @@ end;
 
 { (#not-enclosing-text? @cap "loop" "regex") / (#not-enclosing-text? @cap "header" "regex") -- 2.8 PREC28-B. Passes unless
   the text of a loop around @cap, or the header of a routine around it, matches the regex: a loop that repaints on purpose,
-  a routine that is handed a task. }
+  a routine that is handed a task. "block" (2.9) looks at the nearest begin..end around @cap only. }
 function EvalNotEnclosingText(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
 const
   ARGS_NEEDED = 4;  { op + @cap + kind + regex }
@@ -3687,6 +3687,11 @@ begin
   if (Length(AArgs) < ARGS_NEEDED) or not AArgs[1].IsCapture then Exit;
   var Up: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
   var Loops: Boolean:= SameText(AArgs[2].StringValue, 'loop');
+  if SameText(AArgs[2].StringValue, 'block') then
+  begin
+    while not Up.IsNull and (Up.NodeType <> 'block') do Up:= Up.Parent;
+    Exit(Up.IsNull or not TRegEx.IsMatch(NodeText(Up, ASource), AArgs[High(AArgs)].StringValue));
+  end;
   while not Up.IsNull do
   begin
     var Part: TTSNode:= Default(TTSNode);
