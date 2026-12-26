@@ -20,10 +20,10 @@ type
     procedure Good(const pArgs: TArray<string>);
     procedure Seed(const pRepo, pScript: string);
     procedure TypeAsByte(const pRepo: string);
-    procedure Units(const pDir: string; const pExtra: TArray<string>);
+    procedure Units(const pDir: string; const pExtra: TArray<string>; const pRepo: string);
+    procedure MakeModified;
     function Refused(const pName, pScript, pTable: string): string;
-    procedure Later(const pName: string);
-    function UpdateLater(const pName: string): string;
+    function TextOutput(const pArgs: TArray<string>): string;
   public
     /// <summary>Generates the units of names.sql in both stream forms, and the tests.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -44,13 +44,21 @@ type
     [Test] procedure SmallLettersOfAHandWrittenRepositoryStayBare;
     /// <summary>A name no class can be written for is refused with the name of the column or table, and no unit is written.</summary>
     [Test] procedure ImpossibleNamesAreRefused;
-    /// <summary>A column MODIFIED or FMODIFIED that is no Boolean hides the flag the property setters set: gen-orm refuses the table with
-    /// the name of the column, gen-dataservice warns, both before they write. Control: the other tables are written and compile.</summary>
-    [Test] procedure ModifiedThatIsNoBooleanIsRefused;
-    /// <summary>update-orm leaves the units of such a table as they are.</summary>
-    [Test] procedure UpdateLeavesModifiedAlone;
-    /// <summary>Setters repaired by hand are kept, that unit compiles, and update-orm works on it as on any other.</summary>
-    [Test] procedure RepairedModifiedIsUpdated;
+    /// <summary>The property of a column MODIFIED or FMODIFIED has the name MODIFIED_2 or FMODIFIED_2, whatever its type: the names without
+    /// the number belong to the change flag of the base class. The row, server and client units compile in both stream forms.</summary>
+    [Test] procedure ModifiedColumnsCompile;
+    /// <summary>On Firebird: a column MODIFIED or FMODIFIED keeps the value it was given, False and True, through the setter of another
+    /// column, Save, Load and Assign, and the change flag is set by a setter and cleared by Save and Load.</summary>
+    [Test] procedure ModifiedColumnIsSavedAsGiven;
+    /// <summary>update-orm gives the units of 2.8.0 (fixture\?LATER-2.8.0.txt) the new names; a second run changes nothing, and read-orm
+    /// offers nothing.</summary>
+    [Test] procedure OldModifiedUnitsAreUpdated;
+    /// <summary>A binding that only the unit of a keyword column has (OR: Obj.&amp;OR, &amp;fOR) is not taken away by update-orm.</summary>
+    /// <param name="pBinding">What the domain of the column is bound with.</param>
+    [Test]
+    [TestCase('save', 'save=uMine.SaveDay')]
+    [TestCase('reset', 'reset=uMine.NoDay')]
+    procedure KeywordColumnKeepsItsBinding(const pBinding: string);
     /// <summary>CodeOnly blanks comments, directives and literals and keeps the length, also when one has no end.</summary>
     [Test]
     [TestCase('line', 'a // b|a ####', '|')]
@@ -59,6 +67,7 @@ type
     [TestCase('brace without end', 'a{bc|a###', '|')]
     [TestCase('star', 'a(*b*)c|a#####c', '|')]
     [TestCase('star without end', 'a(*bc|a####', '|')]
+    [TestCase('star and bracket', 'a(*)b*)c|a######c', '|')]
     [TestCase('literal', 'a''//''c|a####c', '|')]
     procedure CodeOnlyKeepsTheLength(const pText, pExpected: string);
     /// <summary>The generated units have no finding of nil-comparison or inline-declaration-explicit-type.</summary>
@@ -114,11 +123,11 @@ begin
   Good(['restore', '--repo', FFx.P(pRepo), '--in', FFx.P('names.txt')]);
 end;
 
-procedure TDLV290OrmNames.Units(const pDir: string; const pExtra: TArray<string>);
+procedure TDLV290OrmNames.Units(const pDir: string; const pExtra: TArray<string>; const pRepo: string);
 begin
   TDirectory.CreateDirectory(FFx.P(pDir));
-  Good(['gen-orm', '--repo', FFx.P(REPO), '--code-dir', FFx.P(pDir), '--apply'] + pExtra);
-  Good(['gen-dataservice', '--repo', FFx.P(REPO), '--code-dir', FFx.P(pDir), '--server-dir', FFx.P(pDir), '--client-dir', FFx.P(pDir), '--apply'] + pExtra);
+  Good(['gen-orm', '--repo', FFx.P(pRepo), '--code-dir', FFx.P(pDir), '--apply'] + pExtra);
+  Good(['gen-dataservice', '--repo', FFx.P(pRepo), '--code-dir', FFx.P(pDir), '--server-dir', FFx.P(pDir), '--client-dir', FFx.P(pDir), '--apply'] + pExtra);
 end;
 
 procedure TDLV290OrmNames.SetupFixture;
@@ -129,8 +138,8 @@ begin
       FFx.Put(Name.Replace('.txt', ''), TFile.ReadAllText(TDLPaths.Repo(FIXTURE + Name)));
     Seed(REPO, SCHEMA);
     TypeAsByte(REPO);
-    Units(BINARY_DIR, ['--base-units', 'on']);
-    Units(BOTH_DIR, []);
+    Units(BINARY_DIR, ['--base-units', 'on'], REPO);
+    Units(BOTH_DIR, [], REPO);
     Good(['gen-orm-tests', '--repo', FFx.P(REPO), '--tests-dir', FFx.P(BOTH_DIR), '--apply']);
   except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-25 v290 ORMGEN29: kept in FSetupError, every test asserts it is empty first
     on E: Exception do
@@ -259,103 +268,126 @@ begin
 end;
 
 const
-  { the table, its columns beside ID and QTY, and the column that is named; '' = the class compiles }
-  MODIFIED_TABLES: array [0 .. 7, 0 .. 2] of string = (
-    ('M_INT', 'MODIFIED INTEGER', 'MODIFIED'),
-    ('M_STAMP', 'MODIFIED TIMESTAMP, NOTE BLOB SUB_TYPE 1', 'MODIFIED'),
-    ('M_PICTURE', 'MODIFIED VARCHAR(9), PIC BLOB SUB_TYPE 0', 'MODIFIED'),
-    ('M_FIELD', 'FMODIFIED INTEGER', 'FMODIFIED'),
-    ('M_PAIR', 'MODIFIED BOOLEAN, FMODIFIED INTEGER', 'FMODIFIED'),
-    ('M_OWNED', 'MODIFIED INTEGER, FMODIFIED BOOLEAN, NOTE BLOB SUB_TYPE 1', 'MODIFIED'),
-    ('M_FLAG', 'MODIFIED BOOLEAN, NOTE BLOB SUB_TYPE 1', ''),
-    ('M_OTHER', 'MODIFIED INTEGER, FMODIFIED BOOLEAN', ''));
+  MODIFIED_SCHEMA = 'modified.sql';
+  MODIFIED_REPO = 'modified.dlrepo';
+  { the table and its columns beside ID and QTY }
+  MODIFIED_TABLES: array [0 .. 8, 0 .. 1] of string = (
+    ('M_FLAG', 'MODIFIED BOOLEAN, NOTE BLOB SUB_TYPE 1'),
+    ('M_FIELD', 'FMODIFIED BOOLEAN'),
+    ('M_PAIR', 'MODIFIED BOOLEAN, FMODIFIED BOOLEAN'),
+    ('M_INT', 'MODIFIED INTEGER'),
+    ('M_OWNED', 'MODIFIED INTEGER, FMODIFIED BOOLEAN, NOTE BLOB SUB_TYPE 1'),
+    ('M_GETTER', 'GETMODIFIED BOOLEAN, SETMODIFIED BOOLEAN'),
+    ('M_STAMP', 'MODIFIED TIMESTAMP, FMODIFIED VARCHAR(9)'),
+    ('M_PICTURE', 'MODIFIED VARCHAR(9), PIC BLOB SUB_TYPE 0'),
+    ('M_TAKEN', 'MODIFIED BOOLEAN, MODIFIED_2 INTEGER'));
+  { M_GETTER has no column with a name of the flag }
+  RENAMED_TABLES = 8;
   TABLE_SQL = 'CREATE TABLE %0:s (ID INTEGER NOT NULL, QTY INTEGER, %1:s, CONSTRAINT PK_%0:s PRIMARY KEY (ID));';
-  IS_NO_BOOLEAN = '.%s is no Boolean';
-  LATER_UNIT = 'uLATER.PAS';
 
-procedure TDLV290OrmNames.ModifiedThatIsNoBooleanIsRefused;
+function TDLV290OrmNames.TextOutput(const pArgs: TArray<string>): string;
 begin
-  Assert.AreEqual('', FSetupError, 'setup');
+  var All: TArray<string>:= ['repo'];
+  Result:= TT3.Go(FFx, All + pArgs).Both;
+end;
+
+{ the repository, and the units of its tables in both stream forms }
+procedure TDLV290OrmNames.MakeModified;
+begin
+  if TFile.Exists(FFx.P(MODIFIED_REPO)) then
+    Exit;
   var Tables: TArray<string>:= nil;
   for var I: Integer:= 0 to High(MODIFIED_TABLES) do
     Tables:= Tables + [Format(TABLE_SQL, [MODIFIED_TABLES[I, 0], MODIFIED_TABLES[I, 1]])];
-  FFx.Put('modified.sql', string.Join(sLineBreak, Tables));
-  Seed('modified.dlrepo', 'modified.sql');
-  var Dir: string:= FFx.P('modified');
-  TDirectory.CreateDirectory(Dir);
-  var Gen: string:= TT3.Go(FFx, ['repo', 'gen-orm', '--repo', FFx.P('modified.dlrepo'), '--code-dir', Dir, '--base-units', 'on', '--apply']).Both;
-  var Service: TDLProcResult:= TT3.Go(FFx, ['repo', 'gen-dataservice', '--repo', FFx.P('modified.dlrepo'), '--code-dir', Dir, '--server-dir', Dir, '--base-units', 'on']);
-  Assert.AreEqual(0, Integer(Service.ExitCode), Copy(Service.Both, 1, MSG_LEN));
-  var Written: TArray<string>:= nil;
-  for var I: Integer:= 0 to High(MODIFIED_TABLES) do
-  begin
-    var Table: string:= MODIFIED_TABLES[I, 0];
-    var Bad: Boolean:= MODIFIED_TABLES[I, 2] <> '';
-    var NamedColumn: TRegEx:= TRegEx.Create('\b' + Table + '\.(\w+) is no Boolean');
-    for var Text: string in [Gen, Service.Both] do
-    begin
-      var Named: TMatch:= NamedColumn.Match(Text);
-      Assert.AreEqual(MODIFIED_TABLES[I, 2], if Named.Success then Named.Groups[1].Value else '', Table + ': ' + Copy(Text, 1, MSG_LEN));
-    end;
-    for var Prefix: string in ['i', 'u'] do
-      Assert.AreEqual(not Bad, TFile.Exists(TPath.Combine(Dir, Prefix + Table + '.PAS')), Prefix + Table);
-    if not Bad then
-      Written:= Written + ['u' + Table];
-  end;
-  FFx.Put('Modified.dpr', 'program Modified;' + sLineBreak + 'uses ' + string.Join(', ', Written) + ';' + sLineBreak + 'begin' + sLineBreak + 'end.');
-  Assert.AreEqual('', Copy(CompileProgram(FFx, WIN64_BITS, 'Modified', Dir, 'outmod'), 1, MSG_LEN));
+  FFx.Put(MODIFIED_SCHEMA, string.Join(sLineBreak, Tables));
+  Seed(MODIFIED_REPO, MODIFIED_SCHEMA);
+  Units('modified', ['--base-units', 'on'], MODIFIED_REPO);
+  Units('modifiedboth', [], MODIFIED_REPO);
 end;
 
-{ the units of LATER with a Boolean MODIFIED in the folder pName, and a repository in which the column is a number }
-procedure TDLV290OrmNames.Later(const pName: string);
+procedure TDLV290OrmNames.ModifiedColumnsCompile;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
-  FFx.Put(pName + '1.sql', Format(TABLE_SQL, ['LATER', 'MODIFIED BOOLEAN']));
-  FFx.Put(pName + '2.sql', Format(TABLE_SQL, ['LATER', 'MODIFIED INTEGER']));
-  Seed(pName + '1.dlrepo', pName + '1.sql');
-  Seed(pName + '2.dlrepo', pName + '2.sql');
-  TDirectory.CreateDirectory(FFx.P(pName));
-  Good(['gen-orm', '--repo', FFx.P(pName + '1.dlrepo'), '--code-dir', FFx.P(pName), '--base-units', 'on', '--apply']);
-end;
-
-function TDLV290OrmNames.UpdateLater(const pName: string): string;
-begin
-  Result:= TT3.Go(FFx, ['repo', 'update-orm', '--repo', FFx.P(pName + '2.dlrepo'), '--code-dir', FFx.P(pName), '--base-units', 'on', '--apply']).Both;
-end;
-
-procedure TDLV290OrmNames.UpdateLeavesModifiedAlone;
-begin
-  Later('later');
-  var Before: string:= FFx.Text('later\' + LATER_UNIT);
-  var BeforeIntf: string:= FFx.Text('later\iLATER.PAS');
-  var Output: string:= UpdateLater('later');
-  Assert.IsTrue(Output.Contains('REFUSED, no unit of LATER is written') and Output.Contains('LATER' + Format(IS_NO_BOOLEAN, ['MODIFIED'])), Copy(Output, 1, MSG_LEN));
-  Assert.AreEqual(Before, FFx.Text('later\' + LATER_UNIT), False);
-  Assert.AreEqual(BeforeIntf, FFx.Text('later\iLATER.PAS'), False);
-end;
-
-procedure TDLV290OrmNames.RepairedModifiedIsUpdated;
-const
-  REPAIR = 'inherited Modified:= True;';
-begin
-  Later('repaired');
-  { the units as 2.8 wrote them for the number, without hashes, and the setters repaired }
-  var Hashes: TRegEx:= TRegEx.Create(' hash=[0-9a-f]+');
-  for var Name: string in ['iLATER.PAS', LATER_UNIT] do
+  MakeModified;
+  var FlagName: TRegEx:= TRegEx.Create('(?i)\bproperty\s+F?MODIFIED\b');
+  var NewName: TRegEx:= TRegEx.Create('\bproperty\s+F?MODIFIED_[23]\b');
+  for var Dir: string in ['modified', 'modifiedboth'] do
   begin
-    var Text: string:= Hashes.Replace(FFx.Text('repaired\' + Name), '');
-    Text:= Text.Replace('ReadBoolean', 'ReadInt32').Replace('Boolean', 'integer').Replace(':= False;', ':= 0;').Replace('fModified:= True;', REPAIR);
-    TFile.WriteAllText(FFx.P('repaired\' + Name), Text, TEncoding.ASCII);
+    var Names: TArray<string>:= nil;
+    var Renamed: Integer:= 0;
+    for var I: Integer:= 0 to High(MODIFIED_TABLES) do
+    begin
+      var Table: string:= MODIFIED_TABLES[I, 0];
+      for var Prefix: string in ['i', 'u'] do
+        Assert.IsFalse(FlagName.IsMatch(FFx.Text(Dir + '\' + Prefix + Table + '.PAS')), Dir + ' ' + Prefix + Table + ' hides the flag');
+      Inc(Renamed, Ord(NewName.IsMatch(FFx.Text(Dir + '\u' + Table + '.PAS'))));
+      Names:= Names + ['u' + Table, 'u' + Table + '_SERVER'];
+      if Dir = 'modifiedboth' then
+        Names:= Names + ['u' + Table + '_CLIENT'];
+    end;
+    Assert.AreEqual(RENAMED_TABLES, Renamed, Dir + ': tables with a new name');
+    FFx.Put('All.dpr', 'program All;' + sLineBreak + 'uses ' + string.Join(', ', Names) + ';' + sLineBreak + 'begin' + sLineBreak + 'end.');
+    Assert.AreEqual('', Copy(CompileProgram(FFx, WIN64_BITS, 'All', FFx.P(Dir) + (if Dir = 'modified' then '' else ';' + TDLPaths.Repo('tests\fieldrepo\ormgen')),
+      'out' + Dir), 1, MSG_LEN), Dir);
   end;
-  var Output: string:= UpdateLater('repaired');
-  Assert.IsFalse(Output.Contains('is no Boolean'), Copy(Output, 1, MSG_LEN));
-  var After: string:= FFx.Text('repaired\' + LATER_UNIT);
-  Assert.Contains(After, REPAIR, 'the repair is gone');
-  Assert.IsTrue(TRegEx.IsMatch(After, 'DB-RAD 2 hash='), 'control: the unit was written: ' + Copy(Output, 1, MSG_LEN));
-  FFx.Put('Repaired.dpr', 'program Repaired;' + sLineBreak + 'uses uLATER;' + sLineBreak + 'begin' + sLineBreak + 'end.');
-  Assert.AreEqual('', Copy(CompileProgram(FFx, WIN64_BITS, 'Repaired', FFx.P('repaired'), 'outrep'), 1, MSG_LEN));
+  { a column whose own name is MODIFIED_2 keeps it }
+  Assert.Contains(FFx.Text('modified\uM_TAKEN.PAS'), 'property MODIFIED_3 ');
+  Assert.Contains(FFx.Text('modified\uM_TAKEN_SERVER.PAS'), 'MODIFIED_2');
 end;
 
+procedure TDLV290OrmNames.ModifiedColumnIsSavedAsGiven;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  MakeModified;
+  FFx.Put('Modified.dpr', TFile.ReadAllText(TDLPaths.Repo(FIXTURE + 'Modified.dpr.txt')));
+  Assert.AreEqual('', Copy(CompileProgram(FFx, WIN64_BITS, 'Modified', FFx.P('modified'), 'outmod'), 1, MSG_LEN));
+  var Output: string:= StartOnFirebird(FFx, 'outmod', 'Modified', MODIFIED_SCHEMA);
+  Assert.IsFalse(Output.Contains('FAILED'), Output);
+  { control: every column was checked with both values }
+  Assert.Contains(Output, 'columns with both values: 9');
+end;
+
+procedure TDLV290OrmNames.OldModifiedUnitsAreUpdated;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  FFx.Put('later.sql', Format(TABLE_SQL, ['LATER', 'MODIFIED BOOLEAN, FMODIFIED BOOLEAN, NOTE BLOB SUB_TYPE 1']));
+  Seed('later.dlrepo', 'later.sql');
+  for var Dir: string in ['later', 'fresh'] do
+  begin
+    TDirectory.CreateDirectory(FFx.P(Dir));
+    Good(['gen-orm', '--repo', FFx.P('later.dlrepo'), '--code-dir', FFx.P(Dir), '--base-units', 'on', '--apply']);
+  end;
+  for var Prefix: string in ['i', 'u'] do
+    TFile.WriteAllText(FFx.P('later\' + Prefix + 'LATER.PAS'), TFile.ReadAllText(TDLPaths.Repo(FIXTURE + Prefix + 'LATER-2.8.0.txt')), TEncoding.ASCII);
+  var Update: TArray<string>:= ['update-orm', '--repo', FFx.P('later.dlrepo'), '--code-dir', FFx.P('later'), '--base-units', 'on', '--apply'];
+  { the old units have no new column to offer }
+  var Old: string:= TextOutput(['read-orm', '--repo', FFx.P('later.dlrepo'), '--code-dir', FFx.P('later')]);
+  Assert.IsTrue(Old.Contains(' 0 changes') and Old.Contains('LATER.MODIFIED is the column MODIFIED'), Copy(Old, 1, MSG_LEN));
+  Good(Update);
+  var IidLine: TRegEx:= TRegEx.Create('(?m)^\s*\[''\{.*$');
+  for var Prefix: string in ['i', 'u'] do
+    Assert.AreEqual(IidLine.Replace(FFx.Text('fresh\' + Prefix + 'LATER.PAS'), ''), IidLine.Replace(FFx.Text('later\' + Prefix + 'LATER.PAS'), ''), False);
+  Assert.Contains(TextOutput(Update), ' 0 changed');
+  var Read: string:= TextOutput(['read-orm', '--repo', FFx.P('later.dlrepo'), '--code-dir', FFx.P('later')]);
+  Assert.Contains(Read, ' 0 changes');
+end;
+
+procedure TDLV290OrmNames.KeywordColumnKeepsItsBinding(const pBinding: string);
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  var Dir: string:= pBinding.Substring(0, pBinding.IndexOf('='));
+  FFx.Put('keyword.sql', 'CREATE DOMAIN D_DAY AS DOUBLE PRECISION;' + sLineBreak +
+    'CREATE TABLE KEYW (ID INTEGER NOT NULL, "OR" D_DAY, CONSTRAINT PK_KEYW PRIMARY KEY (ID));');
+  Seed(Dir + '.dlrepo', 'keyword.sql');
+  Units(Dir, ['--base-units', 'on', '--domain-bind', 'D_DAY:' + pBinding], Dir + '.dlrepo');
+  var Name: string:= Dir + (if Dir = 'save' then '\uKEYW_SERVER.PAS' else '\uKEYW.PAS');
+  var Before: string:= FFx.Text(Name);
+  var Update: TArray<string>:= ['update-orm', '--repo', FFx.P(Dir + '.dlrepo'), '--code-dir', FFx.P(Dir), '--server-dir', FFx.P(Dir), '--base-units', 'on', '--apply'];
+  Assert.Contains(Before, pBinding.Substring(pBinding.IndexOf('.') + 1), 'control: the unit is bound');
+  var Output: string:= TextOutput(Update);
+  Assert.IsTrue(Output.Contains('column OR') and Output.Contains('D_DAY:' + Dir + '='), Copy(Output, 1, MSG_LEN));
+  Assert.AreEqual(Before, FFx.Text(Name), False);
+end;
 procedure TDLV290OrmNames.CodeOnlyKeepsTheLength(const pText, pExpected: string);
 begin
   { the test runner trims its values: # stands for a blank }

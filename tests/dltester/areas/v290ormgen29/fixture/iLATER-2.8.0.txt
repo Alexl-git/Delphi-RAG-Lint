@@ -1,0 +1,63 @@
+unit iLATER;
+
+interface
+
+uses
+  IuMicObject,
+  System.Classes;
+
+type
+
+  /// <summary>One row of table LATER.</summary>
+  ImcLATER = interface(IMicObject)
+    ['{F51ADC74-057B-45AA-82E1-45750348F443}']
+    /// <summary>Copies every column of the given row into this one; an owned list or stream is copied by content.</summary>
+    /// <param name="pValue">The row to copy from; must not be nil.</param>
+    procedure Assign(const pValue: ImcLATER);
+{$REGION 'DB-RAD 2 hash=56f2cf08b1080641'}
+    function GetFMODIFIED                : Boolean;
+    procedure SetFMODIFIED(const Value: Boolean);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.FMODIFIED.
+/// </summary>
+{$ENDREGION}
+    property FMODIFIED                : Boolean                   read GetFMODIFIED                 write SetFMODIFIED                ;
+    function GetID                       : integer;
+    procedure SetID(const Value: integer);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.ID, part of the primary key.
+/// </summary>
+{$ENDREGION}
+    property ID                       : integer                   read GetID                        write SetID                       ;
+    function GetMODIFIED                 : Boolean;
+    procedure SetMODIFIED(const Value: Boolean);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.MODIFIED.
+/// </summary>
+{$ENDREGION}
+    property MODIFIED                 : Boolean                   read GetMODIFIED                  write SetMODIFIED                 ;
+    function GetNOTE                     : TStringList;
+    procedure SetNOTE(const Value: TStringList);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.NOTE.
+/// </summary>
+{$ENDREGION}
+    property NOTE                     : TStringList               read GetNOTE                      write SetNOTE                     ;
+    function GetQTY                      : integer;
+    procedure SetQTY(const Value: integer);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.QTY.
+/// </summary>
+{$ENDREGION}
+    property QTY                      : integer                   read GetQTY                       write SetQTY                      ;
+{$ENDREGION 'DB-RAD 2'}
+end;
+
+implementation
+
+end.
