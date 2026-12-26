@@ -556,7 +556,7 @@ type
     function IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;
     function HasPrivateCopy(const ARoutine, AIdent, ACall: TTSNode): Boolean;
     function ManagedFieldsOf(const AType: string): TArray<string>;
-    function CanHoldPointer(const AType: string; ADepth: Integer): Boolean;
+    function CanHoldPointer(const AType: string; const AIn: ISymbolStore; AFileId: Int64; ADepth: Integer): Boolean;
     function HandsOverPlainElements(const AName, AType: string): Boolean;
     /// <summary>True when N clears a local variable or an out parameter with zeros before the routine names it.</summary>
     /// <param name="N">The call node.</param>
@@ -1402,7 +1402,7 @@ begin
   else
     for var Store: ISymbolStore in [FStore, FLib] do
       if (Store <> nil) and (Names = nil) then
-        for var S: TSymbol in Store.FindSymbolsByExactName(AType) do
+        for var S: TSymbol in NamedInReach(Store, if Store = FStore then FStore.FindFileIdByPath(FFile) else 0, AType) do
           if S.Kind = skRecord then
             for var Kid: TSymbol in Store.FindAllChildSymbols(S.Id) do
               if (Kid.Kind = skField) and IsManagedType(LowerCase(StringReplace(Kid.Signature, ' ', '', [rfReplaceAll])), 0) then
@@ -1719,8 +1719,9 @@ end;
 
 { raw-memory-leak and handle-leak: a local that receives memory or a handle and is neither released
   nor handed on anywhere in the routine (nested routines included). }
-{ 2.9: a value of AType can keep a pointer: a class, an interface, a pointer, or a record with a field of such a type. }
-function TMemRun.CanHoldPointer(const AType: string; ADepth: Integer): Boolean;  // dl:ok deep-nesting@5548 -- REVIEWED 2026-12-26 GUARDS28: two stores, their symbols, their fields; each level is one lookup
+{ 2.9: a value of AType, a name written in the file AFileId of the index AIn, can keep a pointer: a class, an interface, a pointer, or a
+  record with a field of such a type. }
+function TMemRun.CanHoldPointer(const AType: string; const AIn: ISymbolStore; AFileId: Int64; ADepth: Integer): Boolean;
 begin
   var T: string:= LowerCase(TRegEx.Replace(AType, '\s+|<.*$', ''));
   T:= Copy(T, LastDelimiter('.', T) + 1, MaxInt);
@@ -1729,20 +1730,20 @@ begin
   var Known: Boolean:= False;
   for var Store: ISymbolStore in [FStore, FLib] do
     if (Store <> nil) and not Known then
-      for var S: TSymbol in Store.FindSymbolsByExactName(T) do
+      for var S: TSymbol in NamedInReach(Store, if Store = AIn then AFileId else if Store = FStore then IN_LIBRARY else 0, T) do
         case S.Kind of
           skClass, skInterface: Exit(True);
           skEnum: Known:= True;
           skTypeAlias:
             begin
               Known:= True;
-              if StartsStr('^', Trim(S.Signature)) or (not SameText(Trim(S.Signature), T) and CanHoldPointer(S.Signature, ADepth + 1)) then Exit(True);
+              if StartsStr('^', Trim(S.Signature)) or (not SameText(Trim(S.Signature), T) and CanHoldPointer(S.Signature, Store, S.FileId, ADepth + 1)) then Exit(True);
             end;
           skRecord:
             begin
               Known:= True;
               for var Kid: TSymbol in Store.FindAllChildSymbols(S.Id) do
-                if (Kid.Kind = skField) and CanHoldPointer(Kid.Signature, ADepth + 1) then Exit(True);
+                if (Kid.Kind = skField) and CanHoldPointer(Kid.Signature, Store, S.FileId, ADepth + 1) then Exit(True);
             end;
         end;
   { a type of a library that no index covers: PChar, PByte, TStream, IStream; not THandle and the like }
@@ -1963,7 +1964,7 @@ var
     Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
-        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, 0) then Exit(True);  // dl:ok regex-created-in-loop@9837 -- INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@9fc6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
   end;
 
   { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected. 2.9: AAlloc was, into that DC, and each object
