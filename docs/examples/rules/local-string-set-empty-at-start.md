@@ -9,28 +9,26 @@ The compiler sets every local string to an empty text when the routine starts. T
 ## Wrong
 
 ```pascal
-function Joined(const AParts: array of string): string;
+function Greeting(const AName: string; AIsFormal: Boolean): string;
 var
-  Line: string;
-  Index: Integer;
+  Title: string;
 begin
-  Line := '';
-  for Index := 0 to High(AParts) do
-    Line := Line + AParts[Index];
-  Result := Line;
+  Title := '';
+  if AIsFormal then
+    Title := 'Dear ';
+  Result := Title + AName;
 end;
 ```
 
 ## Right
 
 ```pascal
-function Joined(const AParts: array of string): string;
+function Greeting(const AName: string; AIsFormal: Boolean): string;
 var
-  Line: string;
-  Index: Integer;
+  Title: string;
 begin
-  for Index := 0 to High(AParts) do
-    Line := Line + AParts[Index];
-  Result := Line;
+  if AIsFormal then
+    Title := 'Dear ';
+  Result := Title + AName;
 end;
 ```

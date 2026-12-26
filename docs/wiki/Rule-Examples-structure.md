@@ -842,6 +842,7 @@ type
     FNet: Currency;
   public
     function Total(ARate: Integer): Currency;
+    property Net: Currency read FNet write FNet;
   end;
 
 function TInvoice.Total;
@@ -859,6 +860,7 @@ type
     FNet: Currency;
   public
     function Total(ARate: Integer): Currency;
+    property Net: Currency read FNet write FNet;
   end;
 
 function TInvoice.Total(ARate: Integer): Currency;

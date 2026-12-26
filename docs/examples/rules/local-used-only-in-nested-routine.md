@@ -13,7 +13,7 @@ function Total(const AValues: array of Integer): Integer;
 var
   Sum: Integer;
   Row: Integer;
-  Index: Integer;
+  Value: Integer;
 
   procedure AddTo(AValue: Integer);
   begin
@@ -23,8 +23,8 @@ var
 
 begin
   Sum := 0;
-  for Index := 0 to High(AValues) do
-    AddTo(AValues[Index]);
+  for Value in AValues do
+    AddTo(Value);
   Result := Sum;
 end;
 ```
@@ -35,7 +35,7 @@ end;
 function Total(const AValues: array of Integer): Integer;
 var
   Sum: Integer;
-  Index: Integer;
+  Value: Integer;
 
   procedure AddTo(AValue: Integer);
   var
@@ -47,8 +47,8 @@ var
 
 begin
   Sum := 0;
-  for Index := 0 to High(AValues) do
-    AddTo(AValues[Index]);
+  for Value in AValues do
+    AddTo(Value);
   Result := Sum;
 end;
 ```

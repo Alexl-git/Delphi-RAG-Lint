@@ -581,7 +581,7 @@ end;
 
 A base constructor calls an override that reads a field its own constructor sets later, behind inherited; lint-all only
 
-TReport.Create calls Arrange, and Arrange of TWideReport runs before the constructor of TWideReport has stored the margin: the width is always 200. In Delphi a constructor may set its fields before inherited.
+TReport.Create calls Arrange, and Arrange of TWideReport runs before the constructor of TWideReport has stored the margin: the width is always 200. AfterConstruction runs when every constructor has finished.
 
 Default: OFF, warning.
 
@@ -653,7 +653,7 @@ type
   protected
     procedure Arrange; virtual;
   public
-    constructor Create;
+    procedure AfterConstruction; override;
     property Width: Integer read FWidth write FWidth;
   end;
 
@@ -668,9 +668,9 @@ type
 
 implementation
 
-constructor TReport.Create;
+procedure TReport.AfterConstruction;
 begin
-  inherited Create;
+  inherited AfterConstruction;
   Arrange;
 end;
 
@@ -681,8 +681,8 @@ end;
 
 constructor TWideReport.Create(AMargin: Integer);
 begin
-  FMargin := AMargin;
   inherited Create;
+  FMargin := AMargin;
 end;
 
 procedure TWideReport.Arrange;

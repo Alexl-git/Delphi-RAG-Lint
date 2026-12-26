@@ -417,29 +417,27 @@ Default: OFF, hint.
 **Wrong**
 
 ```pascal
-function Joined(const AParts: array of string): string;
+function Greeting(const AName: string; AIsFormal: Boolean): string;
 var
-  Line: string;
-  Index: Integer;
+  Title: string;
 begin
-  Line := '';
-  for Index := 0 to High(AParts) do
-    Line := Line + AParts[Index];
-  Result := Line;
+  Title := '';
+  if AIsFormal then
+    Title := 'Dear ';
+  Result := Title + AName;
 end;
 ```
 
 **Right**
 
 ```pascal
-function Joined(const AParts: array of string): string;
+function Greeting(const AName: string; AIsFormal: Boolean): string;
 var
-  Line: string;
-  Index: Integer;
+  Title: string;
 begin
-  for Index := 0 to High(AParts) do
-    Line := Line + AParts[Index];
-  Result := Line;
+  if AIsFormal then
+    Title := 'Dear ';
+  Result := Title + AName;
 end;
 ```
 
@@ -458,7 +456,7 @@ function Total(const AValues: array of Integer): Integer;
 var
   Sum: Integer;
   Row: Integer;
-  Index: Integer;
+  Value: Integer;
 
   procedure AddTo(AValue: Integer);
   begin
@@ -468,8 +466,8 @@ var
 
 begin
   Sum := 0;
-  for Index := 0 to High(AValues) do
-    AddTo(AValues[Index]);
+  for Value in AValues do
+    AddTo(Value);
   Result := Sum;
 end;
 ```
@@ -480,7 +478,7 @@ end;
 function Total(const AValues: array of Integer): Integer;
 var
   Sum: Integer;
-  Index: Integer;
+  Value: Integer;
 
   procedure AddTo(AValue: Integer);
   var
@@ -492,8 +490,8 @@ var
 
 begin
   Sum := 0;
-  for Index := 0 to High(AValues) do
-    AddTo(AValues[Index]);
+  for Value in AValues do
+    AddTo(Value);
   Result := Sum;
 end;
 ```

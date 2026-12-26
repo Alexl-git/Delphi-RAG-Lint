@@ -16,7 +16,7 @@ unit OrderList;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.Forms, Data.DB, Datasnap.DBClient, Vcl.DBGrids;
+  Vcl.Forms, Data.DB, Datasnap.DBClient, Vcl.DBGrids;
 
 type
   TOrderListForm = class(TForm)
@@ -67,7 +67,7 @@ unit OrderList;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.Forms, Data.DB, Datasnap.DBClient, Vcl.DBGrids;
+  Vcl.Forms, Data.DB, Datasnap.DBClient, Vcl.DBGrids;
 
 type
   TOrderListForm = class(TForm)

@@ -1101,7 +1101,7 @@ function CountOne(AWindow: HWND; ALimit: LPARAM): BOOL; stdcall;
 begin
   Inc(Found);
   if Found > ALimit then
-    raise Exception.Create('Too many windows');
+    raise ERangeError.Create('Too many windows');
   Result := True;
 end;
 
