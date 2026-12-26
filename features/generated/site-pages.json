@@ -460,8 +460,8 @@
     "version": "2.7.0"
   },
   "features/engine-heartbeat.md": {
-    "hash": "43e0dae607c2d2227d0f0b810369b45246e1db3706fd5d2b82aa7ac91365efa2",
-    "version": "2.7.0"
+    "hash": "7a58aa4d0d6b03f6f9eba8008e689ba6514f26533011d5a89fba21f92e80e786",
+    "version": "2.8.0"
   },
   "features/enum-candidates.md": {
     "hash": "93d743091d1e707be5801e284ab60204411fa183bddf7048df92caf25227b7c0",
@@ -736,8 +736,8 @@
     "version": "2.5.0"
   },
   "features/index.md": {
-    "hash": "99fbaed4f2fe7bede67ee30245c4ac2966864acd2d6a0bcc222ef653a66fb790",
-    "version": "2.5.0"
+    "hash": "74a2f80dce7f0d99bcd61e7ddc9473ebb288f83171c545dab9053245a6f52b38",
+    "version": "2.8.0"
   },
   "features/info.md": {
     "hash": "eac54cef8b155357d287fb7570110f9f54654a2e9b728ab2f2af1686303f8cf8",
@@ -1792,8 +1792,8 @@
     "version": "2.7.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "068ddc8fe7af4699470fbab271a3dd6fd9251f5945be5ce4ace494dae205a25f",
-    "version": "2.7.0"
+    "hash": "90ad5f9593994affb1be5692273fc82949eae334109c4140f94ed131cf5ad37e",
+    "version": "2.8.0"
   },
   "features/v240-stale-index-reindex.md": {
     "hash": "e5da46a016f2017234682204614f64956cda4166e9f03065cf36556e6356523d",
