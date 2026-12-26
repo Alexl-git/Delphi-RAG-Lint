@@ -78,6 +78,8 @@ const
   F_TRY        = 'try';
   OP_AND       = 'kAnd';
   OP_OR        = 'kOr';
+  OP_ADD       = 'kAdd';
+  OP_SUB       = 'kSub';
   CAST_32: array[0..3] of string = ('integer', 'cardinal', 'longint', 'longword');
   NATIVE_TYPES: array[0..5] of string = ('nativeint', 'nativeuint', 'intptr', 'uintptr', 'ptrint', 'ptruint');
   INT32_TYPES: array[0..6] of string = ('integer', 'cardinal', 'longint', 'longword', 'dword', 'fixedint', 'fixeduint');
@@ -85,7 +87,6 @@ const
   { routines that take a position by value }
   POSITION_READERS: array[0..9] of string = ('copy', 'delete', 'insert', 'inttostr', 'posex', 'pos', 'write', 'writeln', 'max', 'min');
   CONSTRUCTOR_CALL = '^(\w+\.)*t\w+(<.*>)?\.create\w*(\(.*\))?$';
-  POINTER_NAME = '^(Pointer|P[A-Z]\w*)$';
 
 type
   TShapeCheck = function(AUnit: TBugShapeUnit): TArray<TLintFinding>;
@@ -404,6 +405,15 @@ end;
 
 { ---- nativeint-truncation ---- }
 
+{ True for the distance between two addresses, NativeUInt(P) - NativeUInt(Start): a length inside one block, which fits 32 bits. }
+function IsAddressDistance(AUnit: TBugShapeUnit; const ASum: TTSNode): Boolean;
+begin
+  Result:= False;
+  if Length(Operands(ASum, [OP_ADD])) = Length(Operands(ASum, [OP_ADD, OP_SUB])) then Exit;  { nothing is subtracted }
+  for var LPart: TTSNode in Operands(ASum, [OP_ADD, OP_SUB]) do
+    if (LPart.NodeType = N_CALL) and MatchStr(AUnit.Key(LPart.ChildByField(F_ENTITY)), NATIVE_TYPES) then Exit(True);
+end;
+
 { Integer(AEnd - AStart) with a NativeInt operand. }
 function CheckNativeResult(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 begin
@@ -413,36 +423,47 @@ begin
     var LEntity: TTSNode:= LCast.ChildByField(F_ENTITY);
     if not MatchStr(AUnit.Key(LEntity), CAST_32) or (TBugShapeUnit.ArgCount(LCast) <> 1) then Continue;
     var LSum: TTSNode:= TBugShapeUnit.Strip(TBugShapeUnit.Arg(LCast, 0));
-    if LSum.NodeType <> N_BINARY then Continue;
-    for var LPart: TTSNode in Operands(LSum, ['kAdd', 'kSub']) do
-      if (LPart.StartByte <> LSum.StartByte) or (LPart.EndByte <> LSum.EndByte) then
-        if MatchText(AUnit.TypeOf(LPart), NATIVE_TYPES) then
-        begin
-          Result:= Result + [AUnit.Finding(RULE_NATIVE_CUT, LEntity, Format(MSG_NATIVE, [AUnit.Text(LEntity), AUnit.Text(LSum)]))];
-          Break;
-        end;
+    if (LSum.NodeType <> N_BINARY) or IsAddressDistance(AUnit, LSum) then Continue;
+    for var LPart: TTSNode in Operands(LSum, [OP_ADD, OP_SUB]) do
+      if ((LPart.StartByte <> LSum.StartByte) or (LPart.EndByte <> LSum.EndByte)) and MatchText(AUnit.TypeOf(LPart), NATIVE_TYPES) then
+      begin
+        Result:= Result + [AUnit.Finding(RULE_NATIVE_CUT, LEntity, Format(MSG_NATIVE, [AUnit.Text(LEntity), AUnit.Text(LSum)]))];
+        Break;
+      end;
   end;
 end;
 
 { ---- win64-pointer-cast ---- }
 
+{ True for Pointer, TObject and a pointer type by its name: PByte, PMyRecord. }
+function IsAddressType(const AName: string): Boolean;
+begin
+  Result:= MatchText(AName, ['Pointer', 'TObject'])
+    or ((Length(AName) > 1) and (AName[1] = 'P') and CharInSet(AName[2], ['A'..'Z']));
+end;
+
 { PByte(N)^, PByte(N)[0], PRec(N).Field, TObject(N).Free with a 32-bit variable N. A cast that only stores the number, as in
-  Items.AddObject(S, TObject(N)), loses nothing and is not reported. }
+  Items.AddObject(S, TObject(N)), loses nothing and is not reported. One finding per variable and routine: the declaration is wrong. }
 function CheckNumberAsAddress(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 begin
   Result:= nil;
+  var LSeen: TArray<string>:= nil;
   for var LCast: TTSNode in AUnit.Nodes(N_CALL) do
   begin
     var LEntity: TTSNode:= LCast.ChildByField(F_ENTITY);
     if (TBugShapeUnit.ArgCount(LCast) <> 1) or (LEntity.NodeType <> N_IDENT) then Continue;
-    if not TRegEx.IsMatch(AUnit.Text(LEntity), POINTER_NAME) and (AUnit.Key(LEntity) <> 'tobject') then Continue;
+    if not IsAddressType(AUnit.Text(LEntity)) then Continue;
     var LUse: TTSNode:= LCast.Parent;
     if LUse.IsNull or not MatchStr(LUse.NodeType, [N_DOT, N_SUBSCRIPT, N_UNARY]) or (LUse.StartByte <> LCast.StartByte) then Continue;
     var LNumber: TTSNode:= TBugShapeUnit.Strip(TBugShapeUnit.Arg(LCast, 0));
     if LNumber.NodeType <> N_IDENT then Continue;
     var LType: string:= AUnit.TypeOf(LNumber);
-    if MatchText(LType, INT32_TYPES) then
-      Result:= Result + [AUnit.Finding(RULE_POINTER_CAST, LCast, Format(MSG_POINTER, [AUnit.Text(LNumber), LType]))];
+    var LRoutine: TTSNode:= TBugShapeUnit.Routine(LCast);
+    if LRoutine.IsNull or not MatchText(LType, INT32_TYPES) then Continue;
+    var LVariable: string:= AUnit.Key(LNumber) + LRoutine.StartByte.ToString;
+    if MatchStr(LVariable, LSeen) then Continue;
+    LSeen:= LSeen + [LVariable];
+    Result:= Result + [AUnit.Finding(RULE_POINTER_CAST, LCast, Format(MSG_POINTER, [AUnit.Text(LNumber), LType]))];
   end;
 end;
 

@@ -82,6 +82,9 @@ type
     [Test]
     [TestCase('Difference', 'function F(AEnd, AStart: NativeInt): Integer;~begin~  Result := Integer(AEnd - AStart);~end;|7', '|')]
     [TestCase('Plain', 'function F(AEnd: NativeInt): Integer;~begin~  Result := Integer(AEnd);~end;|7', '|')]
+    [TestCase('Sum', 'function F(P: Pointer): Integer;~begin~  Result := Integer(NativeInt(P) + 4);~end;|7', '|')]
+    [TestCase('AddressDistance', 'function F(P, S: PChar): Integer;~begin~  Result := Integer(NativeUInt(P) - NativeUInt(S)) div 2;~end;|-', '|')]
+    [TestCase('AddressDistanceAndMore', 'function F(P, S: PChar): Integer;~begin~  Result := Integer(NativeUInt(P) + SizeOf(Pointer) - NativeUInt(S));~end;|-', '|')]
     [TestCase('Int32', 'function F(AEnd, AStart: Integer): Integer;~begin~  Result := Integer(AEnd - AStart);~end;|-', '|')]
     [TestCase('Masked', 'function F(AEnd: NativeInt): Integer;~begin~  Result := Integer(AEnd and $FFFF);~end;|-', '|')]
     procedure NativeDifference(const pText, pLines: string);
@@ -91,6 +94,7 @@ type
     [Test]
     [TestCase('Read', 'function F(N: Integer): Byte;~begin~  Result := PByte(N)^;~end;|7', '|')]
     [TestCase('Member', 'procedure Q(N: Integer);~begin~  TObject(N).Free;~end;|7', '|')]
+    [TestCase('OncePerVariable', 'procedure Q(N, M: Integer);~begin~  PByte(N)^ := 1;~  PByte(N)^ := PByte(M)^;~end;~procedure R(N: Integer);~begin~  PByte(N)^ := 2;~end;|7 8 12', '|')]
     [TestCase('Stored', 'procedure Q(L: TStringList; N: Integer);~begin~  L.AddObject(''a'', TObject(N));~end;|-', '|')]
     [TestCase('Native', 'function F(N: NativeInt): Byte;~begin~  Result := PByte(N)^;~end;|-', '|')]
     [TestCase('Pointer', 'function F(N: Pointer): Byte;~begin~  Result := PByte(N)^;~end;|-', '|')]
