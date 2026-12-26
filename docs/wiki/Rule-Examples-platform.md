@@ -440,7 +440,7 @@ Pointer arithmetic on PChar -- unsafe and platform-specific (pointer size differ
 
 Moving a pointer by hand has no bounds. One step too far reads memory that belongs to something else.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -541,7 +541,7 @@ Unsafe PChar string routine -- no length bound. Use System.AnsiStrings or TStrin
 
 StrCopy does not know how long the target is and writes past its end when the source is longer.
 
-Default: ON, warning. The code uses `System.SysUtils`.
+Default: OFF, warning. The code uses `System.SysUtils`.
 
 **Wrong**
 

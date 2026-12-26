@@ -323,6 +323,10 @@ end;
   of an enum value counts too, which only ever silences a finding. }
 procedure AddTextDeclaredNames(const ALines: TArray<string>; ANames: TDictionary<string, Boolean>);
 begin
+  { PREC28-B: the values of a set over an enumeration without a name, 'set of (sdComma, sdQuote)' }
+  for var Block: TMatch in TRegEx.Matches(string.Join(#10, ALines), '\bset\s+of\s*\(([^)]*)\)', [roIgnoreCase]) do
+    for var Value: TMatch in TRegEx.Matches(Block.Groups[1].Value, '[A-Za-z_]\w*') do
+      ANames.AddOrSetValue(LowerCase(Value.Value), True);
   for var L: string in ALines do
   begin
     if not L.Contains(':') then Continue;

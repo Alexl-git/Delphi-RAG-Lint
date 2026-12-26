@@ -914,7 +914,7 @@ begin
   if not (ContainsText(AMasked, 'StringList') and (ContainsText(AMasked, '.Find') or ContainsText(AMasked, 'Duplicates'))) then Exit;
   Scan:= TScan.Create(AMasked, SL_TYPES);
   try
-    var Re: TRegEx:= TRegEx.Create('(?<![\w.])(?:Self\s*\.\s*)?(' + IDENT + ')\s*\.\s*(Find\s*\(|Duplicates\s*:=)', [roIgnoreCase]);
+    var Re: TRegEx:= TRegEx.Create('(?<![\w.])(?:Self\s*\.\s*)?(' + IDENT + ')\s*\.\s*(Find\s*\(|Duplicates\s*:=(?!\s*dupAccept\b))', [roIgnoreCase]);
     for var M: TMatch in Re.Matches(AMasked) do
     begin
       var Nm: string:= M.Groups[1].Value;
@@ -922,7 +922,7 @@ begin
       if not (Scan.Qualifies(Idx, Nm) and Scan.CreatedIn(Idx, Nm)) then Continue;
       var Sc: string:= Scan.ScopeText(Idx, Nm);
       var N: string:= '(?<![\w.])(?:Self\s*\.\s*)?' + Esc(Nm);
-      if TRegEx.IsMatch(Sc, N + '\s*\.\s*Sorted\s*:=\s*True\b', [roIgnoreCase]) then Continue;
+      if TRegEx.IsMatch(Sc, N + '\s*\.\s*Sorted\s*:=(?!\s*False\s*;)', [roIgnoreCase]) then Continue;
       if TRegEx.IsMatch(Sc, N + '\s*\.\s*(Sort|CustomSort|Assign)\b', [roIgnoreCase]) then Continue;
       if TRegEx.IsMatch(Sc, '\bwith\s+[^;]*\b' + Esc(Nm) + '\b[^;]*\bdo\b', [roIgnoreCase]) then Continue;
       var IsFind: Boolean:= StartsText('Find', M.Groups[2].Value);
@@ -938,6 +938,19 @@ end;
 
 { ---------------------------------------------------------------- null-compare }
 
+{ True when the Null at AIndex (1-based) is the name of a constant that is declared there: a statement never starts with
+  Null = ..., so the token before it ends a declaration or opens a section. }
+function DeclaresNull(const AMasked: string; AIndex: Integer): Boolean;
+begin
+  var I: Integer:= AIndex - 1;
+  while (I > 0) and (AMasked[I] <= ' ') do Dec(I);
+  if I = 0 then Exit(True);
+  if AMasked[I] = ';' then Exit(True);
+  var Last: Integer:= I;
+  while (I > 0) and CharInSet(AMasked[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring', 'type']);
+end;
+
 function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
 const
   MSG = 'Comparison with Null: the result depends on System.Variants.NullEqualityRule and is not a reliable null test -- use VarIsNull(X) or X.IsNull';
@@ -950,7 +963,7 @@ begin
       Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
     var Re2: TRegEx:= TRegEx.Create('(?<![\w.])Null\s*(=|<>)(?![=])', [roIgnoreCase]);
     for var M: TMatch in Re2.Matches(AMasked) do
-      Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
+      if not DeclaresNull(AMasked, M.Index) then Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
   end;
 end;
 
@@ -976,6 +989,9 @@ begin
       var ReWrite: TRegEx:= TRegEx.Create(Pfx + '(?:(' + WRITES + ')\s*\(|OpenKey\s*\([^;]*,\s*True\s*\))', [roIgnoreCase]);
       var W: TMatch:= ReWrite.Match(Body, M.Index - 1 + M.Length);
       if not W.Success then Continue;
+      { 2.8 PREC28-B: the object is rooted somewhere else before it writes }
+      var Again: TMatch:= TRegEx.Create(Pfx + 'RootKey\s*:=', [roIgnoreCase]).Match(Body, M.Index - 1 + M.Length);
+      if Again.Success and (Again.Index < W.Index) then Continue;
       var Off: Integer:= R.First + W.Index - 1;
       Result:= Result + [Hit(RULE_REG_HKLM, Off, W.Length,
         'Write below HKEY_LOCAL_MACHINE: it needs administrator rights and fails (or is virtualised) for a normal user -- write below HKEY_CURRENT_USER, or keep this in an installer / elevated helper')];

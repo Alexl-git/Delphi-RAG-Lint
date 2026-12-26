@@ -24,8 +24,9 @@ unit DRagLint.Lint.ReadNeverAssigned;
       routine answers from THAT routine's overload set only (owner ruling D6);
       the bare-name merge across project + library is the fallback for an
       unbound call;
-    * its address taken (`@X`);
-    * a method called on it while its type is a RECORD (`FLock.BeginRead`, 1.69
+    * its address taken (`@X`), also as an array of Char passed to a PChar parameter (2.8);
+    * a field of a class without routines read through a cast to that class (`TLayout(X).F`,
+      2.8): the class describes the memory of another one, which fills it;    * a method called on it while its type is a RECORD (`FLock.BeginRead`, 1.69
       LINT-FP2): the method gets the record itself as Self and may fill it. Also on
       an element of a static array of records and on a record inside the record.
       Not a class method (no Self), a property or a field read; a field of a class,
@@ -133,11 +134,12 @@ const
   { The compiler intrinsics / RTL routines that take an argument by var / out,
     as 'name:index' (index ANY_ARG: every argument). They have no declaration
     an index could answer from. }
-  VAR_INTRINSICS: array[0..29] of string = (
+  VAR_INTRINSICS: array[0..30] of string = (
     'setlength:0', 'inc:0', 'dec:0', 'include:0', 'exclude:0', 'initialize:0', 'finalize:0',
     'fillchar:0', 'move:1', 'str:1', 'val:1', 'val:2', 'insert:1', 'delete:0', 'new:0', 'getmem:0',
     'reallocmem:0', 'setstring:0', 'read:-1', 'readln:-1', 'blockread:-1', 'assignfile:0', 'reset:0',
-    'rewrite:0', 'atomicincrement:0', 'atomicdecrement:0', 'atomicexchange:0', 'atomiccmpexchange:0', 'settextbuf:0', 'settextbuf:1');
+    'rewrite:0', 'atomicincrement:0', 'atomicdecrement:0', 'atomicexchange:0', 'atomiccmpexchange:0', 'settextbuf:0', 'settextbuf:1',
+    'getdir:1');
 
   { A word before `(` that makes it a grouping, not a call. }
   NOT_CALLEES: array[0..18] of string = (
@@ -177,7 +179,12 @@ type
     function BoundCallee(AFileId: Int64; ASrc: TSrcText; AOffset: Integer; out AModes: TArray<Boolean>): Boolean;
     function ArgVerdict(AFileId: Int64; ASrc: TSrcText; B: Integer): TWriteVerdict;
     function RecordOf(const ATypeText: string; out ARec: TSymbol; out AIn: ISymbolStore): Boolean;
+    function HandsOverCharArray(const ARef: TReference; const ASym: TSymbol): Boolean;
+    function ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;
+    function OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
   public
+    /// <summary>True for a global of a procedural type in the interface section: a hook other programs set.</summary>
+    function IsPublicHook(const ASym: TSymbol): Boolean;
     constructor Create(const AStore, ALibStore: ISymbolStore);
     destructor Destroy; override;
     /// <summary>Whether the ref at its source position writes (or may write) the
@@ -191,7 +198,12 @@ type
     /// <summary>The declaration text after the symbol's name up to its ';'
     /// (at most DECL_LOOKAHEAD lines), lower-cased; '' when unreadable.</summary>
     function DeclTail(const ASym: TSymbol): string;
-    /// <summary>The symbol's whole declaration line, lower-cased; '' when unreadable.</summary>
+    /// <summary>Whether ARef may fill ASym although it neither assigns it nor passes it by reference.</summary>
+    /// <param name="ARef">A read of the symbol.</param>
+    /// <param name="ASym">The field or global variable.</param>
+    /// <returns>True for a record method call, an array of Char handed to a PChar parameter (the address of the array,
+    /// 2.8 PREC28-B) and a field of a class that only describes the memory of another one (`TOverlay(X).FName`).</returns>
+    function MayFill(const ARef: TReference; const ASym: TSymbol): Boolean;    /// <summary>The symbol's whole declaration line, lower-cased; '' when unreadable.</summary>
     function DeclLine(const ASym: TSymbol): string;
     /// <summary>The lower-cased `write` accessor a property declaration names, or ''.</summary>
     function WriteAccessor(const AProp: TSymbol): string;
@@ -671,7 +683,15 @@ begin
   if (Callee = '') or FNotCallees.ContainsKey(LowerCase(Callee)) then Exit(wvRead);
   if BoundCallee(AFileId, ASrc, NStart, Modes) then
     Exit(if (Index < Length(Modes)) and Modes[Index] then wvWrite else wvRead);
-  Result:= if ArgIsVar(Callee, Index) then wvWrite else wvRead;
+  if ArgIsVar(Callee, Index) then Exit(wvWrite);
+  Result:= wvRead;
+  { 2.8 PREC28-B: `SetDriver(IDriver(FReader), IDriver(AValue))` -- a hard cast to a type hands the variable on, so the
+    argument of the outer call decides }
+  if (Index <> 0) or (FCalleeKnown[LowerCase(Callee)] <> CALLEE_OTHER) then Exit;
+  var After: Integer:= SkipWsFwd(S, SkipBalancedFwd(S, Open));
+  if (After > Length(S)) or not CharInSet(S[After], [',', ')']) then Exit;
+  var Outer: Integer:= SkipWsBack(S, NStart - 1);
+  if (Outer >= 1) and CharInSet(S[Outer], ['(', ',']) then Result:= ArgVerdict(AFileId, ASrc, Outer);
 end;
 
 function TCollector.Classify(const ARef: TReference): TWriteVerdict;  // dl:ok too-many-exit-points@732a -- REVIEWED 2026-11-01 one guard clause per write shape; each Exit is a verdict
@@ -771,6 +791,86 @@ begin
     TypeText:= Trim(M.Signature);  { a record inside the record: go on }
     P:= SkipWsFwd(S, P);
   end;
+end;
+
+{ 2.8 PREC28-B: `GetComputerNameEx(Kind, FBuffer, Size)` with FBuffer: array [0 .. N] of Char hands over the address of
+  the first element (PChar), so the callee may fill it although no parameter is var. }
+function TCollector.HandsOverCharArray(const ARef: TReference; const ASym: TSymbol): Boolean;
+begin
+  Result:= False;
+  if not MatchText(StaticElementType(Trim(ASym.Signature)), ['Char', 'WideChar', 'AnsiChar']) then Exit;
+  var Src: TSrcText:= TextOf(ARef.FileId);
+  if Src = nil then Exit;
+  var S: string:= Src.Text;
+  var P: Integer:= Src.OffsetOf(ARef.StartLine, ARef.StartCol);
+  if P = 0 then Exit;
+  var Q: Integer:= SkipWsFwd(S, P + Length(ARef.NameText));
+  if (Q > Length(S)) or not CharInSet(S[Q], [',', ')']) then Exit;
+  var B: Integer:= BeforeReceiver(S, P);
+  if (B < 1) or not CharInSet(S[B], ['(', ',']) then Exit;
+  var Index, NStart: Integer;
+  var Open: Integer:= EnclosingOpen(S, B, Index);
+  if (Open = 0) or (S[Open] <> '(') then Exit;
+  var Callee: string:= CalleeBefore(S, Open, NStart);
+  Result:= (Callee <> '') and not FNotCallees.ContainsKey(LowerCase(Callee))
+    and not MatchText(Callee, ['Length', 'SizeOf', 'High', 'Low', 'string', 'StrLen', 'StrPas']);
+end;
+
+{ 2.8 PREC28-B: `TLayout(Obj).FValues` where TLayout has fields but no routine: the class only gives names to the
+  private memory of the class Obj really is, and that class fills it. }
+function TCollector.ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;
+begin
+  Result:= False;
+  if ASym.Kind <> skField then Exit;
+  var Src: TSrcText:= TextOf(ARef.FileId);
+  if Src = nil then Exit;
+  var S: string:= Src.Text;
+  var P: Integer:= SkipWsBack(S, Src.OffsetOf(ARef.StartLine, ARef.StartCol) - 1);
+  if (P < 1) or (S[P] <> '.') then Exit;
+  P:= SkipWsBack(S, P - 1);
+  if (P < 1) or (S[P] <> ')') then Exit;
+  P:= SkipBalancedBack(S, P);
+  if P < 1 then Exit;
+  var NStart: Integer;
+  var Cast: string:= CalleeBefore(S, P, NStart);
+  var Owner: TSymbol:= FStore.GetSymbolById(ASym.ParentId);
+  if (Owner.Id <> ASym.ParentId) or not SameText(Cast, Owner.Name) then Exit;
+  for var Ch: TSymbol in FStore.FindAllChildSymbols(Owner.Id) do
+    if IsRoutineKind(Ch.Kind) then Exit;
+  Result:= True;
+end;
+
+{ 2.8 PREC28-B: `with FInfo[Id] do Calls := 0` writes a member of the record without naming the variable again. With
+  an object the member belongs to the object, the variable itself stays unset. }
+function TCollector.OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
+begin
+  Result:= False;
+  var Src: TSrcText:= TextOf(ARef.FileId);
+  if Src = nil then Exit;
+  var S: string:= Src.Text;
+  var P: Integer:= Src.OffsetOf(ARef.StartLine, ARef.StartCol);
+  if P = 0 then Exit;
+  var B: Integer:= BeforeReceiver(S, P);
+  if (B < Length('with')) or not SameText(Copy(S, B - Length('with') + 1, Length('with')), 'with') then Exit;
+  Result:= not (FStore.ResolveTypeCategory(Trim(ASym.Signature), ASym.FileId) in [tcClass, tcInterface]);
+end;
+
+{ 2.8 PREC28-B: `var OnSaveProc: procedure(..) = nil;` in the interface section is there for the program that uses the
+  unit; code that calls it asks Assigned first. }
+function TCollector.IsPublicHook(const ASym: TSymbol): Boolean;
+begin
+  Result:= False;
+  if not StartsText('procedure', Trim(ASym.Signature)) and not StartsText('function', Trim(ASym.Signature))
+    and not StartsText('reference to', Trim(ASym.Signature)) then Exit;
+  var Src: TSrcText:= TextOf(ASym.FileId);
+  if Src = nil then Exit;
+  var Impl: Integer:= Pos(#10'implementation', LowerCase(Src.Text));
+  Result:= (Impl = 0) or (Src.OffsetOf(ASym.StartLine, ASym.StartCol) < Impl);
+end;
+
+function TCollector.MayFill(const ARef: TReference; const ASym: TSymbol): Boolean;
+begin
+  Result:= CallsRecordMethod(ARef, ASym) or HandsOverCharArray(ARef, ASym) or ReadsOverlay(ARef, ASym) or OpensWith(ARef, ASym);
 end;
 
 function TCollector.DeclTail(const ASym: TSymbol): string;
@@ -880,7 +980,7 @@ begin
     C:= TCollector.Create(S, ALibStore);
     AColls.Add(Pointer(S), C);
   end;
-  Result:= (C.Classify(R) = wvWrite) or C.CallsRecordMethod(R, ASym);
+  Result:= (C.Classify(R) = wvWrite) or C.MayFill(R, ASym);
 end;
 
 function CollectReadNeverAssigned(const AStore, ALibStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
@@ -1033,6 +1133,7 @@ var
   begin
     Result:= False;
     if not VarsByName.TryGetValue(LowerCase(ASym.Name), L) then Exit;
+    if Coll.IsPublicHook(ASym) then Exit(True);
     for var V in L do
     begin
       var Tail: string:= Coll.DeclTail(V);
@@ -1086,6 +1187,8 @@ var
   var
     Owner: TSymbol;
   begin
+    { 2.8 PREC28-B: dxNullPointF, ZeroRect: a variable used as the constant "all zero", never assigned on purpose }
+    if not AIsField and TRegEx.IsMatch(ASym.Name, '^(\w*[a-z])?(Null|Zero|Empty)([A-Z]\w*)?$') then Exit;
     var Fd: TLintFinding:= Default(TLintFinding);
     Fd.RuleId    := READ_NEVER_ASSIGNED_RULE;
     Fd.FileId    := ASym.FileId;
@@ -1170,13 +1273,13 @@ begin
           if R.SymbolId > 0 then
           begin
             if not Undecided(R.SymbolId) then Continue;
-            if (Coll.Classify(R) = wvWrite) or Coll.CallsRecordMethod(R, Cand[R.SymbolId]) then Written.AddOrSetValue(R.SymbolId, True);
+            if (Coll.Classify(R) = wvWrite) or Coll.MayFill(R, Cand[R.SymbolId]) then Written.AddOrSetValue(R.SymbolId, True);
           end
           else if OpenNames.TryGetValue(Lc, Same) and not NameWritten.ContainsKey(Lc) then
             if Coll.Classify(R) = wvWrite then NoteUnboundWrite(R)
             else  { an unbound receiver: only the candidates whose own type has the method }
               for var C: TSymbol in Same do
-                if Coll.CallsRecordMethod(R, C) then Written.AddOrSetValue(C.Id, True);
+                if Coll.MayFill(R, C) then Written.AddOrSetValue(C.Id, True);
         end;
     finally
       OpenNames.Free;

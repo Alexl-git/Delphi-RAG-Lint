@@ -10,14 +10,14 @@ uses
   System.Classes, System.SysUtils;
 
 type
-  TAfHolder = class
+  TAfMemo = class
   private
     FNodes: TStringList;
   public
     property Nodes: TStringList read FNodes;
   end;
 
-procedure Fill(pHolder: TAfHolder);
+procedure Fill(pHolder: TAfMemo);
 var
   I: Integer;
 begin
@@ -27,9 +27,9 @@ end;
 
 procedure RunAll;
 var
-  H: TAfHolder;
+  H: TAfMemo;
 begin
-  H:= TAfHolder.Create;
+  H:= TAfMemo.Create;
   try
     Fill(H);
   finally

@@ -424,6 +424,37 @@ end;
   extract only the base (leftmost) identifier so that 'FField.Sub' -> 'ffield'.
   This is an exact AST-based guard: nearly zero false negatives (a private
   method whose name matches a property accessor is correctly excluded). }
+{ 2.8 PREC28-B, unused-private-member: True when the text of AFile uses the generic routine AName with written type
+  arguments -- `CheckWriter<TFoo>`, `GetValue<T>(V)`. The index keeps no reference for that form, so the member looked
+  dead. A line that declares or implements it (`function TBar.CheckWriter<T>`) and a comment line are no use. }
+function UsedWithTypeArguments(const AFile, AName: string): Boolean;
+begin
+  Result:= False;
+  if not TFile.Exists(AFile) then Exit;
+  var Use: TRegEx:= TRegEx.Create('(?i)(?<![\w&])' + TRegEx.Escape(AName) + '\s*<[\w\s.,<>]+>');
+  for var Line: string in TFile.ReadAllLines(AFile, TEncoding.ANSI) do
+  begin
+    var T: string:= Line.TrimLeft;
+    if T.StartsWith('//') or not Use.IsMatch(T) then Continue;
+    if TRegEx.IsMatch(T, '(?i)^(class\s+)?(function|procedure|constructor|destructor)\b') then Continue;
+    Exit(True);
+  end;
+end;
+
+{ 2.8 PREC28-B, unused-private-member: a class without a routine that the unit casts over a foreign object,
+  TNamesOnly(Item).FCount, repeats the fields of that object in order; the ones nobody names keep the offsets right. }
+function KeepsForeignLayout(const AStore: ISymbolStore; const AFile: string; const AField: TSymbol): Boolean;
+begin
+  Result:= False;
+  if AField.Kind <> skField then Exit;
+  var Owner: TSymbol:= AStore.GetSymbolById(AField.ParentId);
+  if (Owner.Id <> AField.ParentId) or (Owner.Kind <> skClass) or not TFile.Exists(AFile) then Exit;
+  for var Ch: TSymbol in AStore.FindAllChildSymbols(Owner.Id) do
+    if Ch.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor] then Exit;
+  Result:= TRegEx.IsMatch(TFile.ReadAllText(AFile, TEncoding.ANSI), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
+    [roIgnoreCase]);
+end;
+
 function BuildPropertyAccessorSet(const AFile: string): TDictionary<string, Boolean>;
 var
   PF   : TParsedFile;
@@ -4491,6 +4522,7 @@ end; // function
   and nothing here runs until a unit is otherwise about to be reported. }
 const
   CInlineIndexTrigger      = '#index';       { no identifier can collide with it }
+  DFM_MODULE_KEY           = '#dfm:';        { + the lower-cased name before the dot of a .dfm value }
   CInlineAccessorPrefixLen = 3;              { 'Get' / 'Set' }
   CRefKindIndexAccess      = 'index-access';
   CAttributeSuffix         = 'attribute';
@@ -5455,6 +5487,51 @@ var
     if Lt > 1 then ASet.AddOrSetValue(LowerCase(Copy(AName, 1, Lt - 1)), True);
   end;
 
+  { PREC28-B: the names a text .dfm reads a member of, 'DataSet = OrderModule.Orders'. }
+  procedure AddDfmModules(const APath: string; ASet: TDictionary<string, Boolean>);
+  begin
+    for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(APath, TEncoding.ANSI), '^\s*[\w.]+ = ([A-Za-z_]\w*)\.[A-Za-z_]', [roMultiLine]) do
+      ASet.AddOrSetValue(DFM_MODULE_KEY + LowerCase(M.Groups[1].Value), True);
+  end;
+
+  { 2.8 PREC28-B: an interface of the class of AMethod declares a method of that name, so the class must hold it although
+    no code of the project calls it by name (IOleClientSite.SaveObject). An interface that no index holds may ask for it too. }
+  function RequiredByInterface(const AMethod: TSymbol): Boolean;
+
+    function Declares(const AStoreOfType: ISymbolStore; ATypeId: Int64): Boolean;
+    begin
+      Result:= False;
+      for var M: TSymbol in AStoreOfType.FindAllChildSymbols(ATypeId) do
+        if SameText(M.Name, AMethod.Name) then Exit(True);
+    end;
+
+    function InLibrary(const AName: string): Boolean;
+    begin
+      Result:= False;
+      var Known: Boolean:= False;
+      if ALibraryStore <> nil then
+        for var T: TSymbol in ALibraryStore.FindSymbolsByNameAnyCase(AName) do
+          if T.Kind = skInterface then
+          begin
+            Known:= True;
+            if Declares(ALibraryStore, T.Id) then Exit(True);
+            for var Up: TTypeAncestor in ALibraryStore.GetTransitiveAncestors(T.Id) do
+              if Up.Resolved and Declares(ALibraryStore, Up.SymbolId) then Exit(True);
+          end;
+      if not Known then Result:= TRegEx.IsMatch(AName, '^I[A-Z]');
+    end;
+
+  begin
+    Result:= False;
+    if (AMethod.ParentId <= 0) or (AMethod.Kind not in [skMethod, skFunction, skProcedure]) then Exit;
+    for var A: TTypeAncestor in AStore.GetTransitiveAncestors(AMethod.ParentId) do
+      if A.Resolved then
+      begin
+        if (AStore.GetSymbolById(A.SymbolId).Kind = skInterface) and Declares(AStore, A.SymbolId) then Exit(True);
+      end
+      else if InLibrary(A.Name) then Exit(True);
+  end;
+
   { The whole-graph sites ask AWholeGraph when the caller supplied one (the
     `lint <file>` rule cache); otherwise they compute here, exactly as before. }
   function WholeGraph(const AId: string): TArray<TLintFinding>;
@@ -5885,6 +5962,7 @@ begin
             { v161 FP-SCOPE: the sibling .dfm instantiates a DevExpress (Tcx / Tdx) component -> the IDE re-adds
               cx* / dx* units to uses whatever the .pas names (see IsIdeRequiredUnit). }
             var DfmHasDx: Boolean:= False;
+            var DfmTextRead: Boolean:= False;
             if FileExists(DfmPath) then
               for var DfmSym in AStore.FindSymbolsByFile(DfmPath) do
                 if DfmSym.Kind in [skForm, skComponent] then
@@ -5923,6 +6001,16 @@ begin
                 end;
               if (not UsesAnyExport) and RefdUnitStems.ContainsKey('#inline:' + LowerCase(U.UnitName)) then UsesAnyExport:= True; { UNUSEDUNIT-INLINE }
               if (not UsesAnyExport) and InlineNeeds.Proves(UsesList, RefdUnitStems, U.UnitName) then UsesAnyExport:= True; { v156 FP-PR: needed for inline expansion (H2443) }
+              { PREC28-B: 'DataSet = OrderModule.Orders' in the sibling .dfm is a use of the unit of OrderModule. The text is
+                read once, and only when a finding would follow. }
+              if (not UsesAnyExport) and (not DfmTextRead) and FileExists(DfmPath) then
+              begin
+                DfmTextRead:= True;
+                AddDfmModules(DfmPath, RefdUnitStems);
+              end;
+              if (not UsesAnyExport) and DfmTextRead then
+                for var ExportName: string in UnitExports.Keys do
+                  if RefdUnitStems.ContainsKey(DFM_MODULE_KEY + ExportName) then UsesAnyExport:= True;
               if not UsesAnyExport then
               begin
                 UF:= Default(TLintFinding);
@@ -6187,7 +6275,11 @@ begin
               if (InjIds <> nil) and InjIds.ContainsKey(Sym.Id) then
                 { v156 FP-INJ: DI-injected by RTTI -- not dead code, skip }
               else
-              if not IsReferenced(Sym) then
+              { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
+              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name))
+                 and (not RequiredByInterface(Sym)) and (not KeepsForeignLayout(AStore, Path, Sym))
+                 { a field that only keeps the layout of a record or a class }
+                 and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then
                 Add('unused-private-member', 'warning',
                   Format('Private member ''%s'' has no references in the index -- possible dead code', [Sym.Name]), Sym);
             end;

@@ -466,7 +466,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A 
 * [`legacy-stack-queue`](Rule-Examples-modernize#legacy-stack-queue) - Non-generic stack or queue read through a cast
 * [`legacy-tlist`](Rule-Examples-modernize#legacy-tlist) - Non-generic list read through a cast
 * [`manual-min-max`](Rule-Examples-modernize#manual-min-max) - An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange
-* [`unreadable-literal`](Rule-Examples-modernize#unreadable-literal) - Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 13) so the magnitude reads at a glance.
+* [`unreadable-literal`](Rule-Examples-modernize#unreadable-literal) - Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 11 and later) so the magnitude reads at a glance.
 
 ## naming
 

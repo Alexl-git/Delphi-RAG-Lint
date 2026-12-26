@@ -130,10 +130,11 @@ type
       /// Findings attach to the `uses` token line on the using file. No .dproj
       /// required. Uses with an explicit `in '&lt;path>'` locator are skipped.</summary>
       /// <param name="AStore">Open project symbol store (the project scope).</param>
-      /// <param name="ALibDbPath">Platform library SQLite DB; '' skips the library source.</param>
+      /// <param name="ALibDbPath">Platform library SQLite DB; '' or an index without a file = nothing is judged (2.8):
+      /// without it a unit of the RTL looks as missing as one that exists nowhere.</param>
       /// <param name="AProjectFile">The .dproj or .dpk: names the Delphi version whose .dcu folders are searched
       /// and the package whose `requires` clause is followed. '' = the project the index recorded, for the packages.</param>
-      /// <returns>One warning per unresolvable used unit.</returns>
+      /// <returns>One warning per unresolvable used unit; nil without a library.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
@@ -783,6 +784,9 @@ begin
       end;
       LibQ.Close;
     end;
+    { 2.8 PREC28-B: without a platform library nobody can say that a unit is missing: the RTL is unknown as well.
+      lint-all names the rule in its 'no platform library' note, lint-project in a line of its own }
+    if LibUnits.Count = 0 then Exit;
 
     AllFileIds := AStore.GetAllFileIds;
     for FileId in AllFileIds do

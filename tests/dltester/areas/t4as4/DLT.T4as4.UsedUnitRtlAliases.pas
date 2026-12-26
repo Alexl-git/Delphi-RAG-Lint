@@ -50,7 +50,10 @@ begin
     Fx.Put('fixture\Legacy.pas', TT44Fix.UsedUnitRtlAliases1);
     var Idx: TDLProcResult:= TT4.Go(Fx, ['index', Fx.P('fixture'), '--db', Fx.Db]);
     FRec.Add('index exits 0', Idx.ExitCode = 0, 'exit=' + IntToStr(Idx.ExitCode));
-    var Out: string:= TT4.Go(Fx, ['lint-project', '--db', Fx.Db, '--rule', 'used-unit-not-resolvable']).Both.Replace(#13#10, #10);
+    { 2.8: the rule judges nothing without a platform library }
+    Fx.Put('lib\uRtlStandIn.pas', 'unit uRtlStandIn;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+    TT4.Go(Fx, ['index', Fx.P('lib'), '--db', Fx.P('lib.sqlite')]);
+    var Out: string:= TT4.Go(Fx, ['lint-project', '--db', Fx.Db, '--library-db', Fx.P('lib.sqlite'), '--rule', 'used-unit-not-resolvable']).Both.Replace(#13#10, #10);
     FRec.Add('flags NoSuchUnitXyz (positive control)', Rx(Out, 'NoSuchUnitXyz'), 'out=' + Out);
     for var U: string in ['ActiveX', 'ComObj', 'CommCtrl', 'ShellAPI', 'WinSock', 'Ole2', 'OleAuto', 'Registry', 'Windows', 'SysUtils'] do
       FRec.Add('does NOT flag ' + U, not Rx(Out, 'Unit ''' + U + ''''), 'out=' + Out);

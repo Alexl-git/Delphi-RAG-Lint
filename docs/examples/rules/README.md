@@ -468,7 +468,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`legacy-stack-queue`](legacy-stack-queue.md) - Non-generic stack or queue read through a cast
 * [`legacy-tlist`](legacy-tlist.md) - Non-generic list read through a cast
 * [`manual-min-max`](manual-min-max.md) - An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange
-* [`unreadable-literal`](unreadable-literal.md) - Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 13) so the magnitude reads at a glance.
+* [`unreadable-literal`](unreadable-literal.md) - Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 11 and later) so the magnitude reads at a glance.
 
 ## naming
 

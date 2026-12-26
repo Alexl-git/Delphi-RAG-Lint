@@ -22,7 +22,7 @@
     "by the operator with their own rights, so the source is switched off HERE, per project",
     "(SLZ-RULE1 2026-11-19: ~230 taint-path-traversal findings on this repo, all false)."
   ],
-  "enabled": ["property-accessor-name", "method-could-be-static"],
+  "enabled": ["property-accessor-name", "method-could-be-static", "message-handler-without-inherited", "out-param-not-set", "virtual-never-overridden", "method-pascalcase", "param-name-prefix", "property-getter-with-effect", "parameter-type-too-wide", "taint-path-traversal", "used-before-assignment", "object-leak", "taint-command-injection", "outputdebugstring", "writeln-in-source", "unsafe-string-api", "pchar-arithmetic"],
   "taint": {
     "disable": ["getenvironmentvariable"]
   },

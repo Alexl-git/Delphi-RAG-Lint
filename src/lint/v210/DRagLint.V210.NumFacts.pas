@@ -571,7 +571,7 @@ function TNumUnit.VarsOf(const ARoutine: TTSNode): TRoutineVarTable;
 begin
   var LKey: Integer:= Integer(ARoutine.StartByte);
   if FTables.TryGetValue(LKey, Result) then Exit;
-  Result:= TRoutineVarTable.Build(ARoutine, FSrc);
+  Result:= TRoutineVarTable.Build(ARoutine, FSrc, True);
   FTables.Add(LKey, Result);
 end;
 

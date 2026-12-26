@@ -18393,10 +18393,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.46.0-alpha",
-      "summary": "Project lint rule, ON since 1.52 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
+      "summary": "Project lint rule, OFF by default since 2.8 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
       "intro": "Read this to see what parameter-type-too-wide reports and how it relates to narrow-param. It runs in lint-all and lint-project over a project index.",
       "help": {
-        "what": "`parameter-type-too-wide` is a project lint rule (warning, on since 1.52, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
+        "what": "`parameter-type-too-wide` is a project lint rule (warning, OFF by default since 2.8, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
         "when": "Use it to find where a routine asks for more than it uses, before a refactoring or a test that wants to pass a lighter object.",
         "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule parameter-type-too-wide\n...\\src\\storage\\DRagLint.Storage.SQLite.pas line 14122  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQ...\nlint-all: 1 finding(s) -- 0 error(s), 1 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nlists each parameter with its current type and the proposed ancestor. Apply one with `drag-lint narrow-param --routine <QName> --param <name> --apply --project App.dproj`.",
         "flags": "`--rule parameter-type-too-wide` runs only this rule, `--disable` switches it off; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; `--changed-since <rev>` checks only units changed since a revision."
@@ -18426,23 +18426,23 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.7.0",
+        "surfaceHash": "3455516d935d4db2476e69d80258adc936e2a0429a888e0805baf41953256709"
       }
     },
     {
       "id": "v152-ptw",
-      "title": "parameter-type-too-wide ON by default, with an autofix",
+      "title": "parameter-type-too-wide: the autofix",
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "parameter-type-too-wide ships ON as a warning in lint-all / lint-project with an autofix that retypes the parameter through the compile gate",
+      "summary": "parameter-type-too-wide (OFF by default since 2.8) has an autofix that retypes the parameter through the compile gate",
       "intro": "Read this when lint-all reports parameter-type-too-wide and you want to fix it, or want to know why a similar routine is not reported. The rule reports a class-typed parameter whose routine uses only members an ancestor declares; it skips library code, overrides and virtual methods, interface methods, published and form-bound event handlers and routines taken as a method pointer. The fix re-proves the finding, retypes both routine headers, adds the ancestor's unit to uses when needed, and with --compile-gate keeps the edit only when the project still builds.",
       "help": {
-        "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` is on by default as a warning: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
+        "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` (a warning, OFF by default since 2.8) says: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
         "when": "Use it when you want routines to ask for the narrowest type they need, so more callers can use them, and you want the change proven by a build instead of trusted.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\nsrc\\storage\\DRagLint.Storage.SQLite.pas:<line>:1  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQLite.RollFileBatch is declared TFDConnection but only members of TFDCustomConnection are used -- declare it TFDCustomConnection so callers are not tied to the wid...\n1 finding(s)\ndrag-lint lint Tree.pas --db _D-RAG\\App.sqlite --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide --apply --project App.dproj --compile-gate\n```\n\nThe first lists findings that name the parameter, the declared type and the wider type that is enough; the second retypes one unit and keeps the change only if the build passes (the second line was not run here).",
         "flags": "--rule picks the rule; --fix --fix-rule parameter-type-too-wide proposes the retyping; --apply writes it; --project names the project to build; --compile-gate requires the build to pass; --db names the index."
@@ -18495,10 +18495,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "f9c53eb59ee295b183846d32d56a2d6476908cd2691d6c15e6c959a5cb6334ce"
+        "build": "2.7.0",
+        "surfaceHash": "782f4a6961e94e93553af9f1d4db327f4fcc65fe1a4a61c2793eaa47988009a5"
       }
     },
     {
@@ -58980,7 +58980,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Long numeric literal without digit separators -- write 1_000_000 (Delphi 13) so the magnitude reads at a glance (modernize, hint, fixable)",
+        "summary": "Long numeric literal without digit separators -- write 1_000_000 (Delphi 11 and later) so the magnitude reads at a glance (modernize, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

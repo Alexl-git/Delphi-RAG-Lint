@@ -1,6 +1,6 @@
 # Parameter type too wide (`parameter-type-too-wide`)
 
-A class-typed parameter whose routine only uses members that an ancestor of the declared type already declares. The signature promises more than the body needs, and callers are tied to the wider type. ON by default since 1.52 (a warning), with an autofix: see [v152-ptw](v152-ptw.md).
+A class-typed parameter whose routine only uses members that an ancestor of the declared type already declares. The signature promises more than the body needs, and callers are tied to the wider type. A warning, OFF by default since 2.8 (8 of 20 findings were worth a change), with an autofix: see [v152-ptw](v152-ptw.md).
 
 ## Running it
 ```

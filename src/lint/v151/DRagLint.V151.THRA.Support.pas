@@ -1587,6 +1587,18 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
     else Result:= (Txt = 'false') or (Txt = 'nottrue') or (Txt = '(false)');
   end;
 
+  // 2.8 PREC28-B: the loop condition calls a routine of the class or of the unit that tests Terminated itself
+  function CallAsksTerminated(AFrom, ATo: Integer): Boolean;
+  begin
+    Result:= False;
+    for var K: Integer:= AFrom to ATo do
+      if (AScan.Tok(K).Kind = ttkIdent) and ((AScan.L(K - 1) <> '.') or (AScan.L(K - 2) = 'self')) then
+        for var R: TThrRoutine in AScan.Routines do
+          if (R.NameLow = AScan.L(K)) and (R.BodyBeg >= 0) and ((R.OwnerLow = '') or AScan.IsThreadClass(R.OwnerLow))
+             and AScan.HasAnyWord(R.BodyBeg, R.BodyEnd, ['terminated', 'checkterminated']) then
+            Exit(True);
+  end;
+
   procedure CheckLoops(ABeg, AEnd: Integer);
   var
     K, M, D, BodyFrom, BodyTo, CondFrom, CondTo, Depth: Integer;
@@ -1648,7 +1660,8 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
         Continue;
       end;
       SeesTerm:= AScan.HasAnyWord(CondFrom, CondTo, ['terminated', 'checkterminated', 'terminate'])
-        or AScan.HasAnyWord(BodyFrom, BodyTo, ['terminated', 'checkterminated', 'terminate']);
+        or AScan.HasAnyWord(BodyFrom, BodyTo, ['terminated', 'checkterminated', 'terminate'])
+        or CallAsksTerminated(CondFrom, CondTo);
       Exits:= AScan.HasAnyWord(BodyFrom, BodyTo, ['break', 'exit', 'raise', 'abort', 'halt']);
       Blocking:= AScan.HasAnyWord(CondFrom, BodyTo, ['sleep', 'sleepex', 'waitfor', 'waitforsingleobject', 'waitformultipleobjects']);
       if (not SeesTerm) and ((Infinite and not Exits) or ((not Infinite) and Blocking and not Exits)) then  // dl:ok boolean-expression-complexity@e45e -- REVIEWED 2026-11-13 v151 THR-A: flat lookahead over adjacent tokens; splitting it would hide the pattern
@@ -1732,6 +1745,21 @@ var
   R: TThrRoutine;
   Name: string;
   Fired: Boolean;
+
+  { 2.8 PREC28-B: 'if IsOwn then T.FreeOnTerminate := True else begin T.Resume; T.WaitFor; end': two ways, never both }
+  function InOtherBranch(AFrom, ATo: Integer): Boolean;
+  begin
+    var Depth: Integer:= 0;
+    for var I: Integer:= AFrom to ATo do
+    begin
+      var T: string:= AScan.L(I);
+      if (T = 'begin') or (T = 'try') or (T = 'case') then Inc(Depth)
+      else if T = 'end' then Dec(Depth)
+      else if (T = 'else') and ((Depth < 0) or ((Depth = 0) and (AScan.L(I - 1) = 'true'))) then Exit(True);
+    end;
+    Result:= False;
+  end;
+
 begin
   for Idx:= 0 to AScan.Routines.Count - 1 do
   begin
@@ -1746,6 +1774,7 @@ begin
       begin
         if not ((AScan.L(M) = Name) and (AScan.L(M - 1) <> '.') and (AScan.L(M + 1) = '.')
           and ((AScan.L(M + 2) = 'start') or (AScan.L(M + 2) = 'resume'))) then Continue;
+        if InOtherBranch(K + 3, M) then Break;
         Fired:= False;
         Q:= M + 3;  // dl:ok magic-literal@419d -- REVIEWED 2026-11-13 v151 THR-A: token lookahead offset in a fixed pattern, or a documented bound
         while (Q < R.BodyEnd) and not Fired do
@@ -1753,7 +1782,8 @@ begin
           if (AScan.L(Q) = Name) and (AScan.L(Q - 1) <> '.') then
           begin
             if AScan.L(Q + 1) = ':=' then Break;
-            if AScan.L(Q + 1) = '.' then
+            { 2.8 PREC28-B: T.Start and T.Resume in the two branches of an IFDEF start the thread once }
+            if (AScan.L(Q + 1) = '.') and (AScan.L(Q + 2) <> 'start') and (AScan.L(Q + 2) <> 'resume') then
             begin
               AOut.Add(ThrFinding(AScan, 'thread-use-after-free-on-terminate', APath, Q, Q + 2, 'warning',
                 Format('%s has FreeOnTerminate = True and was already started: it can free itself at any moment, so this access to %s may touch a freed object.',
@@ -1791,7 +1821,8 @@ begin
       while J < AScan.Count do
       begin
         W:= AScan.L(J);
-        if (AScan.Tok(J).Kind = ttkIdent) and InArr(W, SECTION_KWS) then Break;
+        { 2.8 PREC28-B: in a class the next visibility ends the section: 'class threadvar X: T; private var Y: ..' }
+        if (AScan.Tok(J).Kind = ttkIdent) and (InArr(W, SECTION_KWS) or InArr(W, ['strict', 'private', 'protected', 'public', 'published'])) then Break;
         Names.Clear;
         while (J < AScan.Count) and (AScan.Tok(J).Kind = ttkIdent) do
         begin

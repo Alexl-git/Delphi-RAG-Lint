@@ -291,6 +291,7 @@ uses
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
   System.Math,
+  System.StrUtils,
   System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
@@ -698,6 +699,31 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B: the library's declarations of ALeaf that the file AFileId can see: with more than one, those of the units
+  it uses (Doors for Vendor.Doors too); all of them when no used unit declares the name or a used unit only repeats it
+  (TRect = System.Types.TRect in Winapi.Windows). }
+function LibraryDeclarations(const ALibStore, AStore: ISymbolStore; AFileId: Int64; const ALeaf: string): TArray<TSymbol>;
+begin
+  Result := nil;
+  if ALibStore = nil then Exit;
+  Result := ALibStore.FindSymbolsByNameAnyCase(ALeaf);
+  if (Length(Result) < 2) or (AStore = nil) or (AFileId <= 0) then Exit;
+  var UsedUnits: TArray<TUnitUse> := AStore.GetUnitUsesForFile(AFileId);
+  var Seen: TArray<TSymbol> := nil;
+  for var S: TSymbol in Result do
+  begin
+    var Home: string := '.' + LowerCase(Copy(S.QualifiedName, 1, Length(S.QualifiedName) - Length(S.Name) - 1));
+    for var U: TUnitUse in UsedUnits do
+      if Home.EndsWith('.' + LowerCase(U.UnitName)) then
+      begin
+        if (S.Kind = skTypeAlias) and SameText(Copy(S.Signature, LastDelimiter('.', S.Signature) + 1, MaxInt), ALeaf) then Exit;
+        Seen := Seen + [S];
+        Break;
+      end;
+  end;
+  if Seen <> nil then Result := Seen;
+end;
+
 { 1.69 LINT-FP2: whether a local of this type is a DYNAMIC ARRAY, which Delphi starts as nil -- the empty array, a value
   the code may mean. IsManagedType misses three spellings: `TArray<T>` when the index also holds the RTL's class TArray
   (System.Generics.Collections; the category lookup drops the type arguments and answers "class"), a named
@@ -708,17 +734,32 @@ function StartsAsEmptyArray(const ATypeText: string; const AStore, ALibStore: IS
 const
   MAX_ALIAS_HOPS = 8;
 
+  { 2.8 PREC28-B: every field of the record is a dynamic array or a string, so the compiler starts all of it empty:
+    Vector<T> = record private fData: TArray<T>. }
+  function HoldsArraysOnly(const AIn: ISymbolStore; ARecordId: Int64): Boolean;
+  begin
+    Result:= True; { a record without fields has nothing to read }
+    for var M: TSymbol in AIn.FindAllChildSymbols(ARecordId) do
+    begin
+      if M.Kind <> skField then Continue;
+      Result:= SameText(Trim(M.Signature), 'string') or StartsAsEmptyArray(M.Signature, AStore, ALibStore, AFileId, ADepth + 1);
+      if not Result then Exit;
+    end;
+  end;
+
   { Every declaration of the type named ALeaf (the file's own alone when it has one) is a dynamic array. }
   function NamedSo(const AIn: ISymbolStore; const ALeaf: string; out AFound: Boolean): Boolean;
   begin
     Result:= True;
     AFound:= False;
     if AIn = nil then Exit;
-    for var S: TSymbol in AIn.FindSymbolsByNameAnyCase(ALeaf) do
+    var Decls: TArray<TSymbol>:= if AIn = ALibStore then LibraryDeclarations(ALibStore, AStore, AFileId, ALeaf) else AIn.FindSymbolsByNameAnyCase(ALeaf);
+    for var S: TSymbol in Decls do
     begin
       if S.Kind not in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Continue;
       AFound:= True;
-      var One: Boolean:= (S.Kind = skTypeAlias) and StartsAsEmptyArray(S.Signature, AStore, ALibStore, AFileId, ADepth + 1);
+      var One: Boolean:= if S.Kind = skRecord then HoldsArraysOnly(AIn, S.Id)
+        else (S.Kind = skTypeAlias) and StartsAsEmptyArray(S.Signature, AStore, ALibStore, AFileId, ADepth + 1);
       if (AIn = AStore) and (AFileId > 0) and (S.FileId = AFileId) then Exit(One);
       Result:= Result and One;
     end;
@@ -729,6 +770,8 @@ begin
   if ADepth > MAX_ALIAS_HOPS then Exit;
   var T: string:= LowerCase(Trim(ATypeText));
   if T.StartsWith('type ') then T:= Trim(Copy(T, Length('type ') + 1, MaxInt));
+  { 2.8 PREC28-B: an alias of a string (TFileName) starts empty as well; the bare spelling never comes here }
+  if (ADepth > 0) and MatchStr(T, ['string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string']) then Exit(True);
   if T.StartsWith('array') and Trim(Copy(T, Length('array') + 1, MaxInt)).StartsWith('of ') then Exit(True);
   if (T = '') or not CharInSet(T[1], ['a'..'z', '_']) then Exit;  { ^T, (a, b), 1 .. 2 }
   var Head: string:= T.Split(['<'])[0];
@@ -797,6 +840,27 @@ begin
   finally
     OracleTick(ORACLE_RECTYPE, T0, 0, Miss);
   end;
+end;
+
+{ 2.8 PREC28-B: ATypeText is a STATIC array whose elements are records: `array[1..9] of TNode`, or the name of such a
+  type. `with Stack[Top] do Node := P` then writes into the local's own storage. }
+function HoldsRecords(const ATypeText: string; const AStore: ISymbolStore; AFileId: Int64; const AIsRecord: TRecordMethodDefPredicate): Boolean;
+const
+  STATIC_ARRAY = '^\s*(packed\s+)?array\s*\[[^\]]*\]\s*of\s+([\w.]+)\s*;?\s*$';
+  ELEMENT_GROUP = 2;
+begin
+  Result := False;
+  if AStore = nil then Exit;
+  var M: TMatch := TRegEx.Match(ATypeText, STATIC_ARRAY, [roIgnoreCase]);
+  if M.Success then Exit(AIsRecord(M.Groups[ELEMENT_GROUP].Value, ''));
+  for var S: TSymbol in AStore.FindSymbolsByNameAnyCase(Trim(ATypeText)) do
+    if S.Kind = skTypeAlias then
+    begin
+      M := TRegEx.Match(S.Signature, STATIC_ARRAY, [roIgnoreCase]);
+      if not M.Success then Exit(False);
+      Result := IsRecordType(M.Groups[ELEMENT_GROUP].Value, AStore, S.FileId);
+      if (S.FileId = AFileId) or not Result then Exit;
+    end;
 end;
 
 /// <summary>Store-free type classification for used-before-assignment: maps
@@ -1013,6 +1077,7 @@ begin
   Result:= False;
   Head:= Trim(ATypeText);
   if Head = '' then Exit;
+  if SameText(Head, 'string') or SameText(Head, 'AnsiString') or SameText(Head, 'UnicodeString') then Exit(True);  { string.Create(' ', 4) }
   { Strip a generic argument list: IList<TFoo> -> IList. The head is what
     carries the kind; the argument is a different type entirely. }
   P:= Pos('<', Head);
@@ -1028,11 +1093,16 @@ begin
   begin
     if Store = nil then Continue;
     Syms:= Store.FindSymbolsByExactName(Head);
-    if Length(Syms) = 0 then Continue;
-    Result:= False;
+    { 2.8 PREC28-B: a parameter or a field spelled like the type says nothing about the type; `Buf := TBytes.Create(1, 2)` makes
+      a dynamic array }
+    var Known: Boolean:= False;
     for S in Syms do
-      if S.Kind in [skInterface, skRecord] then Result:= True;
-    Exit;
+    begin
+      Known:= Known or (S.Kind in [skInterface, skRecord, skClass, skTypeAlias, skEnum]);
+      Result:= Result or (S.Kind in [skInterface, skRecord])
+        or ((S.Kind = skTypeAlias) and TRegEx.IsMatch(S.Signature, '^\s*(array\b|TArray\s*<)', [roIgnoreCase]));
+    end;
+    if Known then Exit;
   end;
 
   { Fallback: RTL/third-party value types the index does not cover, plus the
@@ -1207,11 +1277,21 @@ begin
 end;
 
 function ConstructorTransfersOwnership(const AConstructorNode: TTSNode; const ASrc: TBytes;  // dl:ok too-many-exit-points@0f60 -- REVIEWED 2026-11-21 SLZ-S04: 11 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
-  const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore = nil): Boolean;
+  const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore = nil; const ADeclaredType: string = ''): Boolean;
 var
   Ent, TypeNode, ArgsN, FirstArg: TTSNode;
   TypeName: string;
   OwnerArg: string;
+
+  function NamesClass(const AName: string): Boolean;
+  begin
+    Result := False;
+    for var St: ISymbolStore in [AStore, ALibStore] do
+      if St <> nil then
+        for var S: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
+          if S.Kind = skClass then Exit(True);
+  end;
+
 begin
   Result := False;
   if AConstructorNode.IsNull then Exit;
@@ -1248,6 +1328,8 @@ begin
   if TypeNode.NodeType = 'exprDot' then TypeNode := TypeNode.ChildByField('rhs');
   TypeName := Trim(NodeStr(TypeNode, ASrc));
   if TypeName = '' then Exit;
+  { 2.8 PREC28-B: `Item := GetItemClass.Create(Items)` names no class; the variable's own type is the next best answer }
+  if (ADeclaredType <> '') and not NamesClass(TypeName) then TypeName := Trim(ADeclaredType);
   { Is it a TComponent? Ask the PROJECT store first, then the LIBRARY store.
 
     Both are needed, and neither alone is enough. A project-local component
@@ -1264,7 +1346,9 @@ begin
     project file id names nothing in it. }
   if not (AStore.IsDescendantOf(TypeName, 'TComponent', AFileId)
           or ((ALibStore <> nil) and ALibStore.IsDescendantOf(TypeName, 'TComponent', 0))
-          or DescendsViaSplitChain(TypeName, AStore, AFileId, ALibStore)) then
+          or DescendsViaSplitChain(TypeName, AStore, AFileId, ALibStore)
+          { 2.8 PREC28-B: a collection item is owned by the collection it is created with }
+          or AStore.IsDescendantOf(TypeName, 'TCollectionItem', AFileId)) then
   begin
     { 2.1 TAILS21A (F02): a type NEITHER store declares -- TPanel / TLabel with no
       library index attached -- cannot be proven a TComponent, and it cannot be
@@ -1335,17 +1419,16 @@ type
   TIfaceDeref = record
     VarIdx: Integer;
     Row, Col: Integer;
+    Node: TTSNode;
   end;
 
 { Collect every interface-var dereference under ANode: an `exprDot` whose lhs
-  base identifier resolves to an interface-typed routine var (`X.Member`), or
-  an `as`-exprBinary (`operator` field text 'as') whose lhs base identifier
-  resolves to one (`X as T`). Recurses into both sides so a chained/nested
+  base identifier resolves to an interface-typed routine var (`X.Member`). Recurses into both sides so a chained/nested
   expression (`(X as IBar).Member`, call arguments, rhs of an assignment)
   still surfaces every base-var deref, not just the outermost one. Skips the
   member-name child of an exprDot (kDot rhs) since it is not itself a var read.
   Does not treat a bare identifier reference (a plain copy `Y := X`) as a
-  dereference -- callers only see explicit exprDot/`as` nodes here.
+  dereference -- callers only see explicit exprDot nodes here.
 
   Sequencing within `and`/`or` chains: Delphi short-circuit evaluates left to
   right, so the common `Supports(Intf, IFoo, V) and V.Method` idiom assigns V
@@ -1392,6 +1475,7 @@ var
         D.VarIdx := VarIdx;
         D.Row := Integer(N.StartPoint.Row) + 1;
         D.Col := Integer(N.StartPoint.Column) + 1;
+        D.Node := N;
         AAcc.Add(D);
       end;
       Walk(L); { the lhs may itself contain other derefs / calls }
@@ -1404,17 +1488,9 @@ var
       if not Op.IsNull then OpText := LowerCase(Trim(NodeStr(Op, ASrc)));
       if OpText = 'as' then
       begin
-        L := N.ChildByField('lhs');
-        VarIdx := LeftmostBaseVar(L, ASrc, AVars);
-        if (VarIdx >= 0) and (LocallyAssigned.IndexOf(VarIdx) < 0)
-           and IsInterfaceType(AVars.Get(VarIdx).TypeText, AStore, AFileId) then
-        begin
-          D.VarIdx := VarIdx;
-          D.Row := Integer(N.StartPoint.Row) + 1;
-          D.Col := Integer(N.StartPoint.Column) + 1;
-          AAcc.Add(D);
-        end;
-        Walk(L);
+        { 2.8 PREC28-B: `X as IFoo` is no dereference. System._IntfCast answers nil for a nil source and raises only for
+          a live object without the interface; `(X as IFoo).Go` is reported by the exprDot branch above. }
+        Walk(N.ChildByField('lhs'));
         Exit; { rhs is a type reference, not a var read }
       end;
       if (OpText = 'and') or (OpText = 'or') then
@@ -1568,7 +1644,16 @@ var
   OpText  : string ;
 begin
   Result := '';
-  if ACond.IsNull or (ACond.NodeType <> 'exprBinary') then Exit;
+  if ACond.IsNull then Exit;
+  if ACond.NodeType = 'exprCall' then { 2.8 PREC28-B: Assigned(X) is X <> nil }
+  begin
+    if not SameText(Trim(NodeStr(ACond.ChildByField('entity'), ASrc)), 'Assigned') then Exit;
+    L := ACond.ChildByField('args');
+    if not L.IsNull and (L.NamedChildCount = 1) and (L.NamedChild(0).NodeType = 'identifier') then
+      Result := LowerCase(Trim(NodeStr(L.NamedChild(0), ASrc))) + '#<>nil';
+    Exit;
+  end;
+  if ACond.NodeType <> 'exprBinary' then Exit;
   Op := ACond.ChildByField('operator');
   if Op.IsNull then Exit;
   OpText := Trim(NodeStr(Op, ASrc));
@@ -1583,7 +1668,10 @@ begin
     R := T;
   end;
   if (L.NodeType = 'identifier') and SameText(Trim(NodeStr(R, ASrc)), 'nil') then
-    Result := LowerCase(Trim(NodeStr(L, ASrc))) + '#' + OpText + 'nil';
+    Exit(LowerCase(Trim(NodeStr(L, ASrc))) + '#' + OpText + 'nil');
+  { 2.8 PREC28-B: `if DC = 0 then BeginPaint(..)` .. `if DC = 0 then EndPaint(..)`: a number is as constant as nil }
+  if (L.NodeType = 'identifier') and (R.NodeType = 'literalNumber') then
+    Result := LowerCase(Trim(NodeStr(L, ASrc))) + '#' + OpText + LowerCase(Trim(NodeStr(R, ASrc)));
 end;
 
 { The predicate VARIABLE of a signed guard token: '+view#<>nil' -> 'view',
@@ -1597,6 +1685,52 @@ begin
   if P > 0 then Result := Copy(Result, 1, P - 1);
 end;
 
+{ 2.8 PREC28-B: the names a guard token looks at; every one must keep its value for two equal tokens to mean the same. }
+function GuardNames(const AToken: string): TArray<string>;
+const
+  GUARD_WORDS: array[0..10] of string = ('case', 'and', 'or', 'xor', 'not', 'in', 'nil', 'true', 'false', 'div', 'mod');
+begin
+  Result := nil;
+  for var M: TMatch in TRegEx.Matches(AToken, '[a-z_][\w.]*') do
+    if not MatchText(M.Value, GUARD_WORDS) then Result := Result + [M.Value];
+end;
+
+{ 2.8 PREC28-B: a condition without a call, as text (`(akind=ktwo)`, `aonand(acount>3)`): two equal texts give the same
+  answer while its names keep their values. A cursor test (Q.Eof) changes by itself, so it is refused; '' then. }
+function PlainConditionText(const ACond: TTSNode; const ASrc: TBytes): string;
+
+  function HasCall(const N: TTSNode): Boolean;
+  begin
+    if (N.NodeType = 'exprCall') or (N.NodeType = 'exprDeref') or (N.NodeType = 'exprSubscript') then Exit(True);
+    Result := False;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if HasCall(N.NamedChild(K)) then Exit(True);
+  end;
+
+begin
+  Result := '';
+  if ACond.IsNull or HasCall(ACond) then Exit;
+  Result := Trim(TRegEx.Replace(LowerCase(NodeStr(ACond, ASrc)), '\s+', ' '));
+  if TRegEx.IsMatch(Result, '\.(eof|bof|state|modified|terminated|count|position)\b|[{/]') then Result := '';
+end;
+
+{ 2.8 PREC28-B: `case K of 1: ..` twice: the arm with the same labels of a case over the same selector. SizeOf(T) and
+  GetTypeKind(T) are constants. }
+function CaseArmToken(const ACase, AArm: TTSNode; const ASrc: TBytes): string;
+begin
+  Result := '';
+  if AArm.NodeType <> 'caseCase' then Exit;
+  for var K: Integer := 0 to ACase.NamedChildCount - 1 do
+  begin
+    var Sel: TTSNode := ACase.NamedChild(K);
+    if Sel.NodeType.StartsWith('k') then Continue;
+    var T: string := PlainConditionText(Sel, ASrc);
+    if (T = '') and TRegEx.IsMatch(NodeStr(Sel, ASrc), '^(SizeOf|GetTypeKind)\(\w+\)$', [roIgnoreCase]) then T := LowerCase(NodeStr(Sel, ASrc));
+    if T <> '' then Result := '+case ' + T + ' = ' + LowerCase(NodeStr(AArm.ChildByField('label'), ASrc));
+    Exit;
+  end;
+end;
+
 function GuardToken(const AIf, AChild: TTSNode; const ASrc: TBytes): string;
 var
   I, CondIx, ThenIx, ElseIx: Integer;
@@ -1604,6 +1738,7 @@ var
 begin
   Result := '';
   if AIf.IsNull then Exit;
+  if AIf.NodeType = 'case' then Exit(CaseArmToken(AIf, AChild, ASrc));
   { 'ifElse' is the grammar's spelling of the WITH-ELSE form -- a third node
     type, not an 'if' with an extra child (INBOX-then-guard-blind-to-ifelse;
     fifth member of the "node name the grammar spells differently than assumed"
@@ -1615,8 +1750,9 @@ begin
     whole fix. Because this widens a SUPPRESSION (removes findings), it was
     gated on measurement: see the widening note in
     run_flow_same_predicate_guard.ps1 for the counts and the per-site check. }
+  { 2.8 PREC28-B: `if Assigned(N) then R := ..; while Assigned(N) do Use(R)`: the body of a while runs under its test }
   if (AIf.NodeType <> 'if') and (AIf.NodeType <> 'exprIf')
-     and (AIf.NodeType <> 'ifElse') then Exit;
+     and (AIf.NodeType <> 'ifElse') and (AIf.NodeType <> 'while') then Exit;
   { Children are POSITIONAL (kIf, cond, kThen, then, kElse, else) -- exprIf
     exposes no 'then'/'else' fields, which is why this indexes rather than
     calling ChildByField. Same lesson as MaxNest in AstChecks. }
@@ -1626,8 +1762,8 @@ begin
   for I := 0 to AIf.ChildCount - 1 do
   begin
     C := AIf.Child(I);
-    if      C.NodeType = 'kIf'   then CondIx := I + 1
-    else if C.NodeType = 'kThen' then ThenIx := I + 1
+    if      (C.NodeType = 'kIf') or (C.NodeType = 'kWhile') then CondIx := I + 1
+    else if (C.NodeType = 'kThen') or (C.NodeType = 'kDo') then ThenIx := I + 1
     else if C.NodeType = 'kElse' then ElseIx := I + 1;
   end;
   if (CondIx < 0) or (ThenIx < 0) or (CondIx >= AIf.ChildCount) or (ThenIx >= AIf.ChildCount) then Exit;
@@ -1656,21 +1792,29 @@ begin
   if (ElseIx >= 0) and (ElseIx < AIf.ChildCount) then
     InElse := (AChild.StartByte >= AIf.Child(ElseIx).StartByte)
           and (AChild.EndByte   <= AIf.Child(ElseIx).EndByte  );
-  { `not P` is still refused. Handling it would mean flipping the sign, which is
-    correct in principle, but the node name for a unary `not` is unverified here
-    and this repo has now guessed a grammar node name wrong five times. The
-    measured defect does not need it -- DataCopy's predicate is a bare
-    identifier -- so it stays out until someone dumps the real shape.
-
-    The two refusals are one test, and neither arm falls out as Result = '',
+  { The two refusals are one test, and neither arm falls out as Result = '',
     rather than as a third Exit: this routine is a guard-clause chain already
     sitting at the too-many-exit-points limit, and adding polarity must not
     spend the budget. }
   Cond := AIf.Child(CondIx);
+  { 2.8 PREC28-B: (C) is C, and `not C` is C with the arms changed over }
+  while not Cond.IsNull do
+    if (Cond.NodeType = 'exprParens') and (Cond.NamedChildCount = 1) then
+      Cond := Cond.NamedChild(0)
+    else if (Cond.NodeType = 'exprUnary') and TRegEx.IsMatch(NodeStr(Cond, ASrc), '^not\b', [roIgnoreCase]) then
+    begin
+      Cond := Cond.NamedChild(Cond.NamedChildCount - 1);
+      var Swapped: Boolean := InThen;
+      InThen := InElse;
+      InElse := Swapped;
+    end
+    else
+      Break;
   var Pred: string := NilComparePredicate(Cond, ASrc);
   if (Pred = '') and (not Cond.IsNull) and (Cond.NodeType = 'identifier') then
     Pred := LowerCase(Trim(NodeStr(Cond, ASrc)));
-  if Pred = '' then Exit; { compound / call / not }
+  if (Pred = '') and not Cond.IsNull then Pred := PlainConditionText(Cond, ASrc);
+  if Pred = '' then Exit; { a call }
   if      InThen then Result := '+' + Pred
   else if InElse then Result := '-' + Pred;
 end;
@@ -1724,35 +1868,71 @@ end;
 function AssignedUnderSameGuard(const ANode, ARoutine: TTSNode; const ASrc: TBytes;
   const AVar: string; AReadStart: Integer; AGuards: TList<string>): Boolean;
 var
-  I    : Integer    ;
-  Lhs  : TTSNode    ;
-  Own  : TList<string>;
+  I    : Integer;
+  Own  : string ;
+  Cur  : TTSNode;
+
+  function Rewritten(const AToken: string): Boolean;
+  begin
+    Result := False;
+    for var Nm: string in GuardNames(AToken) do
+      if AssignedInRange(ARoutine, ASrc, Nm, Integer(ANode.EndByte), AReadStart) then Exit(True);
+  end;
+
+  { AStmt runs only sometimes and does not fill AVar in every case: a test, a loop or a case arm between the filling
+    statement and the guard. An if with else that names AVar as a target in both arms does fill it. }
+  function MaySkip(const AStmt, AChild: TTSNode): Boolean;
+  begin
+    { the condition itself always runs: if not Open(H) then Exit }
+    if (AStmt.NodeType.StartsWith('if') or (AStmt.NodeType = 'while')) and (AStmt.NamedChildCount > 1)
+       and (AChild.EndByte <= AStmt.NamedChild(1).EndByte) then Exit(False);
+    Result := MatchStr(AStmt.NodeType, ['if', 'while', 'for', 'case']);
+    if AStmt.NodeType = 'ifElse' then
+      Result := TRegEx.Matches(NodeStr(AStmt, ASrc), '\b' + TRegEx.Escape(AVar) + '\s*:=', [roIgnoreCase]).Count < 2;
+  end;
+
+  { ANode fills AVar: it assigns it, or it is a call that is handed the bare name (a by-value argument is a read of
+    its own and reported there; the caller asks only for a variable that some path does fill). }
+  function Fills: Boolean;
+  begin
+    if ANode.NodeType = 'assignment' then
+    begin
+      var Lhs: TTSNode := ANode.ChildByField('lhs');
+      Exit((not Lhs.IsNull) and SameText(Trim(NodeStr(Lhs, ASrc)), AVar));
+    end;
+    Result := False;
+    if ANode.NodeType <> 'exprCall' then Exit;
+    var Args: TTSNode := ANode.ChildByField('args');
+    if Args.IsNull then Exit;
+    for var K: Integer := 0 to Args.NamedChildCount - 1 do
+      if (Args.NamedChild(K).NodeType = 'identifier') and SameText(NodeStr(Args.NamedChild(K), ASrc), AVar) then Exit(True);
+  end;
+
 begin
   Result := False;
   if ANode.IsNull then Exit;
-  if ANode.NodeType = 'assignment' then
+  if (ANode.NodeType = 'assignment') or (ANode.NodeType = 'exprCall') then
   begin
-    Lhs := ANode.ChildByField('lhs');
-    if (not Lhs.IsNull) and (Integer(ANode.StartByte) < AReadStart)
-       and SameText(Trim(NodeStr(Lhs, ASrc)), AVar) then
+    if (Integer(ANode.EndByte) <= AReadStart) and Fills then
     begin
-      Own := TList<string>.Create;
-      try
-        CollectGuardTokens(ANode, ARoutine, ASrc, Own);
-        for var LItem in Own do
-          { The token match must keep the SIGN -- an assignment in the then arm
-            does not excuse a read in the else arm -- while AssignedInRange asks
-            about the predicate VARIABLE and must be handed the bare name with
-            the sign stripped. Passing the token there would look for a local
-            literally called '+lwasnew', never find one, and silently disable the
-            "was the predicate rewritten in between?" safety check that makes
-            this suppression sound. }
-          if (AGuards.IndexOf(LItem) >= 0)
-             and (not AssignedInRange(ARoutine, ASrc, GuardVarOf(LItem),
-                                      Integer(ANode.EndByte), AReadStart)) then
-            Exit(True);
-      finally
-        Own.Free;
+      { 2.8 PREC28-B: only a guard that ENDS above the read pairs with a guard of the read. One if around both says
+        nothing: if S <> 0 then begin if R = M then H := 1; Use(H) end.
+        The token match must keep the SIGN -- an assignment in the then arm does not excuse a read in the else arm --
+        while AssignedInRange asks about the predicate VARIABLE and must be handed the bare name with the sign
+        stripped. Passing the token there would look for a local literally called '+lwasnew', never find one, and
+        silently disable the "was the predicate rewritten in between?" safety check that makes this suppression sound. }
+      Cur := ANode;
+      var Skipped: Boolean := False;
+      while not Cur.Parent.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
+      begin
+        Own := if Integer(Cur.Parent.EndByte) <= AReadStart then GuardToken(Cur.Parent, Cur, ASrc) else '';
+        if (Own <> '') and (AGuards.IndexOf(Own) >= 0)
+           and not Rewritten(Own)
+           { 2.8 PREC28-B: the wider tokens (a comparison, a path, a case arm) ask for a filling the guard alone decides }
+           and not (Skipped and TRegEx.IsMatch(Own, '[ .(]')) then
+          Exit(True);
+        Skipped := Skipped or MaySkip(Cur.Parent, Cur);
+        Cur := Cur.Parent;
       end;
     end;
   end;
@@ -2396,6 +2576,159 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B, write-only-local: True when every assignment of AVar copies a name that exists already (`Keep := Conn`),
+  so the local can only be there to hold the reference. A call on the right side makes a new object: not this case. }
+function HoldsReferenceOnly(const ARoutine: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
+var
+  Copies: Integer;
+
+  function OnlyCopies(const N: TTSNode): Boolean;
+  begin
+    if N.IsNull then Exit(True);
+    if (N.NodeType = 'assignment') and SameText(Trim(NodeStr(N.ChildByField('lhs'), ASrc)), AVar) then
+    begin
+      var Rhs: TTSNode := N.ChildByField('rhs');
+      var T: string := Trim(NodeStr(Rhs, ASrc));
+      if SameText(T, 'nil') then Exit(True);
+      Inc(Copies);
+      Exit(MatchStr(Rhs.NodeType, ['identifier', 'exprDot']) and not T.Contains('('));
+    end;
+    for var I: Integer := 0 to N.NamedChildCount - 1 do
+      if not OnlyCopies(N.NamedChild(I)) then Exit(False);
+    Result := True;
+  end;
+
+begin
+  Copies := 0;
+  Result := OnlyCopies(ARoutine) and (Copies > 0);
+end;
+
+{ 2.8 PREC28-B: the conditions ANode runs under inside ARoutine, innermost first: the text of the condition of every `if`
+  around it without blanks, with '+' for the then arm and '-' for the else arm. }
+function ConditionsAround(const ANode, ARoutine: TTSNode; const ASrc: TBytes): TArray<string>;
+begin
+  Result := nil;
+  var Cur: TTSNode := ANode;
+  while not Cur.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
+  begin
+    var Par: TTSNode := Cur.Parent;
+    if Par.IsNull then Break;
+    if MatchStr(Par.NodeType, ['if', 'ifElse']) then
+    begin
+      var Cond: string := '';
+      var Sign: string := '';
+      for var I: Integer := 0 to Integer(Par.ChildCount) - 2 do
+      begin
+        var K: string := Par.Child(I).NodeType;
+        var Next: TTSNode := Par.Child(I + 1);
+        if K = 'kIf' then Cond := LowerCase(NodeStr(Next, ASrc))
+        else if MatchStr(K, ['kThen', 'kElse']) and (Cur.StartByte >= Next.StartByte) and (Cur.EndByte <= Next.EndByte) then
+          Sign := if K = 'kThen' then '+' else '-';
+      end;
+      if (Cond <> '') and (Sign <> '') then
+        Result := Result + [Sign + Cond.Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '')];
+    end;
+    Cur := Par;
+  end;
+end;
+
+{ True when the call ACall has AVar itself as an argument: the callee may give it a value. }
+function PassesWholeVar(const ACall: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
+begin
+  Result := False;
+  if ACall.NodeType <> 'exprCall' then Exit;
+  var Args: TTSNode := ACall.ChildByField('args');
+  if Args.IsNull then Exit;
+  for var I: Integer := 0 to Args.NamedChildCount - 1 do
+    if SameText(Trim(NodeStr(Args.NamedChild(I), ASrc)), AVar) then Exit(True);
+end;
+
+{ 2.8 PREC28-B, not-assigned-interface: True when an earlier statement gives the local a value under a condition with the
+  same text as one around the dereference:
+
+      if not Silent then FDCreateInterface(IWaitCursor, W);   ..   if not Silent then W.Stop;
+
+  The first name of the condition must not be assigned in between. An interface local starts as nil and the finding is an
+  information, so equal text is enough here; used-before-assignment keeps its stricter guard tokens. }
+function FilledUnderSameCondition(const ANode, ARoutine, ADeref: TTSNode; const ASrc: TBytes; const AVar: string;
+  const AAround: TArray<string>): Boolean;
+
+  function LeadingName(const ACond: string): string;
+  begin
+    Result := '';
+    var P: Integer := 2;
+    if StartsStr('not', Copy(ACond, P, MaxInt)) then Inc(P, Length('not'));
+    while (P <= Length(ACond)) and CharInSet(ACond[P], ['a'..'z', '0'..'9', '_']) do
+    begin
+      Result := Result + ACond[P];
+      Inc(P);
+    end;
+  end;
+
+begin
+  Result := False;
+  if ANode.IsNull or (ANode.StartByte >= ADeref.StartByte) then Exit;
+  if PassesWholeVar(ANode, ASrc, AVar)
+     or ((ANode.NodeType = 'assignment') and SameText(Trim(NodeStr(ANode.ChildByField('lhs'), ASrc)), AVar)) then
+    for var C: string in ConditionsAround(ANode, ARoutine, ASrc) do
+      if MatchStr(C, AAround)
+         and not AssignedInRange(ARoutine, ASrc, LeadingName(C), Integer(ANode.EndByte), Integer(ADeref.StartByte)) then
+        Exit(True);
+  for var I: Integer := 0 to ANode.NamedChildCount - 1 do
+    if FilledUnderSameCondition(ANode.NamedChild(I), ARoutine, ADeref, ASrc, AVar, AAround) then Exit(True);
+end;
+
+{ 2.8 PREC28-B, not-assigned-interface: True when the code tests the local for nil and the dereference depends on that
+  test. An interface local starts as nil, so nil is a value the author handles:
+
+      while (N <> nil) and N.HasNext do N.Go;          -- the test governs the dereference
+      if S = nil then S := TDefault.Create;  S.Go;     -- the test repairs the value or leaves
+
+  A test that does neither (`if S <> nil then S.Go;  S.Stop;`) proves nothing for what follows. }
+function DerefDependsOnNilTest(const ANode, ADeref: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
+
+  function IsNilTest: Boolean;
+  begin
+    var T: string := LowerCase(NodeStr(ANode, ASrc)).Replace(' ', '');
+    var V: string := LowerCase(AVar);
+    Result := ((ANode.NodeType = 'exprBinary') and MatchStr(T, [V + '=nil', V + '<>nil', 'nil=' + V, 'nil<>' + V]))
+      or ((ANode.NodeType = 'exprCall') and (T = 'assigned(' + V + ')'));
+  end;
+
+  { Whether AArm gives the local a value or leaves the routine or the loop. }
+  function RepairsOrLeaves(const AArm: TTSNode): Boolean;
+  begin
+    if AArm.IsNull then Exit(False);
+    if AArm.NodeType = 'assignment' then Exit(SameText(Trim(NodeStr(AArm.ChildByField('lhs'), ASrc)), AVar));
+    if AArm.NodeType = 'raise' then Exit(True);
+    if (AArm.NodeType = 'identifier') and MatchText(Trim(NodeStr(AArm, ASrc)), ['Exit', 'Break', 'Continue', 'Abort']) then Exit(True);
+    if PassesWholeVar(AArm, ASrc, AVar) then Exit(True);
+    for var I: Integer := 0 to AArm.NamedChildCount - 1 do
+      if RepairsOrLeaves(AArm.NamedChild(I)) then Exit(True);
+    Result := False;
+  end;
+
+begin
+  Result := False;
+  if ANode.IsNull or (ANode.StartByte >= ADeref.EndByte) then Exit;
+  if IsNilTest and (ANode.StartByte < ADeref.StartByte) then
+  begin
+    var Cur: TTSNode := ANode;
+    var Holder: TTSNode := Default(TTSNode);  { the innermost if around the test }
+    while not Cur.IsNull and not ((Cur.StartByte <= ADeref.StartByte) and (Cur.EndByte >= ADeref.EndByte)) do
+    begin
+      if Holder.IsNull and MatchStr(Cur.NodeType, ['if', 'ifElse']) then Holder := Cur;
+      Cur := Cur.Parent;
+    end;
+    if not Cur.IsNull and MatchStr(Cur.NodeType, ['if', 'ifElse', 'while', 'exprBinary', 'exprParens', 'exprIf']) then Exit(True);
+    if not Holder.IsNull then
+      for var K: Integer := 1 to Integer(Holder.ChildCount) - 1 do
+        if MatchStr(Holder.Child(K - 1).NodeType, ['kThen', 'kElse']) and RepairsOrLeaves(Holder.Child(K)) then Exit(True);
+  end;
+  for var I: Integer := 0 to ANode.NamedChildCount - 1 do
+    if DerefDependsOnNilTest(ANode.NamedChild(I), ADeref, ASrc, AVar) then Exit(True);
+end;
+
 type
   TResultKnown = (rkNothing, rkFalse, rkTrue);
 
@@ -2512,7 +2845,7 @@ var
     if (Result <> 0) and (CallDefs.IndexOf(ResIdx) >= 0) then Result := OUT_UNSET_OTHER;
     if IsAsg then
     begin
-      var Base: Integer := AssignmentBaseIndex(AItem.Node, ASrc, AVars);
+      var Base: Integer := AssignmentDefIndex(AItem.Node, ASrc, AVars, ARecMethodDef);
       if Base = AOutIdx then Result := 0
       else if Base = ResIdx then Result := AfterResult(Result, AItem.Node.ChildByField('rhs'), AItem.Opaque);
     end
@@ -2641,10 +2974,28 @@ end;
   finally does not protect is no longer reported. That is the FP-safe direction
   for an `info` rule already recorded as majority-false
   (INBOX-group-E-dataflow-rules-are-majority-false.md). }
-function FreedInFinallyBlock(const AProc: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+function FreedInFinallyBlock(const AProc: TTSNode; const AName: string; const ASrc: TBytes; const AOwns: TCallArgOwns): Boolean;
 var
   Found: Boolean;
   Nm   : string;
+
+  { 2.8 PREC28-B: `finally FDFree(X)`: a routine of another unit whose body frees its parameter }
+  function GivenToFreeingRoutine(const N: TTSNode): Boolean;
+  begin
+    Result := False;
+    if N.IsNull or not Assigned(AOwns) then Exit;
+    if N.NodeType = 'exprCall' then
+    begin
+      var Ent: TTSNode := N.ChildByField('entity');
+      var Args: TTSNode := N.ChildByField('args');
+      if (Ent.NodeType = 'identifier') and not Args.IsNull then
+        for var A: Integer := 0 to Args.NamedChildCount - 1 do
+          if (Args.NamedChild(A).NodeType = 'identifier') and SameText(Trim(NodeStr(Args.NamedChild(A), ASrc)), Nm)
+             and AOwns(Trim(NodeStr(Ent, ASrc)), A) then Exit(True);
+    end;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if GivenToFreeingRoutine(N.NamedChild(K)) then Exit(True);
+  end;
 
   procedure Walk(const N: TTSNode);
   var I: Integer; C: TTSNode; SeenFinally: Boolean; S: string;
@@ -2674,7 +3025,9 @@ var
           S := TightenPunct(LowerCase(NodeStr(C, ASrc)));
           if ContainsAtIdentBoundary(S, Nm + '.free')
              or ContainsAtIdentBoundary(S, Nm + '.disposeof')
-             or ContainsAtIdentBoundary(S, 'freeandnil(' + Nm) then
+             or ContainsAtIdentBoundary(S, Nm + '.destroy')
+             or ContainsAtIdentBoundary(S, 'freeandnil(' + Nm)
+             or GivenToFreeingRoutine(C) then
           begin
             Found := True;
             Exit;
@@ -2694,6 +3047,185 @@ begin
   Nm    := LowerCase(Trim(AName));
   if Nm <> '' then Walk(AProc);
   Result := Found;
+end;
+
+{ 2.8 PREC28-B: `EndPaint(Handle, PS)` of a routine that fills PS with BeginPaint. The handler paints into the DC of the
+  message or into its own one, and the two tests of that DC are rarely spelled alike. }
+function ReadClosesPaint(const AItem, ARoutine: TTSNode; const AVar: string; const ASrc: TBytes): Boolean;
+begin
+  Result := TRegEx.IsMatch(NodeStr(AItem, ASrc), '^\s*(\w+\.)?EndPaint\s*\([^;]*\b' + AVar + '\s*\)', [roIgnoreCase])
+    and TRegEx.IsMatch(NodeStr(ARoutine, ASrc), '\bBeginPaint\s*\([^;]*\b' + AVar + '\s*\)', [roIgnoreCase]);
+end;
+
+{ 2.8 PREC28-B: `X.Free; X := nil`, `ApiBufferFree(X); X := nil`: nobody reads the nil, it keeps the dangling pointer from
+  a later reader. A nil that the next store replaces on every way protects nobody and stays a finding. }
+function ForgetsWhatWasFreed(const AStore: TTSNode; const AVar: string; const ASrc: TBytes): Boolean;
+const
+  FREES = '(\w*(free|release|dispose|destroy|close)\w*\s*\(([^();]*,)?\s*{X}\s*\)|\b{X}\.(Free|DisposeOf|Destroy|Close)\s*(\(\s*\))?)\s*;?\s*$';
+begin
+  if AStore.ChildByField('rhs').NodeType <> 'kNil' then Exit(False);
+  var Before: TTSNode := AStore.PrevNamedSibling;
+  Result := not Before.IsNull and TRegEx.IsMatch(NodeStr(Before, ASrc), FREES.Replace('{X}', AVar), [roIgnoreCase]);
+end;
+
+{ 2.8 PREC28-B: a constructor of ATypeName, or of a project class above it, puts the new object into its owner:
+  `AOwner.Add(Self)`, `FList.InsertItem(0, Self)`, itself or in a method of the class it calls. Read in the source of the
+  constructors, so it is asked last; AStore is the project's index or the library's. }
+function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore): Boolean;
+const
+  PUTS_SELF = '\b(Add|Insert|Append|Register|Attach)\w*\s*\(([^()]*,)?\s*Self\s*[,)]';
+  METHOD_OF = '^[ \t]*%s\s+%s(?:<[^>]*>)?\.%s\b[\s\S]*?^end;';
+
+  function InSource(const AClass: TSymbol): Boolean;
+  begin
+    Result := False;
+    var Path: string := AStore.GetFilePath(AClass.FileId);
+    if not TFile.Exists(Path) then Exit;
+    var Text: string := TFile.ReadAllText(Path, TEncoding.ANSI);
+    var Opts: TRegExOptions := [roIgnoreCase, roMultiLine];
+    for var M: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['constructor', TRegEx.Escape(AClass.Name), '\w+']), Opts) do
+    begin
+      if TRegEx.IsMatch(M.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);
+      for var Call: TMatch in TRegEx.Matches(M.Value, '^\s*(?:Self\.)?(\w+)\s*(?:\([^;]*\))?;', Opts) do
+        for var Body: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['procedure', TRegEx.Escape(AClass.Name), Call.Groups[1].Value]), Opts) do
+          if TRegEx.IsMatch(Body.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);
+    end;
+  end;
+
+begin
+  Result := False;
+  if AStore = nil then Exit;
+  for var Cls: TSymbol in AStore.FindSymbolsByExactName(ATypeName) do
+    if Cls.Kind = skClass then
+    begin
+      if InSource(Cls) then Exit(True);
+      for var Up: TTypeAncestor in AStore.GetTransitiveAncestors(Cls.Id) do
+        if Up.Resolved and SameText(Up.Kind, 'class') and InSource(AStore.GetSymbolById(Up.SymbolId)) then Exit(True);
+    end;
+end;
+
+{ 2.8 PREC28-B: `for I := 1 to Level do Last[I].Next[I] := X`: every pass of a counting loop stores the object, so the loop
+  keeps it. The loop stands below the creation and in a statement list that holds the creation too; a store under a test
+  inside the loop may be skipped and does not count. }
+function StoredByEveryPass(const AProc: TTSNode; const AName: string; const ASrc: TBytes; ACreateLine: Integer): Boolean;
+
+  function Stores(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'assignment' then
+    begin
+      var Lhs: TTSNode := N.ChildByField('lhs');
+      var Rhs: TTSNode := N.ChildByField('rhs');
+      Exit(not Lhs.IsNull and not Rhs.IsNull and MatchStr(Lhs.NodeType, ['exprDot', 'exprSubscript'])
+        and (Rhs.NodeType = 'identifier') and SameText(NodeStr(Rhs, ASrc), AName));
+    end;
+    Result := False;
+    if MatchStr(N.NodeType, ['for', 'block', 'statement', 'statements']) then
+      for var K: Integer := 0 to N.NamedChildCount - 1 do
+        if Stores(N.NamedChild(K)) then Exit(True);
+  end;
+
+  function Walk(const N: TTSNode): Boolean;
+  begin
+    if (N.NodeType = 'for') and (Integer(N.StartPoint.Row) + 1 > ACreateLine)
+       and (Integer(N.Parent.StartPoint.Row) + 1 <= ACreateLine) and Stores(N) then Exit(True);
+    Result := False;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if Walk(N.NamedChild(K)) then Exit(True);
+  end;
+
+begin
+  Result := Walk(AProc);
+end;
+
+{ 2.8 PREC28-B: `X := TA.Create; try X.Load(S); List.Add(X); except X.Free; raise; end`. The try right behind the creation
+  frees the object on the exceptional path and the normal path hands it over. An outer try..except around both makes the
+  flow graph see one more way out that does not exist. Without a hand-over the object is lost on the normal path. }
+function FreedByOwnExceptArm(const AProc: TTSNode; const AName: string; const ASrc: TBytes; ACreateLine: Integer): Boolean;
+begin
+  var Lines: TArray<string> := NodeStr(AProc, ASrc).Split([#10]);
+  var Below: Integer := ACreateLine - Integer(AProc.StartPoint.Row);
+  if (Below < 1) or (Below > High(Lines)) then Exit(False);
+  var Rest: string := string.Join(#10, Lines, Below, Length(Lines) - Below);
+  var Nm: string := '\b' + TRegEx.Escape(AName) + '\b';
+  Result := TRegEx.IsMatch(Rest, '^\s*try\b(?:(?!\btry\b|\bfinally\b)[\s\S])*?\bexcept\b\s*(?:on\s+[^;]*?\bdo\s+)?(?:begin\s+)?(?:'
+      + Nm + '\.Free|FreeAndNil\s*\(\s*' + Nm + '\s*\))', [roIgnoreCase])
+    and TRegEx.IsMatch(Rest, '(?<!FreeAndNil)(?:\(|,)\s*' + Nm + '\s*[,)]|:=\s*' + Nm + '\s*;', [roIgnoreCase]);
+end;
+
+{ 2.8 PREC28-B: `X := nil; case K of 1: X := TA.Create; 2: X := TB.Create end; if X <> nil then List.Add(X)`. The object
+  leaves the routine whenever there is one; the path past the test has none. The test must stand below the creation in a
+  statement list that also holds the creation, and its then arm must free the object, store it or hand it to a call.
+  The test that stands around the creation serves as well: if Marked then X := TA.Create; .. if Marked then List.Add(X). }
+function HandedOverWhenAssigned(const AProc: TTSNode; const AName: string; const ASrc: TBytes; ACreateLine: Integer): Boolean;
+var
+  CreateTest: string;
+
+  function IsName(const N: TTSNode): Boolean;
+  begin
+    Result := (N.NodeType = 'identifier') and SameText(NodeStr(N, ASrc), AName);
+  end;
+
+  { The nearest test around the creation, as a guard token; '' when there is none or a name in it is assigned later on. }
+  function TestAroundCreation(const N: TTSNode): string;
+  begin
+    Result := '';
+    if (N.NodeType = 'assignment') and (Integer(N.StartPoint.Row) + 1 = ACreateLine) and IsName(N.ChildByField('lhs')) then
+    begin
+      var Cur: TTSNode := N;
+      while (Result = '') and not Cur.Parent.IsNull and (Cur.StartByte <> AProc.StartByte) do
+      begin
+        Result := GuardToken(Cur.Parent, Cur, ASrc);
+        Cur := Cur.Parent;
+      end;
+      for var Nm: string in GuardNames(Result) do
+        if AssignedInRange(AProc, ASrc, Nm, Integer(N.StartByte), Integer(AProc.EndByte)) then Exit('');
+      Exit;
+    end;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+    begin
+      Result := TestAroundCreation(N.NamedChild(K));
+      if Result <> '' then Exit;
+    end;
+  end;
+
+  function LetsGo(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'assignment' then Exit(IsName(N.ChildByField('rhs')));
+    if N.NodeType = 'exprDot' then Exit(IsName(N.ChildByField('lhs')) and SameText(NodeStr(N.ChildByField('rhs'), ASrc), 'Free'));
+    if N.NodeType = 'exprCall' then
+    begin
+      var Args: TTSNode := N.ChildByField('args');
+      if not Args.IsNull then
+        for var K: Integer := 0 to Args.NamedChildCount - 1 do
+          if IsName(Args.NamedChild(K)) then Exit(True);
+    end;
+    Result := False;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if LetsGo(N.NamedChild(K)) then Exit(True);
+  end;
+
+  function TestsAndGoes(const AIf: TTSNode): Boolean;
+  begin
+    var Cond: string := LowerCase(NodeStr(AIf.ChildByField('condition'), ASrc)).Replace(' ', '');
+    var Nm: string := LowerCase(AName);
+    var Top: TTSNode := AIf; { of if Done then Break else if X <> nil then List.Add(X) }
+    while (Top.Parent.NodeType = 'ifElse') and (Top.StartByte > Top.Parent.StartByte) do Top := Top.Parent;
+    Result := ((Cond = Nm + '<>nil') or (Cond = 'assigned(' + Nm + ')') or ((CreateTest <> '') and (GuardToken(AIf, AIf.ChildByField('then'), ASrc) = CreateTest)))
+      and (Integer(AIf.StartPoint.Row) + 1 > ACreateLine) and (Integer(Top.Parent.StartPoint.Row) + 1 <= ACreateLine)
+      and LetsGo(AIf.ChildByField('then'));
+  end;
+
+  function Walk(const N: TTSNode): Boolean;
+  begin
+    if ((N.NodeType = 'if') or (N.NodeType = 'ifElse')) and TestsAndGoes(N) then Exit(True);
+    Result := False;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if Walk(N.NamedChild(K)) then Exit(True);
+  end;
+
+begin
+  CreateTest := TestAroundCreation(AProc);
+  Result := Walk(AProc);
 end;
 
 { True when the routine hands local AName to a DOCUMENTED OWNING ADDER of the
@@ -2842,6 +3374,43 @@ begin
       else RoutineDeclaresName(N.NamedChild(I), AName, ASrc);
   end;
 end;
+
+{ 2.8 PREC28-B: the read stands in the except or finally part, and the try part starts with stores of a literal into plain
+  variables of the routine, AName among them: `try I := 0; Work; except Log(I)`. Such a store cannot raise, so the part
+  below is never reached without it. }
+function StoredFirstInTry(const AItem, ARoutine: TTSNode; const AName: string; const ASrc: TBytes;
+  const AVars: TRoutineVarTable): Boolean;
+
+  function IsLiteralStore(const AStmt: TTSNode; out ATarget: string): Boolean;
+  begin
+    ATarget := '';
+    if AStmt.NodeType <> 'assignment' then Exit(False);
+    var Lhs: TTSNode := AStmt.ChildByField('lhs');
+    var Rhs: TTSNode := AStmt.ChildByField('rhs');
+    if Lhs.IsNull or Rhs.IsNull or (Lhs.NodeType <> 'identifier') then Exit(False);
+    ATarget := NodeStr(Lhs, ASrc);
+    Result := (AVars.IndexOf(LowerCase(ATarget)) >= 0)
+      and (Rhs.NodeType.StartsWith('literal') or MatchText(NodeStr(Rhs, ASrc), ['nil', 'True', 'False', '-1']));
+  end;
+
+begin
+  Result := False;
+  var Cur: TTSNode := AItem;
+  while not Cur.Parent.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
+  begin
+    var Body: TTSNode := if Cur.Parent.NodeType = 'try' then Cur.Parent.ChildByField('try') else Default(TTSNode);
+    if not Body.IsNull and (Body.EndByte <= Cur.StartByte) then
+      for var I: Integer := 0 to Body.NamedChildCount - 1 do
+      begin
+        var Target: string;
+        if Body.NamedChild(I).NodeType = 'comment' then Continue;
+        if not IsLiteralStore(Body.NamedChild(I), Target) then Break;
+        if SameText(Target, AName) then Exit(True);
+      end;
+    Cur := Cur.Parent;
+  end;
+end;
+
 { SHAPE 2b of used-before-assignment (v154 FPBATCH2 class 4): an ARRAY FILLED IN A LOOP.
 
   for I := 0 to High(PlanCols) do Fields[I] := .. stores element by element, and
@@ -2852,7 +3421,8 @@ end;
   case / try, inside another loop, in the other branch or in a nested routine is
   not) --, whose bound is High( or Length( OF AName ITSELF (a bound over another array may be an
   empty range, so nothing would have been stored) or, v160 FP-ORM3, of another STATIC array this
-  routine declares with AName's own static index range (see SameStaticRange; 1.68 FP168-FLOW: or the
+  routine declares with AName's own static index range, or whose ends are two numbers or the ends of a for
+  statement around the read (2.8 PREC28-B) (see SameStaticRange; 1.68 FP168-FLOW: or the
   unit declares, when the routine has no declaration of that name), and whose body holds, as one of its own top-level statements
   and before any Break / Continue / Exit, an assignment whose target is an element of AName (AName[..]);
   a store under an if / case or behind a jump may be skipped and stays reported. A read with no such store anywhere before it, a store
@@ -2979,6 +3549,48 @@ var
     Result := (Own <> '') and (Bound = Own);
   end;
 
+  { 2.8 PREC28-B: the two ends of a for statement, lower-cased, the smaller one first (`downto` swapped); '' for a
+    for..in. Two loops with the same ends run equally often: nothing filled means nothing read. }
+  function EndsOf(const AFor: TTSNode): string;
+  var
+    I: Integer;
+    C: TTSNode;
+    A: string;
+    B: string;
+  begin
+    Result := '';
+    A := '';
+    B := '';
+    for I := 0 to AFor.NamedChildCount - 1 do
+    begin
+      C := AFor.NamedChild(I);
+      if C = AFor.ChildByField('body') then Break;
+      if TRegEx.IsMatch(C.NodeType, '^(k[A-Z]|comment)') then Continue;
+      if C = AFor.ChildByField('start') then
+      begin
+        if C.NodeType <> 'assignment' then Exit;
+        A := TRegEx.Replace(LowerCase(NodeStr(C.ChildByField('rhs'), ASrc)), '\s+', '');
+      end
+      else if A <> '' then B := B + TRegEx.Replace(LowerCase(NodeStr(C, ASrc)), '\s+', '');
+    end;
+    if (A = '') or (B = '') then Exit;
+    Result := if TRegEx.IsMatch(NodeStr(AFor, ASrc), '^[^;]*?\bdownto\b', [roIgnoreCase]) then B + '..' + A else A + '..' + B;
+  end;
+
+  { 2.8 PREC28-B: a for statement around the read, inside the routine, has the ends AEnds }
+  function ReadInLoopOver(const AEnds: string): Boolean;
+  var
+    N: TTSNode;
+  begin
+    Result := False;
+    N := AItem;
+    while not N.IsNull and not (N = ARoutine) do
+    begin
+      if (N.NodeType = 'for') and (EndsOf(N) = AEnds) then Exit(True);
+      N := N.Parent;
+    end;
+  end;
+
   { True when N, run to its end, has stored the elements: the sized for statement itself, or a bare
     begin..end / statement list holding one as its own member. }
   function Fills(const N: TTSNode): Boolean;
@@ -3004,6 +3616,11 @@ var
         { sized only by the very array that is read: a bound over ANOTHER (dynamic / open) array may be an empty range }
         if TRegEx.IsMatch(Bound, '(high|length)\(' + TRegEx.Escape(LowerCase(AName)) + '\)') then Sized := True
         else if SameStaticRange(Bound) then Sized := True;
+      end;
+      if not Sized then
+      begin
+        var Ends: string := EndsOf(N);
+        Sized := (Ends <> '') and (TRegEx.IsMatch(Ends, '^\d+\.\.\d+$') or ReadInLoopOver(Ends));
       end;
       Exit(Sized and StoresElement(BodyN));
     end;
@@ -3801,6 +4418,9 @@ type
       function ScopedDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean;
         out AOwners, AClosure: TArray<string>): Boolean;
       function MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;
+      { 2.8 PREC28-B: `GR32_Math.SinCos(A, P.Y, P.X)`: the mode by the routines of that name in the unit AUnit; without
+        a unit every declaration of the name with that many parameters has to agree. }
+      function UnitRoutineMode(const AUnit, ARoutine: string; AIndex, AArgCount: Integer): TParamMode;
     public
       /// <summary>Opens the unit's refs; costs one query.</summary>
       /// <param name="AStore">The project index; nil or not SQLite makes every answer pmUnknown.</param>
@@ -3810,6 +4430,10 @@ type
       /// <param name="ASrc">The unit's source bytes, as the nodes were parsed from.</param>
       constructor Create(const AStore, ALib: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
       destructor Destroy; override;
+      /// <summary>The leaf name of the declared type of an expression such as `Local.Data` (2.8).</summary>
+      /// <param name="AExpr">The expression node.</param>
+      /// <returns>The name, or '' when the index does not tell it.</returns>
+      function TypeLeaf(const AExpr: TTSNode): string;
       /// <summary>The mode of one argument of a dotted call.</summary>
       /// <param name="ACall">An exprCall node; a call whose entity is not `receiver.member` answers pmUnknown.</param>
       /// <param name="AIndex">0-based argument position.</param>
@@ -4116,12 +4740,41 @@ begin
   if Any then Result:= Seen;
 end;
 
+function TMethodArgModes.TypeLeaf(const AExpr: TTSNode): string;
+begin
+  if not FReader.TypeLeafOf(AExpr, Result) then Result:= '';
+end;
+
+function TMethodArgModes.UnitRoutineMode(const AUnit, ARoutine: string; AIndex, AArgCount: Integer): TParamMode;
+begin
+  Result:= pmUnknown;
+  var Clear: Boolean:= True;
+  var Any: Boolean:= False;
+  for var S: TSymbol in SymbolsOf(ARoutine) do
+  begin
+    if (AUnit <> '') and not SameText(S.QualifiedName, AUnit + '.' + ARoutine) then Continue;
+    var PS: TArray<TParamPart>:= ParseSignatureParams(S.Signature);
+    if (AArgCount <> Length(PS)) or (AIndex > High(PS)) then Continue;
+    { an untyped var parameter takes everything, so an overload of another type does not matter }
+    if (PS[AIndex].TypeText = '') and MatchText(PS[AIndex].Modifier, ['var', 'out']) then Exit(pmVar);
+    var M: TParamMode:= if SameText(PS[AIndex].Modifier, 'var') then pmVar
+      else if SameText(PS[AIndex].Modifier, 'out') then pmOut
+      else if ByValueParamReadsItsArgument(PS[AIndex].TypeText) then pmConst
+      else pmUnknown;
+    Clear:= Clear and (M <> pmUnknown) and (not Any or (M = Result));
+    Any:= True;
+    Result:= M;
+  end;
+  if not Clear then Result:= pmUnknown;
+end;
+
 function TMethodArgModes.ModeOfArg(const ACall: TTSNode; AIndex, AArgCount: Integer): TParamMode;
 var
   Leaf: string;
 begin
   Result:= pmUnknown;
   var Ent: TTSNode:= ACall.ChildByField('entity');
+  if not Ent.IsNull and (Ent.NodeType = 'identifier') then Exit(UnitRoutineMode('', NodeStr(Ent, FSrc), AIndex, AArgCount));
   if Ent.IsNull or (Ent.NodeType <> 'exprDot') then Exit;
   var Member: TTSNode:= Ent.ChildByField('rhs');
   if Member.IsNull or (Member.NodeType <> 'identifier') then Exit;
@@ -4132,7 +4785,8 @@ begin
     if Up.NodeType = 'with' then Exit;
     Up:= Up.Parent;
   end;
-  if not FReader.TypeLeafOf(Ent.ChildByField('lhs'), Leaf) then Exit;
+  if not FReader.TypeLeafOf(Ent.ChildByField('lhs'), Leaf) then
+    Exit(UnitRoutineMode(Trim(NodeStr(Ent.ChildByField('lhs'), FSrc)), NodeStr(Member, FSrc), AIndex, AArgCount));
   { Raw spelling in the key: FindSymbolsByExactName is byte-exact first, as for the ParamMd key. }
   var Key: string:= Leaf + '.' + NodeStr(Member, FSrc) + '#' + IntToStr(AIndex) + '/' + IntToStr(AArgCount);
   if FMemo.TryGetValue(Key, Result) then Exit;
@@ -4162,7 +4816,8 @@ end;
   and `R.Fill(Rec.Obj.F, 8)` and `R.Fill(Arr[0].F, 8)` have a hop whose type this does not know. So:
   a static array's element, or one field of a record, and nothing else. }
 function ReadIsTypedMethodWriteArg(const AItem: TTSNode; ARead: Integer; const ASrc: TBytes;
-  AVars: TRoutineVarTable; AModes: TMethodArgModes; const AStore: ISymbolStore; AFileId: Int64): Boolean;
+  AVars: TRoutineVarTable; AModes: TMethodArgModes; const AStore: ISymbolStore; AFileId: Int64;
+  const ARecMethodDef: TRecordMethodDefPredicate): Boolean;
 var
   Written, Other: Boolean;
 
@@ -4170,6 +4825,11 @@ var
   begin
     Result:= (not N.IsNull) and (N.NodeType = 'identifier')
              and (AVars.IndexOfAt(LowerCase(NodeStr(N, ASrc)), Integer(N.StartByte)) = ARead);
+  end;
+
+  function IsStoredRecord(const ATypeText: string): Boolean;
+  begin
+    Result:= IsRecordType(ATypeText, AStore, AFileId) or ARecMethodDef(ATypeText, '');
   end;
 
   function ArgIsOwnStorage(const AArg: TTSNode): Boolean;
@@ -4181,13 +4841,68 @@ var
                IsTheLocal(AArg.ChildByField('entity')) and AModes.IsStaticArrayType(TypeText)
              else
                (AArg.NodeType = 'exprDot') and IsTheLocal(AArg.ChildByField('lhs'))
-               and (AArg.ChildByField('rhs').NodeType = 'identifier') and IsRecordType(TypeText, AStore, AFileId);
+               and (AArg.ChildByField('rhs').NodeType = 'identifier') and IsStoredRecord(TypeText);
+  end;
+
+  { 2.8 PREC28-B: the local as a whole, when its storage is the value: a record or a static array. The API takes the
+    address of either, whatever its header says. }
+  function ArgIsWholeStorage(const AArg: TTSNode): Boolean;
+  begin
+    Result:= IsTheLocal(AArg) and (AModes.IsStaticArrayType(AVars.Get(ARead).TypeText) or IsStoredRecord(AVars.Get(ARead).TypeText));
   end;
 
   procedure Walk(const N: TTSNode; AAfterDot: Boolean); forward;
 
+  { 2.8 PREC28-B: `Item.pszText := Buffer` with a static character array: the field gets the address, for a call that fills
+    the array. A string target reads the text; without a known type the API's own field prefix decides. }
+  function TakesAddress(const N: TTSNode): Boolean;
+  begin
+    var Lhs: TTSNode:= N.ChildByField('lhs');
+    Result:= IsTheLocal(N.ChildByField('rhs')) and TRegEx.IsMatch(AVars.Get(ARead).TypeText, '^\s*array\s*\[[^\]]*\]\s*of\s+(Wide|Ansi)?Char\b', [roIgnoreCase])
+             and not Lhs.IsNull and (MatchText(AModes.TypeLeaf(Lhs), ['PChar', 'PWideChar', 'PAnsiChar', 'LPWSTR', 'LPSTR', 'LPTSTR', 'LPCWSTR', 'LPCSTR'])
+               or TRegEx.IsMatch(NodeStr(Lhs, ASrc), '\.(lp|psz|pwsz|pch|dwTypeData)\w*$'));
+  end;
+
+  { 2.8 PREC28-B: High(Temp.R), SizeOf(Temp.R): the compiler answers, the variable is not read. }
+  function AsksForSize(const N: TTSNode): Boolean;
+  begin
+    var Args: TTSNode:= N.ChildByField('args');
+    Result:= not Args.IsNull and (Args.NamedChildCount = 1) and (ArgIsOwnStorage(Args.NamedChild(0)) or IsTheLocal(Args.NamedChild(0)))
+             and MatchText(NodeStr(N.ChildByField('entity'), ASrc), ['High', 'Low', 'SizeOf']);
+  end;
+
+  { 2.8 PREC28-B: Local.Data.Clear: a method of the record that is a field of the local fills it, as Local.Clear fills the
+    local. Any method counts, the same trade as there. }
+  function IsMethodOfField(const N: TTSNode): Boolean;
+  begin
+    var Lhs: TTSNode:= N.ChildByField('lhs');
+    var Rhs: TTSNode:= N.ChildByField('rhs');
+    Result:= not Lhs.IsNull and not Rhs.IsNull and (Lhs.NodeType = 'exprDot') and ArgIsOwnStorage(Lhs)
+             and ARecMethodDef(AModes.TypeLeaf(Lhs), NodeStr(Rhs, ASrc));
+  end;
+
+  { 2.8 PREC28-B: with Find.Range do First := 1: a record field opened by with is written there, as the local itself is. }
+  function IsWithTarget(const N: TTSNode): Boolean;
+  begin
+    Result:= not N.Parent.IsNull and (N.Parent.NodeType = 'with') and ArgIsOwnStorage(N)
+      and ((AModes.TypeLeaf(N) = '') or ARecMethodDef(AModes.TypeLeaf(N), ''));
+  end;
+
+  { 2.8 PREC28-B: no signature says it (untyped parameters, overloads), the name does: Move(Key[0], ..), Write(Buf[0], 4). }
+  function ReadsByName(const ACall: TTSNode; AIndex: Integer): Boolean;
+  begin
+    var Name: string:= NodeStr(ACall.ChildByField('entity'), ASrc);
+    Name:= Copy(Name, LastDelimiter('.', Name) + 1, MaxInt);
+    Result:= (SameText(Name, 'Move') and (AIndex = 0)) or StartsText('Write', Name) or StartsText('Send', Name);
+  end;
+
   procedure WalkCall(const N: TTSNode);
   begin
+    if AsksForSize(N) then
+    begin
+      Written:= True;
+      Exit;
+    end;
     Walk(N.ChildByField('entity'), False);
     var Args: TTSNode:= N.ChildByField('args');
     if Args.IsNull then Exit;
@@ -4196,8 +4911,9 @@ var
     for var I: Integer := 0 to Count - 1 do
     begin
       var Arg: TTSNode:= Args.NamedChild(I);
-      if Positional and ArgIsOwnStorage(Arg)
-         and (AModes.ModeOfArg(N, I, Count) in [pmVar, pmOut]) then
+      { 2.8 PREC28-B: an unknown mode proves no read; by value is known as pmConst }
+      if not ReadsByName(N, I) and ((ArgIsOwnStorage(Arg) and (not Positional or (AModes.ModeOfArg(N, I, Count) <> pmConst)))
+        or (ArgIsWholeStorage(Arg) and (not Positional or (AModes.ModeOfArg(N, I, Count) = pmUnknown)))) then
       begin
         Written:= True;
         { The index expressions of `Buf[...]` are still reads; a record field has none. }
@@ -4225,9 +4941,20 @@ var
       if (not AAfterDot) and IsTheLocal(N) then Other:= True;
       Exit;
     end;
+    if (K = 'assignment') and TakesAddress(N) then
+    begin
+      Written:= True;
+      Exit;
+    end;
+    if (K = 'assignment') and ArgIsOwnStorage(N.ChildByField('lhs')) and (N.ChildByField('lhs').NodeType = 'exprDot') then
+    begin
+      Walk(N.ChildByField('rhs'), False);
+      Exit; { a store into a field of the record }
+    end;
     if K = 'exprDot' then
     begin
-      Walk(N.ChildByField('lhs'), False);
+      if IsMethodOfField(N) or IsWithTarget(N) then Written:= True
+      else Walk(N.ChildByField('lhs'), False);
       Exit; { the rhs is a member name }
     end;
     if K = 'exprCall' then
@@ -4243,6 +4970,58 @@ begin
   Other  := False;
   Walk(AItem, False);
   Result:= Written and not Other;
+end;
+
+{ 2.8 PREC28-B: `on E: Exception do Log(E)` in a routine that also has a local E: the handler's own variable is read. }
+function NamedByHandler(const AItem: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  var Up: TTSNode:= AItem;
+  while not Up.IsNull do
+  begin
+    if (Up.NodeType = 'exceptionHandler') and TRegEx.IsMatch(NodeStr(Up, ASrc), '^on\s+' + TRegEx.Escape(AName) + '\s*:', [roIgnoreCase]) then Exit(True);
+    Up:= Up.Parent;
+  end;
+end;
+
+{ 2.8 PREC28-B: a statement above the read fills the local through a part of it or takes its address: `Load(4, Head.Sign)`, `with Head.Range do`, `Item.pszText := Buffer`.
+  The lattice knows no such definition. The fill covers what follows it in its own statement list, nested statements
+  included; behind a test it covers that arm only, while a fill inside the test itself covers both. }
+function FilledThroughPart(const AItem, ARoutine: TTSNode; ARead: Integer; const ASrc: TBytes;
+  AVars: TRoutineVarTable; AModes: TMethodArgModes; const AStore: ISymbolStore; AFileId: Int64;
+  const ARecMethodDef: TRecordMethodDefPredicate): Boolean;
+
+  function EndOfList(const AFill: TTSNode): Cardinal;
+  begin
+    var Cur: TTSNode:= AFill;
+    while not Cur.Parent.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
+    begin
+      var Up: TTSNode:= Cur.Parent;
+      if MatchStr(Up.NodeType, ['block', 'statements', 'try', 'caseCase']) then Exit(Up.EndByte);
+      if Up.NodeType.StartsWith('if') and (Up.NamedChildCount > 1) and (Cur.StartByte > Up.NamedChild(1).EndByte) then Exit(Cur.EndByte);
+      Cur:= Up;
+    end;
+    Result:= Cur.EndByte;
+  end;
+
+  function Fills(const N: TTSNode): Boolean;
+  begin
+    Result:= (MatchStr(N.NodeType, ['exprCall', 'assignment']) or ((N.NodeType = 'exprDot') and (N.Parent.NodeType = 'with')))
+      and (N.EndByte <= AItem.StartByte) and (EndOfList(N) >= AItem.EndByte)
+      and ReadIsTypedMethodWriteArg(N, ARead, ASrc, AVars, AModes, AStore, AFileId, ARecMethodDef);
+  end;
+
+  function Walk(const N: TTSNode): Boolean;
+  begin
+    if N.StartByte >= AItem.StartByte then Exit(False);
+    if Fills(N) then Exit(True);
+    Result:= False;
+    for var K: Integer:= 0 to N.NamedChildCount - 1 do
+      if Walk(N.NamedChild(K)) then Exit(True);
+  end;
+
+begin
+  Result:= Walk(ARoutine);
 end;
 
 type
@@ -4841,15 +5620,17 @@ begin
     try, and the handler is not what keeps it live. The handler test below is
     unchanged, so a try whose handler ignores the name still reports
     (DLTester DLT.T4cs3.OverwriteBeforeReadPretry, LoopThenUnrelatedTry). }
-  Cur   := Unwrap(AAsg.NextNamedSibling);
+  { 2.8 PREC28-B: the walk stays on the statements themselves; the inside of `Beep;` has no next sibling. }
+  Cur   := AAsg.NextNamedSibling;
   Guard := 0;
   while (not Cur.IsNull) and (Guard < MAX_SIBLINGS_TO_TRY) and ((Cur.NodeType = 'assignment')
-    or ((Cur.NodeType <> 'try') and not ContainsWholeIdent(LowerCase(NodeStr(Cur, ASrc)), Nm))) do
+    or ((Unwrap(Cur).NodeType <> 'try') and not ContainsWholeIdent(LowerCase(NodeStr(Cur, ASrc)), Nm))) do
   begin
     if EndsStoreRun(AAsg, Cur, Nm, ASrc) then Exit;
-    Cur := Unwrap(Cur.NextNamedSibling);
+    Cur := Cur.NextNamedSibling;
     Inc(Guard);
   end;
+  Cur := Unwrap(Cur);
   if Cur.IsNull or (Cur.NodeType <> 'try') then Exit;
 
   SeenHandler := False;
@@ -5102,13 +5883,13 @@ begin
   Level := 0;
   while (not Anc.IsNull) and (Level < MAX_TRY_READ_CLIMB) do
   begin
-    Nxt   := Unwrap(Anc.NextNamedSibling);
+    Nxt   := Anc.NextNamedSibling;
     Guard := 0;
     while (not Nxt.IsNull) and (Guard < 512) do  // dl:ok magic-literal@ae06 -- REVIEWED 2026-11-21 SLZ-S04: literal 512; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     begin
       S := LowerCase(NodeStr(Nxt, ASrc));
       if ContainsWholeIdent(S, Nm) then Exit(True);
-      Nxt := Unwrap(Nxt.NextNamedSibling);
+      Nxt := Nxt.NextNamedSibling;
       Inc(Guard);
     end;
     { climb to the nearest ancestor statement that is itself an entry of a statement list }
@@ -5165,6 +5946,38 @@ begin
   Result := (Trim(ATypeText) = '') or IsInterfaceType(ATypeText, AStore, AFileId);
 end;
 
+{ 2.8 PREC28-B: `except Release := True; raise; end; finally if Release then ..`: the raise runs through the finally of
+  the try around it, a way the flow graph does not have. Only a store with a raise right behind it. }
+function ReadByOuterFinally(const AAsg: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result := False;
+  var After: TTSNode := AAsg.NextNamedSibling;
+  while (not After.IsNull) and ((After.NodeType = 'comment') or (After.NodeType = 'assignment')) do
+    After := After.NextNamedSibling;
+  if After.IsNull or not TRegEx.IsMatch(NodeStr(After, ASrc), '^\s*raise\b', [roIgnoreCase]) then Exit;
+  var Outer: TTSNode := AAsg.Parent;
+  while (not Outer.IsNull) and (Outer.NodeType <> 'defProc') and (Outer.NodeType <> 'lambda') do
+  begin
+    var InFinally: Boolean := False;
+    if Outer.NodeType = 'try' then
+      for var I: Integer := 0 to Outer.NamedChildCount - 1 do
+      begin
+        var Part: TTSNode := Outer.NamedChild(I);
+        if Part.NodeType = 'kFinally' then InFinally := Part.StartByte > AAsg.StartByte
+        else if InFinally and ContainsWholeIdent(LowerCase(NodeStr(Part, ASrc)), LowerCase(Trim(AName))) then Exit(True);
+      end;
+    Outer := Outer.Parent;
+  end;
+end;
+
+{ 2.8 PREC28-B: a part of the routine that this build leaves out (another branch of an IFDEF) uses the variable: the store is not
+  dead in the other builds. }
+function UsedInInactiveCode(const ARoutine: TTSNode; const AName, AFile: string): Boolean;
+begin
+  Result := (not ARoutine.IsNull) and ContainsWholeIdent(LowerCase(TAstParseCache.InactiveText(AFile,
+    Integer(ARoutine.StartPoint.Row) + 1, Integer(ARoutine.EndPoint.Row) + 1)), LowerCase(Trim(AName)));
+end;
+
 /// <summary>True when a store the liveness lattice calls DEAD carries a side
 /// effect the lattice cannot see, so reporting it would give wrong advice.</summary>
 /// <param name="AAsg">The assignment node under test.</param>
@@ -5194,6 +6007,7 @@ function StoreHasEffectLivenessCannotSee(const AAsg: TTSNode;
 begin
   Result := ProtectedByFollowingTry(AAsg, AName, ASrc)
          or OverwrittenInsideFollowingTry(AAsg, AName, ASrc)
+         or ReadByOuterFinally(AAsg, AName, ASrc)
          or ReleasesInterfaceRef(AAsg, ASrc, ATypeText, AStore, AFileId);
 end;
 
@@ -5282,7 +6096,7 @@ var Body: TTSNode; Bad: Boolean;
     if N.NodeType = 'exprDot' then
     begin
       M := LowerCase(Trim(NodeStr(N.ChildByField('rhs'), ASrc)));
-      if ((M = 'free') or (M = 'disposeof'))
+      if ((M = 'free') or (M = 'disposeof') or (M = 'destroy'))
          and (BaseIdentText(N.ChildByField('lhs'), ASrc) = APName) then
       begin Bad := True;
       Exit; end;
@@ -5407,7 +6221,7 @@ begin
   Vars := nil;
   Cfg := TCfgBuilder.Build(ACallee, ASrc, True);
   try
-    Vars := TRoutineVarTable.Build(ACallee, ASrc);
+    Vars := TRoutineVarTable.Build(ACallee, ASrc, True);
     Idx := Vars.IndexOf(ParamNameAtIndex(ACallee, AArgIdx, ASrc));
     if Cfg.Skipped or (Idx < 0) or Vars.Get(Idx).Captured then Exit;
     if (Vars.Get(Idx).Kind not in [vkParamConst, vkParamValue]) or IsAssigned then Exit;
@@ -6218,6 +7032,61 @@ end;
 
 { The lookup of a callee's parameter mode, shared by Check (double-free, the by-value / out-arg rules) and by
   TAstChecker.CheckUseAfterFree: the store's answer first, then the same-unit signatures. }
+{ 2.8 PREC28-B: the untyped `var` argument of the System routines that fill memory. An index answers these names badly:
+  `Move` is also a method of many classes, and FillChar has overloads. }
+function FillsArgument(const ACalleeName: string; AIndex: Integer): Boolean;
+begin
+  Result := ((AIndex = 0) and SameText(ACalleeName, 'FillChar'))
+    or ((AIndex = 1) and (SameText(ACalleeName, 'Move') or SameText(ACalleeName, 'BlockRead')))
+    or ((AIndex = 3) and SameText(ACalleeName, 'GetGlyphOutline')); { declared const, written all the same }
+end;
+
+{ 2.8 PREC28-B: True when the platform library declares ATypeText as a record and nothing else, and -- with a member
+  name -- that record has a callable member of that name. Asked only when the project index does not know the type:
+  `var M: TMarshaller; .. M.AsAnsi(S)`, `Ctx.GetType(..)` on a TRttiContext. }
+function LibraryRecordMethod(const ALibStore, AStore: ISymbolStore; AFileId: Int64; const ATypeText, AMember: string; ADepth: Integer = 0): Boolean;
+const
+  MAX_ALIAS_DEPTH = 4;
+begin
+  Result := False;
+  if (ALibStore = nil) or (ADepth > MAX_ALIAS_DEPTH) then Exit;
+  var Leaf: string := Trim(ATypeText);
+  Leaf := Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
+  if (Leaf = '') or (Leaf.IndexOfAny([' ', '[', '<', '^']) >= 0) then Exit;
+  var Records: Integer := 0;
+  var Target: string := '';
+  for var S: TSymbol in LibraryDeclarations(ALibStore, AStore, AFileId, Leaf) do
+  begin
+    if S.Kind in [skClass, skInterface, skEnum] then Exit(False);
+    { TPoint = System.Types.TPoint names the record again, TDeviceMode = TDeviceModeW another one }
+    if (S.Kind = skTypeAlias) and not SameText(Copy(S.Signature, LastDelimiter('.', S.Signature) + 1, MaxInt), Leaf) then Target := S.Signature;
+    if S.Kind = skRecord then Inc(Records);
+    if (S.Kind <> skRecord) or Result then Continue;
+    Result := AMember = '';
+    if not Result then
+    begin
+      var M: TSymbol := ALibStore.FindChildSymbolByName(S.Id, AMember);
+      Result := (M.Id > 0) and CanBeCallTarget(M.Kind);
+    end;
+  end;
+  if (Records = 0) and (Target <> '') then Result := LibraryRecordMethod(ALibStore, AStore, AFileId, Target, AMember, ADepth + 1);
+end;
+
+{ 2.8 PREC28-B: True when a helper of the record ATypeText, in the project or in the library, has a routine AMember:
+  R.Init(3) on a TRect starts the record just as a method of its own does. }
+function RecordHelperMethod(const AStores: array of ISymbolStore; const ATypeText, AMember: string): Boolean;
+begin
+  Result := False;
+  var Leaf: string := Copy(Trim(ATypeText), LastDelimiter('.', Trim(ATypeText)) + 1, MaxInt);
+  for var St: ISymbolStore in AStores do
+    if St <> nil then
+      for var Edge: THelperEdge in St.FindHelpersOfType(Leaf) do
+      begin
+        var M: TSymbol := St.FindChildSymbolByName(Edge.HelperSymbolId, AMember);
+        if (M.Id > 0) and CanBeCallTarget(M.Kind) then Exit(True);
+      end;
+end;
+
 function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;  // dl:ok data-clump@50cd -- REVIEWED 2026-12-23 USEAFTERFREE25: (callee name, argument index, store, library store) are the existing oracle lookup's own parameters, moved verbatim out of Check; a record for them is a unit-wide refactor
 var
   StoreModes: TParamModeLookup;
@@ -6247,6 +7116,7 @@ begin
       Cur : TArray<string>;
     begin
       Result := pmUnknown;
+      if FillsArgument(ACalleeName, AIndex) then Exit(pmVar);
       if Assigned(StoreModes) then Result := StoreModes(ACalleeName, AIndex);
       { Keeper is read here ONLY so the compiler captures it: a local the closure never names is released at function exit,
         which frees SigBox under the closure. }
@@ -6344,6 +7214,17 @@ var
     F.StartCol := if (ALine > 0) and (ACol > 0) then TAstParseCache.CharCol(AFile, Pt) else ACol;
     F.EndLine := ALine;
     F.EndCol := F.StartCol + 1;
+    { 2.8 PREC28-B: a finally part stands in the flow graph once per way that reaches it, so one read was reported once per
+      way. One variable read in one statement, one finding; where the ways differ the variable is assigned on one of them, so 'may be used' is the
+      true text. }
+    if ARule = 'used-before-assignment' then
+      for var K: Integer := Findings.Count - 1 downto 0 do
+        if (Findings[K].RuleId = ARule) and (Findings[K].StartLine = F.StartLine) and (Findings[K].StartCol = F.StartCol)
+           and (Copy(Findings[K].Message, 1, Pos('" ', Findings[K].Message)) = Copy(F.Message, 1, Pos('" ', F.Message))) then
+        begin
+          if Findings[K].Message.Contains(' is used before ') then Findings[K] := F;
+          Exit;
+        end;
     Findings.Add(F);
   end;
 
@@ -6388,6 +7269,18 @@ var
     Result := (Index >= 0) and (AVars.Get(Index).Kind in [vkResult, vkParamVar, vkParamOut])
               and (AFirst.ChildByField('rhs').NodeType <> 'kNil')
               and not SameText(Trim(NodeStr(ASecond.ChildByField('rhs'), PF.Src)), ASegs[0]);
+  end;
+
+  { 2.8 PREC28-B: 'Query.Filtered := False; Query.Filtered := True' switches a property off and on again to run its setter.
+    The index answers by the bare name, so a property can look like a field here; an F name is one. }
+  function SlSwitchedAgain(const ASegs: TArray<string>; const AFirst, ASecond: TTSNode): Boolean;
+  begin
+    var Name: string := Trim(NodeStr(AFirst.ChildByField('lhs'), PF.Src));
+    Name := Name.Substring(Name.LastIndexOf('.') + 1);
+    if (Length(ASegs) < 2) or (Length(Name) > 1) and (Name[1] = 'F') and CharInSet(Name[2], ['A'..'Z']) then Exit(False);
+    var One: string := LowerCase(Trim(NodeStr(AFirst.ChildByField('rhs'), PF.Src)));
+    var Two: string := LowerCase(Trim(NodeStr(ASecond.ChildByField('rhs'), PF.Src)));
+    Result := (One <> Two) and MatchStr(One, ['true', 'false']) and MatchStr(Two, ['true', 'false']);
   end;
 
   { True when ATypeName (as written) is a class whose discarded construction is
@@ -6487,7 +7380,7 @@ var
           P2 := SlPathSegments(A2.ChildByField('lhs'), PF.Src);
           if (Length(P1) > 0) and (string.Join('.', P1) = string.Join('.', P2))
              and SlPlainValue(A2.ChildByField('rhs'), PF.Src, AVars)
-             and (SlMemberPathOk(P1, AVars) or SlCallerVisible(P1, A1, A2, AVars)) then
+             and (SlMemberPathOk(P1, AVars) or SlCallerVisible(P1, A1, A2, AVars)) and not SlSwitchedAgain(P1, A1, A2) then
             Emit('overwrite-before-read', 'warning',
               Format(if Length(P1) = 1 then 'Assignment to "%s" is overwritten before it is read (dead store).'
                 else 'Member "%s" is assigned again on the next line before the first value is read (dead store).',
@@ -6734,7 +7627,7 @@ var
     if NoRetFacts = nil then NoRetFacts := TNoReturnFacts.Create(AStore, ALibStore, AFileId, AFile, PF.Src);
     Cfg := TCfgBuilder.Build(AProc, PF.Src, True, NoRetFacts.Oracle(), ACaseElseExhaustive);
     FlowTick(0, TickAt, TickEx);
-    Vars := TRoutineVarTable.Build(AProc, PF.Src);
+    Vars := TRoutineVarTable.Build(AProc, PF.Src, True);
     FlowTick(1, TickAt, TickEx);
     try
       if Cfg.Skipped then Exit;
@@ -6771,6 +7664,7 @@ var
             if It.Node.NodeType = 'assignment' then
             begin
               CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs, RecMethodDef, ParamMode);
+              ApplyArrayHandOver(It.Node, PF.Src, Vars, Reads, CallDefs);
               { A member/indexed WRITE through a CLASS-typed local (`Obj.K := 1`)
                 reads the base pointer before the store, so the base is a read.
                 The lattice counts a partial write as assigning the base -- right
@@ -6838,13 +7732,16 @@ var
                     Shape 3 is MAY-arm only; shape 2 applies to both. }
                   if ReadIsCountBoundedElement(It.Node, V.Name, PF.Src) then Continue;
                   if ReadIsLoopFilledElement(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
+                  if CurMay[RIx] and StoredFirstInTry(It.Node, Cfg.RoutineNode, V.Name, PF.Src, Vars) then Continue;
                   if CurMay[RIx] and ReadFollowsElementWrite(It.Node, Cfg.RoutineNode, V.Name, V.TypeText, PF.Src) then Continue;
                   if CurMay[RIx] and ReadIsAfterExhaustiveEnumCase(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
-                  if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) then Continue;
+                  if NamedByHandler(It.Node, V.Name, PF.Src) then Continue;
+                  if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) or ReadClosesPaint(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if AStore <> nil then
                   begin
                     if MethodModes = nil then MethodModes := TMethodArgModes.Create(AStore, ALibStore, AFileId, PF.Src);
-                    if ReadIsTypedMethodWriteArg(It.Node, RIx, PF.Src, Vars, MethodModes, AStore, AFileId) then Continue;
+                    if FilledThroughPart(It.Node, Cfg.RoutineNode, RIx, PF.Src, Vars, MethodModes, AStore, AFileId, RecMethodDef) then Continue;
+                    if ReadIsTypedMethodWriteArg(It.Node, RIx, PF.Src, Vars, MethodModes, AStore, AFileId, RecMethodDef) then Continue;
                   end;
                   if CurMay[RIx] and ReadsOnlyFieldsAssignedEarlier(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if StartsAsEmptyArray(V.TypeText, AStore, ALibStore, AFileId) then Continue;
@@ -6998,7 +7895,10 @@ var
                 if not CurMust[Dr.VarIdx] then
                 begin
                   if CurMay[Dr.VarIdx] and DerefProvenByWitnessFlag(It.Node, Cfg.RoutineNode, PF.Src, Vars, Dr.VarIdx, CurMust) then Continue;
-                  if CurMay[Dr.VarIdx] then
+                  if CurMay[Dr.VarIdx]
+                     and (DerefDependsOnNilTest(Cfg.RoutineNode, Dr.Node, PF.Src, V.Name)
+                       or FilledUnderSameCondition(Cfg.RoutineNode, Cfg.RoutineNode, Dr.Node, PF.Src, V.Name,
+                            ConditionsAround(Dr.Node, Cfg.RoutineNode, PF.Src))) then Continue;                  if CurMay[Dr.VarIdx] then
                     Emit('not-assigned-interface', 'info',
                       Format('Interface variable "%s" may be used before it is assigned (nil dereference).', [V.Name]),
                       Dr.Row, Dr.Col)
@@ -7015,7 +7915,7 @@ var
             CurMay[CallDefs[J]] := True; end;
             if It.Node.NodeType = 'assignment' then
             begin
-              Tgt := AssignmentBaseIndex(It.Node, PF.Src, Vars);
+              Tgt := AssignmentDefIndex(It.Node, PF.Src, Vars, RecMethodDef);
               if Tgt >= 0 then begin CurMust[Tgt] := True;
               CurMay[Tgt] := True; end;
             end
@@ -7140,8 +8040,11 @@ var
             the caller before the call, so an unset one holds '' / nil, never garbage -- the same exemption
             function-result-not-set makes for a managed Result. }
           if (V.Kind = vkParamOut) and (not ExitVal.Must[I]) and (not TryFn)
-             and not IsManagedType(V.TypeText, AStore, AFileId) then
+             and not IsManagedType(V.TypeText, AStore, AFileId)
+             and not StartsAsEmptyArray(V.TypeText, AStore, ALibStore, AFileId) then
           begin
+            { 2.8 PREC28-B: an untyped out parameter is a buffer; how much of it is filled is told by a count }
+            if ExitVal.May[I] and (Trim(V.TypeText) = '') then Continue;
             { May arm only: a parameter NO path assigns stays reported, whatever the function returns. }
             if ExitVal.May[I] and UnsetOnlyWhenFalse(Cfg, PF.Src, Vars, I, RecMethodDef, ParamMode) then Continue;
             if ExitVal.May[I] then
@@ -7233,7 +8136,10 @@ var
                      and the destructor it runs is routinely the point of the
                      line). See StoreHasEffectLivenessCannotSee. }
                    and (not StoreHasEffectLivenessCannotSee(It.Node, Vars.Get(Tgt).Name,
-                              Vars.Get(Tgt).TypeText, PF.Src, AStore, AFileId)) then
+                              Vars.Get(Tgt).TypeText, PF.Src, AStore, AFileId))
+                   { 2.8 PREC28-B: Bits := nil on a dynamic array gives its memory back }
+                   and not ((It.Node.ChildByField('rhs').NodeType = 'kNil')
+                            and StartsAsEmptyArray(Vars.Get(Tgt).TypeText, AStore, ALibStore, AFileId)) then
                 begin
                   ROW := Integer(It.Node.StartPoint.Row) + 1;
                   COL := Integer(It.Node.StartPoint.Column) + 1;
@@ -7244,7 +8150,9 @@ var
                     "never read afterwards" when none does. On some ways only = a default written first and replaced
                     where the value is needed: silent. }
                   var Fate: TDeadStoreFate:= DeadStoreFate(Cfg, PF.Src, Vars, B, I, Tgt);
-                  if Fate <> dsfStoredOnSomeWays then
+                  if (Fate <> dsfStoredOnSomeWays)
+                     and ((Fate = dsfStoredOnAllWays) or not ForgetsWhatWasFreed(It.Node, Vars.Get(Tgt).Name, PF.Src))
+                     and not UsedInInactiveCode(Cfg.RoutineNode, Vars.Get(Tgt).Name, AFile) then
                     Emit('overwrite-before-read', 'warning',
                       Format('Assignment to %s"%s" is %s (dead store).',
                         [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',
@@ -7284,7 +8192,11 @@ var
           begin
             V := Vars.Get(I);
             { captured locals are read inside a nested routine/lambda -> not write-only }
-            if (V.Kind = vkLocal) and AsgnAny[I] and (not ReadAny[I]) and (not V.Captured) then
+            { 2.8 PREC28-B: an interface local that only takes over an object that exists already (`Keep := Conn;`) is
+              written for its reference: it keeps the object alive and frees it at the end of the routine. }
+            if (V.Kind = vkLocal) and AsgnAny[I] and (not ReadAny[I]) and (not V.Captured)
+               and not (IsInterfaceType(V.TypeText, AStore, AFileId) and HoldsReferenceOnly(Cfg.RoutineNode, PF.Src, V.Name))
+               and not UsedInInactiveCode(Cfg.RoutineNode, V.Name, AFile) then
               Emit('write-only-local', 'info',
                 Format('Local "%s" is assigned but never read.', [V.Name]),
                 V.DeclLine, V.DeclCol)
@@ -7547,7 +8459,7 @@ var
                  { a TComponent descendant constructed with a non-nil AOwner
                    transfers ownership to that owner (freed on its teardown) --
                    do NOT record it as a leak candidate. }
-                 and not ConstructorTransfersOwnership(It.Node.ChildByField('rhs'), PF.Src, AStore, AFileId, ALibStore)
+                 and not ConstructorTransfersOwnership(It.Node.ChildByField('rhs'), PF.Src, AStore, AFileId, ALibStore, Vars.Get(Tgt).TypeText)
                  { SELF-LINKING CONSTRUCTION IS NOT A LEAK CANDIDATE.
                    `Cur := TGroup.Create(kind, i, k, Cur)` passes the variable
                    being assigned as an ARGUMENT to its own constructor: the new
@@ -7623,11 +8535,18 @@ var
                { the variable is handed to a `finally` -- see FreedInFinallyBlock:
                  what remains open at the exit is the try..except modelling edge,
                  not a missed Free. }
-               and not FreedInFinallyBlock(AProc, Vars.Get(I).Name, PF.Src)
+               and not FreedInFinallyBlock(AProc, Vars.Get(I).Name, PF.Src, OwnsOracle)
                { handed to a documented owning JSON adder -- see HandedToJsonOwner }
                and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src)
+               and not HandedOverWhenAssigned(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
+               and not FreedByOwnExceptArm(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
                { its only open path is the exception before a hand-over that always disposes of it }
-               and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src) then
+               and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src)
+               and not StoredByEveryPass(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
+               { `P := TBlock.Create(..)` where TBlock is a record: a class function that hands out memory, no object }
+               and not IsRecordType(CreateType[I], AStore, AFileId)
+               and not ConstructorRegistersSelf(CreateType[I], AStore)
+               and not ConstructorRegistersSelf(CreateType[I], ALibStore) then
               Emit('object-leak', 'info',
                 Format('Object "%s" may be leaked: created but not freed or transferred on some path.',
                   [Vars.Get(I).Name]), CreateRow[I], CreateCol[I]);
@@ -7785,7 +8704,20 @@ begin
         Result := False;
         if OracleHit(AStore.FlowOracles.RecDef, DK, Cached, Verifying) then Exit(Cached);
         if not Verifying then Miss := True;
-        if not IsRecordType(ATypeText, AStore, AFileId) then Exit;
+        { 2.8 PREC28-B: R.TryParse(S, R) on a plain number is a class function of its helper and does not read R; D.MaxValue
+          is a constant of the helper }
+        if MatchText(AMemberName, ['Parse', 'TryParse', 'MaxValue', 'MinValue', 'Epsilon', 'NaN', 'NegativeInfinity', 'PositiveInfinity']) and MatchText(Trim(ATypeText), ['Integer', 'Cardinal', 'Int64', 'UInt64',
+             'Byte', 'Word', 'SmallInt', 'ShortInt', 'NativeInt', 'NativeUInt', 'Single', 'Double', 'Extended', 'Currency', 'Boolean']) then Exit(True);
+        if not IsRecordType(ATypeText, AStore, AFileId) then
+        begin
+          { 2.8 PREC28-B: Kind := Kind.FromInteger(N): the helper of an enumeration makes the value, it does not read Kind }
+          if TRegEx.IsMatch(AMemberName, '^(Try)?(From|Parse)', [roIgnoreCase]) and (AStore.ResolveTypeCategory(ATypeText, AFileId) = tcEnum) then
+            Exit(RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
+          if AStore.ResolveTypeCategory(ATypeText, AFileId) = tcUnknown then
+            Result := LibraryRecordMethod(ALibStore, AStore, AFileId, ATypeText, AMemberName) or ((AMemberName <> '')
+              and LibraryRecordMethod(ALibStore, AStore, AFileId, ATypeText, '') and RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
+          Exit;
+        end;
         { An EMPTY member name asks only "is this a record type" -- the `with Rec
           do` entity (ApplyWithRecordEntity, B-14) names no member. }
         if AMemberName = '' then Exit(True);
@@ -7795,7 +8727,7 @@ begin
           is the whole answer -- unlike ResolveMemberOnType's class ancestor
           climb, which does not apply here. }
         MemSym := AStore.FindChildSymbolByName(RecSym.Id, AMemberName);
-        if MemSym.Id <= 0 then Exit;
+        if MemSym.Id <= 0 then Exit(RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
         Result := CanBeCallTarget(MemSym.Kind);
         finally
           { Stored in the finally for the same reason as IsManagedType: this
@@ -7820,6 +8752,7 @@ begin
     function(const ATypeText, AMemberName: string): Boolean
     var MSet: string;
     begin
+      if AMemberName = RECORD_ELEMENT then Exit(HoldsRecords(ATypeText, AStore, AFileId, StoreRecDef));
       Result := Assigned(StoreRecDef) and StoreRecDef(ATypeText, AMemberName);
       if Result then Exit;
       if not Assigned(SameUnitRecMethods) then

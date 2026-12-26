@@ -1714,7 +1714,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..40] of string = (
+  KNOWN_PREDICATES: array[0..43] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1722,7 +1722,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
-    'not-dynamic-array?', 'not-harmless?');
+    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3239,7 +3239,48 @@ end;
   another unit, a with member) passes, so the rule keeps reporting what it reported before; the
   index oracle is not asked (it knows types, not whether a name is a constant). Malformed arguments
   pass, like every predicate here. }
-{ AInterface: a variable of the unit's own interface section counts as declared too. Only #declared-var? asks for it: the rules on
+{ 2.8 PREC28-B: True when AUse stands in a method of a class of this file that declares AName as a field. Below a with block
+  the name may be a member of the with object, so the answer is no. }
+function IsOwnField(const AUse: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+
+  function DeclaredIn(const ANode: TTSNode; const AClass: string): Boolean;
+  begin
+    Result:= False;
+    if ANode.NodeType = 'defProc' then Exit;
+    if ANode.NodeType = 'declField' then
+    begin
+      for var Part: TTSNode in NamedChildrenOf(ANode) do
+        if (Part.NodeType = 'identifier') and SameText(NodeText(Part, ASource), AName) then
+        begin
+          var Up: TTSNode:= ANode.Parent;
+          while not Up.IsNull and (Up.NodeType <> 'declType') do
+            Up:= Up.Parent;
+          Exit(not Up.IsNull and SameText(NodeText(Up.ChildByField('name'), ASource), AClass));
+        end;
+      Exit;
+    end;
+    for var Kid: TTSNode in NamedChildrenOf(ANode) do
+      if DeclaredIn(Kid, AClass) then Exit(True);
+  end;
+
+begin
+  Result:= False;
+  var Owner: string:= '';
+  var Cur: TTSNode:= AUse;
+  while not Cur.Parent.IsNull do
+  begin
+    Cur:= Cur.Parent;
+    if Cur.NodeType = 'with' then Exit;
+    if Cur.NodeType = 'defProc' then
+    begin
+      var Head: TArray<string>:= NodeText(Cur.ChildByField('header').ChildByField('name'), ASource).Split(['.']);
+      if Length(Head) > 1 then Owner:= Head[High(Head) - 1];
+    end;
+  end;
+  Result:= (Owner <> '') and DeclaredIn(Cur, Owner);
+end;
+
+{ AInterface: a variable of the unit's own interface section, or a field of the class, counts as declared too. Only #declared-var? asks for it: the rules on
   #not-declared-var? keep what they reported. }
 function EvalNotDeclaredVar(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
   ACache: TDeclScopeCache; AInterface: Boolean = False): Boolean;
@@ -3266,6 +3307,7 @@ begin
         if (Kid.NodeType = 'interface') and ACache.Find(Kid, ASource, Name, Node.StartByte, Ty) then Exit(False);
     Cur:= Cur.Parent;
   end;
+  if AInterface and IsOwnField(Node, ASource, Name) then Result:= False;
 end;
 
 { Appends to AValues the value text of every `declConst` named AName at or below ANode, '' for a const whose
@@ -3557,6 +3599,51 @@ begin
   Result:= Hit <> ANegate;
 end;
 
+{ (#not-own-field? @cap) -- 2.8 PREC28-B. Passes unless the identifier at @cap is a field of the class the routine belongs to
+  (a tab sheet, a button): no constant, so no case label. }
+function EvalNotOwnField(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
+begin
+  Result:= True;
+  if (Length(AArgs) < 2) or not AArgs[1].IsCapture then Exit;
+  var Name: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  if not Name.IsNull and (Name.NodeType = 'identifier') then Result:= not IsOwnField(Name, ASource, NodeText(Name, ASource));
+end;
+
+{ (#not-enclosing-text? @cap "loop" "regex") / (#not-enclosing-text? @cap "header" "regex") -- 2.8 PREC28-B. Passes unless
+  the text of a loop around @cap, or the header of a routine around it, matches the regex: a loop that repaints on purpose,
+  a routine that is handed a task. }
+function EvalNotEnclosingText(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
+const
+  ARGS_NEEDED = 4;  { op + @cap + kind + regex }
+begin
+  Result:= True;
+  if (Length(AArgs) < ARGS_NEEDED) or not AArgs[1].IsCapture then Exit;
+  var Up: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  var Loops: Boolean:= SameText(AArgs[2].StringValue, 'loop');
+  while not Up.IsNull do
+  begin
+    var Part: TTSNode:= Default(TTSNode);
+    if Loops and MatchStr(Up.NodeType, ['for', 'foreach', 'while', 'repeat']) then Part:= Up
+    else if not Loops and (Up.NodeType = 'defProc') then Part:= Up.ChildByField('header');
+    if not Part.IsNull and TRegEx.IsMatch(NodeText(Part, ASource), AArgs[High(AArgs)].StringValue) then Exit(False);
+    Up:= Up.Parent;
+  end;
+end;
+
+{ (#not-in-closure? @cap) -- 2.8 PREC28-B. Passes when @cap stands in no anonymous method: the caller that gets such a body
+  decides on which thread it runs (Parallel.Async, TTask.Run, CreateAnonymousThread). }
+function EvalNotInClosure(const AMatch: TTSQueryMatch; const AArgs: TArray<TPredicateArg>): Boolean;
+begin
+  Result:= True;
+  if (Length(AArgs) < 2) or not AArgs[1].IsCapture then Exit;
+  var Up: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  while not Up.IsNull do
+  begin
+    if Up.NodeType = 'lambda' then Exit(False);
+    Up:= Up.Parent;
+  end;
+end;
+
 { (#declared-class-descends? @cls "TForm" "TFrame") / (#not-declared-class-descends? @cls "TForm" "TFrame")
   -- DEBTAIL24. @cls is a declClass; its own name is the name of the declType that holds it. The positive
   form passes only when the oracle PROVES that class descends from at least one named ancestor, following
@@ -3801,6 +3888,9 @@ begin
   if Op = 'not-harmless?' then Exit(EvalHarmless(AMatch, ASource, AArgs, ACache));
   if MatchStr(Op, SHAPE_PREDICATES) then
     Exit(EvalShape(AMatch, ASource, AArgs, ACache, Op));
+  if Op = 'not-in-closure?' then Exit(EvalNotInClosure(AMatch, AArgs));
+  if Op = 'not-own-field?' then Exit(EvalNotOwnField(AMatch, ASource, AArgs));
+  if Op = 'not-enclosing-text?' then Exit(EvalNotEnclosingText(AMatch, ASource, AArgs));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
   if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then

@@ -1432,10 +1432,31 @@ const
   CIPHER_RE =
     '\b(?:TDCP_(?:des|3des|rc2|rc4|rc5)|cmECB|CALG_(?:DES|3DES|3DES_112|RC2|RC4)|BCRYPT_(?:DES|3DES|3DES_112|RC2|RC4)_ALGORITHM|' +
     'BCRYPT_CHAIN_MODE_ECB|EVP_(?:des|rc2|rc4)\w*|EVP_\w+_ecb|DES_ecb_encrypt|TIdBlockCipherIntercept)\b(?!\s*=\s*(?:class|\$|\d))';
+  { PREC28-B: the name stands in the value list of an enumeration being declared: 'TMode = (cmCBC, cmECB' uses nothing }
+  OWN_ENUM_RE = '(?:;|\btype)\s*\w+\s*=\s*\([^()]*$';
+  { PREC28-B: a translated C header declares every cipher of the library and loads it by name: no line of that uses one }
+  IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bLoad\w*\s*\([^;()]*|\bAssigned\s*\(\s*|\bRegister\w*\s*\([^;()]*)$';
+  IMPORT_AFTER_RE  = '^\s*(?:(?:,\s*\w+)*\s*:\s*(?:function|procedure|T\w+)\b|:=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+)';
 var
   M: TMatch;
+
+  function IsImport: Boolean;
+  begin
+    { the masked text is long: a window around the name is enough }
+    var From: Integer:= if M.Index > 200 then M.Index - 200 else 1;
+    Result:= TRegEx.IsMatch(Copy(ASrc.Masked, From, M.Index - From), IMPORT_BEFORE_RE, [roIgnoreCase])
+      or TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, 200), IMPORT_AFTER_RE, [roIgnoreCase]);
+  end;
+
+  { the unit that declares the class: its own methods use no cipher by naming it }
+  function DeclaredHere: Boolean;
+  begin
+    Result:= M.Value.StartsWith('T') and TRegEx.IsMatch(ASrc.Masked, '\b' + M.Value + '\s*=\s*class\b', [roIgnoreCase]);
+  end;
+
 begin
   for M in TRegEx.Matches(ASrc.Masked, CIPHER_RE, [roIgnoreCase]) do
+    if not IsImport and not DeclaredHere and not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then
     AOut.Add(MakeFinding(ASrc, APath, RULE_WEAK_CIPHER, 'warning',
       'The cipher or mode ' + M.Value + ' is broken or leaks plaintext structure (DES, 3DES, RC2, RC4, ECB) -- use AES in GCM or CBC mode with a random IV.',
       M.Index + 1, M.Index + 1 + M.Length));
@@ -1481,6 +1502,8 @@ end;
 
 class procedure TAppChecks.WritelnInGuiApp(const ASrc: TAppSrc; const APath: string; const AProgramHasConsole: TProgramConsoleProbe;
   AOut: TList<TLintFinding>);
+const
+  MAX_COUNT_ARG = 40; { characters looked at behind the first argument }
 var
   Uses_, FirstArg: string;
   UM, M: TMatch;
@@ -1497,6 +1520,8 @@ begin
   for UM in TRegEx.Matches(ASrc.Masked, '\buses\b([\s\S]*?);', [roIgnoreCase]) do Uses_:= Uses_ + ' ' + UM.Groups[1].Value;
   Gui:= TRegEx.IsMatch(Uses_, '\b(?:Vcl\.|FMX\.)?(?:Forms|Controls)\b', [roIgnoreCase]);
   if not Gui then Exit;
+  { 2.8 PREC28-B: a stream class of the unit has a method Write; neither its header nor a bare call is the console }
+  if TRegEx.IsMatch(ASrc.Masked, '\b(?:procedure|function)\s+(?:\w+\s*\.\s*)?Write(?:Ln)?\b', [roIgnoreCase]) then Exit;
   for M in TRegEx.Matches(ASrc.Masked, '(?<![\w\.])(?:System\.)?(Write|WriteLn)\s*\(\s*([^,\)]*)', [roIgnoreCase]) do
   begin
     FirstArg:= Trim(M.Groups[2].Value);
@@ -1504,7 +1529,8 @@ begin
     if (FirstArg <> '') and TRegEx.IsMatch(FirstArg, '^\w+$') and
        (TRegEx.IsMatch(FirstArg, '(?:File|Log|Txt|Writer|Stream)$', [roIgnoreCase]) or
         TRegEx.IsMatch(ASrc.Masked, '\b' + FirstArg + '\b\s*(?:,\s*\w+\s*)*:\s*(?:System\.)?(?:TextFile|Text|TStreamWriter|TTextWriter|TStringWriter)\b', [roIgnoreCase])) then Continue;
-    Skip:= False;
+    { 2.8 PREC28-B: Write(X, SizeOf(X)) hands a buffer and its length to a stream (a method, or with Stream do) }
+    Skip:= TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);
     Blocks:= ASrc.Enclosing(M.Index + 1);
     for B in Blocks do
       if TRegEx.IsMatch(B.Cond, 'CONSOLE|DEBUG|TESTINSIGHT') then Skip:= True;
