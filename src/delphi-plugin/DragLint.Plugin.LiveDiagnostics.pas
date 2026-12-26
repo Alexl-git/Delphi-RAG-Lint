@@ -1226,8 +1226,13 @@ end;
 procedure StartLiveDiagnostics;
 begin
   LiveLog('StartLiveDiagnostics: ENTER');
-  { ANY finished reindex re-lints the active buffer -- see GReindexDoneHook }
-  GReindexDoneHook:= procedure begin RequestRelint; end;
+  { ANY finished reindex re-lints the active buffer -- see GReindexDoneHook -- and makes the caller notes ask again }
+  GReindexDoneHook:=
+    procedure
+    begin
+      RequestRelint;
+      RefreshCallerNotes;
+    end;
   { Register lint provider (syntax/style rules) }
   if GLintProvider = nil then
   begin

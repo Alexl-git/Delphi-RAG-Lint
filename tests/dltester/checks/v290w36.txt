@@ -1,5 +1,24 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290w36OtherIndexesTest.V290w36OtherIndexesCheck
+	.C1 the workspace file declares AppB: it is asked
+	.C2 --config with a file that declares no project: the row and stderr name AppB as not asked
+	.J1 no other project: no row other-project-indexes
+	.J2 a group project that uses the symbol: the row names it, its file and one use
+	.J3 the row is a note: severity info, no file; the --notices-in-findings document does not have it
+	.J4 an index that cannot be opened: left out, not-opened
+	.J5 a stale index: left out, not-current, and named on stderr
+	.N1 --shared-db none: the findings are those without other projects
+	.N2 --shared-db none: the row and stderr say that none was asked
+	.N3 --shared-db none with another --shared-db: refused, exit 2
+	.O1 the group lists AppB, AppC or AppC, AppB: the same JSON
+	.O2 the group lists AppB, AppC or AppC, AppB: the same stderr
+TDLTV290w36StartAndQuotesTest.EndlessWaitIsNamedAndEnds
+TDLTV290w36StartAndQuotesTest.EscapedQuotesAreRead
+TDLTV290w36StartAndQuotesTest.NoteComesBeforeTheEnd
+TDLTV290w36StartAndQuotesTest.PathsBeforeAQuoteStayAsTheyWere
+TDLTV290w36StartAndQuotesTest.PlainStartSaysNothing
+TDLTV290w36StartAndQuotesTest.TheEngineReceivesAQuote
 TDLV290w36AnswersTest.AskIntoRelativeFolder
 TDLV290w36AnswersTest.DeadcodeTool
 TDLV290w36AnswersTest.MetricsToolIsCut
@@ -23,20 +42,3 @@ TDLV290w36FrameworkTest.FullNameWins
 TDLV290w36FrameworkTest.VclFormTakesTheVclClass
 TDLV290w36PrGateTest.NewCircleFailsTheGate
 TDLV290w36PrGateTest.WithoutBundleOnlyChangedLines
-TDLTV290w36StartAndQuotesTest.EndlessWaitIsNamedAndEnds
-TDLTV290w36StartAndQuotesTest.EscapedQuotesAreRead
-TDLTV290w36StartAndQuotesTest.NoteComesBeforeTheEnd
-TDLTV290w36StartAndQuotesTest.PathsBeforeAQuoteStayAsTheyWere
-TDLTV290w36StartAndQuotesTest.PlainStartSaysNothing
-TDLTV290w36StartAndQuotesTest.TheEngineReceivesAQuote
-@TDLTV290w36OtherIndexesTest.V290w36OtherIndexesCheck
-	.J1 no other project: no row other-project-indexes
-	.J2 a group project that uses the symbol: the row names it, its file and one use
-	.J3 the row is a note: severity info, no file; the --notices-in-findings document does not have it
-	.J4 an index that cannot be opened: left out, not-opened
-	.J5 a stale index: left out, not-current, and named on stderr
-	.N1 --shared-db none: the findings are those without other projects
-	.N2 --shared-db none: the row and stderr say that none was asked
-	.N3 --shared-db none with another --shared-db: refused, exit 2
-	.O1 the group lists AppB, AppC or AppC, AppB: the same JSON
-	.O2 the group lists AppB, AppC or AppC, AppB: the same stderr

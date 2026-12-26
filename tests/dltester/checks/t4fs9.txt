@@ -121,6 +121,8 @@
 	.A: CONTROL: old vs an identical copy passes (exit 0)
 	.A: an unexplained table delta fails (exit 1)
 	.B: CONTROL: an Explain row with the wrong direction does not explain (exit 1)
+	.B: CONTROL: down does not explain a new, empty table
+	.B: a new, empty table needs an explanation; up explains it, and the draft proposes up
 	.B: at least one table changed between the two DBs
 	.B: every changed table explained in the right direction -> exit 0
 	.C: OldDb == NewDb -> exit 2

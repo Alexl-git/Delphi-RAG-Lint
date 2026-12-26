@@ -340,6 +340,8 @@ TDLLintDefaults168Test.UnchangedControlsKeepTheirDefaults
 	.managed-type-raw-memory.pas
 	.manual-inrange.pas
 	.manual-rounding.pas
+	.maybe-object-leak.pas
+	.maybe-used-before-assignment.pas
 	.message-chain.pas
 	.method-could-be-static-attr.pas
 	.method-could-be-static.pas

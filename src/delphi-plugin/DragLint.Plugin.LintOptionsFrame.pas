@@ -61,6 +61,7 @@ interface
 
 uses
   System.Classes
+  , System.SysUtils { TProc }
   , System.Generics.Collections
   , Vcl.Controls
   , Vcl.Forms
@@ -100,6 +101,7 @@ type
   /// </remarks>
   TLintOptionsFrame = class(TForm)
   private
+    FOnSaved: TProc;
     { top bar }
     FPanelTop  : TPanel   ;
     FLblCounts : TLabel   ;
@@ -769,6 +771,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure DeleteNamingPreset(const AName: string);
+    /// <summary>Called on the UI thread after Save has written the rules; nil = nobody. Not called when the save was refused.</summary>
+    property OnSaved: TProc read FOnSaved write FOnSaved;
   end;
 
 /// <summary>Creates a TLintOptionsFrame owned by AOwner and parented into
@@ -776,6 +780,7 @@ type
 /// pattern used by other dock tabs.  Task 3 calls this from DockForm.</summary>
 /// <param name="AOwner"><!-- drag-lint:auto type -->TComponent</param>
 /// <param name="AParent"><!-- drag-lint:auto type -->TWinControl</param>
+/// <param name="AOnSaved">Called after each save of the rules; may be nil.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.HandleInitTimer (DragLint.Plugin.DockForm.pas)</para>
@@ -785,13 +790,12 @@ type
 /// <seealso cref="DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ReloadCatalogAndConfig"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure CreateEmbeddedLintOptions(AOwner: TComponent; AParent: TWinControl);
+procedure CreateEmbeddedLintOptions(AOwner: TComponent; AParent: TWinControl; const AOnSaved: TProc);
 
 implementation
 
 uses
-  DRagLint.Core.Encoding,
-  System.SysUtils
+  DRagLint.Core.Encoding
   , System.StrUtils
   , System.JSON
   , System.Math
@@ -2368,6 +2372,7 @@ begin
   if FUnread.Why <> '' then Exit;
   UpdateOverridesButton;
   if FProfile <> '' then ReloadProfileList; { include a newly-typed name }
+  if Assigned(FOnSaved) then FOnSaved();
 end;
 
 { ============================================================
@@ -3078,12 +3083,13 @@ end;
 
 /// <summary>Creates TLintOptionsFrame owned by AOwner and parented into
 /// AParent. Mirrors the CreateEmbeddedXxx pattern used by other dock tabs.</summary>
-procedure CreateEmbeddedLintOptions(AOwner: TComponent; AParent: TWinControl);
+procedure CreateEmbeddedLintOptions(AOwner: TComponent; AParent: TWinControl; const AOnSaved: TProc);
 var
   Frame: TLintOptionsFrame;
 begin
   Frame:= TLintOptionsFrame.CreatePage(AOwner, AParent, HostPPI(AParent));
   EmbedForm(Frame, AParent);
+  Frame.OnSaved:= AOnSaved;
   Frame.ReloadCatalogAndConfig;    { load the catalog on open (graceful on failure) }
 end;
 

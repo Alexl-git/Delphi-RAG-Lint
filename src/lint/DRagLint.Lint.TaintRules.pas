@@ -5039,12 +5039,14 @@ begin
   end;
 end;
 
-{ 2.9: the user types or picks the WHOLE statement (a memo, an edit, the command line, the console) and no line on the way
-  joins it with other text: a tool that runs SQL. Injection needs a statement the program writes and a value put into it. }
+{ 2.9: the user types the WHOLE statement into a memo or an edit box and no line on the way joins it with other text: a tool
+  that runs SQL. The command line and ReadLn are no such place: a script, a shortcut or a file can fill them, and a program
+  that runs such text as SQL is what the rule is for. }
 function TTaintWalker.UserWritesStatement(const AHit: THit; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
 const
   STATEMENT_LINES = 8;
-  JOINS = '\+|\bFormat(?:UTF8String)?\s*\(|\bStringReplace\s*\(|\.Replace\s*\(|\bConcat\s*\(';
+  JOINS = '\+|\b(?:Format(?:UTF8String)?|(?:Ansi)?(?:StringReplace|ReplaceStr|ReplaceText)|StuffString|Insert|Concat)\s*\(|' +
+    '\.\s*(?:Replace|Append\w*|Insert|Join|Format)\s*\(';
 
   function JoinsAt(const ALines: TArray<string>; ALine: Integer): Boolean;
   begin
@@ -5060,7 +5062,7 @@ const
   end;
 
 begin
-  if not (EndsText('.Lines', AHit.SrcName) or EndsText('.' + WEAK_TEXT_LEAF, AHit.SrcName) or MatchText(LastSeg(AHit.SrcName), ['ParamStr', 'ReadLn'])) then Exit(False);
+  if not (EndsText('.Lines', AHit.SrcName) or EndsText('.' + WEAK_TEXT_LEAF, AHit.SrcName)) then Exit(False);
   if JoinsAt(LinesOf(STORE_PROJECT, ARow.FileId), ARow.DstLine) then Exit(False);
   for var LStep: TLintLocation in AHit.Path do
     if TFile.Exists(LStep.FilePath) and JoinsAt(TSourceFile.ReadAllLines(LStep.FilePath, TEncoding.ANSI), LStep.Line) then Exit(False);

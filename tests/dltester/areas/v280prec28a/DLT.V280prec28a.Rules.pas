@@ -163,7 +163,7 @@ type
     [TestCase('handle: a library kept for its entry points', 'handle-leak,p29_more,uShapesB.pas,1')]
     [TestCase('money: a discount', 'money-as-float,p29_more,uShapesB.pas,1')]
     [TestCase('uses: a type inside the ancestor', 'unit-missing-from-uses,p29_more,uNames.pas,1')]
-    [TestCase('taint: the user writes the whole statement', 'taint-sql-injection,p29_more,uSqlTool.pas,2')]
+    [TestCase('taint: the user writes the whole statement', 'taint-sql-injection,p29_more,uSqlTool.pas,4')]
     [TestCase('sql: UPDATE OR INSERT names its row', 'sql-update-delete-without-where,p29_more,uSqlTool.pas,1')]
     [TestCase('inherited: the ancestor of another unit declares it', 'inherited-without-ancestor,p29_more,uFormChild.pas,1')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);

@@ -1010,14 +1010,14 @@ const
 begin
   Result:= nil;
   if not ContainsText(AMasked, 'HKEY_LOCAL_MACHINE') then Exit;
+  var ReadKey: TRegEx:= TRegEx.Create('\bKEY_(?:READ|QUERY_VALUE)\b');
+  var WriteKey: TRegEx:= TRegEx.Create('\bKEY_(?:WRITE|SET_VALUE|CREATE_SUB_KEY|ALL_ACCESS)\b');
   for var R: TRtlRange in SplitRoutines(AMasked) do
   begin
     var Body: string:= Slice(AMasked, R);
     if not ContainsText(Body, 'HKEY_LOCAL_MACHINE') then Continue;
     // TRegistry objects rooted at HKLM
     var ReRoot: TRegEx:= TRegEx.Create('(?<![\w.])((?:' + IDENT + '\s*\.\s*)?)RootKey\s*:=\s*(?:\w+\s*\.\s*)*HKEY_LOCAL_MACHINE\b', [roIgnoreCase]);
-    var ReadKey: TRegEx:= TRegEx.Create('\bKEY_(?:READ|QUERY_VALUE)\b');
-    var WriteKey: TRegEx:= TRegEx.Create('\bKEY_(?:WRITE|SET_VALUE|CREATE_SUB_KEY|ALL_ACCESS)\b');
     for var M: TMatch in ReRoot.Matches(Body) do
     begin
       var Obj: string:= TRegEx.Replace(M.Groups[1].Value, '\s*\.\s*$', '');

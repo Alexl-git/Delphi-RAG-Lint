@@ -216,6 +216,26 @@ begin
   end;
 end;
 
+{ W4-1 (2.9): the panel was not checked again after a rule was switched on }
+procedure ASaveIsTold;
+begin
+  ProjDir:= ExtractFileDir(NewProject('told', USER_RULES));
+  var Told: Integer:= 0;
+  var F: TLintOptionsFrame:= TQuietPage.Create(nil);
+  try
+    F.OnSaved:= procedure begin Inc(Told); end;
+    OpenPage(F);
+    Click(procedure begin F.Save; end);
+    Check('a_save_is_told_once', Told = 1, Told.ToString);
+    ProjDir:= '';
+    Click(procedure begin F.Save; end);
+    Check('a_refused_save_is_not_told', Told = 1, Told.ToString);
+  finally
+    F.FDirty:= False;
+    F.Free;
+  end;
+end;
+
 procedure AnotherProjectActivated;
 begin
   var First: string:= NewProject('first', USER_RULES);
@@ -729,6 +749,7 @@ begin
     HeldWhenTheCatalogArrives;
     HeldWhileAProfileIsPicked;
     ProjectOpenedAfterThePage;
+    ASaveIsTold;
     AnotherProjectActivated;
     ChangedOnDiskMeanwhile;
     DamagedText;
