@@ -4381,8 +4381,9 @@ type
   /// which means "today's logic": no store, no ref_types table, no row, a receiver inside a `with`, a
   /// type name with more than one declaration none of which the unit's scope picks (its own unit's
   /// declaration wins, else the last used unit that declares the name; 1.69), an ancestry that cannot be
-  /// followed to its end, a member that is not a method, a helper OF the type or of an ancestor with a
-  /// method of that name (a helper of an unrelated type hides nothing, 1.69), or overloads that do not all
+  /// followed to its end, a member that is not a method, a helper of an ancestor with a method of that name (a
+  /// visible helper of the type itself answers in place of the type, 2.8; one of an unrelated type hides
+  /// nothing, 1.69), or overloads that do not all
   /// say the same at this position. pmConst means "by value or const", and is withheld for an untyped or
   /// pointer-typed parameter; only the method by-value arm of used-before-assignment asks for it, as a post-pass, because
   /// the extractor fingerprint covers Flow.Lattices (spec 2026-11-06-liveness-out-args-by-value).
@@ -4406,6 +4407,9 @@ type
         AClosure), or names a target the index did not record; a helper of an unrelated type hides nothing. }
       function HelperHides(const AHelperLeaf, ATypeLeaf: string; AIsRecord, AScoped: Boolean;
         const AClosure: TArray<string>): Boolean;
+      { 2.8 PREC28-B: the mode by the helper of ATypeLeaf that hides the type's own AMethod. pmUnknown unless every
+        helper method of the name belongs to a helper of exactly this type that the file sees, and they all agree. }
+      function HelperMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;
       function TypeIsOneDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean): Boolean;
       { The place of a unit in this unit's scope: RANK_OWN_UNIT never (the caller decides that by file id),
         a used unit's place (a later one hides an earlier one), RANK_SYSTEM for System, RANK_NOT_VISIBLE else. }
@@ -4676,6 +4680,47 @@ begin
            and not SameText(T, 'pointer');
 end;
 
+{ True when a call with AArgCount arguments fits the signature: it passes every parameter with no default. AMode: the
+  mode at AIndex, pmConst for a by-value or const parameter that reads its argument, pmUnknown when nothing is proved. }
+function TakesArguments(const ASignature: string; AIndex, AArgCount: Integer; out AMode: TParamMode): Boolean;
+begin
+  AMode:= pmUnknown;
+  var PS: TArray<TParamPart>:= ParseSignatureParams(ASignature);
+  var Required: Integer:= 0;
+  for var P: TParamPart in PS do
+    if not P.TypeText.Contains('=') then Inc(Required);
+  Result:= InRange(AArgCount, Required, Length(PS)) and (AIndex <= High(PS));
+  if not Result then Exit;
+  if SameText(PS[AIndex].Modifier, 'var') then AMode:= pmVar
+  else if SameText(PS[AIndex].Modifier, 'out') then AMode:= pmOut
+  else if MatchText(PS[AIndex].Modifier, ['', 'const']) and ByValueParamReadsItsArgument(PS[AIndex].TypeText) then AMode:= pmConst;
+end;
+
+function TMethodArgModes.HelperMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;
+begin
+  Result:= pmUnknown;
+  var Seen: TParamMode:= pmUnknown;
+  for var S: TSymbol in SymbolsOf(AMethod) do
+  begin
+    var Parts: TArray<string>:= WithoutTypeArgs(S.QualifiedName).Split(['.']);
+    if (S.Kind <> skMethod) or (Length(Parts) < 3) then Continue; { unit, helper, method }
+    var Targets: TArray<string>:= HelperTargets(Parts[High(Parts) - 1]);
+    if Targets = nil then Continue; { a class, not a helper }
+    { an unrelated helper is let through by its target alone; one of an ancestor is not followed here }
+    if (Length(Targets) <> 1) or (Targets[0] = '') then Exit;
+    if not SameText(Targets[0], ATypeLeaf) then
+      if FReader.Descends(ATypeLeaf, Targets[0]) = tdNo then Continue else Exit;
+    var UnitName: string:= string.Join('.', Parts, 0, Length(Parts) - 2);
+    var M: TParamMode;
+    if (S.FileId <> FFileId) and (UnitRank(UnitName) = RANK_NOT_VISIBLE) then Exit;
+    { with overload the type's own method stays callable beside the helper's }
+    if ContainsText(S.Signature, 'overload') or not TakesArguments(S.Signature, AIndex, AArgCount, M) then Exit;
+    if (M = pmUnknown) or ((Seen <> pmUnknown) and (M <> Seen)) then Exit;
+    Seen:= M;
+  end;
+  Result:= Seen;
+end;
+
 function TMethodArgModes.MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;  // dl:ok too-many-exit-points@631f -- REVIEWED 2026-11-06: each exit declines one way the proof is not whole, and all answer pmUnknown
 var
   IsRecord, Any, Scoped: Boolean;
@@ -4718,22 +4763,13 @@ begin
     if not Mine then
     begin
       { A helper's method hides the type's own, and a helper is no ancestor. }
-      if (S.Kind = skMethod) and HelperHides(Owner, ATypeLeaf, IsRecord, Scoped, Closure) then Exit;
+      if (S.Kind = skMethod) and HelperHides(Owner, ATypeLeaf, IsRecord, Scoped, Closure) then
+        Exit(if Scoped then pmUnknown else HelperMode(ATypeLeaf, AMethod, AIndex, AArgCount));
       Continue;
     end;
     if S.Kind not in [skMethod, skConstructor] then Exit; { a field or a property of this name }
-    var PS: TArray<TParamPart>:= ParseSignatureParams(S.Signature);
-    { Applicable overloads only: a call passes every parameter with no default. }
-    var Required: Integer:= 0;
-    for var P: TParamPart in PS do
-      if not P.TypeText.Contains('=') then Inc(Required);
-    if (AArgCount < Required) or (AArgCount > Length(PS)) or (AIndex > High(PS)) then Continue;
-    if SameText(PS[AIndex].Modifier, 'var') then M:= pmVar
-    else if SameText(PS[AIndex].Modifier, 'out') then M:= pmOut
-    else if ((PS[AIndex].Modifier = '') or SameText(PS[AIndex].Modifier, 'const'))
-            and ByValueParamReadsItsArgument(PS[AIndex].TypeText) then M:= pmConst
-    else Exit;
-    if Any and (M <> Seen) then Exit;
+    if not TakesArguments(S.Signature, AIndex, AArgCount, M) then Continue;
+    if (M = pmUnknown) or (Any and (M <> Seen)) then Exit;
     Any := True;
     Seen:= M;
   end;

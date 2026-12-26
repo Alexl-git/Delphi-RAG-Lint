@@ -249,7 +249,7 @@ type
     Remote     : Boolean;
     /// <summary>2.4 FPFIX24-5B, JSON local: the invoking user chose the value with their own rights (command
     /// line, environment, own registry / INI, a dialog or dropped file name); TAINT_PROFILE_DESKTOP drops the
-    /// row. Never True together with Remote. Under the strict profile a command or path sink that only such rows
+    /// row. Never True together with Remote. Under the strict profile a path sink that only such rows
     /// reach is reported as a hint (2.8).</summary>
     Local      : Boolean;
     /// <summary>2.8 PREC28-B, JSON own_categories: the rules under which the value counts as Local (hint) although the
@@ -5062,7 +5062,8 @@ begin
     F.Severity:= RuleBaseSeverity(ARule);
     if Weak and FCfg.WeakSeverityDrop then F.Severity:= DropSeverity(F.Severity);
     Guarded:= SameText(ARule, TAINT_RULE_CMD) and ExistsGuarded(X, ARow);
-    var Own: Boolean:= OwnInput(Uniq[0], Cat); { sorted: then every hit is }
+    { sorted: when the first hit is, every hit is. A command keeps its error: the value may be handed on by another program }
+    var Own: Boolean:= not SameText(ARule, TAINT_RULE_CMD) and OwnInput(Uniq[0], Cat);
     if Guarded or Own then F.Severity:= SEV_HINT;
     Sink:= Loc(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, 'sink ' + SinkName(ARow));
     F.Path:= Copy(Uniq[0].Path) + [Sink];

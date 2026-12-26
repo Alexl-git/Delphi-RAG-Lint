@@ -54,14 +54,15 @@ local assigned from it after the check (`CmdLine := '"' + AExe + '" ' + AArgs`).
 dropped: an existence check proves the program is there, not that the command line is safe, so it is
 not a sanitizer. A check on another value (a config file) does not count.
 
-## A value the user chose is a hint (2.8)
+## A path the user chose is a hint (2.8)
 
-A `taint-command-injection` or `taint-path-traversal` finding is a **hint** when every value that reaches the call was chosen
+A `taint-path-traversal` finding is a **hint** when every value that reaches the call was chosen
 by the user who runs the program: the command line, an environment variable, the program's own registry keys and INI files,
-the file name of a dialog, and, for paths, the text of a control. That user has the rights of the program already. The
+the file name of a dialog, and the text of a control. That user has the rights of the program already. The
 message ends with `(hint: the value comes from the user who runs the program, with the same rights)`. As soon as one
-other source reaches the call (a network read, typed text in a command) the usual severity applies and that source names the
-message. SQL findings keep their severity: a quote character in the value breaks the statement whoever typed it.
+other source reaches the call (a network read) the usual severity applies and that source names the
+message. Command and SQL findings keep their severity: a quote character in the value changes the command or the statement
+whoever typed it.
 The [desktop profile](v240-taint-desktop-profile) still drops the `local` sources altogether.
 
 Since 2.8 two more things are no findings: `System.Move` and `System.Delete` (memory and text, not files), and the rows

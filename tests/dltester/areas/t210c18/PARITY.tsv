@@ -142,10 +142,10 @@ autotest__run_v152_PTW	A2 lint-project silent: implements-interface twin PtwUse.
 autotest__run_v152_PTW	A2 lint-project silent: routine-as-value twin PtwUse.pas:47	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
 autotest__run_v152_PTW	A2 lint-project silent: outside-roots twin PtwLib.pas:12	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
 autotest__run_v152_PTW	A3 control: an ad-hoc (unanchored) index reports PtwLib	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
-autotest__run_v152_PTW	A4 plain lint-all: ON by default	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
-autotest__run_v152_PTW	A5 plain lint-project: ON by default	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A4 plain lint-all: OFF by default, --enable finds all	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A5 plain lint-project: OFF by default, --enable finds all	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
 autotest__run_v152_PTW	A6 rules --json has the row	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
-autotest__run_v152_PTW	A6 default ON	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
+autotest__run_v152_PTW	A6 default OFF	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
 autotest__run_v152_PTW	A6 severity warning	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
 autotest__run_v152_PTW	A6 fixable	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check
 autotest__run_v152_PTW	A7 findings are warnings	TDLT210c18V152PtwTest.T1V152PtwCheck	exe	check-for-check

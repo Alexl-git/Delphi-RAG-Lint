@@ -32,9 +32,9 @@
 	.A2 lint-project silent: virtual-routine twin PtwUse.pas:33
 	.A2 lint-project silent: virtual-routine twin PtwUse.pas:38
 	.A3 control: an ad-hoc (unanchored) index reports PtwLib
-	.A4 plain lint-all: ON by default
-	.A5 plain lint-project: ON by default
-	.A6 default ON
+	.A4 plain lint-all: OFF by default, --enable finds all
+	.A5 plain lint-project: OFF by default, --enable finds all
+	.A6 default OFF
 	.A6 fixable
 	.A6 rules --json has the row
 	.A6 severity warning
