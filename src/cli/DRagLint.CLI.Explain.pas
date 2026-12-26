@@ -56,6 +56,7 @@ uses
 , System.Generics.Defaults
 , DRagLint.Lint.RuleCatalog
 , DRagLint.Lint.Autofix
+, DRagLint.Core.Notices { IsNoticeRule }
   ;
 
 const
@@ -289,6 +290,8 @@ begin
     Row.Free;
   end;
   if Result.Why = '' then Result.Why:= WikiText;
+  if (Result.Why = '') and IsNoticeRule(pInfo.Id) then
+    Result.Why:= 'It says what this run left out, so an empty result is not read as "nothing found".';
   if Result.Why = '' then Result.Why:= CategoryWhy(pInfo.Category);
   Result.Fixable    := IsFixableRule(pInfo.Id);
   Result.ManualOnly := IsFixManualOnly(pInfo.Id);
@@ -310,6 +313,7 @@ end;
 procedure PrintText(const pFacts: TExplainFacts);
 const
   NO_EXAMPLE = '(no example recorded for this rule; run: drag-lint lint <unit.pas> --rule %s)';
+  NO_CODE    = '(none: this is a notice of the lint run, not a finding about the code)';
 var
   P: TRuleParam;
   Sev: string;
@@ -317,8 +321,13 @@ begin
   Writeln('Rule:           ', pFacts.Info.Id, '  [', pFacts.Info.Category, ', ', pFacts.Info.Source, ']');
   Writeln('Meaning:        ', pFacts.Message);
   Writeln('Why it matters: ', pFacts.Why);
-  Writeln('Bad:            ', ExampleText(pFacts.ExampleBad, Format(NO_EXAMPLE, [pFacts.Info.Id])));
-  Writeln('Good:           ', ExampleText(pFacts.ExampleGood, '(see Bad)'));
+  if IsNoticeRule(pFacts.Info.Id) then
+    Writeln('Example:        ', NO_CODE)
+  else
+  begin
+    Writeln('Bad:            ', ExampleText(pFacts.ExampleBad, Format(NO_EXAMPLE, [pFacts.Info.Id])));
+    Writeln('Good:           ', ExampleText(pFacts.ExampleGood, '(see Bad)'));
+  end;
   if pFacts.OldDelphi <> '' then Writeln('Delphi 5:       ', ExampleText(pFacts.OldDelphi, ''));
   Sev:= pFacts.Info.DefaultSeverity;
   Writeln('Default:        ', if pFacts.Info.DefaultEnabled then 'ON' else 'OFF', ', severity ', Sev);
@@ -345,6 +354,7 @@ begin
     O.AddPair('id', pFacts.Info.Id);
     O.AddPair('category', pFacts.Info.Category);
     O.AddPair('source', pFacts.Info.Source);
+    if IsNoticeRule(pFacts.Info.Id) then O.AddPair('kind', 'notice');
     O.AddPair('meaning', pFacts.Message);
     O.AddPair('why', pFacts.Why);
     O.AddPair('example_bad', pFacts.ExampleBad);
@@ -406,6 +416,31 @@ begin
   Result:= EXIT_UNKNOWN;
 end; // function
 
+{ An id of the run notices that is no rule of the catalogue: it cannot be switched, marked or repaired. }
+procedure ReportNotice(const pId: string; pJson: Boolean);
+const
+  MEANING = 'A notice of the lint run, not a rule: it says what the run left out or could not do. It has no code example and no fix.';
+  PAGE    = 'run-notices';
+begin
+  if pJson then
+  begin
+    var O:= TJSONObject.Create;
+    try
+      O.AddPair('id', pId);
+      O.AddPair('kind', 'notice');
+      O.AddPair('meaning', MEANING);
+      O.AddPair('wiki_page', PAGE);
+      Writeln(O.ToJSON);
+    finally
+      O.Free;
+    end;
+    Exit;
+  end;
+  Writeln('Notice:         ', pId);
+  Writeln('Meaning:        ', MEANING);
+  Writeln('Wiki page:      ', PAGE, ' (what each notice means and what to do)');
+end;
+
 function RunExplain(const pRuleId, pRulesDir: string; pJson: Boolean): Integer;
 var
   Catalog: TArray<TRuleInfo>;
@@ -425,6 +460,11 @@ begin
       if pJson then PrintJson(Facts) else PrintText(Facts);
       Exit(0);
     end;
+  if IsNoticeRule(Trim(pRuleId)) then
+  begin
+    ReportNotice(LowerCase(Trim(pRuleId)), pJson);
+    Exit(0);
+  end;
   Result:= ReportUnknown(Catalog, Trim(pRuleId), pJson);
 end; // function
 

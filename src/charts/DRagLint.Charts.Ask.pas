@@ -212,7 +212,7 @@ uses
   DRagLint.Core.FileTime,
   Winapi.Windows, System.Classes, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
-  , DRagLint.Charts.Index // dl:unit DRagLint.Charts.Index accepted -- QualifiedTarget turns a typed name into the qualified one before any question reads it
+  , DRagLint.Charts.Index // QualifiedTarget turns a typed name into the qualified one before any question reads it
   , DRagLint.Charts.Viewer // dl:unit DRagLint.Charts.Viewer accepted -- the viewer css/js/version consts are one versioned source that HTML_TEMPLATE inlines; Ask reads all three
   , DRagLint.Charts.Facts // dl:unit DRagLint.Charts.Facts accepted -- the facts.json packet of the chart this bundle holds is built from the same graph.dot and viewer nodes written here
   , DRagLint.Charts.Tools // dl:unit DRagLint.Charts.Tools accepted -- the clone-guard override's variable name travels with the guard (CloneDb) that reads it

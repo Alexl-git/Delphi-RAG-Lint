@@ -110,7 +110,7 @@ end;
 { the work folders of a check that this machine still holds }
 function TDLDocExamplesTest.OldTempFolders: Integer;
 begin
-  Result:= Length(TDirectory.GetDirectories(TPath.GetTempPath, 'draglint_example_*'));
+  Result:= Length(TDirectory.GetDirectories(TPath.GetTempPath, 'draglint_example_*'));  // dl-hyg:ok reads the folder names only; the engine makes and deletes them there
 end;
 
 procedure TDLDocExamplesTest.StaleExamplesOnly;

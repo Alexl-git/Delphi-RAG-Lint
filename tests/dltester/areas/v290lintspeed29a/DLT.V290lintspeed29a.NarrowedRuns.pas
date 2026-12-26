@@ -51,11 +51,12 @@ const
   ENV_PROFILE = 'DRAGLINT_PROFILE';
   SKIPPED     = 'skipped';
   { one rule for each part of the run that can be left out }
-  RULES: array[0..19] of string = (
+  RULES: array[0..21] of string = (
     'used-before-assignment', 'not-assigned-interface', 'function-result-not-set', 'out-param-not-set', 'double-free',
     'overwrite-before-read', 'write-only-local', 'split-variable', 'local-only-out-arg', 'dead-store-before-out-arg',
     'loop-var-after-loop', 'object-leak', 'string-equality-comparison', 'empty-except', 'unused-parameter',
-    'random-without-randomize', 'member-could-be-private', 'unused-public-symbol', 'missing-doc', 'length-zero-compare');
+    'random-without-randomize', 'member-could-be-private', 'unused-public-symbol', 'missing-doc', 'length-zero-compare',
+    'maybe-used-before-assignment', 'maybe-object-leak');
   { more rules of the rule groups than the ten that had a pass each before 2.9; of four groups }
   GROUP_RULES = 'except-handler-order,exception-freed,inherited-order,inherited-wrong-method,' +
     'message-handler-without-inherited,inherited-without-ancestor,override-only-inherited,destroy-called-directly,' +
@@ -103,6 +104,7 @@ const
     procedure OnlyWritten;
     procedure WrittenOver;
     procedure Leaks;
+    procedure MayLeak(AFlag: Boolean);
     procedure SplitUse(AValue: Integer);
     procedure AfterLoop;
     function NoResult(AFlag: Boolean): Integer;
@@ -171,6 +173,20 @@ const
     begin
       List := TStringList.Create;
       List.Add('x');
+    end;
+
+    procedure MayLeak(AFlag: Boolean);
+    var
+      List : TStringList;
+      Total: Integer;
+    begin
+      List := TStringList.Create;
+      if AFlag then
+      begin
+        Total := 1;
+        List.Free;
+      end;
+      Writeln(Total);
     end;
 
     procedure SplitUse(AValue: Integer);
@@ -329,6 +345,7 @@ procedure TDLTV290lintspeed29aNarrowedRunsTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v290lintspeed29a');
+  TDLProcess.PlainDefaults:= True; { maybe- ids must arrive as they are written, and nothing is switched on but the list }
   try
     Fx.Put('src\uMany.pas', CT_UNIT);
     var All: string:= string.Join(',', RULES) + ',' + GROUP_RULES;
@@ -406,6 +423,7 @@ begin
       and (RowsOf(Enabled.StdOut, OFF_QUERY) = RowsOf(Ruled.StdOut, '')), Enabled.StdErr);
     FRec.Add(IDS[12], QueryRan(Marked.StdErr), Marked.StdErr);
   finally
+    TDLProcess.PlainDefaults:= False;
     Fx.Free;
   end;
 end;

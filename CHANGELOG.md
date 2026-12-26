@@ -38,6 +38,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo event-side --list --dfm <form>` also warns about controls of the form used by name and about your own routines that open a dialog; with `--project` also in other units.
 - The field repository keeps the events of a dataset itself (BeforePost, AfterPost, BeforeDelete, OnNewRecord, OnFilterRecord, ...) for its table, with the handler, its side and the fields it touches (new table DL_DATASET_EVENTS, repository schema 14: `repo migrate --apply`). `repo event-side` and `repo describe` show them, `repo sync-events` offers them to the datasets of the same table, never checked, and `--field-events on` writes them into the generated server units. A dataset without a table keeps its events with the reason.
 - An OnCalcFields handler that cannot be split into its fields is kept and written whole.
+- `explain` with the id of a run notice (`rule-skipped-budget`, `stale-index`, `lint-timings` ...) says that it is a notice of the lint run and has no code example; before, it named a lint command that makes no sense or refused the id.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -154,6 +155,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `uses Thing` in a project with unit scope names (DCC_Namespace) finds `MyCo.Thing.pas` on the search path, so the unit is part of the index; ancestors, types and calls bind to the unit the compiler takes, in the compiler's order of the names. A unit of Vcl or FMX is taken when the list of every indexed project reaches it.
 - A unit whose own name begins with FMX or Vcl gets that framework in `files.framework`, also in a project of the other one.
 - Type names in messages of the type rules are spelled as declared, not as the first place that asked wrote them.
+- `lint-all --rule maybe-object-leak` and `--rule maybe-used-before-assignment` alone find what the full run finds; before, such a run was empty.
 
 ### Repository
 - A test run that selects no test fails and says why.
