@@ -276,7 +276,7 @@ begin
       TFile.WriteAllText(Ufx, TRegEx.Replace(TFile.ReadAllText(Ufx), GEN_MARKER_RX, ''), TEncoding.ASCII);
     end;
     var Dpr: string:= TPath.Combine(Lb, 'OrmGenAssignRun.dpr');
-    TFile.WriteAllText(Dpr, TFile.ReadAllText(Dpr).Replace('  uFixtureRegistry;', '  uFixtureRegistry,'#13#10'  LintBad;'), TEncoding.ASCII);
+    TFile.WriteAllText(Dpr, TFile.ReadAllText(Dpr).Replace('  uFixtureRegistry,', '  uFixtureRegistry,'#13#10'  LintBad,'), TEncoding.ASCII);
     FBad:= LintFolder(Lb, Lib);
     FDi:= LintDiFolder(TPath.Combine(FWork, 'di'), Stubs, TPath.Combine(Fx, 'new'), Lib, True);
     FDiNoCall:= LintDiFolder(TPath.Combine(FWork, 'dinocall'), Stubs, TPath.Combine(Fx, 'new'), Lib, False);

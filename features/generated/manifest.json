@@ -1,7 +1,7 @@
 {
   "product": "2.7.0",
-  "extractor": "2.7.0",
-  "resolver": "2.7.0",
+  "extractor": "2.8.0",
+  "resolver": "2.8.0",
   "schema": 30,
   "groups": [
     {
@@ -1403,6 +1403,10 @@
           "usage": "drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]] (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project's active build)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the define profile as JSON (schema drag-lint/pp-profile/1) instead of one symbol per line."
+            },
+            {
               "name": "--dproj",
               "arg": "PATH",
               "summary": "the .dproj file of the project."
@@ -1602,6 +1606,36 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "f671fd77268009eb61fe3e4d3f9d5234d19f266fcec79e8e06fe07b6d4d963da"
+      }
+    },
+    {
+      "id": "rebuild-library-index",
+      "title": "Rebuild Library Index",
+      "group": "indexing",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Reads the library index (RTL, VCL, third-party sources) of the active platform again, after a question that names the time",
+      "intro": "Read this when Diagnose says that a library index owes a re-parse, for example after an update of drag-lint.",
+      "help": {
+        "what": "The IDE command drag-lint > Index & Maintenance > Rebuild Library Index runs `drag-lint index --all --only Library --platform <win32|win64>` for the platform of the active project.",
+        "when": "Use it when Diagnose (drag-lint > About) says that the library index owes a re-parse or is incomplete. It can take up to an hour; Cancel in the status strip stops it, and the command then goes on.",
+        "example": "In RAD Studio choose drag-lint > Index & Maintenance > Rebuild Library Index and answer Yes. From a shell: `drag-lint index --all --only Library --platform win64`.",
+        "flags": "The menu item has no options. The platform is the one of the active project, Win64 when no project is open."
+      },
+      "wikiPage": "Rebuild-Library-Index",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Index & Maintenance > Rebuild Library Index"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.7.0",
+        "surfaceHash": "e172b02c29a61860c103dcf00b05297d0fec183e07d540c482eae0bb8dd43b52"
       }
     },
     {
@@ -4403,7 +4437,7 @@
         "what": "`drag-lint query border-links --group <name>` looks at a set of constants in every project of a group. A client that sends `cmdLoad` and a server with `case Command of cmdLoad:` have no call between them; the constant is the link. For each constant it lists the places that send it (passed to a routine, stored in a field) and the places that act on it (case label, range, comparison, set, dictionary or table with a handler, attribute), each with program, file and line. A constant has one of these states: linked; sent, no handler in the group; handled, nobody in the group sends it; sent and handled by the same programs; used by nobody. The MCP tool is `border_links`.",
         "when": "Use it before you change or remove a command, and to find commands that are dead on one side. The engine cannot see that two programs are connected: you name the constants with `--qname`, or declare them once in the manifest under `indexes.protocols`. When you do not know the constants, `--candidates` lists likely ones. A declared protocol also gives the callers view of RAD Studio and DL Console the branches Sent by and Handled by. A link does not prove that a message arrives.",
         "example": "```text\ndrag-lint query border-links --group app --qname commands\n```\n\nprints:\n\n```text\ncommands = uProto.TCommand, over named pipe\n  1 linked:\n    cmdLoad  over named pipe\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 10)  [passed to uProto.TChannel.Send]  in Client\n      handled by  uServer.TServer.Handle  (...\\server\\uServer.pas, line 51)  [case]  in Server\n  1 sent, no handler in the group:\n    cmdLost\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 11)  [passed to uProto.TChannel.Send]  in Client\n```\n\n(paths shortened)",
-        "flags": "`--group <name|x.groupproj|all>` is required. `--qname` is a protocol of the manifest, an enum (`Unit.TEnum`) or the constants of a unit whose names begin alike (`Unit.PREFIX*`); without it all declared protocols are answered. `--name <constant>` keeps one constant. `--only <states>` keeps constants with these states: `linked`, `no-handler`, `no-sender`, `same-side`, `unused` (comma list). `--platform`, `--config` and `--json` as for `query find-callers --group`. `--candidates` lists constants that one program passes to a call and another one tests, each with an example and the line for the manifest; it writes nothing. Exit code 1 means that no constant has such a state, or that there is no candidate."
+        "flags": "`--group <name|x.groupproj|all>` is required. `--qname` is a protocol of the manifest, an enum (`Unit.TEnum`), one constant (`Unit.CONSTANT` or `Unit.TEnum.Value`) or the constants of a unit whose names begin alike (`Unit.PREFIX*`); without it all declared protocols are answered. `--name <constant>` keeps one constant. `--only <states>` keeps constants with these states: `linked`, `no-handler`, `no-sender`, `same-side`, `unused` (comma list). `--platform`, `--config` and `--json` as for `query find-callers --group`. `--candidates` lists constants that one program passes to a call and another one tests, each with an example and the line for the manifest; it writes nothing. Exit code 1 means that no constant has such a state, or that there is no candidate."
       },
       "wikiPage": "query-border-links",
       "surfaces": [
@@ -4411,7 +4445,7 @@
           "type": "cli",
           "verb": "query",
           "sub": "border-links",
-          "usage": "drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
+          "usage": "drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
           "flags": [
             {
               "name": "--group",
@@ -4420,8 +4454,8 @@
             },
             {
               "name": "--qname",
-              "arg": "<protocol|Unit.TEnum|Unit.PREFIX*>",
-              "summary": "a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols."
+              "arg": "<protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>",
+              "summary": "a protocol of the manifest, an enum, one constant, or the constants of a unit whose names begin alike; without it all declared protocols."
             },
             {
               "name": "--name",
@@ -4453,7 +4487,7 @@
             }
           ],
           "helpOrder": 4,
-          "help": ["  drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]", "                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname", "                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)", "                               --candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none"]
+          "help": ["  drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]", "                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname", "                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)", "                               --candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none"]
         },
         {
           "type": "mcp",
@@ -4482,9 +4516,9 @@
       ],
       "verified": {
         "date": "2026-12-25",
-        "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "63068a28c1608d4c126a4a7563cfbb502776843eb42331b37e5c13dafe94756b"
+        "by": "CTORCALL28",
+        "build": "2.7.0",
+        "surfaceHash": "cbeb9850a82111210522573d62892e669515018290b1fc90c6e139b0bf5c18fe"
       }
     },
     {
@@ -8670,7 +8704,7 @@
       "help": {
         "what": "The compat family of lint rules, run with `drag-lint lint <file> --target-compiler <ver>`, reports modern syntax the target compiler cannot take (for example a Delphi 13 inline variable or ternary) and offers `--fix` to rewrite each construct to its classic form: the reverse of the modernize fixes. `drag-lint rules --target-compiler <ver> --json` shows which rules are active for that compiler. This entry is still planned: check `drag-lint rules` on your build for the compat rule ids it carries.",
         "when": "Use it when code written for Delphi 13 has to build with an older compiler, for example a library you must keep compatible with Delphi 11. Run it before the older compiler does, so you get a list instead of one error at a time.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Coverage.pas --target-compiler 12 --json\n```\n\nbegins with `target-compiler: 36 (Delphi 12) -- 2 modernize rule(s) gated, 0 compat rule(s) on` and then a JSON array of findings; a unit with no construct the target compiler cannot take gives `[]`. With `--fix` the classic rewrite is printed as a dry run; add `--apply` to write it.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Coverage.pas --target-compiler 12 --json\n```\n\nbegins with `target-compiler: 36 (Delphi 12) -- 4 modernize rule(s) gated, 0 compat rule(s) on` and then a JSON array of findings; a unit with no construct the target compiler cannot take gives `[]`. With `--fix` the classic rewrite is printed as a dry run; add `--apply` to write it.",
         "flags": "`--target-compiler <ver|auto>` is the compiler to downgrade for (`auto` reads the project). `--rule <id>` runs one rule and `--rule help` lists them; `--disable id1,id2` leaves some out. `--profile <name>` selects a profile, `--json` prints findings for scripts, and `--build-config <name>` selects the project configuration whose defines apply."
       },
       "wikiPage": "compat-downgrade-fixes",
@@ -10323,6 +10357,52 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+      }
+    },
+    {
+      "id": "v280-font-rules",
+      "title": "Fonts of Windows 11 and Office, and font files in the setup (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "Reports fonts a PC may not have (Windows 11, Office, optional, in no Microsoft list) and font files that go out with the program; five OFF rules",
+      "intro": "Read this when your program runs on PCs other than your own: which fonts Windows 10 does not have, how to tell the rules what your PCs have, and what Microsoft says about shipping font files.",
+      "help": {
+        "what": "Five lint rules, all OFF by default, no automatic fix. font-needs-windows-11, font-needs-office, font-is-optional-in-windows and font-not-from-windows report the name of a font that a PC may not have: Windows then shows another font and the layout changes. font-file-shipped reports a font file in a resource, in an AddFontResource call or in an Inno Setup, NSIS or WiX script. Fonts the program looks for first are silent. This is not legal advice.",
+        "when": "Use them before you give a program to PCs you do not know, or when a form looks different at a customer.",
+        "example": "```text\ndrag-lint lint-all --project App.dproj --db App.sqlite --enable font-needs-windows-11,font-needs-office\n```\n\nTo replace a font in all forms and code: `drag-lint font-replace`.",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. Settings in drag-lint-lint.json: \"lowest_windows\" (10 or 11), \"office_installed\" (true or false), \"allowed_fonts\" (names, a * at the end is any rest)."
+      },
+      "wikiPage": "font-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --project <App.dproj> --db <db> --enable font-needs-windows-11,font-needs-office"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MainForm.pas --rule font-not-from-windows"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Does my program use fonts that Windows 10 does not have?",
+          "command": "drag-lint lint-all --project <App.dproj> --db <db> --rule font-needs-windows-11"
+        },
+        {
+          "ask": "Do we ship font files we may not ship?",
+          "command": "drag-lint lint-all --project <App.dproj> --db <db> --rule font-file-shipped"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.7.0",
+        "surfaceHash": "782f4a6961e94e93553af9f1d4db327f4fcc65fe1a4a61c2793eaa47988009a5"
       }
     },
     {
@@ -12248,7 +12328,7 @@
       "summary": "Project-wide lint rule: a form of the program that no menu / click path from the main form reaches (forms-csv walker, registries and by-name lookups excluded)",
       "intro": "Read this to see when form-no-ui-path reports a form, which possible callers (popupForms, class registries, FindClass by name, the .dpr) keep it quiet, and how to accept a finding.",
       "help": {
-        "what": "`drag-lint lint-all` reports form-no-ui-path for a form of the program that no menu or click path from the main form reaches. Possible callers keep it quiet: popup forms, class registries, FindClass by name and the .dpr itself.",
+        "what": "`drag-lint lint-all` reports form-no-ui-path for a form of the program that no menu or click path from the main form reaches. Possible callers keep it quiet: popup forms, class registries, FindClass by name and the .dpr itself. A call in another letter case and a bare ShowModal inside `with frmX do` count as opening the form (2.8).",
         "when": "Use it when you look for forms that are shipped but unreachable by a user, before you delete them or as a check on a restructured menu. A finding on a form reached only by a name string is accepted with a dl:ok review.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule form-no-ui-path\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0) it reports 0 findings, so no hit is shown here. The rule is on by default (warning); `drag-lint explain form-no-ui-path` says it flags a form that no menu or click path from the main form reaches. Accept a form created by name with a `dl:ok` marker that says why.",
         "flags": "--rule `<id>` limits the run to this rule and --disable `<id>` turns it off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
@@ -12283,10 +12363,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "657a4489a89c4abc0c20f72334f5638410b077ddd850d9613f1ed41f9a5cdd6a"
+        "build": "2.7.0",
+        "surfaceHash": "e30e4478176a46acd8ac6faa261ef48c0342cef968b062ca7755660bf86f2487"
       }
     },
     {
@@ -16923,7 +17003,7 @@
       "intro": "Read this when you want the complete lint of a project: `lint <file>` is a strict subset, because project-wide rules such as unused-public-symbol, unused-unit-in-uses and the uses-edge rules fire only here. It reads the project's index, so reindex first.",
       "help": {
         "what": "`drag-lint lint-all` lints every unit of a project index with the full rule set, including the project-wide rules (unused public symbols, unused units in uses, uses edges, duplicate globals, taint) that `drag-lint lint <file>` cannot run. A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`), the other files are linted, and such a run exits 2 instead of 0. The `--json` array holds a row for that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2. A rule that raises an exception costs only its own findings for that unit: it is named on stderr and in a `rule-skipped-error` row, and a run that would exit 0 exits 2.",
-        "when": "Use it before you call a change lint-clean, in a CI gate, and for the first look at a project. Reindex first: it lints what the index holds.",
+        "when": "Use it before you call a change lint-clean, in a CI gate, and for the first look at a project. Reindex first: it lints what the index holds. A unit that other projects compile too is judged with their indexes (manifest, same .groupproj, dl:shared header, --shared-db); stderr names them (2.8).",
         "example": "```text\ndrag-lint lint-all --db <db> --rule god-class,unused-public-symbol --json\ndrag-lint lint-all --db <db> --changed-since <rev>\ndrag-lint lint-all --db <db> --fix\n```\n\nThe first runs two rules and prints JSON, the second keeps only findings on lines changed since a revision, the third previews every automatic fix (add `--apply` to write).",
         "flags": "--rule runs only the named rules (an off-by-default rule is opted in); --disable switches rules off; --profile picks a rule profile; --project reports only the units that project compiles; --changed-since keeps findings on changed lines; --json, --output, --labels and --quiet shape the report; --fix previews the fixes and --apply writes them."
       },
@@ -16940,7 +17020,7 @@
             }
           ],
           "helpOrder": 22,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]", "                               call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.", "                               --taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every", "                               catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted", "                               (a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+          "help": ["  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]", "                               call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1). No other database of that folder is read (2.8): a unit is judged with the projects of the manifest, of the same .groupproj, of its dl:shared header and of --shared-db; stderr and the report name each index asked and each one that could not be opened.", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.", "                               --taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every", "                               catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted", "                               (a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         },
         {
           "type": "cli",
@@ -17043,8 +17123,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "74940ef8990c10c3f45f2dc98d24ce7b35fefb3cf8516ff13ce20930c467b30e"
+        "build": "2.7.0",
+        "surfaceHash": "e30e4478176a46acd8ac6faa261ef48c0342cef968b062ca7755660bf86f2487"
       }
     },
     {
@@ -18313,10 +18393,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.46.0-alpha",
-      "summary": "Project lint rule, ON since 1.52 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
+      "summary": "Project lint rule, OFF by default since 2.8 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
       "intro": "Read this to see what parameter-type-too-wide reports and how it relates to narrow-param. It runs in lint-all and lint-project over a project index.",
       "help": {
-        "what": "`parameter-type-too-wide` is a project lint rule (warning, on since 1.52, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
+        "what": "`parameter-type-too-wide` is a project lint rule (warning, OFF by default since 2.8, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
         "when": "Use it to find where a routine asks for more than it uses, before a refactoring or a test that wants to pass a lighter object.",
         "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule parameter-type-too-wide\n...\\src\\storage\\DRagLint.Storage.SQLite.pas line 14122  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQ...\nlint-all: 1 finding(s) -- 0 error(s), 1 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nlists each parameter with its current type and the proposed ancestor. Apply one with `drag-lint narrow-param --routine <QName> --param <name> --apply --project App.dproj`.",
         "flags": "`--rule parameter-type-too-wide` runs only this rule, `--disable` switches it off; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; `--changed-since <rev>` checks only units changed since a revision."
@@ -18346,23 +18426,23 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.7.0",
+        "surfaceHash": "3455516d935d4db2476e69d80258adc936e2a0429a888e0805baf41953256709"
       }
     },
     {
       "id": "v152-ptw",
-      "title": "parameter-type-too-wide ON by default, with an autofix",
+      "title": "parameter-type-too-wide: the autofix",
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "parameter-type-too-wide ships ON as a warning in lint-all / lint-project with an autofix that retypes the parameter through the compile gate",
+      "summary": "parameter-type-too-wide (OFF by default since 2.8) has an autofix that retypes the parameter through the compile gate",
       "intro": "Read this when lint-all reports parameter-type-too-wide and you want to fix it, or want to know why a similar routine is not reported. The rule reports a class-typed parameter whose routine uses only members an ancestor declares; it skips library code, overrides and virtual methods, interface methods, published and form-bound event handlers and routines taken as a method pointer. The fix re-proves the finding, retypes both routine headers, adds the ancestor's unit to uses when needed, and with --compile-gate keeps the edit only when the project still builds.",
       "help": {
-        "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` is on by default as a warning: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
+        "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` (a warning, OFF by default since 2.8) says: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
         "when": "Use it when you want routines to ask for the narrowest type they need, so more callers can use them, and you want the change proven by a build instead of trusted.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\nsrc\\storage\\DRagLint.Storage.SQLite.pas:<line>:1  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQLite.RollFileBatch is declared TFDConnection but only members of TFDCustomConnection are used -- declare it TFDCustomConnection so callers are not tied to the wid...\n1 finding(s)\ndrag-lint lint Tree.pas --db _D-RAG\\App.sqlite --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide --apply --project App.dproj --compile-gate\n```\n\nThe first lists findings that name the parameter, the declared type and the wider type that is enough; the second retypes one unit and keeps the change only if the build passes (the second line was not run here).",
         "flags": "--rule picks the rule; --fix --fix-rule parameter-type-too-wide proposes the retyping; --apply writes it; --project names the project to build; --compile-gate requires the build to pass; --db names the index."
@@ -18415,10 +18495,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "f9c53eb59ee295b183846d32d56a2d6476908cd2691d6c15e6c959a5cb6334ce"
+        "build": "2.7.0",
+        "surfaceHash": "782f4a6961e94e93553af9f1d4db327f4fcc65fe1a4a61c2793eaa47988009a5"
       }
     },
     {
@@ -21167,7 +21247,7 @@
       "help": {
         "what": "Six taint rules of `drag-lint lint-all` follow data-flow facts from a source to a sink across routines and units: `taint-sql-injection`, `taint-command-injection`, `taint-path-traversal`, `taint-deserialization`, `taint-html-output` and `taint-log` (the last is off by default). The catalogues of sources, sinks and propagators are editable JSON files, and a value that flows through the else part of an except block is followed.",
         "when": "Use them when you want to find user input reaching a SQL statement, a command line, a file path, a deserializer, HTML output or a log without passing a check.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --rule taint-command-injection\n...\\src\\cli\\DRagLint.CLI.Common.pas:2321:10  [error] taint-command-injection: Tainted data reaches CreateProcess from ParamStr (call) via ParseArgs -> RunCommand -> ResolveConsumerDbs -> AutoCreateMissingProjectDb -> ReindexOwnerProject -> RefreshProjectIndex (5 hops, 0 via fields/globals) -- CWE-78 OS command injection (32 sources, 32 paths)\n```\n\nprints each flow with its source, the routines it passes and the sink. The project-wide form `drag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-sql-injection,taint-path-traversal` took more than 60 s on this 909-unit project and was not run to completion.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --rule taint-command-injection\n...\\src\\cli\\DRagLint.CLI.Common.pas (RefreshProjectIndex)  [error] taint-command-injection: Tainted data reaches CreateProcess from ParamStr (call) via ParseArgs -> RunCommand -> ResolveConsumerDbs -> AutoCreateMissingProjectDb -> ReindexOwnerProject -> RefreshProjectIndex (5 hops, 0 via fields/globals) -- CWE-78 OS command injection (32 sources, 32 paths)\n```\n\nprints each flow with its source, the routines it passes and the sink. The project-wide form `drag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-sql-injection,taint-path-traversal` took more than 60 s on this 909-unit project and was not run to completion.",
         "flags": "`--rule <id>[,<id>...]` selects rules (name `taint-log` to switch it on); `--disable id,...` removes some; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; the switch `taint.envSource` (see `drag-lint settings list`) decides whether GetEnvironmentVariable counts as a source."
       },
       "wikiPage": "taint-analysis",
@@ -21275,8 +21355,8 @@
       "intro": "Read this when your code must still build on an older Delphi (12, 10.4, XE7, 5 ...): pass --target-compiler or set target_compiler in drag-lint-lint.json, and lint stops suggesting syntax that compiler cannot take.",
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
-        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n761 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n766 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -21469,10 +21549,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "3bb22b1e235759b416178eeef1ea0d6e57c5b4dfdcc44d56ac931480e2e24de8"
+        "build": "2.7.0",
+        "surfaceHash": "ebe0ff482f2334ba165fc186d07fa4461715f846ee831b009f029955ddd83187"
       }
     },
     {
@@ -22747,7 +22827,7 @@
       "summary": "Fills the lint rule cache for a project index; index runs warm it, or start it in the background (--rule-cache-warm)",
       "intro": "Computes the whole-project lint rules (circular-uses, enum-helper-separate-units, duplicate-global-decl) for a project index and stores them, so the next lint of any unit is a cache hit. Every project index run warms it; --rule-cache-warm background detaches it (the run returns at once), off skips it, DRAGLINT_RULE_CACHE_WARM sets the default. It writes only if no index changed meanwhile. A warm stops at once on drag-lint shutdown (exit 4), and an index of the same database stops a stale warm. Contributed by Jonathas Paiva (PR #1).",
       "help": {
-        "what": "`drag-lint warm-rule-cache --db <project.sqlite>` computes the whole-project lint rules (`circular-uses`, `enum-helper-separate-units`, `duplicate-global-decl`) for a project index and stores them, so the next lint of any unit is a cache hit. Every project index run warms the cache itself; `--detached` runs it in the background.",
+        "what": "`drag-lint warm-rule-cache --db <project.sqlite>` computes the whole-project lint rules (`circular-uses`, `enum-helper-separate-units`, `duplicate-global-decl`) for a project index and stores them, so the next lint of any unit is a cache hit. Every project index run warms the cache itself; `--detached` runs it in the background. The cache folder keeps the 500 entries used last and none older than 30 days (2.8).",
         "when": "Use it when a one-unit lint is slow only the first time after an index change, or when you want to prepare the cache right after a reindex (for example in a build script) without waiting for it.",
         "example": "```text\ndrag-lint warm-rule-cache --db _D-RAG\\App.sqlite --library-db C:\\drag-lint-index\\library-Win32-D13.sqlite\n```\n\nfills the cache and returns; a later `drag-lint lint Orders.pas --db _D-RAG\\App.sqlite` answers those rules from the cache.",
         "flags": "--db names the project index; --library-db adds the platform library the rules need; --detached returns at once and warms in the background. The environment variable DRAGLINT_RULE_CACHE_WARM sets the default for index runs."
@@ -22795,9 +22875,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.7.0",
         "surfaceHash": "b1f00d80ab1b4be410e5ec2d0d9fdf011c19aa4e6821470b1eac32d0970bef3d"
       }
     },
@@ -24332,11 +24412,11 @@
       "status": "shipped",
       "since": "1.16.0-alpha",
       "summary": "The purity analysis writes a short token string for every routine it judges -- symbolfacts.effectsummary in the index",
-      "intro": "Read this when hover or ask effects shows a short effect string and you need to decode it. Tokens include g (touches global or external state, including SQL), h (frees heap it did not allocate), s (writes its own instance fields), p`<k`> (writes through parameter k, counted from 0) and ? (not proven: something could not be bound, which is not an effect).",
+      "intro": "Read this when hover or ask effects shows a short effect string and you need to decode it. Tokens include g (touches global or external state, including SQL), h (frees heap it did not allocate), s (writes its own instance fields), o (writes a variable of the routine it is nested in), p`<k`> (writes through parameter k, counted from 0) and ? (not proven: something could not be bound, which is not an effect).",
       "help": {
-        "what": "The menu item drag-lint > Help > Effect Summary Legend opens a short table that decodes the effect string the purity analysis stores for every routine (symbolfacts.effectsummary in the index): g for global or external state including SQL, h for heap it did not allocate, s for its own instance fields, p`<k>` for a write through parameter k counted from 0, and ? for not proven.",
+        "what": "The menu item drag-lint > Help > Effect Summary Legend opens a short table that decodes the effect string the purity analysis stores for every routine (symbolfacts.effectsummary in the index): g for global or external state including SQL, h for heap it did not allocate, s for its own instance fields, o for a variable of the enclosing routine, p`<k>` for a write through parameter k counted from 0, and ? for not proven.",
         "when": "Open it when hover or `drag-lint ask effects` shows a string like `gs p1` and you do not know what it says about the routine, or when a purity-based lint finding names a token you need to read.",
-        "example": "In the IDE choose drag-lint > Help > Effect Summary Legend. Then hover a routine in the editor: an effect string `s p0` reads as 'writes its own fields and writes through the first parameter', and `?` on the end means one call inside could not be bound, which is not an effect."
+        "example": "In the IDE choose drag-lint > Help > Effect Summary Legend. Then hover a routine in the editor: an effect string `s p0` reads as 'writes its own fields and writes through the first parameter', and `?` on the end means it is not proven: a call inside could not be bound, or the routine raises."
       },
       "wikiPage": "Effect-Summary-Legend",
       "surfaces": [
@@ -24347,20 +24427,20 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Help > Effect Summary Legend",
-          "steps": ["Choose drag-lint > Help > Effect Summary Legend", "Look up the token (g, h, s, `p<k>`) shown by hover or ask effects"]
+          "steps": ["Choose drag-lint > Help > Effect Summary Legend", "Look up the token (g, h, s, o, `p<k>`) shown by hover or ask effects"]
         }
       ],
       "audience": "both",
       "questions": [
         {
-          "ask": "What do the letters g, h, s and `p<k>` in an effect string mean?",
+          "ask": "What do the letters g, h, s, o and `p<k>` in an effect string mean?",
           "command": "drag-lint > Help > Effect Summary Legend"
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.7.0",
         "surfaceHash": "8045f775e8faaa3b74463426a51c151f170d9d102a792668c3542c2fe1b16813"
       }
     },
@@ -27563,6 +27643,10 @@
           "usage": "drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json] (interface->impl moves + unused units)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the findings as a JSON array, as --format json does."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -29611,6 +29695,10 @@
           "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the cycles as JSON (schema drag-lint/cycles/1)."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -31169,6 +31257,10 @@
           "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the candidates as JSON (schema drag-lint/find-deadcode/1) instead of the text list."
+            },
+            {
               "name": "--kind",
               "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
             },
@@ -31212,7 +31304,7 @@
       "status": "shipped",
       "since": "2.7.0",
       "summary": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through",
-      "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only.",
+      "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only, and says where each font comes from: Windows, Office or neither.",
       "help": {
         "what": "`drag-lint font-report --project <x.dproj>` lists every font the forms and the code of a project set: the number of units and places, the sizes and styles, and for each unit its fonts. A font that the source does not tell (computed, copied from another font, or left to the ancestor form) is listed too.",
         "when": "Use it before you reduce the number of fonts, unify the look of the forms, or tell a customer which fonts the application needs.",
@@ -31255,7 +31347,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag."]
+          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -31269,6 +31361,10 @@
           "command": "drag-lint font-report --project <App.dproj> --places   (look for \"one place only\" and \"same as ... but for case or spaces\")"
         },
         {
+          "ask": "Which fonts come from Windows 11 or Office only?",
+          "command": "drag-lint font-report --project <App.dproj>   (column: comes from)"
+        },
+        {
           "ask": "Which fonts must be installed at the customer?",
           "command": "drag-lint sbom --project <App.dproj> --fonts --output <App.cdx.json>   (each font is an external component: needed, not delivered)"
         }
@@ -31277,8 +31373,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "fe3b0ae9d65a8b747dfb94c10ed6af63deff045d2cc4d21e8c6b1e540f53de6a"
+        "build": "2.7.0",
+        "surfaceHash": "d91c021659d26ced646fbcb2f9eee3a8afc3b3ec4b0931f901676dee7de102cd"
       }
     },
     {
@@ -33513,6 +33609,10 @@
           "verb": "uses-report",
           "usage": "drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)",
           "flags": [
+            {
+              "name": "--json",
+              "summary": "print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output."
+            },
             {
               "name": "--output",
               "arg": "<out.csv>",
@@ -50054,6 +50154,106 @@
         "wikiAnchor": "float-loop-counter"
       },
       {
+        "id": "rule.font-file-shipped",
+        "title": "font-file-shipped",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A font file is linked into the program ($R), loaded by it (AddFontResource) or installed by its setup script: a font that comes with Window... (policy, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-file-shipped"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-file-shipped"
+      },
+      {
+        "id": "rule.font-is-optional-in-windows",
+        "title": "font-is-optional-in-windows",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages (platform, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-is-optional-in-windows"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-is-optional-in-windows"
+      },
+      {
+        "id": "rule.font-needs-office",
+        "title": "font-needs-office",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office... (platform, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-needs-office"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-needs-office"
+      },
+      {
+        "id": "rule.font-needs-windows-11",
+        "title": "font-needs-windows-11",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font... (platform, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-needs-windows-11"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-needs-windows-11"
+      },
+      {
+        "id": "rule.font-not-from-windows",
+        "title": "font-not-from-windows",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code names a font that is in no list of Windows 10, Windows 11 or Office fonts: another maker's font, an own one or a typing error (platform, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-not-from-windows"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-not-from-windows"
+      },
+      {
         "id": "rule.for-bound-modified-in-body",
         "title": "for-bound-modified-in-body",
         "group": "linting",
@@ -58780,7 +58980,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Long numeric literal without digit separators -- write 1_000_000 (Delphi 13) so the magnitude reads at a glance (modernize, hint, fixable)",
+        "summary": "Long numeric literal without digit separators -- write 1_000_000 (Delphi 11 and later) so the magnitude reads at a glance (modernize, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

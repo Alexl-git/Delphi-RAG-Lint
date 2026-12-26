@@ -62,7 +62,8 @@ uses
   Bde,
   Bde.DBTables,
   DRagLint.PipeMod.Protocol,
-  DRagLint.PipeMod.Wire;
+  DRagLint.PipeMod.Wire,
+  PipeMod.Paradox.ShortDir;
 
 const
   BDE_DLL = 'idapi32.dll';
@@ -74,14 +75,8 @@ const
   CONN_CODEPAGE = 'codepage';
   CONN_NETDIR = 'netdir';
   SESSION_PREFIX = 'DLDataPdx';
-  PRIVATE_SUBDIR = 'bde-private';
   NET_SUBDIR = 'bde-net';
   OWN_TMP_PREFIX = 'dl-data-paradox-';
-  SHORT_PREFIX = 'dlpdx-';
-  SHORT_TAG_LEN = 8;
-  { the longest folder name the BDE takes for its net file (measured: 126 opens, 127 fails with 'Directory is controlled by
-    other .NET file'); the private folder takes more, but one rule keeps both }
-  BDE_DIR_MAX = 126;
   MS_PER_DAY = 86_400_000;
   UNITS_PER_MS = 10;
   MONEY_SCALE = 4;
@@ -334,16 +329,6 @@ begin
     raise EPipeModError.CreateCode(E_PROTOCOL, 'paradox: no open connection');
 end;
 
-{ A folder for the BDE's own files when the job's temp folder is too deep for it: under the user's local application data,
-  else under ProgramData. Not created here. }
-function ShortBdeDir: string;
-begin
-  var VName: string := SHORT_PREFIX + Copy(TGUID.NewGuid.ToString, 2, SHORT_TAG_LEN);
-  Result := TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), VName);
-  if (GetEnvironmentVariable('LOCALAPPDATA') = '') or (Length(TPath.Combine(Result, PRIVATE_SUBDIR)) > BDE_DIR_MAX) then
-    Result := TPath.Combine(GetEnvironmentVariable('ProgramData'), VName);
-end;
-
 function TParadoxDriver.Open(const pConn: TJSONObject; pWrite: Boolean; const pJob: TPipeModJob): TPipeModOpenInfo;
 var
   VDll, VMissing, VNetDir, VPassword: string;
@@ -378,6 +363,7 @@ begin
   if Length(TPath.Combine(FTmpDir, PRIVATE_SUBDIR)) > BDE_DIR_MAX then
   begin
     FShortDir := ShortBdeDir;
+    SweepShortBdeDirs(ExtractFileDir(FShortDir)); { what a killed module left there }
     VWorkDir := FShortDir;
   end;
   CreateFolderIfMissing(TPath.Combine(VWorkDir, PRIVATE_SUBDIR));

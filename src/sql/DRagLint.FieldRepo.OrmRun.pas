@@ -187,7 +187,8 @@ uses
   DRagLint.Core.Encoding,
   System.IOUtils,
   System.Hash,
-  System.DateUtils;
+  System.DateUtils,
+  DRagLint.Core.DirWalk;
 
 const
   FILES_FOLDER = 'files';
@@ -256,7 +257,7 @@ begin
     Exit(ApplyOrmChanges(pChanges, pBackup));
   pRun.Id := NewRunId(pRunDir, pVerb);
   VFolder := TPath.Combine(pRunDir, pRun.Id);
-  TDirectory.CreateDirectory(TPath.Combine(VFolder, FILES_FOLDER));
+  CreateFolderIfMissing(TPath.Combine(VFolder, FILES_FOLDER));
   VRoot := TJSONObject.Create;
   try
     VRoot.AddPair('run', pRun.Id);

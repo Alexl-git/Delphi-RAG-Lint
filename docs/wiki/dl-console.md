@@ -115,14 +115,15 @@ dl-console --project C:\Work\App.dproj --show "usages --name Post"
 
 Nobody clicks Run here, so only commands that read are run. The console has a list of verbs and a list of flags that only read; anything else
 (`--apply`, `--output`, `--open`, `--describe`, an unknown verb or flag) is **not run**: the line is put into the command box, the status
-line says why, and you decide. The line that runs is always shown. The database of the open project is added when the command names none.
+line says why, and you decide. The line that runs is always shown. The database of the open project is added when the command names none. `font-report` gets the open project instead, because it has no database. `site` is written by the console into its own temporary folder and shown in the **Charts** tab; nothing is written into the project. `flow`, `font-report` without `--output`, `site` and `query border-links` are run; `font-replace` never.
 
 ## Start it at the cursor of another editor
 
 `dl-console --file <unit> --line <n>` opens the Current file tab at that place. The console finds the project from the index that holds
 the file, so an editor needs to know nothing else. When a console window is already open, the new start hands the place (or the `--show`
 command) to it and ends; `--new-window` opens a second one. Only the project, the file, the place and the command are handed over, never
-an engine or an editor. [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
+an engine or an editor. In Delphi 5 the parameter line is `--file $EDNAME --word "$CURTOKEN"` (tried there). A file that cannot be read is
+shown with the command line as it arrived (2.8). [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
 Delphi, VS Code and Claude Code.
 
 ## Open source lines in your editor

@@ -6749,6 +6749,7 @@ begin
         Decls:= St.FindSymbolsByExactName(Nm);
         Refs := UsageRefsForName(St, Nm, Decls);
       end;
+      Refs:= WithArgumentUse(St, Refs, Decls);
       for S in KeepSymbols(UsShadow, St.DbPath, St, Decls) do
       begin
         DeclO:= TJSONObject.Create;

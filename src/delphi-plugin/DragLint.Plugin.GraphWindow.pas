@@ -88,6 +88,7 @@ uses
   , DRagLint.Core.JobObject
   , DragLint.Plugin.Settings
   , DragLint.Plugin.DiagnoseText
+  , DragLint.Plugin.ExeResolver
   ;
 
 { A minimal .dfm resource is REQUIRED: TCustomFrame.Create (invoked by the IDE's
@@ -214,7 +215,7 @@ end;
 
 function GraphViewerExe: string;
 begin
-  Result:= FindGraphViewer([ExtractFilePath(GetModuleName(HInstance)), ExtractFilePath(LoadSettings.ExePath)]);
+  Result:= StartedGraphViewer(EngineExeOrEmpty, ExtractFilePath(GetModuleName(HInstance)));
 end;
 
 procedure TDragLintGraphFrame.LaunchViewer;
@@ -226,7 +227,7 @@ begin
   Exe:= GraphViewerExe;
   if Exe = '' then
   begin
-    FStatus.Caption:= 'drag_lint_graph.exe not found next to the plugin.'#13#10 + 'Build Delphi-RAG-Lint-Graph and deploy it beside the BPL.';
+    FStatus.Caption:= 'drag_lint_graph.exe not found beside the engine or the plugin.'#13#10 + 'Build Delphi-RAG-Lint-Graph and deploy it beside drag-lint.exe.';
     Exit;
   end;
 
@@ -238,7 +239,7 @@ begin
   FillChar(StartInfo, SizeOf(StartInfo), 0);
   StartInfo.cb:= SizeOf(StartInfo);
 
-  if CreateProcess(nil, PChar(CmdLine), nil, nil, False, 0, nil, PChar(ExtractFilePath(Exe)), StartInfo, FProcInfo) then  // dl:ok unsafe-shellexecute@5751, taint-command-injection@5751 -- Exe comes from GraphViewerExe: one of two fixed file names, FileExists-checked, in the BPL or engine folder (not user text); CmdLine holds only the handle, pid and DB paths from the settings (a Windows path cannot hold a quote).; REVIEWED 2026-12-25 IDEDPI28: the program is one of two fixed file names in the folder of the plugin or of the engine
+  if CreateProcess(nil, PChar(CmdLine), nil, nil, False, 0, nil, PChar(ExtractFilePath(Exe)), StartInfo, FProcInfo) then  // dl:ok unsafe-shellexecute@5751, taint-command-injection@5751 -- Exe comes from GraphViewerExe: one of two fixed file names, FileExists-checked, in the engine or BPL folder (not user text); CmdLine holds only the handle, pid and DB paths from the settings (a Windows path cannot hold a quote).; REVIEWED 2026-12-25 IDEDPI28: the program is one of two fixed file names in the folder of the engine or of the plugin
   begin
     FHasProc:= True;
     { v0.47: OS force-kills the viewer when the IDE process dies (crash/kill too). }

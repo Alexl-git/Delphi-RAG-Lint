@@ -2,7 +2,7 @@ unit DRagLint.V151.DFMB.Support;
 
 { Wave v151 lane DFMB -- helpers of DRagLint.V151.DFMB (private to the lane).
   A small text-form-file reader (object tree + properties with line numbers) and
-  the six data-binding checks that run over it. Binary form files are skipped. }
+  the six data-binding checks that run over it. A binary form file is read as its text. }
 
 interface
 

@@ -1,6 +1,7 @@
 {
   "id": "writeln-in-source",
   "severity": "info",
+  "enabled": false,
   "message": "Direct WriteLn call -- consider a logger.",
   "warn_capture": "warn"
 }

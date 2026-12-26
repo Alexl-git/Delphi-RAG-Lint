@@ -53,3 +53,7 @@ begin
   end;
 end;
 ```
+
+## Delphi 5
+
+TTask came with Delphi XE7 and anonymous methods with Delphi 2009. In older versions put the work into a class that descends from TThread; it creates and frees the object in its Execute.

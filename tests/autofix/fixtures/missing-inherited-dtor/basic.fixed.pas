@@ -4,6 +4,8 @@ interface
 
 type
   TBase = class
+  private
+    FOpen: Boolean;
   public
     destructor Destroy; override;
   end;
@@ -19,6 +21,7 @@ implementation
 
 destructor TBase.Destroy;
 begin
+  FOpen := False;
   inherited Destroy;
 end;
 

@@ -1,11 +1,20 @@
 ; TStream.Read / Write return the byte count actually transferred; a bare statement discards it,
 ; so a short read or write goes unnoticed. ReadBuffer / WriteBuffer raise instead and are fine.
 ; Receiver is decided on its DECLARED type (T...Stream); a field/global receiver stays SILENT.
+; 2.8 PREC28-B: Write on a memory stream is never short (it raises when the memory is out), so it is not reported.
 ((statement
   (exprCall
     entity: (exprDot
       lhs: (identifier) @recv
       rhs: (identifier) @m)
     args: (exprArgs . (_) @a1 . (_) @a2 .)) @warn)
- (#any-of? @m "Read" "Write")
+ (#eq? @m "Read")
  (#declared-type? @recv "^(System\\.Classes\\.)?T[A-Za-z]*Stream$"))
+((statement
+  (exprCall
+    entity: (exprDot
+      lhs: (identifier) @recv
+      rhs: (identifier) @m)
+    args: (exprArgs . (_) @a1 . (_) @a2 .)) @warn)
+ (#eq? @m "Write")
+ (#declared-type? @recv "^(System\\.Classes\\.)?(?!T(Memory|Bytes|String|CustomMemory)Stream$)T[A-Za-z]*Stream$"))

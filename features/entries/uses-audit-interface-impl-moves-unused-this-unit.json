@@ -26,6 +26,10 @@
       "usage": "drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json] (interface->impl moves + unused units)",
       "flags": [
         {
+          "name": "--json",
+          "summary": "print the findings as a JSON array, as --format json does."
+        },
+        {
           "name": "--db",
           "arg": "<file.sqlite>",
           "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."

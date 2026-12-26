@@ -54,3 +54,7 @@ begin
       Inc(Result);
 end;
 ```
+
+## Delphi 5
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.

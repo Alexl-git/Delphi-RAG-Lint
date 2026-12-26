@@ -458,7 +458,7 @@ begin
     if LCfg.Skipped then Exit;
     LScan.File_:= AFile;
     LScan.Src:= ASrc;
-    LScan.Vars:= TRoutineVarTable.Build(AProc, ASrc);
+    LScan.Vars:= TRoutineVarTable.Build(AProc, ASrc, True);
     LScan.Guards:= TList<TGuardMention>.Create;
     LScan.Defs:= TList<TPair<Integer, TTSNode>>.Create;
     LScan.Best:= TDictionary<Integer, TPair<Integer, TLintFinding>>.Create;

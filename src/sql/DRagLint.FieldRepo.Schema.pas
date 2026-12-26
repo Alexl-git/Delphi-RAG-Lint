@@ -668,6 +668,7 @@ uses
   FireDAC.Phys,
   FireDAC.Phys.SQLite,
   FireDAC.DApt,
+  DRagLint.Core.DirWalk,
   DRagLint.FieldRepo.Kinds;  // dl:ok uses-global-census@379a -- REVIEWED 2026-11-24 INT-W2: FR_EVENT_COLUMNS is the one list of event columns
 
 const
@@ -1298,7 +1299,7 @@ begin
   Tables := RepoTablesFor(pVersion);
   if TFile.Exists(pFileName) then
     raise ERepoError.CreateFmt('Repository already exists: %s', [pFileName]);
-  TDirectory.CreateDirectory(ExtractFilePath(ExpandFileName(pFileName)));
+  CreateFolderIfMissing(ExtractFilePath(ExpandFileName(pFileName)));
   Conn := NewConnection(pFileName, 'CreateUTF8');
   try
     Conn.ExecSQL('PRAGMA application_id = ' + IntToStr(REPO_APPLICATION_ID));

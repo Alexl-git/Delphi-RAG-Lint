@@ -212,7 +212,9 @@ begin
   Assert.IsFalse(FileExists(FFx.P('no.html')), 'nothing is written after exit 2');
   FFx.Put('broken.sqlite', 'this is no index');
   Assert.AreEqual(1, FFx.Run(['explorer', '--db', FFx.P('broken.sqlite')]).Code, 'not an index');
-  Assert.AreEqual(1, FFx.Run(['explorer', '--db', FFx.Db, '--output', FFx.P('no\such\folder\x.html')]).Code, 'cannot write');
+  Assert.AreEqual(1, FFx.Run(['explorer', '--db', FFx.Db, '--output', FFx.P('docs\notes.md\x.html')]).Code, 'cannot write: the folder is a file');
+  Assert.AreEqual(0, FFx.Run(['explorer', '--db', FFx.Db, '--output', FFx.P('no\such\folder\x.html')]).Code, 'a missing folder is made');
+  Assert.IsTrue(FileExists(FFx.P('no\such\folder\x.html')), 'the page is in the new folder');
   Assert.AreEqual(0, FFx.Run(['explorer', '--db', FFx.Db, '--output', FFx.P('yes.html')]).Code, 'control');
 end;
 

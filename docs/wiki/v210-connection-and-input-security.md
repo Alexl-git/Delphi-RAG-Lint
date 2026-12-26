@@ -40,8 +40,7 @@ Silent on purpose:
 * a value that comes from a variable or a configuration file;
 * `Encrypt=False` in a literal with no other connection keyword: it may be an option of something else;
 * a connection to the same machine (`Server=localhost`, `127.x`, `(local)`, `.\INSTANCE`), and in a form file also a SQLite
-  connection, where `Encrypt` means the database file;
-* a `.dfm` saved in binary form.
+  connection, where `Encrypt` means the database file.
 
 Fix: `Encrypt=Yes`, `WireCrypt=Required`, `sslmode=verify-full`, and install the certificate of
 the issuing authority on the client instead of trusting every certificate. There is no automatic fix, because a server

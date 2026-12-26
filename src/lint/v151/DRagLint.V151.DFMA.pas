@@ -34,7 +34,7 @@ type
   /// <remarks>
   /// Stateless; class methods only. A method that has nothing to check returns nil.
   /// Every rule reads the unit through the shared parse cache and its sibling .dfm as text;
-  /// a binary .dfm, a unit that does not declare the form file's root class, or a lookup that
+  /// a damaged binary .dfm, a unit that does not declare the form file's root class, or a lookup that
   /// cannot be answered keeps the rule silent. The index (Store / LibStore) only widens what
   /// can be answered: ancestor chains, unit files of other modules, the project's .dpr.
   /// <!-- drag-lint:auto BEGIN -->

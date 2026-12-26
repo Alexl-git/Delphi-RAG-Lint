@@ -222,7 +222,7 @@ begin
     FRec.Add('A1+ control: a named parameter and its read', (Length(PIdx) = 1) and (Length(RIdx) = 1) and (All.Cell(RIdx[0], 'target') = 'uPProbe.TPProbe.ReadIndexed.pIdx'), Show(All, RIdx));
     var Up: TArray<TS4Find>:= TT4s.LintAll(Fx, Db, 'unused-parameter', True, ['--enable', 'unused-parameter']);
     FRec.Add('A2 unused-parameter ignores an unused anonymous-method parameter', MsgCount(Up, 'pSender') = 0, Msgs(Up));
-    FRec.Add('A2+ control: unused-parameter reports the unused named parameter', MsgCount(Up, 'pUnused') = 1, Msgs(Up));
+    FRec.Add('A2+ control: unused-parameter reports the unused named parameter', MsgCount(Up, 'pNobody') = 1, Msgs(Up));
     // E: handler variable
     var ECol: string:= IntToStr(GetCol(Probe, 'on E: EConvertError do', 'E'));
     var E1: TArray<Integer>:= nil;

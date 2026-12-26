@@ -44,7 +44,7 @@
 
 ; Report-only shapes. A Char/AnsiChar/WideChar operand is NOT a finding: System.Math.InRange
 ; has no Char overload, so following the hint would not compile (E2250; INBOX-manual-inrange-char).
-; The Char tell available to a pattern is a char-literal bound ('a' or #32), skipped by the
+; The Char tells available to a pattern are a char-literal bound ('a', #32 or Char(32)) and the declared type of X, skipped by the
 ; #not-match? predicates on @lo/@hi.
 ((exprBinary
   lhs: (exprParens (exprBinary lhs: (_) @x1 operator: (kGte) rhs: (_) @lo5))
@@ -52,7 +52,9 @@
   rhs: (exprParens (exprBinary lhs: (_) @x2 operator: (kLte) rhs: (_) @hi5))) @warn
   (#eq? @x1 @x2)
   (#not-match? @lo5 "^['#]")
-  (#not-match? @hi5 "^['#]"))
+  (#not-match? @hi5 "^['#]")
+  (#not-match? @lo5 "^(?i)(Ansi|Wide)?Char\\s*\\(")
+  (#not-declared-type? @x1 "^(?i)(System\\.)?(Ansi|Wide)?Char$"))
 
 ((exprBinary
   lhs: (exprParens (exprBinary lhs: (_) @x1 operator: (kLte) rhs: (_) @hi6))
@@ -60,7 +62,9 @@
   rhs: (exprParens (exprBinary lhs: (_) @x2 operator: (kGte) rhs: (_) @lo6))) @warn
   (#eq? @x1 @x2)
   (#not-match? @lo6 "^['#]")
-  (#not-match? @hi6 "^['#]"))
+  (#not-match? @hi6 "^['#]")
+  (#not-match? @lo6 "^(?i)(Ansi|Wide)?Char\\s*\\(")
+  (#not-declared-type? @x1 "^(?i)(System\\.)?(Ansi|Wide)?Char$"))
 
 ((exprBinary
   lhs: (exprParens (exprBinary lhs: (_) @lo7 operator: (kLte) rhs: (_) @x1))
@@ -68,7 +72,9 @@
   rhs: (exprParens (exprBinary lhs: (_) @x2 operator: (kLte) rhs: (_) @hi7))) @warn
   (#eq? @x1 @x2)
   (#not-match? @lo7 "^['#]")
-  (#not-match? @hi7 "^['#]"))
+  (#not-match? @hi7 "^['#]")
+  (#not-match? @lo7 "^(?i)(Ansi|Wide)?Char\\s*\\(")
+  (#not-declared-type? @x1 "^(?i)(System\\.)?(Ansi|Wide)?Char$"))
 
 ((exprBinary
   lhs: (exprParens (exprBinary lhs: (_) @x1 operator: (kLte) rhs: (_) @hi8))
@@ -76,4 +82,6 @@
   rhs: (exprParens (exprBinary lhs: (_) @lo8 operator: (kLte) rhs: (_) @x2))) @warn
   (#eq? @x1 @x2)
   (#not-match? @lo8 "^['#]")
-  (#not-match? @hi8 "^['#]"))
+  (#not-match? @hi8 "^['#]")
+  (#not-match? @lo8 "^(?i)(Ansi|Wide)?Char\\s*\\(")
+  (#not-declared-type? @x1 "^(?i)(System\\.)?(Ansi|Wide)?Char$"))

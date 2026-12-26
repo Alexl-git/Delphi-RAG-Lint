@@ -11,7 +11,8 @@ drag-lint query border-links --group app --qname uProto.TCommand
 ```
 
 `--group` is a group of the manifest, a `.groupproj` file, or `all`, as for
-[query find-callers](query-find-callers.md). `--qname` names the constants: an enum (`Unit.TEnum`), or the constants of a
+[query find-callers](query-find-callers.md). `--qname` names the constants: an enum (`Unit.TEnum`), one constant
+(`Unit.CONSTANT`, or `Unit.TEnum.Value` for a value of an enum), or the constants of a
 unit whose names begin alike (`Unit.PREFIX*`). `--name` keeps one constant, `--only` keeps some states.
 
 ## Declaring a protocol

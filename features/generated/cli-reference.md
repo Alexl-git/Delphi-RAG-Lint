@@ -623,6 +623,7 @@ drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--pla
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--json` |  | print the cycles as JSON (schema drag-lint/cycles/1). |  |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--edges` |  | print the edges (from, to, kind) instead of the summary. |  |
 | `--causes` |  | show the causes of each cycle. |  |
@@ -1148,6 +1149,7 @@ drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db P
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--json` |  | print the candidates as JSON (schema drag-lint/find-deadcode/1) instead of the text list. |  |
 | `--kind` |  | limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...). |  |
 | `--include-private` |  | also private symbols. |  |
 | `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
@@ -1838,7 +1840,7 @@ Described in:
 * [Extract constant (manual fix for magic literals)](../../docs/wiki/v152-extract-constant.md)
 * [Array index possibly out of range lint rule (index-possibly-out-of-range)](../../docs/wiki/index-possibly-out-of-range.md)
 * [Per-rule time budget in the rule frame (rule-skipped-budget)](../../docs/wiki/rule-time-budget.md)
-* [parameter-type-too-wide ON by default, with an autofix](../../docs/wiki/v152-ptw.md)
+* [parameter-type-too-wide: the autofix](../../docs/wiki/v152-ptw.md)
 * [Lint rules unconnected-control and hanging-handler](../../docs/wiki/v152-unconn-rules.md)
 * [Fast one-file lint on a large index](../../docs/wiki/one-file-lint-speed.md)
 * [Lint rules for form files: tab order, accelerators, shortcuts, actions, hints](../../docs/wiki/v154-dfm-form-rules.md)
@@ -1877,6 +1879,7 @@ Described in:
 * [Unquoted program path lint rule (OFF)](../../docs/wiki/createprocess-unquoted-path.md)
 * [Monitor on Self lint rule (OFF)](../../docs/wiki/lock-on-shared-object.md)
 * [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](../../docs/wiki/nil-use-and-hiding-rules.md)
+* [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Dropped results of value-returning RTL functions (OFF)](../../docs/wiki/rtl-result-discarded.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
@@ -1989,7 +1992,7 @@ Described in:
 * [Documentation policy: missing-doc, doc-placeholder, doc-malformed-summary](../../docs/wiki/v152-docpol.md)
 * [Per-rule time budget in the rule frame (rule-skipped-budget)](../../docs/wiki/rule-time-budget.md)
 * [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](../../docs/wiki/v152-proj2.md)
-* [parameter-type-too-wide ON by default, with an autofix](../../docs/wiki/v152-ptw.md)
+* [parameter-type-too-wide: the autofix](../../docs/wiki/v152-ptw.md)
 * [Third-party code in a project lint-all](../../docs/wiki/v154-own-filter.md)
 * [Lint rules schema-unknown-column, -type-mismatch and -required-not-set](../../docs/wiki/v154-schema-rules.md)
 * [Lock order inversion rule](../../docs/wiki/v156-lock-order-rule.md)
@@ -2018,6 +2021,7 @@ Described in:
 * [Reset that leaves a field out (lint rule, OFF)](../../docs/wiki/reset-misses-field.md)
 * [Blocking wait behind a form event lint rule (OFF)](../../docs/wiki/ui-handler-reaches-blocking-wait.md)
 * [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
+* [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Deadlock with the main thread lint rule (OFF)](../../docs/wiki/main-thread-deadlock.md)
 
 ### lint-project
@@ -2369,6 +2373,7 @@ drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|D
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--json` |  | print the define profile as JSON (schema drag-lint/pp-profile/1) instead of one symbol per line. |  |
 | `--dproj` | `PATH` | the .dproj file of the project. |  |
 | `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--config` |  | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
@@ -2522,7 +2527,7 @@ drag-lint query hints --db <file.sqlite> [--name <code>] [--rule <severity>]
 drag-lint query find [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs] [--kind K] [--name N] [--unit U] [--public] [--db ...]
 drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)
 drag-lint query ancestors --name <type> [--of <ancestor>] [--db ...] [--json] (transitive class/interface hierarchy)
-drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]
+drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.CONSTANT|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]
 drag-lint query descendants --of <ancestor> [--db ...] [--json] (the REVERSE of ancestors: every CLASS descending from <ancestor>, across all scanned DBs. Derived INTERFACES are deliberately excluded -- this backs the conversion editor's class pickers. exit 1 = no such ancestor)
 drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]
 drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]
@@ -2556,7 +2561,7 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--any-order` |  | match the words in any order. |  |
 | `--of` | `<ancestor>` | the ancestor type whose descendants (or the descendant whose ancestors) are listed. |  |
 | `--group` | `<name\|x.groupproj\|all>` | the projects to ask: a group of the manifest, a .groupproj, or all project sections. |  |
-| `--qname` | `<protocol\|Unit.TEnum\|Unit.PREFIX*>` | a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols. |  |
+| `--qname` | `<protocol\|Unit.TEnum\|Unit.CONSTANT\|Unit.PREFIX*>` | a protocol of the manifest, an enum, one constant, or the constants of a unit whose names begin alike; without it all declared protocols. |  |
 | `--only` | `<states>` | comma list of linked, no-handler, no-sender, same-side, unused; default all but unused. |  |
 | `--candidates` |  | list likely protocols, with the evidence and the line for the manifest, instead of links; not with --qname, --name or --only. |  |
 | `--platform` | `win32\|win64` | the platform of a .groupproj member. |  |
@@ -3428,6 +3433,7 @@ drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--json` |  | print the findings as a JSON array, as --format json does. |  |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
@@ -3486,6 +3492,7 @@ drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-exter
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--json` |  | print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output. |  |
 | `--output` | `<out.csv>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--db` |  | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |

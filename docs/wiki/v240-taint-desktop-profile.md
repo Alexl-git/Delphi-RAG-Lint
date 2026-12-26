@@ -10,7 +10,7 @@ profile, **strict**, is unchanged.
 
 | Profile | Sources it drops | Sources that stay |
 |---|---|---|
-| `strict` (default) | none | every catalogued source |
+| `strict` (default) | none; since 2.8 a command or path sink that only such sources reach is a hint | every catalogued source |
 | `desktop` | the command line (`ParamStr`, `GetCommandLine`, `FindCmdLineSwitch`), `GetEnvironmentVariable`, `TRegistry.ReadString`, `TIniFile` / `TMemIniFile` `ReadString`, the `FileName` of `TOpenDialog` / `TSaveDialog` / `TFileOpenDialog`, `DragQueryFile` | typed text (Edit, Memo, ComboBox, clipboard, `ReadLn`), every network source (HTTP, Indy, web requests, uploads, archive entry names) and database columns |
 
 The profile applies to every taint rule, `taint-sql-injection` included.
@@ -47,7 +47,7 @@ A source row in the `taint` object can say `"local": true` to join the desktop s
 ```pascal
 procedure TMainForm.RunDiff;
 begin
-  { strict: taint-command-injection (ParamStr). desktop: silent -- the user named the tool. }
+  { strict: taint-command-injection, a hint since 2.8 (ParamStr). desktop: silent -- the user named the tool. }
   CreateProcess(nil, PChar(ParamStr(1)), nil, nil, False, 0, nil, nil, SI, PI);
   { both profiles: taint-command-injection -- text typed into the form. }
   CreateProcess(nil, PChar(EditCommand.Text), nil, nil, False, 0, nil, nil, SI, PI);

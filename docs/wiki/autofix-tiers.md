@@ -30,10 +30,15 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 - `not-proved`, `no-library` -- the rename proof could not decide every occurrence (without `--library-db` field renames are refused).
 - `arm-evaluation` -- `IfThen()` evaluates both arms, an if-expression one: the rewrite changes what runs. Where an arm dereferences what the condition guards (`IfThen(X <> nil, X.Name, '')`) the `ifthen-both-branches` warning says so: a possible access violation. The rewrite to `if X <> nil then X.Name else ''` is made only on request: `drag-lint lint <file> --db <db> --fix --fix-line <L> --fix-rule ifthen-both-branches --apply`.
 - `result-may-differ` (2.7) -- the program could give another result for some input after the fix. Either the fix is a repair that changes the result on purpose (a loop bound, a missing `inherited`, an epsilon compare; these rules have `fix_tier` `possible` in `rules --json`), or it changes something only at some places (`FreeAndNil`, `const` on a parameter; see "Fixes that change a result" below), or it is a rewrite that keeps the result only for some operand types, and this place is not proved (see below), or nobody has shown yet that the result stays the same (`redundant-cast`, `interface-without-guid`, `enum-bare-read-scoped`, `unit-missing-from-uses`, `param-name-mismatch`, `inherited-bare`). It is written when the run names the rule: `--fix --fix-rule <rule> --apply`, with `--fix-line <L>` for one place; the summary then ends with `(possible fix: the result can change for some input)`.
+- `text-may-be-wanted` (2.8) -- `commented-out-code` on a comment of several lines. Deleting it does not change the program, but it can be text
+  somebody keeps on purpose. A batch lists it, `--fix-rule commented-out-code` deletes it, and only when every line is a statement: a
+  block with prose, a licence, a `dl:ok`, a conditional or another comment inside, a doc comment and a block before a declaration stay.
+  Comments of one line are `certain`, as before.
 - `resolver-uncertain` -- `unwith` could not prove the `with` target.
 - `nan-semantics`, `unordered-bounds`, `operand-type` -- `manual-min-max` over floating operands, unproven `EnsureRange` bounds, or operands not proven Integer / Int64.
 - `dcc-shape` -- an `ifthen-to-if-expression` statement shape the compiler cannot take.
 - `stale-edit` -- the file changed since it was indexed: reindex and run again.
+- `declined` -- the fix does not handle the way this place is written: a loop inside the loop, two units to move on one line. Stderr says for each place what it is (2.8).
 
 `--diff` names, for each possible rename, the command that carries its own proof, for example
 `drag-lint rename --kind symbol --name uA.TBox.Tag --to FTag --plan --db <db>`.
@@ -50,8 +55,8 @@ A batch writes a rewrite only where the old and the new code give the same resul
 |---|---|---|
 | `boolean-comparison-true`, `empty-conditional`, `collapsible-if`, `boolean-assign-if`, `boolean-result-returned-directly` | the conditions are Boolean, and where the fix writes `not (...)` they compare no floating-point numbers | for NaN the Win64 compiler gives `not (D > 1)` as False; a Variant holding 5 is not `= True` but `if V` runs; `and` over Variants reads both sides, as it does under `{$B+}` |
 | `ifthen-both-branches` (two equal arms) | the condition runs no code and cannot raise, the arm is a variable | the condition and the second arm are no longer read |
-| `nil-comparison` | the operand is a variable, field, parameter or array element of a class, interface, pointer or array type | `Assigned` takes no function result (E2036), and a property may run a getter; `F = nil` on a function variable calls the function, `Assigned(F)` does not |
-| `redundant-assigned-free` | a variable of a class that inherits `Free` from TObject | an own `Free` need not test nil |
+| `nil-comparison` | the operand is a variable, field, parameter or array element of a class, interface, pointer or array type; no unit has its own `Assigned` (2.8) | `Assigned` takes no function result (E2036), and a property may run a getter; `F = nil` on a function variable calls the function, `Assigned(F)` does not |
+| `redundant-assigned-free` | a variable of a class that inherits `Free` from TObject; no class helper in the project or the library has a `Free`, no unit has its own `FreeAndNil` or `Assigned`, and every used unit is indexed (2.8) | an own `Free` need not test nil, and the `Free` of a class helper also runs for nil |
 | `nonminimal-bool` | no operand can be a Variant | `NullEqualityRule` can make `=` and `<>` both False |
 | `manual-inrange` | whole-number variables and literals only | InRange rounds a Single to a Double and calls a function bound once |
 | `ifthen-to-if-expression` | the target's type is known and no Variant, interface or record with operators | the two arms are first brought to one type |
@@ -82,8 +87,9 @@ A `--fix` run says on stderr what it holds back:
 ```
 drag-lint: C:\src\uStore.pas:49 criticalsection-not-released: possible, not written: `10 div AValue` may raise
 drag-lint: float-equality-comparison: 3 possible fix(es) not written: two values closer than the epsilon are equal afterwards. --fix-rule float-equality-comparison writes them.
+drag-lint: C:\src\uSum.pas:31 index-loop-to-for-in not fixed: another for loop stands inside
 ```
-The first form is one line per place of a rule that can be proved, the second one line for a rule that is certain nowhere. `--rule X --enable X --fix` alone does not write possible fixes: add `--fix-rule X`.
+The first form is one line per place of a rule that can be proved, the second one line for a rule that is certain nowhere, the third a place the fix cannot write (after 20 such places, one line per rule and reason with their number). `--rule X --enable X --fix` alone does not write possible fixes: add `--fix-rule X`.
 
 What is assumed: other threads do not change a field, a global or a list between two statements of a loop, and no index is older than the files.
 ## Overlapping fixes

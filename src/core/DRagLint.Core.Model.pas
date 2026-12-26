@@ -394,7 +394,10 @@ const
       change): EXTR27 (a form saved in binary form, and a form over the size limit only by its pictures, have the rows of their
       text form; a routine value that is a bare statement is a read) and LOCK27 (a file held open by another program is tried
       again, then named). The resolver group below rides the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.7.0';
+  { 2.7.0 -> 2.8.0 (2026-12-25, INT28: ONE bump for the 2.8 lanes, with DRAGLINT_RESOLVER_VERSION 2.8.0): BORDER28 (value_uses:
+    what a name is read for), INBOX28 (directives in paren-asterisk form choose the branch) and PURITY28 (a name before < is a
+    comparison unless a generic type is proved). The resolver group below rides the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.8.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -727,7 +730,10 @@ const
     { 2.6.0 -> 2.7.0 (2026-12-25, INT27, ONE bump for the 2.7 resolver group, riding the 2.7.0 extractor bump): EXTR27 (fields of
       a generic record or class have the type of the place that uses them; WITH over an alias of a record; what counts as an
       effect: own memory, Inc and SetLength of a local, calls through array elements, absolute locals). }
-  DRAGLINT_RESOLVER_VERSION = '2.7.0';
+  { 2.7.0 -> 2.8.0 (2026-12-25, INT28, ONE bump for the 2.8 resolver group, riding the 2.8.0 extractor bump): SILENT28 (an ancestor
+    is a type that its unit can see, IUnknown is System.IInterface), CTORCALL28 (calls without parentheses) and PURITY28 (a routine
+    is stored as effect-free only when that is proved). }
+  DRAGLINT_RESOLVER_VERSION = '2.8.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

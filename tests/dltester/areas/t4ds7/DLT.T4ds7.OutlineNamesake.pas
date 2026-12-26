@@ -184,7 +184,10 @@ begin
       FRec.Add('control: no note printed for an indexed path', not Ra.StdErr.Contains('path not in DB'), Ra.StdErr);
       Sleep(1000);  // dl:ok magic-literal@500a -- REVIEWED 2026-12-06 DTEST4D: expected fixture value, line number or limit copied 1:1 from the runner check
       var SeenA: TArray<string>:= Watch.Seen;
-      FRec.Add('control: outline of an indexed path made no temp DB', Length(SeenA) = 0, string.Join(', ', SeenA));
+      { 2.8: the engine keeps its answer in a .tmp file until it is complete; the check is about databases }
+    var MadeDb: Boolean:= False;
+    for var F: string in SeenA do MadeDb:= MadeDb or F.Contains('.sqlite');
+    FRec.Add('control: outline of an indexed path made no temp DB', not MadeDb, string.Join(', ', SeenA));
       var Rb: TDLProcResult:= RunOutline(Fx, Tmp, B + '\Alpha.pas', Db);
       FRec.Add('B outline lists the added routine AddedTwo', Rb.StdOut.Contains('AddedTwo'), Rb.StdOut);
       FRec.Add('B outline: AddedTwo at B''s lines (6, impl 14-16)', TRegEx.IsMatch(Rb.StdOut, '(?m)^procedure\s+Alpha\.AddedTwo\s+6\s+\[impl 14-16\]'), Rb.StdOut);

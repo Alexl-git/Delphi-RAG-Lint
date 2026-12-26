@@ -67,6 +67,18 @@ type
     Start: Integer;
   end;
 
+  /// <summary>One call that loads a font file.</summary>
+  TFontLoad = record
+    /// <summary>The routine as written: AddFontResource, AddFontResourceEx, AddFontMemResourceEx.</summary>
+    Routine: string;
+    /// <summary>The last part of the first argument that names a font file, as in ExtractFilePath(..) + 'Acme.ttf'; '' = not known.</summary>
+    FileName: string;
+    /// <summary>The first argument as written, one line, cut when long.</summary>
+    Argument: string;
+    /// <summary>1-based line of the call.</summary>
+    Line: Integer;
+  end;
+
   TFontConstants = class;
 
   /// <summary>One code file as tokens, with the string constants it declares.</summary>
@@ -113,6 +125,9 @@ type
     procedure SetValue(var pPlace: TFontCodePlace; pFirst: Integer; const pConstants: TFontConstants);
     function PlaceAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontCodePlace): Boolean;
     function AssignCallAt(pIndex: Integer; out pPlace: TFontCodePlace): Boolean;
+    function ArgumentEnd(pOpen: Integer): Integer;
+    function PartAt(var pIndex: Integer; const pConstants: TFontConstants; out pValue: string): Boolean;
+    function IsFontCheck(pIndex: Integer): Boolean;
   public
     /// <summary>Reads the tokens and the declarations.</summary>
     /// <param name="pPath">The full path of the file.</param>
@@ -124,6 +139,15 @@ type
     /// <param name="pConstants">The constants of all files that were read; not owned.</param>
     /// <returns>The places.</returns>
     function FontPlaces(const pConstants: TFontConstants): TArray<TFontCodePlace>;
+    /// <summary>The fonts the code asks Windows for before it uses them: Screen.Fonts.IndexOf('X'), and a call of a routine whose name
+    /// holds Font and Exist, Install or Avail: FontExists('X').</summary>
+    /// <param name="pConstants">The constants of all files that were read; not owned.</param>
+    /// <returns>The names, and CHECKS_OWN_FONT when the argument is the name of a font property (Font.Name).</returns>
+    function CheckedFonts(const pConstants: TFontConstants): TArray<string>;
+    /// <summary>The calls of AddFontResource, AddFontResourceEx and AddFontMemResourceEx.</summary>
+    /// <param name="pConstants">The constants of all files that were read; not owned.</param>
+    /// <returns>The calls, in file order; the declarations of the routines are left out.</returns>
+    function FontLoads(const pConstants: TFontConstants): TArray<TFontLoad>;
     /// <summary>The string literals of the file, each as one token.</summary>
     /// <param name="pValue">The decoded text to look for, compared exactly.</param>
     /// <returns>Their places, in file order.</returns>
@@ -175,6 +199,12 @@ type
     function UsesOf(const pDecl: TFontSpan): TArray<TFontSpan>;
   end;
 
+const
+  /// <summary>What CheckedFonts gives for a check of the name a font property holds.</summary>
+  CHECKS_OWN_FONT = '*';
+  /// <summary>The extensions of font files.</summary>
+  FONT_FILE_EXTENSIONS: array[0..3] of string = ('.ttf', '.otf', '.ttc', '.fon');
+
 /// <summary>Decodes a Delphi string literal: quoted parts, #nn characters and + between them.</summary>
 /// <param name="pText">The literal as written.</param>
 /// <param name="pValue">Receives the text.</param>
@@ -198,6 +228,12 @@ const
   SELF_NAME = 'Self';
   ASSIGN_SIGN = ':=';
   WORD_HANDLE = 'Handle';
+  WORD_FONTS = 'Fonts';
+  WORD_INDEX_OF = 'IndexOf';
+  CHECK_WORDS: array[0..2] of string = ('Exist', 'Install', 'Avail');
+  ROUTINE_WORDS: array[0..1] of string = ('function', 'procedure');
+  LOAD_ROUTINES: array[0..6] of string = ('AddFontResource', 'AddFontResourceA', 'AddFontResourceW', 'AddFontResourceEx', 'AddFontResourceExA',
+    'AddFontResourceExW', 'AddFontMemResourceEx');
   DOT_STEP = 2; { a word and the sign beside it }
   MAX_TEXT = 100;
   ELLIPSIS = '...';
@@ -847,6 +883,91 @@ begin
     var Place: TFontCodePlace;
     if (Tok(I) = ASSIGN_SIGN) and PlaceAt(I, pConstants, Place) or AssignCallAt(I, Place) then
       Result:= Result + [Place];
+  end;
+end;
+
+{ The index of the comma or bracket that ends the first argument; pOpen is the opening bracket. }
+function TFontCodeUnit.ArgumentEnd(pOpen: Integer): Integer;
+begin
+  Result:= pOpen + 1;
+  var Depth:= 0;
+  while (Result <= High(FTokens)) and (Tok(Result) <> ';') do
+  begin
+    if MatchStr(Tok(Result), ['(', '[']) then
+      Inc(Depth)
+    else if (Depth = 0) and MatchStr(Tok(Result), [')', ',']) then
+      Exit
+    else if MatchStr(Tok(Result), [')', ']']) then
+      Dec(Depth);
+    Inc(Result);
+  end;
+end;
+
+{ A literal or a string constant at pIndex; pIndex moves to its last token. }
+function TFontCodeUnit.PartAt(var pIndex: Integer; const pConstants: TFontConstants; out pValue: string): Boolean;
+begin
+  if (pIndex <= High(FTokens)) and (FTokens[pIndex].Kind = ftkString) then
+    Exit(DecodeStringLiteral(Tok(pIndex), pValue));
+  pValue:= '';
+  var First:= pIndex;
+  while IsWord(pIndex) and (Tok(pIndex + 1) = '.') do
+    Inc(pIndex, DOT_STEP);
+  Result:= IsWord(pIndex) and pConstants.Find(Self, LowerCase(Text(First, pIndex - DOT_STEP)), Tok(pIndex), pValue);
+end;
+
+{ pIndex is a word before an opening bracket: `Fonts.IndexOf(` or `<..Font..Exists..>(`. }
+function TFontCodeUnit.IsFontCheck(pIndex: Integer): Boolean;
+begin
+  if SameText(Tok(pIndex), WORD_INDEX_OF) then
+    Exit((Tok(pIndex - 1) = '.') and SameText(Tok(pIndex - DOT_STEP), WORD_FONTS));
+  Result:= False;
+  if ContainsText(Tok(pIndex), WORD_FONT) and not MatchText(Tok(pIndex - 1), ROUTINE_WORDS) then
+    for var Word in CHECK_WORDS do
+      Result:= Result or ContainsText(Tok(pIndex), Word);
+end;
+
+function TFontCodeUnit.CheckedFonts(const pConstants: TFontConstants): TArray<string>;
+begin
+  Result:= nil;
+  for var I:= 0 to High(FTokens) - 1 do
+  begin
+    if not IsWord(I) or (Tok(I + 1) <> '(') or not IsFontCheck(I) then
+      Continue;
+    var Finish:= ArgumentEnd(I + 1);
+    var Last:= Finish - 1; { of the argument }
+    if SameText(Tok(Last), WORD_NAME) and (Tok(Last - 1) = '.') and EndsText(WORD_FONT, Tok(Last - DOT_STEP)) then
+    begin
+      Result:= Result + [CHECKS_OWN_FONT];
+      Continue;
+    end;
+    var At: Integer:= I + 2;
+    var Value: string;
+    if PartAt(At, pConstants, Value) and (At = Finish - 1) then
+      Result:= Result + [Value];
+  end;
+end;
+
+function TFontCodeUnit.FontLoads(const pConstants: TFontConstants): TArray<TFontLoad>;
+begin
+  Result:= nil;
+  for var I:= 0 to High(FTokens) - 1 do
+  begin
+    if not IsWord(I) or (Tok(I + 1) <> '(') or not MatchText(Tok(I), LOAD_ROUTINES) or MatchText(Tok(I - 1), ROUTINE_WORDS) then
+      Continue;
+    var Finish:= ArgumentEnd(I + 1);
+    var Load:= Default(TFontLoad);
+    Load.Routine:= Tok(I);
+    Load.Line:= FTokens[I].Line;
+    Load.Argument:= Text(I + 2, Finish - 1);
+    var At: Integer:= I + 2;
+    while At < Finish do
+    begin
+      var Value: string;
+      if PartAt(At, pConstants, Value) and MatchText(ExtractFileExt(Value), FONT_FILE_EXTENSIONS) then
+        Load.FileName:= Value;
+      Inc(At);
+    end;
+    Result:= Result + [Load];
   end;
 end;
 

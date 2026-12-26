@@ -387,7 +387,7 @@ var
   Sw              : TStopwatch;
 begin
   Result:= Default(TDLRunResult);
-  var CmdLine: string:= CommandLineFor(WithRulesOff(pArgs));
+  var CmdLine: string:= CommandLineFor(TDLProcess.WithRulesBefore28(WithRulesOff(pArgs)));
   if TInterlocked.CompareExchange(GBusy, 1, 0) <> 0 then
     raise EDLEngineBusy.Create('DLT.Engine: Run re-entered while another Run is in flight');
   try

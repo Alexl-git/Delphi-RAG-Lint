@@ -8,7 +8,7 @@ type
     same-file AST rule. Filed 2026-11-03 against YADFOT.CodeFormatter.pas. }
   TFmt = class(TInterfacedObject, IForeignFormatter)
   private
-    procedure Helper(Used, Unused: Integer);
+    procedure Helper(Used, Spared: Integer);
   public
     function FormatLine(const AModule: IInterface; ALen: Integer): Boolean;
     function CanFormatLine(ANumLines: Integer): Boolean;
@@ -16,11 +16,11 @@ type
   { Positive control: a class with NO interface in its heritage still fires. }
   TPlain = class(TObject)
   public
-    function Calc(Used, Unused: Integer): Integer;
+    function Calc(Used, Spared: Integer): Integer;
   end;
 implementation
-procedure TFmt.Helper(Used, Unused: Integer); begin WriteLn(Used); end;
+procedure TFmt.Helper(Used, Spared: Integer); begin WriteLn(Used); end;
 function TFmt.FormatLine(const AModule: IInterface; ALen: Integer): Boolean; begin Result := False; end;
 function TFmt.CanFormatLine(ANumLines: Integer): Boolean; begin Result := False; end;
-function TPlain.Calc(Used, Unused: Integer): Integer; begin Result := Used; end;
+function TPlain.Calc(Used, Spared: Integer): Integer; begin Result := Used; end;
 end.

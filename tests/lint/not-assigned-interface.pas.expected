@@ -8,7 +8,7 @@ not-assigned-interface 39
 !not-assigned-interface 46
 # Supports(..,out V) and V.Method within one and-chain -> absent (sequencing)
 !not-assigned-interface 59
-# V as IBar deref of an unassigned interface -> fires (warning)
-not-assigned-interface 67
+# V as IBar with V nil gives nil, no dereference -> absent (2.8)
+!not-assigned-interface 67
 # multi-hop chain V.Child.Bar with V unassigned -> fires (warning), base of chain
 not-assigned-interface 74

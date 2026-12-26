@@ -35,7 +35,7 @@ compiler refuses that directive (E1030, measured with dcc64 37).
 
 A policy rule for code bases that keep every source 7-bit ASCII. OFF by default. One finding per line (at its first
 non-ASCII character) of a .pas or its text .dfm, at most 100 per file, and one at 1:1 when the file starts with a
-byte order mark (UTF-8 or UTF-16). A binary .dfm is skipped.
+byte order mark (UTF-8 or UTF-16). A binary .dfm is read as its text (2.7).
 
 ## param-name-mismatch
 

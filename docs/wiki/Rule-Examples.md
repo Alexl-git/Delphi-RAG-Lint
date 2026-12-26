@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 756. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -466,7 +466,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 756. A 
 * [`legacy-stack-queue`](Rule-Examples-modernize#legacy-stack-queue) - Non-generic stack or queue read through a cast
 * [`legacy-tlist`](Rule-Examples-modernize#legacy-tlist) - Non-generic list read through a cast
 * [`manual-min-max`](Rule-Examples-modernize#manual-min-max) - An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange
-* [`unreadable-literal`](Rule-Examples-modernize#unreadable-literal) - Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 13) so the magnitude reads at a glance.
+* [`unreadable-literal`](Rule-Examples-modernize#unreadable-literal) - Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 11 and later) so the magnitude reads at a glance.
 
 ## naming
 
@@ -517,6 +517,10 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 756. A 
 * [`control-fixed-bounds`](Rule-Examples-platform#control-fixed-bounds) - Control bounds set to a fixed pixel value in code -- does not follow screen scaling
 * [`default-encoding-io`](Rule-Examples-platform#default-encoding-io) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt
 * [`deprecated-rtl-function`](Rule-Examples-platform#deprecated-rtl-function) - Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
+* [`font-is-optional-in-windows`](Rule-Examples-platform#font-is-optional-in-windows) - A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages
+* [`font-needs-office`](Rule-Examples-platform#font-needs-office) - A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
+* [`font-needs-windows-11`](Rule-Examples-platform#font-needs-windows-11) - A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font is shown and the layout changes
+* [`font-not-from-windows`](Rule-Examples-platform#font-not-from-windows) - A form or code names a font that is in no list of Windows 10, Windows 11 or Office fonts: another maker's font, an own one or a typing error
 * [`gettickcount-wraparound`](Rule-Examples-platform#gettickcount-wraparound) - GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations.
 * [`inline-assembly`](Rule-Examples-platform#inline-assembly) - Inline asm block -- not portable across compilers/platforms; prefer Pascal where possible.
 * [`locale-sensitive-conversion`](Rule-Examples-platform#locale-sensitive-conversion) - Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.
@@ -536,6 +540,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 756. A 
 * [`disallowed-name`](Rule-Examples-policy#disallowed-name) - Use of an identifier the project configuration disallows -- see the configured reason
 * [`disallowed-type`](Rule-Examples-policy#disallowed-type) - Use of a type the project configuration disallows -- see the configured reason
 * [`file-header`](Rule-Examples-policy#file-header) - File does not start with the configured header (lint config key header, else drag-lint-header.txt)
+* [`font-file-shipped`](Rule-Examples-policy#font-file-shipped) - A font file is linked into the program ($R), loaded by it (AddFontResource) or installed by its setup script: a font that comes with Windows may not be redistributed, any other needs a licence that allows it
 * [`source-non-ascii`](Rule-Examples-policy#source-non-ascii) - Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark
 
 ## project wide

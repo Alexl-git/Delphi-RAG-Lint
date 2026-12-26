@@ -158,7 +158,8 @@ uses
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.RegenProc,
   DRagLint.FieldRepo.RegenPlan,  // dl:ok uses-global-census@677d -- REVIEWED 2026-12-03 INT-165: shares the regen-plan file-name constants on purpose (one plan directory layout)
-  DRagLint.FieldRepo.RegenVerify;
+  DRagLint.FieldRepo.RegenVerify,
+  DRagLint.Core.DirWalk;
 
 const
   EXIT_OK = 0;
@@ -879,7 +880,7 @@ begin
         VQuery.Next;
       end;
       var VDir := TPath.Combine(FPlan.Dir, RG_DIR_DROPPED);
-      TDirectory.CreateDirectory(VDir);
+      CreateFolderIfMissing(VDir);
       TFile.WriteAllText(TPath.Combine(VDir, VItem + '.csv'), VLines.ToString, TEncoding.UTF8);
       Journal('DROPPED', Format('%s: %d row(s) -> %s\%s.csv', [VItem, VRows, RG_DIR_DROPPED, VItem]));
     finally

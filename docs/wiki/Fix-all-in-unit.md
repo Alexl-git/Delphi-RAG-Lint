@@ -21,7 +21,7 @@ then right-click a tree node and choose "Fix all in unit".
 * The item is ENABLED only when at least one finding in the unit has a
   registered fix, and its caption says how many: "Fix all in unit (3)". It is
   offered from the Diagnostics root and from any Diagnostics row.
-* `param-name-prefix` is ON by default since 1.52.2 (accepted prefixes
+* `param-name-prefix` is OFF by default since 2.8 (accepted prefixes
   `naming.param_prefixes`, default `p`, `A`; a parameter wearing the field
   prefix `F` is always reported; a typed Hungarian prefix is accepted while
   `naming.param_hungarian` is `allowed`; `Sender`, single-letter names and the names in `naming.param_exempt` (default `Value`, `Source`, `Owner`) are exempt). Its fix is OPT-IN (owner 2026-11-20): it runs only when the run names the rule (`--rule`, `--enable` or `--fix-rule param-name-prefix`), never in a blanket Fix all / `--fix --apply`. It adds
@@ -94,7 +94,7 @@ Without `--apply` the command is a DRY RUN: it reports what it would fix
 and writes no source file and no index. With `--apply`, naming fixes may
 first reindex stale owning project indexes. Always dry-run first.
 
-Only rules marked fixable are applied; 166 of the 761 rules are fixable
+Only rules marked fixable are applied; 166 of the 766 rules are fixable
 (`drag-lint rules --json` reports a `fixable` field per rule).
 
 ## What it needs

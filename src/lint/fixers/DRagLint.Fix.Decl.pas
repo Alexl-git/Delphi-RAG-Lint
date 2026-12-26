@@ -44,6 +44,9 @@ const
   DECL_CLASS_START  = '^\s*[A-Za-z_]\w*\s*(?:<[^>]*>)?\s*=\s*(?:packed\s+)?(?:class|object)\b(?!\s+of\b)(?!\s*;)';
   DECL_VISIBILITY   = '^\s*(strict\s+)?(private|protected|public|published|automated)\s*$';
   DECL_STMT_END     = ';\s*(//.*|\{[^}]*\})?\s*$';
+  NO_PLAIN_HEAD     = 'the head of the routine is not written in a way the fix can read';
+  NO_ONE_DECLARATION = 'no single declaration of the routine was found in this file';
+  MAY_BE_INTERFACE  = 'the method may implement an interface, whose declaration would have to change too';
   DECL_BAD_STATIC   = '\b(virtual|override|dynamic|message|abstract|reintroduce|static|class)\b';
 
 type
@@ -539,7 +542,7 @@ end;
   declaration. Declines for a grouped name list, an overloaded or unpaired method, a parameter the declaration
   spells differently, and (v167) a method of a class that may implement an interface -- the interface keeps the
   old parameter list, so the fixed unit does not compile (E2211). }
-function FixMissingConstParam(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@29eb -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: 11 Exit statements, a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the interface-implementation decline)
+function FixMissingConstParam(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@047e -- REVIEWED 2026-12-25 FIXPROOF28, first 2026-12-04: a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the interface-implementation decline)
 var
   Line, Name, Kind, QName: string;
   K, DeclLine, SemiLine, SemiCol, I, Col: Integer;
@@ -555,14 +558,15 @@ begin
   Line:= ALines[AFinding.StartLine - 1];
   if (AFinding.StartCol < 1) or (AFinding.EndCol > Length(Line) + 1) then Exit;
   Name:= Copy(Line, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
-  if not DcLoneParamAt(ALines, AFinding.StartLine, AFinding.StartCol, Length(Name)) then Exit;
+  if not DcLoneParamAt(ALines, AFinding.StartLine, AFinding.StartCol, Length(Name)) then
+    Exit(RefuseFix(AFinding, Format('%s shares its type with other parameters, or already has a modifier', [Name])));
   K:= DcHeaderKeywordLine(ALines, AFinding.StartLine);
-  if (K = 0) or not DcParseHead(ALines[K - 1], Kind, QName) then Exit;
-  if not DcHeaderEnd(ALines, K, SemiLine, SemiCol) or (SemiLine < AFinding.StartLine) then Exit;
-  if (not QName.Contains('.')) and (DcIndentOf(ALines[K - 1]) <> 0) then Exit;
+  if (K = 0) or not DcParseHead(ALines[K - 1], Kind, QName) or (not DcHeaderEnd(ALines, K, SemiLine, SemiCol)) or (SemiLine < AFinding.StartLine) then
+    Exit(RefuseFix(AFinding, NO_PLAIN_HEAD));
+  if (not QName.Contains('.')) and (DcIndentOf(ALines[K - 1]) <> 0) then Exit(RefuseFix(AFinding, 'the routine is nested or declared in a class'));
   Found:= DcLookupDecl(ALines, K, QName, DeclLine);
-  if (Found = dlAmbiguous) or ((Found = dlNone) and (QName.Contains('.'))) then Exit;
-  if QName.Contains('.') and DcClassMayImplementIntf(ALines, DcClassOf(QName)) then Exit;
+  if (Found = dlAmbiguous) or ((Found = dlNone) and (QName.Contains('.'))) then Exit(RefuseFix(AFinding, NO_ONE_DECLARATION));
+  if QName.Contains('.') and DcClassMayImplementIntf(ALines, DcClassOf(QName)) then Exit(RefuseFix(AFinding, MAY_BE_INTERFACE));
   E:= DcNewEdit(AFinding, tekReplaceInLine, AFinding.StartLine);
   E.Col       := AFinding.StartCol;
   E.EndCol    := AFinding.EndCol;
@@ -573,7 +577,7 @@ begin
     Result:= [E];
     Exit;
   end;
-  if not DcHeaderEnd(ALines, DeclLine, SemiLine, SemiCol) then Exit;
+  if not DcHeaderEnd(ALines, DeclLine, SemiLine, SemiCol) then Exit(RefuseFix(AFinding, NO_PLAIN_HEAD));
   Hits:= 0;
   HitLine:= 0;
   HitCol := 0;
@@ -588,7 +592,7 @@ begin
         HitCol := Col;
       end;
     end;
-  if Hits <> 1 then Exit;
+  if Hits <> 1 then Exit(RefuseFix(AFinding, Format('the declaration writes the parameter %s in another way', [Name])));
   E2:= DcNewEdit(AFinding, tekReplaceInLine, HitLine);
   E2.Col       := HitCol;
   E2.EndCol    := HitCol + Length(Name);
@@ -932,7 +936,7 @@ end;
   method or class (RTTI surface: a [Test] / [Setup] method's shape belongs to the framework that reads it) or a
   class that may implement an interface. A method reference to the result breaks visibly at compile time -- hence
   the risky tag. }
-function FixMethodCouldBeStatic(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9c49 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: 10 Exit statements, a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the attribute / interface decline)
+function FixMethodCouldBeStatic(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@e4a1 -- REVIEWED 2026-12-25 FIXPROOF28, first 2026-12-04: a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the attribute / interface decline)
 var
   Kind, QName, Tail: string;
   K, DeclLine, SemiLine, SemiCol, I: Integer;
@@ -941,17 +945,19 @@ begin
   Result:= nil;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   K:= DcHeaderKeywordLine(ALines, AFinding.StartLine);
-  if (K = 0) or not DcParseHead(ALines[K - 1], Kind, QName) or (not QName.Contains('.')) then Exit;
-  if (Kind <> 'function') and (Kind <> 'procedure') then Exit;
-  if DcLookupDecl(ALines, K, QName, DeclLine) <> dlFound then Exit;
-  if not DcSectionIsSafe(ALines, DeclLine) then Exit;
-  if DcAttributed(ALines, DeclLine, DcClassOf(QName)) or DcClassMayImplementIntf(ALines, DcClassOf(QName)) then Exit;
-  if not DcHeaderEnd(ALines, DeclLine, SemiLine, SemiCol) then Exit;
+  if (K = 0) or not DcParseHead(ALines[K - 1], Kind, QName) or (not QName.Contains('.')) or not MatchStr(Kind, ['function', 'procedure']) then
+    Exit(RefuseFix(AFinding, NO_PLAIN_HEAD));
+  if DcLookupDecl(ALines, K, QName, DeclLine) <> dlFound then Exit(RefuseFix(AFinding, NO_ONE_DECLARATION));
+  if not DcSectionIsSafe(ALines, DeclLine) then
+    Exit(RefuseFix(AFinding, 'the method is published, or its section is not known'));
+  if DcAttributed(ALines, DeclLine, DcClassOf(QName)) then Exit(RefuseFix(AFinding, 'the method or its class has an attribute'));
+  if DcClassMayImplementIntf(ALines, DcClassOf(QName)) then Exit(RefuseFix(AFinding, MAY_BE_INTERFACE));
+  if not DcHeaderEnd(ALines, DeclLine, SemiLine, SemiCol) then Exit(RefuseFix(AFinding, NO_PLAIN_HEAD));
   Tail:= '';
   for I:= DeclLine to DcDirectivesLast(ALines, SemiLine) do Tail:= Tail + ' ' + ALines[I - 1];
-  if TRegEx.IsMatch(Tail, DECL_BAD_STATIC, [roIgnoreCase]) then Exit;
-  if not DcClassPrefixEdit(AFinding, ALines, K, EImpl) then Exit;
-  if not DcClassPrefixEdit(AFinding, ALines, DeclLine, EDecl) then Exit;
+  if TRegEx.IsMatch(Tail, DECL_BAD_STATIC, [roIgnoreCase]) then Exit(RefuseFix(AFinding, 'a directive of the method does not go with static'));
+  if not (DcClassPrefixEdit(AFinding, ALines, K, EImpl) and DcClassPrefixEdit(AFinding, ALines, DeclLine, EDecl)) then
+    Exit(RefuseFix(AFinding, NO_PLAIN_HEAD));
   ESemi:= DcNewEdit(AFinding, tekReplaceInLine, SemiLine);
   ESemi.Col       := SemiCol;
   ESemi.EndCol    := SemiCol + 1;

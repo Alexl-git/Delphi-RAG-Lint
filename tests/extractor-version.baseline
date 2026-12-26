@@ -1450,7 +1450,7 @@
 #   2026-12-25 IDEFIX27 (same 2.6.0, re-pinned without a bump): Index.ManifestWrite only -- register-project writes the manifest this engine reads and adds no second section; RegisterExitCode. No parse, no emitted row changes.
 # superseded: 2.6.0|920153780b6ab3d6e9b3b7dc3c2c0e2460f5fae8f8526bb2c2301d2f22a90a43
 #   2026-12-25 2.6.0 -> 2.7.0 (INT27, ONE bump for the 2.7 lanes): EXTR27 (forms saved in binary form, forms over the size limit only by their pictures, a routine value as a bare statement), LOCK27 (a file held by another program is tried again and named), IDEFIX27 (Index.ManifestWrite, hash only); the 2.7 resolver group rides the same re-parse.
-2.7.0|ac9c4afdac2f8166b40f7cd623210a341f25bd9ab86d0a2dcd94834b401d0b75
+2.8.0|6ee4e7d8506757bcb4e8dbeeba9f47eadabf961958c638ee19fed31eb438a620
 # superseded: 2.4.0|ffcd6f9056ec46037b2a33c31b9fa1afe335abfd4bb85edbf6f8c4d05bede80d
 #   2026-12-23 2.4.0 -> 2.5.0 (INT25, ONE bump for the 2.5 lanes): MISSINGDOCALIAS25, CLASSCONSTVIS25, THREADVARFLAG25, LIBNONUNIT25, DOFDEFINES26, DOFFINGERPRINT25; the 2.5 resolver group rides the same re-parse.
 # superseded: 2.3.0|7b3d5ce4bbed46762f76ebea6d4e8143101c565321ea841fe2ad6b5069654d63
