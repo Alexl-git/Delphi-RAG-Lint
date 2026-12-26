@@ -531,7 +531,7 @@ begin
   Assert.AreNotEqual(FontPagePath(Fonts), FontPagePath(Other), 'two projects of the same name');
   Assert.AreNotEqual(FontPagePath(Change), FontPagePath(Sized));
   Assert.AreNotEqual(FontPagePath(Fonts), FontPagePath(Change));
-  Assert.StartsWith(TPath.GetTempPath, FontPagePath(Fonts));
+  Assert.StartsWith(TPath.GetTempPath, FontPagePath(Fonts));  // dl-hyg:ok compares a name; nothing is written
 end;
 
 procedure TDLV290FontIdeTest.Bridge_ChooseFont;

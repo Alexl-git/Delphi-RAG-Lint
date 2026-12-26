@@ -546,19 +546,23 @@ end;
   which keeps every backslash. A value with quotes is escaped for CommandLineToArgvW; ValueError lets only those through that
   SplitCommandLine gives back unchanged. }
 function Quoted(const pValue: string): string;
-var
-  Slashes: Integer;
 begin
   if not pValue.Contains(QUOTE) then Exit(QUOTE + pValue + QUOTE);
-  Result := QUOTE;
-  Slashes:= 0;
-  for var C: Char in pValue do
-  begin
-    if C = QUOTE then Result:= Result + StringOfChar(BACKSLASH, Slashes + 1);
-    Slashes:= if C = BACKSLASH then Slashes + 1 else 0;
-    Result := Result + C;  { one argument of a command line }
+  var Line: TStringBuilder:= TStringBuilder.Create;
+  try
+    Line.Append(QUOTE);
+    var Slashes: Integer:= 0;
+    for var C: Char in pValue do
+    begin
+      if C = QUOTE then Line.Append(BACKSLASH, Slashes + 1);
+      Slashes:= if C = BACKSLASH then Slashes + 1 else 0;
+      Line.Append(C);
+    end;
+    Line.Append(BACKSLASH, Slashes).Append(QUOTE);
+    Result:= Line.ToString;
+  finally
+    Line.Free;
   end;
-  Result:= Result + StringOfChar(BACKSLASH, Slashes) + QUOTE;
 end;
 
 { True when the engine reads the quoted value back as one argument with this text, and the switch behind it as the next one. }

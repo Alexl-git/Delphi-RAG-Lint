@@ -1771,7 +1771,7 @@ Described in [link-orm](../../docs/wiki/link-orm.md).
 every --fix row carries fix_tier certain / possible / suggestion; a batch --apply writes certain only; --diff and --preview-json print the plan.
 
 ```text
-drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]
+drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>[,<id>...]|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |

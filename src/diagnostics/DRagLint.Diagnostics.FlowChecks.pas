@@ -9027,7 +9027,7 @@ begin
     about 60 s (liveness window 1.5 -> 52 s, replay 1.8 -> 13 s); run them only when kept. }
   WantByValue := (not Assigned(AKeep)) or AKeep(RULE_UBA) or AKeep(RULE_MAYBE_UBA); { 1.52 EX1 fold }
   WantOutArgs := (not Assigned(AKeep)) or AKeep('local-only-out-arg') or AKeep('dead-store-before-out-arg');
-  WantUba        := Kept('used-before-assignment');
+  WantUba        := Kept(RULE_UBA) or Kept(RULE_MAYBE_UBA); { one pass finds the proved and the uncertain ones }
   WantIface      := Kept('not-assigned-interface');
   WantDoubleFree := Kept('double-free');
   WantResult     := Kept('function-result-not-set');
@@ -9036,7 +9036,7 @@ begin
   WantWriteOnly  := Kept('write-only-local');
   WantSplit      := Kept('split-variable');
   WantLoopVar    := Kept('loop-var-after-loop');
-  WantLeak       := Kept('object-leak');
+  WantLeak       := Kept(RULE_LEAK) or Kept(RULE_MAYBE_LEAK);
   NeedAssigned   := WantUba or WantIface or WantResult or WantOutParam;
   NeedLive       := WantOverwrite or WantWriteOnly or WantSplit or WantOutArgs;
   NeedMembers    := WantLeak or WantOverwrite or WantDoubleFree;
