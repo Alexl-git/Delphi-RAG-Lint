@@ -332,3 +332,10 @@ override-changes-default-param	tests\dltester\areas\v270newrulea\DLT.V270newrule
 start-value-lost-in-trygetvalue	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 rtl-result-discarded	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
 dfm-tab-order-not-visual	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
+mixed-and-or-without-brackets	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+same-call-twice-in-a-row	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+inline-body-after-call	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+warning-message-off-not-restored	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+var-param-could-be-out	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+local-hides-unit-level-name	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas
+interface-name-used-only-here	tests\dltester\areas\v290w37\DLT.V290w37.Rules.pas

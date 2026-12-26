@@ -5420,6 +5420,32 @@ begin
 end;
 ```
 
+## mixed-and-or-without-brackets
+
+and and or in one condition without brackets around the and: A or B and C means A or (B and C)
+
+In Pascal, and binds tighter than or. The first version lets everybody in who is an administrator, also with a locked account, and nobody sees it in the review.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function MayOpen(AIsOwner, AIsAdmin, AIsLocked: Boolean): Boolean;
+begin
+  Result := AIsAdmin or AIsOwner and not AIsLocked;
+end;
+```
+
+**Right**
+
+```pascal
+function MayOpen(AIsOwner, AIsAdmin, AIsLocked: Boolean): Boolean;
+begin
+  Result := (AIsAdmin or AIsOwner) and not AIsLocked;
+end;
+```
+
 ## money-as-float
 
 Money amount held as floating point

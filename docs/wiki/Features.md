@@ -161,7 +161,7 @@ Rules, autofix, suppression markers and project-wide checks.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 299 | 48 |
+| bug-patterns | 301 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
@@ -173,11 +173,11 @@ Rules, autofix, suppression markers and project-wide checks.
 | metrics | 8 | - |
 | modernize | 14 | 10 |
 | naming | 16 | 10 |
-| other | 20 | 4 |
+| other | 22 | 4 |
 | platform | 20 | 4 |
 | policy | 8 | - |
-| project-wide | 83 | 9 |
-| refactoring | 42 | 19 |
+| project-wide | 84 | 9 |
+| refactoring | 43 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
 | security | 77 | 2 |
@@ -297,6 +297,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [metrics duplication percentage, taint-ssrf](v169-sonar-3) | `metrics`; `lint-all` |  |
 | [Misread-code rules: code that does not do what it seems to do](misread-code-rules) | `lint`; `lint-all` |  |
 | [Monitor on Self lint rule (OFF)](lock-on-shared-object) | `lint` |  |
+| [Names, parameters, calls and directives of one unit: seven rules (OFF)](local-rules) | `lint-all`; `lint` |  |
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](nil-use-and-hiding-rules) | `lint` |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |

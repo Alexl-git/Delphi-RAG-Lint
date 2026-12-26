@@ -576,7 +576,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "9cb3c314bc5e930071c737ca7ef9fd4b6ca662d02b5db76ff78a67def11c3259",
+    "hash": "f2a2827f68bc457494e30f18b049432bb16f15f6039660233c61d294fe4f63da",
     "version": "2.7.0"
   },
   "features/fix-all-reliability.md": {
@@ -1861,6 +1861,10 @@
   },
   "features/v290-taint-resource-injection.md": {
     "hash": "75ad5eeaf91f883ea2b370333f205c894c7be84c69e9f79082914a80e8481757",
+    "version": "2.7.0"
+  },
+  "features/v290-local-rules.md": {
+    "hash": "0655ded4e53c2ce8248f8f71e5be8381dcc7889146c671152e902dfeba88930f",
     "version": "2.7.0"
   },
   "features/verify-before-write.md": {

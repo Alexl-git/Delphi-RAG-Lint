@@ -18085,6 +18085,46 @@
       }
     },
     {
+      "id": "v290-local-rules",
+      "title": "Names, parameters, calls and directives of one unit: seven rules (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.9.0",
+      "summary": "Reports and / or without brackets, a repeated call, inline without effect, a message left off, var for out, hidden and unshared names",
+      "intro": "Read this to see what the seven rules report, what each of them leaves alone, and what interface-name-used-only-here needs to know about your other programs.",
+      "help": {
+        "what": "Seven lint rules, all OFF by default, no automatic fix. mixed-and-or-without-brackets, same-call-twice-in-a-row, inline-body-after-call and warning-message-off-not-restored read one unit. var-param-could-be-out and local-hides-unit-level-name also need the index. interface-name-used-only-here runs in lint-all, for a program only.",
+        "when": "Use them in a review, or once over a project you take over. Start with mixed-and-or-without-brackets: it reports conditions that do not mean what they seem to say.",
+        "example": "drag-lint lint-all --db App.sqlite --enable mixed-and-or-without-brackets,same-call-twice-in-a-row",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "local-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable mixed-and-or-without-brackets"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint Orders.pas --db <db> --rule var-param-could-be-out"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which conditions mix and and or without brackets?",
+          "command": "drag-lint lint-all --db <db> --rule mixed-and-or-without-brackets"
+        },
+        {
+          "ask": "Which routines in an interface section does no other unit use?",
+          "command": "drag-lint lint-all --db <db> --rule interface-name-used-only-here"
+        }
+      ]
+    },
+    {
       "id": "structure-new-only",
       "title": "New findings only (Structure form)",
       "group": "linting",
@@ -51844,6 +51884,26 @@
         "wikiAnchor": "inline-assembly"
       },
       {
+        "id": "rule.inline-body-after-call",
+        "title": "inline-body-after-call",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Body of an inline routine stands below a call of it in the same unit: that call is not expanded, and the compiler does not say so (other, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule inline-body-after-call"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "inline-body-after-call"
+      },
+      {
         "id": "rule.inline-declaration-captured-by-anonymous",
         "title": "inline-declaration-captured-by-anonymous",
         "group": "linting",
@@ -51982,6 +52042,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "interface-holder-of-non-refcounted"
+      },
+      {
+        "id": "rule.interface-name-used-only-here",
+        "title": "interface-name-used-only-here",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Routine or constant of the interface section that only the implementation of its own unit uses. Needs every program that compiles the un... (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule interface-name-used-only-here"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "interface-name-used-only-here"
       },
       {
         "id": "rule.interface-object-mixing",
@@ -52462,6 +52542,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "local-field-prefix"
+      },
+      {
+        "id": "rule.local-hides-unit-level-name",
+        "title": "local-hides-unit-level-name",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit (structure, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule local-hides-unit-level-name"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "local-hides-unit-level-name"
       },
       {
         "id": "rule.local-only-out-arg",
@@ -53482,6 +53582,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "missing-inherited-dtor"
+      },
+      {
+        "id": "rule.mixed-and-or-without-brackets",
+        "title": "mixed-and-or-without-brackets",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "and and or in one condition without brackets around the and: A or B and C means A or (B and C) (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule mixed-and-or-without-brackets"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "mixed-and-or-without-brackets"
       },
       {
         "id": "rule.mixed-case-hex",
@@ -56462,6 +56582,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "rule-skipped-budget"
+      },
+      {
+        "id": "rule.same-call-twice-in-a-row",
+        "title": "same-call-twice-in-a-row",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The same call with the same arguments stands twice in a row (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule same-call-twice-in-a-row"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "same-call-twice-in-a-row"
       },
       {
         "id": "rule.same-variable-two-var-params",
@@ -59644,6 +59784,26 @@
         "wikiAnchor": "value-param-assigned"
       },
       {
+        "id": "rule.var-param-could-be-out",
+        "title": "var-param-could-be-out",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "var parameter that the routine always writes before it reads it: out says so to the caller (refactoring, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule var-param-could-be-out"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "var-param-could-be-out"
+      },
+      {
         "id": "rule.var-param-never-written",
         "title": "var-param-never-written",
         "group": "linting",
@@ -59802,6 +59962,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "waitfor-synchronize-deadlock"
+      },
+      {
+        "id": "rule.warning-message-off-not-restored",
+        "title": "warning-message-off-not-restored",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "One compiler message switched off ({$WARN X OFF}) between two routines or inside one and not switched back on: it stays off for the rest of the... (other, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule warning-message-off-not-restored"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "warning-message-off-not-restored"
       },
       {
         "id": "rule.warnings-off-not-restored",

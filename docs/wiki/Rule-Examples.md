@@ -185,6 +185,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`missing-inherited-call`](Rule-Examples-bug-patterns-e-m#missing-inherited-call) - Component hook override without inherited
 * [`missing-inherited-ctor`](Rule-Examples-bug-patterns-e-m#missing-inherited-ctor) - Constructor without an inherited call
 * [`missing-inherited-dtor`](Rule-Examples-bug-patterns-e-m#missing-inherited-dtor) - Destructor without an inherited call
+* [`mixed-and-or-without-brackets`](Rule-Examples-bug-patterns-e-m#mixed-and-or-without-brackets) - and and or in one condition without brackets around the and: A or B and C means A or (B and C)
 * [`money-as-float`](Rule-Examples-bug-patterns-e-m#money-as-float) - Money amount held as floating point
 * [`multiple-loop-jumps`](Rule-Examples-bug-patterns-e-m#multiple-loop-jumps) - A loop with more than one Break or Continue (Sonar S135)
 * [`mutable-dictionary-key`](Rule-Examples-bug-patterns-e-m#mutable-dictionary-key) - Dictionary key whose GetHashCode reads a field that can change after the key was added
@@ -242,6 +243,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 
 ## bug patterns, S-Z
 
+* [`same-call-twice-in-a-row`](Rule-Examples-bug-patterns-s-z#same-call-twice-in-a-row) - The same call with the same arguments stands twice in a row
 * [`same-variable-two-var-params`](Rule-Examples-bug-patterns-s-z#same-variable-two-var-params) - One variable passed to two parameters that can change it
 * [`screen-cursor-not-restored`](Rule-Examples-bug-patterns-s-z#screen-cursor-not-restored) - Screen.Cursor set to a busy cursor and not restored in a finally: an exception or Exit leaves the hourglass on
 * [`self-as-interface-in-constructor`](Rule-Examples-bug-patterns-s-z#self-as-interface-in-constructor) - Self handed out as an interface while construction can still free the object
@@ -506,11 +508,13 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`halt-in-library`](Rule-Examples-other#halt-in-library) - Halt/ExitProcess in a unit ends the whole process from code no caller can see -- raise an exception or return an error and let the main program decide.
 * [`hardcoded-string`](Rule-Examples-other#hardcoded-string) - String literal with text for people in a statement: use a resourcestring
 * [`inherited-bare`](Rule-Examples-other#inherited-bare) - Bare 'inherited' call - verify it invokes the intended ancestor method
+* [`inline-body-after-call`](Rule-Examples-other#inline-body-after-call) - Body of an inline routine stands below a call of it in the same unit: that call is not expanded, and the compiler does not say so
 * [`outputdebugstring`](Rule-Examples-other#outputdebugstring) - OutputDebugString -- debug output left in code; remove it or guard with {$IFDEF DEBUG}.
 * [`report-memory-leaks-in-release`](Rule-Examples-other#report-memory-leaks-in-release) - ReportMemoryLeaksOnShutdown := True outside a positive DEBUG conditional ({$IFDEF DEBUG}, {$IFNDEF RELEASE}, {$IF DEFINED(DEBUG)}): the release build then shows the leak report to the customer. Guard it or assign DebugHook \<> 0
 * [`shared-marker-legacy-shape`](Rule-Examples-other#shared-marker-legacy-shape) - Legacy two-slash dl:shared marker: the reader only honours the tag as the FIRST token of its own comment, so this unit reads as UNSHARED and adding a project silently drops the listed ones -- move the tag to the front: // dl:shared A, B // note
 * [`todo-comment`](Rule-Examples-other#todo-comment) - Comment starts with an open-work marker (TODO, FIXME)
 * [`undocumented-check-suppression`](Rule-Examples-other#undocumented-check-suppression) - Range/overflow checking is switched off with no explaining comment just above -- say why it is safe.
+* [`warning-message-off-not-restored`](Rule-Examples-other#warning-message-off-not-restored) - One compiler message switched off ({$WARN X OFF}) between two routines or inside one and not switched back on: it stays off for the rest of the unit
 * [`writeln-in-source`](Rule-Examples-other#writeln-in-source) - Direct WriteLn call -- consider a logger.
 
 ## platform
@@ -582,6 +586,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`ifdef-undefined-symbol`](Rule-Examples-project-wide#ifdef-undefined-symbol) - IFDEF/IFNDEF/defined() tests a symbol no build of the project defines -- dead branch, usually a typo
 * [`init-order-hazard`](Rule-Examples-project-wide#init-order-hazard) - An initialization section reaches a global that a unit initializing later in the computed order sets in its own initialization -- works by accident in one uses order, reads an unset variable in another
 * [`interface-holder-of-non-refcounted`](Rule-Examples-project-wide#interface-holder-of-non-refcounted) - An interface variable is assigned a TComponent-like object: \_AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref\_types)
+* [`interface-name-used-only-here`](Rule-Examples-project-wide#interface-name-used-only-here) - Routine or constant of the interface section that only the implementation of its own unit uses. Needs every program that compiles the unit in the index; silent for packages and libraries
 * [`interface-reference-cycle`](Rule-Examples-project-wide#interface-reference-cycle) - Interface reference cycle (ARC leak)
 * [`is-always-true`](Rule-Examples-project-wide#is-always-true) - x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref\_types)
 * [`is-never-true`](Rule-Examples-project-wide#is-never-true) - x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref\_types), and a 1.46 parse for sealed
@@ -675,6 +680,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`use-last-element`](Rule-Examples-refactoring#use-last-element) - L\[L.Count - 1] reads the last element; write L.Last.
 * [`used-as-enum`](Rule-Examples-refactoring#used-as-enum) - A variable, parameter, field, property or dataset field that the unit only compares with, tests with `in`, case's over or assigns a closed set of 2-10 code literals (short strings / characters, or byte-sized integers; an integer needs a case or three values): make it an enum (a column: D\_BYTETAG). Any other compare, an ordering compare or a range taints it. Project view: repo enum-candidates. OFF by default
 * [`value-param-assigned`](Rule-Examples-refactoring#value-param-assigned) - By-value parameter used as a local variable
+* [`var-param-could-be-out`](Rule-Examples-refactoring#var-param-could-be-out) - var parameter that the routine always writes before it reads it: out says so to the caller
 * [`var-param-never-written`](Rule-Examples-refactoring#var-param-never-written) - var parameter that is never written
 * [`variant-in-loop`](Rule-Examples-refactoring#variant-in-loop) - Arithmetic on a Variant inside a loop (late-bound calls)
 
@@ -822,6 +828,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 765. A 
 * [`inline-declaration-explicit-type`](Rule-Examples-structure#inline-declaration-explicit-type) - Inline declaration without a written type (var X := ..., for var I := ..., for var S in ..., const C = ...): the type is inferred from the initializer -- write it (var X: Integer := 5) where the code style asks for explicit types.
 * [`interface-without-guid`](Rule-Examples-structure#interface-without-guid) - Interface declared without a GUID -- Supports / QueryInterface / 'as' cannot ask for it; add \['{...}'] (Ctrl+Shift+G in the IDE).
 * [`line-too-long`](Rule-Examples-structure#line-too-long) - Line longer than 1020 characters -- dcc64 compiles it only at some file offsets (F2069)
+* [`local-hides-unit-level-name`](Rule-Examples-structure#local-hides-unit-level-name) - Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit
 * [`local-shadows-field`](Rule-Examples-structure#local-shadows-field) - Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes
 * [`method-order`](Rule-Examples-structure#method-order) - Method bodies are not in the order of the class declaration
 * [`mixed-case-hex`](Rule-Examples-structure#mixed-case-hex) - Hex literal mixes upper- and lower-case digits -- pick one case so the value reads consistently.

@@ -25,11 +25,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `taint-path-traversal`: the folder argument of `TZipFile.Extract` counts for text from another machine.
 - `regex-created-in-loop` is silent when the pass that makes the call is the last one (`Exit`, `raise` or `Break` always follows).
 - `repeated-type-switch` counts `case` statements over fields of one name but different enumerations apart.
+- Seven new rules about one unit, all off by default: `mixed-and-or-without-brackets` (`A or B and C`), `same-call-twice-in-a-row`, `inline-body-after-call` (the compiler does not expand such a call and does not say so), `warning-message-off-not-restored` (`{$WARN X OFF}`), `var-param-could-be-out`, `local-hides-unit-level-name`, `interface-name-used-only-here` (`lint-all`, programs only).
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
 - Class and record helpers: the helper that is active at the place comes before the members of the type itself, also for `X.M`. The `overload` routines of a type and of its helper are one set, and the arguments choose. A number, a text or a Boolean is never passed to a pointer such as `PByte` or `PInteger`. Where two helpers of the same type are in reach nothing is bound.
 - Effects of a routine: a function that keeps its answers in a dictionary of its own object, and its callers, are "not proven" and no longer "writes its own fields". `TFile.ReadAllText`, `TFile.OpenRead` and a stream opened with `fmOpenRead` are no longer "writes global state".
+- `code-list var-params`: a method called as `Reader.Fill(N)` was taken for an event handler and left out; it is listed now.
 
 ### Repository
 - A test run that selects no test fails and says why.

@@ -525,6 +525,72 @@ begin
 end;
 ```
 
+## inline-body-after-call
+
+Body of an inline routine stands below a call of it in the same unit: that call is not expanded, and the compiler does not say so
+
+The compiler expands an inline routine only where it has already read the body. Here it makes a normal call in the loop and says nothing about it: the word inline has no effect.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Steps;
+
+interface
+
+function SquaredSteps(const AValues: array of Double): Double;
+function Square(AValue: Double): Double; inline;
+
+implementation
+
+function SquaredSteps(const AValues: array of Double): Double;
+var
+  Index: Integer;
+begin
+  Result := 0;
+  for Index := 1 to High(AValues) do
+    Result := Result + Square(AValues[Index] - AValues[Index - 1]);
+end;
+
+function Square(AValue: Double): Double;
+begin
+  Result := AValue * AValue;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Steps;
+
+interface
+
+function SquaredSteps(const AValues: array of Double): Double;
+function Square(AValue: Double): Double; inline;
+
+implementation
+
+function Square(AValue: Double): Double;
+begin
+  Result := AValue * AValue;
+end;
+
+function SquaredSteps(const AValues: array of Double): Double;
+var
+  Index: Integer;
+begin
+  Result := 0;
+  for Index := 1 to High(AValues) do
+    Result := Result + Square(AValues[Index] - AValues[Index - 1]);
+end;
+
+end.
+```
+
 ## outputdebugstring
 
 OutputDebugString -- debug output left in code; remove it or guard with {$IFDEF DEBUG}.
@@ -688,6 +754,95 @@ begin
   Result := Cardinal(UInt64(AValue) * FACTOR);
 end;
 ```
+
+## warning-message-off-not-restored
+
+One compiler message switched off ({$WARN X OFF}) between two routines or inside one and not switched back on: it stays off for the rest of the unit
+
+The message was switched off for one routine that calls an old one on purpose. It stays off for the rest of the unit: the next call of a deprecated routine is compiled without a word.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit OldTotals;
+
+interface
+
+function OldTotal(ACount: Integer): Integer; deprecated 'Use Total';
+function Total(ACount: Integer): Integer;
+function BothAgree(ACount: Integer): Boolean;
+function Shown(ACount: Integer): Integer;
+
+implementation
+
+function OldTotal(ACount: Integer): Integer;
+begin
+  Result := ACount * 2;
+end;
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount + ACount;
+end;
+
+{$WARN SYMBOL_DEPRECATED OFF}
+function BothAgree(ACount: Integer): Boolean;
+begin
+  Result := OldTotal(ACount) = Total(ACount);
+end;
+
+function Shown(ACount: Integer): Integer;
+begin
+  Result := OldTotal(ACount) + 1;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit OldTotals;
+
+interface
+
+function OldTotal(ACount: Integer): Integer; deprecated 'Use Total';
+function Total(ACount: Integer): Integer;
+function BothAgree(ACount: Integer): Boolean;
+function Shown(ACount: Integer): Integer;
+
+implementation
+
+function OldTotal(ACount: Integer): Integer;
+begin
+  Result := ACount * 2;
+end;
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount + ACount;
+end;
+
+{$WARN SYMBOL_DEPRECATED OFF}
+function BothAgree(ACount: Integer): Boolean;
+begin
+  Result := OldTotal(ACount) = Total(ACount);
+end;
+{$WARN SYMBOL_DEPRECATED DEFAULT}
+
+function Shown(ACount: Integer): Integer;
+begin
+  Result := Total(ACount) + 1;
+end;
+
+end.
+```
+
+**Delphi 5**
+
+Delphi 5 has no `$WARN`: only `{$WARNINGS OFF}` and `{$WARNINGS ON}`, for all messages at once.
 
 ## writeln-in-source
 

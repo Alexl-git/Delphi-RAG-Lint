@@ -1622,6 +1622,68 @@ begin
 end;
 ```
 
+## var-param-could-be-out
+
+var parameter that the routine always writes before it reads it: out says so to the caller
+
+var tells the caller to bring a value. Nobody reads it: the caller sets a start value for nothing and has to look into the routine to find that out.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TGrid = class
+  private
+    FColumnWidth: Integer;
+    FRowHeight: Integer;
+  public
+    constructor Create(AColumnWidth, ARowHeight: Integer);
+    procedure CellAt(AX, AY: Integer; var AColumn, ARow: Integer);
+  end;
+
+constructor TGrid.Create(AColumnWidth, ARowHeight: Integer);
+begin
+  inherited Create;
+  FColumnWidth := AColumnWidth;
+  FRowHeight := ARowHeight;
+end;
+
+procedure TGrid.CellAt(AX, AY: Integer; var AColumn, ARow: Integer);
+begin
+  AColumn := AX div FColumnWidth;
+  ARow := AY div FRowHeight;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TGrid = class
+  private
+    FColumnWidth: Integer;
+    FRowHeight: Integer;
+  public
+    constructor Create(AColumnWidth, ARowHeight: Integer);
+    procedure CellAt(AX, AY: Integer; out AColumn, ARow: Integer);
+  end;
+
+constructor TGrid.Create(AColumnWidth, ARowHeight: Integer);
+begin
+  inherited Create;
+  FColumnWidth := AColumnWidth;
+  FRowHeight := ARowHeight;
+end;
+
+procedure TGrid.CellAt(AX, AY: Integer; out AColumn, ARow: Integer);
+begin
+  AColumn := AX div FColumnWidth;
+  ARow := AY div FRowHeight;
+end;
+```
+
 ## var-param-never-written
 
 var parameter that is never written
