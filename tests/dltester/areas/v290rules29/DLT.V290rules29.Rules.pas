@@ -57,6 +57,9 @@ type
     /// <summary>The fixes of unused-unit-in-uses and uses-not-alphabetical name a reason for each entry or clause they leave alone.</summary>
     [Test]
     procedure UsesClauseSaysWhy;
+    /// <summary>The fix of begin-end-pair-not-in-finally says of a transaction that Commit does not belong into a finally.</summary>
+    [Test]
+    procedure TransactionSaysWhy;
   end;
 
 implementation
@@ -201,6 +204,11 @@ begin
   CheckRefusals('uEmptyIf', 'empty-conditional', ['15:only an empty then branch', '20:only an empty then branch', '23:only an empty then branch',
     '23:both branches are empty', '26:a comment between the parts of the if would be lost', '32:the condition spans lines', '37:the if shares a line with other code',
     '43:the else behind the statement would belong to the new if']);
+end;
+
+procedure TDLTV290RulesTest.TransactionSaysWhy;
+begin
+  CheckRefusals('uSaleBook', 'begin-end-pair-not-in-finally', ['22:a transaction ends with Commit or, after an error, with Rollback']);
 end;
 
 procedure TDLTV290RulesTest.UsesClauseSaysWhy;

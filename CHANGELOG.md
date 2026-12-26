@@ -86,6 +86,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New rule `lock-held-over-io` (OFF): a lock is held while a file, a database or the network is used, and another routine needs the lock only for work in memory.
 - New rule `io-in-frequent-ui-event` (OFF): a paint, typing or timer event uses a file, a database or the network.
 - New rule `comment-names-missing-member` (OFF): a comment names `Class.Member` and the class has no such member.
+- The fix of `begin-end-pair-not-in-finally` says of a transaction why it leaves it alone: Commit does not belong into a finally.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
