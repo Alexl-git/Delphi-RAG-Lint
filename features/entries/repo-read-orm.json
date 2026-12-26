@@ -1,0 +1,80 @@
+{
+  "id": "repo-read-orm",
+  "title": "Field repository: read hand-edited ORM units back",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "repo read-orm: a property somebody added to a generated ORM unit, or changed the type of, becomes a change of the field repository and from there a column of the database",
+  "intro": "Read this when developers add a property to a generated ORM class and the table has no such column yet. repo read-orm compares the units with what the generator would write, offers each new property as an unchecked new column with its Firebird type, names changed and removed ones, and writes only the lines you select. repo alter-table or repo ddl then carry the column out.",
+  "help": {
+    "what": "`drag-lint repo read-orm --code-dir <folder> --repo <file>` reads the properties of the units `i<T>.PAS` and `u<T>.PAS` and compares them with what `repo gen-orm` would write. A new property is an `add-column` change, a type that needs another column an update of FIELD_TYPE, a removed property is only named. Every change is unchecked; `--select <id file>` writes the chosen ones to the repository, never to a database. Stored event code and the side of an event stay as they are.",
+    "when": "Use it after somebody edited a generated ORM unit by hand, before the next `repo update-orm` writes the unit again.",
+    "example": "```text\ndrag-lint repo read-orm --code-dir ORM --repo orders.dlrepo\ndirection orm-to-repo, 1 changes, 0 blocked, 1 unchecked\n[1] add-column DL_FIELDS_INFO DEMO_ORDER|NOTE:  -> INTEGER; from property NOTE: Integer (uDEMO_ORDER.PAS:151)\n  (unchecked)\ndry run: nothing written (every change is unchecked: name its id in --select <file>)\n```\n\nshows one property without a column. Write 1 into a file, run it again with --select, and \repo alter-table prints ALTER TABLE \"DEMO_ORDER\" ADD \"NOTE\" INTEGER.",
+    "flags": "`--code-dir <folder>` holds the units; `--repo <file>` or `--project <project file>` names the repository; `--table <T,...>` keeps some tables; `--size <TABLE.FIELD>=<n>[,<scale>]` (repeatable) gives the length of a string or the precision and scale of a TBCD; `--select <id file>` writes, `--dry-run` never does; `--json` prints one document."
+  },
+  "wikiPage": "repo-read-orm",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "read-orm",
+      "example": "drag-lint repo read-orm --code-dir ORM --repo App.dlrepo",
+      "usage": "drag-lint repo read-orm --code-dir <folder> [--table <T,...>] (--repo <file> | --project <project file>) [--size <TABLE.FIELD>=<n>[,<scale>] ...] [--select <id file>] [--dry-run] [--json]",
+      "flags": [
+        {
+          "name": "--code-dir",
+          "arg": "<folder>",
+          "summary": "the folder of the `i<T>.PAS` and `u<T>.PAS` units; sub folders are not read."
+        },
+        {
+          "name": "--table",
+          "arg": "<T,...>",
+          "summary": "only these tables; without it every table of the repository."
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "summary": "the repository file; give this or --project."
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "summary": "the project file the repository is found from; give this or --repo."
+        },
+        {
+          "name": "--size",
+          "arg": "<TABLE.FIELD>=<n>[,<scale>]",
+          "summary": "length of a string or byte array, precision and scale of a TBCD; repeatable."
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>",
+          "summary": "write the changes whose ids the file lists, one per line; all leaves new columns out."
+        },
+        {
+          "name": "--dry-run",
+          "summary": "write nothing, also with --select."
+        },
+        {
+          "name": "--json",
+          "summary": "one JSON document with changeSet, notes and applied."
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo read-orm       --code-dir <folder> [--table <T,...>] (--repo <file> | --project <project file>) [--size <TABLE.FIELD>=<n>[,<scale>] ...] [--select <id file>] [--dry-run] [--json]   (2.9; the properties of hand-edited ORM units i<T>.PAS / u<T>.PAS against the repository: a property gen-orm does not write = add-column, another type that needs another column type = update FIELD_TYPE, a property that is gone is only named; every change is unchecked, only --select writes, and only to the repository -- repo ddl and repo alter-table carry a new column out; all in the id file never takes an add-column; the length of a string and the precision of a TBCD are not declared: BLOCKED until --size gives them; read-only and stored False properties are no columns; stored event code and the sides of events are never touched; exit 1 repository, folder or table missing, 2 usage, --apply without --select or a bad --select file)"]
+    }
+  ],
+  "audience": "both",
+  "related": ["field-repository", "repo-event-side", "repo-read-dfm"],
+  "questions": [
+    {
+      "ask": "Which properties of my ORM units have no column in the database?",
+      "command": "drag-lint repo read-orm --code-dir <folder> --repo <file>"
+    },
+    {
+      "ask": "How does a property I added to a generated ORM class become a column?",
+      "command": "drag-lint repo read-orm --code-dir <folder> --repo <file> --select <id file>   (then repo alter-table)"
+    }
+  ]
+}

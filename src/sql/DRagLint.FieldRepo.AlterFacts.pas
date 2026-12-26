@@ -37,6 +37,7 @@ uses
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.DbProvider,
+  DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.SchemaFacts;
 
 const
@@ -51,11 +52,12 @@ const
   F_NULL_FLAG = 8;
   F_DEFAULT = 9;
   F_IS_DATA = 10;
+  F_PRECISION = 11;
   SQL_COLUMNS =
     'SELECT TRIM("FIELD_NAME"), TRIM(COALESCE("DOMAIN_NAME", '''')), "FIELD_TYPE", COALESCE("FIELD_SUBTYPE", 0), ' +
     'COALESCE("FIELD_LENGTH", 0), COALESCE("FIELD_SCALE", 0), COALESCE("CHAR_LENGTH", 0), COALESCE("STRING_SIZE", 0), ' +
     'COALESCE("NULL_FLAG", 0), COALESCE("DEFAULTVAL", ''''), ' +
-    'CASE WHEN ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1) AND "ISCALCULATED" = 0 AND "ISLOOKUP" = 0 THEN 1 ELSE 0 END ' +
+    'CASE WHEN ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1) AND "ISCALCULATED" = 0 AND "ISLOOKUP" = 0 THEN 1 ELSE 0 END, %s ' +
     'FROM "DL_FIELDS_INFO" WHERE UPPER(TRIM("TABLE_NAME")) = :T ORDER BY "FIELD_NAME"';
   D_NAME = 0;
   D_TYPE = 1;
@@ -85,6 +87,7 @@ begin
   Result.DataType.SubType := pQuery.Fields[F_SUB].AsInteger;
   Result.DataType.ByteLength := pQuery.Fields[F_LENGTH].AsInteger;
   Result.DataType.Scale := pQuery.Fields[F_SCALE].AsInteger;
+  Result.DataType.Precision := pQuery.Fields[F_PRECISION].AsInteger;
   VChars := pQuery.Fields[F_CHARS].AsInteger;
   VStringSize := pQuery.Fields[F_STRING_SIZE].AsInteger;
   Result.DataType.CharLength := if VChars > 0 then VChars else VStringSize;
@@ -140,7 +143,9 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open(SQL_COLUMNS, [Result.TableName]);
+    { the declared precision of a column is there since schema 8 }
+    VQuery.Open(Format(SQL_COLUMNS, [if RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_REGEN
+      then 'COALESCE("' + REPO_COL_FIELD_PRECISION + '", 0)' else '0']), [Result.TableName]);
     while not VQuery.Eof do
     begin
       VColumn := ReadColumn(VQuery);

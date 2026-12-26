@@ -8,7 +8,7 @@
   "summary": "Reads the fields and calc / event code of a DFM into the field repository; a join field gets its own table, a calc over several tables its child end",
   "intro": "Read this when the fields of a form should become rows of the field repository. drag-lint repo read-dfm reads a text or binary DFM and its unit, prints the changes that bring the repository in line with them, and writes only with --apply or --select. What the DFM does not state is reported, never guessed.",
   "help": {
-    "what": "`drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo` reads the persistent fields of a text or binary DFM (data, calculated, lookup, internal-calc and aggregate fields, captions, formats, widths, lookup wiring, OnCalcFields code and field events) and its unit, then prints the changes that bring the field repository in line with them. It writes only with `--apply` or `--select`; a join field gets its own table, and what the DFM does not state is reported, never guessed.",
+    "what": "`drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo` reads the persistent fields of a text or binary DFM (data, calculated, lookup, internal-calc and aggregate fields, captions, formats, widths, lookup wiring, OnCalcFields code and field events) and its unit, then prints the changes that bring the field repository in line with them. It writes only with `--apply` or `--select`; a join field gets its own table, and what the DFM does not state is reported, never guessed. A data field that no column of its table answers to is offered as a new column (`add-column`, unchecked) with the type its class and size need.",
     "when": "Use it when the fields of a form should become rows of the field repository, for example when you start adopting the repository for an existing project.",
     "example": "```text\ndrag-lint repo read-dfm --dfm OrderForm.dfm --direction dfm-to-repo --repo plan.dlrepo --dry-run\ndataset OrderForm.dfm qOrders (TFDQuery) -> ORDERS: 2 data, 0 calc, 0 lookup, 0 internal-calc, 0 aggregate\ndirection dfm-to-repo, 4 changes, 0 blocked, 0 unchecked\n[1] insert DL_FIELDS_INFO ORDERS|ID:  -> FIELD_KIND=1; FIELD_AS_TYPE=AsInteger; VAR_TYPE=integer\ndry run: nothing written (add --apply, or --select <file>, to write)\n```\n\nprints the change set as a dry run (here for a small test form and an empty repository from `repo init`); run it again with `--apply` to write the rows.",
     "flags": "`--dfm <file.dfm>[;...]` or `--project-dfms --db <project index>`; `--dataset <Name>`; `--direction dfm-to-repo`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` (must hold the plan id of the dry run) or `--dry-run`; `--json`."
@@ -69,6 +69,10 @@
     {
       "ask": "How do I read the persistent fields and calc code of a form into the repository?",
       "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file>"
+    },
+    {
+      "ask": "How does a new field of a form become a column of the database?",
+      "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file>   (the add-column lines; then repo alter-table)"
     },
     {
       "ask": "Which datasets of a form have a table drag-lint can name?",

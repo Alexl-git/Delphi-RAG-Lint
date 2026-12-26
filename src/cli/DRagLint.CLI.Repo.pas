@@ -108,6 +108,7 @@ uses
   DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
   DRagLint.CLI.RepoEventSide, { 2.9 FEV29-A: event-side } // dl:unit DRagLint.CLI.RepoEventSide accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSide implements
   DRagLint.FieldRepo.EventSide,
+  DRagLint.CLI.RepoOrmRead, { 2.9 FEV29-D: read-orm } // dl:unit DRagLint.CLI.RepoOrmRead accepted -- the sub-verb list is the dispatch table of the repo verb RepoOrmRead implements
   DRagLint.CLI.RepoReconcile, { v169 TT-RECON-ENG: reconcile }
   DRagLint.FieldRepo.OrmRun;
 
@@ -132,7 +133,7 @@ const
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
-    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -757,6 +758,7 @@ begin
   if IsRepoDfmSub(pSub) then Exit(RunRepoDfmVerb(Path, pJson)); // 1.54 TT-DFMREAD: read-dfm
   if IsRepoReconcileSub(pSub) then Exit(RunRepoReconcileVerb(Path, pJson)); // 1.69 TT-RECON-ENG: reconcile
   if IsRepoEventSideSub(pSub) then Exit(RunRepoEventSideVerb(Path, pJson)); // 2.9 FEV29-A: event-side
+  if IsRepoOrmReadSub(pSub) then Exit(RunRepoOrmReadVerb(Path, pJson)); // 2.9 FEV29-D: read-orm
   if IsRepoOriginsSub(pSub) then Exit(RunRepoOriginsVerb(Path)); // 2.2 LSPSORIG: read-origins
   if IsRepoDfmWriteSub(pSub) then Exit(RunRepoDfmWriteVerb(pSub, Path, pJson)); // 1.54 TT-DFMWRITE
   if IsRepoHandlersSub(pSub) then Exit(RunRepoHandlersVerb(pSub, Path, pJson)); // 1.54 TT-HANDLERS
@@ -802,7 +804,7 @@ end;
 function IsLaneSub(const pSub: string): Boolean;
 begin
   Result:= IsRepoDfmSub(pSub) or IsRepoReconcileSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
-    or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub) or IsRepoEventSideSub(pSub); { 2.2 LSPSORIG; 2.9 FEV29-A }
+    or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub) or IsRepoEventSideSub(pSub) or IsRepoOrmReadSub(pSub); { 2.2 LSPSORIG; 2.9 FEV29-A, FEV29-D }
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
   Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoDdlSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
   Result:= Result or IsRepoImportFieldsSub(pSub); { 2.4 FIELDIMP24 }

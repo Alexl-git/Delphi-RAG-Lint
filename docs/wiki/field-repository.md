@@ -53,6 +53,24 @@ drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]
 | `restore` | Reads a backup into the repository, creating it when missing; give the `--format` the file was written in (`text` is the default). A malformed or damaged backup prints a message, exits 2 and changes nothing. See [[repo-backup-formats]]. A non-empty repository needs `--replace`. The whole file is validated first; a malformed file prints `line <n>: ...` and changes nothing (a missing repository is not left behind). | 0; 1; 2 malformed backup |
 | `gen-memtable` | Prints (or writes with `--output`) the Pascal source of `Create<Name>Fields`, a procedure that builds the fields of a `TFDMemTable` from a CSV (`FieldName,FieldType,Size,FieldKind,...`). `--name` defaults to `FDMemTable`. | 0; 1; 2 bad CSV |
 
+## Directions
+
+The repository stands between the database, the forms and the units. Each verb goes one way, shows its changes first and
+writes only when you say so.
+
+| From | To | Verbs |
+|---|---|---|
+| database or DDL script | repository | `import-fb`, `seed-fb`, `refresh-schema` |
+| data module, CSV, Excel, Paradox | repository | `import-fields` (experimental) |
+| repository | a new database | `ddl` |
+| repository | one table of a database | `alter-table` |
+| forms | repository | [`read-dfm`](repo-read-dfm), [`read-grid`](repo-read-grid), `reconcile` |
+| repository | forms and data modules | `write-dfm`, `write-grid`, `copy-grid`, `gen-handlers`, `gen-calc`, `gen-events` |
+| repository | Delphi units | `gen-orm`, `update-orm`, `gen-dataservice`, `gen-const`, `gen-lookup-layer`, `gen-orm-tests` |
+| ORM units edited by hand | repository | [`read-orm`](repo-read-orm) (2.9) |
+| a new field in a form or an ORM unit | database | `read-dfm` or `read-orm` offers an unchecked `add-column`; select it, then `alter-table` or `ddl` (2.9) |
+
+Which side runs the stored code of an event is a setting of its own: [`event-side`](repo-event-side).
 ## gen-orm, update-orm, upgrade-orm-headers, gen-dataservice
 
 Ports of the TableTools ORM / DataService generators, fed by `DL_FIELDS_INFO` (rows with `FIELD_KIND = 1`).

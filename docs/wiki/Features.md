@@ -643,6 +643,8 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc`; `lint`; `repo check` |  |
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
 | [Field repository: ORM preservation proof and run rollback](repo-verify-preserve) | `repo verify-preserve`; `repo restore` |  |
+| [Field repository: read hand-edited ORM units back](repo-read-orm) | `repo read-orm` |  |
+| [Field repository: which side runs a field event](repo-event-side) | `repo event-side` |  |
 | [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo import-fields`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; `repo gen-orm-tests`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |
 | [Generate grid column event handlers from the field repository](repo-gen-events) | `repo gen-events` |  |
 | [Generate the lookup layer interface unit from the field repository](repo-gen-lookup-layer) | `repo gen-lookup-layer` |  |
