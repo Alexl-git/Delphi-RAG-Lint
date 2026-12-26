@@ -228,6 +228,7 @@
         <DCCReference Include="..\charts\DRagLint.Charts.DocInsight.pas"/>
         <DCCReference Include="DragLint.Plugin.ExplorerPage.pas"/>
         <DCCReference Include="DragLint.Plugin.GraphPages.pas"/>
+        <DCCReference Include="DragLint.Plugin.FormDeps.pas"/>
         <DCCReference Include="DragLint.Plugin.FontReport.pas"/>
         <DCCReference Include="DragLint.Plugin.FontReportIde.pas"/>
         <DCCReference Include="DragLint.Plugin.ReportText.pas"/>

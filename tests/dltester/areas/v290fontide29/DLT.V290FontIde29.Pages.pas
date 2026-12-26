@@ -28,6 +28,7 @@ type
     procedure WithPage(const pBody: TProc<TDLPageClick>);
     procedure OpenPlaces(const pSizes: string; const pTheme: string = 'light');
     procedure WaitBanner(const pText: string);
+    procedure RefusedWhileOpen(const pPlace, pChanged, pOpen, pNames: string; pUnsaved: Boolean);
     function Files: string;
   public
     /// <summary>Compiles the harness once.</summary>
@@ -39,6 +40,19 @@ type
     [Test] procedure Gui_ReplacesTheTickedPlaces;
     /// <summary>A file with unsaved changes in its editor is named and nothing is written; after it is saved the same dialog goes on. In the dark theme.</summary>
     [Test] procedure Gui_UnsavedFileIsRefused;
+/// <summary>A form is replaced while a form that inherits from it is open with unsaved changes: refused with its name, nothing is
+    /// written; after it is closed the same dialog writes, reloads the changed form only and leaves the child as it was. A form without
+    /// a link stays open.</summary>
+    [Test] procedure Gui_ParentWithOpenChild;
+    /// <summary>The same for a grandchild that is open and has no changes.</summary>
+    [Test] procedure Gui_ParentWithOpenUnchangedGrandchild;
+    /// <summary>The same for a frame and the form that carries it.</summary>
+    [Test] procedure Gui_FrameWithOpenHost;
+    /// <summary>Which open forms must be closed: the changed one, descendants, hosts of a frame at any depth; every one when the index
+    /// does not know.</summary>
+    [Test] procedure FormsToCloseRules;
+    /// <summary>No answer, a stale index, a cut answer and another shape are "not known".</summary>
+    [Test] procedure FormLinksNotKnown;
     /// <summary>The question for the new font refuses an unusable answer; sizes change only when they are given.</summary>
     [Test] procedure Gui_SizesChangeOnlyWhenAsked;
     /// <summary>The sizes field of the DL Console reaches both commands; "Replace this font..." fills in the font there.</summary>
@@ -82,7 +96,8 @@ uses
   DLT.Temp,
   DLT.V280FontRepl28.Sample,
   DragLint.Plugin.ChartHost,
-  DragLint.Plugin.FontReport;
+  DragLint.Plugin.FontReport,
+  DragLint.Plugin.FormDeps;
 
 const
   AREA = 'V290FontIde29';
@@ -295,7 +310,7 @@ begin
       WithPage(procedure(pPage: TDLPageClick) begin Assert.IsTrue(pPage.Click('Replace selected (1)'), 'one place'); end);
       Assert.IsTrue(FApp.WaitControl('Apply'), 'the refactoring dialog');
       WaitBanner('1 file(s)');
-      FApp.Click('Apply');
+      FApp.ClickAsync('Apply');
       WaitBanner('unsaved changes');
       Assert.Contains(FApp.Text('edtBanner'), 'FrBin.dfm');
       Assert.IsFalse(FApp.HasControl('Yes'), 'no question for something that cannot be done');
@@ -307,6 +322,103 @@ begin
       WaitBanner('Applied.');
       Assert.AreNotEqual(Before, Files, 'control: now it is written');
     end);
+end;
+
+{ pPlace of the page is replaced while pOpen is in the designer, beside FrBin, which has no link to it. }
+procedure TDLV290FontIdeTest.RefusedWhileOpen(const pPlace, pChanged, pOpen, pNames: string; pUnsaved: Boolean);
+begin
+  NeedHarness;
+  var Db: string:= TPath.Combine(FBase, 'index.sqlite');
+  var Built:= TDLProcess.Run(TDLPaths.EngineExe, ['index', '--project', FProject, '--db', Db], FWork, RUN_MS);
+  Assert.AreEqual(0, Built.ExitCode, Built.StdOut);
+  var OpenList: string:= TPath.Combine(FBase, 'open.txt');
+  var Other: string:= TPath.Combine(FWork, 'FrBin.pas');
+  var Opened: string:= TPath.Combine(FWork, pOpen);
+  TFile.WriteAllLines(OpenList, [Other, Opened]);
+  if pUnsaved then TFile.WriteAllText(FUnsaved, Opened);
+  InWindow(FHarness, [TDLPaths.EngineExe, FView, FProject, FUnsaved, LIGHT, OpenList, Db],
+    procedure
+    begin
+      OpenPlaces('');
+      var Before:= Files;
+      var OldOpen:= TFontReplSample.FormText(ChangeFileExt(Opened, '.dfm'));
+      WithPage(
+        procedure(pPage: TDLPageClick)
+        begin
+          Assert.IsTrue(pPage.Click('Tick none'));
+          Assert.IsTrue(pPage.Click(pPlace), pPlace);
+          Assert.IsTrue(pPage.Click('Replace selected (1)'), 'one place');
+        end);
+      Assert.IsTrue(FApp.WaitControl('Apply'), 'the refactoring dialog');
+      WaitBanner('1 file(s)');
+      FApp.ClickAsync('Apply'); { a question that comes by mistake must not stop the test }
+      WaitBanner('close these forms first: ' + pNames + '. ');
+      Assert.IsFalse(FApp.HasControl('Yes'), 'no question');
+      Assert.AreEqual(Before, Files, 'nothing is written');
+      { the user closes the form; the one without a link stays open }
+      TFile.WriteAllLines(OpenList, [Other]);
+      FApp.ClickAsync('Apply');
+      Assert.IsTrue(FApp.WaitControl('Yes'), 'closed: the question comes');
+      FApp.Click('Yes');
+      WaitBanner('Applied.');
+      Assert.AreNotEqual(Before, Files, 'now it is written');
+      Assert.AreEqual(OldOpen, TFontReplSample.FormText(ChangeFileExt(Opened, '.dfm')), 'the file of the other form is as it was');
+      Assert.AreEqual(pChanged + ';', FApp.Text('edtReloaded'), 'only the changed file is reloaded');
+    end);
+end;
+
+procedure TDLV290FontIdeTest.Gui_ParentWithOpenChild;
+begin
+  RefusedWhileOpen('BaseForm.Font', 'FrBase.dfm', 'FrChild.pas', 'FrChild', True);
+end;
+
+procedure TDLV290FontIdeTest.Gui_ParentWithOpenUnchangedGrandchild;
+begin
+  RefusedWhileOpen('BaseForm.Font', 'FrBase.dfm', 'FrGrand.pas', 'FrGrand', False);
+end;
+
+procedure TDLV290FontIdeTest.Gui_FrameWithOpenHost;
+begin
+  RefusedWhileOpen('LabelPart.Font', 'FaPart.dfm', 'FrHost.pas', 'FrHost', False);
+end;
+
+procedure TDLV290FontIdeTest.FormsToCloseRules;
+const
+  { Mid has no form of its own; Sub inherits from Host, which carries Part }
+  ROWS = '["form","C:\\P\\Base.dfm","TBase"],["form","C:\\P\\Child.dfm","TChild"],["form","C:\\P\\Part.dfm","TPart"],["form","C:\\P\\Host.dfm","THost"],' +
+    '["form","C:\\P\\Sub.dfm","TSub"],["form","C:\\P\\Free.dfm","TFree"],["part","C:\\P\\Host.dfm","TPart"],' +
+    '["class","TBase","TForm"],["class","TMid","Base.TBASE"],["class","TChild","TMid"],["class","TSub","THost"],["class","TFree","TForm"]';
+  OPEN: TArray<string> = ['c:\p\base.pas', 'C:\P\Child.pas', 'C:\P\Part.pas', 'C:\P\Host.pas', 'C:\P\Sub.pas', 'C:\P\Free.pas'];
+begin
+  var Links: TFormLinks:= ParseFormLinks(0, '{"rows":[' + ROWS + '],"stale":false,"truncated":false}');
+  Assert.IsTrue(Links.Known);
+  var Held: TFunc<string, string>:=
+    function(pChanged: string): string
+    begin
+      Result:= string.Join(' ', FormsToClose([pChanged], OPEN, Links)).Replace('C:\P\', '', [rfReplaceAll, rfIgnoreCase]);
+    end;
+  Assert.AreEqual('base.pas Child.pas', Held('C:\P\Base.dfm'));
+  Assert.AreEqual('Part.pas Host.pas Sub.pas', Held('C:\P\Part.dfm'));
+  Assert.AreEqual('Free.pas', Held('C:\P\Free.dfm'));
+  Assert.AreEqual('base.pas', Held('C:\P\Base.pas'), 'code of a form: only the form itself');
+  Assert.AreEqual('', Held('C:\P\Tools.pas'), 'code without a form');
+  Assert.AreEqual(Length(OPEN), Length(FormsToClose(['C:\P\New.dfm'], OPEN, Links)), 'a changed form the index does not have');
+  Assert.AreEqual('C:\Q\Other.pas', string.Join(' ', FormsToClose(['C:\P\Tools.pas'], ['C:\Q\Other.pas'], Links)), 'an open form the index does not have');
+  Assert.AreEqual(Length(OPEN), Length(FormsToClose(['C:\P\Tools.pas'], OPEN, Default(TFormLinks))), 'no index');
+  Assert.AreEqual('', OpenFormsRefusal('Replace Font', nil, True));
+  Assert.Contains(OpenFormsRefusal('Replace Font', ['C:\P\A.pas', 'C:\P\B.dfm'], True), 'close these forms first: A, B.');
+  Assert.Contains(OpenFormsRefusal('Replace Font', ['C:\P\A.pas'], False), 'index');
+end;
+
+procedure TDLV290FontIdeTest.FormLinksNotKnown;
+begin
+  Assert.IsTrue(ParseFormLinks(0, '{"rows":[],"stale":false,"truncated":false}').Known, 'control');
+  Assert.IsFalse(ParseFormLinks(1, '{"rows":[],"stale":false,"truncated":false}').Known, 'exit code');
+  Assert.IsFalse(ParseFormLinks(0, '{"rows":[],"stale":true,"truncated":false}').Known, 'stale');
+  Assert.IsFalse(ParseFormLinks(0, '{"rows":[],"stale":false,"truncated":true}').Known, 'cut');
+  Assert.IsFalse(ParseFormLinks(0, '{"rows":[]}').Known, 'no word about the age');
+  Assert.IsFalse(ParseFormLinks(0, '{"rows":[["form","x"]],"stale":false,"truncated":false}').Known, 'another shape');
+  Assert.IsFalse(ParseFormLinks(0, 'error').Known, 'no JSON');
 end;
 
 procedure TDLV290FontIdeTest.Gui_SizesChangeOnlyWhenAsked;

@@ -914,6 +914,16 @@ procedure TRefactorDialog.ApplyClick(Sender: TObject);
 begin
   if FBusy or not CanApplyPreview(FPreview, FPreviewedValues, FieldValues) then Exit;
   var Files: TArray<string>:= FPreview.Paths;
+  if Assigned(FSpec.ApplyRefusal) then
+  begin
+    var Refusal: string:= FSpec.ApplyRefusal(Files);
+    if Refusal <> '' then
+    begin
+      FBanner.Caption:= Refusal;
+      FHunkMemo.Lines.Text:= Refusal; { a long list of names has room there }
+      Exit;
+    end;
+  end;
   if Assigned(FIsModified) then
   begin
     var Unsaved: string:= UnsavedTargetRefusal(FSpec.What, Files, FIsModified);

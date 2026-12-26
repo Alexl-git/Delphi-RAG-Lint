@@ -98,6 +98,11 @@ type
   /// <returns>'' when pArgs is a complete command; else one sentence for the banner (Preview runs nothing).</returns>
   TRefactorCompose = reference to function(const pValues: TArray<string>; out pArgs: TArray<string>): string;
 
+  /// <summary>Why the files of a preview cannot be written now.</summary>
+  /// <param name="pFiles">The files the run changes.</param>
+  /// <returns>The reason, shown as it is; '' = they can.</returns>
+  TRefactorApplyRefusal = reference to function(const pFiles: TArray<string>): string;
+
   /// <summary>What a refresh hands back: the new choices of one combo field and the banner line.</summary>
   /// <param name="pFieldIndex">The combo field to refill (its value is cleared).</param>
   /// <param name="pItems">The new choices.</param>
@@ -148,6 +153,9 @@ type
     /// <summary>A Yes/No question asked before Apply runs, with No as the default ('' = none). It comes after the check for unsaved
     /// editors.</summary>
     ApplyQuestion: string;
+    /// <summary>Asked with the files of the preview when Apply is pressed, before every other check: the reason why they cannot be
+    /// written now, '' = go on (nil = never asked).</summary>
+    ApplyRefusal: TRefactorApplyRefusal;
     /// <summary>Builds the field arguments itself (nil = the generic RefactorArgs rule).</summary>
     Compose: TRefactorCompose;
     /// <summary>Enables the row buttons of the RowButtons grid (nil = all but Reset).</summary>

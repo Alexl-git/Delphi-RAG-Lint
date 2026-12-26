@@ -12,7 +12,12 @@ TDLV290FontIdeTest.Bridge_ChooseFont
 	.sizes without =
 	.with sizes
 TDLV290FontIdeTest.CommandLines
+TDLV290FontIdeTest.FormLinksNotKnown
+TDLV290FontIdeTest.FormsToCloseRules
 TDLV290FontIdeTest.Gui_ConsoleHasSizes
+TDLV290FontIdeTest.Gui_FrameWithOpenHost
+TDLV290FontIdeTest.Gui_ParentWithOpenChild
+TDLV290FontIdeTest.Gui_ParentWithOpenUnchangedGrandchild
 TDLV290FontIdeTest.Gui_ReplacesTheTickedPlaces
 TDLV290FontIdeTest.Gui_SizesChangeOnlyWhenAsked
 TDLV290FontIdeTest.Gui_UnsavedFileIsRefused

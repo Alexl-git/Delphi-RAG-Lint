@@ -3,7 +3,7 @@ program FontPageHarness;
   real engine and the real refactoring dialog. What RAD Studio adds is replaced: the active project is an argument, and the editors
   with unsaved changes are the lines of a text file.
 
-  FontPageHarness.exe <engine> <viewer> <project> <file with unsaved paths> light|dark
+  FontPageHarness.exe <engine> <viewer> <project> <file with unsaved paths> light|dark [<file with the open forms> <index>]
   FontPageHarness.exe --fit <result file>    lays the font question out at 96, 120, 144 and 192 dpi
 
   Every control carries the window property 'dl:<name>' for DLT.GuiDriver; one without a name has its caption instead. }
@@ -55,6 +55,11 @@ begin
   Result:= ParamStr(5) = 'dark';
 end;
 
+function OpenForms: TArray<string>;
+begin
+  Result:= if FileExists(ParamStr(6)) then TFile.ReadAllLines(ParamStr(6)) else nil;
+end;
+
 function IsUnsaved(const pPath: string): Boolean;
 begin
   Result:= False;
@@ -86,6 +91,8 @@ begin
   Host.Project:= function: string begin Result:= ParamStr(3); end;
   Host.Show:= FView.ShowBundle;
   Host.Preview:= Preview;
+  Host.OpenForms:= OpenForms;
+  Host.Index:= function(pProject: string): string begin Result:= ParamStr(7); end;
   FPages:= TFontPages.Create(Host);
   FView.OnChooseFont:= procedure(const pFont: string) begin FPages.ChooseFont(FView.ShownPage, pFont); end;
   FView.OnReplaceFonts:= procedure(const pPlan: string; const pIds: TArray<string>) begin FPages.ReplaceSelected(FView.ShownPage, pPlan, pIds); end;

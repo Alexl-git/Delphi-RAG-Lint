@@ -102,7 +102,10 @@ If a file or an option changed since that preview, nothing is written and the co
 A file whose editor has unsaved changes is named and nothing is written: save it and press **Apply** again. After the change
 RAD Studio reloads the open files that were changed, and the page shows the places that are left.
 
-If a form is open that inherits from a changed one, close it before you apply, and open it again afterwards.
+A form that is open in the designer must be closed first, changed or not, when it is changed by the replacement, when it inherits from a
+changed form, or when a changed frame stands on it: saving it later could write the old font back. **Apply** then writes nothing and names
+the forms: `close these forms first`. Close them and press **Apply** again. Other forms can stay open. The project index says which forms
+belong together; if it is missing or older than the files, every open form is named.
 
 ### In the DL Console
 

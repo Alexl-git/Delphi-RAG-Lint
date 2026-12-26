@@ -1373,6 +1373,7 @@ uses
   DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas',
   DLT.V280FontLic28.Rules in 'areas\v280fontlic28\DLT.V280FontLic28.Rules.pas',
   DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas',
+  DragLint.Plugin.FormDeps in '..\..\src\delphi-plugin\DragLint.Plugin.FormDeps.pas',
   DragLint.Plugin.FontReport in '..\..\src\delphi-plugin\DragLint.Plugin.FontReport.pas',
   DLT.V290FontIde29.Pages in 'areas\v290fontide29\DLT.V290FontIde29.Pages.pas',
   DLT.Area.V290FontIde29 in 'areas\v290fontide29\DLT.Area.V290FontIde29.pas',

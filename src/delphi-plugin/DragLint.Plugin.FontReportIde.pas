@@ -17,13 +17,25 @@ uses
   DragLint.Plugin.ChartFrame,
   DragLint.Plugin.ChartHost,
   DragLint.Plugin.ChartView,
+  DRagLint.Plugin.DbProbe,
   DragLint.Plugin.DbResolver,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.FontReport,
+  DragLint.Plugin.ModuleReload,
+  DragLint.Plugin.Settings,
+  DRagLint.Index.Manifest,
   DragLint.Plugin.RefactorDialogIde;  // dl:ok circular-uses@330d -- REVIEWED 2026-12-25 FONTIDE29: see the first line
 
 var
   GPages: TFontPages = nil;
+
+{ The index of this project, not of the file in the editor; '' = none. }
+function IndexOf(pProject: string): string;
+var
+  Claimants: TArray<string>;
+begin
+  if ManifestDbForProject(pProject, Result, Claimants) <> pdmUnique then Result:= PickProjectDb(pProject, LoadSettings);
+end;
 
 function Pages: TFontPages;
 begin
@@ -33,6 +45,8 @@ begin
     Host.Engine:= EngineExeOrEmpty;
     Host.Project:= GetActiveProjectFilePath;
     Host.Preview:= RunIdeRefactorDialog;
+    Host.OpenForms:= OpenFormFiles;
+    Host.Index:= IndexOf;
     Host.Show:=
       procedure(const pPage, pTitle: string; pMode: TChartTabMode)
       begin

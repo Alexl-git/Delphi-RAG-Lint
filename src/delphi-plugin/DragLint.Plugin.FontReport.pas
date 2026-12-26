@@ -60,6 +60,10 @@ type
     Show: TFontPageShow;
     /// <summary>Shows the refactoring dialog.</summary>
     Preview: TFontPagePreview;
+    /// <summary>Answers the files of the forms that are open in the designer, changed or not.</summary>
+    OpenForms: TFunc<TArray<string>>;
+    /// <summary>Answers the index of a project file; '' = none.</summary>
+    Index: TFunc<string, string>;
   end;
 
   /// <summary>The font pages of one program: draws them and answers their buttons.</summary>
@@ -72,6 +76,7 @@ type
     function EngineFound(out pExe: string): Boolean;
     procedure Draw(const pVerb, pPage, pTitle: string; const pRequest: TFontPageRequest; pMode: TChartTabMode);
     procedure DrawPlaces(const pRequest: TFontPageRequest; pMode: TChartTabMode);
+    function OpenFormsFault(const pExe, pProject: string; const pFiles: TArray<string>): string;
   public
     /// <summary>Remembers what the program offers; nothing runs yet.</summary>
     /// <param name="pHost">Every member set.</param>
@@ -152,7 +157,9 @@ uses
   Vcl.Controls,
   Vcl.Graphics,
   DragLint.Plugin.CmdQuote,
+  DragLint.Plugin.FormDeps,
   DragLint.Plugin.GraphPages,
+  DragLint.Plugin.ProcRun,
   DragLint.Plugin.ReportProgress,
   DragLint.Plugin.ThemeHook,
   DragLint.Plugin.WindowFit;  // dl:ok uses-global-census@7b6b -- REVIEWED 2026-12-25 FONTIDE29: FitWidth and the constant that belongs to it
@@ -160,6 +167,7 @@ uses
 const
   VERB_REPORT = 'font-report';
   VERB_REPLACE = 'font-replace';
+  WHAT_REPLACE = 'Replace Font';
   { the first version with both verbs }
   SINCE_VERSION = '2.8';
   OUT_DIR = 'drag-lint-reports';
@@ -167,6 +175,7 @@ const
   PART_EXT = '.tmp';
   SELECT_EXT = '.selected.txt';
   STALL_MS = 180000;
+  LINKS_MS = 30000;
   MSG_PREFIX = 'drag-lint: ';
   SIZES_PATTERN = '^\s*\d+\s*=\s*\d+\s*(,\s*\d+\s*=\s*\d+\s*)*$';
   { the font question, in pixels at 96 dpi }
@@ -206,7 +215,7 @@ function FontReplaceSpec(const pExe: string; const pRequest: TFontPageRequest; c
 begin
   var Places: string:= if pPlaces = 1 then '1 place' else Format('%d places', [pPlaces]);
   Result:= Default(TRefactorDialogSpec);
-  Result.What:= 'Replace Font';
+  Result.What:= WHAT_REPLACE;
   Result.Title:= Format('drag-lint: Replace Font %s by %s', [pRequest.FromFont, pRequest.ToFont]);
   Result.ExePath:= pExe;
   Result.Verb:= VERB_REPLACE;
@@ -327,6 +336,23 @@ begin
   DrawPlaces(Request, ctmNew);
 end;
 
+{ '' when no open form stands in the way. The index is read only when a form is open. }
+function TFontPages.OpenFormsFault(const pExe, pProject: string; const pFiles: TArray<string>): string;
+var
+  Output: string;
+begin
+  var Open: TArray<string>:= FHost.OpenForms();
+  if Length(Open) = 0 then Exit('');
+  var Links: TFormLinks:= Default(TFormLinks);
+  var Db: string:= FHost.Index(pProject);
+  if (Db <> '') and FileExists(Db) then
+  begin
+    var ExitCode: Integer:= RunCaptureStdout(FormLinksCmdLine(pExe, Db), Output, LINKS_MS);
+    Links:= ParseFormLinks(ExitCode, Output);
+  end;
+  Result:= OpenFormsRefusal(WHAT_REPLACE, FormsToClose(pFiles, Open, Links), Links.Known);
+end;
+
 procedure TFontPages.ReplaceSelected(const pPage, pPlan: string; const pIds: TArray<string>);
 var
   Request: TFontPageRequest;
@@ -346,7 +372,13 @@ begin
   end;
   FAsking:= True;
   try
-    Applied:= FHost.Preview(FontReplaceSpec(Exe, Request, SelectFile, Length(pIds)));
+    var Spec: TRefactorDialogSpec:= FontReplaceSpec(Exe, Request, SelectFile, Length(pIds));
+    Spec.ApplyRefusal:=
+      function(const pFiles: TArray<string>): string
+      begin
+        Result:= OpenFormsFault(Exe, Request.Project, pFiles);
+      end;
+    Applied:= FHost.Preview(Spec);
   finally
     FAsking:= False;
   end;
