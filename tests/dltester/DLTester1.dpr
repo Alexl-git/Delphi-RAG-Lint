@@ -1198,6 +1198,8 @@ uses
   DLT.V260regexgrp26.Groups in 'areas\v260regexgrp26\DLT.V260regexgrp26.Groups.pas',
   DLT.Area.V260newrule263 in 'areas\v260newrule263\DLT.Area.V260newrule263.pas',
   DLT.Area.V280prec28b in 'areas\v280prec28b\DLT.Area.V280prec28b.pas',
+  DLT.Area.V290guards28 in 'areas\v290guards28\DLT.Area.V290guards28.pas',
+  DLT.V290guards28.Rules in 'areas\v290guards28\DLT.V290guards28.Rules.pas',
   DLT.V280prec28b.Defaults in 'areas\v280prec28b\DLT.V280prec28b.Defaults.pas',
   DLT.V280prec28b.Rules in 'areas\v280prec28b\DLT.V280prec28b.Rules.pas',
   DLT.Area.V290flowprec29 in 'areas\v290flowprec29\DLT.Area.V290flowprec29.pas',
