@@ -125,7 +125,8 @@ uses
   DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas',
   DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
   DRagLint.Parser.ValueUses in '..\..\src\parser\DRagLint.Parser.ValueUses.pas',
-  TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas';
+  TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
+  DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas';
 
 const
   CFixture =

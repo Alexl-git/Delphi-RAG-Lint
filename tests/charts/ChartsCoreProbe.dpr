@@ -233,7 +233,8 @@ uses
   DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
   DRagLint.Parser.ValueUses in '..\..\src\parser\DRagLint.Parser.ValueUses.pas',
   DRagLint.Query.CallerWalk in '..\..\src\query\DRagLint.Query.CallerWalk.pas',
-  TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas';
+  TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
+  DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas';
 
 const
   EXIT_USAGE = 2;

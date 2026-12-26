@@ -59,6 +59,9 @@ const
   LabD5 = 'D5 ... one stderr note names "autofix_off"';
   LabA1 = 'A1 own text .dfm binds the handler through a non-On* row: .pas AND .dfm are left unchanged';
   LabA1b = 'A1b ... and the skip is counted: "skipped (dfm-unindexed): 1"';
+  { A2 and U1 count on ONE rule, method-pascalcase. If either one is red with changed files, look first at which rules the run names: naming
+    param-name-prefix (--rule, --enable, --fix-rule) asks for its fix too, so it renames parameters of the same unit. That is right and no
+    fault of the product; TDLProcess.WithRulesBefore28 leaves that rule out of --fix runs for this reason. }
   LabA2 = 'A2 binary .dfm referencing the handler: .pas AND .dfm are left unchanged';
   LabA3 = 'A3 ... and the skip is counted: "skipped (dfm-referenced): 1"';
   LabB1 = 'B1 the field read bare inside `with` is NOT renamed';
