@@ -41,7 +41,9 @@ const
 
 function Explained(const pArgs: TArray<string>): TDLProcResult;
 begin
-  Result:= TDLProcess.Run(TDLPaths.EngineExe, ['explain'] + pArgs + ['--rules-dir', TDLPaths.Repo('rules')], TDLWorkDir.New('v290int29x'), LIMIT_MS);
+  var Args: TArray<string>:= ['explain'];
+  Args:= Args + pArgs + ['--rules-dir', TDLPaths.Repo('rules')];
+  Result:= TDLProcess.Run(TDLPaths.EngineExe, Args, TDLWorkDir.New('v290int29x'), LIMIT_MS);
 end;
 
 procedure TDLExplainNoticesTest.NoticeIsNamedAsOne(const pId: string);

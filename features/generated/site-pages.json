@@ -488,8 +488,8 @@
     "version": "2.4.0"
   },
   "features/explain.md": {
-    "hash": "fe615c2e74c52954660f7607a2446df84cae5e2792878030957216d9be9effc4",
-    "version": "2.6.0"
+    "hash": "d70c4892825e381fc5e752e83daa9526733bc5dc387624edf4b7cc8c1120e61f",
+    "version": "2.8.0"
   },
   "features/explorer.md": {
     "hash": "632393d951f87245af9f9625fee2411fe03a53b6936ed207168199a326a2aeba",
@@ -612,8 +612,8 @@
     "version": "2.8.0"
   },
   "features/for-pascal-analyzer-users.md": {
-    "hash": "f4e89b4df434eff98e6c1c8bad6cb549ea7a138d97345fce8c95ba0e8207fb33",
-    "version": "2.6.0"
+    "hash": "c9d5690850da48ff77c07e71e20710f6d4f3558ddab6cbda5c0cc6bbe351b101",
+    "version": "2.8.0"
   },
   "features/form-no-ui-path.md": {
     "hash": "e8a1ba94e0fd2854be929392c3bcd80c8c128e8feac77055c423400cb3837f24",

@@ -85,6 +85,13 @@ const
       System.Classes, System.SysUtils, System.StrUtils;
 
     type
+      TBox = class
+      private
+        FSize: Integer;
+      public
+        procedure Grow;
+      end;
+
       IThing = interface
         ['{0C9B2C1D-5D8E-4B1A-9D57-6E4B5B8C0A11}']
         procedure Go;
@@ -105,6 +112,7 @@ const
     procedure WrittenOver;
     procedure Leaks;
     procedure MayLeak(AFlag: Boolean);
+    procedure SurelyLeaks;
     procedure SplitUse(AValue: Integer);
     procedure AfterLoop;
     function NoResult(AFlag: Boolean): Integer;
@@ -187,6 +195,20 @@ const
         List.Free;
       end;
       Writeln(Total);
+    end;
+
+    procedure TBox.Grow;
+    begin
+      Inc(FSize);
+    end;
+
+    { an own class, so no library is needed to know that its maker must free it }
+    procedure SurelyLeaks;
+    var
+      Box: TBox;
+    begin
+      Box := TBox.Create;
+      Box.Grow;
     end;
 
     procedure SplitUse(AValue: Integer);
