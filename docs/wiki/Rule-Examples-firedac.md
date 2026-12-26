@@ -227,26 +227,97 @@ end;
 
 The OnCalcFields handler of a dataset assigns a persistent data field (no FieldKind in the .dfm): only calculated fields may be set there
 
-OnCalcFields runs while the dataset is reading. Writing a stored field there raises, or changes data that the user never edited.
+OnCalcFields runs while the dataset is reading. Writing a stored field there raises, or changes data that the user never edited. A field that is only computed for the screen has FieldKind = fkCalculated.
 
 Default: OFF, warning.
 
 **Wrong**
 
-```text
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Data.DB, Datasnap.DBClient, Vcl.Forms;
+
+type
+  TOrderForm = class(TForm)
+    Orders: TClientDataSet;
+    OrdersPRICE: TCurrencyField;
+    OrdersTOTAL: TCurrencyField;
+    procedure OrdersCalcFields(DataSet: TDataSet);
+  end;
+
+implementation
+
+{$R *.dfm}
+
 procedure TOrderForm.OrdersCalcFields(DataSet: TDataSet);
 begin
-  OrdersTOTAL.Value := OrdersPRICE.Value * OrdersQTY.Value;   // a column of the table
+  OrdersTOTAL.Value := OrdersPRICE.Value * 2;
 end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  object Orders: TClientDataSet
+    OnCalcFields = OrdersCalcFields
+    object OrdersPRICE: TCurrencyField
+      FieldName = 'PRICE'
+    end
+    object OrdersTOTAL: TCurrencyField
+      FieldName = 'TOTAL'
+    end
+  end
+end
 ```
 
 **Right**
 
-```text
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Data.DB, Datasnap.DBClient, Vcl.Forms;
+
+type
+  TOrderForm = class(TForm)
+    Orders: TClientDataSet;
+    OrdersPRICE: TCurrencyField;
+    OrdersTOTAL: TCurrencyField;
+    procedure OrdersCalcFields(DataSet: TDataSet);
+  end;
+
+implementation
+
+{$R *.dfm}
+
 procedure TOrderForm.OrdersCalcFields(DataSet: TDataSet);
 begin
-  OrdersLineTotal.Value := OrdersPRICE.Value * OrdersQTY.Value;   // FieldKind = fkCalculated
+  OrdersTOTAL.Value := OrdersPRICE.Value * 2;
 end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  object Orders: TClientDataSet
+    OnCalcFields = OrdersCalcFields
+    object OrdersPRICE: TCurrencyField
+      FieldName = 'PRICE'
+    end
+    object OrdersTOTAL: TCurrencyField
+      FieldKind = fkCalculated
+      FieldName = 'TOTAL'
+    end
+  end
+end
 ```
 
 ## query-in-loop

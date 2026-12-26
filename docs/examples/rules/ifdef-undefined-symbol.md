@@ -1,6 +1,6 @@
 ---
 rule: ifdef-undefined-symbol
-no-proof: the rule compares with the symbols of a project file
+scope: project
 ---
 
 # ifdef-undefined-symbol
@@ -9,22 +9,68 @@ No build defines this symbol, so the branch is never compiled. Usually the name 
 
 ## Wrong
 
-```pascal
+```pascal Startup.pas
+unit Startup;
+
+interface
+
+procedure Start;
+
+implementation
+
 procedure Start;
 begin
-  {$IFDEF DEUBG}
-  Writeln('debug build');
+  {$IFDEF AUDTI}
+  Writeln('audit on');
   {$ENDIF}
 end;
+
+end.
+```
+
+```text Example.dproj
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Example.dpr</MainSource>
+    <DCC_Define>AUDIT</DCC_Define>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="Example.dpr"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="Startup.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 ## Right
 
-```pascal
+```pascal Startup.pas
+unit Startup;
+
+interface
+
+procedure Start;
+
+implementation
+
 procedure Start;
 begin
-  {$IFDEF DEBUG}
-  Writeln('debug build');
+  {$IFDEF AUDIT}
+  Writeln('audit on');
   {$ENDIF}
 end;
+
+end.
+```
+
+```text Example.dproj
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Example.dpr</MainSource>
+    <DCC_Define>AUDIT</DCC_Define>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="Example.dpr"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="Startup.pas"/>
+  </ItemGroup>
+</Project>
 ```

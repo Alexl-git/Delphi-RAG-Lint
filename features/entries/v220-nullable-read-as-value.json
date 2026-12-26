@@ -22,6 +22,11 @@
   ],
   "audience": "both",
   "related": ["typefacts", "v220-schema-precision-loss"],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-26",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-23",
     "by": "ENGINE",

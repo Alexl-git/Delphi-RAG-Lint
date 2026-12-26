@@ -206,16 +206,19 @@ The generic lists came with Delphi 2009. In older versions use TObjectList of th
 
 File does not start with the configured header (lint config key header, else drag-lint-header.txt)
 
-A file without the agreed header lacks the copyright and licence notice that the team or a customer requires.
+A file without the agreed header lacks the copyright and licence notice that the team or a customer requires. Checked with this lint configuration: `{"header": "// Copyright (c) Example Ltd."}`.
 
 Default: OFF, hint.
 
 **Wrong**
 
-```pascal
+```text
 unit Orders;
 
 interface
+
+const
+  MaxLines = 100;
 
 implementation
 
@@ -224,11 +227,14 @@ end.
 
 **Right**
 
-```pascal
-// Copyright (c) Example Ltd. All rights reserved.
+```text
+// Copyright (c) Example Ltd.
 unit Orders;
 
 interface
+
+const
+  MaxLines = 100;
 
 implementation
 
