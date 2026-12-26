@@ -22,6 +22,7 @@ type
 
 procedure Sleep(AMilliseconds: Cardinal);
 function Format(const AFormat: string; const AArgs: array of const): string;
+function RenameFile(const AOldName, ANewName: string): Boolean;
 
 implementation
 
@@ -43,6 +44,11 @@ end;
 function Format(const AFormat: string; const AArgs: array of const): string;
 begin
   Result := AFormat;
+end;
+
+function RenameFile(const AOldName, ANewName: string): Boolean;
+begin
+  Result := AOldName <> ANewName;
 end;
 
 end.
