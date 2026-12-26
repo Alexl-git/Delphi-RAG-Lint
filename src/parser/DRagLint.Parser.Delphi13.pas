@@ -2724,6 +2724,18 @@ begin
   Result:= True;
 end; // function
 
+// `System.SysUtils        .EHeapException` -> `System.SysUtils.EHeapException`: the blanks a
+// skipped $IFDEF arm leaves inside a qualified name. Any other text comes back as it is.
+function WithoutBlanksAtDots(const AText: string): string;
+begin
+  Result:= AText;
+  if not AText.Contains('.') then Exit;
+  var Parts: TArray<string>:= AText.Split(['.']);
+  for var I: Integer:= 0 to High(Parts) do Parts[I]:= Trim(Parts[I]);
+  var Joined: string:= string.Join('.', Parts);
+  if IsValidIdent(Joined, True) then Result:= Joined;
+end; // function
+
 // v11 (M1): simple type-reference alias `type X = SomeType;` -> emit skTypeAlias
 // with the target type text in Signature, so ResolveTypeCategory can chase
 // `type TMyFloat = Double;` to its intrinsic. ONLY a direct `typeref` target
@@ -2748,7 +2760,7 @@ begin
   if NameNode.IsNull then Exit;
   TypeName:= NodeText(NameNode, AState.Source);
   if TypeName = '' then Exit;
-  Target:= Trim(NodeText(RefNode, AState.Source));
+  Target:= WithoutBlanksAtDots(Trim(NodeText(RefNode, AState.Source)));
   QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   { MEMBER C. Also carry the target into HERITAGE, so ResolveAncestry can build
     the ordinal-0 type_ancestors row that lets CallResolver climb from an
@@ -2762,26 +2774,15 @@ begin
     kind IN ('class','interface'), so an alias's heritage was never split into
     rows. Both halves ship together (Storage.SQLite.pas, the same commit).
 
-    v1 SCOPE IS THE MEASURED REPRO: a BARE named target only. A generic
-    instantiation (`TFoo = TBar<Integer>`), a qualified name and a strong alias
-    (`= type TBase`, which TryWalkStrongAlias claims before this) are left with
-    empty heritage rather than guessed at -- NormalizeAncestorName /
-    SplitHeritageList were never exercised on those shapes, and a wrong ancestor
-    row is worse than none: it would bind calls to the wrong method silently.
-    SIGNATURE IS UNCHANGED and still carries the full target text, so
-    ResolveTypeCategory keeps chasing `type TMyFloat = Double;` exactly as
-    before. }
-  Her:= '';
-  if (Target <> '') and CharInSet(Target[1], ['A'..'Z', 'a'..'z', '_']) then
-  begin
-    Her:= Target;
-    for var ci:= 2 to Length(Target) do
-      if not CharInSet(Target[ci], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then
-      begin
-        Her:= '';   // qualified, generic or otherwise not a bare name -- out of v1 scope
-        Break;
-      end;
-  end;
+    SCOPE: a bare or a qualified name (2.9: `EMemoryError = System.SysUtils.EHeapException`,
+    also with the unit name written per compiler in an $IFDEF). A generic
+    instantiation (`TFoo = TBar<Integer>`) and a strong alias (`= type TBase`,
+    which TryWalkStrongAlias claims before this) are left with empty heritage
+    rather than guessed at: a wrong ancestor row is worse than none, it would
+    bind calls to the wrong method silently. The signature still carries the
+    full target text, so ResolveTypeCategory keeps chasing
+    `type TMyFloat = Double;` exactly as before. }
+  Her:= if IsValidIdent(Target, True) then Target else '';
   AState.Emit(skTypeAlias, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, Target, '', Her);
   { W5-ext: the TARGET is a type USE. This handler Exits the dispatch, so nothing
     else visits the typeref -- `TTokList = TList<TTok>` emitted no ref for TList
