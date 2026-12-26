@@ -84,6 +84,7 @@ uses
   DRagLint.Diagnostics.ParseCache,
   System.Math,
   DRagLint.Core.ForwardStub, { PairForwardStubs -- BuildInventory }
+  DRagLint.Lint.InReach,
   DRagLint.Lint.AncestorNotInProject { IsDesignerFormClass -- high-response (NOISEFIX-167) }
   ;
 
@@ -546,6 +547,33 @@ var
     end;
   end;
 
+  { N25: a class's transitive ancestors, read once per run -- ComputeCBO (up to three
+    rules) and ComputeAllFanIn each asked the store for the same class. GCAnc / GBAnc
+    now count the store reads, not the asks. }
+  function Ancestors(AId: Int64): TArray<TTypeAncestor>;
+  begin
+    if Caches.Anc.TryGetValue(AId, Result) then Exit;
+    Inc(GCAnc);
+    var TAnc: Int64:= TStopwatch.GetTimeStamp;
+    Result:= AStore.GetTransitiveAncestors(AId);
+    Inc(GBAnc, TStopwatch.GetTimeStamp - TAnc);
+    Caches.Anc.Add(AId, Result);
+  end;
+
+  { The class of ASame that the heritage entry AName of AId is bound to. False: the entry means a class outside the project.
+    ASame holds every class of that name: the first of them was taken for the parent until 2.8. }
+  function ParentAmong(AId: Int64; const AName: string; ASame: TList<Int64>; out AParent: Int64): Boolean;
+  begin
+    AParent:= 0;
+    for var Anc: TTypeAncestor in Ancestors(AId) do
+      if SameText(Anc.Name, AName) or SameText(Anc.ResolvedName, AName) then
+      begin
+        if Anc.Resolved and ASame.Contains(Anc.SymbolId) then AParent:= Anc.SymbolId;
+        Break;
+      end;
+    Result:= AParent > 0;
+  end;
+
   { Resolve each class's direct class-parent (first heritage entry that resolves
     to a class). Internal parent -> ParentOf; external (RTL) parent -> HasExtParent. }
   procedure ResolveParents;
@@ -554,6 +582,7 @@ var
     Names: TArray<string>;
     Nm   : string        ;
     Lst  : TList<Int64>  ;
+    Parent: Int64        ;
   begin
     for Info in Inv.Values do
     begin
@@ -562,8 +591,8 @@ var
       begin
         if RTC(Nm, Info.FileId) <> tcClass then Continue;
         { first class-kind heritage entry is the parent }
-        if ByName.TryGetValue(LowerCase(Nm), Lst) and (Lst.Count > 0) then
-          ParentOf.AddOrSetValue(Info.Id, Lst[0])
+        if ByName.TryGetValue(LowerCase(Nm), Lst) and ParentAmong(Info.Id, Nm, Lst, Parent) then
+          ParentOf.AddOrSetValue(Info.Id, Parent)
         else
           HasExtParent.AddOrSetValue(Info.Id, True);
         Break;
@@ -639,19 +668,6 @@ var
     finally
       Called.Free;
     end;
-  end;
-
-  { N25: a class's transitive ancestors, read once per run -- ComputeCBO (up to three
-    rules) and ComputeAllFanIn each asked the store for the same class. GCAnc / GBAnc
-    now count the store reads, not the asks. }
-  function Ancestors(AId: Int64): TArray<TTypeAncestor>;
-  begin
-    if Caches.Anc.TryGetValue(AId, Result) then Exit;
-    Inc(GCAnc);
-    var TAnc: Int64:= TStopwatch.GetTimeStamp;
-    Result:= AStore.GetTransitiveAncestors(AId);
-    Inc(GBAnc, TStopwatch.GetTimeStamp - TAnc);
-    Caches.Anc.Add(AId, Result);
   end;
 
   { Efferent coupling: distinct OTHER classes named (type_use) in the class's decl
@@ -1147,7 +1163,12 @@ var
     if P > 0 then Leaf:= Copy(Leaf, 1, P - 1);
     P:= LastDelimiter('.', Leaf);
     if P > 0 then Leaf:= Copy(Leaf, P + 1, MaxInt);
-    if ByName.TryGetValue(LowerCase(Trim(Leaf)), Lst) and (Lst.Count = 1) then Result:= Lst[0];
+    if not ByName.TryGetValue(LowerCase(Trim(Leaf)), Lst) then Exit;
+    var Same: TArray<TSymbol>:= nil;
+    for var Id: Int64 in Lst do Same:= Same + [AStore.GetSymbolById(Id)];
+    { of two classes of one name, the one the method's unit can see }
+    if Length(Same) > 1 then Same:= InReach(AStore, Decl.FileId, Same);
+    if Length(Same) = 1 then Result:= Same[0].Id;
   end;
 
   { FPHARV27-A: the project class of a local AHead whose object the routine itself creates (S:= TShard.Create, or the

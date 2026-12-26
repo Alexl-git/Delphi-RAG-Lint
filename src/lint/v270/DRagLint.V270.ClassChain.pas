@@ -62,6 +62,7 @@ implementation
 uses
   System.SysUtils
   , DRagLint.V151.CMP.Support
+  , DRagLint.Lint.InReach
   ;
 
 const
@@ -117,6 +118,12 @@ function TClassChain.TypeSymbol(const AName: string; AFileId: Int64): TChainClas
 begin
   Result:= Default(TChainClass);
   if (FStore = nil) or (AName = '') then Exit;
+  { 2.8: the project's types of that name are all out of reach of the file, and the library has the class }
+  if InReach(FStore, AFileId, FStore.FindSymbolsByExactName(AName)) = nil then
+  begin
+    Result:= ChainClass(FLib, InLibrary(AName, AFileId));
+    if Result.Symbol.Id > 0 then Exit;
+  end;
   Result:= ChainClass(FStore, FStore.ResolveTypeNameToClass(AName, AFileId));
   if Result.Symbol.Id > 0 then Exit;
   { a project type the resolver could not pick is unknown, not a library class }

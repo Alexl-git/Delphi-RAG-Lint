@@ -621,7 +621,7 @@ begin
   FCtx    := ACtx;
   FSrc    := ASrc;
   FRoot   := ARoot;
-  FReader := TExprTypeReader.Create(ACtx.Store, ACtx.LibStore, 0, nil);
+  FReader := TExprTypeReader.Create(ACtx.Store, ACtx.LibStore, ACtx.FileId, ASrc);
   FTargets:= TObjectDictionary<string, TList<TCallTarget>>.Create([doOwnsValues]);
   FIntf   := TDictionary<string, Boolean>.Create;
 end;

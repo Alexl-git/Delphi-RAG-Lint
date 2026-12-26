@@ -614,9 +614,11 @@ type
       FQuitReach: TDictionary<Int64, TThreadReach>;
       FUiOwners: TDictionary<string, TArray<string>>;
       FEmitted : TDictionary<Int64, Boolean>;
+      FHidden  : TDictionary<string, Boolean>; { file unit + name -> IsOutOfSight }
       { True while the Execute being checked belongs to a class nothing constructs (1.47 U1). }
       FNeverBuilt: Boolean;
       function SeesOwnClass(const ALeaf: string): Boolean;
+      function IsOutOfSight(const ALeaf: string): Boolean;
       function DescendsFromRoot(const AFacts: TTypeFacts; const ARoot: string): Boolean;
       function ClassNeverConstructed(const ALeaf: string): Boolean;
       function UiRootOf(const AFacts: TTypeFacts): string;
@@ -909,6 +911,7 @@ begin
   FQuitReach:= TDictionary<Int64, TThreadReach>.Create;
   FUiOwners:= TDictionary<string, TArray<string>>.Create;
   FEmitted := TDictionary<Int64, Boolean>.Create;
+  FHidden  := TDictionary<string, Boolean>.Create;
   FQuery   := TFDQuery.Create(nil);
   FQuery.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
   { 2.1 N27: every read here is Open, a forward walk and Close -- no row is kept in the dataset }
@@ -925,6 +928,7 @@ begin
   FRefQuery.Free;
   FQuery.Free;
   FEmitted.Free;
+  FHidden.Free;
   FUiOwners.Free;
   FQuitReach.Free;
   FReach.Free;
@@ -1297,7 +1301,7 @@ begin
   Result:= AMerged;
   var FromLib: Boolean:= False;
   var Rows: TArray<TSymbol>:= TypeRows(False, ALeaf);
-  if Length(Rows) = 0 then
+  if (Length(Rows) = 0) or IsOutOfSight(ALeaf) then
   begin
     if not Assigned(FLib) then Exit;
     FromLib:= True;
@@ -1354,6 +1358,9 @@ begin
     end;
     FByName.Add(Key, Result);
   end;
+  { 2.8: the file writes the name, and none of the project's types of that name is in its reach: a type of a library }
+  if (Result.SymbolId > 0) or Result.Homonym then
+    if IsOutOfSight(Leaf) then Result:= LibraryFacts(Leaf); { it can have the name twice, so the choice below follows }
   if not Result.Homonym then Exit;
   { 2.4 CASTFN24 (owner ruling A): a homonym binds, at THIS site, to the one class the file's scope
     names -- the written qualifier, else the unit itself, else the last uses entry that declares it. }
@@ -1944,6 +1951,28 @@ begin
     for var U: string in FFileUses do
       if UnitNamed(UnitOfRow(S), U) then Exit(True);
   end;
+end;
+
+{ True when the file itself writes ALeaf although it can see none of the project's types of that name. False when the file is
+  not known, when it has no uses clause (an include file), or when one of the types is nested in another: such a type can come
+  from an ancestor. A name the file does not write came with an expression, from a unit it need not use. }
+function TRefTypeScan.IsOutOfSight(const ALeaf: string): Boolean;
+begin
+  if FFileUnit.IsEmpty or (Length(FFileUses) < 2) then Exit(False);
+  var Key: string:= FFileUnit + '|' + ALeaf.ToLower;
+  if FHidden.TryGetValue(Key, Result) then Exit;
+  var Rows: TArray<TSymbol>:= TypeRows(False, ALeaf);
+  Result:= Rows <> nil; { without a project type of that name the facts came from the library already }
+  for var S: TSymbol in Rows do
+  begin
+    var RowUnit: string:= UnitOfRow(S);
+    if (S.FileId = FFileId) or not SameText(RowUnit, ChangeFileExt(ExtractFileName(FStore.GetFilePath(S.FileId)), '')) then Result:= False;
+    for var U: string in FFileUses do
+      Result:= Result and not UnitNamed(RowUnit, U);
+    if not Result then Break;
+  end;
+  Result:= Result and SourceNames('\b' + TRegEx.Escape(ALeaf) + '\b');
+  FHidden.Add(Key, Result);
 end;
 
 { True for a descendant of the RTL, VCL or FMX class ARoot, not of a project class of that name. }

@@ -333,6 +333,7 @@ uses
   , System.Generics.Defaults
   , DRagLint.Core.DeclText
   , DRagLint.Index.LibraryOracle { EXTERNAL_KIND_PARENLESS_CALL }  // dl:unit DRagLint.Index.LibraryOracle accepted -- the values of refs.external_kind belong to the unit that decides them
+  , DRagLint.Lint.InReach
   , DRagLint.Lint.ProjectChecks.Parse { StripPasCommentsKeepLayout }
   , DRagLint.Lint.SharedScope { TSiblingRefsByName -- v170b LINTPERF }
   ;
@@ -1852,19 +1853,20 @@ end;
 { Does anything prove this name is a class? A Create call proves nothing by itself: TRegEx.Create is a
   record's (12 false findings of 12 on the drag-lint index before this test). The stores answer for what
   they hold; KNOWN_RTL_CLASSES answers for the commonest classes when no library index is loaded. An
-  unknown name is silent. }
-function IsProvenClass(const AStore, ALibraryStore: ISymbolStore; const AType: string): Boolean;
+  unknown name is silent. 2.8: only the types of the project that the file AFileId can see count. }
+function IsProvenClass(const AStore, ALibraryStore: ISymbolStore; const AType: string; AFileId: Int64): Boolean;
 begin
   Result:= False;
+  var Own: TArray<TSymbol>:= InReach(AStore, AFileId, AStore.FindSymbolsByExactName(AType));
   { FPFIX25-10: a record (TRegEx, TStopwatch) is a value, there is nothing to free; a record row of that name wins }
   if MatchText(AType, KNOWN_VALUE_TYPES) then Exit;
-  for var S in AStore.FindSymbolsByExactName(AType) do
+  for var S in Own do
     if S.Kind = skRecord then Exit;
   if ALibraryStore <> nil then
     for var S in ALibraryStore.FindSymbolsByExactName(AType) do
       if S.Kind = skRecord then Exit;
   if MatchText(AType, KNOWN_RTL_CLASSES) then Exit(True);
-  for var S in AStore.FindSymbolsByExactName(AType) do
+  for var S in Own do
     if S.Kind = skClass then Exit(True);
   if ALibraryStore <> nil then
     for var S in ALibraryStore.FindSymbolsByExactName(AType) do
@@ -1873,11 +1875,11 @@ end;
 
 { A declared type that holds a reference count, not an object reference. `IFoo` with no row in either store
   counts too: an unknown class is rarely spelled I + capital. }
-function IsInterfaceTyped(const AStore, ALibraryStore: ISymbolStore; const ASignature: string): Boolean;
+function IsInterfaceTyped(const AStore, ALibraryStore: ISymbolStore; const ASignature: string; AFileId: Int64): Boolean;
 begin
   var T: string:= Trim(ASignature);
   if (Length(T) > 1) and (T[1] = 'I') and CharInSet(T[2], ['A'..'Z']) then Exit(True);
-  for var S in AStore.FindSymbolsByExactName(T) do
+  for var S in InReach(AStore, AFileId, AStore.FindSymbolsByExactName(T)) do
     if S.Kind = skInterface then Exit(True);
   Result:= False;
   if ALibraryStore <> nil then
@@ -2109,7 +2111,7 @@ begin
             var Generic: Integer:= Pos('<', TypeName);
             if Generic > 0 then TypeName:= Copy(TypeName, 1, Generic - 1);
             var Arg: string:= if Match.Groups.Count > 2 then Trim(Match.Groups[2].Value) else '';
-            if (not IsProvenClass(AStore, ALibraryStore, TypeName)) or IsInterfaceTyped(AStore, ALibraryStore, V.Signature) then Continue;
+            if (not IsProvenClass(AStore, ALibraryStore, TypeName, V.FileId)) or IsInterfaceTyped(AStore, ALibraryStore, V.Signature, V.FileId) then Continue;
             { An owner argument: an identifier that is not a nil or a boolean. A literal is a plain parameter. }
             if TRegEx.IsMatch(Arg, '^[A-Za-z_]') and not MatchText(Arg, NOT_AN_OWNER) then Continue;
             Seen.Add(Pair.Key + '|' + Key, True);

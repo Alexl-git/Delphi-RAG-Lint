@@ -1193,6 +1193,7 @@ uses
   DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
   System.Math,
   System.Generics.Defaults,
+  DRagLint.Lint.InReach,
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
@@ -3351,13 +3352,30 @@ var
   ScopeEnd: TObjectList<TDictionary<string,Int64>>;  { parallel: an inline var's statement end byte; empty for a routine }
   Reader  : TExprTypeReader;  { 1.45 la: F1 types of dotted / call operands; nil without a store (OperandType) }
   Origin  : TTextOrigin;      { FPFIX26-6: where the sides of a string comparison come from }
+  Unseen  : TDictionary<string, TTypeCategory>; { 2.8: lower-cased type text -> its category in this file }
+
+  { The types of the project that a type text T can mean: the name after the last dot, without its type arguments. }
+  function TypesNamed(const T: string): TArray<TSymbol>;
+  begin
+    Result:= nil;
+    var Leaf: string:= T.Split(['<'])[0].Trim;
+    Leaf:= Leaf.Substring(Leaf.LastIndexOf('.') + 1);
+    for var S: TSymbol in AStore.FindSymbolsByExactName(Leaf) do
+      if S.Kind in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Result:= Result + [S];
+  end;
 
   { v11 (M1): the store's resolved category for a declared type text, or
     tcUnknown when there is no store / it can't resolve (caller then falls back
     to the name heuristic). }
   function CatOf(const T: string): TTypeCategory;
   begin
-    Result:= if AStore <> nil then AStore.ResolveTypeCategory(T, AFileId) else tcUnknown;
+    if AStore = nil then Exit(tcUnknown);
+    if Unseen.TryGetValue(LowerCase(T), Result) then Exit;
+    Result:= AStore.ResolveTypeCategory(T, AFileId);
+    { 2.8: a type of the project that this file cannot see says nothing about T }
+    var Named: TArray<TSymbol>:= if Result <> tcUnknown then TypesNamed(T) else nil;
+    if (Named <> nil) and (InReach(AStore, AFileId, Named) = nil) then Result:= tcUnknown;
+    Unseen.Add(LowerCase(T), Result);
   end;
 
   function NodeStr(const N: TTSNode): string;
@@ -4549,9 +4567,10 @@ var
         var ClsName: string:= Trim(NodeStr(Lhs));
         var ClsSym : TSymbol; var Found: Boolean:= False;
         { 2.8: the name must settle the class. Two types of one name (TEnumerator nested in many classes, IUnknown as interface
-          and as a class of Winapi.Ole2) are no proof, nor is a class nested in a class of another file. }
+          and as a class of Winapi.Ole2) are no proof, nor is a class nested in a class of another file. A type this file cannot
+          see does not count. }
         var Named: Integer:= 0;
-        for var Sy in AStore.FindSymbolsByExactName(ClsName) do
+        for var Sy in InReach(AStore, AFileId, AStore.FindSymbolsByExactName(ClsName)) do
           if Sy.Kind in [skClass, skInterface, skRecord] then
           begin
             Inc(Named);
@@ -4828,6 +4847,7 @@ begin
   Src:= PF.Src;
   Reader:= nil;
   Origin:= nil;
+  Unseen:= TDictionary<string, TTypeCategory>.Create;
   FillChar(Reported, SizeOf(Reported), 0);
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
@@ -4855,6 +4875,7 @@ begin
     for var Ml in EnumMems.Values do Ml.Free;
     EnumMems.Free;
     Origin.Free;
+    Unseen.Free;
     Reader.Free;
     ScopeEnd.Free;
     Scopes.Free;
@@ -6703,8 +6724,8 @@ var
     Result:= TEncoding.UTF8.GetString(B);
   end;
 
-  { Every member name of AClassName and of its whole ancestry, across the project
-    store and then the library store. nil when no class of that name exists in
+  { Every member name of AClassName and of its whole ancestry, from the project
+    store or else from the library store. nil when no class of that name exists in
     either -- which is silencer 1, and the reason this returns nil rather than an
     empty list. Memoized: lint-all visits thousands of with statements. }
   function SurfaceOf(const AClassName: string): TStringList;
@@ -6727,10 +6748,12 @@ var
       end;
     end;
 
-    procedure Harvest(const S: ISymbolStore; const AName: string; ADepth: Integer);
+    procedure Harvest(const S: ISymbolStore; const AName: string; ADepth: Integer; AInReach: Boolean = False);
     begin
       if (S = nil) or (ADepth > 8) or (Trim(AName) = '') then Exit;
-      for var Sy: TSymbol in S.FindSymbolsByExactName(AName) do
+      var Named: TArray<TSymbol>:= S.FindSymbolsByExactName(AName);
+      if AInReach then Named:= InReach(S, AFileId, Named);
+      for var Sy: TSymbol in Named do
       begin
         if Sy.Kind <> skClass then Continue;
         Found:= True;
@@ -6756,8 +6779,11 @@ var
     L:= TStringList.Create;
     L.CaseSensitive:= False;
     Found:= False;
-    Harvest(AStore   , Trim(AClassName), 0);
-    Harvest(ALibStore, Trim(AClassName), 0);
+    { 2.8: the class of the project that this file sees; the library's classes of the name only without one. An old copy of
+      the class in the library, with another ancestor, added members that the class does not have. }
+    Harvest(AStore, Trim(AClassName), 0, {AInReach=}True);
+    if not Found then Harvest(ALibStore, Trim(AClassName), 0);
+    if not Found then Harvest(AStore, Trim(AClassName), 0);
     if not Found then
     begin
       L.Free;

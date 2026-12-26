@@ -48,6 +48,7 @@ type
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <param name="AStore">The project index; must not be nil.</param>
     /// <param name="ALibStore">The platform library index, or nil.</param>
+    /// <param name="AFileId">The file's id in AStore; decides between two classes of one name.</param>
     /// <param name="AWantCfg">True to run thread-configured-after-start.</param>
     /// <param name="AWantCtor">True to run thread-start-in-constructor.</param>
     /// <returns>Findings in source order; nil when none.</returns>
@@ -62,7 +63,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; const AStore,
-      ALibStore: ISymbolStore; AWantCfg, AWantCtor: Boolean): TArray<TLintFinding>; static;
+      ALibStore: ISymbolStore; AFileId: Int64; AWantCfg, AWantCtor: Boolean): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v165 lane RC-B; every method is called by TV151Dispatch.</summary>
@@ -187,19 +188,19 @@ type
     procedure WalkCtor(const ANode: TTSNode; const AClass: string);
     procedure CheckCtor(const ADef: TTSNode);
   public
-    constructor Create(const AFile: string; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore);
+    constructor Create(const AFile: string; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore; AFileId: Int64);
     destructor Destroy; override;
     function Run(const ARoot: TTSNode; AWantCfg, AWantCtor: Boolean): TArray<TLintFinding>;
   end;
 
 { TRcbRun }
 
-constructor TRcbRun.Create(const AFile: string; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore);
+constructor TRcbRun.Create(const AFile: string; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore; AFileId: Int64);
 begin
   inherited Create;
   FFile:= AFile;
   FSrc:= ASrc;
-  FReader:= TExprTypeReader.Create(AStore, ALibStore, 0, nil);
+  FReader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, ASrc);
   FThreads:= TDictionary<string, Boolean>.Create;
   FOut:= TList<TLintFinding>.Create;
 end;
@@ -355,9 +356,9 @@ end;
 { TRcbChecks }
 
 class function TRcbChecks.Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; const AStore,
-  ALibStore: ISymbolStore; AWantCfg, AWantCtor: Boolean): TArray<TLintFinding>;
+  ALibStore: ISymbolStore; AFileId: Int64; AWantCfg, AWantCtor: Boolean): TArray<TLintFinding>;
 begin
-  var LRun: TRcbRun:= TRcbRun.Create(AFile, ASrc, AStore, ALibStore);
+  var LRun: TRcbRun:= TRcbRun.Create(AFile, ASrc, AStore, ALibStore, AFileId);
   try
     Result:= LRun.Run(ARoot, AWantCfg, AWantCtor);
   finally
@@ -392,7 +393,7 @@ begin
   if not (LCfg or LCtor) then Exit;
   var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
-  Result:= TRcbChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, ACtx.Store, ACtx.LibStore, LCfg, LCtor);
+  Result:= TRcbChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, ACtx.Store, ACtx.LibStore, ACtx.FileId, LCfg, LCtor);
 end;
 
 class function TV165RCBRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ab19 -- REVIEWED 2026-12-02 v165 RC-B: fixed TV151 frame hook signature; the lane has no check here

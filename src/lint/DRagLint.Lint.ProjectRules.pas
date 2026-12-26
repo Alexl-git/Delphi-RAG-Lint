@@ -249,6 +249,7 @@ implementation
 uses
   System.Math,
   System.RegularExpressions, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
+  DRagLint.Lint.InReach,
   DRagLint.Lint.ReviewMarker,
   TreeSitter,
   DRagLint.Index.Glob,
@@ -2342,9 +2343,11 @@ end;
   False = the chain is UNKNOWN (class not found / ambiguous / an ancestor cannot be resolved in
   either store), and the caller must stay silent. The project index cannot resolve TForm or
   TObject, so an unresolved ancestor is CONTINUED in the library index (the same bridge
-  UnresolvedAncestorNames exists for); a library chain must resolve completely. }
+  UnresolvedAncestorNames exists for); a library chain must resolve completely. 2.8: such an ancestor
+  is looked for in the library FIRST: a project class of its name is one its unit cannot see. AFileId:
+  the unit beside the form file; of several classes AClassName, the one it declares. }
 function ProjChainMembers(const AStore, ALibStore: ISymbolStore; const AClassName: string;
-  AMembers, ASeen: TStringList; ADepth: Integer): Boolean;
+  AMembers, ASeen: TStringList; ADepth: Integer; AFileId: Int64 = 0): Boolean;
 const
   MAX_BRIDGE_DEPTH = 8;
 var
@@ -2358,10 +2361,14 @@ begin
   if (AClassName = '') or (ADepth > MAX_BRIDGE_DEPTH) then Exit;
   if ASeen.IndexOf(AClassName) >= 0 then Exit(True);   { a cycle adds nothing new }
   ASeen.Add(AClassName);
-  Used:= AStore;
-  if not ProjUniqueClass(Used, AClassName, Sym) then
+  Used:= if ADepth = 0 then AStore else ALibStore;
+  Sym := Default(TSymbol);
+  if AFileId > 0 then
+    for var S: TSymbol in AStore.FindSymbolsByExactName(AClassName) do
+      if (S.FileId = AFileId) and (S.Kind = skClass) then Sym:= S;
+  if (Sym.Id = 0) and not ProjUniqueClass(Used, AClassName, Sym) then
   begin
-    Used:= ALibStore;
+    Used:= if ADepth = 0 then ALibStore else AStore;
     if not ProjUniqueClass(Used, AClassName, Sym) then Exit;
   end;
   for Ch in Used.FindAllChildSymbols(Sym.Id) do
@@ -2403,6 +2410,7 @@ var
   Findings: TList<TLintFinding>;
   Memo    : TObjectDictionary<string, TStringList>;   { root class -> members; nil value = unknown }
   RootOf  : TDictionary<Int64, string>;               { object symbol id -> root class name }
+  Units   : TDictionary<string, Int64>;               { lower-case path -> file id }
 
   function RootClassOf(ASymbolId: Int64): string;
   const
@@ -2426,12 +2434,13 @@ var
     RootOf.Add(ASymbolId, Result);
   end;
 
-  function MembersOf(const AClassName: string): TStringList;
+  function MembersOf(const AClassName: string; AFileId: Int64): TStringList;
   var
     L, Seen: TStringList;
     Keep   : Boolean    ;
   begin
-    if Memo.TryGetValue(LowerCase(AClassName), Result) then Exit;
+    var Key: string:= AFileId.ToString + '|' + LowerCase(AClassName);
+    if Memo.TryGetValue(Key, Result) then Exit;
     L   := TStringList.Create;
     Seen:= TStringList.Create;
     Keep:= False;
@@ -2441,7 +2450,7 @@ var
       L.Duplicates   := dupIgnore;
       Seen.CaseSensitive:= False;
       Result:= nil;
-      if ProjChainMembers(AStore, ALibStore, AClassName, L, Seen, 0) then
+      if ProjChainMembers(AStore, ALibStore, AClassName, L, Seen, 0, AFileId) then
       begin
         Result:= L;
         Keep  := True;      { the memo owns it from here }
@@ -2450,7 +2459,7 @@ var
       Seen.Free;
       if not Keep then L.Free;
     end;
-    Memo.Add(LowerCase(AClassName), Result);
+    Memo.Add(Key, Result);
   end;
 
 var
@@ -2466,11 +2475,15 @@ begin
   Findings:= TList<TLintFinding>.Create;
   Memo    := TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
   RootOf  := TDictionary<Int64, string>.Create;
+  Units   := TDictionary<string, Int64>.Create;
   try
+    for Fid in AStore.GetAllFileIds do Units.AddOrSetValue(LowerCase(AStore.GetFilePath(Fid)), Fid);
     for Fid in AStore.GetAllFileIds do
     begin
       Path:= AStore.GetFilePath(Fid);
       if not SameText(ExtractFileExt(Path), '.dfm') then Continue;
+      var UnitOf: Int64; { the unit beside the form }
+      if not Units.TryGetValue(LowerCase(ChangeFileExt(Path, '.pas')), UnitOf) then UnitOf:= 0;
       for Lit in AStore.GetLiteralsByKind(Fid, 'dfm-prop') do
       begin
         Prop:= Lit.OwnerName;
@@ -2484,7 +2497,7 @@ begin
         if Lit.SymbolId <= 0 then Continue;
         Cls:= RootClassOf(Lit.SymbolId);
         if Cls = '' then Continue;
-        Members:= MembersOf(Cls);
+        Members:= MembersOf(Cls, UnitOf);
         if Members = nil then Continue;                 { unknown chain: silent }
         if Members.IndexOf(Handler) >= 0 then Continue;
 
@@ -2504,6 +2517,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    Units   .Free;
     RootOf  .Free;
     Memo    .Free;
     Findings.Free;
@@ -2655,8 +2669,8 @@ end;
 
 { virtual-never-overridden (G8, OFF; FixInsight O805). A `virtual` / `dynamic` method that is
   not abstract and that no class in the project overrides: the dispatch buys nothing. The
-  override test is by bare method NAME across the whole project (any `override` of that name
-  anywhere keeps the method silent), which errs toward silence. Constructors and destructors
+  override test (2.8): an `override` of that name in a class that descends from the owner, or whose
+  line of ancestors has a gap; before, one of that name anywhere silenced the rule. Constructors and destructors
   are skipped -- a virtual constructor serves metaclass construction, which the index cannot
   see -- and so is any class the platform library also declares (a package class an outside
   project may override). }
@@ -2669,7 +2683,7 @@ type
   end;
 var
   Findings : TList<TLintFinding>;
-  Overrides: TDictionary<string, Boolean>;
+  Overrides: TDictionary<string, TArray<Int64>>; { method name -> the classes that override it }
   Cands    : TList<TCand>;
   Fid      : Int64 ;
   Path     : string;
@@ -2679,9 +2693,32 @@ var
   Owner    : TSymbol;
   W        : string;
   Kw       : string;
+
+  { True when AClassId may descend from AOwnerId: it does, or an ancestor is in neither index. }
+  function MayDescend(AClassId, AOwnerId: Int64): Boolean;
+  begin
+    Result:= False;
+    for var Anc: TTypeAncestor in AStore.GetTransitiveAncestors(AClassId) do
+      if Anc.Resolved then
+      begin
+        if Anc.SymbolId = AOwnerId then Exit(True);
+      end
+      else if (ALibStore = nil) or (Length(ALibStore.FindSymbolsByExactName(Anc.Name)) = 0) then Exit(True);
+  end;
+
+  function IsOverridden(const ASym: TSymbol): Boolean;
+  var
+    Classes: TArray<Int64>;
+  begin
+    Result:= False;
+    if not Overrides.TryGetValue(LowerCase(ASym.Name), Classes) then Exit;
+    for var ClassId: Int64 in Classes do
+      if MayDescend(ClassId, ASym.ParentId) then Exit(True);
+  end;
+
 begin
   Findings := TList<TLintFinding>.Create;
-  Overrides:= TDictionary<string, Boolean>.Create;
+  Overrides:= TDictionary<string, TArray<Int64>>.Create;
   Cands    := TList<TCand>.Create;
   try
     for Fid in AStore.GetAllFileIds do
@@ -2695,7 +2732,12 @@ begin
         Kw:= '';
         var IsAbstract: Boolean:= False;
         for W in Words do
-          if W = 'override' then Overrides.AddOrSetValue(LowerCase(Sym.Name), True)
+          if W = 'override' then
+          begin
+            var Classes: TArray<Int64>;
+            if not Overrides.TryGetValue(LowerCase(Sym.Name), Classes) then Classes:= nil;
+            Overrides.AddOrSetValue(LowerCase(Sym.Name), Classes + [Sym.ParentId]);
+          end
           else if W = 'abstract' then IsAbstract:= True
           else if (W = 'virtual') or (W = 'dynamic') then Kw:= W;
         if (Kw = '') or IsAbstract or (Sym.Kind in [skConstructor, skDestructor]) then Continue;
@@ -2710,7 +2752,7 @@ begin
     end;
     for C in Cands do
     begin
-      if Overrides.ContainsKey(LowerCase(C.Sym.Name)) then Continue;
+      if IsOverridden(C.Sym) then Continue;
       Owner:= AStore.GetSymbolById(C.Sym.ParentId);
       if (Owner.Id = C.Sym.ParentId) and (ALibStore <> nil)
          and (Length(ALibStore.FindSymbolsByExactName(Owner.Name)) > 0) then Continue;
@@ -4402,9 +4444,10 @@ begin
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
     var Routines: TArray<TSymbol>:= PurityRoutines(AStore);
     { A project routine of its own named Assert (it has a body, so it has facts)
-      may be what a bare Assert( binds to, and it is not compiled out. }
+      may be what a bare Assert( binds to, and it is not compiled out -- in a unit that can see it (2.8). }
+    var OwnAsserts: TArray<TSymbol>:= nil;
     for var R in Routines do
-      if SameText(R.Name, CAssertName) then Exit(nil);
+      if SameText(R.Name, CAssertName) then OwnAsserts:= OwnAsserts + [R];
     for var Sym in Routines do
     begin
       var SF: TSymbolFacts;
@@ -4424,6 +4467,8 @@ begin
         if Seen.ContainsKey(Key) then Continue;
         Seen.Add(Key, True);
         if not OnlyInsideAssert(L, C.CallSiteLine, Sym.Name) then Continue;
+        var CallFile: Int64;
+        if (OwnAsserts <> nil) and (not FileIdOf.TryGetValue(C.FullPath, CallFile) or (InReach(AStore, CallFile, OwnAsserts) <> nil)) then Continue;
         var Fd: TLintFinding:= Default(TLintFinding);
         Fd.RuleId    := 'assert-with-side-effect';
         Fd.FilePath  := C.FullPath;

@@ -261,6 +261,7 @@ uses
   , DRagLint.Diagnostics.AstChecks { RoutineAtWritesOnlyMemo -- the memo-field exemption (2.4 FPTAILS24) }
   , DRagLint.Analysis.Purity
   , DRagLint.Analysis.Flow.Lattices
+  , DRagLint.Lint.InReach
   ;
 
 const
@@ -2155,7 +2156,9 @@ type
   strict private
     FStore    : ISymbolStore;
     FFacts    : TDictionary<Int64, TSymbolFacts>;
-    FNames    : TDictionary<string, TLoopNameClass>;
+    FNames    : TDictionary<string, TLoopNameClass>;   { of the file FFileId }
+    FRows     : TDictionary<string, TArray<TSymbol>>;  { every symbol of a name }
+    FFileId   : Int64;
     FStateless: TDictionary<Int64, Boolean>;
     function ReadsNoState(const N: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>): Boolean;
     procedure WalkLoop(const N: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>; var AChanges: TLoopChanges);
@@ -2165,6 +2168,7 @@ type
     destructor Destroy; override;
     procedure LoadFacts;
     function SymbolFacts(AId: Int64; out AFacts: TSymbolFacts): Boolean;
+    procedure EnterFile(AFileId: Int64);
     function ClassifyName(const ALowerName: string): TLoopNameClass;
     class procedure CollectLocals(const AProc: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>); static;
     function AnalyzeLoop(const ALoop: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>; AWritten: TDictionary<string, Boolean>): TLoopChanges;
@@ -2236,6 +2240,7 @@ begin
   FStore    := AStore;
   FFacts    := TDictionary<Int64, TSymbolFacts>.Create;
   FNames    := TDictionary<string, TLoopNameClass>.Create;
+  FRows     := TDictionary<string, TArray<TSymbol>>.Create;
   FStateless:= TDictionary<Int64, Boolean>.Create;
 end;
 
@@ -2243,6 +2248,7 @@ destructor TLoopInvariantRun.Destroy;
 begin
   FStateless.Free;
   FNames.Free;
+  FRows.Free;
   FFacts.Free;
   inherited Destroy;
 end;
@@ -2257,11 +2263,25 @@ begin
   Result:= FFacts.TryGetValue(AId, AFacts);
 end;
 
+{ The names that follow stand in this file: what it cannot see does not count. }
+procedure TLoopInvariantRun.EnterFile(AFileId: Int64);
+begin
+  if AFileId = FFileId then Exit;
+  FFileId:= AFileId;
+  FNames.Clear;
+end;
+
 function TLoopInvariantRun.ClassifyName(const ALowerName: string): TLoopNameClass;
 begin
   if FNames.TryGetValue(ALowerName, Result) then Exit;
   Result:= lncUnknown;
-  for var S in FStore.FindSymbolsByExactName(ALowerName) do
+  var Rows: TArray<TSymbol>;
+  if not FRows.TryGetValue(ALowerName, Rows) then
+  begin
+    Rows:= FStore.FindSymbolsByExactName(ALowerName);
+    FRows.Add(ALowerName, Rows);
+  end;
+  for var S in InReach(FStore, FFileId, Rows) do
     begin
       if IsInlineConst(S) then Continue; { 1.71: a local whose value can change per iteration }
       var One: TLoopNameClass;
@@ -2608,7 +2628,6 @@ begin
       var SF: TSymbolFacts;
       if (not Run.SymbolFacts(Sym.Id, SF)) or (SF.EffectFree <> CEffectFreeProven) then Continue;
       if not ((Sym.Kind = skFunction) or ((Sym.Kind = skMethod) and SignatureReturnsValue(Sym.Signature))) then Continue;
-      if Run.ClassifyName(LowerCase(Sym.Name)) <> lncProven then Continue;
       { 2.8: a nested function reads the variables of its host, which the facts do not list }
       if (Sym.ParentId > 0) and
         (AStore.GetSymbolById(Sym.ParentId).Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Continue;
@@ -2617,6 +2636,8 @@ begin
       begin
         var FileId: Int64;
         if not AcceptCallSite(C, Sym.Id, AOnlyFileId, FileIdOf, Seen, FileId) then Continue;
+        Run.EnterFile(FileId);
+        if Run.ClassifyName(LowerCase(Sym.Name)) <> lncProven then Continue;
         var PF: TParsedFile:= TAstParseCache.Get(C.FullPath);
         if PF.Tree = nil then Continue;
         Idents.Clear;

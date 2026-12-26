@@ -124,7 +124,7 @@ task, a `.Wait` straight on the start, and every `TParallel.For`. The `Synchroni
 task calls.
 
 Not reported: `TThread.Queue`; a wait with a time limit; a method of a class that is no form or frame, or one that thread code of
-the unit also calls; any project that names `Interactive` (a pool set to pump synchronised calls while it waits).
+the unit also calls; a project with a unit that uses `System.Threading` and names `Interactive` (a pool set to pump synchronised calls while it waits).
 
 ## field-written-under-read-lock
 

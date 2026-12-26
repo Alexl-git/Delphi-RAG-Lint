@@ -31,6 +31,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , TreeSitter
+  , DRagLint.Lint.InReach
   ;
 
 const
@@ -72,7 +73,7 @@ begin
   end;
 end;
 
-{ True when the call ACall may reach a routine of this unit or project with that name. A method counts only for a call inside a method. }
+{ True when the call ACall may reach a routine with that name of this unit or of one that it uses. A method counts only for a call inside a method. }
 function DeclaredHere(AUnit: TBugShapeUnit; const ACall: TTSNode; const AName: string): Boolean;
 begin
   var LOuter: TTSNode:= TBugShapeUnit.OuterRoutine(ACall);
@@ -85,7 +86,7 @@ begin
   if AUnit.Ctx.Store = nil then Exit(False);
   var LKinds: TSymbolKindFilter:= [skProcedure, skFunction];
   if LInMethod then Include(LKinds, skMethod);
-  Result:= AUnit.Ctx.Store.FindSymbolsByNameOfKinds(AName, LKinds) <> nil;
+  Result:= InReach(AUnit.Ctx.Store, AUnit.Ctx.FileId, AUnit.Ctx.Store.FindSymbolsByNameOfKinds(AName, LKinds)) <> nil;
 end;
 { True when every routine AName the index knows is a function that takes the date by value and returns a date: whichever the call
   reaches, it leaves the variable as it is. }
