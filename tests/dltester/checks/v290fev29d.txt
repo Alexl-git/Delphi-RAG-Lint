@@ -4,45 +4,48 @@ TDLV290Fev29dAddColumnTest.A10_Json
 TDLV290Fev29dAddColumnTest.A11_SameAsSchema
 TDLV290Fev29dAddColumnTest.A12_EventSideStays
 TDLV290Fev29dAddColumnTest.A1_Offered
-TDLV290Fev29dAddColumnTest.A2_NoColumn.calc
-TDLV290Fev29dAddColumnTest.A2_NoColumn.internal calc
-TDLV290Fev29dAddColumnTest.A2_NoColumn.lookup
-TDLV290Fev29dAddColumnTest.A3_Types.bcd
-TDLV290Fev29dAddColumnTest.A3_Types.bcd default
-TDLV290Fev29dAddColumnTest.A3_Types.bcd small
-TDLV290Fev29dAddColumnTest.A3_Types.blob
-TDLV290Fev29dAddColumnTest.A3_Types.blob memo
-TDLV290Fev29dAddColumnTest.A3_Types.boolean
-TDLV290Fev29dAddColumnTest.A3_Types.bytes
-TDLV290Fev29dAddColumnTest.A3_Types.currency
-TDLV290Fev29dAddColumnTest.A3_Types.date
-TDLV290Fev29dAddColumnTest.A3_Types.datetime
-TDLV290Fev29dAddColumnTest.A3_Types.fixed
-TDLV290Fev29dAddColumnTest.A3_Types.float
-TDLV290Fev29dAddColumnTest.A3_Types.fmtbcd
-TDLV290Fev29dAddColumnTest.A3_Types.fmtbcd default
-TDLV290Fev29dAddColumnTest.A3_Types.fmtbcd whole
-TDLV290Fev29dAddColumnTest.A3_Types.graphic
-TDLV290Fev29dAddColumnTest.A3_Types.integer
-TDLV290Fev29dAddColumnTest.A3_Types.largeint
-TDLV290Fev29dAddColumnTest.A3_Types.memo
-TDLV290Fev29dAddColumnTest.A3_Types.single
-TDLV290Fev29dAddColumnTest.A3_Types.smallint
-TDLV290Fev29dAddColumnTest.A3_Types.stamp
-TDLV290Fev29dAddColumnTest.A3_Types.stamp zone
-TDLV290Fev29dAddColumnTest.A3_Types.string
-TDLV290Fev29dAddColumnTest.A3_Types.time
-TDLV290Fev29dAddColumnTest.A3_Types.varbytes
-TDLV290Fev29dAddColumnTest.A3_Types.wide
-TDLV290Fev29dAddColumnTest.A3_Types.word
-TDLV290Fev29dAddColumnTest.A4_Blocked.autoinc
-TDLV290Fev29dAddColumnTest.A4_Blocked.digits
-TDLV290Fev29dAddColumnTest.A4_Blocked.guid
-TDLV290Fev29dAddColumnTest.A4_Blocked.long
-TDLV290Fev29dAddColumnTest.A4_Blocked.name
-TDLV290Fev29dAddColumnTest.A4_Blocked.scale
-TDLV290Fev29dAddColumnTest.A4_Blocked.system
-TDLV290Fev29dAddColumnTest.A4_Blocked.variant
+@TDLV290Fev29dAddColumnTest.A2_NoColumn
+	.calc
+	.internal calc
+	.lookup
+@TDLV290Fev29dAddColumnTest.A3_Types
+	.bcd
+	.bcd default
+	.bcd small
+	.blob
+	.blob memo
+	.boolean
+	.bytes
+	.currency
+	.date
+	.datetime
+	.fixed
+	.float
+	.fmtbcd
+	.fmtbcd default
+	.fmtbcd whole
+	.graphic
+	.integer
+	.largeint
+	.memo
+	.single
+	.smallint
+	.stamp
+	.stamp zone
+	.string
+	.time
+	.varbytes
+	.wide
+	.word
+@TDLV290Fev29dAddColumnTest.A4_Blocked
+	.autoinc
+	.digits
+	.guid
+	.long
+	.name
+	.scale
+	.system
+	.variant
 TDLV290Fev29dAddColumnTest.A5_Select
 TDLV290Fev29dAddColumnTest.A6_Disagree
 TDLV290Fev29dAddColumnTest.A7_Copy
@@ -55,34 +58,36 @@ TDLV290Fev29dOrmReadTest.O13_NoUnit
 TDLV290Fev29dOrmReadTest.O14_Json
 TDLV290Fev29dOrmReadTest.O1_Untouched
 TDLV290Fev29dOrmReadTest.O2_NewProperty
-TDLV290Fev29dOrmReadTest.O3_Types.boolean
-TDLV290Fev29dOrmReadTest.O3_Types.byte
-TDLV290Fev29dOrmReadTest.O3_Types.cardinal
-TDLV290Fev29dOrmReadTest.O3_Types.currency
-TDLV290Fev29dOrmReadTest.O3_Types.date
-TDLV290Fev29dOrmReadTest.O3_Types.datetime
-TDLV290Fev29dOrmReadTest.O3_Types.double
-TDLV290Fev29dOrmReadTest.O3_Types.int64
-TDLV290Fev29dOrmReadTest.O3_Types.list
-TDLV290Fev29dOrmReadTest.O3_Types.picture
-TDLV290Fev29dOrmReadTest.O3_Types.single
-TDLV290Fev29dOrmReadTest.O3_Types.smallint
-TDLV290Fev29dOrmReadTest.O3_Types.stamp
-TDLV290Fev29dOrmReadTest.O3_Types.stamp zone
-TDLV290Fev29dOrmReadTest.O3_Types.time
-TDLV290Fev29dOrmReadTest.O3_Types.unit name
-TDLV290Fev29dOrmReadTest.O3_Types.word
+@TDLV290Fev29dOrmReadTest.O3_Types
+	.boolean
+	.byte
+	.cardinal
+	.currency
+	.date
+	.datetime
+	.double
+	.int64
+	.list
+	.picture
+	.single
+	.smallint
+	.stamp
+	.stamp zone
+	.time
+	.unit name
+	.word
 TDLV290Fev29dOrmReadTest.O4_Size
 TDLV290Fev29dOrmReadTest.O5_UnknownType
 TDLV290Fev29dOrmReadTest.O6_ChangedType
 TDLV290Fev29dOrmReadTest.O7_Removed
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.array
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.brace
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.comment
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.control
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.control two lines
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.not stored
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.private
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.read only
-TDLV290Fev29dOrmReadTest.O8_NotAColumn.redeclared
+@TDLV290Fev29dOrmReadTest.O8_NotAColumn
+	.array
+	.brace
+	.comment
+	.control
+	.control two lines
+	.not stored
+	.private
+	.read only
+	.redeclared
 TDLV290Fev29dOrmReadTest.O9_Conditional

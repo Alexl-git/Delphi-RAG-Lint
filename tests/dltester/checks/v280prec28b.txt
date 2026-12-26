@@ -1,0 +1,150 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280Prec28BDefaultsTest.ControlStaysOn
+TDLTV280Prec28BDefaultsTest.ListSaysOffAndWhy
+@TDLTV280Prec28BDefaultsTest.SilentUntilAsked
+	.method-pascalcase
+	.object-leak
+	.out-param-not-set
+	.outputdebugstring
+	.param-name-prefix
+	.pchar-arithmetic
+	.unsafe-string-api
+	.used-before-assignment
+TDLTV280Prec28BStoredFlowTest.ControlParameterIsOrigin
+TDLTV280Prec28BStoredFlowTest.OverlayHasNoRowWithoutOrigin
+TDLTV280Prec28BStoredFlowTest.OverlayKeepsTheFieldAsOrigin
+@TDLTV280Prec28BTest.HitLinesOnly
+	.Assigned asked twice
+	.C strings: StrLen and StrPos only read
+	.EndPaint of an own BeginPaint
+	.Raise.., EAbort, a kept text
+	.Self of a class helper
+	.a condition that asks Terminated
+	.a dynamic array given as a pointer
+	.a field named like the property
+	.a finally reached two ways
+	.a menu
+	.a procedure given as an argument
+	.a record and an enum of one name
+	.a routine that only refuses
+	.a signature something else dictates
+	.a store for the compiler
+	.accessor names another member spelled like the property
+	.an ancestor with an empty Paint
+	.an anonymous method
+	.an object that ends its own life
+	.array type constructor
+	.bare program: the application name decides
+	.before assignment: a record helper routine and an alias of a library record
+	.before assignment: a record of arrays starts empty, TryParse of a number
+	.before assignment: an address, a cast target and a library record are no reads
+	.begin update: a model object has no repaint
+	.byte count: a ShortString is no reference
+	.cast inside a with
+	.cast: two nested classes of one name
+	.character array as an address
+	.children: one class per kind of error
+	.cipher: a translated header
+	.cipher: declaring a value uses nothing
+	.command line: one literal in a variable
+	.command: the user chose it
+	.console: a buffer and its size
+	.console: the finding that stays
+	.console: the unit has its own Write
+	.constructor: a sibling constructor, a stored method
+	.controls reached by a loop or an up-down
+	.count cast: a 32-bit branch is no Win64 mistake
+	.ctor: no ancestor has a constructor
+	.dead store: a property switched off and on again
+	.dead store: read on another way or in another build
+	.debug text: Login is no log routine
+	.draw: uAlignment.pas
+	.draw: uCipherUse.pas
+	.draw: uForeignNames.pas
+	.draw: uGenerated.pas
+	.draw: uNewInWith.pas
+	.draw: uNullType.pas
+	.draw: uParserEvent.pas
+	.draw: uPipeStage.pas
+	.draw: uShownLines.pas
+	.draw: uTable.pas
+	.draw: uTakesError.pas
+	.draw: uWatched.pas
+	.draw: uZeroConst.pas
+	.dtor: no ancestor has a destructor
+	.field filled through PChar, a cast or another class
+	.field written by other code of its unit
+	.files itself with its owner
+	.filled by an overload, a with or nobody
+	.for goes on from the variable
+	.getter: an effect further down is not its own
+	.handed over when there is one
+	.hooks: TObject has an empty one
+	.interface local: nil test, equal condition, as
+	.interface method in a private section, address through the class, second body
+	.label: a jump of an asm block
+	.leak: another routine, raise, an interface or an array takes the object
+	.leak: the pointer leaves in an integer
+	.listed unit: a form nothing opens
+	.listed unit: nothing uses it
+	.listed unit: start-up code of another processor
+	.listed unit: the form registers itself
+	.literal stored first in a try
+	.literal: a const that is a code
+	.local: an interface kept for its reference
+	.message: DoExit is the default work of CM_EXIT
+	.method asked for by an interface
+	.min max: Result is a number too
+	.missing uses: values of a nameless enumeration
+	.money: a parameter prefix is no part of the word
+	.money: a scale amount is a factor
+	.names for foreign memory
+	.null: a constant named Null is silent
+	.object free: the finally part protects it
+	.one comment above a group of switches
+	.one number tested twice
+	.one space, below a directive
+	.open array, New, fields by hand
+	.out param: a bare inherited sets it
+	.pages and TypeInfo
+	.parentheses: a comment after the bracket
+	.path: typed, received, Move of memory
+	.pointer cast: a 32-bit branch is no Win64 mistake
+	.pointer size: a multiple is no comparison
+	.private member: type arguments are a use, a resolution clause is no member
+	.query in loop: except part, rights statement
+	.range test: a character has no InRange
+	.raw memory: a fresh block is cleared
+	.raw memory: cleared before the first use
+	.recursion: another overload is not the routine
+	.registry: rooted again before the write
+	.result by name: a local spelled like the method
+	.result not set: a record helper routine and a with block set it
+	.self assignment: a field without the prefix F
+	.self assignment: a property runs its setter
+	.set and read under the same test
+	.size of a field, method of a field
+	.size: a record of a C header is no interface
+	.sorted from an option, duplicates accepted
+	.sql: rows are not the file name
+	.stream: a memory stream writes all
+	.swallowed: RaiseOuterException raises
+	.the constructor above is empty
+	.the number of an index property
+	.the try behind the constructor frees it
+	.thread: started in two branches
+	.threadvar: a section of a class ends
+	.two loops over the same numbers
+	.type names: p in lower case, __T
+	.unit named without its scope
+	.unknown unit with a library
+	.unknown unit without a library
+	.untyped out filled through a cast
+	.unused unit: the form file reads its module
+	.used in asm, called Dummy
+	.who takes a new object
+	.with on an array element
+	.with on an element writes the field
+	.with opens the record
+	.with: a counted object handed to an interface
