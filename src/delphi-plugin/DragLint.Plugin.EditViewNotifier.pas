@@ -411,9 +411,6 @@ var
   SavedWidth     : Integer                    ;
   SavedBrush     : TColor                     ;
   SavedBrushStyle: TBrushStyle                ;
-  CodeLensText   : string                     ;
-  SavedFontColor : TColor                     ;
-  SavedFontStyle : TFontStyles                ;
 
   function SevEnabled(S: TDragLintSeverity): Boolean;
   begin
@@ -422,6 +419,28 @@ var
       dlsWarning: Result:= Settings.ShowWarningsInline;
       dlsHint   : Result:= Settings.ShowHintsInline;
       else Result:= Settings.ShowInfoInline;
+    end;
+  end;
+
+  { The note `[2 callers]` behind the code. For every line, before the exits below: until 2026-12-26 it stood after them, so only
+    a routine whose line also had a visible finding got one (W4-1). }
+  procedure PaintNote;
+  begin
+    if not Settings.EnableCodeLens then Exit;
+    var Note: string:= CodeLensCache.GetForLine(FilePath, LineNumber - 1);
+    if Note = '' then Exit;
+    var FontColor : TColor     := Canvas.Font .Color;
+    var FontStyle : TFontStyles:= Canvas.Font .Style;
+    var BrushStyle: TBrushStyle:= Canvas.Brush.Style;
+    try
+      Canvas.Font .Color:= ThemeColor(clGrayText); { dim grey, from the IDE theme (IDETHEME25) }
+      Canvas.Font .Style:= [fsItalic];
+      Canvas.Brush.Style:= bsClear;
+      Canvas.TextOut(TextRect.Left + TextWidth * CellSize.cx + 8, TextRect.Top, Note);
+    finally
+      Canvas.Font .Color:= FontColor;
+      Canvas.Font .Style:= FontStyle;
+      Canvas.Brush.Style:= BrushStyle;
     end;
   end;
 
@@ -467,6 +486,8 @@ begin
       alone rather than publishing a divisor the tracker would divide by. }
     if CellSize.CX > 0 then GGutterCharWidth:= CellSize.CX;
   end;
+
+  PaintNote;
 
   { PaintLine LineNumber is 1-based; cache stores 0-based. }
   Diags:= Cache.GetForLine(FilePath, LineNumber - 1);
@@ -595,26 +616,6 @@ begin
     Canvas.Brush.Color:= SavedBrush;
     Canvas.Brush.Style:= SavedBrushStyle;
   end; // try
-
-  { ---- Code lens overlay ---- }
-  if Settings.EnableCodeLens then
-  begin
-    CodeLensText:= CodeLensCache.GetForLine(FilePath, LineNumber - 1);
-    if CodeLensText <> '' then
-    begin
-      SavedFontColor:= Canvas.Font.Color;
-      SavedFontStyle:= Canvas.Font.Style;
-      try
-        Canvas.Font.Color:= ThemeColor(clGrayText); { dim grey, from the IDE theme (IDETHEME25) }
-        Canvas.Font.Style:= [fsItalic];
-        Canvas.Brush.Style:= bsClear;
-        Canvas.TextOut( TextRect.Left + TextWidth * CellSize.cx + 8, TextRect.Top, CodeLensText);
-      finally
-        Canvas.Font.Color:= SavedFontColor;
-        Canvas.Font.Style:= SavedFontStyle;
-      end;
-    end;
-  end; // if
 end; // begin
 
 { ---- TDragLintEditServicesNotifier ---------------------------------------- }

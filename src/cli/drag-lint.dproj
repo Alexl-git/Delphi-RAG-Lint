@@ -298,6 +298,7 @@
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.CallView.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallView.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallerSites.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.FileCallers.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.GroupCallers.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.GroupImpact.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.GroupMcp.pas"/>

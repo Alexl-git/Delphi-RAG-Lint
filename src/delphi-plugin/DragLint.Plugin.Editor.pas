@@ -1427,6 +1427,37 @@ end;
   that block so the existing ordering comment down there stays true. }
 function ReadSourceEditorText(const ASrc: IOTASourceEditor): string; forward;
 
+{ The platform the server was told last, and the server it was told to. }
+var
+  GToldPlatform: string            = '' ;
+  GToldClient  : TDragLintLspClient = nil;
+
+function GetActiveProjectPlatform: string; forward;
+
+{ W4-1 (2026-12-26): a file outside every project has no platform of its own, and the server took Win64: with a Win32 project
+  open the hover said `none -- Win64 [default]` and library answers were refused. It gets the platform of the active project;
+  a file of a project gets none, so that its own project decides. Sent only when it changes. }
+procedure TellPlatformToLsp(const pFile: string);
+begin
+  var Client: TDragLintLspClient:= EnsureLspClient;
+  if Client = nil then Exit;
+  var IsLoose: Boolean:= (FindOwningProject(pFile) = '') and (GetActiveProjectFilePath <> '');
+  var Wanted: string:= if IsLoose then GetActiveProjectPlatform else '';
+  if Client <> GToldClient then GToldPlatform:= '';
+  GToldClient:= Client;
+  if SameText(Wanted, GToldPlatform) then Exit;
+  DLT('lsp', Format('platform for %s: "%s"', [ExtractFileName(pFile), Wanted]));
+  GToldPlatform:= Wanted;
+  var Params: TJSONObject:= TJSONObject.Create;
+  try
+    Params.AddPair('command', 'draglint.setContext');
+    Params.AddPair('arguments', TJSONArray.Create(TJSONObject.Create(TJSONPair.Create('platform', Wanted))));
+    Client.Notify('workspace/executeCommand', Params);
+  finally
+    Params.Free;
+  end;
+end;
+
 function SyncLiveBufferToLsp(const AUri: string): Boolean;
 { Push the IDE's in-memory buffer to the LSP as textDocument/didChange, so a
   position request describes what the USER SEES rather than what was last saved.
@@ -1482,6 +1513,7 @@ begin
     if Copy(FilePath, 1, 8) = 'file:///' then Delete(FilePath, 1, 8);
     FilePath:= StringReplace(FilePath, '/', '\', [rfReplaceAll]);
     if FilePath = '' then Exit;
+    TellPlatformToLsp(FilePath);
 
     if not Supports(BorlandIDEServices, IOTAModuleServices, MS) then Exit;
     Modu:= MS.FindModule(FilePath);
@@ -8724,8 +8756,8 @@ begin
         { v0.40.8d: close hover popup before tearing down notifiers, otherwise
     its 150 ms watch timer can fire after the BPL's HoverForm DCU has
     been unloaded -- observed as an IDE crash on Uninstall. }
-        TDStep('-> CloseDragLintHover');
-        try CloseDragLintHover; except end;
+        TDStep('-> FreeDragLintHovers');
+        try FreeDragLintHovers; except end;
         TDStep('-> StopAutoComplete');
         CancelIndexWait;
         try StopAutoComplete; except end;

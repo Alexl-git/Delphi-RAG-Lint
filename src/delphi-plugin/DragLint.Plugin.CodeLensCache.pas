@@ -328,7 +328,8 @@ procedure SetCallerCountsHook(const AHook: TCallerCountsHook);
 /// <summary>Builds one routine line's code-lens label from its caller count,
 /// implementor count and exception title (wave 149).</summary>
 /// <param name="ACount">Caller count; -1 = no caller part (a line that only
-/// carries implementors or an exception title).</param>
+/// carries implementors or an exception title). A routine without a caller may carry a
+/// packed count (PackUncalled): '[0 callers, 3 possible]', '[0 callers, 1 form event]'.</param>
 /// <param name="AImpls">Implementor count; 0 = no implementor part.</param>
 /// <param name="AExc">The engine's ExceptionLensTitle, e.g. 'raises 2 types,
 /// handles 1 type'; '' = no exception part.</param>
@@ -343,6 +344,13 @@ procedure SetCallerCountsHook(const AHook: TCallerCountsHook);
 /// </remarks>
 function CallerLensLabel(ACount, AImpls: Integer; const AExc: string): string;  // dl:ok unused-public-symbol@2c75 -- public as the test seam: tests\CodeLensExceptionsTests.dpr (outside the plugin project) pins the label
 
+/// <summary>Packs what is known of a routine without a caller into its caller count.</summary>
+/// <param name="APossible">Places that call the name and are bound to nothing.</param>
+/// <param name="AEvents">Events of the unit's form that run the routine.</param>
+/// <returns>0 when both are 0, else a number below -1 that CallerLensLabel reads.</returns>
+/// <remarks>One number, so that the arrays of TCallerCountsDone keep their shape. Values above 9999 are shown as 9999.</remarks>
+function PackUncalled(APossible, AEvents: Integer): Integer;
+
 /// <summary>Reads a draglint/callerCounts reply into the four per-line arrays a
 /// TCallerCountsDone receives.</summary>
 /// <param name="AReply">The JSON-RPC reply; 'result.counts', 'result.implementors'
@@ -350,7 +358,7 @@ function CallerLensLabel(ACount, AImpls: Integer; const AExc: string): string;  
 /// Not owned: the caller frees it.</param>
 /// <param name="ALines">0-based routine lines, in the engine's line space.</param>
 /// <param name="ACounts">Caller count per line; -1 = no caller entry (the line came
-/// from implementors or exceptions only).</param>
+/// from implementors or exceptions only); below -1 = PackUncalled.</param>
 /// <param name="AImpls">Implementor count per line; 0 = none.</param>
 /// <param name="AExcs">Exception title per line; '' = none. All four arrays have the
 /// same length. An engine without 'exceptions' (&lt;= 1.48) gives all ''.</param>
@@ -388,6 +396,7 @@ uses
   Winapi.Windows
   , System.Classes
   , System.IOUtils
+  , System.Math
   , DragLint.Plugin.ProcRun   { RunCaptureStdout -- stall-bounded spawn }
   , DragLint.Plugin.Telemetry { DLT }
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
@@ -432,7 +441,7 @@ end; // function
 
 type
   TMethodEntry = record
-    Name: string ; { short leaf name, e.g. "MyMethod" }
+    QName: string; { full name, e.g. "MyUnit.TMyClass.MyMethod" }
     Line: Integer; { 1-based declaration line }
   end;
 
@@ -469,10 +478,7 @@ begin
         if (LK <> 'procedure') and (LK <> 'function') and (LK <> 'proc') and (LK <> 'func') then Continue;
 
         QName:= Parts[1];
-        Entry.Name:= QName;
-        ColPos:= LastDelimiter('.', QName);
-        if ColPos > 0 then Entry.Name:= Copy(QName, ColPos + 1, MaxInt);
-
+        Entry.QName:= QName;
         Entry.Line:= 0;
         if Length(Parts) >= 3 then
         begin
@@ -481,7 +487,7 @@ begin
           if ColPos > 1 then Entry.Line:= StrToIntDef( Copy(LocPart, ColPos + 1, MaxInt), 0);
         end;
 
-        if Entry.Name <> '' then List.Add(Entry);
+        if Entry.QName <> '' then List.Add(Entry);
       end; // for
     finally
       Lines.Free;
@@ -500,11 +506,32 @@ begin
   GCallerCountsHook:= AHook;
 end;
 
+const
+  PACK_BASE = 10_000; { possible + events * PACK_BASE }
+
+function PackUncalled(APossible, AEvents: Integer): Integer;
+begin
+  Result:= EnsureRange(APossible, 0, PACK_BASE - 1) + EnsureRange(AEvents, 0, PACK_BASE - 1) * PACK_BASE;
+  if Result > 0 then Result:= -1 - Result;
+end;
+
+{ '[0 callers, 3 possible, 1 form event]' for a packed count. }
+function UncalledLabel(APacked: Integer): string;
+begin
+  var Loose: Integer:= -1 - APacked;
+  var Events: Integer:= Loose div PACK_BASE;
+  Result:= '[0 callers';
+  if Loose mod PACK_BASE > 0 then Result:= Result + Format(', %d possible', [Loose mod PACK_BASE]);
+  if Events > 0 then Result:= Result + (if Events = 1 then ', 1 form event' else Format(', %d form events', [Events]));
+  Result:= Result + ']';
+end;
+
 function CallerLensLabel(ACount, AImpls: Integer; const AExc: string): string;
 begin
   Result:= '';
   if ACount = 1 then Result:= '[1 caller]'
-  else if ACount >= 0 then Result:= Format('[%d callers]', [ACount]);
+  else if ACount >= 0 then Result:= Format('[%d callers]', [ACount])
+  else if ACount < -1 then Result:= UncalledLabel(ACount);
   if AImpls > 0 then
     Result:= Result + (if Result = '' then '' else ' ') + (if AImpls = 1 then '[1 implementor]' else Format('[%d implementors]', [AImpls]));
   if AExc <> '' then
@@ -554,6 +581,8 @@ begin
     begin
       ALines [I]:= TJSONObject(Arr.Items[I]).GetValue<Integer>('line' , -1);
       ACounts[I]:= TJSONObject(Arr.Items[I]).GetValue<Integer>('count', 0 );
+      if ACounts[I] = 0 then
+        ACounts[I]:= PackUncalled(TJSONObject(Arr.Items[I]).GetValue<Integer>('possible', 0), TJSONObject(Arr.Items[I]).GetValue<Integer>('events', 0));
     end
     else ALines[I]:= -1;
   SetLength(AImpls, Length(ALines));
@@ -579,44 +608,16 @@ begin
       end;
 end; // function
 
-{ ---- parse caller count from "drag-lint query find-callers" output ---- }
-
+{ The total of `query find-callers --qname`: its last line, `2 callers (2 exact)` or `0 caller(s)`. -1 = no such line. }
 function ParseCallerCount(const AOutput: string): Integer;
-var
-  Lines: TStringList;
-  i    : Integer    ;
-  L    : string     ;
-  P    : Integer    ;
 begin
-  { Last line often has "N result(s)" or similar.
-    We count non-blank, non-header lines that look like caller entries. }
-  Result:= 0;
-  Lines:= TStringList.Create;
-  try
-    Lines.Text:= AOutput;
-    for i:= 0 to Lines.Count - 1 do
-    begin
-      L:= Trim(Lines[i]);
-      if L = '' then Continue;
-      { Skip leading header lines that contain "---" or start with known
-        prefixes. Any other non-blank line is a caller entry. }
-      if (L = '---') or (Pos('---', L) = 1) then Continue;
-      if (L[1] = '[') then Continue;
-      { Lines ending with "result(s)" are summary -- extract number }
-      P:= Pos('result(s)', L);
-      if P > 0 then
-      begin
-        { e.g. "3 result(s)" }
-        Result:= StrToIntDef(Trim(Copy(L, 1, P - 1)), Result);
-        Break;
-      end;
-      Inc(Result);
-    end; // for
-  finally
-    Lines.Free;
-  end; // try
-end; // function
-
+  Result:= -1;
+  for var L: string in AOutput.Split([#10]) do
+  begin
+    var Words: TArray<string>:= L.Trim.Split([' '], TStringSplitOptions.ExcludeEmpty);
+    if (Length(Words) >= 2) and Words[1].StartsWith('caller') then Result:= StrToIntDef(Words[0], Result);
+  end;
+end;
 { ---- TDragLintCodeLensCache ---- }
 
 constructor TDragLintCodeLensCache.Create(AMaxFiles: Integer);
@@ -757,6 +758,14 @@ begin
   end;
 end;
 
+function IsOverloaded(const AMethods: TArray<TMethodEntry>; const AQName: string): Boolean;
+begin
+  var N: Integer:= 0;
+  for var M: TMethodEntry in AMethods do
+    if SameText(M.QName, AQName) then Inc(N);
+  Result:= N > 1;
+end;
+
 { The per-method spawn pass of the fallback. Runs on a WORKER thread and
   touches nothing shared. Returns the line->label map (the caller owns it), or
   nil when "surface" could not even start (nothing is stored then, so the next
@@ -782,13 +791,15 @@ begin
   try
     for M in Methods do
     begin
-      CallerCmd:= Format('"%s" query find-callers --name "%s" --db "%s"', [AExePath, M.Name, ADbPath]);
+      { The full name: the bare one also counted the calls of every other class with a routine of that name. }
+      CallerCmd:= Format('"%s" query find-callers --qname "%s" --db "%s"', [AExePath, M.QName, ADbPath]);
       CallerOut:= '';
       RunCapture(CallerCmd, CallerOut);
       Count:= ParseCallerCount(CallerOut);
-      { Store on 0-based line (surface returns 1-based) }
-      if M.Line > 0 then
-        Result.AddOrSetValue(M.Line - 1, if Count = 1 then '[1 caller]' else Format('[%d callers]', [Count]));
+      { Store on 0-based line (surface returns 1-based). Overloads share their full name, so the total is a limit for each. }
+      if (M.Line > 0) and (Count >= 0) then
+        Result.AddOrSetValue(M.Line - 1, if (Count > 0) and IsOverloaded(Methods, M.QName) then Format('[up to %d callers]', [Count])
+          else CallerLensLabel(Count, 0, ''));
     end;
   except
     on Exception do
