@@ -1104,6 +1104,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetFilePath(AFileId: Int64): string                                           ;
+    /// <summary>From now on a bare unit name (`uses Knobs`) that fits a Vcl.* and an FMX.* unit is settled by the framework the
+    /// index stored for the using file (its form file, else its project) before the ancestors of the file's classes are asked.</summary>
+    /// <remarks>For readers only, once per store: what an earlier question derived is dropped. The index passes never call it, so
+    /// what they write does not change. A unit whose own name begins with Vcl or FMX is judged by that name as before.</remarks>
+    procedure UseStoredFrameworks                                                          ;
     /// <summary>The index file this store reads (the connection's Database parameter).</summary>
     /// <returns>The path as opened, or '' for a store with no file behind it (an in-memory
     /// database). Callers that need the file itself (check-init, a write-time cache key)
