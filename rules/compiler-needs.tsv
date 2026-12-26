@@ -112,6 +112,7 @@ datamodule-component-unused	0	any
 datamodule-form-global	0	any
 datamodule-too-large	0	any
 datamodule-ui-unit-in-uses	0	any
+dataset-active-in-form	0	any
 dataset-edit-without-post	0	any
 dataset-loop-without-disablecontrols	0	any
 dataset-open-without-close	0	any
@@ -303,6 +304,7 @@ full-evaluation-defeats-guard	0	any
 function-body-omits-result-type	0	any
 function-name-reads-itself	0	any
 function-result-ignored	0	any
+function-result-never-used	0	any
 function-result-not-set	0	any
 getlasterror-after-other-call	0	any
 gettickcount-wraparound	22	text	/, or use GetTickCount64( for both)?	 with overflow checks off ({$Q-})
@@ -513,6 +515,7 @@ parallel-for-shared-write	28	silent
 param-name-mismatch	0	any
 param-name-prefix	0	any
 param-type-mismatch	0	any
+parameter-always-same-value	0	any
 parameter-type-too-wide	0	any
 parser-error	0	any
 pascal-style-result	0	any

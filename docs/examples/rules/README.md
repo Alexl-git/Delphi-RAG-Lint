@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 792. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 795. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -50,6 +50,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`createprocess-unquoted-path`](createprocess-unquoted-path.md) - Program path in a CreateProcess / WinExec command line that holds a runtime value or a space and is not wrapped in double quotes (CWE-428)
 * [`criticalsection-not-released`](criticalsection-not-released.md) - Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally
 * [`dangling-else`](dangling-else.md) - An else indented like an outer if belongs to the inner one
+* [`dataset-active-in-form`](dataset-active-in-form.md) - A dataset is saved as open, or a connection as connected, in the form file: creating the form opens the database
 * [`dataset-edit-without-post`](dataset-edit-without-post.md) - Dataset Edit/Append/Insert whose record is changed but never posted or cancelled
 * [`dataset-loop-without-disablecontrols`](dataset-loop-without-disablecontrols.md) - A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
 * [`debug-display-placeholder`](debug-display-placeholder.md) - DebuggerDisplay attribute placeholder names no member of the decorated type
@@ -381,6 +382,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`commented-out-code`](commented-out-code.md) - Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 * [`dfm-component-unused`](dfm-component-unused.md) - Non-visual form-file component that no form-file property links, that binds no event, that no code names and that no string looks up (FindComponent); lint-all only
 * [`function-result-ignored`](function-result-ignored.md) - Result of a same-unit function call is discarded
+* [`function-result-never-used`](function-result-never-used.md) - No call of a function uses its result: a failure goes unseen, or the function is a procedure; lint-all only
 * [`hanging-handler`](hanging-handler.md) - Event-handler-shaped method bound in no form file and assigned or called nowhere in code
 * [`identical-then-else`](identical-then-else.md) - then and else branches are identical
 * [`identity-op`](identity-op.md) - Identity operation (x+0, x-0, x\*1, x div 1, x shl 0 ...) has no effect or is a constant -- drop it or write the intended value.
@@ -677,6 +679,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`missing-const-param`](missing-const-param.md) - Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may implement an interface method)
 * [`mutable-global-variable`](mutable-global-variable.md) - Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported; a variable only one routine writes (a lazy singleton) is a hint
 * [`negated-condition-with-else`](negated-condition-with-else.md) - `if not X then A else B` where the condition is one plain negation (no and / or / xor) and the else branch is not another if: write the positive condition and swap the branches
+* [`parameter-always-same-value`](parameter-always-same-value.md) - Every call gives a parameter the same literal, or no call gives an optional parameter: the parameter is a choice nobody makes; lint-all only
 * [`pascal-style-result`](pascal-style-result.md) - A function sets its result by assigning to its own name (F := Expr) instead of Result := Expr. Silent for a recursive read of F on the right-hand side, under the X- switch, inside a nested routine, anonymous method or with body, and when the routine declares a Result of its own
 * [`pos-for-contains`](pos-for-contains.md) - Comparing Pos(...) with 0 or 1 is a substring test -- use Contains (Pos > 0 / \<> 0 / = 0) or StartsStr/StartsWith (Pos = 1).
 * [`prefer-case`](prefer-case.md) - An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly.

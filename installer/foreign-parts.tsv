@@ -31,6 +31,7 @@ msbuild.exe	user	part of RAD Studio / .NET
 delphilsp.exe	user	part of RAD Studio
 delphilspmcpserver.exe	user	not ours and not used to run drag-lint; named for comparison
 rtl370.bpl	user	RAD Studio runtime package, loaded by the IDE
+vcl370.bpl	user	part of RAD Studio; the wiki names it in an error message of the IDE
 370.dll	user	part of RAD Studio
 Zed extension	user	built by Zed itself as a dev extension from the grammar repository (docs\EDITORS.md)
 Neovim and Helix	user	configuration text only: point them at drag-lint lsp

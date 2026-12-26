@@ -5,10 +5,10 @@ unit DragLint.Plugin.EditorBarGuard;
       -> AlignControls -> TCustomStatusBar.SetBounds -> ValidateSizeGrip -> RecreateWnd -> WM_DESTROY
       -> TStyleEngine.DoRemoveControl frees the style hook whose Paint is still running.
 
-  Back in Paint the hook reads its own freed memory: "Access violation in vcl370.bpl" (offset E44ED) when the first
+  Back in Paint the hook reads its own freed memory: an access violation in the VCL package (offset E44ED) when the first
   unit opens. The status bar keeps the temporary canvas of that paint, already freed, as its own FCanvas. When the IDE
   closes, the status bar frees it a second time; whoever got that memory in the meantime loses it, and the IDE may end
-  with "EInvalidPointer in rtl370.bpl". Both happen without any plug-in too.
+  with an EInvalidPointer in the RTL package. Both happen without any plug-in too.
 
   This unit does not touch the IDE's code: it waits. While a guarded status bar paints, a request to recreate its window
   is kept and carried out as soon as the paint is over. VCL only, no ToolsAPI, so a test can compile it. }

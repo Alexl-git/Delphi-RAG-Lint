@@ -175,6 +175,7 @@ uses
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.StatusBar
   , DragLint.Plugin.LintOptionsFrame
+  , DragLint.Plugin.LiveDiagnostics { RequestRelint after a save of the rules }
   , DragLint.Plugin.UsesDepsFrame
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.HelpLine
@@ -757,7 +758,7 @@ begin
   end;
 
   try
-    CreateEmbeddedLintOptions(Self, FTabLintOptions);
+    CreateEmbeddedLintOptions(Self, FTabLintOptions, RequestRelint);
   except
     on E: Exception do AddPlaceholder(FTabLintOptions, 'Lint Options failed to load: ' + E.Message);
   end;

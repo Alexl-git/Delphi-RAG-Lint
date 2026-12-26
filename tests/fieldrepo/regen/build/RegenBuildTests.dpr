@@ -71,7 +71,8 @@ uses
   DRagLint.FieldRepo.NoneRecord in '..\..\..\..\src\sql\DRagLint.FieldRepo.NoneRecord.pas',
   DRagLint.FieldRepo.RegenDdl in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenDdl.pas',
   DRagLint.FieldRepo.RegenRepoRead in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenRepoRead.pas',
-  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas';
+  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas',
+  DRagLint.Core.CmdArgs in '..\..\..\..\src\core\DRagLint.Core.CmdArgs.pas';
 
 const
   SEQ_SOURCE = 12;

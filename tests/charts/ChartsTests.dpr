@@ -317,7 +317,29 @@ uses
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
   DRagLint.Lint.InReach in '..\..\src\lint\DRagLint.Lint.InReach.pas',
   DRagLint.Charts.FieldEvents in '..\..\src\charts\DRagLint.Charts.FieldEvents.pas',
-  DRagLint.FieldRepo.EventSide in '..\..\src\sql\DRagLint.FieldRepo.EventSide.pas';
+  DRagLint.FieldRepo.EventSide in '..\..\src\sql\DRagLint.FieldRepo.EventSide.pas',
+  DRagLint.Core.CmdArgs in '..\..\src\core\DRagLint.Core.CmdArgs.pas',
+  DRagLint.Diagnostics.LeakProof in '..\..\src\diagnostics\DRagLint.Diagnostics.LeakProof.pas',
+  DRagLint.Diagnostics.UnassignedProof in '..\..\src\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas',
+  DRagLint.Explorer.Store in '..\..\src\explorer\DRagLint.Explorer.Store.pas',
+  DRagLint.Explorer.Types in '..\..\src\explorer\DRagLint.Explorer.Types.pas',
+  DRagLint.Index.AnonScopes in '..\..\src\index\DRagLint.Index.AnonScopes.pas',
+  DRagLint.Index.IndexFacts in '..\..\src\index\DRagLint.Index.IndexFacts.pas',
+  DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
+  DRagLint.V156.OOB1.Support in '..\..\src\lint\v156\DRagLint.V156.OOB1.Support.pas',
+  DRagLint.Project.CondSeed in '..\..\src\project\DRagLint.Project.CondSeed.pas',
+  DRagLint.Project.CondSelect in '..\..\src\project\DRagLint.Project.CondSelect.pas',
+  DRagLint.Query.VcsLines in '..\..\src\query\DRagLint.Query.VcsLines.pas',
+  DRagLint.Graph.Community in '..\..\src\report\DRagLint.Graph.Community.pas',
+  DRagLint.Report.AuthorNames in '..\..\src\report\DRagLint.Report.AuthorNames.pas',
+  DRagLint.Report.Health in '..\..\src\report\DRagLint.Report.Health.pas',
+  DRagLint.Report.HealthStore in '..\..\src\report\DRagLint.Report.HealthStore.pas',
+  DRagLint.Report.Knowledge in '..\..\src\report\DRagLint.Report.Knowledge.pas',
+  DRagLint.Report.KnowledgeHistory in '..\..\src\report\DRagLint.Report.KnowledgeHistory.pas',
+  DRagLint.Report.KnowledgeHtml in '..\..\src\report\DRagLint.Report.KnowledgeHtml.pas',
+  DRagLint.Report.KnowledgeText in '..\..\src\report\DRagLint.Report.KnowledgeText.pas',
+  DRagLint.Report.RoutineHistory in '..\..\src\report\DRagLint.Report.RoutineHistory.pas',
+  DRagLint.Report.RoutineHistoryStore in '..\..\src\report\DRagLint.Report.RoutineHistoryStore.pas';
 
 const
   EXIT_FAILED = 1;

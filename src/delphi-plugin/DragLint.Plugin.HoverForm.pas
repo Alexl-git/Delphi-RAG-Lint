@@ -445,6 +445,10 @@ type
       /// <summary>True when the pointer is on the popup or near it.</summary>
       /// <param name="pMargin">How near, in pixels at 96 dpi.</param>
       /// <returns>The answer now.</returns>
+      { The IDE's Help Insight window; empty while none shows. }
+      function HelpInsightBounds: TRect;
+      { Moves the pop-up off Help Insight. Where no side has room, Help Insight lies on top. False = the pop-up may take the top. }
+      function MakeRoomForHelpInsight: Boolean;
       function IsPointerNear(pMargin: Integer): Boolean;
       /// <summary>Widest of ALines rendered in the body font, in pixels.</summary>
       /// <param name="ALines">Logical (unwrapped) lines the body will show.</param>
@@ -665,6 +669,11 @@ type
       /// <summary>The screen point a dwell popup belongs to.</summary>
       property DwellAnchor: TPoint read FDwellAnchor;
   end;
+
+/// <summary>Frees every hover window, open or closed, before the plugin unloads.</summary>
+/// <remarks>Closing is not enough there: it only posts the release, and Application would free the window when its code is gone,
+/// which ended RAD Studio with an access violation at close while a hover was open (W4-1, 2026-12-26). Main thread only.</remarks>
+procedure FreeDragLintHovers;
 
 /// <summary><!-- drag-lint:auto sum -->---- public factory ----</summary>
 /// <param name="AHeader"><!-- drag-lint:auto type -->const string</param>
@@ -1100,11 +1109,13 @@ begin
     sizing loop's own painting. }
   if FSizing then Exit;
 
-  if Visible and HandleAllocated then
+  if Visible and HandleAllocated and not MakeRoomForHelpInsight then
     SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0,
       SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
 
   if not GetCursorPos(Pt) then Exit;
+  { the way from the identifier to the pop-up can lead over Help Insight }
+  if PtInRect(HelpInsightBounds, Pt) then Exit;
 
   if FAnchorDismiss then
   begin
@@ -2099,7 +2110,7 @@ begin
   var PrevForeground: HWND:= GetForegroundWindow;
   var PrevFocus     : HWND:= GetFocus;
   Visible:= True;
-  SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
+  if not MakeRoomForHelpInsight then SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
   if (PrevForeground <> 0) and (PrevForeground <> Handle) then
   try SetForegroundWindow(PrevForeground); except end;
   if (PrevFocus <> 0) and (PrevFocus <> Handle) then
@@ -2340,6 +2351,14 @@ begin
   Form.ShowAt(AScreenX, AScreenY, AModel, ACallers, AAnchorDismiss, AAnchorX, AAnchorY);
 end;
 
+procedure FreeDragLintHovers;
+begin
+  GCurrentHover:= nil;
+  if Application = nil then Exit;
+  for var I: Integer:= Application.ComponentCount - 1 downto 0 do
+    if Application.Components[I] is TDragLintHoverForm then Application.Components[I].Free;
+end;
+
 procedure CloseDragLintHover;
 begin
   if (GCurrentHover <> nil) and GCurrentHover.Visible then GCurrentHover.Close;
@@ -2358,6 +2377,41 @@ begin
   Result:= (GCurrentHover <> nil) and GCurrentHover.Visible and (GCurrentHover.FOpenedAway or GCurrentHover.IsPointerNear(POINTER_MARGIN));
 end;
 
+{ EnumThreadWindows callback: stores the first visible Help Insight window in the HWND at pFound. }
+function TakeHelpInsight(pWnd: HWND; pFound: LPARAM): BOOL; stdcall;
+const
+  HELP_INSIGHT_CLASS = 'THelpInsightWindow'; { coreide370.bpl, unit HelpInsight }
+begin
+  var Name: array[0..63] of Char;
+  Result:= not IsWindowVisible(pWnd) or (GetClassName(pWnd, Name, Length(Name)) = 0) or not SameText(Name, HELP_INSIGHT_CLASS);
+  if not Result then PHandle(pFound)^:= pWnd;
+end;
+
+function HelpInsightWindow: HWND;
+begin
+  Result:= 0;
+  EnumThreadWindows(MainThreadID, @TakeHelpInsight, LPARAM(@Result));
+end;
+
+function TDragLintHoverForm.HelpInsightBounds: TRect;
+begin
+  var Other: HWND:= HelpInsightWindow;
+  if (Other = 0) or not GetWindowRect(Other, Result) then Result:= TRect.Empty;
+end;
+
+function TDragLintHoverForm.MakeRoomForHelpInsight: Boolean;
+const
+  GAP = 4;
+begin
+  Result:= False;
+  var Other: TRect:= HelpInsightBounds;
+  if not BoundsRect.IntersectsWith(Other) then Exit;
+  BoundsRect:= MovedOff(BoundsRect, Other, WorkAreaAt(Other.TopLeft), ScaleValue(GAP));
+  FAnchor:= BoundsRect.TopLeft;
+  Result:= BoundsRect.IntersectsWith(Other);
+  if Result then SetWindowPos(Handle, HelpInsightWindow, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
+end;
+
 function TDragLintHoverForm.IsPointerNear(pMargin: Integer): Boolean;
 var
   Pt: TPoint;
@@ -2369,16 +2423,9 @@ end;
 initialization
 
 finalization
-{ v0.40.8d: belt and braces -- if Editor.UnregisterDragLintMenu didn't get
-    to call CloseDragLintHover (e.g. an exception broke the teardown chain),
-    yank the popup here before the BPL DCU unloads. Touching a half-freed
-    form from the watch timer otherwise crashes the IDE. }
+{ when Editor.UnregisterDragLintMenu did not get that far }
 try
-  if GCurrentHover <> nil then
-  begin
-    GCurrentHover.Close;
-    GCurrentHover:= nil;
-  end;
+  FreeDragLintHovers;
 except
 end;
 

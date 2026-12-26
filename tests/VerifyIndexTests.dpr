@@ -244,6 +244,7 @@ uses
   DRagLint.Query.BorderLinks in '..\src\query\DRagLint.Query.BorderLinks.pas',
   DRagLint.Query.BorderView in '..\src\query\DRagLint.Query.BorderView.pas',
   DRagLint.Query.CallerSites in '..\src\query\DRagLint.Query.CallerSites.pas',
+  DRagLint.Query.FileCallers in '..\src\query\DRagLint.Query.FileCallers.pas',
   DRagLint.Query.CallerWalk in '..\src\query\DRagLint.Query.CallerWalk.pas',
   DRagLint.Query.CallView in '..\src\query\DRagLint.Query.CallView.pas',
   DRagLint.Query.GroupCallers in '..\src\query\DRagLint.Query.GroupCallers.pas',
@@ -257,7 +258,18 @@ uses
   DRagLint.Report.TestReach in '..\src\report\DRagLint.Report.TestReach.pas',
   DRagLint.Report.TestResults in '..\src\report\DRagLint.Report.TestResults.pas',
   DRagLint.Site.Html in '..\src\site\DRagLint.Site.Html.pas',
-  DRagLint.Lint.InReach in '..\src\lint\DRagLint.Lint.InReach.pas';
+  DRagLint.Lint.InReach in '..\src\lint\DRagLint.Lint.InReach.pas',
+  DRagLint.Core.CmdArgs in '..\src\core\DRagLint.Core.CmdArgs.pas',
+  DRagLint.Core.ContextDefaults in '..\src\core\DRagLint.Core.ContextDefaults.pas',
+  DRagLint.Diagnostics.LeakProof in '..\src\diagnostics\DRagLint.Diagnostics.LeakProof.pas',
+  DRagLint.Diagnostics.UnassignedProof in '..\src\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas',
+  DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas',
+  DRagLint.Index.IndexFacts in '..\src\index\DRagLint.Index.IndexFacts.pas',
+  DRagLint.Lint.OutArgument in '..\src\lint\DRagLint.Lint.OutArgument.pas',
+  DRagLint.Query.VcsLines in '..\src\query\DRagLint.Query.VcsLines.pas',
+  DRagLint.Report.AuthorNames in '..\src\report\DRagLint.Report.AuthorNames.pas',
+  DRagLint.Report.RoutineHistory in '..\src\report\DRagLint.Report.RoutineHistory.pas',
+  DRagLint.Report.RoutineHistoryStore in '..\src\report\DRagLint.Report.RoutineHistoryStore.pas';
 
 var
   Failed: Integer = 0;

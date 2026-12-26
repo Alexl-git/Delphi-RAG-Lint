@@ -1,0 +1,55 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290W43Test.Difference
+	.DirectiveOn
+	.DirectiveWins
+	.LongDirectiveOn
+	.Nothing
+	.ProjectOff
+	.ProjectOn
+	.WideArithmetic
+@TDLTV290W43Test.FormNotMarked
+	.Frame
+	.Marked
+	.NamedType
+	.NoneAtAll
+	.NotInTheProject
+	.ProgramOnly
+	.ProjectOnly
+	.Remark
+TDLTV290W43Test.FormNotMarkedStaysSilent
+TDLTV290W43Test.KeptShapes
+@TDLTV290W43Test.MarkWithoutForm
+	.Automation
+	.Plain
+	.Program
+	.Project
+	.Remark
+TDLTV290W43Test.MarkWithoutFormStaysSilent
+TDLTV290W43Test.OneReportPerWait
+TDLTV290W43Test.OtherRuleOff
+TDLTV290W43Test.ParameterKinds
+@TDLTV290W43Test.Ticks
+	.Accumulates
+	.Constant
+	.Deadline
+	.DeadlineOfAnotherObject
+	.InlineVariable
+	.NotCompared
+	.OwnRoutine
+	.ParameterDeadline
+	.RestartComputed
+	.RestartTested
+	.Seed
+	.SignedDifference
+	.StartPlusWait
+	.Store
+	.Tick64
+	.TwoVariables
+	.WideStore
+@TDLTV290W43Test.WallClock
+	.Between
+	.Limit
+	.Mirrored
+	.Scaled
+	.Shown

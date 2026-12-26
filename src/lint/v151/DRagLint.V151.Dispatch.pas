@@ -307,6 +307,7 @@ uses
   , DRagLint.V290.DprForms
   , DRagLint.V230.LabelFocus
   , DRagLint.V270.PathRules
+  , DRagLint.V290.NewaRules
   , DRagLint.V290.NewbRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
@@ -522,6 +523,7 @@ begin
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
     // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait; 2.8: main-thread-deadlock and
     // waitfor-synchronize-deadlock (project-wide, over resolved calls).
+    Lane('NEWA29',   TV290NewaRules.Catalog, NoFileCheck, TV290NewaRules.CheckDfm, NoBytesCheck, TV290NewaRules.CheckProject),
     Lane('NEWB29',   TV290NewbRules.Catalog, TV290NewbRules.CheckFile, NoFileCheck, NoBytesCheck, TV290NewbRules.CheckProject),
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.

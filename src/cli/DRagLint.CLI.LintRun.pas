@@ -7217,14 +7217,42 @@ type
     function JsonRow: TJSONObject;
   end;
 
+/// <summary>The declared projects that --config hides: that file replaces the workspace file, and it declares none.</summary>
+/// <param name="AArgs">Parsed args (WorkspaceConfig, SharedDbs, DbPath).</param>
+/// <returns>Their names, sorted, without the linted project; nil without --config, with --shared-db, and when the linted
+/// index is not one the workspace file declares.</returns>
+function ProjectsHiddenByConfig(const AArgs: TArgs): TArray<string>;
+var
+  Plain: TArgs;
+begin
+  Result:= nil;
+  if (AArgs.WorkspaceConfig = '') or (AArgs.SharedDbs <> nil) then Exit;
+  var Named: TDictionary<string, string>:= TDictionary<string, string>.Create;
+  try
+    LoadManifestNameToDb(AArgs, Named);
+    if Named.Count > 0 then Exit;
+    Plain:= AArgs;
+    Plain.WorkspaceConfig:= '';
+    LoadManifestNameToDb(Plain, Named);
+    if not PrimaryDbRegistered(AArgs, Named) then Exit;
+    for var P: TPair<string, string> in Named do
+      if not SameText(ExpandFileName(P.Value), ExpandFileName(AArgs.DbPath)) then Result:= Result + [P.Key];
+    TArray.Sort<string>(Result);
+  finally
+    Named.Free;
+  end;
+end;
+
 /// <summary>2.9 W3-6: the notice row on the indexes of other projects: "used" names each one that was asked, its file and
 /// the checks that report nothing because that project uses the symbol; "left_out" each one that could not be opened
 /// (not-opened) or is missing or older than its sources (not-current).</summary>
 /// <param name="AArgs">Parsed args (--shared-db none).</param>
 /// <param name="ANotes">The lines stderr got; they are the row's message.</param>
 /// <param name="AWithheld">The withheld checks, which name the projects that are not current.</param>
+/// <param name="AHidden">ProjectsHiddenByConfig: left out as not-declared.</param>
 /// <returns>The row, owned by the caller; nil when no other project was concerned.</returns>
-function OtherIndexesRow(const AArgs: TArgs; const ANotes: TArray<string>; const AWithheld: TSharedChecksWithheld): TJSONObject;
+function OtherIndexesRow(const AArgs: TArgs; const ANotes: TArray<string>; const AWithheld: TSharedChecksWithheld;
+  const AHidden: TArray<string>): TJSONObject;
 var
   Item: TJSONObject;
 begin
@@ -7255,6 +7283,13 @@ begin
     Item.AddPair('name', P.Key);
     Item.AddPair('reason', 'not-current');
     Item.AddPair('checks_withheld', TJSONNumber.Create(P.Value));
+    LeftOut.AddElement(Item);
+  end;
+  for var Hidden: string in AHidden do
+  begin
+    Item:= TJSONObject.Create;
+    Item.AddPair('name', Hidden);
+    Item.AddPair('reason', 'not-declared');
     LeftOut.AddElement(Item);
   end;
   if (Used.Count = 0) and (LeftOut.Count = 0) and not AsksNoOtherProject(AArgs) then
@@ -9209,6 +9244,10 @@ begin
   var OtherIndexes: TArray<string>:= OtherIndexNotes;
   if AsksNoOtherProject(AArgs) then OtherIndexes:= ['lint-all: note: --shared-db none: shared units were judged with the index of ' +
     'this project only; a symbol that only another project uses is reported'];  { 2.8 SIBLING28: which other project indexes took part, on stderr and in the report }
+  var Hidden: TArray<string>:= ProjectsHiddenByConfig(AArgs);
+  if Hidden <> nil then OtherIndexes:= OtherIndexes + [Format('lint-all: note: --config replaces the workspace file and declares no project, so ' +
+    '%s was not asked about shared units; a symbol that only another project uses is reported. Name its index with --shared-db <db>',
+    [string.Join(', ', Hidden)])];
   for var OtherIndex: string in OtherIndexes do Writeln(ErrOutput, OtherIndex);
   LintPhase('--project scope filter');
   if ScopeSet <> nil then
@@ -9457,7 +9496,7 @@ begin
       keeps the JSON document as it was (the warning line is silenced the same way); the text note still says it. }
     function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow, ProgNotRun.JsonRow,
           { --notices-in-findings is the 2.3 document for a consumer that never knew this notice }
-          (if AArgs.NoticesInFindings then nil else OtherIndexesRow(AArgs, OtherIndexes, Withheld)), TimingsRow(Timer)]; end
+          (if AArgs.NoticesInFindings then nil else OtherIndexesRow(AArgs, OtherIndexes, Withheld, Hidden)), TimingsRow(Timer)]; end
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +
