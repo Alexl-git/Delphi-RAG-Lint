@@ -284,7 +284,7 @@ uses
   , DRagLint.V169.Sonar4 { 1.69 SONAR-4: lint <config file> goes to the secret scan }
   , DRagLint.V200.SqlRules { 2.0: lint <file.sql> goes to the SQL text rules }
   , DRagLint.V210.SchemaRules { 2.1: and to the SQL query, procedure and table rules }
-  , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }
+  , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }  // dl:unit DRagLint.V280.FontFiles accepted -- the rule id belongs to the rule
   , DRagLint.V210.SecretFiles { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }

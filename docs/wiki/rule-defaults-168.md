@@ -44,7 +44,7 @@ The old values are still available in the lint config:
 
 * `uses-global-census` stays ON (a deliberate choice, kept). Its findings were sampled 10 of 10 true on DL and 7 of 8
   on the large projects. Counts: DL 184, client 247, server 195.
-* The other OFF rules stay OFF. These were measured with every OFF rule enabled (MEASURE-ON2 / MEASURE-ON3), and each
+* The other OFF rules stay OFF. These were measured with every OFF rule enabled, and each
   falls into one of these groups:
   * Zero findings on all four projects: no evidence either way.
   * A false-positive sample:

@@ -17,7 +17,7 @@ unit DRagLint.Site.Search;
 interface
 
 uses
-  System.Generics.Collections, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Wiki;  // dl:ok uses-global-census@1265 -- REVIEWED 2026-12-25: the folder names and the anchor prefix belong to the model
+  System.Generics.Collections, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Wiki;  // dl:ok uses-global-census@b4ea -- REVIEWED 2026-12-25 INT28: the folder names and the anchor prefix belong to the model of the site
 
 const
   /// <summary>The folder of the search data, relative to the site root.</summary>

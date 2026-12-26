@@ -112,7 +112,7 @@ is repeatable. Only public entries (not `internal` / `planned` / removed) take b
 
 ## Verbose help and screenshots
 
-Owner ruling 2026-12-22 (FEATHELP24). Every shipped, experimental or internal hand entry carries a verbose
+Owner ruling 2026-12-22. Every shipped, experimental or internal hand entry carries a verbose
 `help` object; the title, summary and intro stay short, `help` is where a reader learns to use the feature.
 
 | field | required | what goes in it |
@@ -129,7 +129,7 @@ under its minimum, `what` / `when` / `example` repeating the title, summary or i
 missing `flags` where they are due, and a `help` that names none of the entry's commands.
 
 **No backlog.** Every shipped, experimental or internal hand entry carries help; the exemption list that
-let the 449 older entries through (`features\help-backlog.json`) was deleted when HELPEXPAND24 wrote their help.
+let the 449 older entries through (`features\help-backlog.json`) was deleted when their help was written.
 A new entry without help fails `check` A.
 
 **Screenshots.** A file per shot, `features\shots\FEATURE_<id>_SHOT<n>.png` (or `.svg`, `.jpg`; that order

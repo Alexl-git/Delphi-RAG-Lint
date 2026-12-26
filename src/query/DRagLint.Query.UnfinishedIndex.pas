@@ -25,7 +25,7 @@ uses
   System.SysUtils,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the key of the run mark is the indexer's, one declaration
   DRagLint.Core.Versions,  // dl:unit DRagLint.Core.Versions accepted -- the key of the index fingerprint is the engine's, one declaration
-  DRagLint.Storage.Schema,  // dl:unit DRagLint.Storage.Schema accepted -- the oldest schema the engine reads is declared there
+  DRagLint.Storage.Schema,
   DRagLint.Storage.SQLite;
 
 function UnfinishedReason(const pStore: ISymbolStore; const pDbPath: string): string;

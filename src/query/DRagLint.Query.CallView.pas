@@ -11,7 +11,7 @@ interface
 
 uses
   System.JSON,
-  DRagLint.Core.Model,
+  DRagLint.Core.Model,  // dl:unit DRagLint.Core.Model accepted -- one constant beside the types of the model
   DRagLint.Core.Interfaces;
 
 const
@@ -130,12 +130,12 @@ uses
   System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Core.FileTime,
-  DRagLint.Core.Versions,
-  DRagLint.Index.Freshness,
+  DRagLint.Core.Versions,  // dl:unit DRagLint.Core.Versions accepted -- the version is declared once
+  DRagLint.Index.Freshness,  // dl:unit DRagLint.Index.Freshness accepted -- the key belongs to the unit that writes it
   DRagLint.Query.Callers,
   DRagLint.Query.CallerSites,  // dl:unit DRagLint.Query.CallerSites accepted -- the words for how a place uses a symbol are declared once, with the reader of the places
-  DRagLint.Query.CallerWalk,
-  DRagLint.Query.DfmRefs,
+  DRagLint.Query.CallerWalk,  // dl:unit DRagLint.Query.CallerWalk accepted -- the depth limit belongs to the walk
+  DRagLint.Query.DfmRefs,  // dl:unit DRagLint.Query.DfmRefs accepted -- the reference kind belongs to the reader of the forms
   DRagLint.Query.UsageScope,
   DRagLint.Resolver.TypeAt,
   DRagLint.Storage.IndexAge;

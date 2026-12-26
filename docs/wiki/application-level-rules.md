@@ -66,7 +66,7 @@ A shared GUI unit that a console program uses, but whose UI routines only a GUI 
 calls, stays silent. So does a UI routine of the program that nothing calls. Before 2.5
 a text pass matched routine names in the program's uses closure and an 8-hop walk also
 started from routines that only touch a control (`ui_affinity`); both reported paths no
-edge proves (FPJUDGE25: 0 of 4 sampled findings were true).
+edge proves (0 of 4 sampled findings were true).
 
 Since 1.67 the OFF-by-default rule `ui-call-reachable-in-console-or-service` walks the index
 backwards once from every routine that shows a dialog (or touches a VCL control: since 2.5 only this rule starts there): over certain call edges and

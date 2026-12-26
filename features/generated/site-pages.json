@@ -16,7 +16,7 @@
     "version": "2.4.0"
   },
   "features/allow.md": {
-    "hash": "afd5e0ff4f1cb6707af0fb8c5ec7257f8a67400b995e73dbfaff8e5bc2366886",
+    "hash": "f86f4b244f28de0b32e9c001eb600b357e7818b3d9f0e7fa821b6ea6ad8fd866",
     "version": "2.7.0"
   },
   "features/ambiguous-calls.md": {
@@ -704,7 +704,7 @@
     "version": "2.7.0"
   },
   "features/ide-theme-and-fonts.md": {
-    "hash": "4cc6f2c46f3c40569dd78c1168da7a7fd96e316406eec0785523738b10c84b87",
+    "hash": "fd6d24205f1729ef5d54876b732c04db90c829f0fb9a3ec3643133ba82c730e2",
     "version": "2.7.0"
   },
   "features/identifier-case-mismatch.md": {
@@ -820,8 +820,8 @@
     "version": "2.6.0"
   },
   "features/lint-rules-167.md": {
-    "hash": "4d52dc9f41c3b6a141b54dd8674e7c91faf18bc59a5651e9a9ec04f7eec6c786",
-    "version": "2.6.0"
+    "hash": "5d6dfbfa6abcb60befdf78715e34cba49e9c61f60b75117da7bf0ea4398d18fb",
+    "version": "2.7.0"
   },
   "features/lint-rules-210-call-order.md": {
     "hash": "21c822ee72d23be1200e18d385db9c533de225e4889bd8b1b8d8e7ba24c997a3",
@@ -1040,8 +1040,8 @@
     "version": "2.6.0"
   },
   "features/query-regions.md": {
-    "hash": "a1a16eeb0eafb37b23e48f634832909849738d786328271fdd3faab08d02229c",
-    "version": "2.6.0"
+    "hash": "d32334e8cd20675de95596acbb5e606a13cb40d2544b603f8d93f132e3391ece",
+    "version": "2.7.0"
   },
   "features/query-text-near.md": {
     "hash": "78d228397d77adb96536d92c7f2592f2c09b6201df6932ee2adfa2328613df7c",
@@ -1472,8 +1472,8 @@
     "version": "2.7.0"
   },
   "features/v151-app-rules.md": {
-    "hash": "eac71fff31d6f4e281055c2657341a39048c99a41dbbf63c443425d145d2bee7",
-    "version": "2.5.0"
+    "hash": "386b3ab5047276c28550d98f205077c7e666fccc5cb783c25e2d74eaa2149bc2",
+    "version": "2.7.0"
   },
   "features/v151-cmp-rules.md": {
     "hash": "172345709e5dcd678130d8d5984f870f31c55f168edc4c896031d7a957a198f9",
@@ -1600,7 +1600,7 @@
     "version": "2.7.0"
   },
   "features/v152-index-possibly-out-of-range.md": {
-    "hash": "04c684bec0e38aac75f59bbf0328cdfc5dec759e6a2f40b6e463c02b2c48d7ea",
+    "hash": "3d18ec7eb8938ba32477b98c3b859a5173171f3201103d84864bd7ec4d46c2e7",
     "version": "2.7.0"
   },
   "features/v152-per-rule-budget.md": {
@@ -1708,8 +1708,8 @@
     "version": "2.6.0"
   },
   "features/v168-defaults.md": {
-    "hash": "f23298514d9ac516e65eba0bdb64fa19106c6e3e53cbdf884c9513e6833b31e9",
-    "version": "2.5.0"
+    "hash": "7f6b2723ffc4402d4c1e02bb596dc045d06bba112f157ab58aeae69a0b13e8be",
+    "version": "2.7.0"
   },
   "features/v168-lint-all-project-phase-speed.md": {
     "hash": "1099cebeafc579e4d205613f488a322251adff5d131f9b94a035dbeaacf0b8b9",
@@ -1744,7 +1744,7 @@
     "version": "2.6.0"
   },
   "features/v170-sonar-crypto.md": {
-    "hash": "558ec4219ee1c71e94d03be8c50409508d53cbd09b84ade2e5816d4961b026d9",
+    "hash": "873730ade4f7be0c7549c587faf32b0480678c1ba6a988e630acf0781a271dc9",
     "version": "2.7.0"
   },
   "features/v200-access-rules.md": {

@@ -24,7 +24,7 @@ uses
   , DRagLint.Index.Freshness
   , DRagLint.Index.Manifest
   , DRagLint.Project.OwnRoots
-  , DRagLint.Report.CodeLists
+  , DRagLint.Report.CodeLists  // dl:unit DRagLint.Report.CodeLists accepted -- the names of the lists belong to the report
   , DRagLint.Report.CodeListsHtml
   , DRagLint.Storage.SQLite
   , DRagLint.CLI.Common

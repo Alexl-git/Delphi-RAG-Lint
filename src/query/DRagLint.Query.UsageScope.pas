@@ -254,7 +254,7 @@ uses
   DRagLint.Query.UnfinishedIndex,
   DRagLint.Resolver.TypeAt,
   DRagLint.Index.Manifest,
-  DRagLint.Index.ProjectGroup,
+  DRagLint.Index.ProjectGroup,  // dl:unit DRagLint.Index.ProjectGroup accepted -- the name that stands for all projects belongs to the reader of groups
   DRagLint.Index.DbSelect,
   DRagLint.Project.Resolver;
 

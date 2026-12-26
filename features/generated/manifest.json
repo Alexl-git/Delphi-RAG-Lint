@@ -4516,7 +4516,7 @@
       ],
       "verified": {
         "date": "2026-12-25",
-        "by": "CTORCALL28",
+        "by": "ENGINE",
         "build": "2.7.0",
         "surfaceHash": "cbeb9850a82111210522573d62892e669515018290b1fc90c6e139b0bf5c18fe"
       }
@@ -10536,7 +10536,7 @@
       "audience": "both",
       "verified": {
         "date": "2026-12-24",
-        "by": "DFMVALUE27",
+        "by": "ENGINE",
         "build": "2.6.0",
         "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
@@ -19374,7 +19374,7 @@
       "help": {
         "what": "Six lint rule defaults and two thresholds changed in 1.68 on measured counts. `sql-select-star` and `processmessages-in-handler` are now on; `boolean-flag-parameter`, `data-clump`, `default-parameter` and `method-order` are off; `routine-nesting-depth` and `duplicate-code` report fewer findings. `drag-lint rules --json` and `drag-lint explain <rule>` print each measured reason.",
         "when": "Read it when a rule appears or disappears from your report after an upgrade, or when you want to know why a rule ships on or off.",
-        "example": "```text\ndrag-lint rules --rule method-order --json\n{\"rules\":[{\"id\":\"method-order\",\"category\":\"structure\",\"title\":\"Method bodies are not in the order of the class declaration\",\"default_severity\":\"hint\",\"default_enabled\":false,\"default_reason\":\"OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, ...\ndrag-lint explain method-order\nRule:           method-order  [structure, builtin]\nMeaning:        Method bodies are not in the order of the class declaration\nDefault:        OFF, severity hint\nDefault why:    OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, ...\n```\n\nThe first prints the rule's default state and severity; the second prints its description and the measured reason for its default.",
+        "example": "```text\ndrag-lint rules --rule method-order --json\n{\"rules\":[{\"id\":\"method-order\",\"category\":\"structure\",\"title\":\"Method bodies are not in the order of the class declaration\",\"default_severity\":\"hint\",\"default_enabled\":false,\"default_reason\":\"OFF since 1.68: 123 findings in 108 files on DL, ...\ndrag-lint explain method-order\nRule:           method-order  [structure, builtin]\nMeaning:        Method bodies are not in the order of the class declaration\nDefault:        OFF, severity hint\nDefault why:    OFF since 1.68: 123 findings in 108 files on DL, ...\n```\n\nThe first prints the rule's default state and severity; the second prints its description and the measured reason for its default.",
         "flags": "`rules`: --json, --category, --standard, --rule, --rules-dir, --target-compiler, --project. `explain`: --json, --format, --rules-dir. Thresholds live in the `thresholds` object of the lint configuration (`routine-nesting-depth`, `duplicate-code`)."
       },
       "wikiPage": "rule-defaults-168",
@@ -34689,7 +34689,7 @@
           "command": "drag-lint lint-all --project <x.dproj> --db <db> --dl-only --baseline <dl-baseline.json>"
         }
       ],
-      "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible. 2.3 LSPEDGE23: a fact that names a method by its implementation line binds too (one routine whose declaration or implementation starts on decl_line). 2.4: --dl-only covers the type facts too (a run that read them is edge mode dl+lsp and tags the findings only they make via lsp); findings-map no longer counts the lint-edges note row as a finding.",
+      "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible. 2.3: a fact that names a method by its implementation line binds too (one routine whose declaration or implementation starts on decl_line). 2.4: --dl-only covers the type facts too (a run that read them is edge mode dl+lsp and tags the findings only they make via lsp); findings-map no longer counts the lint-edges note row as a finding.",
       "access": "cli-only",
       "accessReviewed": {
         "date": "2026-12-21",
@@ -38839,7 +38839,7 @@
           "command": "drag-lint data resume --job-dir <export folder>"
         }
       ],
-      "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only. 2.2 D01: the four defaults of SPEC Q1-Q4 are stated and pinned (no verb writes into an existing database or non-empty folder, E_TARGET_NOT_NEW; --via-modules stays opt-in; BDE missing is E_DRIVER_MISSING). 2.2 D03: the Excel module dl-data-excel.exe (Win64, read only) reads the sheets of an .xlsx workbook as tables: data export with kind excel writes one CSV per sheet into a new folder (conn: file, header_row, infer_rows, sheet, types); experimental. 2.4 XLSXW24: excel: read + write-new -- data export --to excel writes the tables of any source into ONE new workbook <output>\\<leaf>.xlsx (one sheet per table, caps write-new / truncate / finish, FINISHED journal line, deterministic bytes, text never a formula); experimental.",
+      "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only. 2.2 D01: the four defaults of SPEC Q1-Q4 are stated and pinned (no verb writes into an existing database or non-empty folder, E_TARGET_NOT_NEW; --via-modules stays opt-in; BDE missing is E_DRIVER_MISSING). 2.2 D03: the Excel module dl-data-excel.exe (Win64, read only) reads the sheets of an .xlsx workbook as tables: data export with kind excel writes one CSV per sheet into a new folder (conn: file, header_row, infer_rows, sheet, types); experimental. 2.4: excel: read + write-new -- data export --to excel writes the tables of any source into ONE new workbook <output>\\<leaf>.xlsx (one sheet per table, caps write-new / truncate / finish, FINISHED journal line, deterministic bytes, text never a formula); experimental.",
       "access": "cli-only",
       "accessReviewed": {
         "date": "2026-12-21",

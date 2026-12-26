@@ -550,6 +550,7 @@ type
     /// <summary>True when N and the statement beside it are a pair that allocates a block and clears it: GetMem (or AllocMem)
     /// of AVar followed by FillChar / ZeroMemory over AVar^. A cleared block is a valid empty record.</summary>
     /// <param name="N">The call: the allocation or the clearing call.</param>
+    /// <param name="AName">Lower-case name of the called routine.</param>
     /// <param name="AVar">Lower-case name of the pointer.</param>
     /// <returns>True only for direct neighbours; anything between them may have filled the record already.</returns>
     function IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;

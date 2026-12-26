@@ -1433,7 +1433,7 @@ uses
   DRagLint.CLI.ReindexProgress,
   DRagLint.Core.JobObject, { AssignToDragLintJob }
   DRagLint.Core.JsonFile, { JsonDocText }
-  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, DRagLint.Core.CliError,
+  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, DRagLint.Core.CliError,  // dl:ok uses-global-census@288e -- REVIEWED 2026-12-25 INT28: the library state and the meta keys each belong to their unit
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   System.StrUtils, System.DateUtils, System.Diagnostics, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Storage.IndexAge,

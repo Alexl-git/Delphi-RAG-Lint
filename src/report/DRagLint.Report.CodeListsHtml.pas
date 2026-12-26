@@ -5,7 +5,7 @@ unit DRagLint.Report.CodeListsHtml;
 interface
 
 uses
-  DRagLint.Report.CodeLists;
+  DRagLint.Report.CodeLists;  // dl:unit DRagLint.Report.CodeLists accepted -- the names of the lists belong to the report
 
 /// <summary>The lists as one HTML document.</summary>
 /// <param name="ALists">The lists, in the order to show.</param>

@@ -38,7 +38,7 @@ message, question and input box the plugin shows.
 ## Not covered here
 
 The separate programs drag-lint starts (drag-lint-view.exe, dl-console.exe, dl-field-repo.exe,
-ConvRulesEditor.exe) run outside the IDE and have no IDE theme. They follow their own switches (lane EXETHEME25), and the plugin starts them with the IDE's current theme and fonts:
+ConvRulesEditor.exe) run outside the IDE and have no IDE theme. They follow their own switches, and the plugin starts them with the IDE's current theme and fonts:
 `--theme light|dark --ui-font "NAME,SIZE" --code-font "NAME,SIZE"`. Their display scaling: [ui-theme-and-fonts](ui-theme-and-fonts.md).
 
 ## For contributors

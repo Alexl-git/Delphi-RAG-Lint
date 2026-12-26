@@ -32,7 +32,7 @@ uses
   System.SysUtils, System.Classes, System.Generics.Collections, System.RegularExpressions,
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
   DRagLint.Charts.Sql, DRagLint.Charts.PsSort, DRagLint.Charts.TestShow, DRagLint.CLI.Tests,
-  DRagLint.Query.CallerWalk;
+  DRagLint.Query.CallerWalk;  // dl:unit DRagLint.Query.CallerWalk accepted -- the depth limit belongs to the walk
 
 const
   TEST_BORDER = '#0F766E';

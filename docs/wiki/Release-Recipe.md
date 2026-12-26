@@ -2,7 +2,7 @@
 
 Hand-written page for whoever cuts a release. Scripts: `build\pack-lint-release.ps1`,
 `build\stage-installer-engine.ps1`. History: the seven gaps of the 2.4 publish (PUBLISH240 notes),
-closed by lane RELRECIPE26. Nothing here is generated.
+closed by version 2.6. Nothing here is generated.
 
 ## 1. Check first: `-DryRun`
 

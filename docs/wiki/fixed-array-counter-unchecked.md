@@ -1,4 +1,4 @@
-# fixed-array-counter-unchecked (IDXEVID24, 2.4)
+# fixed-array-counter-unchecked (2.4)
 
 A fixed-size array (`array [0 .. 100] of Integer`) has a capacity the code chose once. An append
 into it through a counter that nobody tests against that capacity works until the input grows: the
