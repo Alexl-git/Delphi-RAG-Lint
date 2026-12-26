@@ -1,7 +1,7 @@
 unit DLT.T4ds4.NamingPresetsRoundtrip;
 
 /// <summary>Twin of run_naming_presets_roundtrip.ps1: the naming.presets read-modify-write CONTRACT of drag-lint-lint.json (the format the IDE frame WriteNamingPreset / DeleteNamingPreset must satisfy): a new top-level naming object holding a presets array is added / overwritten by name (SameText, no duplicate) / deleted without dropping the sibling rules and profiles keys. The twin runs the PRODUCT routines.</summary>
-/// <remarks>20 runner checks -> 20 tests, 1:1 (ids = the runner Check messages). The runner only models the read-modify-write in PowerShell, so no change of the
+/// <remarks>20 runner checks -> 20 tests, 1:1 (ids = the runner Check messages); the three 'held:' checks came with 2.9 W3-6: a file another program holds. The runner only models the read-modify-write in PowerShell, so no change of the
 /// product could ever turn it red. The twin takes TNamingPreset, NAMING_PRESET_PARAMS and the bodies of TLintOptionsFrame.WriteNamingPreset / DeleteNamingPreset
 /// out of DragLint.Plugin.LintOptionsFrame.pas as they stand, compiles them with dcc64 into a console program whose CfgPath is its first argument (the frame
 /// itself needs a live IDE), and runs that. No engine call. SKIP without RAD Studio. Category t4ds4.</remarks>
@@ -35,6 +35,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Classes,
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
@@ -43,7 +44,7 @@ uses
   DLT.T4e.Dcc;
 
 const
-  IDS: array[0..19] of string = (
+  IDS: array[0..22] of string = (
     'fixture seeded: rules present',
     'fixture seeded: profiles present',
     'exactly one saved preset',
@@ -63,7 +64,11 @@ const
     'overwrite: sibling "rules" key still preserved',
     'delete: no presets remain',
     'delete: sibling "rules" key still preserved',
-    'delete: sibling "profiles" key still preserved');
+    'delete: sibling "profiles" key still preserved',
+    'held: the page is told why the presets are not there',
+    'held: a delete fails aloud',
+    'control: the free file gives its preset and no message');
+  PRESETS_SEED = '{ "naming": { "presets": [ { "name": "My", "values": { "param_prefix": "p" } } ] } }';
   SEED = '{ "rules": [ { "id": "naming-method-case", "enabled": true } ], "profiles": { "strict": { "rules": [] } } }';
 
 /// <summary>Reads the file as a JSON object (the caller frees it).</summary>
@@ -88,23 +93,28 @@ end;
 function BuildProbe(const pDir: string; out pWhy: string): string;
 const
   METHOD_RX = '^procedure TLintOptionsFrame\.%s\(.*?^end;';
+  READ_RX   = '^function TLintOptionsFrame\.ReadNamingPresets:.*?^end;';
 begin
   pWhy:= '';
   var Src: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.LintOptionsFrame.pas'), TEncoding.ANSI);
   TFile.WriteAllText(TPath.Combine(pDir, 'PresetProbe.dpr'), string.Join(#13#10, [
-    'program PresetProbe;', '{$APPTYPE CONSOLE}', 'uses System.SysUtils, System.IOUtils, System.JSON, DRagLint.Core.Encoding, DRagLint.Core.JsonFile;',
+    'program PresetProbe;', '{$APPTYPE CONSOLE}', 'uses System.SysUtils, System.IOUtils, System.JSON, System.Generics.Collections, DRagLint.Core.Encoding, DRagLint.Core.JsonFile, DragLint.Plugin.SettingsStamp;',
     'type', Cut(Src, 'TNamingPreset', '^  TNamingPreset = record.*?^  end;'),
     '  TLintOptionsFrame = class', '    function CfgPath: string;', '    procedure WriteNamingPreset(const APreset: TNamingPreset);',
-    '    procedure DeleteNamingPreset(const AName: string);', '  end;',
-    'const', Cut(Src, 'NAMING_PRESET_PARAMS', '^  NAMING_PRESET_PARAMS: array.*?\);'),
+    '    procedure DeleteNamingPreset(const AName: string);', '    function ReadNamingPresets: TArray<TNamingPreset>;',
+    '    procedure ShowReadState(const pWhy: string);', '  end;',
+    'const', Cut(Src, 'NAMING_PRESET_PARAMS', '^  NAMING_PRESET_PARAMS: array.*?\);'), '  PAGE_KEYS: TArray<string> = [''naming''];',
+    'procedure TLintOptionsFrame.ShowReadState(const pWhy: string);', 'begin', '  if pWhy <> '''' then Writeln(''STATE '', pWhy);', 'end;',
     'function TLintOptionsFrame.CfgPath: string;', 'begin', '  Result:= ParamStr(1);', 'end;',
     Cut(Src, 'WriteNamingPreset', Format(METHOD_RX, ['WriteNamingPreset'])),
     Cut(Src, 'DeleteNamingPreset', Format(METHOD_RX, ['DeleteNamingPreset'])),
-    '// args: <json file> delete <name>  |  <json file> write <name> <value 1> .. <value 8>',
-    'begin', '  var F: TLintOptionsFrame:= TLintOptionsFrame.Create;', '  if ParamStr(2) = ''delete'' then F.DeleteNamingPreset(ParamStr(3))', '  else', '  begin',
+    Cut(Src, 'ReadNamingPresets', READ_RX),
+    '// args: <json file> read  |  <json file> delete <name>  |  <json file> write <name> <value 1> .. <value 8>',
+    'begin', '  var F: TLintOptionsFrame:= TLintOptionsFrame.Create;', '  if ParamStr(2) = ''delete'' then F.DeleteNamingPreset(ParamStr(3))',
+    '  else if ParamStr(2) = ''read'' then Writeln(''PRESETS '', Length(F.ReadNamingPresets))', '  else', '  begin',
     '    var P: TNamingPreset;', '    P.Name:= ParamStr(3);', '    for var I: Integer:= 0 to 7 do P.Values[I]:= ParamStr(4 + I);', '    F.WriteNamingPreset(P);', '  end;',
     '  F.Free;', 'end.', '']), TEncoding.ASCII);
-  var B: TDLProcResult:= TT4eDcc.Dcc64(pDir, 'PresetProbe.dpr', '-NSSystem;Winapi -U"' + TDLPaths.Repo('src\core') + '"');
+  var B: TDLProcResult:= TT4eDcc.Dcc64(pDir, 'PresetProbe.dpr', '-NSSystem;Winapi -U"' + TDLPaths.Repo('src\core') + ';' + TDLPaths.Repo('src\delphi-plugin') + '"');
   Result:= TPath.Combine(pDir, 'bin\PresetProbe.exe');
   if not TFile.Exists(Result) then
   begin
@@ -112,6 +122,25 @@ begin
     Result:= '';
   end;
 end;
+
+/// <summary>Reads and deletes a preset while this process holds the file.</summary>
+procedure CheckHeld(const pProbe: string; pFx: TC4Fx; pRec: TC4Rec);
+begin
+  var Path: string:= pFx.P('held.json');
+  TFile.WriteAllText(Path, PRESETS_SEED, TEncoding.ASCII);
+  var Free: string:= TDLProcess.Run(pProbe, [Path, 'read'], pFx.Work).Both;
+  pRec.Add(IDS[22], Free.Contains('PRESETS 1') and not Free.Contains('STATE'), Free);
+  var Holder: TFileStream:= TFileStream.Create(Path, fmOpenRead or fmShareExclusive);
+  try
+    var Read: string:= TDLProcess.Run(pProbe, [Path, 'read'], pFx.Work).Both;
+    pRec.Add(IDS[20], Read.Contains('STATE ') and not Read.Contains('1'), Read);
+    var Gone: TDLProcResult:= TDLProcess.Run(pProbe, [Path, 'delete', 'My'], pFx.Work);
+    pRec.Add(IDS[21], Gone.ExitCode <> 0, Gone.Both);
+  finally
+    Holder.Free;
+  end;
+end;
+
 /// <summary>Number of items of a JSON array child, 0 when absent.</summary>
 function Cnt(pObj: TJSONValue; const pKey: string): Integer;
 begin
@@ -193,6 +222,7 @@ begin
     finally
       R3.Free;
     end;
+    CheckHeld(Probe, Fx, FRec);
   finally
     Fx.Free;
   end;
