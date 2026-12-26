@@ -150,6 +150,10 @@ type
     /// <remarks>2.4 PROFILECERT24: set by the verb after Make. Wants answers False for an id it drops, so a lane never
     /// computes a rule whose findings the filter would remove (cost only; the findings are the same).</remarks>
     Keep: TFunc<string, Boolean>;
+    /// <summary>The rule --fix-rule names, or '' (2.9).</summary>
+    /// <remarks>Set by the lint of one file after Make. A lane that leaves a line to another rule still reports it when the fix of its
+    /// own rule is asked for.</remarks>
+    FixAsked: string;
     /// <summary>True when this run reports ARuleId (no --rule, or --rule ARuleId).</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
     /// <returns>False when --rule names another rule, when Keep is set and drops ARuleId, or when ARuleId already

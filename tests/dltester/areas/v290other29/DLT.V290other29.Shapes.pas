@@ -134,6 +134,7 @@ type
     [TestCase('Array', 'TArray<Integer>|X := Make;~  Use(X);~  X := [];~  Sleep(9);|-', '|')]
     [TestCase('ArrayNil', 'TArray<Integer>|X := Make;~  Use(X);~  X := nil;~  Sleep(9);|-', '|')]
     [TestCase('TextFilledNext', 'string|repeat~    X := '''';~    if Done then X := Make else X := Other;~    Use(X);~  until Done;|9', '|')]
+    [TestCase('TypeNotWritten', 'string|var Y := '''';~  if Done then Y := Make else Y := Other;~  Use(Y);|8', '|')]
     [TestCase('TextStillEmpty', 'string|X := '''';~  X := Make;~  Use(X);|8', '|')]
     [TestCase('ArrayStillEmpty', 'TArray<Integer>|X := [];~  X := Make;~  Use(X);|8', '|')]
     [TestCase('TextValue', 'string|X := Make;~  Use(X);~  X := ''a'';~  Beep;|10', '|')]
@@ -142,6 +143,16 @@ type
     [TestCase('Number', 'Integer|X := Make;~  Use(X);~  X := 0;~  Beep;|10', '|')]
     [TestCase('Set', 'TBits8|X := Make;~  Use(X);~  X := [];~  Beep;|10', '|')]
     procedure ManagedStore(const pType, pText, pLines: string);
+    /// <summary>nil-check-after-dereference: a call that may give the variable a new value stands between the use and the test.</summary>
+    /// <param name="pText">The routine.</param>
+    /// <param name="pLines">Expected lines, '-' for none.</param>
+    [Test]
+    [TestCase('NestedVar', 'procedure P(L: TStringList);~  procedure Fill(var X: TStringList);~  begin~    X := nil;~  end;~begin~  L.Clear;~  Fill(L);~  if L = nil then Exit;~end;|-', '|')]
+    [TestCase('UnitVar', 'procedure Fill(out X: TStringList);~begin~  X := nil;~end;~procedure P(L: TStringList);~begin~  L.Clear;~  Fill(L);~  if L = nil then Exit;~end;|-', '|')]
+    [TestCase('SecondParameter', 'procedure Fill(N: Integer; var X: TStringList);~begin~  X := nil;~end;~procedure P(L: TStringList);~begin~  L.Clear;~  Fill(1, L);~  if L = nil then Exit;~end;|-', '|')]
+    [TestCase('ByValue', 'procedure Show(X: TStringList);~begin~  X.Clear;~end;~procedure P(L: TStringList);~begin~  L.Clear;~  Show(L);~  if L = nil then Exit;~end;|13', '|')]
+    [TestCase('NoCall', 'procedure P(L: TStringList);~begin~  L.Clear;~  if L = nil then Exit;~end;|8', '|')]
+    procedure TestedAfterCall(const pText, pLines: string);
     /// <summary>writeln-in-source: every spelling of the name.</summary>
     /// <param name="pText">The routine.</param>
     /// <param name="pLines">Expected lines, '-' for none.</param>
@@ -176,6 +187,7 @@ uses
 // positive-control: writeln-in-source
 // positive-control: needless-exit
 // positive-control: overwrite-before-read
+// positive-control: nil-check-after-dereference
 const
   HEAD = 'unit U;~interface~uses System.SysUtils, System.Classes, Winapi.Windows;~implementation~';
   NO_LINES = '-';
@@ -267,6 +279,11 @@ end;
 procedure TDLTV290OtherTest.WritelnSpelling(const pText, pLines: string);
 begin
   Assert.AreEqual(pLines, InBody(pText, 'writeln-in-source'));
+end;
+
+procedure TDLTV290OtherTest.TestedAfterCall(const pText, pLines: string);
+begin
+  Assert.AreEqual(pLines, InBody(pText, 'nil-check-after-dereference'));
 end;
 
 procedure TDLTV290OtherTest.ManagedStore(const pType, pText, pLines: string);

@@ -6003,6 +6003,7 @@ begin
   if Rhs.IsNull then Exit;
   var Value: string:= LowerCase(NodeStr(Rhs, ASrc)).Replace(' ', '');
   if not MatchStr(Value, ['nil', '''''', '[]', 'unassigned', 'system.variants.unassigned', 'variants.unassigned']) then Exit;
+  if Trim(ATypeText) = '' then Exit; { var X := ''; the declaration is the store, and a nil is judged above }
   var TypeName: string:= Trim(ATypeText).Split(['<'])[0];
   var Leaf: string:= Trim(Copy(TypeName, LastDelimiter('.', TypeName) + 1, MaxInt));
   if Value.EndsWith('unassigned') then Exit(MatchText(Leaf, ['Variant', 'OleVariant']));

@@ -1453,7 +1453,8 @@ begin
   for I:= 0 to N.ChildCount - 1 do CollectNilChecks(N.Child(I), ASet);
 end;
 
-{ Identifiers assigned anywhere in N (`X := ...`) or passed to FreeAndNil. }
+{ Identifiers assigned anywhere in N (`X := ...`), passed to FreeAndNil, or passed to a var / out parameter of a routine this file or
+  the index declares (2.9). }
 procedure TBnRun.CollectAssigned(const N: TTSNode; ASet: TDictionary<string, Boolean>);
 var
   T, Name: string;
@@ -1476,6 +1477,18 @@ begin
       Name:= BareIdent(Args.NamedChild(0));
       if Name <> '' then ASet.AddOrSetValue(Name, True);
     end;
+  end
+  else if T = 'exprCall' then
+  begin
+    var Callee: string:= LowerCase(Trim(Txt(N.ChildByField('entity'))));
+    Callee:= Callee.Substring(Callee.LastIndexOf('.') + 1);
+    Args:= N.ChildByField('args');
+    if not Args.IsNull then
+      for I:= 0 to Args.NamedChildCount - 1 do
+      begin
+        Name:= BareIdent(Args.NamedChild(I));
+        if (Name <> '') and (ProverPass(Callee, I) = ifpRef) then ASet.AddOrSetValue(Name, True);
+      end;
   end;
   for I:= 0 to N.ChildCount - 1 do CollectAssigned(N.Child(I), ASet);
 end;

@@ -184,7 +184,7 @@ end;
 function CheckPlainExit(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 begin
   Result:= nil;
-  if AUnit.Ctx.Cfg.IsEnabled(RULE_TAIL_JUMP) and AUnit.Ctx.Wants(RULE_TAIL_JUMP) then Exit;
+  if AUnit.Ctx.Cfg.IsEnabled(RULE_TAIL_JUMP) and AUnit.Ctx.Wants(RULE_TAIL_JUMP) and not SameText(AUnit.Ctx.FixAsked, RULE_NEEDLESS_EXIT) then Exit;
   for var LRoutine: TTSNode in AUnit.Nodes(N_ROUTINE) do
   begin
     var LBody: TTSNode:= LRoutine.ChildByField(F_BODY);
