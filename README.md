@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (766 lint rules, 531 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (766 lint rules, 515 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1280,7 +1280,7 @@ Win64 build.
 
 #### Lint
 
-**766 rules across 22 categories -- 609 built-in + 157 external `.scm`, 531
+**766 rules across 22 categories -- 609 built-in + 157 external `.scm`, 515
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1626,7 +1626,7 @@ CLI-only verbs).
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
 external `.scm`). Today: **766 rules across 22 categories -- 609
-built-in and 157 external `.scm`, 531 enabled by default, and 166 with an
+built-in and 157 external `.scm`, 515 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |
@@ -1713,10 +1713,9 @@ documented subset that never reaches them.
 | `enum-read-inside-with` | warning | A bare name inside a `with` body names both an enum value and a with-target member -- the compiler binds the member, the index records the enum value. Since resolver 1.8.0-alpha the index binds the member wherever it can type the with-target, so this reports only targets the resolver could not type (a library class, an ambiguous type name) |
 | `stat-gated-destructive` | warning | Destructive act gated on a file-existence check (a failed stat answers False) |
 
-`global-only-uses-edge` and `uses-global-census` are ON by default but each
-costs a full `refs` scan (0.92 s and 1.26 s on a 144 MB index), so both stay
-behind an opt-in gate that now defaults to keeping them -- filtering them out
-after the fact would hide the cost rather than avoid it.
+`global-only-uses-edge` (OFF by default since 2.8) and `uses-global-census` (ON by default)
+each cost a full `refs` scan (0.92 s and 1.26 s on a 144 MB index). A rule that
+is off is not run at all, so switching one off saves its time.
 
 Drop custom `.scm` + `.json` pairs in the `rules/` directory; see
 [rules/README.md](rules/README.md) for the schema.

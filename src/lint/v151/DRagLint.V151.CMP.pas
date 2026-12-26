@@ -102,7 +102,8 @@ const
   CMP_OTA_NOTIFIER_RULE = 'ota-notifier-not-removed';
   /// <summary>The existing rule this lane widens in place (RefTypeRules owns it).</summary>
   /// <remarks>Two shapes the host does not see: Supports(X, IID, Intf) where X's static type
-  /// (index) descends from TComponent and the class does not count references itself; and a
+  /// (index) descends from TComponent, the class does not count references itself and Intf outlives the
+  /// routine (2.8: a local variable is silent); and a
   /// component freed (Free, DisposeOf, FreeAndNil) while a LOCAL interface variable still holds
   /// it -- the variable is released at the end of the routine and touches the freed object.
   /// The second shape is fired at the free and needs no index when the declared types decide.</remarks>
@@ -254,6 +255,7 @@ type
   strict private
     FCtx     : TV151FileCtx;
     FSrc     : TBytes;
+    FText    : string; { FSrc as text, filled when IsSameValue needs it }
     FRaw     : TBytes;
     FRoot    : TTSNode;
     FClasses : TObjectDictionary<string, TCmpClass>;
@@ -285,6 +287,7 @@ type
     function AssignKey(const ALhs: TTSNode): string;
     function LastParam(const ADef: TTSNode): string;
     function LitKey(const N: TTSNode): string;
+    function IsSameValue(const ADefault, AValue: string; const ACtor: TTSNode): Boolean;
     procedure AddIdents(const N: TTSNode; AOut: TDictionary<string, Boolean>);
     procedure Reach(const ACls: string; const ADef: TTSNode; ADepth: Integer; AOut, AVisited: TDictionary<string, Boolean>);
     function ReachSet(const ACls: string; const ADef: TTSNode): TDictionary<string, Boolean>;
@@ -771,7 +774,29 @@ procedure TCmpRun.CheckDefaultMismatch;
 begin
   for var C: TCmpClass in FClasses.Values do
     for var P: TCmpProp in C.Props do
-      if not P.DefaultNode.IsNull then CheckDefaultOfProp(C, P);
+      if P.IsPublished and not P.DefaultNode.IsNull then CheckDefaultOfProp(C, P);  { 2.8: only a published property is stored }
+end;
+
+{ ADefault and AValue are keys of LitKey. Two names are the same value when a constant of this unit stands for the other one,
+  and nothing is known about the value when AValue is a parameter or a function of this unit. }
+function TCmpRun.IsSameValue(const ADefault, AValue: string; const ACtor: TTSNode): Boolean;
+const
+  KEY_NAME = 'i:';
+
+  function Resolved(const AName: string): string;
+  begin
+    var M: TMatch:= TRegEx.Match(FText, '^\s*' + AName + '\s*(?::[^=;]+)?=\s*(\w+)\s*;', [roIgnoreCase, roMultiLine]);
+    Result:= if M.Success then LowerCase(M.Groups[1].Value) else AName;
+  end;
+
+begin
+  if not StartsStr(KEY_NAME, ADefault) then Exit(False);
+  var Default_: string:= Copy(ADefault, Length(KEY_NAME) + 1);
+  var Value   : string:= Copy(AValue, Length(KEY_NAME) + 1);
+  if FText = '' then FText:= TEncoding.ANSI.GetString(FSrc);
+  Result:= (Resolved(Default_) = Resolved(Value))
+    or TRegEx.IsMatch(FText, '\bfunction\s+(\w+\.)?' + Value + '\b', [roIgnoreCase])
+    or TRegEx.IsMatch(Txt(ACtor.ChildByField('header')), '\b' + Value + '\b\s*[,:]', [roIgnoreCase]);
 end;
 
 procedure TCmpRun.CheckDefaultOfProp(const AClass: TCmpClass; const AProp: TCmpProp);
@@ -801,7 +826,7 @@ begin
       end;
       if Last.IsNull then Continue;
       V:= LitKey(Last.ChildByField('rhs'));
-      if (V = '') or (Copy(V, 1, 2) <> Copy(Def, 1, 2)) or (V = Def) then Continue;
+      if (V = '') or (Copy(V, 1, 2) <> Copy(Def, 1, 2)) or (V = Def) or IsSameValue(Def, V, D) then Continue;
       Emit(CMP_DEFAULT_MISMATCH_RULE, SEV_WARNING,
         Format('Property %s declares default %s, but the constructor sets %s (line %d): the form designer skips storing ' +
           'the default, so a form that kept %s loads %s. Make the default and the constructor agree',
@@ -1337,6 +1362,21 @@ end;
 procedure TCmpRun.CheckSupportsHolder;
 var
   Leaf: string;
+
+  { a local is gone when the routine ends; a component freed before that is the business of CheckFreeWhileHeld }
+  function IsLocalVariable(const AHolder: TTSNode): Boolean;
+  begin
+    var D: TTSNode:= EnclosingDef(AHolder);
+    if D.IsNull or (AHolder.NodeType <> 'identifier') then Exit(False);
+    var Locals: TDictionary<string, string>:= DeclaredTypes(D, False);
+    try
+      Result:= Locals.ContainsKey(Low(AHolder));
+    finally
+      Locals.Free;
+    end;
+    if not Result then Result:= TRegEx.IsMatch(Txt(D), '\bvar\s+' + TRegEx.Escape(Txt(AHolder)) + '\s*:[^;]*;', [roIgnoreCase]);
+  end;
+
 begin
   if (Reader = nil) or not Reader.Ready then Exit;
   for var Call: TTSNode in FCalls do
@@ -1355,6 +1395,7 @@ begin
     else if Reader.TypeLeafOf(X, Leaf) then Leaf:= LowerCase(CmpLeaf(Leaf))
     else Continue;
     if (Leaf = '') or (not IsKindOf(Leaf, BASE_COMPONENT)) or OwnsRefCount(Leaf) then Continue;
+    if IsLocalVariable(Args[2]) then Continue;
     Emit(CMP_INTERFACE_HOLDER_HOST, SEV_WARNING,
       Format('Supports stores %s, a %s, in interface %s: TComponent does not count references, so %s keeps nothing ' +
         'alive and dangles once the component is freed', [Txt(X), Leaf, Txt(Args[2]), Txt(Args[2])]),

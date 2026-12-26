@@ -151,13 +151,13 @@ begin
   var B12: string:= TPath.Combine(FWork, 'uB12.pas');
   TT2a1.PutLines(B12, ['unit uB12;', 'interface', 'procedure P(var X: Integer);', 'implementation',
     'procedure P(var X: Integer);', 'begin', '  X:= X + 4711 +', '    9876;', '  X:= X + 5555;', 'end;', 'end.']);
-  FB12Pre:= TT2a1.LintJson(B12, FWork, []);
+  FB12Pre:= TT2a1.LintJson(B12, FWork, ['--enable', 'large-magic-number']);
   var A8: TDLRunResult:= TDLEngine.Run(['allow', B12, '--fix-line', '8', '--fix-rule', 'large-magic-number', '--apply'], FWork);
   var A7: TDLRunResult:= TDLEngine.Run(['allow', B12, '--fix-line', '7', '--fix-rule', 'large-magic-number', '--apply'], FWork);
   FA8Exit:= A8.ExitCode;
   FA7Exit:= A7.ExitCode;
   FA7Out:= A7.Both;
-  FB12Post:= TT2a1.LintJson(B12, FWork, []);
+  FB12Post:= TT2a1.LintJson(B12, FWork, ['--enable', 'large-magic-number']);
 end;
 
 procedure TDLT2a1AllowMetricAnchorParityTest.TearDownFixture;
