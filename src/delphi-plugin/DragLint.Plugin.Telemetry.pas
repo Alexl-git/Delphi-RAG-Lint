@@ -16,10 +16,9 @@ interface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.About.finalization (DragLint.Plugin.About.pas), DragLint.Plugin.AboutForm.finalization (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick (DragLint.Plugin.AutoComplete.pas), DragLint.Plugin.Bookmarks.InvokeBookmarksRestore (DragLint.Plugin.Bookmarks.pas), DragLint.Plugin.Bookmarks.InvokeBookmarksStrip (DragLint.Plugin.Bookmarks.pas) (+106 more)</para>
-/// <para>Calls: DragLint.Plugin.Telemetry.EnsureLock, DragLint.Plugin.Telemetry.TelemetryLogPath, FormatDateTime</para>
+/// <para>Calls: DragLint.Plugin.Telemetry.TelemetryLogPath, FormatDateTime</para>
 /// <para>Catches: Exception (empty)</para>
 /// <para>Touches: file system</para>
-/// <seealso cref="DragLint.Plugin.Telemetry.EnsureLock"/>
 /// <seealso cref="DragLint.Plugin.Telemetry.TelemetryLogPath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -36,10 +35,9 @@ function TelemetryLogPath: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Telemetry.EnsureLock, DragLint.Plugin.Telemetry.TelemetryLogPath, FormatDateTime</para>
+/// <para>Calls: DragLint.Plugin.Telemetry.TelemetryLogPath, FormatDateTime</para>
 /// <para>Catches: Exception (empty)</para>
 /// <para>Touches: file system</para>
-/// <seealso cref="DragLint.Plugin.Telemetry.EnsureLock"/>
 /// <seealso cref="DragLint.Plugin.Telemetry.TelemetryLogPath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -65,15 +63,10 @@ begin
   Result:= PluginLogPath(TELEMETRY_LOG_NAME);
 end;
 
-procedure EnsureLock;
-begin
-  if GLock = nil then GLock:= TCriticalSection.Create;
-end;
-
 procedure DLT(const ATag, AMsg: string);
 begin
   try
-    EnsureLock;
+    if GLock = nil then Exit; { the unit is being unloaded }
     GLock.Enter;
     try
       var LogPath: string:= TelemetryLogPath;
@@ -90,7 +83,7 @@ end;
 procedure DLTReset;
 begin
   try
-    EnsureLock;
+    if GLock = nil then Exit; { the unit is being unloaded }
     GLock.Enter;
     try
       TFile.WriteAllText(TelemetryLogPath, '=== drag-lint telemetry started ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Now) + ' ===' + sLineBreak);
@@ -102,6 +95,7 @@ begin
 end;
 
 initialization
+  GLock:= TCriticalSection.Create; { several threads log: made before the first of them starts }
 
 finalization
 FreeAndNil(GLock);

@@ -117,6 +117,7 @@ function PmModuleInfoToJson(const pInfo: TPmModuleInfo): TJSONObject;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
@@ -164,7 +165,7 @@ begin
   if (pManifestPath = '') or not TFile.Exists(pManifestPath) then
     Exit;
   try
-    VRoot := TJSONObject.ParseJSONValue(TFile.ReadAllText(pManifestPath, TEncoding.UTF8));
+    VRoot := TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(pManifestPath));
   except
     on E: Exception do
     begin

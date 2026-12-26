@@ -182,7 +182,6 @@ var
   SharedDbPath: string                    ;
   P           : TWorkspaceProject         ;
   CmdLine     : string                    ;
-  CmdLineBuf  : array[0..2047] of WideChar;
   SA          : TSecurityAttributes       ;
   SD          : TSecurityDescriptor       ;
   ReadPipe    : THandle                   ;
@@ -202,8 +201,9 @@ var
     SI.hStdError := WritePipe;
     SI.hStdInput := INVALID_HANDLE_VALUE;
     FillChar(PI, SizeOf(PI), 0);
-    StrPLCopy(CmdLineBuf, ACmd, High(CmdLineBuf));  // bounded: never writes past the 2048-char buffer
-    if not CreateProcessW(nil, CmdLineBuf, nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then
+    var Line: string:= ACmd;
+    UniqueString(Line); // CreateProcessW may write into it
+    if not CreateProcessW(nil, PChar(Line), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then
     begin
       Writeln('ERROR: failed to spawn: ', ACmd);
       Result:= -1;

@@ -460,6 +460,13 @@ function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
 /// </remarks>
 function ParseSeedCsv(const pText: string; out pHeader: TArray<string>): TArray<TArray<Variant>>;
 
+/// <summary>ParseSeedCsv of a seed file the user may have edited: UTF-8, else Windows-1252.</summary>
+/// <param name="pFile">The CSV file.</param>
+/// <param name="pHeader">The first row.</param>
+/// <returns>The rows.</returns>
+/// <exception cref="ERgBuildError">As ParseSeedCsv.</exception>
+function ReadSeedCsv(const pFile: string; out pHeader: TArray<string>): TArray<TArray<Variant>>;
+
 /// <summary>One CSV field as ParseSeedCsv reads it back: Null -> empty, anything else quoted with "" doubled; floats and currency in the invariant form, timestamps as 'yyyy-mm-dd hh:nn:ss.zzz'.</summary>
 /// <param name="pValue">The value (its string form is written).</param>
 /// <returns>The field text.</returns>
@@ -554,6 +561,7 @@ function JournalTableState(const pJournal, pTable: string): TRgTableJournal;  //
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils,
   System.JSON,
@@ -904,6 +912,11 @@ begin
 end;
 
 { ---- CSV ------------------------------------------------------------------------------------------------------------- }
+
+function ReadSeedCsv(const pFile: string; out pHeader: TArray<string>): TArray<TArray<Variant>>;
+begin
+  Result := ParseSeedCsv(TSourceFile.ReadUserText(pFile), pHeader);
+end;
 
 function ParseSeedCsv(const pText: string; out pHeader: TArray<string>): TArray<TArray<Variant>>;
 var

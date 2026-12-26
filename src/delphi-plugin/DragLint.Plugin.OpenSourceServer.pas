@@ -51,6 +51,8 @@ uses
   , System.Classes
   , ToolsAPI
   , DragLint.Plugin.OpenSourcePath
+  , DragLint.Plugin.Telemetry
+  , DRagLint.Core.Encoding
   , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
   ;
 
@@ -247,8 +249,13 @@ begin
 
         if Length(Acc) > 0 then
         begin
-          Raw:= TEncoding.UTF8.GetString(Acc);
-          if not Terminated then DispatchMessage(Raw);
+          { bytes that are no UTF-8 raise; an exception here would end the listener until the next start of the IDE }
+          try
+            Raw:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Acc));
+            if not Terminated then DispatchMessage(Raw);
+          except
+            on E: Exception do DLT('open-source', 'message dropped: ' + E.ClassName + ' ' + E.Message);
+          end;
         end;
       finally
         DisconnectNamedPipe(Pipe);

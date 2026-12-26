@@ -49,6 +49,7 @@ uses
   , Vcl.Controls
   , Vcl.StdCtrls
   , Vcl.ExtCtrls
+  , DRagLint.Core.Encoding
   , DRagLint.Core.JobObject
   , DragLint.Plugin.Dialogs
   , DragLint.Plugin.ThemeHook
@@ -146,7 +147,7 @@ begin
         begin
           TerminateProcess(PI.hProcess, KILL_EXIT);
           WaitForSingleObject(PI.hProcess, POLL_MS * KILL_WAIT_POLLS);
-          pOutput:= TEncoding.UTF8.GetString(Bytes);
+          pOutput:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Bytes));
           Exit(TIMEOUT_EXIT);
         end;
       end;
@@ -158,7 +159,7 @@ begin
       CloseHandle(PI.hProcess);
       CloseHandle(PI.hThread);
     end;
-    pOutput:= TEncoding.UTF8.GetString(Bytes);
+    pOutput:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Bytes));
   finally
     if InRead <> 0 then CloseHandle(InRead);
     if InWrite <> 0 then CloseHandle(InWrite);

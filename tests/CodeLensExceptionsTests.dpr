@@ -26,7 +26,9 @@ uses
   DragLint.Plugin.LogPaths in '..\src\delphi-plugin\DragLint.Plugin.LogPaths.pas',
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
-  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas';
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
 
 const
   { A routine on line 10 with one caller that raises two types and handles one;
