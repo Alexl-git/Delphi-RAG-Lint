@@ -1,13 +1,26 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
-TDLTV280Prec28BDefaultsTest.ControlStaysOn
 TDLTV280Prec28BDefaultsTest.ListSaysOffAndWhy
+@TDLTV280Prec28BDefaultsTest.NewRuleIsOn
+	.local-used-only-in-nested-routine
+	.var-param-could-be-out
 @TDLTV280Prec28BDefaultsTest.SilentUntilAsked
+	.empty-except
+	.field-by-name-in-loop
+	.maybe-object-leak
+	.maybe-used-before-assignment
 	.method-pascalcase
+	.misleading-indentation
+	.money-as-float
+	.null-compare
 	.out-param-not-set
 	.outputdebugstring
+	.overwrite-before-read
 	.param-name-prefix
 	.pchar-arithmetic
+	.type-name-prefix
+	.unprotected-object-free
+	.unrelated-class-cast
 	.unsafe-string-api
 TDLTV280Prec28BStoredFlowTest.ControlParameterIsOrigin
 TDLTV280Prec28BStoredFlowTest.OverlayHasNoRowWithoutOrigin
