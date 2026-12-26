@@ -36,8 +36,15 @@ RAD Studio (or in VS Code, if you choose that at the top), and its text is the p
 page is also useful where no link works. RAD Studio opens a `.dfm` in the form designer, not at the line.
 The page is one file, fetches nothing, and follows the light or dark setting of your system.
 
-### In the DL Console
+### In RAD Studio
 
+Choose `drag-lint > Reports > Fonts of the project`. The page of the active project opens in the drag-lint Chart window; no index is needed.
+It is read from the files on disk, so save first when you want your last changes in it.
+
+Select a font and press **Replace this font...** to go on with [font-replace](font-replace). The button is there in RAD Studio and in the DL
+Console; in a browser it is not shown.
+
+### In the DL Console
 The [DL Console](dl-console) shows the page in its window, for a Delphi 5 project too: open the project, go to the **Charts** tab,
 pick **Project: Fonts** and press **Show**. No index is needed. Select a font, then a unit; a click on a place opens the file.
 

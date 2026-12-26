@@ -2428,11 +2428,18 @@ begin
   try
     Parsed:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
   except
-    Exit; { malformed config: no presets rather than raising in Options UI }
+    { 2.9 W3-6: held or damaged since the page read it: the strip says so and offers "Try again"; an empty list alone looked
+      like "no presets saved" }
+    on E: ESettingsUnreadable do
+    begin
+      ShowReadState(E.Message);
+      Exit;
+    end;
   end; // try
   if not (Parsed is TJSONObject) then
   begin
     Parsed.Free;
+    ShowReadState(TSettingsStamp.Take(Path, PAGE_KEYS).WhyNotShown); { '' for a file with nothing in it }
     Exit;
   end;
   Root:= TJSONObject(Parsed);
@@ -2588,12 +2595,8 @@ begin
 
   Root:= nil;
   try
-    Parsed:= nil;
-    try
-      Parsed:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
-    except
-      Exit; { malformed config: nothing safe to rewrite }
-    end; // try
+    var Text: string:= TSourceFile.ReadSettings(Path); { 2.9 W3-6: a held file raises, as in WriteNamingPreset: the user hears that nothing was deleted }
+    Parsed:= TJSONObject.ParseJSONValue(Text);
     if not (Parsed is TJSONObject) then
     begin
       Parsed.Free;

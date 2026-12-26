@@ -1,0 +1,83 @@
+{
+  "id": "routine-history",
+  "title": "routine-history",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "Who changed each routine last, and when, from git blame or hg annotate; kept beside the index, so only changed files are read again",
+  "intro": "Read this when you want to ask somebody about a routine, or to see which routines were touched lately. routine-history reads the lines of each routine with git blame or hg annotate and lists the day and person of the last change, how many commits its lines come from and how many people wrote them. The answer is kept in a file beside the index; hover, site --history and the repair order use it.",
+  "help": {
+    "what": "`drag-lint routine-history --db <file.sqlite>` lists the routines of a project by their last change: the day, the person, the number of commits their lines come from, the number of people, and the lines that are not committed. The history is kept beside the index, so a second run reads only the files that changed.",
+    "when": "Use it to find whom to ask about a routine, to see what was touched lately, or before the hover card, the API site and the repair order are to show and use the history.",
+    "example": "```text\ndrag-lint routine-history --db src\\cli\\_D-RAG\\drag-lint.sqlite --name Core.FileTime. --top 1 --no-names\nDRagLint.Core.FileTime.SourceSha256  2026-12-21 by A1; 1 change by 1 person in its lines\n    src\\core\\DRagLint.Core.FileTime.pas:481\n```\n\nshows the newest change among the routines of one unit, with a letter instead of the name. Run on the DL source; the heading lines are left out.",
+    "flags": "`--in <path prefix>` and `--name <part>` narrow the list; `--top <n>` sets its length (default 50, 0 = all); `--max-files <n>` sets how many files one run reads; `--no-names` prints letters instead of names, for an answer you pass on; `--json` prints the same data for scripts."
+  },
+  "wikiPage": "routine-history",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "routine-history",
+      "usage": "drag-lint routine-history --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "summary": "the index of the project; the history is kept in a file beside it."
+        },
+        {
+          "name": "--in",
+          "arg": "<path prefix>",
+          "summary": "only routines whose file path starts with this."
+        },
+        {
+          "name": "--name",
+          "arg": "<part>",
+          "summary": "only routines whose qualified name contains this text; case does not matter."
+        },
+        {
+          "name": "--top",
+          "arg": "<n>",
+          "summary": "how many routines are listed, the newest change first; default 50, 0 = all."
+        },
+        {
+          "name": "--max-files",
+          "arg": "<n>",
+          "summary": "how many files one run reads with git or hg; the next run goes on; default 500, 0 = all."
+        },
+        {
+          "name": "--no-names",
+          "summary": "letters (A1, A2, ...) instead of the names of people, for an answer that leaves the team."
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON (schema routine-history/1) on stdout."
+        }
+      ],
+      "helpOrder": 146,
+      "help": ["  drag-lint routine-history    --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]", "                               who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.", "                               Read with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,", "                               and one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.", "                               Kept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.", "                               The hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.", "                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.", "                               What was read goes to stderr. --json = schema routine-history/1.", "                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Who changed this routine last, and when?",
+      "command": "drag-lint routine-history --db <project.sqlite> --name <TClass.Method>"
+    },
+    {
+      "ask": "Which routines were changed most recently?",
+      "command": "drag-lint routine-history --db <project.sqlite> --top 20"
+    },
+    {
+      "ask": "How do I list the last changes without the names of people?",
+      "command": "drag-lint routine-history --db <project.sqlite> --no-names"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "1aa56e504bdb73e14aa8466008792ac2e94e61cdd74057db3b30878e030a0e18"
+  }
+}

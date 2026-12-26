@@ -280,8 +280,10 @@ type
   TVcsCommitFile = record
     /// <summary>The absolute path, with backslashes.</summary>
     Path: string;
-    /// <summary>'A' added, 'M' modified, 'D' deleted.</summary>
+    /// <summary>'A' added, 'M' modified, 'D' deleted; from ReadAuthorLog also 'R' renamed.</summary>
     Status: Char;
+    /// <summary>For 'R' the absolute path before the commit; '' otherwise.</summary>
+    OldPath: string;
   end;
 
   /// <summary>One non-merge commit and the files it touched.</summary>
@@ -298,6 +300,10 @@ type
     TimeUnix: Int64;
     /// <summary>The files, in the order the tool listed them.</summary>
     Files: TArray<TVcsCommitFile>;
+    /// <summary>The author's name as committed; '' from ReadCommitLog, which does not ask for it.</summary>
+    Author: string;
+    /// <summary>The author's address as committed; '' from ReadCommitLog and when the commit holds none.</summary>
+    Mail: string;
   end;
 
 /// <summary>Reads the non-merge commits of a working copy that came after a point in its history, with the
@@ -327,7 +333,39 @@ type
 function ReadCommitLog(const pCopy: TVcsWorkingCopy; const pSince: string; out pCommits: TArray<TVcsCommit>;
   out pRefusal: string): Boolean;
 
+/// <summary>Reads the same commits as ReadCommitLog, with their authors and with renames.</summary>
+/// <param name="pCopy">A working copy FindWorkingCopy returned.</param>
+/// <param name="pSince">The start of the history, as for ReadCommitLog.</param>
+/// <param name="pCommits">The commits when the result is True, a commit always before the commits it stands on.</param>
+/// <param name="pRefusal">Why not, as a clause without a final period; '' when the result is True.</param>
+/// <returns>False for every reason ReadCommitLog refuses. Never a partial answer.</returns>
+/// <remarks>A rename is what the tool calls one: git compares deleted and added files of one commit (at least half of the lines are the
+/// same), hg stores what `hg mv` or `hg addremove --similarity` recorded. A copy whose source stays is an added file. Names are not
+/// mapped through .mailmap here. Read-only.</remarks>
+function ReadAuthorLog(const pCopy: TVcsWorkingCopy; const pSince: string; out pCommits: TArray<TVcsCommit>;
+  out pRefusal: string): Boolean;
+
+/// <summary>Runs one reading command of the tool in the root folder of a working copy.</summary>
+/// <param name="pCopy">A working copy FindWorkingCopy returned.</param>
+/// <param name="pGitArguments">What follows 'git' and the options every call of this unit has.</param>
+/// <param name="pHgArguments">What follows 'hg'.</param>
+/// <param name="pWhat">What is read, for the refusal: 'the lines of X.pas'.</param>
+/// <param name="pText">What the tool wrote, decoded; '' when the result is False.</param>
+/// <param name="pRefusal">Why not, as a clause without a final period; '' when the result is True.</param>
+/// <returns>False when the tool does not start or ends with an error.</returns>
+/// <remarks>The caller answers for the command: only commands that read. No time limit.</remarks>
+function ReadToolText(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArguments, pWhat: string; out pText, pRefusal: string): Boolean;
+
+/// <summary>What the tool says about a command that ReadToolText refused.</summary>
+/// <param name="pCopy">The working copy of that call.</param>
+/// <param name="pGitArguments">As in that call.</param>
+/// <param name="pHgArguments">As in that call.</param>
+/// <returns>The first line the tool writes, '' when it writes none.</returns>
+/// <remarks>Starts the tool once more: ask for one failure, not for each.</remarks>
+function ToolComplaint(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArguments: string): string;
+
 implementation
+
 uses
   System.Classes, System.Generics.Collections, Winapi.Windows;
 
@@ -923,6 +961,11 @@ const
   GIT_LOG = GIT_BASE + 'log --no-merges --no-renames --name-status --no-color --format="@@%%H %%ct" %s';
   HG_LOG = 'hg log -r "%s and not merge()" --template "@@{node} {date|hgdate}\n{file_mods %% ''M {file}\n''}' +
     '{file_adds %% ''A {file}\n''}{file_dels %% ''D {file}\n''}"';
+  { --topo-order and reverse(): a commit before its parents, so that a rename is seen before the commits under the old name }
+  GIT_AUTHOR_LOG = GIT_BASE + '-c i18n.logOutputEncoding=UTF-8 log --topo-order --no-merges --no-show-signature -M50%% -l2000 --diff-filter=AMDR ' +
+    '--name-status --no-color --format="@@%%H %%ct%%x09%%an%%x09%%ae" %s';
+  HG_AUTHOR_LOG = 'hg log -r "reverse(%s and not merge())" --template "@@{node} {date|hgdate}\t{author}\n{file_mods %% ''M {file}\n''}' +
+    '{file_adds %% ''A {file}\n''}{file_dels %% ''D {file}\n''}{file_copies %% ''C {source}\t{name}\n''}"';
   DATE_LENGTH = 10;
   DAY_DASH_1 = 5; { the dashes of YYYY-MM-DD }
   DAY_DASH_2 = 8;
@@ -931,6 +974,8 @@ const
   ENTRY_MIN_LENGTH = 3; { 'A x': the status, one separator, a name }
   ENTRY_PATH_AT = 3;
   REFUSAL_SHOWN = 60;
+  AUTHOR_FIELDS = 2; { the head and the author; an address may follow }
+  TWO_PATH_FIELDS = 3;
 
 /// <summary>Whether a text is a calendar day written YYYY-MM-DD.</summary>
 function IsIsoDay(const pText: string): Boolean;
@@ -941,7 +986,81 @@ begin
       if (K <> DAY_DASH_1) and (K <> DAY_DASH_2) and not CharInSet(pText[K], ['0'..'9']) then Exit(False);
 end;
 
-/// <summary>Reads the '@@id time' blocks and their 'S path' lines (S = A, M or D; one tab or space after it).</summary>
+{ The author fields of a header line: name and address (git), or 'Name <address>' in one field (hg). }
+procedure TakeAuthor(var pCommit: TVcsCommit; const pFields: TArray<string>);
+begin
+  pCommit.Author:= '';
+  pCommit.Mail:= '';
+  if Length(pFields) < AUTHOR_FIELDS then Exit;
+  pCommit.Author:= pFields[1].Trim;
+  if Length(pFields) > AUTHOR_FIELDS then
+  begin
+    pCommit.Mail:= pFields[AUTHOR_FIELDS].Trim;
+    Exit;
+  end;
+  var Open:= pCommit.Author.IndexOf('<');
+  if Open >= 0 then
+  begin
+    pCommit.Mail:= pCommit.Author.Substring(Open + 1).TrimRight(['>', ' ']);
+    pCommit.Author:= pCommit.Author.Substring(0, Open).Trim(['"', ' ']);
+  end
+  else if pCommit.Author.Contains('@') and not pCommit.Author.Contains(' ') then
+  begin
+    pCommit.Mail:= pCommit.Author;
+    pCommit.Author:= '';
+  end;
+end;
+
+{ hg lists a rename as an added file, a deleted file and a copy ('C'): the three become one 'R' entry. A copy whose source was not
+  deleted leaves the added file as it is. }
+function WithRenames(const pFiles: TArray<TVcsCommitFile>): TArray<TVcsCommitFile>;
+begin
+  var HasCopy:= False;
+  for var F in pFiles do HasCopy:= HasCopy or (F.Status = 'C');
+  if not HasCopy then Exit(pFiles);
+  var Kept:= TList<TVcsCommitFile>.Create;
+  var Gone:= TDictionary<string, Boolean>.Create; { deleted path -> it was the source of a rename }
+  var Sources:= TDictionary<string, string>.Create; { new path -> old path }
+  try
+    for var F in pFiles do
+      if F.Status = 'D' then Gone.AddOrSetValue(F.Path, False);
+    for var F in pFiles do
+      if (F.Status = 'C') and Gone.ContainsKey(F.OldPath) then
+      begin
+        Gone[F.OldPath]:= True;
+        Sources.AddOrSetValue(F.Path, F.OldPath);
+      end;
+    for var F in pFiles do
+    begin
+      var Entry:= F;
+      var Moved: Boolean;
+      if (F.Status = 'C') or ((F.Status = 'D') and Gone.TryGetValue(F.Path, Moved) and Moved) then Continue;
+      if (F.Status <> 'D') and Sources.TryGetValue(F.Path, Entry.OldPath) then Entry.Status:= 'R';
+      Kept.Add(Entry);
+    end;
+    Result:= Kept.ToArray;
+  finally
+    Sources.Free;
+    Gone.Free;
+    Kept.Free;
+  end;
+end;
+
+{ 'R087<tab>old<tab>new' of git and 'C old<tab>new' of hg. }
+function ReadTwoPaths(const pRow, pRoot: string; out pEntry: TVcsCommitFile): Boolean;
+begin
+  pEntry:= Default(TVcsCommitFile);
+  var Parts:= pRow.Split([#9]);
+  if pRow.StartsWith('C ') then Parts:= ['C', Copy(Parts[0], ENTRY_PATH_AT, MaxInt)] + Copy(Parts, 1);
+  Result:= (Length(Parts) = TWO_PATH_FIELDS) and CharInSet(pRow[1], ['R', 'C']);
+  if not Result then Exit;
+  pEntry.Status:= pRow[1];
+  pEntry.OldPath:= pRoot + Parts[1].Replace('/', '\');
+  pEntry.Path:= pRoot + Parts[2].Replace('/', '\');
+end;
+
+/// <summary>Reads the '@@id time' blocks and their 'S path' lines (S = A, M or D; one tab or space after it), with the author after
+/// the time and the lines with two paths when the log was asked for them.</summary>
 function ReadLogText(const pCopy: TVcsWorkingCopy; const pText: string; out pCommits: TArray<TVcsCommit>;
   out pRefusal: string): Boolean;
 begin
@@ -954,6 +1073,7 @@ begin
   try
     var Open: Boolean:= False;
     var Current:= Default(TVcsCommit);
+    var Entry: TVcsCommitFile;
     for var Line: string in pText.Split([#10]) do
     begin
       var Row: string:= Line.TrimRight([#13]);
@@ -962,13 +1082,15 @@ begin
       begin
         if Open then
         begin
-          Current.Files:= Files.ToArray;
+          Current.Files:= WithRenames(Files.ToArray);
           Done.Add(Current);
         end;
         Files.Clear;
         Open:= True;
         { '@@<id> <seconds>'; hg adds its time zone after them }
-        var Head: TArray<string>:= Copy(Row, Length(COMMIT_MARK) + 1, MaxInt).Split([' ']);
+        var Fields: TArray<string>:= Copy(Row, Length(COMMIT_MARK) + 1, MaxInt).Split([#9]);
+        TakeAuthor(Current, Fields);
+        var Head: TArray<string>:= Fields[0].Split([' ']);
         Current.Id:= Head[0];
         if (Length(Head) < COMMIT_HEAD_PARTS) or not TryStrToInt64(Head[1], Current.TimeUnix) then
         begin
@@ -979,11 +1101,13 @@ begin
       else if Open and (Length(Row) >= ENTRY_MIN_LENGTH) and CharInSet(Row[1], ['A', 'M', 'D'])
         and CharInSet(Row[2], [#9, ' ']) then
       begin
-        var Entry: TVcsCommitFile;
+        Entry:= Default(TVcsCommitFile);
         Entry.Status:= Row[1];
         Entry.Path:= Root + StringReplace(Copy(Row, ENTRY_PATH_AT, MaxInt), '/', '\', [rfReplaceAll]);
         Files.Add(Entry);
       end
+      else if Open and ReadTwoPaths(Row, Root, Entry) then
+        Files.Add(Entry)
       else
       begin
         pRefusal:= Format('the %s log could not be read at "%s"', [VcsKindName(pCopy.Kind), Copy(Row, 1, REFUSAL_SHOWN)]);
@@ -992,7 +1116,7 @@ begin
     end;
     if Open then
     begin
-      Current.Files:= Files.ToArray;
+      Current.Files:= WithRenames(Files.ToArray);
       Done.Add(Current);
     end;
     pCommits:= Done.ToArray;
@@ -1001,7 +1125,7 @@ begin
     Done.Free;
   end;
 end;
-function ReadCommitLog(const pCopy: TVcsWorkingCopy; const pSince: string; out pCommits: TArray<TVcsCommit>;
+function ReadLogWith(const pCopy: TVcsWorkingCopy; const pSince, pGitLog, pHgLog: string; out pCommits: TArray<TVcsCommit>;
   out pRefusal: string): Boolean;
 begin
   Result:= False;
@@ -1025,8 +1149,40 @@ begin
     Range:= if IsGit then Id + '..HEAD' else Format('ancestors(.) - ancestors(%s)', [Id]);
   end;
   var Output: TBytes;
-  if not RunFor(pCopy, Format(if IsGit then GIT_LOG else HG_LOG, [Range]), 'the commit log', Output, pRefusal) then Exit;
+  if not RunFor(pCopy, Format(if IsGit then pGitLog else pHgLog, [Range]), 'the commit log', Output, pRefusal) then Exit;
   Result:= ReadLogText(pCopy, DecodeBytes(Output, 0, Length(Output), pCopy.Kind), pCommits, pRefusal);
+end;
+
+function ReadCommitLog(const pCopy: TVcsWorkingCopy; const pSince: string; out pCommits: TArray<TVcsCommit>;
+  out pRefusal: string): Boolean;
+begin
+  Result:= ReadLogWith(pCopy, pSince, GIT_LOG, HG_LOG, pCommits, pRefusal);
+end;
+
+function ReadAuthorLog(const pCopy: TVcsWorkingCopy; const pSince: string; out pCommits: TArray<TVcsCommit>;
+  out pRefusal: string): Boolean;
+begin
+  Result:= ReadLogWith(pCopy, pSince, GIT_AUTHOR_LOG, HG_AUTHOR_LOG, pCommits, pRefusal);
+end;
+
+function ReadToolText(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArguments, pWhat: string; out pText, pRefusal: string): Boolean;
+begin
+  pText:= '';
+  var Output: TBytes;
+  Result:= RunFor(pCopy, if pCopy.Kind = vkGit then GIT_BASE + pGitArguments else 'hg ' + pHgArguments, pWhat, Output, pRefusal);
+  if Result then
+    pText:= DecodeBytes(Output, 0, Length(Output), pCopy.Kind);
+end;
+
+function ToolComplaint(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArguments: string): string;
+begin
+  Result:= '';
+  var Output: TBytes;
+  var ExitCode: Integer;
+  var StartError: Cardinal;
+  PrepareEnvironment(pCopy.Kind);
+  if RunTool(if pCopy.Kind = vkGit then GIT_BASE + pGitArguments else 'hg ' + pHgArguments, pCopy.Root, True, Output, ExitCode, StartError) then
+    Result:= FirstLine(Output, pCopy.Kind);
 end;
 
 end.

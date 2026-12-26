@@ -265,6 +265,13 @@ procedure ReportCycleFixError(const pOpts: TCycleFixOptions; const pMessage: str
 function R3DefaultGroup(const pStore, pLibStore: ISymbolStore; const pSccs: TList<TArray<string>>;
   const pGraph: TCycleGraph; pCycleIndex: Integer; const pUnitStem: string): Integer;
 
+/// <summary>The circular group that holds a unit.</summary>
+/// <param name="pSccs">The circular groups, lower-case stems.</param>
+/// <param name="pStem">The unit name as written in a uses clause, any case, with or without .pas.</param>
+/// <returns>The 1-based group; 0 when no group holds the unit.</returns>
+/// <remarks>Only a `.pas` suffix is dropped: a dotted unit name (`Wide.Worker`) is the stem itself.</remarks>
+function GroupOfUnit(const pSccs: TList<TArray<string>>; const pStem: string): Integer;
+
 /// <summary>The `cycles --causes --format json` fix hook of recipe R3 (AddCycleFixHints' TCycleFixHook): R3's
 /// fix object in place of the planner's for a group R3 plans.</summary>
 /// <param name="pStore">The index; read only.</param>
@@ -297,6 +304,7 @@ uses
   DRagLint.Core.FileTime,
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
   System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math, Winapi.Windows,
+  DRagLint.CLI.CycleOwners,     // 2.9 W3-6: the other projects that hold a changed unit
   DRagLint.CLI.LibraryMarker,   // IsLibraryPendingNote: the note the verification does not compare
   DRagLint.CLI.LibraryReady,    // PlatformOfDproj: the project's active Platform (ruling a3)
   DRagLint.Core.ControlChannel, // lane X-BT: the stand-down request (Cancel) the run listens for
@@ -2021,6 +2029,20 @@ begin
   Result.ExitCode:= if Result.Verify.Verified or pOpts.NoReindex then CExitMechanical else CExitApplyUnverified;
 end;
 
+// 2.9 W3-6: the other projects that hold a unit the plan changes while it creates a new one: the member "other_projects" of
+// pJson (only when there are any) and the text lines.
+function OtherProjectNote(const pOpts: TCycleFixOptions; const pView: TCyclePlanView; pJson: TJSONObject): TArray<string>;
+begin
+  Result:= nil;
+  if Length(pView.NewUnits) = 0 then Exit;
+  var Names: TArray<string>:= nil;
+  for var N: TPlanNewUnit in pView.NewUnits do Names:= Names + [N.UnitName];
+  var Others: TArray<TOtherProject>:= OtherProjectsOf(pView.TouchedPaths, pOpts.Project, pOpts.Db, pOpts.Platform);
+  if Others = nil then Exit;
+  pJson.AddPair('other_projects', OtherProjectsJson(Others));
+  Result:= OtherProjectLines(Others, Names);
+end;
+
 // The text lines of an applied (or rolled-back) group.
 procedure AddApplyLines(const pApply: TApplyReport; const pView: TCyclePlanView; pOut: TStrings);
 begin
@@ -2576,11 +2598,14 @@ begin
           if (Length(Verdict) = 0) and pOpts.Apply then
             Applied:= ApplyGroup(Staged, pOpts, ProjectDir, ShadowDir, pStore, Gate);
           var Report:= if Applied.Ran then Applied else NoApply;
-          Cycles.AddElement(CycleToJson(pView, Verdict + Report.Refusals, pGraph, Gate, Report));
+          var GroupJson: TJSONObject:= CycleToJson(pView, Verdict + Report.Refusals, pGraph, Gate, Report);
+          Cycles.AddElement(GroupJson);
+          var OtherLines: TArray<string>:= if Length(Verdict + Report.Refusals) = 0 then OtherProjectNote(pOpts, pView, GroupJson) else nil;
           Planned.Add(pView.CycleIndex);
           Chosen:= Length(Verdict) = 0;
           if (not pOpts.Json) and ((Only > 0) or Chosen) then Playbook.AddStrings(pRender());
           if not (Chosen and pOpts.Json) then AddGroupLines(pOpts, Staged, Verdict, Only > 0, Applied, ShadowDir, Summary);
+          Summary.AddStrings(OtherLines);
           Exit(not Chosen);
         finally
           All.Free;
@@ -2901,10 +2926,12 @@ begin
       Obj.RemovePair('part').Free;
       Obj.AddPair('part', CPartR3);
       Cycles.AddElement(Obj);
+      var OtherLines: TArray<string>:= if Length(Verdict + Report.Refusals) = 0 then OtherProjectNote(pOpts, View, Obj) else nil;
       Planned.Add(I);
       Chosen:= Length(Verdict) = 0;
       if (not pOpts.Json) and ((Only > 0) or Chosen) then Playbook.AddStrings(Rw.Lines);
       if not (Chosen and pOpts.Json) then AddGroupLines(pOpts, View, Verdict, Only > 0, Applied, ShadowDir, Summary);
+      Summary.AddStrings(OtherLines);
       if Chosen then Break;
     end;
     Result:= FinishFixRun(pOpts, pSccs.Count, Only, Chosen, Cycles, ShadowUsed, Gate, Applied, Playbook, Summary, Planned);

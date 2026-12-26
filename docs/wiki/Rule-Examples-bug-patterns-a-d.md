@@ -473,7 +473,7 @@ end;
 
 ## bare-except
 
-Bare except (no 'on E: ... do') catches every exception, even EOutOfMemory -- catch a specific exception class.
+Bare except (no 'on E: ... do'), or an else behind the handlers, catches every exception, even EOutOfMemory -- catch a specific exception class.
 
 An except without a type also catches the access violation you would want to know about. Name the error you expect and let all others through.
 
@@ -1812,6 +1812,121 @@ begin
   ATable.FieldByName('NAME').AsString := AName;
   ATable.Post;
 end;
+```
+
+## dataset-loop-without-disablecontrols
+
+A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
+
+The grid shows the dataset. Each Next moves its row and draws it, so the loop takes many times longer than the work in it, and the user sees the rows run by.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit OrderList;
+
+interface
+
+uses
+  Vcl.Forms, Data.DB, Datasnap.DBClient, Vcl.DBGrids;
+
+type
+  TOrderListForm = class(TForm)
+    Orders: TClientDataSet;
+    OrdersSource: TDataSource;
+    OrdersGrid: TDBGrid;
+  public
+    function OrderCount: Integer;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderListForm.OrderCount: Integer;
+begin
+  Result := 0;
+  Orders.First;
+  while not Orders.Eof do
+  begin
+    Inc(Result);
+    Orders.Next;
+  end;
+end;
+
+end.
+```
+
+```dfm
+object OrderListForm: TOrderListForm
+  Caption = 'Orders'
+  object OrdersGrid: TDBGrid
+    DataSource = OrdersSource
+  end
+  object Orders: TClientDataSet
+  end
+  object OrdersSource: TDataSource
+    DataSet = Orders
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit OrderList;
+
+interface
+
+uses
+  Vcl.Forms, Data.DB, Datasnap.DBClient, Vcl.DBGrids;
+
+type
+  TOrderListForm = class(TForm)
+    Orders: TClientDataSet;
+    OrdersSource: TDataSource;
+    OrdersGrid: TDBGrid;
+  public
+    function OrderCount: Integer;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderListForm.OrderCount: Integer;
+begin
+  Result := 0;
+  Orders.DisableControls;
+  try
+    Orders.First;
+    while not Orders.Eof do
+    begin
+      Inc(Result);
+      Orders.Next;
+    end;
+  finally
+    Orders.EnableControls;
+  end;
+end;
+
+end.
+```
+
+```dfm
+object OrderListForm: TOrderListForm
+  Caption = 'Orders'
+  object OrdersGrid: TDBGrid
+    DataSource = OrdersSource
+  end
+  object Orders: TClientDataSet
+  end
+  object OrdersSource: TDataSource
+    DataSet = Orders
+  end
+end
 ```
 
 ## debug-display-placeholder

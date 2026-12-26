@@ -279,6 +279,83 @@ begin
 end;
 ```
 
+## maybe-object-leak
+
+Created object may leak: some path does not free it or hand it over
+
+An empty file gives nil, and then nobody has the list any more: it stays in memory. With a file that has lines the caller gets the list and frees it, which makes the leak hard to find. The right version always hands over the list, an empty one as well.
+
+Default: OFF, info. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+function ReadLog(const AFileName: string): TStringList;
+var
+  Lines: TStringList;
+begin
+  Result := nil;
+  Lines := TStringList.Create;
+  Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+  if Lines.Count > 0 then
+    Result := Lines;
+end;
+```
+
+**Right**
+
+```pascal
+function ReadLog(const AFileName: string): TStringList;
+begin
+  Result := TStringList.Create;
+  try
+    Result.LoadFromFile(AFileName, TEncoding.UTF8);
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+```
+
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
+
+## maybe-used-before-assignment
+
+Variable may be used before assignment: some path to the use assigns it and another does not
+
+One of the ways to the last line sets no discount. For an order below 1000 the price is then multiplied by whatever was left on the stack.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+function PriceOf(ATotal: Currency): Currency;
+var
+  Percent: Integer;
+begin
+  if ATotal >= 1000 then
+    Percent := 10;
+  Result := ATotal * (100 - Percent) / 100;
+end;
+```
+
+**Right**
+
+```pascal
+function PriceOf(ATotal: Currency): Currency;
+var
+  Percent: Integer;
+begin
+  Percent := 0;
+  if ATotal >= 1000 then
+    Percent := 10;
+  Result := ATotal * (100 - Percent) / 100;
+end;
+```
+
 ## not-assigned-interface
 
 Interface variable dereferenced before assignment (nil interface call)
@@ -321,11 +398,11 @@ end;
 
 ## object-leak
 
-Created object may leak (not freed on every path)
+Created object is lost: no path frees it, stores it or hands it over
 
 Nobody frees the list, so every call loses its memory. A program that runs for days grows until it stops.
 
-Default: OFF, info. The code uses `System.SysUtils, System.Classes`.
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -428,11 +505,11 @@ end;
 
 ## used-before-assignment
 
-Variable used before assignment; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
+Variable used before assignment: no path to the use assigns it; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
 
 A local number is not set to 0 when the routine starts; it holds what was left on the stack. The total is right in the test and wrong at the customer.
 
-Default: OFF, error.
+Default: ON, error.
 
 **Wrong**
 

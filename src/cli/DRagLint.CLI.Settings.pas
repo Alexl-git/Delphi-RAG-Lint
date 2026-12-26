@@ -52,7 +52,7 @@ function LoadSettingsOrWarn(const pAnchor: string): TProjectSettings;
 implementation
 
 uses
-  System.SysUtils
+  DRagLint.Core.CmdArgs, System.SysUtils
   , System.StrUtils
   , System.JSON
   ;

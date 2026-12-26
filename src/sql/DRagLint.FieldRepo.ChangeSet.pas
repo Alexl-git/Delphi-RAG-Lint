@@ -21,11 +21,13 @@ type
 
   /// <summary>What a change does to its target.</summary>
   /// <remarks>
+  /// fcoAddColumn = a row for a column no database has yet (2.9 FEV29-D): written like an insert, never checked and never
+  /// taken by `all`; `repo ddl` and `repo alter-table` carry it out.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.CalcGen.pas), declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.NewChange (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterReport.JsonChange (DRagLint.FieldRepo.AlterReport.pas) (+20 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TFrChangeOp = (fcoInsert, fcoUpdate, fcoDelete);
+  TFrChangeOp = (fcoInsert, fcoUpdate, fcoDelete, fcoAddColumn);
 
   /// <summary>Which way a sync flows; there is NO default direction (FU-3).</summary>
   /// <remarks>
@@ -33,7 +35,7 @@ type
   /// <para>Used by: declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.ChangeSet.FrDirectionName (DRagLint.FieldRepo.ChangeSet.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TFrDirection = (fdDbToRepo, fdRepoToDb, fdDfmToRepo, fdRepoToDfm);
+  TFrDirection = (fdDbToRepo, fdRepoToDb, fdDfmToRepo, fdRepoToDfm, fdOrmToRepo);
 
   /// <summary>One proposed change.</summary>
   /// <remarks>
@@ -45,7 +47,7 @@ type
   TFrChange = record
     /// <summary>1-based, stable within one change set; what --select names.</summary>
     Id: Integer;
-    /// <summary>Insert, update or delete.</summary>
+    /// <summary>Insert, update, delete or add-column.</summary>
     Op: TFrChangeOp;
     /// <summary>`DL_FIELDS_INFO MSCLIST|DIMNAME`, `uOrders.dfm qryOrdersQTY`, `MSCLIST.DIMABBR`.</summary>
     Target: string;
@@ -75,7 +77,7 @@ type
     Changes: TArray<TFrChange>;
   end;
 
-/// <summary>Command-line name of a direction: db-to-repo, repo-to-db, dfm-to-repo, repo-to-dfm.</summary>
+/// <summary>Command-line name of a direction: db-to-repo, repo-to-db, dfm-to-repo, repo-to-dfm, orm-to-repo.</summary>
 /// <param name="pDirection">The direction.</param>
 /// <returns>The name used in the header line and the JSON.</returns>
 /// <remarks>
@@ -126,7 +128,8 @@ function RenderChangeSetJson(const pSet: TFrChangeSet): string;
 /// <summary>Resolves a `--select` file against a change set.</summary>
 /// <param name="pSet">The change set.</param>
 /// <param name="pLines">The file's lines: one id per line, or `all`; blank lines and lines starting `#` are ignored.</param>
-/// <returns>The selected changes in id order, without duplicates. `all` selects every change that is not blocked.</returns>
+/// <returns>The selected changes in id order, without duplicates. `all` selects every change that is not blocked,
+/// except an add-column: that one has to be named by its id.</returns>
 /// <exception cref="EFrChangeSetError">An unknown id, a line that is not an id or `all`, or a blocked change named
 /// by id (nothing is selected then; the caller applies nothing).</exception>
 /// <remarks>
@@ -165,8 +168,8 @@ uses
   System.Generics.Collections;
 
 const
-  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete');
-  DIR_NAMES: array[TFrDirection] of string = ('db-to-repo', 'repo-to-db', 'dfm-to-repo', 'repo-to-dfm');
+  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete', 'add-column');
+  DIR_NAMES: array[TFrDirection] of string = ('db-to-repo', 'repo-to-db', 'dfm-to-repo', 'repo-to-dfm', 'orm-to-repo');
   SELECT_ALL = 'all';
   COMMENT_PREFIX = '#';
   ASCII_LAST = $7E;
@@ -323,7 +326,7 @@ begin
         raise EFrChangeSetError.CreateFmt('not a change id or "all": %s', [VText]);
     end;
     for VOther in pSet.Changes do
-      if (VOther.Blocked = '') and (VAll or (VIds.IndexOf(VOther.Id) >= 0)) then
+      if (VOther.Blocked = '') and ((VAll and (VOther.Op <> fcoAddColumn)) or (VIds.IndexOf(VOther.Id) >= 0)) then
         Result := Result + [VOther];
   finally
     VIds.Free;

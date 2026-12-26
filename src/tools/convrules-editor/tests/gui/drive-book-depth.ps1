@@ -281,8 +281,8 @@ try {
     Choose $cb 6
     # A CBN_SELCHANGE on the CLOSED combo is the wheel / arrow-key path: it only
     # starts the editor's debounce timer (DEPTH_COMMIT_DELAY_MS = 600), which then
-    # commits once. Wait past it before saving.
-    Start-Sleep -Milliseconds 1500
+    # commits once. WaitIdle asks for a whole idle second, so it waits past it.
+    [void](WaitIdle $p.Id $main 30)
     Check 'depth.change.invoke.save' ([W]::InvokeMenu($main, 'File|Save'))
     WaitSaved $d3 '(?m)^#depth 7\r$' 10
     $txt = [IO.File]::ReadAllText($d3)
@@ -369,7 +369,7 @@ foreach ($b in $bad) {
     Check ("depth.$($b.name).no.selection") (($cb -ne [IntPtr]::Zero) -and ((Sel $cb) -eq -1)) ("sel=" + (Sel $cb))
     if ($hasDepth -and $cb -ne [IntPtr]::Zero) {
       Choose $cb 4   # depth 5: the value the engine falls back to
-      Start-Sleep -Milliseconds 1500
+      [void](WaitIdle $p.Id $main 30)
       Check ("depth.$($b.name).pick.five.selected") ((Sel $cb) -eq 4) ("sel=" + (Sel $cb))
       Check ("depth.$($b.name).pick.five.saved") ([W]::InvokeMenu($main, 'File|Save'))
       WaitSaved $b.file '(?m)^#depth 5\r$' 10

@@ -568,7 +568,7 @@ begin
   Result:= '';
   for var I: Integer:= AFrom to High(APath) do
     if MatchStr(APath[I].NodeType, ['if', 'ifElse']) then
-      Exit(TRegEx.Replace(LowerCase(CmpText(FSrc, APath[I].ChildByField('condition'))), '[\s()]', ''));  // dl:ok regex-created-in-loop@3180 -- REVIEWED 2026-12-25: the statement leaves the loop, so it runs once
+      Exit(TRegEx.Replace(LowerCase(CmpText(FSrc, APath[I].ChildByField('condition'))), '[\s()]', ''));
 end;
 
 procedure TScaRun.CheckInherited(const ADef: TTSNode);

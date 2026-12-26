@@ -79,10 +79,6 @@ type
     /// <param name="pPath">Runner path.</param>
     /// <returns>Whether -Exe must be passed.</returns>
     class function NeedsExe(const pPath: string): Boolean;
-    /// <summary>The least budget of a runner that is known to take longer than the default, 0 when none.</summary>
-    /// <param name="pName">Runner file name.</param>
-    /// <returns>Seconds.</returns>
-    class function BudgetFloor(const pName: string): Integer;
     /// <summary>The suite bucket of a relative path: its second segment, or '(tests root)'.</summary>
     /// <param name="pRel">Relative path.</param>
     /// <returns>Suite name.</returns>
@@ -207,13 +203,6 @@ end;
 class function TDLBDiscover.NeedsExe(const pPath: string): Boolean;
 begin
   Result:= TRegEx.IsMatch(TFile.ReadAllText(pPath), '\[Parameter\(Mandatory\)\]\[string\]\$Exe\b', [roIgnoreCase]);
-end;
-
-class function TDLBDiscover.BudgetFloor(const pName: string): Integer;
-const
-  PARADOX_SEC = 1800; { converts every sample table through the BDE host }
-begin
-  Result:= if SameText(pName, 'run_pipemod_paradox.ps1') then PARADOX_SEC else 0;
 end;
 
 class function TDLBDiscover.SuiteOf(const pRel: string): string;

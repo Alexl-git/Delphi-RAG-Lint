@@ -132,6 +132,7 @@ Find symbols, callers, callees, text and types in the index.
 | [query --concept](concept-search) | `query` |  |
 | [query --kind --all](query-kind-all) | `query` |  |
 | [query --name-like](query-name-like) | `query` |  |
+| [query --scm and --pattern](query-scm) | `query` |  |
 | [query --text --near](query-text-near) | `query` |  |
 | [query ancestors](query-ancestors) | `query ancestors`; drag-lint > Inspect Symbol > Ancestors of Type (full chain)... |  |
 | [query border-links](query-border-links) | `query border-links`; `mcp border_links` |  |
@@ -157,33 +158,33 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**766 rules. 166 have an auto-fix. 515 are on by default.** 609 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**791 rules. 166 have an auto-fix. 517 are on by default.** 629 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 299 | 48 |
+| bug-patterns | 306 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
-| data-flow | 13 | 3 |
-| dead-code | 26 | 16 |
+| data-flow | 15 | 3 |
+| dead-code | 27 | 16 |
 | dependency-injection | 13 | - |
-| documentation | 10 | 6 |
+| documentation | 12 | 6 |
 | field-repo | 11 | - |
 | firedac | 7 | 3 |
 | metrics | 8 | - |
 | modernize | 14 | 10 |
 | naming | 16 | 10 |
-| other | 20 | 4 |
+| other | 22 | 4 |
 | platform | 20 | 4 |
 | policy | 8 | - |
-| project-wide | 83 | 9 |
-| refactoring | 42 | 19 |
+| project-wide | 84 | 9 |
+| refactoring | 45 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
-| security | 76 | 2 |
-| structure | 37 | 17 |
+| security | 77 | 2 |
+| structure | 43 | 17 |
 | ui | 1 | 1 |
-| **Total** | **766** | **166** |
+| **Total** | **791** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -200,6 +201,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Component-authoring lint rules](component-authoring-rules) | `lint`; `lint-all` |  |
 | [Connection and input security rules](v210-connection-and-input-security) | `lint-all`; `lint` |  |
 | [const-string-param-mutated: const string parameter mutated in place](v169-const-string-param-mutated) | `lint` |  |
+| [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](proof-rules) | `lint-all`; `lint` |  |
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |
@@ -233,6 +235,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Field repository DFM lint rules (repo-size-drift and five more)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field repository lookup lint rules (keyfields drift, dataset missing)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field written but never read (lint rule)](field-written-never-read) | `lint-all` |  |
+| [Files under a lock or in frequent events, old names in comments (three rules)](fact-rules) | `lint-all`; `lint` |  |
 | [Finalization reaching a unit already finalized (lint rule)](finalization-after-dependency) | `lint-all` |  |
 | [Fix all in project](Fix-all-in-project) | Structure form: Fix all in project |  |
 | [Fix all in unit](Fix-all-in-unit) | Structure form: Fix all in unit; `lint` |  |
@@ -284,8 +287,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 766 rules, 166 fixable; `rules` |  |
-| [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
+| [Lint rules](rules) | 791 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -298,6 +300,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [metrics duplication percentage, taint-ssrf](v169-sonar-3) | `metrics`; `lint-all` |  |
 | [Misread-code rules: code that does not do what it seems to do](misread-code-rules) | `lint`; `lint-all` |  |
 | [Monitor on Self lint rule (OFF)](lock-on-shared-object) | `lint` |  |
+| [Names, parameters, calls and directives of one unit: seven rules (OFF)](local-rules) | `lint-all`; `lint` |  |
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](nil-use-and-hiding-rules) | `lint` |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |
@@ -309,16 +312,19 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Per-rule time budget in the rule frame (rule-skipped-budget)](rule-time-budget) | `lint`; `lint-all`; `index` |  |
 | [Plain-text secrets by key name in config files and source reads](v210-secret-files) | `lint`; `lint-all` |  |
 | [Portable finding fingerprints](finding-fingerprints) | `lint-all` |  |
+| [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](proved-flow-findings) | `lint-all` |  |
 | [Read but never assigned (lint rule)](read-never-assigned) | `lint-all` |  |
 | [Rename across every project that compiles a shared unit](Multi-Project-Rename) | `lint`; Structure form: Fix it; Structure form: Fix all in unit |  |
 | [Rescan this unit](Rescan-this-unit) | Structure form: Rescan this unit; `index` |  |
 | [Reserved words as names, implicit package imports, contract-unit globs](v152-atla-rules) | `lint`; `lint-all` |  |
 | [Reset that leaves a field out (lint rule, OFF)](reset-misses-field) | `lint-all` |  |
+| [Resource injection taint rule](v290-taint-resource-injection) | `lint-all` |  |
 | [review-marker-remeasured hint](Review-Marker-Remeasured) | procedure: `docs\wiki\Review-Marker-Remeasured.md` |  |
 | [RTL collection and environment lint rules](v151-rtl-collection-rules) | `lint`; `lint-all` |  |
 | [RTL string and path lint rules](v151-rtlstr-rules) | `lint` | experimental |
 | [RTTI unavailable (lint rule)](rtti-unavailable) | `lint-all` |  |
 | [Rule defaults measured in 1.68](rule-defaults-168) | `rules`; `explain` |  |
+| [Rules of your own](own-rules) | `rule-check`; `rule-allow`; drag-lint > Rules > New Rule from a Query... |  |
 | [Run AST Checks](Run-AST-Checks) | About window: Run AST Checks; `check-ast` |  |
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |
@@ -372,6 +378,7 @@ DocInsight comments generated from the index, and drift detection.
 | [doc-cref-unresolved: references in doc comments that lead nowhere](doc-cref) | `lint-all` |  |
 | [doc-drift](doc-drift) | `doc-drift` |  |
 | [doc-engine-refresh: engine-written doc text is behind the index](doc-engine-refresh) | `lint-all` |  |
+| [doc-example-does-not-compile: checked examples in doc comments](doc-examples) | `document`; `lint-all` |  |
 | [doc-forget](Features) | `doc-forget`; drag-lint > Generate & Export > Forget Documentation Project Tag...; drag-lint > Generate & Export > List Documentation Project Tags |  |
 | [Document it](Document-it) | Structure form: Document it; `document` |  |
 | [Document project](Document-project) | Structure form: Document project; `document` |  |
@@ -469,6 +476,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
 | [code-list](code-list) | `code-list` |  |
 | [Codebase health report](report) | `report` | experimental |
+| [codemap](codemap) | drag-lint > Reports > Maps of the project; `codemap` |  |
 | [communities](communities) | drag-lint > Uses & Dependencies > Communities...; `communities` |  |
 | [coverage](coverage) | `coverage` |  |
 | [Cycles fix (mechanical, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles`; drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...; View > Tool Windows > drag-lint > Uses & Deps > This project -- Circular uses (cycles --fix); Structure form: Fix this cycle (dry run)...; Structure form: Apply cycle fix...; `charts\src\Emit-Cycles.ps1` |  |
@@ -479,7 +487,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Export Graph (DOT)](Export-Graph-DOT) | drag-lint > Generate & Export > Export Graph (DOT)...; drag-lint > Generate & Export > Interactive Graph...; `graph` |  |
 | [Export to Obsidian](Export-to-Obsidian) | drag-lint > Generate & Export > Export to Obsidian...; `export obsidian` |  |
 | [Find Dead Code](Find-Dead-Code) | drag-lint > Code Quality > Find Dead Code...; `find-deadcode` |  |
-| [font-report](font-report) | `font-report` |  |
+| [font-report](font-report) | drag-lint > Reports > Fonts of the project; `font-report` |  |
 | [Forms for testers (CSV)](Generate-Test-Helper-CSV) | drag-lint > Reports > Forms for testers (CSV)...; `forms-csv` |  |
 | [Graphs in drag-lint](Graphs-in-drag-lint) | procedure: `docs\wiki\Graphs-in-drag-lint.md` |  |
 | [Halstead counts and maintainability index (metrics)](smell-rules-g60-and-halstead) | `metrics` |  |
@@ -498,6 +506,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Repair order: where to start with many findings](repair-order) | `metrics` |  |
 | [Reverse Call Tree (clickable, Messages window)](Reverse-Call-Tree-clickable-Messages-window) | `reverse-calltree`; drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... |  |
 | [Reverse Call Tree (who calls this, N-deep)](Reverse-Call-Tree-who-calls-this-N-deep) | drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...; `reverse-calltree` |  |
+| [routine-history](routine-history) | `routine-history` |  |
 | [sbom](sbom) | `sbom` |  |
 | [Scan TODOs / FIXMEs](Scan-TODOs-FIXMEs) | drag-lint > Code Quality > Scan TODOs / FIXMEs...; `todos` |  |
 | [Show as Graph](Show-as-Graph) | drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)...; drag-lint > Uses & Dependencies > Show as Graph > Call Tree (callers or callees)...; drag-lint > Uses & Dependencies > Show as Graph > Interface Implementors...; drag-lint > Uses & Dependencies > Show as Graph > Circular Uses (cycles, edge to break in red)...; drag-lint > Generate & Export > Show Graph (unit dependencies)...; View > Tool Windows > drag-lint > Call Graph > Show as Graph; `butterfly`; `cycles` | experimental |
@@ -518,7 +527,7 @@ Ask a question about a symbol and get a clickable chart.
 |---|---|---|
 | [AI chart description](ai-chart-description) | `describe`; `ai-credential`; `document`; drag-lint > Reports |  |
 | [ask](ask) | `ask`; drag-lint > Reports |  |
-| [Chart questions](Diagrams-and-Charts) | 46 questions; `ask`; drag-lint > Reports |  |
+| [Chart questions](Diagrams-and-Charts) | 47 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
 | [Click-to-source: the draglint:// handler](Draglint-Protocol-Handler) | `protocol`; `drag-lint-open.exe` |  |
 | [Compare a report with current code](compare) | `compare`; drag-lint > Reports > Compare a Saved Report or Chart with Current Code... |  |
@@ -591,7 +600,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [MCP get_neighbors](MCP-Get-Neighbors) | `mcp get_neighbors` |  |
 | [MCP server](Register-MCP-Server) | `mcp find_symbol`; `mcp find_usages`; `mcp find_callers`; `mcp lint`; `mcp get_symbol_doc`; `mcp find_by_doc_tag`; `mcp find_undocumented`; `mcp get_impact`; `mcp get_neighbors`; `mcp shortest_path`; `mcp get_implementors`; `mcp get_wiring`; `mcp get_surface`; `mcp get_slice`; `mcp get_context_bundle`; `mcp get_type_at_position`; `mcp rename_symbol`; `mcp run_ast_checks`; `mcp run_compile_check` |  |
 | [MCP shortest_path](MCP-Shortest-Path) | `mcp shortest_path` |  |
-| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload`; `mcp uses_audit`; `mcp unit_cycles`; `mcp call_tree`; `mcp type_ancestors`; `mcp helpers_of`; `mcp happens_before`; `mcp flow`; `mcp repair_order` |  |
+| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload`; `mcp uses_audit`; `mcp unit_cycles`; `mcp call_tree`; `mcp type_ancestors`; `mcp helpers_of`; `mcp happens_before`; `mcp flow`; `mcp repair_order`; `mcp find_deadcode`; `mcp metrics` |  |
 | [One JSON document on stdout](JSON-Output) | `cycles` |  |
 | [Output encoding (--output-encoding)](output-encoding) | `sql` |  |
 | [project-context](project-context) | `project-context` |  |
@@ -644,6 +653,9 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc`; `lint`; `repo check` |  |
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
 | [Field repository: ORM preservation proof and run rollback](repo-verify-preserve) | `repo verify-preserve`; `repo restore` |  |
+| [Field repository: read hand-edited ORM units back](repo-read-orm) | `repo read-orm` |  |
+| [Field repository: the events of one form in every form and server module](repo-sync-events) | `repo sync-events` |  |
+| [Field repository: which side runs a field event](repo-event-side) | `repo event-side` |  |
 | [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo import-fields`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; `repo gen-orm-tests`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |
 | [Generate grid column event handlers from the field repository](repo-gen-events) | `repo gen-events` |  |
 | [Generate the lookup layer interface unit from the field repository](repo-gen-lookup-layer) | `repo gen-lookup-layer` |  |

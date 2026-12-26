@@ -825,6 +825,50 @@ object FormOptions: TFormOptions
 end
 ```
 
+## function-body-omits-result-type
+
+The head of a function body leaves the result type out: it stands in the declaration only
+
+The compiler accepts the short head. The reader of the body has to go up to the declaration to learn what comes back, and a search for `: Currency` does not find this function.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TInvoice = class
+  private
+    FNet: Currency;
+  public
+    function Total(ARate: Integer): Currency;
+    property Net: Currency read FNet write FNet;
+  end;
+
+function TInvoice.Total;
+begin
+  Result := FNet + FNet * ARate / 100;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TInvoice = class
+  private
+    FNet: Currency;
+  public
+    function Total(ARate: Integer): Currency;
+    property Net: Currency read FNet write FNet;
+  end;
+
+function TInvoice.Total(ARate: Integer): Currency;
+begin
+  Result := FNet + FNet * ARate / 100;
+end;
+```
+
 ## goto-statement
 
 goto statement is generally considered harmful
@@ -1071,6 +1115,68 @@ Default: ON, warning.
     ' WHERE active = 1';
 ```
 
+## local-hides-unit-level-name
+
+Local variable or parameter hides a variable, a constant or a function without parameters of the unit or of a used unit
+
+The local Margin hides the constant. The author meant the constant of the unit in the last line; the compiler takes the local one, and the text stands in the wrong place.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit PageLayout;
+
+interface
+
+const
+  Margin = 20;
+
+function TextWidth(APageWidth: Integer; AWide: Boolean): Integer;
+
+implementation
+
+function TextWidth(APageWidth: Integer; AWide: Boolean): Integer;
+var
+  Margin: Integer;
+begin
+  Margin := if AWide then 5 else 10;
+  Result := APageWidth - 2 * Margin;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit PageLayout;
+
+interface
+
+const
+  Margin = 20;
+
+function TextWidth(APageWidth: Integer; AWide: Boolean): Integer;
+
+implementation
+
+function TextWidth(APageWidth: Integer; AWide: Boolean): Integer;
+var
+  Indent: Integer;
+begin
+  Indent := if AWide then 5 else 10;
+  Result := APageWidth - 2 * (Margin + Indent);
+end;
+
+end.
+```
+
+**Delphi 5**
+
+The if expression came with Delphi 13. Before it, write `if AWide then Indent := 5 else Indent := 10;`.
+
 ## local-shadows-field
 
 Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes
@@ -1267,6 +1373,215 @@ procedure Reset(ABox: TBox);
 begin
   ABox.Size.Width := 0;
   ABox.Count := 0;
+end;
+```
+
+## own-class-member-count
+
+A class has more than 60 members
+
+A sample of a rule of your own (a query on the index). A class with this many members does several jobs, and every change to one of them can break the others. Set the number your team wants in the query.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TOrderManager = class
+  private
+    FConnection: TOrderConnection;
+    FPrinter: TOrderPrinter;
+  public
+    procedure Load;
+    procedure Save;
+    procedure Print;
+    procedure SendMail;
+    procedure CalculateTax;
+    // ... more than sixty fields, methods and properties
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrderStore = class
+  public
+    procedure Load;
+    procedure Save;
+  end;
+
+  TOrderReport = class
+  public
+    procedure Print;
+    procedure SendMail;
+  end;
+```
+
+## own-form-uses-data-layer
+
+A form unit uses a unit of the data layer
+
+A sample of a rule of your own (a query on the index). A form that talks to the unit `Data\OrderQueries.pas` itself can not be tested without a database, and a change of the tables reaches the screens. Put the folder of your data layer into the query.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit OrderForm;
+
+interface
+
+uses
+  Vcl.Forms, OrderQueries;
+
+type
+  TOrderForm = class(TForm)
+    procedure FormShow(ASender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.FormShow(ASender: TObject);
+begin
+  Caption := OrderQueries.OpenOrderCount.ToString;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit OrderForm;
+
+interface
+
+uses
+  Vcl.Forms, OrderService;
+
+type
+  TOrderForm = class(TForm)
+    procedure FormShow(ASender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.FormShow(ASender: TObject);
+begin
+  Caption := OrderService.OpenOrderCount.ToString;
+end;
+
+end.
+```
+
+## own-query-outside-datamodule
+
+A query component lies on a form, not on a data module
+
+A sample of a rule of your own (a query on the index). A query on a form lives as long as the form, and the next form gets a copy of it; a change of the table then has to be made in every copy. Add your own dataset classes to the query.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+unit OrderEntry;
+
+interface
+
+uses
+  Vcl.Forms, FireDAC.Comp.Client;
+
+type
+  TOrderForm = class(TForm)
+    OrderQuery: TFDQuery;
+    procedure ShowOrders;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowOrders;
+begin
+  OrderQuery.Open;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  object OrderQuery: TFDQuery
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit OrderData;
+
+interface
+
+uses
+  System.Classes, FireDAC.Comp.Client;
+
+type
+  TOrderData = class(TDataModule)
+    OrderQuery: TFDQuery;
+    procedure ShowOrders;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderData.ShowOrders;
+begin
+  OrderQuery.Open;
+end;
+
+end.
+```
+
+```dfm
+object OrderDataModule: TOrderData
+  object OrderQuery: TFDQuery
+  end
+end
+```
+
+## own-sql-names-table
+
+SQL text in the code names a table of the list
+
+A sample of a rule of your own (a query on the index). Only the server may read the table `AUDIT_LOG`; a program that asks for it stops with an access error at the customer, not on the machine of the developer. List your own tables in the query.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+function LastChangeQuery: string;
+begin
+  Result := 'SELECT MAX(CHANGED_AT) FROM AUDIT_LOG';
+end;
+```
+
+**Right**
+
+```pascal
+function LastChangeQuery: string;
+begin
+  Result := 'SELECT CHANGED_AT FROM LAST_CHANGE';
 end;
 ```
 

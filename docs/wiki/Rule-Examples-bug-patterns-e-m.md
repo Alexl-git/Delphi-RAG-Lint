@@ -1072,6 +1072,82 @@ begin
 end;
 ```
 
+## exception-escapes-native-callback
+
+An exception leaves a stdcall or cdecl routine that Windows or another library calls; lint-all only
+
+Windows calls CountOne. A Delphi exception that leaves it runs through code of Windows that knows nothing about it: the loop inside EnumWindows is torn, and on Win64 the program can end without a message. Return a value that stops the loop instead.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit WindowCount;
+
+interface
+
+function CountWindows(ALimit: Integer): Integer;
+
+implementation
+
+uses
+  Winapi.Windows, System.SysUtils;
+
+var
+  Found: Integer;
+
+function CountOne(AWindow: HWND; ALimit: LPARAM): BOOL; stdcall;
+begin
+  Inc(Found);
+  if Found > ALimit then
+    raise ERangeError.Create('Too many windows');
+  Result := True;
+end;
+
+function CountWindows(ALimit: Integer): Integer;
+begin
+  Found := 0;
+  EnumWindows(@CountOne, ALimit);
+  Result := Found;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit WindowCount;
+
+interface
+
+function CountWindows(ALimit: Integer): Integer;
+
+implementation
+
+uses
+  Winapi.Windows, System.SysUtils;
+
+var
+  Found: Integer;
+
+function CountOne(AWindow: HWND; ALimit: LPARAM): BOOL; stdcall;
+begin
+  Inc(Found);
+  Result := Found <= ALimit;
+end;
+
+function CountWindows(ALimit: Integer): Integer;
+begin
+  Found := 0;
+  EnumWindows(@CountOne, ALimit);
+  Result := Found;
+end;
+
+end.
+```
+
 ## exception-escapes-thread
 
 Thread body has no top-level try..except -- an unhandled exception silently ends the thread
@@ -3708,6 +3784,152 @@ begin
 end;
 ```
 
+## io-in-frequent-ui-event
+
+A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
+
+The file is read once a second, in the thread that draws the window. On a slow drive typing stutters. Read in a worker thread and hand the text back.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Shop.Status;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Vcl.ExtCtrls, Vcl.Forms;
+
+type
+  TStatusForm = class(TForm)
+    PollTimer: TTimer;
+    procedure PollTimerTimer(Sender: TObject);
+  strict private
+    procedure ShowStatus;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TStatusForm.ShowStatus;
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.LoadFromFile('status.txt', TEncoding.UTF8);
+    Caption := Lines.Text;
+  finally
+    Lines.Free;
+  end;
+end;
+
+procedure TStatusForm.PollTimerTimer(Sender: TObject);
+begin
+  ShowStatus;
+end;
+
+end.
+```
+
+```dfm
+object StatusForm: TStatusForm
+  ClientHeight = 200
+  ClientWidth = 300
+  object PollTimer: TTimer
+    Interval = 1000
+    OnTimer = PollTimerTimer
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Shop.Status;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Vcl.ExtCtrls, Vcl.Forms;
+
+type
+  TStatusReader = class(TThread)
+  strict private
+    FText: string;
+  protected
+    procedure Execute; override;
+  public
+    property Text: string read FText;
+  end;
+
+  TStatusForm = class(TForm)
+    PollTimer: TTimer;
+    procedure PollTimerTimer(Sender: TObject);
+  strict private
+    procedure ShowStatus(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TStatusReader.Execute;
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    try
+      Lines.LoadFromFile('status.txt', TEncoding.UTF8);
+      FText := Lines.Text;
+    except
+      on E: EStreamError do
+        FText := E.Message;
+    end;
+  finally
+    Lines.Free;
+  end;
+end;
+
+procedure TStatusForm.ShowStatus(Sender: TObject);
+begin
+  Caption := (Sender as TStatusReader).Text;
+  PollTimer.Enabled := True;
+end;
+
+procedure TStatusForm.PollTimerTimer(Sender: TObject);
+var
+  Reader: TStatusReader;
+begin
+  PollTimer.Enabled := False;
+  Reader := TStatusReader.Create(True);
+  Reader.FreeOnTerminate := True;
+  Reader.OnTerminate := ShowStatus;
+  Reader.Start;
+end;
+
+end.
+```
+
+```dfm
+object StatusForm: TStatusForm
+  ClientHeight = 200
+  ClientWidth = 300
+  object PollTimer: TTimer
+    Interval = 1000
+    OnTimer = PollTimerTimer
+  end
+end
+```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005 and `Start` with Delphi 2010. In older versions write `private` and `Resume`, and call `LoadFromFile` without the encoding, which came with Delphi 2009.
+
 ## label-accelerator-without-focuscontrol
 
 A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
@@ -3966,6 +4188,156 @@ end;
 **Delphi 5**
 
 TMonitor came with Delphi 2009. In older versions use a TCriticalSection of the unit SyncObjs.
+
+## lock-held-over-io
+
+A file, a database or the network is used while a lock is held that another routine takes for work in memory: that routine waits for it; lint-all only
+
+Every thread that asks for the number of prices waits until the file is read. On a slow network drive that takes seconds. Read the file first and hold the lock only for the assignment.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Prices;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.SyncObjs;
+
+type
+  TPriceList = class
+  strict private
+    FLock: TCriticalSection;
+    FLines: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Load(const AFileName: string);
+    function Count: Integer;
+  end;
+
+implementation
+
+constructor TPriceList.Create;
+begin
+  inherited Create;
+  FLock := TCriticalSection.Create;
+  FLines := TStringList.Create;
+end;
+
+destructor TPriceList.Destroy;
+begin
+  FLines.Free;
+  FLock.Free;
+  inherited Destroy;
+end;
+
+procedure TPriceList.Load(const AFileName: string);
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    FLock.Enter;
+    try
+      Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+      FLines.Assign(Lines);
+    finally
+      FLock.Leave;
+    end;
+  finally
+    Lines.Free;
+  end;
+end;
+
+function TPriceList.Count: Integer;
+begin
+  FLock.Enter;
+  try
+    Result := FLines.Count;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Prices;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.SyncObjs;
+
+type
+  TPriceList = class
+  strict private
+    FLock: TCriticalSection;
+    FLines: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Load(const AFileName: string);
+    function Count: Integer;
+  end;
+
+implementation
+
+constructor TPriceList.Create;
+begin
+  inherited Create;
+  FLock := TCriticalSection.Create;
+  FLines := TStringList.Create;
+end;
+
+destructor TPriceList.Destroy;
+begin
+  FLines.Free;
+  FLock.Free;
+  inherited Destroy;
+end;
+
+procedure TPriceList.Load(const AFileName: string);
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+    FLock.Enter;
+    try
+      FLines.Assign(Lines);
+    finally
+      FLock.Leave;
+    end;
+  finally
+    Lines.Free;
+  end;
+end;
+
+function TPriceList.Count: Integer;
+begin
+  FLock.Enter;
+  try
+    Result := FLines.Count;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+end.
+```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`, and call `LoadFromFile` without the encoding, which came with Delphi 2009.
 
 ## lock-on-shared-object
 
@@ -5112,7 +5484,7 @@ end;
 
 ## member-hides-ancestor-member
 
-Field, method or property hides a member of the same name of an ancestor or of the class a helper extends
+Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends
 
 The class now has two fields of the same name. Base class code writes one of them and new code reads the other.
 
@@ -5417,6 +5789,32 @@ destructor TNameList.Destroy;
 begin
   FIndex.Free;
   inherited;
+end;
+```
+
+## mixed-and-or-without-brackets
+
+and and or in one condition without brackets around the and: A or B and C means A or (B and C)
+
+In Pascal, and binds tighter than or. The first version lets everybody in who is an administrator, also with a locked account, and nobody sees it in the review.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function MayOpen(AIsOwner, AIsAdmin, AIsLocked: Boolean): Boolean;
+begin
+  Result := AIsAdmin or AIsOwner and not AIsLocked;
+end;
+```
+
+**Right**
+
+```pascal
+function MayOpen(AIsOwner, AIsAdmin, AIsLocked: Boolean): Boolean;
+begin
+  Result := (AIsAdmin or AIsOwner) and not AIsLocked;
 end;
 ```
 

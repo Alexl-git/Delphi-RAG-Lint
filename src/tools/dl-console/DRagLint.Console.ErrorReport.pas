@@ -51,6 +51,7 @@ uses
   EException,
   EModules,
   EEvents,
+  DRagLint.Core.DirWalk,
   {$ENDIF}
   System.Classes,
   Vcl.ExtCtrls,
@@ -111,7 +112,7 @@ procedure ReportFileName(const pCustom: Pointer; pInfo: TEurekaExceptionInfo; co
   var pFileName: string; var pCallNext: Boolean);
 begin
   { a folder that cannot be made keeps EurekaLog's own name, so the report is still written somewhere }
-  if (pFileType = ftSavedBugReport) and ForceDirectories(TDLErrorReport.LogDir) then
+  if (pFileType = ftSavedBugReport) and TryCreateFolder(TDLErrorReport.LogDir) then
     pFileName := TDLErrorReport.LogFile;
 end;
 

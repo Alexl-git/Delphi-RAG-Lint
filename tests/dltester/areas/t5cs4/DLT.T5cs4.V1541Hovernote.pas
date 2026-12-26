@@ -157,9 +157,9 @@ var
   M: TDLEmptyMemo;
   T: TDLToken;
 begin
-  M.Clear;  // dl:ok used-before-assignment@890d -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  M.Clear;  // dl:ok maybe-used-before-assignment@890d -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   T:= DLTokenInText(SRC, 4, 12);  // dl:ok magic-literal@c0c0 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Check('M1 nothing remembered', not M.Holds('a.pas', 4, 12, 1));  // dl:ok used-before-assignment@1217 -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('M1 nothing remembered', not M.Holds('a.pas', 4, 12, 1));  // dl:ok maybe-used-before-assignment@1217 -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   M.Remember('a.pas', 4, T, 1);
   Check('M2 the same token is not asked again', M.Holds('A.PAS', 4, 16, 1));
   Check('M3 control: the next token IS asked', not M.Holds('a.pas', 4, 17, 1));  // dl:ok large-magic-number@0cf6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts

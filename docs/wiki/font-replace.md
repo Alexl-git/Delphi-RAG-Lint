@@ -92,11 +92,27 @@ drag-lint font-replace --project App.dpr --from "Arial" --to "Segoe UI" --select
 
 If a file or an option changed since that preview, nothing is written and the command asks for a new choice.
 
+### In RAD Studio
+
+1. Choose `drag-lint > Reports > Fonts of the project`, select a font and press **Replace this font...**.
+2. Name the new font. Sizes stay unless you fill in the second field, for example `8=9`. Press **Show places**.
+3. The next page shows every place with a box. Untick what you want to keep and press **Replace selected**.
+4. A window shows the changed lines, file by file. Press **Apply**, then **Yes**. **No** writes nothing.
+
+A file whose editor has unsaved changes is named and nothing is written: save it and press **Apply** again. After the change
+RAD Studio reloads the open files that were changed, and the page shows the places that are left.
+
+A form that is open in the designer must be closed first, changed or not, when it is changed by the replacement, when it inherits from a
+changed form, or when a changed frame stands on it: saving it later could write the old font back. **Apply** then writes nothing and names
+the forms: `close these forms first`. Close them and press **Apply** again. Other forms can stay open. The project index says which forms
+belong together; if it is missing or older than the files, every open form is named.
+
 ### In the DL Console
 
 In the [DL Console](dl-console), open the project, go to the **Charts** tab and pick **Project: Replace a font**. Type the old font
 under **Font** and the new one under **to**, and press **Show**. Untick what you want to keep and press **Replace selected**. The
-console shows the command and asks before it runs. Sizes stay; for `--size-map` use the command line or the Commands tab.
+console shows the command and asks before it runs. Sizes stay unless you fill in **Sizes**, for example `8=9`. In the page of **Project: Fonts**,
+**Replace this font...** brings you to the same place with the font filled in.
 
 In a browser the page has **Show the selection** instead: it gives you the text for `--select`.
 

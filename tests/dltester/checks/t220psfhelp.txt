@@ -223,5 +223,3 @@ TDLT220psfhelpExeStampTest.StampOfAnotherExeIsIgnored
 	.run_usages_field_access is retired with frozen labels, not lost
 	.run_wiki_blocks is retired with frozen labels, not lost
 	.run_with_hiding_rule is retired with frozen labels, not lost
-TDLT220psfhelpParadoxRunnerGateTest.DefaultIsTheLoader
-TDLT220psfhelpParadoxRunnerGateTest.SkipsWhileTheLoadRuns

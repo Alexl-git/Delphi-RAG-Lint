@@ -6,7 +6,7 @@ autotest__run_v163_RG_MODEL_schema8	exit 0 and fail=0	TDLT4e1V163RgModelSchema8T
 autotest__run_v163_RG_FIB_consumer	A0 FibTests.dpr builds	TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck	exe	check-for-check
 autotest__run_v163_RG_FIB_consumer	A1 unit tests: SUMMARY present, fail=0, exit 0	TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck	exe	check-for-check
 autotest__run_v163_RG_FIB_consumer	B1 restore of the schema-8 fixture	TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck	exe	check-for-check
-autotest__run_v163_RG_FIB_consumer	B2 backup gives the fixture back byte for byte bar #DLREPO 12, META_VALUE=12 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers (FIB_VERSION kept)	TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck	exe	check-for-check
+autotest__run_v163_RG_FIB_consumer	B2 backup gives the fixture back byte for byte bar #DLREPO 14, META_VALUE=14 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers (FIB_VERSION kept)	TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck	exe	check-for-check
 autotest__run_v163_RG_FIB_consumer	B3 positive control: the fixture carries three FIB_VERSION lines	TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck	exe	check-for-check
 autotest__run_v163_RG_FIB_consumer	C1 gen-fib-consumer writes 8 units + 4 forms (exit 0 each)	TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck	exe	check-for-check
 autotest__run_v163_RG_FIB_consumer	C2 two runs give identical bytes (12 files)	TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck	exe	check-for-check

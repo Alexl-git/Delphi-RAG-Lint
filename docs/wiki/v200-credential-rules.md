@@ -63,7 +63,7 @@ A FireDAC macro is pasted into the statement, so a parameter cannot protect it. 
 | Code | Sink |
 |---|---|
 | `Q.MacroByName('W').AsRaw := S`, `Q.Macros[0].AsRaw := S`, the same through a `TFDMacro` variable | yes |
-| `.Value := S` on a macro (the data type is raw by default) | yes, unless the routine sets `DataType` |
+| `.Value := S` on a macro (the data type is raw by default) | yes, unless the routine sets or reads `DataType`; setting it to `mdRaw`, `mdString` or `mdIdentifier` does not help (2.9) |
 | `.AsString := S`, `.AsIdentifier := S` on a macro (2.6) | yes, a `}` in the value ends the escape, see below |
 | `.AsInteger` and the other typed setters on a macro | no, only a number or a date is written |
 | `Q.SQL[0] := S`, `Q.SQL.Strings[0] := S`, `Q.SQL.SetText(..)` | yes |
@@ -72,12 +72,19 @@ A FireDAC macro is pasted into the statement, so a parameter cannot protect it. 
 
 FireDAC writes `AsString` as `{s 'value'}` and `AsIdentifier` as `{id 'value'}` and parses that text again, without
 escaping a `}` in the value. On `select * from T where NAME = &M` the value `x} or 1=1 --` in `AsString` returns every
-row (RAD Studio 13.2, SQLite). Take a table or column name from a fixed list, and a value through `ParamByName`:
+row (RAD Studio 13.2, SQLite). 
+`QuotedStr` and a function of your own that doubles quotes do not help there: the `}` stays (2.9). They still clean
+the text of `AsRaw`, which is no escape.
+
+Take a table or column name from a fixed list, and a value through `ParamByName`:
 
 ```pascal
 Q.MacroByName('T').AsIdentifier := TABLES[Index];     // silent: a name of your own list
 Q.MacroByName('T').AsIdentifier := Edit1.Text;        // reported
 ```
+
+Optional keys of a sink row (2.9): `"harmless_mention": "<regex>"` (mentions `unless_mentions` does not count) and
+`"braces": true` (doubling quotes does not clean the text).
 
 Two optional keys of a sink row are new: `"proven": true` (a receiver of unknown type is no match) and
 `"unless_mentions": "<identifier>"` (no sink in a routine whose code names that identifier). See

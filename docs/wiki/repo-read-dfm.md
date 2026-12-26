@@ -105,6 +105,13 @@ not stored. A stored column that is gone from a form that was read completely is
 the views of that dataset and proposes no delete. The key is the form NAME: two projects that share a repository and have
 two forms of one name share its rows.
 
+**The events of a dataset (2.9).** `BeforePost`, `AfterPost`, `BeforeDelete`, `OnNewRecord`, `OnFilterRecord` and the other events
+of the dataset itself are stored whole, one `DL_DATASET_EVENTS` row per table and event, with the fields the code touches. A
+dataset without one table keeps them under `@form.dataset` with the reason. Other code for the same table in a second dataset is
+listed, not stored over the first. `OnCalcFields` stays with its fields; only a handler that cannot be split is stored whole.
+Below repository schema 14 a warning says so and everything else is read. [`repo sync-events`](repo-sync-events.md) offers them to
+other forms.
+
 **The events of a grid view (1.69.1).** The code of the events of a VIEW (one `OnCustomDrawCell` that draws every column) is stored whole, one
 `DL_GRID_VIEW_EVENTS` row per form, view and event. Both verbs read it with the same routines, so `read-dfm` and
 [`repo read-grid`](repo-read-grid.md) store the same rows; the events read, the names kept and what is only a warning are described there.
@@ -127,8 +134,42 @@ update per value; a schema-4 repository gets a warning instead and stores the co
 data field is unchecked. An apply is one transaction.
 
 **Conflicts.** Two datasets that state different values for one column give one UNCHECKED change per value; pick one
-with `--select`. A calc field that shadows a real column, a data field the schema facts do not have, and a value longer
-than its column are BLOCKED. A read never deletes a field: the persistent fields of a DFM are only that dataset's selection.
+with `--select`. A calc field that shadows a real column and a value longer
+than its column are BLOCKED; a data field the schema facts do not have is a new column, see below. A read never deletes a field: the persistent fields of a DFM are only that dataset's selection.
 An Alignment the DFM does not state is the default of the field type: NULL in a new row (0 left, 1 right, 2 center).
 
+## A new column that starts in the form (2.9)
+
+A data field of a table whose columns the repository knows, and none of them has its name, is offered as a new column:
+
+```
+[1] add-column DL_FIELDS_INFO DEMO_ORDER|NOTE:  -> VARCHAR(40); from TStringField (uOrder.dfm tblOrderNOTE)
+  (unchecked)
+```
+
+It is never checked, and `all` in a `--select` file leaves it out: name its id. It is a row of the repository then. `repo ddl` writes
+it behind the last column of the table, `repo alter-table` shows and with `--apply` runs the `ALTER TABLE ... ADD`. The new column can
+hold NULL and has no default. Two forms that need different types give two such changes: select one.
+
+| Field class | Column |
+|---|---|
+| `TStringField`, `TWideStringField` | `VARCHAR(Size)`, `CHAR(Size)` with FixedChar; no Size in the form = 20 |
+| `TSmallintField`, `TShortintField`, `TByteField` | `SMALLINT` |
+| `TIntegerField`, `TWordField` | `INTEGER` |
+| `TLargeintField`, `TLongWordField` | `BIGINT` |
+| `TBooleanField` | `BOOLEAN` |
+| `TSingleField` | `FLOAT` |
+| `TFloatField`, `TExtendedField` | `DOUBLE PRECISION` |
+| `TCurrencyField` | `NUMERIC(18,4)` |
+| `TBCDField`, `TFMTBCDField` | `NUMERIC(Precision,Size)`; not stated: precision 18, scale 4 and 8 |
+| `TDateField`, `TTimeField` | `DATE`, `TIME` |
+| `TDateTimeField`, `TSQLTimeStampField` | `TIMESTAMP` |
+| `TSQLTimeStampOffsetField` | `TIMESTAMP WITH TIME ZONE` |
+| `TMemoField`, `TWideMemoField`, `TBlobField` with BlobType ftMemo or ftWideMemo | `BLOB SUB_TYPE 1` |
+| `TBlobField`, `TGraphicField` | `BLOB SUB_TYPE 0` |
+| `TBytesField`, `TVarBytesField` | `CHAR(Size)`, `VARCHAR(Size)`, both `CHARACTER SET OCTETS`; no Size = 16 |
+
+Still BLOCKED, with the reason: another class (`TAutoIncField`, `TGuidField`, `TVariantField`), a size Firebird does not take, a
+name that is no plain Firebird name, a dataset that takes its rows from another one, and a dataset whose SQL is not read. A
+calculated or lookup field is never offered as a column.
 With `--dataset`, `--json` also lists the persistent fields and the repository fields of the table: the [field selection in the IDE](field-repository-forms) reads them.

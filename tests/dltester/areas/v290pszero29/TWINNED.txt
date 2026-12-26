@@ -1,0 +1,10 @@
+# PSZERO29 (2.9) -- the last PowerShell runners under tests\ and their DLTester twins. One test per check; check for check in CHECKS.tsv (script check, Delphi check,
+# where both were seen red); rounds in RED.tsv; labels in PARITY.tsv; AGREE rows in parity\AGREE.tsv. The subjects (build\, tools\, charts\src) stay PowerShell.
+run_charts_interface_loop.ps1 -> DLT.V290pszero29.InterfaceLoop DELETED 2.9 PSZERO29 (3 checks = 3 tests)
+run_stage_engine_scope_guard.ps1 -> DLT.V290pszero29.StageScope DELETED 2.9 PSZERO29 (5 checks = 5 tests)
+run_pack_vcruntime_guard.ps1 -> DLT.V290pszero29.VcRuntime DELETED 2.9 PSZERO29 (29 checks = 29 tests)
+run_charts_cycles_fixit.ps1 -> DLT.V290pszero29.CyclesFixit DELETED 2.9 PSZERO29 (24 checks = 24 tests)
+run_publish_release_guard.ps1 -> DLT.V290pszero29.PublishRelease DELETED 2.9 PSZERO29 (31 checks = 31 tests; the order check also fails when no step is printed)
+run_reparse_libraries_guard.ps1 -> DLT.V290pszero29.ReparseLibraries DELETED 2.9 PSZERO29 (38 checks = 38 tests)
+run_v152_PS5STDERR.ps1 -> DLT.V290pszero29.Ps5Stderr DELETED 2.9 PSZERO29 (17 checks = 17 tests; it now scans the one script that stays)
+# run_encoding_guard.ps1 stays: owner ruling (PLAN-240 D5), the encoding gate of the battery; its behaviour is tested by area t220psfhelp.

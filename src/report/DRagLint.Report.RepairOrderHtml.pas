@@ -144,8 +144,8 @@ procedure TRepairPage.AddCommits(const pEntry: TRepairEntry);
 begin
   if Length(pEntry.Commits) = 0 then
     Exit;
-  FText.AppendFormat('<h3>Commits of the file</h3><p class="muted">Look one up with %s</p><div class="wide"><table><tr><th>Day</th><th>Commit</th><th class="num">counts</th></tr>' + LF,
-    ['<code>git show &lt;commit&gt;</code> or <code>hg log -p -r &lt;commit&gt;</code>']);
+  FText.AppendFormat('<h3>Commits of the %s</h3><p class="muted">Look one up with %s</p><div class="wide"><table><tr><th>Day</th><th>Commit</th><th class="num">counts</th></tr>' + LF,
+    [if pEntry.OwnChanges then 'routine' else 'file', '<code>git show &lt;commit&gt;</code> or <code>hg log -p -r &lt;commit&gt;</code>']);
   for var C in pEntry.Commits do
     FText.AppendFormat('<tr><td>%s</td><td><code title="%s">%s</code></td><td class="num">%s</td></tr>' + LF, [C.Day, C.Id, Copy(C.Id, 1, SHORT_ID), PlainNumber(C.Weight, 2)]);
   FText.Append('</table></div>' + LF);

@@ -1,3 +1,6 @@
 # 'raise E;' re-raise by instance at line 15
 reraise-loses-stack 15
 reraise-loses-stack 27
+reraise-loses-stack 43
+reraise-loses-stack 47
+reraise-loses-stack 51

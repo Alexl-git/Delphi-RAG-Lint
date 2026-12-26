@@ -1,0 +1,8 @@
+used-own|GHelp.TAHelper.Own|bind
+used-extra|GHelp.TAHelper.Extra|bind
+used-one|GHelp.TAHelper.K|bind
+used-two|GLib.TA.K|bind
+used-self|GHelp.TAHelper.Own|bind
+two-own|GLib.TTwoNear.Own|bind
+two-near|GLib.TTwoNear.Near|bind
+two-far|GHelp.Far|bind

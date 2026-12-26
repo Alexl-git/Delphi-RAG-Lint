@@ -197,6 +197,8 @@ begin
     Row.AddPair('callers', TJSONNumber.Create(E.Callers)).AddPair('complexity', TJSONNumber.Create(E.Complexity));
     if pIsUnit then
       Row.AddPair('hardest_routine', E.Hardest);
+    if not pIsUnit then
+      Row.AddPair('change_from', if E.OwnChanges then 'routine' else 'file');
     Row.AddPair('lines', TJSONNumber.Create(E.Lines)).AddPair('recent_commits', TJSONNumber.Create(E.RecentCommits));
     Row.AddPair('findings', FindingsJson(E)).AddPair('commits', CommitsJson(E)).AddPair('next', Texts(pReport.NextSteps(E, pIsUnit)));
   end;

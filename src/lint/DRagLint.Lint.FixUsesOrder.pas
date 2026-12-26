@@ -303,7 +303,7 @@ var
   Before : TArray<TUnitUse>;
   Open   : TArray<string>;
 begin
-  if not P.Open(AFinding.FilePath) or (P.Store = nil) or (P.FileId = 0) then Exit('there is no index of the unit');  // dl:ok used-before-assignment@1ac8 -- REVIEWED 2026-12-25 FIXPROOF28: P is filled by its own method P.Open
+  if not P.Open(AFinding.FilePath) or (P.Store = nil) or (P.FileId = 0) then Exit('there is no index of the unit');  // dl:ok maybe-used-before-assignment@1ac8 -- REVIEWED 2026-12-25 FIXPROOF28: P is filled by its own method P.Open
   for var F: TLintFinding in GRun do
     if SameText(F.RuleId, RULE_UNUSED) then
       Exit('this run may also take unused units away, which changes what the others bring in; fix ' + RULE_UNUSED + ' first');

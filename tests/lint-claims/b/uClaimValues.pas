@@ -278,7 +278,7 @@ begin
   Other:= TShape.Create; //~N:ctor-on-instance
   Other.Create; //~T:ctor-on-instance
   pShape.Create; //~V:ctor-on-instance
-  Other:= pShape.Create; //~G:ctor-on-instance
+  Other:= pShape.Create; //~V:ctor-on-instance
   Other.Reset;
   EConvertError.Create('bad number'); //~T:missing-raise
   if FActive then

@@ -5,6 +5,8 @@ unit DRagLint.FieldRepo.Migrate;
   2026-11-23 R2 / R5 / R6; schema 4: 2026-11-26-cross-table-fields-design.md 2.3; schema 5: plan 2026-11-27-v156-plan.md
   GRIDCOL2 and 2026-11-27-derived-field-lineage-design.md section 3).
   1.71 -- lane LOOKUPCACHE: schema 12 makes one column longer: its table is copied into a new one of the same name.
+  2.9 -- lane FEV29-A: schema 13 adds DL_EVENT_SIDES; its rows are derived from the stored events.
+  2.9 -- lane FEV29-C: schema 14 adds DL_DATASET_EVENTS, empty: `repo read-dfm` fills it.
   No table, column or value is dropped or renamed; event code of layout type Field moves into the event columns. }
 
 interface
@@ -26,6 +28,9 @@ type
     AlignmentRows: Integer;
     /// <summary>DL_LAYOUT_EVENTS rows of layout type Field that move into the event columns.</summary>
     EventRows: Integer;
+    /// <summary>Events with stored code that get a DL_EVENT_SIDES row (schema 13), by the rule of
+    /// DRagLint.FieldRepo.EventSide.</summary>
+    EventSideRows: Integer;
     /// <summary>True when the change was written (apply), False for a dry run.</summary>
     Applied: Boolean;
     /// <summary>The before-migrate backup file written by an apply; '' otherwise.</summary>
@@ -44,7 +49,7 @@ type
 /// and PROPERTIES_CLASS_NAME, PROPERTIES; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS,
 /// DL_FIELD_INPUTS`; from schema 2 also the event columns, `create DL_GRID_COLUMNS, ...` (a table the old schema lacks is
 /// created whole, never altered) and `move N Field events into columns`; from schema 1 also the schema-2 tables and
-/// columns and FIELD_KIND 2; to schema 12 `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`. One `add` per table that gets columns, in table order; `create` is left out when no table
+/// columns and FIELD_KIND 2; to schema 12 `widen DL_FIELDS_INFO.DESTTABLE 35 to 68`; to schema 13 `derive the side of N events` when an event has code. One `add` per table that gets columns, in table order; `create` is left out when no table
 /// is new.</returns>
 /// <exception cref="ERepoError">The file is missing.</exception>
 /// <exception cref="ERepoSchemaError">The file is not a repository of a known schema.</exception>
@@ -73,6 +78,7 @@ uses
   System.SysUtils,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.EventSide,
   DRagLint.FieldRepo.TextBackup;
 
 const
@@ -219,6 +225,7 @@ begin
       pConn.ExecSQL(RepoTableDdl(VTable));
     MigrateRepoRows(pConn, pFrom);
     pConn.ExecSQL('PRAGMA user_version = ' + IntToStr(REPO_SCHEMA_VERSION));
+    StoreEventSides(pConn, DeriveEventSides(pConn)); // needs the table, the moved Field events and the new user_version
     pConn.Commit;
   except
     pConn.Rollback;
@@ -254,6 +261,8 @@ begin
   Result := Result + Format('ALIGNMENT -2 to NULL in %d rows, ', [pResult.AlignmentRows]);
   if (pFrom >= KIND_VERSION) and (pFrom < EVENTS_VERSION) then
     Result := Result + Format('move %d Field events into columns, ', [pResult.EventRows]);
+  if pResult.EventSideRows > 0 then
+    Result := Result + Format('derive the side of %d events, ', [pResult.EventSideRows]);
   Result := Result + Format('user_version %d', [REPO_SCHEMA_VERSION]);
 end;
 
@@ -276,6 +285,7 @@ begin
     Result.CalcRows := VRows.CalcRows;
     Result.AlignmentRows := VRows.AlignmentRows;
     Result.EventRows := VRows.EventRows;
+    Result.EventSideRows := Length(DeriveEventSides(VConn));
     Result.Plan := PlanText(VFrom, Result);
     if not pApply then
       Exit;

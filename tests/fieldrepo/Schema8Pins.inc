@@ -65,3 +65,23 @@ begin
   Result := Pin11(pPlan7).Replace(' -> v11: ', ' -> v12: ').Replace('user_version 11', 'user_version 12').Replace('DL_GRID_VIEW_EVENTS, ',
     'DL_GRID_VIEW_EVENTS, DL_DATASET_ORIGINS, ').Replace('create ', 'widen DL_FIELDS_INFO.DESTTABLE 35 to 68, create ');
 end;
+
+{ The empty trailers a schema-13 text backup adds: the schema-12 ones, then DL_EVENT_SIDES (2.9, FEV29-A). }
+const
+  V13_TRAILERS = V12_TRAILERS + '#end DL_EVENT_SIDES 0' + #13#10;
+
+{ The same plan as the schema-13 build prints it: schema 13 creates DL_EVENT_SIDES last (2.9, FEV29-A). }
+function Pin13(const pPlan7: string): string;
+begin
+  Result := Pin12(pPlan7).Replace(' -> v12: ', ' -> v13: ').Replace('user_version 12', 'user_version 13').Replace('DL_DATASET_ORIGINS, ', 'DL_DATASET_ORIGINS, DL_EVENT_SIDES, ');
+end;
+
+{ The empty trailers a schema-14 text backup adds: the schema-13 ones, then DL_DATASET_EVENTS (2.9, FEV29-C). }
+const
+  V14_TRAILERS = V13_TRAILERS + '#end DL_DATASET_EVENTS 0' + #13#10;
+
+{ The same plan as the schema-14 build prints it: schema 14 creates DL_DATASET_EVENTS last (2.9, FEV29-C). }
+function Pin14(const pPlan7: string): string;
+begin
+  Result := Pin13(pPlan7).Replace(' -> v13: ', ' -> v14: ').Replace('user_version 13', 'user_version 14').Replace('DL_EVENT_SIDES, ', 'DL_EVENT_SIDES, DL_DATASET_EVENTS, ');
+end;

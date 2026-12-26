@@ -4083,8 +4083,18 @@ begin
 
   Result:= FinalizeAndOutput(
     AArgs, Findings, nil,
-    procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s(%d,%d): %s %s: %s', [AArgs.Target, FF.StartLine, FF.StartCol,
-            FF.Severity, FF.RuleId, FF.Message])); Writeln(Format('AST findings: %d', [Length(ASurv)])); end
+    procedure(ASurv: TArray<TLintFinding>)
+    begin
+      var Text: TStringBuilder:= TStringBuilder.Create;
+      try
+        for var FF: TLintFinding in ASurv do
+          Text.AppendLine(Format('%s(%d,%d): %s %s: %s', [AArgs.Target, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
+        Text.Append(Format('AST findings: %d', [Length(ASurv)]));
+        EmitFindingsDoc(AArgs, Text.ToString);
+      finally
+        Text.Free;
+      end;
+    end
   );
 end; // function
 

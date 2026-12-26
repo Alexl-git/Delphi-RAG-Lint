@@ -1,0 +1,269 @@
+# PSZERO29 (2.9): every check of the eleven scripts, its Delphi check, and where it was seen red. Columns: script, check of the script, Delphi check, red.
+# red: a round name = that round of broken product files made BOTH the script and the twin run on it (rounds in RED.tsv); twin red in that round. INPUT = the literal input of the check was broken in the source, built, seen red, put back. STUB = the PS26-02B proof (areas\ps2602b\RED.tsv).
+run_charts_interface_loop.ps1	A-CY-ILOOP ring/mixIn/mixNo = True/True/False got True/True/False	TDLPz29InterfaceLoopTest.Pz29InterfaceLoopCheck[A-CY-ILOOP ring/mixIn/mixNo = True/True/False]	I1
+run_charts_interface_loop.ps1	an all-implementation cycle is NOT an interface loop	TDLPz29InterfaceLoopTest.Pz29InterfaceLoopCheck[an all-implementation cycle is NOT an interface loop]	I1
+run_charts_interface_loop.ps1	a wrong expectation is seen to fail (the comparison can fail) got True/True/False	TDLPz29InterfaceLoopTest.Pz29InterfaceLoopCheck[a wrong expectation is seen to fail (the comparison can fail)]	I1
+run_stage_engine_scope_guard.ps1	one assignment line	TDLPz29StageScopeTest.Pz29StageScopeCheck[one assignment line]	S1
+run_stage_engine_scope_guard.ps1	default scope is the target folder	TDLPz29StageScopeTest.Pz29StageScopeCheck[default scope is the target folder]	S1
+run_stage_engine_scope_guard.ps1	with a db the scope is the target folder and --db <file>	TDLPz29StageScopeTest.Pz29StageScopeCheck[with a db the scope is the target folder and --db <file>]	S1
+run_stage_engine_scope_guard.ps1	POSITIVE CONTROL: retired form splats char by char	TDLPz29StageScopeTest.Pz29StageScopeCheck[POSITIVE CONTROL: retired form splats char by char]	INPUT
+run_stage_engine_scope_guard.ps1	POSITIVE CONTROL: the retired unscoped default is caught	TDLPz29StageScopeTest.Pz29StageScopeCheck[POSITIVE CONTROL: the retired unscoped default is caught]	INPUT
+run_pack_vcruntime_guard.ps1	A tree-sitter.dll (x64) imports vcruntime140.dll	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[A tree-sitter.dll (x64) imports vcruntime140.dll]	V1
+run_pack_vcruntime_guard.ps1	A tree-sitter-delphi13.dll (x64) imports vcruntime140.dll	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[A tree-sitter-delphi13.dll (x64) imports vcruntime140.dll]	V1
+run_pack_vcruntime_guard.ps1	A tree-sitter-dfm.dll (x64) imports vcruntime140.dll	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[A tree-sitter-dfm.dll (x64) imports vcruntime140.dll]	V1
+run_pack_vcruntime_guard.ps1	A control: a text file is refused as a PE image	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[A control: a text file is refused as a PE image]	V1
+run_pack_vcruntime_guard.ps1	B x64 control: before, vcruntime140.dll is reported missing	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x64 control: before, vcruntime140.dll is reported missing]	V1
+run_pack_vcruntime_guard.ps1	B x64 vcruntime140.dll added	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x64 vcruntime140.dll added]	V1
+run_pack_vcruntime_guard.ps1	B x64 it is signed by Microsoft and x64	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x64 it is signed by Microsoft and x64]	V1 V2
+run_pack_vcruntime_guard.ps1	B x64 nothing is missing afterwards	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x64 nothing is missing afterwards]	V2
+run_pack_vcruntime_guard.ps1	B x64 a second run adds nothing	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x64 a second run adds nothing]	V2
+run_pack_vcruntime_guard.ps1	B x86 control: before, vcruntime140.dll is reported missing	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x86 control: before, vcruntime140.dll is reported missing]	V1
+run_pack_vcruntime_guard.ps1	B x86 vcruntime140.dll added	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x86 vcruntime140.dll added]	V1
+run_pack_vcruntime_guard.ps1	B x86 it is signed by Microsoft and x86	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x86 it is signed by Microsoft and x86]	V1 V2
+run_pack_vcruntime_guard.ps1	B x86 nothing is missing afterwards	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x86 nothing is missing afterwards]	V2
+run_pack_vcruntime_guard.ps1	B x86 a second run adds nothing	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[B x86 a second run adds nothing]	V2
+run_pack_vcruntime_guard.ps1	C missing redist folder: throws	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[C missing redist folder: throws]	V1
+run_pack_vcruntime_guard.ps1	C unsigned runtime: throws	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[C unsigned runtime: throws]	V1
+run_pack_vcruntime_guard.ps1	C wrong bitness: throws	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[C wrong bitness: throws]	V1 V2
+run_pack_vcruntime_guard.ps1	C nothing was copied by the failed runs	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[C nothing was copied by the failed runs]	V2
+run_pack_vcruntime_guard.ps1	D wrong hash: exit 1, both hashes named	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[D wrong hash: exit 1, both hashes named]	V1 V2
+run_pack_vcruntime_guard.ps1	D hash missing: exit 1	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[D hash missing: exit 1]	V1
+run_pack_vcruntime_guard.ps1	D control: right hash gets past the check (stops at the WWW check)	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[D control: right hash gets past the check (stops at the WWW check)]	V2
+run_pack_vcruntime_guard.ps1	E pack stages the runtime	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[E pack stages the runtime]	V1
+run_pack_vcruntime_guard.ps1	E pack verifies vcruntime140.dll in the finished win64 zip	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[E pack verifies vcruntime140.dll in the finished win64 zip]	V1
+run_pack_vcruntime_guard.ps1	E pack re-checks the packed engine	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[E pack re-checks the packed engine]	V1
+run_pack_vcruntime_guard.ps1	E setup ships it in bin\	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[E setup ships it in bin\]	V1
+run_pack_vcruntime_guard.ps1	E Build-Installer checks signature and bitness	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[E Build-Installer checks signature and bitness]	V1
+run_pack_vcruntime_guard.ps1	E Build-Installer checks nothing else is missing	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[E Build-Installer checks nothing else is missing]	V1
+run_pack_vcruntime_guard.ps1	E Build-Installer can pin the engine	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[E Build-Installer can pin the engine]	V1
+run_pack_vcruntime_guard.ps1	E the runtime is not taken from git	TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck[E the runtime is not taken from git]	V1
+run_charts_cycles_fixit.ps1	demo: SANITY the copy indexed with 0 errors	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[demo: SANITY the copy indexed with 0 errors]	C3
+run_charts_cycles_fixit.ps1	nocut: SANITY the copy indexed with 0 errors	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[nocut: SANITY the copy indexed with 0 errors]	C3
+run_charts_cycles_fixit.ps1	a0: SANITY three cycles drawn	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[a0: SANITY three cycles drawn]	C3
+run_charts_cycles_fixit.ps1	a1: `cycles --fix --project` once per AVAILABLE cycle (2 of 3 without the library)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[a1: `cycles --fix --project` once per AVAILABLE cycle (2 of 3 without the library)]	C1 C2 C3
+run_charts_cycles_fixit.ps1	a2: the code cell names the cycle (--cycle 1, --cycle 3), the apply command is the TITLE	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[a2: the code cell names the cycle (--cycle 1, --cycle 3), the apply command is the TITLE]	C1 C3
+run_charts_cycles_fixit.ps1	a3: no draglint://copy href anywhere (nothing handles it) and no [copy] hint	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[a3: no draglint://copy href anywhere (nothing handles it) and no [copy] hint]	C1
+run_charts_cycles_fixit.ps1	a4: cycle 3 names its chosen edge and `routine-call inversion`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[a4: cycle 3 names its chosen edge and `routine-call inversion`]	C1
+run_charts_cycles_fixit.ps1	a5: cycle 1 names the Part B follow-up `move globals`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[a5: cycle 1 names the Part B follow-up `move globals`]	C1 C3
+run_charts_cycles_fixit.ps1	a6: cycle 2 without the library reads `not available -- `	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[a6: cycle 2 without the library reads `not available -- `]	C1
+run_charts_cycles_fixit.ps1	b1: `not available -- construction`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[b1: `not available -- construction`]	C1 C3
+run_charts_cycles_fixit.ps1	b2: no dry-run code cell for an unavailable fix	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[b2: no dry-run code cell for an unavailable fix]	C2
+run_charts_cycles_fixit.ps1	c0: SANITY the real JSON has a fix object on all 3 cycles	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[c0: SANITY the real JSON has a fix object on all 3 cycles]	C3
+run_charts_cycles_fixit.ps1	c1: every cycle reads `fix-it: engine too old`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[c1: every cycle reads `fix-it: engine too old`]	C1 C3
+run_charts_cycles_fixit.ps1	c2: no dry-run command and no `not available` cell rendered	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[c2: no dry-run command and no `not available` cell rendered]	C2 C3
+run_charts_cycles_fixit.ps1	d1: cycle 2 reads `by member hand-over`	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[d1: cycle 2 reads `by member hand-over`]	C1 C3
+run_charts_cycles_fixit.ps1	d2: `cycles --fix --project` once per cycle (3 of 3)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[d2: `cycles --fix --project` once per cycle (3 of 3)]	C1 C3
+run_charts_cycles_fixit.ps1	e1: Anchored / Edges as before the Fix it rows (9 anchored, 9 edges)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[e1: Anchored / Edges as before the Fix it rows (9 anchored, 9 edges)]	C1 C3
+run_charts_cycles_fixit.ps1	e2: the verdict row text is unchanged	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[e2: the verdict row text is unchanged]	C1 C2 C3
+run_charts_cycles_fixit.ps1	e3: WITH -Playbook the engine Status wording is on the page (cycle 1 after the counted clause, cycles 2 and 3 verbatim)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[e3: WITH -Playbook the engine Status wording is on the page (cycle 1 after the counted clause, cycles 2 and 3 verbatim)]	C1 C3
+run_charts_cycles_fixit.ps1	e4: WITHOUT -Playbook neither Status wording is on the page	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[e4: WITHOUT -Playbook neither Status wording is on the page]	C2
+run_charts_cycles_fixit.ps1	e5: -Playbook still renders the Fix it cells	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[e5: -Playbook still renders the Fix it cells]	C1 C2 C3
+run_charts_cycles_fixit.ps1	f1: SANITY the Ask-Report run produced a bundle with a dot	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[f1: SANITY the Ask-Report run produced a bundle with a dot]	C3
+run_charts_cycles_fixit.ps1	f2: with -Project the Fix it commands name the real .dproj	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[f2: with -Project the Fix it commands name the real .dproj]	C2 C3
+run_charts_cycles_fixit.ps1	f3: CONTROL without -Project the page prints <your.dproj> (the check can fail)	TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck[f3: CONTROL without -Project the page prints <your.dproj> (the check can fail)]	C3
+run_publish_release_guard.ps1	ReleaseGuard.ps1 present <path>	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[ReleaseGuard.ps1 present]	P3
+run_publish_release_guard.ps1	publish-release.ps1 present <path>	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[publish-release.ps1 present]	P3
+run_publish_release_guard.ps1	an action that overwrites the engine is undone, sha verified	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[an action that overwrites the engine is undone, sha verified]	P1
+run_publish_release_guard.ps1	the backup file is removed after a verified restore	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[the backup file is removed after a verified restore]	P1
+run_publish_release_guard.ps1	an action that throws still restores, and the error is reported	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[an action that throws still restores, and the error is reported]	P1
+run_publish_release_guard.ps1	POSITIVE CONTROL: a sabotaged restore is reported, never silent DEPLOYED ENGINE NOT RESTORED: <path> (sha before 20A7EC84684F7FE124CB3727D049734AB0B7DA2F52FCAFBCEF989ECFD	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[POSITIVE CONTROL: a sabotaged restore is reported, never silent]	P1
+run_publish_release_guard.ps1	dry run exits 0 on the live version DRY RUN complete for v2.8.0	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[dry run exits 0 on the live version]	P1 P2
+run_publish_release_guard.ps1	dry run lists all seven steps 153,296,627,773,902,1048,1387	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[dry run lists all seven steps]	P1 P2
+run_publish_release_guard.ps1	steps are in order: build, generate -Check, manual, battery, wiki, installer, tag	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[steps are in order: build, generate -Check, manual, battery, wiki, installer, tag]	P1 P2
+run_publish_release_guard.ps1	dry run says it is a dry run and ran the -Check gate	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[dry run says it is a dry run and ran the -Check gate]	P1 P2
+run_publish_release_guard.ps1	a version that is not DRAGLINT_VERSION stops at preflight	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[a version that is not DRAGLINT_VERSION stops at preflight]	P1
+run_publish_release_guard.ps1	stub run: every step runs, in order build,gate,manual,battery,wiki,installer exit=0 steps=build,gate,manual,battery,wiki,installer	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[stub run: every step runs, in order build,gate,manual,battery,wiki,installer]	P1
+run_publish_release_guard.ps1	stub run: the manual is built exactly once	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[stub run: the manual is built exactly once]	P1
+run_publish_release_guard.ps1	stub run: the deployed engine is untouched and no zip is built or named (B-01 / T-19)	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[stub run: the deployed engine is untouched and no zip is built or named (B-01 / T-19)]	P1
+run_publish_release_guard.ps1	POSITIVE CONTROL: a stale-pages gate stops the run at step 2, nothing after it runs exit=1 steps=build,gate	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[POSITIVE CONTROL: a stale-pages gate stops the run at step 2, nothing after it runs]	P1
+run_publish_release_guard.ps1	POSITIVE CONTROL: a stale-pages gate fails the dry run too exit=1	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[POSITIVE CONTROL: a stale-pages gate fails the dry run too]	P1
+run_publish_release_guard.ps1	a failing installer build stops at step 6 and the engine is untouched exit=1 steps=gate,manual,wiki,installer	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[a failing installer build stops at step 6 and the engine is untouched]	P1
+run_publish_release_guard.ps1	-SkipBuild and -SkipBattery skip exactly those steps gate,manual,wiki,installer	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[-SkipBuild and -SkipBattery skip exactly those steps]	P1
+run_publish_release_guard.ps1	a dry run executes the gate and nothing else exit=0 steps=gate	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[a dry run executes the gate and nothing else]	P1
+run_publish_release_guard.ps1	version 2.0.0: a v2.0.0-alpha heading is not the v2.0.0 heading exit=1	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[version 2.0.0: a v2.0.0-alpha heading is not the v2.0.0 heading]	P1
+run_publish_release_guard.ps1	POSITIVE CONTROL: version 2.0.0 with its own heading passes the preflight exit=0	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[POSITIVE CONTROL: version 2.0.0 with its own heading passes the preflight]	P1
+run_publish_release_guard.ps1	publish-wiki.ps1: a stale gate refuses, before any clone exit=1	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[publish-wiki.ps1: a stale gate refuses, before any clone]	P1
+run_publish_release_guard.ps1	pack-lint-release.ps1: a stale gate refuses, before anything is staged exit=1	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[pack-lint-release.ps1: a stale gate refuses, before anything is staged]	P1
+run_publish_release_guard.ps1	POSITIVE CONTROL: publish-wiki.ps1 passes a current gate through to the clone exit=1	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[POSITIVE CONTROL: publish-wiki.ps1 passes a current gate through to the clone]	P2
+run_publish_release_guard.ps1	POSITIVE CONTROL: pack-lint-release.ps1 passes a current gate through to staging exit=1	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[POSITIVE CONTROL: pack-lint-release.ps1 passes a current gate through to staging]	P2
+run_publish_release_guard.ps1	publish-wiki.ps1 runs featuregen-gate.ps1 before cloning	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[publish-wiki.ps1 runs featuregen-gate.ps1 before cloning]	P1 P2
+run_publish_release_guard.ps1	pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild]	P1 P2
+run_publish_release_guard.ps1	step 6 invokes installer\Build-Installer.ps1 and builds no zip	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[step 6 invokes installer\Build-Installer.ps1 and builds no zip]	P1
+run_publish_release_guard.ps1	the plugin build is opt-in (it deploys into the live IDE)	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[the plugin build is opt-in (it deploys into the live IDE)]	P1
+run_publish_release_guard.ps1	featuregen-gate.ps1 present <path>	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[featuregen-gate.ps1 present]	P2 P3
+run_publish_release_guard.ps1	POSITIVE CONTROL: a missing featuregen.exe fails the gate and names the path exit=1	TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck[POSITIVE CONTROL: a missing featuregen.exe fails the gate and names the path]	P1 P2
+run_reparse_libraries_guard.ps1	E1 append race: 8 parallel stub logs, none lost	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[E1 append race: 8 parallel stub logs, none lost]	INPUT
+run_reparse_libraries_guard.ps1	control: the 1.42 order is a violation	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[control: the 1.42 order is a violation]	INPUT
+run_reparse_libraries_guard.ps1	control: serial libraries are a violation	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[control: serial libraries are a violation]	INPUT
+run_reparse_libraries_guard.ps1	A1 exit 0	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A1 exit 0]	R1
+run_reparse_libraries_guard.ps1	A2 Q5 order: libraries parallel, then projects, then catch-up	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A2 Q5 order: libraries parallel, then projects, then catch-up]	R1
+run_reparse_libraries_guard.ps1	A3 library args	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A3 library args]	R1
+run_reparse_libraries_guard.ps1	A4 project args carry the section list	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A4 project args carry the section list]	R1
+run_reparse_libraries_guard.ps1	A5 last summary line is the done marker	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A5 last summary line is the done marker]	R1
+run_reparse_libraries_guard.ps1	A6 first summary line says phase=done	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A6 first summary line says phase=done]	R1
+run_reparse_libraries_guard.ps1	A7 mid-run line: libraries phase carries a dated ETA	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A7 mid-run line: libraries phase carries a dated ETA]	R1
+run_reparse_libraries_guard.ps1	A8 mid-run progress counts stdout files against the DB total	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A8 mid-run progress counts stdout files against the DB total]	R1
+run_reparse_libraries_guard.ps1	A9 mid-run: projects are waiting while libraries run	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[A9 mid-run: projects are waiting while libraries run]	R1
+run_reparse_libraries_guard.ps1	D1 one comma string = two parallel libraries, exit 0	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[D1 one comma string = two parallel libraries, exit 0]	R1
+run_reparse_libraries_guard.ps1	D2 each platform got its own library call	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[D2 each platform got its own library call]	R1
+run_reparse_libraries_guard.ps1	E1 exit 0	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[E1 exit 0]	R1
+run_reparse_libraries_guard.ps1	E2 a mid-search summary was seen	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[E2 a mid-search summary was seen]	R1
+run_reparse_libraries_guard.ps1	E3 mid-search ETA includes the search rows left (>= 4 h)	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[E3 mid-search ETA includes the search rows left (>= 4 h)]	R1
+run_reparse_libraries_guard.ps1	E4 the library line shows the search progress	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[E4 the library line shows the search progress]	R1
+run_reparse_libraries_guard.ps1	E5 parse-time ETA includes the search estimate (>= 4 h)	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[E5 parse-time ETA includes the search estimate (>= 4 h)]	R1
+run_reparse_libraries_guard.ps1	E6 control: the old ETA shape (left 59m) reads as < 4 h	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[E6 control: the old ETA shape (left 59m) reads as < 4 h]	INPUT
+run_reparse_libraries_guard.ps1	E7 the default search rate is the bulk-fill rate (>= 10000 rows/s), not the 1.52.1 trigger rate	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[E7 the default search rate is the bulk-fill rate (>= 10000 rows/s), not the 1.52.1 trigger rate]	R1
+run_reparse_libraries_guard.ps1	F1 resumed -Fresh run exits 0 and says resuming	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[F1 resumed -Fresh run exits 0 and says resuming]	R1
+run_reparse_libraries_guard.ps1	F2 resumed total = old library files less the part-built ones (parsed 2/4200)	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[F2 resumed total = old library files less the part-built ones (parsed 2/4200)]	R1
+run_reparse_libraries_guard.ps1	F3 the note names built / total / left	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[F3 the note names built / total / left]	R1
+run_reparse_libraries_guard.ps1	G0 control: a plain Get-ChildItem walk misses the hidden folder	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[G0 control: a plain Get-ChildItem walk misses the hidden folder]	INPUT
+run_reparse_libraries_guard.ps1	G1 exit 0	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[G1 exit 0]	R1
+run_reparse_libraries_guard.ps1	G2 the hidden _D-RAG database was copied (with its -wal)	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[G2 the hidden _D-RAG database was copied (with its -wal)]	R1 R2
+run_reparse_libraries_guard.ps1	G3 the visible _D-RAG database was copied	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[G3 the visible _D-RAG database was copied]	R1
+run_reparse_libraries_guard.ps1	G4 the summary counts the copies	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[G4 the summary counts the copies]	R1 R2
+run_reparse_libraries_guard.ps1	G5 a re-run never overwrites the old side	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[G5 a re-run never overwrites the old side]	R1 R2
+run_reparse_libraries_guard.ps1	B1 exit 1	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[B1 exit 1]	R1
+run_reparse_libraries_guard.ps1	B2 projects never started	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[B2 projects never started]	R1 R2
+run_reparse_libraries_guard.ps1	B3 the other library still ran to its end	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[B3 the other library still ran to its end]	R1
+run_reparse_libraries_guard.ps1	B4 the summary names the failure	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[B4 the summary names the failure]	R1
+run_reparse_libraries_guard.ps1	C1 refuses with exit 3	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[C1 refuses with exit 3]	R1 R2
+run_reparse_libraries_guard.ps1	C2 nothing was started	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[C2 nothing was started]	R1 R2
+run_reparse_libraries_guard.ps1	C3 the summary says why	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[C3 the summary says why]	R1 R2
+run_reparse_libraries_guard.ps1	C4 -AllowBusy runs and records it	TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck[C4 -AllowBusy runs and records it]	R1 R2
+run_v152_PS5STDERR.ps1	G no unwrapped redirected-stderr native call in tests\ (12 scripts scanned)	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[G no unwrapped redirected-stderr native call in tests\]	5A
+run_v152_PS5STDERR.ps1	GC the scan flags an unwrapped call and only that one	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[GC the scan flags an unwrapped call and only that one]	INPUT
+run_v152_PS5STDERR.ps1	G2 every ConvertFrom-Json in tests\ is followed by ForEach-Object { $_ } (or says -NoEnumerate)	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[G2 every ConvertFrom-Json in tests\ is followed by ForEach-Object { $_ } (or says -NoEnumerate)]	5A
+run_v152_PS5STDERR.ps1	G2C the scan flags the two bare shapes and neither fixed one	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[G2C the scan flags the two bare shapes and neither fixed one]	INPUT
+run_v152_PS5STDERR.ps1	G4 every $p = Start-Process ... -PassThru in tests\ is followed by $null = $p.Handle	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[G4 every $p = Start-Process ... -PassThru in tests\ is followed by $null = $p.Handle]	5A
+run_v152_PS5STDERR.ps1	G4C the scan flags the uncached form and not the cached one	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[G4C the scan flags the uncached form and not the cached one]	INPUT
+run_v152_PS5STDERR.ps1	G5 every piped wrap in tests\ forwards its input ($input | <native call>)	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[G5 every piped wrap in tests\ forwards its input ($input | <native call>)]	5A
+run_v152_PS5STDERR.ps1	G5C the scan flags the unforwarded piped wrap only	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[G5C the scan flags the unforwarded piped wrap only]	INPUT
+run_v152_PS5STDERR.ps1	S5 the forwarding wrap feeds serve: initialize is answered	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[S5 the forwarding wrap feeds serve: initialize is answered]	5A
+run_v152_PS5STDERR.ps1	S5C control: without $input the native call gets no request, no answer	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[S5C control: without $input the native call gets no request, no answer]	INPUT
+run_v152_PS5STDERR.ps1	B wrapped call survives stderr under PS5 and yields plain text	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[B wrapped call survives stderr under PS5 and yields plain text]	INPUT
+run_v152_PS5STDERR.ps1	BC control: the unwrapped call still throws under PS5	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[BC control: the unwrapped call still throws under PS5]	INPUT
+run_v152_PS5STDERR.ps1	B2 fixed shapes under PS5: JSON [] -> 0, [a,b] -> 2; @(helper) of one object -> 1	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[B2 fixed shapes under PS5: JSON [] -> 0, [a,b] -> 2; @(helper) of one object -> 1]	INPUT
+run_v152_PS5STDERR.ps1	B2C control: under PS5 the bare JSON shape gives 1 for [a,b] and a scalar object has no Count	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[B2C control: under PS5 the bare JSON shape gives 1 for [a,b] and a scalar object has no Count]	INPUT
+run_v152_PS5STDERR.ps1	B3 the stderr-to-file shape writes the plain stderr lines under PS5 and keeps stdout	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[B3 the stderr-to-file shape writes the plain stderr lines under PS5 and keeps stdout]	INPUT
+run_v152_PS5STDERR.ps1	B3C control: a bare 2>FILE under PS5 writes ErrorRecord text	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[B3C control: a bare 2>FILE under PS5 writes ErrorRecord text]	INPUT
+run_v152_PS5STDERR.ps1	B4 Start-Process -PassThru with the handle cached reports the exit code under PS5	TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck[B4 Start-Process -PassThru with the handle cached reports the exit code under PS5]	INPUT
+run_v154_EXPR.ps1	duplicate-logical-operand has firing controls	TDLT2i1ExprTest.I1ExprCheck[duplicate-logical-operand:n]	E2
+run_v154_EXPR.ps1	fires LogicCases.pas:23 duplicate-logical-operand	TDLT2i1ExprTest.I1ExprCheck[duplicate-logical-operand:fires 1]	E1 E2 E3
+run_v154_EXPR.ps1	fires LogicCases.pas:24 duplicate-logical-operand	TDLT2i1ExprTest.I1ExprCheck[duplicate-logical-operand:fires 2]	E1 E2 E3
+run_v154_EXPR.ps1	fires LogicCases.pas:25 duplicate-logical-operand	TDLT2i1ExprTest.I1ExprCheck[duplicate-logical-operand:fires 3]	E1 E2 E3
+run_v154_EXPR.ps1	duplicate-logical-operand is silent elsewhere	TDLT2i1ExprTest.I1ExprCheck[duplicate-logical-operand:silent]	E1 E2
+run_v154_EXPR.ps1	contradictory-condition has firing controls	TDLT2i1ExprTest.I1ExprCheck[contradictory-condition:n]	E2
+run_v154_EXPR.ps1	fires LogicCases.pas:38 contradictory-condition	TDLT2i1ExprTest.I1ExprCheck[contradictory-condition:fires 1]	E1 E2 E3
+run_v154_EXPR.ps1	fires LogicCases.pas:39 contradictory-condition	TDLT2i1ExprTest.I1ExprCheck[contradictory-condition:fires 2]	E1 E2 E3
+run_v154_EXPR.ps1	fires LogicCases.pas:40 contradictory-condition	TDLT2i1ExprTest.I1ExprCheck[contradictory-condition:fires 3]	E1 E2 E3
+run_v154_EXPR.ps1	fires LogicCases.pas:41 contradictory-condition	TDLT2i1ExprTest.I1ExprCheck[contradictory-condition:fires 4]	E1 E2 E3
+run_v154_EXPR.ps1	fires LogicCases.pas:42 contradictory-condition	TDLT2i1ExprTest.I1ExprCheck[contradictory-condition:fires 5]	E1 E2 E3
+run_v154_EXPR.ps1	contradictory-condition is silent elsewhere	TDLT2i1ExprTest.I1ExprCheck[contradictory-condition:silent]	E1 E2
+run_v154_EXPR.ps1	boolean-comparison-precedence has firing controls	TDLT2i1ExprTest.I1ExprCheck[boolean-comparison-precedence:n]	E2
+run_v154_EXPR.ps1	fires LogicCases.pas:53 boolean-comparison-precedence	TDLT2i1ExprTest.I1ExprCheck[boolean-comparison-precedence:fires 1]	E1 E2 E3
+run_v154_EXPR.ps1	fires LogicCases.pas:54 boolean-comparison-precedence	TDLT2i1ExprTest.I1ExprCheck[boolean-comparison-precedence:fires 2]	E1 E2 E3
+run_v154_EXPR.ps1	boolean-comparison-precedence is silent elsewhere	TDLT2i1ExprTest.I1ExprCheck[boolean-comparison-precedence:silent]	E1 E2
+run_v154_EXPR.ps1	function-name-reads-itself has firing controls	TDLT2i1ExprTest.I1ExprCheck[function-name-reads-itself:n]	E2
+run_v154_EXPR.ps1	fires LogicCases.pas:63 function-name-reads-itself	TDLT2i1ExprTest.I1ExprCheck[function-name-reads-itself:fires 1]	E1 E2 E3
+run_v154_EXPR.ps1	fires LogicCases.pas:69 function-name-reads-itself	TDLT2i1ExprTest.I1ExprCheck[function-name-reads-itself:fires 2]	E1 E2 E3
+run_v154_EXPR.ps1	function-name-reads-itself is silent elsewhere	TDLT2i1ExprTest.I1ExprCheck[function-name-reads-itself:silent]	E1 E2
+run_v154_EXPR.ps1	warnings-off-not-restored has firing controls	TDLT2i1ExprTest.I1ExprCheck[warnings-off-not-restored:n]	E2
+run_v154_EXPR.ps1	fires WarnOff.pas:7 warnings-off-not-restored	TDLT2i1ExprTest.I1ExprCheck[warnings-off-not-restored:fires 1]	E1 E2 E3
+run_v154_EXPR.ps1	fires WarnTwice.pas:14 warnings-off-not-restored	TDLT2i1ExprTest.I1ExprCheck[warnings-off-not-restored:fires 2]	E1 E2 E3
+run_v154_EXPR.ps1	warnings-off-not-restored is silent elsewhere	TDLT2i1ExprTest.I1ExprCheck[warnings-off-not-restored:silent]	E1 E2
+run_v154_EXPR.ps1	homoglyph-identifier has firing controls	TDLT2i1ExprTest.I1ExprCheck[homoglyph-identifier:n]	INPUT
+run_v154_EXPR.ps1	fires Homo.pas:9 homoglyph-identifier	TDLT2i1ExprTest.I1ExprCheck[homoglyph-identifier:fires 1]	E3 INPUT
+run_v154_EXPR.ps1	fires Homo.pas:10 homoglyph-identifier	TDLT2i1ExprTest.I1ExprCheck[homoglyph-identifier:fires 2]	E3 INPUT
+run_v154_EXPR.ps1	homoglyph-identifier is silent elsewhere	TDLT2i1ExprTest.I1ExprCheck[homoglyph-identifier:silent]	INPUT
+run_v154_EXPR.ps1	rules lists duplicate-logical-operand	TDLT2i1ExprTest.I1ExprCheck[cat:duplicate-logical-operand]	E3
+run_v154_EXPR.ps1	rules lists contradictory-condition	TDLT2i1ExprTest.I1ExprCheck[cat:contradictory-condition]	E3
+run_v154_EXPR.ps1	rules lists boolean-comparison-precedence	TDLT2i1ExprTest.I1ExprCheck[cat:boolean-comparison-precedence]	E3
+run_v154_EXPR.ps1	rules lists function-name-reads-itself	TDLT2i1ExprTest.I1ExprCheck[cat:function-name-reads-itself]	E3
+run_v154_EXPR.ps1	rules lists warnings-off-not-restored	TDLT2i1ExprTest.I1ExprCheck[cat:warnings-off-not-restored]	E3
+run_v154_EXPR.ps1	rules lists homoglyph-identifier	TDLT2i1ExprTest.I1ExprCheck[cat:homoglyph-identifier]	E3
+run_v154_EXPR.ps1	the tree rules need no index	TDLT2i1ExprTest.I1ExprCheck[lone]	E3
+run_v154_DFM.ps1	dfm-duplicate-tab-order has firing controls	TDLT2i1DfmTest.I1DfmCheck[dfm-duplicate-tab-order:n]	INPUT
+run_v154_DFM.ps1	dfm-duplicate-tab-order fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[dfm-duplicate-tab-order:exact]	D3 INPUT
+run_v154_DFM.ps1	dfm-conflicting-accelerator has firing controls	TDLT2i1DfmTest.I1DfmCheck[dfm-conflicting-accelerator:n]	INPUT
+run_v154_DFM.ps1	dfm-conflicting-accelerator fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[dfm-conflicting-accelerator:exact]	D3 INPUT
+run_v154_DFM.ps1	dfm-conflicting-shortcut has firing controls	TDLT2i1DfmTest.I1DfmCheck[dfm-conflicting-shortcut:n]	INPUT
+run_v154_DFM.ps1	dfm-conflicting-shortcut fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[dfm-conflicting-shortcut:exact]	D3 INPUT
+run_v154_DFM.ps1	dfm-action-and-onclick has firing controls	TDLT2i1DfmTest.I1DfmCheck[dfm-action-and-onclick:n]	INPUT
+run_v154_DFM.ps1	dfm-action-and-onclick fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[dfm-action-and-onclick:exact]	D3 INPUT
+run_v154_DFM.ps1	db-component-on-form has firing controls	TDLT2i1DfmTest.I1DfmCheck[db-component-on-form:n]	INPUT
+run_v154_DFM.ps1	db-component-on-form fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[db-component-on-form:exact]	D3 INPUT
+run_v154_DFM.ps1	dfm-default-component-name has firing controls	TDLT2i1DfmTest.I1DfmCheck[dfm-default-component-name:n]	INPUT
+run_v154_DFM.ps1	dfm-default-component-name fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[dfm-default-component-name:exact]	D3 INPUT
+run_v154_DFM.ps1	dfm-hint-inactive has firing controls	TDLT2i1DfmTest.I1DfmCheck[dfm-hint-inactive:n]	INPUT
+run_v154_DFM.ps1	dfm-hint-inactive fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[dfm-hint-inactive:exact]	D3 INPUT
+run_v154_DFM.ps1	disallowed-dfm-property has firing controls	TDLT2i1DfmTest.I1DfmCheck[disallowed-dfm-property:n]	INPUT
+run_v154_DFM.ps1	disallowed-dfm-property fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[disallowed-dfm-property:exact]	D3 INPUT
+run_v154_DFM.ps1	Connected: one finding, the project entry (reason named), not the default	TDLT2i1DfmTest.I1DfmCheck[pol1]	D3
+run_v154_DFM.ps1	Active: the default still fires	TDLT2i1DfmTest.I1DfmCheck[pol2]	D3
+run_v154_DFM.ps1	no line is reported twice	TDLT2i1DfmTest.I1DfmCheck[pol3]	D3
+run_v154_DFM.ps1	dfm-duplicate-tab-order is ON by default	TDLT2i1DfmTest.I1DfmCheck[name:plain]	D3
+run_v154_DFM.ps1	dfm-conflicting-accelerator is ON by default	TDLT2i1DfmTest.I1DfmCheck[on:dfm-duplicate-tab-order]	D3
+run_v154_DFM.ps1	dfm-conflicting-shortcut is ON by default	TDLT2i1DfmTest.I1DfmCheck[on:dfm-conflicting-accelerator]	D3
+run_v154_DFM.ps1	dfm-action-and-onclick is ON by default	TDLT2i1DfmTest.I1DfmCheck[on:dfm-conflicting-shortcut]	D3
+run_v154_DFM.ps1	disallowed-dfm-property is ON by default	TDLT2i1DfmTest.I1DfmCheck[on:dfm-action-and-onclick]	D3
+run_v154_DFM.ps1	dfm-default-component-name is ON by default (1.67 DEFAULTS167)	TDLT2i1DfmTest.I1DfmCheck[on:disallowed-dfm-property]	D3
+run_v154_DFM.ps1	dfm-default-component-name plain run fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[on:dfm-default-component-name]	D3
+run_v154_DFM.ps1	db-component-on-form is OFF by default	TDLT2i1DfmTest.I1DfmCheck[off:db-component-on-form]	INPUT
+run_v154_DFM.ps1	dfm-hint-inactive is OFF by default	TDLT2i1DfmTest.I1DfmCheck[off:dfm-hint-inactive]	INPUT
+run_usage_log_contract_guard.ps1	live log: no numeric tool key (shifted rows repaired) (found: )	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck[live log: no numeric tool key (shifted rows repaired)]	U1
+run_usage_log_contract_guard.ps1	live log: all 39 skipped rows classified	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck[live log: all skipped rows classified]	U1
+run_usage_log_contract_guard.ps1	fixture: shifted report row repaired in memory	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck[fixture: shifted report row repaired in memory]	U1
+run_usage_log_contract_guard.ps1	append: good row = 7 fields, one line, tabs/newlines sanitised	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck[append: good row = 7 fields, one line, tabs/newlines sanitised]	U1
+run_usage_log_contract_guard.ps1	append: numeric tool refused (exit 2)	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck[append: numeric tool refused (exit 2)]	U1
+run_usage_log_contract_guard.ps1	append: ~N number refused (exit 2)	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck[append: ~N number refused (exit 2)]	U1
+run_usage_log_contract_guard.ps1	append: refused calls wrote nothing	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck[append: refused calls wrote nothing]	U1
+run_pipemod_paradox.ps1	build PdxTests (Win32)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[build PdxTests (Win32)]	X1 X2
+run_pipemod_paradox.ps1	build dl-data-paradox (Win32)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[build dl-data-paradox (Win32)]	X1 X2
+run_pipemod_paradox.ps1	module exe exists	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[module exe exists]	X1
+run_pipemod_paradox.ps1	module exe is PE32 (machine i386)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[module exe is PE32 (machine i386)]	X2
+run_pipemod_paradox.ps1	committed fixture = fixture.json (15 files, SHA-256)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[committed fixture = fixture.json (SHA-256 per file)]	X2
+run_pipemod_paradox.ps1	committed fixture holds no file the descriptor does not name	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[committed fixture holds no file the descriptor does not name]	X2
+run_pipemod_paradox.ps1	PdxTests in-process: SUMMARY pass=86 fail=0 (exit 0, at least 86)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[PdxTests in-process: exit 0, at least 86 passed]	X2
+run_pipemod_paradox.ps1	OOP exit 0 after close	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP exit 0 after close]	STUB
+run_pipemod_paradox.ps1	OOP stdout holds frames only	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP stdout holds frames only]	STUB
+run_pipemod_paradox.ps1	OOP hello kind paradox, bitness 32	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP hello kind paradox, bitness 32]	X2
+run_pipemod_paradox.ps1	OOP hello caps = read order-by count-exact blob-stream field-meta (no write-new)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP hello caps = read order-by count-exact blob-stream field-meta (no write-new)]	X2
+run_pipemod_paradox.ps1	OOP open write-new = E_READ_ONLY	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP open write-new = E_READ_ONLY]	X2
+run_pipemod_paradox.ps1	OOP opened read-only	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP opened read-only]	X2
+run_pipemod_paradox.ps1	OOP list-tables = 6 tables	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP list-tables = 6 tables]	X2
+run_pipemod_paradox.ps1	OOP describe ALLTYPES 17 columns, key ID	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP describe ALLTYPES 17 columns, key ID]	X2
+run_pipemod_paradox.ps1	OOP read ALLTYPES (batch_rows 2) = 3 rows in 2 batches	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP read ALLTYPES (batch_rows 2) = 3 rows in 2 batches]	X2
+run_pipemod_paradox.ps1	OOP read CP866 = 2 rows	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP read CP866 = 2 rows]	X2
+run_pipemod_paradox.ps1	OOP W_FMTMEMO_RAW warning sent	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP W_FMTMEMO_RAW warning sent]	X2
+run_pipemod_paradox.ps1	OOP count KEYLESS = 3	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP count KEYLESS = 3]	X2
+run_pipemod_paradox.ps1	OOP write-begin on read = E_READ_ONLY	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP write-begin on read = E_READ_ONLY]	X2
+run_pipemod_paradox.ps1	OOP PASSWD with a wrong password = E_OPEN (no prompt, module alive)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP PASSWD with a wrong password = E_OPEN (no prompt, module alive)]	X2
+run_pipemod_paradox.ps1	OOP closed	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[OOP closed]	X2
+run_pipemod_paradox.ps1	C-CRED canary password in no byte of stdout	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[C-CRED canary password in no byte of stdout]	X2
+run_pipemod_paradox.ps1	C-CRED canary password not on stderr	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[C-CRED canary password not on stderr]	X2
+run_pipemod_paradox.ps1	C-TMP BDE net file inside job.tmp_dir	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[C-TMP BDE net file inside job.tmp_dir]	X2
+run_pipemod_paradox.ps1	BIGBLOB generated (5 MiB + 70,000 bytes in row 1)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[BIGBLOB generated (5 MiB + 70,000 bytes in row 1)]	X2
+run_pipemod_paradox.ps1	BIGBLOB read: exit 0, frames only, read-end rows 3	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[BIGBLOB read: exit 0, frames only, read-end rows 3]	X2
+run_pipemod_paradox.ps1	BIGBLOB batch 0 blob 0: 5242880 bytes in 6 B frame(s), bytes = the pattern	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[BIGBLOB batch 0 blob 0: 5242880 bytes, bytes = the pattern]	X2
+run_pipemod_paradox.ps1	BIGBLOB batch 0 blob 1: 70000 bytes in 1 B frame(s), bytes = the pattern	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[BIGBLOB batch 0 blob 1: 70000 bytes, bytes = the pattern]	X2
+run_pipemod_paradox.ps1	HOLD helper holds ALLTYPES exclusively	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[HOLD helper holds ALLTYPES exclusively]	X2
+run_pipemod_paradox.ps1	HOLD own net file: describe of the held directory = E_OPEN with BDE text, module alive (exit 0)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[HOLD own net file: describe of the held directory = E_OPEN with BDE text, module alive (exit 0)]	X2
+run_pipemod_paradox.ps1	HOLD shared netdir: the held table = E_OPEN with BDE text	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[HOLD shared netdir: the held table = E_OPEN with BDE text]	X2
+run_pipemod_paradox.ps1	HOLD shared netdir: another table of the directory still counts (3)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[HOLD shared netdir: another table of the directory still counts (3)]	X2
+run_pipemod_paradox.ps1	CLI --caps --json = hello caps	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI --caps --json = hello caps]	X2
+run_pipemod_paradox.ps1	CLI list names ALLTYPES and KEYLESS	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI list names ALLTYPES and KEYLESS]	X2
+run_pipemod_paradox.ps1	CLI export exit 1 (done with the W_FMTMEMO_RAW warning)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI export exit 1 (done with the W_FMTMEMO_RAW warning)]	X2
+run_pipemod_paradox.ps1	CLI export.json lists 3 tables, ALLTYPES 3 rows	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI export.json lists 3 tables, ALLTYPES 3 rows]	X2
+run_pipemod_paradox.ps1	CLI KEYLESS.csv = header + c,a,b in physical order (CORE dialect: every field quoted)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI KEYLESS.csv = header + c,a,b in physical order (CORE dialect: every field quoted)]	X2
+run_pipemod_paradox.ps1	CLI CP866.csv holds the Cyrillic text as UTF-8	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI CP866.csv holds the Cyrillic text as UTF-8]	X2
+run_pipemod_paradox.ps1	CLI ALLTYPES.csv row 1 money / bcd / date / time / ts	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI ALLTYPES.csv row 1 money / bcd / date / time / ts]	X2
+run_pipemod_paradox.ps1	CLI a password inside --conn is refused (exit 2)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI a password inside --conn is refused (exit 2)]	X2
+run_pipemod_paradox.ps1	CLI export into a non-empty folder is refused (exit 2)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[CLI export into a non-empty folder is refused (exit 2)]	X2
+run_pipemod_paradox.ps1	C-RO fixture copy: same SHA-256 per file, no file came or went (after OOP + CLI)	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[C-RO fixture copy: same SHA-256 per file, no file came or went (after OOP + CLI)]	X2
+run_pipemod_paradox.ps1	C-RO positive control: one flipped byte IS detected	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[C-RO positive control: one flipped byte IS detected]	X2
+run_pipemod_paradox.ps1	C-MEM generated BIG (2000000 rows) in 203 s	TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck[the script reached its end]	X1
+run_pipemod_paradox.ps1	C-MEM generated BIG (2000000 rows) in 203 s	TDLPs2602bPipemodParadoxMemTest.TPs2602bPipemodParadoxMemCheck[C-MEM generated BIG (2000000 rows)]	X2
+run_pipemod_paradox.ps1	C-MEM module exit 0	TDLPs2602bPipemodParadoxMemTest.TPs2602bPipemodParadoxMemCheck[C-MEM module exit 0]	STUB
+run_pipemod_paradox.ps1	C-MEM read-end rows = R-frame rows = 2000000	TDLPs2602bPipemodParadoxMemTest.TPs2602bPipemodParadoxMemCheck[C-MEM read-end rows = R-frame rows = 2000000]	X2
+run_pipemod_paradox.ps1	C-MEM peak working set measured (> 4 MiB: not a vacuous measurement)	TDLPs2602bPipemodParadoxMemTest.TPs2602bPipemodParadoxMemCheck[C-MEM peak working set measured (> 4 MiB: not a vacuous measurement)]	X2
+run_pipemod_paradox.ps1	C-MEM peak working set < 64 MiB + 3 batches	TDLPs2602bPipemodParadoxMemTest.TPs2602bPipemodParadoxMemCheck[C-MEM peak working set < 64 MiB + 3 batches]	X2

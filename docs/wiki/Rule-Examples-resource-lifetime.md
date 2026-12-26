@@ -219,7 +219,7 @@ Use TObjectList of the unit Contnrs; it owns its items too.
 
 ## create-inside-try
 
-Object constructed as the first statement inside its try..finally -- construct before the try
+Object constructed inside the try..finally that frees it, with no value before -- construct before the try
 
 When Create raises, Lines was never assigned. The finally block then frees a random address, and the access violation hides the real error.
 

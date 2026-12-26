@@ -1,7 +1,8 @@
 unit DRagLint.Report.FontsHtml;
 
 { drag-lint 2.7 -- lane FONTS27: the page of `font-report --html`. Pure: the report in, one HTML text out. Lists that open and
-  close need no script; the script only switches the view, filters, and swaps the link target for another editor. }
+  close need no script; the script switches the view, filters, swaps the link target for another editor, and tells the program that
+  shows the page which font to replace (`v` is the bridge version of DragLint.Plugin.ChartHost). }
 
 interface
 
@@ -47,7 +48,7 @@ const
     'summary{cursor:pointer;padding:8px 0;overflow-wrap:anywhere}summary b{font-size:15px}.n{color:var(--muted);margin-left:10px;font-variant-numeric:tabular-nums}' + LF +
     '.sample{margin-left:14px;font-size:17px}.tag{font-size:12px;border:1px solid;border-radius:4px;padding:0 6px;margin-left:8px;color:var(--muted)}.tag.bad{color:var(--bad)}.tag.warn{color:var(--warn)}' + LF +
     '.wide{overflow-x:auto;margin:0 0 10px}table{border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600}th,td{padding:3px 16px 3px 0;vertical-align:top;border-bottom:1px solid var(--soft)}' + LF +
-    'td.num{text-align:right;font-variant-numeric:tabular-nums}';
+    'td.num{text-align:right;font-variant-numeric:tabular-nums}.swap{padding:4px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}';
 
   PAGE_SCRIPT =
     '(()=>{const $=i=>document.getElementById(i),tabs=[...document.querySelectorAll("#tabs button")],find=$("find"),editor=$("editor");' + LF +
@@ -57,6 +58,7 @@ const
     'const links=[...document.querySelectorAll("a.src")];links.forEach(a=>{a.dataset.h=a.getAttribute("href");});' + LF +
     'const place=()=>links.forEach(a=>{const u=new URL(a.dataset.h).searchParams;a.href=editor.value==="vscode"?"vscode://file/"+encodeURI(u.get("file").replace(/\\/g,"/"))+":"+u.get("line"):a.dataset.h;});' + LF +
     'try{if(localStorage.getItem("drag-lint-editor")==="VS Code"){editor.value="vscode";place();}}catch(e){}' + LF +
+    'const host=window.chrome&&window.chrome.webview;if(host)document.querySelectorAll("button.swap").forEach(b=>{b.hidden=false;b.onclick=()=>host.postMessage({v:1,kind:"choose-font",font:b.dataset.f});});' + LF +
     'editor.onchange=()=>{place();try{localStorage.setItem("drag-lint-editor",editor.selectedOptions[0].text);}catch(e){}};' + LF +
     'document.querySelectorAll("a.font").forEach(a=>a.onclick=e=>{e.preventDefault();find.value="";find.oninput();show("fonts");const d=$(a.hash.slice(1));d.open=true;d.scrollIntoView();});' + LF +
     '})();';
@@ -173,6 +175,8 @@ begin
   if Length(Font.PlaceNos) = 1 then
     FText.Append('<span class="tag">one place only</span>');
   FText.Append('</summary>' + LF);
+  { shown only where a program behind the page can answer: RAD Studio and the DL Console }
+  FText.AppendFormat('<button type="button" class="swap" data-f="%s" hidden>Replace this font...</button>' + LF, [HtmlEscape(Font.Name)]);
   AddSizes(Font);
   { the places are sorted by unit: each run is one unit }
   var First:= 0;

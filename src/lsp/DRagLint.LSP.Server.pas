@@ -2655,6 +2655,7 @@ implementation
 uses
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   DRagLint.Core.JobObject, { CreateProcessOwnHandles }
+  DRagLint.Report.RoutineHistory, { 2.9 HISTORY29: the 'Last changed:' line of the hover }
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
   DRagLint.Lint.FixTier, { POSSIBLE_FIX_NOTE: a possible fix is in no "fix all" }
@@ -5814,6 +5815,7 @@ begin
       HovFactLines:= HovFactLines + HovExc;
       LapHoverTiming(HT, 'exceptions');
       HovFactLines:= HovFactLines + HoverSetByLines(HitStore, Sel); { v152 BK-VSHOVER (B51): the writer list, as in the bundle }
+      HovFactLines:= HovFactLines + HoverHistoryLines(HitStore, Sel); { 2.9 HISTORY29: as in the bundle }
       LapHoverTiming(HT, 'set-by');
       if HovNotes.Diverges then
       begin
@@ -5965,6 +5967,7 @@ begin
           NdLines:= NdLines + NdExc;
           LapHoverTiming(HT, 'exceptions');
           NdLines:= NdLines + HoverSetByLines(HitStore, Filtered[0]); { v152 BK-VSHOVER (B51): the writer list, as in the bundle }
+          NdLines:= NdLines + HoverHistoryLines(HitStore, Filtered[0]);
           LapHoverTiming(HT, 'set-by');
           { v152 ASYNC: kept for hoverBundle's model (built once per popup). }
           AOut.FactsReady    := True          ;
@@ -6992,6 +6995,7 @@ begin
       Asm_.FactLines:= TDocRegions.FormatUsedInLines(Comp.Facts) +
         TDocRegions.FormatPhase2FactLines(Comp.Facts, LoadDocComplexityMin) + Asm_.ImplLines;
       AttachHoverSetBy(Comp.Store, Comp.Sel, Asm_); { 1.52 HBHOVER: reused facts still carry set-by }
+      Asm_.FactLines:= Asm_.FactLines + HoverHistoryLines(Comp.Store, Comp.Sel);
       Asm_.Model.EffectFree   := Comp.Facts.EffectFree   ;
       Asm_.Model.EffectSummary:= Comp.Facts.EffectSummary;
       Asm_.Model.EffectWitness:= Comp.Facts.EffectWitness;

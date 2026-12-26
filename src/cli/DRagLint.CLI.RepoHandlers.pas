@@ -48,7 +48,7 @@ function RunRepoHandlersVerb(const pSub, pPath: string; pJson: Boolean): Integer
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.StrUtils,
   System.Classes,
@@ -58,6 +58,7 @@ uses
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.SchemaFacts,
   DRagLint.FieldRepo.OrmGen,
+  DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.Handlers,
   DRagLint.FieldRepo.HandlersRegions;
 
@@ -197,7 +198,7 @@ end;
 
 function InterfaceUnit(const pOptions: TRunOptions; const pTable: string): string;
 begin
-  Result := TPath.Combine(pOptions.CodeDir, 'i' + pTable.ToUpper.Replace('$', '_') + PAS_EXT);
+  Result := TPath.Combine(pOptions.CodeDir, 'i' + OrmIdentifier(pTable.ToUpper) + PAS_EXT);
 end;
 
 { The tables of the repository whose interface unit is that file, comma-separated (A$B and A_B share one). }

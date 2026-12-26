@@ -53,7 +53,7 @@ function LoadSiteFormat(const pRepo: string): TSiteFormat;
 /// <param name="pExplicit">The --engine value, '' when not given.</param>
 /// <param name="pEnvEngine">The DRAGLINT_EXE value, '' when unset.</param>
 /// <returns>Full path of an existing drag-lint.exe: pExplicit, else pEnvEngine, else the repo's site-format default.</returns>
-/// <exception cref="EFeatureGen">The chosen file does not exist; or none was named in a linked git worktree (its .git is a file), where the checkout's own (deployed, possibly stale) engine is never taken silently.</exception>
+/// <exception cref="EFeatureGen">The chosen file does not exist; or none was named in a linked git worktree (its .git is a file), where the checkout's own (deployed, possibly stale) engine is never taken silently; or the folder rules beside it holds no .scm file: rules --json then names only the built-in rules and still exits 0, and the pages would lose the others.</exception>
 /// <remarks>Never falls back to another engine and never only warns: a missing engine stops the run. Pure apart from file tests.</remarks>
 function ResolveEngineWith(const pRepo, pExplicit, pEnvEngine: string): string;
 
@@ -207,6 +207,19 @@ begin
       Result := False;
 end;
 
+{ the engine reads its .scm rules from the folder beside it and says nothing when that is not there }
+procedure CheckRuleFiles(const pEngine: string);
+const
+  RULES_DIR = 'rules';
+  RULE_FILES = '*.scm';
+begin
+  var Dir := TPath.Combine(ExtractFileDir(TPath.GetFullPath(pEngine)), RULES_DIR);
+  if not TDirectory.Exists(Dir) then
+    raise EFeatureGen.CreateFmt('the engine %s has no rules folder: %s is missing, so it knows only a part of the rules; copy the folder rules of the repository there. Nothing was written.', [pEngine, Dir]);
+  if Length(TDirectory.GetFiles(Dir, RULE_FILES)) = 0 then
+    raise EFeatureGen.CreateFmt('the engine %s has no rule files: %s holds no %s, so it knows only a part of the rules; copy the folder rules of the repository there. Nothing was written.', [pEngine, Dir, RULE_FILES]);
+end;
+
 function ResolveEngineWith(const pRepo, pExplicit, pEnvEngine: string): string;
 begin
   if pExplicit <> '' then
@@ -221,6 +234,7 @@ begin
   end;
   if not TFile.Exists(Result) then
     raise EFeatureGen.Create('engine not found: ' + Result + ' (' + (if pExplicit <> '' then '--engine' else if pEnvEngine <> '' then 'DRAGLINT_EXE' else 'the site-format default') + '); pass --engine <drag-lint.exe> or set DRAGLINT_EXE');
+  CheckRuleFiles(Result);
 end;
 
 function ResolveEngine(const pRepo, pExplicit: string): string;

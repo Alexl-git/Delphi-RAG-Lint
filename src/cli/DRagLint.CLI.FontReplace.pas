@@ -25,7 +25,7 @@ function RunFontReplaceVerb: Integer;
 implementation
 
 uses
-  DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   System.SysUtils
 , System.IOUtils
 , System.StrUtils

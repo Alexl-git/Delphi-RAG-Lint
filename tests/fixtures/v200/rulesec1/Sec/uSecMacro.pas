@@ -50,7 +50,7 @@ end;
 procedure TFmMacro.TypedMacro;
 begin
   Q.MacroByName('T').DataType := mdIdentifier;
-  Q.MacroByName('T').Value := Edit1.Text; { macro-typed-near }
+  Q.MacroByName('T').Value := Edit1.Text; { macro-typed-bad }
 end;
 
 // FireDAC writes AsString and AsIdentifier as an escape in curly braces and parses that text again: a closing brace

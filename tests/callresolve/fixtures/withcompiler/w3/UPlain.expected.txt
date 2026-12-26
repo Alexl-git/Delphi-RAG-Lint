@@ -1,0 +1,17 @@
+b-own|ULib.TB.InB|bind
+b-both|ULib.TB.Both|bind
+b-inherited-a|ULib.TAHelper.InA|bind
+b-anc-helper|ULib.TAHelper.OnlyAH|bind
+b-own-helper|ULib.TBHelper.OnlyBH|bind
+c-both|ULib.TC.Both|bind
+c-inherited-a|ULib.TAHelper.InA|bind
+c-anc-helper|ULib.TAHelper.OnlyAH|bind
+c-prop|ULib.TAHelper.GetPr|bind
+x-from-base|ULib.TXHelperBase.FromBase|open
+x-from-top|ULib.TXHelper.FromTop|open
+x-q|ULib.TX.Q|open
+dot-b-both|ULib.TB.Both|bind
+dot-b-inherited-a|ULib.TAHelper.InA|bind
+dot-c-both|ULib.TC.Both|bind
+dot-c-inherited-a|ULib.TAHelper.InA|bind
+dot-a-both|ULib.TAHelper.Both|bind

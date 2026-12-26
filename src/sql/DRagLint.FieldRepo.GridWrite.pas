@@ -673,7 +673,7 @@ const
   GROUP_EDITOR = 'editor:';
   POSITION_PREFIX = 'Position.';
   SELECT_ALL = '*';
-  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete');
+  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete', 'add-column');
   WHY_EDITOR_UNUSED ='editor %s: no item of the form uses it, so the form may not load it (write it in the designer first)';
   WHY_NO_SUCH_BAND = 'the view has no %s: moving a column into a band the form lacks is not offered (add the band in the designer)';
 

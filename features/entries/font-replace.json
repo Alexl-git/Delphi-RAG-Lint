@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint font-replace --project <x.dproj> --from \"Arial\" --to \"Segoe UI\"` shows every place that sets the old font, with file, line, old and new value. With `--apply` it writes them: all files or none, with a backup beside each. A binary form stays binary, and each file keeps its encoding and line ends.",
     "when": "Use it after `font-report` has shown a font you do not want any more.",
-    "example": "```text\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\"\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\" --apply\n```\n\nThe first command shows the places and writes nothing; the second one writes them. In the DL Console, pick **Project: Replace a font** on the Charts tab to tick the places.",
+    "example": "```text\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\"\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\" --apply\n```\n\nThe first command shows the places and writes nothing; the second one writes them. In the DL Console, pick **Project: Replace a font** on the Charts tab to tick the places. In RAD Studio, choose **drag-lint > Reports > Fonts of the project**, select a font and press **Replace this font...**.",
     "flags": "`--from` and `--to` name the fonts. Sizes stay; `--size-map \"8=9\"` changes them. `--select <file>` changes only the places you chose. `--include-alike` also takes other spellings. `--apply` writes. `--json`, `--preview-json` or `--html` choose another format."
   },
   "wikiPage": "font-replace",
@@ -93,9 +93,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.7.0",
+    "build": "2.8.0",
     "surfaceHash": "85dda70a5572b3236165ef19605cedc687c8a6d057fa07cf4dea932fbf26d97c"
   }
 }

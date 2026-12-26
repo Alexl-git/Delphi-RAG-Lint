@@ -294,7 +294,7 @@ TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean
 	.A0 FibTests.dpr builds
 	.A1 unit tests: SUMMARY present, fail=0, exit 0
 	.B1 restore of the schema-8 fixture
-	.B2 backup gives the fixture back byte for byte bar #DLREPO 12, META_VALUE=12 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers
+	.B2 backup gives the fixture back byte for byte bar #DLREPO 14, META_VALUE=14 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers
 	.B3 positive control: the fixture carries three FIB_VERSION lines
 	.C1 gen-fib-consumer writes 8 units + 4 forms (exit 0 each)
 	.C2 two runs give identical bytes (12 files)

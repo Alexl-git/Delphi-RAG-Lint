@@ -380,7 +380,7 @@ begin
   Assert.Contains(Answer, 'why: 2 warnings of 2 rules; 4 commits, 3 of them in the last 90 days of the history; 3 units use it');
   Assert.Contains(Answer, 'by number of findings alone: place 2');
   Assert.Contains(Answer, 'next: drag-lint lint ');
-  Assert.Contains(Answer, 'lines, not of a routine', 'the text says that commits are counted per file');
+  Assert.Contains(Answer, 'For a routine s = the commits its lines come from', 'the text says whose commits a routine has');
 end;
 
 procedure TDLV280RepairOrderTest.Routines_ByTheirOwnFindings;

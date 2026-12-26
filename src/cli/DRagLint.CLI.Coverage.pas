@@ -207,7 +207,7 @@ function StaleCoverageFiles(const pData: TCoverageData; const pIndexedPaths: TAr
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON,
   System.RegularExpressions, System.Generics.Collections, System.DateUtils,
   DRagLint.Core.CliError; // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors

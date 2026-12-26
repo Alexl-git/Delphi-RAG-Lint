@@ -480,6 +480,7 @@ end;
 
 const
   STEP = '  '; { one indent level }
+  ELSE_WOULD_MOVE = 'the else behind the statement would belong to the new if';
 
 function Row0(const N: TTSNode): Integer;
 begin
@@ -581,7 +582,7 @@ end;
 { empty-conditional, shape 'if c then else s'  ->  'if not c then s'. Declines (no edits)
   for every other shape, when a comment would be lost, or when the if is the THEN branch
   of an if-else (the new, shorter if would capture that else). }
-function FixEmptyThen(const F: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@6134 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not touch, and a flag would hide which guard fired
+function FixEmptyThen(const F: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@86a3 -- REVIEWED 2026-12-25: a guard-clause ladder; every Exit declines a shape the fix must not touch, and a flag would hide which guard fired
 var
   PF          : TParsedFile;
   I, Par, Cond: TTSNode;
@@ -591,12 +592,21 @@ var
   Indent, Rest: string;
   CondTxt, Neg: string;
   Body        : TStringBuilder;
+
+  { Notes why the finding stays when AStays is True; the answer is AStays. }
+  function Stays(AStays: Boolean; const AWhy: string): Boolean;
+  begin
+    Result:= AStays;
+    if AStays then NoteFixRefused(F, AWhy);
+  end;
+
 begin
   Result:= nil;
   PF:= TAstParseCache.Get(F.FilePath);
   if PF.Tree = nil then Exit;
   I:= FindIfElse(PF.Tree.RootNode, F.StartLine, F.StartCol, True);
-  if I.IsNull or (not NoDirectComment(I)) then Exit;
+  if Stays(I.IsNull, 'only an empty then branch in front of an else with a statement can be rewritten') then Exit;
+  if Stays(not NoDirectComment(I), 'a comment between the parts of the if would be lost') then Exit;
   KElse:= -1;
   for K:= 0 to I.ChildCount - 1 do
     if I.Child(K).NodeType = 'kElse' then
@@ -605,7 +615,7 @@ begin
       Break;
     end;
   { kThen must be directly followed by kElse, and a statement must follow }
-  if (KElse < 1) or (I.Child(KElse - 1).NodeType <> 'kThen') then Exit;
+  if (KElse < 1) or (I.Child(KElse - 1).NodeType <> 'kThen') then Exit;   { FindIfElse returned an empty then branch }
   E:= Default(TTSNode);
   for K:= KElse + 1 to I.ChildCount - 1 do
     if I.Child(K).NodeType <> ';' then
@@ -613,19 +623,19 @@ begin
       E:= I.Child(K);
       Break;
     end;
-  if E.IsNull then Exit;
+  if Stays(E.IsNull, 'both branches are empty: what stays is the condition alone') then Exit;
   Par:= I.Parent;
   if (not Par.IsNull) and (Par.NodeType = 'ifElse') then
     for K:= 0 to Par.ChildCount - 1 do
-      if (Par.Child(K).NodeType = 'kElse') and (Integer(I.StartByte) < Integer(Par.Child(K).StartByte)) then Exit;
-  if ElseFollows(ALines, EndRow0(I) + 1, Integer(I.EndPoint.Column) + 1) then
-  begin
-    NoteFixRefused(F, 'the else behind the statement would belong to the new if');
-    Exit;
-  end;
+      if (Par.Child(K).NodeType = 'kElse') and (Integer(I.StartByte) < Integer(Par.Child(K).StartByte)) then
+      begin
+        NoteFixRefused(F, ELSE_WOULD_MOVE);
+        Exit;
+      end;
+  if Stays(ElseFollows(ALines, EndRow0(I) + 1, Integer(I.EndPoint.Column) + 1), ELSE_WOULD_MOVE) then Exit;
   Cond:= I.ChildByField('condition');
-  if Cond.IsNull or (Row0(Cond) <> EndRow0(Cond)) then Exit;
-  if not WholeLines(I, ALines, Indent, Rest) then Exit;
+  if Stays(Cond.IsNull or (Row0(Cond) <> EndRow0(Cond)), 'the condition spans lines') then Exit;
+  if Stays(not WholeLines(I, ALines, Indent, Rest), 'the if shares a line with other code') then Exit;
   CondTxt:= Copy(ALines[Row0(Cond)], Integer(Cond.StartPoint.Column) + 1,
     Integer(Cond.EndPoint.Column) - Integer(Cond.StartPoint.Column));
   Neg:= if IsAtomicCondition(Cond) then 'not ' + CondTxt else 'not (' + CondTxt + ')';
@@ -636,13 +646,13 @@ begin
     if Row0(E) > Row0(I.Child(KElse)) then
     begin
       { the statement starts its own line: keep its lines, and their layout, as they are }
-      if Trim(Copy(ALines[Row0(E)], 1, Integer(E.StartPoint.Column))) <> '' then Exit;
+      if Stays(Trim(Copy(ALines[Row0(E)], 1, Integer(E.StartPoint.Column))) <> '', 'something stands in front of the statement of the else branch') then Exit;
       for R:= Row0(E) to R1 do Body.Append(sLineBreak + ALines[R]);
     end
     else
     begin
       { 'else s' on one line: move s down one level }
-      if (Row0(E) <> R1) or (Row0(I.Child(KElse)) <> R1) then Exit;
+      if Stays((Row0(E) <> R1) or (Row0(I.Child(KElse)) <> R1), 'the statement of the else branch starts behind the else and spans lines') then Exit;
       Body.Append(sLineBreak + Indent + STEP + Copy(ALines[R1], Integer(E.StartPoint.Column) + 1, MaxInt));
     end;
     Result:= ReplaceEdit(F, I, ALines, Body.ToString);

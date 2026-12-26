@@ -48,7 +48,7 @@ function RunRepoPathsVerb(const pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
-  System.SysUtils,
+  DRagLint.Core.CmdArgs, System.SysUtils,
   System.IOUtils,
   System.JSON,
   FireDAC.Comp.Client,

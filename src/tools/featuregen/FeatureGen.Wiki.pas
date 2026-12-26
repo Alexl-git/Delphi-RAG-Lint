@@ -885,13 +885,14 @@ var
   lRules, lCats: TArray<TJSONObject>;
   lR, lC: TJSONObject;
   lKeys: TArray<string>;
-  lTotal, lOn, lBuiltin, lScm, lFix, i: Integer;
+  lTotal, lOn, lBuiltin, lScm, lQuery, lFix, i: Integer;
 begin
   lRules := RuleList(pM);
   lTotal := StrToInt(Str(RuleSummary(pM), 'total'));
   lOn := 0;
   lBuiltin := 0;
   lScm := 0;
+  lQuery := 0;
   for lR in lRules do
   begin
     if IsTrue(lR, 'default_enabled') then
@@ -900,9 +901,12 @@ begin
       Inc(lBuiltin);
     if SameText(Str(lR, 'source'), 'scm') then
       Inc(lScm);
+    if SameText(Str(lR, 'source'), 'index-query') then
+      Inc(lQuery);
   end;
-  Result := Format('**%d rules. %d have an auto-fix. %d are on by default.** %d are built-in checks; %d are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.',
-    [lTotal, FixableCount(pM), lOn, lBuiltin, lScm]) + CRLF + CRLF;
+  Result := Format('**%d rules. %d have an auto-fix. %d are on by default.** %d are built-in checks; %d are external tree-sitter `.scm` rules you can read and extend in `rules\`%s. Run `drag-lint rules` for the always-current catalogue.',
+    [lTotal, FixableCount(pM), lOn, lBuiltin, lScm,
+    if lQuery > 0 then Format('; %d are samples of [your own queries on the index](own-rules)', [lQuery]) else '']) + CRLF + CRLF;
   Result := Result + '| Category | Rules | With auto-fix |' + CRLF + '|---|---:|---:|' + CRLF;
   lCats := Objects(RuleSummary(pM), 'per_category');
   SetLength(lKeys, Length(lCats));

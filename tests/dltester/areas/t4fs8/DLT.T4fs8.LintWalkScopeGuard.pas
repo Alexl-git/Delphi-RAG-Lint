@@ -1,7 +1,7 @@
 unit DLT.T4fs8.LintWalkScopeGuard;
 
 /// <summary>Twin of run_lint_walk_scope_guard.ps1: a `lint <folder> --db` walk skips (and names) files that are not project members (the compile closure of the indexed .dpr), neither fixes nor reports them, never filters an EXPLICIT file target, and skips BEFORE the parse (a file locked exclusively is never opened, while a locked member is, which proves the lock takes effect).</summary>
-/// <remarks>All 15 checks of the runner (setup, walk, report, explicit and the three lock controls). The fixture project is indexed through a manifest section (`index --all --config --only`) into a scratch DB; the lock is a TFileStream opened share-exclusive and held across the spawned engine run. No real database. Category t4fs8.</remarks>
+/// <remarks>All 15 checks of the runner (setup, walk, report, explicit and the three lock controls), and that the run with the locked member ends in order. The fixture project is indexed through a manifest section (`index --all --config --only`) into a scratch DB; the lock is a TFileStream opened share-exclusive and held across the spawned engine run. No real database. Category t4fs8.</remarks>
 
 interface
 
@@ -41,6 +41,8 @@ uses
 
 const
   LOCK_TIMEOUT_MS = 180000;
+  EXIT_INCOMPLETE = 2;
+  CHECK_LOCKED_EXIT = '4d and the run ends in order: exit 2, no FATAL';
 
 const
   UnitBody = 'unit {NAME};'#10'interface'#10'procedure Touch;'#10'implementation'#10'procedure Touch;'#10'var X: Integer;'#10'begin'#10'  X := 1;'#10'  X := X;'#10 +
@@ -100,15 +102,17 @@ begin
     FRec.Add('4a LOCKED NON-MEMBER: the walk never opened it (no SKIP line)', not S8MatchMulti(LockOut, 'SKIP .*OutOfClosure\.pas'));
     FRec.Add('4b and the in-closure finding is still reported', S8Match(LockOut, 'InClosure\.pas:\d+:\d+'));
     var LockIn: string;
+    var LockInExit: Integer;
     Lock:= TFileStream.Create(TPath.Combine(Src, 'InClosure.pas'), fmOpenRead or fmShareExclusive);
     try
-      { The run skips the locked member and then ends with FATAL (exit 3): a known engine defect (KNOWN-ISSUES-2.5), judged by the SKIP line only. }
-      var R2: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint', Src, '--db', Db], Fx.Work, LOCK_TIMEOUT_MS, True);
-      LockIn:= R2.StdOut + R2.StdErr;
+      var R2: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint', Src, '--db', Db], Fx.Work, LOCK_TIMEOUT_MS);
+      LockIn    := R2.StdOut + R2.StdErr;
+      LockInExit:= R2.ExitCode;
     finally
       Lock.Free;
     end;
     FRec.Add('4c POSITIVE CONTROL: locking a MEMBER does produce a SKIP line', S8MatchMulti(LockIn, 'SKIP .*InClosure\.pas'));
+    FRec.Add(CHECK_LOCKED_EXIT, (LockInExit = EXIT_INCOMPLETE) and not LockIn.Contains('FATAL'), 'exit ' + LockInExit.ToString);
   finally
     Fx.Free;
   end;
@@ -130,7 +134,7 @@ initialization
     'WALK: and it names the file it skipped', 'WALK: the fixable count reflects the SCOPED set', 'REPORT: the in-closure file IS still reported',
     'REPORT: the out-of-closure file is NOT reported', 'REPORT: and the skip is NAMED, not silent', 'EXPLICIT: pointing at the very same file DOES offer the fix',
     'EXPLICIT: and nothing is reported as skipped', '4a LOCKED NON-MEMBER: the walk never opened it (no SKIP line)', '4b and the in-closure finding is still reported',
-    '4c POSITIVE CONTROL: locking a MEMBER does produce a SKIP line']);
+    '4c POSITIVE CONTROL: locking a MEMBER does produce a SKIP line', CHECK_LOCKED_EXIT]);
   TDUnitX.RegisterTestFixture(TDLT4fs8LintWalkScopeGuardTest);
 
 end.

@@ -27,6 +27,7 @@ uses
   Winapi.Windows,
   Data.DB,
   FireDAC.Comp.Client,
+  DRagLint.Core.DirWalk,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.TextBackup,
   DRagLint.FieldRepoEd.Grid,
@@ -258,7 +259,7 @@ begin
   GFail := 0;
   Writeln('GRID ', RepoGridKind);
   Dir := TPath.Combine(TPath.GetTempPath, 'dl-field-repo-selftest-' + IntToStr(GetCurrentProcessId));
-  TDirectory.CreateDirectory(Dir);
+  CreateFolderIfMissing(Dir);
   RepoFile := TPath.Combine(Dir, 'selftest.dlrepo');
   BackupFile := TPath.Combine(Dir, 'selftest.txt');
   try

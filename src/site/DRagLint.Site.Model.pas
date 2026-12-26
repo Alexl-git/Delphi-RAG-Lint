@@ -183,6 +183,10 @@ type
     Kind: string;
     /// <summary>The qualified name of the project type it resolves to; '' outside the project.</summary>
     QName: string;
+    /// <summary>True for a type of the project, also when its page was left out.</summary>
+    IsOwn: Boolean;
+    /// <summary>True when the heritage gives it type arguments.</summary>
+    IsGeneric: Boolean;
   end;
 
   /// <summary>One page of the site.</summary>
@@ -391,6 +395,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Load(const pDb: string; pMaxPages: Integer);
+    /// <summary>Reads the pages and the names on them only: enough for Find, Resolve and ResolvePage.</summary>
+    /// <param name="pDb">The index (opened read-only).</param>
+    /// <exception cref="Exception">The index cannot be opened or read (the store's own exception).</exception>
+    /// <remarks>Without callers, impact, wiring and has-a edges, which take most of the time of Load.</remarks>
+    procedure LoadNames(const pDb: string);
     /// <summary>The kept page a type or unit name written on a page of unit pUnitQName names.</summary>
     /// <param name="pName">A qualified or short type / unit name.</param>
     /// <param name="pUnitQName">The unit of the page the name is written on (for an unqualified name).</param>
@@ -499,7 +508,7 @@ const
     'ORDER BY u.file_id, CASE WHEN u.section = ''interface'' THEN 0 ELSE 1 END, u.start_line, u.start_col, ' +
     'u.unit_name';
   SQL_ANCESTORS =
-    'SELECT symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id FROM type_ancestors ' +
+    'SELECT symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_type_args FROM type_ancestors ' +
     'ORDER BY symbol_id, ordinal';
   SQL_FACTS =
     'SELECT symbol_id, sql_reads, sql_writes, dfm_event FROM symbol_facts WHERE sql_reads IS NOT NULL OR ' +
@@ -813,7 +822,7 @@ type
   public
     constructor Create(pModel: TSiteModel; pQ: TFDQuery; const pStore: ISymbolStore);
     destructor Destroy; override;
-    procedure Run(pMaxPages: Integer);
+    procedure Run(pMaxPages: Integer; pNamesOnly: Boolean);
   end;
 
 constructor TSiteLoader.Create(pModel: TSiteModel; pQ: TFDQuery; const pStore: ISymbolStore);
@@ -1193,6 +1202,7 @@ begin
       var FName:= FQ.FieldByName('ancestor_name');
       var FKind:= FQ.FieldByName('ancestor_kind');
       var FTarget:= FQ.FieldByName('ancestor_symbol_id');
+      var FArgs:= FQ.FieldByName('ancestor_type_args');
       while not FQ.Eof do
       begin
         var Id:= FId.AsLargeInt;
@@ -1203,6 +1213,8 @@ begin
           var A: TSiteAncestor;
           A.Name:= TextOf(FName);
           A.Kind:= TextOf(FKind);
+          A.IsOwn:= not FTarget.IsNull;
+          A.IsGeneric:= TextOf(FArgs) <> '';
           var Target: TSitePage:= nil;
           if not FTarget.IsNull then
             FPageOfId.TryGetValue(FTarget.AsLargeInt, Target);
@@ -1522,7 +1534,7 @@ begin
   end;
 end;
 
-procedure TSiteLoader.Run(pMaxPages: Integer);
+procedure TSiteLoader.Run(pMaxPages: Integer; pNamesOnly: Boolean);
 begin
   LoadDocs(FQ, FDocs, FOwnDocs);
   ReadFacts;
@@ -1546,6 +1558,8 @@ begin
     end;
   FModel.BuildLinks;
   ReadSymbolUrls;
+  if pNamesOnly then
+    Exit;
   ResolveHasA;
   ReadCallers;
   ReadWiring;
@@ -1553,21 +1567,31 @@ end;
 
 { TSiteModel loading }
 
-procedure TSiteModel.Load(const pDb: string; pMaxPages: Integer);
+procedure LoadModel(pModel: TSiteModel; const pDb: string; pMaxPages: Integer; pNamesOnly: Boolean);
 begin
   var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDb, True);
   var Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= (Store as TSQLiteSymbolStore).GetConnection;
-    var Loader:= TSiteLoader.Create(Self, Q, Store);
+    var Loader:= TSiteLoader.Create(pModel, Q, Store);
     try
-      Loader.Run(pMaxPages);
+      Loader.Run(pMaxPages, pNamesOnly);
     finally
       Loader.Free;
     end;
   finally
     Q.Free;
   end;
+end;
+
+procedure TSiteModel.Load(const pDb: string; pMaxPages: Integer);
+begin
+  LoadModel(Self, pDb, pMaxPages, False);
+end;
+
+procedure TSiteModel.LoadNames(const pDb: string);
+begin
+  LoadModel(Self, pDb, 0, True);
 end;
 
 end.

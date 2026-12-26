@@ -152,6 +152,10 @@ type
     Keep: TFunc<string, Boolean>;
     /// <summary>True when the run was narrowed by --rule, to one rule or to a list (2.9). NarrowRule holds only a single one.</summary>
     Narrowed: Boolean;
+    /// <summary>The rule --fix-rule names, or '' (2.9).</summary>
+    /// <remarks>Set by the lint of one file after Make. A lane that leaves a line to another rule still reports it when the fix of its
+    /// own rule is asked for.</remarks>
+    FixAsked: string;
     /// <summary>True when this run reports ARuleId (no --rule, or --rule ARuleId).</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
     /// <returns>False when --rule names another rule, when Keep is set and drops ARuleId, or when ARuleId already

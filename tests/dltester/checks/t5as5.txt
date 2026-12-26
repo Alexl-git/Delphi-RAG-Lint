@@ -83,7 +83,7 @@ TDLT5as5BaselineTestsTest.BaselineExeExitsZero
 	.check 11: the lint-tree JSON still HAS a not_reportable key (the fence that stops the next assertion passing vacuously)
 	.check 12: A1 is STILL bound: it is nulled by the scoped universe and re-binds (uEnumUse cannot see uEnumDecl2)
 	.check 12: A4 is STILL bound: cmdOther is untouched by the edit
-	.check 12: A5 is now NULL: uEnumDecl2 interface const cmdLoad shadows it (R3c)
+	.check 12: A5 now binds to the interface const uEnumDecl2.cmdLoad: the unit named last wins
 	.check 12: incremental index exits 0
 	.check 12: the calls stage ran SCOPED (a WHOLE-DB pass would mask the trap)
 	.check 13: MECHANISM (pinned, R12): "enum-values:" reports collapsed = 0 -- rule 0 measured inert; non-zero = re-evaluate rule 0, not a regression
@@ -94,8 +94,8 @@ TDLT5as5BaselineTestsTest.BaselineExeExitsZero
 	.check 13: the twins share qualified_name AND (start_line, end_line)
 	.check 14: R1: not-visible = 0 -- every candidate name in fixture A has a reachable declaration
 	.check 14: R2: ambiguous = 1 -- N4 only (uEnumBoth sees TCmd.cmdDelta and TOther.cmdDelta)
-	.check 14: R3: shadowed = 2 -- N2 (local, R3a) and N3 (unit const, R3c)
-	.check 14: Shape A: bare reads bound (A1-A5 + pvHidden; N2/N3/N4 decline)
+	.check 14: R3: shadowed = 1 -- N2 (local, R3a)
+	.check 14: Shape A: bare reads bound (A1-A5 + pvHidden + N3 to its const; N2/N4 decline)
 	.check 14: Shape B: qualified bound (B1, B2)
 	.check 14: the UNMUTATED fixture-A index printed exactly one "enum-values:" counter line
 	.check 14: the printed counters reconcile: bound + not-visible + ambiguous + shadowed = candidates

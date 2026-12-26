@@ -72,7 +72,7 @@ const
   EXPECTED = '.expected.pas';
   { these need the ancestors of the class to be known }
   LIBRARY_RULES: array[0..2] of string = ('with-statement', 'nested-with', 'with-hides-outer-symbol');
-  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  { opened read-only; the case passes as skipped without it }
+  LIBRARY_SOURCE = 'tests\lint-claims\b\library';  { a stand-in with TObject: the installed index may be in a rebuild }
 
 type
   /// <summary>Supplies the fixtures of the edge inputs, one case per unit.</summary>
@@ -178,7 +178,12 @@ end;
 function ApplyFix(const pWork, pRule: string): string;
 begin
   var Db: string:= TPath.Combine(pWork, 'i.sqlite');
-  var Lib: string:= if MatchText(pRule, LIBRARY_RULES) then LIBRARY_DB else 'none';
+  var Lib: string:= 'none';
+  if MatchText(pRule, LIBRARY_RULES) then
+  begin
+    Lib:= TPath.Combine(pWork, 'library.sqlite');
+    TDLEngine.Run(['index', TDLPaths.Repo(LIBRARY_SOURCE), '--db', Lib, '--library-db', 'none'], pWork);
+  end;
   TDLEngine.Run(['index', pWork, '--db', Db, '--library-db', Lib], pWork);
   Result:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', Lib, '--rule', pRule, '--fix', '--fix-rule', pRule, '--apply',
     '--no-backup', '--no-compile-gate'], pWork).Both;
@@ -187,8 +192,6 @@ end;
 procedure TLineDeleteTest.FixKeepsOtherCode(const pCase: string);
 begin
   var Rule: string:= pCase.Split(['~'])[0];
-  if MatchText(Rule, LIBRARY_RULES) and not TFile.Exists(LIBRARY_DB) then
-    Assert.Pass('SKIP: no platform library (' + LIBRARY_DB + ')');
   var Work: string:= TDLWorkDir.New('v270linedel');
   try
     Prepare(Work, pCase);

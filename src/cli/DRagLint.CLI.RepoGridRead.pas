@@ -95,7 +95,7 @@ function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string; var pWa
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.JSON,

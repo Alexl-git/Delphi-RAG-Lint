@@ -214,7 +214,6 @@ uses
   , System.Generics.Defaults
   , System.Diagnostics
   , System.IOUtils
-  , DRagLint.Storage.IndexAge
   , DRagLint.Lint.RuleGuard
   , DRagLint.Core.LintBudget  // dl:unit DRagLint.Core.LintBudget accepted -- 1.52 BUDGET: the frame drives the per-rule budget clock and emits its rule-skipped-budget note, so the ids travel with the clock
   , DRagLint.V151.APP
@@ -300,9 +299,14 @@ uses
   , DRagLint.V210.LockRules
   , DRagLint.V210.SecretFiles
   , DRagLint.V280.FontRules
+  , DRagLint.V290.ProofRules
   , DRagLint.V280.FontFiles
+  , DRagLint.V290.SilentShapes
+  , DRagLint.V290.LocalRules
+  , DRagLint.V290.OtherShapes
   , DRagLint.V230.LabelFocus
   , DRagLint.V270.PathRules
+  , DRagLint.V290.NewbRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
@@ -506,10 +510,17 @@ begin
     // 2.8 FONTLIC28: fonts a PC may not have (form and code), and font files that go out with the program (also setup scripts); all OFF.
     Lane('FONTS',    TV280FontRules.Catalog, TV280FontRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('FONTFILES', TV280FontFileRules.Catalog, TV280FontFileRules.CheckFile, NoFileCheck, NoBytesCheck, TV280FontFileRules.CheckProject),
+    // 2.9 W3-1: more shapes for six older rules; no rule of its own.
+    Lane('SILENT29', TV290SilentShapes.Catalog, TV290SilentShapes.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('LOCAL29', TV290LocalRules.Catalog, TV290LocalRules.CheckFile, NoFileCheck, NoBytesCheck, TV290LocalRules.CheckProject),
+    Lane('PROOF29',  TV290ProofRules.Catalog, TV290ProofRules.CheckFile, NoFileCheck, NoBytesCheck, TV290ProofRules.CheckProject),
+    // 2.9 W3-2: more shapes for double-free and needless-exit; no rule of its own.
+    Lane('OTHER29', TV290OtherShapes.Catalog, TV290OtherShapes.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
     // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait; 2.8: main-thread-deadlock and
     // waitfor-synchronize-deadlock (project-wide, over resolved calls).
+    Lane('NEWB29',   TV290NewbRules.Catalog, TV290NewbRules.CheckFile, NoFileCheck, NoBytesCheck, TV290NewbRules.CheckProject),
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),

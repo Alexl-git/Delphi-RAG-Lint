@@ -9,6 +9,8 @@ compares it with this table.
 | `query --name` | 0 | 1 | 2 | 2 | 2 |
 | `query --qname` | 0 | 1 | 2 | 2 | 2 |
 | `query --text` | 0 | 1 | 2 | 2 | 2 |
+| `query --pattern` | 0 | 1 | 2 | 2 | 2 |
+| `query --scm` | 0 | 1 | 2 | 2 | 2 |
 | `query --name-like` | 0 | 0 | 2 | 2 | 2 |
 | `query --concept` | 0 | 1 | 2 | 2 | 2 |
 | `query find-callers` | 0 | 1 | 2 | 2 | 2 |

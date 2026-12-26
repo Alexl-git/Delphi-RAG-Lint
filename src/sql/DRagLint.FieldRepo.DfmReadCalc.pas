@@ -64,6 +64,9 @@ type
     Fields: TArray<TDfmrCodeField>;
     /// <summary>Every component of the form (used to note form-specific code).</summary>
     Components: TArray<string>;
+    /// <summary>True for a dataset event: `X.FieldByName('F')` and `X['F']` of a field without a component stay as they are,
+    /// with the DataSet parameter as X. False: they block the body.</summary>
+    KeepsNames: Boolean;
   end;
 
   /// <summary>One body read from a handler.</summary>
@@ -83,6 +86,8 @@ type
     /// <summary>Component names (lower case) of every field of the dataset the kept code names, read or written, in
     /// the order they occur; a join gives a calc field the one table of these (design 2026-11-26-join-field-origin).</summary>
     FieldsUsed: TArray<string>;
+    /// <summary>Fields the code names by text and that have no component (TDfmrCodeContext.KeepsNames), upper case.</summary>
+    NamesUsed: TArray<string>;
   end;
 
   /// <summary>The whole body of a handler, word for word (1.69, grid view events).</summary>
@@ -366,6 +371,7 @@ type
     FFormNames: TStringList;
     FReads: TArray<string>; // calculated fields the scanned statement reads (or writes in an assignment kept whole)
     FUsed: TArray<string>;  // every dataset field the kept code names, lower case
+    FNames: TArray<string>; // fields without a component the kept code names by text, upper case
     FInline: TArray<string>; // names inline declarations make (WholeBody)
     FDead: TList<TByteRange>; // conditions of an if whose branches are all cut: their fields compute nothing kept
     procedure ReadHeader;
@@ -398,6 +404,7 @@ type
     procedure AddEdit(const pNode: TTSNode; const pText: string);
     procedure UseField(const pNode: TTSNode; const pField: TDfmrCodeField; const pMember: string = '');
     procedure UseByName(const pNode: TTSNode; const pName, pMember: string);
+    procedure KeepName(const pNode: TTSNode; const pName: string);
     procedure ScanDot(const pNode: TTSNode);
     procedure ScanIdentifier(const pNode: TTSNode);
     procedure Scan(const pNode: TTSNode);
@@ -1019,12 +1026,28 @@ begin
     AddEdit(pNode, MACRO_OPEN + pField.MacroName + MACRO_CLOSE + (if pMember = '' then '' else '.' + pMember));
 end;
 
+{ A field without a component: its name says all, only the dataset in front of it is the form's own. }
+procedure THandler.KeepName(const pNode: TTSNode; const pName: string);
+var
+  VReceiver: TTSNode;
+begin
+  VReceiver := pNode;
+  while not IsDatasetName(VReceiver) do
+    VReceiver := VReceiver.NamedChild(0);
+  if not SameText(NodeText(FSource, VReceiver), FStdParams[0]) then
+    AddEdit(VReceiver, FStdParams[0]);
+  if not MatchStr(UpperCase(pName), FNames) then
+    FNames := FNames + [UpperCase(pName)];
+end;
+
 procedure THandler.UseByName(const pNode: TTSNode; const pName, pMember: string);
 var
   VField: TDfmrCodeField;
 begin
   if FieldByDataName(pName, VField) then
     UseField(pNode, VField, pMember)
+  else if FContext.KeepsNames then
+    KeepName(pNode, pName)
   else
     Problem(Format(NO_FIELD, [if pNode.NodeType = N_SUBSCRIPT then NodeText(FSource, pNode) else MEMBER_BY_NAME + '(''' + pName + ''')']));
 end;
@@ -1325,6 +1348,7 @@ begin
   Result.Blocked := string.Join('; ', FProblems.ToStringArray);
   Result.FormNames := FFormNames.ToStringArray;
   Result.FieldsUsed := FUsed;
+  Result.NamesUsed := FNames;
 end;
 
 function THandler.CalcBody(const pField: string): TDfmrBody;

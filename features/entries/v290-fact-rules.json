@@ -1,0 +1,50 @@
+{
+  "id": "v290-fact-rules",
+  "title": "Files under a lock or in frequent events, old names in comments (three rules)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "Reports a lock held while a file, database or network is used, a file read in a paint, typing or timer event, and a comment that names a missing member",
+  "intro": "Read this to see what the three rules report, what keeps each of them silent, and what they found in real code.",
+  "help": {
+    "what": "Three lint rules, all OFF by default, no automatic fix. lock-held-over-io and io-in-frequent-ui-event follow the calls of a project and run in lint-all only. comment-names-missing-member runs in lint and lint-all and needs an index.",
+    "when": "Use the first two when a program stands still for moments: they name the call and the way to it. Use the third after you renamed or removed methods.",
+    "example": "drag-lint lint-all --db App.sqlite --enable lock-held-over-io,io-in-frequent-ui-event",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
+  },
+  "wikiPage": "fact-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable lock-held-over-io"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint Orders.pas --db <db> --rule comment-names-missing-member"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which lock is held while a file or the database is used?",
+      "command": "drag-lint lint-all --db <db> --rule lock-held-over-io"
+    },
+    {
+      "ask": "Which paint, typing or timer event reads a file?",
+      "command": "drag-lint lint-all --db <db> --rule io-in-frequent-ui-event"
+    },
+    {
+      "ask": "Which comments name a method that no longer exists?",
+      "command": "drag-lint lint-all --db <db> --rule comment-names-missing-member"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "429d351855fd1222ffad56acda91b55f29402b13dc879dba7e1ab22873ee1f0b"
+  }
+}

@@ -17,4 +17,4 @@ run_stage_progress_guard.ps1 -> DLT.T4as3.StageProgressGuard   (6 tests) DELETED
 run_stage_stream_count_step_guard.ps1 -> DLT.T4as3.StageStreamCountStepGuard   (4 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 4 of 4)
 run_too_many_exit_points_exit_value.ps1 -> DLT.T4as3.TooManyExitPointsExitValue   (7 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 5 of 7)
 run_typemap_inline_vars.ps1 -> DLT.T4as3.TypemapInlineVars   (4 tests) DELETED 1.69 TEST-CONV3 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 1 of 4)
-PARTIAL: none. HANDED to DTEST4F: run_stage_engine_scope_guard.ps1 (pure PowerShell splat check).
+PARTIAL: none. HANDED to DTEST4F: the splat check of build\stage-engine.ps1 (area v290pszero29 since 2.9).

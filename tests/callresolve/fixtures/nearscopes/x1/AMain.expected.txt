@@ -1,0 +1,14 @@
+before-loc|AMain.Loc|bind
+before-par|AMain.Par|bind
+inside-deep|AMain.Deep|bind
+after-loc|AMain.Loc|bind
+after-par|AMain.Par|bind
+after-inl|AMain.Inl|bind
+after-deep|AMain.Deep|bind
+after-con|AMain.Con|bind
+same-line-par|AMain.Par|bind
+second-loc|AMain.Loc|bind
+second-par|AMain.Par|bind
+second-inl|AMain.Inl|bind
+method-after|AMain.TBox.Memb|bind
+method-after-self|AMain.TBox.Memb|bind

@@ -1,0 +1,20 @@
+{
+  "id": "own-class-member-count",
+  "title": "A class has more than 60 members",
+  "description": "Sample. Methods, fields and properties count; the number is in the HAVING line.",
+  "severity": "info",
+  "category": "structure",
+  "enabled": false,
+  "message": "{symbol} has {members} members",
+  "needs": { "tables": ["symbols", "files"] },
+  "sql": [
+    "SELECT f.path AS file, c.start_line AS line, c.start_col AS col, c.name AS symbol, count(*) AS members",
+    "FROM symbols c",
+    "JOIN symbols m ON m.parent_id = c.id AND m.kind IN ('method', 'constructor', 'destructor', 'field', 'property')",
+    "JOIN files f ON f.id = c.file_id",
+    "WHERE c.kind = 'class'",
+    "GROUP BY c.id",
+    "HAVING count(*) > 60",
+    "ORDER BY members DESC"
+  ]
+}

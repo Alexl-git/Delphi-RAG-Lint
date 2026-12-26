@@ -407,32 +407,22 @@ begin
   CreateFolderIfMissing('');   { no folder part: nothing to do, no error }
 end;
 
-/// <returns>The index of the first of pParts that pPath contains; -1 = none.</returns>
-function IndexOfPart(const pPath: string; const pParts: array of string): Integer;
-begin
-  for var I: Integer:= 0 to High(pParts) do
-    if pPath.Contains(pParts[I]) then Exit(I);
-  Result:= -1;
-end;
-
 procedure THygEnsureDirTests.NoRacyFolderCreationInParallelCode;
 const
-  { all of src, without: the IDE plugin (one process), the field repository units (one user command), and the GUI tools }
-  OUTSIDE: array[0..2] of string = ('\delphi-plugin\', '\sql\DRagLint.FieldRepo.', '\tools\');
-  INSIDE: array[0..1] of string = ('\tools\data-modules\', '\tools\featuregen\');
+  OUTSIDE = '\delphi-plugin\'; { all of src without the IDE plugin: one process }
   MIN_FILES = 100;
 begin
   var Files: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('src'), '*.pas', TSearchOption.soAllDirectories);
   var Hits: TArray<string>:= nil;
-  { a call at the start of code: a quoted name in a rule list and a comment are no hit }
-  var Call: TRegEx:= TRegEx.Create('^[^''/{]*\b(TDirectory\.CreateDirectory|ForceDirectories)\s*\(');
+  { a call in code: a quoted name in a rule list and a comment are no hit }
+  var Literal: TRegEx:= TRegEx.Create('''[^'']*''');
+  var Call: TRegEx:= TRegEx.Create('^[^/{]*\b(TDirectory\.CreateDirectory|ForceDirectories)\s*\(');
   for var F: string in Files do
-    if (not F.Contains('\tests\')) and (not F.EndsWith('Core.DirWalk.pas'))
-      and ((IndexOfPart(F, OUTSIDE) < 0) or (IndexOfPart(F, INSIDE) >= 0)) then
+    if not F.Contains('\tests\') and not F.EndsWith('Core.DirWalk.pas') and not F.Contains(OUTSIDE) then
     begin
       var Lines: TArray<string>:= TFile.ReadAllLines(F);
       for var I: Integer:= 0 to High(Lines) do
-        if Call.IsMatch(Lines[I]) then Hits:= Hits + [Format('%s:%d', [ExtractFileName(F), I + 1])];
+        if Call.IsMatch(Literal.Replace(Lines[I], '''''')) then Hits:= Hits + [Format('%s:%d', [ExtractFileName(F), I + 1])];
     end;
   Assert.IsTrue(Length(Files) > MIN_FILES, 'the scan found the sources');
   Assert.AreEqual(0, Integer(Length(Hits)), Format('%d racy folder creations: %s', [Length(Hits), string.Join(' ', Hits)]));

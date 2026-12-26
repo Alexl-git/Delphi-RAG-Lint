@@ -1179,6 +1179,7 @@ TDLCrWithScopeBindTest.WProperty
 TDLCrWithScopeBindTest.WRcvReceiverTypedThroughWith
 TDLCrWithScopeBindTest.WReadField
 @TDLCrWriteRefsBindTest.Check1WriteBinds
+	.NEG-AMBIGUOUS
 	.W-AFTER-WITH
 	.W-ANCESTOR-FIELD
 	.W-CLASS-VAR
@@ -1195,7 +1196,6 @@ TDLCrWithScopeBindTest.WReadField
 	.W-WITH-FALLTHROUGH
 	.W-WITH-MEMBER
 @TDLCrWriteRefsBindTest.Check2WriteStaysUnbound
-	.NEG-AMBIGUOUS
 	.NEG-NOT-FOUND
 	.NEG-OWN-NAME
 	.NEG-RESULT
@@ -1204,7 +1204,7 @@ TDLCrWriteRefsBindTest.Check3aNoNonMemberRows
 TDLCrWriteRefsBindTest.Check3bMemberWritesOwnRow
 TDLCrWriteRefsBindTest.Check4LogLinePinsCounters
 TDLCrWriteRefsBindTest.Check5ReindexWasScoped
-TDLCrWriteRefsBindTest.Check5UsedUnitNowAmbiguous
+TDLCrWriteRefsBindTest.Check5UsedUnitNamedLastWins
 @TDLCrWriteRefsBindTest.Check5WriteStillBinds
 	.W-AFTER-WITH
 	.W-ANCESTOR-FIELD

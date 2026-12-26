@@ -3,7 +3,8 @@ unit DRagLint.V210.RegexInLoop;
 { regex-created-in-loop (refactoring, hint): a TRegEx created in the body or condition of a loop from a pattern the loop does
   not change -- TRegEx.Create(P), or a static TRegEx.IsMatch / Match / Matches / Replace / Split(S, P), which creates one on
   every call. The RTL keeps no cache of compiled patterns. The pattern must be built from literals, constants and variables that
-  nothing in the loop writes; anything else is not reported. Code in an anonymous method inside the loop is not judged. }
+  nothing in the loop writes; anything else is not reported. Code in an anonymous method inside the loop is not judged, and
+  (2.9) neither is a call whose pass is the last one: its value goes into an Exit or a raise, or a Break / Exit always follows. }
 
 interface
 
@@ -125,6 +126,101 @@ begin
   Result:= not WrittenIn(AUnit, ALoop, LName, APattern);
 end;
 
+{ How the pass that evaluates a node ends. }
+type
+  TLoopLeave = (llStays, llBreak, llRoutine);
+
+const
+  { Nodes whose children run one after the other. }
+  SEQUENCES: array[0..2] of string = ('block', 'statements', 'repeat');
+  N_TRY = 'try';
+  N_RAISE = 'raise';
+  W_EXIT = 'exit';
+  W_BREAK = 'break';
+  W_CONTINUE = 'continue';
+  WORD_ENDS: array[0..2] of string = ('', '(', ';');
+
+{ True when the statement text AText is the word AWord alone or with an argument list. }
+function IsLeaveWord(const AText, AWord: string): Boolean;
+begin
+  Result:= AText.StartsWith(AWord) and MatchStr(AText.Substring(Length(AWord)).Trim.Substring(0, 1), WORD_ENDS);
+end;
+
+{ True when ANode holds a Continue: the statements after it may not run. }
+function MayContinue(const AUnit: TV210Unit; const ANode: TTSNode): Boolean;
+begin
+  if ANode.NodeType = V210_IDENT then Exit(AUnit.Low(ANode) = W_CONTINUE);
+  Result:= False;
+  for var LChild: TTSNode in V210Children(ANode) do
+    if MayContinue(AUnit, LChild) then Exit(True);
+end;
+
+{ What the statement ANode does itself when it runs. A raise under a try inside the loop may be handled there, so it stays. }
+function LeaveOf(const AUnit: TV210Unit; const ANode: TTSNode; AInTry: Boolean): TLoopLeave;
+begin
+  Result:= llStays;
+  var LText: string:= AUnit.Low(ANode).Trim;
+  if IsLeaveWord(LText, W_BREAK) then Result:= llBreak
+  else if IsLeaveWord(LText, W_EXIT) or ((ANode.NodeType = N_RAISE) and not AInTry) then Result:= llRoutine;
+end;
+
+{ True when a try stands between ANode and ALoop. }
+function UnderTry(const ANode, ALoop: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LUp: TTSNode:= ANode.Parent;
+  while not (LUp.IsNull or V210Same(LUp, ALoop)) do
+  begin
+    if LUp.NodeType = N_TRY then Exit(True);
+    LUp:= LUp.Parent;
+  end;
+end;
+
+{ How the pass of ALoop that evaluates ANode ends: the value goes into an Exit or a raise, or a statement that always follows
+  in the same block leaves the loop. Such a pass is the last one, so ANode is evaluated once for the whole loop. }
+function PassEnd(const AUnit: TV210Unit; const ANode, ALoop: TTSNode): TLoopLeave;
+begin
+  Result:= llStays;
+  var LInner: TTSNode:= ANode;
+  while not (LInner.IsNull or V210Same(LInner, ALoop)) do
+  begin
+    var LTry: Boolean:= UnderTry(LInner, ALoop);
+    if MatchStr(LInner.NodeType, [V210_CALL, V210_STATEMENT, N_RAISE]) then Result:= LeaveOf(AUnit, LInner, LTry);
+    if Result <> llStays then Exit;
+    var LUp: TTSNode:= LInner.Parent;
+    if MatchStr(LUp.NodeType, SEQUENCES) then
+    begin
+      var LSure: Boolean:= not MayContinue(AUnit, LInner);
+      for var LNext: TTSNode in V210Children(LUp) do
+        if LSure and (LNext.StartByte >= LInner.EndByte) then
+        begin
+          Result:= LeaveOf(AUnit, LNext, LTry);
+          if Result <> llStays then Exit;
+          LSure:= not MayContinue(AUnit, LNext);
+        end;
+    end;
+    LInner:= LUp;
+  end;
+end;
+
+{ The innermost loop that evaluates ANode more than once; a null node when there is none. A Break leaves one loop only: the
+  loop around it runs ANode again. }
+function RepeatingLoop(const AUnit: TV210Unit; const ANode: TTSNode): TTSNode;
+begin
+  Result:= LoopAround(ANode);
+  var LFrom: TTSNode:= ANode;
+  while not Result.IsNull do
+    case PassEnd(AUnit, LFrom, Result) of
+      llStays: Exit;
+      llBreak:
+        begin
+          LFrom:= Result;
+          Result:= LoopAround(LFrom);
+        end;
+      llRoutine: Exit(Default(TTSNode));
+    end;
+end;
+
 procedure Scan(const AUnit: TV210Unit; const AOut: TList<TLintFinding>);
 begin
   var LCalls: TList<TTSNode>:= TList<TTSNode>.Create;
@@ -134,7 +230,7 @@ begin
     begin
       var LPattern: TTSNode:= PatternOf(AUnit, LCall);
       if LPattern.IsNull then Continue;
-      var LLoop: TTSNode:= LoopAround(LCall);
+      var LLoop: TTSNode:= RepeatingLoop(AUnit, LCall);
       if LLoop.IsNull or not Unchanging(AUnit, LLoop, LPattern, LPattern) then Continue;
       AOut.Add(AUnit.Finding(RULE_REGEX_LOOP, V210_HINT, Format('%s compiles the same pattern on every pass of the loop at line %d. ' +
         'Create one TRegEx before the loop and call its methods', [AUnit.Text(LCall.ChildByField(V210_F_ENTITY)),

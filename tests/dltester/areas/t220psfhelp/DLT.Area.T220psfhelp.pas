@@ -17,7 +17,6 @@ uses
   DLT.T220psfhelp.ExeStamp,
   DLT.T220psfhelp.ExeFreshnessGuard,
   DLT.T220psfhelp.EngineCompanionDllsGuard,
-  DLT.T220psfhelp.DefaultEngineFallbackGuard,
-  DLT.T220psfhelp.ParadoxRunnerGate;
+  DLT.T220psfhelp.DefaultEngineFallbackGuard;
 
 end.

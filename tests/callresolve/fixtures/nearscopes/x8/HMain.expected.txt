@@ -1,0 +1,5 @@
+field-count|HMain.FCount|bind
+field-both|HMain.FBoth|bind
+field-open|HLib.TBase.FOpen|bind
+field-prop|HMain.Prop|bind
+field-const|HMain.CName|bind

@@ -839,7 +839,8 @@ type
     /// compiler does: the unit used LAST wins, whatever the spelling at the site (identifiers are
     /// case-insensitive, so `IDYES` after `uses LibWin, LibGfx` is LibGfx.idYes). A visible library
     /// TYPE of the name still declines a value read, and a name no listed unit declares falls back to
-    /// the own-uses / spelling rules. Not thread-safe: one resolver thread owns the oracle.</remarks>
+    /// the own-uses / spelling rules. A private member of a library ancestor is passed over while it is
+    /// set: no unit of the project sees one. Not thread-safe: one resolver thread owns the oracle.</remarks>
     property SiteUses: TArray<string> read FSiteUses write FSiteUses;
     /// <summary>150-RS1 (4): the project's unit scope names (DCC_Namespace, lower-cased), set once
     /// by the resolver; nil = not known.</summary>

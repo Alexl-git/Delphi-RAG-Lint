@@ -92,7 +92,7 @@ type
 const
   MINUTES_PER_HOUR = 60;
   { Per-rule estimates (minutes per finding): quick mechanical edits 1-3, a local code change 5, a design decision 10-20. }
-  RULE_TABLE: array[0..30] of TRuleMinutes = (
+  RULE_TABLE: array[0..31] of TRuleMinutes = (
     (Rule: 'unused-global'; Minutes: 2),
     (Rule: 'unused-local'; Minutes: 1),
     (Rule: 'unused-private-member'; Minutes: 2),
@@ -103,6 +103,7 @@ const
     (Rule: 'bare-except'; Minutes: 5),
     (Rule: 'try-except-swallowed'; Minutes: 5),
     (Rule: 'object-leak'; Minutes: 10),
+    (Rule: 'maybe-object-leak'; Minutes: 10),
     (Rule: 'magic-literal'; Minutes: 2),
     (Rule: 'line-too-long'; Minutes: 1),
     (Rule: 'missing-doc'; Minutes: 5),

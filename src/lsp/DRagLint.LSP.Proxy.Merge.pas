@@ -2665,7 +2665,7 @@ begin
       { The position exactly as TLSPServer.HandleCompletion converts it: LSP is
         0-based, the completion builder 1-based (hover and definition convert
         back). }
-      P:= TPendingRequest.Create(Path, Line0 + 1, Col0 + 1);  // dl:ok object-leak@f6d1 -- reference counted: owned by FPending (or Release on the Full path) and by the job (AddRef/Release); Release frees
+      P:= TPendingRequest.Create(Path, Line0 + 1, Col0 + 1);  // dl:ok maybe-object-leak@f6d1 -- reference counted: owned by FPending (or Release on the Full path) and by the job (AddRef/Release); Release frees
       P.FKind:= Kind;
       { initialize: nothing to compute; MergeReply edits the capabilities. }
       if Kind = rkInitialize then P.FDone.SetEvent;

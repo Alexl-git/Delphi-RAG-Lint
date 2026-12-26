@@ -11,7 +11,7 @@
     "what": "`drag-lint repo describe --table <T> --repo <file>` prints every field of one repository table with its attributes (kind, type, size, caption, width, events) and where each value comes from, as text or JSON. With --form and --view it overlays the form and view values on the table defaults. It only reads the repository.",
     "when": "Use it when a tool, a grid provider or a script needs to know what the field repository holds for one table, or when you want to see why a grid column shows a given caption or width.",
     "example": "```text\ndrag-lint repo describe --table ORDERS --repo orders.dlrepo --json\n```\n\nprints one object per field, for example `{\"field\":\"STATUS\",\"kind\":\"data\",\"size\":1,...}`. Add `--form TOrdersForm --view grdOrdersView` to see the values that form uses.",
-    "flags": "--table `<T>` is required; --repo `<file>` or --project `<project file>` picks the repository; --form `<F>` with --view `<V>` adds the overlay; --kinds `<list>` keeps only those field kinds; --json prints JSON instead of text."
+    "flags": "--table `<T>` is required; --repo `<file>` or --project `<project file>` picks the repository; --form `<F>` with --view `<V>` adds the overlay; --kinds `<list>` keeps only those field kinds; --json prints JSON instead of text; --event-sides adds to it which side runs each stored event (the text form always says it)."
   },
   "wikiPage": "repo-describe",
   "surfaces": [
@@ -20,7 +20,7 @@
       "verb": "repo",
       "sub": "describe",
       "example": "drag-lint repo describe --table ORDERS --repo fields.dlrepo --json",
-      "usage": "drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]",
+      "usage": "drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]",
       "flags": [
         {
           "name": "--table",
@@ -53,10 +53,14 @@
         {
           "name": "--json",
           "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--event-sides",
+          "summary": "with --json: add the list event_sides, the side (client, server, both) that runs each stored event."
         }
       ],
       "helpOrder": 123,
-      "help": ["  drag-lint repo describe       --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]   (the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; read-only; exit 1 repository missing, 2 usage or unknown table)"]
+      "help": ["  drag-lint repo describe       --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]   (the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; 2.9: one EVENT line per stored event with the side that runs it, with --json the list event_sides when --event-sides is given; read-only; exit 1 repository missing, 2 usage or unknown table)"]
     }
   ],
   "audience": "both",
@@ -73,9 +77,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-24",
+    "date": "2026-12-26",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "5d66b88f7fd11208ee24128fe3088d3fd5a1bc0e9bec747dc36802f8e6b5e6a1"
+    "build": "2.8.0",
+    "surfaceHash": "c301981da1e9de4f5b72126e6498d1b662f6deafa4fd54829a5704b14a677398"
   }
 }

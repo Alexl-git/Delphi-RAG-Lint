@@ -7,6 +7,10 @@ unit DRagLint.CLI.RepoDfmWrite;
 
 interface
 
+uses
+  DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.DfmWritePlan;
+
 const
   /// <summary>This unit's part of the `repo` sub-verb list in the "use one of" message.</summary>
   /// <remarks>Starts with ', '.</remarks>
@@ -53,10 +57,27 @@ function IsRepoDfmWriteSub(const pSub: string): Boolean;
 /// </remarks>
 function RunRepoDfmWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
+/// <summary>The BDE rules of forms, as write-dfm finds them (2.9, repo sync-events).</summary>
+/// <param name="pFiles">DFM files.</param>
+/// <param name="pRepoPath">The repository file.</param>
+/// <param name="pLines">Receives one `bde policy` line per form.</param>
+/// <returns>Rules for PlanDfmWriteEvents.</returns>
+/// <exception cref="EDfmWriteError">The project setting is not one of the policies.</exception>
+function DfmWriteBdeRules(const pFiles: TArray<string>; const pRepoPath: string; out pLines: TArray<string>): TDfmwBdeRules;
+
+/// <summary>The changes a run writes: those a --select file names, else every checked one that is not blocked.</summary>
+/// <param name="pSet">The plan's changes.</param>
+/// <param name="pPlanId">The plan's id; a --select file has to carry it in a `# plan` line.</param>
+/// <param name="pSelectFile">The --select file; '' = none.</param>
+/// <returns>In plan order.</returns>
+/// <exception cref="EDfmWriteError">The file is from another plan.</exception>
+/// <exception cref="EFrChangeSetError">The file has no plan line, or an id that is unknown or blocked.</exception>
+function ChosenPlanChanges(const pSet: TFrChangeSet; const pPlanId, pSelectFile: string): TArray<TFrChange>;
+
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.Classes,
@@ -69,11 +90,9 @@ uses
   DRagLint.CLI.Common,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema,
-  DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DfmWrite,
-  DRagLint.FieldRepo.DfmWritePlan,
   DRagLint.Project.Settings;
 
 const
@@ -157,6 +176,11 @@ begin
     Result := Result + (if VKind = frkData then '' else ', ') + IntToStr(pCounts[VKind]) + ' ' + FrKindName(VKind);
 end;
 
+function BdeLine(const pBde: TBdeFilePolicy): string;
+begin
+  Result := 'bde policy ' + BDE_POLICY_TEXT[pBde.Policy] + ' for ' + ExtractFileName(pBde.DfmName) + ': ' + pBde.Source;
+end;
+
 procedure PrintText(const pRun: TRunResult; pWrite: Boolean);
 var
   VReport: TDfmrDatasetReport;
@@ -164,7 +188,7 @@ var
   VBde: TBdeFilePolicy;
 begin
   for VBde in pRun.Bde do
-    Writeln('bde policy ', BDE_POLICY_TEXT[VBde.Policy], ' for ', ExtractFileName(VBde.DfmName), ': ', VBde.Source);
+    Writeln(BdeLine(VBde));
   for VReport in pRun.Plan.Datasets do
   begin
     Writeln('dataset ', VReport.DfmName, ' ', VReport.Dataset, ' (', VReport.DatasetClass, ') <- ',
@@ -266,7 +290,7 @@ begin
       ': copy it from the dry run the ids are from. Nothing written');
 end;
 
-function ChosenChanges(const pPlan: TDfmwPlan; const pSelectFile: string): TArray<TFrChange>;
+function ChosenPlanChanges(const pSet: TFrChangeSet; const pPlanId, pSelectFile: string): TArray<TFrChange>;
 var
   VChange: TFrChange;
   VLines: TArray<string>;
@@ -274,11 +298,11 @@ begin
   if pSelectFile <> '' then
   begin
     VLines := TSourceFile.ReadAllLines(pSelectFile);
-    CheckPlanLine(VLines, pPlan.PlanId);
-    Exit(SelectChanges(pPlan.ChangeSet, VLines));
+    CheckPlanLine(VLines, pPlanId);
+    Exit(SelectChanges(pSet, VLines));
   end;
   Result := nil;
-  for VChange in pPlan.ChangeSet.Changes do
+  for VChange in pSet.Changes do
     if VChange.Checked and (VChange.Blocked = '') then
       Result := Result + [VChange];
 end;
@@ -429,6 +453,20 @@ begin
   end;
 end;
 
+function DfmWriteBdeRules(const pFiles: TArray<string>; const pRepoPath: string; out pLines: TArray<string>): TDfmwBdeRules;
+var
+  VOptions: TRunOptions;
+  VPolicies: TArray<TBdeFilePolicy>;
+  VOne: TBdeFilePolicy;
+begin
+  VOptions := Default(TRunOptions);
+  VOptions.Files := pFiles;
+  Result := BdeRulesOf(VOptions, pRepoPath, VPolicies);
+  pLines := nil;
+  for VOne in VPolicies do
+    pLines := pLines + [BdeLine(VOne)];
+end;
+
 function RunOnRepo(const pPath: string; const pOptions: TRunOptions): TRunResult;
 var
   VRepo: TFDConnection;
@@ -445,7 +483,7 @@ begin
   end;
   if not pOptions.Write then
     Exit;
-  VChosen := ChosenChanges(Result.Plan, pOptions.SelectFile);
+  VChosen := ChosenPlanChanges(Result.Plan.ChangeSet, Result.Plan.PlanId, pOptions.SelectFile);
   Result.Log := ApplyDfmWrite(Result.Plan, VChosen);
   Result.Applied := Length(VChosen);
 end;

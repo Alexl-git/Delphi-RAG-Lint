@@ -53,7 +53,7 @@ type
     /// <param name="pMarker">Fixture marker.</param>
     /// <param name="pName">Read name.</param>
     [Test]
-    [TestCase('NEG-AMBIGUOUS', 'NEG-AMBIGUOUS,GClash')]
+    [TestCase('NEG-AMBIGUOUS', 'NEG-AMBIGUOUS,GClash')] { 2.9: uUnknown, used last and not indexed, may declare it too }
     [TestCase('NEG-NOT-FOUND', 'NEG-NOT-FOUND,GMissing')]
     [TestCase('NEG-WITH', 'NEG-WITH,L')]
     [TestCase('NEG-RESULT', 'NEG-RESULT,Result')]

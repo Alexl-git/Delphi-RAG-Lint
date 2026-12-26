@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "about": [
+    "Names `drag-lint repo event-side` reads as user interface: stored event code marked for the server that uses one of them gets a warning.",
+    "EDIT THIS FILE to add names of your own. Names are compared whole and without regard to case.",
+    "routines, objects, types: counted when they stand alone or behind one of the units below (Vcl.Dialogs.ShowMessage), not when they are a member of something else (Log.ShowMessage) or declared in the code itself.",
+    "typePrefixes: a type whose name starts with one of these. members: counted wherever they stand (edtQty.SetFocus)."
+  ],
+  "routines": [
+    "ShowMessage", "ShowMessageFmt", "ShowMessagePos", "MessageDlg", "MessageDlgPos", "MessageDlgPosHelp",
+    "TaskMessageDlg", "TaskMessageDlgPos", "CreateMessageDialog", "InputBox", "InputQuery", "PromptForFileName",
+    "SelectDirectory", "MessageBox", "MessageBoxA", "MessageBoxW", "MessageBoxEx", "TaskDialog", "TaskDialogIndirect",
+    "GetParentForm", "ValidParentForm", "FindControl", "GetActiveWindow", "GetForegroundWindow", "SetFocus",
+    "ShellExecute", "ShellExecuteA", "ShellExecuteW",
+    "cxShowMessage", "dxMessageDlg", "dxMessageBox", "dxShowMessage", "dxInputBox", "dxInputQuery"
+  ],
+  "objects": ["Application", "Screen", "Mouse", "Clipboard", "Printer"],
+  "types": [
+    "TApplication", "TScreen", "TCustomForm", "TForm", "TCustomFrame", "TFrame", "TControl", "TWinControl", "TGraphicControl",
+    "TCustomControl", "TCustomEdit", "TEdit", "TMaskEdit", "TLabel", "TStaticText", "TButton", "TBitBtn", "TSpeedButton",
+    "TPanel", "TGroupBox", "TScrollBox", "TMemo", "TRichEdit", "TComboBox", "TListBox", "TCheckBox", "TCheckListBox",
+    "TRadioButton", "TRadioGroup", "TListView", "TTreeView", "TPageControl", "TTabSheet", "TStatusBar", "TProgressBar",
+    "TToolBar", "TToolButton", "TDateTimePicker", "TImage", "TShape", "TCanvas", "TStringGrid", "TDrawGrid", "TCustomGrid",
+    "TMainMenu", "TPopupMenu", "TMenuItem", "TAction", "TOpenDialog", "TSaveDialog", "TPrintDialog", "TFontDialog",
+    "TColorDialog", "TFindDialog", "TTaskDialog", "TFileOpenDialog", "TFileSaveDialog", "TMessageForm",
+    "TDBGrid", "TDBEdit", "TDBText", "TDBMemo", "TDBImage", "TDBComboBox", "TDBListBox", "TDBCheckBox", "TDBRadioGroup",
+    "TDBLookupComboBox", "TDBLookupListBox", "TDBRichEdit", "TDBNavigator", "TDBCtrlGrid"
+  ],
+  "typePrefixes": ["Tcx", "TdxBar", "TdxRibbon", "TdxNavBar", "TdxLayout", "TdxDock", "TdxStatusBar", "TdxSkin"],
+  "members": ["SetFocus", "CanFocus", "ShowModal", "BringToFront", "SendToBack", "Repaint", "SelectNext", "ActiveControl"],
+  "units": ["Dialogs", "Forms", "Controls", "StdCtrls", "ExtCtrls", "ComCtrls", "Menus", "Buttons", "Grids", "DBGrids",
+    "DBCtrls", "Clipbrd", "Printers", "FileCtrl", "Windows", "ShellAPI", "CommCtrl", "dxMessages"]
+}

@@ -49,7 +49,7 @@ function MetricsSnapshotLine(const pReport: TMetricsReport; const pSavedAt: stri
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Math, // dl:unit System.Classes accepted -- fmCreate and dupIgnore are the stream-mode and list-duplicate consts that travel with the TFileStream / TStringList types this unit uses
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors

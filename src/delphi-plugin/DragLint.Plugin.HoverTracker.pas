@@ -163,7 +163,7 @@ end;
   answered in two steps. Sent on the same write queue, so it precedes the
   request. An engine before 1.52 ignores the unknown notification and answers
   the request whole, as before. }
-procedure AnnounceDeferredHover(AClient: TDragLintLspClient; const AUri: string; ALine0, ACol0: Integer);
+procedure AnnounceDeferredHover(AClient: TDragLintLspClient; const AUri: string; ALine0, ACol0: Integer);  // dl:ok parameter-type-too-wide@e379 -- LSPSPLIT29: LspClient.Requests is a part of the client; the plugin names only TDragLintLspClient
 var
   Params : TJSONObject;
   TextDoc: TJSONObject;

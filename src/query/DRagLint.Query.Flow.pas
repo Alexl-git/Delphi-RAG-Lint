@@ -55,7 +55,7 @@ type
 
   /// <summary>Answers what the routines of one project start.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them. A routine is read once.</remarks>
-  TFlowGraph = class  // dl:ok high-response@3ec9 -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
+  TFlowGraph = class
   strict private type
     TEdge = record
       TargetId: Int64;
@@ -98,6 +98,11 @@ type
     /// <returns>Owned by the graph. Without links when the project has no body for it.</returns>
     function Routine(AId: Int64): TFlowRoutine;
   end;
+
+/// <summary>The calls of all files of an index.</summary>
+/// <param name="AStore">The project index; must outlive the answer.</param>
+/// <returns>A new object; the caller frees it.</returns>
+function ProjectPaths(const AStore: ISymbolStore): TCallPaths;
 
 implementation
 
@@ -153,11 +158,10 @@ begin
   FLine:= ALine;
 end;
 
-constructor TFlowGraph.Create(const AStore: ISymbolStore);
+function ProjectPaths(const AStore: ISymbolStore): TCallPaths;
 var
   LFiles: TArray<string>;
 begin
-  inherited Create;
   var LContext: TV151ProjectCtx:= TV151ProjectCtx.Make(AStore, nil, Default(TLintConfig), '', nil, '');
   PathQuery(LContext, SQL_PATHS,
     procedure(ARow: TArray<string>)
@@ -165,7 +169,13 @@ begin
       LFiles:= LFiles + [ARow[0]];
     end);
   LContext.FilePaths:= LFiles;
-  FPaths:= TCallPaths.Create(LContext);
+  Result:= TCallPaths.Create(LContext);
+end;
+
+constructor TFlowGraph.Create(const AStore: ISymbolStore);
+begin
+  inherited Create;
+  FPaths:= ProjectPaths(AStore);
   FScope:= TFlowScope.Create(FPaths);
   FMessages:= TFlowMessages.Create(FScope);
   FEvents:= TFlowEvents.Create(FScope);

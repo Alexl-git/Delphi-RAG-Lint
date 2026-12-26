@@ -8,8 +8,9 @@ uses
   DRagLint.CLI.Common
   ;
 
-/// <summary>Prints what can run after a routine, through calls and run-time links, or the way to one target.</summary>
-/// <param name="AArgs">CallFrom = --from, RenameTo = --to, Depth when DepthGiven, OnlyProject, AsJson, DbPath.</param>
+/// <summary>Prints what can run after a routine, through calls and run-time links, or the way to one target; with --deadlocks where
+/// threads of the project can wait for each other for ever.</summary>
+/// <param name="AArgs">Deadlocks, or CallFrom = --from, RenameTo = --to, Depth when DepthGiven, OnlyProject, AsJson, DbPath.</param>
 /// <returns>0; 1 when --to is given and no way leads there; 2 for a usage error, an unknown or ambiguous name, or an index
 /// that cannot be read.</returns>
 /// <remarks>Read-only: opens the index without write access and reads the sources.</remarks>
@@ -37,6 +38,8 @@ uses
   , DRagLint.Query.Flow.Text
   , DRagLint.Query.Flow.Types  // dl:unit DRagLint.Query.Flow.Types accepted -- the cell kinds of the answer are declared with its records
   , DRagLint.Query.Flow.Route
+  , DRagLint.Query.Flow.Deadlocks
+  , DRagLint.V270.CallPaths
   ;
 
 const
@@ -44,7 +47,9 @@ const
   EXIT_NO_WAY = 1;
   EXIT_USAGE = 2;
   DOT = '.';
-  USAGE = 'Usage: drag-lint flow --from <name> [--to <name>] [--depth N] [--min-confidence high|medium|low] [--only-project] [--json] --db PATH';
+  USAGE = 'Usage: drag-lint flow --from <name> [--to <name>] [--depth N] [--min-confidence high|medium|low] [--only-project] [--json] --db PATH' + sLineBreak +
+    '       drag-lint flow --deadlocks [--json] --db PATH';
+  ONLY_DEADLOCKS = '--deadlocks looks at the whole project; it takes only --json and --db';
   ROUTINE_KINDS = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
 
 { The routines a name means: a bare or qualified name, or the end of a qualified name in any case. }
@@ -131,7 +136,31 @@ begin
   if not Result then Writeln(Format('Database not found: %s', [AArgs.DbPath]));
 end;
 
-function DoFlow(const AArgs: TArgs): Integer;
+{ --deadlocks: about the whole project, so none of the options about one start go with it. }
+function DoDeadlocks(const AArgs: TArgs): Integer;
+var
+  LIsOpen: Boolean;
+begin
+  Result:= EXIT_USAGE;
+  if (AArgs.CallFrom <> '') or (AArgs.RenameTo <> '') or AArgs.DepthGiven or (AArgs.MinConfidence <> '') or AArgs.OnlyProject then
+  begin
+    Writeln(ONLY_DEADLOCKS);
+    Exit;
+  end;
+  if not HasDb(AArgs) then Exit;
+  var LStore: ISymbolStore:= OpenReadOnlyStore(AArgs.DbPath, LIsOpen);
+  if not LIsOpen then Exit;
+  var LPaths: TCallPaths:= ProjectPaths(LStore);
+  try
+    var LReport: TDeadlockReport:= FindDeadlocks(LPaths);
+    if AArgs.AsJson then Answer(AArgs, LReport.Json) else Write(LReport.Text);
+    Result:= EXIT_OK;
+  finally
+    LPaths.Free;
+  end;
+end;
+
+function RunFlow(const AArgs: TArgs): Integer;
 var
   LLowest: TFlowConfidence;
   LIsOpen: Boolean;
@@ -160,6 +189,11 @@ begin
     LWalk.Free;
     LGraph.Free;
   end;
+end;
+
+function DoFlow(const AArgs: TArgs): Integer;
+begin
+  Result:= if AArgs.Deadlocks then DoDeadlocks(AArgs) else RunFlow(AArgs);
 end;
 
 function DoFlowPath(const AArgs: TArgs): Integer;

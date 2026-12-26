@@ -33,6 +33,10 @@ type
     /// <param name="pText">The start of its text.</param>
     /// <returns>False when the page shows no such row or link; nothing was clicked then.</returns>
     function Click(const pText: string): Boolean;
+    /// <summary>Asks the page something.</summary>
+    /// <param name="pExpression">A JavaScript expression whose value is a text or a number.</param>
+    /// <returns>The value as text; '' when it failed.</returns>
+    function Read(const pExpression: string): string;
   end;
 
 implementation
@@ -167,14 +171,19 @@ end;
 
 function TDLPageClick.Click(const pText: string): Boolean;
 begin
+  Result:= SameText(Read(Format(CLICK_SCRIPT, [pText])), 'true');
+end;
+
+function TDLPageClick.Read(const pExpression: string): string;
+begin
   var Script:= TJSONObject.Create;
   var Reply: TJSONValue:= nil;
   try
-    Script.AddPair('expression', Format(CLICK_SCRIPT, [pText]));
+    Script.AddPair('expression', pExpression);
     Script.AddPair('returnByValue', TJSONBool.Create(True));
     Script.AddPair('userGesture', TJSONBool.Create(True));
     Reply:= TJSONObject.ParseJSONValue(Ask('Runtime.evaluate', Script.ToJSON));
-    Result:= (Reply <> nil) and Reply.GetValue<Boolean>('result.result.value', False);
+    Result:= if Reply = nil then '' else Reply.GetValue<string>('result.result.value', '');
   finally
     Reply.Free;
     Script.Free;

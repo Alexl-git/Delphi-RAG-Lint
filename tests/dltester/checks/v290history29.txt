@@ -1,0 +1,32 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290RoutineHistoryTest.Answer_IsStable
+TDLV290RoutineHistoryTest.Git_CommitsToPassOver
+@TDLV290RoutineHistoryTest.Hover_LastChanged
+	.git
+	.hg
+@TDLV290RoutineHistoryTest.Limit_NextRunGoesOn
+	.git
+	.hg
+TDLV290RoutineHistoryTest.NoHistory_ExitsOne
+@TDLV290RoutineHistoryTest.NoNames_NothingLeaks
+	.git
+	.hg
+TDLV290RoutineHistoryTest.RepairOrder_FileValueIsNamed
+@TDLV290RoutineHistoryTest.RepairOrder_RoutineHasItsOwnChange
+	.git
+	.hg
+TDLV290RoutineHistoryTest.Since_Hg
+TDLV290RoutineHistoryTest.Site_LastChanged
+TDLV290RoutineHistoryTest.Store_MailmapAndDamage
+@TDLV290RoutineHistoryTest.Store_SameTextOtherHistory
+	.git
+	.hg
+TDLV290RoutineHistoryTest.Store_StaleFile
+@TDLV290RoutineHistoryTest.Store_UnchangedFilesAreNotReadAgain
+	.git
+	.hg
+@TDLV290RoutineHistoryTest.Table_LastChangePerRoutine
+	.git
+	.hg
+TDLV290RoutineHistoryTest.Usage_FiltersAndRefusals

@@ -1,0 +1,156 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPz29CyclesFixitTest.Pz29CyclesFixitCheck
+	.a0: SANITY three cycles drawn
+	.a1: `cycles --fix --project` once per AVAILABLE cycle (2 of 3 without the library)
+	.a2: the code cell names the cycle (--cycle 1, --cycle 3), the apply command is the TITLE
+	.a3: no draglint://copy href anywhere (nothing handles it) and no [copy] hint
+	.a4: cycle 3 names its chosen edge and `routine-call inversion`
+	.a5: cycle 1 names the Part B follow-up `move globals`
+	.a6: cycle 2 without the library reads `not available -- `
+	.b1: `not available -- construction`
+	.b2: no dry-run code cell for an unavailable fix
+	.c0: SANITY the real JSON has a fix object on all 3 cycles
+	.c1: every cycle reads `fix-it: engine too old`
+	.c2: no dry-run command and no `not available` cell rendered
+	.d1: cycle 2 reads `by member hand-over`
+	.d2: `cycles --fix --project` once per cycle (3 of 3)
+	.demo: SANITY the copy indexed with 0 errors
+	.e1: Anchored / Edges as before the Fix it rows (9 anchored, 9 edges)
+	.e2: the verdict row text is unchanged
+	.e3: WITH -Playbook the engine Status wording is on the page (cycle 1 after the counted clause, cycles 2 and 3 verbatim)
+	.e4: WITHOUT -Playbook neither Status wording is on the page
+	.e5: -Playbook still renders the Fix it cells
+	.f1: SANITY the Ask-Report run produced a bundle with a dot
+	.f2: with -Project the Fix it commands name the real .dproj
+	.f3: CONTROL without -Project the page prints <your.dproj> (the check can fail)
+	.nocut: SANITY the copy indexed with 0 errors
+@TDLPz29InterfaceLoopTest.Pz29InterfaceLoopCheck
+	.A-CY-ILOOP ring/mixIn/mixNo = True/True/False
+	.a wrong expectation is seen to fail (the comparison can fail)
+	.an all-implementation cycle is NOT an interface loop
+@TDLPz29Ps5StderrTest.Pz29Ps5StderrCheck
+	.B wrapped call survives stderr under PS5 and yields plain text
+	.B2 fixed shapes under PS5: JSON [] -> 0, [a,b] -> 2; @(helper) of one object -> 1
+	.B2C control: under PS5 the bare JSON shape gives 1 for [a,b] and a scalar object has no Count
+	.B3 the stderr-to-file shape writes the plain stderr lines under PS5 and keeps stdout
+	.B3C control: a bare 2>FILE under PS5 writes ErrorRecord text
+	.B4 Start-Process -PassThru with the handle cached reports the exit code under PS5
+	.BC control: the unwrapped call still throws under PS5
+	.G no unwrapped redirected-stderr native call in tests\
+	.G2 every ConvertFrom-Json in tests\ is followed by ForEach-Object { $_ } (or says -NoEnumerate)
+	.G2C the scan flags the two bare shapes and neither fixed one
+	.G4 every $p = Start-Process ... -PassThru in tests\ is followed by $null = $p.Handle
+	.G4C the scan flags the uncached form and not the cached one
+	.G5 every piped wrap in tests\ forwards its input ($input | <native call>)
+	.G5C the scan flags the unforwarded piped wrap only
+	.GC the scan flags an unwrapped call and only that one
+	.S5 the forwarding wrap feeds serve: initialize is answered
+	.S5C control: without $input the native call gets no request, no answer
+@TDLPz29PublishReleaseTest.Pz29PublishReleaseCheck
+	.-SkipBuild and -SkipBattery skip exactly those steps
+	.POSITIVE CONTROL: a missing featuregen.exe fails the gate and names the path
+	.POSITIVE CONTROL: a sabotaged restore is reported, never silent
+	.POSITIVE CONTROL: a stale-pages gate fails the dry run too
+	.POSITIVE CONTROL: a stale-pages gate stops the run at step 2, nothing after it runs
+	.POSITIVE CONTROL: pack-lint-release.ps1 passes a current gate through to staging
+	.POSITIVE CONTROL: publish-wiki.ps1 passes a current gate through to the clone
+	.POSITIVE CONTROL: version 2.0.0 with its own heading passes the preflight
+	.ReleaseGuard.ps1 present
+	.a dry run executes the gate and nothing else
+	.a failing installer build stops at step 6 and the engine is untouched
+	.a version that is not DRAGLINT_VERSION stops at preflight
+	.an action that overwrites the engine is undone, sha verified
+	.an action that throws still restores, and the error is reported
+	.dry run exits 0 on the live version
+	.dry run lists all seven steps
+	.dry run says it is a dry run and ran the -Check gate
+	.featuregen-gate.ps1 present
+	.pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild
+	.pack-lint-release.ps1: a stale gate refuses, before anything is staged
+	.publish-release.ps1 present
+	.publish-wiki.ps1 runs featuregen-gate.ps1 before cloning
+	.publish-wiki.ps1: a stale gate refuses, before any clone
+	.step 6 invokes installer\Build-Installer.ps1 and builds no zip
+	.steps are in order: build, generate -Check, manual, battery, wiki, installer, tag
+	.stub run: every step runs, in order build,gate,manual,battery,wiki,installer
+	.stub run: the deployed engine is untouched and no zip is built or named (B-01 / T-19)
+	.stub run: the manual is built exactly once
+	.the backup file is removed after a verified restore
+	.the plugin build is opt-in (it deploys into the live IDE)
+	.version 2.0.0: a v2.0.0-alpha heading is not the v2.0.0 heading
+@TDLPz29ReparseLibrariesTest.Pz29ReparseLibrariesCheck
+	.A1 exit 0
+	.A2 Q5 order: libraries parallel, then projects, then catch-up
+	.A3 library args
+	.A4 project args carry the section list
+	.A5 last summary line is the done marker
+	.A6 first summary line says phase=done
+	.A7 mid-run line: libraries phase carries a dated ETA
+	.A8 mid-run progress counts stdout files against the DB total
+	.A9 mid-run: projects are waiting while libraries run
+	.B1 exit 1
+	.B2 projects never started
+	.B3 the other library still ran to its end
+	.B4 the summary names the failure
+	.C1 refuses with exit 3
+	.C2 nothing was started
+	.C3 the summary says why
+	.C4 -AllowBusy runs and records it
+	.D1 one comma string = two parallel libraries, exit 0
+	.D2 each platform got its own library call
+	.E1 append race: 8 parallel stub logs, none lost
+	.E1 exit 0
+	.E2 a mid-search summary was seen
+	.E3 mid-search ETA includes the search rows left (>= 4 h)
+	.E4 the library line shows the search progress
+	.E5 parse-time ETA includes the search estimate (>= 4 h)
+	.E6 control: the old ETA shape (left 59m) reads as < 4 h
+	.E7 the default search rate is the bulk-fill rate (>= 10000 rows/s), not the 1.52.1 trigger rate
+	.F1 resumed -Fresh run exits 0 and says resuming
+	.F2 resumed total = old library files less the part-built ones (parsed 2/4200)
+	.F3 the note names built / total / left
+	.G0 control: a plain Get-ChildItem walk misses the hidden folder
+	.G1 exit 0
+	.G2 the hidden _D-RAG database was copied (with its -wal)
+	.G3 the visible _D-RAG database was copied
+	.G4 the summary counts the copies
+	.G5 a re-run never overwrites the old side
+	.control: serial libraries are a violation
+	.control: the 1.42 order is a violation
+@TDLPz29StageScopeTest.Pz29StageScopeCheck
+	.POSITIVE CONTROL: retired form splats char by char
+	.POSITIVE CONTROL: the retired unscoped default is caught
+	.default scope is the target folder
+	.one assignment line
+	.with a db the scope is the target folder and --db <file>
+@TDLPz29VcRuntimeTest.Pz29VcRuntimeCheck
+	.A control: a text file is refused as a PE image
+	.A tree-sitter-delphi13.dll (x64) imports vcruntime140.dll
+	.A tree-sitter-dfm.dll (x64) imports vcruntime140.dll
+	.A tree-sitter.dll (x64) imports vcruntime140.dll
+	.B x64 a second run adds nothing
+	.B x64 control: before, vcruntime140.dll is reported missing
+	.B x64 it is signed by Microsoft and x64
+	.B x64 nothing is missing afterwards
+	.B x64 vcruntime140.dll added
+	.B x86 a second run adds nothing
+	.B x86 control: before, vcruntime140.dll is reported missing
+	.B x86 it is signed by Microsoft and x86
+	.B x86 nothing is missing afterwards
+	.B x86 vcruntime140.dll added
+	.C missing redist folder: throws
+	.C nothing was copied by the failed runs
+	.C unsigned runtime: throws
+	.C wrong bitness: throws
+	.D control: right hash gets past the check (stops at the WWW check)
+	.D hash missing: exit 1
+	.D wrong hash: exit 1, both hashes named
+	.E Build-Installer can pin the engine
+	.E Build-Installer checks nothing else is missing
+	.E Build-Installer checks signature and bitness
+	.E pack re-checks the packed engine
+	.E pack stages the runtime
+	.E pack verifies vcruntime140.dll in the finished win64 zip
+	.E setup ships it in bin\
+	.E the runtime is not taken from git

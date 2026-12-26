@@ -70,7 +70,8 @@ the field. An `Exit` or `raise` before that is a path that does not.
 
 Exempt: destructors, `BeforeDestruction`, methods whose name ends in `Destroy` (`FormDestroy`), tear-down
 methods (`[TearDown]`, `[TearDownFixture]`), close handlers that set `Action := caFree`, and methods
-called only from these.
+called only from these. Since 2.9 a public or published method of a class in the interface section is not excused by
+its callers: other units can call it, and then the destructor frees the object a second time.
 
 Autofix (risky, opt-in with `--fix-rule field-free-without-nil`): `F.Free;` becomes `FreeAndNil(F);` and
 `System.SysUtils` is added to the implementation uses when missing. The same object is freed; only a later

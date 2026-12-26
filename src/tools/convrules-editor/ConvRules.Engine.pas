@@ -1497,6 +1497,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.DirWalk,
   System.IOUtils
   , System.StrUtils
   , ConvRules.CapabilityProbe  // TryParseInfoCapabilities: the one info --json reader
@@ -3651,7 +3652,7 @@ begin
       // 3) cold: build the scratch index, then outline it.
       CanIndex:= True;
       try
-        ForceDirectories(ExtractFilePath(Db));
+        CreateFolderOf(Db);
       except
         on E: Exception do
         begin
