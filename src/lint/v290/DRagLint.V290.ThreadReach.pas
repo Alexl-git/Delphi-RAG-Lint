@@ -27,7 +27,7 @@ type
 
   /// <summary>Answers which bodies of the unit a place of thread code calls.</summary>
   /// <remarks>Holds nodes of the parse cache: use it while the lint of the file runs. Not thread-safe.</remarks>
-  TThreadReach = class  // dl:ok high-response@ee2c -- REVIEWED 2026-12-25 RULES29: one resolver for every form of a call, split into a method per form; the count is the index and tree reads they need
+  TThreadCodeReach = class  // dl:ok high-response@b299 -- REVIEWED 2026-12-25 RULES29: one resolver for every form of a call, split into a method per form; the count is the index and tree reads they need
   strict private
     FCtx: TV151FileCtx;
     FFile: TThrbFile;
@@ -61,6 +61,7 @@ type
     /// <summary>True when a field, variable, property or constant of the class or of an ancestor in any unit has the name.</summary>
     /// <param name="AClassKey">The class, lower case; '' gives False.</param>
     /// <param name="AName">The name, any case.</param>
+    /// <returns>False for a method and for a class this unit does not declare.</returns>
     function IsMember(const AClassKey, AName: string): Boolean;
     /// <summary>The bodies of this unit that a node calls.</summary>
     /// <param name="ANode">A node of the body of AFrom: a statement, a call or an identifier.</param>
@@ -116,7 +117,7 @@ begin
   if not Result.IsNull then Result:= Result.ChildByField(F_NAME);
 end;
 
-constructor TThreadReach.Create(const ACtx: TV151FileCtx; const AFile: TThrbFile; const AReader: TExprTypeReader);
+constructor TThreadCodeReach.Create(const ACtx: TV151FileCtx; const AFile: TThrbFile; const AReader: TExprTypeReader);
 begin
   inherited Create;
   FCtx:= ACtx;
@@ -132,7 +133,7 @@ begin
     if LNode.NodeType = N_ROUTINE then AddBody(LNode);
 end;
 
-destructor TThreadReach.Destroy;
+destructor TThreadCodeReach.Destroy;
 begin
   FChains.Free;
   FClasses.Free;
@@ -140,7 +141,7 @@ begin
   inherited;
 end;
 
-procedure TThreadReach.AddBody(const ADef: TTSNode);
+procedure TThreadCodeReach.AddBody(const ADef: TTSNode);
 begin
   var LName: TTSNode:= HeaderName(ADef);
   if LName.IsNull then Exit;
@@ -157,7 +158,7 @@ begin
   LList.Add(ADef);
 end;
 
-function TThreadReach.OneBody(const AKey: string; out ADef: TTSNode): Boolean;
+function TThreadCodeReach.OneBody(const AKey: string; out ADef: TTSNode): Boolean;
 begin
   ADef:= Default(TTSNode);
   var LList: TList<TTSNode>;
@@ -166,7 +167,7 @@ begin
 end;
 
 { A nested routine sees the members of the class of its outermost host. }
-function TThreadReach.Reached(const ADef: TTSNode): TReachedRoutine;
+function TThreadCodeReach.Reached(const ADef: TTSNode): TReachedRoutine;
 begin
   Result.Def:= ADef;
   Result.Name:= Trim(FFile.Text(HeaderName(ADef)));
@@ -175,7 +176,7 @@ begin
   Result.ClassKey:= ThrbLeaf(ThrbReceiver(FFile.Canon(HeaderName(LOuter))));
 end;
 
-function TThreadReach.Roots: TArray<TReachedRoutine>;
+function TThreadCodeReach.Roots: TArray<TReachedRoutine>;
 begin
   Result:= nil;
   for var LClass: string in FClasses.Keys do
@@ -185,7 +186,7 @@ begin
   end;
 end;
 
-function TThreadReach.Chain(const AClassKey: string): TArray<string>;
+function TThreadCodeReach.Chain(const AClassKey: string): TArray<string>;
 begin
   if FChains.TryGetValue(AClassKey, Result) then Exit;
   Result:= [AClassKey];
@@ -200,7 +201,7 @@ begin
   FChains.Add(AClassKey, Result);
 end;
 
-function TThreadReach.IsMember(const AClassKey, AName: string): Boolean;
+function TThreadCodeReach.IsMember(const AClassKey, AName: string): Boolean;
 begin
   Result:= False;
   var LClass: TSymbol;
@@ -210,14 +211,14 @@ begin
     if TClassChain.Member(LOne, AName).Kind in [skField, skVarDecl, skConstDecl, skProperty] then Exit(TClassChain.Member(LOne, AName).Id > 0);
 end;
 
-function TThreadReach.MemberOf(const AClassKey, AName: string): TSymbol;
+function TThreadCodeReach.MemberOf(const AClassKey, AName: string): TSymbol;
 begin
   var LClass: TSymbol;
   Result:= if FClasses.TryGetValue(AClassKey, LClass) then FCtx.Store.FindChildSymbolByName(LClass.Id, AName) else Default(TSymbol);
 end;
 
 { The nearest class of the chain that declares AName; False when none of this unit does. }
-function TThreadReach.InChain(const AClassKey, AName: string; out AOwner: string): Boolean;
+function TThreadCodeReach.InChain(const AClassKey, AName: string; out AOwner: string): Boolean;
 begin
   AOwner:= '';
   for var LClass: string in Chain(AClassKey) do
@@ -230,7 +231,7 @@ begin
 end;
 
 { The bodies a call of method AName from code of AClassKey runs in a thread of class ARoot. AStatic: inherited X, no dispatch. }
-function TThreadReach.OfMethod(const AClassKey, ARoot, AName: string; AStatic: Boolean): TArray<TReachedRoutine>;
+function TThreadCodeReach.OfMethod(const AClassKey, ARoot, AName: string; AStatic: Boolean): TArray<TReachedRoutine>;
 var
   LOwner: string;
   LRun  : string;
@@ -251,7 +252,7 @@ begin
 end;
 
 { The routine nested in AFrom, or in a host of it, that a bare name means. }
-function TThreadReach.Nested(const AFrom: TTSNode; const AName: string; out ADef: TTSNode): Boolean;
+function TThreadCodeReach.Nested(const AFrom: TTSNode; const AName: string; out ADef: TTSNode): Boolean;
 begin
   var LHost: TTSNode:= AFrom;
   while not LHost.IsNull do
@@ -265,7 +266,7 @@ end;
 
 { True when the bare name AIdent calls the function ADef: its value is an operand, a condition, or goes into a variable of the
   type the function returns. A name that is only handed on (an argument, a method pointer, @Name) is no call. }
-function TThreadReach.IsValueRead(const AIdent, ADef: TTSNode): Boolean;
+function TThreadCodeReach.IsValueRead(const AIdent, ADef: TTSNode): Boolean;
 begin
   var LHeader: TTSNode:= ADef.ChildByField(F_HEADER);
   if LHeader.ChildByField(F_TYPE).IsNull or not LHeader.ChildByField(F_ARGS).IsNull then Exit(False);
@@ -278,7 +279,7 @@ begin
 end;
 
 { inherited; and inherited X(..): the search starts at the next ancestor. False when another unit declares that one. }
-function TThreadReach.StepToAncestor(const AFrom: TReachedRoutine; var ATarget: TTSNode; var AClass: string): Boolean;
+function TThreadCodeReach.StepToAncestor(const AFrom: TReachedRoutine; var ATarget: TTSNode; var AClass: string): Boolean;
 begin
   var LChain: TArray<string>:= Chain(AClass);
   Result:= (Length(LChain) > 1) and (LChain[1] <> ELSEWHERE);
@@ -289,7 +290,7 @@ begin
 end;
 
 { Self.X, TClass.X, Obj.X: the class in front of the dot. False when this unit does not declare it. }
-function TThreadReach.StepToReceiver(var ATarget: TTSNode; var AClass: string): Boolean;
+function TThreadCodeReach.StepToReceiver(var ATarget: TTSNode; var AClass: string): Boolean;
 var
   LLeaf: string;
 begin
@@ -304,7 +305,7 @@ begin
   ATarget:= ATarget.ChildByField(F_RHS);
 end;
 
-function TThreadReach.Callees(const ANode: TTSNode; const AFrom: TReachedRoutine; const ARoot: string): TArray<TReachedRoutine>;
+function TThreadCodeReach.Callees(const ANode: TTSNode; const AFrom: TReachedRoutine; const ARoot: string): TArray<TReachedRoutine>;
 var
   LDef  : TTSNode;
   LOwner: string;

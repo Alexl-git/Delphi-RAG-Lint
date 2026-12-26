@@ -482,7 +482,7 @@ type
 class function TRcH2Checks.ThreadGlobals(const ACtx: TV151FileCtx; ALocals: TRcH2Locals): TArray<TLintFinding>;
 var
   LFile: TThrbFile;
-  LReach: TThreadReach;
+  LReach: TThreadCodeReach;
   LReported: TDictionary<UInt32, Boolean>;
   LOut: TList<TLintFinding>;
 
@@ -568,7 +568,7 @@ begin
     if not LFile.Ok then Exit;
     LReader:= TExprTypeReader.Create(ACtx.Store, ACtx.LibStore, ACtx.FileId, TAstParseCache.Get(ACtx.Path).Src);
     if not LReader.Ready then Exit;
-    LReach:= TThreadReach.Create(ACtx, LFile, LReader);
+    LReach:= TThreadCodeReach.Create(ACtx, LFile, LReader);
     for var LRoot: TReachedRoutine in LReach.Roots do
     begin
       var LQueue: TQueue<TRcH2Visit>:= TQueue<TRcH2Visit>.Create;
