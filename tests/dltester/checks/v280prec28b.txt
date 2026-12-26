@@ -3,6 +3,8 @@
 TDLTV280Prec28BDefaultsTest.ControlStaysOn
 TDLTV280Prec28BDefaultsTest.ListSaysOffAndWhy
 @TDLTV280Prec28BDefaultsTest.SilentUntilAsked
+	.maybe-object-leak
+	.maybe-used-before-assignment
 	.method-pascalcase
 	.out-param-not-set
 	.outputdebugstring
