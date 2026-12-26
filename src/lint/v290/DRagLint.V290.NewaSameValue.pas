@@ -11,7 +11,8 @@ unit DRagLint.V290.NewaSameValue;
   and for a parameter that is there for the shape of the call:
     * a routine beside it has a parameter of that name (ReadString and ReadInteger with a Section each);
     * a number among several parameters of one declaration: a point, a size, a range;
-    * the owner of a component.
+    * the owner of a component;
+    * its name says that it is only a filler: Dummy, Reserved, Unused.
   A call of the routine from itself that hands its own parameter on does not count: it gives no value of its own. }
 
 interface
@@ -38,22 +39,32 @@ implementation
 
 uses
   System.SysUtils
+  , System.StrUtils
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- names of severities and categories
   ;
 
 const
   MAX_SHOWN = 40;
   TYPE_OWNER = 'TComponent';
+  FILLERS: TArray<string> = ['Dummy', 'Reserved', 'Unused'];
   NUMBER_STARTS = ['0'..'9', '-', '$'];
   MSG = 'All %d calls of %s %s: %s. Put the value into the routine and drop the parameter';
   PART_PASSED = 'pass %s for %s';
   PART_DEFAULT = 'leave out %s (default %s)';
 
+{ With or without a prefix: Dummy, ADummy, lpReserved. }
+function IsFiller(const AName: string): Boolean;
+begin
+  Result:= False;
+  for var LFiller: string in FILLERS do
+    if EndsText(LFiller, AName) then Exit(True);
+end;
+
 { The value AIndex has in every call, as `pass 0 for ACount`; '' when the calls differ. }
 function SameValueText(ARoutine: TKnownRoutine; const AParameter: TKnownParameter; AIndex: Integer): string;
 begin
   Result:= '';
-  if AParameter.IsByRef or SameText(AParameter.TypeName, TYPE_OWNER) then Exit;
+  if AParameter.IsByRef or SameText(AParameter.TypeName, TYPE_OWNER) or IsFiller(AParameter.Name) then Exit;
   var LCounted: Integer:= 0;
   var LPassed: Integer:= 0;
   var LValue: string:= '';

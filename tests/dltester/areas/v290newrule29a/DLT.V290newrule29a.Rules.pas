@@ -37,7 +37,7 @@ type
     procedure UnusedResultMessage;
     /// <summary>parameter-always-same-value reports a parameter that gets one literal in three or more calls, or never gets a value;
     /// silent for two calls, different values, constants, expressions, variables, var parameters, virtual routines, routines taken as a
-    /// value, a value that another build passes, a parameter that other routines share, a number of a group, and an owner.</summary>
+    /// value, a value that another build passes, a parameter that other routines share, a number of a group, an owner, and a filler.</summary>
     [Test]
     procedure SameValue;
     /// <summary>The message names all such parameters of the routine with their value.</summary>

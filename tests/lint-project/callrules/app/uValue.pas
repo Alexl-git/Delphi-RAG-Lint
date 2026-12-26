@@ -46,6 +46,7 @@ function ReadText(const ASection, AName: string): string;
 function ReadNumber(const ASection, AName: string): Integer;
 procedure Owned(AOwner: TComponent);
 procedure OnlyTestValue(ASeven: Integer);
+procedure KeepsShape(ADummy: Integer);
 
 procedure RunValues;
 
@@ -177,6 +178,11 @@ begin
   Result := Length(ASection + AName);
 end;
 
+procedure KeepsShape(ADummy: Integer);
+begin
+  Writeln('x');
+end;
+
 procedure OnlyTestValue(ASeven: Integer);
 begin
   Writeln(ASeven);
@@ -261,6 +267,9 @@ begin
   Place('c', 8, 3);
   Writeln(ReadText('Main', 'a'), ReadText('Main', 'b'), ReadText('Main', 'c'));
   Writeln(ReadNumber('Main', 'a'), ReadNumber('Main', 'b'), ReadNumber('Main', 'c'));
+  KeepsShape(0);
+  KeepsShape(0);
+  KeepsShape(0);
   Owned(nil);
   Owned(nil);
   Owned(nil);

@@ -1,6 +1,6 @@
 {
   "id": "v290-call-rules",
-  "title": "Results nobody uses, arguments that never differ, datasets saved open (three rules)",
+  "title": "Unused results, constant arguments, datasets saved open (three rules)",
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
@@ -40,5 +40,11 @@
       "ask": "Which forms open the database while they are created?",
       "command": "drag-lint lint-all --db <db> --rule dataset-active-in-form"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-26",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "0b30c776fc0df401d4245af175952e285a952c747ce3f24fc6c0c1c664ab0866"
+  }
 }
