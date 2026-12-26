@@ -58,6 +58,7 @@ function RunRepoCheckConst(const pRepoPath: string): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -116,6 +117,7 @@ end;
 { Writes pText as ASCII bytes (no BOM), replacing the file. }
 procedure WriteUnitFile(const pFile, pText: string);
 begin
+  CreateFolderOf(pFile);
   TFile.WriteAllBytes(pFile, TEncoding.ASCII.GetBytes(pText));
 end;
 

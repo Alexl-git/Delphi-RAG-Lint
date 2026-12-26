@@ -128,6 +128,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## field-name-prefix
 
 Field name must carry the configured prefix
@@ -171,6 +175,10 @@ begin
   Inc(FCount);
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## hungarian-or-short-identifier
 
@@ -340,7 +348,7 @@ Method/routine name casing
 
 Delphi routine names are written in PascalCase. Another style looks like code from a different library and is harder to search for.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -366,7 +374,7 @@ Parameter name must carry one of the accepted prefixes (default p, A); a field-p
 
 Without a prefix a parameter looks like a local variable or a field, and inside a method a property of the same name is easily hidden.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

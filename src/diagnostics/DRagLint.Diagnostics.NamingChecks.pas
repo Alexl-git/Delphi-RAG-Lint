@@ -211,6 +211,21 @@ begin
   Result:= Copy(AName, 1, PLen) = APrefix;
 end;
 
+{ 2.8 PREC28-B: a pointer type in the lower-case spelling of the prefix (pdsCBRType = ^dsCBRType) carries the prefix:
+  Pascal names have no case. The name after the prefix must be there. }
+function PointerHasPrefix(const AName, APrefix: string): Boolean;
+begin
+  Result:= StartsWithPrefix(AName, APrefix) or StartsWithPrefix(UpperCase(AName), UpperCase(APrefix));
+end;
+
+{ 2.8 PREC28-B: __TWinControl = class(TWinControl) opens the protected members of its ancestor; the underscores
+  keep it apart from the class it opens, the T is there. }
+function WithoutUnderscores(const AName: string): string;
+begin
+  Result:= AName;
+  while Result.StartsWith('_') do Delete(Result, 1, 1);
+end;
+
 { True when AName carries the field prefix APrefix and has at least one more
   character after it. An exact-case prefix always matches. A prefix that differs
   only in case (Pascal is case-insensitive: fFLDRID is a legitimate "f" backing
@@ -784,6 +799,7 @@ var
   Decls: TList<TLintFinding>;
   { const-casing: the family prefixes seen so far. The value is the one constant
     that carries the prefix, or '' once a second, different one does. }
+  GeneratedUnit: Integer;  { -1 = not asked yet; see IsGeneratedUnit }
   ConstFamilies: TDictionary<string, string>;
   { const-casing: family prefix of a reported constant, by its Findings index. }
   ConstFamilyOf: TDictionary<Integer, string>;
@@ -915,8 +931,21 @@ var
   begin
     Result:= AName.Contains('_');
     if not Result then Exit;
+    { 2.8 PREC28-B: jpeg_source_mgr, dtls1_timeout_st: a C header writes its types like that }
+    if CharInSet(AName[1], ['a'..'z']) and (LowerCase(AName) = AName) then Exit;
     for Ch in AName do
       if CharInSet(Ch, ['a'..'z']) then Exit(False);
+  end;
+
+  { 2.8 PREC28-B: the unit was imported from a service description or a type library: it uses the invoke registry of the
+    WSDL importer or declares LIBID_ constants. The names are those of the other side. The banner the importer writes is a
+    comment, and a comment silences nothing. }
+  function IsGeneratedUnit: Boolean;
+  begin
+    if GeneratedUnit < 0 then
+      GeneratedUnit:= Ord(TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src),
+        '^\s*(uses\s[^;{/]*\b(Soap\.)?InvokeRegistry\b|(const\s+)?LIBID_\w+\s*:\s*TGUID\b)', [roIgnoreCase, roMultiLine]));
+    Result:= GeneratedUnit = 1;
   end;
 
   { Emit one finding pointing at the name identifier node. }
@@ -966,6 +995,14 @@ var
         ExternalSyms.Add(LowerCase(M.Groups[1].Value));
     end;
     Result:= ExternalSyms.Contains(LowerCase(AName));
+  end;
+
+  { 2.8 PREC28-B: the type mirrors one of a C header: EXTERNALSYM says so, the C way to write it does (_SecBuffer,
+    tagPOINT, LPWSABUF), or the unit gives it the Delphi name in a second line (TWSAData = WSAData;). }
+  function IsHeaderType(const AName: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(AName, '^(_+[A-Za-z]|_*tag[A-Z]|LP[A-Z0-9]{2,}$)') or IsExternalSym(AName)
+      or TRegEx.IsMatch(TEncoding.ANSI.GetString(Src), '\b' + ANaming.ClassPrefix + '\w+\s*=\s*(type\s+)?' + TRegEx.Escape(AName) + '\s*;', [roIgnoreCase]);
   end;
 
   { Remember a const/var declaration for confusable-identifier. }
@@ -1474,9 +1511,12 @@ var
                 record type misnames the construct in the message.
                 StartsWithPrefix is used (not HasPrefix) so that form-style
                 names such as TfrmAssignGroups pass the T-prefix check. }
-              if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix))
+              if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(WithoutUnderscores(TypeName), ANaming.ClassPrefix))
                 and (not IsApiStyleTypeName(TypeName))
-                and (not EndsText('Attribute', TypeName)) then
+                and (not EndsText('Attribute', TypeName)) and (not IsGeneratedUnit)
+                and (not (TypeNodeIsRecord(TypeNode) and IsHeaderType(TypeName))) { a C header has no classes }
+                { 2.8 PREC28-B: IgnoreMemoryLeaks = class(TCustomAttribute) is written [IgnoreMemoryLeaks] }
+                and (not TRegEx.IsMatch(NodeStr(ClassBodyNode), '^\s*class\s*(\w+\s*)?\(\s*[\w.]*Attribute\b', [roIgnoreCase])) then
                 EmitAt(NameNode, 'type-name-prefix',
                   TypePrefixFindingMessage(IfThen(TypeNodeIsRecord(TypeNode), 'Record', 'Class'),
                     TypeName, ExpectedClassPrefix(Origin, ANaming)));
@@ -1490,11 +1530,12 @@ var
           end
           else if TypeNodeIsEnum(TypeNode) then
           begin
-            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header } then
+            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header }
+              and (not IsHeaderType(TypeName)) and (not IsGeneratedUnit) then
               EmitAt(NameNode, 'type-name-prefix', TypePrefixFindingMessage('Enumeration', TypeName, ANaming.ClassPrefix));
           end
-          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.PointerPrefix)))
-            and not IsPointerNamedAfterTarget(TypeName, TypeNode) then EmitAt(NameNode, 'type-name-prefix',
+          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not PointerHasPrefix(TypeName, ANaming.PointerPrefix)))
+            and not (IsPointerNamedAfterTarget(TypeName, TypeNode) or IsHeaderType(TypeName) or IsGeneratedUnit) then EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Pointer type', TypeName, ANaming.PointerPrefix));
         end;
       end;
@@ -1909,6 +1950,7 @@ begin
   Findings:= TList<TLintFinding>.Create;
   Decls   := TList<TLintFinding>.Create;
   ExternalSyms:= nil;
+  GeneratedUnit:= -1;
   ConstFamilies:= TDictionary<string, string>.Create;
   ConstFamilyOf:= TDictionary<Integer, string>.Create;
   InExplicitSection         := False; { root and class-body level = implicit-first section }

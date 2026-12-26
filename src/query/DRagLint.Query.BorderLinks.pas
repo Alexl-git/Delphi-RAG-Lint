@@ -64,6 +64,8 @@ type
     Protocol: TIndexProtocol;
     /// <summary>In the order of the declaration.</summary>
     Values: TArray<TBorderValue>;
+    /// <summary>An index declares what the protocol names, also when Values is empty because of the names asked for.</summary>
+    IsFound: Boolean;
     /// <summary>Values with a state.</summary>
     /// <param name="pState">The state.</param>
     /// <returns>Their number.</returns>
@@ -89,6 +91,8 @@ type
 const
   /// <summary>How of a place that passes the value to a call.</summary>
   BORDER_HOW_ARGUMENT = 'argument';
+  /// <summary>How the constants of a protocol can be named.</summary>
+  BORDER_VALUE_FORMS = 'an enum (Unit.TEnum), one of its values (Unit.TEnum.Value), a constant (Unit.CONSTANT) or constants that begin alike (Unit.PREFIX*)';
   /// <summary>Everything but values nobody uses.</summary>
   BORDER_STATES_DEFAULT = [bsLinked, bsNoHandler, bsNoSender, bsSameSide];
   /// <summary>The words of the states, for JSON and --only.</summary>
@@ -96,7 +100,7 @@ const
 
 /// <summary>The protocols a question is about.</summary>
 /// <param name="pManifest">Its Protocols are the declared ones.</param>
-/// <param name="pAsked">Name of a declared one, or constants that are not declared (Unit.TType, Unit.PREFIX*); '' = all declared.</param>
+/// <param name="pAsked">Name of a declared one, or constants that are not declared (BORDER_VALUE_FORMS); '' = all declared.</param>
 /// <returns>nil when nothing is asked and nothing is declared.</returns>
 function BorderProtocolsFor(const pManifest: TIndexManifest; const pAsked: string): TArray<TIndexProtocol>;
 
@@ -207,6 +211,9 @@ const
   SQL_ENUM = 'JOIN symbols t ON t.id = v.parent_id WHERE v.kind = ''enum_value'' AND t.qualified_name = :q COLLATE NOCASE ORDER BY v.start_line, v.start_col';
   { a range over the index of the names; LIKE would read every symbol }
   SQL_CONSTANTS = 'WHERE v.kind = ''const'' AND v.qualified_name >= :q COLLATE NOCASE AND v.qualified_name < :e COLLATE NOCASE ORDER BY v.start_line, v.start_col';
+  SQL_ONE_CONSTANT = 'WHERE v.kind = ''const'' AND v.qualified_name = :q COLLATE NOCASE ORDER BY v.start_line, v.start_col';
+  SQL_ENUM_OF_VALUE = 'SELECT t.qualified_name, v.name FROM symbols v JOIN symbols t ON t.id = v.parent_id WHERE v.kind = ''enum_value'' ' +
+    'AND v.qualified_name = :q COLLATE NOCASE LIMIT 1';
   { sorts behind every character of a name }
   AFTER_NAMES = #$FFFD;
   SQL_PLACES = 'SELECT r.symbol_id, r.file_id, f.path, u.line, u.use_kind, u.site_line, u.site_col, COALESCE(r.enclosing_symbol_id, 0), ' +
@@ -247,6 +254,8 @@ type
   strict private
     FProtocol: TIndexProtocol;
     FNames: TArray<string>;
+    { the protocol is one value of an enum: its name; '' = all values }
+    FOnlyValue: string;
     FSubject: TSymbol;
     FAddressedIn: TDictionary<Int64, Boolean>;
     FValues: TList<TBorderValue>;
@@ -258,6 +267,8 @@ type
     FSite: TFDQuery;
     FHandler: TFDQuery;
     FCarrier: TFDQuery;
+    procedure AddValues(const pWhere, pName: string);
+    procedure LoadEnumOfValue;
     procedure LoadValues;
     function LoadPlaces: TArray<TPlaceRow>;
     function IsNamingOnly(const pRow: TPlaceRow): Boolean;
@@ -306,15 +317,13 @@ begin
   inherited;
 end;
 
-procedure TBorderReader.LoadValues;
+procedure TBorderReader.AddValues(const pWhere, pName: string);
 begin
-  FIds.Clear;
-  var IsMask:= FProtocol.Values.EndsWith('*');
-  var Q:= NewQuery(FStore, SQL_VALUES + (if IsMask then SQL_CONSTANTS else SQL_ENUM));
+  var Q: TFDQuery:= NewQuery(FStore, SQL_VALUES + pWhere);
   try
-    Q.ParamByName('q').AsWideString:= FProtocol.Values.TrimRight(['*']);
-    if IsMask then
-      Q.ParamByName('e').AsWideString:= FProtocol.Values.TrimRight(['*']) + AFTER_NAMES;
+    Q.ParamByName('q').AsWideString:= pName;
+    if Assigned(Q.FindParam('e')) then
+      Q.ParamByName('e').AsWideString:= pName + AFTER_NAMES;
     Q.Open;
     while not Q.Eof do
     begin
@@ -336,6 +345,37 @@ begin
   finally
     Q.Free;
   end;
+end;
+
+{ All values of the enum are read, so that a range around the one asked for is seen. }
+procedure TBorderReader.LoadEnumOfValue;
+begin
+  var Q: TFDQuery:= NewQuery(FStore, SQL_ENUM_OF_VALUE);
+  try
+    Q.ParamByName('q').AsWideString:= FProtocol.Values;
+    Q.Open;
+    if Q.Eof then
+      Exit;
+    FOnlyValue:= Q.Fields[1].AsString;
+    AddValues(SQL_ENUM, Q.Fields[0].AsString);
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TBorderReader.LoadValues;
+begin
+  FIds.Clear;
+  if FProtocol.Values.EndsWith('*') then
+  begin
+    AddValues(SQL_CONSTANTS, FProtocol.Values.TrimRight(['*']));
+    Exit;
+  end;
+  AddValues(SQL_ENUM, FProtocol.Values);
+  if FIds.Count = 0 then
+    AddValues(SQL_ONE_CONSTANT, FProtocol.Values);
+  if FIds.Count = 0 then
+    LoadEnumOfValue;
 end;
 
 function TBorderReader.LoadPlaces: TArray<TPlaceRow>;
@@ -448,7 +488,8 @@ end;
 
 function TBorderReader.IsWanted(pPosition: Integer): Boolean;
 begin
-  Result:= (FNames = nil) or MatchText(FValues[pPosition].Name, FNames);
+  var Name: string:= FValues[pPosition].Name;
+  Result:= ((FNames = nil) or MatchText(Name, FNames)) and ((FOnlyValue = '') or SameText(Name, FOnlyValue));
 end;
 
 { The files that take the address of the subject: only a place there can register it. }
@@ -589,6 +630,7 @@ end;
 function TBorderReader.Answer: TBorderProtocol;
 begin
   Result.Protocol:= FProtocol;
+  Result.IsFound:= FValues.Count > 0;
   Result.Values:= nil;
   for var I:= 0 to FValues.Count - 1 do
     if IsWanted(I) then
@@ -743,7 +785,8 @@ begin
   var Declared:= pProtocol.Protocol;
   pText.AppendLine(Format('%s%s%s', [if Declared.Name = Declared.Values then '' else Declared.Name + ' = ', Declared.Values, if Declared.Transport = '' then '' else ', over ' + Declared.Transport]));
   if pProtocol.Values = nil then
-    pText.AppendLine('  no index of the group that answered declares such a constant');
+    pText.AppendLine(if pProtocol.IsFound then '  no constant of it has the name that was asked for'
+      else Format('  no index of the group that answered declares %s as %s', [Declared.Values, BORDER_VALUE_FORMS]));
   for var State in [bsLinked, bsNoHandler, bsNoSender, bsSameSide, bsUnused] do
   begin
     if pProtocol.CountOf(State) = 0 then

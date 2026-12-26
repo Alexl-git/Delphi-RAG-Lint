@@ -4,6 +4,7 @@
 ((exprBinary
   lhs: (exprCall entity: (identifier) @fn
                  args: (exprArgs (identifier) @arg))
+  operator: [(kEq) (kNeq) (kLt) (kLte) (kGt) (kGte)]
   rhs: (literalNumber) @lit) @warn
  (#eq? @fn "SizeOf")
  (#eq? @arg "Pointer")

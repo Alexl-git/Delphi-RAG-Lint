@@ -2,11 +2,12 @@ unit FMX.Layouts;
 
 interface
 
-// The MIRROR IMAGE of Vcl.ExtCtrls.pas above -- design criterion 5 reads
-// "SHALL NEVER select an FMX.* ancestor for a Vcl.* class, nor the reverse".
-// Deliberately NO 'uses' clause, same ambiguous name 'TCustomControl'. Once
-// rule 3 ships, THIS unit's 'FMX' prefix must resolve it into
-// FMX.WinControls.TCustomControl -- never the Vcl.WinControls one.
+// The MIRROR IMAGE of Vcl.ExtCtrls.pas -- design criterion 5 reads "SHALL NEVER select
+// an FMX.* ancestor for a Vcl.* class, nor the reverse". The same short 'WinControls',
+// and the prefix 'FMX' of THIS unit must resolve 'TCustomControl' into
+// FMX.WinControls.TCustomControl -- never into the Vcl.WinControls one.
+uses
+  WinControls;
 
 type
   TLayout = class(TCustomControl)

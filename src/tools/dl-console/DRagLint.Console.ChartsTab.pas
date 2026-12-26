@@ -697,7 +697,8 @@ begin
     Commands := ParseReindexCommands(FRunText);
     if (Length(Commands) = 1) and (Commands[0].Kind = rikProject) then
       FReindexArgs := 'index --project ' + QuoteArg(Commands[0].ProjectFile) + ' --db ' + QuoteArg(Commands[0].Db);
-    Status('the index is older than the source; press Reindex, or run the command shown below the chart');
+    Status('the index is older than the source; ' + if FReindexArgs <> '' then 'press Reindex, or run the command shown below the chart'
+      else 'index the project again (see the text below the chart), then ask again');
   end
   else
     Status(Format('exit %d: %s', [pExit, AskReportReason(FRunText).Split([#13, #10])[0]]));

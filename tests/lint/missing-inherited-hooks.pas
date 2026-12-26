@@ -4,7 +4,7 @@ unit MissingInheritedHooks;
   it in both and stays quiet (missing-inherited-hooks-clean). }
 interface
 type
-  TWatcher = class(TObject)
+  TWatcher = class(TInterfacedObject)
   public
     procedure AfterConstruction; override;
     procedure BeforeDestruction; override;

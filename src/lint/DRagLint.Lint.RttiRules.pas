@@ -1080,10 +1080,11 @@ begin
   for var Store in [FStore, FLib] do
   begin
     if (Store = nil) or (Cached <> triUnknown) then Continue;
+    { 2.8 PREC28-B: a second type of the name that is no record (TAlignment, TDate) wins: which one is meant is unknown }
     for var S in Store.FindSymbolsByExactName(ATypeName) do
     begin
-      if (S.Kind = skRecord) and not S.IsHelper then Cached:= triYes
-      else if (S.Kind in [skClass, skInterface, skEnum, skTypeAlias]) and (Cached = triUnknown) then Cached:= triNo;
+      if S.Kind in [skClass, skInterface, skEnum, skTypeAlias] then Cached:= triNo
+      else if (S.Kind = skRecord) and not S.IsHelper and (Cached = triUnknown) then Cached:= triYes;
     end;
   end;
   if Cached = triUnknown then Cached:= TTri(Ord(InList(Lc, BUILTIN_RECORDS)));
