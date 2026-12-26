@@ -456,7 +456,7 @@
     "version": "2.4.0"
   },
   "features/effect-summary-legend.md": {
-    "hash": "bb239e625ee2c228517ae3d3655485db160927fdbacfdc5313ea09dc17b89ec2",
+    "hash": "50fba716665963f975212e74a3fc3ad974fd88c61774b2800ebd96dfe226d866",
     "version": "2.7.0"
   },
   "features/engine-heartbeat.md": {
@@ -728,7 +728,7 @@
     "version": "2.6.0"
   },
   "features/index-db-schema.md": {
-    "hash": "533742f55f9f3c8a61beb90bbfc85b5cceba89e95ad0c59afa91f2d2e7a02d4a",
+    "hash": "0b36414002baa769dcb5416726a63dc80a19e1c5875c57636bc40285e23cb760",
     "version": "2.7.0"
   },
   "features/index-workers.md": {
@@ -1568,7 +1568,7 @@
     "version": "2.5.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "0ae1780cafca51ad7751a1882f8835f756c569a4853f44193d898dea443ea1ec",
+    "hash": "1425aaf9075485f45e8708cd8aec482ad4747ffe1ba6bca9ecf7c6d14884ac1e",
     "version": "2.7.0"
   },
   "features/v152-attrrules.md": {

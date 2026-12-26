@@ -68,6 +68,14 @@ type
     [TestCase('PairOfLocals', 'OwnPair,pure')]
     [TestCase('LibraryOperator', 'AddsMoney,?')]
     procedure V290w33Effect(const pRoutine, pSummary: string);
+    /// <summary>A private member of a library ancestor is passed over for a bare name; a protected one is not. A constant of
+    /// the library in the unit named last keeps the name from the project's units: such a read stays open (compiled: 33, and 0 in VFirst).</summary>
+    [Test]
+    procedure V290w33PrivateOfTheLibrary;
+    /// <summary>A result left unset after a library routine that never returns is no finding: by its directive or by a
+    /// body that always raises. A virtual one may be overridden, another one returns: both are reported.</summary>
+    [Test]
+    procedure V290w33LibraryNeverReturns;
     /// <summary>The stored field accesses of a unit: line and accessor, receivers of unknown type included.</summary>
     [Test]
     procedure V290w33FieldAccesses;
@@ -155,6 +163,32 @@ procedure TDLTV290w33FactsTest.V290w33Effect(const pRoutine, pSummary: string);
 begin
   Assert.AreEqual(pSummary, Answer(FEffects, 'SELECT CASE WHEN f.effect_free = 1 THEN ''pure'' ELSE f.effect_summary END ' +
     'FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id WHERE s.name = ''' + pRoutine + ''''));
+end;
+
+procedure TDLTV290w33FactsTest.V290w33PrivateOfTheLibrary;
+begin
+  var Fx: TC4Fx:= Indexed('v1', 'v1lib');
+  try
+    Assert.AreEqual('VFree.Hide;VBase.TBase.Show',
+      Answer(Fx, 'SELECT coalesce(external_target, ''unbound'') FROM refs WHERE kind = ''call'' AND name_text <> ''Ord'' ORDER BY start_line'));
+    Assert.AreEqual('VTwo.TZed.Zed;unbound', Answer(Fx, 'SELECT coalesce(s.qualified_name, r.external_target, ''unbound'') FROM refs r ' +
+      'LEFT JOIN symbols s ON s.id = r.symbol_id JOIN files f ON f.id = r.file_id WHERE r.kind = ''read'' AND r.name_text = ''Zed'' ORDER BY f.path'));
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLTV290w33FactsTest.V290w33LibraryNeverReturns;
+begin
+  var Fx: TC4Fx:= Indexed('n1', 'n1lib');
+  try
+    var Res: TC4Res:= Fx.Run(['lint', Fx.P('src\NMain.pas'), '--db', Fx.P(CDb), '--library-db', Fx.P(CLibDb), '--rule', 'function-result-not-set', '--json']);
+    var Found: string:= '';
+    for var V: TJSONValue in TJSONObject.ParseJSONValue(Res.Out) as TJSONArray do Found:= Found + V.GetValue<string>('start_line') + ';';
+    Assert.AreEqual('30;36;', Found, 'AfterVirtual and AfterNote only');
+  finally
+    Fx.Free;
+  end;
 end;
 
 procedure TDLTV290w33FactsTest.V290w33FieldAccesses;

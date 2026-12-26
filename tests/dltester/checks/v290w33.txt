@@ -19,6 +19,7 @@ TDLTV290w33FactsTest.V290w33FieldAccesses
 	.EnumLast
 	.EnumTypeLast
 	.OwnUnit
+TDLTV290w33FactsTest.V290w33LibraryNeverReturns
 @TDLTV290w33FactsTest.V290w33NamelessEnum
 	.ArrayIndex
 	.Field
@@ -31,6 +32,7 @@ TDLTV290w33FactsTest.V290w33FieldAccesses
 	.UnitSet
 	.UnitVar
 TDLTV290w33FactsTest.V290w33Namesake
+TDLTV290w33FactsTest.V290w33PrivateOfTheLibrary
 @TDLTV290w33NearScopesTest.V290w33AsTheCompiler
 	.AnonymousMethod
 	.HelperOfTheSite
