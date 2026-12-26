@@ -185,6 +185,7 @@ implementation
 
 uses
   DRagLint.Lint.ReviewMarker,
+  DRagLint.Lint.RuleCatalog,
   DRagLint.Lint.MarkerHash,
   System.IOUtils,
   System.StrUtils,
@@ -219,7 +220,6 @@ const
   repository passes method-too-long (body = header line to its end; line) }
 procedure MarkDIUnits(pServer, pClient: TStringList);
 const
-  METHOD_LINE_LIMIT = 250;
   REVIEWED = 'REVIEWED by the drag-lint ORM generator (gen-dataservice, 1.67 ORM167): ';
 var
   I, Header: Integer;
@@ -237,7 +237,7 @@ begin
   while (I < pServer.Count) and not pServer[I].StartsWith('end;') do
     Inc(I);
   { method-too-long is a whole-routine metric rule: the hash binds the measured body length (header to end;) }
-  if I - Header > METHOD_LINE_LIMIT then
+  if I - Header > DEFAULT_METHOD_TOO_LONG then
     pServer[Header]:= pServer[Header].TrimRight + Format('  // dl:ok method-too-long@%s -- %stwo registrations per table of ' +
       'the repository, one line each; splitting the list would only hide which tables are registered',
       [ExpectedHash(pServer.ToStringArray, 'method-too-long', Header + 1, I - Header), REVIEWED]);
