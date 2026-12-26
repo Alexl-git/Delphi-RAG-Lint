@@ -131,9 +131,9 @@ TDLT2n1IntStageResumeGuardTest.ResumeOnRecoveryPathOnly
 	.git --project from a foreign folder finds the working copy
 	.git CONTROL no flag = all six routines
 	.git a folder with both .git and .hg: exit 2, the tool is not chosen
+	.git a foreign folder without --project finds the working copy from the index
 	.git a revision that cannot be passed on: exit 2, refused
 	.git index of the working copy
-	.git a foreign folder without --project finds the working copy from the index
 	.git since BASE = the committed, the pending, the untracked and the renamed
 	.git since BASE by a 12-digit id = the same
 	.git since the tip = only what is not committed
@@ -144,10 +144,10 @@ TDLT2n1IntStageResumeGuardTest.ResumeOnRecoveryPathOnly
 	.hg --project from a foreign folder finds the working copy
 	.hg CONTROL no flag = all six routines
 	.hg a folder with both .git and .hg: exit 2, the tool is not chosen
+	.hg a foreign folder without --project finds the working copy from the index
 	.hg a revision that cannot be passed on: exit 2, refused
 	.hg a revset naming two changesets: exit 2, not the first one
 	.hg index of the working copy
-	.hg a foreign folder without --project finds the working copy from the index
 	.hg since BASE = the committed, the pending, the untracked and the renamed
 	.hg since BASE by a 12-digit id = the same
 	.hg since the tip = only what is not committed

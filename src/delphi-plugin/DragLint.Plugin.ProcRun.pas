@@ -332,6 +332,7 @@ implementation
 
 uses
   System.Math, System.Classes, System.JSON, System.RegularExpressions,
+  DRagLint.Core.Encoding,
   DRagLint.Core.JobObject,
   DRagLint.Core.ThreadJoin, { v1.62 SHUTDOWN-AV: JoinOrPin }
   DRagLint.Core.ControlChannel; // dl:unit DRagLint.Core.ControlChannel accepted -- lane X-BT: a graceful cancel sends the channel's own `shutdown` (ControlRequest, ControlPipeNameFor, CONTROL_MSG_SHUTDOWN); the wire stays defined in one unit
@@ -996,9 +997,9 @@ begin
         CheckBeat; { a chatty child is alive by its output; this only keeps the UI's progress text fresh }
       until False;
       if Assigned(AErrOut) and (ErrRaw.Size > 0) then
-        AErrOut^:= TEncoding.UTF8.GetString(ErrRaw.Bytes, 0, Integer(ErrRaw.Size));
+        AErrOut^:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Copy(ErrRaw.Bytes, 0, Integer(ErrRaw.Size))));
       if Raw.Size > 0 then
-        SB.Append(TEncoding.UTF8.GetString(Raw.Bytes, 0, Integer(Raw.Size)));
+        SB.Append(TEncoding.UTF8.GetString(EnsureUtf8Bytes(Copy(Raw.Bytes, 0, Integer(Raw.Size)))));
       { EOF is normally the exit, but a child can close its stdout and keep
         running: the exit is bounded by the stall budget (CPU still counts as
         progress), by the cancel, and -- once one began -- by the stand-down
@@ -1109,7 +1110,8 @@ end;
 
 { One complete line of child output (raw bytes) as text. PLUGINIO2: the streaming path used to convert as ANSI,
   garbling non-ASCII text. The buffer holds BYTES and is cut only at #10 (never inside a UTF-8 sequence), so a
-  character split across two pipe reads is already whole here; it is decoded once, as UTF-8. }
+  character split across two pipe reads is already whole here; it is decoded once, as UTF-8, or as ANSI when it is no
+  UTF-8 (a strict decoder raises, and the whole output would be lost for one byte). }
 function Utf8Line(const ALine: AnsiString): string;
 var
   Bytes: TBytes;
@@ -1117,7 +1119,7 @@ begin
   if ALine = '' then Exit('');
   SetLength(Bytes, Length(ALine));
   Move(ALine[1], Bytes[0], Length(ALine));
-  Result:= TEncoding.UTF8.GetString(Bytes);
+  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Bytes));
 end;
 
 function RunCaptureStreaming(const ACmdLine: string; AOnLine: TOnLineProc; out AExitCode: Integer;

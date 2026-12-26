@@ -674,12 +674,14 @@ procedure ApplySelection(const pForm: TFormContext; const pSub, pArgs: string; c
 var
   SelectFile, SubVerb, Before, Msg, Text: string;
   Form: TFormContext;
+  Outcome: TFaOutcome;
 begin
   Form:= pForm;
   SubVerb:= pSub;
   if SubVerb = SUB_WRITE_DFM then
   begin
-    if InProcessApplyVerdict(ApplyPlanInProcess(OpenModuleOf(Form.Dfm), pDataset, pPlan, Msg), Form.Title, Msg, Text) then
+    Outcome:= ApplyPlanInProcess(OpenModuleOf(Form.Dfm), pDataset, pPlan, Msg); { fills Msg, which the next line reads }
+    if InProcessApplyVerdict(Outcome, Form.Title, Msg, Text) then
     begin
       IdeShowMessage(Text);
       Exit;

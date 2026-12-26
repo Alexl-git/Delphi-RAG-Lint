@@ -239,18 +239,18 @@ const
   REINDEX_DEBOUNCE_MS = 2000;
 
 var
-  GLastReindexTick: TDictionary<string, Cardinal> = nil;
+  GLastReindexTick: TDictionary<string, UInt64> = nil;
 
 function ShouldDebounceReindex(const AFile: string): Boolean;
 var
   Key : string  ;
-  Last: Cardinal;
-  Now : Cardinal;
+  Last: UInt64  ;
+  Now : UInt64  ;
 begin
   Result:= False;
-  if GLastReindexTick = nil then GLastReindexTick:= TDictionary<string, Cardinal>.Create;
+  if GLastReindexTick = nil then GLastReindexTick:= TDictionary<string, UInt64>.Create;
   Key:= LowerCase(AFile);
-  Now:= GetTickCount;
+  Now:= GetTickCount64;
   if GLastReindexTick.TryGetValue(Key, Last) and (Now - Last < REINDEX_DEBOUNCE_MS) then Exit(True);
   GLastReindexTick.AddOrSetValue(Key, Now);
 end;

@@ -63,7 +63,9 @@ uses
   DragLint.Plugin.RefactorDialog in '..\src\delphi-plugin\DragLint.Plugin.RefactorDialog.pas',
   DragLint.Plugin.RefactorDialogModel in '..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
-  DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas';
+  DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
 
 const
   BIG_FRAME   = 64 * 1024;

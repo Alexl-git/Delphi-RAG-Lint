@@ -14,7 +14,9 @@ uses
   DRagLint.PipeMod.CsvText in '..\..\..\pipemod\DRagLint.PipeMod.CsvText.pas',
   DRagLint.PipeMod.ModuleMain in '..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
   PipeMod.FakeDriver in '..\..\..\..\tests\pipemod\PipeMod.FakeDriver.pas',
-  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas';
+  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas';
 
 begin
   ExitCode := RunModule(FakeDriverFactory(''));

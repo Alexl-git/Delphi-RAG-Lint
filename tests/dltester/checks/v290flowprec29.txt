@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290FlowPrec29Test.ArmsMatchMarks
+	.Write, Str, Val, Inc and their like by position
+	.a class of a unit that is not used
+	.a generic type is not the class of the same name without parameters
+	.no path assigns, or it may have been set elsewhere
+	.nothing takes the object, or something might
+@TDLTV290FlowPrec29Test.OnlyProvedIsOn
+	.object-leak
+	.used-before-assignment
+TDLTV290FlowPrec29Test.UnknownCalleeIsNoProof

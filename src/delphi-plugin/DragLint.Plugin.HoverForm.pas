@@ -138,7 +138,7 @@ type
       FCallerPaths: TStringList;
       FWatchTimer : TTimer     ;
       FAnchor     : TPoint     ;
-      FShowTickMs : Cardinal   ;
+      FShowTickMs : UInt64     ;
       { v0.94: structured-render state. FModelQName/FModelDefLine capture the
       header line's navigation target so a click on line 0 opens the definition;
       FSynOpts caches the IDE editor-color interface for the duration of one
@@ -1123,7 +1123,7 @@ begin
       the ORIGINAL dwell point. Short grace so a sub-pixel jitter at spawn
       doesn't self-close. Leaving the editor moves well outside this box, so
       this also satisfies "clear hover when the mouse leaves the edit page". }
-    if GetTickCount - FShowTickMs < ANCHOR_GRACE_MS then Exit;
+    if GetTickCount64 - FShowTickMs < ANCHOR_GRACE_MS then Exit;
     { v0.46: once the cursor reaches the popup, make it STICKY (switch to the
       generous popup-rect dismissal) so the user can move in and scroll a long
       list -- previously any move off the tiny anchor box closed it instantly. }
@@ -1146,11 +1146,11 @@ begin
     v0.40.8b: first 1.5 seconds after Show are a grace period -- the popup
     spawns at cursor+20, so the cursor is 20 px above the popup top; any
     1-px upward drift would otherwise close it immediately. }
-  if GetTickCount - FShowTickMs < GRACE_MS then Exit;
+  if GetTickCount64 - FShowTickMs < GRACE_MS then Exit;
   ExtRect:= BoundsRect;
   InflateRect(ExtRect, ScaleValue(MARGIN), ScaleValue(MARGIN));
   if PtInRect(ExtRect, Pt) then FOpenedAway:= False
-  else if not FOpenedAway or (GetTickCount - FShowTickMs >= AWAY_MS) then Close;  // dl:ok gettickcount-wraparound@bec6 -- REVIEWED 2026-12-25 IDEDPI28: the unsigned difference is right across the wrap
+  else if not FOpenedAway or (GetTickCount64 - FShowTickMs >= AWAY_MS) then Close;
 end; // procedure
 
 procedure TDragLintHoverForm.HandleKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -1864,7 +1864,7 @@ begin
   FAnchor.X      := Left;
   FAnchor.Y      := Top;
   FAnchorDismiss := False;   { once resized it is an interactive window, not a dwell tip }
-  FShowTickMs    := GetTickCount;
+  FShowTickMs    := GetTickCount64;
 end;
 
 procedure TDragLintHoverForm.ShowAt(
@@ -2099,7 +2099,7 @@ end;
 procedure TDragLintHoverForm.ShowPlaced;
 begin
   FAnchor:= BoundsRect.TopLeft;
-  FShowTickMs:= GetTickCount;
+  FShowTickMs:= GetTickCount64;
   FOpenedAway:= not FAnchorDismiss and not IsPointerNear(OPENED_NEAR);
   FWatchTimer.Enabled:= True;
   { v0.47: show WITHOUT stealing keyboard focus so the user can keep typing.

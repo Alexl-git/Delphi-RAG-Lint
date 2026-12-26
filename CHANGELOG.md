@@ -28,6 +28,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Fonts of the project: a place in a form opens the form in the designer and selects the component.
 - Conversion rule-book editor: Curate no longer asks "Save your edits first?" right after a rule book was loaded, and Derive units no longer writes `#use` and `#unuse` for the same unit.
 - VS Code: the note above a routine without a sure caller names what is open: `0 callers, 3 possible, 1 form event`.
+- Delays and timeouts of the plugin use the 64-bit tick count; they no longer go wrong on a machine that has been running for 49 days.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -60,6 +61,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all --config <file>`: when that file declares no projects and so hides the ones of the workspace file, stderr and the notice `other-project-indexes` name the projects that were not asked.
 - `lint-all --jobs <n>` also shares the project-wide rules and the taint rules among the processes. Measured on the engine project (1,100 files) with 8 processes: 299 seconds instead of 585.
 - `repo update-orm` is about 20 times as fast for a table with some 250 columns (108 seconds before, 5 now). The written units are the same.
+- `document --since` without a repository, or with a failing git or hg, says on stderr which folder gets no dates and why. The exit code is unchanged.
+- `routine-history` ends with exit 2 and the reason when a git or hg call fails. Before, it was exit 0 or 1 with the reason among the notes.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -215,6 +218,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all --changed-since` finds the repository from the project or from the sources of the index, not from the current folder. Started in another repository it reported 0 findings with exit 0; started outside every repository it was refused.
 - `lint --changed-since` is refused (exit 2); it was ignored.
 - Project, settings, list and connection files saved as ANSI are read. They ended with EEncodingError or were ignored.
+- The field repository tools and the data modules read a name list, a seed CSV, a module manifest and a connection file as UTF-8 or Windows-1252. A file saved as ANSI with umlauts failed; the entry of such a manifest was dropped.
+- is-never-true: when several library units declare a class of the same name, every one of them is weighed; the rule reported a test that can be true.
+- The output of a program that is not UTF-8 (an ANSI message of a compiler or of git) is read as ANSI text; it was lost.
+- A command line longer than 2047 characters is started whole.
 
 ### Repository
 - A test run that selects no test fails and says why.
