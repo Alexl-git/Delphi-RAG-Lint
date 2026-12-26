@@ -5,7 +5,7 @@ unit uHooks;
 interface
 
 uses
-  uLibBase, uNowhere;
+  uBase, uLibBase, uNowhere;
 
 type
   TFirst = class(TApi)

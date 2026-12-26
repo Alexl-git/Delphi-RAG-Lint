@@ -255,7 +255,9 @@ begin
       finally
         SetEnvironmentVariable('DRAGLINT_MANIFEST', nil);
       end;
-      FRec.Add('T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty', I.StdErr.Trim.Length = 0, 'err=[' + I.StdErr.Trim + ']');
+      FRec.Add('T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty',
+        { 2.8: lint-all --json shows its progress on stderr; those lines are the only ones allowed, --quiet drops them too }
+        TRegEx.Replace(I.StdErr, '(?m)^lint-all: (\[\d+/\d+\] )?\d+% .*$', '').Trim.Length = 0, 'err=[' + I.StdErr.Trim + ']');
       FRec.Add('T1.9b control: and its ifdef / schema rules are not claimed as not run', not TT4S10.Rx(I.StdOut + I.StdErr, 'not run'));
 
       // T2: --rule narrows execution

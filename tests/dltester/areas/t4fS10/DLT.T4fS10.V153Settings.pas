@@ -351,7 +351,11 @@ begin
     // S12 anchors via --db and --in
     ResetFiles;
     Run(WithPj(['settings', 'set', 'lint.profile', 'viaProject']));
-    var G1: TRes:= Run(['settings', 'get', 'lint.profile', '--db', TT4fDb.Guard(GFx.P('P\_D-RAG\x.sqlite'))]);
+    var Anchor: string:= TT4fDb.Guard(GFx.P('P\_D-RAG\x.sqlite'));
+    { 2.8: a --db that is not there gets a line on stderr, so the anchor is a file }
+    TDirectory.CreateDirectory(ExtractFileDir(Anchor));
+    TFile.WriteAllText(Anchor, '');
+    var G1: TRes:= Run(['settings', 'get', 'lint.profile', '--db', Anchor]);
     var G2: TRes:= Run(['settings', 'get', 'lint.profile', '--in', GUnit]);
     FRec.Add(IdS12a, (G1.Code = 0) and (G1.Out.Trim = 'viaProject'), 'out=[' + G1.Out + ']');
     FRec.Add(IdS12b, (G2.Code = 0) and (G2.Out.Trim = 'viaProject'), 'out=[' + G2.Out + ']');

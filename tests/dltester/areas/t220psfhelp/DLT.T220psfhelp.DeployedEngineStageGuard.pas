@@ -150,7 +150,8 @@ begin
     var Dj: string:= TPath.Combine(J, 'third_party\dll-win64');
     var Kept: string:= TPath.Combine(Dj, 'drag-lint.json.tracked');
     var Plain: TDLProcResult:= TDLProcess.Run(TPath.Combine(Dj, 'drag-lint.exe'), ['resolve-dbs', '--project', Other], Root);
-    FRec.Add(ID_J1, (Plain.ExitCode <> 0) and not Plain.Both.Contains('App.sqlite'), Plain.Both);
+    { 2.8: the refusal names the command that would build App.sqlite, so the name alone is no proof }
+    FRec.Add(ID_J1, (Plain.ExitCode <> 0) and Plain.Both.Contains('no manifest section includes') and not Plain.StdOut.Contains('App.sqlite'), Plain.Both);
     var Control: TDLProcResult:= TDLProcess.Run(TPath.Combine(Dj, 'drag-lint.exe'), ['resolve-dbs', '--config', Kept, '--project', Other], Root);
     FRec.Add(ID_J2, (Control.ExitCode = 0) and Control.Both.Contains('App.sqlite'), Control.Both);
     TDLBEngine.StageDeployed(J, False);

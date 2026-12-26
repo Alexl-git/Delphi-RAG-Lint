@@ -4,3 +4,4 @@ parameter-type-too-wide -- the plan refuses a routine when a call that the index
 random-without-randomize -- one call of Randomize anywhere in the program is enough
 doc-cref-unresolved -- a cref may name a class of any unit, used or not, so a class of that name elsewhere answers it
 dfm-component-unused -- the example is a form file without its unit, so nothing says which of two classes of a name is meant
+waitfor-synchronize-deadlock -- when main-thread-deadlock is on too, that rule reports the wait of the main thread; one place, one finding

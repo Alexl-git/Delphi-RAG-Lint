@@ -46,7 +46,7 @@ begin
     var Priv: TArray<TTwinFind>:= TT5.OfRule(F, 'unused-private-member');
     var UsesF: TArray<TTwinFind>:= TT5.OfRule(F, 'unused-unit-in-uses');
     FRec.Add('hasUnusedMethod', TT5.CountLike(Priv, '*UnusedPrivateMethod*') > 0);
-    FRec.Add('hasUnusedField', TT5.CountLike(Priv, '*FUnusedField*') > 0);
+    FRec.Add('hasUnusedField', TT5.CountLike(Priv, '*FNobodyReads*') > 0);
     FRec.Add('noPublicFP', TT5.CountLike(Priv, '*UsedPublicMethod*') = 0);
     FRec.Add('hasUnusedHelper', TT5.CountLike(UsesF, '*''helper''*') > 0);
     FRec.Add('hasUnusedHelper2', TT5.CountLike(UsesF, '*''helper2''*') > 0);
