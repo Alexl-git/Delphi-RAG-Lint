@@ -37,3 +37,7 @@ begin
   ASource.ReadBuffer(Result, Size);
 end;
 ```
+
+## Delphi 5
+
+TArray came with Delphi 2009. In older versions declare the type: `type TValues = array of Integer`, with the element type that you need.

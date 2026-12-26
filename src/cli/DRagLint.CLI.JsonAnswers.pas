@@ -47,6 +47,11 @@ procedure WriteDeadCodeJson(const pSymbols: TArray<TSymbol>; const pStore: ISymb
 /// <param name="pValues">The 'name=value' and '$x+' lines of the profile.</param>
 procedure WritePpProfileJson(const pHeader, pDefines, pValues: TArray<string>);
 
+/// <summary>Where the layout puts the index of a project: _D-RAG\NAME.sqlite beside the project file.</summary>
+/// <param name="pProjectPath">The .dproj, .dpr or .dpk; it need not exist.</param>
+/// <returns>The full path; the file need not exist.</returns>
+function ConventionDbOf(const pProjectPath: string): string;
+
 /// <summary>Writes the drag-lint/resolve-dbs/1 document of a resolve-dbs --project run that names no index.</summary>
 /// <param name="pArgs">The parsed command line; nothing is written without --json.</param>
 /// <param name="pError">project-not-in-manifest or ambiguous-project.</param>
@@ -156,12 +161,16 @@ begin
   WriteOwned(Doc);
 end;
 
+function ConventionDbOf(const pProjectPath: string): string;
+begin
+  Result:= TPath.Combine(ExtractFilePath(TPath.GetFullPath(pProjectPath)),
+    '_D-RAG\' + TPath.GetFileNameWithoutExtension(pProjectPath) + '.sqlite');
+end;
+
 procedure WriteResolveRefusal(const pArgs: TArgs; const pError: string; const pSections: TArray<string>; const pRepo: string);
 begin
   if not pArgs.AsJson then Exit;
-  { where the layout puts the index of a project }
-  var Db: string:= TPath.Combine(ExtractFilePath(TPath.GetFullPath(pArgs.ProjectPath)),
-    '_D-RAG\' + TPath.GetFileNameWithoutExtension(pArgs.ProjectPath) + '.sqlite');
+  var Db: string:= ConventionDbOf(pArgs.ProjectPath);
   var Doc: TJSONObject:= TJSONObject.Create;
   Doc.AddPair('schema', 'drag-lint/resolve-dbs/1');
   Doc.AddPair('project', pArgs.ProjectPath);

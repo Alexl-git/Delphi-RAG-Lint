@@ -415,7 +415,8 @@ uses
   , System.StrUtils
   , ConvRules.ConvertRun
   , ConvRules.TextEncoding
-  ;
+  ,
+  DRagLint.Core.DirWalk;
 
 const
   SCOPE_PREFIX       = 'Scope: ';
@@ -970,7 +971,7 @@ begin
   try
     Dir:= ExtractFileDir(APath);
     if Dir <> '' then
-      TDirectory.CreateDirectory(Dir);
+      CreateFolderIfMissing(Dir);
     TFile.WriteAllBytes(APath, TEncoding.UTF8.GetBytes(CapabilitiesJson));
     Result:= 0;
   except

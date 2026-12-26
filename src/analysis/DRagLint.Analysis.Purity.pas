@@ -21,13 +21,14 @@ uses
 type
   /// <summary>One coordinate of the effect lattice (spec 3.1): a routine
   /// writes global state, frees or resizes heap storage, writes fields of its
-  /// own instance, or does something this build cannot classify.</summary>
+  /// own instance, writes a variable of the routine it is nested in, or does
+  /// something this build cannot classify.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.Purity.TEffectSummary.AddFlag (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TEffectFlag  = (efGlobal, efHeap, efSelfFields, efUnknown);
+  TEffectFlag  = (efGlobal, efHeap, efSelfFields, efOuterFrame, efUnknown);
   /// <summary>The flag half of an effect summary.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -93,7 +94,7 @@ type
     /// </remarks>
     function WritesParam(AOrdinal: Integer): Boolean;
     /// <summary>Serialises the summary as the stored effect string: tokens
-    /// <c>g</c>, <c>h</c>, <c>s</c>, then <c>p&lt;k&gt;</c> per parameter in
+    /// <c>g</c>, <c>h</c>, <c>s</c>, <c>o</c>, then <c>p&lt;k&gt;</c> per parameter in
     /// ascending order, then <c>?</c>, joined with commas.</summary>
     /// <returns>E.g. <c>'g,p0,p3,?'</c>; <c>''</c> for an effect-free summary.</returns>
     /// <remarks>
@@ -197,6 +198,8 @@ type
     ParamOrdinal: Integer;
     RootName    : string;
     Text        : string;
+    { 2.8: an acLocal of the routine around this one: a write to it leaves a nested routine }
+    IsOuter     : Boolean;
   end;
 
   /// <summary>Syntactic facts about a routine body that the resolve stage uses
@@ -251,6 +254,19 @@ const
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsPurityAxiom(const AName: string): Boolean;
+
+/// <summary>2.8: whether a call spelled <c>AReceiver.AName</c> can be the compiler intrinsic of that name: it is bare or
+/// qualified by <c>System</c>. <c>FItems.Insert(0, S)</c> is a method, whatever its name.</summary>
+/// <param name="AReceiver">Receiver text as written ('' for a bare call).</param>
+/// <returns>True for '' and <c>System</c>, case-insensitive.</returns>
+function IsIntrinsicReceiver(const AReceiver: string): Boolean;
+
+/// <summary>2.8: whether an intrinsic that writes takes this many arguments. In a class that descends from one outside
+/// the index a bare <c>Delete(0)</c> is the inherited method: System.Delete takes three.</summary>
+/// <param name="AName">Bare callee name as written.</param>
+/// <param name="ACount">Number of arguments at the call.</param>
+/// <returns>False only for a name with a fixed number of arguments that differs.</returns>
+function IntrinsicTakes(const AName: string; ACount: Integer): Boolean;
 
 /// <summary>TSFACTS23: whether a call that binds to no project routine is a fact-backed
 /// no-effect call -- a tree-sitter C import that only READS (the whole <c>ts_node_*</c> family
@@ -726,6 +742,7 @@ const
   TOKEN_GLOBAL  = 'g';
   TOKEN_HEAP    = 'h';
   TOKEN_SELF    = 's';
+  TOKEN_OUTER   = 'o';
   TOKEN_UNKNOWN = '?';
   TOKEN_PARAM   = 'p';
 
@@ -766,6 +783,10 @@ const
     (Name: 'Dispose';   Code: 'h'),
     (Name: 'FreeMem';   Code: 'h'));
 
+  { The writing intrinsics with one fixed argument count; same position in both. }
+  FIXED_ARITY_NAMES : array[0..6] of string = ('Insert', 'Delete', 'Include', 'Exclude', 'Move', 'Val', 'FillChar');
+  FIXED_ARITY_COUNTS: array[0..6] of Integer = (3, 3, 2, 2, 3, 3, 3);
+
   MODIFIER_VAR = ' (var)';
   MODIFIER_OUT = ' (out)';
   CAP_MARKER   = '(+';
@@ -803,6 +824,7 @@ begin
   if efGlobal in Flags then Add(Result, TOKEN_GLOBAL);
   if efHeap in Flags then Add(Result, TOKEN_HEAP);
   if efSelfFields in Flags then Add(Result, TOKEN_SELF);
+  if efOuterFrame in Flags then Add(Result, TOKEN_OUTER);
   for var K in Params do Add(Result, TOKEN_PARAM + IntToStr(K));
   if efUnknown in Flags then Add(Result, TOKEN_UNKNOWN);
 end;
@@ -822,6 +844,7 @@ begin
     if Tok = TOKEN_GLOBAL then Result.AddFlag(efGlobal, '', Changed)
     else if Tok = TOKEN_HEAP then Result.AddFlag(efHeap, '', Changed)
     else if Tok = TOKEN_SELF then Result.AddFlag(efSelfFields, '', Changed)
+    else if Tok = TOKEN_OUTER then Result.AddFlag(efOuterFrame, '', Changed)
     else if Tok = TOKEN_UNKNOWN then Result.AddFlag(efUnknown, '', Changed)
     else if (Tok[1] = TOKEN_PARAM) and TryStrToInt(Copy(Tok, 2, MaxInt), Ordinal) and (Ordinal >= 0) then
       Result.AddParam(Ordinal, '', Changed)
@@ -865,6 +888,17 @@ begin
   for var Axiom in PURITY_AXIOMS do
     if SameText(AName, Axiom) then Exit(True);
   Result:= False;
+end;
+
+function IsIntrinsicReceiver(const AReceiver: string): Boolean;
+begin
+  Result:= MatchText(Trim(AReceiver), ['', 'System']);
+end;
+
+function IntrinsicTakes(const AName: string; ACount: Integer): Boolean;
+begin
+  var I: Integer:= IndexText(AName, FIXED_ARITY_NAMES);
+  Result:= (I < 0) or (FIXED_ARITY_COUNTS[I] = ACount);
 end;
 
 function IsReadOnlyFactCall(const AName, AReceiver: string): Boolean;
@@ -2076,6 +2110,8 @@ begin
     ACaller.AddFlag(efGlobal, Calls('writes global state'), AChanged);
   if efHeap in ACallee.Flags then
     ACaller.AddFlag(efHeap, Calls('frees storage'), AChanged);
+  if efOuterFrame in ACallee.Flags then
+    ACaller.AddFlag(efOuterFrame, Calls('writes a variable of an enclosing routine'), AChanged);
   if efUnknown in ACallee.Flags then
     ACaller.AddFlag(efUnknown, Calls('unbound callee inside'), AChanged);
   if efSelfFields in ACallee.Flags then
@@ -2085,7 +2121,9 @@ begin
       acParam:
         ACaller.AddParam(AReceiver.ParamOrdinal,
           Calls('writes its own fields; receiver ' + AReceiver.RootName + ' is a parameter'), AChanged);
-      acLocal: ; { a non-escaping local receiver: the write stays inside the caller }
+      acLocal: { a non-escaping local receiver: the write stays inside the caller, or inside the routine around it }
+        if AReceiver.IsOuter then
+          ACaller.AddFlag(efOuterFrame, Calls('writes its own fields; receiver ' + AReceiver.RootName + ' of an enclosing routine'), AChanged);
     else
       ACaller.AddFlag(efUnknown, Calls('writes its own fields; receiver ' + AReceiver.RootName + ' not classified'), AChanged);
     end;
@@ -2102,7 +2140,10 @@ begin
       Continue;
     end;
     case AArgs[K].Cls of
-      acLiteral, acLocal: ; { nothing of the caller's is reachable through these }
+      acLiteral: ;
+      acLocal: { nothing of the caller's is reachable through its own local }
+        if AArgs[K].IsOuter then
+          ACaller.AddFlag(efOuterFrame, Through(K, AArgs[K].RootName, 'a variable of an enclosing routine'), AChanged);
       acParam:
         ACaller.AddParam(AArgs[K].ParamOrdinal,
           Through(K, AArgs[K].RootName, 'parameter #' + IntToStr(AArgs[K].ParamOrdinal)), AChanged);

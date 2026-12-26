@@ -60,6 +60,7 @@ implementation
 
 uses
   DRagLint.Report.Health,
+  DRagLint.Index.CallSites,
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
@@ -74,7 +75,7 @@ const
   EDGES_SQL = 'SELECT r.enclosing_symbol_id, e.target_symbol_id, MIN(r.start_line) FROM call_edges e ' +
     'JOIN refs r ON r.id = e.ref_id WHERE r.enclosing_symbol_id IS NOT NULL GROUP BY 1, 2';
   /// <summary>Call sites whose target is outside the index, per file.</summary>
-  EXTERNAL_SQL = 'SELECT file_id, COUNT(*) FROM refs WHERE kind = ''call'' AND external_target IS NOT NULL ' +
+  EXTERNAL_SQL = 'SELECT file_id, COUNT(*) FROM refs WHERE %s AND external_target IS NOT NULL ' +
     'AND (external_kind IS NULL OR external_kind NOT IN (''intrinsic'', ''namespace'')) ' + { 2.2 EXTRNREAD: no library behind either }
     'GROUP BY file_id';
   /// <summary>Library markers in a lower-case path: an installed library, or vendored third-party source.</summary>
@@ -250,7 +251,7 @@ begin
     end;
     Q.Close;
 
-    Q.Open(EXTERNAL_SQL);
+    Q.Open(Format(EXTERNAL_SQL, [UnlinkedCallSql('refs')]));
     while not Q.Eof do
     begin
       if Own.ContainsKey(Q.Fields[0].AsLargeInt) then Inc(Result.Excluded.ExternalCalls, Q.Fields[1].AsInteger);

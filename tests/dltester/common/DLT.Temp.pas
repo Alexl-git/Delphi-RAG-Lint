@@ -119,6 +119,8 @@ type
     /// TEMP / TMP / DRAGLINT_TEMP back. Idempotent; a no-op when no run began.</summary>
     /// <returns>Leftover items swept (see TDLTempRun.EndRun); -1 when no run was active.</returns>
     class function EndRun: Integer;
+    /// <summary>Called right after the root is deleted: the program stops whatever would write there while it ends.</summary>
+    class var AfterEnd: TProc;
     /// <summary>A fresh per-test folder in the process run.</summary>
     /// <param name="pFixture">Fixture name.</param>
     /// <param name="pTest">Test name or tag.</param>
@@ -700,6 +702,7 @@ begin
           Writeln(ErrOutput, 'DLT.Temp: could not start the exit cleaner; the next run sweeps ', GRun.Root, ' after 1 h');
     finally
       FreeAndNil(GRun);
+      if Assigned(AfterEnd) then AfterEnd();
     end;
   finally
     TMonitor.Exit(GLock);

@@ -100,6 +100,9 @@ type
     /// <param name="pWord">The word at the cursor; without a column it is looked for in the line. It is asked by name when no symbol is bound
     /// there; '' = none.</param>
     procedure ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
+    /// <summary>Shows plain lines in place of the structure.</summary>
+    /// <param name="pLines">One row each.</param>
+    procedure ShowLines(const pLines: TArray<string>);
     /// <summary>Asks everything on screen again, after the index has changed.</summary>
     procedure Reload;
     /// <summary>Raised with the status text.</summary>
@@ -483,6 +486,23 @@ begin
   FillList(flUses, 'sql --query ' + QuoteArg(UsesQuery(pFile)) + IndexArgs + ' --json');
   FillList(flUsesAudit, 'uses-audit ' + QuoteArg(pFile) + IndexArgs + ' --format json');
   FillList(flFindings, 'lint ' + QuoteArg(pFile) + IndexArgs + ' --json');
+end;
+
+procedure TDLFileTab.ShowLines(const pLines: TArray<string>);
+var
+  Rows: TDLResultSet;
+begin
+  Rows := Default(TDLResultSet);
+  Rows.Columns := ['message'];
+  SetLength(Rows.Rows, Length(pLines));
+  for var I: Integer := 0 to High(pLines) do
+    Rows.Rows[I].Cells := [pLines[I]];
+  FFilling := True;
+  try
+    FStructure.ShowSet(Rows, '');
+  finally
+    FFilling := False;
+  end;
 end;
 
 procedure TDLFileTab.Reload;
