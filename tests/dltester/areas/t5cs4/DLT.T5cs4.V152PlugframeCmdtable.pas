@@ -52,7 +52,7 @@ uses
 
 const
   CHECKS = 91;
-  BASE_REF = '7833a66b7';
+  BASE_REF = '21cc972f0';
   EXACT_COUNT = 18;
   MIN_BASE_LINES = 50;
   GIT_TIMEOUT_MS = 60000;

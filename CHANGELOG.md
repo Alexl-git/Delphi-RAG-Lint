@@ -122,6 +122,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `waitfor-synchronize-deadlock` (OFF) no longer reports `TThread.WaitFor` and `Free` on the main thread: the run-time library serves `Synchronize` while it waits there. It now reports `WaitForSingleObject` on the handle of such a thread, and `WaitFor` in a worker that holds a lock the main thread waits for.
 
 ### Fixed
+- `--fix-rule <rule>` also works for a rule that is off by default. It changed nothing and said nothing unless `--enable` named the rule too.
 - `lint` of one unit stopped with a FATAL line when the platform library index cannot be read. It names the library and continues without it, as `lint-all` does; `lint-project` with a second `--db` too.
 - An ancestor is bound only to a type that its unit can see: the unit itself, its enclosing types, the interface of a used unit, or `System`. Before, the only type of that name anywhere in the index was taken, so `class(TForm)` could become the child of a TForm that the unit never uses, and `TButton = class(Vcl.StdCtrls.TButton)` its own ancestor.
 - `interface(IUnknown)` and `System.IUnknown` give `System.IInterface`, no longer the class `IUnknown` of `Winapi.Ole2`. `TBase = class end;` on one line is a class, not a forward declaration. `Outer.Inner` follows the alias that `Outer` has for `Inner`.
