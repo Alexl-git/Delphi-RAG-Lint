@@ -236,6 +236,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, System.IOUtils
+  , System.Math
   , System.StrUtils
   , System.RegularExpressions
   , System.Character
@@ -772,9 +773,44 @@ begin
   end;
 end;
 
+{ The statement at AAt of the masked text AText has run whenever the place ATo is reached from AFrom: it stands in no branch
+  and no loop that ends before ATo. }
+function RunsBefore(const AText: string; AFrom, AAt, ATo: Integer): Boolean;
+begin
+  var Blocks: TList<Boolean>:= TList<Boolean>.Create; { open blocks behind AFrom: True = a branch or a loop }
+  try
+    var Prev : string:= '';
+    var Opens: string:= '';
+    var AtAt : Integer:= -1; { blocks open at AAt and still open }
+    for var T: TMatch in TRegEx.Matches(Copy(AText, AFrom, ATo - AFrom), '\w+|[;:](?!=)', [roIgnoreCase]) do
+    begin
+      if (AtAt < 0) and (AFrom + T.Index - 1 >= AAt) then
+      begin
+        if InSet(Prev, ['then', 'else', 'do', ':']) then Exit(False);
+        AtAt:= Blocks.Count;
+      end;
+      var Word: string:= LowerCase(T.Value);
+      if InSet(Word, ['for', 'while', 'with']) then Opens:= Word
+      else if (Word = 'do') and (Opens = 'with') then Word:= 'with do'
+      else if Word = 'begin' then Blocks.Add(InSet(Prev, ['then', 'else', 'do', ':']))
+      else if InSet(Word, ['case', 'try', 'repeat', 'asm']) then Blocks.Add(Word = 'case')
+      else if InSet(Word, ['end', 'until']) and (Blocks.Count > 0) then
+      begin
+        if (AtAt = Blocks.Count) and Blocks.Last then Exit(False);
+        Blocks.Delete(Blocks.Count - 1);
+        AtAt:= Min(AtAt, Blocks.Count);
+      end;
+      Prev:= Word;
+    end;
+    Result:= True;
+  finally
+    Blocks.Free;
+  end;
+end;
+
 { 2.8: the keys of dictionary AName are known to be there, read at a place with the text ABefore in front of it:
   - AKey is the variable of 'for AKey in List', and one routine puts the same key into List and into the dictionary;
-  - an earlier call Register(AKey) of a routine of this unit that adds to the dictionary. }
+  - an earlier call Register(AKey) of a routine of this unit that always adds its parameter to the dictionary. }
 function KeyIsRegistered(const AScan: TScan; const AMasked, ABefore, AName, AKey: string): Boolean;
 begin
   Result:= False;
@@ -786,10 +822,17 @@ begin
     if TRegEx.IsMatch(AMasked, AddCall + '([\w.]+)\s*,[^;]*;\s*' + ListAdd + '\1\s*\)|' + ListAdd + '([\w.]+)\s*\)\s*;\s*' + AddCall + '\2\s*,', [roIgnoreCase]) then Exit(True);
   end;
   var Adds: TRegEx:= TRegEx.Create(AddCall, [roIgnoreCase]);
-  var Header: TRegEx:= TRegEx.Create('^\s*(?:class\s+)?(?:procedure|function)\s+(?:\w+\s*\.\s*)*(\w+)', [roIgnoreCase]);
+  var Header: TRegEx:= TRegEx.Create('^\s*(?:class\s+)?(?:procedure|function)\s+(?:\w+\s*\.\s*)*(\w+)\s*\(\s*(?:(?:const|var)\s+)?(\w+)', [roIgnoreCase]);
   for var Call: TMatch in TRegEx.Matches(ABefore, '(?<![\w.])(\w+)\s*\(\s*' + AKey + '\s*[,)]', [roIgnoreCase]) do
     for var I: Integer:= 1 to High(AScan.Ranges) do
-      if Adds.IsMatch(AScan.Body(I)) and SameText(Header.Match(AScan.Body(I)).Groups[1].Value, Call.Groups[1].Value) then Exit(True);
+    begin
+      var Maker: TMatch:= Header.Match(AScan.Body(I));
+      if not Maker.Success or not SameText(Maker.Groups[1].Value, Call.Groups[1].Value) or not Adds.IsMatch(AScan.Body(I)) then Continue;
+      { a test that the key is missing, or an object at all, is no condition: behind it the key is there }
+      var Text: string:= TRegEx.Replace(AScan.Body(I), '\bif\s+not\s+(?:Self\s*\.\s*)?' + Esc(AName) + '\s*\.\s*(?:ContainsKey|TryGetValue)\s*\(\s*' + Maker.Groups[2].Value + '\b[^;]*?\bthen\b|\bif\s+(?:' + Maker.Groups[2].Value + '\s*<>\s*nil|Assigned\s*\(\s*' + Maker.Groups[2].Value + '\s*\))\s*then\b', '', [roIgnoreCase]);
+      for var Put: TMatch in TRegEx.Matches(Text, '(?<![\w.])(?:Self\s*\.\s*)?' + AddCall + Maker.Groups[2].Value + '\s*,', [roIgnoreCase]) do
+        if RunsBefore(Text, Maker.Length + 1, Put.Index, Length(Text)) then Exit(True);
+    end;
 end;
 
 function FindDictionaryGetWithoutCheck(const AMasked: string): TArray<TRtlCollHit>;
@@ -983,6 +1026,16 @@ begin
   Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring', 'type']);
 end;
 
+{ True when the name in front of the ^ before AAt is declared as a pointer to a Variant somewhere in the unit. }
+function PointsToVariant(const AMasked: string; AAt: Integer): Boolean;
+const
+  MAX_NAME = 200;
+begin
+  var LFrom: Integer:= if AAt > MAX_NAME then AAt - MAX_NAME else 1;
+  var Name: string:= TRegEx.Match(Copy(AMasked, LFrom, AAt - LFrom), '(\w+)\s*\^\s*$').Groups[1].Value;
+  Result:= (Name <> '') and TRegEx.IsMatch(AMasked, '\b' + Name + '\b[\w\s,]*:\s*(?:P(?:Ole)?Variant\b|\^\s*(?:Ole)?Variant\b)', [roIgnoreCase]);
+end;
+
 function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
 const
   MSG = 'Comparison with Null: the result depends on System.Variants.NullEqualityRule and is not a reliable null test -- use VarIsNull(X) or X.IsNull';
@@ -992,8 +1045,8 @@ begin
   begin
     var Re1: TRegEx:= TRegEx.Create('(?<![:<>=!])(=|<>)\s*(?:(?:System\s*\.\s*)?Variants\s*\.\s*)?Null\b(?!\s*\.)', [roIgnoreCase]);
     for var M: TMatch in Re1.Matches(AMasked) do
-      { 2.9: P^ = NULL compares a character with a constant of that name }
-      if not TrimRight(Copy(AMasked, 1, M.Index - 1)).EndsWith('^') then
+      { 2.9: P^ = NULL compares a character with a constant of that name, unless P points to a Variant }
+      if not TrimRight(Copy(AMasked, 1, M.Index - 1)).EndsWith('^') or PointsToVariant(AMasked, M.Index) then
         Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
     var Re2: TRegEx:= TRegEx.Create('(?<![\w.])Null\s*(=|<>)(?![=])', [roIgnoreCase]);
     for var M: TMatch in Re2.Matches(AMasked) do
@@ -1025,14 +1078,18 @@ begin
       var ReWrite: TRegEx:= TRegEx.Create(Pfx + '(?:(' + WRITES + ')\s*\(|OpenKey\s*\([^;]*,\s*True\s*\))', [roIgnoreCase]);
       var W: TMatch:= ReWrite.Match(Body, M.Index - 1 + M.Length);
       if not W.Success then Continue;
-      { 2.8 PREC28-B: the object is rooted somewhere else before it writes }
-      var Again: TMatch:= TRegEx.Create(Pfx + 'RootKey\s*:=', [roIgnoreCase]).Match(Body, M.Index - 1 + M.Length);
-      if Again.Success and (Again.Index < W.Index) then Continue;
+      { 2.8 PREC28-B: the object is rooted somewhere else before it writes; 2.9: on every way to the write }
+      var Moved: Boolean:= False;
+      for var Again: TMatch in TRegEx.Matches(Body, Pfx + 'RootKey\s*:=', [roIgnoreCase]) do
+        Moved:= Moved or ((Again.Index >= M.Index + M.Length) and (Again.Index < W.Index) and RunsBefore(Body, M.Index + M.Length, Again.Index, W.Index));
+      if Moved then Continue;
       { 2.9: opened for reading only, so CanCreate = True creates nothing; the call fails where the key is missing }
       var Made: TMatch:= TRegEx.Create('^[\s\S]*\b' + Esc(Obj) + '\s*:=\s*TRegistry\s*\.\s*Create\b([^;]*);', [roIgnoreCase]).Match(Copy(Body, 1, M.Index - 1));
       if ContainsText(W.Value, 'OpenKey') and Made.Success and ReadKey.IsMatch(Made.Groups[1].Value) and
-        not WriteKey.IsMatch(Made.Groups[1].Value) then Continue;
+        not WriteKey.IsMatch(Made.Groups[1].Value) and
+        not TRegEx.IsMatch(Copy(Body, Made.Length, W.Index - Made.Length), Pfx + 'Access\s*:=', [roIgnoreCase]) then Continue;
       var Off: Integer:= R.First + W.Index - 1;
+      if (Length(Result) > 0) and (Result[High(Result)].Offset = Off) then Continue; { rooted there twice }
       Result:= Result + [Hit(RULE_REG_HKLM, Off, W.Length,
         'Write below HKEY_LOCAL_MACHINE: it needs administrator rights and fails (or is virtualised) for a normal user -- write below HKEY_CURRENT_USER, or keep this in an installer / elevated helper')];
     end;

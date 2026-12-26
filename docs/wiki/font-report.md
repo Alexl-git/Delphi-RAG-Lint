@@ -33,7 +33,8 @@ drag-lint font-report --project App.dpr --html --output fonts.html
 
 Select a font to see its units, and a unit to see its places. A place is a link: it opens the source in
 RAD Studio (or in VS Code, if you choose that at the top), and its text is the path and the line, so the
-page is also useful where no link works. RAD Studio opens a `.dfm` in the form designer, not at the line.
+page is also useful where no link works. RAD Studio opens a `.dfm` in the form designer and selects the component of that line.
+Close the form again before you replace a font in it: the dialog refuses while the designer holds the form, and names the forms to close.
 The page is one file, fetches nothing, and follows the light or dark setting of your system.
 
 ### In RAD Studio

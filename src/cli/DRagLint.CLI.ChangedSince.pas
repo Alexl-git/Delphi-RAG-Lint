@@ -32,8 +32,8 @@ type
     /// <summary>The --project file, '' when the run has none.</summary>
     ProjectPath: string;
     /// <summary>The project index. In CheckChangedSince: the --db value or the --project default, '' when
-    /// neither resolved yet. In KeepFindingsChangedSince: the index the run linted; not empty. Not read by
-    /// this unit in 1.56: the working copy is found from ProjectPath or the current directory.</summary>
+    /// neither resolved yet. In KeepFindingsChangedSince: the index the run linted; not empty. The working copy is
+    /// found from the project folder, else from the index's sources (see StartFolder).</summary>
     DbPath: string;
   end;
 
@@ -93,7 +93,7 @@ function KeepFindingsChangedSince(const pRequest: TChangedSinceRequest; var pFin
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Query.Vcs;
+  System.SysUtils, System.Generics.Collections, DRagLint.Query.Vcs, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite;
 
 const
   REFUSED = 'lint-all: --changed-since %s: %s. Nothing was answered.';
@@ -224,17 +224,65 @@ begin
   Result:= string.Join('', Clauses);
 end;
 
-/// <summary>The folder the working copy is looked up from.</summary>
+/// <summary>The deepest folder that holds every indexed file; '' for an index without files or with files on two drives.</summary>
+function CommonSourceFolder(const pDbPath: string): string;
+begin
+  var Common: string:= '';
+  var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDbPath);
+  for var Stamp in Store.GetAllFileStamps do
+  begin
+    var Folder: string:= IncludeTrailingPathDelimiter(ExtractFileDir(ExpandFileName(Stamp.Path)));
+    if Common = '' then Common:= Folder;
+    while (Common <> '') and not SameText(Copy(Folder, 1, Length(Common)), Common) do
+    begin
+      var Parent: string:= ExtractFilePath(ExcludeTrailingPathDelimiter(Common));
+      Common:= if Length(Parent) < Length(Common) then Parent else '';
+    end;
+    if Common = '' then Break;
+  end;
+  Result:= ExcludeTrailingPathDelimiter(Common);
+end;
+
+/// <summary>The folder of the index's sources: the folder that holds its _D-RAG when that is under version control, else the
+/// common folder of the indexed files.</summary>
+function IndexRoot(const pDbPath: string): string;
+begin
+  var DbFolder: string:= ExtractFileDir(ExpandFileName(pDbPath));
+  if SameText(ExtractFileName(DbFolder), DRAG_HOME_DIR) then
+  begin
+    Result:= ExtractFileDir(DbFolder);
+    var Found: TVcsWorkingCopy;
+    var Why: string;
+    if FindWorkingCopy(Result, Found, Why) then Exit;
+  end;
+  Result:= CommonSourceFolder(pDbPath);
+  if Result = '' then Result:= DbFolder;
+end;
+
+/// <summary>The folder the working copy is looked up from: the project folder; without --project the current folder when it
+/// lies in the index's sources (a nested repository then judges by itself), else the root of those sources. A current
+/// folder elsewhere never decides. '' when neither a project nor an index is known yet.</summary>
 function StartFolder(const pRequest: TChangedSinceRequest): string;
 begin
-  Result:= if pRequest.ProjectPath <> '' then ExtractFileDir(ExpandFileName(pRequest.ProjectPath)) else GetCurrentDir;
+  if pRequest.ProjectPath <> '' then Exit(ExtractFileDir(ExpandFileName(pRequest.ProjectPath)));
+  if (pRequest.DbPath = '') or not FileExists(pRequest.DbPath) then Exit('');
+  Result:= IndexRoot(pRequest.DbPath);
+  var Here: string:= IncludeTrailingPathDelimiter(GetCurrentDir);
+  if SameText(Copy(Here, 1, Length(IncludeTrailingPathDelimiter(Result))), IncludeTrailingPathDelimiter(Result)) then
+    Result:= GetCurrentDir;
 end;
 
 function CheckChangedSince(const pRequest: TChangedSinceRequest; out pRefusal: string): Boolean;
 begin
   var WorkingCopy: TVcsWorkingCopy;
   var Why, RevisionId: string;
-  Result:= FindWorkingCopy(StartFolder(pRequest), WorkingCopy, Why)
+  var Start: string:= StartFolder(pRequest);
+  if Start = '' then
+  begin
+    pRefusal:= '';
+    Exit(True); { no index named yet: KeepFindingsChangedSince decides with the index the run linted }
+  end;
+  Result:= FindWorkingCopy(Start, WorkingCopy, Why)
     and ResolveRevision(WorkingCopy, pRequest.Revision, RevisionId, Why);
   pRefusal:= if Result then '' else Format(REFUSED, [pRequest.Revision, Why]);
 end;

@@ -201,7 +201,7 @@ var
   Sett: TJSONValue;
 begin
   Result:= '';
-  Json:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pConfig, TEncoding.UTF8));
+  Json:= TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(pConfig));
   try
     if Json is not TJSONObject then Exit;
     Sett:= TJSONObject(Json).GetValue('settings');

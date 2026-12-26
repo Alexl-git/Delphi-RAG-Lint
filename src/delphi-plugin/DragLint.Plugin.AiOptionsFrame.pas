@@ -160,10 +160,9 @@ begin
   Place(FCbEnabled, MARGIN, Y, CTRL_W, CHECK_H);
   FCbEnabled.Caption:= 'Enable AI-written chart descriptions (off by default)';
   Inc(Y, ROW);
-  FLblPolicy:= TLabel.Create(Holder);
+  FLblPolicy:= TWarningLabel.Create(Holder);
   FLblPolicy.Parent:= Holder;
   Place(FLblPolicy, MARGIN, Y, CTRL_W, LABEL_H);
-  FLblPolicy.Font.Color:= ThemeStatusColor(clMaroon);
   Inc(Y, LABEL_GAP);
   NewLabel(Holder, 'Endpoint', Y);
   FEdEndpoint:= NewEdit(Holder, Y);

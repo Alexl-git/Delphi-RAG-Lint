@@ -125,7 +125,7 @@ begin
       pError := 'connection file not found: ' + VFile;
       Exit(False);
     end;
-    VText := TEncoding.UTF8.GetString(TSourceFile.ReadAllBytes(VFile));
+    VText := TSourceFile.ReadUserText(VFile);
     if VText.StartsWith(#$FEFF) then
       Delete(VText, 1, 1);
   end

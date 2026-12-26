@@ -72,7 +72,7 @@ type
 function NormalizeUnitSets(ABook: TRuleBook): TUnitSets;
 
 /// <summary>Auto-derive: Adds = each ToType's resolved unit; Removes = each
-/// FromType's resolved unit. An empty resolver result (unresolved type) is
+/// FromType's resolved unit that is not in Adds (ADD wins). An empty resolver result (unresolved type) is
 /// skipped. Each list deduped case-insensitively. Conflicts is left empty --
 /// the caller runs NormalizeUnitSets once the derived nodes are in the book.</summary>
 /// <param name="APairs"><!-- drag-lint:auto type -->const TArray&lt;TConvPair&gt;</param>
@@ -180,6 +180,8 @@ begin
       AddUniq(Adds   , AResolve(Pair.ToType  ));
       AddUniq(Removes, AResolve(Pair.FromType));
     end;
+    for var Added: string in Adds do
+      if Removes.IndexOf(Added) >= 0 then Removes.Delete(Removes.IndexOf(Added));
     Result.Adds   := ToArr(Adds   );
     Result.Removes:= ToArr(Removes);
     Result.Conflicts:= nil;

@@ -10,7 +10,8 @@
     args: (exprArgs . (_) @a1 . (_) @a2 .)) @warn)
  (#eq? @m "Read")
  ; 2.9: a read of the whole stream, S.Read(Buf, S.Size), asks for no more than there is.
- (#not-match? @a2 "(?i)\\.Size$")
+ ; The size of anything else (Head.Size) is a number like every other.
+ (#not-match? @warn "(?i)^(\\w+)\\s*\\.\\s*Read\\s*\\([\\s\\S]*,\\s*\\1\\.Size\\s*\\)$")
  (#declared-type? @recv "^(System\\.Classes\\.)?T[A-Za-z]*Stream$"))
 ((statement
   (exprCall

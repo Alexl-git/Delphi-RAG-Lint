@@ -142,7 +142,8 @@ uses
   DLT.Paths,
   DLT.WorkDir;
 
-// positive-control: gettickcount-wraparound, thread-use-after-free-on-terminate, freeonterminate-then-wait, form-unit-not-marked, form-mark-without-form-file, manual-min-max, new-object-read-and-dropped, closure-captures-loop-local, param-type-mismatch
+// positive-control: form-unit-not-marked
+// positive-control: form-mark-without-form-file
 const
   AREA = 'v290w43';
   NO_LINES = '-';

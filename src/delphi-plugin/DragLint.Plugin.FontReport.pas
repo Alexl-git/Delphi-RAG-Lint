@@ -64,6 +64,8 @@ type
     OpenForms: TFunc<TArray<string>>;
     /// <summary>Answers the index of a project file; '' = none.</summary>
     Index: TFunc<string, string>;
+    /// <summary>Shows the form of a form file in the designer and selects a component; False = it cannot. May be nil.</summary>
+    ShowForm: TFunc<string, string, Boolean>;
   end;
 
   /// <summary>The font pages of one program: draws them and answers their buttons.</summary>
@@ -94,6 +96,12 @@ type
     /// <param name="pIds">The ids of the ticked places.</param>
     /// <remarks>After an Apply the page is drawn again, with the places that are left.</remarks>
     procedure ReplaceSelected(const pPage, pPlan: string; const pIds: TArray<string>);
+    /// <summary>Follows a link to a form file: the form opens in the designer, the component of that line is selected.</summary>
+    /// <param name="pPage">The page the click came from.</param>
+    /// <param name="pFile">The file of the link.</param>
+    /// <param name="pLine">Its line, from 1.</param>
+    /// <returns>False when the link is no such one, or the form cannot be shown: the caller opens the file as text.</returns>
+    function ShowPlace(const pPage, pFile: string; pLine: Integer): Boolean;
   end;
 
   /// <summary>Asks for the new font and, if wanted, for other sizes.</summary>
@@ -138,6 +146,12 @@ function FontPageCmdLine(const pExe: string; const pRequest: TFontPageRequest; c
 /// <returns>A dialog without fields that starts its preview itself and asks before it writes.</returns>
 function FontReplaceSpec(const pExe: string; const pRequest: TFontPageRequest; const pSelectFile: string; pPlaces: Integer): TRefactorDialogSpec;  // dl:ok unused-public-symbol@c43f -- REVIEWED 2026-12-25 FONTIDE29: public for the tests (area v290fontide29), which this index does not hold
 
+/// <summary>The component a line of a form file belongs to.</summary>
+/// <param name="pLines">The lines of the file as text.</param>
+/// <param name="pLine">The line, from 1.</param>
+/// <returns>Its name; '' for a line outside and for a component without a name.</returns>
+function ComponentAtLine(const pLines: TArray<string>; pLine: Integer): string;  // dl:ok unused-public-symbol@37cd -- REVIEWED 2026-12-26 W4-1: public for the tests (area v290w41), which this index does not hold
+
 /// <summary>What is wrong with the answer of the font question.</summary>
 /// <param name="pFrom">The font to replace.</param>
 /// <param name="pTo">The new font.</param>
@@ -151,14 +165,16 @@ uses
   Winapi.Windows,
   System.Hash,
   System.IOUtils,
-  System.Math,
   System.RegularExpressions,
+  System.StrUtils,
   System.UITypes,
   Vcl.Controls,
   Vcl.Graphics,
+  DRagLint.Core.Encoding,
   DragLint.Plugin.CmdQuote,
   DragLint.Plugin.FormDeps,
   DragLint.Plugin.GraphPages,
+  DragLint.Plugin.OpenSourcePath,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.ReportProgress,
   DragLint.Plugin.ThemeHook,
@@ -295,6 +311,32 @@ begin
     end, nil);
   ThemeForm(Form, TDragLintReportProgressForm);
   Form.Show;
+end;
+
+function ComponentAtLine(const pLines: TArray<string>; pLine: Integer): string;
+begin
+  Result:= '';
+  if (pLine < 1) or (pLine > Length(pLines)) then Exit;
+  var Header: TRegEx:= TRegEx.Create('^(?:object|inherited|inline) (?:(\w+): )?\w');
+  var Limit: Integer:= MaxInt; { the header stands further left than its properties }
+  for var I: Integer:= pLine - 1 downto 0 do
+  begin
+    var Text: string:= pLines[I].TrimLeft;
+    var Indent: Integer:= pLines[I].Length - Text.Length;
+    if (Text = '') or (Indent >= Limit) then Continue;
+    var Found: TMatch:= Header.Match(Text);
+    if Found.Success then Exit(if Found.Groups.Count > 1 then Found.Groups[1].Value else '');
+    if I = pLine - 1 then Limit:= Indent;
+  end;
+end;
+
+function TFontPages.ShowPlace(const pPage, pFile: string; pLine: Integer): Boolean;
+var
+  Reason: string;
+begin
+  Result:= Assigned(FHost.ShowForm) and FRequests.ContainsKey(pPage.ToLower) and MatchText(ExtractFileExt(pFile), ['.dfm', '.fmx'])
+    and IsOpenableSourcePath(pFile, Reason) and FileExists(pFile);
+  if Result then Result:= FHost.ShowForm(pFile, ComponentAtLine(TSourceFile.ReadUserLines(pFile), pLine));
 end;
 
 procedure TFontPages.DrawPlaces(const pRequest: TFontPageRequest; pMode: TChartTabMode);

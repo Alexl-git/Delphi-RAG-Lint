@@ -136,7 +136,7 @@ begin
   R:= TDLEngine.Run(Common + ['--json', '--changed-since', 'a\'], Wc);
   pRec.Add(pTool + ' a revision that cannot be passed on: exit 2, refused', (R.ExitCode = 2) and TRegEx.IsMatch(R.StdErr, 'is not a revision name this flag passes on', [roIgnoreCase]), 'exit ' + IntToStr(R.ExitCode) + ': ' + R.StdErr.Trim);
   R:= TDLEngine.Run(Common + ['--json', '--changed-since', Base], Outside);
-  pRec.Add(pTool + ' no version control (foreign folder, no --project): exit 2 with the reason', (R.ExitCode = 2) and TRegEx.IsMatch(R.StdErr, 'is under no version control', [roIgnoreCase]) and (R.StdOut.Trim = ''), 'exit ' + IntToStr(R.ExitCode) + ': ' + R.StdErr.Trim);
+  pRec.Add(pTool + ' a foreign folder without --project finds the working copy from the index', Routines(R) = 'Committed,Fresh,Moved,Pending', 'exit ' + IntToStr(R.ExitCode) + ': ' + Routines(R) + ' ' + R.StdErr.Trim);
   if pTool = 'hg' then
   begin
     R:= TDLEngine.Run(Common + ['--json', '--changed-since', 'all()'], Wc);
@@ -181,7 +181,7 @@ begin
       T + ' since BASE by a 12-digit id = the same', T + ' since the tip = only what is not committed', T + ' text run prints the note with the counts',
       T + ' text run: the note counts the two findings on unchanged lines', T + ' --project from a foreign folder finds the working copy', T + ' unknown revision: exit 2',
       T + ' unknown revision: named as such, nothing on stdout', T + ' a revision that cannot be passed on: exit 2, refused',
-      T + ' no version control (foreign folder, no --project): exit 2 with the reason'];
+      T + ' a foreign folder without --project finds the working copy from the index'];
     if T = 'hg' then
       Result:= Result + ['hg a revset naming two changesets: exit 2, not the first one'];
     Result:= Result + [T + ' a folder with both .git and .hg: exit 2, the tool is not chosen'];
