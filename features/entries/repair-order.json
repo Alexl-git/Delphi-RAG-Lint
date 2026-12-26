@@ -83,7 +83,7 @@
   "verified": {
     "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.6.0",
-    "surfaceHash": "d588b7b172bf62f016923c85f264bebf54d9bd278f65d1f9408edad174c6d5d8"
+    "build": "2.7.0",
+    "surfaceHash": "b7a38af3e1452d4298d9ec9de0fbc79aea3ed7a8e00f352b1810b127855fbfbb"
   }
 }
