@@ -467,6 +467,7 @@ uses
   , TreeSitter
   , DRagLint.Core.ForwardStub { C2.5: PairForwardStubs/HasChildInSet -- `outline` tags a forward stub row (S6) }
   , DRagLint.Lint.RefTypeRules { REF_TYPE_RULES, RefTypeRuleDefaultOff: the opt-in defaults of lint-all / lint-project }
+  , DRagLint.Lint.InReach
   , DRagLint.Lint.RuleCache
   , DRagLint.Index.LibraryOracle { TLibraryOracle -- find-callees binds a value receiver typed by name to a library routine (item 4) }
   , DRagLint.Lint.Autofix { IsFixableRule & co. + BuildAutofixEdits -- the autofix registry (lane A0) }
@@ -6308,9 +6309,11 @@ begin
   DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
   DRagLint.Lint.RefTypeRules.TExprTypeReader.BeginRunMemo; { 2.0 LINTSPEED: one load of a file's refs per file, same scope }
   DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo; { 2.6 LINTPERF26: helper names read once per run, same scope }
+  DRagLint.Lint.InReach.InReachBeginRun; { 2.9: uses clauses and the types of a name read once per run, same scope }
   try
     Result:= DoLintAll(AArgs);
   finally
+    DRagLint.Lint.InReach.InReachEndRun;
     DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo;
     DRagLint.Lint.RefTypeRules.TExprTypeReader.EndRunMemo;
     DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;

@@ -78,10 +78,20 @@ function CategoryInReach(const AStore: ISymbolStore; const ATypeName: string; AF
 /// <returns>The class, interface or record behind the name and its aliases; Id 0 when unknown.</returns>
 function ClassInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TSymbol;
 
+/// <summary>Starts a run in which the uses clauses, the ancestors and the types of a name are read from the index once.</summary>
+/// <remarks>Pair with InReachEndRun in a finally. Only while the index does not change (one lint-all run), and only for the
+/// thread that calls it: any other thread reads the index each time. A second call starts again with nothing kept.</remarks>
+procedure InReachBeginRun;
+
+/// <summary>Ends the run InReachBeginRun opened and drops what it kept; does nothing without one.</summary>
+procedure InReachEndRun;
+
 implementation
 
 uses
-  System.StrUtils
+  System.Classes
+  , System.Generics.Collections
+  , System.StrUtils
   , System.SysUtils
   ;
 
@@ -89,27 +99,98 @@ const
   TYPE_KINDS = [skClass, skInterface, skRecord, skTypeAlias, skEnum];
   MEMBER_KINDS = [skMethod, skConstructor, skDestructor, skField, skProperty, skComponent];
 
+type
+  { What a run has read from one index. }
+  TStoreMemo = class
+  public
+    UsesLists: TDictionary<Int64, TArray<string>>;
+    Ancestors: TDictionary<Int64, TArray<Int64>>;
+    Paths    : TDictionary<Int64, string>;
+    Types    : TDictionary<string, TArray<TSymbol>>;
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+  { The open run. The keys keep the stores alive, so a store freed and another made at the same address are never taken
+    for one. }
+  TReachRun = record
+    Thread: TThreadID;  { 0 = no run open }
+    Stores: TObjectDictionary<ISymbolStore, TStoreMemo>;
+  end;
+
+var
+  GRun: TReachRun;
+
+constructor TStoreMemo.Create;
+begin
+  inherited Create;
+  UsesLists:= TDictionary<Int64, TArray<string>>.Create;
+  Ancestors:= TDictionary<Int64, TArray<Int64>>.Create;
+  Paths    := TDictionary<Int64, string>.Create;
+  Types    := TDictionary<string, TArray<TSymbol>>.Create;
+end;
+
+destructor TStoreMemo.Destroy;
+begin
+  Types.Free;
+  Paths.Free;
+  Ancestors.Free;
+  UsesLists.Free;
+  inherited Destroy;
+end;
+
+procedure InReachBeginRun;
+begin
+  InReachEndRun;
+  GRun.Stores:= TObjectDictionary<ISymbolStore, TStoreMemo>.Create([doOwnsValues]);
+  GRun.Thread:= TThread.CurrentThread.ThreadID;
+end;
+
+procedure InReachEndRun;
+begin
+  GRun.Thread:= 0;
+  FreeAndNil(GRun.Stores);
+end;
+
+{ What the open run has read from the store; nil without a run on this thread. }
+function MemoOf(const AStore: ISymbolStore): TStoreMemo;
+begin
+  if (GRun.Thread = 0) or (GRun.Thread <> TThread.CurrentThread.ThreadID) then Exit(nil);
+  if GRun.Stores.TryGetValue(AStore, Result) then Exit;
+  Result:= TStoreMemo.Create;
+  GRun.Stores.Add(AStore, Result);
+end;
+
 { The ids of the ancestors of every class the file declares. }
 function AncestorsInFile(const AStore: ISymbolStore; AFileId: Int64): TArray<Int64>;
 begin
+  var LMemo: TStoreMemo:= MemoOf(AStore);
+  if (LMemo <> nil) and LMemo.Ancestors.TryGetValue(AFileId, Result) then Exit;
   Result:= nil;
   for var LSymbol: TSymbol in AStore.FindSymbolsByFile(AStore.GetFilePath(AFileId)) do
     if LSymbol.Kind = skClass then
       for var LAncestor: TTypeAncestor in AStore.GetTransitiveAncestors(LSymbol.Id) do
         if LAncestor.SymbolId > 0 then Result:= Result + [LAncestor.SymbolId];
+  if LMemo <> nil then LMemo.Ancestors.AddOrSetValue(AFileId, Result);
 end;
 
 { The path of a file of the index with backslashes. }
 function PathOf(const AStore: ISymbolStore; AFileId: Int64): string;
 begin
+  var LMemo: TStoreMemo:= MemoOf(AStore);
+  if (LMemo <> nil) and LMemo.Paths.TryGetValue(AFileId, Result) then Exit;
   Result:= AStore.GetFilePath(AFileId).Replace('/', '\');
+  if LMemo <> nil then LMemo.Paths.AddOrSetValue(AFileId, Result);
 end;
 
 { The unit names of the uses clauses of a file. }
 function UsesOf(const AStore: ISymbolStore; AFileId: Int64): TArray<string>;
 begin
+  var LMemo: TStoreMemo:= MemoOf(AStore);
+  if (LMemo <> nil) and LMemo.UsesLists.TryGetValue(AFileId, Result) then Exit;
   Result:= nil;
   for var LUse: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do Result:= Result + [LUse.UnitName];
+  if LMemo <> nil then LMemo.UsesLists.AddOrSetValue(AFileId, Result);
 end;
 
 function IsUsedUnit(const AUses: TArray<string>; const AUnit: string): Boolean;
@@ -191,7 +272,12 @@ begin
   if ATypeName.Trim = '' then Exit;
   var LLeaf: string:= ATypeName.Split(['<'])[0].Trim;
   LLeaf:= LLeaf.Substring(LLeaf.LastIndexOf('.') + 1);
-  if LLeaf <> '' then Result:= AStore.FindSymbolsByNameOfKinds(LLeaf, TYPE_KINDS);
+  if LLeaf = '' then Exit;
+  var LMemo: TStoreMemo:= MemoOf(AStore);
+  var LKey: string:= LLeaf.ToLower;
+  if (LMemo <> nil) and LMemo.Types.TryGetValue(LKey, Result) then Exit;
+  Result:= AStore.FindSymbolsByNameOfKinds(LLeaf, TYPE_KINDS);
+  if LMemo <> nil then LMemo.Types.AddOrSetValue(LKey, Result);
 end;
 
 function CategoryInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TTypeCategory;
