@@ -135,6 +135,14 @@ procedure NoteTypedRulesRan;
 /// <returns>Whether the coverage line applies to this run.</returns>
 function TypedRulesRan: Boolean;
 
+/// <summary>The counts since ResetTypedCounts.</summary>
+/// <returns>Used, stale and missing facts.</returns>
+function TypedCounts: TTypedCounts;
+
+/// <summary>Adds the counts of a scan process of lint-all --jobs.</summary>
+/// <param name="pCounts">What its TypedCounts answered.</param>
+procedure AddTypedCounts(const pCounts: TTypedCounts);
+
 /// <summary>The lint-all coverage line of the typed rules.</summary>
 /// <param name="pIndexDb">The index DB of the run.</param>
 /// <returns>`typed rules: N facts, S stale, M sites without a fact`, or `typed rules: no facts (DelphiLSP not run)` when the
@@ -345,12 +353,23 @@ begin
   end;
 end;
 
-{ The counts since ResetTypedCounts. }
 function TypedCounts: TTypedCounts;
 begin
   GLock.Enter;
   try
     Result:= GCounts;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+procedure AddTypedCounts(const pCounts: TTypedCounts);
+begin
+  GLock.Enter;
+  try
+    Inc(GCounts.Used, pCounts.Used);
+    Inc(GCounts.Stale, pCounts.Stale);
+    Inc(GCounts.Missing, pCounts.Missing);
   finally
     GLock.Leave;
   end;

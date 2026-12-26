@@ -22,9 +22,10 @@ No IDE surface -- this is a CLI-only feature.
 ## What it needs
 
 The `--db` flag naming the target sqlite file is mandatory. The file need not
-exist: it is created before the connection is opened, and it stays behind,
-without a snapshot, when the connection fails. Run `drag-lint resolve-dbs` if
-unsure which DB is in play.
+exist: it is created. When the snapshot fails (for example because the
+connection is refused) the new file stays on disk; delete it or run the
+command again. Run `drag-lint resolve-dbs` if unsure which DB is in
+play.
 
 ## Example
 

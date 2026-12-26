@@ -46,6 +46,14 @@ type
     /// <returns>AWanted, so that the call can stand in the condition.</returns>
     /// <remarks>A phase that never asks counts as run; one that asks counts as run when one answer was yes.</remarks>
     function Due(AWanted: Boolean; const AWhy: string = ''): Boolean;
+    /// <summary>Adds processor time that other processes spent on the open phase.</summary>
+    /// <param name="ASeconds">Processor seconds.</param>
+    procedure AddProcessorTime(ASeconds: Double);
+    /// <summary>Adds a number to the end of the table and to the object.</summary>
+    /// <param name="AText">What the table calls it.</param>
+    /// <param name="AName">The member of the object.</param>
+    /// <param name="AValue">The number.</param>
+    procedure AddFact(const AText, AName: string; AValue: Int64);
     /// <summary>Adds the time of one per-file check.</summary>
     /// <param name="AName">The check.</param>
     /// <param name="ASeconds">Elapsed seconds over all files.</param>
@@ -58,7 +66,7 @@ type
     /// <returns>One line per row, with a header, the skipped rows and the total; nil when the timer is off.</returns>
     function Lines: TArray<string>;
     /// <summary>The same as an object: seconds, cpu_seconds, phases[] (phase, ran, seconds, cpu_seconds) and checks[] (check, ran, seconds);
-    /// a row that did not run has skipped_because.</summary>
+    /// a row that did not run has skipped_because. The facts are members of their own.</summary>
     /// <returns>A new object the caller owns; nil when the timer is off.</returns>
     function ToJson: TJSONObject;
   end;
@@ -69,6 +77,10 @@ type
 /// switched off say it differently.</param>
 /// <returns>The timer.</returns>
 function NewPhaseTimer(AActive: Boolean; const ASkipReason: string): ILintPhaseTimer;
+
+/// <summary>The processor time of this process so far, all threads.</summary>
+/// <returns>Seconds; 0 when Windows does not say.</returns>
+function CpuSecondsNow: Double;
 
 implementation
 
@@ -82,12 +94,19 @@ const
   MS_PER_SECOND       = 1000;
 
 type
+  TFact = record
+    Text : string;
+    Name : string;
+    Value: Int64;
+  end;
+
   TLintPhaseTimer = class(TInterfacedObject, ILintPhaseTimer)
   strict private
     FActive : Boolean;
     FReason : string;
     FRows   : TArray<TPhaseRow>;
     FChecks : TArray<TCheckRow>;
+    FFacts  : TArray<TFact>;
     FOpen   : Boolean;
     FAsked  : Boolean; { the open phase has asked Due }
     FMark   : Int64;   { tick stamp at which the open phase began }
@@ -98,6 +117,8 @@ type
     constructor Create(AActive: Boolean; const ASkipReason: string);
     procedure Enter(const AName: string);
     function Due(AWanted: Boolean; const AWhy: string = ''): Boolean;
+    procedure AddProcessorTime(ASeconds: Double);
+    procedure AddFact(const AText, AName: string; AValue: Int64);
     procedure AddCheck(const AName: string; ASeconds: Double; ARan: Boolean);
     function Phases: TArray<TPhaseRow>;
     function Lines: TArray<string>;
@@ -156,6 +177,21 @@ begin
   FRows[High(FRows)].Why:= if AWanted then '' else AWhy;
 end;
 
+procedure TLintPhaseTimer.AddProcessorTime(ASeconds: Double);
+begin
+  FCpuMark:= FCpuMark - ASeconds;
+end;
+
+procedure TLintPhaseTimer.AddFact(const AText, AName: string; AValue: Int64);
+begin
+  if not FActive then Exit;
+  var Fact: TFact;
+  Fact.Text := AText;
+  Fact.Name := AName;
+  Fact.Value:= AValue;
+  FFacts:= FFacts + [Fact];
+end;
+
 procedure TLintPhaseTimer.AddCheck(const AName: string; ASeconds: Double; ARan: Boolean);
 begin
   if not FActive then Exit;
@@ -187,6 +223,7 @@ begin
     else Result:= Result + [Format('  %-50s %10s   %s', [Row.Name, 'skipped', (if Row.Why <> '' then Row.Why else FReason)])];
   end;
   Result:= Result + [Format('  %-50s %10.2f %10.2f', ['total', Sum, Cpu], TFormatSettings.Invariant)];
+  for var Fact: TFact in FFacts do Result:= Result + [Format('  %-50s %10d', [Fact.Text, Fact.Value])];
   if Length(FChecks) = 0 then Exit;
   Result:= Result + ['  checks of the per-file scan, all files together'];
   for var Row: TCheckRow in FChecks do
@@ -232,6 +269,7 @@ begin
   end;
   Result.AddPair('seconds', TJSONNumber.Create(Rounded(Sum)));
   Result.AddPair('cpu_seconds', TJSONNumber.Create(Rounded(Cpu)));
+  for var Fact: TFact in FFacts do Result.AddPair(Fact.Name, TJSONNumber.Create(Fact.Value));
   Result.AddPair('phases', PhaseArr);
   Result.AddPair('checks', CheckArr);
 end;

@@ -90,7 +90,7 @@ begin
   FRec.Add('5c the project section reloads exactly the files the engine says it edited', TT4g.Rx(Src, 'ReloadAfterRun\(Before, ReadOutcome\(AOutput\)\.Edited\)'),
     'reloading a guessed set disturbs modules that did not change');
 
-  FRec.Add('6a the dock builds the tab as the sixth tab', TT4g.Rx(Dock, 'AddTab\(''Uses & Deps'''), 'the tab is not constructed at all');
+  FRec.Add('6a the dock builds the tab as the sixth tab', TT4g.Rx(Dock, 'AddTab\(''Uses && Deps'''), 'the tab is not constructed at all');
   FRec.Add('6b the embed is wrapped in its own try/except',
     TT4g.Rx(Dock, 'try\s*\r?\n\s*CreateEmbeddedUsesDeps\(Self, FTabUsesDeps\);\s*\r?\n\s*except'),
     'without it, one tab failing to build takes the other five with it');

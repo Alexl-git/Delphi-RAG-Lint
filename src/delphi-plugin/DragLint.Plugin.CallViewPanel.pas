@@ -94,7 +94,8 @@ uses
   System.Types,
   Winapi.Windows,
   Vcl.Clipbrd,
-  DragLint.Plugin.ThemeHook;
+  DragLint.Plugin.ThemeHook,
+  DragLint.Plugin.TreeSelection;
 
 const
   TICK_MS = 50;
@@ -191,6 +192,7 @@ begin
   FTree.Name:= 'tvCallView';
   FTree.ReadOnly:= True;
   FTree.HideSelection:= False;
+  ShowSelectionInThemeColors(FTree);
   FTree.RightClickSelect:= True;
   FTree.ToolTips:= True;
   FTree.OnMouseDown:= TreeMouseDown;

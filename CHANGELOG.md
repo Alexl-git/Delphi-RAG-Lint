@@ -11,6 +11,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`drag-lint > Reports > Fonts of the project`** lists the fonts of the active project. **Replace this font...** asks for the new font and shows every place with a box; **Replace selected** shows the changed lines, asks, then writes. A file with unsaved changes in its editor is named and nothing is written. A form that is open in the designer and depends on a changed one (itself, a descendant, the host of a frame) is named and must be closed first. Sizes stay unless you name others.
 - DL Console, Charts tab: a **Sizes** field for "Project: Replace a font" (`8=9`), and **Replace this font...** in the page "Project: Fonts".
 - Saved maps grow by clicking: DL Console > Charts > **Project: Maps** and `drag-lint > Reports > Maps of the project` list the maps of the project; a click on a node shows its callers, what it calls, its users, ancestors, descendants or fields, puts it in a group, sets a note or removes it. Changes stay in a working copy until **Save** or **Save as**; a map that somebody else changed meanwhile is not overwritten. In code: `codemap edit <map> [<qname>] --do <step>`, `codemap list --html`.
+- The IDE could crash when it closed ("EInvalidPointer in rtl370.bpl") and showed "Access violation in vcl370.bpl" when the first unit opened: RAD Studio 13 can destroy the window of the editor's status bar while it paints it, with or without the plugin. The plugin now holds the new window back until the paint is over. Tools > Options > drag-lint > Editor has a check box to turn this off; the environment variable `DRAGLINT_STATUSBAR_GUARD=0` does the same.
+- A lint or command result that arrives while the IDE closes is dropped; before, it opened an editor tab in the half-closed IDE.
+- Rename Symbol right after an Apply works: it waits for the index update that follows each refactoring and says so in the status bar.
+- The selected finding is visible in the dark and in the light theme, also while the editor has the focus; selecting one no longer scrolls the list sideways.
+- The Code Elements list of the docked panel appears when the engine has answered, not only after Refresh.
+- Smaller: captions in the Uses & Deps tab are no longer cut; the hover text names no VS Code commands; a refactoring dialog shows the reason of the engine; an unfinished index run no longer says "at least 4616 of more than 134".
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -39,6 +45,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The field repository keeps the events of a dataset itself (BeforePost, AfterPost, BeforeDelete, OnNewRecord, OnFilterRecord, ...) for its table, with the handler, its side and the fields it touches (new table DL_DATASET_EVENTS, repository schema 14: `repo migrate --apply`). `repo event-side` and `repo describe` show them, `repo sync-events` offers them to the datasets of the same table, never checked, and `--field-events on` writes them into the generated server units. A dataset without a table keeps its events with the reason.
 - An OnCalcFields handler that cannot be split into its fields is kept and written whole.
 - `explain` with the id of a run notice (`rule-skipped-budget`, `stale-index`, `lint-timings` ...) says that it is a notice of the lint run and has no code example; before, it named a lint command that makes no sense or refused the id.
+- `lint-all --jobs <n>` (1 to 32) looks at the files in n processes; the report is the same as with one. Fewer start when free memory is short, with a warning; a process that fails ends the run with exit code 2. A value that is no number from 1 to 32 is refused; before, it was ignored. With `--timings` the run also names the number of processes and their peak memory.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -156,6 +163,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A unit whose own name begins with FMX or Vcl gets that framework in `files.framework`, also in a project of the other one.
 - Type names in messages of the type rules are spelled as declared, not as the first place that asked wrote them.
 - `lint-all --rule maybe-object-leak` and `--rule maybe-used-before-assignment` alone find what the full run finds; before, such a run was empty.
+- A class whose ancestor is an alias of a library class finds the inherited members, also when a define chooses the unit name in the alias.
+- Generic and non-generic classes of the same name in one unit keep their own routine bodies.
+- Inside `with` with a target of an unknown type, a name that the target could own stays open; before, it could be bound to an enum value.
 
 ### Repository
 - A test run that selects no test fails and says why.

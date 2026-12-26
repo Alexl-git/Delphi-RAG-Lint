@@ -1,0 +1,32 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290lintspeed29bScanJobsTest.V290lintspeed29bCheck
+	.D doc-drift in the scan processes: the same bytes
+	.D the scan processes did doc-drift, in more than one part
+	.E a stand-down ends the scan early and the report says that it is partial
+	.E the scan processes of an ended run end
+	.F a process that cannot start: exit 2, its name, no report
+	.F a process that ends early: exit 2, its name, no report
+	.F half a result: exit 2, its name, no report
+	.F too much memory: exit 2, the limit, no report
+	.N --fix: one process and a note
+	.N --jobs 0, -1, two and 33 are refused
+	.N --timings says processes, peak memory and limit
+	.N little free memory: fewer processes, a warning, the same bytes
+	.N no folder of a run is left
+	.N without --jobs there is one process
+	.S --baseline: the same bytes
+	.S --rule with one per-file rule: the same bytes
+	.S JSON: the same bytes
+	.S SARIF: the same bytes
+	.S a file that cannot be read: the same bytes and the same notes
+	.S a rule that raises: the same bytes and the same skipped files
+	.S all rules on: the same bytes
+	.S more processes asked than there are files: the same bytes
+	.S text: the same bytes
+	.S the finding of every unit is there
+	.S the notes of the run are the same
+TDLTV290lintspeed29bShardFileTest.AResultThatIsCutShortIsRefused
+TDLTV290lintspeed29bShardFileTest.EveryFieldOfAPlanComesBack
+TDLTV290lintspeed29bShardFileTest.EveryFieldOfAResultComesBack
+TDLTV290lintspeed29bShardFileTest.TheLongestFileIsFirst
