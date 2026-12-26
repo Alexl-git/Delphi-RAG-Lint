@@ -28,7 +28,8 @@ uses
   System.SysUtils, System.JSON, System.Math, System.Generics.Collections, System.Generics.Defaults, Data.DB,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared text every verb uses
   DRagLint.Core.JsonFile, DRagLint.CLI.HelpText, DRagLint.Report.ChangeHistory,
-  DRagLint.Report.RoutineHistoryStore, DRagLint.Report.RoutineHistory; // dl:unit DRagLint.Report.RoutineHistory accepted -- history_limits is one text for every place that shows the numbers
+  DRagLint.Report.RoutineHistoryStore, // dl:unit DRagLint.Report.RoutineHistoryStore accepted -- the limit of files per run is one number for every caller
+  DRagLint.Report.RoutineHistory; // dl:unit DRagLint.Report.RoutineHistory accepted -- history_limits is one text for every place that shows the numbers
 
 const
   VERB = 'routine-history';

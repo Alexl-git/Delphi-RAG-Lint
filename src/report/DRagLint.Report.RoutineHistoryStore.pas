@@ -9,7 +9,8 @@ unit DRagLint.Report.RoutineHistoryStore;
 interface
 
 uses
-  System.Generics.Collections, DRagLint.Query.Vcs, DRagLint.Query.VcsLines, DRagLint.Report.AuthorNames;
+  System.Generics.Collections, DRagLint.Query.Vcs, DRagLint.Report.AuthorNames,
+  DRagLint.Query.VcsLines; // dl:unit DRagLint.Query.VcsLines accepted -- lines_not_committed is the mark the reader writes into its answer
 
 const
   /// <summary>The files read in one run when the caller sets no other limit.</summary>
@@ -62,7 +63,7 @@ type
 
   /// <summary>The store of one index.</summary>
   /// <remarks>Not thread-safe. Reading never starts a tool; only Refresh does, and only it writes the file.</remarks>
-  TRoutineHistoryStore = class  // dl:ok high-response@a63f -- REVIEWED 2026-12-25 HISTORY29: reads, renews and keeps one file; most of the count is dictionary and string calls of the three row kinds
+  TRoutineHistoryStore = class
   strict private type
     TRoot = record
       Kind: TVcsKind;

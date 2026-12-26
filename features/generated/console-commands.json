@@ -13775,6 +13775,7 @@
       "wikiPage": "routine-history",
       "usage": "routine-history --db <file.sqlite> [--in <path prefix>] [--name <part>] [--top <n>] [--max-files <n>] [--no-names] [--json]",
       "summary": "who changed each routine last, and when: day, person, commits and people its lines come from, lines not committed; newest first.\nRead with git blame or hg annotate from the lines as they are today: a commit whose lines were all changed again is not counted,\nand one that only removed lines leaves no trace. A .mailmap joins the spellings of a person. Nothing is written in the repository.\nKept in <db>.routine-history.txt with the hash of each file: a second run reads only files that changed or got a new commit.\nThe hover card, site --history and metrics --repair-order use that file. It holds names, so do not pass it on; it holds no addresses.\n--max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.\nWhat was read goes to stderr. --json = schema routine-history/1.\nExit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.",
+      "writes": true,
       "params": [
         {
           "name": "--db",
