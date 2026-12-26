@@ -1,7 +1,7 @@
 ---
 rule: createprocess-unquoted-path
 units: Winapi.Windows
-also: hardcoded-absolute-path, unsafe-shellexecute
+also: hardcoded-absolute-path
 ---
 
 # createprocess-unquoted-path

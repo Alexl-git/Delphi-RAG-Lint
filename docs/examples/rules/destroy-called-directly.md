@@ -1,7 +1,6 @@
 ---
 rule: destroy-called-directly
 units: System.SysUtils, System.Classes
-also: object-leak
 ---
 
 # destroy-called-directly

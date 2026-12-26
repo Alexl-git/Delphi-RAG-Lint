@@ -6,7 +6,7 @@ type
   TBase = class(TObject)
   protected
     procedure Loaded; virtual;
-    procedure Speichern; virtual;
+    procedure Speichern; virtual; procedure CreateParams(var P: Integer); virtual;
     procedure Rest; virtual;
   end;
 
@@ -31,7 +31,7 @@ type
 implementation
 
 procedure TBase.Loaded;
-begin
+begin Rest;
 end;
 
 procedure TBase.Speichern;
@@ -40,7 +40,7 @@ end;
 
 procedure TBase.Rest;
 begin
-end;
+end; procedure TBase.CreateParams(var P: Integer); begin P := 2; end;
 
 procedure TKid.Loaded;
 begin

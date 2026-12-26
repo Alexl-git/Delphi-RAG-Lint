@@ -50,6 +50,12 @@ type
     [Test] procedure Constants_ByPrefix;
     /// <summary>An enum that is not declared as a protocol, asked by its name; its places are none.</summary>
     [Test] procedure Undeclared_ByName;
+    /// <summary>One constant of a unit, asked by its own name: its places, and no other constant.</summary>
+    [Test] procedure Undeclared_OneConstant;
+    /// <summary>One value of an enum: a range of the enum handles it too, and no other value is listed.</summary>
+    [Test] procedure Undeclared_OneEnumValue;
+    /// <summary>A name nobody declares: exit 1, and the text says what the name can be.</summary>
+    [Test] procedure Undeclared_NoSuchName;
     /// <summary>--only picks the states, --name one value.</summary>
     [Test] procedure Only_AndName;
     /// <summary>A missing index is named and the answer is not complete.</summary>
@@ -223,6 +229,35 @@ begin
   Ask(['--group', 'app', '--qname', 'uProto.TOther']);
   Assert.AreEqual(1, FExit);
   Assert.AreEqual(2, FAnswer.GetValue<Integer>('protocols[0].counts.unused'));
+end;
+
+procedure TDLTV280Border28LinksTest.Undeclared_OneConstant;
+begin
+  Ask(['--group', 'app', '--qname', 'uProto.MSG_HELLO']);
+  Assert.AreEqual(0, FExit);
+  Assert.AreEqual('linked', StateOf('MSG_HELLO'));
+  Assert.AreEqual('uClient.Rest argument uProto.TChannel.SendByte in Client;', PlacesOf('MSG_HELLO', 'sent'));
+  Assert.AreEqual('uServer.TServer.Handle compared in Server;', PlacesOf('MSG_HELLO', 'handled'));
+  Assert.AreEqual(1, TJSONArray(FAnswer.FindValue('protocols[0].rows')).Count);
+  Assert.AreEqual(0, FAnswer.GetValue<Integer>('protocols[0].counts.unused'), 'MSG_BYE was not asked for');
+end;
+
+procedure TDLTV280Border28LinksTest.Undeclared_OneEnumValue;
+begin
+  Ask(['--group', 'app', '--qname', 'uProto.TCommand.cmdMiddle']);
+  Assert.AreEqual(0, FExit);
+  Assert.AreEqual('linked', StateOf('cmdMiddle'));
+  Assert.AreEqual('uServer.TServer.Handle range in Server;', PlacesOf('cmdMiddle', 'handled'));
+  Assert.AreEqual(1, TJSONArray(FAnswer.FindValue('protocols[0].rows')).Count);
+  Assert.AreEqual(0, FAnswer.GetValue<Integer>('protocols[0].counts.unused'), 'cmdUnused was not asked for');
+end;
+
+procedure TDLTV280Border28LinksTest.Undeclared_NoSuchName;
+begin
+  var Answer:= FFx.Run(['query', 'border-links', '--config', FFx.Config, '--group', 'app', '--qname', 'uProto.MSG_HELL']);
+  Assert.AreEqual(1, Answer.Code);
+  Assert.Contains(Answer.Out, 'no index of the group that answered declares uProto.MSG_HELL');
+  Assert.Contains(Answer.Out, 'Unit.CONSTANT');
 end;
 
 procedure TDLTV280Border28LinksTest.Only_AndName;

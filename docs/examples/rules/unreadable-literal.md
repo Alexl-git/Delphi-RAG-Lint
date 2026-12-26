@@ -10,16 +10,16 @@ Nobody sees at a glance whether this is 10 or 100 million. Delphi 11 and later a
 
 ```pascal
 const
-  MaxFileSize = 104857600;
+  MaxFileSize = 100000000;
 ```
 
 ## Right
 
 ```pascal
 const
-  MaxFileSize = 104_857_600;
+  MaxFileSize = 100_000_000;
 ```
 
 ## Delphi 5
 
-Digit separators need Delphi 11. In older versions write a product: `100 * 1024 * 1024`.
+Digit separators need Delphi 11. In older versions write a product: `100 * 1000 * 1000`.

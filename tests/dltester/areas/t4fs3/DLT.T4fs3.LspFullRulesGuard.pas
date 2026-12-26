@@ -330,12 +330,12 @@ begin
       FRec.Add('flag ON, clean fixture: cost line reports 0 findings', Mc.Success and (Mc.Groups[3].Value = '0'), '[' + Mc.Value + ']');
       var Gone: TRun:= RunLsp(Fx, Fx.P('Nope.pas'), Db, ['--full-rules']);
       FRec.Add('flag ON, missing file: server survives and publishes an empty set', Gone.Out.Contains('"diagnostics":[]'));
-      // I1: the child must get the server's own --db list
+      // I1: the child must get the server's own --db list. The library index goes with it: without one the rule judges nothing (2.8)
       var CliNoDb: string:= TT3.Go(Fx, ['lint', UsesF, '--json']).Both;
-      var CliDb: string:= TT3.Go(Fx, ['lint', UsesF, '--db', TT4fDb.Guard(Db), '--json']).Both;
+      var CliDb: string:= TT3.Go(Fx, ['lint', UsesF, '--db', TT4fDb.Guard(Db), '--library-db', LibDb, '--json']).Both;
       FRec.Add('CONTROL: lint --json WITHOUT --db lacks used-unit-not-resolvable', not CliNoDb.Contains('"used-unit-not-resolvable"'));
       FRec.Add('CONTROL: lint --json WITH --db reports used-unit-not-resolvable', CliDb.Contains('"used-unit-not-resolvable"'));
-      var DbOn: TRun:= RunLsp(Fx, UsesF, Db, ['--full-rules']);
+      var DbOn: TRun:= RunLsp(Fx, UsesF, Db, ['--full-rules', '--db', LibDb]);
       FRec.Add('flag ON with --db: the DB-dependent finding used-unit-not-resolvable IS published', DbOn.Codes.Contains(',used-unit-not-resolvable,'));
       StubGroup(FRec, Fx, Dirty, Cli);
       // I2: the OFF-path byte identity against the recorded baseline
