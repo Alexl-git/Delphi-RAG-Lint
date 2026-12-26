@@ -4301,6 +4301,12 @@ type
     /// Compiled proof: tests\callresolve\fixtures\nearscopes\x3, x4.</remarks>
     function CollectMethodsAt(ATypeId: Int64; const AName: string; const ASite: TReference; AInside: Boolean;
       const AReceiver: string; AMatches: TList<TSymbol>): Boolean;
+    /// <summary>2.9 W3-3: whether CollectMethodsAt found the routines in implemented interfaces only. These are siblings:
+    /// none of two is the nearer one.</summary>
+    /// <param name="ATypeId">The type asked.</param>
+    /// <param name="AMatches">What it found.</param>
+    /// <returns>True for a class or record whose routine only its interfaces declare.</returns>
+    function AreOfInterfaces(ATypeId: Int64; AMatches: TList<TSymbol>): Boolean;
     /// <summary>2.9 W3-3: LookupMethodOnType for a call at a site (CollectMethodsAt, then the arguments).</summary>
     /// <param name="ATypeId">The receiver's type or the enclosing class.</param>
     /// <param name="ACallRef">The call.</param>
@@ -5000,7 +5006,8 @@ type
     /// <summary>2.9 W3-3: of the visible unit-level constants, variables and enum values of a ref's name, the one the
     /// compiler takes: the own unit's, else that of the unit named last in the uses clauses.</summary>
     /// <param name="ARef">The bare read or write.</param>
-    /// <returns>0 when two are equally near, a unit has no place in the uses clauses, or a type or routine owns one.</returns>
+    /// <returns>0 when two are equally near, a unit has no place in the uses clauses, a type or routine owns one, or a unit
+    /// named later is not indexed and may declare the name.</returns>
     function NearestUnitValue(const ARef: TReference): Int64;
     /// <summary>The unit rung of a bare write: the unit-level var/const of
     /// ARef's name declared in its own file or, when that declares nothing of
@@ -11136,7 +11143,10 @@ begin
       AMatches.Clear;
       if ClassChainParenlessLookup(ClassId, ARef.NameText, AMatches) then Result:= 'shadowed';
     end
-    else if Kind = wmRoutine then NarrowToNearest(AMatches, 0, 0, False)
+    else if Kind = wmRoutine then
+    begin
+      if not AreOfInterfaces(ClassId, AMatches) then NarrowToNearest(AMatches, 0, 0, False);
+    end
     else if Kind <> wmNone then Result:= 'shadowed';
   end;
   { 3. The unit, then the interfaces of the units it uses. A value spelled like
@@ -12115,6 +12125,11 @@ begin
       if A.Resolved and (A.SymbolId > 0) and IsImplementedInterface(ATypeId, A) then AddLevel(A.SymbolId);
 end;
 
+function TCallResolver.AreOfInterfaces(ATypeId: Int64; AMatches: TList<TSymbol>): Boolean;
+begin
+  Result:= (AMatches.Count > 0) and (SymbolById(ATypeId).Kind <> skInterface) and (SymbolById(AMatches[0].ParentId).Kind = skInterface);
+end;
+
 function TCallResolver.LookupMethodAtSite(ATypeId: Int64; const ACallRef: TReference; AArgCount: Integer;
   AArgsKnown, AInside: Boolean; const AReceiver: string; out AConfidence: string; out AOutcome: TSiteLookup): Int64;
 begin
@@ -12124,7 +12139,7 @@ begin
   var Matches: TList<TSymbol>:= TList<TSymbol>.Create;
   try
     if not CollectMethodsAt(ATypeId, ACallRef.NameText, ACallRef, AInside, AReceiver, Matches) then Exit;
-    NarrowToNearest(Matches, 0, AArgCount, AArgsKnown);
+    if not AreOfInterfaces(ATypeId, Matches) then NarrowToNearest(Matches, 0, AArgCount, AArgsKnown);
     Result  := PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence);
     AOutcome:= if Result > 0 then slFound else slNone;
     if (Result > 0) and SameText(AConfidence, 'ambiguous') and FTieWithHelper then
@@ -16047,6 +16062,18 @@ var
     Near:= AId;
   end;
 
+  { A unit after the winner that only the library knows and that declares the name, or that nobody knows. }
+  function LaterUnitMayDeclare(const ALc: string): Boolean;
+  begin
+    Result:= False;
+    if Best = OWN_UNIT_RANK then Exit;
+    var AllOverload: Boolean;
+    var Used: TArray<string>:= SiteUsesInOrder(ARef);
+    for var I: Integer:= Best + 1 to High(Used) do
+      Result:= Result or (UnresolvedMayDeclare(Used[I], ALc)
+        and (not FOracle.NamesLibraryUnit(Used[I]) or FOracle.UnitDeclaresName(Used[I], ALc, AllOverload)));
+  end;
+
 begin
   Best:= -1;
   Tie := False;
@@ -16060,7 +16087,7 @@ begin
     for var E: TEnumValueDecl in Enums do
       if (E.OwnerTypeId > 0) or (E.OwnerRoutineId > 0) then Tie:= True
       else if not E.Scoped then Weigh(E.Id, E.FileId, E.Section);
-  Result:= if Tie then 0 else Near;
+  Result:= if Tie or (Near = 0) or LaterUnitMayDeclare(Lc) then 0 else Near;
 end;
 
 function TCallResolver.UnitScopeWriteTarget(const ARef: TReference; out AReason: string): Int64;

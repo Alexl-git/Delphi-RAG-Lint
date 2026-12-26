@@ -85,8 +85,8 @@ end;
 
 function TAnonScope.Holds(ALine, ACol: Integer): Boolean;
 begin
-  Result:= ((ALine > StartLine) or ((ALine = StartLine) and (ACol >= StartCol)))
-    and ((ALine < EndLine) or ((ALine = EndLine) and (ACol <= EndCol)));
+  var FromStart: Boolean:= (ALine > StartLine) or ((ALine = StartLine) and (ACol >= StartCol));
+  Result:= FromStart and ((ALine < EndLine) or ((ALine = EndLine) and (ACol <= EndCol)));
 end;
 
 procedure TAnonReader.Push(AKind: TBlockKind; ALine, ACol: Integer);

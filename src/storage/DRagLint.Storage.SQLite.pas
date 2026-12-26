@@ -27572,6 +27572,8 @@ begin
                      'LEFT JOIN ref_types t ON t.ref_id = v.receiver_ref_id WHERE a.shape = ''' + DSFA_SHAPE_ACCESSOR + '''';
     Q.Open;
     Q.FetchAll; // the rows are deleted below
+    var DelFile   : TFDParam:= Del.ParamByName('f');
+    var DelOrdinal: TFDParam:= Del.ParamByName('o');
     while not Q.Eof do
     begin
       var TypeId: Int64  := Q.Fields[2].AsLargeInt;
@@ -27587,8 +27589,8 @@ begin
       end;
       if Other then
       begin
-        Del.ParamByName('f').AsLargeInt:= Q.Fields[0].AsLargeInt;
-        Del.ParamByName('o').AsInteger := Q.Fields[1].AsInteger;
+        DelFile.AsLargeInt  := Q.Fields[0].AsLargeInt;
+        DelOrdinal.AsInteger:= Q.Fields[1].AsInteger;
         Del.ExecSQL;
         Inc(Result, Del.RowsAffected);
       end;
