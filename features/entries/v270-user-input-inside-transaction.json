@@ -21,6 +21,11 @@
     }
   ],
   "audience": "both",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-26",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-24",
     "by": "ENGINE",

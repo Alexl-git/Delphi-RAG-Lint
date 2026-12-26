@@ -67,6 +67,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
 - **Code examples in doc comments are checked by the compiler.** An example marked `<code checked="true">` is compiled against the project: `document --check-examples` with `--qname`, `--unit` or `--project` reports each one that no longer compiles, on its line in the comment, with the message of the compiler. No source file is changed and nothing is run. The new rule `doc-example-does-not-compile` (off by default) does the same in `lint-all` when you name it. Needs RAD Studio on the machine.
 - `document --since` dates declarations in hg working copies too.
+- 20 more rule examples are proved by the test: the bad code is reported and the good code is silent. 24 rule pages keep an unproved example and state the reason.
 
 ### Lint
 - A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.

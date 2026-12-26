@@ -3610,6 +3610,11 @@
           "command": "drag-lint flow --deadlocks --db <db>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-26",
         "by": "ENGINE",
@@ -3896,6 +3901,11 @@
         }
       ],
       "notes": "HB6 added the in-force question (events free:, final-free:, held:, use:; presets use-after-free, finalization, lock-held-when; runner tests\\autotest\\run_v156_HB6.ps1). Shipped 1.56 (gap G-56; HB5 added program-order, the presets format-settings and before-app-run, the events extwrite: and app-run:, a comma list for extcall:, and the call-graph pre-check; spec docs\\superpowers\\specs\\2026-11-17-happens-before-design.md sec. 2.4). Units src\\query\\DRagLint.Query.HappensBefore.Verb.pas, src\\query\\DRagLint.Query.HappensBefore.pas (HbOrderSolve) and src\\cli\\DRagLint.CLI.HappensBefore.pas; guards tests\\autotest\\run_v156_HB4.ps1 and run_v156_HB5.ps1. Built presets: randomize, format-settings, before-app-run, before-login (1.68 HB-LOGIN, G-67; run_v168_HBLOGIN.ps1), use-after-free, finalization, lock-held-when.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-22",
         "by": "ENGINE",
@@ -4792,6 +4802,11 @@
           "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --only no-handler"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -6403,6 +6418,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -6433,6 +6453,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -8233,6 +8258,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -9216,6 +9246,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-26",
         "by": "ENGINE",
@@ -10772,6 +10807,11 @@
           "command": "drag-lint lint-all --project <App.dproj> --db <db> --rule font-file-shipped"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -10908,6 +10948,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -12365,6 +12410,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -12629,6 +12679,11 @@
       ],
       "audience": "both",
       "related": ["typefacts", "v220-schema-precision-loss"],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -12685,6 +12740,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -18527,6 +18587,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -18639,6 +18704,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-26",
         "by": "ENGINE",
@@ -19150,6 +19220,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -20386,6 +20461,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -23435,6 +23515,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -23466,6 +23551,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
@@ -23496,6 +23586,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -38625,6 +38720,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -39140,6 +39240,11 @@
         }
       ],
       "audience": "both",
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
@@ -44487,6 +44592,11 @@
         }
       ],
       "audience": "both",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
@@ -46191,6 +46301,11 @@
         }
       ],
       "audience": "human",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-26",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-26",
         "by": "ENGINE",

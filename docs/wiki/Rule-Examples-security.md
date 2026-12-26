@@ -1294,26 +1294,62 @@ end.
 
 A privileged action named in the authorization block of the lint configuration is reached from an entry routine with none of the configured checks on the way (CWE-862). Needs --db and the configuration; reports nothing without them. lint-all only
 
-An action that only some users may run is reached without the check. Everybody who finds the menu item can run it.
+An action that only some users may run is reached without the check. Everybody who finds the menu item can run it. The lint configuration names the actions and the checks. Checked with this lint configuration: `{"authorization": {"checks": ["CheckRight"], "actions": ["DeleteCustomer"], "handlers": ["DeleteClick"]}}`.
 
-Default: OFF, warning.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
-```text
-procedure TAdminForm.DeleteClick(Sender: TObject);
+```pascal
+type
+  TAdmin = class
+  public
+    procedure CheckRight;
+    procedure DeleteCustomer;
+    procedure DeleteClick(Sender: TObject);
+  end;
+
+procedure TAdmin.CheckRight;
 begin
-  DeleteCustomer(CurrentId);
+  Writeln('right checked');
+end;
+
+procedure TAdmin.DeleteCustomer;
+begin
+  Writeln('deleted');
+end;
+
+procedure TAdmin.DeleteClick(Sender: TObject);
+begin
+  DeleteCustomer;
 end;
 ```
 
 **Right**
 
-```text
-procedure TAdminForm.DeleteClick(Sender: TObject);
+```pascal
+type
+  TAdmin = class
+  public
+    procedure CheckRight;
+    procedure DeleteCustomer;
+    procedure DeleteClick(Sender: TObject);
+  end;
+
+procedure TAdmin.CheckRight;
 begin
-  CheckRight(rightDeleteCustomer);
-  DeleteCustomer(CurrentId);
+  Writeln('right checked');
+end;
+
+procedure TAdmin.DeleteCustomer;
+begin
+  Writeln('deleted');
+end;
+
+procedure TAdmin.DeleteClick(Sender: TObject);
+begin
+  CheckRight;
+  DeleteCustomer;
 end;
 ```
 

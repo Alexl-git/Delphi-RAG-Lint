@@ -1,6 +1,6 @@
 ---
 rule: param-type-mismatch
-no-proof: the rule needs the database schema to know the column type
+no-proof: the rule needs the column type from the field repository, and it stayed silent on the trial pairs (a cut-off value, a date set as text)
 ---
 
 # param-type-mismatch

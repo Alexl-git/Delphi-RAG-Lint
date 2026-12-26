@@ -82,6 +82,11 @@
       "command": "drag-lint flow --deadlocks --db <db>"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-26",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-26",
     "by": "ENGINE",
