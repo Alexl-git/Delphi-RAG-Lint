@@ -40,13 +40,17 @@ uses
 
 const
   PROVED: array[0..2] of string = ('Plain', 'Ended', 'Order');
-  { nothing of these in any part of the report: re-entrant and given back before, Queue, CheckSynchronize, a third lock held by both }
-  ABSENT: array[0..3] of string = ('Nested', 'Queued', 'Served', 'Gated');
+  { nothing of these in any part of the report: re-entrant and given back before, Queue, CheckSynchronize, a third lock held by both, a threadvar }
+  ABSENT: array[0..4] of string = ('Nested', 'Queued', 'Served', 'Gated', 'Tls');
   RULES: array[0..1] of string = ('main-thread-deadlock', 'waitfor-synchronize-deadlock');
   PART_PROVED = 'proved';
   PART_POSSIBLE = 'possible';
   PART_CHECKED = 'checked';
   LF = #10;
+  { what the lowest routine of a chain does with GDeep; every routine above calls the next one twice }
+  CHAINS: array[0..2] of string = ('Balanced', 'Given', 'Taken');
+  CHAIN_LEVELS = 40;
+  CHAIN_ANSWER_MAX = 20000;   { characters; a lock that is listed once per way would fill far more }
 
 { `file:line` of the line that ends with a mark; the mark itself when there is none. }
 function PlaceOf(const pFolder, pMark: string): string;
@@ -137,6 +141,42 @@ begin
   pRec.Add('index_' + pName, R.Code = 0, Format('exit=%d %s', [R.Code, R.Out]));
 end;
 
+{ A form and a worker that both run a chain of CHAIN_LEVELS routines while they hold GOut: 2^40 ways to the lowest one. }
+procedure WriteChain(const pFx: TC4Fx; const pKind: string);
+begin
+  var Lines: string:= 'unit uChain;'#10#10'interface'#10#10'uses'#10'  System.Classes, System.SyncObjs, Vcl.Forms, Vcl.StdCtrls;'#10#10'type'#10 +
+    '  TfrmChain = class(TForm)'#10'    btnGo: TButton;'#10'    procedure btnGoClick(Sender: TObject);'#10'  end;'#10#10 +
+    '  TChainWork = class(TThread)'#10'  public'#10'    procedure Execute; override;'#10'    procedure Tell;'#10'  end;'#10#10 +
+    'var'#10'  frmChain: TfrmChain;'#10'  GDeep, GOut: TCriticalSection;'#10#10'implementation'#10#10'{$R *.dfm}'#10#10'procedure P0;'#10'begin'#10;
+  if pKind <> 'Given' then Lines:= Lines + '  GDeep.Enter;'#10;
+  if pKind <> 'Taken' then Lines:= Lines + '  GDeep.Leave;'#10;
+  Lines:= Lines + 'end;'#10;
+  for var I: Integer:= 1 to CHAIN_LEVELS do
+    Lines:= Lines + Format(#10'procedure P%0:d;'#10'begin'#10'  P%1:d;'#10'  P%1:d;'#10'end;'#10, [I, I - 1]);
+  Lines:= Lines + #10'procedure TChainWork.Tell;'#10'begin'#10'end;'#10#10'procedure TChainWork.Execute;'#10'begin'#10'  GOut.Enter;'#10 +
+    Format('  P%d;'#10, [CHAIN_LEVELS]) + '  Synchronize(Tell);'#10'  GOut.Leave;'#10'end;'#10#10 +
+    'procedure TfrmChain.btnGoClick(Sender: TObject);'#10'begin'#10'  TChainWork.Create(False);'#10'  GOut.Enter;'#10 +
+    Format('  P%d;'#10, [CHAIN_LEVELS]) + '  GOut.Leave;'#10'end;'#10#10'end.'#10;
+  pFx.Put(pKind + '\uChain.pas', Lines);
+  pFx.Put(pKind + '\uChain.dfm', 'object frmChain: TfrmChain'#10'  object btnGo: TButton'#10'    OnClick = btnGoClick'#10'  end'#10'end'#10);
+  pFx.Put(pKind + '\Chain.dpr', 'program Chain;'#10#10'uses'#10'  Vcl.Forms,'#10'  uChain in ''uChain.pas'' {frmChain};'#10#10'begin'#10 +
+    '  Application.CreateForm(TfrmChain, frmChain);'#10'  Application.Run;'#10'end.'#10);
+end;
+
+{ The pair on GOut is found behind each chain and the answer stays small. }
+procedure CheckChains(const pFx: TC4Fx; const pRec: TC4Rec);
+begin
+  for var Kind: string in CHAINS do
+  begin
+    WriteChain(pFx, Kind);
+    var Db: string:= pFx.P(Kind + '.sqlite');
+    pFx.Run(['index', '--project', pFx.P(Kind + '\Chain.dpr'), '--db', Db, '--library-db', 'none']);
+    var R: TC4Res:= pFx.Run(['flow', '--deadlocks', '--json', '--db', Db]);
+    pRec.Add('chain_' + Kind, (R.Out.Length < CHAIN_ANSWER_MAX) and (EntryWith(Entries(R.Out), PART_PROVED, ['main-thread-lock about(GOut)']) <> ''),
+      Format('exit=%d length=%d %s', [R.Code, R.Out.Length, R.Out.Substring(0, CHAIN_ANSWER_MAX)]));
+  end;
+end;
+
 procedure TDLTV290DeadlockReportTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -182,6 +222,7 @@ begin
       FRec.Add('agrees_' + Name, (Found > 0) and (FindingCount(R.Out) = Found), Format('report %d, rules %d'#10'%s', [Found, FindingCount(R.Out), All]));
     end;
     FRec.Add('one_creation_is_possible', EntryWith(All, PART_POSSIBLE, ['main-thread-lock about(', '| main ["TfrmMain.btnFieldClick', 'may run more than once']) <> '', All);
+    CheckChains(Fx, FRec);
   finally
     Fx.Free;
   end;
@@ -203,6 +244,7 @@ begin
     'callback_param', 'text', 'no_start', 'index_dead', 'agrees_own', 'agrees_dead', 'one_creation_is_possible'];
   for var Id: string in PROVED do Result:= Result + ['proved_' + Id];
   for var Id: string in ABSENT do Result:= Result + ['absent_' + Id];
+  for var Id: string in CHAINS do Result:= Result + ['chain_' + Id];
 end;
 
 initialization

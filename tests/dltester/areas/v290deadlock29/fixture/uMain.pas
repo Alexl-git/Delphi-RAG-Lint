@@ -16,6 +16,7 @@ type
     btnGated: TButton;
     btnAlone: TButton;
     btnBoxes: TButton;
+    btnTls: TButton;
     btnTell: TButton;
     procedure FormCreate(Sender: TObject);
     procedure btnPlainClick(Sender: TObject);
@@ -27,6 +28,7 @@ type
     procedure btnGatedClick(Sender: TObject);
     procedure btnAloneClick(Sender: TObject);
     procedure btnBoxesClick(Sender: TObject);
+    procedure btnTlsClick(Sender: TObject);
     procedure btnTellClick(Sender: TObject);
   private
     FEnded: TEndedWork;
@@ -55,6 +57,7 @@ begin
   FServed:= TServedWork.Create(False);
   TGatedWork.Create(False);
   TBoxesWork.Create(False);
+  TTlsWork.Create(False);
 end;
 
 procedure TfrmMain.btnPlainClick(Sender: TObject);
@@ -122,6 +125,15 @@ end;
 procedure TfrmMain.btnBoxesClick(Sender: TObject);
 begin
   FStoreA.Copy;
+end;
+
+{ Every thread has its own two locks. }
+procedure TfrmMain.btnTlsClick(Sender: TObject);
+begin
+  GTlsA.Enter;
+  GTlsB.Enter;
+  GTlsB.Leave;
+  GTlsA.Leave;
 end;
 
 procedure TfrmMain.btnTellClick(Sender: TObject);

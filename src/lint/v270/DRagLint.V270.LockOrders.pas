@@ -141,7 +141,7 @@ type
     procedure Add(const AShown, AAt: string);
   end;
 
-  TLockOrderRun = class  // dl:ok high-response -- one run: orders, ways of threads and callbacks share the lists it is built from
+  TLockOrderRun = class
   strict private
     FStarts: TThreadStarts;
     FScope: TFlowScope;
@@ -174,8 +174,9 @@ type
 { The part of a way after its start. }
 function TThreadWay.Shown(const AStartShown: string): string;
 begin
-  Result:= AStartShown;
-  for var I: Integer:= 1 to High(Steps) do Result:= Result + WAY_SEP + Steps[I].Routine.ShortName;
+  var LNames: TArray<string>:= [AStartShown];
+  for var I: Integer:= 1 to High(Steps) do LNames:= LNames + [Steps[I].Routine.ShortName];
+  Result:= string.Join(WAY_SEP, LNames);
 end;
 
 function HasDecl(const AIds: TArray<Int64>; AId: Int64): Boolean;
@@ -461,6 +462,12 @@ begin
   ASide.WaitAt:= AOrder.Second.At;
 end;
 
+{ All code of the main thread is one thread; two starts of workers are two. }
+function IsOneThread(const ALeft, ARight: TThreadWay): Boolean;
+begin
+  Result:= if ALeft.IsMain then ARight.IsMain else not ARight.IsMain and (ALeft.Start = ARight.Start);
+end;
+
 function TLockOrderRun.Judge(const ALeft, ARight: TOrder): TDeadlockItem;
 var
   LLeft, LRight: TDeadlockSide;
@@ -476,8 +483,7 @@ begin
   for var LFirst: TThreadWay in FWays[ALeft.Routine.Id] do
     for var LSecond: TThreadWay in FWays[ARight.Routine.Id] do
     begin
-      if (LFirst.IsMain and LSecond.IsMain) or (LFirst.IsMain = LSecond.IsMain) and (LFirst.Start = LSecond.Start) or
-        (Result.Certainty = dcProved) then Continue;
+      if (Result.Certainty = dcProved) or IsOneThread(LFirst, LSecond) then Continue;
       if Result.Reason = NOT_THREADS then Result.Reason:= NOT_APART;
       if not ProvenSide(ALeft, LFirst, LLeft, LLeftLocks, LLeftHeld) or not ProvenSide(ARight, LSecond, LRight, LRightLocks, LRightHeld) then Continue;
       var LHasGate: Boolean:= False;
@@ -497,8 +503,8 @@ end;
   routines hold themselves. }
 function CanMeet(const ALeft, ARight: TOrder): Boolean;
 begin
-  Result:= IsSameDecl(ALeft.First.Place, ARight.Second.Place) and IsSameDecl(ALeft.Second.Place, ARight.First.Place) and
-    not (ALeft.First.IsShared and ARight.Second.IsShared) and not (ALeft.Second.IsShared and ARight.First.IsShared);
+  Result:= IsSameDecl(ALeft.First.Place, ARight.Second.Place) and IsSameDecl(ALeft.Second.Place, ARight.First.Place);
+  if (ALeft.First.IsShared and ARight.Second.IsShared) or (ALeft.Second.IsShared and ARight.First.IsShared) then Exit(False);
   if Result then
     for var LId: Int64 in ALeft.Others do Result:= Result and not HasDecl(ARight.Others, LId);
 end;
@@ -600,8 +606,9 @@ begin
   AState.CanWait:= True;
   AState.Notes:= AState.Notes + [Format(NOTE_SYNCHRONIZE, [LSynchronize.Shown])];
 end;
+
 { One assignment to the variable or field of a callback, at a name in AWriter. ASure: the index knows that the name is this one. }
-procedure TLockOrderRun.AddAssigned(var AState: THandlers; AWriter: TPathRoutine; ALine, ACol: Integer; ASure: Boolean);  // dl:ok boolean-flag-parameter -- a fact of the row that is read
+procedure TLockOrderRun.AddAssigned(var AState: THandlers; AWriter: TPathRoutine; ALine, ACol: Integer; ASure: Boolean);  // dl:ok boolean-flag-parameter@dd32 -- REVIEWED 2026-12-26 DEADLOCK29: a fact of the row that is read
 var
   LHandler: TPathRoutine;
 begin

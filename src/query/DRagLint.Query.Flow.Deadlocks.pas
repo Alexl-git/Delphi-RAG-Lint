@@ -157,15 +157,17 @@ end;
 function FindDeadlocks(APaths: TCallPaths): TDeadlockReport;
 begin
   Result:= Default(TDeadlockReport);
-  var LStarts: TThreadStarts:= nil;
   var LScope: TFlowScope:= TFlowScope.Create(APaths);
   try
-    LStarts:= TThreadStarts.Create(LScope);
-    Result.Workers:= LStarts.Workers.Count;
-    Result.Mains:= LStarts.Mains.Count;
-    Result.Items:= MainThreadDeadlockItems(LStarts) + LockOrderItems(LStarts);
+    var LStarts: TThreadStarts:= TThreadStarts.Create(LScope);
+    try
+      Result.Workers:= LStarts.Workers.Count;
+      Result.Mains:= LStarts.Mains.Count;
+      Result.Items:= MainThreadDeadlockItems(LStarts) + LockOrderItems(LStarts);
+    finally
+      LStarts.Free;
+    end;
   finally
-    LStarts.Free;
     LScope.Free;
   end;
   TArray.Sort<TDeadlockItem>(Result.Items, TComparer<TDeadlockItem>.Construct(

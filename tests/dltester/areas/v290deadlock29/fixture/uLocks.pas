@@ -27,6 +27,9 @@ var
   OnLoud: TNote;
   OnNobody: TNote;
 
+threadvar
+  GTlsA, GTlsB: TCriticalSection;
+
 procedure Quiet(const AText: string);
 procedure Loud(const AText: string);
 procedure Nobody(const AText: string);

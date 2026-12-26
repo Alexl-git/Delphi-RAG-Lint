@@ -60,6 +60,7 @@ Both sides must be proven. If one is not certain, the rule is silent.
 * The lock is given back before `Synchronize`, also when that happens only under a condition.
 * `TryEnter`, `TMonitor.Enter` with a time limit, `WaitForSingleObject` with a time limit.
 * `TThread.WaitFor` on the main thread: the run-time library runs waiting `Synchronize` calls while it waits.
+* A lock in a `threadvar`: every thread has its own.
 * A thread class that nothing in the project creates.
 * A routine that reads `MainThreadID`: it knows which thread it is on.
 * Events (`TEvent`), semaphores, mutex handles and `WaitForMultipleObjects`: the source does not show who sets them.

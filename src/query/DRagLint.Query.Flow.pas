@@ -55,7 +55,7 @@ type
 
   /// <summary>Answers what the routines of one project start.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them. A routine is read once.</remarks>
-  TFlowGraph = class  // dl:ok high-response@3ec9 -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
+  TFlowGraph = class
   strict private type
     TEdge = record
       TargetId: Int64;

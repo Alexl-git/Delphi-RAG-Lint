@@ -129,7 +129,7 @@ type
     ThreadShown: string;
   end;
 
-  TDeadlockRun = class  // dl:ok high-response@8dec -- REVIEWED 2026-12-25 DEAD28: one run of one rule: workers, main starts and waits share the lists it is built from
+  TDeadlockRun = class
   strict private
     FPaths: TCallPaths;
     FScope: TFlowScope;
@@ -586,16 +586,20 @@ end;
 function MainThreadDeadlocks(APaths: TCallPaths; AWantMain, AWantWaitFor: Boolean): TArray<TLintFinding>;
 begin
   Result:= nil;
-  var LStarts: TThreadStarts:= nil;
-  var LRun: TDeadlockRun:= nil;
   var LScope: TFlowScope:= TFlowScope.Create(APaths);
   try
-    LStarts:= TThreadStarts.Create(LScope);
-    LRun:= TDeadlockRun.Create(LStarts);
-    Result:= LRun.Run(AWantMain, AWantWaitFor);
+    var LStarts: TThreadStarts:= TThreadStarts.Create(LScope);
+    try
+      var LRun: TDeadlockRun:= TDeadlockRun.Create(LStarts);
+      try
+        Result:= LRun.Run(AWantMain, AWantWaitFor);
+      finally
+        LRun.Free;
+      end;
+    finally
+      LStarts.Free;
+    end;
   finally
-    LRun.Free;
-    LStarts.Free;
     LScope.Free;
   end;
 end;

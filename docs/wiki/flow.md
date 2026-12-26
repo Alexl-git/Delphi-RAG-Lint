@@ -98,7 +98,7 @@ PROVED 1  main-thread-lock: the main thread waits for GPlain, its holder needs t
 ```
 Not reported: `Queue` and `PostMessage`, a lock given back before, `TryEnter`, a wait with a time limit, a loop with
 `CheckSynchronize`, `TThread.WaitFor` on the main thread (it serves `Synchronize`), two orders under one common third lock,
-and a lock that is taken only under a condition. A local lock, a parameter and an array element name no lock here.
+and a lock that is taken only under a condition. A local lock, a `threadvar`, a parameter and an array element name no lock here.
 
 JSON, schema `deadlocks/1`: the counts `proved`, `possible`, `checked`, then `worker_starts`, `main_starts` and `deadlocks` with
 `certainty`, `kind`, `about`, `reason`, `sides` (`thread`, `path`, `holds`, `held_at`, `waits_for` or `runs`, `at`) and `notes`. The

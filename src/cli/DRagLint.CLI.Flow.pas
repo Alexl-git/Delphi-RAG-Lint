@@ -160,13 +160,12 @@ begin
   end;
 end;
 
-function DoFlow(const AArgs: TArgs): Integer;
+function RunFlow(const AArgs: TArgs): Integer;
 var
   LLowest: TFlowConfidence;
   LIsOpen: Boolean;
   LFrom, LTo: TArray<Int64>;
 begin
-  if AArgs.Deadlocks then Exit(DoDeadlocks(AArgs));
   Result:= EXIT_USAGE;
   if (AArgs.CallFrom = '') or AArgs.DepthGiven and (StrToIntDef(AArgs.DepthRaw, 0) < 1) then
   begin
@@ -190,6 +189,11 @@ begin
     LWalk.Free;
     LGraph.Free;
   end;
+end;
+
+function DoFlow(const AArgs: TArgs): Integer;
+begin
+  Result:= if AArgs.Deadlocks then DoDeadlocks(AArgs) else RunFlow(AArgs);
 end;
 
 function DoFlowPath(const AArgs: TArgs): Integer;

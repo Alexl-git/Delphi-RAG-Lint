@@ -28,6 +28,9 @@ object frmMain: TfrmMain
   object btnBoxes: TButton
     OnClick = btnBoxesClick
   end
+  object btnTls: TButton
+    OnClick = btnTlsClick
+  end
   object btnTell: TButton
     OnClick = btnTellClick
   end

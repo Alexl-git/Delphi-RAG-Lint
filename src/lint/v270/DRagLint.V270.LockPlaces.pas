@@ -3,7 +3,7 @@ unit DRagLint.V270.LockPlaces;
 { 2.8 -- which lock a call takes or gives back, and which locks a routine holds at a place; for main-thread-deadlock.
 
   A lock is known by the declaration of its variable or field (symbol id), never by its text, and by the way from an object
-  to it: a unit variable, or a chain of fields from Self or from a unit variable. A local variable, a parameter, an array
+  to it: a unit variable, or a chain of fields from Self or from a unit variable. A local variable, a threadvar, a parameter, an array
   element and the result of a function name no lock here.
 
   Held means: the lock is taken by a statement of its own that every way to the place runs through, and nothing in between
@@ -56,7 +56,7 @@ type
 
   /// <summary>Reads the locks of the routines of one project.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them.</remarks>
-  TLockPlaces = class  // dl:ok high-response@1ad2 -- REVIEWED 2026-12-25 DEAD28: one reader of locks: places, takes, releases and what calls pass on share the name cache
+  TLockPlaces = class
   strict private type
     TKnown = record
       Id: Int64;
@@ -133,6 +133,7 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , DRagLint.Core.Model
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the node kinds this unit reads; there is one table of them
   ;
@@ -154,7 +155,8 @@ const
     'SELECT r.start_line, r.start_col, s.id, s.kind, COALESCE(s.parent_id, 0) FROM refs r ' +
     'LEFT JOIN member_accesses m ON m.ref_id = r.id AND m.accessor_kind = ''field'' ' +
     'JOIN symbols s ON s.id = COALESCE(m.accessor_symbol_id, r.symbol_id) ' +
-    'WHERE r.enclosing_symbol_id = %d AND r.kind <> ''call'' AND s.kind IN (''field'', ''var'')';
+    'WHERE r.enclosing_symbol_id = %d AND r.kind <> ''call'' AND s.kind IN (''field'', ''var'') ' +
+    'AND COALESCE(s.directives, '''') <> ''' + VAR_DIRECTIVE_THREADVAR + '''';   { each thread has its own }
 
 type
   TVerbKind = (vkExclusive, vkReadWrite, vkList);

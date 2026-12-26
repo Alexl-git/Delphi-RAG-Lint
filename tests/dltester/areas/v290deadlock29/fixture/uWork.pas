@@ -55,6 +55,13 @@ type
     procedure Execute; override;
   end;
 
+  TTlsWork = class(TThread)
+  private
+    procedure ShowDone;
+  public
+    procedure Execute; override;
+  end;
+
   TBoxesWork = class(TThread)
   public
     Store: TStore;
@@ -154,6 +161,20 @@ begin
   GGatedA.Leave;
   GGatedB.Leave;
   GGate.Leave;
+end;
+
+procedure TTlsWork.ShowDone;
+begin
+  frmMain.Caption:= 'Tls';
+end;
+
+procedure TTlsWork.Execute;
+begin
+  GTlsB.Enter;
+  Synchronize(ShowDone);
+  GTlsA.Enter;
+  GTlsA.Leave;
+  GTlsB.Leave;
 end;
 
 procedure TBoxesWork.Execute;
