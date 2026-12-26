@@ -513,7 +513,7 @@ function DiskTextReader: TDfmTextReader;
 /// To type', then each distinct OutsideNote of its asOutside verdicts; all joined '; '.</returns>
 /// <param name="ARetypeSupported">The engine reports inherited_retype (C8 N2). False
 /// (1.22.0): each 'convert it first (recommended)' part gains ' -- with this engine,
-/// converting it now breaks this unit until N2' -- converting that ancestor leaves this
+/// converting it now breaks this unit (1.26.0 and later retype inherited instances)' -- converting that ancestor leaves this
 /// unit's inherited instances with the From type under an ancestor that has the To type.</param>
 /// <remarks>asConverted says nothing (the engine reports it after the run). asUnknown
 /// never yields a note: AnalyzeUnit makes such a unit Known = False. The spec E5 wording
@@ -554,9 +554,9 @@ function OfferButtons(ARemainingAfterThis: Integer): TMsgDlgButtons;
 /// <param name="ARetypeSupported">The engine reports inherited_retype (C8 N2).</param>
 /// <returns>'Add Base.pas, Mid.pas ahead of Leaf.pas?'; without retype, followed by '
 /// Converting Base.pas, Mid.pas leaves Leaf.pas''s inherited instance(s) as TTable,
-/// TQuery until engine N2 -- Leaf.pas may not compile or load.'</returns>
+/// TQuery with this engine (1.26.0 and later retype them) -- Leaf.pas may not compile or load.'</returns>
 /// <remarks>Ancestor-first stays the long-term order and the offer stays (owner ruling:
-/// never blocking); until N2 it says what converting the ancestor does to the
+/// never blocking); without retype it says what converting the ancestor does to the
 /// descendant.</remarks>
 function OfferText(const AChain: TArray<string>; const AUnitPas: string; const ATypes: TArray<string>; ARetypeSupported: Boolean): string;
 
@@ -652,8 +652,8 @@ const
   // its descendants' inherited objects with the From type under an ancestor that declares
   // the To type -- they fail at load (EClassNotFound / EReadError) and From-only member
   // uses stop compiling -- and the order does not change what this engine does.
-  NOTE_BREAKS_UNTIL_N2 = ' -- with this engine, converting it now breaks this unit until N2';
-  OFFER_N1_FMT         = ' Converting %s leaves %s''s inherited instance(s) as %s until engine N2 -- %1:s may not compile or load.';
+  NOTE_BREAKS_UNTIL_N2 = ' -- with this engine, converting it now breaks this unit (1.26.0 and later retype inherited instances)';
+  OFFER_N1_FMT         = ' Converting %s leaves %s''s inherited instance(s) as %s with this engine (1.26.0 and later retype them) -- %1:s may not compile or load.';
   ORDER_WARNING_N1_FMT = '%s is listed above its ancestor %s.';
   REFUSAL_FMT       = '%s: %d inherited instance(s) of a From type -- this engine refuses such a unit (no inherited_instances capability), so it will be left unchanged';
 

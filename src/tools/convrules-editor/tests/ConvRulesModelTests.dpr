@@ -11057,10 +11057,10 @@ const
   // Fix round 1: the inherited warning is no longer counted in "remaining" (it is the
   // "left" note's), and without inherited_retype the note says the unit may break.
   NOTE_SKIPPED = '0 edit(s), 0 remaining for manual work; no component of its own to convert; '
-    + '1 inherited instance(s) left: ancestor Anc converted -- this unit still has TLabel there and may not compile or load '
-    + 'until the engine can retype inherited instances (N2)';
+    + '1 inherited instance(s) left: ancestor Anc converted -- this unit still has TLabel there and may not compile or load'
+    + ': this engine does not retype inherited instances (1.26.0 and later do)';
   NOTE_SKIPPED_RETYPE = '0 edit(s), 0 remaining for manual work; no component of its own to convert; '
-    + '1 inherited instance(s) left: ancestor Anc converted -- retype pending (engine N2)';
+    + '1 inherited instance(s) left: ancestor Anc converted -- this instance was not retyped';
   // One inherited warning and one other: only the other is manual remainder.
   MIXED_JSON = '{"schema":"apply/1","ok":true,"edits_count":1,"warnings":["line 2: warning: inherited instance Label1: TLabel skipped -- x",'
     + '"line 9: warning: something else"],"inherited":[{"name":"Label1","type":"TLabel","line":2,"ancestor_unit":"Anc","ancestor_state":"unconverted","reason":"x"}]}';
@@ -11190,9 +11190,9 @@ end;
 procedure TestInheritedActions;
 const
   N1_NOTE = '0 edit(s), 0 remaining for manual work; no component of its own to convert; 1 inherited instance(s) left: ancestor Anc converted -- '
-    + 'this unit still has TLabel there and may not compile or load until the engine can retype inherited instances (N2)';
+    + 'this unit still has TLabel there and may not compile or load: this engine does not retype inherited instances (1.26.0 and later do)';
   N1_NOTE_RETYPE = '0 edit(s), 0 remaining for manual work; no component of its own to convert; 1 inherited instance(s) left: ancestor Anc converted -- '
-    + 'retype pending (engine N2)';
+    + 'this instance was not retyped';
   SAMPLE_NOTE = '5 edit(s), 0 remaining for manual work; 2 inherited instance(s) retyped; 1 inherited instance(s) left: ancestor Base not converted; '
     + '1 inherited code use(s) left: ancestor Base not converted; 1 inherited instance(s) left: ancestor field use not verified against the index';
   { apply-inherited-actions-sample.json: inherited[] in this order. }
@@ -11256,7 +11256,7 @@ begin
     Check('inh.action.code.report.line', Pos('C1: TLabel line 7 -- code use -- ', InheritedReportNote(Code, True)) = 1, InheritedReportNote(Code, True));
     Code.AncestorState:= 'converted';
     // N8: converted + code stays left unless its pas_uses[] entry is mapped (no entry = not mapped).
-    Check('inh.action.code.converted.n1', InheritedLeftNote([Code], False) = '1 inherited code use(s) left: ancestor Base (ancestor converted; retype needs engine N2)', InheritedLeftNote([Code], False));
+    Check('inh.action.code.converted.n1', InheritedLeftNote([Code], False) = '1 inherited code use(s) left: ancestor Base converted; this engine does not retype inherited uses (1.26.0 and later do)', InheritedLeftNote([Code], False));
     Check('inh.action.code.converted.retype', InheritedLeftNote([Code], True) = '1 inherited code use(s) left: ancestor Base converted', InheritedLeftNote([Code], True));
     Code.PasUseStatus:= 'mapped';
     Check('inh.action.code.converted.mapped.n1', InheritedLeftNote([Code], False) = '', InheritedLeftNote([Code], False));
@@ -11823,8 +11823,8 @@ const
   REASON_OUT_B = 'declaring ancestor not found (no ancestor .dfm of TLeafDM declares qryLib) -- convert it from its own project';
   NOTE_MIS     = '2 inherited instance(s) left: ancestor Base has TADOTable (neither TTable nor TFDTable)';
   ITEM_LINE    = 3; // the 'line 3' of the report notes below
-  NOTE_CONV_N1 = '1 inherited instance(s) left: ancestor Anc converted -- this unit still has TTable there and may not compile or load until the engine '
-    + 'can retype inherited instances (N2)';
+  NOTE_CONV_N1 = '1 inherited instance(s) left: ancestor Anc converted -- this unit still has TTable there and may not compile or load: this engine '
+    + 'does not retype inherited instances (1.26.0 and later do)';
 var
   Items: TArray<TInheritedLeft>;
 
@@ -11840,7 +11840,7 @@ var
   end;
 
 begin
-  Check('state.converted', InheritedLeftNote([Item('tblA', 'Anc', 'converted', 'x')], True) = '1 inherited instance(s) left: ancestor Anc converted -- retype pending (engine N2)',
+  Check('state.converted', InheritedLeftNote([Item('tblA', 'Anc', 'converted', 'x')], True) = '1 inherited instance(s) left: ancestor Anc converted -- this instance was not retyped',
     InheritedLeftNote([Item('tblA', 'Anc', 'converted', 'x')], True));
   Items:= [Item('tblA', 'Base', 'mismatched', REASON_MIS), Item('tblB', 'Base', 'mismatched', REASON_MIS)];
   Check('state.mismatched', InheritedLeftNote(Items, True) = NOTE_MIS, InheritedLeftNote(Items, True));
@@ -11861,7 +11861,7 @@ begin
   Check('state.report.fallback.once', InheritedReportNote(Item('tblA', 'Base', 'mismatched', REASON_ODD), True) = 'tblA: TTable line 3 -- ancestor Base has another type -- ' + REASON_ODD,
     InheritedReportNote(Item('tblA', 'Base', 'mismatched', REASON_ODD), True));
   Check('state.report.converted', InheritedReportNote(Item('tblA', 'Anc', 'converted', 'why'), True)
-    = 'tblA: TTable line 3 -- ancestor Anc converted -- retype pending (engine N2) (why)', InheritedReportNote(Item('tblA', 'Anc', 'converted', 'why'), True));
+    = 'tblA: TTable line 3 -- ancestor Anc converted -- this instance was not retyped (why)', InheritedReportNote(Item('tblA', 'Anc', 'converted', 'why'), True));
   Check('state.report.no.reason', InheritedReportNote(Item('tblA', 'Anc', 'unconverted', ''), True) = 'tblA: TTable line 3 -- ancestor Anc not converted',
     InheritedReportNote(Item('tblA', 'Anc', 'unconverted', ''), True));
 
@@ -11872,11 +11872,11 @@ begin
   Items:= [Item('tblA', 'Anc', 'converted', 'x'), Item('tblB', 'Anc', 'converted', 'y')];
   Items[1].TypeName:= 'TQuery';
   Check('state.converted.no.retype.by.type', InheritedLeftNote(Items, False) = NOTE_CONV_N1 + '; 1 inherited instance(s) left: ancestor Anc converted -- this unit still has '
-    + 'TQuery there and may not compile or load until the engine can retype inherited instances (N2)', InheritedLeftNote(Items, False));
+    + 'TQuery there and may not compile or load: this engine does not retype inherited instances (1.26.0 and later do)', InheritedLeftNote(Items, False));
   Check('state.unconverted.same.both', InheritedLeftNote([Item('tblA', 'Anc', 'unconverted', 'x')], False) = InheritedLeftNote([Item('tblA', 'Anc', 'unconverted', 'x')], True));
   Check('state.report.converted.no.retype', InheritedReportNote(Item('tblA', 'Anc', 'converted', 'why'), False)
-    = 'tblA: TTable line 3 -- ancestor Anc converted -- this unit still has TTable there and may not compile or load until the engine can retype inherited '
-    + 'instances (N2) (why)', InheritedReportNote(Item('tblA', 'Anc', 'converted', 'why'), False));
+    = 'tblA: TTable line 3 -- ancestor Anc converted -- this unit still has TTable there and may not compile or load: this engine does not retype inherited '
+    + 'instances (1.26.0 and later do) (why)', InheritedReportNote(Item('tblA', 'Anc', 'converted', 'why'), False));
 end;
 
 { C8 Task 6: the real disk reader (missing, BOM stripped as TFile.ReadAllText does,
@@ -12089,10 +12089,10 @@ begin
   // longer claims reordering helps. With retype, the texts above are unchanged.
   Check('inherit.types.unconverted', string.Join(',', UnconvertedTypes(Leaf)) = 'TTable,TQuery', string.Join(',', UnconvertedTypes(Leaf)));
   Check('inherit.note.text.no.retype', InheritanceRowNote(Leaf, False) = 'inherits 3 TTable, TQuery instance(s) from Base -- convert it first (recommended)'
-    + ' -- with this engine, converting it now breaks this unit until N2; '
+    + ' -- with this engine, converting it now breaks this unit (1.26.0 and later retype inherited instances); '
     + 'inherits from TDataModule, which is not in this project''s index -- convert it from its own project', InheritanceRowNote(Leaf, False));
   Check('inherit.offer.text.no.retype', OfferText(MissingAncestors(AncestorChain(Leaf), [LEAF_PAS]), LEAF_PAS, UnconvertedTypes(Leaf), False)
-    = 'Add Base.pas, Mid.pas ahead of Leaf.pas? Converting Base.pas, Mid.pas leaves Leaf.pas''s inherited instance(s) as TTable, TQuery until engine N2 '
+    = 'Add Base.pas, Mid.pas ahead of Leaf.pas? Converting Base.pas, Mid.pas leaves Leaf.pas''s inherited instance(s) as TTable, TQuery with this engine (1.26.0 and later retype them) '
     + '-- Leaf.pas may not compile or load.', OfferText(MissingAncestors(AncestorChain(Leaf), [LEAF_PAS]), LEAF_PAS, UnconvertedTypes(Leaf), False));
   Warn:= OrderWarnings([LEAF_PAS, BASE_PAS], [Leaf], False);
   Check('inherit.order.warns.no.retype', (Length(Warn) = 1) and (Warn[0] = 'Leaf.pas is listed above its ancestor Base.pas.'), string.Join(' | ', Warn));
@@ -12798,6 +12798,12 @@ begin
     LErr + string.Join('|', LRow.Remainder));
 end;
 
+// The note of the first row. A function and not IfThen: IfThen computes both values, so LRows[0] of an empty list was read.
+function FirstNote(const ARows: TArray<TConvertRow>): string;
+begin
+  Result:= if Length(ARows) > 0 then ARows[0].Note else 'no rows';
+end;
+
 { B1/B3/B8 through the runner (fake engine seams, no real engine). }
 procedure TestRunner1315;
 const
@@ -12855,26 +12861,26 @@ begin
     LRows:= RunConversionUnits([LPas], ['A.rules'], AnswerPlain('{"schema":"apply/1","ok":true,"error":"","rule_errors":[],"edits_count":1}', 2),
       Index, nil, nil);
     Check('runner1315.exit.broken.restored', (Length(LRows) = 1) and (LRows[0].Status = csFailedRestored) and (TFile.ReadAllText(LPas) = ORIG)
-      and (Pos('exited 2', LRows[0].Note) > 0), IfThen(Length(LRows) > 0, LRows[0].Note, 'no rows'));
+      and (Pos('exited 2', LRows[0].Note) > 0), FirstNote(LRows));
     // B8: the old text-only case (ok=true, exit 0, only the refusal line says so) is still handled.
     WriteUnit;
     LRows:= RunConversionUnits([LPas], ['A.rules'], AnswerPlain(HALF_OK_JSON + sLineBreak + HALF_DFM_LINE, 0), Index, nil, nil);
     Check('runner1315.text.only.legacy.restored', (Length(LRows) = 1) and (LRows[0].Status = csFailedRestored) and (TFile.ReadAllText(LPas) = ORIG)
-      and (Pos('half-converted', LRows[0].Note) > 0), IfThen(Length(LRows) > 0, LRows[0].Note, 'no rows'));
+      and (Pos('half-converted', LRows[0].Note) > 0), FirstNote(LRows));
     // B3: the index-gap refusal names the index.
     WriteUnit;
     LRows:= RunConversionUnits([LPas], ['A.rules'], AnswerPlain(Apply1270Fixture('apply-gap-1315.json'), 1), Index, nil, nil);
     Check('runner1315.gap.refused.note', (Length(LRows) = 1) and (LRows[0].Status = csRefused) and (Pos('not a book fault: reindex', LRows[0].Note) > 0),
-      IfThen(Length(LRows) > 0, LRows[0].Note, 'no rows'));
+      FirstNote(LRows));
     // B1: a scoped row says what the engine matched.
     WriteUnit;
     LRows:= RunConversionUnits([LPas], ['A.rules'], Answer(Apply1270Fixture('apply-skip-1315.json'), 0), Index, Scope, nil, nil);
     Check('runner1315.scoped.match.note', (Length(LRows) = 1) and (LRows[0].Status = csConverted) and (Pos('converted 1 of 1 --only name(s); ', LRows[0].Note) = 1)
-      and (Pos('--only 1 instance(s)', LRows[0].Note) = 0), IfThen(Length(LRows) > 0, LRows[0].Note, 'no rows'));
+      and (Pos('--only 1 instance(s)', LRows[0].Note) = 0), FirstNote(LRows));
     // B1: an engine that sends neither array keeps the asked-for note.
     WriteUnit;
     LRows:= RunConversionUnits([LPas], ['A.rules'], Answer('{"schema":"apply/1","ok":true,"error":"","rule_errors":[],"edits_count":1}', 0), Index, Scope, nil, nil);
-    Check('runner1315.scoped.asked.fallback', (Length(LRows) = 1) and (Pos('--only 1 instance(s): Label1; ', LRows[0].Note) = 1), IfThen(Length(LRows) > 0, LRows[0].Note, 'no rows'));
+    Check('runner1315.scoped.asked.fallback', (Length(LRows) = 1) and (Pos('--only 1 instance(s): Label1; ', LRows[0].Note) = 1), FirstNote(LRows));
   finally
     TDirectory.Delete(Dir, True);
   end; // try
@@ -12964,7 +12970,7 @@ const
   CAST_RULE  = 4;
   DFM_LINE   = 10;
   SAMPLE_ROWS = 3;
-  NOTE_ORDER = '2 edit(s), 0 remaining for manual work; 1 inherited instance(s) left: ancestor Anc converted -- retype pending (engine N2)'
+  NOTE_ORDER = '2 edit(s), 0 remaining for manual work; 1 inherited instance(s) left: ancestor Anc converted -- this instance was not retyped'
     + '; StripDB: 3 value(s) changed, 1 to check by hand; 1 cast site(s) to convert by hand; uses: +2 -1 moved 0'
     + '; glyphs: 2 stitched, 1 slot(s) dropped by rule, 1 TODO(s)';
 var
