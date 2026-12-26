@@ -32,7 +32,7 @@ type
     [Test] procedure FlippedOffAreOffInCatalogue;
     /// <summary>For every changed rule the catalogue and BUILTIN_RULES_OFF_BY_DEFAULT (what a run keeps) agree.</summary>
     [Test] procedure CatalogueAndRunListAgree;
-    /// <summary>Every changed rule carries a DefaultReason naming DEFAULTS168 and its measured counts.</summary>
+    /// <summary>Every changed rule carries a DefaultReason naming the release (since 1.68) and its measured counts.</summary>
     [Test] procedure ChangedRulesCarryMeasuredReason;
     /// <summary>Controls: uses-global-census stays ON, magic-literal stays OFF, neither carries a DEFAULTS168 reason.</summary>
     [Test] procedure UnchangedControlsKeepTheirDefaults;
@@ -70,7 +70,7 @@ const
   FLIPPED_OFF: TArray<string> = ['boolean-flag-parameter', 'data-clump', 'default-parameter', 'method-order'];
   { Threshold changes: the reason sits on the rule, its default stays ON }
   RETUNED: TArray<string> = ['routine-nesting-depth', 'duplicate-code'];
-  REASON_TAG    = 'DEFAULTS168';
+  REASON_TAG    = 'since 1.68';
   CONTROL_ON    = 'uses-global-census';
   CONTROL_OFF   = 'magic-literal';
   LINT_DIR      = 'tests\lint\';

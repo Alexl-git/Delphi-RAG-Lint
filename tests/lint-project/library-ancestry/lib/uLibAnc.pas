@@ -114,6 +114,7 @@ type
   TLibFiller = class(TLibBase)
   public
     procedure Fill(var B; N: Integer);
+    procedure Take(B: Byte);
   end;
 
 implementation
@@ -211,6 +212,10 @@ begin
 end;
 
 procedure TLibFiller.Fill(var B; N: Integer);
+begin
+end;
+
+procedure TLibFiller.Take(B: Byte);
 begin
 end;
 
