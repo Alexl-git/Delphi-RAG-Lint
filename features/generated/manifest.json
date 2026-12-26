@@ -7280,7 +7280,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10257,7 +10257,7 @@
         "date": "2026-12-26",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "bb8177d6ddbe720ba3dedb59debde99a6e94c560cec2fb085131cb42bf2b2ea4"
+        "surfaceHash": "429d351855fd1222ffad56acda91b55f29402b13dc879dba7e1ab22873ee1f0b"
       }
     },
     {
@@ -10375,7 +10375,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10459,7 +10459,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10544,7 +10544,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -12397,7 +12397,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -19209,7 +19209,7 @@
         "date": "2026-12-26",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "7cdee79d0b8612ed4dfb4eb80ce816d937640df5bafb053749d0f7caa52873f3"
+        "surfaceHash": "718011f2e21fa4e32a44ddb80d7332308db3a7bf69a46389997c869539b99e6c"
       }
     },
     {
@@ -19279,7 +19279,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint --in <f> --fix --fix-line <L> --fix-rule const-casing --db <db>",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -23063,7 +23063,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint <unit> --db <proj> --library-db <lib> --rule type-name-prefix",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -23111,7 +23111,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint <unit> --db <proj> --fix --fix-naming --rule type-name-prefix",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -50569,7 +50569,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, drag-lint's inde... (bug-patterns, warning)",
+        "summary": "A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, the reader takes... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

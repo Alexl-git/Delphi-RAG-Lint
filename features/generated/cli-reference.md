@@ -2072,6 +2072,7 @@ Described in:
 * [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Deadlock with the main thread lint rule (OFF)](../../docs/wiki/main-thread-deadlock.md)
 * [Files under a lock or in frequent events, old names in comments (three rules)](../../docs/wiki/fact-rules.md)
+* [lint-all says where its time went (--timings)](../../docs/wiki/lint-all-speed.md)
 * [Names, parameters, calls and directives of one unit: seven rules (OFF)](../../docs/wiki/local-rules.md)
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
 * [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
