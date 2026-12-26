@@ -20,6 +20,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `commented-out-code` reports commented `if` and `for` statements.
 - `stringlist-unsorted` knows `var L := TStringList.Create`. `inherited-without-ancestor` looks into `if` and `try`. `redundant-continue-exit` follows the last `if` into its branches.
 - `constructor-call-on-instance` also reports `Other := X.Create`; its fix writes the type there.
+- New rule `taint-resource-injection` (CWE-99, off by default): text from outside in `ConnectionString` of a FireDAC or ADO connection or in `Params.Database`.
+- `taint-sql-injection` reports `.Value` of a FireDAC macro also when the routine sets `DataType` to `mdRaw`, `mdString` or `mdIdentifier`. `QuotedStr` no longer cleans text for `AsString` or `AsIdentifier`, because a `}` ends the escape.
+- `taint-path-traversal`: the folder argument of `TZipFile.Extract` counts for text from another machine.
+- `regex-created-in-loop` is silent when the pass that makes the call is the last one (`Exit`, `raise` or `Break` always follows).
+- `repeated-type-switch` counts `case` statements over fields of one name but different enumerations apart.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

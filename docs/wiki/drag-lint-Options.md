@@ -28,7 +28,7 @@ database.
 
 ## Example
 Illustrative only: opening drag-lint > drag-lint Options... shows the
-full 766-rule catalog, grouped by its 22 categories, with a toggle per
+full 767-rule catalog, grouped by its 22 categories, with a toggle per
 rule and a marker for which of the 166 fixable rules have an auto-fix.
 
 ## When the settings file cannot be read, or somebody else changes it (2.8)

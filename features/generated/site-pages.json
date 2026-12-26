@@ -584,7 +584,7 @@
     "version": "2.4.0"
   },
   "features/fix-it.md": {
-    "hash": "ce35864cb58d99e75ee2d3bab9a86a2e413ee8606d7fab77532b27ca0e0b405a",
+    "hash": "a5a10be4734b4265cea8e6cdb1579e4609087fc16c968ce3caae73aaa91a06c9",
     "version": "2.7.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -1380,7 +1380,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "ed11b45139454ecb86931212ba4e2f3460dc110f2be3bf55852a9a8cee954a30",
+    "hash": "1045fe60a6f67641674d8bf74ef0ae665e0d42fbd4ddc8dfd99b2df6ebf6d41e",
     "version": "2.7.0"
   },
   "features/team-export.md": {
@@ -1752,8 +1752,8 @@
     "version": "2.5.0"
   },
   "features/v200-credential-rules.md": {
-    "hash": "feecc1c193f5d8f24d2d264e3479f5111b811589b98da1bbd917e79fedac855c",
-    "version": "2.5.0"
+    "hash": "fd5080708bc5c4045b05e91abe7a64a87384c0eea08aa30f382e44c5dcc9d610",
+    "version": "2.7.0"
   },
   "features/v200-lost-object-local-time-rules.md": {
     "hash": "3eec78dd19f2b79b078688a0971df320c3811bac0e466abe39d728058cee54cc",
@@ -1859,6 +1859,10 @@
     "hash": "d815d5bbfa69e30513480ed3fe5bb4736e4fb6a59b12c23d1a3ca20398d54177",
     "version": "2.7.0"
   },
+  "features/v290-taint-resource-injection.md": {
+    "hash": "75ad5eeaf91f883ea2b370333f205c894c7be84c69e9f79082914a80e8481757",
+    "version": "2.7.0"
+  },
   "features/verify-before-write.md": {
     "hash": "7fd72bf65713a34cbaea3525bd14135cbf2893d4a08b61c77fd9d4a1b840bdcd",
     "version": "2.7.0"
@@ -1872,11 +1876,11 @@
     "version": "2.7.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "774c269bcba1939239dbb852663be4a18d1c2084d0967ea8de5b30185977f8ca",
+    "hash": "0e689916bf2dc5d432b60a69ccf50f1a4232af8ab35a46c15134a184172ecf91",
     "version": "2.7.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "bad1795d6987a6d60dd793b687bfe399939c57127bc9eb5ff79f13d152aace7c",
+    "hash": "cebaf92f3b65e5a1ef2fb26ef77f283c492aa3991e1360a22babd0f6de424ce1",
     "version": "2.7.0"
   },
   "features/wiki-blocks-authoring.md": {

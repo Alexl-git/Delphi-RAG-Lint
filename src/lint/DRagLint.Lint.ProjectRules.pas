@@ -251,6 +251,7 @@ uses
   System.RegularExpressions, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.InReach,
   DRagLint.Lint.ReviewMarker,
+  DRagLint.Lint.SwitchGroups,
   TreeSitter,
   DRagLint.Index.Glob,
   DRagLint.Diagnostics.ParseCache,
@@ -3483,6 +3484,7 @@ type
     Line     : Integer;  { 1-based case.StartPoint.Row }
     Col      : Integer;  { 1-based case.StartPoint.Column }
     Original : string ;  { original-cased selector text (for the message) }
+    Labels   : TArray<string>; { lower-case names in the arm labels, see TSwitchGroups }
   end;
 
 /// <summary>v0.80 repeated-type-switch (#14 refactoring): flags the SAME case-selector
@@ -3496,8 +3498,8 @@ type
 /// enumerate files/paths -- the match itself is AST-based, not store-ref-based.</param>
 /// <returns>'repeated-type-switch' findings; empty if none. Deterministic: sites are emitted
 /// in (file, line) order over selector keys visited in sorted order.</returns>
-/// <remarks>Known name-based FP: identically-named selectors in unrelated classes (e.g. a
-/// field named FKind in two different hierarchies) group together, and legitimately-repeated
+/// <remarks>2.9: selectors of one text that switch over different enumerations (a field named FKind in two
+/// different hierarchies) are counted apart, see TSwitchGroups. Legitimately-repeated
 /// dispatches (message-map 'case Msg.Msg of' handlers) are flagged. Ships OFF by default.
 /// Never raises.</remarks>
 function CollectRepeatedTypeSwitch(const AStore: ISymbolStore): TArray<TLintFinding>;
@@ -3590,6 +3592,10 @@ var
     Site.Line     := Integer(P.Row) + 1;
     Site.Col      := TAstParseCache.CharCol(Path, P); { 1.52 BK-COLS2: character column }
     Site.Original := AOriginal;
+    Site.Labels   := nil;
+    for var I: Integer:= 0 to ACaseNode.NamedChildCount - 1 do
+      if ACaseNode.NamedChild(I).NodeType = 'caseCase' then
+        Site.Labels:= Site.Labels + TSwitchGroups.LabelsOfArm(NodeStr(ACaseNode.NamedChild(I)));
     Lst.Add(Site);
   end;
 
@@ -3674,6 +3680,7 @@ var
 
 var
   Idx   : Integer         ;
+  Splitter: TSwitchGroups ;
   Sites : TList<TSwitchSite>;
   Sorted: TList<TSwitchSite>;
   S     : TSwitchSite      ;
@@ -3686,6 +3693,7 @@ begin
   Groups  := TDictionary<string, TList<TSwitchSite>>.Create;
   KeyOrder:= TStringList.Create;
   HelperTypes:= TDictionary<string, Boolean>.Create;
+  Splitter:= TSwitchGroups.Create(AStore);
   try
     KeyOrder.CaseSensitive:= True;
     KeyOrder.Duplicates:= dupIgnore;
@@ -3711,38 +3719,49 @@ begin
     for Idx:= 0 to KeyOrder.Count - 1 do
     begin
       if not Groups.TryGetValue(KeyOrder[Idx], Sites) then Continue;
-      NDistinct:= CountDistinctMethods(Sites);
-      if NDistinct < MIN_DISTINCT_METHODS then Continue;
-      Sorted:= TList<TSwitchSite>.Create;
-      try
-        Sorted.AddRange(Sites);
-        Sorted.Sort(TComparer<TSwitchSite>.Construct(
-          function(const A, B: TSwitchSite): Integer
+      if CountDistinctMethods(Sites) < MIN_DISTINCT_METHODS then Continue;
+      { 2.9: one selector text may stand for fields of different types: each type is counted for itself }
+      var LabelsOfSites: TArray<TArray<string>>:= nil;
+      for S in Sites do LabelsOfSites:= LabelsOfSites + [S.Labels];
+      var GroupNo: TArray<Integer>:= Splitter.Split(LabelsOfSites);
+      for var First: Integer:= 0 to High(GroupNo) do
+      begin
+        if GroupNo[First] <> First then Continue;
+        Sorted:= TList<TSwitchSite>.Create;
+        try
+          for var SiteNo: Integer:= 0 to High(GroupNo) do
+            if GroupNo[SiteNo] = First then Sorted.Add(Sites[SiteNo]);
+          NDistinct:= CountDistinctMethods(Sorted);
+          if NDistinct < MIN_DISTINCT_METHODS then Continue;
+          Sorted.Sort(TComparer<TSwitchSite>.Construct(
+            function(const A, B: TSwitchSite): Integer
+            begin
+              Result:= CompareText(A.FilePath, B.FilePath);
+              if Result = 0 then Result:= A.Line - B.Line;
+            end));
+          for S in Sorted do
           begin
-            Result:= CompareText(A.FilePath, B.FilePath);
-            if Result = 0 then Result:= A.Line - B.Line;
-          end));
-        for S in Sorted do
-        begin
-          F:= Default(TLintFinding);
-          F.RuleId  := 'repeated-type-switch';
-          F.Severity:= 'info';
-          F.Message := Format('Type-switch on ''%s'' is repeated across %d methods -- consider replacing the conditional with polymorphism.', [S.Original, NDistinct]);
-          F.FilePath:= S.FilePath;
-          F.StartLine:= S.Line;
-          F.StartCol := S.Col;
-          F.EndLine  := S.Line;
-          F.EndCol   := S.Col + 4; { length of 'case' keyword }  // dl:ok magic-literal@656e -- REVIEWED 2026-11-21 SLZ-S05: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-          Findings.Add(F);
+            F:= Default(TLintFinding);
+            F.RuleId  := 'repeated-type-switch';
+            F.Severity:= 'info';
+            F.Message := Format('Type-switch on ''%s'' is repeated across %d methods -- consider replacing the conditional with polymorphism.', [S.Original, NDistinct]);
+            F.FilePath:= S.FilePath;
+            F.StartLine:= S.Line;
+            F.StartCol := S.Col;
+            F.EndLine  := S.Line;
+            F.EndCol   := S.Col + 4; { length of 'case' keyword }  // dl:ok magic-literal@656e -- REVIEWED 2026-11-21 SLZ-S05: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+            Findings.Add(F);
+          end;
+        finally
+          Sorted.Free;
         end;
-      finally
-        Sorted.Free;
       end;
     end;
     Result:= Findings.ToArray;
   finally
     for var L in Groups.Values do L.Free;
     Groups.Free;
+    Splitter.Free;
     HelperTypes.Free;
     KeyOrder.Free;
     Findings.Free;
