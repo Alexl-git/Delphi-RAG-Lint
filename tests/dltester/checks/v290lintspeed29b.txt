@@ -31,6 +31,7 @@ TDLTV290lintspeed29bAnsiSourceTest.DumpPpLexReadsIt
 	.P a stand-down does not wait for a project-wide pass
 	.P project-rules in a scan process: the same bytes
 	.P taint in a scan process: the same bytes
+	.P the index of another project is asked in a scan process: the same bytes and the same note
 	.S --baseline: the same bytes
 	.S --rule with one per-file rule: the same bytes
 	.S JSON: the same bytes

@@ -112,7 +112,7 @@ type
   end;
 
   { all that the readers share: the open index and the maps from its ids to positions in the model }
-  TModelReader = class  // dl:ok high-response@ba90 -- REVIEWED 2026-12-20 all SQL of the explorer in one reader, one private method for each part of the model
+  TModelReader = class
   private
     FIndex: TChartsIndex;
     FFiles: TFileMap;                              { file id -> unit }

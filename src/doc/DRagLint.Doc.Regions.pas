@@ -1730,7 +1730,7 @@ end;
 function IsSingularMatchContainer(const ATagName: string): Boolean;
 begin
   Result:=
-    SameText(ATagName, 'summary' ) or SameText(ATagName, 'remarks') or  // dl:ok boolean-expression-complexity@5cf8 -- REVIEWED 2026-11-22 SLZ-S07: boolean-expression-complexity measured 5 and/or/xor operators (limit 4), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+    SameText(ATagName, 'summary' ) or SameText(ATagName, 'remarks') or
     SameText(ATagName, 'returns' ) or SameText(ATagName, 'example') or
     SameText(ATagName, 'since'   ) or SameText(ATagName, 'deprecated');
 end;

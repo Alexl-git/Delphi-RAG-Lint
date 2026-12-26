@@ -41,7 +41,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Feature.Rename, DRagLint.MCP.Server, DRagLint.Refactor.ExtractMethod, DRagLint.Refactor.MultiProjectRename, DRagLint.Refactor.NamingFix, DRagLint.Refactor.RenameProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TRenameRefactoring = class  // dl:ok high-response@0469 -- measured RFC 83 (>50); the class is the refactoring's single driver, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+  TRenameRefactoring = class
     public
       /// <summary>Edits that rename the symbol AQName to ANewName: its
       /// declaration, its implementation header, and every reference that is

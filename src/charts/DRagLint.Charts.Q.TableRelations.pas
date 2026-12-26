@@ -111,7 +111,7 @@ end;
 type
   /// <summary>One run of the question.</summary>
   /// <remarks>Owns the index handle and the table sets; the repository is opened and closed in LoadRepository.</remarks>
-  TTableRelations = class  // dl:ok high-response@e70d -- REVIEWED 2026-12-03 CH2a: one chart question end to end (repository read, selection, csv, dot); splitting it would only pass the edge list around
+  TTableRelations = class
   strict private
     FArgs: TQuestionArgs;
     FOutDir, FTarget, FRepoFile, FFormPath: string;

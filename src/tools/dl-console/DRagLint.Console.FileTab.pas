@@ -35,7 +35,7 @@ type
 
   /// <summary>The panel that fills the Current file tab sheet.</summary>
   /// <remarks>Freeing it ends its open questions.</remarks>
-  TDLFileTab = class(TPanel)  // dl:ok god-class@487e, high-response@487e -- REVIEWED 2026-12-25 CONSOLE27: one tab: a field per control it builds in code, and one handler per button; CONSOLE27: one tab: a handler per button
+  TDLFileTab = class(TPanel)  // dl:ok god-class@487e -- REVIEWED 2026-12-25 CONSOLE27: one tab: a field per control it builds in code, and one handler per button; CONSOLE27: one tab: a handler per button
   strict private
     FEngine: string;
     FDb: string;

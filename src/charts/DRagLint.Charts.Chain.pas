@@ -460,7 +460,7 @@ type
   /// <para>Used in units: DRagLint.Charts.Chain, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.FeedsFrom, DRagLint.Charts.Q.LandsWhere, DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Anchor</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TChainWalker = class  // dl:ok high-response@e8f9 -- REVIEWED 2026-10-13: the walker IS the PS chain family (Get-RePointSites .. Get-FieldBindingChains, 8 public calls); its response set is the SQL and formatting calls each hop makes, already split into per-hop free functions
+  TChainWalker = class
   private
     FIndex  : TChartsIndex;
     FReader : TSourceReader;

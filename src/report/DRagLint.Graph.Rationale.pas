@@ -398,7 +398,7 @@ begin
     var Count: Integer:= 0;
     for var i: Integer:= 0 to High(pNotes) do
       if not Keep[i] and (pNotes[i].Marker = Marker) then Inc(Count);
-    if Count > 0 then Dropped:= Dropped + (if Dropped = '' then '' else ', ') + Format('%s %d', [Marker, Count]);  // dl:ok concat-in-loop@24f5 -- REVIEWED 2026-12-21 v210 INT21h: one entry per marker class (9 at most)
+    if Count > 0 then Dropped:= Dropped + (if Dropped = '' then '' else ', ') + Format('%s %d', [Marker, Count]);
   end;
   for var i: Integer:= 0 to High(pNotes) do
     if Keep[i] then Result:= Result + [pNotes[i]];

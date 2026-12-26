@@ -169,7 +169,7 @@ const
 
 type
   { one map as SVG }
-  TMapDrawing = class  // dl:ok high-response@b9a9 -- REVIEWED 2026-12-20 v200 SELFLINT: (56): one SVG map drawer calls the many small drawing helpers; splitting it would pass the canvas state around
+  TMapDrawing = class
   private
     FModel: TExplorerModel;
     FMap: TExplorerMap;

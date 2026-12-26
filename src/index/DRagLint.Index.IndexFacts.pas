@@ -195,7 +195,7 @@ type
     /// <summary>Adds what a routine's header alone declares: the parameters and the result.</summary>
     /// <param name="AProc">The routine's defProc node.</param>
     /// <param name="AScope">The scope that takes them.</param>
-    procedure ReadHead(const AProc: TTSNode; AScope: TLeastScope);  // dl:ok feature-envy@2f1c -- REVIEWED 2026-12-24 SELFLZ26: fills or reads the scope record it is handed; the scope is plain data on purpose
+    procedure ReadHead(const AProc: TTSNode; AScope: TLeastScope);
     /// <summary>The declarations and writes of a routine; cached.</summary>
     /// <param name="AProc">Its defProc node.</param>
     /// <returns>The scope, owned by this prover.</returns>
@@ -256,7 +256,7 @@ type
     /// <param name="AIsArray">Which outer names are arrays (idx entries of fields).</param>
     /// <returns>The entries joined by ';', '' when nothing is proven.</returns>
     /// <remarks>Purely syntactic and per routine: no store, no other file.</remarks>
-    class function Collect(const AProc: TTSNode; const ASrc: TBytes; const AModes: TIndexFactModes;  // dl:ok feature-envy@4c2f -- REVIEWED 2026-12-24 SELFLZ26: fills or reads the scope record it is handed; the scope is plain data on purpose
+    class function Collect(const AProc: TTSNode; const ASrc: TBytes; const AModes: TIndexFactModes;
       const AIsArray: TIndexFactIsArray): string; static;
     /// <summary>A type text names an array type the facts speak about (open, dynamic or TArray / TBytes).</summary>
     /// <param name="ATypeText">The type as written.</param>
@@ -1170,7 +1170,7 @@ end;
 
 type
   { The size, noreturn, top and idx entries of one routine: one walk over its body's own statement list. }
-  TSizeReader = class  // dl:ok high-response@57bf, instability@57bf -- REVIEWED 2026-12-24 IDXFACTS26: one reader per entry kind over one body; the count is TTSNode reads; REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
+  TSizeReader = class  // dl:ok instability@57bf -- REVIEWED 2026-12-24 IDXFACTS26: one reader per entry kind over one body; the count is TTSNode reads; REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
   strict private
     FSrc  : TBytes;
     FBody : TTSNode;

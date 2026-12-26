@@ -1,8 +1,23 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV290OrmNames.BothFormsAndTestsCompile
+@TDLV290OrmNames.CodeOnlyKeepsTheLength
+	.brace
+	.brace without end
+	.line
+	.line and more
+	.literal
+	.star
+	.star and bracket
+	.star without end
 TDLV290OrmNames.CompilesForWin32
 TDLV290OrmNames.ImpossibleNamesAreRefused
+@TDLV290OrmNames.KeywordColumnKeepsItsBinding
+	.reset
+	.save
+TDLV290OrmNames.ModifiedColumnIsSavedAsGiven
+TDLV290OrmNames.ModifiedColumnsCompile
+TDLV290OrmNames.OldModifiedUnitsAreUpdated
 TDLV290OrmNames.OldTemplateLinesAreUpdated
 TDLV290OrmNames.ProgramSavesAndLoads
 TDLV290OrmNames.SequenceIsTheOneOfTheRepository
@@ -14,6 +29,7 @@ TDLV290OrmNames.UpdateChangesNothing
 	.Win64
 TDLV290RegenNone.EmptyBuildHasRecords
 TDLV290RegenNone.IncompleteRecordIsRefused
+TDLV290RegenNone.LostCharacterIsNamed
 TDLV290RegenNone.PlanWithoutRecordsIsUnchanged
 TDLV290RegenNone.RepeatedDdlReadsEveryFile
 TDLV290RegenNone.SourceBuildAddsMissingRecords

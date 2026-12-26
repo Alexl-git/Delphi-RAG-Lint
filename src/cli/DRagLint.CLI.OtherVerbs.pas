@@ -1239,7 +1239,7 @@ begin
           begin
             if not WCtl.StandDownRequested then
             begin
-              Sleep(TAKE_RETRY_MS);  // dl:ok sleep-in-vcl@7ddd -- REVIEWED 2026-10-30: worker thread of a console warm, no message loop
+              Sleep(TAKE_RETRY_MS);
               Continue;
             end;
             WCtl.StandDownComplete; { nothing to close: the read-only store dies with the process }

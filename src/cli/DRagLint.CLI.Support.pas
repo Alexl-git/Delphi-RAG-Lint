@@ -188,6 +188,21 @@ procedure AttachDocDriftLibrary(const AArgs: TArgs);
 /// <param name="APlatform">The platform that was named, or ''.</param>
 /// <param name="ADproj">The project file, or ''.</param>
 /// <returns>The named one, else the project's active one, else Win32.</returns>
+/// <remarks>
+/// ONE definition of the default, because two callers deriving it separately is
+/// precisely the defect this closes (INBOX-indexer-fingerprint-disagrees-between-
+/// entry-points). ResolveIndexProfile turned '' into Win64 privately, so a
+/// closure section PARSED as Win64 while the fingerprint recorded plat='' -- and
+/// the ad-hoc `index &lt;dir&gt; --db` path, which resolves a real token, recorded
+/// plat=win64 for the same database. Alternating the two entry points made
+/// Prev &lt;&gt; Cur every time and re-parsed every file in scope for no engine
+/// change, which silently disabled per-file resume on the manifest path -- the
+/// path the 12.5-hour library walk uses.
+///
+/// The fingerprint must describe what preprocessing ACTUALLY did, and what it
+/// did is resolve the token. Recording the unresolved token was the bug; callers
+/// that hold a project pass the RESOLVED platform (TActiveBuild.Platform) to the fingerprint.
+/// </remarks>
 function EffectiveIndexPlatform(const APlatform: string; const ADproj: string = ''): string;
 
 /// <summary>A7-I: the full active build an INDEX run preprocesses a PROJECT section
@@ -217,32 +232,8 @@ function ResolveIndexBuild(const ADproj, APlatform, AConfig: string): TActiveBui
 /// code either.</remarks>
 function DocCodeSkeleton(const AText: string): string;
 
-/// <summary>The platform token an index run PREPROCESSES against, resolved from
-/// a possibly-empty section/CLI token.</summary>
-/// <param name="APlatform">Raw token: a section's Platform (empty for
-/// folder/closure sections) or --platform. A non-empty token always wins.</param>
-/// <param name="ADproj">The project file (.dproj, or a .dpr mapped to its sibling .dproj) whose
-/// active Platform decides when APlatform is ''; '' = no project.</param>
-/// <returns>A non-empty platform token; never ''. Owner ruling a3 (L-C20): APlatform, else the
-/// project's active Platform (PlatformOfDproj; for a marker-less .dproj the platform its
-/// &lt;project&gt;.delphilsp.json names), else the manifest's defaultPlatform (an explicit setting wins over
-/// the fallback: controller ruling 2026-11-08 on a3, owner may reverse), else Win32 -- a project that names
-/// no platform (Delphi 7 has no .dproj; Delphi 2007..XE .dproj files carry no Win32/Win64 token) is Win32.</returns>
-/// <remarks>
-/// ONE definition of the default, because two callers deriving it separately is
-/// precisely the defect this closes (INBOX-indexer-fingerprint-disagrees-between-
-/// entry-points). ResolveIndexProfile turned '' into Win64 privately, so a
-/// closure section PARSED as Win64 while the fingerprint recorded plat='' -- and
-/// the ad-hoc `index &lt;dir&gt; --db` path, which resolves a real token, recorded
-/// plat=win64 for the same database. Alternating the two entry points made
-/// Prev &lt;&gt; Cur every time and re-parsed every file in scope for no engine
-/// change, which silently disabled per-file resume on the manifest path -- the
-/// path the 12.5-hour library walk uses.
-///
-/// The fingerprint must describe what preprocessing ACTUALLY did, and what it
-/// did is resolve the token. Recording the unresolved token was the bug; callers
-/// that hold a project pass the RESOLVED platform (TActiveBuild.Platform) to the fingerprint.
-/// </remarks>
+/// <summary>The setting defaultPlatform of the manifest.</summary>
+/// <returns>The platform; '' when it is not set or the manifest cannot be read.</returns>
 function ManifestDefaultPlatform: string;
 
 /// <summary>The library-section databases of the manifest this run loads (RQ-6b,

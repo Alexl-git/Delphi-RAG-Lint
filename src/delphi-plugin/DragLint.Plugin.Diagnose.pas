@@ -871,9 +871,9 @@ end;
 { A switch's label and its severity. Kept together so an "off" switch always
   reads as off in BOTH the text and the marker -- a row that says OFF while
   showing [ok] is the kind of mixed signal this screen exists to remove. }
-function BoolLabel(AOn: Boolean; const AOnText, AOffText: string): string;
+function BoolLabel(AOn: Boolean; const AOffText: string): string;
 begin
-  if AOn then Result:= AOnText else Result:= AOffText;
+  if AOn then Result:= 'on' else Result:= AOffText;
 end;
 
 function SevOf(AOn: Boolean): TDiagSeverity;
@@ -1085,16 +1085,16 @@ begin
     filtered gutter look identical, which makes "no marks" unfalsifiable from
     the screen alone. }
   Add(Result, Line('Inline markers',
-    BoolLabel(Settings.EnableInlineMarkers, 'on', 'OFF -- NO gutter marks are drawn at all'),
+    BoolLabel(Settings.EnableInlineMarkers, 'OFF -- NO gutter marks are drawn at all'),
     SevOf(Settings.EnableInlineMarkers)));
   if Settings.EnableInlineMarkers then
   begin
     Add(Result, Line('  severities drawn',
       Format('errors %s, warnings %s, hints %s, info %s',
-             [BoolLabel(Settings.ShowErrorsInline,   'on', 'OFF'),
-              BoolLabel(Settings.ShowWarningsInline, 'on', 'OFF'),
-              BoolLabel(Settings.ShowHintsInline,    'on', 'OFF'),
-              BoolLabel(Settings.ShowInfoInline,     'on', 'OFF')]),
+             [BoolLabel(Settings.ShowErrorsInline, 'OFF'),
+              BoolLabel(Settings.ShowWarningsInline, 'OFF'),
+              BoolLabel(Settings.ShowHintsInline, 'OFF'),
+              BoolLabel(Settings.ShowInfoInline, 'OFF')]),
       SevOf(Settings.ShowErrorsInline and Settings.ShowWarningsInline
             and Settings.ShowHintsInline and Settings.ShowInfoInline)));
     if not Settings.ShowInfoInline then

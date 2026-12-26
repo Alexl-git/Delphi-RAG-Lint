@@ -475,7 +475,7 @@ begin
     finally
       Root.Free;
     end; // try
-  except // dl:ok try-except-swallowed@9afe -- the documented contract: a bad file is LastError + Loaded=False, never an exception into the IDE
+  except
     on E: Exception do
     begin
       FEntries  := nil;

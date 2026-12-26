@@ -435,7 +435,7 @@ type
   end;
 
   { The index read once, for the rules of this unit: units, uses, refs by enclosing symbol, call edges. }
-  TInitGraph = class  // dl:ok high-response@a5ce -- REVIEWED 2026-11-05: one read-once cache over the store for the four rules of this unit; its methods are short readers, and splitting it would only spread the shared maps
+  TInitGraph = class
   private
     FStore     : ISymbolStore;
     FUnits     : TDictionary<string, TUnitNode>;

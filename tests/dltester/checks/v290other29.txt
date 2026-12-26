@@ -1,0 +1,111 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290OtherTest.ElementIsNil
+	.Alias
+	.Bytes
+	.Generic
+	.InnerObjects
+	.Object
+	.Objects
+	.OneList
+	.Three
+@TDLTV290OtherTest.FreedByMethod
+	.ClassOfTheImplementation
+	.Private
+	.Protected
+	.Public
+@TDLTV290OtherTest.FreedTwiceOnTheWayOut
+	.FreeAndNil
+	.InHandler
+	.Nilled
+	.NilledOnTheWay
+	.NoRaise
+	.OtherObject
+	.RaiseInTheTry
+	.Reraise
+@TDLTV290OtherTest.GotoInto
+	.Exit
+	.IntoBranch
+	.IntoLoop
+	.NoLabelInside
+	.TwoLevels
+@TDLTV290OtherTest.HandleInClosure
+	.Closed
+	.HandedOn
+	.NoClosure
+	.OnlyWaited
+@TDLTV290OtherTest.LaterHandlers
+	.ElseBehindTheRoot
+	.ElseBehindTheSecond
+	.ElseBlockRaises
+	.ElseEmpty
+	.ElseEmptyBehindTheRoot
+	.ElseEmptyBlock
+	.ElseEmptyIsNotBare
+	.ElseEndsInRaise
+	.ElseMayRaise
+	.ElseNested
+	.ElseNotEmpty
+	.ElseRaises
+	.ElseRaisesItsOwn
+	.ElseSemicolon
+	.ElseShows
+	.ElseSwallows
+	.NoElse
+	.SecondEmpty
+	.SecondNested
+	.SecondReraise
+@TDLTV290OtherTest.ManagedStore
+	.AnonymousMethod
+	.Array
+	.ArrayNil
+	.ArrayStillEmpty
+	.GenericAnonymousMethod
+	.Interface
+	.Number
+	.Object
+	.Pointer
+	.QualifiedInterface
+	.Set
+	.Text
+	.TextBeforeTheNext
+	.TextFilledNext
+	.TextInLoop
+	.TextStillEmpty
+	.TextValue
+	.TypeNotWritten
+	.Variant
+@TDLTV290OtherTest.MoveCount
+	.Dereferenced
+	.Fits
+	.IntoTheOpenArray
+	.OpenArray
+TDLTV290OtherTest.OneIdPerExit
+@TDLTV290OtherTest.ProductIntoResult
+	.AnonymousResult
+	.InnerResult
+	.Method
+	.Narrow
+	.OuterResult
+	.Result
+	.WideOperand
+@TDLTV290OtherTest.SqlInStringList
+	.Columns
+	.DeleteFrom
+	.DeleteProse
+	.OtherType
+	.Prose
+	.Star
+	.StarAdded
+	.StarProse
+	.Update
+	.Where
+@TDLTV290OtherTest.TestedAfterCall
+	.ByValue
+	.NestedVar
+	.NoCall
+	.SecondParameter
+	.UnitVar
+@TDLTV290OtherTest.WritelnSpelling
+	.Spellings
+	.TextFile

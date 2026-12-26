@@ -332,7 +332,7 @@ begin
   ActivateHint(Place, pText);
 end;
 
-procedure TIdeHintWindow.Paint;  // dl:ok missing-inherited-call@e903 -- REVIEWED 2026-12-25 IDEDPI28: the inherited Paint draws the text in the Windows hint colours, not in those of the IDE theme
+procedure TIdeHintWindow.Paint;
 begin
   var Area: TRect:= ClientRect;
   Canvas.Brush.Style:= bsSolid;

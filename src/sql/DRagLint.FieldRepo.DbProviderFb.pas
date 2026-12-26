@@ -107,7 +107,7 @@ type
     function CountMismatches(const pTable, pFrom, pCopy: string; const pOld, pNew: TFrTypeFacts): string;
   end;
 
-  TFrFirebirdProvider = class(TInterfacedObject, IFrDbProvider)  // dl:ok high-response@b1d3 -- REVIEWED 2026-11-23 TT-ALTER: one provider = one attachment; its RDB$ readers share it
+  TFrFirebirdProvider = class(TInterfacedObject, IFrDbProvider)
   private
     FConn: TFDConnection;
     FRead: TFDTransaction;

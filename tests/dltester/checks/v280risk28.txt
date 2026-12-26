@@ -12,6 +12,7 @@ TDLV280RepairOrderTest.History_None
 @TDLV280RepairOrderTest.History_Since
 	.git
 	.hg
+TDLV280RepairOrderTest.LintAllRun_SaysSoAndShowsProgress
 TDLV280RepairOrderTest.Mcp_Tool
 @TDLV280RepairOrderTest.Numbers_CanBeTraced
 	.git

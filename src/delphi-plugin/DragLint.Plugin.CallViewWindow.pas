@@ -195,7 +195,7 @@ begin
   Result:= TDragLintCallViewFrame;
 end;
 
-procedure TDragLintCallViewDockable.FrameCreated(AFrame: TCustomFrame);  // dl:ok empty-procedure-body@e685 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.FrameCreated(AFrame: TCustomFrame);
 begin
 end;
 
@@ -209,7 +209,7 @@ begin
   Result:= nil;
 end;
 
-procedure TDragLintCallViewDockable.CustomizePopupMenu(APopupMenu: TPopupMenu);  // dl:ok empty-procedure-body@2193 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.CustomizePopupMenu(APopupMenu: TPopupMenu);
 begin
 end;
 
@@ -223,15 +223,15 @@ begin
   Result:= nil;
 end;
 
-procedure TDragLintCallViewDockable.CustomizeToolBar(AToolBar: TToolBar);  // dl:ok empty-procedure-body@c144 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.CustomizeToolBar(AToolBar: TToolBar);
 begin
 end;
 
-procedure TDragLintCallViewDockable.SaveWindowState(ADesktop: TCustomIniFile; const ASection: string; AIsProject: Boolean);  // dl:ok empty-procedure-body@79e3 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.SaveWindowState(ADesktop: TCustomIniFile; const ASection: string; AIsProject: Boolean);
 begin
 end;
 
-procedure TDragLintCallViewDockable.LoadWindowState(ADesktop: TCustomIniFile; const ASection: string);  // dl:ok empty-procedure-body@ac84 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.LoadWindowState(ADesktop: TCustomIniFile; const ASection: string);
 begin
 end;
 

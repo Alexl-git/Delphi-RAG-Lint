@@ -85,7 +85,7 @@ type
   /// <para>Used in units: DRagLint.V200.SqlRules, DRagLint.V210.SchemaRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TPasSqlTexts = class  // dl:ok high-response@4de4 -- RULESQL: one walk over one unit; constants, consumed nodes and statement lists share its state
+  TPasSqlTexts = class
   strict private
     FFile    : string;
     FParsed  : TParsedFile;

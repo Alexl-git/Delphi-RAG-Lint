@@ -124,7 +124,7 @@ end;
 type
   /// <summary>One run of the question.</summary>
   /// <remarks>Owns the index handle, the form and every node and edge; one instance per Emit call.</remarks>
-  TFormDataMap = class  // dl:ok high-response@c142 -- REVIEWED 2026-12-03 CH2a: one chart question end to end (nodes, edges, loop test, csv, dot); splitting it would only pass the node and edge lists around
+  TFormDataMap = class
   strict private
     FArgs: TQuestionArgs;
     FOutDir: string;

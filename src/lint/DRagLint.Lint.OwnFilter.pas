@@ -288,7 +288,7 @@ type
     Findings: Integer    ;
   end;
 
-  TOwnFilter = class(TInterfacedObject, IOwnFilter)  // dl:ok high-response@6efe -- REVIEWED 2026-11-24 INT-W2: one ladder of ownership tests, read top to bottom
+  TOwnFilter = class(TInterfacedObject, IOwnFilter)
   strict private
     FSetup      : TOwnFilterSetup                ;
     FNames      : TArray<string>                 ;

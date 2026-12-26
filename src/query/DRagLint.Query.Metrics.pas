@@ -458,7 +458,7 @@ type
 
   { Everything LoadMetrics holds while it reads; rows are kept in lists of indexes into the
     arrays so a symbol id resolves to its row in one lookup. }
-  TMetricsLoader = class  // dl:ok high-response@6e02 -- REVIEWED 2026-11-27 MET-1: one private loader, one method per table it reads; splitting it would only spread the shared row dictionaries over several classes
+  TMetricsLoader = class
   private
     FStore: TSQLiteSymbolStore;
     FOptions: TMetricsOptions;

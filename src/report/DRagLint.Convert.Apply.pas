@@ -912,7 +912,7 @@ type
   /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.CLI.ConvertApply, DRagLint.Convert.Apply</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TConvertTreeCache = class  // dl:ok high-response@9898 -- REVIEWED 2026-11-22 SLZ-S07: high-response measured a response set of 57 (>50), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  TConvertTreeCache = class
   private type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -7054,7 +7054,7 @@ begin
 end;
 
 // REVIEWED 2026-11-18 INT13: cyclomatic re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged.
-function BuildApplyPlan(const ATrees: TConvertTreeCache; const AUnitPas, ADfmPath: string;  // dl:ok too-many-parameters@3a17, method-too-long@8e72, too-many-locals@da07, cyclomatic-complexity@efac, routine-nesting-depth@fe1c -- (332 lines, +5 = SLZ-S07 layout 2026-11-22; 327 re-reviewed 2026-11-04 int3: +the C18 #migrate hook and its 1.42 identifier form, PlanMigrateSites itself lives outside it; +InstToType and the 1.27.0 pas_uses input record, the surfaces themselves live outside it): parameters -- the eighth is the unit's inherited[] entries (C8 N2), per-unit and updated in place, while the book and the cast library are per-run, so no existing record fits it; length -- 264 lines at 1.25.0, 272 at 1.25.1, 276 with C8 N2 (each addition a one-line hook into a nested routine); every surface is already its own nested routine and the remaining body is the per-instance loop, whose split is a refactor of its own; locals -- one per output surface + per-unit views, shared by the nested routines (same refactor)
+function BuildApplyPlan(const ATrees: TConvertTreeCache; const AUnitPas, ADfmPath: string;  // dl:ok too-many-parameters@3a17, method-too-long@8e72, too-many-locals@15c8, cyclomatic-complexity@efac, routine-nesting-depth@fe1c -- REVIEWED 2026-12-26: 60 locals; parameters -- the eighth is the unit's inherited[] entries, per unit and updated in place, while the book and the cast library are per run, so no existing record fits it; length -- every surface is its own nested routine, what is left is the loop per instance, whose split is a refactor of its own; locals -- one per output surface and per-unit view, shared by the nested routines
   const ABook: TApplyBook; const AOnly: TArray<string>;
   const ACastLib: TCastLib; AWarnUnlinked: Boolean;
   var AInherited: TArray<TInheritedInstance>): TApplyResult;

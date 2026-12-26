@@ -1097,7 +1097,7 @@ type
 
 { LazyBackingRegion: the tokens of lines AFrom..ATo, comments and strings masked. An identifier is lowercased,
   `:=` is one token, every other non-blank character is a token of its own. }
-function LazyTokens(const ALines: TArray<string>; AFrom, ATo: Integer): TArray<TLazyTok>;  // dl:ok data-clump@a800 -- REVIEWED 2026-12-23 PURITYLAZY25: (lines, range) is the house signature of the body readers here (ScanRoutineBody, BodyEndsInRaise), deliberately
+function LazyTokens(const ALines: TArray<string>; AFrom, ATo: Integer): TArray<TLazyTok>;
 var
   Toks: TList<TLazyTok>;
   T   : TLazyTok;

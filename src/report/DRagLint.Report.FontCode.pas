@@ -83,7 +83,7 @@ type
 
   /// <summary>One code file as tokens, with the string constants it declares.</summary>
   /// <remarks>Not thread-safe.</remarks>
-  TFontCodeUnit = class  // dl:ok high-response@84f7 -- 2026-12-24 FONTS27: the token reader of one file; its methods are short
+  TFontCodeUnit = class
   private type
     TConstant = record
       Value: string;

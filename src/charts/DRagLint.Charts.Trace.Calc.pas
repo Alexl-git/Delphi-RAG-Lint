@@ -437,7 +437,7 @@ type
   /// <para>Used in units: DRagLint.Charts.Q.RoundTrip</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TCalcFactsReader = class  // dl:ok high-response@b28b -- REVIEWED 2026-10-17: the reader IS the PS Get-CalcFieldFacts / Get-CalcHandler family; its response set is the index queries and the Part 1 resolver calls each fact needs, already split into per-fact private methods
+  TCalcFactsReader = class
   private
     FIndex   : TChartsIndex;
     FReader  : TSourceReader;

@@ -21,7 +21,7 @@ type
   TDLAskEngine = reference to procedure(const pArgs: string; const pOnAnswer: TProc<Integer, string>);
 
   /// <summary>The panel that fills the tab sheet.</summary>
-  TDLRuleTab = class(TPanel)  // dl:ok god-class@2cf1, high-response@2cf1 -- REVIEWED 2026-12-25 QRULE29-B: one tab; its fields are its controls, its calls build and fill them
+  TDLRuleTab = class(TPanel)  // dl:ok god-class@2cf1 -- REVIEWED 2026-12-25 QRULE29-B: one tab; its fields are its controls, its calls build and fill them
   strict private
     FAsk: TDLAskEngine;
     FEngine: string;

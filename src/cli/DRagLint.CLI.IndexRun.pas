@@ -2013,7 +2013,7 @@ begin
   Result:= string.Join(',', Names);
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@232a, cyclomatic-complexity@1cda, method-too-long@d5c4, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@232a, cyclomatic-complexity@1cda, method-too-long@a851, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 656, the reason stands; REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -2922,7 +2922,7 @@ begin
   var FileDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_INDEX_FILE_DELAY_MS'), 0);
   GFileTxGate:= procedure(AStore: TObject)
     begin
-      if FileDelayMs > 0 then Sleep(FileDelayMs);  // dl:ok sleep-in-vcl@695d -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
+      if FileDelayMs > 0 then Sleep(FileDelayMs);
       if (AStore is TSQLiteSymbolStore) and (TSQLiteSymbolStore(AStore).GetMetaValue(RESOLVER_FP_KEY) <> '') then
         TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
       TickIndexRunMark(AStore);

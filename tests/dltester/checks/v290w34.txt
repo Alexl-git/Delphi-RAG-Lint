@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290W34RulesTest.ReportsMarkedLinesOnly
+	.Macro
+	.OutParameterAndCache
+	.RegexLastPass
+	.Resource
+	.SwitchByLabel
+	.SwitchByType
+	.ZipFolder
+TDLTV290W34RulesTest.ResourceIsOffByDefault
+TDLTV290W34RulesTest.ResourceNamesItsCwe

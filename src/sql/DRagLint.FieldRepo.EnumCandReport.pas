@@ -404,7 +404,7 @@ type
   end;
 
   { Builds the candidates of one Collect run. }
-  TCollectRun = class  // dl:ok high-response@bb3b -- REVIEWED 2026-12-02 v164 ENUMCAND: one private E1 run object; the evidence readers share its candidate list and lookups
+  TCollectRun = class
   private
     FOptions: TEnumCandOptions;
     FCands: TDictionary<string, Integer>;

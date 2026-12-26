@@ -468,7 +468,7 @@ end;
 
 type
   { One run. Owns the dictionaries; one instance per call. }
-  TRepairOrderBuilder = class  // dl:ok high-response@7c80 -- RISK28: one builder reads metrics, findings, history and tests; a split would only pass the same report around
+  TRepairOrderBuilder = class
   strict private
     FReport: TRepairReport;
     FMetrics: TMetricsReport;

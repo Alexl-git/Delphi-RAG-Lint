@@ -66,7 +66,7 @@ const
     'TdxBarApplicationMenu', 'TdxBarDockControl', 'TdxBarDockControlEx');
 
 type
-  TDfmRootBuilder = class  // dl:ok high-response@6525 -- one builder per form: the DB lookups, the .dfm walk and the graft share the per-form maps; splitting would only move the same calls
+  TDfmRootBuilder = class
   private
     FTree   : TMenuTree;
     FStore  : TSQLiteSymbolStore;

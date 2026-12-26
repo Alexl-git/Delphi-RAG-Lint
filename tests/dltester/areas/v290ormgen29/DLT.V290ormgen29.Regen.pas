@@ -43,6 +43,8 @@ type
     [Test] procedure PlanWithoutRecordsIsUnchanged;
     /// <summary>A record without a value for a required column stops regen-plan with the way out; nothing is written.</summary>
     [Test] procedure IncompleteRecordIsRefused;
+    /// <summary>The plan is 7-bit ASCII: a statement with another character is named on stderr and in report.txt; repo ddl names it on stderr. Control: a plan without one is silent.</summary>
+    [Test] procedure LostCharacterIsNamed;
   end;
 
 implementation
@@ -143,6 +145,28 @@ begin
   TDirectory.CreateDirectory(P('ddl'));
   Good(['ddl', '--repo', P(pRepo), '--output', P('ddl'), '--none-record', 'COUNTRY:ID=0;NAME=''N/A''', '--none-record', 'MEASURE:CODE=''N/A''',
     '--none-record', 'TOOL:ID=0;LABEL=''N/A''', '--save']);
+end;
+
+procedure TDLV290RegenNone.LostCharacterIsNamed;
+const
+  LOST = 'above 127';
+begin
+  for var Street: string in ['Weg', 'Stra' + #$00DF + 'e'] do
+  begin
+    var Name: string:= if Street = 'Weg' then 'plain' else 'sharp';
+    TFile.WriteAllText(P(Name + '.sql'), 'CREATE TABLE AA (ID INTEGER NOT NULL, KIND VARCHAR(9) DEFAULT ''' + Street +
+      ''', CONSTRAINT PK_AA PRIMARY KEY (ID));', TEncoding.UTF8);
+    NewRepo(Name + '.dlrepo', ['--ddl', P(Name + '.sql')]);
+    var R: TDLProcResult:= Verb(['regen-plan', '--repo', P(Name + '.dlrepo'), '--output', P(Name)]);
+    Assert.AreEqual(EXIT_OK, Integer(R.ExitCode), Copy(R.Both, 1, MSG_LEN));
+    var Report: string:= TFile.ReadAllText(P(Name + '\report.txt'));
+    Assert.AreEqual(Name = 'sharp', R.StdErr.Contains(LOST) and R.StdErr.Contains('AA'), 'stderr: ' + Copy(R.Both, 1, MSG_LEN));
+    Assert.AreEqual(Name = 'sharp', Report.Contains(LOST), 'report.txt: ' + Copy(Report, 1, MSG_LEN));
+    TDirectory.CreateDirectory(P(Name + '_ddl'));
+    R:= Verb(['ddl', '--repo', P(Name + '.dlrepo'), '--output', P(Name + '_ddl')]);
+    Assert.AreEqual(EXIT_OK, Integer(R.ExitCode), Copy(R.Both, 1, MSG_LEN));
+    Assert.AreEqual(Name = 'sharp', R.StdErr.Contains(LOST) and R.StdErr.Contains('AA'), 'repo ddl: ' + Copy(R.Both, 1, MSG_LEN));
+  end;
 end;
 
 procedure TDLV290RegenNone.RepeatedDdlReadsEveryFile;

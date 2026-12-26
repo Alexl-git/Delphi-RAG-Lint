@@ -64,7 +64,7 @@ type
   /// <para>Used in units: DRagLint.V210.ThreadRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TThreadCode = class  // dl:ok high-response@faaf -- REVIEWED 2026-12-20: one reader of the thread bodies of a unit; the rules share its type and name questions
+  TThreadCode = class
   strict private
     FSource: TThrbFile;
     FReader: TExprTypeReader;

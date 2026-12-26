@@ -250,7 +250,7 @@ const
 
 type
   { One run over one unit; owns nothing but its lists. }
-  TDiRun = class  // dl:ok high-response@8713 -- REVIEWED 2026-12-03 v165 D3b: one run object per unit shares the tree, the collected nodes and the findings of rules B5-B7; B10 already lives in its own class
+  TDiRun = class
   private
     FFile: string;
     FSrc: TBytes;

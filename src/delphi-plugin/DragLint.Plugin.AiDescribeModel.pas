@@ -205,7 +205,7 @@ end;
 
 function SameAiPageSettings(const pLeft, pRight: TAiPageSettings): Boolean;
 begin
-  Result:= (pLeft.Enabled = pRight.Enabled)  // dl:ok boolean-expression-complexity@cbd4 -- REVIEWED 2026-12-25 OPTSAVE27: one comparison per field of the record
+  Result:= (pLeft.Enabled = pRight.Enabled)
     and (pLeft.Endpoint = pRight.Endpoint) and (pLeft.Model = pRight.Model)
     and (pLeft.AllowRemote = pRight.AllowRemote) and (pLeft.SendPaths = pRight.SendPaths)
     and (pLeft.MaxTokens = pRight.MaxTokens) and (pLeft.TimeoutSec = pRight.TimeoutSec);

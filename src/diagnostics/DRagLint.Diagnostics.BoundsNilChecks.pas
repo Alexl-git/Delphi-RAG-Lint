@@ -3427,7 +3427,7 @@ begin
           if Row.Clamp then Row.ClampTo:= AssignTarget(Clamp);
         end
         else
-          Row.IsAssert:= (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert');  // dl:ok string-equality-comparison@b563 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+          Row.IsAssert:= (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert');
         if Row.Free or Row.Clamp or Row.IsAssert then RowList.Add(Row);
       end;
       Rows:= RowList.ToArray;
@@ -5766,7 +5766,7 @@ begin
   Result:= Default(TTSNode);
   N:= S;
   while (not N.IsNull) and (N.NodeType <> 'exprCall') and (N.NamedChildCount = 1) do N:= N.NamedChild(0);
-  if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N  // dl:ok string-equality-comparison@c96a -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N
   else if S.NodeType = 'try' then Result:= TryBodySetLength(S, AArr);  { 1.52 IDXRANGE3 (Blueprint4.ViewModel:2490) }
 end;
 
@@ -8747,7 +8747,7 @@ begin
     P:= C.Parent;
     if P.IsNull then Exit;
     T:= P.NodeType;
-    if (T = 'defProc') or (T = 'lambda') or (T = 'caseCase') or (T = 'exceptionHandler') or (T = 'try') or (T = 'case') then Exit;  // dl:ok boolean-expression-complexity@44ac -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
+    if (T = 'defProc') or (T = 'lambda') or (T = 'caseCase') or (T = 'exceptionHandler') or (T = 'try') or (T = 'case') then Exit;
     Last:= NodeWithin(AAt, P);
     IsCond:= P.ChildByField('condition') = C;
     if MatchStr(T, ['if', 'ifElse', 'while', 'exprIf']) and not IsCond then Exit;

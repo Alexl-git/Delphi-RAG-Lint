@@ -357,7 +357,7 @@ begin
   V:= nil;
   try
     V:= TJSONObject.ParseJSONValue(ABody);
-  except  // dl:ok try-except-swallowed@f708 -- swallowing IS the contract: an unreadable body means no prompt, which means an empty completion
+  except
     on E: Exception do V:= nil;   { unreadable body -> no prompt -> empty completion }
   end;
   if V = nil then Exit;
@@ -713,7 +713,7 @@ begin
   if Assigned(FProvider) then
     try
       Text:= FProvider(Prompt, Suffix);
-    except  // dl:ok try-except-swallowed@cc4a -- FAIL OPEN: a provider that raises must yield an empty completion, never propagate into the IDE
+    except
       on E: Exception do Text:= '';   { a broken provider answers nothing, not garbage }
     end;
 

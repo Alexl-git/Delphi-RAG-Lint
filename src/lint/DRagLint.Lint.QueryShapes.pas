@@ -783,7 +783,7 @@ begin
   var Cond: string:= TextOf(Loop.ChildByField('condition'), ASource);
   if not (TRegEx.IsMatch(Cond, IDLE_CALL, [roIgnoreCase]) or TRegEx.IsMatch(Cond, WORK_VERB)) then Exit(False);
   { `while Next(X) do ;` with the next line indented under it: the ';' cut the body off }
-  var Next: TMatch:= TRegEx.Match(Slice(ASource, Integer(ADo.EndByte), Integer(ADo.EndByte) + LOOK_AHEAD), '^\s*(?:begin\s+end\s*)?;[^\r\n]*\r?\n(?:\s*\r?\n)*([ \t]*)\S', [roIgnoreCase]);
+  var Next: TMatch:= TRegEx.Match(Slice(ASource, Integer(ADo.EndByte), Integer(ADo.EndByte) + LOOK_AHEAD), '^\s*(?:begin\s+end\s*)?;[^\r\n]*\r?\n(?:[ \t]*\r?\n)*([ \t]*)\S', [roIgnoreCase]);
   Result:= not (Next.Success and (Next.Groups[1].Length > Integer(Loop.StartPoint.Column)));
 end;
 
@@ -866,7 +866,7 @@ begin
     and TRegEx.IsMatch(Txt, '\b' + TRegEx.Escape(Asked.Groups[1].Value) + '\b[^:;()]*:\s*(ShortString\b|String\s*\[)', [roIgnoreCase]);
 end;
 
-function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@98ad -- REVIEWED 2026-12-25: a dispatch, one Exit per named shape
+function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@4914 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 12, the reason stands; REVIEWED 2026-12-25: a dispatch, one Exit per named shape
 begin
   if ANode.IsNull then Exit(False);
   if AShape = 'leaves-loop' then Exit(MutationsLeaveLoop(ANode, ASource));

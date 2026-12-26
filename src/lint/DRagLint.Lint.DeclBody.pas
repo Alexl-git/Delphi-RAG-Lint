@@ -52,7 +52,7 @@ type
   /// <para>Used in units: DRagLint.Lint.ProjectRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDeclBodyReader = class  // dl:ok high-response@6f2b -- REVIEWED 2026-12-16 v169 INT-ROLL9: 52 of 50: one small run-scoped class that reads a declaration body and compares two of them; a split would only move the calls
+  TDeclBodyReader = class
   strict private
     FStore : ISymbolStore;
     FLines : TDictionary<Int64, TArray<string>>;

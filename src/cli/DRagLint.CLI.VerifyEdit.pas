@@ -187,7 +187,7 @@ type
   end;
 
   { The session and the settings it was started with: kept from one --stdin request to the next. }
-  TVerifier = class  // dl:ok high-response@0e7b -- REVIEWED 2026-12-17 INT-170: TVerifier is the one owner of a warm DelphiLSP session across --stdin requests; its calls are the steps of one check
+  TVerifier = class
   strict private
     FOpts    : TOptions;
     FFeed    : TProxySettingsFeed;

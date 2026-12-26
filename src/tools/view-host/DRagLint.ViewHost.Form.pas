@@ -20,7 +20,7 @@ type
   /// <remarks>One per process; created and freed by RunViewHost on the main thread. Ends the message loop
   /// (Application.Terminate) when the parent process or window is gone, on a close command, when the
   /// WebView cannot be created, or when the user closes the top-level (debug) window.</remarks>
-  TViewHostForm = class(TForm) // dl:ok high-response@b631 -- REVIEWED 2026-11-29 v160 VIEWHOST: the RFC is the TForm + TEdgeBrowser surface the host must call; the pure parts already live in Args / Bridge
+  TViewHostForm = class(TForm)
   strict private
     FArgs: TViewHostArgs;
     FParent: HWND;
@@ -192,7 +192,7 @@ begin
     Exit;
   FHostExitCode := pCode;
   FWatch.Enabled := False;
-  Application.Terminate; // dl:ok application-terminate-in-library@939f -- REVIEWED 2026-11-29 v160 VIEWHOST: this form is the only window of drag-lint-view.exe; ending the loop IS the contract (parent gone / close)
+  Application.Terminate;
 end;
 
 procedure TViewHostForm.FitToParent;
@@ -321,7 +321,7 @@ begin
   if not BridgeSenderAllowed(HWND(pMsg.From), FParent, FArgs.ParentPid) or
     not ReadBridgeJson(pMsg.CopyDataStruct, Json) then
   begin
-    inherited; // dl:ok inherited-bare@246d -- REVIEWED 2026-11-29 v160 VIEWHOST: a message handler hands a foreign WM_COPYDATA to the ancestor's handler
+    inherited;
     Exit;
   end;
   pMsg.Result := 1;

@@ -47,6 +47,8 @@ type
     [TestCase('Whole', 'False')]
     [TestCase('LineByLine', 'True')]
     procedure ChildOutput_SurvivesAnAnsiByte(pStreaming: Boolean);
+    /// <summary>A form source created in the call of AddForm is freed after it: it holds the form editor of the IDE.</summary>
+    [Test] procedure GhostForm_IsReleased;
     /// <summary>No unit of the plugin measures time with the 32-bit tick count: the package is compiled with overflow checks, and the
     /// difference raises after the counter starts again.</summary>
     [Test] procedure Plugin_MeasuresTimeWith64Bits;
@@ -75,6 +77,7 @@ uses
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Parser.DocComments,
   DRagLint.V165.DivZeroFlow,
+  DragLint.Plugin.GhostDfm,
   DragLint.Plugin.LspStderr,
   DragLint.Plugin.ProcRun,
   DLT.Engine,
@@ -101,6 +104,59 @@ const
   ANSI_READ = 'one|gr'#$FC'n|last';
   WAIT_MS = 10000;
   PROGRAM_TEXT = 'program P;~uses~  User1 in ''User1.pas'';~begin~end.~';
+
+type
+  { An unchanged form that counts how many of its kind exist. }
+  TQuietForm = class(TInterfacedObject, IGhostFormSource)
+  strict private
+    FLiving: PInteger;
+  public
+    constructor Create(pLiving: PInteger);
+    destructor Destroy; override;
+    function DfmPath: string;
+    function PasPath: string;
+    function IsModified: Boolean;
+    function DfmText: string;
+    function PasBytes: TBytes;
+  end;
+
+constructor TQuietForm.Create(pLiving: PInteger);
+begin
+  inherited Create;
+  FLiving:= pLiving;
+  Inc(FLiving^);
+end;
+
+destructor TQuietForm.Destroy;
+begin
+  Dec(FLiving^);
+  inherited;
+end;
+
+function TQuietForm.DfmPath: string;
+begin
+  Result:= '';
+end;
+
+function TQuietForm.PasPath: string;
+begin
+  Result:= '';
+end;
+
+function TQuietForm.IsModified: Boolean;
+begin
+  Result:= False;
+end;
+
+function TQuietForm.DfmText: string;
+begin
+  Result:= '';
+end;
+
+function TQuietForm.PasBytes: TBytes;
+begin
+  Result:= nil;
+end;
 
 { How many variables hold the array. }
 function HoldersOf(const pBytes: TBytes): Integer;
@@ -215,6 +271,18 @@ begin
   end
   else Assert.AreEqual(0, RunCaptureStdout(Command, Text, WAIT_MS));
   Assert.AreEqual(ANSI_READ, Text.Trim.Replace(sLineBreak, '|'));
+end;
+
+procedure TDLV290SelfLz29Test.GhostForm_IsReleased;
+begin
+  var Living: Integer:= 0;
+  var Manifest: TGhostOverlayManifest:= TGhostOverlayManifest.Create;
+  try
+    Assert.AreEqual(0, Manifest.AddForm(TQuietForm.Create(@Living)));
+    Assert.AreEqual(0, Living, 'living form sources after the call');
+  finally
+    Manifest.Free;
+  end;
 end;
 
 procedure TDLV290SelfLz29Test.Plugin_MeasuresTimeWith64Bits;

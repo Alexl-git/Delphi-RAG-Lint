@@ -106,7 +106,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConfigAnchor, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoLookup, DRagLint.CLI.Settings, DRagLint.FieldRepo.LookupTier, DRagLint.Lint.LookupSourceFiltered</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TProjectSettings = class  // dl:ok high-response@8667 -- REVIEWED 2026-11-23: one cohesive job -- the two-file settings store (shared + local JSON): load, dotted-key get/set/remove, resolve and save; the callee set is the JSON object API plus path helpers of that one store
+  TProjectSettings = class
   strict private
     FAnchor          : string;
     FProjectFile     : string;

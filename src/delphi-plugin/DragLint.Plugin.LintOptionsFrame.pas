@@ -2705,7 +2705,7 @@ end;
 
 procedure TLintOptionsFrame.TellUser(const pText: string);
 begin
-  IdeMessageDlg(pText, mtWarning, [mbOK], 0);  // dl:ok function-result-ignored -- OPTSAVE27: an OK-only box has no answer to read
+  IdeMessageDlg(pText, mtWarning, [mbOK], 0);
 end;
 
 procedure TLintOptionsFrame.ReloadProfileList;

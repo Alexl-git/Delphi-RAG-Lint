@@ -57,7 +57,7 @@ const
   AREA_CLASS_LINKS = 1; { with the area itself and its units: STEP_LINKS }
 
 type
-  TTourPlanner = class  // dl:ok high-response@726f -- REVIEWED 2026-12-20 one method for each kind of step over one model; splitting it would only spread the steps
+  TTourPlanner = class
   strict private
     FModel: TExplorerModel;
     FSteps: TArray<TExplorerTourStep>;

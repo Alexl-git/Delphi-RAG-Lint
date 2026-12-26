@@ -273,7 +273,7 @@ begin
   Result:= TDragLintChartFrame;
 end;
 
-procedure TDragLintChartDockable.FrameCreated(AFrame: TCustomFrame);  // dl:ok empty-procedure-body@3642 -- INTACustomDockableForm member this window does not use
+procedure TDragLintChartDockable.FrameCreated(AFrame: TCustomFrame);
 begin
 end;
 
@@ -287,7 +287,7 @@ begin
   Result:= nil;
 end;
 
-procedure TDragLintChartDockable.CustomizePopupMenu(APopupMenu: TPopupMenu);  // dl:ok empty-procedure-body@b952 -- INTACustomDockableForm member this window does not use
+procedure TDragLintChartDockable.CustomizePopupMenu(APopupMenu: TPopupMenu);
 begin
 end;
 
@@ -301,15 +301,15 @@ begin
   Result:= nil;
 end;
 
-procedure TDragLintChartDockable.CustomizeToolBar(AToolBar: TToolBar);  // dl:ok empty-procedure-body@013f -- INTACustomDockableForm member this window does not use
+procedure TDragLintChartDockable.CustomizeToolBar(AToolBar: TToolBar);
 begin
 end;
 
-procedure TDragLintChartDockable.SaveWindowState(ADesktop: TCustomIniFile; const ASection: string; AIsProject: Boolean);  // dl:ok empty-procedure-body@23c4 -- INTACustomDockableForm member this window does not use
+procedure TDragLintChartDockable.SaveWindowState(ADesktop: TCustomIniFile; const ASection: string; AIsProject: Boolean);
 begin
 end;
 
-procedure TDragLintChartDockable.LoadWindowState(ADesktop: TCustomIniFile; const ASection: string);  // dl:ok empty-procedure-body@dc54 -- INTACustomDockableForm member this window does not use
+procedure TDragLintChartDockable.LoadWindowState(ADesktop: TCustomIniFile; const ASection: string);
 begin
 end;
 

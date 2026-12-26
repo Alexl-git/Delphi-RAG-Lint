@@ -37,7 +37,7 @@ type
   /// <para>Used in units: DRagLint.CLI.VerifyIndex, DRagLint.LSP.EditCheck</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TLspVerifyClient = class  // dl:ok high-response@2155 -- REVIEWED 2026-11-23: one cohesive job -- the child-process JSON-RPC session (spawn, initialize, didOpen, request, shutdown); the response set is the callee set of that single linear protocol script, not unrelated responsibilities
+  TLspVerifyClient = class
   strict private
     FExe     : string;
     FTrace   : string;
@@ -433,7 +433,7 @@ begin
   if FTrace = '' then Exit;
   try
     TFile.AppendAllText(FTrace, pTag + ' ' + pBody + #13#10, TEncoding.UTF8);
-  except  // dl:ok try-except-swallowed@c04d -- REVIEWED 2026-11-23 LSP1-VERB: the trace file is a diagnostic aid; a failed append is kept in LastError and never fails the measurement
+  except
     on E: Exception do FLastError:= E.Message;   { a trace that cannot be written never fails the run }
   end;
 end;
@@ -617,7 +617,7 @@ begin
   end;
   try
     Send('{"jsonrpc":"2.0","id":' + pRequest.GetValue('id').ToJSON + ',"result":' + ResText + '}');
-  except  // dl:ok try-except-swallowed@16d3 -- REVIEWED 2026-11-23 LSP1-VERB: a reply that cannot be written is kept in LastError; the next read reports the dead pipe as server exited
+  except
     on E: ELspClientError do FLastError:= E.Message;   { a dead pipe surfaces as 'server exited' on the next read }
   end;
 end;
@@ -768,7 +768,7 @@ begin
     if pParams <> nil then Msg.AddPair('params', pParams);
     try
       Send(Msg.ToJSON);
-    except  // dl:ok try-except-swallowed@16d3 -- REVIEWED 2026-11-23 LSP1-VERB: a notification that cannot be written is kept in LastError; the next Request reports server exited
+    except
       on E: ELspClientError do FLastError:= E.Message;   { a dead pipe is reported by the next Request as 'server exited' }
     end;
   finally
@@ -867,7 +867,7 @@ begin
   try
     if Request('shutdown', nil, SHUTDOWN_REQ_MS, Res, Err) then Notify('exit', nil);
     Res.Free;
-  except  // dl:ok try-except-swallowed@c04d -- REVIEWED 2026-11-23 LSP1-VERB: Shutdown is best effort and never raises (the destructor calls it); the failure is kept in LastError and the child is terminated
+  except
     on E: Exception do FLastError:= E.Message;   { best effort and never raises (the destructor calls it); the child is terminated below when it does not leave }
   end;
   if FIn <> 0 then CloseHandle(FIn);

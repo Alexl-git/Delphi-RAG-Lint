@@ -169,7 +169,7 @@ end;
 
 type
   /// <summary>One run of the four rules over one file.</summary>
-  TThrbRun = class  // dl:ok high-response@d6c1 -- REVIEWED 2026-11-14 v151 INT: one scanner class holding the per-rule checks of one lane; a split is beyond 1.51
+  TThrbRun = class
   strict private
     FParsedFile: TThrbFile;
     FCtx : TV151FileCtx;

@@ -90,7 +90,7 @@ type
   /// <para>Used in units: DRagLint.V210.BooleanEval, DRagLint.V210.DataShapes, DRagLint.V210.ExceptionFlow, DRagLint.V210.HidesRtl, DRagLint.V210.KeyRules, DRagLint.V210.OwningCopy, DRagLint.V210.RecordBytes, DRagLint.V210.RecordFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TTypeFactReader = class  // dl:ok high-response@553f -- REVIEWED 2026-12-20 v210 RULEDATA: the one shared type reader of the data-shape rules; small lookup methods
+  TTypeFactReader = class
   strict private type
     TScope = class
       FileId: Int64;

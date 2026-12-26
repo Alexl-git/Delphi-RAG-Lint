@@ -35,7 +35,7 @@ type
   /// <remarks>Owns its caches; the stores are borrowed and must outlive the instance. unused-unit-in-uses is
   /// two-pass: AddUnused for every candidate while the rule runs, then ClassifyUnused once, because the anchor gate
   /// must see every candidate edge (the fixer removes all certain entries in one run).</remarks>
-  TUsesCertainty = class  // dl:ok high-response@e912 -- REVIEWED 2026-12-23 INTFP24: the one classifier of both uses rules; its calls are store readers it needs; split = 2.5 refactor row
+  TUsesCertainty = class
   strict private
     type
       TCand = record
@@ -85,7 +85,7 @@ type
         /// name); Found False when neither has it. Memoised.</summary>
         /// <param name="AName">Unit name as written.</param>
         /// <returns>Where the unit is declared.</returns>
-        function FindUnit(const AName: string): TUnitAt;  // dl:ok query-name-with-effect@f96d -- REVIEWED 2026-12-23 UNUSEDXPROJ25: memoised lookup, the Add fills its own cache only (moved unchanged from TUsesCertainty.FindUnit)
+        function FindUnit(const AName: string): TUnitAt;
         /// <summary>The lowercase declared name of unit AName (AName lowercased when unknown).</summary>
         /// <param name="AName">Unit name as written.</param>
         /// <returns>The canonical key of the unit.</returns>

@@ -74,7 +74,7 @@ uses
 
 type
   { Per-call helper state; a fresh instance per Check call keeps the checker stateless. }
-  TParityRun = class  // dl:ok high-response@a5e7 -- REVIEWED 2026-11-21 SLZ-S04: RFC 55; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TParityRun = class
   private
     FFile    : string;
     FSrc     : TBytes;

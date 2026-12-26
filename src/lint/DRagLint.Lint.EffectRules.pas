@@ -701,7 +701,7 @@ type
     guard with statements before its Exit, and a batch fill (`if not FSeen.ContainsKey(K) then begin FSeen.Add(K, ..);
     FOther.AddOrSetValue(..) end`). Syntax only, strict: no assignment to a non-local, no nested routine, closure or
     with, every insert on the key-absent side of a probe for the same key, and an answer that reads what was filled. }
-  TCacheFillBody = class  // dl:ok high-response@b889, instability@b889 -- REVIEWED 2026-12-23 EFFRULE26: one body test, its small helpers called only from OnlyFills; REVIEWED 2026-12-23 EFFRULE26: unit-private helper with one caller, it depends on the AST types
+  TCacheFillBody = class  // dl:ok instability@b889 -- REVIEWED 2026-12-23 EFFRULE26: one body test, its small helpers called only from OnlyFills; REVIEWED 2026-12-23 EFFRULE26: unit-private helper with one caller, it depends on the AST types
   strict private
     FSrc    : TBytes;
     FProc   : TTSNode;
@@ -738,7 +738,7 @@ type
     function OnlyFills: Boolean;
     function IsState(const ARoot: string): Boolean;
     { Is AReceiver rooted in a local that was not read out of the routine's own or global state? }
-    function IsLocalObject(const AReceiver: string): Boolean;  // dl:ok member-could-be-private@a49a -- REVIEWED 2026-12-24 EFFRULE26-2: called by TMemoChainJudge, the other class of this unit
+    function IsLocalObject(const AReceiver: string): Boolean;
     { IsLocalObject, and the whole routine was read (no nested routine, closure or with). }
     function OwnsLocal(const AName: string): Boolean;
     function PassesLocal(const ACallee: string; AOrdinal: Integer): Boolean;
@@ -2219,7 +2219,7 @@ type
     Rejected: Boolean;                      { with / asm: nothing is known }
   end;
 
-  TLoopInvariantRun = class  // dl:ok high-response@87ad -- REVIEWED 2026-11-21 SLZ-S05: RFC 53; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TLoopInvariantRun = class
   strict private
     FStore    : ISymbolStore;
     FFacts    : TDictionary<Int64, TSymbolFacts>;

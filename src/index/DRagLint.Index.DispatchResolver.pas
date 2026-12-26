@@ -97,7 +97,7 @@ type
   /// <para>Used in units: DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDispatchResolver = class  // dl:ok high-response@cc6c -- the response set is the FireDAC/dictionary calls of three passes sharing one set of maps; splitting would rebuild the maps per pass
+  TDispatchResolver = class
   strict private
     type
       /// <remarks>

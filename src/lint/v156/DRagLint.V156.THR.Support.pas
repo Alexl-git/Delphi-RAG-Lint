@@ -129,7 +129,7 @@ type
   end;
 
   { One run of the analysis over one index. }
-  TLockOrderRun = class  // dl:ok high-response@db34 -- REVIEWED LINTFIX-B 2026-11-27: one scanner class holding the per-rule checks of one lane; a split is beyond this lint pass
+  TLockOrderRun = class
   private
     FStore: ISymbolStore;
     FRoutines: TArray<TRoutineLockSites>;

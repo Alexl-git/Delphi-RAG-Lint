@@ -312,7 +312,7 @@ end;
 
 type
   { One collection run: the session, the sidecar and the counters. }
-  TTypeFactsRun = class  // dl:ok high-response@72b3 -- REVIEWED 2026-12-21 LSPS01: one collection run (sidecar, one DelphiLSP session, counters); the response set is that single protocol script
+  TTypeFactsRun = class
   strict private
     FOpts     : TTypeFactsOptions;
     FStore    : TTypeFactsStore;
@@ -1166,11 +1166,11 @@ begin
     end;
 end;
 
-function FlagInt(const pFlag: string; pDefault: Integer): Integer;
+function FlagInt(const pFlag: string): Integer;
 var
   Text: string;
 begin
-  Result:= pDefault;
+  Result:= 0;
   if not FlagValue(pFlag, Text) then Exit;
   if not TryStrToInt(Text, Result) or (Result < 0) then
     raise ETypeFactsUsage.CreateFmt('%s must be a whole number of at least 0, got: %s', [pFlag, Text]);
@@ -1191,10 +1191,10 @@ begin
   Opts.DryRun:= pArgs.DryRun;
   Opts.Json:= pArgs.AsJson or SameText(pArgs.Format, 'json');
   try
-    Opts.TimeoutMs:= FlagInt('--timeout-ms', 0);
-    Opts.MaxSites:= FlagInt('--max-sites', 0);
-    Opts.BudgetS:= FlagInt('--budget-s', 0);
-    Opts.InFlight:= FlagInt('--in-flight', 0);
+    Opts.TimeoutMs:= FlagInt('--timeout-ms');
+    Opts.MaxSites:= FlagInt('--max-sites');
+    Opts.BudgetS:= FlagInt('--budget-s');
+    Opts.InFlight:= FlagInt('--in-flight');
     FlagValue('--delphi-lsp-config', Opts.ConfigPath);
     FlagValue('--facts', Opts.FactsPath);
     FlagValue('--sites-file', Opts.SitesFile);
