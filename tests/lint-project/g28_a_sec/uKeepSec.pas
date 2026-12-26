@@ -27,6 +27,8 @@ type
   TPlaces = class
     function Digit(AIndex: Integer): PInteger;
     function Stop(AWant: Boolean): PInteger;
+    function Either(AWant: Boolean): PInteger;
+    function Later(ACount: Integer): PInteger;
   end;
 
 procedure Start;
@@ -107,6 +109,29 @@ begin
     Result := nil;
     Exit;
   end;
+  Result := nil;
+end;
+
+function TPlaces.Either(AWant: Boolean): PInteger;
+var
+  Head: Integer;
+begin
+  if AWant then
+    Result := @Head // OK address-of-local-returned
+  else
+    Exit;
+  Result := nil;
+end;
+
+function TPlaces.Later(ACount: Integer): PInteger;
+var
+  Head, I: Integer;
+begin
+  for I := 1 to ACount do
+    if I = 1 then
+      Result := @Head // HIT address-of-local-returned
+    else
+      Exit;
   Result := nil;
 end;
 

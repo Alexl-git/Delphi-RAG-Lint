@@ -3553,6 +3553,30 @@ var
     Result:= (N.NodeType = 'exprCall') and MatchText(NodeStr(N.ChildByField('entity')), ['Pointer', 'PChar', 'PWideChar', 'PAnsiChar', 'PByte']);
   end;
 
+  { 2.9: AType is declared inside a class, and AUse stands in no method of that class or of a class that inherits or is
+    nested there: the bare name does not reach it. }
+  function IsNestedElsewhere(const AType: TSymbol; const AUse: TTSNode): Boolean;
+  begin
+    if AType.ParentId <= 0 then Exit(False);
+    var Outer: TSymbol:= AStore.GetSymbolById(AType.ParentId);
+    if Outer.Kind not in [skClass, skRecord, skInterface] then Exit(False);
+    Result:= True;
+    var Path: string:= '';
+    var Up: TTSNode:= AUse.Parent;
+    while not Up.IsNull do
+    begin
+      if Up.NodeType = 'defProc' then Path:= NodeStr(Up.ChildByField('header').ChildByField('name'));
+      Up:= Up.Parent;
+    end;
+    var Owners: TArray<string>:= TRegEx.Replace(Path, '<[^.]*>|\s', '').Split(['.']);
+    for var I: Integer:= 0 to High(Owners) - 1 do
+    begin
+      if SameText(Owners[I], TRegEx.Replace(Outer.Name, '<.*', '')) then Exit(False);  // dl:ok regex-created-in-loop@72d6 -- one or two names of a routine header
+      for var Anc: TTypeAncestor in AStore.GetTransitiveAncestors(AStore.ResolveTypeNameToClass(Owners[I], AFileId).Id) do
+        if Anc.SymbolId = Outer.Id then Exit(False);
+    end;
+  end;
+
   { 2.8 PREC28-B: ACast stands in the then branch of an if whose condition says that AArg holds no address. }
   function UnderGuard(const ACast: TTSNode; const AArg: string): Boolean;
   var
@@ -4048,6 +4072,20 @@ var
     Result:= True;
   end;
 
+  { 2.9: the routine part N works AName out itself (Total:= A + 0.1), so a rounding error can stand in it. }
+  function CalculatesName(const N: TTSNode; const AName: string): Boolean;
+  begin
+    if N.NodeType = 'assignment' then
+    begin
+      var Value: TTSNode:= N.ChildByField('rhs');
+      while Value.NodeType = 'exprParens' do Value:= Value.NamedChild(0);
+      if (Value.NodeType = 'exprBinary') and SameText(Trim(NodeStr(N.ChildByField('lhs'))), AName) then Exit(True);
+    end;
+    Result:= False;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if CalculatesName(N.NamedChild(I), AName) then Exit(True);
+  end;
+
   { 2.8: a value that says 'none' (NullDate, NoValue, InvalidNumber): it is stored and compared, never computed. -1 is one
     where the routine declares AOther as a date or gives it that value itself; Slope = -1 compares a computed number. }
   function OperandIsMarkValue(const N, AOther: TTSNode): Boolean;
@@ -4061,7 +4099,8 @@ var
       if Proc.IsNull then Exit(False);
       var Name: string:= Trim(NodeStr(AOther));
       var Dated: string:= if SameText(Name, 'Result') then '\)\s*' else '\b' + TRegEx.Escape(Name) + '\b[\w\s,]*';
-      Exit(TRegEx.IsMatch(NodeStr(Proc), Dated + ':\s*(?:TDateTime|TDate|TTime)\b|\b' + TRegEx.Escape(Name) + '\s*:=\s*-1\b', [roIgnoreCase]));
+      Exit(TRegEx.IsMatch(NodeStr(Proc), Dated + ':\s*(?:TDateTime|TDate|TTime)\b', [roIgnoreCase])
+        or (TRegEx.IsMatch(NodeStr(Proc), '\b' + TRegEx.Escape(Name) + '\s*:=\s*-1\b', [roIgnoreCase]) and not CalculatesName(Proc, Name)));
     end;
     Result:= TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:Null|No|None|Empty|Invalid|Undefined|Unassigned)(?:Date|Time|DateTime|Value|Number|Double|Float|Real|Currency)?$');
   end;
@@ -4113,6 +4152,39 @@ var
         and MatchStr(Up.ChildByField('operator').NodeType, ['kAnd', 'kOr']))) do Up:= Up.Parent;
       Result:= (not Up.IsNull) and (Up.NodeType = 'assignment') and MatchText(Trim(NodeStr(Up.ChildByField('lhs'))), ['Result', AOwnName]);
     end;
+    { 2.9: one of the two values is worked out in this routine, so it is no plain copy }
+    function IsCalculated(const AProc: TTSNode): Boolean;
+    begin
+      var Body: TTSNode:= AProc.ChildByField('body');
+      Result:= (L.NodeType = 'exprBinary') or (R.NodeType = 'exprBinary')
+        or CalculatesName(Body, Trim(NodeStr(L))) or CalculatesName(Body, Trim(NodeStr(R)));
+    end;
+    { 2.9: AKept is only ever stored, and one store takes AFrom: LPrevValue:= Value; .. if Value = LPrevValue asks "did it
+      change since?", however Value was worked out in between. A number that is stored is no such state. }
+    function IsKeptState(const AProc, AKept, AFrom: TTSNode): Boolean;
+    begin
+      var Body: TTSNode:= AProc.ChildByField('body');
+      Result:= MatchStr(AKept.NodeType, ['identifier', 'exprDot']) and MatchStr(AFrom.NodeType, ['identifier', 'exprDot'])
+        and not CalculatesName(Body, Trim(NodeStr(AKept)))
+        and TRegEx.IsMatch(NodeStr(Body), '(?<![\w.])' + TRegEx.Escape(Trim(NodeStr(AKept))) + '\s*:=\s*' + TRegEx.Escape(Trim(NodeStr(AFrom))) + '\s*(;|\bend\b|\belse\b)', [roIgnoreCase]);
+    end;
+    { 2.9: ScaleBy:= New / Old, or 1 without an Old; if ScaleBy <> 1 then Scale. A factor of 1 changes nothing, so a near
+      miss does no harm. As the end of a loop it does }
+    function IsNeutralNumber: Boolean;
+    begin
+      var Up: TTSNode:= ABin.Parent;
+      while MatchStr(Up.NodeType, ['exprBinary', 'exprParens', 'exprUnary']) do Up:= Up.Parent;
+      Result:= (TRegEx.IsMatch(NodeStr(L), '^\s*1(\.0+)?\s*$') or TRegEx.IsMatch(NodeStr(R), '^\s*1(\.0+)?\s*$'))
+        and not MatchStr(Up.NodeType, ['while', 'repeat']);
+    end;
+    { 2.9: the comparison is the condition of an if that makes the copy ACopy itself, or leaves before it }
+    function IsChangeTest(const ACopy: string): Boolean;
+    begin
+      var Up: TTSNode:= ABin.Parent;
+      while not MatchStr(Up.NodeType, ['if', 'ifElse', 'while', 'repeat', 'assignment', 'statement', 'defProc']) do Up:= Up.Parent;
+      Result:= MatchStr(Up.NodeType, ['if', 'ifElse']) and (TRegEx.IsMatch(NodeStr(Up), ACopy, [roIgnoreCase])
+        or TRegEx.IsMatch(NodeStr(Up.ChildByField('then')), '^\s*(begin\s+)?exit\b', [roIgnoreCase]));
+    end;
   begin
     if IsStampCall(L) or IsStampCall(R) then Exit(True);
     var Proc: TTSNode:= EnclosingProc(ABin);
@@ -4126,16 +4198,18 @@ var
     { (a2) 2.8: a Compare function tells its two parameters apart; an epsilon would break the order it defines }
     if TRegEx.IsMatch(OwnName, '(?i)compare') and IsParamPath(Proc, L) and IsParamPath(Proc, R) then Exit(True);
     { (a3) 2.8: "is it the default?" -- a stored value compared with the constant it was copied from }
-    if TRegEx.IsMatch(Trim(NodeStr(L)) + ' ' + Trim(NodeStr(R)), '(?i)\bA?p?(Default(Value)?)\b') then Exit(True);
+    if TRegEx.IsMatch(Trim(NodeStr(L)) + ' ' + Trim(NodeStr(R)), '(?i)\bA?p?(Default(Value)?)\b') and not IsCalculated(Proc) then Exit(True);
     { (b) the routine DIVIDES by the difference of the same two operands: `/ (Hi - Lo)` or `/ (Lo - Hi)`. A plain
       subtraction elsewhere is not enough -- `if (V = LSL) or (V = USL)` beside `T:= V - LSL` is a value-at-limit
       test, which stays reported. }
     var Lt: string:= TRegEx.Escape(Trim(NodeStr(L)));
     var Rt: string:= TRegEx.Escape(Trim(NodeStr(R)));
     if (Lt = '') or (Rt = '') then Exit(False);
-    { (d) 2.8: the change test of a setter -- `if FDate <> Value then FDate:= Value`: a copy compared with its source }
-    if TRegEx.IsMatch(NodeStr(Proc.ChildByField('body')),
-      '(?<![\w.])(' + Lt + '\s*:=\s*' + Rt + '|' + Rt + '\s*:=\s*' + Lt + ')\s*(;|\bend\b|\belse\b)', [roIgnoreCase]) then Exit(True);
+    { (d) 2.8: the change test of a setter -- `if FDate <> Value then FDate:= Value`: a copy compared with its source.
+      2.9: `while X <> 1.0 do X:= X + 0.1; X:= 1.0` is no such test }
+    var Copied: string:= '(?<![\w.])(' + Lt + '\s*:=\s*' + Rt + '|' + Rt + '\s*:=\s*' + Lt + ')\s*(;|\bend\b|\belse\b|$)';
+    if TRegEx.IsMatch(NodeStr(Proc.ChildByField('body')), Copied, [roIgnoreCase]) and (IsChangeTest(Copied) or not IsCalculated(Proc)  // dl:ok boolean-expression-complexity@0ff4 -- one question per shape of a change test, each with its own name
+      or IsKeptState(Proc, L, R) or IsKeptState(Proc, R, L) or IsNeutralNumber) then Exit(True);
     Result:= TRegEx.IsMatch(NodeStr(Proc.ChildByField('body')),
       '[/]\s*\(\s*(' + Lt + '\s*-\s*' + Rt + '|' + Rt + '\s*-\s*' + Lt + ')\s*\)', [roIgnoreCase]);
   end;
@@ -4725,17 +4799,20 @@ var
         var ClsSym : TSymbol; var Found: Boolean:= False;
         { 2.8: the name must settle the class. Two types of one name (TEnumerator nested in many classes, IUnknown as interface
           and as a class of Winapi.Ole2) are no proof, nor is a class nested in a class of another file. A type this file cannot
-          see does not count. }
+          see does not count. 2.9: nor does a type nested in a class whose methods do not hold this call. }
         var Named: Integer:= 0;
+        var OutOfScope: Boolean:= False;
         for var Sy in InReach(AStore, AFileId, AStore.FindSymbolsByExactName(ClsName)) do
-          if Sy.Kind in [skClass, skInterface, skRecord] then
+          if (Sy.Kind in [skClass, skInterface, skRecord]) and IsNestedElsewhere(Sy, N) then OutOfScope:= True
+          else if Sy.Kind in [skClass, skInterface, skRecord] then
           begin
             Inc(Named);
             if Sy.Kind <> skClass then Continue;
             ClsSym:= Sy;
             Found := (Sy.FileId = AFileId) or (AStore.GetSymbolById(Sy.ParentId).Kind not in [skClass, skRecord, skInterface]);
           end;
-        Found:= Found and (Named = 1);
+        { between nested types of one name the index may still have taken the methods of the wrong one }
+        Found:= Found and (Named = 1) and not (OutOfScope and (AStore.GetSymbolById(ClsSym.ParentId).Kind in [skClass, skRecord, skInterface]));
         if Found then
         begin
           var AbstractNames: TStringList:= TStringList.Create;
@@ -7353,6 +7430,18 @@ var
         and SameText(Trim(NodeStr(Up.ChildByField('lhs'))), Trim(NodeStr(Up.ChildByField('rhs'))));
     end;
 
+    { 2.9: with TRow.Create do Capacity := Count: a member that nothing has set yet is copied into another member of the
+      new object. The value is always the default one, so the outer Count was meant. }
+    function CopiesFreshValue(const AName: TTSNode; const ALayer: TWithLayer): Boolean;
+    begin
+      var Up: TTSNode:= AName.Parent;
+      if Up.IsNull or (Up.NodeType <> 'assignment') or (not (Up.ChildByField('rhs') = AName)) or not Assigned(HidingSurface(ALayer))  // dl:ok nonminimal-bool@e2c3 -- TTSNode declares = but no <>
+        or (HidingSurface(ALayer).IndexOf(Trim(NodeStr(Up.ChildByField('lhs')))) < 0) then Exit(False);
+      var Before: string:= TEncoding.UTF8.GetString(Src, ALayer.WithByte, Integer(Up.StartByte) - ALayer.WithByte);
+      Result:= TRegEx.IsMatch(Before, '^with\b[^;]*?\bdo\s+((begin|try)\s+)*(\w+\s*:=[^;]*;\s*)*$', [roIgnoreCase])
+        and not TRegEx.IsMatch(Before, '\b' + TRegEx.Escape(Trim(NodeStr(AName))) + '\s*:=', [roIgnoreCase]);
+    end;
+
     procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@8280 -- REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var
       Nm : string ;
@@ -7409,7 +7498,8 @@ var
       if Assigned(Layers[Win].Surface) and OnlyForeignNamesakeHas(Layers[Win].TypeName, Nm) then Exit;
       { 2.8 PREC28-B: with TfmSearch.Create(nil) do ShowModal: the block is there to fill and use the new object. One that
         gives a member its own value (Name := Name) keeps the finding. }
-      if TRegEx.IsMatch(Layers[Win].EntityText, '\.\s*Create\w*\s*(\(.*)?$', [roIgnoreCase, roSingleLine]) and not GivenToItself(N) then Exit;
+      if TRegEx.IsMatch(Layers[Win].EntityText, '\.\s*Create\w*\s*(\(.*)?$', [roIgnoreCase, roSingleLine]) and not GivenToItself(N)
+        and not CopiesFreshValue(N, Layers[Win]) then Exit;
 
       { ONE finding per with block, at the first hiding use site (1.61 FP-WITH;
         1.60 reported once per identifier, which on ORM3's generated Assign
@@ -10906,6 +10996,31 @@ var
     Result:= AHandled.IndexOf(LowerCase(Trim(NodeStr(Args.NamedChild(0))))) >= 0;
   end;
 
+  { 2.9: the word N names a routine that runs here: Error(SText), Self.RaiseLoadError. A variable of that name
+    (RaisedCount := 1, Error := True) tells nobody anything. AUse receives the whole call. }
+  function RunsHere(const N: TTSNode; out AUse: TTSNode): Boolean;
+  begin
+    AUse:= N;
+    while (AUse.Parent.NodeType = 'exprDot') and (AUse.Parent.ChildByField('rhs') = AUse) do AUse:= AUse.Parent;
+    if (AUse.Parent.NodeType = 'exprCall') and (AUse.Parent.ChildByField('entity') = AUse) then
+    begin
+      AUse:= AUse.Parent;
+      Exit(True);
+    end;
+    var Up: TTSNode:= AUse.Parent;
+    Result:= not Up.NodeType.StartsWith('expr') and (Up.NodeType <> 'assignment') and not (Up.ChildByField('condition') = AUse);  // dl:ok nonminimal-bool@dbe0 -- TTSNode declares = but no <>
+  end;
+
+  { The declaration of the type AName in this file, or a null node. }
+  function TypeDeclOf(const N: TTSNode; const AName: string): TTSNode;
+  begin
+    if (N.NodeType = 'declType') and SameText(TRegEx.Replace(NodeStr(N.ChildByField('name')), '<.*|\s', ''), AName)
+      and not TRegEx.IsMatch(NodeStr(N), '=\s*class\s*;?\s*$', [roIgnoreCase]) then Exit(N); { TParser = class; only announces it }
+    Result:= Default(TTSNode);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if Result.IsNull and (N.NamedChild(I).NodeType <> 'defProc') then Result:= TypeDeclOf(N.NamedChild(I), AName);
+  end;
+
   { 2.8 PREC28-B: True when a property at or below N reads the field AField: `property Error: string read FError`. }
   function PropertyReads(const N: TTSNode; const AField: string): Boolean;
   begin
@@ -10916,12 +11031,28 @@ var
   end;
 
   { 2.8 PREC28-B: FError := E.Message where a property hands FError out: the owner of the object reads what went wrong.
-    A field without such a property says nothing to anybody outside (ruling R22). }
+    A field without such a property says nothing to anybody outside (ruling R22).
+    2.9: the property belongs to the class of the method or to an ancestor in this file; another class has its own FError. }
   function KeptForProperty(const AAssignment, ALhs: TTSNode): Boolean;
   begin
-    Result:= (not ALhs.IsNull) and (ALhs.NodeType = 'identifier')
-      and TRegEx.IsMatch(NodeStr(AAssignment.ChildByField('rhs')), '\.\s*Message\b', [roIgnoreCase])
-      and PropertyReads(PF.Tree.RootNode, Trim(NodeStr(ALhs)));
+    Result:= False;
+    if ALhs.IsNull or (ALhs.NodeType <> 'identifier')
+      or not TRegEx.IsMatch(NodeStr(AAssignment.ChildByField('rhs')), '\.\s*Message\b', [roIgnoreCase]) then Exit;
+    var Proc: TTSNode:= EnclosingDefProc(AAssignment);
+    while (not Proc.IsNull) and (not Proc.Parent.IsNull) and not EnclosingDefProc(Proc).IsNull do Proc:= EnclosingDefProc(Proc);
+    if Proc.IsNull then Exit;
+    var Path: TArray<string>:= TRegEx.Replace(NodeStr(Proc.ChildByField('header').ChildByField('name')), '<[^.]*>|\s', '').Split(['.']);
+    if Length(Path) <= 1 then Exit;
+    var Owner: string:= Path[High(Path) - 1];
+    var Seen: string:= '|';
+    while (Owner <> '') and not Seen.Contains('|' + Owner + '|') do
+    begin
+      Seen:= Seen + Owner + '|';  // dl:ok concat-in-loop@60eb -- the ancestors of one class, one to three names
+      var Decl: TTSNode:= TypeDeclOf(PF.Tree.RootNode, Owner);
+      if Decl.IsNull then Exit;
+      if PropertyReads(Decl, Trim(NodeStr(ALhs))) then Exit(True);
+      Owner:= TRegEx.Replace(NodeStr(Decl), '^[^=]*=\s*class\b\s*(?:abstract|sealed)?\s*(?:\(\s*(?:\w+\.)*(\w+))?.*$', '$1', [roIgnoreCase, roSingleLine]);  // dl:ok regex-created-in-loop@9df6 -- the ancestors of one class, one to three passes
+    end;
   end;
 
   function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@ce0c -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
@@ -10929,6 +11060,7 @@ var
     I  : Integer;
     T  : string ;
     Lhs: TTSNode;
+    Use: TTSNode;
   begin
     Result:= False;
     if N.IsNull then Exit;
@@ -10954,9 +11086,12 @@ var
         T:= LowerCase(NodeStr(N));
         if (T.Contains('.message')) or (T.Contains('.classname')) then Exit(True);
       end;
-      { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form. One bare word, 'error', or '' tells nothing }
+      { 2.9: error := E.ClassName + E.Message keeps what went wrong under a name that says so; Error := True does not }
+      if (not Lhs.IsNull) and SameText(Trim(NodeStr(Lhs)), 'Error')
+        and TRegEx.IsMatch(NodeStr(N.ChildByField('rhs')), '\.\s*(Message|ClassName)\b', [roIgnoreCase]) then Exit(True);
+      { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form. 2.9: a plain literal may be any text ('Ready to go') }
       if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^([\w.]+\.)?(Caption|SimpleText)$', [roIgnoreCase])
-        and not TRegEx.IsMatch(Trim(NodeStr(N.ChildByField('rhs'))), '^''\S*''$') then Exit(True);
+        and (N.ChildByField('rhs').NodeType <> 'literalString') then Exit(True);
       if KeptForProperty(N, Lhs) then Exit(True);
     end;
     if (N.NodeType = 'identifier') or (N.NodeType = 'exprCall') or (N.NodeType = 'exprDot') then
@@ -10979,12 +11114,17 @@ var
          or (T.Contains('showmessage')) then Exit(True);
       { 2.8 PREC28-B: Exception.RaiseOuterException(ENew.Create(..)) IS a raise -- the RTL way to raise with the
         caught exception as the inner one; AcquireExceptionObject hands the caught one to somebody else. }
-      if (T.Contains('raiseouterexception')) or (T.Contains('throwouterexception'))
-         or (T.Contains('acquireexceptionobject')) then Exit(True);
+      if (T.Contains('raiseouterexception')) or (T.Contains('throwouterexception')) then Exit(True);
+      { 2.9: a statement of its own drops the exception object it took over, so nobody has it }
+      if (T = 'acquireexceptionobject') and (N.NodeType = 'identifier') then
+      begin
+        RunsHere(N, Use);
+        if Use.Parent.NodeType.StartsWith('expr') or (Use.Parent.NodeType = 'assignment') then Exit(True);
+      end;
       { 2.8 PREC28-B: RaiseStError(..), RaiseLastOSError, HandleError, the VCL idiom Error(SText): the name says what happens }
-      if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^(raise(?!d$)\w+|handle\w*error|error)$') then Exit(True);
+      if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^(raise(?!d$)\w+|handle\w*error|error)$') and RunsHere(N, Use) then Exit(True);
       { 2.8 PREC28-B: a message routine of the project: ShowErrorMessage(..), ShowErr.., Dlg.ShowMessageBox(..). }
-      if (N.NodeType = 'identifier') and T.StartsWith('show') and (T.Contains('error') or T.Contains('message')) then Exit(True);
+      if (N.NodeType = 'identifier') and T.StartsWith('show') and (T.Contains('error') or T.Contains('message')) and RunsHere(N, Use) then Exit(True);
       { v(2026-08-13): a MODAL DIALOG carrying the exception is reporting, and it
         is the loudest form of it -- the user cannot miss it. The rule already
         accepted ShowMessage but not MessageDlg/MessageBox, which are the VCL and
@@ -11611,6 +11751,7 @@ var
   PlainActiveTypes: TDictionary<string, Boolean>;  // N-13: types with an Active FIELD
   LocalTypes     : TDictionary<string, string> ;  // this routine's local -> type name
   PreClosed      : TDictionary<string, Boolean>;  // v166 FP166 A1: closed outside a finally before its open
+  SecondNames    : TDictionary<string, string>;   // 2.9: 'last=q' -> 'q' for Last := Q between two locals
   MemberTypes    : TDictionary<string, string> ;  // v166 FP166 A2: field / unit var -> type name, '?' if ambiguous
   RoutineResultType: string;                      // v166 FP166 A2: this routine's return type, '' for a procedure
 
@@ -11932,8 +12073,37 @@ var
     Result:= IsInMemoryReceiver(N, AVar) or ReceiverNotThisRoutinesCursor(AVar);
   end;
 
+  { 2.9: Last := Q is a second name for the cursor in Q, no owner. An interface variable releases what it holds. }
+  function IsSecondName(const N: TTSNode; out AVar, AOther: string): Boolean;
+  var
+    Ty: string;
+  begin
+    Result:= False;
+    if (N.NodeType <> 'assignment') or (N.ChildByField('rhs').NodeType <> 'identifier') then Exit;
+    var Target: TTSNode:= N.ChildByField('lhs');
+    if Target.NodeType = 'varAssignDef' then
+      for var I: Integer:= 0 to Target.NamedChildCount - 1 do
+        if Target.NamedChild(I).NodeType = 'identifier' then
+        begin
+          Target:= Target.NamedChild(I);
+          Break;
+        end;
+    AOther:= LowerCase(NodeStr(Target));
+    AVar  := LowerCase(NodeStr(N.ChildByField('rhs')));
+    Result:= LocalTypes.TryGetValue(AOther, Ty) and not ((Length(Ty) > 2) and (Ty[1] = 'i'));
+  end;
+
+  { True when the cursor in AVar is closed or handed on, by that name or by a second one. }
+  function IsClosed(const AVar: string): Boolean;
+  begin
+    if ClosedInFinally.ContainsKey(AVar) then Exit(True);
+    Result:= False;
+    for var Same: TPair<string, string> in SecondNames do
+      if (Same.Value = AVar) and ClosedInFinally.ContainsKey(Same.Key.Substring(0, Same.Key.IndexOf('='))) then Exit(True);
+  end;
+
   { 2.8: N gives the local AVar to a new owner, who closes it: Result:= Q, FQuery:= Q, TAdapter.Create(Q), List.Add(Q),
-    SetData(Q). }
+    SetData(Q). 2.9: Create, Add and Set are words of the name (not SetupColumns). }
   function IsHandedOn(const N: TTSNode; out AVar: string): Boolean;
   begin
     AVar:= '';
@@ -11941,8 +12111,8 @@ var
     if N.NodeType = 'assignment' then Value:= N.ChildByField('rhs')
     else if (N.NodeType = 'identifier') and (not N.Parent.IsNull) and (N.Parent.NodeType = 'exprArgs') then
     begin
-      var Name: string:= LowerCase(NodeStr(N.Parent.Parent.ChildByField('entity')));
-      if TRegEx.IsMatch(Name, '(^|\.)(create|add|set|from<)[^.]*$') then Value:= N;
+      var Name: string:= NodeStr(N.Parent.Parent.ChildByField('entity'));
+      if TRegEx.IsMatch(Name, '(^|\.|\s)((?i:create)(?![a-z])|(?i:from)<|[Aa]dd(?![a-z])|[Ss]et(?![a-z]))[^.]*$') then Value:= N;
     end;
     Result:= (not Value.IsNull) and (Value.NodeType = 'identifier');
     if Result then AVar:= LowerCase(NodeStr(Value));
@@ -11981,7 +12151,8 @@ var
       the DotMethod result for the Open/Close names, and a Free would otherwise
       fall through it. }
     if AInFinally and IsDestroyingCall(N, V) then ClosedInFinally.AddOrSetValue(V, True);
-    if IsHandedOn(N, V) then ClosedInFinally.AddOrSetValue(V, True);
+    if IsSecondName(N, V, M) then SecondNames.AddOrSetValue(M + '=' + V, V)
+    else if IsHandedOn(N, V) then ClosedInFinally.AddOrSetValue(V, True);
     if N.NodeType = 'try' then
     begin
       Lf:= False;
@@ -12014,6 +12185,7 @@ var
         try
           LocalTypes.Clear;
           PreClosed.Clear;
+          SecondNames.Clear;
           CollectLocalTypes(N);
           CollectInlineLocals(Body);
           var Hdr: TTSNode:= N.ChildByField('header');
@@ -12027,7 +12199,7 @@ var
               ORM3 u*_SERVER.PAS Load (133 findings). It outlives the routine, the
               next call closes it and its owner's destructor does too, so nothing
               leaks. A local closed first still dies with the routine: it fires. }
-            if not ClosedInFinally.ContainsKey(Pair.Key)
+            if not IsClosed(Pair.Key)
                and not (PreClosed.ContainsKey(Pair.Key) and not LocalTypes.ContainsKey(Pair.Key)) then
             begin
               F:= Default(TLintFinding);
@@ -12060,6 +12232,7 @@ begin
   PlainActiveTypes:= TDictionary<string, Boolean>.Create;
   LocalTypes:= TDictionary<string, string>.Create;
   PreClosed:= TDictionary<string, Boolean>.Create;
+  SecondNames:= TDictionary<string, string>.Create;
   MemberTypes:= TDictionary<string, string>.Create;
   try
     if (AStore <> nil) and (AFileId > 0) then Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);
@@ -12070,6 +12243,7 @@ begin
   finally
     Reader.Free;
     MemberTypes.Free;
+    SecondNames.Free;
     PreClosed.Free;
     LocalTypes.Free;
     PlainActiveTypes.Free;
@@ -13015,6 +13189,8 @@ begin
 end; // function
 
 class function TAstChecker.CheckVirtualInConstructor(const AFile: string; const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;
+const
+  SELF_DOT = 'self.'; { a set key 'self.value': only Self.Value means the method, the bare name is a parameter or local }
 var
   Src        : TBytes                                          ;
   PF      : TParsedFile        ;
@@ -13120,6 +13296,29 @@ var
     for I:= 0 to N.NamedChildCount - 1 do CollectClasses(N.NamedChild(I));
   end; // procedure
 
+  { 2.9: Self.Value still means the method where a parameter or local variable is named Value, see DropOwnNames. }
+  function IsVirtual(const AName: string; AThroughSelf: Boolean; const ASet: TDictionary<string, Boolean>; out AIsFunc: Boolean): Boolean;
+  begin
+    Result:= ASet.TryGetValue(LowerCase(AName), AIsFunc) or (AThroughSelf and ASet.TryGetValue(SELF_DOT + LowerCase(AName), AIsFunc));
+  end;
+
+  { The type text of the first declaration of the kind AKind below N that names AName; '' without one. }
+  function DeclaredTypeText(const N: TTSNode; const AKind, AName: string): string;
+  begin
+    Result:= '';
+    if N.NodeType = AKind then
+    begin
+      var Ty: TTSNode:= N.ChildByField('type');
+      if Ty.IsNull then Exit;
+      for var I: Integer:= 0 to N.NamedChildCount - 1 do
+        if (N.NamedChild(I).NodeType = 'identifier') and (N.NamedChild(I).StartByte < Ty.StartByte) and SameText(NodeStr(N.NamedChild(I)), AName) then
+          Exit(Trim(NodeStr(Ty)));
+      Exit;
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if Result = '' then Result:= DeclaredTypeText(N.NamedChild(I), AKind, AName);
+  end;
+
   { 2.8 PREC28-B: FPicture.OnProgress := Progress stores the method, it does not call it: a procedure has no value
     to assign. A function name on the right side is a call. The same for an argument: Register(Handle). }
   function IsMethodReference(const M: TTSNode; const ASet: TDictionary<string, Boolean>): Boolean;
@@ -13135,13 +13334,21 @@ var
     if Up.NodeType = 'assignment' then
     begin
       if Up.ChildByField('rhs').StartByte <> M.StartByte then Exit;
-      { FParser.OnGetVariable := GetVariable: an event takes the function itself }
-      if TRegEx.IsMatch(NodeStr(Up.ChildByField('lhs')), '(^|\.)F?On[A-Z]\w*\s*$') then Exit(True);
+      { FParser.OnGetVariable := GetVariable: an event takes the function itself.
+        2.9: OnHandQty := CalcQty, both of type Integer, calls it }
+      var Target: string:= Trim(NodeStr(Up.ChildByField('lhs')));
+      if TRegEx.IsMatch(Target, '(^|\.)F?On[A-Z]\w*$') then
+      begin
+        var Held: string:= DeclaredTypeText(PF.Tree.RootNode, 'declField', Target.Substring(Target.LastIndexOf('.') + 1));
+        Name:= NodeStr(M);
+        Exit((Held = '') or not SameText(Held, DeclaredTypeText(PF.Tree.RootNode, 'declProc', Name.Substring(Name.LastIndexOf('.') + 1))));
+      end;
     end
     else if Up.NodeType <> 'exprArgs' then Exit;
     Name:= LowerCase(NodeStr(M));
-    if Name.StartsWith('self.') then Name:= Name.Substring(Length('self.'));
-    Result:= ASet.TryGetValue(Name, IsFunc) and not IsFunc;
+    var ThroughSelf: Boolean:= Name.StartsWith(SELF_DOT);
+    if ThroughSelf then Name:= Name.Substring(Length(SELF_DOT));
+    Result:= IsVirtual(Name, ThroughSelf, ASet, IsFunc) and not IsFunc;
   end;
 
   { Flag any virtually-dispatched self-call inside a constructor body. }
@@ -13151,6 +13358,7 @@ var
     Lhs, Rhs : TTSNode    ;
     P        : TTSPoint   ;
     F        : TLintFinding;
+    IsFunc   : Boolean    ;
   begin
     if M.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@d16f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if (M.NodeType = 'defProc') or (M.NodeType = 'inherited') then Exit; { nested routine / static ancestor call }
@@ -13160,7 +13368,7 @@ var
       Lhs:= M.ChildByField('lhs');
       Rhs:= M.ChildByField('rhs');
       if (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and SameText(NodeStr(Lhs), 'Self') and  // dl:ok boolean-expression-complexity@9012 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-         (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and ASet.ContainsKey(LowerCase(NodeStr(Rhs))) then
+         (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and IsVirtual(NodeStr(Rhs), True, ASet, IsFunc) then
       begin
         P:= Rhs.StartPoint;
         F:= Default(TLintFinding);
@@ -13217,14 +13425,21 @@ var
   end;
 
   { 2.8 PREC28-B: in Create(const Value: string) the word Value is the parameter, not the virtual method of that name; the
-    same for a local variable. }
+    same for a local variable. 2.9: Self.Value stays the method, so the name is kept in that spelling. }
   procedure DropOwnNames(const N: TTSNode; const ASet: TDictionary<string, Boolean>);
+  var
+    IsFunc: Boolean;
   begin
     if N.IsNull or (N.NodeType = 'block') then Exit;
     for var I: Integer:= 0 to N.NamedChildCount - 1 do
       if MatchStr(N.NodeType, ['declArg', 'declVar']) then
       begin
-        if N.NamedChild(I).NodeType = 'identifier' then ASet.Remove(LowerCase(NodeStr(N.NamedChild(I))));
+        var Own: string:= LowerCase(NodeStr(N.NamedChild(I)));
+        if (N.NamedChild(I).NodeType = 'identifier') and ASet.TryGetValue(Own, IsFunc) then
+        begin
+          ASet.Remove(Own);
+          ASet.AddOrSetValue(SELF_DOT + Own, IsFunc);
+        end;
       end
       else if N.NamedChild(I).NodeType <> 'defProc' then DropOwnNames(N.NamedChild(I), ASet);
   end;
