@@ -182,7 +182,7 @@ Indexes: `idx_symbols_name`, `_qname`, `_file`, `_parent`, plus `COLLATE NOCASE`
 | signature | TEXT | declaration text (parameters, result) |
 | modifiers | TEXT | visibility word: `private`, `strict private`, `protected`, `public`, `published`; may carry `message`; a `const` row: `typed` (declared type) and / or `inline` (a statement in a body); '' = none |
 | section | TEXT | `interface`, `implementation`, or '' (unit symbol, non-sectioned rows) |
-| heritage | TEXT | raw ancestor list `'TBar, IBaz'` for class/interface; for a helper, the target text; for `classref`, the target |
+| heritage | TEXT | raw ancestor list `'TBar, IBaz'` for class/interface; for a helper, its parent helpers and, as the last entry, the target text; for `classref`, the target |
 | is_virtual | INTEGER | 1 for virtual/dynamic/override methods |
 | start_line, start_col, end_line, end_col | INTEGER | declaration span |
 | impl_start_line, impl_end_line | INTEGER | implementation body span (header to final `end`); 0 = no body |
@@ -626,7 +626,9 @@ comments of the row records in `DRagLint.Core.Model` (section "1.56 store seam")
   `root_kind`, `root_name`, `root_index`, `with_ctx`, `rhs_*`, `stmt_*`): one syntactic access to a
   dataset field (B14-1). `shape`: `FieldByName(..)` + accessor, `FindField(..)` + accessor,
   `FieldValues[..]`, `D[..]`, `Fields[i]` + accessor, or accessor only (`X.AsY` / `X.Value` / ..
-  on a persistent field component or a field object held in a variable). `name_kind`: literal
+  on a persistent field component or a field object held in a variable; since 2.9 a row of this last
+  shape whose receiver resolves to something that is no data field, `Query.SQL.Clear` or the `Value` of
+  a plain record, is not kept). `name_kind`: literal
   (`field_name` holds it), named constant, other expression (`name_text`, cut at 120), index, or
   accessor (named by its component, `field_text`). `root_kind`: storage of the leftmost identifier
   (parameter, local, class field, unit variable, `with` body, other). `with_ctx` = the `with`

@@ -4515,7 +4515,7 @@ begin
   Inc(GHelperNameReads);
   Result:= nil;
   for var H: TSymbol in SymbolsOf(AName) do
-    if H.IsHelper then Result:= Result + [LeafName(H.Heritage).ToLower];
+    if H.IsHelper then Result:= Result + [LeafName(HelpedTypeText(H.Heritage)).ToLower];
   FTargets.Map.Add(AName, Result);
 end;
 

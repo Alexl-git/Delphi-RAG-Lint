@@ -1921,6 +1921,13 @@ type
       /// </remarks>
       procedure ResolveRefReceivers(const AScopeWhere, AStaleWhere: string;
         out ACandidates, ABound: Int64);
+      /// <summary>2.9 W3-3: takes out of ds_field_accesses what only looks like the access of a dataset field:
+      /// `Query.SQL.Clear`, `Pair.Value`. The parse goes by the member's name; here the receiver's type is known.</summary>
+      /// <param name="AResolver">Answers IsNoDataField.</param>
+      /// <returns>Rows deleted.</returns>
+      /// <remarks>Only shape 'accessor', and only on proof: a receiver of unknown type keeps its row. After
+      /// ResolveRefReceivers, which it reads. An indexed step (`Items[I].Value`) has no typed receiver.</remarks>
+      function PruneFieldAccesses(AResolver: TCallResolver): Integer;
       /// <summary>149 IC round 3: the scope of the two derived streams of a SCOPED calls
       /// pass (ResolveRefTypes, ResolveRefReceivers), wider than the calls scope so they
       /// write what the whole-DB pass writes.</summary>
@@ -20476,13 +20483,31 @@ function TSQLiteSymbolStore.ResolveFileIdTolerant(const APath: string): Int64;
     2. exact on the expanded caller path
     3. basename match: pull every file with the same leaf name, expand each
        stored path with TPath.GetFullPath, and accept the one whose canonical
-       form equals the caller's. If exactly one candidate exists, accept it
-       outright (a single open buffer almost never collides on basename). }
+       form equals the caller's. If exactly one candidate exists, accept it,
+       unless both files are there and differ: then it is a namesake of the
+       file asked for (2.9 W3-3), not the same file by another path. }
+
+var
+  WantFull: string;
+
+  { One of the two is not on this disk (a moved tree, a bare name), or both hold the same bytes (a mapped drive). }
+  function CanBeSameFile(const AStored: string): Boolean;
+  begin
+    if not FileExists(WantFull) or not FileExists(AStored) then Exit(True);
+    try
+      var Asked : TBytes:= TFile.ReadAllBytes(WantFull);
+      var Stored: TBytes:= TFile.ReadAllBytes(AStored);
+      Result:= (Length(Asked) = Length(Stored)) and ((Asked = nil) or CompareMem(@Asked[0], @Stored[0], Length(Asked)));
+    except
+      on EInOutError do Result:= False; { locked: not proved }
+      on EFOpenError do Result:= False;
+    end;
+  end;
 var
   Q        : TFDQuery;
-  WantFull : string  ;
   Leaf     : string  ;
   CandFull : string  ;
+  OnlyPath : string  ;
   OnlyId   : Int64   ;
   MatchId  : Int64   ;
   CandCount: Integer ;
@@ -20520,7 +20545,8 @@ begin
       if SameText(TPath.GetFileName(StoredPath), Leaf) then
       begin
         Inc(CandCount);
-        OnlyId:= LIdField.AsLargeInt;
+        OnlyId  := LIdField.AsLargeInt;
+        OnlyPath:= StoredPath;
         CandFull:= '';
         try CandFull:= TPath.GetFullPath(StoredPath); except CandFull:= StoredPath; end;  // dl:ok bare-except@d83d -- REVIEWED 2026-11-19 SLZ-MARK: probe or read on an old, absent or locked DB; the handler answers with the documented fallback, nothing is lost silently
         if (MatchId < 0) and SameText(CandFull, WantFull) then MatchId:= OnlyId;
@@ -20529,7 +20555,7 @@ begin
     end;
     Q.Close;
     if MatchId >= 0 then Result:= MatchId
-    else if CandCount = 1 then Result:= OnlyId
+    else if (CandCount = 1) and CanBeSameFile(OnlyPath) then Result:= OnlyId
     else Result:= -1;
   finally
     Q.Free;
@@ -26238,7 +26264,7 @@ begin
     FConn.StartTransaction;
     try
     Q.Connection:= FConn;
-    { 1. the helpers and their target names (one heritage entry; a malformed list keeps its first). }
+    { 1. the helpers and their target names (the last heritage entry; parent helpers stand before it). }
     Q.SQL.Text:= 'SELECT id, file_id, kind, heritage FROM symbols ' +
                  'WHERE is_helper = 1 AND heritage IS NOT NULL AND heritage <> ''''';
     Q.Open;
@@ -26255,7 +26281,7 @@ begin
         H.Id    := LIdField.AsLargeInt;
         H.FileId:= LFile_idField.AsLargeInt;
         H.Kind  := LKindField.AsString;
-        H.TName := NormalizeAncestorName(TargetName[0]);
+        H.TName := NormalizeAncestorName(TargetName[High(TargetName)]);
         if H.TName <> '' then
         begin
           Helpers.Add(H);
@@ -26311,8 +26337,7 @@ begin
         var HelperId  := H.Id;
         var HelperFile:= H.FileId;
         var HelperKind:= H.Kind;
-        { A helper has exactly one target (the single heritage entry).
-          We ignore multiple targets (malformed, but graceful degradation). }
+        { A helper has exactly one target. }
         begin
           var TName   := H.TName;
           begin
@@ -27518,6 +27543,61 @@ begin
     Ins.Free;
     InsElem.Free;
     InsSub.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.PruneFieldAccesses(AResolver: TCallResolver): Integer;
+
+  { The type that declares the library member the access is bound to; '' for a type above TField, which proves nothing. }
+  function OwnerOf(const ATarget: string): string;
+  begin
+    Result:= ATarget.Substring(0, Max(ATarget.LastIndexOf('.'), 0));
+    if MatchText(Result.Substring(Result.LastIndexOf('.') + 1), ['TObject', 'TPersistent', 'TComponent']) then Result:= '';
+  end;
+
+begin
+  Result:= 0;
+  if not TableExists('ds_field_accesses') then Exit;
+  var Known: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var Q  : TFDQuery:= TFDQuery.Create(nil);
+  var Del: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection  := FConn;
+    Del.Connection:= FConn;
+    Del.SQL.Text  := 'DELETE FROM ds_field_accesses WHERE file_id = :f AND ordinal = :o';
+    Q.SQL.Text    := 'SELECT a.file_id, a.ordinal, COALESCE(t.type_symbol_id, e.receiver_type_symbol_id, 0), ' +
+                     '  COALESCE(t.type_qname, ''''), COALESCE(r.external_target, ''''), COALESCE(r.receiver_type_text, '''') FROM ds_field_accesses a ' +
+                     'JOIN refs r ON r.file_id = a.file_id AND r.start_line = a.line AND r.start_col = a.col ' +
+                     'LEFT JOIN call_edges e ON e.ref_id = r.id LEFT JOIN ref_receivers v ON v.ref_id = r.id ' +
+                     'LEFT JOIN ref_types t ON t.ref_id = v.receiver_ref_id WHERE a.shape = ''' + DSFA_SHAPE_ACCESSOR + '''';
+    Q.Open;
+    Q.FetchAll; // the rows are deleted below
+    while not Q.Eof do
+    begin
+      var TypeId: Int64  := Q.Fields[2].AsLargeInt;
+      var Text  : string := Q.Fields[3].AsString;
+      if (TypeId <= 0) and (Text = '') then Text:= OwnerOf(Q.Fields[4].AsString);
+      if (TypeId <= 0) and (Text = '') then Text:= Q.Fields[5].AsString; { may be a path, TQuery.SQL: no type of the name, no proof }
+      var Key   : string := if TypeId > 0 then IntToStr(TypeId) else LowerCase(Text);
+      var Other : Boolean;
+      if not Known.TryGetValue(Key, Other) then
+      begin
+        Other:= AResolver.IsNoDataField(TypeId, Text);
+        Known.Add(Key, Other);
+      end;
+      if Other then
+      begin
+        Del.ParamByName('f').AsLargeInt:= Q.Fields[0].AsLargeInt;
+        Del.ParamByName('o').AsInteger := Q.Fields[1].AsInteger;
+        Del.ExecSQL;
+        Inc(Result, Del.RowsAffected);
+      end;
+      Q.Next;
+    end;
+  finally
+    Del.Free;
+    Q.Free;
+    Known.Free;
   end;
 end;
 
@@ -28883,6 +28963,7 @@ begin
       PfMark:= Resolver.ProfBegin(cpsStreamRefReceivers); { 151 PF }
       ResolveRefReceivers(ReceiversWhere, StaleWhere, RcvCandidates, RcvBound);
       Resolver.ProfEnd(cpsStreamRefReceivers, PfMark);
+      ResolveLog(Format('calls      field accesses: %d row(s) taken out, the receiver is no dataset field', [PruneFieldAccesses(Resolver)]));
       if Resolver.ProfileOn then
         for var PfLine: string in Resolver.ProfileLines do ResolveLog('calls      profile: ' + PfLine);
       { 1.51.1 INC2 (B10): after the LAST stream -- any of them may have bound a multi-host include ref. }
@@ -29379,9 +29460,10 @@ begin
       begin
         var A  : TTypeAncestor:= LItem;
         var Key: string       := LowerCase(A.Name);
-        if not Seen.ContainsKey(Key) then
+        { 2.9 W3-3: a resolved edge is known by its symbol, not by its name: TBase<T> = class(TBase) has two ancestors TBase }
+        if not (if A.Resolved then Expanded.ContainsKey(A.SymbolId) else Seen.ContainsKey(Key)) then
         begin
-          Seen.Add(Key, True);
+          Seen.AddOrSetValue(Key, True);
           { Task 4d: LATE (query-time) resolution of an edge the INDEX left
             unresolved. Two index-time causes make that common on real code -- an
             ambiguous cross-unit ancestor name that ResolveAncestry could not

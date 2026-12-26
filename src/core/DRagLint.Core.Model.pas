@@ -5101,6 +5101,12 @@ function IsInlineConst(const ASym: TSymbol): Boolean;
 /// through this. Pure; thread-safe.</remarks>
 function VisibilityOfModifiers(const AModifiers: string): string;
 
+/// <summary>2.9 W3-3: the type a class or record helper helps, from symbols.heritage of the helper.</summary>
+/// <param name="AHeritage">The heritage text: the parent helpers in source order, then the helped type
+/// ('TBaseHelper, TStrings'), or the helped type alone.</param>
+/// <returns>The last entry, trimmed; a comma inside generic arguments does not separate. '' for ''.</returns>
+function HelpedTypeText(const AHeritage: string): string;
+
 implementation
 
 uses
@@ -5637,6 +5643,18 @@ begin
     if SameText(W, 'strict') then IsStrict:= True
     else if SameText(W, 'private') or SameText(W, 'protected') then Exit(if IsStrict then 'strict ' + W else W)
     else if SameText(W, 'public') or SameText(W, 'published') then Exit(W);
+end;
+
+function HelpedTypeText(const AHeritage: string): string;
+begin
+  var Depth: Integer:= 0;
+  for var i: Integer:= Length(AHeritage) downto 1 do
+    case AHeritage[i] of
+      '>': Inc(Depth);
+      '<': Dec(Depth);
+      ',': if Depth = 0 then Exit(Trim(Copy(AHeritage, i + 1, MaxInt)));
+    end;
+  Result:= Trim(AHeritage);
 end;
 
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;

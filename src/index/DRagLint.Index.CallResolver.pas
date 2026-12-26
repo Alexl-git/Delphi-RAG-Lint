@@ -24,6 +24,7 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
+  DRagLint.Index.AnonScopes,
   DRagLint.Index.LibraryOracle;
 
 type
@@ -199,6 +200,11 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TWithMemberKind = (wmNone, wmValue, wmRoutine, wmOther, wmUnknown);
+
+  /// <summary>2.9 W3-3: how the lookup of a routine at a site ended. slNone: no visible routine of the name; slFound: one
+  /// is named; slOpen: which helper is active is not known and one of them has the name, or a routine of the type and one of
+  /// its helper fit equally well: what the compiler takes is not known, so nothing may be bound.</summary>
+  TSiteLookup = (slNone, slFound, slOpen);
 
   /// <summary>2026-09-23 (resolver 1.8.0-alpha): per-run counters of the
   /// with scope, printed on the calls stage's `with-scope:` ResolveLog line.</summary>
@@ -825,6 +831,8 @@ type
     FSiteUsesK    : Integer;
     FSiteUsesLast : TArray<string>;
     FUnitFiles    : TObjectDictionary<string, TList<Int64>>; { 1.71 USESSUFFIX: last part of a unit name -> its .pas files; nil until asked }
+    FAnonFile     : Int64;             { 2.9 W3-3: the file FAnonScopes was read from }
+    FAnonScopes   : TArray<TAnonScope>; { its anonymous methods }
     FSlotsFile    : Int64;             { 1.71 USESSUFFIX: UsesSlotsOf's one-file cache }
     FSlots        : TArray<TUsesSlot>;
     FDprUses  : TArray<string>;
@@ -833,6 +841,8 @@ type
     FLibTypeHelpers: TDictionary<string, TArray<THelperEdge>>;
     { 2.9 RESOLVE29: the helper rows per project type id, asked at every level of a member lookup. }
     FTypeHelpers: TDictionary<Int64, TArray<THelperEdge>>;
+    FHelpedChain: TDictionary<Int64, Boolean>; { 2.9 W3-3: ChainHasHelper }
+    FTieWithHelper: Boolean; { 2.9 W3-3: PickFromMatches' last tie holds routines of a type and of its helper }
     { 1.52 EXTR (RES found): with NO library store, the stored library binding of the refs of ONE
       file (ref id -> stored row), loaded on that file's first rung-5 miss; FKeptFileId names it. }
     FKeptRefs  : TDictionary<Int64, TReference>;
@@ -2874,6 +2884,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NarrowByArgShapes(AFit: TList<TSymbol>; AArgCount: Integer);
+    /// <summary>2.9 W3-3: True when nil can never be passed to a parameter: its type is an enumeration, or a record
+    /// without an Implicit operator (dcc64: E2010).</summary>
+    /// <param name="AParamKey">The parameter as ParamTypeKey writes it, `modifier:type`.</param>
+    /// <param name="ACandidate">The routine; its unit and class decide what the type name means.</param>
+    /// <returns>False also when the type is not known here.</returns>
+    function RefusesNil(const AParamKey: string; const ACandidate: TSymbol): Boolean;
     /// <summary>151 RB-B: narrows a same-arity tie by the EXACT declared type of
     /// plain-identifier arguments whose type is not a built-in family -- the
     /// System.TypInfo FindPropInfo shape, `(AClass: TClass; ..)` vs
@@ -3076,7 +3092,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function LookupMemberOnType(ATypeSymbolId: Int64; const AMemberName: string): TSymbol;
+    /// <param name="AViewer">2.9 W3-3: for a bare name the enclosing routine: a member it cannot see is passed over.</param>
+    function LookupMemberOnType(ATypeSymbolId: Int64; const AMemberName: string; AViewer: Int64 = 0): TSymbol;
     /// <summary>146 b8: what one segment of a plain dotted receiver names on ATypeId: the
     /// field or property, else the single certain method callable with no arguments, so
     /// `H.Get.Next` walks as `H.Get().Next`. A procedure, a required argument or an override
@@ -3129,7 +3146,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function NearestClassMember(AClassId: Int64; const AName: string): TSymbol;
+    /// <param name="AViewer">2.9 W3-3: the enclosing routine: a member it cannot see is passed over; 0 sees all.</param>
+    function NearestClassMember(AClassId: Int64; const AName: string; AViewer: Int64 = 0): TSymbol;
     /// <summary>E3: 'write' when the source after the member name (past any
     /// `[...]` indexer) is `:=`, else 'read'. '' when the line is unavailable.
     /// An Inc / Dec first argument and a var / out argument stay 'read' (1.63 INT.4, reverting X7-1):
@@ -3680,7 +3698,7 @@ type
     /// <summary>R3(a): True when the enclosing routine, or any routine on its
     /// lexical chain, declares a local, parameter, const, var or nested routine
     /// spelled AName -- i.e. something NEARER than the enum's unit scope.</summary>
-    /// <param name="AEnclosingSymbolId">The ref's enclosing routine; 0 makes the
+    /// <param name="ASite">The ref; without an enclosing routine it makes the
     /// rule vacuous (R4) and answers False.</param>
     /// <param name="AName">The bare identifier, matched case-insensitively.</param>
     /// <returns>True on the first hit; the climb stops at the first non-routine
@@ -3701,7 +3719,16 @@ type
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function LexicalScopeDeclaresValue(AEnclosingSymbolId: Int64; const AName: string): Boolean;
+    function LexicalScopeDeclaresValue(const ASite: TReference; const AName: string): Boolean;
+    /// <summary>2.9 W3-3: True when ADecl was declared inside an anonymous method the position lies outside of.</summary>
+    /// <param name="ADecl">A local, parameter or constant of a routine.</param>
+    /// <param name="AFileId">The file of the position.</param>
+    /// <param name="ALine">1-based line of the position.</param>
+    /// <param name="ACol">1-based column of the position.</param>
+    /// <returns>False also when the declaration is in another file or the text could not be read to the end.</returns>
+    /// <remarks>Such a name is not there at all: what lies further out answers. The index hangs it under the routine
+    /// around the anonymous method. Compiled proof: tests\callresolve\fixtures\nearscopes\x1.</remarks>
+    function EndedWithAnonMethod(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean;
     /// <summary>R3(b): True when the enclosing routine's owning class/record/
     /// interface -- or any resolved transitive ancestor of it -- declares a
     /// member spelled AName.</summary>
@@ -3791,7 +3818,7 @@ type
     /// <summary>Walks the lexical scopes of AEnclosingSymbolId outward and stops
     /// at the FIRST level that declares AName: its routines go into AMatches;
     /// a local, parameter, const or var of the name answers True instead.</summary>
-    /// <param name="AEnclosingSymbolId">The ref's enclosing routine; 0 is vacuous.</param>
+    /// <param name="ASite">The ref; without an enclosing routine it is vacuous.</param>
     /// <param name="AName">The identifier as written.</param>
     /// <param name="AMatches">Receives the routines of the nearest declaring
     /// level; left untouched when the walk finds a value or nothing.</param>
@@ -3811,7 +3838,7 @@ type
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function LexicalParenlessLookup(AEnclosingSymbolId: Int64; const AName: string;
+    function LexicalParenlessLookup(const ASite: TReference; const AName: string;
       AMatches: TList<TSymbol>; out AValue: TSymbol): Boolean;
     /// <summary>Adds every routine named AName that ATypeId or one of its resolved
     /// ancestors declares to AMatches. No-op for ATypeId &lt;= 0.</summary>
@@ -4202,15 +4229,19 @@ type
     /// <returns>wmNone when no level declares a visible member of the name; wmUnknown when it cannot be told.</returns>
     /// <remarks>A member the site may not see is passed over, as dcc64 does: the next level, then the next with layer
     /// or the outer scope answers. Members every class has (Free, ClassName) are wmUnknown.</remarks>
+    /// <param name="AInside">True for a bare name in a method of the type: Self is fixed at the site, so the site
+    /// decides between two helpers, and a protected member needs no qualifier.</param>
+    /// <param name="AReceiver">Otherwise the text of the target, for ActiveHelperOf.</param>
     function MemberLevelOf(ATypeId: Int64; const AName: string; const ARef: TReference;
-      out AOwner: Int64; out APassedHidden: Boolean): TWithMemberKind;
+      out AOwner: Int64; out APassedHidden: Boolean; AInside: Boolean = False; const AReceiver: string = ''): TWithMemberKind;
     /// <summary>2.9 RESOLVE29: what a helper declares under AName that ARef may see.</summary>
     /// <param name="AHelperId">The helper.</param>
     /// <param name="AName">The bare name.</param>
     /// <param name="ARef">The site.</param>
-    /// <returns>wmNone when it has no such member; wmUnknown also when it lacks the name and inherits from another
-    /// helper (`class helper (TBaseHelper) for T`), which the index does not store.</returns>
-    function HelperMemberKind(AHelperId: Int64; const AName: string; const ARef: TReference): TWithMemberKind;
+    /// <param name="AOwner">Out: the helper, or the parent helper that declares it.</param>
+    /// <returns>wmNone when neither it nor a parent helper (`class helper (TBaseHelper) for T`) has such a member;
+    /// wmUnknown also when a parent helper is not in this index.</returns>
+    function HelperMemberKind(AHelperId: Int64; const AName: string; const ARef: TReference; out AOwner: Int64): TWithMemberKind;
     /// <summary>What ONE declaring level -- a type or one of its ancestors --
     /// declares under AName that ARef may see.</summary>
     /// <param name="ALevelId">The type symbol whose direct children are read.</param>
@@ -4219,13 +4250,69 @@ type
     /// <param name="AHidden">Out: True when the level declares the name and the site may not see it.</param>
     /// <returns>wmNone when the level declares no visible member of the name; wmUnknown for a value beside a routine
     /// or a visible overload beside a hidden one.</returns>
-    function LevelMemberKind(ALevelId: Int64; const AName: string; const ARef: TReference; out AHidden: Boolean): TWithMemberKind;
+    /// <param name="AQualifierId">The type the member is asked on, 0 for a bare name (MemberVisibleFrom).</param>
+    function LevelMemberKind(ALevelId: Int64; const AName: string; const ARef: TReference; out AHidden: Boolean;
+      AQualifierId: Int64 = 0): TWithMemberKind;
     /// <summary>2.9 RESOLVE29: True when the code at ARef may name AMember.</summary>
     /// <param name="AMember">A member of a class, record or helper.</param>
     /// <param name="ARef">The site.</param>
     /// <returns>Public: always. Private and protected: in the declaring unit. Strict private: inside the declaring class
     /// and the types nested in it. Protected and strict protected: also inside a descendant and in a helper of the type.</returns>
-    function MemberVisibleFrom(const AMember: TSymbol; const ARef: TReference): Boolean;
+    /// <param name="AQualifierId">The type the member is asked on; 0 for a bare name. Where that type is declared in
+    /// the site's own unit it opens the protected members of its ancestors (`THack(Grid).Prot`), strict ones not.</param>
+    function MemberVisibleFrom(const AMember: TSymbol; const ARef: TReference; AQualifierId: Int64 = 0): Boolean;
+    /// <summary>2.9 W3-3: MemberVisibleFrom for a bare name in the routine AViewer.</summary>
+    /// <param name="AMember">A member of a class, record or helper.</param>
+    /// <param name="AViewer">The enclosing routine; 0 sees everything.</param>
+    /// <returns>True when the compiler would find it there; a member that is not seen is passed over.</returns>
+    function SeenFrom(const AMember: TSymbol; AViewer: Int64): Boolean;
+    /// <summary>2.9 W3-3: a site in the routine AEnclosingSymbolId, for the scope rules that need no position.</summary>
+    /// <param name="AEnclosingSymbolId">The routine.</param>
+    /// <returns>A reference in the routine's unit, at the start of its body.</returns>
+    function SiteInRoutine(AEnclosingSymbolId: Int64): TReference;
+    /// <summary>2.9 W3-3: the first child of AParentId of one of the kinds that the routine AViewer can see.</summary>
+    /// <param name="AParentId">The declaring type.</param>
+    /// <param name="AName">The name.</param>
+    /// <param name="AKinds">Kinds that count.</param>
+    /// <param name="AViewer">The enclosing routine; 0 sees everything.</param>
+    /// <returns>The child; Id 0 for none.</returns>
+    function SeenChildOfKind(AParentId: Int64; const AName: string; const AKinds: TSymbolKindSet; AViewer: Int64): TSymbol;
+    /// <summary>2.9 W3-3: True when a type or one of its ancestors has a helper in the project.</summary>
+    /// <param name="AClassId">The type.</param>
+    /// <returns>Kept per type for the run.</returns>
+    function ChainHasHelper(AClassId: Int64): Boolean;
+    /// <summary>2.9 W3-3: the property, field or class variable that the active helper of AClassId (or of an ancestor)
+    /// declares nearer than the class itself does.</summary>
+    /// <param name="AClassId">The enclosing class.</param>
+    /// <param name="AName">The bare name.</param>
+    /// <param name="ASite">The site.</param>
+    /// <returns>Id 0 when no helper answers.</returns>
+    function HelperValueAt(AClassId: Int64; const AName: string; const ASite: TReference): TSymbol;
+    /// <summary>2.9 W3-3: the routines AName can mean on a type as the compiler collects them at ASite: level by level,
+    /// nearest first, at each level those of its active helper before its own, without those the site may not see.</summary>
+    /// <param name="ATypeId">The type asked.</param>
+    /// <param name="AName">The name.</param>
+    /// <param name="ASite">Decides helper and visibility.</param>
+    /// <param name="AInside">True for a bare or Self name in a method of the type.</param>
+    /// <param name="AReceiver">Otherwise the text of the target, for ActiveHelperOf.</param>
+    /// <param name="AMatches">Receives the routines.</param>
+    /// <returns>False when it cannot be told which helper is active; AMatches is then of no use.</returns>
+    /// <remarks>Of a helper and its parent helper only the nearest that has the name counts, `overload` or not.
+    /// Compiled proof: tests\callresolve\fixtures\nearscopes\x3, x4.</remarks>
+    function CollectMethodsAt(ATypeId: Int64; const AName: string; const ASite: TReference; AInside: Boolean;
+      const AReceiver: string; AMatches: TList<TSymbol>): Boolean;
+    /// <summary>2.9 W3-3: LookupMethodOnType for a call at a site (CollectMethodsAt, then the arguments).</summary>
+    /// <param name="ATypeId">The receiver's type or the enclosing class.</param>
+    /// <param name="ACallRef">The call.</param>
+    /// <param name="AArgCount">Number of arguments.</param>
+    /// <param name="AArgsKnown">False when they could not be counted.</param>
+    /// <param name="AInside">True for a bare or Self call.</param>
+    /// <param name="AReceiver">The receiver's text.</param>
+    /// <param name="AConfidence">Out: certain or ambiguous, '' when nothing is found.</param>
+    /// <param name="AOutcome">Out: slOpen when nothing may be bound.</param>
+    /// <returns>The routine's symbol id; 0 for none or open.</returns>
+    function LookupMethodAtSite(ATypeId: Int64; const ACallRef: TReference; AArgCount: Integer; AArgsKnown, AInside: Boolean;
+      const AReceiver: string; out AConfidence: string; out AOutcome: TSiteLookup): Int64;
     /// <summary>2.9 RESOLVE29: the store's helper rows of a project type, read once per run.</summary>
     /// <param name="ATypeId">The type.</param>
     /// <returns>The rows; nil when it has no helper.</returns>
@@ -4246,6 +4333,18 @@ type
     /// scope are undecided there; for a descendant the site decides (compiled proof: DLT.V290resolve29).</remarks>
     function ActiveHelperAt(const AHelpers: TArray<THelperEdge>; const ARef: TReference; const AName: string;
       AExact: Boolean; out AUndecided: Boolean): Int64;
+    /// <summary>2.9 W3-3: ActiveHelperAt for a target written as AReceiver. A variable, parameter, field or constant whose
+    /// declaration already saw a helper of its exact type keeps that one; one declared where none was active, a property and
+    /// a routine result take the helper of the site.</summary>
+    /// <param name="AHelpers">The helper rows of one type.</param>
+    /// <param name="ASite">The site.</param>
+    /// <param name="AName">The member asked.</param>
+    /// <param name="AReceiver">The target's text; '' or an unread shape leaves two helpers undecided.</param>
+    /// <param name="AUndecided">Out: as ActiveHelperAt.</param>
+    /// <returns>The helper's symbol id; 0 for none or undecided.</returns>
+    /// <remarks>Compiled proof: tests\callresolve\fixtures\nearscopes\x10.</remarks>
+    function ActiveHelperOf(const AHelpers: TArray<THelperEdge>; const ASite: TReference; const AName, AReceiver: string;
+      out AUndecided: Boolean): Int64;
     /// <summary>2.9 RESOLVE29: a with target typed as a receiver of the same text (`with P^ do`, `with Make(1).A do`).</summary>
     /// <param name="ARef">Supplies the file and the enclosing routine.</param>
     /// <param name="AEnt">The target; its text is read at its own position.</param>
@@ -4898,18 +4997,23 @@ type
     /// </remarks>
     function ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
       AFileId: Int64; ALine, ACol: Integer; out AReason: string; out APendingLevels: TArray<Int64>): Int64; overload;
-    /// <summary>The unit rung of a bare write: the unit-level var/const named
-    /// ALc declared in ARefFileId itself or, when it declares nothing of that
-    /// name, in the interface of a unit it uses.</summary>
-    /// <param name="ARefFileId">The writing file.</param>
-    /// <param name="ALc">The lowercased identifier.</param>
+    /// <summary>2.9 W3-3: of the visible unit-level constants, variables and enum values of a ref's name, the one the
+    /// compiler takes: the own unit's, else that of the unit named last in the uses clauses.</summary>
+    /// <param name="ARef">The bare read or write.</param>
+    /// <returns>0 when two are equally near, a unit has no place in the uses clauses, or a type or routine owns one.</returns>
+    function NearestUnitValue(const ARef: TReference): Int64;
+    /// <summary>The unit rung of a bare write: the unit-level var/const of
+    /// ARef's name declared in its own file or, when that declares nothing of
+    /// the name, in the interface of a unit it uses.</summary>
+    /// <param name="ARef">The write, or a bare read.</param>
     /// <param name="AReason">OUT: '' on a binding, else 'ambiguous' |
     /// 'routine' | 'not-found'.</param>
     /// <returns>The declaration's id, or 0.</returns>
     /// <remarks>
     /// A rung ANSWERS when anything of the name lives there: exactly one
-    /// value and nothing else binds; two values, or a value beside a routine /
-    /// type / enum value, is 'ambiguous'; only non-values is 'routine'.
+    /// value and nothing else binds; of two values, or a value beside an enum
+    /// value, NearestUnitValue decides; a value beside a routine / type is
+    /// 'ambiguous'; only non-values is 'routine'.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.OnRung, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.OthersOnRung, SameText, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
@@ -4923,7 +5027,7 @@ type
     /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function UnitScopeWriteTarget(ARefFileId: Int64; const ALc: string; out AReason: string): Int64;
+    function UnitScopeWriteTarget(const ARef: TReference; out AReason: string): Int64;
     /// <summary>Counts one outcome of ResolveWriteRef into FWriteStats.</summary>
     /// <param name="AReason">'' for a binding, else the decline reason.</param>
     /// <remarks>
@@ -5632,6 +5736,12 @@ type
     /// </remarks>
     function RefStaticType(const ARef: TReference; AReceiverTypeId: Int64;
       const AReceiverTypeText: string; out AType: TRefStaticType): Boolean;
+    /// <summary>2.9 W3-3: True when a type is proved to be no dataset field: its whole ancestry, in this index and in
+    /// the libraries, declares no `FieldName`, which TField has.</summary>
+    /// <param name="ATypeId">The type's symbol in this index; 0 when it is not here.</param>
+    /// <param name="ATypeText">Its name, asked in the libraries when ATypeId is 0; a unit prefix is allowed.</param>
+    /// <returns>False when anything in the chain is unknown.</returns>
+    function IsNoDataField(ATypeId: Int64; const ATypeText: string): Boolean;
     /// <summary>E-RENAME-ELEMENT-TYPE: the static type of a subscripted receiver, `A[i]` in `A[i].X`.
     /// `A[i]` has no ref of its own, so neither ref_types nor ref_receivers can state it.</summary>
     /// <param name="ARef">The member reference; its ReceiverText must end in `]`.</param>
@@ -6643,6 +6753,7 @@ begin
   FIncHost    := TDictionary<Int64, TIncludeHostRow>.Create;
   FIncHosts   := TObjectDictionary<Int64, TList<TIncludeHostRow>>.Create([doOwnsValues]);
   FSlotsFile  := -1;
+  FAnonFile   := -1;
   FHostBindings:= TDictionary<TRefHostKey, Int64>.Create;
   FRefHosts   := TObjectDictionary<Int64, TList<TIncludeHostRow>>.Create([doOwnsValues]);
   FSymHost    := TDictionary<Int64, Int64>.Create;
@@ -6673,6 +6784,7 @@ begin
   FDprLoaded := False;
   FLibTypeHelpers:= TDictionary<string, TArray<THelperEdge>>.Create;
   FTypeHelpers   := TDictionary<Int64, TArray<THelperEdge>>.Create;
+  FHelpedChain   := TDictionary<Int64, Boolean>.Create;
   FKeptRefs  := TDictionary<Int64, TReference>.Create;
   FKeptFileId:= 0;
   FCopyFiles := TDictionary<Int64, Boolean>.Create;
@@ -6796,6 +6908,7 @@ begin
   FKeptRefs.Free;
   FLibTypeHelpers.Free;
   FTypeHelpers.Free;
+  FHelpedChain.Free;
   FFileUses.Free;
   FDeclFileUses.Free;
   FLaterLibType.Free;
@@ -7965,7 +8078,7 @@ const
     {asStrLit  } (afMaybe, afMaybe, afNo,    afNo,    afYes,   afNo,    afYes,   afNo,    afYes,   afMaybe, afMaybe),
     {asCharLit } (afMaybe, afMaybe, afNo,    afNo,    afYes,   afYes,   afMaybe, afNo,    afYes,   afMaybe, afMaybe),
     {asBoolLit } (afMaybe, afMaybe, afNo,    afNo,    afNo,    afNo,    afMaybe, afYes,   afYes,   afNo,    afMaybe),
-    {asNilLit  } (afMaybe, afMaybe, afNo,    afNo,    afMaybe, afNo,    afYes,   afNo,    afMaybe, afMaybe, afYes),
+    {asNilLit  } (afMaybe, afMaybe, afNo,    afNo,    afNo,    afNo,    afYes,   afNo,    afNo,    afNo,    afYes),
     {asSetLit  } (afMaybe, afMaybe, afNo,    afNo,    afNo,    afNo,    afMaybe, afNo,    afMaybe, afYes,   afMaybe),
     {asIntVar  } (afMaybe, afMaybe, afYes,   afYes,   afNo,    afNo,    afMaybe, afNo,    afYes,   afNo,    afMaybe),
     {asFloatVar} (afMaybe, afMaybe, afNo,    afYes,   afNo,    afNo,    afMaybe, afNo,    afYes,   afNo,    afMaybe),
@@ -8457,6 +8570,16 @@ begin
   end;
 end;
 
+function TCallResolver.RefusesNil(const AParamKey: string; const ACandidate: TSymbol): Boolean;
+begin
+  var TypeKey: string:= Copy(AParamKey, Pos(':', AParamKey) + 1, MaxInt);
+  if ParamFamily(TypeKey) <> pfOther then Exit(False);
+  var TypeId: Int64:= ResolveTypeNameInScope(TypeKey, ACandidate.FileId, ACandidate.ParentId);
+  var Kind: TSymbolKind:= SymbolById(TypeId).Kind;
+  { a record with a conversion operator may take it }
+  Result:= (TypeId > 0) and ((Kind = skEnum) or ((Kind = skRecord) and (FindChildOfKind(TypeId, 'Implicit', METHOD_KINDS).Id <= 0)));
+end;
+
 procedure TCallResolver.NarrowByArgShapes(AFit: TList<TSymbol>; AArgCount: Integer);
 var
   Shapes  : TArray<TArgShape>;
@@ -8482,7 +8605,7 @@ begin
         default value) would misalign argument and parameter: keep it. }
       if SignatureArityRange(S.Signature, Lo, Hi) and (Length(Params) = Hi) and (AArgCount <= Hi) then
         for var i:= 0 to AArgCount - 1 do
-          if ArgFitsParam(Shapes[i], Params[i]) = afNo then
+          if (ArgFitsParam(Shapes[i], Params[i]) = afNo) or ((Shapes[i] = asNilLit) and RefusesNil(Params[i], S)) then
           begin
             Rejected:= True;
             Break;
@@ -9357,6 +9480,11 @@ begin
     // an answer, never remove one.
     Result:= if Fit.Count > 1 then Fit[0].Id else AMatches[0].Id;
     AConfidence:= 'ambiguous';
+    var OfHelper: Integer:= 0;
+    var Tied: TList<TSymbol>:= if Fit.Count > 1 then Fit else AMatches;
+    for S in Tied do
+      if SymbolById(S.ParentId).IsHelper then Inc(OfHelper);
+    FTieWithHelper:= (OfHelper > 0) and (OfHelper < Tied.Count);
   finally
     Fit.Free;
   end;
@@ -9896,7 +10024,18 @@ end;
   this binding exists to replace. Losing an edge is the safe direction; every
   decline is counted by reason so that the loss is auditable rather than silent. }
 
-function TCallResolver.LexicalScopeDeclaresValue(AEnclosingSymbolId: Int64;
+function TCallResolver.EndedWithAnonMethod(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean;
+begin
+  if (ADecl.FileId <> AFileId) or (ADecl.Kind not in [skLocalVar, skParam, skConstDecl]) then Exit(False);
+  if FAnonFile <> AFileId then
+  begin
+    FAnonScopes:= AnonScopesOf(LinesOf(AFileId));
+    FAnonFile  := AFileId;
+  end;
+  Result:= DeclEndedWithAnon(FAnonScopes, ADecl.StartLine, ADecl.StartCol, ALine, ACol);
+end;
+
+function TCallResolver.LexicalScopeDeclaresValue(const ASite: TReference;
   const AName: string): Boolean;
 var
   Kinds  : TSymbolKindSet;
@@ -9910,12 +10049,12 @@ begin
   Result:= False;
   { R4: a ref with no enclosing routine -- unit-level initialisation, a const
     initialiser -- makes this rule vacuous. It is NOT excluded from the pass. }
-  if (AEnclosingSymbolId <= 0) or (AName = '') then Exit;
+  if (ASite.EnclosingSymbolId <= 0) or (AName = '') then Exit;
   { METHOD_KINDS is a TYPED constant, so this union cannot itself be a const.
     Computing it once per call keeps METHOD_KINDS the single source of truth
     without paying for the union on every child. }
   Kinds  := METHOD_KINDS + [skLocalVar, skParam, skConstDecl, skVarDecl];
-  ScopeId:= AEnclosingSymbolId;
+  ScopeId:= ASite.EnclosingSymbolId;
   Depth  := 0;
   while (ScopeId > 0) and (Depth < MAX_LEXICAL_DEPTH) do
   begin
@@ -9926,7 +10065,8 @@ begin
         { Unlike LookupInLexicalScopes this does not care WHICH declaration wins
           or whether the scope is unambiguous -- any same-named one is a reason
           to decline -- so the first hit ends the walk. }
-        if (S.Kind in Kinds) and SameText(S.Name, AName) then Exit(True);
+        if (S.Kind in Kinds) and SameText(S.Name, AName)
+           and not EndedWithAnonMethod(S, ASite.FileId, ASite.StartLine, ASite.StartCol) then Exit(True);
 
     { Climb one lexical level, and only while the enclosing scope is itself a
       ROUTINE. A class / record / unit parent ends the chain -- the same stop
@@ -9979,13 +10119,19 @@ begin
   if (AClassId <= 0) or (AName = '') then Exit;
 
   // Properties and fields, own type then resolved ancestors, in one call.
-  if LookupMemberOnType(AClassId, AName).Id > 0 then Exit(True);
+  if LookupMemberOnType(AClassId, AName, AEnclosingSymbolId).Id > 0 then Exit(True);
   // Class constants, class vars and methods, which LookupMemberOnType excludes.
   Kinds:= METHOD_KINDS + [skConstDecl, skVarDecl];
-  if FindChildOfKind(AClassId, AName, Kinds, False).Id > 0 then Exit(True);
+  if SeenChildOfKind(AClassId, AName, Kinds, AEnclosingSymbolId).Id > 0 then Exit(True);
   for A in AncestorsOf(AClassId) do
     if A.Resolved and (A.SymbolId > 0)
-       and (FindChildOfKind(A.SymbolId, AName, Kinds, False).Id > 0) then Exit(True);
+       and (SeenChildOfKind(A.SymbolId, AName, Kinds, AEnclosingSymbolId).Id > 0) then Exit(True);
+  { 2.9 W3-3: a name the active helper adds is as near as the class }
+  if not ChainHasHelper(AClassId) then Exit;
+  var Owner: Int64;
+  var Hidden: Boolean;
+  Result:= (MemberLevelOf(AClassId, AName, SiteInRoutine(AEnclosingSymbolId), Owner, Hidden, True) <> wmNone)
+    and SymbolById(Owner).IsHelper;
 end;
 
 function TCallResolver.UnitNameToFileId(const AReceiver: string): Int64;
@@ -10285,7 +10431,7 @@ begin
   { --- R3 shadowing. ANY same-named declaration in a nearer or the SAME scope
     ends it: the compiler resolves the identifier to that declaration, not to the
     enum value, so binding here would write a wrong `certain` fact. }
-  if LexicalScopeDeclaresValue(ARef.EnclosingSymbolId, ARef.NameText) { (a) }
+  if LexicalScopeDeclaresValue(ARef, ARef.NameText) { (a) }
      or ClassShadows then                                            { (b) }
   begin
     AReason:= 'shadowed';
@@ -10297,6 +10443,15 @@ begin
     and never enum_value (GetTypeCandidates' own WHERE), so a value can never
     shadow ITSELF here. A type ALIAS spelled like the value does decline, and
     that is intended -- the identifier is genuinely ambiguous to a reader. }
+  if AnyVisibleIn(FNameToUnitValues, Lc) and not AnyVisibleIn(FNameToRoutines, Lc) and not AnyVisibleIn(FNameToCands, Lc) then
+  begin
+    Result:= NearestUnitValue(ARef);
+    if Result > 0 then
+    begin
+      Inc(FEnumStats.Bound);
+      Exit;
+    end;
+  end;
   if AnyVisibleIn(FNameToUnitValues, Lc)
      or AnyVisibleIn(FNameToRoutines, Lc)
      or AnyVisibleIn(FNameToCands   , Lc) then
@@ -10798,7 +10953,7 @@ begin
   end;
 end;
 
-function TCallResolver.LexicalParenlessLookup(AEnclosingSymbolId: Int64;
+function TCallResolver.LexicalParenlessLookup(const ASite: TReference;
   const AName: string; AMatches: TList<TSymbol>; out AValue: TSymbol): Boolean;
 var
   ValueKinds: TSymbolKindSet;
@@ -10811,7 +10966,7 @@ var
 begin
   AValue    := Default(TSymbol);
   ValueKinds:= [skLocalVar, skParam, skConstDecl, skVarDecl];
-  ScopeId   := AEnclosingSymbolId;
+  ScopeId   := ASite.EnclosingSymbolId;
   Depth     := 0;
   Found     := TList<TSymbol>.Create;
   try
@@ -10821,7 +10976,10 @@ begin
       Kids:= ChildrenOf(ScopeId);
       if Kids <> nil then
         for S in Kids do
-          if SameText(S.Name, AName) and (S.Kind in ValueKinds) then AValue:= S
+          if SameText(S.Name, AName) and (S.Kind in ValueKinds) then
+          begin
+            if not EndedWithAnonMethod(S, ASite.FileId, ASite.StartLine, ASite.StartCol) then AValue:= S;
+          end
           else if SameText(S.Name, AName) and (S.Kind in METHOD_KINDS) then Found.Add(S);
       { Climb only while the enclosing scope is itself a routine -- the stop
         condition LookupInLexicalScopes uses. }
@@ -10960,15 +11118,26 @@ begin
   Result:= '';
   Lc    := LowerCase(ARef.NameText);
   { 1. Lexical scopes -- a bare name only; `Self.Name` names a member. }
-  if (AReceiver = '') and LexicalParenlessLookup(ARef.EnclosingSymbolId, ARef.NameText, AMatches, Value) then
+  if (AReceiver = '') and LexicalParenlessLookup(ARef, ARef.NameText, AMatches, Value) then
     Result:= 'shadowed';
   { 2. The enclosing class and its ancestors (the outermost routine's owner, so
     a nested routine inside a method is in the class's scope too). }
   if (Result = '') and (AMatches.Count = 0) then
   begin
     EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-    if (ClassId > 0) and ClassChainParenlessLookup(ClassId, ARef.NameText, AMatches) then
-      Result:= 'shadowed';
+    var Owner: Int64;
+    var Hidden: Boolean;
+    var Kind: TWithMemberKind:= if ClassId > 0 then MemberLevelOf(ClassId, ARef.NameText, ARef, Owner, Hidden, True) else wmNone;
+    { 2.9 W3-3: the nearest level that declares a visible member of the name answers, a helper before its type }
+    var Undecided: Boolean:= (Kind = wmUnknown)
+      or ((Kind = wmRoutine) and not CollectMethodsAt(ClassId, ARef.NameText, ARef, True, '', AMatches));
+    if Undecided then
+    begin
+      AMatches.Clear;
+      if ClassChainParenlessLookup(ClassId, ARef.NameText, AMatches) then Result:= 'shadowed';
+    end
+    else if Kind = wmRoutine then NarrowToNearest(AMatches, 0, 0, False)
+    else if Kind <> wmNone then Result:= 'shadowed';
   end;
   { 3. The unit, then the interfaces of the units it uses. A value spelled like
     the routine anywhere visible declines -- Delphi settles such a clash by
@@ -11297,7 +11466,7 @@ begin
   if M.Id > 0 then Exit(DeclaredTypeId(ATypeText, M, ARef.FileId)); { 1.68 OVLOCAL: a routine-local type first }
   if Declared then Exit(0);
   EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-  M:= LookupMemberOnType(ClassId, AName);
+  M:= LookupMemberOnType(ClassId, AName, ARef.EnclosingSymbolId);
   ATypeText:= Trim(M.Signature);
   if M.Id > 0 then Exit(DeclaredTypeId(M.Signature, M, M.FileId)); { 1.68 ANONREC: an inline record member }
   { A unit-level var or typed const visible from here: exactly one, or nothing.
@@ -11849,11 +12018,132 @@ begin
     if HE.TargetSymbolId <= 0 then Result:= Result + [HE];
 end;
 
-function TCallResolver.MemberVisibleFrom(const AMember: TSymbol; const ARef: TReference): Boolean;
+function TCallResolver.SiteInRoutine(AEnclosingSymbolId: Int64): TReference;
+begin
+  var Routine: TSymbol:= SymbolById(AEnclosingSymbolId);
+  Result:= Default(TReference);
+  Result.EnclosingSymbolId:= AEnclosingSymbolId;
+  Result.FileId   := Routine.FileId;
+  Result.StartLine:= if Routine.ImplStartLine > 0 then Routine.ImplStartLine else Routine.StartLine;
+  Result.StartCol := 1;
+end;
+
+function TCallResolver.SeenFrom(const AMember: TSymbol; AViewer: Int64): Boolean;
+begin
+  Result:= (AViewer <= 0) or not (ContainsText(AMember.Modifiers, 'private') or ContainsText(AMember.Modifiers, 'protected'))
+    or MemberVisibleFrom(AMember, SiteInRoutine(AViewer));
+end;
+
+function TCallResolver.SeenChildOfKind(AParentId: Int64; const AName: string; const AKinds: TSymbolKindSet;
+  AViewer: Int64): TSymbol;
+begin
+  Result:= FindChildOfKind(AParentId, AName, AKinds);
+  if (Result.Id = 0) or SeenFrom(Result, AViewer) then Exit;
+  Result:= Default(TSymbol);
+  for var S: TSymbol in ChildrenOf(AParentId) do
+    if (S.Kind in AKinds) and SameText(S.Name, AName) and SeenFrom(S, AViewer) then Exit(S);
+end;
+
+function TCallResolver.ChainHasHelper(AClassId: Int64): Boolean;
+begin
+  if FHelpedChain.TryGetValue(AClassId, Result) then Exit;
+  Result:= HelperEdgesOf(AClassId) <> nil;
+  for var A: TTypeAncestor in AncestorsOf(AClassId) do
+    Result:= Result or (A.Resolved and (A.SymbolId > 0) and (HelperEdgesOf(A.SymbolId) <> nil));
+  FHelpedChain.Add(AClassId, Result);
+end;
+
+function TCallResolver.HelperValueAt(AClassId: Int64; const AName: string; const ASite: TReference): TSymbol;
+begin
+  Result:= Default(TSymbol);
+  if (AClassId <= 0) or not ChainHasHelper(AClassId) then Exit;
+  var Owner: Int64;
+  var Hidden: Boolean;
+  if (MemberLevelOf(AClassId, AName, ASite, Owner, Hidden, True) in [wmValue, wmOther]) and SymbolById(Owner).IsHelper then
+    Result:= SeenChildOfKind(Owner, AName, [skProperty, skField, skVarDecl, skConstDecl], ASite.EnclosingSymbolId);
+end;
+
+function TCallResolver.CollectMethodsAt(ATypeId: Int64; const AName: string; const ASite: TReference; AInside: Boolean;
+  const AReceiver: string; AMatches: TList<TSymbol>): Boolean;
+
+  { Adds the level's visible routines of the name that are not listed yet; True when it has one. }
+  function AddLevel(ALevelId: Int64): Boolean;
+  begin
+    Result:= False;
+    var Kids: TList<TSymbol>:= ChildrenOf(ALevelId);
+    if Kids = nil then Exit;
+    for var S: TSymbol in Kids do
+      if (S.Kind in METHOD_KINDS) and SameText(S.Name, AName) and MemberVisibleFrom(S, ASite, if AInside then 0 else ATypeId) then
+      begin
+        Result:= True;
+        var Listed: Boolean:= False;
+        for var M: TSymbol in AMatches do Listed:= Listed or (M.Id = S.Id);
+        if not Listed then AMatches.Add(S);
+      end;
+  end;
+
+  { The active helper of the level, or the nearest of its parent helpers that has the name. False: undecided. }
+  function AddHelper(ALevelId: Int64): Boolean;
+  begin
+    var Edges: TArray<THelperEdge>:= HelperEdgesOf(ALevelId);
+    if Edges = nil then Exit(True);
+    var Undecided: Boolean;
+    var Helper: Int64:= if (ALevelId = ATypeId) and not AInside then ActiveHelperOf(Edges, ASite, AName, AReceiver, Undecided)
+                        else ActiveHelperAt(Edges, ASite, AName, False, Undecided);
+    Result:= not Undecided;
+    if (Helper <= 0) or AddLevel(Helper) then Exit;
+    for var A: TTypeAncestor in AncestorsOf(Helper) do
+      if A.Resolved and SymbolById(A.SymbolId).IsHelper and AddLevel(A.SymbolId) then Exit;
+  end;
+
+begin
+  Result:= AddHelper(ATypeId);
+  var HelperHasIt: Boolean:= AddLevel(ATypeId) and SymbolById(ATypeId).IsHelper;
+  for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+  begin
+    if not Result or not A.Resolved or (A.SymbolId <= 0) or IsImplementedInterface(ATypeId, A) then Continue;
+    if not SymbolById(A.SymbolId).IsHelper then
+    begin
+      Result:= AddHelper(A.SymbolId);
+      AddLevel(A.SymbolId);
+    end
+    else if not HelperHasIt then HelperHasIt:= AddLevel(A.SymbolId);
+  end;
+  { X2: the implemented interfaces only when the chain declares nothing }
+  if Result and (AMatches.Count = 0) then
+    for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+      if A.Resolved and (A.SymbolId > 0) and IsImplementedInterface(ATypeId, A) then AddLevel(A.SymbolId);
+end;
+
+function TCallResolver.LookupMethodAtSite(ATypeId: Int64; const ACallRef: TReference; AArgCount: Integer;
+  AArgsKnown, AInside: Boolean; const AReceiver: string; out AConfidence: string; out AOutcome: TSiteLookup): Int64;
+begin
+  Result     := 0;
+  AConfidence:= '';
+  AOutcome   := slOpen;
+  var Matches: TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    if not CollectMethodsAt(ATypeId, ACallRef.NameText, ACallRef, AInside, AReceiver, Matches) then Exit;
+    NarrowToNearest(Matches, 0, AArgCount, AArgsKnown);
+    Result  := PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence);
+    AOutcome:= if Result > 0 then slFound else slNone;
+    if (Result > 0) and SameText(AConfidence, 'ambiguous') and FTieWithHelper then
+    begin
+      Result  := 0;
+      AOutcome:= slOpen;
+    end;
+  finally
+    Matches.Free;
+  end;
+end;
+
+function TCallResolver.MemberVisibleFrom(const AMember: TSymbol; const ARef: TReference; AQualifierId: Int64): Boolean;
 begin
   var IsProtected: Boolean:= ContainsText(AMember.Modifiers, 'protected');
   if not IsProtected and not ContainsText(AMember.Modifiers, 'private') then Exit(True);
-  if not ContainsText(AMember.Modifiers, 'strict') and DeclInRefUnit(AMember.FileId, ARef.FileId) then Exit(True);
+  if not ContainsText(AMember.Modifiers, 'strict')
+     and (DeclInRefUnit(AMember.FileId, ARef.FileId)
+          or (IsProtected and (AQualifierId > 0) and DeclInRefUnit(SymbolById(AQualifierId).FileId, ARef.FileId))) then Exit(True);
   Result:= False;
   var Scope: TSymbol:= SymbolById(ARef.EnclosingSymbolId);
   while not Result and (Scope.Id > 0) do
@@ -11869,7 +12159,8 @@ begin
   end;
 end;
 
-function TCallResolver.LevelMemberKind(ALevelId: Int64; const AName: string; const ARef: TReference; out AHidden: Boolean): TWithMemberKind;
+function TCallResolver.LevelMemberKind(ALevelId: Int64; const AName: string; const ARef: TReference; out AHidden: Boolean;
+  AQualifierId: Int64): TWithMemberKind;
 var
   Kids      : TList<TSymbol>;
   S         : TSymbol       ;
@@ -11886,7 +12177,7 @@ begin
     for S in Kids do
       if SameText(S.Name, AName) and (S.Kind not in [skLocalVar, skParam]) then
       begin
-        if not MemberVisibleFrom(S, ARef) then AHidden:= True
+        if not MemberVisibleFrom(S, ARef, AQualifierId) then AHidden:= True
         else if S.Kind in [skProperty, skField] then HasValue:= True
         else if S.Kind in METHOD_KINDS then HasRoutine:= True
         else HasOther:= True;
@@ -11899,17 +12190,19 @@ begin
   else Result:= wmNone;
 end;
 
-function TCallResolver.HelperMemberKind(AHelperId: Int64; const AName: string; const ARef: TReference): TWithMemberKind;
-const
-  PARENT_HELPER = '\bhelper\s*\(';
+function TCallResolver.HelperMemberKind(AHelperId: Int64; const AName: string; const ARef: TReference; out AOwner: Int64): TWithMemberKind;
 begin
   var Hidden: Boolean;
+  AOwner:= AHelperId;
   Result:= LevelMemberKind(AHelperId, AName, ARef, Hidden);
   if Result <> wmNone then Exit;
-  var Helper: TSymbol    := SymbolById(AHelperId);
-  var Lines : TStringList:= LinesOf(Helper.FileId);
-  if (Lines = nil) or (Helper.StartLine < 1) or (Helper.StartLine > Lines.Count)
-     or TRegEx.IsMatch(Lines[Helper.StartLine - 1], PARENT_HELPER, [roIgnoreCase]) then Result:= wmUnknown;
+  for var A: TTypeAncestor in AncestorsOf(AHelperId) do
+    if (Result = wmNone) and A.Resolved and SymbolById(A.SymbolId).IsHelper then
+    begin
+      AOwner:= A.SymbolId;
+      Result:= LevelMemberKind(A.SymbolId, AName, ARef, Hidden);
+    end
+    else if (Result = wmNone) and not A.Resolved and (A.Ordinal = 0) and SymbolById(AHelperId).Heritage.Contains(',') then Result:= wmUnknown;
 end;
 
 function TCallResolver.ActiveHelperAt(const AHelpers: TArray<THelperEdge>; const ARef: TReference; const AName: string;
@@ -11927,7 +12220,8 @@ begin
   begin
     var Helper: TSymbol:= SymbolById(HE.HelperSymbolId);
     if Helper.Id <= 0 then Continue;
-    var HasName: Boolean:= HelperMemberKind(Helper.Id, AName, ARef) <> wmNone;
+    var Declarer: Int64;
+    var HasName: Boolean:= HelperMemberKind(Helper.Id, AName, ARef, Declarer) <> wmNone;
     var Own: Boolean:= DeclInRefUnit(Helper.FileId, ARef.FileId);
     var InScope: Boolean:= if Own then (Helper.FileId <> ARef.FileId) or (Helper.StartLine < ARef.StartLine)
                            else SameText(Helper.Section, 'interface') and CandInScope(ARef.FileId, Helper.FileId);
@@ -11962,8 +12256,36 @@ begin
   if AUndecided then Result:= 0;
 end;
 
+function TCallResolver.ActiveHelperOf(const AHelpers: TArray<THelperEdge>; const ASite: TReference; const AName, AReceiver: string;
+  out AUndecided: Boolean): Int64;
+begin
+  AUndecided:= False;
+  if AHelpers = nil then Exit(0);
+  var Decl: TSymbol:= Default(TSymbol);
+  var Dot: Integer:= AReceiver.LastIndexOf('.');
+  if IsValidIdent(AReceiver) then ValueDeclaredText(ASite, AReceiver, True, Decl)
+  else if (Dot > 0) and IsValidIdent(AReceiver.Substring(Dot + 1)) then
+  begin
+    var Owner: Int64:= TypeReceiver(ASite, AReceiver.Substring(0, Dot));
+    if Owner > 0 then Decl:= LookupMemberOnType(Owner, AReceiver.Substring(Dot + 1));
+  end;
+  if Decl.Id <= 0 then Exit(ActiveHelperAt(AHelpers, ASite, AName, True, AUndecided));
+  Decl  := SymbolById(Decl.Id); { a unit variable of the name map carries no position }
+  Result:= 0;
+  if Decl.Kind in [skLocalVar, skParam, skField, skVarDecl, skConstDecl] then
+  begin
+    var DeclSite: TReference:= Default(TReference);
+    DeclSite.FileId           := Decl.FileId;
+    DeclSite.StartLine        := Decl.StartLine;
+    DeclSite.StartCol         := Decl.StartCol;
+    DeclSite.EnclosingSymbolId:= Decl.ParentId;
+    Result:= ActiveHelperAt(AHelpers, DeclSite, AName, False, AUndecided);
+  end;
+  if (Result = 0) and not AUndecided then Result:= ActiveHelperAt(AHelpers, ASite, AName, False, AUndecided);
+end;
+
 function TCallResolver.MemberLevelOf(ATypeId: Int64; const AName: string; const ARef: TReference;
-  out AOwner: Int64; out APassedHidden: Boolean): TWithMemberKind;
+  out AOwner: Int64; out APassedHidden: Boolean; AInside: Boolean; const AReceiver: string): TWithMemberKind;
 var
   PassedHidden: Boolean; // a nested routine cannot reach the out parameter
 
@@ -11972,18 +12294,20 @@ var
   var
     Hidden, Undecided: Boolean;
   begin
-    var Helper: Int64:= ActiveHelperAt(HelperEdgesOf(ALevelId), ARef, AName, ALevelId = ATypeId, Undecided);
+    var Helper: Int64:= if (ALevelId = ATypeId) and not AInside then ActiveHelperOf(HelperEdgesOf(ALevelId), ARef, AName, AReceiver, Undecided)
+                        else ActiveHelperAt(HelperEdgesOf(ALevelId), ARef, AName, False, Undecided);
     if Undecided then Exit(wmUnknown);
     if Helper > 0 then
     begin
-      Result:= HelperMemberKind(Helper, AName, ARef);
+      var Declarer: Int64;
+      Result:= HelperMemberKind(Helper, AName, ARef, Declarer);
       if Result <> wmNone then
       begin
-        AOwner:= Helper;
+        AOwner:= Declarer;
         Exit;
       end;
     end;
-    Result:= LevelMemberKind(ALevelId, AName, ARef, Hidden);
+    Result:= LevelMemberKind(ALevelId, AName, ARef, Hidden, if AInside then 0 else ATypeId);
     if (Result <> wmNone) and PassedHidden then AOwner:= ALevelId;
     PassedHidden:= PassedHidden or Hidden;
   end;
@@ -11998,6 +12322,7 @@ begin
   if (Result = wmNone) and IsFloorMember(SymbolById(ATypeId).Kind, AName) then Result:= wmUnknown;
   APassedHidden:= PassedHidden;
 end;
+
 function TCallResolver.SurfaceComplete(ATypeId: Int64): Boolean;
 var
   A: TTypeAncestor;
@@ -12009,6 +12334,20 @@ begin
       any other ancestor outside this index may declare anything. }
     if (not A.Resolved or (A.SymbolId <= 0)) and not IsRootAncestorName(A.Name) then Result:= False;
   FWith.SurfaceComplete.Add(ATypeId, Result);
+end;
+
+function TCallResolver.IsNoDataField(ATypeId: Int64; const ATypeText: string): Boolean;
+const
+  FIELD_MEMBER = 'FieldName';
+begin
+  if ATypeId > 0 then
+    Result:= (SymbolById(ATypeId).Kind in [skClass, skRecord, skInterface])
+      and (LookupMemberOnType(ATypeId, FIELD_MEMBER).Id <= 0) and LibraryProvesAbsent(ATypeId, FIELD_MEMBER)
+  else
+  begin
+    var Leaf: string:= ATypeText.Substring(ATypeText.LastIndexOf('.') + 1);
+    Result:= IsValidIdent(Leaf) and FOracle.MemberProvablyAbsent(Leaf, FIELD_MEMBER, FStore);
+  end;
 end;
 
 function TCallResolver.LibraryProvesAbsent(ATypeId: Int64; const AName: string): Boolean;
@@ -12032,7 +12371,15 @@ begin
   LT        := WithEntityType(ARef, AStmts, AStmt, AEnt);
   var Owner: Int64:= LT;
   var PassedHidden: Boolean:= False;
-  if LT > 0 then AKind:= MemberLevelOf(LT, AName, ARef, Owner, PassedHidden);
+  var Ent: TWithEntity:= AStmts[AStmt].Entities[AEnt];
+  var Target: string:= if Ent.HeadKind = whName then Ent.Head else '';
+  if Target <> '' then
+    for var Step: string in Ent.Steps do Target:= Target + '.' + Step;
+  { asked at the target itself, which is outside the statement's own scope }
+  var AtTarget: TReference:= ARef;
+  AtTarget.StartLine:= Ent.Line;
+  AtTarget.StartCol := Ent.Col;
+  if LT > 0 then AKind:= MemberLevelOf(LT, AName, AtTarget, Owner, PassedHidden, False, Target);
   if LT <= 0 then
   begin
     { 2.2 X7: a LIBRARY-typed target shadows only the names its type has (Delphi's with scope): absent from the
@@ -12045,11 +12392,12 @@ begin
     var Undecided: Boolean;
     var Helper: Int64:= ActiveHelperAt(NamedHelperEdges(Txt), ARef, AName, True, Undecided);
     if Undecided then Exit;
-    if Helper > 0 then AKind:= HelperMemberKind(Helper, AName, ARef);
+    var Declarer: Int64:= 0;
+    if Helper > 0 then AKind:= HelperMemberKind(Helper, AName, ARef, Declarer);
     if AKind = wmUnknown then Exit;
     if AKind <> wmNone then
     begin
-      ALayerType:= Helper;
+      ALayerType:= Declarer;
       Exit(wvMember);
     end;
     if FOracle.MemberProvablyAbsent(Txt, AName, FStore) then Result:= wvNone;
@@ -12063,15 +12411,6 @@ begin
   { Absent from a surface that leaves the index is not absent, unless the library
     holds the rest of that surface and it lacks the name too. }
   else Result:= if SurfaceComplete(LT) or LibraryProvesAbsent(LT, AName) then wvNone else wvUndecided;
-  { 2.9 RESOLVE29: the hidden member was passed over here; the bare lookup in the site's own class does not look at
-    visibility, so where that class inherits the same hidden member nothing is bound. }
-  if (Result = wvNone) and PassedHidden then
-  begin
-    var ClassId: Int64;
-    EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-    if ClassId > 0 then MemberLevelOf(ClassId, AName, ARef, Owner, PassedHidden);
-    if (ClassId > 0) and PassedHidden then Result:= wvUndecided;
-  end;
 end;
 
 function TCallResolver.WithScopeAt(const ARef: TReference; ALine, ACol: Integer;
@@ -12316,14 +12655,14 @@ begin
   begin
     Scratch:= TList<TSymbol>.Create;
     try
-      if LexicalParenlessLookup(ARef.EnclosingSymbolId, Leaf, Scratch, S) then Result:= S.Signature;
+      if LexicalParenlessLookup(ARef, Leaf, Scratch, S) then Result:= S.Signature;
     finally
       Scratch.Free;
     end;
     if Result = '' then
     begin
       EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-      if ClassId > 0 then Result:= LookupMemberOnType(ClassId, Leaf).Signature;
+      if ClassId > 0 then Result:= LookupMemberOnType(ClassId, Leaf, ARef.EnclosingSymbolId).Signature;
     end;
     if (Result = '') and FNameToUnitValues.ContainsKey(LowerCase(Leaf)) then
       for S in FNameToUnitValues[LowerCase(Leaf)] do
@@ -12384,7 +12723,7 @@ begin
       pick: one procedural parameter among an overload set is enough doubt. }
     if Rcv = '' then
     begin
-      LexicalParenlessLookup(ARef.EnclosingSymbolId, Callee, Cands, Value);
+      LexicalParenlessLookup(ARef, Callee, Cands, Value);
       EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
       AddMethodsOnTypeChain(ClassId, Callee, Cands);
       AddVisibleUnitRoutines(ARef.FileId, LowerCase(Callee), Cands);
@@ -12603,7 +12942,7 @@ begin
       RetType:= '';
       for S in Matches do
         if S.Id = Target then RetType:= SignatureReturnType(S.Signature);
-      if ByWith and (Conf <> 'certain') then AReason:= 'with-scope'
+      if (Conf <> 'certain') and (ByWith or FTieWithHelper) then AReason:= if ByWith then 'with-scope' else 'not-callable'
       else if ParenlessIsProcValue(ARef, Lines, Rcv, RetType, pvaValueWins, Target) then
       begin
         AReason:= 'proc-value';
@@ -12685,7 +13024,7 @@ begin
   begin
     Scratch:= TList<TSymbol>.Create;
     try
-      if LexicalParenlessLookup(ARef.EnclosingSymbolId, ARef.NameText, Scratch, V)
+      if LexicalParenlessLookup(ARef, ARef.NameText, Scratch, V)
          or (Scratch.Count > 0) then AReason:= 'shadowed';
     finally
       Scratch.Free;
@@ -12700,7 +13039,8 @@ begin
   if (AReason = '') and not ByWith then
   begin
     EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-    M:= NearestClassMember(ClassId, ARef.NameText);
+    M:= HelperValueAt(ClassId, ARef.NameText, ARef); { 2.9 W3-3 }
+    if M.Id <= 0 then M:= NearestClassMember(ClassId, ARef.NameText, ARef.EnclosingSymbolId);
     { 3b. 1.69 COND-ORACLE-REST: the chain leaves the project at a LIBRARY ancestor whose own ancestor is a
       COND-SEL project copy (TMine -> library TODerived -> copied TOThing): the oracle's inherited member,
       when it is the copy's field or property, is this index's symbol. }
@@ -14765,7 +15105,7 @@ begin
   end;
 end;
 
-function TCallResolver.LookupMemberOnType(ATypeSymbolId: Int64; const AMemberName: string): TSymbol;
+function TCallResolver.LookupMemberOnType(ATypeSymbolId: Int64; const AMemberName: string; AViewer: Int64): TSymbol;
 const
   { skVarDecl: 1.52 EXTGAPS -- a CLASS VAR (`class var CInstances`) is a var child of its type;
     `TEvgCfg.CInstances` stayed unbound while the bare name inside a method resolved. }
@@ -14775,17 +15115,17 @@ var
 begin
   Result:= Default(TSymbol);
   if ATypeSymbolId <= 0 then Exit;
-  Result:= FindChildOfKind(ATypeSymbolId, AMemberName, MEMBER_KINDS);
+  Result:= SeenChildOfKind(ATypeSymbolId, AMemberName, MEMBER_KINDS, AViewer);
   if Result.Id > 0 then Exit;
   for A in AncestorsOf(ATypeSymbolId) do
   begin
     if not A.Resolved or (A.SymbolId <= 0) then Continue;
-    Result:= FindChildOfKind(A.SymbolId, AMemberName, MEMBER_KINDS);
+    Result:= SeenChildOfKind(A.SymbolId, AMemberName, MEMBER_KINDS, AViewer);
     if Result.Id > 0 then Exit;
   end;
 end;
 
-function TCallResolver.NearestClassMember(AClassId: Int64; const AName: string): TSymbol;
+function TCallResolver.NearestClassMember(AClassId: Int64; const AName: string; AViewer: Int64): TSymbol;
 var
   AnyMember: TSymbolKindSet       ;
   Cur      : Int64                ;
@@ -14800,7 +15140,7 @@ begin
   while (Cur > 0) and (Depth < MAX_LEXICAL_DEPTH) do
   begin
     Inc(Depth);
-    Result:= FindChildOfKind(Cur, AName, AnyMember);
+    Result:= SeenChildOfKind(Cur, AName, AnyMember, AViewer);
     if Result.Id > 0 then Exit;
     { AncestorsOf is the transitive BFS, so its FIRST row is Cur's own
       ordinal-0 heritage edge -- the class parent, when there is one. }
@@ -14963,7 +15303,7 @@ begin
     if Slot.Id = 0 then
     begin
       EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', ClassId);
-      if ClassId > 0 then Slot:= LookupMemberOnType(ClassId, ACallRef.NameText);
+      if ClassId > 0 then Slot:= LookupMemberOnType(ClassId, ACallRef.NameText, ACallRef.EnclosingSymbolId);
     end;
     if (Slot.Id = 0) and FNameToUnitValues.TryGetValue(LowerCase(ACallRef.NameText), Values) then
       for S in Values do
@@ -15436,7 +15776,7 @@ begin
     same, and binding its member to the unit's declaration would be a wrong fact. }
   First:= AReceiver;
   if First.Contains('.') then First:= Copy(First, 1, Pos('.', First) - 1);
-  if LexicalScopeDeclaresValue(ARef.EnclosingSymbolId, First)
+  if LexicalScopeDeclaresValue(ARef, First)
      or EnclosingClassChainDeclares(ARef.EnclosingSymbolId, First, ClassId) then Exit;
   { RB-4 (resolver 1.11.0-alpha): a UNIT-LEVEL var/const spelled like the unit
     is nearer than the unit name too -- the own unit's, or one a used unit's
@@ -15623,10 +15963,12 @@ begin
     if Kids = nil then Continue;
     Routine:= False;
     Values := [];
+    var Ended: Boolean:= False; { 2.9 W3-3: declared in an anonymous method the site is not in }
     for S in Kids do
       if SameText(S.Name, AName) then
       begin
-        if S.Kind in [skLocalVar, skParam, skConstDecl, skVarDecl] then InsertNearestFirst(Values, S);
+        if EndedWithAnonMethod(S, AFileId, ALine, ACol) then Ended:= True
+        else if S.Kind in [skLocalVar, skParam, skConstDecl, skVarDecl] then InsertNearestFirst(Values, S);
         Routine:= Routine or (S.Kind in METHOD_KINDS);
       end;
     { Review 2026-10-23: the NEAREST declaration at or before the site whose
@@ -15654,6 +15996,7 @@ begin
       AReason:= 'routine';
       Exit;
     end;
+    if Ended then APendingLevels:= APendingLevels + [Id]; { the text of this level lists the name }
   end;
   { 2. The name of the enclosing function or of one around it: its RESULT. }
   if Pos('|' + LowerCase(AName) + '|', AScope.FnNames) > 0 then
@@ -15663,11 +16006,20 @@ begin
   end;
   { 3. The owning type, then its ancestors, NEAREST FIRST whatever the member
     kind: a field of the class hides a property of the same name further up. }
+  var Viewer: Int64:= if AScope.Chain <> nil then AScope.Chain[0] else 0;
+  if (Viewer > 0) and (AScope.ClassChain <> nil) and ChainHasHelper(AScope.ClassChain[0]) then
+  begin
+    var Site: TReference:= SiteInRoutine(Viewer);
+    Site.StartLine:= ALine;
+    Site.StartCol := ACol;
+    S:= HelperValueAt(AScope.ClassChain[0], AName, Site);
+    if S.Id > 0 then Exit(S.Id);
+  end;
   for Id in AScope.ClassChain do
   begin
-    S:= FindChildOfKind(Id, AName, [skProperty, skField, skVarDecl, skConstDecl], False);
+    S:= SeenChildOfKind(Id, AName, [skProperty, skField, skVarDecl, skConstDecl], Viewer);
     if S.Id > 0 then Exit(S.Id);
-    if FindChildOfKind(Id, AName, METHOD_KINDS, False).Id > 0 then
+    if SeenChildOfKind(Id, AName, METHOD_KINDS, Viewer).Id > 0 then
     begin
       AReason:= 'routine';
       Exit;
@@ -15675,36 +16027,77 @@ begin
   end;
 end;
 
-function TCallResolver.UnitScopeWriteTarget(ARefFileId: Int64; const ALc: string;
-  out AReason: string): Int64;
+function TCallResolver.NearestUnitValue(const ARef: TReference): Int64;
+const
+  OWN_UNIT_RANK = MaxInt; { above every position in a uses clause }
+var
+  Best: Integer;
+  Tie : Boolean;
+  Near: Int64;
+
+  procedure Weigh(AId, AFileId: Int64; const ASection: string);
+  begin
+    var Own: Boolean:= DeclInRefUnit(AFileId, ARef.FileId);
+    if not Own and not (SameText(ASection, 'interface') and CandInScope(ARef.FileId, AFileId)) then Exit;
+    var UnitName: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(AFileId))), '');
+    var Rank: Integer:= if Own then OWN_UNIT_RANK else TArray.LastIndexOf<string>(SiteUsesInOrder(ARef), LowerCase(UnitName));
+    Tie:= Tie or (Rank < 0) or (Rank = Best);
+    if Rank <= Best then Exit;
+    Best:= Rank;
+    Near:= AId;
+  end;
+
+begin
+  Best:= -1;
+  Tie := False;
+  Near:= 0;
+  var Lc: string:= LowerCase(ARef.NameText);
+  var Values: TList<TSymbol>;
+  if FNameToUnitValues.TryGetValue(Lc, Values) then
+    for var S: TSymbol in Values do Weigh(S.Id, S.FileId, S.Section);
+  var Enums: TList<TEnumValueDecl>;
+  if FNameToEnumValues.TryGetValue(Lc, Enums) then
+    for var E: TEnumValueDecl in Enums do
+      if (E.OwnerTypeId > 0) or (E.OwnerRoutineId > 0) then Tie:= True
+      else if not E.Scoped then Weigh(E.Id, E.FileId, E.Section);
+  Result:= if Tie then 0 else Near;
+end;
+
+function TCallResolver.UnitScopeWriteTarget(const ARef: TReference; out AReason: string): Int64;
+var
+  ALc: string; { the nested routines read it }
 
   { Whether a declaration in AFileId / ASection belongs to rung ARung: 1 is the
     writing file itself (both sections), 2 the interface of a unit it uses. }
   function OnRung(ARung: Integer; AFileId: Int64; const ASection: string): Boolean;
   begin
-    Result:= if ARung = 1 then DeclInRefUnit(AFileId, ARefFileId)
-             else (AFileId <> ARefFileId) and SameText(ASection, 'interface')
-                  and CandInScope(ARefFileId, AFileId);
+    Result:= if ARung = 1 then DeclInRefUnit(AFileId, ARef.FileId)
+             else (AFileId <> ARef.FileId) and SameText(ASection, 'interface')
+                  and CandInScope(ARef.FileId, AFileId);
+  end;
+
+  function EnumsOnRung(ARung: Integer): Integer;
+  begin
+    Result:= 0;
+    var E: TList<TEnumValueDecl>;
+    if FNameToEnumValues.TryGetValue(ALc, E) then
+      for var V: TEnumValueDecl in E do
+        if not V.Scoped and OnRung(ARung, V.FileId, V.Section) then Inc(Result);  { E14: a scoped value competes with nothing }
   end;
 
   { Non-value declarations of the name on rung ARung: routines, types, enum values. }
   function OthersOnRung(ARung: Integer): Integer;
   var
     L: TList<TSymbol>       ;
-    E: TList<TEnumValueDecl>;
     S: TSymbol              ;
-    V: TEnumValueDecl       ;
   begin
-    Result:= 0;
+    Result:= EnumsOnRung(ARung);
     if FNameToRoutines.TryGetValue(ALc, L) then
       for S in L do
         if OnRung(ARung, S.FileId, S.Section) then Inc(Result);
     if FNameToCands.TryGetValue(ALc, L) then
       for S in L do
         if OnRung(ARung, S.FileId, S.Section) then Inc(Result);
-    if FNameToEnumValues.TryGetValue(ALc, E) then
-      for V in E do
-        if not V.Scoped and OnRung(ARung, V.FileId, V.Section) then Inc(Result);  { E14: a scoped value competes with nothing }
   end;
 
 var
@@ -15716,6 +16109,7 @@ var
   Found  : Int64         ;
 begin
   Result := 0;
+  ALc    := LowerCase(ARef.NameText);
   AReason:= 'not-found';
   for Rung:= 1 to 2 do
   begin
@@ -15736,6 +16130,9 @@ begin
       Exit(Found);
     end;
     AReason:= if Values = 0 then 'routine' else 'ambiguous';
+    var OthersOfOtherKind: Integer:= Others - EnumsOnRung(Rung);
+    if (Values > 0) and (OthersOfOtherKind = 0) then Result:= NearestUnitValue(ARef);
+    if Result > 0 then AReason:= '';
     Exit;                                         { the nearest rung ANSWERS }
   end;
 end;
@@ -15788,7 +16185,8 @@ begin
       scope nor the lexical rungs run for it. }
     ViaSelf:= True;
     EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-    Result:= LookupMemberOnType(ClassId, ARef.NameText).Id;
+    Result:= HelperValueAt(ClassId, ARef.NameText, ARef).Id; { 2.9 W3-3 }
+    if Result <= 0 then Result:= LookupMemberOnType(ClassId, ARef.NameText, ARef.EnclosingSymbolId).Id;
     FWriteReceiver:= ClassId;
     if Result <= 0 then
     begin
@@ -15819,7 +16217,7 @@ begin
     Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason);
     { Nothing nearer declares the name: the unit, then the units it uses. }
     if (Result = 0) and (AReason = '') then
-      Result:= UnitScopeWriteTarget(ARef.FileId, LowerCase(ARef.NameText), AReason);
+      Result:= UnitScopeWriteTarget(ARef, AReason);
   end;
   TallyWrite(AReason);
 end;
@@ -15887,6 +16285,7 @@ var
   IsFor: Boolean    ;
 begin
   APending:= False;
+  if EndedWithAnonMethod(ADecl, AFileId, ALine, ACol) then Exit(False);
   { 1.71: an inline const lives in its block like an inline var; a section const covers its routine. }
   if (ADecl.Kind <> skLocalVar) and not IsInlineConst(ADecl) then Exit(True);
   Lines:= LinesOf(AFileId);
@@ -16314,7 +16713,7 @@ begin
   EnclosingClassChainDeclares(ASite.EnclosingSymbolId, '', ClassId);
   if ClassId > 0 then
   begin
-    ADecl:= NearestClassMember(ClassId, AName);
+    ADecl:= NearestClassMember(ClassId, AName, ASite.EnclosingSymbolId);
     if ADecl.Id > 0 then
       Exit(if (ADecl.Kind = skField) or (AIterating and (ADecl.Kind = skProperty)) then Trim(ADecl.Signature) else '');
     { Nothing on the project chain: an outer class or a library ancestor may still declare it. }
@@ -17119,7 +17518,7 @@ begin
   EnclosingClassChainDeclares(ASite.EnclosingSymbolId, '', ClassId);
   if ClassId > 0 then
   begin
-    if NearestClassMember(ClassId, AHead).Id > 0 then Exit(MemberResultText(ClassId, AHead, AFile, AScope));
+    if NearestClassMember(ClassId, AHead, ASite.EnclosingSymbolId).Id > 0 then Exit(MemberResultText(ClassId, AHead, AFile, AScope));
     { Nothing on the project chain: an outer class or a library ancestor may still declare it. }
     var Outer: TSymbol:= SymbolById(SymbolById(ClassId).ParentId);
     var Hidden: Boolean:= (Outer.Id > 0) and (Outer.Kind in TYPE_KINDS);
@@ -17861,7 +18260,8 @@ begin
   if Kids = nil then Exit;
   Values:= [];
   for S in Kids do
-    if (S.Kind in [skLocalVar, skParam]) and SameText(S.Name, AName) then InsertNearestFirst(Values, S);
+    if (S.Kind in [skLocalVar, skParam]) and SameText(S.Name, AName)
+       and not EndedWithAnonMethod(S, ARef.FileId, ARef.StartLine, ARef.StartCol) then InsertNearestFirst(Values, S);
   ADeclared:= Length(Values) > 0;
   for S in Values do
     if LocalScopeCovers(S, ARef.FileId, ARef.StartLine, ARef.StartCol) then Exit(S);
@@ -17884,7 +18284,8 @@ begin
     Values:= [];
     if Kids <> nil then
       for var S: TSymbol in Kids do
-        if (S.Kind in [skLocalVar, skParam]) and SameText(S.Name, AName) then InsertNearestFirst(Values, S);
+        if (S.Kind in [skLocalVar, skParam]) and SameText(S.Name, AName)
+       and not EndedWithAnonMethod(S, ARef.FileId, ARef.StartLine, ARef.StartCol) then InsertNearestFirst(Values, S);
     for var S: TSymbol in Values do
       if LocalScopeCovers(S, ARef.FileId, ARef.StartLine, ARef.StartCol) then Exit(S);
     Scope:= SymbolById(Scope.ParentId);
@@ -18496,7 +18897,7 @@ begin
     Lc    := LowerCase(ARef.NameText);
     Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason, Pending);
     if (Result = 0) and (AReason = '') then
-      Result:= UnitScopeWriteTarget(ARef.FileId, Lc, AReason);
+      Result:= UnitScopeWriteTarget(ARef, AReason);
     if (Result > 0) and (SymbolById(Result).Kind not in VALUE_KINDS) then
     begin
       Result := 0;
@@ -19069,24 +19470,20 @@ begin
   // 3. look the method up on the resolved type + its ancestor chain.
   if TypeId > 0 then
   begin
-    { 2.9 RESOLVE29: a method of the active helper hides the type's own one of that name. }
-    var MemberOwner: Int64:= TypeId;
-    if (Rcv <> '') and not SameText(Rcv, 'Self') and not SameText(Rcv, 'inherited') then
+    { 2.9 RESOLVE29 / W3-3: a method of the active helper hides the type's own one of that name, `overload` routines
+      of both are one set, and what the site may not see is passed over: also for a bare or Self call in a method.
+      A bare call that no visible member answers goes on to the unit. }
+    var Inside : Boolean    := (Rcv = '') or SameText(Rcv, 'Self');
+    var Outcome: TSiteLookup:= slNone;
+    var ByType : Boolean    := SameText(Rcv, 'inherited') or (Inside and (SymbolById(TypeId).Kind not in TYPE_KINDS));
+    Target:= 0;
+    if not ByType then Target:= LookupMethodAtSite(TypeId, ACallRef, ArgCount, ArgsKnown, Inside, Rcv, Conf, Outcome);
+    if Outcome = slOpen then Exit;
+    if (Target <= 0) and (ByType or (Rcv <> '')) then
     begin
-      var Hidden: Boolean;
-      if MemberLevelOf(TypeId, ACallRef.NameText, ACallRef, MemberOwner, Hidden) <> wmRoutine then MemberOwner:= TypeId;
-      for var A: TTypeAncestor in AncestorsOf(TypeId) do
-        if A.SymbolId = MemberOwner then MemberOwner:= TypeId; { an ancestor's own method is the plain lookup's }
+      Target:= LookupMethodOnType(TypeId, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
+      if Target <= 0 then Target:= LookupMethodOnType(ReExportedType(TypeId), ACallRef.NameText, ArgCount, ArgsKnown, Conf);
     end;
-    Target:= LookupMethodOnType(MemberOwner, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
-    { the helper's overloads join the type's own ones; a tie between them is no proof that the helper answers }
-    if (MemberOwner <> TypeId) and (Conf = 'ambiguous') then
-    begin
-      var Own: Int64:= LookupMethodOnType(TypeId, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
-      if Own > 0 then Target:= Own;
-      Conf:= 'ambiguous';
-    end;
-    if Target <= 0 then Target:= LookupMethodOnType(ReExportedType(TypeId), ACallRef.NameText, ArgCount, ArgsKnown, Conf);
     { 2.3 XRES23B X1: a bare call in a plain routine types to the UNIT; its own `overload` routines join the used
       units' (one set), as on rung 4 }
     if (Target > 0) and (Rcv = '') and (SymbolById(TypeId).Kind in [skUnit, skProgram, skPackage]) then
@@ -20069,7 +20466,7 @@ begin
     begin
       var ClassId: Int64;
       EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-      var Member: TSymbol:= if ClassId > 0 then LookupMemberOnType(ClassId, Iterable) else Default(TSymbol);
+      var Member: TSymbol:= if ClassId > 0 then LookupMemberOnType(ClassId, Iterable, ARef.EnclosingSymbolId) else Default(TSymbol);
       if (Member.Id > 0) and (Member.Kind = skField) then TypeText:= Member.Signature;
     end;
   end;

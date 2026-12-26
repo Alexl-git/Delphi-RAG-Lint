@@ -2,7 +2,7 @@ dot-int|OMain.TA.F|bind
 dot-int-var|OMain.TA.F|bind
 dot-text|OMain.TA.F|bind
 dot-pointer|OMain.TAHelper.F|bind
-dot-nil|OMain.TAHelper.F|leak
+dot-nil|OMain.TAHelper.F|bind
 dot-other-text|OMain.TAHelper.G|bind
 dot-other-int|OMain.TA.G|bind
 dot-same|OMain.TAHelper.H|bind
