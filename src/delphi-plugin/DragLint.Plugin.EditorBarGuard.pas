@@ -36,7 +36,7 @@ procedure UnguardEditorBars;
 
 /// <summary>How many window recreations were moved behind a paint since the plugin was loaded.</summary>
 /// <returns>0 when the IDE never asked for one during a paint.</returns>
-function EditorBarRecreatesDeferred: Integer;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-26 IDECLOSE29: public for area v290ideclose29, which the plugin's index does not hold
+function EditorBarRecreatesDeferred: Integer;  // dl:ok unused-public-symbol@0bfd -- REVIEWED 2026-12-26 IDECLOSE29: public for area v290ideclose29, which the plugin's index does not hold
 
 implementation
 

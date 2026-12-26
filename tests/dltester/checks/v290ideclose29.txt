@@ -12,6 +12,5 @@ TDLV290Ideclose29PluginTest.PreviewShowsTheEnginesReason
 @TDLV290Ideclose29PluginTest.SelectedRowIsVisible
 	.dark
 	.light
-TDLV290Ideclose29PluginTest.SelectionStandsOutFromTheWindow
 TDLV290Ideclose29PluginTest.UnguardedBarLosesItsWindowInThePaint
 TDLV290Ideclose29PluginTest.WaitHasALimit

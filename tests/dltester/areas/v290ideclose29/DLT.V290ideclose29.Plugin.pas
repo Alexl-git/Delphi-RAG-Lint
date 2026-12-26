@@ -90,10 +90,11 @@ type
     function IsOpen: TFunc<Boolean>;
     function Note: TProc<string>;
     function Command: TProc;
+    procedure Pump(pMs: Cardinal; pUntilRun: Boolean = False);
     procedure PumpUntilRun(pLimitMs: Cardinal);
   end;
 
-procedure TRecreatingBar.WMPaint(var pMessage: TWMPaint);
+procedure TRecreatingBar.WMPaint(var pMessage: TWMPaint); // dl:ok message-handler-without-inherited@b94d -- the paint itself is not wanted: only what happens inside it
 begin
   Before:= WindowHandle;
   Perform(CM_RECREATEWND, 0, 0);
@@ -125,14 +126,19 @@ begin
     end;
 end;
 
+procedure TNotes.Pump(pMs: Cardinal; pUntilRun: Boolean);
+begin
+  var Stop: UInt64:= GetTickCount64 + pMs;
+  while (GetTickCount64 < Stop) and not (pUntilRun and (Runs > 0)) do
+  begin
+    Application.ProcessMessages; // dl:ok processmessages-in-loop@6635 -- a test has no message loop of its own; the timer under test needs one
+    Sleep(5); // dl:ok sleep-in-vcl@365e -- no user interface: gives the timer time without a full core
+  end;
+end;
+
 procedure TNotes.PumpUntilRun(pLimitMs: Cardinal);
 begin
-  var Stop: UInt64:= GetTickCount64 + pLimitMs;
-  while (Runs = 0) and (GetTickCount64 < Stop) do
-  begin
-    Application.ProcessMessages;
-    Sleep(5);
-  end;
+  Pump(pLimitMs, {pUntilRun=}True);
 end;
 
 function NewBar(pForm: TForm): TRecreatingBar;
@@ -222,8 +228,7 @@ begin
     Notes.PumpUntilRun(PUMP_LIMIT_MS);
     Assert.AreEqual(1, Notes.Runs, 'runs after the job');
     Assert.AreEqual('', Notes.Text, 'the note is still there');
-    Sleep(SHORT_LIMIT_MS);
-    Application.ProcessMessages;
+    Notes.Pump(SHORT_LIMIT_MS);
     Assert.AreEqual(1, Notes.Runs, 'it ran again');
   finally
     CancelIndexWait;
@@ -254,8 +259,7 @@ begin
     WhenIndexReady('Rename Symbol', Notes.IsOpen(), Notes.Note(), Notes.Command());
     Notes.Open:= False;
     Notes.PumpUntilRun(PUMP_LIMIT_MS);
-    Sleep(SHORT_LIMIT_MS);
-    Application.ProcessMessages;
+    Notes.Pump(SHORT_LIMIT_MS);
     Assert.AreEqual(1, Notes.Runs, 'two key presses, one dialog');
     Notes.Open:= True;
     WhenIndexReady('Rename Symbol', Notes.IsOpen(), Notes.Note(), Notes.Command());
@@ -299,7 +303,7 @@ end;
 procedure TDLV290Ideclose29PluginTest.SelectedRowIsVisible(pDark: Boolean);
 begin
   var Hooks: TThemeHooks:= Default(TThemeHooks);
-  if pDark then Hooks.Color:= DarkColors else Hooks.Color:= LightColors;  // dl:ok ifthen-to-if-expression -- both sides are routine names; in an if expression they would be called
+  if pDark then Hooks.Color:= DarkColors else Hooks.Color:= LightColors;  // dl:ok ifthen-to-if-expression@d59d -- both sides are routine names; in an if expression they would be called
   SetThemeHooks(Hooks);
   var Form: TForm:= TForm.CreateNew(nil);
   try
