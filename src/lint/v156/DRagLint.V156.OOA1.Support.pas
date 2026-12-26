@@ -65,6 +65,7 @@ function CheckAssignmentNarrows(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.Generics.Collections
   , System.StrUtils
   , TreeSitter
@@ -171,10 +172,11 @@ begin
     if AllAliasOfTarget(AGroup, T) then Exit(True);
 end;
 
-function HasMemberNamed(const AStore, ALibStore: ISymbolStore; const AName: string; AUnitIds: TDictionary<Int64, Boolean>): Boolean;
+{ 2.9: a member of a class of the project counts when the name can mean it in the file AFileId. }
+function HasMemberNamed(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const AName: string; AUnitIds: TDictionary<Int64, Boolean>): Boolean;
 begin
   Result:= False;
-  for var S: TSymbol in AStore.FindSymbolsByExactName(AName) do
+  for var S: TSymbol in BareInReach(AStore, AFileId, AStore.FindSymbolsByExactName(AName)) do
     if not AUnitIds.ContainsKey(S.ParentId) then Exit(True);
   if ALibStore <> nil then
     for var S: TSymbol in ALibStore.FindSymbolsByExactName(AName) do
@@ -309,7 +311,7 @@ begin
               begin
                 var E: TSymbol:= ACtx.Store.GetSymbolById(R.EnclosingSymbolId);
                 if (E.ParentId <> 0) and not UnitIds.ContainsKey(E.ParentId)
-                  and HasMemberNamed(ACtx.Store, ACtx.LibStore, R.NameText, UnitIds) then Continue;
+                  and HasMemberNamed(ACtx.Store, ACtx.LibStore, FileId, R.NameText, UnitIds) then Continue;
               end;
               Reported.Add(Key, True);
               var Winner: string:= Distinct[High(Distinct)];
@@ -362,25 +364,29 @@ begin
 end;
 
 { The integer width of a type name, following simple aliases; 0 when it is not one integer type. }
-function TypeWidth(const AStore: ISymbolStore; const ATypeQName: string; out ALeaf: string): Integer;
+function TypeWidth(const AStore: ISymbolStore; AFileId: Int64; const ATypeQName: string; out ALeaf: string): Integer;
 begin
   ALeaf:= LeafName(ATypeQName);
   Result:= 0;
   if ALeaf.Contains('<') then Exit;
+  var From: Int64:= AFileId;
+  var Name: string:= ATypeQName;
   for var Hop: Integer:= 0 to MAX_ALIAS_HOPS do
   begin
     Result:= IntegerWidth(ALeaf.ToLower);
     if Result > 0 then Exit;
     var Target: string:= '';
     var Count : Integer:= 0;
-    for var S: TSymbol in AStore.FindSymbolsByExactName(ALeaf) do
+    for var S: TSymbol in TypesMeant(AStore, From, Name) do
       if S.Kind = skTypeAlias then
       begin
         Inc(Count);
         Target:= S.Signature;
+        From  := S.FileId;
       end;
     if (Count <> 1) or (Target = '') then Exit(0);
     ALeaf:= LeafName(Target);
+    Name := ALeaf;
     if ALeaf.Contains('<') or ALeaf.Contains('.') or ALeaf.Contains('(') then Exit(0);
   end;
   Result:= 0;
@@ -462,7 +468,7 @@ begin
   if not Result then
     Result:= TypedTypeAt(FCtx.Store, FPath, Integer(AName.StartPoint.Row) + 1, TAstParseCache.CharCol(FPath, AName.StartPoint), QName);
   if not Result then Exit;
-  AWidth:= TypeWidth(FCtx.Store, QName, ALeaf);
+  AWidth:= TypeWidth(FCtx.Store, FCtx.FileId, QName, ALeaf);
   Result:= AWidth > 0;
 end;
 

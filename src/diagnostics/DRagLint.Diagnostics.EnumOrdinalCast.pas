@@ -84,6 +84,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.StrUtils
@@ -247,7 +248,7 @@ var
     if StoreEnum.TryGetValue(ALowerType, Result) then Exit;
     Result:= ENUM_NONE;
     Found:= nil;
-    for var S: TSymbol in AStore.FindSymbolsByExactName(ALowerType) do
+    for var S: TSymbol in NamedInReach(AStore, AFileId, ALowerType) do
       if (S.Kind = skEnum) and SameText(S.Name, ALowerType) then Found:= Found + [S];
     if Length(Found) = 1 then
     begin

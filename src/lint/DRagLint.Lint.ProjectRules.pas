@@ -1422,12 +1422,12 @@ var
     TDataModule -- so a form deriving from a project base form needs a climb.
     Depth-capped at 8 like the sibling rule's Climb, which also stops the
     self-referential case rather than trusting the data not to contain one. }
-  function IsDataModuleClass(const AName: string; ADepth: Integer): Boolean;
+  function IsDataModuleClass(const AName: string; AFileId: Int64; ADepth: Integer): Boolean;
   begin
     Result:= False;
     if (ADepth > 8) or (Trim(AName) = '') then Exit;  // dl:ok magic-literal@90d1 -- REVIEWED 2026-11-21 SLZ-S05: literal 8; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if SameText(Trim(AName), 'TDataModule') then Exit(True);
-    for var Sy: TSymbol in AStore.FindSymbolsByExactName(Trim(AName)) do
+    for var Sy: TSymbol in NamedInReach(AStore, AFileId, Trim(AName)) do
     begin
       if Sy.Kind <> skClass then Continue;
       for var A: TTypeAncestor in AStore.GetTransitiveAncestors(Sy.Id) do
@@ -1435,7 +1435,7 @@ var
         if A.MatchesName('TDataModule') then Exit(True);
         { An UNRESOLVED leaf is where the project index stops and the class was
           declared elsewhere; climbing it by name is the only way across. }
-        if (not A.Resolved) and IsDataModuleClass(A.Name, ADepth + 1) then Exit(True);
+        if (not A.Resolved) and IsDataModuleClass(A.Name, Sy.FileId, ADepth + 1) then Exit(True);
       end;
     end;
   end;
@@ -1596,7 +1596,7 @@ begin
         whole design was built around (26 findings, the SkipRefresh story)
         survives the exclusion while ~43 plain-form edges go quiet. An
         exclusion that removed the best case would have been the wrong rule. }
-      if (E.DeclDfmRootClass <> '') and (not IsDataModuleClass(E.DeclDfmRootClass, 0)) then
+      if (E.DeclDfmRootClass <> '') and (not IsDataModuleClass(E.DeclDfmRootClass, E.DeclFileId, 0)) then
         Continue;
 
       var NV, NC: Integer;
@@ -2356,7 +2356,7 @@ end; // function
 
 { The one unique class/interface/record named AName in AStore: two indexed declarations mean the
   bare name identifies neither. }
-function ProjUniqueClass(const AStore: ISymbolStore; const AName: string; out ASym: TSymbol): Boolean;
+function ProjUniqueClass(const AStore: ISymbolStore; AFileId: Int64; const AName: string; out ASym: TSymbol): Boolean;
 var
   S   : TSymbol;
   Hits: Integer;
@@ -2364,7 +2364,7 @@ begin
   ASym:= Default(TSymbol);
   Hits:= 0;
   if AStore <> nil then
-    for S in AStore.FindSymbolsByExactName(AName) do
+    for S in NamedInReach(AStore, AFileId, AName) do
       if S.Kind in [skClass, skInterface, skRecord, skTypeAlias] then
       begin
         Inc(Hits);
@@ -2400,10 +2400,10 @@ begin
   if AFileId > 0 then
     for var S: TSymbol in AStore.FindSymbolsByExactName(AClassName) do
       if (S.FileId = AFileId) and (S.Kind = skClass) then Sym:= S;
-  if (Sym.Id = 0) and not ProjUniqueClass(Used, AClassName, Sym) then
+  if (Sym.Id = 0) and not ProjUniqueClass(Used, if Used = AStore then AFileId else 0, AClassName, Sym) then
   begin
     Used:= if ADepth = 0 then ALibStore else AStore;
-    if not ProjUniqueClass(Used, AClassName, Sym) then Exit;
+    if not ProjUniqueClass(Used, if Used = AStore then AFileId else 0, AClassName, Sym) then Exit;
   end;
   for Ch in Used.FindAllChildSymbols(Sym.Id) do
     if Ch.Name <> '' then AMembers.Add(Ch.Name);
@@ -2796,7 +2796,7 @@ begin
       if IsOverridden(C.Sym) then Continue;
       Owner:= AStore.GetSymbolById(C.Sym.ParentId);
       if (Owner.Id = C.Sym.ParentId) and (ALibStore <> nil)
-         and (Length(ALibStore.FindSymbolsByExactName(Owner.Name)) > 0) then Continue;
+         and (Length(ALibStore.FindSymbolsByQualifiedName(Owner.QualifiedName)) > 0) then Continue;
       var F: TLintFinding:= Default(TLintFinding);
       F.RuleId    := 'virtual-never-overridden';
       F.Severity  := 'hint';
@@ -2989,7 +2989,7 @@ var
     attached) and it is also the cross-store hop that takes a project-declared
     `TMyQuery = class(TFDQuery)` down to TDataSet -- the project index cannot
     resolve TFDQuery, so the climb continues in the library index by name. }
-  function Climb(const AName: string; ADepth: Integer; var ABehav: Boolean): Boolean;
+  function Climb(const AName: string; AFileId: Int64; ADepth: Integer; var ABehav: Boolean): Boolean;
   var
     Idx: Integer     ;
     S  : ISymbolStore;
@@ -3007,7 +3007,7 @@ var
     begin
       if Idx = 0 then S:= AStore else S:= ALibStore;  // dl:ok ifthen-to-if-expression@11b5 -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
       if S = nil then Continue;
-      for Sy in S.FindSymbolsByExactName(AName) do
+      for Sy in NamedInReach(S, if Idx = 0 then AFileId else 0, AName) do
       begin
         if Sy.Kind <> skClass then Continue;
         Result:= True;
@@ -3021,7 +3021,7 @@ var
             ABehav:= True;
             Exit(True);
           end;
-          if ((not A.Resolved) and (ALibStore <> nil) and (Idx = 0)) and (Climb(A.Name, ADepth + 1, ABehav)) then begin
+          if ((not A.Resolved) and (ALibStore <> nil) and (Idx = 0)) and (Climb(A.Name, Sy.FileId, ADepth + 1, ABehav)) then begin
               Result:= True;
               if ABehav then Exit(True);
             end;
@@ -3033,16 +3033,17 @@ var
   { Run-level memo. A project has a handful of distinct member types and this is
     reached only for findings whose reader .dfm actually names the declaring
     root -- zero sites on ORM3 client today. }
-  function ClassifyType(const ATypeName: string): TMemberClass;
+  function ClassifyType(const ATypeName: string; AFileId: Int64): TMemberClass;
   var
     Key  : string ;
     Behav: Boolean;
   begin
     Key:= LowerCase(Trim(ATypeName));
     if Key = '' then Exit(mcUnresolved);
+    Key:= AFileId.ToString + '|' + Key;
     if TypeMemo.TryGetValue(Key, Result) then Exit;
     Behav := False;
-    if Climb(Trim(ATypeName), 0, Behav) then
+    if Climb(Trim(ATypeName), AFileId, 0, Behav) then
       if Behav then Result:= mcBehavioural else Result:= mcResource  // dl:ok ifthen-to-if-expression@c0ba -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
     else
       Result:= mcUnresolved;
@@ -3223,7 +3224,7 @@ var
           if S.ParentId <> Result.RootClassId then Continue;
           Kids.AddOrSetValue(LowerCase(S.Name), S);
           if S.Kind <> skField then Continue;
-          Cls:= ClassifyType(S.Signature);
+          Cls:= ClassifyType(S.Signature, S.FileId);
           if Cls = mcResource then Continue;
           Result.ModuleOK:= False;
           Inc(NBad);
@@ -3267,7 +3268,7 @@ var
         begin
           ATypeText:= Trim(S.Signature);
           if ATypeText = '' then ATypeText:= 'unknown type';
-          Result   := ClassifyType(S.Signature);
+          Result   := ClassifyType(S.Signature, S.FileId);
         end;
     end;
   end;

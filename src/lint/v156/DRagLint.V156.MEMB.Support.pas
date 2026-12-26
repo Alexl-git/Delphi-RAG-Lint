@@ -437,6 +437,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.RegularExpressions
   , FireDAC.Comp.Client
@@ -843,7 +844,7 @@ var
 begin
   Key:= Format('%d:%s', [AFileId, LowerCase(AType)]);
   if FCategories.TryGetValue(Key, Result) then Exit;
-  Result:= FCtx.Store.ResolveTypeCategory(AType, AFileId);
+  Result:= CategoryInReach(FCtx.Store, AType, AFileId);
   if (Result = tcUnknown) and (FCtx.LibStore <> nil) then Result:= FCtx.LibStore.ResolveTypeCategory(AType, 0);
   if (Result = tcUnknown) and SameText(AType, ROOT_TYPES[0]) then Result:= tcClass;
   FCategories.Add(Key, Result);
@@ -855,11 +856,12 @@ var
   Leaves: TArray<string>;
   Leaf  : string;
 begin
-  if SameText(AClass, AAncestor) or FCtx.Store.IsDescendantOf(AClass, AAncestor, FCtx.FileId) then Exit(maYes);
+  if SameText(AClass, AAncestor) then Exit(maYes);
   Result:= maNo;
-  Leaves:= FCtx.Store.UnresolvedAncestorNames(AClass, FCtx.FileId);
-  { a class the project does not declare is its own open end }
-  if FCtx.Store.ResolveTypeCategory(AClass, FCtx.FileId) = tcUnknown then Leaves:= [AClass];
+  { a class the project does not declare in sight of this file is its own open end }
+  if CategoryInReach(FCtx.Store, AClass, FCtx.FileId) = tcUnknown then Leaves:= [AClass]
+  else if FCtx.Store.IsDescendantOf(AClass, AAncestor, FCtx.FileId) then Exit(maYes)
+  else Leaves:= FCtx.Store.UnresolvedAncestorNames(AClass, FCtx.FileId);
   for Leaf in Leaves do
   begin
     if SameText(Leaf, AAncestor) then Exit(maYes);
@@ -876,7 +878,7 @@ var
   Symbol  : TSymbol;
   Ancestor: TTypeAncestor;
 begin
-  Symbol:= FCtx.Store.ResolveTypeNameToClass(AClass, FCtx.FileId);
+  Symbol:= ClassInReach(FCtx.Store, AClass, FCtx.FileId);
   if Symbol.Id <= 0 then Exit(False);
   Result:= FCtx.Store.FindChildSymbolByName(Symbol.Id, ADDREF_METHOD).Id > 0;
   if Result then Exit;

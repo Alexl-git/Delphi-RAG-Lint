@@ -246,7 +246,7 @@ type
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind; static;
+    class function StoreKind(const AStore: ISymbolStore; AFileId: Int64; const AName: string): TMemaTypeKind; static;
     /// <summary><!-- drag-lint:auto sum -->ATypeName: a type as written, white space
     /// removed; a unit prefix and generic arguments are dropped.</summary>
     /// <param name="ATypeName"><!-- drag-lint:auto type -->const string</param>
@@ -679,6 +679,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   ;
@@ -923,8 +924,8 @@ begin
     CollectTypeDecls(N.NamedChild(I));
 end;
 
-{ The kind every type row of that name agrees on; mtkUnknown when there is none or they disagree. }
-class function TMemaRun.StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind;
+{ The kind every type of that name that the file AFileId can see (0: every type) agrees on; mtkUnknown when there is none or they disagree. }
+class function TMemaRun.StoreKind(const AStore: ISymbolStore; AFileId: Int64; const AName: string): TMemaTypeKind;
 var
   S   : TSymbol;
   One : TMemaTypeKind;
@@ -933,7 +934,7 @@ begin
   Result:= mtkUnknown;
   if AStore = nil then Exit;
   Seen:= False;
-  for S in AStore.FindSymbolsByExactName(AName) do
+  for S in NamedInReach(AStore, AFileId, AName) do
   begin
     case S.Kind of
       skClass    : One:= mtkClass;
@@ -966,9 +967,9 @@ begin
   if Key = '' then Exit(mtkUnknown);
   if FTypeDecls.TryGetValue(Key, Result) then Exit;
   if FKindCache.TryGetValue(Key, Result) then Exit;
-  Result:= StoreKind(FStore, Name);
+  Result:= StoreKind(FStore, if FStore = nil then 0 else FStore.FindFileIdByPath(FFile), Name);
   if Result = mtkUnknown then
-    Result:= StoreKind(FLib, Name);
+    Result:= StoreKind(FLib, 0, Name);
   FKindCache.AddOrSetValue(Key, Result);
 end;
 

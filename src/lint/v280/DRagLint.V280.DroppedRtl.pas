@@ -91,12 +91,13 @@ begin
   if LInMethod then Include(LKinds, skMethod);
   Result:= InReach(AUnit.Ctx.Store, AUnit.Ctx.FileId, AUnit.Ctx.Store.FindSymbolsByNameOfKinds(AName, LKinds)) <> nil;
 end;
-{ True when every routine AName the index knows is a function that takes the date by value and returns a date: whichever the call
+{ True when every routine AName the unit can see is a function that takes the date by value and returns a date: whichever the call
   reaches, it leaves the variable as it is. }
 function OnlyReturnsDate(AUnit: TBugShapeUnit; const AName: string): Boolean;
 begin
   if not MatchStr(AName, DATE_CHANGERS) or (AUnit.Ctx.Store = nil) then Exit(False);
-  var LRoutines: TArray<TSymbol>:= AUnit.Ctx.Store.FindSymbolsByNameOfKinds(AName, [skProcedure, skFunction, skMethod]);
+  var LRoutines: TArray<TSymbol>:= InReach(AUnit.Ctx.Store, AUnit.Ctx.FileId,
+    AUnit.Ctx.Store.FindSymbolsByNameOfKinds(AName, [skProcedure, skFunction, skMethod]));
   for var LRoutine: TSymbol in LRoutines do
   begin
     var LSignature: string:= LowerCase(LRoutine.Signature);

@@ -132,7 +132,9 @@ end;
 function LintRules(pCtx: TPxCtx; const pFile: string): TArray<string>;
 begin
   Result:= nil;
+  TDLProcess.PlainDefaults:= True;  { the language server it is compared with runs with the defaults }
   var R: TDLProcResult:= TDLProcess.Run(pCtx.Exe, ['lint', pFile, '--json'], '', ON_GAP_MS);
+  TDLProcess.PlainDefaults:= False;
   var J: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
   try
     var A: TJSONArray:= TPxJ.Arr(J);

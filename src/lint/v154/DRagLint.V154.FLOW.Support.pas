@@ -18,6 +18,7 @@ uses
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Core.Model
+  , DRagLint.Core.Interfaces
   , DRagLint.V151.Api
   , DRagLint.V154.ParamModes
   , DRagLint.Analysis.Cfg
@@ -86,6 +87,7 @@ type
   TFlowRun = class  // dl:ok high-response@2180 -- REVIEWED 2026-11-24 v154 FLOW: one walker per file run; the rules share its node lists and tree helpers
   strict private
     FCtx      : TV151FileCtx;
+    FNamesOf  : Int64;                 { the file that writes the type name asked about }
     FSrc      : TBytes;
     FRoutines : TList<TTSNode>;
     FCalls    : TList<TTSNode>;
@@ -213,6 +215,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ManagedName(const AType: string; ADepth: Integer): Boolean;
+    function InSight(const AStore: ISymbolStore; AFileId: Int64; const AName: string): TArray<TSymbol>;
+    function ManagedAlias(const AStore: ISymbolStore; const AAlias: TSymbol; ADepth: Integer): Boolean;
     /// <param name="ADecl"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: HasChild(ADecl,
@@ -753,6 +757,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MethodFixed(const ASymbol: TSymbol): Boolean;
+    function HeirHasInterfaces(AClassId: Int64): Boolean;
     /// <param name="ASql"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: not Query.Eof.</returns>
@@ -1266,12 +1271,12 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.RegularExpressions
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , TreeSitterLib
-  , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Storage.SQLite
   , DRagLint.Analysis.DataFlow
@@ -1621,6 +1626,7 @@ var
 begin
   inherited Create;
   FCtx      := ACtx;
+  FNamesOf  := ACtx.FileId;
   FRoutines := TList<TTSNode>.Create;
   FCalls    := TList<TTSNode>.Create;
   FAddresses:= TList<TTSNode>.Create;
@@ -1749,7 +1755,26 @@ begin
   end;
 end;
 
-{ A declared type name: this unit first, then the index, then the library; every row of the name must agree. }
+{ The symbols of a name that the file AFileId can mean; the library has no such file, there it is every symbol. }
+function TFlowRun.InSight(const AStore: ISymbolStore; AFileId: Int64; const AName: string): TArray<TSymbol>;
+begin
+  Result:= AStore.FindSymbolsByExactName(AName);
+  if AStore = FCtx.Store then Result:= InReach(AStore, AFileId, Result);
+end;
+
+{ The target of an alias is a name of the unit that declares the alias. }
+function TFlowRun.ManagedAlias(const AStore: ISymbolStore; const AAlias: TSymbol; ADepth: Integer): Boolean;
+begin
+  var Before: Int64:= FNamesOf;
+  if AStore = FCtx.Store then FNamesOf:= AAlias.FileId;
+  try
+    Result:= ManagedText(FlatText(AAlias.Signature), ADepth);
+  finally
+    FNamesOf:= Before;
+  end;
+end;
+
+{ A declared type name: this unit first, then the types of the project in sight, then the library; every row must agree. }
 function TFlowRun.ManagedName(const AType: string; ADepth: Integer): Boolean;
 var
   Decl  : TTSNode;
@@ -1761,10 +1786,10 @@ begin
   for Store in [FCtx.Store, FCtx.LibStore] do
   begin
     if Store = nil then Continue;
-    for Symbol in Store.FindSymbolsByExactName(AType) do
+    for Symbol in InSight(Store, FNamesOf, AType) do
     begin
       if Symbol.Kind not in [skInterface, skTypeAlias, skClass, skRecord, skEnum, skClassRef] then Continue;
-      Result:= (Symbol.Kind = skInterface) or ((Symbol.Kind = skTypeAlias) and ManagedText(FlatText(Symbol.Signature), ADepth));
+      Result:= (Symbol.Kind = skInterface) or ((Symbol.Kind = skTypeAlias) and ManagedAlias(Store, Symbol, ADepth));
       if not Result then Exit;
     end;
     if Result then Exit;
@@ -1926,7 +1951,7 @@ function TFlowRun.HasEnumLabels(const ACase: TTSNode): Boolean;
       if HasNode(Decl, ['declEnum']) and TRegEx.IsMatch(Text(Decl), '\b' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]) then Exit(True);
     for Store in [FCtx.Store, FCtx.LibStore] do
       if Store <> nil then
-        for Symbol in Store.FindSymbolsByExactName(AName) do
+        for Symbol in InSight(Store, FCtx.FileId, AName) do
           if Symbol.Kind = skEnumValue then Exit(True);
   end;
 
@@ -2051,14 +2076,14 @@ begin
   else if (Node.NodeType = 'exprDot') and MatchStr(Flat(Node.ChildByField('lhs')), OWN_PREFIXES) then Result:= Lower(Node.ChildByField('rhs'));
 end;
 
-{ Every routine row of the index with the name carries the noreturn directive. }
+{ Every routine of the index that the name can mean here carries the noreturn directive. }
 function TFlowRun.IndexedNeverReturns(const AName: string): Boolean;
 var
   Symbol: TSymbol;
 begin
   Result:= False;
   if FCtx.Store = nil then Exit;
-  for Symbol in FCtx.Store.FindSymbolsByExactName(AName) do
+  for Symbol in NamedInReach(FCtx.Store, FCtx.FileId, AName) do
   begin
     if Symbol.Kind not in [skProcedure, skFunction, skMethod] then Continue;
     Result:= MatchText(NO_RETURN_DIRECTIVE, SplitString(Symbol.Directives, ' '));
@@ -2474,12 +2499,23 @@ begin
   end;
 end;
 
-{ A method a form file, an interface or a class with interfaces may dictate. }
+{ Some descendant of the class lists an interface: it may take the method for one of that interface. }
+function TFlowRun.HeirHasInterfaces(AClassId: Int64): Boolean;
+begin
+  Result:= False;
+  for var Heir: string in FCtx.Store.FindDescendantNames(FCtx.Store.GetSymbolById(AClassId).Name) do
+    for var Symbol: TSymbol in FCtx.Store.FindSymbolsByNameOfKinds(Heir, [skClass]) do
+      if Symbol.Heritage.Contains(',') then Exit(True);
+end;
+
+{ A method a form file, an interface or a class with interfaces may dictate. 2.9: a method of that name in an interface that
+  has nothing to do with the class dictates nothing. }
 function TFlowRun.MethodFixed(const ASymbol: TSymbol): Boolean;
 begin
   if (ASymbol.Kind <> skMethod) or (not MatchStr(Trim(ASymbol.Modifiers), CODE_VISIBILITY)) then Exit(True);
   Result:= FCtx.Store.GetSymbolById(ASymbol.ParentId).Heritage.Contains(',') or
-    HasRows('SELECT 1 FROM symbols m JOIN symbols i ON i.id = m.parent_id AND i.kind = ''interface'' WHERE m.name = :n COLLATE NOCASE LIMIT 1', ASymbol.Name);
+    (HasRows('SELECT 1 FROM symbols m JOIN symbols i ON i.id = m.parent_id AND i.kind = ''interface'' WHERE m.name = :n COLLATE NOCASE LIMIT 1', ASymbol.Name)
+      and HeirHasInterfaces(ASymbol.ParentId));
 end;
 
 { Somebody else dictates the signature: a directive, an event, an interface, or the routine is used as a value. }
@@ -2522,11 +2558,11 @@ function TFlowRun.MemberOnlyRead(const AName, AType: string): Boolean;
 var
   Symbol: TSymbol;
 begin
-  case FCtx.Store.ResolveTypeCategory(AType, FCtx.FileId) of
+  case CategoryInReach(FCtx.Store, AType, FCtx.FileId) of
     tcClass, tcInterface: Result:= True;
     tcRecord:
       begin
-        Symbol:= FCtx.Store.ResolveTypeNameToClass(AType, FCtx.FileId);
+        Symbol:= ClassInReach(FCtx.Store, AType, FCtx.FileId);
         Result:= (Symbol.Id > 0) and (FCtx.Store.FindChildSymbolByName(Symbol.Id, AName).Kind = skField);
       end;
   else
@@ -2621,7 +2657,7 @@ begin
   for Store in [FCtx.Store, FCtx.LibStore] do
   begin
     if Store = nil then Continue;
-    for Symbol in Store.FindSymbolsByExactName(Name) do
+    for Symbol in InSight(Store, FCtx.FileId, Name) do
     begin
       if Symbol.Kind not in [skInterface, skTypeAlias, skClass, skRecord, skEnum, skClassRef] then Continue;
       Result:= Symbol.Kind = skRecord;
@@ -2926,7 +2962,7 @@ begin
   for Store in [FCtx.Store, FCtx.LibStore] do
   begin
     if Store = nil then Continue;
-    for Symbol in Store.FindSymbolsByExactName(AType) do
+    for Symbol in InSight(Store, FCtx.FileId, AType) do
       if Symbol.Kind in [skClass, skInterface, skRecord, skEnum, skTypeAlias, skClassRef] then Exit(Symbol.Kind = skClass);
   end;
   Result:= True;
