@@ -96,8 +96,8 @@
     "version": "2.3.0"
   },
   "features/chart-questions.md": {
-    "hash": "30c504c1468b08d92cb030a89b37ac0d3aad78c81b07b18c21f84a4ae369437d",
-    "version": "2.6.0"
+    "hash": "2eef4e93a9b732202410ff8f611dbfa1b151bba912f5fe3216fe570d5a6feef3",
+    "version": "2.8.0"
   },
   "features/charts-and-the-ide.md": {
     "hash": "7451b6d8628d3ce8e48706d61c5660800837123aa1a7a0b65cb428b4596ae4b9",
@@ -696,8 +696,8 @@
     "version": "2.4.0"
   },
   "features/hover-at-cursor.md": {
-    "hash": "921448526908a4d1fd9ed131305ed659481acc6c2f4a91de27c1daf27f7b9c73",
-    "version": "2.7.0"
+    "hash": "dd0a6508b6c59d155736ecef8c290d63463ee370a62befea0f6034c0a59df51a",
+    "version": "2.8.0"
   },
   "features/ide-help-line.md": {
     "hash": "0e16c8afa5a5d588c908e2de33914fb559a045124555e31a26707dab4e668191",
@@ -736,7 +736,7 @@
     "version": "2.7.0"
   },
   "features/index-db-schema.md": {
-    "hash": "be0b0b332de27cd5a1b4c74f70a7c688fc2483e175d0d644384b8759a12a8368",
+    "hash": "075d3151c4fed65cb9ebd7bb89bafd2505401f5df176a2154dae5efd18f05790",
     "version": "2.8.0"
   },
   "features/index-workers.md": {
@@ -936,7 +936,7 @@
     "version": "2.8.0"
   },
   "features/metrics.md": {
-    "hash": "04ff0d2ec441d43bf98c844f6e7b98a4596173ca75656c9632719472817f416c",
+    "hash": "6de9978544feeb5658a04f97ed492f58c82b7cdff738ded94a5efb1afd828b26",
     "version": "2.8.0"
   },
   "features/migrate-dbs.md": {
@@ -1264,7 +1264,7 @@
     "version": "2.3.0"
   },
   "features/routine-history.md": {
-    "hash": "b31708972bc7283623774acbe216b030c8d7c2f0923c4df28a82e43bf427b146",
+    "hash": "75b6b6d678dece8988f7c86ac2b4f998eb41abb88cd2440bde0ec5840917b8e2",
     "version": "2.8.0"
   },
   "features/rtti-unavailable.md": {

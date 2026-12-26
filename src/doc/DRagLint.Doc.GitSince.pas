@@ -83,7 +83,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.DateUtils,
+  System.SysUtils, System.Classes, System.IOUtils, System.DateUtils, System.StrUtils,
   System.RegularExpressions, Winapi.Windows, DRagLint.Core.FileTime, DRagLint.Query.Vcs;
 
 const
@@ -236,6 +236,19 @@ const
   HG_NOT_COMMITTED = 'ffffffff';
   HG_DAY_LINE = '^[0-9a-f]{40,} (\d{4}-\d{2}-\d{2})$';
 
+var
+  GSaidFor: TArray<string>; // the folders a reason was said for, in this process
+
+{ One line on stderr per folder: the dates are optional, so the run goes on, but it says what it left out. }
+procedure SayLeftOut(const pFile, pWhy: string);
+begin
+  var Folder: string:= LowerCase(ExtractFileDir(ExpandFileName(pFile)));
+  if MatchStr(Folder, GSaidFor) then Exit;
+  GSaidFor:= GSaidFor + [Folder];
+  var Why: string:= Trim(pWhy.Split([#10])[0]);
+  Writeln(ErrOutput, 'WARNING: --since: dates are left out for files in ', ExtractFileDir(ExpandFileName(pFile)), ': ', Why);
+end;
+
 class function THgDays.DayOf(const pCopy: TVcsWorkingCopy; const pFile: string; pLine: Integer): string;
 begin
   Result:= '';
@@ -246,7 +259,9 @@ begin
   begin
     var Text, Refusal: string;
     var Below:= ExtractRelativePath(IncludeTrailingPathDelimiter(pCopy.Root), pFile).Replace('\', '/');
-    FDays:= if ReadToolText(pCopy, '', Format(HG_DAYS, [Below]), 'the lines', Text, Refusal) then Text.Replace(#13, '').Split([#10]) else nil;
+    FDays:= nil;
+    if ReadToolText(pCopy, '', Format(HG_DAYS, [Below]), 'the lines', Text, Refusal) then FDays:= Text.Replace(#13, '').Split([#10])
+    else SayLeftOut(pFile, Refusal);
     FFile:= pFile;
     FTime:= Time;
     FSize:= Size;
@@ -299,7 +314,11 @@ begin
       [RepoDir, AFile, ALine, ALine, GitFile]);
 
     ExitCode := SpawnGit(Cmd, Output);
-    if ExitCode <> 0 then Exit;              // no git repo / untracked / git error
+    if ExitCode <> 0 then
+    begin { no git repo / untracked / git error }
+      SayLeftOut(AFile, if Trim(Output) = '' then Format('git gave no answer (exit %d)', [ExitCode]) else Output);
+      Exit;
+    end;
     if Trim(Output) = '' then Exit;          // no output -> nothing
 
     // Parse 'author-time <epoch>' and 'author-tz <+HHMM>' from the porcelain. If
@@ -307,8 +326,12 @@ begin
     // line was blamed to 'Not Committed Yet' (a zero/absent author-time) -> '' too.
     Result := ParsePorcelainAuthorDate(Output);
     // Result is either 'YYYY-MM-DD' or '' -- absence over a wrong fact.
-  except  // dl:ok bare-except@86a2 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
-    Result := '';                            // ANY exception -> silent degradation
+  except
+    on E: Exception do
+    begin
+      SayLeftOut(AFile, E.Message);
+      Result := ''; // ANY exception -> no date, and it is said
+    end;
   end;
 end;
 

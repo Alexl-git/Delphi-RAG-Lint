@@ -24,7 +24,9 @@ uses
   DRagLint.PipeMod.CsvText in '..\..\..\..\pipemod\DRagLint.PipeMod.CsvText.pas',
   DRagLint.PipeMod.ModuleMain in '..\..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
   PipeMod.Csv.Driver in '..\PipeMod.Csv.Driver.pas',
-  DRagLint.Core.Model in '..\..\..\..\core\DRagLint.Core.Model.pas';
+  DRagLint.Core.Model in '..\..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.Encoding in '..\..\..\..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\..\..\core\DRagLint.Core.FormText.pas';
 
 const
   CRLF = #13#10;

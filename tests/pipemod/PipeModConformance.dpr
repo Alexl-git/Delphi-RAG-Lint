@@ -31,7 +31,9 @@ uses
   PipeMod.Conformance in 'PipeMod.Conformance.pas',
   PipeMod.ConfFixture.Paradox in 'fixtures\paradox\PipeMod.ConfFixture.Paradox.pas',
   PipeMod.XlsxFixture in 'PipeMod.XlsxFixture.pas',
-  PipeMod.ConfFixture.Excel in 'PipeMod.ConfFixture.Excel.pas';
+  PipeMod.ConfFixture.Excel in 'PipeMod.ConfFixture.Excel.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas';
 
 const
   EXIT_GREEN = 0;

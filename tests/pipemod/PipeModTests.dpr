@@ -44,7 +44,9 @@ uses
   DRagLint.FieldRepo.RegenProc in '..\..\src\sql\DRagLint.FieldRepo.RegenProc.pas',
   DRagLint.FieldRepo.RegenSql in '..\..\src\sql\DRagLint.FieldRepo.RegenSql.pas',
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
-  DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas';
+  DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas';
 
 const
   CANARY = 'Canary-Secret-4711';

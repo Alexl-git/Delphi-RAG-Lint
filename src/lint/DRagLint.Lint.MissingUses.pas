@@ -699,17 +699,30 @@ var
     end;
   end;
 
-  { True when the class of AMethod, a class around it or an ancestor of one of them is named in AOwners. Ancestors are followed
-    by name through every store: the chain of a project class ends where the library begins. }
+  { True when the class of AMethod, a class around it or an ancestor of one of them is named in AOwners. In the
+    index of the file they are followed by id; the chain ends where the library begins, and goes on there by name. }
   function InheritsFromAny(const AMethod: TSymbol; const AOwners: TArray<string>): Boolean;
   const
     MAX_CLASSES = 200;
+  var
+    Names: TArray<string>;
+
+    procedure AddAncestors(const AStore: ISymbolStore; AClassId: Int64);
+    begin
+      for var A: TTypeAncestor in AStore.GetTransitiveAncestors(AClassId) do
+      begin
+        var Bare: string:= Copy(A.Name, LastDelimiter('.', A.Name) + 1, MaxInt);
+        if not MatchText(Bare, Names) then Names:= Names + [Bare];
+      end;
+    end;
+
   begin
-    var Names: TArray<string>:= nil;
+    Names:= nil;
     var Up: TSymbol:= if AMethod.ParentId > 0 then AFileStore.GetSymbolById(AMethod.ParentId) else Default(TSymbol);
     while (Up.Id > 0) and IsTypeKind(Up.Kind) do
     begin
       Names:= Names + [Up.Name];
+      AddAncestors(AFileStore, Up.Id);
       Up:= if Up.ParentId > 0 then AFileStore.GetSymbolById(Up.ParentId) else Default(TSymbol);
     end;
     var I: Integer:= 0;
@@ -717,12 +730,8 @@ var
     begin
       if MatchText(Names[I], AOwners) then Exit(True);
       for var St: ISymbolStore in Stores do
-        for var S: TSymbol in St.FindSymbolsByNameOfKinds(Names[I], [skClass]) do
-          for var A: TTypeAncestor in St.GetTransitiveAncestors(S.Id) do
-          begin
-            var Bare: string:= Copy(A.Name, LastDelimiter('.', A.Name) + 1, MaxInt);
-            if not MatchText(Bare, Names) then Names:= Names + [Bare];
-          end;
+        if St <> AFileStore then
+          for var S: TSymbol in St.FindSymbolsByNameOfKinds(Names[I], [skClass]) do AddAncestors(St, S.Id);
       Inc(I);
     end;
     Result:= False;

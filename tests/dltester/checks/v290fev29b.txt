@@ -2,6 +2,7 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV290Fev29bTest.E1_Usage
 TDLV290Fev29bTest.G10_ViewEvent
+TDLV290Fev29bTest.G11_DatasetEvent
 TDLV290Fev29bTest.G1_OffIsTheOldOutput
 TDLV290Fev29bTest.G2_StreamUnchanged
 TDLV290Fev29bTest.G3_SidesDecide
@@ -17,6 +18,7 @@ TDLV290Fev29bTest.N3_LostLines
 TDLV290Fev29bTest.P1_ProgramRuns
 TDLV290Fev29bTest.P2_CompilesForWin32
 TDLV290Fev29bTest.P3_OlderFormAndEnumerations
+TDLV290Fev29bTest.R1_ReadBackFindsNothing
 TDLV290Fev29bTest.U1_NothingToDo
 TDLV290Fev29bTest.U2_Renewed
 TDLV290Fev29bTest.U3_HandEditKept

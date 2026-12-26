@@ -623,7 +623,8 @@ begin
             Gather(Decls[J], 'identifier', Ids);
             for var Id: TTSNode in Ids do
               { 2.9: a generic type is declared as IWhen<T> and used as IWhen<T> or IWhen<Integer>: the name before the < counts }
-              if (Low(Id) = Name) or StartsStr(Low(Id) + '<', Name) then Used:= True;
+              if ((Low(Id) = Name) or StartsStr(Low(Id) + '<', Name))
+                and (Id.StartByte <> Decls[J].ChildByField('name').StartByte) then Used:= True;  { IWhen = interface declares another type }
           finally
             Ids.Free;
           end;

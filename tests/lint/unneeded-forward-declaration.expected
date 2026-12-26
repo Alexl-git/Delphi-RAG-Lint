@@ -1,4 +1,7 @@
 # TNode forward (line 6) has no use before its declaration; TNeeded forward (line 11) is used by TUser
 unneeded-forward-declaration 6
+# line 20: IData without a type parameter is another type, not a use of IData<T>; line 28 IWhen<T> is used as IWhen<Integer>
+unneeded-forward-declaration 20
 # v151 INT: non-hit pins (run_rule_fixture_positive_control P3 needs >= 1 hit AND >= 1 non-hit per rule; the near-miss lines above stay silent)
 !unneeded-forward-declaration 11
+!unneeded-forward-declaration 28

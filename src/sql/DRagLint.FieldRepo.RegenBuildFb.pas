@@ -410,7 +410,7 @@ begin
       VFile := VPath;
   if VFile = '' then
     raise ERgBuildError.CreateFmt('seed %s.csv not found in %s', [pLoad.Table, FDir]);
-  FRows := ParseSeedCsv(TFile.ReadAllText(VFile, TEncoding.UTF8), VHeader);
+  FRows := ReadSeedCsv(VFile, VHeader);
   VColumns := LoadedColumns(pLoad);
   if Length(VHeader) <> Length(VColumns) then
     raise ERgBuildError.CreateFmt('seed %s has %d column(s), the table loads %d', [VFile, Length(VHeader), Length(VColumns)]);
