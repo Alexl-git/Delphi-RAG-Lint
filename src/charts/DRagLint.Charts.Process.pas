@@ -88,7 +88,7 @@ function QuoteArg(const pValue: string): string;
 implementation
 
 uses
-  Winapi.Windows, System.Classes;
+  Winapi.Windows, System.Classes, DRagLint.Core.Encoding;
 
 const
   PIPE_CHUNK = 4096;
@@ -154,7 +154,7 @@ end;
 
 function Decode(pSink: TBytesStream): string;
 begin
-  Result:= TEncoding.UTF8.GetString(pSink.Bytes, 0, Integer(pSink.Size));
+  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Copy(pSink.Bytes, 0, Integer(pSink.Size))));
 end;
 
 { Tells the whole lines of pSink that were not told yet; pTold = the bytes that were. The line end is one byte in UTF-8, so a
@@ -167,7 +167,7 @@ begin
   for var I:= pTold to Size do
     if ((I = Size) and pAll and (I > pTold)) or ((I < Size) and (pSink.Bytes[I] = Ord(LINE_END))) then
     begin
-      pOnErrLine(TEncoding.UTF8.GetString(pSink.Bytes, pTold, I - pTold).TrimRight([#13]));
+      pOnErrLine(TEncoding.UTF8.GetString(EnsureUtf8Bytes(Copy(pSink.Bytes, pTold, I - pTold))).TrimRight([#13]));
       pTold:= I + 1;
     end;
 end;

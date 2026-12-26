@@ -14,6 +14,7 @@ uses
   , Winapi.Windows
   , DragLint.Plugin.LspWriteQueue
   , DragLint.Plugin.LspStderr
+  , DRagLint.Core.Encoding
   ;
 
 /// <param name="AMsg"><!-- drag-lint:auto type -->const string</param>
@@ -491,7 +492,7 @@ var
   Stream : TFileStream;
   Line   : AnsiString ;
 begin
-  if GLogLock = nil then GLogLock:= TCriticalSection.Create;
+  if GLogLock = nil then Exit; { the unit is being unloaded }
   GLogLock.Enter;
   try
     try
@@ -614,7 +615,7 @@ begin
     if not ReadBytes(@BodyBuf[0], ContentLength) then Exit;
 
     { Decode and parse }
-    JsonStr:= TEncoding.UTF8.GetString(BodyBuf);
+    JsonStr:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(BodyBuf));
     DebugLog(Format('ReaderThread: rx %d bytes: %s', [ContentLength, Copy(JsonStr, 1, 200)]));
     JsonVal:= TJSONObject.ParseJSONValue(JsonStr);
     { Abandoned by a Stop that ran out of budget: the owner may be gone. }
@@ -1120,12 +1121,9 @@ begin
 end; // procedure
 
 initialization
+  GLogLock:= TCriticalSection.Create; { several threads log: made before the first of them starts }
 
 finalization
-if GLogLock <> nil then
-begin
-  GLogLock.Free;
-  GLogLock:= nil;
-end;
+  FreeAndNil(GLogLock);
 
 end.
