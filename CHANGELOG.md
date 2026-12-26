@@ -53,6 +53,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `explain` with the id of a run notice (`rule-skipped-budget`, `stale-index`, `lint-timings` ...) says that it is a notice of the lint run and has no code example; before, it named a lint command that makes no sense or refused the id.
 - `lint-all --jobs <n>` (1 to 32) looks at the files in n processes; the report is the same as with one. Fewer start when free memory is short, with a warning; a process that fails ends the run with exit code 2. A value that is no number from 1 to 32 is refused; before, it was ignored. With `--timings` the run also names the number of processes and their peak memory.
 - `lint-all --config <file>`: when that file declares no projects and so hides the ones of the workspace file, stderr and the notice `other-project-indexes` name the projects that were not asked.
+- `lint-all --jobs <n>` also shares the project-wide rules and the taint rules among the processes. Measured on the engine project (1,100 files) with 8 processes: 299 seconds instead of 585.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -193,6 +194,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `reconcile-project --apply` keeps the BOM, encoding and line ends of .dpr and .dproj; `uses-fix`, `exceptions-sync` and `shared-unit` do the same for units.
 - Every refactoring verb keeps the line end of each line it does not edit in a file with mixed line ends.
 - The note of a cancelled index run no longer names a total below the number of files done.
+- SARIF output, `--baseline`, `--write-baseline` (`lint`, `lint-all`, `lint-project`) and `dump-pp-lex` ended with an error when a finding was in an ANSI source with a letter outside ASCII. Fingerprints of existing baselines stay the same.
 
 ### Repository
 - A test run that selects no test fails and says why.

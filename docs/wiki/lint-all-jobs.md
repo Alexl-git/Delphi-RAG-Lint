@@ -10,13 +10,15 @@ same findings in the same order, in text, JSON and SARIF, and the same exit code
 ## What runs where
 
 1. The first process opens the index, lists the files and starts n more of itself.
-2. Each of these takes the next file from a common list, the longest files first, until none is left. Then they share the
-   check of the doc comments (`doc-drift` and its three relatives) in the same way.
-3. The first process puts what they found into the order of the files. Then it does the other project-wide rules, the review
-   markers, the baseline and the report, as it does without `--jobs`.
+2. Two of these begin with the two longest project-wide passes, `project-rules` and `taint`, one each. All others begin
+   with the files: each takes the next one from a common list, the longest files first, until none is left. Then they share
+   the check of the doc comments (`doc-drift` and its three relatives) in the same way.
+3. The first process puts what they found into the order of the files. Then it goes through the project-wide rules in their
+   order, takes over what is done and does the others, the review markers, the baseline and the report, as it does without
+   `--jobs`.
 
-Only step 2 gets faster. `--timings` shows how much of a run it is (`per-file scan` and `doc-drift` in a run without
-`--jobs`; with it the first row holds both); see [lint-all-speed](lint-all-speed).
+Only step 2 gets faster. `--timings` shows how much of a run it is (`per-file scan`, `project-rules`, `taint` and `doc-drift` in a run
+without `--jobs`; with it the first row holds all four); see [lint-all-speed](lint-all-speed).
 
 ## How many
 
@@ -26,7 +28,8 @@ Only step 2 gets faster. `--timings` shows how much of a run it is (`per-file sc
   n processes, fewer start, and a line that begins with `WARNING: lint-all: --jobs` says how many.
 - All of them together may use 2048 MB for each process and not more. `--timings` says how much memory they and the first
   process had at most, how many ran and what the limit was. In the `timings` object of `--notices-file` these are
-  `scan_peak_mb`, `scan_processes` and `scan_limit_mb`; `scan_doc_drift_cpu_seconds` is the share of `doc-drift`.
+  `scan_peak_mb`, `scan_processes` and `scan_limit_mb`; `scan_doc_drift_cpu_seconds` is the share of `doc-drift` and
+  `scan_project_wide_cpu_seconds` that of `project-rules` and `taint`.
 - A run with `--fix` uses one process and says so.
 
 ## When a process fails
@@ -34,6 +37,9 @@ Only step 2 gets faster. `--timings` shows how much of a run it is (`per-file sc
 A process that cannot start, ends early, hands back half a result or needs more memory than there is ends the run: exit
 code 2, a line `ERROR: lint-all --jobs: scan process 2 of 4 (process id 1234) ...` with its last output lines, and no report. A
 shorter report never appears.
+
+When `project-rules` or `taint` raises an error in such a process, the first process does it once more itself, and the run
+names the rule as it does without `--jobs`.
 
 When the run itself is ended, by Ctrl+C or by the task manager, Windows ends its processes with it.
 
@@ -55,8 +61,8 @@ On a PC with other work running at the same time, so take the times as a rough g
 | a business application, more rules on | 1 | 338 s | 336 s | |
 | | 4 | 174 s | 412 s | 1.6 GB |
 | drag-lint itself, 1127 files | 1 | 1687 s | 1647 s | |
-| | 8 | 585 s | 1999 s | 5.2 GB |
+| | 8 | 299 s | 1900 s | 6.6 GB |
 
-In the last run the files took 212 s; the project-wide rules, which one process does, took most of the rest.
+In the last run the work of the eight processes took 240 s and the rest, which one process does, one minute.
 
 See also [lint-all-speed](lint-all-speed), [lint-all-project-phase-speed](lint-all-project-phase-speed), [run-notices](run-notices).

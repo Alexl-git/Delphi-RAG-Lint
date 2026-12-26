@@ -11,9 +11,17 @@ interface
 uses
   System.SysUtils,
   Winapi.Windows,
+  System.Generics.Collections,
   DRagLint.Lint.ScanShard;
 
+const
+  /// <summary>More project-wide passes than this cannot be handed out.</summary>
+  MAX_SCAN_PHASES = 4;
+
 type
+  /// <summary>The kinds of work: a project-wide pass, a file, a part of doc-drift.</summary>
+  TScanWork = (swPhase, swFile, swDoc);
+
   /// <summary>The counters the parent and its scan processes share.</summary>
   /// <remarks>A named mapping. Every member may be used from any process of the run at any time.</remarks>
   TScanBoard = class
@@ -26,6 +34,8 @@ type
         Stop : Integer; { 1 = take no more files }
         Decls: Integer; { declarations of doc-drift; 0 = nobody has counted them yet }
         Parts: Integer; { parts of doc-drift handed out }
+        Phases : Integer; { project-wide passes handed out }
+        InPhase: array[0..MAX_SCAN_PHASES - 1] of Integer; { per pass the id of the process that is doing it; 0 = none }
       end;
       PCounters = ^TCounters;
     var
@@ -52,6 +62,17 @@ type
     /// <returns>The number of the part, from 0; -1 when all are taken or the run is to stop.</returns>
     /// <exception cref="EScanShard">Another process counted differently.</exception>
     function TakeDoc(ADecls: Integer): Integer;
+    /// <summary>Takes the next project-wide pass.</summary>
+    /// <param name="ACount">How many there are.</param>
+    /// <returns>Its number, from 0; -1 when all are taken or the run is to stop.</returns>
+    function TakePhase(ACount: Integer): Integer;
+    /// <summary>Says that this process has finished the pass.</summary>
+    /// <param name="APhase">What TakePhase answered.</param>
+    procedure PhaseDone(APhase: Integer);
+    /// <summary>Is the process doing a project-wide pass?</summary>
+    /// <param name="APid">Its id.</param>
+    /// <returns>True: it has no file. Once Stop is called it gets none either.</returns>
+    function IsInPhase(APid: Cardinal): Boolean;
     /// <summary>Says that a file is finished.</summary>
     /// <param name="APosition">What Take answered.</param>
     procedure Finished(APosition: Integer);
@@ -96,11 +117,15 @@ type
     /// <summary>False: doc-drift was not wanted or not done; the caller does it.</summary>
     DocsDone: Boolean;
     /// <summary>As Said, for doc-drift.</summary>
-    DocsSaid: TArray<string>;
+    DocsSaid: TArray<TArray<string>>;
+    /// <summary>The project-wide passes in the order of the plan; not complete when Stopped.</summary>
+    Phases: TArray<TShardFile>;
+    /// <summary>As Said, for them.</summary>
+    PhasesSaid: TArray<TArray<string>>;
     /// <summary>One per process.</summary>
     Totals: TArray<TShardTotals>;
-    /// <summary>What the checks wrote on stderr, in the order of the files. A line two processes wrote is there once.</summary>
-    Said: TArray<string>;
+    /// <summary>What the checks wrote on stderr, one list per element of Files. A line two processes wrote is there once.</summary>
+    Said: TArray<TArray<string>>;
     /// <summary>The most memory the scan processes had together at one moment, in bytes.</summary>
     PeakBytes: Int64;
   end;
@@ -108,8 +133,8 @@ type
 const
   /// <summary>The environment variable that makes a lint-all a scan process: folder|number.</summary>
   SCAN_WORKER_ENV = 'DRAGLINT_LINT_SCAN_WORKER';
-  /// <summary>Test seam: 'exit/2' ends process 2 after its first file, 'start/2' lets its start fail, 'cut/2' leaves its result
-  /// without the end, 'memory/2' lets it ask for memory without end.</summary>
+  /// <summary>Test seam: 'exit/2' ends process 2 after its first piece of work, 'start/2' lets its start fail, 'cut/2' leaves its result
+  /// without the end, 'memory/2' lets it ask for memory without end, 'phase/2' lets its project-wide passes raise.</summary>
   SCAN_FAULT_ENV = 'DRAGLINT_TEST_LINT_SCAN_FAULT';
   /// <summary>WaitForMultipleObjects waits for 64 at most; more processes than this bring nothing.</summary>
   MAX_SCAN_PROCESSES = 32;
@@ -128,7 +153,7 @@ function ScanPlanPath(const AFolder: string): string;
 function ShardResultPath(const AFolder: string; ANumber: Integer): string;
 
 /// <summary>Is this the process a test wants to fail?</summary>
-/// <param name="AKind">exit, start, cut or memory.</param>
+/// <param name="AKind">exit, start, cut, memory or phase.</param>
 /// <param name="ANumber">The number of the process.</param>
 /// <returns>False without the variable SCAN_FAULT_ENV.</returns>
 function ScanFaultAsked(const AKind: string; ANumber: Integer): Boolean;
@@ -143,12 +168,11 @@ implementation
 
 uses
   System.Classes,
-  System.Generics.Collections,
   System.IOUtils,
   System.Math,
   DRagLint.Core.Encoding,
   DRagLint.Core.JobObject,
-  DRagLint.Core.LintBudget;
+  DRagLint.Core.LintBudget;  // dl:ok uses-global-census@93e0 -- REVIEWED 2026-12-26 LINTSPEED29-B: the exit code of an incomplete run has one place
 
 const
   POLL_MS       = 200;
@@ -175,6 +199,8 @@ type
     FRuns   : TArray<TScanProcess>;
     FResults: TArray<TShardResult>;
     FOut    : TPoolOutcome;
+    FTexts  : TArray<TBytes>;                { what each process wrote }
+    FFirstBy: TDictionary<string, Integer>;  { a line, and the process that wrote it first in the order of the report }
     function NameOf(const ARun: TScanProcess): string;
     procedure Fail(const AText: string);
     function MakeJob: Boolean;
@@ -183,11 +209,12 @@ type
     procedure StartOne(var ARun: TScanProcess);
     procedure Reap(var ARun: TScanProcess);
     procedure EndAll;
+    procedure EndPhases;
     procedure Watch;
     procedure Collect;
     function DocParts: Integer;
-    function InOrder(ADocs: Boolean; ACount: Integer; const AWhatOf: TFunc<Integer, string>; out ASaid: TArray<string>): TArray<TShardFile>;
-    function SaidBy(const AItems: TArray<TShardFile>; const AOwner: TArray<Integer>; const AFrom: TArray<Int64>): TArray<string>;
+    function InOrder(AWork: TScanWork; ACount: Integer; const AWhatOf: TFunc<Integer, string>; out ASaid: TArray<TArray<string>>): TArray<TShardFile>;
+    function SaidBy(AOwner: Integer; const AItem: TShardFile): TArray<string>;
   public
     constructor Create(const ASetup: TPoolSetup);
     destructor Destroy; override;
@@ -235,6 +262,26 @@ begin
   if Result * DOC_PART_DECLS >= ADecls then Result:= -1;
 end;
 
+function TScanBoard.TakePhase(ACount: Integer): Integer;
+begin
+  if AtomicCmpExchange(FCounters.Stop, 0, 0) <> 0 then Exit(-1);
+  Result:= AtomicIncrement(FCounters.Phases) - 1;
+  if Result >= ACount then Exit(-1);
+  AtomicExchange(FCounters.InPhase[Result], Integer(GetCurrentProcessId));
+end;
+
+procedure TScanBoard.PhaseDone(APhase: Integer);
+begin
+  AtomicExchange(FCounters.InPhase[APhase], 0);
+end;
+
+function TScanBoard.IsInPhase(APid: Cardinal): Boolean;
+begin
+  Result:= False;
+  for var I: Integer:= 0 to MAX_SCAN_PHASES - 1 do
+    if AtomicCmpExchange(FCounters.InPhase[I], 0, 0) = Integer(APid) then Exit(True);
+end;
+
 procedure TScanBoard.Finished(APosition: Integer);
 begin
   AtomicExchange(FCounters.Last, APosition);
@@ -276,6 +323,7 @@ begin
   inherited Create;
   FSetup:= ASetup;
   FOut  := Default(TPoolOutcome);
+  FFirstBy:= TDictionary<string, Integer>.Create;
 end;
 
 destructor TScanPool.Destroy;
@@ -284,6 +332,7 @@ begin
     if Run.Handle <> 0 then CloseHandle(Run.Handle);
   if FJob <> 0 then CloseHandle(FJob);
   FBoard.Free;
+  FFirstBy.Free;
   inherited Destroy;
 end;
 
@@ -424,9 +473,22 @@ begin
     if Run.Handle <> 0 then WaitForSingleObject(Run.Handle, END_WAIT_MS);
 end;
 
+{ The run is to stop: a process in the middle of a project-wide pass has no files to hand back, and the pass can take minutes. }
+procedure TScanPool.EndPhases;
+begin
+  for var I: Integer:= 0 to High(FRuns) do
+    if not FRuns[I].Ended and FBoard.IsInPhase(FRuns[I].Pid) then
+    begin
+      TerminateProcess(FRuns[I].Handle, KILLED_CODE);
+      WaitForSingleObject(FRuns[I].Handle, END_WAIT_MS);
+      FRuns[I].Ended:= True;
+    end;
+end;
+
 { Until every process has ended, or one has failed. }
 procedure TScanPool.Watch;
 begin
+  var Told: Integer:= 0;
   while FOut.Error = '' do
   begin
     var Handles: TArray<THandle>:= nil;
@@ -443,30 +505,35 @@ begin
     else if Ready <> WAIT_TIMEOUT then Reap(FRuns[Which[Ready - WAIT_OBJECT_0]]);
     var Last: Integer;
     var Done: Integer:= FBoard.DoneCount(Last);
-    if (Done > 0) and Assigned(FSetup.OnProgress) then FSetup.OnProgress(Done, FSetup.Plan.FilePaths[FSetup.Plan.Order[Last]]);
+    if (Done <> Told) and Assigned(FSetup.OnProgress) then FSetup.OnProgress(Done, FSetup.Plan.FilePaths[FSetup.Plan.Order[Last]]);
+    Told:= Done;
     if not FOut.Stopped and Assigned(FSetup.StopAsked) and FSetup.StopAsked() then
     begin
       FOut.Stopped:= True;
       FBoard.Stop;
     end;
+    if FOut.Stopped then EndPhases;
   end;
 end;
 
 { The rows of all processes in the order of their indexes, each once. AWhatOf names one for an error. }
-function TScanPool.InOrder(ADocs: Boolean; ACount: Integer; const AWhatOf: TFunc<Integer, string>; out ASaid: TArray<string>): TArray<TShardFile>;
+function TScanPool.InOrder(AWork: TScanWork; ACount: Integer; const AWhatOf: TFunc<Integer, string>; out ASaid: TArray<TArray<string>>): TArray<TShardFile>;
 begin
   Result:= nil;
+  ASaid := nil;
   var Items: TArray<TShardFile>;
   var Owner: TArray<Integer>; { the process that did it, from 1 }
-  var From : TArray<Int64>;
   SetLength(Items, ACount);
   SetLength(Owner, ACount);
-  SetLength(From, ACount);
   for var I: Integer:= 0 to High(FResults) do
   begin
-    var Mark: Int64:= FResults[I].SaidFrom;
-    if ADocs and (FResults[I].Files <> nil) then Mark:= FResults[I].Files[High(FResults[I].Files)].SaidUpTo;
-    for var Item: TShardFile in (if ADocs then FResults[I].Docs else FResults[I].Files) do
+    var Rows: TArray<TShardFile>:= nil;
+    case AWork of
+      swPhase: Rows:= FResults[I].Phases;
+      swFile : Rows:= FResults[I].Files;
+      swDoc  : Rows:= FResults[I].Docs;
+    end;
+    for var Item: TShardFile in Rows do
     begin
       if (Item.Index < 0) or (Item.Index >= ACount) or (Owner[Item.Index] <> 0) then
       begin
@@ -475,18 +542,19 @@ begin
       end;
       Items[Item.Index]:= Item;
       Owner[Item.Index]:= I + 1;
-      From[Item.Index] := Mark;
-      Mark:= Item.SaidUpTo;
     end;
   end;
   for var I: Integer:= 0 to ACount - 1 do
-    if Owner[I] <> 0 then Result:= Result + [Items[I]]
+    if Owner[I] <> 0 then
+    begin
+      Result:= Result + [Items[I]];
+      ASaid := ASaid + [SaidBy(Owner[I], Items[I])];
+    end
     else if not FOut.Stopped then
     begin
       Fail(Format('no scan process handed back %s', [AWhatOf(I)]));
       Exit;
     end;
-  ASaid:= SaidBy(Result, Owner, From);
 end;
 
 { How many parts doc-drift has; -1 when a process did not do its share, or was not to. }
@@ -500,50 +568,46 @@ begin
   Result:= (Decls + DOC_PART_DECLS - 1) div DOC_PART_DECLS;
 end;
 
+{ In the order of the report: SaidBy counts a line for the first that wrote it. }
 procedure TScanPool.Collect;
 begin
-  FOut.Files:= InOrder(False, Length(FSetup.Plan.FilePaths), function(AIndex: Integer): string
+  SetLength(FTexts, Length(FRuns));
+  for var I: Integer:= 0 to High(FRuns) do FTexts[I]:= TFile.ReadAllBytes(FRuns[I].Said);
+  FOut.Files:= InOrder(swFile, Length(FSetup.Plan.FilePaths), function(AIndex: Integer): string
     begin
       Result:= FSetup.Plan.FilePaths[AIndex];
     end, FOut.Said);
+  FOut.Phases:= InOrder(swPhase, Length(FSetup.Plan.Phases), function(AIndex: Integer): string
+    begin
+      Result:= FSetup.Plan.Phases[AIndex];
+    end, FOut.PhasesSaid);
   var Parts: Integer:= DocParts;
   FOut.DocsDone:= (FOut.Error = '') and (Parts >= 0);
-  if FOut.DocsDone then FOut.Docs:= InOrder(True, Parts, function(AIndex: Integer): string
+  if FOut.DocsDone then FOut.Docs:= InOrder(swDoc, Parts, function(AIndex: Integer): string
     begin
       Result:= Format('part %d of doc-drift', [AIndex + 1]);
     end, FOut.DocsSaid);
   for var Item: TShardResult in FResults do FOut.Totals:= FOut.Totals + [Item.Totals];
 end;
 
-{ What each process wrote while it did an item. A message that a program writes once per run comes from every process: only the first counts. }
-function TScanPool.SaidBy(const AItems: TArray<TShardFile>; const AOwner: TArray<Integer>; const AFrom: TArray<Int64>): TArray<string>;
+{ What process AOwner wrote while it did the item. A message that a program writes once per run comes from every process: only the first counts. }
+function TScanPool.SaidBy(AOwner: Integer; const AItem: TShardFile): TArray<string>;
 begin
   Result:= nil;
-  var Texts: TArray<TBytes>;
-  SetLength(Texts, Length(FRuns));
-  for var I: Integer:= 0 to High(FRuns) do Texts[I]:= TFile.ReadAllBytes(FRuns[I].Said);
-  var FirstBy: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
-  try
-    for var Item: TShardFile in AItems do
+  if AItem.SaidUpTo <= AItem.SaidFrom then Exit;
+  var Part: string:= SaidText(Copy(FTexts[AOwner - 1], AItem.SaidFrom, AItem.SaidUpTo - AItem.SaidFrom));
+  for var Line: string in Part.TrimRight.Split([#13#10, #10]) do
+  begin
+    var First: Integer;
+    if not FFirstBy.TryGetValue(Line, First) then
     begin
-      var By: Integer:= AOwner[Item.Index];
-      if Item.SaidUpTo <= AFrom[Item.Index] then Continue;
-      var Part: string:= SaidText(Copy(Texts[By - 1], AFrom[Item.Index], Item.SaidUpTo - AFrom[Item.Index]));
-      for var Line: string in Part.TrimRight.Split([#13#10, #10]) do
-      begin
-        var First: Integer;
-        if not FirstBy.TryGetValue(Line, First) then
-        begin
-          First:= By;
-          FirstBy.Add(Line, By);
-        end;
-        if First = By then Result:= Result + [Line];
-      end;
+      First:= AOwner;
+      FFirstBy.Add(Line, AOwner);
     end;
-  finally
-    FirstBy.Free;
+    if First = AOwner then Result:= Result + [Line];
   end;
 end;
+
 function TScanPool.Run: TPoolOutcome;
 begin
   SetLength(FRuns, FSetup.Jobs);

@@ -1,5 +1,16 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290lintspeed29bAnsiSourceTest.ABaselineIsWrittenAndRead
+	.ansi
+	.utf8
+TDLTV290lintspeed29bAnsiSourceTest.DumpPpLexReadsIt
+@TDLTV290lintspeed29bAnsiSourceTest.SarifIsWritten
+	.ansi
+	.utf8
+@TDLTV290lintspeed29bAnsiSourceTest.TheFingerprintIsTheOneOf280
+	.ansi
+	.bom
+	.utf8
 @TDLTV290lintspeed29bScanJobsTest.V290lintspeed29bCheck
 	.D doc-drift in the scan processes: the same bytes
 	.D the scan processes did doc-drift, in more than one part
@@ -15,6 +26,11 @@
 	.N little free memory: fewer processes, a warning, the same bytes
 	.N no folder of a run is left
 	.N without --jobs there is one process
+	.P a pass that fails in its scan process is done by the run itself: the same bytes
+	.P a project rule that raises: the same bytes and the same skipped rule
+	.P a stand-down does not wait for a project-wide pass
+	.P project-rules in a scan process: the same bytes
+	.P taint in a scan process: the same bytes
 	.S --baseline: the same bytes
 	.S --rule with one per-file rule: the same bytes
 	.S JSON: the same bytes

@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V290lintspeed29b.AnsiSource,
   DLT.V290lintspeed29b.ScanJobs,    // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V290lintspeed29b.ShardFile;
 
