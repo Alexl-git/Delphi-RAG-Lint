@@ -144,6 +144,8 @@ type
     AsJson          : Boolean       ;
     JsonWrap        : Boolean       ; // 2.8 JSON28: `cycles --json` -- the documents under their schema names
     DryRun          : Boolean       ;
+    /// <summary>rule-allow --revoke: takes the permission back.</summary>
+    Revoke          : Boolean       ;
     ShowDiff        : Boolean       ; // v(row 2): `format --diff` -- format a COPY, print the diff, write nothing
     Watch           : Boolean       ;
     Interval        : Integer       ;

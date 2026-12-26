@@ -1048,6 +1048,13 @@
         <DCCReference Include="DRagLint.CLI.MigrateDbs.pas"/>
         <DCCReference Include="DRagLint.CLI.Workspace.pas"/>
         <DCCReference Include="DRagLint.CLI.Sql.pas"/>
+        <DCCReference Include="DRagLint.CLI.IndexRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.IndexRule.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleFile.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleTrust.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleServed.pas"/>
+        <DCCReference Include="..\sql\DRagLint.Sql.StoppableFunctions.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.IndexRuleRun.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Shutdown.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRunMark.pas"/>

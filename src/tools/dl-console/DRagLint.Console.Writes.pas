@@ -73,7 +73,7 @@ const
     (Words: 'index'; AskFlags: '--rebuild;--recompile;--fresh;--all'; NeedsFlag: '--project'; DbFlag: '--db';
      Why: 'index of the chosen project is the daily command: it refills its own index and can be repeated';
      AskReason: 'this index run rebuilds, covers every project, or writes a database that is not the chosen project''s own'));
-  RULES: array[0..14] of TDLWriteRule = (
+  RULES: array[0..15] of TDLWriteRule = (
     (Words: ''; Flag: '--apply'; Unless: '--dry-run'; Reason: '--apply writes the source files or the data the command names'),
     (Words: ''; Flag: '--in-place'; Unless: '--dry-run'; Reason: '--in-place overwrites the real files'),
     (Words: 'format'; Flag: ''; Unless: '--dry-run;--diff'; Reason: 'format rewrites the file in place'),
@@ -82,6 +82,7 @@ const
     (Words: 'mcp-config'; Flag: ''; Unless: '--dry-run'; Reason: 'mcp-config writes the configuration file of an AI client'),
     (Words: 'protocol register'; Flag: ''; Unless: '--dry-run'; Reason: 'protocol register changes the registry of the current user'),
     (Words: 'protocol unregister'; Flag: ''; Unless: '--dry-run'; Reason: 'protocol unregister changes the registry of the current user'),
+    (Words: 'rule-allow'; Flag: ''; Unless: '--dry-run'; Reason: 'rule-allow lets the rules that came with a project run on this machine'),
     (Words: 'stop-now'; Flag: ''; Unless: '--dry-run'; Reason: 'stop-now ends the running engines'),
     (Words: 'ide-release'; Flag: ''; Unless: '--status'; Reason: 'ide-release changes the hold that keeps the IDE plugin from starting engines'),
     (Words: 'rules disable'; Flag: ''; Unless: ''; Reason: 'rules disable writes the lint configuration'),

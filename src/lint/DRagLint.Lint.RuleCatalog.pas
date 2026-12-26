@@ -204,7 +204,7 @@ type
     Category       : string;  // one of the 12 canonical buckets
     Title          : string;
     DefaultSeverity: string;  // 'hint' | 'info' | 'warning' | 'error'
-    Source         : string;  // 'builtin' | 'scm'
+    Source         : string;  // 'builtin' | 'scm' | 'index-query' (a *.dlrule.json)
     DefaultEnabled : Boolean;
     HasSidecarFix  : Boolean; // .scm only: its sidecar .json carries a "fix" key (autofix wave A0)
     Params         : TArray<TRuleParam>;
@@ -520,6 +520,18 @@ function LintAllOnlyRules: TArray<string>;
 /// </remarks>
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
 
+/// <summary>Sets the rules on the index (*.dlrule.json) that the catalog lists; they replace the ones of the last call.</summary>
+/// <param name="ARows">The rows. An id that is a rule of drag-lint already is left out: that rule wins.</param>
+/// <remarks>Thread-safe. Called by DRagLint.Lint.IndexRule whenever the folders of a run are known. The rows with DefaultEnabled
+/// False join BUILTIN_RULES_OFF_BY_DEFAULT, so every verb treats them as any other rule that is off.</remarks>
+procedure SetIndexRules(const ARows: TArray<TRuleInfo>);
+
+/// <summary>Is this the id of a rule that comes with drag-lint?</summary>
+/// <param name="AId">The rule id.</param>
+/// <param name="ARulesDir">The folder of the tree-sitter rules (*.scm).</param>
+/// <returns>True for a built-in rule and for one with an .scm file in ARulesDir.</returns>
+function IsShippedRule(const AId, ARulesDir: string): Boolean;
+
 implementation
 
 uses
@@ -535,10 +547,47 @@ var
     only during unit initialization. }
   GProviderRows: TArray<TRuleInfo>;
   GProviderOff : TArray<string>;
+  { the rules on the index of the present run and the OFF ids among them; guarded by TMonitor on GSidecarFixes }
+  GIndexRows: TArray<TRuleInfo>;
+  GIndexOff : TArray<string>;
 
+function IndexRows(out AOff: TArray<string>): TArray<TRuleInfo>;
+begin
+  TMonitor.Enter(GSidecarFixes);
+  try
+    Result:= GIndexRows;
+    AOff:= GIndexOff;
+  finally
+    TMonitor.Exit(GSidecarFixes);
+  end;
+end;
+
+procedure SetIndexRules(const ARows: TArray<TRuleInfo>);
+begin
+  var Off: TArray<string>:= nil;
+  for var R: TRuleInfo in ARows do
+    if not R.DefaultEnabled then Off:= Off + [R.Id];
+  TMonitor.Enter(GSidecarFixes);
+  try
+    GIndexRows:= Copy(ARows);
+    GIndexOff:= Off;
+  finally
+    TMonitor.Exit(GSidecarFixes);
+  end;
+end;
+
+function IsShippedRule(const AId, ARulesDir: string): Boolean;
+begin
+  Result:= (ARulesDir <> '') and TFile.Exists(TPath.Combine(ARulesDir, AId + '.scm'));
+  if not Result then
+    for var R: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+      if SameText(R.Id, AId) then Exit(True);
+end;
 function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalcase@246e -- REVIEWED 2026-11-13 v151 FRAME: keeps the former const name so every consumer compiles unchanged
 begin
-  Result:= BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff;
+  var IndexOff: TArray<string>;
+  IndexRows(IndexOff);
+  Result:= BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff + IndexOff;
 end;
 
 type
@@ -1369,6 +1418,7 @@ begin
       for F in Files do
       begin
         if SameText(TPath.GetFileName(F), 'compliance.json') then Continue; { label data, not a rule sidecar }
+        if F.EndsWith('.dlrule.json', {IgnoreCase=}True) then Continue; { a rule on the index: below }
         Raw:= '';  // dl:ok overwrite-before-read@e9fe -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         try Raw:= TSourceFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;  // dl:ok try-except-swallowed@6341, bare-except@6341 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently; LOCK27: best-effort listing; the reader names the file
         Root:= TJSONObject.ParseJSONValue(Raw);
@@ -1411,8 +1461,16 @@ begin
       end;
     end;
 
-    { emit in (category, id) order; optional single-category filter }
-    Res:= TList<TRuleInfo>.Create;
+    { rules on the index; a rule of drag-lint with the same id wins }
+    var IndexOff: TArray<string>;
+    for R in IndexRows(IndexOff) do
+      if not ById.ContainsKey(R.Id) then
+      begin
+        ById.Add(R.Id, R);
+        Order.Add(R.Id);
+      end;
+
+    { emit in (category, id) order; optional single-category filter }    Res:= TList<TRuleInfo>.Create;
     try
       for Id in Order do
       begin

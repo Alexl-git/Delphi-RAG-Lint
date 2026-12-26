@@ -1,0 +1,18 @@
+{
+  "id": "own-form-uses-data-layer",
+  "title": "A form unit uses a unit of the data layer",
+  "description": "Sample. The data layer is every unit in a folder named Data; change the folder in the query.",
+  "severity": "warning",
+  "category": "structure",
+  "enabled": false,
+  "message": "the form unit uses {symbol} of the data layer",
+  "needs": { "tables": ["unit_uses", "files"], "schema": 30 },
+  "sql": [
+    "SELECT f.path AS file, u.start_line AS line, u.start_col AS col, u.unit_name AS symbol",
+    "FROM unit_uses u",
+    "JOIN files f ON f.id = u.file_id AND f.form_file_id IS NOT NULL",
+    "JOIN files t ON t.id = u.target_file_id",
+    "WHERE lower(t.path) LIKE '%\\data\\%'",
+    "ORDER BY f.path, u.start_line"
+  ]
+}

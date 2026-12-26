@@ -451,6 +451,11 @@ runs `drag-lint` as a command (or needs a verb that has no MCP tool). `<DB>` is 
 >   `--check` resolves every `SeeCode` entry and exits 1 on drift -- run it after
 >   editing a block, the same way `lint` is run after editing code.
 >   Authoring format: [docs/wiki/Wiki-Blocks-Authoring.md](wiki/Wiki-Blocks-Authoring.md).
+> - **A lint rule of your own (2.9):** one `SELECT` on the index in `<project>\_D-RAG\rules\<name>.dlrule.json` with `id`, `title`,
+>   `severity` and the columns `file` and `line`. `drag-lint rule-check <file.dlrule.json> --db <DB> [--json]` tries it (exit 0 works, 1 wrong /
+>   refused / too slow, 2 not checked); `lint`, `lint-all`, `lint-project` and the MCP tool `lint` then report its rows. The rules of a
+>   project run only after the user has allowed them once (`drag-lint rule-allow --db <DB>`; `--dry-run` names them, `--revoke` takes it back); the notice
+>   `index-rules-not-allowed` asks for that: put the question to the user, do not answer it yourself. Keys, limits and exit codes: [docs/wiki/own-rules.md](wiki/own-rules.md).
 > - **Ask the index anything (no verb needed):**
 >   `drag-lint sql --query "SELECT ..." --db <DB> [--json] [--limit N] [--timeout-ms N]`
 >   (or `--in <q.sql>`). This is the escape hatch for questions no canned

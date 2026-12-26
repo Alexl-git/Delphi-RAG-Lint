@@ -24,14 +24,20 @@ type
     Reason: string;
     /// <summary>2.8: the rules did not fail but ran over their time budget; Reason is then the whole sentence.</summary>
     OverBudget: Boolean;
+    /// <summary>The notice id of the row; '' = rule-skipped-error.</summary>
+    Notice: string;
+    /// <summary>The whole sentence when Notice is set.</summary>
+    Sentence: string;
+    /// <summary>True when the rule answered or was left out on purpose: said, but the run counts as complete.</summary>
+    Harmless: Boolean;
     /// <summary>The sentence for the user.</summary>
-    /// <returns>'rule X: skipped for uX.pas (EClass: message)'; a group starts with 'rules a, b'. With OverBudget: Reason.</returns>
+    /// <returns>'rule X: skipped for uX.pas (EClass: message)'; a group starts with 'rules a, b'. With OverBudget: Reason; with Notice: Sentence.</returns>
     function Text: string;
     /// <summary>The notice id of the skip.</summary>
-    /// <returns>rule-skipped-budget with OverBudget, else rule-skipped-error.</returns>
+    /// <returns>Notice when it is set, rule-skipped-budget with OverBudget, else rule-skipped-error.</returns>
     function NoticeId: string;
     /// <summary>The severity of the notice.</summary>
-    /// <returns>'info' with OverBudget, else 'warning'.</returns>
+    /// <returns>'info' with OverBudget or Harmless, else 'warning'.</returns>
     function Severity: string;
   end;
 
@@ -115,6 +121,19 @@ procedure NoteRulesOverBudget(const ARules: TArray<string>; const AFile, AMessag
 /// <param name="ATo">The path the user knows.</param>
 procedure RenameSkippedFile(const AFrom, ATo: string);
 
+/// <summary>Records what the run must say about one rule under a notice id of its own, and writes it to stderr.</summary>
+/// <param name="ANotice">The notice id, one of DRagLint.Core.Notices.</param>
+/// <param name="ARule">The rule.</param>
+/// <param name="AFile">The file the sentence is about.</param>
+/// <param name="ASentence">The sentence, one line.</param>
+/// <param name="AHarmless">False: findings are missing, so the run ends with exit code 2 instead of 0.</param>
+/// <remarks>Thread-safe. The same sentence is recorded once.</remarks>
+procedure NoteRuleNotice(const ANotice, ARule, AFile, ASentence: string; AHarmless: Boolean);
+
+/// <summary>Did a rule fail or run over its time since the last ForgetRuleSkips, so that findings are missing?</summary>
+/// <returns>True for at least one skip that is not Harmless; a rule that ran over its time counts.</returns>
+function RuleFailed: Boolean;
+
 /// <summary>What was skipped since the last ForgetRuleSkips.</summary>
 /// <returns>In the order it happened; empty when every rule ran.</returns>
 function RuleSkips: TArray<TRuleSkip>;
@@ -124,7 +143,7 @@ procedure ForgetRuleSkips;
 
 /// <summary>One notice row (rule rule-skipped-error or rule-skipped-budget) per skip, for the JSON document.</summary>
 /// <returns>New objects the caller owns: the members of a finding row, plus skipped_rules, an array with every rule id, and
-/// incomplete, always true.</returns>
+/// incomplete: true unless the skip is Harmless.</returns>
 function RuleSkipRows: TArray<TJSONObject>;
 
 /// <summary>The skips as notice findings (rule rule-skipped-error or rule-skipped-budget, line 1), for a server whose answer is a list of findings.</summary>
@@ -174,17 +193,19 @@ end;
 
 function TRuleSkip.NoticeId: string;
 begin
+  if Notice <> '' then Exit(Notice);
   Result:= if OverBudget then NOTICE_RULE_SKIPPED_BUDGET else NOTICE_RULE_SKIPPED_ERROR;
 end;
 
 function TRuleSkip.Severity: string;
 begin
-  Result:= if OverBudget then 'info' else 'warning';
+  Result:= if OverBudget or Harmless then 'info' else 'warning';
 end;
 
 function TRuleSkip.Text: string;
 begin
   if OverBudget then Exit(Reason);
+  if Notice <> '' then Exit(Sentence);
   var Names: string:= string.Join(', ', Copy(RuleIds, 0, MAX_NAMED));
   if Length(RuleIds) > MAX_NAMED then Names:= Names + Format(' and %d more', [Length(RuleIds) - MAX_NAMED]);
   Result:= Format('%s %s: skipped for %s %s', [if Length(RuleIds) = 1 then 'rule' else 'rules', Names,
@@ -223,7 +244,7 @@ begin
         if Length(GSkips[I].RuleIds) > Before then GSkips[I].Reason:= GSkips[I].Reason + '; ' + AMessage;
         Exit;
       end;
-    var Skip: TRuleSkip;
+    var Skip: TRuleSkip:= Default(TRuleSkip);
     Skip.RuleIds   := Copy(ARules);
     Skip.FilePath  := AFile;
     Skip.Reason    := AMessage;
@@ -243,6 +264,32 @@ begin
   finally
     GLock.Leave;
   end;
+end;
+
+procedure NoteRuleNotice(const ANotice, ARule, AFile, ASentence: string; AHarmless: Boolean);
+begin
+  var Skip: TRuleSkip:= Default(TRuleSkip);
+  Skip.RuleIds := [ARule];
+  Skip.FilePath:= AFile;
+  Skip.Notice  := ANotice;
+  Skip.Sentence:= ASentence;
+  Skip.Harmless:= AHarmless;
+  GLock.Enter;
+  try
+    for var Known: TRuleSkip in GSkips do
+      if (Known.Notice = ANotice) and (Known.Sentence = ASentence) then Exit;
+    GSkips:= GSkips + [Skip];
+    Writeln(ErrOutput, ASentence);
+  finally
+    GLock.Leave;
+  end;
+end;
+
+function RuleFailed: Boolean;
+begin
+  Result:= False;
+  for var Skip: TRuleSkip in RuleSkips do
+    if not Skip.Harmless then Exit(True);
 end;
 
 function RuleSkips: TArray<TRuleSkip>;
@@ -279,7 +326,7 @@ begin
     var Ids: TJSONArray:= TJSONArray.Create;
     for var Id: string in Skip.RuleIds do Ids.Add(Id);
     Row.AddPair('skipped_rules', Ids);
-    Row.AddPair(NOTICE_INCOMPLETE_MEMBER, TJSONBool.Create(True));
+    Row.AddPair(NOTICE_INCOMPLETE_MEMBER, TJSONBool.Create(not Skip.Harmless));
     Result:= Result + [Row];
   end;
 end;
@@ -306,7 +353,7 @@ function RuleSkipSummarySuffix: string;
 begin
   var Count: Integer:= 0;
   for var Skip: TRuleSkip in RuleSkips do
-    if not Skip.OverBudget then Inc(Count);
+    if not (Skip.OverBudget or Skip.Harmless) then Inc(Count);
   Result:= if Count = 0 then '' else Format(' -- %d rule call(s) failed (named on stderr)', [Count]);
 end;
 

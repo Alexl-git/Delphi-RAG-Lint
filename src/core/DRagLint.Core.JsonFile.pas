@@ -126,7 +126,7 @@ const
 begin
   var Tmp: string:= Format('%s.%x.%x.tmp', [APath, GetCurrentProcessId, AtomicIncrement(GTempCounter)]);
   try
-    TFile.WriteAllBytes(Tmp, ABytes);
+    TFile.WriteAllBytes(Tmp, ABytes);  // dl:ok taint-path-traversal@6fbe -- REVIEWED 2026-12-25 QRULE29-B: the callers choose the folder; a typed rule id holds only a-z, 0-9 and "-"
     var Start: UInt64:= GetTickCount64;
     while not MoveFileEx(PChar(Tmp), PChar(APath), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) do
     begin
@@ -138,7 +138,7 @@ begin
       Sleep(RETRY_MS);
     end;
   except
-    System.SysUtils.DeleteFile(Tmp);
+    System.SysUtils.DeleteFile(Tmp);  // dl:ok taint-path-traversal@e6f1 -- REVIEWED 2026-12-25 QRULE29-B: the callers choose the folder; a typed rule id holds only a-z, 0-9 and "-"
     raise;
   end; // try
 end;

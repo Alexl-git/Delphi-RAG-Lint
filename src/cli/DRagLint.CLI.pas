@@ -132,6 +132,7 @@ uses
   , DRagLint.CLI.MigrateDbs { migrate-dbs verb + the manifest pair rule (v1511 SPLIT) }
   , DRagLint.CLI.Workspace { workspace / forms-csv / menu-tree / menu-drift verbs (v1511 SPLIT) }
   , DRagLint.CLI.Sql { sql verb (v1511 SPLIT) }
+  , DRagLint.CLI.IndexRules { 2.9 QRULE29: rule-check, the rules on the index }
   , DRagLint.CLI.Wiki { wiki verb (v1511 SPLIT) }
   , DRagLint.CLI.IndexRunMark { 2.6: the started-not-finished mark of an index run }
   , DRagLint.CLI.Shutdown { ide-release / shutdown verbs (v1511 SPLIT) }
@@ -1074,6 +1075,7 @@ begin
     // INBOX 2.4: no fuzzy suggestions -- zero rows means "no such symbol".
     else if A = '--exact' then Result.ExactOnly:= True
     else if A = '--dry-run' then Result.DryRun:= True
+    else if A = '--revoke' then Result.Revoke:= True
     else if A = '--diff' then Result.ShowDiff:= True
     else if A = '--quiet'   then Result.Quiet := True
     else if A = '--no-user-defaults' then { applied at the top of ParseArgs (environment), nothing to record }
@@ -2562,6 +2564,7 @@ begin
       Exit(2);
     end;
 
+    if MatchText(Args.Command, ['lint', 'lint-all', 'lint-project', 'rules', 'explain', 'allow', 'review-markers', 'rule-check', 'team-export']) then UseIndexRules(Args); { 2.9 QRULE29 }
     { --rule a,b,c (wave 148 RO): a comma list limits the report to those rules AND enables
       each one (an explicit request, like --enable). Every id is validated first, so an
       unknown id is still exit 2 and never a silent empty report. Rule is cleared: the
@@ -2743,6 +2746,8 @@ begin
     else if Args.Command = 'deps-report'       then Result:= DoDepsReport      (Args)
     else if Args.Command = 'schema'            then Result:= DoSchema          (Args)
     else if Args.Command = 'sql'               then Result:= DoSql             (Args)
+    else if Args.Command = 'rule-check'        then Result:= DoRuleCheck       (Args)
+    else if Args.Command = 'rule-allow'        then Result:= DoRuleAllow       (Args)
     else if Args.Command = 'wiki'              then Result:= DoWiki            (Args)
     else if Args.Command = 'ide-release'       then Result:= DoIdeRelease      (Args)
     else if Args.Command = 'manifest'          then Result:= DoManifest        (Args)

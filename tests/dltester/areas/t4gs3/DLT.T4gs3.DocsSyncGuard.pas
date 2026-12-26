@@ -496,13 +496,14 @@ begin
     end;
 
     // ---------------- CHECK 2 -- rule counts vs the live catalog
-    var Total, Fixable, DefaultOn, CatCount, Builtin, External: Integer;
+    var Total, Fixable, DefaultOn, CatCount, Builtin, External, Queries: Integer;
     Total:= 0;
     Fixable:= 0;
     DefaultOn:= 0;
     CatCount:= 0;
     Builtin:= 0;
     External:= 0;
+    Queries:= 0;
     var RulesRun: TDLProcResult:= TDLProcess.Run(Exe, ['rules', '--json'], '', PROBE_TIMEOUT_MS);
     var Cat: TJSONValue:= TJSONObject.ParseJSONValue(RulesRun.StdOut);
     try
@@ -519,6 +520,7 @@ begin
             var Src: string:= R.GetValue<string>('source', '');
             if SameText(Src, 'builtin') then Inc(Builtin);
             if SameText(Src, 'scm') then Inc(External);
+            if SameText(Src, 'index-query') then Inc(Queries); { 2.9: the sample rules on the index }
           end;
           CatCount:= Cats.Count;
         finally
@@ -530,7 +532,7 @@ begin
     end;
     FRec.Add('live rule catalog read', (Total > 0) and (Fixable > 0) and (DefaultOn > 0) and (CatCount > 0) and (Builtin > 0) and (External > 0),  // dl:ok boolean-expression-complexity@1e2c -- REVIEWED 2026-12-06 DTEST4G: the runner check condition, transcribed as one expression so the test reads like the Check line
       Format('total=%d fixable=%d defaultOn=%d categories=%d builtin=%d external=%d', [Total, Fixable, DefaultOn, CatCount, Builtin, External]));
-    FRec.Add('builtin + external accounts for every rule', (Builtin + External) = Total, Format('%d + %d vs total %d', [Builtin, External, Total]));
+    FRec.Add('builtin + external accounts for every rule', (Builtin + External + Queries) = Total, Format('%d + %d, and %d queries on the index, vs total %d', [Builtin, External, Queries, Total]));
     var CountDocs: TList<string>:= TList<string>.Create;
     var BadCount: TList<string>:= TList<string>.Create;
     try

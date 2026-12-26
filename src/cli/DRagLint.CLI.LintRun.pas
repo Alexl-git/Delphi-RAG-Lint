@@ -278,6 +278,7 @@ uses
   , DRagLint.Diagnostics.LifetimeShapeChecks // dl:unit DRagLint.Diagnostics.LifetimeShapeChecks accepted -- the three *_RULE ids name the gate list; they travel with TLifetimeShapeChecker, the checker this unit calls
   , DRagLint.Diagnostics.CloneChecks  // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- duplicate_code_min_tokens belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.CLI.IndexRules { 2.9 QRULE29 }
   , DRagLint.V151.Api { v151 lane FRAME: TV151FileCtx / TV151ProjectCtx }
   , DRagLint.V151.APP.Support { 1.54.1 CONSOLE: ProjectHasConsole }
   , DRagLint.V151.Dispatch { v151 lane FRAME: the one entry to the v151 rule lanes }
@@ -3098,7 +3099,7 @@ begin
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere, ProjectFileOfStore(AStore));
+      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere + IndexRulesNotJudged, ProjectFileOfStore(AStore));
     if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
   finally
     AcceptedList.Free;
@@ -5297,6 +5298,7 @@ begin
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   SetRuleBudgetExplicitOnly(False);  { 2.5 NONDET25: lint (the IDE's per-file path) keeps the default budget }
+  BeginIndexRules;
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
   begin
@@ -6371,6 +6373,13 @@ begin
             for F in SchemaRun.Findings do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then Findings:= Findings + [F];
           end;
+          if Guard.Open(['index rules'], True, {ASelfGuarded=}True) then { 2.9 QRULE29: *.dlrule.json }
+          begin
+            UseIndexRules(AArgs, FlowDb);
+            var IndexKept: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, nil);
+            Findings:= Findings + IndexRuleFindings(FlowDb,
+              function(AId: string): Boolean begin Result:= LintRuleWants(NarrowRule, [AId]) and IndexKept(AId); end, MyPath, INDEX_RULES_LINT_MS);
+          end;
         finally
           SibKeep .Free;
           SibOwned.Free;
@@ -7360,7 +7369,7 @@ const
     cannot silently skew: DLTester DLT.T4as1.LintallProgressPhases asserts the sequence
     is monotonic and that 100 appears only last. }
   LINTALL_SCAN_PCT    = 90;
-  LINTALL_TAIL_PHASES = 14;
+  LINTALL_TAIL_PHASES = 15;
 
 /// <summary>152c INCR (M4): drops the parser-error / syntax-error findings of an include file that is
 /// only ever included inside a uses clause.</summary>
@@ -7705,6 +7714,7 @@ begin
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
   if RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
+  BeginIndexRules;
   { wave 148 RO: an unknown --rule id was a silent empty report here (lint and lint-project already refuse it). }
   if AArgs.Rule <> '' then
   begin
@@ -8707,6 +8717,13 @@ begin
   end;
   if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then  { 1.68 LINTPERF3: the lanes of the row above }
     for var PLine: string in TV151Dispatch.ProfileLines({AProject=}True, V151_PROFILE_TOP) do Writeln(ErrOutput, '    v151 lane ' + PLine);
+  LintPhase('rules on the index');
+  if ProjGuard.Open(['index rules'], True, {ASelfGuarded=}True) then { 2.9 QRULE29: *.dlrule.json }
+  begin
+    UseIndexRules(AArgs, ProjectDb);
+    Findings:= Findings + IndexRuleFindings(ProjectDb,
+      function(AId: string): Boolean begin Result:= LintRuleWants(Nr, [AId]) and FlowKeep(AId); end, '', INDEX_RULES_LINT_ALL_MS);
+  end;
   { v0.77: cross-file + within-file clone detection (#6). Runs ONLY here in
     lint-all (never the per-file Check) so within-file clones are reported once. }
   LintPhase('duplicate-code');
@@ -9274,6 +9291,8 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if not RoOk then Exit(2);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
+  BeginIndexRules;
+  UseIndexRules(AArgs, AArgs.DbPath); { before the list of the rules that are off }
   { The project-level rules that ship OFF by default -- repeated-type-switch
     (v0.80 review fix: medium name-based FP, see
     .superpowers/sdd/v080-task-4-report.md) and missing-doc (ADF Task 13: a
@@ -9457,6 +9476,13 @@ begin
   begin
     ProjectPhase('doc-drift');
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, AArgs.DbPath));
+  end;
+  if Guard.Open(['index rules'], True, {ASelfGuarded=}True) then { 2.9 QRULE29: *.dlrule.json }
+  begin
+    ProjectPhase('rules on the index');
+    var IndexKept: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, LoadLintConfig(AArgs), nil);
+    Findings:= Findings + IndexRuleFindings(AArgs.DbPath,
+      function(AId: string): Boolean begin Result:= LintRuleWants(AArgs.Rule, [AId]) and IndexKept(AId); end, '', INDEX_RULES_LINT_ALL_MS);
   end;
   except
     on E: Exception do Guard.Failed(E);

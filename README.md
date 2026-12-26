@@ -908,6 +908,11 @@ and exactly one statement is allowed:
 
 ```
 drag-lint sql --db myapp.sqlite --limit 5 \n  --query "SELECT kind, COUNT(*) AS n FROM refs GROUP BY kind ORDER BY n DESC"
+
+# a lint rule of your own: one SELECT in a file, its rows are findings (docs/wiki/own-rules.md)
+drag-lint rule-check own-class-member-count.dlrule.json --db myapp.sqlite
+# rules that came with a project run on your machine only after this (--dry-run names them, --revoke takes it back)
+drag-lint rule-allow --db myapp.sqlite
 ```
 
 Ask `schema --format json` for the columns first: table names are

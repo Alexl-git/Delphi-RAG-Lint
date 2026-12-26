@@ -77,6 +77,7 @@ lint-project: interface-reference-cycle
 lint-project: used-unit-not-resolvable
 lint-project: missing-doc
 lint-project: doc-drift
+lint-project: rules on the index
 lint-project: report
 ```
 
