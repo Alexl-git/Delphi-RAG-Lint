@@ -1147,7 +1147,7 @@ begin
       if A.Resolved then
       begin
         var Root: string:= LeafOf(if A.ResolvedName <> '' then A.ResolvedName else A.Name).ToLower;
-        if (A.SymbolId > 0) and (MatchStr(Root, UI_ROOTS) or (Root = THREAD_ROOT)) then AFacts.NoteOwnRoot(AStore.GetSymbolById(A.SymbolId));
+        if (AStore = FStore) and (A.SymbolId > 0) and (MatchStr(Root, UI_ROOTS) or (Root = THREAD_ROOT)) then AFacts.NoteOwnRoot(AStore.GetSymbolById(A.SymbolId));
         Continue;
       end;
       if not AOutermost then
@@ -1183,7 +1183,7 @@ begin
   Result.IsIntf := ASym.Kind = skInterface;
   Result.Sealed := Result.IsClass and SameText(ASym.Directives, CLASS_DIRECTIVE_SEALED);
   if not (Result.IsClass or Result.IsIntf) then Exit;
-  Result.NoteOwnRoot(ASym);
+  if AStore = FStore then Result.NoteOwnRoot(ASym); { a class of the library is not the project's own, whatever its unit is called }
   Result.Complete:= ClosureFromStore(AStore, ASym, AOutermost, Result);
 end;
 
@@ -1363,8 +1363,7 @@ begin
     FByName.Add(Key, Result);
   end;
   { 2.8: the file writes the name, and none of the project's types of that name is in its reach: a type of a library }
-  if (Result.SymbolId > 0) or Result.Homonym then
-    if IsOutOfSight(Leaf) then Result:= LibraryFacts(Leaf); { it can have the name twice, so the choice below follows }
+  if ((Result.SymbolId > 0) or Result.Homonym) and IsOutOfSight(Leaf) then Result:= LibraryFacts(Leaf); { it can have the name twice, so the choice below follows }
   if not Result.Homonym then Exit;
   { 2.4 CASTFN24 (owner ruling A): a homonym binds, at THIS site, to the one class the file's scope
     names -- the written qualifier, else the unit itself, else the last uses entry that declares it. }

@@ -294,6 +294,7 @@ uses
   System.StrUtils,
   System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
+  DRagLint.Lint.InReach,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
 
 { FLOWCHECKER SUB-BREAKDOWN. INBOX-flowchecker-is-half-of-lint-all.
@@ -3070,8 +3071,8 @@ end;
 
 { 2.8 PREC28-B: a constructor of ATypeName, or of a project class above it, puts the new object into its owner:
   `AOwner.Add(Self)`, `FList.InsertItem(0, Self)`, itself or in a method of the class it calls. Read in the source of the
-  constructors, so it is asked last; AStore is the project's index or the library's. }
-function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore): Boolean;
+  constructors, so it is asked last; AStore is the project's index, with the file that names the type, or the library's. }
+function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore; AFileId: Int64 = 0): Boolean;
 const
   PUTS_SELF = '\b(Add|Insert|Append|Register|Attach)\w*\s*\(([^()]*,)?\s*Self\s*[,)]';
   METHOD_OF = '^[ \t]*%s\s+%s(?:<[^>]*>)?\.%s\b[\s\S]*?^end;';
@@ -3095,7 +3096,7 @@ const
 begin
   Result := False;
   if AStore = nil then Exit;
-  for var Cls: TSymbol in AStore.FindSymbolsByExactName(ATypeName) do
+  for var Cls: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByExactName(ATypeName)) do
     if Cls.Kind = skClass then
     begin
       if InSource(Cls) then Exit(True);
@@ -8545,7 +8546,7 @@ var
                and not StoredByEveryPass(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
                { `P := TBlock.Create(..)` where TBlock is a record: a class function that hands out memory, no object }
                and not IsRecordType(CreateType[I], AStore, AFileId)
-               and not ConstructorRegistersSelf(CreateType[I], AStore)
+               and not ConstructorRegistersSelf(CreateType[I], AStore, AFileId)
                and not ConstructorRegistersSelf(CreateType[I], ALibStore) then
               Emit('object-leak', 'info',
                 Format('Object "%s" may be leaked: created but not freed or transferred on some path.',

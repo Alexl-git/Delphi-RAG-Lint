@@ -201,9 +201,10 @@ begin
   var Db: string:= TPath.Combine(Home, 'company.sqlite');
   TFile.WriteAllText(Main, 'program Company;'#13#10#13#10 + Units + 'begin'#13#10'end.'#13#10, TEncoding.ASCII);
   { a form file alone is no part of the program text }
-  var Scope: TArray<string>:= ['--project', Main];
-  if Units = '' then Scope:= [Folder(FWork, pExamples[0], pWrong)];
-  TDLProcess.Run(TDLPaths.EngineExe, ['index'] + Scope + ['--db', Db, '--library-db', Library_], FWork, ENGINE_TIMEOUT_MS);
+  var Args: TArray<string>:= ['index', '--project', Main];
+  if Units = '' then Args:= ['index', Folder(FWork, pExamples[0], pWrong)];
+  Args:= Args + ['--db', Db, '--library-db', Library_];
+  TDLProcess.Run(TDLPaths.EngineExe, Args, FWork, ENGINE_TIMEOUT_MS);
   var Found: TDLFindings:= TDLJson.Findings(TDLProcess.Run(TDLPaths.EngineExe, ['lint-all', '--db', Db, '--json', '--library-db', Library_,
     '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules'), '--enable', Rules.Substring(1)], FWork, ENGINE_TIMEOUT_MS).StdOut);
   if not Found.Parsed then FErrors:= FErrors + 'no JSON from project ' + pName + ' ' + SideName(pWrong) + #13#10;
