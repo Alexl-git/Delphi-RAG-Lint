@@ -1,0 +1,284 @@
+unit uLATER;
+
+interface
+
+uses
+  System.Classes,
+  uMicObjectBase,
+  iLATER,
+  System.TimeSpan,
+  uMicBinaryStream,
+  MStreams;
+
+{$M+}
+
+type
+  /// <summary>One row of table LATER: the stored columns and their stream form.</summary>
+ [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
+  TmcLATER = class(TMicObjectBase<ImcLATER>, ImcLATER)
+  private
+{$REGION 'DB-RAD 1 hash=8e613ded8638f13c'}
+    fID                       : integer   ;
+    fMODIFIED                 : double    ;
+    fNOTE                     : string    ;
+{$ENDREGION 'DB-RAD 1'}
+{$REGION 'DB-RAD 1A hash=140c5bbf68d81c06'}
+    function GetID                       : integer;
+    procedure SetID(const Value: integer);
+    function GetMODIFIED                 : TTimeSpan;
+    procedure SetMODIFIED(const Value: TTimeSpan);
+    function GetMODIFIED_Stored          : double;
+    procedure SetMODIFIED_Stored(const Value: double);
+    function GetNOTE                     : string;
+    procedure SetNOTE(const Value: string);
+{$ENDREGION 'DB-RAD 1A'}
+  protected
+
+     procedure AssignTo(pDest: TPersistent); override;
+{$REGION 'DB-RAD 16 hash=1cb1d4437c192d7b'}
+     procedure DefineProperties(pFiler: TFiler); override;
+     procedure ReadMODIFIEDData(pStream: TStream);
+     procedure WriteMODIFIEDData(pStream: TStream);
+{$ENDREGION 'DB-RAD 16'}
+{$REGION 'DB-RAD 18 hash=fc6bf2c66e1fd308'}
+     procedure BinWrite(AWriter: TMicBinaryWriter); override;
+     procedure BinRead(AReader: TMicBinaryReader); override;
+{$ENDREGION 'DB-RAD 18'}
+  public
+     constructor Create(Owner: TComponent); override;
+  published
+{$REGION 'DB-RAD 12 hash=e3b0c44298fc1c14'}
+{$ENDREGION 'DB-RAD 12'}
+     destructor Destroy; override;
+    /// <summary>Copies every column when the argument is a row of the same class; any other argument goes to the inherited Assign.</summary>
+    /// <param name="pSource">The object to copy from.</param>
+     procedure Assign(pSource: TPersistent); overload; override;
+     procedure Initialize; override;
+    /// <summary>Class name of this row object.</summary>
+    /// <returns>The name.</returns>
+     function __GetClassName:string;
+     function Writer(AStream: TABZMemoryStream): boolean; override;
+     function Reader(AStream: TABZMemoryStream): boolean; override;
+  public
+    /// <summary>Copies every column of the given row into this one; an owned list or stream is copied by content.</summary>
+    /// <param name="Value">The row to copy from; must not be nil.</param>
+     procedure Assign(const Value: ImcLATER); reintroduce; overload;
+  published
+
+{$REGION 'DB-RAD 2 hash=a756ee46d3f8f15a'}
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.ID, part of the primary key.
+/// </summary>
+{$ENDREGION}
+    property ID                       : integer read GetID write SetID;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.MODIFIED.
+/// </summary>
+{$ENDREGION}
+    property MODIFIED                 : TTimeSpan read GetMODIFIED write SetMODIFIED;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.NOTE.
+/// </summary>
+{$ENDREGION}
+    property NOTE                     : string read GetNOTE write SetNOTE;
+  public
+    /// <summary>The stored value of MODIFIED: what the database and the streams hold.</summary>
+    property MODIFIED_Stored          : double read GetMODIFIED_Stored write SetMODIFIED_Stored;
+{$ENDREGION 'DB-RAD 2'}
+  end;
+
+implementation
+
+uses
+  uBindFx,
+  uMicStreamFields,
+  System.SysUtils;
+
+
+
+
+{$REGION 'DB-RAD 7 hash=93ea52e3982cf3de'}
+function TmcLATER.GetID: integer;
+begin
+  result:= fID;
+end;
+
+procedure TmcLATER.SetID(const Value: integer);
+begin
+  fID:= Value;
+  fModified:= True;
+end;
+
+function TmcLATER.GetMODIFIED: TTimeSpan;
+begin
+  result:= DaysToSpan(fMODIFIED);
+end;
+
+procedure TmcLATER.SetMODIFIED(const Value: TTimeSpan);
+begin
+  if SameSpan(Value, DaysToSpan(fMODIFIED)) then
+    Exit;
+  fMODIFIED:= SpanToDays(Value);
+  fModified:= True;
+end;
+
+function TmcLATER.GetMODIFIED_Stored: double;
+begin
+  result:= fMODIFIED;
+end;
+
+procedure TmcLATER.SetMODIFIED_Stored(const Value: double);
+begin
+  fMODIFIED:= Value;
+  fModified:= True;
+end;
+
+function TmcLATER.GetNOTE: string;
+begin
+  result:= fNOTE;
+end;
+
+procedure TmcLATER.SetNOTE(const Value: string);
+begin
+  fNOTE:= Value;
+  fModified:= True;
+end;
+
+{$ENDREGION 'DB-RAD 7'}
+
+procedure TmcLATER.AssignTo(pDest: TPersistent);
+begin
+  if pDest is not TmcLATER then
+    inherited
+  else
+  begin
+{$REGION 'DB-RAD 6 hash=04b138c5cbd7351f'}
+      var LDest:= TmcLATER(pDest);
+      LDest.ID                       := Self.fID                       ;
+      LDest.MODIFIED_Stored          := Self.fMODIFIED                 ;
+      LDest.NOTE                     := Self.fNOTE                     ;
+{$ENDREGION 'DB-RAD 6'}
+    end;
+
+end;
+
+{$REGION 'DB-RAD 17 hash=a9535b0072099a72'}
+procedure TmcLATER.DefineProperties(pFiler: TFiler);
+begin
+  inherited DefineProperties(pFiler);
+  pFiler.DefineBinaryProperty('MODIFIEDData', ReadMODIFIEDData, WriteMODIFIEDData, True);
+end;
+
+procedure TmcLATER.ReadMODIFIEDData(pStream: TStream);
+begin
+  pStream.ReadBuffer(fMODIFIED, SizeOf(fMODIFIED));
+end;
+
+procedure TmcLATER.WriteMODIFIEDData(pStream: TStream);
+begin
+  pStream.WriteBuffer(fMODIFIED, SizeOf(fMODIFIED));
+end;
+{$ENDREGION 'DB-RAD 17'}
+
+{$REGION 'DB-RAD 19 hash=f3650d972b2014c8'}
+procedure TmcLATER.BinWrite(AWriter: TMicBinaryWriter);
+begin
+  AWriter.Write(fID);
+  AWriter.Write(fMODIFIED);
+  AWriter.WriteUStr(fNOTE);
+end;
+
+procedure TmcLATER.BinRead(AReader: TMicBinaryReader);
+begin
+  fID      := AReader.ReadInt32;
+  fMODIFIED:= AReader.ReadDouble;
+  fNOTE    := AReader.ReadUStr('NOTE');
+end;
+{$ENDREGION 'DB-RAD 19'}
+
+constructor TmcLATER.Create(Owner: TComponent);
+begin
+  inherited Create(Owner);
+{$REGION 'DB-RAD 14 hash=e3b0c44298fc1c14'}
+{$ENDREGION 'DB-RAD 14'}
+end;
+
+destructor TmcLATER.Destroy;
+begin
+{$REGION 'DB-RAD 15 hash=e3b0c44298fc1c14'}
+{$ENDREGION 'DB-RAD 15'}
+  inherited Destroy;
+end;
+
+procedure TmcLATER.Assign(pSource: TPersistent);
+begin
+  if pSource is not TmcLATER then
+    inherited
+  else
+  begin
+{$REGION 'DB-RAD 4 hash=91d18b79e2815351'}
+      var LSource:= TmcLATER(pSource);
+      Self.fID                       := LSource.ID                       ;
+      Self.fMODIFIED                 := LSource.MODIFIED_Stored          ;
+      Self.fNOTE                     := LSource.NOTE                     ;
+{$ENDREGION 'DB-RAD 4'}
+    end;
+
+end;
+
+procedure TmcLATER.Initialize;
+begin
+{$REGION 'DB-RAD 3 hash=16a1dc69ac96b03a'}
+    fID                       := 0;
+    fMODIFIED                 := 0;
+    fNOTE                     := '';
+{$ENDREGION 'DB-RAD 3'}
+
+end;
+
+function TmcLATER.__GetClassName: string;
+begin
+  result:= 'TmcLATER';
+end;
+
+
+
+
+function TmcLATER.Writer(AStream:TABZMemoryStream): boolean;
+begin
+  Result:= True;
+{$REGION 'DB-RAD 10 hash=d76d41972420df50'}
+  StreamOut(Result, AStream, fID);
+  StreamOut(Result, AStream, fMODIFIED);
+  StreamOut(Result, AStream, fNOTE);
+{$ENDREGION 'DB-RAD 10'}
+
+end;
+
+function TmcLATER.Reader(AStream:TABZMemoryStream): boolean;
+begin
+  Result:= True;
+{$REGION 'DB-RAD 11 hash=422583c2f0ec32d7'}
+  StreamIn(Result, AStream, fID);
+  StreamIn(Result, AStream, fMODIFIED);
+  StreamIn(Result, AStream, fNOTE);
+{$ENDREGION 'DB-RAD 11'}
+
+end;
+
+procedure TmcLATER.Assign(const Value: ImcLATER);
+begin
+{$REGION 'DB-RAD 5 hash=781f19b186f75c19'}
+    if Value = nil then
+      raise EConvertError.Create('TmcLATER.Assign: the source row is nil');
+    fID                       := Value.ID                       ;
+    fMODIFIED                 := Value.MODIFIED_Stored          ;
+    fNOTE                     := Value.NOTE                     ;
+{$ENDREGION 'DB-RAD 5'}
+
+end;
+
+end.
