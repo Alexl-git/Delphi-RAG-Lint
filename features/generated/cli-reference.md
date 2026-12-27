@@ -1246,7 +1246,7 @@ Described in [flow](../../docs/wiki/flow.md).
 Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none.
 
 ```text
-drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]
+drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1258,6 +1258,9 @@ drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --fro
 | `--size-map` | `"<old=new,...>"` | also change sizes, in points; without it every place keeps its size. |  |
 | `--include-alike` |  | also replace spellings of the old font that differ in case or spaces only. |  |
 | `--select` | `<file>` | change exactly the places whose ids are in the file; it needs the "# plan" line of the preview. |  |
+| `--db` | `<index>` | the index of the project, for the check whether texts still fit; without it the index of --project is used when there is one. |  |
+| `--library-db` | `<index>` | the library index that tells what the control classes are; default: the one of the settings. |  |
+| `--fail-on-new-visual` |  | write nothing and exit 2 when the new font cuts a text that fits now, or when that cannot be checked. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |

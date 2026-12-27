@@ -101,7 +101,7 @@ const
   RULE = 'under-edit';
   DELPHI_13 = 37;
   DELPHI_12 = 36;
-  LIVE_CONTROLS = 21;
+  LIVE_CONTROLS = 20;
 
 constructor TUnderEdit.Create(pRaise: Boolean);
 begin
