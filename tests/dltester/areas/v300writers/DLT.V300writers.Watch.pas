@@ -8,6 +8,7 @@ unit DLT.V300writers.Watch;
 interface
 
 uses
+  System.SysUtils,
   System.Classes,
   System.Generics.Collections,
   DLT.V290encproof.Core;
@@ -79,7 +80,6 @@ function OutsideOfEdits(const pOld, pNow: TBytes; const pHunks: TStrings): strin
 implementation
 
 uses
-  System.SysUtils,
   System.StrUtils,
   System.IOUtils,
   System.JSON,
@@ -94,7 +94,7 @@ const
   { verbs that answer --preview-json with refactor-preview/1; lint answers --diff }
   PREVIEWS: array[0..12] of string = ('rename', 'create-enum-helper', 'safe-delete', 'change-signature', 'extract-method', 'unwith', 'create-overload',
     'extract-interface', 'extract-superclass', 'lazy-init', 'move-member', 'narrow-param', 'font-replace');
-  SHOWN = 90;
+  SHOWN_LEN = 90;
 
 { lossless: a UTF-16 file as its text, any other one with a character for each byte }
 function Units(const pBytes: TBytes): string;
@@ -107,7 +107,7 @@ end;
 function Shown(const pText: string): string;
 begin
   Result:= '';
-  for var C: Char in Copy(pText, 1, SHOWN) do Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C));  // dl:ok concat-in-loop -- a short text
+  for var C: Char in Copy(pText, 1, SHOWN_LEN) do Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C));  // dl:ok concat-in-loop -- a short text
 end;
 
 function AsciiOnly(const pText: string): string;
