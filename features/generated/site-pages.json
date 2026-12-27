@@ -540,7 +540,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "5f7ce3ed3cfda61a2bd944cfae8108f73a0987a3f9ffb560fde7c7b9addf4b51",
+    "hash": "80027787eeb9fc11c8afb70d1009ae7d1e6b6c56149b35a137cdc55e4652d477",
     "version": "2.9.0"
   },
   "features/fieldrepo-describe.md": {
@@ -704,8 +704,8 @@
     "version": "2.8.0"
   },
   "features/hover-at-cursor.md": {
-    "hash": "dd0a6508b6c59d155736ecef8c290d63463ee370a62befea0f6034c0a59df51a",
-    "version": "2.8.0"
+    "hash": "aafade542082e1dd02233f7f82490141be6746cdf56049547435a27b2e5cf0b4",
+    "version": "2.9.0"
   },
   "features/ide-help-line.md": {
     "hash": "0e16c8afa5a5d588c908e2de33914fb559a045124555e31a26707dab4e668191",
@@ -1908,7 +1908,7 @@
     "version": "2.9.0"
   },
   "features/v290-lint-all-jobs.md": {
-    "hash": "a71a53beb4dd154b8136d660ae6a46f7b06a253a5db9edbecca6bde821206a84",
+    "hash": "fa41335469fce4743db6058398d96b614047f3abc6a83eb6df6c332bb817f381",
     "version": "2.9.0"
   },
   "features/v290-lint-all-speed.md": {

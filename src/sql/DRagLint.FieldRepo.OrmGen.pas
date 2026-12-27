@@ -1923,6 +1923,7 @@ uses
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.RuleCatalog,
+  DRagLint.Charts.Diff,
   DRagLint.Refactor.TextEdit,
   DRagLint.FieldRepo.HandlersRegions,
   DRagLint.FieldRepo.OrmLegacyForm,
@@ -7183,8 +7184,31 @@ end;
 
 { each old line of the unit ends as before, a new one as the unit usually does (2.10; the regions had CRLF in any unit) }
 function OrmWithOwnLineEnds(const pOld, pPlanned: string): string;
+
+  function Items(pLines: TStrings): TArray<TDiffItem>;
+  begin
+    SetLength(Result, pLines.Count);
+    for var I: Integer:= 0 to pLines.Count - 1 do
+      Result[I]:= TDiffItem.Make('', pLines[I]);
+  end;
+
 begin
-  Result:= if OrmTextToPlan(pOld) = pOld then pPlanned else KeepLineBreaks(pOld, pPlanned);
+  if OrmTextToPlan(pOld) = pOld then
+    Exit(pPlanned);
+  { KeepLineBreaks looks for a line from the last hit on; with many rewritten regions one far hit costs all lines before it }
+  var Old: TStringList:= TStringList.Create;
+  var Planned: TStringList:= TStringList.Create;
+  try
+    SplitKeepingLineBreaks(pOld, Old);
+    Planned.Text:= pPlanned;
+    for var Edit: TDiffEdit in MyersDiff(Items(Old), Items(Planned)) do
+      if Edit.Op = doEqual then
+        Planned.Objects[Edit.NewIndex]:= Old.Objects[Edit.OldIndex];
+    Result:= JoinKeepingLineBreaks(Planned, pOld);
+  finally
+    Planned.Free;
+    Old.Free;
+  end;
 end;
 
 function ChangeOf(const pFileName, pOldText, pNewText: string; pExists: Boolean): TOrmFileChange;
