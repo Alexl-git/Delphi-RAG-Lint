@@ -46,7 +46,7 @@ begin
     for var FileName: string in TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.pas') do
     begin
       Inc(Seen);
-      var Hit: TMatch:= TRegEx.Match(CodeOf(FileName), FOREIGN);
+      var Hit: TMatch:= TRegEx.Match(CodeOf(FileName), FOREIGN); // dl:ok regex-created-in-loop -- a test, few passes
       Assert.IsFalse(Hit.Success, ExtractFileName(FileName) + ': ' + Hit.Value);
     end;
   Assert.IsTrue(Seen > 50, 'too few sources read');
@@ -58,10 +58,10 @@ begin
   for var FileName: string in TDirectory.GetFiles(TDLPaths.Repo('src\charts'), 'DRagLint.Charts.Q.*.pas') do
   begin
     var Source: string:= CodeOf(FileName);
-    var Own: TMatch:= TRegEx.Match(Source, 'RegisterChartQuestion\((\w+), \w+, DEFAULT_CAP\)');
+    var Own: TMatch:= TRegEx.Match(Source, 'RegisterChartQuestion\((\w+), \w+, DEFAULT_CAP\)'); // dl:ok regex-created-in-loop -- a test, few passes
     if not Own.Success then Continue;
     var Id: string:= TRegEx.Match(Source, '\b' + Own.Groups[1].Value + '\s*=\s*''([\w-]+)''').Groups[1].Value;
-    var Number: string:= TRegEx.Match(Source, 'DEFAULT_CAP = (\d+)').Groups[1].Value;
+    var Number: string:= TRegEx.Match(Source, 'DEFAULT_CAP = (\d+)').Groups[1].Value; // dl:ok regex-created-in-loop -- a test, few passes
     var Page: string:= TDLPaths.Repo(if Id = 'datamodule-map' then 'docs\wiki\datamodule-report.md' else 'docs\wiki\ask-' + Id + '.md');
     Assert.IsTrue(TFile.Exists(Page), Id + ' has no page');
     Assert.IsTrue(TRegEx.IsMatch(TFile.ReadAllText(Page, TEncoding.UTF8), '--cap[^\r\n]*\(default ' + Number + '\b'), Id + ': the page does not say "--cap ... (default ' + Number + ')"');

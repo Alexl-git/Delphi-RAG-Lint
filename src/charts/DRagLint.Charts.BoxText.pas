@@ -156,9 +156,10 @@ end;
 
 function Escaped(const pLines: TArray<string>): string;
 begin
-  Result:= '';
+  var Lines: TArray<string>:= [];
   for var Line in pLines do
-    Result:= Result + (if Result <> '' then '\n' else '') + XmlText(Line.Replace('\', '\\'));
+    Lines:= Lines + [XmlText(Line.Replace('\', '\\'))];
+  Result:= string.Join('\n', Lines);
 end;
 
 function FitBoxLabel(const pName, pNumbers: string; pWidth, pHeight: Double): TBoxLabel;

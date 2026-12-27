@@ -15,7 +15,7 @@ type
   TDLV300chartsLooksTest = class
   strict private
     FFx: TChartFx;
-    procedure CheckApart(const pBoxes: TArray<TDrawnBox>; const pWhat: string; pLeast: Integer);
+    class procedure CheckApart(const pBoxes: TArray<TDrawnBox>; const pWhat: string; pLeast: Integer); static;
   public
     [SetupFixture]
     procedure SetupFixture;
@@ -56,7 +56,7 @@ begin
   FFx.Drop;
 end;
 
-procedure TDLV300chartsLooksTest.CheckApart(const pBoxes: TArray<TDrawnBox>; const pWhat: string; pLeast: Integer);
+class procedure TDLV300chartsLooksTest.CheckApart(const pBoxes: TArray<TDrawnBox>; const pWhat: string; pLeast: Integer);
 begin
   Assert.IsTrue(Length(pBoxes) >= pLeast, Format('%d %s, expected %d', [Length(pBoxes), pWhat, pLeast]));
   for var I: Integer:= 0 to High(pBoxes) do

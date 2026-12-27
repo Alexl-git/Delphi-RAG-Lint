@@ -19,7 +19,7 @@ type
     FKept: TStringList;
     procedure HideDot;
     procedure ShowDot;
-    function Rows(const pAnswer: string): string;
+    class function Rows(const pAnswer: string): string; static;
   public
     [SetupFixture]
     procedure SetupFixture;
@@ -92,7 +92,7 @@ begin
 end;
 
 { The answer without its first line (it holds the time) and without the note. }
-function TDLV300chartsNoDotTest.Rows(const pAnswer: string): string;
+class function TDLV300chartsNoDotTest.Rows(const pAnswer: string): string;
 begin
   var Lines: TStringList:= TStringList.Create;
   try

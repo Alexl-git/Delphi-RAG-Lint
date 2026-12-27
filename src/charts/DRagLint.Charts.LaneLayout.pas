@@ -54,9 +54,9 @@ type
         X, FromY, ToY: Double;
       end;
   private
-    Straight: Boolean;
-    StartLine: Integer;
-    Legs: TArray<TLeg>;
+    FStraight: Boolean;
+    FStartLine: Integer;
+    FLegs: TArray<TLeg>;
   end;
 
   /// <summary>The place of one lane.</summary>
@@ -93,7 +93,7 @@ type
     procedure AssignTracks;
     procedure SetColumns;
     procedure DrawPath(pLink: TLaneLink);
-    procedure DrawStraight(pLink: TLaneLink);
+    class procedure DrawStraight(pLink: TLaneLink); static;
   public
     /// <summary>An empty drawing.</summary>
     /// <param name="pLanes">The number of lanes.</param>
@@ -193,7 +193,7 @@ function TLaneLayout.HeadOf(pBox: TLaneBox): Double;
 begin
   Result:= pBox.HeadRoom;
   for var L in FLinks do
-    if L.Straight and (L.LabelWidth > 0) and ((L.ToBox = pBox) or (L.FromBox = pBox)) then
+    if L.FStraight and (L.LabelWidth > 0) and ((L.ToBox = pBox) or (L.FromBox = pBox)) then
     begin
       { the label stands above the lower box of the two }
       var Upper:= if L.ToBox = pBox then L.FromBox else L.ToBox;
@@ -208,12 +208,12 @@ procedure TLaneLayout.MarkStraight;
 begin
   for var Lane:= 0 to High(FFrames) do
   begin
-    var Boxes:= LaneBoxes(Lane);
-    for var I:= 1 to High(Boxes) do
+    var Stack:= LaneBoxes(Lane);
+    for var I:= 1 to High(Stack) do
       for var L in FLinks do
-        if not L.LabelAtStart and (((L.FromBox = Boxes[I - 1]) and (L.ToBox = Boxes[I])) or ((L.FromBox = Boxes[I]) and (L.ToBox = Boxes[I - 1]))) then
+        if not L.LabelAtStart and (((L.FromBox = Stack[I - 1]) and (L.ToBox = Stack[I])) or ((L.FromBox = Stack[I]) and (L.ToBox = Stack[I - 1]))) then
         begin
-          L.Straight:= True;
+          L.FStraight:= True;
           Break;
         end;
   end;
@@ -283,8 +283,8 @@ begin
       for var Step in [LINE_STEP, -LINE_STEP] do
       begin
         var Y:= EnsureRange(Wanted, R.Lo, R.Hi);
-        while (Y >= R.Lo) and (Y <= R.Hi) and not IsFree(Y) do
-          Y:= Y + Step;
+        while InRange(Y, R.Lo, R.Hi) and not IsFree(Y) do
+          Y:= Y + Step; // dl:ok concat-in-loop -- a number, no text
         if (Y < R.Lo) or (Y > R.Hi) then
           Continue;
         var Way:= Abs(Y - pFrom) + Abs(Y - pTo);
@@ -343,17 +343,14 @@ end;
 { The heights of a link: one leg for every gutter it goes through. }
 procedure TLaneLayout.MakeLegs(pLink: TLaneLink);
 begin
-  if pLink.Straight then
+  if pLink.FStraight then
     Exit;
   var Dir:= Sign(pLink.ToBox.Lane - pLink.FromBox.Lane);
   var Gutter:= pLink.FromBox.Lane + (if Dir > 0 then 1 else 0);
   var Last:= if Dir > 0 then pLink.ToBox.Lane else if Dir < 0 then pLink.ToBox.Lane + 1 else Gutter;
   var Goal:= pLink.ToBox.Y + pLink.ToAt;
-  var Y: Double;
-  if pLink.LabelAtStart then
-    Y:= pLink.FromBox.Y - LABEL_LIFT - pLink.StartLine * LANE_LABEL_HEIGHT
-  else
-    Y:= PortAt(Gutter, pLink.FromBox.Y + pLink.FromAt);
+  var Y: Double:= if pLink.LabelAtStart then pLink.FromBox.Y - LABEL_LIFT - pLink.FStartLine * LANE_LABEL_HEIGHT
+    else PortAt(Gutter, pLink.FromBox.Y + pLink.FromAt);
   while True do
   begin
     var Leg:= Default(TLaneLink.TLeg);
@@ -361,15 +358,12 @@ begin
     Leg.FromY:= Y;
     if Gutter = Last then
     begin
-      if (Dir <> 0) and (Abs(Goal - Y) < SNAP) then
-        Leg.ToY:= Y
-      else
-        Leg.ToY:= PortAt(Gutter, Goal);
-      pLink.Legs:= pLink.Legs + [Leg];
+      Leg.ToY:= if (Dir <> 0) and (Abs(Goal - Y) < SNAP) then Y else PortAt(Gutter, Goal);
+      pLink.FLegs:= pLink.FLegs + [Leg];
       Break;
     end;
     Leg.ToY:= PassAt(if Dir > 0 then Gutter else Gutter - 1, Y, Goal);
-    pLink.Legs:= pLink.Legs + [Leg];
+    pLink.FLegs:= pLink.FLegs + [Leg];
     Y:= Leg.ToY;
     Inc(Gutter, Dir);
   end;
@@ -388,14 +382,14 @@ begin
   begin
     var Refs: TArray<TRef>:= nil;
     for var L in FLinks do
-      for var I:= 0 to High(L.Legs) do
-        if (L.Legs[I].Gutter = G) and (L.Legs[I].FromY <> L.Legs[I].ToY) then
+      for var I:= 0 to High(L.FLegs) do
+        if (L.FLegs[I].Gutter = G) and (L.FLegs[I].FromY <> L.FLegs[I].ToY) then
         begin
           var R: TRef;
           R.Link:= L;
           R.Leg:= I;
-          R.Lo:= Min(L.Legs[I].FromY, L.Legs[I].ToY);
-          R.Hi:= Max(L.Legs[I].FromY, L.Legs[I].ToY);
+          R.Lo:= Min(L.FLegs[I].FromY, L.FLegs[I].ToY);
+          R.Hi:= Max(L.FLegs[I].FromY, L.FLegs[I].ToY);
           Refs:= Refs + [R];
         end;
     TArray.Sort<TRef>(Refs, TComparer<TRef>.Construct(
@@ -413,14 +407,14 @@ begin
       begin
         Taken:= False;
         for var K:= 0 to I - 1 do
-          if (Refs[K].Link.Legs[Refs[K].Leg].Track = Track) and (Refs[K].Lo < Refs[I].Hi + PORT_STEP) and (Refs[I].Lo < Refs[K].Hi + PORT_STEP) then
+          if (Refs[K].Link.FLegs[Refs[K].Leg].Track = Track) and (Refs[K].Lo < Refs[I].Hi + PORT_STEP) and (Refs[I].Lo < Refs[K].Hi + PORT_STEP) then
           begin
             Taken:= True;
             Inc(Track);
             Break;
           end;
       end;
-      Refs[I].Link.Legs[Refs[I].Leg].Track:= Track;
+      Refs[I].Link.FLegs[Refs[I].Leg].Track:= Track;
       FTracks[G]:= Max(FTracks[G], Track + 1);
     end;
   end;
@@ -434,9 +428,9 @@ begin
   SetLength(AtRight, Length(FTracks));
   for var L in FLinks do
   begin
-    if L.Straight or L.LabelAtStart or (L.LabelWidth <= 0) then
+    if L.FStraight or L.LabelAtStart or (L.LabelWidth <= 0) then
       Continue;
-    var G:= L.Legs[High(L.Legs)].Gutter;
+    var G:= L.FLegs[High(L.FLegs)].Gutter;
     if L.ToBox.Lane < L.FromBox.Lane then
       AtLeft[G]:= Max(AtLeft[G], L.LabelWidth + LABEL_PAD * 2)
     else
@@ -452,9 +446,9 @@ begin
     if (G > 0) and (G < High(FTracks)) then
       Room:= Max(Room, GUTTER_PAD * 2);
     for var L in FLinks do
-      for var I:= 0 to High(L.Legs) do
-        if L.Legs[I].Gutter = G then
-          L.Legs[I].X:= X + Max(AtLeft[G], GUTTER_PAD) + L.Legs[I].Track * LINE_STEP;
+      for var I:= 0 to High(L.FLegs) do
+        if L.FLegs[I].Gutter = G then
+          L.FLegs[I].X:= X + Max(AtLeft[G], GUTTER_PAD) + L.FLegs[I].Track * LINE_STEP;
     X:= X + Room;
     if G <= High(FFrames) then
     begin
@@ -470,7 +464,7 @@ begin
   end;
 end;
 
-procedure TLaneLayout.DrawStraight(pLink: TLaneLink);
+class procedure TLaneLayout.DrawStraight(pLink: TLaneLink);
 begin
   var Down:= pLink.ToBox.Y > pLink.FromBox.Y;
   var X:= pLink.FromBox.X + pLink.FromBox.Width * HALF;
@@ -484,7 +478,7 @@ end;
 
 procedure TLaneLayout.DrawPath(pLink: TLaneLink);
 begin
-  if pLink.Straight then
+  if pLink.FStraight then
   begin
     DrawStraight(pLink);
     Exit;
@@ -495,19 +489,19 @@ begin
   var Points: TArray<TPointF>;
   if pLink.LabelAtStart then
   begin
-    var Inset:= (pLink.StartLine + 1) * LINE_STEP;
+    var Inset:= (pLink.FStartLine + 1) * LINE_STEP;
     var X:= if ToRight then B.X + B.Width - Inset else B.X + Inset;
-    Points:= [PointF(X, B.Y), PointF(X, pLink.Legs[0].FromY)];
-    var Aside:= (StartLines(B) - pLink.StartLine) * LINE_STEP + LABEL_PAD + pLink.LabelWidth * HALF;
-    pLink.LabelAt:= PointF(if ToRight then X - Aside else X + Aside, pLink.Legs[0].FromY);
+    Points:= [PointF(X, B.Y), PointF(X, pLink.FLegs[0].FromY)];
+    var Aside:= (StartLines(B) - pLink.FStartLine) * LINE_STEP + LABEL_PAD + pLink.LabelWidth * HALF;
+    pLink.LabelAt:= PointF(if ToRight then X - Aside else X + Aside, pLink.FLegs[0].FromY);
   end
   else
-    Points:= [PointF(if ToRight then B.X + B.Width else B.X, pLink.Legs[0].FromY)];
-  for var Leg in pLink.Legs do
-    if Leg.FromY <> Leg.ToY then
+    Points:= [PointF(if ToRight then B.X + B.Width else B.X, pLink.FLegs[0].FromY)];
+  for var Leg in pLink.FLegs do
+    if Leg.FromY <> Leg.ToY then // dl:ok float-equality-comparison -- a level arrow gets the same value copied
       Points:= Points + [PointF(Leg.X, Leg.FromY), PointF(Leg.X, Leg.ToY)];
   var Goal:= pLink.ToBox;
-  var Y:= pLink.Legs[High(pLink.Legs)].ToY;
+  var Y:= pLink.FLegs[High(pLink.FLegs)].ToY;
   Points:= Points + [PointF(if ToLeft then Goal.X + Goal.Width else Goal.X, Y)];
   pLink.Path:= Points;
   if pLink.LabelAtStart then
@@ -525,7 +519,7 @@ begin
     for var L in FLinks do
       if L.LabelAtStart and (L.FromBox = B) then
       begin
-        L.StartLine:= N;
+        L.FStartLine:= N;
         Inc(N);
       end;
   end;

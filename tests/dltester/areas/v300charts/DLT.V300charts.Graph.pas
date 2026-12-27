@@ -15,7 +15,7 @@ type
   TDLV300chartsGraphTest = class
   strict private
     FFx: TChartFx;
-    function UnitsDrawn(const pDot: string): Integer;
+    class function UnitsDrawn(const pDot: string): Integer; static;
   public
     [SetupFixture]
     procedure SetupFixture;
@@ -57,7 +57,7 @@ begin
   FFx.Drop;
 end;
 
-function TDLV300chartsGraphTest.UnitsDrawn(const pDot: string): Integer;
+class function TDLV300chartsGraphTest.UnitsDrawn(const pDot: string): Integer;
 begin
   Result:= TRegEx.Matches(pDot, '(?m)^  "[^"]+" \[label=').Count;
 end;

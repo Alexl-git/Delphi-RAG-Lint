@@ -91,7 +91,7 @@ begin
       Reg.WriteInteger(VALUE_NAMES[1], pBounds.Top);
       Reg.WriteInteger(VALUE_NAMES[2], pBounds.Width);
       Reg.WriteInteger(VALUE_NAMES[3], pBounds.Height);
-    except
+    except // dl:ok try-except-swallowed -- a read-only profile loses the place only, see below
       on ERegistryException do
         Exit; { a read-only profile: the window opens at its first size next time }
     end;

@@ -273,10 +273,10 @@ begin
   Html:= ChartCellHtml(pSegs, pChars);
   Width:= 0;
   Height:= 0;
-  var Plain:= '';
+  var Texts: TArray<string>:= [];
   for var S in pSegs do
-    Plain:= Plain + S.Text;
-  var Breaks:= ChartBreaks(Plain, pChars);
+    Texts:= Texts + [S.Text];
+  var Breaks:= ChartBreaks(string.Join('', Texts), pChars);
   var Line: Double:= 0;
   var Size:= 0;
   var Pos:= 0;
@@ -333,10 +333,10 @@ end;
 
 function TFlowTable.Html(const pInk, pFill: string; pWidth: Double): string;
 begin
-  Result:= '<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="' + pInk + '" BGCOLOR="' + pFill + '">';
+  var Rows: TArray<string>:= [];
   for var R in FRows do
-    Result:= Result + Format(R, [Round(pWidth - BORDER * 2)]);
-  Result:= Result + '</TABLE>';
+    Rows:= Rows + [Format(R, [Round(pWidth - BORDER * 2)])];
+  Result:= '<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="' + pInk + '" BGCOLOR="' + pFill + '">' + string.Join('', Rows) + '</TABLE>';
 end;
 
 function HeadInk(pNode: TFlowNode): string;
@@ -436,7 +436,7 @@ type
     function LinkPlace(pLink: TLaneLink): string;
     function Fixed(const pId: string; pX, pY, pWidth, pHeight: Double): string;
     procedure WriteLegend(pLines: TStrings; pLeft: Double);
-    procedure WriteLanes(pLines: TStrings; pPaths: TDictionary<string, string>);
+    procedure WriteLanes(pLines: TStrings);
     procedure WriteMarks(pLines: TStrings);
   public
     constructor Create(pFlow: TDataFlow; pTrace: TTrace; const pLanes: TArray<string>; pWayOf: TDictionary<Integer, TFlowWay>;
@@ -637,9 +637,9 @@ begin
       Result:= Result + ' ' + At(From.X, From.Y) + ' ' + At(Stop.X, Stop.Y) + ' ' + At(Stop.X, Stop.Y);
       Break;
     end;
-    var Bend:= Min(BEND, Min(From.Distance(Corner), Corner.Distance(pPath[I + 1]) * HALF));
-    var Before:= Toward(Corner, From, Bend);
-    var Behind:= Toward(Corner, pPath[I + 1], Bend);
+    var Round_:= Min(BEND, Min(From.Distance(Corner), Corner.Distance(pPath[I + 1]) * HALF));
+    var Before:= Toward(Corner, From, Round_);
+    var Behind:= Toward(Corner, pPath[I + 1], Round_);
     Result:= Result + ' ' + At(From.X, From.Y) + ' ' + At(Before.X, Before.Y) + ' ' + At(Before.X, Before.Y)
       + ' ' + At(Corner.X, Corner.Y) + ' ' + At(Corner.X, Corner.Y) + ' ' + At(Behind.X, Behind.Y);
     From:= Behind;
@@ -691,7 +691,7 @@ begin
     Line(ALSO_STYLE, 'where another route enters');
 end;
 
-procedure TFlowDrawing.WriteLanes(pLines: TStrings; pPaths: TDictionary<string, string>);
+procedure TFlowDrawing.WriteLanes(pLines: TStrings);
 begin
   for var I:= 0 to High(FLanes) do
   begin
@@ -738,7 +738,7 @@ begin
   pLines.Add('  hdr [label=<' + FHeader.Html(HEADER_FILL, '#FFFFFF', FHeader.Width) + '>, tooltip="' + Attr('REGENERATE ' + FTrace.Regenerate) + '"];');
   pLines.Add(Fixed('hdr', EDGE_ROOM, EDGE_ROOM, FHeader.Width, FHeader.Height));
   WriteLegend(pLines, EDGE_ROOM + FHeader.Width + LEGEND_PAD * 2);
-  WriteLanes(pLines, pPaths);
+  WriteLanes(pLines);
   WriteMarks(pLines);
   for var E in FFlow.Edges do
     if not E.Also then

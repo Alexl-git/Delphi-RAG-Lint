@@ -149,7 +149,7 @@ begin
     if not One.Value.Contains('Result.') then
       Continue;
     Inc(pFillers);
-    if not TRegEx.IsMatch(One.Value, '(?m)^begin\s+Result:= Default\(TChartResult\);') then
+    if not TRegEx.IsMatch(One.Value, '(?m)^begin\s+Result:= Default\(TChartResult\);') then // dl:ok regex-created-in-loop -- a test, few passes
       Result:= Result + ' ' + One.Value.Split([sLineBreak])[0];
   end;
 end;

@@ -23,11 +23,11 @@ type
     end;
   strict private
     FRows: TStringBuilder;
-    FLinks: Integer;
+    FLinkCount: Integer;
     FUnits: TDictionary<string, TUnitCounts>;
     function CountsOf(const pUnit: string): TUnitCounts;
     function UnitRows: string;
-    function LeftOutNote(pAll: Integer; const pWhich: string): string;
+    class function LeftOutNote(pAll: Integer; const pWhich: string): string; static;
   public
     constructor Create;
     destructor Destroy; override;
@@ -42,7 +42,7 @@ type
     /// <returns>HTML that needs nothing from outside the page.</returns>
     function Body: string;
     /// <summary>The number of links added.</summary>
-    property LinkCount: Integer read FLinks;
+    property LinkCount: Integer read FLinkCount;
   end;
 
 implementation
@@ -96,7 +96,7 @@ end;
 
 procedure TGraphPage.AddLink(const pFrom, pTo: string; pReferences: Integer; pCertain: Boolean);
 begin
-  Inc(FLinks);
+  Inc(FLinkCount);
   var Source:= CountsOf(pFrom);
   Inc(Source.Names);
   Inc(Source.References, pReferences);
@@ -105,7 +105,7 @@ begin
   Inc(Target.NamedBy);
   Inc(Target.References, pReferences);
   FUnits.AddOrSetValue(pTo, Target);
-  if FLinks <= MAX_ROWS then
+  if FLinkCount <= MAX_ROWS then
     FRows.AppendFormat('<tr data-u="%s"><td>%s</td><td>%s</td><td class="n">%d</td><td>%s</td></tr>',
       [Html((pFrom + ' ' + pTo).ToLowerInvariant), Html(pFrom), Html(pTo), pReferences, if pCertain then 'certain' else 'by name only']).AppendLine;
 end;
@@ -133,7 +133,7 @@ begin
   end;
 end;
 
-function TGraphPage.LeftOutNote(pAll: Integer; const pWhich: string): string;
+class function TGraphPage.LeftOutNote(pAll: Integer; const pWhich: string): string;
 begin
   Result:= if pAll > MAX_ROWS then
     Format('<p><b>%d of %d %s are listed, the ones with the most references.</b> The data block of this page has every link; <code>--name</code> narrows the page.</p>',
@@ -145,12 +145,12 @@ begin
   Result:= STYLE + sLineBreak +
     Format('<h1>drag-lint unit graph</h1><p>%d units, %d links. A link from A to B: the code of A names something that B declares. ' +
       '<b>certain</b>: a uses clause, an ancestor, a call or an event handler backs it. <b>by name only</b>: the names match, nothing else.</p>',
-      [FUnits.Count, FLinks]) + sLineBreak +
+      [FUnits.Count, FLinkCount]) + sLineBreak +
     '<p><input id="find" type="search" placeholder="part of a unit name" aria-label="Show only rows with this text"></p>' + sLineBreak +
     '<h2>Units</h2>' + LeftOutNote(FUnits.Count, 'units') +
     '<table><thead><tr><th>Unit</th><th>names units</th><th>named by units</th><th>references</th></tr></thead><tbody>' + sLineBreak +
     UnitRows + '</tbody></table>' + sLineBreak +
-    '<h2>Links</h2>' + LeftOutNote(FLinks, 'links') +
+    '<h2>Links</h2>' + LeftOutNote(FLinkCount, 'links') +
     '<table><thead><tr><th>From</th><th>To</th><th>references</th><th>how sure</th></tr></thead><tbody>' + sLineBreak +
     FRows.ToString + '</tbody></table>' + sLineBreak + SCRIPT + sLineBreak;
 end;
