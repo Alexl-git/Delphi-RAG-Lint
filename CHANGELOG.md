@@ -33,6 +33,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - RAD Studio plugin: when Windows gives no thread for the engine connection, the real error is reported instead of an access violation.
 - LSP proxy: changing the project while the index is built again can no longer disturb hover, completion and definition.
 - RAD Studio could freeze for ever when a command opened a file at the end of a run (its minimap waited for the thread that waited for the plugin). Files are opened from the message loop now.
+- RAD Studio could stand still for 10 seconds and show "Unexpected wait result 4" when a command of the plugin ended with a box or a dialog, for example **Fix with drag-lint** answered with No. The boxes and dialogs open from the message loop now.
+- A file saved while another index run was writing, for example the one that starts when a project opens, stayed out of the index until the next save. The plugin now repeats the reindex until the other run has ended.
 - The hover at the cursor stays beside the Help Insight window of RAD Studio 13; before, it covered it or closed after 1.5 seconds.
 - Auto-Document Whole Project works again: it stopped with exit code 1, because the engine refuses to index a folder into the index of a project. It asks before it writes. The index is refreshed after Format Whole Project with YADF too.
 - "Commands sent but never handled" and "What changed in the unit dependencies" ask for the second index; before, the menu could only refuse.
@@ -46,6 +48,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Conversion rule-book editor: the class list and the Glyph dialog are readable in the dark style.
 
 ### Command line and MCP server
+- `allow` and `rules disable --scope line` no longer write a comment into a form file (`.dfm`, `.fmx`, `.xfm`): up to 2.8 such a form did not compile until the comment was deleted. They name the command for the unit instead; the quick fix **Mark as reviewed** is not offered in a form file.
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
 - **New command `routine-history --db <db>`:** who changed each routine last and when, how many commits and people its lines come from, and the lines not committed; git and hg. The answer is kept beside the index, so a second run reads only changed files. `--no-names` prints letters.
 - `repo regen-plan` writes the saved none records as `35-none-records.sql`; `repo regen-build` adds each one that the loaded rows do not have; `repo regen-verify` wants it in the new database. Plans without none records are unchanged.
