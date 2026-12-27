@@ -7,9 +7,9 @@ unit DRagLint.Refactor.FontVisual;
 interface
 
 uses
-  DRagLint.Refactor.FontReplace,
+  DRagLint.Refactor.FontReplace,  // dl:unit DRagLint.Refactor.FontReplace accepted -- CLIPPED_LEAD marks the warnings of the plan that this unit replaces
   DRagLint.V300.VisualRun,
-  DRagLint.Visual.Simulate;
+  DRagLint.Visual.Simulate;  // dl:unit DRagLint.Visual.Simulate accepted -- NO_OBJECT is a value of the findings read here
 
 /// <summary>Adds the findings a plan makes to the warnings of its places, and counts them in the plan.</summary>
 /// <param name="pPlan">The plan. Only its chosen places in forms are tried: a font that code sets has no place in a form file.</param>
