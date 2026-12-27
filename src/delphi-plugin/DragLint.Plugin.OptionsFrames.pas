@@ -1028,7 +1028,7 @@ begin
   FCbLibScope.Parent    := FGrpLibIndex;
   FCbLibScope.Left      := LM + 48;
   FCbLibScope.Top       := GY;
-  FCbLibScope.Width     := SCOPE_WIDTH; { fixed: an anchor to the right does not work in this aligned group, see the list below }
+  FCbLibScope.Width     := ScaleValue(SCOPE_WIDTH); { fixed: an anchor to the right does not work in this aligned group, see the list below }
   FCbLibScope.Style     := csDropDownList;
   FCbLibScope.Items.Add('Win32 + Win64 (Library + Browsing)');
   FCbLibScope.Items.Add('All platforms');
