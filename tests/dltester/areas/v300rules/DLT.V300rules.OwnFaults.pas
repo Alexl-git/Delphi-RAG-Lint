@@ -54,7 +54,7 @@ type
     /// <summary>comment-in-form-file reports the first of three comments; silent for the same marks in a text, for binary data and for a form without a comment.</summary>
     [Test]
     procedure FormComment;
-    /// <summary>A lint-all without --enable reports the record rule, which is on, and none of the three rules that are off.</summary>
+    /// <summary>A lint-all without --enable reports the record and the window rule, which are on, and none of the two rules that are off.</summary>
     [Test]
     procedure DefaultsOfTheRules;
   end;
@@ -80,7 +80,7 @@ const
   RULE_TEXT    = 'non-ascii-literal-in-ansi-file';
   RULE_FORM    = 'comment-in-form-file';
   ALL_RULES: array[0..4] of string = (RULE_RECORD, RULE_WINDOW, RULE_DATASET, RULE_REGEX, RULE_TEXT);
-  OFF_RULES: array[0..2] of string = (RULE_WINDOW, RULE_DATASET, RULE_REGEX);
+  OFF_RULES: array[0..1] of string = (RULE_DATASET, RULE_REGEX);
   MARK_HIT     = '// HIT';
   SHOWN_CHARS  = 200;
   UMLAUT_ANSI  = $FC;
@@ -242,6 +242,7 @@ begin
   var Plain: string:= TDLEngine.Run(Arguments(['lint-all', '--quiet']), FWork).StdOut;
   for var R: string in OFF_RULES do Assert.AreEqual('', FindingLines(Plain, R, Messages), R);
   Assert.AreEqual(MarkedLines('uRecord'), FindingLines(Plain, RULE_RECORD, Messages), RULE_RECORD);
+  Assert.AreEqual(MarkedLines('uQueue'), FindingLines(Plain, RULE_WINDOW, Messages), RULE_WINDOW);
 end;
 
 initialization
