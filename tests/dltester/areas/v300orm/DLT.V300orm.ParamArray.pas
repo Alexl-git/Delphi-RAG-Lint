@@ -8,7 +8,8 @@ interface
 uses
   DUnitX.TestFramework,
   DLT.Process,
-  DLT.T3s1.Common;
+  DLT.T3s1.Common,
+  DLT.T2c4.Common;
 
 type
   /// <summary>repo gen-param-array --apply more than once on a copy of the sample project, each run through the compile gate.</summary>
@@ -75,8 +76,8 @@ end;
 
 function TDLV300ParamArray.Apply(const pExtra: TArray<string>): TDLProcResult;
 begin
-  Result:= TT4eDcc.GatedRun(TT3.Exe, [VERB[0], VERB[1], '--in', FFx.P('p\uFolders.pas'), '--project', FFx.P('p\PaDemo.dproj'), '--apply',
-    '--platform', 'win64'] + pExtra, FFx.Work);
+  var Args: TArray<string>:= [VERB[0], VERB[1], '--in', FFx.P('p\uFolders.pas'), '--project', FFx.P('p\PaDemo.dproj'), '--apply', '--platform', 'win64'];
+  Result:= TT4eDcc.GatedRun(TT3.Exe, Args + pExtra, FFx.Work);
 end;
 
 function TDLV300ParamArray.UnitText: string;
@@ -180,7 +181,8 @@ begin
   var R: TDLProcResult:= TT3.Go(FFx, Args);
   Assert.AreEqual('', R.StdOut.Trim, 'the same input');
   Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
-  R:= TT3.Go(FFx, Args + [STEP[0], STEP[1]]);
+  Args:= Args + [STEP[0], STEP[1]];
+  R:= TT3.Go(FFx, Args);
   Assert.IsTrue(R.StdOut.Contains(#10'-  STEPSIZE = 20000;'), Copy(R.Both, 1, MSG_LEN));
   Assert.IsTrue(R.StdOut.Contains(#10'+  STEPSIZE = 500;'), Copy(R.Both, 1, MSG_LEN));
 end;
