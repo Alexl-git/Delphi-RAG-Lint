@@ -159,8 +159,15 @@ TDLV290EncProofLspTest.Rename
 	.move-member
 	.move-member --to-class
 	.move-member into an ASCII unit
+	.names: change-signature --add
+	.names: document --unit
+	.names: extract-interface
+	.names: extract-superclass --base-unit
+	.names: rename symbol
+	.names: safe-delete
 	.narrow-param
 	.reconcile-project
+	.register-project
 	.rename --qname
 	.rename event handler
 	.rename local
@@ -168,6 +175,32 @@ TDLV290EncProofLspTest.Rename
 	.rename symbol
 	.rename symbol to a word outside ASCII
 	.repo sync-events
+	.rich: change-signature --add
+	.rich: create-overload
+	.rich: datamodule split
+	.rich: doc-forget --project
+	.rich: document --only-stale
+	.rich: document --project
+	.rich: document --qname
+	.rich: document --strip
+	.rich: document --unit
+	.rich: document-all
+	.rich: extract-interface
+	.rich: extract-interface --own-unit
+	.rich: extract-method
+	.rich: extract-method, literals
+	.rich: extract-superclass
+	.rich: extract-superclass --base-unit
+	.rich: lazy-init
+	.rich: move-member
+	.rich: move-member --to-class
+	.rich: move-member into an ASCII unit
+	.rich: narrow-param
+	.rich: rename event handler
+	.rich: rename param
+	.rich: rename symbol
+	.rich: safe-delete
+	.rich: unwith
 	.safe-delete
 	.shared-unit
 	.trap:change-signature (2)
@@ -178,6 +211,12 @@ TDLV290EncProofLspTest.Rename
 	.trap:rename symbol (5)
 	.trap:unused-local (2)
 	.trap:unused-local (5)
+	.units: change-signature --add
+	.units: document --unit
+	.units: extract-interface
+	.units: extract-superclass --base-unit
+	.units: rename symbol
+	.units: safe-delete
 	.unwith
 	.unwith, literals
 	.uses-fix
