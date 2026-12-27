@@ -746,7 +746,8 @@ begin
       if pEol <> elCrlf then
       begin
         var Broken: string:= if Old = nil then '' else LineEndChanged(Was, Got);
-        if (pEol = elLf) and (Old <> nil) and Got.Contains(#13) then Broken:= 'a CRLF in an LF file';
+        { the pair, not the byte: U+1F60D holds a byte 13 in UTF-16 }
+        if (pEol = elLf) and (Old <> nil) and Got.Contains(#13#10) then Broken:= 'a CRLF in an LF file';
         if Broken <> '' then
         begin
           Result.Verdict:= evWrong;
