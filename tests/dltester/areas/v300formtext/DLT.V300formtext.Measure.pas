@@ -84,6 +84,7 @@ uses
   System.Classes,
   System.SysUtils,
   System.Threading,
+  System.UITypes,
   Winapi.Windows,
   Vcl.Graphics,
   Vcl.StdCtrls;

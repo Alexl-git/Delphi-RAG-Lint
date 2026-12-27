@@ -44,6 +44,12 @@ type
   TWinControlClass = class of TWinControl;
   TOpenControl = class(TControl);
 
+  { The text left of the box. }
+  TCheckBoxTextLeft = class(TCheckBox)
+  public
+    constructor Create(pOwner: TComponent); override;
+  end;
+
 const
   CHILD_SWITCH = '--child';
   RUN_MS = 300_000;
@@ -51,8 +57,14 @@ const
   ROOM = 60;
   FONTS: array[0..2] of string = ('Tahoma', 'Segoe UI', 'MS Sans Serif');
   HEIGHTS: array[0..2] of Integer = (-11, -12, -16);
-  CLASSES: TArray<TWinControlClass> = [TButton, TBitBtn, TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TStaticText, TPanel
+  CLASSES: TArray<TWinControlClass> = [TButton, TBitBtn, TCheckBox, TCheckBoxTextLeft, TRadioButton, TGroupBox, TRadioGroup, TStaticText, TPanel
     {$IFDEF DEVEXPRESS}, TcxLabel, TcxButton, TcxCheckBox, TcxRadioButton, TcxGroupBox{$ENDIF}];
+
+constructor TCheckBoxTextLeft.Create(pOwner: TComponent);
+begin
+  inherited;
+  Alignment := taLeftJustify;
+end;
 
 { Starts this program on the desktop and waits for it. }
 procedure RunChild(const pDesktop: string);
