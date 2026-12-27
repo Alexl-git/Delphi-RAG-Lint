@@ -2466,6 +2466,8 @@ end;
 function CollectDfmEventHandlerMissing(const AStore, ALibStore: ISymbolStore): TArray<TLintFinding>;
 const
   EVENT_PREFIX = 'On';
+  COLOR_SUFFIX = 'Color';  { DigitalOptions.OnColor = clYellow }
+  NO_HANDLER: array[0..2] of string = ('nil', 'True', 'False');
 var
   Findings: TList<TLintFinding>;
   Memo    : TObjectDictionary<string, TStringList>;   { root class -> members; nil value = unknown }
@@ -2543,7 +2545,7 @@ begin
       Path:= AStore.GetFilePath(Fid);
       if not SameText(ExtractFileExt(Path), '.dfm') then Continue;
       var UnitOf: Int64; { the unit beside the form }
-      if not Units.TryGetValue(LowerCase(ChangeFileExt(Path, '.pas')), UnitOf) then UnitOf:= 0;
+      if not Units.TryGetValue(LowerCase(ChangeFileExt(Path, '.pas')), UnitOf) then Continue; { a form of C++Builder }
       for Lit in AStore.GetLiteralsByKind(Fid, 'dfm-prop') do
       begin
         Prop:= Lit.OwnerName;
@@ -2551,9 +2553,9 @@ begin
         if P > 0 then Prop:= Copy(Prop, P + 1, MaxInt);
         { OnX with an upper-case third letter: OnClick yes, Online no. }
         if (Length(Prop) <= Length(EVENT_PREFIX)) or not Prop.StartsWith(EVENT_PREFIX)
-           or not CharInSet(Prop[Length(EVENT_PREFIX) + 1], ['A'..'Z']) then Continue;
+           or not CharInSet(Prop[Length(EVENT_PREFIX) + 1], ['A'..'Z']) or Prop.EndsWith(COLOR_SUFFIX) then Continue;
         Handler:= Trim(Lit.Text);
-        if (not ProjIsIdentifier(Handler)) or SameText(Handler, 'nil') then Continue;
+        if (not ProjIsIdentifier(Handler)) or MatchText(Handler, NO_HANDLER) then Continue;
         if Lit.SymbolId <= 0 then Continue;
         Cls:= RootClassOf(Lit.SymbolId);
         if Cls = '' then Continue;

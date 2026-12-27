@@ -149,6 +149,7 @@ type
     [TestCase('HandlerMissing', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  OnCreate = FormCreate|2', '|')]
     [TestCase('HandlerMissingShortUnit', 'dfm-event-handler-missing|Forms|A: Integer;|{$R *.dfm}|  OnCreate = FormCreate|2', '|')]
     [TestCase('HandlerOfAncestor', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  OnCreate = DoOpen|-', '|')]
+    [TestCase('ColorAndSwitch', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  Digital.OnColor = clYellow~  OnTop = True|-', '|')]
     [TestCase('HandlerOfOtherFramework', 'dfm-event-handler-missing|FMX.Forms|A: Integer;|{$R *.dfm}|  OnCreate = DoOpen|2', '|')]
     [TestCase('HandlerFrameworkUnknown', 'dfm-event-handler-missing|Other|A: Integer;|{$R *.dfm}|  OnCreate = FormCreate|-', '|')]
     [TestCase('FieldOfOtherClass', 'form-field-type-mismatch|Vcl.Forms|A: TEdit;|{$R *.dfm}|  object A: TMemo~  end|6', '|')]
