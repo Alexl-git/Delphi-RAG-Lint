@@ -72,7 +72,7 @@ end;
 
 procedure TForm1.WholeBox;
 begin
-  qry.SQL.Text:= edtSQL.Text; // OK taint-sql-injection
+  qry.SQL.Text:= edtSQL.Text; // HIT taint-sql-injection
 end;
 
 procedure TForm1.PartBox;

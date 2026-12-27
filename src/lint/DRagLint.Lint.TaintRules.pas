@@ -5144,10 +5144,7 @@ begin
   begin
     { the control is named by its type where that is known: TMemo.Text }
     var LControl: string:= LastSeg(Copy(AHit.SrcName, 1, Length(AHit.SrcName) - Length(WEAK_TEXT_LEAF) - 1));
-    { 2.10 R3: a box with SQL in its name holds a statement }
-    var LNamed: Boolean:= InRange(ARow.DstLine, 1, Length(LLinesNow))
-      and TRegEx.IsMatch(LLinesNow[ARow.DstLine - 1], '(?:\(|:=)\s*(?:edt?|edit|tb|txt)_?SQL\s*\.\s*Text\s*\)?\s*;', [roIgnoreCase]);
-    if not (LNamed or SameText(LControl, 'Lines') or TRegEx.IsMatch(LControl, STATEMENT_CONTROLS, [roIgnoreCase])) then Exit(False);
+    if not (SameText(LControl, 'Lines') or TRegEx.IsMatch(LControl, STATEMENT_CONTROLS, [roIgnoreCase])) then Exit(False);
   end;
   if JoinsAt(LinesOf(STORE_PROJECT, ARow.FileId), ARow.DstLine) then Exit(False);
   for var LStep: TLintLocation in AHit.Path do
