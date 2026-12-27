@@ -47,4 +47,13 @@ begin
   POwn(P).Blue := 1;
   if C(1) = 1 then Exit;
 end;
+procedure Run4;
+type
+  TOneCall = function(A: Integer): Integer;
+var
+  D: TOneCall;
+begin
+  D := Same;
+  if D(1) = 1 then Exit;
+end;
 end.
