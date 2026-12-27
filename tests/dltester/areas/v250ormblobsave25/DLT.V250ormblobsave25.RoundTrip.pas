@@ -246,6 +246,8 @@ begin
   Assert.Contains(FOldAfter, LINE_NOTES);
   Assert.Contains(FOldAfter, LINE_RANK);
   Assert.AreEqual(FNew, FOldAfter, False);
+  { 2.10: the first uses clause of a section stands right after its keyword, once }
+  Assert.IsTrue(FNew.Contains('implementation'#13#10'uses'#13#10'  System.Classes;'#13#10#13#10'procedure Load;'), Copy(FNew, 1, MSG_LEN));
 end;
 
 procedure TDLV250OrmBlobSave25.HandSetAsMemoIsReportedAndKept;
