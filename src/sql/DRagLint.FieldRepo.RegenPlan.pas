@@ -205,6 +205,8 @@ type
     Hash: string;
     /// <summary>2.5: the byte-literal rewrites ByteLiteralModel made on Target (also at the end of report.txt).</summary>
     ByteLiterals: TArray<string>;
+    /// <summary>2.9: statements with a character above 127. The files are 7-bit ASCII, so that character is a '?' there. Also at the end of report.txt.</summary>
+    LostCharacters: TArray<string>;
   end;
 
 /// <summary>Makes a row count.</summary>
@@ -218,6 +220,12 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RgTableCount(const pTable: string; pRows: Int64): TRgTableCount;
+
+/// <summary>The statements a 7-bit ASCII file cannot hold as they are: a character above 127 becomes a '?'.</summary>
+/// <param name="pFile">Name of the file the statements go to.</param>
+/// <param name="pStatements">The statements.</param>
+/// <returns>One line 'file: start of the statement as written' for each such statement; nil = none.</returns>
+function LostCharactersOf(const pFile: string; const pStatements: TArray<string>): TArray<string>;
 
 /// <summary>Builds the plan.</summary>
 /// <param name="pInput">Repository, optional source and selection.</param>
@@ -1473,6 +1481,20 @@ begin
   Result := SqlFile(RG_FILE_NONE, '35-none-records (after the load, before the keys; a row the load brought stays as it is)', VStatements);
 end;
 
+function LostCharactersOf(const pFile: string; const pStatements: TArray<string>): TArray<string>;
+const
+  SHOWN = 100;
+begin
+  Result := nil;
+  for var VStatement: string in pStatements do
+  begin
+    var VOneLine: string := string.Join(' ', VStatement.Split([#13, #10], TStringSplitOptions.ExcludeEmpty));
+    var VWritten: string := AsciiOnly(VOneLine);
+    if VWritten <> VOneLine then
+      Result := Result + [pFile + ': ' + Copy(VWritten, 1, SHOWN)];
+  end;
+end;
+
 function BuildRegenPlan(const pInput: TRgPlanInput): TRgPlan;
 var
   VPlanner: TPlanner;
@@ -1480,6 +1502,7 @@ var
   VFiles: TArray<TRgPlanFile>;
   VByteChanges: TArray<string>;
   VByteReport: string;
+  VLostReport: string;
   VNone: TArray<TRgNoneInsert>;
   VNoneLeft: TArray<string>;
 begin
@@ -1521,10 +1544,17 @@ begin
     ProceduralFile(pInput, F_PROCEDURAL, '70-procedural (empty-body pass first)', ProceduralStatements(pInput.Procedural)),
     ProceduralFile(pInput, F_GRANTS, '80-grants (roles, grants; users are server-level)', GrantStatements(pInput.Procedural)),
     SqlFile(F_COMMENTS, '90-comments', CommentStatementsOf(pInput, Result.Target)),
-    MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, VDropped) + VByteReport, nil),
     MakeFile(RG_FILE_FACTS, SchemaFactsText(Result.Target), nil)];
   if VNone <> nil then
     VFiles := VFiles + [NoneFile(VNone)];
+  Result.LostCharacters := nil;
+  for var VFile: TRgPlanFile in VFiles do
+    Result.LostCharacters := Result.LostCharacters + LostCharactersOf(VFile.Name, VFile.Statements);
+  VLostReport := '';
+  if Result.LostCharacters <> nil then
+    VLostReport := #13#10'statements with a character above 127 (written as ?, correct them before the build):'#13#10'  ' +
+      string.Join(#13#10'  ', Result.LostCharacters) + #13#10;
+  VFiles := VFiles + [MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, VDropped) + VByteReport + VLostReport, nil)];
   TArray.Sort<TRgPlanFile>(VFiles, TComparer<TRgPlanFile>.Construct(
     function(const pLeft, pRight: TRgPlanFile): Integer
     begin

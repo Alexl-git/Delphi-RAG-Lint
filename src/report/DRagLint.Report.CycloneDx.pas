@@ -460,7 +460,7 @@ type
   end;
 
   { Groups the units of one model and renders the document. }
-  TSbomBuilder = class  // dl:ok high-response@fa5f -- LINTFIX-A: one builder renders one document; its response set is the JSON-object calls of the component, dependency and metadata writers sharing the model and catalogue
+  TSbomBuilder = class
   private
     FModel    : TSbomModel;
     FCatalogue: TSbomCatalogue;

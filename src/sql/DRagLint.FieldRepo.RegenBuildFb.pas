@@ -1169,7 +1169,7 @@ begin
       var VRestart := VWant;
       for var VTry := 1 to 2 do
       begin
-        FTarget.ExecSQL(Format('ALTER TABLE %s ALTER COLUMN %s RESTART WITH %d', [QuoteName(VRow[0]), QuoteName(VRow[1]),  // dl:ok query-in-loop@85e2 -- REVIEWED 2026-12-02 v165 RG-B: one SET GENERATOR per sequence: Firebird has no set-based form
+        FTarget.ExecSQL(Format('ALTER TABLE %s ALTER COLUMN %s RESTART WITH %d', [QuoteName(VRow[0]), QuoteName(VRow[1]),
           VRestart]));
         var VNow: Int64 := Scalar(FTarget, 'SELECT GEN_ID(' + QuoteName(VGen) + ', 0) FROM RDB$DATABASE');
         if VNow = VWant then

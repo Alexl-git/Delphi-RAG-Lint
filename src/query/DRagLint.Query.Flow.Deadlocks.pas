@@ -111,7 +111,7 @@ begin
   Result.AddPair('line', TJSONNumber.Create(APlace.Line));
 end;
 
-function SideJson(const ASide: TDeadlockSide; AIsCallback: Boolean): TJSONObject;  // dl:ok boolean-flag-parameter -- one name of a member
+function SideJson(const ASide: TDeadlockSide; AIsCallback: Boolean): TJSONObject;
 begin
   Result:= TJSONObject.Create;
   Result.AddPair('thread', if ASide.Thread = '' then 'unknown' else ASide.Thread);

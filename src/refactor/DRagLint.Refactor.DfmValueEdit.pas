@@ -248,7 +248,7 @@ type
     Start, Finish: Integer; { the value with its type byte }
   end;
 
-  TDfmStream = class  // dl:ok high-response@8d07 -- REVIEWED 2026-12-25 FONTREPL28: a reader of one format; its methods are short and private
+  TDfmStream = class
   private
     FBytes: TBytes;
     FPos: Integer;

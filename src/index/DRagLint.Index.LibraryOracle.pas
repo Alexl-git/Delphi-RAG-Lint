@@ -74,8 +74,8 @@ type
   TLibraryOracle = class(TLibraryOracleLookup)  // dl:ok high-response@1163 -- REVIEWED 2026-12-23 ORACLESPLIT24: the response set is carried from the pre-split class; the split moved the lookup half to TLibraryOracleLookup and did not add calls
   strict private type
     { The lookup layer's candidate and chain-link records, by their short names (identical types). }
-    TLibCand    = TLibraryOracleLookup.TLibCand;  // dl:ok type-alias-not-distinct@5875 -- REVIEWED 2026-12-23 ORACLESPLIT24: must be the SAME type as the lookup layer's record, or it would not pass to its methods
-    TOracleLink = TLibraryOracleLookup.TOracleLink;  // dl:ok type-alias-not-distinct@9077 -- REVIEWED 2026-12-23 ORACLESPLIT24: must be the SAME type as the lookup layer's record, or it would not pass to its methods
+    TLibCand    = TLibraryOracleLookup.TLibCand;
+    TOracleLink = TLibraryOracleLookup.TOracleLink;
   strict private
     FLastHelps  : string;      // 2.3 XRES23J: LastHelps
     FLastHelper : string;      // 2.3 XRES23J: LastHelper

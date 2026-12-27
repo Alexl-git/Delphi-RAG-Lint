@@ -141,7 +141,7 @@ type
   /// <para>Used in units: DRagLint.PipeMod.Client</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TPmModuleProcess = class  // dl:ok high-response@a484 -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the Win32 process / pipe / job-object plumbing of one module is a long list of distinct API calls by nature
+  TPmModuleProcess = class
   private
     FExe: string;
     FKind: string;
@@ -220,7 +220,7 @@ type
   /// <para>Used in units: DRagLint.CLI.Data, DRagLint.PipeMod.Job, DRagLint.PipeMod.Registry</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TPipeModClient = class  // dl:ok god-class@6aa7, high-response@6aa7 -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: TPipeModClient is the host half of the dl-data 1 protocol (one method per message + hello facts); splitting it would split one state machine; REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the protocol session calls the shared Protocol / Driver JSON helpers per message; same reason as god-class
+  TPipeModClient = class  // dl:ok god-class@6aa7 -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: TPipeModClient is the host half of the dl-data 1 protocol (one method per message + hello facts); splitting it would split one state machine; REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the protocol session calls the shared Protocol / Driver JSON helpers per message; same reason as god-class
   private
     FProcess: TPmModuleProcess;
     FKind: string;

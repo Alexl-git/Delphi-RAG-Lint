@@ -29,6 +29,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Conversion rule-book editor: Curate no longer asks "Save your edits first?" right after a rule book was loaded, and Derive units no longer writes `#use` and `#unuse` for the same unit.
 - VS Code: the note above a routine without a sure caller names what is open: `0 callers, 3 possible, 1 form event`.
 - Delays and timeouts of the plugin use the 64-bit tick count; they no longer go wrong on a machine that has been running for 49 days.
+- The check of unsaved forms no longer keeps one object of the form editor per form and run in memory.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -63,6 +64,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo update-orm` is about 20 times as fast for a table with some 250 columns (108 seconds before, 5 now). The written units are the same.
 - `document --since` without a repository, or with a failing git or hg, says on stderr which folder gets no dates and why. The exit code is unchanged.
 - `routine-history` ends with exit 2 and the reason when a git or hg call fails. Before, it was exit 0 or 1 with the reason among the notes.
+- `repo regen-plan` and `repo ddl` name the statements with a character above 127 on stderr (regen-plan also in report.txt). The files are 7-bit ASCII, so the character is a `?` there; before, nothing said so.
+- `repo gen-memtable`, `gen-enum`, `gen-const` and `gen-fib-consumer` say on stderr when a character above 127 became a `?` in the written file, with the number of lines and the first one.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -158,6 +161,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `thread-use-after-free-on-terminate` leaves `X.WaitFor`, `X.Free` and `X.DisposeOf` as a statement to `freeonterminate-then-wait` while that rule is on: one line, one finding.
 - New rules, on: `form-unit-not-marked` (a program lists the unit of a form without the name of the form, in the .dpr or the .dproj) and `form-mark-without-form-file` (a mark, and no form file beside the unit).
 - `param-type-mismatch` (off) judges parameters of UPDATE, INSERT, DELETE and of a WHERE column that is not selected; before, only columns of a SELECT list were looked up. Text into a date column is reported there now.
+- **Rules that an exemption of 2.8.0 had made silent on true faults report them again.** Security: `hardcoded-credential` (a password with a mark, a blank or the form of a GUID), `hardcoded-ip-address` (an address with a port after a comma), `cleartext-protocol` (plain FTP beside FTPS in one unit), `empty-db-password` (a connection opened in another routine), `unsafe-shellexecute` (a parameter that gets one default value, a text changed before it runs), `registry-hklm-write`, `weak-cipher`, `createprocess-readonly-commandline`.
+- The same for threads and handles: `thread-use-after-free-on-terminate`, `thread-loop-without-terminated`, `criticalsection-not-released`, `handle-leak`, `raw-memory-leak`, `managed-type-raw-memory`, `address-of-local-returned`, `win64-pointer-cast`, `constant-index-out-of-range`, `wrong-size-memory-op`.
+- The same for the life of objects and values: `double-free` (a second Free after an except part that freed the object), `object-leak`, `maybe-object-leak`, `free-of-owned-item`, `free-of-parameter`, `field-created-not-freed`, `not-assigned-interface` (only a test that proves the reference silences the call), `event-call-without-assigned`, `maybe-used-before-assignment`, `read-never-assigned`, `referenced-never-set`, `function-result-not-set`, `out-param-not-set`, `overwrite-before-read`, `abstract-method-instantiation`, `virtual-method-in-constructor`, `property-references-itself`, `property-getter-with-effect`.
+- The same for `try-except-swallowed` (a handler that only sets a flag or shows a fixed text), `dataset-open-without-close`, `begin-end-pair-not-in-finally`, `dictionary-get-without-check`, `float-equality-comparison` (a calculated value compared with a default or -1), `money-as-float`, `with-hides-outer-symbol`, `unused-parameter`, `unused-private-member`, `default-encoding-io`, `duplicate-interface-guid`, `unconnected-control`, `dfm-required-field-without-control`, `loop-var-too-narrow`, `first-char-address`, `ifthen-both-branches`, `filename-compare-case`, `empty-loop-body`, `writeln-in-gui-app`.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

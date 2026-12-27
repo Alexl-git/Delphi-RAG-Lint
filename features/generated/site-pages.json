@@ -428,7 +428,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "b7240165acab237ff6f46fe593fc2fb82ab25b359634fe38d38864ce754f79f5",
+    "hash": "e10fed7a66d1be69d9096452ab15a31c038686a5cfade711ad4d94d0a5162e40",
     "version": "2.8.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -840,7 +840,7 @@
     "version": "2.8.0"
   },
   "features/lint-rules.md": {
-    "hash": "696b0d78d02bfd8c1bd5170a5ffb491b3ff3795de75fa8d7235c146e69dae816",
+    "hash": "24274ca4a86548c728fe1c295513495582216e87d9da774bdd3cb80b61a79aad",
     "version": "2.8.0"
   },
   "features/lint-tree.md": {
@@ -1224,7 +1224,7 @@
     "version": "2.7.0"
   },
   "features/repo-regen-db.md": {
-    "hash": "a5f001c323a292282461b600853e510ced31b54ed158e28f0b1f2af5241ea0f2",
+    "hash": "7325706bdc33bfedf3982de608ad612378f4a2b4c436606131ad172a6794d189",
     "version": "2.8.0"
   },
   "features/repo-sync-events.md": {
@@ -1280,7 +1280,7 @@
     "version": "2.8.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "03282fa7223690b9380da673672c55572ae174b19d1ec23394ecad03f5cd5d0a",
+    "hash": "2b9c5dfa7061b830623ed3dcece9b973d9fb5ab568762b678ce345e0187d247d",
     "version": "2.8.0"
   },
   "features/safe-delete.md": {
@@ -1532,7 +1532,7 @@
     "version": "2.8.0"
   },
   "features/v151-oo-rules.md": {
-    "hash": "e7bbab1a69cded4d9d3fe76d34bc9e31fb0f0a9de8a7d9c0a129d807703f7f3c",
+    "hash": "ad5dc09c3123a036eed6635581e30565d3783eecbc5089354d5dd1f5e0e842f2",
     "version": "2.8.0"
   },
   "features/v151-rtl-coll-rules.md": {
@@ -1860,11 +1860,11 @@
     "version": "2.8.0"
   },
   "features/v270-nil-use-and-hiding-rules.md": {
-    "hash": "4eb1d4f4794d027ce00825767a9f4ddae8fb45d4f7983515c5fbc6d232baf0ff",
+    "hash": "d898bff3017eb52b47b41419f436516c14565517dfeafa6512161eab91b30bcc",
     "version": "2.8.0"
   },
   "features/v270-override-changes-default-param.md": {
-    "hash": "b6521b36bb41b212c74599e56d8b6aa9ee57e373b032eaf28a6c806e7d786118",
+    "hash": "1e90341d7bd3c3ea12df8f7d3f74e7c3962972841f6640b22e508260b17b80d8",
     "version": "2.8.0"
   },
   "features/v270-reset-misses-field.md": {
@@ -1872,7 +1872,7 @@
     "version": "2.8.0"
   },
   "features/v270-ui-handler-reaches-blocking-wait.md": {
-    "hash": "4342ae3940b6d3042079689b5ac119aace08dc4a14965ceefec79366aebc3230",
+    "hash": "9ae7f08c3d9953d19e2b374e48e6f5e46097dd73339d64d235b83b177c0f15c0",
     "version": "2.8.0"
   },
   "features/v270-user-input-inside-transaction.md": {
@@ -1884,7 +1884,7 @@
     "version": "2.8.0"
   },
   "features/v280-main-thread-deadlock.md": {
-    "hash": "9811361e13befec63d5bdf5061f87438d78b39d9f162c48bcc4d8d4c8f6c8e19",
+    "hash": "65e87be55076fce804f48cee589aabd8ef3459006fe7ac7534963460fff9956f",
     "version": "2.8.0"
   },
   "features/v280-rtl-result-discarded.md": {

@@ -25,7 +25,7 @@ type
 
   /// <summary>The commits per file of a set of files, over every working copy the files lie in.</summary>
   /// <remarks>Reads the tools' logs in Load; read-only. Not thread-safe.</remarks>
-  TChangeHistory = class  // dl:ok high-response@155b -- REVIEWED 2026-12-25 INT28: one reader of one question; the calls are its queries
+  TChangeHistory = class
   strict private
     FHalfLifeDays: Double;
     FByFile: TObjectDictionary<string, TList<TFileCommit>>;

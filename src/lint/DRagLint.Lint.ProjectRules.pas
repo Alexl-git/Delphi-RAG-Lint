@@ -446,7 +446,8 @@ begin
 end;
 
 { 2.8 PREC28-B, unused-private-member: a class without a routine that the unit casts over a foreign object,
-  TNamesOnly(Item).FCount, repeats the fields of that object in order; the ones nobody names keep the offsets right. }
+  TNamesOnly(Item).FCount, repeats the fields of that object in order; the ones nobody names keep the offsets right.
+  2.9 GUARDS28: a class the project makes objects of, TData.Create, describes no foreign object. }
 function KeepsForeignLayout(const AStore: ISymbolStore; const AFile: string; const AField: TSymbol): Boolean;
 begin
   Result:= False;
@@ -457,6 +458,15 @@ begin
     if Ch.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor] then Exit;
   Result:= TRegEx.IsMatch(TSourceFile.ReadAllText(AFile, TEncoding.ANSI), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
     [roIgnoreCase]);
+  if not Result then Exit;
+  for var Ref: TReference in AStore.FindReferencesTo(Owner.Id) do
+  begin
+    var Path: string:= AStore.GetFilePath(Ref.FileId);
+    if not TFile.Exists(Path) then Continue;
+    var Lines: TArray<string>:= TSourceFile.ReadAllText(Path, TEncoding.ANSI).Split([#10]);
+    if InRange(Ref.StartLine, 1, Length(Lines))
+       and TRegEx.IsMatch(Lines[Ref.StartLine - 1], '\b' + TRegEx.Escape(Owner.Name) + '\s*\.\s*Create\b', [roIgnoreCase]) then Exit(False);
+  end;
 end;
 
 function BuildPropertyAccessorSet(const AFile: string): TDictionary<string, Boolean>;
@@ -737,7 +747,7 @@ var
                          '         unit; there is no interface edge here that must go.'];
   end;
 
-  procedure StrongConnect(V: Int64);  // dl:ok deep-nesting@64d6, cognitive-complexity@2c8a -- SLZ-S05: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure StrongConnect(V: Int64);  // dl:ok deep-nesting@64d6, cognitive-complexity@f4b1 -- REVIEWED 2026-12-26 SELFLZ29: grown to cognitive-complexity 85, the reason stands; SLZ-S05: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     W  : Int64;
     Lst: TList<Int64>;
@@ -4908,7 +4918,7 @@ begin
   P^:= 1; { the deliberate fault of the test seam }
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@b510, method-too-long@08a0, cyclomatic-complexity@76e7, cognitive-complexity@8bb7, routine-nesting-depth@8163, deep-nesting@0bd7 -- REVIEWED 2026-12-25: the gates of the rule guard, one per rule call (782 lines, 59 locals); REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@9947, method-too-long@0abb, cyclomatic-complexity@5da7, cognitive-complexity@8887, routine-nesting-depth@8163, deep-nesting@deb7 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-locals 118, method-too-long 797, deep-nesting 9, cyclomatic-complexity 177, cognitive-complexity 398, the reason stands; REVIEWED 2026-12-25: the gates of the rule guard, one per rule call (782 lines, 59 locals); REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
@@ -5610,7 +5620,8 @@ var
   end;
 
   { 2.8 PREC28-B: an interface of the class of AMethod declares a method of that name, so the class must hold it although
-    no code of the project calls it by name (IOleClientSite.SaveObject). An interface that no index holds may ask for it too. }
+    no code of the project calls it by name (IOleClientSite.SaveObject). An interface that no index holds may ask for it too;
+    what IInterface asks for is known without an index (2.9 GUARDS28). }
   function RequiredByInterface(const AMethod: TSymbol): Boolean;
 
     function Declares(const AStoreOfType: ISymbolStore; ATypeId: Int64): Boolean;
@@ -5633,7 +5644,9 @@ var
             for var Up: TTypeAncestor in ALibraryStore.GetTransitiveAncestors(T.Id) do
               if Up.Resolved and Declares(ALibraryStore, Up.SymbolId) then Exit(True);
           end;
-      if not Known then Result:= TRegEx.IsMatch(AName, '^I[A-Z]');
+      if not Known then
+        Result:= if MatchText(AName, ['IInterface', 'IUnknown']) then MatchText(AMethod.Name, ['QueryInterface', '_AddRef', '_Release'])
+          else TRegEx.IsMatch(AName, '^I[A-Z]');
     end;
 
   begin

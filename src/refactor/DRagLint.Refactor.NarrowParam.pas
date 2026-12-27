@@ -282,7 +282,7 @@ type
     Kind, Reason: string;
   end;
 
-  TNarrowPlanner = class  // dl:ok high-response@40f3 -- one planner class holds one proof and its caches
+  TNarrowPlanner = class
   strict private
     FStore    : ISymbolStore;
     FConn     : TFDConnection;

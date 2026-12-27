@@ -86,7 +86,7 @@ type
 
   /// <summary>The call graph of the project's own units.</summary>
   /// <remarks>Not thread-safe. Reads the index once, in Create.</remarks>
-  TCallPaths = class  // dl:ok high-response@7ff7 -- REVIEWED 2026-12-24 one graph with its questions, a split only moves the calls
+  TCallPaths = class
   strict private
     FCtx: TV151ProjectCtx;
     FLive: TLiveCode;

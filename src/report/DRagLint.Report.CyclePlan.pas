@@ -1738,12 +1738,11 @@ begin
   if Length(pNames) > CMaxNamesShown then Result:= Result + Format(' and %d more', [Length(pNames) - CMaxNamesShown]);
 end;
 
-function AddUnique(pList: TList<string>; const pText: string): Boolean;
+procedure AddUnique(pList: TList<string>; const pText: string);
 begin
   for var S in pList do
-    if SameText(S, pText) then Exit(False);
+    if SameText(S, pText) then Exit;
   pList.Add(pText);
-  Result:= True;
 end;
 
 function StemOfEntry(const pEntry: string): string;
@@ -1764,18 +1763,12 @@ begin
   end;
 end;
 
-function FormatUses(const pIndent: string; const pEntries, pComments: TArray<string>): TArray<string>;
-var
-  Row: string;
+function FormatUses(const pEntries: TArray<string>): TArray<string>;
 begin
   SetLength(Result, Length(pEntries) + 1);
-  Result[0]:= pIndent + 'uses';
+  Result[0]:= 'uses';
   for var I:= 0 to High(pEntries) do
-  begin
-    Row:= CEntryIndent + pIndent + pEntries[I] + (if I = High(pEntries) then ';' else ',');
-    if (I <= High(pComments)) and (pComments[I] <> '') then Row:= Row + ' ' + pComments[I];
-    Result[I + 1]:= Row;
-  end;
+    Result[I + 1]:= CEntryIndent + pEntries[I] + (if I = High(pEntries) then ';' else ',');
 end;
 
 { ---------------------------------------------------------------------------
@@ -5327,7 +5320,7 @@ begin
   if Length(pEntries) = 0 then Exit;
   var KeyLine:= if pSect = scIntf then pF.IntfLine else pF.ImplLine;
   if (Length(SectionEntries(pF, pSect)) = 0) and (pAnchor = KeyLine) then
-    Exit(PrependBlank(FormatUses('', pEntries, nil)));
+    Exit(PrependBlank(FormatUses(pEntries)));
   for var S in pEntries do AddUses(pF.Fid, pSect, S);
 end;
 
@@ -5556,7 +5549,7 @@ begin
       E.Kind:= ekManual;
       E.Note:= Format('Add a `uses` clause naming %s to the %s section.', [QuoteList(AddArr), SectLabel(pSect)]);
     end
-    else E.NewLines:= PrependBlank(FormatUses('', AddArr, nil));
+    else E.NewLines:= PrependBlank(FormatUses(AddArr));
     EditList(pF.Fid).Add(E);
     Exit;
   end;
@@ -6492,7 +6485,7 @@ begin
     if Length(Entries) > 0 then
     begin
       L.Add('');
-      L.AddRange(FormatUses('', Entries, nil));
+      L.AddRange(FormatUses(Entries));
     end;
     L.AddRange(LeafDeclLines(pStem, Bodies));
     L.Add('');
@@ -6503,7 +6496,7 @@ begin
       if Length(Entries) > 0 then
       begin
         L.Add('');
-        L.AddRange(FormatUses('', Entries, nil));
+        L.AddRange(FormatUses(Entries));
       end;
       for var R in Bodies do
       begin

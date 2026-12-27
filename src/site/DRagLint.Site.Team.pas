@@ -181,7 +181,7 @@ type
   TPointValue = reference to function(pPoint: TTeamPoint): Double;
   TValueText = reference to function(pValue: Double): string;
 
-  TTeamSiteRun = class  // dl:ok high-response@1ced -- REVIEWED 2026-12-20 one run from store to pages; its response set is file and collection calls of five short methods
+  TTeamSiteRun = class
   private
     FStore, FOutDir: string;
     FProjects: TObjectList<TTeamProject>;

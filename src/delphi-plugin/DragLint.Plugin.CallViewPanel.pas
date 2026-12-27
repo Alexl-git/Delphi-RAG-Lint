@@ -25,7 +25,7 @@ type
 
   /// <summary>The panel.</summary>
   /// <remarks>Main thread only.</remarks>
-  TCallViewPanel = class(TPanel)  // dl:ok high-response@d8f0 -- REVIEWED 2026-12-25 CALLVIEW28: a panel that builds its controls in code; most calls are VCL property setters
+  TCallViewPanel = class(TPanel)
   strict private
     FSession: TCallViewSession;
     FHead: TPanel;

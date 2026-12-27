@@ -1355,7 +1355,7 @@ end;
 
 type
   { One BuildEdgeSurface run: the edge, its caches, and the record being filled. }
-  TSurfaceBuilder = class  // dl:ok high-response@2506 -- implementation-private one-shot builder of one edge; the response set is its small Take/Bind steps plus the store and RTL calls they make, not a design smell
+  TSurfaceBuilder = class
   private
     FSource   : IEdgeSurfaceSource;
     FStore    : ISymbolStore;

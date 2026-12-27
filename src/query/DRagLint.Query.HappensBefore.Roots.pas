@@ -109,7 +109,7 @@ type
   /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Receiver, DRagLint.Query.HappensBefore.Roots, DRagLint.Query.HappensBefore.Verb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  THbEscapeClassifier = class  // dl:ok high-response@8273 -- REVIEWED 2026-11-17 v152 HBROOTS: one classifier, one escape class per question (spec 5.2 lists ten); its RFC is the store calls each class needs, splitting it would only spread the same calls
+  THbEscapeClassifier = class
   strict private
     FStore: ISymbolStore;
     FAnswers: THashSet<Int64>;

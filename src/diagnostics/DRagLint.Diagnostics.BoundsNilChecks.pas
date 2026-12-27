@@ -301,7 +301,7 @@ type
     FStaleWays : TDictionary<Cardinal, TArray<TStaleWay>>; { StaleWays per for loop }
     FStaleLoops: TDictionary<string, TArray<TTSNode>>; { StaleLoops per access and name }
     FScopes  : TObjectList<TDictionary<string, TDeclInfo>>;
-    FProcHead  : string;  { text of the function being checked, up to its body }
+    FProcBody  : TTSNode; { body of the function being checked }
     FLastResult: Integer; { byte offset of the last statement when that one sets Result; 0 = it does not }
     FConsts  : TDictionary<string, Integer>;      { file-level integer consts with a literal value }
     FConstBad: TDictionary<string, Boolean>;      { const names declared twice with different values }
@@ -387,7 +387,10 @@ type
     function BuildScope(const AProc: TTSNode): TDictionary<string, TDeclInfo>;
     function Lookup(const AName: string; out AInfo: TDeclInfo): Boolean;
     function FixedLengthCall(const AAccess: TTSNode; const AArr: string; out ALength: Integer): Boolean;
+    function IsZeroBasedAt(AOffset: Cardinal): Boolean;
     procedure CheckSubscript(const N: TTSNode);
+    function IsRoutineConst(const N: TTSNode; const AName: string): Boolean;
+    function LeavesWith(const AStore, N: TTSNode): Boolean;
     function IsAddrOfLocal(const N: TTSNode; ALocals: TDictionary<string, TDeclInfo>): Boolean;
     function IsPointerCastOfLocal(const N: TTSNode; ALocals: TDictionary<string, TDeclInfo>): Boolean;
     function AddressTarget(const N: TTSNode; ALocals: TDictionary<string, TDeclInfo>): Boolean;
@@ -1259,6 +1262,16 @@ begin
   end;
   Result:= not MayChange(Proc, False);
 end;
+
+{ 2.9: the last ZEROBASEDSTRINGS switch before AOffset says ON; one in a comment or a string switches nothing. }
+function TBnRun.IsZeroBasedAt(AOffset: Cardinal): Boolean;
+begin
+  Result:= False;
+  for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(FSrc, 0, Integer(AOffset)),
+    '//[^\r\n]*|\(\*.*?\*\)|\{(?!\$)[^}]*\}|''[^''\r\n]*''|\{\$ZEROBASEDSTRINGS\s+(?:ON|OFF)\b', [roIgnoreCase, roSingleLine]) do
+    if M.Value.StartsWith('{$') then Result:= M.Value.EndsWith('ON', True);
+end;
+
 procedure TBnRun.CheckSubscript(const N: TTSNode);
 var
   Ent, Args, Arg: TTSNode;
@@ -1286,7 +1299,7 @@ begin
           Format('Index %d is outside %s, which has %d element(s) since the SetLength before it -- range error or memory overrun', [Idx, Txt(Ent), Len]), 'warning');
     dkString:
       { 2.8: a unit that switches ZEROBASEDSTRINGS on indexes from 0 }
-      if (Idx = 0) and not TRegEx.IsMatch(TEncoding.ANSI.GetString(FSrc), '\{\$ZEROBASEDSTRINGS\s+ON\b', [roIgnoreCase]) then
+      if (Idx = 0) and not IsZeroBasedAt(N.StartByte) then
         EmitAt(N, RULE_CONST_INDEX,
           Format('Strings are 1-based: %s[0] is out of range', [Txt(Ent)]), 'warning');
   end;
@@ -1302,8 +1315,50 @@ var
 begin
   Name:= BareIdent(N.ChildByField('operand'));
   { 2.8: a typed constant of the routine is static storage; it outlives the call }
-  Result:= (Name <> '') and ALocals.TryGetValue(Name, Info) and (not Info.ByRef)
-    and not TRegEx.IsMatch(FProcHead, '\bconst\b(?:(?!\b(?:var|begin)\b).)*?\b' + TRegEx.Escape(Name) + '\s*:', [roIgnoreCase, roSingleLine]);
+  Result:= (Name <> '') and ALocals.TryGetValue(Name, Info) and (not Info.ByRef) and not IsRoutineConst(N, Name);
+end;
+
+{ 2.9: the routine around N declares AName in a const section. A const parameter in the header is none, and says nothing
+  about the parameters behind it. }
+function TBnRun.IsRoutineConst(const N: TTSNode; const AName: string): Boolean;
+begin
+  Result:= False;
+  var Proc: TTSNode:= N.Parent;
+  while (not Proc.IsNull) and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+  if Proc.IsNull then Exit;
+  for var I: Integer:= 0 to Proc.NamedChildCount - 1 do
+    if Proc.NamedChild(I).NodeType = 'declConsts' then
+      for var J: Integer:= 0 to Proc.NamedChild(I).NamedChildCount - 1 do
+        if SameText(Trim(Txt(Proc.NamedChild(I).NamedChild(J).ChildByField('name'))), AName) then Exit(True);
+end;
+
+{ 2.9: a bare Exit behind AStore hands out what AStore put into Result. An Exit in front of which Result gets another
+  value does not, nor does one in the other branch of the same if or case, unless a loop comes round to it. }
+function TBnRun.LeavesWith(const AStore, N: TTSNode): Boolean;
+begin
+  Result:= False;
+  if N.IsNull or MatchStr(N.NodeType, ['defProc', 'lambda']) or (N.EndByte <= AStore.EndByte) then Exit;
+  if (N.NodeType = 'identifier') and SameText(Txt(N), 'exit') and (N.Parent.NodeType <> 'exprCall') then
+  begin
+    var Loop: TTSNode:= AStore.Parent;
+    while (not Loop.IsNull) and not (MatchStr(Loop.NodeType, ['for', 'foreach', 'while', 'repeat']) and (N.EndByte <= Loop.EndByte)) do
+      Loop:= Loop.Parent;
+    if Loop.IsNull and ExclusiveBranches(AStore, N) then Exit;
+    var Cur: TTSNode:= N;
+    while (not Cur.Parent.IsNull) and (Cur.StartByte > AStore.StartByte) do
+    begin
+      for var I: Integer:= 0 to Cur.Parent.NamedChildCount - 1 do
+      begin
+        var Before: TTSNode:= Cur.Parent.NamedChild(I);
+        if (Before.StartByte > AStore.StartByte) and (Before.StartByte < Cur.StartByte) and (Before.NodeType = 'assignment')
+          and (BareIdent(Before.ChildByField('lhs')) = 'result') then Exit;
+      end;
+      Cur:= Cur.Parent;
+    end;
+    Exit(True);
+  end;
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    if LeavesWith(AStore, N.NamedChild(I)) then Exit(True);
 end;
 
 { True when N is `PChar(L)` / `Pointer(L)` ... of a string or static-array routine-owned local. }
@@ -1351,7 +1406,8 @@ begin
   begin
     Lhs:= N.ChildByField('lhs');
     { 2.8: the last statement of the function gives Result its value, so an earlier address is a help value (the head of a list) }
-    if (BareIdent(Lhs) = 'result') and (Integer(N.EndByte) >= FLastResult) and AddressTarget(N.ChildByField('rhs'), ALocals) then
+    if (BareIdent(Lhs) = 'result') and AddressTarget(N.ChildByField('rhs'), ALocals)
+      and ((Integer(N.EndByte) >= FLastResult) or LeavesWith(N, FProcBody)) then
       EmitAt(N, RULE_ADDR_LOCAL,
         'Address of a local variable or by-value parameter is returned -- it dangles once the routine exits', 'warning');
   end
@@ -1379,7 +1435,7 @@ begin
   Locals:= FScopes[FScopes.Count - 1];
   var Body: TTSNode:= AProc.ChildByField('body');
   if Body.IsNull then Exit;
-  FProcHead:= Copy(Txt(AProc), 1, Length(Txt(AProc)) - Length(Txt(Body)));
+  FProcBody:= Body;
   var Last: TMatch:= TRegEx.Match(Txt(Body), '\bResult\s*:=[^;]*;?\s*end\s*;?\s*$', [roIgnoreCase]);
   FLastResult:= if Last.Success then Integer(Body.EndByte) - Last.Length else 0;
   ScanReturns(Body, Locals);
@@ -3371,7 +3427,7 @@ begin
           if Row.Clamp then Row.ClampTo:= AssignTarget(Clamp);
         end
         else
-          Row.IsAssert:= (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert');  // dl:ok string-equality-comparison@b563 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+          Row.IsAssert:= (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert');
         if Row.Free or Row.Clamp or Row.IsAssert then RowList.Add(Row);
       end;
       Rows:= RowList.ToArray;
@@ -5710,7 +5766,7 @@ begin
   Result:= Default(TTSNode);
   N:= S;
   while (not N.IsNull) and (N.NodeType <> 'exprCall') and (N.NamedChildCount = 1) do N:= N.NamedChild(0);
-  if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N  // dl:ok string-equality-comparison@c96a -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N
   else if S.NodeType = 'try' then Result:= TryBodySetLength(S, AArr);  { 1.52 IDXRANGE3 (Blueprint4.ViewModel:2490) }
 end;
 
@@ -8691,7 +8747,7 @@ begin
     P:= C.Parent;
     if P.IsNull then Exit;
     T:= P.NodeType;
-    if (T = 'defProc') or (T = 'lambda') or (T = 'caseCase') or (T = 'exceptionHandler') or (T = 'try') or (T = 'case') then Exit;  // dl:ok boolean-expression-complexity@44ac -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
+    if (T = 'defProc') or (T = 'lambda') or (T = 'caseCase') or (T = 'exceptionHandler') or (T = 'try') or (T = 'case') then Exit;
     Last:= NodeWithin(AAt, P);
     IsCond:= P.ChildByField('condition') = C;
     if MatchStr(T, ['if', 'ifElse', 'while', 'exprIf']) and not IsCond then Exit;

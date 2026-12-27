@@ -166,7 +166,7 @@ begin
     no longer affects this spawn. }
   if CmdLine = '' then CmdLine:= BuildProjectIndexCmdLine(AExePath, AProjFile, ADbPath, '');
   UniqueString(CmdLine); { CreateProcessW may write into it }
-  if CreateProcessW(nil, PChar(CmdLine), nil, nil, False, CREATE_NO_WINDOW or DETACHED_PROCESS, nil, nil, SI, PI) then
+  if CreateProcessW(nil, PChar(CmdLine), nil, nil, False, CREATE_NO_WINDOW or DETACHED_PROCESS, nil, nil, SI, PI) then  // dl:ok taint-command-injection@b28e -- REVIEWED 2026-12-26 SELFLZ29: the program is the engine path of the user's own plugin settings; no shell reads the line
   begin
     CloseHandle(PI.hProcess);
     CloseHandle(PI.hThread );

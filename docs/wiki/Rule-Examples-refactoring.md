@@ -1056,7 +1056,7 @@ An if/else-if chain compares the same name with three or more ordinal constants;
 
 A chain of comparisons with the same variable has to be read to the end to see that all branches belong together. case shows it, and the compiler rejects double values.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 

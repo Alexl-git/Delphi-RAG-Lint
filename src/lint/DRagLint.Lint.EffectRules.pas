@@ -701,7 +701,7 @@ type
     guard with statements before its Exit, and a batch fill (`if not FSeen.ContainsKey(K) then begin FSeen.Add(K, ..);
     FOther.AddOrSetValue(..) end`). Syntax only, strict: no assignment to a non-local, no nested routine, closure or
     with, every insert on the key-absent side of a probe for the same key, and an answer that reads what was filled. }
-  TCacheFillBody = class  // dl:ok high-response@b889, instability@b889 -- REVIEWED 2026-12-23 EFFRULE26: one body test, its small helpers called only from OnlyFills; REVIEWED 2026-12-23 EFFRULE26: unit-private helper with one caller, it depends on the AST types
+  TCacheFillBody = class  // dl:ok instability@b889 -- REVIEWED 2026-12-23 EFFRULE26: one body test, its small helpers called only from OnlyFills; REVIEWED 2026-12-23 EFFRULE26: unit-private helper with one caller, it depends on the AST types
   strict private
     FSrc    : TBytes;
     FProc   : TTSNode;
@@ -738,7 +738,7 @@ type
     function OnlyFills: Boolean;
     function IsState(const ARoot: string): Boolean;
     { Is AReceiver rooted in a local that was not read out of the routine's own or global state? }
-    function IsLocalObject(const AReceiver: string): Boolean;  // dl:ok member-could-be-private@a49a -- REVIEWED 2026-12-24 EFFRULE26-2: called by TMemoChainJudge, the other class of this unit
+    function IsLocalObject(const AReceiver: string): Boolean;
     { IsLocalObject, and the whole routine was read (no nested routine, closure or with). }
     function OwnsLocal(const AName: string): Boolean;
     function PassesLocal(const ACallee: string; AOrdinal: Integer): Boolean;
@@ -2057,7 +2057,10 @@ begin
 end;
 
 { 2.8 PREC28-B: True when the state change belongs to the getter: its own body writes the field or the global, or it
-  calls a method of the same object whose own body writes a field. An effect further down (StrToBoolDef fills a table
+  calls a method of the same object that does so, directly or through more methods of the same object (2.9 GUARDS28: Next reads
+  through GetNext, which calls Advance, which calls Step: Inc(FPos)). Behind the first call every step has to happen each
+  time (HappensAlways) and the write has to build on the old value, so that every read moves the object on: a handle made
+  when it is missing and a status code kept for later are no news to the reader. An effect further down (StrToBoolDef fills a table
   of the RTL, a driver call keeps its status record) is nothing a reader of the property can notice; the 245 first
   findings on the platform library held 200 of these. The witness text of the purity stage says which it is:
   calls X (...; receiver Self) against writes .... }
@@ -2065,18 +2068,57 @@ function EffectIsNear(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSy
 const
   BY_CALL = 'calls ';
   ON_SELF = 'receiver Self';
-begin
-  var Facts: TSymbolFacts:= AFacts[AGetter.Id];
-  if not Facts.EffectWitness.StartsWith(BY_CALL) then Exit(True);
-  Result:= False;
-  if not Facts.EffectWitness.Contains(ON_SELF) then Exit;
-  var Callee: string:= Facts.EffectWitness.Substring(Length(BY_CALL)).Split([' '])[0];
-  for var Edge in AStore.GetCallEdgesFromSymbol(AGetter.Id) do
+
+  { The body of ARoutine has a statement that fits APattern outside every branch, loop and handler. }
+  function HappensAlways(const ARoutine: TSymbol; const APattern: string): Boolean;
   begin
-    var Inner: TSymbolFacts;
-    if AFacts.TryGetValue(Edge.TargetSymbolId, Inner) and SameText(AStore.GetSymbolById(Edge.TargetSymbolId).Name, Callee)
-      and (Inner.EffectFree = CEffectFreeNotProven) and not Inner.EffectWitness.StartsWith(BY_CALL) then Exit(True);
+    Result:= False;
+    var Step: TRegEx:= TRegEx.Create(APattern, [roIgnoreCase]);
+    var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ARoutine.FileId));
+    if PF.Tree = nil then Exit;
+    var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ARoutine.ImplStartLine - 1);
+    if Proc.IsNull then Exit;
+    var Nodes: TList<TTSNode>:= TList<TTSNode>.Create;
+    try
+      for var Kind in ['assignment', 'exprCall', 'statement'] do CollectNodesOfType(Proc.ChildByField('body'), Kind, Nodes);
+      for var N in Nodes do
+      begin
+        if not Step.IsMatch(NodeText(N, PF.Src)) then Continue;
+        var Up: TTSNode:= N.Parent;
+        while not Up.IsNull and (Up.NodeType <> 'defProc')
+          and not MatchStr(Up.NodeType, ['if', 'ifElse', 'case', 'caseCase', 'while', 'for', 'foreach', 'exceptionHandler']) do Up:= Up.Parent;
+        if not Up.IsNull and (Up.NodeType = 'defProc') then Exit(True);
+      end;
+    finally
+      Nodes.Free;
+    end;
   end;
+
+  { ASeen: the methods on the way from the getter, so that a recursion ends }
+  function Reaches(AId: Int64; const ASeen: TArray<Int64>): Boolean;
+  begin
+    var Facts: TSymbolFacts:= AFacts[AId];
+    if not Facts.EffectWitness.StartsWith(BY_CALL) then
+    begin
+      { writes field FPos; writes GTick (non-local) }
+      var Written: string:= TRegEx.Replace(Facts.EffectWitness, '^writes (field )?(\w+).*$', '$2');
+      Exit((Length(ASeen) < 2) or HappensAlways(AStore.GetSymbolById(AId),
+        Format('^(Self\.)?%0:s\b[^:;]*:=.*\b%0:s\b|^(Inc|Dec)\s*\(\s*(Self\.)?%0:s\b', [TRegEx.Escape(Written)])));
+    end;
+    Result:= False;
+    if not Facts.EffectWitness.Contains(ON_SELF) or TArray.Contains<Int64>(ASeen, AId) then Exit;
+    var Callee: string:= Facts.EffectWitness.Substring(Length(BY_CALL)).Split([' '])[0];
+    if (ASeen <> nil) and not HappensAlways(AStore.GetSymbolById(AId), '\b' + TRegEx.Escape(Callee) + '\b') then Exit;
+    for var Edge in AStore.GetCallEdgesFromSymbol(AId) do
+    begin
+      var Inner: TSymbolFacts;
+      if AFacts.TryGetValue(Edge.TargetSymbolId, Inner) and SameText(AStore.GetSymbolById(Edge.TargetSymbolId).Name, Callee)
+        and (Inner.EffectFree = CEffectFreeNotProven) and Reaches(Edge.TargetSymbolId, ASeen + [AId]) then Exit(True);
+    end;
+  end;
+
+begin
+  Result:= Reaches(AGetter.Id, nil);
 end;
 
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
@@ -2177,7 +2219,7 @@ type
     Rejected: Boolean;                      { with / asm: nothing is known }
   end;
 
-  TLoopInvariantRun = class  // dl:ok high-response@87ad -- REVIEWED 2026-11-21 SLZ-S05: RFC 53; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TLoopInvariantRun = class
   strict private
     FStore    : ISymbolStore;
     FFacts    : TDictionary<Int64, TSymbolFacts>;

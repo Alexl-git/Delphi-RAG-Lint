@@ -381,7 +381,7 @@ procedure WriteSeedFile(AConn: TFDConnection; const ATmp: string; const APlan: T
     try
       WriteSeedHeader(AConn, APlan, ARanges['files']);  // dl:ok dictionary-get-without-check@de5c -- REVIEWED 2026-12-16 LIBSPEED: SaveCondSeed, the one caller, added the key first
       for var T: TSeedTable in ATables do
-        AConn.ExecSQL(Format('CREATE TABLE seed.%s AS SELECT * FROM main.%0:s WHERE %s%s',  // dl:ok query-in-loop@f241 -- REVIEWED 2026-12-16 LIBSPEED: one CREATE TABLE AS per table of the schema, each moving the whole set
+        AConn.ExecSQL(Format('CREATE TABLE seed.%s AS SELECT * FROM main.%0:s WHERE %s%s',
           [T.Name, KeyPredicate(T, ARanges), IfThen(T.HasRowId, ' ORDER BY rowid', '')]));
       AConn.Commit;
     except

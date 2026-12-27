@@ -64,7 +64,7 @@ type
 
   TFreedSet = TArray<TFreed>;
 
-  TFreedWalk = class(TStructWalk<TFreedSet>)  // dl:ok high-response@e08d, instability@e08d -- REVIEWED 2026-12-24 RULEFIX27: a private walk of this unit; its base does the tree reading
+  TFreedWalk = class(TStructWalk<TFreedSet>)  // dl:ok instability@e08d -- REVIEWED 2026-12-24 RULEFIX27: a private walk of this unit; its base does the tree reading
   strict private
     FFile   : string;
     FStore  : ISymbolStore;

@@ -110,6 +110,7 @@ uses
   , FireDAC.Stan.Param  { expands the inline TFDParam setters (removing it gives H2443) }
   , DRagLint.Storage.SQLite
   , DRagLint.Lint.RefTypeRules
+  , DRagLint.Hover.Renderer  { ParseSignatureParams }
   ;
 
 const
@@ -163,7 +164,7 @@ type
 
   TWriteVerdict = (wvRead, wvWrite);
 
-  TCollector = class  // dl:ok high-response@dfb5 -- REVIEWED 2026-11-03 one private text-classifier for one rule; RFC 51 counts RTL dictionary/string calls, the 1-over is BoundCallee (RNA-BARENAME)
+  TCollector = class
   private
     FStore, FLib : ISymbolStore;
     FTexts       : TObjectDictionary<Int64, TSrcText>;
@@ -183,6 +184,8 @@ type
     function HandsOverCharArray(const ARef: TReference; const ASym: TSymbol): Boolean;
     function ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;
     function OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
+    function TakesText(AFileId: Int64; const ACallee: string; AIndex: Integer): Boolean;
+    function IsMade(const AClass: TSymbol): Boolean;
   public
     /// <summary>True for a global of a procedural type in the interface section: a hook other programs set.</summary>
     function IsPublicHook(const ASym: TSymbol): Boolean;
@@ -811,6 +814,24 @@ begin
   end;
 end;
 
+{ 2.9 GUARDS28: every routine ACallee can mean takes argument AIndex as a string: the compiler makes a text of the array, the
+  callee never sees its address. False when no index declares the name. }
+function TCollector.TakesText(AFileId: Int64; const ACallee: string; AIndex: Integer): Boolean;
+begin
+  Result:= MatchText(ACallee, ['Write', 'WriteLn']);
+  if Result then Exit;
+  var Meant: TArray<TSymbol>:= NamedInReach(FStore, AFileId, ACallee);
+  if FLib <> nil then Meant:= Meant + FLib.FindSymbolsByExactName(ACallee);
+  for var Sym: TSymbol in Meant do
+  begin
+    if not IsRoutineKind(Sym.Kind) then Exit(False);
+    var Params: TArray<TParamPart>:= ParseSignatureParams(Sym.Signature);
+    if AIndex > High(Params) then Continue; { an overload with fewer parameters }
+    if MatchText(Params[AIndex].Modifier, ['var', 'out']) or not EndsText('string', Params[AIndex].TypeText) then Exit(False);
+    Result:= True;
+  end;
+end;
+
 { 2.8 PREC28-B: `GetComputerNameEx(Kind, FBuffer, Size)` with FBuffer: array [0 .. N] of Char hands over the address of
   the first element (PChar), so the callee may fill it although no parameter is var. }
 function TCollector.HandsOverCharArray(const ARef: TReference; const ASym: TSymbol): Boolean;  // dl:ok too-many-exit-points@c99b -- REVIEWED 2026-12-25 INT28: guards of a tree walk: each Exit answers one case
@@ -831,11 +852,28 @@ begin
   if (Open = 0) or (S[Open] <> '(') then Exit;
   var Callee: string:= CalleeBefore(S, Open, NStart);
   Result:= (Callee <> '') and not FNotCallees.ContainsKey(LowerCase(Callee))
-    and not MatchText(Callee, ['Length', 'SizeOf', 'High', 'Low', 'string', 'StrLen', 'StrPas']);
+    and not MatchText(Callee, ['Length', 'SizeOf', 'High', 'Low', 'string', 'StrLen', 'StrPas'])
+    and not TakesText(ARef.FileId, Callee, Index);
+end;
+
+{ 2.9 GUARDS28: the project makes objects of this class: TData.Create. }
+function TCollector.IsMade(const AClass: TSymbol): Boolean;
+begin
+  Result:= False;
+  for var Ref: TReference in FStore.FindReferencesTo(AClass.Id) do
+  begin
+    var Src: TSrcText:= TextOf(Ref.FileId);
+    if Src = nil then Continue;
+    var P: Integer:= Src.OffsetOf(Ref.StartLine, Ref.StartCol);
+    if P = 0 then Continue;
+    P:= SkipWsFwd(Src.Text, P + Length(AClass.Name));
+    if SameText(Copy(Src.Text, P, Length('.Create')), '.Create') then Exit(True);
+  end;
 end;
 
 { 2.8 PREC28-B: `TLayout(Obj).FValues` where TLayout has fields but no routine: the class only gives names to the
-  private memory of the class Obj really is, and that class fills it. }
+  private memory of the class Obj really is, and that class fills it. 2.9 GUARDS28: a class the project makes objects of
+  (IsMade) is a plain data class, and the cast only gives back the type of its own object. }
 function TCollector.ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;  // dl:ok too-many-exit-points@5c14 -- REVIEWED 2026-12-25 INT28: guards of a tree walk: each Exit answers one case
 begin
   Result:= False;
@@ -855,11 +893,51 @@ begin
   if (Owner.Id <> ASym.ParentId) or not SameText(Cast, Owner.Name) then Exit;
   for var Ch: TSymbol in FStore.FindAllChildSymbols(Owner.Id) do
     if IsRoutineKind(Ch.Kind) then Exit;
+  Result:= not IsMade(Owner);
+end;
+
+{ 2.9 GUARDS28: ABody, what stands behind `with X do`, may write a member of the record ARec: it assigns one, takes its
+  address, hands one to a call or runs a method of the record. A body that names no member of ARec tells that the variable has
+  another record of that name (TScrollInfo of Windows and of FMX), so nothing is known. }
+function BodyFills(const ABody: string; const ARec: TSymbol; const AIn: ISymbolStore): Boolean;
+begin
   Result:= True;
+  for var Word: TMatch in TRegEx.Matches(ABody, '(?<![.\w])[A-Za-z_]\w*') do
+  begin
+    var Member: TSymbol:= AIn.FindChildSymbolByName(ARec.Id, Word.Value);
+    if Member.Id <= 0 then Continue;
+    Result:= False;
+    if IsRoutineKind(Member.Kind) then Exit(True);
+    var Before: Integer:= SkipWsBack(ABody, Word.Index - 1);
+    var After: Integer:= SkipWsFwd(ABody, LvalueEnd(ABody, Word.Index, Word.Length));
+    if Copy(ABody, After, Length(':=')) = ':=' then Exit(True);
+    if (Before < 1) or (After > Length(ABody)) then Continue;
+    if ABody[Before] = '@' then Exit(True);
+    if CharInSet(ABody[Before], ['(', ',']) and CharInSet(ABody[After], [',', ')']) then
+    begin
+      var Index, Start: Integer;
+      var Open: Integer:= EnclosingOpen(ABody, Before, Index);
+      if (Open > 0) and not MatchText(CalleeBefore(ABody, Open, Start), ['Write', 'WriteLn', '']) then Exit(True);
+    end;
+  end;
+end;
+
+{ The text of the statement that starts behind P: up to the end of its begin..end, else up to its semicolon. }
+function StatementText(const S: string; P: Integer): string;
+begin
+  var Depth: Integer:= 0;
+  for var Word: TMatch in TRegEx.Create('\b(begin|case|try|asm|end)\b|;', [roIgnoreCase]).Matches(S, P) do
+  begin
+    if SameText(Word.Value, 'end') then Dec(Depth)
+    else if Word.Value <> ';' then Inc(Depth);
+    if Depth <= 0 then Exit(Copy(S, P, Word.Index - P + 1));
+  end;
+  Result:= Copy(S, P, MaxInt);
 end;
 
 { 2.8 PREC28-B: `with FInfo[Id] do Calls := 0` writes a member of the record without naming the variable again. With
-  an object the member belongs to the object, the variable itself stays unset. }
+  an object the member belongs to the object, the variable itself stays unset. 2.9 GUARDS28: only a body that may write one
+  (BodyFills); a record no index knows and a record inside the variable, with FInfo.Header do, are taken to be written. }
 function TCollector.OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
 begin
   Result:= False;
@@ -870,7 +948,15 @@ begin
   if P = 0 then Exit;
   var B: Integer:= BeforeReceiver(S, P);
   if (B < Length('with')) or not SameText(Copy(S, B - Length('with') + 1, Length('with')), 'with') then Exit;
-  Result:= CategoryInReach(FStore, Trim(ASym.Signature), ASym.FileId) not in [tcClass, tcInterface];
+  if CategoryInReach(FStore, Trim(ASym.Signature), ASym.FileId) in [tcClass, tcInterface] then Exit;
+  var TypeText: string:= StaticElementType(Trim(ASym.Signature));
+  if TypeText = '' then TypeText:= Trim(ASym.Signature);
+  var Rec: TSymbol;
+  var Holder: ISymbolStore;
+  if not RecordOf(TypeText, ASym.FileId, Rec, Holder) then Exit(True);
+  var Opened: TMatch:= TRegEx.Create('\bdo\b', [roIgnoreCase]).Match(S, P);
+  if not Opened.Success or Copy(S, P, Opened.Index - P).Contains('.') then Exit(True);
+  Result:= BodyFills(StatementText(S, Opened.Index + Opened.Length), Rec, Holder);
 end;
 
 { 2.8 PREC28-B: `var OnSaveProc: procedure(..) = nil;` in the interface section is there for the program that uses the
@@ -1205,8 +1291,9 @@ var
   var
     Owner: TSymbol;
   begin
-    { 2.8 PREC28-B: dxNullPointF, ZeroRect: a variable used as the constant "all zero", never assigned on purpose }
-    if not AIsField and TRegEx.IsMatch(ASym.Name, '^(\w*[a-z])?(Null|Zero|Empty)([A-Z]\w*)?$') then Exit;
+    { 2.8 PREC28-B: dxNullPointF, ZeroRect: a variable used as the constant "all zero", never assigned on purpose. 2.9 GUARDS28:
+      a number or a Boolean needs no such constant (ZeroOffset, EmptyCount) }
+    if not AIsField and (CategoryInReach(AStore, Trim(ASym.Signature), ASym.FileId) not in [tcOrdinal, tcFloat, tcBoolean, tcEnum, tcChar]) and TRegEx.IsMatch(ASym.Name, '^(\w*[a-z])?(Null|Zero|Empty)([A-Z]\w*)?$') then Exit;
     var Fd: TLintFinding:= Default(TLintFinding);
     Fd.RuleId    := READ_NEVER_ASSIGNED_RULE;
     Fd.FileId    := ASym.FileId;

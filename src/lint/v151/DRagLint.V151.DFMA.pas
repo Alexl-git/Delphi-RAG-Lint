@@ -691,7 +691,7 @@ end;
 class function TV151DFMARules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
-  if not (ACtx.Wants(RULE_FIELD_TYPE_MISMATCH) or ACtx.Wants(RULE_FIELD_WITHOUT_OBJECT)  // dl:ok boolean-expression-complexity@a34f -- REVIEWED 2026-11-14 v151 DFM-A: flat list of rule ids / creation hooks, each named once
+  if not (ACtx.Wants(RULE_FIELD_TYPE_MISMATCH) or ACtx.Wants(RULE_FIELD_WITHOUT_OBJECT)
     or ACtx.Wants(RULE_OBJECT_WITHOUT_FIELD) or ACtx.Wants(RULE_RESOURCE_MISSING)
     or ACtx.Wants(RULE_HANDLER_NO_INHERITED) or ACtx.Wants(RULE_SELF_FREE_IN_HANDLER)
     or ACtx.Wants(RULE_HOST_UNIT_MISSING)) then Exit;

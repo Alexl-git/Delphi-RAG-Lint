@@ -117,7 +117,7 @@ type
   { How a field is filled from the clock. }
   TClockField = (cfOther, cfNow, cfDeadline);
 
-  TLocalTimeScan = class  // dl:ok high-response@57b1 -- REVIEWED 2026-12-20 v171 RULERES: one scan and its caches; the checks share the routine and field tables
+  TLocalTimeScan = class
   strict private
     FCtx: TV151FileCtx;
     FSrc: TBytes;

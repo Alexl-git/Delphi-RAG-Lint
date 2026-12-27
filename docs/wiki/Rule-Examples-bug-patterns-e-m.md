@@ -5828,7 +5828,7 @@ Money amount held as floating point
 
 Floating-point types cannot hold 0.1 exactly. Sums of amounts drift by a cent, and totals no longer match.
 
-Default: OFF, warning.
+Default: ON, warning.
 
 **Wrong**
 

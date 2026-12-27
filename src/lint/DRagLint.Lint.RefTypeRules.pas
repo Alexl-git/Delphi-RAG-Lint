@@ -1724,7 +1724,7 @@ begin
   Result:= Ok and HasGuard(ANode, SrcX.ToLower + '|' + AClass.ToLower);
 end;
 
-procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@5ed1 -- REVIEWED 2026-12-23 FPFIX25-7B (first 2026-11-05): guard clauses, each declining a shape the rule cannot prove; the paired-variable guard is one more
+procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@32f9 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 9, the reason stands; REVIEWED 2026-12-23 FPFIX25-7B (first 2026-11-05): guard clauses, each declining a shape the rule cannot prove; the paired-variable guard is one more
 var
   Inner  : TTypeFacts;
   InnerOp: TTSNode;
@@ -1839,7 +1839,7 @@ begin
   end;
 end;
 
-procedure TRefTypeScan.CheckAssign(const ANode: TTSNode);  // dl:ok too-many-exit-points@c600 -- REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove
+procedure TRefTypeScan.CheckAssign(const ANode: TTSNode);  // dl:ok too-many-exit-points@c5ab -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 7, the reason stands; REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove
 begin
   var Op: TTSNode:= ANode.ChildByField(FIELD_OP);
   if Op.IsNull or (Op.NodeType <> OP_NODE_ASSIGN) then Exit;

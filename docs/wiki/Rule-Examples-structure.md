@@ -1328,7 +1328,7 @@ Nested with statement (scope highly ambiguous)
 
 Two with blocks make it impossible to see which object a name belongs to. A new property in either class silently changes the meaning.
 
-Default: OFF, warning.
+Default: ON, warning.
 
 **Wrong**
 

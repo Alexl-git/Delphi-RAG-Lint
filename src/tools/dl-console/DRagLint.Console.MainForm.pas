@@ -612,7 +612,7 @@ begin
     inherited;
 end;
 
-procedure TDLConsoleForm.WMShowRequest(var pMsg: TMessage);  // dl:ok message-handler-without-inherited@393e -- REVIEWED 2026-12-25 CONSOLE27: a WM_APP message of this form; there is no default
+procedure TDLConsoleForm.WMShowRequest(var pMsg: TMessage);
 begin
   if IsIconic(Handle) then
     ShowWindow(Handle, SW_RESTORE);
@@ -667,7 +667,7 @@ begin
   FRefresh.Visible := False;
   if FWatch <> nil then
     FWatch.Seen;
-  if pcMain.ActivePage = tsFile then  // dl:ok prefer-case@767c -- REVIEWED 2026-12-25 CONSOLE27: the pages are objects, a case needs ordinals
+  if pcMain.ActivePage = tsFile then
     FFileTab.Reload
   else if pcMain.ActivePage = tsCharts then
     FChartsTab.RefreshShown

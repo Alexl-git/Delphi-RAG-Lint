@@ -28,7 +28,7 @@ const
 type
   /// <summary>Finds the receivers of window messages.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them.</remarks>
-  TFlowMessages = class  // dl:ok high-response@b72c -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
+  TFlowMessages = class
   strict private type
     THandler = record
       RoutineId: Int64;

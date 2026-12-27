@@ -73,7 +73,7 @@ type
     function InCapitals(pLength: Integer): Boolean;
   end;
 
-  TGrouper = class  // dl:ok high-response@6979 -- REVIEWED 2026-12-20 one pass over one model; the steps share the folder state
+  TGrouper = class
   private
     FModel: TExplorerModel;
     FAreas: TList<TExplorerArea>;

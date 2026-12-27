@@ -925,7 +925,7 @@ type
   /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.LookupLocal</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDfmUnitDocument = class(TDfmwBuffer)  // dl:ok high-response@308a -- REVIEWED 2026-11-24 INT-W2: byte-exact document: reader, editor and writer share one buffer
+  TDfmUnitDocument = class(TDfmwBuffer)
   strict private
     FTokens: TArray<TDfmwToken>;
     FComments: TArray<TDfmwToken>; // directives included

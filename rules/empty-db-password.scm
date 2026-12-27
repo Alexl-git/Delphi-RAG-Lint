@@ -8,7 +8,7 @@
    rhs: (literalString) @val) @warn
   (#match? @key "(?i)^'(password|pwd|pass|passwd)'$")
   ; 2.8: the same condition as in (b)
-  (#in-scope-text? @warn "routine" "(?i)[.](Open|Connect|Login)\\b|\\bConnected\\s*:=\\s*True\\b|(BeforeConnect|BeforeConnection|Login)\\s*\\(")
+  (#not-harmless? @warn "clears-stored-password")
   (#match? @val "^''$")
   (#not-in-receiver-text? @warn "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
 ; (b) X.Password := ''  /  X.Params.Password := ''
@@ -16,9 +16,9 @@
    lhs: (exprDot rhs: (identifier) @prop) @target
    rhs: (literalString) @val) @warn
   (#match? @prop "(?i)^(password|pwd|dbpassword)$")
-  ; 2.8: only for a connection that this routine opens or prepares (BeforeConnect, OnLogin); elsewhere '' clears a stored password
+  ; 2.8: only for a connection that this routine opens or prepares (BeforeConnect, OnLogin); or whose object the unit opens and never gives another password; elsewhere '' clears a stored password
   (#match? @target "(?i)(conn|database|session|params|(^|\\W)db)\\w*(\\W.*)?[.]\\w+$")
-  (#in-scope-text? @warn "routine" "(?i)[.](Open|Connect|Login)\\b|\\bConnected\\s*:=\\s*True\\b|(BeforeConnect|BeforeConnection|Login)\\s*\\(")
+  (#not-harmless? @warn "clears-stored-password")
   (#match? @val "^''$")
   (#not-in-receiver-text? @warn "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
 ; 2.5 FPFIX25-5: an empty password beside OSAuthent = Yes in the SAME routine is operating-system (trusted) authentication --

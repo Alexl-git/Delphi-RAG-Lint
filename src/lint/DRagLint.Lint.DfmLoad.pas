@@ -175,7 +175,7 @@ type
   end;
 
   { Classes, properties and types as a form unit sees them, over the project and the library index. }
-  TDfmClasses = class  // dl:ok high-response@e5d5 -- DFMVALUE27: one reader of the .dfm class chain shared by three rules; splitting it would make them disagree about which class a name means
+  TDfmClasses = class
   strict private
     FStore, FLib: ISymbolStore;
     FNodes      : TObjectDictionary<string, TClassNode>;

@@ -20,7 +20,7 @@ const
 type
   /// <summary>Builds the source pages of one site.</summary>
   /// <remarks>Opens the index of its own, read-only. Not thread-safe.</remarks>
-  TSiteSourcePages = class  // dl:ok instability -- REVIEWED 2026-12-25: a builder with one user, the site generator
+  TSiteSourcePages = class  // dl:ok instability@e240 -- REVIEWED 2026-12-25: a builder with one user, the site generator
   strict private
     FModel: TSiteModel;
     FQuery: TFDQuery;

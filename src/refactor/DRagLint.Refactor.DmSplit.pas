@@ -325,7 +325,7 @@ end;
 
 type
   { The working state of one DmSplitPlan call. }
-  TDmSplitter = class  // dl:ok high-response@53fa -- REVIEWED 2026-12-21 D04: one working object per DmSplitPlan call; its steps (core, atoms, clustering, code placement) share the sorted component state
+  TDmSplitter = class
   strict private
     FIn: TDmSplitInput;
     FThreshold: Double;

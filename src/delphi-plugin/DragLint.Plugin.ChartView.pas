@@ -42,7 +42,7 @@ type
   /// <remarks>Main thread only. One viewer process per panel, started with the first chart and ended with the panel. When the
   /// viewer cannot be used, every chart it was given opens through OnBrowse and the status line says why; nothing is raised.
   /// </remarks>
-  TChartView = class(TCustomPanel)  // dl:ok high-response@3972 -- REVIEWED 2026-12-25 CONSOLE27: the one owner of the viewer window; its calls are the viewer protocol
+  TChartView = class(TCustomPanel)
   private
     FStatus: TLabel;
     FHost: TChartHostPanel;

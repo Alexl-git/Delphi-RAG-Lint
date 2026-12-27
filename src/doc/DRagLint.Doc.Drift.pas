@@ -118,7 +118,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.DocRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDocDrift = class  // dl:ok high-response@2208 -- REVIEWED 2026-11-22 SLZ-S07: high-response measured a response set of 56 (>50), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  TDocDrift = class
   public
     /// <summary>Analyzes ADoc against ASym's live signature and body facts,
     /// returning all drift findings (empty when the doc is structurally current).
@@ -1955,7 +1955,7 @@ begin
   Result:= Analyze(AStore, ASym, ADoc, TDocFactsRenderOptions.Defaults);
 end;
 
-class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@86c8, cyclomatic-complexity@1e58, method-too-long@3c96 -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 106 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 66 (max 30) (same shape); method-too-long measured 611 lines (max 250) (same shape); REVIEWED 2026-12-15 v169 INT-ROLL7: ReconcileWiring (Q21) and the inheritdoc exemption added; deferral stands; REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity; 12-21 FPFIX23C re-stamp; REVIEWED 2026-12-23 DLSELFFIX24: re-read, still holds; REVIEWED 2026-12-24 DOCTWICE26: re-read, one branch added (StaleEngineTags), still holds
+class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@174f, cyclomatic-complexity@c2cf, method-too-long@f4a3 -- REVIEWED 2026-12-26: 673 lines, cyclomatic 82, cognitive 129; one dispatch over the kinds of rules and facts, splitting it is a refactor of its own and adds no clarity
   const ADoc: TParsedDoc; const AOpts: TDocFactsRenderOptions): TArray<TDocDriftFinding>;
 var
   Findings  : TList<TDocDriftFinding>;

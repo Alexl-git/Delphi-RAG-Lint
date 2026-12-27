@@ -226,7 +226,7 @@ type
     SizeRow: Integer;    { -1 = no size }
   end;
 
-  TFormReader = class  // dl:ok high-response@6457 -- 2026-12-24 FONTS27: one reader per form file; its methods are short and private
+  TFormReader = class
   private
     FPath: string;
     FBinary: Boolean;

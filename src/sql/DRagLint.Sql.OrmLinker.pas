@@ -237,13 +237,13 @@ var
     end; // try
   end; // procedure
 
-  procedure EmitLink(ADelphi: TDelphiSym; ASql: TSqlSym; const ALinkKind, AEvidence: string; AConfidence: Double);
+  procedure EmitLink(ADelphi: TDelphiSym; ASql: TSqlSym; const ALinkKind, AEvidence: string);
   begin
     QIns.ParamByName('did').AsLargeInt:= ADelphi.Id;
     QIns.ParamByName('ddx').AsInteger := ADelphi.DbIndex;
     QIns.ParamByName('sid').AsLargeInt:= ASql   .Id;
     QIns.ParamByName('sdx').AsInteger := ASql   .DbIndex;
-    QIns.ParamByName('conf').AsFloat   := AConfidence;
+    QIns.ParamByName('conf').AsFloat   := 1.0; { only exact names are linked }
     QIns.ParamByName('lk'  ).AsWideString  := ALinkKind;
     QIns.ParamByName('ev'  ).AsWideString  := AEvidence;
     QIns.ParamByName('ca'  ).AsLargeInt:= ComputedAt;
@@ -311,7 +311,7 @@ begin
           if Cls.Stripped = '' then Continue;
           if SqlTablesByName.TryGetValue(Cls.Stripped, Tbl) then
           begin
-            EmitLink(Cls, Tbl, 'class_to_table', 'T-strip + exact', 1.0);
+            EmitLink(Cls, Tbl, 'class_to_table', 'T-strip + exact');
             Inc(Result.ClassLinks);
           end;
         end;
@@ -322,7 +322,7 @@ begin
           if Iface.Stripped = '' then Continue;
           if SqlTablesByName.TryGetValue(Iface.Stripped, Tbl) then
           begin
-            EmitLink(Iface, Tbl, 'iface_to_table', 'I-strip + exact', 1.0);
+            EmitLink(Iface, Tbl, 'iface_to_table', 'I-strip + exact');
             Inc(Result.IfaceLinks);
           end;
         end;
@@ -339,7 +339,7 @@ begin
             Key:= ParentStripped + '.' + Fld.Stripped;
             if SqlColumns.TryGetValue(Key, ColsList) and (ColsList.Count > 0) then
             begin
-              EmitLink(Fld, ColsList[0], 'field_to_column', 'T+F-strip + exact', 1.0);
+              EmitLink(Fld, ColsList[0], 'field_to_column', 'T+F-strip + exact');
               Inc(Result.FieldLinks);
             end;
           end;

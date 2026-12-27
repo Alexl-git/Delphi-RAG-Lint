@@ -247,7 +247,7 @@ type
     function Rings: TArray<TArray<Integer>>;
   end;
 
-  TCodeListReader = class // dl:ok high-response@0d86 -- one short method per list over one open index; a split would open the index and the parse cache more than once
+  TCodeListReader = class
   strict private
     FSource: TCodeListSource;
     FIndex: TChartsIndex;

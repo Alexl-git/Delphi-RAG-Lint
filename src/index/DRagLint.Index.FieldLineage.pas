@@ -175,7 +175,7 @@ type
   end;
 
   { the per-routine state of the routine-facts hook }
-  TRoutinePass = class  // dl:ok high-response@e590 -- one private per-routine walker: the access rows, the with-body sources and the root classifier share the routine's variable table and source text by design (as TCollector of the data-flow walk)
+  TRoutinePass = class
     strict private
       FCtx       : TRoutineFactsCtx;
       FText      : TSrcText;

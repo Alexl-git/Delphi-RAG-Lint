@@ -27,7 +27,7 @@ type
 
   /// <summary>Finds what calls of the library run in the project.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them.</remarks>
-  TFlowLifeCycle = class  // dl:ok high-response@0fd2 -- REVIEWED 2026-12-25 FLOW28: one table walk over four kinds of objects; the calls are syntax tree and scope readers
+  TFlowLifeCycle = class
   private type    // the tables below use them
     { What kind of object a call is made on. }
     TRole = (rlOther, rlForm, rlThread, rlDataSet);

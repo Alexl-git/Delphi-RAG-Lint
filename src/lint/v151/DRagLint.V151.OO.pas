@@ -166,6 +166,25 @@ begin
     if MatchText(A.Name, ['IUnknown', 'IInspectable']) then Exit(True);
 end;
 
+{ 2.9: the two interfaces have a method in common, or one of them has none, so they may describe one interface (ID3DXFont and
+  ID3DX10Font); below a copied GUID stand other methods }
+function MayBeOneInterface(const ACtx: TV151ProjectCtx; const AOne, ATwo: TSymbol): Boolean;
+
+  function MethodsOf(const ASym: TSymbol): TArray<string>;
+  begin
+    Result:= nil;
+    for var Kid: TSymbol in ACtx.Store.FindAllChildSymbols(ASym.Id) do
+      if Kid.Kind in [skMethod, skFunction, skProcedure] then Result:= Result + [LowerCase(Kid.Name)];
+  end;
+
+begin
+  var Others: TArray<string>:= MethodsOf(ATwo);
+  var Own: TArray<string>:= MethodsOf(AOne);
+  Result:= (Own = nil) or (Others = nil);
+  for var Name: string in Own do
+    Result:= Result or MatchStr(Name, Others);
+end;
+
 { 2.9: the unit imports a type library: only an importer writes a dispinterface. }
 function IsTypeLibraryUnit(const APath: string): Boolean;
 begin
@@ -213,7 +232,7 @@ begin
       begin
         if (L[I].FileId = L[0].FileId) or IsSameInterface(L[I].Signature, L[I].Name, L[0].Name) then Continue;
         { 2.8: two units that describe an interface of the system or of another product, each under its own name }
-        if DescribesComInterface(ACtx, L[I].Id) and DescribesComInterface(ACtx, L[0].Id) then Continue;
+        if DescribesComInterface(ACtx, L[I].Id) and DescribesComInterface(ACtx, L[0].Id) and MayBeOneInterface(ACtx, L[I], L[0]) then Continue;
         { 2.9: the import of a type library, once for each version of the program it describes }
         if IsTypeLibraryUnit(ACtx.Store.GetFilePath(L[I].FileId)) then Continue;
         var F: TLintFinding:= Default(TLintFinding);
