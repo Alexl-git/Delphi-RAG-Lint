@@ -8,7 +8,7 @@ Two controls in different containers of a form, or in a form and its ancestor or
 
 Alt+S reaches one of the two buttons. The user who wants to send saves instead, and nothing tells him.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 
@@ -188,7 +188,7 @@ A control reaches past the edge of its parent, or lies wholly outside it, on a s
 
 The panel was made lower after the button was placed. Windows draws a control only inside its parent, and a panel with alTop does not become higher with the window, so the lower part of the button is never seen.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 
