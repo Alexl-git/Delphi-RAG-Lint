@@ -2503,6 +2503,22 @@ type
     /// </remarks>
     function LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
       AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
+    /// <summary>2.10: chooses between an overload method of a project helper and the overloads of the library type it helps:
+    /// they are one set for the compiler (B.Append('x') beside a helper's Append(const P: TPoint3); overload).</summary>
+    /// <param name="ACallRef">The call.</param>
+    /// <param name="AReceiver">The receiver as written; not empty.</param>
+    /// <param name="AText">The type of the receiver, by name.</param>
+    /// <param name="AArgCount">Number of arguments.</param>
+    /// <param name="AArgsKnown">False when they could not be counted: then nothing changes.</param>
+    /// <param name="AEdge">In: the helper's method in TargetSymbolId. Out: that or another method of the helper, the
+    /// library's method in ExternalTarget, or neither when both fit.</param>
+    /// <remarks>Changes nothing when no library is at hand or no overload takes that many arguments.</remarks>
+    procedure JoinLibraryOverloads(const ACallRef: TReference; const AReceiver: string; const AText: TRcvTypeText;
+      AArgCount: Integer; AArgsKnown: Boolean; var AEdge: TCallEdge);
+    /// <summary>2.10: the library type that a project helper helps, for a bare or Self call inside the helper.</summary>
+    /// <param name="AHelperId">The helper.</param>
+    /// <returns>Text is empty for any other type, and for a helper of a project type.</returns>
+    function LibraryTypeHelpedBy(AHelperId: Int64): TRcvTypeText;
     /// <summary>2.2 X5: the PROJECT helper of the type ATypeText active at ACallRef (LookupLibraryTypeHelper's
     /// pick, before the member lookup).</summary>
     /// <param name="ACallRef">Only FileId is consulted.</param>
@@ -7955,7 +7971,7 @@ begin
                FileMTimeUnix(Path),
                SourceSha256(Path, Stamp, Txt)) then
         FStaleFiles.AddOrSetValue(AFileId, True);
-      Result.Text:= Txt;
+      Result.Text:= ParsedText(Bytes, Txt); { the stamp is over the ANSI text, the columns of the index count characters }
     except  // dl:ok try-except-swallowed@576a, bare-except@576a -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
       // A missing / locked / unreadable source file is not fatal to the whole-DB
       // pass: leave the line list empty so this ref's receiver stays unresolved
@@ -19594,6 +19610,13 @@ begin
     begin
       Result.TargetSymbolId:= Target;
       Result.Confidence    := Conf;
+      if Inside and SymbolById(SymbolById(Target).ParentId).IsHelper then
+      begin
+        JoinLibraryOverloads(ACallRef, 'Self', LibraryTypeHelpedBy(SymbolById(Target).ParentId), ArgCount, ArgsKnown, Result);
+        if Result.TargetSymbolId <= 0 then Exit;
+        Target:= Result.TargetSymbolId;
+        Conf  := Result.Confidence;
+      end;
       { 1.52 EXTGAPS (HBROOTS item 5): `H.OnEvt := H.Handler` names a PROCEDURE without calling
         it -- a procedure has no value, so as the whole right-hand side of `:=` it is its address
         (an event binding). A function stays a call (its value is the common reading).
@@ -19780,6 +19803,9 @@ begin
     begin
       Result.TargetSymbolId:= Target;
       Result.Confidence    := Conf;
+      var Helped: TRcvTypeText:= RcvType;
+      Helped.Text:= HelpedText;
+      JoinLibraryOverloads(ACallRef, Rcv, Helped, ArgCount, ArgsKnown, Result);
       Exit;
     end;
   end;
@@ -20974,6 +21000,111 @@ begin
   AConfidence:= '';
   var Active: Int64:= ActiveTypeHelper(ACallRef, ATypeText);
   if Active > 0 then Result:= LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence);
+end;
+
+function TCallResolver.LibraryTypeHelpedBy(AHelperId: Int64): TRcvTypeText;
+begin
+  Result:= Default(TRcvTypeText);
+  var Helper: TSymbol:= SymbolById(AHelperId);
+  var Heirs: TArray<string>:= Helper.Heritage.Split([',']);
+  if not Helper.IsHelper or (Heirs = nil) then Exit;
+  var Name: string:= Trim(Heirs[High(Heirs)]); { class helper (TParent) for THelped }
+  for var HE: THelperEdge in NamedHelperEdges(Name) do
+    if HE.HelperSymbolId = AHelperId then
+    begin
+      Result.Text    := HE.TargetName;
+      Result.DeclFile:= Helper.FileId;
+      Result.DeclLine:= Helper.StartLine;
+    end;
+end;
+
+procedure TCallResolver.JoinLibraryOverloads(const ACallRef: TReference; const AReceiver: string; const AText: TRcvTypeText;
+  AArgCount: Integer; AArgsKnown: Boolean; var AEdge: TCallEdge);
+var
+  Lo, Hi: Integer;
+  Kind  : TSymbolKind;
+
+  { A class, an interface, an enum or a record without a conversion operator takes no number, text or Boolean. }
+  function TakesNoValue(const ATypeKey: string; const ACandidate: TSymbol): Boolean;
+  begin
+    if ParamFamily(ATypeKey) <> pfOther then Exit(False);
+    var TypeId: Int64:= ResolveTypeNameInScope(ATypeKey, ACandidate.FileId, ACandidate.ParentId);
+    var OfType: TSymbolKind:= SymbolById(TypeId).Kind;
+    Result:= (TypeId > 0) and ((OfType in [skClass, skInterface, skEnum])
+      or ((OfType = skRecord) and (FindChildOfKind(TypeId, 'Implicit', METHOD_KINDS).Id <= 0)));
+  end;
+
+  procedure AddIfFits(AFit: TList<TSymbol>; const ACandidate: TSymbol);
+  var
+    Shapes: TArray<TArgShape>;
+  begin
+    if not SignatureArityRange(ACandidate.Signature, Lo, Hi) or not InRange(AArgCount, Lo, Hi) then Exit;
+    var Params: TArray<string>:= ParamTypeKey(ACandidate.Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+    if (ACandidate.Id > 0) and (Length(Params) = Hi) and SiteArgShapes(AArgCount, Shapes) then
+      for var I: Integer:= 0 to AArgCount - 1 do
+        if (ArgFitsParam(Shapes[I], Params[I]) = afNo)
+           or ((Shapes[I] not in [asUnknown, asNilLit]) and TakesNoValue(ParamTypeOfKey(Params[I]), ACandidate)) then Exit;
+    AFit.Add(ACandidate);
+  end;
+
+begin
+  var Mine: TSymbol:= SymbolById(AEdge.TargetSymbolId);
+  if not AArgsKnown or (AText.Text = '') or not SymbolById(Mine.ParentId).IsHelper
+     or not ContainsText(' ' + Mine.Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
+  var Counted: TOracleStats:= FOracle.Stats;
+  var Text   : TRcvTypeText:= AText;
+  var Lib    : string:= '';
+  FOracle.OwnUses:= FileOwnUses(ACallRef.FileId);
+  try
+    Lib:= BindExternally(ACallRef, AReceiver, 0, Text);
+  finally
+    FOracle.OwnUses:= nil;
+  end;
+  var LibKind: string:= FOracle.LastKind;
+  var Forms: TArray<string>:= if Lib <> '' then FOracle.BoundRoutineForms(Lib, Kind) else nil;
+  var Fit: TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    for var S: TSymbol in NamedOf(ChildrenOf(Mine.ParentId), Mine.Name) do
+      if S.Kind in METHOD_KINDS then AddIfFits(Fit, S);
+    { the library's rows are not in this index: Id 0 marks them }
+    var Row: TSymbol:= Default(TSymbol);
+    Row.Name  := Mine.Name;
+    Row.Kind  := Kind;
+    Row.FileId:= ACallRef.FileId;
+    if Forms <> nil then
+      for var Form: string in Forms do
+      begin
+        Row.Signature:= Form;
+        AddIfFits(Fit, Row);
+      end;
+    if Fit.Count > 1 then NarrowByArgShapes(Fit, AArgCount);
+    var OfLib: Integer:= 0;
+    for var S: TSymbol in Fit do
+      if S.Id = 0 then Inc(OfLib);
+    if OfLib = 0 then
+    begin
+      FOracle.Stats:= Counted; { the site is a local one after all }
+      if Fit.Count = 1 then
+      begin
+        AEdge.TargetSymbolId:= Fit[0].Id;
+        AEdge.Confidence    := 'certain';
+      end;
+      Exit;
+    end;
+    AEdge.TargetSymbolId:= 0;
+    AEdge.Confidence    := '';
+    if OfLib < Fit.Count then
+    begin
+      FOracle.Stats:= Counted;
+      Exit; { as LookupMethodAtSite: which of the two is compiled is not known }
+    end;
+    AEdge.ExternalTarget:= Lib;
+    AEdge.ExternalKind  := LibKind;
+    AdoptCopyAnswer(ACallRef, AArgCount, AArgsKnown, AEdge);
+    MarkLibraryMemberCall(ACallRef, AEdge);
+  finally
+    Fit.Free;
+  end;
 end;
 
 function TCallResolver.ActiveTypeHelper(const ACallRef: TReference; const ATypeText: string): Int64;

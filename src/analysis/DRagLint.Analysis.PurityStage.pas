@@ -70,7 +70,7 @@ type
     /// <exception cref="EInvalidOperation">Propagated from PutEffectFacts when
     /// the store has no effect_* columns (a read-only open).</exception>
     /// <remarks>
-    /// Every routine that owns a symbol_facts row with body_loc &gt; 0
+    /// Every routine that owns a symbol_facts row
     /// receives a verdict; a routine in a file whose on-disk mtime no longer
     /// matches files.mtime_unix is `?` with the witness
     /// <c>source changed since indexing</c> (plan ruling 7); a routine in a file
@@ -194,6 +194,7 @@ const
   CALLERS_BULK_AFTER   = 1000;
 
   WITNESS_STALE           = 'source changed since indexing';
+  WITNESS_SHARED_LINE     = 'shares a source line with another routine';
   WITNESS_WITH            = 'with statement';
   WITNESS_GATED           = 'local table incomplete (var declarations without local_var rows)';
   WITNESS_INHERITED_OUT   = 'inherited (ancestor method outside this DB)';
@@ -368,6 +369,7 @@ type
     FScoped      : Boolean;
     FScopeNote   : string;                     // why a scope that was offered was not taken; '' otherwise
     FInScope     : TArray<Boolean>;
+    FSharedLines : TDictionary<Integer, Boolean>; { of the file under scan }
     FScopeCount  : Integer;
     FScopeFiles  : Integer;
     FClassOf     : TArray<Int64>;              // ClassIdOf, per routine index
@@ -490,6 +492,7 @@ type
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure MemberWrite(AIndex: Integer; const AReceiver, AName: string; var ASum: TEffectSummary; var AChanged: Boolean);
     procedure LexUse(AIndex, AUse: Integer);
+    procedure CollectSharedLines(AFirst, ALast: Integer);
     procedure FixPoint;
     procedure WriteVerdicts;
     procedure Report(ALoad, AScope, AScan, AFix, AWrite: Double);
@@ -552,6 +555,7 @@ begin
   FLibDeep    := TDictionary<Int64, Boolean>.Create;
   FProcTypes  := NewSet;
   FRefOwner   := TDictionary<Int64, Int64>.Create;
+  FSharedLines:= TDictionary<Integer, Boolean>.Create;
   FMemoIds    := TDictionary<Int64, Boolean>.Create;
   FLazyRegions:= TDictionary<string, TPair<Integer, Integer>>.Create;
   FMemoLookups:= TDictionary<string, Boolean>.Create;
@@ -591,6 +595,7 @@ begin
   FMemoLookups.Free;
   FLazyRegions.Free;
   FMemoIds.Free;
+  FSharedLines.Free;
   FRefOwner.Free;
   FLibDeep.Free;
   FLibTargets.Free;
@@ -798,7 +803,7 @@ begin
   ALines:= nil;
   try
     var Path: string:= FStore.GetFilePath(AFileId);
-    ALines:= TSourceFile.ReadAllLines(Path, TEncoding.ANSI);
+    ALines:= ReadSourceFileLines(Path);
     ALines:= HideTextBlockLines(ALines); { the text of a multi-line string is no code }
     { an include file has one answer per host: read whole }
     if not SameText(ExtractFileExt(Path), '.inc') then BlankInactiveLines(FStore.GetPpRegions(AFileId), ALines);
@@ -1556,6 +1561,25 @@ end;
 
 { ---------------------------------------------------------------------- scan }
 
+{ The lines on which the bodies of two routines meet: a reference has its line, not its routine, when it is stored, so the
+  writes of the second routine are found at the first and the second would look free of effects. }
+procedure TPurityRun.CollectSharedLines(AFirst, ALast: Integer);
+begin
+  FSharedLines.Clear;
+  var Taken: TDictionary<Integer, Int64>:= TDictionary<Integer, Int64>.Create;
+  try
+    for var K: Integer:= AFirst to ALast do
+      for var Line: Integer in [FRoutines[K].ImplStartLine, FRoutines[K].ImplEndLine] do
+      begin
+        var Other: Int64;
+        if not Taken.TryGetValue(Line, Other) then Taken.Add(Line, FRoutines[K].Id)
+        else if Other <> FRoutines[K].Id then FSharedLines.AddOrSetValue(Line, True);
+      end;
+  finally
+    Taken.Free;
+  end;
+end;
+
 procedure TPurityRun.ScanFiles;
 var
   I, J     : Integer;
@@ -1671,6 +1695,7 @@ begin
         RefList.Add(R);
       end;
       Inc(FTkRefs, TStopwatch.GetTimeStamp - Tk0);
+      CollectSharedLines(I, J - 1);
       for var K:= I to J - 1 do
       begin
         if not FInScope[K] then Continue;
@@ -2848,7 +2873,8 @@ begin
       Result.OwnerName:= Lib.GetSymbolById(S.ParentId).Name;
     end;
     var F: TSymbolFacts:= Lib.GetSymbolFacts(S.Id);
-    if (not F.Present) or (F.BodyLoc <= 0) then Continue;
+    { a library indexed before 2.10 has no verdict for a body of one line }
+    if not F.Present or ((F.BodyLoc <= 0) and (F.EffectFree < 0)) then Continue;
     Seen:= True;
     if not LibFileIsDeep(S.FileId) then AllDeep:= False;
     var D: TEffectSummary:= TEffectSummary.Decode(F.EffectSummary);
@@ -3561,6 +3587,8 @@ begin
     Scan:= ScanBody(AIndex, ALines);
     Inc(FTkBody, TStopwatch.GetTimeStamp - Tk0);
     if Scan.HasWith then Sum.AddFlag(efUnknown, WITNESS_WITH, Changed);
+    if FSharedLines.ContainsKey(FRoutines[AIndex].ImplStartLine) or FSharedLines.ContainsKey(FRoutines[AIndex].ImplEndLine) then
+      Sum.AddFlag(efUnknown, WITNESS_SHARED_LINE, Changed);
     Gated:= (Scan.HasVarBlock or Scan.HasInlineVar) and (FCtx[AIndex].OwnLocals.Count = 0);
     if Gated then
     begin

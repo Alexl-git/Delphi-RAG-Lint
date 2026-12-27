@@ -4092,7 +4092,7 @@ type
     /// verdict yet (effect_free IS NULL) -- the gate that makes the `purity`
     /// stage run after a per-file reindex even when the calls stage was
     /// skipped. False on a DB with no routines.</summary>
-    /// <returns>True when a symbol_facts row with body_loc &gt; 0 has
+    /// <returns>True when a symbol_facts row has
     /// effect_free IS NULL, and True when the DB has no effect_* columns yet
     /// (pre-purity index: a writable open migrates them in first).</returns>
     /// <remarks>
@@ -4304,7 +4304,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetAllSymbolFacts: TArray<TSymbolFacts>;
-    /// <summary>Every symbol that owns a symbol_facts row with body_loc &gt; 0 --
+    /// <summary>Every symbol that owns a symbol_facts row (a body of one line has body_loc 0) --
     /// the population the purity stage judges.</summary>
     /// <returns>The symbols, ordered by file then id.</returns>
     /// <remarks>

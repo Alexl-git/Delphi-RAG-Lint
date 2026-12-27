@@ -813,7 +813,7 @@ type
     function MemberResultText(const ATypeText, AMember: string; const ATypeUses, ASiteUses: TArray<string>;
       AElement: Boolean): string;
     /// <summary>Outcome counters since Create.</summary>
-    property Stats: TOracleStats read FStats;
+    property Stats: TOracleStats read FStats write FStats;
     /// <summary>149 RB2 item 3: the calling file's OWN uses (lower-cased, both sections), set by
     /// the resolver around one external binding and cleared after it; nil = not known.</summary>
     /// <remarks>When set, Pick re-decides a tie (2+ visible candidates) on these + System /

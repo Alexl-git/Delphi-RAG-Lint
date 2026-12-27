@@ -1199,6 +1199,8 @@ uses
   DLT.V260regexgrp26.Groups in 'areas\v260regexgrp26\DLT.V260regexgrp26.Groups.pas',
   DLT.Area.V260newrule263 in 'areas\v260newrule263\DLT.Area.V260newrule263.pas',
   DLT.Area.V280prec28b in 'areas\v280prec28b\DLT.Area.V280prec28b.pas',
+  DLT.Area.V300r1 in 'areas\v300r1\DLT.Area.V300r1.pas',
+  DLT.V300r1.Names in 'areas\v300r1\DLT.V300r1.Names.pas',
   DLT.Area.V290w56 in 'areas\v290w56\DLT.Area.V290w56.pas',
   DLT.V290w56.Runner in 'areas\v290w56\DLT.V290w56.Runner.pas',
   DLT.V290w56.Memo in 'areas\v290w56\DLT.V290w56.Memo.pas',
