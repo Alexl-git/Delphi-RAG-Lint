@@ -59,3 +59,39 @@
 	.foreign_TakenTwo
 	.foreign_TakenTwoLines
 	.foreign_WholeFile
+@TDLTV290EncodingsTest.EncodingCheck
+	.Count_PerFinding
+	.Golden_ansi_begin-end-pair-not-in-finally
+	.Golden_ansi_off-by-one-count
+	.Golden_ansi_redundant-assigned-free
+	.Golden_ansi_reserved-word-casing
+	.Golden_ansi_unused-local
+	.Golden_ansi_uppercase-compare
+	.Golden_utf8_begin-end-pair-not-in-finally
+	.Golden_utf8_off-by-one-count
+	.Golden_utf8_redundant-assigned-free
+	.Golden_utf8_reserved-word-casing
+	.Golden_utf8_unused-local
+	.Golden_utf8_uppercase-compare
+	.Golden_utf8bom_begin-end-pair-not-in-finally
+	.Golden_utf8bom_off-by-one-count
+	.Golden_utf8bom_redundant-assigned-free
+	.Golden_utf8bom_reserved-word-casing
+	.Golden_utf8bom_unused-local
+	.Golden_utf8bom_uppercase-compare
+	.Guard_ByteColumns
+	.Net_ForeignMoved
+	.Net_ForeignRun
+	.Net_OwnWords
+	.Net_Seen
+	.Net_SeenHolds
+	.Net_StrayByte
+	.Net_StrayByteLint
+	.Twin_1_ansi
+	.Twin_1_control
+	.Twin_1_utf8
+	.Twin_1_utf8bom
+	.Twin_2_ansi
+	.Twin_2_control
+	.Twin_2_utf8
+	.Twin_2_utf8bom

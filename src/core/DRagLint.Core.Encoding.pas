@@ -573,7 +573,7 @@ end;
 class function TSourceFile.ReadAllText(const pPath: string): string;
 begin
   var Read: string;
-  Attempt(pPath, procedure begin Read:= TFile.ReadAllText(pPath); end);
+  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath)); end);
   Result:= Read;
 end;
 

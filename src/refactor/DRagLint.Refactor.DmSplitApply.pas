@@ -426,7 +426,8 @@ function TSplitBuilder.SameAsIndexed(const pPath: string; const pBytes: TBytes):
 begin
   var H: string;
   if not FHashes.TryGetValue(LowerCase(pPath), H) then Exit(True);
-  if H = Sha256Hex(pBytes) then Exit(True);
+  { a unit's row is hashed over its ANSI view (TIndexer), a form's over its bytes; they differ behind a character above 7-bit }
+  if (H = Sha256Hex(pBytes)) or SameText(H, THashSHA2.GetHashString(TEncoding.ANSI.GetString(pBytes))) then Exit(True);
   Result:= IsBinaryDfm(pBytes) and (FMtimes[LowerCase(pPath)] = DateTimeToUnix(TFile.GetLastWriteTimeUtc(pPath), True));
 end;
 

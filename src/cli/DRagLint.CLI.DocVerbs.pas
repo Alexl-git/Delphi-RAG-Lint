@@ -1189,7 +1189,14 @@ begin
   for F in Files do
   begin
     Raw    := TSourceFile.ReadAllBytes(F);
-    Text   := TEncoding.ANSI.GetString(Raw);
+    var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Raw, Text);
+    if Fmt.Loses then
+    begin { a stray byte: the ANSI view keeps every byte }
+      Fmt.Encoding:= TEncoding.ANSI;
+      Fmt.Preamble:= nil;
+      Fmt.Loses   := False;
+      Text        := TEncoding.ANSI.GetString(Raw);
+    end;
     NewText:= DRagLint.Doc.ProjectTags.ForgetTags(Text, Opts, Stats);
     if NewText = Text then Continue;
     Inc(Changed);
@@ -1202,7 +1209,7 @@ begin
     if AArgs.Apply then
     begin
       if not AArgs.NoBackup then TFile.WriteAllBytes(F + '.bak', Raw);
-      TFile.WriteAllBytes(F, TEncoding.ANSI.GetBytes(NewText));
+      TFile.WriteAllBytes(F, Fmt.Encode(NewText));
     end;
   end;
   Writeln(Format('doc-forget: %d of %d file(s) %s; %d tag(s) removed, %d renamed, %d entr(y/ies) dropped, %d line(s) dropped',
