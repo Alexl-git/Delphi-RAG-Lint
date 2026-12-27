@@ -54,11 +54,12 @@ const
   MOST_READS = 8; { index and library, the query rules and the file pass }
   DB         = 'p.sqlite';
 
+{ A routine of the unit hands the field to forty routines: whether one of them writes it is asked of the index. }
 function MainUnit: string;
 begin
-  Result:= 'unit uMain;'#10'interface'#10'uses uOther;'#10'type'#10'  TBox = class'#10'  private'#10'    FItem: Integer;'#10'  public'#10'    procedure Run;'#10'  end;'#10 +
-    'implementation'#10'procedure TBox.Run;'#10'begin'#10;
-  for var I: Integer:= 1 to NAMES do Result:= Result + Format('  Take%d(FItem);'#10, [I]);
+  Result:= 'unit uMain;'#10'interface'#10'uses uOther;'#10'type'#10'  TBox = class'#10'  private'#10'    FItem: Integer;'#10'  public'#10'    function Item: Integer;'#10'  end;'#10 +
+    'procedure Feed(ABox: TBox);'#10'implementation'#10'function TBox.Item: Integer;'#10'begin'#10'  Result:= FItem;'#10'end;'#10'procedure Feed(ABox: TBox);'#10'begin'#10;
+  for var I: Integer:= 1 to NAMES do Result:= Result + Format('  Take%d(ABox.FItem);'#10, [I]);
   Result:= Result + 'end;'#10'end.'#10;
 end;
 
