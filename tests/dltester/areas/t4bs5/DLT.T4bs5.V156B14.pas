@@ -64,6 +64,8 @@ const
     'a.name_kind, a.name_text, a.accessor, a.root_kind, a.root_name, a.root_index, a.with_ctx, a.rhs_start_line, ' +
     'a.rhs_start_col, a.rhs_end_line, a.rhs_end_col, a.stmt_line, a.stmt_col ' +
     'FROM ds_field_accesses a JOIN symbols s ON s.id = a.symbol_id ORDER BY a.ordinal LIMIT 100000';
+  { 2.10: a row that is no access to a data field waits in ds_field_rejects under the ordinal it has; the two tables count together }
+  OrdSql = 'SELECT ordinal FROM ds_field_accesses UNION ALL SELECT ordinal FROM ds_field_rejects ORDER BY ordinal LIMIT 100000';
   LoopSql = 'SELECT s.name AS routine, l.ordinal, l.parent, l.kind, l.start_line, l.start_col, l.end_line, l.end_col, ' +
     'l.cond_start_line, l.cond_start_col, l.cond_end_line, l.cond_end_col ' +
     'FROM loop_facts l JOIN symbols s ON s.id = l.symbol_id ORDER BY l.ordinal LIMIT 100000';
@@ -340,7 +342,7 @@ begin
   var Pl: TArray<Integer>:= F('Plain', []);
   Ck('Plain (no dataset code): no access row, no dsfield flow (positive control: Direct has both)', (Length(A('Plain', [])) = 0) and
     (Cnt(FFlows, Pl, ['dst_kind', 'dsfield']) = 0) and (Cnt(FFlows, Pl, ['src_kind', 'dsfield']) = 0) and (Length(A('Direct', [])) > 0) and (Length(Pl) > 0));
-  Ck('access ordinals are 0..n-1 in file order', OrdinalsOk(FAcc));
+  Ck('access ordinals are 0..n-1 in file order', OrdinalsOk(Q(OrdSql)));
   var Seen: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
   var Kinds: TDictionary<string, string>:= TDictionary<string, string>.Create;
   try
@@ -398,7 +400,7 @@ begin
   var AccF: TTwinRows:= TT5.SqlAll(FFx, DbF, AccSql);
   var LoopF: TTwinRows:= TT5.SqlAll(FFx, DbF, LoopSql);
   Ck('T16 reindex exits 0, the new write is there', (Rc = 0) and (RcF = 0) and Has(Acc2, AllRows(Acc2), ['field_name', 'EXTRA', 'mode', 'write']));
-  Ck('T16 one more access row than before, ordinals still 0..n-1', (FAcc.Count > 0) and (Acc2.Count = FAcc.Count + 1) and OrdinalsOk(Acc2));  // dl:ok string-equality-comparison@76c7 -- REVIEWED 2026-12-23 PS25-05: exact, case-sensitive text (or a number compare the rule misreads) like the runner -ceq
+  Ck('T16 one more access row than before, ordinals still 0..n-1', (FAcc.Count > 0) and (Acc2.Count = FAcc.Count + 1) and OrdinalsOk(Q(OrdSql)));  // dl:ok string-equality-comparison@76c7 -- REVIEWED 2026-12-23 PS25-05: exact, case-sensitive text (or a number compare the rule misreads) like the runner -ceq
   Ck('T16 counts equal a fresh index', (Acc2.Count > 0) and (Acc2.Count = AccF.Count) and (Loop2.Count = LoopF.Count) and (Loop2.Count = FLoops.Count),  // dl:ok string-equality-comparison@fedc -- REVIEWED 2026-12-23 PS25-05: exact, case-sensitive text (or a number compare the rule misreads) like the runner -ceq
     Format('acc=%d/%d loops=%d/%d', [Acc2.Count, AccF.Count, Loop2.Count, LoopF.Count]));
 end;

@@ -260,6 +260,8 @@ type
     { PURITYRAISE25: the callee's 'g' does not reach this caller (GlobalDropped): a raise-path call
       or a System runtime / resource-cache helper. Its h, s, p<k> and '?' still do. }
     DropGlobal: Boolean;
+    { 2.10: a class operator or the accessor behind `X[I]`: no ref names the callee, so no scope follows this use. }
+    IsImplicit: Boolean;
     { PURITYLAZY25: the lazily created own fields (LazyBackingRegion) whose creation block holds this call; an
       argument naming one passes the new object being filled, which reaches nothing of the caller's. }
     LazyArgs: TArray<string>;
@@ -2493,6 +2495,7 @@ begin
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
   U.IsMemoFill:= IsMemoFillCall(AIndex, ARef, ALines);
+  U.IsImplicit:= ARef.StartLine = 0;
   U.IsWordFill:= SameText(T.QualifiedName, 'System.SysUtils.VerifyBoolStrArray');
   var Owner: TSymbol:= SymbolById(T.ParentId);
   U.DropGlobal:= GlobalDropped(ARef, ALines, T.Kind = skConstructor,
@@ -3116,6 +3119,12 @@ begin
   end;
   if UnfollowedForInSite(ARef, ALines) then Exit;
   if Assigned(TPurityStage.LibraryEffects) and IsOwnBuilderUse(AIndex, ARef, ALines) then Exit;
+  { 2.10: `TObject.Create`, `B.ToString` without parentheses: a call of the library routine, as a bare one is }
+  if ARef.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL then
+  begin
+    CallRef(AIndex, ARef, ALines, ASum, AChanged, AUses);
+    Exit;
+  end;
   ASum.AddFlag(efUnknown, 'accesses ' + ARef.ReceiverText + '.' + ARef.NameText + ' (unbound member)', AChanged);
 end;
 
@@ -3825,16 +3834,18 @@ end;
     3. else the contributing in-component callee NEAREST a source (BFS over
        the component's contributing edges), ties in call order.
   The witness chain then strictly descends and always ends at a real write.
+  An implicit use counts as one that leaves the component (InScopeTarget).
   A component that holds a routine of the scope lies wholly inside it (its
   members are each other's transitive callers), so the components, and with
   them every witness, are the same in a scoped and a whole run.
   This is what changes symbol_facts.effect_witness on a database written by an
   earlier engine, and why the change bills DRAGLINT_RESOLVER_VERSION. }
 
-{ True when use AUse of AIndex calls a routine of the scope; ATarget is it. }
+{ True when use AUse of AIndex calls a routine of the scope; ATarget is it. 2.10: an implicit use never does. A scoped run
+  may stand on one side of it only, and the components, and with them the witness, would differ from a whole run's. }
 function TPurityRun.InScopeTarget(AIndex, AUse: Integer; out ATarget: Integer): Boolean;
 begin
-  Result:= (not FUses[AIndex][AUse].IsBuiltin) and FIndexOf.TryGetValue(FUses[AIndex][AUse].TargetId, ATarget)  // dl:ok index-possibly-out-of-range@1ff3 -- REVIEWED 2026-11-19 (INCR18 step 4): a per-routine parallel array, SetLength'd to Length(FRoutines) (Load, DetermineScope, ComputeComponents, ComputeSourceRanks) before any index over FRoutines reaches it
+  Result:= (not FUses[AIndex][AUse].IsBuiltin) and (not FUses[AIndex][AUse].IsImplicit) and FIndexOf.TryGetValue(FUses[AIndex][AUse].TargetId, ATarget)  // dl:ok index-possibly-out-of-range@63d3 -- REVIEWED 2026-12-27 (INCR18 step 4): a per-routine parallel array, SetLength'd to Length(FRoutines) (Load, DetermineScope, ComputeComponents, ComputeSourceRanks) before any index over FRoutines reaches it
            and FInScope[ATarget];  // dl:ok index-possibly-out-of-range@9d48 -- REVIEWED 2026-11-19 (INCR18 step 4): a per-routine parallel array, SetLength'd to Length(FRoutines) (Load, DetermineScope, ComputeComponents, ComputeSourceRanks) before any index over FRoutines reaches it
 end;
 

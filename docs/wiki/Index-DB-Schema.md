@@ -56,6 +56,7 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
   * 1.56 caption concepts (additive, probed; only `index --project`): `repo_copy`, `concept_fields`, `concept_texts` (+ FTS5 `concept_texts_fts`), `concept_links`
   * 2.6 column `symbol_facts.index_facts`
   * 2.8 value uses (additive, probed): `value_uses`
+  * 2.10 rows taken out of `ds_field_accesses` (additive, no reader): `ds_field_rejects`
   * 1.56 columns on existing tables: `data_flows.val_class`, `symbol_facts.must_writes`
 
 ### ER diagram
@@ -92,6 +93,7 @@ erDiagram
   symbols ||--o{ data_flows : "symbol_id"
   symbols ||--o| symbol_extras : "symbol_id (cascade)"
   symbols ||--o{ ds_field_accesses : "symbol_id (cascade)"
+  symbols ||--o{ ds_field_rejects : "symbol_id (cascade)"
   symbols ||--o{ loop_facts : "symbol_id (cascade)"
   symbols ||--o{ call_literal_args : "symbol_id (cascade)"
   symbols ||--o{ indirect_edges : "target_symbol_id / caller_symbol_id (cascade)"
@@ -604,7 +606,7 @@ Delphi-to-SQL bindings across DBs. `id PK`, `delphi_symbol_id`, `delphi_db_index
 `confidence REAL`, `link_kind TEXT` (`class_to_table`, `iface_to_table`, `field_to_column`),
 `evidence TEXT`, `computed_at`. Indexes on both ends and `link_kind`.
 
-### 1.56 per-file facts (symbol_extras, ds_field_accesses, loop_facts, call_literal_args)
+### 1.56 per-file facts (symbol_extras, ds_field_accesses, ds_field_rejects, loop_facts, call_literal_args)
 Additive tables, created by `Migrate` on every writable open and probed by the readers
 (`ISymbolStore.HasV156Facts`); `SCHEMA_READ_MIN` does not move. Column semantics are the DocInsight
 comments of the row records in `DRagLint.Core.Model` (section "1.56 store seam") and
@@ -628,7 +630,9 @@ comments of the row records in `DRagLint.Core.Model` (section "1.56 store seam")
   `FieldValues[..]`, `D[..]`, `Fields[i]` + accessor, or accessor only (`X.AsY` / `X.Value` / ..
   on a persistent field component or a field object held in a variable; since 2.9 a row of this last
   shape whose receiver resolves to something that is no data field, `Query.SQL.Clear` or the `Value` of
-  a plain record, is not kept). `name_kind`: literal
+  a plain record, is not kept; since 2.10 a read through a component of the form, `Tag := qryXNAME.AsInteger`,
+  has a row when the component is proved to be a data field). The rows that are not kept wait in **ds_field_rejects**, which has the same columns (`ordinal` counts over the two tables), so that a
+  later run can put one back when an edit in another unit takes the proof away. `name_kind`: literal
   (`field_name` holds it), named constant, other expression (`name_text`, cut at 120), index, or
   accessor (named by its component, `field_text`). `root_kind`: storage of the leftmost identifier
   (parameter, local, class field, unit variable, `with` body, other). `with_ctx` = the `with`

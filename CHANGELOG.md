@@ -48,6 +48,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `dfm-control-outside-parent` uses the stored size of a tab sheet, reports a frame placed smaller than its content once, and takes part in the what-if of `form-check` and `font-replace`.
 
 ### Index: which class, which routine (indexes are built again once)
+- An index brought up to date is the same as one made new: six cases where it kept or lost a binding are repaired, among them a changed library index and a used unit that was deleted or came back.
+- A member that a class inherits from the library is taken before a name of the same spelling in a used unit (`ColCount` in a grid, `EnableControls` in a dataset).
+- `property Font;` without a type has the type of the ancestor's property, and `Font.Assign` is bound.
+- A type declared in a routine is taken before the one of a used unit.
+- A value of the library is bound although a unit the file does not use declares the name (`rfReplaceAll`, `tkInteger`, `sLineBreak`); values of a list written at a field are bound from other units; a value of a scoped enumeration of the library is never what a bare name means.
+- `with TOpenDialog.Create(..) do Filter:= FFilter`: the field of the own class is meant, not a private member of the library class.
+- A read through a field component of a form (`X:= QueryNAME.AsInteger`) is in the list of field accesses.
+- Library constructors called without parentheses use the effects the library index holds; more routines are free of effects.
 - `query ancestors`, call edges and all rules follow a class through a type alias in its heritage, and of two copies of a unit take the one beside the file.
 - Rules that ask "is this class a TComponent" look at the class the file can name, not at every class of that name.
 - `B.Append('x')` is no longer bound to a class helper of the project that has an `Append` overload for another type.

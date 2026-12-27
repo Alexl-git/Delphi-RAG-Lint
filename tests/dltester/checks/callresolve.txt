@@ -1018,6 +1018,7 @@ TDLCrTypeReadBindTest.ValueReadStillBindsLocal
 TDLCrTypeUseBindTest.IndexExitsZero
 @TDLCrTypeUseBindTest.TypeUseBinds
 	.NEG-AMBIGUOUS
+	.NEG-LOCAL-TYPE
 	.NEG-QUALIFIED
 	.TU-GENERIC-ARG TBase
 	.TU-GENERIC-ARG TGen
@@ -1030,7 +1031,6 @@ TDLCrTypeUseBindTest.IndexExitsZero
 @TDLCrTypeUseBindTest.TypeUseStaysUnbound
 	.NEG-GENERIC
 	.NEG-IMPL-SECTION
-	.NEG-LOCAL-TYPE
 TDLCrTypeUseBindTest.TypeUsesLogLinePresent
 TDLCrTypeUseUsesOrderTest.A1LastUsedWins
 TDLCrTypeUseUsesOrderTest.A2OrderFlipped
@@ -1109,6 +1109,7 @@ TDLCrValueReadBindTest.IndexExitsZero
 TDLCrValueReadBindTest.NoCallEdgeNoLocalMemberRow
 TDLCrValueReadBindTest.OutscopeQStaysUnbound
 @TDLCrValueReadBindTest.ReadBinds
+	.NEG-AMBIGUOUS
 	.NEG-MIDLINE-CONST
 	.R-LOCAL
 	.R-OUTER-LOCAL
@@ -1117,7 +1118,6 @@ TDLCrValueReadBindTest.OutscopeQStaysUnbound
 	.R-UNIT-CONST
 	.R-USED-UNIT
 @TDLCrValueReadBindTest.ReadStaysUnbound
-	.NEG-AMBIGUOUS
 	.NEG-NOT-FOUND
 	.NEG-RESULT
 	.NEG-WITH

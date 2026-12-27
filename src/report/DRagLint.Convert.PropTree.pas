@@ -2715,9 +2715,13 @@ begin
           end;
         end;
       end;
-      { A miss stores nothing: no empty or guessed type is ever persisted. }
+      { A miss stores nothing: no empty or guessed type is ever persisted. 2.10 R1: a type an earlier run stored goes,
+        for the ancestor that declared it is gone. }
       if Tok = '' then
-        Inc(Result.Unresolved)
+      begin
+        Inc(Result.Unresolved);
+        if Own <> '' then AStore.ForgetPropertyType(P.Id);
+      end
       else if (Tok <> Own) and AStore.MemoizePropertyType(P.Id, Tok) then
         Inc(Result.Filled);
     end;
