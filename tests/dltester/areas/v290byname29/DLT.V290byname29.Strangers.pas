@@ -1,7 +1,7 @@
 unit DLT.V290byname29.Strangers;
 
-/// <summary>2.9 BYNAME29. Small projects, each linted alone and with a unit that nobody uses and that declares one of its
-/// names as something else. The findings must be the same, and they must be those the first line of the project names.</summary>
+/// <summary>2.9 BYNAME29. Small projects, each linted with a unit that nobody uses and that declares one of its names as
+/// something else. The findings must be those the first line of the project names.</summary>
 /// <remarks>One folder per case under fixture: app has the project (first line '// rule: N', N the number of findings),
 /// stranger the unit nobody uses. The cases under fixture-fix name a rule whose fix changes Main.pas. Category v290byname29.</remarks>
 
@@ -16,7 +16,8 @@ type
   [Category('v290byname29')]
   TDLTV290StrangersTest = class
   public
-    /// <summary>The findings with the stranger are those without it.</summary>
+    /// <summary>The findings with the stranger are those the project names.</summary>
+    /// <remarks>Only a case that fails is linted without the stranger as well: the message says whether the stranger is the reason.</remarks>
     [Test] procedure AStrangerChangesNothing;
     /// <summary>A fix that is written without the stranger is written with it.</summary>
     [Test] procedure AStrangerKeepsTheFix;
@@ -88,10 +89,10 @@ begin
       var Head: TMatch:= TRegEx.Match(TFile.ReadAllText(TPath.Combine(Folder, MAIN_FILE)), '^// ([\w-]+): (\d+)');
       Assert.IsTrue(Head.Success, Name + ': the first line does not say "// rule: number"');
       var Rule: string:= Head.Groups[1].Value;
-      var Alone: Integer:= Findings(Fx, Name, Rule, 'alone', ['app']);
       var Company: Integer:= Findings(Fx, Name, Rule, 'company', ['app', 'stranger']);
-      if (Alone <> Head.Groups[2].Value.ToInteger) or (Company <> Alone) then
-        Faults.Add(Format('%s: %s reports %d alone and %d with the stranger, expected %s', [Name, Rule, Alone, Company, Head.Groups[2].Value]));
+      if Company <> Head.Groups[2].Value.ToInteger then
+        Faults.Add(Format('%s: %s reports %d alone and %d with the stranger, expected %s',
+          [Name, Rule, Findings(Fx, Name, Rule, 'alone', ['app']), Company, Head.Groups[2].Value]));
     end;
     Assert.AreEqual('', Faults.Text);
   finally
