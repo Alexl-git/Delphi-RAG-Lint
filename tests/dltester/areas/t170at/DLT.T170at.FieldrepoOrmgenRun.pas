@@ -375,7 +375,7 @@ begin
   var RepoFile: string:= TPath.Combine(FFx, 'fixture.dlrepo');
   var O1: TDLProcResult:= RunEng(Cat(['repo', 'gen-orm', '--repo', RepoFile, '--code-dir', Ix, '--stream-form', 'both'], FIdx, ['--apply']));  // 2.10: the emitted fixture holds both forms
   var O2: TDLProcResult:= RunEng(Cat(['repo', 'gen-dataservice', '--repo', RepoFile, '--server-dir', Ix, '--client-dir', Ix, '--table',
-    'ORMFIX,PLAINFIX'], FIdx, ['--apply']));
+    'ORMFIX,PLAINFIX', '--stream-form', 'both'], FIdx, ['--apply']));
   FSeq.Add((O1.ExitCode = 0) and (O2.ExitCode = 0) and TFile.Exists(TPath.Combine(Ix, 'uORMFIX_SERVER.PAS')), O1.Both + O2.Both);
   var O2t: string:= O2.Both;
   FSeq.Add(not TFile.Exists(TPath.Combine(Ix, 'uMicServerDataService.PAS')) and not TFile.Exists(TPath.Combine(Ix, 'uMicClientDataService.PAS')) and
