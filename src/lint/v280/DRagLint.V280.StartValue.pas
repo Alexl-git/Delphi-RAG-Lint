@@ -99,7 +99,16 @@ begin
   Result:= not AValue.IsNull;
 end;
 
-{ The nearest statement before ACall that names the variable, in its block or in one around it; a null node when there is none. }
+{ True when ABefore is another branch of the if or case statement ANode is a branch of: it never runs before ANode. }
+function IsOtherBranch(const ABefore, ANode: TTSNode): Boolean;
+begin
+  if ABefore.NodeType = 'caseCase' then Exit(True);
+  var LThen: TTSNode:= ANode.Parent.ChildByField('then');
+  Result:= (not LThen.IsNull) and (LThen.StartByte = ABefore.StartByte) and (LThen.EndByte = ABefore.EndByte);
+end;
+
+{ The nearest statement before ACall that names the variable, in its block or in one around it; a null node when there is none.
+  Other branches of an if or case do not count. }
 function LastMention(AUnit: TBugShapeUnit; const ACall: TTSNode; const AName: string): TTSNode;
 begin
   var LNode: TTSNode:= ACall;
@@ -108,7 +117,7 @@ begin
     Result:= LNode.PrevNamedSibling;
     while not Result.IsNull do
     begin
-      if AUnit.Mentions(Result, AName) then Exit;
+      if AUnit.Mentions(Result, AName) and not IsOtherBranch(Result, LNode) then Exit;
       Result:= Result.PrevNamedSibling;
     end;
     LNode:= LNode.Parent;

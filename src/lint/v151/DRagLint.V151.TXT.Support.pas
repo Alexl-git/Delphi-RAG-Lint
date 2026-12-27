@@ -234,6 +234,17 @@ begin
     (Length(AUtf8) > 0) and not CharInSet(Char(AUtf8[0]), ['o', 'O', 'i', 'I', ' ']);
 end;
 
+{ A soft hyphen between other letters above 127 is half of a two-byte letter: Chinese or Japanese ANSI text read in the code page of
+  this PC. A real one stands between spaces, quotes or plain letters. }
+function IsHalfOfLetter(const AUtf8: TBytes; AIndex, ALength, ACp: Integer): Boolean;
+const
+  SOFT_HYPHEN = $AD;
+  FIRST_ABOVE_ASCII = $80;
+begin
+  Result:= (ACp = SOFT_HYPHEN) and (((AIndex > 0) and (AUtf8[AIndex - 1] >= FIRST_ABOVE_ASCII))
+    or ((AIndex + ALength < Length(AUtf8)) and (AUtf8[AIndex + ALength] >= FIRST_ABOVE_ASCII)));
+end;
+
 procedure TxtScanChars(const AUtf8: TBytes; AHadUtf8Bom: Boolean; const AFilePath: string;
   const AWants: TTXTCharWants; AOut: TList<TLintFinding>);
 const
@@ -282,7 +293,7 @@ begin
     end
     else if IsInvisible(Cp) then
     begin
-      if AWants.Invis and (NInv < TXT_MAX_PER_RULE) then
+      if AWants.Invis and (NInv < TXT_MAX_PER_RULE) and not IsHalfOfLetter(AUtf8, I, Len, Cp) then
       begin
         AOut.Add(MakeFinding('invisible-char', AFilePath, Line, Col, Col + 1, 'warning',
           Format('Invisible character U+%.4X in the source text', [Cp])));

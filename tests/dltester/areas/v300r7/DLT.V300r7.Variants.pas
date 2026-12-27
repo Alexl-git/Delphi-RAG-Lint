@@ -24,7 +24,7 @@ type
     [TearDown] procedure TearDown;
     /// <summary>The rule reports exactly these lines.</summary>
     /// <param name="pRule">The rule.</param>
-    /// <param name="pText">The routine, ~ for a line break; line 1 of it is line 5 of the unit.</param>
+    /// <param name="pText">The routine, ~ for a line break, <AD> and <B5> for these two characters; line 1 of it is line 5 of the unit.</param>
     /// <param name="pLines">Expected lines, '-' for none.</param>
     [Test]
     [TestCase('ElementOfLocalArray', 'address-of-local-returned|function F: PChar;~var B: array[0..31] of Char;~begin~  B[0] := #0;~  Result := @B[0];~end;|9', '|')]
@@ -59,6 +59,20 @@ type
     [TestCase('SqlAddFirst', 'sql-add-without-clear|procedure P(X: Integer);~begin~  FQry.SQL.Add(''select 1 from T'');~  FQry.Open;~end;|7', '|')]
     [TestCase('FailAfterLeavingHandler', 'dunitx-expected-exception-without-fail|type~  [TestFixture]~  TT = class~    [Test] procedure A;~  end;~procedure TT.A;~begin~  try~    Beep;~  except~    on X: EConvertError do begin Assert.IsTrue(True); Exit; end;~  end;~  Assert.Fail(''not raised'');~end;|-', '|')]
     [TestCase('NoFailAfterLeavingHandler', 'dunitx-expected-exception-without-fail|type~  [TestFixture]~  TT = class~    [Test] procedure A;~  end;~procedure TT.A;~begin~  try~    Beep;~  except~    on X: EConvertError do begin Assert.IsTrue(True); Exit; end;~  end;~  Beep;~end;|12', '|')]
+    [TestCase('StartValueOfOtherBranch', 'start-value-lost-in-trygetvalue|function F(M: TDictionary<Integer, Integer>; K: Integer): Integer;~begin~  if K = 1 then~    Result := 5~  else~    M.TryGetValue(K, Result);~end;|-', '|')]
+    [TestCase('StartValueOfOtherCase', 'start-value-lost-in-trygetvalue|function F(M: TDictionary<Integer, Integer>; K: Integer): Integer;~begin~  case K of~    1: Result := 5;~    2: M.TryGetValue(K, Result);~  end;~end;|-', '|')]
+    [TestCase('StartValueBeforeIf', 'start-value-lost-in-trygetvalue|function F(M: TDictionary<Integer, Integer>; K: Integer): Integer;~begin~  Result := 5;~  if K = 1 then~    Beep~  else~    M.TryGetValue(K, Result);~end;|11', '|')]
+    [TestCase('SeedOfHash', 'seeded-csprng|procedure P(Hash: TMyHash);~begin~  Hash.Seed := 1;~end;|-', '|')]
+    [TestCase('SeedOfGenerator', 'seeded-csprng|procedure P(Rng: TMyRandom);~begin~  Rng.Seed := 1;~end;|7', '|')]
+    [TestCase('IndexReturnedToCaller', 'ota-notifier-not-removed|uses ToolsAPI;~function F(S: IOTAWizardServices; W: IOTAWizard): Integer;~begin~  Result := S.AddWizard(W);~end;|-', '|')]
+    [TestCase('IndexRemovedByWrapper', 'ota-notifier-not-removed|uses ToolsAPI;~var N: Integer;~procedure P(S: TServices; W: IOTANotifier);~begin~  N := S.AddNotifier(W);~end;~procedure Q(S: TServices);~begin~  S.RemoveNotifierIfNecessary(N);~end;|-', '|')]
+    [TestCase('IndexNeverRemoved', 'ota-notifier-not-removed|uses ToolsAPI;~var N: Integer;~procedure P(S: TServices; W: IOTANotifier);~begin~  N := S.AddNotifier(W);~end;|9', '|')]
+    [TestCase('CloseTwoLevels', 'same-call-twice-in-a-row|procedure P(B: TBuilder);~begin~  B.CloseGroup;~  B.CloseGroup;~end;|-', '|')]
+    [TestCase('CloseTwice', 'same-call-twice-in-a-row|procedure P(B: TDataSet);~begin~  B.Close;~  B.Close;~end;|8', '|')]
+    [TestCase('SizeInsideWrittenText', 'raw-record-write|type~  TR = record~    A: Byte;~    B: Integer;~  end;~procedure P(var F: TextFile; Q: PByte);~begin~  Write(F, ''x'', TObject(Q + SizeOf(TR)).ClassName);~end;|-', '|')]
+    [TestCase('RecordWritten', 'raw-record-write|type~  TR = record~    A: Byte;~    B: Integer;~  end;~procedure P(S: TStream; var R: TR);~begin~  S.Write(R, SizeOf(TR));~end;|12', '|')]
+    [TestCase('HalfOfTwoByteLetter', 'invisible-char|const~  A = ''<B5><AD><B5>'';|-', '|')]
+    [TestCase('SoftHyphen', 'invisible-char|const~  A = ''a<AD>b'';|6', '|')]
     procedure Variant(const pRule, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form unit; the kind of its field is written as pKind in the .dfm.</summary>
     /// <param name="pRule">The rule.</param>
@@ -97,6 +111,12 @@ uses
 // positive-control: process-bare-exe-name
 // positive-control: sizeof-pointer-assumption
 // positive-control: sql-add-without-clear
+// positive-control: start-value-lost-in-trygetvalue
+// positive-control: seeded-csprng
+// positive-control: ota-notifier-not-removed
+// positive-control: same-call-twice-in-a-row
+// positive-control: raw-record-write
+// positive-control: invisible-char
 // positive-control: dunitx-expected-exception-without-fail
 // positive-control: oncalcfields-sets-datafield
 // positive-control: calc-field-read-before-calculated
@@ -123,7 +143,7 @@ end;
 procedure TDLTV300R7Test.Check(const pRule, pSource, pLines: string);
 begin
   var Source: string:= TPath.Combine(FWork, 'U.pas');
-  TFile.WriteAllText(Source, pSource.Replace('~', #13#10), TEncoding.ASCII);
+  TFile.WriteAllBytes(Source, TEncoding.UTF8.GetBytes(pSource.Replace('~', #13#10).Replace('<AD>', #$AD).Replace('<B5>', #$B5)));
   var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(['lint', Source, '--library-db', 'none', '--json', '--rule', pRule,
     '--config', TPath.Combine(FWork, 'lint.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
   Assert.IsTrue(Found.Parsed, 'lint gave no JSON');

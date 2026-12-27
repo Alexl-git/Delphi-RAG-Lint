@@ -1312,6 +1312,9 @@ begin
     for var Call: TTSNode in FCalls do
     begin
       var Nm: string:= CallName(Call);
+      { GExperts wraps the service: RemoveNotifierIfNecessary(FIndex) }
+      for var LKnown: string in OTA_REMOVES do
+        if StartsStr(LKnown, Nm) then Nm:= LKnown;
       if not MatchStr(Nm, OTA_REMOVES) then Continue;
       var S: TDictionary<string, Boolean>;
       if not Removes.TryGetValue(Nm, S) then
@@ -1346,6 +1349,7 @@ begin
       else if (Par.NodeType = 'assignment') and (Par.ChildByField('rhs').StartByte = Call.StartByte) then
       begin
         if HasRemove and ReachesRemove(Par.ChildByField('lhs'), Got) then Continue;
+        if SameText(Txt(Par.ChildByField('lhs')), 'Result') then Continue; { the caller gets the index and removes }
         Emit(CMP_OTA_NOTIFIER_RULE, SEV_WARNING,
           Format('The index from %s is kept in %s, but no %s in this unit receives it: when the package unloads the ' +
             'IDE keeps calling freed code. Call %s(%s) on unload', [Ent, Txt(Par.ChildByField('lhs')), OTA_REMOVES[Idx],

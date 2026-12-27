@@ -68,6 +68,8 @@ const
   { Not Set..: SetTab adds a tab with each call. Not Enable.. / Disable.. / Show..: EnableControls counts, ShowMessage shows again. }
   STATE_WORDS: array[0..15] of string = ('load', 'assign', 'clear', 'free', 'open', 'close', 'init', 'initialize', 'copy', 'save', 'sort', 'reset',
     'update', 'refresh', 'register', 'validate');
+  { Each call closes one level of a nesting: two in a row close two. }
+  LEVEL_ENDS: array[0..8] of string = ('closegroup', 'closetag', 'closeelement', 'closenode', 'closeblock', 'closescope', 'closeobject', 'closearray', 'closebracket');
   MSG_MIXED = 'and binds tighter than or: this reads as %s. Put the brackets there, or around the or when that was meant';
   MSG_TWICE = '%s stands twice in a row with the same arguments: one of the two is too much, or one was meant for something else';
   MSG_INLINE = '%s is inline, but its body starts in line %d, below this call: the compiler makes a normal call here and does not report it. ' +
@@ -170,6 +172,7 @@ end;
 function BringsIntoState(const AName: string): Boolean;
 begin
   Result:= False;
+  if MatchText(AName, LEVEL_ENDS) then Exit;
   for var LWord: string in STATE_WORDS do
     if StartsText(LWord, AName) and ((Length(AName) = Length(LWord)) or CharInSet(AName[Length(LWord) + 1], ['A'..'Z', '0'..'9', '_'])) then Exit(True);
 end;

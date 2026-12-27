@@ -19,6 +19,8 @@
    lhs: (exprDot lhs: (_) @recv rhs: (identifier) @prop)
    rhs: [(literalNumber) (literalString)]) @warn
   (#match? @prop "(?i)^seed$")
+  ; 2.10: the seed of a hash is part of its definition (HashMetro, xxHash, Murmur), not a random source
+  (#not-match? @recv "(?i)hash|murmur|crc|checksum")
   (#not-match? @recv "(?i)(^|\\.)[pfl]?(opts?|options?|settings|config|cfg|conf|args|params?|prefs)$"))
 ((exprCall
    entity: (exprDot rhs: (identifier) @m)
@@ -40,6 +42,8 @@
    lhs: (exprDot lhs: (_) @recv rhs: (identifier) @prop)
    rhs: (identifier) @seed) @warn
   (#match? @prop "(?i)^seed$")
+  ; 2.10: the seed of a hash is part of its definition (HashMetro, xxHash, Murmur), not a random source
+  (#not-match? @recv "(?i)hash|murmur|crc|checksum")
   (#not-match? @recv "(?i)(^|\\.)[pfl]?(opts?|options?|settings|config|cfg|conf|args|params?|prefs)$")
   (#value-match? @seed "^('.*'|\\$?[0-9]+)$"))
 ((exprCall
