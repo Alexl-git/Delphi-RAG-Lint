@@ -23,6 +23,7 @@ object OrderForm: TOrderForm
     Height = 25
     Caption = 'Send order confirmation'
     TabOrder = 0
+    OnClick = SendButtonClick
   end
 end
 ```
@@ -42,6 +43,7 @@ object OrderForm: TOrderForm
     Height = 25
     Caption = 'Send order confirmation'
     TabOrder = 0
+    OnClick = SendButtonClick
   end
 end
 ```

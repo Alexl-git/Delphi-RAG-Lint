@@ -10,7 +10,7 @@ unit DRagLint.V300.VisualCut;
   SILENT when the answer is not in the form file: a caption that code sets or that is a place holder, a control handed to a
   routine, a font that is not installed or only assumed, a class whose margins were not measured, a button with a picture, a
   text that is turned, a word that the control breaks. Silent on purpose: a label that ends its text with three dots, a text
-  without a letter or with the time of day, a control without a size. }
+  without a letter, with the time of day or with a binding in braces, a control without a size. }
 
 interface
 
@@ -63,6 +63,7 @@ const
   PIXELS_CUT = 2;
   CX_WORD_WRAP = 'Properties.WordWrap';
   TIME_OF_DAY = '\d:\d\d';
+  BINDING = '\{.+\}';
   MOST_SHOWN = 40;
   POINTS_PER_INCH = 72;
   { written with another value than False or none: how the text is drawn was not measured }
@@ -204,11 +205,11 @@ begin
   end;
 end;
 
-{ A caption without a letter is a line or a number, one with the time of day is written at run time. }
+{ A caption without a letter is a line or a number; one with the time of day or with a binding in braces is written at run time. }
 function IsFixedText(const pText: string): Boolean;
 begin
   Result:= False;
-  if TRegEx.IsMatch(pText, TIME_OF_DAY) then
+  if TRegEx.IsMatch(pText, TIME_OF_DAY) or TRegEx.IsMatch(pText, BINDING) then
     Exit;
   for var Ch in pText do
     if Ch.IsLetter then

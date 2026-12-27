@@ -304,4 +304,20 @@ object TextForm: TTextForm
     Height = 24
     Width = 40
   end
+  object OkHeir: TPaintedLabel
+    Left = 300
+    Top = 400
+    Width = 60
+    Height = 13
+    AutoSize = False
+    Caption = 'Customer number of the last order'
+  end
+  object OkBinding: TLabel
+    Left = 300
+    Top = 420
+    Width = 60
+    Height = 13
+    AutoSize = False
+    Caption = '{@orders.changed, style: long}'
+  end
 end

@@ -31,8 +31,9 @@ type
     /// <summary>dfm-text-cut reports a fixed label that is too narrow, loses a line or loses pixel rows, a static text, a cx label, and an
     /// AutoSize label that Align holds; an inherited label in the form that causes it. Silent: text that fits, AutoSize, trailing blanks, a
     /// place holder, a hidden parent or label, a font that is not installed or whose form is missing, a caption or font that code sets, with,
-    /// a control handed to a routine, three dots, no letter, no width, turned text, the time of day, a cx label with the text in the middle (it
-    /// draws over its margin) and one that breaks a long word.</summary>
+    /// a control handed to a routine, three dots, no letter, no width, turned text, the time of day, a binding, a cx label with the text in the middle
+    /// (it draws over its margin) and one that breaks a long word, a class that draws in its own way. A form file that nobody can read
+    /// does not stop the others.</summary>
     [Test]
     procedure TextCut;
     /// <summary>dfm-caption-cut reports buttons, check boxes, radio buttons and group boxes. Silent: a caption that fits, a picture on the
@@ -146,7 +147,7 @@ end;
 procedure TDLTV300VisualCutTest.CaptionCut;
 begin
   // positive-control: dfm-caption-cut
-  Assert.AreEqual('uCaption.HitButton uCaption.HitButtonLines uCaption.HitCheck uCaption.HitGroup uCaption.HitNamesake uCaption.HitRadio',
+  Assert.AreEqual('uCaption.HitButton uCaption.HitButtonLines uCaption.HitCheck uCaption.HitCxCheck uCaption.HitGroup uCaption.HitNamesake uCaption.HitRadio',
     Reported(FAll, RULE_CAPTION));
 end;
 

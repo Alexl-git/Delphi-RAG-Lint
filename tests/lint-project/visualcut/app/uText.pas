@@ -6,7 +6,12 @@ uses
   Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, cxLabel;
 
 type
+  { draws its text in its own way }
+  TPaintedLabel = class(TLabel)
+  end;
   TTextForm = class(TForm)
+    OkHeir: TPaintedLabel;
+    OkBinding: TLabel;
     OkCxCentre: TcxLabel;
     HitCxCentre: TcxLabel;
     OkCxMiddle: TcxLabel;

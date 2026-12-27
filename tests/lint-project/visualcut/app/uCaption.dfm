@@ -118,4 +118,32 @@ object CaptionForm: TCaptionForm
     Font.Style = []
     ParentFont = False
   end
+  object OkCxCheck: TcxCheckBox
+    Left = 300
+    Top = 100
+    AutoSize = False
+    Caption = 'Paging'
+    Style.Font.Charset = DEFAULT_CHARSET
+    Style.Font.Color = clBlack
+    Style.Font.Height = -13
+    Style.Font.Name = 'Arial'
+    Style.Font.Style = []
+    ParentFont = False
+    Height = 17
+    Width = 200
+  end
+  object HitCxCheck: TcxCheckBox
+    Left = 300
+    Top = 120
+    AutoSize = False
+    Caption = 'Paging'
+    Style.Font.Charset = DEFAULT_CHARSET
+    Style.Font.Color = clBlack
+    Style.Font.Height = -13
+    Style.Font.Name = 'Arial'
+    Style.Font.Style = []
+    ParentFont = False
+    Height = 10
+    Width = 200
+  end
 end

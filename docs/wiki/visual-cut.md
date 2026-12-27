@@ -1,0 +1,61 @@
+# Texts that do not fit their control
+
+Since 2.10. Two rules of the category `visual`, both **OFF** and without an autofix. They read the form files; no form is opened. Switch them on with `--enable <id>` or in the
+configuration, or run them alone:
+
+```text
+drag-lint lint-all --db App.sqlite --library-db library-Win32-D13.sqlite --rule dfm-text-cut,dfm-caption-cut
+```
+
+A wrong and a right example of each rule: `drag-lint explain <id>`.
+
+| Rule | Severity | Reports | Runs in |
+|---|---|---|---|
+| `dfm-text-cut` | hint | a label or static text is too small for its text | `lint-all` |
+| `dfm-caption-cut` | hint | a button, check box, radio button or group box is too small for its caption | `lint-all` |
+
+A finding says whether the size is fixed or comes from AutoSize, the size of the text and of the room, how many pixels or lines are lost, the font, and the cause:
+
+```text
+DeliveryLabel (TLabel, fixed size): the text 'Delivery address of the customer' is 156 px wide and has room for 60 px: 95 px of it are cut. Font: Tahoma 8. Cause: text length.
+```
+
+The cause is the font size when the text fits with the font of the parent, a control that is lower than a line of its font, or else the length of the text.
+
+## How it is measured
+
+* The font is the one the control gets while the program runs: its own, the one of its parents, of an ancestor form, or of a DevExpress style controller.
+* The text is measured and drawn in memory with the same Windows calls that the VCL uses. Only drawn pixels count, so a blank at the end or the empty part of a line is no loss. From
+  two columns or two rows on, or half a line of several, the control is reported.
+* The room is the control without the margin of its class. The margins were measured on drawn controls.
+* A control in an ancestor form or a frame is reported there, once.
+
+The computer that runs drag-lint measures. A font that is not installed there is not judged, and another version of Windows can give other widths.
+
+## When the rules are silent
+
+What the form file does not tell stays unknown:
+
+* code sets the text, the font or the size, or hands the control to another routine;
+* the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all;
+* the class was not measured. That holds for a descendant of a measured class too, because it can draw in its own way. Measured are TLabel, TStaticText, TButton, TBitBtn,
+  TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox;
+* a button with a picture, turned text, a label that ends its text with three dots;
+* with WordWrap a word that is longer than the line, in a control that breaks words;
+* the project has a `TcxDefaultEditStyleController`, and the DevExpress control names neither a font nor a style controller;
+* the form file cannot be read, for example a template with two forms.
+
+Without a library index the default of `AutoSize` is unknown, and most labels are not judged.
+
+## Measured on real forms
+
+25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once. Every control that was reported was then
+drawn at its size and once more in a larger one, and the pixels were compared.
+
+| Rule | Different findings | Forms | Sources with a finding | Pixels lost when drawn |
+|---|---|---|---|---|
+| `dfm-text-cut` | 60 | 17 | 9 | 60; in 2 of them a single row, which is hard to see |
+| `dfm-caption-cut` | 22 | 13 | 8 | 22 |
+
+The first runs reported wrong places too, among them descendants that draw in their own way, texts with a binding, and a centred TcxLabel; the list above is what these forms taught.
+The last two sets were read only after that: 7 findings, all 7 right. The drawing used the font that the rule had found, so it proves the measuring, not the choice of the font.

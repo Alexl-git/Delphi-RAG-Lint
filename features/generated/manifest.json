@@ -22126,7 +22126,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n796 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n798 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -22765,6 +22765,46 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+      }
+    },
+    {
+      "id": "v300-visual-cut",
+      "title": "Texts that do not fit their control (two rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "summary": "Reports labels, buttons, check boxes and group boxes whose text does not fit the size stored in the form file, with the pixels that are lost and the cause",
+      "intro": "Read this to see how the two rules measure a text, what they leave out, and what they found in real forms.",
+      "help": {
+        "what": "Two lint rules, both off, in the category visual. dfm-text-cut reads labels and static texts, dfm-caption-cut reads buttons, check boxes, radio buttons and group boxes. Both measure the text with the font the control really gets (its own, or the one of its parents) and compare it with the room inside the control.",
+        "when": "Use them after a change of the font or the size of a form, after a translation, and before a release. No form has to be opened.",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-text-cut,dfm-caption-cut",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
+      },
+      "wikiPage": "visual-cut",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-text-cut,dfm-caption-cut"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which labels show only a part of their text?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-text-cut"
+        },
+        {
+          "ask": "Which buttons are too small for their caption?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-caption-cut"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.8.0",
+        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
       }
     },
     {
@@ -49040,6 +49080,26 @@
         "wikiAnchor": "dfm-action-and-onclick"
       },
       {
+        "id": "rule.dfm-caption-cut",
+        "title": "dfm-caption-cut",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-caption-cut"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-caption-cut"
+      },
+      {
         "id": "rule.dfm-circular-datasource",
         "title": "dfm-circular-datasource",
         "group": "linting",
@@ -49458,6 +49518,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-tab-order-not-visual"
+      },
+      {
+        "id": "rule.dfm-text-cut",
+        "title": "dfm-text-cut",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-text-cut"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-text-cut"
       },
       {
         "id": "rule.di-build-missing",

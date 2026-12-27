@@ -16,7 +16,7 @@
     "TToolButton": {"role": "bar"},
 
     "TcxButton": {"textPadding": [3, 3, 3, 3], "why": "measured"},
-    "TcxCustomCheckBox": {"textPadding": [16, 2, 0, 2], "why": "measured"},
+    "TcxCustomCheckBox": {"textPadding": [16, 0, 0, 0], "why": "measured"},
     "TcxCustomGroupBox": {"textPadding": [8, 0, 0, 0], "why": "measured"},
     "TcxCustomLabel": {"textPadding": [2, 2, 2, 2], "why": "measured; with AutoSize the control is 4 pixels wider and higher than its text"},
     "TcxCustomImage": {"role": "decoration"},

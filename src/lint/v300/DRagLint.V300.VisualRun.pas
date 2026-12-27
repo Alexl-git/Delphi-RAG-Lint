@@ -51,7 +51,8 @@ type
     constructor Create(const pCtx: TV151ProjectCtx);
     /// <summary>Frees the forms.</summary>
     destructor Destroy; override;
-    /// <summary>Calls pVisit for every form, frame and data module that could be read, in the order of the files.</summary>
+    /// <summary>Calls pVisit for every form, frame and data module that could be read, in the order of the files. A form file that
+    /// cannot be read, and a form whose ancestor cannot be read, is left out.</summary>
     /// <param name="pVisit">Gets the form with its layout calculated; the form is freed afterwards.</param>
     procedure ForEach(const pVisit: TVisualVisit);
     /// <summary>Is a finding about this object to be made in this form? One of an ancestor form or a frame is made there.</summary>
@@ -69,7 +70,8 @@ type
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">An object of it.</param>
     /// <returns>Known = False with the reason also for: a font that is only assumed, a font or value of an ancestor that was not
-    /// found, a DevExpress control that takes its font from a TcxDefaultEditStyleController, AutoSize whose default is not known.</returns>
+    /// found, a DevExpress control that takes its font from a TcxDefaultEditStyleController, AutoSize whose default is not known,
+    /// a class that was not drawn and measured: a descendant of a measured class can draw in its own way.</returns>
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;
     /// <summary>Measures texts.</summary>
     property Meter: TVisualTextMeter read FMeter;
@@ -82,6 +84,7 @@ uses
   System.StrUtils,
   System.Character,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.DfmRead,
   DRagLint.V280.CompilerNeeds,
   DRagLint.Visual.ClassFacts;
 
@@ -91,6 +94,9 @@ const
   DEFAULT_STYLE_CLASS = 'TcxDefaultEditStyleController';
   STYLE_CONTROLLER = 'Style.StyleController';
   SELF_NAME = 'Self';
+  { the classes whose text was compared with the drawn control }
+  MEASURED: array[0..11] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
+    'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
   { what decides the text, its font and its room }
   DECIDING: array[0..12] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
     'Font.', 'Style.', 'Properties.', 'ShowAccelChar');
@@ -196,7 +202,13 @@ begin
   begin
     if Length(Source.Objects) = 0 then
       Continue;
-    var Form:= FMerge.Read(Source.Path);
+    var Form: TVisualForm;
+    try
+      Form:= FMerge.Read(Source.Path);
+    except
+      on EDfmReadError do  // a template or a damaged file: nothing is known about this form, the others are checked
+        Continue;
+    end;
     try
       pVisit(Form);
     finally
@@ -300,6 +312,8 @@ begin
     Exit(Unknown(pObj.WhyNotShown));
   if pObj.Incomplete then
     Exit(Unknown('the form or frame the control comes from was not found'));
+  if not MatchText(pObj.ClsName, MEASURED) then
+    Exit(Unknown('how ' + pObj.ClsName + ' draws its text was not measured'));
   var Pixels:= pForm.PixelsPerInch;
   if not Pixels.Known then
     Exit(Unknown(Pixels.Why));
