@@ -27,9 +27,6 @@ type
     [Test]
     [TestCaseProvider('DLTV290EncProof')]
     procedure KeepsTheText(const pCase: string);
-    /// <summary>Known limit of 2.9: extract-interface --own-unit makes a file with mixed line ends CRLF from end to end; every character
-    /// of the text is right.</summary>
-    [Test] procedure OwnUnit_MixedLineEnds_KnownLimit;
     /// <summary>Control: the comparison sees a wrong letter, a lost BOM, a changed line end and a silent run.</summary>
     [Test] procedure Oracle_SeesDamage;
   end;
@@ -62,7 +59,6 @@ const
     '(names|units): (document --unit|rename symbol$|safe-delete|change-signature --add$|extract-interface$|extract-superclass --base-unit))';
   FIX_FORMS = 3;
   VERB_FORMS = 5;
-  OWN_UNIT = 'extract-interface --own-unit';
   WORKERS = 16;
   GROUP_MAX = 6;
   RUN_LIMIT_MS = 900000; // a loaded machine: one build of the compile gate alone took 40 s
@@ -75,8 +71,8 @@ type
   end;
 
   TJudged = record
-    { Bad: wrong or silent forms, one a line; Said: what a run without any change printed; Limit: how OWN_UNIT differs from its known limit }
-    Bad, Said, Limit: string;
+    { Bad: wrong or silent forms, one a line; Said: what a run without any change printed }
+    Bad, Said: string;
     Proved: Integer;
   end;
 
@@ -160,8 +156,7 @@ begin
   if TRegEx.IsMatch(pCase.Name, '^(rich|names|units): ') then Exit(TArray<TForm>.Create(FormOf(if Odd(pIndex) then ekUtf8Cyrillic else ekAnsi1252, epOther, elCrlf)));
   { a manifest is JSON that is written anew: its line ends are always CRLF }
   if pCase.Name = 'register-project' then Exit(TArray<TForm>.Create(FormOf(ekUtf8Cyrillic, epOther, elCrlf), FormOf(ekBomAstral, epOther, elCrlf)));
-  { the mixed form of OWN_UNIT has a test of its own: OwnUnit_MixedLineEnds_KnownLimit }
-  Result:= TArray<TForm>.Create(FormOf(ekUtf8Cyrillic, epLiteral, if pCase.Name = OWN_UNIT then elCrlf else elMixed));
+  Result:= TArray<TForm>.Create(FormOf(ekUtf8Cyrillic, epLiteral, elMixed));
   case pIndex mod VERB_FORMS of
     0: Result:= Result + TArray<TForm>.Create(FormOf(ekBomCyrillic, epLiteral, elCrlf));
     1: Result:= Result + TArray<TForm>.Create(FormOf(ekAnsi1252, epLiteral, elLf));
@@ -210,7 +205,6 @@ begin
       if R.Verdict <> evNothing then Inc(Result.Proved)
       else Result.Said:= Line;
     end;
-    if Item.Name = OWN_UNIT then Result.Limit:= Proof.MixedMadeCrlf(ekUtf8Cyrillic, epLiteral, 'demou.pas');
   finally
     Proof.Free;
   end;
@@ -280,14 +274,6 @@ begin
   var R: TJudged:= JudgedOf(pCase);
   Assert.AreEqual('', R.Bad);
   Assert.IsTrue(R.Proved > 0, 'control: the command changes the twin in at least one form: ' + R.Said);
-end;
-
-procedure TDLV290EncProofVerbsTest.OwnUnit_MixedLineEnds_KnownLimit;
-begin
-  var R: TJudged:= JudgedOf(OWN_UNIT);
-  Assert.AreEqual('', R.Bad, 'the other forms');
-  Assert.AreEqual('', R.Limit, 'known limit of 2.9; when this test fails because the mixed line ends stay, the limit is repaired: ' +
-    'put the case back into the general test');
 end;
 
 procedure TDLV290EncProofVerbsTest.Oracle_SeesDamage;
