@@ -59,7 +59,7 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 
 ## In RAD Studio
 
-`drag-lint > Form Check > Realign preview` shows the form in front before and after; when no form is in front, every form of the project. A form keeps its size here: limits for a
+`drag-lint > Form Check > Realign preview` shows the form in front before and after; when no form is in front, every form of the project. A form keeps its size here: limits for a The index of the project is brought up to date first.
 growing form are options of the command.
 
 Press **Write these changes...** in the page. A window shows the changed lines; nothing is written before you press **Apply** and answer **Yes**. It does not write

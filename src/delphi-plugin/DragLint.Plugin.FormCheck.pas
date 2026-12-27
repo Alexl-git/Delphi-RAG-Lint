@@ -60,6 +60,9 @@ type
     OpenForms: TFunc<TArray<string>>;
     /// <summary>Answers the index of a project file; '' = none.</summary>
     Index: TFunc<string, string>;
+    /// <summary>Answers the command line that brings the index of a project file up to date; '' = it has none of its own. The engine
+    /// changes no form whose unit is newer than the index, and that is every form that was just saved.</summary>
+    Refresh: TFunc<string, string>;
     /// <summary>Shows the form of a form file in the designer and selects a component; False = it cannot.</summary>
     ShowForm: TFunc<string, string, Boolean>;
     /// <summary>Shows a line of a form file as text.</summary>
@@ -73,6 +76,7 @@ type
     FHost: TFormCheckHost;
     FRequests: TDictionary<string, TFormPageRequest>;  { page in lower case -> what it shows }
     FWriting: Boolean;  { the dialog is open; the page in the window below still answers clicks }
+    procedure Refreshed(const pRequest: TFormPageRequest; const pNext: TProc);
     procedure Draw(const pRequest: TFormPageRequest; pMode: TChartTabMode);
     procedure Shown(const pRequest: TFormPageRequest; const pPart: string; pMode: TChartTabMode; pExit: Integer; const pOutput: string);
     procedure DrawForms(const pForm: string; pRealign: Boolean);
@@ -92,7 +96,7 @@ type
     procedure PreviewRealign;
     /// <summary>"Write these changes...": the refactoring dialog for the form or the project of the page.</summary>
     /// <param name="pPage">The page the click came from; any other than a form-realign page of this object does nothing.</param>
-    /// <remarks>Returns at once; the dialog opens from the message loop. After an Apply the page is drawn again.</remarks>
+    /// <remarks>Returns at once; the dialog opens from the message loop, after the index is up to date. After an Apply the page is drawn again.</remarks>
     procedure WriteRealign(const pPage: string);
     /// <summary>Follows a link to a form file.</summary>
     /// <param name="pPage">The page the click came from.</param>
@@ -267,6 +271,30 @@ begin
   if not Result then IdeShowMessage(MSG_PREFIX + 'drag-lint.exe was not found.');
 end;
 
+{ Runs one command behind the window with the elapsed seconds. pDone comes from the message loop, and never after Cancel. }
+procedure RunBehindWindow(const pRequest: TFormPageRequest; const pCmdLine: string; const pDone: TProc<Integer, string>);
+begin
+  var Done: TProc<Integer, string>:= pDone;
+  var Form: TDragLintReportProgressForm:= TDragLintReportProgressForm.CreateRun(Application, FORM_CHECK_MENU + ': ' + SubjectOf(pRequest), pCmdLine, STALL_MS,
+    procedure(pExit: Integer; const pOutput: string)
+    begin
+      var ExitCode: Integer:= pExit;
+      var Output: string:= pOutput;
+      RunInMessageLoop(procedure begin Done(ExitCode, Output); end);
+    end, nil);
+  ThemeForm(Form, TDragLintReportProgressForm);
+  Form.Show;
+end;
+
+{ Goes on when the index is up to date. When that run fails too: the engine then names what it could not use. }
+procedure TFormCheckPages.Refreshed(const pRequest: TFormPageRequest; const pNext: TProc);
+begin
+  var Next: TProc:= pNext;
+  var CmdLine: string:= FHost.Refresh(pRequest.Project);
+  if CmdLine = '' then Next()
+  else RunBehindWindow(pRequest, CmdLine, procedure(pExit: Integer; pOutput: string) begin Next(); end);
+end;
+
 { The page is written under another name first: a cancelled run must not leave half a page. }
 procedure TFormCheckPages.Draw(const pRequest: TFormPageRequest; pMode: TChartTabMode);
 begin
@@ -284,16 +312,11 @@ begin
       Exit;
     end;
   end;
-  var Form: TDragLintReportProgressForm:= TDragLintReportProgressForm.CreateRun(Application, FORM_CHECK_MENU + ': ' + SubjectOf(Request),
-    FormPageCmdLine(Exe, Request, Part), STALL_MS,
-    procedure(pExit: Integer; const pOutput: string)
+  Refreshed(Request,
+    procedure
     begin
-      var ExitCode: Integer:= pExit;
-      var Output: string:= pOutput;
-      RunInMessageLoop(procedure begin Shown(Request, Part, pMode, ExitCode, Output); end);
-    end, nil);
-  ThemeForm(Form, TDragLintReportProgressForm);
-  Form.Show;
+      RunBehindWindow(Request, FormPageCmdLine(Exe, Request, Part), procedure(pExit: Integer; pOutput: string) begin Shown(Request, Part, pMode, pExit, pOutput); end);
+    end);
 end;
 
 { The run of Draw has ended. }
@@ -378,7 +401,7 @@ var
   Request: TFormPageRequest;
 begin
   if not FRequests.TryGetValue(pPage.ToLower, Request) or not Request.Realign then Exit;
-  RunInMessageLoop(procedure begin WriteForms(Request); end);
+  RunInMessageLoop(procedure begin Refreshed(Request, procedure begin WriteForms(Request); end); end);
 end;
 
 procedure TFormCheckPages.WriteForms(const pRequest: TFormPageRequest);

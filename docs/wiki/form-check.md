@@ -30,7 +30,7 @@ Text and binary `.dfm` files give the same picture. Inherited forms and frames a
 * `drag-lint > Form Check > All forms of the project` checks every form of the active project, as the files are on disk.
 
 The page opens in the drag-lint Chart window and follows the light or dark theme. Click the line number of a finding: the form opens in the designer and the control is selected. A
-form that RAD Studio shows as text, or that has no unit, opens as text at that line. The project needs an index.
+form that RAD Studio shows as text, or that has no unit, opens as text at that line. The project needs an index; each command brings it up to date first.
 
 What can be repaired shows [form-realign](form-realign): `drag-lint > Form Check > Realign preview`.
 

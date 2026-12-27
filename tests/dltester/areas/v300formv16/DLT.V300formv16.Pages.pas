@@ -44,6 +44,9 @@ type
     /// <summary>Realign preview: nothing is written before Yes; a form with unsaved changes is refused with its name; after Yes the
     /// form has the planned numbers, is loaded again, and the page is drawn again without the button.</summary>
     [Test] procedure Gui_RealignWritesAfterYes;
+    /// <summary>A unit saved after the last index run: the realign page and its dialog bring the index up to date themselves, so nothing
+    /// is refused as 'newer than the index'.</summary>
+    [Test] procedure Gui_RealignAfterASave;
     /// <summary>The changed lines of `form-realign --preview-json` are the ones --apply writes; refusals have no lines.</summary>
     [Test] procedure PreviewJson;
     /// <summary>The command lines: quoted, each page with its own file, never inside the project, never with --apply.</summary>
@@ -305,6 +308,28 @@ begin
       FApp.Click('Close');
       WaitPage('document.body.textContent.includes("0 can be repaired")?"none left":"some left"', 'none left');
       WaitPage(HAS_BUTTON, 'false');
+    end);
+end;
+
+procedure TDLTV300FormPagesTest.Gui_RealignAfterASave;
+begin
+  var UnitFile:= FormFile('uMoves').Replace('.dfm', '.pas');
+  var Save: TProc:= procedure begin TFile.AppendAllText(UnitFile, '{ saved }' + sLineBreak); end;
+  Save();
+  var Stale:= TDLEngine.Run(['form-realign', '--project', FProject, '--form', FormFile('uMoves')], FWork);
+  Assert.Contains(Stale.Both, 'newer than the index', 'control: the engine alone refuses');
+  InWindow(FormFile('uMoves'), LIGHT,
+    procedure
+    begin
+      FApp.Click('btnRealign');
+      WaitPage('String(document.body.textContent.includes("can be repaired"))', 'true');
+      WaitPage('String(document.body.textContent.includes("newer than the index"))', 'false');
+      WaitPage(HAS_BUTTON, 'true');
+      Save();
+      WithPage(procedure(pPage: TDLPageClick) begin Assert.IsTrue(pPage.Click('Write these changes'), 'the button'); end);
+      Assert.IsTrue(FApp.WaitControl('Apply'), 'the refactoring dialog');
+      WaitBanner('1 file(s)');
+      FApp.Click('Close');
     end);
 end;
 

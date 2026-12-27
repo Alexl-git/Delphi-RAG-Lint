@@ -15,6 +15,7 @@ uses
   DragLint.Plugin.ChartHost,
   DragLint.Plugin.ChartView,
   DragLint.Plugin.FormCheck,
+  DragLint.Plugin.IndexJob,
   DragLint.Plugin.RefactorDialog,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.ThemeHook;
@@ -100,7 +101,8 @@ begin
   Host.Show:= ShowPage;
   Host.Preview:= Preview;
   Host.OpenForms:= function: TArray<string> begin Result:= [ParamStr(4)]; end;
-  Host.Index:= function(pProject: string): string begin Result:= ''; end;
+  Host.Index:= function(pProject: string): string begin Result:= ExtractFilePath(pProject) + '_D-RAG\' + ChangeFileExt(ExtractFileName(pProject), '.sqlite'); end;
+  Host.Refresh:= function(pProject: string): string begin Result:= BuildProjectIndexCmdLine(ParamStr(1), pProject, ExtractFilePath(pProject) + '_D-RAG\' + ChangeFileExt(ExtractFileName(pProject), '.sqlite'), ''); end;
   Host.ShowForm:=
     function(pFile, pComponent: string): Boolean
     begin

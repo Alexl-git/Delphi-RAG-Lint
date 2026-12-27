@@ -1,4 +1,4 @@
-unit DragLint.Plugin.FormCheckIde;
+unit DragLint.Plugin.FormCheckIde;  // dl:ok cycle-participant-unit@eb35 -- REVIEWED 2026-12-27 FORM-V16: the menu unit uses it, and the shared dialog it shows uses the menu unit, as with every command unit
 
 { drag-lint 2.10 -- Form Check, lane FORM-V16: DragLint.Plugin.FormCheck inside RAD Studio: the form in front, its project, the drag-lint
   Chart window, the form designer, and the refactoring dialog that refuses a file with unsaved changes and loads what was written again. }
@@ -27,13 +27,15 @@ implementation
 uses
   System.SysUtils,
   ToolsAPI,
+  DRagLint.Index.Manifest,
   DragLint.Plugin.ChartFrame,
   DragLint.Plugin.ChartHost,
   DragLint.Plugin.ChartView,
   DragLint.Plugin.DbResolver,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.FontReportIde,  // dl:ok circular-uses@4d79 -- REVIEWED 2026-12-27 FORM-V16: the menu unit uses it, and the shared dialog it shows uses the menu unit, as with every command unit
-  DragLint.Plugin.FormCheck,
+  DragLint.Plugin.FormCheck,  // dl:unit DragLint.Plugin.FormCheck accepted -- the caption and the pages of one command travel together
+  DragLint.Plugin.IndexJob,
   DragLint.Plugin.ModuleReload,
   DragLint.Plugin.RefactorDialogIde;
 
@@ -77,6 +79,20 @@ begin
   if Other <> '' then Result:= Other;
 end;
 
+{ Only an index that belongs to this project alone is written, as after a save; IndexOfProject may answer another one to read. }
+function RefreshCmdLine(pProject: string): string;
+var
+  Owner, Why: string;
+  Claimants: TArray<string>;
+begin
+  Result:= '';
+  var Match: TProjectDbMatch:= ManifestDbForProject(pProject, Owner, Claimants);
+  var Db: string:= ReindexTargetDb(pProject, Match, Owner, Why);
+  if (Db = '') or not FileExists(Db) then Exit;
+  var Platform: string:= if SameText(pProject, GetActiveProjectFilePath) then GetActivePlatformForLibrary else '';
+  Result:= BuildProjectIndexCmdLine(EngineExeOrEmpty, pProject, Db, Platform);
+end;
+
 function SaveFirst(pForm: string): Boolean;
 begin
   Result:= SaveUnsavedAfterAsking([pForm], FORM_CHECK_MENU + ' reads the form from its file.');
@@ -94,6 +110,7 @@ begin
     Host.Preview:= RunIdeRefactorDialog;
     Host.OpenForms:= OpenFormFiles;
     Host.Index:= IndexOfProject;
+    Host.Refresh:= RefreshCmdLine;
     Host.ShowForm:= ShowFormInDesigner;
     Host.ShowText:= procedure(pFile: string; pLine: Integer) begin SendOpenSource(pFile, pLine); end;
     Host.Show:=
