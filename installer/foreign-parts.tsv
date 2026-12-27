@@ -42,6 +42,7 @@ rundll32.exe	windows	part of Windows
 reg.exe	windows	part of Windows
 where.exe	windows	part of Windows
 kernel32.dll	windows	part of Windows
+msvcrt.dll	windows	part of Windows
 psapi.dll	windows	part of Windows
 ucrtbase.dll	windows	part of Windows 10 and later
 mpcmdrun.exe	windows	Microsoft Defender, named in troubleshooting
