@@ -132,12 +132,14 @@ end;
 { True as soon as one of TRIES runs of ATry took less than ALimitMs; ATry returns its own duration. }
 function OneTryUnder(ALimitMs: Cardinal; const ATry: TFunc<UInt64>; out AFastest: UInt64): Boolean;
 begin
+  var Start: UInt64:= GetTickCount64;
   AFastest:= High(UInt64);
   for var I: Integer:= 1 to TRIES do
   begin
     var Took: UInt64:= ATry();
     if Took < AFastest then AFastest:= Took;
     if AFastest < ALimitMs then Exit(True);
+    if GetTickCount64 - Start >= FAULT_LIMIT_MS then Break;   { it waits: enough seen }
   end;
   Result:= False;
 end;
@@ -918,9 +920,11 @@ var
   C     : TDragLintCodeLensCache;
   Took  : UInt64;
   Stored: Integer;
+  LastTry: Integer;
   Gate  : TChildGate;
 begin
   SetCallerCountsHook(nil);   { no LSP: the spawn fallback is the path under test }
+  LastTry:= 0;
   C:= nil;
   Gate:= TChildGate.Create;
   try
@@ -929,9 +933,11 @@ begin
       begin
         FreeAndNil(C);
         Stored:= 0;
+        Inc(LastTry);
+        var ThisTry: Integer:= LastTry;   { a slower try's pass still ends; it is not counted }
         C:= TDragLintCodeLensCache.Create;
         var T0: UInt64:= GetTickCount64;
-        C.PopulateOnce(FILE_PATH, ParamStr(0), 'C:\fake\fake.sqlite', procedure begin Inc(Stored); end);
+        C.PopulateOnce(FILE_PATH, ParamStr(0), 'C:\fake\fake.sqlite', procedure begin if ThisTry = LastTry then Inc(Stored); end);
         Result:= GetTickCount64 - T0;
       end, Took);
     Check('H1 PopulateOnce (spawn fallback, slow engine) returns at once', Fast and not Gate.IsOpen and not Gate.RunEnded, Format('%d ms', [Took]));
