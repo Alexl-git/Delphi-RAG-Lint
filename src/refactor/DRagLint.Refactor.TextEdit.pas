@@ -1833,7 +1833,7 @@ begin
             Writeln(ErrOutput, Format('drag-lint: %s:%d: not written: the text there is not the text the change was planned on', [AFilePath, E.Line]));
       for E in Group do
         if (EditAtomKey(E) <> '') and (Broken.IndexOf(EditAtomKey(E)) >= 0) then Inc(ASkippedEdits)
-        else if AnchorIsValid(E, Lines) then Kept.Add(E)
+        else if AnchorIsValid(E, Lines) and KeepsForeignText(E, AContent) then Kept.Add(E)
         else Inc(ASkippedEdits);
 
       { 2026-09-29: an engine that plans overlapping deletes has a defect,
