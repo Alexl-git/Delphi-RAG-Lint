@@ -3,6 +3,16 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.10.0 -- unreleased
+
+### Forms (Form Check)
+- New rules `dfm-text-cut` and `dfm-caption-cut` (category `visual`, off, lint-all only): the text of a label, button, check box, radio button or group box is larger than its control. The finding names the size of the text and of the room, the font and the cause.
+- The Tab order and label accelerator form rules are now in the category `visual` (were in `bug-patterns`). Ids and defaults are unchanged.
+- New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
+- `font-replace`: with an index of the project the preview names the texts the new font would cut, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
+
+### Fixes
+- A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.
 ## v2.9.0 -- unreleased
 
 ### IDE plugin and DL Console

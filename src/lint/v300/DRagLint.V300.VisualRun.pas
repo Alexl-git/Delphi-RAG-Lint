@@ -81,6 +81,31 @@ type
     property Classes: IVisualClasses read FClasses;
   end;
 
+  /// <summary>Keeps a TVisualRun alive.</summary>
+  /// <remarks>The run is freed with the last reference.</remarks>
+  IVisualRunHold = interface
+    ['{6E0B6C1D-0C0E-4C0B-9B0E-6A6A3F6B2D51}']
+    /// <summary>The run.</summary>
+    /// <returns>Never nil; owned by the hold.</returns>
+    function Run: TVisualRun;
+  end;
+
+  /// <summary>One reading of the form files for all visual rules of a lint-all.</summary>
+  /// <remarks>Between Open and Close every Take of the same thread gives the same run, made by the first Take: a lint-all without a
+  /// visual rule reads no form. Outside, every Take makes a run of its own. State per thread.</remarks>
+  TVisualSharing = class
+  public
+    /// <summary>Starts to share. The caller must call Close in a finally block.</summary>
+    class procedure Open; static;
+    /// <summary>Ends sharing and frees the shared run unless a hold still refers to it.</summary>
+    class procedure Close; static;
+    /// <summary>The run for a rule.</summary>
+    /// <param name="pCtx">The project; while sharing, it must be the project of the first Take.</param>
+    /// <returns>The hold; keep it as long as the run is used.</returns>
+    /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
+    class function Take(const pCtx: TV151ProjectCtx): IVisualRunHold; static;
+  end;
+
 implementation
 
 uses
@@ -343,6 +368,58 @@ begin
     if (Up <> nil) and Up.Incomplete then
       Exit(Unknown('the font of ' + Up.ObjName + ' comes from a form that was not found'));
   end;
+end;
+
+type
+  TVisualRunHold = class(TInterfacedObject, IVisualRunHold)
+  strict private
+    FRun: TVisualRun;
+  public
+    constructor Create(const pCtx: TV151ProjectCtx);
+    destructor Destroy; override;
+    function Run: TVisualRun;
+  end;
+
+threadvar
+  GSharing: Boolean;
+  GShared: IVisualRunHold; { set to nil by Close: a threadvar is not finalized }
+
+constructor TVisualRunHold.Create(const pCtx: TV151ProjectCtx);
+begin
+  inherited Create;
+  FRun:= TVisualRun.Create(pCtx);
+end;
+
+destructor TVisualRunHold.Destroy;
+begin
+  FRun.Free;
+  inherited;
+end;
+
+function TVisualRunHold.Run: TVisualRun;
+begin
+  Result:= FRun;
+end;
+
+class procedure TVisualSharing.Open;
+begin
+  GShared:= nil;
+  GSharing:= True;
+end;
+
+class procedure TVisualSharing.Close;
+begin
+  GSharing:= False;
+  GShared:= nil;
+end;
+
+class function TVisualSharing.Take(const pCtx: TV151ProjectCtx): IVisualRunHold;
+begin
+  if GShared <> nil then
+    Exit(GShared);
+  Result:= TVisualRunHold.Create(pCtx);
+  if GSharing then
+    GShared:= Result;
 end;
 
 end.

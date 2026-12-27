@@ -1548,6 +1548,7 @@ uses
   DLT.V300formv11.Category in 'areas\v300formv11\DLT.V300formv11.Category.pas',
   DLT.Area.V300formv11 in 'areas\v300formv11\DLT.Area.V300formv11.pas',
   DLT.V300formv6.Cut in 'areas\v300formv6\DLT.V300formv6.Cut.pas',
+  DLT.V300formv6.Sharing in 'areas\v300formv6\DLT.V300formv6.Sharing.pas',
   DLT.Area.V300formv6 in 'areas\v300formv6\DLT.Area.V300formv6.pas',
   DLT.V300formv9.Simulate in 'areas\v300formv9\DLT.V300formv9.Simulate.pas',
   DLT.V300formv9.FontWarn in 'areas\v300formv9\DLT.V300formv9.FontWarn.pas',

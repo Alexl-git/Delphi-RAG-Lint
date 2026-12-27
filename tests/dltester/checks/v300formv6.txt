@@ -11,3 +11,5 @@ TDLTV300VisualCutTest.LineOfTheObject
 	.Width
 TDLTV300VisualCutTest.OffAndVisual
 TDLTV300VisualCutTest.TextCut
+TDLTV300VisualSharingTest.HoldOutlivesClose
+TDLTV300VisualSharingTest.OneRunBetweenOpenAndClose

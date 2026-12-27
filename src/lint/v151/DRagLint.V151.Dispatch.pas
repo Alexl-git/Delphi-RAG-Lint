@@ -309,6 +309,7 @@ uses
   , DRagLint.V270.PathRules
   , DRagLint.V290.NewaRules
   , DRagLint.V300.VisualCut
+  , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
@@ -840,17 +841,22 @@ class function TV151Dispatch.CheckProject(const ACtx: TV151ProjectCtx): TArray<T
 begin
   Result:= nil;
   if Length(GIds) = 0 then Exit;
-  for var E: TLaneEntry in GLanes do
-  begin
-    if not ProjectLaneWanted(E, ACtx) then Continue;
-    var T0: Int64:= LaneStamp;
-    try
-      Result:= Result + E.OnProj(ACtx);
-    except
-      on X: Exception do Result:= Result + RetryLane(E, '', X, function(AId: string): TArray<TLintFinding>
-        begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
+  TVisualSharing.Open; // the visual lanes read the form files once
+  try
+    for var E: TLaneEntry in GLanes do
+    begin
+      if not ProjectLaneWanted(E, ACtx) then Continue;
+      var T0: Int64:= LaneStamp;
+      try
+        Result:= Result + E.OnProj(ACtx);
+      except
+        on X: Exception do Result:= Result + RetryLane(E, '', X, function(AId: string): TArray<TLintFinding>
+          begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
+      end;
+      ChargeLane(GProjCost, E.Name, T0);
     end;
-    ChargeLane(GProjCost, E.Name, T0);
+  finally
+    TVisualSharing.Close;
   end;
   Result:= V151Narrow(Result, ACtx.NarrowRule);
 end;

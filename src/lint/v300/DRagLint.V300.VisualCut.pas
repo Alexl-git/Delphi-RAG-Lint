@@ -128,7 +128,7 @@ type
   { The check as a visit of lint-all. }
   TProjectCheck = class
   strict private
-    FRun: TVisualRun;
+    FHold: IVisualRunHold;
     FCheck: IVisualCheck;
     FFindings: TList<TLintFinding>;
     procedure CheckForm(const pForm: TVisualForm);
@@ -307,21 +307,21 @@ constructor TProjectCheck.Create(const pCtx: TV151ProjectCtx; const pRules: TArr
 begin
   inherited Create;
   FFindings:= TList<TLintFinding>.Create;
-  FRun:= TVisualRun.Create(pCtx);
-  FCheck:= TCutCheck.Create(FRun, pRules);
+  FHold:= TVisualSharing.Take(pCtx);
+  FCheck:= TCutCheck.Create(FHold.Run, pRules);
 end;
 
 destructor TProjectCheck.Destroy;
 begin
   FCheck:= nil;
-  FRun.Free;
+  FHold:= nil;
   FFindings.Free;
   inherited;
 end;
 
 function TProjectCheck.Run: TArray<TLintFinding>;
 begin
-  FRun.ForEach(CheckForm);
+  FHold.Run.ForEach(CheckForm);
   Result:= FFindings.ToArray;
 end;
 
