@@ -17,12 +17,11 @@ type
   public
     /// <summary>A "Fix:" action of textDocument/codeAction.</summary>
     /// <param name="pRule">The rule.</param>
-    /// <param name="pNeedle">Text of the line.</param>
     [Test]
-    [TestCase('mixed-case-hex', 'mixed-case-hex,$Ff')]
-    [TestCase('length-zero-compare', 'length-zero-compare,Length(Str) = 0')]
-    [TestCase('deprecated-rtl-function', 'deprecated-rtl-function,StrPas(P)')]
-    procedure FixAction(const pRule, pNeedle: string);
+    [TestCase('mixed-case-hex', 'mixed-case-hex')]
+    [TestCase('length-zero-compare', 'length-zero-compare')]
+    [TestCase('deprecated-rtl-function', 'deprecated-rtl-function')]
+    procedure FixAction(const pRule: string);
     /// <summary>textDocument/rename of a routine.</summary>
     [Test] procedure Rename;
   end;
@@ -46,7 +45,9 @@ const
   SOURCE = 'unit uFx;##interface##function Probe(const S: string; P: PChar): Integer;##implementation##function Probe(const S: string; P: PChar): Integer;#' +
     'var#  Str: string;#begin#  {Qzqjx} Result:= $Ff;#  Str:= S;#  {Qzqjx Qzqjx} if Length(Str) = 0 then Result:= 0; // Qzqjx#  {Qzqjx} Str:= StrPas(P) + ''Qzqjx'';#' +
     '  {Qzqjx} if Str = ''Qzqjx'' then Result:= Probe(''Qzqjx'', P) + Probe(S, P);#end;##end.#';
-  ANSWER = 11;
+  { the requests of one session: rule and the text it points at; '' = rename }
+  ASKS: array[0..3, 0..1] of string = (('mixed-case-hex', '$Ff'), ('length-zero-compare', 'Length(Str) = 0'), ('deprecated-rtl-function', 'StrPas(P)'), ('', 'Probe(S, P)'));
+  FIRST_ANSWER = 11;
   KINDS: array[0..2] of TEncKind = (ekUtf8Latin, ekUtf8Cyrillic, ekUtf8Astral);
 
 type
@@ -109,40 +110,46 @@ begin
   end;
 end;
 
-{ one session: the buffer is opened, one request is asked. '' = no edit was offered }
-function EditedBy(const pText, pNeedle, pRule: string): string;
+{ one session: the buffer is opened and everything is asked. One text for each request; '' = no edit was offered }
+function EditedBy(const pText: string): TArray<string>;
 begin
-  Result:= '';
+  SetLength(Result, Length(ASKS));
   var Work: string:= TDLWorkDir.New('enclsp');
   try
     var Path: string:= TPath.Combine(Work, 'uFx.pas');
     TFile.WriteAllBytes(Path, EncBytes(pText, ekBomCyrillic));
     var Db: string:= TPath.Combine(Work, 'p.sqlite');
     TT4fRpc.RunText(TDLPaths.EngineExe, ['index', Work, '--db', Db, '--library-db', 'none'], '', Work);
-    var Before: string:= pText.Substring(0, pText.IndexOf(pNeedle));
-    var Line: Integer:= Length(Before.Split([#13#10])) - 1;
-    var Col: Integer:= Before.Length - (Before.LastIndexOf(#10) + 1);
     var Uri: string:= TT4fRpc.JStr(TT4fRpc.FileUri(Path));
-    var Open: TT4fLspReq:= TT4fLspReq.Note('textDocument/didOpen', '{"textDocument":{"uri":' + Uri + ',"languageId":"pascal","version":1,"text":' + TT4fRpc.JStr(pText) + '}}');
-    var Place: string:= Format('{"line":%d,"character":%d}', [Line, Col]);
-    var Ask: TT4fLspReq;
-    if pRule = '' then Ask:= TT4fLspReq.Req('textDocument/rename', '{"textDocument":{"uri":' + Uri + '},"position":' + Place + ',"newName":"Tested"}')
-    else
-      Ask:= TT4fLspReq.Req('textDocument/codeAction', '{"textDocument":{"uri":' + Uri + '},"range":{"start":' + Place + ',"end":' + Place + '},"context":{"diagnostics":[' +
-        '{"range":{"start":' + Place + ',"end":' + Place + '},"severity":2,"source":"drag-lint","code":"' + pRule + '","message":"m"}]}}');
-    var R: TT4fRpcResult:= TT4fRpc.LspSession(TDLPaths.EngineExe, Work, Db, [Open, Ask], ['--full-rules']);
+    var Send: TArray<TT4fLspReq>:= [TT4fLspReq.Note('textDocument/didOpen', '{"textDocument":{"uri":' + Uri + ',"languageId":"pascal","version":1,"text":' + TT4fRpc.JStr(pText) + '}}')];
+    for var I: Integer:= 0 to High(ASKS) do
+    begin
+      var Needle: string:= ASKS[I, 1];
+      var Before: string:= pText.Substring(0, pText.IndexOf(Needle));
+      var Line: Integer:= Length(Before.Split([#13#10])) - 1;
+      var Col: Integer:= Before.Length - (Before.LastIndexOf(#10) + 1);
+      var Place: string:= Format('{"line":%d,"character":%d}', [Line, Col]);
+      var Span: string:= Format('{"start":%s,"end":{"line":%d,"character":%d}}', [Place, Line, Col + Needle.Length]);
+      if ASKS[I, 0] = '' then Send:= Send + [TT4fLspReq.Req('textDocument/rename', '{"textDocument":{"uri":' + Uri + '},"position":' + Place + ',"newName":"Tested"}')]
+      else
+        Send:= Send + [TT4fLspReq.Req('textDocument/codeAction', '{"textDocument":{"uri":' + Uri + '},"range":' + Span + ',"context":{"diagnostics":[' +
+          '{"range":' + Span + ',"severity":2,"source":"drag-lint","code":"' + ASKS[I, 0] + '","message":"m"}]}}')];
+    end;
+    var R: TT4fRpcResult:= TT4fRpc.LspSession(TDLPaths.EngineExe, Work, Db, Send, ['--full-rules']);
     try
-      var Answer: TJSONValue:= R.ResultOf(ANSWER);
-      if Answer = nil then Exit;
-      if pRule = '' then
+      for var I: Integer:= 0 to High(ASKS) do
       begin
-        var All: TArray<TEdit>:= EditsOf(Answer);
-        if Length(All) > 0 then Result:= Applied(pText, All);
-        Exit;
+        var Answer: TJSONValue:= R.ResultOf(FIRST_ANSWER + I);
+        if Answer = nil then Continue;
+        if ASKS[I, 0] = '' then
+        begin
+          var All: TArray<TEdit>:= EditsOf(Answer);
+          if Length(All) > 0 then Result[I]:= Applied(pText, All);
+        end
+        else if Answer is TJSONArray then
+          for var A: TJSONValue in TJSONArray(Answer) do
+            if Field(A, 'title').StartsWith('Fix: ' + ASKS[I, 0]) then Result[I]:= Applied(pText, EditsOf(A.FindValue('edit')));
       end;
-      if Answer is TJSONArray then
-        for var A: TJSONValue in TJSONArray(Answer) do
-          if Field(A, 'title').StartsWith('Fix: ' + pRule) then Exit(Applied(pText, EditsOf(A.FindValue('edit'))));
     finally
       R.Free;
     end;
@@ -151,24 +158,38 @@ begin
   end;
 end;
 
-procedure CompareTwin(const pNeedle, pRule: string);
+var
+  { the answers for the twin, then for each of KINDS }
+  GAnswers: TArray<TArray<string>>; // dl:ok mutable-global-variable -- filled once, by the first test that runs
+
+procedure CompareTwin(const pRule: string);
 begin
   var Text: string:= SOURCE.Replace('#', #13#10);
-  var Twin: string:= EditedBy(Text, pNeedle, pRule);
-  Assert.AreNotEqual('', Twin, 'control: the server offers the edit for the ASCII twin');
-  Assert.AreNotEqual(Text, Twin, 'control: the edit changes the twin');
-  for var Kind: TEncKind in KINDS do
-    Assert.AreEqual(Twin.Replace(ENC_WORD, EncWord(Kind)), EditedBy(Text.Replace(ENC_WORD, EncWord(Kind)), pNeedle, pRule), False, ENC_KIND_NAMES[Kind]);
+  if GAnswers = nil then
+  begin
+    var Texts: TArray<TArray<string>>:= [EditedBy(Text)];
+    for var Kind: TEncKind in KINDS do Texts:= Texts + [EditedBy(Text.Replace(ENC_WORD, EncWord(Kind)))];
+    GAnswers:= Texts;
+  end;
+  for var I: Integer:= 0 to High(ASKS) do
+    if ASKS[I, 0] = pRule then
+    begin
+      var Twin: string:= GAnswers[0][I];
+      Assert.AreNotEqual('', Twin, 'control: the server offers the edit for the ASCII twin');
+      Assert.AreNotEqual(Text, Twin, False, 'control: the edit changes the twin');
+      for var K: Integer:= 0 to High(KINDS) do
+        Assert.AreEqual(Twin.Replace(ENC_WORD, EncWord(KINDS[K])), GAnswers[K + 1][I], False, ENC_KIND_NAMES[KINDS[K]]);
+    end;
 end;
 
-procedure TDLV290EncProofLspTest.FixAction(const pRule, pNeedle: string);
+procedure TDLV290EncProofLspTest.FixAction(const pRule: string);
 begin
-  CompareTwin(pNeedle, pRule);
+  CompareTwin(pRule);
 end;
 
 procedure TDLV290EncProofLspTest.Rename;
 begin
-  CompareTwin('Probe(S, P)', '');
+  CompareTwin('');
 end;
 
 initialization

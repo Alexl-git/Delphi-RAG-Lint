@@ -4,7 +4,8 @@ unit DLT.V290encproof.Verbs;
 /// CRLF, LF and mixed line ends, against its ASCII twin.</summary>
 /// <remarks>Category v290encproof. The oracle is in DLT.V290encproof.Core, the commands in DLT.V290encproof.Cases. A refusal that
 /// says so is accepted, a run that writes nothing and says nothing is not. The full matrix (all encodings x places x line ends) is
-/// made with DLTESTER_ENC_FULL=1; a normal run takes a choice of it.</remarks>
+/// made with DLTESTER_ENC_FULL=1; a normal run takes a choice of it. The first test runs all the cases, on several threads, in spawned
+/// engines; the others read their result.</remarks>
 
 interface
 
@@ -16,8 +17,6 @@ type
   [TestFixture]
   [Category('v290encproof')]
   TDLV290EncProofVerbsTest = class
-  strict private
-    FWork: string;
   public
     /// <summary>Lets the rename engine write without a compile gate, as the other rename tests do.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -40,11 +39,12 @@ uses
   System.Rtti,
   System.RegularExpressions,
   System.Generics.Collections,
+  System.Threading,
   Winapi.Windows,
   DUnitX.Types,
   DUnitX.InternalDataProvider,
   DUnitX.TestDataProvider,
-  DLT.Engine,
+  DLT.Process,
   DLT.Paths,
   DLT.WorkDir,
   DLT.V290encproof.Core,
@@ -55,12 +55,21 @@ const
   FULL = 'DLTESTER_ENC_FULL';
   FIX_FORMS = 3;
   VERB_FORMS = 5;
+  WORKERS = 16;
+  GROUP_MAX = 6;
+  RUN_LIMIT_MS = 60000;
 
 type
   TForm = record
     Kind: TEncKind;
     Place: TEncPlace;
     Eol: TEncEol;
+  end;
+
+  TJudged = record
+    { Bad: wrong or silent forms, one a line; Said: what a run without any change printed }
+    Bad, Said: string;
+    Proved: Integer;
   end;
 
   /// <summary>The case names for DUnitX.</summary>
@@ -80,6 +89,9 @@ type
     /// <summary>The single parameter: the case name.</summary>
     function GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray; override;
   end;
+
+var
+  GJudged: TArray<TJudged>; // dl:ok mutable-global-variable -- filled once, by the first test that runs
 
 constructor TProvider.Create;  // dl:ok missing-inherited-ctor -- TTestDataProvider.Create is abstract
 begin
@@ -147,51 +159,108 @@ begin
     Result:= Result + TArray<TForm>.Create(FormOf(ekBomAstral, epLiteral, elLf));
   end;
 end;
+
 procedure TDLV290EncProofVerbsTest.SetupFixture;
 begin
   Winapi.Windows.SetEnvironmentVariable(UNGATED, '1');
-  { one folder for all tests: they share the indexed fixtures }
-  FWork:= TDLWorkDir.New('enc');
 end;
 
 procedure TDLV290EncProofVerbsTest.TearDownFixture;
 begin
   Winapi.Windows.SetEnvironmentVariable(UNGATED, nil);
-  TDLWorkDir.Drop(FWork);
+end;
+
+{ one case in all its forms; pRoot is used by one thread at a time }
+function Judge(pIndex: Integer; const pRoot, pExe: string): TJudged;
+begin
+  Result:= Default(TJudged);
+  var Item: TEncCase:= TProvider.Cases[pIndex];
+  var Proof: TEncProof:= TEncProof.Create(pRoot, Item,
+    function(const pArgs: TArray<string>; const pDir: string): TEncRun
+    begin
+      var R: TDLProcResult:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True);
+      Result.Code:= R.ExitCode;
+      Result.Text:= R.StdOut + R.StdErr + (if R.TimedOut then ' TIMEOUT' else '');
+    end);
+  try
+    for var F: TForm in FormsFor(Item, pIndex) do
+    begin
+      var Place: TEncPlace:= F.Place;
+      var R: TEncResult:= Proof.Check(F.Kind, Place, F.Eol);
+      if (R.Verdict = evNothing) and (Place <> epOther) then
+      begin
+        { a comment before the place, or another literal, can be the reason why nothing is offered }
+        Place:= epOther;
+        R:= Proof.Check(F.Kind, Place, F.Eol);
+      end;
+      var Line: string:= string.Join(' ', [ENC_KIND_NAMES[F.Kind], ENC_PLACE_NAMES[Place], ENC_EOL_NAMES[F.Eol], ENC_VERDICT_NAMES[R.Verdict], R.Detail]);
+      if R.Verdict in [evWrong, evSilent] then Result.Bad:= Result.Bad + #13#10 + Line; // dl:ok concat-in-loop -- a handful of lines
+      if R.Verdict <> evNothing then Inc(Result.Proved)
+      else Result.Said:= Line;
+    end;
+  finally
+    Proof.Free;
+  end;
+end;
+
+{ All cases at once: an index run takes seconds, so cases with the same files share one, and the groups run side by side in
+  spawned engines (the engine inside the tester runs one command at a time) }
+function JudgeAll: TArray<TJudged>;
+begin
+  var Cases: TArray<TEncCase>:= TProvider.Cases;
+  var Groups: TDictionary<string, TList<Integer>>:= TDictionary<string, TList<Integer>>.Create; // the open group of each set of files
+  var Lists: TObjectList<TList<Integer>>:= TObjectList<TList<Integer>>.Create(True);
+  var Pool: TThreadPool:= TThreadPool.Create;
+  var Work: string:= TDLWorkDir.New('enc');
+  try
+    for var I: Integer:= 0 to High(Cases) do
+    begin
+      var Key: string:= Cases[I].Steps[0];
+      if not Key.StartsWith('index|') then Key:= Cases[I].Name;
+      for var F: TPair<string, string> in Cases[I].Files do Key:= Key + #0 + F.Key + #0 + F.Value; // dl:ok concat-in-loop -- a handful of files
+      var Members: TList<Integer>;
+      { a long group would be the last to end: it goes on as another one, with an index run of its own }
+      if not Groups.TryGetValue(Key, Members) or (Members.Count >= GROUP_MAX) then
+      begin
+        Members:= TList<Integer>.Create;
+        Lists.Add(Members);
+        Groups.AddOrSetValue(Key, Members);
+      end;
+      Members.Add(I);
+    end;
+    var Judged: TArray<TJudged>;
+    SetLength(Judged, Length(Cases));
+    var Exe: string:= TDLPaths.EngineExe;
+    Pool.SetMaxWorkerThreads(WORKERS);
+    Pool.SetMinWorkerThreads(WORKERS);
+    TParallel.For(1, 0, Lists.Count - 1,
+      procedure(pGroup: Integer)
+      begin
+        for var Index: Integer in Lists[pGroup] do
+        try
+          Judged[Index]:= Judge(Index, TPath.Combine(Work, 'g' + IntToStr(pGroup)), Exe);
+        except
+          on E: Exception do Judged[Index].Bad:= E.ClassName + ': ' + E.Message; // the test of the case shows it
+        end;
+      end, Pool);
+    Result:= Judged;
+  finally
+    TDLWorkDir.Drop(Work);
+    Pool.Free;
+    Groups.Free;
+    Lists.Free;
+  end;
 end;
 
 procedure TDLV290EncProofVerbsTest.KeepsTheText(const pCase: string);
 begin
-  var Found: TEncCase;
+  if GJudged = nil then GJudged:= JudgeAll;
   var Index: Integer:= -1;
   for var I: Integer:= 0 to High(TProvider.Cases) do
     if TProvider.Cases[I].Name = pCase then Index:= I;
   Assert.IsTrue(Index >= 0, pCase);
-  Found:= TProvider.Cases[Index];
-  var Proof: TEncProof:= TEncProof.Create(FWork, Found,
-    function(const pArgs: TArray<string>; const pDir: string): TEncRun
-    begin
-      var R: TDLRunResult:= TDLEngine.Run(pArgs, pDir, True);
-      Result.Code:= R.ExitCode;
-      Result.Text:= R.Both + R.Escaped;
-    end);
-  try
-    var Bad: string:= '';
-    var Proved: Integer:= 0;
-    var Said: string:= '';
-    for var F: TForm in FormsFor(Found, Index) do
-    begin
-      var R: TEncResult:= Proof.Check(F.Kind, F.Place, F.Eol);
-      var Line: string:= string.Join(' ', [ENC_KIND_NAMES[F.Kind], ENC_PLACE_NAMES[F.Place], ENC_EOL_NAMES[F.Eol], ENC_VERDICT_NAMES[R.Verdict], R.Detail]);
-      if R.Verdict in [evWrong, evSilent] then Bad:= Bad + #13#10 + Line; // dl:ok concat-in-loop -- a handful of lines
-      if R.Verdict <> evNothing then Inc(Proved)
-      else Said:= Line;
-    end;
-    Assert.AreEqual('', Bad);
-    Assert.IsTrue(Proved > 0, 'control: the command changes the twin in at least one form: ' + Said);
-  finally
-    Proof.Free;
-  end;
+  Assert.AreEqual('', GJudged[Index].Bad);
+  Assert.IsTrue(GJudged[Index].Proved > 0, 'control: the command changes the twin in at least one form: ' + GJudged[Index].Said);
 end;
 
 procedure TDLV290EncProofVerbsTest.Oracle_SeesDamage;

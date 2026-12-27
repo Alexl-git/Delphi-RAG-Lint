@@ -168,6 +168,7 @@ implementation
 uses
   System.Classes,
   System.Hash,
+  System.Math,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions;
@@ -378,7 +379,7 @@ begin
   var Moved: Integer:= if pPlace in [epBefore, epAll] then Length(ENC_WORD) + BEFORE_EXTRA else 0;
   var Found: string:= '0';
   var Texts: TArray<TPair<string, TBytes>>:= nil;
-  var Key: string:= '';
+  var Key: string:= FCase.Steps[0];
   for var F: TPair<string, string> in FCase.Files do
   begin
     var Bytes: TBytes:= pMake(F.Key, EncSeed(F.Key, F.Value, pPlace));
@@ -477,18 +478,40 @@ begin
   end;
 end;
 
-{ '' or the first line that stands once before and once after and has another line end }
+{ pText is one line of both and has the same lines above it or below it in both; line ends do not count }
+function Stays(const pOld, pNow: TArray<string>; const pText: string): Boolean;
+
+  function Near(const pLines: TArray<string>; pAbove: Boolean): string;
+  const
+    CONTEXT = 3;
+  begin
+    Result:= '';
+    for var I: Integer:= 0 to High(pLines) do
+      if pLines[I].TrimRight([#13]) = pText then
+      begin
+        var First: Integer:= if pAbove then Max(0, I - CONTEXT) else I;
+        Exit(string.Join(#10, Copy(pLines, First, if pAbove then I - First else CONTEXT + 1)).Replace(#13, ''));
+      end;
+  end;
+
+begin
+  Result:= (Near(pOld, True) = Near(pNow, True)) or (Near(pOld, False) = Near(pNow, False));
+end;
+
+{ '' or the first line that stands once before and once after, between the same lines, and has another line end.
+  A line that was moved takes the line end of its new place }
 function LineEndChanged(const pOld, pNow: string): string;
 begin
   Result:= '';
   var Old: TArray<string>:= pOld.Split([#10]);
+  var New: TArray<string>:= pNow.Split([#10]);
   for var I: Integer:= 0 to High(Old) - 1 do
   begin
     var Text: string:= Old[I].TrimRight([#13]);
     if Text.Length < Length(ENC_WORD) then Continue;
     var Hits: TMatchCollection:= TRegEx.Matches(pNow, '(?<=^|\n)' + TRegEx.Escape(Text) + '\r?\n');
     if (Hits.Count = 1) and (TRegEx.Matches(pOld, '(?<=^|\n)' + TRegEx.Escape(Text) + '\r?\n').Count = 1)
-      and (Hits[0].Value.EndsWith(#13#10) <> Old[I].EndsWith(#13)) then Exit(Text);
+      and (Hits[0].Value.EndsWith(#13#10) <> Old[I].EndsWith(#13)) and Stays(Old, New, Text) then Exit(Text);
   end;
 end;
 

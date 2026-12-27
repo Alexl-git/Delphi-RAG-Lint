@@ -53,7 +53,7 @@ const
     'procedure SharedProc;~~implementation~~procedure SharedProc;~begin~  Writeln(''shared text'');~end;~~end.~';
   MARK_PAS = 'unit MarkU;~~interface~~procedure Go;~~implementation~~procedure Go;~begin~  Writeln(''one text'');   // dl:bk3~  // dl:bk:A7K3QX -- check the lock order~' +
     '  Writeln(''two text'');  // dl:bk4 words~end;~~end.~';
-  RAISER_PAS = 'unit Raiser;~~interface~~procedure Go;~~implementation~~uses~  System.SysUtils;~~procedure Go;~begin~  raise Exception.Create(''Order total is negative'');~end;~~end.~';
+  RAISER_PAS = 'unit Raiser;~~interface~~procedure Go;~~implementation~~uses~  System.SysUtils;~~procedure Go;~begin~  raise Exception.Create(''Order total is negative''); // ''''''''~end;~~end.~';
   EXC_PAS = 'unit uExceptionDefinitions;~~interface~~uses~  System.SysUtils;~~implementation~~end.~';
   FORM_PAS = 'unit MainF;~~interface~~uses~  System.Classes, Vcl.Forms, Vcl.StdCtrls;~~type~  TMainForm = class(TForm)~    Button1: TButton;~    procedure Button1Click(Sender: TObject);~' +
     '  end;~~implementation~~{$R *.dfm}~~procedure TMainForm.Button1Click(Sender: TObject);~begin~  Button1.Font.Name:= ''Arial''; Button1.Caption:= ''clicked text'';~end;~~end.~';
@@ -61,6 +61,14 @@ const
     '    Font.Name = ''Arial''~    OnClick = Button1Click~  end~end~';
   NEED_PAS = 'unit NeedU;~~interface~~uses~  System.SysUtils,~  OtherU;~~procedure Go;~~implementation~~procedure Go;~begin~  var X: TOther:= TOther.Create;~  Writeln(''need text'', X.ClassName);~  X.Free;~end;~~end.~';
   { line 8 = the parameters }
+  { repo sync-events: a handler with text goes from the form Src to the form Dst }
+  EVENT_FIELD = '~  object Query1: TFDQuery~    SQL.Strings = (~      ''SELECT ID, QTY FROM DEMO_ORDER'')~    object Query1QTY: TIntegerField~      FieldName = ''QTY''~';
+  EVENT_FIELD_END = '    end~  end~end~';
+  EVENT_USES = '~~interface~~uses~  System.SysUtils, System.Classes, Data.DB, FireDAC.Comp.Client, Vcl.Forms;~~type~';
+  EVENT_VARS = '    Query1: TFDQuery;~    Query1QTY: TIntegerField;~';
+  EVENT_SRC_PAS = 'unit SrcForm;' + EVENT_USES + '  TSrcForm = class(TForm)~' + EVENT_VARS + '    procedure Query1QTYValidate(Sender: TField);~  end;~~implementation~~{$R *.dfm}~~' +
+    'procedure TSrcForm.Query1QTYValidate(Sender: TField);~begin~  if Query1QTY.AsInteger < 0 then~    raise Exception.Create(''negative '');~end;~~end.~';
+  EVENT_DST_PAS = 'unit DstForm;' + EVENT_USES + '  TDstForm = class(TForm)~' + EVENT_VARS + '  end;~~implementation~~{$R *.dfm}~~end.~';
   TRAP_PAS = 'unit TrapU;~~interface~~function Fun1(pA: Integer): Integer;~function Fun2(pA: Integer): Integer;~function Trap(const Ab, Cd, Ef: string; pX: TObject): Boolean;~procedure Go(Parm1234, Parm5678: Integer);~~implementation~~uses~  System.SysUtils;~~' +
     'function Fun1(pA: Integer): Integer;~begin~  Result:= pA;~end;~~function Fun2(pA: Integer): Integer;~begin~  Result:= pA + 1;~end;~~' +
     'function Trap(const Ab, Cd, Ef: string; pX: TObject): Boolean;~var~  {w} Used1234, Dead1234, Kept1234, Gone1234: Integer;~begin~  {w} Used1234:= Fun1(1) + Fun2(1) + Fun1(2) + Fun2(2) + Fun1(3); Kept1234:= Used1234;~' +
@@ -188,6 +196,9 @@ begin
     'Demo.dproj', DEMO_DPROJ.Replace('    <DCCReference Include="DemoU.pas"/>~', '')]), ['reconcile-project|{D}\Demo.dproj|--apply'])];
   Add('convert-apply', Conv, 'convert-apply/--unit/{D}\ConvF.pas/--rules/{D}\c.rules/--no-reindex' + WRITE);
   Cases:= Cases + [NewCase('font-replace', Form, ['font-replace|--root|{D}|--from|Arial|--to|Segoe UI|--apply'])];
+  Cases:= Cases + [NewCase('repo sync-events', FilesOf(['SrcForm.pas', EVENT_SRC_PAS, 'SrcForm.dfm', 'object SrcForm: TSrcForm' + EVENT_FIELD + '      OnValidate = Query1QTYValidate~' + EVENT_FIELD_END,
+    'DstForm.pas', EVENT_DST_PAS, 'DstForm.dfm', 'object DstForm: TDstForm' + EVENT_FIELD + EVENT_FIELD_END]),
+    ['repo|init|--repo|{D}\e.dlrepo', 'repo|sync-events|--from|{D}\SrcForm.dfm|--to|{D}\DstForm.dfm|--apply|--repo|{D}\e.dlrepo'])];
   Add('datamodule split', FolderFiles(pRepo, 'v220\DMSPLIT-APPLY'), 'datamodule/split/DmFat/--part/1/--project/{D}\App.dproj/--platform/win64' + WRITE);
   Add('lint-all --fix', Demo, 'lint-all/--fix/--library-db/none' + WRITE);
   Add('lint-all --fix --project', Demo, 'lint-all/--fix/--project/{D}\Demo.dproj/--library-db/none' + WRITE);
@@ -199,7 +210,7 @@ begin
     for var Rule: string in TArray<string>.Create('unused-local', 'uppercase-compare', 'multiple-statements-per-line', 'mixed-case-hex', 'length-zero-compare',
       'redundant-parentheses', 'nil-comparison', 'boolean-comparison-true', 'redundant-cast', 'reserved-word-casing', 'const-casing', 'trailing-whitespace', 'superfluous-semicolon') do
       Cases:= Cases + [NewCase('trap:' + Rule + Tag, Trap, ['lint|--file|{D}\TrapU.pas|--fix|--fix-rule|' + Rule + '|--enable|' + Rule + WRITE])];
-    Add('trap:rename param' + Tag, Trap, 'rename/--kind/param/--in/{D}\TrapU.pas/--line/8/--col/14/--to/Other678' + WRITE);
+    Add('trap:rename param' + Tag, Trap, 'rename/--kind/param/--in/{D}\TrapU.pas/--line/35/--col/14/--to/Other678' + WRITE);
     Add('trap:rename symbol' + Tag, Trap, 'rename/--kind/symbol/--name/TrapU.Fun1/--to/Fun9/--library-db/none' + WRITE);
     Add('trap:change-signature' + Tag, Trap, 'change-signature/--name/TrapU.Fun1/--add/pC: Integer=0/--library-db/none' + UNGATED + WRITE);
   end;
