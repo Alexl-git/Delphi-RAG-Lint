@@ -148,7 +148,7 @@ type
     /// <returns>Every category declared in an area folder with a unit that uses DLT.GuiDriver, DLT.GuiStop or DLT.OwnStation.</returns>
     class function GuiCategories(const pAreasDir: string): TArray<string>; static;
     /// <summary>Makes the shard list.</summary>
-    /// <returns>-1 = go on, 2 = a name that selects nothing.</returns>
+    /// <returns>-1 = go on, 5 = a name that selects nothing, 2 = refused.</returns>
     function MakePlan: Integer;
     /// <summary>Builds the tester, checks the engine, runs the shards and prints the totals.</summary>
     /// <returns>0 green, 1 a test failed or none ran, 2 nothing could run or a shard died, 77 every test was skipped.</returns>
@@ -165,6 +165,10 @@ type
 const
   /// <summary>Exit code of a run or runner that checked nothing.</summary>
   DLB_EXIT_SKIP = 77;
+  /// <summary>Exit code of a run in which a given name (test, category, area or runner) matched nothing.</summary>
+  DLB_EXIT_NO_MATCH = 5;
+  /// <summary>The name --categories takes for the tests without a category.</summary>
+  DLB_NO_CATEGORY = 'uncategorised';
 
 /// <summary>Sets DRAGLINT_DOT to the Graphviz of a dev machine when the caller set none; the engine itself looks under %ProgramFiles% only.</summary>
 procedure UseDevGraphviz;
@@ -198,7 +202,6 @@ const
   PARITY_SHARD = 'parity';
   { Tests that measure seconds: this shard runs when no other one does. }
   TIMING_SHARD = 'timing';
-  NO_CATEGORY = 'uncategorised';
   GONE_SHARD = 'gone-categories';
   MODE_EXE = 'exe';
   MODE_INPROC = 'inproc';
@@ -224,6 +227,13 @@ function Fatal(const pWhy: string): Integer;
 begin
   Say('FATAL: ' + pWhy);
   Result:= EXIT_FATAL;
+end;
+
+{ A name that matches nothing has its own exit code: the caller made a typing error, no test is red. }
+function NoMatch(const pWhy: string): Integer;
+begin
+  Say('FATAL: ' + pWhy);
+  Result:= DLB_EXIT_NO_MATCH;
 end;
 
 procedure UseDevGraphviz;
@@ -368,17 +378,17 @@ begin
   var All: TArray<string>:= TDLBDiscover.Categories(AreasDir);
   if Length(All) = 0 then Exit(Fatal('no [Category(''x'')] attribute found under ' + AreasDir));
   for var C: string in FOpt.ExcludeCategories do
-    if not MatchText(C, All) then Exit(Fatal('unknown category in --exclude-categories: ' + C));
+    if not MatchText(C, All) then Exit(NoMatch('unknown category in --exclude-categories: ' + C));
   for var C: string in FOpt.Categories do
-    if not MatchText(C, All + [NO_CATEGORY]) then Exit(Fatal(Format('unknown category: %s (known: %s)', [C, string.Join(', ', All)])));
+    if not MatchText(C, All + [DLB_NO_CATEGORY]) then Exit(NoMatch(Format('unknown category: %s (known: %s)', [C, string.Join(', ', All)])));
   var Gui: TArray<string>:= GuiCategories(AreasDir);
   var Full: Boolean:= Length(FOpt.Categories) = 0;
   FP4:= Full and (FMode = MODE_EXE);
   var Wanted: TArray<string>:= if Full then All else FOpt.Categories;
   for var C: string in Wanted do
-    if SameText(C, NO_CATEGORY) then AddShard(NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [NO_CATEGORY])
+    if SameText(C, DLB_NO_CATEGORY) then AddShard(DLB_NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [DLB_NO_CATEGORY])
     else if not MatchText(C, FOpt.ExcludeCategories) and (C <> TIMING_SHARD) and not (FP4 and (C = PARITY_SHARD)) then AddShard(C, '--include:' + C, MatchText(C, Gui), [C]);
-  if Full then AddShard(NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [NO_CATEGORY]);
+  if Full then AddShard(DLB_NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [DLB_NO_CATEGORY]);
   if MatchText(TIMING_SHARD, Wanted) and not MatchText(TIMING_SHARD, FOpt.ExcludeCategories) then
     AddShard(TIMING_SHARD, '--include:' + TIMING_SHARD, MatchText(TIMING_SHARD, Gui), [TIMING_SHARD]);
   { P4 judges what every other shard wrote, so it is the last one }
@@ -404,7 +414,7 @@ begin
         if not MatchStr(H, Cats) then Cats:= Cats + [H];
     end;
     if Length(Unknown) > 0 then
-      Exit(Fatal(Format('--include selects no test: ''%s'' is neither a DUnitX [Category] nor an area folder under %s (known categories: %s)',
+      Exit(NoMatch(Format('--include selects no test: ''%s'' is neither a DUnitX [Category] nor an area folder under %s (known categories: %s)',
         [string.Join(', ', Unknown), AreasDir, string.Join(', ', Known)])));
     if string.Join(',', Cats) <> string.Join(',', FOpt.Include) then
       Say(Format('NOTE: --include ''%s'' resolved to categories: %s', [string.Join(',', FOpt.Include), string.Join(',', Cats)]));
@@ -427,6 +437,8 @@ begin
   FMode:= ResolveMode(FOpt, GetEnvironmentVariable('DLTESTER_ENGINE_MODE'));
   if FOpt.UpdateChecks and ((Length(FOpt.Include) > 0) or (FOpt.Run <> '')) then
     Exit(Fatal('--update-checks writes one list per category: use --categories, not --include or --run'));
+  if (Length(FOpt.Categories) + Length(FOpt.ExcludeCategories) > 0) and ((Length(FOpt.Include) > 0) or (FOpt.Run <> '')) then
+    Exit(Fatal('--categories and --exclude-categories choose shards; with --include or --run they do nothing: use one or the other'));
   if (FMode = MODE_INPROC) and (FOpt.Exe <> '') then
     Say('NOTE: --engine-mode inproc: --exe is not the engine of TDLEngine.Run, only of the process-route tests');
   SetEnv('DLTESTER_ENGINE_MODE', FMode);
@@ -592,7 +604,7 @@ begin
     for var F: string in TDirectory.GetFiles(ChecksDir, '*.txt') do
     begin
       var C: string:= TPath.GetFileNameWithoutExtension(F);
-      if MatchText(C, pAll) or SameText(C, NO_CATEGORY) then Continue;
+      if MatchText(C, pAll) or SameText(C, DLB_NO_CATEGORY) then Continue;
       var Gone: TDLBTestCase:= Default(TDLBTestCase);
       Gone.Name:= C;
       Gone.Verdict:= tvFail;
@@ -787,8 +799,9 @@ begin
     Inc(Pass, S.Pass);
     Inc(Skip, S.Skip);
     All:= All + S.Cases;
+    var NoTest: Boolean:= S.ExitCode = DLB_EXIT_NO_MATCH.ToString;
     var Died: Boolean:= (S.State = STATE_TIMEOUT) or ((S.State = STATE_FAIL) and (Length(S.Cases) = 0) and (S.Fail > 0) and (S.Name <> 'areareg'));
-    Result:= Max(Result, if Died then EXIT_FATAL else if S.State = STATE_FAIL then EXIT_RED else EXIT_GREEN);
+    Result:= Max(Result, if NoTest then DLB_EXIT_NO_MATCH else if Died then EXIT_FATAL else if S.State = STATE_FAIL then EXIT_RED else EXIT_GREEN);
   end;
   if FSharded then
     Say(Format('DLTESTER %s shard=all tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, Tests, Pass, Tests - Pass - Skip,

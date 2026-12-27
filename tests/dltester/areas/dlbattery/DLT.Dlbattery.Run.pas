@@ -35,8 +35,17 @@ type
     [Test] procedure RunnersHaveNoErrorBoxes;
     /// <summary>A battery that runs inside another one (DRAGLINT_BATTERY_PREPARED is set) does not prepare again.</summary>
     [Test] procedure NestedBatteryDoesNotPrepare;
-    /// <summary>A pattern that selects no runner is refused, exit 2.</summary>
+    /// <summary>A pattern that selects no runner is refused, exit 5.</summary>
     [Test] procedure EmptySelectionRefuses;
+    /// <summary>One wrong name beside a good one is refused with exit 5 and named, and no runner starts.</summary>
+    /// <param name="pOption">The option that carries the names.</param>
+    /// <param name="pNames">The names, comma separated.</param>
+    /// <param name="pWrong">The name that matches nothing.</param>
+    [Test]
+    [TestCase('Include', '--include|run_pass,no_such_runner|no_such_runner', '|')]
+    [TestCase('Exclude', '--exclude|run_slow,no_such_runner|no_such_runner', '|')]
+    [TestCase('Categories', '--categories|nosucharea|nosucharea', '|')]
+    procedure OneWrongNameRefuses(const pOption, pNames, pWrong: string);
   end;
 
 implementation
@@ -54,6 +63,7 @@ const
   BUDGET_SEC = '30';
   EXIT_RED = 1;
   EXIT_REFUSED = 2;
+  EXIT_NO_MATCH = 5;
   EXIT_NOTHING = 77;
   GROWTH = 'TEMP GROWTH GUARD: FAIL';
   { runner, state, exit code, in the order of results.csv }
@@ -215,8 +225,16 @@ end;
 procedure TDLTDlbatteryRunTest.EmptySelectionRefuses;
 begin
   var R: TDLProcResult:= Run('none', ['--include', 'no_such_runner']);
-  Assert.AreEqual(EXIT_REFUSED, R.ExitCode, R.Both);
-  Assert.Contains(R.StdOut, 'selected ZERO runners');
+  Assert.AreEqual(EXIT_NO_MATCH, R.ExitCode, R.Both);
+  Assert.Contains(R.StdOut, 'no_such_runner');
+end;
+
+procedure TDLTDlbatteryRunTest.OneWrongNameRefuses(const pOption, pNames, pWrong: string);
+begin
+  var R: TDLProcResult:= Run('wrong', [pOption, pNames]);
+  Assert.AreEqual(EXIT_NO_MATCH, R.ExitCode, R.Both);
+  Assert.IsMatch(pOption + ' matches nothing: ' + pWrong + '\b', R.StdOut);
+  Assert.IsFalse(TFile.Exists(TPath.Combine(ExtractFileDir(FTree), 'wrong\results.csv')), 'no runner starts; ' + R.Both);
 end;
 
 initialization

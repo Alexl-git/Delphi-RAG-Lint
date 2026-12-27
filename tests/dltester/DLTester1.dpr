@@ -53,6 +53,7 @@ uses
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
   DLT.RunFilter in 'common\DLT.RunFilter.pas',
   DLT.EmptyRun in 'common\DLT.EmptyRun.pas',
+  DLB.Tester in 'battery\DLB.Tester.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
@@ -1669,7 +1670,7 @@ begin
     Results:= Runner.Execute;
     Problems:= TDLEmptyRun.Problems(Results.TestCount);
     for Problem in Problems do Writeln(ErrOutput, EMPTY_RUN_PREFIX, Problem);
-    System.ExitCode:= if Results.AllPassed and (Problems = nil) then 0 else EXIT_FAILED;
+    System.ExitCode:= if Problems <> nil then DLB_EXIT_NO_MATCH else if Results.AllPassed then 0 else EXIT_FAILED;
     Leftovers:= TDLTemp.EndRun;
     if Leftovers > 0 then Writeln(ErrOutput, 'DLTester1: run end swept ', Leftovers, ' leftover temp item(s)');
   except
