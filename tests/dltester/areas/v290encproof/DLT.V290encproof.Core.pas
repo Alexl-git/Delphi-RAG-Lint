@@ -147,6 +147,13 @@ type
     /// <param name="pEol">Line ends.</param>
     /// <returns>The verdict.</returns>
     function Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;
+    /// <summary>For a known limit: runs the case on files with mixed line ends and expects one of them to come back with CRLF on
+    /// every line and with the right text, byte for byte.</summary>
+    /// <param name="pKind">Encoding.</param>
+    /// <param name="pPlace">Where the word is.</param>
+    /// <param name="pFile">The file, in small letters.</param>
+    /// <returns>'' when it is so, else the first difference.</returns>
+    function MixedMadeCrlf(pKind: TEncKind; pPlace: TEncPlace; const pFile: string): string;
     /// <summary>The real word in place of EncWord; as many UTF-16 units as ENC_WORD. '' = EncWord.</summary>
     property Word: string read FWord write FWord;
     /// <summary>0 = elMixed changes the line end in a fixed step, else a random order that belongs to this number.</summary>
@@ -588,6 +595,26 @@ end;
 function WithWord(const pText, pWord: string): string;
 begin
   Result:= pText.Replace(ENC_WORD, pWord).Replace(UpperCase(ENC_WORD), UpperCase(pWord)).Replace(LowerCase(ENC_WORD), LowerCase(pWord));
+end;
+
+function TEncProof.MixedMadeCrlf(pKind: TEncKind; pPlace: TEncPlace; const pFile: string): string;
+begin
+  var Word: string:= EncWord(pKind);
+  var Twin: TTwin:= TwinOf(pPlace);
+  if SameState(Twin.Before, Twin.After) then Exit('the command changes nothing in the twin');
+  var Real: TTwin:= Execute(pPlace,
+    function(pName, pText: string): TBytes
+    begin
+      Result:= EncBytes(WithWord(WithEol(pText, elMixed, FMixSeed), Word), pKind);
+    end, Word, nil);
+  try
+    { the twin has CRLF on every line }
+    var Want: string:= Raw(EncBytes(WithWord(TEncoding.ASCII.GetString(Twin.After[pFile]), Word), pKind));
+    var Got: string:= Raw(Real.After[pFile]);
+    Result:= if Want = Got then '' else FirstDifference(pFile, Want, Got);
+  finally
+    Real.Free;
+  end;
 end;
 
 function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@8c55 -- the oracle: one guard for each allowed form of a file, read from top to bottom
