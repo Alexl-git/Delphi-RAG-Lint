@@ -4139,7 +4139,8 @@ begin
       var RM:= TRegEx.Match(string.Join(' ', Parts), '\bread\s+([A-Za-z_][\w.]*)', [roIgnoreCase]);
       if RM.Success then Read:= RM.Groups[1].Value;
     end;
-    if FIndexed.ContainsKey(M.Id) then Read:= M.Name + '[' + IndexArgs(FIndexed[M.Id]) + ']';  { W6 C7 }
+    var IndexParams: string;
+    if FIndexed.TryGetValue(M.Id, IndexParams) then Read:= M.Name + '[' + IndexArgs(IndexParams) + ']';  { W6 C7 }
     FReads.Add(Read);
   end;
   Result:= True;
@@ -5204,8 +5205,9 @@ begin
   begin
     for var T in TRegEx.Matches(M.Signature, '[A-Za-z_][A-Za-z0-9_.]*') do
       if not AddLeafUse(M, T.Value, T.Value) then Exit(False);
-    if FIndexed.ContainsKey(M.Id) then  { W6 C7: the index parameter types }
-      for var Group in FIndexed[M.Id].Split([';']) do
+    var IndexParams: string;
+    if FIndexed.TryGetValue(M.Id, IndexParams) then  { W6 C7: the index parameter types }
+      for var Group in IndexParams.Split([';']) do
       begin
         var Colon:= Group.IndexOf(':');
         if Colon < 0 then Continue;

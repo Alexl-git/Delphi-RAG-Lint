@@ -254,6 +254,8 @@ begin
   end;
   if Trim(SqlText) = '' then
   begin
+    if (AArgs.Path <> '') and not AArgs.PathFromConfig then
+      Writeln(ErrOutput, 'ERROR: --query is missing before the statement (or --file before the name of a file): ', AArgs.Path);
     Writeln(ErrOutput, 'Usage: drag-lint sql --query "SELECT ..." --db <file.sqlite> [--json] [--limit N] [--timeout-ms N] [--output <file>]');
     Writeln(ErrOutput, '       drag-lint sql --file <q.sql>       --db <file.sqlite> [--json] [--limit N] [--timeout-ms N]');
     Writeln(ErrOutput, 'Read-only: ONE SELECT. ATTACH, PRAGMA, DDL and every write are refused by an sqlite3 authorizer.');

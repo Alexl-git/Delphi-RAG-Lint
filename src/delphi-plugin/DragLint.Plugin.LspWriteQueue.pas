@@ -136,6 +136,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WriterLoop;
+      { Ends the writer thread; False when it does not end in time: the object is then left to it. }
+      function StopWriter: Boolean;
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: FFailed.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -336,11 +338,12 @@ begin
   FThread     := TDLLspWriterThread.Create(WriterLoop);
 end;
 
-destructor TDLLspWriteQueue.Destroy;
+function TDLLspWriteQueue.StopWriter: Boolean;
 var
   Waited: Cardinal;
   Joined: Boolean;
 begin
+  Result:= True;
   FLock.Enter;
   try
     FStopping:= True;
@@ -371,8 +374,14 @@ begin
       whole object is abandoned instead. Bounded: one per engine restart.
       v1.62 SHUTDOWN-AV: the writer's code is in this BPL -- the zero-budget
       JoinOrPin pins it (and traces the abandon) so an unload cannot unmap it. }
-    if not JoinOrPin(FThread, 0, 'lsp writer') then Exit;
+    if not JoinOrPin(FThread, 0, 'lsp writer') then Exit(False);
   end;
+end;
+
+destructor TDLLspWriteQueue.Destroy;
+begin
+  { 2.9 W5-3: no thread = the constructor raised (Windows gave no thread, no event); there is nothing to stop }
+  if (FThread <> nil) and not StopWriter then Exit;
   FThread.Free;
   FWake.Free;
   FLock.Free;

@@ -1706,7 +1706,7 @@ begin
       ObjectTextToBinary(VIn, VOut);
     except
       on E: Exception do
-        raise EDfmWriteError.Create('Delphi cannot read the DFM text: ' + E.Message);
+        Exception.RaiseOuterException(EDfmWriteError.Create('Delphi cannot read the DFM text: ' + E.Message));
     end;
     Result := Copy(VOut.Bytes, 0, VOut.Size);
   finally
@@ -3469,7 +3469,7 @@ begin
     VFile.Free;
   except
     on E: EStreamError do
-      raise EDfmWriteError.Create('the file cannot be written: ' + pOutput.FileName + ' (' + E.Message + ')');
+      Exception.RaiseOuterException(EDfmWriteError.Create('the file cannot be written: ' + pOutput.FileName + ' (' + E.Message + ')'));
   end;
 end;
 
@@ -3526,8 +3526,8 @@ begin
       ReplaceBytes(pOutputs[VI].FileName, pOutputs[VI].NewBytes, pOutputs[VI].OldBytes);
     except
       on E: Exception do
-        raise EDfmWriteError.Create('the write of ' + pOutputs[VI].FileName + ' failed: ' + E.Message + RestoreAll(pOutputs, VI)
-          + '; ' + string.Join('; ', pBackups));
+        Exception.RaiseOuterException(EDfmWriteError.Create('the write of ' + pOutputs[VI].FileName + ' failed: ' + E.Message + RestoreAll(pOutputs, VI)
+          + '; ' + string.Join('; ', pBackups)));
     end;
 end;
 
