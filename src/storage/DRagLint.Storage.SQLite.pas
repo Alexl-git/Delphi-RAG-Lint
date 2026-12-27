@@ -1943,9 +1943,10 @@ type
         out ACandidates, ABound: Int64);
       /// <summary>2.9 W3-3: takes out of ds_field_accesses what only looks like the access of a dataset field:
       /// `Query.SQL.Clear`, `Pair.Value`. The parse goes by the member's name; here the receiver's type is known.</summary>
-      /// <param name="AResolver">Answers IsNoDataField.</param>
+      /// <param name="AResolver">Answers IsNoDataField and IsDataField.</param>
       /// <returns>Rows deleted.</returns>
-      /// <remarks>Only shape 'accessor', and only on proof: a receiver of unknown type keeps its row. After
+      /// <remarks>Only shape 'accessor', and only on proof: a receiver of unknown type keeps its row, but the read of
+      /// a form component (root 'other', 2.10) goes unless its type is proved to be a field. After
       /// ResolveRefReceivers, which it reads. An indexed step (`Items[I].Value`) has no typed receiver.</remarks>
       function PruneFieldAccesses(AResolver: TCallResolver): Integer;
       /// <summary>149 IC round 3: the scope of the two derived streams of a SCOPED calls
@@ -27768,25 +27769,37 @@ function TSQLiteSymbolStore.PruneFieldAccesses(AResolver: TCallResolver): Intege
     if MatchText(Result.Substring(Result.LastIndexOf('.') + 1), ['TObject', 'TPersistent', 'TComponent']) then Result:= '';
   end;
 
+var
+  Del    : TFDQuery;
+  Deleted: Integer ;
+
+  procedure TakeOut(AFileId: Int64; AOrdinal: Integer);
+  begin
+    Del.ParamByName('f').AsLargeInt:= AFileId;
+    Del.ParamByName('o').AsInteger := AOrdinal;
+    Del.ExecSQL;
+    Inc(Deleted, Del.RowsAffected);
+  end;
+
 begin
-  Result:= 0;
-  if not TableExists('ds_field_accesses') then Exit;
-  var Known: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
-  var Q  : TFDQuery:= TFDQuery.Create(nil);
-  var Del: TFDQuery:= TFDQuery.Create(nil);
+  Deleted:= 0;
+  if not TableExists('ds_field_accesses') then Exit(0);
+  var Known   : TDictionary<string, Boolean>                := TDictionary<string, Boolean>.Create;
+  var Unproven: TDictionary<TPair<Int64, Integer>, Boolean> := TDictionary<TPair<Int64, Integer>, Boolean>.Create;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  Del:= TFDQuery.Create(nil);
   try
     Q.Connection  := FConn;
     Del.Connection:= FConn;
     Del.SQL.Text  := 'DELETE FROM ds_field_accesses WHERE file_id = :f AND ordinal = :o';
     Q.SQL.Text    := 'SELECT a.file_id, a.ordinal, COALESCE(t.type_symbol_id, e.receiver_type_symbol_id, 0), ' +
-                     '  COALESCE(t.type_qname, ''''), COALESCE(r.external_target, ''''), COALESCE(r.receiver_type_text, '''') FROM ds_field_accesses a ' +
-                     'JOIN refs r ON r.file_id = a.file_id AND r.start_line = a.line AND r.start_col = a.col ' +
+                     '  COALESCE(t.type_qname, ''''), COALESCE(r.external_target, ''''), COALESCE(r.receiver_type_text, ''''), ' +
+                     '  a.mode = ''' + DSFA_MODE_READ + ''' AND a.root_kind = ''' + DSFA_ROOT_OTHER + ''' AND a.with_ctx = '''' ' +
+                     'FROM ds_field_accesses a LEFT JOIN refs r ON r.file_id = a.file_id AND r.start_line = a.line AND r.start_col = a.col ' +
                      'LEFT JOIN call_edges e ON e.ref_id = r.id LEFT JOIN ref_receivers v ON v.ref_id = r.id ' +
                      'LEFT JOIN ref_types t ON t.ref_id = v.receiver_ref_id WHERE a.shape = ''' + DSFA_SHAPE_ACCESSOR + '''';
     Q.Open;
     Q.FetchAll; // the rows are deleted below
-    var DelFile   : TFDParam:= Del.ParamByName('f');
-    var DelOrdinal: TFDParam:= Del.ParamByName('o');
     while not Q.Eof do
     begin
       var TypeId: Int64  := Q.Fields[2].AsLargeInt;
@@ -27795,25 +27808,39 @@ begin
       if (TypeId <= 0) and (Text = '') then Text:= Q.Fields[5].AsString; { may be a path, TQuery.SQL: no type of the name, no proof }
       var Key   : string := if TypeId > 0 then IntToStr(TypeId) else LowerCase(Text);
       var Other : Boolean;
-      if not Known.TryGetValue(Key, Other) then
+      if Q.Fields[6].AsBoolean then
       begin
-        Other:= AResolver.IsNoDataField(TypeId, Text);
-        Known.Add(Key, Other);
-      end;
-      if Other then
+        { 2.10: a read through a form component stays only on proof, `Edit1.Value` reads the same. Two refs may share the place. }
+        Key:= '+|' + IntToStr(Q.Fields[0].AsLargeInt) + '|' + Key;
+        if not Known.TryGetValue(Key, Other) then
+        begin
+          Other:= not AResolver.IsDataField(Q.Fields[0].AsLargeInt, TypeId, Text);
+          Known.Add(Key, Other);
+        end;
+        var Row: TPair<Int64, Integer>:= TPair<Int64, Integer>.Create(Q.Fields[0].AsLargeInt, Q.Fields[1].AsInteger);
+        var Before: Boolean;
+        Unproven.AddOrSetValue(Row, Other and (not Unproven.TryGetValue(Row, Before) or Before));
+      end
+      else
       begin
-        DelFile.AsLargeInt  := Q.Fields[0].AsLargeInt;
-        DelOrdinal.AsInteger:= Q.Fields[1].AsInteger;
-        Del.ExecSQL;  // dl:ok query-in-loop@110e -- REVIEWED 2026-12-26 W33: a handful of rows is deleted, each decided by the resolver in memory
-        Inc(Result, Del.RowsAffected);
+        if not Known.TryGetValue(Key, Other) then
+        begin
+          Other:= AResolver.IsNoDataField(TypeId, Text);
+          Known.Add(Key, Other);
+        end;
+        if Other then TakeOut(Q.Fields[0].AsLargeInt, Q.Fields[1].AsInteger);
       end;
       Q.Next;
     end;
+    for var Access: TPair<TPair<Int64, Integer>, Boolean> in Unproven do
+      if Access.Value then TakeOut(Access.Key.Key, Access.Key.Value);
   finally
     Del.Free;
     Q.Free;
     Known.Free;
+    Unproven.Free;
   end;
+  Result:= Deleted;
 end;
 
 procedure TSQLiteSymbolStore.ResolveRefReceivers(const AScopeWhere, AStaleWhere: string;

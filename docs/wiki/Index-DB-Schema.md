@@ -628,7 +628,8 @@ comments of the row records in `DRagLint.Core.Model` (section "1.56 store seam")
   `FieldValues[..]`, `D[..]`, `Fields[i]` + accessor, or accessor only (`X.AsY` / `X.Value` / ..
   on a persistent field component or a field object held in a variable; since 2.9 a row of this last
   shape whose receiver resolves to something that is no data field, `Query.SQL.Clear` or the `Value` of
-  a plain record, is not kept). `name_kind`: literal
+  a plain record, is not kept; since 2.10 a read through a component of the form, `Tag := qryXNAME.AsInteger`,
+  has a row when the component is proved to be a data field). `name_kind`: literal
   (`field_name` holds it), named constant, other expression (`name_text`, cut at 120), index, or
   accessor (named by its component, `field_text`). `root_kind`: storage of the leftmost identifier
   (parameter, local, class field, unit variable, `with` body, other). `with_ctx` = the `with`

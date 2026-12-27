@@ -90,6 +90,17 @@ const
     'routine-outside-field=30 Red Kinds.TTri.Red'];
   { UseBoth.pas: two used units declare the name, a third one is in no index }
   CT_UNKNOWN: TArray<string> = ['unknown-unit=9 NoDate Two.NoDate'];
+  { a value of the library, and the same name in a unit of the project that only the second file uses }
+  CT_REACH: TArray<string> = [
+    'reach-unused-unit=UseLib lkSecond Lib.Data.TLibKind.lkSecond',
+    'reach-used-unit=UseFar lkSecond Far.TFarFlags.lkSecond'];
+  { UseData.pas: a read through a component of the form has a row when the component is a data field; the gauge is none }
+  CT_FIELDS: TArray<string> = [
+    'field-read=17 QueryNAME read',
+    'field-write=19 QueryNAME write',
+    'field-count=2 rows'];
+  { a constructor of the library called without parentheses writes only what it makes }
+  CT_MAKER: TArray<string> = ['maker-effect=MakeBag 1'];
   CT_LINT: TArray<string> = ['same-name-leak', 'case-field', 'case-parameter'];
   CT_ENCODINGS: TArray<string> = ['utf-8', 'utf-8-bom', 'ansi', 'utf-16'];
   CT_WIDE: TArray<string> = ['wide-reconcile', 'wide-chain', 'wide-receiver', 'wide-calls'];
@@ -163,6 +174,15 @@ begin
   CheckFolder('libmember', CT_LIBMEMBER);
   CheckFolder('routine', CT_ROUTINE);
   CheckFolder('unknown', CT_UNKNOWN);
+  AFx.Run(['index', AFx.P('reach'), '--db', AFx.P('reach.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
+  CheckRows(AFx, 'reach.sqlite', 'SELECT ''['' || CASE WHEN f.path LIKE ''%UseLib%'' THEN ''UseLib '' ELSE ''UseFar '' END || r.name_text || '' '' || ' +
+    'COALESCE(s.qualified_name, r.external_target, ''-'') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id ' +
+    'WHERE f.path LIKE ''%Use%''', CT_REACH);
+  AFx.Run(['index', AFx.P('fields'), '--db', AFx.P('fields.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
+  CheckRows(AFx, 'fields.sqlite', 'SELECT ''['' || line || '' '' || field_text || '' '' || mode || '']'' AS r FROM ds_field_accesses UNION ALL ' +
+    'SELECT ''['' || COUNT(*) || '' rows]'' FROM ds_field_accesses', CT_FIELDS);
+  CheckRows(AFx, 'fields.sqlite', 'SELECT ''['' || s.name || '' '' || f.effect_free || '']'' AS r FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id',
+    CT_MAKER);
 end;
 
 procedure TDLTV300r1NamesTest.CheckLint(AFx: TC4Fx);
@@ -251,7 +271,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v300r1names');
   try
-    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names', 'libmember', 'routine', 'unknown'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names', 'libmember', 'routine', 'unknown', 'reach', 'fields'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckAlias(Fx);
     CheckHelper(Fx);
     CheckNearer(Fx);
@@ -276,7 +296,7 @@ end;
 
 initialization
   TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_BOTH) + IdsOf(CT_LINE) +
-    IdsOf(CT_LIBMEMBER) + IdsOf(CT_ROUTINE) + IdsOf(CT_UNKNOWN) + CT_LINT + CT_ENCODINGS + CT_WIDE);
+    IdsOf(CT_LIBMEMBER) + IdsOf(CT_ROUTINE) + IdsOf(CT_UNKNOWN) + IdsOf(CT_REACH) + IdsOf(CT_FIELDS) + IdsOf(CT_MAKER) + CT_LINT + CT_ENCODINGS + CT_WIDE);
   TDUnitX.RegisterTestFixture(TDLTV300r1NamesTest);
 
 end.

@@ -1793,6 +1793,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectDeclaresBare(const ASite: TReference; const AName: string): Boolean;
+    /// <summary>2.10 R1: ProjectDeclaresBare without the unit-level names of units ASite's file does not use:
+    /// `rfReplaceAll` of a unit nobody names here does not hide the value of System.SysUtils.</summary>
+    /// <param name="ASite">The bare name's ref.</param>
+    /// <returns>True when a declaration of the project can be meant at ASite.</returns>
+    function ProjectDeclaresInReach(const ASite: TReference): Boolean;
     /// <summary>2.10 R1: the member of a library ancestor of the enclosing class that the bare name of ARef names. A
     /// member of the class is nearer than every unit-level name, whichever index it is in.</summary>
     /// <param name="ARef">A bare or Self-qualified read or write. The caller has looked at the nearer scopes: the locals,
@@ -5810,6 +5815,13 @@ type
     /// <param name="ATypeText">Its name, asked in the libraries when ATypeId is 0; a unit prefix is allowed.</param>
     /// <returns>False when anything in the chain is unknown.</returns>
     function IsNoDataField(ATypeId: Int64; const ATypeText: string): Boolean;
+    /// <summary>2.10: True when a type is proved to be a dataset field: it or an ancestor, in this index or in the
+    /// libraries, declares `FieldName`.</summary>
+    /// <param name="AFileId">The file that names the type; its uses clauses choose between library namesakes.</param>
+    /// <param name="ATypeId">The type's symbol in this index; 0 when it is not here.</param>
+    /// <param name="ATypeText">Its name, asked in the libraries when ATypeId is 0; a unit prefix is allowed.</param>
+    /// <returns>False when the type is unknown; so it is not the opposite of IsNoDataField.</returns>
+    function IsDataField(AFileId, ATypeId: Int64; const ATypeText: string): Boolean;
     /// <summary>E-RENAME-ELEMENT-TYPE: the static type of a subscripted receiver, `A[i]` in `A[i].X`.
     /// `A[i]` has no ref of its own, so neither ref_types nor ref_receivers can state it.</summary>
     /// <param name="ARef">The member reference; its ReceiverText must end in `]`.</param>
@@ -12084,7 +12096,12 @@ begin
      or not WithLibraryTypeText(Layer.Text) then Exit;
   if LookupLibraryTypeHelper(ARef, Layer.Text, 0, False, Conf) > 0 then Exit; { a project helper may own the name }
   { ekCall: a routine answers plainly, a property / field answers late-bound (MemberOf's D10 rule). }
-  Result  := FOracle.Bind(Layer.Text, '', ARef.NameText, ekCall, FileUsesUnits(ARef.FileId), Reason);
+  FOracle.SiteUses:= SiteUsesInOrder(ARef); { 2.10 R1: a private member of the target's class is not what the name means here }
+  try
+    Result:= FOracle.Bind(Layer.Text, '', ARef.NameText, ekCall, FileUsesUnits(ARef.FileId), Reason);
+  finally
+    FOracle.SiteUses:= nil;
+  end;
   AIsValue:= (Result <> '') and (FOracle.LastKind = EXTERNAL_KIND_INDIRECT);
 end;
 
@@ -12529,6 +12546,27 @@ begin
     var Leaf: string:= ATypeText.Substring(ATypeText.LastIndexOf('.') + 1);
     Result:= IsValidIdent(Leaf) and FOracle.MemberProvablyAbsent(Leaf, FIELD_MEMBER, FStore);
   end;
+end;
+
+function TCallResolver.IsDataField(AFileId, ATypeId: Int64; const ATypeText: string): Boolean;
+const
+  FIELD_MEMBER = 'FieldName';
+
+  function LibraryHas(const ATypeName: string): Boolean;
+  var
+    Reason: string;
+  begin
+    var Leaf: string:= ATypeName.Substring(ATypeName.LastIndexOf('.') + 1);
+    Result:= IsValidIdent(Leaf) and (Length(FExtraStores) > 0)
+      and (FOracle.Bind(Leaf, '', FIELD_MEMBER, ekMemberAccess, FileUsesUnits(AFileId), Reason) <> '');
+  end;
+
+begin
+  if ATypeId <= 0 then Exit(LibraryHas(ATypeText));
+  Result:= LookupMemberOnType(ATypeId, FIELD_MEMBER).Id > 0;
+  if not Result then
+    for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+      Result:= Result or ((A.SymbolId <= 0) and not IsRootAncestorName(A.Name) and LibraryHas(A.Name));
 end;
 
 function TCallResolver.LibraryProvesAbsent(ATypeId: Int64; const AName: string): Boolean;
@@ -20742,6 +20780,25 @@ begin
   if (Result = '') and (SymbolById(ClassId).Kind = skClass) then Result:= IMPLICIT_ROOT_CLASS;
 end;
 
+function TCallResolver.ProjectDeclaresInReach(const ASite: TReference): Boolean;
+var
+  ClassId: Int64;
+begin
+  Result:= ProjectDeclaresBare(ASite, ASite.NameText);
+  if not Result then Exit;
+  var Lc: string:= LowerCase(ASite.NameText);
+  Result:= UnitScopeDeclaresValue(ASite.FileId, Lc) or ((ASite.EnclosingSymbolId > 0)
+    and (RoutineDeclaresName(ASite, ASite.NameText) or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, ASite.NameText, ClassId)));
+  if Result then Exit;
+  var Routines: TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    AddVisibleUnitRoutines(ASite.FileId, Lc, Routines);
+    Result:= Routines.Count > 0;
+  finally
+    Routines.Free;
+  end;
+end;
+
 function TCallResolver.ProjectDeclaresBare(const ASite: TReference; const AName: string): Boolean;
 var
   ClassId: Int64;
@@ -20943,7 +21000,7 @@ begin
   end;
   Open:= Open and (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, WType, WKind) = wvNone);
   var ClassId: Int64;
-  if Open and ProjectDeclaresBare(ARef, ARef.NameText) then
+  if Open and ProjectDeclaresInReach(ARef) then
   begin
     { 2.10 R1: a unit-level name of the project is farther than a member of a library ancestor }
     if not RoutineDeclaresName(ARef, ARef.NameText) and not EnclosingClassChainDeclares(ARef.EnclosingSymbolId, ARef.NameText, ClassId) then

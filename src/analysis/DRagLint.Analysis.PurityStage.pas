@@ -3116,6 +3116,12 @@ begin
   end;
   if UnfollowedForInSite(ARef, ALines) then Exit;
   if Assigned(TPurityStage.LibraryEffects) and IsOwnBuilderUse(AIndex, ARef, ALines) then Exit;
+  { 2.10: `TObject.Create`, `B.ToString` without parentheses: a call of the library routine, as a bare one is }
+  if ARef.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL then
+  begin
+    CallRef(AIndex, ARef, ALines, ASum, AChanged, AUses);
+    Exit;
+  end;
   ASum.AddFlag(efUnknown, 'accesses ' + ARef.ReceiverText + '.' + ARef.NameText + ' (unbound member)', AChanged);
 end;
 
