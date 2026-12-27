@@ -70,6 +70,7 @@ function LspEdgeSummary(const pCounts: TLspEdgeCounts): string;
 implementation
 
 uses
+    DRagLint.Sql.WideBind,
     System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -127,7 +128,7 @@ end;
 function DropLspEdges(const pConn: TFDCustomConnection): Integer;
 begin
   if not ResolvedByColumnExists(pConn) then Exit(0);
-  Result:= pConn.ExecSQL('DELETE FROM call_edges WHERE resolved_by = :b', [RESOLVED_BY_LSP]);
+  Result:= ExecWide(pConn, 'DELETE FROM call_edges WHERE resolved_by = :b', [RESOLVED_BY_LSP]);
 end;
 
 { The bare, lower-case name of a type text ('System.Generics.Collections.TList<X>' -> 'tlist'), or '' for a text that
@@ -152,7 +153,7 @@ function SiteRef(pSite: TFDQuery; const pFact: TTypeFact; var pCounts: TLspEdgeC
 begin
   Result:= 0;
   pTypes:= nil;
-  pSite.ParamByName('p').AsString:= pFact.FilePath;
+  BindText(pSite.ParamByName('p'), pFact.FilePath);
   pSite.ParamByName('l').AsInteger:= pFact.Line;
   pSite.ParamByName('c').AsInteger:= pFact.Col;
   pSite.Open;
@@ -182,9 +183,9 @@ end;
 function TargetOf(pTarget: TFDQuery; const pFact: TTypeFact): Int64;
 begin
   Result:= 0;
-  pTarget.ParamByName('p').AsString:= pFact.DeclPath;
+  BindText(pTarget.ParamByName('p'), pFact.DeclPath);
   pTarget.ParamByName('l').AsInteger:= pFact.DeclLine;
-  pTarget.ParamByName('n').AsString:= pFact.Name;
+  BindText(pTarget.ParamByName('n'), pFact.Name);
   pTarget.Open;
   try
     var Hits: Integer:= 0;
@@ -217,7 +218,7 @@ begin
   var Name: TFDParam:= pScreen.Up.ParamByName('n');
   while (Next < Length(Result)) and (Next < MAX_ANCESTRY) do
   begin
-    Name.AsString:= Result[Next];
+    BindText(Name, Result[Next]);
     Inc(Next);
     pScreen.Up.Open;  // dl:ok query-in-loop@41c3 -- REVIEWED 2026-12-22 LSPCHAINS24: a breadth-first walk up one type's ancestry, at most MAX_ANCESTRY prepared lookups for the few hundred facts of one stage; the next name depends on this answer
     try
@@ -301,7 +302,7 @@ begin
   var Own: Boolean:= not pConn.InTransaction;
   if Own then pConn.StartTransaction;
   try
-    for var E: TLspEdge in pEdges do pConn.ExecSQL(SQL_INSERT, [E.RefId, E.TargetId, RESOLVED_BY_LSP]);
+    for var E: TLspEdge in pEdges do ExecWide(pConn, SQL_INSERT, [E.RefId, E.TargetId, RESOLVED_BY_LSP]);
     if Own then pConn.Commit;
   except
     if Own then pConn.Rollback;

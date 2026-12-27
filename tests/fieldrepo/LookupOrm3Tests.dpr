@@ -43,6 +43,7 @@ uses
   DRagLint.FieldRepo.LookupLayer,
   DRagLint.FieldRepo.LookupLayerOrm3Server,
   DRagLint.FieldRepo.LookupLayerOrm3Client,
+  DRagLint.Sql.WideBind in '..\..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Analysis.V163Facts in '..\..\src\analysis\DRagLint.Analysis.V163Facts.pas',
   DRagLint.Core.ControlChannel in '..\..\src\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',

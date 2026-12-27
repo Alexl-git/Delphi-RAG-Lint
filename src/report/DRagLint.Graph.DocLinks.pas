@@ -169,6 +169,7 @@ function DocNames(const pLine: string): TArray<TDocName>;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.NetEncoding,
@@ -503,7 +504,7 @@ class function TDocLinks.Lookup(pQuery: TFDQuery; const pName: TDocName): TOutco
   begin
     var Entity: string:= '';
     pQuery.SQL.Text:= pSql;
-    pQuery.ParamByName('n').AsString:= pValue;
+    BindText(pQuery.ParamByName('n'), pValue);
     pQuery.Open;
     try
       while not pQuery.Eof do

@@ -34,6 +34,7 @@ const
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client, FireDAC.Stan.Param,
@@ -237,7 +238,7 @@ begin
       if (not FAll) and (FTarget <> '') then
       begin
         Q.SQL.Text:= SQL_TABLE;
-        Q.ParamByName('T').AsString:= UpperCase(FTarget);
+        BindText(Q.ParamByName('T'), UpperCase(FTarget));
         Q.Open;
         FKnownTable:= Q.FieldByName('N').AsInteger > 0;
       end;

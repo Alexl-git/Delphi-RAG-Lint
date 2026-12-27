@@ -177,6 +177,7 @@ procedure WriteImportProvenance(pRepo: TFDConnection; const pOptions: TModuleImp
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes,
   System.StrUtils,
   System.Character,
@@ -702,7 +703,7 @@ end;
 
 function FieldRowCount(pRepo: TFDConnection; const pTable: string): Integer;
 begin
-  Result := pRepo.ExecSQLScalar('SELECT COUNT(*) FROM ' + QuoteRepoIdent(FIELDS_TABLE) + ' WHERE "TABLE_NAME" = :T',
+  Result := ScalarWide(pRepo, 'SELECT COUNT(*) FROM ' + QuoteRepoIdent(FIELDS_TABLE) + ' WHERE "TABLE_NAME" = :T',
     [pTable]);
 end;
 
@@ -717,7 +718,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open('SELECT "META_KEY", "META_VALUE" FROM ' + QuoteRepoIdent(REPO_META_TABLE) +
+    OpenWide(VQuery, 'SELECT "META_KEY", "META_VALUE" FROM ' + QuoteRepoIdent(REPO_META_TABLE) +
       ' WHERE "META_KEY" LIKE :P ORDER BY 1', [IMPORT_META_PREFIX + '%']);
     while not VQuery.Eof do
     begin
@@ -821,7 +822,7 @@ begin
     for var VGen: string in VPlanned do
     begin
       VField := Copy(VGen, Length(GEN_PREFIX + pPlan.Tables[i].Name + '_') + 1, MaxInt);
-      VStored := Trim(VarToStr(pRepo.ExecSQLScalar('SELECT "SEQUENCE_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
+      VStored := Trim(VarToStr(ScalarWide(pRepo, 'SELECT "SEQUENCE_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
         ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F', [pPlan.Tables[i].Name, VField])));
       if (VStored <> '') and not SameText(VStored, VGen) then
       begin
@@ -886,7 +887,7 @@ begin
     begin
       VKey := IMPORT_META_PREFIX + VTable;
       if FieldRowCount(pRepo, VTable) = 0 then
-        pRepo.ExecSQL('DELETE FROM ' + QuoteRepoIdent(REPO_META_TABLE) + ' WHERE "META_KEY" = :K', [VKey]);
+        ExecWide(pRepo, 'DELETE FROM ' + QuoteRepoIdent(REPO_META_TABLE) + ' WHERE "META_KEY" = :K', [VKey]);
     end;
   finally
     VTouched.Free;

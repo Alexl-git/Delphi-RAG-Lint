@@ -801,6 +801,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTier.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupFacts.pas"/>
+        <DCCReference Include="..\sql\DRagLint.Sql.WideBind.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.V163Facts.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTables.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupSource.pas"/>

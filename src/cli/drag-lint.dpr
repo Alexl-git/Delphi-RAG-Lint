@@ -96,6 +96,7 @@ uses
   DRagLint.Core.ProtocolReg in '..\core\DRagLint.Core.ProtocolReg.pas',
   DragLint.Plugin.OpenSourcePath in '..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
   DRagLint.Storage.Schema in '..\storage\DRagLint.Storage.Schema.pas',
+  DRagLint.Sql.WideBind in '..\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Storage.SQLite in '..\storage\DRagLint.Storage.SQLite.pas',
   DRagLint.Storage.FastRows in '..\storage\DRagLint.Storage.FastRows.pas',
   DRagLint.Storage.ProtocolCommands in '..\storage\DRagLint.Storage.ProtocolCommands.pas',

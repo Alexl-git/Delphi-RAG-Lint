@@ -88,6 +88,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.StrUtils
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
@@ -221,8 +222,8 @@ var
       'AND (LOWER(COALESCE(section, '''')) = :pub OR LOWER(name) LIKE :tst) LIMIT 1');
     try
       Q.ParamByName('c').AsLargeInt:= AClassId;
-      Q.ParamByName('pub').AsString:= SECTION_PUBLISHED;
-      Q.ParamByName('tst').AsString:= TEST_PREFIX + '%';
+      BindText(Q.ParamByName('pub'), SECTION_PUBLISHED);
+      BindText(Q.ParamByName('tst'), TEST_PREFIX + '%');
       Q.Open;
       Result:= not Q.Eof;
     finally

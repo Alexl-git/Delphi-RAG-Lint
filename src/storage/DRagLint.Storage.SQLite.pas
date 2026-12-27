@@ -7524,6 +7524,7 @@ const
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   FireDAC.Comp.DataSet, { 1.70 FIXR1: TFDDataSet, the AfterExecute signature of AttachQueryReuse }
   FireDAC.Stan.Intf,    { 1.70 FIXR1: IFDMoniAdapter, how AttachQueryReuse reads FireDAC's ExecuteCount }
   System.Variants,
@@ -10022,7 +10023,7 @@ end;
 
 function TSQLiteSymbolStore.IsNonUnitFile(AFileId: Int64): Boolean;
 begin
-  Result:= Integer(FConn.ExecSQLScalar('SELECT COUNT(*) FROM schema_meta m JOIN files f ON m.key = ''' + FILE_NON_UNIT_META_KEY +
+  Result:= Integer(ScalarWide(FConn, 'SELECT COUNT(*) FROM schema_meta m JOIN files f ON m.key = ''' + FILE_NON_UNIT_META_KEY +
     ''' || f.path WHERE f.id = ?', [AFileId])) > 0;
 end;
 
@@ -10048,8 +10049,8 @@ begin
   finally
     Q.Free;
   end;
-  for var T: string in Tables do FConn.ExecSQL('DELETE FROM ' + T + ' WHERE file_id = ?', [AToken.FileId]);
-  FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) SELECT ''' + FILE_NON_UNIT_META_KEY + ''' || path, ? FROM files WHERE id = ?',
+  for var T: string in Tables do ExecWide(FConn, 'DELETE FROM ' + T + ' WHERE file_id = ?', [AToken.FileId]);
+  ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) SELECT ''' + FILE_NON_UNIT_META_KEY + ''' || path, ? FROM files WHERE id = ?',
     [AKind, AToken.FileId]);
 end;
 
@@ -10059,7 +10060,7 @@ var
   R  : TIncVariantRow;
 begin
   if not HasIncVariants then Exit;
-  FConn.ExecSQL('DELETE FROM inc_variants WHERE file_id = ?', [AToken.FileId]);
+  ExecWide(FConn, 'DELETE FROM inc_variants WHERE file_id = ?', [AToken.FileId]);
   if Length(ARows) = 0 then Exit;
   Ins:= TFDQuery.Create(nil);
   try
@@ -10091,7 +10092,7 @@ var
   Ins: TFDQuery;
 begin
   if not HasInactiveIncludes then Exit;
-  FConn.ExecSQL('DELETE FROM file_includes_inactive WHERE file_id = ?', [AToken.FileId]);
+  ExecWide(FConn, 'DELETE FROM file_includes_inactive WHERE file_id = ?', [AToken.FileId]);
   if Length(APaths) = 0 then Exit;
   Ins:= TFDQuery.Create(nil);
   try
@@ -10165,7 +10166,7 @@ begin
       Q.Next;
     end;
     Q.Close;
-    FConn.ExecSQL('DELETE FROM pp_inc_hosts WHERE file_id = ?', [AToken.FileId]);
+    ExecWide(FConn, 'DELETE FROM pp_inc_hosts WHERE file_id = ?', [AToken.FileId]);
     for var R: TPpIncRegionRow in ARows do
     begin
       var L: TList<TPpRegionRow>;
@@ -10194,8 +10195,8 @@ begin
     begin
       var Rows: TList<TPpRegionRow>:= Entries[Entry];
       var Sig : string:= IncRegionSig(Rows);
-      var IsNew: Boolean:= FConn.ExecSQL('INSERT OR IGNORE INTO pp_inc_variants(inc_path, sig) VALUES (?, ?)', [Paths[Entry], Sig]) > 0;  // dl:ok query-in-loop@ca20 -- one statement per include ENTRY of the host (a handful), inside the open file tx
-      var Vid: Int64:= FConn.ExecSQLScalar('SELECT id FROM pp_inc_variants WHERE inc_path = ? AND sig = ?', [Paths[Entry], Sig]);
+      var IsNew: Boolean:= ExecWide(FConn, 'INSERT OR IGNORE INTO pp_inc_variants(inc_path, sig) VALUES (?, ?)', [Paths[Entry], Sig]) > 0;  // dl:ok query-in-loop@ca20 -- one statement per include ENTRY of the host (a handful), inside the open file tx
+      var Vid: Int64:= ScalarWide(FConn, 'SELECT id FROM pp_inc_variants WHERE inc_path = ? AND sig = ?', [Paths[Entry], Sig]);
       if IsNew then
         for var R: TPpRegionRow in Rows do
         begin
@@ -10211,11 +10212,11 @@ begin
           PA.AsInteger  := Ord(R.Active);
           Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per branch row of a NEW variant only, inside the open file tx (PutFileFacts pattern)
         end;
-      FConn.ExecSQL('INSERT OR REPLACE INTO pp_inc_hosts(file_id, entry, variant_id) VALUES (?, ?, ?)', [AToken.FileId, Entry, Vid]);  // dl:ok query-in-loop@cffa -- one link row per include entry, inside the open file tx
+      ExecWide(FConn, 'INSERT OR REPLACE INTO pp_inc_hosts(file_id, entry, variant_id) VALUES (?, ?, ?)', [AToken.FileId, Entry, Vid]);  // dl:ok query-in-loop@cffa -- one link row per include entry, inside the open file tx
     end;
     { a variant no host links any more goes (its pp_inc_regions rows cascade) }
     for var Old: Int64 in OldIds do
-      FConn.ExecSQL('DELETE FROM pp_inc_variants WHERE id = ? AND NOT EXISTS (SELECT 1 FROM pp_inc_hosts WHERE variant_id = ?)', [Old, Old]);  // dl:ok query-in-loop@07b0 -- one sweep per variant this host linked before (a handful)
+      ExecWide(FConn, 'DELETE FROM pp_inc_variants WHERE id = ? AND NOT EXISTS (SELECT 1 FROM pp_inc_hosts WHERE variant_id = ?)', [Old, Old]);  // dl:ok query-in-loop@07b0 -- one sweep per variant this host linked before (a handful)
   finally
     Ins.Free;
     Q.Free;
@@ -10319,10 +10320,10 @@ var
   R  : TFileConditionalRow;
 begin
   if not HasCondFacts then Exit;
-  FConn.ExecSQL('DELETE FROM file_conditionals WHERE file_id = ?', [AToken.FileId]);
-  FConn.ExecSQL('DELETE FROM file_build WHERE file_id = ?', [AToken.FileId]);
+  ExecWide(FConn, 'DELETE FROM file_conditionals WHERE file_id = ?', [AToken.FileId]);
+  ExecWide(FConn, 'DELETE FROM file_build WHERE file_id = ?', [AToken.FileId]);
   if AActiveFp <> '' then
-    FConn.ExecSQL('INSERT INTO file_build(file_id, profile_digest, active_fp) VALUES (?, ?, ?)',
+    ExecWide(FConn, 'INSERT INTO file_build(file_id, profile_digest, active_fp) VALUES (?, ?, ?)',
       [AToken.FileId, AProfileDigest, AActiveFp]);
   if Length(AConditionals) = 0 then Exit;
   Ins:= TFDQuery.Create(nil);
@@ -10505,7 +10506,7 @@ end;
 procedure TSQLiteSymbolStore.TagSymbolIncVariant(const AToken: TFileTxToken; ASymbolId: Int64; AVariant: Integer);
 begin
   if (AVariant = 0) or not HasIncVariants then Exit;
-  FConn.ExecSQL('UPDATE symbols SET inc_variant = ? WHERE id = ? AND file_id = ?', [AVariant, ASymbolId, AToken.FileId]);
+  ExecWide(FConn, 'UPDATE symbols SET inc_variant = ? WHERE id = ? AND file_id = ?', [AVariant, ASymbolId, AToken.FileId]);
 end;
 
 procedure TSQLiteSymbolStore.TagLastRefIncVariant(const AToken: TFileTxToken; AVariant: Integer);
@@ -10514,7 +10515,7 @@ begin
   FlushRefs;
   { last_insert_rowid(): the refs row UpsertReference just wrote (a trigger's insert does not
     leak out of it). }
-  FConn.ExecSQL('UPDATE refs SET inc_variant = ? WHERE id = last_insert_rowid() AND file_id = ?', [AVariant, AToken.FileId]);
+  ExecWide(FConn, 'UPDATE refs SET inc_variant = ? WHERE id = last_insert_rowid() AND file_id = ?', [AVariant, AToken.FileId]);
 end;
 
 function TSQLiteSymbolStore.ReadIncVariantHosts(const ATable: string): TArray<TIncVariantHost>;
@@ -10840,8 +10841,8 @@ begin
                    'JOIN symbols u ON u.file_id = h.id AND u.parent_id IS NULL ' +
                    '  AND u.kind IN (''unit'', ''program'', ''package'') ' +
                    'WHERE LOWER(h.path) = LOWER(:h) ORDER BY fi.ordinal, u.id LIMIT 1';
-    Q.ParamByName('i').AsString:= AIncPath;
-    Q.ParamByName('h').AsString:= AHostPath;
+    BindText(Q.ParamByName('i'), AIncPath);
+    BindText(Q.ParamByName('h'), AHostPath);
     Q.Open;
     if Q.IsEmpty then Exit;
     AUnitId  := Q.Fields[0].AsLargeInt;
@@ -10869,8 +10870,8 @@ begin
                    '  AND section = ''interface'' AND LOWER(qualified_name) = LOWER(:q) LIMIT 2';
     Q.ParamByName('u').AsLargeInt:= AHostUnitId;
     Q.ParamByName('f').AsLargeInt:= AImplFileId;
-    Q.ParamByName('k').AsString  := AKind;
-    Q.ParamByName('q').AsString  := AQualifiedName;
+    BindText(Q.ParamByName('k'), AKind);
+    BindText(Q.ParamByName('q'), AQualifiedName);
     Q.Open;
     if Q.RecordCount <> 1 then Exit; { none, or an overload set: no guess }
     Result:= Q.Fields[0].AsLargeInt;
@@ -10878,7 +10879,7 @@ begin
     Q.Free;
   end;
   { 1.69 EXT169-PIN: impl_file_id names the include the body lines count in (readers slice from it) }
-  FConn.ExecSQL('UPDATE symbols SET impl_start_line = :s, impl_end_line = :e, impl_file_id = :f WHERE id = :id',
+  ExecWide(FConn, 'UPDATE symbols SET impl_start_line = :s, impl_end_line = :e, impl_file_id = :f WHERE id = :id',
     [AImplStart, AImplEnd, AImplFileId, Result]);
 end;
 
@@ -10894,7 +10895,7 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN in_uses = 0 THEN 1 ELSE 0 END), 0) AS code ' +
                    'FROM file_includes WHERE LOWER(inc_path) = LOWER(:p)';
-    Q.ParamByName('p').AsString:= AIncPath;
+    BindText(Q.ParamByName('p'), AIncPath);
     Q.Open;
     Result:= (Q.FieldByName('n').AsInteger > 0) and (Q.FieldByName('code').AsInteger = 0);
   finally
@@ -12730,8 +12731,7 @@ begin
     command then died on the missing column, including the read-only `schema`
     introspection. Stamped here, an interruption leaves the OLD version and the
     next open self-heals. See docs\INBOX-schema-migration-not-atomic.md. }
-  FConn.ExecSQL(
-    'INSERT OR REPLACE INTO schema_meta(key, value) VALUES (''schema_version'', ?)',
+  ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) VALUES (''schema_version'', ?)',
     [IntToStr(SCHEMA_VERSION)]);
 
   PrepareStatements;
@@ -12888,10 +12888,10 @@ begin
       begin
         DeleteStringLiteralsForFile(Doomed[I]);                     { fire the FTS5 triggers }
         NoteGoneSymbolNames('file_id = ' + IntToStr(Doomed[I]));  // dl:ok query-in-loop@1316 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per duplicate file row, beside its delete; duplicates are rare repairs
-        FConn.ExecSQL('DELETE FROM files WHERE id = ?', [Doomed[I]]); { cascades the rest }
+        ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [Doomed[I]]); { cascades the rest }
       end;
       for I:= 0 to Rename.Count - 1 do
-        FConn.ExecSQL('UPDATE files SET path = ? WHERE id = ?', [Rows[Rename[I]].Canon, Rows[Rename[I]].Id]);
+        ExecWide(FConn, 'UPDATE files SET path = ? WHERE id = ?', [Rows[Rename[I]].Canon, Rows[Rename[I]].Id]);
       SettleSymbolNames;
       FConn.Commit;
     except
@@ -13541,7 +13541,7 @@ begin
   { 2.1 STAMPHASH: an unsettled size is stored as -(size + 1): never equal to a real size, so
     FileStampIsCurrent misses and the next run hashes; GetAllFileStamps decodes it for the freshness sweep. }
   var Stored: Int64:= if ASettled then ASize else -ASize - 1;
-  FConn.ExecSQL('UPDATE files SET size = ? WHERE LOWER(path) = LOWER(?) AND (size IS NULL OR size <> ?)',
+  ExecWide(FConn, 'UPDATE files SET size = ? WHERE LOWER(path) = LOWER(?) AND (size IS NULL OR size <> ?)',
                 [Stored, NormalizeStoredPath(APath), Stored]);
 end; // procedure
 
@@ -13672,7 +13672,7 @@ begin
   if Length(AIncludes) = 0 then
   begin
     try
-      FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [Key]);
+      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key = ?', [Key]);
     except
       { no schema_meta table: nothing to clear }
     end;
@@ -13789,10 +13789,10 @@ begin
     { 1.52.3 INCR-BASEFIELD: an empty ancestor-file list is no row, as a full index leaves it. }
     if (AValue = '') and AKey.StartsWith(ANCESTOR_FILES_META_KEY) then
     begin
-      FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [AKey]);
+      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key = ?', [AKey]);
       Exit;
     end;
-    FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [AKey, AValue]);
+    ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [AKey, AValue]);
   except
     { non-writable / pre-schema_meta DB -- recording the fingerprint is best-effort }
   end;
@@ -13869,10 +13869,10 @@ begin
       if not Same then
       begin
         FConn.ExecSQL('DELETE FROM closure_cache');  // dl:ok sql-update-delete-without-where@0a3a -- REVIEWED 2026-11-18 (INCR18): a new walk fingerprint invalidates every stored closure scan; closure_cache is a cache, nothing else reads it
-        FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [CLOSURE_CACHE_FP_KEY, AFingerprint]);
+        ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [CLOSURE_CACHE_FP_KEY, AFingerprint]);
       end;
       for var R: TClosureCacheRow in ARows do
-        if not R.Cacheable then FConn.ExecSQL('DELETE FROM closure_cache WHERE path = ?', [R.Path]);
+        if not R.Cacheable then ExecWide(FConn, 'DELETE FROM closure_cache WHERE path = ?', [R.Path]);
       Q.SQL.Text:= 'INSERT OR REPLACE INTO closure_cache(path, mtime, size, uses, includes, deps) ' +
                    'VALUES (:p, :m, :s, :u, :i, :d)';
       Q.ParamByName('u').DataType:= ftWideMemo;
@@ -13973,7 +13973,7 @@ begin
   if FFtsDeferred or FReadOnly or (not FFts5Available) then Exit;
   FConn.StartTransaction;
   try
-    FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ''1'')', [FTS_REBUILD_PENDING_KEY]);
+    ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ''1'')', [FTS_REBUILD_PENDING_KEY]);
     FConn.ExecSQL('DROP TRIGGER IF EXISTS string_literals_ai');
     FConn.ExecSQL('DROP TRIGGER IF EXISTS string_literals_ad');
     FConn.ExecSQL('DROP TRIGGER IF EXISTS string_literals_au');
@@ -13999,7 +13999,7 @@ begin
   FConn.ExecSQL(SCHEMA_DDL_V171_NAMES);
   FConn.ExecSQL('DELETE FROM symbol_names');  // dl:ok sql-update-delete-without-where@0b66 -- REVIEWED 2026-12-20 FACTSPEED: derived table, refilled by the next statement of the same transaction
   FConn.ExecSQL(SCHEMA_DDL_V171_NAMES_FILL);
-  FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [SYMBOL_NAMES_UPTO_KEY, IntToStr(MaxSymbolId)]);
+  ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [SYMBOL_NAMES_UPTO_KEY, IntToStr(MaxSymbolId)]);
 end;
 
 { 1.71 NAMESTABLE / 2.0 FACTSPEED, from Migrate: fills symbol_names in one transaction (2.2 s on the 2.36 M-symbol
@@ -14058,11 +14058,11 @@ begin
   if TableExists('symbol_names') then
   begin
     if FNamesFirstNew > 0 then
-      FConn.ExecSQL('INSERT OR IGNORE INTO symbol_names(name) SELECT name FROM symbols WHERE id >= ?', [FNamesFirstNew]);
+      ExecWide(FConn, 'INSERT OR IGNORE INTO symbol_names(name) SELECT name FROM symbols WHERE id >= ?', [FNamesFirstNew]);
     if FNamesGone then
       FConn.ExecSQL('DELETE FROM symbol_names WHERE name IN (SELECT name FROM temp.dl_names_gone) ' +
                     'AND NOT EXISTS (SELECT 1 FROM symbols s WHERE s.name = symbol_names.name)');
-    FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [SYMBOL_NAMES_UPTO_KEY, IntToStr(MaxSymbolId)]);
+    ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)', [SYMBOL_NAMES_UPTO_KEY, IntToStr(MaxSymbolId)]);
   end;
   if FNamesGone then FConn.ExecSQL('DELETE FROM temp.dl_names_gone');  // dl:ok sql-update-delete-without-where@8146 -- REVIEWED 2026-12-20 FACTSPEED: the scratch list of the settled transaction
   ForgetSymbolNames;
@@ -14081,7 +14081,7 @@ begin
   if Integer(FConn.ExecSQLScalar('SELECT EXISTS (SELECT 1 FROM symbol_trigrams)')) <> 0 then Exit; { populated: stay live }
   FConn.StartTransaction;
   try
-    FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ''1'')', [TRIGRAM_FILL_PENDING_KEY]);
+    ExecWide(FConn, 'INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ''1'')', [TRIGRAM_FILL_PENDING_KEY]);
     FConn.ExecSQL('DROP INDEX IF EXISTS idx_symbol_trigrams_trigram');
     FConn.ExecSQL('DROP INDEX IF EXISTS idx_symbol_trigrams_symbol');
     { 2.0 FACTSPEED: symbol_names goes with them and comes back, filled in bulk, with the trigram fill (or by the next
@@ -14205,7 +14205,7 @@ begin
       FConn.ExecSQL('CREATE INDEX IF NOT EXISTS idx_symbol_trigrams_trigram ON symbol_trigrams(trigram)');
       FConn.ExecSQL('CREATE INDEX IF NOT EXISTS idx_symbol_trigrams_symbol ON symbol_trigrams(symbol_id)');
       if not TableExists('symbol_names') then RebuildSymbolNames;
-      FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [TRIGRAM_FILL_PENDING_KEY]);
+      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key = ?', [TRIGRAM_FILL_PENDING_KEY]);
       FConn.Commit;
     except
       on Exception do
@@ -14271,7 +14271,7 @@ begin
       for I:= SCHEMA_DDL_FTS5_FIRST to High(SCHEMA_DDL) do FConn.ExecSQL(SCHEMA_DDL[I])
     else
       for I:= Low(SCHEMA_DDL_NOTRI_TRIGGERS) to High(SCHEMA_DDL_NOTRI_TRIGGERS) do FConn.ExecSQL(SCHEMA_DDL_NOTRI_TRIGGERS[I]);
-    FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [FTS_REBUILD_PENDING_KEY]);
+    ExecWide(FConn, 'DELETE FROM schema_meta WHERE key = ?', [FTS_REBUILD_PENDING_KEY]);
     FConn.Commit;
   except
     on E: Exception do
@@ -15015,7 +15015,7 @@ var
   T: string;
 begin
   for T in TABLES do
-    if TableExists(T) then FConn.ExecSQL('DELETE FROM ' + T + OF_FILE, [AFileId]);
+    if TableExists(T) then ExecWide(FConn, 'DELETE FROM ' + T + OF_FILE, [AFileId]);
 end;
 
 { Load AIds into temp.dl_symid_ids -- the id set the reach queries and the
@@ -15026,7 +15026,7 @@ var
 begin
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_symid_ids(id INTEGER PRIMARY KEY)');
   FConn.ExecSQL('DELETE FROM temp.dl_symid_ids');  // dl:ok sql-update-delete-without-where@3060 -- REVIEWED 2026-11-22 GH18: a scratch temp table emptied before each fill
-  for Id in AIds do FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_ids(id) VALUES (?)', [Id]);
+  for Id in AIds do ExecWide(FConn, 'INSERT OR IGNORE INTO temp.dl_symid_ids(id) VALUES (?)', [Id]);
 end;
 
 { End of the symbol phase of a reuse write: decide removed / changed, collect
@@ -15284,7 +15284,7 @@ var
 begin
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_dep_routines(id INTEGER PRIMARY KEY)');
   FConn.ExecSQL('DELETE FROM temp.dl_dep_routines');  // dl:ok sql-update-delete-without-where@479e -- REVIEWED 2026-11-23 GH18-FIN: a scratch temp table emptied before its fill
-  for Id in AIds do FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_dep_routines(id) VALUES (?)', [Id]);
+  for Id in AIds do ExecWide(FConn, 'INSERT OR IGNORE INTO temp.dl_dep_routines(id) VALUES (?)', [Id]);
 end;
 
 function TSQLiteSymbolStore.RoutineHasWith(const APath: string; AFromLine, AToLine: Integer;
@@ -15668,7 +15668,7 @@ begin
     finally
       Q.Free;
     end;
-    FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [FILE_NON_UNIT_META_KEY + NP]); { LIBBIND25: this parse decides again }
+    ExecWide(FConn, 'DELETE FROM schema_meta WHERE key = ?', [FILE_NON_UNIT_META_KEY + NP]); { LIBBIND25: this parse decides again }
 
     { RESOLVE SCOPE: read the outgoing names while they still exist. Must precede
       the deletes below -- once FQDeleteFileSymbols has run, the names this file
@@ -15681,7 +15681,7 @@ begin
     { 1.69 EXT169-PIN (REV-EXT): this file's re-parse re-pairs its include bodies (PairIncludeImplHalf);
       a pairing it no longer makes (routine renamed / removed) must not survive on the host declaration. }
     if ColumnExists('symbols', 'impl_file_id') then
-      FConn.ExecSQL('UPDATE symbols SET impl_start_line = 0, impl_end_line = 0, impl_file_id = NULL ' +
+      ExecWide(FConn, 'UPDATE symbols SET impl_start_line = 0, impl_end_line = 0, impl_file_id = NULL ' +
         'WHERE impl_file_id = :f', [Result.FileId]);
     if not SymbolIdReuseOff then LoadSymbolClaims(Result.FileId);
     NoteScopeRemoval(Result.FileId);
@@ -15820,7 +15820,7 @@ begin
         if Claims.FOldName.TryGetValue(OldId, OldName) and (OldName <> ASymbol.Name) then
         begin
           NoteGoneSymbolNames('id = ' + IntToStr(OldId));
-          if TableExists('symbol_names') then FConn.ExecSQL('INSERT OR IGNORE INTO symbol_names(name) VALUES (?)', [ASymbol.Name]);
+          if TableExists('symbol_names') then ExecWide(FConn, 'INSERT OR IGNORE INTO symbol_names(name) VALUES (?)', [ASymbol.Name]);
         end;
         { 2.1 FACTSPEED: the row keeps its file (claims are per file) and usually its parent: then the UPDATE without
           those two foreign-key columns does it, with no statement savepoint (see FQUpdateSymbolPosNoFk) }
@@ -15835,7 +15835,7 @@ begin
             FQUpdateSymbolNoFk.ParamByName(FQUpdateSymbol.Params[P].Name).DataType:= FQUpdateSymbol.Params[P].DataType;
         end;
         for var P: Integer:= 0 to FQUpdateSymbol.Params.Count - 1 do
-          FQUpdateSymbolNoFk.ParamByName(FQUpdateSymbol.Params[P].Name).Value:= FQUpdateSymbol.Params[P].Value;
+          BindParam(FQUpdateSymbolNoFk.ParamByName(FQUpdateSymbol.Params[P].Name), FQUpdateSymbol.Params[P].Value);
         FQUpdateSymbolNoFk.ExecSQL;
         if FQUpdateSymbolNoFk.RowsAffected > 0 then Inc(FEmitSymWritten)
         else
@@ -15846,14 +15846,14 @@ begin
       end;
       { inc_variant defaults to 0 on an insert and TagSymbolIncVariant sets it next. }
       if Claims.FOldIncNonZero.ContainsKey(OldId) then
-        FConn.ExecSQL('UPDATE symbols SET inc_variant = 0 WHERE id = ?', [OldId]);
+        ExecWide(FConn, 'UPDATE symbols SET inc_variant = 0 WHERE id = ?', [OldId]);
       Claims.NoteEmitted(OldId, Key, ASymbol);
       Result:= OldId;
       { Trigrams are of the name; the key holds lower(qualified_name), so only a
         case change can move them. }
       if FTriDeferred then Exit;
       if Claims.FOldName.TryGetValue(OldId, OldName) and (OldName = ASymbol.Name) then Exit;
-      FConn.ExecSQL('DELETE FROM symbol_trigrams WHERE symbol_id = ?', [OldId]);
+      ExecWide(FConn, 'DELETE FROM symbol_trigrams WHERE symbol_id = ?', [OldId]);
       for var CG: string in DRagLint.Query.Fuzzy.Trigrams(ASymbol.Name) do
       begin
         FQInsertTrigram.ParamByName('tg' ).AsWideString:= CG;
@@ -18668,9 +18668,9 @@ begin
   if not FFts5Available then Exit; // same guard as UpsertStringLiteral
   if FFtsTargeted then { the receipt -- see DEFERRED TEXT INDEX above Checkpoint }
   begin
-    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_fts_gone(id, text) ' +
+    ExecWide(FConn, 'INSERT OR IGNORE INTO temp.dl_fts_gone(id, text) ' +
                   'SELECT id, text FROM string_literals WHERE file_id = ?', [AFileId]);
-    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_fts_files(f) VALUES (?)', [AFileId]);
+    ExecWide(FConn, 'INSERT OR IGNORE INTO temp.dl_fts_files(f) VALUES (?)', [AFileId]);
   end;
   FQDeleteFileStringLiterals.ParamByName('fid').AsLargeInt:= AFileId;
   FQDeleteFileStringLiterals.ExecSQL;  // triggers cascade the FTS 'delete'
@@ -18806,7 +18806,7 @@ begin
     begin
       DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }  // dl:ok query-in-loop@fb4b -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FTS5 literal-row clean-up per evicted file inside the single open transaction; the batch is the files being evicted and the FTS triggers need the rows still present per file
       NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));  // dl:ok query-in-loop@0f72 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per evicted file, beside its delete, before the cascade
-      FConn.ExecSQL('DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // dl:ok query-in-loop@5cc0 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
+      ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // dl:ok query-in-loop@5cc0 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
     SettleSymbolNames;
     FConn.Commit;
@@ -21393,7 +21393,7 @@ begin
   var Q: TFDQuery:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.Open('SELECT COALESCE(framework, '''') FROM files WHERE id = :id', [AFileId]);
+    OpenWide(Q, 'SELECT COALESCE(framework, '''') FROM files WHERE id = :id', [AFileId]);
     if not Q.IsEmpty then Result:= Q.Fields[0].AsString;
   finally
     Q.Free;
@@ -21437,7 +21437,7 @@ procedure TSQLiteSymbolStore.UpsertSymbolDoc(const AToken: TFileTxToken; ASymbol
 // the next call with [SQLite]-338 "Param type changed".
   procedure SetNullableText(AQ: TFDQuery; const AParamName: string; const AValue: string);
   begin
-    if AValue = '' then AQ.ParamByName(AParamName).Clear else AQ.ParamByName(AParamName).Value:= AValue;
+    if AValue = '' then AQ.ParamByName(AParamName).Clear else BindText(AQ.ParamByName(AParamName), AValue);
   end;
 
   procedure BindDoc(AQ: TFDQuery);
@@ -21452,12 +21452,12 @@ procedure TSQLiteSymbolStore.UpsertSymbolDoc(const AToken: TFileTxToken; ASymbol
     SetNullableText(AQ, 'rem', ADoc.Remarks    );
     SetNullableText(AQ, 'ret', ADoc.ReturnsText);
     if Length(ADoc.Params) = 0 then AQ.ParamByName('pj').Clear
-    else AQ.ParamByName('pj').Value:= ParamsToJson(ADoc.Params);
+    else BindText(AQ.ParamByName('pj'), ParamsToJson(ADoc.Params));
     if Length(ADoc.Exceptions) = 0 then AQ.ParamByName('ej').Clear
-    else AQ.ParamByName('ej').Value:= ExceptionsToJson(ADoc.Exceptions);
+    else BindText(AQ.ParamByName('ej'), ExceptionsToJson(ADoc.Exceptions));
     SetNullableText(AQ, 'ex', ADoc.ExampleText);
     if Length(ADoc.SeeAlso) = 0 then AQ.ParamByName('sj').Clear
-    else AQ.ParamByName('sj').Value:= SeeAlsoToJson(ADoc.SeeAlso);
+    else BindText(AQ.ParamByName('sj'), SeeAlsoToJson(ADoc.SeeAlso));
     SetNullableText(AQ, 'since', ADoc.SinceText);
     AQ.ParamByName('dep').AsInteger:= Ord(ADoc.Deprecated);
     AQ.ParamByName('sl').AsInteger:= ADoc.StartLine;
@@ -21532,7 +21532,7 @@ procedure TSQLiteSymbolStore.PutSymbolFacts(const AFacts: TSymbolFacts);
   procedure SetNullableText(AQ: TFDQuery; const AParamName: string; const AValue: string);
   begin
     var P:= AQ.ParamByName(AParamName);
-    if AValue = '' then P.Clear else P.Value:= AValue;
+    if AValue = '' then P.Clear else BindText(P, AValue);
   end;
 
   procedure BindFacts(AQ: TFDQuery);
@@ -21588,7 +21588,7 @@ begin
       FQPutMustWrites.ParamByName('sid').DataType:= ftLargeint;
       FQPutMustWrites.Prepare;
     end;
-    FQPutMustWrites.ParamByName('mw' ).Value     := AFacts.MustWrites;
+    BindText(FQPutMustWrites.ParamByName('mw' ), AFacts.MustWrites);
     FQPutMustWrites.ParamByName('sid').AsLargeInt:= AFacts.SymbolId;
     FQPutMustWrites.ExecSQL;
   end;
@@ -21604,7 +21604,7 @@ begin
       FQPutIndexFacts.ParamByName('sid').DataType:= ftLargeint;
       FQPutIndexFacts.Prepare;
     end;
-    FQPutIndexFacts.ParamByName('xf' ).Value     := AFacts.IndexFacts;
+    BindText(FQPutIndexFacts.ParamByName('xf' ), AFacts.IndexFacts);
     FQPutIndexFacts.ParamByName('sid').AsLargeInt:= AFacts.SymbolId;
     FQPutIndexFacts.ExecSQL;
   end;
@@ -21659,8 +21659,8 @@ begin
         Q.ParamByName('sid').AsLargeInt:= R.SymbolId;
         { Clear, not AsString := '': an empty string would flip DataType and
           break the next call (the PutSymbolFacts.SetNullableText lesson). }
-        if R.Summary = '' then Q.ParamByName('es').Clear else Q.ParamByName('es').Value:= R.Summary;
-        if R.Witness = '' then Q.ParamByName('ew').Clear else Q.ParamByName('ew').Value:= R.Witness;
+        if R.Summary = '' then Q.ParamByName('es').Clear else BindText(Q.ParamByName('es'), R.Summary);
+        if R.Witness = '' then Q.ParamByName('ew').Clear else BindText(Q.ParamByName('ew'), R.Witness);
         Q.ExecSQL;
       end;
       FConn.Commit;
@@ -22119,9 +22119,9 @@ var
     try
       Q.Connection:= FConn;
       Q.SQL.Text:= Sql;
-      Q.ParamByName('q').AsString:= AMatch;
+      BindText(Q.ParamByName('q'), AMatch);
       Q.ParamByName('n').AsInteger:= AMax;
-      for I:= 0 to High(Kinds) do Q.ParamByName('k' + IntToStr(I)).AsString:= Kinds[I];
+      for I:= 0 to High(Kinds) do BindText(Q.ParamByName('k' + IntToStr(I)), Kinds[I]);
       Q.Open;
       ColSid:= Q.FieldByName('sid');
       ColQn := Q.FieldByName('qn');
@@ -22662,9 +22662,9 @@ begin
     try
       QName.Connection:= FConn;
       QName.SQL.Text:= 'SELECT id, path FROM files WHERE path LIKE :n ESCAPE ''!''';
-      QName.ParamByName('n').AsString:= '%' +
+      BindText(QName.ParamByName('n'), '%' +
         StringReplace(StringReplace(StringReplace(ExtractFileName(APath), '!', '!!', [rfReplaceAll]),
-          '%', '!%', [rfReplaceAll]), '_', '!_', [rfReplaceAll]);
+          '%', '!%', [rfReplaceAll]), '_', '!_', [rfReplaceAll]));
       QName.Open;
       while (Result = -1) and not QName.Eof do
       begin
@@ -23769,7 +23769,7 @@ end;
 
 procedure TSQLiteSymbolStore.ClearCompilerFindingsForFile(AFileId: Int64);
 begin
-  FConn.ExecSQL('DELETE FROM compiler_findings WHERE file_id = ?', [AFileId]);
+  ExecWide(FConn, 'DELETE FROM compiler_findings WHERE file_id = ?', [AFileId]);
 end;
 
 function TSQLiteSymbolStore.FileIdsWithCompilerErrors: TArray<Int64>;
@@ -23801,7 +23801,7 @@ end;
 
 procedure TSQLiteSymbolStore.SetFileCompiledAt(AFileId: Int64; AUnix: Int64);
 begin
-  FConn.ExecSQL('UPDATE files SET last_compiled_unix = ? WHERE id = ?', [AUnix, AFileId]);
+  ExecWide(FConn, 'UPDATE files SET last_compiled_unix = ? WHERE id = ?', [AUnix, AFileId]);
 end;
 
 function TSQLiteSymbolStore.GetFileCompiledAt(AFileId: Int64): Int64;
@@ -25862,7 +25862,7 @@ begin
     Q.Connection:= FConn;
     for U in AUnits do
       Keep.AddOrSetValue(LowerCase(NormalizeStoredPath(U.Path)), True);
-    Q.Open('SELECT id, path FROM files WHERE language = :l', [CHeaderLanguage]);
+    OpenWide(Q, 'SELECT id, path FROM files WHERE language = :l', [CHeaderLanguage]);
     while not Q.Eof do
     begin
       if not Keep.ContainsKey(LowerCase(Q.Fields[1].AsString)) then
@@ -25879,7 +25879,7 @@ begin
       begin
         Stored:= NormalizeStoredPath(U.Path);
         { SELECT-then-INSERT/UPDATE, not ON CONFLICT: the Win32 FireDAC sqlite predates upsert. }
-        Q.Open('SELECT id FROM files WHERE path = :p', [Stored]);
+        OpenWide(Q, 'SELECT id FROM files WHERE path = :p', [Stored]);
         Fid:= if Q.Eof then 0 else Q.Fields[0].AsLargeInt;
         Q.Close;
         Q.SQL.Text:= if Fid = 0 then
@@ -25894,11 +25894,11 @@ begin
         Q.ExecSQL;
         if Fid = 0 then
         begin
-          Q.Open('SELECT id FROM files WHERE path = :p', [Stored]);
+          OpenWide(Q, 'SELECT id FROM files WHERE path = :p', [Stored]);
           Fid:= Q.Fields[0].AsLargeInt;
           Q.Close;
         end;
-        Q.ExecSQL('DELETE FROM unit_uses WHERE file_id = :f', [Fid]);
+        ExecWide(Q, 'DELETE FROM unit_uses WHERE file_id = :f', [Fid]);
         for Use in U.Entries do
         begin
           Q.SQL.Text:= 'INSERT INTO unit_uses (file_id, unit_name, unit_name_norm, section, ' +
@@ -28289,7 +28289,7 @@ begin
     { the pass's own rows (dst_index >= 0 on a 'global' row), in the files it re-derives }
     var DelSql: string:= 'DELETE FROM data_flows WHERE dst_kind IN (:dk, :fk) AND src_kind = :sk AND dst_index >= 0';
     if Filter <> '' then DelSql:= DelSql + ' AND file_id IN (SELECT DISTINCT refs.file_id FROM refs WHERE 1 = 1' + Filter + ')';
-    AConn.ExecSQL(DelSql, [DF_DST_GLOBAL, DF_DST_FIELD, DF_SRC_ARGOUT]);
+    ExecWide(AConn, DelSql, [DF_DST_GLOBAL, DF_DST_FIELD, DF_SRC_ARGOUT]);
     QTgt.Connection:= AConn;
     QTgt.SQL.Text  := ARG_CALLEE_SQL;
     QSig.Connection:= AConn;

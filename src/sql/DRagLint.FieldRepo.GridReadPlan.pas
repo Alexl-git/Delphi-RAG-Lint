@@ -204,6 +204,7 @@ function ApplyGridRead(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Math,
   System.Hash,
   System.Generics.Collections,
@@ -338,7 +339,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open(SQL_TABLE_FIELDS, [pTable]);
+    OpenWide(VQuery, SQL_TABLE_FIELDS, [pTable]);
     VEntryCode := FrKindToCode(frkGraphical);
     while not VQuery.Eof do
     begin

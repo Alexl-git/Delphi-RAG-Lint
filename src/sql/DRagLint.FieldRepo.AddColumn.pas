@@ -74,6 +74,7 @@ procedure CompleteNewRow(pQuery: TFDQuery; pPosition: Integer);
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   Data.DB,
@@ -380,7 +381,7 @@ end;
 
 function NextFieldPosition(pRepo: TFDConnection; const pTable: string): Integer;
 begin
-  Result := if HoldsPrecision(pRepo) then Integer(pRepo.ExecSQLScalar(SQL_LAST_POSITION, [pTable])) + 1 else NOT_STATED;
+  Result := if HoldsPrecision(pRepo) then Integer(ScalarWide(pRepo, SQL_LAST_POSITION, [pTable])) + 1 else NOT_STATED;
 end;
 
 procedure CompleteNewRow(pQuery: TFDQuery; pPosition: Integer);

@@ -71,6 +71,7 @@ uses
   DRagLint.Lint.Config in '..\src\lint\DRagLint.Lint.Config.pas',
   DRagLint.Lint.MarkerHash in '..\src\lint\DRagLint.Lint.MarkerHash.pas',
   DRagLint.Lint.ProjectChecks.Parse in '..\src\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
+  DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Lint.RefTypeRules in '..\src\lint\DRagLint.Lint.RefTypeRules.pas',
   DRagLint.Lint.ReviewMarker in '..\src\lint\DRagLint.Lint.ReviewMarker.pas',
   DRagLint.Lint.RuleCatalog in '..\src\lint\DRagLint.Lint.RuleCatalog.pas',

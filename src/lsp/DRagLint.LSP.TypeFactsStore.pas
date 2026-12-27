@@ -83,6 +83,7 @@ function TypeFactsPathFor(const pIndexDb: string): string;
 implementation
 
 uses
+    DRagLint.Sql.WideBind,
     System.Variants
   , FireDAC.Stan.Def
   , FireDAC.Stan.Async
@@ -151,7 +152,7 @@ end;
 function TTypeFactsStore.Find(const pPath: string; pLine, pCol: Integer; out pFact: TTypeFact): Boolean;
 begin
   pFact:= Default(TTypeFact);
-  FFind.ParamByName('p').AsString:= pPath;
+  BindText(FFind.ParamByName('p'), pPath);
   FFind.ParamByName('l').AsInteger:= pLine;
   FFind.ParamByName('c').AsInteger:= pCol;
   FFind.Open;
@@ -217,7 +218,7 @@ begin
     Q.SQL.Text:= 'SELECT file_hash, line, col, name, signature, decl_kind, lsp_type_text, owner_qname, member_name, ' +
       'decl_path, decl_line, decl_hash, settings_hash, lsp_version, outcome, detail FROM type_facts ' +
       'WHERE file_path = :p COLLATE NOCASE ORDER BY line, col';
-    Q.ParamByName('p').AsString:= pPath;
+    BindText(Q.ParamByName('p'), pPath);
     Q.Open;   { column order = the SELECT list: the loop reads by index }
     while not Q.Eof do
     begin
@@ -249,24 +250,24 @@ end;
 
 procedure TTypeFactsStore.Put(const pFact: TTypeFact);
 begin
-  FPut.ParamByName('file_path').AsString    := pFact.FilePath;
-  FPut.ParamByName('file_hash').AsString    := pFact.FileHash;
+  BindText(FPut.ParamByName('file_path'), pFact.FilePath);
+  BindText(FPut.ParamByName('file_hash'), pFact.FileHash);
   FPut.ParamByName('line').AsInteger        := pFact.Line;
   FPut.ParamByName('col').AsInteger         := pFact.Col;
-  FPut.ParamByName('name').AsString         := pFact.Name;
-  FPut.ParamByName('signature').AsString    := pFact.Signature;
-  FPut.ParamByName('decl_kind').AsString    := pFact.DeclKind;
-  FPut.ParamByName('lsp_type_text').AsString:= pFact.LspTypeText;
-  FPut.ParamByName('owner_qname').AsString  := pFact.OwnerQName;
-  FPut.ParamByName('member_name').AsString  := pFact.MemberName;
-  FPut.ParamByName('decl_path').AsString    := pFact.DeclPath;
+  BindText(FPut.ParamByName('name'), pFact.Name);
+  BindText(FPut.ParamByName('signature'), pFact.Signature);
+  BindText(FPut.ParamByName('decl_kind'), pFact.DeclKind);
+  BindText(FPut.ParamByName('lsp_type_text'), pFact.LspTypeText);
+  BindText(FPut.ParamByName('owner_qname'), pFact.OwnerQName);
+  BindText(FPut.ParamByName('member_name'), pFact.MemberName);
+  BindText(FPut.ParamByName('decl_path'), pFact.DeclPath);
   FPut.ParamByName('decl_line').AsInteger   := pFact.DeclLine;
-  FPut.ParamByName('decl_hash').AsString    := pFact.DeclHash;
-  FPut.ParamByName('settings_hash').AsString:= pFact.SettingsHash;
-  FPut.ParamByName('lsp_version').AsString  := pFact.LspVersion;
-  FPut.ParamByName('outcome').AsString      := OutcomeName(pFact.Outcome);
-  FPut.ParamByName('detail').AsString       := pFact.Detail;
-  FPut.ParamByName('asked_at').AsString     := FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now);
+  BindText(FPut.ParamByName('decl_hash'), pFact.DeclHash);
+  BindText(FPut.ParamByName('settings_hash'), pFact.SettingsHash);
+  BindText(FPut.ParamByName('lsp_version'), pFact.LspVersion);
+  BindText(FPut.ParamByName('outcome'), OutcomeName(pFact.Outcome));
+  BindText(FPut.ParamByName('detail'), pFact.Detail);
+  BindText(FPut.ParamByName('asked_at'), FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now));
   FPut.ExecSQL;
 end;
 
@@ -282,12 +283,12 @@ end;
 
 function TTypeFactsStore.GetMeta(const pKey: string): string;
 begin
-  Result:= VarToStr(FConn.ExecSQLScalar('SELECT value FROM meta WHERE key = :k', [pKey]));
+  Result:= VarToStr(ScalarWide(FConn, 'SELECT value FROM meta WHERE key = :k', [pKey]));
 end;
 
 procedure TTypeFactsStore.SetMeta(const pKey, pValue: string);
 begin
-  FConn.ExecSQL('INSERT OR REPLACE INTO meta (key, value) VALUES (:k, :v)', [pKey, pValue]);
+  ExecWide(FConn, 'INSERT OR REPLACE INTO meta (key, value) VALUES (:k, :v)', [pKey, pValue]);
 end;
 
 procedure TTypeFactsStore.BeginBatch;

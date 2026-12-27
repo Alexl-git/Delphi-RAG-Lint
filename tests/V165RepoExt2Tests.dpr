@@ -14,6 +14,7 @@ uses
   DRagLint.Lint.Config,
   DRagLint.Storage.SQLite,
   DRagLint.V151.Api,
+  DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.V164.RepoFacts in '..\src\lint\v164\DRagLint.V164.RepoFacts.pas',
   DRagLint.V165.REPO.Ext2 in '..\src\lint\v165\DRagLint.V165.REPO.Ext2.pas',
   DRagLint.Analysis.Purity in '..\src\analysis\DRagLint.Analysis.Purity.pas',

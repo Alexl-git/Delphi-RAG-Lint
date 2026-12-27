@@ -11,6 +11,7 @@ uses
   System.SysUtils,
   DRagLint.Core.Model          in '..\..\..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Core.Interfaces     in '..\..\..\src\core\DRagLint.Core.Interfaces.pas',
+  DRagLint.Sql.WideBind in '..\..\..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Storage.SQLite      in '..\..\..\src\storage\DRagLint.Storage.SQLite.pas',
   DRagLint.Lint.InitSections   in '..\..\..\src\lint\DRagLint.Lint.InitSections.pas';
 

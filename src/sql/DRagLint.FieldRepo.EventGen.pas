@@ -376,6 +376,7 @@ function RenderEventGenJson(const pPlan: TEventGenPlan): string;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.StrUtils,
   System.Hash,
   System.JSON,
@@ -1191,7 +1192,7 @@ begin
     VQuery.Connection := pConn;
     if SameText(pLayout, EVENTGEN_LAYOUT_TABLE) then
     begin
-      VQuery.Open(SQL_FIELD_BODIES, [pTableName]);
+      OpenWide(VQuery, SQL_FIELD_BODIES, [pTableName]);
       while not VQuery.Eof do
       begin
         AddRow(Result, VQuery.Fields[COL_FIELD].AsString, EVENT_DISPLAY_TEXT, VQuery.Fields[COL_TEXT].AsString,
@@ -1202,7 +1203,7 @@ begin
       end;
       VQuery.Close;
     end;
-    VQuery.Open(SQL_LAYOUT_BODIES, [pTableName, pLayout]);
+    OpenWide(VQuery, SQL_LAYOUT_BODIES, [pTableName, pLayout]);
     while not VQuery.Eof do
     begin
       AddRow(Result, VQuery.Fields[COL_FIELD].AsString, VQuery.Fields[COL_EVENT].AsString,
@@ -1222,7 +1223,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open(SQL_FIELD_NAMES, [pTableName]);
+    OpenWide(VQuery, SQL_FIELD_NAMES, [pTableName]);
     while not VQuery.Eof do
     begin
       Result := Result + [Trim(VQuery.Fields[COL_FIELD].AsString)];

@@ -17,6 +17,7 @@ unit DRagLint.Refactor.ExtractSuperclass;
 interface
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
 
 type

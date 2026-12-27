@@ -556,6 +556,7 @@ function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: T
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.StrUtils,
   System.RegularExpressions,
   System.Hash,
@@ -2222,7 +2223,7 @@ begin
   try
     VQuery.Connection := pConn;
     VQuery.SQL.Text := SQL_ROWS;
-    VQuery.ParamByName('T').AsString := pTableName;
+    BindText(VQuery.ParamByName('T'), pTableName);
     VQuery.Open;
     VFields := [VQuery.FieldByName('FIELD_NAME'), VQuery.FieldByName('FIELD_KIND'), VQuery.FieldByName('UNBOUND_KIND'),
       VQuery.FieldByName('DISPLAY_LABEL'), VQuery.FieldByName('DISPLAY_WIDTH'), VQuery.FieldByName('GRID_DISPLAYTEXT_BODY'),

@@ -1271,6 +1271,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Lint.InReach,
   System.StrUtils
   , System.RegularExpressions
@@ -2491,7 +2492,7 @@ begin
   try
     Query.Connection:= (FCtx.Store as TSQLiteSymbolStore).GetConnection;
     Query.SQL.Text  := ASql;
-    Query.ParamByName('n').AsString:= AName;
+    BindText(Query.ParamByName('n'), AName);
     Query.Open;
     Result:= not Query.Eof;
   finally

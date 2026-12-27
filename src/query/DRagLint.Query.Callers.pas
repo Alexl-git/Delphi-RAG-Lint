@@ -760,6 +760,7 @@ function ParamModeAt(const ASig: string; AIndex: Integer): string;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes, { 2.1 N27: TThread -- the thread a use-directions run belongs to }
   System.IOUtils,
@@ -819,8 +820,8 @@ begin
     Q.Connection:= TSQLiteSymbolStore(Obj).GetConnection;
     Q.ResourceOptions.MacroCreate:= False;
     Q.SQL.Text:= Format(SQL_SITES, [CallsOnlyEdgeSql('ce', TSQLiteSymbolStore(Obj).HasCallEdgeKind), ExternalRoutineOnlySql('r')]); { 1.68: call sites only }
-    Q.ParamByName('n' ).AsString:= Trim(AName);
-    Q.ParamByName('n2').AsString:= Trim(AName);
+    BindText(Q.ParamByName('n' ), Trim(AName));
+    BindText(Q.ParamByName('n2'), Trim(AName));
     Q.Open;
     var LastSite: string:= '';
     while not Q.Eof do

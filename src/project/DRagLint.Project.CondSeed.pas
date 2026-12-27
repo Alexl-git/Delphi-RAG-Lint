@@ -99,6 +99,7 @@ function SaveCondSeed(const AStore: ISymbolStore; const APlan: TCondSeedPlan): s
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.SysUtils,
@@ -352,8 +353,8 @@ begin
       [T, AFiles.Lo, AFiles.Hi])) do
       Sources:= Sources + [R[0]];
   for var S: string in Sources do
-    AConn.ExecSQL(ADD_FILE, [S, ShaOf(S), if MatchText(S, APlan.CopyPaths) then '' else IncludeHits(S, APlan.SearchPaths)]);  // dl:ok query-in-loop@1b35 -- REVIEWED 2026-12-16 LIBSPEED: one row per copied unit and include (1-200)
-  for var I: Integer:= 0 to High(APlan.CopyPaths) do AConn.ExecSQL(ADD_COPY, [I, APlan.CopyPaths[I]]);  // dl:ok query-in-loop@f3ba -- REVIEWED 2026-12-16 LIBSPEED: one row per copied unit (1-100)
+    ExecWide(AConn, ADD_FILE, [S, ShaOf(S), if MatchText(S, APlan.CopyPaths) then '' else IncludeHits(S, APlan.SearchPaths)]);  // dl:ok query-in-loop@1b35 -- REVIEWED 2026-12-16 LIBSPEED: one row per copied unit and include (1-200)
+  for var I: Integer:= 0 to High(APlan.CopyPaths) do ExecWide(AConn, ADD_COPY, [I, APlan.CopyPaths[I]]);  // dl:ok query-in-loop@f3ba -- REVIEWED 2026-12-16 LIBSPEED: one row per copied unit (1-100)
   if ScalarOf(AConn, Format('SELECT COUNT(*) FROM seed.' + SEED_COPIES + ' WHERE id <> ordinal + %d', [AFiles.Lo])) > 0 then
     raise ESeedRefused.Create('the copies'' file ids are not in copy order');
 end;

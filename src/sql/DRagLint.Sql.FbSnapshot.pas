@@ -223,10 +223,10 @@ begin
 
         QIns.Connection:= SQLite;
         QIns.Sql.Text:= 'INSERT INTO fb_relations(name, owner, system_flag, description, snapshot_at) ' + 'VALUES (:n, :o, :sf, :d, :sa) ';
-        QIns.Params.ParamByName('n' ).DataType:= ftString;
-        QIns.Params.ParamByName('o' ).DataType:= ftString;
+        QIns.Params.ParamByName('n' ).DataType:= ftWideString;
+        QIns.Params.ParamByName('o' ).DataType:= ftWideString;
         QIns.Params.ParamByName('sf').DataType:= ftInteger;
-        QIns.Params.ParamByName('d' ).DataType:= ftString;
+        QIns.Params.ParamByName('d' ).DataType:= ftWideString;
         QIns.Params.ParamByName('sa').DataType:= ftLargeint;
         QIns.Prepare;
 
@@ -265,16 +265,16 @@ begin
         QIns.Sql.Text:= 'INSERT INTO fb_columns(' + '  relation_id, name, position, field_source, field_type, ' + '  field_length, field_scale, field_precision, nullable, ' +
         '  default_value, description, snapshot_at) ' + 'VALUES (:rid, :n, :p, :src, :ft, :fl, :fsc, :fpr, :nul, :def, :d, :sa)';
         QIns.Params.ParamByName('rid').DataType:= ftLargeint;
-        QIns.Params.ParamByName('n'  ).DataType:= ftString;
+        QIns.Params.ParamByName('n'  ).DataType:= ftWideString;
         QIns.Params.ParamByName('p'  ).DataType:= ftInteger;
-        QIns.Params.ParamByName('src').DataType:= ftString;
+        QIns.Params.ParamByName('src').DataType:= ftWideString;
         QIns.Params.ParamByName('ft' ).DataType:= ftInteger;
         QIns.Params.ParamByName('fl' ).DataType:= ftInteger;
         QIns.Params.ParamByName('fsc').DataType:= ftInteger;
         QIns.Params.ParamByName('fpr').DataType:= ftInteger;
         QIns.Params.ParamByName('nul').DataType:= ftInteger;
-        QIns.Params.ParamByName('def').DataType:= ftString;
-        QIns.Params.ParamByName('d'  ).DataType:= ftString;
+        QIns.Params.ParamByName('def').DataType:= ftWideString;
+        QIns.Params.ParamByName('d'  ).DataType:= ftWideString;
         QIns.Params.ParamByName('sa' ).DataType:= ftLargeint;
         QIns.Prepare;
 
@@ -326,11 +326,11 @@ begin
           QIns.Connection:= SQLite;
           QIns.Sql.Text:= 'INSERT INTO fb_field_info(field_name, table_name, display_label, ' + '  display_format, edit_format, visible, triggered, ' +
           '  display_width, fib_version, snapshot_at) VALUES ' + '(:fn, :tn, :dl, :df, :ef, :v, :tr, :w, :ver, :sa)';
-          QIns.Params.ParamByName('fn' ).DataType:= ftString;
-          QIns.Params.ParamByName('tn' ).DataType:= ftString;
-          QIns.Params.ParamByName('dl' ).DataType:= ftString;
-          QIns.Params.ParamByName('df' ).DataType:= ftString;
-          QIns.Params.ParamByName('ef' ).DataType:= ftString;
+          QIns.Params.ParamByName('fn' ).DataType:= ftWideString;
+          QIns.Params.ParamByName('tn' ).DataType:= ftWideString;
+          QIns.Params.ParamByName('dl' ).DataType:= ftWideString;
+          QIns.Params.ParamByName('df' ).DataType:= ftWideString;
+          QIns.Params.ParamByName('ef' ).DataType:= ftWideString;
           QIns.Params.ParamByName('v'  ).DataType:= ftInteger;
           QIns.Params.ParamByName('tr' ).DataType:= ftInteger;
           QIns.Params.ParamByName('w'  ).DataType:= ftInteger;
@@ -377,17 +377,17 @@ begin
           '  name_generator, key_field, update_table_name, ' + '  update_only_modified_fields, conditions, fib_version, ' +
           '  snapshot_at) VALUES (:dsid, :desc, :ss, :us, :is_, :ds, :rs, ' + '  :ng, :kf, :utn, :uomf, :c, :ver, :sa)';
           QIns.Params.ParamByName('dsid').DataType:= ftInteger;
-          QIns.Params.ParamByName('desc').DataType:= ftString;
-          QIns.Params.ParamByName('ss'  ).DataType:= ftString;
-          QIns.Params.ParamByName('us'  ).DataType:= ftString;
-          QIns.Params.ParamByName('is_' ).DataType:= ftString;
-          QIns.Params.ParamByName('ds'  ).DataType:= ftString;
-          QIns.Params.ParamByName('rs'  ).DataType:= ftString;
-          QIns.Params.ParamByName('ng'  ).DataType:= ftString;
-          QIns.Params.ParamByName('kf'  ).DataType:= ftString;
-          QIns.Params.ParamByName('utn' ).DataType:= ftString;
+          QIns.Params.ParamByName('desc').DataType:= ftWideString;
+          QIns.Params.ParamByName('ss'  ).DataType:= ftWideString;
+          QIns.Params.ParamByName('us'  ).DataType:= ftWideString;
+          QIns.Params.ParamByName('is_' ).DataType:= ftWideString;
+          QIns.Params.ParamByName('ds'  ).DataType:= ftWideString;
+          QIns.Params.ParamByName('rs'  ).DataType:= ftWideString;
+          QIns.Params.ParamByName('ng'  ).DataType:= ftWideString;
+          QIns.Params.ParamByName('kf'  ).DataType:= ftWideString;
+          QIns.Params.ParamByName('utn' ).DataType:= ftWideString;
           QIns.Params.ParamByName('uomf').DataType:= ftInteger;
-          QIns.Params.ParamByName('c'   ).DataType:= ftString;
+          QIns.Params.ParamByName('c'   ).DataType:= ftWideString;
           QIns.Params.ParamByName('ver' ).DataType:= ftInteger;
           QIns.Params.ParamByName('sa'  ).DataType:= ftLargeint;
           QIns.Prepare;
@@ -438,9 +438,9 @@ begin
           QSrc.Open;
           QIns.Connection:= SQLite;
           QIns.Sql.Text:= 'INSERT INTO fb_enum_values(enum_name, value_code, value_label, ' + '  snapshot_at) VALUES (:en, :vc, :vl, :sa)';
-          QIns.Params.ParamByName('en').DataType:= ftString;
-          QIns.Params.ParamByName('vc').DataType:= ftString;
-          QIns.Params.ParamByName('vl').DataType:= ftString;
+          QIns.Params.ParamByName('en').DataType:= ftWideString;
+          QIns.Params.ParamByName('vc').DataType:= ftWideString;
+          QIns.Params.ParamByName('vl').DataType:= ftWideString;
           QIns.Params.ParamByName('sa').DataType:= ftLargeint;
           QIns.Prepare;
           while not QSrc.Eof do

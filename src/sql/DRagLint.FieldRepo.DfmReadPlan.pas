@@ -684,6 +684,7 @@ function FrFieldPropGroups(const pProps: string): TArray<string>;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
@@ -3221,7 +3222,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
-    VQuery.Open(SQL_FIELD_ROW, [pRow.TableName, pRow.FieldName]);
+    OpenWide(VQuery, SQL_FIELD_ROW, [pRow.TableName, pRow.FieldName]);
     VKind := PlanKind(pFacts, pRow, VQuery);
     VFirst := FChanges.Count;
     for VColumn in pFacts.Columns do
@@ -3332,7 +3333,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
-    VQuery.Open(SQL_GRID_FORM, [pForm]);
+    OpenWide(VQuery, SQL_GRID_FORM, [pForm]);
     VViewClass := VQuery.FindField(REPO_COL_VIEW_CLASS);
     VForm := VQuery.FieldByName(COL_FORM);
     VView := VQuery.FieldByName(COL_VIEW);
@@ -4090,7 +4091,7 @@ begin
   try
     VQuery.Connection := pRepo;
     // design 2.8: a derived row (DERIVED_KIND set) is computed by code, not table data: never offered as a column
-    VQuery.Open(if RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_DERIVED then SQL_TABLE_FIELDS_PLAIN else SQL_TABLE_FIELDS,
+    OpenWide(VQuery, if RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_DERIVED then SQL_TABLE_FIELDS_PLAIN else SQL_TABLE_FIELDS,
       [pTable]);
     VName := VQuery.FieldByName(COL_FIELD);
     VKind := VQuery.FieldByName(COL_KIND);
@@ -4141,7 +4142,7 @@ end;
 { pPosition: FIELD_POSITION of an add-column; below 0 = the repository has none. }
 procedure ApplyField(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem; pPosition: Integer);
 begin
-  pQuery.Open(SQL_FIELD_ROW, [pItem.TableName, pItem.FieldName]);
+  OpenWide(pQuery, SQL_FIELD_ROW, [pItem.TableName, pItem.FieldName]);
   if (pChange.Op in [fcoInsert, fcoAddColumn]) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist (select its insert too)' else 'already exists']);
@@ -4163,7 +4164,7 @@ end;
 { A DL_DATASET_HOMES row (schema 9, 1.67 TT-1): an insert of its columns, or an update of one. }
 procedure ApplyHome(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem);
 begin
-  pQuery.Open(SQL_HOME_ROW, [pItem.TableName]);
+  OpenWide(pQuery, SQL_HOME_ROW, [pItem.TableName]);
   if (pChange.Op = fcoInsert) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist' else 'already exists']);
@@ -4180,7 +4181,7 @@ end;
 
 procedure ApplyGrid(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem);
 begin
-  pQuery.Open(SQL_GRID_ROW, [pItem.FormName, pItem.ViewName, pItem.ColumnName]);
+  OpenWide(pQuery, SQL_GRID_ROW, [pItem.FormName, pItem.ViewName, pItem.ColumnName]);
   if (pChange.Op = fcoInsert) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist' else 'already exists']);
@@ -4210,7 +4211,7 @@ var
   VRel, VPos, VChild, VParent: TField;
 begin
   VName := pItem.Columns[0].Value;
-  pQuery.Open(SQL_RELATION_ROW, [VName]);
+  OpenWide(pQuery, SQL_RELATION_ROW, [VName]);
   if not pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s already exists', [pChange.Id, pChange.Target]);
   pQuery.Append;
@@ -4221,7 +4222,7 @@ begin
       SetColumn(pQuery, VPair.Name, VPair.Value);
   pQuery.Post;
   pQuery.Close;
-  pQuery.Open(SQL_RELATION_COLUMNS, [VName]);
+  OpenWide(pQuery, SQL_RELATION_COLUMNS, [VName]);
   VRel := pQuery.FieldByName(COL_RELATION);
   VPos := pQuery.FieldByName('POSITION');
   VChild := pQuery.FieldByName('CHILD_COLUMN');
@@ -4255,20 +4256,20 @@ var
 begin
   VTable := ItemValue(pItem, COL_TABLE);
   VField := ItemValue(pItem, COL_FIELD);
-  pQuery.Open(SQL_FIELD_ROW, [VTable, VField]);
+  OpenWide(pQuery, SQL_FIELD_ROW, [VTable, VField]);
   if pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: %s needs the row DL_FIELDS_INFO %s|%s (select its insert too)',
       [pChange.Id, pChange.Target, VTable, VField]);
   pQuery.Close;
   for VStep in SplitInputPath(ItemValue(pItem, COL_PATH)) do
   begin
-    pQuery.Open(SQL_RELATION_ROW, [VStep]);  // dl:ok query-in-loop@1321 -- REVIEWED 2026-11-26 loop runs over the few steps of one relation path
+    OpenWide(pQuery, SQL_RELATION_ROW, [VStep]);  // dl:ok query-in-loop@1321 -- REVIEWED 2026-11-26 loop runs over the few steps of one relation path
     if pQuery.Eof then
       raise ERepoError.CreateFmt('change %d: %s needs the relation %s in DL_RELATIONS (select its insert too)',
         [pChange.Id, pChange.Target, VStep]);
     pQuery.Close;
   end;
-  pQuery.Open(SQL_INPUT_ROW, [VTable, VField, ItemValue(pItem, COL_BINDING), ItemValue(pItem, COL_ALIAS)]);
+  OpenWide(pQuery, SQL_INPUT_ROW, [VTable, VField, ItemValue(pItem, COL_BINDING), ItemValue(pItem, COL_ALIAS)]);
   if (pChange.Op = fcoInsert) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist' else 'already exists']);
