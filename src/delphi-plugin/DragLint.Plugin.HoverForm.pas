@@ -785,6 +785,7 @@ uses
   , Vcl.Themes              // StyleServices / TStyleManager (themed bg for opted-out controls)
   , DRagLint.Hover.Contrast // EnsureReadable (T1)
   , DragLint.Plugin.WindowFit
+  , DragLint.Plugin.MessageLoop
   , DragLint.Plugin.Theme   // session 27: shared IDE theming (was duplicated here)
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
@@ -820,7 +821,7 @@ const
     'function', 'procedure', 'constructor', 'destructor', 'const', 'var',
     'out', 'array', 'of', 'string', 'set', 'record', 'class');
 
-procedure OpenSourceAt(const AFile: string; ALine: Integer);
+procedure OpenNow(const AFile: string; ALine: Integer);
 var
   ActSvc: IOTAActionServices;
   EdSvc : IOTAEditorServices;
@@ -871,6 +872,12 @@ begin
       View.Paint;
     end;
   end;
+end;
+
+procedure OpenSourceAt(const AFile: string; ALine: Integer);
+begin
+  var FileName: string:= AFile;
+  RunInMessageLoop(procedure begin OpenNow(FileName, ALine); end);
 end;
 
 /// <summary>How many caller rows to display: all when total &lt;= 15, else 10.</summary>

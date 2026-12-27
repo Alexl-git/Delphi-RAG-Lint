@@ -52,6 +52,16 @@ type
     [TestCase('168', '168')]
     [TestCase('192', '192')]
     procedure FontQuestionOnAnotherMonitor(pPPI: Integer);
+    /// <summary>A question of the menu that compares two indexes asks for the second one.</summary>
+    [Test]
+    procedure AsksForTheOtherIndex;
+    /// <summary>Work that a queued closure gives to the message loop runs after the other closures of the same batch, so it can
+    /// wait for a thread that stands in Synchronize.</summary>
+    [Test]
+    procedure RunsAfterTheQueuedBatch;
+    /// <summary>Auto-Document reads the index by project: the engine refuses a folder for the index of a project.</summary>
+    [Test]
+    procedure AutoDocumentReadsTheProject;
     /// <summary>The component a line of a form file belongs to.</summary>
     [Test]
     [TestCase('form', '2,ShopForm')]
@@ -67,6 +77,7 @@ type
 implementation
 
 uses
+  System.Classes,
   System.JSON,
   System.SysUtils,
   System.Types,
@@ -77,6 +88,9 @@ uses
   Winapi.Windows,
   DragLint.Plugin.CodeLensCache,
   DragLint.Plugin.FontReport,
+  DragLint.Plugin.IndexJob,
+  DragLint.Plugin.MessageLoop,
+  DragLint.Plugin.ReportText,
   DragLint.Plugin.ThemeHook,
   DragLint.Plugin.WindowFit;
 
@@ -204,22 +218,10 @@ begin
   end;
 end;
 
-type
-  { the class name is the point: RAD Studio 13 }
-  THelpInsightWindowImpl = class(TForm);
-
 procedure TDLV290W41PluginTest.FindsHelpInsight;
 begin
-  var Insight: THelpInsightWindowImpl:= THelpInsightWindowImpl.CreateNew(nil);
-  try
-    Insight.HandleNeeded;
-    Assert.IsTrue(HelpInsightWindow = 0, 'hidden');
-    { not Show: the first ShowWindow of a process that was started hidden hides }
-    SetWindowPos(Insight.Handle, 0, 0, 0, 0, 0, SWP_SHOWWINDOW or SWP_NOSIZE or SWP_NOMOVE or SWP_NOZORDER or SWP_NOACTIVATE);
-    Assert.IsTrue(HelpInsightWindow = Insight.Handle, 'shown');
-  finally
-    Insight.Free;
-  end;
+  Assert.IsTrue(IsHelpInsightClass('THelpInsightWindowImpl'), 'RAD Studio 13');
+  Assert.IsFalse(IsHelpInsightClass('THintWindow'));
 end;
 
 procedure TDLV290W41PluginTest.FontQuestionOnAnotherMonitor(pPPI: Integer);
@@ -239,6 +241,56 @@ begin
   finally
     Form.Free;
   end;
+end;
+
+procedure TDLV290W41PluginTest.AsksForTheOtherIndex;
+begin
+  Assert.Contains(OtherIndexQuestion('sent-not-handled needs the other side: give --counterpart-db <index>'), 'two programs');
+  Assert.Contains(OtherIndexQuestion('architecture-delta needs the before side: give --counterpart-db <index of the earlier state>'), 'earlier state');
+  Assert.AreEqual('', OtherIndexQuestion('3 symbols are named Save'));
+  var Asked: string:= BuildAskCmdLine('C:\e\drag-lint.exe', 'sent-not-handled', 'project', 'C:\p\Main.pas', '', False);
+  Assert.AreEqual(Asked + ' --counterpart-db "C:\My Server\Server.sqlite"', AskCmdLineWithOtherIndex(Asked, 'C:\My Server\Server.sqlite'));
+end;
+
+procedure TDLV290W41PluginTest.RunsAfterTheQueuedBatch;
+const
+  WAIT_MS = 5000;
+var
+  Order: string;
+begin
+  Order:= '';
+  var Queued: THandle:= CreateEvent(nil, True, False, nil);
+  var Worker: TThread:= TThread.CreateAnonymousThread(
+    procedure
+    begin
+      TThread.Queue(nil,
+        procedure
+        begin
+          Order:= Order + 'queued ';
+          RunInMessageLoop(procedure begin Order:= Order + 'opened'; end);
+        end);
+      TThread.Queue(nil, procedure begin Order:= Order + 'minimap '; end);
+      SetEvent(Queued);
+    end);
+  Worker.Start;
+  try
+    Assert.AreEqual(Cardinal(WAIT_OBJECT_0), WaitForSingleObject(Queued, WAIT_MS));
+    CheckSynchronize;
+    Application.ProcessMessages;
+    Assert.AreEqual('queued minimap opened', Order);
+  finally
+    CloseHandle(Queued);
+  end;
+end;
+
+procedure TDLV290W41PluginTest.AutoDocumentReadsTheProject;
+const
+  READS = '"C:\e\drag-lint.exe" index --project "C:\p\Shop.dproj" --db "C:\p\_D-RAG\Shop.sqlite" --platform Win64';
+begin
+  var Lines: TArray<string>:= AutoDocumentBatch('C:\e\drag-lint.exe', 'C:\p\Shop.dproj', 'C:\p\_D-RAG\Shop.sqlite', 'Win64').Split([sLineBreak]);
+  Assert.AreEqual(READS + ' || exit /b 1', Lines[1]);
+  Assert.AreEqual('"C:\e\drag-lint.exe" document --project "C:\p\Shop.dproj" --apply --db "C:\p\_D-RAG\Shop.sqlite" || exit /b 1', Lines[2]);
+  Assert.AreEqual(READS, Lines[3]);
 end;
 
 procedure TDLV290W41PluginTest.ComponentOfALine(pLine: Integer; const pName: string);

@@ -77,6 +77,10 @@ function PopupBounds(const pAt: TPoint; pWidth, pHeight: Integer; const pWorkAre
 /// <remarks>The size stays.</remarks>
 function MovedOff(const pBounds, pOther, pWorkArea: TRect; pGap: Integer): TRect;
 
+/// <summary>Is this the class of the Help Insight window of RAD Studio?</summary>
+/// <param name="pClass">The class name of a window.</param>
+function IsHelpInsightClass(const pClass: string): Boolean;
+
 /// <summary>The Help Insight window RAD Studio shows now.</summary>
 /// <returns>Its handle; 0 when there is none.</returns>
 /// <remarks>Main thread only.</remarks>
@@ -210,14 +214,17 @@ begin
   end;
 end;
 
+function IsHelpInsightClass(const pClass: string): Boolean;
+begin
+  { coreide370.bpl; RAD Studio 13 shows THelpInsightWindowImpl, a class below THelpInsightWindow }
+  Result:= MatchText(pClass, ['THelpInsightWindowImpl', 'THelpInsightWindow']);
+end;
+
 { EnumThreadWindows callback: stores the first visible Help Insight window in the HWND at pFound. }
 function TakeHelpInsight(pWnd: HWND; pFound: LPARAM): BOOL; stdcall;
-const
-  { coreide370.bpl; RAD Studio 13 shows THelpInsightWindowImpl, a class below THelpInsightWindow }
-  HELP_INSIGHT_CLASSES: array[0..1] of string = ('THelpInsightWindowImpl', 'THelpInsightWindow');
 begin
   var Name: array[0..63] of Char;
-  Result:= not IsWindowVisible(pWnd) or (GetClassName(pWnd, Name, Length(Name)) = 0) or not MatchText(Name, HELP_INSIGHT_CLASSES);
+  Result:= not IsWindowVisible(pWnd) or (GetClassName(pWnd, Name, Length(Name)) = 0) or not IsHelpInsightClass(Name);
   if not Result then PHandle(pFound)^:= pWnd;
 end;
 

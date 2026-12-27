@@ -315,7 +315,9 @@ begin
   ExitCode:= RunCaptureStdout(FieldRepoCommandLine(Exe, 'info', Project, '--json'), Output, INFO_TIMEOUT_MS);
   if ExitCode <> 0 then
   begin
-    ShowRunResult('repo info', ExitCode, Output);
+    { the JSON answer names no reason }
+    RunCaptureStdout(FieldRepoCommandLine(Exe, 'info', Project, ''), Output, INFO_TIMEOUT_MS);
+    IdeShowMessage('drag-lint: the field repository of this project could not be opened.' + sLineBreak + sLineBreak + Trim(Output));
     Exit;
   end;
   RepoPath:= '';
