@@ -115,7 +115,6 @@ type
     function IsSystemAlias(const ASite: TAncestorSite; const AName: string; out ATarget: string; out AFileId: Int64): Boolean;
   end;
 
-type
   /// <summary>The units an index holds in more than one file, and which of the files a uses clause means.</summary>
   /// <remarks>Used by one resolve pass, inside its transaction. Not thread-safe.</remarks>
   TUnitCopies = class
@@ -267,11 +266,13 @@ begin
     end;
     LQuery.Close;
     LQuery.SQL.Text:= SQL_BIND_USE;
+    var LFile: TFDParam:= LQuery.ParamByName(P_FILE);
+    var LRow: TFDParam:= LQuery.ParamByName(P_ID);
     for LMove in LMoves do
     begin
-      LQuery.ParamByName(P_FILE).AsLargeInt:= LMove.FileId;
-      LQuery.ParamByName(P_ID).AsLargeInt:= LMove.Row;
-      LQuery.ExecSQL;
+      LFile.AsLargeInt:= LMove.FileId;
+      LRow.AsLargeInt:= LMove.Row;
+      LQuery.ExecSQL;  // dl:ok query-in-loop@262d -- one prepared UPDATE per uses entry that names another copy; none in an index without two copies of a unit
     end;
   finally
     LQuery.Free;

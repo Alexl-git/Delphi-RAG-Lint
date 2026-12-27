@@ -43,7 +43,7 @@ uses
   System.SysUtils
   , System.RegularExpressions
   ,
-  DRagLint.Core.Encoding;
+  DRagLint.Core.Encoding; // dl:unit DRagLint.Core.Encoding accepted -- the two constants are the one pattern of a name in the source
 
 const
   RE_CREF = '<(see|seealso|exception|permission)\s+cref\s*=\s*(?:"([^"]*)"|''([^'']*)'')[^>]*>(\s*<!-- drag-lint:auto)?';

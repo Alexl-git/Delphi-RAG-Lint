@@ -59,7 +59,7 @@ type
     [Test] procedure TemplateAloneIsUnresolved;
     /// <summary>A real unit whose file becomes a template: the incremental run unbinds the uses row.</summary>
     [Test] procedure UnitReplacedByTemplateUnbinds;
-    /// <summary>Control: two real units of one name bind to the first path, as before.</summary>
+    /// <summary>Two real units of one name bind to the first path; a third in the folder of the unit that uses it wins (2.10).</summary>
     [Test] procedure TwoRealUnitsKeepFirstPath;
     /// <summary>A real unit that declares little or nothing is the target, alone and with a template whose path sorts first.</summary>
     /// <param name="pShape">The shape of the unit (SparseUnit).</param>
@@ -229,10 +229,14 @@ end;
 
 procedure TDLV250LibBind25UnitTarget.TwoRealUnitsKeepFirstPath;
 begin
-  PutUnits('a_tpl', False, True);
+  PutUnits('a_tpl', False, False);
   Put('a_one' + FOO_FILE, TEXT_REAL);
+  Put('b_two' + FOO_FILE, TEXT_REAL);
   Index('1');
-  Assert.AreEqual('a_one' + FOO_FILE, Target('LbFoo'));
+  Assert.AreEqual('a_one' + FOO_FILE, Target('LbFoo'), 'both elsewhere');
+  Put(REAL_FILE, TEXT_REAL);
+  Index('1');
+  Assert.AreEqual(REAL_FILE, Target('LbFoo'), 'one beside the user');
 end;
 
 { A real unit LbFoo of the shape pShape. }

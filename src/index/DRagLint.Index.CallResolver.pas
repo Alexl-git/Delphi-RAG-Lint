@@ -6223,7 +6223,7 @@ const
 // True when C can start / continue a Pascal identifier.
 function IsIdentStart(C: Char): Boolean; inline;
 begin
-  Result:= (C = '_') or ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z')) or IsNameCharOutsideAscii(C);
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 function IsIdentPart(C: Char): Boolean; inline;
@@ -21054,7 +21054,7 @@ begin
      or not ContainsText(' ' + Mine.Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
   var Counted: TOracleStats:= FOracle.Stats;
   var Text   : TRcvTypeText:= AText;
-  var Lib    : string:= '';
+  var Lib    : string;
   FOracle.OwnUses:= FileOwnUses(ACallRef.FileId);
   try
     Lib:= BindExternally(ACallRef, AReceiver, 0, Text);

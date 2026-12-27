@@ -29478,7 +29478,7 @@ begin
     begin
       var Heir: TSymbol:= GetSymbolById(E.Key);
       var Late: TSymbol:= LateAncestor(Heir, E.Value, if E.Value.TypeArgs <> '' then GenericArity(E.Value.TypeArgs) else -1);
-      if (Late.Id <= 0) or (Late.Id = E.Key) or not (Late.Kind in [skClass, skInterface]) or CrossesGuiFramework(Heir, Late) then Continue;
+      if (Late.Id <= 0) or (Late.Id = E.Key) or (Late.Kind not in [skClass, skInterface]) or CrossesGuiFramework(Heir, Late) then Continue;
       B.Heir      := E.Key;
       B.Ordinal   := E.Value.Ordinal;
       B.Target    := Late.Id;
@@ -29491,14 +29491,19 @@ begin
       FConn.StartTransaction;
       try
         Q.SQL.Text:= 'UPDATE type_ancestors SET ancestor_symbol_id = :t, ancestor_file_id = :f, ancestor_kind = :k WHERE symbol_id = :s AND ordinal = :o';
+        var PTarget : TFDParam:= Q.ParamByName('t');
+        var PFile   : TFDParam:= Q.ParamByName('f');
+        var PKind   : TFDParam:= Q.ParamByName('k');
+        var PHeir   : TFDParam:= Q.ParamByName('s');
+        var POrdinal: TFDParam:= Q.ParamByName('o');
         for B in Bound do
         begin
-          Q.ParamByName('t').AsLargeInt  := B.Target;
-          Q.ParamByName('f').AsLargeInt  := B.TargetFile;
-          Q.ParamByName('k').AsWideString:= B.Kind;
-          Q.ParamByName('s').AsLargeInt  := B.Heir;
-          Q.ParamByName('o').AsInteger   := B.Ordinal;
-          Q.ExecSQL;
+          PTarget .AsLargeInt  := B.Target;
+          PFile   .AsLargeInt  := B.TargetFile;
+          PKind   .AsWideString:= B.Kind;
+          PHeir   .AsLargeInt  := B.Heir;
+          POrdinal.AsInteger   := B.Ordinal;
+          Q.ExecSQL;  // dl:ok query-in-loop@6087 -- one prepared UPDATE per ancestor row behind an alias, a few hundred in the largest set (JVCL: 255)
         end;
         FConn.Commit;
       except
