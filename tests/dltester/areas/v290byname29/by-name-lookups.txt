@@ -15,6 +15,9 @@ Lint.DeclBody | TDeclBodyReader.PrivateName | 1 | harmless -- takes only rows of
 Lint.DeclBody | TDeclBodyReader.BodyOf | 1 | harmless -- takes only rows of one known parent or file out of the answer
 Lint.DfmLoad | TDfmClasses.TypeCandidates | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
 Lint.DfmLoad | TDfmClasses.IsValueAlias | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
+Lint.DfmLoad | TDfmClasses.HasAliasBeside | 1 | harmless -- takes only an alias in the folder of the class and in a unit its own unit uses
+Lint.DfmLoad | TDfmClasses.Candidates | 1 | limit -- asked only when no used unit has the class or none is known; a class of the VCL goes first, several others are all given back
+Lint.DfmLoad | ValueOf | 1 | harmless -- all constants of the name must have the same value, else the default counts as not known
 Lint.DfmLoad | Verdict | 1 | limit -- the form reader takes the class that was registered at run time, in any unit; two classes of one name leave the answer open
 Lint.FixProof | TProof.Subscripts | 1 | harmless -- all declarations of the name must agree, else no fix
 Lint.FixScope | IsRtlName | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
