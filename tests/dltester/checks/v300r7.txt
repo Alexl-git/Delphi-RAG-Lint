@@ -8,6 +8,28 @@
 	.OldCalculated
 	.OldCalculatedReadFirst
 	.OldLookup
+@TDLTV300R7Test.FormOfModule
+	.PlainForm
+	.RibbonForm
+	.UnknownBase
+@TDLTV300R7Test.NoLibrary
+	.ButtonWithParent
+	.ConstructedAndLost
+	.FormShown
+	.FormWithOwner
+	.FormWithoutOwner
+	.FreedByWithInCallee
+	.GenericListLost
+	.IniFileLost
+	.ListOfUnknownUnit
+	.OnlyReadByWithInCallee
+	.OwnListLost
+	.StreamLost
+	.StringListFreed
+	.StringListHandedOver
+	.StringListLost
+	.StringListScopedUnit
+	.ThreadFreesItself
 @TDLTV300R7Test.TwoFrameworks
 	.ColorAndSwitch
 	.DeclaredUnderDefine

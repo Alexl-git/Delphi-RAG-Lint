@@ -138,8 +138,8 @@ type
     [TestCase('NewCalculated', 'oncalcfields-sets-datafield|FieldKind = fkCalculated|QTotal.Value := 1;|-', '|')]
     [TestCase('DataField', 'oncalcfields-sets-datafield||QTotal.Value := 1;|18', '|')]
     [TestCase('NotCalculated', 'oncalcfields-sets-datafield|Calculated = False|QTotal.Value := 1;|18', '|')]
-    [TestCase('OldCalculatedReadFirst', 'calc-field-read-before-calculated|Calculated = True|QTotal.Value := QTotal.Value + 1;|18', '|')]
-    [TestCase('DataFieldReadFirst', 'calc-field-read-before-calculated||QTotal.Value := QTotal.Value + 1;|-', '|')]
+    [TestCase('OldCalculatedReadFirst', 'calc-field-read-before-calculated|Calculated = True|if QTotal.Value = 0 then Beep;~  QTotal.Value := 1;|18', '|')]
+    [TestCase('DataFieldReadFirst', 'calc-field-read-before-calculated||if QTotal.Value = 0 then Beep;~  QTotal.Value := 1;|-', '|')]
     procedure CalcHandler(const pRule, pKind, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form and its unit, with a library that holds the VCL and FireMonkey.</summary>
     /// <param name="pRule">The rule.</param>
@@ -164,6 +164,38 @@ type
     [TestCase('ResourceInComment', 'form-resource-missing|Vcl.Forms|A: Integer;|{ $R *.dfm}|  Caption = ''x''|5', '|')]
     [TestCase('ResourceThere', 'form-resource-missing|Vcl.Forms|A: Integer;|{$R *.dfm }|  Caption = ''x''|-', '|')]
     procedure TwoFrameworks(const pRule, pUses, pField, pResource, pObjects, pLines: string);
+    /// <summary>A lost object of a well-known class is reported without any library index; the uses clause has to name its unit.</summary>
+    /// <param name="pUses">Uses clause of the unit.</param>
+    /// <param name="pText">Implementation part, ~ for a new line.</param>
+    /// <param name="pLines">Lines of the findings, - for none.</param>
+    [Test]
+    [TestCase('StringListLost', 'Classes|procedure P;~var L: TStringList;~begin~  L := TStringList.Create;~  L.Add(''x'');~  L.Sorted := True;~end;|8', '|')]
+    [TestCase('StringListScopedUnit', 'System.Classes|procedure P;~var L: TStringList;~begin~  L := TStringList.Create;~  L.Add(''x'');~end;|8', '|')]
+    [TestCase('StringListFreed', 'Classes|procedure P;~var L: TStringList;~begin~  L := TStringList.Create;~  try~    L.Add(''x'');~  finally~    L.Free;~  end;~end;|-', '|')]
+    [TestCase('StringListHandedOver', 'Classes|procedure P(R: TList);~var L: TStringList;~begin~  L := TStringList.Create;~  R.Add(L);~end;|-', '|')]
+    [TestCase('ListOfUnknownUnit', 'MyLists|procedure P;~var L: TStringList;~begin~  L := TStringList.Create;~  L.Add(''x'');~end;|-', '|')]
+    [TestCase('StreamLost', 'Classes|procedure P(const N: string);~var S: TFileStream;~begin~  S := TFileStream.Create(N, 0);~  S.Position := 0;~end;|8', '|')]
+    [TestCase('IniFileLost', 'IniFiles|procedure P;~var F: TIniFile;~begin~  F := TIniFile.Create(''a.ini'');~  F.WriteString(''a'', ''b'', ''c'');~end;|8', '|')]
+    [TestCase('GenericListLost', 'System.Generics.Collections|procedure P;~var L: TList<Integer>;~begin~  L := TList<Integer>.Create;~  L.Add(1);~end;|8', '|')]
+    [TestCase('ConstructedAndLost', 'Classes|procedure P;~begin~  TStringList.Create;~end;|7', '|')]
+    [TestCase('ThreadFreesItself', 'Classes|type~  TT = class(TThread)~  end;~procedure P;~var T: TT;~begin~  T := TT.Create(False);~  T.Resume;~end;|-', '|')]
+    [TestCase('OwnListLost', 'Classes|type~  TNames = class(TStringList)~  end;~procedure P;~var L: TNames;~begin~  L := TNames.Create;~  L.Add(''x'');~end;|11', '|')]
+    [TestCase('FormWithoutOwner', 'Classes, Forms|type~  TF = class(TForm)~  end;~procedure P;~var F: TF;~begin~  F := TF.Create(nil);~  F.ShowModal;~end;|11', '|')]
+    [TestCase('FormWithOwner', 'Classes, Forms|type~  TF = class(TForm)~  end;~procedure P;~var F: TF;~begin~  F := TF.Create(Application);~  F.ShowModal;~end;|-', '|')]
+    [TestCase('FreedByWithInCallee', 'Classes|procedure Done(S: TList);~begin~  with S do~  begin~    Clear;~    Free;~  end;~end;~procedure P;~var L: TList;~begin~  L := TList.Create;~  L.Add(nil);~  Done(L);~end;|-', '|')]
+    [TestCase('OnlyReadByWithInCallee', 'Classes|procedure Show(S: TList);~begin~  with S do~    Clear;~end;~procedure P;~var L: TList;~begin~  L := TList.Create;~  L.Add(nil);~  Show(L);~end;|13', '|')]
+    [TestCase('FormShown', 'Classes, Forms|type~  TF = class(TForm)~  end;~procedure P;~var F: TF;~begin~  F := TF.Create(nil);~  F.Show;~end;|-', '|')]
+    [TestCase('ButtonWithParent', 'Classes, Controls, StdCtrls|procedure P(W: TWinControl);~var B: TButton;~begin~  B := TButton.Create(nil);~  B.Parent := W;~end;|-', '|')]
+    procedure NoLibrary(const pUses, pText, pLines: string);
+    /// <summary>A data module that reaches the form variable of another unit is reported without a library index, also when the form
+    /// descends from a form class of a well-known third-party library.</summary>
+    /// <param name="pBase">The ancestor of the form class.</param>
+    /// <param name="pLines">The reported lines of the data module's unit, '-' for none.</param>
+    [Test]
+    [TestCase('PlainForm', 'TForm,11')]
+    [TestCase('RibbonForm', 'TdxRibbonForm,11')]
+    [TestCase('UnknownBase', 'TOtherThing,-')]
+    procedure FormOfModule(const pBase, pLines: string);
   end;
 
 implementation
@@ -174,8 +206,10 @@ uses
   DLT.Engine,
   DLT.Json,
   DLT.Paths,
+  DLT.Process,
   DLT.WorkDir;
 
+// positive-control: object-leak
 // positive-control: address-of-local-returned
 // positive-control: cleartext-protocol
 // positive-control: empty-db-password
@@ -297,6 +331,49 @@ begin
     if Item.Rule = pRule then Lines:= Lines + [Item.StartLine.ToString];
   Assert.AreEqual(pLines, if Lines = nil then NO_LINES else string.Join(' ', Lines));
 end;
+
+procedure TDLTV300R7Test.NoLibrary(const pUses, pText, pLines: string);
+begin
+  var Source: string:= TPath.Combine(FWork, 'U.pas');
+  var Db: string:= TPath.Combine(FWork, 'u.sqlite');
+  TFile.WriteAllText(Source, ('unit U;~interface~uses ' + pUses + ';~implementation~' + pText + '~end.~').Replace('~', #13#10), TEncoding.ASCII);
+  TDLEngine.Run(['index', Source, '--db', Db, '--library-db', 'none'], FWork);
+  var Found: TDLFindings;
+  TDLProcess.PlainDefaults:= True; { object-leak alone, without the maybe- rule the tester adds }
+  try
+    Found:= TDLJson.Findings(TDLEngine.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--rule', 'object-leak',
+      '--config', TPath.Combine(FWork, 'lint.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
+  Assert.IsTrue(Found.Parsed, 'lint-all gave no JSON');
+  var Lines: TArray<string>:= nil;
+  for var Item: TDLFinding in Found.Items do
+    if Item.Rule = 'object-leak' then Lines:= Lines + [Item.StartLine.ToString];
+  Assert.AreEqual(pLines, if Lines = nil then NO_LINES else string.Join(' ', Lines));
+end;
+
+procedure TDLTV300R7Test.FormOfModule(const pBase, pLines: string);
+const
+  MODULE = 'unit M;~interface~uses System.Classes, U;~type~  TM = class(TDataModule)~    procedure Go;~  end;~implementation~' +
+    'procedure TM.Go;~begin~  F.Caption := ''x'';~end;~end.~';
+begin
+  var Src: string:= TPath.Combine(FWork, 'src');
+  var Db: string:= TPath.Combine(FWork, 'm.sqlite');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'U.pas'), ('unit U;~interface~uses Forms;~type~  TF = class(' + pBase + ')~  end;~var F: TF;~implementation~end.~')
+    .Replace('~', #13#10), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Src, 'M.pas'), MODULE.Replace('~', #13#10), TEncoding.ASCII);
+  TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], FWork);
+  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--rule', 'datamodule-form-global',
+    '--config', TPath.Combine(FWork, 'lint.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
+  Assert.IsTrue(Found.Parsed, 'lint-all gave no JSON');
+  var Lines: TArray<string>:= nil;
+  for var Item: TDLFinding in Found.Items do
+    if Item.Rule = 'datamodule-form-global' then Lines:= Lines + [Item.StartLine.ToString];
+  Assert.AreEqual(pLines, if Lines = nil then NO_LINES else string.Join(' ', Lines));
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TDLTV300R7Test);
 

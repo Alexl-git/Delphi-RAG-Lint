@@ -1295,9 +1295,11 @@ var
   Anc: string;
 begin
   Result:= False;
-  if (ALibStore = nil) or (AStore = nil) then Exit;
+  if AStore = nil then Exit;
+  { 2.10: without a library the well-known components answer; Create(Self) of a form must not look like a leak }
   for Anc in AStore.UnresolvedAncestorNames(ATypeName, AFileId) do
-    if ALibStore.IsDescendantOf(Anc, 'TComponent', 0) or SameText(Anc, 'TComponent') then Exit(True);
+    if SameText(Anc, 'TComponent') or TKnownClasses.IsComponent(TKnownClasses.Find(AStore, AFileId, Anc))
+       or ((ALibStore <> nil) and ALibStore.IsDescendantOf(Anc, 'TComponent', 0)) then Exit(True);
 end;
 
 function ConstructorTransfersOwnership(const AConstructorNode: TTSNode; const ASrc: TBytes;  // dl:ok too-many-exit-points@0f60 -- REVIEWED 2026-11-21 SLZ-S04: 11 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
@@ -6523,6 +6525,26 @@ begin
   Result := Fallback;
 end;
 
+{ True when AWith is a with statement over the parameter APName whose body calls a bare Free, Destroy or DisposeOf:
+  with L do begin ...; Free; end frees L. }
+function WithFreesParam(const AWith: TTSNode; const APName: string; const ASrc: TBytes): Boolean;
+
+  function BareFreeIn(const ANode: TTSNode): Boolean;
+  begin
+    if ANode.IsNull or (ANode.NodeType = 'exprDot') then Exit(False);
+    if ANode.NodeType = 'identifier' then Exit(MatchText(Trim(NodeStr(ANode, ASrc)), ['Free', 'Destroy', 'DisposeOf']));
+    for var I: Integer := 0 to ANode.NamedChildCount - 1 do
+      if BareFreeIn(ANode.NamedChild(I)) then Exit(True);
+    Result := False;
+  end;
+
+begin
+  Result := False;
+  if AWith.NodeType <> 'with' then Exit;
+  for var I: Integer := 0 to AWith.NamedChildCount - 2 do
+    if BaseIdentText(AWith.NamedChild(I), ASrc) = APName then Exit(BareFreeIn(AWith.NamedChild(AWith.NamedChildCount - 1)));
+end;
+
 { True ONLY when param APName is used purely as a read/receiver in the callee
   body -- never freed, never passed as a call argument, never on an assignment
   rhs (aliased/stored). Such a callee clearly does NOT take ownership. }
@@ -6532,6 +6554,11 @@ var Body: TTSNode; Bad: Boolean;
   var I: Integer; Args, Arg, Rhs: TTSNode; M: string;
   begin
     if N.IsNull or Bad then Exit;
+    if WithFreesParam(N, APName, ASrc) then
+    begin
+      Bad := True;
+      Exit;
+    end;
     if N.NodeType = 'exprDot' then
     begin
       M := LowerCase(Trim(NodeStr(N.ChildByField('rhs'), ASrc)));
@@ -7836,6 +7863,11 @@ var
     for S in Syms do
       if S.Kind = skClass then IsCls := True
       else if S.Kind in [skInterface, skRecord] then Exit;
+    if (Length(Syms) = 0) and not IsCls then
+    begin
+      var Known: string := TKnownClasses.Find(AStore, AFileId, ATypeName, 0);
+      Exit((Known <> '') and not TKnownClasses.IsComponent(Known));
+    end;
     if not IsCls then Exit;
     for M in MANAGED do
     begin
