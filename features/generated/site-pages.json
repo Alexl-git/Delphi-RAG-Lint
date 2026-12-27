@@ -816,7 +816,7 @@
     "version": "2.8.0"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "cabfad58cfce0b88e4dc21607961d0e418f05fb5a345d84c85b3348a9b3e9425",
+    "hash": "9f4c136b7f181acdd36ff9aaa5041b036a1d1841dca9d556b0d7e09cf07061bc",
     "version": "2.9.0"
   },
   "features/lint-project.md": {
