@@ -17,6 +17,8 @@ uses
 const
   /// <summary>More project-wide passes than this cannot be handed out.</summary>
   MAX_SCAN_PHASES = 4;
+  /// <summary>WaitForMultipleObjects waits for 64 at most; more processes than this bring nothing.</summary>
+  MAX_SCAN_PROCESSES = 32;
 
 type
   /// <summary>The kinds of work: a project-wide pass, a file, a part of doc-drift.</summary>
@@ -36,6 +38,7 @@ type
         Parts: Integer; { parts of doc-drift handed out }
         Phases : Integer; { project-wide passes handed out }
         InPhase: array[0..MAX_SCAN_PHASES - 1] of Integer; { per pass the id of the process that is doing it; 0 = none }
+        InHand : array[1..MAX_SCAN_PROCESSES] of Integer; { per process its file: position + 1; 0 = none }
       end;
       PCounters = ^TCounters;
     var
@@ -51,8 +54,13 @@ type
     destructor Destroy; override;
     /// <summary>Takes the next file.</summary>
     /// <param name="ACount">How many there are.</param>
+    /// <param name="ANumber">The number of the process, from 1.</param>
     /// <returns>Its position in the order of the plan; -1 when all are taken or the run is to stop.</returns>
-    function Take(ACount: Integer): Integer;
+    function Take(ACount, ANumber: Integer): Integer;
+    /// <summary>The file a process has taken and not finished.</summary>
+    /// <param name="ANumber">The number of the process, from 1.</param>
+    /// <returns>Its position in the order of the plan; -1 = none.</returns>
+    function InHand(ANumber: Integer): Integer;
     /// <summary>Is a part of doc-drift left?</summary>
     /// <param name="ADecls">How many declarations there are; 0 when nobody has counted them.</param>
     /// <returns>True also when nobody has counted them.</returns>
@@ -75,7 +83,8 @@ type
     function IsInPhase(APid: Cardinal): Boolean;
     /// <summary>Says that a file is finished.</summary>
     /// <param name="APosition">What Take answered.</param>
-    procedure Finished(APosition: Integer);
+    /// <param name="ANumber">The number of the process, from 1.</param>
+    procedure Finished(APosition, ANumber: Integer);
     /// <summary>Asks every process to take no more files; the one in hand is finished.</summary>
     procedure Stop;
     /// <summary>How many files are finished.</summary>
@@ -108,6 +117,8 @@ type
   TPoolOutcome = record
     /// <summary>Why there is no result; empty = Files is complete, or Stopped.</summary>
     Error: string;
+    /// <summary>With Error: the file on which a scan process crashed, and how; Path is empty when no file did it.</summary>
+    Fatal: TUnreadSource;
     /// <summary>StopAsked said yes; Files holds what was finished.</summary>
     Stopped: Boolean;
     /// <summary>The scanned files in the order of the plan's FilePaths.</summary>
@@ -134,10 +145,9 @@ const
   /// <summary>The environment variable that makes a lint-all a scan process: folder|number.</summary>
   SCAN_WORKER_ENV = 'DRAGLINT_LINT_SCAN_WORKER';
   /// <summary>Test seam: 'exit/2' ends process 2 after its first piece of work, 'start/2' lets its start fail, 'cut/2' leaves its result
-  /// without the end, 'memory/2' lets it ask for memory without end, 'phase/2' lets its project-wide passes raise.</summary>
+  /// without the end, 'memory/2' lets it ask for memory without end, 'phase/2' lets its project-wide passes raise,
+  /// 'file/Unit1.pas' crashes every process that takes this file.</summary>
   SCAN_FAULT_ENV = 'DRAGLINT_TEST_LINT_SCAN_FAULT';
-  /// <summary>WaitForMultipleObjects waits for 64 at most; more processes than this bring nothing.</summary>
-  MAX_SCAN_PROCESSES = 32;
   /// <summary>Declarations in one part of doc-drift.</summary>
   DOC_PART_DECLS = 40;
 
@@ -157,6 +167,11 @@ function ShardResultPath(const AFolder: string; ANumber: Integer): string;
 /// <param name="ANumber">The number of the process.</param>
 /// <returns>False without the variable SCAN_FAULT_ENV.</returns>
 function ScanFaultAsked(const AKind: string; ANumber: Integer): Boolean;
+
+/// <summary>Is this the file a test wants to end the process?</summary>
+/// <param name="APath">The file.</param>
+/// <returns>False without the variable SCAN_FAULT_ENV.</returns>
+function ScanFaultOnFile(const APath: string): Boolean;
 
 /// <summary>Runs the scan and waits for it.</summary>
 /// <param name="ASetup">What to run.</param>
@@ -180,6 +195,8 @@ const
   KILLED_CODE   = 1;
   TAIL_LINES    = 6;      { of the stderr of a process that failed }
   LIMIT_REACHED = 0.95;
+  FATAL_EXIT    = 3;      { the program met an error it could not go on after, and said so }
+  STATUS_ERROR  = $C0000000; { Windows ended it: the first code of that kind }
   BYTES_PER_MB  = 1024 * 1024;
 
 type
@@ -207,6 +224,7 @@ type
     procedure ReadPeak;
     function MemoryNote: string;
     procedure StartOne(var ARun: TScanProcess);
+    procedure NoteFatal(const ARun: TScanProcess; ACode: DWORD);
     procedure Reap(var ARun: TScanProcess);
     procedure EndAll;
     procedure EndPhases;
@@ -240,11 +258,17 @@ begin
   inherited Destroy;
 end;
 
-function TScanBoard.Take(ACount: Integer): Integer;
+function TScanBoard.Take(ACount, ANumber: Integer): Integer;
 begin
   if AtomicCmpExchange(FCounters.Stop, 0, 0) <> 0 then Exit(-1);
   Result:= AtomicIncrement(FCounters.Taken) - 1;
   if Result >= ACount then Result:= -1;
+  AtomicExchange(FCounters.InHand[ANumber], Result + 1);
+end;
+
+function TScanBoard.InHand(ANumber: Integer): Integer;
+begin
+  Result:= AtomicCmpExchange(FCounters.InHand[ANumber], 0, 0) - 1;
 end;
 
 function TScanBoard.DocsLeft(out ADecls: Integer): Boolean;
@@ -282,8 +306,9 @@ begin
     if AtomicCmpExchange(FCounters.InPhase[I], 0, 0) = Integer(APid) then Exit(True);
 end;
 
-procedure TScanBoard.Finished(APosition: Integer);
+procedure TScanBoard.Finished(APosition, ANumber: Integer);
 begin
+  AtomicExchange(FCounters.InHand[ANumber], 0);
   AtomicExchange(FCounters.Last, APosition);
   AtomicIncrement(FCounters.Done);
 end;
@@ -314,6 +339,11 @@ end;
 function ScanFaultAsked(const AKind: string; ANumber: Integer): Boolean;
 begin
   Result:= SameText(GetEnvironmentVariable(SCAN_FAULT_ENV), Format('%s/%d', [AKind, ANumber]));
+end;
+
+function ScanFaultOnFile(const APath: string): Boolean;
+begin
+  Result:= SameText(GetEnvironmentVariable(SCAN_FAULT_ENV), 'file/' + ExtractFileName(APath));
 end;
 
 { TScanPool }
@@ -447,6 +477,17 @@ begin
     Result:= Format(' -- the scan processes reached their limit of %d MB together: use a smaller --jobs', [FSetup.MemoryLimit div BYTES_PER_MB]);
 end;
 
+{ A process that crashed with a file in hand: the next try goes without this file. One that ran out of memory or was ended from outside says
+  nothing about its file. }
+procedure TScanPool.NoteFatal(const ARun: TScanProcess; ACode: DWORD);
+begin
+  var Position: Integer:= FBoard.InHand(ARun.Number);
+  if (Position < 0) or (FOut.Error <> '') or (MemoryNote <> '') then Exit;
+  if (ACode <> FATAL_EXIT) and ((ACode < STATUS_ERROR) or (ACode = DWORD(STATUS_CONTROL_C_EXIT))) then Exit;
+  FOut.Fatal.Path  := FSetup.Plan.FilePaths[FSetup.Plan.Order[Position]];
+  FOut.Fatal.Reason:= Format('a scan process ended with exit code %x on it; the other files were scanned without it', [ACode]);
+end;
+
 { A process has ended: its result must be whole. }
 procedure TScanPool.Reap(var ARun: TScanProcess);
 begin
@@ -456,6 +497,7 @@ begin
   { the command line turns the 0 of a run that could not read a file into LINT_EXIT_INCOMPLETE }
   if (Code <> 0) and (Code <> LINT_EXIT_INCOMPLETE) then
   begin
+    NoteFatal(ARun, Code);
     Fail(Format('%s ended with exit code %d before its files were done%s.%s', [NameOf(ARun), Code, MemoryNote, TailOf(ARun)]));
     Exit;
   end;
