@@ -5,7 +5,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.10.0 -- unreleased
 
-### Small repairs (TAILS300B)
+### Small repairs
+- `exception-escapes-thread` also reports a `try..except` that raises again or handles only some classes.
+- `lint --fix` no longer counts a fix as applied that it left for the next run.
+- Fixes that are always built refuse `--no-compile-gate` instead of ignoring it.
+- A `dl:ok` with an invented hash no longer hides a complexity finding by chance.
+- `default-encoding-io` without an index no longer reports `Picture.LoadFromFile`.
+- `workspace add` keeps the unknown members of the workspace file.
 - `lint-all --companion-db <db>` (repeatable): `speculative-generality` also looks for heirs in the index of the test program, so an interface whose second implementor is a test double is not reported.
 - Language server beside DelphiLSP: when you change the project, the note about its index appears at once; before, it waited for the next opened file.
 

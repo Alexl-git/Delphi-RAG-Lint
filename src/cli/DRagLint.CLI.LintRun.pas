@@ -2797,12 +2797,14 @@ begin
 end;
 
 { 2.4 DLAUTOFIX24: the one summary line of the tiers -- `fix: N certain (applied|dry run), M possible
-  (<reason>=k, ...), K suggestion` (none and superseded rows are not counted). }
-function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; AApply: Boolean): string;
+  (<reason>=k, ...), K suggestion` (none and superseded rows are not counted).
+  2.10: a certain fix that this pass leaves for the next one is not called applied: `2 certain (1 applied, 1 left for the next --fix run)`. }
+function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; const ADeferred: TArray<string>; AApply: Boolean): string;
 var
   Row: TFixTierRow;
 begin
   var Certain:= 0;
+  var Waiting:= 0;
   var Possible:= 0;
   var Suggest:= 0;
   var Reasons: TStringList:= TStringList.Create;
@@ -2811,7 +2813,11 @@ begin
     for var F: TLintFinding in ATargeted do
     begin
       ABook.TryGet(FixTierKey(F), Row);
-      if Row.Tier = FIX_TIER_CERTAIN then Inc(Certain)
+      if Row.Tier = FIX_TIER_CERTAIN then
+      begin
+        Inc(Certain);
+        if WaitsForNextPass(F) or MatchText(FixOwnerKey(F), ADeferred) then Inc(Waiting);
+      end
       else if Row.Tier = FIX_TIER_SUGGESTION then Inc(Suggest)
       else if Row.Tier = FIX_TIER_POSSIBLE then
       begin
@@ -2823,7 +2829,8 @@ begin
     end;
     var Parts: TArray<string>:= nil;
     for var I:= 0 to Reasons.Count - 1 do Parts:= Parts + [Format('%s=%d', [Reasons[I], NativeInt(Reasons.Objects[I])])];
-    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain, if AApply then 'applied' else 'dry run',
+    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain,
+      if not AApply then 'dry run' else if Waiting = 0 then 'applied' else Format('%d applied, %d left for the next --fix run', [Certain - Waiting, Waiting]),
       Possible, if Length(Parts) = 0 then '' else ' (' + string.Join(', ', Parts) + ')', Suggest]);
   finally
     Reasons.Free;
@@ -3952,7 +3959,7 @@ begin
           begin
             { 2.4 DLAUTOFIX24: a withheld (deferred / declined) fix has no edit even when another fix's unowned edit
               shares its line -- the (file, line) match alone reported it previewed }
-            var HasEdit: Boolean:= EditedKeys.ContainsKey(FixOwnerKey(F)) and not MatchText(FixOwnerKey(F), DeferredOwners)
+            var HasEdit: Boolean:= EditedKeys.ContainsKey(FixOwnerKey(F)) and not WaitsForNextPass(F) and not MatchText(FixOwnerKey(F), DeferredOwners)
               and not MatchText(FixOwnerKey(F), DeclinedOwners);
             JObj:= TJSONObject.Create;
             JObj.AddPair('file' , F.FilePath);
@@ -3970,7 +3977,7 @@ begin
             if TierRow.Reason <> '' then JObj.AddPair('possible_reason', TierRow.Reason);
             if TierRow.SupersededBy <> '' then JObj.AddPair('superseded_by', TierRow.SupersededBy);
             if TierRow.Tier = FIX_TIER_SUGGESTION then JObj.AddPair('suggestion', SuggestionTextOf(F.RuleId));
-            if MatchText(FixOwnerKey(F), DeferredOwners) and (TierRow.SupersededBy = '') then JObj.AddPair('deferred', TJSONBool.Create(True));
+            if (MatchText(FixOwnerKey(F), DeferredOwners) or WaitsForNextPass(F)) and (TierRow.SupersededBy = '') then JObj.AddPair('deferred', TJSONBool.Create(True));
             if MatchText(FixOwnerKey(F), DeclinedOwners) then
             begin
               JObj.AddPair('declined', TJSONBool.Create(True));
@@ -3994,7 +4001,7 @@ begin
       finally
         EditedKeys.Free;
       end; // try
-      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, AArgs.Apply)); { 2.4 DLAUTOFIX24: stdout stays the array }
+      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply)); { 2.4 DLAUTOFIX24: stdout stays the array }
       Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused then 1 else 0);
     end; // if
     if VerifyExit <> 0 then Exit(VerifyExit);
@@ -4035,11 +4042,11 @@ begin
     if AArgs.ShowDiff and not AArgs.Apply then
     begin
       EmitFixDiff(Edits, Targeted, TierBook, AStore, Cfg.Naming, NFHintDb);
-      Writeln(FixTierSummaryLine(TierBook, Targeted, False));
+      Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, False));
       Exit(0);
     end;
     { 2.4 DLAUTOFIX24: the tiers, ahead of the autofix: line the plugin reads last }
-    Writeln(FixTierSummaryLine(TierBook, Targeted, AArgs.Apply));
+    Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply));
     { A refused single-finding rename (spec criterion 9) IS the summary: the
       plugin reads the LAST autofix: line, so the refusal must be it. }
     if (FixCount = 0) and (Rename.Refusal <> '') then
@@ -5235,9 +5242,12 @@ begin
   Opts.NoBackup    := AArgs.NoBackup;
   Opts.NoCompile   := AArgs.NoCompile;
   Opts.Json        := AArgs.AsJson or SameText(AArgs.Format, 'json');
-  if AArgs.DbPath = '' then
+  var Problem: string:= if AArgs.DbPath = '' then 'needs --db: it reads the static types the index holds'
+    else if AArgs.Apply and AArgs.NoCompileGate then 'cannot take --no-compile-gate: every applied rewrite is built. Nothing written'
+    else '';
+  if Problem <> '' then
   begin
-    Writeln('ERROR: lint --fix --fix-rule redundant-cast needs --db: it reads the static types the index holds');
+    Writeln('ERROR: lint --fix --fix-rule redundant-cast ' + Problem);
     Exit(2);
   end;
   var Ok: Boolean;
@@ -5321,6 +5331,11 @@ end;
   --apply needs --project and --db, as unwith does. A file TARGET narrows to `--in`, --fix-line to `--line`. }
 function DoUnwithFix(const AArgs: TArgs): Integer;
 begin
+  if AArgs.Apply and AArgs.NoCompileGate then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint --fix --fix-rule ' + AArgs.FixRule + ' cannot take --no-compile-gate: every applied rewrite is built. Nothing written');
+    Exit(2);
+  end;
   var U:= AArgs;
   U.Plan:= not AArgs.Apply;
   if (U.InFile = '') and (AArgs.Target <> '') and TFile.Exists(AArgs.Target) then U.InFile:= AArgs.Target;

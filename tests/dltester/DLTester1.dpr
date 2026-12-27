@@ -1353,6 +1353,7 @@ uses
   DLT.V300tailsb.Tails in 'areas\v300tailsb\DLT.V300tailsb.Tails.pas',
   DLT.Area.V300r4 in 'areas\v300r4\DLT.Area.V300r4.pas',
   DLT.V300r4.Leftovers in 'areas\v300r4\DLT.V300r4.Leftovers.pas',
+  DLT.V300r4.SecondRound in 'areas\v300r4\DLT.V300r4.SecondRound.pas',
   DLT.Area.V290History29 in 'areas\v290history29\DLT.Area.V290History29.pas',
   DLT.V290History29.RoutineHistory in 'areas\v290history29\DLT.V290History29.RoutineHistory.pas',
   DLT.Area.V290Knowmap29 in 'areas\v290knowmap29\DLT.Area.V290Knowmap29.pas',
