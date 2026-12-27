@@ -11838,8 +11838,8 @@
       "summary": "Reports a record result with an unset field, a text that depends on the code page, a comment in a form file, and three faults that follow calls",
       "intro": "Read this to see what the six rules report, what keeps each of them silent, and what they found in real code.",
       "help": {
-        "what": "Six lint rules without an automatic fix. ON: result-record-field-not-set, non-ascii-literal-in-ansi-file, comment-in-form-file. OFF: modal-window-in-synchronize, dataset-event-reenters, regex-compiled-per-call. The code page and form file rules read one file; the other four follow the calls of a project and run in lint-all only.",
-        "when": "The first three need no setting. Use modal-window-in-synchronize when threads of a program seem to hang, and regex-compiled-per-call when a program that works on many lines is slow.",
+        "what": "Six lint rules without an automatic fix. ON: result-record-field-not-set, non-ascii-literal-in-ansi-file, comment-in-form-file, modal-window-in-synchronize. OFF: dataset-event-reenters, regex-compiled-per-call. The code page and form file rules read one file; the other four follow the calls of a project and run in lint-all only.",
+        "when": "The first four need no setting; modal-window-in-synchronize explains threads that seem to hang. Use regex-compiled-per-call when a program that works on many lines is slow.",
         "example": "drag-lint lint-all --db App.sqlite --rule result-record-field-not-set",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
       },
