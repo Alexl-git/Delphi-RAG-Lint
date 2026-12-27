@@ -1,0 +1,192 @@
+unit DLT.V311uifaults.Rules;
+
+/// <summary>The rules of DRagLint.V311.FaultRules on tests\lint-project\uifaults, with and without an index of the platform library.</summary>
+/// <remarks>In a form file a control whose name starts with Hit takes part in a finding, one that starts with Ok must not. In a unit the line
+/// of a finding ends in a comment `hit rule`. Category v311uifaults.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>Findings of the rules for faults of the user interface.</summary>
+  [TestFixture]
+  [Category('v311uifaults')]
+  TDLTV311UiFaultsTest = class
+  strict private
+    FWork: string;
+    FWithLibrary: string;
+    FWithout: string;
+    function LintAll(const pEnable, pLibrary: Boolean): string;
+    class function Forms(const pJson, pRule: string): string; static;
+    class function Lines(const pJson, pRule: string): string; static;
+    function Marked(const pRule: string): string;
+  public
+    /// <summary>Copies and indexes the projects once and runs lint-all with the rules on, with and without a library.</summary>
+    [SetupFixture]
+    procedure SetupFixture;
+    /// <summary>Removes the work folder.</summary>
+    [TearDownFixture]
+    procedure TearDownFixture;
+    /// <summary>The findings in form files are exactly the expected ones. A Delphi 5 project has no index of the platform library: the
+    /// findings are the same without it.</summary>
+    [Test]
+    [TestCase('WrongResult', 'dfm-button-wrong-result|uResult.HitCancel uResult.HitKind', '|')]
+    [TestCase('NeverOn', 'dfm-control-never-on|uNever.HitHidden uNever.HitItem uNever.HitList uNever.HitOff uTexts.Label9', '|')]
+    [TestCase('DefaultCaption', 'dfm-default-caption|uTexts.Button1 uTexts.CheckBox1 uTexts.Edit1 uTexts.Form7 uTexts.Label1 uTexts.Memo1 uTexts.Panel1', '|')]
+    [TestCase('TextTwice', 'dfm-command-text-twice|uTwice.HitSave uTwice.HitSecond', '|')]
+    [TestCase('ResizeEmpty', 'dfm-resize-leaves-empty|uResize.HitGrid', '|')]
+    [TestCase('OffScreen', 'dfm-form-off-screen|uPlace.HitPlace uPlaceTop.HitTop', '|')]
+    [TestCase('NotScaled', 'dfm-form-not-scaled|uScale.HitScale', '|')]
+    procedure FormFindings(const pRule, pExpected: string);
+    /// <summary>The findings in units are exactly the marked lines, with and without an index of the platform library.</summary>
+    [Test]
+    [TestCase('InputRaw', 'input-text-not-checked')]
+    [TestCase('IndexRaw', 'item-index-not-checked')]
+    [TestCase('Ampersand', 'ampersand-in-caption')]
+    [TestCase('DateOrder', 'date-order-fixed-on-screen')]
+    [TestCase('MessageLoop', 'message-box-in-loop')]
+    [TestCase('ModalKept', 'modal-form-not-freed')]
+    [TestCase('ResultIgnored', 'modal-result-ignored')]
+    procedure CodeFindings(const pRule: string);
+    /// <summary>Without a setting only the rules that are ON report, and each has a row in rules --json.</summary>
+    [Test]
+    procedure Defaults;
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.IOUtils,
+  System.JSON,
+  System.Generics.Collections,
+  DLT.Engine,
+  DLT.Paths,
+  DLT.WorkDir;
+
+const
+  AREA = 'v311uifaults';
+  FIXTURE = 'tests\lint-project\uifaults';
+  APP = 'app';
+  LIBRARY_NAME = 'lib';
+  SHOWN = 200;
+  MARK = '// hit ';
+  ALL_RULES: array[0..13] of string = ('dfm-button-wrong-result', 'dfm-control-never-on', 'dfm-default-caption', 'dfm-command-text-twice',
+    'dfm-resize-leaves-empty', 'dfm-form-off-screen', 'dfm-form-not-scaled', 'input-text-not-checked', 'item-index-not-checked', 'ampersand-in-caption',
+    'date-order-fixed-on-screen', 'message-box-in-loop', 'modal-form-not-freed', 'modal-result-ignored');
+  ON_RULES: TArray<string> = [];
+
+function TDLTV311UiFaultsTest.LintAll(const pEnable, pLibrary: Boolean): string;
+begin
+  var Arguments: TArray<string>:= ['lint-all', '--quiet', '--db', TPath.Combine(FWork, APP + '.sqlite'), '--json', '--config',
+    TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
+  if pLibrary then
+    Arguments:= Arguments + ['--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
+  if pEnable then
+    Arguments:= Arguments + ['--enable', string.Join(',', ALL_RULES)];
+  Result:= TDLEngine.Run(Arguments, FWork).StdOut;
+end;
+
+procedure TDLTV311UiFaultsTest.SetupFixture;
+begin
+  FWork:= TDLWorkDir.New(AREA);
+  TDirectory.Copy(TDLPaths.Repo(FIXTURE), TPath.Combine(FWork, 'src'));
+  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
+  for var Project in [LIBRARY_NAME, APP] do
+    TDLEngine.Run(['index', TPath.Combine(FWork, 'src\' + Project), '--db', TPath.Combine(FWork, Project + '.sqlite')], FWork);
+  FWithLibrary:= LintAll(True, True);
+  FWithout:= LintAll(True, False);
+end;
+
+procedure TDLTV311UiFaultsTest.TearDownFixture;
+begin
+  TDLWorkDir.Drop(FWork);
+end;
+
+function Collect(const pJson, pRule: string; const pTake: TFunc<TJSONValue, string>): string;
+begin
+  var Doc:= TJSONObject.ParseJSONValue(pJson);
+  var Names:= TList<string>.Create;
+  try
+    Assert.IsTrue(Doc is TJSONArray, 'findings parsed: ' + pJson.Substring(0, SHOWN));
+    for var Item in TJSONArray(Doc) do
+      if Item.GetValue<string>('rule', '') = pRule then
+        Names.Add(pTake(Item));
+    Names.Sort;
+    Result:= string.Join(' ', Names.ToArray);
+  finally
+    Names.Free;
+    Doc.Free;
+  end;
+end;
+
+{ `uResult.HitCancel uResult.HitKind`: the first word of the message is the control. }
+class function TDLTV311UiFaultsTest.Forms(const pJson, pRule: string): string;
+begin
+  Result:= Collect(pJson, pRule,
+    function(pItem: TJSONValue): string
+    begin
+      Result:= TPath.GetFileNameWithoutExtension(pItem.GetValue<string>('file_path', '')) + '.' + pItem.GetValue<string>('message', '').Split([' ', ':'])[0];
+    end);
+end;
+
+class function TDLTV311UiFaultsTest.Lines(const pJson, pRule: string): string;
+begin
+  Result:= Collect(pJson, pRule,
+    function(pItem: TJSONValue): string
+    begin
+      Result:= Format('%s:%.3d', [TPath.GetFileName(pItem.GetValue<string>('file_path', '')), pItem.GetValue<Integer>('start_line', 0)]);
+    end);
+end;
+
+function TDLTV311UiFaultsTest.Marked(const pRule: string): string;
+begin
+  var Places:= TList<string>.Create;
+  try
+    for var Path in TDirectory.GetFiles(TPath.Combine(FWork, 'src\' + APP), '*.pas') do
+    begin
+      var Text:= TFile.ReadAllLines(Path);
+      for var I:= 0 to High(Text) do
+        if Text[I].EndsWith(MARK + pRule) then
+          Places.Add(Format('%s:%.3d', [TPath.GetFileName(Path), I + 1]));
+    end;
+    Places.Sort;
+    Result:= string.Join(' ', Places.ToArray);
+  finally
+    Places.Free;
+  end;
+end;
+
+procedure TDLTV311UiFaultsTest.FormFindings(const pRule, pExpected: string);
+begin
+  Assert.AreEqual(pExpected, Forms(FWithLibrary, pRule), 'with a library');
+  Assert.AreEqual(pExpected, Forms(FWithout, pRule), 'without a library');
+end;
+
+procedure TDLTV311UiFaultsTest.CodeFindings(const pRule: string);
+begin
+  var Expected:= Marked(pRule);
+  Assert.AreNotEqual('', Expected, 'the fixture has a marked line');
+  Assert.AreEqual(Expected, Lines(FWithLibrary, pRule), 'with a library');
+  Assert.AreEqual(Expected, Lines(FWithout, pRule), 'without a library');
+end;
+
+procedure TDLTV311UiFaultsTest.Defaults;
+begin
+  var Plain:= LintAll(False, True);
+  for var Rule in ALL_RULES do
+    if TArray.Contains<string>(ON_RULES, Rule) then
+      Assert.AreNotEqual('', Lines(Plain, Rule), Rule + ' is ON')
+    else
+      Assert.AreEqual('', Lines(Plain, Rule), Rule + ' is OFF');
+  var Known:= TDLEngine.Run(['rules', '--json', '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut;
+  for var Rule in ALL_RULES do
+    Assert.Contains(Known, '"' + Rule + '"');
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLTV311UiFaultsTest);
+
+end.

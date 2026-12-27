@@ -1,0 +1,428 @@
+unit DRagLint.V311.FormFaults;
+
+{ drag-lint 2.11, faults of forms that the form file shows: dfm-button-wrong-result, dfm-control-never-on, dfm-default-caption,
+  dfm-command-text-twice, dfm-resize-leaves-empty, dfm-form-off-screen, dfm-form-not-scaled.
+
+  They hold for every Delphi from 5 on. What the VCL does was read in its source: TCustomForm.SetWindowToMonitor moves a form only from one
+  existing monitor to another, a place outside all of them stays; TBitBtn.SetKind gives a button its ModalResult. }
+
+interface
+
+uses
+  System.Generics.Collections,
+  DRagLint.V311.ControlUse,
+  DRagLint.V311.DialogRules,
+  DRagLint.V311.FormCode,
+  DRagLint.Visual.Model;
+
+const
+  /// <summary>Rule id: Cancel answers OK, or the reverse.</summary>
+  RULE_WRONG_RESULT = 'dfm-button-wrong-result';
+  /// <summary>Rule id: disabled or hidden in the form, and no code changes it.</summary>
+  RULE_NEVER_ON = 'dfm-control-never-on';
+  /// <summary>Rule id: the text the designer gave, for example Button1.</summary>
+  RULE_DEFAULT_CAPTION = 'dfm-default-caption';
+  /// <summary>Rule id: two commands with one text.</summary>
+  RULE_TEXT_TWICE = 'dfm-command-text-twice';
+  /// <summary>Rule id: a larger window shows only a larger empty area.</summary>
+  RULE_RESIZE_EMPTY = 'dfm-resize-leaves-empty';
+  /// <summary>Rule id: the form opens outside the screen.</summary>
+  RULE_OFF_SCREEN = 'dfm-form-off-screen';
+  /// <summary>Rule id: Scaled = False beside scaled forms.</summary>
+  RULE_NOT_SCALED = 'dfm-form-not-scaled';
+
+type
+  /// <summary>The checks that need nothing but the form file and the names in code.</summary>
+  /// <remarks>Not thread-safe.</remarks>
+  TFormFaults = class
+  strict private
+    type
+      TScaledForm = record
+        Path, Name: string;
+        Line: Integer;
+      end;
+    var
+      FCode: TFormCode; { not owned }
+      FUse: TControlUse; { not owned }
+      FReport: TFaultReport;
+      FUnscaled: TList<TScaledForm>;
+      FScaledCount: Integer;
+    procedure Report(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pMessage: string);
+    procedure CheckResult(const pForm: TVisualForm; const pObj: TVisualObject);
+    procedure CheckNeverOn(const pForm: TVisualForm; const pObj: TVisualObject);
+    procedure CheckDefaultText(const pForm: TVisualForm; const pObj: TVisualObject);
+    procedure CheckTwice(const pForm: TVisualForm; const pParent: TVisualObject);
+    procedure CheckResize(const pForm: TVisualForm);
+    procedure CheckPlace(const pForm: TVisualForm);
+    procedure NoteScaled(const pForm: TVisualForm);
+    function IsCovered(const pObj: TVisualObject): Boolean;
+    function CodeHas(const pForm: TVisualForm; const pPattern: string): Boolean;
+  public
+    /// <summary>Makes the checks.</summary>
+    /// <param name="pCode">The code of the project; not owned.</param>
+    /// <param name="pUse">Where controls are named; not owned.</param>
+    /// <param name="pReport">Takes the findings.</param>
+    constructor Create(const pCode: TFormCode; const pUse: TControlUse; const pReport: TFaultReport);
+    /// <summary>Frees the notes.</summary>
+    destructor Destroy; override;
+    /// <summary>Checks one form.</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pWants">Which rules to run.</param>
+    procedure CheckForm(const pForm: TVisualForm; const pWants: TUiWanted);
+    /// <summary>Reports what needs all forms: dfm-form-not-scaled.</summary>
+    procedure Finish;
+  end;
+
+implementation
+
+uses
+  System.Types,
+  System.SysUtils,
+  System.StrUtils,
+  System.Math,
+  System.RegularExpressions,
+  DRagLint.V311.FormButtons;
+
+const
+  BIG_CLASS = 'Grid|Memo|RichEdit|ListBox|ListView|TreeView|TreeList|PageControl|Notebook|Browser|Outline|SynEdit|Scheduler|DBCtrlGrid';
+  { a large control takes at least this share of the window }
+  LEAST_SHARE = 0.25;
+  LEAST_SCALED = 3;
+  { most forms of the program are scaled }
+  MOST_SCALED = 4;
+  { of the window something can still be seen and dragged }
+  LEAST_SEEN = 40;
+  { the title bar }
+  LEAST_TITLE = -12;
+  { wider than one monitor that was usual when the form was saved }
+  WIDEST = 1900;
+  HIGHEST = 1060;
+  MOVES_FORM = '(?<![.\w])(?:Self\s*\.\s*)?(?:Left|Top|Position|BoundsRect|Align|WindowState|Parent)\s*:=|(?<![.\w])(?:Self\s*\.\s*)?SetBounds\s*\(|' +
+    '\b(?:SetWindowPos|MoveWindow|SetWindowPlacement|MakeFullyVisible)\b|(?:Load|Restore|Read)\w*(?:Pos|Placement|Bounds|Layout|Form|Window|Settings)\w*';
+  RESIZES = '\b(?:Anchors|Align|BorderStyle|WindowState|ClientWidth|ClientHeight)\s*:=|\bSetBounds\s*\(|\.\s*(?:Width|Height|BoundsRect)\s*:=|\bWM_SIZ|\bWM_GETMINMAXINFO\b|\bCanResize\b|\bprocedure\s+\w*\.?Resize\b';
+
+constructor TFormFaults.Create(const pCode: TFormCode; const pUse: TControlUse; const pReport: TFaultReport);
+begin
+  inherited Create;
+  FCode:= pCode;
+  FUse:= pUse;
+  FReport:= pReport;
+  FUnscaled:= TList<TScaledForm>.Create;
+end;
+
+destructor TFormFaults.Destroy;
+begin
+  FUnscaled.Free;
+  inherited;
+end;
+
+procedure TFormFaults.Report(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pMessage: string);
+begin
+  FReport(pRule, pForm.Path, LineInForm(pForm, pObj), 1, pMessage);
+end;
+
+function TFormFaults.CodeHas(const pForm: TVisualForm; const pPattern: string): Boolean;
+begin
+  Result:= False;
+  for var Path in FCode.UnitsOf(pForm) do
+    if TRegEx.IsMatch(FCode.Index.TextOf(Path).CodeOf(1, MaxInt), pPattern, [roIgnoreCase]) then
+      Exit(True);
+end;
+
+procedure TFormFaults.CheckForm(const pForm: TVisualForm; const pWants: TUiWanted);
+begin
+  var Results:= pWants(RULE_WRONG_RESULT);
+  var NeverOn:= pWants(RULE_NEVER_ON);
+  var Defaults:= pWants(RULE_DEFAULT_CAPTION);
+  var Twice:= pWants(RULE_TEXT_TWICE);
+  for var Obj in pForm.Objects do
+  begin
+    if Twice then
+      CheckTwice(pForm, Obj);
+    if not SameText(Obj.Path, pForm.Path) then
+      Continue;
+    if Results then
+      CheckResult(pForm, Obj);
+    if NeverOn then
+      CheckNeverOn(pForm, Obj);
+    if Defaults then
+      CheckDefaultText(pForm, Obj);
+  end;
+  if not IsForm(pForm) then
+    Exit;
+  if pWants(RULE_RESIZE_EMPTY) then
+    CheckResize(pForm);
+  if pWants(RULE_OFF_SCREEN) then
+    CheckPlace(pForm);
+  if pWants(RULE_NOT_SCALED) then
+    NoteScaled(pForm);
+end;
+
+{ ---------- the answer of a button ---------- }
+
+type
+  TAnswer = (awOther, awYes, awNo);
+
+function AnswerOfResult(const pValue: string): TAnswer;
+begin
+  if MatchText(pValue, ['1', 'mrOk', '6', 'mrYes', 'mrAll', 'mrYesToAll', 'bkOK', 'bkYes', 'bkAll']) then
+    Exit(awYes);
+  Result:= if MatchText(pValue, ['2', 'mrCancel', '3', 'mrAbort', '7', 'mrNo', 'mrNoToAll', 'bkCancel', 'bkNo', 'bkAbort']) then awNo else awOther;
+end;
+
+procedure TFormFaults.CheckResult(const pForm: TVisualForm; const pObj: TVisualObject);
+const
+  BY_TEXT: array[TButtonMeaning] of TAnswer = (awOther, awOther, awYes, awYes, awNo, awNo, awOther, awOther, awOther);
+begin
+  var Prop:= if AnswerOfResult(pObj.Text('ModalResult')) <> awOther then 'ModalResult' else 'Kind';
+  var Answer:= AnswerOfResult(pObj.Text(Prop));
+  var Caption: string;
+  if (Answer = awOther) or (pObj.Shown <> vsShown) or not CaptionOf(pForm, pObj, Caption) or (Caption = '') then
+    Exit;
+  var Meaning:= BY_TEXT[MeaningByText(pObj, Caption)];
+  if (Meaning = awOther) or (Meaning = Answer) then
+    Exit;
+  if FCode.Sets(pForm, pObj, ['modalresult', 'caption', 'kind']) or FCode.HandedOn(pForm, pObj) then
+    Exit;
+  { its handler decides itself }
+  if pObj.Has('OnClick') and CodeHas(pForm, '\bModalResult\s*:=') then
+    Exit;
+  Report(RULE_WRONG_RESULT, pForm, pObj, Format('%s says "%s", but %s = %s closes the form with the answer %s.', [pObj.Key, PlainCaption(Caption), Prop,
+    pObj.Text(Prop), if Answer = awYes then 'OK' else 'Cancel']));
+end;
+
+{ ---------- never switched on ---------- }
+
+function IsBound(const pObj: TVisualObject): Boolean;
+begin
+  Result:= (pObj.Text('Action') <> '') or pObj.Has('DataSource') or pObj.Has('DataField') or pObj.Has('DataBinding.DataField') or pObj.Has('DataBinding.DataSource');
+end;
+
+procedure TFormFaults.CheckNeverOn(const pForm: TVisualForm; const pObj: TVisualObject);
+const
+  ROLES = [vrButton, vrCheck, vrEdit, vrGroup, vrPanel, vrWindowed, vrPages, vrLabel, vrGraphic];
+begin
+  if pObj.Parent = nil then
+    Exit;
+  var IsMenuItem: Boolean:= SameText(pObj.ClsName, 'TMenuItem');
+  var IsHidden: Boolean:= SameText(pObj.Text('Visible'), 'False');
+  var IsOff: Boolean:= SameText(pObj.Text('Enabled'), 'False');
+  if not (IsHidden or IsOff) or not (IsMenuItem or (RoleOf(pObj) in ROLES)) then
+    Exit;
+  { a disabled label or panel is a decoration; the menu shows a disabled item without a handler as a heading }
+  if not IsHidden and ((RoleOf(pObj) in [vrLabel, vrGraphic, vrPanel, vrGroup]) or IsBound(pObj)) then
+    Exit;
+  if (IsMenuItem or (RoleOf(pObj) = vrButton)) and not IsHidden and not pObj.Has('OnClick') then
+    Exit;
+  if IsHidden and (pObj.Text('Action') <> '') then
+    Exit;
+  { the outer one is the finding }
+  var Up:= pObj.Parent;
+  while Up.Parent <> nil do
+  begin
+    if SameText(Up.Text('Visible'), 'False') or (IsOff and not IsHidden and SameText(Up.Text('Enabled'), 'False')) then
+      Exit;
+    Up:= Up.Parent;
+  end;
+  if (pObj.ObjName = '') or FCode.HasHeirs(pForm) or not FUse.KnowsAncestors(pForm) or FUse.IsNamed(pForm, pObj) or FUse.WalksControls(pForm) then
+    Exit;
+  Report(RULE_NEVER_ON, pForm, pObj, if IsHidden
+    then Format('%s (%s) has Visible = False in the form, and no code names it: no user ever sees it.', [pObj.Key, pObj.ClsName])
+    else Format('%s (%s) has Enabled = False in the form, and no code names it: no user can ever use it.', [pObj.Key, pObj.ClsName]));
+end;
+
+{ ---------- text of the designer ---------- }
+
+{ TCxButton1 for TcxButton: the name the designer gives, also with a number behind the class of a third party. }
+function IsDesignerName(const pName, pClass: string): Boolean;
+begin
+  var Stem:= if StartsText('T', pClass) then pClass.Substring(1) else pClass;
+  Result:= StartsText(Stem, pName) and TRegEx.IsMatch(pName.Substring(Length(Stem)), '^\d+$');
+end;
+
+function TFormFaults.IsCovered(const pObj: TVisualObject): Boolean;
+begin
+  Result:= False;
+  for var Child in pObj.Children do
+    if (Child.Shown = vsShown) and (RoleOf(Child) <> vrNonVisual) then
+      Exit(True);
+end;
+
+procedure TFormFaults.CheckDefaultText(const pForm: TVisualForm; const pObj: TVisualObject);
+const
+  WITH_CAPTION = [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup, vrPanel, vrPage];
+begin
+  if pObj.Parent = nil then
+  begin
+    { a window without a title bar shows no caption }
+    if IsForm(pForm) and SameText(pObj.Text('Caption'), pObj.ObjName) and TRegEx.IsMatch(pObj.ObjName, '^Form\d+$', [roIgnoreCase]) and
+      not SameText(pObj.Text('BorderStyle'), 'bsNone') and not FCode.HasHeirs(pForm) and not CodeHas(pForm, '(?<![.\w])(?:Self\s*\.\s*)?Caption\s*:=') and
+      not CodeHas(pForm, '\b' + pObj.ObjName + '\s*\.\s*Caption\s*:=') then
+      Report(RULE_DEFAULT_CAPTION, pForm, pObj, Format('%s still has the title "%s" from the designer.', [pObj.ObjName, pObj.Text('Caption')]));
+    Exit;
+  end;
+  if (pObj.Shown <> vsShown) or not IsDesignerName(pObj.ObjName, pObj.ClsName) then
+    Exit;
+  var Prop:= '';
+  if RoleOf(pObj) in WITH_CAPTION then
+    Prop:= 'Caption'
+  else if RoleOf(pObj) = vrEdit then
+    Prop:= if pObj.Has('Lines.Strings') then 'Lines.Strings' else 'Text'
+  else
+    Exit;
+  if Prop = 'Lines.Strings' then
+  begin
+    var Found: TVisualProp;
+    if not pObj.Find(Prop, Found) or
+      not TRegEx.IsMatch(FCode.Index.TextOf(Found.Path).RawOf(Found.Line, Found.Line + 1), '\(\s*''' + pObj.ObjName + '''\s*\)', [roIgnoreCase]) then
+      Exit;
+  end
+  else if not SameText(pObj.Text(Prop), pObj.ObjName) then
+    Exit;
+  if (RoleOf(pObj) = vrPanel) and (IsCovered(pObj) or SameText(pObj.Text('ShowCaption'), 'False')) then
+    Exit;
+  if (RoleOf(pObj) = vrPage) and (SameText(pObj.Text('TabVisible'), 'False') or (pObj.Parent.Children.Count = 1)) then
+    Exit;
+  if FCode.HasHeirs(pForm) or FCode.Sets(pForm, pObj, ['caption', 'text', 'action']) or FCode.HandedOn(pForm, pObj) or
+    CodeHas(pForm, '\b' + pObj.ObjName + '\s*\.\s*(?:Caption|Text|Lines|Clear|SetTextBuf|Tab|Visible|Hide)\b') or FUse.WalksControls(pForm) then
+    Exit;
+  Report(RULE_DEFAULT_CAPTION, pForm, pObj, Format('%s still shows the text "%s" from the designer.', [pObj.Key, pObj.ObjName]));
+end;
+
+{ ---------- two commands with one text ---------- }
+
+function CommandOf(const pObj: TVisualObject): string;
+begin
+  Result:= if pObj.Has('Action') then 'Action ' + pObj.Text('Action') else pObj.Text('OnClick');
+end;
+
+procedure TFormFaults.CheckTwice(const pForm: TVisualForm; const pParent: TVisualObject);
+
+  function IsCommand(const pObj: TVisualObject): Boolean;
+  begin
+    Result:= (CommandOf(pObj) <> '') and not SameText(pObj.Text('Visible'), 'False') and not SameText(pObj.Text('Enabled'), 'False') and
+      (SameText(pObj.ClsName, 'TMenuItem') or ((RoleOf(pObj) = vrButton) and (pObj.Shown = vsShown)));
+  end;
+
+begin
+  for var I:= 1 to pParent.Children.Count - 1 do
+  begin
+    var Second:= pParent.Children[I];
+    var Text, Other: string;
+    if not SameText(Second.Path, pForm.Path) or not IsCommand(Second) or not CaptionOf(pForm, Second, Text) then
+      Continue;
+    Text:= PlainCaption(Text);
+    if not TRegEx.IsMatch(Text, '[^\W\d_]{2}') then
+      Continue;
+    var Twin: TVisualObject:= nil;
+    for var K:= 0 to I - 1 do
+    begin
+      var First:= pParent.Children[K];
+      if not IsCommand(First) or not SameText(First.ClsName, Second.ClsName) or not CaptionOf(pForm, First, Other) or not SameText(PlainCaption(Other), Text) then
+        Continue;
+      { the same command twice: said about the first of the two }
+      if SameText(CommandOf(First), CommandOf(Second)) then
+      begin
+        Twin:= nil;
+        Break;
+      end;
+      { buttons in different places belong to different fields: Browse beside each of them }
+      if (RoleOf(First) = vrButton) and (not InOneRow(First, Second) or not SameText(First.Text('Hint'), Second.Text('Hint'))) then
+        Continue;
+      if FCode.Sets(pForm, First, ['caption', 'visible', 'enabled', 'show', 'hide', 'action']) or FCode.Sets(pForm, Second, ['caption', 'visible', 'enabled', 'show', 'hide', 'action']) or
+        FCode.HandedOn(pForm, First) or FCode.HandedOn(pForm, Second) then
+        Continue;
+      Twin:= First;
+    end;
+    if Twin <> nil then
+      Report(RULE_TEXT_TWICE, pForm, Second, Format('%s and %s both say "%s" but do different things (%s, %s): the user cannot tell them apart.',
+        [Second.Key, Twin.Key, Text, CommandOf(Second), CommandOf(Twin)]));
+  end;
+end;
+
+{ ---------- a larger window ---------- }
+
+procedure TFormFaults.CheckResize(const pForm: TVisualForm);
+begin
+  var Root:= pForm.Root;
+  if (Root.GrowsWide <> vaYes) or Root.Has('OnResize') or Root.Has('OnCanResize') or SameText(Root.Text('AutoSize'), 'True') or
+    not Root.Client.Known or FCode.HasHeirs(pForm) then
+    Exit;
+  { it can be pulled larger, but not on purpose: an old dialog that keeps the default border }
+  var Area:= Root.Client.Rect.Width * Root.Client.Rect.Height;
+  var Large: TVisualObject:= nil;
+  var LargeArea:= 0;
+  for var Obj in pForm.Objects do
+  begin
+    if (Obj.Parent = nil) or (Obj.Shown <> vsShown) then
+      Continue;
+    if KeepsSize(Obj) <> vaYes then
+      if (RoleOf(Obj) in [vrPanel, vrGroup, vrPages, vrPage, vrScroll, vrEdit, vrWindowed, vrUnknown, vrLayout]) then
+        Exit;
+    if not Obj.Bounds.Known or not TRegEx.IsMatch(Obj.ClsName, BIG_CLASS, [roIgnoreCase]) then
+      Continue;
+    var Mine:= Obj.Bounds.Rect.Width * Obj.Bounds.Rect.Height;
+    if Mine > LargeArea then
+    begin
+      LargeArea:= Mine;
+      Large:= Obj;
+    end;
+  end;
+  if (Large = nil) or (LargeArea < Area * LEAST_SHARE) or not SameText(Large.Path, pForm.Path) or CodeHas(pForm, RESIZES) then
+    Exit;
+  Report(RULE_RESIZE_EMPTY, pForm, Large, Format('%s (%s) keeps its size when the window is made larger: the user gets a larger empty area. Give it Align or right and bottom anchors, or set BorderStyle = bsDialog.',
+    [Large.Key, Large.ClsName]));
+end;
+
+{ ---------- outside the screen ---------- }
+
+procedure TFormFaults.CheckPlace(const pForm: TVisualForm);
+begin
+  var Root:= pForm.Root;
+  if not MatchText(Root.Text('Position'), ['', 'poDesigned', 'poDefaultSizeOnly']) or MatchText(Root.Text('WindowState'), ['wsMaximized', 'wsMinimized']) or
+    SameText(Root.Text('FormStyle'), 'fsMDIChild') or not (Root.Has('Left') and Root.Has('Top')) or not Root.Number('Left').Known or not Root.Number('Top').Known then
+    Exit;
+  var Left:= Root.Number('Left').Value;
+  var Top:= Root.Number('Top').Value;
+  var Width:= if Root.Width.Known then Root.Width.Value else 0;
+  if (Left + Width >= LEAST_SEEN) and (Left < WIDEST) and (Top >= LEAST_TITLE) and (Top < HIGHEST) then
+    Exit;
+  if FCode.HasHeirs(pForm) or not FUse.KnowsAncestors(pForm) or CodeHas(pForm, MOVES_FORM) then
+    Exit;
+  for var Obj in pForm.Objects do
+    if TRegEx.IsMatch(Obj.ClsName, 'Placement|Storage|Position|PropSave|Persist|RegIni|Layout', [roIgnoreCase]) then
+      Exit;
+  Report(RULE_OFF_SCREEN, pForm, Root, Format('%s opens at Left = %d, Top = %d, where it was saved in the designer: %s. Set Position = poScreenCenter or poOwnerFormCenter.',
+    [Root.ObjName, Left, Top, if Top < LEAST_TITLE then 'its title bar is above the screen' else 'on a computer with one monitor nobody sees it']));
+end;
+
+{ ---------- large fonts ---------- }
+
+procedure TFormFaults.NoteScaled(const pForm: TVisualForm);
+begin
+  if not SameText(pForm.Root.Text('Scaled'), 'False') then
+  begin
+    Inc(FScaledCount);
+    Exit;
+  end;
+  { the heirs repeat what their ancestor says }
+  var Prop: TVisualProp;
+  if not pForm.Root.Find('Scaled', Prop) or not SameText(Prop.Path, pForm.Path) or CodeHas(pForm, '\bScaled\s*:=|\b(?:ScaleBy|ScaleForPPI|ChangeScale)\b') then
+    Exit;
+  var Form: TScaledForm;
+  Form.Path:= pForm.Path;
+  Form.Name:= pForm.Root.ObjName;
+  Form.Line:= Prop.Line;
+  FUnscaled.Add(Form);
+end;
+
+procedure TFormFaults.Finish;
+begin
+  if (FScaledCount < LEAST_SCALED) or (FScaledCount < FUnscaled.Count * MOST_SCALED) then
+    Exit;
+  for var Form in FUnscaled do
+    FReport(RULE_NOT_SCALED, Form.Path, Form.Line, 1, Format('%s has Scaled = False, the other %d forms of the program do not: with large fonts it stays small and its texts can be cut.',
+      [Form.Name, FScaledCount]));
+end;
+
+end.
