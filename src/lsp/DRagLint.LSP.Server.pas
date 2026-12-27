@@ -7847,7 +7847,7 @@ begin
         SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
       end;
     if RunFullRulesLint(APath, LintJson, '', ShowOwn) then Full:= TLspCompletion.DiagnosticsFromLintJson(LintJson);
-    if Own = nil then ShowOwn; { the child did not start }
+    if Own = nil then ShowOwn(); { the child did not start }
     if Full <> nil then
     begin
       { C1: replace the lint subset (every source='drag-lint' entry) by the full
@@ -8041,7 +8041,7 @@ begin
     try
       if Assigned(AMeanwhile) then
         try
-          AMeanwhile; { 2.10: what this process can do while the child works }
+          AMeanwhile(); { 2.10: what this process can do while the child works }
         except
           TerminateProcess(Pi.hProcess, 1);
           raise;

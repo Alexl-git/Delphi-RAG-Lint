@@ -611,7 +611,7 @@ begin
         Code:= FindNext(Rec);
       end;
     finally
-      FindClose(Rec);
+      System.SysUtils.FindClose(Rec);
     end;
   if (Code <> ERROR_FILE_NOT_FOUND) and (Code <> ERROR_PATH_NOT_FOUND) and (Code <> ERROR_NO_MORE_FILES) then FreeAndNil(Result);
 end;

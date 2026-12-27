@@ -52,14 +52,14 @@ const
   ENV_FREE      = 'DRAGLINT_TEST_AVAIL_PHYS_MB';
   TWO           = 'scan processes +2\b';
   ONE           = 'scan processes';
-  IDS: TArray<string> = TArray<string>.Create(
+  IDS: TArray<string> = [
     'A many files, no --jobs: two scan processes',
     'A the report is the one of --jobs 1',
     'A few files, no --jobs: this process scans',
     'A DRAGLINT_LINT_JOBS=1: this process scans',
     'A a scan process that does not start: this process does the run, the report is the same and a note says it',
     'A short of memory: this process scans and nothing is said about --jobs',
-    'A --fix: this process scans and nothing is said about --jobs');
+    'A --fix: this process scans and nothing is said about --jobs'];
 
 function UnitText(ANumber: Integer): string;
 begin

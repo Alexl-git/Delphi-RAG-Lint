@@ -47,10 +47,10 @@ const
   SECTIONS    = 2;
   AUTOMATIC   = 4;
   CPU_RESERVE = 2;
-  IDS: TArray<string> = TArray<string>.Create(
+  IDS: TArray<string> = [
     'W index without a number: four workers on the process heap',
     'W DRAGLINT_INDEX_WORKERS=1: one worker on the memory manager of Delphi',
-    'W index --all --jobs 2: each child extracts on one thread');
+    'W index --all --jobs 2: each child extracts on one thread'];
 
 procedure TDLTV300r8AutoWorkersTest.SetupFixture;
 begin
