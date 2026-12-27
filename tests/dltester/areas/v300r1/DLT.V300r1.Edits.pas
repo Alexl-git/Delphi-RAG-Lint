@@ -77,7 +77,7 @@ type
 { A generator of our own: the sequence of the RTL may change with a release. }
 function TCorpus.Random(ABelow: Integer): Integer;
 const
-  FACTOR = 1103515245;
+  FACTOR = 1_103_515_245;
   STEP   = 12345;
   SHIFT  = 16;
 begin
@@ -103,18 +103,18 @@ begin
   var PeerRate: string:= if U.Peer >= 0 then Format('Rate%.2d', [U.Peer]) else Rate;
   var Used  : TArray<string>:= [];
   if U.Parent >= 0 then Used:= Used + [Format('U%.2d', [U.Parent])] else if FRootUse <> '' then Used:= Used + [FRootUse];
-  if (U.Peer >= 0) and (U.Peer <> U.Parent) and not (edDropUses in U.Off) then Used:= Used + [Format('U%.2d', [U.Peer])];
+  if (U.Peer >= 0) and (U.Peer <> U.Parent) and (edDropUses not in U.Off) then Used:= Used + [Format('U%.2d', [U.Peer])];
   var L: TArray<string>:= ['unit U' + Id + ';', 'interface'];
   if Length(Used) > 0 then L:= L + ['uses', '  ' + string.Join(', ', Used) + ';'];
   L:= L + ['type', '  TKind' + Id + ' = (kOne' + Id + ', kCommon);', '  ' + Item + ' = class(' + Parent + ')', '  private'];
-  if not (edDropField in U.Off) then L:= L + ['    FPeer: ' + Peer + ';'];
+  if (edDropField not in U.Off) then L:= L + ['    FPeer: ' + Peer + ';'];
   L:= L + ['    FValue: ' + Value + ';', '  public'];
-  if not (edDropField in U.Off) then L:= L + ['    property Peer' + Id + ': ' + Peer + ' read FPeer write FPeer;'];
+  if (edDropField not in U.Off) then L:= L + ['    property Peer' + Id + ': ' + Peer + ' read FPeer write FPeer;'];
   L:= L + [if U.Parent >= 0 then '    property Value;' else '    property Value: ' + Value + ' read FValue write FValue;'];
   L:= L + ['    function ' + Take + '(A: Integer): Integer; overload;', '    function ' + Take + '(const A: string): Integer; overload;'];
-  if not (edDropRoutine in U.Off) then L:= L + ['    procedure Shared;'];
+  if (edDropRoutine not in U.Off) then L:= L + ['    procedure Shared;'];
   L:= L + ['  end;', 'const', '  Level = ' + IntToStr(AIndex) + ';'];
-  if not (edDropRoutine in U.Off) then L:= L + ['procedure Common;'];
+  if (edDropRoutine not in U.Off) then L:= L + ['procedure Common;'];
   L:= L + ['type', '  TMark' + Id + ' = record', '    V: Integer;', '    class operator Implicit(const A: TMark' + Id + '): Integer;', '  end;',
     'function ' + Rate + ': Integer;', 'procedure Run' + Id + '(A: ' + Item + '; B: ' + Peer + ');', 'implementation', '{$I ' + SHARED_FILE + '}'];
   L:= L + ['var', '  GRate: Integer;', 'function ' + Rate + ': Integer;', 'begin', '  Inc(GRate);', '  Result:= GRate;', 'end;',
@@ -122,7 +122,7 @@ begin
     'class operator TMark' + Id + '.Implicit(const A: TMark' + Id + '): Integer;', 'begin', '  Result:= Weigh(A) + ' + PeerRate + ';', 'end;'];
   L:= L + ['function ' + Item + '.' + Take + '(A: Integer): Integer;', 'begin', '  Result:= A + Level;', 'end;'];
   L:= L + ['function ' + Item + '.' + Take + '(const A: string): Integer;', 'begin', '  Result:= Length(A);', 'end;'];
-  if not (edDropRoutine in U.Off) then
+  if (edDropRoutine not in U.Off) then
     L:= L + ['procedure ' + Item + '.Shared;', 'begin', '  FValue:= Value;', '  Take(Level);', 'end;', 'procedure Common;', 'begin', '  IncludedCall;', 'end;'];
   L:= L + ['procedure Run' + Id + '(A: ' + Item + '; B: ' + Peer + ');', 'begin', '  A.Shared;', '  B.Take(Level);', '  B.Take(''x'');',
     '  A.Peer' + Id + '.Take(Ord(kCommon));', '  A.Peer' + Id + '.' + PeerField + '.Shared;', '  B.Value:= A.Value;', '  if IncludedValue > Level then', '    Common;',
@@ -221,10 +221,10 @@ begin
   for var Round: Integer:= 1 to ROUNDS do
   begin
     var Done: string:= '';
-    for var I: Integer:= 1 to EDITS do Done:= Done + Corpus.Edit(Odd(Round)) + '; ';
+    for var I: Integer:= 1 to EDITS do Done:= Done + Corpus.Edit(Odd(Round)) + '; ';  // dl:ok concat-in-loop@3e59 -- REVIEWED 2026-12-27 2.10 R1: a few edits a round, for the message
     var Said: string:= AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]).Out;
     if Said.Contains('SCOPED pass') then Inc(Scoped)
-    else Reasons:= Reasons + #13#10 + TRegEx.Match(Said, 'whole database because [^\r\n]*').Value;
+    else Reasons:= Reasons + #13#10 + TRegEx.Match(Said, 'whole database because [^\r\n]*').Value;  // dl:ok regex-created-in-loop@dfca -- REVIEWED 2026-12-27 2.10 R1: once a round, beside a whole index run
     { control: the index of the round before is not the index of this one. Edits can cancel each other, so more than one round. }
     if (Round > 1) and not Differs then Differs:= TH2.CompareDb(AFx.Work, Followed, Fresh).Code = 1;
     TH2.RemoveDb(Fresh);
