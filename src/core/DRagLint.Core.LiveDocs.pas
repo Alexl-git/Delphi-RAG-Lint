@@ -39,10 +39,10 @@ type
   /// <summary>Process-wide store of open documents' live text, keyed by absolute path.
   /// Consulted before disk by every position-based LSP reader.</summary>
   /// <remarks>
-  /// Not thread-safe by design: the LSP server is a single-threaded stdio loop
-  /// and every mutation arrives as a message on that loop. A guard here would
-  /// be pure cost. If a threaded host is ever added, wrap the class in a lock
-  /// rather than making the callers defensive.
+  /// Two hosts. The plain LSP server is a single-threaded stdio loop: every thread that binds nothing
+  /// shares the one process-wide overlay, which has no lock. The merge proxy answers on two worker
+  /// threads: each binds an overlay of its own (BindThread) and applies the edits to it itself, in the
+  /// order in which they arrived between its jobs, so no text changes while a job reads it.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildFixActions (DRagLint.LSP.Completion.pas) (+24 more)</para>
   /// <para>Used in units: DRagLint.Diagnostics.BoundsNilChecks, DRagLint.Lint.MissingUses, DRagLint.LSP.Completion, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.InlayHint, DRagLint.LSP.Feature.SemanticTokens, DRagLint.LSP.Feature.TypeDefinition, DRagLint.LSP.HierarchyUtil, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server, DRagLint.Query.HoverModel, DRagLint.Resolver.TypeAt</para>
@@ -51,6 +51,8 @@ type
   TLiveDocuments = class
     strict private
       class var FTexts: TDictionary<string, string>;
+      class threadvar FMine: TDictionary<string, string>; { the overlay the calling thread bound; not owned }
+      class function Texts: TDictionary<string, string>; static;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed:
       /// LowerCase(StringReplace(Trim(APath), '/', '\', [rfReplaceAll])).</returns>
@@ -100,6 +102,11 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure SetText(const APath, AText: string); static;
+      /// <summary>Gives the calling thread an overlay of its own: from here on every member of this class that
+      /// runs on this thread reads and writes AOwn.</summary>
+      /// <param name="AOwn">The overlay (keys and values belong to this class); nil = the process-wide one again.
+      /// Not owned; it must outlive the thread or the next BindThread.</param>
+      class procedure BindThread(const AOwn: TDictionary<string, string>); static;
 
       /// <summary>Forgets a document, so later reads fall back to disk.</summary>
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
@@ -242,6 +249,16 @@ begin
   FTexts.Free;
 end;
 
+class function TLiveDocuments.Texts: TDictionary<string, string>;
+begin
+  Result:= if FMine <> nil then FMine else FTexts;
+end;
+
+class procedure TLiveDocuments.BindThread(const AOwn: TDictionary<string, string>);
+begin
+  FMine:= AOwn;
+end;
+
 class function TLiveDocuments.Key(const APath: string): string;
 begin
   { Windows paths are case-insensitive and the client's casing is not ours to
@@ -253,27 +270,27 @@ end;
 class procedure TLiveDocuments.SetText(const APath, AText: string);
 begin
   if Trim(APath) = '' then Exit;
-  FTexts.AddOrSetValue(Key(APath), AText);
+  Texts.AddOrSetValue(Key(APath), AText);
 end;
 
 class procedure TLiveDocuments.Remove(const APath: string);
 begin
-  FTexts.Remove(Key(APath));
+  Texts.Remove(Key(APath));
 end;
 
 class procedure TLiveDocuments.Clear;
 begin
-  FTexts.Clear;
+  Texts.Clear;
 end;
 
 class function TLiveDocuments.HasText(const APath: string): Boolean;
 begin
-  Result:= FTexts.ContainsKey(Key(APath));
+  Result:= Texts.ContainsKey(Key(APath));
 end;
 
 class function TLiveDocuments.Count: Integer;
 begin
-  Result:= FTexts.Count;
+  Result:= Texts.Count;
 end;
 
 class function TLiveDocuments.Readable(const APath: string): Boolean;
@@ -287,7 +304,7 @@ var
   SL  : TStringList;
 begin
   SetLength(Result, 0);
-  if FTexts.TryGetValue(Key(APath), Text) then
+  if Texts.TryGetValue(Key(APath), Text) then
   begin
     { TStringList splits on CR, LF and CRLF alike, which matters because the
       client's buffer may not carry the file's line endings. }
@@ -310,7 +327,7 @@ var
 begin
   SetLength(Result, 0);
   AFromOverlay:= False;
-  if FTexts.TryGetValue(Key(APath), Text) then
+  if Texts.TryGetValue(Key(APath), Text) then
   begin
     AFromOverlay:= True;
     Result:= TEncoding.UTF8.GetBytes(Text);
