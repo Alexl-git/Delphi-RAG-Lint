@@ -117,7 +117,7 @@ Silent:
 
 Measured on 2026-12-24 with `lint-all` on private indexes of 25 source trees: applications, component
 libraries, and the VCL, RTL, FMX, data and Indy sources of Delphi. A rule is ON by default only when at
-least 18 of 20 findings read by hand are true.
+least 16 of 20 findings read by hand are true and worth a change.
 
 | Rule | Findings | Read by hand | True | Default |
 |---|---|---|---|---|

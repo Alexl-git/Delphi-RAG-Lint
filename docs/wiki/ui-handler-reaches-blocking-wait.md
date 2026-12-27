@@ -58,8 +58,9 @@ that is at least one routine away from the event, so the same place is never rep
 
 On 21 project indexes it gave 38 findings, and all were read. 34 were right (89 %). The other 4: a thread that is
 already done when `WaitFor` is called, a wait that needs an option to be set, a wait behind a parameter
-the caller may pass as `False`, and a semaphore whose name does not say so. The bar for a rule that is on
-by default is 18 of 20 (90 %).
+the caller may pass as `False`, and a semaphore whose name does not say so. A later reading of 29 findings
+asked whether a change is worth it: 11 were (37 %), 14 were true but short or wanted waits. The bar for a rule
+that is on by default is 16 of 20 (80 %).
 
 ## What to do
 

@@ -152,12 +152,12 @@ const
     'taint-command-injection',
     { FLOWPREC29 (2.9): the part of used-before-assignment and object-leak that depends on a condition the analysis does not follow }
     'maybe-used-before-assignment', 'maybe-object-leak',
-    { 2.9: fewer than 90 of 100 findings are right, 20 or more read in the source for each rule; the figures are DefaultReasonFor(id) }
-    'win64-pointer-cast', 'unsafe-shellexecute', 'unprotected-object-free',
+    { 2.9: fewer than 80 of 100 findings are right, 20 or more read in the source for each rule; the figures are DefaultReasonFor(id) }
+    'win64-pointer-cast', 'unsafe-shellexecute',
     'unit-missing-from-uses', 'type-name-prefix', 'too-many-locals',
     'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit', 'property-references-itself',
     'overwrite-before-read', 'not-assigned-interface', 'nil-check-after-dereference', 'missing-inherited-ctor',
-    'misleading-indentation', 'local-shadows-field', 'is-always-true', 'interface-holder-of-non-refcounted',
+    'local-shadows-field', 'is-always-true', 'interface-holder-of-non-refcounted',
     'high-response', 'hardcoded-absolute-path', 'global-form-variable', 'free-of-parameter',
     'float-equality-comparison', 'field-by-name-in-loop', 'exception-escapes-thread', 'default-encoding-io',
     'deep-nesting', 'dataset-open-without-close', 'begin-end-pair-not-in-finally'];
@@ -623,8 +623,6 @@ const
      Why: 'OFF since 2.9: 29 read in the source, 4 right; of the others 1 wrong, 24 true but not worth a change'),
     (Id: 'unreadable-literal';
      Why: 'OFF since 2.9: 32 read in the source, 6 right; of the others 2 wrong, 10 true but not worth a change'),
-    (Id: 'unprotected-object-free';
-     Why: 'OFF since 2.9: 38 read in the source, 30 right; of the others 1 wrong, 7 true but not worth a change'),
     (Id: 'unneeded-forward-declaration';
      Why: 'OFF since 2.9: 31 read in the source, 19 right; of the others 1 wrong, 11 true but not worth a change'),
     (Id: 'unit-missing-from-uses';
@@ -659,8 +657,6 @@ const
      Why: 'OFF since 2.9: 32 read in the source, 7 right; of the others 25 true but not worth a change'),
     (Id: 'property-references-itself';
      Why: 'OFF since 2.9: 25 read in the source, 3 right; of the others 20 wrong'),
-    (Id: 'prefer-case';
-     Why: 'OFF since 2.9: 32 read in the source, 26 right; of the others 1 wrong, 3 true but not worth a change'),
     (Id: 'overwrite-before-read';
      Why: 'OFF since 2.9: 32 read in the source, 21 right; of the others 2 wrong, 9 true but not worth a change'),
     (Id: 'null-compare';
@@ -671,16 +667,10 @@ const
      Why: 'OFF since 2.9: 52 read in the source, 15 right; of the others 35 wrong'),
     (Id: 'nil-check-after-dereference';
      Why: 'OFF since 2.9: 32 read in the source, 25 right; of the others 6 true but not worth a change'),
-    (Id: 'nested-with';
-     Why: 'OFF since 2.9: 31 read in the source, 26 right; of the others 2 true but not worth a change'),
-    (Id: 'money-as-float';
-     Why: 'OFF since 2.9: 20 read in the source, 17 right'),
     (Id: 'missing-inherited-ctor';
      Why: 'OFF since 2.9: 20 read in the source, 2 right; of the others 18 true but not worth a change'),
     (Id: 'missing-begin-update';
      Why: 'OFF since 2.9: 40 read in the source, 10 right; of the others 3 wrong, 27 true but not worth a change'),
-    (Id: 'misleading-indentation';
-     Why: 'OFF since 2.9: 20 read in the source, 16 right; of the others 4 true but not worth a change'),
     (Id: 'manual-inrange';
      Why: 'OFF since 2.9: 32 read in the source, 1 right; of the others 4 wrong, 27 true but not worth a change'),
     (Id: 'managed-type-raw-memory';

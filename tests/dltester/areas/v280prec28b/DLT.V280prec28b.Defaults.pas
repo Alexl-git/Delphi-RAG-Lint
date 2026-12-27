@@ -26,6 +26,8 @@ type
     [TearDown] procedure TearDown;
     /// <summary>The list of rules says OFF and gives the measured figure.</summary>
     [Test] procedure ListSaysOffAndWhy;
+    /// <summary>The list says ON for the rules at 80 % or more and for the four exceptions the page rules names.</summary>
+    [Test] procedure ListSaysOnForTheExceptions;
     /// <summary>Silent by default, reported with `--rule` and with a config entry.</summary>
     /// <param name="pRule">Rule id; its fixture is tests\lint\ID.pas.</param>
     [Test]
@@ -41,12 +43,17 @@ type
     [TestCase('empty-except', 'empty-except')]
     [TestCase('overwrite-before-read', 'overwrite-before-read')]
     [TestCase('field-by-name-in-loop', 'field-by-name-in-loop')]
-    [TestCase('unprotected-object-free', 'unprotected-object-free')]
-    [TestCase('misleading-indentation', 'misleading-indentation')]
-    [TestCase('money-as-float', 'money-as-float')]
     [TestCase('unrelated-class-cast', 'unrelated-class-cast')]
     [TestCase('null-compare', 'null-compare')]
     procedure SilentUntilAsked(const pRule: string);
+    /// <summary>A rule that is right in 80 % of its findings or more, or that is named as an exception, reports without being asked.</summary>
+    /// <param name="pRule">Rule id; its fixture is tests\lint\ID.pas.</param>
+    [Test]
+    [TestCase('money-as-float', 'money-as-float')]
+    [TestCase('prefer-case', 'prefer-case')]
+    [TestCase('misleading-indentation', 'misleading-indentation')]
+    [TestCase('exception unprotected-object-free', 'unprotected-object-free')]
+    procedure ReportsUnasked(const pRule: string);
     /// <summary>Control: a new rule of 2.9 that was read as right fires in lint-all without a config entry; both need an index.</summary>
     /// <param name="pFolder">The project below tests\lint-project.</param>
     /// <param name="pRule">Rule id.</param>
@@ -115,6 +122,26 @@ begin
   end;
 end;
 
+procedure TDLTV280Prec28BDefaultsTest.ListSaysOnForTheExceptions;
+const
+  STAY_ON: TArray<string> = ['money-as-float', 'nested-with', 'prefer-case', 'misleading-indentation',
+    'unprotected-object-free', 'with-hides-outer-symbol', 'ui-access-in-thread-typed', 'query-in-loop'];
+begin
+  var Root: TJSONValue:= TJSONObject.ParseJSONValue(TDLEngine.Run(['rules', '--json'], FWork).StdOut);
+  try
+    var Seen: Integer:= 0;
+    for var Row: TJSONValue in TJSONObject(Root).GetValue('rules') as TJSONArray do
+    begin
+      if not MatchText(Row.GetValue<string>('id'), STAY_ON) then Continue;
+      Inc(Seen);
+      Assert.IsTrue(Row.GetValue<Boolean>('default_enabled'), Row.GetValue<string>('id') + ' is ON by default');
+    end;
+    Assert.AreEqual(Integer(Length(STAY_ON)), Seen, 'every rule of the list is in the catalogue');
+  finally
+    Root.Free;
+  end;
+end;
+
 procedure TDLTV280Prec28BDefaultsTest.SilentUntilAsked(const pRule: string);
 begin
   var Src: string:= TDLWorkDir.CopyInto(TDLPaths.Repo(LINT_DIR + pRule + '.pas'), FWork);
@@ -125,6 +152,14 @@ begin
   Assert.IsFalse(Fires(Src, pRule, Plain, []), pRule + ' is silent by default');
   Assert.IsTrue(Fires(Src, pRule, Plain, ['--rule', pRule]), pRule + ' fires with --rule');
   Assert.IsTrue(Fires(Src, pRule, Asked, []), pRule + ' fires with a config entry');
+end;
+
+procedure TDLTV280Prec28BDefaultsTest.ReportsUnasked(const pRule: string);
+begin
+  var Src: string:= TDLWorkDir.CopyInto(TDLPaths.Repo(LINT_DIR + pRule + '.pas'), FWork);
+  var Plain: string:= IncludeTrailingPathDelimiter(FWork) + 'plain.json';
+  TDLWorkDir.WriteAsciiCrlf(Plain, '{}');
+  Assert.IsTrue(Fires(Src, pRule, Plain, []), pRule + ' reports by default');
 end;
 
 procedure TDLTV280Prec28BDefaultsTest.NewRuleIsOn(const pFolder, pRule: string);

@@ -4,11 +4,28 @@ Lists the full lint rule catalog: every rule drag-lint can check, with its
 category, and its default enabled/fixable status. Reach for it to see what a
 lint run can find, or to filter by category.
 
-The catalog currently holds 796 rules -- 461 enabled by default, 166 marked
+The catalog currently holds 796 rules -- 466 enabled by default, 166 marked
 fixable -- across 22 categories. Of the 796, 635 are built-in, 156 are
 external `.scm` rule files and 5 are samples of rules written as a query (off by default).
 
 A wrong and a right Delphi example for the rules: [Rule examples](Rule-Examples).
+
+## Which rules are on by default
+
+A default rule is right in at least 80 % of the findings that were read in the source. A finding counts as right when
+it is true and worth a change. A rule is judged when 20 of its findings or more were read, in open source code and in
+programs; `rules --json` and `explain <rule>` give the figures of a rule that is off for this reason.
+
+Four rules are below the line and stay on:
+
+| Rule | Right / read | Why it stays on |
+|---|---|---|
+| `unprotected-object-free` | 30 / 38 (79 %) | just below the line, and 7 of the other 8 are true but rarely matter |
+| `ui-access-in-thread-typed` | 18 / 26 (69 %) | none of the 26 was wrong, and the fault is hard to find by testing |
+| `query-in-loop` | 11 / 25 (44 %) | a query per row is a common cause of slow programs |
+| `with-hides-outer-symbol` | 8 / 32 (25 %) | 3 of the 32 were wrong; the rest are places where a new member can change what a name means |
+
+Fewer than 20 findings were read of many other rules; they keep the default they had.
 
 ## Running it from the CLI
 

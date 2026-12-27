@@ -34,7 +34,7 @@ two sides declares is not reported.
 ## Why it is OFF
 
 Four real projects and 17 other code bases gave no finding. The RTL, VCL and component sources of one
-machine gave 11, and all 11 were right. The bar for ON is 20 findings read, 18 of them right, and there
+machine gave 11, and all 11 were right. The bar for ON is 20 findings read, 16 of them right, and there
 were not that many.
 
 ## Reviewing a finding
