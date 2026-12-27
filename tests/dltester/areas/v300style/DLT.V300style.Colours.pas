@@ -177,9 +177,10 @@ class function TDLTV300StyleTest.MarkedIn(const pUnit: string): string;
 begin
   var Found: TArray<string>:= nil;
   var Lines:= TFile.ReadAllLines(TDLPaths.Repo(FIXTURE + '\' + pUnit));
+  var Marks:= TRegEx.Create('\{ hit:([\w-]+) \}');
   for var I:= 0 to High(Lines) do
   begin
-    var Mark:= TRegEx.Match(Lines[I], '\{ hit:([\w-]+) \}');
+    var Mark:= Marks.Match(Lines[I]);
     if Mark.Success then
       Found:= Found + [Format('%.4d:%s', [I + 1, Mark.Groups[1].Value])];
   end;
@@ -245,11 +246,12 @@ end;
 
 procedure TDLTV300StyleTest.OnePlaceOneRule;
 begin
+  var Names:= TRegEx.Create('\w+');
   var Owner:= TDictionary<string, string>.Create;
   try
     for var Json in [FApp, FStyled] do
       for var Rule in ALL_RULES do
-        for var Match in TRegEx.Matches(NamesIn(Json, Rule), '\w+') do
+        for var Match in Names.Matches(NamesIn(Json, Rule)) do
         begin
           var Other: string;
           Assert.IsFalse(Owner.TryGetValue(Match.Value, Other) and (Other <> Rule), Match.Value + ': ' + Other + ' and ' + Rule);

@@ -432,7 +432,7 @@ begin
       Continue;
     FReported.AddOrSetValue(Obj, True);
     Add(RULE_LOW_CONTRAST, pForm, Obj.Line, Format('%s (%s): the text is %s on %s, a contrast of %.1f : 1; below %.1f : 1 %sis hard to read.',
-      [Obj.Key, Obj.ClsName, Text, Behind, Best, Least, if Least = LEAST_CONTRAST then 'it ' else 'a text of normal size '], TFormatSettings.Invariant));
+      [Obj.Key, Obj.ClsName, Text, Behind, Best, Least, if SameValue(Least, LEAST_CONTRAST) then 'it ' else 'a text of normal size '], TFormatSettings.Invariant));
   end;
 end;
 

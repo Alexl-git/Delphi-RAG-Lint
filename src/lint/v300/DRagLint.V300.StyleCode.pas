@@ -49,8 +49,6 @@ uses
   System.RegularExpressions,
   Vcl.Graphics,
   TreeSitter,
-  DRagLint.Core.Interfaces,
-  DRagLint.Hover.Contrast,
   DRagLint.V210.Ast,
   DRagLint.V300.ColourPairs,
   DRagLint.V300.VisualColours,
@@ -199,10 +197,8 @@ begin
   var Args:= V210Args(Node);
   if (Name = 'tcolor') and (Length(Args) = 1) then
     Exit(ColourText(Args[0], pIsNumber));
-  if (Name <> 'rgb') or (Length(Args) <> RGB_PARTS) then
-    Exit;
   var Red, Green, Blue: Integer;
-  if TryStrToInt(FUnit.Text(Args[0]), Red) and TryStrToInt(FUnit.Text(Args[1]), Green) and TryStrToInt(FUnit.Text(Args[2]), Blue) then
+  if (Name = 'rgb') and (Length(Args) = RGB_PARTS) and TryStrToInt(FUnit.Text(Args[0]), Red) and TryStrToInt(FUnit.Text(Args[1]), Green) and TryStrToInt(FUnit.Text(Args[2]), Blue) then
     Result:= Format('$00%.2x%.2x%.2x', [Blue, Green, Red]);
 end;
 
@@ -264,10 +260,11 @@ procedure TCodeCheck.CheckControls(const pWrites: TArray<TColourWrite>);
 begin
   var First:= Default(TLintFinding);
   var Count:= 0;
+  var NotAScreen:= TRegEx.Create(NOT_A_SCREEN, [roIgnoreCase]);
   for var Write in pWrites do
   begin
     var Value: TColor;
-    if Write.IsBrush or not FixedColour(Write.Colour, Value) or TRegEx.IsMatch(Write.Owner, NOT_A_SCREEN, [roIgnoreCase]) or HasMeaning(Write.Owner) then
+    if Write.IsBrush or not FixedColour(Write.Colour, Value) or NotAScreen.IsMatch(Write.Owner) or HasMeaning(Write.Owner) then
       Continue;
     if Write.IsText and ReadsOnBoth(Value) then
       Continue;
@@ -322,8 +319,9 @@ begin
   for var Write in pWrites do
   begin
     var Value: TColor;
-    if not (Write.IsBrush or Write.IsText) or not FixedColour(Write.Colour, Value) or (Write.IsNumber and LeaveNumbers) or
-      (if Write.IsText then ReadsOnBoth(Value) else CarriesBoth(Value)) or not MeetsText(Write) then
+    if not (Write.IsBrush or Write.IsText) or not FixedColour(Write.Colour, Value) or (Write.IsNumber and LeaveNumbers) then
+      Continue;
+    if (if Write.IsText then ReadsOnBoth(Value) else CarriesBoth(Value)) or not MeetsText(Write) then
       Continue;
     Inc(Count);
     if Count = 1 then
@@ -342,9 +340,11 @@ procedure TCodeCheck.CheckStyled(const pBody: string; const pWrites: TArray<TCol
 begin
   if TRegEx.IsMatch(pBody, ASKS_THE_STYLE, [roIgnoreCase]) then
     Exit;
+  var OnCanvas:= TRegEx.Create('\bcanvas\b|canvas$');
+  var OnPaper:= TRegEx.Create('(print|report|preview|pdf|bmp|bitmap)', [roIgnoreCase]);
   for var Write in pWrites do
-    if (Write.IsBrush or (Write.IsText and TRegEx.IsMatch(Write.Owner, '\bcanvas\b|canvas$'))) and SystemColour(Write.Colour) and
-      not TRegEx.IsMatch(Write.Owner, '(print|report|preview|pdf|bmp|bitmap)', [roIgnoreCase]) then
+    if (Write.IsBrush or (Write.IsText and OnCanvas.IsMatch(Write.Owner))) and SystemColour(Write.Colour) and
+      not OnPaper.IsMatch(Write.Owner) then
     begin
       FOut.Add(FUnit.Finding(RULE_PAINT_SYSTEM, V210_HINT, Format('The program has a VCL style, but %s asks Windows for its colour: beside the styled controls it is the wrong one. ' +
         'Use StyleServices.GetSystemColor(%0:s).', [Write.Colour]), Write.Node));
@@ -354,8 +354,12 @@ end;
 
 procedure TCodeCheck.Run;
 begin
-  if TRegEx.IsMatch(TPath.GetFileNameWithoutExtension(FUnit.Ctx.Path), NOT_ON_SCREEN, [roIgnoreCase]) then
+  var NotOnScreen:= TRegEx.Create(NOT_ON_SCREEN, [roIgnoreCase]);
+  if NotOnScreen.IsMatch(TPath.GetFileNameWithoutExtension(FUnit.Ctx.Path)) then
     Exit;
+  var Dots:= TRegEx.Create('\s*\.\s*');
+  var Paints:= TRegEx.Create('(paint|draw|TCanvas|TcxCanvas)', [roIgnoreCase]);
+  var DevExpress:= TRegEx.Create('\bT[cd]x\w+', [roIgnoreCase]);
   var Styled:= (FUnit.Ctx.Wants(RULE_PAINT_SYSTEM) or FUnit.Ctx.Wants(RULE_COLOUR_CODE)) and IsStyled(FUnit.Ctx);
   var Routines:= TList<TTSNode>.Create;
   try
@@ -369,10 +373,10 @@ begin
       var Whole:= FUnit.Text(Routine);
       var Header:= Whole.Substring(0, Whole.Length - Body.Length);
       { ACanvas.Font  .Color, as some formatters align it }
-      Body:= TRegEx.Replace(Body, '\s*\.\s*', '.');
-      if TRegEx.IsMatch(Header, NOT_ON_SCREEN, [roIgnoreCase]) then
+      Body:= Dots.Replace(Body, '.');
+      if NotOnScreen.IsMatch(Header) then
         Continue;
-      if TRegEx.IsMatch(Header, '(paint|draw|TCanvas|TcxCanvas)', [roIgnoreCase]) then
+      if Paints.IsMatch(Header) then
       begin
         if FUnit.Ctx.Wants(RULE_PAINT_HALF) then
           CheckHandler(Routine, Header, Body, Writes);
@@ -381,7 +385,7 @@ begin
       else if FUnit.Ctx.Wants(RULE_COLOUR_CODE) and not Styled then
         CheckControls(Writes);
       { DevExpress takes its colours from the skin, not from the VCL style }
-      if Styled and FUnit.Ctx.Wants(RULE_PAINT_SYSTEM) and not TRegEx.IsMatch(Header, '\bT[cd]x\w+', [roIgnoreCase]) then
+      if Styled and FUnit.Ctx.Wants(RULE_PAINT_SYSTEM) and not DevExpress.IsMatch(Header) then
         CheckStyled(Body, Writes);
     end;
   finally

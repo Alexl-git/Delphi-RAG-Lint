@@ -74,6 +74,7 @@ function SystemColourFor(pColour: TColor; pIsText, pIsWindow: Boolean): string;
 implementation
 
 uses
+  System.Math,
   System.SysUtils,
   DRagLint.Hover.Contrast;
 
@@ -227,7 +228,7 @@ begin
     Exit('');
   var Tone: Integer:= pColour and LOW_BYTE;
   if pIsText then
-    Result:= if Tone <= TEXT_UP_TO then 'clWindowText' else if (Tone >= DIMMED_FROM) and (Tone <= DIMMED_UP_TO) then 'clGrayText' else ''
+    Result:= if Tone <= TEXT_UP_TO then 'clWindowText' else if InRange(Tone, DIMMED_FROM, DIMMED_UP_TO) then 'clGrayText' else ''
   else if Tone >= WHITE_FROM then
     Result:= 'clWindow'
   else if not pIsWindow and ((Tone >= LIGHT_FROM) or (Tone = SILVER)) then

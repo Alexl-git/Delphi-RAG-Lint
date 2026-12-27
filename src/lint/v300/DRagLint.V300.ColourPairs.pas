@@ -14,7 +14,6 @@ interface
 
 uses
   System.Generics.Collections,
-  DRagLint.Report.FormTree,
   DRagLint.V151.Api,
   DRagLint.V300.VisualColours,
   DRagLint.V300.VisualRun,
@@ -66,9 +65,9 @@ type
     FControllers: Integer;
     procedure ReadControllers;
     function Changed(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
-    function CxHalf(const pObj: TVisualObject; const pStyle: string; out pHit: TColourHit): Boolean;
-    function VclHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
-    function StyledHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
+    class function CxHalf(const pObj: TVisualObject; const pStyle: string; out pHit: TColourHit): Boolean;
+    class function VclHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
+    class function StyledHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
     function SurfaceHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
     function ColumnHalves(const pForm: TVisualForm): TArray<TColourHit>;
   public
@@ -109,7 +108,6 @@ uses
   System.StrUtils,
   System.IOUtils,
   Vcl.Graphics,
-  DRagLint.Core.Model,
   DRagLint.Hover.Contrast,
   DRagLint.Visual.Colours;
 
@@ -132,6 +130,8 @@ const
   STYLED_BACK_ONLY: array[0..5] of string = ('TPanel', 'TTreeView', 'TListView', 'TStringGrid', 'TDrawGrid', 'TDBGrid');
   STYLED_TEXTS: array[0..3] of string = ('TPanel', 'TCheckBox', 'TRadioButton', 'TDBCheckBox');
   NAMED_TEXTS = 2;
+  { of C:\ }
+  ROOT_LENGTH = 3;
   EXT_PROJECT = '.dproj';
 
 function Hit(const pObj: TVisualObject; pLine: Integer; const pText: string): TColourHit;
@@ -196,7 +196,7 @@ function TStylePrograms.SourceOf(const pPath: string): TColourSource;
 begin
   Result:= csSystem;
   var Folder:= LowerCase(ExtractFilePath(pPath));
-  while Folder.Length > 3 do
+  while Folder.Length > ROOT_LENGTH do
   begin
     var Styled: Boolean;
     if FStyled.TryGetValue(Folder, Styled) then
@@ -270,7 +270,7 @@ begin
 end;
 
 { pStyle is '' for a TcxStyle and 'Style.' for an editor. }
-function TColourPairs.CxHalf(const pObj: TVisualObject; const pStyle: string; out pHit: TColourHit): Boolean;
+class function TColourPairs.CxHalf(const pObj: TVisualObject; const pStyle: string; out pHit: TColourHit): Boolean;
 
   function IsSet(const pName: string): Boolean;
   begin
@@ -281,6 +281,7 @@ function TColourPairs.CxHalf(const pObj: TVisualObject; const pStyle: string; ou
 
 begin
   Result:= False;
+  pHit:= Default(TColourHit);
   var Value: TColor;
   var Back:= pObj.Text(pStyle + COLOUR);
   var Text:= pObj.Text(pStyle + TEXT_COLOUR);
@@ -302,7 +303,7 @@ begin
 end;
 
 { An edit, a list or a grid with a colour of its own, in a program without a VCL style. }
-function TColourPairs.VclHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
+class function TColourPairs.VclHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
 begin
   Result:= False;
   var Back, Text: TColor;
@@ -329,7 +330,7 @@ end;
 { The same in a program with a VCL style. Drawn and looked at with a dark style: a label that is not transparent always shows its Color; a panel,
   tree, list view and grid do without seClient; an edit, memo, list box and check box then take the text colour from Font too. System colours count as
   well: the control asks Windows for them, not the style. }
-function TColourPairs.StyledHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
+class function TColourPairs.StyledHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
 begin
   Result:= False;
   var IsLabel:= SameText(pObj.ClsName, 'TLabel');
@@ -364,8 +365,9 @@ function TColourPairs.SurfaceHalf(const pForm: TVisualForm; const pObj: TVisualO
 begin
   Result:= False;
   var Back, Text: TColor;
-  if not (MatchText(pObj.ClsName, SURFACES) or (pObj.Parent = nil)) or pObj.Has('OnPaint') or
-    not IsOwn(pForm, pObj, COLOUR) or not FixedColour(pObj.Text(COLOUR), Back) or CarriesBoth(Back) or (SystemColourFor(Back, False, False) <> '') then
+  if not (MatchText(pObj.ClsName, SURFACES) or (pObj.Parent = nil)) or pObj.Has('OnPaint') then
+    Exit;
+  if not IsOwn(pForm, pObj, COLOUR) or not FixedColour(pObj.Text(COLOUR), Back) or CarriesBoth(Back) or (SystemColourFor(Back, False, False) <> '') then
     Exit;
   { with a theme of Windows a panel shows the background of its parent unless this is off }
   if (pObj.Parent <> nil) and not SameText(pObj.Text('ParentBackground'), 'False') then
