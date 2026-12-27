@@ -15,6 +15,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
 - `font-replace`: with an index of the project the preview names the texts the new font would cut or push under another control, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
 
+### Index: which class, which routine (indexes are built again once)
+- `query ancestors`, call edges and all rules follow a class through a type alias in its heritage, and of two copies of a unit take the one beside the file.
+- Rules that ask "is this class a TComponent" look at the class the file can name, not at every class of that name.
+- `B.Append('x')` is no longer bound to a class helper of the project that has an `Append` overload for another type.
+- Routines written on one line get an effect verdict.
+- `var X:= T.Create` behind a comment with letters outside ASCII on the same line has its type; so has every inline variable of a UTF-16 file.
+- Names with letters outside ASCII are read whole: a project index holds units of such names, `reconcile-project` reports them when they are missing, calls through such a member or variable are bound, and `document` writes them whole in `Calls:`.
+
 ### Language server
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 

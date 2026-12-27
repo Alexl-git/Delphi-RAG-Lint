@@ -1,0 +1,31 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV300r1NamesTest.V300r1NamesCheck
+	.alias-beside
+	.alias-call
+	.alias-own-release
+	.alias-query
+	.ansi
+	.both-long
+	.both-short
+	.case-field
+	.case-parameter
+	.helper-chain
+	.helper-integer
+	.helper-record
+	.helper-self
+	.helper-string
+	.line-function
+	.line-getter
+	.line-many
+	.line-setter
+	.line-shared-first
+	.line-shared-second
+	.same-name-leak
+	.utf-16
+	.utf-8
+	.utf-8-bom
+	.wide-calls
+	.wide-chain
+	.wide-receiver
+	.wide-reconcile

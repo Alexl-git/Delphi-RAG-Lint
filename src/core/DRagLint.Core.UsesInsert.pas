@@ -254,7 +254,8 @@ type
 implementation
 
 uses
-  System.SysUtils, System.StrUtils;
+  System.SysUtils, System.StrUtils,
+  DRagLint.Core.Encoding;
 
 type
   TUTok = record
@@ -271,12 +272,12 @@ const
 
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_', '&']);
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_', '&']) or IsNameCharOutsideAscii(C);
 end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 { Start (1-based) of the next part of a dotted name when S[AFrom..] is

@@ -884,7 +884,8 @@ uses
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.Core.FileTime,
-  DRagLint.Storage.SQLite; { TSQLiteSymbolStore.GetConnection -- the hook is handed the store only }
+  DRagLint.Storage.SQLite,
+  DRagLint.Core.Encoding; { TSQLiteSymbolStore.GetConnection -- the hook is handed the store only }
 
 const
   CHAIN_MAX_DEPTH    = 64; // a deeper class / alias chain is a cycle in bad data
@@ -1005,7 +1006,7 @@ type
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 function IsBlank(C: Char): Boolean;
@@ -1251,12 +1252,13 @@ begin
       Exit;
     end;
     Stamp:= SourceStampOf(Path);
-    Txt:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
+    var Bytes: TBytes:= TFile.ReadAllBytes(Path);
+    Txt:= TEncoding.ANSI.GetString(Bytes);
     if FStore.FileIsUpToDate(Path, FileMTimeUnix(Path), SourceSha256(Path, Stamp, Txt)) then
     begin
       SL:= TStringList.Create;
       try
-        SL.Text:= Txt;
+        SL.Text:= ParsedText(Bytes, Txt); { the columns of the index count characters }
         Result := SL.ToStringArray;
       finally
         SL.Free;

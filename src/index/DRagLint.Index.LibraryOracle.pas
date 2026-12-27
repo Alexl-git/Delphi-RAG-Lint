@@ -813,7 +813,7 @@ type
     function MemberResultText(const ATypeText, AMember: string; const ATypeUses, ASiteUses: TArray<string>;
       AElement: Boolean): string;
     /// <summary>Outcome counters since Create.</summary>
-    property Stats: TOracleStats read FStats;
+    property Stats: TOracleStats read FStats write FStats;
     /// <summary>149 RB2 item 3: the calling file's OWN uses (lower-cased, both sections), set by
     /// the resolver around one external binding and cleared after it; nil = not known.</summary>
     /// <remarks>When set, Pick re-decides a tie (2+ visible candidates) on these + System /
@@ -942,7 +942,8 @@ const
 implementation
 
 uses
-  System.StrUtils;
+  System.StrUtils,
+  DRagLint.Core.Encoding;
 
 const
   OK_CALL   : TOracleKindSet = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
@@ -2133,14 +2134,14 @@ begin
   var I: Integer:= 1;
   while I <= Length(AText) do
   begin
-    if not CharInSet(AText[I], ['A'..'Z', 'a'..'z', '_']) then
+    if not (CharInSet(AText[I], ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(AText[I])) then
     begin
       Sb.Append(AText[I]);
       Inc(I);
       Continue;
     end;
     var J: Integer:= I;
-    while (J <= Length(AText)) and CharInSet(AText[J], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(J);
+    while (J <= Length(AText)) and (CharInSet(AText[J], ['A'..'Z', 'a'..'z', '0'..'9', '_']) or IsNameCharOutsideAscii(AText[J])) do Inc(J);
     var Tok: string:= Copy(AText, I, J - I);
     var Rep: string:= Tok;
     var Qualified: Boolean:= (I > 1) and (AText[I - 1] = '.');
@@ -2359,13 +2360,13 @@ begin
     var I: Integer:= 1;
     while I <= Length(T) do
     begin
-      if not CharInSet(T[I], ['A'..'Z', 'a'..'z', '_']) then
+      if not (CharInSet(T[I], ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(T[I])) then
       begin
         Inc(I);
         Continue;
       end;
       var J: Integer:= I;
-      while (J <= Length(T)) and CharInSet(T[J], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(J);
+      while (J <= Length(T)) and (CharInSet(T[J], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) or IsNameCharOutsideAscii(T[J])) do Inc(J);
       var Tok: string:= Copy(T, I, J - I);
       var Text: string:= Tok;
       if (J <= Length(T)) and (T[J] = '<') then

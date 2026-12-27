@@ -595,7 +595,8 @@ uses
   DRagLint.Core.Model,          // dl:unit DRagLint.Core.Model accepted -- RESOLUTION_DIRECTIVE / IMPLEMENTS_DIRECTIVE: the directive tokens the parser writes travel with the model
   DRagLint.Analysis.Purity,     { LexCallArguments -- the shared argument lexer }
   DRagLint.Index.CallResolver,  { SignatureArityRange, ParamTypeKey -- read-only reuse }
-  DRagLint.Storage.FastRows;    { 2.2 PERF22B: TFastRows -- LoadTypes' whole-library reads }
+  DRagLint.Storage.FastRows,
+  DRagLint.Core.Encoding;    { 2.2 PERF22B: TFastRows -- LoadTypes' whole-library reads }
 
 const
   CHAIN_MAX_DEPTH    = 64; // a deeper class chain is a cycle in bad data
@@ -603,12 +604,12 @@ const
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 function IsBareName(const S: string): Boolean;
 begin
-  Result:= (S <> '') and CharInSet(S[1], ['A'..'Z', 'a'..'z', '_']);
+  Result:= (S <> '') and (CharInSet(S[1], ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(S[1]));
   if not Result then Exit;
   for var i:= 2 to Length(S) do
     if not (IsIdentChar(S[i]) or (S[i] = '.')) then Exit(False);
@@ -1208,12 +1209,13 @@ begin
     { Same probe as TCallResolver.LinesOf: the index's line/col are only valid
       for the bytes it parsed. ANSI, as the indexer hashed them. }
     Stamp:= SourceStampOf(Path);
-    Txt:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
+    var Bytes: TBytes:= TFile.ReadAllBytes(Path);
+    Txt:= TEncoding.ANSI.GetString(Bytes);
     if FStore.FileIsUpToDate(Path, FileMTimeUnix(Path), SourceSha256(Path, Stamp, Txt)) then
     begin
       SL:= TStringList.Create;
       try
-        SL.Text:= Txt;
+        SL.Text:= ParsedText(Bytes, Txt); { the columns of the index count characters }
         Result := SL.ToStringArray;
       finally
         SL.Free;
