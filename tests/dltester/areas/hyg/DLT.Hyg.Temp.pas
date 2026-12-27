@@ -474,10 +474,9 @@ begin
       begin
         try
           while not Done do
-            { while Windows swaps the file it answers ERROR_ACCESS_DENIED for a moment (measured 2026-12-26, 2 of 28 runs on a busy
-              machine): the file is there. Only "not found" is a lost file. }
-            if (GetFileAttributes(PChar(Target)) = INVALID_FILE_ATTRIBUTES) and (GetLastError in [ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND]) then
-              AtomicIncrement(Missing);
+            { Windows shows a file that is being replaced as missing for a moment (86 ms measured): a reader asks SettledFileExists,
+              as every reader of settings does since 2.9 }
+            if not SettledFileExists(Target) then AtomicIncrement(Missing);
         except  // dl:ok try-except-swallowed@4f26 -- REVIEWED 2026-12-24 RACE27: not swallowed: the text goes into Errors, which is asserted empty
           on E: Exception do Errors:= Errors + ['watcher: ' + E.ClassName + ': ' + E.Message];  { read after WaitFor, asserted empty }
         end;

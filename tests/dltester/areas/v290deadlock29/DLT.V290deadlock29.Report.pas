@@ -50,6 +50,9 @@ const
   { what the lowest routine of a chain does with GDeep; every routine above calls the next one twice }
   CHAINS: array[0..2] of string = ('Balanced', 'Given', 'Taken');
   CHAIN_LEVELS = 40;
+  { two locks in opposite order in the light fixture, and what must not be taken for them: a local, a with, a name of two used units }
+  LIGHT_PAIRS: array[0..2] of string = ('GSpace', 'GOnlyA', 'FOuter');
+  LIGHT_ABSENT: array[0..2] of string = ('GShade', 'GWith', 'GTwin');
   CHAIN_ANSWER_MAX = 20000;   { characters; a lock that is listed once per way would fill far more }
 
 { `file:line` of the line that ends with a mark; the mark itself when there is none. }
@@ -134,11 +137,12 @@ begin
     if Line.Contains(' ' + pKind + ' about(') then Inc(Result);
 end;
 
-procedure IndexFixture(const pFx: TC4Fx; const pRec: TC4Rec; const pFrom, pName, pProject: string);
+{ pDepth: --deep, or --shallow as for a platform library. }
+procedure IndexFixture(const pFx: TC4Fx; const pRec: TC4Rec; const pFrom, pName, pProject: string; const pDepth: string = '--deep');
 begin
   TDirectory.CreateDirectory(pFx.P(pName));
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo(pFrom)) do TFile.Copy(F, pFx.P(pName + '\' + ExtractFileName(F)));
-  var R: TC4Res:= pFx.Run(['index', '--project', pFx.P(pName + '\' + pProject), '--db', pFx.P(pName + '.sqlite'), '--library-db', 'none']);
+  var R: TC4Res:= pFx.Run(['index', '--project', pFx.P(pName + '\' + pProject), '--db', pFx.P(pName + '.sqlite'), '--library-db', 'none', pDepth]);
   pRec.Add('index_' + pName, R.Code = 0, Format('exit=%d %s', [R.Code, R.Out]));
 end;
 
@@ -177,9 +181,38 @@ begin
   end;
 end;
 
-procedure TDLTV290DeadlockReportTest.SetupFixture;
+{ An index with the calls but without the uses of variables (a platform library) gives the entries of the full one; those that
+  are proved there are possible, a callback with known handlers too, and the report says that it is not complete. }
+procedure CheckLight(const pFx: TC4Fx; const pRec: TC4Rec);
 begin
-  FRec:= TC4Rec.Create;
+  IndexFixture(pFx, pRec, 'tests\dltester\areas\v290deadlock29\fixture', 'lightown', 'LockDemo.dpr', '--shallow');
+  var Db: string:= pFx.P('lightown.sqlite');
+  var Src: string:= pFx.P('lightown');
+  var All: string:= Entries(pFx.Run(['flow', '--deadlocks', '--json', '--db', Db]).Out);
+  pRec.Add('light_counts', All.StartsWith('counts 0 9 0' + LF), All);
+  pRec.Add('light_Plain', EntryWith(All, PART_POSSIBLE, ['main-thread-lock about(GPlain)', 'calls can be missing', 'at@' + PlaceOf(Src, '// WAIT Plain') + ' ',
+    'held@' + PlaceOf(Src, '// HOLD Plain') + ' ']) <> '', All);
+  pRec.Add('light_Order', EntryWith(All, PART_POSSIBLE, ['lock-order', 'calls can be missing', 'at@' + PlaceOf(Src, '// WAIT Order') + ' ', 'at@' + PlaceOf(Src, '// NEED Order') + ' ']) <> '', All);
+  pRec.Add('light_callback', EntryWith(All, PART_POSSIBLE, ['callback-under-lock about(GQuiet)', 'a handler can be missing']) <> '', All);
+  for var Id: string in ABSENT do pRec.Add('light_absent_' + Id, (All <> '') and not All.Contains('G' + Id) and not All.Contains('btn' + Id), All);
+  var R: TC4Res:= pFx.Run(['flow', '--deadlocks', '--db', Db]);
+  pRec.Add('light_note', (R.Code = 0) and R.Out.Contains('not complete: for 4 of 4 file(s)'), R.Out);
+  R:= pFx.Run(['lint-all', '--db', Db, '--json', '--quiet', '--enable', string.Join(',', RULES)]);
+  pRec.Add('light_rule_silent', FindingCount(R.Out) = 0, Format('rules %d'#10'%s', [FindingCount(R.Out), R.Out]));
+  pRec.Add('deep_no_note', not pFx.Run(['flow', '--deadlocks', '--db', pFx.P('own.sqlite')]).Out.Contains('not complete'), '');
+
+  for var Depth: string in TArray<string>.Create('deep', 'shallow') do
+  begin
+    IndexFixture(pFx, pRec, 'tests\dltester\areas\v290deadlock29\light', 'names_' + Depth, 'LightDemo.dpr', '--' + Depth);
+    All:= Entries(pFx.Run(['flow', '--deadlocks', '--json', '--db', pFx.P('names_' + Depth + '.sqlite')]).Out);
+    for var Lock: string in LIGHT_PAIRS do pRec.Add(Format('%s_pair_%s', [Depth, Lock]), EntryWith(All, PART_POSSIBLE, ['lock-order', Lock]) <> '', All);
+    if Depth = 'shallow' then
+      for var Lock: string in LIGHT_ABSENT do pRec.Add('light_absent_' + Lock, (All <> '') and not All.Contains(Lock), All);
+  end;
+end;
+
+procedure TDLTV290DeadlockReportTest.SetupFixture;
+begin  FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v290dead');
   try
     IndexFixture(Fx, FRec, 'tests\dltester\areas\v290deadlock29\fixture', 'own', 'LockDemo.dpr');
@@ -223,6 +256,7 @@ begin
     end;
     FRec.Add('one_creation_is_possible', EntryWith(All, PART_POSSIBLE, ['main-thread-lock about(', '| main ["TfrmMain.btnFieldClick', 'may run more than once']) <> '', All);
     CheckChains(Fx, FRec);
+    CheckLight(Fx, FRec);
   finally
     Fx.Free;
   end;
@@ -245,6 +279,10 @@ begin
   for var Id: string in PROVED do Result:= Result + ['proved_' + Id];
   for var Id: string in ABSENT do Result:= Result + ['absent_' + Id];
   for var Id: string in CHAINS do Result:= Result + ['chain_' + Id];
+  Result:= Result + ['index_lightown', 'light_counts', 'light_Plain', 'light_Order', 'light_callback', 'light_note', 'light_rule_silent', 'deep_no_note', 'index_names_deep', 'index_names_shallow'];
+  for var Id: string in ABSENT do Result:= Result + ['light_absent_' + Id];
+  for var Id: string in LIGHT_ABSENT do Result:= Result + ['light_absent_' + Id];
+  for var Id: string in LIGHT_PAIRS do Result:= Result + ['deep_pair_' + Id, 'shallow_pair_' + Id];
 end;
 
 initialization

@@ -1054,8 +1054,8 @@ begin
     RunBackupService(pTarget, pConn, pSource, Result.FileName);
   except
     on E: Exception do
-      raise EFrBackupError.CreateFmt('the backup failed: %s%s', [E.Message,
-        if (Result.Host = '') and (RemoveOwnFile(Result.FileName) <> '') then '; an incomplete file is left: ' + Result.FileName else '']);
+      Exception.RaiseOuterException(EFrBackupError.CreateFmt('the backup failed: %s%s', [E.Message,
+        if (Result.Host = '') and (RemoveOwnFile(Result.FileName) <> '') then '; an incomplete file is left: ' + Result.FileName else '']));
   end;
   Result.Verified := if Result.Host <> '' then fbvRemote else fbvQuick;
   if Result.Host <> '' then
@@ -1113,9 +1113,9 @@ begin
         begin
           Result.Entry.Verified := fbvFailed;
           VUnlisted := Recorded(pManifest, Result.Entry);
-          raise EFrBackupError.CreateFmt('the backup %s was written but its verification failed: %s%s%s', [Result.Entry.FileName,
+          Exception.RaiseOuterException(EFrBackupError.CreateFmt('the backup %s was written but its verification failed: %s%s%s', [Result.Entry.FileName,
             E.Message, if Result.Leftover <> '' then '; the temporary database is left: ' + Result.Leftover else '',
-            if VUnlisted <> '' then '; ' + VUnlisted else '']);
+            if VUnlisted <> '' then '; ' + VUnlisted else '']));
         end;
       end;
   finally

@@ -145,6 +145,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.JsonFile, { SettledFileExists }
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
@@ -218,7 +219,7 @@ begin
   Result.FAnchor:= ExcludeTrailingPathDelimiter(ExpandFileName(AAnchorDir));
   CfgPath       := TPath.Combine(TPath.Combine(Result.FAnchor, DRAG_HOME_DIR), 'drag-lint-project.json');
 
-  if TFile.Exists(CfgPath) then
+  if SettledFileExists(CfgPath) then
   try
     { Parse into the base TJSONValue FIRST and free it in a finally that covers
       every exit from this block. The earlier `... as TJSONObject` cast raised

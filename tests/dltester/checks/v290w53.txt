@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290W53Test.Ambiguous_OnlyInterfaceNames
+TDLV290W53Test.FindingsMap_LongTargetFits
+TDLV290W53Test.Proxy_SettingsFileWaitsForTheServer
+TDLV290W53Test.Sql_BareStatementNamesTheFlag
+TDLV290W53Test.WriteQueue_WithThreadIsDestroyed
+TDLV290W53Test.WriteQueue_WithoutThreadIsDestroyed
+TDLV290W53Test.Zip_KeepsTheFirstException

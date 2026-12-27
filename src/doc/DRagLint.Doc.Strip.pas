@@ -559,20 +559,16 @@ begin
   end;
 end;
 
-// Loads AFilePath the same way TDocumenter.BuildForSymbol does (ANSI byte
-// read, no BOM/codepage sniffing) into a TStringList, so line numbering here
+// Loads AFilePath with the one reader of source text (TSourceFile.LoadLines)
+// into a TStringList, so line numbering here
 // matches exactly what TTextEditApplier.Apply will re-derive when it loads
 // the same file for the actual write (also via TStringList.Text) -- the two
 // must agree, or a computed Line/EndLine would delete the wrong physical
 // lines. Returns False (ALines untouched) when the file does not exist.
 function TryLoadLines(const AFilePath: string; ALines: TStrings): Boolean;
-var
-  Content: string;
 begin
   Result:= TFile.Exists(AFilePath);
-  if not Result then Exit;
-  Content:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(AFilePath));
-  ALines.Text:= Content;
+  if Result then TSourceFile.LoadLines(ALines, AFilePath);
 end;
 
 class function TDocStripper.StripFile(const AFilePath: string): TStripResult;

@@ -669,14 +669,38 @@ begin
   GPickedIndex:= Result;
 end;
 
+{ Lets the user choose the index file a question compares with; '' = cancelled. }
+function PickOtherIndex(const pQuestion: string): string;
+begin
+  Result:= '';
+  if IdeMessageDlg(MSG_PREFIX + pQuestion, mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+  var Dialog: TOpenDialog:= TOpenDialog.Create(nil);
+  try
+    Dialog.Title:= 'drag-lint: the other index';
+    Dialog.Filter:= 'Indexes (*.sqlite)|*.sqlite|All files (*.*)|*.*';
+    Dialog.Options:= [ofFileMustExist, ofPathMustExist];
+    if Dialog.Execute then Result:= Dialog.FileName;
+  finally
+    Dialog.Free;
+  end;
+end;
+
 { The engine refused the question. When the typed name fits several symbols the user picks one and pAskAbout(name, picked) asks
-  again; every other refusal is shown. }
-procedure HandleRefusal(const pOutput: string; const pAskAbout: TProc<string, string>);
+  again; a question over two indexes gets the other one in pAskWith; every other refusal is shown. }
+procedure HandleRefusal(const pOutput: string; const pAskAbout: TProc<string, string>; const pAskWith: TProc<string>);
 var
   Name  : string;
   Places: TArray<string>;
   More  : Integer;
 begin
+  var OtherIndex: string:= OtherIndexQuestion(pOutput);
+  if OtherIndex <> '' then
+  begin
+    var Other: string:= PickOtherIndex(OtherIndex);
+    DebugLog('Reports: the other index -> "' + Other + '"');
+    if Other <> '' then pAskWith(Other);
+    Exit;
+  end;
   var Names: TArray<string>:= AmbiguousTargetsOf(pOutput, Name, Places, More);
   if Names = nil then
   begin
@@ -693,9 +717,10 @@ end;
 
 { pPanelInFile <> '' = the run was asked without --open for the chart panel (its --in file); pRecentre = asked from
   the panel itself: the answer only navigates the panel (no text window, clipboard untouched). pAskOn runs the same question
-  again on the index chosen here, pAskAbout about the symbol chosen here. }
+  again on the index chosen here, pAskAbout about the symbol chosen here, pAskWith compared with the index chosen here. }
 procedure HandleReportDone(const pQuestionId, pTarget: string; pExit: Integer; const pOutput, pPanelInFile: string;
-  pRecentre: Boolean; const pAskOn: TProc<string>; const pAskAbout: TProc<string, string>);
+  pRecentre: Boolean; const pAskOn: TProc<string>; const pAskAbout: TProc<string, string>;
+  const pAskWith: TProc<string>);
 var
   Text: string;
 begin
@@ -710,7 +735,7 @@ begin
         ShowReportText(Format('drag-lint report: %s -- %s', [pQuestionId, pTarget]), Text, ParseAskBundleDir(pOutput));
       end;
     ASK_EXIT_REFUSED:
-      HandleRefusal(pOutput, pAskAbout);
+      HandleRefusal(pOutput, pAskAbout, pAskWith);
     ASK_EXIT_SETUP:
       begin
         var TooOld:= AskEngineTooOldMessage(pExit, pOutput);
@@ -766,6 +791,10 @@ begin
         begin
           StartReport(pQuestionId, if SameText(AName, pTarget) then APicked else pTarget,
             AskCmdLineOnTarget(pCmdLine, AName, APicked), pPanelInFile, pRecentre);
+        end,
+        procedure(AOther: string)
+        begin
+          StartReport(pQuestionId, pTarget, AskCmdLineWithOtherIndex(pCmdLine, AOther), pPanelInFile, pRecentre);
         end);
     end,
     procedure

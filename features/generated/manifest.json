@@ -1,5 +1,5 @@
 {
-  "product": "2.8.0",
+  "product": "2.9.0",
   "extractor": "2.9.0",
   "resolver": "2.9.0",
   "schema": 30,
@@ -3536,7 +3536,7 @@
       "summary": "Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets",
       "intro": "Read this when a click or a call does more than its code shows: flow lists what can run after a routine, also through PostMessage, a timer or an event property, with place, condition and delay.",
       "help": {
-        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed. `drag-lint flow --deadlocks --db <index>` asks another question about the whole project: where can two threads wait for each other for ever? It lists the main thread that waits for a lock or a thread whose owner needs the main thread, two locks taken in opposite order, and callbacks that run while a lock is held. Proved entries show both sides with file, line and the calls from the start of each thread; possible entries say what is not proved.",
+        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed. `drag-lint flow --deadlocks --db <index>` asks another question about the whole project: where can two threads wait for each other for ever? It lists the main thread that waits for a lock or a thread whose owner needs the main thread, two locks taken in opposite order, and callbacks that run while a lock is held. Proved entries show both sides with file, line and the calls from the start of each thread; possible entries say what is not proved. In the index of a platform library, or one made with `--shallow`, the uses of variables are not stored: the locks are then read from the source, the report says `not complete`, and nothing there is called proved.",
         "when": "Use it when something runs twice, runs late or runs although nobody calls it: a refresh after a button, a grid that reloads, a dialog that appears by itself. The usual answer is a message or a timer, and find-callers shows none of them. Use `--deadlocks` when a program with threads hangs now and then.",
         "example": "```text\ndrag-lint flow --from TAutoCompleter.Create --depth 2 --only-project --db src\\delphi-plugin\\_D-RAG\\dclDragLintWizard.sqlite\n```\n\nprints:\n\n```text\nDragLint.Plugin.AutoComplete.TAutoCompleter.Create  DragLint.Plugin.AutoComplete.pas:146\n  timer   FTimer after 100 ms -> DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick  DragLint.Plugin.AutoComplete.pas:167  [line 152]\n    call    DragLint.Plugin.Telemetry.DLT  DragLint.Plugin.Telemetry.pas:73  [line 175, x2]  ..\n    call    DragLint.Plugin.Editor.InvokeCompletionAuto  DragLint.Plugin.Editor.pas  [line 182]  if CaretPrecededByDot  ..\n```",
         "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. `--to <routine>` prints only the shortest way there; exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--min-confidence medium` leaves out the candidates. `--only-project` leaves out library calls and messages without a handler. `--deadlocks` looks at the whole project and takes only `--json` and `--db`. `--json` prints the schema `flow/1`, with `--deadlocks` the schema `deadlocks/1`. `--db PATH` is required."
@@ -3587,7 +3587,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it", "                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing"]
+          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it", "                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)"]
         }
       ],
       "audience": "both",
@@ -8245,7 +8245,7 @@
       "summary": "An opt-in rule: the main thread waits for a lock or a thread, and the worker that keeps it calls Synchronize or SendMessage first",
       "intro": "Read this to see what counts as a proven deadlock, how two locks are told apart, what stays silent, how the rule differs from waitfor-synchronize-deadlock, and why it ships OFF.",
       "help": {
-        "what": "The lint rule `main-thread-deadlock` (OFF, warning) reports a wait of the main thread for a lock, or with `WaitForSingleObject` for the end of a thread, when the worker that keeps it calls `Synchronize`, or sends a message to a form, first. Both sides are followed up to 8 calls deep, and the message names both ways and the places.",
+        "what": "The lint rule `main-thread-deadlock` (OFF, warning) reports a wait of the main thread for a lock, or with `WaitForSingleObject` for the end of a thread, when the worker that keeps it calls `Synchronize`, or sends a message to a form, first. Both sides are followed up to 8 calls deep, and the message names both ways and the places. It is silent where a side stands in a file of which the index has no uses of variables (a platform library, or `--shallow`).",
         "when": "Use it when a program with threads freezes now and then and the call stack of the main thread stands in a lock or a wait.",
         "example": "drag-lint lint-all --db App.sqlite --rule main-thread-deadlock",
         "flags": "--db names the project index and is required. --rule `<id>` limits the run to one rule and turns an OFF rule on. --disable `<id>` mutes it. --json prints the findings as JSON."
@@ -11943,10 +11943,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.67.0-alpha",
-      "summary": "Four OFF rules that read the project index: input controls on a form root, explicit default-property names, dropped guard interfaces, unused form components",
+      "summary": "Four rules (two on by default) on the project index: input controls on a form root, default-property names, dropped guard interfaces, unused form components",
       "intro": "dfm-input-control-on-form-root, explicit-default-property-reference, unused-guard-interface and dfm-component-unused need an index (lint --db / lint-all); without one they report nothing.",
       "help": {
-        "what": "Four opt-in `drag-lint lint` rules that read the project index: `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing.",
+        "what": "Four `drag-lint lint` rules that read the project index (`explicit-default-property-reference` and `dfm-component-unused` are on by default, the other two are opt-in): `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing.",
         "when": "Use them for form clean-up and for guard-interface code: an input control placed on the form root, a default property named explicitly, a guard interface variable that is dropped, a component on a form that no code or binding uses.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-component-unused\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule dfm-input-control-on-form-root\n```\n\nNaming an off-by-default rule with --rule runs it.",
         "flags": "--db is required for the rules to have anything to see; --rule picks and enables rules; --disable mutes one; --json for tools."
@@ -12162,10 +12162,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "1fd2e10d0f85c629222c59bd549769da5d00f00578b5cc290d0a0fa19be368bf"
+        "build": "2.9.0",
+        "surfaceHash": "6a9af28c8a95a52f5147364e5fff265f9b9ad51676fc55a8be41b724f6908cc3"
       }
     },
     {

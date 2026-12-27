@@ -35,12 +35,39 @@ type
     [TestCase('noroom', '0,0,1000,800|400,300,100,100|0,0', '|')]
     procedure PopupMovesOffAnotherWindow(const pPopup, pOther, pPlace: string);
     /// <summary>After ExpireAll a file with notes is asked for once more and shows no note until the answer; when the answer
-    /// fails it is asked for at the next occasion. A file whose answer was empty is not asked again.</summary>
+    /// fails it is asked for at the next occasion. A file whose answer was empty is not asked again, and one that holds no
+    /// Pascal code is never asked for.</summary>
     [Test]
     procedure NotesAreAskedAgainAfterAnIndexRun;
     /// <summary>A warning keeps its colour when the theme gives every label the plain text colour, and follows a new theme.</summary>
     [Test]
     procedure WarningKeepsItsColour;
+    /// <summary>The Help Insight window of RAD Studio is found by its class: 13 shows THelpInsightWindowImpl.</summary>
+    [Test]
+    procedure FindsHelpInsight;
+    /// <summary>The question for the new font moves to a monitor with another resolution: no text is cut.</summary>
+    [Test]
+    [TestCase('120', '120')]
+    [TestCase('144', '144')]
+    [TestCase('168', '168')]
+    [TestCase('192', '192')]
+    procedure FontQuestionOnAnotherMonitor(pPPI: Integer);
+    /// <summary>A question of the menu that compares two indexes asks for the second one.</summary>
+    [Test]
+    procedure AsksForTheOtherIndex;
+    /// <summary>Work that a queued closure gives to the message loop runs after the other closures of the same batch, so it can
+    /// wait for a thread that stands in Synchronize.</summary>
+    [Test]
+    procedure RunsAfterTheQueuedBatch;
+    /// <summary>Auto-Document reads the index by project: the engine refuses a folder for the index of a project.</summary>
+    [Test]
+    procedure AutoDocumentReadsTheProject;
+    /// <summary>A JSON run that failed keeps the reason the engine wrote on the error stream, and a message box shows it as text.</summary>
+    [Test]
+    procedure AFailedJsonRunKeepsItsReason;
+    /// <summary>The AI description options page shows its whole texts, also with the larger font of RAD Studio.</summary>
+    [Test]
+    procedure TheAiPageShowsItsWholeTexts;
     /// <summary>The component a line of a form file belongs to.</summary>
     [Test]
     [TestCase('form', '2,ShopForm')]
@@ -56,14 +83,22 @@ type
 implementation
 
 uses
+  System.Classes,
   System.JSON,
   System.SysUtils,
   System.Types,
   Vcl.Controls,
   Vcl.Forms,
   Vcl.Graphics,
+  Vcl.StdCtrls,
+  Winapi.Windows,
+  DragLint.Plugin.AiOptionsFrame,
   DragLint.Plugin.CodeLensCache,
   DragLint.Plugin.FontReport,
+  DragLint.Plugin.IndexJob,
+  DragLint.Plugin.MessageLoop,
+  DragLint.Plugin.ProcRun,
+  DragLint.Plugin.ReportText,
   DragLint.Plugin.ThemeHook,
   DragLint.Plugin.WindowFit;
 
@@ -139,6 +174,10 @@ begin
     Asked:= 0;
     Populate('uA.pas');
     Assert.AreEqual(1, Asked, 'and the file is asked for again');
+    Populate('report.txt');
+    Assert.AreEqual(1, Asked, 'a text tab has no routines');
+    Populate('Shop.DPR');
+    Assert.AreEqual(2, Asked, 'a project file has');
   finally
     SetCallerCountsHook(nil);
     Cache.Free;
@@ -157,7 +196,7 @@ end;
 function Paints(pForm: TForm; pColor: TColor): Boolean;
 begin
   Result:= False;
-  var Picture: TBitmap:= TBitmap.Create;
+  var Picture: Vcl.Graphics.TBitmap:= Vcl.Graphics.TBitmap.Create;
   try
     Picture.SetSize(pForm.ClientWidth, pForm.ClientHeight);
     pForm.PaintTo(Picture.Canvas, 0, 0);
@@ -189,6 +228,135 @@ begin
     Form.Free;
     SetThemeHooks(Default(TThemeHooks));
   end;
+end;
+
+procedure TDLV290W41PluginTest.AFailedJsonRunKeepsItsReason;
+const
+  FAILED = '{"schema":"drag-lint/cli-result/1","command":"repo","exit_code":1,"lines":[]}';
+  REASON = 'repo info: not a repository';
+begin
+  Assert.AreEqual(REASON, CliResultAsText(JsonRunOutput(FAILED, REASON + #13#10)).Trim);
+  var Good: string:= FAILED.Replace('"exit_code":1', '"exit_code":0');
+  Assert.AreEqual(Good, JsonRunOutput(Good, 'a note'), 'a run that worked has no reason');
+  Assert.AreEqual('{"a":1}', CliResultAsText('{"a":1}'), 'another document stays');
+end;
+
+procedure TDLV290W41PluginTest.FindsHelpInsight;
+begin
+  Assert.IsTrue(IsHelpInsightClass('THelpInsightWindowImpl'), 'RAD Studio 13');
+  Assert.IsFalse(IsHelpInsightClass('THintWindow'));
+end;
+
+procedure TDLV290W41PluginTest.FontQuestionOnAnotherMonitor(pPPI: Integer);
+begin
+  var Form: TFontChoiceForm:= TFontChoiceForm.CreateFor('C:\Work\DemoShop.dproj', 'Arial', 96);
+  try
+    Form.ScaleForPPI(pPPI);
+    for var I: Integer:= 0 to Form.ControlCount - 1 do
+      if Form.Controls[I] is TLabel then
+      begin
+        var Text: TLabel:= TLabel(Form.Controls[I]);
+        Form.Canvas.Font:= Text.Font;
+        var Room: TRect:= Rect(0, 0, Text.Width, 0);
+        DrawText(Form.Canvas.Handle, Text.Caption, -1, Room, DT_CALCRECT or DT_WORDBREAK or DT_EXPANDTABS);
+        Assert.IsTrue(Room.Height <= Text.Height, Format('%s: %d of %d', [Text.Caption, Text.Height, Room.Height]));
+      end;
+  finally
+    Form.Free;
+  end;
+end;
+
+procedure TDLV290W41PluginTest.TheAiPageShowsItsWholeTexts;
+const
+  IDE_FONT_POINTS = 11;
+var
+  Texts: Integer;
+  Below: Integer;
+
+  procedure Look(pParent: TWinControl);
+  begin
+    for var I: Integer:= 0 to pParent.ControlCount - 1 do
+    begin
+      var Ctl: TControl:= pParent.Controls[I];
+      if Ctl is TWinControl then Look(TWinControl(Ctl));
+      if not (Ctl is TLabel) or not TLabel(Ctl).WordWrap or (TLabel(Ctl).Caption = '') then Continue;
+      var Text: TLabel:= TLabel(Ctl);
+      Text.Canvas.Font:= Text.Font;
+      var Room: TRect:= Rect(0, 0, Text.Width, 0);
+      DrawText(Text.Canvas.Handle, Text.Caption, -1, Room, DT_CALCRECT or DT_WORDBREAK or DT_EXPANDTABS);
+      Assert.IsTrue(Room.Height <= Text.Height, Format('%s: %d of %d', [Text.Caption, Text.Height, Room.Height]));
+      var Top: Integer:= Text.ClientToScreen(Point(0, 0)).Y;
+      Assert.IsTrue(Top >= Below, 'covers the text above: ' + Text.Caption);
+      Below:= Top + Text.Height;
+      Inc(Texts);
+    end;
+  end;
+
+begin
+  Texts:= 0;
+  Below:= Low(Integer);
+  var Form: TForm:= TForm.CreateNew(nil);
+  try
+    Form.Font.Size:= IDE_FONT_POINTS;
+    Application.Handle:= Form.Handle; { a console program has none; a frame without a parent asks for it, as in RAD Studio }
+    var Page: TDLAiOptionsFrame:= TDLAiOptionsFrame.Create(Form);
+    Page.Parent:= Form;
+    Look(Page);
+    Assert.AreEqual(2, Texts, 'the key text and the privacy text');
+  finally
+    Application.Handle:= 0;
+    Form.Free;
+  end;
+end;
+
+procedure TDLV290W41PluginTest.AsksForTheOtherIndex;
+begin
+  Assert.Contains(OtherIndexQuestion('sent-not-handled needs the other side: give --counterpart-db <index>'), 'two programs');
+  Assert.Contains(OtherIndexQuestion('architecture-delta needs the before side: give --counterpart-db <index of the earlier state>'), 'earlier state');
+  Assert.AreEqual('', OtherIndexQuestion('3 symbols are named Save'));
+  var Asked: string:= BuildAskCmdLine('C:\e\drag-lint.exe', 'sent-not-handled', 'project', 'C:\p\Main.pas', '', False);
+  Assert.AreEqual(Asked + ' --counterpart-db "C:\My Server\Server.sqlite"', AskCmdLineWithOtherIndex(Asked, 'C:\My Server\Server.sqlite'));
+end;
+
+procedure TDLV290W41PluginTest.RunsAfterTheQueuedBatch;
+const
+  WAIT_MS = 5000;
+var
+  Order: string;
+begin
+  Order:= '';
+  var Queued: THandle:= CreateEvent(nil, True, False, nil);
+  var Worker: TThread:= TThread.CreateAnonymousThread(
+    procedure
+    begin
+      TThread.Queue(nil,
+        procedure
+        begin
+          Order:= Order + 'queued ';
+          RunInMessageLoop(procedure begin Order:= Order + 'opened'; end);
+        end);
+      TThread.Queue(nil, procedure begin Order:= Order + 'minimap '; end);
+      SetEvent(Queued);
+    end);
+  Worker.Start;
+  try
+    Assert.AreEqual(Cardinal(WAIT_OBJECT_0), WaitForSingleObject(Queued, WAIT_MS));
+    CheckSynchronize;
+    Application.ProcessMessages;
+    Assert.AreEqual('queued minimap opened', Order);
+  finally
+    CloseHandle(Queued);
+  end;
+end;
+
+procedure TDLV290W41PluginTest.AutoDocumentReadsTheProject;
+const
+  READS = '"C:\e\drag-lint.exe" index --project "C:\p\Shop.dproj" --db "C:\p\_D-RAG\Shop.sqlite" --platform Win64';
+begin
+  var Lines: TArray<string>:= AutoDocumentBatch('C:\e\drag-lint.exe', 'C:\p\Shop.dproj', 'C:\p\_D-RAG\Shop.sqlite', 'Win64').Split([sLineBreak]);
+  Assert.AreEqual(READS + ' || exit /b 1', Lines[1]);
+  Assert.AreEqual('"C:\e\drag-lint.exe" document --project "C:\p\Shop.dproj" --apply --db "C:\p\_D-RAG\Shop.sqlite" || exit /b 1', Lines[2]);
+  Assert.AreEqual(READS, Lines[3]);
 end;
 
 procedure TDLV290W41PluginTest.ComponentOfALine(pLine: Integer; const pName: string);

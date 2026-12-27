@@ -151,8 +151,8 @@ var
   Age    : TDateTime;
 begin
   ModName:= GetModuleName(HInstance);
-  Result:= if (ModName <> '') and FileAge(ModName, Age) then 'v2.8.0 (BPL built ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) + ')'
-    else 'v2.8.0';
+  Result:= if (ModName <> '') and FileAge(ModName, Age) then 'v2.9.0 (BPL built ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) + ')'
+    else 'v2.9.0';
 end;
 
 { ---- TUsageNodeData: stores file + line in tree node.Data ---- }
@@ -224,7 +224,6 @@ type
       FPosCol        : Integer       ;
       FScopeNote     : string        ; { the engine's scope note of the last answer }
       FScopeDbCount  : Integer       ; { how many indexes the last answer read }
-      FLastCallerNode: TTreeNode     ;
       FRun           : TCliRunSlot   ; { the query in flight; a newer one supersedes it }
       FLspId         : Integer       ; { the server request in flight, 0 for none }
       FLspClient     : TDragLintLspClient; { who FLspId belongs to; compared, never called unchecked }
@@ -342,7 +341,6 @@ begin
   FTree.OnAdvancedCustomDrawItem:= TreeAdvancedCustomDrawItem;
   ShowSelectionInThemeColors(FTree); { the rows the routine above leaves to the tree }
 
-  FLastCallerNode:= nil;
   FWidth:= 'narrow';
   FScope:= SCOPE_WORDS[0];
   FRun:= TCliRunSlot.Create;
@@ -397,7 +395,6 @@ procedure TDragLintUsagesForm.ClearNodeData;
   end;
 
 begin
-  FLastCallerNode:= nil;
   if FTree.Items.Count > 0 then WalkNodes(FTree.Items[0]);
 end;
 
@@ -771,7 +768,6 @@ begin
       end;
 
       CallerNode:= AddNodeData(FileNode, Format('Line %d  %s', [CLine, SymName]), CFile, CLine);
-      FLastCallerNode:= CallerNode;
     end; // for
   finally
     Lines.Free;

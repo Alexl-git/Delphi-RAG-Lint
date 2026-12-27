@@ -51,6 +51,7 @@ uses
   , System.Classes
   , ToolsAPI
   , DragLint.Plugin.OpenSourcePath
+  , DragLint.Plugin.MessageLoop
   , DragLint.Plugin.Telemetry
   , DRagLint.Core.Encoding
   , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
@@ -162,7 +163,7 @@ begin
   Result:=
   procedure
     begin
-      DoOpenInIDE(AFile, ALine, ACol);
+      RunInMessageLoop(procedure begin DoOpenInIDE(AFile, ALine, ACol); end);
     end;
   end;
 

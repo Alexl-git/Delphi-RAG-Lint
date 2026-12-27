@@ -977,7 +977,8 @@ function TMemRun.StoreTypeManaged(const AName: string; ADepth: Integer): Boolean
     Result:= False;
     AKnown:= False;
     if AStore = nil then Exit;
-    Rows:= AStore.FindSymbolsByExactName(AName);
+    { 2.9: TypesMeant, because the name may be the type of a field in another unit }
+    Rows:= if AStore = FStore then TypesMeant(FStore, FStore.FindFileIdByPath(FFile), AName) else AStore.FindSymbolsByExactName(AName);
     Seen:= False;
     for S in Rows do
     begin
@@ -1424,6 +1425,24 @@ function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: st
     Result:= if S.IsNull then '' else LowerText(S);
   end;
 
+  { 2.9 W52: New(P); List.Add(P); FillChar(P^, SizeOf(P^), 0): zeros over fields New has just set to nil drop nothing. What
+    stands between only hands P on; a statement that sets P or something in it ends the search. }
+  function MadeJustBefore: Boolean;
+  begin
+    Result:= False;
+    if not TRegEx.IsMatch(LowerText(N), '^(?:zeromemory\([^,]*,[^,]*\)|fillchar\(.*,#?\$?0+\))$') then Exit;
+    var S: TTSNode:= N;
+    while not S.IsNull and (S.NodeType <> 'statement') do S:= S.Parent;
+    while not S.IsNull do
+    begin
+      S:= S.PrevNamedSibling;
+      if S.IsNull or not S.IsExtra and not MatchStr(S.NodeType, ['statement', 'assignment']) then Exit;
+      var Text: string:= if S.IsExtra then '' else LowerText(S);
+      if TRegEx.IsMatch(Text, '^(?:system\.)?new\(' + TRegEx.Escape(AVar) + '\);?$') then Exit(True);
+      if TRegEx.IsMatch(Text, '(?<![\w.])' + TRegEx.Escape(AVar) + '(?:\^|\.|:=|\[)|@' + TRegEx.Escape(AVar) + '\b') then Exit;
+    end;
+  end;
+
 begin
   if AName = 'getmem' then
   begin
@@ -1446,6 +1465,7 @@ begin
     Exit(Open = nil);
   end;
   if not MatchStr(AName, ['fillchar', 'zeromemory']) then Exit(False);
+  if MadeJustBefore then Exit(True);
   var Before: string:= Beside(False);
   Result:= StartsStr('getmem(' + AVar + ',', Before) or StartsStr('new(' + AVar + ')', Before) or StartsStr(AVar + ':=allocmem(', Before) or StartsStr(AVar + ':=getmemory(', Before);
 end;
@@ -1589,7 +1609,7 @@ begin
   end;
 end;
 
-procedure TMemRun.CheckCharCount(const N: TTSNode; const AName: string);  // dl:ok too-many-exit-points@5d7e -- REVIEWED 2026-11-14 v151 MEM: one guard clause per non-defect shape of the char-count call  // dl:ok cyclomatic-complexity@a563 -- REVIEWED 2026-11-14 v151 MEM: the decision list IS the rule (API x argument x declared type); split helpers would each need the same call context  // dl:ok cyclomatic-complexity@83b9 -- REVIEWED 2026-11-14 v151 MEM: the decision list IS the rule (API x argument x declared type); split helpers would each need the same call context  // dl:ok cyclomatic-complexity@83b9 -- REVIEWED 2026-11-14 v151 MEM: the decision list IS the rule (API x argument x declared type); split helpers would each need the same call context
+procedure TMemRun.CheckCharCount(const N: TTSNode; const AName: string);  // dl:ok too-many-exit-points@54bc -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 15, cyclomatic-complexity 41, more branches of the same kind, the reason stands; REVIEWED 2026-11-14 v151 MEM: one guard clause per non-defect shape of the char-count call  // dl:ok cyclomatic-complexity@35d7 -- REVIEWED 2026-11-14 v151 MEM: the decision list IS the rule (API x argument x declared type); split helpers would each need the same call context  // dl:ok cyclomatic-complexity@83b9 -- REVIEWED 2026-11-14 v151 MEM: the decision list IS the rule (API x argument x declared type); split helpers would each need the same call context  // dl:ok cyclomatic-complexity@83b9 -- REVIEWED 2026-11-14 v151 MEM: the decision list IS the rule (API x argument x declared type); split helpers would each need the same call context
 var
   Args     : TArray<TTSNode>;
   CountIdx : Integer;
@@ -2000,13 +2020,14 @@ var
   end;
 
   { 2.9: ACall receives a library handle and keeps what it finds in it: any routine but the readers of Windows, or
-    GetProcAddress whose result goes to something that is no local of this routine. }
+    GetProcAddress, LoadCursor and LoadIcon whose result goes to something that is no local of this routine: a shared cursor
+    or icon is gone when its library is. }
   function KeepsEntryPoint(const ACall: TTSNode; const ACallName: string): Boolean;
   const
     LIBRARY_READERS = '^(getmodulefilename|loadstring|loadicon|loadcursor|loadbitmap|loadimage|loadmenu|loadaccelerators|loadresource|' +
       'findresource|findresourceex|sizeofresource|freeresource|enumresource(names|types|languages)|formatmessage)[aw]?$';
   begin
-    if not StartsText('getprocaddress', ACallName) then Exit(not TRegEx.IsMatch(ACallName, LIBRARY_READERS, [roIgnoreCase]));
+    if not TRegEx.IsMatch(ACallName, '^(getprocaddress|loadcursor[aw]?|loadicon[aw]?)', [roIgnoreCase]) then Exit(not TRegEx.IsMatch(ACallName, LIBRARY_READERS, [roIgnoreCase]));
     var LUp: TTSNode:= ACall.Parent;
     while (not LUp.IsNull) and not MatchStr(LUp.NodeType, ['assignment', 'statement', 'block']) do LUp:= LUp.Parent;
     Result:= (not LUp.IsNull) and (LUp.NodeType = 'assignment')

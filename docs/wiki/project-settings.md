@@ -61,6 +61,15 @@ drag-lint settings unset lint.profile --local --project App.dproj
 A write keeps key order, uses 2-space indent, CRLF and 7-bit ASCII, goes through a temp file and a
 replace, and does not touch the file when the value is unchanged.
 
+## Several programs at once
+
+Since 2.9 the IDE, the console and the command line can change different settings of one file at the same moment and
+each keeps the others' values. A change takes a lock of that file, reads the file again and puts only its own value in.
+The same holds for the lint config, the manifest (`register-project`, the options pages), the workspace file, the context
+defaults and saved code maps. A program that waits for the lock gives up after 30 seconds (2 seconds in the main thread of the
+IDE), writes nothing and says which file is busy. A file that is not a JSON object is never written over: the save stops with
+the name of the file; repair it, then save again.
+
 ## Local file and your ignore file
 
 `set --local` creates `drag-lint-project.local.json` and prints a note once: add

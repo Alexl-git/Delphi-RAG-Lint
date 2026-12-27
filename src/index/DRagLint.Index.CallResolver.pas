@@ -3207,7 +3207,7 @@ type
     /// (`I := Obj.Fn`, `TakeInt(Obj.Fn)`), a function passed where any overload of the callee takes a value there
     /// (`WriteOutputFile(P, G.Render)`), or a target whose type text cannot be read (dcc semantics: the
     /// target type decides; unknown stays a call, as before).</returns>
-    function IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;  // dl:ok query-name-with-effect@8ec1 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's memo caches (LinesOf), as IsAddressTakenProcedure
+    function IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;
     /// <summary>2.8 CTORCALL28: says of a member-access ref bound to a LIBRARY routine whether it runs the routine
     /// (`X := TStringList.Create`, `if Dlg.Execute then`) or names it as a value (`@Dlg.Execute`): sets ExternalKind to
     /// EXTERNAL_KIND_PARENLESS_CALL or EXTERNAL_KIND_PROC_VALUE.</summary>
@@ -6873,7 +6873,7 @@ begin
     { rung 3, on the copy's declaring type }
     AEdge.TargetSymbolId:= Target;
     AEdge.Confidence    := Conf;
-    if SameText(ARef.Kind, 'member-access') and IsMemberProcValue(ARef, Target) then  // dl:ok side-effect-in-short-circuit@dae7 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+    if SameText(ARef.Kind, 'member-access') and IsMemberProcValue(ARef, Target) then
       if SameText(Conf, 'certain') then
       begin
         AEdge.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
@@ -11665,7 +11665,7 @@ end;
 
 procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
 
-  function IsOverload(const ASym: TSymbol): Boolean;  // dl:ok query-name-with-effect@7e8e -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
+  function IsOverload(const ASym: TSymbol): Boolean;
   begin
     Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
   end;
@@ -11675,12 +11675,12 @@ procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; A
   begin
     Result:= nil;
     for var I: Integer:= 0 to ACount - 1 do
-      if IsParenlessCallable(AKept[I]) and IsOverload(AKept[I]) then Result:= Result + [AKept[I]];  // dl:ok side-effect-in-short-circuit@89d5 -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
+      if IsParenlessCallable(AKept[I]) and IsOverload(AKept[I]) then Result:= Result + [AKept[I]];
   end;
 
 begin
   for var S: TSymbol in AMatches do
-    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId) or not IsOverload(S) then Exit;  // dl:ok side-effect-in-short-circuit@765e -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
+    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId) or not IsOverload(S) then Exit;
   var Cands: TList<TSymbol>;
   if not FNameToRoutines.TryGetValue(LowerCase(AMatches[0].Name), Cands) then Exit;
   var Visible: TList<TSymbol>:= TList<TSymbol>.Create;
@@ -11696,7 +11696,7 @@ begin
     var Cuts   : TArray<Integer>;
     if not UsesOrderKeep(Visible, ARef.FileId, ARef.StartLine, True, Kept, NoOrder, Cuts) then Exit;
     if NoOrder then Kept.AddRange(Visible);
-    var Added: TArray<TSymbol>:= CallableIn(Kept, Kept.Count);  // dl:ok argument-narrows@890c -- REVIEWED 2026-12-23 INT25: a list of the same-named routines one site sees, never near MaxInt
+    var Added: TArray<TSymbol>:= CallableIn(Kept, Kept.Count);
     { An unresolved unit that may declare the name may end the walk at a Cuts[] position. Only a world with exactly
       one callable function compiles; the kept routines of a cut are a prefix of the full walk's, so two such worlds
       cannot name different functions: the first one found is the answer. }
@@ -12825,7 +12825,7 @@ begin
     begin
       PType:= ParamTypeAt(C.Signature, AArgIndex);
       if PType = '' then Continue;
-      if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True  // dl:ok side-effect-in-short-circuit@fc79 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+      if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True
       else if APolicy = pvaEvery then Exit(False)
       else if APolicy = pvaAny then Continue
       else if TakesResultAsIs(C, AArgIndex, AResultType, AAfter, ARef.FileId, ARoutineId) then Exit(False);
@@ -12898,7 +12898,7 @@ begin
     WholeArg:= (EndsStr('(', Before) or EndsStr(',', Before))
                and (StartsStr(')', After) or StartsStr(',', After));
     Result  := WholeArg and FindArgumentListOpen(Before, OpenCol, ArgIndex)
-               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, After, AArgument, ARoutineId);  // dl:ok side-effect-in-short-circuit@cba6 -- REVIEWED 2026-12-24 ADDREDGE26: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, After, AArgument, ARoutineId);
   end;
 end;
 
@@ -19602,7 +19602,7 @@ begin
         an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge.
         2.5 PROCVALUEEDGE25: also a function or procedure named as a whole procedural ARGUMENT or
         assigned to a procedural target (`MF := O.Fn` with MF a function of object), IsMemberProcValue. }
-      if SameText(ACallRef.Kind, 'member-access') and IsMemberProcValue(ACallRef, Target) then  // dl:ok side-effect-in-short-circuit@cf0a -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+      if SameText(ACallRef.Kind, 'member-access') and IsMemberProcValue(ACallRef, Target) then
         if SameText(Conf, 'certain') then
         begin
           Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;

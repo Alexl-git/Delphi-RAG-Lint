@@ -1929,7 +1929,7 @@ var
     if not LineCache.TryGetValue(APath, Result) then
     begin
       Result:= TStringList.Create;
-      Result.Text:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
+      TSourceFile.LoadLines(Result, APath);
       LineCache.Add(APath, Result);
     end;
   end;
@@ -2750,28 +2750,29 @@ begin
   Result:= 0;
   for var F: TLintFinding in ATargeted do
   begin
-    var Key: string:= FixOwnerKey(F);
+    var Owner: string:= FixOwnerKey(F); { edits are known by line, }
+    var RowKey: string:= FixTierKey(F);   { rows by finding }
     { deferred / declined before AEdited: its (file, line) match also hits a finding whose OWN edit was withheld
       when another fix's unowned edit sits on its line }
-    if ABook.TryGet(Key, Row) and (Row.Tier <> '') then Continue; { a pre-fix net marked it }
+    if ABook.TryGet(RowKey, Row) and (Row.Tier <> '') then Continue; { a pre-fix net marked it }
     if not IsFixableRule(F.RuleId) then
-      ABook.Mark(Key, FIX_TIER_NONE, '')
-    else if MatchText(Key, ADeferred) then
+      ABook.Mark(RowKey, FIX_TIER_NONE, '')
+    else if MatchText(Owner, ADeferred) then
     begin
       var Winner: string:= SupersedingRule(F, ATargeted, AEdited);
-      if Winner = '' then ABook.Mark(Key, FIX_TIER_CERTAIN, '')
+      if Winner = '' then ABook.Mark(RowKey, FIX_TIER_CERTAIN, '')
       else
       begin
-        ABook.Supersede(Key, Winner);
+        ABook.Supersede(RowKey, Winner);
         Inc(Result);
       end;
     end
-    else if MatchText(Key, ADeclined) then
-      ABook.Mark(Key, FIX_TIER_POSSIBLE, REASON_STALE_EDIT)
-    else if AEdited.ContainsKey(Key) then
-      ABook.Mark(Key, FIX_TIER_CERTAIN, '')
+    else if MatchText(Owner, ADeclined) then
+      ABook.Mark(RowKey, FIX_TIER_POSSIBLE, REASON_STALE_EDIT)
+    else if AEdited.ContainsKey(Owner) then
+      ABook.Mark(RowKey, FIX_TIER_CERTAIN, '')
     else
-      ABook.Mark(Key, FIX_TIER_POSSIBLE, UnfixedReason(F, APlans, ARefusals));
+      ABook.Mark(RowKey, FIX_TIER_POSSIBLE, UnfixedReason(F, APlans, ARefusals));
   end;
 end;
 
@@ -2789,7 +2790,7 @@ begin
     Reasons.Sorted:= True;
     for var F: TLintFinding in ATargeted do
     begin
-      ABook.TryGet(FixOwnerKey(F), Row);
+      ABook.TryGet(FixTierKey(F), Row);
       if Row.Tier = FIX_TIER_CERTAIN then Inc(Certain)
       else if Row.Tier = FIX_TIER_SUGGESTION then Inc(Suggest)
       else if Row.Tier = FIX_TIER_POSSIBLE then
@@ -2848,7 +2849,7 @@ begin
   var Header: Boolean:= False;
   for var F: TLintFinding in ATargeted do
   begin
-    ABook.TryGet(FixOwnerKey(F), Row);
+    ABook.TryGet(FixTierKey(F), Row);
     if Row.Tier <> FIX_TIER_POSSIBLE then Continue;
     if not Header then Writeln('possible:');
     Header:= True;
@@ -2858,7 +2859,7 @@ begin
   Header:= False;
   for var F: TLintFinding in ATargeted do
   begin
-    ABook.TryGet(FixOwnerKey(F), Row);
+    ABook.TryGet(FixTierKey(F), Row);
     if Row.Tier <> FIX_TIER_SUGGESTION then Continue;
     if not Header then Writeln('suggestion:');
     Header:= True;
@@ -2874,7 +2875,7 @@ var
 begin
   for var F: TLintFinding in pTargeted do
   begin
-    pBook.TryGet(FixOwnerKey(F), Row);
+    pBook.TryGet(FixTierKey(F), Row);
     if (Row.Tier <> FIX_TIER_POSSIBLE) and (Row.Tier <> FIX_TIER_SUGGESTION) then Continue;
     Note:= Default(TPreviewNote);
     Note.FilePath:= F.FilePath;
@@ -3430,7 +3431,7 @@ begin
         for F in Targeted do
           if IsSuggestionFixRule(F.RuleId) then
           begin
-            TierBook.Mark(FixOwnerKey(F), FIX_TIER_SUGGESTION, '');
+            TierBook.Mark(FixTierKey(F), FIX_TIER_SUGGESTION, '');
             if SingleAsk and IsFixableRule(F.RuleId) then FixSet:= FixSet + [F];
           end
           else
@@ -3439,7 +3440,7 @@ begin
             if PreWhy = '' then FixSet:= FixSet + [F]
             else
             begin
-              TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, PreWhy);
+              TierBook.Mark(FixTierKey(F), FIX_TIER_POSSIBLE, PreWhy);
               if (SingleAsk and SameText(PreWhy, REASON_ARM_EVALUATION))
                 { 2.7: --fix-rule naming the rule is the request; without it a batch only lists the row }
                 or (MatchText(PreWhy, [REASON_RESULT_MAY_DIFFER, REASON_TEXT_MAY_BE_WANTED]) and SameText(AArgs.FixRule, F.RuleId)) then
@@ -3620,17 +3621,17 @@ begin
           if NamingFixReferencedByBinaryForm(F) then
           begin
             Inc(DfmSkipped);
-            TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, REASON_DFM_REFERENCED);
+            TierBook.Mark(FixTierKey(F), FIX_TIER_POSSIBLE, REASON_DFM_REFERENCED);
           end
           else if NamingFixReferencedByUnindexedForm(F) then
           begin
             Inc(UnindexedSkipped);
-            TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, REASON_DFM_UNINDEXED);
+            TierBook.Mark(FixTierKey(F), FIX_TIER_POSSIBLE, REASON_DFM_UNINDEXED);
           end
           else if NamingFixReadBareInWith(F) then
           begin
             Inc(WithSkipped);
-            TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, REASON_WITH_BLOCK);
+            TierBook.Mark(FixTierKey(F), FIX_TIER_POSSIBLE, REASON_WITH_BLOCK);
           end
           else NamingTargets:= NamingTargets + [F];
         end;
@@ -3944,7 +3945,7 @@ begin
             JObj.AddPair('risky' , TJSONBool.Create(IsRiskyFixRule(F.RuleId)));
             { 2.4 DLAUTOFIX24: the tier, its reason, the winner of an overlap, the suggestion text }
             var TierRow: TFixTierRow;
-            TierBook.TryGet(FixOwnerKey(F), TierRow);
+            TierBook.TryGet(FixTierKey(F), TierRow);
             JObj.AddPair('fix_tier', if TierRow.Tier = '' then FIX_TIER_NONE else TierRow.Tier);
             if TierRow.Reason <> '' then JObj.AddPair('possible_reason', TierRow.Reason);
             if TierRow.SupersededBy <> '' then JObj.AddPair('superseded_by', TierRow.SupersededBy);

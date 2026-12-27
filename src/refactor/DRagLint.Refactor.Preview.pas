@@ -620,6 +620,12 @@ begin
       pPreview.Refuse(PREVIEW_REFUSE_MISSING_FILE, Format('the plan edits %s, which does not exist', [R.Path]));
       Exit;
     end;
+  for var R: TTextEditFileResult in Results do
+    if R.Refused <> '' then
+    begin
+      pPreview.Refuse(PREVIEW_REFUSE_ENCODING_MISFIT, Format('%s is %s: %s', [R.Path, TextFileEncodingName(R.Fmt), R.Refused]));
+      Exit;
+    end;
   if Skipped > 0 then
   begin
     pPreview.Refuse(PREVIEW_REFUSE_STALE_FILE, Format('%d edit(s) no longer match the file(s) on disk -- reindex and re-run',

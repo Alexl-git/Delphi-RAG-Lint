@@ -491,7 +491,6 @@ begin
     FButterflyTree.Items.Clear;
     FNavList.Clear; { frees prior TNav objects (OwnsObjects=True) }
 
-    CallersV:= nil; CalleesV:= nil;
     try CallersV:= TJSONObject.ParseJSONValue(ACallersJson); except CallersV:= nil; end;
     try CalleesV:= TJSONObject.ParseJSONValue(ACalleesJson); except CalleesV:= nil; end;
     try

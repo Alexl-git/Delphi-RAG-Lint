@@ -11,7 +11,8 @@ uses
   DragLint.Plugin.CmdQuote in '..\..\src\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
   DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
-  DragLint.Plugin.AiDescribeModel in '..\..\src\delphi-plugin\DragLint.Plugin.AiDescribeModel.pas';
+  DragLint.Plugin.AiDescribeModel in '..\..\src\delphi-plugin\DragLint.Plugin.AiDescribeModel.pas',
+  DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas';
 
 function CommandLineToArgvW(lpCmdLine: PWideChar; var pNumArgs: Integer): PPWideChar; stdcall;
   external 'shell32.dll' name 'CommandLineToArgvW';

@@ -1534,8 +1534,8 @@ begin
         edits per round, for ever (measured 2026-10-18 on 1.31.4). The reverse
         -- stored uncertain, fresh certain -- is still the one-time upgrade it
         always was. }
-      if HasConfidenceMark(Bare) and StoredBare.ContainsKey(K)
-         and (not HasConfidenceMark(StoredBare[K])) then Bare:= StoredBare[K];
+      var Certain: string;
+      if HasConfidenceMark(Bare) and StoredBare.TryGetValue(K, Certain) and not HasConfidenceMark(Certain) then Bare:= Certain;
       { An untagged stored entry keeps its untagged spelling in the lazy view. }
       Legacy:= StoredTags.ContainsKey(K) and (Length(Tags) = 0);
       if Own <> '' then Tags:= Tags + [Own];

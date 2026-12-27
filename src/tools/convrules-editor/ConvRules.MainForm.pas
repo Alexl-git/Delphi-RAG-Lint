@@ -6154,10 +6154,10 @@ begin
   // question it is for: what is still to do.
   if not (odSelected in AState) then
   case State of
-    rsSkipped: LB.Canvas.Font.Color:= clGrayText;
+    rsSkipped: LB.Canvas.Font.Color:= StyleServices.GetSystemColor(clGrayText);
     rsRuled  : LB.Canvas.Font.Color:= TDLTheme.Semantic(dscOk);
   else
-    LB.Canvas.Font.Color:= LB.Font.Color;
+    LB.Canvas.Font.Color:= StyleServices.GetSystemColor(clWindowText); // LB.Font.Color is the plain black of Windows, unreadable in a dark style
   end;
 
   var Inset: Integer:= LB.ScaleValue(TEXT_INSET_X);

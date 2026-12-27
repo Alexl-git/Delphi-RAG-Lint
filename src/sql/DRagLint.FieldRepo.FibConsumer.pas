@@ -323,7 +323,7 @@ begin
     end;
   except
     on E: EConstGenError do
-      raise EFibConsumerError.Create(E.Message);
+      Exception.RaiseOuterException(EFibConsumerError.Create(E.Message));
   end;
 end;
 

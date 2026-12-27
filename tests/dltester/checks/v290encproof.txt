@@ -1,0 +1,224 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV290EncProofLspTest.FixAction
+	.deprecated-rtl-function
+	.length-zero-compare
+	.mixed-case-hex
+TDLV290EncProofLspTest.Rename
+@TDLV290EncProofVerbsTest.KeepsTheText
+	.allow
+	.allow, reason outside ASCII
+	.bookmarks-restore
+	.bookmarks-strip
+	.change-signature --add
+	.change-signature --add, text default
+	.change-signature --order
+	.convert-apply
+	.create-enum-helper
+	.create-overload
+	.cycles --fix
+	.datamodule split
+	.doc-forget --project
+	.doc-forget --rename
+	.doc-forget --untagged
+	.document --only-stale
+	.document --project
+	.document --qname
+	.document --strip
+	.document --unit
+	.document-all
+	.exceptions-sync
+	.extract-interface
+	.extract-interface --own-unit
+	.extract-method
+	.extract-method, literals
+	.extract-superclass
+	.extract-superclass --base-unit
+	.find-unit
+	.fix:approx-constant/basic
+	.fix:bare-except/basic
+	.fix:begin-end-pair-not-in-finally/wrap
+	.fix:boolean-assign-if/basic
+	.fix:boolean-comparison-true/basic
+	.fix:boolean-result-returned-directly/basic
+	.fix:boolean-result-returned-directly/noterm
+	.fix:case-same-branches/basic
+	.fix:case-with-too-few-branches/basic
+	.fix:classname-string-compare/uclsname
+	.fix:code-after-exit/basic
+	.fix:collapsible-if/basic
+	.fix:collapsible-if/begin_end_body
+	.fix:collection-modified-in-loop/forward
+	.fix:commented-out-code/basic
+	.fix:compare-result-equals-literal/basic
+	.fix:constructor-call-on-instance/basic
+	.fix:copy-paste-assignment/basic
+	.fix:create-inside-try/basic
+	.fix:criticalsection-not-released/basic
+	.fix:dataset-open-without-close/basic
+	.fix:deprecated-rtl-function/basic
+	.fix:destructor-not-nil-safe/basic
+	.fix:destructor-without-override/basic
+	.fix:doc-orphan-block/uorphan
+	.fix:doc-param-not-in-signature/basic
+	.fix:doc-param-not-in-signature/renamed
+	.fix:double-dictionary-lookup/basic
+	.fix:duplicate-exception-handler/basic
+	.fix:else-after-exit/basic
+	.fix:empty-conditional/basic
+	.fix:empty-procedure-body/uempty
+	.fix:enum-bare-read-scoped/basic
+	.fix:exception-constructed-but-not-raised/basic
+	.fix:field-by-name-in-loop/basic
+	.fix:field-created-not-freed/dtor
+	.fix:field-free-without-nil/basic
+	.fix:fillchar-args-swapped/basic
+	.fix:firedac-open-execsql-mismatch/basic
+	.fix:float-equality-comparison/aliasmath
+	.fix:float-equality-comparison/basic
+	.fix:freeandnil-on-interface/basic
+	.fix:gettickcount-wraparound/basic
+	.fix:identical-then-else/assign
+	.fix:identical-then-else/basic
+	.fix:identical-then-else/inlinevar
+	.fix:identity-op/basic
+	.fix:ifthen-both-branches/basic
+	.fix:ifthen-to-if-expression/basic
+	.fix:index-loop-to-for-in/basic
+	.fix:inherited-bare/basic
+	.fix:inline-on-large-routine/basic
+	.fix:interface-without-guid/basic
+	.fix:is-not-operator/basic
+	.fix:length-zero-compare/basic
+	.fix:line-too-long/doc_lines
+	.fix:locale-sensitive-conversion/basic
+	.fix:manual-inrange/basic
+	.fix:manual-inrange/types
+	.fix:method-could-be-static/ancestor
+	.fix:method-could-be-static/basic
+	.fix:misleading-indentation/basic
+	.fix:mismatched-alloc-free/swap
+	.fix:missing-const-param/ancestor
+	.fix:missing-const-param/basic
+	.fix:missing-inherited-ctor/basic
+	.fix:missing-inherited-dtor/basic
+	.fix:mixed-case-hex/basic
+	.fix:multiple-statements-per-line/basic
+	.fix:needless-exit/basic
+	.fix:nil-comparison/basic
+	.fix:nonminimal-bool/basic
+	.fix:nonminimal-bool/membership
+	.fix:not-comparison-precedence/basic
+	.fix:not-in-precedence/basic
+	.fix:off-by-one-count/basic
+	.fix:outputdebugstring/basic
+	.fix:overflow-before-widening/basic
+	.fix:overwrite-before-read/basic
+	.fix:param-name-mismatch/declines
+	.fix:param-name-mismatch/rename
+	.fix:pos-for-contains/basic
+	.fix:pos-for-contains/nouses
+	.fix:property-accessor-name/uaccessor
+	.fix:public-field/basic
+	.fix:public-field/noparams
+	.fix:public-field/privlater
+	.fix:public-field/varparam
+	.fix:redundant-as-tobject/basic
+	.fix:redundant-assigned-free/basic
+	.fix:redundant-continue-exit/basic
+	.fix:redundant-not-not/basic
+	.fix:redundant-parentheses/basic
+	.fix:reraise-loses-stack/basic
+	.fix:reserved-word-casing/basic
+	.fix:review-marker-placeholder-hash/basic
+	.fix:review-marker-unused/basic
+	.fix:self-assignment/basic
+	.fix:stream-read-result-ignored/basic
+	.fix:suboptimal-math/basic
+	.fix:swap-without-temp/basic
+	.fix:unprotected-object-free/basic
+	.fix:unreadable-literal/basic
+	.fix:unsafe-typecast-without-is/basic
+	.fix:unused-local/basic
+	.fix:unused-private-member/upriv
+	.fix:unused-private-member/uprivspec
+	.fix:uppercase-compare-always-false/basic
+	.fix:uppercase-compare/basic
+	.fix:useless-format/basic
+	.fix:win64-pointer-cast/basic
+	.fix:write-only-local/basic
+	.fix:wrong-size-memory-op/basic
+	.fix:xml-external-entities-enabled/basic
+	.fix:zz-delete-probe/basic
+	.fix:zz-template-probe/basic
+	.fix:zz-template-probe/multiline
+	.font-replace
+	.lazy-init
+	.lint-all --fix
+	.lint-all --fix --project
+	.move-member
+	.move-member --to-class
+	.move-member into an ASCII unit
+	.names: change-signature --add
+	.names: document --unit
+	.names: extract-interface
+	.names: extract-superclass --base-unit
+	.names: rename symbol
+	.names: safe-delete
+	.narrow-param
+	.reconcile-project
+	.register-project
+	.rename --qname
+	.rename event handler
+	.rename local
+	.rename param
+	.rename symbol
+	.rename symbol to a word outside ASCII
+	.repo sync-events
+	.rich: change-signature --add
+	.rich: create-overload
+	.rich: datamodule split
+	.rich: doc-forget --project
+	.rich: document --only-stale
+	.rich: document --project
+	.rich: document --qname
+	.rich: document --strip
+	.rich: document --unit
+	.rich: document-all
+	.rich: extract-interface
+	.rich: extract-interface --own-unit
+	.rich: extract-method
+	.rich: extract-method, literals
+	.rich: extract-superclass
+	.rich: extract-superclass --base-unit
+	.rich: lazy-init
+	.rich: move-member
+	.rich: move-member --to-class
+	.rich: move-member into an ASCII unit
+	.rich: narrow-param
+	.rich: rename event handler
+	.rich: rename param
+	.rich: rename symbol
+	.rich: safe-delete
+	.rich: unwith
+	.safe-delete
+	.shared-unit
+	.trap:change-signature (2)
+	.trap:change-signature (5)
+	.trap:rename param (2)
+	.trap:rename param (5)
+	.trap:rename symbol (2)
+	.trap:rename symbol (5)
+	.trap:unused-local (2)
+	.trap:unused-local (5)
+	.units: change-signature --add
+	.units: document --unit
+	.units: extract-interface
+	.units: extract-superclass --base-unit
+	.units: rename symbol
+	.units: safe-delete
+	.unwith
+	.unwith, literals
+	.uses-fix
+TDLV290EncProofVerbsTest.Oracle_SeesDamage
+TDLV290EncProofVerbsTest.OwnUnit_MixedLineEnds_KnownLimit

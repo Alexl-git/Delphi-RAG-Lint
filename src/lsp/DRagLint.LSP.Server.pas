@@ -1180,6 +1180,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AnnounceProxyOpen(const APath: string);
+      /// <summary>Proxy mode: runs AWork while no finished re-index can swap the stores or clear the caches of this server.</summary>
+      /// <param name="AWork">The answer to compute; it must not wait for the relay.</param>
+      /// <remarks>The plain server holds the same lock for every request (Run). May be nested on one thread.</remarks>
+      procedure RunExclusive(const AWork: TProc);
     public { S0: reached by TLspServerContextAdapter; A3 fix 2: and by the merge proxy (DRagLint.LSP.Proxy.Merge), so its completion sees a file no index owns }
       /// <summary>The store list to answer a request about APath with: FStores
       /// unchanged when some store owns the file, else the ephemeral
@@ -2281,7 +2285,7 @@ type
       /// dllname the platform.</summary>
       /// <param name="AFile">The .delphilsp.json path (not a URI).</param>
       /// <remarks>
-      /// Not thread-safe; call from the thread that owns this server.
+      /// Waits for the request or the re-index that works with this server now.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChangeConfiguration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleInitialize (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Default, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.RepublishRetargeted, DRagLint.Project.DefineProfile.ReadDelphiLspDefines, System.Generics.Collections.TDictionary.Clear, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, Writeln</para>
@@ -2930,7 +2934,7 @@ begin
     FServer.SendRawNotification(Obj);
   finally
     Obj.Free;
-    AParams.Free; { only when AddPair never ran }  // dl:ok free-of-parameter@3dde -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AParams and frees it when AddPair never took it
+    AParams.Free; { only when AddPair never ran }
   end;
 end;
 
@@ -5353,6 +5357,16 @@ begin
   end;
 end;
 
+procedure TLSPServer.RunExclusive(const AWork: TProc);
+begin
+  FWorkLock.Enter;
+  try
+    AWork();
+  finally
+    FWorkLock.Leave;
+  end;
+end;
+
 procedure TLSPServer.FlushPending;
 begin
   try
@@ -5410,15 +5424,21 @@ begin
     Exit;
   end;
   if not ReadDelphiLspDefines(Base + '.dproj', Plat, LspDefs, LspNum, LspSw) then Plat:= '';
-  FHaveClientCtx := False;
-  FClientCtx     := Default(TProjectContext);
-  FClientProject := ExpandFileName(Proj);
-  FClientPlatform:= Plat;
-  FClientConfig  := '';
-  FClientTarget  := '';
-  FCtxCache.Clear;
-  QueueContextNotification(FLastOpenPath);
-  RepublishRetargeted;
+  { 2.9 W5-3: the proxy comes here outside Run, also in a running session (the user changes the project) }
+  FWorkLock.Enter;
+  try
+    FHaveClientCtx := False;
+    FClientCtx     := Default(TProjectContext);
+    FClientProject := ExpandFileName(Proj);
+    FClientPlatform:= Plat;
+    FClientConfig  := '';
+    FClientTarget  := '';
+    FCtxCache.Clear;
+    QueueContextNotification(FLastOpenPath);
+    RepublishRetargeted;
+  finally
+    FWorkLock.Leave;
+  end;
 end;
 
 function TLSPServer.HandleSetContext(const AId: TJSONValue; const AParams: TJSONObject): Boolean;

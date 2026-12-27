@@ -90,6 +90,7 @@ const
   FIELD_OP = 'operator';
   FIELD_ENTITY = 'entity';
   OVERLOAD_WORD = 'overload';
+  SECTION_IMPLEMENTATION = 'implementation';
   KIND_MEMBER_ACCESS = 'member-access';
   MAX_ALIAS_HOPS = 4;
 
@@ -107,7 +108,7 @@ begin
   Result:= AKind in [skProcedure, skFunction];
 end;
 
-{ The interface-section, unit-level declarations of one file: name (lower case) -> symbols. }
+{ The unit-level declarations of one file, both sections: name (lower case) -> symbols. }
 function UnitLevelDecls(const AStore: ISymbolStore; const APath: string; out AUnitId: Int64;
   out AUnitName: string): TDictionary<string, TArray<TSymbol>>;
 begin
@@ -275,12 +276,13 @@ begin
               if not ByName.TryGetValue(NameKV.Key, G) then G:= nil;
               for var S: TSymbol in NameKV.Value do
               begin
+                if SameText(S.Section, SECTION_IMPLEMENTATION) then Continue; { 2.9 W5-3: no other unit sees it }
                 var D: TUnitDecl;
                 D.UnitName:= UN;
                 D.Sym     := S;
                 G:= G + [D];
               end;
-              ByName.AddOrSetValue(NameKV.Key, G);
+              if G <> nil then ByName.AddOrSetValue(NameKV.Key, G);
             end;
           var Refs: TArray<TReference>:= ACtx.Store.GetReferencesFromFile(FileId);
           var Members: TDictionary<Int64, Boolean>:= MemberAccessPositions(Refs);
@@ -407,7 +409,7 @@ type
     function NameType(const AName: TTSNode; out AWidth: Integer; out ALeaf: string): Boolean;
     function SourceIsPlainValue(const AName: TTSNode): Boolean;
     function TypedIsPlainValue(const AName: TTSNode): Boolean;
-    function IsContainerCount(const AName: TTSNode): Boolean;  // dl:ok query-name-with-effect@80db -- REVIEWED 2026-12-24 FPHARV27-A: the effect is the column cache of CharCol
+    function IsContainerCount(const AName: TTSNode): Boolean;
     procedure CheckAssign(const ANode: TTSNode);
     procedure Walk(const ANode: TTSNode);
   public
@@ -528,7 +530,7 @@ begin
   if not HasBothSides then Exit;
   var Narrows: Boolean:= NameType(LhsN, LW, LLeaf) and SourceIsPlainValue(RhsN) and NameType(RhsN, RW, RLeaf) and (RW > LW);
   if not Narrows then Exit;
-  if MatchText(LLeaf, ['Integer', 'LongInt', 'FixedInt']) and SameText(RLeaf, 'NativeInt') and IsContainerCount(RhsN) then Exit;  // dl:ok side-effect-in-short-circuit@35e4 -- REVIEWED 2026-12-24 FPHARV27-A: the effect is the column cache of CharCol
+  if MatchText(LLeaf, ['Integer', 'LongInt', 'FixedInt']) and SameText(RLeaf, 'NativeInt') and IsContainerCount(RhsN) then Exit;
   var F: TLintFinding:= Default(TLintFinding);
   F.RuleId   := RULE_ASSIGNMENT_NARROWS;
   F.Severity := SEVERITY_WARNING;

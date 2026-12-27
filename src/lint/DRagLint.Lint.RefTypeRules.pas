@@ -1747,7 +1747,7 @@ begin
   if HasGuard(ANode, OperandText.ToLower + '|' + AOuter.Name.ToLower)
     or HasGuard(ANode, OperandText.ToLower + '|' + ANY_CLASS) then Exit;
   if IsPairedGuarded(ANode, OperandText, AOuter.Name) then Exit; { 2.5 FPFIX25-7B: Y:= X; if X is T then T(Y) }
-  if IsOutArgument(ANode, FSrc, FStore, FLib) then Exit; { 2.9: the call overwrites the operand unread }
+  if IsOutArgument(ANode, FSrc, FStore, FLib, FFileId) then Exit; { 2.9: the call overwrites the operand unread }
   Emit(UNSAFE_TYPECAST_RULE, ANode,
     Format('Unchecked hard cast %s(%s): its static type is %s, with no ''is %s'' guard; a wrong run-time type crashes or corrupts. Guard with ''is'' or use the ''as'' operator.',
       [AOuter.Name, OperandText, Source.Facts.Name, AOuter.Name]));

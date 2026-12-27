@@ -511,7 +511,8 @@ try {
   $grid = @(Find $main 'TStringGrid' $null | Where-Object { [W]::IsWindowVisible($_) })[0]
   $boxText = ''; $boxChecked = $false; $dlgCap = ''
   if ($null -ne $grid) {
-    $filters = @(Find $main 'TEdit' $null | Where-Object { [CT]::Parent([CT]::Parent($_)) -eq [CT]::Parent($grid) } | Sort-Object { [W]::Left($_) })
+    # each filter edit stands in a panel of the wrapping filter bar, which is a neighbour of the grid
+    $filters = @(Find $main 'TEdit' $null | Where-Object { [CT]::Parent([CT]::Parent([CT]::Parent($_))) -eq [CT]::Parent($grid) } | Sort-Object { [W]::Left($_) })
     if ($filters.Count -ge 2) { SetText $filters[1] 'OptionsImage.Glyph'; Start-Sleep -Milliseconds 700 }
     # Row 1 (below the 20 px header): the only row the To filter leaves.
     $lp = [IntPtr]((31 -shl 16) -bor 60)

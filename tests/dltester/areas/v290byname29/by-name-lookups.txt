@@ -1,46 +1,11 @@
 # Lookups of a type, routine or constant by its bare name, anywhere in the project, that do not go through
-# DRagLint.Lint.InReach. One line for each routine: unit | routine | number of such lookups | harmless, limit or later -- reason.
+# DRagLint.Lint.InReach. One line for each routine: unit | routine | number of such lookups | harmless or limit -- reason.
 # harmless: a stranger of the name cannot change the answer. limit: it can, and the reason says why that stands.
-# later: the unit was open in another lane when the list was made (2.9 BYNAME29); to be repaired.
-Diagnostics.AstChecks | TAstChecker.CheckUndeclared | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | TypesNamed | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | ResolveEnumMembers | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | AliasContainerTarget | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | ProvenNonString | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | ScopedValuesNamed | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | RecordSurfaceOf | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | Take | 2 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | HasMember | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | EntityType | 2 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | WritesOf | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | CalleeBody | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | IsLockType | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.AstChecks | AddFromStore | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.BoundsNilChecks | TBnRun.StoreArgByValue | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.BoundsNilChecks | TBnRun.StoreFacts | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.BoundsNilChecks | InStore | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.BoundsNilChecks | TBnRun.StoreArray | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.BoundsNilChecks | StoreSpec | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.BoundsNilChecks | HomeFile | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.DeadCodeChecks | DeclaredIn | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.DeclParityChecks | TParityRun.LibVirtOf | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.DeclParityChecks | TParityRun.ImplementsInterfaceMember | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.DeclParityChecks | TParityRun.AncestryLeavesIndexes | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | IsManagedType | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | NamedSo | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | IsInterfaceType | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | IsRecordType | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | HoldsRecords | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | TypeIsRefCountedOrValue | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | ConstructedThreadFreesItself | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | NamesClass | 2 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | TMethodArgModes.SymbolsOf | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | Consider | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | Scan | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | ModeOf | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | WithUndeclaredAsVar | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | SlLeakingClass | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Diagnostics.FlowChecks | CheckOutArgLiveness | 6 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
+Diagnostics.AstChecks | WritesOf | 1 | harmless -- takes only rows of the given file and line
+Diagnostics.AstChecks | AddFromStore | 1 | harmless -- asked for the class whose method is checked: the store prefers the class of the file itself
+Diagnostics.DeclParityChecks | TParityRun.ImplementsInterfaceMember | 1 | harmless -- takes only the class of the file itself
+Diagnostics.FlowChecks | TMethodArgModes.SymbolsOf | 1 | harmless -- several declarations of a type go to ScopedDeclaration, which judges each by the uses clause; the owner of a method is compared; the other callers ask SymbolsInSight
+Diagnostics.FlowChecks | Consider | 1 | harmless -- UnitRank judges each row by the uses clause
 Fix.Store | IsDeletableRoutine | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
 Fix.Store | IsInstanceType | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
 Fix.Store | FixClassNameCompare | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
@@ -50,7 +15,7 @@ Lint.DeclBody | TDeclBodyReader.PrivateName | 1 | harmless -- takes only rows of
 Lint.DeclBody | TDeclBodyReader.BodyOf | 1 | harmless -- takes only rows of one known parent or file out of the answer
 Lint.DfmLoad | TDfmClasses.TypeCandidates | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
 Lint.DfmLoad | TDfmClasses.IsValueAlias | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
-Lint.DfmLoad | Verdict | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
+Lint.DfmLoad | Verdict | 1 | limit -- the form reader takes the class that was registered at run time, in any unit; two classes of one name leave the answer open
 Lint.FixProof | TProof.Subscripts | 1 | harmless -- all declarations of the name must agree, else no fix
 Lint.FixScope | IsRtlName | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 Lint.FixScope | HelperMayHaveFree | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
@@ -61,6 +26,7 @@ Lint.FixUsesOrder | WhyNameMayChange | 1 | harmless -- asks for a unit by its na
 Lint.MissingUses | UnitFid | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
 Lint.MissingUses | KnownUnit | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
 Lint.MissingUses | AddAncestors | 1 | harmless -- the ancestors of a project class inside the library: the two indexes share no ids, the project part goes by id
+Lint.MissingUses | HasUnknownAncestor | 1 | harmless -- a stranger with the name of an ancestor that no index holds only lets the rule speak, as it did before 2.9
 Lint.MissingUses | InfoOf | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
 Lint.OpaqueToAnalysis | AnyCaseNamed | 2 | harmless -- fills a cache; ProjectType and VisibleProjectRoutine ask InReach about the answer
 Lint.ProjectRules | ProjChainMembers | 1 | harmless -- takes only rows of one known parent or file out of the answer
@@ -76,9 +42,6 @@ Lint.ProjectRules | FindIn | 1 | harmless -- takes only rows of one known parent
 Lint.ProjectRules | UsesOfUnit | 1 | harmless -- takes only rows of one known parent or file out of the answer
 Lint.ProjectRules | InitDepVerdict | 1 | harmless -- takes only rows of one known parent or file out of the answer
 Lint.ProjectRules | Add | 2 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.QueryRules | TStoreTypeOracle.IsProjectConstant | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Lint.QueryRules | Leads | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-Lint.QueryRules | Answer | 2 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
 Lint.ReadNeverAssigned | TCollector.BoundCallee | 1 | harmless -- takes only rows of one known parent or file out of the answer
 Lint.RefTypeRules | TRefTypeScan.TypeRows | 1 | harmless -- IsOutOfSight and SeesOwnClass judge the rows
 Lint.RefTypeRules | TRefTypeScan.FactsOfName | 1 | harmless -- IsOutOfSight and SeesOwnClass judge the rows
@@ -93,8 +56,6 @@ V151.CMP | TCmpRun.OwnsRefCount | 1 | limit -- descent is known by class names o
 V151.DFMA | AncestorMembers | 2 | harmless -- the first lookup takes the class of this file, the second an ancestor the index could not bind
 V151.DFMA | UnitOfModule | 2 | harmless -- the first lookup takes the class of this file, the second an ancestor the index could not bind
 V151.DFMA.Support | FindUnitFile | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
-V151.MEM.Support | Verdict | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
-V151.TYP.Support | Check | 1 | later -- the unit is open in another lane of 2.9; a stranger of the name can answer here
 V152.UNCONN.Support | UcControlsReferenced | 1 | harmless -- the uses of one field of a form; its id is passed along
 V154.FLOW.Support | TFlowRun.HeirHasInterfaces | 1 | harmless -- a stranger with the name of a descendant and with interfaces can only withhold a finding about an unused parameter mode
 V154.FLOW.Support | TFlowRun.MethodFixed | 1 | harmless -- a stranger with the name of a descendant and with interfaces can only withhold a finding about an unused parameter mode
@@ -126,14 +87,8 @@ V270.FieldNeverRead |  | 1 | harmless -- limited to one file by its id
 V270.MemberHides | OwnClass | 1 | harmless -- takes only the class of the file itself
 V270.OverrideDefault |  | 1 | harmless -- limited to one file by its id
 V270.Support | TIndexReader.HasColumn | 1 | harmless -- the name of a table or column of the index or of the database, no Pascal name
-Diagnostics.FlowChecks | DeclaredCounted | 2 | later -- came with FLOWPREC29; a stranger that is no interface makes a release by nil look like a dead store
-Diagnostics.FlowChecks | IsIntrinsicHere | 1 | later -- came with FLOWPREC29; a stranger named like a routine of the compiler takes the reading positions away
 Diagnostics.LeakProof | IsMeant | 1 | harmless -- what the store returns counts only when UnitIsSeen says that the file uses its unit; else the library is asked
-Diagnostics.LeakProof | TObjectCare.HelperHas | 1 | later -- came with a lane of 2.9; a helper in a unit that nobody uses here withholds the proof
 Diagnostics.UnassignedProof | TypesOf | 1 | harmless -- every type found is checked with UnitIsSeen, or with the unit written before the name
-Diagnostics.UnassignedProof | MayBeOther | 1 | later -- came with a lane of 2.9; a method or variable of the name anywhere withholds the proof
-Lint.SwitchGroups | TSwitchGroups.EnumsOf | 1 | later -- came with a lane of 2.9; an enumeration with the same values in a unit that is not used makes the answer ambiguous
-V290.LibraryProof | IsProjectName | 1 | later -- came with a lane of 2.9; a routine of the name in a unit that is not used withholds the proof
 V290.NewbComment |  | 1 | harmless -- the query reads the members of a type that a comment names; a comment may name a type of any unit
 V290.NewbComment | TCommentReader.IsOpenQuestion | 1 | harmless -- a comment may name a type of any unit, used or not
 Diagnostics.AstChecks | VisibleEnumValue | 1 | harmless -- it counts only the values of this file and of the units in its uses clauses

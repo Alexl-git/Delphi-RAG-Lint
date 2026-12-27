@@ -327,7 +327,7 @@ begin
     FCalcReader.Apply(FAnchor, FAnchor.FieldName);
   except
     on E: EChartsTrace do
-      raise EChartsQuestion.Create(E.Message);
+      Exception.RaiseOuterException(EChartsQuestion.Create(E.Message));
   end;
   if FAnchor.StaleFile <> '' then
     raise EChartsQuestion.CreateFmt('round-trip: %s differs from the indexed copy (sha256) -- refusing to follow the anchor chain through it. ' +
@@ -348,7 +348,7 @@ begin
   var StopAnchor:= if (FAnchor.StopAnchor <> '') and not SameText(FAnchor.StopAnchor, UNKNOWN_ANCHOR) then FAnchor.StopAnchor
     else if FAnchor.Items.Count > 0 then FAnchor.Items.Last.Anchor else NO_ANCHOR;
   for var I in FAnchor.Items do
-    FSecA.Items.Add(I);  // dl:ok missing-begin-update@0d71 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+    FSecA.Items.Add(I);
   Disown(FAnchor.Items);
   if HasCalc then
     FSecA.Items.Add(Calc.Stop)
@@ -360,7 +360,7 @@ begin
     FSecDv:= AddTraceSection(FTrace, SEC_DERIVED);
     FSecDv.Note:= TraceNoteText(Calc.Note);
     for var R in Calc.Rows do
-      FSecDv.Items.Add(R);  // dl:ok missing-begin-update@83ab -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+      FSecDv.Items.Add(R);
     Disown(Calc.Rows);
     Calc.Rows.Free;
   end;
@@ -436,7 +436,7 @@ end;
 class procedure TRoundTripRun.PlaceServerItems(pSrv: TServerHandling; pSec: TTraceSection);
 begin
   for var I in pSrv.Items do
-    pSec.Items.Add(I);  // dl:ok missing-begin-update@d95a -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+    pSec.Items.Add(I);
   Disown(pSrv.Items);
 end;
 
@@ -487,7 +487,7 @@ begin
     if Xi < 0 then
     begin
       for var I in Client do
-        FSecW.Items.Add(I);  // dl:ok missing-begin-update@a927 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+        FSecW.Items.Add(I);
       var LastAnchor:= Client.Last.Anchor;
       Disown(Client);
       FWStop:= NewTraceStep(KIND_STOPS, Format('%s never reaches a transport call carrying a protocol constant within %d call levels',
@@ -517,7 +517,7 @@ procedure TRoundTripRun.WriteThroughCrossing(pClient: TObjectList<TTraceItem>; p
 begin
   var Xing:= pClient[pXi];
   for var K:= 0 to pXi do
-    FSecW.Items.Add(pClient[K]);  // dl:ok missing-begin-update@2f2e -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+    FSecW.Items.Add(pClient[K]);
   Disown(pClient, pXi + 1);
   var Srv:= FWalker.ServerHandling(Xing.Command, FCtx, FDepth);
   try
@@ -530,7 +530,7 @@ begin
       var Db:= FWalker.DatabaseSteps(FSecS.Items.ToArray, FCtx, MODE_WRITE);
       try
         for var I in Db.Items do
-          FSecD.Items.Add(I);  // dl:ok missing-begin-update@1b6d -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+          FSecD.Items.Add(I);
         Disown(Db.Items);
       finally
         Db.Free;
@@ -546,7 +546,7 @@ begin
     Srv.Free;
   end;
   for var I in pClient do
-    FSecR.Items.Add(I);  // dl:ok missing-begin-update@9664 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+    FSecR.Items.Add(I);
   Disown(pClient);
 end;
 
@@ -593,7 +593,7 @@ begin
       end;
     var Xr:= Ri[Xi];
     for var K:= 0 to Xi do
-      FSecRd.Items.Add(Ri[K]);  // dl:ok missing-begin-update@7d09 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+      FSecRd.Items.Add(Ri[K]);
     Disown(Ri, Xi + 1);
     { the far side on the SERVER index, then its DATABASE facts, still on the SERVER index (AC-9) }
     var Srv:= FWalker.ServerHandling(Xr.Command, pRoute.Ctx, FDepth);
@@ -615,18 +615,18 @@ begin
         for var I in Srv.Items do
         begin
           I.Actor:= ACTOR_SERVER;
-          FSecRd.Items.Add(I);  // dl:ok missing-begin-update@3ab1 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+          FSecRd.Items.Add(I);
           if (not DbPlaced) and (Db <> nil) and (Db.After <> nil) and (I = Db.After) then
           begin
             for var D in Db.Items do
-              FSecRd.Items.Add(D);  // dl:ok missing-begin-update@c799 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+              FSecRd.Items.Add(D);
             DbPlaced:= True;
           end;
         end;
         Disown(Srv.Items);
         if (not DbPlaced) and (Db <> nil) then
           for var D in Db.Items do
-            FSecRd.Items.Add(D);  // dl:ok missing-begin-update@c799 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+            FSecRd.Items.Add(D);
         if Db <> nil then
           Disown(Db.Items);
       finally
@@ -640,7 +640,7 @@ begin
     for var I in Ri do
     begin
       I.Actor:= ACTOR_CLIENT;
-      FSecRd.Items.Add(I);  // dl:ok missing-begin-update@3ab1 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+      FSecRd.Items.Add(I);
     end;
     Disown(Ri);
   finally
@@ -679,7 +679,7 @@ begin
     FAlsoRows.Add(NewTraceStep(KIND_STEP, Format('LOADS %s VIA %s%s', [Ds.Name, pRoutes[K].TargetShort, pRoutes[K].Lits]),
       TraceAnchorText(Ds.FileName, pRoutes[K].Line), '', pRoutes[K].Routine, NOTE_OTHER_ROUTE));
   for var R in FAlsoRows do
-    FSecAl.Items.Add(R);  // dl:ok missing-begin-update@357f -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+    FSecAl.Items.Add(R);
   Disown(FAlsoRows);
   { an empty ALSO is not a hop that failed: no STOPS, nothing unresolved; the section says so in a note }
   if FSecAl.Items.Count = 0 then
@@ -888,7 +888,7 @@ begin
       end;
     except
       on E: EChartsTrace do
-        raise EChartsQuestion.Create(E.Message);
+        Exception.RaiseOuterException(EChartsQuestion.Create(E.Message));
     end;
   end;
   WriteNotesAndTitle;

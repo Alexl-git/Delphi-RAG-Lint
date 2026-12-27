@@ -3,3 +3,4 @@
 TDLTV290LookupGuardTest.EveryLookupIsInReachOrListed
 TDLTV290LookupGuardTest.TheGuardSeesANewLookup
 TDLTV290StrangersTest.AStrangerChangesNothing
+TDLTV290StrangersTest.AStrangerKeepsTheFix

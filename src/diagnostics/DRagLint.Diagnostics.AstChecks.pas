@@ -1537,6 +1537,7 @@ var
   ColNum   : Integer                     ;
 begin
   if AStore = nil then Exit(nil);
+  var FileId: Int64:= AStore.FindFileIdByPath(AFile);
   PF:= TAstParseCache.Get(AFile);
   SrcBytes:= PF.Src;
   { Comments and string literals blanked to spaces -- same length, same line
@@ -1560,7 +1561,7 @@ begin
       if Allowlist.ContainsKey(Name) then Continue;
       if UnitWords.ContainsKey(Name) then Continue;
 
-      Syms:= AStore.FindSymbolsByExactName(Name);
+      Syms:= NamedInReach(AStore, FileId, Name);
       if Length(Syms) > 0 then Continue;
 
       LineNum  := 1;
@@ -1596,7 +1597,7 @@ begin
   end; // try
 end; // function
 
-class function TAstChecker.CheckUnbalancedBeginEnd( const AFile: string): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@2dc7 -- REVIEWED 2026-11-21 SLZ-S04: measured 33 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckUnbalancedBeginEnd( const AFile: string): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@a397 -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 50, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: measured 33 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 var
   Source           : string      ;
   SrcBytes         : TBytes      ;
@@ -2145,7 +2146,7 @@ var
 
   function NodeKey(const N: TTSNode): string;
   begin
-    Result:= PosKey(Integer(N.StartPoint.Row) + 1, Integer(N.StartPoint.Column) + 1);
+    Result:= PosKey(Integer(N.StartPoint.Row) + 1, TAstParseCache.CharCol(AFile, N.StartPoint)); { the finding counts characters }
   end;
 
   { Source row ARow (1-based) as text, without its line break: as it is on disk, so a conditional directive and the
@@ -3467,16 +3468,6 @@ var
   Origin  : TTextOrigin;      { FPFIX26-6: where the sides of a string comparison come from }
   Unseen  : TDictionary<string, TTypeCategory>; { 2.8: lower-cased type text -> its category in this file }
 
-  { The types of the project that a type text T can mean: the name after the last dot, without its type arguments. }
-  function TypesNamed(const T: string): TArray<TSymbol>;
-  begin
-    Result:= nil;
-    var Leaf: string:= T.Split(['<'])[0].Trim;
-    Leaf:= Leaf.Substring(Leaf.LastIndexOf('.') + 1);
-    for var S: TSymbol in AStore.FindSymbolsByExactName(Leaf) do
-      if S.Kind in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Result:= Result + [S];
-  end;
-
   { v11 (M1): the store's resolved category for a declared type text, or
     tcUnknown when there is no store / it can't resolve (caller then falls back
     to the name heuristic). }
@@ -3484,10 +3475,7 @@ var
   begin
     if AStore = nil then Exit(tcUnknown);
     if Unseen.TryGetValue(LowerCase(T), Result) then Exit;
-    Result:= AStore.ResolveTypeCategory(T, AFileId);
-    { 2.8: a type of the project that this file cannot see says nothing about T }
-    var Named: TArray<TSymbol>:= if Result <> tcUnknown then TypesNamed(T) else nil;
-    if (Named <> nil) and (InReach(AStore, AFileId, Named) = nil) then Result:= tcUnknown;
+    Result:= CategoryInReach(AStore, T, AFileId); { 2.8: a type of the project that this file cannot see says nothing about T }
     Unseen.Add(LowerCase(T), Result);
   end;
 
@@ -3509,7 +3497,7 @@ var
     L: string;
   begin
     L:= LowerCase(Trim(T));
-    Result:= (L = 'single') or (L = 'double') or (L = 'extended') or (L = 'real') or (L = 'real48') or (L = 'tdatetime') or (L = 'tdate') or (L = 'ttime');  // dl:ok boolean-expression-complexity@0852 -- REVIEWED 2026-11-21 SLZ-S04: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L = 'single') or (L = 'double') or (L = 'extended') or (L = 'real') or (L = 'real48') or (L = 'tdatetime') or (L = 'tdate') or (L = 'ttime');
   end;
 
   function IsInterfaceType(const T: string): Boolean;
@@ -3610,7 +3598,7 @@ var
     L: string;
   begin
     L:= LowerCase(Trim(T));
-    Result:= (L = 'string') or (L = 'ansistring') or (L = 'widestring')  // dl:ok boolean-expression-complexity@7134 -- REVIEWED 2026-11-21 SLZ-S04: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L = 'string') or (L = 'ansistring') or (L = 'widestring')
           or (L = 'unicodestring') or (L = 'shortstring') or (L = 'utf8string')
           or (L = 'rawbytestring') or (Copy(L, 1, 7) = 'string[');
   end;
@@ -3670,7 +3658,7 @@ var
     if C <> tcUnknown then begin Result:= (C = tcClass);
     Exit; end;
     L:= LowerCase(S);
-    if (L = 'tdatetime') or (L = 'tdate') or (L = 'ttime') or (L = 'tcolor')  // dl:ok boolean-expression-complexity@a581 -- REVIEWED 2026-11-21 SLZ-S04: 16 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    if (L = 'tdatetime') or (L = 'tdate') or (L = 'ttime') or (L = 'tcolor')
     or (L = 'talphacolor') or (L = 'tpoint') or (L = 'tsize') or (L = 'trect')
     or (L = 'tsmallpoint') or (L = 'tguid') or (L = 'tbytes') or (L = 'tvalue')
     or (L = 'tpair') or (L = 'tdatetimefield')
@@ -3917,7 +3905,7 @@ var
       Exit;
     end;
     if AStore <> nil then
-      for var S in AStore.FindSymbolsByExactName(Trim(ATypeText)) do
+      for var S in NamedInReach(AStore, AFileId, Trim(ATypeText)) do
         if S.Kind = skEnum then
         begin
           Result:= TStringList.Create;
@@ -4204,8 +4192,9 @@ var
     if IsResultOf(ABin, OwnName, False) and IsParamOf(Proc, L) and IsParamOf(Proc, R) then Exit(True);
     if TRegEx.IsMatch(OwnName, '(?i)equal|same|(^|_)n?eq($|_)') and IsResultOf(ABin, OwnName, True)
        and IsParamPath(Proc, L) and IsParamPath(Proc, R) then Exit(True);
-    { (a2) 2.8: a Compare function tells its two parameters apart; an epsilon would break the order it defines }
-    if TRegEx.IsMatch(OwnName, '(?i)compare') and IsParamPath(Proc, L) and IsParamPath(Proc, R) then Exit(True);
+    { (a2) 2.8: a Compare function tells its two parameters apart; an epsilon would break the order it defines.
+      2.9 W52: one that answers True or False defines no order }
+    if TRegEx.IsMatch(OwnName, '(?i)compare') and not SameText(Trim(NodeStr(Proc.ChildByField('header').ChildByField('type'))), 'Boolean') and IsParamPath(Proc, L) and IsParamPath(Proc, R) then Exit(True);
     { (a3) 2.8: "is it the default?" -- a stored value compared with the constant it was copied from }
     if TRegEx.IsMatch(Trim(NodeStr(L)) + ' ' + Trim(NodeStr(R)), '(?i)\bA?p?(Default(Value)?)\b') and not IsCalculated(Proc) then Exit(True);
     { (b) the routine DIVIDES by the difference of the same two operands: `/ (Hi - Lo)` or `/ (Lo - Hi)`. A plain
@@ -4393,7 +4382,7 @@ var
     Findings.Add(AFinding);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@1cce, deep-nesting@77c1, cyclomatic-complexity@b144, cognitive-complexity@f854 -- REVIEWED 2026-12-24 CLAIMS27-A+B: win64-pointer-cast also takes a class instance, an address and a PChar; deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@94ab, deep-nesting@751a, cyclomatic-complexity@c23a, cognitive-complexity@67ba -- REVIEWED 2026-12-26 W51, CLAIMS27-A+B: win64-pointer-cast also takes a class instance, an address and a PChar; deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -4521,7 +4510,7 @@ var
           Fires only when BOTH operands resolve to a string type -- replaces the
           broad .scm rule on store-bearing paths (lint-all drops the .scm finding
           when a store is present; check-ast never runs the .scm). }
-        if Assigned(AStore) and (Reported[taStringEquality] < TA_MAX_PER_RULE) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then { a full rule pays for no more store lookups }  // dl:ok side-effect-in-short-circuit@267a -- REVIEWED 2026-12-24 TYPEAWARECAP26: the effect is the lookup cache of the type reader; skipping the call when an earlier operand is False is the point
+        if Assigned(AStore) and (Reported[taStringEquality] < TA_MAX_PER_RULE) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then { a full rule pays for no more store lookups }
         begin
           P:= N.StartPoint;
           F:= Default(TLintFinding);
@@ -4737,7 +4726,7 @@ var
               if (SameText(Trim(T), 'TObject') or (LooksLikeClassType(T) and not SameText(Trim(T), Un)))
                  and not Guards.ContainsKey(GuardKey(N, Xn, Un))
                  and not IsNotGuarded(N, Xn, Un)
-                 and not IsOutArgument(N, Src, AStore, ALibStore)
+                 and not IsOutArgument(N, Src, AStore, ALibStore, AFileId)
                  and not FactTypeOf(A0, FactLeafU) then { the index knows its type: DRagLint.Lint.RefTypeRules answers, with the library's ancestry }
               begin
                 P:= Entity.StartPoint;
@@ -5170,14 +5159,16 @@ var
   begin
     Result:= '';
     Cur:= Trim(ATypeName);
+    var Home: Int64:= AFileId; { the file that writes Cur: each alias is read in its own unit }
     for Hop:= 1 to MAX_ALIAS_HOPS do
     begin
       if IsContainerType(Cur) then Exit(Cur);
       Hit:= False;
-      for S in AStore.FindSymbolsByExactName(Cur) do
+      for S in NamedInReach(AStore, Home, Cur) do
         if S.Kind = skTypeAlias then
         begin
           Cur:= Trim(S.Signature);
+          Home:= S.FileId;
           Hit:= True;
           Break;
         end;
@@ -5198,7 +5189,7 @@ var
       `TArray<string>` to the RTL class TArray (tcClass, "may overload +"), so an array append was reported as a string
       build whenever a library was indexed. A dynamic array or a set is never a string. }
     if IsContainerType(ATypeText) or (AliasContainerTarget(ATypeText) <> '') then Exit(True); { also an alias: `TRows = TArray<TRow>` }
-    C:= AStore.ResolveTypeCategory(ATypeText, AFileId);
+    C:= CategoryInReach(AStore, ATypeText, AFileId);
     Result:= (C <> tcUnknown) and (C in NON_STRING_CATEGORIES);
   end;
 
@@ -6330,7 +6321,7 @@ var
       if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') then
       begin
         Mname:= NodeStr(Rhs);
-        if SameText(Mname, 'SetFocus') or SameText(Mname, 'Repaint') or SameText(Mname, 'BringToFront')  // dl:ok boolean-expression-complexity@3c68 -- REVIEWED 2026-11-21 SLZ-S04: 6 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        if SameText(Mname, 'SetFocus') or SameText(Mname, 'Repaint') or SameText(Mname, 'BringToFront')
           or SameText(Mname, 'SendToBack') or SameText(Mname, 'ProcessMessages')
           { v151: a modal form and a window invalidation are UI work as well }
           or SameText(Mname, 'ShowModal') or SameText(Mname, 'Invalidate') then Flag(N, Mname);
@@ -6696,7 +6687,7 @@ var
   Findings: TList<TLintFinding>;
   ByName  : TDictionary<string, TArray<TScopedVal>>; { lower name -> visible scoped values }
   Scoped  : TDictionary<Int64, TSymbol>;             { enum type id -> the type; Id = 0 when not a scoped enum }
-  HasOther: TDictionary<string, Boolean>;            { lower name -> the store holds a symbol of that name that is NOT a scoped value }
+  HasOther: TDictionary<string, Boolean>;            { lower name -> a symbol of that name that is NOT a scoped value is in reach }
   UsedUnits: TArray<string>;
   Lines   : TArray<string>;                          { AFile's text, loaded on first need }
   LinesRead: Boolean;
@@ -6715,8 +6706,8 @@ var
   end;
 
   { The visible values of a SCOPEDENUMS ON enum named exactly AName. Cached,
-    and records in HasOther
-    whether any other symbol (any kind, anywhere) carries the name. }
+    and records in HasOther whether another symbol of that name, of any kind, is in reach of
+    this file (2.9: a stranger in a unit the file does not use is no reason to be silent). }
   function ScopedValuesNamed(const AName: string): TArray<TScopedVal>;
   begin
     if ByName.TryGetValue(LowerCase(AName), Result) then Exit;
@@ -6738,8 +6729,6 @@ var
           Enm:= Default(TSymbol);
         Scoped.Add(V.ParentId, Enm);
       end;
-      if Enm.Id <= 0 then
-        HasOther.AddOrSetValue(LowerCase(AName), True);
       if (Enm.Id <= 0) or not Visible(Enm) then Continue;
       var SV: TScopedVal;
       SV.ValId   := V.Id;
@@ -6747,6 +6736,13 @@ var
       SV.Spelling:= Enm.Name + '.' + V.Name;
       Result:= Result + [SV];
     end;
+    if Result <> nil then
+      for var Other: TSymbol in BareInReach(AStore, AFileId, Named) do
+      begin
+        var Enm: TSymbol;
+        if SameText(Other.Name, AName) and not ((Other.Kind = skEnumValue) and Scoped.TryGetValue(Other.ParentId, Enm) and (Enm.Id > 0)) then
+          HasOther.AddOrSetValue(LowerCase(AName), True);
+      end;
     ByName.Add(LowerCase(AName), Result);
   end;
 
@@ -7087,7 +7083,7 @@ var
     if (Key = 'record:') or (AStore = nil) then Exit;
     if SurfaceMemo.TryGetValue(Key, L) then Exit(L);
     L:= nil;
-    for var Sy: TSymbol in AStore.FindSymbolsByExactName(Trim(ARecName)) do
+    for var Sy: TSymbol in TypesMeant(AStore, AFileId, ARecName) do
     begin
       if Sy.Kind <> skRecord then Continue;
       if L = nil then
@@ -7112,12 +7108,12 @@ var
     Key : string     ;
     Mine: TStringList;
 
-    procedure Take(const S: ISymbolStore);
+    procedure Take(const S: ISymbolStore; const ANamed: TArray<TSymbol>);
     begin
-      if not Assigned(S) or Assigned(Result) then Exit;
+      if Assigned(Result) then Exit;
       var Own: Boolean:= False;
-      for var Sy: TSymbol in S.FindSymbolsByExactName(ARecName) do Own:= Own or ((Sy.Kind = skRecord) and (S = AStore) and (Sy.FileId = AFileId));
-      for var Sy: TSymbol in S.FindSymbolsByExactName(ARecName) do
+      for var Sy: TSymbol in ANamed do Own:= Own or ((Sy.Kind = skRecord) and (S = AStore) and (Sy.FileId = AFileId));
+      for var Sy: TSymbol in ANamed do
       begin
         if (Sy.Kind <> skRecord) or (Own and (Sy.FileId <> AFileId)) then Continue;
         Mine:= TStringList.Create;
@@ -7140,8 +7136,11 @@ var
     Key:= 'hiderec:' + LowerCase(ARecName);
     if SurfaceMemo.TryGetValue(Key, Result) then Exit;
     Result:= nil;
-    Take(AStore);
-    Take(ALibStore);
+    { 2.9: a record this file sees, then the library's, then one of a unit the file does not use (the type of a field) }
+    var Named: TArray<TSymbol>:= if Assigned(AStore) then AStore.FindSymbolsByExactName(ARecName) else nil;
+    Take(AStore, InReach(AStore, AFileId, Named));
+    if Assigned(ALibStore) then Take(ALibStore, ALibStore.FindSymbolsByExactName(ARecName));
+    Take(AStore, Named);
     SurfaceMemo.AddOrSetValue(Key, Result);
   end;
 
@@ -7167,7 +7166,7 @@ var
     Result:= False;
     if not Assigned(ALibStore) then Exit;
     if Assigned(AStore) then
-      for var Own: TSymbol in AStore.FindSymbolsByExactName(AClassName) do
+      for var Own: TSymbol in NamedInReach(AStore, AFileId, AClassName) do
         if Own.Kind = skClass then Exit;
     for var Sy: TSymbol in ALibStore.FindSymbolsByExactName(AClassName) do
     begin
@@ -7296,15 +7295,16 @@ var
         Nm:= LowerCase(NodeStr(E));
         if LocalTypes.TryGetValue(Nm, Result) then Exit;
         if (SelfClass <> '') and (AStore <> nil) then
-          for var Sy: TSymbol in AStore.FindSymbolsByExactName(SelfClass) do
-          begin
-            if Sy.Kind <> skClass then Continue;
-            for var M: TSymbol in AStore.FindAllChildSymbols(Sy.Id) do
+        begin
+          { 2.9: the class of this file; another class of that name says nothing about the fields }
+          var Mine: TSymbol:= ClassInReach(AStore, SelfClass, AFileId);
+          if (Mine.Id > 0) and (Mine.Kind = skClass) then
+            for var M: TSymbol in AStore.FindAllChildSymbols(Mine.Id) do
               if (M.Kind = skField) and SameText(M.Name, NodeStr(E)) then
                 Exit(BareTypeName(M.Signature));
-          end;
+        end;
         { A unit-level FUNCTION named by the entity (`with GetObj do`): its declared
-          return type, when exactly ONE function of that name is indexed and no
+          return type, when exactly ONE function of that name is in reach and no
           local shadows it. Since 2.9 the resolver types such a target too; where
           another target of the list is untyped it still binds a same-named bare
           read to the enum value or leaves it open -- the residual this rule reports. Two
@@ -7313,7 +7313,7 @@ var
         begin
           var FnType: string:= '';
           var FnCount: Integer:= 0;
-          for var Sy: TSymbol in AStore.FindSymbolsByExactName(NodeStr(E)) do
+          for var Sy: TSymbol in NamedInReach(AStore, AFileId, NodeStr(E)) do
             if Sy.Kind = skFunction then
             begin
               Inc(FnCount);
@@ -7451,7 +7451,7 @@ var
         and not TRegEx.IsMatch(Before, '\b' + TRegEx.Escape(Trim(NodeStr(AName))) + '\s*:=', [roIgnoreCase]);
     end;
 
-    procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@8280 -- REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@1909 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 8, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var
       Nm : string ;
       Win: Integer;
@@ -10044,7 +10044,7 @@ var
     ADefProc:= Default(TTSNode);
     ASrc    := nil;
     if AStore = nil then Exit;
-    Syms:= AStore.FindSymbolsByExactName(AName);
+    Syms:= BareInReach(AStore, AStore.FindFileIdByPath(AFile), AStore.FindSymbolsByExactName(AName));
     Have := False;
     Ambig:= False;
     CalleeFid:= -1;
@@ -11065,7 +11065,7 @@ var
     end;
   end;
 
-  function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@ce0c -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@a9ac -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 18, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I  : Integer;
     T  : string ;
@@ -11764,6 +11764,7 @@ var
   LocalTypes     : TDictionary<string, string> ;  // this routine's local -> type name
   PreClosed      : TDictionary<string, Boolean>;  // v166 FP166 A1: closed outside a finally before its open
   SecondNames    : TDictionary<string, string>;   // 2.9: 'last=q' -> 'q' for Last := Q between two locals
+  Borrowed       : TDictionary<string, string>;   // 2.9 W52: local -> the names of the datasets it was set to; empty = it may own one
   MemberTypes    : TDictionary<string, string> ;  // v166 FP166 A2: field / unit var -> type name, '?' if ambiguous
   RoutineResultType: string;                      // v166 FP166 A2: this routine's return type, '' for a procedure
 
@@ -11844,7 +11845,7 @@ var
     Result:= False;
     if N.NodeType <> 'exprCall' then Exit;
     Ent:= N.ChildByField('entity');
-    if Ent.IsNull or (Ent.NodeType <> 'identifier') or not SameText(NodeStr(Ent), 'FreeAndNil') then Exit;
+    if Ent.IsNull or (Ent.NodeType <> 'identifier') or not MatchText(NodeStr(Ent), ['FreeAndNil', 'FDFree', 'FDFreeAndNil']) then Exit;
     Args:= N.ChildByField('args');
     if Args.IsNull or (Args.NamedChildCount < 1) then Exit;
     A0:= Args.NamedChild(0);
@@ -12114,6 +12115,70 @@ var
       if (Same.Value = AVar) and ClosedInFinally.ContainsKey(Same.Key.Substring(0, Same.Key.IndexOf('='))) then Exit(True);
   end;
 
+  { 2.9 W52: N lets the local AVar name a dataset that exists elsewhere: DS := dsrOrders.DataSet, T := FTables[I]. Whoever owns
+    it decides when it is closed. A call may make a new one, so a routine of the index (IsLent asks) and a name like NewQuery do
+    not count. Neither does a bare name (Q := FQuery, Q := AData): it is the same dataset under a second name, and nothing closes it. AName is the name N reads. }
+  function IsBorrowed(const N: TTSNode; out AVar: string; out AKnown: Boolean; out AName: string): Boolean;
+  const
+    PLACE = '^(?:T\w+\s*\(\s*)?(?:\w+\s*(?:\[[^\[\]()]*\]\s*)?\.\s*)*(\w+)\s*(\[[^\[\]()]*\])?(?:\s*\))?(?:\s+as\s+\w+)?$';
+    MAKERS = '^(?:Create|New|Make|Build|Get|Open|Clone|Copy|Add|Alloc|Prepare|Run|Exec)';
+  begin
+    AVar  := '';
+    AName := '';
+    AKnown:= False;
+    Result:= False;
+    if N.NodeType <> 'assignment' then Exit;
+    var Target: TTSNode:= N.ChildByField('lhs');
+    if Target.NodeType = 'varAssignDef' then
+      for var I: Integer:= Target.NamedChildCount - 1 downto 0 do
+        if Target.NamedChild(I).NodeType = 'identifier' then
+        begin
+          Target:= Target.NamedChild(I);
+          Break;
+        end;
+    AVar:= LowerCase(NodeStr(Target));
+    if not LocalTypes.ContainsKey(AVar) or Borrowed.ContainsKey(AVar) and (Borrowed[AVar] = '') then Exit;
+    var Value: string:= Trim(NodeStr(N.ChildByField('rhs')));
+    if SameText(Value, 'nil') then Exit;
+    AKnown:= True;
+    var Place_: TMatch:= TRegEx.Match(Value, PLACE);
+    var OfOther: Boolean:= TRegEx.IsMatch(TRegEx.Replace(Value, '\bSelf\s*\.', '', [roIgnoreCase]), '[.\[]');
+    if not (Place_.Success and OfOther) then Exit;
+    var Name: string:= Place_.Groups[1].Value;
+    if LocalTypes.ContainsKey(LowerCase(Value)) or (Place_.Groups.Count <= 2) and TRegEx.IsMatch(Name, MAKERS, [roIgnoreCase]) then Exit;
+    AName := if Place_.Groups.Count <= 2 then Name else '[';
+    Result:= True;
+  end;
+
+  { Every store into AVar named a dataset that exists elsewhere, and none of the names is a routine. }
+  function IsLent(const AVar: string): Boolean;
+  begin
+    var Names: string;
+    if not Borrowed.TryGetValue(AVar, Names) or (Names = '') then Exit(False);
+    if AStore <> nil then
+      for var Name: string in Names.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+        if Name <> '[' then
+          for var Sym: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(Name)) do
+            if Sym.Kind in [skFunction, skMethod] then Exit(False);
+    Result:= True;
+  end;
+
+  { 2.9 W52: try .. except Q.Free; raise; end; Q.Free; closes on both ways out. The handler takes every exception, and no Exit
+    leaves the try part. }
+  function ClosesOnBothWays(const ATry: TTSNode; const AVar: string): Boolean;
+  begin
+    var Next: TTSNode:= ATry.NextNamedSibling;
+    while not Next.IsNull and (Next.NodeType = 'comment') do Next:= Next.NextNamedSibling;
+    if Next.IsNull or (Next.NodeType <> 'statement') or not StartsText(AVar, NodeStr(Next)) and not ContainsText(NodeStr(Next), 'Free') then Exit(False);
+    var Parts: TMatch:= TRegEx.Match(TRegEx.Replace(NodeStr(ATry), '//[^\r\n]*|\{[^}]*\}|''[^''\r\n]*''', ' '), '^([\s\S]*)\bexcept\b([\s\S]*)$', [roIgnoreCase]);
+    if not Parts.Success then Exit(False);
+    var Closes: string:= '(?<![\w.])(?:' + TRegEx.Escape(AVar) + '\s*\.\s*(?:Close|Free)\b|FreeAndNil\s*\(\s*' + TRegEx.Escape(AVar) + '\s*\))';
+    var Handler: string:= Parts.Groups[2].Value;
+    if TRegEx.IsMatch(Parts.Groups[1].Value, '\bExit\b', [roIgnoreCase]) or not TRegEx.IsMatch(Handler, Closes, [roIgnoreCase])
+       or not TRegEx.IsMatch(Handler, '\braise\b', [roIgnoreCase]) or TRegEx.IsMatch(Handler, '\bif\b|\bon\s+(?!(?:\w+\s*:\s*)?Exception\b)', [roIgnoreCase]) then Exit(False);
+    Result:= TRegEx.IsMatch(NodeStr(Next), '^\s*' + Closes, [roIgnoreCase]);
+  end;
+
   { 2.8: N gives the local AVar to a new owner, who closes it: Result:= Q, FQuery:= Q, TAdapter.Create(Q), List.Add(Q),
     SetData(Q). 2.9: Create, Add and Set are words of the name (not SetupColumns). }
   function IsHandedOn(const N: TTSNode; out AVar: string): Boolean;
@@ -12163,6 +12228,17 @@ var
       the DotMethod result for the Open/Close names, and a Free would otherwise
       fall through it. }
     if AInFinally and IsDestroyingCall(N, V) then ClosedInFinally.AddOrSetValue(V, True);
+    var Counts: Boolean;
+    var Place: string;
+    var Lent: Boolean:= IsBorrowed(N, V, Counts, Place);
+    if Lent then Borrowed.AddOrSetValue(V, (if Borrowed.ContainsKey(V) then Borrowed[V] else '') + Place + ';')
+    else if Counts then Borrowed.AddOrSetValue(V, '');
+    { a routine that closes the dataset behind its Open means to close it: only the way of an exception is open }
+    if IsDestroyingCall(N, V) or (DotMethod(N, V, M) and SameText(M, 'Close') or IsActiveAssign(N, False, V)) and Opened.ContainsKey(V) then
+      Borrowed.AddOrSetValue(V, '');
+    if N.NodeType = 'try' then
+      for var Name: string in LocalTypes.Keys do
+        if ClosesOnBothWays(N, Name) then ClosedInFinally.AddOrSetValue(Name, True);
     if IsSecondName(N, V, M) then SecondNames.AddOrSetValue(M + '=' + V, V)
     else if IsHandedOn(N, V) then ClosedInFinally.AddOrSetValue(V, True);
     if N.NodeType = 'try' then
@@ -12198,6 +12274,7 @@ var
           LocalTypes.Clear;
           PreClosed.Clear;
           SecondNames.Clear;
+          Borrowed.Clear;
           CollectLocalTypes(N);
           CollectInlineLocals(Body);
           var Hdr: TTSNode:= N.ChildByField('header');
@@ -12211,7 +12288,7 @@ var
               ORM3 u*_SERVER.PAS Load (133 findings). It outlives the routine, the
               next call closes it and its owner's destructor does too, so nothing
               leaks. A local closed first still dies with the routine: it fires. }
-            if not IsClosed(Pair.Key)
+            if not IsClosed(Pair.Key) and not IsLent(Pair.Key)
                and not (PreClosed.ContainsKey(Pair.Key) and not LocalTypes.ContainsKey(Pair.Key)) then
             begin
               F:= Default(TLintFinding);
@@ -12245,6 +12322,7 @@ begin
   LocalTypes:= TDictionary<string, string>.Create;
   PreClosed:= TDictionary<string, Boolean>.Create;
   SecondNames:= TDictionary<string, string>.Create;
+  Borrowed:= TDictionary<string, string>.Create;
   MemberTypes:= TDictionary<string, string>.Create;
   try
     if (AStore <> nil) and (AFileId > 0) then Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);
@@ -12256,6 +12334,7 @@ begin
     Reader.Free;
     MemberTypes.Free;
     SecondNames.Free;
+    Borrowed.Free;
     PreClosed.Free;
     LocalTypes.Free;
     PlainActiveTypes.Free;
@@ -12361,14 +12440,16 @@ var
   begin
     Result:= False;
     var LName: string:= ALeaf;
+    var LHome: Int64:= AFileId; { the file that writes LName }
     for var LHop: Integer:= 1 to MAX_HOPS do
     begin
       if MatchText(LName, LOCK_TYPES) then Exit(True);
       if Reader = nil then Exit;
       for var I: Integer:= 0 to LOCK_BASES - 1 do
         if Reader.Descends(LName, LOCK_TYPES[I]) = tdYes then Exit(True);
-      var LAliases: TArray<TSymbol>:= AStore.FindSymbolsByNameOfKinds(LName, [skTypeAlias]);
+      var LAliases: TArray<TSymbol>:= InReach(AStore, LHome, AStore.FindSymbolsByNameOfKinds(LName, [skTypeAlias]));
       if Length(LAliases) <> 1 then Exit;
+      LHome:= LAliases[0].FileId;
       LName:= TypeLeaf(LAliases[0].Signature);
     end;
   end;

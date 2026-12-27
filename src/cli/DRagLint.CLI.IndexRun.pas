@@ -6110,6 +6110,7 @@ begin
   CfgPath:= TPath.GetFullPath(CfgPath);
   if not TFile.Exists(CfgPath) then Exit('manifest not found: ' + CfgPath + ' (pass --config <drag-lint.json>)');
 
+  var Held: IInterface:= LockForUpdate(CfgPath); { the include list is written whole: no other program may change it from here on }  // dl:ok write-only-local@9a58 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   OrigText:= TSourceFile.ReadAllText(CfgPath);
   M:= TManifestIO.ParseText(OrigText, ExtractFilePath(CfgPath));
   LibIdx:= -1;
@@ -6150,7 +6151,7 @@ begin
   var Sibling: string:= PairedManifestPath(CfgPath);
   if (Sibling <> '') and TFile.Exists(Sibling) then
   begin
-    TFile.Copy(CfgPath, Sibling, True);
+    WriteFileAtomic(Sibling, TSourceFile.ReadAllBytes(CfgPath));
     ARes.Edited:= ARes.Edited + [Sibling];
   end;
   ARes.Applied:= True;

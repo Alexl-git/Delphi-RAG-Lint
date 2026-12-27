@@ -30,7 +30,7 @@ uses
 
 const
   /// <summary>Rule id: a string literal whose value has the shape of a known secret.</summary>
-  RULE_SECRET_LITERAL_VALUE = 'secret-literal-value';  // dl:ok hardcoded-credential@863b -- REVIEWED 2026-12-02 v165 S2a: the constant holds a rule id, not a credential
+  RULE_SECRET_LITERAL_VALUE = 'secret-literal-value';
   /// <summary>Rule id: an `on E: Exception do` handler that neither raises, logs nor uses the exception.</summary>
   RULE_CATCH_ALL_NOT_HANDLED = 'catch-all-not-handled';
 

@@ -415,7 +415,7 @@ begin
   end;
 end;
 
-procedure TTypScan.CollectClass(const ADeclType: TTSNode);  // dl:ok cyclomatic-complexity@af98, cognitive-complexity@b058 -- REVIEWED 2026-11-13 v151 TYP: one pass over a class declaration, one branch per member kind; splitting it scatters the member bookkeeping
+procedure TTypScan.CollectClass(const ADeclType: TTSNode);  // dl:ok cyclomatic-complexity@45d0, cognitive-complexity@a700 -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 54, cognitive-complexity 80, more branches of the same kind, the reason stands; REVIEWED 2026-11-13 v151 TYP: one pass over a class declaration, one branch per member kind; splitting it scatters the member bookkeeping
 var
   TyNode, Cls, K, S: TTSNode;
   C                : TTypClass;
@@ -1006,7 +1006,10 @@ begin
   for Store in TArray<ISymbolStore>.Create(FCtx.Store, FCtx.LibStore) do
   begin
     if Store = nil then Continue;
-    for S in Store.FindSymbolsByExactName(Nm) do
+    var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(Nm);
+    if Store = FCtx.Store then
+      Named:= if ACallee.Contains('.') then InReach(Store, FCtx.FileId, Named) else BareInReach(Store, FCtx.FileId, Named);
+    for S in Named do
       if (S.Kind in [skMethod, skProcedure, skFunction, skConstructor]) and not Check(S.Signature) then
         Exit(False);
   end;
@@ -1289,7 +1292,7 @@ begin
       end
       else
         Cond:= Canon(NodeStr(N.ChildByField('condition')));
-      if ContainsStr(Cond, 'assigned(' + AField + ')') or ContainsStr(Cond, 'assigned(self.' + AField + ')') or  // dl:ok boolean-expression-complexity@cd56 -- REVIEWED 2026-11-13 v151 TYP: the six spellings of a nil test of one field; naming each adds nothing
+      if ContainsStr(Cond, 'assigned(' + AField + ')') or ContainsStr(Cond, 'assigned(self.' + AField + ')') or
          ContainsStr(Cond, AField + '<>nil') or ContainsStr(Cond, AField + '=nil') or
          ContainsStr(Cond, 'nil<>' + AField) or ContainsStr(Cond, 'nil=' + AField) then
         Exit(True);

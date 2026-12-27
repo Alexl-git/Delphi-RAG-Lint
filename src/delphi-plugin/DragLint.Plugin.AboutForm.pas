@@ -380,7 +380,6 @@ const
   RULE_W    = 880;
   FIX_W     = 46;
   STATUS_H  = 22;
-  BUTTONS_H = 106; { three rows of buttons }
   FORM_W    = 1000;
   FORM_H    = 720;
   FORM_MIN_W = 660;
@@ -472,7 +471,6 @@ begin
   FButtons:= TPanel.Create(Self);
   FButtons.Parent    := Self;
   FButtons.Align     := alBottom;
-  FButtons.Height    := ScaleValue(BUTTONS_H);
   FButtons.BevelOuter:= bvNone;
 
   FStatusBar:= TLabel.Create(Self);
@@ -493,6 +491,7 @@ begin
   ApplyIdeTheme(Self, TDragLintAboutForm);
   FScroll.Color:= ThemedColor(clWindow);
   Color        := ThemedColor(clBtnFace);
+  FStatusBar.StyleElements:= FStatusBar.StyleElements - [seFont]; { else the style paints over red and green; after ApplyIdeTheme, which sets it back }
 
   BuildButtons;
   FInfoRun:= TCliRunSlot.Create;
@@ -585,6 +584,8 @@ procedure TDragLintAboutForm.RenderContent;
       Val.Left    := ScaleValue(MARGIN + INDENT + LABEL_W);
       Val.Top     := FNextTop;
       Val.Caption := L.Value;
+      Val.ShowAccelChar:= False; { paths and menu names hold a plain & }
+      Val.StyleElements:= Val.StyleElements - [seFont]; { the colour is the message; the style painted it black }
       { The colour IS the message. A status screen that renders a broken
         component in the same ink as a healthy one is a screen nobody reads --
         which is how a stale library index survived months of daily use.
@@ -637,6 +638,7 @@ begin
     Web.Left      := ScaleValue(MARGIN);
     Web.Top       := FNextTop;
     Web.Caption   := 'For help and additional information refer to: ' + DL_WEBSITE_URL;
+    Web.StyleElements:= Web.StyleElements - [seFont];
     Web.Font.Color:= ThemedStatusColor(clHotLight);
     Web.Font.Style:= [fsUnderline];
     Web.Cursor    := crHandPoint;
@@ -747,6 +749,8 @@ begin
   AddButton('Website (Help)'         , DoOpenWebsite , L, T);
 
   AddButton('Close', DoCloseClick, L, T);
+  { as high as the rows need: a fixed height hid the last one, with Close in it }
+  FButtons.Height:= T + ScaleValue(BTN_H + INDENT);
 end;
 
 { Opens the website in the default browser. Explicit click only -- like Check

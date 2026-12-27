@@ -150,9 +150,8 @@ begin
     Result := 'ide-context:' + pS.Host + '|' + pS.Caption;
     if pLive <> nil then
     begin
-      lCaps := nil;
-      if pLive.ContextCaptions.ContainsKey(pS.Host) then
-        lCaps := pLive.ContextCaptions[pS.Host];
+      if not pLive.ContextCaptions.TryGetValue(pS.Host, lCaps) then
+        lCaps := nil;
       Result := Result + #10 + LiveCaption(CaptionKey(pS.Caption), lCaps);
     end;
   end

@@ -77,6 +77,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
+  DRagLint.Core.JsonFile,
   DRagLint.Core.Model, Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership, DRagLint.Index.Manifest,
@@ -200,7 +201,7 @@ begin
   Same:= (Length(Mine) = Length(Theirs)) and
     ((Length(Mine) = 0) or CompareMem(@Mine[0], @Theirs[0], Length(Mine)));
   if Same then Exit;
-  TFile.Copy(ACfgPath, SiblingPath, True);
+  WriteFileAtomic(SiblingPath, Mine);
   Writeln(Format('  manifest parity: mirrored to %s (the IDE win32 BPL and the win64 CLI must read the same scope)', [SiblingPath]));
 end;
 

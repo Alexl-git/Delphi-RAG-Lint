@@ -1521,7 +1521,7 @@ begin
   try
     Result:= TJSONObject.ParseJSONValue(AJson, False, True);
   except
-    on E: Exception do raise EManifestError.Create('(root): not valid JSON -- ' + E.Message);
+    on E: Exception do Exception.RaiseOuterException(EManifestError.Create('(root): not valid JSON -- ' + E.Message));
   end;
   if Result = nil then raise EManifestError.Create('(root): not valid JSON');
 end;
@@ -1878,7 +1878,7 @@ end;
 function ParseManifestFile(const APath: string): TJSONObject;
 begin
   Result:= nil;
-  if (APath = '') or not TFile.Exists(APath) then Exit;
+  if not SettledFileExists(APath) then Exit;
   try
     var Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(APath));
     if Root is TJSONObject then Result:= TJSONObject(Root) else Root.Free;
@@ -1992,13 +1992,13 @@ begin
     Result.Path   := TPath.GetFullPath(pExplicit);
     Result.RootDir:= ExtractFilePath(Result.Path);
     Result.Origin := moExplicit;
-    Result.Exists := TFile.Exists(Result.Path);
+    Result.Exists := SettledFileExists(Result.Path);
     Exit;
   end;
   if pLayoutV2 and (pAppDataRoot <> '') then
   begin
     var Candidate:= TPath.Combine(TPath.Combine(pAppDataRoot, PRODUCT_DIR), MANIFEST_FILE);
-    if TFile.Exists(Candidate) then
+    if SettledFileExists(Candidate) then
     begin
       Result.Path   := Candidate;
       Result.RootDir:= ExtractFilePath(Candidate);
@@ -2010,7 +2010,7 @@ begin
   Result.Path   := TPath.Combine(pEngineDir, MANIFEST_FILE);
   Result.RootDir:= pEngineDir;
   Result.Origin := moExeDir;
-  Result.Exists := TFile.Exists(Result.Path);
+  Result.Exists := SettledFileExists(Result.Path);
 end;
 
 class function TInstalledLayout.ManifestLocation(const pEngineDir: string): TManifestLocation;
@@ -2231,7 +2231,7 @@ begin
   while Dir <> '' do
   begin
     var Candidate:= TPath.Combine(Dir, LOCAL_CONFIG_NAME);
-    if TFile.Exists(Candidate) then Exit(Candidate);
+    if SettledFileExists(Candidate) then Exit(Candidate);
     Parent:= TPath.GetDirectoryName(Dir);
     if (Parent = '') or (Parent = Dir) then Break;
     Dir:= Parent;
@@ -2710,7 +2710,7 @@ begin
         Result.AddElement(DestSec);
         PatchObject(DestSec, OldSec, NewSec);
       end
-      else
+      else if (OldSec = nil) or not SameJson(OldSec, NewSec) then { an untouched one that the file lacks was deleted by somebody else }
         Result.AddElement(TJSONValue(NewSec.Clone));
     end;
     if ADest <> nil then
@@ -2759,17 +2759,17 @@ begin
       ADest.RemovePair(Pair.JsonString.Value).Free;
 end;
 
-// AOriginalText with the edits AEdited made to it, as a new object the caller owns.
-function MergeEdits(const AOriginalText: string; const AEdited: TIndexManifest): TJSONObject;
+// ACurrentText with the edits that lead from AOriginalText to AEdited, as a new object the caller owns.
+function MergeEdits(const AOriginalText, ACurrentText: string; const AEdited: TIndexManifest): TJSONObject;
 var
   Parsed: TJSONValue;
   OldJ, NewJ: TJSONObject;
 begin
-  if Trim(AOriginalText) = '' then
+  if Trim(ACurrentText) = '' then
     Result := TJSONObject.Create
   else
   begin
-    Parsed := TJSONObject.ParseJSONValue(AOriginalText, False, True);
+    Parsed := TJSONObject.ParseJSONValue(ACurrentText, False, True);
     if not (Parsed is TJSONObject) then
     begin
       Parsed.Free;
@@ -2798,7 +2798,10 @@ class procedure TManifestIO.SaveEdits(const AOriginalText: string; const AEdited
 var
   Root: TJSONObject;
 begin
-  Root:= MergeEdits(AOriginalText, AEdited);
+  { the file may have changed since the caller read AOriginalText: the edits go into what is there now }
+  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local@9784 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
+  var Current: string:= if SettledFileExists(APath) then TSourceFile.ReadAllText(APath) else AOriginalText;
+  Root:= MergeEdits(AOriginalText, Current, AEdited);
   try
     WriteJsonFileAtomic(APath, Root);
   finally

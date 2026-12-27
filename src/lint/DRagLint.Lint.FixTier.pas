@@ -139,25 +139,31 @@ type
     SupersededBy: string;
   end;
 
-  /// <summary>The tier of every row of one --fix run, keyed by FixOwnerKey.</summary>
+  /// <summary>The tier of every row of one --fix run, keyed by FixTierKey.</summary>
   /// <remarks>Reference-counted: the --fix step of DRagLint.CLI holds it across its many exits.</remarks>
   IFixTierBook = interface
     ['{5E0B7E1C-8C4A-4F1D-9C1B-2D6A0F4B7A31}']
     /// <summary>Sets the row of AKey (a later Mark replaces an earlier one).</summary>
-    /// <param name="AKey">FixOwnerKey of the finding.</param>
+    /// <param name="AKey">FixTierKey of the finding.</param>
     /// <param name="ATier">FIX_TIER_*.</param>
     /// <param name="AReason">REASON_* for a possible row, else ''.</param>
     procedure Mark(const AKey, ATier, AReason: string);
     /// <summary>Marks AKey superseded by AWinner (tier none, no edit).</summary>
-    /// <param name="AKey">FixOwnerKey of the loser.</param>
+    /// <param name="AKey">FixTierKey of the loser.</param>
     /// <param name="AWinner">The winning rule id.</param>
     procedure Supersede(const AKey, AWinner: string);
     /// <summary>The row of AKey.</summary>
-    /// <param name="AKey">FixOwnerKey.</param>
+    /// <param name="AKey">FixTierKey.</param>
     /// <param name="ARow">Out: the row; Default when absent.</param>
     /// <returns>True when AKey was marked.</returns>
     function TryGet(const AKey: string; out ARow: TFixTierRow): Boolean;
   end;
+
+/// <summary>The key of a finding in the tier book: FixOwnerKey and the column, so two findings of one rule on one line have
+/// a row each.</summary>
+/// <param name="AFinding">The finding.</param>
+/// <returns>Lower-cased file, line, rule and column.</returns>
+function FixTierKey(const AFinding: TLintFinding): string;
 
 /// <summary>A new, empty tier book.</summary>
 /// <returns>The book; freed with its last reference.</returns>
@@ -435,6 +441,11 @@ begin
   if not Result then ARow:= Default(TFixTierRow);
 end;
 
+function FixTierKey(const AFinding: TLintFinding): string;
+begin
+  Result:= FixOwnerKey(AFinding) + '|' + IntToStr(AFinding.StartCol);
+end;
+
 function NewFixTierBook: IFixTierBook;
 begin
   Result:= TFixTierBook.Create;
@@ -577,7 +588,7 @@ begin
   Count := TDictionary<string, Integer>.Create;
   try
     for var F: TLintFinding in AFindings do
-      if ABook.TryGet(FixOwnerKey(F), Row) and (Row.Tier = FIX_TIER_POSSIBLE) and (Row.Reason = REASON_DECLINED) and not HasFixRefusal(F) then
+      if ABook.TryGet(FixTierKey(F), Row) and (Row.Tier = FIX_TIER_POSSIBLE) and (Row.Reason = REASON_DECLINED) and not HasFixRefusal(F) then
       begin
         if not Count.TryGetValue(F.RuleId, Same) then First:= First + [F];
         Count.AddOrSetValue(F.RuleId, Same + 1);

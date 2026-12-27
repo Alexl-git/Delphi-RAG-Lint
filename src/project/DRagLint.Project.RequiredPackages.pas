@@ -51,13 +51,13 @@ type
     /// (`Foo.Bar` is not `Bar`).</param>
     /// <param name="AUnitFile">The full path the `contains` clause gives for it; '' when the clause gives none.</param>
     /// <returns>True when a required package lists the unit in its `contains` clause.</returns>
-    function FindUnit(const AUnitName: string; out AUnitFile: string): Boolean; // dl:ok query-name-with-effect@7761 -- REVIEWED 2026-12-24 FPFIX26-3: the effect is the lazy first read of the package sources, kept for the next question
+    function FindUnit(const AUnitName: string; out AUnitFile: string): Boolean;
     /// <summary>Finds a class or interface declared by a unit of a required package.</summary>
     /// <param name="ATypeName">The bare type name, any letter case.</param>
     /// <param name="AType">The declaration; empty when not found.</param>
     /// <returns>True when exactly one unit file of the required packages declares the name. Two declaring units
     /// answer False: which one a use means is not known here.</returns>
-    function FindType(const ATypeName: string; out AType: TRequiredPackageType): Boolean; // dl:ok query-name-with-effect@64f3 -- REVIEWED 2026-12-24 FPFIX26-3: Try-style lookup: the out parameter is the answer
+    function FindType(const ATypeName: string; out AType: TRequiredPackageType): Boolean;
   end;
 
 implementation

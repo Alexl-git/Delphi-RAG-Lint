@@ -2021,7 +2021,7 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
       ['System', 'Windows', 'Winapi.Windows', 'SysUtils', 'System.SysUtils']) then
       Result := Trim(NodeStr(AEntity.ChildByField('rhs'), ASrc));
   end;
-  procedure Walk(const N: TTSNode; AAfterDot: Boolean);  // dl:ok deep-nesting@c288, too-many-exit-points@17f3, cyclomatic-complexity@85f1, cognitive-complexity@5931 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 9, cyclomatic-complexity 65, cognitive-complexity 127, the reason stands; deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 6 Exits (max 5), cyclomatic-complexity: measured 45 (max 30), cognitive-complexity: measured 88 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+  procedure Walk(const N: TTSNode; AAfterDot: Boolean);  // dl:ok deep-nesting@c288, too-many-exit-points@17f3, cyclomatic-complexity@77f0, cognitive-complexity@c3d0 -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 66, cognitive-complexity 128, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 9, cyclomatic-complexity 65, cognitive-complexity 127, the reason stands; deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 6 Exits (max 5), cyclomatic-complexity: measured 45 (max 30), cognitive-complexity: measured 88 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   var I, Idx: Integer; K: string; ArgsN, Arg, Lhs, Ent: TTSNode;
       CalleeNm: string; Mode: TParamMode; IsNamedArg: Boolean;
   begin

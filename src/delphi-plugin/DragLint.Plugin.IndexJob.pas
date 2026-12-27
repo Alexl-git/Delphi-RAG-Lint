@@ -58,6 +58,15 @@ const
 function BuildProjectIndexCmdLine(const AExePath, AProjectFile, ADbPath,
                                   APlatform: string): string;
 
+/// <summary>The batch file of "Auto-Document Whole Project": reindex the project, write the comments, reindex again.</summary>
+/// <param name="pExe">Full path to drag-lint.exe.</param>
+/// <param name="pProject">The project file.</param>
+/// <param name="pDb">Its index.</param>
+/// <param name="pPlatform">Win32 or Win64.</param>
+/// <returns>The text of the file; a step that fails ends it.</returns>
+/// <remarks>The index is always read by project: the engine refuses to read a folder into the index of a project.</remarks>
+function AutoDocumentBatch(const pExe, pProject, pDb, pPlatform: string): string;
+
 /// <summary>The coalesce key for a save-time reindex: one key per DATABASE, so
 /// a Save All collapses to a single run.</summary>
 /// <param name="ADbPath">The project's index database.</param>
@@ -269,6 +278,17 @@ begin
   Result:= Format('"%s" index --project "%s" --db "%s"',
                   [AExePath, AProjectFile, ADbPath]);
   if APlatform <> '' then Result:= Result + Format(' --platform %s', [APlatform]);
+end;
+
+function AutoDocumentBatch(const pExe, pProject, pDb, pPlatform: string): string;
+const
+  { without the reindex, document would write to the lines of the last run }
+  OR_STOP = ' || exit /b 1';
+begin
+  var Index: string:= BuildProjectIndexCmdLine(pExe, pProject, pDb, pPlatform);
+  Result:= '@echo off' + sLineBreak + Index + OR_STOP + sLineBreak +
+    Format('"%s" document --project "%s" --apply --db "%s"', [pExe, pProject, pDb]) + OR_STOP + sLineBreak +
+    Index + sLineBreak;
 end;
 
 function ProjectIndexCoalesceKey(const ADbPath: string): string;

@@ -45,6 +45,15 @@ function InReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TAr
 /// <returns>The symbols of that name the file can mean.</returns>
 function NamedInReach(const AStore: ISymbolStore; AFileId: Int64; const AName: string): TArray<TSymbol>;
 
+/// <summary>InReach over what a call of a name can mean.</summary>
+/// <param name="AStore">The index of the project; must not be nil.</param>
+/// <param name="AFileId">The file that contains the call; 0 takes nothing away.</param>
+/// <param name="AName">The name of the callee without a receiver.</param>
+/// <param name="ASight">'' when no declaration of the name is out of sight; else a text that is the same for two files only when
+/// both mean the same declarations. An answer kept for more than one file needs it in its key.</param>
+/// <returns>The symbols of that name the file can mean, of every kind but constructors and destructors.</returns>
+function CalleesInReach(const AStore: ISymbolStore; AFileId: Int64; const AName: string; out ASight: string): TArray<TSymbol>;
+
 /// <summary>InReach for a name written without a receiver: a member counts only when its class stands in the file or in a used
 /// unit, or is an ancestor of a class of the file.</summary>
 /// <param name="AStore">The index that holds the file and the symbols; nil gives an empty result.</param>
@@ -107,6 +116,7 @@ type
     Ancestors: TDictionary<Int64, TArray<Int64>>;
     Paths    : TDictionary<Int64, string>;
     Types    : TDictionary<string, TArray<TSymbol>>;
+    Callees  : TDictionary<string, TArray<TSymbol>>;  { by the name as written: another spelling may answer other rows }
     constructor Create;
     destructor Destroy; override;
   end;
@@ -128,10 +138,12 @@ begin
   Ancestors:= TDictionary<Int64, TArray<Int64>>.Create;
   Paths    := TDictionary<Int64, string>.Create;
   Types    := TDictionary<string, TArray<TSymbol>>.Create;
+  Callees  := TDictionary<string, TArray<TSymbol>>.Create;
 end;
 
 destructor TStoreMemo.Destroy;
 begin
+  Callees.Free;
   Types.Free;
   Paths.Free;
   Ancestors.Free;
@@ -247,10 +259,34 @@ function BareInReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols:
 begin
   Result:= Seen(AStore, AFileId, ASymbols, {ABare=}True);
 end;
+
 function NamedInReach(const AStore: ISymbolStore; AFileId: Int64; const AName: string): TArray<TSymbol>;
 begin
   if AStore = nil then Exit(nil);
   Result:= InReach(AStore, AFileId, AStore.FindSymbolsByExactName(AName));
+end;
+
+function CalleesInReach(const AStore: ISymbolStore; AFileId: Int64; const AName: string; out ASight: string): TArray<TSymbol>;
+const
+  CALLEES = [Low(TSymbolKind)..High(TSymbolKind)] - [skConstructor, skDestructor];
+begin
+  ASight:= '';
+  var LMemo: TStoreMemo:= MemoOf(AStore);
+  var LNamed: TArray<TSymbol>;
+  if (LMemo = nil) or not LMemo.Callees.TryGetValue(AName, LNamed) then
+  begin
+    LNamed:= AStore.FindSymbolsByNameOfKinds(AName, CALLEES);
+    if LMemo <> nil then LMemo.Callees.Add(AName, LNamed);
+  end;
+  Result:= InReach(AStore, AFileId, LNamed);
+  if Length(Result) = Length(LNamed) then Exit;
+  var LIds: TStringBuilder:= TStringBuilder.Create('@');
+  try
+    for var LSymbol: TSymbol in Result do LIds.Append(LSymbol.Id).Append(',');
+    ASight:= LIds.ToString;
+  finally
+    LIds.Free;
+  end;
 end;
 
 function TypesMeant(const AStore: ISymbolStore; AFileId: Int64; const ATypeName: string): TArray<TSymbol>;

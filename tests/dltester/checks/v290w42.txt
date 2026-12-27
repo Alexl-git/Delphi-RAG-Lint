@@ -59,3 +59,56 @@
 	.foreign_TakenTwo
 	.foreign_TakenTwoLines
 	.foreign_WholeFile
+@TDLTV290EncodingsTest.EncodingCheck
+	.Count_PerFinding
+	.Doc_apply_control
+	.Doc_apply_stray
+	.Doc_apply_twins
+	.Doc_apply_utf16
+	.Doc_strip_control
+	.Doc_strip_stray
+	.Doc_strip_twins
+	.Doc_strip_utf16
+	.Font_Utf16
+	.Font_Utf16Form
+	.Golden_ansi_begin-end-pair-not-in-finally
+	.Golden_ansi_off-by-one-count
+	.Golden_ansi_redundant-assigned-free
+	.Golden_ansi_reserved-word-casing
+	.Golden_ansi_unused-local
+	.Golden_ansi_uppercase-compare
+	.Golden_utf8_begin-end-pair-not-in-finally
+	.Golden_utf8_off-by-one-count
+	.Golden_utf8_redundant-assigned-free
+	.Golden_utf8_reserved-word-casing
+	.Golden_utf8_unused-local
+	.Golden_utf8_uppercase-compare
+	.Golden_utf8bom_begin-end-pair-not-in-finally
+	.Golden_utf8bom_off-by-one-count
+	.Golden_utf8bom_redundant-assigned-free
+	.Golden_utf8bom_reserved-word-casing
+	.Golden_utf8bom_unused-local
+	.Golden_utf8bom_uppercase-compare
+	.Guard_ByteColumns
+	.Mixed_CrLfFirst
+	.Mixed_LfFirst
+	.Net_ForeignMoved
+	.Net_ForeignRun
+	.Net_NameHolds
+	.Net_OtherName
+	.Net_OwnWords
+	.Net_Seen
+	.Net_SeenHolds
+	.Net_StrayByte
+	.Net_StrayByteLint
+	.New_ExceptionsUnit
+	.Twin_1_ansi
+	.Twin_1_control
+	.Twin_1_utf8
+	.Twin_2_ansi
+	.Twin_2_control
+	.Twin_2_utf8
+	.Unfit_AddParameter
+	.Unfit_MoveMember
+	.Unfit_Rename
+	.Whole_MoveMember

@@ -94,6 +94,8 @@ const
     'GetMem/AllocMem (FreeMem)', 'New (Dispose)', 'StrAlloc/StrNew (StrDispose)', 'Create (Free)');
   { VCL / DevExpress controls: a constructor argument is their owner or parent, which frees them. }
   { records of the RTL that have a constructor }
+  { Release of these gives the lock back }
+  GIVEN_BACK_TYPES: array[0..4] of string = ('TSemaphore', 'TMutex', 'TCriticalSection', 'TLightweightSemaphore', 'TSynchroObject');
   RECORD_TYPES: array[0..8] of string = ('TRegEx', 'TMatch', 'TGUID', 'TURI', 'TStopwatch', 'TTimeSpan', 'TRttiContext', 'TNameValuePair', 'TValue');
   OWNED_CONTROLS: array[0..33] of string = (
     'tbutton', 'tedit', 'tlabel', 'tpanel', 'tcheckbox', 'tcombobox', 'tmemo', 'tlistbox', 'tlistview',
@@ -136,6 +138,7 @@ type
     FFieldType : TDictionary<string, string> ;
     FFieldNames: TDictionary<string, Boolean>;
     FHandled   : TDictionary<string, Boolean>;
+    FClasses   : TDictionary<string, Boolean>; { lower-case names of the classes this file declares }
     FRecords   : TDictionary<string, Boolean>; { lower-case full names of the records this file declares }
     FOwnFlags  : TDictionary<string, Integer>;
     FFotFields : TDictionary<string, Boolean>;
@@ -252,6 +255,7 @@ begin
   FFieldType := TDictionary<string, string>.Create;
   FFieldNames:= TDictionary<string, Boolean>.Create;
   FHandled   := TDictionary<string, Boolean>.Create;
+  FClasses   := TDictionary<string, Boolean>.Create;
   FRecords   := TDictionary<string, Boolean>.Create;
   FOwnFlags  := TDictionary<string, Integer>.Create;
   FFotFields := TDictionary<string, Boolean>.Create;
@@ -269,6 +273,7 @@ begin
   FOwnFlags.Free;
   FHandled.Free;
   FRecords.Free;
+  FClasses.Free;
   FFieldNames.Free;
   FFieldType.Free;
   FFileTypes.Free;
@@ -529,7 +534,7 @@ begin
       if Cls.IsNull or (Cls.NodeType <> 'declClass') then Continue;
       CName:= LowerCase(StripGeneric(Trim(NodeStr(N.ChildByField('name')))));
       { 2.8: a record with a constructor needs no Free. 2.9: filed under its full name (touter.tnode), see IsRecordName }
-      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(FullTypeName(N), True);  // dl:ok regex-created-in-loop@8909 -- one short pattern on the head of each declared type of a unit
+      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(FullTypeName(N), True) else FClasses.AddOrSetValue(CName, True);  // dl:ok regex-created-in-loop@37cd -- one short pattern on the head of each declared type of a unit
       Flds.Clear;
       Gather(Cls, ['declField'], Flds);
       for F in Flds do
@@ -551,6 +556,7 @@ end;
   call, or stores it elsewhere -- all of which stop it being a leak. }
 procedure TOwnershipScan.MarkHandled(const ARoutine: TTSNode; const AClass: string);
 var
+  FldType: string;
   L  : TList<TTSNode>;
   N  : TTSNode;
   C  : TCallInfo;
@@ -563,7 +569,9 @@ begin
       if N.NodeType = 'statement' then
       begin
         C:= CallOf(N);
-        if (C.Recv <> '') and ((C.Meth = 'free') or (C.Meth = 'disposeof') or (C.Meth = 'release') or (C.Meth = 'destroy')) then
+        { 2.9 W52: FGate.Release gives a semaphore back, the object stays }
+        var GivesBack: Boolean:= (C.Meth = 'release') and FFieldType.TryGetValue(AClass + '.' + C.Recv, FldType) and MatchText(FldType, GIVEN_BACK_TYPES);
+        if (C.Recv <> '') and MatchStr(C.Meth, ['free', 'disposeof', 'destroy', 'release']) and not GivesBack then
           FHandled.AddOrSetValue(AClass + '|' + C.Recv, True);
       end
       else if N.NodeType = 'exprArgs' then
@@ -646,7 +654,7 @@ begin
         if Owned then Continue;
         if (Length(Args) > 0) and IsOwnedControlCreate(Canon(NodeStr(A.ChildByField('rhs')))) then Continue;
         if (Length(FldType) > 1) and (FldType[1] = 'I') and CharInSet(FldType[2], ['A'..'Z']) then Continue;
-        if MatchText(StripGeneric(FldType), RECORD_TYPES) or IsRecordName(LowerCase(StripGeneric(FldType)), Cls) then Continue;
+        if (MatchText(StripGeneric(FldType), RECORD_TYPES) and not FClasses.ContainsKey(LowerCase(FldType))) or IsRecordName(LowerCase(StripGeneric(FldType)), Cls) then Continue;
         if FHandled.ContainsKey(Cls + '|' + Fld) then Continue;
         Emit(RULE_FIELD, A, Format('Field %s is created in the constructor of %s but no method of the class frees it, ' +
           'hands it on or stores it elsewhere -- it leaks when the owner is destroyed; free it in the destructor',
@@ -1054,6 +1062,8 @@ var
   Fot         : TDictionary<string, Boolean>;
   FotAt       : TDictionary<string, TTSNode>; { thread -> the statement that sets its FreeOnTerminate }
   SetAt       : TTSNode;
+  WholeIf     : TTSNode;
+  SetArm      : TTSNode;
   Locals, All : TDictionary<string, string>;
   Nodes       : TList<TTSNode>;
   N           : TTSNode;
@@ -1096,7 +1106,8 @@ begin
       Target:= '';
       if (C.Recv <> '') and ((C.Meth = 'waitfor') or (C.Meth = 'free')) then Target:= C.Recv
       else if (C.Callee = 'freeandnil') and (C.Arg0 <> '') then Target:= C.Arg0;
-      if (Target <> '') and Fot.ContainsKey(Target) and not (FotAt.TryGetValue(Target, SetAt) and InOtherArm(SetAt, N)) then
+      if (Target <> '') and Fot.ContainsKey(Target) and not (FotAt.TryGetValue(Target, SetAt) and InOtherArm(SetAt, N, WholeIf, SetArm)
+        and not SameObjectNextRound(WholeIf, NodeStr(SetArm), Target)) then  // 2.9 W52: the next round of a loop takes the other arm
         Emit(RULE_FOT, C.Node, Format('%s.FreeOnTerminate is True, so the thread frees itself -- %s may touch a ' +
           'thread that is already gone; clear FreeOnTerminate or drop the wait/free', [Target, Trim(NodeStr(C.Node))]), '')
       else if (Target <> '') and FotTypeOf(ARoutine, All, Target) then

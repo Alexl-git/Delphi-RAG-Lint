@@ -1398,7 +1398,7 @@ begin
       TFile.WriteAllBytes(VTemp, TEncoding.ASCII.GetBytes(pText));
     except
       on E: Exception do
-        raise EDlfrError.Create('cannot write ' + VTemp + ': ' + E.Message);
+        Exception.RaiseOuterException(EDlfrError.Create('cannot write ' + VTemp + ': ' + E.Message));
     end;
     if not MoveFileEx(PChar(VTemp), PChar(NameOnDisk(pFile)), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
       raise EDlfrError.Create('cannot replace ' + pFile + ': ' + SysErrorMessage(GetLastError));

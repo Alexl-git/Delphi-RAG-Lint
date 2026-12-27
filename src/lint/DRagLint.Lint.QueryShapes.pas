@@ -816,9 +816,15 @@ begin
 end;
 
 { LN_challengePassword = 'challengePassword': a table of names. PASSWORD = 'password' is a password, unless the constant beside it
-  repeats its own name as well or the value is a compound ('DSProxyPassword'). X-Parse-Master-Key is an HTTP header,
+  repeats its own name as well or the value is a compound ('DSProxyPassword'). 2.9 W52: and unless the unit hands the constant to
+  a property of that meaning, Login.Password := SERVICE_PASSWORD. X-Parse-Master-Key is an HTTP header,
   REGSTR_VAL_.. a name in the registry. }
 function IsNameOfItself(const AValue: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+
+  function UsedAsSecret: Boolean;
+  begin
+    Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(ASource), '\.\s*\w*(?:Password|Passwd|Pwd|Secret|ApiKey|Token)\s*:=\s*' + TRegEx.Escape(AName) + '\s*(?:;|\bend\b)', [roIgnoreCase]);
+  end;
 
   function Bare(const AText: string): string;
   begin
@@ -853,6 +859,7 @@ begin
   var Nm: string:= Bare(AName);
   if (Txt = '') or not Nm.EndsWith(Txt) then Exit(False);
   Result:= (Nm <> Txt) or TRegEx.IsMatch(Raw, '^''[A-Za-z]*[a-z][A-Z][A-Za-z]*''$') or NeighbourNamesItself;
+  if Result and UsedAsSecret then Result:= False;
 end;
 
 { Every Length(X) of the loop bound AEnds is about a short string of this routine: 255 characters at most. }
@@ -866,7 +873,7 @@ begin
     and TRegEx.IsMatch(Txt, '\b' + TRegEx.Escape(Asked.Groups[1].Value) + '\b[^:;()]*:\s*(ShortString\b|String\s*\[)', [roIgnoreCase]);
 end;
 
-function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@4914 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 12, the reason stands; REVIEWED 2026-12-25: a dispatch, one Exit per named shape
+function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@09cf -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 14, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 12, the reason stands; REVIEWED 2026-12-25: a dispatch, one Exit per named shape
 begin
   if ANode.IsNull then Exit(False);
   if AShape = 'leaves-loop' then Exit(MutationsLeaveLoop(ANode, ASource));

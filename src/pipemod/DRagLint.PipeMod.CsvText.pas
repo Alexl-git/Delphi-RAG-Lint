@@ -364,7 +364,7 @@ begin
       FFile := TFileStream.Create(FFileName, fmOpenRead or fmShareDenyNone);
     except
       on E: EFOpenError do
-        raise EPipeModError.CreateCode(E_OPEN, Format('CSV: %s', [PmAscii(E.Message)]));
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_OPEN, Format('CSV: %s', [PmAscii(E.Message)])));
     end;
     FFile.Position := FStart;
     SetLength(FRaw, B64_RAW_CHUNK);
@@ -1051,7 +1051,7 @@ begin
       Result := VEncoding.DecodeStringToBytes(Copy(pText, Length(PM_CSV_BASE64) + 1, MaxInt));
     except
       on E: Exception do
-        raise RowError(pColumn, Format('column %s: bad base64 (%s)', [PmAscii(pColumn), PmAscii(E.Message)]));
+        Exception.RaiseOuterException(RowError(pColumn, Format('column %s: bad base64 (%s)', [PmAscii(pColumn), PmAscii(E.Message)])));
     end;
   finally
     VEncoding.Free;

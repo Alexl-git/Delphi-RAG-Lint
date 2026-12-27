@@ -345,6 +345,7 @@
 	.G4.3 overlap: function-result-ignored / ignored-must-use-result / discarded-effect-free-result silent on the FIRE lines (lint-all, all ids)
 	.G4.3 positive control: rule OFF -> 0
 	.G4.3 without an index -> 0
+	.G4.4 ON by default (2.9): a plain lint-all without --enable reports exactly the FIRE objects
 	.G4.4 fires on qryOld, tmrIdle, alUnused, actDead, qryLonely only (links, events, code refs, FindComponent, cross-form link, used nested action, controls, grid parts, fields silent)
 	.G4.4 fixture names five FIRE objects
 	.G4.4 is lint-all only: per-file lint reports 0

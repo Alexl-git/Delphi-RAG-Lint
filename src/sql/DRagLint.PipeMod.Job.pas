@@ -727,7 +727,7 @@ begin
     VValue := TJSONObject.ParseJSONValue(TFile.ReadAllText(VPath, TEncoding.UTF8));
   except
     on E: Exception do
-      raise EPipeModError.CreateCode(E_NOT_A_JOB, Format('%s is not readable JSON (%s)', [VPath, PmAscii(E.Message)]));
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_NOT_A_JOB, Format('%s is not readable JSON (%s)', [VPath, PmAscii(E.Message)])));
   end;
   if (VValue is not TJSONObject) or (PmStr(TJSONObject(VValue), 'format') <> PM_JOB_FORMAT) then
   begin

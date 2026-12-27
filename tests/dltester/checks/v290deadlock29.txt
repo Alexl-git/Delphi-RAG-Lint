@@ -16,9 +16,30 @@
 	.chain_Given
 	.chain_Taken
 	.counts
+	.deep_no_note
+	.deep_pair_FOuter
+	.deep_pair_GOnlyA
+	.deep_pair_GSpace
 	.index_dead
+	.index_lightown
+	.index_names_deep
+	.index_names_shallow
 	.index_own
 	.json_schema
+	.light_Order
+	.light_Plain
+	.light_absent_GShade
+	.light_absent_GTwin
+	.light_absent_GWith
+	.light_absent_Gated
+	.light_absent_Nested
+	.light_absent_Queued
+	.light_absent_Served
+	.light_absent_Tls
+	.light_callback
+	.light_counts
+	.light_note
+	.light_rule_silent
 	.no_start
 	.one_creation_is_possible
 	.possible_one_thread
@@ -26,4 +47,7 @@
 	.proved_Ended
 	.proved_Order
 	.proved_Plain
+	.shallow_pair_FOuter
+	.shallow_pair_GOnlyA
+	.shallow_pair_GSpace
 	.text

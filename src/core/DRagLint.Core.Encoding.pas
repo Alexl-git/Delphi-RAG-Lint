@@ -152,6 +152,21 @@ type
   /// unhandled one into error[unreadable-file] and exit 2 instead of FATAL.</remarks>
   ESourceUnreadable = class(EInOutError);
 
+  /// <summary>A change that was not written: a file of it cannot hold the new text, or would lose characters. Nothing of the
+  /// change is on disk.</summary>
+  /// <remarks>The command line turns an unhandled one into "REFUSED (not-written)" and exit 2 instead of FATAL.</remarks>
+  ETextNotWritten = class(EEncodingError);
+
+  /// <summary>Why a text cannot be written in an encoding: names the first character that the encoding does not have.</summary>
+  /// <param name="pText">The text to write.</param>
+  /// <param name="pEncoding">The encoding of the file; must not be nil.</param>
+  /// <returns>A sentence in plain ASCII with the code point, its line in pText and the code page; '' when every character
+  /// can be written and read back.</returns>
+  /// <remarks>The writers refuse with it. None of them changes the encoding of a file by itself.</remarks>
+  TUnfitText = record
+    class function Reason(const pText: string; pEncoding: TEncoding): string; static;
+  end;
+
   /// <summary>2.7 LOCK27: a settings file of the run exists and could not be read. The run must stop: other settings
   /// would give another answer than the one the user configured.</summary>
   ESettingsUnreadable = class(ESourceUnreadable);
@@ -214,7 +229,17 @@ type
     /// <returns>The text; '' for an unreadable (reported) file in a command that skips such files.</returns>
     /// <exception cref="ESourceUnreadable">The file is unreadable and the command does not skip (index).</exception>
     class function TextOrSkip(const pPath: string): string; static;
-    /// <summary>TStrings.LoadFromFile with the retry and the report of ReadAllBytes.</summary>
+    /// <summary>The encoding a source file is stored in: its BOM, else UTF-8 when a high byte is there and the bytes are valid UTF-8,
+    /// else the system code page. The one rule of every reader and writer of source text, so a column counts the same characters in all.</summary>
+    /// <param name="pBytes">The raw bytes of the file; may be empty.</param>
+    /// <param name="pBomSize">Out: the bytes the BOM takes; 0 without one.</param>
+    /// <returns>A standard encoding of the RTL; never freed by the caller.</returns>
+    class function EncodingOf(const pBytes: TBytes; out pBomSize: Integer): TEncoding; static;
+    /// <summary>The text of a source file's bytes, decoded by EncodingOf, without the BOM.</summary>
+    /// <param name="pBytes">The raw bytes of the file; may be empty.</param>
+    /// <returns>The text; '' for no bytes.</returns>
+    class function DecodeText(const pBytes: TBytes): string; static;
+    /// <summary>The lines of a file, decoded by DecodeText, with the retry and the report of ReadAllBytes.</summary>
     /// <param name="pLines">Filled with the lines; the caller owns it.</param>
     /// <param name="pPath">An existing file.</param>
     /// <exception cref="ESourceUnreadable">The file exists and stayed unreadable.</exception>
@@ -277,6 +302,7 @@ uses
   System.SyncObjs,
   System.IOUtils,
   System.StrUtils,
+  System.Character,
   DRagLint.Core.FormText;
 
 const
@@ -475,6 +501,7 @@ begin
 end; // function
 
 const
+  MAX_ASCII_BYTE = $7F;
   RETRY_TRIES    = 5;    { reads of one locked file, a source file }
   SETTINGS_TRIES = 11;   { and of a settings file: without it there is no run }
   RETRY_WAIT_MS  = 100;
@@ -557,7 +584,7 @@ end;
 class function TSourceFile.ReadAllText(const pPath: string): string;
 begin
   var Read: string;
-  Attempt(pPath, procedure begin Read:= TFile.ReadAllText(pPath); end);
+  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath)); end);  // dl:ok taint-path-traversal@d201 -- REVIEWED 2026-12-26 W42: the path is a source file the project index recorded, read only
   Result:= Read;
 end;
 
@@ -571,7 +598,15 @@ end;
 class function TSourceFile.ReadAllLines(const pPath: string): TArray<string>;
 begin
   var Read: TArray<string>;
-  Attempt(pPath, procedure begin Read:= TArray<string>(TFile.ReadAllLines(pPath)); end);
+  Attempt(pPath, procedure
+    begin
+      try
+        Read:= TArray<string>(TFile.ReadAllLines(pPath));
+      except
+        on E: EEncodingError do { a stray byte behind a UTF-8 mark; not in the overload below: the index stores what its callers find }
+          Read:= ReadSourceFileLines(pPath);
+      end;
+    end);
   Result:= Read;
 end;
 
@@ -617,7 +652,55 @@ end;
 
 class procedure TSourceFile.LoadLines(const pLines: TStrings; const pPath: string);
 begin
-  Attempt(pPath, procedure begin pLines.LoadFromFile(pPath); end);  // dl:ok default-encoding-io@5d87 -- REVIEWED 2026-12-24 LOCK27: documented as LoadFromFile: same decoding as the callers had
+  var Stream: TBytesStream:= TBytesStream.Create; { a stream, so a missing file raises what LoadFromFile raises }
+  try
+    Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);
+    pLines.Text:= DecodeText(Copy(Stream.Bytes, 0, Stream.Size));
+  finally
+    Stream.Free;
+  end;
+end;
+
+class function TSourceFile.EncodingOf(const pBytes: TBytes; out pBomSize: Integer): TEncoding;
+begin
+  Result:= nil; { nil = look for a BOM, else take the default given }
+  pBomSize:= TEncoding.GetBufferEncoding(pBytes, Result, TEncoding.ANSI);
+  if (pBomSize = 0) and (Result = TEncoding.ANSI) and IsValidUtf8(pBytes) then
+    for var B: Byte in pBytes do
+      if B > MAX_ASCII_BYTE then Exit(TEncoding.UTF8);
+end;
+
+class function TSourceFile.DecodeText(const pBytes: TBytes): string;
+begin
+  var Bom: Integer;
+  var Enc: TEncoding:= EncodingOf(pBytes, Bom);
+  if Length(pBytes) = Bom then Exit('');
+  if (Enc <> TEncoding.UTF8) or IsValidUtf8(pBytes) then Exit(Enc.GetString(pBytes, Bom, Length(pBytes) - Bom));
+  { a stray byte behind a UTF-8 mark: TEncoding.UTF8 raises, this one reads it as U+FFFD }
+  var Lenient: TEncoding:= TMBCSEncoding.Create(CP_UTF8, 0, 0);
+  try
+    Result:= Lenient.GetString(pBytes, Bom, Length(pBytes) - Bom);
+  finally
+    Lenient.Free;
+  end;
+end;
+
+class function TUnfitText.Reason(const pText: string; pEncoding: TEncoding): string;
+begin
+  if pEncoding.GetString(pEncoding.GetBytes(pText)) = pText then Exit('');
+  var Line: Integer:= 1;
+  var I: Integer:= 1;
+  while I <= Length(pText) do
+  begin
+    if pText[I] = #10 then Inc(Line);
+    var Count: Integer:= if pText[I].IsHighSurrogate and (I < Length(pText)) and pText[I + 1].IsLowSurrogate then 2 else 1;
+    var Part: string:= Copy(pText, I, Count);
+    if pEncoding.GetString(pEncoding.GetBytes(Part)) <> Part then
+      Exit(Format('the new text holds the character U+%.4x (line %d), which the encoding of the file (code page %d) does not have; ' +
+        'save the file as UTF-8 first', [if Count > 1 then Char.ConvertToUtf32(pText, I - 1) else Ord(pText[I]), Line, pEncoding.CodePage]));
+    Inc(I, Count);
+  end;
+  Result:= 'the new text cannot be written in the encoding of the file; save the file as UTF-8 first';
 end;
 
 class function TSourceFile.WasUnreadable(const pPath: string): Boolean;

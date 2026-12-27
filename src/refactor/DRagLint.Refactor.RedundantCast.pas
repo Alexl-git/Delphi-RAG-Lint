@@ -1640,7 +1640,7 @@ begin
       end;
       var G: TGateFile;
       G.Path := P;
-      G.Bytes:= EncodeSource(Text, Enc);
+      G.Bytes:= EncodeSource(Text, Enc, P);
       Result:= Result + [G];
     end;
   finally

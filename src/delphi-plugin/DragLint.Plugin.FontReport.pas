@@ -489,9 +489,9 @@ begin
   Result.Parent:= Self;
   Result.Caption:= pText;
   Result.SetBounds(ScaleValue(MARGIN), pTop, ClientWidth - 2 * ScaleValue(MARGIN), Result.Height);
-  Result.WordWrap:= True; { gives the height at this width }
-  Result.AutoSize:= False;
-  Result.Width:= ClientWidth - 2 * ScaleValue(MARGIN);
+  { stays AutoSize: the lines of a font grow more than the scale when the window goes to another monitor }
+  Result.Constraints.MinWidth:= ClientWidth - 2 * ScaleValue(MARGIN);
+  Result.WordWrap:= True;
 end;
 
 function TFontChoiceForm.AddButton(const pCaption: string; pRight, pTop: Integer): TButton;

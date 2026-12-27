@@ -98,6 +98,34 @@ The fixes of `overwrite-before-read` and `dead-store-before-out-arg` delete a st
 - it is the first comment of a block and no other comment follows;
 - a review or tool marker (`dl:ok`, `NOSONAR`), a `TODO` or note, a heading, a ruler, old code, a `///` comment, a compiler directive or region next to it;
 - the statement has a comment of its own at the end of the line, which stays too.
+## Characters outside ASCII (2.9)
+
+A file is read by its byte order mark; without one it is UTF-8 when its bytes are valid UTF-8, else the code page of Windows. It is
+written back in the same encoding, mark included. Every fix counts columns in characters, so umlauts, Cyrillic or emoji in front of
+the place do not move it. Up to 2.8.0 `uppercase-compare`, `begin-end-pair-not-in-finally`, `empty-conditional`,
+`identical-then-else` and `unused-local` could write wrong text into such a file.
+
+Checks before a file is written, also with `--no-compile-gate`:
+
+- the text at the place is still the text the fix was made for;
+- a fix that removes a named thing (a variable, a unit, a routine) removes exactly the name of the finding;
+- a fix brings no characters above ASCII that the file does not hold (the text of your own rule may);
+- every line outside the changed ones is the same as before;
+- the encoding of the file has every character of the new text, and the file has no byte that is not valid in it.
+
+A lint fix that fails a check is left out with a message, the others are written. A refactoring is one change: it ends with
+`REFUSED (not-written)`, the name of the file and exit code 2, and no file is written.
+
+When the encoding does not have a character, the message names the file, the character (`U+0416`) and its line. The encoding of a file
+is never changed for you: save it as UTF-8, then run the command again.
+
+Up to 2.8.0 `document --apply` wrote the words of an existing comment wrongly into a UTF-8 file when they had such characters.
+
+Some fixes leave a line with such characters alone (`identical-then-else`, `trailing-whitespace`, `tab-character`,
+`overwrite-before-read` and others): the finding stays, with the reason.
+
+The line `fix: N certain, N possible` counts findings: two findings of one rule on one line are two.
+
 ## Overlapping fixes
 `if A < B then M:= A else M:= B` is both `manual-min-max` and `ifthen-to-if-expression`. The more specific fix wins whatever the pass order: `manual-min-max` over `ifthen-to-if-expression`, `is-not-operator` over `nonminimal-bool`. The loser's row has `superseded_by` and no edit, and is not reported as deferred.
 

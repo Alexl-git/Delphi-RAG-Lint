@@ -1,0 +1,26 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290w58ActingTest.Reported
+	.a layout group without a parent
+	.a link without a control
+	.a list without links
+	.a local SQL engine that is off
+	.a login dialog no connection names
+	.a plain action: its short cut runs nothing
+	.a properties store that is off
+	.a standard action without a short cut
+	.a timer
+	.an expression with a source only
+@TDLTV290w58ActingTest.Silent
+	.a layout group that names its parent
+	.a link of an own class
+	.a link that names its control
+	.a local SQL engine that is on
+	.a properties store
+	.a standard action with a short cut
+	.a storage format
+	.an error dialog
+	.an expression that names its control
+	.the list that holds them
+TDLTV290w58CircleTest.InputControlRuleEnds
+TDLTV290w58CircleTest.UnusedComponentRuleEnds

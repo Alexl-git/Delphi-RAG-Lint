@@ -265,7 +265,7 @@ begin
     begin
       var Victim: TStringList:= TStringList.Create;
       try
-        Victim.Text:= TEncoding.ANSI.GetString(Snapshot[Paths[0]]);
+        Victim.Text:= TSourceFile.DecodeText(Snapshot[Paths[0]]);
         for I:= 0 to Victim.Count - 1 do
           if (if Damage = DAMAGE_BANNER then IsBannerSlashLine(Victim[I])
               else StartsText('function', TrimLeft(Victim[I])) or StartsText('procedure', TrimLeft(Victim[I]))) then
@@ -292,8 +292,8 @@ begin
         AViolation:= Format('%s: the file is GONE after the write', [P]);
         Break;
       end;
-      if DocCodeSkeleton(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(P))) <>
-         DocCodeSkeleton(TEncoding.ANSI.GetString(Snapshot[P])) then
+      if DocCodeSkeleton(TSourceFile.ReadAllText(P)) <>
+         DocCodeSkeleton(TSourceFile.DecodeText(Snapshot[P])) then
       begin
         AViolation:= Format('%s: the write would change a line that is not a /// comment', [P]);
         Break;
@@ -305,8 +305,9 @@ begin
       either extreme, because nothing downstream can tell which half is which. }
     if AViolation <> '' then
     begin
+      var Before: TBytes;
       for P in Paths do
-        if Snapshot.ContainsKey(P) then TFile.WriteAllBytes(P, Snapshot[P]);
+        if Snapshot.TryGetValue(P, Before) then TFile.WriteAllBytes(P, Before);
       Result:= 0;
     end;
   finally
@@ -1189,7 +1190,14 @@ begin
   for F in Files do
   begin
     Raw    := TSourceFile.ReadAllBytes(F);
-    Text   := TEncoding.ANSI.GetString(Raw);
+    var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Raw, Text);
+    if Fmt.Loses then
+    begin { a stray byte: the ANSI view keeps every byte }
+      Fmt.Encoding:= TEncoding.ANSI;
+      Fmt.Preamble:= nil;
+      Fmt.Loses   := False;
+      Text        := TEncoding.ANSI.GetString(Raw);
+    end;
     NewText:= DRagLint.Doc.ProjectTags.ForgetTags(Text, Opts, Stats);
     if NewText = Text then Continue;
     Inc(Changed);
@@ -1202,7 +1210,7 @@ begin
     if AArgs.Apply then
     begin
       if not AArgs.NoBackup then TFile.WriteAllBytes(F + '.bak', Raw);
-      TFile.WriteAllBytes(F, TEncoding.ANSI.GetBytes(NewText));
+      TFile.WriteAllBytes(F, Fmt.Encode(NewText, F));
     end;
   end;
   Writeln(Format('doc-forget: %d of %d file(s) %s; %d tag(s) removed, %d renamed, %d entr(y/ies) dropped, %d line(s) dropped',
@@ -1676,7 +1684,15 @@ begin
     if Plan.Changed and AArgs.Apply then
     begin
       CreateFolderIfMissing(ExtractFilePath(UnitPath));
-      TFile.WriteAllBytes(UnitPath, if Created then TEncoding.ANSI.GetBytes(Plan.NewText) else UnitFmt.Encode(Plan.NewText));
+      { a new unit whose messages the ANSI page cannot hold is UTF-8 with a BOM: the compiler reads it }
+      if Created then
+      begin
+        var AsAnsi: Boolean:= TUnfitText.Reason(Plan.NewText, TEncoding.ANSI) = '';
+        UnitFmt:= Default(TTextFileFormat);
+        UnitFmt.Encoding:= if AsAnsi then TEncoding.ANSI else TEncoding.UTF8;
+        UnitFmt.Preamble:= if AsAnsi then nil else TEncoding.UTF8.GetPreamble;
+      end;
+      TFile.WriteAllBytes(UnitPath, UnitFmt.Encode(Plan.NewText, UnitPath));
       DidWrite:= True;
     end;
 
@@ -2056,7 +2072,7 @@ begin
     Exit(0);
   end;
   Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
-  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw));
+  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw, AArgs.Target));
   Writeln(Format('%s:%d re-hashed %d stale marker entr%s', [AArgs.Target, AArgs.FixLine, Changed, if Changed = 1 then 'y' else 'ies']));
   Result:= 0;
 end;
@@ -2337,7 +2353,7 @@ begin
   SpliceLineInto(Raw, SupLine, SupNew);
 
   Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
-  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw));
+  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw, AArgs.Target));
   if SupLine > 0 then
     Writeln(Format('%s:%d allows "%s" (superseded the marker on line %d)',
       [AArgs.Target, AArgs.FixLine, AArgs.FixRule, SupLine]))

@@ -738,8 +738,8 @@ begin
       for VItem in pItems do
         if (VItem.Action = fpaDelete) and (VItem.Error = '') then
           VDeleted := VDeleted + ' ' + VItem.Entry.FileName;
-      raise EFrBackupError.CreateFmt('the backup list could not be written (%s); deleted:%s', [E.Message,
-        if VDeleted = '' then ' nothing' else VDeleted]);
+      Exception.RaiseOuterException(EFrBackupError.CreateFmt('the backup list could not be written (%s); deleted:%s', [E.Message,
+        if VDeleted = '' then ' nothing' else VDeleted]));
     end;
   end;
 end;

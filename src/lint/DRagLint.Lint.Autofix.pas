@@ -523,6 +523,14 @@ function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: stri
 /// </remarks>
 function DeclTypeOf(const APath: string; ALine: Integer; const AName: string): string;
 
+/// <summary>The check in front of a fix that takes a named thing away (a variable, a unit): does the edit remove one of the
+/// names, and not another one?</summary>
+/// <param name="ANames">The names of the findings.</param>
+/// <param name="AEdit">The planned edit.</param>
+/// <param name="ALines">The lines of the file as the edit counts them.</param>
+/// <returns>True also for an edit that removes no name at all. Comments, literals, `var` and `uses` are no names.</returns>
+function TakesOneOf(const ANames: TArray<string>; const AEdit: TTextEdit; ALines: TStringList): Boolean;  // dl:ok unused-public-symbol@2bda -- REVIEWED 2026-12-26 W42: DLT.V290w42.Encodings.pas calls it, the check has no other door
+
 implementation
 
 uses
@@ -543,6 +551,120 @@ uses
   , DRagLint.Lint.RuleCatalog    { IsSidecarFixRule -- a sidecar "fix" key makes a rule fixable }
   , DRagLint.Lint.TargetCompiler { RegisterFixer's ANeedsCompiler gate }
   ;
+
+{ The line span an edit occupies, for DeferConflictingFixes. In-line replaces
+  and inserts occupy one line; an insert after line L sits between L and L+1. }
+function EditSpanFirst(const E: TTextEdit): Integer;
+begin
+  Result:= E.Line;
+end;
+
+function EditSpanLast(const E: TTextEdit): Integer;
+begin
+  Result:= if (E.Kind in [tekDeleteLines, tekReplaceLines]) and (E.EndLine > E.Line) then E.EndLine else E.Line;
+end;
+
+const
+  { the fixes that take a named thing away: a declaration, a unit, an assignment to a variable }
+  NAMED_DELETE_RULES: array[0..9] of string = ('unused-local', 'write-only-local', 'overwrite-before-read', 'dead-store-before-out-arg',
+    'unused-global', 'unused-private-member', 'unused-public-symbol', 'unused-unit-in-uses', 'unneeded-forward-declaration',
+    'uses-movable-to-implementation');
+  RULE_USES_MOVABLE = 'uses-movable-to-implementation';
+  OTHER_NAME = 'the place holds another name than the finding; reindex and run --fix again';
+
+{ The name a finding speaks of, without its qualifiers: its symbol, else the first quoted name of its message, else the name at
+  its place when the message has that word; '' = none. }
+function NameOfFinding(const AFinding: TLintFinding; ALines: TStringList): string;
+const
+  NAME_AT_PLACE = '^[A-Za-z_][\w.]*';
+begin
+  Result:= AFinding.SymbolName;
+  if Result = '' then Result:= TRegEx.Match(AFinding.Message, '(?<=[''"`])[A-Za-z_][\w.]*(?=[''"`])').Value;
+  if (Result = '') and InRange(AFinding.StartLine, 1, ALines.Count) then
+  begin
+    Result:= TRegEx.Match(Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, MaxInt), NAME_AT_PLACE).Value;
+    if (Result <> '') and not TRegEx.IsMatch(AFinding.Message, '\b' + TRegEx.Escape(Result) + '\b', [roIgnoreCase]) then Result:= '';
+  end;
+  if (AFinding.RuleId <> '') and not (SameText(AFinding.RuleId, 'unused-unit-in-uses') or SameText(AFinding.RuleId, RULE_USES_MOVABLE)) then
+    Result:= Result.Substring(Result.LastIndexOf('.') + 1);
+end;
+
+function CountName(const AText, AName: string): Integer;
+begin
+  Result:= TRegEx.Matches(AText, '(?<![\w.])(?:\w+\.)*' + TRegEx.Escape(AName) + '(?!\w)', [roIgnoreCase]).Count;
+end;
+
+function TakesOneOf(const ANames: TArray<string>; const AEdit: TTextEdit; ALines: TStringList): Boolean;
+const
+  NO_NAME = '''[^'']*''|\{[^}]*\}|\(\*.*?\*\)|//[^\n]*|\b(var|uses)\b';
+begin
+  var Old: string:= '';
+  if AEdit.Kind = tekReplaceInLine then
+  begin
+    if InRange(AEdit.Line, 1, ALines.Count) then Old:= Copy(ALines[AEdit.Line - 1], AEdit.Col, AEdit.EndCol - AEdit.Col);
+  end
+  else if AEdit.Kind in [tekDeleteLines, tekReplaceLines] then
+  begin
+    var Rows: TArray<string>:= ALines.ToStringArray;
+    var First: Integer:= Max(AEdit.Line, 1);
+    Old:= string.Join(#10, Copy(Rows, First - 1, Min(AEdit.EndLine, ALines.Count) - First + 1));
+  end;
+  Old:= TRegEx.Replace(Old, NO_NAME, '', [roIgnoreCase]);
+  for var Name: string in ANames do
+    if CountName(Old, Name) > CountName(AEdit.Text, Name) then Exit(True);
+  for var Word: TMatch in TRegEx.Matches(Old, '[A-Za-z_]\w*') do
+    if CountName(Old, Word.Value) > CountName(AEdit.Text, Word.Value) then Exit(False);
+  Result:= True;
+end;
+
+{ Do the edits that touch the finding's line, or carry its key, take the name of the finding away? True for a rule that takes no
+  named thing away, a finding without a name and a finding without an edit. }
+function TakesNameAway(const AFinding: TLintFinding; const AEdits: TArray<TTextEdit>; AFrom: Integer; ALines: TStringList): Boolean;
+begin
+  Result:= True;
+  if not MatchText(AFinding.RuleId, NAMED_DELETE_RULES) then Exit;
+  var Name: string:= NameOfFinding(AFinding, ALines);
+  if Name = '' then Exit;
+  var Touches: Boolean:= False;
+  var Gone: Integer:= 0;
+  var Come: Integer:= 0;
+  for var N: Integer:= AFrom to High(AEdits) do
+  begin
+    var E: TTextEdit:= AEdits[N];
+    if not SameText(E.FilePath, AFinding.FilePath) then Continue;
+    if E.Owner <> '' then
+    begin
+      if E.Owner <> FixOwnerKey(AFinding) then Continue;
+    end
+    else if not InRange(AFinding.StartLine, EditSpanFirst(E), EditSpanLast(E)) then Continue;
+    Touches:= True;
+    Inc(Come, CountName(E.Text, Name));
+    if E.Kind = tekReplaceInLine then
+    begin
+      if InRange(E.Line, 1, ALines.Count) then Inc(Gone, CountName(Copy(ALines[E.Line - 1], E.Col, E.EndCol - E.Col), Name));
+    end
+    else if E.Kind in [tekDeleteLines, tekReplaceLines] then
+      for var L: Integer:= Max(E.Line, 1) to Min(E.EndLine, ALines.Count) do Inc(Gone, CountName(ALines[L - 1], Name));
+  end;
+  Result:= not Touches or (Gone > Come);
+end;
+
+{ Is every character of ALine 7-bit? }
+function IsAsciiLine(const ALine: string): Boolean;
+begin
+  Result:= True;
+  for var C: Char in ALine do
+    if C > #127 then Exit(False);
+end;
+
+{ Do two readings of one line count the same columns: the same 7-bit characters at the same places? }
+function SameColumns(const A, B: string): Boolean;
+begin
+  Result:= Length(A) = Length(B);
+  if Result then
+    for var I: Integer:= 1 to Length(A) do
+      if ((A[I] <= #127) or (B[I] <= #127)) and (A[I] <> B[I]) then Exit(False);
+end;
 
 type
   { a finding a fixer left alone: whose, where, and <rule> not fixed: <why> }
@@ -575,18 +697,6 @@ var
 
 const
   REFUSALS_SHOWN = 20;
-
-{ The line span an edit occupies, for DeferConflictingFixes. In-line replaces
-  and inserts occupy one line; an insert after line L sits between L and L+1. }
-function EditSpanFirst(const E: TTextEdit): Integer;
-begin
-  Result:= E.Line;
-end;
-
-function EditSpanLast(const E: TTextEdit): Integer;
-begin
-  Result:= if (E.Kind in [tekDeleteLines, tekReplaceLines]) and (E.EndLine > E.Line) then E.EndLine else E.Line;
-end;
 
 function EditsConflict(const A, B: TTextEdit): Boolean;
 const
@@ -1166,11 +1276,12 @@ end; // begin
 /// emptied-'var'-block collapse depends on the whole section. Per-finding edits
 /// here would delete still-used variables and stack overlapping deletes on one
 /// line, so that grouping is load-bearing, not a tidiness choice.</remarks>
-function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@1b24, deep-nesting@7b45, cyclomatic-complexity@ad8c, cognitive-complexity@308c -- SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
+function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@4d6f, deep-nesting@7b45, cyclomatic-complexity@a4e1, cognitive-complexity@8d81 -- REVIEWED 2026-12-27 INT29: now method-too-long 491, cyclomatic-complexity 161, cognitive-complexity 308, more branches of the same kind, the reason stands; SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;
   Cache: TDictionary<string, TStringList>;
+  ParsedLines: TDictionary<string, TArray<string>>; { the lines as the parser reads them, of files with non-ASCII findings }
   SL   : TStringList                     ;
   Ln   : string                          ;
   Span : string                          ;
@@ -1204,9 +1315,49 @@ var
     if not Cache.TryGetValue(APath, Result) then
     begin
       Result:= TStringList.Create;
-      if TFile.Exists(APath) then Result.Text:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
+      if TFile.Exists(APath) then TSourceFile.LoadLines(Result, APath);
       Cache.Add(APath, Result);
     end;
+  end;
+
+  { Does the parser, whose columns the finding carries, count the characters of the finding's lines as the text does? It reads a
+    file without a mark as Windows-1252; a code page with two-byte characters gives other columns. }
+  function ColumnsHold(const AFinding: TLintFinding): Boolean;
+  begin
+    Result:= True;
+    var Text: TStringList:= LinesFor(AFinding.FilePath);
+    for var L: Integer:= Max(AFinding.StartLine, 1) to Min(Max(AFinding.EndLine, AFinding.StartLine), Text.Count) do
+      if not IsAsciiLine(Text[L - 1]) then
+      begin
+        var Parsed: TArray<string>;
+        if not ParsedLines.TryGetValue(AFinding.FilePath, Parsed) then
+        begin
+          Parsed:= ReadSourceFileLines(AFinding.FilePath);
+          ParsedLines.Add(AFinding.FilePath, Parsed);
+        end;
+        if (L > Length(Parsed)) or not SameColumns(Text[L - 1], Parsed[L - 1]) then Exit(False);
+      end;
+  end;
+
+  { The name check for a fixer that answers for a whole file (it may pass over a finding): each edit that takes code away takes the
+    name of one of the findings. One that fails spoils them all, for they may lean on each other. }
+  function NamesGo(const ARule, APath: string; const AEdits: TArray<TTextEdit>): Boolean;
+  begin
+    Result:= True;
+    if not MatchText(ARule, NAMED_DELETE_RULES) then Exit;
+    var Names: TArray<string>:= [];
+    for var One: TLintFinding in Findings do
+      if SameText(One.RuleId, ARule) and SameText(One.FilePath, APath) then
+      begin
+        var Name: string:= NameOfFinding(One, LinesFor(APath));
+        if Name = '' then Exit;
+        Names:= Names + [Name];
+      end;
+    for var E: TTextEdit in AEdits do
+      if not TakesOneOf(Names, E, LinesFor(APath)) then Result:= False;
+    if Result then Exit;
+    for var One: TLintFinding in Findings do
+      if SameText(One.RuleId, ARule) and SameText(One.FilePath, APath) then NoteFixRefused(One, OTHER_NAME);
   end;
 begin
   Result:= nil;
@@ -1215,12 +1366,14 @@ begin
   GRefusals:= nil;
   GNoteRefusals:= True;
   Cache:= TDictionary<string, TStringList>.Create;
+  ParsedLines:= TDictionary<string, TArray<string>>.Create;
   UsesWanted:= TStringList.Create;
   UsesDone  := TStringList.Create;
   try
     Findings:= nil;
     for F in AFindings do
       if TCompilerNeeds.FixIsGated(F.RuleId) then Inc(GTargetSkipped) { 2.8 D5FIX28 }
+      else if not ColumnsHold(F) then NoteFixRefused(F, 'the code page of the file gives other columns than the parser; save the file as UTF-8')
       else if OtherBuildNeeds(F, LinesFor(F.FilePath), Why) then NoteFixRefused(F, Why)
       else Findings:= Findings + [F];
     for F in Findings do
@@ -1602,12 +1755,17 @@ begin
       { ATTRIBUTION: every edit this finding produced -- on its line or not (a uses
         entry, a FreeAndNil in the destructor, the doc lines above) -- names it. }
       for var OwnI: Integer:= OwnFrom to High(Result) do
+      begin
         if Result[OwnI].Owner = '' then Result[OwnI].Owner:= FixOwnerKey(F);
+        Result[OwnI].MarkSeen(LinesFor(Result[OwnI].FilePath));
+        Result[OwnI].OwnWords:= F.FixText;
+      end;
       { two findings of one rule on one line have one owner, so DeferConflictingFixes takes their edits for one fix:
         `((P)) and` was written twice and became `(P)nd` }
-      if MeetsOwnEdits(Result, OwnFrom) then
+      var Meets: Boolean:= MeetsOwnEdits(Result, OwnFrom);
+      if Meets or not TakesNameAway(F, Result, OwnFrom, LinesFor(F.FilePath)) then
       begin
-        NoteFixRefused(F, 'another fix of the rule rewrites the same code; run --fix again');
+        NoteFixRefused(F, if Meets then 'another fix of the rule rewrites the same code; run --fix again' else OTHER_NAME);
         SetLength(Result, OwnFrom);
         AFixableCount:= FixesBefore;
       end;
@@ -1630,7 +1788,7 @@ begin
         var ULFixed: Integer:= 0;
         var ULEdits: TArray<TTextEdit>:=
           DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits(ULPath, Findings, ULFixed);
-        if Length(ULEdits) > 0 then
+        if NamesGo('unused-local', ULPath, ULEdits) and (Length(ULEdits) > 0) then
         begin
           Result:= Result + ULEdits;
           Inc(AFixableCount, ULFixed);
@@ -1659,7 +1817,7 @@ begin
         begin
           var FxFixed: Integer:= 0;
           var FxEdits: TArray<TTextEdit>:= FxPair.Value.PerFile(FxPath, Findings, FxFixed);
-          if Length(FxEdits) > 0 then
+          if NamesGo(FxPair.Key, FxPath, FxEdits) and (Length(FxEdits) > 0) then
           begin
             Insert(FxEdits, Result, Length(Result));    { append }
             Inc(AFixableCount, FxFixed);
@@ -1678,12 +1836,16 @@ begin
       if UsesDone.IndexOf(UKey) >= 0 then Continue;
       UsesDone.Add(UKey);
       if EnsureImplUses(UsesWanted.Names[UI], LinesFor(UsesWanted.Names[UI]), UsesWanted.ValueFromIndex[UI], UE) then
+      begin
+        UE.MarkSeen(LinesFor(UE.FilePath));
         Result:= Result + [UE];
+      end;
     end;
   finally
     GNoteRefusals:= False;
     for SL in Cache.Values do SL.Free;
     Cache.Free;
+    ParsedLines.Free;
     UsesWanted.Free;
     UsesDone.Free;
   end; // try

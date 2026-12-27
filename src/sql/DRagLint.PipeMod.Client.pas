@@ -749,8 +749,8 @@ begin
     on E: EPipeModError do
       raise;
     on E: Exception do
-      raise EPipeModError.CreateCode(E_MODULE_DIED, Format('module %s: the pipe to it broke (%s)', [FKind,
-        PmAscii(E.Message)]));
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_MODULE_DIED, Format('module %s: the pipe to it broke (%s)', [FKind,
+        PmAscii(E.Message)])));
   end;
 end;
 

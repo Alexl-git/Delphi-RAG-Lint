@@ -981,6 +981,8 @@ type
     function  Trusts(const ASource: TTaintSourceEntry): Boolean;
     function  OwnInput(const AHit: THit; const ACat: string): Boolean;
     function  UserWritesStatement(const AHit: THit; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+    function  AsksDirectory(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+    function  ReadsNumberField(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
     function  ViaDrops(const AVia, ATag: string): Boolean;
     function  TagOwners(const ATag: string; out AOwners: TArray<string>): Boolean;
@@ -3615,6 +3617,36 @@ begin
   end;
 end;
 
+{ 2.9 W52: the value read is the text of a field that is declared as a number or a date, tblOrderID: TAutoIncField;
+  tblOrderID.AsString: digits and signs carry no statement. A field that only comes as TField may hold anything. Behind a
+  qualifier, DM.tblOrderID.AsString, every field of that name in the index has to be such a field. }
+function TTaintWalker.ReadsNumberField(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+const
+  NUMBER_FIELDS: array[0..14] of string = ('TAutoIncField', 'TIntegerField', 'TSmallintField', 'TShortintField', 'TByteField', 'TWordField',
+    'TLongWordField', 'TLargeintField', 'TFloatField', 'TSingleField', 'TExtendedField', 'TCurrencyField', 'TBCDField', 'TFMTBCDField', 'TDateField');
+
+  function AllAreNumbers(const AName: string): Boolean;
+  begin
+    Result:= False;
+    for var S: TSymbol in SymbolsNamed(AStore, AName) do
+      if S.Kind in [skField, skVarDecl, skProperty, skFunction, skMethod] then
+      begin
+        if not MatchText(Trim(S.Signature), NUMBER_FIELDS) then Exit(False);
+        Result:= True;
+      end;
+  end;
+
+begin
+  Result:= False;
+  var Lines: TArray<string>:= LinesOf(AStore, ARow.FileId);
+  if (ARow.SrcLine < 1) or (ARow.SrcLine > Length(Lines)) then Exit;
+  var Reads: TMatchCollection:= TRegEx.Matches(Lines[ARow.SrcLine - 1], '(?<![\w.\])])(\w+\s*\.\s*)?(\w+)\s*\.\s*(?:AsString|AsWideString|AsAnsiString)\b', [roIgnoreCase]);
+  for var Read: TMatch in Reads do
+    if InRange(ARow.SrcCol, Read.Index, Read.Index + Read.Length) then
+      Exit(if Read.Groups[1].Length > 0 then AllAreNumbers(Read.Groups[2].Value)
+           else MatchText(DeclaredTypeOf(AStore, X, Read.Groups[2].Value), NUMBER_FIELDS));
+end;
+
 function TTaintWalker.SourceHit(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow;
                                 const AName, AKind, ANote: string; AWeak: Boolean): THit;
 begin
@@ -4077,7 +4109,7 @@ begin
 end;
 
 { A src 'ref' row: the value of the call / read at (SrcLine, SrcCol) inside X. }
-function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@a333, too-many-exit-points@1594, cognitive-complexity@5c13 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 66, cognitive-complexity 84, the reason stands; REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
+function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@5415, too-many-exit-points@1594, cognitive-complexity@6c95 -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 68, cognitive-complexity 86, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 66, cognitive-complexity 84, the reason stands; REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
 var
   R   : TResolved;
   Src : TTaintSourceEntry;
@@ -4109,7 +4141,7 @@ begin
       if Trusts(Src) then Exit;
       if (Src.TrustedArgs <> nil) and InStrs(CallArgText(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol), Src.TrustedArgs) then Exit;
       { 2.3 TAINTREG23: the host's own settings (BDS root) are trusted for path / regex sinks }
-      if HostTrusted(AStore, X, Src, ARow) then Exit;
+      if HostTrusted(AStore, X, Src, ARow) or ReadsNumberField(AStore, X, ARow) then Exit;
       AddHit(Result, SourceHit(AStore, X, ARow,
         SourceTitle(Src),
         Src.Kind, '', Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
@@ -4118,7 +4150,7 @@ begin
   end;
   { a2. 1.68 GAPS168 (G-73): the member chained after this call is a catalogued read --
     `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
-  if (FCat <> TAINT_CAT_CRED) and ChainTailHit(AStore, X, ARow, Result) then Exit;
+  if (FCat <> TAINT_CAT_CRED) and (ReadsNumberField(AStore, X, ARow) or ChainTailHit(AStore, X, ARow, Result)) then Exit;
   { e. an unresolved `X.Text` on a receiver named like an input control }
   var ReadsControls: Boolean:= (FCfg.WeakReceiverRegex <> '') and not FRemoteSink and not MatchText(FCat, [TAINT_CAT_CRED, TAINT_CAT_MAIL, TAINT_CAT_CRYPTO]);
   if (not R.Found) and ReadsControls and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
@@ -5039,6 +5071,23 @@ begin
   end;
 end;
 
+{ 2.9 W52: the text is a search in a directory, Filter := '<LDAP://..>;(..)': no SQL. }
+function TTaintWalker.AsksDirectory(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+const
+  DIRECTORY = '\s*:=\s*(?:Format\s*\(\s*)?''<(?:LDAP|GC)://';
+begin
+  Result:= False;
+  var Lines: TArray<string>:= LinesOf(STORE_PROJECT, ARow.FileId);
+  if not SameText(SinkName(ARow), 'CommandText') or (ARow.DstLine < 1) or (ARow.DstLine > Length(Lines)) or (X.ImplStartLine < 1) then Exit;
+  var Store: TMatch:= TRegEx.Match(Lines[ARow.DstLine - 1], '\bCommandText\s*:=\s*(\w+)\s*;', [roIgnoreCase]);
+  if not Store.Success then Exit(TRegEx.IsMatch(Lines[ARow.DstLine - 1], '\bCommandText' + DIRECTORY, [roIgnoreCase]));
+  { the last store into the variable above the sink decides }
+  var Name: string:= '(?<![\w.])' + TRegEx.Escape(Store.Groups[1].Value);
+  var IsStore: TRegEx:= TRegEx.Create(Name + '\s*:=', [roIgnoreCase]);
+  for var I: Integer:= ARow.DstLine - 1 downto X.ImplStartLine do
+    if IsStore.IsMatch(Lines[I - 1]) then Exit(TRegEx.IsMatch(Lines[I - 1], Name + DIRECTORY, [roIgnoreCase]));
+end;
+
 { 2.9: the user types the WHOLE statement into a memo and no line on the way joins it with other text: a tool that
   runs SQL. An edit box holds a name, a number, a filter: it stays reported. The command line and ReadLn are no such place: a script, a shortcut or a file can fill them, and a program
   that runs such text as SQL is what the rule is for. }
@@ -5111,6 +5160,7 @@ var
   Hops   : Integer;
 begin
   Result:= nil;
+  if SameText(ARule, TAINT_RULE_SQL) and AsksDirectory(X, ARow) then Exit;
   { SLZ-TAINTFP: drop the hits that only sit in record fields nothing downstream reads }
   Hits:= nil;
   for H in AHits do

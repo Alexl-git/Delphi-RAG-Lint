@@ -42,6 +42,8 @@ run without `--only-stale` to preview them. Works with `--unit` and
 ## Reaching it in the IDE
 drag-lint > Generate & Export > Auto-Document Whole Project...
 
+It asks before it writes. Every open file is saved first, and the changed files stay open, so you can read and undo the change.
+
 ## What it needs
 An active project. Unusually for this tool, **no pre-existing index is
 required**: step 1 of the batch is an `index` run, and indexing creates the

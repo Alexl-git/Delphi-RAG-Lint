@@ -27,7 +27,7 @@ const (* v0.40.1: hardcoded version; build stamp resolved at runtime from the
      loaded BPL's file modtime (see PluginBuildTag). Compiler intrinsics
      like the dollar-I DATE/TIME macros emit unquoted strings in Delphi 13
      and don't fit in a const expression. *)
-  PLUGIN_VERSION = 'v2.8.0';
+  PLUGIN_VERSION = 'v2.9.0';
 
   { Stamp every user-visible plugin dialog with the version + the actual
   build time of the BPL the IDE has loaded so the user can verify at a
@@ -801,6 +801,7 @@ uses
   , Winapi.Windows
   , Winapi.ShellAPI
   , DragLint.Plugin.Keyboard
+  , DragLint.Plugin.MessageLoop
   , DragLint.Plugin.CallerFilter   { v(hover-callers scope): pure caret-selection policy }
   , DragLint.Plugin.StatusBar      { SetDragLintNote -- the ONE drag-lint status strip }
   , DragLint.Plugin.LspNotices     { TDLLspNotices -- which server messages reach the Messages pane }
@@ -2197,7 +2198,6 @@ begin
     SetLength(AModel.Returns, JReturns.Count);
     for i:= 0 to JReturns.Count - 1 do
     begin
-      RetStr:= '';
       if JReturns.Items[i] is TJSONString then RetStr:= (JReturns.Items[i] as TJSONString).Value
       else RetStr:= JReturns.Items[i].Value;
       AModel.Returns[i]:= RetStr;
@@ -2951,7 +2951,7 @@ begin
 
         if SigLabel = '' then
         begin
-          IdeShowMessage('drag-lint signatureHelp:'#13#10 + AReply.Format(2));
+          IdeShowMessage('drag-lint: no parameters to show -- put the caret between the parentheses of a call.');
           Exit;
         end;
 
@@ -3413,8 +3413,6 @@ procedure InvokeFormatProjectYadf(Sender: TObject);
 var
   Proj   : string          ;
   Db     : string          ;
-  ProjDir: string          ;
-  Plat   : string          ;
   Units  : TArray<string>  ;
   Unsaved: TArray<string>  ;
   Bat    : string          ;
@@ -3460,9 +3458,6 @@ begin
                 mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
 
   Db:= ResolvePrimaryIndexDb;
-  ProjDir:= ExcludeTrailingPathDelimiter(ExtractFilePath(Proj));
-  Plat   := GetActiveProjectPlatform;
-
   { One `format` per unit: the verb takes a single <file> (verified -- handing it
     a directory answers 'File not found', exit 2). Deliberately NO '|| exit /b 1'
     between the format lines: one unit YADF cannot parse must not abandon the
@@ -3473,7 +3468,7 @@ begin
   for i:= 0 to High(Units) do
     Bat:= Bat + Format('"%s" format "%s"'#13#10, [DLExe64, Units[i]]);
   if Db <> '' then
-    Bat:= Bat + Format('"%s" index "%s" --db "%s" --platform %s'#13#10, [DLExe64, ProjDir, Db, Plat]);
+    Bat:= Bat + BuildProjectIndexCmdLine(DLExe64, Proj, Db, GetActiveProjectPlatform) + sLineBreak;
 
   BatPath:= TPath.Combine(TPath.GetTempPath, 'drag-lint-yadf-project.bat');
   try TFile.WriteAllText(BatPath, Bat, TEncoding.ANSI); except end;
@@ -4860,8 +4855,6 @@ begin
   FJob.TimeoutMs:= 120000;
   FJob.OnDone   :=
     procedure(AExit: Integer; AOut: string)
-    var
-      AS2: IOTAActionServices;
     begin
       if AExit <> 0 then
       begin
@@ -4869,7 +4862,7 @@ begin
         Exit;
       end;
       WarnIfStaleFormsCsv(OutPath);
-      if Supports(BorlandIDEServices, IOTAActionServices, AS2) then AS2.OpenFile(OutPath);
+      DLOpenInEditor(OutPath);
     end;
   JobQueue.Enqueue(FJob);
 end; // procedure
@@ -5039,7 +5032,6 @@ var
   BufText  : string             ;
   Ext      : string             ;
   TmpPath  : string             ;
-  Cfg      : TDragLintSettings  ;
   ExePath  : string             ;
   CmdLine  : string             ;
   TmpStream: TFileStream        ;
@@ -5075,7 +5067,6 @@ begin
     end;
   end;
 
-  Cfg:= LoadSettings;
   ExePath:= DLExe64;
   if not DLEngineFound(ExePath) then Exit;
 
@@ -5363,7 +5354,7 @@ begin
   Result:= EngineExeOrEmpty;
 end;
 
-procedure DLOpenInEditor(const AFilePath: string);
+procedure OpenInEditorNow(const AFilePath: string);
 var
   AS_: IOTAActionServices;
 begin
@@ -5376,13 +5367,19 @@ begin
   end;
 end;
 
+procedure DLOpenInEditor(const AFilePath: string);
+begin
+  var FileName: string:= AFilePath;
+  RunInMessageLoop(procedure begin OpenInEditorNow(FileName); end);
+end;
+
 const
   { A menu report's default limit; a caller with a longer job passes its own. }
   REPORT_TIMEOUT_MS = 180000;
 
 { Run "exe <tail>", capture stdout, write to %TEMP%\<base>, open it in the IDE.
-  ATimeoutMs: the engine's limit (E18 T15: cycles --fix passes CYCLE_FIX_TIMEOUT_MS). }
-procedure DLRunReport(const ACmdTail, ABaseName: string; ATimeoutMs: Integer = REPORT_TIMEOUT_MS);
+  ATimeoutMs: the engine's limit (E18 T15: cycles --fix passes CYCLE_FIX_TIMEOUT_MS). AThenOpen: a file the command writes, opened too. }
+procedure DLRunReport(const ACmdTail, ABaseName: string; ATimeoutMs: Integer = REPORT_TIMEOUT_MS; const AThenOpen: string = '');
 var
   Cmd    : string;
   OutPath: string;
@@ -5416,6 +5413,7 @@ begin
         begin
           ReloadAfterRun(Before);
           DLOpenInEditor(OutPath);
+          DLOpenInEditor(AThenOpen);
         end);
     end).Start;
 end; // procedure
@@ -5488,7 +5486,7 @@ end;
 
 { Open the SOURCE (code) view of AFile and jump to ALine (mirrors the
   Find-Usages nav fix so a form unit lands on the .pas, not the designer). }
-procedure DLNavigateToSource(const AFile: string; ALine: Integer);
+procedure NavigateToSourceNow(const AFile: string; ALine: Integer);
 var
   MS  : IOTAModuleServices;
   Mod_: IOTAModule        ;
@@ -5519,6 +5517,12 @@ begin
     end;
   end;
 end; // procedure
+
+procedure DLNavigateToSource(const AFile: string; ALine: Integer);
+begin
+  var FileName: string:= AFile;
+  RunInMessageLoop(procedure begin NavigateToSourceNow(FileName, ALine); end);
+end;
 
 { v8: resolve a qualified name to its absolute source path via the index -- the
   query JSON now carries "file". '' if not found in ADb. Used by the hover
@@ -5675,8 +5679,7 @@ begin
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   OutCsv:= TPath.Combine(TPath.GetTempPath, 'drag-lint-uses-report.csv');
-  DLRunReport(Format('uses-report --output "%s" --db "%s"', [OutCsv, Db]), 'drag-lint-uses-report-log.txt');
-  DLOpenInEditor(OutCsv);
+  DLRunReport(Format('uses-report --output "%s" --db "%s"', [OutCsv, Db]), 'drag-lint-uses-report-log.txt', REPORT_TIMEOUT_MS, OutCsv);
 end;
 
 procedure InvokeImpact(Sender: TObject);
@@ -7088,7 +7091,7 @@ end;
   the three (avoids inline cmd-quoting hazards); '|| exit /b 1' stops on failure. }
 procedure InvokeAutoDocumentProject(Sender: TObject);
 var
-  Proj, Db, ProjDir, Plat, Bat, BatPath, OutPath: string;
+  Proj, Db, BatPath, OutPath: string;
   MS: IOTAModuleServices;
 begin
   Proj:= GetActiveProjectFile;
@@ -7101,18 +7104,14 @@ begin
     just rewritten -- the one outcome the third step exists to prevent. }
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
-  if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
-  ProjDir:= ExcludeTrailingPathDelimiter(ExtractFilePath(Proj));
-  Plat   := GetActiveProjectPlatform; // Win32/Win64 -> correct conditional-define resolution
-
   if not DLEngineFound(DLExe64) then Exit;
-  Bat:=
-    '@echo off'#13#10 +
-    Format('"%s" index "%s" --db "%s" --platform %s || exit /b 1'#13#10, [DLExe64, ProjDir, Db, Plat]) +
-    Format('"%s" document --project "%s" --apply --db "%s" || exit /b 1'#13#10, [DLExe64, Proj, Db]) +
-    Format('"%s" index "%s" --db "%s" --platform %s'#13#10, [DLExe64, ProjDir, Db, Plat]);
+  if IdeMessageDlg('Write documentation comments into the units of ' + ExtractFileName(Proj) + '?' + sLineBreak + sLineBreak +
+                'Every open file is saved first. The changed files stay open, so the change can be read and undone.',
+                mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+  if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
+
   BatPath:= TPath.Combine(TPath.GetTempPath, 'drag-lint-autodocument.bat');
-  try TFile.WriteAllText(BatPath, Bat, TEncoding.ANSI); except end;
+  TFile.WriteAllText(BatPath, AutoDocumentBatch(DLExe64, Proj, Db, GetActiveProjectPlatform), TEncoding.ANSI);
   OutPath:= TPath.Combine(TPath.GetTempPath, 'drag-lint-autodocument.txt');
 
   DLT('menu', 'enqueue(autodoc: reindex->document->reindex): ' + BatPath);
@@ -7188,8 +7187,7 @@ begin
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   Outp:= TPath.Combine(TPath.GetTempPath, 'drag-lint-graph.dot');
-  DLRunReport(Format('graph --db "%s" --format dot --output "%s"', [Db, Outp]), 'drag-lint-graph-log.txt');
-  DLOpenInEditor(Outp);
+  DLRunReport(Format('graph --db "%s" --format dot --output "%s"', [Db, Outp]), 'drag-lint-graph-log.txt', REPORT_TIMEOUT_MS, Outp);
 end;
 
 procedure InvokeExportObsidian(Sender: TObject);

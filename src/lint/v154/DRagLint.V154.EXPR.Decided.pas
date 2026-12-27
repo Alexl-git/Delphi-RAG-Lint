@@ -95,7 +95,7 @@ type
     function MayBeCall(const APath: string; ALocals: TNameTypes): Boolean;
   end;
 
-  TDecidedWalk = class(TStructWalk<TFacts>)  // dl:ok instability@11df, high-response@11df -- REVIEWED 2026-12-24 RULEFIX27: a private walk of this unit; its base does the tree reading
+  TDecidedWalk = class(TStructWalk<TFacts>)  // dl:ok instability@11df -- REVIEWED 2026-12-24 RULEFIX27: a private walk of this unit; its base does the tree reading
   strict private
     FPath   : string;
     FReader : TReader;
@@ -456,7 +456,7 @@ begin
     if not (AlwaysFalse or AreExclusive(Known, Negated(Atom))) then Continue;
     var IsWhole: Boolean:= SameNode(N, InsideParens(AWhole));
     { `else if` with the very condition of an earlier one is repeated-else-if-condition's; a last, always True one is documentation }
-    if AElseIf and IsWhole and (SameText(Known.Whole, Squash(TextOf(N))) or not (AlwaysFalse or AHasElse)) then Exit;  // dl:ok side-effect-in-short-circuit@eeb8 -- REVIEWED 2026-12-24 RULEFIX27: Squash only builds a string
+    if AElseIf and IsWhole and (SameText(Known.Whole, Squash(TextOf(N))) or not (AlwaysFalse or AHasElse)) then Exit;
     FFound.Add(NodeFinding(FPath, RULE_CONTRADICTION, 'warning', Format('''%s'' is always %s here: ''%s'' on line %d is already known to be %s',
       [Squash(TextOf(N)), if AlwaysFalse then 'False' else 'True', Squash(Known.Text), Known.Line, BoolToStr(Known.Held, True)]), N));
     Exit;
@@ -737,7 +737,7 @@ begin
   if not ACtx.Wants(RULE_CONTRADICTION) then Exit;
   Parsed:= TAstParseCache.Get(ACtx.Path);
   if not Assigned(Parsed.Tree) then Exit;
-  Mode  := MakeParamModeLookup(ACtx.Store, ACtx.LibStore, Parsed.Src);
+  Mode  := MakeParamModeLookup(ACtx.Store, ACtx.LibStore, ACtx.FileId, Parsed.Src);
   Names := TUnitNames.Create(Parsed.Tree.RootNode, Parsed.Src);
   Reader:= TReader.Create(ACtx, Names);
   Found := TList<TLintFinding>.Create;

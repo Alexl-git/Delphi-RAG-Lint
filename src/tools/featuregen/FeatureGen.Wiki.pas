@@ -1077,18 +1077,19 @@ begin
       lSb.Append(CRLF);
     end;
     lSb.Append('## Diagrams and charts' + CRLF + CRLF + 'Every chart question, by its **drag-lint > Reports** caption in RAD Studio. Outside the IDE ask the same question with `charts\src\Ask-Report.ps1 -Question <id>` -- see [Charts and the IDE](Charts-and-the-IDE). Script paths are relative to a repository clone in v1.' + CRLF + CRLF);
-    if pM.Children.ContainsKey(FAMILY_CHART) then
-      for lC in pM.Children[FAMILY_CHART] do
+    var lFamily: TObjectList<TJSONObject>;
+    if pM.Children.TryGetValue(FAMILY_CHART, lFamily) then
+      for lC in lFamily do
       begin
         lId := Str(lC, 'id');
         lSb.Append('* [' + Str(lC, 'title') + '](' + Str(lC, 'wikiPage') + ') -- `' + Copy(lId, Length(CHART_ID_PREFIX) + 1, MaxInt) + '` (' + Str(lC, 'subgroup') + ')' + CRLF);
       end;
     lSb.Append(CRLF + '## Lint rules' + CRLF + CRLF + 'One line per rule, linking the rule reference. Counts: see [Features](Features#linting).' + CRLF + CRLF);
-    if pM.Children.ContainsKey(FAMILY_LINT) then
+    if pM.Children.TryGetValue(FAMILY_LINT, lFamily) then
     begin
       for lR in RuleList(pM) do
         lRules.AddOrSetValue(Str(lR, 'id'), lR);
-      for lC in pM.Children[FAMILY_LINT] do
+      for lC in lFamily do
       begin
         lRid := Str(lC, 'wikiAnchor');
         lR := nil;

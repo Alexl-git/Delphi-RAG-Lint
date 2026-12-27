@@ -37,6 +37,8 @@ type
   strict private
     FStore: ISymbolStore;
     FConstants: TDictionary<string, TPathTruth>;
+    FBooleans: TDictionary<string, Boolean>;   // names of constants that are True or False somewhere; nil = not read yet
+    function IsBooleanName(const AName: string): Boolean;
     function ConstantOf(const APath, AName: string): TPathTruth;
     function Binary(const APath: string; const ASource: TBytes; const ANode: TTSNode): TPathTruth;
   public
@@ -75,6 +77,9 @@ implementation
 uses
   DRagLint.Lint.InReach,
   System.StrUtils
+  , Data.DB
+  , FireDAC.Comp.Client
+  , DRagLint.Storage.SQLite
   , DRagLint.Core.Model
   , DRagLint.V151.CMP.Support
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
@@ -128,13 +133,42 @@ end;
 
 destructor TLiveCode.Destroy;
 begin
+  FBooleans.Free;
   FConstants.Free;
   inherited Destroy;
+end;
+
+{ Whether some constant of that name is True or False. Read once: a condition is mostly a variable, and the lookup of a name like
+  Enabled reads thousands of symbols of a library. }
+function TLiveCode.IsBooleanName(const AName: string): Boolean;
+const
+  SQL_BOOLEANS = 'SELECT DISTINCT lower(name) FROM symbols WHERE kind = ''const'' AND (rtrim(signature) LIKE ''%true'' OR rtrim(signature) LIKE ''%false'')';
+  ESCAPED = '&';
+begin
+  if FBooleans = nil then
+  begin
+    FBooleans:= TDictionary<string, Boolean>.Create;
+    var LQuery: TFDQuery:= TFDQuery.Create(nil);
+    try
+      LQuery.Connection:= (FStore as TSQLiteSymbolStore).GetConnection;
+      LQuery.FetchOptions.Unidirectional:= True;
+      LQuery.Open(SQL_BOOLEANS);
+      while not LQuery.Eof do
+      begin
+        FBooleans.AddOrSetValue(LQuery.Fields[0].AsString, True);
+        LQuery.Next;
+      end;
+    finally
+      LQuery.Free;
+    end;
+  end;
+  Result:= FBooleans.ContainsKey(LowerCase(AName.TrimLeft([ESCAPED])));
 end;
 
 { The value of a constant that the file APath can see. }
 function TLiveCode.ConstantOf(const APath, AName: string): TPathTruth;
 begin
+  if not IsBooleanName(AName) then Exit(ptUnknown);
   var LKey: string:= LowerCase(APath + '|' + AName);
   if FConstants.TryGetValue(LKey, Result) then Exit;
   Result:= ptUnknown;

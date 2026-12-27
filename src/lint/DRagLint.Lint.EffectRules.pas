@@ -727,7 +727,7 @@ type
     function EnclosingIf(const N: TTSNode): TTSNode;
     function OnAbsentSide(const N, AIf: TTSNode; const ARoot, AKey: string): Boolean;
     procedure CollectInserts;
-    function FindGuard(var AInsert: TCacheInsert): Boolean;  // dl:ok query-name-with-effect@2d25 -- REVIEWED 2026-12-24 SELFLZ26: fills the var record it is asked about
+    function FindGuard(var AInsert: TCacheInsert): Boolean;
     function InBatchFill(const AInsert: TCacheInsert): Boolean;
     function AnswerReads(const AInsert: TCacheInsert): Boolean;
     function BuiltinWritesState: Boolean;
@@ -2835,6 +2835,20 @@ begin
   Result:= False;
 end;
 
+{ 2.9 W52: all the routine asks of the application is Terminated, the name of the exe or how many services it holds: values that
+  a worker may read. AAffinity lists what the index found the routine to touch. }
+function OnlyReadsApplication(const AStore: ISymbolStore; const ASym: TSymbol; const AAffinity: string;
+  ALineCache: TDictionary<string, TArray<string>>): Boolean;
+begin
+  if not SameText(Trim(AAffinity), 'Application') then Exit(False);
+  var L: TArray<string>:= LinesOf(AStore.GetFilePath(ASym.FileId), ALineCache);
+  if (L = nil) or (ASym.ImplStartLine <= 0) or (ASym.ImplEndLine > Length(L)) then Exit(False);
+  var Body: string:= string.Join(#10, Copy(L, ASym.ImplStartLine - 1, ASym.ImplEndLine - ASym.ImplStartLine + 1));
+  Body:= TRegEx.Replace(Body, '\{[^}]*\}|\(\*[\s\S]*?\*\)|//[^\n]*|''[^''\n]*''', ' ');
+  Result:= TRegEx.IsMatch(Body, '\bApplication\b', [roIgnoreCase])
+    and not TRegEx.IsMatch(Body, '\bApplication\b(?!\s*\.\s*(?:Terminated|ExeName|ServiceCount)\b)', [roIgnoreCase]);
+end;
+
 function ShortName(const AQName: string): string;
 begin
   var Parts: TArray<string>:= AQName.Split(['.']);
@@ -2906,7 +2920,7 @@ begin
     begin
       if SF.UiAffinity = '' then Continue;
       var U: TSymbol:= SymOf(SF.SymbolId);
-      if (U.Id = 0) or MarshalsItself(AStore, U, LineCache) then Continue;
+      if (U.Id = 0) or MarshalsItself(AStore, U, LineCache) or OnlyReadsApplication(AStore, U, SF.UiAffinity, LineCache) then Continue;
       Visited.Clear;
       Visited.Add(U.Id, True);
       Frontier.Clear;

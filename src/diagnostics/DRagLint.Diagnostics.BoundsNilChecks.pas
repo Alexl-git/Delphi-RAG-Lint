@@ -101,6 +101,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.Math
   , System.Classes
@@ -342,6 +343,7 @@ type
     FEscapes   : TDictionary<string, Boolean>;      { 2.5 BOUNDPERF25: NameEscapes of a whole routine per name and AWithCalls }
     FByRefEv   : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: BoundAt's for-counter / by-reference events per routine and name }
     FRoutineAsk: TDictionary<string, Boolean>;     { 2.5 BOUNDPERF25B: NamedElsewhere per routine and name, with / goto per routine }
+    FFileId: Int64;                               { FFile in FStore; 0 = not indexed }
     FStoreModes: TDictionary<string, string>;     { routine name -> by-value letters of its parameters in the index }
     FSideBudget: Integer;                         { SideOf: expressions left to read for this access }
     FSideWrites: Integer;                         { SideOf: writes passed on the current path }
@@ -661,6 +663,7 @@ begin
   inherited Create;
   FFile:= AFile;
   FStore:= AStore;
+  if Assigned(AStore) then FFileId:= AStore.FindFileIdByPath(AFile);
   FStoreArr:= TDictionary<string, TDeclInfo>.Create;
   FSrc := ASrc;
   FExClass:= if AExClass <> '' then AExClass else DEFAULT_INDEX_GUARD_EXCEPTION;
@@ -2309,7 +2312,7 @@ begin
     if (BareIdent(A.NamedChild(J)) = AX) and not (ArgByValue(Fn, J) or LocalArgByValue(ACall, J) or StoreArgByValue(Fn, J)) then Exit(True);
 end;
 
-{ 1.53 SLZ-IDXFP (PurityStage:1221 BeatProgress(I)): every routine AFn the index knows (lint --db) takes
+{ 1.53 SLZ-IDXFP (PurityStage:1221 BeatProgress(I)): every routine AFn the file can mean (lint --db) takes
   its argument number APos by value; False when it knows none. Cached per name as 'v' / 'r' letters. }
 function TBnRun.StoreArgByValue(const AFn: string; APos: Integer): Boolean;
 var
@@ -2324,7 +2327,7 @@ begin
   begin
     Modes:= '';
     Have:= False;
-    for S in FStore.FindSymbolsByExactName(AFn) do
+    for S in NamedInReach(FStore, FFileId, AFn) do
     begin
       if S.Kind not in [skFunction, skProcedure, skMethod, skConstructor] then Continue;
       One:= '';
@@ -3945,8 +3948,8 @@ begin
   FCalleeLen.Add(Key, Result);
 end;
 
-{ The index facts of the one routine ANm of another unit: a plain routine every same-named symbol of the index agrees
-  on (AFileId -1), or any routine of file AFileId (OWN_FILE: this one). AFrom: its file. '' when none, ambiguous or not known. Cached. }
+{ The index facts of the one routine ANm of another unit: the plain routine that a bare call of this file
+  means (AFileId -1), or any routine of file AFileId (OWN_FILE: this one). AFrom: its file. '' when none, ambiguous or not known. Cached. }
 function TBnRun.StoreFacts(const ANm: string; AFileId: Int64; out AFrom: Int64): string;
 const
   ROUTINES = [skFunction, skProcedure, skMethod, skConstructor, skDestructor];
@@ -3973,7 +3976,9 @@ begin
   end;
   Cnt:= 0;
   One:= Default(TSymbol);
-  for var S: TSymbol in FStore.FindSymbolsByExactName(ANm) do
+  var Named: TArray<TSymbol>:= FStore.FindSymbolsByExactName(ANm);
+  if AFileId < 0 then Named:= BareInReach(FStore, FFileId, Named);
+  for var S: TSymbol in Named do
   begin
     if AFileId >= 0 then
     begin
@@ -4141,12 +4146,12 @@ var
   Listed: TRegEx;
   T: string;
 
-  { every type of that name in the index is such a list }
+  { every type of that name the file can mean is such a list }
   function InStore: Boolean;
   begin
     Result:= False;
     if not Assigned(FStore) then Exit;
-    for var S: TSymbol in FStore.FindSymbolsByExactName(T) do
+    for var S: TSymbol in NamedInReach(FStore, FFileId, T) do
     begin
       if S.Kind in [skConstDecl, skVarDecl, skField, skProperty, skMethod, skFunction, skProcedure] then Continue;
       if not Listed.IsMatch(LowerCase(Trim(S.Signature))) then Exit(False);
@@ -5466,7 +5471,7 @@ begin
 end;
 
 { uINSPRSLT:1871: AName as a const / var array of ANOTHER unit, read from the index (lint --db): its
-  static bounds. Every same-named interface const / var row must be an array with the same bounds. Cached. }
+  static bounds. Every same-named interface const / var row of a used unit must be an array with the same bounds. Cached. }
 function TBnRun.StoreArray(const AName: string; out AInfo: TDeclInfo): Boolean;
 var
   S: TSymbol;
@@ -5478,7 +5483,7 @@ begin
   if not FStoreArr.TryGetValue(AName, AInfo) then
   begin
     Have:= False;
-    for S in FStore.FindSymbolsByExactName(AName) do
+    for S in NamedInReach(FStore, FFileId, AName) do
     begin
       { 1.52.3 IDXRANGE-TP: only an interface declaration is visible to another unit; a routine-local or
         implementation const of the same name (this unit's own are Lookup's) must not make the name ambiguous }
@@ -7578,7 +7583,7 @@ var
     Result:= '';
     if FStore = nil then Exit;
     FileId:= -1;
-    for S in FStore.FindSymbolsByExactName(Nm) do
+    for S in BareInReach(FStore, FFileId, FStore.FindSymbolsByExactName(Nm)) do
     begin
       if not (S.Kind in [skFunction, skProcedure]) then Exit;  // dl:ok nonminimal-bool@63b1 -- REVIEWED 2026-11-18 IDXRANGE3: TTSNode declares Equal but no NotEqual; <> does not compile
       if (FileId >= 0) and (S.FileId <> FileId) then Exit;
@@ -9576,7 +9581,7 @@ function TBnRun.BuiltIndexLists(const AName, AFld: string; AArg: Integer; ALower
     if FDefCount.ContainsKey(AName) then Exit(FFile);
     if FStore = nil then Exit;
     FileId:= -1;
-    for S in FStore.FindSymbolsByExactName(AName) do
+    for S in BareInReach(FStore, FFileId, FStore.FindSymbolsByExactName(AName)) do
     begin
       if (S.Kind <> skFunction) or ((FileId >= 0) and (S.FileId <> FileId)) then Exit;
       FileId:= S.FileId;

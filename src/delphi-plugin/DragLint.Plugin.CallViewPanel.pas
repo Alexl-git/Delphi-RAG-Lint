@@ -32,7 +32,6 @@ type
     FTitle: TStaticText;
     FNotice: TStaticText;
     FPin: TButton;
-    FRefresh: TButton;
     FTree: TTreeView;
     FTimer: TTimer;
     FPressed: TTreeNode;
@@ -155,7 +154,7 @@ begin
   FHead.Height:= ScaleValue(HEAD_H);
   FHead.Parent:= Self;
   FHead.Align:= alTop;
-  FRefresh:= AddButton('btnCallViewRefresh', '&Refresh', 'Ask again, after the index was built again', RefreshClick);
+  AddButton('btnCallViewRefresh', '&Refresh', 'Ask again, after the index was built again', RefreshClick);  // dl:ok function-result-ignored@b481 -- REVIEWED 2026-12-26 W5-3: the panel owns the button, nobody needs to find it again
   FPin:= AddButton('btnCallViewPin', PIN, 'Stay on this symbol; the view stops following the cursor', PinClick);
   FTitle:= TStaticText.Create(Self);
   FTitle.Name:= 'lblCallViewTitle';

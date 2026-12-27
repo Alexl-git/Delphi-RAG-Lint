@@ -433,7 +433,7 @@ begin
     Result := MakeBackup(pConnection, pTable, pIdentity);
   except
     on E: Exception do
-      raise EFrBackupError.Create('no backup, nothing applied: ' + E.Message);
+      Exception.RaiseOuterException(EFrBackupError.Create('no backup, nothing applied: ' + E.Message));
   end;
 end;
 

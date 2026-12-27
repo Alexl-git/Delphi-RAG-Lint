@@ -460,7 +460,7 @@ const
   KNOWN_CAPS: array[0..11] of string = (PM_CAP_READ, PM_CAP_WRITE_NEW, PM_CAP_EXPR_SQL, PM_CAP_ORDER_BY,
     PM_CAP_SKIP_ROWS, PM_CAP_SNAPSHOT, PM_CAP_COUNT_EXACT, PM_CAP_BLOB_STREAM, PM_CAP_TRUNCATE, PM_CAP_TZ,
     PM_CAP_FIELD_META, PM_CAP_FINISH);
-  SECRET_MASK = '***';  // dl:ok hardcoded-credential@e949 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: key NAMES the scrubber masks (password= / pwd=), not a secret value
+  SECRET_MASK = '***';
   SECRET_KEYS: array[0..2] of string = ('password=', 'pwd=', '"password":');
   ASCII_FIRST = #32;
   ASCII_LAST = #126;
@@ -549,7 +549,7 @@ begin
       TJSONObject.TJSONParseOption.RaiseExc]);
   except
     on E: Exception do
-      raise EPipeModError.CreateCode(E_PROTOCOL, 'control frame is not JSON: ' + PmAscii(E.Message));
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_PROTOCOL, 'control frame is not JSON: ' + PmAscii(E.Message)));
   end;
   if (VValue is not TJSONObject) then
   begin

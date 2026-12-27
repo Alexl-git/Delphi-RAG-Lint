@@ -50,7 +50,10 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , System.IOUtils
+  , System.RegularExpressions
   , TreeSitter
+  , DRagLint.Core.Encoding
   , DRagLint.Analysis.Purity
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the shared node names and helpers of the 2.1 rules
   ;
@@ -106,6 +109,7 @@ type
     function IsCursor(const ACall: TEffectCall): Boolean;
     procedure Report(const ANode: TTSNode; const AMessage: string);
     procedure CompareTouches(const ALeft, ARight: TPart);
+    function MovesOn(const AGetter: TEffectCall): Boolean;
     function SameResult(const ALeft, ARight: TEffectCall; const AOperator: string): Boolean;
     procedure CompareCalls(const ALeft, ARight: TPart; const AOperator: string);
     function Together(const AParts: TArray<TPart>; const AOperator: string): TPart;
@@ -216,13 +220,29 @@ begin
     end;
 end;
 
+{ 2.9 W52: the getter counts on from what it finds, Inc(FPos) or FSeed := FSeed * 7: two reads give two values. A getter that fills
+  its cache or adds a text to it does not count. }
+function TOrderScan.MovesOn(const AGetter: TEffectCall): Boolean;
+begin
+  Result:= False;
+  if AGetter.Symbol.ImplStartLine <= 0 then Exit;
+  var LPath: string:= U.Ctx.Store.GetFilePath(AGetter.Symbol.FileId);
+  if not TFile.Exists(LPath) then Exit;
+  var LLines: TArray<string>:= TSourceFile.ReadAllLines(LPath, TEncoding.ANSI);
+  if AGetter.Symbol.ImplEndLine > Length(LLines) then Exit;
+  var LBody: string:= string.Join(sLineBreak, Copy(LLines, AGetter.Symbol.ImplStartLine - 1, AGetter.Symbol.ImplEndLine - AGetter.Symbol.ImplStartLine + 1));
+  for var LField: string in AGetter.Writes do
+    if TRegEx.IsMatch(LBody, '\b(?:Inc|Dec)\s*\(\s*(?:Self\s*\.\s*)?' + LField + '\b|\b' + LField + '\s*:=[^;'']*\b' + LField + '\b(?!\s*[.(\[])[^;'']*;', [roIgnoreCase]) then Exit(True);
+end;
+
 { True when the two calls are the same call and the operator gives one result in either order. }
 function TOrderScan.SameResult(const ALeft, ARight: TEffectCall; const AOperator: string): Boolean;
 begin
-  { 2.8: two reads of one property (Folder and Folder): the getter answers the same, or fills its cache once }
+  { 2.8: two reads of one property (Folder and Folder): the getter answers the same, or fills its cache once.
+    2.9 W52: unless it counts on }
   if (ALeft.Symbol.Id <> 0) and (ALeft.Symbol.Id = ARight.Symbol.Id) and (ALeft.Node.NodeType <> V210_CALL) and  // dl:ok boolean-expression-complexity@9453 -- REVIEWED 2026-12-25: one named case, explained by the comment above
     (ARight.Node.NodeType <> V210_CALL) and
-    ((ALeft.Symbol.Kind = skProperty) or not SameText(U.Low(V210Leaf(ALeft.Node)), ALeft.Symbol.Name)) then Exit(True);
+    ((ALeft.Symbol.Kind = skProperty) or not SameText(U.Low(V210Leaf(ALeft.Node)), ALeft.Symbol.Name)) and not MovesOn(ALeft) then Exit(True);
   if not MatchStr(AOperator, SYMMETRIC) or (U.Low(ALeft.Node) <> U.Low(ARight.Node)) then Exit(False);
   Result:= (AOperator <> OP_ADD) or not ContainsStr(V210ReturnType(ALeft.Symbol.Signature), STRING_MARK);
 end;

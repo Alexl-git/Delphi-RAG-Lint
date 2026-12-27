@@ -119,6 +119,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.JsonFile,
   System.SysUtils, System.IOUtils, System.JSON, System.StrUtils, DragLint.Plugin.CmdQuote;
 
 const
@@ -153,9 +154,9 @@ end;
 function ReadRoot(const pPath: string): TJSONObject;
 begin
   Result:= nil;
-  if not TFile.Exists(pPath) then
+  var Text: string;
+  if not ReadSettled(pPath, TSourceFile.ReadSettings, Text) then { 2.7 LOCK27: outside the try -- a file that cannot be read is told }
     Exit;
-  var Text: string:= TSourceFile.ReadSettings(pPath); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
   var V: TJSONValue:= nil;
   try
     V:= TJSONObject.ParseJSONValue(Text);
@@ -220,10 +221,10 @@ end;
 
 procedure SaveAiPageSettings(const pPath: string; const pSettings: TAiPageSettings);
 begin
-  var Root:= ReadRoot(pPath);
+  var Held: IInterface:= LockForUpdate(pPath);  // dl:ok write-only-local@20f8 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
+  var Text: string;
+  var Root: TJSONObject:= if ReadSettled(pPath, TSourceFile.ReadSettings, Text) then ParseForUpdate(pPath, Text) else TJSONObject.Create;
   try
-    if Root = nil then
-      Root:= TJSONObject.Create;
     var Sec: TJSONObject:= nil;
     if not Root.TryGetValue<TJSONObject>(SECTION_KEY, Sec) then
     begin
@@ -238,7 +239,7 @@ begin
     SetPair(Sec, 'maxTokens', TJSONNumber.Create(pSettings.MaxTokens));
     SetPair(Sec, 'timeoutSec', TJSONNumber.Create(pSettings.TimeoutSec));
     TDirectory.CreateDirectory(TPath.GetDirectoryName(pPath));
-    TFile.WriteAllText(pPath, Root.Format(2), TEncoding.UTF8);
+    WriteFileAtomic(pPath, TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(Root.Format(2)));
   finally
     Root.Free;
   end;

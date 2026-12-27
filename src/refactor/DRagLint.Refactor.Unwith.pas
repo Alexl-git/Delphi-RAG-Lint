@@ -1587,7 +1587,7 @@ begin
     end;
     { The tree's offsets are into the UTF-8 form of the file. It must convert back byte for byte. }
     Fmt:= TTextFileFormat.Decode(DiskBytes, DiskText);
-    var RoundTrip:= Fmt.Encode(TEncoding.UTF8.GetString(FRaw));
+    var RoundTrip:= Fmt.Encode(TEncoding.UTF8.GetString(FRaw), FFile);
     if (Length(RoundTrip) <> Length(DiskBytes)) or ((Length(DiskBytes) > 0) and not CompareMem(@RoundTrip[0], @DiskBytes[0], Length(DiskBytes))) then
     begin
       RefuseAll(Withs, CUwEncoding, 'the file''s encoding or line breaks would not survive the rewrite');
@@ -1644,7 +1644,7 @@ begin
     var NewRaw: TBytes;
     SetLength(NewRaw, Out1.Size);
     if Out1.Size > 0 then Move(Out1.Bytes[0], NewRaw[0], Out1.Size);
-    pPlan.NewBytes:= pFmt.Encode(TEncoding.UTF8.GetString(NewRaw));
+    pPlan.NewBytes:= pFmt.Encode(TEncoding.UTF8.GetString(NewRaw), FFile);
     pPlan.NewUtf8 := NewRaw;
     { Map every proof point to its position after the rewrite. }
     var NewStarts: TList<Integer>:= TList<Integer>.Create;

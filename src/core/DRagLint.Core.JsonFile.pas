@@ -44,6 +44,46 @@ uses
   System.JSON,
   System.SysUtils;
 
+type
+  /// <summary>Another program changes the file and was not ready in time. Nothing was written; the message names the file.</summary>
+  EFileBusy = class(Exception);
+
+  /// <summary>The file holds no JSON object, so it is not written over. The message names the file.</summary>
+  EFileNotJson = class(Exception);
+
+  /// <summary>Reads the text of a file.</summary>
+  TFileReader = reference to function(const APath: string): string;
+
+/// <summary>Takes the lock of one file for a read, a change and a write that belong together.</summary>
+/// <param name="APath">The file; it need not exist. Every program derives the lock from the full path in lower case.</param>
+/// <returns>The held lock. It is given back when the last reference goes, in the thread that took it.</returns>
+/// <exception cref="EFileBusy">Another program held the lock for 30 s, or for 2 s in the main thread of a program with windows.</exception>
+/// <remarks>A named mutex, for all sessions of the machine; the same thread may take it again (WriteFileAtomic does). Read the file
+/// AFTER taking it: what was read before may be old. Show no dialog while it is held. A holder that dies gives it back.</remarks>
+function LockForUpdate(const APath: string): IInterface;
+
+/// <summary>Is the file there? A file that is just being replaced counts as there.</summary>
+/// <param name="APath">The file; '' = False.</param>
+/// <returns>False when no program is replacing it and it is not there; a file this process has seen before gets one second to come back.</returns>
+/// <remarks>Windows shows a replaced file as missing for a moment (86 ms measured). Use it in place of FileExists wherever "missing" means
+/// "take the defaults". Thread-safe.</remarks>
+function SettledFileExists(const APath: string): Boolean;
+
+/// <summary>Reads a file that other programs replace.</summary>
+/// <param name="APath">The file; '' = False.</param>
+/// <param name="ARead">Reads it, normally TSourceFile.ReadSettings; its exceptions go through.</param>
+/// <param name="AText">The text; '' when the file is not there.</param>
+/// <returns>False when the file is not there (see SettledFileExists).</returns>
+/// <remarks>Reads under the lock of the file; when that is not free in time it reads without it.</remarks>
+function ReadSettled(const APath: string; const ARead: TFileReader; out AText: string): Boolean;
+
+/// <summary>Parses the text of a file that is about to be changed.</summary>
+/// <param name="APath">The file, for the message.</param>
+/// <param name="AText">Its text.</param>
+/// <returns>The object; the caller frees it.</returns>
+/// <exception cref="EFileNotJson">The text is no JSON object: the file must not be written over.</exception>
+function ParseForUpdate(const APath, AText: string): TJSONObject;  // dl:ok unused-public-symbol@62f0 -- REVIEWED 2026-12-26 W5-7: called by the config writer and the options pages of the IDE plugin, which is another project
+
 /// <summary>Writes ARoot over APath: pretty-printed, UTF-8 with NO byte-order
 /// mark, swapped into place with one atomic filesystem operation.</summary>
 /// <param name="APath">The file to replace. It need not already exist.</param>
@@ -83,17 +123,175 @@ function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer = 2): string;
 /// <param name="ABytes">The whole new content.</param>
 /// <exception cref="EOSError">The swap failed (read-only target, or another program held it for more than 5 s); APath is
 /// untouched and no temporary file stays.</exception>
+/// <exception cref="EFileBusy">The lock of the file was not free in time; APath is untouched.</exception>
 /// <remarks>The content goes into a temporary file of its own beside APath (name with process id and a counter), then one
-/// MoveFileEx replaces APath, so APath is never missing and never partly written. Of parallel savers the last one wins.
-/// Thread-safe.</remarks>
+/// MoveFileEx replaces APath, so APath is never partly written. Windows can show it as missing for a moment: readers ask
+/// SettledFileExists. Of parallel savers the last one wins; a saver that changes a part of the file holds LockForUpdate from
+/// its read to its write. Thread-safe.</remarks>
 procedure WriteFileAtomic(const APath: string; const ABytes: TBytes);
 
 implementation
 
 uses
   System.IOUtils
+  , System.Generics.Collections
+  , System.Hash
+  , System.SyncObjs
   , Winapi.Windows   { MoveFileEx / MOVEFILE_REPLACE_EXISTING -- the atomic swap }
   ;
+
+const
+  CONSOLE_WAIT_MS = 30000;
+  WINDOW_WAIT_MS  = 2000; { the main thread of the IDE paints nothing meanwhile }
+  AWAY_MS         = 1000;
+  LOOK_MS         = 10;
+  MS_PER_SECOND   = 1000;
+  { Signed-in users may wait for a lock and give it back, no more: an engine started as administrator and the IDE share a file }
+  LOCK_RIGHTS     = SYNCHRONIZE or MUTEX_MODIFY_STATE;
+  LOCK_ACCESS     = 'D:(A;;0x100001;;;AU)';
+  SDDL_REVISION   = 1;
+
+{ Not in Winapi.Windows; its CreateMutexEx imports a name that kernel32 does not export, and the program does not start }
+function ConvertStringSecurityDescriptorToSecurityDescriptorW(StringSecurityDescriptor: LPCWSTR; StringSDRevision: DWORD;
+  var SecurityDescriptor: Pointer; SecurityDescriptorSize: PULONG): BOOL; stdcall; external advapi32;
+function CreateMutexExW(lpMutexAttributes: PSecurityAttributes; lpName: LPCWSTR; dwFlags, dwDesiredAccess: DWORD): THandle; stdcall; external kernel32;
+
+type
+  { The held mutex of one file }
+  TUpdateLock = class(TInterfacedObject)
+  strict private
+    FMutex: THandle;
+    FHeld : Boolean;
+  public
+    constructor Create(const APath: string);
+    destructor Destroy; override;
+  end;
+
+var
+  GSeen    : TDictionary<string, Boolean>; { full lower-case paths of files that were there }
+  GSeenLock: TCriticalSection;
+
+function PathKey(const APath: string): string;
+begin
+  Result:= ExpandFileName(APath).ToLowerInvariant;
+end;
+
+{ A backslash is not allowed in the name and MAX_PATH is its limit: hence the hash. }
+function MutexName(const APath: string): string;
+begin
+  Result:= 'Global\drag-lint-file-' + THashSHA2.GetHashString(PathKey(APath));
+end;
+
+function WaitLimitMs: Cardinal;
+begin
+  Result:= if not IsConsole and (GetCurrentThreadId = MainThreadID) then WINDOW_WAIT_MS else CONSOLE_WAIT_MS;
+end;
+
+{ True = this thread holds it now; an abandoned one (its holder died) counts: the file itself is whole at every moment. }
+function TakeMutex(AMutex: THandle): Boolean;
+begin
+  var Answer: DWORD:= WaitForSingleObject(AMutex, WaitLimitMs);
+  Result:= (Answer = WAIT_OBJECT_0) or (Answer = WAIT_ABANDONED);
+end;
+
+constructor TUpdateLock.Create(const APath: string);
+begin
+  inherited Create;
+  var Attributes: TSecurityAttributes:= Default(TSecurityAttributes);
+  Attributes.nLength:= SizeOf(Attributes);
+  if not ConvertStringSecurityDescriptorToSecurityDescriptorW(LOCK_ACCESS, SDDL_REVISION, Attributes.lpSecurityDescriptor, nil) then RaiseLastOSError;
+  try
+    FMutex:= CreateMutexExW(@Attributes, PChar(MutexName(APath)), 0, LOCK_RIGHTS);
+    if FMutex = 0 then
+      raise EFileBusy.CreateFmt('%s was not changed: it cannot be locked against other programs (%s)', [APath, SysErrorMessage(GetLastError)]);
+  finally
+    LocalFree(HLOCAL(Attributes.lpSecurityDescriptor));
+  end;
+  FHeld:= TakeMutex(FMutex);
+  if not FHeld then
+    raise EFileBusy.CreateFmt('%s was not changed: another drag-lint program is changing it and was not ready after %d s. Try again',
+      [APath, WaitLimitMs div MS_PER_SECOND]);
+end;
+
+destructor TUpdateLock.Destroy;
+begin
+  if FHeld then ReleaseMutex(FMutex);
+  if FMutex <> 0 then CloseHandle(FMutex);
+  inherited Destroy;
+end;
+
+function LockForUpdate(const APath: string): IInterface;
+begin
+  Result:= TUpdateLock.Create(APath);
+end;
+
+function WasSeen(const APath: string): Boolean;
+begin
+  GSeenLock.Enter;
+  try
+    Result:= GSeen.ContainsKey(PathKey(APath));
+  finally
+    GSeenLock.Leave;
+  end;
+end;
+
+procedure NoteSeen(const APath: string; AThere: Boolean);
+begin
+  GSeenLock.Enter;
+  try
+    if AThere then GSeen.AddOrSetValue(PathKey(APath), True) else GSeen.Remove(PathKey(APath));
+  finally
+    GSeenLock.Leave;
+  end;
+end;
+
+function SettledFileExists(const APath: string): Boolean;
+begin
+  if APath = '' then Exit(False);
+  Result:= FileExists(APath);
+  if not Result then
+  begin
+    { a saver at work holds the mutex; without one there is none to open }
+    var Mutex: THandle:= OpenMutex(LOCK_RIGHTS, False, PChar(MutexName(APath)));
+    if Mutex <> 0 then
+    try
+      if TakeMutex(Mutex) then ReleaseMutex(Mutex);
+    finally
+      CloseHandle(Mutex);
+    end;
+    Result:= FileExists(APath);
+    var Start: UInt64:= GetTickCount64;
+    var Seen: Boolean:= not Result and WasSeen(APath);
+    while Seen and not Result and (GetTickCount64 - Start < AWAY_MS) do
+    begin
+      Sleep(LOOK_MS);
+      Result:= FileExists(APath);
+    end;
+  end;
+  NoteSeen(APath, Result);
+end;
+
+function ReadSettled(const APath: string; const ARead: TFileReader; out AText: string): Boolean;
+begin
+  AText:= '';
+  if APath = '' then Exit(False);
+  var Held: IInterface:= nil;  // dl:ok write-only-local@7f8f -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
+  try
+    Held:= LockForUpdate(APath);
+  except
+    on EFileBusy do Held:= nil; { a reader changes nothing: it goes on without the lock }
+  end;
+  Result:= SettledFileExists(APath);
+  if Result then AText:= ARead(APath);
+end;
+
+function ParseForUpdate(const APath, AText: string): TJSONObject;
+begin
+  var Value: TJSONValue:= TJSONObject.ParseJSONValue(AText);
+  if Value is TJSONObject then Exit(TJSONObject(Value));
+  Value.Free;
+  raise EFileNotJson.CreateFmt('%s was not changed: it is not a JSON object. Repair the file, then save again', [APath]);
+end;
 
 function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer): string;
 const
@@ -119,62 +317,17 @@ end;
 var
   GTempCounter: Integer;
 
-{ not in Winapi.Windows; the class is an enumeration of four bytes }
-function SetFileInformationByHandle(pFile: THandle; pClass: Integer; pInfo: Pointer; pSize: DWORD): BOOL; stdcall; external kernel32;
-
-/// Renames pFrom over pTo in one step: a reader finds the old file or the new one at every moment. MoveFileEx takes the old name
-/// away first and gives the new file that name after it: on a busy machine the file was missing for a moment (2 of 25 runs of the
-/// save race test). False with the last error set when it did not work; where the file system has no such rename, MoveFileEx does it.
-function SwapIn(const pFrom, pTo: string): Boolean;
-type
-  { FILE_RENAME_INFO of the Windows SDK, with the flags of FileRenameInfoEx }
-  TRenameInfo = record
-    Flags     : DWORD  ;
-    Root      : THandle;
-    NameLength: DWORD  ;
-    Name      : array[0..0] of Char;
-  end;
-  PRenameInfo = ^TRenameInfo;
-const
-  RENAME_INFO_EX    = 22; { FileRenameInfoEx of FILE_INFO_BY_HANDLE_CLASS }
-  REPLACE_IF_EXISTS = 1;
-  POSIX_SEMANTICS   = 2;
-begin
-  var Err: DWORD:= ERROR_NOT_SUPPORTED;
-  var Source: THandle:= CreateFile(PChar(pFrom), GENERIC_WRITE or _DELETE, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING, 0, 0);
-  if Source <> INVALID_HANDLE_VALUE then
-  try
-    FlushFileBuffers(Source);
-    var Target: string:= ExpandFileName(pTo);
-    var Buffer: TBytes;
-    SetLength(Buffer, SizeOf(TRenameInfo) + Length(Target) * SizeOf(Char)); { zeroed: the name ends with #0 }
-    var Info: PRenameInfo:= PRenameInfo(Buffer);
-    Info.Flags:= REPLACE_IF_EXISTS or POSIX_SEMANTICS;
-    Info.NameLength:= Length(Target) * SizeOf(Char);
-    Move(PChar(Target)^, Info.Name, Info.NameLength);
-    if SetFileInformationByHandle(Source, RENAME_INFO_EX, Info, Length(Buffer)) then Exit(True);
-    Err:= GetLastError;
-  finally
-    CloseHandle(Source);
-  end;
-  if (Err = ERROR_ACCESS_DENIED) or (Err = ERROR_SHARING_VIOLATION) then
-  begin
-    SetLastError(Err);
-    Exit(False);
-  end;
-  Result:= MoveFileEx(PChar(pFrom), PChar(pTo), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH);
-end;
-
 procedure WriteFileAtomic(const APath: string; const ABytes: TBytes);
 const
   WAIT_MS  = 5000; { another saver's rename or a reader holds the target for milliseconds }
   RETRY_MS = 2;
 begin
+  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local@9784 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   var Tmp: string:= Format('%s.%x.%x.tmp', [APath, GetCurrentProcessId, AtomicIncrement(GTempCounter)]);
   try
     TFile.WriteAllBytes(Tmp, ABytes);
     var Start: UInt64:= GetTickCount64;
-    while not SwapIn(Tmp, APath) do
+    while not MoveFileEx(PChar(Tmp), PChar(APath), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) do
     begin
       var Err: Cardinal:= GetLastError;
       var Attr: Cardinal:= GetFileAttributes(PChar(APath));
@@ -187,6 +340,7 @@ begin
     System.SysUtils.DeleteFile(Tmp);
     raise;
   end; // try
+  NoteSeen(APath, True);
 end;
 
 procedure WriteJsonFileAtomic(const APath: string; ARoot: TJSONObject);
@@ -232,5 +386,13 @@ begin
     started with. }
   WriteFileAtomic(APath, TEncoding.UTF8.GetBytes(JsonText));
 end;
+
+initialization
+  GSeenLock:= TCriticalSection.Create;
+  GSeen:= TDictionary<string, Boolean>.Create;
+
+finalization
+  GSeen.Free;
+  GSeenLock.Free;
 
 end.

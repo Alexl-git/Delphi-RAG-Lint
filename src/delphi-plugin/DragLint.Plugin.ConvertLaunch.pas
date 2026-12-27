@@ -97,6 +97,7 @@ uses
   , DragLint.Plugin.ConvertRequest
   , DragLint.Plugin.DbResolver
   , DragLint.Plugin.ExeResolver
+  , DragLint.Plugin.MessageLoop
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.Settings
   , DragLint.Plugin.Telemetry
@@ -220,7 +221,7 @@ begin
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then Result:= MS.FindModule(pPas);
 end;
 
-procedure ReopenUnit(const pPas: string);
+procedure ReopenNow(const pPas: string);
 var
   MS    : IOTAModuleServices;
   Module: IOTAModule        ;
@@ -235,6 +236,12 @@ begin
   except
     on E: Exception do DLT(LOG_TOPIC, 'reopen failed: ' + E.ClassName + ': ' + E.Message);
   end;
+end;
+
+procedure ReopenUnit(const pPas: string);
+begin
+  var FileName: string:= pPas;
+  RunInMessageLoop(procedure begin ReopenNow(FileName); end);
 end;
 
 { ---- the child ---- }

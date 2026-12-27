@@ -420,7 +420,7 @@ begin
     raise ESiteOutDir.CreateFmt('%s is not empty and holds no %s: give an empty or new folder (nothing was written)',
       [Dir, SITE_MARKER]);
   { a previous site: regenerated in place (Execute writes changed files only, then RemoveStalePages) }
-  var Marker:= TFile.ReadAllText(TPath.Combine(Dir, SITE_MARKER));  // dl:ok taint-path-traversal@c166 -- REVIEWED 2026-12-25: the folder is the --output the user gave
+  var Marker:= TFile.ReadAllText(TPath.Combine(Dir, SITE_MARKER));
   FWasWiki:= Marker.StartsWith(WIKI_MARKER);
   FHadSource:= Marker.TrimRight.EndsWith(SOURCE_MARKER);
   FHadGuides:= Marker.Contains(LF + GUIDES_MARKER + LF);

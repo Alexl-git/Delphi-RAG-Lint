@@ -60,6 +60,7 @@ uses
   , Vcl.Forms
   , Vcl.StdCtrls
   , Vcl.Graphics
+  , Vcl.Themes
   , ConvRules.Glyph  // dl:unit ConvRules.Glyph accepted -- GLYPH_COUNT_EXPR travels with the count-link rules this dialog shows (CountLinkIssueFor)
   ;
 
@@ -195,7 +196,7 @@ begin
   else if CheckGlyphExprText(T, Err) then
     Err:= CountLinkIssueFor(FOpts.BlockNodes, FOpts.Link, FOpts.FromPath, T);
   FCheck.Caption   := if Err = '' then CHECK_OK else Err;
-  FCheck.Font.Color:= if Err = '' then clWindowText else clRed;
+  FCheck.Font.Color:= if Err = '' then StyleServices.GetSystemColor(clWindowText) else TDLTheme.Semantic(dscError);
   FOk.Enabled:= Err = '';
   // a count link needs no count link of its own
   FCountBox.Visible:= (FOpts.CountTarget <> '') and (Err = '') and not SameText(T, GLYPH_COUNT_EXPR);

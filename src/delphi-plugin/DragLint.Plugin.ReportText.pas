@@ -489,6 +489,17 @@ function ActiveIndexAmong(const pIndexes: TArray<string>; const pActiveDb: strin
 /// <returns>pCmdLine with --db added.</returns>
 function AskCmdLineOnIndex(const pCmdLine, pDb: string): string;
 
+/// <summary>What the user is asked when `drag-lint ask` refused a question that compares two indexes.</summary>
+/// <param name="pOutput">The captured stdout+stderr of a run that exited 1.</param>
+/// <returns>The question; '' when the refusal has another reason.</returns>
+function OtherIndexQuestion(const pOutput: string): string;
+
+/// <summary>The same question with the index it is compared with.</summary>
+/// <param name="pCmdLine">A command line of BuildAskCmdLine.</param>
+/// <param name="pDb">The other index file.</param>
+/// <returns>pCmdLine with --counterpart-db added.</returns>
+function AskCmdLineWithOtherIndex(const pCmdLine, pDb: string): string;
+
 /// <summary>The name `drag-lint ask` refused because several symbols carry it.</summary>
 /// <param name="pOutput">The captured stdout+stderr of a run that exited 1.</param>
 /// <param name="pName">The name as the user typed it: the target, or the second routine of a path question.</param>
@@ -795,6 +806,25 @@ end;
 function AskCmdLineOnIndex(const pCmdLine, pDb: string): string;
 begin
   Result:= pCmdLine + ' --db ' + QuoteCmdArgAlways(pDb);
+end;
+
+function OtherIndexQuestion(const pOutput: string): string;
+const
+  WANTS_OTHER = 'give --counterpart-db';
+  EARLIER     = 'needs the before side';
+begin
+  Result:= '';
+  if not ContainsText(pOutput, WANTS_OTHER) then Exit;
+  Result:= if ContainsText(pOutput, EARLIER) then
+      'This question compares the project with an earlier state of it: a copy of its index that was kept at that time.'
+    else
+      'This question compares two programs that talk to each other. It needs the index of the other one, for example the server of this client.';
+  Result:= Result + sLineBreak + sLineBreak + 'Choose that index file (.sqlite) now?';
+end;
+
+function AskCmdLineWithOtherIndex(const pCmdLine, pDb: string): string;
+begin
+  Result:= pCmdLine + ' --counterpart-db ' + QuoteCmdArgAlways(pDb);
 end;
 
 function AmbiguousTargetsOf(const pOutput: string; out pName: string; out pPlaces: TArray<string>; out pMore: Integer): TArray<string>;

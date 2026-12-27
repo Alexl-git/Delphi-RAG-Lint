@@ -64,6 +64,7 @@ function IntrinsicUse(const ACallee: string; AIndex: Integer): TIntrinsicUse;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   DRagLint.Core.Model,
   DRagLint.Diagnostics.LeakProof,
   System.IOUtils,
@@ -234,7 +235,7 @@ var
       and (ARead.Store.FindReferenceAt(ARead.FileId, Integer(AName.StartPoint.Row) + 1, Integer(AName.StartPoint.Column) + 1).SymbolId > 0);
   end;
 
-  { ACallee is a bare name inside a method and a method of that name exists somewhere: it may be the one of the class or of an
+  { ACallee is a bare name inside a method and a method of that name is in reach: it may be the one of the class or of an
     ancestor, which no lookup by name tells from a routine of a unit. The same goes for a variable of that name: a routine of a
     DLL that is bound at run time. }
   function MayBeOther(const ACallee: TTSNode): Boolean;
@@ -242,8 +243,12 @@ var
     if (ACallee.NodeType <> 'identifier') or (ARead.Store = nil) then Exit(False);
     for var From: ISymbolStore in [ARead.Store, ARead.LibStore] do
       if From <> nil then
-        for var Sym: TSymbol in From.FindSymbolsByNameAnyCase(NodeText(ACallee, ARead.Src)) do
+      begin
+        var Named: TArray<TSymbol> := From.FindSymbolsByNameAnyCase(NodeText(ACallee, ARead.Src));
+        if From = ARead.Store then Named := BareInReach(ARead.Store, ARead.FileId, Named);
+        for var Sym: TSymbol in Named do
           if Sym.Kind in [skMethod, skVarDecl] then Exit(True);
+      end;
     Result := False;
   end;
 

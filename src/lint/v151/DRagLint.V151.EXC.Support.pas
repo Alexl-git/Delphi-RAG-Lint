@@ -1380,7 +1380,7 @@ begin
     Result:= 0;
     { AClassOrig is an ancestor already: its own members count (2.9) }
     Todo.Add(TPair<ISymbolStore, Int64>.Create(FStore, Cls.Id));
-    for Anc in FStore.GetTransitiveAncestors(Cls.Id) do  // dl:ok maybe-used-before-assignment@4d95 -- REVIEWED 2026-11-14 v151 INT: assigned on the path where the Seen flag is set; the Exit on not Seen guards the use
+    for Anc in FStore.GetTransitiveAncestors(Cls.Id) do
     begin
       if Anc.Resolved and (Anc.SymbolId > 0) then
       begin
@@ -1677,7 +1677,7 @@ begin
 end;
 
 { message-handler-without-inherited. }
-procedure TExcRun.CheckMessageHandler(const ADef: TTSNode; const AInfo: TExcMethodInfo);  // dl:ok too-many-exit-points@edf1 -- REVIEWED 2026-11-14 v151 INT: guard clauses per syntax shape; each early exit is a classification
+procedure TExcRun.CheckMessageHandler(const ADef: TTSNode; const AInfo: TExcMethodInfo);  // dl:ok too-many-exit-points@1557 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 11, more branches of the same kind, the reason stands; REVIEWED 2026-11-14 v151 INT: guard clauses per syntax shape; each early exit is a classification
 var
   Body, Hdr: TTSNode;
   Stmts    : TList<TTSNode>;
@@ -1734,7 +1734,7 @@ var
   Vis      : string;
   Bare     : TTSNode;
 begin
-  if AInfo.IsOverride or AInfo.IsReintro or AInfo.IsMessage or AInfo.IsVirtual or AInfo.IsCtorDtor  // dl:ok boolean-expression-complexity@bd59 -- REVIEWED 2026-11-14 v151 INT: one flat predicate over fixed values; splitting it does not make it clearer
+  if AInfo.IsOverride or AInfo.IsReintro or AInfo.IsMessage or AInfo.IsVirtual or AInfo.IsCtorDtor
      or AInfo.IsClassProc then Exit;
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') or not FindBareInherited(Body, Bare) then Exit;
@@ -1824,6 +1824,13 @@ begin
     + '(?:inherited\b[^;]*;' + BLANK + ')?end\s*;', [roIgnoreCase, roMultiLine]).Count);
 end;
 
+{ 2.9 W52: a constructor of this name leaves a descendant free to make the object without it: Create.. is asked for itself, and
+  Attach, Open and the like put an object around something that exists. }
+function LeavesChoice(const AConstructor: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(AConstructor, '^(Create|Attach|Open|Wrap|From|Load|Copy|Clone)', [roIgnoreCase]);
+end;
+
 function TExcRun.UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
 begin
   var Path: string:= AStore.GetFilePath(AFileId);
@@ -1834,13 +1841,24 @@ end;
 
 function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
 
+  { 2.9 W52: the only constructors of the class have other names: whoever makes the object must run one of them }
+  function NoneIsCreate(const AIn: ISymbolStore; AClassId: Int64): Boolean;
+  begin
+    for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
+      if (Mem.Kind = skConstructor) and LeavesChoice(Mem.Name) then Exit(False);
+    Result:= True;
+  end;
+
   function Declares(const AIn: ISymbolStore; AClassId: Int64): Boolean;
   begin
     Result:= False;
     for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
+    begin
       { a constructor under another name (Attach, Open) is another way to make the object, nobody calls it from Create }
-      if (if AHook = '' then (Mem.Kind = AKind) and ((AKind <> skConstructor) or StartsText('Create', Mem.Name)) else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
+      var OtherWay: Boolean:= (AKind = skConstructor) and (Mem.Kind = AKind) and not StartsText('Create', Mem.Name) and not NoneIsCreate(AIn, AClassId);
+      if (if AHook = '' then (Mem.Kind = AKind) and not OtherWay else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
          and not HasEmptyBody(UnitText(AIn, Mem.FileId), AIn.GetSymbolById(AClassId).Name, Mem.Name) then Exit(True);
+    end;
   end;
 
 begin
@@ -1898,8 +1916,12 @@ begin
     var Par: string:= Cls.Parents[0];
     if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook, {AInFile=}True));
     if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, AHook) then Exit(1);
+    { 2.9 W52: no constructor of the class is called Create.., so the one it has is the only way to make the object }
+    var AnyName: Boolean:= True;
     for var MI: TExcMethodInfo in Cls.Methods.Values do
-      if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and MI.Name.StartsWith('create') else MI.IsDestructor)
+      if MI.IsConstructor and LeavesChoice(MI.Name) then AnyName:= False;
+    for var MI: TExcMethodInfo in Cls.Methods.Values do
+      if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and (AnyName or MI.Name.StartsWith('create')) else MI.IsDestructor)
          and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, MI.Name) then Exit(1);
   end;
   Result:= -1;

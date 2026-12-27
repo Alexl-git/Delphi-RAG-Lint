@@ -982,14 +982,17 @@ var
   end;
 
   { 2.8 PREC28-B: True when an interface of the project or of the library declares a method of this name. By name only: which of
-    the interfaces the class lists (or their ancestors) it is does not matter to a rule that would rather stay silent. }
+    the interfaces the class lists (or their ancestors) it is does not matter to a rule that would rather stay silent.
+    2.9: an interface of the project counts when this file sees it, or a class of this file inherits it. }
   function IsInterfaceMethodName(const AName: string): Boolean;
 
     function DeclaredIn(const AIndex: ISymbolStore): Boolean;
     begin
       Result:= False;
       if not Assigned(AIndex) then Exit;
-      for var Sym: TSymbol in AIndex.FindSymbolsByNameOfKinds(AName, [skMethod, skFunction, skProcedure]) do
+      var Named: TArray<TSymbol>:= AIndex.FindSymbolsByNameOfKinds(AName, [skMethod, skFunction, skProcedure]);
+      if AIndex = AStore then Named:= BareInReach(AStore, AFileId, Named);
+      for var Sym: TSymbol in Named do
         if (Sym.ParentId > 0) and (AIndex.GetSymbolById(Sym.ParentId).Kind = skInterface) then Exit(True);
     end;
 
@@ -1007,6 +1010,47 @@ var
     only when an indexed interface declares its name; any other private helper is
     still checked. }
   procedure CollectInterfaceImplNames(const AClassNode: TTSNode);
+
+    { 2.9 W52: a method AMethod of the class can stand for one of an interface it lists: one of these, or an interface they
+      extend, declares the name. A listed name that no index knows may declare anything. }
+    function ListedInterfaceAsks(const AMethod: string): Boolean;
+
+      function Asks(const AIndex: ISymbolStore; const AIntf: TSymbol): Boolean;  // dl:ok routine-nesting-depth@9567 -- one question asked of two indexes, used in this routine only
+      begin
+        for var Sym: TSymbol in AIndex.FindAllChildSymbols(AIntf.Id) do
+          if SameText(Sym.Name, AMethod) then Exit(True);
+        Result:= False;
+        for var Up: TTypeAncestor in AIndex.GetTransitiveAncestors(AIntf.Id) do
+          if Up.Resolved then
+          begin
+            for var Sym: TSymbol in AIndex.FindAllChildSymbols(Up.SymbolId) do
+              if SameText(Sym.Name, AMethod) then Exit(True);
+          end
+          else if not MatchText(Up.Name, ['IInterface', 'IUnknown', 'IInvokable', 'IDispatch']) then Exit(True);
+      end;
+
+    begin
+      for var K: Integer:= 0 to AClassNode.NamedChildCount - 1 do
+      begin
+        if AClassNode.NamedChild(K).NodeType <> 'typeref' then Continue;
+        var Listed: string:= Trim(NodeStr(AClassNode.NamedChild(K)));
+        Listed:= Copy(Listed, LastDelimiter('.', Listed) + 1, MaxInt);
+        if Listed.Contains('<') then Exit(True);
+        var Known: Boolean:= False;
+        for var Index: ISymbolStore in [AStore, ALibStore] do
+          if Assigned(Index) then
+            for var Sym: TSymbol in InReach(Index, if Index = AStore then AFileId else 0, Index.FindSymbolsByNameAnyCase(Listed)) do
+            begin
+              if Sym.Kind = skClass then Known:= True;
+              if Sym.Kind <> skInterface then Continue;
+              Known:= True;
+              if Asks(Index, Sym) then Exit(True);
+            end;
+        if not Known and not MatchText(Listed, ['TObject', 'TInterfacedObject', 'IInterface', 'IUnknown']) then Exit(True);
+      end;
+      Result:= False;
+    end;
+
   var
     I, J  : Integer;
     SecN  : TTSNode;
@@ -1041,7 +1085,7 @@ var
         Member:= SecN.NamedChild(J);
         if Member.NodeType <> 'declProc' then Continue;
         MName:= LowerCase(Trim(NodeStr(Member.ChildByField('name'))));
-        if (MName <> '') and (not IsPriv or IsInterfaceMethodName(MName)) then ContractMethods.AddOrSetValue(MName, True);
+        if (MName <> '') and (not IsPriv or (IsInterfaceMethodName(MName) and ListedInterfaceAsks(MName))) then ContractMethods.AddOrSetValue(MName, True);
       end;
     end;
   end;
@@ -1643,9 +1687,29 @@ var
     Result:= StartsText(KW_ELSE, Tail) and ((Length(Tail) = Length(KW_ELSE)) or not IsIdentContCh(Tail[Length(KW_ELSE) + 1]));
   end;
 
+  { 2.9 W52: the index property that ARx finds may go through the routine AAccessor of the class AClass: it stands in that class,
+    or in another one of the file that has no routine of the name itself (it could inherit ours). }
+  function IndexPropertyMeans(const ARx: TRegEx; const AClass, AAccessor: string): Boolean;
+
+    function Walk(const N: TTSNode): Boolean;
+    begin
+      if (N.NodeType = 'declType') and ARx.IsMatch(NodeStr(N)) then
+      begin
+        var Name: string:= Trim(NodeStr(N.ChildByField('name')));
+        if Name.Contains('<') or SameText(Name, AClass) or not TRegEx.IsMatch(NodeStr(N), '\b(?:function|procedure)\s+' + TRegEx.Escape(AAccessor) + '\b', [roIgnoreCase]) then Exit(True);
+      end;
+      Result:= False;
+      for var K: Integer:= 0 to N.NamedChildCount - 1 do
+        if MatchStr(N.NodeType, ['root', 'unit', 'program', 'library', 'interface', 'implementation', 'declTypes']) and Walk(N.NamedChild(K)) then Exit(True);
+    end;
+
+  begin
+    Result:= (AClass = '') or Walk(PF.Tree.RootNode);
+  end;
+
   { 2.8 PREC28-B: ANameId is the number an accessor of an index property is handed. property A: T index 1 read GetIt
     write SetIt; gives GetIt a last parameter and SetIt one before the value: the property dictates it. }
-  function IsPropertyIndex(const AArgs, ANameId: TTSNode; const AAccessor: string): Boolean;
+  function IsPropertyIndex(const AArgs, ANameId: TTSNode; const AClass, AAccessor: string): Boolean;
   begin
     var Behind: Integer:= 0;
     for var I: Integer:= 0 to AArgs.NamedChildCount - 1 do
@@ -1662,8 +1726,8 @@ var
     end;
     if Behind > 1 then Exit(False);
     var Part: string:= if Behind = 0 then '(?:read|stored)' else 'write';
-    Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(Src),
-      '\bproperty\s+\w+\s*(?:\[[^\]]*\]\s*)?:\s*[\w.]+\s+index\b[^;]*?\b' + Part + '\s+' + TRegEx.Escape(AAccessor) + '\b', [roIgnoreCase]);
+    var Rx: TRegEx:= TRegEx.Create('\bproperty\s+\w+\s*(?:\[[^\]]*\]\s*)?:\s*[\w.]+\s+index\b[^;]*?\b' + Part + '\s+' + TRegEx.Escape(AAccessor) + '\b', [roIgnoreCase]);
+    Result:= Rx.IsMatch(TEncoding.UTF8.GetString(Src)) and IndexPropertyMeans(Rx, AClass, AAccessor);
   end;
 
   { 2.8 PREC28-B: the routine is handed on as a value somewhere in this file (a table of handlers, a thunk, an event): that
@@ -1737,7 +1801,7 @@ var
     Result:= TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src), '\b(read|write)\s+' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
   end;
 
-  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@3e4a, cognitive-complexity@cf7a -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@f69c, cognitive-complexity@2e2c -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 49, cognitive-complexity 83, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     HdrNode   : TTSNode;
     ArgsNode  : TTSNode;
@@ -1755,10 +1819,12 @@ var
     K         : string ;
     FullName  : string ;
     BareName  : string ;
+    ClassPart : string ;
     DotPos    : Integer;
   begin
     HdrNode:= ADefProc.ChildByField('header');
     if HdrNode.IsNull then Exit;
+    ClassPart:= '';
 
     { Resolve the unqualified method name (strip 'TClass.' prefix if present).
       For 'TDer.Go' the bare name is 'go'. For a free routine 'Plain' it stays
@@ -1790,6 +1856,8 @@ var
         An exact name list, never a `Form*` prefix -- a prefix test would also
         exempt every `TFoo.Format`, and silently widening a rule's blind spot is
         worse than the seven findings it was meant to remove. }
+      ClassPart:= Copy(FullName, 1, DotPos - 1);
+      ClassPart:= Copy(ClassPart, LastDelimiter('.', ClassPart) + 1, MaxInt);
       if (DotPos > 0) and IsVclFormEventName(BareName) then Exit;
       { A method the unit's own .dfm wires to an event (index fact; see IsDfmBoundName). }
       if (DotPos > 0) and IsDfmBoundName(BareName) then Exit;
@@ -1901,7 +1969,7 @@ var
             flagged. }
           Cnt:= 0;
           Counts.TryGetValue(ParamLower, Cnt);
-          if (Cnt <= 1) and not IsPropertyIndex(ArgsNode, NameId, BareName) and not IsRoutineValue(BareName)
+          if (Cnt <= 1) and not IsPropertyIndex(ArgsNode, NameId, ClassPart, BareName) and not IsRoutineValue(BareName)
              and not ReadInOtherBuild(ADefProc, ParamName) and not ReadInAsm(BodyNode, ParamName) then
             EmitAt(NameId, 'unused-parameter',
               Format('Parameter "%s" is declared but never used', [ParamName]));
@@ -2284,7 +2352,7 @@ var
   var L: string;
   begin
     L:= LowerCase(AName);
-    Result:= (L.Contains('password')) or (L.Contains('passphrase')) or (L.Contains('secret'))  // dl:ok boolean-expression-complexity@74b9 -- REVIEWED 2026-11-21 SLZ-S04: 10 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L.Contains('password')) or (L.Contains('passphrase')) or (L.Contains('secret'))
           or (L.Contains('token')) or (L.Contains('apikey')) or (L.Contains('privatekey'))
           or (L.Contains('salt')) or (L.Contains('nonce')) or (L.Contains('sessionid'))
           or (L.Contains('cryptokey')) or (L.Contains('securitykey'));
@@ -2473,7 +2541,7 @@ var
   function IsStatementNodeType(const ANt: string): Boolean;
   begin
     Result:=
-      (ANt = 'statement') or (ANt = 'assignment') or (ANt = 'exprCall') or  // dl:ok boolean-expression-complexity@01ea -- REVIEWED 2026-11-21 SLZ-S04: 14 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      (ANt = 'statement') or (ANt = 'assignment') or (ANt = 'exprCall') or
       (ANt = 'if') or (ANt = 'ifElse') or (ANt = 'while') or (ANt = 'repeat') or
       (ANt = 'for') or (ANt = 'forIn') or (ANt = 'case') or (ANt = 'with') or
       (ANt = 'try') or (ANt = 'raise') or (ANt = 'inherited') or (ANt = 'goto');
@@ -2528,7 +2596,7 @@ var
   var L: string;
   begin
     L:= LowerCase(AText);
-    Result:= (L.Contains('savetofile')) or (L.Contains('loadfromfile'))  // dl:ok boolean-expression-complexity@7b39 -- REVIEWED 2026-11-21 SLZ-S04: 8 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L.Contains('savetofile')) or (L.Contains('loadfromfile'))
           or (L.Contains('writealltext')) or (L.Contains('writeallbytes'))
           or (L.Contains('readalltext')) or (L.Contains('readallbytes'))
           or (L.Contains('filecreate')) or (L.Contains('assignfile'))
@@ -3090,7 +3158,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@d1db, deep-nesting@e3c6, cyclomatic-complexity@5c66, cognitive-complexity@f4e6 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch; PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c1eb, deep-nesting@e3c6, cyclomatic-complexity@90b5, cognitive-complexity@0fc5 -- REVIEWED 2026-12-27 INT29: now method-too-long 663, cyclomatic-complexity 270, cognitive-complexity 458, more branches of the same kind, the reason stands; REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -3236,7 +3304,7 @@ var
         var LitPT  : string := '';
         if not LitPrnt.IsNull then LitPT:= LitPrnt.NodeType;
         var IsExempt: Boolean :=
-          (LitPT = 'defaultValue') or (LitPT = 'caseLabel') or (LitPT = 'range')  // dl:ok boolean-expression-complexity@bc00 -- REVIEWED 2026-11-21 SLZ-S04: 10 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          (LitPT = 'defaultValue') or (LitPT = 'caseLabel') or (LitPT = 'range')
           or (LitPT = 'arrInitializer') or (LitPT = 'recInitializer') or (LitPT = 'recInitializerField')
           { An INLINE `const X = 3;` (10.3+) is its own node, constInline, with the
             value as a direct child -- no defaultValue wrapper and no declConst, so
@@ -3298,7 +3366,7 @@ var
           while (not Anc.IsNull) and (Hop < 6) do
           begin
             var AncT: string := Anc.NodeType;
-            if (AncT = 'defaultValue') or (AncT = 'declConst') or (AncT = 'declConsts')  // dl:ok boolean-expression-complexity@8176 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if (AncT = 'defaultValue') or (AncT = 'declConst') or (AncT = 'declConsts')
                or (AncT = 'declEnumValue') or (AncT = 'constInline')
                or (AncT = 'procExternal') then  // external Lib index N: the ordinal is the import's identity
             begin
@@ -4730,7 +4798,7 @@ var
     WriteMaps : TArray<TDictionary<string, Integer>>   ;
     I, J      : Integer                                ;
     CI        : TClassInfo                             ;
-    FI        : TFieldInfo                             ;  // dl:ok local-field-prefix@f60a -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    FI        : TFieldInfo                             ;
     ReadCnt   : Integer                                ;
     WriteCnt  : Integer                                ;
   begin
@@ -4890,7 +4958,7 @@ begin
           begin
             var T: string:= Trim(SLine[J]);
             if T = '' then Continue;
-            if T.StartsWith('///') or T.StartsWith('//') or T.StartsWith('{')  // dl:ok boolean-expression-complexity@8a7f -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if T.StartsWith('///') or T.StartsWith('//') or T.StartsWith('{')
                or T.StartsWith('(*') or T.StartsWith('*)') or T.StartsWith('}') then Continue;
             HasCode:= True;
             Break;

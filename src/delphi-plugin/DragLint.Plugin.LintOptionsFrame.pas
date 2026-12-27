@@ -1853,8 +1853,9 @@ begin
 
       { Reserve one extra row in the "naming" category for the preset combo
         (Task 7), placed above its rule rows. }
-      if CatHeights.ContainsKey('naming') then
-        CatHeights['naming']:= CatHeights['naming'] + PRH;
+      var NamingHeight: Integer;
+      if CatHeights.TryGetValue('naming', NamingHeight) then
+        CatHeights['naming']:= NamingHeight + PRH;
 
       { Create group boxes in order, stacked vertically }
       var GrpTop: Integer:= GM;
@@ -2494,7 +2495,7 @@ end;
 procedure TLintOptionsFrame.WriteNamingPreset(const APreset: TNamingPreset);
 var
   Path      : string;
-  Parsed    : TJSONValue;
+  Text      : string;
   Root      : TJSONObject;
   NamingVal : TJSONValue;
   Naming    : TJSONObject;
@@ -2510,24 +2511,10 @@ begin
   Path:= CfgPath;
   if Path = '' then Exit;
 
-  Root:= nil;
+  var Held: IInterface:= LockForUpdate(Path);  // dl:ok write-only-local@1d35 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
+  { a file that cannot be read or holds no JSON object raises: it is never written over }
+  Root:= if ReadSettled(Path, TSourceFile.ReadSettings, Text) then ParseForUpdate(Path, Text) else TJSONObject.Create;
   try
-    if TFile.Exists(Path) then
-    begin
-      Parsed:= nil;
-      var Text: string:= TSourceFile.ReadSettings(Path); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
-      try
-        Parsed:= TJSONObject.ParseJSONValue(Text);
-      except
-        Parsed:= nil; { malformed config text: fall through to a fresh object }
-      end; // try
-      if Parsed is TJSONObject then
-        Root:= TJSONObject(Parsed)
-      else
-        Parsed.Free; { either nil (no-op) or a non-object JSON value we cannot use }
-    end; // if
-    if Root = nil then Root:= TJSONObject.Create; { no file yet, or unparsable: start fresh }
-
     { Reuse or create the top-level "naming" object so every OTHER top-level
       key (rules, profiles, ...) survives untouched. }
     NamingVal:= Root.GetValue('naming');
@@ -2596,7 +2583,8 @@ begin
   if AName = '' then Exit;
   Path:= CfgPath;
   if Path = '' then Exit;
-  if not TFile.Exists(Path) then Exit; { nothing saved yet: nothing to delete }
+  var Held: IInterface:= LockForUpdate(Path);  // dl:ok write-only-local@1d35 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
+  if not SettledFileExists(Path) then Exit; { nothing saved yet: nothing to delete }
 
   Root:= nil;
   try

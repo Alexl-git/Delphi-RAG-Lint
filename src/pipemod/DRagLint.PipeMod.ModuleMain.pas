@@ -441,7 +441,7 @@ begin
   try
     FWriter.WriteControl(pMsg);
   finally
-    pMsg.Free;  // dl:ok free-of-parameter@bb89 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: ownership transfer by contract (SendAndFree); every caller passes a freshly built message
+    pMsg.Free;
   end;
 end;
 
@@ -761,8 +761,8 @@ begin
         EndWriteSession(True);
         if (E is EPipeModError) and (EPipeModError(E).Code <> E_ROW) then
           raise;
-        raise EPipeModError.CreateCode(E_ROW, Format('%s: batch %d row %d refused by the target',
-          [PmAscii(FWrite.Table), VBatch, i])).At(FWrite.Table, '', VBatch, FWriteRows + i).WithNative(E.Message);
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_ROW, Format('%s: batch %d row %d refused by the target',
+          [PmAscii(FWrite.Table), VBatch, i])).At(FWrite.Table, '', VBatch, FWriteRows + i).WithNative(E.Message));
       end;
     end;
   FDriver.CommitBatch;

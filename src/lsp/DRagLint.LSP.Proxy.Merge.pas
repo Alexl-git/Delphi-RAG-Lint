@@ -2302,7 +2302,7 @@ begin
         end;
       end;
       SendUnreadFiles;
-      Work:= nil;  // dl:ok overwrite-before-read@f29e -- releases the job closure (and what it captured) before blocking for the next job
+      Work:= nil;
     end;
   end;
 end;
@@ -2418,7 +2418,16 @@ begin
   if Assigned(FOptions.LintUnitScope) then
   begin
     Srv:= Server;
-    if Srv <> nil then Scope:= FOptions.LintUnitScope(APath, Srv.ProjectDbFor(APath));
+    if Srv <> nil then
+    begin
+      var ProjectDb: string:= '';
+      Srv.RunExclusive(
+        procedure
+        begin
+          ProjectDb:= Srv.ProjectDbFor(APath);
+        end);
+      Scope:= FOptions.LintUnitScope(APath, ProjectDb);
+    end;
   end;
   Result:= TLspCompletion.BuildDiagnostics(FLinter, APath, nil);
 end;
@@ -2738,7 +2747,11 @@ begin
       if S = nil then TInterlocked.Exchange(FDefinitionOff, 1)
       else
       begin
-        Arr:= S.ComputeDefinition(P.FPath, P.FLine1 - 1, P.FCol1 - 1);
+        S.RunExclusive(
+          procedure
+          begin
+            Arr:= S.ComputeDefinition(P.FPath, P.FLine1 - 1, P.FCol1 - 1);
+          end);
         try
           P.FItems:= Arr.ToJSON;
         finally
@@ -3005,8 +3018,12 @@ begin
         if S <> nil then Body:= NavAnswer(S, AJob);
       end
       else if S <> nil then
-        if AJob.Symbols then Arr:= S.ComputeWorkspaceSymbols(AJob.Query)
-        else if AJob.Path <> '' then Arr:= S.ComputeReferences(AJob.Path, AJob.Line0, AJob.Col0, AJob.IncludeDecl);
+        S.RunExclusive(
+          procedure
+          begin
+            if AJob.Symbols then Arr:= S.ComputeWorkspaceSymbols(AJob.Query)
+            else if AJob.Path <> '' then Arr:= S.ComputeReferences(AJob.Path, AJob.Line0, AJob.Col0, AJob.IncludeDecl);
+          end);
       if Arr <> nil then
         try
           Body:= Arr.ToJSON;
@@ -3115,10 +3132,15 @@ var
 begin
   Key:= HoverKey(APath, ALine1, ACol1);
   if CachedHover(Key, Part) and Part.Ready and (Part.Theirs = ATheirs) then Exit(Part.Md);
-  Result:= '';
-  if ATheirs = '' then Result:= AServer.ComputeHoverMarkdown(APath, ALine1 - 1, ACol1 - 1)
-  else if DeclarationLink(ATheirs, DeclFile, DeclLine) then
-    Result:= DropShownText(AServer.ComputeHoverMarkdownOf(APath, ALine1 - 1, ACol1 - 1, DeclFile, DeclLine), ATheirs);
+  var Text: string:= '';
+  AServer.RunExclusive(
+    procedure
+    begin
+      if ATheirs = '' then Text:= AServer.ComputeHoverMarkdown(APath, ALine1 - 1, ACol1 - 1)
+      else if DeclarationLink(ATheirs, DeclFile, DeclLine) then
+        Text:= DropShownText(AServer.ComputeHoverMarkdownOf(APath, ALine1 - 1, ACol1 - 1, DeclFile, DeclLine), ATheirs);
+    end);
+  Result:= Text;
   CacheHover(Key, ATheirs, Result);   { a late answer serves the next hover }
 end;
 
@@ -3195,7 +3217,11 @@ begin
       begin
         { A3 fix 2: the stores for THIS file, as HandleCompletion picks them,
           so a file no index owns still gets its own declarations. }
-        Arr:= TLspCompletion.BuildCompletionItems(S.StoresForFile(P.FPath), P.FPath, P.FLine1, P.FCol1);
+        S.RunExclusive(
+          procedure
+          begin
+            Arr:= TLspCompletion.BuildCompletionItems(S.StoresForFile(P.FPath), P.FPath, P.FLine1, P.FCol1);
+          end);
         try
           P.FItems:= Arr.ToJSON;
         finally

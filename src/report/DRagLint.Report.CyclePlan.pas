@@ -396,10 +396,10 @@ type
   /// </remarks>
   TCycleFixHook = reference to function(pIndex: Integer; out pFix: TJSONObject): Boolean;
 
-/// <summary>The encoding a source file is read and written in: UTF-8 when it starts with the
-/// UTF-8 BOM, else the system ANSI code page (the indexer's basis).</summary>
+/// <summary>The encoding a source file is read and written in: the one TSourceFile.EncodingOf finds, UTF-8 without a BOM as
+/// an encoding of its own whose preamble is empty.</summary>
 /// <param name="pBytes">The file's raw bytes.</param>
-/// <returns>TEncoding.UTF8 or TEncoding.ANSI; not owned by the caller.</returns>
+/// <returns>The encoding; not owned by the caller.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.DecodeSource (DRagLint.Report.CyclePlan.pas)</para>
@@ -434,7 +434,10 @@ function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 /// <summary>Encodes text for a source file; the inverse of DecodeSource.</summary>
 /// <param name="pText">The text.</param>
 /// <param name="pEncoding">The file's encoding from DecodeSource.</param>
-/// <returns>The bytes, with the UTF-8 BOM first when the encoding is UTF-8.</returns>
+/// <param name="pPath">The file the bytes are for: the refusal names it.</param>
+/// <returns>The bytes, with the BOM the file had.</returns>
+/// <exception cref="ETextNotWritten">The text holds U+FFFD (bytes of the file were not valid in its encoding), or a character that
+/// the encoding does not have.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.TRepairFile.Save (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas) (+3 more)</para>
@@ -444,7 +447,7 @@ function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function EncodeSource(const pText: string; pEncoding: TEncoding): TBytes;
+function EncodeSource(const pText: string; pEncoding: TEncoding; const pPath: string): TBytes;
 
 /// <summary>Reads a source file as lines in its own encoding (DecodeSource), the one routine both
 /// the planner and the cycle-fix staging use so they agree on every character.</summary>
@@ -1557,26 +1560,30 @@ begin
   Result:= pLine;
 end;
 
+var
+  GUtf8NoBom: TEncoding; // UTF-8 of a file without a BOM: its preamble is empty; owned by this unit
+
 function SourceEncodingOf(const pBytes: TBytes): TEncoding;
-const
-  CBomLen = 3;  // the UTF-8 BOM EF BB BF
-  CBomEF  = $EF;
-  CBomBB  = $BB;
-  CBomBF  = $BF;
 begin
-  Result:= if (Length(pBytes) >= CBomLen) and (pBytes[0] = CBomEF) and (pBytes[1] = CBomBB) and (pBytes[2] = CBomBF) then TEncoding.UTF8 else TEncoding.ANSI;
+  var Bom: Integer;
+  Result:= TSourceFile.EncodingOf(pBytes, Bom);
+  if (Result = TEncoding.UTF8) and (Bom = 0) then Result:= GUtf8NoBom;
 end;
 
 function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 begin
   pEncoding:= SourceEncodingOf(pBytes);
-  Result:= if pEncoding = TEncoding.UTF8 then TEncoding.UTF8.GetString(pBytes, Length(TEncoding.UTF8.GetPreamble), Length(pBytes) - Length(TEncoding.UTF8.GetPreamble)) else TEncoding.ANSI.GetString(pBytes);
+  Result:= TSourceFile.DecodeText(pBytes);
 end;
 
-function EncodeSource(const pText: string; pEncoding: TEncoding): TBytes;
+function EncodeSource(const pText: string; pEncoding: TEncoding; const pPath: string): TBytes;
+const
+  CUnreadable = #$FFFD; // what stands for bytes that are not valid in the encoding: the file's own are lost
 begin
-  Result:= pEncoding.GetBytes(pText);
-  if pEncoding = TEncoding.UTF8 then Result:= TEncoding.UTF8.GetPreamble + Result;
+  var Why: string:= if pText.Contains(CUnreadable) then 'the file holds a character that is not valid in its encoding and would be lost'
+    else TUnfitText.Reason(pText, pEncoding);
+  if Why <> '' then raise ETextNotWritten.Create(pPath + ': not written: ' + Why);
+  Result:= pEncoding.GetPreamble + pEncoding.GetBytes(pText);
 end;
 
 function ReadSourceLines(const pPath: string): TArray<string>;
@@ -5645,7 +5652,8 @@ begin
         E.NewLines:= [FReplaced[LineKey(pFid, K)]];
         L.Add(E);
       end;
-    if FExtraEdits.ContainsKey(pFid) then L.AddRange(FExtraEdits[pFid]);
+    var Extra: TList<TFileEdit>;
+    if FExtraEdits.TryGetValue(pFid, Extra) then L.AddRange(Extra);
     { bottom-up; an insert AFTER line N runs before an edit starting AT line N }
     L.Sort(TComparer<TFileEdit>.Construct(
       function(const pLeft, pRight: TFileEdit): Integer
@@ -8461,7 +8469,8 @@ begin
     for var Fid in pPlan.Touched do
     begin
       Paths.Add(PathOf(Fid));
-      if pPlan.Edits.ContainsKey(Fid) then AddEdits(PathOf(Fid), pPlan.Edits[Fid].ToArray, GetFile(Fid).Lines)
+      var Own: TList<TFileEdit>;
+      if pPlan.Edits.TryGetValue(Fid, Own) then AddEdits(PathOf(Fid), Own.ToArray, GetFile(Fid).Lines)
       else if Fid = FProjectFid then AddEdits(PathOf(Fid), pPlan.DprEdits, GetFile(Fid).Lines);
     end;
     if Length(pPlan.DprojEdits) > 0 then
@@ -8485,7 +8494,8 @@ begin
       M.FromFile:= PathOf(It.Sym.FileId);
       M.First   := It.Decl.First;
       M.Last    := It.Decl.Last;
-      if FLeafName.ContainsKey(It.Stem) then M.ToUnit:= FLeafName[It.Stem];
+      var Leaf: string;
+      if FLeafName.TryGetValue(It.Stem, Leaf) then M.ToUnit:= Leaf;
       Moves.Add(M);
     end;
     for var D in pPlan.Decisions do
@@ -8592,9 +8602,10 @@ begin
     for var R in pPlan.Refusals do
       if not Kinds.Contains(R.Kind) then Kinds.Add(R.Kind);
     for var U in pPlan.NewUnits do Names.Add(U.UnitName);
+    var Own: TList<TFileEdit>;
     for var Fid in pPlan.Touched do
-      if pPlan.Edits.ContainsKey(Fid) then
-        Files.Add(Format('%s:%d', [ExtractFileName(PathOf(Fid)), pPlan.Edits[Fid].Count]));
+      if pPlan.Edits.TryGetValue(Fid, Own) then
+        Files.Add(Format('%s:%d', [ExtractFileName(PathOf(Fid)), Own.Count]));
     TFile.AppendAllText(Path, Format('cycle=%d'#9'verdict=%s'#9'refusals=%s'#9'items=%d'#9'decisions=%d'#9 +
       'newunits=%s'#9'edits=%s'#9'dpr=%d'#9'dproj=%d'#9'predicted=%d',
       [pPlan.CycleIndex, CVerdictText[pPlan.Verdict], string.Join(',', Kinds.ToArray), Length(pPlan.Items),
@@ -9130,5 +9141,11 @@ begin
     IntfOnly.Adj.Free;
   end;
 end;
+
+initialization
+  GUtf8NoBom:= TUTF8Encoding.Create(False);
+
+finalization
+  GUtf8NoBom.Free;
 
 end.

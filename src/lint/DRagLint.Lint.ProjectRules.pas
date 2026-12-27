@@ -430,13 +430,16 @@ end;
   method whose name matches a property accessor is correctly excluded). }
 { 2.8 PREC28-B, unused-private-member: True when the text of AFile uses the generic routine AName with written type
   arguments -- `CheckWriter<TFoo>`, `GetValue<T>(V)`. The index keeps no reference for that form, so the member looked
-  dead. A line that declares or implements it (`function TBar.CheckWriter<T>`) and a comment line are no use. }
-function UsedWithTypeArguments(const AFile, AName: string): Boolean;
+  dead. A line that declares or implements it (`function TBar.CheckWriter<T>`) and a comment line are no use. 2.9 W52: a member
+  declared without type parameters (ALine) cannot be meant, Crate.Take<Integer> is another one. }
+function UsedWithTypeArguments(const AFile, AName: string; ALine: Integer): Boolean;
 begin
   Result:= False;
   if not TFile.Exists(AFile) then Exit;
   var Use: TRegEx:= TRegEx.Create('(?i)(?<![\w&])' + TRegEx.Escape(AName) + '\s*<[\w\s.,<>]+>');
-  for var Line: string in TSourceFile.ReadAllLines(AFile, TEncoding.ANSI) do
+  var Lines: TArray<string>:= TSourceFile.ReadAllLines(AFile, TEncoding.ANSI);
+  if (ALine > 0) and (ALine <= Length(Lines)) and TRegEx.IsMatch(Lines[ALine - 1], '\b' + TRegEx.Escape(AName) + '\s*(?:[(:;=]|$)', [roIgnoreCase]) then Exit;
+  for var Line: string in Lines do
   begin
     var T: string:= Line.TrimLeft;
     if T.StartsWith('//') or not Use.IsMatch(T) then Continue;
@@ -3504,6 +3507,7 @@ type
     Line     : Integer;  { 1-based case.StartPoint.Row }
     Col      : Integer;  { 1-based case.StartPoint.Column }
     Original : string ;  { original-cased selector text (for the message) }
+    FileId   : Int64;
     Labels   : TArray<string>; { lower-case names in the arm labels, see TSwitchGroups }
   end;
 
@@ -3612,6 +3616,7 @@ var
     Site.Line     := Integer(P.Row) + 1;
     Site.Col      := TAstParseCache.CharCol(Path, P); { 1.52 BK-COLS2: character column }
     Site.Original := AOriginal;
+    Site.FileId   := Fid;
     Site.Labels   := nil;
     for var I: Integer:= 0 to ACaseNode.NamedChildCount - 1 do
       if ACaseNode.NamedChild(I).NodeType = 'caseCase' then
@@ -3742,8 +3747,13 @@ begin
       if CountDistinctMethods(Sites) < MIN_DISTINCT_METHODS then Continue;
       { 2.9: one selector text may stand for fields of different types: each type is counted for itself }
       var LabelsOfSites: TArray<TArray<string>>:= nil;
-      for S in Sites do LabelsOfSites:= LabelsOfSites + [S.Labels];
-      var GroupNo: TArray<Integer>:= Splitter.Split(LabelsOfSites);
+      var FilesOfSites: TArray<Int64>:= nil;
+      for S in Sites do
+      begin
+        LabelsOfSites:= LabelsOfSites + [S.Labels];
+        FilesOfSites := FilesOfSites + [S.FileId];
+      end;
+      var GroupNo: TArray<Integer>:= Splitter.Split(LabelsOfSites, FilesOfSites);
       for var First: Integer:= 0 to High(GroupNo) do
       begin
         if GroupNo[First] <> First then Continue;
@@ -4084,6 +4094,31 @@ var
         if TRegEx.IsMatch(ABody.Substring(Max(0, ABody.IndexOf('begin'))), '\w\s*\((?:[^;]*[(,])?\s*@?' + Trim(Name) + '\b\s*\^?\s*[,)]', [roIgnoreCase]) then Exit(True);
   end;
 
+  { 2.9 W52: a part of ASym this build leaves out may act: it holds more than stores into Result or a parameter, of values made of
+    numbers, texts, parameters and Result. Any other name may be a call. }
+  function OtherBuildMayAct(const ASym: TSymbol): Boolean;
+
+    function IsOwn(const AName: string): Boolean;
+    begin
+      Result:= MatchText(AName, ['Result', ASym.Name]) or
+        TRegEx.IsMatch(ASym.Signature, '(?<!\bvar\s)(?<!\bout\s)\b' + AName + '\b[\w\s,]*:', [roIgnoreCase]);
+    end;
+
+    function OnlyOwn(const AValue: string): Boolean;
+    begin
+      for var Name: TMatch in TRegEx.Matches(AValue, '(?<![\w$])[A-Za-z_]\w*') do
+        if not IsOwn(Name.Value) and not MatchText(Name.Value, ['True', 'False', 'nil', 'div', 'mod', 'and', 'or', 'not']) then Exit(False);
+      Result:= True;
+    end;
+
+  begin
+    var Code: string:= TAstParseCache.InactiveText(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine, ASym.ImplEndLine);
+    Code:= TRegEx.Replace(Code, '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\r\n]*''', ' ');
+    for var Store: TMatch in TRegEx.Matches(Code, '(?<![\w.])(\w+)\s*:=([^;]*);', [roIgnoreCase]) do
+      if IsOwn(Store.Groups[1].Value) and OnlyOwn(Store.Groups[2].Value) then Code:= Code.Replace(Store.Value, ' ');
+    Result:= not TRegEx.IsMatch(Code, '^\s*(?:inline\s*;\s*)*$', [roIgnoreCase]);
+  end;
+
   { 2.8: what the text of the routine tells: it changes a container through a member call, the compiler chooses between two
     bodies (IFDEF), or it is the empty hook of a virtual method (Result := True), which an override calls by habit. No hook when every
     override the index knows is proven to do nothing. }
@@ -4093,7 +4128,8 @@ var
     if (ASym.ImplStartLine <= 0) or (ASym.ImplEndLine > Length(Lines)) then Exit(False);
     var Body: string:= string.Join(sLineBreak, Copy(Lines, ASym.ImplStartLine - 1, ASym.ImplEndLine - ASym.ImplStartLine + 1));
     Body:= TRegEx.Replace(Body, '\{\$IFDEF[^}]*\}\s*inline\s*;\s*\{\$ENDIF[^}]*\}', '', [roIgnoreCase]); { a directive only, the body is the same }
-    Result:= TRegEx.IsMatch(Body, '\{\$IF|\.\s*(?:Insert|Add|AddObject|Delete|Remove|Clear)\s*(?:\(|;)', [roIgnoreCase])
+    Result:= TRegEx.IsMatch(Body, '\.\s*(?:Insert|Add|AddObject|Delete|Remove|Clear)\s*(?:\(|;)', [roIgnoreCase])
+      or (TRegEx.IsMatch(Body, '\{\$IF', [roIgnoreCase]) and OtherBuildMayAct(ASym))
       or HandsPointerOn(ASym, Body);
     if Result or not IsEmptyHook(ASym) then Exit;
     var Seen: TList<Int64>:= TList<Int64>.Create;
@@ -6404,7 +6440,7 @@ begin
                 { v156 FP-INJ: DI-injected by RTTI -- not dead code, skip }
               else
               { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
-              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name))  // dl:ok boolean-expression-complexity@883a -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
+              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name, Sym.StartLine))  // dl:ok boolean-expression-complexity@50a1 -- INT28: one shape test; its terms are the cases the comment above names
                  and (not RequiredByInterface(Sym)) and (not KeepsForeignLayout(AStore, Path, Sym))
                  { a field that only keeps the layout of a record or a class }
                  and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then  // dl:ok regex-created-in-loop@318e -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
@@ -6419,7 +6455,7 @@ begin
       finally
         InjIds.Free;
         PropAccessors.Free;
-        PropAccessors:= nil;  // dl:ok overwrite-before-read@5eed -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        PropAccessors:= nil;
       end;
 
       end;

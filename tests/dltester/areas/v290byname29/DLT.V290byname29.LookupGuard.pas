@@ -40,7 +40,7 @@ const
   LIST_FILE = 'tests\dltester\areas\v290byname29\by-name-lookups.txt';
   HELPER_UNIT = 'DRagLint.Lint.InReach.pas';
   FOLDERS: array[0..1] of string = ('src\lint', 'src\diagnostics');
-  VERDICTS: array[0..2] of string = ('harmless -- ', 'limit -- ', 'later -- ');
+  VERDICTS: array[0..1] of string = ('harmless -- ', 'limit -- ');
   SEPARATOR = ' | ';
   LIST_FIELDS = 4;
   RX_LOOKUP = '(?i)([\w\]\[).]*?)\.?\b(?:FindSymbolsByExactName|FindSymbolsByNameAnyCase|FindSymbolsByNameOfKinds|FindSymbolByExactNameAnywhere'
@@ -119,7 +119,7 @@ begin
         for var Verdict: string in VERDICTS do Reasoned:= Reasoned or Fields[LIST_FIELDS - 1].StartsWith(Verdict);
       if not Reasoned then
       begin
-        Faults.Add('not "unit | routine | number | harmless, limit or later -- reason": ' + Line);
+        Faults.Add('not "unit | routine | number | harmless or limit -- reason": ' + Line);
         Continue;
       end;
       var Key: string:= Fields[0] + SEPARATOR + Fields[1];

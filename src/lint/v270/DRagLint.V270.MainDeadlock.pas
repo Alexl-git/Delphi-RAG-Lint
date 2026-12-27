@@ -44,12 +44,13 @@ const
 /// <param name="AWantWaitFor">Report waitfor-synchronize-deadlock.</param>
 /// <returns>One finding per place where a worker takes such a lock, and one per wait for the end of a thread; sorted by file and
 /// line, nil when none.</returns>
-/// <remarks>Read-only. Silent for an index without the event links (written before 1.56).</remarks>
+/// <remarks>Read-only. Silent for an index without the event links (written before 1.56), and where a side stands in a file of which
+/// the index does not know the uses of variables (a platform library, --shallow): that is no proof.</remarks>
 function MainThreadDeadlocks(APaths: TCallPaths; AWantMain, AWantWaitFor: Boolean): TArray<TLintFinding>;
 
 /// <summary>The same deadlocks as both rules report, with both sides in parts, for the report `flow --deadlocks`.</summary>
 /// <param name="AStarts">Where the threads of the project begin.</param>
-/// <returns>One item per finding, in the order of the findings; nil when none. An item is only possible when the one reason for
+/// <returns>One item per finding, in the order of the findings, and those of a lightly indexed file, which the rules leave out; nil when none. An item is only possible when the one reason for
 /// the same lock is that the project creates the object at a single place: that line may run twice.</returns>
 /// <remarks>Read-only.</remarks>
 function MainThreadDeadlockItems(AStarts: TThreadStarts): TArray<TDeadlockItem>;
@@ -555,13 +556,14 @@ begin
         if Length(LWaits) > 1 then LMessage:= LMessage + Format(MSG_MORE, [Length(LWaits)]);
         var LNeeds: Integer:= NeedsUnder(LHeld);
         if LNeeds > 1 then LMessage:= LMessage + Format(MSG_MORE_NEEDS, [LNeeds]);
-        Result:= Result + [Finding(RULE_MAIN_DEADLOCK, LFirst.Routine, LFirst.Node, LMessage + MSG_ADVICE)];
         AddLockItem(LNeed, LHeld, LWaits, LNeed);
+        if not FItems.Last.IsLight(FPaths) then
+          Result:= Result + [Finding(RULE_MAIN_DEADLOCK, LFirst.Routine, LFirst.Node, LMessage + MSG_ADVICE)];
       end
       else if AWantWaitFor and EndNeeds(LNeed.WaitsFor, LEnd) then
       begin
         AddLockItem(LNeed, LHeld, LWaits, LEnd);
-        Result:= Result + [Finding(RULE_WAITFOR_SYNCHRONIZE, LNeed.Routine, LNeed.Node, Format(MSG_WAITFOR, [LNeed.Way, LHeld.Place.Shown, LTaken,
+        if not FItems.Last.IsLight(FPaths) then Result:= Result + [Finding(RULE_WAITFOR_SYNCHRONIZE, LNeed.Routine, LNeed.Node, Format(MSG_WAITFOR, [LNeed.Way, LHeld.Place.Shown, LTaken,
           FScope.ClassName(LNeed.WaitsFor), LEnd.Shown, LEnd.At, PlaceText(LFirst.Routine.Path, LFirst.Routine.Calls[LFirst.Node.Call].Line), LFirst.Way]))];
       end;
     end;
@@ -571,7 +573,7 @@ begin
     begin
       AddItem(dkMainEnd, LWait.ThreadShown, slNo, [MainSide(LWait, Format(END_OF, [LWait.ThreadShown])),
         WorkerSide(LEnd, Format(THE_MAIN_THREAD, [LEnd.Shown]))]);
-      Result:= Result + [Finding(LRule, LWait.Routine, LWait.Node,
+      if not FItems.Last.IsLight(FPaths) then Result:= Result + [Finding(LRule, LWait.Routine, LWait.Node,
         Format(MSG_THREAD, [LWait.Way, LWait.ThreadShown, LEnd.Shown, LEnd.At]) + MSG_ADVICE_THREAD)];
     end;
   TArray.Sort<TLintFinding>(Result, TComparer<TLintFinding>.Construct(

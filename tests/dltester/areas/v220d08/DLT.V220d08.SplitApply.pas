@@ -72,6 +72,12 @@ type
     /// <summary>The .dpr does not auto-create DmFat: not-auto-created on the .dpr; control: the fixture's .dpr
     /// applies (PartOneEditSet).</summary>
     [Test] procedure NotAutoCreatedRefuses;
+    /// <summary>2.9: a file of the split that is UTF-16 is refused as that, also a unit that only uses the module; the encoding is
+    /// not changed.</summary>
+    [Test] procedure Utf16Refuses;
+    /// <summary>2.9: the new unit has the UTF-8 mark exactly when the old unit has it; without it the compiler would read the
+    /// moved literals in another encoding.</summary>
+    [Test] procedure NewUnitKeepsUtf8Mark;
     /// <summary>The .dpr creates DmFat in two places, the second inside a one-line `begin ... end` (a start-up branch):
     /// the new module is created right after EACH of them, on its own line after a line-start one and inline after an
     /// inline one; a CreateForm of DmFat with no `;` after it (`... then Application.CreateForm(TDmFat, DmFat) else`)
@@ -617,6 +623,37 @@ begin
     Assert.IsTrue(R.Subject.EndsWith(pFile, True), pFile + ' expected: ' + pE.RefusalText);
   end;
   Assert.AreEqual<Int64>(0, Length(pE.Files) + Length(pE.NewFiles), 'a refused set has no files');
+end;
+
+procedure TDLV220d08SplitApplyTest.Utf16Refuses;
+begin
+  for var Name: string in TArray<string>.Create('uDmFat.pas', 'uFrmOrder.pas') do
+  begin
+    var Dir: string:= Copy('utf16' + ChangeFileExt(Name, ''));
+    var Path: string:= TPath.Combine(Dir, Name);
+    TFile.WriteAllText(Path, TFile.ReadAllText(Path, TEncoding.ANSI), TEncoding.Unicode);
+    var R: TC4Res:= FFx.IndexProj(TPath.Combine(Dir, 'App.dproj'), Dir + '.sqlite', ['--library-db', 'none']);
+    Assert.AreEqual(0, R.Code, 'index: ' + R.Out);
+    RefusesOnly(Taken(Edits(Dir)), 'utf16-file', Name);
+  end;
+end;
+
+procedure TDLV220d08SplitApplyTest.NewUnitKeepsUtf8Mark;
+begin
+  for var Marked: Boolean in TArray<Boolean>.Create(False, True) do
+  begin
+    var Dir: string:= Copy(if Marked then 'mark' else 'nomark');
+    var Path: string:= TPath.Combine(Dir, 'uDmFat.pas');
+    var Mark: TBytes:= if Marked then TEncoding.UTF8.GetPreamble else nil;
+    TFile.WriteAllBytes(Path, Mark + TFile.ReadAllBytes(Path));
+    var R: TC4Res:= FFx.IndexProj(TPath.Combine(Dir, 'App.dproj'), Dir + '.sqlite', ['--library-db', 'none']);
+    Assert.AreEqual(0, R.Code, 'index: ' + R.Out);
+    var E: TDmSplitEditSet:= Taken(Edits(Dir));
+    Assert.IsTrue(E.Ok, E.RefusalText);
+    for var F: TGateFile in E.NewFiles do
+      if F.Path.EndsWith('.pas', True) then
+        Assert.AreEqual(Marked, Ansi(F.Bytes).StartsWith(TEncoding.ANSI.GetString(TEncoding.UTF8.GetPreamble)), F.Path);
+  end;
 end;
 
 { a .dproj without its build-number elements, blanks collapsed (what a re-save by the build keeps) }

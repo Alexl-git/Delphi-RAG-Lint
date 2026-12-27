@@ -486,7 +486,7 @@ begin
       ObjectBinaryToText(VIn, VOut);
     except
       on E: EStreamError do
-        raise EDfmReadError.CreateFmt('unreadable binary DFM %s: %s', [pFile, E.Message]);
+        Exception.RaiseOuterException(EDfmReadError.CreateFmt('unreadable binary DFM %s: %s', [pFile, E.Message]));
     end;
     Result := EnsureUtf8Bytes(Copy(VOut.Bytes, 0, VOut.Size));
   finally

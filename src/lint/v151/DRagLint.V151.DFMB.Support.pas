@@ -901,7 +901,8 @@ begin
   var Name: string:= TRegEx.Escape(Unq(AField.Val('FieldName')));
   for var M: TMatch in TRegEx.Matches(ASource, '(?:\b(\w+)\s*\.\s*)?\bFieldByName\s*\(\s*''' + Name + '''\s*\)\s*\.\s*\w+\s*:=|\b(\w+)\s*\[\s*''([^'']*;)?' + Name + '(;[^'']*)?''\s*\]\s*:=', [roIgnoreCase]) do
   begin
-    var Holder: string:= M.Groups[1].Value;
+    { Groups holds no group behind the last one that took part: FieldByName inside a with has none }
+    var Holder: string:= if M.Groups.Count > 1 then M.Groups[1].Value else '';
     if (Holder = '') and (M.Groups.Count > 2) then Holder:= M.Groups[2].Value;
     if (Holder = '') or SameText(Holder, ADataSet) or TRegEx.IsMatch(ASource, '\b' + Holder + '\s*:\s*TDataSet\b', [roIgnoreCase]) then Exit(True);
   end;

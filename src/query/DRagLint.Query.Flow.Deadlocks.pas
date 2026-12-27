@@ -20,6 +20,9 @@ type
     /// <summary>Starts of worker threads and of code of the main thread that were followed.</summary>
     Workers: Integer;
     Mains: Integer;
+    /// <summary>Files with code, and those of them the index knows only lightly (TCallPaths.IsLight).</summary>
+    Files: Integer;
+    LightFiles: Integer;
     /// <summary>The number of items of one certainty.</summary>
     /// <param name="ACertainty">The certainty.</param>
     /// <returns>0 when there is none.</returns>
@@ -61,6 +64,9 @@ const
     'a callback runs while %s is held');
   SUMMARY = 'deadlocks: %d proved, %d possible, %d checked  (%d start(s) of worker threads, %d of the main thread)';
   PROVED_NOTE = 'Proved = both sides are shown and can meet; whether they do is a matter of time. Possible = the line "missing" says what is not proved. Checked = a callback under a lock; nothing speaks for a deadlock.';
+  LIGHT_NOTE = 'not complete: for %d of %d file(s) the index holds the calls, but not the uses of variables (a platform library, or --shallow). ' +
+    'Locks were read from the source there; calls without brackets inside an expression and assigned handlers are missing, so nothing is called proved.';
+  WHY_LIGHT = 'both sides are shown, but calls can be missing in a file that the index does not know in full';
   LINE_TITLE = '%s %d  %s: ';
   LINE_WAY = '  %-7s %s';
   LINE_HOLDS = '            holds %s  (%s)';
@@ -82,6 +88,7 @@ begin
   var LOut: TStringBuilder:= TStringBuilder.Create;
   try
     LOut.AppendLine(Format(SUMMARY, [CountOf(dcProved), CountOf(dcPossible), CountOf(dcChecked), Workers, Mains]));
+    if LightFiles > 0 then LOut.AppendLine(Format(LIGHT_NOTE, [LightFiles, Files]));
     if Items <> nil then LOut.AppendLine(PROVED_NOTE);
     var LNumber: Integer:= 0;
     for var LItem: TDeadlockItem in Items do
@@ -135,6 +142,8 @@ begin
     Result.AddPair(DEADLOCK_CERTAINTY_NAMES[LCertainty], TJSONNumber.Create(CountOf(LCertainty)));
   Result.AddPair('worker_starts', TJSONNumber.Create(Workers));
   Result.AddPair('main_starts', TJSONNumber.Create(Mains));
+  Result.AddPair('files', TJSONNumber.Create(Files));
+  Result.AddPair('light_files', TJSONNumber.Create(LightFiles));
   var LRows: TJSONArray:= TJSONArray.Create;
   for var LItem: TDeadlockItem in Items do
   begin
@@ -154,6 +163,29 @@ begin
   Result.AddPair('deadlocks', LRows);
 end;
 
+{ Counts the files, and takes back "proved" where a side stands in a light one: a release or a third lock may be missing there. }
+procedure WeighLightFiles(APaths: TCallPaths; var AReport: TDeadlockReport);
+begin
+  var LHasLight: Boolean:= APaths.HasLightFiles;
+  var LSeen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var LRoutine: TPathRoutine in APaths.Routines do
+    begin
+      if (LRoutine.Calls = nil) or not LSeen.TryAdd(LRoutine.Path.ToLower, True) then Continue;
+      Inc(AReport.Files);
+      if LHasLight and APaths.IsLight(LRoutine.Path) then Inc(AReport.LightFiles);
+    end;
+  finally
+    LSeen.Free;
+  end;
+  for var I: Integer:= 0 to High(AReport.Items) do
+  begin
+    if (AReport.Items[I].Certainty <> dcProved) or not AReport.Items[I].IsLight(APaths) then Continue;
+    AReport.Items[I].Certainty:= dcPossible;
+    AReport.Items[I].Reason:= WHY_LIGHT;
+  end;
+end;
+
 function FindDeadlocks(APaths: TCallPaths): TDeadlockReport;
 begin
   Result:= Default(TDeadlockReport);
@@ -170,6 +202,7 @@ begin
   finally
     LScope.Free;
   end;
+  WeighLightFiles(APaths, Result);
   TArray.Sort<TDeadlockItem>(Result.Items, TComparer<TDeadlockItem>.Construct(
     function(const ALeft, ARight: TDeadlockItem): Integer
     begin

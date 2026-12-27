@@ -113,7 +113,7 @@ type
   /// <para>Used in units: DRagLint.V151.DS.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDsAnalysis = class  // dl:ok high-response@302d -- REVIEWED 2026-11-13 v151 DS: one walker class holds the three rules; they share the fact collection
+  TDsAnalysis = class
   strict private
     FSrc     : TBytes;
     FFile    : string;

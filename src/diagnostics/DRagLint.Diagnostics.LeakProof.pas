@@ -130,6 +130,7 @@ function UnitIsSeen(const AStore: ISymbolStore; AFileId: Int64; const AUnitPath:
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils,
   TreeSitter,
   DRagLint.Core.Encoding;
@@ -465,12 +466,16 @@ begin
   FVisited.Clear;
 end;
 
-{ A class helper of the project declares a member of this name: which one a call means is not decided here. }
+{ A class helper that this file sees declares a member of this name: which one a call means is not decided here. }
 function TObjectCare.HelperHas(const AMember: string): Boolean;
 begin
   Result := False;
   for var Sym: TSymbol in FStore.FindSymbolsByNameAnyCase(AMember) do
-    if (Sym.ParentId > 0) and (Sym.Kind in [skMethod, skProperty]) and FStore.GetSymbolById(Sym.ParentId).IsHelper then Exit(True);
+    if (Sym.ParentId > 0) and (Sym.Kind in [skMethod, skProperty]) then
+    begin
+      var Helper: TSymbol := FStore.GetSymbolById(Sym.ParentId);
+      if Helper.IsHelper and (InReach(FStore, FFileId, [Helper]) <> nil) then Exit(True);
+    end;
 end;
 
 { True when a method that runs without being called by the owner ends the object: `Free;` in a message handler, in an

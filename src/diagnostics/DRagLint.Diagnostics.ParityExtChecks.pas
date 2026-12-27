@@ -500,7 +500,7 @@ begin
     if Ch > #127 then Exit(False);
 end;
 
-{ The ifElse whose kThen (AByThen) or own start (not AByThen) sits at ALine / ACol (1-based). }
+{ The ifElse whose kThen (AByThen) or own start (not AByThen) sits at ALine / ACol (1-based, a byte column as the tree has it). }
 function FindIfElse(const N: TTSNode; ALine, ACol: Integer; AByThen: Boolean): TTSNode;
 var
   I    : Integer;
@@ -604,7 +604,7 @@ begin
   Result:= nil;
   PF:= TAstParseCache.Get(F.FilePath);
   if PF.Tree = nil then Exit;
-  I:= FindIfElse(PF.Tree.RootNode, F.StartLine, F.StartCol, True);
+  I:= FindIfElse(PF.Tree.RootNode, F.StartLine, TAstParseCache.ByteCol(F.FilePath, F.StartLine, F.StartCol), True);
   if Stays(I.IsNull, 'only an empty then branch in front of an else with a statement can be rewritten') then Exit;
   if Stays(not NoDirectComment(I), 'a comment between the parts of the if would be lost') then Exit;
   KElse:= -1;
@@ -632,12 +632,12 @@ begin
         NoteFixRefused(F, ELSE_WOULD_MOVE);
         Exit;
       end;
-  if Stays(ElseFollows(ALines, EndRow0(I) + 1, Integer(I.EndPoint.Column) + 1), ELSE_WOULD_MOVE) then Exit;
+  if Stays(ElseFollows(ALines, EndRow0(I) + 1, TAstParseCache.CharCol(F.FilePath, I.EndPoint)), ELSE_WOULD_MOVE) then Exit;
   Cond:= I.ChildByField('condition');
   if Stays(Cond.IsNull or (Row0(Cond) <> EndRow0(Cond)), 'the condition spans lines') then Exit;
   if Stays(not WholeLines(I, ALines, Indent, Rest), 'the if shares a line with other code') then Exit;
-  CondTxt:= Copy(ALines[Row0(Cond)], Integer(Cond.StartPoint.Column) + 1,
-    Integer(Cond.EndPoint.Column) - Integer(Cond.StartPoint.Column));
+  CondTxt:= Copy(ALines[Row0(Cond)], TAstParseCache.CharCol(F.FilePath, Cond.StartPoint),
+    TAstParseCache.CharCol(F.FilePath, Cond.EndPoint) - TAstParseCache.CharCol(F.FilePath, Cond.StartPoint));
   Neg:= if IsAtomicCondition(Cond) then 'not ' + CondTxt else 'not (' + CondTxt + ')';
   R1:= EndRow0(I);
   Body:= TStringBuilder.Create;
@@ -646,14 +646,14 @@ begin
     if Row0(E) > Row0(I.Child(KElse)) then
     begin
       { the statement starts its own line: keep its lines, and their layout, as they are }
-      if Stays(Trim(Copy(ALines[Row0(E)], 1, Integer(E.StartPoint.Column))) <> '', 'something stands in front of the statement of the else branch') then Exit;
+      if Stays(Trim(Copy(ALines[Row0(E)], 1, TAstParseCache.CharCol(F.FilePath, E.StartPoint) - 1)) <> '', 'something stands in front of the statement of the else branch') then Exit;
       for R:= Row0(E) to R1 do Body.Append(sLineBreak + ALines[R]);
     end
     else
     begin
       { 'else s' on one line: move s down one level }
       if Stays((Row0(E) <> R1) or (Row0(I.Child(KElse)) <> R1), 'the statement of the else branch starts behind the else and spans lines') then Exit;
-      Body.Append(sLineBreak + Indent + STEP + Copy(ALines[R1], Integer(E.StartPoint.Column) + 1, MaxInt));
+      Body.Append(sLineBreak + Indent + STEP + Copy(ALines[R1], TAstParseCache.CharCol(F.FilePath, E.StartPoint), MaxInt));
     end;
     Result:= ReplaceEdit(F, I, ALines, Body.ToString);
   finally
@@ -678,7 +678,7 @@ begin
   Result:= nil;
   PF:= TAstParseCache.Get(F.FilePath);
   if PF.Tree = nil then Exit;
-  I:= FindIfElse(PF.Tree.RootNode, F.StartLine, F.StartCol, False);
+  I:= FindIfElse(PF.Tree.RootNode, F.StartLine, TAstParseCache.ByteCol(F.FilePath, F.StartLine, F.StartCol), False);
   if I.IsNull or (not NoDirectComment(I)) then Exit;
   var Why: string;
   if not RunsNoCode(F.FilePath, PF.Src, I.ChildByField('condition'), Why) then Exit; { FixIdenticalAssignmentBranches runs next and gives the reason }
@@ -691,8 +691,8 @@ begin
   if not WholeLines(I, ALines, Indent, Rest) then Exit;
   R0:= Row0(Th);
   R1:= EndRow0(Th);
-  TStartCol:= Integer(Th.StartPoint.Column);
-  LastTxt:= Trim(Copy(ALines[EndRow0(I)], 1, Integer(I.EndPoint.Column)));
+  TStartCol:= TAstParseCache.CharCol(F.FilePath, Th.StartPoint) - 1;
+  LastTxt:= Trim(Copy(ALines[EndRow0(I)], 1, TAstParseCache.CharCol(F.FilePath, I.EndPoint) - 1));
   HasSemi:= (Rest = ';') or ((LastTxt <> '') and (LastTxt[Length(LastTxt)] = ';'));
   Delta:= 0;
   if R0 > Row0(I) then
@@ -706,7 +706,7 @@ begin
     for R:= R0 to R1 do
     begin
       Line:= ALines[R];
-      if R = R1 then Line:= Copy(Line, 1, Integer(Th.EndPoint.Column));
+      if R = R1 then Line:= Copy(Line, 1, TAstParseCache.CharCol(F.FilePath, Th.EndPoint) - 1);
       if R = R0 then
         Txt:= Indent + Copy(Line, TStartCol + 1, MaxInt)
       else

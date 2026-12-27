@@ -1,7 +1,8 @@
 unit DRagLint.V167.RCG4;
 
 { Wave v167 (1.67.0-alpha) lane RC-G4 -- the four index-backed rules of PLAN-RULES-167 P2.4 (research rows
-  #64 #65 #69 #73). All four are OFF by default (K2). Every check reads the project index (ACtx.Store) and the
+  #64 #65 #69 #73). explicit-default-property-reference and (since 2.9) dfm-component-unused are ON by default, the
+  other two are OFF. Every check reads the project index (ACtx.Store) and the
   platform library (ACtx.LibStore); without a SQLite Store each one returns nil, and a class whose ancestry the
   index cannot follow keeps the rule that asks about it silent.
 
@@ -18,7 +19,7 @@ unit DRagLint.V167.RCG4;
     at the end of the statement, so the guard protects nothing.
   dfm-component-unused (G4.4, CheckProject, lint-all): a non-visual component of a form file (no control,
     persistent field, collection item, menu item, grid column or image collection item, and no component that acts
-    by existing, such as a look-and-feel controller) that no form-file property links, that binds no event (neither
+    by itself, such as a look-and-feel controller or a LiveBindings link that names its control) that no form-file property links, that binds no event (neither
     it nor an object nested in it), that no code names and that no string literal names (FindComponent). A form
     another project compiles too is asked there as well; a project whose index cannot answer withholds the finding.
 
@@ -56,7 +57,7 @@ type
   /// </remarks>
   TV167RCG4Rules = class
   public
-    /// <summary>Declares the four rule ids of the lane, all OFF by default.</summary>
+    /// <summary>Declares the four rule ids of the lane.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     /// <remarks>
     /// Called ONCE at start-up; must not touch files or stores.
@@ -161,6 +162,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V167.RCG4.Support
+  , DRagLint.V290.ActingComponents
   ;
 
 const
@@ -778,8 +780,10 @@ type
     FObjs     : TList<TFormObject>;
     FEvents   : TDictionary<Integer, Boolean>;
     FValues   : TDictionary<string, Boolean>;
+    FActing   : TDictionary<string, Boolean>;  { class + '|' + base: may descend from it, as this form sees the class }
     FOwned    : TDictionary<string, TDescent>;
     FControl  : TDictionary<string, Boolean>;
+    FFileId   : Int64;   { its row in files }
     FLoaded   : string;  { the form file the F* form fields hold }
     FShared   : TSharedScope;
     FSiblings : TObjectDictionary<Pointer, TUnusedRun>;
@@ -791,6 +795,7 @@ type
     function OwnedClass(const AClass: string): TDescent;
     function IsControl(const AClass: string): Boolean;
     function CodeNames(const AObj: TFormObject): Boolean;
+    function ActsAlone(const AObj: TFormObject): Boolean;
     function UsedHere(AIndex: Integer): Boolean;
     function SubtreeUsed(AIndex: Integer): Boolean;
     procedure CheckForm(AFileId: Int64; const APath: string; AOut: TList<TLintFinding>);
@@ -816,6 +821,7 @@ begin
   FObjs     := TList<TFormObject>.Create;
   FEvents   := TDictionary<Integer, Boolean>.Create;
   FValues   := TDictionary<string, Boolean>.Create;
+  FActing   := TDictionary<string, Boolean>.Create;
   FOwned    := TDictionary<string, TDescent>.Create;
   FControl  := TDictionary<string, Boolean>.Create;
   FShared   := TSharedScope.Create(ACtx.Store, ACtx.SiblingStore, ACtx.SiblingNames);
@@ -828,6 +834,7 @@ begin
   FShared.Free;
   FControl.Free;
   FOwned.Free;
+  FActing.Free;
   FValues.Free;
   FEvents.Free;
   FObjs.Free;
@@ -864,9 +871,11 @@ var
   Q: TFDQuery;
 begin
   FLoaded:= APath;
+  FFileId:= AFileId;
   FObjs.Clear;
   FEvents.Clear;
   FValues.Clear;
+  FActing.Clear;
   FOwned.Clear;
   FControl.Clear;
   Q:= NewQuery(FCtx.Store, 'SELECT ordinal, symbol_id, name, class_name, obj_kind, depth, start_line, start_col ' +
@@ -975,14 +984,45 @@ begin
   end;
 end;
 
+{ 2.9: the object works without being named, see DRagLint.V290.ActingComponents. }
+function TUnusedRun.ActsAlone(const AObj: TFormObject): Boolean;
+var
+  Q: TFDQuery;
+begin
+  var Values: TArray<string>:= nil;
+  Q:= NewQuery(FCtx.Store, 'SELECT name || ''='' || value_text FROM dfm_properties WHERE file_id = :f AND object_ordinal = :o ' +
+    'AND value_kind IN (''ident'', ''integer'')');
+  try
+    Q.ParamByName('f').AsLargeInt:= FFileId;
+    Q.ParamByName('o').AsInteger := AObj.Ordinal;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      Values:= Values + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  Result:= ActsByItself(AObj.ClsName, Values,
+    function(const ABase: string): Boolean
+    begin
+      var Key: string:= LowerCase(AObj.ClsName + '|' + ABase);
+      if FActing.TryGetValue(Key, Result) then Exit;
+      Result:= FWalker.Descends(AObj.ClsName, ABase, FUses) <> tdNo;
+      FActing.Add(Key, Result);
+    end);
+end;
+
 { Item 2 (1)-(4) for one object: a form-file property links it (this file, or qualified from another form file),
-  it binds an event, a string literal names it, or code names it. }
+  it binds an event, a string literal names it, code names it, or it works by itself. }
 function TUnusedRun.UsedHere(AIndex: Integer): Boolean;
 begin
   var O: TFormObject:= FObjs[AIndex];
   var Low: string:= LowerCase(O.Name);
   Result:= FValues.ContainsKey(Low) or FQualified.ContainsKey(Low) or FLiterals.ContainsKey(Low)
     or FEvents.ContainsKey(O.Ordinal) or CodeNames(O);
+  if not Result then Result:= ActsAlone(O);
 end;
 
 { The object or an object nested in it is used: a used style keeps its repository, a used action its list. }
@@ -1120,7 +1160,7 @@ begin
     'and the guard protects nothing (CWE-667)', False));
   ADecls.Add(V151Rule(RULE_DFM_UNUSED, CAT_DEAD, SEV_HINT,
     'Non-visual form-file component that no form-file property links, that binds no event, that no code names and ' +
-    'that no string looks up (FindComponent); lint-all only', False));
+    'that no string looks up (FindComponent); lint-all only', True));
 end;
 
 class function TV167RCG4Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

@@ -220,6 +220,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.JsonFile, { LockForUpdate, WriteFileAtomic }
   System.Classes,
   System.IOUtils,
   System.JSON   ;   { SysUtils comes from the interface uses }
@@ -367,6 +368,19 @@ begin
   end;
 end;
 
+{ The locks of all files, taken in one order by every program so that two of them never wait for each other. }
+function LockAll(const APaths: TArray<string>): TArray<IInterface>;
+begin
+  Result:= [];
+  var Order: TStringList:= TStringList.Create(dupIgnore, True, False);
+  try
+    Order.AddStrings(APaths);
+    for var Path: string in Order do Result:= Result + [LockForUpdate(Path)];
+  finally
+    Order.Free;
+  end;
+end;
+
 { True when the manifest text already holds a section for the project. }
 function ListsProject(const AText, AManifestDir, AProjectFile: string): Boolean;
 begin
@@ -450,7 +464,10 @@ begin
       The dry run builds them too, so it never promises what --apply refuses. }
     var NewTexts: TArray<string>:= [];
     var Current: string:= '';
+    var Held: TArray<IInterface>:= []; { from the reading below until the files are written }  // dl:ok write-only-local@9beb -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
     try
+      if AApply then Held:= LockAll(Copies);
+      if (Created <> '') and SettledFileExists(Created) then Created:= ''; { another program created it since }
       for var i:= 0 to High(Copies) do
       begin
         Current:= Copies[i];
@@ -483,7 +500,7 @@ begin
       { UTF-8; the BOM stays as found, a new manifest gets none (2.9 WRITEPATH29) }
       var Bytes: TBytes:= TEncoding.UTF8.GetBytes(NewTexts[i]);
       if HasUtf8Bom(Result.Written[i]) then Bytes:= TEncoding.UTF8.GetPreamble + Bytes;
-      TFile.WriteAllBytes(Result.Written[i], Bytes);
+      WriteFileAtomic(Result.Written[i], Bytes);
     end;
 
     Result.Outcome:= roAdded;
@@ -607,7 +624,9 @@ begin
   end;
   try
     CreateFolderIfMissing(ExtractFileDir(Result.Target));
-    TFile.WriteAllText(Result.Target, Result.Json, TEncoding.UTF8);
+    var Held: IInterface:= LockForUpdate(Result.Target);  // dl:ok write-only-local@1403 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
+    if TFile.Exists(Result.Target) then raise EManifestWriteError.Create('another program created it since; run again');
+    WriteFileAtomic(Result.Target, TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(Result.Json));
   except
     on E: Exception do
     begin
