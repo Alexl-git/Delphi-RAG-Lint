@@ -436,7 +436,7 @@ begin
   if not Assigned(Parsed.Tree) then Exit;
   var Text: string:= TEncoding.ANSI.GetString(Parsed.Src);
   if not (ContainsText(Text, 'Free') or ContainsText(Text, 'Destroy') or ContainsText(Text, 'DisposeOf')) then Exit;
-  Mode := MakeParamModeLookup(AStore, ALibStore, Parsed.Src);
+  Mode := MakeParamModeLookup(AStore, ALibStore, if Assigned(AStore) then AStore.FindFileIdByPath(AFile) else 0, Parsed.Src);
   Names:= TUnitNames.Create(Parsed.Tree.RootNode, Parsed.Src);
   Found:= TList<TLintFinding>.Create;
   try

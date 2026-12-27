@@ -16,7 +16,7 @@ type
 implementation
 
 uses
-  XuConsts;
+  XuConsts, XuConsts2;
 
 { The ORM3 line verbatim: i reaches 5 when bins 0..4 are empty, NssDistConvert is 0..4. }
 procedure TInsp.DisplayFire;
@@ -58,7 +58,7 @@ begin
     N:= N + NssDistConvert[i];
 end;
 
-{ Twice is declared twice with different bounds (XuConsts, XuConsts2): no shape, no finding. }
+{ Two used units declare Twice with different bounds (XuConsts, XuConsts2): no shape, no finding. }
 procedure AmbigSilent(const AHist: array of Integer; var N: Integer);
 var
   i: Integer;

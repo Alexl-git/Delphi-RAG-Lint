@@ -190,6 +190,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `dfm-component-unused` no longer reports components that work without being named: LiveBindings links that name their control, FireDAC storage links, web dispatchers, standard actions with a short cut and others. A link without a control and an empty binding list are still reported.
 - `unit-not-in-dpr`: a unit that a uses clause names is no longer called "not reached through uses" when its file lies in a folder the project does not search (the VCL source, a library); a class that a used library unit declares is no longer ascribed to a file beside the project.
 - `unit-not-in-dpr`: for a .dpr without a .dproj, no more advice to list units from outside the folder of the program.
+- Lint rules read a name as the file does that writes it, second pass: a type, constant, routine or helper of the same name in a unit that the file does not use no longer silences or triggers the rules on case labels, `with` blocks, ownership and leaks, dead stores, unassigned variables, array bounds and lengths, missing `const` on parameters, repeated case lists and dropped results.
+- `datamodule-form-global` no longer takes a variable for a form because a unit that nobody uses has a form type of that name.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

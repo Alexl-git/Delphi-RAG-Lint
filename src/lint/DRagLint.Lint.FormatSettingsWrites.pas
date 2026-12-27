@@ -135,7 +135,7 @@ begin
   end;
   if not IsBare then Exit;
   var Name: string:= TEncoding.UTF8.GetString(PF.Src, Integer(Callee.StartByte), Integer(Callee.EndByte - Callee.StartByte));
-  Result:= MakeParamModeLookup(AStore, nil, PF.Src)(Name, Index) in [pmVar, pmOut];
+  Result:= MakeParamModeLookup(AStore, nil, AStore.FindFileIdByPath(AFile), PF.Src)(Name, Index) in [pmVar, pmOut];
 end;
 
 function CollectFormatSettingsNonAssignWrites(const AStore: ISymbolStore): TArray<TLintFinding>;

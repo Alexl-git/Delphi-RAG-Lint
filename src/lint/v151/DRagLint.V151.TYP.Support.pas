@@ -1006,7 +1006,10 @@ begin
   for Store in TArray<ISymbolStore>.Create(FCtx.Store, FCtx.LibStore) do
   begin
     if Store = nil then Continue;
-    for S in Store.FindSymbolsByExactName(Nm) do
+    var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(Nm);
+    if Store = FCtx.Store then
+      Named:= if ACallee.Contains('.') then InReach(Store, FCtx.FileId, Named) else BareInReach(Store, FCtx.FileId, Named);
+    for S in Named do
       if (S.Kind in [skMethod, skProcedure, skFunction, skConstructor]) and not Check(S.Signature) then
         Exit(False);
   end;

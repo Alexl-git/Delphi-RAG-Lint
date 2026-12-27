@@ -25,6 +25,7 @@ function IsProvenLibraryFunction(AUnit: TBugShapeUnit; const ACall: TTSNode; out
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
@@ -97,11 +98,11 @@ begin
   Result:= False;
 end;
 
-{ True when the project declares AName outside of a class: the bare name may mean that. A member counts in MayBeInherited. }
-function IsProjectName(const AStore: ISymbolStore; const AName: string): Boolean;
+{ True when the project declares AName outside of a class and the file AFileId sees it: the bare name may mean that. A member counts in MayBeInherited. }
+function IsProjectName(const AStore: ISymbolStore; AFileId: Int64; const AName: string): Boolean;
 begin
   Result:= False;
-  for var LSymbol: TSymbol in AStore.FindSymbolsByNameAnyCase(AName) do
+  for var LSymbol: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(AName)) do
     if (LSymbol.ParentId <= 0) or (AStore.GetSymbolById(LSymbol.ParentId).Kind not in [skClass, skRecord, skInterface]) then Exit(True);
 end;
 
@@ -132,7 +133,7 @@ begin
     LUses:= [AUnit.Key(LUnit)];
     LName:= LEntity.ChildByField('rhs');
   end
-  else if AUnit.IsLocalName(LName) or IsProjectName(AUnit.Ctx.Store, AUnit.Text(LName)) then Exit;
+  else if AUnit.IsLocalName(LName) or IsProjectName(AUnit.Ctx.Store, AUnit.Ctx.FileId, AUnit.Text(LName)) then Exit;
   for var LSymbol: TSymbol in AUnit.Ctx.LibStore.FindSymbolsByNameOfKinds(AUnit.Text(LName), ROUTINES) do
   begin
     if SameText(LSymbol.Section, IMPLEMENTATION_ONLY) or not InScope(LUses, LSymbol) then Continue;

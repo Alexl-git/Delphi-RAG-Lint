@@ -96,15 +96,18 @@ var
     end;
   end;
 
-  { AType is a known form name, or a project class with one in its ancestor closure: that closure names
-    an ancestor the project index cannot resolve (TdxRibbonForm) and the library set can. }
+  { AType is a class of the project in sight of AFileId with a known form name in its ancestor closure, which names also an
+    ancestor that only the library set can resolve (TdxRibbonForm); or a known form name when the file sees no such class. }
   function IsFormType(const AType: string; AFileId: Int64): Boolean;
   begin
-    if FormTypes.ContainsKey(LowerCase(AType)) then Exit(True);
-    Result:= False;
+    var IsOwn: Boolean:= False;
     for var C in NamedInReach(AStore, AFileId, AType) do
+    begin
+      if C.Kind = skClass then IsOwn:= True;
       for var A in AStore.GetTransitiveAncestors(C.Id) do
         if FormTypes.ContainsKey(LowerCase(A.Name)) then Exit(True);
+    end;
+    Result:= not IsOwn and FormTypes.ContainsKey(LowerCase(AType));
   end;
 
   procedure LoadFormVars;
