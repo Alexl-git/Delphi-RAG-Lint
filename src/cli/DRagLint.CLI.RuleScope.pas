@@ -373,7 +373,7 @@ begin
     Exit(Outcome(EXIT_USAGE, '', 'unit scope needs --in <Unit.pas> (the unit the rule is silenced in).'));
   if not ResolveConfigPath(pReq, Path, Msg) then Exit(Outcome(EXIT_USAGE, '', Msg));
   { from the read to the write: another program that disables a rule at the same moment keeps its own entry }
-  var Held: IInterface:= LockForUpdate(Path);
+  var Held: IInterface:= LockForUpdate(Path);  // dl:ok write-only-local@1d35 -- REVIEWED 2026-12-27 TAILS300: scope guard -- releasing it at the end of the routine is its use
   var Root: TJSONObject:= LoadConfigJson(Path, Msg);
   if Root = nil then Exit(Outcome(EXIT_USAGE, Path, Msg));
   try

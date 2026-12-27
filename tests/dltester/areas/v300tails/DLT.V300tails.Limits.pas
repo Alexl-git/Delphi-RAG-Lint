@@ -38,6 +38,9 @@ type
     [Test] procedure Rename_OtherCaseIsRefused;
     /// <summary>A name in letters the ANSI code page of the machine lacks is found in the index.</summary>
     [Test] procedure Names_OfAnotherAlphabet;
+    /// <summary>move-member finds names that end with a letter outside ASCII: in the heading it rewrites, and in the body, where a field that
+    /// stays behind refuses the move.</summary>
+    [Test] procedure MoveMember_NamesThatEndOutsideAscii;
     /// <summary>NamePattern: what \w, \b and the ASCII classes become.</summary>
     [Test]
     [TestCase('a word', '^\w+$,Gr\u00F6\u00DFe,True')]
@@ -168,7 +171,7 @@ function TDLV300TailsTest.AllText: string;
 begin
   Result:= '';
   for var Path: string in TDirectory.GetFiles(FWork, '*.pas') do
-    Result:= Result + TRegEx.Replace(TSourceFile.ReadAllText(Path), '\s+', ' ') + sLineBreak;
+    Result:= Result + TRegEx.Replace(TSourceFile.ReadAllText(Path), '\s+', ' ') + sLineBreak;  // dl:ok concat-in-loop@f871, regex-created-in-loop@f871 -- REVIEWED 2026-12-27 TAILS300: the few units of a fixture
 end;
 
 procedure TDLV300TailsTest.Names_AreWritten(const pEncoding: string);
@@ -254,6 +257,29 @@ begin
   Assert.DoesNotContain(Super.Both, 'no-target');
 end;
 
+procedure TDLV300TailsTest.MoveMember_NamesThatEndOutsideAscii;
+const
+  SOURCE = 'unit DemoU;~interface~type~  TBase = class~  public~    procedure Go;~  end;~  '#$D6'Men'#$FC' = class(TBase)~  private~    Feld'#$DC': Integer;~' +
+    '  public~    function Weit'#$C4': Integer;~    function Nah: Integer;~  end;~implementation~procedure TBase.Go;~begin~end;~' +
+    'function '#$D6'Men'#$FC'.Weit'#$C4': Integer;~begin~  Result:= 1;~end;~function '#$D6'Men'#$FC'.Nah: Integer;~begin~  Result:= Feld'#$DC';~end;~end.~';
+
+  function Move(const pMember: string): TDLRunResult;
+  begin
+    Result:= TDLEngine.Run(['move-member', '--plan', '--name', 'DemoU.'#$D6'Men'#$FC'.' + pMember, '--to-class', 'TBase', '--db', PathOf('d.sqlite'),
+      '--library-db', 'none'], FWork);
+  end;
+
+begin
+  WriteAs(PathOf('DemoU.pas'), SOURCE, 'utf8');
+  TDLEngine.Run(['index', FWork, '--db', PathOf('d.sqlite')], FWork);
+  var Moved: TDLRunResult:= Move('Weit'#$C4);
+  Assert.AreEqual(0, Moved.ExitCode, Moved.Both);
+  Assert.Contains(Letters(Moved.StdOut), 'function TBase.Weit'#$C4': Integer;');
+  var Refused: TDLRunResult:= Move('Nah');
+  Assert.AreNotEqual(0, Refused.ExitCode, Refused.Both);
+  Assert.Contains(Refused.Both, 'self-use');
+end;
+
 procedure TDLV300TailsTest.NamePattern_KnowsLetters(const pPattern, pText: string; pMatches: Boolean);
 begin
   Assert.AreEqual(pMatches, TRegEx.IsMatch(Letters(pText), NamePattern(Letters(pPattern))));
@@ -265,12 +291,12 @@ begin
   var Taken: TEvent:= TEvent.Create(nil, True, False, '');
   try
     Result:= TThread.CreateAnonymousThread(
-      procedure  // dl:ok exception-escapes-thread@1ced -- TThread keeps it in FatalException and the assertions after the wait fail
+      procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-27 TAILS300: a test thread; the assertions after the wait fail
       begin
         var Mutex: TMutex:= TMutex.Create(nil, True, pMutex);
         try
           Taken.SetEvent;
-          pGo.WaitFor(WAIT_MS);
+          Assert.IsTrue(pGo.WaitFor(WAIT_MS) = wrSignaled, 'the holder was told to go on');
           if Assigned(pLast) then pLast();
           Mutex.Release;
         finally
@@ -299,16 +325,21 @@ begin
   var Other: TThread:= HolderOf(LockNameOf29(Target), Go, nil);
   try
     var Own: TThread:= TThread.CreateAnonymousThread(
-      procedure
+      procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-27 TAILS300: a test thread; the assertions after the wait fail
       begin
         Sleep(BUSY_MS);
         Go.SetEvent;
       end);
-    Own.Start;
-    var Since: UInt64:= GetTickCount64;
-    var Held: IInterface:= LockForUpdate(Target);
-    Assert.IsTrue(GetTickCount64 - Since >= BUSY_MS div 2, 'the lock was free while a 2.9 program held it');
-    Held:= nil;
+    Own.FreeOnTerminate:= False;
+    try
+      Own.Start;
+      var Since: UInt64:= GetTickCount64;
+      var Held: IInterface:= LockForUpdate(Target);  // dl:ok write-only-local@b02d -- REVIEWED 2026-12-27 TAILS300: the lock is what the test measures
+      Assert.IsTrue(GetTickCount64 - Since >= BUSY_MS div 2, 'the lock was free while a 2.9 program held it');
+      Held:= nil;
+    finally
+      Own.Free; { waits for it: it uses Go }
+    end;
   finally
     Go.SetEvent;
     Other.WaitFor;
@@ -328,7 +359,7 @@ begin
       TFile.WriteAllText(Target, '{ "disabled": ["with-statement"] }', TEncoding.ASCII);
     end);
   var Timer: TThread:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-27 TAILS300: a test thread; the assertions after the wait fail
     begin
       Sleep(4 * BUSY_MS); { the engine has read the file by now unless it waits }
       Go.SetEvent;
@@ -417,7 +448,7 @@ begin
       '--document-third-party'], FWork);
     var Text: string:= TSourceFile.ReadAllText(PathOf(SHARED));
     { XWork calls in code that only ProjA compiles }
-    Assert.IsTrue(TRegEx.IsMatch(Text, 'Called from: [^\r\n]*SharedUnit\.TShared\.XWork'), Documented + ': ' + Run.Both);
+    Assert.IsTrue(TRegEx.IsMatch(Text, 'Called from: [^\r\n]*SharedUnit\.TShared\.XWork'), Documented + ': ' + Run.Both);  // dl:ok regex-created-in-loop@cd69 -- REVIEWED 2026-12-27 TAILS300: two passes
   end;
 end;
 
