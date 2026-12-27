@@ -2100,6 +2100,11 @@ begin
     Writeln(Format('File not found: %s', [AArgs.Target]));
     Exit(2);
   end;
+  if FormFileRefusal(AArgs.Target, AArgs.FixRule) <> '' then
+  begin
+    Writeln('Refusing to write: ' + FormFileRefusal(AArgs.Target, AArgs.FixRule));
+    Exit(2);
+  end;
 
   { The rule id must name a real rule. A typo fails safe everywhere else -- it
     suppresses nothing AND is not counted as a marker -- but silently, so the

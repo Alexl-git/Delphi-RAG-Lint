@@ -1,5 +1,20 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290W43FormFilesTest.Allow
+	.Capitals
+	.FireMonkey
+	.Kylix
+	.MixedCase
+	.Vcl
+TDLTV290W43FormFilesTest.AllowPreview
+@TDLTV290W43FormFilesTest.DisableLine
+	.Capitals
+	.FireMonkey
+	.Kylix
+	.Vcl
+TDLTV290W43FormFilesTest.EnableRepairs
+TDLTV290W43FormFilesTest.QuickFix
+TDLTV290W43FormFilesTest.UnitIsStillMarked
 @TDLTV290W43Test.Difference
 	.DirectiveOn
 	.DirectiveWins
