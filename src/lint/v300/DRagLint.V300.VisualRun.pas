@@ -212,8 +212,9 @@ begin
       var Pixels:= Form.Value(0, PIXELS_PER_INCH);
       var Same:= string.Join('|', [Form.Value(I, STYLE_FONT + 'Name'), Form.Value(I, STYLE_FONT + 'Height'), Form.Value(I, STYLE_FONT + 'Style')]);
       FDefaultStyle:= dsNotKnown;
-      if (Form.Value(I, STYLE_FONT + 'Name') = '') or (Form.Value(I, STYLE_FONT + 'Height') = '') or (Form.Value(I, TEXT_STYLE) <> '') or
-        not MatchStr(Pixels, ['', DEFAULT_PIXELS]) or ((Fonts <> '') and (Fonts <> Same)) then
+      var Whole: Boolean:= (Form.Value(I, STYLE_FONT + 'Name') <> '') and (Form.Value(I, STYLE_FONT + 'Height') <> '') and (Form.Value(I, TEXT_STYLE) = '');
+      var Differs: Boolean:= (Fonts <> '') and (Fonts <> Same);
+      if not Whole or Differs or not MatchStr(Pixels, ['', DEFAULT_PIXELS]) then
         Exit;
       Fonts:= Same;
       FDefaultFont:= Font;
@@ -472,8 +473,9 @@ begin
     Exit(Unknown(Pixels.Why));
   if (pObj.Facts.Publishes('AutoSize') <> vaNo) and (pObj.Flag('AutoSize') = vaNotKnown) then
     Exit(Unknown('whether ' + pObj.ClsName + ' takes the size of its text by itself is not known'));
-  if (FDefaultStyle <> dsNoFont) and (pObj.DefaultController = nil) and (pObj.Facts.Publishes(STYLE_CONTROLLER) = vaYes) and
-    not HasWholeFont(pObj) and not ((pObj.StyleController <> nil) and HasWholeFont(pObj.StyleController)) then
+  var OwnFont: Boolean:= HasWholeFont(pObj) or ((pObj.StyleController <> nil) and HasWholeFont(pObj.StyleController));
+  var Doubtful: Boolean:= (FDefaultStyle <> dsNoFont) and (pObj.DefaultController = nil);
+  if Doubtful and not OwnFont and (pObj.Facts.Publishes(STYLE_CONTROLLER) = vaYes) then
     Exit(Unknown('the project has a ' + DEFAULT_STYLE_CLASS + ', which can give the font'));
   Result:= PlaceText(FMeter, pObj, Pixels.Value, DefaultFormFont(0));
   if not Result.Known then

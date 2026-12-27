@@ -270,7 +270,7 @@ end;
 function Obstacle(const pObj: TVisualObject; pAutoSize: Boolean): string;
 begin
   Result:= '';
-  if not (pObj.Facts.Role in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) then
+  if pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup] then
     Result:= 'the text of ' + pObj.ClsName + ' is not looked at'
   else if IsPlaceholderCaption(pObj.Text('Caption'), pObj.ObjName, pObj.ClsName) then
     Result:= 'the caption is a place holder, the text at run time is not known'

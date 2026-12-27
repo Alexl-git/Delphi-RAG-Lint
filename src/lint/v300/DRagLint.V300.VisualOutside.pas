@@ -398,6 +398,7 @@ function OwnSizeOf(const pTree: TFormTree; const pForm: TVisualForm; const pFram
 
 begin
   Result:= False;
+  pSize:= TPoint.Zero;
   var Width, Height: TVisualProp;
   if not (pFrame.Find('Width', Width) and pFrame.Find('Height', Height)) or not SameText(Width.Path, pForm.Path) or not SameText(Height.Path, pForm.Path) then
     Exit;
@@ -419,9 +420,9 @@ begin
   if WholeOnly or Part.IsEmpty or FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) then
     Exit;
   var Area:= pObj.Parent.Client.Rect;
-  if not (anRight in pObj.Anchors) and (Part.Right <= pOwn.X) then
+  if (anRight not in pObj.Anchors) and (Part.Right <= pOwn.X) then
     Result.X:= Max(0, Part.Right - Area.Right);
-  if not (anBottom in pObj.Anchors) and (Part.Bottom <= pOwn.Y) then
+  if (anBottom not in pObj.Anchors) and (Part.Bottom <= pOwn.Y) then
     Result.Y:= Max(0, Part.Bottom - Area.Bottom);
 end;
 

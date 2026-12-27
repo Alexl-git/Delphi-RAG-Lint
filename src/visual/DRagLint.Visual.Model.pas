@@ -471,15 +471,16 @@ end;
 { The elements of the list at pAt, `100 50`; '' when one of them is no whole number. }
 function NumbersOf(const pRows: TArray<TDfmPropertyRow>; pAt: Integer): string;
 begin
-  Result:= '';
+  var Numbers: TArray<string>:= nil;
   for var I:= pAt + 1 to High(pRows) do
   begin
     if pRows[I].Depth <= pRows[pAt].Depth then
       Break;
     if not SameText(pRows[I].ValueKind, 'integer') then
       Exit('');
-    Result:= Result + (if Result = '' then '' else ' ') + pRows[I].ValueText;
+    Numbers:= Numbers + [pRows[I].ValueText];
   end;
+  Result:= string.Join(' ', Numbers);
 end;
 
 class function TVisualProp.FromRow(const pRows: TArray<TDfmPropertyRow>; pAt: Integer; const pPath: string): TVisualProp;
@@ -949,7 +950,7 @@ begin
 end;
 
 { A page fills its page control but for the tabs. }
-function TVisualCalculator.PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect;  // dl:ok too-many-exit-points@b14d -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
+function TVisualCalculator.PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect;  // dl:ok too-many-exit-points@4a44 -- REVIEWED 2026-12-27 FORM-V8: one guard for each reason why it is not known
 const
   CX_SIDES: array[0..3] of string = ('ClientRectLeft', 'ClientRectTop', 'ClientRectRight', 'ClientRectBottom');
   { what moves the tabs or changes their height; the table row is for the default of each }
@@ -1079,7 +1080,7 @@ begin
   Result:= False;
 end;
 
-function TVisualCalculator.ClientOf(const pObj: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points@8149 -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
+function TVisualCalculator.ClientOf(const pObj: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points@a54f -- REVIEWED 2026-12-27 FORM-V8: one guard for each reason why it is not known
 begin
   if not pObj.Bounds.Known then
     Exit(TVisualRect.NotKnown(pObj.Bounds.Why));
