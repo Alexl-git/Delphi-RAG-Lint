@@ -632,8 +632,8 @@
     "version": "2.8.0"
   },
   "features/format-with-yadf.md": {
-    "hash": "580b3f099546141c26c4a69035cff3adeef7a6f81194806be7ddc47ca3bfe628",
-    "version": "2.8.0"
+    "hash": "5a63334cad7028a50ab131f2803cdd867a455b2557d4c6f2de2937cf7899574c",
+    "version": "2.9.0"
   },
   "features/full-compile-sweep.md": {
     "hash": "ea3d3b2bee58e2a47afda4ba433eb3644d73951ef662f1fcdbffcefa2259d0bf",
@@ -1460,7 +1460,7 @@
     "version": "2.7.0"
   },
   "features/type-level-review-marker.md": {
-    "hash": "94a9b8b84a759a063c44cc4029abe0e18b213bd0d3377c0642a7263b5902206c",
+    "hash": "dfde00e71fe2dd45eb03fd0483d19884ec29fb8ba5b52d3f0982537727cc78bd",
     "version": "2.9.0"
   },
   "features/type-name-prefix-origin.md": {
