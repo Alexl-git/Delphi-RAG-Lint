@@ -1179,6 +1179,8 @@
         <DCCReference Include="DRagLint.CLI.ScmFind.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
         <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
+        <DCCReference Include="DRagLint.CLI.FixWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.WriteFlags.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.WriteTarget.pas"/>

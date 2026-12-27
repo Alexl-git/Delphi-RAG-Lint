@@ -1167,6 +1167,8 @@ uses
   DRagLint.CLI.ScmFind in 'DRagLint.CLI.ScmFind.pas',
   DRagLint.CLI.IndexRun in 'DRagLint.CLI.IndexRun.pas',
   DRagLint.CLI.LintJobs in 'DRagLint.CLI.LintJobs.pas',
+  DRagLint.CLI.FixWrite in 'DRagLint.CLI.FixWrite.pas',
+  DRagLint.CLI.WriteFlags in 'DRagLint.CLI.WriteFlags.pas',
   DRagLint.CLI.LintRun in 'DRagLint.CLI.LintRun.pas',
   DRagLint.CLI.UsesVerbs in 'DRagLint.CLI.UsesVerbs.pas',
   DRagLint.CLI.WriteTarget in 'DRagLint.CLI.WriteTarget.pas',

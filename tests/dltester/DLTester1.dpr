@@ -1349,6 +1349,8 @@ uses
   DLT.V290w59.UsesReach in 'areas\v290w59\DLT.V290w59.UsesReach.pas',
   DLT.Area.V300r2 in 'areas\v300r2\DLT.Area.V300r2.pas',
   DLT.V300r2.Lanes in 'areas\v300r2\DLT.V300r2.Lanes.pas',
+  DLT.Area.V300tailsc in 'areas\v300tailsc\DLT.Area.V300tailsc.pas',
+  DLT.V300tailsc.Reports in 'areas\v300tailsc\DLT.V300tailsc.Reports.pas',
   DLT.Area.V300r4 in 'areas\v300r4\DLT.Area.V300r4.pas',
   DLT.V300r4.Leftovers in 'areas\v300r4\DLT.V300r4.Leftovers.pas',
   DLT.V300r4.SecondRound in 'areas\v300r4\DLT.V300r4.SecondRound.pas',

@@ -1,0 +1,32 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV300TailsCTest.Concat_ArraysAreNoStrings
+TDLV300TailsCTest.Flag_HelpAgrees
+@TDLV300TailsCTest.Flag_Obeyed
+	.document backup
+	.format dry run
+	.redundant-cast
+	.rename plan
+	.repo write-dfm dry run
+	.safe-delete no gate
+	.safe-delete, nothing written
+	.unwith builds anyway
+	.unwith plan
+@TDLV300TailsCTest.Flag_Refused
+	.allow dry run
+	.document gate
+	.extract-method no-compile
+	.find-unit dry run
+	.lint-all diff
+	.narrow-param no gate
+	.rename no gate
+	.repo gen-orm dry run
+	.rules disable dry run
+	.safe-delete plan
+	.uses-fix backup
+TDLV300TailsCTest.Lint_DryRunWithApply
+TDLV300TailsCTest.Unwith_NoCompileGate
+TDLV300TailsCTest.Write_Applied
+TDLV300TailsCTest.Write_OneOfTwo
+TDLV300TailsCTest.Write_Refused
+TDLV300TailsCTest.Write_TakenBack

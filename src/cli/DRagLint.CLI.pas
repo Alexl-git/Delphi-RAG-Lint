@@ -107,6 +107,7 @@ uses
   , DRagLint.Preprocess.Decls { 2.3 G1UNITSRC: IPPUnitSource, PPUnitSource / PPSetUnitSource (BuildPlanItem) }
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
+  , DRagLint.CLI.WriteFlags { 2.10: IgnoredWriteFlag }
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file that cannot be read is named, never silently left out }
   , DRagLint.CLI.StaleReindex { 2.4 STALEREIDX24: lint / lint-all refresh a stale project index first (--no-reindex opts out) }
   , DRagLint.Index.Manifest
@@ -2625,6 +2626,13 @@ begin
       Writeln(ErrOutput, Format('ERROR: --unit given more than once (%s). document takes ONE --unit per run -- ' +
         'run it once per unit, reindexing between runs that --apply, or use document --project <file.dproj> for every unit.',
         [Args.DocUnitConflict]));
+      Exit(2);
+    end;
+
+    var Ignored: string:= IgnoredWriteFlag(Args); { 2.10: a flag about writing that the command would not obey }
+    if Ignored <> '' then
+    begin
+      Writeln(ErrOutput, Ignored);
       Exit(2);
     end;
 

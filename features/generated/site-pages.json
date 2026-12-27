@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "55519879ab954ba64b99e3b0d6cf97ce1705523419268bfbfc89a1ed28995fbd",
+    "hash": "17811ca518fd7e14b0e0e1b0b58da9db83ad5fc96ccf44f2a7d4c07b78c0a6f3",
     "version": "2.9.0"
   },
   "features/autofix-wave.md": {
@@ -816,7 +816,7 @@
     "version": "2.8.0"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "9f4c136b7f181acdd36ff9aaa5041b036a1d1841dca9d556b0d7e09cf07061bc",
+    "hash": "50d7f54c37ffb9e860ff769034961add1858d31d85a3b3da983d1c7585eb7746",
     "version": "2.9.0"
   },
   "features/lint-project.md": {
@@ -1484,8 +1484,8 @@
     "version": "2.8.0"
   },
   "features/unwith.md": {
-    "hash": "fa9a3d1983f14cdaaa83f0d091509984833ffe6ab5220b4b15acef215bd18728",
-    "version": "2.8.0"
+    "hash": "239c02588525e0dc1408fcf7e6036bcc5bfa03186a46997aa97bfe9332ad6137",
+    "version": "2.9.0"
   },
   "features/usages.md": {
     "hash": "2ea19ad313622e87ed5cdc945e2b7109ff1d1f9844f0f7403cafb24760f4ec33",

@@ -5141,7 +5141,9 @@ var
     L: string;
   begin
     L:= LowerCase(Trim(ATypeText));
-    Result:= L.StartsWith('tarray<') or L.StartsWith('array of') or L.StartsWith('set of') or (L = 'tbytes');
+    { a type fact names the bare leaf: TArray; T...DynArray are the RTL names of System.Types }
+    Result:= L.StartsWith('tarray<') or L.StartsWith('array of') or L.StartsWith('set of') or MatchStr(L, ['tarray', 'tbytes'])
+      or (L.StartsWith('t') and L.EndsWith('dynarray'));
   end;
 
   { The target text of the type alias ATypeName (`type TRows = TArray<TRow>;`),
@@ -5203,6 +5205,18 @@ var
     Result:= TypeMap.TryGetValue(AName, ATypeText);
   end;
 
+  { True when an operand after the first of `X + A + B` is an array: X is one too. }
+  function AddsArray(ASum: TTSNode): Boolean;
+  begin
+    Result:= False;
+    while (Reader <> nil) and (not ASum.IsNull) and (ASum.NodeType = 'exprBinary') do
+    begin
+      var Leaf: string;
+      if Reader.TypeLeafOf(ASum.ChildByField('rhs'), Leaf) and (IsContainerType(Leaf) or (AliasContainerTarget(Leaf) <> '')) then Exit(True);
+      ASum:= ASum.ChildByField('lhs');
+    end;
+  end;
+
   { Records every `X := X + Y` whose X is proven non-string. AReturnType is the
     innermost enclosing function's return type text ('' outside one), which is
     what types `Result`. }
@@ -5242,7 +5256,7 @@ var
         var FactLeaf: string;
         if ((TypeText = '') or (TypeText = AMBIGUOUS_DECL_TYPE)) and (Reader <> nil) and Reader.TypeLeafOf(Lhs, FactLeaf) then
           TypeText:= FactLeaf;
-        if ProvenNonString(TypeText) then
+        if ProvenNonString(TypeText) or ((TypeText = '') and AddsArray(N.ChildByField('rhs'))) then
         begin
           P:= N.StartPoint;
           NonString.AddOrSetValue(Format('%d:%d', [Integer(P.Row) + 1, TAstParseCache.CharCol(AFile, P)]), True); { the findings' character column }
