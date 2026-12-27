@@ -5649,7 +5649,7 @@ Statement is indented as if it were controlled by the preceding if/while/for but
 
 Only the first statement belongs to the if. The second runs every time, although the layout says otherwise.
 
-Default: OFF, warning.
+Default: ON, warning.
 
 **Wrong**
 

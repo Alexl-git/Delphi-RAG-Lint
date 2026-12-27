@@ -1463,7 +1463,7 @@ Object created + freed without try-finally
 
 When LoadFromFile raises, for example because the file is missing, the line with Free is never reached and the list leaks.
 
-Default: OFF, warning. The code uses `System.SysUtils, System.Classes`.
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 

@@ -1027,7 +1027,7 @@ begin
     { --- resource-lifetime --- }
     B('freeandnil-on-interface',       'resource-lifetime', 'warning', 'FreeAndNil on an interface reference');
     B('interface-object-mixing',       'resource-lifetime', 'info',    'Object aliased into an interface AND manually freed in the same routine -- dual-handle double-free risk', False); { OFF by default -- first-cut same-routine heuristic; opt in via "enabled" }
-    B('unprotected-object-free',       'resource-lifetime', 'warning', 'Object created + freed without try-finally', False);
+    B('unprotected-object-free',       'resource-lifetime', 'warning', 'Object created + freed without try-finally');
     B('use-after-free',                'resource-lifetime', 'warning', 'Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil)');
     B('destructor-without-override',   'resource-lifetime', 'warning', 'Destructor not declared ''override'' -- hides the inherited destructor (leak)');
     B('create-inside-try',             'resource-lifetime', 'warning', 'Object constructed inside the try..finally that frees it, with no value before -- construct before the try');
@@ -1388,7 +1388,7 @@ begin
     B('epsilon-too-small', 'bug-patterns', 'warning', 'Float comparison Abs(A - B) < epsilon with an epsilon at or below 1E-300 (MinDouble, 5E-324) -- never true for real values', False);
     B('double-dictionary-lookup', 'refactoring', 'info', 'ContainsKey followed by an indexed read looks the key up twice -- use TryGetValue');
     B('case-same-branches', 'dead-code', 'info', 'Case branches have identical bodies -- merge the labels or the branches are a copy-paste error');
-    B('misleading-indentation', 'bug-patterns', 'warning', 'Statement is indented as if it were controlled by the preceding if/while/for but is not -- likely a missing begin/end', False);
+    B('misleading-indentation', 'bug-patterns', 'warning', 'Statement is indented as if it were controlled by the preceding if/while/for but is not -- likely a missing begin/end');
     B('missing-const-param', 'refactoring', 'hint', 'Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may implement an interface method)', True);
     B('local-shadows-field', 'structure', 'info', 'Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes', False);
     B('method-could-be-static', 'refactoring', 'hint', 'Method never uses Self or any instance member (nested routines included) -- make it a class function or a free routine (not on an RTTI-attributed method such as a DUnitX [Test])', False);
