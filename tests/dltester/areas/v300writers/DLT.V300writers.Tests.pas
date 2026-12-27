@@ -254,6 +254,12 @@ begin
       Jobs:= Jobs + [JobOf(C, FORMS[F], EOLS[F], [wpAgain])];
       { a word inside a generated region is a hand edit, which these commands refuse: only the text around the regions gets it }
       if string.Join(#10, C.Steps).Contains('!seed') then Jobs[High(Jobs)].Place:= epOther;
+      { the button grows with its text, so the word stays out of it; a form in UTF-16 is one the VCL cannot load }
+      if C.Name.StartsWith('form-realign') then
+      begin
+        Jobs[High(Jobs)].Place:= epOther;
+        if FORMS[F] = ekUtf16 then Jobs[High(Jobs)].Kind:= ekAnsi1251;
+      end;
       { YADF writes CRLF whatever the file had; the units of a recorded run were generated, with CRLF, by the step before }
       if MatchStr(C.Name, ['format', 'repo restore --run']) then Jobs[High(Jobs)].Eol:= elCrlf;
     end;

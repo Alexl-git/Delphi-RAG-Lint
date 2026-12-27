@@ -41,6 +41,12 @@ type
     FTypeDecls   : TDictionary<string, TTSNode>;   // lower type name -> its declType node
     FConsts      : TDictionary<string, Boolean>;   // lower names of every const of the file
     FManagedCache: TDictionary<string, Boolean>;   // lower type name -> managed (store answers)
+    FLeakRules   : TArray<string>;                 // the wanted rules that look at a routine, an assignment, a call
+    FStoreRules  : TArray<string>;
+    FCallRules   : TArray<string>;
+    FFailedRules : TArray<string>;                 // the rules a check failed for, the lines, the first error
+    FFailedLines : string;
+    FFailure     : string;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: '';
     /// TEncoding.UTF8.GetString(FSrc, S, L).</returns>
@@ -556,6 +562,16 @@ type
     function IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;
     function HasPrivateCopy(const ARoutine, AIdent, ACall: TTSNode): Boolean;
     function ManagedFieldsOf(const AType: string): TArray<string>;
+    function ManagedPathsOf(const AType: string; ADepth: Integer = 0): TArray<string>;
+    /// <summary>True when the statements before N have emptied every counted field of the record AVar holds or points to.</summary>
+    /// <param name="N">The call that clears or frees the record.</param>
+    /// <param name="AVar">Lower-cased name of the record or of the pointer to it.</param>
+    /// <param name="AType">Lower-cased name of the record type.</param>
+    /// <returns>False when a statement between fills one of the fields again or hands the record to a routine that does not empty them.</returns>
+    function EmptiedBefore(const N: TTSNode; const AVar, AType: string): Boolean;
+    function EmptiedByRoutine(const ACallee: string; const APaths: TArray<string>): TArray<string>;
+    function OnlyAddressKept(const X, N: TTSNode): Boolean;
+    function OpensWithOver(const X, N: TTSNode): Boolean;
     function CanHoldPointer(const AType: string; const AIn: ISymbolStore; AFileId: Int64; ADepth: Integer): Boolean;
     function HandsOverPlainElements(const AName, AType: string): Boolean;
     /// <summary>True when N clears a local variable or an out parameter with zeros before the routine names it.</summary>
@@ -625,6 +641,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Visit(const N: TTSNode);
+    function WantedOf(const AIds: array of string): TArray<string>;
+    procedure CheckNode(const N: TTSNode);
+    procedure NameFailures;
   public
     /// <summary>Prepares a run over one file.</summary>
     /// <param name="AFile">Path reported on every finding.</param>
@@ -686,6 +705,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Lint.QueryRules { DeclaredTypeAt }
+  , DRagLint.Lint.RuleGuard
   ;
 
 const
@@ -699,6 +719,13 @@ const
   RULE_ANSI    = 'unsafe-string-api';
   SEV_WARNING  = 'warning';
   MAX_TYPE_DEPTH = 4;
+
+  { types of the language that hold no reference }
+  LANGUAGE_TYPES: array[0..38] of string = (
+    'pointer', 'integer', 'cardinal', 'byte', 'shortint', 'smallint', 'word', 'longint', 'longword', 'int64', 'uint64', 'nativeint',
+    'nativeuint', 'boolean', 'bytebool', 'wordbool', 'longbool', 'char', 'widechar', 'ansichar', 'pchar', 'pwidechar', 'pansichar',
+    'single', 'double', 'extended', 'real', 'real48', 'comp', 'currency', 'tdatetime', 'fixedint', 'fixeduint', 'int8', 'uint8',
+    'int16', 'uint16', 'int32', 'uint32');
 
   STRING_FUNCS: array[0..43] of string = (
     'inttostr', 'uinttostr', 'inttohex', 'floattostr', 'floattostrf', 'formatfloat', 'currtostr',
@@ -863,6 +890,25 @@ begin
   Result:= IsUtf16String(AType) or MatchStr(AType, ['ansistring', 'rawbytestring', 'utf8string']);
 end;
 
+{ The first group of APattern in AText, '' without a match. }
+function Caught(const AText, APattern: string): string;
+begin
+  var M: TMatch:= TRegEx.Match(AText, APattern);
+  Result:= if M.Success and (M.Groups.Count > 1) then M.Groups[1].Value else '';
+end;
+
+{ The body of the program or the initialization part around a node that stands in no routine. }
+function OutermostBlock(const N: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var Up: TTSNode:= N.Parent;
+  while not Up.IsNull and not Up.Parent.IsNull do
+  begin
+    if MatchStr(Up.NodeType, ['block', 'initialization', 'finalization']) then Result:= Up;
+    Up:= Up.Parent;
+  end;
+end;
+
 { Every type and const declaration of the file, any scope (a later one of the same name wins). }
 procedure TMemRun.CollectDecls(const N: TTSNode);
 var
@@ -1016,6 +1062,19 @@ var
   Known: Boolean;
 begin
   if FManagedCache.TryGetValue(AName, Result) then Exit;
+  { 2.10 R3: a type library declares Pointer or Byte anew; only a unit that uses it means that type }
+  if MatchStr(AName, LANGUAGE_TYPES) then
+  begin
+    var Meant: Boolean:= False;
+    if FStore <> nil then
+      for var S: TSymbol in NamedInReach(FStore, FStore.FindFileIdByPath(FFile), AName) do
+        Meant:= Meant or (S.Kind in [skRecord, skInterface, skClass, skEnum, skTypeAlias]);
+    if not Meant then
+    begin
+      FManagedCache.AddOrSetValue(AName, False);
+      Exit(False);
+    end;
+  end;
   FManagedCache.AddOrSetValue(AName, False); // cycle guard
   Result:= Verdict(FStore, Known);
   if not Known then
@@ -1411,7 +1470,132 @@ begin
   Result:= Names;
 end;
 
-function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;
+{ 2.10 R3: the counted fields of the record AType with the fields of the records in it: name, value.text. }
+function TMemRun.ManagedPathsOf(const AType: string; ADepth: Integer): TArray<string>;
+
+  function TypeOfField(const AField: string): string;
+  begin
+    var Decl: TTSNode;
+    if FTypeDecls.TryGetValue(AType, Decl) then
+      Exit(Caught(LowerText(Decl), '(?:^|[;,(]|record|public|private)(?:[\w,]*,)?' + AField + '(?:,\w+)*:([^;]+)'));
+    Result:= '';
+    for var Store: ISymbolStore in [FStore, FLib] do
+      if (Store <> nil) and (Result = '') then
+        for var S: TSymbol in NamedInReach(Store, if Store = FStore then FStore.FindFileIdByPath(FFile) else 0, AType) do
+          if S.Kind = skRecord then
+            for var Kid: TSymbol in Store.FindAllChildSymbols(S.Id) do
+              if (Kid.Kind = skField) and SameText(Kid.Name, AField) then Result:= LowerCase(StringReplace(Kid.Signature, ' ', '', [rfReplaceAll]));
+  end;
+
+begin
+  Result:= nil;
+  for var Field: string in ManagedFieldsOf(AType) do
+  begin
+    var Inner: TArray<string>:= nil;
+    if ADepth < MAX_TYPE_DEPTH then Inner:= ManagedPathsOf(TypeOfField(Field), ADepth + 1);
+    if Inner = nil then Result:= Result + [Field];
+    for var Path: string in Inner do Result:= Result + [Field + '.' + Path];
+  end;
+end;
+
+{ 2.10 R3: the paths that a routine of the file empties in its only parameter. }
+function TMemRun.EmptiedByRoutine(const ACallee: string; const APaths: TArray<string>): TArray<string>;
+
+  function Find(const N: TTSNode): TTSNode;
+  begin
+    Result:= Default(TTSNode);
+    if N.NodeType = 'defProc' then
+    begin
+      var Name: string:= LowerText(N.ChildByField('header').ChildByField('name'));
+      if Name.Substring(Name.LastIndexOf('.') + 1) = ACallee then Exit(N);
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    begin
+      Result:= Find(N.NamedChild(I));
+      if not Result.IsNull then Exit;
+    end;
+  end;
+
+begin
+  Result:= nil;
+  var Def: TTSNode:= Find(FRoot);
+  if Def.IsNull then Exit;
+  var Param: string:= Caught(LowerText(Def.ChildByField('header').ChildByField('args')), '^\((?:const|var)?(\w+):[^;]*\)$');
+  if Param = '' then Exit;
+  var Body: string:= LowerText(Def.ChildByField('body'));
+  for var Path: string in APaths do
+  begin
+    var Place: string:= '(?<![\w.])' + Param + '\^?\.' + TRegEx.Escape(Path);
+    var All: TMatchCollection:= TRegEx.Matches(Body, '(?:' + Place + ':=(?:''''|nil)(?=;|end)|setlength\(' + Place + ',0\))');
+    if All.Count = 0 then Continue;
+    var Behind: string:= Body.Substring(All[All.Count - 1].Index + All[All.Count - 1].Length - 1);
+    { behind a condition only when the condition asks for the field itself }
+    var Front: string:= Body.Substring(0, All[All.Count - 1].Index);
+    if Front.EndsWith('then') and not TRegEx.IsMatch(Front.Substring(Front.LastIndexOf('if')), Place) then Continue;
+    if not TRegEx.IsMatch(Behind, Place + ':=|setlength\(' + Place) then Result:= Result + [Path];
+  end;
+end;
+
+function TMemRun.EmptiedBefore(const N: TTSNode; const AVar, AType: string): Boolean;
+begin
+  Result:= False;
+  var Open: TArray<string>:= ManagedPathsOf(AType);
+  if Open = nil then Exit;
+  var Counted: string:= '';
+  for var Path: string in Open do Counted:= Counted + (if Counted = '' then '' else '|') + TRegEx.Escape(Path.Split(['.'])[0]);
+  var Name: string:= '(?<![\w.])' + TRegEx.Escape(AVar);
+  var Touches: TRegEx:= TRegEx.Create(Name + '(?:\^?\.(?:' + Counted + ')\b|(?!\^?\.)\b)|@' + Name + '\b');
+  var S: TTSNode:= N;
+  repeat
+    { up to the statement in front; out of an if, not out of a loop or a try }
+    while not S.IsNull and S.PrevNamedSibling.IsNull do
+    begin
+      S:= S.Parent;
+      if S.IsNull or not MatchStr(S.NodeType, ['statement', 'statements', 'block', 'if', 'ifElse', 'exprCall']) then Exit;
+    end;
+    if S.IsNull then Exit;
+    S:= S.PrevNamedSibling;
+    if S.IsExtra or (S.Parent.NodeType = 'exprCall') then Continue;
+    var Text: string:= LowerText(S);
+    if MatchStr(S.Parent.NodeType, ['if', 'ifElse']) and not MatchStr(S.NodeType, ['statement', 'assignment', 'block']) then Continue;
+    var Emptied: string:= Caught(Text, '^' + Name + '\^?\.([\w.]+):=(?:''''|nil);?$');
+    if Emptied = '' then Emptied:= Caught(Text, '^setlength\(' + Name + '\^?\.([\w.]+),0\);?$');
+    var Callee: string:= Caught(Text, '^(\w+)\(' + Name + '\);?$');
+    var Gone: TArray<string>:= nil;
+    if Emptied <> '' then Gone:= [Emptied]
+    else if Callee <> '' then Gone:= EmptiedByRoutine(Callee, Open);
+    if Gone = nil then
+    begin
+      if Touches.IsMatch(Text) then Exit;
+      Continue;
+    end;
+    for var I: Integer:= High(Open) downto 0 do
+      if MatchStr(Open[I], Gone) then Delete(Open, I, 1);
+    if Open = nil then Exit(True);
+  until False;
+end;
+
+{ 2.10 R3: X stands in `Rec.Field := @X` where Rec is a local record that nothing reads before N: the address waits there. }
+function TMemRun.OnlyAddressKept(const X, N: TTSNode): Boolean;
+begin
+  var Store: TTSNode:= X.Parent.Parent;
+  if (X.Parent.NodeType <> 'exprUnary') or (Store.NodeType <> 'assignment') then Exit(False);
+  var Keeper: string:= Caught(LowerText(Store), '^(\w+)\.[\w.]+:=@\w+;?$');
+  var Declared: string;
+  if (Keeper = '') or not DeclaredInRoutine(FRoot, FSrc, Store.StartByte, Keeper, Declared) then Exit(False);
+  var Between: string:= TEncoding.UTF8.GetString(FSrc, Integer(Store.EndByte), Integer(N.StartByte) - Integer(Store.EndByte));
+  Between:= TRegEx.Replace(Between, '\{[^}]*\}|//[^\r\n]*|''[^'']*''', '');
+  Result:= not TRegEx.IsMatch(Between, '(?<![\w.])' + Keeper + '\b(?!\s*\.\s*[\w.]+\s*:=)', [roIgnoreCase]);
+end;
+
+{ 2.10 R3: with X do begin N: the with only names what N is the first to touch. }
+function TMemRun.OpensWithOver(const X, N: TTSNode): Boolean;
+begin
+  if X.Parent.NodeType <> 'with' then Exit(False);
+  Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(FSrc, Integer(X.EndByte), Integer(N.StartByte) - Integer(X.EndByte)), '^\s*do\s+(?:begin\s+)?$', [roIgnoreCase]);
+end;
+
+function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;  // dl:ok too-many-exit-points@2bab -- REVIEWED 2026-12-27 R3: one exit per shape that is not a finding; joined they would be one condition nobody can read
 
   function Beside(ANext: Boolean): string;
   begin
@@ -1464,6 +1648,12 @@ begin
     end;
     Exit(Open = nil);
   end;
+  { 2.10 R3: Intf._AddRef; Move(Intf, Place, ..): the copy is counted by hand }
+  if MatchStr(AName, ['move', 'copymemory', 'movememory']) and StartsStr(AVar + '._addref', Beside(False)) then Exit(True);
+  { 2.10 R3: a block that grows moves with its references, and the new part starts with zeros }
+  if AName = 'reallocmem' then
+    Exit(TRegEx.IsMatch(Beside(True), '^(?:fillchar|zeromemory)\([^;]*\b' + TRegEx.Escape(AVar) + '(?:\)\+|\^?\[)'));
+  if MatchStr(AName, ['fillchar', 'zeromemory', 'freemem']) and EmptiedBefore(N, AVar, AType) then Exit(True);
   if not MatchStr(AName, ['fillchar', 'zeromemory']) then Exit(False);
   if MadeJustBefore then Exit(True);
   var Before: string:= Beside(False);
@@ -1497,7 +1687,7 @@ function TMemRun.IsFirstTouch(const N, ARoutine: TTSNode; const AName, AVar: str
   function NamedBefore(const X: TTSNode): Boolean;
   begin
     if X.IsNull or (X.StartByte >= N.StartByte) then Exit(False);
-    if IsIdent(X) then Exit(LowerCase(NodeStr(X)) = AVar);
+    if IsIdent(X) then Exit((LowerCase(NodeStr(X)) = AVar) and not OnlyAddressKept(X, N) and not OpensWithOver(X, N));
     for var I: Integer:= 0 to X.NamedChildCount - 1 do
       if NamedBefore(X.NamedChild(I)) then Exit(True);
     Result:= False;
@@ -1563,6 +1753,9 @@ begin
   if N.ChildByField('entity').NodeType <> 'identifier' then Exit;
   if CallsOwnRoutine(N, AName) then Exit;
   Args:= CallArgs(N);
+  { 2.10 R3: FillChar(V, 0, SizeOf(V)) has its arguments the wrong way round: no reference is lost, but nothing is cleared either }
+  var NoBytes: Boolean:= (AName = 'fillchar') and (Length(Args) > 1) and (LowerText(Args[1]) = '0');
+  if NoBytes and (LowerText(Args[High(Args)]) = '0') then Exit;
   R:= EnclosingRoutine(N);
   for I in Targets do
   begin
@@ -1594,7 +1787,13 @@ begin
     end
     else Continue;
     if (X = '') or not IsManagedType(X, 0) then Continue;
-    if RoutineHasCallOn(R, ['initialize', 'finalize'], LowerCase(NodeStr(V))) then Continue;
+    if NoBytes then
+    begin
+      EmitAt(N, RULE_MANAGED, Format('%s on ''%s'' has the count and the value the wrong way round: the count is 0, so nothing is cleared. ' +
+        'Its type %s holds strings, interfaces or dynamic arrays: use Default(T) instead.', [NodeStr(N.ChildByField('entity')), NodeStr(V), X]), SEV_WARNING);
+      Exit;
+    end;
+    if RoutineHasCallOn(if R.IsNull then OutermostBlock(N) else R, ['initialize', 'finalize'], LowerCase(NodeStr(V))) then Continue;
     { 2.8 PREC28-B: an open array parameter stands for its elements, not for a reference to them }
     if IsIdent(A) and not R.IsNull and TRegEx.IsMatch(NodeStr(R.ChildByField('header')), '\b' + NodeStr(V) + '\b[\w\s,]*:\s*array\s+of\b', [roIgnoreCase])
        and not IsManagedType(Copy(X, Length('arrayof') + 1), 0) then Continue;
@@ -1984,7 +2183,7 @@ var
     Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
-        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@93e5 -- REVIEWED 2026-12-26 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        and CanHoldPointer(Caught(S.Signature, ':\s*([\w.]+)[^:()]*$'), FStore, S.FileId, 0) then Exit(True);
   end;
 
   { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected. 2.9: AAlloc was, into that DC, and each object
@@ -2134,17 +2333,59 @@ begin
   end;
 end;
 
+{ The rules of AIds that this run asks for. }
+function TMemRun.WantedOf(const AIds: array of string): TArray<string>;
+begin
+  Result:= nil;
+  for var Id: string in AIds do
+    if not Assigned(FWants) or FWants(Id) then Result:= Result + [Id];
+end;
+
+{ 2.10 R3: a check that fails costs the routine, the assignment or the call it looked at, not the rest of the unit. }
+procedure TMemRun.CheckNode(const N: TTSNode);
+begin
+  var Rules: TArray<string>:= nil;
+  if N.NodeType = 'defProc' then Rules:= FLeakRules
+  else if N.NodeType = 'assignment' then Rules:= FStoreRules
+  else if N.NodeType = 'exprCall' then Rules:= FCallRules;
+  if Rules = nil then Exit;
+  try
+    if N.NodeType = 'defProc' then
+    begin
+      TRuleGuard.TestFault([RULE_RAWLEAK + '@' + LowerText(N.ChildByField('header').ChildByField('name'))]);
+      CheckRoutineLeaks(N);
+    end
+    else if N.NodeType = 'assignment' then CheckAssignment(N)
+    else CheckCall(N);
+  except
+    on E: Exception do
+    begin
+      if TRuleGuard.MustPass(E, FFile) then raise;
+      if FFailedLines = '' then FFailure:= E.ClassName + ': ' + E.Message;
+      FFailedLines:= FFailedLines + (if FFailedLines = '' then '' else ', ') + IntToStr(Integer(N.StartPoint.Row) + 1);
+      for var Id: string in Rules do
+        if not MatchStr(Id, FFailedRules) then FFailedRules:= FFailedRules + [Id];
+    end;
+  end;
+end;
+
+{ One row for the unit: which rules failed, and for which lines only. }
+procedure TMemRun.NameFailures;
+begin
+  if FFailedRules = nil then Exit;
+  var Error: Exception:= Exception.Create(Format('only the code that starts in line %s: %s', [FFailedLines, FFailure]));
+  try
+    NoteRuleSkipped(FFailedRules, FFile, Error);
+  finally
+    Error.Free;
+  end;
+end;
 procedure TMemRun.Visit(const N: TTSNode);
 var
   I: Integer;
 begin
   if N.IsNull then Exit;
-  if N.NodeType = 'defProc' then
-    CheckRoutineLeaks(N)
-  else if N.NodeType = 'assignment' then
-    CheckAssignment(N)
-  else if N.NodeType = 'exprCall' then
-    CheckCall(N);
+  CheckNode(N);
   for I:= 0 to N.NamedChildCount - 1 do
     Visit(N.NamedChild(I));
 end;
@@ -2152,8 +2393,12 @@ end;
 function TMemRun.Run(const ARoot: TTSNode): TArray<TLintFinding>;
 begin
   FRoot:= ARoot;
+  FLeakRules := WantedOf([RULE_RAWLEAK, RULE_HLEAK]);
+  FStoreRules:= WantedOf([RULE_TEMP]);
+  FCallRules := WantedOf([RULE_TEMP, RULE_CPROC, RULE_MANAGED, RULE_CHARS, RULE_ANSI]);
   CollectDecls(ARoot);
   Visit(ARoot);
+  NameFailures;
   Result:= FFindings.ToArray;
 end;
 

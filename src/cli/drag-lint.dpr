@@ -209,6 +209,7 @@ uses
   DRagLint.Lint.RuleCache in '..\lint\DRagLint.Lint.RuleCache.pas',
   DRagLint.Lint.Autofix in '..\lint\DRagLint.Lint.Autofix.pas',
   DRagLint.Lint.FixProof in '..\lint\DRagLint.Lint.FixProof.pas',
+  DRagLint.Lint.ThreadGuard in '..\lint\DRagLint.Lint.ThreadGuard.pas',
   DRagLint.Lint.FixPlace in '..\lint\DRagLint.Lint.FixPlace.pas',
   DRagLint.Lint.FixUsesOrder in '..\lint\DRagLint.Lint.FixUsesOrder.pas',
   DRagLint.Lint.CommentBlock in '..\lint\DRagLint.Lint.CommentBlock.pas',

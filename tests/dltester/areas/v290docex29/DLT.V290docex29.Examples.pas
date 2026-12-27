@@ -248,6 +248,8 @@ procedure TDLDocExamplesTest.Forms;
 begin
   for var Code in TArray<string>.Create(
     'NextNumber(1)',
+    '(TObject.Create).Free;', { no word stands first }
+    '; { nothing but an empty statement }',
     'begin'#10'  NextNumber(1)'#10'end',
     'const'#10'  TWO = 2;'#10'begin'#10'  NextNumber(TWO);'#10'end;',
     'const TWO = 2;'#10'NextNumber(TWO);',

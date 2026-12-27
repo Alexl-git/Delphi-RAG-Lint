@@ -12029,7 +12029,7 @@ var
     Leaf:= LowerCase(Trim(ATypeName));
     P:= LastDelimiter('.', Leaf);
     if P > 0 then Leaf:= Copy(Leaf, P + 1, MaxInt);
-    Result:= MatchStr(Leaf, MEM_DATASETS);
+    Result:= MatchStr(Leaf, MEM_DATASETS) or ContainsStr(Leaf, 'memtable');
   end;
 
   { v166 FP166 A2. True when the receiver AVar of the open node N is an
@@ -12071,6 +12071,23 @@ var
     Result:= Reader.Descends(Leaf, 'TDataSet') = tdNo;
   end;
 
+  { 2.10 R3: the declared type of the local AVar is no dataset: a form, a sheet, an XML document with Open or Active. The
+    ancestry has to prove it: a type the index does not know stays reported. }
+  function DeclaredNoDataset(const AVar: string): Boolean;
+  begin
+    var Ty: string;
+    if not LocalTypes.TryGetValue(AVar, Ty) or not TRegEx.IsMatch(Ty, '^[\w.]+$') then Exit(False);
+    var Leaf: string:= Ty.Substring(Ty.LastIndexOf('.') + 1);
+    Result:= (Reader <> nil) and (Reader.Descends(Leaf, 'TDataSet') = tdNo);
+  end;
+
+  { 2.10 R3: AName is a function of this file that makes no object: what it returns belongs to somebody else. }
+  function IsGetterOfFile(const AName: string): Boolean;
+  begin
+    var Def: TMatch:= TRegEx.Match(TEncoding.UTF8.GetString(Src), '^function\s+(?:[\w<>,]+\.)*' + TRegEx.Escape(AName) + '\s*:[^;]*;[\s\S]*?^end;', [roIgnoreCase, roMultiLine]);
+    Result:= Def.Success and not TRegEx.IsMatch(Def.Value, '\b(?:Create|New|Make|Build|Clone|Copy|Open|Alloc)\w*', [roIgnoreCase]);
+  end;
+
   { 2.5 FPFIX25-1: the opened object is not this routine's to close: (a) the function's own Result -- the
     caller receives the open dataset and owns its Close; (b) a receiver whose type, declared in this file,
     is a connection / database / session (TFDConnection.Open, TIBDatabase.Open): no cursor at all. Works
@@ -12092,7 +12109,7 @@ var
     Result or a connection-typed receiver. One predicate, so WalkBody keeps its branch count. }
   function NotACursorToClose(const N: TTSNode; const AVar: string): Boolean;
   begin
-    Result:= IsInMemoryReceiver(N, AVar) or ReceiverNotThisRoutinesCursor(AVar);
+    Result:= IsInMemoryReceiver(N, AVar) or ReceiverNotThisRoutinesCursor(AVar) or DeclaredNoDataset(AVar);
   end;
 
   { 2.9: Last := Q is a second name for the cursor in Q, no owner. An interface variable releases what it holds. }
@@ -12151,6 +12168,11 @@ var
     if SameText(Value, 'nil') then Exit;
     AKnown:= True;
     var Place_: TMatch:= TRegEx.Match(Value, PLACE);
+    if TRegEx.IsMatch(Value, '^Get\w+$', [roIgnoreCase]) and IsGetterOfFile(Value) then
+    begin
+      AName:= '[';
+      Exit(True);
+    end;
     var OfOther: Boolean:= TRegEx.IsMatch(TRegEx.Replace(Value, '\bSelf\s*\.', '', [roIgnoreCase]), '[.\[]');
     if not (Place_.Success and OfOther) then Exit;
     var Name: string:= Place_.Groups[1].Value;
@@ -12204,6 +12226,15 @@ var
     if Result then AVar:= LowerCase(NodeStr(Value));
   end;
 
+  { 2.10 R3: Q.Active := WasActive puts back what the routine found. }
+  function RestoresActive(const N: TTSNode; out AVar: string): Boolean;
+  begin
+    AVar:= '';
+    if N.NodeType <> 'assignment' then Exit(False);
+    var M: string;
+    Result:= DotMethod(N.ChildByField('lhs'), AVar, M) and SameText(M, 'Active') and (N.ChildByField('rhs').NodeType = 'identifier');
+  end;
+
   procedure WalkBody(const N: TTSNode; AInFinally: Boolean);
   var
     I   : Integer;
@@ -12231,7 +12262,7 @@ var
          and not NotACursorToClose(N.ChildByField('lhs'), V) then
         Opened.Add(V, N.StartPoint);
     end
-    else if IsActiveAssign(N, False, V) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
+    else if (IsActiveAssign(N, False, V) or RestoresActive(N, V)) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
     else if IsActiveAssign(N, False, V) and not Opened.ContainsKey(V) then PreClosed.AddOrSetValue(V, True);
     { Checked SEPARATELY, not as an else-arm: the branch above already consumed
       the DotMethod result for the Open/Close names, and a Free would otherwise
