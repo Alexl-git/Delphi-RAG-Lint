@@ -1,0 +1,6 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV290speed29OneFileTest.Folder_KeepsNothingForTheNextFile
+TDLTV290speed29OneFileTest.Lint_ReadsTheUsesClausesOnce
+TDLTV290speed29OneFileTest.NameAnswers_EndWithForget
+TDLTV290speed29OneFileTest.Reach_KeepsPerRunAndThread

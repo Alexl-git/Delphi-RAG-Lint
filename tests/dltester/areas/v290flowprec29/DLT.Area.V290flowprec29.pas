@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
-  DLT.V290flowprec29.Arms;
+  DLT.V290flowprec29.Arms,
+  DLT.V290flowprec29.OneText;
 
 end.

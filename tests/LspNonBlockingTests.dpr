@@ -65,7 +65,8 @@ uses
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DragLint.Plugin.MessageLoop in '..\src\delphi-plugin\DragLint.Plugin.MessageLoop.pas';
 
 const
   BIG_FRAME   = 64 * 1024;
@@ -112,13 +113,26 @@ begin
   if Result then T.Free;
 end;
 
+{ What the message loop of RAD Studio does in one turn: the calls of the threads, then the window messages. }
+procedure PumpOnce(AMs: Integer);
+var
+  Msg: TMsg;
+begin
+  CheckSynchronize(AMs);
+  while PeekMessage(Msg, 0, 0, 0, PM_REMOVE) do
+  begin
+    TranslateMessage(Msg);
+    DispatchMessage(Msg);
+  end;
+end;
+
 procedure Pump(AMs: Cardinal);
 var
   T0: UInt64;
 begin
   T0:= GetTickCount64;
   repeat
-    CheckSynchronize(10);
+    PumpOnce(10);
   until GetTickCount64 - T0 >= AMs;
 end;
 
@@ -739,7 +753,7 @@ var
 begin
   T0:= GetTickCount64;
   repeat
-    CheckSynchronize(10);
+    PumpOnce(10);
     if ADone() then Exit(True);
   until GetTickCount64 - T0 >= ALimitMs;
   Result:= False;
