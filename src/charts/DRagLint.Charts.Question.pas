@@ -402,6 +402,7 @@ type
 /// <summary>Registers a ported chart emitter; called from a Q unit's initialization.</summary>
 /// <param name="pId">The question id (lower case).</param>
 /// <param name="pEmitter">The emitter.</param>
+/// <param name="pDefaultCap">How many items the chart draws when the caller names no cap. The help states it.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ArchDelta.initialization (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.initialization (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.initialization (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.initialization (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.initialization (DRagLint.Charts.Q.ChangeImpact.pas) (+38 more)</para>
@@ -410,7 +411,12 @@ type
 /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter);
+procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter; pDefaultCap: Integer = DEFAULT_CAP);
+
+/// <summary>The cap of a question when the caller gives none.</summary>
+/// <param name="pId">The question id, in any case.</param>
+/// <returns>What its unit registered; DEFAULT_CAP for an unknown id.</returns>
+function QuestionDefaultCap(const pId: string): Integer;
 
 /// <summary>Finds the ported emitter of a question.</summary>
 /// <param name="pId">The question id; compared case-insensitively.</param>
@@ -680,6 +686,7 @@ const
 
 var
   GRegistry: TDictionary<string, TChartEmitter>;
+  GCaps: TDictionary<string, Integer>;
 
 function TQuestionArgs.CloneRoot: string;
 begin
@@ -819,11 +826,21 @@ begin
   end;
 end;
 
-procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter);
+procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter; pDefaultCap: Integer);
 begin
   if GRegistry = nil then
+  begin
     GRegistry:= TDictionary<string, TChartEmitter>.Create(TIStringComparer.Ordinal);
+    GCaps:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
+  end;
   GRegistry.AddOrSetValue(pId, pEmitter);
+  GCaps.AddOrSetValue(pId, pDefaultCap);
+end;
+
+function QuestionDefaultCap(const pId: string): Integer;
+begin
+  if (GCaps = nil) or not GCaps.TryGetValue(pId, Result) then
+    Result:= DEFAULT_CAP;
 end;
 
 function FindChartQuestion(const pId: string; out pEmitter: TChartEmitter): Boolean;
@@ -922,6 +939,7 @@ end;
 initialization
 
 finalization
+  GCaps.Free;
   GRegistry.Free;
 
 end.

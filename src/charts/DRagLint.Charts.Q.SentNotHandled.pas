@@ -123,6 +123,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(SENT_NOT_HANDLED_ID, Emit);
+  RegisterChartQuestion(SENT_NOT_HANDLED_ID, Emit, DEFAULT_CAP);
 
 end.

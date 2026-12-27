@@ -227,6 +227,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(SEQUENCE_ID, Emit);
+  RegisterChartQuestion(SEQUENCE_ID, Emit, DEFAULT_CAP);
 
 end.

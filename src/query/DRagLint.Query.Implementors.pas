@@ -1021,13 +1021,33 @@ begin
         Edge(C, U, 'gap');
       end;
     end;
-    for var S in pReport.Sites do
-      if S.Enclosing <> '' then
+    { one arrow per routine and kind of use, with its number: nine calls in one routine are no nine arrows }
+    var Count:= TDictionary<string, Integer>.Create;
+    try
+      for var S in pReport.Sites do
       begin
+        var N: Integer;
+        if not Count.TryGetValue(S.Enclosing + '|' + S.Mode, N) then N:= 0;
+        Count.AddOrSetValue(S.Enclosing + '|' + S.Mode, N + 1);
+      end;
+      for var S in pReport.Sites do
+      begin
+        var Key:= S.Enclosing + '|' + S.Mode;
+        var N: Integer;
+        if (S.Enclosing = '') or not Count.TryGetValue(Key, N) then Continue;
+        Count.Remove(Key);
         var E:= ChartId('site_' + S.Enclosing);
         Node(E, Short(S.Enclosing), S.FilePath, S.Line);
-        Edge(E, Root, S.Mode);
+        Edge(E, Root, if N = 1 then S.Mode else Format('%s x%d', [S.Mode, N]));
       end;
+    finally
+      Count.Free;
+    end;
+    if pReport.SitesTotal > Length(pReport.Sites) then
+    begin
+      Node('more_sites', Format('+%d more use sites not drawn (%d of %d)', [pReport.SitesTotal - Length(pReport.Sites), Length(pReport.Sites), pReport.SitesTotal]));
+      Edge('more_sites', Root, 'not drawn');
+    end;
     if not pMermaid then Sb.Append('}' + sLineBreak);
     Result:= Sb.ToString;
   finally

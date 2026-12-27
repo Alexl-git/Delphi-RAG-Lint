@@ -457,6 +457,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(DATAMODULE_MAP_ID, Emit);
+  RegisterChartQuestion(DATAMODULE_MAP_ID, Emit, DEFAULT_CAP);
 
 end.

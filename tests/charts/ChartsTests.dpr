@@ -30,6 +30,7 @@ uses
   , DRagLint.Charts.Adapter.FormsCsv in '..\..\src\charts\DRagLint.Charts.Adapter.FormsCsv.pas'
   , DRagLint.Charts.Adapter.Graph in '..\..\src\charts\DRagLint.Charts.Adapter.Graph.pas'
   , DRagLint.Charts.Adapter.Grid in '..\..\src\charts\DRagLint.Charts.Adapter.Grid.pas'
+  , DRagLint.Charts.BoxText in '..\..\src\charts\DRagLint.Charts.BoxText.pas'
   , DRagLint.Charts.Adapters in '..\..\src\charts\DRagLint.Charts.Adapters.pas'
   , ChartsTests.Adapters in 'ChartsTests.Adapters.pas'
   , DRagLint.Charts.Process in '..\..\src\charts\DRagLint.Charts.Process.pas'

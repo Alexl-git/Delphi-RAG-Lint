@@ -91,8 +91,8 @@ const
   BIND_PROPS: TArray<string> = ['DataBinding.FieldName', 'DataBinding.DataField', 'FieldName', 'DataField',
     'DataController.KeyFieldNames', 'Properties.KeyFieldNames', 'DataController.DetailKeyFieldNames',
     'DataController.MasterKeyFieldNames', 'IndexFieldNames'];
-  { Measured 2026-09-23 against the live Firebird DB, VALIDATION ONLY (P16). }
-  SCHEMA_NOTE = '5 live tables are not in the scripts (2026-09-23)';
+  { true of every project: the live database is never read }
+  SCHEMA_NOTE = 'a table that no script creates is not known here';
   { the P23 population: an UPPER-CASE SQL verb as a word }
   VERB_RX = '(?<![A-Za-z0-9_$])(SELECT|INSERT|UPDATE|DELETE|FROM|JOIN|INTO|EXECUTE)(?![A-Za-z0-9_$])';
   VERB_WORDS: TArray<string> = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'FROM', 'JOIN', 'INTO', 'EXECUTE'];
@@ -841,7 +841,7 @@ procedure TConsumersChart.CheckRoles;
 begin
   if SqlTableSymbolCount(FSqlIndex) = 0 then
     raise EChartsQuestion.CreateFmt('consumers: %s is not a SQL index (0 sql_table symbols). -SqlDbPath takes the ' +
-      'index of the .SQL scripts (SQL-drag-lint-sql.sqlite); the Delphi project index goes in -DbPath.', [FSqlDb]);
+      'index of the .SQL scripts; the Delphi project index goes in -DbPath.', [FSqlDb]);
   if SqlTableSymbolCount(FIndex) > 0 then
     raise EChartsQuestion.CreateFmt('consumers: %s is a SQL-script index, not a Delphi project index. -DbPath takes the ' +
       'Delphi project clone (SERVER for the SQL half, CLIENT for bindings); the scripts go in -SqlDbPath.', [FDbPath]);
@@ -1648,7 +1648,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
   { New-DiagramArtifact refuses before the PS emitter is reached }
   if pArgs.SqlDbPath = '' then
-    raise EChartsQuestion.Create('consumers needs -SqlDbPath: the SQL-script index clone (charts\scratch\db\SQL-drag-lint-sql.sqlite)');
+    raise EChartsQuestion.Create('consumers needs -SqlDbPath: the index of the .SQL scripts');
   var Chart:= TConsumersChart.Create(pArgs);
   try
     Result:= Chart.Emit(pArgs, pOutDir);

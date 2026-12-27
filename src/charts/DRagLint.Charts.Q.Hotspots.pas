@@ -33,7 +33,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   System.SysUtils, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
-  System.Math, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Query.Metrics;
+  System.Math, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.BoxText, DRagLint.Charts.Dot, DRagLint.Query.Metrics;
 
 const
   DEFAULT_CAP = 60;
@@ -49,6 +49,7 @@ const
   VERY_HIGH_FILL = '#F4B6BC';
   NOTE_INK = '#5B6674';
   FINDINGS_NOTE = 'lint findings are not stored in an index: no findings in this DB';
+  HIDDEN_NOTE = '  |  %d more unit(s) not drawn (--cap %d): the smaller ones, %d lines in all';
 
 type
   /// <summary>One unit and the place its rectangle takes.</summary>
@@ -158,8 +159,15 @@ begin
       end));
     var Total:= Length(Tiles);
     var Cap:= if pArgs.Cap > 0 then pArgs.Cap else DEFAULT_CAP;
+    var Note:= FINDINGS_NOTE;
     if Total > Cap then
+    begin
+      var HiddenLines: Int64:= 0;
+      for var K:= Cap to High(Tiles) do
+        Inc(HiddenLines, Tiles[K].Row.Lines);
+      Note:= Note + Format(HIDDEN_NOTE, [Total - Cap, Cap, HiddenLines]);
       SetLength(Tiles, Cap);
+    end;
     if Length(Tiles) > 0 then
       Slice(Tiles, 0, High(Tiles), 0, 0, CANVAS_W, CANVAS_H);
 
@@ -168,7 +176,7 @@ begin
     try
       Sb.AppendLine('digraph hotspots {');
       Sb.AppendLine('  layout=neato; bgcolor="transparent"; overlap=true; labelloc=b;');
-      Sb.AppendLine('  label="' + XmlText(FINDINGS_NOTE) + '"; fontname="Consolas"; fontsize=11; fontcolor="' + NOTE_INK + '";');
+      Sb.AppendLine('  label="' + XmlText(Note) + '"; fontname="Consolas"; fontsize=11; fontcolor="' + NOTE_INK + '";');
       Sb.AppendLine('  node [shape=box, style=filled, fixedsize=true, fontname="Consolas", fontsize=10];');
       Csv.AppendLine('unit,lines,body_loc,cyclomatic,cyclomatic_max,hottest_routine,hottest_cyclomatic');
       var Hot:= 0;
@@ -184,10 +192,13 @@ begin
           Inc(Expected);
           Url:= Format(', URL="%s"', [RowHref(T.Row.FilePath, T.Row.Line)]);
         end;
-        Sb.AppendLine(Format('  u%d [label="%s\n%d lines  cc %d", fillcolor="%s", width=%s, height=%s, pos="%s,%s!", ' +
+        var BoxW:= Max(T.W - GAP, GAP);
+        var BoxH:= Max(T.H - GAP, GAP);
+        var Lbl:= FitBoxLabel(T.Row.Name, Format('%d lines  cc %d', [T.Row.Lines, T.Row.CyclomaticMax]), BoxW, BoxH);
+        Sb.AppendLine(Format('  u%d [label="%s"%s, fillcolor="%s", width=%s, height=%s, pos="%s,%s!", ' +
           'tooltip="%s: %d lines, %d body lines, largest routine complexity %d, hottest %s"%s];',
-          [K, XmlText(T.Row.Name), T.Row.Lines, T.Row.CyclomaticMax, FillOf(T.Row.CyclomaticMax),
-           Num(Max(T.W - GAP, GAP)), Num(Max(T.H - GAP, GAP)), Num(T.X + T.W / HALF), Num(CANVAS_H - T.Y - T.H / HALF),
+          [K, Lbl.Text, Lbl.SizeAttr, FillOf(T.Row.CyclomaticMax),
+           Num(BoxW), Num(BoxH), Num(T.X + T.W / HALF), Num(CANVAS_H - T.Y - T.H / HALF),
            XmlText(T.Row.Name), T.Row.Lines, T.Row.BodyLoc, T.Row.CyclomaticMax, XmlText(T.Hottest), Url]));
         Csv.AppendLine(Format('%s,%d,%d,%d,%d,%s,%d', [CsvText(T.Row.Name), T.Row.Lines, T.Row.BodyLoc, T.Row.Cyclomatic,
           T.Row.CyclomaticMax, CsvText(T.Hottest), T.HottestCc]));
@@ -215,6 +226,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(HOTSPOTS_ID, Emit);
+  RegisterChartQuestion(HOTSPOTS_ID, Emit, DEFAULT_CAP);
 
 end.

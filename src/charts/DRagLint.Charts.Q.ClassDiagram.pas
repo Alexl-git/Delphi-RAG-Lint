@@ -155,6 +155,8 @@ begin
         Anc.Fill:= ANC_FILL;
       end;
       var Fresh:= not pDia.Has(Anc);
+      if Fresh and (pDia.Nodes.Count >= pCap) then
+        Continue;
       pDia.Add(Anc);
       pDia.AncEdges.Add(EdgeText(NodeKey(pFrom), NodeKey(Anc), 'arrowhead=empty, color="#3B5BDB"'));
       if Fresh and (Anc.Id > 0) then
@@ -179,6 +181,8 @@ begin
     begin
       var Desc:= TypeNodeOf(R, DESC_FILL);
       var Fresh:= not pDia.Has(Desc);
+      if Fresh and (pDia.Nodes.Count >= pCap) then
+        Continue;
       pDia.Add(Desc);
       pDia.DescEdges.Add(EdgeText(NodeKey(Desc), NodeKey(pFrom), 'arrowhead=empty, color="#B45309"'));
       if Fresh then
@@ -216,6 +220,29 @@ begin
     end;
   finally
     Rows.Free;
+  end;
+end;
+
+{ The line below the chart: how many types the cap left out; '' for none. The walks run once more with a cap of
+  COUNT_LIMIT, only to count. }
+function HiddenNote(const pIndex: TChartsIndex; const pFocus: TTypeNode; pDepth, pCap, pDrawn: Integer): string;
+const
+  COUNT_LIMIT = 2000;
+begin
+  Result:= '';
+  if (pDrawn < pCap) or (pCap >= COUNT_LIMIT) then
+    Exit;
+  var Whole:= TDiagram.Create;
+  try
+    Whole.Add(pFocus);
+    WalkAncestors(pIndex, Whole, pFocus, pDepth, COUNT_LIMIT);
+    WalkDescendants(pIndex, Whole, pFocus, pDepth, COUNT_LIMIT);
+    CollectFields(pIndex, Whole, pFocus, COUNT_LIMIT);
+    if Whole.Nodes.Count > pDrawn then
+      Result:= Format('%s%d more type(s) not drawn (--cap %d)', [if Whole.Nodes.Count >= COUNT_LIMIT then 'at least ' else '',
+        Whole.Nodes.Count - pDrawn, pCap]);
+  finally
+    Whole.Free;
   end;
 end;
 
@@ -264,6 +291,9 @@ begin
       Sb.AppendLine('  rankdir=BT; bgcolor="transparent"; nodesep=0.5; ranksep=0.9;');
       Sb.AppendLine('  node [fontname="Consolas", fontsize=13];');
       Sb.AppendLine('  edge [fontname="Consolas", arrowsize=0.8];');
+      var Note:= HiddenNote(Index, Focus, MaxDepth, MaxNodes, Dia.Nodes.Count);
+      if Note <> '' then
+        Sb.AppendLine('  label="' + Note + '"; labelloc=b; fontname="Consolas"; fontsize=12;');
       for var N in Dia.Nodes do
         AppendNode(Sb, N, N.Id = Focus.Id);
       for var E in Dia.AncEdges do
@@ -299,6 +329,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(CLASS_DIAGRAM_ID, Emit);
+  RegisterChartQuestion(CLASS_DIAGRAM_ID, Emit, DEFAULT_CAP);
 
 end.

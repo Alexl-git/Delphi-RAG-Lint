@@ -1105,6 +1105,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(THREAD_MAP_ID, Emit);
+  RegisterChartQuestion(THREAD_MAP_ID, Emit, DEFAULT_CAP);
 
 end.

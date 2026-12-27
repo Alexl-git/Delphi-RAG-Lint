@@ -311,7 +311,8 @@ begin
       SpinePorts:= SpinePorts + [AddStageCluster(St)];
     Sb.AppendLine('');
     for var K:= 0 to High(SpinePorts) - 1 do
-      Sb.AppendLine(Format('  %s -> %s [color="%s", penwidth=1.6];', [SpinePorts[K], SpinePorts[K + 1], WIRED_BORDER]));
+      { box to box, not row to row: the row lies below the title, and the arrow would cross it }
+      Sb.AppendLine(Format('  %s -> %s [color="%s", penwidth=1.6];', [SpinePorts[K].Split([':'])[0], SpinePorts[K + 1].Split([':'])[0], WIRED_BORDER]));
     for var St in AsideStates do
       Sb.AppendLine(Format('  %s -> %s [style=invis];', [SpinePorts[0], AddStageCluster(St)]));
 

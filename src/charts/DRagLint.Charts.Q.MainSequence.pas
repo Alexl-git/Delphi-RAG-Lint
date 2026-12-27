@@ -36,17 +36,29 @@ uses
   DRagLint.Core.Encoding,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions, System.Math, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
-  DRagLint.Charts.Dot;
+  DRagLint.Charts.BoxText, DRagLint.Charts.Dot;
 
 const
   DEFAULT_CAP = 60;
+  { inches; the square grows when the boxes would fill more than BOX_SHARE of it }
   PLOT_SIZE = 8.0;
+  BOX_SHARE = 0.3;
+  BOX_HEIGHT = 0.34;
+  BOX_PAD = 0.2;
+  BOX_GAP = 0.08;
+  POINT_SIZE = 0.09;
+  CORNER_WIDTH = 0.8;
+  LABEL_FONT = 12;
+  HALF = 2;
+  MAIN_LABEL = 'main sequence';
+  LEGEND = 'a dot is the place of a unit, its box stands as near as there is room';
   NO_RATIO = 0.0;
   FULL_RATIO = 1.0;
   OFF_FILL = '#FDECEE';
   ON_FILL = '#E2F1EF';
   AXIS_INK = '#8A94A6';
   MAIN_INK = '#B02A37';
+  ON_INK = '#0F766E';
   RE_CLASS_ABSTRACT = '\bclass\s+abstract\b';
   RE_METHOD_ABSTRACT = ';\s*abstract\s*;';
 
@@ -90,9 +102,61 @@ begin
   Result:= 'u' + pIndex.ToString;
 end;
 
-function Coord(pValue: Double): string;
+{ A length or a coordinate in inches. }
+function Inches(pValue: Double): string;
 begin
-  Result:= Format('%.4f', [pValue * PLOT_SIZE], TFormatSettings.Invariant);
+  Result:= Format('%.4f', [pValue], TFormatSettings.Invariant);
+end;
+
+function Box(pX, pY, pWidth, pHeight: Double): TBoxPlace;
+begin
+  Result.X:= pX;
+  Result.Y:= pY;
+  Result.W:= pWidth;
+  Result.H:= pHeight;
+end;
+
+function BoxWidth(const pName: string): Double;
+begin
+  Result:= ConsolasWidth(pName, LABEL_FONT) + BOX_PAD;
+end;
+
+{ The side of the square: the boxes of all drawn units fill at most BOX_SHARE of it. }
+function PlotSide(const pUnits: TArray<TUnitMetrics>; const pOrder: TArray<Integer>): Double;
+begin
+  var Area: Double:= 0;
+  for var At in pOrder do
+    Area:= Area + (BoxWidth(pUnits[At].Name) + BOX_GAP) * (BOX_HEIGHT + BOX_GAP);
+  Result:= Max(PLOT_SIZE, Sqrt(Area / BOX_SHARE));
+end;
+
+{ The frame: four corners with their values, the sides and the diagonal A + I = 1. The texts are reserved in pPlacer. }
+procedure AddFrame(pSb: TStringBuilder; pPlacer: TBoxPlacer; pSide: Double);
+
+  procedure Text(const pId, pText, pInk: string; pX, pY: Double);
+  begin
+    var W:= BoxWidth(pText);
+    pSb.AppendLine(Format('  %s [shape=plaintext, fixedsize=true, width=%s, height=%s, pos="%s,%s!", label="%s", fontcolor="%s"];',
+      [pId, Inches(W), Inches(BOX_HEIGHT), Inches(pX), Inches(pY), pText, pInk]));
+    pPlacer.Reserve(Box(pX, pY, W, BOX_HEIGHT));
+  end;
+
+  procedure Corner(pI, pA: Integer);
+  begin
+    pSb.AppendLine(Format('  c%d%d [shape=point, width=0.05, pos="%s,%s!", color="%s"];', [pI, pA, Inches(pI * pSide), Inches(pA * pSide), AXIS_INK]));
+    { outside the square: left of I=0, right of I=1 }
+    Text(Format('t%d%d', [pI, pA]), Format('I=%d A=%d', [pI, pA]), AXIS_INK, pI * pSide + (if pI = 0 then -CORNER_WIDTH else CORNER_WIDTH), pA * pSide);
+  end;
+
+begin
+  Corner(0, 0);
+  Corner(1, 0);
+  Corner(0, 1);
+  Corner(1, 1);
+  pSb.AppendLine('  c00 -> c10 [dir=none, color="' + AXIS_INK + '"]; c10 -> c11 [dir=none, color="' + AXIS_INK + '"];');
+  pSb.AppendLine('  c11 -> c01 [dir=none, color="' + AXIS_INK + '"]; c01 -> c00 [dir=none, color="' + AXIS_INK + '"];');
+  pSb.AppendLine('  c01 -> c10 [dir=none, style=dashed, color="' + MAIN_INK + '"];');
+  Text('tmain', MAIN_LABEL, MAIN_INK, pSide / HALF + BoxWidth(MAIN_LABEL) / HALF + BOX_GAP, pSide / HALF + BOX_HEIGHT / HALF);
 end;
 
 function SourceLines(const pPath: string; const pCache: TDictionary<string, TArray<string>>; var pMissing: Integer): TArray<string>;
@@ -220,18 +284,19 @@ begin
 
     var Sb:= TStringBuilder.Create;
     var Csv:= TStringBuilder.Create;
+    var Placer:= TBoxPlacer.Create(BOX_HEIGHT, BOX_GAP);
     try
+      var Side:= PlotSide(Units, Order);
+      var Note:= LEGEND;
+      if Length(Units) > Length(Order) then
+        Note:= Format('%d more unit(s) not drawn (--cap %d): the ones nearest to the main sequence  |  %s', [Length(Units) - Length(Order), Cap, LEGEND]);
       Sb.AppendLine('digraph main_sequence {');
-      Sb.AppendLine('  layout=neato; bgcolor="transparent"; splines=line; overlap=true;');
+      Sb.AppendLine('  layout=neato; bgcolor="transparent"; splines=line; overlap=true; outputorder=edgesfirst; labelloc=b;');
+      Sb.AppendLine('  label="' + XmlText(Note) + '"; fontname="Consolas"; fontsize=11; fontcolor="' + AXIS_INK + '";');
       Sb.AppendLine('  node [fontname="Consolas", fontsize=12];');
-      Sb.AppendLine('  edge [fontname="Consolas", fontsize=11];');
-      Sb.AppendLine('  c00 [shape=point, width=0.05, pos="0,0!", xlabel="I=0 A=0", fontcolor="' + AXIS_INK + '"];');
-      Sb.AppendLine('  c10 [shape=point, width=0.05, pos="' + Coord(1) + ',0!", xlabel="I=1 A=0", fontcolor="' + AXIS_INK + '"];');
-      Sb.AppendLine('  c01 [shape=point, width=0.05, pos="0,' + Coord(1) + '!", xlabel="I=0 A=1", fontcolor="' + AXIS_INK + '"];');
-      Sb.AppendLine('  c11 [shape=point, width=0.05, pos="' + Coord(1) + ',' + Coord(1) + '!", xlabel="I=1 A=1", fontcolor="' + AXIS_INK + '"];');
-      Sb.AppendLine('  c00 -> c10 [dir=none, color="' + AXIS_INK + '"]; c10 -> c11 [dir=none, color="' + AXIS_INK + '"];');
-      Sb.AppendLine('  c11 -> c01 [dir=none, color="' + AXIS_INK + '"]; c01 -> c00 [dir=none, color="' + AXIS_INK + '"];');
-      Sb.AppendLine('  c01 -> c10 [dir=none, style=dashed, color="' + MAIN_INK + '", label="main sequence", fontcolor="' + MAIN_INK + '"];');
+      AddFrame(Sb, Placer, Side);
+      for var At in Order do
+        Placer.Reserve(Box(Units[At].Instability * Side, Units[At].Abstractness * Side, POINT_SIZE, POINT_SIZE));
       Csv.AppendLine('unit,Ca,Ce,I,A,D');
       var Off:= 0;
       var Expected:= 0;
@@ -247,10 +312,16 @@ begin
           Inc(Expected);
           Url:= Format(', URL="%s"', [RowHref(U.Path, U.Line)]);
         end;
-        Sb.AppendLine(Format('  %s [shape=box, style="rounded,filled", fillcolor="%s", label="%s", pos="%s,%s!", ' +
-          'tooltip="%s I=%s A=%s D=%s Ca=%d Ce=%d"%s];',
-          [NodeId(K), if IsOff then OFF_FILL else ON_FILL, XmlText(U.Name), Coord(U.Instability), Coord(U.Abstractness),
+        var X:= U.Instability * Side;
+        var Y:= U.Abstractness * Side;
+        var Place:= Placer.Place(X, Y, BoxWidth(U.Name));
+        Sb.AppendLine(Format('  %s [shape=box, style="rounded,filled", fillcolor="%s", label="%s", fixedsize=true, width=%s, height=%s, ' +
+          'pos="%s,%s!", tooltip="%s I=%s A=%s D=%s Ca=%d Ce=%d"%s];',
+          [NodeId(K), if IsOff then OFF_FILL else ON_FILL, XmlText(U.Name), Inches(Place.W), Inches(Place.H), Inches(Place.X), Inches(Place.Y),
            XmlText(U.Name), Num(U.Instability), Num(U.Abstractness), Num(U.Distance), U.Ca, U.Ce, Url]));
+        var Ink:= if IsOff then MAIN_INK else ON_INK;
+        Sb.AppendLine(Format('  p%d [shape=point, width=%s, pos="%s,%s!", color="%s"]; p%d -> %s [dir=none, penwidth=0.6, color="%s"];',
+          [K, Inches(POINT_SIZE), Inches(X), Inches(Y), Ink, K, NodeId(K), Ink]));
         Csv.AppendLine(Format('%s,%d,%d,%s,%s,%s', [U.Name, U.Ca, U.Ce, Num(U.Instability), Num(U.Abstractness), Num(U.Distance)]));
       end;
       Sb.AppendLine('}');
@@ -267,6 +338,7 @@ begin
         TMetaField.Int('SourcesMissing', Missing), TMetaField.Int('ClickTargets', Result.Layout.Anchors),
         TMetaField.Int('Expected', Expected), TMetaField.Bool('AllClickable', Result.AllClickable)];
     finally
+      Placer.Free;
       Csv.Free;
       Sb.Free;
     end;
@@ -280,6 +352,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(MAIN_SEQUENCE_ID, Emit);
+  RegisterChartQuestion(MAIN_SEQUENCE_ID, Emit, DEFAULT_CAP);
 
 end.

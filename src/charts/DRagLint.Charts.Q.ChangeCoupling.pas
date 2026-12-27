@@ -217,7 +217,9 @@ begin
         end;
         TFile.WriteAllText(TPath.Combine(pOutDir, 'change_coupling_pairs.csv'), Csv.ToString, TEncoding.UTF8);
         var Msgs: TArray<string>;
-        Result.Layout:= DotLayout(pArgs.Dot, GridDot('change_coupling', 'pair', Cols, Rows), pOutDir, 'change_coupling', Msgs);
+        var Note:= if Length(All) > Shown then
+          Format('%d more pair(s) not drawn (--cap %d): the lighter ones', [Length(All) - Shown, Cap]) else '';
+        Result.Layout:= DotLayout(pArgs.Dot, GridDot('change_coupling', 'pair', Cols, Rows, Note), pOutDir, 'change_coupling', Msgs);
         Result.LeftCount:= InPairs.Count;
         Result.RightCount:= Shown;
         Result.ClickTargets:= Result.Layout.Anchors;

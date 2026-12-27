@@ -559,6 +559,8 @@ uses
   DRagLint.FieldRepo.Lineage in '..\sql\DRagLint.FieldRepo.Lineage.pas',
   DRagLint.FieldRepo.DfmReadDerived in '..\sql\DRagLint.FieldRepo.DfmReadDerived.pas',
   DRagLint.Charts.Adapter.Grid in '..\charts\DRagLint.Charts.Adapter.Grid.pas',
+  DRagLint.Charts.BoxText in '..\charts\DRagLint.Charts.BoxText.pas',
+  DRagLint.Report.GraphPage in '..\report\DRagLint.Report.GraphPage.pas',
   DRagLint.Charts.Q.ClassDiagram in '..\charts\DRagLint.Charts.Q.ClassDiagram.pas',
   DRagLint.Charts.Q.Sequence in '..\charts\DRagLint.Charts.Q.Sequence.pas',
   DRagLint.Charts.Q.ControlFlow in '..\charts\DRagLint.Charts.Q.ControlFlow.pas',

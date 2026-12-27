@@ -445,6 +445,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(ARCH_DELTA_ID, Emit);
+  RegisterChartQuestion(ARCH_DELTA_ID, Emit, DEFAULT_CAP);
 
 end.

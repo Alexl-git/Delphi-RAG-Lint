@@ -536,6 +536,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(TABLE_RELATIONS_ID, Emit);
+  RegisterChartQuestion(TABLE_RELATIONS_ID, Emit, DEFAULT_CAP);
 
 end.

@@ -572,6 +572,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(FORM_DATA_MAP_ID, Emit);
+  RegisterChartQuestion(FORM_DATA_MAP_ID, Emit, DEFAULT_CAP);
 
 end.

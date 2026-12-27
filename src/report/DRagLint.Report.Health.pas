@@ -346,7 +346,7 @@ function HealthToJson(const pReport: THealthReport; pTop: Integer): string;
 /// <param name="pReport">The analysed report.</param>
 /// <returns>One node per folder (caption: folder, connected routines, god nodes in it), one weighted edge per folder
 /// pair ("xN" = call edges), surprising pairs red and bold with the text "surprising".</returns>
-function HealthToDot(const pReport: THealthReport): string;
+function HealthToDot(const pReport: THealthReport; pTop: Integer = 0): string;
 
 implementation
 
@@ -1099,7 +1099,9 @@ begin
   end;
 end;
 
-function HealthToDot(const pReport: THealthReport): string;
+function HealthToDot(const pReport: THealthReport; pTop: Integer): string;
+const
+  DEFAULT_FOLDERS = 30;
 var
   G: TDotGraph;
   Names: TArray<string>;
@@ -1111,6 +1113,8 @@ begin
   G:= TDotGraph.Create('DragLintHealth');
   Gods:= TDictionary<string, Integer>.Create;
   try
+    G.NodeLimit:= if pTop > 0 then pTop else DEFAULT_FOLDERS;
+    G.LimitHint:= Format('--limit %d; a larger number draws more', [G.NodeLimit]);
     for R in pReport.GodNodes do Gods.AddOrSetValue(R.Cluster, ValueOf(Gods, R.Cluster) + 1);
     Names:= pReport.ClusterSizes.Keys.ToArray;
     TArray.Sort<string>(Names);

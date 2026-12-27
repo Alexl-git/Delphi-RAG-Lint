@@ -223,6 +223,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(CONTROL_FLOW_ID, Emit);
+  RegisterChartQuestion(CONTROL_FLOW_ID, Emit, DEFAULT_CAP);
 
 end.

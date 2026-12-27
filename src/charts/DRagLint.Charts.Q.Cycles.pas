@@ -463,9 +463,13 @@ begin
 
           // arrows: EVERY measured intra-group edge, labelled with its line, coloured by its own section
           var PortOf:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+          var RowOf:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
           try
             for var I:= 0 to High(Mem) do
+            begin
               PortOf.AddOrSetValue(Mem[I], Ports[I]);
+              RowOf.AddOrSetValue(Mem[I], I);
+            end;
             for var I:= 0 to High(Mem) do
               for var O in Outs[I] do
               begin
@@ -475,12 +479,16 @@ begin
                 var IsIntfEdge:= SameText(O.Edge.S('section'), 'interface');
                 var ECol:= if IsIntfEdge then INTF_BORDER else IMPL_BORDER;
                 var EPen:= if IsIntfEdge then '2.2' else '1.6';
-                Sb.AppendLine(Format('  %s -> %s [color="%s", penwidth=%s, label=":%d"];',
-                  [PortOf[Mem[I]], ToPort, ECol, EPen, O.Edge.I('line')]));
+                { downward arrows on the right of the box, upward ones on the left: A uses B and B uses A stay two arrows
+                  with a label each }
+                var Side:= if RowOf[O.To_] > I then 'e' else 'w';
+                Sb.AppendLine(Format('  %s:%s -> %s:%s [color="%s", penwidth=%s, label=":%d"];',
+                  [PortOf[Mem[I]], Side, ToPort, Side, ECol, EPen, O.Edge.I('line')]));
                 Inc(DrawnEdges);
                 EdgeList.Add(Format('%s->%s %s %d', [Mem[I], O.To_, O.Edge.S('section'), O.Edge.I('line')]));
               end;
           finally
+            RowOf.Free;
             PortOf.Free;
           end;
         end;

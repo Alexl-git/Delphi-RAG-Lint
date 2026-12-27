@@ -776,8 +776,9 @@ begin
       From:= PortOf(STAGE_DATASET, R.Via);
       Attr:= Format(', color="%s"', [SAVE_BORDER]);
     end;
+    { out of the right side of a row, into the left side of the next: an arrow without a side runs over the text }
     if From <> '' then
-      pSb.AppendLine(Format('  %s -> %s [penwidth=1.4%s];', [From, R.Port, Attr]));
+      pSb.AppendLine(Format('  %s:e -> %s:w [penwidth=1.4%s];', [From, R.Port, Attr]));
   end;
 end;
 
@@ -896,6 +897,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(FIELD_JOURNEY_ID, Emit);
+  RegisterChartQuestion(FIELD_JOURNEY_ID, Emit, DEFAULT_CAP);
 
 end.
