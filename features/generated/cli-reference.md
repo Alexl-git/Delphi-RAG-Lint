@@ -2014,6 +2014,7 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--output` | `<report.txt>` |  |  |
 | `--quiet` |  | suppress per-file progress lines written to stderr |  |
 | `--shared-db` | `<db>` |  |  |
+| `--companion-db` | `<db>` | repeatable (2.10): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. |  |
 | `--taint-profile` | `strict\|desktop` | the taint source profile (2.4); desktop trusts the command line, environment, own registry / INI and dialog file names; strict is the default. |  |
 | `--preview-json` |  | with --fix: print the certain edits as one refactor-preview/1 JSON document (notes[] for the possible and suggestion tiers) and keep stdout clean; nothing is written. |  |
 | `--fix-naming` |  |  |  |

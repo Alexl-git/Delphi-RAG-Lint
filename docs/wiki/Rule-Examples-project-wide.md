@@ -2719,15 +2719,45 @@ Default: ON, info.
 ```pascal
 type
   TInvoiceManager = class
+  protected
+    FNumber: Integer;
+    FCustomerId: Integer;
+    FCustomerName: string;
+    FStreet: string;
+    FCity: string;
+    FTaxNumber: string;
+    FNet: Currency;
+    FTax: Currency;
+    FTotal: Currency;
+    FDiscount: Currency;
+    FPrinterName: string;
+    FLeftMargin: Integer;
+    FMailServer: string;
+    FMailUser: string;
+    FExportFolder: string;
+    FLogFile: string;
   public
-    procedure LoadFromDatabase;
-    procedure SaveToDatabase;
-    procedure CalculateTaxes;
+    procedure LoadInvoice;
+    procedure SaveInvoice;
+    procedure DeleteInvoice;
+    procedure FindInvoice;
+    procedure NextNumber;
+    procedure CalculateNet;
+    procedure CalculateTax;
+    procedure CalculateTotal;
+    procedure ApplyDiscount;
+    procedure RoundAmount;
     procedure ValidateCustomer;
+    procedure ValidateAddress;
+    procedure ValidateTaxNumber;
     procedure PrintInvoice;
+    procedure PrintReminder;
+    procedure PrintLabel;
     procedure SendByMail;
+    procedure SendReminder;
     procedure ExportToCsv;
-    // ... and thirty more methods, each with its own fields
+    procedure ExportToXml;
+    procedure WriteLog;
   end;
 ```
 
@@ -2736,17 +2766,25 @@ type
 ```pascal
 type
   TInvoiceCalculator = class
+  protected
+    FNet: Currency;
+    FTax: Currency;
   public
-    procedure CalculateTaxes;
+    procedure CalculateTax;
+    procedure CalculateTotal;
   end;
 
   TInvoiceStore = class
+  protected
+    FNumber: Integer;
   public
-    procedure Load;
-    procedure Save;
+    procedure LoadInvoice;
+    procedure SaveInvoice;
   end;
 
   TInvoiceSender = class
+  protected
+    FMailServer: string;
   public
     procedure SendByMail;
   end;

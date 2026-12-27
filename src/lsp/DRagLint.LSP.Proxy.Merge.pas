@@ -4378,7 +4378,7 @@ begin
     finally
       Json.Free;
     end;
-  except  { an unreadable initialize only means no progress is shown }
+  except  // dl:ok try-except-swallowed@26a2 -- an unreadable initialize only means no progress is shown
     on E: Exception do TInterlocked.Exchange(FClientProgress, 0);
   end;
 end;

@@ -29,4 +29,5 @@ drag-lint workspace add MyProject.dproj
 ```
 
 This would add `MyProject.dproj` to the workspace config in the current
-directory.
+directory. Everything else in the file stays: a member that drag-lint does not
+know, in the file or in a project entry, is kept.

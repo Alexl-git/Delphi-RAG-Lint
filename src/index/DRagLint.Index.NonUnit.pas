@@ -38,15 +38,11 @@ function ClassifyNonUnit(const pPath, pSource: string): TNonUnitKind;
 /// <returns>inc-fragment, template, unit-without-interface, headless, or '' for nukNone.</returns>
 function NonUnitKindText(pKind: TNonUnitKind): string;
 
-/// <summary>2.10 R6: does this text open as C or C++ and so cannot be Delphi?</summary>
-/// <param name="pText">The start of a file.</param>
-/// <returns>True when the first thing after blanks and // lines is <c>/*</c>, a preprocessor line (#include, #ifdef ...),
-/// <c>namespace X {</c>, <c>template &lt;</c> or <c>extern "</c>; none of them can stand in Delphi source.</returns>
-function IsCSource(const pText: string): Boolean;
-
 /// <summary>2.10 R6: is this file an include of C or C++?</summary>
 /// <param name="pPath">The file; only an .inc is opened, and only its start is read.</param>
-/// <returns>IsCSource of its start; False for another extension and for a file that cannot be read.</returns>
+/// <returns>True when the first thing after blanks and // lines is <c>/*</c>, a preprocessor line (#include, #ifdef ...),
+/// <c>namespace X {</c>, <c>template &lt;</c> or <c>extern "</c>: none of them can stand in Delphi source. False for another
+/// extension and for a file that cannot be read.</returns>
 /// <remarks>A Python or C++ package inside a project folder brings hundreds of generated .inc files. A walk leaves them out.</remarks>
 function IsCSourceInclude(const pPath: string): Boolean;
 

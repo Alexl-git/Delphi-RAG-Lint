@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV300TailsBTest.Battery_NoBuildBuildsNothing
+TDLV300TailsBTest.Battery_OptionWithoutValueIsNamed
+TDLV300TailsBTest.Companion_NamesakeKeepsTheFinding
+TDLV300TailsBTest.Companion_SameHeirKeepsTheFinding
+TDLV300TailsBTest.Companion_SecondOneIsAsked
+TDLV300TailsBTest.Companion_TestDoubleCounts
+TDLV300TailsBTest.Companion_UnreadableIsRefused
+TDLV300TailsBTest.Hover_CallerRowsAreLimited
+TDLV300TailsBTest.Proxy_ProjectSwitchIsAnnouncedAtOnce

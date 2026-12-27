@@ -152,7 +152,7 @@ const
   MODIFIERS: TArray<string> = ['--no-backup', '--include-accessors', '--reindex', '--document-third-party', '--migrate-pure', '--stubs'];
   FORMAT_FLAGS: TArray<string> = ['--json', '--format'];
 
-  DB_FLAGS: TArray<string> = ['--shared-db', '--counterpart-db', '--server-db', '--sql-db', '--old-platform-db'];
+  DB_FLAGS: TArray<string> = ['--shared-db', '--counterpart-db', '--companion-db', '--server-db', '--sql-db', '--old-platform-db'];
   NUMBER_FLAGS: TArray<string> = ['--line', '--col', '--from-line', '--to-line', '--fix-line', '--wait', '--hops', '--build-timeout'];
   FILE_FLAGS: TArray<string> = ['--rsvars', '--output', '--engine', '--exe', '--handler', '--unproved', '--names-file', '--overlays', '--buffer',
     '--in', '--group', '--trace'];

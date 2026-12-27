@@ -27,6 +27,8 @@ type
   TVisualRun = class
   strict private
     type
+      { What the TcxDefaultEditStyleController of the program does: there is none or it has no font; it gives FDefaultFont; it cannot be said. }
+      TDefaultStyle = (dsNoFont, dsFont, dsNotKnown);
       { One write of a property in code: `Form2.Label1.Caption:= ..` gives Name = label1, Before = form2. }
       TCodeWrite = record
         FilePath, Before: string;
@@ -40,10 +42,14 @@ type
       FIndex: TIndexReader;
       FWrites: TObjectDictionary<string, TList<TCodeWrite>>;
       FFormNames: TDictionary<string, Boolean>;
-      FDefaultStyle: Boolean;
+      FDefaultStyle: TDefaultStyle;
+      FDefaultFont: TArray<TVisualProp>;
       { by the path of the form file; nil = cannot be read; not assigned when every ForEach reads again }
       FKept: TObjectDictionary<string, TVisualForm>;
     function ReadForm(const pPath: string): TVisualForm;
+    procedure ReadDefaultStyle;
+    function IsCreated(const pClass: string): Boolean;
+    procedure GiveDefaultStyle(const pForm: TVisualForm);
     procedure LoadWrites;
     procedure AddWrite(const pPath, pReceiver: string);
     function HandedOn(const pUnit, pName: string): Boolean;
@@ -77,7 +83,8 @@ type
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">An object of it.</param>
     /// <returns>Known = False with the reason also for: a font that is only assumed, a font or value of an ancestor that was not
-    /// found, a DevExpress control that takes its font from a TcxDefaultEditStyleController, AutoSize whose default is not known,
+    /// found, a DevExpress control that takes its font from a TcxDefaultEditStyleController when the program does not create that at its start,
+    /// has several with different fonts or was not saved at 96 pixels per inch, AutoSize whose default is not known,
     /// a class that was not drawn and measured: a descendant of a measured class can draw in its own way.</returns>
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;
     /// <summary>The project the run was made for.</summary>
@@ -129,6 +136,9 @@ const
   UNIT_EXTENSION = '.pas';
   DEFAULT_STYLE_CLASS = 'TcxDefaultEditStyleController';
   STYLE_CONTROLLER = 'Style.StyleController';
+  STYLE_FONT = 'Style.Font.';
+  PIXELS_PER_INCH = 'PixelsPerInch';
+  DEFAULT_PIXELS = '96';
   SELF_NAME = 'Self';
   { the classes whose text was compared with the drawn control }
   MEASURED: array[0..11] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
@@ -175,12 +185,88 @@ begin
   end;
   FMerge:= TVisualMerge.Create(FTree, FClasses);
   for var Form in FTree.Forms do
-    for var I:= 0 to High(Form.Objects) do
-      if I = 0 then
-        FFormNames.AddOrSetValue(LowerCase(Form.Objects[I].Name), True)
-      else if SameText(Form.Objects[I].ClassName, DEFAULT_STYLE_CLASS) then
-        FDefaultStyle:= True;
+    if Length(Form.Objects) > 0 then
+      FFormNames.AddOrSetValue(LowerCase(Form.Objects[0].Name), True);
+  ReadDefaultStyle;
   LoadWrites;
+end;
+
+{ One font for the whole program: every controller stores the same one, completely, and the form of one is made when the program starts. }
+procedure TVisualRun.ReadDefaultStyle;
+const
+  TEXT_STYLE = 'Style.TextStyle';
+begin
+  var Fonts:= '';
+  var Created:= False;
+  for var Form in FTree.Forms do
+    for var I:= 1 to High(Form.Objects) do
+    begin
+      if not SameText(Form.Objects[I].ClassName, DEFAULT_STYLE_CLASS) then
+        Continue;
+      var Font: TArray<TVisualProp>:= nil;
+      for var J:= 0 to High(Form.Rows) do
+        if (Form.Rows[J].ObjectOrdinal = I) and (Form.Rows[J].Depth = 0) and StartsText(STYLE_FONT, Form.Rows[J].Name) then
+          Font:= Font + [TVisualProp.FromRow(Form.Rows, J, Form.Path)];
+      if (Font = nil) and (Form.Value(I, TEXT_STYLE) = '') then
+        Continue;
+      var Pixels:= Form.Value(0, PIXELS_PER_INCH);
+      var Same:= string.Join('|', [Form.Value(I, STYLE_FONT + 'Name'), Form.Value(I, STYLE_FONT + 'Height'), Form.Value(I, STYLE_FONT + 'Style')]);
+      FDefaultStyle:= dsNotKnown;
+      var Whole: Boolean:= (Form.Value(I, STYLE_FONT + 'Name') <> '') and (Form.Value(I, STYLE_FONT + 'Height') <> '') and (Form.Value(I, TEXT_STYLE) = '');
+      var Differs: Boolean:= (Fonts <> '') and (Fonts <> Same);
+      if not Whole or Differs or not MatchStr(Pixels, ['', DEFAULT_PIXELS]) then
+        Exit;
+      Fonts:= Same;
+      FDefaultFont:= Font;
+      Created:= Created or IsCreated(Form.Objects[0].ClassName);
+    end;
+  if Created then
+    FDefaultStyle:= dsFont;
+end;
+
+{ `Application.CreateForm(TStyles, Styles)` in a program file. }
+function TVisualRun.IsCreated(const pClass: string): Boolean;
+const
+  CREATE_FORM = 'CreateForm(';
+  SQL_PROGRAMS = 'SELECT path FROM files WHERE LOWER(path) LIKE ''%.dpr''';
+begin
+  Result:= False;
+  if not FIndex.Ready then
+    Exit;
+  var Query:= FIndex.Open(SQL_PROGRAMS, []);
+  try
+    while not Query.Eof do
+    begin
+      var Source:= FIndex.TextOf(Query.Fields[0].AsString);
+      for var Place in Source.Places(pClass) do
+        if not Place.InText and EndsText(CREATE_FORM, Source.CodeOf(Place.Line, Place.Line).Substring(0, Place.Col - 1).Replace(' ', '')) then
+          Exit(True);
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+  end;
+end;
+
+procedure TVisualRun.GiveDefaultStyle(const pForm: TVisualForm);
+begin
+  if (FDefaultStyle <> dsFont) or not pForm.PixelsPerInch.Known or (pForm.PixelsPerInch.Value <> DEFAULT_PIXELS.ToInteger) then
+    Exit;
+  var Controller: TVisualObject:= nil;
+  for var Obj in pForm.Objects do
+    if Obj.Facts.Publishes(STYLE_CONTROLLER) = vaYes then
+    begin
+      if Controller = nil then
+      begin
+        Controller:= pForm.AddOther(DEFAULT_STYLE_CLASS, DEFAULT_STYLE_CLASS);
+        Controller.Key:= DEFAULT_STYLE_CLASS;
+        Controller.Path:= FDefaultFont[0].Path;
+        Controller.Line:= FDefaultFont[0].Line;
+        for var Prop in FDefaultFont do
+          Controller.SetProp(Prop);
+      end;
+      Obj.DefaultController:= Controller;
+    end;
 end;
 
 destructor TVisualRun.Destroy;
@@ -247,6 +333,7 @@ begin
     Exit;
   try
     Result:= FMerge.Read(pPath);
+    GiveDefaultStyle(Result);
   except
     on EDfmReadError do  // a template or a damaged file: nothing is known about this form, the others are checked
       Result:= nil;
@@ -361,6 +448,11 @@ begin
         Exit(True);
 end;
 
+function HasWholeFont(const pObj: TVisualObject): Boolean;
+begin
+  Result:= pObj.Has(STYLE_FONT + 'Name') and pObj.Has(STYLE_FONT + 'Height');
+end;
+
 function TVisualRun.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;  // dl:ok too-many-exit-points@9607 -- REVIEWED 2026-12-27 FORM-V6: one guard clause per unknown, each with its reason
 
   function Unknown(const pWhy: string): TVisualTextPlace;
@@ -381,8 +473,9 @@ begin
     Exit(Unknown(Pixels.Why));
   if (pObj.Facts.Publishes('AutoSize') <> vaNo) and (pObj.Flag('AutoSize') = vaNotKnown) then
     Exit(Unknown('whether ' + pObj.ClsName + ' takes the size of its text by itself is not known'));
-  if FDefaultStyle and (pObj.Facts.Publishes(STYLE_CONTROLLER) = vaYes) and not pObj.Has(STYLE_CONTROLLER) and
-    not (pObj.Has('Style.Font.Name') and pObj.Has('Style.Font.Height')) then
+  var OwnFont: Boolean:= HasWholeFont(pObj) or ((pObj.StyleController <> nil) and HasWholeFont(pObj.StyleController));
+  var Doubtful: Boolean:= (FDefaultStyle <> dsNoFont) and (pObj.DefaultController = nil);
+  if Doubtful and not OwnFont and (pObj.Facts.Publishes(STYLE_CONTROLLER) = vaYes) then
     Exit(Unknown('the project has a ' + DEFAULT_STYLE_CLASS + ', which can give the font'));
   Result:= PlaceText(FMeter, pObj, Pixels.Value, DefaultFormFont(0));
   if not Result.Known then

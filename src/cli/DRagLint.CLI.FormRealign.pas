@@ -198,7 +198,7 @@ begin
 end;
 
 { '' when the flags fit together. }
-function ArgsProblem(var pArgs: TRealignArgs): string;
+function ArgsProblem(var pArgs: TRealignArgs): string;  // dl:ok too-many-exit-points@a183 -- REVIEWED 2026-12-27 INT30: one guard with its own message per pair of options that exclude each other
 begin
   if (rfDb in pArgs.Given) = (rfProject in pArgs.Given) then
     Exit('give --project <x.dproj> or --db <file.sqlite>, one of them');

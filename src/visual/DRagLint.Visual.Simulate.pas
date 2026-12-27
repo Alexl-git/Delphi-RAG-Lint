@@ -232,6 +232,7 @@ const
   FONT_SIZE = 'Font.Size';
   CAPTION_PROP = 'Caption';
   PIXELS_PROP = 'PixelsPerInch';
+  PROP_DESIGN_SIZE = 'DesignSize';
   POINTS_PER_INCH = 72;
   COMPILER_DELPHI_13 = 37;
   WHOLE = 100;
@@ -394,8 +395,9 @@ begin
     Save(Obj);
   { a style controller can stand in another file, then it is not among the objects }
   for var Obj in FForm.Objects do
-    if (Obj.StyleController <> nil) and not IsSaved(Obj.StyleController) then
-      Save(Obj.StyleController);
+    for var Controller in [Obj.StyleController, Obj.DefaultController] do
+      if (Controller <> nil) and not IsSaved(Controller) then
+        Save(Controller);
 end;
 
 function TSimulator.IsSaved(const pObj: TVisualObject): Boolean;
@@ -518,6 +520,10 @@ begin
   ScaleSide(pObj, 'Top', 'Height', pTo, pFrom);
   for var Name in LENGTHS do
     ScaleNumber(pObj, Name, pTo, pFrom);
+  var Area: TPoint;
+  var Prop: TVisualProp;
+  if pObj.DesignSize(Area) and pObj.Find(PROP_DESIGN_SIZE, Prop) then
+    SetText(pObj, Prop, Format('%d %d', [MulDiv(Area.X, pTo, pFrom), MulDiv(Area.Y, pTo, pFrom)]));
   var Facts:= pObj.Facts;
   Facts.TextPadding:= TRect.Create(MulDiv(Facts.TextPadding.Left, pTo, pFrom), MulDiv(Facts.TextPadding.Top, pTo, pFrom),
     MulDiv(Facts.TextPadding.Right, pTo, pFrom), MulDiv(Facts.TextPadding.Bottom, pTo, pFrom));

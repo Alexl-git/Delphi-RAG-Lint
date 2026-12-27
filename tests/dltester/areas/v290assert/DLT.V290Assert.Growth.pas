@@ -188,7 +188,7 @@ procedure TDLV290AssertGrowthTest.LintAll_StackOverflowInRules_KeepsTheReport;
 begin
   if HasEurekaLog(TT3.Exe) then
   begin
-    Assert.Pass('NOT CHECKED: this engine carries EurekaLog (build with DL_ENGINE_EL=0)');
+    Assert.Pass('SKIP: not checked, this engine carries EurekaLog (build with DL_ENGINE_EL=0)');
     Exit;
   end;
   var Made: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P('cpp'), '--db', FFx.P('fault.sqlite'), '--library-db', 'none'], FFx.Work, RUN_MS);

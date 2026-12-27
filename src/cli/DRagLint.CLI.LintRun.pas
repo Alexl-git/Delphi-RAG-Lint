@@ -209,6 +209,7 @@ uses
   DRagLint.CLI.RenewHint
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
+  , DRagLint.Lint.SpeculativeGenerality { DropHeirsInCompanions }
   , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Core.TextBlocks { HideTextBlockLines -- the marker walk of ApplyLineMarkers }
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
@@ -2796,12 +2797,14 @@ begin
 end;
 
 { 2.4 DLAUTOFIX24: the one summary line of the tiers -- `fix: N certain (applied|dry run), M possible
-  (<reason>=k, ...), K suggestion` (none and superseded rows are not counted). }
-function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; AApply: Boolean): string;
+  (<reason>=k, ...), K suggestion` (none and superseded rows are not counted).
+  2.10: a certain fix that this pass leaves for the next one is not called applied: `2 certain (1 applied, 1 left for the next --fix run)`. }
+function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; const ADeferred: TArray<string>; AApply: Boolean): string;
 var
   Row: TFixTierRow;
 begin
   var Certain:= 0;
+  var Waiting:= 0;
   var Possible:= 0;
   var Suggest:= 0;
   var Reasons: TStringList:= TStringList.Create;
@@ -2810,7 +2813,11 @@ begin
     for var F: TLintFinding in ATargeted do
     begin
       ABook.TryGet(FixTierKey(F), Row);
-      if Row.Tier = FIX_TIER_CERTAIN then Inc(Certain)
+      if Row.Tier = FIX_TIER_CERTAIN then
+      begin
+        Inc(Certain);
+        if WaitsForNextPass(F) or MatchText(FixOwnerKey(F), ADeferred) then Inc(Waiting);
+      end
       else if Row.Tier = FIX_TIER_SUGGESTION then Inc(Suggest)
       else if Row.Tier = FIX_TIER_POSSIBLE then
       begin
@@ -2822,7 +2829,8 @@ begin
     end;
     var Parts: TArray<string>:= nil;
     for var I:= 0 to Reasons.Count - 1 do Parts:= Parts + [Format('%s=%d', [Reasons[I], NativeInt(Reasons.Objects[I])])];
-    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain, if AApply then 'applied' else 'dry run',
+    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain,
+      if not AApply then 'dry run' else if Waiting = 0 then 'applied' else Format('%d applied, %d left for the next --fix run', [Certain - Waiting, Waiting]),
       Possible, if Length(Parts) = 0 then '' else ' (' + string.Join(', ', Parts) + ')', Suggest]);
   finally
     Reasons.Free;
@@ -3951,7 +3959,7 @@ begin
           begin
             { 2.4 DLAUTOFIX24: a withheld (deferred / declined) fix has no edit even when another fix's unowned edit
               shares its line -- the (file, line) match alone reported it previewed }
-            var HasEdit: Boolean:= EditedKeys.ContainsKey(FixOwnerKey(F)) and not MatchText(FixOwnerKey(F), DeferredOwners)
+            var HasEdit: Boolean:= EditedKeys.ContainsKey(FixOwnerKey(F)) and not WaitsForNextPass(F) and not MatchText(FixOwnerKey(F), DeferredOwners)
               and not MatchText(FixOwnerKey(F), DeclinedOwners);
             JObj:= TJSONObject.Create;
             JObj.AddPair('file' , F.FilePath);
@@ -3969,7 +3977,7 @@ begin
             if TierRow.Reason <> '' then JObj.AddPair('possible_reason', TierRow.Reason);
             if TierRow.SupersededBy <> '' then JObj.AddPair('superseded_by', TierRow.SupersededBy);
             if TierRow.Tier = FIX_TIER_SUGGESTION then JObj.AddPair('suggestion', SuggestionTextOf(F.RuleId));
-            if MatchText(FixOwnerKey(F), DeferredOwners) and (TierRow.SupersededBy = '') then JObj.AddPair('deferred', TJSONBool.Create(True));
+            if (MatchText(FixOwnerKey(F), DeferredOwners) or WaitsForNextPass(F)) and (TierRow.SupersededBy = '') then JObj.AddPair('deferred', TJSONBool.Create(True));
             if MatchText(FixOwnerKey(F), DeclinedOwners) then
             begin
               JObj.AddPair('declined', TJSONBool.Create(True));
@@ -3993,7 +4001,7 @@ begin
       finally
         EditedKeys.Free;
       end; // try
-      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, AArgs.Apply)); { 2.4 DLAUTOFIX24: stdout stays the array }
+      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply)); { 2.4 DLAUTOFIX24: stdout stays the array }
       Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused then 1 else 0);
     end; // if
     if VerifyExit <> 0 then Exit(VerifyExit);
@@ -4034,11 +4042,11 @@ begin
     if AArgs.ShowDiff and not AArgs.Apply then
     begin
       EmitFixDiff(Edits, Targeted, TierBook, AStore, Cfg.Naming, NFHintDb);
-      Writeln(FixTierSummaryLine(TierBook, Targeted, False));
+      Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, False));
       Exit(0);
     end;
     { 2.4 DLAUTOFIX24: the tiers, ahead of the autofix: line the plugin reads last }
-    Writeln(FixTierSummaryLine(TierBook, Targeted, AArgs.Apply));
+    Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply));
     { A refused single-finding rename (spec criterion 9) IS the summary: the
       plugin reads the LAST autofix: line, so the refusal must be it. }
     if (FixCount = 0) and (Rename.Refusal <> '') then
@@ -5234,9 +5242,12 @@ begin
   Opts.NoBackup    := AArgs.NoBackup;
   Opts.NoCompile   := AArgs.NoCompile;
   Opts.Json        := AArgs.AsJson or SameText(AArgs.Format, 'json');
-  if AArgs.DbPath = '' then
+  var Problem: string:= if AArgs.DbPath = '' then 'needs --db: it reads the static types the index holds'
+    else if AArgs.Apply and AArgs.NoCompileGate then 'cannot take --no-compile-gate: every applied rewrite is built. Nothing written'
+    else '';
+  if Problem <> '' then
   begin
-    Writeln('ERROR: lint --fix --fix-rule redundant-cast needs --db: it reads the static types the index holds');
+    Writeln('ERROR: lint --fix --fix-rule redundant-cast ' + Problem);
     Exit(2);
   end;
   var Ok: Boolean;
@@ -5320,6 +5331,11 @@ end;
   --apply needs --project and --db, as unwith does. A file TARGET narrows to `--in`, --fix-line to `--line`. }
 function DoUnwithFix(const AArgs: TArgs): Integer;
 begin
+  if AArgs.Apply and AArgs.NoCompileGate then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint --fix --fix-rule ' + AArgs.FixRule + ' cannot take --no-compile-gate: every applied rewrite is built. Nothing written');
+    Exit(2);
+  end;
   var U:= AArgs;
   U.Plan:= not AArgs.Apply;
   if (U.InFile = '') and (AArgs.Target <> '') and TFile.Exists(AArgs.Target) then U.InFile:= AArgs.Target;
@@ -7891,6 +7907,33 @@ begin
   Writeln(ErrOutput, 'drag-lint: note: --counterpart-db ' + AArgs.CounterpartDb + ' could not be opened; sent-not-handled did NOT run and unused-public-symbol counted no references from it');
 end;
 
+{ 2.10: the indexes lint-all --companion-db names, open for reading. The user named them, so one that cannot be read ends
+  the run: AError says which one and why, and the result is nil. }
+function OpenCompanionStores(const AArgs: TArgs; out AError: string): TArray<ISymbolStore>;
+begin
+  Result:= nil;
+  AError:= '';
+  for var Path: string in AArgs.CompanionDbs do
+  begin
+    var Why: string:= 'does not exist';
+    if TFile.Exists(Path) then
+    try
+      var Ok: Boolean;
+      var Store: ISymbolStore:= OpenReadOnlyStore(Path, Ok);
+      if Ok then
+      begin
+        Result:= Result + [Store];
+        Continue;
+      end;
+      Why:= 'has the format of an older version; index that project again';
+    except
+      on E: Exception do Why:= 'cannot be read: ' + E.Message;
+    end;
+    AError:= Format('ERROR: lint-all: --companion-db %s: %s. Nothing was answered.', [Why, Path]);
+    Exit(nil);
+  end;
+end;
+
 /// <summary>The findings of a lint-all run stopped by a maintenance stand-down, as the JSON array a whole run prints
 /// (rule, severity, file_path, start/end line and column, message).</summary>
 /// <param name="AFindings">The per-file findings gathered before the stand-down.</param>
@@ -8042,6 +8085,8 @@ begin
     Result:= DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
       AStore, ARules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), ALibStore, AOptIn, 0, nil,
       MakeSiblingProjectLister(AArgs), ACfg.EffectiveIdeRequiredUnits, ACounterpart);
+    var Unread: string;  // DoLintAll refused an unreadable companion before the scan
+    Result:= DropHeirsInCompanions(AStore, OpenCompanionStores(AArgs, Unread), Result);
   finally
     SibKeep .Free;
     SibOwned.Free;
@@ -8152,6 +8197,13 @@ begin
       Writeln(ErrOutput, Format('ERROR: lint-all: --shared-db does not exist: %s. Nothing was answered.', [SharedDb]));
       Exit(2);
     end;
+  var CompanionError: string;
+  OpenCompanionStores(AArgs, CompanionError);
+  if CompanionError <> '' then
+  begin
+    Writeln(ErrOutput, CompanionError);
+    Exit(2);
+  end;
   if (Length(AArgs.LibraryDbs) > 0) and (not SameText(AArgs.LibraryDbs[0], 'none')) and not TFile.Exists(AArgs.LibraryDbs[0]) then
   begin
     Writeln(ErrOutput, Format('ERROR: lint-all: --library-db does not exist: %s. Nothing was answered.', [AArgs.LibraryDbs[0]]));

@@ -14627,7 +14627,8 @@ type
     FOldKind      : TDictionary<Int64, string>;  { old id -> kind text }
     FOldIncNonZero: TDictionary<Int64, Boolean>; { old ids whose inc_variant was not 0 }
     FClaimed      : TDictionary<Int64, Boolean>; { old ids re-emitted }
-    FKeyById      : TDictionary<Int64, string>;  { every id THIS emission returned -> its key }
+    FKeyById      : TDictionary<Int64, string>;  { every id THIS emission returned -> NumberOf(its key) }
+    FNumberByKey  : TDictionary<string, Integer>; { every identity key, old or new -> its number }
     FNewName      : TDictionary<Int64, string>;
     FNewKind      : TDictionary<Int64, string>;
     FOccurrence   : TDictionary<string, Integer>;
@@ -14636,6 +14637,7 @@ type
     FOldBound     : TDictionary<Int64, string>;  { 1.63 X1: old id -> SymbolBoundDigest of the stored row }
     FOldPos       : TDictionary<Int64, string>;  { 1.63 X1: old id -> SymbolPosDigest of the stored row }
     FAdded, FChanged, FRemoved: TList<Int64>;
+    function NumberOf(const AKey: string): string;
     function NewKey(const ASymbol: TSymbol): string;
     procedure NoteEmitted(AId: Int64; const AKey: string; const ASymbol: TSymbol);
   public
@@ -14654,6 +14656,7 @@ begin
   FOldIncNonZero:= TDictionary<Int64, Boolean>.Create;
   FClaimed      := TDictionary<Int64, Boolean>.Create;
   FKeyById      := TDictionary<Int64, string>.Create;
+  FNumberByKey  := TDictionary<string, Integer>.Create;
   FNewName      := TDictionary<Int64, string>.Create;
   FNewKind      := TDictionary<Int64, string>.Create;
   FOccurrence   := TDictionary<string, Integer>.Create;
@@ -14677,6 +14680,7 @@ begin
   FOldIncNonZero.Free;
   FClaimed.Free;
   FKeyById.Free;
+  FNumberByKey.Free;
   FNewName.Free;
   FNewKind.Free;
   FOccurrence.Free;
@@ -14782,6 +14786,20 @@ begin
     IntToStr(ASymbol.ImplStartLine) + SYMID_KEY_SEP + IntToStr(ASymbol.ImplEndLine) + SYMID_KEY_SEP;
 end;
 
+{ 2.10: what a child has of its parent's key. The key itself holds that of the grandparent and so on, each with a full qualified name:
+  600 records inside each other took 4 GB. The number is as unique as the key, and lives as long as this map. }
+function TSymbolClaimMap.NumberOf(const AKey: string): string;
+var
+  Number: Integer;
+begin
+  if not FNumberByKey.TryGetValue(AKey, Number) then
+  begin
+    Number:= FNumberByKey.Count;
+    FNumberByKey.Add(AKey, Number);
+  end;
+  Result:= '#' + IntToStr(Number);
+end;
+
 function TSymbolClaimMap.NewKey(const ASymbol: TSymbol): string;
 var
   ParentKey, Tuple: string;
@@ -14798,7 +14816,7 @@ end;
 
 procedure TSymbolClaimMap.NoteEmitted(AId: Int64; const AKey: string; const ASymbol: TSymbol);
 begin
-  FKeyById.AddOrSetValue(AId, AKey);
+  FKeyById.AddOrSetValue(AId, NumberOf(AKey));
   FNewName.AddOrSetValue(AId, ASymbol.Name);
   FNewKind.AddOrSetValue(AId, ASymbol.Kind.ToText);
 end;
@@ -14870,7 +14888,7 @@ begin
         if not Occ.TryGetValue(Tuple, N) then N:= 0;
         Occ.AddOrSetValue(Tuple, N + 1);
         Key:= Tuple + SYMID_OCC_SEP + IntToStr(N);
-        OldKeyById.AddOrSetValue(Id, Key);
+        OldKeyById.AddOrSetValue(Id, Claims.NumberOf(Key));
         Claims.FOldIdByKey.AddOrSetValue(Key, Id);
         Claims.FOldFp.AddOrSetValue(Id, FieldsDigest(FpFields));
         Claims.FOldBound.AddOrSetValue(Id, FieldsDigest(BoundFields));

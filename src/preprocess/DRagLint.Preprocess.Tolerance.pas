@@ -119,10 +119,20 @@ function ApplyTolerances(var ABytes: TBytes): Integer;
 /// </remarks>
 function NeutralizeMultilineStrings(const AUtf8: TBytes): TBytes;
 
+/// <summary>2.10: rewrites two forms that every Delphi accepts and the grammar does not know. `packed set of T`: the word
+/// packed becomes blanks. A unit whose last code is an include directive, because the include holds its implementation and its
+/// `end.`: the directive becomes `end.` and blanks.</summary>
+/// <param name="ABytes">The preprocessed source as UTF-8; edited in place.</param>
+/// <param name="ASource">The source before, of the same length: in ABytes an include directive is blank already.</param>
+/// <remarks>Runs always. The length and every line break stay, so all positions do. Of a packed set the index then holds the text without the word packed.</remarks>
+procedure RewriteUnknownForms(var ABytes: TBytes; const ASource: TBytes);
+
 implementation
 
 uses
-  System.RegularExpressions;
+  System.Math,
+  System.RegularExpressions,
+  System.StrUtils;
 
 const
   // Pattern sources -- ported VERBATIM from tolerance.js (RULE_A / RULE_B and
@@ -495,6 +505,90 @@ begin
   end;
 end;
 
+{ The bytes AFrom .. ATo - 1 become blanks; a line break stays. }
+procedure BlankOut(var ABytes: TBytes; AFrom, ATo: Integer);
+begin
+  for var I: Integer:= AFrom to ATo - 1 do
+    if ABytes[I] not in [B_CR, B_LF] then ABytes[I]:= B_SPACE;
+end;
+
+{ Is ABytes[AFrom .. ATo - 1], a comment, an include directive? The switch I+ or I- is none. }
+function IsIncludeDirective(const ABytes: TBytes; AFrom, ATo: Integer): Boolean;
+begin
+  var Start: Integer:= if ABytes[AFrom] = B_LBRACE then AFrom + 1 else AFrom + 2;
+  var Words: TArray<string>:= TEncoding.ANSI.GetString(ABytes, AFrom, ATo - AFrom).Substring(Start - AFrom).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
+  Result:= (Length(Words) > 1) and MatchText(Words[0], ['$I', '$INCLUDE']);
+end;
+
+type
+  { What RewriteUnknownForms knows at its place in the source. }
+  TFormScan = record
+    Words   : Integer; { words so far }
+    IsUnit  : Boolean; { the first word is unit }
+    PackedAt: Integer; { the word before is packed and stands here; -1 = it is not }
+    AfterEnd: Boolean; { the word before is end }
+    CodeEnd : Integer; { the last code ends before this byte }
+    procedure OnWord(var ABytes: TBytes; AFrom, ATo: Integer);
+  end;
+
+procedure TFormScan.OnWord(var ABytes: TBytes; AFrom, ATo: Integer);
+begin
+  var Text: string:= TEncoding.ANSI.GetString(ABytes, AFrom, ATo - AFrom);
+  if Words = 0 then IsUnit:= SameText(Text, 'unit');
+  Inc(Words);
+  if (PackedAt >= 0) and SameText(Text, 'set') then BlankOut(ABytes, PackedAt, PackedAt + Length('packed'));
+  PackedAt:= if SameText(Text, 'packed') then AFrom else -1;
+  AfterEnd:= SameText(Text, 'end');
+  CodeEnd := ATo;
+end;
+
+{ The first include directive in ASource at or behind AFrom; -1 = none. }
+function IncludeBehind(const ASource: TBytes; AFrom: Integer; out AEnd: Integer): Integer;
+begin
+  AEnd  := 0;
+  Result:= AFrom;
+  while Result < Length(ASource) do
+  begin
+    AEnd:= Min(SkipNonCode(ASource, Result), Length(ASource));
+    if (AEnd > Result) and (ASource[Result] <> B_SLASH) and IsIncludeDirective(ASource, Result, AEnd) then Exit;
+    Result:= Max(AEnd, Result + 1);
+  end;
+  Result:= -1;
+end;
+
+procedure RewriteUnknownForms(var ABytes: TBytes; const ASource: TBytes);
+const
+  WORD_BYTES = [Ord('A')..Ord('Z'), Ord('a')..Ord('z'), Ord('0')..Ord('9'), Ord('_'), Ord('&'), 128..255];
+  UNIT_END: array[0..3] of Byte = (Ord('e'), Ord('n'), Ord('d'), Ord('.'));
+begin
+  var Scan: TFormScan:= Default(TFormScan);
+  Scan.PackedAt:= -1;
+  var I: Integer:= 0;
+  while I < Length(ABytes) do
+  begin
+    var From: Integer:= I;
+    I:= Min(SkipNonCode(ABytes, I), Length(ABytes));
+    if I > From then Continue;
+    if ABytes[I] in WORD_BYTES then
+    begin
+      while (I < Length(ABytes)) and (ABytes[I] in WORD_BYTES) do Inc(I);
+      Scan.OnWord(ABytes, From, I);
+      Continue;
+    end;
+    I:= if ABytes[I] = B_QUOTE then SkipOrdinaryString(ABytes, I) else I + 1;
+    if ABytes[From] <= B_SPACE then Continue;
+    if Scan.AfterEnd and (ABytes[From] = Ord('.')) then Exit; { the unit is whole; what follows is not compiled }
+    Scan.PackedAt:= -1;
+    Scan.AfterEnd:= False;
+    Scan.CodeEnd := I;
+  end;
+  if not Scan.IsUnit or (Length(ASource) <> Length(ABytes)) then Exit;
+  var Last: Integer;
+  var First: Integer:= IncludeBehind(ASource, Scan.CodeEnd, Last);
+  if First < 0 then Exit;
+  BlankOut(ABytes, First, Last);
+  for var K: Integer:= 0 to High(UNIT_END) do ABytes[First + K]:= UNIT_END[K]; { the shortest directive has six bytes }
+end;
 initialization
   GRegexLock:= TObject.Create;
   EnsureRegexes; { built once, before any worker can race the lazy build }

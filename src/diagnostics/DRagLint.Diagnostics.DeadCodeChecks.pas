@@ -2674,6 +2674,13 @@ var
     if (Name.NodeType <> 'identifier') or not DeclTypes.TryGetValue(LowerCase(Trim(NodeStr(Name))), Result) then Result:= '';
   end;
 
+  { 2.10: a receiver of unknown type that has the name of a picture property of the VCL: Image1.Picture, Button1.Glyph. }
+  function IsNamedAsPicture(const ARecv: TTSNode): Boolean;
+  begin
+    var Name: TTSNode:= if ARecv.NodeType = 'exprDot' then ARecv.ChildByField('rhs') else ARecv;
+    Result:= MatchText(Trim(NodeStr(Name)), ['Picture', 'Glyph', 'Bitmap', 'Icon']);
+  end;
+
   { default-encoding-io: the receiver's STATIC type from the index, when it settles the question. tdYes
     (descends from TStrings) = text, so the call is reported even when the type's name lacks "string"; tdNo = a binary loader (TPicture,
     TMemoryStream), not reported. Any other outcome goes by the name: a written type without "string" in it moves bytes (TdxPDFViewer),
@@ -2691,7 +2698,7 @@ var
     Recv:= AEnt.ChildByField('lhs');
     if Recv.IsNull then Exit;
     Leaf:= WrittenTypeOf(Recv);
-    if Leaf <> '' then Result:= not Leaf.Contains('string');
+    Result:= if Leaf <> '' then not Leaf.Contains('string') else IsNamedAsPicture(Recv);
     if Reader = nil then Exit;
     Leaf:= if Leaf = SEVERAL_TYPES then '' else Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
     if (Leaf = '') and not Reader.TypeLeafOf(Recv, Leaf) then Exit;
@@ -3119,7 +3126,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c1eb, deep-nesting@e3c6, cyclomatic-complexity@90b5, cognitive-complexity@0fc5 -- REVIEWED 2026-12-27 INT29: now method-too-long 663, cyclomatic-complexity 270, cognitive-complexity 458, more branches of the same kind, the reason stands; REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@d1d9, deep-nesting@e3c6, cyclomatic-complexity@92d8, cognitive-complexity@ee88 -- REVIEWED 2026-12-27 R4: now method-too-long 661, cyclomatic-complexity 269, cognitive-complexity 457, more branches of the same kind, the reason stands; REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
