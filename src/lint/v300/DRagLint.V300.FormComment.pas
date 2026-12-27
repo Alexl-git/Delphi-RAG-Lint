@@ -33,32 +33,34 @@ uses
 const
   SEVERITY = 'error';
   RE_OBJECT = '^\s*(?:object|inherited|inline)\s+\w+';
-  RE_TEXT = '''[^'']*''';
-  RE_COMMENT = '//|\{|\(\*';
   TEMPLATE_MARK = '{$IF';
-  RE_BINARY = '=\s*\{';
-  BINARY_END = '}';
-  BLANKED = '_';
+  LINE_END = #10;
+  QUOTE = '''';
   MSG = 'A form file cannot hold a comment: the build stops with "RLINK32: Error opening file", and the form cannot be opened. %d line(s) of this file ' +
     'have one. Remove it, and write the note into the unit';
 
-{ ALine without the content of its texts and without binary data; every character keeps its column. }
-function CodeOf(const ALine: string; var AIsBinary: Boolean): string;
+{ Position of the first comment of a line; 0 = none. Texts and binary data are stepped over; binary data may go on in the next lines. One pass
+  over the characters: a form file can have a million lines. }
+function CommentIn(const ALine: string; var AIsBinary: Boolean): Integer;
 begin
-  Result:= ALine;
-  for var LText: TMatch in TRegEx.Matches(ALine, RE_TEXT) do
-    Result:= Result.Substring(0, LText.Index - 1) + StringOfChar(BLANKED, LText.Length) + Result.Substring(LText.Index - 1 + LText.Length);
-  var LFrom: Integer:= 0;
-  if not AIsBinary then
+  Result:= 0;
+  var LBefore: Char:= #0;  { the last character that is no blank }
+  var I: Integer:= 1;
+  while I <= Length(ALine) do
   begin
-    var LStart: TMatch:= TRegEx.Match(Result, RE_BINARY);
-    if not LStart.Success then Exit;
-    LFrom:= LStart.Index + LStart.Length - 2;
+    var LChar: Char:= ALine[I];
+    var LNext: Char:= if I < Length(ALine) then ALine[I + 1] else #0;
+    if AIsBinary then AIsBinary:= LChar <> '}'
+    else if LChar = QUOTE then
+    begin
+      var LClose: Integer:= Pos(QUOTE, ALine, I + 1);
+      if LClose > 0 then I:= LClose;
+    end
+    else if (LChar = '{') and (LBefore = '=') then AIsBinary:= True
+    else if (LChar = '{') or ((LChar = '/') and (LNext = '/')) or ((LChar = '(') and (LNext = '*')) then Exit(I);
+    if LChar > ' ' then LBefore:= LChar;
+    Inc(I);
   end;
-  var LEnd: Integer:= Result.IndexOf(BINARY_END, LFrom);
-  AIsBinary:= LEnd < 0;
-  if AIsBinary then LEnd:= Result.Length - 1;
-  Result:= Result.Substring(0, LFrom) + StringOfChar(BLANKED, LEnd - LFrom + 1) + Result.Substring(LEnd + 1);
 end;
 
 function FormComments(const AFile: string; const ABytes: TBytes): TArray<TLintFinding>;
@@ -69,16 +71,16 @@ begin
   var LFinding: TLintFinding:= Default(TLintFinding);
   var LIsBinary: Boolean:= False;
   var LCount: Integer:= 0;
-  var LLines: TArray<string>:= LText.Split([#10]);
+  var LLines: TArray<string>:= LText.Split([LINE_END]);
   for var I: Integer:= 0 to High(LLines) do
   begin
-    var LFound: TMatch:= TRegEx.Match(CodeOf(LLines[I], LIsBinary), RE_COMMENT);
-    if not LFound.Success then Continue;
+    var LFound: Integer:= CommentIn(LLines[I], LIsBinary);
+    if LFound = 0 then Continue;
     Inc(LCount);
     if LCount > 1 then Continue;
     LFinding.StartLine:= I + 1;
     LFinding.EndLine:= I + 1;
-    LFinding.StartCol:= LFound.Index;
+    LFinding.StartCol:= LFound;
     LFinding.EndCol:= LLines[I].TrimRight.Length + 1;
   end;
   if LCount = 0 then Exit;
