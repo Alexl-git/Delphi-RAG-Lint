@@ -13546,6 +13546,28 @@ var
       else if N.NamedChild(I).NodeType <> 'defProc' then DropOwnNames(N.NamedChild(I), ASet);
   end;
 
+  { The names used below N. }
+  procedure CollectNames(const N: TTSNode; const ANames: TDictionary<string, Boolean>);
+  begin
+    if N.NodeType = 'identifier' then ANames.AddOrSetValue(LowerCase(NodeStr(N)), True);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectNames(N.NamedChild(I), ANames);
+  end;
+
+  { The virtual methods the index knows for AClass and its ancestors, as far as ABody names them. One question to the index per
+    ancestor for each method: a control has hundreds of them, a constructor names a few. }
+  procedure AddNamedFromStore(const AClass: string; const ABody: TTSNode; const ASet: TDictionary<string, Boolean>);
+  begin
+    if (AStore = nil) or ABody.IsNull then Exit;
+    var Named: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+    try
+      CollectNames(ABody, Named);
+      for var Vn: string in AStore.GetVirtualMethodsIncludingAncestors(AClass, AFileId) do
+        if Named.ContainsKey(LowerCase(Vn)) then AddFromStore(AClass, LowerCase(Vn), ASet);
+    finally
+      Named.Free;
+    end;
+  end;
+
   { Pass 2: walk constructor implementations, resolve their class's virtual set. }
   procedure CheckCtors(const N: TTSNode);  // dl:ok deep-nesting@b3f1 -- REVIEWED 2026-11-21 SLZ-S04: 7 deep; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
@@ -13583,9 +13605,7 @@ var
               try
                 if VirtByClass.TryGetValue(CName, Setm) then
                   for var Kn in Setm.Keys do Eff.AddOrSetValue(Kn, Setm[Kn]);
-                if AStore <> nil then
-                  for var Vn in AStore.GetVirtualMethodsIncludingAncestors(NodeStr(Lhs), AFileId) do
-                    AddFromStore(NodeStr(Lhs), LowerCase(Vn), Eff);
+                AddNamedFromStore(NodeStr(Lhs), N.ChildByField('body'), Eff);
                 DropOwnNames(N, Eff);
                 if Eff.Count > 0 then
                 begin

@@ -1238,7 +1238,7 @@ begin
   Writeln('       see wiki page: run-notices');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (same refresh and notice as lint, once per run)');
   Writeln('       see wiki page: stale-index-reindex');
-  Writeln('  drag-lint lint-all --db <file.sqlite> [--jobs <n>] (--jobs: n processes look at the files, from 1 to 32; without it one does; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)');
+  Writeln('  drag-lint lint-all --db <file.sqlite> [--jobs <n>] (--jobs: n processes look at the files, from 1 to 32; without it one does; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a file that ends a process is left out and named, any other early end of a process ends the run with exit 2; a run with --fix uses one)');
   Writeln('       see wiki page: lint-all-jobs');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--rule <id>[,<id>...]] [--timings] (--timings: seconds and processor seconds per phase on stderr, the skipped phases with the reason; a run narrowed by --rule computes only what its rules need)');
   Writeln('       see wiki page: lint-all-speed');
