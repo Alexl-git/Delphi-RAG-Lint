@@ -32,7 +32,7 @@ uses
   DragLint.Plugin.ChartView,
   DragLint.Plugin.DbResolver,
   DragLint.Plugin.ExeResolver,
-  DragLint.Plugin.FontReportIde,
+  DragLint.Plugin.FontReportIde,  // dl:ok circular-uses@4d79 -- REVIEWED 2026-12-27 FORM-V16: the menu unit uses it, and the shared dialog it shows uses the menu unit, as with every command unit
   DragLint.Plugin.FormCheck,
   DragLint.Plugin.ModuleReload,
   DragLint.Plugin.RefactorDialogIde;

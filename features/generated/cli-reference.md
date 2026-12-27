@@ -1312,7 +1312,7 @@ Described in [Form Check](../../docs/wiki/form-check.md).
 Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
 
 ```text
-drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]
+drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1326,6 +1326,7 @@ drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db 
 | `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
 | `--undo` |  | give the forms of the last --apply their old bytes; refused when one was changed since. |  |
 | `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
 | `--html` |  | draw each form before and after on one page. |  |
 | `--output` | `<file>` | write to a file instead of stdout. |  |
 

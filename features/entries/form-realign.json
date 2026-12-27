@@ -99,7 +99,7 @@
   "verified": {
     "date": "2026-12-27",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "19d464788f3b8dd88f70d8fa526645e6379ee2c5a21709e33dbe87eb8b82340e"
+    "build": "2.9.0",
+    "surfaceHash": "6e46125faa322be3a268090fa092b9d4ce45de2ce955d7bbd946773346bdd994"
   }
 }

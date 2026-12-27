@@ -21,7 +21,7 @@ uses
 
 const
   MARK_MS = 100;
-  FRAMES = 60;
+  STACK_DEPTH = 60;
   { more than the machine code of CheckSynchronize, less than the distance to anything that could call this program }
   ROUTINE_SIZE = $800;
 
@@ -52,12 +52,17 @@ function CaptureStack(pSkip, pCount: DWORD; pFrames, pHash: Pointer): Word; stdc
 { Whether the caller runs inside a queued or synchronized call: RAD Studio stops when a window opens there. }
 function InsideSynchronize: Boolean;
 var
-  Frames: array[0..FRAMES - 1] of NativeUInt;
+  Frames: array[0..STACK_DEPTH - 1] of NativeUInt;
 begin
   Result:= False;
   var Start: NativeUInt:= NativeUInt(@CheckSynchronize);
-  for var I: Integer:= 0 to CaptureStack(0, FRAMES, @Frames, nil) - 1 do
+  for var I: Integer:= 0 to CaptureStack(0, STACK_DEPTH, @Frames, nil) - 1 do
     if (Frames[I] > Start) and (Frames[I] < Start + ROUTINE_SIZE) then Exit(True);
+end;
+
+function IsDark: Boolean;
+begin
+  Result:= ParamStr(6) = 'dark';
 end;
 
 function IsUnsaved(const pPath: string): Boolean;
@@ -217,7 +222,7 @@ end;
 begin
   Application.Initialize;
   var Look: TThemeHooks:= Default(TThemeHooks);
-  Look.Dark:= function: Boolean begin Result:= ParamStr(6) = 'dark'; end;
+  Look.Dark:= IsDark;
   SetThemeHooks(Look);
   var Main: THarnessForm:= THarnessForm.CreateHarness;
   try

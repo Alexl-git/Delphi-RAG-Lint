@@ -10982,11 +10982,21 @@
       "help": {
         "what": "`drag-lint form-check` runs all rules of the category `visual` on the forms of an indexed project and reports them form by form. `--html` writes a page with a picture of each form: a number in the list leads to the frame around the control and back. A page that is not open at the start has a picture of its own. Text and binary form files work alike.",
         "when": "Use it after a change of a font or of texts, before a release, or when you take over old forms. For the same findings in a build script use `lint-all` with the rules of the category.",
-        "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```",
+        "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```\n\nIn RAD Studio, **drag-lint > Form Check > This form** and **All forms of the project** show the same pages.",
         "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries."
       },
       "wikiPage": "form-check",
       "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > This form",
+          "steps": ["Open the project and index it", "Select a form or its unit", "Choose drag-lint > Form Check > This form", "Click the line number of a finding: the form opens in the designer with the control selected"]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > All forms of the project",
+          "steps": ["Open the project and index it", "Choose drag-lint > Form Check > All forms of the project", "Click a form in the list, then the line number of a finding"]
+        },
         {
           "type": "cli",
           "verb": "form-check",
@@ -11037,12 +11047,11 @@
           "command": "drag-lint form-check <Form.dfm> --json"
         }
       ],
-      "access": "cli-only",
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "5f0e4f8a5c465e8b22eea5111e9b1a79b75adccfd9424aaead0eb80da0eb8e8c"
+        "build": "2.9.0",
+        "surfaceHash": "7f867d28592a0217a5927539af769b703c503d9f9c9bc1676634b0acdf9d9677"
       }
     },
     {
@@ -27300,15 +27309,20 @@
       "help": {
         "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text and every label that runs under a field, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
         "when": "Use it when `dfm-text-cut` or `dfm-caption-cut` has reported a form, for example after a change of the font.",
-        "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back.",
-        "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json` or `--html` choose another format."
+        "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back. In RAD Studio, choose **drag-lint > Form Check > Realign preview**; the button in the page writes.",
+        "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json`, `--preview-json` or `--html` choose another format."
       },
       "wikiPage": "form-realign",
       "surfaces": [
         {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > Realign preview",
+          "steps": ["Open the project and index it", "Select a form; without one every form of the project is taken", "Choose drag-lint > Form Check > Realign preview", "Look at each form before and after, then press Write these changes...", "Check the changed lines, press Apply and answer Yes"]
+        },
+        {
           "type": "cli",
           "verb": "form-realign",
-          "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]",
+          "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]",
           "flags": [
             {
               "name": "--project",
@@ -27353,6 +27367,10 @@
               "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
             },
             {
+              "name": "--preview-json",
+              "summary": "print the changed lines as a refactor-preview/1 document."
+            },
+            {
               "name": "--html",
               "summary": "draw each form before and after on one page."
             },
@@ -27363,7 +27381,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
+          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1; --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -27377,12 +27395,11 @@
           "command": "drag-lint form-realign --project <App.dproj>   (every refused finding has its reason)"
         }
       ],
-      "access": "cli-only",
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "19d464788f3b8dd88f70d8fa526645e6379ee2c5a21709e33dbe87eb8b82340e"
+        "build": "2.9.0",
+        "surfaceHash": "6e46125faa322be3a268090fa092b9d4ce45de2ce955d7bbd946773346bdd994"
       }
     },
     {

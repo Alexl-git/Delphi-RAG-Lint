@@ -203,9 +203,7 @@ begin
     Exit('give --project <x.dproj> or --db <file.sqlite>, one of them');
   if [rfApply, rfUndo] <= pArgs.Given then
     Exit('--apply and --undo exclude each other');
-  if [rfJson, rfHtml] <= pArgs.Given then
-    Exit('--json and --html exclude each other');
-  if (rfPreviewJson in pArgs.Given) and ([rfJson, rfHtml] * pArgs.Given <> []) then
+  if ([rfJson, rfHtml] <= pArgs.Given) or (rfPreviewJson in pArgs.Given) and ([rfJson, rfHtml] * pArgs.Given <> []) then
     Exit('--json, --preview-json and --html exclude each other');
   if ([rfPreviewJson, rfHtml] * pArgs.Given <> []) and ([rfApply, rfUndo] * pArgs.Given <> []) then
     Exit('--html and --preview-json show what would be written: they do not go with --apply or --undo');

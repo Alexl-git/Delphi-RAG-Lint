@@ -616,7 +616,7 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "142b1ad7809fd3fc0d028b2c6146db6fa3e073df8ac4b521193f5ac66a5c2f5a",
+    "hash": "a6efc38d9ee5e29efb8f128352ec6cd4abbf9d93a205afa7fec364d932ffdb98",
     "version": "2.9.0"
   },
   "features/form-no-ui-path.md": {
@@ -624,7 +624,7 @@
     "version": "2.8.0"
   },
   "features/form-realign.md": {
-    "hash": "2eb45f72045a9af97b2fcd2e1350fa1112443140cfba23090ddecf1f969cdce8",
+    "hash": "1b00514dc7634ca8695fdcab4b67512269968317c0bf4a41ada225a260d1b8c8",
     "version": "2.9.0"
   },
   "features/format-whole-project-with-yadf.md": {

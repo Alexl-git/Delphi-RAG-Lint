@@ -106,20 +106,20 @@ type
 /// <summary>Where a page is written: below the temporary folder, one folder per project file, one page per form and command.</summary>
 /// <param name="pRequest">What the page shows.</param>
 /// <returns>The full path; the folder may not exist yet. Never inside the project.</returns>
-function FormPagePath(const pRequest: TFormPageRequest): string;
+function FormPagePath(const pRequest: TFormPageRequest): string;  // dl:ok unused-public-symbol@8e69 -- REVIEWED 2026-12-27 FORM-V16: public for the tests (area v300formv16), which this index does not hold
 
 /// <summary>The command line that writes a page.</summary>
 /// <param name="pExe">drag-lint.exe.</param>
 /// <param name="pRequest">What the page shows.</param>
 /// <param name="pOutput">The file to write.</param>
 /// <returns>form-check or form-realign, every argument quoted where it needs it. It never holds --apply.</returns>
-function FormPageCmdLine(const pExe: string; const pRequest: TFormPageRequest; const pOutput: string): string;
+function FormPageCmdLine(const pExe: string; const pRequest: TFormPageRequest; const pOutput: string): string;  // dl:ok unused-public-symbol@cd7d -- REVIEWED 2026-12-27 FORM-V16: public for the tests (area v300formv16), which this index does not hold
 
 /// <summary>The refactoring dialog that writes a realign plan.</summary>
 /// <param name="pExe">drag-lint.exe.</param>
 /// <param name="pRequest">The project and the form.</param>
 /// <returns>A dialog without fields that starts its preview itself and asks before it writes.</returns>
-function FormRealignSpec(const pExe: string; const pRequest: TFormPageRequest): TRefactorDialogSpec;
+function FormRealignSpec(const pExe: string; const pRequest: TFormPageRequest): TRefactorDialogSpec;  // dl:ok unused-public-symbol@313e -- REVIEWED 2026-12-27 FORM-V16: public for the tests (area v300formv16), which this index does not hold
 
 /// <summary>Why the forms cannot be written while others are open.</summary>
 /// <param name="pChanged">The form files the run changes. One of them that is open is no reason: it is loaded again, and the dialog
@@ -127,13 +127,8 @@ function FormRealignSpec(const pExe: string; const pRequest: TFormPageRequest): 
 /// <param name="pOpen">The files of the open forms.</param>
 /// <param name="pLinks">The links between the forms.</param>
 /// <returns>One text that names every open form that inherits from a changed one or carries a changed frame; '' = there is none.</returns>
-function OpenHeirsFault(const pChanged, pOpen: TArray<string>; const pLinks: TFormLinks): string;
+function OpenHeirsFault(const pChanged, pOpen: TArray<string>; const pLinks: TFormLinks): string;  // dl:ok unused-public-symbol@3ef5 -- REVIEWED 2026-12-27 FORM-V16: public for the tests (area v300formv16), which this index does not hold
 
-/// <summary>The lines of a form file as the engine counts them.</summary>
-/// <param name="pFile">A text or binary form file.</param>
-/// <returns>The lines; those of the text form for a binary file.</returns>
-/// <exception cref="EInOutError">The file cannot be read.</exception>
-function FormFileLines(const pFile: string): TArray<string>;
 
 implementation
 
@@ -243,6 +238,7 @@ begin
      else 'The project index is missing or older than the files, so every other open form counts; index the project to keep them open.');
 end;
 
+{ The lines as the engine counts them: those of the text form for a binary file. }
 function FormFileLines(const pFile: string): TArray<string>;
 begin
   var Bytes: TBytes:= TFile.ReadAllBytes(pFile);
@@ -389,7 +385,7 @@ procedure TFormCheckPages.WriteForms(const pRequest: TFormPageRequest);
 begin
   var Exe: string:= FHost.Engine();
   if FWriting or not EngineFound(Exe) then Exit;
-  var Applied: Boolean:= False;
+  var Applied: Boolean;
   var Project: string:= pRequest.Project;
   FWriting:= True;
   try
