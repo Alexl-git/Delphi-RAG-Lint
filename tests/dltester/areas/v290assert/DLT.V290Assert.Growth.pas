@@ -50,6 +50,15 @@ type
     [Test] procedure LintAll_ManyConstructorsDeepClasses_Ends;
     /// <summary>One unit with 2500 interfaces of one class each, like an import unit.</summary>
     [Test] procedure LintAll_ManyInterfacesInOneUnit_Ends;
+    /// <summary>600 public methods used in their own class only; another unit names them in 18000 inactive lines, all but one,
+    /// and that one only inside a longer word: the rule reports the one.</summary>
+    [Test] procedure LintAll_ManyNamesInInactiveCode_Ends;
+    /// <summary>400 classes show a dialog in an overridden method, and a chain of 400 calls leads from a console program
+    /// to the method of the base class: one finding, at the call in the program.</summary>
+    [Test] procedure LintAll_ManyOverridesLongCallChain_Ends;
+    /// <summary>A service method shows a dialog itself, and the dialog routine is in the index and shows one too:
+    /// one finding for the line, not a second one for the way through that routine.</summary>
+    [Test] procedure LintAll_ServiceMethodShowsDialog_ReportedOnce;
     /// <summary>A program file with a control character in a path and a unit pair that shares 700 constants:
     /// no rule fails; the switch and the leak report are found below ANSI letters as they are in plain text.</summary>
     [Test] procedure LintAll_OddFiles_NoRuleIsLost;
@@ -76,6 +85,9 @@ const
   INNER     = 200;
   VIRTUALS  = 300;
   LEAVES    = 150;
+  STEPS  = 600; { methods of the class in inactive\ }
+  ROUNDS = 30; { times each is named in inactive code }
+  KIDS   = 400; { classes, and calls in a row, in reach\ }
   HEIRS     = 2500;
   SHARED    = 700;    { constants of one unit, their names together longer than 32767 characters }
   GROWTH_MS = 60000; { CPU time: repaired 13 s (29 s with EurekaLog) for the else-if chain, before 129 s }
@@ -147,6 +159,30 @@ begin
   FFx.Put('deepc\Leaves.pas', 'unit Leaves;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  Deep;' + LF + LF + 'type' + LF +
     Repeated('  TLast%d = class(T10)' + LF + '    constructor Create;' + LF + '  end;' + LF, LEAVES) + LF + 'implementation' + LF + LF +
     Repeated('constructor TLast%d.Create;' + LF + 'begin' + LF + '  inherited Create;' + LF + '  V7;' + LF + 'end;' + LF + LF, LEAVES) + 'end.' + LF);
+  FFx.Put('inactive\Own.pas', 'unit Own;' + LF + LF + 'interface' + LF + LF + 'type' + LF + '  TOwn = class' + LF + '  public' + LF +
+    Repeated('    procedure Step%dX;' + LF, STEPS) + '    procedure Lonely;' + LF + '  end;' + LF + LF + 'implementation' + LF + LF +
+    Repeated('procedure TOwn.Step%dX;' + LF + 'begin' + LF + '  Lonely;' + LF + 'end;' + LF + LF, STEPS) +
+    'procedure TOwn.Lonely;' + LF + 'begin' + LF + Repeated('  Step%dX;' + LF, STEPS) + 'end;' + LF + LF + 'end.' + LF);
+  FFx.Put('inactive\Other.pas', 'unit Other;' + LF + LF + 'interface' + LF + LF + 'implementation' + LF + LF + '{$IFDEF NEVER_DEFINED}' + LF +
+    'procedure Old;' + LF + 'begin' + LF + '  NotLonely;' + LF + Repeated(Repeated('  Own.STEP%dX;' + LF, STEPS), ROUNDS) + 'end;' + LF +
+    '{$ENDIF}' + LF + LF + 'end.' + LF);
+  var Chain: string:= '';
+  for var I: Integer:= 1 to KIDS do
+    Chain:= Chain + 'procedure Go' + I.ToString + '(pItem: TBase);' + LF + 'begin' + LF + '  Go' + (I - 1).ToString + '(pItem);' + LF + 'end;' + LF + LF;
+  FFx.Put('reach\Kids.pas', 'unit Kids;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  Vcl.Dialogs;' + LF + LF + 'type' + LF +
+    '  TBase = class' + LF + '    procedure Run; virtual;' + LF + '  end;' + LF +
+    Repeated('  TKid%d = class(TBase)' + LF + '    procedure Run; override;' + LF + '  end;' + LF, KIDS) + LF +
+    'procedure Go' + KIDS.ToString + '(pItem: TBase);' + LF + LF + 'implementation' + LF + LF + 'procedure TBase.Run;' + LF + 'begin' + LF + 'end;' + LF + LF +
+    Repeated('procedure TKid%d.Run;' + LF + 'begin' + LF + '  ShowMessage(''x'');' + LF + 'end;' + LF + LF, KIDS) +
+    'procedure Go0(pItem: TBase);' + LF + 'begin' + LF + '  pItem.Run;' + LF + 'end;' + LF + LF + Chain + 'end.' + LF);
+  FFx.Put('reach\Con.dpr', 'program Con;' + LF + LF + '{$APPTYPE CONSOLE}' + LF + LF + 'uses' + LF + '  Kids in ''Kids.pas'';' + LF + LF +
+    'begin' + LF + '  Go' + KIDS.ToString + '(TKid1.Create);' + LF + 'end.' + LF);
+  FFx.Put('svc\Dialogs.pas', 'unit Dialogs;' + LF + LF + 'interface' + LF + LF + 'procedure ShowMessage(const pText: string);' + LF + LF +
+    'implementation' + LF + LF + 'uses' + LF + '  Winapi.Windows;' + LF + LF + 'procedure ShowMessage(const pText: string);' + LF + 'begin' + LF +
+    '  MessageBox(0, PChar(pText), '''', 0);' + LF + 'end;' + LF + LF + 'end.' + LF);
+  FFx.Put('svc\Work.pas', 'unit Work;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  SvcMgr, Dialogs;' + LF + LF + 'type' + LF +
+    '  TWorker = class(TService)' + LF + '    procedure ServiceExecute(Sender: TService);' + LF + '  end;' + LF + LF + 'implementation' + LF + LF +
+    'procedure TWorker.ServiceExecute(Sender: TService);' + LF + 'begin' + LF + '  ShowMessage(''connection lost'');' + LF + 'end;' + LF + LF + 'end.' + LF);
   FFx.Put('heirs\Heirs.pas', 'unit Heirs;' + LF + LF + 'interface' + LF + LF + 'type' + LF +
     Repeated('  IOne%d = interface' + LF + '    procedure Work;' + LF + '  end;' + LF + '  TOne%d = class(TInterfacedObject, IOne%d)' + LF +
       '    procedure Work;' + LF + '  end;' + LF, HEIRS) + LF + 'implementation' + LF + LF +
@@ -334,6 +370,21 @@ end;
 procedure TDLV290AssertGrowthTest.LintAll_ManyInterfacesInOneUnit_Ends;
 begin
   RunRule('heirs', 'speculative-generality', HEIRS);
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_ManyNamesInInactiveCode_Ends;
+begin
+  RunRule('inactive', 'member-could-be-private', 1);
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_ManyOverridesLongCallChain_Ends;
+begin
+  RunRule('reach', 'ui-call-in-console-or-service', 1);
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_ServiceMethodShowsDialog_ReportedOnce;
+begin
+  RunRule('svc', 'ui-call-in-console-or-service', 1);
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_OddFiles_NoRuleIsLost;
