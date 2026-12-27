@@ -348,37 +348,59 @@ end;
 
 { 2.9 W52: the units of every uses clause for every build. TUsesText.UsesEntries reads one clause as if no directive stood in it:
   it stops at the first semicolon and wants a comma before a name, so it misses Forms and Graph in
-  uses Windows, (IFDEF X) Dialogs; (ELSE) Forms; (ENDIF) and in uses (IFDEF X) Crt (ELSE) Graph (ENDIF) ; }
+  uses Windows, (IFDEF X) Dialogs; (ELSE) Forms; (ENDIF) and in uses (IFDEF X) Crt (ELSE) Graph (ENDIF) ; A semicolon ends the
+  clause only for the branch it stands in: a build that takes another branch reads on. }
 function UsesOfEveryBuild(const ALines: TArray<string>): TArray<string>;
+const
+  NEXT_PART: array[0..11] of string = ('type', 'const', 'var', 'threadvar', 'resourcestring', 'procedure', 'function', 'class',
+    'implementation', 'initialization', 'begin', 'end');
 begin
   Result:= nil;
   var Code: string:= TRegEx.Replace(string.Join(#10, ALines), '//[^\n]*|\{(?!\$)[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
   var Part: TRegEx:= TRegEx.Create('\{\$(\w+)[^}]*\}|[\w.&]+|[,;]');
   for var Clause: TMatch in TRegEx.Matches(Code, '^[ \t]*(?:\{[^}]*\}[ \t]*)*uses\b', [roIgnoreCase, roMultiLine]) do
   begin
-    var Depth : Integer:= 0;
-    var Ended : Boolean:= False;
+    var Ended  : Boolean:= False;
+    var Before : TArray<Boolean>:= nil;   // per open IF: had the clause ended in front of it
+    var ReadsOn: TArray<Boolean>:= nil;   // per open IF: a branch before this one did not end the clause
+    var HasElse: TArray<Boolean>:= nil;
     var WantsName: Boolean:= True;
     var P: TMatch:= Part.Match(Code, Clause.Index + Clause.Length);
     while P.Success do
     begin
       var Directive: string:= if P.Groups.Count > 1 then P.Groups[1].Value else '';
-      if StartsText('IF', Directive) and not SameText(Directive, 'IFEND') then Inc(Depth)
+      if StartsText('IF', Directive) and not SameText(Directive, 'IFEND') then
+      begin
+        Before := Before + [Ended];
+        ReadsOn:= ReadsOn + [False];
+        HasElse:= HasElse + [False];
+      end
       else if SameText(Directive, 'ENDIF') or SameText(Directive, 'IFEND') then
       begin
-        Dec(Depth);
-        if Ended and (Depth <= 0) then Break;
+        var Last: Integer:= High(Before);
+        if Last < 0 then Break;
+        Ended    := Before[Last] or Ended and HasElse[Last] and not ReadsOn[Last];
+        WantsName:= True;
+        SetLength(Before , Last);
+        SetLength(ReadsOn, Last);
+        SetLength(HasElse, Last);
+        if Ended and (Last = 0) then Break;
       end
       else if StartsText('ELSE', Directive) then
       begin
-        Ended    := False;
-        WantsName:= True;
+        var Last: Integer:= High(Before);
+        if Last < 0 then Break;
+        ReadsOn[Last]:= ReadsOn[Last] or not Ended;
+        HasElse[Last]:= HasElse[Last] or SameText(Directive, 'ELSE');
+        Ended        := Before[Last];
+        WantsName    := True;
       end
       else if P.Value = ';' then
       begin
         Ended:= True;
-        if Depth <= 0 then Break;
+        if Before = nil then Break;
       end
+      else if MatchText(P.Value, NEXT_PART) then Break
       else if P.Value = ',' then WantsName:= True
       else if (Directive = '') and WantsName and not Ended then
       begin
