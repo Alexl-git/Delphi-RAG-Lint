@@ -1853,8 +1853,9 @@ begin
 
       { Reserve one extra row in the "naming" category for the preset combo
         (Task 7), placed above its rule rows. }
-      if CatHeights.ContainsKey('naming') then
-        CatHeights['naming']:= CatHeights['naming'] + PRH;
+      var NamingHeight: Integer;
+      if CatHeights.TryGetValue('naming', NamingHeight) then
+        CatHeights['naming']:= NamingHeight + PRH;
 
       { Create group boxes in order, stacked vertically }
       var GrpTop: Integer:= GM;

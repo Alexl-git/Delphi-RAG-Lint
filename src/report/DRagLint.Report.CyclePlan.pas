@@ -5645,7 +5645,8 @@ begin
         E.NewLines:= [FReplaced[LineKey(pFid, K)]];
         L.Add(E);
       end;
-    if FExtraEdits.ContainsKey(pFid) then L.AddRange(FExtraEdits[pFid]);
+    var Extra: TList<TFileEdit>;
+    if FExtraEdits.TryGetValue(pFid, Extra) then L.AddRange(Extra);
     { bottom-up; an insert AFTER line N runs before an edit starting AT line N }
     L.Sort(TComparer<TFileEdit>.Construct(
       function(const pLeft, pRight: TFileEdit): Integer
@@ -8461,7 +8462,8 @@ begin
     for var Fid in pPlan.Touched do
     begin
       Paths.Add(PathOf(Fid));
-      if pPlan.Edits.ContainsKey(Fid) then AddEdits(PathOf(Fid), pPlan.Edits[Fid].ToArray, GetFile(Fid).Lines)
+      var Own: TList<TFileEdit>;
+      if pPlan.Edits.TryGetValue(Fid, Own) then AddEdits(PathOf(Fid), Own.ToArray, GetFile(Fid).Lines)
       else if Fid = FProjectFid then AddEdits(PathOf(Fid), pPlan.DprEdits, GetFile(Fid).Lines);
     end;
     if Length(pPlan.DprojEdits) > 0 then
@@ -8485,7 +8487,8 @@ begin
       M.FromFile:= PathOf(It.Sym.FileId);
       M.First   := It.Decl.First;
       M.Last    := It.Decl.Last;
-      if FLeafName.ContainsKey(It.Stem) then M.ToUnit:= FLeafName[It.Stem];
+      var Leaf: string;
+      if FLeafName.TryGetValue(It.Stem, Leaf) then M.ToUnit:= Leaf;
       Moves.Add(M);
     end;
     for var D in pPlan.Decisions do
@@ -8592,9 +8595,10 @@ begin
     for var R in pPlan.Refusals do
       if not Kinds.Contains(R.Kind) then Kinds.Add(R.Kind);
     for var U in pPlan.NewUnits do Names.Add(U.UnitName);
+    var Own: TList<TFileEdit>;
     for var Fid in pPlan.Touched do
-      if pPlan.Edits.ContainsKey(Fid) then
-        Files.Add(Format('%s:%d', [ExtractFileName(PathOf(Fid)), pPlan.Edits[Fid].Count]));
+      if pPlan.Edits.TryGetValue(Fid, Own) then
+        Files.Add(Format('%s:%d', [ExtractFileName(PathOf(Fid)), Own.Count]));
     TFile.AppendAllText(Path, Format('cycle=%d'#9'verdict=%s'#9'refusals=%s'#9'items=%d'#9'decisions=%d'#9 +
       'newunits=%s'#9'edits=%s'#9'dpr=%d'#9'dproj=%d'#9'predicted=%d',
       [pPlan.CycleIndex, CVerdictText[pPlan.Verdict], string.Join(',', Kinds.ToArray), Length(pPlan.Items),

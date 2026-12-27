@@ -2197,7 +2197,6 @@ begin
     SetLength(AModel.Returns, JReturns.Count);
     for i:= 0 to JReturns.Count - 1 do
     begin
-      RetStr:= '';
       if JReturns.Items[i] is TJSONString then RetStr:= (JReturns.Items[i] as TJSONString).Value
       else RetStr:= JReturns.Items[i].Value;
       AModel.Returns[i]:= RetStr;
@@ -5039,7 +5038,6 @@ var
   BufText  : string             ;
   Ext      : string             ;
   TmpPath  : string             ;
-  Cfg      : TDragLintSettings  ;
   ExePath  : string             ;
   CmdLine  : string             ;
   TmpStream: TFileStream        ;
@@ -5075,7 +5073,6 @@ begin
     end;
   end;
 
-  Cfg:= LoadSettings;
   ExePath:= DLExe64;
   if not DLEngineFound(ExePath) then Exit;
 

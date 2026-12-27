@@ -90,8 +90,6 @@ type
       FLblStatus: TLabel              ;
       FTimer    : TTimer              ;
       FExePath  : string              ;
-      FDbPath   : string              ;
-      FQueryText: string              ;
       FGen      : Integer             ; { latest search; a run of an older one is ignored }
       FShown    : Integer             ; { rows listed so far for this search }
       FCut      : Boolean             ; { some database had more rows than were shown }
@@ -129,7 +127,6 @@ begin
   FList     := AList;
   FLblStatus:= ALblStatus;
   FExePath  := AExePath;
-  FDbPath   := ADbPath;
   if ADbPath <> '' then FDbArgs:= Format(' --db "%s"', [ADbPath])
   else FDbArgs:= '';
   FEmbedded:= False;
@@ -235,7 +232,6 @@ begin
 
   { IDE-MAINTHREAD-CLI: this ran on the main thread off a 300 ms timer, so every
     pause in typing froze the IDE for the length of a query. }
-  FQueryText:= Trim(AText);
   LDbs:= SplitSearchDbs(FDbArgs);
   if Length(LDbs) = 0 then
   begin
