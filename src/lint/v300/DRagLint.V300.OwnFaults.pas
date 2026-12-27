@@ -1,7 +1,8 @@
 unit DRagLint.V300.OwnFaults;
 
-{ Provider of five rules of 2.10 that come from faults of this program and its plugin: a record result with an unset field, a window in
-  queued code, a dataset event that fires itself, a text that depends on the code page, a pattern compiled in every call. }
+{ Provider of six rules of 2.10 that come from faults of this program and its plugin: a record result with an unset field, a window in
+  queued code, a dataset event that fires itself, a text that depends on the code page, a pattern compiled in every call,
+  a comment in a form file. }
 
 interface
 
@@ -20,11 +21,11 @@ type
     /// <summary>Declares the rule ids.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
-    /// <summary>non-ascii-literal-in-ansi-file of one source file.</summary>
+    /// <summary>non-ascii-literal-in-ansi-file of a source file, comment-in-form-file of a form file.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file as it is on disk.</param>
-    /// <returns>Findings when the rule is enabled; nil for a form file.</returns>
+    /// <returns>Findings of the enabled rules; nil when none.</returns>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>The four rules that follow calls, once after the files.</summary>
     /// <param name="ACtx">The project; Store must be a SQLite index.</param>
@@ -40,6 +41,7 @@ uses
   , DRagLint.V270.CallPaths
   , DRagLint.V300.CodePageText
   , DRagLint.V300.DatasetReenter
+  , DRagLint.V300.FormComment
   , DRagLint.V300.QueuedWindow
   , DRagLint.V300.RecordResult
   , DRagLint.V300.RegexPerCall
@@ -51,6 +53,7 @@ const
   CATEGORY_SPEED = 'refactoring';
   SEV_WARNING = 'warning';
   SEV_HINT = 'hint';
+  SEV_ERROR = 'error';
   FORM_FILE = '.dfm';
 
 class procedure TV300OwnFaultRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -63,15 +66,17 @@ begin
     'in OnCalcFields; lint-all only', False));
   ADecls.Add(V151Rule(RULE_CODE_PAGE_TEXT, CATEGORY_BUGS, SEV_WARNING, 'A string literal with a character outside ASCII in a file without a byte order mark: its value depends on the code page ' +
     'of the computer that compiles', False));
+  ADecls.Add(V151Rule(RULE_FORM_COMMENT, CATEGORY_BUGS, SEV_ERROR, 'A comment in a text form file: the format has none, and the build stops without naming the line'));
   ADecls.Add(V151Rule(RULE_REGEX_PER_CALL, CATEGORY_SPEED, SEV_HINT, 'A routine compiles a constant TRegEx pattern in every call, and a loop calls that routine; lint-all only', False));
 end;
 
 class function TV300OwnFaultRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
 begin
   Result:= nil;
-  if (SameText(ACtx.NarrowRule, RULE_CODE_PAGE_TEXT) or ACtx.Cfg.IsEnabled(RULE_CODE_PAGE_TEXT)) and ACtx.Wants(RULE_CODE_PAGE_TEXT) and
-    not SameText(ExtractFileExt(AFilePath), FORM_FILE) then
-    Result:= CodePageLiterals(AFilePath, ABytes);
+  var LIsForm: Boolean:= SameText(ExtractFileExt(AFilePath), FORM_FILE);
+  var LRule: string:= if LIsForm then RULE_FORM_COMMENT else RULE_CODE_PAGE_TEXT;
+  if not (SameText(ACtx.NarrowRule, LRule) or ACtx.Cfg.IsEnabled(LRule)) or not ACtx.Wants(LRule) then Exit;
+  Result:= if LIsForm then FormComments(AFilePath, ABytes) else CodePageLiterals(AFilePath, ABytes);
 end;
 
 class function TV300OwnFaultRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;

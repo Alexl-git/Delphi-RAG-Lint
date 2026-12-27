@@ -58,6 +58,7 @@ collapsible-if	0	any
 collection-modified-in-loop	0	any
 com-in-thread-without-coinitialize	0	any
 com-string-ownership	0	any
+comment-in-form-file	0	any
 comment-names-missing-member	0	any
 commented-out-code	0	any
 compare-result-equals-literal	0	any

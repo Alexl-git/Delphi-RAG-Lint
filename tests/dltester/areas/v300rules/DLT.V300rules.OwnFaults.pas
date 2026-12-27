@@ -20,6 +20,7 @@ type
       FAll : string;
     function Arguments(const pVerb: TArray<string>): TArray<string>;
     procedure CheckUnit(const pRule, pUnit: string);
+    function FormRun(const pName, pForm: string): string;
     function CodePageRun(const pName: string; const pBytes: TArray<Byte>): string;
   public
     /// <summary>Copies and indexes the project once and runs lint-all with the rules named.</summary>
@@ -49,7 +50,10 @@ type
     /// file with a byte order mark.</summary>
     [Test]
     procedure CodePageText;
-    /// <summary>A lint-all without --enable reports none of the new rules.</summary>
+    /// <summary>comment-in-form-file reports the first of three comments; silent for the same marks in a text, for binary data and for a form without a comment.</summary>
+    [Test]
+    procedure FormComment;
+    /// <summary>A lint-all without --enable reports none of the new rules but comment-in-form-file, which has nothing to report here.</summary>
     [Test]
     procedure NewRulesAreOff;
   end;
@@ -73,6 +77,7 @@ const
   RULE_DATASET = 'dataset-event-reenters';
   RULE_REGEX   = 'regex-compiled-per-call';
   RULE_TEXT    = 'non-ascii-literal-in-ansi-file';
+  RULE_FORM    = 'comment-in-form-file';
   ALL_RULES: array[0..4] of string = (RULE_RECORD, RULE_WINDOW, RULE_DATASET, RULE_REGEX, RULE_TEXT);
   MARK_HIT     = '// HIT';
   SHOWN_CHARS  = 200;
@@ -191,6 +196,19 @@ begin
   Result:= Result + '|' + Messages;
 end;
 
+/// <summary>The finding of comment-in-form-file in a unit with this form file, as `unit:line (count)`; '' for none.</summary>
+function TDLTV300OwnFaultsTest.FormRun(const pName, pForm: string): string;
+begin
+  var Folder: string:= TPath.Combine(FWork, pName);
+  TDirectory.CreateDirectory(Folder);
+  TFile.WriteAllText(TPath.Combine(Folder, 'uNote.dfm'), pForm, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Folder, 'uNote.pas'), 'unit uNote;'#13#10'interface'#13#10'implementation'#13#10'{$R *.dfm}'#13#10'end.'#13#10, TEncoding.ASCII);
+  var Messages: string;
+  Result:= FindingLines(TDLEngine.Run(['lint', TPath.Combine(Folder, 'uNote.pas'), '--rule', RULE_FORM, '--json', '--db', TPath.Combine(FWork, 'm.sqlite'), '--library-db', 'none',
+    '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut, RULE_FORM, Messages);
+  if Messages <> '' then Result:= Format('%s (%s line(s))', [Result, Messages.Substring(Messages.IndexOf(' line(s)') - 1, 1)]);
+end;
+
 procedure TDLTV300OwnFaultsTest.CodePageText;
 begin
   // positive-control: non-ascii-literal-in-ansi-file
@@ -206,6 +224,13 @@ begin
   var Utf8: TBytes:= Head + TEncoding.UTF8.GetBytes('  A = ''' + Char(UMLAUT_ANSI) + ''';'#13#10) + Tail;
   Assert.AreEqual('|', CodePageRun('utf8', Utf8), 'UTF-8 belongs to source-utf8-without-bom');
   Assert.AreEqual('|', CodePageRun('marked', TEncoding.UTF8.GetPreamble + Utf8), 'byte order mark');
+end;
+
+procedure TDLTV300OwnFaultsTest.FormComment;
+begin
+  // positive-control: comment-in-form-file
+  Assert.AreEqual('uNote:0003 (3 line(s))', FormRun('noted', 'object Note: TNote'#13#10'  Caption = ''// {no} (*'''#13#10'  Width = 8 // wide'#13#10'  Height = 9 { high }'#13#10' (* end *)'#13#10'end'#13#10));
+  Assert.AreEqual('', FormRun('clean', 'object Note: TNote'#13#10'  Caption = ''// {no} (*'''#13#10'  Icon.Data = {'#13#10'    0000010001}'#13#10'  Tag = 1'#13#10'  Mask.Data = {00FF}'#13#10'end'#13#10));
 end;
 
 // positive-control: the other tests see the findings of the same project with the rules named

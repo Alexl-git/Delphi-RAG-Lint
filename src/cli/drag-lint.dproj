@@ -599,6 +599,7 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbRules.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.CodePageText.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.DatasetReenter.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.FormComment.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.OwnFaults.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.QueuedWindow.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.RecordResult.pas"/>

@@ -1198,6 +1198,7 @@ uses
   DRagLint.V290.NewbRules in '..\lint\v290\DRagLint.V290.NewbRules.pas',
   DRagLint.V300.CodePageText in '..\lint\v300\DRagLint.V300.CodePageText.pas',
   DRagLint.V300.DatasetReenter in '..\lint\v300\DRagLint.V300.DatasetReenter.pas',
+  DRagLint.V300.FormComment in '..\lint\v300\DRagLint.V300.FormComment.pas',
   DRagLint.V300.OwnFaults in '..\lint\v300\DRagLint.V300.OwnFaults.pas',
   DRagLint.V300.QueuedWindow in '..\lint\v300\DRagLint.V300.QueuedWindow.pas',
   DRagLint.V300.RecordResult in '..\lint\v300\DRagLint.V300.RecordResult.pas',

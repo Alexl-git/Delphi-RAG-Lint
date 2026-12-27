@@ -52,7 +52,7 @@ var
 
   function At(AOffset: Integer): AnsiChar;
   begin
-    Result:= if LIndex + AOffset < Length(ABytes) then AnsiChar(ABytes[LIndex + AOffset]) else #0;
+    Result:= if LIndex + AOffset < Length(ABytes) then AnsiChar(ABytes[LIndex + AOffset]) else AnsiChar(#0);
   end;
 
   procedure Step;
