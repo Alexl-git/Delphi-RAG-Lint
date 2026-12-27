@@ -2,10 +2,16 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLTV300VisualCutTest.CaptionCut
 TDLTV300VisualCutTest.DefaultStyleController
+TDLTV300VisualCutTest.DefaultStyleGivesTheFont
+@TDLTV300VisualCutTest.LineInThisForm
+	.Frame
+	.Heir
 TDLTV300VisualCutTest.LineOfTheObject
 @TDLTV300VisualCutTest.Messages
 	.Aligned
 	.Font
+	.FontOfTheHeir
+	.InAFrame
 	.Lines
 	.Rows
 	.Width

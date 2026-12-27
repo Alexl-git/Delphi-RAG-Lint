@@ -53,13 +53,13 @@ Without a library index the default of `AutoSize` is unknown, and most labels ar
 
 ## Measured on real forms
 
-25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once. Every control that was reported was then
+25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once. Every control that the first version reported was
 drawn at its size and once more in a larger one, and the pixels were compared.
 
 | Rule | Different findings | Forms | Sources with a finding | Pixels lost when drawn |
 |---|---|---|---|---|
-| `dfm-text-cut` | 60 | 17 | 9 | 60; in 2 of them a single row, which is hard to see |
-| `dfm-caption-cut` | 22 | 13 | 8 | 22 |
+| `dfm-text-cut` | 65 | 19 | 11 | 60 of the first 60; in 2 of them a single row, which is hard to see |
+| `dfm-caption-cut` | 23 | 14 | 9 | 22 of the first 22 |
 
 The first runs reported wrong places too, among them descendants that draw in their own way, texts with a binding, and a centred TcxLabel; the list above is what these forms taught.
 The last two sets were read only after that: 7 findings, all 7 right. The drawing used the font that the rule had found, so it proves the measuring, not the choice of the font.

@@ -3,6 +3,7 @@
 TDLTV300FontsTest.ClassWithoutParentFont
 TDLTV300FontsTest.Controller
 TDLTV300FontsTest.ControllerWithoutFont
+TDLTV300FontsTest.DefaultController
 TDLTV300FontsTest.FormWithoutFont
 TDLTV300FontsTest.Refusals
 TDLTV300FontsTest.SizeAndPixelsPerInch
