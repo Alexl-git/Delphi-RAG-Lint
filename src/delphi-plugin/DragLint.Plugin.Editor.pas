@@ -2951,7 +2951,7 @@ begin
 
         if SigLabel = '' then
         begin
-          IdeShowMessage('drag-lint signatureHelp:'#13#10 + AReply.Format(2));
+          IdeShowMessage('drag-lint: no parameters to show -- put the caret between the parentheses of a call.');
           Exit;
         end;
 

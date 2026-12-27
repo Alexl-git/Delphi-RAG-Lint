@@ -6154,7 +6154,7 @@ begin
   // question it is for: what is still to do.
   if not (odSelected in AState) then
   case State of
-    rsSkipped: LB.Canvas.Font.Color:= clGrayText;
+    rsSkipped: LB.Canvas.Font.Color:= StyleServices.GetSystemColor(clGrayText);
     rsRuled  : LB.Canvas.Font.Color:= TDLTheme.Semantic(dscOk);
   else
     LB.Canvas.Font.Color:= LB.Font.Color;

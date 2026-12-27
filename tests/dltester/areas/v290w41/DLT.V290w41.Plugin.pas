@@ -41,6 +41,17 @@ type
     /// <summary>A warning keeps its colour when the theme gives every label the plain text colour, and follows a new theme.</summary>
     [Test]
     procedure WarningKeepsItsColour;
+    /// <summary>The Help Insight window of RAD Studio is found by its class: 13 shows THelpInsightWindowImpl. A hidden one and
+    /// another window are not taken.</summary>
+    [Test]
+    procedure FindsHelpInsight;
+    /// <summary>The question for the new font moves to a monitor with another resolution: no text is cut.</summary>
+    [Test]
+    [TestCase('120', '120')]
+    [TestCase('144', '144')]
+    [TestCase('168', '168')]
+    [TestCase('192', '192')]
+    procedure FontQuestionOnAnotherMonitor(pPPI: Integer);
     /// <summary>The component a line of a form file belongs to.</summary>
     [Test]
     [TestCase('form', '2,ShopForm')]
@@ -62,6 +73,8 @@ uses
   Vcl.Controls,
   Vcl.Forms,
   Vcl.Graphics,
+  Vcl.StdCtrls,
+  Winapi.Windows,
   DragLint.Plugin.CodeLensCache,
   DragLint.Plugin.FontReport,
   DragLint.Plugin.ThemeHook,
@@ -157,7 +170,7 @@ end;
 function Paints(pForm: TForm; pColor: TColor): Boolean;
 begin
   Result:= False;
-  var Picture: TBitmap:= TBitmap.Create;
+  var Picture: Vcl.Graphics.TBitmap:= Vcl.Graphics.TBitmap.Create;
   try
     Picture.SetSize(pForm.ClientWidth, pForm.ClientHeight);
     pForm.PaintTo(Picture.Canvas, 0, 0);
@@ -188,6 +201,43 @@ begin
   finally
     Form.Free;
     SetThemeHooks(Default(TThemeHooks));
+  end;
+end;
+
+type
+  { the class name is the point: RAD Studio 13 }
+  THelpInsightWindowImpl = class(TForm);
+
+procedure TDLV290W41PluginTest.FindsHelpInsight;
+begin
+  var Insight: THelpInsightWindowImpl:= THelpInsightWindowImpl.CreateNew(nil);
+  try
+    Insight.HandleNeeded;
+    Assert.IsTrue(HelpInsightWindow = 0, 'hidden');
+    { not Show: the first ShowWindow of a process that was started hidden hides }
+    SetWindowPos(Insight.Handle, 0, 0, 0, 0, 0, SWP_SHOWWINDOW or SWP_NOSIZE or SWP_NOMOVE or SWP_NOZORDER or SWP_NOACTIVATE);
+    Assert.IsTrue(HelpInsightWindow = Insight.Handle, 'shown');
+  finally
+    Insight.Free;
+  end;
+end;
+
+procedure TDLV290W41PluginTest.FontQuestionOnAnotherMonitor(pPPI: Integer);
+begin
+  var Form: TFontChoiceForm:= TFontChoiceForm.CreateFor('C:\Work\DemoShop.dproj', 'Arial', 96);
+  try
+    Form.ScaleForPPI(pPPI);
+    for var I: Integer:= 0 to Form.ControlCount - 1 do
+      if Form.Controls[I] is TLabel then
+      begin
+        var Text: TLabel:= TLabel(Form.Controls[I]);
+        Form.Canvas.Font:= Text.Font;
+        var Room: TRect:= Rect(0, 0, Text.Width, 0);
+        DrawText(Form.Canvas.Handle, Text.Caption, -1, Room, DT_CALCRECT or DT_WORDBREAK or DT_EXPANDTABS);
+        Assert.IsTrue(Room.Height <= Text.Height, Format('%s: %d of %d', [Text.Caption, Text.Height, Room.Height]));
+      end;
+  finally
+    Form.Free;
   end;
 end;
 

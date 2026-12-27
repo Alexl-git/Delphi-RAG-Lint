@@ -77,6 +77,11 @@ function PopupBounds(const pAt: TPoint; pWidth, pHeight: Integer; const pWorkAre
 /// <remarks>The size stays.</remarks>
 function MovedOff(const pBounds, pOther, pWorkArea: TRect; pGap: Integer): TRect;
 
+/// <summary>The Help Insight window RAD Studio shows now.</summary>
+/// <returns>Its handle; 0 when there is none.</returns>
+/// <remarks>Main thread only.</remarks>
+function HelpInsightWindow: HWND;
+
 /// <summary>The resolution a parent is laid out for.</summary>
 /// <param name="pHost">The control a form is about to be embedded in.</param>
 /// <returns>Pixels per inch of its top form; the screen's when it has none.</returns>
@@ -154,6 +159,7 @@ implementation
 uses
   System.Classes
   , System.Math
+  , System.StrUtils
   , DragLint.Plugin.ThemeHook
   ;
 
@@ -202,6 +208,23 @@ begin
     var Moved: TRect:= Bounds(Place.X, Place.Y, pBounds.Width, pBounds.Height);
     if pWorkArea.Contains(Moved) then Exit(Moved);
   end;
+end;
+
+{ EnumThreadWindows callback: stores the first visible Help Insight window in the HWND at pFound. }
+function TakeHelpInsight(pWnd: HWND; pFound: LPARAM): BOOL; stdcall;
+const
+  { coreide370.bpl; RAD Studio 13 shows THelpInsightWindowImpl, a class below THelpInsightWindow }
+  HELP_INSIGHT_CLASSES: array[0..1] of string = ('THelpInsightWindowImpl', 'THelpInsightWindow');
+begin
+  var Name: array[0..63] of Char;
+  Result:= not IsWindowVisible(pWnd) or (GetClassName(pWnd, Name, Length(Name)) = 0) or not MatchText(Name, HELP_INSIGHT_CLASSES);
+  if not Result then PHandle(pFound)^:= pWnd;
+end;
+
+function HelpInsightWindow: HWND;
+begin
+  Result:= 0;
+  EnumThreadWindows(MainThreadID, @TakeHelpInsight, LPARAM(@Result));
 end;
 
 function HostPPI(pHost: TWinControl): Integer;
