@@ -54,6 +54,10 @@ type
     [TestCase('threads that only ask the application', 'w52_ui,2')]
     [TestCase('number fields and directory searches', 'w52_sql,6')]
     [TestCase('uses clauses of other builds', 'w52_uses,6')]
+    [TestCase('threads that keep every exception in', 'r3_thr,12')]
+    [TestCase('records emptied by hand, blocks that grow', 'r3_mem,8')]
+    [TestCase('forms and sheets that open, cursors of others', 'r3_data,4')]
+    [TestCase('table names of the catalogue, whole statements', 'r3_sql,5')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 

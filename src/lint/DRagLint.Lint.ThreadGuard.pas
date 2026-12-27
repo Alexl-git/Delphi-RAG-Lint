@@ -39,7 +39,7 @@ type
     function QuietTry(const AView: TView; const ATry: TTSNode): Boolean;
     function QuietCall(const AView: TView; const ACall: TTSNode): Boolean;
     function QuietName(const AView: TView; const AName: TTSNode; ACalled: Boolean): Boolean;
-    function QuietForeign(const AView: TView; const AName: TTSNode; ACalled: Boolean): Boolean;
+    function QuietForeign(const AView: TView; const AName: TTSNode; ACalled: Boolean; AWithUnit: Boolean = False): Boolean;
     function QuietRoutine(const ARoutine: TSymbol): Boolean;
     function IsWaitObject(const AView: TView; const AReceiver: TTSNode): Boolean;
     function Installs(const AView: TView; const N: TTSNode; const AClass, AHandler: string): Boolean;
@@ -218,7 +218,7 @@ begin
   if (Kind = 'statement') and (N.NamedChildCount = 1) and MatchStr(N.NamedChild(0).NodeType, ['identifier', 'exprDot']) then
     Exit(QuietCall(AView, N.NamedChild(0)));
   if Kind = 'exprDot' then
-    Exit(MatchText(AView.Text(N.ChildByField('lhs')), QUIET_UNITS) and QuietForeign(AView, N.ChildByField('rhs'), {ACalled=}False)
+    Exit(MatchText(AView.Text(N.ChildByField('lhs')), QUIET_UNITS) and QuietForeign(AView, N.ChildByField('rhs'), {ACalled=}False, {AWithUnit=}True)
       or Quiet(AView, N.ChildByField('lhs')) and QuietName(AView, N.ChildByField('rhs'), {ACalled=}False));
   if Kind = 'exprSubscript' then
   begin
@@ -275,7 +275,7 @@ begin
   var Member: TTSNode:= Callee.ChildByField('rhs');
   if MatchText(AView.Text(Receiver), ['TThread', 'Self']) and QuietForeign(AView, Member, True) then
     Exit(MatchText(AView.Text(Member), POSTS) or QuietKids(AView, Args));  { what is queued runs in the main thread }
-  if MatchText(AView.Text(Receiver), QUIET_UNITS) then Exit(QuietForeign(AView, Member, True) and QuietKids(AView, Args));
+  if MatchText(AView.Text(Receiver), QUIET_UNITS) then Exit(QuietForeign(AView, Member, {ACalled=}True, {AWithUnit=}True) and QuietKids(AView, Args));
   if MatchText(AView.Text(Member), WAITS) and IsWaitObject(AView, Receiver) then Exit(Quiet(AView, Receiver) and QuietKids(AView, Args));
   Result:= Quiet(AView, Receiver) and QuietName(AView, Member, True) and QuietKids(AView, Args);
 end;
@@ -302,13 +302,13 @@ begin
 end;
 
 { A name the project does not declare: only the listed ones are known. A name in capitals is a constant of Windows. }
-function TThreadGuard.QuietForeign(const AView: TView; const AName: TTSNode; ACalled: Boolean): Boolean;
+function TThreadGuard.QuietForeign(const AView: TView; const AName: TTSNode; ACalled: Boolean; AWithUnit: Boolean): Boolean;
 begin
   if FStore = nil then Exit(False);
   var Name: string:= AView.Text(AName);
   Result:= if ACalled then MatchText(Name, QUIET_CALLS) or MatchText(Name, QUIET_CASTS) or MatchText(Name, POSTS)
     else MatchText(Name, QUIET_NAMES) or MatchText(Name, QUIET_CALLS) or TRegEx.IsMatch(Name, '^(?:[A-Z][A-Z0-9]*_?[A-Z0-9_]+|wr[A-Z]\w+)$');
-  if not Result then Exit;
+  if not Result or AWithUnit then Exit;  { Windows.Sleep is never a routine of the project }
   for var Own: TSymbol in BareInReach(FStore, AView.FileId, FStore.FindSymbolsByExactName(Name)) do
     if Own.Kind in ROUTINES + [skProperty] then Exit(False);
 end;
