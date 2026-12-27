@@ -4715,7 +4715,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsProceduralTypeText(const ATypeText: string; AFileId: Int64): Boolean;
+    function IsProceduralTypeText(const ATypeText: string; AFileId: Int64; AScopeId: Int64 = 0): Boolean;
     /// <summary>The declared type text of the target of `ALhs :=` on ALine: a
     /// local, parameter, `Result`, class member, unit-level var, or a member of a
     /// typed receiver. '' when it cannot be typed.</summary>
@@ -12829,14 +12829,14 @@ begin
   if (Result > 0) or (Txt <> '') then Inc(FWith.Stats.ReceiverTyped)
   else if AHandled then Inc(FWith.Stats.ReceiverDeclined);
 end;
-function TCallResolver.IsProceduralTypeText(const ATypeText: string; AFileId: Int64): Boolean;
+function TCallResolver.IsProceduralTypeText(const ATypeText: string; AFileId, AScopeId: Int64): Boolean;
 var
   Id: Int64;
   S : TSymbol;
 begin
   Result:= IsProceduralText(ATypeText);
   if Result or (Trim(ATypeText) = '') then Exit;
-  Id:= ResolveTypeNameToSymbol(ATypeText, AFileId);
+  Id:= ResolveTypeNameInScope(ATypeText, AFileId, AScopeId); { 2.10 R1: a type of the routine or class first }
   if Id <= 0 then Exit;
   S     := SymbolById(Id);
   Result:= (S.Kind = skTypeAlias) and IsProceduralText(S.Signature);
@@ -12968,7 +12968,7 @@ begin
     begin
       PType:= ParamTypeAt(C.Signature, AArgIndex);
       if PType = '' then Continue;
-      if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True  // dl:ok side-effect-in-short-circuit@fc79 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+      if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId, C.ParentId) then Result:= True  // dl:ok side-effect-in-short-circuit@fc79 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
       else if APolicy = pvaEvery then Exit(False)
       else if APolicy = pvaAny then Continue
       else if TakesResultAsIs(C, AArgIndex, AResultType, AAfter, ARef.FileId, ARoutineId) then Exit(False);
@@ -13033,7 +13033,7 @@ begin
       is itself procedural. }
     LhsType:= AssignedTypeText(ARef, Before, Copy(Before, 1, Length(Before) - 2));
     Result := (LhsType <> '') and not SameText(LhsType, AResultType)
-              and IsProceduralTypeText(LhsType, ARef.FileId);
+              and IsProceduralTypeText(LhsType, ARef.FileId, ARef.EnclosingSymbolId);
   end
   else
   begin
@@ -15553,7 +15553,7 @@ begin
   else if ATypeId > 0 then
     Slot:= LookupMemberOnType(ATypeId, ACallRef.NameText);
   if (Slot.Id > 0) and (Slot.Kind in [skLocalVar, skParam, skVarDecl, skConstDecl, skField, skProperty])
-     and IsProceduralTypeText(LocalTypeText(Slot), Slot.FileId) then
+     and IsProceduralTypeText(LocalTypeText(Slot), Slot.FileId, Slot.ParentId) then
   begin
     AEdge.TargetSymbolId:= Slot.Id;
     AEdge.Confidence    := 'certain';

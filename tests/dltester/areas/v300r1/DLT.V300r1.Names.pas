@@ -87,7 +87,9 @@ const
     'routine-field-array=22 Red UseKinds.Run.TTri.Red',
     'routine-field-record=23 Red UseKinds.Run.TTri.Red',
     'routine-outside-type=27 PArr Kinds.PArr',
-    'routine-outside-field=30 Red Kinds.TTri.Red'];
+    'routine-outside-field=30 Red Kinds.TTri.Red',
+    'routine-type-handler=46 Same UseKinds.Same',
+    'routine-type-cast=47 Blue UseKinds.Run3.TOwn.Blue'];
   { UseBoth.pas: two used units declare the name, a third one is in no index }
   CT_UNKNOWN: TArray<string> = ['unknown-unit=9 NoDate Two.NoDate'];
   { a value of the library, and the same name in a unit of the project that only the second file uses }

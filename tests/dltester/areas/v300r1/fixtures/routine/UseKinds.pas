@@ -29,4 +29,22 @@ begin
   L := P;
   L[1].Red := 2;
 end;
+function Same(A: Integer): Integer;
+begin
+  Result := A;
+end;
+procedure Run3(P: Pointer);
+type
+  TOneCall = function(A: Integer): Integer;
+  TOwn = record
+    Blue: Byte;
+  end;
+  POwn = ^TOwn;
+var
+  C: TOneCall;
+begin
+  C := Same;
+  POwn(P).Blue := 1;
+  if C(1) = 1 then Exit;
+end;
 end.
