@@ -218,7 +218,7 @@ type
 const
   { Left out on purpose: TThread (FreeOnTerminate), what is reference counted, TStringBuilder (its methods return Self),
     collection items (the collection owns them). }
-  KNOWN_CLASSES: array[0..56] of TKnownClass = (
+  KNOWN_CLASSES: array[0..61] of TKnownClass = (
     (Name: 'TStringList'         ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
     (Name: 'TList'               ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
     (Name: 'TThreadList'         ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
@@ -263,6 +263,11 @@ const
     (Name: 'TFont'               ; Arity: 0; UnitName: 'Vcl.Graphics'               ; Component: False),
     (Name: 'TComponent'          ; Arity: 0; UnitName: 'System.Classes'             ; Component: True),
     (Name: 'TDataModule'         ; Arity: 0; UnitName: 'System.Classes'             ; Component: True),
+    (Name: 'TControl'            ; Arity: 0; UnitName: 'Vcl.Controls'               ; Component: True),
+    (Name: 'TScrollingWinControl'; Arity: 0; UnitName: 'Vcl.Forms'                  ; Component: True),
+    (Name: 'TCustomForm'         ; Arity: 0; UnitName: 'Vcl.Forms'                  ; Component: True),
+    (Name: 'TCustomPanel'        ; Arity: 0; UnitName: 'Vcl.ExtCtrls'               ; Component: True),
+    (Name: 'TCustomEdit'         ; Arity: 0; UnitName: 'Vcl.StdCtrls'               ; Component: True),
     (Name: 'TForm'               ; Arity: 0; UnitName: 'Vcl.Forms'                  ; Component: True),
     (Name: 'TFrame'              ; Arity: 0; UnitName: 'Vcl.Forms'                  ; Component: True),
     (Name: 'TWinControl'         ; Arity: 0; UnitName: 'Vcl.Controls'               ; Component: True),

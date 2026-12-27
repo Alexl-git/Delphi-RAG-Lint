@@ -206,6 +206,7 @@ type
     [TestCase('FormNeverMade', 'read-never-assigned|procedure P;~implementation~procedure P;~begin~  F.Show;~end;|8', '|')]
     [TestCase('WithOnOwnedForm', 'with-on-temporary|procedure P;~implementation~constructor TF.Create(AOwner: TComponent);~begin~  inherited;~end;~procedure P;~begin~  with TF.Create(Application) do~    Show;~end;|-', '|')]
     [TestCase('WithOnFormWithoutOwner', 'with-on-temporary|procedure P;~implementation~constructor TF.Create(AOwner: TComponent);~begin~  inherited;~end;~procedure P;~begin~  with TF.Create(nil) do~    Show;~end;|17', '|')]
+    [TestCase('WithOnOwnedScroller', 'with-on-temporary|type~  TS = class(TScrollingWinControl)~    constructor Create(AOwner: TComponent); override;~  end;~procedure P;~implementation~constructor TS.Create(AOwner: TComponent);~begin~  inherited;~end;~procedure P;~begin~  with TS.Create(Application) do~    Tag := 1;~end;|-', '|')]
     procedure FormWithoutLibrary(const pRule, pText, pLines: string);
   end;
 

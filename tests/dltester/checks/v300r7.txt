@@ -17,6 +17,7 @@
 	.FormNeverMade
 	.WithOnFormWithoutOwner
 	.WithOnOwnedForm
+	.WithOnOwnedScroller
 @TDLTV300R7Test.NoLibrary
 	.ButtonWithParent
 	.ConstructedAndLost
