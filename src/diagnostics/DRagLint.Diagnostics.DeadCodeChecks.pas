@@ -1039,7 +1039,7 @@ var
         var Known: Boolean:= False;
         for var Index: ISymbolStore in [AStore, ALibStore] do
           if Assigned(Index) then
-            for var Sym: TSymbol in Index.FindSymbolsByNameAnyCase(Listed) do
+            for var Sym: TSymbol in InReach(Index, if Index = AStore then AFileId else 0, Index.FindSymbolsByNameAnyCase(Listed)) do
             begin
               if Sym.Kind = skClass then Known:= True;
               if Sym.Kind <> skInterface then Continue;

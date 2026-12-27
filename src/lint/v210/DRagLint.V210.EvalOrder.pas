@@ -221,7 +221,7 @@ begin
 end;
 
 { 2.9 W52: the getter counts on from what it finds, Inc(FPos) or FSeed := FSeed * 7: two reads give two values. A getter that fills
-  its cache does not. }
+  its cache or adds a text to it does not count. }
 function TOrderScan.MovesOn(const AGetter: TEffectCall): Boolean;
 begin
   Result:= False;
@@ -232,7 +232,7 @@ begin
   if AGetter.Symbol.ImplEndLine > Length(LLines) then Exit;
   var LBody: string:= string.Join(sLineBreak, Copy(LLines, AGetter.Symbol.ImplStartLine - 1, AGetter.Symbol.ImplEndLine - AGetter.Symbol.ImplStartLine + 1));
   for var LField: string in AGetter.Writes do
-    if TRegEx.IsMatch(LBody, '\b(?:Inc|Dec)\s*\(\s*(?:Self\s*\.\s*)?' + LField + '\b|\b' + LField + '\s*:=[^;]*\b' + LField + '\b(?!\s*[.(\[])', [roIgnoreCase]) then Exit(True);
+    if TRegEx.IsMatch(LBody, '\b(?:Inc|Dec)\s*\(\s*(?:Self\s*\.\s*)?' + LField + '\b|\b' + LField + '\s*:=[^;'']*\b' + LField + '\b(?!\s*[.(\[])[^;'']*;', [roIgnoreCase]) then Exit(True);
 end;
 
 { True when the two calls are the same call and the operator gives one result in either order. }

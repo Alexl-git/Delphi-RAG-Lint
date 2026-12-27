@@ -12158,7 +12158,7 @@ var
     if AStore <> nil then
       for var Name: string in Names.Split([';'], TStringSplitOptions.ExcludeEmpty) do
         if Name <> '[' then
-          for var Sym: TSymbol in AStore.FindSymbolsByNameAnyCase(Name) do
+          for var Sym: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(Name)) do
             if Sym.Kind in [skFunction, skMethod] then Exit(False);
     Result:= True;
   end;
