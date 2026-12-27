@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV300TailsTest.CreateForm_KeepsTheIndent
+	.a comment
+	.after the last one
+	.letters outside ASCII
+	.no comment
+@TDLV300TailsTest.InactiveCaller_KeepsItsEntry
+	.ANSI
+	.UTF-16
+TDLV300TailsTest.Lock_HoldsOffTheReleaseBefore
+@TDLV300TailsTest.NamePattern_KnowsLetters
+	.a class
+	.a digit first
+	.a word
+	.a word with a blank
+	.an edge
+	.an edge at a blank
+@TDLV300TailsTest.Names_AreWritten
+	.ANSI
+	.UTF-16
+	.UTF-8
+TDLV300TailsTest.Names_OfAnotherAlphabet
+TDLV300TailsTest.Names_WholeWordsOnly
+TDLV300TailsTest.Rename_OtherCaseIsRefused
+TDLV300TailsTest.RulesDisable_KeepsTheOtherEntry
+TDLV300TailsTest.SaveToFile_MergesTheLists
+TDLV300TailsTest.Strip_WritesUtf16

@@ -74,14 +74,14 @@ function HasWord(const pText, pWord: string): Boolean;
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils, DRagLint.Core.Encoding;
 
 const
   /// <summary>TMaskedSource's mark for a string literal character (RedundantCast's CMaskString).</summary>
   CMaskString = #1;
 function IsIdentChar(pC: Char): Boolean;
 begin
-  Result:= CharInSet(pC, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(pC);
 end;
 
 function IsBlank(pC: Char): Boolean;

@@ -154,6 +154,12 @@ type
     /// <param name="AParameter">Name of one of its parameters.</param>
     /// <returns>True for a family of routines with one shape, such as ReadString and ReadInteger with a Section each.</returns>
     function SharesParameter(ARoutine: TKnownRoutine; const AParameter: string): Boolean;
+    /// <summary>Whether this routine wraps a routine of the RTL or of Windows and took the parameter over from its heading.</summary>
+    /// <param name="ARoutine">A row of Routines.</param>
+    /// <param name="AParameter">Name of one of its parameters.</param>
+    /// <returns>True when it calls a library routine whose name is part of its own (RegOpenKeyExView calls RegOpenKeyEx) and which
+    /// has a parameter of this name. False without a library index.</returns>
+    function RepeatsLibraryParameter(ARoutine: TKnownRoutine; const AParameter: string): Boolean;
     /// <summary>Keeps the routines that no other program contradicts which lists their unit.</summary>
     /// <param name="ARule">The rule that asks, for the note about indexes that could not be asked.</param>
     /// <param name="ARoutines">Rows of Routines.</param>
@@ -239,6 +245,7 @@ const
   SQL_SOURCES = 'SELECT path FROM files WHERE path LIKE ''%.pas'' OR path LIKE ''%.dpr'' OR path LIKE ''%.dpk'' OR path LIKE ''%.inc''';
   SQL_SAME_PARAMETER = 'SELECT 1 FROM symbols p JOIN symbols r ON r.id = p.parent_id WHERE p.kind = ''param'' AND p.name = ''%0:s'' COLLATE NOCASE ' +
     'AND r.id <> %1:d AND r.parent_id = (SELECT parent_id FROM symbols WHERE id = %1:d) LIMIT 1';
+  SQL_CALLED_NAMES = 'SELECT DISTINCT name_text FROM refs WHERE kind = ''call'' AND enclosing_symbol_id = %d';
   SQL_LOOKUPS = 'SELECT DISTINCT value FROM call_literal_args WHERE callee_name COLLATE NOCASE IN (''MethodAddress'', ''GetMethod'', ''GetMethods'', ''GetProcAddress'')';
 
 { ---------- small readers ---------- }
@@ -366,10 +373,10 @@ begin
   FShown:= if FOwnerIsClass then FOwner + DOT + FName else FName;
 end;
 
-function TKnownRoutine.Parameters: TArray<TKnownParameter>;
+function ParametersOf(const ASignature: string): TArray<TKnownParameter>;
 begin
   Result:= nil;
-  var LText: string:= ParameterText(FSignature);
+  var LText: string:= ParameterText(ASignature);
   if Trim(LText) = '' then Exit;
   for var LGroup: string in SplitTop(LText, ';') do
   begin
@@ -393,6 +400,11 @@ begin
       Result:= Result + [LParameter];
     end;
   end;
+end;
+
+function TKnownRoutine.Parameters: TArray<TKnownParameter>;
+begin
+  Result:= ParametersOf(FSignature);
 end;
 
 function TKnownRoutine.ResultType: string;
@@ -657,13 +669,19 @@ begin
   Result:= LParts[0].StartsWith(TEST) or LParts[High(LParts)].EndsWith(TEST) or LParts[High(LParts)].EndsWith(TESTS);
 end;
 
+{ Declared by the RTL or by a Windows unit. }
+function IsOfSystem(const ASymbol: TSymbol): Boolean;
+begin
+  Result:= StartsText(SCOPE_RTL, ASymbol.QualifiedName) or StartsText(SCOPE_WINDOWS, ASymbol.QualifiedName);
+end;
+
 { A plain routine with the name of one of the RTL stands in for it, and keeps its heading. }
 function TKnownCalls.IsStandIn(ARoutine: TKnownRoutine): Boolean;
 begin
   Result:= False;
   if (FCtx.LibStore = nil) or ARoutine.OwnerIsClass then Exit;
   for var LSymbol: TSymbol in FCtx.LibStore.FindSymbolsByNameOfKinds(ARoutine.Name, [skFunction, skProcedure]) do
-    if StartsText(SCOPE_RTL, LSymbol.QualifiedName) or StartsText(SCOPE_WINDOWS, LSymbol.QualifiedName) then Exit(True);
+    if IsOfSystem(LSymbol) then Exit(True);
 end;
 
 function TKnownCalls.IsTest(const APath: string): Boolean;
@@ -708,6 +726,24 @@ begin
     Result:= LOut.ToArray;
   finally
     LOut.Free;
+  end;
+end;
+
+function TKnownCalls.RepeatsLibraryParameter(ARoutine: TKnownRoutine; const AParameter: string): Boolean;
+var
+  LNames: TArray<string>;
+begin
+  Result:= False;
+  if FCtx.LibStore = nil then Exit;
+  LNames:= nil;
+  PathQuery(FCtx, Format(SQL_CALLED_NAMES, [ARoutine.Id]), procedure(ARow: TArray<string>) begin LNames:= LNames + [ARow[0]]; end);
+  for var LName: string in LNames do
+  begin
+    if not ContainsText(ARoutine.Name, LName) then Continue;
+    for var LSymbol: TSymbol in FCtx.LibStore.FindSymbolsByNameOfKinds(LName, [skFunction, skProcedure]) do
+      if IsOfSystem(LSymbol) then
+        for var LParameter: TKnownParameter in ParametersOf(LSymbol.Signature) do
+          if SameText(LParameter.Name, AParameter) then Exit(True);
   end;
 end;
 

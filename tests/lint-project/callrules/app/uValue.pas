@@ -5,7 +5,7 @@ unit uValue;
 interface
 
 uses
-  System.Classes;
+  Winapi.Windows, System.Classes;
 
 const
   LIMIT = 10;
@@ -47,6 +47,9 @@ function ReadNumber(const ASection, AName: string): Integer;
 procedure Owned(AOwner: TComponent);
 procedure OnlyTestValue(ASeven: Integer);
 procedure KeepsShape(ADummy: Integer);
+function RegOpenKeyExView(hKey: HKEY; lpSubKey: PChar; ulOptions: Cardinal; samDesired: Cardinal; var phkResult: HKEY): Integer;
+function RegOpenKeyExTimes(hKey: HKEY; lpSubKey: PChar; ATimes: Integer): Integer; // HIT
+function OpensNothing(AFlags: Cardinal): Integer; // HIT
 
 procedure RunValues;
 
@@ -183,6 +186,23 @@ begin
   Writeln('x');
 end;
 
+function RegOpenKeyExView(hKey: HKEY; lpSubKey: PChar; ulOptions: Cardinal; samDesired: Cardinal; var phkResult: HKEY): Integer;
+begin
+  Result := RegOpenKeyEx(hKey, lpSubKey, ulOptions, samDesired or $100, phkResult);
+end;
+
+function RegOpenKeyExTimes(hKey: HKEY; lpSubKey: PChar; ATimes: Integer): Integer;
+var
+  Key: HKEY;
+begin
+  Result := RegOpenKeyEx(hKey, lpSubKey, 0, ATimes, Key);
+end;
+
+function OpensNothing(AFlags: Cardinal): Integer;
+begin
+  Result := AFlags + 1;
+end;
+
 procedure OnlyTestValue(ASeven: Integer);
 begin
   Writeln(ASeven);
@@ -197,6 +217,7 @@ procedure RunValues;
 var
   Log: TLog;
   Number: Integer;
+  Key: HKEY;
   Later: TProc3;
 begin
   Log := TLog.Create(5);
@@ -270,6 +291,9 @@ begin
   KeepsShape(0);
   KeepsShape(0);
   KeepsShape(0);
+  Number := RegOpenKeyExView(1, 'a', 0, 1, Key) + RegOpenKeyExView(2, 'b', 0, 2, Key) + RegOpenKeyExView(3, 'c', 0, 3, Key);
+  Number := RegOpenKeyExTimes(1, 'a', 7) + RegOpenKeyExTimes(2, 'b', 7) + RegOpenKeyExTimes(3, 'c', 7);
+  Number := OpensNothing(4) + OpensNothing(4) + OpensNothing(4);
   Owned(nil);
   Owned(nil);
   Owned(nil);

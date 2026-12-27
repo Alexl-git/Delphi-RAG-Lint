@@ -71,7 +71,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Math, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.TextEdit, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.TextEdit, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
 
 const
   CModePullUp   = 'pull-up';
@@ -359,7 +359,7 @@ begin
     Result.Connection:= FConn;
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do
-      Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
+      BindParam(Result.ParamByName(Chr(Ord('a') + I)), pArgs[I]);
     Result.Open;
   except
     Result.Free;

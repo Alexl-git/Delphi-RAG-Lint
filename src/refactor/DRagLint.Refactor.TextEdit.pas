@@ -1250,7 +1250,7 @@ var
 
   function IsWordCh(const ACh: Char): Boolean;
   begin
-    Result:= CharInSet(ACh, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+    Result:= IsNameChar(ACh);
   end;
 
 begin
@@ -1683,7 +1683,7 @@ var
 begin
   T:= TrimLeft(ALine);
   Q:= 1;
-  while (Q <= Length(T)) and CharInSet(T[Q], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(Q);
+  while (Q <= Length(T)) and IsNameChar(T[Q]) do Inc(Q);
   Result:= LowerCase(Copy(T, 1, Q - 1));
 end;
 

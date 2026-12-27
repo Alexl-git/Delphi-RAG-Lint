@@ -82,7 +82,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  DRagLint.Core.JsonFile, { JsonDocText }
+  DRagLint.Core.JsonFile, { JsonDocText, LockForUpdate }
   System.SysUtils,
   System.Math,
   System.Classes,
@@ -210,7 +210,7 @@ end;
 function LoadConfigJson(const pPath: string; out pMessage: string): TJSONObject;
 begin
   pMessage:= '';
-  if not TFile.Exists(pPath) then Exit(TJSONObject.Create);
+  if not SettledFileExists(pPath) then Exit(TJSONObject.Create);
   var Parsed: TJSONValue:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pPath));
   if Parsed is TJSONObject then Exit(TJSONObject(Parsed));
   Parsed.Free;
@@ -228,7 +228,7 @@ begin
       if Ch > ASCII_LAST then SB.Append('\u').Append(IntToHex(Ord(Ch), HEX_DIGITS))
       else SB.Append(Ch);
     CreateFolderOf(pPath);
-    TFile.WriteAllBytes(pPath, TEncoding.ASCII.GetBytes(SB.ToString));
+    WriteFileAtomic(pPath, TEncoding.ASCII.GetBytes(SB.ToString));
   finally
     SB.Free;
   end;
@@ -374,6 +374,8 @@ begin
   if SameText(pReq.Scope, SCOPE_UNIT) and (pReq.FileName = '') then
     Exit(Outcome(EXIT_USAGE, '', 'unit scope needs --in <Unit.pas> (the unit the rule is silenced in).'));
   if not ResolveConfigPath(pReq, Path, Msg) then Exit(Outcome(EXIT_USAGE, '', Msg));
+  { from the read to the write: another program that disables a rule at the same moment keeps its own entry }
+  var Held: IInterface:= LockForUpdate(Path);
   var Root: TJSONObject:= LoadConfigJson(Path, Msg);
   if Root = nil then Exit(Outcome(EXIT_USAGE, Path, Msg));
   try
@@ -385,6 +387,16 @@ begin
     Root.Free;
   end;
   Result:= Outcome(EXIT_DONE, Path, (if pReq.Disable then 'disabled ' else 'enabled ') + What + ' (' + Path + ')');
+end;
+
+{ RunConfigScope; a file that another program holds is a message, not a crash. }
+function RunConfigScopeOrBusy(const pReq: TScopeRequest): TScopeOutcome;
+begin
+  try
+    Result:= RunConfigScope(pReq);
+  except
+    on E: EFileBusy do Result:= Outcome(EXIT_USAGE, pReq.Config, E.Message);
+  end;
 end;
 
 { ---------------------------------------------------------------- line scope }
@@ -551,7 +563,7 @@ begin
   Req.Json    := pJson;
   Res:= if not Validate(Req, pAction, Msg) then Outcome(EXIT_USAGE, '', Msg)
         else if Req.Scope = SCOPE_LINE then RunLineScopeAtDeclaration(Req)
-        else RunConfigScope(Req);
+        else RunConfigScopeOrBusy(Req);
   Report(Req, Res);
   Result:= Res.Code;
 end;
