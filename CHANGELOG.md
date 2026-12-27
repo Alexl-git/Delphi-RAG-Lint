@@ -85,6 +85,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Saved maps of the code, new command `codemap`:** a map of the units, types, routines and fields you choose, kept in `<index folder>\maps\<name>.dlmap.json`. `add` / `remove`, `related --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add]`, groups and notes, `show` as text, JSON, DOT or one HTML page without Graphviz. The links are read from the index at every show, never stored; `check` names the entries that are gone (exit 1).
 - `ask field-journey`: `facts.json` lists the events of the column: event, side (client, server, both), source of the side, the names the code calls and the chart nodes. Read from the field repository and the forms, without a model. The opt-in AI description (off by default) may use them; an answer that names an event the facts do not hold is rejected.
 - `metrics --repair-order` without `--findings` says at the start that a complete lint-all runs first and how to reuse a saved run, and shows the progress of that run.
+- Effects: a function that asks `ContainsKey(K)` and answers `FMap[K]`, storing the answer on a miss, is "not proven" and no longer "writes its own fields"; so are its callers.
+- Effects: `BoolToStr(B, True)`, `StrToBool` and `TryStrToBool` are "not proven" and no longer "writes global state".
+- Effects: `TStringBuilder.Append` and `AppendLine` of texts, characters and numbers change the builder only. A routine that builds its text in a builder of its own can now be effect-free.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
@@ -233,6 +236,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - is-never-true: when several library units declare a class of the same name, every one of them is weighed; the rule reported a test that can be true.
 - The output of a program that is not UTF-8 (an ANSI message of a compiler or of git) is read as ANSI text; it was lost.
 - A command line longer than 2047 characters is started whole.
+- A settings file or `drag-lint.json` was missing for a moment while it was replaced on a busy machine, so another program could read it as absent. It is now replaced in one step.
 
 ### Repository
 - A test run that selects no test fails and says why.
