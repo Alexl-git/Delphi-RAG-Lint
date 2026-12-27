@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 803. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -533,7 +533,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`component-fixed-pixels`](component-fixed-pixels.md) - Drawing call in a paint / resize routine uses a fixed pixel value -- too small above 96 dpi
 * [`component-hardcoded-color`](component-hardcoded-color.md) - Paint routine uses a hard-coded colour -- ignores system colours and VCL styles
 * [`control-fixed-bounds`](control-fixed-bounds.md) - Control bounds set to a fixed pixel value in code -- does not follow screen scaling
-* [`default-encoding-io`](default-encoding-io.md) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt
+* [`default-encoding-io`](default-encoding-io.md) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), methods of other classes, a type-name receiver and an encoding passed as a call or variable are exempt
 * [`deprecated-rtl-function`](deprecated-rtl-function.md) - Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
 * [`font-is-optional-in-windows`](font-is-optional-in-windows.md) - A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages
 * [`font-needs-office`](font-needs-office.md) - A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
@@ -875,6 +875,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-accelerator-twice`](dfm-accelerator-twice.md) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-caption-cut`](dfm-caption-cut.md) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
 * [`dfm-colour-fixed`](dfm-colour-fixed.md) - A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
+* [`dfm-control-outside-parent`](dfm-control-outside-parent.md) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
 * [`dfm-control-overlap`](dfm-control-overlap.md) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](dfm-controls-same-place.md) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
 * [`dfm-duplicate-tab-order`](dfm-duplicate-tab-order.md) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order

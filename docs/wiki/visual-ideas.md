@@ -1,10 +1,10 @@
 # Letters, colours and fonts of a form
 
-Since 2.10. Four rules of the category `visual`, all **OFF** and without an autofix. They read the form files; no form is opened. Switch them on with `--enable <id>` or in the
+Since 2.10. Four rules of the category `visual`, without an autofix. `dfm-accelerator-twice` is **ON**, the others are **OFF**. They read the form files; no form is opened. Switch the others on with `--enable <id>` or in the
 configuration:
 
 ```text
-drag-lint lint-all --db App.sqlite --library-db library-Win32-D13.sqlite --enable dfm-accelerator-twice,dfm-text-low-contrast
+drag-lint lint-all --db App.sqlite --library-db library-Win32-D13.sqlite --enable dfm-text-low-contrast,dfm-colour-fixed
 ```
 
 A wrong and a right example of each rule: `drag-lint explain <id>`.

@@ -2,7 +2,8 @@ unit DRagLint.Project.RequiredPackages;
 
 /// <summary>What a Delphi package project gets from the packages in its `requires` clause: the units they contain
 /// and the types those units declare. The project index holds neither -- it is the compile closure, and a unit of a
-/// required package reaches the compiler through the .dcp, not through its source.</summary>
+/// required package reaches the compiler through the .dcp, not through its source. When the source lies on the search path, the
+/// closure holds it all the same, and the package must not list it (IsMemberFile).</summary>
 /// <remarks>Reads package and unit SOURCE only (.dpk, .pas). A required package whose .dpk is not found beside the
 /// project or in its project group (rtl, vcl, a vendor package) contributes nothing: the platform library index
 /// answers for those.</remarks>
@@ -52,6 +53,11 @@ type
     /// <param name="AUnitFile">The full path the `contains` clause gives for it; '' when the clause gives none.</param>
     /// <returns>True when a required package lists the unit in its `contains` clause.</returns>
     function FindUnit(const AUnitName: string; out AUnitFile: string): Boolean;
+    /// <summary>Whether a required package contains this very file.</summary>
+    /// <param name="AFile">Full path of a .pas file.</param>
+    /// <returns>True when a required package lists the unit, with this path or without one. A package that lists such a unit too
+    /// does not load beside the other one, so nobody may be told to add it.</returns>
+    function IsMemberFile(const AFile: string): Boolean;
     /// <summary>Finds a class or interface declared by a unit of a required package.</summary>
     /// <param name="ATypeName">The bare type name, any letter case.</param>
     /// <param name="AType">The declaration; empty when not found.</param>
@@ -73,7 +79,7 @@ uses
 const
   EXT_PACKAGE = '.dpk';
   PATTERN_CLAUSE = '\b%s\b([^;]*);';
-  PATTERN_UNIT_ITEM = '([A-Za-z_][\w.]*)\s*(?:in\s*''([^'']*)'')?\s*(?:,|\z)';
+  PATTERN_UNIT_ITEM = '([' + RE_NAME_START + '][' + RE_NAME_CHAR + '.]*)\s*(?:in\s*''([^'']*)'')?\s*(?:,|\z)';
   PATTERN_GROUP_MEMBER = '<Projects\s+Include="([^"]+)"';
   { Name [<T>] = class / interface [(heritage)]; a forward declaration and `class of` are no declaration. }
   PATTERN_TYPE = '^\s*(\w+)\s*(?:<[^<>=]*>)?\s*=\s*(class|interface|dispinterface)\b(?!\s*(?:;|of\b))' +
@@ -210,6 +216,12 @@ function TRequiredPackages.FindUnit(const AUnitName: string; out AUnitFile: stri
 begin
   LoadUnits;
   Result:= FUnits.TryGetValue(LowerCase(AUnitName), AUnitFile);
+end;
+
+function TRequiredPackages.IsMemberFile(const AFile: string): Boolean;
+begin
+  var Listed: string;
+  Result:= FindUnit(TPath.GetFileNameWithoutExtension(AFile), Listed) and ((Listed = '') or SameText(Listed, TPath.GetFullPath(AFile)));
 end;
 
 function TRequiredPackages.FindType(const ATypeName: string; out AType: TRequiredPackageType): Boolean;

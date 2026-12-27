@@ -2381,6 +2381,30 @@ begin
     end;
 end;
 
+type
+  { The used-unit source of one lint: this thread reads it until the scope ends. Of the thread, not of the process:
+    the quick lane of `lsp --proxy` parses other files while the slow one lints. }
+  TLintThreadSource = class(TInterfacedObject)
+  strict private
+    FSource: IPPUnitSource; { the thread's reference is weak }  // dl:ok field-could-be-local@5b87 -- REVIEWED 2026-12-27 R2: the field keeps the source alive until the scope ends
+  public
+    constructor Create(const pSource: IPPUnitSource);
+    destructor Destroy; override;
+  end;
+
+constructor TLintThreadSource.Create(const pSource: IPPUnitSource);
+begin
+  inherited Create;
+  FSource:= pSource;
+  PPSetThreadUnitSource(FSource);
+end;
+
+destructor TLintThreadSource.Destroy;
+begin
+  PPSetThreadUnitSource(nil);
+  inherited Destroy;
+end;
+
 { 2.3 G1LSPSRC23: plain `lsp`'s per-file used-unit source (TLSPServer.LintUnitScope). ConfigureLspLint
   installs ONE source at startup over the whole DB list, first DB first, so a long-lived server answered
   every file's IF Ver >= 2 from the first project that declares uConsts -- project B linted with A's
@@ -2414,8 +2438,7 @@ begin
           Dbs, [LintLibraryDb(Snapshot)]);
         LastKey:= ADbs.ProjectDb;
       end;
-      Result:= PPUnitSourceScope;
-      PPSetUnitSource(LastSrc);
+      Result:= TLintThreadSource.Create(LastSrc);
     end;
 end;
 
@@ -2953,6 +2976,8 @@ begin
             ProxyCtl.Free;
           end;
         end;
+        if DRagLint.LSP.Proxy.LspProxyJobStillRuns and not IsInProcessHost then
+          TerminateProcess(GetCurrentProcess, Cardinal(Result));  // dl:ok halt-in-library@1a95 -- REVIEWED 2026-12-27 R2: a merge job still runs on its thread; Halt would finalize the units beside it
         Exit;
       end;
       var DbList: TArray<string>;

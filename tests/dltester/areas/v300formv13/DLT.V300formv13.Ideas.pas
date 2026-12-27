@@ -54,9 +54,9 @@ type
     [TestCase('Colour', 'dfm-colour-fixed|ContrastForm|3 background|6 text', '|')]
     [TestCase('Fonts', 'dfm-mixed-fonts|MixedFonts|Times New Roman|OddLabel', '|')]
     procedure Messages(const pRule, pControl, pFirst, pSecond: string);
-    /// <summary>All four rules are of the category visual and OFF.</summary>
+    /// <summary>All four rules are of the category visual; the letter rule is ON, the others are OFF.</summary>
     [Test]
-    procedure OffAndVisual;
+    procedure DefaultAndVisual;
   end;
 
 implementation
@@ -174,11 +174,12 @@ begin
   Assert.Contains(Text, pSecond);
 end;
 
-procedure TDLTV300VisualIdeasTest.OffAndVisual;
+procedure TDLTV300VisualIdeasTest.DefaultAndVisual;
 begin
   var Plain:= LintAll('');
   for var Rule in ALL_RULES do
-    Assert.AreEqual('', Reported(Plain, Rule), Rule);
+    Assert.AreEqual(if Rule = RULE_LETTER then Reported(FAll, Rule) else '', Reported(Plain, Rule), Rule);
+  Assert.AreNotEqual('', Reported(Plain, RULE_LETTER), 'on without a setting');
   var Doc:= TJSONObject.ParseJSONValue(TDLEngine.Run(['rules', '--json', '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
   try
     var Rows: TJSONArray:= if Doc is TJSONArray then TJSONArray(Doc) else (Doc as TJSONObject).GetValue<TJSONArray>('rules');

@@ -7,15 +7,35 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Forms (Form Check)
 - New rules `dfm-text-cut` and `dfm-caption-cut` (category `visual`, off, lint-all only): the text of a label, button, check box, radio button or group box is larger than its control. The finding names the size of the text and of the room, the font and the cause.
-- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). All off.
+- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). The first is on, the others are off.
 - New rules `dfm-label-overlap` and `dfm-controls-same-place`; `dfm-control-overlap` is rebuilt: it reads the drawn text and what the classes are, reports narrow strips only, and runs in lint-all only. All off.
+- New rule `dfm-control-outside-parent` (on, lint-all only): a control reaches past the edge of its parent, or lies wholly outside it, on a side where a larger window cannot show the rest.
 - The Tab order and label accelerator form rules are now in the category `visual` (were in `bug-patterns`). Ids and defaults are unchanged.
 - New command `form-check`: runs the rules of the category `visual` and shows each finding as a numbered frame in a picture of the form (page with `--html`, JSON `form-check/1`). Text and binary form files.
 - New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
 - `font-replace`: with an index of the project the preview names the texts the new font would cut or push under another control, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
 
+### Index: which class, which routine (indexes are built again once)
+- `query ancestors`, call edges and all rules follow a class through a type alias in its heritage, and of two copies of a unit take the one beside the file.
+- Rules that ask "is this class a TComponent" look at the class the file can name, not at every class of that name.
+- `B.Append('x')` is no longer bound to a class helper of the project that has an `Append` overload for another type.
+- Routines written on one line get an effect verdict.
+- `var X:= T.Create` behind a comment with letters outside ASCII on the same line has its type; so has every inline variable of a UTF-16 file.
+- Names with letters outside ASCII are read whole: a project index holds units of such names, `reconcile-project` reports them when they are missing, calls through such a member or variable are bound, and `document` writes them whole in `Calls:`.
+
+### Language server
+- Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
+
 ### Fixes
 - A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.
+- `unit-not-in-dpr` and `reconcile-project`: a package is no longer told to list a unit that a required package contains; `reconcile-project` reads the `contains` clause of a `.dpk`, so it no longer calls the package's own units missing. Binary form files are read too.
+- Review of a finding in a form file: the `dl:ok` stands in the form's unit, on the field of the control or on the line of the form class. `lint`, `lint-all` and the editor server honour it, `review-marker-stale` and `review-marker-unused` judge it, and `allow <form.dfm>` writes it there. Before, `allow` wrote a comment into the `.dfm`, which RAD Studio then refuses to read.
+- `gettickcount-wraparound`: a Cardinal minus an Integer that holds a reading is reported where the result is compared or kept in 64 bits.
+- `default-encoding-io`: only `LoadFromFile` / `SaveToFile` of a string list; own classes, streams and `(X as TMemoryStream)` are silent.
+- `dfm-component-unused`: a library class whose parent is known by name only is judged by the uses clause of each form, not of the form asked first.
+- `write-only-local`: the fix takes the comment that speaks of the deleted store alone. `extract-interface --own-unit` keeps the line end of every line it does not change.
+- Font report page: a component whose header has blanks before the colon is found.
+- Settings files: one lock per file, however its path is written (SUBST or mapped drive, UNC, junction, short name).
 ## v2.9.0 -- unreleased
 
 ### IDE plugin and DL Console

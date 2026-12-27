@@ -1006,7 +1006,7 @@ begin
   for Store in TArray<ISymbolStore>.Create(FCtx.Store, FCtx.LibStore) do
   begin
     if Store = nil then Continue;
-    var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(Nm);
+    var Named: TArray<TSymbol>:= Store.FindSymbolsByNameAnyCase(Nm); { Nm is in lower case }
     if Store = FCtx.Store then
       Named:= if ACallee.Contains('.') then InReach(Store, FCtx.FileId, Named) else BareInReach(Store, FCtx.FileId, Named);
     for S in Named do

@@ -150,7 +150,7 @@ There is no ScaleValue. Use `MulDiv(ButtonWidth, Screen.PixelsPerInch, 96)`.
 
 ## default-encoding-io
 
-TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt
+TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), methods of other classes, a type-name receiver and an encoding passed as a call or variable are exempt
 
 Without a second parameter the text is written in the code page of this Windows. On a computer in another country every special letter comes out wrong.
 

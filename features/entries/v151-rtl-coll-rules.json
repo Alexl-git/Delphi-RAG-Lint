@@ -8,7 +8,7 @@
   "summary": "Lint checks for dictionary reads without a key check, string-list leaks, Null compares, HKLM writes, Random without Randomize and Now used as a stopwatch",
   "intro": "Catches common run-time-library mistakes around dictionaries, string lists, Null, the registry, Random and elapsed time, from the declarations a single file shows.",
   "help": {
-    "what": "`drag-lint lint` rules for run-time-library mistakes: `dictionary-get-without-check`, `stringlist-objects-leak`, `stringlist-unsorted`, `null-compare`, `registry-hklm-write`, `random-without-randomize` and `gettickcount-wraparound`. They work from the declarations one file shows. Since 2.9 `gettickcount-wraparound` (off by default) reports a comparison of two readings, a deadline computed by addition, a reading in a 64-bit variable and a difference where overflow checks are on; a plain difference is right and stays silent.",
+    "what": "`drag-lint lint` rules for run-time-library mistakes: `dictionary-get-without-check`, `stringlist-objects-leak`, `stringlist-unsorted`, `null-compare`, `registry-hklm-write`, `random-without-randomize` and `gettickcount-wraparound`. They work from the declarations one file shows. Since 2.9 `gettickcount-wraparound` (off by default) reports a comparison of two readings, a deadline computed by addition, a reading in a 64-bit variable and a difference where overflow checks are on; a plain difference is right and stays silent. Since 2.10 it also reports a Cardinal minus an Integer that holds a reading, when the result is compared or kept in 64 bits.",
     "when": "Use them when you suspect the quiet bugs of everyday RTL use: a dictionary read that raises for a missing key, a TStringList that owns objects it never frees, a Variant compared to Null with `=`, a program that writes to HKLM.",
     "example": "```text\ndrag-lint lint Settings.pas\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dictionary-get-without-check\n```\n\nThe first runs every default-on rule on one file; the second runs one rule across the project index.",
     "flags": "--rule picks rules; --disable mutes one; --db names the index; --json for tools; --fix with --apply for rules that have a fixer (gettickcount-wraparound)."
@@ -100,7 +100,7 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "by": "ENGINE",
     "build": "2.8.0",
     "surfaceHash": "54f098bfecada44bec76aa63840bf96c5503cb6abb36b91da9208968f626bd39"

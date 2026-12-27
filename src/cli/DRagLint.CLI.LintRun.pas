@@ -324,6 +324,7 @@ uses
   , DRagLint.Output.Sarif
   , DRagLint.Output.ExitCode
   , DRagLint.Lint.Baseline
+  , DRagLint.Lint.FormMarker
   , DRagLint.Lint.ReviewMarker { dl:ok reviewed-marker parse/hash/insert }  // dl:unit DRagLint.Lint.ReviewMarker accepted -- review_mark, review_stamp_default_max_age_days belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Preprocess.Profile
   , DRagLint.Report.CyclePlan
@@ -874,6 +875,7 @@ var
   PeerUnjudged: TDictionary<string, Boolean>     ;
   LeftUnjudged: Integer                          ;
   PpLineCache   : TDictionary<string, TArray<string>>;
+  FormSites     : TFormMarkerSites;
 
   { The join key between a finding and the marker that suppressed it.
 
@@ -1001,6 +1003,7 @@ begin
   PeerUnjudged:= TDictionary<string, Boolean>.Create;
   LeftUnjudged:= 0;
   PpLineCache:= TDictionary<string, TArray<string>>.Create;
+  FormSites:= TFormMarkerSites.Create;
   try
     for F in AFindings do
     begin
@@ -1215,23 +1218,28 @@ begin
         (a re-shaped declaration re-opens the review), and a hint per marker,
         never per finding (EmitHint's key). Unlike the pair end, a marker with
         no @hash says so, as the finding's own line does. }
-      if (F.ScopeLine > 0) and (F.ScopeFile <> '') and SiteMarker(F.ScopeFile, F.ScopeLine, F.RuleId, M, Want)
+      { 2.10: a finding in a FORM FILE has the declaration of its control in the form's unit as that place: a .dfm holds
+        no comment (DRagLint.Lint.FormMarker). }
+      var ScopeFile: string:= F.ScopeFile;
+      var ScopeLine: Integer:= F.ScopeLine;
+      if ScopeLine <= 0 then FormSites.Find(F.FilePath, F.StartLine, ScopeFile, ScopeLine);
+      if (ScopeLine > 0) and (ScopeFile <> '') and SiteMarker(ScopeFile, ScopeLine, F.RuleId, M, Want)
          and not Suppressed then
       begin
         if M.Hash = '' then
         begin
           Suppressed:= True;
-          EmitHint(F.ScopeFile, F.ScopeLine, 'review-marker-stale',
-            Format('dl:ok marker for "%s" on this type declaration carries no @hash, so it cannot be checked ' +
+          EmitHint(ScopeFile, ScopeLine, 'review-marker-stale',
+            Format('dl:ok marker for "%s" on this declaration carries no @hash, so it cannot be checked ' +
                    'against the code -- re-mark it as %s@%s.', [M.RuleId, M.RuleId, Want]), M.RuleId);
         end
         else if SameText(M.Hash, Want) then
           Suppressed:= True
         else if not (TReviewMarkers.IsPlaceholderHash(M.Hash) or TReviewMarkers.IsMalformedHash(M.Hash)) then
-          EmitHint(F.ScopeFile, F.ScopeLine, 'review-marker-stale',
-            Format('dl:ok marker for "%s" on this type declaration records @%s but line %d now hashes to @%s. ' +
-                   'Re-review the type, then re-mark it as %s@%s.',
-                   [M.RuleId, M.Hash, F.ScopeLine, Want, M.RuleId, Want]), M.RuleId);
+          EmitHint(ScopeFile, ScopeLine, 'review-marker-stale',
+            Format('dl:ok marker for "%s" on this declaration records @%s but line %d now hashes to @%s. ' +
+                   'Re-review it, then re-mark it as %s@%s.',
+                   [M.RuleId, M.Hash, ScopeLine, Want, M.RuleId, Want]), M.RuleId);
       end;
       if not Suppressed then Kept.Add(F)
       else if AAccepted <> nil then AAccepted.Add(F);
@@ -1528,6 +1536,7 @@ begin
     PeerUnjudged.Free;
     PeerStale.Free;
     PpLineCache.Free;
+    FormSites.Free;
     SharedProjects.Free;
     OtherPrograms.Free;
     Emitted.Free;

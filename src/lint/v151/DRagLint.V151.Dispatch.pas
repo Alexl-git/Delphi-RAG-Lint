@@ -309,6 +309,7 @@ uses
   , DRagLint.V270.PathRules
   , DRagLint.V290.NewaRules
   , DRagLint.V300.VisualCut
+  , DRagLint.V300.VisualOutside
   , DRagLint.V300.VisualOverlap
   , DRagLint.V300.VisualIdeas
   , DRagLint.V300.VisualRun
@@ -530,6 +531,7 @@ begin
     Lane('NEWA29',   TV290NewaRules.Catalog, NoFileCheck, TV290NewaRules.CheckDfm, NoBytesCheck, TV290NewaRules.CheckProject),
     Lane('NEWB29',   TV290NewbRules.Catalog, TV290NewbRules.CheckFile, NoFileCheck, NoBytesCheck, TV290NewbRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
+    Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),
     Lane('VISUALOVERLAP', TV300VisualOverlapRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOverlapRules.CheckProject),
     Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),

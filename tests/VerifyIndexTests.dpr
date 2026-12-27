@@ -93,6 +93,7 @@ uses
   DRagLint.Lint.HouseStyle in '..\src\lint\DRagLint.Lint.HouseStyle.pas',
   DRagLint.Lint.Linter in '..\src\lint\DRagLint.Lint.Linter.pas',
   DRagLint.Lint.MarkerHash in '..\src\lint\DRagLint.Lint.MarkerHash.pas',
+  DRagLint.Lint.FormMarker in '..\src\lint\DRagLint.Lint.FormMarker.pas',
   DRagLint.Lint.MissingUses in '..\src\lint\DRagLint.Lint.MissingUses.pas',
   DRagLint.Lint.ProjectChecks.Parse in '..\src\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
   DRagLint.Lint.QueryRules in '..\src\lint\DRagLint.Lint.QueryRules.pas',

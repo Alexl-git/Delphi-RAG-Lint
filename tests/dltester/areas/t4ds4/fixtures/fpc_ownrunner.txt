@@ -362,6 +362,7 @@ form-unit-not-marked	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
 form-mark-without-form-file	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
 dfm-text-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas
 dfm-caption-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas
+dfm-control-outside-parent	tests\dltester\areas\v300formv8\DLT.V300formv8.Outside.pas
 dfm-label-overlap	tests\dltester\areas\v300formv7\DLT.V300formv7.Overlap.pas
 dfm-controls-same-place	tests\dltester\areas\v300formv7\DLT.V300formv7.Overlap.pas
 dfm-accelerator-twice	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas

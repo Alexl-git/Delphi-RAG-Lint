@@ -1,6 +1,6 @@
 unit DRagLint.V300.VisualIdeas;
 
-{ dfm-accelerator-twice, dfm-text-low-contrast, dfm-colour-fixed and dfm-mixed-fonts (2.10, category visual): letters, colours and fonts
+{ dfm-accelerator-twice, dfm-text-low-contrast, dfm-colour-fixed and dfm-mixed-fonts (2.10, category visual; the first is ON): letters, colours and fonts
   of a form as the user meets them, with ancestor forms and frames put in.
 
   dfm-accelerator-twice speaks where dfm-conflicting-accelerator cannot: that rule compares the children of one parent in one file, this
@@ -681,7 +681,7 @@ end;
 class procedure TV300VisualIdeasRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_ACCELERATOR_TWICE, CATEGORY_VISUAL, HINT, 'Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same ' +
-    'Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only', False));
+    'Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only', True));
   ADecls.Add(V151Rule(RULE_LOW_CONTRAST, CATEGORY_VISUAL, HINT, 'The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); ' +
     'lint-all only', False));
   ADecls.Add(V151Rule(RULE_COLOUR_FIXED, CATEGORY_VISUAL, HINT, 'A form stores colours that do not follow the colours of Windows: one finding per form with the counts; ' +

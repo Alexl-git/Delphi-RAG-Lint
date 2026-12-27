@@ -1,0 +1,422 @@
+unit DRagLint.V300.VisualOutside;
+
+{ dfm-control-outside-parent (2.10, category visual, ON): a control reaches past the client area of its parent, or lies wholly past it.
+  Windows draws a child only inside its parent, so that part is never seen.
+
+  THE GROWTH AXIS. A parent that becomes wider or higher with the window can show the control as soon as the user enlarges the form, so
+  the side counts only when that cannot help: the parent keeps its size along the axis, or the control is tied to that side and moves with
+  it. The parent is the one the form file names; for a TDBCtrlGrid that is one of its panels.
+
+  WHAT COUNTS AS THE CONTROL. Of a label, static text or check box the drawn text and box, because an empty end of the control is no loss; a
+  graphic control of its own kind only when it lies wholly outside, because what it draws is not known; of every other control its rectangle.
+
+  SILENT when the parent scrolls, sizes itself, is rolled up or places its children, when a part of the layout is not known, when code moves or sizes the
+  control or anything around it, for a control that covers its parent from edge to edge, and for lines, pictures and bars. }
+
+interface
+
+uses
+  System.Generics.Collections,
+  DRagLint.Core.Model,
+  DRagLint.V151.Api;
+
+const
+  /// <summary>Rule id: a control reaches past the client area of its parent.</summary>
+  RULE_OUTSIDE_PARENT = 'dfm-control-outside-parent';
+
+type
+  /// <summary>Entry points that TV151Dispatch calls.</summary>
+  /// <remarks>Stateless. The rule needs the ancestor forms, so it runs in lint-all only.</remarks>
+  TV300VisualOutsideRules = class
+  public
+    /// <summary>Declares the rule.</summary>
+    /// <param name="ADecls">List to append to; owned by the caller.</param>
+    class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
+    /// <summary>Checks the forms of a project.</summary>
+    /// <param name="ACtx">The project; Store must be a SQLite index.</param>
+    /// <returns>One finding per control, on its line in the form file; one 'info' finding 'NOT RUN' when the class table is
+    /// missing or damaged.</returns>
+    class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+  end;
+
+implementation
+
+uses
+  System.Types,
+  System.SysUtils,
+  System.StrUtils,
+  System.Math,
+  System.RegularExpressions,
+  DRagLint.FieldRepo.DfmRead,
+  DRagLint.Storage.SQLite,
+  DRagLint.V270.Support,
+  DRagLint.V300.VisualRun,
+  DRagLint.Visual.ClassFacts,
+  DRagLint.Visual.Model;
+
+const
+  CATEGORY_VISUAL = 'visual';
+  HINT = 'hint';
+  UNIT_EXTENSION = '.pas';
+  SELF_NAME = 'self';
+  DESIGN_SIZE = 'DesignSize';
+  { a single column or row is the edge of a border }
+  PIXELS_OUTSIDE = 2;
+  { the file does not store the size of a tab sheet; the calculated one was up to 8 px smaller than that of an aligned child }
+  PAGE_DOUBT = 8;
+  { the values that say where a control lies }
+  PLACING: array[0..7] of string = ('Left', 'Top', 'Width', 'Height', 'ClientWidth', 'ClientHeight', 'Align', 'Anchors');
+  { the third column: 1 when the size changes, 0 when only the place does }
+  SQL_MOVES = 'SELECT f.path, COALESCE(r.receiver_text, ''''), LOWER(r.name_text) NOT IN (''left'', ''top'', ''parent'') FROM refs r ' +
+    'JOIN files f ON f.id = r.file_id WHERE ' +
+    '((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''left'', ''top'', ''width'', ''height'', ''clientwidth'', ' +
+    '''clientheight'', ''boundsrect'', ''align'', ''anchors'', ''autosize'', ''parent'', ''windowstate'', ''borderstyle'')) ' +
+    'OR LOWER(r.name_text) IN (''setbounds'', ''scaleby'', ''changescale'')';
+
+type
+  TOutsideCheck = class
+  strict private
+    FHold: IVisualRunHold;
+    FRun: TVisualRun; { of FHold }
+    { the unit in lower case, '|' and the component, '' for the form itself; True when code sets the size, False for the place only }
+    FMoves: TDictionary<string, Boolean>;
+    FFindings: TList<TLintFinding>;
+    procedure LoadMoves(const pCtx: TV151ProjectCtx);
+    procedure AddMove(const pPath, pReceiver: string; pSize: Boolean);
+    procedure AddName(const pKey: string; pSize: Boolean);
+    function MovedInCode(const pForm: TVisualForm; const pObj: TVisualObject; pSizeOnly: Boolean): Boolean;
+    function SizedByCode(const pForm: TVisualForm; const pParent: TVisualObject; pWide: Boolean): Boolean;
+    function SeenPart(const pForm: TVisualForm; const pObj: TVisualObject; out pWholeOnly: Boolean): TRect;
+    procedure CheckForm(const pForm: TVisualForm);
+    procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
+  public
+    constructor Create(const pCtx: TV151ProjectCtx);
+    destructor Destroy; override;
+    function Run: TArray<TLintFinding>;
+  end;
+
+{ ---------- which controls and parents are judged ---------- }
+
+{ Is the place given in this form file? An object of an ancestor or a frame is reported there. }
+function PlacedHere(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+
+  function GivesPlace(const pOne: TVisualObject): Boolean;
+  begin
+    Result:= False;
+    for var Prop in pOne.Props do
+      if SameText(Prop.Path, pForm.Path) and MatchText(Prop.Name, PLACING) then
+        Exit(True);
+  end;
+
+begin
+  Result:= SameText(pObj.Path, pForm.Path) and (GivesPlace(pObj) or GivesPlace(pObj.Parent));
+end;
+
+function IsJudged(const pObj: TVisualObject): Boolean;
+begin
+  if (pObj.Parent = nil) or (pObj.Shown <> vsShown) or pObj.Incomplete then
+    Exit(False);
+  if not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+    Exit(False);
+  Result:= SameText(pObj.Align, 'alNone') and (pObj.Facts.Role not in [vrBar, vrDecoration, vrPage]);
+end;
+
+{ A roll-out panel is stored closed and shows its children when the user opens it. }
+function IsClosed(const pParent: TVisualObject): Boolean;
+begin
+  var Up:= pParent;
+  while (Up <> nil) and (Up.Flag('Collapsed') <> vaYes) do
+    Up:= Up.Parent;
+  Result:= Up <> nil;
+end;
+
+{ A page whose size is calculated is at least as large as a child that Align fits into it. }
+function AreaOf(const pParent: TVisualObject): TRect;
+begin
+  Result:= pParent.Client.Rect;
+  if pParent.Height.Origin <> voAssumed then
+    Exit;
+  for var Child in pParent.Children do
+    if Child.Bounds.Known and MatchText(Child.Align, ['alClient', 'alTop', 'alBottom', 'alLeft', 'alRight']) then
+    begin
+      Result.Right:= Max(Result.Right, Child.Bounds.Rect.Right);
+      Result.Bottom:= Max(Result.Bottom, Child.Bounds.Rect.Bottom);
+    end;
+end;
+
+{ A parent that shows its children where the file says and cuts them at its edge. }
+function CutsChildren(const pParent: TVisualObject): Boolean;
+begin
+  if pParent.Facts.Role not in [vrForm, vrPanel, vrGroup, vrPage, vrRepeater] then
+    Exit(False);
+  if pParent.Scrolls or pParent.Incomplete or not pParent.Client.Known or pParent.Client.Rect.IsEmpty then
+    Exit(False);
+  Result:= (pParent.Flag('AutoSize') <> vaYes) and not IsClosed(pParent);
+end;
+
+{ `DesignSize = (` and the two numbers in the lines behind it. The model keeps no list values, so they are read from the file. }
+function DesignSizeOf(const pParent: TVisualObject; out pSize: TPoint): Boolean;
+const
+  LINES_READ = 3;
+begin
+  pSize:= Default(TPoint);
+  var Prop: TVisualProp;
+  if not pParent.Find(DESIGN_SIZE, Prop) then
+    Exit(False);
+  var Binary: Boolean;
+  var Lines:= TEncoding.ANSI.GetString(DfmTextBytes(Prop.Path, Binary)).Split([#10]);
+  var Text:= string.Join(' ', Copy(Lines, Prop.Line - 1, LINES_READ));
+  var Numbers:= TRegEx.Match(Text, '\(\s*(-?\d+)\s+(-?\d+)\s*\)');
+  Result:= Numbers.Success;
+  if Result then
+    pSize:= Point(Numbers.Groups[1].Value.ToInteger, Numbers.Groups[2].Value.ToInteger);
+end;
+
+{ A control that is tied to the right or bottom keeps its distance from the parent of the time it was drawn, which DesignSize stores. With
+  another size of the parent it lies elsewhere than the file says. }
+function StaysWhereStored(const pObj: TVisualObject): Boolean;
+begin
+  Result:= True;
+  if (pObj.Anchors = [anLeft, anTop]) or not pObj.Parent.Has(DESIGN_SIZE) then
+    Exit;
+  var Size: TPoint;
+  var Area:= pObj.Parent.Client.Rect;
+  Result:= DesignSizeOf(pObj.Parent, Size) and (Size.X = Area.Width) and (Size.Y = Area.Height);
+end;
+{ ---------- code ---------- }
+
+constructor TOutsideCheck.Create(const pCtx: TV151ProjectCtx);
+begin
+  inherited Create;
+  FFindings:= TList<TLintFinding>.Create;
+  FMoves:= TDictionary<string, Boolean>.Create;
+  FHold:= TVisualSharing.Take(pCtx);
+  FRun:= FHold.Run;
+  LoadMoves(pCtx);
+end;
+
+destructor TOutsideCheck.Destroy;
+begin
+  FMoves.Free;
+  FFindings.Free;
+  inherited;
+end;
+
+procedure TOutsideCheck.LoadMoves(const pCtx: TV151ProjectCtx);
+begin
+  var Index:= TIndexReader.Create(pCtx.Store);
+  try
+    if not Index.Ready then
+      Exit;
+    var Query:= Index.Open(SQL_MOVES, []);
+    try
+      while not Query.Eof do
+      begin
+        AddMove(LowerCase(Query.Fields[0].AsString), LowerCase(Query.Fields[1].AsString), Query.Fields[2].AsInteger <> 0);
+        Query.Next;
+      end;
+    finally
+      Query.Free;
+    end;
+  finally
+    Index.Free;
+  end;
+end;
+
+procedure TOutsideCheck.AddName(const pKey: string; pSize: Boolean);
+begin
+  var Known: Boolean;
+  if not FMoves.TryGetValue(pKey, Known) then
+    Known:= False;
+  FMoves.AddOrSetValue(pKey, Known or pSize);
+end;
+
+{ `Panel1.Width:= ..` moves panel1 of the form beside the unit; `Form2.Panel1.Width:= ..` moves a panel1 of any form. Without a receiver it is
+  the form itself. }
+procedure TOutsideCheck.AddMove(const pPath, pReceiver: string; pSize: Boolean);
+begin
+  if pReceiver = '' then
+  begin
+    AddName(pPath + '|', pSize);
+    Exit;
+  end;
+  var Before:= False;
+  for var Part in pReceiver.Split(['.']) do
+  begin
+    var Name:= Part.Trim;
+    if Name = SELF_NAME then
+      Name:= '';
+    AddName(pPath + '|' + Name, pSize);
+    if Before then
+      AddName('|' + Name, pSize);
+    Before:= Name <> '';
+  end;
+end;
+
+function TOutsideCheck.MovedInCode(const pForm: TVisualForm; const pObj: TVisualObject; pSizeOnly: Boolean): Boolean;
+
+  function Moves(const pKey: string): Boolean;
+  begin
+    var Size: Boolean;
+    Result:= FMoves.TryGetValue(pKey, Size) and (Size or not pSizeOnly);
+  end;
+
+begin
+  var Name:= LowerCase(pObj.ObjName);
+  Result:= Moves(LowerCase(ChangeFileExt(pForm.Path, UNIT_EXTENSION)) + '|' + Name) or (Name <> '') and Moves('|' + Name) or
+    (pObj.Parent = nil) and Moves(LowerCase(ChangeFileExt(pForm.Path, UNIT_EXTENSION)) + '|');
+  if not Result then
+    for var Prop in pObj.Props do
+      if Moves(LowerCase(ChangeFileExt(Prop.Path, UNIT_EXTENSION)) + '|' + (if pObj.Parent = nil then '' else Name)) then
+        Exit(True);
+end;
+
+{ Does the size of the parent follow that of the control around it? }
+function Follows(const pObj: TVisualObject; pWide: Boolean): Boolean;
+begin
+  if SameText(pObj.Align, 'alNone') then
+    Result:= if pWide then [anLeft, anRight] <= pObj.Anchors else [anTop, anBottom] <= pObj.Anchors
+  else
+    Result:= if pWide then not MatchText(pObj.Align, ['alLeft', 'alRight']) else not MatchText(pObj.Align, ['alTop', 'alBottom']);
+end;
+
+{ Can code make the parent larger, by its own size or by that of a control it follows? }
+function TOutsideCheck.SizedByCode(const pForm: TVisualForm; const pParent: TVisualObject; pWide: Boolean): Boolean;
+begin
+  Result:= (pParent.Parent <> nil) and FRun.ChangedInCode(pForm, pParent);
+  var Up:= pParent;
+  while not Result and (Up <> nil) do
+  begin
+    Result:= MovedInCode(pForm, Up, True);
+    Up:= if Follows(Up, pWide) then Up.Parent else nil;
+  end;
+end;
+{ ---------- the check ---------- }
+
+{ The part of the control the user is to see. pWholeOnly: the text or the picture is not known, so only a control that lies wholly outside is sure. }
+function TOutsideCheck.SeenPart(const pForm: TVisualForm; const pObj: TVisualObject; out pWholeOnly: Boolean): TRect;
+begin
+  pWholeOnly:= pObj.Facts.Role = vrGraphic;
+  Result:= pObj.Bounds.Rect;
+  if pObj.Facts.Role not in [vrLabel, vrStaticText, vrDataText, vrCheck] then
+    Exit;
+  var Place:= FRun.PlaceOf(pForm, pObj);
+  pWholeOnly:= not Place.Known;
+  if pWholeOnly then
+    Exit;
+  Result:= TRect.Intersect(Place.Ink, Place.Bounds);
+  if Place.AutoSize then { the designer measured it too; a font that is larger here only does not count }
+    Result:= TRect.Intersect(Result, pObj.Bounds.Rect);
+  if pObj.Facts.Role = vrCheck then { the box stands at the left, or at the right with taLeftJustify }
+    if SameText(pObj.Text('Alignment'), 'taLeftJustify') then
+      Result.Right:= Place.Bounds.Right
+    else
+      Result.Left:= Place.Bounds.Left;
+end;
+
+procedure TOutsideCheck.CheckForm(const pForm: TVisualForm);
+begin
+  for var Obj in pForm.Objects do
+    if IsJudged(Obj) and CutsChildren(Obj.Parent) and PlacedHere(pForm, Obj) then
+      CheckObject(pForm, Obj);
+end;
+
+function NameOf(const pObj: TVisualObject): string;
+begin
+  Result:= Format('%s (%s)', [if pObj.Key <> '' then pObj.Key else if pObj.ObjName <> '' then pObj.ObjName else 'control', pObj.ClsName]);
+end;
+
+procedure TOutsideCheck.CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
+var
+  Sides: TArray<string>;
+  Wide, Tall, Wholly: Boolean;
+  Doubt: Integer;
+
+  { pTied: the control keeps its distance from this side, so a larger parent does not show it }
+  procedure Look(pLost, pSize, pDoubt: Integer; pTied, pWide: Boolean; const pSide: string);
+  begin
+    if pLost - pDoubt < PIXELS_OUTSIDE then
+      Exit;
+    var Grows:= if pWide then pObj.Parent.GrowsWide else pObj.Parent.GrowsHigh;
+    if not pTied and ((Grows <> vaNo) or SizedByCode(pForm, pObj.Parent, pWide)) then
+      Exit;
+    Sides:= Sides + [Format('%d px past the %s edge', [pLost, pSide])];
+    Wholly:= Wholly or (pLost - pDoubt >= pSize);
+    Wide:= Wide or not pTied and pWide;
+    Tall:= Tall or not pTied and not pWide;
+  end;
+
+begin
+  var WholeOnly: Boolean;
+  var Part:= SeenPart(pForm, pObj, WholeOnly);
+  if Part.IsEmpty then
+    Exit;
+  var Parent:= pObj.Parent;
+  var Area:= AreaOf(Parent);
+  Doubt:= if Parent.Height.Origin = voAssumed then PAGE_DOUBT else 0;
+  Sides:= [];
+  Wide:= False;
+  Tall:= False;
+  Wholly:= False;
+  { larger than its parent on both sides: a border cut off on purpose, such as a combo box in a small panel }
+  if (Part.Left <= -PIXELS_OUTSIDE) and (Part.Right >= Area.Right + Doubt + PIXELS_OUTSIDE) or
+    (Part.Top <= -PIXELS_OUTSIDE) and (Part.Bottom >= Area.Bottom + Doubt + PIXELS_OUTSIDE) then
+    Exit;
+  Look(-Part.Left, Part.Width, 0, anLeft in pObj.Anchors, True, 'left');
+  Look(-Part.Top, Part.Height, 0, anTop in pObj.Anchors, False, 'top');
+  Look(Part.Right - Area.Right, Part.Width, Doubt, anRight in pObj.Anchors, True, 'right');
+  Look(Part.Bottom - Area.Bottom, Part.Height, Doubt, anBottom in pObj.Anchors, False, 'bottom');
+  if (Sides = nil) or (WholeOnly and not Wholly) then
+    Exit;
+  if not StaysWhereStored(pObj) or FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) then
+    Exit;
+  var Around:= Format('%s, %s %d x %d px', [NameOf(Parent), if Parent.Facts.Role = vrRepeater then 'one panel' else if Doubt > 0 then 'client area about' else 'client area', Area.Width, Area.Height]);
+  var Finding:= Default(TLintFinding);
+  Finding.RuleId:= RULE_OUTSIDE_PARENT;
+  Finding.Severity:= HINT;
+  Finding.FilePath:= pForm.Path;
+  Finding.StartLine:= pObj.Line;
+  Finding.StartCol:= 1;
+  Finding.EndLine:= pObj.Line;
+  Finding.EndCol:= 1;
+  Finding.Message:= if Wholly then Format('%s lies wholly outside its parent %s: Left = %d, Top = %d. The user never sees it', [NameOf(pObj), Around,
+      pObj.Left.Value, pObj.Top.Value])
+    else Format('%s reaches %s of its parent %s. That part is never seen', [NameOf(pObj), string.Join(' and ', Sides), Around]);
+  if Wide or Tall then
+    Finding.Message:= Finding.Message + Format(', the parent does not become %s with the window',
+      [if Wide and Tall then 'wider or higher' else if Wide then 'wider' else 'higher']);
+  Finding.Message:= Finding.Message + '.';
+  FFindings.Add(Finding);
+end;
+
+function TOutsideCheck.Run: TArray<TLintFinding>;
+begin
+  FRun.ForEach(CheckForm);
+  Result:= FFindings.ToArray;
+end;
+
+class procedure TV300VisualOutsideRules.Catalog(const ADecls: TList<TV151RuleDecl>);
+begin
+  ADecls.Add(V151Rule(RULE_OUTSIDE_PARENT, CATEGORY_VISUAL, HINT, 'A control reaches past the edge of its parent, or lies wholly outside it, on a side where the ' +
+    'parent does not grow with the window, so the user never sees that part; lint-all only', True));
+end;
+
+class function TV300VisualOutsideRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  if not ACtx.Wants(RULE_OUTSIDE_PARENT) or (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then
+    Exit;
+  try
+    var Check:= TOutsideCheck.Create(ACtx);
+    try
+      Result:= Check.Run;
+    finally
+      Check.Free;
+    end;
+  except
+    on E: EVisualClassTable do
+      Result:= NotRunFinding(ACtx.Store, RULE_OUTSIDE_PARENT, 'the table of control classes: ' + E.Message);
+  end;
+end;
+
+end.

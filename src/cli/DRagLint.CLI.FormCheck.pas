@@ -357,7 +357,7 @@ end;
 { One page for each form. The name begins with the number of the form: two folders can hold units of one name. }
 procedure WritePages(var pReport: TFormCheckReport; const pFolder: string);
 begin
-  TDirectory.CreateDirectory(pFolder);
+  CreateFolderIfMissing(pFolder);
   for var I:= 0 to High(pReport.Forms) do
   begin
     var Page:= TPath.Combine(pFolder, Format('%.4d-%s.html', [I + 1, TPath.GetFileNameWithoutExtension(pReport.Forms[I].Path)]));

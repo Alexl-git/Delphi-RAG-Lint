@@ -42,7 +42,8 @@ implementation
 uses
   System.SysUtils
   , System.RegularExpressions
-  ;
+  ,
+  DRagLint.Core.Encoding; // dl:unit DRagLint.Core.Encoding accepted -- the two constants are the one pattern of a name in the source
 
 const
   RE_CREF = '<(see|seealso|exception|permission)\s+cref\s*=\s*(?:"([^"]*)"|''([^'']*)'')[^>]*>(\s*<!-- drag-lint:auto)?';
@@ -50,7 +51,7 @@ const
   G_DOUBLE = 2;
   G_SINGLE = 3;
   G_MARK = 4;
-  RE_PATH = '^&?[A-Za-z_][A-Za-z0-9_]*(\.&?[A-Za-z_][A-Za-z0-9_]*)*$';
+  RE_PATH = '^&?[' + RE_NAME_START + '][' + RE_NAME_CHAR + ']*(\.&?[' + RE_NAME_START + '][' + RE_NAME_CHAR + ']*)*$';
   RE_GENERIC = '<[^<>]*>|\{[^{}]*\}|``?\d+';
   FENCE_BEGIN = 'drag-lint:auto BEGIN';
   FENCE_END = 'drag-lint:auto END';

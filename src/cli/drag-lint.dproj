@@ -191,6 +191,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.RuleCatalog.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Supersede.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.MarkerHash.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FormMarker.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.TargetCompiler.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.QueryRules.pas"/>
@@ -955,6 +956,7 @@
         <DCCReference Include="..\visual\DRagLint.Visual.Simulate.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualRun.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualCut.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOutside.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOverlap.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualIdeas.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualChecks.pas"/>

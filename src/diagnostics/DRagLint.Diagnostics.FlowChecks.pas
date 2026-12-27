@@ -7015,7 +7015,7 @@ var
   var S: TSymbol;
   begin
     if ASt = nil then Exit;
-    var Named: TArray<TSymbol> := ASt.FindSymbolsByExactName(AName);
+    var Named: TArray<TSymbol> := ASt.FindSymbolsByNameAnyCase(AName); { AName is in lower case }
     if ASt = AStore then Named := InReach(AStore, AFileId, Named);
     for S in Named do
       if S.Kind in [skField, skComponent] then

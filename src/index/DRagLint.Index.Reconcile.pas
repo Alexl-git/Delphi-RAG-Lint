@@ -334,6 +334,7 @@ function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>)
 implementation
 
 uses
+  DRagLint.Project.RequiredPackages,
   DRagLint.Refactor.TextEdit, { TTextFileFormat: a project file is written back in its own encoding }
   DRagLint.Core.Encoding; { TSourceFile }
 
@@ -451,10 +452,10 @@ begin
 end;
 
 procedure TProjectReconciler.CollectDprMembers(const ADprPath: string; AMembers: TDictionary<string, string>);
-// Parse: uses <name> [in 'path'] [, ...] ;
+// Parse: uses <name> [in 'path'] [, ...] ;  -- for a .dpk: contains <name> [in 'path'] [, ...] ;
 // Returns: absolute path -> unit-name for each listed unit.
 const
-  PAT_ITEM = '([A-Za-z_][A-Za-z0-9_.]*)\s*(?:in\s*''([^'']*)''\s*)?';
+  PAT_ITEM = '([' + RE_NAME_START + '][' + RE_NAME_CHAR + '.]*)\s*(?:in\s*''([^'']*)''\s*)?';
 var
   Content  : string          ;
   BaseDir  : string          ;
@@ -480,7 +481,8 @@ begin
   BaseDir:= TPath.GetDirectoryName(TPath.GetFullPath(ADprPath));
   Content:= TSourceFile.ReadAllText(ADprPath);
 
-  Re:= TRegEx.Create('\buses\b', [roIgnoreCase]);
+  { 2.10: a package lists its units in `contains`; at a line start, for the description directive may hold the word }
+  Re:= TRegEx.Create(if SameText(TPath.GetExtension(ADprPath), '.dpk') then '^\s*contains\b' else '\buses\b', [roIgnoreCase, roMultiLine]);
   UsesMatch:= Re.Match(Content);
   if not UsesMatch.Success then Exit;
 
@@ -641,12 +643,14 @@ begin
       MissingList:= TList<TReconcileItem>.Create;
       ExtraList  := TList<TReconcileItem>.Create;
       StaleList  := TList<TReconcileItem>.Create;
+      var Required: TRequiredPackages:= TRequiredPackages.Create(if SameText(TPath.GetExtension(DprPath), '.dpk') then DprPath else '');
       try
         // ---- Step 3: Missing = closure files not in Members ----------------
+        // 2.10: nor in a package that this one requires
         for I:= 0 to High(CR.Files) do
         begin
           LKey:= LowerCase(CR.Files[I]);
-          if not Members.ContainsKey(LKey) then
+          if not Members.ContainsKey(LKey) and not Required.IsMemberFile(CR.Files[I]) then
           begin
             Item.Kind:= rkMissing;
             Item.UnitName:= TPath.GetFileNameWithoutExtension(CR.Files[I]);
@@ -703,6 +707,7 @@ begin
         Result.Stale  := StaleList  .ToArray;
         Result.ClosureFiles:= CR.Files;
       finally
+        Required.Free;
         StaleList.Free;
         ExtraList.Free;
         MissingList.Free;

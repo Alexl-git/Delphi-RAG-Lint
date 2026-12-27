@@ -77,8 +77,8 @@ begin
     CheckStored('wrong_unit', 'AsMain.TWrongUnit', OPEN_ENTRY);
     CheckStored('nested', 'AsMain.TNestedUse', 'Ns.AsBase.TOuter.TInner');
     CheckStored('nested_twice', 'AsMain.TAdapter.TInner', 'Ns.AsBase.TOuter.TInner');
-    { TOuter.TRenamed is an alias: the class of that name in another owner is not meant }
-    CheckStored('nested_alias', 'AsMain.TThirdAdapter.TRenamedToo', OPEN_ENTRY);
+    { TOuter.TRenamed = TBase: the class behind the alias (2.10, open before), not the class of that name in another owner }
+    CheckStored('nested_alias', 'AsMain.TThirdAdapter.TRenamedToo', 'Ns.AsBase.TBase');
     CheckStored('nested_passed_on', 'AsMain.TThirdAdapter.TInner', 'Ns.AsBase.TOuter.TInner');
     CheckStored('alias', 'AsMain.TByAlias', 'AsStrange.TWidget');
     CheckStored('one_of_two', 'AsMain.TOneOfTwo', 'Ns.AsBase.TSplit');
