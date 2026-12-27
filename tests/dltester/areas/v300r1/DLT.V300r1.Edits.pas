@@ -33,6 +33,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.RegularExpressions,
   DLT.T4fs16.H2Common;
 
 const
@@ -206,11 +207,14 @@ begin
   var LibraryDb: string:= if ALibrary = '' then 'none' else ALibrary;
   AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]);
   var Scoped: Integer:= 0;
+  var Reasons: string:= '';
   for var Round: Integer:= 1 to ROUNDS do
   begin
     var Done: string:= '';
     for var I: Integer:= 1 to EDITS do Done:= Done + Corpus.Edit + '; ';
-    if AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]).Out.Contains('SCOPED pass') then Inc(Scoped);
+    var Said: string:= AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]).Out;
+    if Said.Contains('SCOPED pass') then Inc(Scoped)
+    else Reasons:= Reasons + #13#10 + TRegEx.Match(Said, 'whole database because [^\r\n]*').Value;
     { control: the index of the round before is not the index of this one }
     if Round = 2 then
       FRec.Add('edits-' + AName + '-differs', TH2.CompareDb(AFx.Work, Followed, Fresh).Code = 1, 'two different trees compare as equal');
@@ -219,7 +223,7 @@ begin
     var Diff: TH2Diff:= TH2.CompareDb(AFx.Work, Followed, Fresh);
     FRec.Add(RoundId(AName, Round), Diff.Same, Done + #13#10 + Diff.Text);
   end;
-  FRec.Add('edits-' + AName + '-scoped', Scoped > ROUNDS div 2, Format('%d of %d rounds resolved only a part', [Scoped, ROUNDS]));
+  FRec.Add('edits-' + AName + '-scoped', Scoped > ROUNDS div 2, Format('%d of %d rounds resolved only a part', [Scoped, ROUNDS]) + Reasons);
 end;
 
 procedure TDLTV300r1EditsTest.SetupFixture;
