@@ -286,11 +286,18 @@ begin
   W('lint.json', '{}');
 end;
 
+{ A .dproj beside the .dpr: without one every file outside the folder of the .dpr is left out (2.10, area v300legacy). }
+function DprojOf(const pName: string): string;
+begin
+  Result:= '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>' + pName + '.dpr</MainSource></PropertyGroup></Project>';
+end;
+
 procedure TDLT2i1OwnFilterTest.SectionE;
 begin
   var E1: string:= 'third_party\mine';
   W(E1 + '\UMine.pas', OwnSrc('UMine'));
   W(E1 + '\Mine.dpr', 'program Mine;'#10#10'uses'#10'  UMine in ''UMine.pas'','#10'  UBeside in ''..\beside\UBeside.pas'';'#10#10'begin'#10'end.'#10);
+  W(E1 + '\Mine.dproj', DprojOf('Mine'));
   W('third_party\beside\UBeside.pas', OwnSrc('UBeside'));
   var DbE: string:= FFx.P(E1 + '\_D-RAG\Mine.sqlite');
   Run(['index', '--project', FFx.P(E1 + '\Mine.dpr'), '--db', DbE]);
@@ -403,6 +410,7 @@ begin
       TDirectory.Delete(App3, True);
     TDirectory.CreateDirectory(App3);
     TT2i.WriteUtf8(App3 + '\Uni.dpr', 'program Uni;'#13#10#13#10'uses'#13#10'  ' + Nm + ' in ''..\reglib\' + Nm + '.pas'';'#13#10#13#10'begin'#13#10'end.'#13#10, Bom);
+    W('repo\app3\Uni.dproj', DprojOf('Uni'));
     FDb:= App3 + '\_D-RAG\Uni.sqlite';
     var Ji: string:= Run(['index', '--project', App3 + '\Uni.dpr', '--db', FDb]);
     var Lib: string:= FFx.P('bds.json');
@@ -494,6 +502,7 @@ begin
     W('repo\reglib\URegListed.pas', OwnSrc('URegListed').Replace('implementation'#10, 'implementation'#10#10'{$I RegInc.inc}'#10));
     W('repo\app\App.dpr', 'program App;'#10'uses'#10'  UApp in ''UApp.pas'','#10'  UCommon in ''..\COMMON\UCommon.pas'','#10'  UTp in ''..\third_party\UTp.pas'','#10 +
       '  UTpIn in ''thirdparty\UTpIn.pas'','#10'  UVend in ''vendor\UVend.pas'','#10'  ULib in ''..\lib\ULib.pas'','#10'  URegListed in ''..\reglib\URegListed.pas'';'#10'begin'#10'end.'#10);
+    W('repo\app\App.dproj', DprojOf('App'));
     FDb:= FFx.P('repo\app\_D-RAG\App.sqlite');
     FDecl:= FFx.P('repo\app\_D-RAG\drag-lint-project.json');
     FCfg:= FFx.P('lint.json');

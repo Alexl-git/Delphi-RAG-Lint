@@ -18,7 +18,6 @@ type
   strict private
     FWork: TC4Fx;
     function LintAll(const pMore: TArray<string>): TC4Res;
-    procedure CheckReported(const pText, pUnits: string);
   public
     /// <summary>Writes the sample and its index.</summary>
     [Setup] procedure Setup;
@@ -96,7 +95,7 @@ begin
 end;
 
 { pText holds a with-statement finding of exactly the units pUnits names. }
-procedure TDLTV300LegacyScopeTest.CheckReported(const pText, pUnits: string);
+procedure CheckReported(const pText, pUnits: string);
 begin
   for var Name: string in ALL_UNITS.Split([',']) do
   begin

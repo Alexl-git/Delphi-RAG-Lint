@@ -11914,7 +11914,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.3.0",
-      "summary": "--profile dl-house: style rules the code base does not follow off, rule params missing-begin-end allow-same-line and nil-comparison prefer=equals; --profile legacy: old programs without the rules of pure style",
+      "summary": "--profile dl-house: style rules and rule params of the DL code base; --profile legacy: old programs without the rules of pure style",
       "intro": "Read this when an all-rules lint run floods with style findings that are simply how the code base is written. One --profile switch states the house style instead of a dl:ok marker per line; the same params work from a project config.",
       "help": {
         "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off the 34 default rules whose findings can neither be an error nor hide one. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. The page is docs\\wiki\\house-profiles.md.",
@@ -11946,9 +11946,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.9.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -17858,7 +17858,7 @@
         "date": "2026-12-27",
         "by": "ENGINE",
         "build": "2.9.0",
-        "surfaceHash": "b4f108b095c2ab1ae38c8c1b397d8a3d2744de543e4e8fd80982801baabb9376"
+        "surfaceHash": "8e3087179439b4f758881242c9df45c9405ca5a623cf02fa2dc2f6c386e626da"
       }
     },
     {
@@ -20622,10 +20622,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "47cd897a8e26d6576a2e55fcb4925b5ef29b407be75b25744056641d8702f8da"
+        "build": "2.9.0",
+        "surfaceHash": "859518d5691a70886be70b79d50d6726ee196d15c4199dd3c086c008b2769e28"
       }
     },
     {
@@ -23068,10 +23068,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.9.0",
+        "surfaceHash": "ff2cdc3bbf7a154c667cfe91ecf576f0a46455da5c11d13b2e9c66b36e08c28a"
       }
     },
     {

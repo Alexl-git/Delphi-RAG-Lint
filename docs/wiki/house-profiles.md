@@ -16,9 +16,8 @@ Or name it once per project, so every lint run and the IDE take it, in one of tw
 * `"profile": "legacy"` in the project's `drag-lint-lint.json` (2.10);
 * `lint.profile` in `_D-RAG\drag-lint-project.json` (`drag-lint settings set lint.profile legacy --project App.dproj`).
 
-`--profile` wins over both, and `lint.profile` wins over the `profile` key. In RAD Studio
-(Tools > Options > drag-lint > Lint rules) and in the DL Console (Settings > Lint rules) the Profile box offers the
-built-in profiles too: pick one to see which rules it switches off, tick **Use** to make it the profile of the
+`--profile` wins over both, and `lint.profile` wins over the `profile` key. On the page **Lint rules** of the
+drag-lint options in RAD Studio, and of the settings of the DL Console, the Profile box offers the built-in profiles too: pick one to see which rules it switches off, tick **Use** to make it the profile of the
 project. Use writes the `profile` key at once; at `(base)` it removes the key.
 
 The IDE / language-server path reads the same `lint.profile` of `_D-RAG\drag-lint-project.json` (found by walking up from the edited file), so
@@ -149,7 +148,7 @@ drag-lint lint-all --project OldProgram.dpr --profile legacy --baseline lint-bas
 ```
 
 A text report with more than 1,000 findings ends with a line that names the biggest style rules, the same command with
-`--profile legacy`, and the baseline way. `--no-tips` or `--quiet` leaves the line out; `--json` and SARIF never have it.
+`--profile legacy`, and the baseline way ([Run Lint All](Run-Lint-All-Full-Report)). `--no-tips` or `--quiet` leaves the line out; `--json` and SARIF never have it.
 
 ## Rule parameters in a project config
 

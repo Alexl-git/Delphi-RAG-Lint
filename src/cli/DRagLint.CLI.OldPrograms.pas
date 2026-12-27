@@ -19,11 +19,6 @@ const
   /// <summary>A report with more findings than this ends with the advice line.</summary>
   MANY_FINDINGS = 1000;
 
-/// <summary>The program file of a project that has no .dproj.</summary>
-/// <param name="pProject">The project file of the run; '' when the run knows none.</param>
-/// <returns>pProject when it is an existing .dpr or .dpk with no .dproj of the same name beside it, else ''.</returns>
-function LoneProgramFile(const pProject: string): string;
-
 /// <summary>Adds the --own-root folders, and names the program of a project that has no .dproj to the ownership filter.</summary>
 /// <param name="pArgs">The run (--own-root, --project).</param>
 /// <param name="pProject">The project file of the run, '' when unknown.</param>
@@ -64,6 +59,7 @@ const
   BASELINE_FILE = 'lint-baseline.json';
   RULES_NAMED = 3;
 
+{ pProject when it is an existing .dpr or .dpk with no .dproj of the same name beside it, else ''. }
 function LoneProgramFile(const pProject: string): string;
 begin
   Result:= if MatchText(ExtractFileExt(pProject), ['.dpr', '.dpk']) and TFile.Exists(pProject)

@@ -1104,7 +1104,11 @@ begin
     else if A = '--no-locals' then Result.NoLocals:= True
     else if A = '--lint-third-party' then Result.LintThirdParty:= True
     else if A = '--no-tips' then Result.NoTips:= True  { 2.10 LEGACY300 }
-    else if (A = '--own-root') and (i < ParamCount) then begin Inc(i); Result.OwnRoots:= Result.OwnRoots + [ParamStr(i)]; end
+    else if (A = '--own-root') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.OwnRoots:= Result.OwnRoots + [ParamStr(i)];
+    end
     else if A = '--no-stand-down' then Result.NoStandDown:= True
     else if A = '--timings' then Result.Timings:= True
     else if A = '--no-budget' then Result.NoBudget:= True  { 1.52 BUDGET (D9): lint / lint-all without the per-rule time budget }

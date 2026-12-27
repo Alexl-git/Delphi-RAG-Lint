@@ -839,7 +839,7 @@ end;
 
 class procedure TLintConfigWriter.SetActiveProfile(const APath, AName: string);
 begin
-  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local -- scope guard, as in SaveToFile: releasing it at the end of the routine is its use
+  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local@9784 -- scope guard, as in SaveToFile: releasing it at the end of the routine is its use
   var Root: TJSONObject:= ExistingConfig(APath);
   if Root = nil then Root:= TJSONObject.Create;
   try
