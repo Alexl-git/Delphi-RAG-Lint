@@ -7106,8 +7106,18 @@ begin
             Result:= '';
           end;
         AddOnly:= ORM_REGION_UNITS;
+        { 2.10: the units of the column types; a unit whose first bytes column is new did not compile }
+        var TypeUnits: TStringList:= TStringList.Create;
+        try
+          AddTypeUnits(TypeUnits, FFieldList);
+          AddOnly:= AddOnly + TypeUnits.ToStringArray;
+        finally
+          TypeUnits.Free;
+        end;
         if FForm <> [] then
-          AddOnly:= AddOnly + [ORM_FIELD_HELPER_UNIT, STREAM_TYPES_UNIT, 'System.Classes'];
+          AddOnly:= AddOnly + [ORM_FIELD_HELPER_UNIT, STREAM_TYPES_UNIT, 'System.Classes']
+        else
+          AddOnly:= AddOnly + ['MStreams']; { SetBytes / GetBytes of a first bytes column }
         if BindRefUnit(FTimeStampBind) <> '' then
           AddOnly:= AddOnly + [BindRefUnit(FTimeStampBind)];
         for var Ref: string in BoundRefs do
@@ -7117,8 +7127,7 @@ begin
           AddOnly:= AddOnly + [BIN_STREAM_UNIT];
         if UsesGeneratedEnumHelper then
           AddOnly:= AddOnly + [ORM_ENUM_HELPER_UNIT];
-        if HasVarType(FFieldList, 'TBcd') then { VarFMTBcdCreate of regions 8 / 9 }
-          AddOnly:= AddOnly + ['Data.FmtBcd'];
+
         { 2.5 ORMDEFTS25: region 3 calls EncodeDate / EncodeTime for a date default }
         if DefaultsNeedSysUtils(FFieldList) then
           AddOnly:= AddOnly + ['System.SysUtils'];
