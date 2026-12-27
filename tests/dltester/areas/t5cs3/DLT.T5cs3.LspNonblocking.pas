@@ -98,13 +98,26 @@ begin
   if Result then T.Free;  // dl:ok unprotected-object-free@cdfe -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
+{ What the message loop of RAD Studio does in one turn: the calls of the threads, then the window messages. }
+procedure PumpOnce(AMs: Integer);
+var
+  Msg: TMsg;
+begin
+  CheckSynchronize(AMs);
+  while PeekMessage(Msg, 0, 0, 0, PM_REMOVE) do
+  begin
+    TranslateMessage(Msg);
+    DispatchMessage(Msg);
+  end;
+end;
+
 procedure Pump(AMs: Cardinal);
 var
   T0: UInt64;
 begin
   T0:= GetTickCount64;
   repeat
-    CheckSynchronize(10);  // dl:ok magic-literal@0b14 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    PumpOnce(10);  // dl:ok magic-literal@0b14 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   until GetTickCount64 - T0 >= AMs;
 end;
 
@@ -733,7 +746,7 @@ var
 begin
   T0:= GetTickCount64;
   repeat
-    CheckSynchronize(10);  // dl:ok magic-literal@0b14 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    PumpOnce(10);  // dl:ok magic-literal@0b14 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     if ADone() then Exit(True);
   until GetTickCount64 - T0 >= ALimitMs;
   Result:= False;
