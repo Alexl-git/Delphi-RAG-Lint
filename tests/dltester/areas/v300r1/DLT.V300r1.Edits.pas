@@ -83,7 +83,8 @@ begin
 end;
 
 { Every unit has names of its own and names all units have (Shared, Level, Common, kCommon). The other units keep the
-  names a unit had at first, so a rename breaks their references. }
+  names a unit had at first, so a rename breaks their references. TMark: Weigh runs the class operator without a ref that
+  names it, the operator calls Weigh and a routine of another unit. }
 function TCorpus.UnitText(AIndex: Integer): string;
 begin
   var U     : TUnitModel:= FUnits[AIndex];
@@ -95,6 +96,8 @@ begin
   var Parent: string := if U.Parent >= 0 then Format('TItem%.2d', [U.Parent]) else FRoot;
   var Peer  : string := if U.Peer >= 0 then Format('TItem%.2d', [U.Peer]) else Item;
   var PeerField: string:= Format('Peer%.2d', [if U.Peer >= 0 then U.Peer else AIndex]);
+  var Rate  : string := 'Rate' + Id + (if edRenameMember in U.Off then 'Rx' else '');
+  var PeerRate: string:= if U.Peer >= 0 then Format('Rate%.2d', [U.Peer]) else Rate;
   var Used  : TArray<string>:= [];
   if U.Parent >= 0 then Used:= Used + [Format('U%.2d', [U.Parent])] else if FRootUse <> '' then Used:= Used + [FRootUse];
   if (U.Peer >= 0) and (U.Peer <> U.Parent) and not (edDropUses in U.Off) then Used:= Used + [Format('U%.2d', [U.Peer])];
@@ -109,7 +112,11 @@ begin
   if not (edDropRoutine in U.Off) then L:= L + ['    procedure Shared;'];
   L:= L + ['  end;', 'const', '  Level = ' + IntToStr(AIndex) + ';'];
   if not (edDropRoutine in U.Off) then L:= L + ['procedure Common;'];
-  L:= L + ['procedure Run' + Id + '(A: ' + Item + '; B: ' + Peer + ');', 'implementation', '{$I ' + SHARED_FILE + '}'];
+  L:= L + ['type', '  TMark' + Id + ' = record', '    V: Integer;', '    class operator Implicit(const A: TMark' + Id + '): Integer;', '  end;',
+    'function ' + Rate + ': Integer;', 'procedure Run' + Id + '(A: ' + Item + '; B: ' + Peer + ');', 'implementation', '{$I ' + SHARED_FILE + '}'];
+  L:= L + ['var', '  GRate: Integer;', 'function ' + Rate + ': Integer;', 'begin', '  Inc(GRate);', '  Result:= GRate;', 'end;',
+    'function Weigh(const A: TMark' + Id + '): Integer;', 'begin', '  if A.V > 0 then Result:= A else Result:= 0;', 'end;',
+    'class operator TMark' + Id + '.Implicit(const A: TMark' + Id + '): Integer;', 'begin', '  Result:= Weigh(A) + ' + PeerRate + ';', 'end;'];
   L:= L + ['function ' + Item + '.' + Take + '(A: Integer): Integer;', 'begin', '  Result:= A + Level;', 'end;'];
   L:= L + ['function ' + Item + '.' + Take + '(const A: string): Integer;', 'begin', '  Result:= Length(A);', 'end;'];
   if not (edDropRoutine in U.Off) then
