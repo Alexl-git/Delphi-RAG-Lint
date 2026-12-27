@@ -571,7 +571,7 @@
   "redundant-parentheses": {"type": "reliability"},
   "referenced-never-set": {"type": "reliability"},
   "regex-class-suspicious-range": {"type": "reliability"},
-  "regex-compiled-per-call": {"type": "reliability"},
+  "regex-compiled-per-call": {"type": "maintainability"},
   "regex-created-in-loop": {"type": "maintainability"},
   "regex-redos-literal": {"type": "security", "owasp": ["A05:2021"]},
   "registry-hklm-write": {"type": "reliability"},
