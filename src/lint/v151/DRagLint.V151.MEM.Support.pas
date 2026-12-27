@@ -1984,7 +1984,7 @@ var
     Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
-        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*\K[\w.]+(?=[^:()]*$)').Value, FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@f050 -- REVIEWED 2026-12-26 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@93e5 -- REVIEWED 2026-12-26 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
   end;
 
   { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected. 2.9: AAlloc was, into that DC, and each object

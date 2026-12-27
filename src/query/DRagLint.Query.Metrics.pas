@@ -314,6 +314,13 @@ function DefaultMetricsOptions: TMetricsOptions;
 /// </remarks>
 function LoadMetrics(const pDbPath: string; const pOptions: TMetricsOptions): TMetricsReport;
 
+/// <summary>Only the SingleHeirs part of LoadMetrics: it reads the types and their ancestors, no routine.</summary>
+/// <param name="pDbPath">The index; it is only read.</param>
+/// <returns>What TMetricsReport.SingleHeirs holds with the default options, in the same order.</returns>
+/// <exception cref="EMetricsError">The file is missing or is no index of this schema.</exception>
+/// <remarks>Not thread-safe; opens its own store and closes it before returning.</remarks>
+function LoadSingleHeirs(const pDbPath: string): TArray<TSingleHeir>;
+
 /// <summary>The JSON / command-line spelling of a level.</summary>
 /// <param name="pLevel">The level.</param>
 /// <returns>'routine', 'class', 'unit', 'folder' or 'total'.</returns>
@@ -496,6 +503,7 @@ type
     constructor Create(const pDbPath: string; const pOptions: TMetricsOptions);
     destructor Destroy; override;
     function Run(const pDbPath: string): TMetricsReport;
+    function SingleHeirs: TArray<TSingleHeir>;
   end;
 
 function DefaultMetricsOptions: TMetricsOptions;
@@ -1504,7 +1512,7 @@ function TMetricsLoader.Run(const pDbPath: string): TMetricsReport;
 var
   Q: TFDQuery;
   LRow: TMetricRow;
-  LIndex: Integer;
+  LIndex, LCount: Integer;
 begin
   Result:= Default(TMetricsReport);
   Result.DbPath:= pDbPath;
@@ -1527,15 +1535,26 @@ begin
   Aggregate;
   Result.Folders:= BuildFolders;
   LoadUnitFans(Result.Folders);
+  { 100000 rows and more: 'array + [row]' copies the array for each of them }
+  LCount:= 0;
+  SetLength(Result.Routines, FRoutines.Count);
   for LRow in FRoutines do
     if Included(LRow.FilePath) then
-      Result.Routines:= Result.Routines + [LRow];
+    begin
+      Result.Routines[LCount]:= LRow;
+      Inc(LCount);
+    end;
+  SetLength(Result.Routines, LCount);
+  LCount:= 0;
+  SetLength(Result.Classes, FClasses.Count);
   for LIndex:= 0 to FClasses.Count - 1 do
   begin
     LRow:= FClasses[LIndex];
-    if Included(LRow.FilePath) and ((LRow.Kind <> KIND_RECORD) or FClassHasRoutine[LIndex]) then
-      Result.Classes:= Result.Classes + [LRow];
+    if not Included(LRow.FilePath) or ((LRow.Kind = KIND_RECORD) and not FClassHasRoutine[LIndex]) then Continue;
+    Result.Classes[LCount]:= LRow;
+    Inc(LCount);
   end;
+  SetLength(Result.Classes, LCount);
   Result.Total:= NewRow(mlTotal, KIND_TOTAL);
   Result.Total.FanIn:= METRIC_NOT_MEASURED;
   Result.Total.FanOut:= METRIC_NOT_MEASURED;
@@ -1552,6 +1571,13 @@ begin
   Result.SingleHeirs:= BuildSingleHeirs;
   if FOptions.Duplication then
     Result.Duplication:= MeasureDuplication(Result.Units);
+end;
+
+function TMetricsLoader.SingleHeirs: TArray<TSingleHeir>;
+begin
+  LoadFiles;
+  LoadTypes;
+  Result:= BuildSingleHeirs;
 end;
 
 function LoadMetrics(const pDbPath: string; const pOptions: TMetricsOptions): TMetricsReport;
@@ -1572,6 +1598,22 @@ begin
       raise;
     on E: Exception do
       Exception.RaiseOuterException(EMetricsError.Create('cannot read index ' + pDbPath + ': ' + E.Message));
+  end;
+end;
+
+function LoadSingleHeirs(const pDbPath: string): TArray<TSingleHeir>;
+begin
+  Result:= nil;
+  if not FileExists(pDbPath) then raise EMetricsError.Create('index not found: ' + pDbPath);
+  try
+    var Loader: TMetricsLoader:= TMetricsLoader.Create(pDbPath, DefaultMetricsOptions);
+    try
+      Result:= Loader.SingleHeirs;
+    finally
+      Loader.Free;
+    end;
+  except
+    on E: Exception do Exception.RaiseOuterException(EMetricsError.Create('cannot read index ' + pDbPath + ': ' + E.Message));
   end;
 end;
 

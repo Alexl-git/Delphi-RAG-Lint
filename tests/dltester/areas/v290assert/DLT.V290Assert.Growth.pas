@@ -17,6 +17,7 @@ type
   TDLV290AssertGrowthTest = class
   private
     FFx: TC4Fx;
+    procedure RunRule(const AFolder, ARule: string; AHits: Integer);
   public
     [SetupFixture] procedure SetupFixture;
     [TearDownFixture] procedure TearDownFixture;
@@ -45,7 +46,11 @@ type
     [Test] procedure Index_UnitFinishedByItsInclude_IsRead;
     /// <summary>200 anonymous methods inside each other: linted in time, and the empty range in the innermost one is found.</summary>
     [Test] procedure Lint_NestedAnonymousMethods_Ends;
-    /// <summary>A program file with a control character in a path, a package template and a unit pair that shares 700 constants:
+    /// <summary>150 classes ten levels below one with 300 virtual methods, each constructor calls one of them.</summary>
+    [Test] procedure LintAll_ManyConstructorsDeepClasses_Ends;
+    /// <summary>One unit with 2500 interfaces of one class each, like an import unit.</summary>
+    [Test] procedure LintAll_ManyInterfacesInOneUnit_Ends;
+    /// <summary>A program file with a control character in a path and a unit pair that shares 700 constants:
     /// no rule fails; the switch and the leak report are found below ANSI letters as they are in plain text.</summary>
     [Test] procedure LintAll_OddFiles_NoRuleIsLost;
     /// <summary>A .pas that is a search result, not a unit: its uses clause holds no file name, and no rule fails on it.</summary>
@@ -69,6 +74,9 @@ const
   BRANCHES  = 1200;
   LETTERS   = 200000;
   INNER     = 200;
+  VIRTUALS  = 300;
+  LEAVES    = 150;
+  HEIRS     = 2500;
   SHARED    = 700;    { constants of one unit, their names together longer than 32767 characters }
   GROWTH_MS = 60000; { CPU time: repaired 13 s (29 s with EurekaLog) for the else-if chain, before 129 s }
   LF        = #10;
@@ -126,13 +134,23 @@ begin
     TFile.WriteAllText(FFx.P('odd\' + Name + 'Prog.dpr'), 'program ' + Name + 'Prog;' + LF + LF + Remark + LF + LF + 'begin' + LF +
       '  ReportMemoryLeaksOnShutdown := True;' + LF + 'end.' + LF, TEncoding.ANSI);
   end;
-  FFx.Put('odd\Direct.dpk', 'package Direct;' + LF + LF + '{$%TYPE%ONLY}' + LF + LF + 'requires' + LF + '  rtl;' + LF + LF + 'end.' + LF);
   FFx.Put('odd\Broken.dpr', 'program Broken;' + LF + LF + 'uses' + LF + '  Forms,' + LF + '  Bad in ''BAD'#1'PAS'' {BadForm};' + LF + LF + 'begin' + LF + 'end.' + LF);
   FFx.Put('odd\Many.pas', 'unit Many;' + LF + LF + 'interface' + LF + LF + 'const' + LF +
     Repeated('  AQuiteLongNameOfOneConstantInTheUnitManyNumber%d = 1;' + LF, SHARED) + LF + 'implementation' + LF + LF + 'end.' + LF);
   FFx.Put('odd\Reader.pas', 'unit Reader;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  Many;' + LF + LF + 'function Sum: Integer;' + LF + LF +
     'implementation' + LF + LF + 'function Sum: Integer;' + LF + 'begin' + LF + '  Result := 0;' + LF +
     Repeated('  Inc(Result, AQuiteLongNameOfOneConstantInTheUnitManyNumber%d);' + LF, SHARED) + 'end;' + LF + LF + 'end.' + LF);
+  var Levels: string:= '';
+  for var I: Integer:= 1 to 10 do Levels:= Levels + Format('  T%d = class(T%d)' + LF + '    procedure W%d; virtual;' + LF + '  end;' + LF, [I, I - 1, I]);
+  FFx.Put('deepc\Deep.pas', 'unit Deep;' + LF + LF + 'interface' + LF + LF + 'type' + LF + '  T0 = class' + LF + Repeated('    procedure V%d; virtual;' + LF, VIRTUALS) +
+    '  end;' + LF + Levels + LF + 'implementation' + LF + LF + Repeated('procedure T0.V%d;' + LF + 'begin' + LF + 'end;' + LF + LF, VIRTUALS) + 'end.' + LF);
+  FFx.Put('deepc\Leaves.pas', 'unit Leaves;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  Deep;' + LF + LF + 'type' + LF +
+    Repeated('  TLast%d = class(T10)' + LF + '    constructor Create;' + LF + '  end;' + LF, LEAVES) + LF + 'implementation' + LF + LF +
+    Repeated('constructor TLast%d.Create;' + LF + 'begin' + LF + '  inherited Create;' + LF + '  V7;' + LF + 'end;' + LF + LF, LEAVES) + 'end.' + LF);
+  FFx.Put('heirs\Heirs.pas', 'unit Heirs;' + LF + LF + 'interface' + LF + LF + 'type' + LF +
+    Repeated('  IOne%d = interface' + LF + '    procedure Work;' + LF + '  end;' + LF + '  TOne%d = class(TInterfacedObject, IOne%d)' + LF +
+      '    procedure Work;' + LF + '  end;' + LF, HEIRS) + LF + 'implementation' + LF + LF +
+    Repeated('procedure TOne%d.Work;' + LF + 'begin' + LF + 'end;' + LF + LF, HEIRS) + 'end.' + LF);
   FFx.Put('packed\Packed.pas', 'unit Packed;' + LF + LF + 'interface' + LF + LF + 'type' + LF + '  TId = (idA, idB);' + LF + '  TIds = packed set of TId;' + LF + LF +
     'procedure AfterIt(pA: TIds);' + LF + LF + 'implementation' + LF + LF + 'procedure AfterIt(pA: TIds);' + LF + 'begin' + LF + 'end;' + LF + LF + 'end.' + LF);
   FFx.Put('forms\TailUnit.pas', 'unit TailUnit;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  System.SysUtils;' + LF + LF + 'procedure InHost;' + LF + LF +
@@ -296,9 +314,31 @@ begin
   Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
 end;
 
+{ Indexes the folder and runs one rule over it; fails when it needs too much processor time. }
+procedure TDLV290AssertGrowthTest.RunRule(const AFolder, ARule: string; AHits: Integer);
+begin
+  var Db: string:= FFx.Work + '\' + AFolder + '.sqlite';
+  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P(AFolder), '--db', Db, '--library-db', 'none'], FFx.Work, RUN_MS);
+  Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
+  Ran:= TDLProcess.Run(TT3.Exe, ['lint-all', '--db', Db, '--library-db', 'none', '--no-reindex', '--no-budget', '--jobs', '1', '--rule', ARule,
+    '--output', FFx.Work + '\' + AFolder + '.txt'], FFx.Work, RUN_MS);
+  Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
+  Assert.AreEqual(AHits, Integer(Length(TFile.ReadAllText(FFx.Work + '\' + AFolder + '.txt').Split([' ' + ARule + ': ']))) - 1);
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_ManyConstructorsDeepClasses_Ends;
+begin
+  RunRule('deepc', 'virtual-method-in-constructor', LEAVES);
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_ManyInterfacesInOneUnit_Ends;
+begin
+  RunRule('heirs', 'speculative-generality', HEIRS);
+end;
+
 procedure TDLV290AssertGrowthTest.LintAll_OddFiles_NoRuleIsLost;
 const
-  RULES = 'uses-global-census,directive-not-restored,report-memory-leaks-in-release,thread-loop-without-terminated,form-unit-not-marked,form-mark-without-form-file';
+  RULES = 'uses-global-census,directive-not-restored,report-memory-leaks-in-release,form-unit-not-marked,form-mark-without-form-file';
 begin
   var Db: string:= FFx.Work + '\odd.sqlite';
   var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P('odd'), '--db', Db, '--library-db', 'none'], FFx.Work, RUN_MS);

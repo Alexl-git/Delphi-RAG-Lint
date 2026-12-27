@@ -12239,6 +12239,8 @@ begin
           '  ancestor_type_args TEXT)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_symbol ON type_ancestors(symbol_id)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_name   ON type_ancestors(ancestor_name)');
+  { 2.10: the lookups by ancestor name ignore case; without this one each of them read the whole table }
+  TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_name_nocase ON type_ancestors(ancestor_name COLLATE NOCASE)');
   { v23 (extractor batch): see Schema.pas 22 -> 23. }
   TryExec('ALTER TABLE symbols ADD COLUMN generic_params TEXT');
   { 1.40 (CLASSCTOR-KIND): 1 for a routine declared with `class`; see Schema.pas.
