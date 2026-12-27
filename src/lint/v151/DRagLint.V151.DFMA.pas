@@ -350,7 +350,7 @@ begin
   begin
     if not F.IsPublished or (F.TypeName = '') then Continue;
     var Idx: Integer:= ADfm.IndexOfName(F.Name);
-    if Idx < 0 then Continue;
+    if Idx <= 0 then Continue;  { 0: the form itself, whose name a field may have too }
     var N: TDfmNode:= ADfm.Nodes[Idx];
     if N.InInline or (N.CompClass = '') then Continue;
     var ObjCls: string:= LastSegment(N.CompClass);

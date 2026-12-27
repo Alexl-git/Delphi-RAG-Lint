@@ -122,6 +122,9 @@ type
     [TestCase('LoopVariableInTask', 'task-captures-modified-local|procedure P;~var I: Integer;~begin~  for I := 1 to 3 do~    TTask.Run(procedure begin Writeln(I); end);~end;|9', '|')]
     [TestCase('LoopVariableWaitedFor', 'task-captures-modified-local|procedure P;~var I: Integer;~begin~  for I := 1 to 3 do~    TTask.Run(procedure begin Writeln(I); end).Wait;~end;|-', '|')]
     [TestCase('OtherLocalInTask', 'task-captures-modified-local|procedure P(N: Integer);~var I, K: Integer;~begin~  K := N;~  for I := 1 to 3 do~    TTask.Run(procedure begin Writeln(K); end);~end;|-', '|')]
+    [TestCase('AssignedBeforeStart', 'task-captures-modified-local|procedure P;~var T: TThread; N: Integer;~begin~  T := TThread.CreateAnonymousThread(procedure begin Writeln(N); end);~  N := 1;~  T.Start;~end;|-', '|')]
+    [TestCase('AssignedAfterStart', 'task-captures-modified-local|procedure P;~var T: TThread; N: Integer;~begin~  T := TThread.CreateAnonymousThread(procedure begin Writeln(N); end);~  T.Start;~  N := 1;~end;|8', '|')]
+    [TestCase('LocalOfInnerMethod', 'task-captures-modified-local|procedure P;~var I: Integer;~begin~  TTask.Run(procedure begin TThread.Queue(nil, procedure var I: Integer; begin I := 2; Writeln(I); end); end);~  I := 1;~  Writeln(I);~end;|-', '|')]
     [TestCase('CipherIdUsed', 'weak-cipher|procedure P(H: Integer; out K: Integer);~begin~  CryptDeriveKey(H, CALG_RC4, H, 0, K);~end;|7', '|')]
     procedure Variant(const pRule, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form unit; the kind of its field is written as pKind in the .dfm.</summary>
@@ -150,10 +153,14 @@ type
     [TestCase('HandlerMissingShortUnit', 'dfm-event-handler-missing|Forms|A: Integer;|{$R *.dfm}|  OnCreate = FormCreate|2', '|')]
     [TestCase('HandlerOfAncestor', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  OnCreate = DoOpen|-', '|')]
     [TestCase('ColorAndSwitch', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  Digital.OnColor = clYellow~  OnTop = True|-', '|')]
+    [TestCase('EnumerationValue', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  OnError = etmStayIn|-', '|')]
+    [TestCase('LowerCaseHandler', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  OnClick = btnOpenClick|2', '|')]
+    [TestCase('DeclaredUnderDefine', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;~{$IFDEF NEVERSET}~procedure DoOpen;~{$ENDIF}|{$R *.dfm}|  OnCreate = DoOpen|-', '|')]
     [TestCase('HandlerOfOtherFramework', 'dfm-event-handler-missing|FMX.Forms|A: Integer;|{$R *.dfm}|  OnCreate = DoOpen|2', '|')]
     [TestCase('HandlerFrameworkUnknown', 'dfm-event-handler-missing|Other|A: Integer;|{$R *.dfm}|  OnCreate = FormCreate|-', '|')]
     [TestCase('FieldOfOtherClass', 'form-field-type-mismatch|Vcl.Forms|A: TEdit;|{$R *.dfm}|  object A: TMemo~  end|6', '|')]
     [TestCase('FieldOfAncestorClass', 'form-field-type-mismatch|Vcl.Forms|A: TCustomEdit;|{$R *.dfm}|  object A: TMemo~  end|-', '|')]
+    [TestCase('FieldNamedAsForm', 'form-field-type-mismatch|Vcl.Forms|F: TMemo;|{$R *.dfm}|  object F: TMemo~  end|-', '|')]
     [TestCase('ResourceInComment', 'form-resource-missing|Vcl.Forms|A: Integer;|{ $R *.dfm}|  Caption = ''x''|5', '|')]
     [TestCase('ResourceThere', 'form-resource-missing|Vcl.Forms|A: Integer;|{$R *.dfm }|  Caption = ''x''|-', '|')]
     procedure TwoFrameworks(const pRule, pUses, pField, pResource, pObjects, pLines: string);

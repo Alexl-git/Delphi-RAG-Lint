@@ -410,7 +410,7 @@ var
         if ATry.NamedChild(I).NodeType = N_HANDLER then
         begin
           if Length(NodesOf(ATry.NamedChild(I), N_RAISE, False)) > 0 then LRaised:= True;
-          if TRegEx.IsMatch(MaskCode(CmpText(ASrc, ATry.NamedChild(I))), '\bExit\b', [roIgnoreCase]) then LLeaves:= True;
+          if TRegEx.IsMatch(MaskCode(CmpText(ASrc, ATry.NamedChild(I))), '\bExit\b', [roIgnoreCase]) then LLeaves:= True;  // dl:ok regex-created-in-loop -- one handler of one try statement
           for var LAssign: TTSNode in NodesOf(ATry.NamedChild(I), N_ASSIGNMENT, False) do
           begin
             var LLhs: TTSNode:= LAssign.ChildByField(F_LHS);
