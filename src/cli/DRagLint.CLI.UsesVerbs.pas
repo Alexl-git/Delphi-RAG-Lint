@@ -47,6 +47,7 @@ function DoUsesFix(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.CLI.CycleNamesakes, // 2.9 W42C
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
@@ -1271,6 +1272,17 @@ begin
         else if AArgs.Plan then WriteCyclePlan(AArgs, [])
         else if not SameText(AArgs.Format, 'dot') and (AArgs.RenderDir = '') then Writeln(CCycleNone);
         Exit(0);
+      end;
+    end;
+
+    { 2.9 W42C: the planner and the causes know a unit by name; with two files of one name they would pick one by order }
+    if (AArgs.Plan or AArgs.Causes) and not AArgs.Fix then
+    begin
+      var Twins:= CycleNamesakeText(Store, Sccs, (if Trim(AArgs.GhostUnit) <> '' then Only else 0), {AEveryGroup=}True);
+      if Twins <> '' then
+      begin
+        Writeln(ErrOutput, 'ERROR: cycles: ', Twins, ' -- not planned; index the project alone (index --project <x.dproj> --db <db> --rebuild)');
+        Exit(2);
       end;
     end;
 

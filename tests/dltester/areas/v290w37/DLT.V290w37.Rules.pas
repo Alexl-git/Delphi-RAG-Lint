@@ -62,9 +62,9 @@ type
     /// <summary>interface-name-used-only-here is silent for a unit that another program lists whose index the run does not have.</summary>
     [Test]
     procedure OnlyOwnUnitWithASecondProgram;
-    /// <summary>The new rules are OFF: a lint-all without --enable does not report them.</summary>
+    /// <summary>A lint-all without --enable reports var-param-could-be-out and none of the other new rules.</summary>
     [Test]
-    procedure NewRulesAreOff;
+    procedure DefaultsOfTheNewRules;
   end;
 
 implementation
@@ -250,11 +250,13 @@ begin
 end;
 
 // positive-control: the other tests see the findings of the same project with the rules named
-procedure TDLTV290LocalRulesTest.NewRulesAreOff;
+procedure TDLTV290LocalRulesTest.DefaultsOfTheNewRules;
 begin
   var Plain: string:= TDLEngine.Run(['lint-all', '--db', TPath.Combine(FWork, 'm.sqlite'), '--json', '--quiet', '--library-db', 'none', '--config',
     TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut;
-  for var R: string in ALL_RULES do Assert.AreEqual('', FindingLines(Plain, R, ''), R);
+  for var R: string in ALL_RULES do
+    if R = RULE_OUT then Assert.AreNotEqual('', FindingLines(Plain, R, ''), R + ' is ON since 2.9')
+    else Assert.AreEqual('', FindingLines(Plain, R, ''), R);
   Assert.IsTrue(Length(Plain) > SHOWN_CHARS, 'the default run reports something');
 end;
 

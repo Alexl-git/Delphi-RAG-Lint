@@ -150,8 +150,9 @@ begin
       lCur := GLOBAL_KEY;
     if lCur <> '' then
     begin
-      if Result.ContainsKey(lCur) then
-        Result[lCur] := Result[lCur] + #10 + LowerCase(lLine)
+      var lBlock: string;
+      if Result.TryGetValue(lCur, lBlock) then
+        Result[lCur] := lBlock + #10 + LowerCase(lLine)
       else
         Result.Add(lCur, LowerCase(lLine));
     end;

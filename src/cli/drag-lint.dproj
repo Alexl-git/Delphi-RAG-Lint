@@ -150,6 +150,7 @@
         <DCCReference Include="..\sql\DRagLint.Sql.FbConnString.pas"/>
         <DCCReference Include="..\sql\DRagLint.Sql.OrmLinker.pas"/>
         <DCCReference Include="..\sql\DRagLint.Sql.Guarded.pas"/>
+        <DCCReference Include="..\sql\DRagLint.Sql.Deadline.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.EngineHold.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ControlChannel.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsageLog.pas"/>
@@ -380,6 +381,7 @@
         <DCCReference Include="..\analysis\DRagLint.Analysis.Purity.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.PointerReach.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.MemoLookup.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.BuilderText.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.PurityStage.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Flow.Lattices.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.StructWalk.pas"/>
@@ -581,6 +583,7 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.TxDialog.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiStarts.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.LockPlaces.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.LightIndex.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.LockOrders.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.ThreadStarts.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.DeadlockItems.pas"/>
@@ -1101,6 +1104,7 @@
         <DCCReference Include="..\report\DRagLint.Convert.UnitRules.pas"/>
         <DCCReference Include="..\report\DRagLint.Convert.UsesReconcile.pas"/>
         <DCCReference Include="DRagLint.CLI.CycleFix.pas"/>
+        <DCCReference Include="DRagLint.CLI.CycleNamesakes.pas"/>
         <DCCReference Include="DRagLint.CLI.CycleOwners.pas"/>
         <DCCReference Include="DRagLint.CLI.StartWatch.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.CmdArgs.pas"/>

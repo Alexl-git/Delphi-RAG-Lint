@@ -1,6 +1,7 @@
 {
   "id": "empty-procedure-body",
   "severity": "info",
+  "enabled": false,
   "message": "Empty procedure/function body",
   "warn_capture": "warn"
 }

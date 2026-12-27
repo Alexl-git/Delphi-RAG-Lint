@@ -53,9 +53,9 @@ type
     /// <summary>In a package only what the interface section hides is judged.</summary>
     [Test]
     procedure PackageShowsNoUsers;
-    /// <summary>The new rules are OFF: a lint-all without --enable does not report them.</summary>
+    /// <summary>A lint-all without --enable reports open datasets; the two rules over all calls are OFF.</summary>
     [Test]
-    procedure NewRulesAreOff;
+    procedure DefaultsOfTheNewRules;
   end;
 
 implementation
@@ -202,7 +202,7 @@ procedure TDLTV290CallRulesTest.ActiveDataOnce;
 begin
   var Messages: string;
   Assert.AreEqual('', FindingLines(FAll, RULE_POLICY, Messages), 'both on: one finding for one place');
-  var Plain: string:= TDLEngine.Run(Arguments(['lint-all', '--quiet'], PROJECT_APP), FWork).StdOut;
+  var Plain: string:= TDLEngine.Run(Arguments(['lint-all', '--quiet', '--disable', RULE_ACTIVE], PROJECT_APP), FWork).StdOut;
   Assert.IsTrue(FindingLines(Plain, RULE_POLICY, Messages) <> '', 'the policy reports when the new rule is off');
 end;
 
@@ -215,12 +215,12 @@ begin
 end;
 
 // positive-control: the other tests see the findings of the same project with the rules named
-procedure TDLTV290CallRulesTest.NewRulesAreOff;
+procedure TDLTV290CallRulesTest.DefaultsOfTheNewRules;
 begin
   var Messages: string;
   var Plain: string:= TDLEngine.Run(Arguments(['lint-all', '--quiet'], PROJECT_APP), FWork).StdOut;
-  for var R: string in ALL_RULES do Assert.AreEqual('', FindingLines(Plain, R, Messages), R);
-  Assert.IsTrue(Length(Plain) > SHOWN_CHARS, 'the default run reports something');
+  for var R: string in [RULE_RESULT, RULE_VALUE] do Assert.AreEqual('', FindingLines(Plain, R, Messages), R);
+  Assert.AreEqual(OpenedLines, FindingLines(Plain, RULE_ACTIVE, Messages), RULE_ACTIVE + ' is on');
 end;
 
 initialization

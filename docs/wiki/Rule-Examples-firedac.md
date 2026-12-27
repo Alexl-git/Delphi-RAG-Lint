@@ -122,7 +122,7 @@ Dataset opened without a matching Close in finally
 
 The query stays open after the work is done, with its cursor on the server and all rows in memory. When First raises, nobody closes it either.
 
-Default: ON, warning. The code uses `System.Classes, FireDAC.Comp.Client`.
+Default: OFF, warning. The code uses `System.Classes, FireDAC.Comp.Client`.
 
 **Wrong**
 
@@ -162,7 +162,7 @@ FieldByName called inside a loop -- cache the field
 
 FieldByName compares the name with all columns, again for every row. With a wide table that takes longer than reading the data.
 
-Default: ON, warning. The code uses `Data.DB`.
+Default: OFF, warning. The code uses `Data.DB`.
 
 **Wrong**
 

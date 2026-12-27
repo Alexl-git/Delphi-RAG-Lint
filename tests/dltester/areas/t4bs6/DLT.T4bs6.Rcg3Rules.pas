@@ -117,7 +117,7 @@ initialization
     'rules lists inline-declaration-captured-by-anonymous (bug-patterns, warning, enabled=false)',
     'rules lists monitor-wait-not-in-loop (concurrency, warning, enabled=false)',
     'rules lists raise-in-hash-or-tostring (bug-patterns, warning, enabled=false)',
-    'rules lists file-exists-toctou (security, hint, enabled=true)']);
+    'rules lists file-exists-toctou (security, hint, enabled=false)']);
   TDUnitX.RegisterTestFixture(TDLT4bs6Rcg3RulesTest);
 
 end.

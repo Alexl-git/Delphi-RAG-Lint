@@ -559,7 +559,7 @@
 	.summary total matches length
 	.taint-command-injection builtin + security + error + OFF (2.8)
 	.taint-path-traversal builtin + security + warning + OFF (2.8)
-	.taint-sql-injection builtin + security + error + ON
+	.taint-sql-injection builtin + security + error + OFF (2.9)
 	.token 10.4 -> 34
 	.token 12.2 -> 36
 	.token 13 -> 37

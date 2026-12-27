@@ -313,6 +313,7 @@ end;
 /// <summary>I2: codeAction hashes the way verification does (bare-except, a metric rule) and a metric diagnostic WITHOUT data.metric gets no marker action.</summary>
 procedure RunI2(pRec: TC4Rec; var pCtx: TCtx);
 begin
+  pCtx.Fx.Put('cabare\drag-lint-lint.json', '{ "enabled": ["bare-except"] }');
   RoundTrip(pRec, pCtx, 'bare-except (anchor on the lone except)', NewRoutineFixture(pCtx.Fx, 'cabare'), 'bare-except');
   pCtx.Full:= True;  // routine-metric rules reach the gutter only through the full-rules path
   RoundTrip(pRec, pCtx, 'metric rule too-many-parameters', NewRoutineFixture(pCtx.Fx, 'cametric'), 'too-many-parameters');

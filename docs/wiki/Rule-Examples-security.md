@@ -707,7 +707,7 @@ FileExists / DirectoryExists followed by opening the same path is a check-then-u
 
 The file can be deleted, renamed or locked between the check and the open. The open then raises although the check said that all is well.
 
-Default: ON, hint. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, hint. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -810,7 +810,7 @@ A hardcoded ABSOLUTE root -- a drive letter or a UNC lead. A COMPLETE path reach
 
 A fixed drive and folder exist on the machine of the author. Elsewhere the call fails, or the program has no right to write there.
 
-Default: ON, info. The code uses `System.SysUtils, System.Classes, System.IOUtils`.
+Default: OFF, info. The code uses `System.SysUtils, System.Classes, System.IOUtils`.
 
 **Wrong**
 
@@ -2213,7 +2213,7 @@ Tainted data reaches an SQL text sink -- a catalogued source (command line, edit
 
 The text comes from outside and becomes part of the SQL statement. A quotation mark in it ends the string, and the rest runs as SQL. A parameter is always only a value.
 
-Default: ON, error. The code uses `FireDAC.Stan.Param, FireDAC.Comp.Client`.
+Default: OFF, error. The code uses `FireDAC.Stan.Param, FireDAC.Comp.Client`.
 
 **Wrong**
 
@@ -2358,7 +2358,7 @@ A command line built at runtime: WinExec/CreateProcess with a non-literal comman
 
 A command line built from text lets crafted input add options or another program.
 
-Default: ON, error. The code uses `Winapi.ShellAPI, Winapi.Windows`.
+Default: OFF, error. The code uses `Winapi.ShellAPI, Winapi.Windows`.
 
 **Wrong**
 

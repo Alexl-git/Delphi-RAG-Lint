@@ -62,6 +62,7 @@ uses
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
   DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded,
   DRagLint.Sql.StoppableFunctions, { instr, replace and trim on a long value, inside the time cap }
+  DRagLint.Sql.Deadline,           { LIKE, GLOB and every other call that nothing can stop }
   FireDAC.Phys.SQLiteWrapper;
 
 const
@@ -160,10 +161,22 @@ begin
     end;
 end;
 
-function DoSql(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@9cea, method-too-long@2eda, too-many-exit-points@be02 -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 306, the reason stands; REVIEWED 2026-12-15 SQL-CRASH: cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 297 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+{ The usage text of a call without a statement; names the missing --query when the statement stands there without it. }
+procedure WriteSqlUsage(const AArgs: TArgs);
+begin
+  if (AArgs.Path <> '') and not AArgs.PathFromConfig then
+    Writeln(ErrOutput, 'ERROR: --query is missing before the statement (or --file before the name of a file): ', AArgs.Path);
+  Writeln(ErrOutput, 'Usage: drag-lint sql --query "SELECT ..." --db <file.sqlite> [--json] [--limit N] [--timeout-ms N] [--output <file>]');
+  Writeln(ErrOutput, '       drag-lint sql --file <q.sql>       --db <file.sqlite> [--json] [--limit N] [--timeout-ms N]');
+  Writeln(ErrOutput, 'Read-only: ONE SELECT. ATTACH, PRAGMA, DDL and every write are refused by an sqlite3 authorizer.');
+end;
+
+function DoSql(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@e36f, method-too-long@c951, too-many-exit-points@be02, cognitive-complexity@70cf -- REVIEWED 2026-12-26 W5-3: 307 lines, cyclomatic 46 and cognitive 66 after the merge of two changes, the reason stands; REVIEWED 2026-12-15 SQL-CRASH: cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 297 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 const
   DEFAULT_ROW_CAP    = 200  ;
   DEFAULT_TIMEOUT_MS = 10000;
+  DEADLINE_GRACE_MS  = 500; { how long SQLite may take to stop by itself before the process is ended }
+  EXIT_STOPPED       = 2;
 var
   DbPath   : string            ;
   SqlText  : string            ;
@@ -254,9 +267,7 @@ begin
   end;
   if Trim(SqlText) = '' then
   begin
-    Writeln(ErrOutput, 'Usage: drag-lint sql --query "SELECT ..." --db <file.sqlite> [--json] [--limit N] [--timeout-ms N] [--output <file>]');
-    Writeln(ErrOutput, '       drag-lint sql --file <q.sql>       --db <file.sqlite> [--json] [--limit N] [--timeout-ms N]');
-    Writeln(ErrOutput, 'Read-only: ONE SELECT. ATTACH, PRAGMA, DDL and every write are refused by an sqlite3 authorizer.');
+    WriteSqlUsage(AArgs);
     Exit(2);
   end;
 
@@ -319,9 +330,11 @@ begin
         run -- proceeding would be a silent downgrade of the only control that
         blocks ATTACH. }
       Guard:= nil;
+      var Deadline: TSqlDeadline:= nil;
       try
         try
           Guard:= TSqlGuard.Create(Conn, TimeoutMs);
+          Deadline:= TSqlDeadline.Create(Cardinal(TimeoutMs) + DEADLINE_GRACE_MS, 'ERROR: stopped -- ' + Guard.CapMessage, EXIT_STOPPED);
           { SQLite asks the guard between its steps, never inside a function: one instr on a long value ran past the cap. }
           var Native: TSQLiteDatabase:= TObject(Conn.CliObj) as TSQLiteDatabase;
           Functions:= TStoppableSqlFunctions.Create(Native, Native.Limits[LIMIT_LENGTH],
@@ -428,6 +441,7 @@ begin
 
         ElapsedMs:= Guard.ElapsedMs;
       finally
+        Deadline.Free; { first: the answer is written after this block }
         Guard.Free;
       end; // try
     finally

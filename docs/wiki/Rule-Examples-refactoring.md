@@ -447,7 +447,7 @@ Local variable of a routine that only one of its nested routines uses: declare i
 
 Row belongs to AddTo, but it stands among the variables of Total. Everybody who changes Total has to read AddTo to learn that no value goes from one to the other.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 
@@ -577,7 +577,7 @@ Two-sided inclusive bounds check on one value -- System.Math.InRange(X, A, B) st
 
 Two comparisons repeat the value, and one of them is easy to get wrong. InRange states the intent.
 
-Default: ON, hint. The code uses `System.Math`.
+Default: OFF, hint. The code uses `System.Math`.
 
 **Wrong**
 
@@ -1586,7 +1586,7 @@ Power(X, 2), Power(X, 0.5) and Sqrt(Sqr(A)+Sqr(B)) have dedicated cheaper and mo
 
 Power computes through a logarithm. Sqr is exact, faster and says what is meant.
 
-Default: ON, hint. The code uses `System.Math`.
+Default: OFF, hint. The code uses `System.Math`.
 
 **Wrong**
 
@@ -1779,7 +1779,7 @@ var parameter that the routine always writes before it reads it: out says so to 
 
 var tells the caller to bring a value. Nobody reads it: the caller sets a start value for nothing and has to look into the routine to find that out.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 

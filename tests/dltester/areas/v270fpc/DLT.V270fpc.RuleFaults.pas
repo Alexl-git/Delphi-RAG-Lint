@@ -118,6 +118,7 @@ end;
 procedure TDLV270RuleFaultsTest.SetupFixture;
 begin
   FFx:= TC4Fx.Create('v270faults');
+  FFx.Put('proj\drag-lint-lint.json', '{ "enabled": ["empty-except", "empty-procedure-body"] }'); { OFF by default since 2.9 }
   FFx.Put('proj\uFault.pas', string.Join(#13#10, FAULT_UNIT) + #13#10#13#10'end.'#13#10);
   FFx.Put('proj\uClean.pas', string.Join(#13#10, CLEAN_UNIT) + #13#10);
   FFx.Put('proj\App.dpr', 'program App;'#13#10#13#10'uses'#13#10'  uFault in ''uFault.pas'';'#13#10#13#10'begin'#13#10'  Go;'#13#10'end.'#13#10);

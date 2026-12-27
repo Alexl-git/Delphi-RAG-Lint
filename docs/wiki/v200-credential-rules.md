@@ -6,7 +6,7 @@ Two security rules and an extension of `taint-sql-injection`.
 |---|---|---|---|---|---|
 | `credential-in-url-or-header` | CWE-798, CWE-522 | A07:2021 | ON | warning | a URL literal with user and password, a literal `Authorization` header value |
 | `credential-exposure` | CWE-532, CWE-209, CWE-312 | A09:2021 | ON | warning | a credential value that reaches a log, an exception text or a file |
-| `taint-sql-injection` (new sinks) | CWE-89 | A03:2021 | ON | error | input that reaches FireDAC macro text or a single SQL line |
+| `taint-sql-injection` (new sinks) | CWE-89 | A03:2021 | OFF since 2.9 | error | input that reaches FireDAC macro text or a single SQL line |
 
 No finding of the two credential rules prints the credential itself. None of them has an automatic fix.
 

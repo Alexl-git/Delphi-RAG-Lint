@@ -1,0 +1,368 @@
+unit W42Comments;
+
+interface
+
+procedure RunAll;
+
+implementation
+
+procedure Note(AValue: Integer);
+begin
+  Writeln(AValue);
+end;
+
+function Compute: Integer;
+begin
+  Result:= ParamCount;
+end;
+
+procedure Fetch(out AValue: Integer);
+begin
+  AValue:= ParamCount;
+end;
+
+function TakenPlain: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function TakenTwoLines: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function TakenBraces: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function TakenOldBraces: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function TakenEach: Integer;
+var
+  V: Integer;
+begin
+  // the search
+  V:= Compute;
+  Result:= V;
+end;
+
+function TakenOut: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+
+  Fetch(V);
+  Result:= V;
+end;
+
+function TakenTwo: Integer;
+var
+  V, W: Integer;
+begin
+  Note(1);
+
+
+  W:= Compute;
+  V:= W;
+  Result:= V;
+end;
+
+function TakenLast: Integer;
+var
+  V: Integer;
+begin
+  if ParamCount > 1 then
+  begin
+    Note(1);
+  end;
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptOnly: Integer;
+var
+  V: Integer;
+begin
+  if ParamCount > 1 then
+  begin
+    // nothing to look for
+  end;
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptNextMarker: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // both start values
+  // dl:ok magic-literal -- the protocol says so
+  Note(7);
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptDoc: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  /// no hit yet
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptBlock: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // both start values
+  Note(2);
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptOverwriter: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // the number of hits
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptGap: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // the search
+
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptFirst: Integer;
+var
+  V: Integer;
+begin
+  // looks for hits
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptMarker: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // dl:ok magic-literal -- the protocol says so
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptMarkerInGroup: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // no hit yet
+  // dl:ok magic-literal -- the protocol says so
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptOtherMarker: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  //NOSONAR
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptTodo: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // TODO: ask for the start value
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptDirective: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // needed by old compilers
+  {$HINTS OFF}
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptRegion: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  {$REGION 'start'}
+  // start values
+
+  {$ENDREGION}
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptRegionEnd: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  {$REGION 'start'}
+  Note(2);
+  // start values
+  {$ENDREGION}
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptBanner: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // ---------- search ----------
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptHeading: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // search:
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptOldCode: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // V:= 1;
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptTailComment: Integer;
+var
+  V: Integer;
+begin
+  Note(1);  // counts the calls
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptOuter: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+// all that follows is the search
+
+  V:= Compute;
+  Result:= V;
+end;
+
+function KeptOwnTail: Integer;
+var
+  V: Integer;
+begin
+  Note(1);
+  // no hit yet
+  // nothing
+
+  V:= Compute;
+  Result:= V;
+end;
+
+procedure RunAll;
+begin
+  Note(TakenPlain);
+  Note(TakenTwoLines);
+  Note(TakenBraces);
+  Note(TakenOldBraces);
+  Note(TakenEach);
+  Note(TakenOut);
+  Note(TakenTwo);
+  Note(TakenLast);
+  Note(KeptOnly);
+  Note(KeptNextMarker);
+  Note(KeptDoc);
+  Note(KeptBlock);
+  Note(KeptOverwriter);
+  Note(KeptGap);
+  Note(KeptFirst);
+  Note(KeptMarker);
+  Note(KeptMarkerInGroup);
+  Note(KeptOtherMarker);
+  Note(KeptTodo);
+  Note(KeptDirective);
+  Note(KeptRegion);
+  Note(KeptRegionEnd);
+  Note(KeptBanner);
+  Note(KeptHeading);
+  Note(KeptOldCode);
+  Note(KeptTailComment);
+  Note(KeptOuter);
+  Note(KeptOwnTail);
+end;
+
+end.

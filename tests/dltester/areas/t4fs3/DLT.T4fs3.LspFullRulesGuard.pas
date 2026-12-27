@@ -300,6 +300,7 @@ begin
     Fx.Put('context-defaults.json', '{"libraries":{"Win64":{"libraryDb":' + TT4fRpc.JStr(LibDb) + '}}}');
     SetEnvironmentVariable('DRAGLINT_CONTEXT_DEFAULTS', PChar(Fx.P('context-defaults.json')));
     try
+      Fx.Put('drag-lint-lint.json', '{ "enabled": ["missing-inherited-ctor"] }');
       Fx.Put('FxDirty.pas', DirtySrc);
       Fx.Put('FxClean.pas', CleanSrc);
       var Dirty: string:= Fx.P('FxDirty.pas');
