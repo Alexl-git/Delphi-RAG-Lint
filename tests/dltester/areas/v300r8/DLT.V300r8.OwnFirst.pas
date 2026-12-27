@@ -31,10 +31,10 @@ uses
   DLT.T4f.Common;
 
 const
-  OWN_RULE  = 'empty-except';     { a query rule: the server runs it itself }
+  OWN_RULE  = 'goto-statement';   { a query rule: the server runs it itself }
   FULL_RULE = 'code-after-exit';  { only the full check knows it }
   SOURCE    = 'unit uShown;'#13#10'interface'#13#10'procedure Go(const AText: string);'#13#10'implementation'#13#10'procedure Go(const AText: string);'#13#10 +
-    'begin'#13#10'  try'#13#10'    Writeln(AText);'#13#10'  except'#13#10'  end;'#13#10'  Exit;'#13#10'  Writeln(AText);'#13#10'end;'#13#10'end.'#13#10;
+    'label Done;'#13#10'begin'#13#10'  goto Done;'#13#10'Done:'#13#10'  Exit;'#13#10'  Writeln(AText);'#13#10'end;'#13#10'end.'#13#10;
 
 function TDLTV300r8OwnFirstTest.FramesOf(const pFlags: TArray<string>): TArray<string>;
 const

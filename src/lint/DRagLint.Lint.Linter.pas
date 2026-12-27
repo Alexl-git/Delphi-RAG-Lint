@@ -286,7 +286,8 @@ type
       property WalkFilter: TPredicate<string> read FWalkFilter write FWalkFilter;
       /// <summary>Set by a sweep over many files (lint-all) before the first LintFile: the query rules then run as
       /// TQueryBatch, a few tree walks per file instead of one per rule (2.0 LINTSPEED). Same findings, same
-      /// order. False (the default) suits one file: nothing is compiled twice.</summary>
+      /// order. False (the default) suits one small file: nothing is compiled twice. A large file runs as TQueryBatch
+      /// whatever is set here (2.10).</summary>
       property ManyFiles: Boolean read FManyFiles write FManyFiles;
       /// <summary>Narrows EXECUTION to one rule id, or to a comma list of ids (v1511 B16,
       /// lint-all --rule a,b): when non-empty, only the .scm query rules with these ids and
@@ -1596,6 +1597,8 @@ begin
 end;
 
 function TLinter.CheckFileImpl( const AFilePath: string): TArray<TLintFinding>;
+const
+  LARGE_FILE = 256 * 1024; { bytes; from here on one walk for many queries saves more than merging them costs }
 var
   Parser  : TTSParser          ;
   Tree    : TTSTree            ;
@@ -1730,7 +1733,7 @@ begin
       var ToRun: TArray<TQueryRule>:= QueryRulesFor(Source); { v165 LAZYQ: pick first, compile once per batch }
       TQueryRuleLoader.CompilePending(ToRun);
       TextIndex:= TSourceTextIndex.Create(Source); { 2.0 LINTSPEED: lets a query that cannot match this text be skipped }
-      if FManyFiles and (FBatch = nil) then
+      if (FManyFiles or (Length(Source) >= LARGE_FILE)) and (FBatch = nil) then
       begin
         var Batched: TArray<TQueryRule>:= nil;
         for R in FQueryRules do

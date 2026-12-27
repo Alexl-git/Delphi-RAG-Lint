@@ -1354,9 +1354,11 @@ begin
       var Rebuilt: TArray<TLintFinding>;
       for var LF in Findings do
         if not SameText(LF.RuleId, 'string-equality-comparison') then Rebuilt:= Rebuilt + [LF];
-      for var TF in TRuleGuard.Call(['string-equality-comparison'], AFile, function: TArray<TLintFinding>
-        begin Result:= TAstChecker.CheckTypeAware(AFile, AStore, AStore.FindFileIdByPath(AFile)); end) do
-        if SameText(TF.RuleId, 'string-equality-comparison') then Rebuilt:= Rebuilt + [TF];
+      { 2.10: seconds on a large unit, and a rule that is not kept is dropped below in any case }
+      if KeepRule('string-equality-comparison') then
+        for var TF in TRuleGuard.Call(['string-equality-comparison'], AFile, function: TArray<TLintFinding>
+          begin Result:= TAstChecker.CheckTypeAware(AFile, AStore, AStore.FindFileIdByPath(AFile)); end) do
+          if SameText(TF.RuleId, 'string-equality-comparison') then Rebuilt:= Rebuilt + [TF];
       { R11: the same concat-in-loop filter lint and lint-all apply -- one routine,
         so the gutter cannot disagree with the CLI about a non-string target. }
       Findings:= DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat(AFile, AStore, AStore.FindFileIdByPath(AFile), Rebuilt);

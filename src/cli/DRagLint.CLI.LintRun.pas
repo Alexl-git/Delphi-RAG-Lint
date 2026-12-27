@@ -5396,6 +5396,37 @@ begin
     if (Decl.Kind = vdkNewRule) and (not Decl.Enabled) then Result:= Result + [Decl.Id];
 end;
 
+{ DRAGLINT_PROFILE: what each query rule of the run cost. }
+procedure PrintQueryRuleTimes;
+begin
+  { SESSION 36 (P3): the .scm half broken down PER RULE. The aggregate is the
+    largest single item left in lint-all, but "114 queries cost 54 s" is not
+    something a fix can be aimed at, and the last two attempts to optimise this
+    phase from the aggregate both picked a target worth ~0. Rows are sorted by
+    cost and the tail is summarised rather than printed: the head is the point.
+    No silent cap -- the elided rows are counted and named as elided. }
+  var RuleTimes: TArray<TQueryRuleTiming>:= QueryRuleTimings;
+  if Length(RuleTimes) > 0 then
+  begin
+    var RuleTot: Double:= 0;
+    for var RT in RuleTimes do RuleTot:= RuleTot + RT.Seconds;
+    Writeln(ErrOutput, Format('    PER-RULE .scm BREAKDOWN (%d rule(s), %.2f s total)',
+      [Length(RuleTimes), RuleTot]));
+    var RuleShown: Integer:= Min(15, Length(RuleTimes));
+    for var K:= 0 to RuleShown - 1 do
+      Writeln(ErrOutput, Format('      %-30s %9.4f s  (%d call(s), %.3f ms/call)',
+        [RuleTimes[K].RuleId, RuleTimes[K].Seconds, RuleTimes[K].Calls,
+         RuleTimes[K].Seconds * 1000 / Max(1, RuleTimes[K].Calls)]));
+    if Length(RuleTimes) > RuleShown then
+    begin
+      var Rest: Double:= 0;
+      for var K:= RuleShown to High(RuleTimes) do Rest:= Rest + RuleTimes[K].Seconds;
+      Writeln(ErrOutput, Format('      %-30s %9.4f s  (not listed)',
+        [Format('... %d cheaper rule(s)', [Length(RuleTimes) - RuleShown]), Rest]));
+    end;
+  end;
+end;
+
 var
   GNameStores: TArray<INameAnswers>; { the indexes that keep their answers by name until EndLintMemory }
 
@@ -6588,7 +6619,11 @@ begin
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
       EndLintMemory;
       Inc(DirDone);
-      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then Writeln(ErrOutput, Format('  [lint] uses clauses read %d time(s)', [InReachUsesReads]));
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+      begin
+        Writeln(ErrOutput, Format('  [lint] uses clauses read %d time(s)', [InReachUsesReads]));
+        PrintQueryRuleTimes;
+      end;
       if LintDirMode then
       begin
         DirOut.AddRange(Findings);
@@ -8980,32 +9015,7 @@ begin
            TFlowChecker.OracleCalls(OI), TFlowChecker.OracleMisses(OI),
            100 * TFlowChecker.OracleMisses(OI) / Max(Int64(1), TFlowChecker.OracleCalls(OI))]));
     Writeln(ErrOutput, Format('    %-28s %9.4f s', ['(sum of the slots above)', (ScanTot + GScanAppend) / TStopwatch.Frequency]));
-    { SESSION 36 (P3): the .scm half broken down PER RULE. The aggregate is the
-      largest single item left in lint-all, but "114 queries cost 54 s" is not
-      something a fix can be aimed at, and the last two attempts to optimise this
-      phase from the aggregate both picked a target worth ~0. Rows are sorted by
-      cost and the tail is summarised rather than printed: the head is the point.
-      No silent cap -- the elided rows are counted and named as elided. }
-    var RuleTimes: TArray<TQueryRuleTiming>:= QueryRuleTimings;
-    if Length(RuleTimes) > 0 then
-    begin
-      var RuleTot: Double:= 0;
-      for var RT in RuleTimes do RuleTot:= RuleTot + RT.Seconds;
-      Writeln(ErrOutput, Format('    PER-RULE .scm BREAKDOWN (%d rule(s), %.2f s total)',
-        [Length(RuleTimes), RuleTot]));
-      var RuleShown: Integer:= Min(15, Length(RuleTimes));
-      for var K:= 0 to RuleShown - 1 do
-        Writeln(ErrOutput, Format('      %-30s %9.4f s  (%d call(s), %.3f ms/call)',
-          [RuleTimes[K].RuleId, RuleTimes[K].Seconds, RuleTimes[K].Calls,
-           RuleTimes[K].Seconds * 1000 / Max(1, RuleTimes[K].Calls)]));
-      if Length(RuleTimes) > RuleShown then
-      begin
-        var Rest: Double:= 0;
-        for var K:= RuleShown to High(RuleTimes) do Rest:= Rest + RuleTimes[K].Seconds;
-        Writeln(ErrOutput, Format('      %-30s %9.4f s  (not listed)',
-          [Format('... %d cheaper rule(s)', [Length(RuleTimes) - RuleShown]), Rest]));
-      end;
-    end;
+    PrintQueryRuleTimes;
     Flush(ErrOutput);
   end;
 
