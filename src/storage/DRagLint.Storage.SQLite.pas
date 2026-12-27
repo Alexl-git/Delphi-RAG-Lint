@@ -1944,7 +1944,7 @@ type
       /// <summary>2.9 W3-3: takes out of ds_field_accesses what only looks like the access of a dataset field:
       /// `Query.SQL.Clear`, `Pair.Value`. The parse goes by the member's name; here the receiver's type is known.</summary>
       /// <param name="AResolver">Answers IsNoDataField and IsDataField.</param>
-      /// <returns>Rows deleted.</returns>
+      /// <returns>Rows taken out. They wait in ds_field_rejects and come back when a later run finds no proof any more.</returns>
       /// <remarks>Only shape 'accessor', and only on proof: a receiver of unknown type keeps its row, but the read of
       /// a form component (root 'other', 2.10) goes unless its type is proved to be a field. After
       /// ResolveRefReceivers, which it reads. An indexed step (`Items[I].Value`) has no typed receiver.</remarks>
@@ -9096,6 +9096,7 @@ begin
     Batch.Flush;
   end;
   TrimTail(EXT_TRIM_DFA, Length(AFacts.DsFieldAccesses));
+  FConn.ExecSQL('DELETE FROM ' + FIELD_REJECTS_TABLE + ' WHERE file_id = :f', [AToken.FileId]);
   if Length(AFacts.LoopFacts) > 0 then
   begin
     StartFor(EXT_INS_LOOP, 'loop_facts');
@@ -12608,6 +12609,9 @@ begin
   FHasV169Alias       := -1;
   { 2.8: what each name is read for, probed by HasValueUses }
   TryExec(SCHEMA_DDL_VALUE_USES);
+  { 2.10: the rows of ds_field_accesses the resolver took out }
+  TryExec(StringReplace(SCHEMA_DDL_V156[V156_DDL_FIELD_ACCESSES], 'ds_field_accesses', FIELD_REJECTS_TABLE, []));
+  TryExec('CREATE INDEX IF NOT EXISTS idx_ds_field_rejects_sym ON ' + FIELD_REJECTS_TABLE + '(symbol_id)');
   FHasValueUses       := -1;
   { 1.69 EXT169-STORE (DFMOBJ-FIELD): dfm_objects.pas_symbol_id, probed by HasDfmPasSymbol. }
   for I:= Low(SCHEMA_DDL_V169_ALTER) to High(SCHEMA_DDL_V169_ALTER) do TryExec(SCHEMA_DDL_V169_ALTER[I]);
@@ -14551,7 +14555,7 @@ end;
   tests\autotest\run_v153_symid_fk_classes.ps1 parses this list and FAILS on a
   column that holds a symbol id and is not in it (spec A10). }
 const
-  SYMBOL_ID_COLUMN_CLASSES: array [0..49] of string = (
+  SYMBOL_ID_COLUMN_CLASSES: array [0..50] of string = (
     'attributes.symbol_id=E',                  { PutFileFacts, per file }
     'comment_facts.anchor_symbol_id=E',        { PutFileFacts, per file }
     'data_flows.symbol_id=E',                  { PutDataFlows; PersistGlobalArgWrites rebuilds its kinds whole }
@@ -14588,6 +14592,7 @@ const
     'init_deps.unit_symbol_id=D',              { RebuildInitDeps: whole rebuild }
     'symbol_extras.symbol_id=E',               { 1.56: PutExtFacts, per file (delete by file_id + insert) }
     'ds_field_accesses.symbol_id=E',           { 1.56: PutExtFacts, per file }
+    'ds_field_rejects.symbol_id=E',            { 2.10: PutExtFacts empties it per file; moved from ds_field_accesses }
     'loop_facts.symbol_id=E',                  { 1.56: PutExtFacts, per file }
     'call_literal_args.symbol_id=E',           { 1.56: PutExtFacts, per file }
     'string_exprs.symbol_id=E',                { 1.63: PutExtFacts, per file }
@@ -18395,7 +18400,9 @@ function TSQLiteSymbolStore.GetEnumValueSymbols: TArray<TEnumValueDecl>;
   resolver costs a GetSymbolById per candidate. The CASE collapses "parented by
   a unit" (and "parented by nothing", which a malformed index can produce) to 0,
   so OwnerTypeId > 0 means exactly "nested in a type" and the resolver needs no
-  second test.
+  second test. A list written at a FIELD, Mode: (moOne, moTwo), is no nested type:
+  its values stand beside the record or class (dcc32 37.0: moTwo compiles in another
+  unit, TRec.moTwo does not), or inside the routine that declares the record (2.10).
 
   No section filter and no visibility filter: R1/R2/R3 live in the resolver, so
   that the shadow arms and the candidate arm apply ONE visibility rule rather
@@ -18417,14 +18424,16 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT v.id, v.file_id, v.parent_id AS enum_id, v.name, ' +
                    '       v.qualified_name, v.section, v.start_line, v.end_line, ' +
-                   '       CASE WHEN o.kind IN (''class'',''record'',''interface'') ' +
+                   '       CASE WHEN o.kind IN (''class'',''record'',''interface'') AND e.kind <> ''field'' ' +
                    '            THEN o.id ELSE 0 END AS owner_type_id, ' +
-                   '       CASE WHEN o.kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'') ' +
-                   '            THEN o.id ELSE 0 END AS owner_routine_id, ' +
+                   '       CASE WHEN o.kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'') THEN o.id ' +
+                   '            WHEN e.kind = ''field'' AND h.kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'') ' +
+                   '            THEN h.id ELSE 0 END AS owner_routine_id, ' +
                    '       CASE WHEN e.directives = ''scopedenums'' THEN 1 ELSE 0 END AS scoped ' +   { E14 }
                    'FROM symbols v ' +
                    'JOIN symbols e ON e.id = v.parent_id ' +
                    'LEFT JOIN symbols o ON o.id = e.parent_id ' +
+                   'LEFT JOIN symbols h ON h.id = o.parent_id ' +
                    'WHERE v.kind = ''enum_value''';
     Q.Open;
     { Bound ONCE after Open: this is the whole-index read, so a FieldByName per
@@ -27761,6 +27770,12 @@ begin
 end;
 
 function TSQLiteSymbolStore.PruneFieldAccesses(AResolver: TCallResolver): Integer;
+type
+  TRowKey = TPair<Int64, Integer>; { file, ordinal }
+const
+  KEPT = 'ds_field_accesses';
+var
+  Known: TDictionary<string, Boolean>;
 
   { The type that declares the library member the access is bound to; '' for a type above TField, which proves nothing. }
   function OwnerOf(const ATarget: string): string;
@@ -27769,78 +27784,98 @@ function TSQLiteSymbolStore.PruneFieldAccesses(AResolver: TCallResolver): Intege
     if MatchText(Result.Substring(Result.LastIndexOf('.') + 1), ['TObject', 'TPersistent', 'TComponent']) then Result:= '';
   end;
 
-var
-  Del    : TFDQuery;
-  Deleted: Integer ;
-
-  procedure TakeOut(AFileId: Int64; AOrdinal: Integer);
+  { True when the row the query stands on is no access of a data field. A read through a component of the form stays only on
+    proof, `Edit1.Value` reads the same; any other row goes only on proof. }
+  function IsReject(AQ: TFDQuery): Boolean;
   begin
-    Del.ParamByName('f').AsLargeInt:= AFileId;
-    Del.ParamByName('o').AsInteger := AOrdinal;
-    Del.ExecSQL;
-    Inc(Deleted, Del.RowsAffected);
+    var FileId: Int64  := AQ.Fields[0].AsLargeInt;
+    var TypeId: Int64  := AQ.Fields[2].AsLargeInt;
+    var Text  : string := AQ.Fields[3].AsString;
+    if (TypeId <= 0) and (Text = '') then Text:= OwnerOf(AQ.Fields[4].AsString);
+    if (TypeId <= 0) and (Text = '') then Text:= AQ.Fields[5].AsString; { may be a path, TQuery.SQL: no type of the name, no proof }
+    var Key    : string := if TypeId > 0 then IntToStr(TypeId) else LowerCase(Text);
+    var OnProof: Boolean:= AQ.Fields[6].AsInteger <> 0;
+    if OnProof then Key:= IntToStr(FileId) + '|' + Key;
+    if Known.TryGetValue(Key, Result) then Exit;
+    Result:= if OnProof then not AResolver.IsDataField(FileId, TypeId, Text) else AResolver.IsNoDataField(TypeId, Text);
+    Known.Add(Key, Result);
+  end;
+
+  { The rows of ATable that belong into the other one. Two refs may stand at the place of one access: it is a reject when
+    both say so. }
+  function Misplaced(const ATable: string): TArray<TRowKey>;
+  begin
+    var Rejects: TDictionary<TRowKey, Boolean>:= TDictionary<TRowKey, Boolean>.Create;
+    var Q: TFDQuery:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= FConn;
+      Q.SQL.Text  := 'SELECT a.file_id, a.ordinal, COALESCE(t.type_symbol_id, e.receiver_type_symbol_id, 0), ' +
+                     '  COALESCE(t.type_qname, ''''), COALESCE(r.external_target, ''''), COALESCE(r.receiver_type_text, ''''), ' +
+                     '  a.mode = ''' + DSFA_MODE_READ + ''' AND a.root_kind = ''' + DSFA_ROOT_OTHER + ''' AND a.with_ctx = '''' ' +
+                     'FROM ' + ATable + ' a LEFT JOIN refs r ON r.file_id = a.file_id AND r.start_line = a.line AND r.start_col = a.col ' +
+                     'LEFT JOIN call_edges e ON e.ref_id = r.id LEFT JOIN ref_receivers v ON v.ref_id = r.id ' +
+                     'LEFT JOIN ref_types t ON t.ref_id = v.receiver_ref_id WHERE a.shape = ''' + DSFA_SHAPE_ACCESSOR + '''';
+      Q.Open;
+      while not Q.Eof do
+      begin
+        var Row: TRowKey:= TRowKey.Create(Q.Fields[0].AsLargeInt, Q.Fields[1].AsInteger);
+        var Before: Boolean;
+        Rejects.AddOrSetValue(Row, IsReject(Q) and (not Rejects.TryGetValue(Row, Before) or Before));
+        Q.Next;
+      end;
+      SetLength(Result, Rejects.Count);
+      var Count: Integer:= 0;
+      for var P: TPair<TRowKey, Boolean> in Rejects do
+        if P.Value = (ATable = KEPT) then
+        begin
+          Result[Count]:= P.Key;
+          Inc(Count);
+        end;
+      SetLength(Result, Count);
+    finally
+      Q.Free;
+      Rejects.Free;
+    end;
+  end;
+
+  procedure MoveRows(const AFrom, ATo: string; const ARows: TArray<TRowKey>);
+  const
+    ONE_ROW = ' WHERE file_id = :f AND ordinal = :o';
+  begin
+    if Length(ARows) = 0 then Exit;
+    var Ins: TFDQuery:= TFDQuery.Create(nil);
+    var Del: TFDQuery:= TFDQuery.Create(nil);
+    try
+      Ins.Connection:= FConn;
+      Del.Connection:= FConn;
+      Ins.SQL.Text  := 'INSERT OR REPLACE INTO ' + ATo + ' SELECT * FROM ' + AFrom + ONE_ROW;
+      Del.SQL.Text  := 'DELETE FROM ' + AFrom + ONE_ROW;
+      for var Statement: TFDQuery in [Ins, Del] do
+        for var Row: TRowKey in ARows do
+        begin
+          Statement.Params[0].AsLargeInt:= Row.Key;
+          Statement.Params[1].AsInteger := Row.Value;
+          Statement.ExecSQL;
+        end;
+    finally
+      Ins.Free;
+      Del.Free;
+    end;
   end;
 
 begin
-  Deleted:= 0;
-  if not TableExists('ds_field_accesses') then Exit(0);
-  var Known   : TDictionary<string, Boolean>                := TDictionary<string, Boolean>.Create;
-  var Unproven: TDictionary<TPair<Int64, Integer>, Boolean> := TDictionary<TPair<Int64, Integer>, Boolean>.Create;
-  var Q: TFDQuery:= TFDQuery.Create(nil);
-  Del:= TFDQuery.Create(nil);
+  Result:= 0;
+  if not (TableExists(KEPT) and TableExists(FIELD_REJECTS_TABLE)) then Exit;
+  Known:= TDictionary<string, Boolean>.Create;
   try
-    Q.Connection  := FConn;
-    Del.Connection:= FConn;
-    Del.SQL.Text  := 'DELETE FROM ds_field_accesses WHERE file_id = :f AND ordinal = :o';
-    Q.SQL.Text    := 'SELECT a.file_id, a.ordinal, COALESCE(t.type_symbol_id, e.receiver_type_symbol_id, 0), ' +
-                     '  COALESCE(t.type_qname, ''''), COALESCE(r.external_target, ''''), COALESCE(r.receiver_type_text, ''''), ' +
-                     '  a.mode = ''' + DSFA_MODE_READ + ''' AND a.root_kind = ''' + DSFA_ROOT_OTHER + ''' AND a.with_ctx = '''' ' +
-                     'FROM ds_field_accesses a LEFT JOIN refs r ON r.file_id = a.file_id AND r.start_line = a.line AND r.start_col = a.col ' +
-                     'LEFT JOIN call_edges e ON e.ref_id = r.id LEFT JOIN ref_receivers v ON v.ref_id = r.id ' +
-                     'LEFT JOIN ref_types t ON t.ref_id = v.receiver_ref_id WHERE a.shape = ''' + DSFA_SHAPE_ACCESSOR + '''';
-    Q.Open;
-    Q.FetchAll; // the rows are deleted below
-    while not Q.Eof do
-    begin
-      var TypeId: Int64  := Q.Fields[2].AsLargeInt;
-      var Text  : string := Q.Fields[3].AsString;
-      if (TypeId <= 0) and (Text = '') then Text:= OwnerOf(Q.Fields[4].AsString);
-      if (TypeId <= 0) and (Text = '') then Text:= Q.Fields[5].AsString; { may be a path, TQuery.SQL: no type of the name, no proof }
-      var Key   : string := if TypeId > 0 then IntToStr(TypeId) else LowerCase(Text);
-      var Other : Boolean;
-      if Q.Fields[6].AsBoolean then
-      begin
-        { 2.10: a read through a form component stays only on proof, `Edit1.Value` reads the same. Two refs may share the place. }
-        Key:= '+|' + IntToStr(Q.Fields[0].AsLargeInt) + '|' + Key;
-        if not Known.TryGetValue(Key, Other) then
-        begin
-          Other:= not AResolver.IsDataField(Q.Fields[0].AsLargeInt, TypeId, Text);
-          Known.Add(Key, Other);
-        end;
-        var Row: TPair<Int64, Integer>:= TPair<Int64, Integer>.Create(Q.Fields[0].AsLargeInt, Q.Fields[1].AsInteger);
-        var Before: Boolean;
-        Unproven.AddOrSetValue(Row, Other and (not Unproven.TryGetValue(Row, Before) or Before));
-      end
-      else
-      begin
-        if not Known.TryGetValue(Key, Other) then
-        begin
-          Other:= AResolver.IsNoDataField(TypeId, Text);
-          Known.Add(Key, Other);
-        end;
-        if Other then TakeOut(Q.Fields[0].AsLargeInt, Q.Fields[1].AsInteger);
-      end;
-      Q.Next;
-    end;
-    for var Access: TPair<TPair<Int64, Integer>, Boolean> in Unproven do
-      if Access.Value then TakeOut(Access.Key.Key, Access.Key.Value);
+    var Rejected: TArray<TRowKey>:= Misplaced(KEPT);
+    var Regained: TArray<TRowKey>:= Misplaced(FIELD_REJECTS_TABLE);
+    MoveRows(KEPT, FIELD_REJECTS_TABLE, Rejected);
+    MoveRows(FIELD_REJECTS_TABLE, KEPT, Regained);
+    Result:= Length(Rejected);
   finally
-    Del.Free;
-    Q.Free;
     Known.Free;
-    Unproven.Free;
   end;
-  Result:= Deleted;
 end;
 
 procedure TSQLiteSymbolStore.ResolveRefReceivers(const AScopeWhere, AStaleWhere: string;

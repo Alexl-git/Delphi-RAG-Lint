@@ -94,6 +94,11 @@ const
   CT_REACH: TArray<string> = [
     'reach-unused-unit=UseLib lkSecond Lib.Data.TLibKind.lkSecond',
     'reach-used-unit=UseFar lkSecond Far.TFarFlags.lkSecond'];
+  { the values of a list written at a field stand beside the record or class, as dcc32 37.0 compiles them }
+  CT_INLINE: TArray<string> = [
+    'inline-enum=12 moTwo Modes.TRec.Mode.moTwo',
+    'inline-set=13 opB Modes.TRec.Opts.opB',
+    'inline-private=14 ckTwo Modes.TCls.FKind.ckTwo'];
   { UseData.pas: a read through a component of the form has a row when the component is a data field; the gauge is none }
   CT_FIELDS: TArray<string> = [
     'field-read=17 QueryNAME read',
@@ -174,6 +179,7 @@ begin
   CheckFolder('libmember', CT_LIBMEMBER);
   CheckFolder('routine', CT_ROUTINE);
   CheckFolder('unknown', CT_UNKNOWN);
+  CheckFolder('inline', CT_INLINE);
   AFx.Run(['index', AFx.P('reach'), '--db', AFx.P('reach.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
   CheckRows(AFx, 'reach.sqlite', 'SELECT ''['' || CASE WHEN f.path LIKE ''%UseLib%'' THEN ''UseLib '' ELSE ''UseFar '' END || r.name_text || '' '' || ' +
     'COALESCE(s.qualified_name, r.external_target, ''-'') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id ' +
@@ -271,7 +277,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v300r1names');
   try
-    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names', 'libmember', 'routine', 'unknown', 'reach', 'fields'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names', 'libmember', 'routine', 'unknown', 'inline', 'reach', 'fields'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckAlias(Fx);
     CheckHelper(Fx);
     CheckNearer(Fx);
@@ -296,7 +302,7 @@ end;
 
 initialization
   TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_BOTH) + IdsOf(CT_LINE) +
-    IdsOf(CT_LIBMEMBER) + IdsOf(CT_ROUTINE) + IdsOf(CT_UNKNOWN) + IdsOf(CT_REACH) + IdsOf(CT_FIELDS) + IdsOf(CT_MAKER) + CT_LINT + CT_ENCODINGS + CT_WIDE);
+    IdsOf(CT_LIBMEMBER) + IdsOf(CT_ROUTINE) + IdsOf(CT_UNKNOWN) + IdsOf(CT_INLINE) + IdsOf(CT_REACH) + IdsOf(CT_FIELDS) + IdsOf(CT_MAKER) + CT_LINT + CT_ENCODINGS + CT_WIDE);
   TDUnitX.RegisterTestFixture(TDLTV300r1NamesTest);
 
 end.

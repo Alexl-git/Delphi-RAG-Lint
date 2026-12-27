@@ -197,18 +197,18 @@ begin
   if ALibrary = '' then Corpus.Make(Folder, 'TObject', '', ASeed)
   else Corpus.Make(Folder, 'TLibGrid', 'Lib.Grid', ASeed);
   var LibraryDb: string:= if ALibrary = '' then 'none' else ALibrary;
-  AFx.Run(['index', Folder, '--db', Followed, '--deep', '--library-db', LibraryDb]);
+  AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]);
   var Scoped: Integer:= 0;
   for var Round: Integer:= 1 to ROUNDS do
   begin
     var Done: string:= '';
     for var I: Integer:= 1 to EDITS do Done:= Done + Corpus.Edit + '; ';
-    if AFx.Run(['index', Folder, '--db', Followed, '--deep', '--library-db', LibraryDb]).Out.Contains('SCOPED pass') then Inc(Scoped);
+    if AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]).Out.Contains('SCOPED pass') then Inc(Scoped);
     { control: the index of the round before is not the index of this one }
     if Round = 2 then
       FRec.Add('edits-' + AName + '-differs', TH2.CompareDb(AFx.Work, Followed, Fresh).Code = 1, 'two different trees compare as equal');
     TH2.RemoveDb(Fresh);
-    AFx.Run(['index', Folder, '--db', Fresh, '--deep', '--library-db', LibraryDb]);
+    AFx.Run(['index', Folder, '--db', Fresh, '--library-db', LibraryDb]);
     var Diff: TH2Diff:= TH2.CompareDb(AFx.Work, Followed, Fresh);
     FRec.Add(RoundId(AName, Round), Diff.Same, Done + #13#10 + Diff.Text);
   end;
