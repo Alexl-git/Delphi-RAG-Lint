@@ -209,6 +209,7 @@ uses
   DRagLint.CLI.RenewHint
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
+  , DRagLint.Lint.SpeculativeGenerality { DropHeirsInCompanions }
   , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Core.TextBlocks { HideTextBlockLines -- the marker walk of ApplyLineMarkers }
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
@@ -7890,6 +7891,33 @@ begin
   Writeln(ErrOutput, 'drag-lint: note: --counterpart-db ' + AArgs.CounterpartDb + ' could not be opened; sent-not-handled did NOT run and unused-public-symbol counted no references from it');
 end;
 
+{ 2.10: the indexes lint-all --companion-db names, open for reading. The user named them, so one that cannot be read ends
+  the run: AError says which one and why, and the result is nil. }
+function OpenCompanionStores(const AArgs: TArgs; out AError: string): TArray<ISymbolStore>;
+begin
+  Result:= nil;
+  AError:= '';
+  for var Path: string in AArgs.CompanionDbs do
+  begin
+    var Why: string:= 'does not exist';
+    if TFile.Exists(Path) then
+    try
+      var Ok: Boolean;
+      var Store: ISymbolStore:= OpenReadOnlyStore(Path, Ok);
+      if Ok then
+      begin
+        Result:= Result + [Store];
+        Continue;
+      end;
+      Why:= 'has the format of an older version; index that project again';
+    except
+      on E: Exception do Why:= 'cannot be read: ' + E.Message;
+    end;
+    AError:= Format('ERROR: lint-all: --companion-db %s: %s. Nothing was answered.', [Why, Path]);
+    Exit(nil);
+  end;
+end;
+
 /// <summary>The findings of a lint-all run stopped by a maintenance stand-down, as the JSON array a whole run prints
 /// (rule, severity, file_path, start/end line and column, message).</summary>
 /// <param name="AFindings">The per-file findings gathered before the stand-down.</param>
@@ -8041,6 +8069,8 @@ begin
     Result:= DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
       AStore, ARules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), ALibStore, AOptIn, 0, nil,
       MakeSiblingProjectLister(AArgs), ACfg.EffectiveIdeRequiredUnits, ACounterpart);
+    var Unread: string;  // DoLintAll refused an unreadable companion before the scan
+    Result:= DropHeirsInCompanions(AStore, OpenCompanionStores(AArgs, Unread), Result);
   finally
     SibKeep .Free;
     SibOwned.Free;
@@ -8151,6 +8181,13 @@ begin
       Writeln(ErrOutput, Format('ERROR: lint-all: --shared-db does not exist: %s. Nothing was answered.', [SharedDb]));
       Exit(2);
     end;
+  var CompanionError: string;
+  OpenCompanionStores(AArgs, CompanionError);
+  if CompanionError <> '' then
+  begin
+    Writeln(ErrOutput, CompanionError);
+    Exit(2);
+  end;
   if (Length(AArgs.LibraryDbs) > 0) and (not SameText(AArgs.LibraryDbs[0], 'none')) and not TFile.Exists(AArgs.LibraryDbs[0]) then
   begin
     Writeln(ErrOutput, Format('ERROR: lint-all: --library-db does not exist: %s. Nothing was answered.', [AArgs.LibraryDbs[0]]));
