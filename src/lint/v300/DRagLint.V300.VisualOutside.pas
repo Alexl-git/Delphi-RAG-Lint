@@ -113,8 +113,11 @@ end;
 
 function IsJudged(const pObj: TVisualObject): Boolean;
 begin
-  Result:= (pObj.Parent <> nil) and (pObj.Shown = vsShown) and not pObj.Incomplete and pObj.Bounds.Known and not pObj.Bounds.Rect.IsEmpty and
-    SameText(pObj.Align, 'alNone') and not (pObj.Facts.Role in [vrBar, vrDecoration, vrPage]);
+  if (pObj.Parent = nil) or (pObj.Shown <> vsShown) or pObj.Incomplete then
+    Exit(False);
+  if not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+    Exit(False);
+  Result:= SameText(pObj.Align, 'alNone') and (pObj.Facts.Role not in [vrBar, vrDecoration, vrPage]);
 end;
 
 { A roll-out panel is stored closed and shows its children when the user opens it. }
@@ -143,8 +146,11 @@ end;
 { A parent that shows its children where the file says and cuts them at its edge. }
 function CutsChildren(const pParent: TVisualObject): Boolean;
 begin
-  Result:= (pParent.Facts.Role in [vrForm, vrPanel, vrGroup, vrPage, vrRepeater]) and not pParent.Scrolls and not pParent.Incomplete and
-    (pParent.Flag('AutoSize') <> vaYes) and not IsClosed(pParent) and pParent.Client.Known and not pParent.Client.Rect.IsEmpty;
+  if pParent.Facts.Role not in [vrForm, vrPanel, vrGroup, vrPage, vrRepeater] then
+    Exit(False);
+  if pParent.Scrolls or pParent.Incomplete or not pParent.Client.Known or pParent.Client.Rect.IsEmpty then
+    Exit(False);
+  Result:= (pParent.Flag('AutoSize') <> vaYes) and not IsClosed(pParent);
 end;
 
 { `DesignSize = (` and the two numbers in the lines behind it. The model keeps no list values, so they are read from the file. }
@@ -359,7 +365,9 @@ begin
   Look(-Part.Top, Part.Height, 0, anTop in pObj.Anchors, False, 'top');
   Look(Part.Right - Area.Right, Part.Width, Doubt, anRight in pObj.Anchors, True, 'right');
   Look(Part.Bottom - Area.Bottom, Part.Height, Doubt, anBottom in pObj.Anchors, False, 'bottom');
-  if (Sides = nil) or (WholeOnly and not Wholly) or not StaysWhereStored(pObj) or FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) then
+  if (Sides = nil) or (WholeOnly and not Wholly) then
+    Exit;
+  if not StaysWhereStored(pObj) or FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) then
     Exit;
   var Around:= Format('%s, %s %d x %d px', [NameOf(Parent), if Parent.Facts.Role = vrRepeater then 'one panel' else if Doubt > 0 then 'client area about' else 'client area', Area.Width, Area.Height]);
   var Finding:= Default(TLintFinding);
