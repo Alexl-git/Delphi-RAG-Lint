@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -31,6 +31,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`closure-captures-loop-local`](Rule-Examples-bug-patterns-a-d#closure-captures-loop-local) - Anonymous method captures a local assigned inside the loop and runs later -- every closure sees the last value
 * [`code-after-exit`](Rule-Examples-bug-patterns-a-d#code-after-exit) - Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt)
 * [`collection-modified-in-loop`](Rule-Examples-bug-patterns-a-d#collection-modified-in-loop) - Collection is modified while it is being iterated -- items are skipped or EListError is raised; iterate 'downto 0' or collect first.
+* [`comment-in-form-file`](Rule-Examples-bug-patterns-a-d#comment-in-form-file) - A comment in a text form file: the format has none, and the build stops without naming the line
 * [`compare-result-equals-literal`](Rule-Examples-bug-patterns-a-d#compare-result-equals-literal) - The CompareStr family returns any positive or negative value, not only 1 and -1: comparing the result with 1 / -1 misses most results. Test the sign (> 0, \< 0) instead.
 * [`comparison-same-operands`](Rule-Examples-bug-patterns-a-d#comparison-same-operands) - Both operands are identical -- the result is constant or the operand itself; likely a typo.
 * [`component-default-mismatch`](Rule-Examples-bug-patterns-a-d#component-default-mismatch) - Property default value differs from the value the constructor sets -- forms that kept the default load the wrong value
@@ -50,6 +51,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`dangling-else`](Rule-Examples-bug-patterns-a-d#dangling-else) - An else indented like an outer if belongs to the inner one
 * [`dataset-active-in-form`](Rule-Examples-bug-patterns-a-d#dataset-active-in-form) - A dataset is saved as open, or a connection as connected, in the form file: creating the form opens the database
 * [`dataset-edit-without-post`](Rule-Examples-bug-patterns-a-d#dataset-edit-without-post) - Dataset Edit/Append/Insert whose record is changed but never posted or cancelled
+* [`dataset-event-reenters`](Rule-Examples-bug-patterns-a-d#dataset-event-reenters) - An event of a dataset makes the dataset fire the same event again (Post in BeforePost, a move in AfterScroll), or moves or edits it in OnCalcFields; lint-all only
 * [`dataset-loop-without-disablecontrols`](Rule-Examples-bug-patterns-a-d#dataset-loop-without-disablecontrols) - A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
 * [`debug-display-placeholder`](Rule-Examples-bug-patterns-a-d#debug-display-placeholder) - DebuggerDisplay attribute placeholder names no member of the decorated type
 * [`delimited-text-without-strict`](Rule-Examples-bug-patterns-a-d#delimited-text-without-strict) - DelimitedText is parsed after Delimiter was set, but StrictDelimiter is never set in this routine: without it the list also splits at every blank and honours the quote character. Set StrictDelimiter := True next to the Delimiter assignment.
@@ -187,6 +189,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`missing-inherited-ctor`](Rule-Examples-bug-patterns-e-m#missing-inherited-ctor) - Constructor without an inherited call
 * [`missing-inherited-dtor`](Rule-Examples-bug-patterns-e-m#missing-inherited-dtor) - Destructor without an inherited call
 * [`mixed-and-or-without-brackets`](Rule-Examples-bug-patterns-e-m#mixed-and-or-without-brackets) - and and or in one condition without brackets around the and: A or B and C means A or (B and C)
+* [`modal-window-in-synchronize`](Rule-Examples-bug-patterns-e-m#modal-window-in-synchronize) - Code given to TThread.Synchronize or TThread.Queue opens a window that waits for the user, directly or through calls: other waiting calls and their threads stand still; lint-all only
 * [`money-as-float`](Rule-Examples-bug-patterns-e-m#money-as-float) - Money amount held as floating point
 * [`multiple-loop-jumps`](Rule-Examples-bug-patterns-e-m#multiple-loop-jumps) - A loop with more than one Break or Continue (Sonar S135)
 * [`mutable-dictionary-key`](Rule-Examples-bug-patterns-e-m#mutable-dictionary-key) - Dictionary key whose GetHashCode reads a field that can change after the key was added
@@ -201,6 +204,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`nil-returning-call-dereferenced`](Rule-Examples-bug-patterns-n-r#nil-returning-call-dereferenced) - Member access on the result of a Find\* routine that returns nil when nothing is found -- store the result and test it first.
 * [`nil-test-does-not-leave`](Rule-Examples-bug-patterns-n-r#nil-test-does-not-leave) - Reference tested for nil, the branch does not leave, and it is dereferenced after
 * [`nil-then-used`](Rule-Examples-bug-patterns-n-r#nil-then-used) - Reference used where it is nil on every path: after X:= nil, in the then branch of X = nil
+* [`non-ascii-literal-in-ansi-file`](Rule-Examples-bug-patterns-n-r#non-ascii-literal-in-ansi-file) - A string literal with a character outside ASCII in a file without a byte order mark: its value depends on the code page of the computer that compiles
 * [`noreturn-contract`](Rule-Examples-bug-patterns-n-r#noreturn-contract) - Code after a call to a noreturn routine, or a routine that never returns and is not declared noreturn
 * [`not-comparison-precedence`](Rule-Examples-bug-patterns-n-r#not-comparison-precedence) - 'not A = B' parses as '(not A) = B' -- likely a bug; write 'not (A = B)'.
 * [`not-implemented-stub`](Rule-Examples-bug-patterns-n-r#not-implemented-stub) - A routine whose whole body raises "not implemented" (the message says so, or the class is ENotImplemented): every call fails at run time. Virtual methods, "not supported" messages and a raise in one branch of a longer body are not reported
@@ -365,6 +369,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`object-leak`](Rule-Examples-data-flow#object-leak) - Created object is lost: no path frees it, stores it or hands it over
 * [`out-param-not-set`](Rule-Examples-data-flow#out-param-not-set) - out parameter not assigned on every path
 * [`overwrite-before-read`](Rule-Examples-data-flow#overwrite-before-read) - Value overwritten before it is read
+* [`result-record-field-not-set`](Rule-Examples-data-flow#result-record-field-not-set) - A function returns a record with a number, Boolean, enumeration, pointer or object field it did not set, and code of the project reads that field; lint-all only
 * [`used-before-assignment`](Rule-Examples-data-flow#used-before-assignment) - Variable used before assignment: no path to the use assigns it; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
 * [`write-only-local`](Rule-Examples-data-flow#write-only-local) - Local assigned but never read
 
@@ -681,6 +686,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`public-writable-field`](Rule-Examples-refactoring#public-writable-field) - SUPERSEDED by public-field -- public class field, expose via a property instead
 * [`redundant-begin-end`](Rule-Examples-refactoring#redundant-begin-end) - begin..end around a single statement; the brackets can be removed.
 * [`redundant-field-init`](Rule-Examples-refactoring#redundant-field-init) - Constructor sets a field to the value a new object already has
+* [`regex-compiled-per-call`](Rule-Examples-refactoring#regex-compiled-per-call) - A routine compiles a constant TRegEx pattern in every call, and a loop calls that routine; lint-all only
 * [`regex-created-in-loop`](Rule-Examples-refactoring#regex-created-in-loop) - A TRegEx created inside a loop from a pattern the loop does not change, by TRegEx.Create or by a static TRegEx.IsMatch / Match / Matches / Replace / Split: the pattern is compiled again on every pass. Create it once before the loop
 * [`repeated-type-switch`](Rule-Examples-refactoring#repeated-type-switch) - Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)
 * [`replace-temp-with-query`](Rule-Examples-refactoring#replace-temp-with-query) - A local of a method written once, unconditionally, from a computation over fields / properties / constants only (no local, parameter, Result or call with arguments, nothing in it written in the routine) and then only read: replace the temp with a parameterless query method. OFF by default
@@ -870,18 +876,25 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 
 ## visual
 
+* [`colour-fixed-in-code`](Rule-Examples-visual#colour-fixed-in-code) - Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
 * [`dfm-accelerator-twice`](Rule-Examples-visual#dfm-accelerator-twice) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-caption-cut`](Rule-Examples-visual#dfm-caption-cut) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
-* [`dfm-colour-fixed`](Rule-Examples-visual#dfm-colour-fixed) - A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
+* [`dfm-colour-fixed`](Rule-Examples-visual#dfm-colour-fixed) - A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
+* [`dfm-colour-half-pair`](Rule-Examples-visual#dfm-colour-half-pair) - A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
+* [`dfm-colour-ignored-by-style`](Rule-Examples-visual#dfm-colour-ignored-by-style) - The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
+* [`dfm-colour-pair-mixed`](Rule-Examples-visual#dfm-colour-pair-mixed) - A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
 * [`dfm-control-outside-parent`](Rule-Examples-visual#dfm-control-outside-parent) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
 * [`dfm-control-overlap`](Rule-Examples-visual#dfm-control-overlap) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](Rule-Examples-visual#dfm-controls-same-place) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
 * [`dfm-duplicate-tab-order`](Rule-Examples-visual#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
 * [`dfm-label-overlap`](Rule-Examples-visual#dfm-label-overlap) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-skin-differs`](Rule-Examples-visual#dfm-skin-differs) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
 * [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
-* [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only
+* [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
+* [`paint-colour-half-pair`](Rule-Examples-visual#paint-colour-half-pair) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+* [`paint-colour-not-styled`](Rule-Examples-visual#paint-colour-not-styled) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

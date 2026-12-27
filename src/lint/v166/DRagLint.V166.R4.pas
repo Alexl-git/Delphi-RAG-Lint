@@ -308,7 +308,7 @@ const
   RX_JUMP = '(?i)\b(?:goto|j\w{1,4}|loop\w{0,2}|call)\s+(?:(?:short|near|far)\s+)?';
   RX_LABEL_SECTION = '(?im)^[ \t]*label\s+([^;]+);';
   RX_RSA_CALL = '(?i)\b(\w*rsa\w*)\s*\(([^()]*)\)';
-  RX_RSA_ASSIGN = '(?i)\b\w*rsa\w*(?:bit|size|len)\w*\s*:=\s*(\d+)';
+  RX_RSA_ASSIGN = '(?i)\b(?:\w*rsa\w*|[aflp]?rsa\w*\s*\.\s*\w*?)(?:bit|size|len)\w*\s*:=\s*(\d+)';
   RX_BCRYPT_GEN = '(?i)\bBCryptGenerateKeyPair\s*\(\s*[^,()]+,\s*[^,()]+,\s*(\d+)';
   RX_CIPHER_CONTEXT = '(?i)dcp|cipher|\baes|lockbox|\bcbc|\bgcm|crypt';
   RX_IV_CALL = '(?i)\.\s*(Init|SetIV|InitIV)\s*\(';
@@ -318,7 +318,7 @@ const
   RX_CONST_SECTION = '(?is)\bconst\b((?:\s*\w+\s*(?::[^=;]+?)?=[^;]*;)+)';
   RX_CONST_NAME = '(?m)(\w+)\s*(?::[^=;]+?)?=';
   RX_ROUTINE_HEADER = '(?im)^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor)\b';
-  RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*Add(?!Client)\w*|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b';
+  RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*(?:Add\b(?!\s*\(\s*[^\s)])|Add(?!Client)\w+)|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b';
   RX_IF_NOT = '(?is)^if\s+not\b';
   RX_BEGIN_END_BLOCK = '(?is)^begin\b(.*)\bend$';
   RX_LONE_INHERITED = '(?is)^inherited\b[^;]*$';

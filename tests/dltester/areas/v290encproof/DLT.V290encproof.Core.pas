@@ -82,10 +82,23 @@ type
     Name: string;
     /// <summary>Fixture files, `name` = `text`; the text has CRLF ends and no word.</summary>
     Files: TArray<TPair<string, string>>;
-    /// <summary>The calls; arguments separated by `|`. {D} = folder, {W} = the word, {C21} = column 21, moved when there is a comment before the code. A step that starts with ? is a query: {L} = the first start_line it reported. The last one is the command under test.</summary>
+    /// <summary>The calls; arguments separated by `|`. {D} = folder, {W} = the word, {C21} = column 21, moved when there is a comment before the code. A step that starts with ? is a query: {L} = the first start_line it reported. !seed|<mask> puts the word into files an earlier step wrote and gives them the encoding of the run. !edit|<file>|<old>|<new> changes ASCII text in a file as a user would. {RUN} = the manifest of the run an earlier step recorded below the folder. The last one is the command under test.</summary>
     Steps: TArray<string>;
     /// <summary>A file that stays pure ASCII (a target that receives the text), or ''.</summary>
     AsciiFile: string;
+  end;
+
+  /// <summary>Looks at a run from the side: called with the folder just before and just after the command under test.</summary>
+  TEncWatch = class
+  public
+    /// <summary>Before the command.</summary>
+    /// <param name="pDir">The folder; it must be left as it was.</param>
+    /// <param name="pArgs">The arguments of the command.</param>
+    procedure Before(const pDir: string; const pArgs: TArray<string>); virtual;
+    /// <summary>After the command; the folder is not read again.</summary>
+    /// <param name="pDir">The folder; it may be changed.</param>
+    /// <param name="pArgs">The arguments of the command.</param>
+    procedure After(const pDir: string; const pArgs: TArray<string>); virtual;
   end;
 
   /// <summary>One comparison.</summary>
@@ -114,8 +127,11 @@ type
       FRun: TEncRunner;
       FCase: TEncCase;
       FTwins: TObjectDictionary<TEncPlace, TTwin>;
+      FRealWord: string;
+      FMixSeed: Integer;
+      FTwinWatch, FRealWatch: TEncWatch;
     class var FSerial: Integer; // numbers the scratch folders of one process
-    function Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string): TTwin;
+    function Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string; pWatch: TEncWatch): TTwin;
     function TwinOf(pPlace: TEncPlace): TTwin;
   public
     /// <summary>Prepares the proof of one case.</summary>
@@ -131,13 +147,14 @@ type
     /// <param name="pEol">Line ends.</param>
     /// <returns>The verdict.</returns>
     function Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;
-    /// <summary>For a known limit: runs the case on files with mixed line ends and expects one of them to come back with CRLF on
-    /// every line and with the right text, byte for byte.</summary>
-    /// <param name="pKind">Encoding.</param>
-    /// <param name="pPlace">Where the word is.</param>
-    /// <param name="pFile">The file, in small letters.</param>
-    /// <returns>'' when it is so, else the first difference.</returns>
-    function MixedMadeCrlf(pKind: TEncKind; pPlace: TEncPlace; const pFile: string): string;
+    /// <summary>The real word in place of EncWord; as many UTF-16 units as ENC_WORD. '' = EncWord.</summary>
+    property RealWord: string read FRealWord write FRealWord;
+    /// <summary>0 = elMixed changes the line end in a fixed step, else a random order that belongs to this number.</summary>
+    property MixSeed: Integer read FMixSeed write FMixSeed;
+    /// <summary>Watches the run on the ASCII twin; nil = none. Not owned.</summary>
+    property TwinWatch: TEncWatch read FTwinWatch write FTwinWatch;
+    /// <summary>Watches the run on the real files; nil = none. Not owned.</summary>
+    property RealWatch: TEncWatch read FRealWatch write FRealWatch;
   end;
 
 const
@@ -194,8 +211,23 @@ const
   KEPT = '-kept';
   { the braces and the space of a comment before the code }
   BEFORE_EXTRA = 3;
+  SEED_STEP = '!seed|';
+  EDIT_STEP = '!edit|';
+  RUN_MARK = '{RUN}';
+  { given to the engine as they are in every form: scripts, chart texts }
+  PLAIN = '.sql.md.jsonl';
+  PLAIN_FACTS = 'facts.json';
+  HEX_LEN = 4;
+  REPO_TEXT = '.txt';
+  { a saved report: a text of the user, not an export }
+  REPORT_NAME = 'report.txt';
   MANIFEST = 'm.json';
   WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj';
+
+function IsRepoText(const pName: string): Boolean;
+begin
+  Result:= SameText(ExtractFileExt(pName), REPO_TEXT) and not SameText(ExtractFileName(pName), REPORT_NAME);
+end;
 
 function EncWord(pKind: TEncKind): string;
 begin
@@ -329,14 +361,14 @@ begin
   end;
 end;
 
-function WithEol(const pText: string; pEol: TEncEol): string;
+function WithEol(const pText: string; pEol: TEncEol; pMixSeed: Integer): string;
 begin
   if pEol = elCrlf then Exit(pText);
   if pEol = elLf then Exit(pText.Replace(#13#10, #10));
   Result:= '';
   var Lines: TArray<string>:= pText.Split([#13#10]);
   for var I: Integer:= 0 to High(Lines) do
-    Result:= Result + Lines[I] + (if I = High(Lines) then '' else if I mod MIXED_STEP = 1 then #10 else #13#10);  // dl:ok concat-in-loop@ec41 -- a handful of short texts
+    Result:= Result + Lines[I] + (if I = High(Lines) then '' else if (if pMixSeed = 0 then I mod MIXED_STEP = 1 else Odd(THashBobJenkins.GetHashValue(I, SizeOf(I), pMixSeed))) then #10 else #13#10);  // dl:ok concat-in-loop@e468 -- a handful of short texts
 end;
 
 { hashes of lines and new GUIDs depend on the text by design: same length, neutral value }
@@ -366,6 +398,14 @@ begin
     Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C));  // dl:ok concat-in-loop@aca0 -- a handful of short texts
 end;
 
+procedure TEncWatch.Before(const pDir: string; const pArgs: TArray<string>);
+begin
+end;
+
+procedure TEncWatch.After(const pDir: string; const pArgs: TArray<string>);
+begin
+end;
+
 destructor TEncProof.TTwin.Destroy;
 begin
   Before.Free;
@@ -388,13 +428,41 @@ begin
   inherited;
 end;
 
-function TEncProof.Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string): TTwin;
+function TEncProof.Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string; pWatch: TEncWatch): TTwin;
+
+  { files an earlier step wrote in plain ASCII get the word and the encoding of the run }
+  procedure SeedFiles(const pDir, pMask: string);
+  begin
+    for var F: string in TDirectory.GetFiles(pDir, pMask, TSearchOption.soAllDirectories) do
+    begin
+      var Name: string:= Copy(F, Length(pDir) + 2);
+      TFile.WriteAllBytes(F, pMake(Name, EncSeed(Name, TEncoding.ASCII.GetString(TFile.ReadAllBytes(F)), pPlace)));
+    end;
+  end;
+
+  { pEdit = file, old text, new text; a file in UTF-16 has a zero behind every ASCII character }
+  procedure EditFile(const pDir: string; const pEdit: TArray<string>);
+  begin
+    var Path: string:= TPath.Combine(pDir, pEdit[0]);
+    var Bytes: TBytes:= TFile.ReadAllBytes(Path);
+    var Enc: TEncoding:= if Raw(Bytes).StartsWith(Raw(TEncoding.Unicode.GetPreamble)) then TEncoding.Unicode else TEncoding.ASCII;
+    var Old: string:= Raw(Enc.GetBytes(pEdit[1]));
+    if not Raw(Bytes).Contains(Old) then raise EArgumentException.Create(pEdit[0] + ' has no text ' + pEdit[1]);
+    TFile.WriteAllBytes(Path, CodePageBytes(Raw(Bytes).Replace(Old, Raw(Enc.GetBytes(pEdit[2]))), CP_BYTES));
+  end;
+
+  function RunIn(const pDir: string): string;
+  begin
+    var Runs: TArray<string>:= TDirectory.GetFiles(pDir, 'manifest.json', TSearchOption.soAllDirectories);
+    if Length(Runs) <> 1 then raise EArgumentException.CreateFmt('%d recorded runs below %s', [Length(Runs), pDir]);
+    Result:= Runs[0];
+  end;
 
   function ReadAll(const pDir: string): TState;
   begin
     Result:= TState.Create;
     for var F: string in TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories) do
-      if (WRITTEN.Contains(LowerCase(ExtractFileExt(F))) and (ExtractFileExt(F) <> '')) or SameText(ExtractFileName(F), MANIFEST) then Result.Add(LowerCase(Copy(F, Length(pDir) + 2)), TFile.ReadAllBytes(F));
+      if (WRITTEN.Contains(LowerCase(ExtractFileExt(F))) and (ExtractFileExt(F) <> '')) or MatchText(ExtractFileName(F), [MANIFEST, REPORT_NAME]) then Result.Add(LowerCase(Copy(F, Length(pDir) + 2)), TFile.ReadAllBytes(F));
   end;
 
 begin
@@ -444,10 +512,29 @@ begin
         if Hit.Success then Found:= Hit.Groups[1].Value;
         Continue;
       end;
-      Result.Run:= FRun(Step.Replace('{D}', Dir).Replace('{W}', pWord).Split(['|']), Dir);
+      if Step.StartsWith(SEED_STEP) then
+      begin
+        SeedFiles(Dir, Step.Substring(SEED_STEP.Length));
+        Continue;
+      end;
+      if Step.StartsWith(EDIT_STEP) then
+      begin
+        EditFile(Dir, Step.Substring(EDIT_STEP.Length).Split(['|']));
+        Continue;
+      end;
+      if Step.Contains(RUN_MARK) then Step:= Step.Replace(RUN_MARK, RunIn(Dir));
+      var Args: TArray<string>:= Step.Replace('{D}', Dir).Replace('{W}', pWord).Split(['|']);
+      var Watched: Boolean:= (pWatch <> nil) and (I = High(FCase.Steps));
+      if Watched then pWatch.Before(Dir, Args);
+      Result.Run:= FRun(Args, Dir);
+      if Watched then
+      begin
+        Result.After:= ReadAll(Dir);
+        pWatch.After(Dir, Args);
+      end;
       if Indexed and (I = 0) then TDirectory.Copy(Dir, Dir + KEPT);
     end;
-    Result.After:= ReadAll(Dir);
+    if Result.After = nil then Result.After:= ReadAll(Dir);
     TDirectory.Delete(Dir, True);
   except
     Result.Free;
@@ -462,8 +549,9 @@ begin
     function(pName, pText: string): TBytes
     begin
       if SameText(pName, FCase.AsciiFile) then pText:= pText.Replace(ENC_WORD, 'plain');
+      if IsRepoText(pName) then pText:= pText.Replace(#13#10, #10);
       Result:= TEncoding.ASCII.GetBytes(pText);
-    end, ENC_WORD);
+    end, ENC_WORD, FTwinWatch);
   FTwins.Add(pPlace, Result);
 end;
 
@@ -553,27 +641,14 @@ begin
   Result:= pText.Replace(ENC_WORD, pWord).Replace(UpperCase(ENC_WORD), UpperCase(pWord)).Replace(LowerCase(ENC_WORD), LowerCase(pWord));
 end;
 
-function TEncProof.MixedMadeCrlf(pKind: TEncKind; pPlace: TEncPlace; const pFile: string): string;
+{ \uXXXX for every character }
+function Escaped(const pWord: string): string;
 begin
-  var Word: string:= EncWord(pKind);
-  var Twin: TTwin:= TwinOf(pPlace);
-  if SameState(Twin.Before, Twin.After) then Exit('the command changes nothing in the twin');
-  var Real: TTwin:= Execute(pPlace,
-    function(pName, pText: string): TBytes
-    begin
-      Result:= EncBytes(WithWord(WithEol(pText, elMixed), Word), pKind);
-    end, Word);
-  try
-    { the twin has CRLF on every line }
-    var Want: string:= Raw(EncBytes(WithWord(TEncoding.ASCII.GetString(Twin.After[pFile]), Word), pKind));
-    var Got: string:= Raw(Real.After[pFile]);
-    Result:= if Want = Got then '' else FirstDifference(pFile, Want, Got);
-  finally
-    Real.Free;
-  end;
+  Result:= '';
+  for var C: Char in pWord do Result:= Result + '\u' + IntToHex(Ord(C), HEX_LEN); // dl:ok concat-in-loop@4e03 -- one word
 end;
 
-function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@99b5 -- the oracle: one guard for each allowed form of a file, read from top to bottom
+function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@5973 -- the oracle: one guard for each allowed form of a file, read from top to bottom
 begin
   Result:= Default(TEncResult);
   var Twin: TTwin:= TwinOf(pPlace);
@@ -584,25 +659,28 @@ begin
     Result.Detail := Copy(Twin.Run.Text.Trim.Replace(#13#10, ' / '), 1, DETAIL_LEN * 2);
     Exit;
   end;
-  var Word: string:= EncWord(pKind);
+  var Word: string:= if FRealWord = '' then EncWord(pKind) else FRealWord;
   { a project file is UTF-8 in every form but UTF-16 }
   var Encode: TFunc<string, string, TBytes>:=
     function(pName, pText: string): TBytes
     begin
-      if MatchText(ExtractFileExt(pName), ['.dproj', '.json']) and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
+      { a text export of a field repository is ASCII with escapes in every form }
+      if IsRepoText(pName) then Result:= TEncoding.ASCII.GetBytes(WithWord(pText, Escaped(Word)).Replace(#13#10, #10))
+      else if (PLAIN.Contains(LowerCase(ExtractFileExt(pName))) and (ExtractFileExt(pName) <> '')) or SameText(ExtractFileName(pName), PLAIN_FACTS) then Result:= TEncoding.ASCII.GetBytes(pText)
+      else if MatchText(ExtractFileExt(pName), ['.dproj', '.json']) and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
       else if SameText(pName, FCase.AsciiFile) then Result:= TEncoding.ASCII.GetBytes(pText.Replace(ENC_WORD, 'plain'))
       else Result:= EncBytes(WithWord(pText, Word), pKind);
     end;
   var Real: TTwin:= Execute(pPlace,
     function(pName, pText: string): TBytes
     begin
-      Result:= Encode(pName, WithEol(pText, pEol));
-    end, Word);
+      Result:= Encode(pName, WithEol(pText, pEol, FMixSeed));
+    end, Word, FRealWatch);
   try
     Result.Code:= Real.Run.Code;
     if SameState(Real.Before, Real.After) then
     begin
-      Result.Verdict:= if (Result.Code <> 0) or TRegEx.IsMatch(Real.Run.Text, '(?i)encod|utf-?(8|16)|ascii|not written|refus|declin|skipp') then evRefused else evSilent;
+      Result.Verdict:= if ((Result.Code <> 0) and (Real.Run.Text.Trim <> '')) or TRegEx.IsMatch(Real.Run.Text, '(?i)encod|utf-?(8|16)|ascii|not written|refus|declin|skipp') then evRefused else evSilent;
       Result.Detail := Copy(Real.Run.Text.Trim.Replace(#13#10, ' / '), 1, DETAIL_LEN * 2);
       Exit;
     end;
@@ -641,7 +719,8 @@ begin
       if pEol <> elCrlf then
       begin
         var Broken: string:= if Old = nil then '' else LineEndChanged(Was, Got);
-        if (pEol = elLf) and (Old <> nil) and Got.Contains(#13) then Broken:= 'a CRLF in an LF file';
+        { the pair, not the byte: U+1F60D holds a byte 13 in UTF-16 }
+        if (pEol = elLf) and (Old <> nil) and Got.Contains(#13#10) then Broken:= 'a CRLF in an LF file';
         if Broken <> '' then
         begin
           Result.Verdict:= evWrong;

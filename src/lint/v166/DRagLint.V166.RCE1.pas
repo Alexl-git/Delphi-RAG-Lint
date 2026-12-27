@@ -8,7 +8,7 @@ unit DRagLint.V166.RCE1;
 
   hardcoded-crypto-key (RC-E.3, CWE-321): a literal reaches a KEY position of THashSHA2/MD5/SHA1.GetHMAC (2nd argument),
     <X>.InitStr / <X>.Init (1st argument, X a TDCP_* object) or <X>.Key := (X a TIdHMAC* object). A key is a literal when
-    it is a non-empty string literal, TEncoding.<x>.GetBytes('..') / BytesOf('..') of one, or an identifier bound to a
+    it is a non-empty string literal, TEncoding.<x>.GetBytes('..') / BytesOf('..') / ToBytes('..') of one, or an identifier bound to a
     unit const with a string-literal value. IV arguments, empty literals and keys from parameters / fields / calls are
     not reported.
   raise-in-except-without-inner (RC-E.5): inside `on E: T do`, `raise <ctor>(..)` whose arguments read E.Message or
@@ -182,7 +182,7 @@ const
   RX_OPTS = [roIgnoreCase];
   RX_LITERAL = '^''((?:[^'']|'''')+)''$';
   RX_LITERAL_ANY = '^''((?:[^'']|'''')*)''$';
-  RX_WRAPPED = '^(?:TEncoding\s*\.\s*\w+\s*\.\s*GetBytes|BytesOf|AnsiToBytes|RawByteString|UTF8Encode)\s*\(\s*(.+?)\s*\)$';
+  RX_WRAPPED = '^(?:TEncoding\s*\.\s*\w+\s*\.\s*GetBytes|BytesOf|(?:IdGlobal\s*\.\s*)?ToBytes|AnsiToBytes|RawByteString|UTF8Encode)\s*\(\s*(.+?)\s*\)$';
   RX_HMAC = '\bTHash(?:SHA2|MD5|SHA1)\s*\.\s*GetHMAC(?:AsBytes)?\s*\(';
   RX_INIT = '\b(\w+)\s*\.\s*(?:InitStr|Init)\s*\(';
   RX_KEY_ASSIGN = '\b(\w+)\s*\.\s*Key\s*:=\s*';

@@ -18,7 +18,7 @@
 	.dataset-open has a trigger and a control in the fixture
 	.dataset-open with the table: only the TRIGGER-DSOPEN lines
 	.dataset-open without an index: today, the CONTROL lines are reported too
-	.dataset-open without the table: today, the CONTROL lines are reported too
+	.dataset-open without the table: the ancestry still drops the CONTROL lines
 	.exhaustive-enum-case fires on exactly the TRIGGER-ENUM lines
 	.exhaustive-enum-case has a trigger and a control in the fixture
 	.float-equality-comparison fires on exactly the TRIGGER-FLOAT lines

@@ -8,6 +8,14 @@ uses
   DRagLint.Lint.Config;
 
 type
+  /// <summary>The two lists of rule ids of a lint settings file.</summary>
+  TRuleLists = record
+    /// <summary>Ids of the list "disabled".</summary>
+    Disabled: TArray<string>;
+    /// <summary>Ids of the list "enabled".</summary>
+    Enabled: TArray<string>;
+  end;
+
   /// <summary>Pure serializer and toggle helpers for TLintConfig. All methods
   /// are class methods (no instance state). Produces / consumes exactly the
   /// JSON shape that TLintConfig.Load reads.</summary>
@@ -273,7 +281,23 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     /// <exception cref="ESettingsUnreadable">The file exists and cannot be read; it is left as it is.</exception>
-    class procedure SaveToFile(const APath: string; const ACfg: TLintConfig); static;
+    class procedure SaveToFile(const APath: string; const ACfg: TLintConfig); overload; static;
+
+    /// <summary>The rule ids of the lists "disabled" and "enabled" as they stand in the file.</summary>
+    /// <param name="APath">The settings file.</param>
+    /// <returns>Two empty lists when the file is not there.</returns>
+    /// <exception cref="ESettingsUnreadable">The file exists and cannot be read.</exception>
+    /// <exception cref="EFileNotJson">The file holds no JSON object.</exception>
+    class function ReadRuleLists(const APath: string): TRuleLists; static;
+
+    /// <summary>SaveToFile for a caller that read the lists some time ago: what another program switched on or off since then stays.</summary>
+    /// <param name="APath">The settings file.</param>
+    /// <param name="ACfg">The configuration to write.</param>
+    /// <param name="ASeen">The lists of the file when the caller began (ReadRuleLists).</param>
+    /// <remarks>Only the ids that ACfg adds to or takes out of ASeen are changed in the lists of the file; a rule that both
+    /// changed gets the value of ACfg. All other values are written as SaveToFile does.</remarks>
+    /// <exception cref="ESettingsUnreadable">The file exists and cannot be read; it is left as it is.</exception>
+    class procedure SaveToFile(const APath: string; const ACfg: TLintConfig; const ASeen: TRuleLists); overload; static;
 
     /// <summary>Removes one rule's entry from the file's "rule_overrides" block.</summary>
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
@@ -356,6 +380,8 @@ const
   PARAM_PREFIXES = 'param_prefixes';
   PARAM_EXCEPTION_CLASS = 'exception_class';
   KEY_PARAMS = 'params';
+  KEY_DISABLED = 'disabled';
+  KEY_ENABLED = 'enabled';
   KEY_INDEX_RULE = 'index-possibly-out-of-range';
   { The class the index-possibly-out-of-range fix raises when none is configured (the catalogue default). }
   DEFAULT_EXCEPTION_CLASS = 'EArgumentOutOfRangeException';
@@ -448,8 +474,8 @@ var
 begin
   Result:= TJSONObject.Create;
   // disabled / enabled arrays
-  Result.AddPair('disabled', ArrayToJsonArr(ACfg.DisabledIds));
-  Result.AddPair('enabled',  ArrayToJsonArr(ACfg.EnabledIds));
+  Result.AddPair(KEY_DISABLED, ArrayToJsonArr(ACfg.DisabledIds));
+  Result.AddPair(KEY_ENABLED,  ArrayToJsonArr(ACfg.EnabledIds));
   // "autofix" is retired (1.37.0, read and ignored): only the brake is written.
   Result.AddPair('autofix_off', ArrayToJsonArr(ACfg.AutoFixOffIds));
 
@@ -699,7 +725,7 @@ const
   KEY_NAMING     = 'naming';
   KEY_SEVERITY   = 'severity';
   KEY_THRESHOLDS = 'thresholds';
-  OWNED_KEYS: array[0..8] of string = ('disabled', 'enabled', 'autofix', 'autofix_off', KEY_SEVERITY, KEY_THRESHOLDS, KEY_NAMING,
+  OWNED_KEYS: array[0..8] of string = (KEY_DISABLED, KEY_ENABLED, 'autofix', 'autofix_off', KEY_SEVERITY, KEY_THRESHOLDS, KEY_NAMING,
     PARAM_IFDEF_ALLOW, PARAM_PLATFORM_DIVERGENT_ALLOW);
 begin
   if pExisting = nil then Exit(TJSONObject(pOwned.Clone));
@@ -722,6 +748,61 @@ function ExistingConfig(const pPath: string): TJSONObject;
 begin
   var Text: string;
   Result:= if ReadSettled(pPath, TSourceFile.ReadSettings, Text) then ParseForUpdate(pPath, Text) else nil;
+end;
+
+function IdsOf(const pRoot: TJSONObject; const pKey: string): TArray<string>;
+begin
+  Result:= nil;
+  if (pRoot = nil) or (pRoot.GetValue(pKey) is not TJSONArray) then Exit;
+  for var Item: TJSONValue in TJSONArray(pRoot.GetValue(pKey)) do Result:= Result + [Item.Value];
+end;
+
+function RuleListsOf(const pRoot: TJSONObject): TRuleLists;
+begin
+  Result.Disabled:= IdsOf(pRoot, KEY_DISABLED);
+  Result.Enabled := IdsOf(pRoot, KEY_ENABLED);
+end;
+
+{ pNow with the ids added that pMine has and pSeen has not, and without those that pSeen has and pMine has not. }
+function MergedIds(const pNow, pSeen, pMine: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var Id: string in pNow do
+    if MatchText(Id, pMine) or not MatchText(Id, pSeen) then Result:= Result + [Id];
+  for var Id: string in pMine do
+    if not MatchText(Id, pSeen) and not MatchText(Id, Result) then Result:= Result + [Id];
+end;
+
+{ pIds without those of pTaken. }
+function WithoutIds(const pIds, pTaken: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var Id: string in pIds do
+    if not MatchText(Id, pTaken) then Result:= Result + [Id];
+end;
+
+class function TLintConfigWriter.ReadRuleLists(const APath: string): TRuleLists;
+begin
+  var Root: TJSONObject:= ExistingConfig(APath);
+  try
+    Result:= RuleListsOf(Root);
+  finally
+    Root.Free;
+  end;
+end;
+
+class procedure TLintConfigWriter.SaveToFile(const APath: string; const ACfg: TLintConfig; const ASeen: TRuleLists);
+begin
+  var Held: IInterface:= LockForUpdate(APath);
+  var Now: TRuleLists:= ReadRuleLists(APath);
+  var Mine: TRuleLists;
+  Mine.Disabled:= ACfg.DisabledIds;
+  Mine.Enabled := ACfg.EnabledIds;
+  var Cfg: TLintConfig:= ACfg;
+  { a rule that stands in one list by the caller's own change leaves the other one }
+  Cfg.SetDisabled(WithoutIds(MergedIds(Now.Disabled, ASeen.Disabled, Mine.Disabled), WithoutIds(Mine.Enabled, ASeen.Enabled)));
+  Cfg.SetEnabled(WithoutIds(MergedIds(Now.Enabled, ASeen.Enabled, Mine.Enabled), WithoutIds(Mine.Disabled, ASeen.Disabled)));
+  SaveToFile(APath, Cfg);
 end;
 
 class procedure TLintConfigWriter.SaveToFile(const APath: string;

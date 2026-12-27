@@ -157,6 +157,31 @@ const
 /// <remarks>Thread-safe.</remarks>
 function IsNameCharOutsideAscii(AChar: Char): Boolean; inline;
 
+/// <summary>Whether a character can start a name of the source.</summary>
+/// <param name="AChar">The character.</param>
+/// <returns>True for a letter of ASCII, an underscore and every character of IsNameCharOutsideAscii.</returns>
+/// <remarks>Thread-safe.</remarks>
+function IsNameStart(AChar: Char): Boolean;
+
+/// <summary>Whether a character can stand inside a name of the source.</summary>
+/// <param name="AChar">The character.</param>
+/// <returns>True for a digit and for every character of IsNameStart.</returns>
+/// <remarks>Thread-safe.</remarks>
+function IsNameChar(AChar: Char): Boolean;
+
+/// <summary>A regular expression whose word classes know every name of the source. The \w and \b of TRegEx know ASCII only.</summary>
+/// <param name="APattern">The pattern. Its \w, \b, A-Za-z_ and A-Za-z0-9_ are replaced; a name inside it must be escaped or plain.</param>
+/// <returns>The pattern with RE_NAME_START and RE_NAME_CHAR in their places.</returns>
+/// <remarks>Thread-safe.</remarks>
+function NamePattern(const APattern: string): string;
+
+/// <summary>Whether two names are one to the compiler: capital and small letters are the same, outside ASCII too.</summary>
+/// <param name="AName">A name.</param>
+/// <param name="AOther">The other one.</param>
+/// <returns>True for equal names. SameText and the index fold ASCII letters only.</returns>
+/// <remarks>Thread-safe.</remarks>
+function IsSameName(const AName, AOther: string): Boolean;
+
 /// <summary>The text whose lines and columns are those the index stores: a column of the index counts characters, so a
 /// letter outside ASCII must be one character.</summary>
 /// <param name="ABytes">The bytes of the file.</param>
@@ -521,6 +546,43 @@ end; // function
 function IsNameCharOutsideAscii(AChar: Char): Boolean;
 begin
   Result:= (AChar > #127) and (AChar <> #$00A0) and (AChar <> #$FEFF);
+end;
+
+function IsNameStart(AChar: Char): Boolean;
+begin
+  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(AChar);
+end;
+
+function IsNameChar(AChar: Char): Boolean;
+begin
+  Result:= CharInSet(AChar, ['0'..'9']) or IsNameStart(AChar);
+end;
+
+function IsSameName(const AName, AOther: string): Boolean;
+begin
+  Result:= SameText(AName, AOther) or (AName.ToLowerInvariant = AOther.ToLowerInvariant);
+end;
+
+function NamePattern(const APattern: string): string;
+const
+  ESCAPE = '\';
+  WORD_EDGE = '(?:(?<=[' + RE_NAME_CHAR + '])(?![' + RE_NAME_CHAR + '])|(?<![' + RE_NAME_CHAR + '])(?=[' + RE_NAME_CHAR + ']))';
+begin
+  Result:= '';
+  var LText: string:= APattern.Replace('A-Za-z0-9_', '\w').Replace('A-Za-z_', RE_NAME_START);
+  var LInSet: Boolean:= False;
+  var I: Integer:= 1;
+  while I <= Length(LText) do
+  begin
+    var LPart: string:= LText[I];
+    if (LPart = ESCAPE) and (I < Length(LText)) then LPart:= Copy(LText, I, 2)
+    else if LPart = '[' then LInSet:= True
+    else if LPart = ']' then LInSet:= False;
+    Inc(I, Length(LPart));
+    if LPart = '\w' then LPart:= if LInSet then RE_NAME_CHAR else '[' + RE_NAME_CHAR + ']'
+    else if LPart = '\b' then LPart:= WORD_EDGE;
+    Result:= Result + LPart;
+  end;
 end;
 
 function ParsedText(const ABytes: TBytes; const AAnsiText: string): string;

@@ -15,8 +15,8 @@ unit DRagLint.V167.RCG3;
     routine). A callback that the callee runs at once (Attempt(.., procedure ..), WalkNodes, TThread.Synchronize,
     TParallel.For) sees the current value: MEASURE-ON found 12 of 12 DL samples to be such synchronous callbacks.
     A non-escaping anonymous method is searched for a nested one that escapes.
-  monitor-wait-not-in-loop (G3.3, concurrency, warning): TMonitor.Wait, or WaitFor on a local TConditionVariableCS / Mutex,
-    with no while / repeat ancestor inside the routine.
+  monitor-wait-not-in-loop (G3.3, concurrency, warning): TMonitor.Wait, or WaitFor on a TConditionVariableCS / Mutex
+    (local, field or variable of the unit), with no while / repeat ancestor inside the routine.
   raise-in-hash-or-tostring (G3.4, bug-patterns, warning): a raise that can escape an overridden Equals / GetHashCode /
     ToString (not in the try part of a try..except, not in a nested routine or anonymous method). Overloads are told apart
     by parameter count.
@@ -254,6 +254,9 @@ const
   N_VAR_ASSIGN_DEF = 'varAssignDef';
   N_VAR_DEF = 'varDef';
   N_DECL_VAR = 'declVar';
+  N_DECL_ARG = 'declArg';
+  N_DECL_FIELD = 'declField';
+  SELF_DOT = 'self.';
   N_IDENT = 'identifier';
   N_BLOCK = 'block';
   N_STATEMENTS = 'statements';
@@ -400,12 +403,14 @@ var
     if not HasTypedHandler(ATry) then Exit;
     var LRaised: Boolean:= False;
     var LFailed: Boolean:= False;
+    var LLeaves: Boolean:= False;
     var LAssigned: TList<string>:= TList<string>.Create;
     try
       for var I: Integer:= 0 to ATry.NamedChildCount - 1 do
         if ATry.NamedChild(I).NodeType = N_HANDLER then
         begin
           if Length(NodesOf(ATry.NamedChild(I), N_RAISE, False)) > 0 then LRaised:= True;
+          if TRegEx.IsMatch(MaskCode(CmpText(ASrc, ATry.NamedChild(I))), '\bExit\b', [roIgnoreCase]) then LLeaves:= True;  // dl:ok regex-created-in-loop@89ed -- one handler of one try statement
           for var LAssign: TTSNode in NodesOf(ATry.NamedChild(I), N_ASSIGNMENT, False) do
           begin
             var LLhs: TTSNode:= LAssign.ChildByField(F_LHS);
@@ -419,11 +424,13 @@ var
       for var LCall: TTSNode in NodesOf(ATry.ChildByField(F_TRY), N_CALL, False) do
         if TRegEx.IsMatch(Squash(CmpText(ASrc, LCall.ChildByField(F_ENTITY))), RE_FAIL_CALL, [roIgnoreCase]) then LFailed:= True;
       if LFailed then Exit;
-      if LAssigned.Count > 0 then
+      if (LAssigned.Count > 0) or LLeaves then
       begin
         var LAfter: string:= '';
         if (ABody.EndByte > ATry.EndByte) and (Integer(ABody.EndByte) <= Length(ASrc)) then
           LAfter:= MaskCode(TEncoding.UTF8.GetString(ASrc, Integer(ATry.EndByte), Integer(ABody.EndByte - ATry.EndByte)));
+        // the handler leaves the test, so what follows the try runs only when nothing was raised
+        if LLeaves and TRegEx.IsMatch(LAfter, '\b(Fail|FailFmt)\b', [roIgnoreCase]) then Exit;
         for var LName: string in LAssigned do
           if TRegEx.IsMatch(LAfter, '\b' + TRegEx.Escape(LName) + '\b', [roIgnoreCase]) then Exit;
       end;
@@ -587,7 +594,18 @@ var
     end;
   end;
 
-  { True when AName is a local of the routine enclosing ACall declared with a condition-variable type. }
+  { True when ADecl declares AName; AIsCondition tells whether its type is a condition variable. }
+  function Declares(const ADecl: TTSNode; const AName: string; out AIsCondition: Boolean): Boolean;
+  begin
+    var LType: string:= LastSegment(CmpText(ASrc, ADecl.ChildByField(F_TYPE)));
+    AIsCondition:= (LType = TYPE_CV_CS) or (LType = TYPE_CV_MUTEX);
+    for var I: Integer:= 0 to ADecl.NamedChildCount - 1 do
+      if (ADecl.NamedChild(I).NodeType = N_IDENT) and (Squash(CmpText(ASrc, ADecl.NamedChild(I))) = AName) then Exit(True);
+    Result:= False;
+  end;
+
+  { True when AName is a local, a field or a unit-level variable declared with a condition-variable type. A local decides
+    alone; every field and variable of that name in the unit must agree. }
   function IsConditionVariable(const ACall: TTSNode; const AName: string): Boolean;
   begin
     Result:= False;
@@ -595,13 +613,18 @@ var
     while (not LDef.IsNull) and (LDef.NodeType <> N_ROUTINE) do LDef:= LDef.Parent;
     if LDef.IsNull then Exit;
     var LWanted: string:= Squash(AName);
-    for var LDecl: TTSNode in NodesOf(LDef, N_DECL_VAR, True) + NodesOf(LDef, N_VAR_DEF, True) do
-    begin
-      var LType: string:= LastSegment(CmpText(ASrc, LDecl.ChildByField(F_TYPE)));
-      if (LType <> TYPE_CV_CS) and (LType <> TYPE_CV_MUTEX) then Continue;
-      for var I: Integer:= 0 to LDecl.NamedChildCount - 1 do
-        if (LDecl.NamedChild(I).NodeType = N_IDENT) and (Squash(CmpText(ASrc, LDecl.NamedChild(I))) = LWanted) then Exit(True);
-    end;
+    var LSelf: Boolean:= LWanted.StartsWith(SELF_DOT);
+    if LSelf then LWanted:= LWanted.Substring(Length(SELF_DOT));
+    var LIsCondition: Boolean;
+    if not LSelf then
+      for var LDecl: TTSNode in NodesOf(LDef, N_DECL_VAR, True) + NodesOf(LDef, N_VAR_DEF, True) + NodesOf(LDef, N_DECL_ARG, True) do
+        if Declares(LDecl, LWanted, LIsCondition) then Exit(LIsCondition);
+    for var LDecl: TTSNode in NodesOf(ARoot, N_DECL_FIELD, True) + NodesOf(ARoot, N_DECL_VAR, True) do
+      if Declares(LDecl, LWanted, LIsCondition) then
+      begin
+        if not LIsCondition then Exit(False);
+        Result:= True;
+      end;
   end;
 
 begin

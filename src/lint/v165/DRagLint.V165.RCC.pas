@@ -267,7 +267,7 @@ begin
   var M: TMatch:= TRegEx.Match(CmpText(FSrc, LHeader), '\b(\w+)\s*\.\s*Assign\s*\(\s*(\w+)\s*:\s*TPersistent\s*\)', RX_OPTS);
   if (not M.Success) or not AOverriders.Contains(LowerCase(M.Groups[1].Value)) then Exit;
   var LParam: string:= TRegEx.Escape(M.Groups[2].Value);
-  var LIs: TMatch:= TRegEx.Match(AMasked, '\b' + LParam + '\s+is\b', RX_OPTS);
+  var LIs: TMatch:= TRegEx.Match(AMasked, '\b' + LParam + '\s*(?:\s+is\b|\.\s*InheritsFrom\b)', RX_OPTS);
   var LFirstIs: Integer:= 0;
   if LIs.Success then LFirstIs:= LIs.Index;
   var LUnguarded: Boolean:= False;

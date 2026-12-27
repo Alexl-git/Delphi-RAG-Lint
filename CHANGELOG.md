@@ -5,7 +5,22 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.10.0 -- unreleased
 
+### Rules
+- Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles) and `comment-in-form-file` are on; `modal-window-in-synchronize`, `dataset-event-reenters` and `regex-compiled-per-call` are off.
+- `object-leak` finds a leaked object of a well-known RTL / VCL class without a platform library index; projects of old Delphi versions had no leak finding at all.
+- `datamodule-form-global` knows the DevExpress and JEDI form bases without a library; `read-never-assigned` knows `Application.CreateForm`; `with-on-temporary` knows that a component with an owner is owned; a routine that frees its parameter by `with L do Free` takes it.
+- The note "no platform library" names eight more rules as degraded, `object-leak` among them.
+
 ### Small repairs
+- A comment block that is written again keeps the line ends of its old lines in a file with mixed ends (`document`, `doc-drift`, `missing-doc`, `doc-engine-refresh`).
+- `repo gen-param-array` writes its block with the line ends of the unit.
+- `change-signature`, `create-overload`, `extract-interface`, `extract-superclass`, `move-member` and `rename` take names with letters outside ASCII, in ANSI, UTF-8 and UTF-16 files. `rename` refuses when such a name is also written in another case.
+- `rules disable` and `rules enable`, the settings page of the lint rules: two programs that change the lists at the same moment both keep their change. A 2.9 program that saves the same file is held off.
+- `parameter-always-same-value` (off) no longer reports a parameter that a wrapper took over from a Windows or RTL routine.
+- `datamodule split`: the new CreateForm line has the indent of the line before it, whatever comment stands there.
+- `document` on a UTF-16 unit keeps a caller that stands in code this project leaves out.
+- IDE: a run that is cancelled while it starts is asked to stop until it listens; before, it was killed after the grace.
+- `ask wiring` and `container-map` show `RegisterType<IFoo, TFoo>`; before, only `RegisterType<TFoo>.Implements<IFoo>` was read.
 - `exception-escapes-thread` also reports a `try..except` that raises again or handles only some classes.
 - `lint --fix` no longer counts a fix as applied that it left for the next run.
 - Fixes that are always built refuse `--no-compile-gate` instead of ignoring it.
@@ -44,7 +59,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
-- A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.
+- 2.9.0 could skip the memory rules (`handle-leak`, `raw-memory-leak` and five more), `null-compare` or the thread rules for a whole file with "Index out of bounds (1)". A memory rule that fails now costs only the routine it failed in.
+- Fewer false findings of `exception-escapes-thread`, `managed-type-raw-memory`, `dataset-open-without-close` and `taint-sql-injection`.
+- `contradictory-condition`, `virtual-method-in-constructor` and `speculative-generality` no longer take minutes on very large code; three kinds of odd files (raw ANSI text, a control character in a path of a `.dpr`, a column over 32767) no longer cost a rule.
 - A unit nested deeper than 4000 levels and a form with more than 500 objects inside each other are named and left out; index, `lint` and the language server go on with the other files. A damaged form no longer takes gigabytes of memory.
 - A rule that runs out of stack costs that rule on that file, not the whole report.
 - An include file in C or C++ is left out of the index (the log names it).

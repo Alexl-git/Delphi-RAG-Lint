@@ -16,6 +16,8 @@
 	.double stores, results and out parameters
 	.events
 	.fields and globals nobody sets, text files
+	.findings behind a place where an expression finds nothing
+	.forms and sheets that open, cursors of others
 	.freed parameters, properties
 	.getters two calls deep, private members
 	.interfaces behind a failure flag
@@ -27,12 +29,16 @@
 	.one GUID for two interfaces
 	.owners, pairs, fields
 	.reads before a value: loops, with, addresses
+	.records emptied by hand, blocks that grow
 	.registry, ciphers, command line
 	.required fields
 	.rules that are queries
 	.swallowed, constructors, floats, cursors, abstract classes
+	.table names of the catalogue, whole statements
 	.threads
+	.threads that keep every exception in
 	.threads that only ask the application
 	.unused parameters of plain methods
 	.uses clauses of other builds
 	.zeros over a new record, a library that keeps its cursors
+TDLTV290Guards28Test.OneFailedRoutineCostsOnlyItself

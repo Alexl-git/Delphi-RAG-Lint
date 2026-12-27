@@ -1,7 +1,7 @@
 unit DLT.T5cs3.ProcrunStanddown;
 
 /// <summary>Twin of tests\plugin\run_procrun_standdown.ps1 (ProcRunStandDownTests.dpr, linked in-process over src\delphi-plugin\DragLint.Plugin.ProcRun.pas): a cancel with a stand-down grace first asks the child over its control channel, and kills the tree only when the grace ends.</summary>
-/// <remarks>15 tests = the program's 15 checks (S1a-d, S2a-e, S3a-c, S4a-c). The child is DLTester1.exe itself: this unit's initialization answers `--t5cs3-standdown &lt;mode&gt;` (the program's `--child &lt;mode&gt;`) and halts before DUnitX starts. Category t5cs3.</remarks>
+/// <remarks>18 tests = the program's 15 checks (S1a-d, S2a-e, S3a-c, S4a-c) and S5a-c (2.10): a child that opens its pipe after the cancel is still asked. The child is DLTester1.exe itself: this unit's initialization answers `--t5cs3-standdown &lt;mode&gt;` (the program's `--child &lt;mode&gt;`) and halts before DUnitX starts. Category t5cs3.</remarks>
 
 interface
 
@@ -40,7 +40,7 @@ uses
   DragLint.Plugin.ProcRun;
 
 const
-  CHECKS = 15;
+  CHECKS = 18;
   CHILD_SWITCH = '--t5cs3-standdown';
   CCancelAfterMs = 1500;  // the cancel lands this long after the child starts
   CChildLifeMs   = 30000; // a child that is never stopped ends by itself after this
@@ -53,6 +53,7 @@ const
   CLateBoundMs = 12000;
   CAtOnceSlackMs = 1500;
   CPidDigits = 12;
+  CPipeLateMs = 4000;     // the "late" child has no pipe before this; its cancel lands at CCancelAfterMs
 
 procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');
 begin
@@ -64,6 +65,7 @@ end;
 procedure RunChild(const AMode: string);
 begin
   var Ctl: TControlChannel:= nil;
+  if AMode = 'late' then Sleep(CPipeLateMs);
   if AMode <> 'none' then
   begin
     Ctl:= TControlChannel.Create([], 'test', 'test');
@@ -77,7 +79,7 @@ begin
   try
     Writeln('ready ', GetCurrentProcessId);
     Flush(Output);
-    if AMode = 'honour' then
+    if (AMode = 'honour') or (AMode = 'late') then
     begin
       if (WaitForSingleObject(Ctl.RequestEvent, CChildLifeMs) = WAIT_OBJECT_0) and Ctl.StandDownRequested then
       begin
@@ -164,6 +166,10 @@ begin
   Check('S4b at once (no grace)', Ms < CCancelAfterMs + CAtOnceSlackMs, Format('ms=%d', [Ms]));
   Check('S4c the plain cancelled line, no stand-down', (Pos('cancelled; the child process tree was killed', Output) > 0)  // dl:ok pos-for-contains@557f -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     and (Pos('cancelled -- rolled back', Output) = 0), Output);  // dl:ok pos-for-contains@5d42 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Code:= RunCancelled('late', CGraceLongMs, Output, Ms);
+  Check('S5a a child without a pipe at the cancel is asked again: its own exit code', Code = CExitRolledBack, Format('code=%d ms=%d out=%s', [Code, Ms, Output]));
+  Check('S5b its "cancelled -- rolled back" line is in the output', Output.Contains('cancelled -- rolled back'), Output);
+  Check('S5c inside the 10 s grace', Ms < CCancelAfterMs + CGraceLongMs, Format('ms=%d', [Ms]));
 end;
 
 procedure TDLT5cs3ProcrunStanddownTest.SetupFixture;

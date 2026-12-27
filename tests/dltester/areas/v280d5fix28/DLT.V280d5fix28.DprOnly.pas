@@ -74,7 +74,9 @@ uses
   System.IOUtils,
   System.JSON,
   System.StrUtils,
-  System.SysUtils;
+  System.SysUtils,
+  DLT.Paths,
+  DLT.Process;
 
 const
   DB = 'x.sqlite';
@@ -113,9 +115,10 @@ end;
 
 procedure TDLTV280DprOnlyTest.OutputFolderIsMade(const pLine, pOption: string);
 begin
-  var Run: TC4Res:= FWork.Run(pLine.Split([' ']) + [pOption, 'reports\new\out.txt']);
-  Assert.IsTrue(TFile.Exists(FWork.P('reports\new\out.txt')), Run.Out);
-  Assert.IsFalse(Run.Out.Contains('FATAL'), Run.Out);
+  { always the engine program: one of these commands starts itself again, and with --output the screen stays empty }
+  var Run: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, pLine.Split([' ']) + [pOption, 'reports\new\out.txt'], FWork.Work);
+  Assert.IsTrue(TFile.Exists(FWork.P('reports\new\out.txt')), Run.Both);
+  Assert.IsFalse(Run.Both.Contains('FATAL'), Run.Both);
 end;
 
 procedure TDLTV280DprOnlyTest.StaleChartNamesTheReindexCommand;

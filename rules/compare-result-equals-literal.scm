@@ -68,3 +68,11 @@
  (#eq? @mopnem1 "<>")
  (#match? @mnem1 "^-\\s*1$"))
 
+; 2.10: S.CompareTo(T) of a string gives the difference of two characters on Windows ('a' to 'c' is -2)
+((exprBinary
+   lhs: (exprCall entity: (exprDot lhs: (identifier) @s rhs: (identifier) @fn))
+   operator: [(kEq) (kNeq)]
+   rhs: (_) @one) @warn
+ (#match? @fn "(?i)^CompareTo$")
+ (#declared-type? @s "^(?i:(System\\.)?(Unicode)?String)$")
+ (#match? @one "^-?\\s*1$"))

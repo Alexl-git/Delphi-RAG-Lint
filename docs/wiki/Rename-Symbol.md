@@ -90,7 +90,7 @@ A symbol declared inside a routine (a local, a parameter, a local constant or ty
 |---|---|
 | `receiver-untyped` | an unbound ref whose receiver has no typed ref: a subscript the index cannot type (`F()[0].X`, a generic parameter), a chain over lines, a library-only cast. A default or indexed property (`Bag[0].X`, `Bag.Items[0].X`), a `class(TList<T>)` descendant and a receiver of a library type (`Lines.Capacity`) are typed and decided (1.47) |
 | `bare-unbound` | an unbound ref with no receiver |
-| `no-ref-occurrence` | a token the index holds no ref for: an inactive `{$IFDEF}` branch, or a chain the parse dropped |
+| `no-ref-occurrence` | a token the index holds no ref for: an inactive `{$IFDEF}` branch, a chain the parse dropped, or a name with letters outside ASCII written in another case (the compiler takes both as one name, the index does not) |
 | `unresolved-ancestor`, `no-library`, `ambiguous-type` | the receiver's chain cannot be walked to its end |
 | `helper-member`, `overload-set`, `invisible-member` | the first declarer is not certainly what the compiler picks |
 | `low-confidence`, `conflicting-binding` | the resolver's binding of the token is not certain |

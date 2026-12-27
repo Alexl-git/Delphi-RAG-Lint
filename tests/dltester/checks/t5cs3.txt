@@ -409,6 +409,9 @@
 	.C13
 	.C14
 	.C15
+	.C16
+	.C17
+	.C18
 @TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck
 	.C01
 	.C02

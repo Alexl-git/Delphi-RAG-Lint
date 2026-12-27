@@ -53,6 +53,7 @@ uses
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
   DLT.RunFilter in 'common\DLT.RunFilter.pas',
   DLT.EmptyRun in 'common\DLT.EmptyRun.pas',
+  DLB.Tester in 'battery\DLB.Tester.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
@@ -1319,6 +1320,14 @@ uses
   DLT.V290encproof.Cases in 'areas\v290encproof\DLT.V290encproof.Cases.pas',
   DLT.V290encproof.Verbs in 'areas\v290encproof\DLT.V290encproof.Verbs.pas',
   DLT.V290encproof.Lsp in 'areas\v290encproof\DLT.V290encproof.Lsp.pas',
+  DLT.Area.V300writers in 'areas\v300writers\DLT.Area.V300writers.pas',
+  DLT.V300writers.Compile in 'areas\v300writers\DLT.V300writers.Compile.pas',
+  DLT.V300writers.Watch in 'areas\v300writers\DLT.V300writers.Watch.pas',
+  DLT.V300writers.Cases in 'areas\v300writers\DLT.V300writers.Cases.pas',
+  DLT.V300writers.Catalog in 'areas\v300writers\DLT.V300writers.Catalog.pas',
+  DLT.V300writers.Judge in 'areas\v300writers\DLT.V300writers.Judge.pas',
+  DLT.V300writers.Random in 'areas\v300writers\DLT.V300writers.Random.pas',
+  DLT.V300writers.Tests in 'areas\v300writers\DLT.V300writers.Tests.pas',
   DLT.Area.V290writepath29 in 'areas\v290writepath29\DLT.Area.V290writepath29.pas',
   DLT.V290writepath29.Common in 'areas\v290writepath29\DLT.V290writepath29.Common.pas',
   DLT.V290writepath29.Target in 'areas\v290writepath29\DLT.V290writepath29.Target.pas',
@@ -1349,6 +1358,8 @@ uses
   DLT.V290w59.UsesReach in 'areas\v290w59\DLT.V290w59.UsesReach.pas',
   DLT.Area.V300r2 in 'areas\v300r2\DLT.Area.V300r2.pas',
   DLT.V300r2.Lanes in 'areas\v300r2\DLT.V300r2.Lanes.pas',
+  DLT.Area.V300tails in 'areas\v300tails\DLT.Area.V300tails.pas',
+  DLT.V300tails.Limits in 'areas\v300tails\DLT.V300tails.Limits.pas',
   DLT.Area.V300tailsb in 'areas\v300tailsb\DLT.Area.V300tailsb.pas',
   DLT.V300tailsb.Tails in 'areas\v300tailsb\DLT.V300tailsb.Tails.pas',
   DLT.Area.V300r4 in 'areas\v300r4\DLT.Area.V300r4.pas',
@@ -1504,6 +1515,8 @@ uses
   DLT.V290w41.Plugin in 'areas\v290w41\DLT.V290w41.Plugin.pas',
   DLT.Area.V290silent29 in 'areas\v290silent29\DLT.Area.V290silent29.pas',
   DLT.V290silent29.Shapes in 'areas\v290silent29\DLT.V290silent29.Shapes.pas',
+  DLT.Area.V300r7 in 'areas\v300r7\DLT.Area.V300r7.pas',
+  DLT.V300r7.Variants in 'areas\v300r7\DLT.V300r7.Variants.pas',
   DLT.Area.V290w37 in 'areas\v290w37\DLT.Area.V290w37.pas',
   DLT.V290w37.Rules in 'areas\v290w37\DLT.V290w37.Rules.pas',
   DLT.Area.V290other29 in 'areas\v290other29\DLT.Area.V290other29.pas',
@@ -1548,6 +1561,8 @@ uses
   DLT.V290resolve29.WithCompiler in 'areas\v290resolve29\DLT.V290resolve29.WithCompiler.pas',
   DLT.V290resolve29.Memo in 'areas\v290resolve29\DLT.V290resolve29.Memo.pas',
   DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas',
+  DLT.Area.V300rules in 'areas\v300rules\DLT.Area.V300rules.pas',
+  DLT.V300rules.OwnFaults in 'areas\v300rules\DLT.V300rules.OwnFaults.pas',
   DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',
   DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas',
   DLT.Area.V290newrule29b in 'areas\v290newrule29b\DLT.Area.V290newrule29b.pas',
@@ -1671,7 +1686,7 @@ begin
     Results:= Runner.Execute;
     Problems:= TDLEmptyRun.Problems(Results.TestCount);
     for Problem in Problems do Writeln(ErrOutput, EMPTY_RUN_PREFIX, Problem);
-    System.ExitCode:= if Results.AllPassed and (Problems = nil) then 0 else EXIT_FAILED;
+    System.ExitCode:= if Problems <> nil then DLB_EXIT_NO_MATCH else if Results.AllPassed then 0 else EXIT_FAILED;
     Leftovers:= TDLTemp.EndRun;
     if Leftovers > 0 then Writeln(ErrOutput, 'DLTester1: run end swept ', Leftovers, ' leftover temp item(s)');
   except

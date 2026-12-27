@@ -14,7 +14,7 @@ and what a runner leaves running dies when it ends (reported as `left N process(
 | `unit-lists [--apply]` | lists the repository units a program uses and does not name (guard `v280testprojects`); `--apply` writes the entries |
 | `--harvest-labels`, `--match-parity` | parity tooling, see below |
 
-`DLBattery.exe --help` lists the options. Exit codes: 0 green, 1 red, 2 refused, 77 everything was skipped (nothing was checked).
+`DLBattery.exe --help` lists the options. Exit codes: 0 green, 1 red, 2 refused, 5 a given name (test, category, area, runner) matches nothing (also one wrong name among good ones; nothing or only the good ones ran), 77 everything was skipped (nothing was checked).
 
 ## From a fresh clone
 

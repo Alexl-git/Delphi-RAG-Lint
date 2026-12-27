@@ -46,10 +46,10 @@ begin
   try
     TT5.CopySrc(Fx, 'tests\lint-project\objleak-interproc', 'src');
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    { 2.9: object-leak holds what is proved; an object handed to a routine that does not free it is the uncertain maybe-object-leak }
+    { 2.10: a TStringList is a known class without a library, so the leak through a routine that does not free it is proved: object-leak }
     var Leaks : TArray<Integer>:= TT5.RuleLines(TT5.Json(Fx, ['check-ast', Fx.P('src\callers.pas'), '--db', Fx.Db]), 'maybe-object-leak');
     var Proved: TArray<Integer>:= TT5.RuleLines(TT5.Json(Fx, ['check-ast', Fx.P('src\callers.pas'), '--db', Fx.Db]), 'object-leak');
-    var At12: Boolean:= TT3.Has(Leaks, CLeakLine);
+    var At12: Boolean:= TT3.Has(Proved, CLeakLine);
     var At19: Boolean:= TT3.Has(Leaks, CCleanLine) or TT3.Has(Proved, CCleanLine);
     FRec.Add('leak via non-owning at 12; clean via owning at 19', At12 and not At19, 'at12=' + BoolToStr(At12, True) + ' at19=' + BoolToStr(At19, True));
   finally

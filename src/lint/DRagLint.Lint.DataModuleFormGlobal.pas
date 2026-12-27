@@ -31,15 +31,13 @@ const
 /// <param name="AStore">The project index; nil yields no findings.</param>
 /// <param name="ALibraryStore">The platform library index, or nil. It answers which library classes
 /// are forms, so a form descending from TdxRibbonForm counts (measured: the only form of Loader2025).
-/// Without it such a form is unknown and stays silent.</param>
+/// Without it only the well-known form bases (TForm, TdxForm, TdxRibbonForm, TJvForm ..) count.</param>
 /// <returns>One 'datamodule-form-global' hint per (data module unit, form variable), anchored at
 /// the first reference; the message counts the references.</returns>
 /// <remarks>
 /// Not thread-safe. A form variable named only inside an inactive {$IFDEF} branch has no
-/// ref and is not reported. T10 (v1511, measured on a Loader2025 copy): 75 findings with the platform
-/// library and 0 without is BY DESIGN, not a defect -- the only form there descends from TdxRibbonForm,
-/// which only the library can classify as a form; a run whose library lacks it cannot see the form
-/// variable. All 75 are real data-module reaches into frmLoader2019_Main.
+/// ref and is not reported. T10 (v1511, measured on a Loader2025 copy): 75 findings, all real data-module
+/// reaches into its one form, which descends from TdxRibbonForm; since 2.10 they need no platform library.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject (DRagLint.V167.DataModule.pas)</para>
 /// <para>Calls: Default, DfmBindingNote, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.ScanModule, Format, IsFormType, LowerCase, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, Trim, UpperCase, VarVisibleFrom</para>
@@ -73,7 +71,8 @@ const
   REF_READ   = 'read';
   REF_WRITE  = 'write';
   ANCESTOR_DATA_MODULE = 'TDataModule';
-  ANCESTORS_FORM: array[0..1] of string = ('TForm', 'TCustomForm');
+  { 2.10: the form bases of the common third-party libraries stand here too, so the rule finds such a form without a library index }
+  ANCESTORS_FORM: array[0..7] of string = ('TForm', 'TCustomForm', 'TdxForm', 'TdxCustomForm', 'TdxRibbonForm', 'TdxCustomRibbonForm', 'TdxFluentDesignForm', 'TJvForm');
 
 function CollectDataModuleFormGlobal(const AStore, ALibraryStore: ISymbolStore): TArray<TLintFinding>;
 var

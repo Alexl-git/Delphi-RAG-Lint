@@ -3748,8 +3748,8 @@ begin
   if Cands = nil then Exit;
   for c:= Cands.Count - 1 downto 0 do
   begin
+    if not Waiting(AState.Symbols.List[Cands[c]]) then Continue; { in the list, no copy of the record: a unit can have thousands of one name }
     Sym:= AState.Symbols[Cands[c]];
-    if not Waiting(Sym) then Continue;
     var Same: Boolean:= SameTypeParamCounts(AState, Sym, AWritten);
     if Same and not SameParams then
     begin
@@ -3760,9 +3760,10 @@ begin
   end;
   for c:= Cands.Count - 1 downto 0 do
   begin
-    i  := Cands[c];
+    i:= Cands[c];
+    if not Waiting(AState.Symbols.List[i]) then Continue;
     Sym:= AState.Symbols[i];
-    if Waiting(Sym) and ((not SameClass) or (Sym.IsClassMethod = AIsClass))
+    if ((not SameClass) or (Sym.IsClassMethod = AIsClass))
        and ((not SameParams) or SameTypeParamCounts(AState, Sym, AWritten)) then
     begin
       if (ASignature <> '') and SameText(Sym.Signature, ASignature) then
@@ -3802,10 +3803,17 @@ end; // procedure
 function FindRoutineSymbolIndex(const AState: TWalkState; const AName: string; AImplStartLine: Integer): Integer;
 var
   i      : Integer;
-  Sym    : TSymbol;
   LastSeg: string ;
   Cands  : TList<Integer>;
   c      : Integer;
+  Kinds  : TSymbolKindFilter;
+
+  function Names(const ASym: TSymbol): Boolean;
+  begin
+    Result:= (ASym.Kind in Kinds) and SameText(ASym.Name, LastSeg)
+      and (SameText(ASym.QualifiedName, AName) or ASym.QualifiedName.EndsWith('.' + AName, True));
+  end;
+
 begin
   Result:= -1;
   if AName = '' then Exit;
@@ -3814,19 +3822,17 @@ begin
   Cands:= AState.RoutineCandidates(LastSeg); { 1.63 F3: same-leaf routines only, highest index first }
   if Cands = nil then Exit;
   { METHBODY23 (2.3): an undotted body names a free routine, never a same-name method (see SetRoutineImplRange). }
-  var Kinds: TSymbolKindFilter:= if AName.Contains('.') then [skProcedure, skFunction, skMethod, skConstructor, skDestructor]
+  Kinds:= if AName.Contains('.') then [skProcedure, skFunction, skMethod, skConstructor, skDestructor]
     else [skProcedure, skFunction];
   for c:= Cands.Count - 1 downto 0 do
   begin
-    i  := Cands[c];
-    Sym:= AState.Symbols[i];
-    if (Sym.Kind in Kinds) and SameText(Sym.Name, LastSeg)
-       and (SameText(Sym.QualifiedName, AName) or Sym.QualifiedName.EndsWith('.' + AName, True)) then
+    i:= Cands[c];
+    if Names(AState.Symbols.List[i]) then
     begin
       // Exact-overload match: this defProc's start line was stamped onto its
       // symbol by SetRoutineImplRange. Prefer it; fall back to the first
       // name/qname match (records the candidate) if no line matches.
-      if (AImplStartLine > 0) and (Sym.ImplStartLine = AImplStartLine) then Exit(i);
+      if (AImplStartLine > 0) and (AState.Symbols.List[i].ImplStartLine = AImplStartLine) then Exit(i);
       if Result < 0 then Result:= i;
     end;
   end;
@@ -4073,6 +4079,14 @@ var
     Sites:= Sites + [ASite];
   end;
 
+  { The text between the angle brackets of a template node. Every argument is a node of its own: pFirst is the first one only. }
+  function TypeArgsOf(const pTpl, pEntity, pFirst: TTSNode): string;
+  begin
+    Result:= Trim(Copy(NodeText(pTpl, AState.Source), Length(NodeText(pEntity, AState.Source)) + 1, MaxInt));
+    if (Pos(',', Result) > 0) and Result.StartsWith('<') and Result.EndsWith('>') then Result:= Trim(Copy(Result, 2, Length(Result) - 2))
+    else Result:= NodeText(pFirst, AState.Source);
+  end;
+
   // The link ClassifyDiChain took for dioResolve: the first Resolve, else the first TryResolve.
   function ClassifiedResolve: Integer;
   begin
@@ -4124,12 +4138,12 @@ begin
       if (not Entity.IsNull) and (Entity.NodeType = 'exprDot') then
       begin
         RhsNode:= Entity.ChildByField('rhs');
-        AddLink(NodeText(RhsNode, AState.Source), NodeText(ArgsNode, AState.Source), Site);
+        AddLink(NodeText(RhsNode, AState.Source), TypeArgsOf(Cur, Entity, ArgsNode), Site);
         Cur:= Entity.ChildByField('lhs');
       end
       else if (not Entity.IsNull) and (Entity.NodeType = 'identifier') then
       begin
-        AddLink(NodeText(Entity, AState.Source), NodeText(ArgsNode, AState.Source), Site);
+        AddLink(NodeText(Entity, AState.Source), TypeArgsOf(Cur, Entity, ArgsNode), Site);
         Break;
       end
       else Cur:= Entity;

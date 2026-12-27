@@ -404,13 +404,13 @@ begin
   if LRow >= 0 then Result:= SWITCH_TABLE[LRow].DefaultValue;
 end;
 
-{ The file bytes as on disk. The parse buffer (ASrc) has its conditional directives blanked out (same length), so the guard lexer
+{ The file as UTF-8, as the parser gets it, so the positions of the nodes fit. The parse buffer (ASrc) has its conditional directives blanked out (same length), so the guard lexer
   must read the real file; falls back to the parse buffer when the file cannot be read. }
 function RawBytes(const AFile: string; const ASrc: TBytes): TBytes;
 begin
   Result:= ASrc;
   try
-    if FileExists(AFile) then Result:= TSourceFile.ReadAllBytes(AFile);
+    if FileExists(AFile) then Result:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile));
   except
     on Exception do Result:= ASrc;
   end;

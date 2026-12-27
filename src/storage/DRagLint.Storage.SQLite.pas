@@ -12263,6 +12263,8 @@ begin
           '  ancestor_type_args TEXT)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_symbol ON type_ancestors(symbol_id)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_name   ON type_ancestors(ancestor_name)');
+  { 2.10: the lookups by ancestor name ignore case; without this one each of them read the whole table }
+  TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_name_nocase ON type_ancestors(ancestor_name COLLATE NOCASE)');
   { v23 (extractor batch): see Schema.pas 22 -> 23. }
   TryExec('ALTER TABLE symbols ADD COLUMN generic_params TEXT');
   { 1.40 (CLASSCTOR-KIND): 1 for a routine declared with `class`; see Schema.pas.
@@ -24958,7 +24960,7 @@ const
     '  FROM symbols s JOIN files f ON f.id = s.file_id' +
     '  WHERE s.kind = ''form'' AND LOWER(SUBSTR(f.path, -4)) = ''.dfm''' +
     '  GROUP BY stem) ' +
-    'SELECT a, b, nv, nc, vn, cn,' +
+    'SELECT a, b, nv, nc, vn AS "vn::NTEXT", cn AS "cn::NTEXT",' + { NTEXT: more than 32767 characters are legal }
     '       COALESCE(t.tv, 0) AS tv, COALESCE(t.tc, 0) AS tc,' +
     '       COALESCE(dc.ncomp, 0) AS ndfm, COALESCE(dr.cls, '''') AS dfmcls ' +
     'FROM agg ' +
@@ -25205,7 +25207,7 @@ const
     '         GROUP_CONCAT(DISTINCT CASE WHEN isglob = 1 THEN n END) AS names,' +
     '         MIN(CASE WHEN isglob = 1 THEN isiface END) AS alliface' +
     '  FROM pr GROUP BY a, b) ' +
-    'SELECT a, b, ngn, names, alliface FROM agg ' +
+    'SELECT a, b, ngn, names AS "names::NTEXT", alliface FROM agg ' + { NTEXT: more than 32767 characters are legal }
     'WHERE ng > 0 AND nother = 0 ' +
     '  AND EXISTS (SELECT 1 FROM unit_uses uu' +
     '              WHERE uu.file_id = agg.a AND uu.target_file_id = agg.b) ' +
