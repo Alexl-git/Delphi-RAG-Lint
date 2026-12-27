@@ -5413,6 +5413,39 @@ begin
     if (Decl.Kind = vdkNewRule) and (not Decl.Enabled) then Result:= Result + [Decl.Id];
 end;
 
+{ DRAGLINT_PROFILE: what each query rule of the run cost. }
+procedure PrintQueryRuleTimes;
+const
+  QUERY_RULES_SHOWN = 15;
+begin
+  { SESSION 36 (P3): the .scm half broken down PER RULE. The aggregate is the
+    largest single item left in lint-all, but "114 queries cost 54 s" is not
+    something a fix can be aimed at, and the last two attempts to optimise this
+    phase from the aggregate both picked a target worth ~0. Rows are sorted by
+    cost and the tail is summarised rather than printed: the head is the point.
+    No silent cap -- the elided rows are counted and named as elided. }
+  var RuleTimes: TArray<TQueryRuleTiming>:= QueryRuleTimings;
+  if Length(RuleTimes) > 0 then
+  begin
+    var RuleTot: Double:= 0;
+    for var RT in RuleTimes do RuleTot:= RuleTot + RT.Seconds;
+    Writeln(ErrOutput, Format('    PER-RULE .scm BREAKDOWN (%d rule(s), %.2f s total)',
+      [Length(RuleTimes), RuleTot]));
+    var RuleShown: Integer:= Min(QUERY_RULES_SHOWN, Length(RuleTimes));
+    for var K:= 0 to RuleShown - 1 do
+      Writeln(ErrOutput, Format('      %-30s %9.4f s  (%d call(s), %.3f ms/call)',
+        [RuleTimes[K].RuleId, RuleTimes[K].Seconds, RuleTimes[K].Calls,
+         RuleTimes[K].Seconds * 1000 / Max(1, RuleTimes[K].Calls)]));
+    if Length(RuleTimes) > RuleShown then
+    begin
+      var Rest: Double:= 0;
+      for var K:= RuleShown to High(RuleTimes) do Rest:= Rest + RuleTimes[K].Seconds;
+      Writeln(ErrOutput, Format('      %-30s %9.4f s  (not listed)',
+        [Format('... %d cheaper rule(s)', [Length(RuleTimes) - RuleShown]), Rest]));
+    end;
+  end;
+end;
+
 var
   GNameStores: TArray<INameAnswers>; { the indexes that keep their answers by name until EndLintMemory }
 
@@ -6605,7 +6638,11 @@ begin
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
       EndLintMemory;
       Inc(DirDone);
-      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then Writeln(ErrOutput, Format('  [lint] uses clauses read %d time(s)', [InReachUsesReads]));
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+      begin
+        Writeln(ErrOutput, Format('  [lint] uses clauses read %d time(s)', [InReachUsesReads]));
+        PrintQueryRuleTimes;
+      end;
       if LintDirMode then
       begin
         DirOut.AddRange(Findings);
@@ -8328,6 +8365,11 @@ begin
   LibStore:= OpenLibraryStoreIfCurrent(LibDb, LibWhy2);
   if LibWhy2 <> '' then
     EmitStatusLine(AArgs, Format('WARNING: %s -- ownership and DCU checks degrade to project-only, and type-name-prefix ancestry falls silent for unresolved ancestors.', [LibWhy2]));
+  var NameAnswers: INameAnswers; { 2.10: the files of a project ask for the same names }
+  if not AArgs.Fix then
+    for var Asked: ISymbolStore in [Store, LibStore] do
+      if Supports(Asked, INameAnswers, NameAnswers) then NameAnswers.KeepNameAnswers;
+  NameAnswers:= nil;
   Findings:= nil;
 
   { --project: restrict the whole run to the units this project actually
@@ -8614,11 +8656,22 @@ begin
           BeatProgress(ADone, Length(FilePaths));
           ScanProgress(ADone, ALast);
         end);
-      if Pooled.Error <> '' then
+      if (Pooled.Error <> '') and (AArgs.JobsText = '') then
+      begin
+        { nobody asked for processes: this one does the run, as if there had been none; nothing of theirs has been taken over }
+        Writeln(ErrOutput, 'lint-all: note: ' + Pooled.Error + '; one process does the whole run.');  // dl:ok writeln-in-source@48f7 -- REVIEWED 2026-12-27 R8: as JobsNote above
+        Pooled:= Default(TPooledScan);
+        Jobs:= 1;
+        Feed:= FilesInOrder(Length(FilePaths));
+      end
+      else if Pooled.Error <> '' then
       begin
         EmitStatusLine(AArgs, 'ERROR: lint-all --jobs: ' + Pooled.Error + sLineBreak + 'Nothing is reported. Without --jobs one process does the whole run.');
         Exit(2);
       end;
+    end;
+    if Jobs > 1 then
+    begin
       LintStoodAt:= Pooled.StoppedAt;
       ScanIdle   := not Pooled.AnyRule;
       GScanAppend:= Pooled.AppendTicks;
@@ -9021,32 +9074,7 @@ begin
            TFlowChecker.OracleCalls(OI), TFlowChecker.OracleMisses(OI),
            100 * TFlowChecker.OracleMisses(OI) / Max(Int64(1), TFlowChecker.OracleCalls(OI))]));
     Writeln(ErrOutput, Format('    %-28s %9.4f s', ['(sum of the slots above)', (ScanTot + GScanAppend) / TStopwatch.Frequency]));
-    { SESSION 36 (P3): the .scm half broken down PER RULE. The aggregate is the
-      largest single item left in lint-all, but "114 queries cost 54 s" is not
-      something a fix can be aimed at, and the last two attempts to optimise this
-      phase from the aggregate both picked a target worth ~0. Rows are sorted by
-      cost and the tail is summarised rather than printed: the head is the point.
-      No silent cap -- the elided rows are counted and named as elided. }
-    var RuleTimes: TArray<TQueryRuleTiming>:= QueryRuleTimings;
-    if Length(RuleTimes) > 0 then
-    begin
-      var RuleTot: Double:= 0;
-      for var RT in RuleTimes do RuleTot:= RuleTot + RT.Seconds;
-      Writeln(ErrOutput, Format('    PER-RULE .scm BREAKDOWN (%d rule(s), %.2f s total)',
-        [Length(RuleTimes), RuleTot]));
-      var RuleShown: Integer:= Min(15, Length(RuleTimes));
-      for var K:= 0 to RuleShown - 1 do
-        Writeln(ErrOutput, Format('      %-30s %9.4f s  (%d call(s), %.3f ms/call)',
-          [RuleTimes[K].RuleId, RuleTimes[K].Seconds, RuleTimes[K].Calls,
-           RuleTimes[K].Seconds * 1000 / Max(1, RuleTimes[K].Calls)]));
-      if Length(RuleTimes) > RuleShown then
-      begin
-        var Rest: Double:= 0;
-        for var K:= RuleShown to High(RuleTimes) do Rest:= Rest + RuleTimes[K].Seconds;
-        Writeln(ErrOutput, Format('      %-30s %9.4f s  (not listed)',
-          [Format('... %d cheaper rule(s)', [Length(RuleTimes) - RuleShown]), Rest]));
-      end;
-    end;
+    PrintQueryRuleTimes;
     Flush(ErrOutput);
   end;
 

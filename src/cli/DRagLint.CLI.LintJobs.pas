@@ -108,11 +108,13 @@ function ScanProgressLines(ASilent: Boolean; ATotal, AScanPct: Integer): TProc<I
 function LintWorkerOfThisProcess: ILintWorker;
 
 /// <summary>How many processes scan the files.</summary>
-/// <param name="AArgs">--jobs of the run; without it the answer is 1.</param>
+/// <param name="AArgs">--jobs of the run; without it the number follows from the files, the processors and the free memory.</param>
 /// <param name="AFiles">How many files there are.</param>
-/// <param name="ANote">Why it is fewer than asked, for stderr; empty when it is not.</param>
+/// <param name="ANote">Why it is fewer than asked, for stderr; empty when it is not, and when nobody asked for a number.</param>
 /// <returns>1 = this process scans; never more than there are files.</returns>
-/// <remarks>1 for a run that repairs, and for a run inside another verb. Fewer than asked when the free memory does not hold them.</remarks>
+/// <remarks>1 for a run that repairs, and for a run inside another verb. Fewer than asked when the free memory does not hold them.
+/// Without --jobs: one process per AUTO_FILES files, at most AUTO_MAX, and a quarter of the processors stays free; so a small project
+/// is scanned by this process as before. DRAGLINT_LINT_JOBS replaces AUTO_MAX (1 = always one process).</remarks>
 function LintJobsFor(const AArgs: TArgs; AFiles: Integer; out ANote: string): Integer;
 
 /// <summary>Is the value of --jobs one that lint-all takes?</summary>
@@ -175,6 +177,11 @@ const
   DOC_MEMO_MB     = 384;
   { what stays free for this process and the rest of the computer }
   RESERVE_MB      = 2048;
+  { without --jobs: files per process (the start of one costs about as much as a few files), the most, and the part of the processors that stays free }
+  AUTO_FILES      = 40;
+  AUTO_MAX        = 8;
+  AUTO_FREE_PART  = 4;
+  AUTO_ENV        = 'DRAGLINT_LINT_JOBS'; { AUTO_MAX }
   TEST_LIMIT_ENV  = 'DRAGLINT_TEST_LINT_SCAN_MB'; { test seam: LIMIT_MB }
   TEST_FREE_ENV   = 'DRAGLINT_TEST_AVAIL_PHYS_MB'; { test seam: the free memory }
   BYTES_PER_MB    = 1024 * 1024;
@@ -561,20 +568,29 @@ begin
   Result:= False;
 end;
 
+{ How many processes a run without --jobs may use, at least 1: AFiles files, AProcessors logical processors, AMost the
+  highest number. The free memory is not looked at. }
+function AutoLintJobs(AFiles, AProcessors, AMost: Integer): Integer;
+begin
+  Result:= Max(1, Min(AMost, Min(AFiles div AUTO_FILES, AProcessors - AProcessors div AUTO_FREE_PART)));
+end;
+
 function LintJobsFor(const AArgs: TArgs; AFiles: Integer; out ANote: string): Integer;
 begin
   ANote := '';
-  Result:= Max(1, Min(AArgs.Jobs, AFiles));
+  var Asked: Boolean:= AArgs.JobsText <> '';
+  Result:= if Asked then Max(1, Min(AArgs.Jobs, AFiles))
+    else AutoLintJobs(AFiles, TThread.ProcessorCount, Min(MAX_SCAN_PROCESSES, StrToIntDef(GetEnvironmentVariable(AUTO_ENV), AUTO_MAX)));
   if Result = 1 then Exit;
   if AArgs.Fix or not RunIsLintAllItself(AArgs) then
   begin
-    ANote:= Format('lint-all: note: --jobs %d: one process scans (%s)', [AArgs.Jobs,
+    if Asked then ANote:= Format('lint-all: note: --jobs %d: one process scans (%s)', [AArgs.Jobs,
       if AArgs.Fix then 'a run with --fix' else 'the run is part of another command']);
     Exit(1);
   end;
   var Free: Int64:= FreeMemoryMB;
   var Fit : Integer:= Max(1, Min(Int64(Result), (Free - RESERVE_MB) div PLAN_MB));
-  if Fit < Result then
+  if Asked and (Fit < Result) then
     ANote:= Format('WARNING: lint-all: --jobs %d: %d MB of memory are free, enough for %d scan process%s of %d MB (%d MB stay free)',
       [AArgs.Jobs, Free, Fit, IfThen(Fit = 1, '', 'es'), PLAN_MB, RESERVE_MB]);
   Result:= Fit;

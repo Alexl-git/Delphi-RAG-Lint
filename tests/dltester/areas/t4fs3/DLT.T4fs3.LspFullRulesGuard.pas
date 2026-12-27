@@ -324,7 +324,7 @@ begin
       FRec.Add('flag ON: source is drag-lint (unowned)', On_.Out.Contains('"source":"drag-lint (unowned)"'));
       var M: TMatch:= TRegEx.Match(On_.Err, 'drag-lint lsp: full-rules (.+) (\d+) ms (\d+) findings');
       FRec.Add('flag ON: stderr carries the cost line with numeric ms and count', M.Success, '[' + M.Value + ']');
-      FRec.Add('flag ON: reported finding count equals the published diagnostic count', M.Success and (StrToIntDef(M.Groups[3].Value, -1) = TRegEx.Matches(On_.Out, '"source":"drag-lint').Count));
+      FRec.Add('flag ON: reported finding count equals the published diagnostic count', M.Success and (StrToIntDef(M.Groups[3].Value, -1) = TRegEx.Matches(On_.Out.Substring(On_.Out.LastIndexOf('publishDiagnostics')), '"source":"drag-lint').Count));
       var Cl: TRun:= RunLsp(Fx, Clean, Db, ['--full-rules']);
       FRec.Add('flag ON, clean fixture: publishes an empty diagnostics array', Cl.Out.Contains('"diagnostics":[]'));
       var Mc: TMatch:= TRegEx.Match(Cl.Err, 'full-rules (.+) (\d+) ms (\d+) findings');

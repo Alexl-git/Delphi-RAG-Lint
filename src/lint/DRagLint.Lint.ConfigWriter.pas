@@ -793,7 +793,7 @@ end;
 
 class procedure TLintConfigWriter.SaveToFile(const APath: string; const ACfg: TLintConfig; const ASeen: TRuleLists);
 begin
-  var Held: IInterface:= LockForUpdate(APath);
+  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local@9784 -- REVIEWED 2026-12-27 TAILS300: scope guard -- releasing it at the end of the routine is its use
   var Now: TRuleLists:= ReadRuleLists(APath);
   var Mine: TRuleLists;
   Mine.Disabled:= ACfg.DisabledIds;
