@@ -5,6 +5,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.10.0 -- unreleased
 
+### Rules
+- Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles) and `comment-in-form-file` are on; `modal-window-in-synchronize`, `dataset-event-reenters` and `regex-compiled-per-call` are off.
+
 ### Small repairs
 - A comment block that is written again keeps the line ends of its old lines in a file with mixed ends (`document`, `doc-drift`, `missing-doc`, `doc-engine-refresh`).
 - `repo gen-param-array` writes its block with the line ends of the unit.
