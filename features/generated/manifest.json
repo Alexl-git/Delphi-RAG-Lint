@@ -12401,6 +12401,46 @@
       }
     },
     {
+      "id": "v300-visual-ideas",
+      "title": "Letters, colours and fonts of a form (four rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "summary": "Finds doubled Alt keys across a form, texts whose colour is close to their background, fixed colours, and forms that mix fonts",
+      "intro": "Read this to see what the four rules compare, how they share the work with the older letter rules, and what they found in real forms.",
+      "help": {
+        "what": "Four lint rules, all off, in the category visual. dfm-accelerator-twice compares the Alt keys of controls in different containers, ancestor forms and frames. dfm-text-low-contrast compares the colour of a text with its background. dfm-colour-fixed and dfm-mixed-fonts give one finding per form.",
+        "when": "Use them before a release, before you add a dark theme, and after forms were put together from older ones. No form has to be opened.",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-accelerator-twice,dfm-text-low-contrast",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
+      },
+      "wikiPage": "visual-ideas",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-accelerator-twice,dfm-text-low-contrast"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which Alt keys of a form are used twice?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-accelerator-twice"
+        },
+        {
+          "ask": "Which texts are hard to read on their background?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-text-low-contrast"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.8.0",
+        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+      }
+    },
+    {
       "id": "v240-stale-index-reindex",
       "title": "lint / lint-all refresh a stale project index first (--no-reindex)",
       "group": "linting",
@@ -22163,7 +22203,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n798 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n802 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -49209,6 +49249,26 @@
         "wikiAnchor": "destructor-without-override"
       },
       {
+        "id": "rule.dfm-accelerator-twice",
+        "title": "dfm-accelerator-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by d... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-accelerator-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-accelerator-twice"
+      },
+      {
         "id": "rule.dfm-action-and-onclick",
         "title": "dfm-action-and-onclick",
         "group": "linting",
@@ -49287,6 +49347,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-class-not-component"
+      },
+      {
+        "id": "rule.dfm-colour-fixed",
+        "title": "dfm-colour-fixed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-fixed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-fixed"
       },
       {
         "id": "rule.dfm-component-unused",
@@ -49589,6 +49669,26 @@
         "wikiAnchor": "dfm-master-without-fields"
       },
       {
+        "id": "rule.dfm-mixed-fonts",
+        "title": "dfm-mixed-fonts",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-mixed-fonts"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-mixed-fonts"
+      },
+      {
         "id": "rule.dfm-password-edit-unmasked",
         "title": "dfm-password-edit-unmasked",
         "group": "linting",
@@ -49687,6 +49787,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-text-cut"
+      },
+      {
+        "id": "rule.dfm-text-low-contrast",
+        "title": "dfm-text-low-contrast",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-text-low-contrast"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-text-low-contrast"
       },
       {
         "id": "rule.di-build-missing",

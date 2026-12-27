@@ -309,6 +309,7 @@ uses
   , DRagLint.V270.PathRules
   , DRagLint.V290.NewaRules
   , DRagLint.V300.VisualCut
+  , DRagLint.V300.VisualIdeas
   , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
   , DRagLint.V200.RuleSec2
@@ -528,6 +529,7 @@ begin
     Lane('NEWA29',   TV290NewaRules.Catalog, NoFileCheck, TV290NewaRules.CheckDfm, NoBytesCheck, TV290NewaRules.CheckProject),
     Lane('NEWB29',   TV290NewbRules.Catalog, TV290NewbRules.CheckFile, NoFileCheck, NoBytesCheck, TV290NewbRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
+    Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),

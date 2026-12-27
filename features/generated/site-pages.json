@@ -584,7 +584,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "31695cddd164b44097873c262beb33b653b2949bd6de31d127c4023abc2fd963",
+    "hash": "2c7bca563c6b1509b11470cb670fab765ea88e4de52a6ccb1b6b541411bb673d",
     "version": "2.8.0"
   },
   "features/fix-all-reliability.md": {
@@ -592,7 +592,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "86236f98ae810a5b61e545e44c640199e1aacb00888e694f751905c39c1c4dbb",
+    "hash": "920bdb106fdcfc2697138b5911624fa72edace895e9c89bf9a03603b5ceda522",
     "version": "2.8.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -1096,8 +1096,8 @@
     "version": "2.8.0"
   },
   "features/quick-start.md": {
-    "hash": "48aa06086374b2b17465fc0c42fb3dd4b20ce45a89917553aa9addde3956fd75",
-    "version": "2.6.0"
+    "hash": "7b518d081531cf8347e741ce36a7795dcc2d5223e5f55a696fe52e7bdb800f33",
+    "version": "2.8.0"
   },
   "features/read-never-assigned.md": {
     "hash": "7686e3ce27dd9504acacf6d6a6850574ceabd6714eb6e33bea9d4d9e09b71d35",
@@ -1416,7 +1416,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "8eabf49ac84e417bbd37bb42650a1a3f7258a13881182ff4c73d1691569b5dc6",
+    "hash": "755316e4a8caa74523cb33b264cdce621eb1ab23c49be1d2081a13de2e39d8d5",
     "version": "2.8.0"
   },
   "features/team-export.md": {
@@ -1934,6 +1934,10 @@
   "features/v300-visual-cut.md": {
     "hash": "65533fb5e6c2b8a4a965300281203ee1fb0c984b4e1b860a37a44d16d657172f",
     "version": "2.9.0"
+  },
+  "features/v300-visual-ideas.md": {
+    "hash": "42b7605a28049cd37564f0e4769d67e0614e3cd9a1af675d1d8a6e609a3e4bbe",
+    "version": "2.8.0"
   },
   "features/verify-before-write.md": {
     "hash": "b2efddfddbf3ed762e3e0fbb015cb618df81448a72f9a5336dd3ba1c17fecdb9",

@@ -158,7 +158,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**798 rules. 166 have an auto-fix. 468 are on by default.** 637 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**802 rules. 166 have an auto-fix. 468 are on by default.** 641 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -184,8 +184,8 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 77 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
-| visual | 5 | - |
-| **Total** | **798** | **166** |
+| visual | 6 | - |
+| **Total** | **802** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -262,6 +262,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Initialization reaching a unit that initializes later (lint rule)](init-order-hazard) | `lint-all` |  |
 | [Interface and object mixing across routines rule](v169-alias-mixing-rule) | `lint` |  |
 | [Interfaced object set to nil (lint rule)](interfaced-object-nil-leak) | `lint-all` |  |
+| [Letters, colours and fonts of a form (four rules)](visual-ideas) | `lint-all` | experimental |
 | [lint / lint-all refresh a stale project index first (--no-reindex)](stale-index-reindex) | `lint`; `lint-all` |  |
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
 | [Lint only what changed since a revision](lint-changed-since) | `lint-all` |  |
@@ -289,7 +290,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 798 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 802 rules, 166 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |

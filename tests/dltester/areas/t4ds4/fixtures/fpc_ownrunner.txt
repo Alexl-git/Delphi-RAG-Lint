@@ -362,3 +362,7 @@ form-unit-not-marked	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
 form-mark-without-form-file	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
 dfm-text-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas
 dfm-caption-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas
+dfm-accelerator-twice	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
+dfm-text-low-contrast	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
+dfm-colour-fixed	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
+dfm-mixed-fonts	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas

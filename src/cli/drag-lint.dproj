@@ -950,6 +950,7 @@
         <DCCReference Include="..\visual\DRagLint.Visual.Simulate.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualRun.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualCut.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.VisualIdeas.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualChecks.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontFacts.pas"/>

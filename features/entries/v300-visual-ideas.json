@@ -1,0 +1,41 @@
+{
+  "id": "v300-visual-ideas",
+  "title": "Letters, colours and fonts of a form (four rules)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.10.0",
+  "summary": "Finds doubled Alt keys across a form, texts whose colour is close to their background, fixed colours, and forms that mix fonts",
+  "intro": "Read this to see what the four rules compare, how they share the work with the older letter rules, and what they found in real forms.",
+  "help": {
+    "what": "Four lint rules, all off, in the category visual. dfm-accelerator-twice compares the Alt keys of controls in different containers, ancestor forms and frames. dfm-text-low-contrast compares the colour of a text with its background. dfm-colour-fixed and dfm-mixed-fonts give one finding per form.",
+    "when": "Use them before a release, before you add a dark theme, and after forms were put together from older ones. No form has to be opened.",
+    "example": "drag-lint lint-all --db App.sqlite --enable dfm-accelerator-twice,dfm-text-low-contrast",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
+  },
+  "wikiPage": "visual-ideas",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable dfm-accelerator-twice,dfm-text-low-contrast"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which Alt keys of a form are used twice?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-accelerator-twice"
+    },
+    {
+      "ask": "Which texts are hard to read on their background?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-text-low-contrast"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+  }
+}

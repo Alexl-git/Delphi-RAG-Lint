@@ -157,6 +157,10 @@ dfm-property-not-declared	0	any
 dfm-required-field-without-control	0	any
 dfm-tab-order-not-visual	0	any
 dfm-text-cut	0	any
+dfm-accelerator-twice	0	any
+dfm-text-low-contrast	0	any
+dfm-colour-fixed	0	any
+dfm-mixed-fonts	0	any
 di-build-missing	0	any
 di-captive-dependency	0	any
 di-duplicate-registration	0	any
