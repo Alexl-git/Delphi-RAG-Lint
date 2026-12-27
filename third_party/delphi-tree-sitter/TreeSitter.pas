@@ -7,6 +7,11 @@ uses
   , TreeSitterLib
   ;
 
+const
+  /// <summary>The deepest syntax tree a parse returns, in levels; a deeper one raises ETreeTooDeep.</summary>
+  /// <remarks>The deepest tree of about 30000 real units has 818 levels (a chain of 810 concatenations).</remarks>
+  MAX_TREE_DEPTH = 4000;
+
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -15,6 +20,8 @@ type
   /// </remarks>
   ETreeSitterException = Exception;
 
+  /// <summary>The source is nested deeper than MAX_TREE_DEPTH; the message gives the line where the limit is passed.</summary>
+  ETreeTooDeep = class(Exception);
 
   //some aliases, so TreeSitterLib is not needed in uses clause
   /// <remarks>
@@ -1426,6 +1433,46 @@ begin
   if Length(PTSInputReadPayLoad(payload)^.Buffer) = 0 then Result:= nil else Result:= PAnsiChar(@PTSInputReadPayLoad(payload)^.Buffer[0]);
 end;
 
+{ 2.10 R6: every walk over a tree recurses, and the query cursor of tree-sitter counts levels in 16 bits: 30000 nested begin..end
+  ended a lint run with a stack overflow and no message, 150000 levels with a failed C assert. A stack overflow cannot be survived
+  reliably, so a tree that deep is refused here, where every caller already handles a failed parse of one file. }
+procedure CheckNesting(ATree: PTSTree);
+begin
+  var Cursor: TSTreeCursor:= ts_tree_cursor_new(ts_tree_root_node(ATree));
+  try
+    var Depth: Integer:= 0;
+    repeat
+      if ts_tree_cursor_goto_first_child(@Cursor) then
+      begin
+        Inc(Depth);
+        if Depth <= MAX_TREE_DEPTH then Continue;
+        var Line: Cardinal:= TSPoint(ts_node_start_point(ts_tree_cursor_current_node(@Cursor))).row + 1;
+        raise ETreeTooDeep.CreateFmt('nesting too deep: more than %d levels at line %d, the file is not read', [MAX_TREE_DEPTH, Line]);
+      end;
+      while (Depth > 0) and not ts_tree_cursor_goto_next_sibling(@Cursor) do
+      begin
+        ts_tree_cursor_goto_parent(@Cursor);
+        Dec(Depth);
+      end;
+    until Depth = 0;
+  finally
+    ts_tree_cursor_delete(@Cursor);
+  end;
+end;
+
+{ The tree object of a finished parse; raises (and frees the tree) when it is nested too deep. }
+function CheckedTree(ATree: PTSTree): TTSTree;
+begin
+  Result:= TTSTree.Create(ATree);
+  if ATree = nil then Exit;
+  try
+    CheckNesting(ATree);
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
 function TTSParser.Parse(AParseReadFunction: TTSParseReadFunction; AEncoding: TTSInputEncoding; const AOldTree: TTSTree): TTSTree;
 var
   tsi    : TSInput           ;
@@ -1435,7 +1482,7 @@ begin
   tsi.payload:= @payload;
   tsi.read    := TSInputRead;
   tsi.encoding:= AEncoding;
-  Result:= TTSTree.Create(ts_parser_parse(FParser, AOldTree.TreeNilSafe, tsi));
+  Result:= CheckedTree(ts_parser_parse(FParser, AOldTree.TreeNilSafe, tsi));
 end;
 
 function TTSParser.ParseString(const AString: string; const AOldTree: TTSTree): TTSTree;
@@ -1449,7 +1496,7 @@ begin
   if len > 0 then Tree:= ts_parser_parse_string_encoding(FParser, AOldTree.TreeNilSafe, @bytes[0], len, TSInputEncodingUTF16) else
     raise ETreeSitterException.Create('Cannot parse empty string');
   if Tree = nil then raise ETreeSitterException.Create('Faild to parse string');
-  Result:= TTSTree.Create(Tree);
+  Result:= CheckedTree(Tree);
 end;
 
 procedure TTSParser.Reset;
@@ -1885,7 +1932,7 @@ begin
   ReallocMem(Result, SizeOf);
 end;
 
-{ 2.9: tree-sitter.dll is built with its C asserts. The C runtime does not know what a Delphi host is, so a failing assert
+{ 2.10 R6: tree-sitter.dll is built with its C asserts. The C runtime does not know what a Delphi host is, so a failing assert
   opened a modal "Assertion failed!" window and the process waited until somebody clicked, also under an editor, a test or a
   script. In a console host the text goes to stderr and the process ends with 0xC0000409; no window of the system for a crash
   either. A window program keeps both. }

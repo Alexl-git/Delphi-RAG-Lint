@@ -494,6 +494,7 @@ begin
     PF.Src:= ApplyPreprocess(PF.RawSrc, AFile);
     Parser:= TTSParser.Create;
     try
+    try
       Parser.Language:= tree_sitter_delphi13;
       PF.Tree:= Parser.Parse(
         function (AByteIndex: UInt32; APosition: TTSPoint; var ABytesRead: UInt32): TBytes
@@ -507,6 +508,9 @@ begin
           Move(PF.Src[AByteIndex], Result[0], Remaining);
           ABytesRead:= Remaining;
         end, TTSInputEncoding.TSInputEncodingUTF8);
+    except
+      on E: ETreeTooDeep do TSourceFile.Report(AFile, E.Message); { 2.10: named once, then as an unreadable file: no tree }  // dl:ok function-result-ignored -- the file has no tree whether or not a hook took the report
+    end;
     finally
       Parser.Free; { the tree outlives the parser }
     end;

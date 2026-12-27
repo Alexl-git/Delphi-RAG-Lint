@@ -346,7 +346,7 @@ begin
     else if Settings then ' Nothing was done: with other settings than yours the answer would be another one.'
     else ' This command needs the file.';
   WriteCliError(if Settings then CLI_ERR_UNREADABLE_SETTINGS else CLI_ERR_UNREADABLE_FILE,
-    Why.TrimRight(['.']) + '.' + Tail + ' Close the program that holds the file and run again.',
+    Why.TrimRight(['.']) + '.' + Tail + (if pError is ESourceTooDeep then '' else ' Close the program that holds the file and run again.'),
     GJson or CommandLineWantsJson, 'file', Path);
 end;
 

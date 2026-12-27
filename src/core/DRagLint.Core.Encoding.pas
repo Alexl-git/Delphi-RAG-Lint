@@ -152,6 +152,9 @@ type
   /// unhandled one into error[unreadable-file] and exit 2 instead of FATAL.</remarks>
   ESourceUnreadable = class(EInOutError);
 
+  /// <summary>2.10: a source that was read and is nested too deep to be analysed. Path names the file.</summary>
+  ESourceTooDeep = class(ESourceUnreadable);
+
   /// <summary>A change that was not written: a file of it cannot hold the new text, or would lose characters. Nothing of the
   /// change is on disk.</summary>
   /// <remarks>The command line turns an unhandled one into "REFUSED (not-written)" and exit 2 instead of FATAL.</remarks>
