@@ -237,10 +237,11 @@ begin
 end;
 
 { Two units declare TTwice, Use names it and uses neither. With one of the two gone the name has one meaning in the index.
-  Unknown.Order is bound to nothing; whether it takes ByName itself is read from the routines called Order: one, in unit Two. }
+  S.Order takes ByName itself, not its result; with the method renamed the call is bound to nothing and the name is no address. }
 procedure TDLTV300r1EditsTest.CheckTwice(AFx: TC4Fx);
 const
   FILLERS = 5;
+  MESSAGE_LEN = 160;
   ORDER_TYPES = '  TLess = function(A: Integer): Integer;'#13#10'  TSorted = class'#13#10'    procedure Order(A: TLess);'#13#10'  end;'#13#10;
   ORDER_BODY  = 'procedure TSorted.Order(A: TLess);'#13#10'begin'#13#10'end;'#13#10;
 begin
@@ -253,19 +254,20 @@ begin
       TEncoding.ASCII);
   for var I: Integer:= 1 to FILLERS do
     TFile.WriteAllText(TPath.Combine(Folder, Format('Use%d.pas', [I])), Format('unit Use%d;', [I]) + #13#10'interface'#13#10'procedure Run;'#13#10 +
-      'implementation'#13#10'var'#13#10'  G: TTwice;'#13#10'function ByName(A: Integer): Integer;'#13#10'begin'#13#10'  Result:= A;'#13#10'end;'#13#10'procedure Run;'#13#10'var'#13#10'  T: TTwice;'#13#10'begin'#13#10'  T:= G;'#13#10 +
-      '  T.GoOne;'#13#10'  Unknown.Order(ByName);'#13#10'end;'#13#10'end.'#13#10, TEncoding.ASCII);
+      'implementation'#13#10'var'#13#10'  G: TTwice;'#13#10'function ByName(A: Integer): Integer;'#13#10'begin'#13#10'  Result:= A;'#13#10'end;'#13#10'procedure Run;'#13#10'var'#13#10'  T: TTwice;'#13#10'  S: TSorted;'#13#10'begin'#13#10'  T:= G;'#13#10 +
+      '  T.GoOne;'#13#10'  S.Order(ByName);'#13#10'  if ByName(1) = 1 then Exit;'#13#10'end;'#13#10'end.'#13#10, TEncoding.ASCII);
   var Second: string:= TPath.Combine(Folder, 'Two.pas');
   var Text: string:= TFile.ReadAllText(Second);
-  for var Step: string in ['away', 'back'] do
+  for var Step: string in ['away', 'back', 'renamed'] do
   begin
     AFx.Run(['index', Folder, '--db', AFx.P('twice-followed.sqlite'), '--library-db', 'none']);
-    if Step = 'away' then TFile.Delete(Second) else TFile.WriteAllText(Second, Text, TEncoding.ASCII);
+    if Step = 'away' then TFile.Delete(Second)
+    else TFile.WriteAllText(Second, if Step = 'renamed' then Text.Replace('Order', 'Sorter') else Text, TEncoding.ASCII);
     var Said: string:= AFx.Run(['index', Folder, '--db', AFx.P('twice-followed.sqlite'), '--library-db', 'none']).Out;
     TH2.RemoveDb(AFx.P('twice-fresh.sqlite'));
     AFx.Run(['index', Folder, '--db', AFx.P('twice-fresh.sqlite'), '--library-db', 'none']);
     var Diff: TH2Diff:= TH2.CompareDb(AFx.Work, AFx.P('twice-followed.sqlite'), AFx.P('twice-fresh.sqlite'));
-    FRec.Add(TWICE + '-' + Step, Diff.Same and Said.Contains('SCOPED pass'), Diff.Text);
+    FRec.Add(TWICE + '-' + Step, Diff.Same and Said.Contains('SCOPED pass'), Diff.Text + ' ' + Copy(Said, Pos('whole database', Said), MESSAGE_LEN));
   end;
 end;
 
@@ -296,7 +298,7 @@ end;
 
 function CheckIds: TArray<string>;
 begin
-  Result:= [TWICE + '-away', TWICE + '-back'];
+  Result:= [TWICE + '-away', TWICE + '-back', TWICE + '-renamed'];
   for var Name: string in [CHAIN_PLAIN, CHAIN_LIB] do
   begin
     for var Round: Integer:= 1 to ROUNDS do Result:= Result + [RoundId(Name, Round)];

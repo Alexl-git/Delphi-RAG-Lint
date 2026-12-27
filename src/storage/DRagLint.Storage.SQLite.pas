@@ -15271,7 +15271,7 @@ end;
 
 { 2.10: a type name that one unit declares is taken for a type from anywhere (a unit list may be short), one that two units
   declare is not. So a declaration that came or went decides what a name means in units that never saw it: the refs typed by
-  such a name go into temp.dl_scope_refs. }
+  such a name go into temp.dl_scope_refs, and with them all refs of their routines, a member of such a value above all. }
 procedure TSQLiteSymbolStore.AddRefsOfTypeNames;
 
   procedure Note(const AName: string);
@@ -15287,13 +15287,16 @@ begin
   for var N: string in FScopeTypesAfter.Keys do
     if not FScopeTypesBefore.ContainsKey(N) then Note(N);
   if CountOf('SELECT count(*) FROM temp.dl_scope_types') = 0 then Exit;
-  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IN ' +
-    '(SELECT id FROM symbols WHERE name COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_types)) UNION ALL ' +
+  FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_scope_typed');
+  FConn.ExecSQL('CREATE TEMP TABLE dl_scope_typed AS SELECT ref_id AS r FROM ref_types WHERE type_symbol_id IN ' +
+    '(SELECT id FROM symbols WHERE name COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_types)) UNION ' +
     'SELECT ref_id FROM ref_types WHERE type_symbol_id IS NULL AND type_qname COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_types)');
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT r FROM temp.dl_scope_typed UNION SELECT id FROM refs WHERE enclosing_symbol_id IN ' +
+    '(SELECT o.enclosing_symbol_id FROM refs o WHERE o.id IN (SELECT r FROM temp.dl_scope_typed))');
 end;
 
 { 2.10: whether a routine given as an argument is called or handed over depends on the parameter. A call that is bound to
-  nothing is judged by the routines of its name, so when such a routine came or went the arguments are read again. }
+  nothing any more keeps no trace of the routine it had, so when a routine of its name came or went the arguments are read again. }
 procedure TSQLiteSymbolStore.AddArgumentsByCallName;
 begin
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT t.id FROM refs t WHERE t.kind = ''read'' AND t.enclosing_symbol_id IN ' +
