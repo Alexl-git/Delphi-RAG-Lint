@@ -241,10 +241,11 @@ end;
 procedure TFormCheck.ReadRules;
 begin
   var Others: TArray<string>:= nil;
+  var Comparing:= VisualCheckRules;
   for var Info in TRuleCatalog.BuildCatalog('', FORM_CHECK_CATEGORY, False) do
   begin
     FSeverity.AddOrSetValue(Info.Id, Info.DefaultSeverity);
-    if (FOptions.Changes <> nil) and not MatchText(Info.Id, VisualCheckRules) then
+    if (FOptions.Changes <> nil) and not MatchText(Info.Id, Comparing) then
     begin
       Others:= Others + [Info.Id];
       Continue;
