@@ -100,6 +100,8 @@ uses
   DLT.WorkDir;
 
 const
+  { the older stream form beside the binary one: regions 10 / 11 are compared too }
+  FORM_BOTH: TArray<string> = ['--stream-form', 'both'];
   AREA = 'v260ormbind26';
   SPAN_BIND = 'D_X_TEST:type=System.TimeSpan.TTimeSpan;read=uBindFx.DaysToSpan;write=uBindFx.SpanToDays;same=uBindFx.SameSpan';
   WHEN_BIND = 'D_X_WHEN:save=uBindFx.SaveStamp';
@@ -132,10 +134,10 @@ end;
 procedure TDLV260OrmBind26.RunSetup;
 begin
   FPlain:= TBindRig.Create('v260ormbindp', AREA, 'bind.sql');
-  FPlain.Generate('base', []);
+  FPlain.Generate('base', FORM_BOTH);
   FRig:= TBindRig.Create('v260ormbindb', AREA, 'bind.sql');
-  FRig.Generate('base', []);
-  FRig.Generate('bound', [OPT_BIND, SPAN_BIND, OPT_BIND, WHEN_BIND, '--save']);
+  FRig.Generate('base', FORM_BOTH);
+  FRig.Generate('bound', FORM_BOTH + [OPT_BIND, SPAN_BIND, OPT_BIND, WHEN_BIND, '--save']);
 end;
 
 procedure TDLV260OrmBind26.SetupFixture;
@@ -254,13 +256,13 @@ begin
   var Fresh: TDLProcResult:= FRig.Verb('refresh-schema', ['--ddl', FRig.P('bind2.sql'), '--apply']);
   Assert.AreEqual(0, Fresh.ExitCode, 'refresh-schema: ' + Copy(Fresh.Both, 1, MSG_LEN));
   Has(Fresh.Both, 'XNEW26', 'control: refresh-schema had a change to write');
-  FRig.Generate('fresh', []);
+  FRig.Generate('fresh', FORM_BOTH);
   Assert.AreEqual(Bound, FRig.Text('fresh' + U_PAS), 'after refresh-schema');
   var Saved: TDLProcResult:= FRig.Verb('backup', ['--output', FRig.P('b.txt')]);
   Assert.AreEqual(0, Saved.ExitCode, 'backup: ' + Copy(Saved.Both, 1, MSG_LEN));
   var Restored: TDLProcResult:= FRig.Verb('restore', ['--in', FRig.P('b.txt'), '--replace']);
   Assert.AreEqual(0, Restored.ExitCode, 'restore: ' + Copy(Restored.Both, 1, MSG_LEN));
-  FRig.Generate('restored', []);
+  FRig.Generate('restored', FORM_BOTH);
   Assert.AreEqual(Bound, FRig.Text('restored' + U_PAS), 'after backup and restore');
 end;
 
@@ -307,7 +309,7 @@ end;
 procedure TDLV260OrmBind26.ResetFunctionWinsOverDefault;
 begin
   Ready;
-  FRig.Generate('reset', [OPT_BIND, SPAN_BIND + ';' + RESET_KEY]);
+  FRig.Generate('reset', FORM_BOTH + [OPT_BIND, SPAN_BIND + ';' + RESET_KEY]);
   Has(Region(FRig.Text('bound' + U_PAS), '3'), '^\s*fSPENT\s*:=\s*0', 'control: without reset the default');
   var R3: string:= Region(FRig.Text('reset' + U_PAS), '3');
   Has(R3, '^\s*fSPENT\s*:=\s*NoDays;', 'reset');
@@ -321,7 +323,7 @@ begin
   Ready;
   Rig:= TBindRig.Create('v260ormbindr', AREA, 'bind.sql');
   try
-    Rig.Generate('w', [OPT_BIND, 'D_X_TEST:save=uBindFx.SaveDays;' + RESET_KEY]);
+    Rig.Generate('w', FORM_BOTH + [OPT_BIND, 'D_X_TEST:save=uBindFx.SaveDays;' + RESET_KEY]);
     var Before: string:= Rig.Text('w' + U_PAS) + Rig.Text('w' + S_PAS);
     var R: TDLProcResult:= Rig.Update('w', ['--apply']);
     Assert.AreEqual(5, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
@@ -351,7 +353,7 @@ begin
   Ready;
   Rig:= TBindRig.Create('v260ormbinds', AREA, 'bind.sql');
   try
-    Rig.Generate('w', []);
+    Rig.Generate('w', FORM_BOTH);
     var Saved: TDLProcResult:= Rig.Update('w', ['--timestamp-bind', 'uBindFx.SaveStamp', '--save', '--apply']);
     Assert.AreEqual(0, Saved.ExitCode, 'control: the setting alone works: ' + Copy(Saved.Both, 1, MSG_LEN));
     for var Sub: string in ['gen-orm', 'update-orm'] do
@@ -383,7 +385,7 @@ begin
     var R: TDLProcResult:= Rig.Verb('gen-orm', ['--code-dir', Rig.P(''), '--table', 'XODD26', OPT_BIND, Bind]);
     Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
     Has(R.Both, '^note: .*D_X_KIND.*XODD26\.KIND', 'note');
-    Rig.Generate('w', [OPT_BIND, Bind]);
+    Rig.Generate('w', FORM_BOTH + [OPT_BIND, Bind]);
     Has(Region(Rig.Text('w\orm\uXODD26.PAS'), '2'), 'property KIND\s*:\s*TOddKind\b', 'property');
   finally
     Rig.Free;
@@ -417,7 +419,7 @@ begin
   Ready;
   Rig:= TBindRig.Create('v260ormbindn', AREA, 'bind.sql');
   try
-    Rig.Generate('w', [OPT_BIND, SPAN_BIND, '--save']);
+    Rig.Generate('w', FORM_BOTH + [OPT_BIND, SPAN_BIND, '--save']);
     var R: TDLProcResult:= Rig.Update('w', [OPT_BIND, 'D_X_TEST:none', '--save', '--apply']);
     Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
     for var Id: string in ['1', '1A', '2', '3', '4', '5', '6', '7', '10', '11', '16', '17', '18', '19'] do
@@ -439,7 +441,7 @@ begin
   Ready;
   Rig:= TBindRig.Create('v260ormbindu', AREA, 'bind.sql');
   try
-    Rig.Generate('w', [OPT_BIND, SPAN_BIND]);
+    Rig.Generate('w', FORM_BOTH + [OPT_BIND, SPAN_BIND]);
     var Before: string:= Rig.Text('w' + U_PAS);
     var R: TDLProcResult:= Rig.Update('w', ['--apply']);
     Assert.AreEqual(5, R.ExitCode, Copy(R.Both, 1, MSG_LEN));

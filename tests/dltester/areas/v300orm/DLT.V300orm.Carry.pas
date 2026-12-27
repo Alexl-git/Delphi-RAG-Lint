@@ -15,7 +15,7 @@ type
   [Category('v300orm')]
   TDLV300OrmCarry = class
   strict private
-    function MadeBy28(const pRig: TBindRig; const pSet: string): string;
+    class function MadeBy28(const pRig: TBindRig; const pSet: string): string;
   public
     /// <summary>A unit of 2.8 has the property MODIFIED (MODIFIED_2 since 2.9) with a converted type, and nothing names the binding:
     /// update-orm leaves the units as they are, names the column and the option, and ends with exit code 5. With the option the
@@ -41,7 +41,7 @@ const
   DIR = 'u28';
 
 { the units drag-lint 2.8.0 wrote for span.sql with the binding pSet; returns the text of all }
-function TDLV300OrmCarry.MadeBy28(const pRig: TBindRig; const pSet: string): string;
+class function TDLV300OrmCarry.MadeBy28(const pRig: TBindRig; const pSet: string): string;
 begin
   Result:= '';
   for var Name: string in UNITS do

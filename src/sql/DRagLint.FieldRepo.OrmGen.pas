@@ -2362,9 +2362,17 @@ function AsciiText(const pText, pForm: string): string;
 begin
   if not HasWideCharacter(pText) then
     Exit(pText);
-  Result:= '';
-  for var C: Char in pText do
-    Result:= Result + if HasWideCharacter(C) then Format(pForm, [Ord(C)]) else C;
+  var Text: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var C: Char in pText do
+      if HasWideCharacter(C) then
+        Text.AppendFormat(pForm, [Ord(C)])
+      else
+        Text.Append(C);
+    Result:= Text.ToString;
+  finally
+    Text.Free;
+  end;
 end;
 
 function XmlText(const pText: string): string;

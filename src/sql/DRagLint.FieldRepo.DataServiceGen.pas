@@ -419,10 +419,8 @@ begin
         { 2.10: the new row classes have no Writer / Reader; a base that calls them fails when the first object is sent }
         if (pSkipped <> nil) and (ofoBinaryObjects in pForm) and not Server and TFile.Exists(Where) and
           OrmHoldsOldForm(ReadSourceFileText(Where)) then
-        begin
           pSkipped.Add(Where + ': WARNING, it sends objects with Writer / Reader (MStreams), which a class in the binary form does not ' +
             'have: run repo update-orm --client-dir <folder> --stream-form services, or generate with --stream-form both');
-        end;
         Continue;
       end;
       PasText.Clear;

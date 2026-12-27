@@ -113,13 +113,14 @@ const
   PAT_USES = '(?is)^uses\s([^;]*);';
 begin
   var Text: string:= TRegEx.Replace(TFile.ReadAllText(pFile), '\{[0-9A-F]{8}-[0-9A-F-]{27}\}', '');
-  Result:= TRegEx.Replace(TRegEx.Replace(Text, PAT_USES, '', [roMultiLine]), '(?:\r\n){2,}', #13#10);
+  var Parts: TArray<string>:= [TRegEx.Replace(TRegEx.Replace(Text, PAT_USES, '', [roMultiLine]), '(?:\r\n){2,}', #13#10)];
   for var M: TMatch in TRegEx.Matches(Text, PAT_USES, [roMultiLine]) do
   begin
-    var Units: TArray<string>:= TRegEx.Split(M.Groups[1].Value.Trim, '\s*,\s*');
+    var Units: TArray<string>:= M.Groups[1].Value.Replace(#13#10, '').Replace(' ', '').Split([',']);
     TArray.Sort<string>(Units);
-    Result:= Result + string.Join(',', Units) + #13#10;
+    Parts:= Parts + [string.Join(',', Units)];
   end;
+  Result:= string.Join(#13#10, Parts);
 end;
 
 { every unit of the tables in pLeft against the one in pRight }
@@ -136,9 +137,10 @@ end;
 
 function Texts(const pRig: TBindRig; const pDir: string): string;
 begin
-  Result:= '';
+  var Parts: TArray<string>:= [];
   for var FileName: string in TDirectory.GetFiles(pRig.P(pDir), '*.PAS', TSearchOption.soAllDirectories) do
-    Result:= Result + FileName + #10 + TFile.ReadAllText(FileName);
+    Parts:= Parts + [FileName, TFile.ReadAllText(FileName)];
+  Result:= string.Join(#10, Parts);
 end;
 
 procedure TDLV300OrmForm.OldProjectIsLeftAlone;

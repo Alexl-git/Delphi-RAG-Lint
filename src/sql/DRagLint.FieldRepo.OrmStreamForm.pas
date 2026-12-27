@@ -221,10 +221,8 @@ begin
     OldObject:= TRegEx.IsMatch(Code, '(?i)\bfunction\s+(?:\w+\s*\.\s*)?(?:Writer|Reader)\s*\([^)]*\b' + OLD_STREAM + '\b') or
       not TRegEx.IsMatch(Code, '(?i)\bprocedure\s+BinWrite\b');
   end;
-  if TRegEx.IsMatch(CodeOnly(pUnitText), '(?i)\b(?:msfBinary|' + ORM_FIELD_HELPER_UNIT + ')\b') then
-    OldService:= False
-  else
-    OldService:= OldObject or OrmHoldsOldForm(pUnitText);
+  OldService:= not TRegEx.IsMatch(CodeOnly(pUnitText), '(?i)\b(?:msfBinary|' + ORM_FIELD_HELPER_UNIT + ')\b') and
+    (OldObject or OrmHoldsOldForm(pUnitText));
   Result:= [];
   if not OldObject then
     Include(Result, ofoBinaryObjects);
@@ -240,9 +238,7 @@ begin
   for var FileName: string in TDirectory.GetFiles(pDir, '*' + PASCAL_EXT) do
     if CharInSet(TPath.GetFileName(FileName)[1], ['u', 'U', 'i', 'I']) and not MatchText(FileName, pLeftOut) and
       OrmHoldsOldForm(ReadSourceFileText(FileName)) then
-    begin
       Result:= Result + [FileName];
-    end;
 end;
 
 { the /// block above the line pAt starts; First = Behind when there is none }
