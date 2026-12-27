@@ -2565,7 +2565,7 @@ begin
         { a value such as etmStayIn is of an enumeration: a lower-case prefix, and the name does not end with the event's }
         if CharInSet(Handler[1], ['a'..'z']) and not EndsText(Copy(Prop, Length(EVENT_PREFIX) + 1, MaxInt), Handler) then Continue;
         { declared under a define that this index does not set }
-        if TRegEx.IsMatch(TSourceFile.ReadAllText(ChangeFileExt(Path, '.pas'), TEncoding.ANSI), '\bprocedure\s+' + Handler + '\b', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop -- reached only for a handler that no class declares, a few per project
+        if TRegEx.IsMatch(TSourceFile.ReadAllText(ChangeFileExt(Path, '.pas'), TEncoding.ANSI), '\bprocedure\s+' + Handler + '\b', [roIgnoreCase]) then Continue;
 
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId   := 'dfm-event-handler-missing';
