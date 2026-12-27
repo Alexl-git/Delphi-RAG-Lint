@@ -271,8 +271,21 @@ type
   /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.Index, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.Hierarchy, DRagLint.Charts.Q.Implementors, DRagLint.Charts.Q.MemberAccess (+86 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSQLiteSymbolStore = class(TInterfacedObject, ISymbolStore)
+  /// <summary>2.10: a store that can keep the answers of its lookups by name for a run that writes nothing.</summary>
+  /// <remarks>lint-all asks for the same names in one file after the other. The answers do not change; a write of any process after
+  /// KeepNameAnswers is not seen for a name that was asked before. One thread only, as the store itself.</remarks>
+  INameAnswers = interface
+    ['{0F1B7C52-6B1D-4C39-9E0B-5D2B7A3C8E41}']
+    /// <summary>Keeps answers from now on, for the life of the store.</summary>
+    procedure KeepNameAnswers;
+  end;
+
+  TSQLiteSymbolStore = class(TInterfacedObject, ISymbolStore, INameAnswers)
     strict private
+      FNameAnswers: array[Boolean] of TDictionary<string, TArray<TSymbol>>; { KeepNameAnswers: [any case?] name -> rows; nil = off }
+      FNameAnswerRows: Integer; { rows in both }
+      { FindSymbolsByExactName / FindSymbolsByNameAnyCase without the kept answers }
+      function ReadByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
       FConn                  : TFDConnection;
       FRtyColumn             : Integer      ; { item 4: refs.receiver_type_text present? 0 unknown, 1 yes, 2 no }
       FQInsertFile           : TFDQuery     ;
@@ -6391,6 +6404,8 @@ type
       function GetTransitiveAncestors(ASymbolId: Int64): TArray<TTypeAncestor>;
       /// <summary>Implements ISymbolStore.BeginAncestorBulk.</summary>
       procedure BeginAncestorBulk;
+      /// <summary>Implements INameAnswers.KeepNameAnswers.</summary>
+      procedure KeepNameAnswers;
       /// <summary>Implements ISymbolStore.EndAncestorBulk.</summary>
       procedure EndAncestorBulk;
       /// <summary>Implements ISymbolStore.FindParamAndLocalBriefs.</summary>
@@ -11518,6 +11533,8 @@ end;
 
 destructor TSQLiteSymbolStore.Destroy;
 begin
+  FNameAnswers[False].Free;
+  FNameAnswers[True].Free;
   FScopeFiles.Free;
   FScopeNames.Free;
   FScopeLocalNames.Free;
@@ -20318,7 +20335,36 @@ begin
     Rows.Free;
   end;
 end;
+
+procedure TSQLiteSymbolStore.KeepNameAnswers;
+begin
+  for var AnyCase: Boolean:= False to True do
+    if FNameAnswers[AnyCase] = nil then FNameAnswers[AnyCase]:= TDictionary<string, TArray<TSymbol>>.Create;
+end;
+
 function TSQLiteSymbolStore.FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
+const
+  MOST_ROWS = 40000; { some 30 MB; then the kept answers start again from nothing }
+begin
+  var Kept: TDictionary<string, TArray<TSymbol>>:= FNameAnswers[AAnyCase];
+  if Kept = nil then Exit(ReadByName(AName, AAnyCase));
+  var Rows: TArray<TSymbol>;
+  if not Kept.TryGetValue(AName, Rows) then
+  begin
+    Rows:= ReadByName(AName, AAnyCase);
+    Inc(FNameAnswerRows, Length(Rows) + 1);
+    if FNameAnswerRows > MOST_ROWS then
+    begin
+      FNameAnswers[False].Clear;
+      FNameAnswers[True].Clear;
+      FNameAnswerRows:= Length(Rows) + 1;
+    end;
+    Kept.Add(AName, Rows);
+  end;
+  Result:= Copy(Rows); { a caller may sort or change its array }
+end;
+
+function TSQLiteSymbolStore.ReadByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
 var
   List: TList<TSymbol>;
 

@@ -8217,6 +8217,11 @@ begin
   LibStore:= OpenLibraryStoreIfCurrent(LibDb, LibWhy2);
   if LibWhy2 <> '' then
     EmitStatusLine(AArgs, Format('WARNING: %s -- ownership and DCU checks degrade to project-only, and type-name-prefix ancestry falls silent for unresolved ancestors.', [LibWhy2]));
+  var NameAnswers: INameAnswers; { 2.10: the files of a project ask for the same names }
+  if not AArgs.Fix then
+    for var Asked: ISymbolStore in [Store, LibStore] do
+      if Supports(Asked, INameAnswers, NameAnswers) then NameAnswers.KeepNameAnswers;
+  NameAnswers:= nil;
   Findings:= nil;
 
   { --project: restrict the whole run to the units this project actually
