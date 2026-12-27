@@ -208,6 +208,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Explain: string;
+      /// <summary>The sentence that says the statement hit the time cap.</summary>
+      /// <returns>The sentence, with the cap in milliseconds.</returns>
+      function CapMessage: string;
 
       /// <summary>Milliseconds elapsed since the guard was installed.</summary>
       /// <returns>Wall-clock milliseconds; the value the time cap is compared
@@ -572,10 +575,15 @@ begin
   AResult:= SQLITE_DENY;
 end;
 
+function TSqlGuard.CapMessage: string;
+begin
+  Result:= Format('the query hit the %d ms time cap and was interrupted (raise it with --timeout-ms)', [FTimeoutMs]);
+end;
+
 function TSqlGuard.Explain: string;
 begin
   if FTimedOut then
-    Exit(Format('the query hit the %d ms time cap and was interrupted (raise it with --timeout-ms)', [FTimeoutMs]));
+    Exit(CapMessage);
   if FDenied then
   begin
     Result:= Format('%s is not permitted', [SqlActionName(FDeniedCode)]);
