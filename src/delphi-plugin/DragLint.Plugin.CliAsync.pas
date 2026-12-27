@@ -171,6 +171,7 @@ uses
   System.SyncObjs,
   System.Generics.Collections,
   DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.MessageLoop,
   DragLint.Plugin.Telemetry;
 
 const
@@ -188,6 +189,7 @@ type
     FOutput  : string;
     procedure Work;
     procedure Deliver;
+    procedure Finish;
     procedure Abandon;
     procedure LeaveSlot;
   public
@@ -283,7 +285,14 @@ begin
   if not SetEvent(FCancel) then DLT('cliasync', 'SetEvent failed: ' + SysErrorMessage(GetLastError));
 end;
 
+{ Leaves the synchronising of the threads first: the answer may open a box, and a box in there can stop RAD Studio. Until Finish the
+  run can still be abandoned; after a stop it is freed or leaked and must not be touched. }
 procedure TCliRun.Deliver;
+begin
+  RunInMessageLoop(procedure begin if not GCliStopped then Finish; end);
+end;
+
+procedure TCliRun.Finish;
 var
   Done    : TCliRunDone;
   ExitCode: Integer;
@@ -299,8 +308,7 @@ begin
   try
     Done(ExitCode, Output);
   except
-    { Queued code runs inside CheckSynchronize, under the IDE's own message loop:
-      an exception out of here would surface as an IDE error box. }
+    { An exception out of here would surface as an IDE error box. }
     on E: Exception do DLT('cliasync', 'ADone raised ' + E.ClassName + ': ' + E.Message);
   end;
 end;
