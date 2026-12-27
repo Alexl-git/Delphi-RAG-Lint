@@ -935,9 +935,6 @@ const
   /// <summary>1.51.1 B04: refs.external_kind of a `read` or `member-access` ref that names a library routine as a
   /// VALUE (`@F`, a procedural argument): its identity, not a call.</summary>
   EXTERNAL_KIND_PROC_VALUE     = 'proc-value';
-  /// <summary>1.67 EXT-CATCH TYU-1: refs.external_kind of a `type_use` ref whose external_target
-  /// names the LIBRARY class, interface or record the written type name stands for.</summary>
-  EXTERNAL_KIND_TYPE           = 'type';
 
 implementation
 

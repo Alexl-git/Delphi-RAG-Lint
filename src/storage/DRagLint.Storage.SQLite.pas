@@ -1111,7 +1111,7 @@ type
       /// ref that is still unbound and whose name no type, unit-level declaration or enum value of
       /// this index carries (a member / parameter / local of the name is decided per site) to
       /// TCallResolver.ResolveLibraryRead and stores its answer on refs.external_target /
-      /// refs.external_kind ('value', 'parenless-call', 'proc-value').</summary>
+      /// refs.external_kind ('value', 'parenless-call', 'proc-value', 'type').</summary>
       /// <param name="AResolver">The pass's resolver, maps already built. Owned by the caller.</param>
       /// <param name="AScopeWhere">The scoped pass's `refs` predicate, '' on a whole-DB pass.</param>
       /// <param name="AStaleWhere">The stale-file exclusion, '' when no file is stale.</param>
@@ -1137,8 +1137,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveLibraryReadRefs(AResolver: TCallResolver; const AScopeWhere, AStaleWhere: string);
-      /// <summary>1.67 EXT-CATCH TYU-1: the library type-use stream. Offers every `type_use` ref
-      /// the project type stream left unbound, spelled like no type, value or routine this index
+      /// <summary>1.67 EXT-CATCH TYU-1: the library type-use stream. Offers every `type_use` ref, and
+      /// since 2.11 every `raise` / `handle` ref, the project type streams left unbound, spelled like no type, value or routine this index
       /// declares (1.67 TYU1B: a SCOPEDENUMS value and a declaration in a project copy do not
       /// count), to TCallResolver.ResolveLibraryTypeUse and writes refs.external_target /
       /// refs.external_kind ('type') when it answers.</summary>
@@ -2603,6 +2603,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RecordFileSize(const APath: string; ASize: Int64; ASettled: Boolean = True);
+      /// <summary>Implements ISymbolStore.RecordFileDepth.</summary>
+      /// <param name="AFileId">files.id, inside the file's own transaction.</param>
+      /// <param name="ADeep">True: the rows hold usage references.</param>
+      procedure RecordFileDepth(AFileId: Int64; ADeep: Boolean);
+      /// <summary>Implements ISymbolStore.FileIsDeep.</summary>
+      /// <param name="AFileId">files.id of a Pascal source.</param>
+      /// <returns>files.deep; where that is NULL or absent, whether the file has a usage reference.</returns>
+      function FileIsDeep(AFileId: Int64): Boolean;
       /// <summary>Starts a bulk load with the string_literals FTS5 sync triggers
       /// dropped, recording the owed rebuild in schema_meta in the same
       /// transaction.</summary>
@@ -12135,6 +12143,8 @@ begin
     without reading the file (STAMP FAST PATH in TIndexer.IndexFile). NULL on a
     row written before; such a row takes the full test once and is filled. }
   TryExec('ALTER TABLE files ADD COLUMN size INTEGER');
+  { 2.11: 1 = parsed with usage references, 0 = without, NULL = a row written before (FileIsDeep looks at refs) }
+  TryExec('ALTER TABLE files ADD COLUMN deep INTEGER');
   { INCR18 (1.52.1; PR #10's closure_cache, made sound): what the compile-closure
     walk read out of each unit, so the next `index --project` does not read and
     preprocess every unit again to learn the same uses clauses. A cache, not
@@ -13580,6 +13590,32 @@ begin
   FConn.ExecSQL('UPDATE files SET size = ? WHERE LOWER(path) = LOWER(?) AND (size IS NULL OR size <> ?)',
                 [Stored, NormalizeStoredPath(APath), Stored]);
 end; // procedure
+
+procedure TSQLiteSymbolStore.RecordFileDepth(AFileId: Int64; ADeep: Boolean);
+begin
+  if FReadOnly then Exit;
+  FConn.ExecSQL('UPDATE files SET deep = ? WHERE id = ?', [Ord(ADeep), AFileId]);
+end;
+
+function TSQLiteSymbolStore.FileIsDeep(AFileId: Int64): Boolean;
+const
+  { `read` and `member-access` rows come from a deep scan only }
+  USAGE_EXISTS = 'EXISTS(SELECT 1 FROM refs WHERE file_id = :f AND kind IN (''read'', ''member-access''))';
+begin
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    { a library index written before 2.11 is opened read only and has no such column }
+    Q.SQL.Text:= if ColumnExists('files', 'deep') then
+        'SELECT COALESCE(deep, ' + USAGE_EXISTS + ') FROM files WHERE id = :f'
+      else 'SELECT ' + USAGE_EXISTS;
+    Q.ParamByName('f').AsLargeInt:= AFileId;
+    Q.Open;
+    Result:= (not Q.IsEmpty) and (Q.Fields[0].AsInteger <> 0);
+  finally
+    Q.Free;
+  end;
+end;
 
 function TSQLiteSymbolStore.FileShaMatches(const APath: string; const ASha: string): Boolean;
 var
@@ -27392,7 +27428,8 @@ const
     this index a bare name can reach (the library-read stream's universe, on type uses). 1.67
     TYU1B: a value of a SCOPEDENUMS enum reaches no bare name (E14), so it is left out; %s is
     LIBTYPE_NOT_COPY when the index has project copies. }
-  LIBTYPE_UNIVERSE = 'refs.kind = ''type_use'' AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
+  LIBTYPE_KINDS    = 'refs.kind IN (''type_use'', ''' + REF_KIND_RAISE + ''', ''' + REF_KIND_HANDLE + ''')';
+  LIBTYPE_UNIVERSE = LIBTYPE_KINDS + ' AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
                      '(SELECT s.name FROM symbols s WHERE s.name IS NOT NULL AND s.kind NOT IN (''property'', ''field'', ' +
                      '''method'', ''constructor'', ''destructor'', ''param'', ''local_var'', ''component'') ' +
                      'AND NOT (s.kind = ''enum_value'' AND EXISTS (SELECT 1 FROM symbols e WHERE e.id = s.parent_id ' +
@@ -27401,8 +27438,8 @@ const
     the oracle judges by visibility (TCallResolver.ProjectDeclaresTypeName still counts one for a
     site in that unit). }
   LIBTYPE_NOT_COPY = ' AND s.file_id NOT IN (SELECT file_id FROM project_copies)';
-  { What this stream wrote on an earlier pass: no other writer puts a target on a `type_use`. }
-  LIBTYPE_WRITTEN  = 'refs.kind = ''type_use'' AND refs.external_target IS NOT NULL';
+  { What this stream wrote on an earlier pass: no other writer puts a target on a ref of these kinds. }
+  LIBTYPE_WRITTEN  = LIBTYPE_KINDS + ' AND refs.external_target IS NOT NULL';
 var
   Suffix : string    ;
   Q      : TFDQuery  ;
@@ -29625,11 +29662,11 @@ begin
        Resolver.ValueReadStats.Unreadable]));
     { 1.51.1 B02 / B04. The library-read stream. }
     ResolveLog(Format('calls      library-reads: %d of %d bare read(s) bound to a library declaration; ' +
-      'value %d, parenless-call %d, proc-value %d',
-      [Resolver.LibReadStats.Values + Resolver.LibReadStats.Calls + Resolver.LibReadStats.ProcValues,
-       Resolver.LibReadStats.Values + Resolver.LibReadStats.Calls + Resolver.LibReadStats.ProcValues +
+      'value %d, parenless-call %d, proc-value %d, type %d',
+      [Resolver.LibReadStats.Values + Resolver.LibReadStats.Calls + Resolver.LibReadStats.ProcValues + Resolver.LibReadStats.Types,
+       Resolver.LibReadStats.Values + Resolver.LibReadStats.Calls + Resolver.LibReadStats.ProcValues + Resolver.LibReadStats.Types +
        Resolver.LibReadStats.Declined,
-       Resolver.LibReadStats.Values, Resolver.LibReadStats.Calls, Resolver.LibReadStats.ProcValues]));
+       Resolver.LibReadStats.Values, Resolver.LibReadStats.Calls, Resolver.LibReadStats.ProcValues, Resolver.LibReadStats.Types]));
     { B-31 (2026-10-23). The type_use stream, every decline by reason. }
     ResolveLog(Format('calls      type-uses: %d of %d type_use ref(s) bound; declined generic %d, qualified %d, ' +
       'unlisted %d, ambiguous %d, not-found %d, unreadable %d',

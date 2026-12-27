@@ -7082,6 +7082,7 @@ begin
 
     State:= TWalkState.Create(Source);
     State.EmitUsageRefs:= EmitUsageRefs; { v0.42: deep scan }
+    Result.Deep:= EmitUsageRefs;
     State.FileStem:= ChangeFileExt(ExtractFileName(AFilePath), ''); { 150 EX3: headerless program name }
     Root:= Tree.RootNode;
     if Root.HasError then CollectParseErrors(Root, AFilePath, Result.Diagnostics, 10);

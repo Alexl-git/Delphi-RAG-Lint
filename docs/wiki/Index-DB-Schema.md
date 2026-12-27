@@ -166,6 +166,7 @@ action. Unless noted, line/col pairs are the source span of the declaration or r
 | last_compiled_unix | INTEGER | written only by a compile sweep, never by indexing |
 | indexed_at_fingerprint | TEXT | indexer fingerprint that produced this file's rows; NULL = unknown, re-parse (per-file resume) |
 | size | INTEGER | byte size of the source at index time (1.56 and later); NULL = not recorded |
+| deep | INTEGER | 1 = parsed with usage references (a deep scan), 0 = without them, NULL = the row is older than 2.11 (then a `read` or `member-access` reference in the file tells) |
 | form_file_id | INTEGER FK files (set null) | schema 30: for a `.pas` unit the `files.id` of the form file it pairs with (same folder and base name, the `.dfm` first, else the `.fmx`); NULL for a unit without one and for every other file. Derived, written by the resolve pass over the whole table every run |
 | framework | TEXT | schema 30: `VCL` / `FMX` for a unit, NULL = no signal; derived with `form_file_id` |
 

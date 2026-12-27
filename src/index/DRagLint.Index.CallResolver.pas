@@ -393,7 +393,7 @@ type
   /// <summary>1.51.1 B02 / B04: counters of the library-read pass
   /// (TCallResolver.ResolveLibraryRead), in refs.</summary>
   /// <remarks>
-  /// Values + Calls + ProcValues = the reads bound; Declined is every other read the
+  /// Values + Calls + ProcValues + Types = the reads bound; Declined is every other read the
   /// pass was asked about (a declined read stores nothing).
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas)</para>
@@ -407,6 +407,8 @@ type
     Calls     : Int64;
     /// <summary>Bound to a library routine named as a value ('proc-value').</summary>
     ProcValues: Int64;
+    /// <summary>Bound to a library type named in an expression, `TStringList.Create` ('type').</summary>
+    Types     : Int64;
     /// <summary>Left unbound: qualified, under a with, declared by the project, not visible in
     /// exactly one used library unit, or not decidable as a call.</summary>
     Declined  : Int64;
@@ -2608,10 +2610,17 @@ type
     /// <param name="ATypeId">The enclosing class ResolveOne typed for the bare call (0, or a unit / program).</param>
     /// <param name="AEdge">ExternalTarget / ExternalKind are set when True.</param>
     /// <returns>True when bound: EXTERNAL_KIND_INTRINSIC, INTRINSIC_SYSTEM_PREFIX + the catalogue spelling.</returns>
-    /// <remarks>Declines when the enclosing class has an ancestor the index does not hold or its chain declares
+    /// <remarks>Declines when the enclosing class has an ancestor that neither index holds or its chain declares
     /// the name, when the own unit or a resolved used unit declares the name as anything, and when an unresolved
-    /// used unit outside the Embarcadero namespaces may declare it (UnresolvedMayDeclare).</remarks>
+    /// used unit outside the Embarcadero namespaces may declare it: one that no index holds, or one whose rows
+    /// in the library index do (2.11).</remarks>
     function BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+    /// <summary>2.11: binds `TRect(X)`, a bare call with one argument that names a library type: a hard cast.</summary>
+    /// <param name="ACallRef">A bare 'call' ref every project rung, the library and the intrinsics declined.</param>
+    /// <param name="AEdge">ExternalTarget / ExternalKind are set and the receiver type is cleared when True.</param>
+    /// <returns>True when bound: EXTERNAL_KIND_TYPE and the qualified name of the type.</returns>
+    /// <remarks>Declines when the project declares the name anywhere a bare name can reach, or a with target may own it.</remarks>
+    function BindLibraryCast(const ACallRef: TReference; var AEdge: TCallEdge): Boolean;
     /// <summary>2.2 X6 (b): the procedural VARIABLE a bare call names when the LAST unit in uses order that
     /// declares the name (Delphi: the later unit wins) declares it as a unit-level variable -- EurekaLog's
     /// ELowLevel.FreeAndNil after System.SysUtils.</summary>
@@ -19997,7 +20006,8 @@ begin
     end;
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
     else if not BindCompilerName(ACallRef, Rcv, Result) { 2.2 X3 / X4: a namespace segment, a System intrinsic }
-            and not ((Rcv = '') and BindBareIntrinsic(ACallRef, TypeId, Result)) then { 2.2 X6 (c): `Length(S)` }
+            and not ((Rcv = '') and BindBareIntrinsic(ACallRef, TypeId, Result)) { 2.2 X6 (c): `Length(S)` }
+            and not ((Rcv = '') and ArgsKnown and (ArgCount = 1) and BindLibraryCast(ACallRef, Result)) then
       KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
     AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     MarkLibraryMemberCall(ACallRef, Result);
@@ -20695,6 +20705,16 @@ end;
 { 2.2 X6 (c): an unresolved uses entry in an Embarcadero namespace (or its pre-XE2 bare name) re-declares no compiler
   intrinsic; any other unresolved unit may. }
 function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+
+  { 2.11: a unit the library index holds declares what its rows say; one that no index holds may declare anything. }
+  function LibraryUnitMayDeclare(const AUnit: string): Boolean;
+  var
+    AllOverload: Boolean;
+  begin
+    Result:= not FOracle.NamesLibraryUnit(AUnit) or FOracle.UnitDeclaresName(AUnit, ACallRef.NameText, AllOverload)
+      or FOracle.UnitDeclaresType(AUnit, ACallRef.NameText);
+  end;
+
 begin
   Result:= False;
   if (AEdge.TargetSymbolId <> 0) or not SameText(ACallRef.Kind, REF_KIND_CALL) then Exit;
@@ -20705,18 +20725,35 @@ begin
   var Lc: string:= LowerCase(Name);
   { an ancestor the index does not hold, or a member of the chain, may own the name }
   if (ATypeId > 0) and (SymbolById(ATypeId).Kind not in [skUnit, skProgram, skPackage])
-     and ((FirstUnresolvedAncestorName(ATypeId) <> '') or ChainDeclaresName(ATypeId, Name)) then Exit;
+     and (((FirstUnresolvedAncestorName(ATypeId) <> '') and not LibraryProvesAbsent(ATypeId, Name)) or ChainDeclaresName(ATypeId, Name)) then Exit;
   var Host: Int64:= RefUnitFile(ACallRef.FileId);
   if UnitDeclares(Host, Lc, True) then Exit;
   for var Slot: TUsesSlot in UsesSlotsOf(Host) do
   begin
     var Declares: Boolean:= if Slot.Target > 0 then UnitDeclares(Slot.Target, Lc, True)
-                            else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc);
+                            else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc) and LibraryUnitMayDeclare(Slot.Name);
     if Declares then Exit;
   end;
   AEdge.ExternalTarget:= INTRINSIC_SYSTEM_PREFIX + Name;
   AEdge.ExternalKind  := EXTERNAL_KIND_INTRINSIC;
   Result:= True;
+end;
+
+function TCallResolver.BindLibraryCast(const ACallRef: TReference; var AEdge: TCallEdge): Boolean;
+var
+  WithType: Int64          ;
+  WithKind: TWithMemberKind;
+begin
+  Result:= SameText(ACallRef.Kind, REF_KIND_CALL) and HasLibraryStore and not ProjectDeclaresBare(ACallRef, ACallRef.NameText)
+    and (WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) = wvNone);
+  if not Result then Exit;
+  var Kind: string;
+  var Target: string:= ResolveLibraryTypeUse(ACallRef, Kind);
+  Result:= Target <> '';
+  if not Result then Exit;
+  AEdge.ExternalTarget      := Target;
+  AEdge.ExternalKind        := Kind;
+  AEdge.ReceiverTypeSymbolId:= 0;
 end;
 
 function TCallResolver.UsedUnitValueWinner(const ACallRef: TReference): Int64;
@@ -21042,6 +21079,17 @@ begin
         LibraryScopeType(ARef.EnclosingSymbolId), Kind, Sigs, FileOwnUses(ARef.FileId), SelfRcv);
     finally
       FOracle.SiteUses:= nil;
+    end;
+  end;
+  { 2.11: `TStringList.Create`, `X is TButton`: no value or routine of the name is visible, a library type is. A library member
+    of the enclosing class that is neither, which Kind tells, is nearer. }
+  if (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind)) and SameText(ARef.Kind, 'read') then
+  begin
+    Result:= ResolveLibraryTypeUse(ARef, AExternalKind);
+    if Result <> '' then
+    begin
+      Inc(FLibReadStats.Types);
+      Exit;
     end;
   end;
   if Result = '' then
