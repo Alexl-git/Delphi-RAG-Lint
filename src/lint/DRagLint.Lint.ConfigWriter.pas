@@ -343,7 +343,8 @@ implementation
 
 uses
   System.StrUtils,
-  DRagLint.Core.Encoding;
+  DRagLint.Core.Encoding,
+  DRagLint.Core.JsonFile;
 
 const
   { The rule parameters SetParamText routes. Both allow lists are top-level keys, the other two sit in "naming". }
@@ -533,7 +534,7 @@ begin
     for Ch in Normalized do
       if Ch > ASCII_LAST then Escaped.Append('\u').Append(IntToHex(Ord(Ch), UNIT_HEX_DIGITS))
       else Escaped.Append(Ch);
-    TFile.WriteAllBytes(APath, TEncoding.ASCII.GetBytes(Escaped.ToString));
+    WriteFileAtomic(APath, TEncoding.ASCII.GetBytes(Escaped.ToString));
   finally
     Escaped.Free;
   end;
@@ -715,15 +716,12 @@ begin
   KeepUnreadValues(pExisting.GetValue(KEY_THRESHOLDS), Result.GetValue(KEY_THRESHOLDS), True);
 end;
 
-{ The settings file as an object the caller owns; nil when it is not there or holds no JSON object. }
+{ The settings file as an object the caller owns; nil when it is not there. The caller holds LockForUpdate. Raises for a file that
+  cannot be read (2.7 LOCK27) or holds no JSON object (2.9): neither is ever written over. }
 function ExistingConfig(const pPath: string): TJSONObject;
 begin
-  Result:= nil;
-  if not TFile.Exists(pPath) then Exit;
-  var Text: string:= TSourceFile.ReadSettings(pPath); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
-  var Root: TJSONValue:= nil;
-  try Root:= TJSONObject.ParseJSONValue(Text); except Root:= nil; end;  // dl:ok bare-except@2083 -- REVIEWED 2026-12-25 LOCK28: malformed text only; an unreadable file raised one line above
-  if Root is TJSONObject then Result:= TJSONObject(Root) else Root.Free;
+  var Text: string;
+  Result:= if ReadSettled(pPath, TSourceFile.ReadSettings, Text) then ParseForUpdate(pPath, Text) else nil;
 end;
 
 class procedure TLintConfigWriter.SaveToFile(const APath: string;
@@ -731,6 +729,7 @@ class procedure TLintConfigWriter.SaveToFile(const APath: string;
 begin
   var Merged: TJSONObject:= nil;
   var Owned: TJSONObject:= nil;
+  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local@9784 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   var Existing: TJSONObject:= ExistingConfig(APath);
   try
     Owned:= BuildOwnedObject(ACfg);
@@ -751,7 +750,8 @@ var
   Removed  : TJSONPair;
 begin
   Result:= False;
-  if not TFile.Exists(APath) then Exit;
+  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local@9784 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
+  if not SettledFileExists(APath) then Exit;
   Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(APath)) as TJSONObject;
   if Root = nil then Exit;
   try
@@ -801,6 +801,7 @@ var
   RemovedPair: TJSONPair;
 begin
   { start from existing file, or a fresh object }
+  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local@9784 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   Root:= ExistingConfig(APath);
   if Root = nil then Root:= TJSONObject.Create;
   try

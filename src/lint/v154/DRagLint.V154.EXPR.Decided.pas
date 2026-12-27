@@ -737,7 +737,7 @@ begin
   if not ACtx.Wants(RULE_CONTRADICTION) then Exit;
   Parsed:= TAstParseCache.Get(ACtx.Path);
   if not Assigned(Parsed.Tree) then Exit;
-  Mode  := MakeParamModeLookup(ACtx.Store, ACtx.LibStore, Parsed.Src);
+  Mode  := MakeParamModeLookup(ACtx.Store, ACtx.LibStore, ACtx.FileId, Parsed.Src);
   Names := TUnitNames.Create(Parsed.Tree.RootNode, Parsed.Src);
   Reader:= TReader.Create(ACtx, Names);
   Found := TList<TLintFinding>.Create;

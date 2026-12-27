@@ -238,7 +238,7 @@ type
   end;
 
 { The clause's entries as slots; False when the clause is not a plain list of single-line module names. }
-function ReadSlots(const ASrc: TBytes; const AClause: TTSNode; ALines: TStringList; out ASlots: TArray<TUsesSlot>): Boolean;
+function ReadSlots(const APath: string; const ASrc: TBytes; const AClause: TTSNode; ALines: TStringList; out ASlots: TArray<TUsesSlot>): Boolean;
 begin
   ASlots:= nil;
   Result:= False;
@@ -251,9 +251,9 @@ begin
     if M.StartPoint.Row <> M.EndPoint.Row then Exit;
     var S: TUsesSlot;
     S.Row := Integer(M.StartPoint.Row);
-    S.Col := Integer(M.StartPoint.Column);
-    S.Len := Integer(M.EndByte) - Integer(M.StartByte);
+    S.Col := TAstParseCache.CharCol(APath, M.StartPoint) - 1;
     S.Name:= CmpText(ASrc, M);
+    S.Len := Length(S.Name);
     if (S.Row >= ALines.Count) or (Copy(ALines[S.Row], S.Col + 1, S.Len) <> S.Name) then Exit;
     ASlots:= ASlots + [S];
   end;
@@ -315,7 +315,7 @@ begin
   end;
   if Stays(LClause.IsNull, 'no uses clause was found at that line; reindex the file') then Exit;
   if Stays(HasCommentText(RawText(RawOf(PF), LClause.StartByte, LClause.EndByte)), 'a comment or directive in the uses clause belongs to one of its units') then Exit;
-  if Stays(not ReadSlots(PF.Src, LClause, ALines, LSlots), 'the uses clause is not a plain list of unit names') then Exit;
+  if Stays(not ReadSlots(AFinding.FilePath, PF.Src, LClause, ALines, LSlots), 'the uses clause is not a plain list of unit names') then Exit;
   if Stays(not LayoutKept(LSlots), 'some lines of the uses clause hold one unit and others several') then Exit;
   { only the finding's GROUP moves (1.70.1 USESALPHA): a blank line or a change of namespace root bounds it, exactly
     as the rule's groups; the rule already declined a group with an order-dependent pair }

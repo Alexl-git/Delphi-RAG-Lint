@@ -78,6 +78,12 @@ also pins the other surfaces with a manifest that names the project: `lint-all -
 inferred from the DB), `lint --project` (the project-level run) and the `index --project` report each name
 `UShared` once and never `UVendor`.
 
+### A program without a .dproj (2.9)
+
+A `.dpr` with no `.dproj` beside it (Delphi 7 and older) names no search path and no library, so nothing tells a
+shared folder of the project from the source of the VCL. For such a project the rule reports only units in the folder of the
+program file or below it. A project with a `.dproj` and a package keep the behaviour above.
+
 ## Tests
 
 Tested over the fixture `tests\lint\unit-used-by-no-unit\` (`app\` is the

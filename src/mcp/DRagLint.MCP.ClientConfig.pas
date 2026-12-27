@@ -175,6 +175,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
+  DRagLint.Core.JsonFile,
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
@@ -426,7 +427,7 @@ end;
   one JSON object is refused before a byte is written. The caller owns Result.Root. }
 function ReadConfig(const pPath, pByHand: string): TConfigFile;
 begin
-  Result.Exists:= TFile.Exists(pPath);
+  Result.Exists:= SettledFileExists(pPath);
   Result.NewLine:= CRLF;
   Result.Stamp:= 0;
   Result.Bytes:= nil;
@@ -643,6 +644,7 @@ begin
 
   var Want: TJSONObject:= nil;
   if not pRequest.Remove then Want:= BuildEntry(Client, Engine, DbPath);
+  var Held: IInterface:= if pRequest.DryRun then nil else LockForUpdate(Path); { against other drag-lint programs; a client is caught by the stamp }  // dl:ok write-only-local@ee25 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   var Cfg: TConfigFile;
   Cfg.Root:= nil;
   try

@@ -100,7 +100,8 @@ const
 implementation
 
 uses
-  DRagLint.Core.Encoding;
+  DRagLint.Core.Encoding,
+  DRagLint.Core.JsonFile;
 
 { TWorkspaceConfigIO }
 
@@ -178,7 +179,7 @@ begin
   finally
     Root.Free;
   end; // try
-  TFile.WriteAllText(APath, JsonText, TEncoding.UTF8);
+  WriteFileAtomic(APath, TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(JsonText));
 end; // procedure
 
 class function TWorkspaceConfigIO.FindWorkspaceRoot( const AStartDir: string): string;

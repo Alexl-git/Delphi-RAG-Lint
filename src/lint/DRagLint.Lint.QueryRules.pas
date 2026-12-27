@@ -966,6 +966,7 @@ function DeclaredInRoutine(const ARoot: TTSNode; const ASource: TBytes; AByte: U
 implementation
 
 uses
+  DRagLint.Lint.InReach,  // dl:ok uses-global-census@6f15 -- 2026-12-26 W51: IN_LIBRARY is a constant, read only
   FireDAC.Comp.Client    { TFDQuery -- the store oracle reads ref_types }
   , DRagLint.Core.Encoding { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- the oracle is keyed by index CHARACTER columns }
   , DRagLint.Storage.SQLite { TSQLiteSymbolStore -- the connection behind ISymbolStore }
@@ -2792,7 +2793,7 @@ function TStoreTypeOracle.IsProjectConstant(const AName: string): Boolean;
 begin
   Result:= False;
   if FStore = nil then Exit;
-  for var S: TSymbol in FStore.FindSymbolsByExactName(AName) do
+  for var S: TSymbol in BareInReach(FStore, FFileId, FStore.FindSymbolsByExactName(AName)) do
   begin
     Result:= S.Kind in [skEnumValue, skConstDecl];
     if not Result then Exit;
@@ -2814,26 +2815,30 @@ const
 
 function TStoreTypeOracle.IsDynamicArray(const ALeaf: string): Boolean;
 
-  { Every type named AName leads to a dynamic array, and there is one. }
-  function Leads(const AName: string; AHops: Integer): Boolean;
+  { Every type named AName that the file AHome can mean leads to a dynamic array, and there is one. }
+  function Leads(const AName: string; AHome: Int64; AHops: Integer): Boolean;
   begin
     if TRegEx.IsMatch(TRegEx.Replace(AName, '\s', ''), DYN_ARRAY_TYPE_RX, [roIgnoreCase]) then Exit(True);
     Result:= False;
     if (AName = '') or (AHops = 0) then Exit;
     for var Store: ISymbolStore in [FStore, FLib] do
       if Assigned(Store) then
-        for var S: TSymbol in Store.FindSymbolsByExactName(LeafOfTypeName(AName)) do
+      begin
+        var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(LeafOfTypeName(AName));
+        if Store = FStore then Named:= InReach(FStore, AHome, Named);
+        for var S: TSymbol in Named do
         begin
           if S.Kind in [skClass, skInterface, skRecord, skClassRef] then Exit(False);
           if S.Kind <> skTypeAlias then Continue;
-          if not Leads(S.Signature, AHops - 1) then Exit(False);
+          if not Leads(S.Signature, if Store = FStore then S.FileId else IN_LIBRARY, AHops - 1) then Exit(False);
           Result:= True;
         end;
+      end;
   end;
 
 begin
   OpenLib;
-  Result:= Leads(ALeaf, MAX_ARRAY_ALIAS_HOPS);
+  Result:= Leads(ALeaf, FFileId, MAX_ARRAY_ALIAS_HOPS);
 end;
 
 function TStoreTypeOracle.IsMetaclass(const ALeaf: string): Boolean;
@@ -2843,7 +2848,9 @@ function TStoreTypeOracle.IsMetaclass(const ALeaf: string): Boolean;
     Result:= False;
     AKnown:= False;
     if AStore = nil then Exit;
-    for var S: TSymbol in AStore.FindSymbolsByExactName(ALeaf) do
+    var Named: TArray<TSymbol>:= AStore.FindSymbolsByExactName(ALeaf);
+    if AStore = FStore then Named:= InReach(FStore, FFileId, Named);
+    for var S: TSymbol in Named do
       case S.Kind of
         skClassRef:
         begin
@@ -2874,7 +2881,9 @@ function TStoreTypeOracle.IsRecord(const ALeaf: string): Boolean;
     Result:= False;
     AKnown:= False;
     if AStore = nil then Exit;
-    for var S: TSymbol in AStore.FindSymbolsByExactName(ALeaf) do
+    var Named: TArray<TSymbol>:= AStore.FindSymbolsByExactName(ALeaf);
+    if AStore = FStore then Named:= InReach(FStore, FFileId, Named);
+    for var S: TSymbol in Named do
       if S.Kind in [skClass, skInterface, skRecord, skClassRef] then
       begin
         AKnown:= True;

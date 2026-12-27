@@ -1,0 +1,20 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290w57SaversTest.ContextDefaults_KeepBothPlatforms
+TDLV290w57SaversTest.DeadHolder_DoesNotBlock
+TDLV290w57SaversTest.FileAwayForAMoment_IsNotEmpty
+TDLV290w57SaversTest.FileBeingReplaced_IsThere
+TDLV290w57SaversTest.HeldLock_EndsWithAMessage
+TDLV290w57SaversTest.LintProfiles_KeepEachProfile
+TDLV290w57SaversTest.ManifestEdits_DeletedSection_StaysDeleted
+TDLV290w57SaversTest.ManifestEdits_OfTwoEditors_AreBothKept
+TDLV290w57SaversTest.RegisterProcesses_KeepEachSection
+TDLV290w57SaversTest.SettingsProcesses_KeepEachKey
+TDLV290w57SaversTest.SettingsStores_KeepEachKey
+TDLV290w57SaversTest.StaleStore_ChangesOnlyItsKey
+@TDLV290w57SaversTest.Unparsable_IsNeverWrittenOver
+	.AI page
+	.lint config
+	.lint profile
+	.settings store
+TDLV290w57SaversTest.WorkspaceProcesses_KeepEachProject

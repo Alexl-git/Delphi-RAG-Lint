@@ -1139,8 +1139,8 @@ end;
 { One whole-line change of a file (ChangeOf's result) as a guarded edit of the plan. }
 procedure TXsPlanner.AddLineChange(const pPath, pBefore, pAfter: string);
 begin
-  var Eol:= if pBefore.Contains(CCrLf) then CCrLf else #10;
-  var Ch:= ChangeOf(pBefore, pAfter, Eol);
+  const Eol = #10; { counted over LF: a file may mix its line ends, and the writer keeps the end of each line }
+  var Ch:= ChangeOf(pBefore.Replace(CCrLf, Eol), pAfter.Replace(CCrLf, Eol), Eol);
   if (Ch.Before = '') and (Ch.After = '') then Exit;
   var E:= Default(TTextEdit);
   E.FilePath:= pPath;

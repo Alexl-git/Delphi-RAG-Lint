@@ -662,6 +662,7 @@ uses
   ;
 
 const
+  SCOPE_WIDTH = 300; { shows the longest scope in the font of RAD Studio }
   LABEL_ROW_H = 16; { height of one text row of the Lint rules group's blurb }
   DOC_GROUP_CAPTION = 'Doc generation (drag-lint.json, not the registry)';
 
@@ -1027,9 +1028,8 @@ begin
   FCbLibScope.Parent    := FGrpLibIndex;
   FCbLibScope.Left      := LM + 48;
   FCbLibScope.Top       := GY;
-  FCbLibScope.Width     := FGrpLibIndex.Width - LM * 2 - 48;
+  FCbLibScope.Width     := ScaleValue(SCOPE_WIDTH); { fixed: an anchor to the right does not work in this aligned group, see the list below }
   FCbLibScope.Style     := csDropDownList;
-  FCbLibScope.Anchors   := [akLeft, akTop, akRight];
   FCbLibScope.Items.Add('Win32 + Win64 (Library + Browsing)');
   FCbLibScope.Items.Add('All platforms');
   FCbLibScope.ItemIndex := 0; { default: Win only }
@@ -1293,7 +1293,7 @@ end;
 procedure TDLLinterOptionsFrame.WriteMaxReturnCases(AValue: Integer);
 var
   Path    : string;
-  Parsed  : TJSONValue ;
+  Text    : string;
   Root    : TJSONObject;
   DocsVal : TJSONValue ;
   Docs    : TJSONObject;
@@ -1302,24 +1302,10 @@ begin
   Path:= ManifestPathForWrite;
   if Path = '' then Exit;
 
-  Root:= nil;
+  var Held: IInterface:= LockForUpdate(Path);  // dl:ok write-only-local@1d35 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
+  { a file that cannot be read or holds no JSON object raises: it is never written over }
+  Root:= if ReadSettled(Path, TSourceFile.ReadSettings, Text) then ParseForUpdate(Path, Text) else TJSONObject.Create;
   try
-    if TFile.Exists(Path) then
-    begin
-      Parsed:= nil;
-      var Text: string:= TSourceFile.ReadSettings(Path); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
-      try
-        Parsed:= TJSONObject.ParseJSONValue(Text);
-      except
-        Parsed:= nil; { malformed manifest text: fall through to a fresh object }
-      end; // try
-      if Parsed is TJSONObject then
-        Root:= TJSONObject(Parsed)
-      else
-        Parsed.Free; { either nil (no-op) or a non-object JSON value we cannot use }
-    end; // if
-    if Root = nil then Root:= TJSONObject.Create; { no file yet, or unparsable: start fresh }
-
     { Ensure a "docs" object exists, reusing it if present so every OTHER
       docs.* key (and every other top-level key) survives untouched. }
     DocsVal:= Root.GetValue('docs');

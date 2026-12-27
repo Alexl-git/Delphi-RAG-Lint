@@ -3124,6 +3124,11 @@ begin
       if E.Message.StartsWith(UNKNOWN_ARG_PREFIX) then BadFlag:= E.Message.Substring(Length(UNKNOWN_ARG_PREFIX));
       if BadFlag <> '' then WriteCliError(CLI_ERR_UNKNOWN_FLAG, E.Message, CommandLineWantsJson, 'flag', BadFlag);
       if RefusedForUnreadable(E) then Exit(2); { 2.7 LOCK27: a locked file is no fault of the engine either }
+      if E is ETextNotWritten then
+      begin
+        Writeln(ErrOutput, 'REFUSED (not-written): ', E.Message);
+        Exit(2);
+      end;
       { An index built by an older version is no fault of the engine: one sentence, nothing in the fatal log, exit 2 (nothing was answered). }
       if E is EIndexTooOld then
       begin

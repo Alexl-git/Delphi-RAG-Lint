@@ -1196,6 +1196,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.JsonFile, { ReadSettled }
   System.StrUtils, { DfmPolicyEntries' StartsText }
   DRagLint.Project.Settings; { LoadForIde: the project's lint.profile }
 
@@ -1670,9 +1671,8 @@ begin
   Result:= Default(TLintConfig);
   Result.Naming:= TNamingConfig.Default;
   Result.LoadedProfile:= AProfile;
-  if (APath = '') or (not TFile.Exists(APath)) then Exit;
+  if not ReadSettled(APath, TSourceFile.ReadSettings, RawText) then Exit; { 2.7 LOCK27: a locked config stops the run, it never lints with the defaults }
   Result.ConfigDir:= ExtractFilePath(ExpandFileName(APath));
-  RawText:= TSourceFile.ReadSettings(APath); { 2.7 LOCK27: a locked config stops the run, it never lints with the defaults }
   Result.LoadedText:= RawText;
   RootVal:= TJSONObject.ParseJSONValue(RawText);
   if (RootVal is not TJSONObject) then begin RootVal.Free;
@@ -1817,8 +1817,9 @@ end;
 function TLintConfig.ApplyHouseProfile(const AFile, AProfile: string): Boolean;
 begin
   Result:= False;
-  if (AProfile = '') or (AFile = '') or not TFile.Exists(AFile) then Exit;
-  var RootVal: TJSONValue:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(AFile));
+  var Text: string;
+  if (AProfile = '') or not ReadSettled(AFile, TSourceFile.ReadSettings, Text) then Exit;
+  var RootVal: TJSONValue:= TJSONObject.ParseJSONValue(Text);
   try
     if (RootVal is not TJSONObject) or ((RootVal as TJSONObject).GetValue('profiles') is not TJSONObject) then Exit;
     for var Pair: TJSONPair in ((RootVal as TJSONObject).GetValue('profiles') as TJSONObject) do

@@ -3507,6 +3507,7 @@ type
     Line     : Integer;  { 1-based case.StartPoint.Row }
     Col      : Integer;  { 1-based case.StartPoint.Column }
     Original : string ;  { original-cased selector text (for the message) }
+    FileId   : Int64;
     Labels   : TArray<string>; { lower-case names in the arm labels, see TSwitchGroups }
   end;
 
@@ -3615,6 +3616,7 @@ var
     Site.Line     := Integer(P.Row) + 1;
     Site.Col      := TAstParseCache.CharCol(Path, P); { 1.52 BK-COLS2: character column }
     Site.Original := AOriginal;
+    Site.FileId   := Fid;
     Site.Labels   := nil;
     for var I: Integer:= 0 to ACaseNode.NamedChildCount - 1 do
       if ACaseNode.NamedChild(I).NodeType = 'caseCase' then
@@ -3745,8 +3747,13 @@ begin
       if CountDistinctMethods(Sites) < MIN_DISTINCT_METHODS then Continue;
       { 2.9: one selector text may stand for fields of different types: each type is counted for itself }
       var LabelsOfSites: TArray<TArray<string>>:= nil;
-      for S in Sites do LabelsOfSites:= LabelsOfSites + [S.Labels];
-      var GroupNo: TArray<Integer>:= Splitter.Split(LabelsOfSites);
+      var FilesOfSites: TArray<Int64>:= nil;
+      for S in Sites do
+      begin
+        LabelsOfSites:= LabelsOfSites + [S.Labels];
+        FilesOfSites := FilesOfSites + [S.FileId];
+      end;
+      var GroupNo: TArray<Integer>:= Splitter.Split(LabelsOfSites, FilesOfSites);
       for var First: Integer:= 0 to High(GroupNo) do
       begin
         if GroupNo[First] <> First then Continue;

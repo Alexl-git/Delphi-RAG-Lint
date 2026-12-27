@@ -1537,6 +1537,7 @@ var
   ColNum   : Integer                     ;
 begin
   if AStore = nil then Exit(nil);
+  var FileId: Int64:= AStore.FindFileIdByPath(AFile);
   PF:= TAstParseCache.Get(AFile);
   SrcBytes:= PF.Src;
   { Comments and string literals blanked to spaces -- same length, same line
@@ -1560,7 +1561,7 @@ begin
       if Allowlist.ContainsKey(Name) then Continue;
       if UnitWords.ContainsKey(Name) then Continue;
 
-      Syms:= AStore.FindSymbolsByExactName(Name);
+      Syms:= NamedInReach(AStore, FileId, Name);
       if Length(Syms) > 0 then Continue;
 
       LineNum  := 1;
@@ -2145,7 +2146,7 @@ var
 
   function NodeKey(const N: TTSNode): string;
   begin
-    Result:= PosKey(Integer(N.StartPoint.Row) + 1, Integer(N.StartPoint.Column) + 1);
+    Result:= PosKey(Integer(N.StartPoint.Row) + 1, TAstParseCache.CharCol(AFile, N.StartPoint)); { the finding counts characters }
   end;
 
   { Source row ARow (1-based) as text, without its line break: as it is on disk, so a conditional directive and the
@@ -3467,16 +3468,6 @@ var
   Origin  : TTextOrigin;      { FPFIX26-6: where the sides of a string comparison come from }
   Unseen  : TDictionary<string, TTypeCategory>; { 2.8: lower-cased type text -> its category in this file }
 
-  { The types of the project that a type text T can mean: the name after the last dot, without its type arguments. }
-  function TypesNamed(const T: string): TArray<TSymbol>;
-  begin
-    Result:= nil;
-    var Leaf: string:= T.Split(['<'])[0].Trim;
-    Leaf:= Leaf.Substring(Leaf.LastIndexOf('.') + 1);
-    for var S: TSymbol in AStore.FindSymbolsByExactName(Leaf) do
-      if S.Kind in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Result:= Result + [S];
-  end;
-
   { v11 (M1): the store's resolved category for a declared type text, or
     tcUnknown when there is no store / it can't resolve (caller then falls back
     to the name heuristic). }
@@ -3484,10 +3475,7 @@ var
   begin
     if AStore = nil then Exit(tcUnknown);
     if Unseen.TryGetValue(LowerCase(T), Result) then Exit;
-    Result:= AStore.ResolveTypeCategory(T, AFileId);
-    { 2.8: a type of the project that this file cannot see says nothing about T }
-    var Named: TArray<TSymbol>:= if Result <> tcUnknown then TypesNamed(T) else nil;
-    if (Named <> nil) and (InReach(AStore, AFileId, Named) = nil) then Result:= tcUnknown;
+    Result:= CategoryInReach(AStore, T, AFileId); { 2.8: a type of the project that this file cannot see says nothing about T }
     Unseen.Add(LowerCase(T), Result);
   end;
 
@@ -3917,7 +3905,7 @@ var
       Exit;
     end;
     if AStore <> nil then
-      for var S in AStore.FindSymbolsByExactName(Trim(ATypeText)) do
+      for var S in NamedInReach(AStore, AFileId, Trim(ATypeText)) do
         if S.Kind = skEnum then
         begin
           Result:= TStringList.Create;
@@ -4394,7 +4382,7 @@ var
     Findings.Add(AFinding);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@1cce, deep-nesting@77c1, cyclomatic-complexity@b144, cognitive-complexity@f854 -- REVIEWED 2026-12-24 CLAIMS27-A+B: win64-pointer-cast also takes a class instance, an address and a PChar; deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@94ab, deep-nesting@751a, cyclomatic-complexity@c23a, cognitive-complexity@67ba -- REVIEWED 2026-12-26 W51, CLAIMS27-A+B: win64-pointer-cast also takes a class instance, an address and a PChar; deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -4738,7 +4726,7 @@ var
               if (SameText(Trim(T), 'TObject') or (LooksLikeClassType(T) and not SameText(Trim(T), Un)))
                  and not Guards.ContainsKey(GuardKey(N, Xn, Un))
                  and not IsNotGuarded(N, Xn, Un)
-                 and not IsOutArgument(N, Src, AStore, ALibStore)
+                 and not IsOutArgument(N, Src, AStore, ALibStore, AFileId)
                  and not FactTypeOf(A0, FactLeafU) then { the index knows its type: DRagLint.Lint.RefTypeRules answers, with the library's ancestry }
               begin
                 P:= Entity.StartPoint;
@@ -5171,14 +5159,16 @@ var
   begin
     Result:= '';
     Cur:= Trim(ATypeName);
+    var Home: Int64:= AFileId; { the file that writes Cur: each alias is read in its own unit }
     for Hop:= 1 to MAX_ALIAS_HOPS do
     begin
       if IsContainerType(Cur) then Exit(Cur);
       Hit:= False;
-      for S in AStore.FindSymbolsByExactName(Cur) do
+      for S in NamedInReach(AStore, Home, Cur) do
         if S.Kind = skTypeAlias then
         begin
           Cur:= Trim(S.Signature);
+          Home:= S.FileId;
           Hit:= True;
           Break;
         end;
@@ -5199,7 +5189,7 @@ var
       `TArray<string>` to the RTL class TArray (tcClass, "may overload +"), so an array append was reported as a string
       build whenever a library was indexed. A dynamic array or a set is never a string. }
     if IsContainerType(ATypeText) or (AliasContainerTarget(ATypeText) <> '') then Exit(True); { also an alias: `TRows = TArray<TRow>` }
-    C:= AStore.ResolveTypeCategory(ATypeText, AFileId);
+    C:= CategoryInReach(AStore, ATypeText, AFileId);
     Result:= (C <> tcUnknown) and (C in NON_STRING_CATEGORIES);
   end;
 
@@ -6697,7 +6687,7 @@ var
   Findings: TList<TLintFinding>;
   ByName  : TDictionary<string, TArray<TScopedVal>>; { lower name -> visible scoped values }
   Scoped  : TDictionary<Int64, TSymbol>;             { enum type id -> the type; Id = 0 when not a scoped enum }
-  HasOther: TDictionary<string, Boolean>;            { lower name -> the store holds a symbol of that name that is NOT a scoped value }
+  HasOther: TDictionary<string, Boolean>;            { lower name -> a symbol of that name that is NOT a scoped value is in reach }
   UsedUnits: TArray<string>;
   Lines   : TArray<string>;                          { AFile's text, loaded on first need }
   LinesRead: Boolean;
@@ -6716,8 +6706,8 @@ var
   end;
 
   { The visible values of a SCOPEDENUMS ON enum named exactly AName. Cached,
-    and records in HasOther
-    whether any other symbol (any kind, anywhere) carries the name. }
+    and records in HasOther whether another symbol of that name, of any kind, is in reach of
+    this file (2.9: a stranger in a unit the file does not use is no reason to be silent). }
   function ScopedValuesNamed(const AName: string): TArray<TScopedVal>;
   begin
     if ByName.TryGetValue(LowerCase(AName), Result) then Exit;
@@ -6739,8 +6729,6 @@ var
           Enm:= Default(TSymbol);
         Scoped.Add(V.ParentId, Enm);
       end;
-      if Enm.Id <= 0 then
-        HasOther.AddOrSetValue(LowerCase(AName), True);
       if (Enm.Id <= 0) or not Visible(Enm) then Continue;
       var SV: TScopedVal;
       SV.ValId   := V.Id;
@@ -6748,6 +6736,13 @@ var
       SV.Spelling:= Enm.Name + '.' + V.Name;
       Result:= Result + [SV];
     end;
+    if Result <> nil then
+      for var Other: TSymbol in BareInReach(AStore, AFileId, Named) do
+      begin
+        var Enm: TSymbol;
+        if SameText(Other.Name, AName) and not ((Other.Kind = skEnumValue) and Scoped.TryGetValue(Other.ParentId, Enm) and (Enm.Id > 0)) then
+          HasOther.AddOrSetValue(LowerCase(AName), True);
+      end;
     ByName.Add(LowerCase(AName), Result);
   end;
 
@@ -7088,7 +7083,7 @@ var
     if (Key = 'record:') or (AStore = nil) then Exit;
     if SurfaceMemo.TryGetValue(Key, L) then Exit(L);
     L:= nil;
-    for var Sy: TSymbol in AStore.FindSymbolsByExactName(Trim(ARecName)) do
+    for var Sy: TSymbol in TypesMeant(AStore, AFileId, ARecName) do
     begin
       if Sy.Kind <> skRecord then Continue;
       if L = nil then
@@ -7113,12 +7108,12 @@ var
     Key : string     ;
     Mine: TStringList;
 
-    procedure Take(const S: ISymbolStore);
+    procedure Take(const S: ISymbolStore; const ANamed: TArray<TSymbol>);
     begin
-      if not Assigned(S) or Assigned(Result) then Exit;
+      if Assigned(Result) then Exit;
       var Own: Boolean:= False;
-      for var Sy: TSymbol in S.FindSymbolsByExactName(ARecName) do Own:= Own or ((Sy.Kind = skRecord) and (S = AStore) and (Sy.FileId = AFileId));
-      for var Sy: TSymbol in S.FindSymbolsByExactName(ARecName) do
+      for var Sy: TSymbol in ANamed do Own:= Own or ((Sy.Kind = skRecord) and (S = AStore) and (Sy.FileId = AFileId));
+      for var Sy: TSymbol in ANamed do
       begin
         if (Sy.Kind <> skRecord) or (Own and (Sy.FileId <> AFileId)) then Continue;
         Mine:= TStringList.Create;
@@ -7141,8 +7136,11 @@ var
     Key:= 'hiderec:' + LowerCase(ARecName);
     if SurfaceMemo.TryGetValue(Key, Result) then Exit;
     Result:= nil;
-    Take(AStore);
-    Take(ALibStore);
+    { 2.9: a record this file sees, then the library's, then one of a unit the file does not use (the type of a field) }
+    var Named: TArray<TSymbol>:= if Assigned(AStore) then AStore.FindSymbolsByExactName(ARecName) else nil;
+    Take(AStore, InReach(AStore, AFileId, Named));
+    if Assigned(ALibStore) then Take(ALibStore, ALibStore.FindSymbolsByExactName(ARecName));
+    Take(AStore, Named);
     SurfaceMemo.AddOrSetValue(Key, Result);
   end;
 
@@ -7168,7 +7166,7 @@ var
     Result:= False;
     if not Assigned(ALibStore) then Exit;
     if Assigned(AStore) then
-      for var Own: TSymbol in AStore.FindSymbolsByExactName(AClassName) do
+      for var Own: TSymbol in NamedInReach(AStore, AFileId, AClassName) do
         if Own.Kind = skClass then Exit;
     for var Sy: TSymbol in ALibStore.FindSymbolsByExactName(AClassName) do
     begin
@@ -7297,15 +7295,16 @@ var
         Nm:= LowerCase(NodeStr(E));
         if LocalTypes.TryGetValue(Nm, Result) then Exit;
         if (SelfClass <> '') and (AStore <> nil) then
-          for var Sy: TSymbol in AStore.FindSymbolsByExactName(SelfClass) do
-          begin
-            if Sy.Kind <> skClass then Continue;
-            for var M: TSymbol in AStore.FindAllChildSymbols(Sy.Id) do
+        begin
+          { 2.9: the class of this file; another class of that name says nothing about the fields }
+          var Mine: TSymbol:= ClassInReach(AStore, SelfClass, AFileId);
+          if (Mine.Id > 0) and (Mine.Kind = skClass) then
+            for var M: TSymbol in AStore.FindAllChildSymbols(Mine.Id) do
               if (M.Kind = skField) and SameText(M.Name, NodeStr(E)) then
                 Exit(BareTypeName(M.Signature));
-          end;
+        end;
         { A unit-level FUNCTION named by the entity (`with GetObj do`): its declared
-          return type, when exactly ONE function of that name is indexed and no
+          return type, when exactly ONE function of that name is in reach and no
           local shadows it. Since 2.9 the resolver types such a target too; where
           another target of the list is untyped it still binds a same-named bare
           read to the enum value or leaves it open -- the residual this rule reports. Two
@@ -7314,7 +7313,7 @@ var
         begin
           var FnType: string:= '';
           var FnCount: Integer:= 0;
-          for var Sy: TSymbol in AStore.FindSymbolsByExactName(NodeStr(E)) do
+          for var Sy: TSymbol in NamedInReach(AStore, AFileId, NodeStr(E)) do
             if Sy.Kind = skFunction then
             begin
               Inc(FnCount);
@@ -10045,7 +10044,7 @@ var
     ADefProc:= Default(TTSNode);
     ASrc    := nil;
     if AStore = nil then Exit;
-    Syms:= AStore.FindSymbolsByExactName(AName);
+    Syms:= BareInReach(AStore, AStore.FindFileIdByPath(AFile), AStore.FindSymbolsByExactName(AName));
     Have := False;
     Ambig:= False;
     CalleeFid:= -1;
@@ -12441,14 +12440,16 @@ var
   begin
     Result:= False;
     var LName: string:= ALeaf;
+    var LHome: Int64:= AFileId; { the file that writes LName }
     for var LHop: Integer:= 1 to MAX_HOPS do
     begin
       if MatchText(LName, LOCK_TYPES) then Exit(True);
       if Reader = nil then Exit;
       for var I: Integer:= 0 to LOCK_BASES - 1 do
         if Reader.Descends(LName, LOCK_TYPES[I]) = tdYes then Exit(True);
-      var LAliases: TArray<TSymbol>:= AStore.FindSymbolsByNameOfKinds(LName, [skTypeAlias]);
+      var LAliases: TArray<TSymbol>:= InReach(AStore, LHome, AStore.FindSymbolsByNameOfKinds(LName, [skTypeAlias]));
       if Length(LAliases) <> 1 then Exit;
+      LHome:= LAliases[0].FileId;
       LName:= TypeLeaf(LAliases[0].Signature);
     end;
   end;

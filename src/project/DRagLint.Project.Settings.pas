@@ -331,6 +331,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WriteRoot(pLocal: Boolean);
+    /// <summary>Locks the file against other savers and reads it again: a change then goes into what is on disk now.</summary>
+    /// <param name="pLocal">True = the local file, False = the project file.</param>
+    /// <returns>The lock; hold it until the file is written.</returns>
+    /// <exception cref="ESettingsError">Another program holds the file, or it holds no JSON object.</exception>
+    function HoldRoot(pLocal: Boolean): IInterface;
     /// <param name="pDef"><!-- drag-lint:auto type -->const TSettingDef</param>
     /// <param name="pLocal"><!-- drag-lint:auto type -->Boolean</param>
     /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->%s is not settable from the command line: edit %s; %s cannot be set with --local in 1.53.0 (project file only)</exception>
@@ -838,9 +843,10 @@ end;
 class function TProjectSettings.ParseRoot(const pFile: string): TJSONObject;
 var
   V: TJSONValue;
+  Text: string;
 begin
-  if not TFile.Exists(pFile) then Exit(TJSONObject.Create);
-  V:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(pFile));
+  if not ReadSettled(pFile, TSourceFile.ReadSettings, Text) then Exit(TJSONObject.Create);
+  V:= TJSONObject.ParseJSONValue(Text);
   if V is not TJSONObject then
   begin
     V.Free;
@@ -1072,6 +1078,26 @@ begin
     raise ESettingsError.CreateFmt('%s cannot be set with --local in 1.53.0 (project file only)', [pDef.Key]);
 end;
 
+function TProjectSettings.HoldRoot(pLocal: Boolean): IInterface;
+begin
+  try
+    Result:= LockForUpdate(FileFor(pLocal));
+  except
+    on E: EFileBusy do Exception.RaiseOuterException(ESettingsError.Create(E.Message));
+  end;
+  var Fresh: TJSONObject:= ParseRoot(FileFor(pLocal));
+  if pLocal then
+  begin
+    FLocalRoot.Free;
+    FLocalRoot:= Fresh;
+  end
+  else
+  begin
+    FProjRoot.Free;
+    FProjRoot:= Fresh;
+  end;
+end;
+
 procedure TProjectSettings.WriteRoot(pLocal: Boolean);
 var
   Sb: TStringBuilder;
@@ -1102,7 +1128,9 @@ begin
     raise ESettingsError.CreateFmt('unknown setting: %s (see: drag-lint settings list)', [pKey]);
   CheckEditable(Def, pLocal);
   NewVal:= ParseValue(Def, pText);
+  var Held: IInterface:= nil;  // dl:ok write-only-local@7f8f -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   try
+    Held:= HoldRoot(pLocal);
     Cur:= FindNode(RootFor(pLocal), pKey);
     if (Cur <> nil) and (ToCompact(Cur) = ToCompact(NewVal)) then Exit(False);
     PutNode(RootFor(pLocal), pKey, NewVal);
@@ -1121,6 +1149,7 @@ begin
   if not FindDef(pKey, Def) then
     raise ESettingsError.CreateFmt('unknown setting: %s (see: drag-lint settings list)', [pKey]);
   CheckEditable(Def, pLocal);
+  var Held: IInterface:= HoldRoot(pLocal);  // dl:ok write-only-local@ed6c -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   Result:= RemovePath(RootFor(pLocal), pKey.Split(['.']), 0);
   if Result then WriteRoot(pLocal);
 end;

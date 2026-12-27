@@ -275,13 +275,14 @@ function ConstructedObjectHasOtherOwner(const ANode: TTSNode; const ASrc: TBytes
 /// <summary>The lookup of what a callee does with its Nth argument, read off its signature.</summary>
 /// <param name="AStore">The project index, or nil (then only same-unit signatures answer).</param>
 /// <param name="ALibStore">The platform library index, or nil.</param>
+/// <param name="AFileId">The unit being checked in AStore; 0 when it is not indexed, then every routine of a name counts.</param>
 /// <param name="ASrc">The bytes of the unit being checked; its own routine signatures are read from them.</param>
 /// <returns>A lookup (callee bare name, 0-based argument index) -> pmVar / pmOut / pmConst / pmValue, or pmUnknown when
 /// the callee cannot be resolved or its same-named routines disagree. Never nil.</returns>
 /// <remarks>The one parameter-mode oracle of the flow rules, shared by TFlowChecker.Check and
 /// TAstChecker.CheckUseAfterFree (2.5 USEAFTERFREE25). Pure apart from the store's FlowOracles memo; the result holds
 /// no reference cycle, so dropping it releases AStore.</remarks>
-function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;
+function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;
 implementation
 
 uses
@@ -663,7 +664,7 @@ begin
   if not Verifying then Miss := True;
   if AStore <> nil then
   begin
-    Cat := AStore.ResolveTypeCategory(ATypeText, AFileId);
+    Cat := CategoryInReach(AStore, ATypeText, AFileId);
     if Cat <> tcUnknown then
       Exit((Cat = tcString) or (Cat = tcInterface));
   end;
@@ -750,13 +751,13 @@ const
 
   { 2.8 PREC28-B: every field of the record is a dynamic array or a string, so the compiler starts all of it empty:
     Vector<T> = record private fData: TArray<T>. }
-  function HoldsArraysOnly(const AIn: ISymbolStore; ARecordId: Int64): Boolean;
+  function HoldsArraysOnly(const AIn: ISymbolStore; ARecordId, AHome: Int64): Boolean;
   begin
     Result:= True; { a record without fields has nothing to read }
     for var M: TSymbol in AIn.FindAllChildSymbols(ARecordId) do
     begin
       if M.Kind <> skField then Continue;
-      Result:= SameText(Trim(M.Signature), 'string') or StartsAsEmptyArray(M.Signature, AStore, ALibStore, AFileId, ADepth + 1);
+      Result:= SameText(Trim(M.Signature), 'string') or StartsAsEmptyArray(M.Signature, AStore, ALibStore, AHome, ADepth + 1);
       if not Result then Exit;
     end;
   end;
@@ -767,13 +768,15 @@ const
     Result:= True;
     AFound:= False;
     if AIn = nil then Exit;
-    var Decls: TArray<TSymbol>:= if AIn = ALibStore then LibraryDeclarations(ALibStore, AStore, AFileId, ALeaf) else AIn.FindSymbolsByNameAnyCase(ALeaf);
+    var Decls: TArray<TSymbol>:= if AIn = ALibStore then LibraryDeclarations(ALibStore, AStore, AFileId, ALeaf) else InReach(AIn, AFileId, AIn.FindSymbolsByNameAnyCase(ALeaf));
     for var S: TSymbol in Decls do
     begin
+      { an alias or a field of another unit of the project names its type as that unit sees it }
+      var Home: Int64:= if AIn = AStore then S.FileId else AFileId;
       if S.Kind not in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Continue;
       AFound:= True;
-      var One: Boolean:= if S.Kind = skRecord then HoldsArraysOnly(AIn, S.Id)
-        else (S.Kind = skTypeAlias) and StartsAsEmptyArray(S.Signature, AStore, ALibStore, AFileId, ADepth + 1);
+      var One: Boolean:= if S.Kind = skRecord then HoldsArraysOnly(AIn, S.Id, Home)
+        else (S.Kind = skTypeAlias) and StartsAsEmptyArray(S.Signature, AStore, ALibStore, Home, ADepth + 1);
       if (AIn = AStore) and (AFileId > 0) and (S.FileId = AFileId) then Exit(One);
       Result:= Result and One;
     end;
@@ -806,7 +809,7 @@ var Cat: TTypeCategory; T: string;
 begin
   if AStore <> nil then
   begin
-    Cat := AStore.ResolveTypeCategory(ATypeText, AFileId);
+    Cat := CategoryInReach(AStore, ATypeText, AFileId);
     if Cat <> tcUnknown then Exit(Cat = tcInterface);
   end;
   T := Trim(ATypeText);
@@ -854,7 +857,7 @@ begin
     { C1b: the store's memo, so this survives the file. }
     if OracleHit(AStore.FlowOracles.RecType, K, Cached, Verifying) then Exit(Cached);
     if not Verifying then Miss := True;
-    Result := AStore.ResolveTypeCategory(ATypeText, AFileId) = tcRecord;
+    Result := CategoryInReach(AStore, ATypeText, AFileId) = tcRecord;
     OracleCheck(Verifying, Cached, Result, 'oracle record-type', K);
     if Miss then AStore.FlowOracles.RecType.AddOrSetValue(K, Result);
   finally
@@ -873,7 +876,7 @@ begin
   if AStore = nil then Exit;
   var M: TMatch := TRegEx.Match(ATypeText, STATIC_ARRAY, [roIgnoreCase]);
   if M.Success then Exit(AIsRecord(M.Groups[ELEMENT_GROUP].Value, ''));
-  for var S: TSymbol in AStore.FindSymbolsByNameAnyCase(Trim(ATypeText)) do
+  for var S: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(Trim(ATypeText))) do
     if S.Kind = skTypeAlias then
     begin
       M := TRegEx.Match(S.Signature, STATIC_ARRAY, [roIgnoreCase]);  // dl:ok regex-created-in-loop@abcb -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
@@ -1087,7 +1090,7 @@ end;
 /// only when the index cannot answer, which is the same absence-over-a-wrong-
 /// verdict policy the ownership fact uses.</remarks>
 function TypeIsRefCountedOrValue(const ATypeText: string;
-  const AStore: ISymbolStore; const ALibStore: ISymbolStore = nil): Boolean;
+  const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore = nil): Boolean;
 var
   Head: string;
   P   : Integer;
@@ -1113,6 +1116,7 @@ begin
   begin
     if Store = nil then Continue;
     Syms:= Store.FindSymbolsByExactName(Head);
+    if Store = AStore then Syms:= InReach(AStore, AFileId, Syms);
     { 2.8 PREC28-B: a parameter or a field spelled like the type says nothing about the type; `Buf := TBytes.Create(1, 2)` makes
       a dynamic array }
     var Known: Boolean:= False;
@@ -1214,7 +1218,7 @@ end;
   too); with a store, the declaring files of the type and its resolved
   ancestors are searched as well. Bounded: 16 in-unit hops. }
 function ConstructedThreadFreesItself(const ATypeName, AUnitText: string;
-  const AStore: ISymbolStore): Boolean;
+  const AStore: ISymbolStore; AFileId: Int64): Boolean;
 const
   CMaxHops = 16;
 begin
@@ -1228,7 +1232,7 @@ begin
     if Cls = '' then Break;
   end;
   if AStore = nil then Exit;
-  for var S in AStore.FindSymbolsByExactName(ATypeName) do
+  for var S in NamedInReach(AStore, AFileId, ATypeName) do
   begin
     if S.Kind <> skClass then Continue;
     var Chain: TArray<TTypeAncestor>:= AStore.GetTransitiveAncestors(S.Id);
@@ -1308,8 +1312,12 @@ var
     Result := False;
     for var St: ISymbolStore in [AStore, ALibStore] do
       if St <> nil then
-        for var S: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
+      begin
+        var Named: TArray<TSymbol> := St.FindSymbolsByNameAnyCase(AName);
+        if St = AStore then Named := InReach(AStore, AFileId, Named);
+        for var S: TSymbol in Named do
           if S.Kind = skClass then Exit(True);
+      end;
   end;
 
 begin
@@ -1375,7 +1383,7 @@ begin
       proven NOT one either. That is the store-free case, so it gets the store-free
       answer: the owner idiom (Self / Application / Owner / AOwner) counts. A type
       the index DOES declare and that is not a component stays leak-checked. }
-    if (Length(AStore.FindSymbolsByExactName(TypeName)) > 0)
+    if (Length(NamedInReach(AStore, AFileId, TypeName)) > 0)
       or ((ALibStore <> nil) and (Length(ALibStore.FindSymbolsByExactName(TypeName)) > 0)) then Exit;
     Exit(ConstructorTransfersOwnership(AConstructorNode, ASrc, nil, AFileId));
   end;
@@ -1392,7 +1400,7 @@ function ConstructedObjectHasOtherOwner(const ANode: TTSNode; const ASrc: TBytes
   AFileId: Int64): Boolean;
 begin
   Result:= ExprIsConstructor(ANode, ASrc) and (ConstructorTransfersOwnership(ANode, ASrc, AStore, AFileId, ALibStore)
-    or ConstructedThreadFreesItself(ConstructedTypeText(ANode, ASrc), TEncoding.UTF8.GetString(ASrc), AStore));
+    or ConstructedThreadFreesItself(ConstructedTypeText(ANode, ASrc), TEncoding.UTF8.GetString(ASrc), AStore, AFileId));
 end;
 
 { True for the Try-pattern: a FUNCTION whose name begins with `Try`.
@@ -4653,6 +4661,8 @@ type
       { Lower-case used-unit name -> its place in the unit's uses (later = higher); nil until UnitRank first runs. }
       FRank  : TDictionary<string, Integer>;
       function SymbolsOf(const AName: string): TArray<TSymbol>;
+    function SymbolsInSight(const AName: string): TArray<TSymbol>;
+    function IsOwnerUnseen(const AMethod: TSymbol; const AOwner: string): Boolean;
       { The type each helper named AName extends (leaf, lower case; '' = the index did not record it), in store order;
         nil when no helper has the name. Kept: the owner of every same-named method is asked about, for each method. }
       function HelperTargets(const AName: string): TArray<string>;
@@ -4763,6 +4773,20 @@ function TMethodArgModes.SymbolsOf(const AName: string): TArray<TSymbol>;
 begin
   Result:= FStore.FindSymbolsByExactName(AName);
   if FLib <> nil then Result:= Result + FLib.FindSymbolsByExactName(AName);
+end;
+
+{ SymbolsOf without the types and routines of units this file does not use. }
+function TMethodArgModes.SymbolsInSight(const AName: string): TArray<TSymbol>;
+begin
+  Result:= NamedInReach(FStore, FFileId, AName);
+  if FLib <> nil then Result:= Result + FLib.FindSymbolsByExactName(AName);
+end;
+
+{ AMethod belongs to AOwner (Unit.THelper) in a unit that this file does not use: a helper there changes no call here.
+  A file without a uses clause (an include file) is not judged. }
+function TMethodArgModes.IsOwnerUnseen(const AMethod: TSymbol; const AOwner: string): Boolean;
+begin
+  Result:= (AMethod.FileId <> FFileId) and (UnitRank(AOwner.Substring(0, Max(AOwner.LastIndexOf('.'), 0))) = RANK_NOT_VISIBLE) and (FRank.Count > 0);
 end;
 
 function TMethodArgModes.HelperTargets(const AName: string): TArray<string>;
@@ -4910,7 +4934,7 @@ begin
   if T = '' then Exit(False);
   if T.StartsWith('array', True) then Exit(TRegEx.IsMatch(T, ARRAY_HEAD, [roIgnoreCase]));
   Result:= False;
-  for var S: TSymbol in SymbolsOf(T) do
+  for var S: TSymbol in SymbolsInSight(T) do
   begin
     if (S.Kind <> skTypeAlias) or not TRegEx.IsMatch(Trim(S.Signature), ARRAY_HEAD, [roIgnoreCase]) then Exit(False);
     Result:= True;
@@ -4972,7 +4996,7 @@ begin
       if FReader.Descends(ATypeLeaf, Targets[0]) = tdNo then Continue else Exit;
     var UnitName: string:= string.Join('.', Parts, 0, Length(Parts) - 2);
     var M: TParamMode;
-    if (S.FileId <> FFileId) and (UnitRank(UnitName) = RANK_NOT_VISIBLE) then Exit;
+    if (S.FileId <> FFileId) and (UnitRank(UnitName) = RANK_NOT_VISIBLE) then Continue; { 2.9: not in scope, so it is not called }
     { with overload the type's own method stays callable beside the helper's }
     if ContainsText(S.Signature, 'overload') or not TakesArguments(S.Signature, AIndex, AArgCount, M) then Exit;
     if (M = pmUnknown) or ((Seen <> pmUnknown) and (M <> Seen)) then Exit;
@@ -5023,7 +5047,7 @@ begin
     if not Mine then
     begin
       { A helper's method hides the type's own, and a helper is no ancestor. }
-      if (S.Kind = skMethod) and HelperHides(Owner, ATypeLeaf, IsRecord, Scoped, Closure) then
+      if (S.Kind = skMethod) and not IsOwnerUnseen(S, OwnerQ) and HelperHides(Owner, ATypeLeaf, IsRecord, Scoped, Closure) then
         Exit(if Scoped then pmUnknown else HelperMode(ATypeLeaf, AMethod, AIndex, AArgCount));
       Continue;
     end;
@@ -5046,7 +5070,7 @@ begin
   Result:= pmUnknown;
   var Clear: Boolean:= True;
   var Any: Boolean:= False;
-  for var S: TSymbol in SymbolsOf(ARoutine) do
+  for var S: TSymbol in SymbolsInSight(ARoutine) do
   begin
     if (AUnit <> '') and not SameText(S.QualifiedName, AUnit + '.' + ARoutine) then Continue;
     { a routine of a DLL bound at run time is a variable; a routine of this name in another unit says nothing about it }
@@ -6334,11 +6358,11 @@ begin
   if Value = '[]' then Exit(CanHoldValue and StartsAsEmptyArray(ATypeText, AStore, ALibStore, AFileId));
   if Value <> 'nil' then
     Exit(CanHoldValue and (MatchText(Leaf, STRING_TYPES) or
-      ((AStore <> nil) and (not SameText(Leaf, 'ShortString')) and (AStore.ResolveTypeCategory(ATypeText, AFileId) = tcString))));
+      ((AStore <> nil) and (not SameText(Leaf, 'ShortString')) and (CategoryInReach(AStore, ATypeText, AFileId) = tcString))));
   if MatchText(Leaf, CLOSURE_TYPES) then Exit(True);
   if AStore <> nil then
   begin
-    var Own: TArray<TSymbol>:= AStore.FindSymbolsByNameAnyCase(Leaf);
+    var Own: TArray<TSymbol>:= InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(Leaf));
     if Length(Own) > 0 then Exit(DeclaredCounted(Own));
   end;
   var Shipped: TArray<TSymbol>:= LibraryDeclarations(ALibStore, AStore, AFileId, Leaf);
@@ -6981,9 +7005,9 @@ begin
 end;
 
 { The kind the INDEX gives a member name: SL_FIELD when every symbol of that
-  name in either store is a field (or a form component, which is a field),
+  name this file can mean is a field (or a form component, which is a field),
   SL_UNSAFE when any is something else, SL_UNKNOWN when neither store has it. }
-function SlStoreMemberKind(const AName: string; const AStore, ALibStore: ISymbolStore): Integer;
+function SlStoreMemberKind(const AName: string; const AStore, ALibStore: ISymbolStore; AFileId: Int64): Integer;
 var
   Kind: Integer;
 
@@ -6991,7 +7015,9 @@ var
   var S: TSymbol;
   begin
     if ASt = nil then Exit;
-    for S in ASt.FindSymbolsByExactName(AName) do
+    var Named: TArray<TSymbol> := ASt.FindSymbolsByExactName(AName);
+    if ASt = AStore then Named := InReach(AStore, AFileId, Named);
+    for S in Named do
       if S.Kind in [skField, skComponent] then
       begin
         if Kind = SL_UNKNOWN then Kind := SL_FIELD;
@@ -7214,7 +7240,7 @@ end;
 
 { 2.5 USEAFTERFREE25: the store half of MakeParamModeLookup, split out so its closure owns a frame of its own
   (a closure that shares a frame with the closure returned beside it is a reference cycle, see Check). }
-function MakeStoreParamMode(const AStore, ALibStore: ISymbolStore): TParamModeLookup;
+function MakeStoreParamMode(const AStore, ALibStore: ISymbolStore; AFileId: Int64): TParamModeLookup;
 begin
   { SHAPE C (INBOX-used-before-assignment-false-positives): what the callee does
     with an argument, read off its signature.
@@ -7323,10 +7349,12 @@ begin
           are sound: owns is already case-sensitive over the same lookup, and
           the three type keys carry the raw type text where their computations
           trim or fold it, so those keys are MORE specific than their answers. }
-        Key := ACalleeName + '#' + IntToStr(AIndex);
-        { C1b: the STORE's memo. No file id in the key -- like the owns oracle,
-          this resolves the callee by global name and reads its signature, so
-          nothing in the answer depends on which file is being linted.
+        var Sight: string := '';
+        if IntrinsicSignature(ACalleeName) = '' then Syms := CalleesInReach(AStore, AFileId, ACalleeName, Sight);
+        Key := ACalleeName + '#' + IntToStr(AIndex) + Sight;
+        { C1b: the STORE's memo. No file id in the key: the answer is read off the
+          signatures of the routines the name means, and Sight (2.9) names those
+          when this file does not see all routines of the name.
 
           THE ONE CONSTRAINT, and it is documented rather than keyed (ruled
           2026-09-06): the answer below falls back to ALibStore when AStore is
@@ -7378,7 +7406,6 @@ begin
             first; the library is consulted only where the project is silent,
             which is the same precedence CLAUDE.md states for the authoritative
             set (project + platform library, in that order). }
-          Syms := AStore.FindSymbolsByExactName(ACalleeName);
           if (Length(Syms) = 0) and (ALibStore <> nil) then
             Syms := ALibStore.FindSymbolsByExactName(ACalleeName);
           Any := False;
@@ -7503,13 +7530,13 @@ begin
       end;
 end;
 
-function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;  // dl:ok data-clump@50cd -- REVIEWED 2026-12-23 USEAFTERFREE25: (callee name, argument index, store, library store) are the existing oracle lookup's own parameters, moved verbatim out of Check; a record for them is a unit-wide refactor
+function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;  // dl:ok data-clump@50cd, too-many-exit-points@2f0e -- REVIEWED 2026-12-23 USEAFTERFREE25: (callee name, argument index, store, library store) are the existing oracle lookup's own parameters, moved verbatim out of Check; a record for them is a unit-wide refactor; 2026-12-26 W51: each exit is one answer of the lookup
 var
   StoreModes: TParamModeLookup;
   SigBox    : TUnitSigsBox;
   Keeper    : IInterface;
 begin
-  StoreModes := MakeStoreParamMode(AStore, ALibStore);
+  StoreModes := MakeStoreParamMode(AStore, ALibStore, AFileId);
   SigBox := TUnitSigsBox.Create;
   Keeper := SigBox; { the closure keeps the frame, the frame keeps the box: freed with the closure }
   { SAME-UNIT SIGNATURES, add-only. A free routine declared in THIS file with an
@@ -7573,7 +7600,7 @@ end;
   this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
   LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
   because TFoo(P) of an unindexed type parses as such a call. Without a project index nothing is known to be undeclared. }
-function WithUndeclaredAsVar(const AInner: TParamModeLookup; const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;
+function WithUndeclaredAsVar(const AInner: TParamModeLookup; const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;
 begin
   Result := AInner;
   if AStore = nil then Exit;
@@ -7582,36 +7609,36 @@ begin
     begin
       Result := AInner(ACalleeName, AIndex);
       if (Result <> pmUnknown) or (AIndex < 1) or (ACalleeName = '') then Exit;
-      if (IntrinsicSignature(ACalleeName) <> '') or (Length(AStore.FindSymbolsByExactName(ACalleeName)) > 0) then Exit;
+      if (IntrinsicSignature(ACalleeName) <> '') or (Length(NamedInReach(AStore, AFileId, ACalleeName)) > 0) then Exit;
       if (ALibStore <> nil) and (Length(ALibStore.FindSymbolsByExactName(ACalleeName)) > 0) then Exit;
       if not TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACalleeName) + '\b') then
         Result := pmVar;
     end;
 end;
 
-{ 2.9 FLOWPREC29: True when ACallee is a routine of the compiler here: neither this unit nor a free routine of the project
-  has the name. }
-function IsIntrinsicHere(const ACallee: string; const AStore: ISymbolStore; const ASrc: TBytes): Boolean;
+{ 2.9 FLOWPREC29: True when ACallee is a routine of the compiler here: neither this unit nor a free routine of a
+  unit it uses has the name. }
+function IsIntrinsicHere(const ACallee: string; const AStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): Boolean;
 begin
   if AStore <> nil then
-    for var Sym: TSymbol in AStore.FindSymbolsByNameAnyCase(ACallee) do
+    for var Sym: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(ACallee)) do
       if Sym.Kind in [skProcedure, skFunction] then Exit(False);
   Result := not TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), '(?i)\b(?:procedure|function)\s+(?:[\w<>, ]+\.)?' + TRegEx.Escape(ACallee) + '\b');
 end;
 
 { 2.9 FLOWPREC29: AInner, which knows declared routines only, and the reading positions of Write, Str, Inc and their like. }
-function WithIntrinsics(const AInner: TParamModeLookup; const AStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;
+function WithIntrinsics(const AInner: TParamModeLookup; const AStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;
 begin
   Result :=
     function(const ACalleeName: string; AIndex: Integer): TParamMode
     begin
       Result := AInner(ACalleeName, AIndex);
-      if (Result = pmUnknown) and (IntrinsicUse(ACalleeName, AIndex) = iuReads) and IsIntrinsicHere(ACalleeName, AStore, ASrc) then Result := pmValue;
+      if (Result = pmUnknown) and (IntrinsicUse(ACalleeName, AIndex) = iuReads) and IsIntrinsicHere(ACalleeName, AStore, AFileId, ASrc) then Result := pmValue;
     end;
 end;
 
 { 2.9 FLOWPREC29: Inc(X), FreeAndNil(X): the call reads X before it writes it. The lattice knows the write only. }
-procedure AddReadsBeforeWrite(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; const AStore: ISymbolStore; AReads: TList<Integer>);
+procedure AddReadsBeforeWrite(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; const AStore: ISymbolStore; AFileId: Int64; AReads: TList<Integer>);
 begin
   if ANode.NodeType = 'lambda' then Exit;
   if ANode.NodeType = 'exprCall' then
@@ -7622,13 +7649,13 @@ begin
        and (IntrinsicUse(NodeStr(Callee, ASrc), 0) = iuReadsAndWrites) then
     begin
       var Slot: Integer := AVars.IndexOfAt(NodeText(Args.NamedChild(0), ASrc), Integer(Args.NamedChild(0).StartByte));
-      if (Slot >= 0) and (AReads.IndexOf(Slot) < 0) and IsIntrinsicHere(NodeStr(Callee, ASrc), AStore, ASrc) then AReads.Add(Slot);
+      if (Slot >= 0) and (AReads.IndexOf(Slot) < 0) and IsIntrinsicHere(NodeStr(Callee, ASrc), AStore, AFileId, ASrc) then AReads.Add(Slot);
     end;
   end;
-  for var I: Integer := 0 to ANode.NamedChildCount - 1 do AddReadsBeforeWrite(ANode.NamedChild(I), ASrc, AVars, AStore, AReads);
+  for var I: Integer := 0 to ANode.NamedChildCount - 1 do AddReadsBeforeWrite(ANode.NamedChild(I), ASrc, AVars, AStore, AFileId, AReads);
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@47b9, routine-nesting-depth@efa5, cognitive-complexity@0aa9, method-too-long@0129, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-23 SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@f1c4, routine-nesting-depth@efa5, cognitive-complexity@b594, method-too-long@ec00, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
@@ -7704,7 +7731,7 @@ var
     if SlKinds = nil then SlKinds := TDictionary<string, Integer>.Create;
     if SlKinds.TryGetValue(ALowerName, Result) then Exit;
     Result := SlFacts.MemberKind(ALowerName);
-    if Result = SL_UNKNOWN then Result := SlStoreMemberKind(ALowerName, AStore, ALibStore);
+    if Result = SL_UNKNOWN then Result := SlStoreMemberKind(ALowerName, AStore, ALibStore, AFileId);
     SlKinds.Add(ALowerName, Result);
   end;
 
@@ -7786,7 +7813,7 @@ var
     Result := False;
     Cls := LowerCase(ATypeName);
     if (Length(ATypeName) >= 2) and (ATypeName[1] = 'E') and CharInSet(ATypeName[2], ['A'..'Z']) then Exit;
-    if TypeIsRefCountedOrValue(ATypeName, AStore) then Exit;
+    if TypeIsRefCountedOrValue(ATypeName, AStore, AFileId) then Exit;
     if SlFacts = nil then SlFacts := TSlUnitFacts.Create(PF.Tree.RootNode, PF.Src);
     { 1. declared in THIS unit: walk the in-unit parent chain to its end }
     if SlFacts.ClassParent(Cls, Par) then
@@ -7804,7 +7831,7 @@ var
     { 2. the index: a class symbol, no managed ancestor in either store }
     if AStore = nil then Exit;
     IsCls := False;
-    Syms := AStore.FindSymbolsByExactName(Cls);
+    Syms := NamedInReach(AStore, AFileId, Cls);
     if (Length(Syms) = 0) and (ALibStore <> nil) then Syms := ALibStore.FindSymbolsByExactName(Cls);
     for S in Syms do
       if S.Kind = skClass then IsCls := True
@@ -8028,7 +8055,7 @@ var
     end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@5521, deep-nesting@dbd0, cyclomatic-complexity@733c, cognitive-complexity@28cc -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@9665, deep-nesting@c041, cyclomatic-complexity@4301, cognitive-complexity@4dc1 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -8247,7 +8274,7 @@ var
               if QualifiedLocalWrite and (Reads.IndexOf(BaseIx) < 0) then
               begin
                 var Cat: TTypeCategory := tcUnknown;
-                if AStore <> nil then Cat := AStore.ResolveTypeCategory(Vars.Get(BaseIx).TypeText, AFileId);
+                if AStore <> nil then Cat := CategoryInReach(AStore, Vars.Get(BaseIx).TypeText, AFileId);
                 if Cat = tcUnknown then
                 begin
                   if SameUnitClassKinds = nil then
@@ -8264,7 +8291,7 @@ var
             end
             else
               CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs, RecMethodDef, ParamMode);
-            if not It.Opaque then AddReadsBeforeWrite(It.Node, PF.Src, Vars, AStore, Reads);
+            if not It.Opaque then AddReadsBeforeWrite(It.Node, PF.Src, Vars, AStore, AFileId, Reads);
             ApplyWithRecordEntity(It, PF.Src, Vars, Reads, CallDefs, RecMethodDef); { B-14: `with Rec do` }
             { flag reads of unmanaged locals not yet must-assigned (skip opaque with-bodies) }
             { Left-to-right sequencing inside this item's own and/or chains, so
@@ -9129,9 +9156,9 @@ var
                and ((Trim(Vars.Get(I).TypeText) <> '') or (CreateRow[I] = Vars.Get(I).DeclLine))
                and not TypeIsRefCountedOrValue(
                      if Trim(Vars.Get(I).TypeText) <> '' then Vars.Get(I).TypeText else CreateType[I],
-                     AStore, ALibStore)
+                     AStore, AFileId, ALibStore)
                { v162 FP-ORM3C: a thread whose constructor chain sets FreeOnTerminate frees itself }
-               and not ConstructedThreadFreesItself(CreateType[I], TEncoding.UTF8.GetString(PF.Src), AStore)
+               and not ConstructedThreadFreesItself(CreateType[I], TEncoding.UTF8.GetString(PF.Src), AStore, AFileId)
                { the variable is handed to a `finally` -- see FreedInFinallyBlock:
                  what remains open at the exit is the try..except modelling edge,
                  not a missed Free. }
@@ -9204,17 +9231,17 @@ begin
         try
         Result := True; { conservative default: owns/unknown -> escape }
         { C1b: the STORE's memo, so a callee resolved once is resolved for every
-          file that calls it. NO file id in the key, and that is deliberate --
-          this oracle resolves the callee by global name through the store and
-          reads its declaring source; nothing in the answer depends on which
-          file is being linted. Case-SENSITIVE on the callee, unchanged: D4
+          file that calls it. NO file id in the key, and that is deliberate:
+          the answer is read off the declaring source of the routine the name
+          means; Sight (2.9) names it when this file does not see all of them. Case-SENSITIVE on the callee, unchanged: D4
           keeps normalising as a separate, A/B-gated change. }
         Owns := AStore.FlowOracles.Owns;
-        Key := ACalleeName + '#' + IntToStr(AArgIdx);
+        var Sight: string;
+        Syms := CalleesInReach(AStore, AFileId, ACalleeName, Sight);
+        Key := ACalleeName + '#' + IntToStr(AArgIdx) + Sight;
         if OracleHit(Owns, Key, Cached, Verifying) then Exit(Cached);
         if not Verifying then Miss := True;
         Owns.AddOrSetValue(Key, True); { pre-seed (guards re-entry) }
-        Syms := AStore.FindSymbolsByExactName(ACalleeName);
         { resolve to a single routine: an interface forward-decl + its impl share a
           file (fine); only routines spanning DIFFERENT files are truly ambiguous. }
         Have := False;
@@ -9309,9 +9336,9 @@ begin
         if not IsRecordType(ATypeText, AStore, AFileId) then
         begin
           { 2.8 PREC28-B: Kind := Kind.FromInteger(N): the helper of an enumeration makes the value, it does not read Kind }
-          if TRegEx.IsMatch(AMemberName, '^(Try)?(From|Parse)', [roIgnoreCase]) and (AStore.ResolveTypeCategory(ATypeText, AFileId) = tcEnum) then
+          if TRegEx.IsMatch(AMemberName, '^(Try)?(From|Parse)', [roIgnoreCase]) and (CategoryInReach(AStore, ATypeText, AFileId) = tcEnum) then
             Exit(RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
-          if AStore.ResolveTypeCategory(ATypeText, AFileId) = tcUnknown then
+          if CategoryInReach(AStore, ATypeText, AFileId) = tcUnknown then
             Result := LibraryRecordMethod(ALibStore, AStore, AFileId, ATypeText, AMemberName) or ((AMemberName <> '')
               and LibraryRecordMethod(ALibStore, AStore, AFileId, ATypeText, '') and RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
           Exit;
@@ -9319,7 +9346,7 @@ begin
         { An EMPTY member name asks only "is this a record type" -- the `with Rec
           do` entity (ApplyWithRecordEntity, B-14) names no member. }
         if AMemberName = '' then Exit(True);
-        RecSym := AStore.ResolveTypeNameToClass(Trim(ATypeText), AFileId);
+        RecSym := ClassInReach(AStore, Trim(ATypeText), AFileId);
         if RecSym.Id <= 0 then Exit;
         { records have no ancestry (no class heritage), so a direct child lookup
           is the whole answer -- unlike ResolveMemberOnType's class ancestor
@@ -9359,14 +9386,14 @@ begin
         CollectSameUnitRecordMethods(PF.Tree.RootNode, PF.Src, SameUnitRecMethods);
       end;
       if not SameUnitRecMethods.TryGetValue(LowerCase(Trim(ATypeText)), MSet) or (MSet = '!') then Exit;
-      if Assigned(AStore) and (AStore.ResolveTypeCategory(ATypeText, AFileId) <> tcUnknown) then Exit;
+      if Assigned(AStore) and (CategoryInReach(AStore, ATypeText, AFileId) <> tcUnknown) then Exit;
       Result := (AMemberName = '') or MSet.Contains(';' + LowerCase(Trim(AMemberName)) + ';');
     end;
 
   { 2.5 USEAFTERFREE25: the callee-mode lookup (store, then same-unit signatures) lives in MakeParamModeLookup,
     shared with use-after-free. Built after PF is parsed: the same-unit half reads PF.Src. }
-  ParamMode := WithIntrinsics(MakeParamModeLookup(AStore, ALibStore, PF.Src), AStore, PF.Src);
-  FreedMode := WithUndeclaredAsVar(ParamMode, AStore, ALibStore, PF.Src);
+  ParamMode := WithIntrinsics(MakeParamModeLookup(AStore, ALibStore, AFileId, PF.Src), AStore, AFileId, PF.Src);
+  FreedMode := WithUndeclaredAsVar(ParamMode, AStore, ALibStore, AFileId, PF.Src);
 
   SameUnitClassKinds := nil; { built on first need, see CheckRoutine }
   SameUnitRecMethods := nil; { built on first need, see RecMethodDef }
