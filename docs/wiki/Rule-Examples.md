@@ -61,11 +61,9 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 797. A 
 * [`dfm-control-field-type-mismatch`](Rule-Examples-bug-patterns-a-d#dfm-control-field-type-mismatch) - Data-aware control does not suit the type of the persistent field it is bound to
 * [`dfm-control-overlap`](Rule-Examples-bug-patterns-a-d#dfm-control-overlap) - A visible control covers a sibling in the same parent -- one of them is partly hidden
 * [`dfm-duplicate-binding`](Rule-Examples-bug-patterns-a-d#dfm-duplicate-binding) - Two input controls in the form file are bound to the same data source and field
-* [`dfm-duplicate-tab-order`](Rule-Examples-bug-patterns-a-d#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
 * [`dfm-hint-inactive`](Rule-Examples-bug-patterns-a-d#dfm-hint-inactive) - A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown
 * [`dfm-master-without-fields`](Rule-Examples-bug-patterns-a-d#dfm-master-without-fields) - Dataset has a MasterSource but no MasterFields in the form file
 * [`dfm-required-field-without-control`](Rule-Examples-bug-patterns-a-d#dfm-required-field-without-control) - Required persistent field has no visible data-aware control
-* [`dfm-tab-order-not-visual`](Rule-Examples-bug-patterns-a-d#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dictionary-get-without-check`](Rule-Examples-bug-patterns-a-d#dictionary-get-without-check) - Dictionary read with no key check -- raises when the key is missing
 * [`division-by-zero-flow`](Rule-Examples-bug-patterns-a-d#division-by-zero-flow) - `X / V`, `X div V` or `X mod V` where a `V := 0` definition of the local reaches the division on at least one path (flow-sensitive, per routine). A divisor tested in an earlier condition or comparison is not reported; a literal 0 or zero constant divisor is division-by-zero-literal's
 * [`division-by-zero-literal`](Rule-Examples-bug-patterns-a-d#division-by-zero-literal) - Float division by a literal zero (X / 0, X / 0.0) -- always raises EZeroDivide at runtime
@@ -159,7 +157,6 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 797. A 
 * [`interface-object-mixing-across-routines`](Rule-Examples-bug-patterns-e-m#interface-object-mixing-across-routines) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](Rule-Examples-bug-patterns-e-m#invalid-regex-literal) - Regular-expression literal does not compile -- the call will raise at run time
 * [`io-in-frequent-ui-event`](Rule-Examples-bug-patterns-e-m#io-in-frequent-ui-event) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
-* [`label-accelerator-without-focuscontrol`](Rule-Examples-bug-patterns-e-m#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 * [`large-magic-number`](Rule-Examples-bug-patterns-e-m#large-magic-number) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](Rule-Examples-bug-patterns-e-m#length-zero-compare) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](Rule-Examples-bug-patterns-e-m#local-time-as-instant) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
@@ -875,6 +872,9 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 797. A 
 ## visual
 
 * [`dfm-caption-cut`](Rule-Examples-visual#dfm-caption-cut) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
+* [`dfm-duplicate-tab-order`](Rule-Examples-visual#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
+* [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
+* [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

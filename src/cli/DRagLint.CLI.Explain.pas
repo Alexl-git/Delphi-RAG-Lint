@@ -101,7 +101,7 @@ const
     ('review-markers', 'A dl:ok review marker must stay truthful, or the suppression hides real findings.'),
     ('security', 'The pattern can expose data or let an attacker run or reach something unintended.'),
     ('structure', 'Module layout and dependencies decide how far a change ripples.'),
-    ('visual', 'The user sees the form other than it was meant: a text is cut or covered.'));
+    ('visual', 'The user meets the form other than it was meant: a text is cut or covered, or the keyboard goes elsewhere.'));
 var
   I: Integer;
 begin

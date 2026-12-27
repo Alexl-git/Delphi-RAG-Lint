@@ -1,6 +1,6 @@
 # Texts that do not fit their control
 
-Since 2.10. Two rules of the category `visual`, both **OFF** and without an autofix. They read the form files; no form is opened. Switch them on with `--enable <id>` or in the
+Since 2.10. Two rules of the category `visual` ([all of them](visual-rules)), both **OFF** and without an autofix. They read the form files; no form is opened. Switch them on with `--enable <id>` or in the
 configuration, or run them alone:
 
 ```text

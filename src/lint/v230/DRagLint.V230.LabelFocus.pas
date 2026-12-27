@@ -51,7 +51,7 @@ uses
 
 class procedure TV230LabelFocusRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_LABEL_FOCUS, 'bug-patterns', 'info',
+  ADecls.Add(V151Rule(RULE_LABEL_FOCUS, 'visual', 'info',
     'A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing'));
 end;
 

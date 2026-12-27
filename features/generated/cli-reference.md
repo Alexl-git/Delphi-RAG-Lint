@@ -3153,6 +3153,7 @@ Described in:
 * [Rule defaults measured in 1.68](../../docs/wiki/rule-defaults-168.md)
 * [Run notices stay out of the findings (--notices-file)](../../docs/wiki/run-notices.md)
 * [Superseded rules report one finding per site](../../docs/wiki/superseded-rules.md)
+* [Form rules in one category: visual](../../docs/wiki/visual-rules.md)
 
 ### safe-delete
 
