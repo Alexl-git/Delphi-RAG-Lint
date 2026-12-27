@@ -41,9 +41,9 @@ object PlaceBase: TPlaceBase
     Caption = 'Customer number of the last order'
   end
   object EdMore: TEdit
-    Left = 72
+    Left = 474
     Top = 36
-    Width = 100
+    Width = 40
     Height = 21
     TabOrder = 0
   end

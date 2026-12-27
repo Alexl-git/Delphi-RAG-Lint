@@ -152,19 +152,19 @@ object RefuseForm: TRefuseForm
     Height = 46
     BevelOuter = bvNone
     TabOrder = 4
-    object HitSize: TLabel
+    object EdHigh: TEdit
       Left = 8
-      Top = 6
+      Top = 2
+      Width = 100
+      TabOrder = 0
+    end
+    object HitSize: TLabel
+      Left = 12
+      Top = 28
       Width = 60
       Height = 13
       AutoSize = False
       Caption = 'Customer number of the last order'
-    end
-    object EdSize: TEdit
-      Left = 72
-      Top = 4
-      Width = 100
-      TabOrder = 0
     end
   end
   object PanelStart: TPanel

@@ -25,4 +25,19 @@ object CodeForm: TCodeForm
     Height = 21
     TabOrder = 0
   end
+  object PanelFree: TPanel
+    Left = 0
+    Top = 40
+    Width = 400
+    Height = 30
+    TabOrder = 1
+    object HitPanel: TLabel
+      Left = 8
+      Top = 8
+      Width = 60
+      Height = 13
+      AutoSize = False
+      Caption = 'Customer number of the last order'
+    end
+  end
 end

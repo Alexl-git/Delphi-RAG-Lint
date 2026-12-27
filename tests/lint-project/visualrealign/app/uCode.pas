@@ -9,6 +9,8 @@ type
   TCodeForm = class(TForm)
     HitCode: TLabel;
     EdCode: TEdit;
+    PanelFree: TPanel;
+    HitPanel: TLabel;
     procedure Arrange;
   end;
 
@@ -21,6 +23,8 @@ implementation
 
 procedure TCodeForm.Arrange;
 begin
+  with EdCode do
+    Tag:= 1;
   EdCode.Left:= 80;
 end;
 

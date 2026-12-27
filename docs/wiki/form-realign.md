@@ -40,7 +40,7 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 
 | Reason | Meaning |
 |---|---|
-| `code-sets-place` | The code of the form sets places or sizes of controls, so the numbers of the form are not the last word. |
+| `code-sets-place` | Code sets the place or the size of the control, of one beside it, or of a frame around it, so the numbers of the form are not the last word there. When it cannot be told which control the code means, the whole form is refused. |
 | `index-old` | A unit is newer than the index. Run `drag-lint index` first. |
 | `heir` | An inherited form, or a form with this frame, sets a place of its own or puts its own control there. |
 | `frame-file` | The frame gets its size from the forms it lies on. |

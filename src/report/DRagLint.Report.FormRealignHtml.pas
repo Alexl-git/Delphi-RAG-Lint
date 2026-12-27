@@ -92,7 +92,7 @@ begin
   end;
   if pPlan.Changes = nil then
     Exit;
-  pText.Append('<details><summary>').Append(Length(pPlan.Changes)).Append(' numbers change</summary><table><tr><th>Property</th><th>Old</th><th>New</th></tr>' + LF);
+  pText.Append('<details><summary>').Append(Length(pPlan.Changes)).Append(if Length(pPlan.Changes) = 1 then ' number changes' else ' numbers change').Append('</summary><table><tr><th>Property</th><th>Old</th><th>New</th></tr>' + LF);
   for var Change in pPlan.Changes do
     pText.AppendFormat('<tr><td>%s.%s</td><td>%d</td><td>%d</td></tr>' + LF, [HtmlEscape(if Change.Key = '' then 'form' else Change.Key), HtmlEscape(Change.Prop), Change.OldValue,
       Change.NewValue]);
@@ -112,7 +112,7 @@ begin
     end;
     Text.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><title>Realign forms</title><style>' + LF).Append(PAGE_STYLE);
     Text.AppendFormat('</style></head>' + LF + '<body><h1>Realign forms</h1><p class="muted">%s: %d findings in %d forms, %d can be repaired. A preview: nothing is written. ' +
-      'Blue: what changes. Texts that code sets are not drawn.</p>' + LF, [HtmlEscape(pSource), Findings, Length(pPlans), Repaired]);
+      'Blue: what changes. Not drawn: texts that code sets, and controls whose height the form file does not store.</p>' + LF, [HtmlEscape(pSource), Findings, Length(pPlans), Repaired]);
     for var Item in pPlans do
     begin
       Text.AppendFormat('<h2>%s</h2>' + LF, [HtmlEscape(Item.Plan.Path)]);

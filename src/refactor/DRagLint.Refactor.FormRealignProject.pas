@@ -78,12 +78,13 @@ const
   FORM_SIZE: array[0..5] of string = ('width', 'height', 'clientwidth', 'clientheight', 'setbounds', 'boundsrect');
   { written without a name in front, these are the form's own place on the screen unless a with statement is around them }
   FORM_PLACE: array[0..2] of string = ('left', 'top', 'parent');
+  SETS_FORM = 'it sets for the form ';
   LIST_OF_CONTROLS: array[0..1] of string = ('controls[', 'components[');
   TURNED: array[0..1] of string = ('Angle', 'Properties.Angle');
   { what a label can run under }
   COVERS = [vrEdit, vrButton, vrCheck, vrWindowed, vrStaticText, vrGroup, vrPanel, vrScroll, vrPages];
-  SQL_PLACES = 'SELECT f.path, LOWER(r.name_text), LOWER(COALESCE(r.receiver_text, '''')), COALESCE(r.receiver_type_text, '''') FROM refs r ' +
-    'JOIN files f ON f.id = r.file_id WHERE ((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN ' +
+  SQL_PLACES = 'SELECT f.path, LOWER(r.name_text), LOWER(COALESCE(r.receiver_text, '''')), COALESCE(r.receiver_type_text, ''''), r.start_line, COALESCE(s.impl_start_line, 1) FROM refs r ' +
+    'JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE ((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN ' +
     '(''left'', ''top'', ''width'', ''height'', ''align'', ''anchors'', ''boundsrect'', ''clientwidth'', ''clientheight'', ''parent'')) ' +
     'OR LOWER(r.name_text) IN (''setbounds'', ''scaleby'', ''scaleforppi'', ''changescale'', ''scalecontrols'')';
 
@@ -91,8 +92,16 @@ type
   { a place in code that sets where a control is }
   TPlaceWrite = record
     FilePath, Name, Receiver, TypeName: string;
+    { its line and the first line of the routine it is in }
+    Line, RoutineLine: Integer;
     { the last name of the receiver }
     function Target: string;
+  end;
+
+  { a control of the form at hand that code places }
+  TPlacedInCode = record
+    Obj: TVisualObject;
+    Sentence: string;
   end;
 
   THost = class(TInterfacedObject, IRealignHost)
@@ -101,10 +110,13 @@ type
     FIndex: TIndexReader;
     FWrites: TObjectDictionary<string, TList<TPlaceWrite>>; { by the lower-case path of the unit }
     FChanged: TDictionary<string, Boolean>;                 { units that are newer than the index }
+    FPlaced: TList<TPlacedInCode>;                          { filled by FormObstacle, for that form }
+    FSized: string;                                         { the sentence when code sets the size of that form }
     procedure LoadWrites;
-    function UsesWith(const pUnit: string): Boolean;
-    function SetsPlace(const pForm: TVisualForm; const pUnit: string; const pWrite: TPlaceWrite): string;
-    function SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite): string;
+    function InWith(const pWrite: TPlaceWrite): Boolean;
+    function SetsPlace(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
+    function SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
+    function CodeObstacle(const pObj: TVisualObject): TRealignRefusal;
     procedure AddOverlaps(const pForm: TVisualForm; const pObj: TVisualObject; const pNeeds: TList<TRealignNeed>);
     function HeirObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
   public
@@ -159,6 +171,7 @@ begin
   FIndex:= TIndexReader.Create(pCtx.Store);
   FWrites:= TObjectDictionary<string, TList<TPlaceWrite>>.Create([doOwnsValues]);
   FChanged:= TDictionary<string, Boolean>.Create;
+  FPlaced:= TList<TPlacedInCode>.Create;
   for var Path in ChangedFilePaths(pCtx.Store) do
     FChanged.AddOrSetValue(LowerCase(Path), True);
   LoadWrites;
@@ -166,6 +179,7 @@ end;
 
 destructor THost.Destroy;
 begin
+  FPlaced.Free;
   FChanged.Free;
   FWrites.Free;
   FIndex.Free;
@@ -185,6 +199,8 @@ begin
       Write.Name:= Query.Fields[1].AsString;
       Write.Receiver:= Query.Fields[2].AsString.Trim;
       Write.TypeName:= Query.Fields[3].AsString;
+      Write.Line:= Query.Fields[4].AsInteger;
+      Write.RoutineLine:= Query.Fields[5].AsInteger;
       var Writes: TList<TPlaceWrite>;
       if not FWrites.TryGetValue(Write.FilePath, Writes) then
       begin
@@ -199,11 +215,12 @@ begin
   end;
 end;
 
-function THost.UsesWith(const pUnit: string): Boolean;
+{ Is there a with statement before the write in its routine? }
+function THost.InWith(const pWrite: TPlaceWrite): Boolean;
 begin
   Result:= False;
-  for var Place in FIndex.TextOf(pUnit).Places('with') do
-    if not Place.InText then
+  for var Place in FIndex.TextOf(pWrite.FilePath).Places('with') do
+    if not Place.InText and (Place.Line >= pWrite.RoutineLine) and (Place.Line <= pWrite.Line) then
       Exit(True);
 end;
 
@@ -218,10 +235,11 @@ begin
       Exit(Obj);
 end;
 
-{ What a write in a unit of the form sets; '' when it is no place of a control. }
-function THost.SetsPlace(const pForm: TVisualForm; const pUnit: string; const pWrite: TPlaceWrite): string;
+{ What a write in a unit of the form sets; '' when it is no place of a control. pControl: the only control it is about, when that is known. }
+function THost.SetsPlace(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
 begin
   Result:= '';
+  pControl:= nil;
   var Target:= pWrite.Target;
   var OfForm: Boolean:= (Target = '') or (Target = SELF_NAME) or SameText(Target, pForm.Root.ObjName);
   if MatchStr(pWrite.Name, SCALING) then
@@ -229,14 +247,14 @@ begin
   if OfForm then
   begin
     if MatchStr(pWrite.Name, FORM_SIZE) then
-      Result:= 'it sets ' + pWrite.Name + ' of the form'
-    else if (Target = '') and (not MatchStr(pWrite.Name, FORM_PLACE) or UsesWith(pUnit)) then
+      Result:= SETS_FORM + pWrite.Name
+    else if (Target = '') and (not MatchStr(pWrite.Name, FORM_PLACE) or InWith(pWrite)) then
       Result:= 'it sets ' + pWrite.Name + ' of the form or, in a with statement, of a control';
     Exit;
   end;
-  var Control:= ControlNamed(pForm, Target);
-  if Control <> nil then
-    Exit(Format('it sets %s of %s', [pWrite.Name, Control.ObjName]));
+  pControl:= ControlNamed(pForm, Target);
+  if pControl <> nil then
+    Exit(Format('it sets %s of %s', [pWrite.Name, pControl.ObjName]));
   if pForm.Find(Target) <> nil then
     Exit; { a component without a place }
   if ContainsText(pWrite.Receiver, LIST_OF_CONTROLS[0]) or ContainsText(pWrite.Receiver, LIST_OF_CONTROLS[1]) then
@@ -251,9 +269,10 @@ begin
 end;
 
 { Another unit: only `Form1.Label1.Left` and `Form1.Width` are about this form. }
-function THost.SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite): string;
+function THost.SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
 begin
   Result:= '';
+  pControl:= nil;
   var Parts:= pWrite.Receiver.Split(['.']);
   if (pForm.Root.ObjName = '') or not MatchText(pForm.Root.ObjName, Parts) then
     Exit;
@@ -261,14 +280,19 @@ begin
   begin
     if MatchStr(pWrite.Name, FORM_SIZE) or MatchStr(pWrite.Name, SCALING) then
       Result:= pWrite.Name + ' of the form';
-  end
-  else if ControlNamed(pForm, pWrite.Target) <> nil then
-    Result:= pWrite.Name + ' of ' + pWrite.Target;
+    Exit;
+  end;
+  pControl:= ControlNamed(pForm, pWrite.Target);
+  if pControl <> nil then
+    Result:= pWrite.Name + ' of ' + pControl.ObjName;
 end;
 
 function THost.FormObstacle(const pForm: TVisualForm): TRealignRefusal;
 begin
   Result:= TRealignRefusal.None;
+  FPlaced.Clear;
+  FSized:= '';
+  var Placed: TPlacedInCode;
   var Units:= UnitsOf(pForm);
   for var CodeUnit in Units do
   begin
@@ -279,22 +303,66 @@ begin
     if FWrites.TryGetValue(CodeUnit, Writes) then
       for var Write in Writes do
       begin
-        var What:= SetsPlace(pForm, CodeUnit, Write);
-        if What <> '' then
-          Exit(TRealignRefusal.Make(rrCodeSetsPlace, Format('the code of %s decides where controls are: %s', [Name, What])));
+        var What:= SetsPlace(pForm, Write, Placed.Obj);
+        if What = '' then
+          Continue;
+        Placed.Sentence:= Format('the code of %s decides where controls are: %s', [Name, What]);
+        if What.StartsWith(SETS_FORM) then
+        begin
+          FSized:= Placed.Sentence;
+          Continue;
+        end;
+        if Placed.Obj = nil then
+          Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
+        FPlaced.Add(Placed);
       end;
   end;
   for var Pair in FWrites do
     if not MatchStr(Pair.Key, Units) then
       for var Write in Pair.Value do
       begin
-        var What:= SetsFromOutside(pForm, Write);
-        if What <> '' then
-          Exit(TRealignRefusal.Make(rrCodeSetsPlace, Format('%s sets %s', [ExtractFileName(Pair.Key), What])));
+        var What:= SetsFromOutside(pForm, Write, Placed.Obj);
+        if What = '' then
+          Continue;
+        Placed.Sentence:= Format('%s sets %s', [ExtractFileName(Pair.Key), What]);
+        if Placed.Obj = nil then
+          Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
+        FPlaced.Add(Placed);
       end;
 end;
 
 { ---------- controls ---------- }
+
+{ Does the size of the form reach the room the control is in? Not when a frame around it keeps its place and size. }
+function DependsOnForm(const pObj: TVisualObject): Boolean;
+begin
+  var Up:= pObj.Parent;
+  while (Up <> nil) and (Up.Parent <> nil) do
+  begin
+    if SameText(Up.Align, 'alNone') and (Up.Anchors = [anLeft, anTop]) then
+      Exit(False);
+    Up:= Up.Parent;
+  end;
+  Result:= True;
+end;
+
+{ Code that places the control, one beside it, or a frame around it: the numbers of the form file are not the last word there. }
+function THost.CodeObstacle(const pObj: TVisualObject): TRealignRefusal;
+begin
+  Result:= TRealignRefusal.None;
+  if (FSized <> '') and DependsOnForm(pObj) then
+    Exit(TRealignRefusal.Make(rrCodeSetsPlace, FSized));
+  for var Placed in FPlaced do
+  begin
+    if Placed.Obj.Parent = pObj.Parent then
+      Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
+    var Up:= pObj.Parent;
+    while (Up <> nil) and (Up <> Placed.Obj) do
+      Up:= Up.Parent;
+    if Up <> nil then
+      Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
+  end;
+end;
 
 { Another form that takes this control and gives it a place of its own, or puts controls of its own beside it. }
 function THost.HeirObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
@@ -323,7 +391,9 @@ end;
 
 function THost.ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
 begin
-  Result:= HeirObstacle(pForm, pObj);
+  Result:= CodeObstacle(pObj);
+  if not Result.Refused then
+    Result:= HeirObstacle(pForm, pObj);
   if Result.Refused or (pObj.Facts.Role not in [vrLabel, vrStaticText]) or (pObj.Flag('AutoSize') = vaNo) or not SameText(pObj.Align, 'alNone') then
     Exit;
   var Place:= FRun.PlaceOf(pForm, pObj);
@@ -335,9 +405,27 @@ begin
     Result:= TRealignRefusal.Make(rrSizeNotKnown, Format('where %s ends is not known: code changes its text or font', [pObj.Key]));
 end;
 
+{ The largest place of a control whose file stores everything but the height, as many edits with AutoSize do: down to the end of the parent.
+  Known, with Why set. What fits beside this box fits beside the control. }
+function AtMost(const pObj: TVisualObject; const pWhy: string): TVisualRect;
+begin
+  Result:= TVisualRect.NotKnown(pWhy);
+  if (pObj.Parent = nil) or not pObj.Parent.Client.Known or not SameText(pObj.Align, 'alNone') or pObj.Has('Height') then
+    Exit;
+  var Left:= pObj.Number('Left');
+  var Top:= pObj.Number('Top');
+  var Width:= pObj.Number('Width');
+  if not (Left.Known and Top.Known and Width.Known) then
+    Exit;
+  Result:= TVisualRect.Make(TRect.Create(Left.Value, Top.Value, Left.Value + Width.Value, Max(Top.Value + 1, pObj.Parent.Client.Rect.Bottom)));
+  Result.Why:= pWhy;
+end;
+
 function THost.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualRect;
 begin
   Result:= pObj.Bounds;
+  if not Result.Known then
+    Result:= AtMost(pObj, Result.Why);
   if (pObj.Facts.Role not in [vrLabel, vrStaticText, vrCheck]) or (pObj.Flag('AutoSize') <> vaYes) or not SameText(pObj.Align, 'alNone') then
     Exit;
   var Place:= FRun.PlaceOf(pForm, pObj);

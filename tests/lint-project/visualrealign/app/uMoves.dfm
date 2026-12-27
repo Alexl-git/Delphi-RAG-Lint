@@ -154,6 +154,20 @@ object MovesForm: TMovesForm
       Height = 21
       TabOrder = 0
     end
+    object HitAuto: TLabel
+      Left = 300
+      Top = 16
+      Width = 60
+      Height = 13
+      AutoSize = False
+      Caption = 'Customer number of the last order'
+    end
+    object EdAuto: TEdit
+      Left = 364
+      Top = 14
+      Width = 60
+      TabOrder = 1
+    end
   end
   object BoxDown: TGroupBox
     Left = 8

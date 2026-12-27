@@ -103,7 +103,7 @@ type
     /// <summary>The place a control really takes: with AutoSize the size its text gives it.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">The control.</param>
-    /// <returns>In the client area of its parent; not known with a reason.</returns>
+    /// <returns>In the client area of its parent; not known with a reason. Known with a reason: the largest place it can have.</returns>
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualRect;
     /// <summary>Why nothing in this form may move.</summary>
     /// <param name="pForm">The form.</param>
@@ -260,6 +260,7 @@ type
     function PutValue(const pObj: TVisualObject; const pProp: string; pPixels: Integer): Boolean;
     function PutValues: Boolean;
     procedure TakeBack;
+    procedure NameTheUnknown(const pParent: TVisualObject);
     function Holds(const pNeed: TRealignNeed; const pKnown: TStrings): Boolean;
     function NewOverlap(const pParent: TVisualObject): Boolean;
     procedure RememberPlaces;
@@ -865,7 +866,6 @@ begin
   FOld.Clear;
   FMoves:= [];
   FRefusal:= TRealignRefusal.None;
-  Result:= False;
   for var Axis in pWay.Axes do
   begin
     { a second axis starts from the places the first one made }
@@ -881,6 +881,19 @@ begin
   Result:= PutValues and Holds(pNeed, pKnown);
   if not Result then
     TakeBack;
+end;
+
+{ A refusal that may only be due to a control whose height had to be taken as large as possible says that. }
+procedure TPlanner.NameTheUnknown(const pParent: TVisualObject);
+begin
+  if FRefusal.Reason not in [rrAcrossTheLine, rrNewFinding, rrNotSolved, rrNotInThisFile] then
+    Exit;
+  for var Child in pParent.Children do
+    if IsPlaced(Child) and (FBefore[Child].Why <> '') then
+    begin
+      Refuse(rrSizeNotKnown, 'the place of %s is not known: %s', [NameOf(Child), FBefore[Child].Why]);
+      Exit;
+    end;
 end;
 
 function TPlanner.ItemOf(const pNeed: TRealignNeed): TRealignItem;
@@ -949,6 +962,7 @@ begin
               Known.Add(Left.Id);
             Break;
           end;
+          NameTheUnknown(Need.Obj.Parent);
           if not Item.Refusal.Refused then
             Item.Refusal:= FRefusal; { the sentence of the best way }
         end;

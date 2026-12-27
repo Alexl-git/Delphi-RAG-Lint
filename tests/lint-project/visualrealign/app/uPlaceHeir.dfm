@@ -7,7 +7,7 @@ inherited PlaceHeir: TPlaceHeir
     end
   end
   object HitHeir: TLabel
-    Left = 8
+    Left = 410
     Top = 40
     Width = 60
     Height = 13
