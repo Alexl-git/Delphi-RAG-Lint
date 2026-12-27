@@ -341,7 +341,7 @@ procedure TDLV300R4Test.Lock_ShortName;
 begin
   Put('settings of one.json', '{}');
   var Short: string:= ExtractShortPathName(PathOf('settings of one.json'));
-  if not ExtractFileName(Short).Contains('~') then Assert.Pass('the volume keeps no 8.3 names');
+  if not ExtractFileName(Short).Contains('~') then Assert.Pass('SKIP: the volume keeps no 8.3 names');
   CheckOneLock(Short);
 end;
 
@@ -349,7 +349,7 @@ procedure TDLV300R4Test.Lock_UncPath;
 begin
   Put('settings of one.json', '{}');
   var Unc: string:= '\\localhost\' + FWork[1] + '$' + Copy(FWork, 3, MaxInt) + '\settings of one.json';
-  if not TFile.Exists(Unc) then Assert.Pass('no administrative share here');
+  if not TFile.Exists(Unc) then Assert.Pass('SKIP: no administrative share here');
   CheckOneLock(Unc);
 end;
 
