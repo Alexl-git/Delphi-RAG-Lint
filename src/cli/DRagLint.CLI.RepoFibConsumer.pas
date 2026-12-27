@@ -108,9 +108,9 @@ begin
   finally
     VConn.Free;
   end;
-  WriteAsciiFile(pOutFile, VSource.Pas);
+  WriteGeneratedSource(pOutFile, VSource.Pas);
   if pOptions.Mode = fcmDfm then
-    WriteAsciiFile(ChangeFileExt(pOutFile, FORM_EXT), VSource.Dfm);
+    WriteGeneratedSource(ChangeFileExt(pOutFile, FORM_EXT), VSource.Dfm);
   Writeln('wrote ', pOutFile, ': unit ', pOptions.UnitName, ', table ', UpperCase(pOptions.Table), ', mode ',
     if pOptions.Mode = fcmDfm then 'dfm' else DEFAULT_MODE);
   Result := EXIT_OK;

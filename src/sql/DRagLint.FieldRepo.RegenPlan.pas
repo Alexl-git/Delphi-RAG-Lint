@@ -205,8 +205,9 @@ type
     Hash: string;
     /// <summary>2.5: the byte-literal rewrites ByteLiteralModel made on Target (also at the end of report.txt).</summary>
     ByteLiterals: TArray<string>;
-    /// <summary>2.9: statements with a character above 127. The files are 7-bit ASCII, so that character is a '?' there. Also at the end of report.txt.</summary>
-    LostCharacters: TArray<string>;
+    /// <summary>Statements with a character above 127; their files are UTF-8 without a byte order mark (2.10; '?' before). Also at the
+    /// end of report.txt.</summary>
+    Utf8Statements: TArray<string>;
   end;
 
 /// <summary>Makes a row count.</summary>
@@ -221,11 +222,11 @@ type
 /// </remarks>
 function RgTableCount(const pTable: string; pRows: Int64): TRgTableCount;
 
-/// <summary>The statements a 7-bit ASCII file cannot hold as they are: a character above 127 becomes a '?'.</summary>
+/// <summary>The statements with a character above 127, which isql reads right only with -ch UTF8.</summary>
 /// <param name="pFile">Name of the file the statements go to.</param>
 /// <param name="pStatements">The statements.</param>
-/// <returns>One line 'file: start of the statement as written' for each such statement; nil = none.</returns>
-function LostCharactersOf(const pFile: string; const pStatements: TArray<string>): TArray<string>;
+/// <returns>One line 'file: start of the statement' for each such statement; nil = none.</returns>
+function Utf8StatementsOf(const pFile: string; const pStatements: TArray<string>): TArray<string>;
 
 /// <summary>Builds the plan.</summary>
 /// <param name="pInput">Repository, optional source and selection.</param>
@@ -351,7 +352,8 @@ uses
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.RegenSql,
   DRagLint.FieldRepo.RegenDdl,
-  DRagLint.Core.DirWalk;
+  DRagLint.Core.DirWalk,
+  DRagLint.Core.OutputEncoding;
 
 const
   KIND_WORDS: array[TRgChangeKind] of string = ('add-table', 'drop-table', 'add-column', 'drop-column', 'widen-column',
@@ -1127,28 +1129,10 @@ begin
   Result := '[' + string.Join(', ', VParts) + ']';
 end;
 
-function AsciiOnly(const pText: string): string;
-var
-  VBuilder: TStringBuilder;
-  VChar: Char;
-begin
-  VBuilder := TStringBuilder.Create;
-  try
-    for VChar in pText do
-      if Ord(VChar) > Ord(High(AnsiChar)) div 2 then
-        VBuilder.Append('?')
-      else
-        VBuilder.Append(VChar);
-    Result := VBuilder.ToString;
-  finally
-    VBuilder.Free;
-  end;
-end;
-
 function MakeFile(const pName, pText: string; const pStatements: TArray<string>): TRgPlanFile;
 begin
   Result.Name := pName;
-  Result.Text := AsciiOnly(AdjustLineBreaks(pText, tlbsCRLF));
+  Result.Text := AdjustLineBreaks(pText, tlbsCRLF);
   Result.Statements := pStatements;
 end;
 
@@ -1300,7 +1284,8 @@ begin
   VHeader := '-- drag-lint repo regen-plan: ' + pTitle + CRLF;
   if not pInput.HasProcedural then
     Exit(MakeFile(pName, VHeader + '-- no procedural extract: no --source was given' + CRLF, nil));
-  Result := MakeFile(pName, VHeader + ScriptText(pStatements), pStatements);
+  var VBody: string := ScriptText(pStatements);
+  Result := MakeFile(pName, ScriptCharsetLine(VBody) + VHeader + VBody, pStatements);
 end;
 
 function CommentStatementsOf(const pInput: TRgPlanInput; const pModel: TFbSchemaModel): TArray<string>;
@@ -1467,7 +1452,7 @@ begin
   VHash := THashSHA2.Create;
   for VFile in VSorted do
     if VFile.Name <> RG_FILE_PLAN then
-      VHash.Update(TEncoding.ASCII.GetBytes(VFile.Name + #10 + VFile.Text + #10));
+      VHash.Update(ScriptBytes(VFile.Name + #10 + VFile.Text + #10));
   Result := LowerCase(VHash.HashAsString);
 end;
 
@@ -1481,18 +1466,14 @@ begin
   Result := SqlFile(RG_FILE_NONE, '35-none-records (after the load, before the keys; a row the load brought stays as it is)', VStatements);
 end;
 
-function LostCharactersOf(const pFile: string; const pStatements: TArray<string>): TArray<string>;
+function Utf8StatementsOf(const pFile: string; const pStatements: TArray<string>): TArray<string>;
 const
   SHOWN = 100;
 begin
   Result := nil;
   for var VStatement: string in pStatements do
-  begin
-    var VOneLine: string := string.Join(' ', VStatement.Split([#13, #10], TStringSplitOptions.ExcludeEmpty));
-    var VWritten: string := AsciiOnly(VOneLine);
-    if VWritten <> VOneLine then
-      Result := Result + [pFile + ': ' + Copy(VWritten, 1, SHOWN)];
-  end;
+    if HasWideCharacter(VStatement) then
+      Result := Result + [pFile + ': ' + Copy(string.Join(' ', VStatement.Split([#13, #10], TStringSplitOptions.ExcludeEmpty)), 1, SHOWN)];
 end;
 
 function BuildRegenPlan(const pInput: TRgPlanInput): TRgPlan;
@@ -1502,7 +1483,7 @@ var
   VFiles: TArray<TRgPlanFile>;
   VByteChanges: TArray<string>;
   VByteReport: string;
-  VLostReport: string;
+  VUtf8Report: string;
   VNone: TArray<TRgNoneInsert>;
   VNoneLeft: TArray<string>;
 begin
@@ -1547,14 +1528,14 @@ begin
     MakeFile(RG_FILE_FACTS, SchemaFactsText(Result.Target), nil)];
   if VNone <> nil then
     VFiles := VFiles + [NoneFile(VNone)];
-  Result.LostCharacters := nil;
+  Result.Utf8Statements := nil;
   for var VFile: TRgPlanFile in VFiles do
-    Result.LostCharacters := Result.LostCharacters + LostCharactersOf(VFile.Name, VFile.Statements);
-  VLostReport := '';
-  if Result.LostCharacters <> nil then
-    VLostReport := #13#10'statements with a character above 127 (written as ?, correct them before the build):'#13#10'  ' +
-      string.Join(#13#10'  ', Result.LostCharacters) + #13#10;
-  VFiles := VFiles + [MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, VDropped) + VByteReport + VLostReport, nil)];
+    Result.Utf8Statements := Result.Utf8Statements + Utf8StatementsOf(VFile.Name, VFile.Statements);
+  VUtf8Report := '';
+  if Result.Utf8Statements <> nil then
+    VUtf8Report := #13#10'statements with a character above 127 (their files are UTF-8; isql reads them with -ch UTF8):'#13#10'  ' +
+      string.Join(#13#10'  ', Result.Utf8Statements) + #13#10;
+  VFiles := VFiles + [MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, VDropped) + VByteReport + VUtf8Report, nil)];
   TArray.Sort<TRgPlanFile>(VFiles, TComparer<TRgPlanFile>.Construct(
     function(const pLeft, pRight: TRgPlanFile): Integer
     begin
@@ -1588,7 +1569,7 @@ begin
       [pDir, RG_FILE_JOURNAL]);
   CreateFolderIfMissing(pDir);
   for VFile in pPlan.Files do
-    TFile.WriteAllBytes(TPath.Combine(pDir, VFile.Name), TEncoding.ASCII.GetBytes(VFile.Text));
+    TFile.WriteAllBytes(TPath.Combine(pDir, VFile.Name), ScriptBytes(VFile.Text));
 end;
 
 function CheckPlanDir(const pDir: string; out pHash: string): Boolean;
@@ -1601,7 +1582,7 @@ begin
   VPath := TPath.Combine(pDir, RG_FILE_PLAN);
   if not TFile.Exists(VPath) then
     Exit(False);
-  VPlanText := TEncoding.ASCII.GetString(TFile.ReadAllBytes(VPath));
+  VPlanText := TextOfScript(TFile.ReadAllBytes(VPath));
   VStart := Pos(HASH_KEY, VPlanText);
   if VStart = 0 then
     Exit(False);
@@ -1614,13 +1595,13 @@ begin
     VPath := TPath.Combine(pDir, VName);
     if not TFile.Exists(VPath) then
       Exit(False);
-    VFiles := VFiles + [MakeFile(VName, TEncoding.ASCII.GetString(TFile.ReadAllBytes(VPath)), nil)];
+    VFiles := VFiles + [MakeFile(VName, TextOfScript(TFile.ReadAllBytes(VPath)), nil)];
   end;
   for VName in OPTIONAL_FILES do
   begin
     VPath := TPath.Combine(pDir, VName);
     if TFile.Exists(VPath) then
-      VFiles := VFiles + [MakeFile(VName, TEncoding.ASCII.GetString(TFile.ReadAllBytes(VPath)), nil)];
+      VFiles := VFiles + [MakeFile(VName, TextOfScript(TFile.ReadAllBytes(VPath)), nil)];
   end;
   Result := (pHash <> '') and (PlanHashOf(VFiles) = pHash);
 end;

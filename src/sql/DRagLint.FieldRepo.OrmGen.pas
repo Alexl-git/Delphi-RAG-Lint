@@ -1911,6 +1911,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.OutputEncoding,
   DRagLint.FieldRepo.FbTypes,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
@@ -2353,9 +2354,19 @@ begin
   Result:= TRegEx.IsMatch(pText, '^\s*((summary|remarks)\s+here\b|$)', [roIgnoreCase]);
 end;
 
+{ 2.10: the units are 7-bit ASCII; each character above 127 of pText as pForm writes its code }
+function AsciiText(const pText, pForm: string): string;
+begin
+  if not HasWideCharacter(pText) then
+    Exit(pText);
+  Result:= '';
+  for var C: Char in pText do
+    Result:= Result + if HasWideCharacter(C) then Format(pForm, [Ord(C)]) else C;
+end;
+
 function XmlText(const pText: string): string;
 begin
-  Result:= pText.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;');
+  Result:= AsciiText(pText.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;'), '&#x%.4x;');
   Result:= TRegEx.Replace(Result, '[\r\n]+', ' ').Trim;
 end;
 
@@ -5689,6 +5700,9 @@ begin
   end;
   if pVarType.StartsWith('T', True) and not MatchText(pVarType, VALUE_T_TYPES) then
     Result:= '';
+  { a text default: 'Stra'#$00DF'e' }
+  if Result.StartsWith('''') then
+    Result:= AsciiText(Result, '''#$%.4x''');
 end;
 
 { 2.6 ORMRESID26: the lines region 3 held up to 2.5 for the date / time defaults of pFields (the column's own default text

@@ -172,7 +172,8 @@ function SchemaCommentStatements(const pModel: TFbSchemaModel): TArray<string>;
 /// <summary>A plain SQL file: the header lines as -- comments, then every statement followed by ';'.</summary>
 /// <param name="pHeader">Comment lines (without the -- prefix).</param>
 /// <param name="pStatements">Statements without terminator.</param>
-/// <returns>The text; every line ends with CRLF; same input = same text.</returns>
+/// <returns>The text; every line ends with CRLF; same input = same text. With a character above 127 the first line says that the
+/// file is UTF-8 and how isql reads it.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.SqlFile (DRagLint.FieldRepo.RegenPlan.pas)</para>
@@ -209,6 +210,7 @@ implementation
 uses
   System.Generics.Collections,
   System.Generics.Defaults,
+  DRagLint.Core.OutputEncoding,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DbProvider,
   DRagLint.FieldRepo.DbProviderFb,
@@ -520,6 +522,7 @@ var
 begin
   VBuilder := TStringBuilder.Create;
   try
+    VBuilder.Append(ScriptCharsetLine(string.Join('', pHeader + pStatements)));
     for VLine in pHeader do
       VBuilder.Append('-- ').Append(VLine).Append(#13#10);
     for VLine in pStatements do

@@ -27,7 +27,8 @@ drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map "<T.C>
 
 The guards are `SELECT CAST('E3 STOP: ...' AS INTEGER)` statements that fail on purpose when their check fails;
 with `SET BAIL ON` isql stops there. NULL stays NULL. Every file is 7-bit ASCII, CRLF, the same bytes for the
-same inputs.
+same inputs. A name with a character above 127 is quoted and the files are UTF-8 (2.10; such a column was refused
+before): run the scripts with `isql -ch UTF8`, a note on stderr says so.
 
 ## Changes, BLOCKED and --select (the repo regen-plan convention)
 

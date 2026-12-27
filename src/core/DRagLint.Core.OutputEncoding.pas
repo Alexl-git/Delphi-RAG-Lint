@@ -263,12 +263,34 @@ procedure WriteOutputFile(const pPath: string; const pSource: TTextSource); over
 /// </remarks>
 procedure WriteSharedOutputFile(const pPath, pText: string);
 
-/// <summary>Writes a generated source file as 7-bit ASCII (no BOM). A character above 127 becomes a '?'; one line on stderr
-/// then names the file, how many lines are affected and the first of them.</summary>
+/// <summary>Writes a generated Pascal or form file: 7-bit ASCII (no BOM) while the text fits. With a character above 127 the
+/// file is UTF-8 with a byte order mark, the form every Delphi since 2005 reads the same on every machine; one line on stderr
+/// then names the file, how many lines are affected and the first of them (2.10; such a character became a '?' before).</summary>
 /// <param name="pPath">Target file; replaced when it exists. Its folder is created when missing.</param>
 /// <param name="pText">The text of the file.</param>
 /// <exception cref="EInOutError">The file cannot be written.</exception>
-procedure WriteAsciiFile(const pPath, pText: string);
+procedure WriteGeneratedSource(const pPath, pText: string);
+
+/// <summary>The bytes of a generated script or plan file (SQL, JSON, report): UTF-8 without a byte order mark, which isql does not
+/// read. A text in 7-bit ASCII gives the same bytes as ASCII.</summary>
+/// <param name="pText">The text of the file.</param>
+/// <returns>The bytes.</returns>
+function ScriptBytes(const pText: string): TBytes;
+
+/// <summary>The comment a generated SQL script begins with when it is not 7-bit ASCII: how isql reads it.</summary>
+/// <param name="pText">The text of the script.</param>
+/// <returns>One comment line with its line end; '' for a 7-bit ASCII text.</returns>
+function ScriptCharsetLine(const pText: string): string;
+
+/// <summary>The text of a script or plan file, the other way of ScriptBytes.</summary>
+/// <param name="pBytes">The bytes; a byte order mark an editor has added does not count.</param>
+/// <returns>The text; a byte sequence that is no UTF-8 gives U+FFFD, so the text differs from the one that was written.</returns>
+function TextOfScript(const pBytes: TBytes): string;
+
+/// <summary>True when a text has a character above 127.</summary>
+/// <param name="pText">The text.</param>
+/// <returns>False for 7-bit ASCII.</returns>
+function HasWideCharacter(const pText: string): Boolean;
 
 /// <summary>How many non-ASCII characters this run wrote as \uXXXX escapes
 /// (ascii mode only).</summary>
@@ -710,7 +732,43 @@ begin
   end;
 end;
 
-procedure WriteAsciiFile(const pPath, pText: string);
+function HasWideCharacter(const pText: string): Boolean;
+begin
+  Result:= False;
+  for var C: Char in pText do
+    if Ord(C) >= ASCII_LIMIT then
+      Exit(True);
+end;
+
+function ScriptBytes(const pText: string): TBytes;
+begin
+  Result:= TEncoding.UTF8.GetBytes(pText);
+end;
+
+function ScriptCharsetLine(const pText: string): string;
+begin
+  Result:= if HasWideCharacter(pText) then
+    '-- This file is UTF-8 without a byte order mark: run it with isql -ch UTF8.'#13#10
+  else
+    '';
+end;
+
+function TextOfScript(const pBytes: TBytes): string;
+var
+  Lenient: TEncoding;
+begin
+  { TEncoding.UTF8 gives '' for the whole text at the first wrong byte }
+  Lenient:= TMBCSEncoding.Create(CP_UTF8, 0, 0);
+  try
+    Result:= Lenient.GetString(pBytes);
+  finally
+    Lenient.Free;
+  end;
+  if Result.StartsWith(#$FEFF) then
+    Delete(Result, 1, 1);
+end;
+
+procedure WriteGeneratedSource(const pPath, pText: string);
 var
   First, Count: Integer;
 begin
@@ -726,9 +784,13 @@ begin
         Break;
       end;
   CreateFolderOf(pPath);
-  TFile.WriteAllBytes(pPath, TEncoding.ASCII.GetBytes(pText));
+  var Mark: TBytes:= nil;
   if Count > 0 then
-    Writeln(ErrOutput, Format('WARNING: %s: %d line(s) hold a character above 127, written as ?; the first is line %d', [pPath, Count, First]));
+    Mark:= TEncoding.UTF8.GetPreamble;
+  TFile.WriteAllBytes(pPath, Mark + TEncoding.UTF8.GetBytes(pText));
+  if Count > 0 then
+    Writeln(ErrOutput, Format('note: %s: %d line(s) hold a character above 127, the first is line %d; the file is UTF-8 with a byte order mark',
+      [pPath, Count, First]));
 end;
 
 procedure WriteSharedOutputFile(const pPath, pText: string);

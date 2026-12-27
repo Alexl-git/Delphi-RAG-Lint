@@ -53,7 +53,7 @@ function RunRepoCalcGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
-  DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CmdArgs, DRagLint.Core.OutputEncoding, DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -160,6 +160,8 @@ begin
   VText := CalcGenTextFor(pRepo, pPlan, VIds);
   if VText = pPlan.Plan.OldText then
     Exit;
+  if HasWideCharacter(VText) then
+    raise ECalcGenUsage.Create('the new text holds a character above 127 (a name in the form); gen-calc writes 7-bit ASCII only. Nothing written');
   VOutput.FileName := pPlan.Plan.FileName;
   VOutput.OldBytes := TEncoding.ASCII.GetBytes(pPlan.Plan.OldText);
   VOutput.NewBytes := TEncoding.ASCII.GetBytes(VText);

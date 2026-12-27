@@ -346,11 +346,11 @@ function LoadedColumns(const pLoad: TRgLoad): TArray<TRgLoadColumn>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Refusal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.ParseBuildLoads, DRagLint.FieldRepo.RegenBuild.ReadAscii, DRagLint.FieldRepo.RegenBuild.ReadPlanJson, DRagLint.FieldRepo.RegenBuild.SplitPlanSql, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.ParseBuildLoads, DRagLint.FieldRepo.RegenBuild.ReadPlanFile, DRagLint.FieldRepo.RegenBuild.ReadPlanJson, DRagLint.FieldRepo.RegenBuild.SplitPlanSql, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName</para>
 /// <para>Returns: Default(TRgPlanDir)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.ParseBuildLoads"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ReadAscii"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ReadPlanFile"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.ReadPlanJson"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.SplitPlanSql"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.CheckPlanDir"/>
@@ -562,6 +562,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.OutputEncoding,
   System.Classes,
   System.IOUtils,
   System.JSON,
@@ -763,14 +764,14 @@ begin
       Result := Result + [VColumn];
 end;
 
-function ReadAscii(const pDir, pName: string): string;
+function ReadPlanFile(const pDir, pName: string): string;
 var
   VPath: string;
 begin
   VPath := TPath.Combine(pDir, pName);
   if not TFile.Exists(VPath) then
     raise ERgBuildError.CreateFmt('the plan directory has no %s: %s', [pName, pDir]);
-  Result := TEncoding.ASCII.GetString(TFile.ReadAllBytes(VPath));
+  Result := TextOfScript(TFile.ReadAllBytes(VPath));
 end;
 
 procedure ReadPlanJson(const pText: string; var pPlan: TRgPlanDir);
@@ -813,12 +814,12 @@ begin
     raise ERgBuildError.CreateFmt('the plan directory %s does not match its plan hash %s: a file was edited or is ' +
       'missing; write the plan again and review it', [Result.Dir, VHash]);
   Result.Hash := VHash;
-  ReadPlanJson(ReadAscii(Result.Dir, RG_FILE_PLAN), Result);
-  Result.Loads := ParseBuildLoads(ReadAscii(Result.Dir, RG_FILE_LOAD));
+  ReadPlanJson(ReadPlanFile(Result.Dir, RG_FILE_PLAN), Result);
+  Result.Loads := ParseBuildLoads(ReadPlanFile(Result.Dir, RG_FILE_LOAD));
   for var VName in TDirectory.GetFiles(Result.Dir, '*.sql') do
   begin
     VFile.Name := ExtractFileName(VName);
-    VFile.Statements := SplitPlanSql(ReadAscii(Result.Dir, VFile.Name));
+    VFile.Statements := SplitPlanSql(ReadPlanFile(Result.Dir, VFile.Name));
     Result.SqlFiles := Result.SqlFiles + [VFile];
   end;
   TArray.Sort<TRgSqlFile>(Result.SqlFiles, TComparer<TRgSqlFile>.Construct(

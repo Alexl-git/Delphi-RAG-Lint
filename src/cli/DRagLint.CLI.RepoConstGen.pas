@@ -120,12 +120,12 @@ var
   VSource: TConstDataModuleSource;
 begin
   if pModule = '' then
-    WriteAsciiFile(pOutFile, GenRepoConstUnit(pConn, pOptions))
+    WriteGeneratedSource(pOutFile, GenRepoConstUnit(pConn, pOptions))
   else
   begin
     VSource := GenRepoDataModule(pConn, pOptions, pModule);
-    WriteAsciiFile(pOutFile, VSource.Pas);
-    WriteAsciiFile(ChangeFileExt(pOutFile, FORM_EXT), VSource.Dfm);
+    WriteGeneratedSource(pOutFile, VSource.Pas);
+    WriteGeneratedSource(ChangeFileExt(pOutFile, FORM_EXT), VSource.Dfm);
   end;
 end;
 

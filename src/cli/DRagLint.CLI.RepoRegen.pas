@@ -248,7 +248,7 @@ function RunRepoDdlVerb(const pRepoPath: string): Integer;
 implementation
 
 uses
-  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk, DRagLint.Core.OutputEncoding,
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
@@ -406,25 +406,26 @@ begin
   pInput.SourceName := VDatabase;
 end;
 
-{ LostCharactersOf, on stderr: the files are 7-bit ASCII }
-procedure WarnLostCharacters(const pLost: TArray<string>);
+{ Utf8StatementsOf, on stderr: whoever runs the file with isql must say which character set it has }
+procedure NameUtf8Statements(const pStatements: TArray<string>);
 const
   SHOWN = 10;
 begin
-  if pLost = nil then
+  if pStatements = nil then
     Exit;
-  Writeln(ErrOutput, Format('WARNING: %d statement(s) hold a character above 127, written as ?; correct the file before it runs:', [Length(pLost)]));
-  for var VLine: string in Copy(pLost, 0, SHOWN) do
+  Writeln(ErrOutput, Format('note: %d statement(s) hold a character above 127; the file is UTF-8 without a byte order mark, run it with ' +
+    'isql -ch UTF8:', [Length(pStatements)]));
+  for var VLine: string in Copy(pStatements, 0, SHOWN) do
     Writeln(ErrOutput, '  ' + VLine);
-  if Length(pLost) > SHOWN then
-    Writeln(ErrOutput, Format('  and %d more', [Length(pLost) - SHOWN]));
+  if Length(pStatements) > SHOWN then
+    Writeln(ErrOutput, Format('  and %d more', [Length(pStatements) - SHOWN]));
 end;
 
 procedure PrintPlan(const pPlan: TRgPlan; const pArgs: TRegenArgs);
 var
   VChange: TRgChange;
 begin
-  WarnLostCharacters(pPlan.LostCharacters);
+  NameUtf8Statements(pPlan.Utf8Statements);
   if pArgs.Json then
   begin
     Writeln(Format('{"plan_dir": %s, "plan_hash": %s, "changes": %d, "blocked": %d, "left_out": %d}',
@@ -717,8 +718,8 @@ begin
     if (pArgs.Phase = 0) or (pArgs.Phase = VFile.Phase) then
     begin
       VPath := TPath.Combine(VDir, VFile.Name);
-      TFile.WriteAllText(VPath, VFile.Text, TEncoding.ASCII);
-      WarnLostCharacters(LostCharactersOf(VFile.Name, VFile.Statements));
+      TFile.WriteAllBytes(VPath, ScriptBytes(VFile.Text));
+      NameUtf8Statements(Utf8StatementsOf(VFile.Name, VFile.Statements));
       Inc(VWritten);
       if not pArgs.Json then
         Writeln(Format('phase %d: %s (%d statement(s))', [VFile.Phase, VPath, Length(VFile.Statements) - 2])); { without SET AUTODDL OFF and COMMIT }

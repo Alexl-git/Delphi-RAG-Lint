@@ -425,7 +425,7 @@ begin
       Exit(EXIT_FORMAT);
     end;
   end;
-  if pOutFile <> '' then WriteAsciiFile(ExpandFileName(pOutFile), Source)
+  if pOutFile <> '' then WriteGeneratedSource(ExpandFileName(pOutFile), Source)
   else Write(Source);
   Result:= EXIT_OK;
 end;
