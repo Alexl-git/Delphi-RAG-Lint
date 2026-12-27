@@ -1201,6 +1201,7 @@ uses
   DLT.Area.V290w56 in 'areas\v290w56\DLT.Area.V290w56.pas',
   DLT.V290w56.Runner in 'areas\v290w56\DLT.V290w56.Runner.pas',
   DLT.V290w56.Memo in 'areas\v290w56\DLT.V290w56.Memo.pas',
+  DLT.V290w56.Words in 'areas\v290w56\DLT.V290w56.Words.pas',
   DLT.Area.V290guards28 in 'areas\v290guards28\DLT.Area.V290guards28.pas',
   DLT.V290guards28.Rules in 'areas\v290guards28\DLT.V290guards28.Rules.pas',
   DLT.V280prec28b.Defaults in 'areas\v280prec28b\DLT.V280prec28b.Defaults.pas',

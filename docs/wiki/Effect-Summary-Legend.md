@@ -59,6 +59,11 @@ counter, a `seen before` set and a fill under another key keep `s`. The lookup i
 `TStringList` used that way is `?` for `Add` and `AddObject`, which are virtual;
 `FList.Values[K]:= V` and `FList.Objects[I]:= X` stay `s`. (Since 2.9.)
 
+`BoolToStr(B, True)`, `StrToBool` and `TryStrToBool` put the default words into the public
+lists `TrueBoolStrs` and `FalseBoolStrs` when these are empty. That is `?`, not `g`, for
+them and for their callers, and never effect-free. `BoolToStr(B)` has no effect. The library
+index has to be built with 2.9 as well. (Since 2.9.)
+
 Opening a file stream with `fmOpenRead` written at the call is a read (`?`), not `g`; so is
 `TFile.ReadAllText`. A mode that stands in a variable, and `fmCreate`, keep `g`. (Since 2.9.)
 

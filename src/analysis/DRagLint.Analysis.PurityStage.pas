@@ -265,6 +265,9 @@ type
     { 2.9 RESOLVE29: the call stores an answer in the routine's own dictionary of answers (IsMemoLookup): its own-field
       write is "possibly a cache", not proven and no effect to name. }
     IsMemoFill: Boolean;
+    { 2.9 W56: the callee puts the default words into the empty lists TrueBoolStrs and FalseBoolStrs: its global write is
+      "possibly a cache", neither effect-free (the lists are public) nor an effect to name. }
+    IsWordFill: Boolean;
   end;
   { EFFFREE26: what a declared type holds. tyReference: a pointer, a dynamic array, a class or an interface; a
     copy of it reaches the same memory. }
@@ -2451,6 +2454,7 @@ begin
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
   U.IsMemoFill:= IsMemoFillCall(AIndex, ARef, ALines);
+  U.IsWordFill:= SameText(T.QualifiedName, 'System.SysUtils.VerifyBoolStrArray');
   var Owner: TSymbol:= SymbolById(T.ParentId);
   U.DropGlobal:= GlobalDropped(ARef, ALines, T.Kind = skConstructor,
     (Owner.Kind = skUnit) and SameText(Owner.Name, SYSTEM_UNIT), T.Name);
@@ -3539,6 +3543,11 @@ begin
   begin
     Exclude(CalleeSum.Flags, efSelfFields);
     ASum.AddFlag(efUnknown, 'fills ' + FUses[AIndex][AUse].Receiver.Text + WITNESS_MAYBE_CACHE, AChanged);
+  end;
+  if FUses[AIndex][AUse].IsWordFill and (efGlobal in CalleeSum.Flags) then
+  begin
+    Exclude(CalleeSum.Flags, efGlobal);
+    ASum.AddFlag(efUnknown, 'fills TrueBoolStrs and FalseBoolStrs' + WITNESS_MAYBE_CACHE, AChanged);
   end;
   { 2.8: every enclosing frame is this routine's own or that of a routine nested in it }
   if not FCtx[AIndex].Nested then Exclude(CalleeSum.Flags, efOuterFrame);

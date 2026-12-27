@@ -19,3 +19,12 @@
 	.wregister
 	.wseen
 	.wstoredelse
+@TDLTV290w56WordsTest.V290w56WordsCheck
+	.efalse
+	.eplain
+	.galso
+	.gownlist
+	.index
+	.masked
+	.mcaller
+	.mwords
