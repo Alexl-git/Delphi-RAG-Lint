@@ -32,6 +32,18 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The check of unsaved forms no longer keeps one object of the form editor per form and run in memory.
 - RAD Studio plugin: when Windows gives no thread for the engine connection, the real error is reported instead of an access violation.
 - LSP proxy: changing the project while the index is built again can no longer disturb hover, completion and definition.
+- RAD Studio could freeze for ever when a command opened a file at the end of a run (its minimap waited for the thread that waited for the plugin). Files are opened from the message loop now.
+- The hover at the cursor stays beside the Help Insight window of RAD Studio 13; before, it covered it or closed after 1.5 seconds.
+- Auto-Document Whole Project works again: it stopped with exit code 1, because the engine refuses to index a folder into the index of a project. It asks before it writes. The index is refreshed after Format Whole Project with YADF too.
+- "Commands sent but never handled" and "What changed in the unit dependencies" ask for the second index; before, the menu could only refuse.
+- Uses Report (CSV) and Export Graph (DOT) open their file when it is written, not before.
+- About and Status: the button Close is visible, the lines have their colours, and "Index & Maintenance" shows its "&".
+- A command that fails shows the reason of the engine. The Field Repository entries showed only `"lines":[]`.
+- Show Signature Help without a call says so, instead of a piece of JSON.
+- Replace Font: no cut text on a monitor of 125 to 200 percent.
+- A text tab, such as a report, no longer brings notices about a file of no project.
+- Options pages: AI description shows its whole texts and the page Indexer its whole scope name; both were cut.
+- Conversion rule-book editor: the class list and the Glyph dialog are readable in the dark style.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.

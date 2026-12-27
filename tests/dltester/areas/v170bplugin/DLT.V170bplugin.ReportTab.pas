@@ -60,7 +60,7 @@ end;
 
 procedure TDLV170bReportTabTest.OpenReloadsAnOpenReportTab;
 begin
-  var Open: string:= RoutineBody(Source('DragLint.Plugin.Editor.pas'), 'DLOpenInEditor');
+  var Open: string:= RoutineBody(Source('DragLint.Plugin.Editor.pas'), 'OpenInEditorNow');
   var At: Integer:= Open.IndexOf('ReloadOpenFile(AFilePath)');
   Assert.IsTrue((At > Open.IndexOf('OpenFile(AFilePath)')) and Open.Contains('IsReportOutputFile(AFilePath, TPath.GetTempPath)'),  // dl-hyg:ok string compared against product source text, not a path used
     'an open report tab is reloaded after OpenFile');

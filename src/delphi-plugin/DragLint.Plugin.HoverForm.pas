@@ -161,7 +161,7 @@ type
       popups keep the generous popup-rect dismissal so they stay interactive. }
       FAnchorDismiss: Boolean;
       FDwellAnchor  : TPoint ;
-      FOpenedAway   : Boolean;  { opened at the caret, and the pointer has not been on it yet }
+      FOpenedAway   : Boolean;  { opened at the caret or moved off Help Insight, and the pointer has not been on it yet }
       { v(hover-resize): True for the duration of a user resize drag (between
         WM_ENTERSIZEMOVE and WM_EXITSIZEMOVE). HandleWatchTick is the sole
         automatic dismissal (no OnDeactivate handler since v0.40.8), and
@@ -785,6 +785,7 @@ uses
   , Vcl.Themes              // StyleServices / TStyleManager (themed bg for opted-out controls)
   , DRagLint.Hover.Contrast // EnsureReadable (T1)
   , DragLint.Plugin.WindowFit
+  , DragLint.Plugin.MessageLoop
   , DragLint.Plugin.Theme   // session 27: shared IDE theming (was duplicated here)
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
@@ -820,7 +821,7 @@ const
     'function', 'procedure', 'constructor', 'destructor', 'const', 'var',
     'out', 'array', 'of', 'string', 'set', 'record', 'class');
 
-procedure OpenSourceAt(const AFile: string; ALine: Integer);
+procedure OpenNow(const AFile: string; ALine: Integer);
 var
   ActSvc: IOTAActionServices;
   EdSvc : IOTAEditorServices;
@@ -871,6 +872,12 @@ begin
       View.Paint;
     end;
   end;
+end;
+
+procedure OpenSourceAt(const AFile: string; ALine: Integer);
+begin
+  var FileName: string:= AFile;
+  RunInMessageLoop(procedure begin OpenNow(FileName, ALine); end);
 end;
 
 /// <summary>How many caller rows to display: all when total &lt;= 15, else 10.</summary>
@@ -2368,22 +2375,6 @@ begin
   Result:= (GCurrentHover <> nil) and GCurrentHover.Visible and (GCurrentHover.FOpenedAway or GCurrentHover.IsPointerNear(POINTER_MARGIN));
 end;
 
-{ EnumThreadWindows callback: stores the first visible Help Insight window in the HWND at pFound. }
-function TakeHelpInsight(pWnd: HWND; pFound: LPARAM): BOOL; stdcall;
-const
-  HELP_INSIGHT_CLASS = 'THelpInsightWindow'; { coreide370.bpl, unit HelpInsight }
-begin
-  var Name: array[0..63] of Char;
-  Result:= not IsWindowVisible(pWnd) or (GetClassName(pWnd, Name, Length(Name)) = 0) or not SameText(Name, HELP_INSIGHT_CLASS);
-  if not Result then PHandle(pFound)^:= pWnd;
-end;
-
-function HelpInsightWindow: HWND;
-begin
-  Result:= 0;
-  EnumThreadWindows(MainThreadID, @TakeHelpInsight, LPARAM(@Result));
-end;
-
 function TDragLintHoverForm.HelpInsightBounds: TRect;
 begin
   var Other: HWND:= HelpInsightWindow;
@@ -2399,6 +2390,8 @@ begin
   if not BoundsRect.IntersectsWith(Other) then Exit;
   BoundsRect:= MovedOff(BoundsRect, Other, WorkAreaAt(Other.TopLeft), ScaleValue(GAP));
   FAnchor:= BoundsRect.TopLeft;
+  { the pointer still rests on the identifier: the pop-up went away from it, not the other way round }
+  FOpenedAway:= not FAnchorDismiss and not IsPointerNear(OPENED_NEAR);
   Result:= BoundsRect.IntersectsWith(Other);
   if Result then SetWindowPos(Handle, HelpInsightWindow, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
 end;

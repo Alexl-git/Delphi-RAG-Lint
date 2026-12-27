@@ -662,6 +662,7 @@ uses
   ;
 
 const
+  SCOPE_WIDTH = 300; { shows the longest scope in the font of RAD Studio }
   LABEL_ROW_H = 16; { height of one text row of the Lint rules group's blurb }
   DOC_GROUP_CAPTION = 'Doc generation (drag-lint.json, not the registry)';
 
@@ -1027,9 +1028,8 @@ begin
   FCbLibScope.Parent    := FGrpLibIndex;
   FCbLibScope.Left      := LM + 48;
   FCbLibScope.Top       := GY;
-  FCbLibScope.Width     := FGrpLibIndex.Width - LM * 2 - 48;
+  FCbLibScope.Width     := ScaleValue(SCOPE_WIDTH); { fixed: an anchor to the right does not work in this aligned group, see the list below }
   FCbLibScope.Style     := csDropDownList;
-  FCbLibScope.Anchors   := [akLeft, akTop, akRight];
   FCbLibScope.Items.Add('Win32 + Win64 (Library + Browsing)');
   FCbLibScope.Items.Add('All platforms');
   FCbLibScope.ItemIndex := 0; { default: Win only }

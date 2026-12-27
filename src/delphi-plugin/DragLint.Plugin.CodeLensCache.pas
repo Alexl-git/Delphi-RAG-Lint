@@ -398,6 +398,7 @@ uses
   , System.Classes
   , System.IOUtils
   , System.Math
+  , System.StrUtils
   , DragLint.Plugin.ProcRun   { RunCaptureStdout -- stall-bounded spawn }
   , DragLint.Plugin.Telemetry { DLT }
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
@@ -827,6 +828,8 @@ var
   Inst  : TDragLintCodeLensCache;
 begin
   if (AExePath = '') or (ADbPath = '') or (AFilePath = '') then Exit;
+  { a report in a text tab: the engine answered with notices about a file of no project }
+  if not MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk', '.inc']) then Exit;
 
   Key:= LowerCase(AFilePath);
 
