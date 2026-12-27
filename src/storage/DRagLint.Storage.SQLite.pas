@@ -16643,7 +16643,7 @@ const
   begin
     FConn.ExecSQL('DELETE FROM temp.dl_scope_dep');  // dl:ok sql-update-delete-without-where@0220 -- REVIEWED 2026-12-27 2.10 R1: this pass's scratch temp table
     for var N: string in ANames.Keys do
-      FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_dep(n) VALUES (?)', [N], [ftWideString]);
+      FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_dep(n) VALUES (?)', [N], [ftWideString]);  // dl:ok query-in-loop@f403 -- REVIEWED 2026-12-27 2.10 R1: one row of a scratch temp table per name of this run
   end;
 
 begin
@@ -27906,7 +27906,7 @@ var
         begin
           Statement.Params[0].AsLargeInt:= Row.Key;
           Statement.Params[1].AsInteger := Row.Value;
-          Statement.ExecSQL;
+          Statement.ExecSQL;  // dl:ok query-in-loop@de2b -- REVIEWED 2026-12-27 2.10 R1: a prepared statement per row that moves, a few hundred at most
         end;
     finally
       Ins.Free;
