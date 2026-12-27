@@ -68,8 +68,8 @@ drag-lint lsp --db <db> --full-rules
 By default the publish on `didOpen`/`didSave` runs a subset of the built-in
 checks. With `--full-rules` the server runs `drag-lint lint "<file>" --json`
 **out-of-process** (the same path the IDE live runner uses; 8000 ms budget),
-publishes that complete finding set in place of the lint subset, and keeps the
-store's compiler findings. **OFF by default for the bare server** (it costs one `lint` run per save, measured 2.2-3.0 s on a 36-finding plugin unit on a busy machine). The VS Code extension runs the server with it ON; switch it off with the setting `dragLint.fullRules` = `false`.
+and keeps the store's compiler findings. The subset is published at once, while
+the full check runs (2.10); the complete finding set then replaces it. **OFF by default for the bare server** (it costs one `lint` run per save, measured 2.2-3.0 s on a 36-finding plugin unit on a busy machine). The VS Code extension runs the server with it ON; switch it off with the setting `dragLint.fullRules` = `false`.
 The measured cost is written to stderr on every save:
 `drag-lint lsp: full-rules <file> <ms> ms <n> findings`. On a timeout, a failed
 run or invalid JSON the server falls back to the subset and says so on stderr.

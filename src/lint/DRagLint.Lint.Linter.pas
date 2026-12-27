@@ -707,16 +707,6 @@ begin
   Result:= True;
 end;
 
-{ True when the file under N declares a constant called AName that is visible at AUse. }
-function SqlDeclaresConst(const N, AUse: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
-begin
-  Result:= False;
-  if N.IsNull then Exit;
-  if MatchStr(N.NodeType, ['declConst', 'constInline']) and SqlDeclNames(N, AName, ASrc) and SqlConstIsVisible(N, AUse) then Exit(True);
-  for var I: Integer:= 0 to N.ChildCount - 1 do
-    if SqlDeclaresConst(N.Child(I), AUse, AName, ASrc) then Exit(True);
-end;
-
 { True when the file under N assigns to AName or takes its address: a typed constant under $J+ is a variable in all but name. }
 function SqlIsWritten(const N: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
 begin
@@ -728,16 +718,83 @@ begin
     if SqlIsWritten(N.Child(I), AName, ASrc) then Exit(True);
 end;
 
+type
+  { 2.10: the tree of one file for all its sql-injection-concat candidates. What does not depend on the place of the candidate is
+    read once; each candidate used to walk the whole tree for every name in it. Lives as long as the check of the file. }
+  TSqlFile = class
+  strict private
+    FVariables: TList<TTSNode>;                 { declVar, declArg, declField, varDef, varAssignDef }
+    FConstants: TList<TTSNode>;                 { declConst, constInline }
+    FVariable : TDictionary<string, Boolean>;   { lower-case name -> it is a variable or the file writes it }
+    procedure Collect(const N: TTSNode);
+  public
+    Root   : TTSNode;
+    Src    : TBytes;
+    Callers: TDictionary<string, Boolean>;      { SqlCallersPassConstants: routine and parameter -> answer }
+    constructor Create(const ARoot: TTSNode; const ASrc: TBytes);
+    destructor Destroy; override;
+    { SqlDeclaresConst for the whole file }
+    function DeclaresConst(const AUse: TTSNode; const AName: string): Boolean;
+    { SqlDeclaresVariable or SqlIsWritten for the whole file }
+    function IsVariable(const AName: string): Boolean;
+  end;
+
+constructor TSqlFile.Create(const ARoot: TTSNode; const ASrc: TBytes);
+begin
+  inherited Create;
+  Root:= ARoot;
+  Src := ASrc;
+  FVariables:= TList<TTSNode>.Create;
+  FConstants:= TList<TTSNode>.Create;
+  FVariable := TDictionary<string, Boolean>.Create;
+  Callers  := TDictionary<string, Boolean>.Create;
+  Collect(ARoot);
+end;
+
+destructor TSqlFile.Destroy;
+begin
+  Callers.Free;
+  FVariable.Free;
+  FConstants.Free;
+  FVariables.Free;
+  inherited Destroy;
+end;
+
+procedure TSqlFile.Collect(const N: TTSNode);
+begin
+  if N.IsNull then Exit;
+  var Kind: string:= N.NodeType;
+  if MatchStr(Kind, ['declVar', 'declArg', 'declField', 'varDef', 'varAssignDef']) then FVariables.Add(N)
+  else if MatchStr(Kind, ['declConst', 'constInline']) then FConstants.Add(N);
+  for var I: Integer:= 0 to N.ChildCount - 1 do Collect(N.Child(I));
+end;
+
+function TSqlFile.DeclaresConst(const AUse: TTSNode; const AName: string): Boolean;
+begin
+  for var N: TTSNode in FConstants do
+    if SqlDeclNames(N, AName, Src) and SqlConstIsVisible(N, AUse) then Exit(True);
+  Result:= False;
+end;
+
+function TSqlFile.IsVariable(const AName: string): Boolean;
+begin
+  var Key: string:= LowerCase(AName);
+  if FVariable.TryGetValue(Key, Result) then Exit;
+  Result:= False;
+  for var N: TTSNode in FVariables do Result:= Result or SqlDeclNames(N, AName, Src);
+  Result:= Result or SqlIsWritten(Root, AName, Src);
+  FVariable.Add(Key, Result);
+end;
+
 { 2.5 FPFIX25-5 / SQLINJNEG25: True for the name of a declared string constant: ALL CAPS with an underscore (SQL_TAIL,
   MIC_NONE_DATE_SQL), the Delphi convention, or (2.7) any constant this file declares where N can see it (cTail, CIsFts);
   never when the file writes the name or declares a variable, parameter or field of that name. }
-function SqlIsNamedConst(const ARoot, N: TTSNode; const ASrc: TBytes): Boolean;
+function SqlIsNamedConst(AFile: TSqlFile; const N: TTSNode; const ASrc: TBytes): Boolean;
 const
   CONST_NAME_RX = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$';
 begin
   var Name: string:= SqlNodeText(N, ASrc);
-  Result:= (TRegEx.IsMatch(Name, CONST_NAME_RX) or SqlDeclaresConst(ARoot, N, Name, ASrc))
-    and not (SqlDeclaresVariable(ARoot, Name, ASrc) or SqlIsWritten(ARoot, Name, ASrc));
+  Result:= (TRegEx.IsMatch(Name, CONST_NAME_RX) or AFile.DeclaresConst(N, Name)) and not AFile.IsVariable(Name);
 end;
 { True for a call that quotes its argument or prints a number: the text it returns cannot end a value early. }
 function SqlIsSanitised(const N: TTSNode; const ASrc: TBytes): Boolean;
@@ -747,10 +804,10 @@ begin
 end;
 
 { True when the chain operand N alone is proven to carry no text from outside. }
-function SqlPartIsSafe(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;
+function SqlPartIsSafe(AFile: TSqlFile; const ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;
 begin
   Result:= if SqlNodeIs(N, 'identifier') then
-      SameText(SqlNodeText(N, ASrc), 'sLineBreak') or SqlIsNamedConst(ARoot, N, ASrc) or SqlRhsIsDigitsOnly(ARoutine, N, ASrc)
+      SameText(SqlNodeText(N, ASrc), 'sLineBreak') or SqlIsNamedConst(AFile, N, ASrc) or SqlRhsIsDigitsOnly(ARoutine, N, ASrc)
     else SqlSafeValue(N, ASrc) or SqlIsSanitised(N, ASrc);
 end;
 
@@ -810,7 +867,7 @@ end;
 type
   { One search for the callers of a routine: what is asked, and the counts found so far. }
   TSqlCallerScan = record
-    Root    : TTSNode;
+    InFile  : TSqlFile;
     Target  : TTSNode;  { the defProc whose callers are read }
     Name    : string ;
     Position: Integer;  { of the argument that must be proven }
@@ -851,7 +908,7 @@ begin
       Proven:= not Arg.IsNull;
       if Proven then
         for var Part: TTSNode in SqlChainParts(Arg) do
-          if not SqlPartIsSafe(AScan.Root, ARoutine, Part, ASrc) then Proven:= False;
+          if not SqlPartIsSafe(AScan.InFile, ARoutine, Part, ASrc) then Proven:= False;
     end;
     if Proven then Inc(AScan.Calls) else Inc(AScan.Other);
     Exit;
@@ -863,34 +920,39 @@ end;
   a plain one of the implementation section, never writes the parameter, and every call of it in the file passes a proven
   constant there. DRagLint.Storage.SQLite FileIdsWhere(pConn, ' WHERE ..') is the case. A method is never proven: an
   interface or a base class may call it from another unit. }
-function SqlCallersPassConstants(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;  // dl:ok data-clump@3368 -- REVIEWED 2026-12-24 RULETAILS27: root, node and source bytes are the calling convention of every Sql helper of this unit
+function SqlCallersPassConstants(AFile: TSqlFile; const ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;  // dl:ok data-clump@3368 -- REVIEWED 2026-12-24 RULETAILS27: root, node and source bytes are the calling convention of every Sql helper of this unit
 begin
   Result:= False;
   if ARoutine.IsNull or not SqlNodeIs(N, 'identifier') then Exit;
   var Header: TTSNode:= ARoutine.ChildByField('header');
   if Header.IsNull or not SqlNodeIs(Header.ChildByField('name'), 'identifier') then Exit;
   var ParamName: string:= SqlNodeText(N, ASrc);
+  var Asked: string:= ARoutine.StartByte.ToString + ' ' + LowerCase(ParamName);
+  if AFile.Callers.TryGetValue(Asked, Result) then Exit;
   var Scan: TSqlCallerScan:= Default(TSqlCallerScan);
-  Scan.Root    := ARoot;
+  Scan.InFile  := AFile;
   Scan.Target  := ARoutine;
   Scan.Name    := SqlNodeText(Header.ChildByField('name'), ASrc);
   Scan.Position:= SqlParamIndex(ARoutine, ParamName, ASrc);
-  if (Scan.Position < 0) or not SqlParamIsUntouched(ARoutine, ParamName, ASrc) then Exit;
-  SqlCountCallers(ARoot, Default(TTSNode), ASrc, Scan);
-  Result:= (Scan.Calls > 0) and (Scan.Other = 0);
+  if (Scan.Position >= 0) and SqlParamIsUntouched(ARoutine, ParamName, ASrc) then
+  begin
+    SqlCountCallers(AFile.Root, Default(TTSNode), ASrc, Scan);
+    Result:= (Scan.Calls > 0) and (Scan.Other = 0);
+  end;
+  AFile.Callers.Add(Asked, Result);
 end;
 
 { True when EVERY operand of the + chain N is safe: one proven operand never answers for another. A call the rule does not know
   (`Sq(Name)`, a project's own quoting function) is unproven, but with ATrustCalls it is passed over. }
-function SqlChainIsSafe(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes; ATrustCalls: Boolean): Boolean;  // dl:ok boolean-flag-parameter@a70c -- REVIEWED 2026-12-24 SQLINJNEG25: one walk with one tolerance; two routines would repeat the chain rule
+function SqlChainIsSafe(AFile: TSqlFile; const ARoutine, N: TTSNode; const ASrc: TBytes; ATrustCalls: Boolean): Boolean;  // dl:ok boolean-flag-parameter@a70c -- REVIEWED 2026-12-24 SQLINJNEG25: one walk with one tolerance; two routines would repeat the chain rule
 begin
   Result:= True;
   for var Part: TTSNode in SqlChainParts(N) do
-    if not ((ATrustCalls and SqlNodeIs(Part, 'exprCall')) or SqlPartIsSafe(ARoot, ARoutine, Part, ASrc)
-      or SqlCallersPassConstants(ARoot, ARoutine, Part, ASrc)) then Exit(False);
+    if not ((ATrustCalls and SqlNodeIs(Part, 'exprCall')) or SqlPartIsSafe(AFile, ARoutine, Part, ASrc)
+      or SqlCallersPassConstants(AFile, ARoutine, Part, ASrc)) then Exit(False);
 end;
 
-procedure SqlWalkConcats(const ARoot, N, ARoutine: TTSNode; const ASrc: TBytes; ALine: Integer; var AFound, ABad: Integer);
+procedure SqlWalkConcats(AFile: TSqlFile; const N, ARoutine: TTSNode; const ASrc: TBytes; ALine: Integer; var AFound, ABad: Integer);
 var
   I      : Integer;
   Routine: TTSNode;
@@ -898,7 +960,7 @@ var
   Lhs    : TTSNode;
   Rhs    : TTSNode;
 begin
-  if N.IsNull then Exit;
+  if N.IsNull or (Integer(N.StartPoint.Row) + 1 > ALine) or (Integer(N.EndPoint.Row) + 1 < ALine) then Exit; { nothing in N starts on that line }
   Routine:= ARoutine;
   if N.NodeType = 'defProc' then Routine:= N;
   if (N.NodeType = 'exprBinary') and (Integer(N.StartPoint.Row) + 1 = ALine) then
@@ -910,13 +972,13 @@ begin
     begin
       Inc(AFound);
       { a chain that starts with a sanitised call is reported for a variable or a property further on, not for another call }
-      if not SqlChainIsSafe(ARoot, Routine, SqlChainRoot(N), ASrc, not SqlNodeIs(Rhs, 'identifier')) then Inc(ABad);
+      if not SqlChainIsSafe(AFile, Routine, SqlChainRoot(N), ASrc, not SqlNodeIs(Rhs, 'identifier')) then Inc(ABad);
     end;
   end;
-  for I:= 0 to N.ChildCount - 1 do SqlWalkConcats(ARoot, N.Child(I), Routine, ASrc, ALine, AFound, ABad);
+  for I:= 0 to N.ChildCount - 1 do SqlWalkConcats(AFile, N.Child(I), Routine, ASrc, ALine, AFound, ABad);
 end;
 
-function SqlConcatIsProven(const ARoot: TTSNode; const ASrc: TBytes; ALine: Integer): Boolean;
+function SqlConcatIsProven(AFile: TSqlFile; ALine: Integer): Boolean;
 var
   Found, Bad: Integer;
   NoRoutine : TTSNode;
@@ -924,7 +986,7 @@ begin
   Found:= 0;
   Bad  := 0;
   NoRoutine:= Default(TTSNode);
-  SqlWalkConcats(ARoot, ARoot, NoRoutine, ASrc, ALine, Found, Bad);
+  SqlWalkConcats(AFile, AFile.Root, NoRoutine, AFile.Src, ALine, Found, Bad);
   Result:= (Found > 0) and (Bad = 0);
 end;
 { SESSION 25 B2 follow-up, DIAGNOSTIC ONLY. `Linter.LintFile` is 56.17 s of
@@ -1541,9 +1603,11 @@ var
   Findings: TList<TLintFinding>;
   IsDfm   : Boolean            ;
   TextIndex: TSourceTextIndex  ;
+  SqlFile  : TSqlFile          ;
 begin
   Findings:= TList<TLintFinding>.Create;
   TextIndex:= nil;
+  SqlFile  := nil;
   Tree  := nil;
   Parser:= nil;
   try
@@ -1693,13 +1757,18 @@ begin
             branch's last child, so it fired whether or not the comment was
             there and the documented escape hatch did not exist. Honour it. }
           if SameText(F.RuleId, 'empty-case-branch') and EmptyBranchIsCommented(Source, F.StartLine) then Continue;
-          if SameText(F.RuleId, 'sql-injection-concat') and SqlConcatIsProven(Tree.RootNode, Source, F.StartLine) then Continue;
+          if SameText(F.RuleId, 'sql-injection-concat') then
+          begin
+            if SqlFile = nil then SqlFile:= TSqlFile.Create(Tree.RootNode, Source);
+            if SqlConcatIsProven(SqlFile, F.StartLine) then Continue;
+          end;
           Findings.Add(F);
         end;
       end;
     end;
     Result:= Findings.ToArray;
   finally
+    SqlFile.Free;
     TextIndex.Free;
     Tree.Free;
     Parser.Free;

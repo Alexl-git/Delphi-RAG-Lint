@@ -536,6 +536,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PublishDiagnostics(const AUri, APath: string);
+      { the findings of the server's own rule pass and of the store }
+      function OwnFindings(const APath: string; const AGate: TTargetRuleGate): TJSONArray;
+      { publishes ADiags, which it takes over, with AMissing in place of its unit-missing-from-uses entries }
+      procedure SendFindings(const AUri, APath: string; ADiags, AMissing: TJSONArray);
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
       /// <remarks>
@@ -1811,7 +1815,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.WaitFullRulesChild"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function RunFullRulesLint(const AFile: string; out AJson: string; const ARule: string = ''): Boolean;
+      function RunFullRulesLint(const AFile: string; out AJson: string; const ARule: string = ''; const AMeanwhile: TProc = nil): Boolean;
       /// <summary>True when a didSave/didOpen of AFile is already waiting in the deferred queue (a NEWER save of the same file).</summary>
       /// <param name="AFile">Absolute path of the file whose lint child is running.</param>
       /// <returns>True when that child's result would be stale on arrival.</returns>
@@ -7797,71 +7801,88 @@ begin
   PublishDiagnostics(Uri, Path);
 end; // procedure
 
-procedure TLSPServer.PublishDiagnostics(const AUri, APath: string);
-var
-  Uri      : string     ;
-  Path     : string     ;
-  Diags    : TJSONArray ;
-  Notif    : TJSONObject;
-  ParamsObj: TJSONObject;
+function TLSPServer.OwnFindings(const APath: string; const AGate: TTargetRuleGate): TJSONArray;
 begin
-  Uri := AUri;
-  Path:= APath;
-  { 1.38: the file's target compiler gates its lint findings (startup > config > context). }
-  var TargetErr: string;
-  var Gate: TTargetRuleGate:= TargetGateFor(Path, FileContext(Path), TargetErr);
-  FPublishedTarget.AddOrSetValue(LowerCase(Path), Gate.Target);
   { 2.3 G1LSPSRC23: the IF-directive names of THIS file resolve in its own project's units, not in whatever source
     the startup DB list or the previous file left process-wide; restored right after the lint. }
-  var UnitScope: IInterface:= if Assigned(FLintUnitScope) then FLintUnitScope(Path, DbSetFor(Path, FileContext(Path))) else nil;  // dl:ok write-only-local@efe7 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- the nil assignment in finally releases it, which restores the startup used-unit source
+  var UnitScope: IInterface:= if Assigned(FLintUnitScope) then FLintUnitScope(APath, DbSetFor(APath, FileContext(APath))) else nil;  // dl:ok write-only-local@efe7 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- the nil assignment in finally releases it, which restores the startup used-unit source
   try
     // v0.26: pass FStore so compiler_findings are merged into publishDiagnostics.
-    Diags:= TLspCompletion.BuildDiagnostics(EnsureLinter, Path, FStore, Gate);
+    Result:= TLspCompletion.BuildDiagnostics(EnsureLinter, APath, FStore, AGate);
   finally
     UnitScope:= nil;
   end;
-  if FFullRules then
-  begin
-    { C1: replace the lint subset (every source='drag-lint' entry) by the full
-      `lint --json` set; the store's compiler findings (source='dcc') stay. }
-    var Started: UInt64:= GetTickCount64;
-    var LintJson: string;
-    var Full: TJSONArray:= nil;
-    if RunFullRulesLint(Path, LintJson) then Full:= TLspCompletion.DiagnosticsFromLintJson(LintJson);
-    if Full <> nil then
-    begin
-      for var K:= Diags.Count - 1 downto 0 do
-        if SameText((Diags.Items[K] as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
-          Diags.Remove(K).Free;
-      for var J:= 0 to Full.Count - 1 do
-        if not Gate.Drops((Full.Items[J] as TJSONObject).GetValue<string>('code', '')) then { 1.38 }
-          Diags.AddElement(Full.Items[J].Clone as TJSONValue);
-      Full.Free;
-    end
-    else if FFullRulesSuperseded then
-      Writeln(ErrOutput, 'drag-lint lsp: full-rules superseded by a newer save, result discarded: ', Path)
-    else
-      Writeln(ErrOutput, 'drag-lint lsp: full-rules fallback to the subset (stalled, failed run or invalid JSON): ', Path);
-    Writeln(ErrOutput, Format('drag-lint lsp: full-rules %s %d ms %d findings', [Path, GetTickCount64 - Started, Diags.Count]));
-  end;
+end;
+
+procedure TLSPServer.PublishDiagnostics(const AUri, APath: string);
+begin
+  { 1.38: the file's target compiler gates its lint findings (startup > config > context). }
+  var TargetErr: string;
+  var Gate: TTargetRuleGate:= TargetGateFor(APath, FileContext(APath), TargetErr);
+  FPublishedTarget.AddOrSetValue(LowerCase(APath), Gate.Target);
   { unit-missing-from-uses needs the file's project store AND the platform library
     (StoresForFile), which BuildDiagnostics' single store cannot give it; built here,
     with the uses edits as data for the codeAction. Replaces any copy the --full-rules
     child produced (that one carries no data). }
-  var MissingUses: TJSONArray:= TLspCompletion.BuildMissingUsesDiagnostics(Path, StoresForFile(Path));
+  var MissingUses: TJSONArray:= nil;
+  var Own: TJSONArray:= nil; { shown at once; the full set replaces it }
   try
-    for var K:= Diags.Count - 1 downto 0 do
-      if SameText((Diags.Items[K] as TJSONObject).GetValue<string>('code', ''), MISSING_USES_RULE) then
-        Diags.Remove(K).Free;
-    for var J:= 0 to MissingUses.Count - 1 do
-      Diags.AddElement(MissingUses.Items[J].Clone as TJSONValue);
+    if not FFullRules then
+    begin
+      Own:= OwnFindings(APath, Gate);
+      MissingUses:= TLspCompletion.BuildMissingUsesDiagnostics(APath, StoresForFile(APath));
+      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+      Exit;
+    end;
+    { 2.10: the full set takes minutes on a large unit. The server's own findings are made and shown while the child works;
+      until 2.9 they were made first and thrown away unseen. }
+    var Started: UInt64:= GetTickCount64;
+    var LintJson: string;
+    var Full: TJSONArray:= nil;
+    var ShowOwn: TProc:=
+      procedure
+      begin
+        Own:= OwnFindings(APath, Gate);
+        MissingUses:= TLspCompletion.BuildMissingUsesDiagnostics(APath, StoresForFile(APath));
+        SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+      end;
+    if RunFullRulesLint(APath, LintJson, '', ShowOwn) then Full:= TLspCompletion.DiagnosticsFromLintJson(LintJson);
+    if Own = nil then ShowOwn; { the child did not start }
+    if Full <> nil then
+    begin
+      { C1: replace the lint subset (every source='drag-lint' entry) by the full
+        `lint --json` set; the store's compiler findings (source='dcc') stay. }
+      for var K:= Own.Count - 1 downto 0 do
+        if SameText((Own.Items[K] as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
+          Own.Remove(K).Free;
+      for var J:= 0 to Full.Count - 1 do
+        if not Gate.Drops((Full.Items[J] as TJSONObject).GetValue<string>('code', '')) then { 1.38 }
+          Own.AddElement(Full.Items[J].Clone as TJSONValue);
+      Full.Free;
+      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+    end
+    else if FFullRulesSuperseded then
+      Writeln(ErrOutput, 'drag-lint lsp: full-rules superseded by a newer save, result discarded: ', APath)
+    else
+      Writeln(ErrOutput, 'drag-lint lsp: full-rules fallback to the subset (stalled, failed run or invalid JSON): ', APath);
+    Writeln(ErrOutput, Format('drag-lint lsp: full-rules %s %d ms %d findings', [APath, GetTickCount64 - Started, Own.Count]));
   finally
+    Own.Free;
     MissingUses.Free;
   end;
+end;
+
+procedure TLSPServer.SendFindings(const AUri, APath: string; ADiags, AMissing: TJSONArray);
+begin
+  for var K:= ADiags.Count - 1 downto 0 do
+    if SameText((ADiags.Items[K] as TJSONObject).GetValue<string>('code', ''), MISSING_USES_RULE) then
+      ADiags.Remove(K).Free;
+  for var J:= 0 to AMissing.Count - 1 do
+    ADiags.AddElement(AMissing.Items[J].Clone as TJSONValue);
   { No store owns the file (e.g. another worktree's copy): its findings are not backed by
     a project index, so say so in the source tag. Owned files keep 'drag-lint'. }
-  if not AnyStoreOwns(Path) then
-    for var LItem in Diags do
+  if not AnyStoreOwns(APath) then
+    for var LItem in ADiags do
       if SameText((LItem as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
       begin
         (LItem as TJSONObject).RemovePair('source').Free;
@@ -7870,7 +7891,7 @@ begin
   { 2.4 IDESETTINGS24: LoadForIde ignores an unreadable _D-RAG\drag-lint-project.json, as the CLI does; say so with
     the CLI's text, once per problem: on stderr and as a window/showMessage warning, the channel ContextNotice uses
     for a file's configuration faults. }
-  var SettingsProblem: string:= TProjectSettings.LoadProblem(Path);
+  var SettingsProblem: string:= TProjectSettings.LoadProblem(APath);
   var SettingsKey: string:= 'settings|' + LowerCase(SettingsProblem);
   if (SettingsProblem <> '') and not FNoticed.ContainsKey(SettingsKey) then
   begin
@@ -7881,14 +7902,14 @@ begin
     WarnParams.AddPair('message', SETTINGS_IGNORED_PREFIX + SettingsProblem);
     QueueNotification('window/showMessage', WarnParams);
   end;
-  FFixDiags.AddOrSetValue(LowerCase(Path), Diags.ToJSON); { 1.52 VSFIX: fix-all reads the file-wide set a range-filtered context cannot give }
-  Notif:= TJSONObject.Create;
+  FFixDiags.AddOrSetValue(LowerCase(APath), ADiags.ToJSON); { 1.52 VSFIX: fix-all reads the file-wide set a range-filtered context cannot give }
+  var Notif: TJSONObject:= TJSONObject.Create;
   try
     Notif.AddPair('jsonrpc', '2.0'                            );
     Notif.AddPair('method' , 'textDocument/publishDiagnostics');
-    ParamsObj:= TJSONObject.Create;
-    ParamsObj.AddPair('uri'        , Uri      );
-    ParamsObj.AddPair('diagnostics', Diags    );
+    var ParamsObj: TJSONObject:= TJSONObject.Create;
+    ParamsObj.AddPair('uri'        , AUri     );
+    ParamsObj.AddPair('diagnostics', ADiags   );
     Notif    .AddPair('params'     , ParamsObj);
     SendRawNotification(Notif);
   finally
@@ -7950,7 +7971,7 @@ begin
   end;
   Result:= True;
 end; // function
-function TLSPServer.RunFullRulesLint(const AFile: string; out AJson: string; const ARule: string): Boolean;
+function TLSPServer.RunFullRulesLint(const AFile: string; out AJson: string; const ARule: string; const AMeanwhile: TProc): Boolean;
 var
   Sa      : TSecurityAttributes;
   TmpPath : string;
@@ -8018,6 +8039,13 @@ begin
     UniqueString(Cmd);
     if not CreateProcessOwnHandles(PChar(ChildExe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then Exit;
     try
+      if Assigned(AMeanwhile) then
+        try
+          AMeanwhile; { 2.10: what this process can do while the child works }
+        except
+          TerminateProcess(Pi.hProcess, 1);
+          raise;
+        end;
       if not WaitFullRulesChild(Pi.hProcess, HOut, Budget, AFile, ARule = '') then
       begin
         TerminateProcess(Pi.hProcess, 1);
