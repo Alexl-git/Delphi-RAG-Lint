@@ -6,7 +6,10 @@
 ; Shape 1: Call(..).Member
 ((exprDot
   lhs: (exprCall
-    entity: [(identifier) @fn (exprDot rhs: (identifier) @fn)])) @warn
+    entity: [(identifier) @fn (exprDot rhs: (identifier) @fn)])
+  rhs: (_) @member) @warn
+ ; 2.10: Free tests for nil itself
+ (#not-match? @member "(?i)^Free$")
  (#any-of? @fn "FindComponent" "FindChildControl" "FindGlobalComponent" "FindControl" "FindVCLWindow" "FindDragTarget" "FindField" "FindParam" "FindNode" "FindItem"))
 ; Shape 2: (Call(..) as TFoo).Member
 ((exprDot
@@ -14,5 +17,8 @@
     (exprBinary
       lhs: (exprCall
         entity: [(identifier) @fn (exprDot rhs: (identifier) @fn)])
-      operator: (kAs)))) @warn
+      operator: (kAs)))
+  rhs: (_) @member) @warn
+ ; 2.10: Free tests for nil itself
+ (#not-match? @member "(?i)^Free$")
  (#any-of? @fn "FindComponent" "FindChildControl" "FindGlobalComponent" "FindControl" "FindVCLWindow" "FindDragTarget" "FindField" "FindParam" "FindNode" "FindItem"))

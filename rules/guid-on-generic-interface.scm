@@ -4,4 +4,6 @@
 ; type identities) or use a non-generic base interface that carries the GUID.
 ((declType
   name: (genericTpl)
-  (declIntf guid: (guid))) @warn)
+  (declIntf guid: (guid) @g)) @warn
+  ; 2.10: [HPPGEN('..')] is an attribute, no GUID
+  (#not-match? @g "^\\[\\s*\\w+\\s*\\("))

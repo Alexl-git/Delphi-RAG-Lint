@@ -26,7 +26,6 @@ type
   strict private
     FStore: ISymbolStore;
     FLib  : ISymbolStore;
-    function InLibrary(const AName: string; AFileId: Int64): TSymbol;
     function TypeSymbol(const AName: string; AFileId: Int64): TChainClass;
     procedure AddAncestors(const AFrom: TChainClass; var AChain: TArray<TChainClass>);
   public
@@ -35,6 +34,12 @@ type
     /// <param name="ALib">The platform library index, or nil.</param>
     /// <returns>The reader; without a project index every chain is empty.</returns>
     class function Make(const AStore, ALib: ISymbolStore): TClassChain; static;
+    /// <summary>The class of the platform library that a unit of the project means by a name.</summary>
+    /// <param name="AName">The class name without a unit.</param>
+    /// <param name="AFileId">The file that names it, in the project index.</param>
+    /// <returns>The only library class of that name; of several, the one whose unit the file uses, where a plain 'Forms' means
+    /// the VCL unless the file names a unit of FireMonkey. Id 0 when that is not one class.</returns>
+    function InLibrary(const AName: string; AFileId: Int64): TSymbol;
     /// <summary>A class followed by its ancestor classes, nearest first, TObject last.</summary>
     /// <param name="AType">The type as written; type arguments are ignored.</param>
     /// <param name="AFileId">The file that names it, in the project index.</param>
@@ -68,6 +73,7 @@ uses
 const
   ROOT_CLASS = 'TObject';
   SYSTEM_UNIT = 'System';
+  FMX_SCOPE = 'FMX.';
 
 { `TFoo = class;`: a forward declaration, no body. }
 function IsStub(const ASymbol: TSymbol): Boolean;
@@ -87,7 +93,6 @@ begin
   Result:= ChangeFileExt(ExtractFileName(AStore.GetFilePath(AFileId)), '');
 end;
 
-{ The one library class of that name; of several, the one whose unit the file uses. Id 0 when that is not one class. }
 function TClassChain.InLibrary(const AName: string; AFileId: Int64): TSymbol;
 var
   LFound: TArray<TSymbol>;
@@ -98,12 +103,15 @@ begin
   for var LSymbol: TSymbol in FLib.FindSymbolsByNameAnyCase(AName) do
     if (LSymbol.Kind = skClass) and not LSymbol.IsHelper and not IsStub(LSymbol) then LFound:= LFound + [LSymbol];
   if Length(LFound) = 1 then Exit(LFound[0]);
-  if LFound = nil then Exit;
+  if (LFound = nil) or (FStore = nil) then Exit;
   var LUses: TArray<TUnitUse>:= FStore.GetUnitUsesForFile(AFileId);
+  var LFmx: Boolean:= False;
+  for var LUse: TUnitUse in LUses do LFmx:= LFmx or LUse.UnitName.StartsWith(FMX_SCOPE, True);
   for var LSymbol: TSymbol in LFound do
   begin
     var LUnit: string:= UnitOf(FLib, LSymbol.FileId);
     if SameText(LUnit, SYSTEM_UNIT) then Exit(LSymbol);
+    if not LFmx and LUnit.StartsWith(FMX_SCOPE, True) then Continue;
     for var LUse: TUnitUse in LUses do
       if SameText(LUse.UnitName, LUnit) or LUnit.EndsWith('.' + LUse.UnitName, True) then
       begin

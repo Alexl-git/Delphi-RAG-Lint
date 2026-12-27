@@ -50,6 +50,7 @@ begin
   for var I: Integer:= 1 to Min(TBugShapeUnit.ArgCount(ACall) - 1, LAST_COUNT_ARG) do
   begin
     var LArg: TTSNode:= TBugShapeUnit.Strip(TBugShapeUnit.Arg(ACall, I));
+    if LArg.NodeType = 'exprDot' then Continue;  { Write(F, TObject(P + SizeOf(T)).ClassName) writes a text }
     if (LArg.NodeType = 'exprBinary') and (TBugShapeUnit.Op(LArg) <> 'kMul') then Continue;
     for var LCall: TTSNode in NodesBelow(LArg, N_CALL) do
       if (AUnit.Key(LCall.ChildByField(F_ENTITY)) = 'sizeof') and (TBugShapeUnit.ArgCount(LCall) = 1) then Exit(LCall);

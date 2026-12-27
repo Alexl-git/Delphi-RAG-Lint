@@ -31,3 +31,10 @@
   rhs: (literalNumber) @lim) @warn
  (#eq? @lim "4294967295")
  (#declared-type? @v "^(System\\.)?(Cardinal|LongWord|UInt32|DWORD)$"))
+; The same with the number in front: '0 <= Count' is always true, '0 > Count' always false.
+((exprBinary
+  lhs: (literalNumber) @zero
+  operator: [(kLte) (kGt)]
+  rhs: (identifier) @v) @warn
+ (#eq? @zero "0")
+ (#declared-type? @v "^(System\\.)?(Cardinal|Byte|Word|LongWord|UInt32|UInt64|NativeUInt|DWORD|UIntPtr)$"))

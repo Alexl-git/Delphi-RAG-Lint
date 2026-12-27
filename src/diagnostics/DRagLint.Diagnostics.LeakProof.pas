@@ -10,7 +10,9 @@ unit DRagLint.Diagnostics.LeakProof;
     2. there is a way out of the routine to which EVERY path brings the object unhandled.
 
   Each use of the variable has to be understood for that: a member that is called must keep the object too, so the source
-  of the member, of the constructor and of the class are read. What cannot be read is no proof. }
+  of the member, of the constructor and of the class are read. What cannot be read is no proof.
+
+  2.10: the well-known classes of the RTL and the VCL (TKnownClasses) need no source and no library index. }
 
 interface
 
@@ -27,6 +29,29 @@ type
   /// <summary>How code uses a member of an object: it calls it, reads it as a value or writes to it.</summary>
   TMemberUse = (muCall, muRead, muWrite);
 
+  /// <summary>The classes of the RTL and the VCL that every Delphi version has, for a run without a library index or with one
+  /// whose sources are not on this disk.</summary>
+  /// <remarks>Hand-written facts, no substitute for the index: a class that is missing here is unknown, not absent.</remarks>
+  TKnownClasses = class
+  public
+    /// <summary>The known class a type name means in a file.</summary>
+    /// <param name="AStore">Index the file is in; its uses clause has to name the unit of the class.</param>
+    /// <param name="AFileId">The file that names the type.</param>
+    /// <param name="AName">Bare class name, without type arguments.</param>
+    /// <param name="AArity">Number of type arguments; -1 for any.</param>
+    /// <returns>The name as listed, '' when it is not a known class there.</returns>
+    class function Find(const AStore: ISymbolStore; AFileId: Int64; const AName: string; AArity: Integer = -1): string; static;
+    /// <summary>True for a component: whoever is passed to its constructor owns it.</summary>
+    /// <param name="AName">What Find returned.</param>
+    /// <returns>False for any other class and for ''.</returns>
+    class function IsComponent(const AName: string): Boolean; static;
+    /// <summary>True when using this member neither frees the object nor gives anybody a reference to it.</summary>
+    /// <param name="AName">What Find returned.</param>
+    /// <param name="AMember">Name of the member.</param>
+    /// <returns>For a component only the members listed as harmless: Parent, Show or Release hand it over.</returns>
+    class function MemberKeeps(const AName, AMember: string): Boolean; static;
+  end;
+
   /// <summary>Answers from the sources of a class whether an object of it stays in the care of the code that made it.</summary>
   /// <remarks>Both indexes are read only. Answers are kept per class and member; one instance serves one unit. Not
   /// thread-safe.</remarks>
@@ -39,6 +64,7 @@ type
     TChain = record
       Links   : TArray<TClassRef>;
       Complete: Boolean; { every ancestor up to TObject was found }
+      Known   : string;  { the TKnownClasses entry the chain ends with, '' for none }
     end;
   strict private
     FStore   : ISymbolStore;
@@ -64,6 +90,7 @@ type
     function ChainsOf(const ATypeName: string): TArray<TChain>;
     function ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol): TChain;
     function TextOf(const AClass: TClassRef): string;
+    function IsReadable(const ASym: TSymbol): Boolean;
     function BodiesOf(const AClass: TClassRef; const AMethod: string): TArray<string>;
     class function MemberAt(const AChain: TChain; const AName: string; AFrom: Integer; out AIndex: Integer): TSymbol; static;
     function LetsGoOfSelf(const AChain: TChain; const ABody: string): Boolean;
@@ -86,7 +113,7 @@ type
     /// <param name="ATypeName">Class name as written at the constructor call.</param>
     /// <param name="ACtor">Name of the constructor.</param>
     /// <param name="ANilOwner">True when the first argument of the constructor is nil: a component made that way has no owner.</param>
-    /// <returns>False when the class is unknown or its source cannot be read.</returns>
+    /// <returns>False when the class is unknown, or its source cannot be read and it is none of TKnownClasses.</returns>
     function MakerMustFree(const ATypeName, ACtor: string; ANilOwner: Boolean = False): Boolean;
     /// <summary>True when using this member neither frees the object nor gives anybody a reference to it.</summary>
     /// <param name="ATypeName">Class the object was made as.</param>
@@ -178,6 +205,102 @@ begin
   Result := AStore.GetFilePath(AClass.FileId) + '#' + LowerCase(AClass.Name);
 end;
 
+{ ----- TKnownClasses ----- }
+
+type
+  TKnownClass = record
+    Name     : string;
+    Arity    : Integer;
+    UnitName : string; { with its scope; the uses clause may leave the scope out }
+    Component: Boolean;
+  end;
+
+const
+  { Left out on purpose: TThread (FreeOnTerminate), what is reference counted, TStringBuilder (its methods return Self),
+    collection items (the collection owns them). }
+  KNOWN_CLASSES: array[0..56] of TKnownClass = (
+    (Name: 'TStringList'         ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TList'               ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TThreadList'         ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TBits'               ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TMemoryStream'       ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TFileStream'         ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'THandleStream'       ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TStringStream'       ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TBytesStream'        ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TResourceStream'     ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TReader'             ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TWriter'             ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TParser'             ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TStreamReader'       ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TStreamWriter'       ; Arity: 0; UnitName: 'System.Classes'             ; Component: False),
+    (Name: 'TObjectList'         ; Arity: 0; UnitName: 'System.Contnrs'             ; Component: False),
+    (Name: 'TComponentList'      ; Arity: 0; UnitName: 'System.Contnrs'             ; Component: False),
+    (Name: 'TClassList'          ; Arity: 0; UnitName: 'System.Contnrs'             ; Component: False),
+    (Name: 'TStack'              ; Arity: 0; UnitName: 'System.Contnrs'             ; Component: False),
+    (Name: 'TQueue'              ; Arity: 0; UnitName: 'System.Contnrs'             ; Component: False),
+    (Name: 'TObjectStack'        ; Arity: 0; UnitName: 'System.Contnrs'             ; Component: False),
+    (Name: 'TObjectQueue'        ; Arity: 0; UnitName: 'System.Contnrs'             ; Component: False),
+    (Name: 'TIniFile'            ; Arity: 0; UnitName: 'System.IniFiles'            ; Component: False),
+    (Name: 'TMemIniFile'         ; Arity: 0; UnitName: 'System.IniFiles'            ; Component: False),
+    (Name: 'TRegistry'           ; Arity: 0; UnitName: 'System.Win.Registry'        ; Component: False),
+    (Name: 'TRegIniFile'         ; Arity: 0; UnitName: 'System.Win.Registry'        ; Component: False),
+    (Name: 'TRegistryIniFile'    ; Arity: 0; UnitName: 'System.Win.Registry'        ; Component: False),
+    (Name: 'TCriticalSection'    ; Arity: 0; UnitName: 'System.SyncObjs'            ; Component: False),
+    (Name: 'TEvent'              ; Arity: 0; UnitName: 'System.SyncObjs'            ; Component: False),
+    (Name: 'TSimpleEvent'        ; Arity: 0; UnitName: 'System.SyncObjs'            ; Component: False),
+    (Name: 'TMutex'              ; Arity: 0; UnitName: 'System.SyncObjs'            ; Component: False),
+    (Name: 'TSemaphore'          ; Arity: 0; UnitName: 'System.SyncObjs'            ; Component: False),
+    (Name: 'TList'               ; Arity: 1; UnitName: 'System.Generics.Collections'; Component: False),
+    (Name: 'TObjectList'         ; Arity: 1; UnitName: 'System.Generics.Collections'; Component: False),
+    (Name: 'TQueue'              ; Arity: 1; UnitName: 'System.Generics.Collections'; Component: False),
+    (Name: 'TStack'              ; Arity: 1; UnitName: 'System.Generics.Collections'; Component: False),
+    (Name: 'TDictionary'         ; Arity: 2; UnitName: 'System.Generics.Collections'; Component: False),
+    (Name: 'TObjectDictionary'   ; Arity: 2; UnitName: 'System.Generics.Collections'; Component: False),
+    (Name: 'TBitmap'             ; Arity: 0; UnitName: 'Vcl.Graphics'               ; Component: False),
+    (Name: 'TIcon'               ; Arity: 0; UnitName: 'Vcl.Graphics'               ; Component: False),
+    (Name: 'TPicture'            ; Arity: 0; UnitName: 'Vcl.Graphics'               ; Component: False),
+    (Name: 'TFont'               ; Arity: 0; UnitName: 'Vcl.Graphics'               ; Component: False),
+    (Name: 'TComponent'          ; Arity: 0; UnitName: 'System.Classes'             ; Component: True),
+    (Name: 'TDataModule'         ; Arity: 0; UnitName: 'System.Classes'             ; Component: True),
+    (Name: 'TForm'               ; Arity: 0; UnitName: 'Vcl.Forms'                  ; Component: True),
+    (Name: 'TFrame'              ; Arity: 0; UnitName: 'Vcl.Forms'                  ; Component: True),
+    (Name: 'TWinControl'         ; Arity: 0; UnitName: 'Vcl.Controls'               ; Component: True),
+    (Name: 'TCustomControl'      ; Arity: 0; UnitName: 'Vcl.Controls'               ; Component: True),
+    (Name: 'TGraphicControl'     ; Arity: 0; UnitName: 'Vcl.Controls'               ; Component: True),
+    (Name: 'TButton'             ; Arity: 0; UnitName: 'Vcl.StdCtrls'               ; Component: True),
+    (Name: 'TLabel'              ; Arity: 0; UnitName: 'Vcl.StdCtrls'               ; Component: True),
+    (Name: 'TEdit'               ; Arity: 0; UnitName: 'Vcl.StdCtrls'               ; Component: True),
+    (Name: 'TMemo'               ; Arity: 0; UnitName: 'Vcl.StdCtrls'               ; Component: True),
+    (Name: 'TPanel'              ; Arity: 0; UnitName: 'Vcl.ExtCtrls'               ; Component: True),
+    (Name: 'TTimer'              ; Arity: 0; UnitName: 'Vcl.ExtCtrls'               ; Component: True),
+    (Name: 'TOpenDialog'         ; Arity: 0; UnitName: 'Vcl.Dialogs'                ; Component: True),
+    (Name: 'TSaveDialog'         ; Arity: 0; UnitName: 'Vcl.Dialogs'                ; Component: True));
+
+  KEEPING_MEMBERS: array[0..15] of string = ('ShowModal', 'Execute', 'Caption', 'Name', 'Tag', 'Left', 'Top', 'Width', 'Height', 'Enabled',
+    'Visible', 'FileName', 'Filter', 'Title', 'InitialDir', 'DefaultExt');
+
+class function TKnownClasses.Find(const AStore: ISymbolStore; AFileId: Int64; const AName: string; AArity: Integer): string;
+begin
+  Result := '';
+  if AStore = nil then Exit;
+  for var Known: TKnownClass in KNOWN_CLASSES do
+    if SameText(Known.Name, AName) and ((AArity < 0) or (AArity = Known.Arity)) and UnitIsSeen(AStore, AFileId, Known.UnitName + '.pas') then
+      Exit(Known.Name);
+end;
+
+class function TKnownClasses.IsComponent(const AName: string): Boolean;
+begin
+  Result := False;
+  for var Known: TKnownClass in KNOWN_CLASSES do
+    if Known.Component and SameText(Known.Name, AName) then Exit(True);
+end;
+
+class function TKnownClasses.MemberKeeps(const AName, AMember: string): Boolean;
+begin
+  Result := not SameText(AMember, 'Free') and not SameText(AMember, 'Destroy') and (not IsComponent(AName) or MatchText(AMember, KEEPING_MEMBERS));
+end;
+
 { ----- TObjectCare ----- }
 
 constructor TObjectCare.Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64);
@@ -243,11 +366,16 @@ function TObjectCare.ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol):
       var Hits: Integer := 0;
       if Assigned(FLibStore) and (AFrom <> FLibStore) then
         for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Bare) do
-          if (Sym.Kind = skClass) and not Sym.IsHelper and UnitIsSeen(AFrom, AWhat.FileId, FLibStore.GetFilePath(Sym.FileId)) then
+          if (Sym.Kind = skClass) and not Sym.IsHelper and IsReadable(Sym) and UnitIsSeen(AFrom, AWhat.FileId, FLibStore.GetFilePath(Sym.FileId)) then
           begin
             Inc(Hits);
             if Hits = 1 then Climb(FLibStore, Sym);
           end;
+      if (Hits = 0) and (Result.Known = '') then
+      begin
+        Result.Known := TKnownClasses.Find(AFrom, AWhat.FileId, TRegEx.Replace(Bare, '<.*$', ''), if Bare.Contains('<') then -1 else 0);
+        if Result.Known <> '' then Continue;
+      end;
       if Hits <> 1 then Result.Complete := False;
     end;
   end;
@@ -255,6 +383,7 @@ function TObjectCare.ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol):
 begin
   Result.Links    := nil;
   Result.Complete := True;
+  Result.Known    := '';
   Climb(AStore, ASym);
 end;
 
@@ -284,12 +413,25 @@ begin
   if (Own.Id > 0) and (Own.Kind = skClass) then Result := [ChainFrom(FStore, Own)]
   else if (Own.Id <= 0) and Assigned(FLibStore) then
     for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Bare) do
-      if (Sym.Kind in [skClass, skRecord, skInterface]) and not Sym.IsHelper and IsMeant(FLibStore, Sym) then
+      if (Sym.Kind in [skClass, skRecord, skInterface]) and not Sym.IsHelper and IsReadable(Sym) and IsMeant(FLibStore, Sym) then
       begin
         if Sym.Kind <> skClass then Exit(nil); { it may be the one that is meant }
         Result := Result + [ChainFrom(FLibStore, Sym)];
       end;
+  if (Result = nil) and (Own.Id <= 0) then
+  begin
+    var Chain: TChain := Default(TChain);
+    Chain.Complete := True;
+    Chain.Known    := TKnownClasses.Find(FStore, FFileId, Bare, Arity);
+    if Chain.Known <> '' then Result := [Chain];
+  end;
   FChains.Add(Key, Result);
+end;
+
+{ True when the source a library index was made from is on this disk. }
+function TObjectCare.IsReadable(const ASym: TSymbol): Boolean;
+begin
+  Result := FileExists(FLibStore.GetFilePath(ASym.FileId));
 end;
 
 function TObjectCare.TextOf(const AClass: TClassRef): string;
@@ -509,6 +651,8 @@ begin
       if TextOf(Link) = '' then Exit(False);
     var At: Integer;
     var Ctor: TSymbol := MemberAt(Chain, ACtor, 0, At);
+    { a known component: only the constructor it inherits, called with nil, leaves it without an owner }
+    if TKnownClasses.IsComponent(Chain.Known) and ((Ctor.Id > 0) or not ANilOwner) then Exit(False);
     { no constructor of its own: the one of TObject }
     FNilOwner := ANilOwner;
     var Kept: Boolean := (Ctor.Id <= 0) or (BodiesOf(Chain.Links[At], ACtor) = nil) or BodyKeeps(Chain, ACtor, At, 0);
@@ -525,7 +669,7 @@ function TObjectCare.KeepsIn(const AChain: TChain; const AMember: string; AUse: 
 begin
   var At: Integer;
   var Member: TSymbol := MemberAt(AChain, AMember, 0, At);
-  if Member.Id <= 0 then Exit(False);
+  if Member.Id <= 0 then Exit((AChain.Known <> '') and TKnownClasses.MemberKeeps(AChain.Known, AMember));
   if Member.Kind = skField then Exit(True);
   if Member.Kind = skProperty then
   begin

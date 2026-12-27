@@ -563,7 +563,7 @@ end;
 
 SQL column is named after the key of another table and has no foreign key
 
-The column names a customer, but the database does not know it. When the customer is deleted, his orders stay and point to nobody.
+The column names a customer, but the database does not know it. When the customer is deleted, his orders stay and point to nobody. The invoices show how it is meant. In a script without any foreign key the rule is silent: such a database does not use them.
 
 Default: OFF, hint.
 
@@ -573,6 +573,11 @@ Default: OFF, hint.
 create table CUSTOMER (
   CUSTOMER_ID integer not null primary key,
   NAME varchar(40) not null
+);
+
+create table INVOICE (
+  ID integer not null primary key,
+  CUSTOMER_ID integer not null references CUSTOMER (CUSTOMER_ID)
 );
 
 create table ORDERS (
@@ -587,6 +592,11 @@ create table ORDERS (
 create table CUSTOMER (
   CUSTOMER_ID integer not null primary key,
   NAME varchar(40) not null
+);
+
+create table INVOICE (
+  ID integer not null primary key,
+  CUSTOMER_ID integer not null references CUSTOMER (CUSTOMER_ID)
 );
 
 create table ORDERS (

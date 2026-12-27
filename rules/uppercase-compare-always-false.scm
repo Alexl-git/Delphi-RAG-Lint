@@ -27,3 +27,28 @@
   rhs: (literalString) @lit) @warn
   (#match? @fn "(?i)^(ansi)?lowercase$")
   (#match? @lit "[A-Z]"))
+; 2.10: the string helpers S.ToUpper / S.ToLower, with or without empty brackets
+((exprBinary
+  lhs: (exprDot rhs: (identifier) @fn)
+  operator: [(kEq) (kNeq)]
+  rhs: (literalString) @lit) @warn
+  (#match? @fn "(?i)^toupper(invariant)?$")
+  (#match? @lit "[a-z]"))
+((exprBinary
+  lhs: (exprCall entity: (exprDot rhs: (identifier) @fn))
+  operator: [(kEq) (kNeq)]
+  rhs: (literalString) @lit) @warn
+  (#match? @fn "(?i)^toupper(invariant)?$")
+  (#match? @lit "[a-z]"))
+((exprBinary
+  lhs: (exprDot rhs: (identifier) @fn)
+  operator: [(kEq) (kNeq)]
+  rhs: (literalString) @lit) @warn
+  (#match? @fn "(?i)^tolower(invariant)?$")
+  (#match? @lit "[A-Z]"))
+((exprBinary
+  lhs: (exprCall entity: (exprDot rhs: (identifier) @fn))
+  operator: [(kEq) (kNeq)]
+  rhs: (literalString) @lit) @warn
+  (#match? @fn "(?i)^tolower(invariant)?$")
+  (#match? @lit "[A-Z]"))
