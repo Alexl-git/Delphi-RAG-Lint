@@ -317,7 +317,7 @@ function ComponentAtLine(const pLines: TArray<string>; pLine: Integer): string;
 begin
   Result:= '';
   if (pLine < 1) or (pLine > Length(pLines)) then Exit;
-  var Header: TRegEx:= TRegEx.Create('^(?:object|inherited|inline) (?:(\w+): )?\w');
+  var Header: TRegEx:= TRegEx.Create('^(?:object|inherited|inline)\s+(?:(\w+)\s*:\s*)?\w');
   var Limit: Integer:= MaxInt; { the header stands further left than its properties }
   for var I: Integer:= pLine - 1 downto 0 do
   begin

@@ -30,8 +30,8 @@ type
     [Test] procedure ProgramOnly_NamedUnitsAreReached;
     /// <summary>The same with a .dproj.</summary>
     [Test] procedure WithDproj_NamedUnitsAreReached;
-    /// <summary>The rule does not read a binary form: it says nothing about its classes, and the own unit stays.</summary>
-    [Test] procedure BinaryForm_OnlyTheOwnUnit;
+    /// <summary>2.10: a binary form is read like its text.</summary>
+    [Test] procedure BinaryForm_ReadLikeItsText;
     /// <summary>A short name reaches a unit of the default unit scopes.</summary>
     [Test] procedure ShortName_ReachesScopedUnit;
     /// <summary>A name in a branch no configuration compiles does not count; a define of the .cfg turns it on.</summary>
@@ -148,7 +148,7 @@ begin
   CheckOnlyTrueOnes(Lint(PROJECT_FILE));
 end;
 
-procedure TDLV290W59Test.BinaryForm_OnlyTheOwnUnit;
+procedure TDLV290W59Test.BinaryForm_ReadLikeItsText;
 begin
   var Source: TStringStream:= TStringStream.Create(FORM_TEXT.Replace('~', #13#10), TEncoding.ASCII);
   try
@@ -161,7 +161,7 @@ begin
   finally
     Source.Free;
   end;
-  CheckOnlyOwn(Lint(PROGRAM_FILE));
+  CheckOnlyTrueOnes(Lint(PROGRAM_FILE));
 end;
 
 procedure TDLV290W59Test.ShortName_ReachesScopedUnit;

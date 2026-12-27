@@ -32,6 +32,29 @@ Accepted forms are the usual ones: `dl:ok <rule-id>`, `dl:ok <rule-id>@<hash>`,
 `dl:ok <rule-id> -- <reason>`, `dl:ok <rule-id>: <reason>`. Two rules can share
 one marker (`dl:ok unused-enum-value, enum-ordinal-cast -- <reason>`).
 
+## Findings in a form file
+
+A `.dfm` or `.fmx` holds no comment: RAD Studio writes the file anew on every
+save. Since 2.10 the review of such a finding stands in the form's unit, on the
+field of the control, or on the line of the form class for the form itself:
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    edName: TEdit;  // dl:ok dfm-duplicate-tab-order -- REVIEWED 2026-12-27 only one of the two is visible
+```
+
+It covers every finding of that rule for this control. A
+control without a field (no name, part of a frame, or declared by the ancestor
+form) is reviewed with the control around it. This command writes the marker there:
+
+```
+drag-lint allow <form.dfm> --fix-line <L> --fix-rule <id> --apply
+```
+
+The marker goes stale when the declaration changes, not when a property in the form changes, and it is
+reported as unused when the form has no such finding any more.
+
 ## Which rules honour it
 
 | Rule | What the type marker silences |

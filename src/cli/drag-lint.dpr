@@ -158,6 +158,7 @@ uses
   DRagLint.Lint.RuleCatalog in '..\lint\DRagLint.Lint.RuleCatalog.pas',
   DRagLint.Lint.Supersede in '..\lint\DRagLint.Lint.Supersede.pas',
   DRagLint.Lint.MarkerHash in '..\lint\DRagLint.Lint.MarkerHash.pas',
+  DRagLint.Lint.FormMarker in '..\lint\DRagLint.Lint.FormMarker.pas',
   DRagLint.Lint.TargetCompiler in '..\lint\DRagLint.Lint.TargetCompiler.pas',
   DRagLint.Lint.Baseline in '..\lint\DRagLint.Lint.Baseline.pas',
   DRagLint.Lint.QueryRules in '..\lint\DRagLint.Lint.QueryRules.pas',

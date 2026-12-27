@@ -11,7 +11,7 @@
     "what": "`drag-lint allow <file> --fix-line <L> --fix-rule <id>` records a `dl:ok` review of exactly one lint finding by writing a marker comment on that line: the rule id, a short hash of the finding and a reason. It is a dry run that prints the edit unless you add `--apply`. In the IDE the same call sits behind `drag-lint > Refactor > Allow a Finding on This Line...`.",
     "when": "Use it when a finding is a deliberate, reviewed exception and you want the review to live in the source next to the code, where the next reader and the next lint run see it. Run lint first to get the line and rule id; use `review-marker-stale` later to find markers whose finding is gone.",
     "example": "```text\ndrag-lint allow src\\Orders.pas --fix-line 212 --fix-rule empty-except --reason \"REVIEWED 2026-12-22 shutdown path\"\ndrag-lint allow src\\Orders.pas --fix-line 212 --fix-rule empty-except --reason \"REVIEWED 2026-12-22 shutdown path\" --apply\n```\n\nThe first line prints the marker it would add, the second writes it. Running lint on the file again no longer reports that finding.",
-    "flags": "`--fix-line` and `--fix-rule` are required and name one finding. `--apply` writes; without it nothing changes. `--reason \"<text>\"` must be quoted as one argument (an unquoted a, b or a PowerShell array arrives as several arguments and only the first is kept). `--rules-dir`, `--config`, `--profile`, `--enable` and `--disable` select the same rule set the finding came from; `--stand-in-for <realpath>` applies the marker to a copy as if it were the real file."
+    "flags": "`--fix-line` and `--fix-rule` are required and name one finding. `<file>` may be a form file (`.dfm`, `.fmx`): a form holds no comment, so the marker is written on the field of the control in the form's unit, or on the line of the form class. `--apply` writes; without it nothing changes. `--reason \"<text>\"` must be quoted as one argument (an unquoted a, b or a PowerShell array arrives as several arguments and only the first is kept). `--rules-dir`, `--config`, `--profile`, `--enable` and `--disable` select the same rule set the finding came from; `--stand-in-for <realpath>` applies the marker to a copy as if it were the real file."
   },
   "wikiPage": "allow",
   "surfaces": [
@@ -86,9 +86,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-27",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.8.0",
     "surfaceHash": "46f761e6f1c01db19612bee679ee5d3b4ff41adc77988c5fb08319b33bd1d3d2"
   }
 }
