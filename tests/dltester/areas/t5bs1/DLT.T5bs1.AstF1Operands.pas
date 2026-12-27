@@ -65,7 +65,7 @@ begin
   Result:= Result + ['concat-in-loop with the table: only the TRIGGER-CONCAT lines remain', 'concat-in-loop has a trigger and a control in the fixture',
     'concat-in-loop without the table: today, the CONTROL-CONCAT lines are reported too',
     'dataset-open with the table: only the TRIGGER-DSOPEN lines', 'dataset-open has a trigger and a control in the fixture',
-    'dataset-open without the table: today, the CONTROL lines are reported too', 'dataset-open without an index: today, the CONTROL lines are reported too',
+    'dataset-open without the table: the ancestry still drops the CONTROL lines', 'dataset-open without an index: today, the CONTROL lines are reported too',
     'interface-object-mixing with the table: only the TRIGGER-MIX line', 'interface-object-mixing has a trigger and a control in the fixture',
     'interface-object-mixing without the table: today, the CONTROL line is reported too',
     'mutable-global-variable with the index: only the TRIGGER-GLOB lines', 'mutable-global-variable has a trigger and a control in the fixture',
@@ -146,12 +146,12 @@ begin
     var DCtl: TArray<Integer>:= Markers(Ds, 'CONTROL-DSOPEN');
     var DAll: TArray<Integer>:= TT5.Cat(DTrig, DCtl);
     var DOn: TArray<Integer>:= TT5.LinesOf(On, 'dataset-open-without-close', 'uAfDs');
-    var DOff: TArray<Integer>:= TT5.LinesOf(Off, 'dataset-open-without-close', 'uAfDs');
+    var DOff: TArray<Integer>:= TT5.LinesOf(Off, 'dataset-open-without-close', 'uAfDs'); { 2.10 R3: type_ancestors is still there and proves the control }
     var NodDs: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Fx.P('src\uAfDs.pas')]);
     var DNod: TArray<Integer>:= TT5.LinesOf(NodDs, 'dataset-open-without-close', 'uAfDs');
     FRec.Add('dataset-open with the table: only the TRIGGER-DSOPEN lines', TT5.Same(DOn, DTrig), 'got [' + TT5.J(DOn) + '] want [' + TT5.J(DTrig) + ']');
     FRec.Add('dataset-open has a trigger and a control in the fixture', (Length(DTrig) > 0) and (Length(DCtl) > 0));
-    FRec.Add('dataset-open without the table: today, the CONTROL lines are reported too', TT5.Same(DOff, DAll), 'got [' + TT5.J(DOff) + ']');
+    FRec.Add('dataset-open without the table: the ancestry still drops the CONTROL lines', TT5.Same(DOff, DTrig), 'got [' + TT5.J(DOff) + '] want [' + TT5.J(DTrig) + ']');
     FRec.Add('dataset-open without an index: today, the CONTROL lines are reported too', TT5.Same(DNod, DAll), 'got [' + TT5.J(DNod) + ']');
     var Mix: string:= Fx.Text('src\uAfMix.pas');
     var MTrig: TArray<Integer>:= Markers(Mix, 'TRIGGER-MIX');

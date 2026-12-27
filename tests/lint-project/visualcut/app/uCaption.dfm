@@ -146,4 +146,20 @@ object CaptionForm: TCaptionForm
     Height = 10
     Width = 200
   end
+  object HitWordButton: TButton
+    Left = 380
+    Top = 8
+    Width = 60
+    Height = 25
+    Caption = 'Kundennummernverzeichnis'
+    WordWrap = True
+  end
+  object HitBitWord: TBitBtn
+    Left = 380
+    Top = 40
+    Width = 60
+    Height = 60
+    Caption = 'Kundennummernverzeichnis'
+    WordWrap = True
+  end
 end

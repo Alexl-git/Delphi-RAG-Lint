@@ -350,7 +350,7 @@ begin
   begin
     if not F.IsPublished or (F.TypeName = '') then Continue;
     var Idx: Integer:= ADfm.IndexOfName(F.Name);
-    if Idx < 0 then Continue;
+    if Idx <= 0 then Continue;  { 0: the form itself, whose name a field may have too }
     var N: TDfmNode:= ADfm.Nodes[Idx];
     if N.InInline or (N.CompClass = '') then Continue;
     var ObjCls: string:= LastSegment(N.CompClass);
@@ -408,7 +408,7 @@ begin
         while (J < L) and not ((S[J] = '*') and (S[J + 1] = ')')) do Inc(J)
       else
         while (J <= L) and (S[J] <> '}') do Inc(J);
-      var Inner: string:= LowerCase(Trim(Copy(S, Start, J - Start)));
+      var Inner: string:= LowerCase(TrimRight(Copy(S, Start, J - Start)));  { '{ $R' with a blank is a comment }
       if StartsText('$r ', Inner) or StartsText('$resource ', Inner) then
       begin
         Inner:= Trim(Copy(Inner, Pos(' ', Inner) + 1, MaxInt)).DeQuotedString;

@@ -915,7 +915,7 @@ begin
   Head:= Head.Substring(Head.LastIndexOf('.') + 1);
   var Plain:= Head <> '';
   for var C in Head do
-    if not CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Plain:= False;
+    if not IsNameChar(C) then Plain:= False;
   var Followable:= Plain and not SameText(Head, pAlias.Name) and not ContainsText(Sig, ' ');
   if not Followable then
   begin
@@ -1405,7 +1405,7 @@ begin
   var P:= pStart - 1;
   while (P >= 1) and CharInSet(pText[P], [' ', #9, #13, #10]) do Dec(P);
   var E:= P;
-  while (P >= 1) and CharInSet(pText[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(P);
+  while (P >= 1) and IsNameChar(pText[P]) do Dec(P);
   Result:= MatchText(Copy(pText, P + 1, E - P), ['read', 'write', 'stored']);
 end;
 
@@ -2425,12 +2425,12 @@ begin
         Advance(I, Next);
         I:= Next;
       end
-      else if CharInSet(Text[I], ['A'..'Z', 'a'..'z', '_']) then
+      else if IsNameStart(Text[I]) then
       begin
         var Start:= I;
-        while (I <= Len) and CharInSet(Text[I], ['A'..'Z', 'a'..'z', '_', '0'..'9']) do Inc(I);
-        var IsOld:= (I - Start = Length(FOld)) and SameText(Copy(Text, Start, I - Start), FOld);
-        var IsNew:= (I - Start = Length(FNew)) and SameText(Copy(Text, Start, I - Start), FNew);
+        while (I <= Len) and IsNameChar(Text[I]) do Inc(I);
+        var IsOld:= (I - Start = Length(FOld)) and IsSameName(Copy(Text, Start, I - Start), FOld);
+        var IsNew:= (I - Start = Length(FNew)) and IsSameName(Copy(Text, Start, I - Start), FNew);
         if (IsOld or IsNew) and (not FScoped or InScope(pFileId, Line)) then
         begin
           var Tok: TTok;
@@ -2535,7 +2535,7 @@ begin
     if not TFile.Exists(Dfm) then Continue;
     var Text: string;
     TTextFileFormat.ReadFile(Dfm, Text);
-    var M:= TRegEx.Match(Text, '^\s*(?:object|inherited|inline)\s+(\w+)\s*:', [roIgnoreCase, roMultiLine]);
+    var M:= TRegEx.Match(Text, NamePattern('^\s*(?:object|inherited|inline)\s+(\w+)\s*:'), [roIgnoreCase, roMultiLine]);
     if M.Success then Result.Add(M.Groups[1].Value);
   end;
 end;

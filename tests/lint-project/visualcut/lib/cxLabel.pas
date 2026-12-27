@@ -8,6 +8,8 @@ uses
 type
   TcxStyleController = class(TComponent)
   end;
+  TcxEditStyleController = class(TcxStyleController)
+  end;
   TcxDefaultEditStyleController = class(TComponent)
   end;
   TcxEditStyle = class(TPersistent)

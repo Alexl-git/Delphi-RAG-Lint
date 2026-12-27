@@ -601,6 +601,9 @@ begin
       lMsg := E.Message;
   end;
   Check('Engine.SilentIsStopped', lMsg.Contains('gave no answer for 1 seconds'), lMsg);
+  // a process that the program left behind still holds the output pipe: the answer does not wait for it
+  var lSince: UInt64 := GetTickCount64;
+  Check('Engine.LeftBehindProcessIsNotWaitedFor', RunCaptureCode(GetEnvironmentVariable('ComSpec'), '/c (start "" /b ping -n 30 127.0.0.1)& echo ready', lCode, 60000).Contains('ready') and (GetTickCount64 - lSince < 15000), IntToStr(GetTickCount64 - lSince) + ' ms');
   Check('Engine.OutputIsWhole', Trim(RunCaptureCode(GetEnvironmentVariable('ComSpec'), '/c (echo a& set /p x=& echo b& exit 7)', lCode, 20000)).EndsWith('b') and (lCode = 7), IntToStr(lCode));
   TryResolve(SiteDir, '', '');
   Check('Engine.DefaultMissingFailsLoudly', Pos('not found', lMsg) > 0, lMsg);

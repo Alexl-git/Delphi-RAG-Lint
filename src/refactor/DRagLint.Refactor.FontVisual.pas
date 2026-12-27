@@ -104,7 +104,7 @@ begin
   while (Source <> nil) and (Result = NOBODY) do
   begin
     Result:= PlaceIn(Source);
-    Source:= if Source = Obj.StyleController then Obj.Parent else Source.Parent;
+    Source:= if (Source = Obj.StyleController) or (Source = Obj.DefaultController) then Obj.Parent else Source.Parent;
   end;
 end;
 

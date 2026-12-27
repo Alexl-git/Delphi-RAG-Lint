@@ -982,6 +982,7 @@ type
     function  OwnInput(const AHit: THit; const ACat: string): Boolean;
     function  UserWritesStatement(const AHit: THit; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
     function  AsksDirectory(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+    function  NamesATable(const AHit: THit; const ARow: TDataFlowRow): Boolean;
     function  ReadsNumberField(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
     function  ViaDrops(const AVia, ATag: string): Boolean;
@@ -5088,6 +5089,24 @@ begin
     if IsStore.IsMatch(Lines[I - 1]) then Exit(TRegEx.IsMatch(Lines[I - 1], Name + DIRECTORY, [roIgnoreCase]));
 end;
 
+{ 2.10 R3: the text stands only where SQL wants the name of a table, a trigger, a generator, and nobody types it there: it comes
+  from a row of the database, or a chain through three or more fields guesses that. Such names are read from the catalogue. A name
+  that a user types, and a value, stay reported. }
+function TTaintWalker.NamesATable(const AHit: THit; const ARow: TDataFlowRow): Boolean;
+const
+  FAR_FIELDS = 3;
+  BEFORE_NAME = '\b(?:FROM|JOIN|INTO|UPDATE|TABLE|VIEW|INDEX|TRIGGER|GENERATOR|SEQUENCE|CONSTRAINT|PROCEDURE|GEN_ID\s*\()\s*["\[]?';
+begin
+  Result:= False;
+  var Lines: TArray<string>:= LinesOf(STORE_PROJECT, ARow.FileId);
+  if not (AHit.Weak or (AHit.Fields >= FAR_FIELDS)) or (ARow.DstLine < 1) or (ARow.DstLine > Length(Lines)) then Exit;
+  var Line: string:= Lines[ARow.DstLine - 1];
+  if not Line.Contains(';') and not Line.TrimRight.EndsWith(')') then Exit;  { the statement goes on in the next line }
+  var Names: Integer:= TRegEx.Matches(Line, BEFORE_NAME + '%s', [roIgnoreCase]).Count;
+  if Names > 0 then Exit(Names = TRegEx.Matches(Line, '%[^d]').Count);
+  Result:= TRegEx.IsMatch(Line, BEFORE_NAME + '''\s*\+\s*[\w.\[\]]+(?:\s*\+\s*''["\]]?\s*;?'')?\s*\)?\s*;', [roIgnoreCase]);
+end;
+
 { 2.9: the user types the WHOLE statement into a memo and no line on the way joins it with other text: a tool that
   runs SQL. An edit box holds a name, a number, a filter: it stays reported. The command line and ReadLn are no such place: a script, a shortcut or a file can fill them, and a program
   that runs such text as SQL is what the rule is for. }
@@ -5098,7 +5117,7 @@ const
     '\.\s*(?:Replace|Append\w*|Insert|Join|Format)\s*\(';
   { a macro is put into a statement, SQL[2] is one line of it: never the whole }
   PART_SINKS: array[0..5] of string = ('AsRaw', 'Value', 'AsString', 'AsIdentifier', 'SQL', 'Strings');
-  STATEMENT_CONTROLS = 'memo|rich|syn';
+  STATEMENT_CONTROLS = 'memo|rich|syn|^sql$';
   SQL_WRITES = '\bSQL\s*\.\s*(?:(?:Add|Append|Insert|AddStrings)\s*\(|Text\s*:=|Strings\s*\[)';
 
   function JoinsAt(const ALines: TArray<string>; ALine: Integer): Boolean;
@@ -5116,7 +5135,11 @@ const
 
 begin
   if not (EndsText('.Lines', AHit.SrcName) or EndsText('.' + WEAK_TEXT_LEAF, AHit.SrcName)) then Exit(False);
-  if MatchText(SinkName(ARow), PART_SINKS) then Exit(False);
+  { 2.10 R3: Query.SQL := Memo.Lines hands over every line }
+  var LLinesNow: TArray<string>:= LinesOf(STORE_PROJECT, ARow.FileId);
+  var LWhole: Boolean:= SameText(SinkName(ARow), 'SQL') and InRange(ARow.DstLine, 1, Length(LLinesNow))
+    and TRegEx.IsMatch(LLinesNow[ARow.DstLine - 1], '\.\s*SQL\s*:=\s*\w+\s*\.\s*Lines\s*;', [roIgnoreCase]);
+  if MatchText(SinkName(ARow), PART_SINKS) and not LWhole then Exit(False);
   if not EndsText('.Lines', AHit.SrcName) then
   begin
     { the control is named by its type where that is known: TMemo.Text }
@@ -5164,7 +5187,7 @@ begin
   { SLZ-TAINTFP: drop the hits that only sit in record fields nothing downstream reads }
   Hits:= nil;
   for H in AHits do
-    if not FieldPruned(H, X) and not (SameText(ARule, TAINT_RULE_SQL) and UserWritesStatement(H, X, ARow)) then Hits:= Hits + [H];
+    if not FieldPruned(H, X) and not (SameText(ARule, TAINT_RULE_SQL) and (UserWritesStatement(H, X, ARow) or NamesATable(H, ARow))) then Hits:= Hits + [H];
   if Hits = nil then Exit;
   var Cat: string:= RuleCategory(ARule); { the findings are written after the walk: FCat is the last site's }
   if SameText(ARule, TAINT_RULE_MAIL) and BreaksHandled(STORE_PROJECT, X, ARow.DstLine) then Exit;

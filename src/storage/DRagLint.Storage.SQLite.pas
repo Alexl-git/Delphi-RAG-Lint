@@ -12263,6 +12263,8 @@ begin
           '  ancestor_type_args TEXT)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_symbol ON type_ancestors(symbol_id)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_name   ON type_ancestors(ancestor_name)');
+  { 2.10: the lookups by ancestor name ignore case; without this one each of them read the whole table }
+  TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_name_nocase ON type_ancestors(ancestor_name COLLATE NOCASE)');
   { v23 (extractor batch): see Schema.pas 22 -> 23. }
   TryExec('ALTER TABLE symbols ADD COLUMN generic_params TEXT');
   { 1.40 (CLASSCTOR-KIND): 1 for a routine declared with `class`; see Schema.pas.
@@ -13985,7 +13987,6 @@ end; // procedure
 
 const
   TRIGRAM_FILL_PENDING_KEY = 'trigram_fill_pending';
-  TRIGRAM_FILL_CHUNK       = 4000; { rows per array-DML insert into the staging table }
 
 function TSQLiteSymbolStore.MaxSymbolId: Int64;
 begin
@@ -14094,75 +14095,113 @@ begin
   FTriDeferred:= True;
 end; // procedure
 
+{ 2.10 R8: the rows come out of memory in key order, so there is no staging table and no sort of ~29 M rows; the foreign key is not looked
+  up per row, because every id is read from symbols in the same transaction. The rows are those of UpsertSymbol's live path. }
 procedure TSQLiteSymbolStore.FinishDeferredTrigrams;
+const
+  GRAM      = 3;  { characters }
+  CHAR_BITS = 16;
+  SORT_THREADS = 4; { of the two CREATE INDEX }
+  FIRST_COUNTS = 1024; { first length of Counts and Last }
+type
+  TGramKey = UInt64; { three UTF-16 units, the first one highest }
 var
-  NameQ  : TFDQuery;
-  IdFld  : TField;
-  NameFld: TField;
-  StageQ : TFDQuery;
-  Names  : TArray<string>;
-  Ids    : TArray<Int64>;
-  Fill   : Integer;
-  Rows   : Int64;
-  Started: Int64;
+  Slots : TDictionary<TGramKey, Integer>; { key -> position in Counts, Starts and Last }
+  Keys  : TList<TGramKey>;
+  Counts: TArray<Integer>;                { rows of the key; in the second pass the next free place in Ids }
+  Last  : TArray<Int64>;                  { the symbol that wrote the key last: a name has each trigram once }
+  Ids   : TArray<Int64>;
+  Rows  : Int64;
 
-  procedure Flush;
+  { Every symbol, front to back, with each different trigram of its name. APlace = False counts, True fills Ids. }
+  procedure Pass(APlace: Boolean);
+  var
+    Slot: Integer;
   begin
-    if Fill = 0 then Exit;
-    StageQ.Params.ArraySize:= Fill;
-    for var K:= 0 to Fill - 1 do
-    begin
-      StageQ.Params[0].AsWideStrings[K]:= Names[K];
-      StageQ.Params[1].AsLargeInts[K]  := Ids[K];
+    var Names: TFastRows:= TFastRows.Create(FConn, 'SELECT id, name FROM symbols ORDER BY id');
+    try
+      while Names.Next do
+      begin
+        var SymId: Int64:= Names.Int(0);
+        var Low: string:= LowerCase(Names.Text(1)); { as DRagLint.Query.Fuzzy.Trigrams does }
+        for var I: Integer:= 1 to Length(Low) - GRAM + 1 do
+        begin
+          var Key: TGramKey:= (((TGramKey(Ord(Low[I])) shl CHAR_BITS) or Ord(Low[I + 1])) shl CHAR_BITS) or Ord(Low[I + 2]);
+          if not Slots.TryGetValue(Key, Slot) then
+          begin
+            Slot:= Keys.Add(Key);
+            Slots.Add(Key, Slot);
+            if Slot > High(Counts) then
+            begin
+              SetLength(Counts, Max(FIRST_COUNTS, Length(Counts) * 2));
+              SetLength(Last, Length(Counts));
+            end;
+          end;
+          if Last[Slot] = SymId then Continue;
+          Last[Slot]:= SymId;
+          if APlace then Ids[Counts[Slot]]:= SymId;
+          Inc(Counts[Slot]);
+          Inc(Rows);
+        end;
+      end;
+    finally
+      Names.Free;
     end;
-    StageQ.Execute(Fill);
-    Inc(Rows, Fill);
-    Fill:= 0;
+  end;
+
+  procedure WriteRows;
+  begin
+    Pass(False);
+    var Order: TArray<TGramKey>:= Keys.ToArray;
+    TArray.Sort<TGramKey>(Order);
+    SetLength(Ids, Rows);
+    var At: Integer:= 0;
+    for var Key: TGramKey in Order do
+    begin
+      var Slot: Integer:= Slots[Key];
+      var Many: Integer:= Counts[Slot];
+      Counts[Slot]:= At;
+      Last[Slot]  := 0;
+      Inc(At, Many);
+    end;
+    Rows:= 0;
+    Pass(True);
+    { OR IGNORE: two different halves of a surrogate pair are one character in UTF-8 }
+    var Target: TFastTextIntInsert:= TFastTextIntInsert.Create(FConn, 'INSERT OR IGNORE INTO symbol_trigrams(trigram, symbol_id) VALUES (?, ?)');
+    try
+      At:= 0;
+      for var Key: TGramKey in Order do
+      begin
+        Target.SetText(Char(Word(Key shr (2 * CHAR_BITS))) + Char(Word(Key shr CHAR_BITS)) + Char(Word(Key)));
+        var Past: Integer:= Counts[Slots[Key]];
+        while At < Past do
+        begin
+          Target.Insert(Ids[At]);
+          Inc(At);
+        end;
+      end;
+    finally
+      Target.Free;
+    end;
+    Ids:= nil; { before the sorts of the indexes }
   end;
 
 begin
   if FReadOnly then Exit;
   if (not FTriDeferred) and (GetMetaValue(TRIGRAM_FILL_PENDING_KEY) = '') then Exit;
-  Started:= TStopwatch.GetTimeStamp;
+  var Started: Int64:= TStopwatch.GetTimeStamp;
   Rows:= 0;
-  Fill:= 0;
-  SetLength(Names, TRIGRAM_FILL_CHUNK);
-  SetLength(Ids  , TRIGRAM_FILL_CHUNK);
-  { The sort of ~24 M staged rows belongs on disk, not in the page cache (temp_store is MEMORY at connect). }
+  { The sorts of the two indexes belong on disk, not in the page cache (temp_store is MEMORY at connect). }
   FConn.ExecSQL('PRAGMA temp_store = FILE');
-  NameQ := TFDQuery.Create(nil);
-  StageQ:= TFDQuery.Create(nil);
+  FConn.ExecSQL(Format('PRAGMA threads = %d', [SORT_THREADS]));
+  FConn.ExecSQL('PRAGMA foreign_keys = OFF');
+  Keys := TList<TGramKey>.Create;
+  Slots:= TDictionary<TGramKey, Integer>.Create;
   try
     FConn.StartTransaction;
     try
-      FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_tri_stage');
-      FConn.ExecSQL('CREATE TEMP TABLE dl_tri_stage (trigram TEXT NOT NULL, symbol_id INTEGER NOT NULL)');
-      StageQ.Connection:= FConn;
-      StageQ.SQL.Text  := 'INSERT INTO temp.dl_tri_stage(trigram, symbol_id) VALUES (:tg, :sid)';
-      StageQ.Params[0].DataType:= ftWideString;
-      StageQ.Params[1].DataType:= ftLargeint;
-      NameQ.Connection:= FConn;
-      NameQ.SQL.Text  := 'SELECT id, name FROM symbols';
-      NameQ.Open;
-      IdFld  := NameQ.FieldByName('id');
-      NameFld:= NameQ.FieldByName('name');
-      while not NameQ.Eof do
-      begin
-        var SymId:= IdFld.AsLargeInt;
-        for var G in DRagLint.Query.Fuzzy.Trigrams(NameFld.AsString) do
-        begin
-          Names[Fill]:= G;
-          Ids  [Fill]:= SymId;
-          Inc(Fill);
-          if Fill = TRIGRAM_FILL_CHUNK then Flush;
-        end;
-        NameQ.Next;
-      end;
-      NameQ.Close;
-      Flush;
-      FConn.ExecSQL('INSERT OR IGNORE INTO symbol_trigrams(trigram, symbol_id) ' +
-                    'SELECT trigram, symbol_id FROM temp.dl_tri_stage ORDER BY trigram, symbol_id');
-      FConn.ExecSQL('DROP TABLE temp.dl_tri_stage');
+      FConn.ExecSQL('DELETE FROM symbol_trigrams');  // dl:ok sql-update-delete-without-where@1978 -- REVIEWED 2026-12-27 R8: derived table, refilled by the next statement of the same transaction; empty unless a fill was interrupted
+      WriteRows;
       FConn.ExecSQL('CREATE INDEX IF NOT EXISTS idx_symbol_trigrams_trigram ON symbol_trigrams(trigram)');
       FConn.ExecSQL('CREATE INDEX IF NOT EXISTS idx_symbol_trigrams_symbol ON symbol_trigrams(symbol_id)');
       if not TableExists('symbol_names') then RebuildSymbolNames;
@@ -14176,14 +14215,15 @@ begin
       end;
     end;
   finally
-    StageQ.Free;
-    NameQ.Free;
+    Slots.Free;
+    Keys.Free;
+    FConn.ExecSQL('PRAGMA foreign_keys = ON');
+    FConn.ExecSQL('PRAGMA threads = 0');
     FConn.ExecSQL('PRAGMA temp_store = MEMORY');
   end;
   FTriDeferred:= False;
-  ResolveLog(Format('trigrams   bulk-filled symbol_trigrams from %d staged row(s)  [%.1fs]', [Rows, ResolveSecs(Started)], TFormatSettings.Invariant));
+  ResolveLog(Format('trigrams   bulk-filled symbol_trigrams with %d row(s)  [%.1fs]', [Rows, ResolveSecs(Started)], TFormatSettings.Invariant));
 end; // procedure
-
 procedure TSQLiteSymbolStore.BeginTargetedTextIndex;
 begin
   BeginDeferredTextIndex;
@@ -14627,7 +14667,8 @@ type
     FOldKind      : TDictionary<Int64, string>;  { old id -> kind text }
     FOldIncNonZero: TDictionary<Int64, Boolean>; { old ids whose inc_variant was not 0 }
     FClaimed      : TDictionary<Int64, Boolean>; { old ids re-emitted }
-    FKeyById      : TDictionary<Int64, string>;  { every id THIS emission returned -> its key }
+    FKeyById      : TDictionary<Int64, string>;  { every id THIS emission returned -> NumberOf(its key) }
+    FNumberByKey  : TDictionary<string, Integer>; { every identity key, old or new -> its number }
     FNewName      : TDictionary<Int64, string>;
     FNewKind      : TDictionary<Int64, string>;
     FOccurrence   : TDictionary<string, Integer>;
@@ -14636,6 +14677,7 @@ type
     FOldBound     : TDictionary<Int64, string>;  { 1.63 X1: old id -> SymbolBoundDigest of the stored row }
     FOldPos       : TDictionary<Int64, string>;  { 1.63 X1: old id -> SymbolPosDigest of the stored row }
     FAdded, FChanged, FRemoved: TList<Int64>;
+    function NumberOf(const AKey: string): string;
     function NewKey(const ASymbol: TSymbol): string;
     procedure NoteEmitted(AId: Int64; const AKey: string; const ASymbol: TSymbol);
   public
@@ -14654,6 +14696,7 @@ begin
   FOldIncNonZero:= TDictionary<Int64, Boolean>.Create;
   FClaimed      := TDictionary<Int64, Boolean>.Create;
   FKeyById      := TDictionary<Int64, string>.Create;
+  FNumberByKey  := TDictionary<string, Integer>.Create;
   FNewName      := TDictionary<Int64, string>.Create;
   FNewKind      := TDictionary<Int64, string>.Create;
   FOccurrence   := TDictionary<string, Integer>.Create;
@@ -14677,6 +14720,7 @@ begin
   FOldIncNonZero.Free;
   FClaimed.Free;
   FKeyById.Free;
+  FNumberByKey.Free;
   FNewName.Free;
   FNewKind.Free;
   FOccurrence.Free;
@@ -14782,6 +14826,20 @@ begin
     IntToStr(ASymbol.ImplStartLine) + SYMID_KEY_SEP + IntToStr(ASymbol.ImplEndLine) + SYMID_KEY_SEP;
 end;
 
+{ 2.10: what a child has of its parent's key. The key itself holds that of the grandparent and so on, each with a full qualified name:
+  600 records inside each other took 4 GB. The number is as unique as the key, and lives as long as this map. }
+function TSymbolClaimMap.NumberOf(const AKey: string): string;
+var
+  Number: Integer;
+begin
+  if not FNumberByKey.TryGetValue(AKey, Number) then
+  begin
+    Number:= FNumberByKey.Count;
+    FNumberByKey.Add(AKey, Number);
+  end;
+  Result:= '#' + IntToStr(Number);
+end;
+
 function TSymbolClaimMap.NewKey(const ASymbol: TSymbol): string;
 var
   ParentKey, Tuple: string;
@@ -14798,7 +14856,7 @@ end;
 
 procedure TSymbolClaimMap.NoteEmitted(AId: Int64; const AKey: string; const ASymbol: TSymbol);
 begin
-  FKeyById.AddOrSetValue(AId, AKey);
+  FKeyById.AddOrSetValue(AId, NumberOf(AKey));
   FNewName.AddOrSetValue(AId, ASymbol.Name);
   FNewKind.AddOrSetValue(AId, ASymbol.Kind.ToText);
 end;
@@ -14870,7 +14928,7 @@ begin
         if not Occ.TryGetValue(Tuple, N) then N:= 0;
         Occ.AddOrSetValue(Tuple, N + 1);
         Key:= Tuple + SYMID_OCC_SEP + IntToStr(N);
-        OldKeyById.AddOrSetValue(Id, Key);
+        OldKeyById.AddOrSetValue(Id, Claims.NumberOf(Key));
         Claims.FOldIdByKey.AddOrSetValue(Key, Id);
         Claims.FOldFp.AddOrSetValue(Id, FieldsDigest(FpFields));
         Claims.FOldBound.AddOrSetValue(Id, FieldsDigest(BoundFields));
@@ -24940,7 +24998,7 @@ const
     '  FROM symbols s JOIN files f ON f.id = s.file_id' +
     '  WHERE s.kind = ''form'' AND LOWER(SUBSTR(f.path, -4)) = ''.dfm''' +
     '  GROUP BY stem) ' +
-    'SELECT a, b, nv, nc, vn, cn,' +
+    'SELECT a, b, nv, nc, vn AS "vn::NTEXT", cn AS "cn::NTEXT",' + { NTEXT: more than 32767 characters are legal }
     '       COALESCE(t.tv, 0) AS tv, COALESCE(t.tc, 0) AS tc,' +
     '       COALESCE(dc.ncomp, 0) AS ndfm, COALESCE(dr.cls, '''') AS dfmcls ' +
     'FROM agg ' +
@@ -25187,7 +25245,7 @@ const
     '         GROUP_CONCAT(DISTINCT CASE WHEN isglob = 1 THEN n END) AS names,' +
     '         MIN(CASE WHEN isglob = 1 THEN isiface END) AS alliface' +
     '  FROM pr GROUP BY a, b) ' +
-    'SELECT a, b, ngn, names, alliface FROM agg ' +
+    'SELECT a, b, ngn, names AS "names::NTEXT", alliface FROM agg ' + { NTEXT: more than 32767 characters are legal }
     'WHERE ng > 0 AND nother = 0 ' +
     '  AND EXISTS (SELECT 1 FROM unit_uses uu' +
     '              WHERE uu.file_id = agg.a AND uu.target_file_id = agg.b) ' +

@@ -28,8 +28,14 @@ show the rest: the parent does not grow along that axis, or the control is tied 
 * Of a label, static text or check box only the drawn text and the box count; an empty end outside the parent is no loss.
   With `AutoSize` the stored size counts too: a text that is wider only with the font of this computer is not reported.
 * Another graphic control (an icon, for example) is reported only when it lies wholly outside, because what it draws is not known.
-* One pixel is not reported. The file does not store the size of a tab sheet; it is calculated, so there 10 px are needed, and the message says "about".
+* One pixel is not reported. The size of a tab sheet comes from the `DesignSize` that Delphi stores for it or for another page of the same page control. Without one it is
+  calculated, so there 10 px are needed, and the message says "about".
 * A control of an ancestor form or a frame is reported there, and in the heir when the heir moves it.
+* A frame that a form makes smaller than its content gives one finding, at the frame: its controls fit in the file of the frame and end outside it here.
+
+## Before a font change
+
+The rule takes part when a changed font or scale is tried on the forms (`font-replace`): a control or text that would end outside its parent only after the change is listed as new.
 
 ## When the rule is silent
 
@@ -44,7 +50,8 @@ show the rest: the parent does not grow along that axis, or the control is tied 
 
 ## Measured on real forms
 
-25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once: 58 different findings in 22 forms from 11 sources; two forms
-have 25 of them. 55 were read in the form file with the whole chain of parents; three are in binary form files and were judged by the message. 57 are right; one is a gauge that was drawn larger than its form on purpose. Five of the right ones
-look like controls that were left over or parked outside. The forms were read, not opened.
+25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once: 70 different findings in 24 forms from 11 sources; one
+further set, the sources of drag-lint, has none. A first version had 58, and all were read: 57 right, one a gauge drawn larger than its form on purpose. For this version every finding that
+disappeared was read, and the new ones by their message, with samples in the form file. That showed 9 wrong ones, frames in a panel tree of FireDAC that mounts their panels in itself;
+such a parent is now silent. The forms were read, not opened.
 See also: [texts that do not fit their control](visual-cut).

@@ -1310,15 +1310,20 @@ end;
 
 { ---- address-of-local-returned ------------------------------------------ }
 
-{ True when N is `@L` of a routine-owned, non-reference location. }
+{ True when N is `@L` or `@L[I]` of a routine-owned, non-reference location. }
 function TBnRun.IsAddrOfLocal(const N: TTSNode; ALocals: TDictionary<string, TDeclInfo>): Boolean;
 var
   Name: string;
   Info: TDeclInfo;
 begin
-  Name:= BareIdent(N.ChildByField('operand'));
+  var Operand: TTSNode:= N.ChildByField('operand');
+  { 2.10: an element of a local array[a..b] lies in the frame too; a dynamic array or a string lies on the heap }
+  var IsElement: Boolean:= Operand.NodeType = 'exprSubscript';
+  if IsElement then Operand:= Operand.ChildByField('entity');
+  Name:= BareIdent(Operand);
   { 2.8: a typed constant of the routine is static storage; it outlives the call }
-  Result:= (Name <> '') and ALocals.TryGetValue(Name, Info) and (not Info.ByRef) and not IsRoutineConst(N, Name);
+  if (Name = '') or not ALocals.TryGetValue(Name, Info) or Info.ByRef then Exit(False);
+  Result:= ((not IsElement) or (Info.Kind = dkArray)) and not IsRoutineConst(N, Name);
 end;
 
 { 2.9: the routine around N declares AName in a const section. A const parameter in the header is none, and says nothing

@@ -572,7 +572,7 @@ begin
     fkGraphic:         Result:= ACtl <> ckImage;
     fkBool:            Result:= ACtl in [ckEdit, ckNumeric, ckDate, ckImage, ckMemo];
     fkNum:             Result:= ACtl in [ckImage, ckDate];
-    fkDate:            Result:= ACtl in [ckImage, ckNumeric];
+    fkDate:            Result:= ACtl in [ckImage, ckNumeric, ckCheck];
     fkString:          Result:= ACtl = ckImage;
     fkMemo:            Result:= ACtl in [ckImage, ckNumeric, ckDate, ckCheck];
   else

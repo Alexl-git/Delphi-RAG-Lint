@@ -359,6 +359,13 @@ procedure PPTraceAppend(const ALine: string);
 function PPResolveInclude(const AName, ABaseDir: string; ANearSearch: Boolean;
   const ASearchPaths: TArray<string>): string;
 
+/// <summary>2.10: while the result lives, the search for an include reads the names in a folder once and asks the disk no more
+/// for a name the folder does not have. The files found are the same.</summary>
+/// <returns>The holder; the names are dropped with the last one.</returns>
+/// <remarks>For a run that looks at one state of the disk (index): an include file made meanwhile is not found. Not for a process
+/// that stays (LSP, MCP). Any thread may search meanwhile.</remarks>
+function PPKeepFolderNames: IInterface;
+
 /// <summary>1.67 COND-EXT (SPEC-COND-INDEX 2.2): the active-code fingerprint of
 /// one preprocess run -- what file_build.active_fp stores and what the
 /// project-copy stage compares.</summary>
@@ -391,6 +398,7 @@ function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPP
 implementation
 
 uses
+  Winapi.Windows,               // 2.10: the codes of FindFirst (ReadFolderNames)
   System.Classes,               // 1.67 COND-EXT: EStreamError (ScanIncludeConditionals)
   System.IOUtils,
   System.Hash,                  // 1.67 COND-EXT: PPActiveCodeFingerprint
@@ -427,6 +435,9 @@ var
   // serialises the appends.
   GTracePath: string = '';
   GTraceLock: TObject = nil;
+  // 2.10: PPKeepFolderNames: folder with its trailing backslash -> its names in capitals; nil = off. Under GTraceLock.
+  GFolderNames: TObjectDictionary<string, THashSet<string>> = nil;
+  GFolderNamesHolders: Integer = 0;
 
 const
   PP_TRACE_ENV  = 'DRAGLINT_PP_TRACE';
@@ -548,6 +559,89 @@ begin
   Result:= Entries;
 end;
 
+type
+  { PPKeepFolderNames' result. }
+  TFolderNamesHolder = class(TInterfacedObject)
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TFolderNamesHolder.Create;
+begin
+  inherited Create;
+  TMonitor.Enter(GTraceLock);
+  try
+    Inc(GFolderNamesHolders);
+    if GFolderNames = nil then GFolderNames:= TObjectDictionary<string, THashSet<string>>.Create([doOwnsValues]);
+  finally
+    TMonitor.Exit(GTraceLock);
+  end;
+end;
+
+destructor TFolderNamesHolder.Destroy;
+begin
+  TMonitor.Enter(GTraceLock);
+  try
+    Dec(GFolderNamesHolders);
+    if GFolderNamesHolders = 0 then FreeAndNil(GFolderNames);
+  finally
+    TMonitor.Exit(GTraceLock);
+  end;
+  inherited;
+end;
+
+function PPKeepFolderNames: IInterface;
+begin
+  Result:= TFolderNamesHolder.Create;
+end;
+
+{ The names in AFolder in capitals; nil when the folder is there but cannot be read. }
+function ReadFolderNames(const AFolder: string): THashSet<string>;
+var
+  Rec: TSearchRec;
+begin
+  Result:= THashSet<string>.Create;
+  var Code: Integer:= FindFirst(AFolder + '*', faAnyFile, Rec);
+  if Code = 0 then
+    try
+      while Code = 0 do
+      begin
+        Result.Add(UpperCase(Rec.Name));
+        Code:= FindNext(Rec);
+      end;
+    finally
+      System.SysUtils.FindClose(Rec);
+    end;
+  if (Code <> ERROR_FILE_NOT_FOUND) and (Code <> ERROR_PATH_NOT_FOUND) and (Code <> ERROR_NO_MORE_FILES) then FreeAndNil(Result);
+end;
+
+{ True when the kept names say that no file APath is there. False = ask the disk: nothing is kept, the folder has the name, or the
+  name is of a kind a list of names does not answer (a short name with ~, a letter outside ASCII). }
+function KnownMissing(const APath: string): Boolean;
+var
+  Names: THashSet<string>;
+begin
+  if GFolderNames = nil then Exit(False);
+  var Leaf: string:= UpperCase(ExtractFileName(APath));
+  if Leaf = '' then Exit(False);
+  for var Ch: Char in Leaf do
+    if (Ch = '~') or (Ch > #127) then Exit(False);
+  var Folder: string:= ExtractFilePath(APath);
+  TMonitor.Enter(GTraceLock);
+  try
+    if GFolderNames = nil then Exit(False);
+    if not GFolderNames.TryGetValue(Folder, Names) then
+    begin
+      Names:= ReadFolderNames(Folder);
+      GFolderNames.Add(Folder, Names);
+    end;
+    Result:= (Names <> nil) and not Names.Contains(Leaf);
+  finally
+    TMonitor.Exit(GTraceLock);
+  end;
+end;
+
 // Try to resolve AName against ACandidateDir; return the existing full path or ''.
 function TryResolveIn(const AName, ACandidateDir: string): string;
 var
@@ -555,7 +649,7 @@ var
 begin
   Result:= '';
   P:= TPath.GetFullPath(TPath.Combine(ACandidateDir, AName));
-  if TFile.Exists(P) then Result:= P;
+  if not KnownMissing(P) and TFile.Exists(P) then Result:= P;
 end;
 
 // Resolve an include name. First try ABaseDir directly (JS path.resolve). If
@@ -1374,6 +1468,7 @@ begin
   // offset-identity invariant survives by construction.
   if AOptions.Tolerances then
     ApplyTolerances(Result);
+  RewriteUnknownForms(Result, AUtf8); { 2.10: always, these forms are legal }
 end;
 
 function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions): TBytes; overload;
@@ -1496,6 +1591,7 @@ initialization
   GTracePath:= ResolveTracePath;
   GTraceLock:= TObject.Create;
 finalization
+  FreeAndNil(GFolderNames);
   GTraceLock.Free;
   // Release the process-lifetime subdir cache (v1.2.1 port change #2). Lazily
   // created in SubdirsOf; may be nil if the widened search was never used.

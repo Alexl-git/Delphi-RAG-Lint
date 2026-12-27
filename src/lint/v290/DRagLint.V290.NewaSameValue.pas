@@ -110,7 +110,8 @@ begin
   for var I: Integer:= 0 to High(LParameters) do
   begin
     var LPart: string:= SameValueText(ARoutine, LParameters[I], I);
-    if (LPart <> '') and not ACalls.SharesParameter(ARoutine, LParameters[I].Name) then LParts:= LParts + [LPart];
+    if (LPart <> '') and not ACalls.SharesParameter(ARoutine, LParameters[I].Name) and
+      not ACalls.RepeatsLibraryParameter(ARoutine, LParameters[I].Name) then LParts:= LParts + [LPart];
   end;
   Result:= string.Join(' and ', LParts);
 end;

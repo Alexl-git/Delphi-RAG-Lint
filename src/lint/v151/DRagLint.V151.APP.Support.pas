@@ -1205,10 +1205,18 @@ begin
     AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
       'The TLS peer verification mode is set to the empty set -- the server certificate is never checked, so any man in the middle is accepted.',
       M.Index + 1, M.Index + 1 + M.Length));
+  { 2.10: a unit that declares the flags (a header translation) builds masks from them outside of its routines: that opens nothing }
+  var Declares: Boolean:= TRegEx.IsMatch(ASrc.Masked, '\b(?:INTERNET|SECURITY)_FLAG_IGNORE_\w+\s*=', [roIgnoreCase]);
   for M in TRegEx.Matches(ASrc.Masked, '\b[A-Z_]*IGNORE_(?:UNKNOWN_CA|CERT_CN_INVALID|CERT_DATE_INVALID|REVOCATION|WRONG_USAGE)\b(?!\s*=)', [roIgnoreCase]) do
-    AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
-      'A flag that tells the HTTP stack to ignore certificate errors is used -- the connection is no longer authenticated.',
-      M.Index + 1, M.Index + 1 + M.Length));
+  begin
+    var Used: Boolean:= not Declares;
+    if Declares then
+      for R in ASrc.Routines do Used:= Used or ((R.BodyPos <= M.Index) and (M.Index < R.BodyEnd));
+    if Used then
+      AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
+        'A flag that tells the HTTP stack to ignore certificate errors is used -- the connection is no longer authenticated.',
+        M.Index + 1, M.Index + 1 + M.Length));
+  end;
   for M in TRegEx.Matches(ASrc.Masked, '\b(?:VerifyPeer|VerifyServerCert\w*|VerifyCert\w*|CheckServerCert\w*|ValidateServerCert\w*)\s*:=\s*False\b', [roIgnoreCase]) do
     AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
       'Certificate verification is switched off by this assignment -- the server certificate is no longer checked.',
@@ -1248,6 +1256,7 @@ begin
       if not H.Success or not CertRx.IsMatch(H.Groups[1].Value) then Continue;
       OwnName:= R.Name;
       if OwnName.Contains('.') then OwnName:= Copy(OwnName, LastDelimiter('.', OwnName) + 1, MaxInt);
+      if StartsText('Has', OwnName) then Continue; { 2.10: HasPeerCertificate tells what the class can do, it checks nothing }
       Stmt:= '(?:(?:' + ACCEPT_LHS + '|' + TRegEx.Escape(OwnName) + ')\s*:=\s*True|Exit\s*\(\s*True\s*\))';
       Body:= ASrc.BodyOf(R);
       if TRegEx.IsMatch(Body, '\Abegin\s*(?:' + Stmt + '\s*;\s*)*' + Stmt + '\s*;?\s*end\z', [roIgnoreCase]) then
@@ -1453,7 +1462,7 @@ const
   OWN_ENUM_RE = '(?:;|\btype)\s*\w+\s*=\s*\([^()]*$';
   { PREC28-B: a translated C header declares every cipher of the library and loads it by name: no line of that uses one }
   IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bAssigned\s*\(\s*)$';
-  IMPORT_AFTER_RE  = '^\s*(?::=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+)';
+  IMPORT_AFTER_RE  = '^\s*(?::=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+|=\s*ALG_CLASS_\w+)'; { 2.10: CALG_RC2 = ALG_CLASS_.. or .. of a header }
   { 2.9: a call that loads the routine by its name, which stands beside it: Load(EVP_des_cbc, 'EVP_des_cbc'); or registers a class }
   LOADER_RE        = '\b(?:Load|Register)\w*\s*\([^;()]*$';
   { 2.9: a declaration, so outside of the bodies: there it is the label of a case }
@@ -1482,6 +1491,7 @@ var
     var Loader: TMatch:= TRegEx.Match(Before, LOADER_RE, [roIgnoreCase]);
     var CallEnd: Integer:= PosEx(';', ASrc.Masked, M.Index);
     Result:= TRegEx.IsMatch(Before, IMPORT_BEFORE_RE, [roIgnoreCase]) or TRegEx.IsMatch(After, IMPORT_AFTER_RE, [roIgnoreCase])  // dl:ok boolean-expression-complexity@1704 -- REVIEWED 2026-12-26 GUARDS28: one alternative for each harmless shape
+      or EndsText('_func', M.Value) or EndsText('_proc', M.Value) { 2.10: EVP_des_cbc := EVP_des_cbc_func: the right side of the same line }
       or (Loader.Success and StartsText('Register', Loader.Value) and M.Value.StartsWith('T'))
       or (Loader.Success and ContainsText(Copy(ASrc.Raw, From + Loader.Index - 1, CallEnd - From - Loader.Index + 1), '''' + M.Value + ''''))
       or (TRegEx.IsMatch(After, DECLARED_RE, [roIgnoreCase]) and not InBody(False));

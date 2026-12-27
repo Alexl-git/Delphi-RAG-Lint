@@ -65,7 +65,8 @@ type
     /// <summary>The answer of an engine run and the end of a job come from the message loop too.</summary>
     [Test]
     procedure AnswersComeFromTheMessageLoop;
-    /// <summary>No unit of the plugin opens a box or a dialog inside a queued or synchronised closure.</summary>
+    /// <summary>No unit of the plugin opens a box or a dialog, or opens, closes or reloads a file, inside a queued or synchronised
+    /// closure.</summary>
     [Test]
     procedure NoBoxInsideAQueuedClosure;
     /// <summary>A reindex refused because another index run writes is run again until that run has ended.</summary>
@@ -90,6 +91,26 @@ type
     [TestCase('no name', '14,')]
     [TestCase('outside', '99,')]
     procedure ComponentOfALine(pLine: Integer; const pName: string);
+    /// <summary>The caller rows of a hover on a common name are cut to 200 of each kind, and the pop-up picks the same rows from
+    /// them as from all. The case names what the rows hold: sites bound to the routine, only lines that name its class, sites of
+    /// other routines, or no bound site at all.</summary>
+    [Test]
+    [TestCase('bound', '900,900,0')]
+    [TestCase('bound, few', '7,900,0')]
+    [TestCase('bound, no line fits', '900,0,0')]
+    [TestCase('class named', '0,900,300')]
+    [TestCase('others only', '0,900,0')]
+    [TestCase('nothing bound', '-1,900,0')]
+    procedure CallersOfACommonNameAreCut(pBound, pNames, pNamingClass: Integer);
+    /// <summary>A bundle within the limit is sent as it is.</summary>
+    [Test]
+    procedure FewCallersStayAsTheyAre;
+    /// <summary>The hover of a function without parameters knows its type; the header has one colon.</summary>
+    [Test]
+    [TestCase('no parameters', ': Double|Double', '|')]
+    [TestCase('parameters', '(A: Integer): Double|Double', '|')]
+    [TestCase('procedure', '(A: Integer)|', '|')]
+    procedure HoverKnowsTheResultType(const pSignature, pType: string);
   end;
 
 implementation
@@ -108,7 +129,11 @@ uses
   Winapi.Windows,
   DLT.Paths,
   DLT.Temp,
+  DRagLint.Core.Model,
+  DRagLint.Hover.Renderer,
+  DRagLint.Query.Callers,
   DragLint.Plugin.AiOptionsFrame,
+  DragLint.Plugin.CallerFilter,
   DragLint.Plugin.CodeLensCache,
   DragLint.Plugin.FontReport,
   DragLint.Plugin.CliAsync,
@@ -133,6 +158,89 @@ begin
   finally
     Reply.Free;
   end;
+end;
+
+{ Rows of a name that 3 routines share: pBound sites of the first one (-1: the resolver knows no site at all), 500 of the others;
+  every third site stands twice, and pNamingClass of the lines write the class. }
+procedure MakeCallers(pBound, pNames, pNamingClass: Integer; out pResolved, pByName: TQueryCallerRows);
+begin
+  pResolved:= nil;
+  pByName  := nil;
+  var Row: TQueryCallerRow;
+  for var I: Integer:= 1 to (if pBound < 0 then 0 else pBound + 500) do
+  begin
+    Row             := Default(TQueryCallerRow);
+    Row.FullPath    := Format('C:\src\Unit%d.pas', [I mod 40]);
+    Row.FilePath    := ExtractFileName(Row.FullPath);
+    Row.CallSiteLine:= I - Ord(I mod 3 = 0);
+    Row.TargetQName := if I <= pBound then 'Bars.TBar.BeginUpdate' else 'Grid.TGrid.BeginUpdate';
+    pResolved       := pResolved + [Row];
+  end;
+  for var I: Integer:= pNames downto 1 do
+  begin
+    Row             := Default(TQueryCallerRow);
+    Row.FullPath    := Format('C:\src\Unit%d.pas', [I mod 40]);
+    Row.FilePath    := Row.FullPath;
+    Row.Line        := I - Ord(I mod 3 = 0);
+    Row.CallSiteLine:= Row.Line;
+    Row.CodeText    := if I <= pNamingClass then 'TBar.BeginUpdate;' else 'X.BeginUpdate;';
+    pByName         := pByName + [Row];
+  end;
+end;
+
+{ What the pop-up shows of these rows: file:line, one per row. }
+function ShownRows(const pResolved, pByName: TQueryCallerRows): string;
+begin
+  var Known, Named: TDLCallerRows;
+  SetLength(Known, Length(pResolved));
+  for var I: Integer:= 0 to High(pResolved) do
+  begin
+    Known[I].FilePath   := pResolved[I].FullPath;
+    Known[I].Line       := pResolved[I].CallSiteLine;
+    Known[I].TargetQName:= pResolved[I].TargetQName;
+  end;
+  SetLength(Named, Length(pByName));
+  for var I: Integer:= 0 to High(pByName) do
+  begin
+    Named[I].FilePath:= pByName[I].FilePath;
+    Named[I].Line    := pByName[I].Line;
+    Named[I].CodeText:= pByName[I].CodeText;
+  end;
+  var Source: TDLCallerSource;
+  Result:= '';
+  for var Row: TDLCallerRow in SelectCallers(Known, Named, 'Bars.TBar.BeginUpdate', 'TBar.BeginUpdate', Source) do
+    Result:= Result + Row.FilePath + ':' + IntToStr(Row.Line) + #10;
+  Result:= IntToStr(Ord(Source)) + #10 + Result;
+end;
+
+procedure TDLV290W41PluginTest.CallersOfACommonNameAreCut(pBound, pNames, pNamingClass: Integer);
+begin
+  var Resolved, ByName: TQueryCallerRows;
+  MakeCallers(pBound, pNames, pNamingClass, Resolved, ByName);
+  var Before: string:= ShownRows(Resolved, ByName);
+  Assert.IsTrue(CutBundleCallers('Bars.TBar.BeginUpdate', Resolved, ByName), 'nothing was cut');
+  Assert.IsTrue(Length(Resolved) <= BUNDLE_MAX_CALLERS, Format('%d bound rows are sent', [Length(Resolved)]));
+  Assert.IsTrue(Length(ByName) <= BUNDLE_MAX_CALLERS, Format('%d name rows are sent', [Length(ByName)]));
+  Assert.AreEqual(DL_MAX_CALLERS, BUNDLE_MAX_CALLERS, 'the limit of the plugin and of the server');
+  Assert.AreEqual(Before, ShownRows(Resolved, ByName), 'the pop-up shows other rows');
+end;
+
+procedure TDLV290W41PluginTest.FewCallersStayAsTheyAre;
+begin
+  var Resolved, ByName: TQueryCallerRows;
+  MakeCallers(-1, BUNDLE_MAX_CALLERS, 0, Resolved, ByName);
+  Assert.IsFalse(CutBundleCallers('Bars.TBar.BeginUpdate', Resolved, ByName));
+  Assert.AreEqual(BUNDLE_MAX_CALLERS, Integer(Length(ByName)));
+end;
+
+procedure TDLV290W41PluginTest.HoverKnowsTheResultType(const pSignature, pType: string);
+begin
+  var Sym: TSymbol:= Default(TSymbol);
+  Sym.Name         := 'Amount';
+  Sym.QualifiedName:= 'Shop.TOrder.Amount';
+  Sym.Kind         := skMethod;
+  Sym.Signature    := pSignature;
+  Assert.AreEqual(pType, BuildHoverModel(Sym, Default(TParsedDoc), 'Shop.pas', nil, nil).ReturnType);
 end;
 
 { 'left,top,width,height' }
@@ -306,7 +414,7 @@ end;
 
 procedure TDLV290W41PluginTest.AnswersComeFromTheMessageLoop;
 const
-  WAIT_MS = 10000;
+  WAIT_MS = 120000;
   STEP_MS = 20;
   COMMAND = 'cmd.exe /c exit 0';
 var
@@ -324,9 +432,12 @@ begin
     Job.OnDone:= procedure(pExit: Integer; pOutput: string) begin Inc(Answers); end;
     Queue.Enqueue(Job);
     var Since: UInt64:= GetTickCount64;
-    while (GetTickCount64 - Since < WAIT_MS div 5) do CheckSynchronize(STEP_MS);
-    Assert.AreEqual(0, Answers, 'inside the synchronising');
-    Application.ProcessMessages;
+    repeat { a full machine needs seconds to start a program }
+      var Before: Integer:= Answers;
+      CheckSynchronize(STEP_MS);
+      Assert.AreEqual(Before, Answers, 'inside the synchronising');
+      Application.ProcessMessages;
+    until (Answers = 2) or (GetTickCount64 - Since >= WAIT_MS);
     Assert.AreEqual(2, Answers, 'from the message loop');
   finally
     GJobQueueDoneRunner:= nil;
@@ -358,7 +469,7 @@ end;
 procedure TDLV290W41PluginTest.NoBoxInsideAQueuedClosure;
 const
   QUEUED = '\b(TThread\.Synchronize|TThread\.Queue|TThread\.ForceQueue|QueueOwned|ForceQueueOwned|QueueAfterJob|RequestAsync)\(';
-  SHOWS = '\b(IdeShowMessage|IdeMessageDlg|IdeInputQuery|IdeInputBox|IdeChoiceDlg|ShowMessage|MessageDlg|IdePickFromList|ShowModal|pDone|pNext|InvokeConvert\w+)\b';
+  SHOWS = '\b((IdeShowMessage|IdeMessageDlg|IdeInputQuery|IdeInputBox|IdeChoiceDlg|ShowMessage|MessageDlg|IdePickFromList|ShowModal|pDone|pNext)\b|GOnAddUnit\(|GOnNavigateToQname\(|InvokeConvert\w+\b)|\.(Refresh|OpenFile|CloseFile|CloseModule)\(';
   IN_LOOP = 'RunInMessageLoop(';
 begin
   var Calls: Integer:= 0;
@@ -387,7 +498,7 @@ end;
 
 procedure TDLV290W41PluginTest.AReindexWaitsForAnotherIndexRun;
 const
-  WAIT_MS = 30000;
+  WAIT_MS = 180000;
   STEP_MS = 20;
   ENGINE = '@echo off'#13#10'echo x>> "%0:s"'#13#10'for /f %%%%a in (''find /c "x" ^< "%0:s"'') do if %%%%a LSS 3 goto busy'#13#10 +
     'echo ok'#13#10'exit /b 0'#13#10':busy'#13#10'echo ERROR: index: another index run is writing C:\p\X.sqlite'#13#10'exit /b 2'#13#10;

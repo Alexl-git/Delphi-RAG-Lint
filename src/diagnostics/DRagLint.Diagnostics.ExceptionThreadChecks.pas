@@ -56,10 +56,12 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , System.RegularExpressions
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RefTypeRules
+  , DRagLint.Lint.ThreadGuard
   ;
 
 const
@@ -87,6 +89,8 @@ var
   AllNodes : TList<TTSNode>;
   Node     : TTSNode;
   Reader   : TExprTypeReader;
+  Keeper   : TThreadGuard;
+  LeakWay  : string; { how the first try..except of the routine being judged lets an exception out }
 
   function NodeStr(const N: TTSNode): string;
   var
@@ -161,7 +165,53 @@ var
       if ATry.Child(I).NodeType = 'kExcept' then Exit(True);
   end;
 
-  { True when ANode holds a try..except outside any nested routine or lambda. }
+  { True when the statement, or the statement list, raises on every way through it: a raise behind an if is not judged. }
+  function AlwaysRaises(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull then Exit;
+    if N.NodeType = 'raise' then Exit(True);
+    if not InList(N.NodeType, ['statements', 'statement', 'block', 'exceptionElse']) then Exit;
+    for var K: Integer:= 0 to N.NamedChildCount - 1 do
+      if AlwaysRaises(N.NamedChild(K)) then Exit(True);
+  end;
+
+  { 2.10: how an exception still leaves a try..except; '' when the handlers keep every one. A handler of one class that raises again
+    beside a handler for the rest is taken for intended. }
+  function WayOut(const ATry: TTSNode): string;
+  begin
+    Result:= 'handles only some exception classes';
+    var Behind: Boolean:= False;
+    var EveryClass: TRegEx:= TRegEx.Create('^\s*on\s+(\w+\s*:\s*)?(\w+\.)*(Exception|TObject)\s+do\b', [roIgnoreCase]);
+    for var K: Integer:= 0 to ATry.NamedChildCount - 1 do
+    begin
+      var Part: TTSNode:= ATry.NamedChild(K);
+      if Part.NodeType = 'kExcept' then
+      begin
+        Behind:= True;
+        Result:= ''; { except end; }
+      end
+      else if Behind and InList(Part.NodeType, ['statements', 'exceptionElse', 'raise']) then
+        Exit(if AlwaysRaises(Part) then 'raises the exception again' else '')
+      else if Behind and (Part.NodeType = 'exceptionHandler') then
+      begin
+        if EveryClass.IsMatch(NodeStr(Part)) then
+          Exit(if AlwaysRaises(Part.ChildByField('body')) then 'raises the exception again' else '');
+        Result:= 'handles only some exception classes';
+      end;
+    end;
+  end;
+
+  { True for a try..except that lets no exception out. }
+  function Holds(const ATry: TTSNode): Boolean;
+  begin
+    if not HasExcept(ATry) then Exit(False);
+    var Way: string:= WayOut(ATry);
+    Result:= Way = '';
+    if LeakWay = '' then LeakWay:= Way;
+  end;
+
+  { True when ANode holds a try..except that lets nothing out, outside any nested routine or lambda. }
   function ContainsTryExcept(const ANode: TTSNode): Boolean;
   var
     I: Integer;
@@ -169,7 +219,7 @@ var
     Result:= False;
     if ANode.IsNull then Exit;
     if (ANode.NodeType = 'lambda') or (ANode.NodeType = 'defProc') then Exit;
-    if (ANode.NodeType = 'try') and HasExcept(ANode) then Exit(True);
+    if (ANode.NodeType = 'try') and Holds(ANode) then Exit(True);
     for I:= 0 to ANode.NamedChildCount - 1 do
       if ContainsTryExcept(ANode.NamedChild(I)) then Exit(True);
   end;
@@ -214,7 +264,7 @@ var
     for I:= 0 to ABody.NamedChildCount - 1 do
     begin
       Kid:= ABody.NamedChild(I);
-      if (Kid.NodeType = 'try') and HasExcept(Kid) then Exit(True);
+      if (Kid.NodeType = 'try') and Holds(Kid) then Exit(True);
       { 2.8: a try..except inside the try part of a try..finally guards the work just as well }
       if (Kid.NodeType = 'try') and not WorksInFinally(Kid) and Guarded(Kid.ChildByField('try')) then Exit(True);
       if Kid.NodeType = 'block' then
@@ -224,6 +274,13 @@ var
       else if InList(Kid.NodeType, LOOP_NODES) and ContainsTryExcept(Kid) then
         Exit(True);
     end;
+  end;
+
+  { 2.10 R3: nothing in the body can raise or lets an exception out, or somebody reads FatalException of the class ACls. }
+  function Harmless(const ABody: TTSNode; const ACls: string): Boolean;
+  begin
+    if Keeper = nil then Keeper:= TThreadGuard.Create(AFile, AStore, AFileId, ALibStore);
+    Result:= Keeper.Contained(ABody) or ((ACls <> '') and Keeper.Watched(ACls));
   end;
 
   { The index fact (type_ancestors) on whether ACls descends from AAnc; tdUnknown without a store, without
@@ -305,6 +362,12 @@ var
     end;
   end;
 
+  { What the routine judged last lacks. }
+  function Missing: string;
+  begin
+    Result:= if LeakWay = '' then 'has no top-level try..except' else 'has a try..except that ' + LeakWay;
+  end;
+
   procedure CheckExecute(const ADefProc: TTSNode);
   var
     Hdr, NameN: TTSNode;
@@ -316,8 +379,9 @@ var
     Cls := Canon(NodeStr(NameN.ChildByField('lhs')));
     Meth:= Canon(NodeStr(NameN.ChildByField('rhs')));
     if (Meth <> 'execute') or (not ExecOvr.ContainsKey(Cls)) or (not IsThreadClass(Cls)) then Exit;
-    if not Guarded(ADefProc.ChildByField('body')) then
-      Emit(Hdr, RULE_THREAD, Format('%s.Execute has no top-level try..except -- an exception escaping a TThread ' +
+    LeakWay:= '';
+    if not Guarded(ADefProc.ChildByField('body')) and not Harmless(ADefProc.ChildByField('body'), Cls) then
+      Emit(Hdr, RULE_THREAD, Format('%s.Execute ' + Missing + ' -- an exception escaping a TThread ' +
         'terminates the thread silently (or the process); catch it and report it', [NodeStr(NameN.ChildByField('lhs'))]));
   end;
 
@@ -411,8 +475,9 @@ var
     if Call.IsNull or (Call.NodeType <> 'exprCall') then Exit;
     if not InList(Canon(NodeStr(Call.ChildByField('entity'))), GUARDED_CALLS) then Exit;
     if (Canon(NodeStr(Call.ChildByField('entity'))) = 'ttask.run') and TaskObserved(Call) then Exit;
-    if not Guarded(ALambda.ChildByField('body')) then
-      Emit(ALambda, RULE_THREAD, Format('anonymous method passed to %s has no top-level try..except -- an exception ' +
+    LeakWay:= '';
+    if not Guarded(ALambda.ChildByField('body')) and not Harmless(ALambda.ChildByField('body'), '') then
+      Emit(ALambda, RULE_THREAD, Format('anonymous method passed to %s ' + Missing + ' -- an exception ' +
         'escaping it is lost or kills the worker; catch it inside', [NodeStr(Call.ChildByField('entity'))]));
   end;
 
@@ -685,6 +750,7 @@ begin
   ParentOf:= TDictionary<string, string>.Create;
   ExecOvr := TDictionary<string, Boolean>.Create;
   Reader  := nil;
+  Keeper  := nil;
   try
     AllNodes:= Nodes(PF.Tree.RootNode);
     try
@@ -707,6 +773,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    Keeper.Free;
     Reader.Free;
     ExecOvr.Free;
     ParentOf.Free;

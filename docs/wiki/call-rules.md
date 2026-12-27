@@ -48,9 +48,8 @@ its own parameter does not count. Also silent for
 * a parameter that another routine beside it has too: `ReadString` and `ReadInteger` with a `Section` each;
 * a number in a group of parameters, such as `X, Y: Integer`: a point, a size, a range;
 * the owner of a component, and a parameter whose name says that it is a filler (ADummy, Reserved);
-* routines of an automated test.
-
-A copy of a Windows call, such as `RegOpenKeyExView` with its reserved 0, is reported; annotate it when the shape matters.
+* routines of an automated test;
+* a parameter taken over from a routine of Windows or of the RTL (2.10): `RegOpenKeyExView` calls `RegOpenKeyEx` and hands on its `ulOptions`, always 0. The library routine must have a parameter of that name, and its name must be part of the name of the wrapper. This needs the library index.
 
 ## dataset-active-in-form
 

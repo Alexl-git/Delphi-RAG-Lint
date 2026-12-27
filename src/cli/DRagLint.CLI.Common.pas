@@ -547,6 +547,8 @@ type
     // lint-all --shared-db <db> (repeatable): other project indexes whose findings
     // count as evidence for a closure-dependent review marker on a shared unit.
     SharedDbs: TArray<string>;
+    // lint-all --companion-db <db> (repeatable, 2.10): indexes that hold more heirs of the project's types (speculative-generality).
+    CompanionDbs: TArray<string>;
     // The same scope question for `document --project`, which WRITES rather
     // than reports and so needs it more: without it a YADF run put its only two
     // edits into the vendored DelphiAST checkout. Separate flag from
@@ -1692,14 +1694,8 @@ end;
   AResolveOnly selects the cheap re-derive (minutes) over the re-parse (hours).
   Guarded by tests\autotest\run_resolver_advice_names_project_form.ps1. }
 function IndexRemedyFor(const AStore: ISymbolStore; const ADbPath: string; AResolveOnly: Boolean): string;
-var
-  ScanType: string;
-  Suffix  : string;
 begin
-  ScanType:= '';
-  if AStore <> nil then ScanType:= AStore.GetMetaValue(SCAN_TYPE_KEY);
-  Suffix:= if AResolveOnly then ' --resolve-only' else '';
-  Result:= RenewIndexArgs(ADbPath, AStore, Suffix);
+  Result:= RenewIndexArgs(ADbPath, AStore, if AResolveOnly then ' --resolve-only' else '');
 end;
 
 const

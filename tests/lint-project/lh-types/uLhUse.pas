@@ -23,6 +23,7 @@ implementation
 
 procedure DoWork;
 begin
+  raise Exception.Create('work');
 end;
 
 procedure TWorker.Execute; // TRIGGER-LH-THREAD

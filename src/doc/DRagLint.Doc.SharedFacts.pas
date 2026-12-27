@@ -774,7 +774,7 @@ const
     an entry on its bare qualified name (EntryKey, WithoutConfidence) and by
     UnitVouchable's dotted-prefix walk, which already resolved `Test.Prod.X`. }
   { The confidence suffix a `Covered by:` entry carries when the coverage path
-    was not verified (DRagLint.Doc.SymbolFacts.ComputeCoveredBy). Part of the
+    was not verified (DRagLint.Doc.CoveredBy.ComputeCoveredBy). Part of the
     entry's TEXT, never of its identity or its unit. }
   UNVERIFIED_SUFFIX = ' (unverified)';
   { The engine's own caller label for a call from a program's main block
@@ -2306,6 +2306,7 @@ var
   Row  : TPpRegionRow;
   Path : string;
   Src  : string;
+  Bytes: TBytes;
   Lines: TArray<string>;
   Sb   : TStringBuilder;
   L    : Integer;
@@ -2319,10 +2320,12 @@ begin
     Result.Unreadable:= True;
     Path:= AStore.GetFilePath(AFileId);
     try
-      Src:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Path));
+      Bytes:= TSourceFile.ReadAllBytes(Path);
+      Src:= TEncoding.ANSI.GetString(Bytes);
       if AStore.FileShaMatches(Path, THashSHA2.GetHashString(Src)) then
       begin
-        Lines:= Src.Split([#13#10, #10, #13]);
+        { the hash is of the ANSI text; the lines and names are those of the text as it is encoded (UTF-16, UTF-8) }
+        Lines:= ParsedText(Bytes, Src).Split([#13#10, #10, #13]);
         Sb:= TStringBuilder.Create;
         try
           for Row in Result.Ranges do

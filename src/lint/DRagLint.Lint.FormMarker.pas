@@ -16,7 +16,7 @@ type
   strict private
     FForms: TDictionary<string, TArray<Integer>>; { form file in lower case -> per line of its text the line in the unit; 0 = none }
   public
-    /// <summary>Creates the finder; nothing is read yet.</summary>
+    /// <summary>Constructor. Nothing is read yet.</summary>
     constructor Create;
     /// <summary>Releases what was read.</summary>
     destructor Destroy; override;

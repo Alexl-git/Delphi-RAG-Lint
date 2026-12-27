@@ -244,6 +244,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.RuleCache.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Autofix.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixProof.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.ThreadGuard.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixPlace.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixUsesOrder.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.CommentBlock.pas"/>
@@ -350,6 +351,7 @@
         <DCCReference Include="..\doc\DRagLint.Doc.Batch.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Strip.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Harvest.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.CoveredBy.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.SymbolFacts.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Wiki.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DeadCode.pas"/>
@@ -597,6 +599,13 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewaSameValue.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewaActiveData.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbRules.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.CodePageText.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.DatasetReenter.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.FormComment.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.OwnFaults.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.QueuedWindow.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.RecordResult.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.RegexPerCall.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbIo.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbLockIo.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbUiIo.pas"/>
@@ -938,6 +947,7 @@
         <DCCReference Include="..\report\DRagLint.Report.FontFile.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReplace.pas"/>
         <DCCReference Include="DRagLint.CLI.FormCheck.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormCheckName.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormCheck.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormCheckHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormPicture.pas"/>

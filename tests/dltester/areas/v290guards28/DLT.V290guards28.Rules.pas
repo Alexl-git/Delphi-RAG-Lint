@@ -54,12 +54,21 @@ type
     [TestCase('threads that only ask the application', 'w52_ui,2')]
     [TestCase('number fields and directory searches', 'w52_sql,6')]
     [TestCase('uses clauses of other builds', 'w52_uses,6')]
+    [TestCase('threads that keep every exception in', 'r3_thr,17')]
+    [TestCase('records emptied by hand, blocks that grow', 'r3_mem,15')]
+    [TestCase('forms and sheets that open, cursors of others', 'r3_data,5')]
+    [TestCase('table names of the catalogue, whole statements', 'r3_sql,6')]
+    [TestCase('findings behind a place where an expression finds nothing', 'r3_grp,2')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
+    /// <summary>A memory check that fails in one routine loses the findings of that routine only, and the run names the line.</summary>
+    [Test]
+    procedure OneFailedRoutineCostsOnlyItself;
   end;
 
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -159,6 +168,51 @@ begin
     TDLProcess.PlainDefaults:= False;
     Found.Free;
     Rules.Free;
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TDLTV290Guards28Test.OneFailedRoutineCostsOnlyItself;
+const
+  FAULT_ENV = 'DRAGLINT_TEST_FAULT';
+  LEAK_RULE = 'raw-memory-leak';
+
+  { the lines of the rule, and the message of the row that names a failed check }
+  function LinesOf(const pJson: string; out pNote: string): string;
+  begin
+    Result:= '';
+    pNote := '';
+    var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
+    try
+      Assert.IsTrue(Doc is TJSONArray, 'lint-all --json parsed: ' + pJson.Substring(0, SHOWN_CHARS));
+      for var F: TJSONValue in TJSONArray(Doc) do
+        if F.GetValue<string>('rule', '') = LEAK_RULE then Result:= Result + F.GetValue<Integer>('start_line', 0).ToString + ';'
+        else if F.GetValue<string>('rule', '') = 'rule-skipped-error' then pNote:= pNote + F.GetValue<string>('message', '');
+    finally
+      Doc.Free;
+    end;
+  end;
+
+begin
+  var Work: string:= TDLWorkDir.New('v290guards28');
+  try
+    var Src: string:= TPath.Combine(Work, 'src');
+    TDirectory.CreateDirectory(Src);
+    TFile.Copy(TDLPaths.Repo('tests\lint-project\r3_mem\uWrap.pas'), TPath.Combine(Src, 'uWrap.pas'));
+    var Db: string:= TPath.Combine(Work, 'm.sqlite');
+    TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], Work);
+    var Args: TArray<string>:= ['lint-all', '--db', Db, '--library-db', 'none', '--json', '--quiet', '--rules-dir', TDLPaths.Repo('rules'), '--rule', LEAK_RULE];
+    var Note: string;
+    Assert.AreEqual('58;66;74;', LinesOf(TDLEngine.Run(Args, Work).StdOut, Note), 'the sound run');
+    Assert.AreEqual('', Note, 'nothing fails in the sound run');
+    SetEnvironmentVariable(FAULT_ENV, LEAK_RULE + '@lose');
+    try
+      Assert.AreEqual('58;74;', LinesOf(TDLEngine.Run(Args, Work).StdOut, Note), 'only the routine with the fault is missing');
+    finally
+      SetEnvironmentVariable(FAULT_ENV, nil);
+    end;
+    Assert.IsTrue(Note.Contains('uWrap.pas') and Note.Contains('only the code that starts in line 62'), 'the row names the line: ' + Note);
+  finally
     TDLWorkDir.Drop(Work);
   end;
 end;

@@ -4006,6 +4006,20 @@ var
     end;
   end;
 
+  { The statement N belongs to; N itself outside one. }
+  function StatementOf(const N: TTSNode): TTSNode;
+  begin
+    Result:= N;
+    var Up: TTSNode:= N.Parent;
+    while not Up.IsNull do
+    begin
+      if MatchStr(Up.NodeType, ['block', 'defProc', 'lambda', 'try', 'case', 'for', 'foreach', 'repeat']) then Break;
+      Result:= Up;
+      if MatchStr(Up.NodeType, ['statement', 'assignment', 'if', 'ifElse', 'while']) then Break;
+      Up:= Up.Parent;
+    end;
+  end;
+
   { 1.45 lane la (rows 1, 18-20): the type of an operand. The declared type of a plain
     identifier (LookupType) answers first, exactly as before; an identifier that map cannot
     type (no declaration, or AMBIGUOUS) and every dotted chain or call (`Rec.Total`,
@@ -4643,7 +4657,9 @@ var
             if OperandType(A0, T) then
             begin
               var Tl: string:= LowerCase(Trim(T));
-              if MatchStr(Tl, ['nativeint', 'nativeuint', 'intptr', 'uintptr', 'ptrint', 'ptruint']) and not InNarrowBranch(PF.RawSrc, N.StartByte) then
+              if MatchStr(Tl, ['nativeint', 'nativeuint', 'intptr', 'uintptr', 'ptrint', 'ptruint']) and not InNarrowBranch(PF.RawSrc, N.StartByte)
+                { 2.10: Integer(P) xor Integer(P shr 32): the statement takes the high half too }
+                and not TRegEx.IsMatch(NodeStr(StatementOf(N)), '(?i)\b' + TRegEx.Escape(NodeStr(A0)) + '\s+shr\s+32\b') then
               begin
                 P:= Entity.StartPoint;
                 F:= Default(TLintFinding);
@@ -7686,6 +7702,8 @@ var
   Src     : TBytes;
   PF      : TParsedFile;
   Findings: TList<TLintFinding>;
+  LooseWrites: TArray<TReference>;    { the write refs of this file without a receiver, read once: a unit of 1000 variables has 20000 refs }
+  LooseRead: Boolean;
   DfmRootName, DfmRootType: string;   { #0 = not read yet; '' = no .dfm; '?' = header unreadable }
 
   function NodeStr(const ANode: TTSNode): string;
@@ -7722,9 +7740,14 @@ var
           Bound.AddOrSetValue(R.Id, True);
           if R.Kind = REF_KIND_WRITE then Result:= Result + [R];
         end;
-        for R in AStore.GetReferencesFromFile(AFileId) do
-          if (not Bound.ContainsKey(R.Id)) and (R.Kind = REF_KIND_WRITE) and (R.ReceiverText = '') and SameText(R.NameText, AName) then
-            Result:= Result + [R];
+        if not LooseRead then
+        begin
+          LooseRead:= True;
+          for R in AStore.GetReferencesFromFile(AFileId) do
+            if (R.Kind = REF_KIND_WRITE) and (R.ReceiverText = '') then LooseWrites:= LooseWrites + [R];
+        end;
+        for R in LooseWrites do
+          if SameText(R.NameText, AName) and not Bound.ContainsKey(R.Id) then Result:= Result + [R];
       finally
         Bound.Free;
       end;
@@ -7936,6 +7959,8 @@ begin
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
   DfmRootName:= #0;
+  LooseRead:= False;
+  LooseWrites:= nil;
   Findings:= TList<TLintFinding>.Create;
   try
     CheckGlobalVarDecls(PF.Tree.RootNode);
@@ -12020,7 +12045,7 @@ var
     Leaf:= LowerCase(Trim(ATypeName));
     P:= LastDelimiter('.', Leaf);
     if P > 0 then Leaf:= Copy(Leaf, P + 1, MaxInt);
-    Result:= MatchStr(Leaf, MEM_DATASETS);
+    Result:= MatchStr(Leaf, MEM_DATASETS) or ContainsStr(Leaf, 'memtable');
   end;
 
   { v166 FP166 A2. True when the receiver AVar of the open node N is an
@@ -12062,6 +12087,23 @@ var
     Result:= Reader.Descends(Leaf, 'TDataSet') = tdNo;
   end;
 
+  { 2.10 R3: the declared type of the local AVar is no dataset: a form, a sheet, an XML document with Open or Active. The
+    ancestry has to prove it: a type the index does not know stays reported. }
+  function DeclaredNoDataset(const AVar: string): Boolean;
+  begin
+    var Ty: string;
+    if not LocalTypes.TryGetValue(AVar, Ty) or not TRegEx.IsMatch(Ty, '^[\w.]+$') then Exit(False);
+    var Leaf: string:= Ty.Substring(Ty.LastIndexOf('.') + 1);
+    Result:= (Reader <> nil) and (Reader.Descends(Leaf, 'TDataSet') = tdNo);
+  end;
+
+  { 2.10 R3: AName is a function of this file that makes no object: what it returns belongs to somebody else. }
+  function IsGetterOfFile(const AName: string): Boolean;
+  begin
+    var Def: TMatch:= TRegEx.Match(TEncoding.UTF8.GetString(Src), '^function\s+(?:[\w<>,]+\.)*' + TRegEx.Escape(AName) + '\s*:[^;]*;[\s\S]*?^end;', [roIgnoreCase, roMultiLine]);
+    Result:= Def.Success and not TRegEx.IsMatch(Def.Value, '\b(?:Create|New|Make|Build|Clone|Copy|Open|Alloc)\w*', [roIgnoreCase]);
+  end;
+
   { 2.5 FPFIX25-1: the opened object is not this routine's to close: (a) the function's own Result -- the
     caller receives the open dataset and owns its Close; (b) a receiver whose type, declared in this file,
     is a connection / database / session (TFDConnection.Open, TIBDatabase.Open): no cursor at all. Works
@@ -12083,7 +12125,7 @@ var
     Result or a connection-typed receiver. One predicate, so WalkBody keeps its branch count. }
   function NotACursorToClose(const N: TTSNode; const AVar: string): Boolean;
   begin
-    Result:= IsInMemoryReceiver(N, AVar) or ReceiverNotThisRoutinesCursor(AVar);
+    Result:= IsInMemoryReceiver(N, AVar) or ReceiverNotThisRoutinesCursor(AVar) or DeclaredNoDataset(AVar);
   end;
 
   { 2.9: Last := Q is a second name for the cursor in Q, no owner. An interface variable releases what it holds. }
@@ -12142,6 +12184,11 @@ var
     if SameText(Value, 'nil') then Exit;
     AKnown:= True;
     var Place_: TMatch:= TRegEx.Match(Value, PLACE);
+    if TRegEx.IsMatch(Value, '^Get\w+$', [roIgnoreCase]) and IsGetterOfFile(Value) then
+    begin
+      AName:= '[';
+      Exit(True);
+    end;
     var OfOther: Boolean:= TRegEx.IsMatch(TRegEx.Replace(Value, '\bSelf\s*\.', '', [roIgnoreCase]), '[.\[]');
     if not (Place_.Success and OfOther) then Exit;
     var Name: string:= Place_.Groups[1].Value;
@@ -12195,6 +12242,15 @@ var
     if Result then AVar:= LowerCase(NodeStr(Value));
   end;
 
+  { 2.10 R3: Q.Active := WasActive puts back what the routine found. }
+  function RestoresActive(const N: TTSNode; out AVar: string): Boolean;
+  begin
+    AVar:= '';
+    if N.NodeType <> 'assignment' then Exit(False);
+    var M: string;
+    Result:= DotMethod(N.ChildByField('lhs'), AVar, M) and SameText(M, 'Active') and (N.ChildByField('rhs').NodeType = 'identifier');
+  end;
+
   procedure WalkBody(const N: TTSNode; AInFinally: Boolean);
   var
     I   : Integer;
@@ -12222,7 +12278,7 @@ var
          and not NotACursorToClose(N.ChildByField('lhs'), V) then
         Opened.Add(V, N.StartPoint);
     end
-    else if IsActiveAssign(N, False, V) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
+    else if (IsActiveAssign(N, False, V) or RestoresActive(N, V)) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
     else if IsActiveAssign(N, False, V) and not Opened.ContainsKey(V) then PreClosed.AddOrSetValue(V, True);
     { Checked SEPARATELY, not as an else-arm: the branch above already consumed
       the DotMethod result for the Open/Close names, and a Free would otherwise
@@ -13537,6 +13593,28 @@ var
       else if N.NamedChild(I).NodeType <> 'defProc' then DropOwnNames(N.NamedChild(I), ASet);
   end;
 
+  { The names used below N. }
+  procedure CollectNames(const N: TTSNode; const ANames: TDictionary<string, Boolean>);
+  begin
+    if N.NodeType = 'identifier' then ANames.AddOrSetValue(LowerCase(NodeStr(N)), True);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectNames(N.NamedChild(I), ANames);
+  end;
+
+  { The virtual methods the index knows for AClass and its ancestors, as far as ABody names them. One question to the index per
+    ancestor for each method: a control has hundreds of them, a constructor names a few. }
+  procedure AddNamedFromStore(const AClass: string; const ABody: TTSNode; const ASet: TDictionary<string, Boolean>);
+  begin
+    if (AStore = nil) or ABody.IsNull then Exit;
+    var Named: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+    try
+      CollectNames(ABody, Named);
+      for var Vn: string in AStore.GetVirtualMethodsIncludingAncestors(AClass, AFileId) do
+        if Named.ContainsKey(LowerCase(Vn)) then AddFromStore(AClass, LowerCase(Vn), ASet);
+    finally
+      Named.Free;
+    end;
+  end;
+
   { Pass 2: walk constructor implementations, resolve their class's virtual set. }
   procedure CheckCtors(const N: TTSNode);  // dl:ok deep-nesting@b3f1 -- REVIEWED 2026-11-21 SLZ-S04: 7 deep; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
@@ -13574,9 +13652,7 @@ var
               try
                 if VirtByClass.TryGetValue(CName, Setm) then
                   for var Kn in Setm.Keys do Eff.AddOrSetValue(Kn, Setm[Kn]);
-                if AStore <> nil then
-                  for var Vn in AStore.GetVirtualMethodsIncludingAncestors(NodeStr(Lhs), AFileId) do
-                    AddFromStore(NodeStr(Lhs), LowerCase(Vn), Eff);
+                AddNamedFromStore(NodeStr(Lhs), N.ChildByField('body'), Eff);
                 DropOwnNames(N, Eff);
                 if Eff.Count > 0 then
                 begin

@@ -605,7 +605,7 @@ const
   SHORT_NAMES: array[0..2] of string = ('R', 'Q', 'J');
   LONG_NAMES : array[0..2] of string = ('RANGECHECKS', 'OVERFLOWCHECKS', 'WRITEABLECONST');
 begin
-  var Name: string:= TRegEx.Match(TextOf(ADirective, ASource), '^\{\$([A-Za-z]+)').Groups[1].Value;
+  var Name: string:= TRegEx.Match(TextOf(ADirective, ASource), '^\W*([A-Za-z]*)').Groups[1].Value;
   var Idx: Integer:= Max(IndexText(Name, SHORT_NAMES), IndexText(Name, LONG_NAMES));
   if Idx < 0 then Exit(False);
   { between PUSHOPT and POPOPT every switch comes back by itself }

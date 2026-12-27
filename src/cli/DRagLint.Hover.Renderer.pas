@@ -282,6 +282,7 @@ uses
   , System.RegularExpressions
   , System.StrUtils
   , System.Generics.Collections
+  , DRagLint.Doc.CoveredBy
   , DRagLint.Doc.Regions
   , DRagLint.Doc.Wiki      { R3: a dl:wiki BODY never goes in a popup }
   ;
@@ -814,7 +815,7 @@ begin
       SB.AppendLine('');
       SB.AppendLine('**Analysis facts:**');
       for var FactLine in AFactLines do
-        SB.AppendLine('- ' + FactLine);
+        SB.AppendLine('- ' + HoverFact(FactLine));
     end;
     // v(ADP3 T1) review fix (finding 1b): strip just the AUTO_BEGIN/AUTO_END
     // fence markers, keep the facts lines between them.
@@ -919,7 +920,7 @@ begin
     for i:= 0 to High(AFactLines) do
     begin
       if i > 0 then SB.Append(',');
-      SB.Append(Format('"%s"', [JsonEscape(AFactLines[i])]));
+      SB.Append(Format('"%s"', [JsonEscape(HoverFact(AFactLines[i]))]));
     end;
     SB.Append('],');
     { v152 HBHOVER: the writer list, already JSON (built from check-init's own renderer, so its
@@ -961,7 +962,8 @@ var
 begin
   Result:= '';
   CloseParen:= LastDelimiter(')', ASig);
-  if CloseParen = 0 then Exit;
+  { a function without parameters has the signature ': Double' }
+  if (CloseParen = 0) and not Trim(ASig).StartsWith(':') then Exit;
   Tail:= Copy(ASig, CloseParen + 1, MaxInt);
   ColonP:= Pos(':', Tail);
   if ColonP = 0 then Exit;

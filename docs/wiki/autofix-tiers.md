@@ -20,6 +20,8 @@ drag-lint lint-all --db <db> --fix --apply         (writes the certain edits)
 drag-lint rules --json                             (fix_tier per rule: auto, auto-guarded, possible, resolver-certain, suggestion, none)
 ```
 Every text run ends with one line: `fix: N certain (applied|dry run), M possible (<reason>=k, ...), K suggestion`.
+When two certain fixes rewrite the same code, one run writes one of them and the line says so:
+`fix: 2 certain (1 applied, 1 left for the next --fix run), ...`. Run `--fix` again for the other.
 
 ## The safety nets (possible_reason)
 - `rtti-mapped` -- the field (or its class) carries an attribute: RTTI or an ORM may read it by name.

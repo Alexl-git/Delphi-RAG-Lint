@@ -13,6 +13,9 @@ type
     HitPanelLow: TEdit;
     HitPanelWide: TEdit;
     OkInPanel: TEdit;
+    Usual: TDBCtrlGrid;
+    HitUsual: TEdit;
+    OkUsual: TEdit;
   end;
 
 var

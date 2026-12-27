@@ -718,7 +718,7 @@ begin
   var Masked:= Copy(FSource.Masked, A, B - A);
   for var Other in FMembers do
     if not MatchText(Other.Kind, ['method', 'property', 'field', 'function', 'procedure', 'constructor', 'destructor']) and
-       TRegEx.IsMatch(Masked, '\b' + TRegEx.Escape(Other.Name) + '\b', [roIgnoreCase]) then Exit(True);
+       TRegEx.IsMatch(Masked, NamePattern('\b' + TRegEx.Escape(Other.Name) + '\b'), [roIgnoreCase]) then Exit(True);
 end;
 
 function TIfacePlanner.RefuseClass: Boolean;  // dl:ok too-many-exit-points@bb67 -- one guard per named refusal, in the documented order: the exits are the contract
@@ -802,7 +802,7 @@ begin
       Refuse(Chain, 'the class does not implement IInterface; --reparent-interfaced makes its parent TInterfacedObject');
       Exit;
     end;
-    if FOpts.NoRefCount and not TRegEx.IsMatch(FSource.Masked, '\bSystem\.Generics\.Defaults\b', [roIgnoreCase]) then
+    if FOpts.NoRefCount and not TRegEx.IsMatch(FSource.Masked, NamePattern('\bSystem\.Generics\.Defaults\b'), [roIgnoreCase]) then
     begin
       Refuse('base-unit-missing', 'norefcount makes the parent TSingletonImplementation: add System.Generics.Defaults to the unit''s uses first');
       Exit;
@@ -827,7 +827,7 @@ begin
   pAfter := '';
   var A:= FSource.OffsetOf(FClass.StartLine, FClass.StartCol);
   var B:= FSource.OffsetOf(FClass.EndLine, FClass.EndCol);
-  var M:= TRegEx.Match(Copy(FSource.Masked, A, B - A), '^\w+\s*=\s*(packed\s+)?class(\s+(abstract|sealed))?(\s*\()?', [roIgnoreCase]);
+  var M:= TRegEx.Match(Copy(FSource.Masked, A, B - A), NamePattern('^\w+\s*=\s*(packed\s+)?class(\s+(abstract|sealed))?(\s*\()?'), [roIgnoreCase]);
   Result:= M.Success;
   if not Result then Exit;
   var After:= A + M.Index - 1 + M.Length;
@@ -920,8 +920,8 @@ begin
   begin
     var Before:= Copy(FSource.Masked, 1, FSource.OffsetOf(FClasses[First].StartLine, 1) - 1);
     for var C in FClasses do
-      if TRegEx.IsMatch(Body, '\b' + TRegEx.Escape(C.Name) + '\b', [roIgnoreCase]) and
-         not TRegEx.IsMatch(Before, '\b' + TRegEx.Escape(C.Name) + '\s*=\s*class\s*;', [roIgnoreCase]) then
+      if TRegEx.IsMatch(Body, NamePattern('\b' + TRegEx.Escape(C.Name) + '\b'), [roIgnoreCase]) and
+         not TRegEx.IsMatch(Before, NamePattern('\b' + TRegEx.Escape(C.Name) + '\s*=\s*class\s*;'), [roIgnoreCase]) then
       begin
         Forward_:= Forward_ + Pad + C.Name + ' = class;' + Eol;
         FPlan.NeedsForward:= True;
@@ -1143,7 +1143,7 @@ begin
     Result:= 'not-public';
     pReason:= 'it would widen the member''s visibility';
   end
-  else if pM.IsClassMethod or TRegEx.IsMatch(Slice(pM), '^(class|constructor|destructor|operator)\b', [roIgnoreCase]) then
+  else if pM.IsClassMethod or TRegEx.IsMatch(Slice(pM), NamePattern('^(class|constructor|destructor|operator)\b'), [roIgnoreCase]) then
   begin
     Result:= 'class-member';
     pReason:= 'class methods, constructors and destructors do not go in an interface';
@@ -1459,7 +1459,7 @@ begin
   Result:= '';
   if not TFile.Exists(pProject) then Exit;
   if not SameText(ExtractFileExt(pProject), '.dproj') then Exit(pProject);
-  var M:= TRegEx.Match(TSourceFile.ReadAllText(pProject), '<MainSource>\s*([^<]*?\.\w+)\s*</MainSource>', [roIgnoreCase]);
+  var M:= TRegEx.Match(TSourceFile.ReadAllText(pProject), NamePattern('<MainSource>\s*([^<]*?\.\w+)\s*</MainSource>'), [roIgnoreCase]);
   if M.Success then Result:= ExpandFileName(TPath.Combine(ExtractFilePath(pProject), M.Groups[1].Value));
 end;
 
@@ -1475,15 +1475,15 @@ begin
   var B:= FSource.OffsetOf(pM.EndLine, pM.EndCol);
   var H:= HeaderEnd(A, B);
   var Masked:= Copy(FSource.Masked, A, B - A);
-  if TRegEx.IsMatch(Masked, '\b(index|stored|nodefault|implements|dispid|readonly|writeonly)\b', [roIgnoreCase]) or
-     TRegEx.IsMatch(Copy(FSource.Masked, A, H - A), '\bdefault\b', [roIgnoreCase]) then
+  if TRegEx.IsMatch(Masked, NamePattern('\b(index|stored|nodefault|implements|dispid|readonly|writeonly)\b'), [roIgnoreCase]) or
+     TRegEx.IsMatch(Copy(FSource.Masked, A, H - A), NamePattern('\bdefault\b'), [roIgnoreCase]) then
   begin
     pKind:= 'property-specifier';
     pReason:= 'an interface property takes only read and write';
     Exit;
   end;
-  var Bad:= not TRegEx.IsMatch(Masked, '\b(read|write)\b', [roIgnoreCase]);
-  for var Am in TRegEx.Matches(Masked, '\b(read|write)\s+([\w.]+)', [roIgnoreCase]) do
+  var Bad:= not TRegEx.IsMatch(Masked, NamePattern('\b(read|write)\b'), [roIgnoreCase]);
+  for var Am in TRegEx.Matches(Masked, NamePattern('\b(read|write)\s+([\w.]+)'), [roIgnoreCase]) do
   begin
     var Found:= False;
     for var Acc in FMembers do
@@ -1502,7 +1502,7 @@ begin
     Exit;
   end;
   pDecl:= Copy(FSource.Text, A, H - A + 1);
-  if TRegEx.IsMatch(Copy(FSource.Masked, H + 1, B - H - 1), '\bdefault\b', [roIgnoreCase]) then pDecl:= pDecl + ' default;';
+  if TRegEx.IsMatch(Copy(FSource.Masked, H + 1, B - H - 1), NamePattern('\bdefault\b'), [roIgnoreCase]) then pDecl:= pDecl + ' default;';
   Result:= True;
 end;
 
@@ -1599,7 +1599,7 @@ begin
   pLen:= 0;
   if pTo <= pFrom then Exit;
   for var M in TRegEx.Matches(Copy(pMasked, pFrom, pTo - pFrom),
-    '\b' + TRegEx.Escape(pParam) + '\s*:\s*((?:\w+\s*\.\s*)*' + TRegEx.Escape(pType) + ')\b', [roIgnoreCase]) do
+    NamePattern('\b' + TRegEx.Escape(pParam) + '\s*:\s*((?:\w+\s*\.\s*)*' + TRegEx.Escape(pType) + ')\b'), [roIgnoreCase]) do
   begin
     Inc(Result);
     pAt:= pFrom + M.Groups[1].Index - 1;
@@ -1650,7 +1650,7 @@ begin
       var H:= MaskedHeaderEnd(Src.Masked, From, Upto);
       if H > 0 then
         Result:= TRegEx.IsMatch(Copy(Src.Masked, H + 1, Upto - H - 1),
-          '^\s*(\w+\s*;\s*)*begin\s+Result\s*:=\s*-1\s*;?\s*end\s*;\s*$', [roIgnoreCase]);
+          NamePattern('^\s*(\w+\s*;\s*)*begin\s+Result\s*:=\s*-1\s*;?\s*end\s*;\s*$'), [roIgnoreCase]);
     finally
       Src.Free;
     end;
@@ -1821,7 +1821,7 @@ begin
       try
         var A:= Src.OffsetOf(Row.StartLine, Row.StartCol);
         var B:= Src.OffsetOf(Row.EndLine, Row.EndCol);
-        if TRegEx.IsMatch(Copy(Src.Masked, A, B - A), '\b(procedure|function)\s+' + TRegEx.Escape(pIface) + '\s*\.\s*\w+\s*=', [roIgnoreCase]) then
+        if TRegEx.IsMatch(Copy(Src.Masked, A, B - A), NamePattern('\b(procedure|function)\s+' + TRegEx.Escape(pIface) + '\s*\.\s*\w+\s*='), [roIgnoreCase]) then
           Exit(Row.Name);
       finally
         Src.Free;
@@ -1860,18 +1860,18 @@ class function TIfacePlanner.ForeignUse(pSrc: TMaskedSource; pFrom, pTo: Integer
 begin
   Result:= 0;
   var Body:= Copy(pSrc.Masked, pFrom, pTo - pFrom);
-  for var M in TRegEx.Matches(Body, '\b' + TRegEx.Escape(pParam) + '\b', [roIgnoreCase]) do
+  for var M in TRegEx.Matches(Body, NamePattern('\b' + TRegEx.Escape(pParam) + '\b'), [roIgnoreCase]) do
   begin
     var Before:= TrimRight(Copy(Body, 1, M.Index - 1));
     var After:= Copy(Body, M.Index + M.Length, MaxInt);
     if EndsStr('.', Before) then Continue; { X.p: a member of something else }
-    var Member:= TRegEx.Match(After, '^\s*\.\s*(\w+)');
+    var Member:= TRegEx.Match(After, NamePattern('^\s*\.\s*(\w+)'));
     if Member.Success then
     begin
       if MatchText(Member.Groups[1].Value, pMembers) then Continue;
     end
-    else if TRegEx.IsMatch(After, '^\s*(=|<>)\s*nil\b', [roIgnoreCase]) or TRegEx.IsMatch(Before, '\bnil\s*(=|<>)$', [roIgnoreCase]) or
-      (TRegEx.IsMatch(Before, '\bAssigned\s*\($', [roIgnoreCase]) and TRegEx.IsMatch(After, '^\s*\)')) then Continue;
+    else if TRegEx.IsMatch(After, NamePattern('^\s*(=|<>)\s*nil\b'), [roIgnoreCase]) or TRegEx.IsMatch(Before, NamePattern('\bnil\s*(=|<>)$'), [roIgnoreCase]) or
+      (TRegEx.IsMatch(Before, NamePattern('\bAssigned\s*\($'), [roIgnoreCase]) and TRegEx.IsMatch(After, '^\s*\)')) then Continue;  // dl:ok regex-created-in-loop@1120 -- REVIEWED 2026-12-27 TAILS300: one pass per use of one parameter in one routine
     Exit(pFrom + M.Index - 1);
   end;
 end;
@@ -2004,17 +2004,17 @@ begin
     if DeclHead = 0 then DeclHead:= DeclTo;
     var Head:= Copy(Src.Masked, DeclFrom, DeclHead - DeclFrom);
     var PEsc:= TRegEx.Escape(FPlan.Param);
-    if TRegEx.IsMatch(Head, '\b(var|out)\s+(\w+\s*,\s*)*' + PEsc + '\b', [roIgnoreCase]) then
+    if TRegEx.IsMatch(Head, NamePattern('\b(var|out)\s+(\w+\s*,\s*)*' + PEsc + '\b'), [roIgnoreCase]) then
     begin
       Refuse('var-param', 'a var or out parameter needs each caller''s variable to be of the interface type');
       Exit;
     end;
-    if TRegEx.IsMatch(Head, '(,\s*' + PEsc + '\s*[:,])|(\b' + PEsc + '\s*,)', [roIgnoreCase]) then
+    if TRegEx.IsMatch(Head, NamePattern('(,\s*' + PEsc + '\s*[:,])|(\b' + PEsc + '\s*,)'), [roIgnoreCase]) then
     begin
       Refuse('param-group', Format('%s shares its type with another parameter; give it a declaration of its own first', [FPlan.Param]));
       Exit;
     end;
-    if RVirt or TRegEx.IsMatch(RDir, '\b(virtual|dynamic|override|abstract|message)\b', [roIgnoreCase]) then
+    if RVirt or TRegEx.IsMatch(RDir, NamePattern('\b(virtual|dynamic|override|abstract|message)\b'), [roIgnoreCase]) then
     begin
       Refuse('virtual-method', 'an override and its base keep one signature: retype them together by hand');
       Exit;

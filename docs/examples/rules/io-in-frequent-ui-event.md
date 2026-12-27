@@ -103,7 +103,7 @@ begin
       Lines.LoadFromFile('status.txt', TEncoding.UTF8);
       FText := Lines.Text;
     except
-      on E: EStreamError do
+      on E: Exception do
         FText := E.Message;
     end;
   finally

@@ -138,7 +138,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Variants,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite, DRagLint.Core.Model;
+  DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite, DRagLint.Core.Model;
 
 const
   CCrLf            = #13#10;
@@ -327,7 +327,7 @@ begin
   try
     Result.Connection:= FConn;
     Result.SQL.Text:= pSql;
-    for var I:= 0 to High(pArgs) do Result.Params[I].Value:= pArgs[I];
+    for var I:= 0 to High(pArgs) do BindParam(Result.Params[I], pArgs[I]);
     Result.Open;
   except
     Result.Free;
@@ -350,7 +350,7 @@ end;
 procedure TXsPlanner.CheckRequest;
 begin
   if Length(FReq.Members) = 0 then Refuse(xsrBadRequest, 'no member to pull up', []);
-  if not TRegEx.IsMatch(FReq.BaseName, '^[A-Za-z_][A-Za-z0-9_]*$') then
+  if not TRegEx.IsMatch(FReq.BaseName, NamePattern('^[A-Za-z_][A-Za-z0-9_]*$')) then
     Refuse(xsrBadRequest, 'the base name "%s" is not an identifier', [FReq.BaseName]);
 end;
 
@@ -478,7 +478,7 @@ end;
 function GapKeyword(const pGap: string): string;
 begin
   Result:= '';
-  for var M in TRegEx.Matches(pGap, '\b(private|protected|public|published|automated|var|const|type|threadvar|resourcestring)\b',
+  for var M in TRegEx.Matches(pGap, NamePattern('\b(private|protected|public|published|automated|var|const|type|threadvar|resourcestring)\b'),
     [roIgnoreCase]) do
     Result:= LowerCase(M.Value);
 end;
@@ -557,7 +557,7 @@ begin
       var B:= FSrc.OffsetOf(M.EndLine, M.EndCol);
       var Decl:= Copy(FSrc.Masked, A, B - A);
       for var N in Names do
-        if TRegEx.IsMatch(Decl, '\b' + TRegEx.Escape(N) + '\b', [roIgnoreCase]) then
+        if TRegEx.IsMatch(Decl, NamePattern('\b' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) then
           Refuse(xsrNamesOwnScope, '%s names %s, which is not declared in front of %s', [M.Name, N, FReq.BaseName]);
     end;
 end;
@@ -715,7 +715,7 @@ begin
   var A:= FSrc.OffsetOf(FStartLine, FStartCol);
   var B:= FSrc.OffsetOf(FEndLine, 1) + 1;
   var Masked:= Copy(FSrc.Masked, A, B - A);
-  var M:= TRegEx.Match(Masked, '^\w+\s*(<[^<>]*>)?\s*=\s*(packed\s+)?class(\s+(abstract|sealed|helper))?', [roIgnoreCase]);
+  var M:= TRegEx.Match(Masked, NamePattern('^\w+\s*(<[^<>]*>)?\s*=\s*(packed\s+)?class(\s+(abstract|sealed|helper))?'), [roIgnoreCase]);
   if not M.Success then Refuse(xsrUnparsedShape, 'the header of %s is not `%s = class...` (%s)', [FName, FName, Place(FStartLine)]);
   { a group that took no part in the match is not in Groups at all (its Count stops at the last one that did) }
   var HasGen:= (M.Groups.Count > 1) and (M.Groups[1].Length > 0);
@@ -759,7 +759,7 @@ begin
   var S:= P + 1;
   while (S <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[S], [' ', #9, #13, #10]) do Inc(S);
   var E:= S;
-  while (E <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[E], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(E);
+  while (E <= Length(FSrc.Masked)) and (IsNameChar(FSrc.Masked[E]) or (FSrc.Masked[E] = '.')) do Inc(E);
   var Entry:= Copy(FSrc.Text, S, E - S);
   if (First.Ordinal <> 0) or (Entry = '') or ((E <= Length(FSrc.Masked)) and (FSrc.Masked[E] = '<')) then
     Refuse(xsrUnparsedShape, 'the heritage of %s is not understood (%s)', [FName, Place(FStartLine)]);
@@ -792,7 +792,7 @@ begin
     var S:= P + 1;
     while (S <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[S], [' ', #9]) do Inc(S);
     var E:= S;
-    while (E <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[E], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(E);
+    while (E <= Length(FSrc.Masked)) and (IsNameChar(FSrc.Masked[E]) or (FSrc.Masked[E] = '.')) do Inc(E);
     Old:= Copy(FSrc.Text, S, E - S);
     var Close:= E;
     while (Close <= Length(FSrc.Masked)) and CharInSet(FSrc.Masked[Close], [' ', #9]) do Inc(Close);
@@ -812,7 +812,7 @@ begin
     Ins.Text:= '(' + FReq.BaseName + ')';
     FEdits.Add(Ins);
   end;
-  var F:= TRegEx.Match(Copy(FSrc.Masked, P, CHeaderScanChars), '^\s*for\s+([A-Za-z_][\w.]*(<[^<>]*>)?)', [roIgnoreCase]);
+  var F:= TRegEx.Match(Copy(FSrc.Masked, P, CHeaderScanChars), NamePattern('^\s*for\s+([A-Za-z_][\w.]*(<[^<>]*>)?)'), [roIgnoreCase]);
   if not F.Success then Refuse(xsrUnparsedShape, 'the helper %s names no `for` type (%s)', [FName, Place(FStartLine)]);
   var ForType:= Copy(FSrc.Text, P + F.Groups[1].Index - 1, F.Groups[1].Length);
   pPlan.Ancestor:= Old;
@@ -902,7 +902,7 @@ begin
   pCol:= 0;
   var A:= FSrc.OffsetOf(pM.ImplLine, 1);
   var Hit:= TRegEx.Match(Copy(FSrc.Masked, A, CHeaderScanChars),
-    '\b' + TRegEx.Escape(FName) + '\s*(<[^<>]*>)?\s*\.\s*' + TRegEx.Escape(pM.Name) + '\b', [roIgnoreCase]);
+    NamePattern('\b' + TRegEx.Escape(FName) + '\s*(<[^<>]*>)?\s*\.\s*' + TRegEx.Escape(pM.Name) + '\b'), [roIgnoreCase]);
   Result:= Hit.Success;
   if not Result then Exit;
   var At:= A + Hit.Index - 1;
@@ -930,7 +930,7 @@ begin
     Refuse(xsrBadRequest, 'the base unit "%s" is not a unit name', [FReq.BaseUnit]);
   if not SameText(ExtractFileExt(FPath), '.pas') then
     Refuse(xsrUnparsedShape, '%s is declared in a program, not a unit; --base-unit needs a unit', [FQName]);
-  var Impl:= TRegEx.Match(FSrc.Masked, '\bimplementation\b', [roIgnoreCase]);
+  var Impl:= TRegEx.Match(FSrc.Masked, NamePattern('\bimplementation\b'), [roIgnoreCase]);
   if Impl.Success and (FSrc.OffsetOf(FStartLine, FStartCol) > Impl.Index) then
     Refuse(xsrUnparsedShape, '%s is declared in the implementation section; --base-unit needs an interface class', [FQName]);
   FTargetPath:= '';
@@ -1198,7 +1198,7 @@ begin
   var Lines:= TList<string>.Create;
   var Gone:= TList<Integer>.Create;
   try
-    var HeaderRx:= TRegEx.Create('^(class\s+)?(function|procedure|constructor|destructor)\b', [roIgnoreCase]);
+    var HeaderRx:= TRegEx.Create(NamePattern('^(class\s+)?(function|procedure|constructor|destructor)\b'), [roIgnoreCase]);
     for var M in FMembers do
     begin
       if not M.Pulled or not M.IsRoutine or (M.ImplLine = 0) then Continue;
@@ -1404,10 +1404,10 @@ begin
   try
     var Eol:= if Tgt.Text.Contains(CCrLf) then CCrLf else #10;
     var T0:= Tgt.Text;
-    var Impl:= TRegEx.Match(Tgt.Masked, '^[ \t]*implementation\b', [roIgnoreCase, roMultiLine]);
+    var Impl:= TRegEx.Match(Tgt.Masked, NamePattern('^[ \t]*implementation\b'), [roIgnoreCase, roMultiLine]);
     if not Impl.Success then Refuse(xsrUnparsedShape, '%s has no implementation section', [ExtractFileName(FTargetPath)]);
     var ImplIdx:= LineIndexAt(Tgt.Masked, Impl.Index);
-    var Stop:= TRegEx.Match(Tgt.Masked, '^[ \t]*(initialization|finalization)\b', [roIgnoreCase, roMultiLine]);
+    var Stop:= TRegEx.Match(Tgt.Masked, NamePattern('^[ \t]*(initialization|finalization)\b'), [roIgnoreCase, roMultiLine]);
     if not Stop.Success or (Stop.Index < Impl.Index) then
     begin
       Stop:= TRegEx.Match('', 'x');

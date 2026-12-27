@@ -59,7 +59,8 @@ type
 /// path, a junction and 8.3 names lead to the same folder. A folder that cannot be opened counts by its path.</param>
 /// <returns>The held lock. It is given back when the last reference goes, in the thread that took it.</returns>
 /// <exception cref="EFileBusy">Another program held the lock for 30 s, or for 2 s in the main thread of a program with windows.</exception>
-/// <remarks>A named mutex, for all sessions of the machine; the same thread may take it again (WriteFileAtomic does). Read the file
+/// <remarks>Named mutexes, for all sessions of the machine; the same thread may take them again (WriteFileAtomic does). A 2.9 program that
+/// uses the same spelling of the path is held off too. Read the file
 /// AFTER taking it: what was read before may be old. Show no dialog while it is held. A holder that dies gives it back.</remarks>
 function LockForUpdate(const APath: string): IInterface;
 
@@ -158,11 +159,11 @@ function ConvertStringSecurityDescriptorToSecurityDescriptorW(StringSecurityDesc
 function CreateMutexExW(lpMutexAttributes: PSecurityAttributes; lpName: LPCWSTR; dwFlags, dwDesiredAccess: DWORD): THandle; stdcall; external kernel32;
 
 type
-  { The held mutex of one file }
+  { The held mutexes of one file, in the order they were taken }
   TUpdateLock = class(TInterfacedObject)
   strict private
-    FMutex: THandle;
-    FHeld : Boolean;
+    FHeld: TArray<THandle>;
+    procedure Take(const APath, AName: string; AAttributes: PSecurityAttributes);
   public
     constructor Create(const APath: string);
     destructor Destroy; override;
@@ -215,10 +216,19 @@ begin
   Result:= if Result = '' then PathKey(APath) else Result + '|' + LongName(Full).ToLowerInvariant;
 end;
 
-{ A backslash is not allowed in the name and MAX_PATH is its limit: hence the hash. }
-function MutexName(const APath: string): string;
+{ The mutexes of the file. The first is made of the path as it is written and is the only one that 2.9 knows: a 2.9 program and this one
+  hold each other off when both use one spelling. The second is the one of all spellings. This order matters: a folder that is not there
+  yet has no key, so a program that makes it holds only the first one and asks for the second one later, in WriteFileAtomic. In the other
+  order somebody could hold the second one by then and wait for the first. A backslash is not allowed in the name and MAX_PATH is its
+  limit: hence the hash. }
+function MutexNames(const APath: string): TArray<string>;
+const
+  PREFIX = 'Global\drag-lint-file-';
 begin
-  Result:= 'Global\drag-lint-file-' + THashSHA2.GetHashString(LockKey(APath));
+  var LFolder: string:= LockKey(APath);
+  var LWritten: string:= PathKey(APath);
+  Result:= [PREFIX + THashSHA2.GetHashString(LWritten)];
+  if LFolder <> LWritten then Result:= Result + [PREFIX + THashSHA2.GetHashString(LFolder)];
 end;
 
 function WaitLimitMs: Cardinal;
@@ -233,6 +243,20 @@ begin
   Result:= (Answer = WAIT_OBJECT_0) or (Answer = WAIT_ABANDONED);
 end;
 
+procedure TUpdateLock.Take(const APath, AName: string; AAttributes: PSecurityAttributes);
+begin
+  var LMutex: THandle:= CreateMutexExW(AAttributes, PChar(AName), 0, LOCK_RIGHTS);
+  if LMutex = 0 then
+    raise EFileBusy.CreateFmt('%s was not changed: it cannot be locked against other programs (%s)', [APath, SysErrorMessage(GetLastError)]);
+  if not TakeMutex(LMutex) then
+  begin
+    CloseHandle(LMutex);
+    raise EFileBusy.CreateFmt('%s was not changed: another drag-lint program is changing it and was not ready after %d s. Try again',
+      [APath, WaitLimitMs div MS_PER_SECOND]);
+  end;
+  FHeld:= FHeld + [LMutex];
+end;
+
 constructor TUpdateLock.Create(const APath: string);
 begin
   inherited Create;
@@ -240,22 +264,19 @@ begin
   Attributes.nLength:= SizeOf(Attributes);
   if not ConvertStringSecurityDescriptorToSecurityDescriptorW(LOCK_ACCESS, SDDL_REVISION, Attributes.lpSecurityDescriptor, nil) then RaiseLastOSError;
   try
-    FMutex:= CreateMutexExW(@Attributes, PChar(MutexName(APath)), 0, LOCK_RIGHTS);
-    if FMutex = 0 then
-      raise EFileBusy.CreateFmt('%s was not changed: it cannot be locked against other programs (%s)', [APath, SysErrorMessage(GetLastError)]);
+    for var LName: string in MutexNames(APath) do Take(APath, LName, @Attributes);
   finally
     LocalFree(HLOCAL(Attributes.lpSecurityDescriptor));
   end;
-  FHeld:= TakeMutex(FMutex);
-  if not FHeld then
-    raise EFileBusy.CreateFmt('%s was not changed: another drag-lint program is changing it and was not ready after %d s. Try again',
-      [APath, WaitLimitMs div MS_PER_SECOND]);
 end;
 
 destructor TUpdateLock.Destroy;
 begin
-  if FHeld then ReleaseMutex(FMutex);
-  if FMutex <> 0 then CloseHandle(FMutex);
+  for var I: Integer:= High(FHeld) downto 0 do
+  begin
+    ReleaseMutex(FHeld[I]);
+    CloseHandle(FHeld[I]);
+  end;
   inherited Destroy;
 end;
 
@@ -290,13 +311,16 @@ begin
   Result:= FileExists(APath);
   if not Result then
   begin
-    { a saver at work holds the mutex; without one there is none to open }
-    var Mutex: THandle:= OpenMutex(LOCK_RIGHTS, False, PChar(MutexName(APath)));
-    if Mutex <> 0 then
-    try
-      if TakeMutex(Mutex) then ReleaseMutex(Mutex);
-    finally
-      CloseHandle(Mutex);
+    { a saver at work holds a mutex; without one there is none to open }
+    for var LName: string in MutexNames(APath) do
+    begin
+      var Mutex: THandle:= OpenMutex(LOCK_RIGHTS, False, PChar(LName));
+      if Mutex = 0 then Continue;
+      try
+        if TakeMutex(Mutex) then ReleaseMutex(Mutex);
+      finally
+        CloseHandle(Mutex);
+      end;
     end;
     Result:= FileExists(APath);
     var Start: UInt64:= GetTickCount64;

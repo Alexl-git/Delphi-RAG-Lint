@@ -22,8 +22,12 @@ without `--jobs`; with it the first row holds all four); see [lint-all-speed](li
 
 ## How many
 
-- `--jobs` takes a number from 1 to 32. Anything else is refused with exit code 2. Without `--jobs` one process does
-  everything. There are never more processes than files.
+- `--jobs` takes a number from 1 to 32. Anything else is refused with exit code 2. There are never more processes
+  than files.
+- Without `--jobs` (since 2.10) the run chooses: one process for each 40 files, at most 8, and a quarter of the
+  processors stays free. When the free memory is short, or a process cannot be started or ends early, one process does
+  the whole run; only the second case prints a note. `DRAGLINT_LINT_JOBS=1` makes one process the rule, another number
+  sets that number.
 - Each process counts as 1024 MB, and 2048 MB stay free for the rest of the PC. When the free memory does not hold
   n processes, fewer start, and a line that begins with `WARNING: lint-all: --jobs` says how many.
 - All of them together may use 2048 MB for each process and not more. `--timings` says how much memory they and the first
@@ -34,9 +38,13 @@ without `--jobs`; with it the first row holds all four); see [lint-all-speed](li
 
 ## When a process fails
 
-A process that cannot start, ends early, hands back half a result or needs more memory than there is ends the run: exit
+A process that cannot start, ends early, hands back half a result or needs more memory than there is ends a run with `--jobs`: exit
 code 2, a line `ERROR: lint-all --jobs: scan process 2 of 4 (process id 1234) ...` with its last output lines, and no report. A
 shorter report never appears.
+
+A file that ends the process that reads it (a crash, not a memory limit and not a kill from outside) does not end the run: the
+files are looked at again without it, at most four times, and the summary counts it as a file that was not read, with the exit
+code of the process.
 
 When `project-rules` or `taint` raises an error in such a process, the first process does it once more itself, and the run
 names the rule as it does without `--jobs`.

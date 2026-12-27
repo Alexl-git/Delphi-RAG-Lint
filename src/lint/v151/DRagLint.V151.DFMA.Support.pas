@@ -653,6 +653,7 @@ implementation
 
 uses
   DRagLint.Lint.InReach,
+  DRagLint.V270.ClassChain,
   System.Classes
   , System.IOUtils
   , System.StrUtils
@@ -1340,7 +1341,7 @@ begin
       end;
   if AFromPath <> '' then
   begin
-    var Cand: string:= TPath.Combine(TPath.GetDirectoryName(AFromPath), AUnitName + '.pas');
+    var Cand: string:= ExtractFilePath(AFromPath) + AUnitName + '.pas'; { TPath raises on a damaged name in a uses clause }
     if FileExists(Cand) then Result:= Cand;
   end;
 end;
@@ -1583,6 +1584,11 @@ var
   begin
     ANext:= '';
     Result:= UniqueClass(AStore2, if AStore2 = AStore then From else 0, ACls, Sym);
+    if not Result and (AStore2 = ALib) and (ALib <> nil) then  { TEdit of the VCL and of FireMonkey: the one the unit uses }
+    begin
+      Sym:= TClassChain.Make(AStore, ALib).InLibrary(ACls, From);
+      Result:= Sym.Id > 0;
+    end;
     if not Result then Exit;
     if AStore2 = AStore then From:= Sym.FileId;
     for var A in AStore2.GetTransitiveAncestors(Sym.Id) do

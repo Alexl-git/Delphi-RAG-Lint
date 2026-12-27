@@ -130,6 +130,7 @@ type
     FSkips: TArray<TDLBTestCase>;
     function SetUpEnvironment: Integer;
     procedure Prepare;
+    function CheckNames: Integer;
     function Enumerate: Integer;
     function FilterTier: Integer;
     function FilterVerified: Integer;
@@ -247,7 +248,7 @@ var
 
   function Value: string;
   begin
-    if I + 1 > High(pArgs) then raise EArgumentException.CreateFmt('%s needs a value', [pArgs[I]]);
+    if (I + 1 > High(pArgs)) or pArgs[I + 1].StartsWith('--') then raise EArgumentException.CreateFmt('%s needs a value', [pArgs[I]]);
     Inc(I);
     Result:= pArgs[I];
   end;
@@ -651,11 +652,42 @@ begin
   FKept:= Kept;
 end;
 
+function AnyMatches(const pItems: TArray<string>; const pPattern: string): Boolean;
+begin
+  for var S: string in pItems do
+    if MatchesAny(S, [pPattern]) then Exit(True);
+  Result:= False;
+end;
+
+{ One wrong name among good ones would leave the run green without its runners. }
+function TDLBattery.CheckNames: Integer;
+begin
+  Result:= GO_ON;
+  var Bad: TArray<string>:= nil;
+  for var P: string in FOpt.Include do
+    if not AnyMatches(FAll, P) then Bad:= Bad + ['--include matches nothing: ' + P];
+  for var P: string in FOpt.Exclude do
+    if not AnyMatches(FAll, P) then Bad:= Bad + ['--exclude matches nothing: ' + P];
+  var Areas: string:= TPath.Combine(FRepo, 'tests\dltester\areas');
+  var Known: TArray<string>:= [DLB_NO_CATEGORY];
+  if TDirectory.Exists(Areas) then Known:= Known + TDLBDiscover.Categories(Areas);
+  for var C: string in FOpt.Categories do
+    if not MatchText(C, Known) then Bad:= Bad + ['--categories matches nothing: ' + C];
+  for var C: string in FOpt.ExcludeCategories do
+    if not MatchText(C, Known) then Bad:= Bad + ['--exclude-categories matches nothing: ' + C];
+  if Bad = nil then Exit;
+  for var L: string in Bad do Say('  ERROR: ' + L);
+  Say('         Runner patterns match the repo-relative path, e.g. tests/autotest/run_encoding_guard.ps1; nothing was run.');
+  Result:= DLB_EXIT_NO_MATCH;
+end;
+
 function TDLBattery.Enumerate: Integer;  // dl:ok separate-query-from-modifier@4acb -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
 begin
   FAll:= TDLBDiscover.BatteryItems(FRepo, FOpt.Tester);
   FKept:= nil;
   FExcluded:= 0;
+  Result:= CheckNames;
+  if Result <> GO_ON then Exit;
   for var Rel: string in FAll do
     if MatchesAny(Rel, FOpt.Exclude) then Inc(FExcluded)
     else if (Length(FOpt.Include) = 0) or MatchesAny(Rel, FOpt.Include) then FKept:= FKept + [Rel];

@@ -363,6 +363,9 @@ const
   { How long a graceful cancel waits for the child's control pipe to accept the request. }
   PROCRUN_STANDDOWN_CONNECT_MS = 2000;
 
+  { How long the stand-down thread waits before it asks again: an engine that has just started has no pipe yet. }
+  PROCRUN_STANDDOWN_RETRY_MS = 50;
+
   { Bounded join of the stand-down thread when a run ends (the request itself is bounded, so this
     only trips when the control pipe misbehaves); on expiry the thread is detached, never waited on. }
   PROCRUN_STANDDOWN_JOIN_MS = 5000;
@@ -772,16 +775,26 @@ end;
 { Sends the control channel's `shutdown` to the engine with pid APid, on a thread of its own: the request
   blocks until the engine answers (once it has rolled back), and RunCore must keep draining the child's
   output meanwhile. The caller WaitFor's and frees the thread once the child is gone -- its pipe is gone
-  then, so the request has returned. No pipe (an engine verb that does not listen) is a quick failure. }
+  then, so the request has returned. A program that has just started has no pipe yet: it is asked again
+  until it answers, is gone, or the grace has ended (2.10). }
 function StartStandDown(APid: DWORD; AGraceMs: Integer): TThread;
 begin
+  { opened here, while the caller holds the process and its id cannot be given to another one }
+  var Child: THandle:= OpenProcess(SYNCHRONIZE, False, APid);
   Result:= CreateOwnedAnonymousThread(
     procedure
     var
       Reply, Err: string;
     begin
-      ControlRequest(ControlPipeNameFor(APid), CONTROL_MSG_SHUTDOWN + #9 + IntToStr(AGraceMs),
-        PROCRUN_STANDDOWN_CONNECT_MS, Reply, Err);
+      var Deadline: UInt64:= GetTickCount64 + UInt64(AGraceMs);
+      try
+        repeat
+          if ControlRequest(ControlPipeNameFor(APid), CONTROL_MSG_SHUTDOWN + #9 + IntToStr(AGraceMs),
+            PROCRUN_STANDDOWN_CONNECT_MS, Reply, Err) then Exit;
+        until (Child = 0) or (WaitForSingleObject(Child, PROCRUN_STANDDOWN_RETRY_MS) <> WAIT_TIMEOUT) or (GetTickCount64 >= Deadline);
+      finally
+        if Child <> 0 then CloseHandle(Child);
+      end;
     end);
   Result.FreeOnTerminate:= False;
   Result.Start;

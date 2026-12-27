@@ -71,7 +71,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Math, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.TextEdit, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.TextEdit, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
 
 const
   CModePullUp   = 'pull-up';
@@ -359,7 +359,7 @@ begin
     Result.Connection:= FConn;
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do
-      Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
+      BindParam(Result.ParamByName(Chr(Ord('a') + I)), pArgs[I]);
     Result.Open;
   except
     Result.Free;
@@ -651,8 +651,8 @@ begin
   pLine:= 0;
   for var L:= pLo to Min(pHi, FMasked.Count) do
     for var N in pNames do
-      if TRegEx.IsMatch(FMasked[L - 1], '(?<![\w.])' + TRegEx.Escape(N) + '\b', [roIgnoreCase]) or
-        TRegEx.IsMatch(FMasked[L - 1], '\bSelf\s*\.\s*' + TRegEx.Escape(N) + '\b', [roIgnoreCase]) then
+      if TRegEx.IsMatch(FMasked[L - 1], NamePattern('(?<![\w.])' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) or
+        TRegEx.IsMatch(FMasked[L - 1], NamePattern('\bSelf\s*\.\s*' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) then
       begin
         pLine:= L;
         Exit(N);
@@ -932,7 +932,7 @@ end;
 { An implementation header line with TFoo.Bar requalified as TBar.Bar. }
 function TCmPlanner.Requalified(const pHeaderLine: string): string;
 begin
-  var Rx:= '\b' + TRegEx.Escape(FSource.Name) + '(\s*\.\s*' + TRegEx.Escape(FMember.Name) + '\b)';
+  var Rx:= NamePattern('\b' + TRegEx.Escape(FSource.Name) + '(\s*\.\s*' + TRegEx.Escape(FMember.Name) + '\b)');
   if not TRegEx.IsMatch(pHeaderLine, Rx, [roIgnoreCase]) then
     Refuse(mmrUnparsedSite, '%s: the implementation header does not read %s.%s', [Place(FMember.ImplStart), FSource.Name,
       FMember.Name]);

@@ -33,8 +33,14 @@ function WalkCallers(pConn: TFDConnection; const pSeeds: TArray<Int64>; pDepth, 
 /// file.</summary>
 /// <param name="pConn">The open index.</param>
 /// <param name="pIds">Receives the ids.</param>
-/// <returns>False when the index holds no such attribute: it is not the index of a test project.</returns>
-function LoadTestMethodIds(pConn: TFDConnection; pIds: TDictionary<Int64, Boolean>): Boolean;
+/// <param name="pFileId">Only the tests of this file; 0 = of the whole index.</param>
+/// <returns>False when the index (the file) holds no such attribute: it is not the index of a test project.</returns>
+function LoadTestMethodIds(pConn: TFDConnection; pIds: TDictionary<Int64, Boolean>; pFileId: Int64 = 0): Boolean;
+
+/// <summary>Whether the index holds a [Test] or [TestCase] attribute at all.</summary>
+/// <param name="pConn">The open index.</param>
+/// <returns>True when there is one.</returns>
+function HasTestAttributes(pConn: TFDConnection): Boolean;
 
 implementation
 
@@ -43,7 +49,10 @@ uses
 
 const
   IDS_PER_QUERY = 500;
-  TEST_ATTRIBUTES = 'r.kind = ''attribute'' AND r.name_text IN (''Test'',''TestCase'')';
+  { the index of the names is NOCASE; without the collation the query reads all references }
+  TEST_ATTRIBUTES = 'r.kind = ''attribute'' AND r.name_text COLLATE NOCASE IN (''Test'',''TestCase'')';
+  { + keeps SQLite from the index of the names: one file has fewer references than the index has tests }
+  TEST_ATTRIBUTES_OF_FILE = 'r.kind = ''attribute'' AND +r.name_text COLLATE NOCASE IN (''Test'',''TestCase'')';
 
 function IdList(const pIds: TArray<Int64>; pFirst, pCount: Integer): string;
 begin
@@ -101,13 +110,26 @@ begin
   Result:= True;
 end;
 
-function LoadTestMethodIds(pConn: TFDConnection; pIds: TDictionary<Int64, Boolean>): Boolean;
+function HasTestAttributes(pConn: TFDConnection): Boolean;
+begin
+  var Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConn;
+    Q.SQL.Text:= 'SELECT 1 FROM refs r WHERE ' + TEST_ATTRIBUTES + ' LIMIT 1';
+    Q.Open;
+    Result:= not Q.Eof;
+  finally
+    Q.Free;
+  end;
+end;
+function LoadTestMethodIds(pConn: TFDConnection; pIds: TDictionary<Int64, Boolean>; pFileId: Int64 = 0): Boolean;
 begin
   var Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= pConn;
     Q.SQL.Text:= 'SELECT DISTINCT (SELECT m.id FROM symbols m WHERE m.file_id = r.file_id AND m.kind IN (''method'',''procedure'',''function'')' +
-      ' AND m.start_line >= r.start_line ORDER BY m.start_line LIMIT 1) FROM refs r WHERE ' + TEST_ATTRIBUTES;
+      ' AND m.start_line >= r.start_line ORDER BY m.start_line LIMIT 1) FROM refs r WHERE ' +
+      (if pFileId = 0 then TEST_ATTRIBUTES else 'r.file_id = ' + IntToStr(pFileId) + ' AND ' + TEST_ATTRIBUTES_OF_FILE);
     Q.Open;
     Result:= not Q.Eof;
     while not Q.Eof do

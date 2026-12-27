@@ -18,14 +18,14 @@ unit DRagLint.V166.RCE2;
     before the reassignment, a reassignment in a loop that also holds the dispatch, and a name the anonymous method
     declares itself end the case. A local passed on as a var / out argument is not seen.
   oncalcfields-sets-datafield (RC-E.9): in the OnCalcFields handler of a dataset, an assignment to a persistent DATA field
-    (no FieldKind in the .dfm): <Field>.As* / .Value :=, or <DS>.FieldByName('<literal>').As* :=. Calculated, lookup,
+    (no FieldKind, Calculated or Lookup in the .dfm): <Field>.As* / .Value :=, or <DS>.FieldByName('<literal>').As* :=. Calculated, lookup,
     internal-calc and aggregate fields, non-literal names and datasets without persistent fields are not reported.
   onchange-assigns-own-control (RC-E.10): in the OnChange / Properties.OnChange / Properties.OnEditValueChanged handler of
     a control (OnClick for check boxes and radio buttons), an assignment to that control's Text, Checked, ItemIndex,
     Value, EditValue, EditText or Lines.Text (also through (Sender as T) / T(Sender)). A compare-first `if`, an early Exit on
     a Boolean field, C.OnChange := nil and LockChanges / BeginUpdate before the assignment end the case.
   calc-field-read-before-calculated (1.70 lane TABLETOOLS, INBOX tabletools-dfm R2): in the OnCalcFields handler of a dataset,
-    a persistent field with FieldKind = fkCalculated in the .dfm is read (<Field>.As* / .Value / .IsNull / .Text /
+    a persistent field with FieldKind = fkCalculated (or the old Calculated = True) in the .dfm is read (<Field>.As* / .Value / .IsNull / .Text /
     .DisplayText, or <DS>.FieldByName('<literal>').<same> not followed by :=) before the handler's FIRST assignment to it.
     The dataset clears every calculated field before the handler runs, so the read sees Null. A field the handler never
     assigns, reads at or after the first assignment (its own right-hand side included) or after a call of a routine of the
@@ -230,6 +230,7 @@ const
   MSG_CAPTURE = '%s is captured by the anonymous method dispatched here and assigned again at line %d: the task may see either value (a captured variable is shared, not copied) -- copy it to a fresh local per dispatch, or wait for the task first';
   MSG_CALC = '%s is a data field of %s, assigned in its OnCalcFields handler: OnCalcFields may only set calculated fields (a data-field write raises an exception or marks the record modified)';
   MSG_CALC_ORDER = '%s is a calculated field of %s, read here before this OnCalcFields handler assigns it: the dataset clears every calculated field before the handler runs, so the read sees Null -- assign %s first';
+  KIND_CALCULATED = 'fkCalculated';
   CALC_ACCESS = '\s*\.\s*(?:As\w+|Value|IsNull|Text|DisplayText)\b(\s*:=)?';
   MSG_CHANGE = '%s is assigned inside its own change handler: the assignment raises the event again -- compare first (if C.Text <> NewValue), or guard with a flag';
 
@@ -426,6 +427,9 @@ begin
   var MB: TMatch := TRegEx.Match(LArg, '\bbegin\b', RX_OPTS);
   if (not MB.Success) or not TRegEx.IsMatch(LArg, '\b(?:procedure|function)\b', RX_OPTS) then Exit;
   var LPrefix: string := Copy(LArg, 1, MB.Index - 1);
+  { an anonymous thread is created suspended: what is assigned before Start is there when it runs }
+  var LStart: TMatch := TRegEx.Match(Copy(ARoutine.Masked, AClose + 1, MaxInt), '\.\s*Start\b', RX_OPTS);
+  if not ContainsText(Copy(ARoutine.Masked, ADispatch, AOpen - ADispatch), 'CreateAnonymousThread') then LStart := Default(TMatch);
   var LWords: THashSet<string> := THashSet<string>.Create;
   try
     for var W: TMatch in TRegEx.Matches(Copy(LArg, MB.Index, MaxInt), '\b[A-Za-z_]\w*\b') do
@@ -434,10 +438,22 @@ begin
     begin
       if RceDeclType(ARoutine.Decl, LWord) = '' then Continue;
       if RceDeclType(LPrefix, LWord) <> '' then Continue;
+      { a local of a method inside the method }
+      if TRegEx.IsMatch(LArg, '\bvar\b(?:(?!\bbegin\b)[\s\S])*?\b' + TRegEx.Escape(LWord) + '\s*(?:,[\w\s,]*)?:(?!=)', RX_OPTS) then Continue;
       if TRegEx.IsMatch(ARoutine.Header, '\b(?:var|out)\s+(?:\w+\s*,\s*)*' + TRegEx.Escape(LWord) + '\b', RX_OPTS) then Continue;
       var LTail: string := Copy(ARoutine.Masked, AClose + 1, MaxInt);
+      var LCounts: Boolean := False;  { the variable of a for loop: the loop itself gives it the next value }
+      for var L: TRceSpan in ALoops do
+        if (L.First <= ADispatch) and (L.Last >= ADispatch) and TRegEx.IsMatch(Copy(ARoutine.Masked, L.First, ADispatch - L.First), '^for\s+' + TRegEx.Escape(LWord) + '\b', RX_OPTS)
+          and not TRegEx.IsMatch(Copy(ARoutine.Masked, AClose + 1, L.Last - AClose), RX_WAIT, RX_OPTS) then  // dl:ok regex-created-in-loop@6d1e -- a few names of one routine or form; TRegEx keeps the pattern beside its use
+        begin
+          LCounts := True;
+          Report(ARoutine, ADispatch, RULE_TASK_CAPTURES_LOCAL, Format(MSG_CAPTURE, [LWord, RceLine(ARoutine, L.First)]));
+        end;
+      if LCounts then Continue;
       var MR: TMatch := TRegEx.Match(LTail, '(?<![\w.])' + TRegEx.Escape(LWord) + '\s*:=|\b(?:Inc|Dec)\s*\(\s*' + TRegEx.Escape(LWord) + '\b', RX_OPTS);
       if not MR.Success then Continue;
+      if LStart.Success and (MR.Index < LStart.Index) then Continue;
       var LAt: Integer := AClose + MR.Index;
       if TRegEx.IsMatch(Copy(ARoutine.Masked, AClose + 1, MR.Index - 1), RX_WAIT, RX_OPTS) then Continue;
       var LInLoop: Boolean := False;
@@ -489,6 +505,16 @@ begin
   for var K: Integer := 0 to LHits.Count - 1 do Result[K] := FRoutines[LHits[K]];
 end;
 
+{ The FieldKind of a persistent field, '' for a data field. Forms of before Delphi 3 write Calculated = True / Lookup = True. }
+function FieldKindOf(const AObj: TRceDfmObj): string;
+begin
+  var LValue: string;
+  if AObj.Props.TryGetValue('fieldkind', LValue) then Exit(Trim(LValue));
+  if AObj.Props.TryGetValue('calculated', LValue) and SameText(Trim(LValue), 'True') then Exit(KIND_CALCULATED);
+  if AObj.Props.TryGetValue('lookup', LValue) and SameText(Trim(LValue), 'True') then Exit('fkLookup');
+  Result := '';
+end;
+
 procedure TRce2Run.CheckCalcRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
 begin
   var LDs: string := ADfm.Objs[ADs].Name;
@@ -498,7 +524,7 @@ begin
     for var I: Integer := 0 to ADfm.Objs.Count - 1 do
     begin
       var O: TRceDfmObj := ADfm.Objs[I];
-      if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or O.Props.ContainsKey('fieldkind') then Continue;
+      if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or (FieldKindOf(O) <> '') then Continue;  // dl:ok regex-created-in-loop@8042 -- a few names of one routine or form; TRegEx keeps the pattern beside its use
       LNames.Add(O.Name);
       var LFieldName: string;
       if O.Props.TryGetValue('fieldname', LFieldName) then
@@ -551,9 +577,8 @@ begin
   for var I: Integer := 0 to ADfm.Objs.Count - 1 do
   begin
     var O: TRceDfmObj := ADfm.Objs[I];
-    var LKind: string;
-    if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or not O.Props.TryGetValue('fieldkind', LKind) or
-       not SameText(Trim(LKind), 'fkCalculated') then Continue;
+    if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or  // dl:ok regex-created-in-loop@b578 -- a few names of one routine or form; TRegEx keeps the pattern beside its use
+       not SameText(FieldKindOf(O), KIND_CALCULATED) then Continue;
     var LReads: TList<Integer> := TList<Integer>.Create;
     try
       var LFirstWrite: Integer := MaxInt;

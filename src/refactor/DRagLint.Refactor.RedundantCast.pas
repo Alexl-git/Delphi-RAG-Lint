@@ -471,7 +471,7 @@ var
   begin
     DirAt[LineNo]:= True;
     // a directive comment with no word (an empty or sign-only one) does not match, and Groups[1] of a failed match raises
-    var WordMatch: TMatch:= TRegEx.Match(Copy(Text, pFrom, pTo - pFrom), '^\s*\$\s*(\w+)');
+    var WordMatch: TMatch:= TRegEx.Match(Copy(Text, pFrom, pTo - pFrom), NamePattern('^\s*\$\s*(\w+)'));
     var DirWord: string:= if WordMatch.Success then UpperCase(WordMatch.Groups[1].Value) else '';
     if MatchStr(DirWord, ['IF', 'IFDEF', 'IFNDEF', 'IFOPT']) then
     begin
@@ -564,12 +564,12 @@ end;
 
 function IsIdentStart(pC: Char): Boolean;
 begin
-  Result:= CharInSet(pC, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(pC);
 end;
 
 function IsIdentPart(pC: Char): Boolean;
 begin
-  Result:= CharInSet(pC, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(pC);
 end;
 
 // The offset of the closing delimiter pClose matching the pOpenCh at pOpen, within [pOpen, pEnd); 0 when the line ends first.
@@ -1054,7 +1054,7 @@ begin
     if One = '' then One:= R.QName
     else if not SameText(One, R.QName) then Exit(False);
     if SameText(R.Kind, 'type') and ((R.Signature = '') or
-      TRegEx.IsMatch(R.Signature, '^\s*(procedure|function|reference)\b', [roIgnoreCase])) then Procedural:= True;
+      TRegEx.IsMatch(R.Signature, NamePattern('^\s*(procedure|function|reference)\b'), [roIgnoreCase])) then Procedural:= True;
   end;
   if Procedural then
   begin
@@ -1253,7 +1253,7 @@ begin
       Exit;
     end;
   if not ByName and SameText(TypeSym.Kind, 'type') and ((TypeSym.Signature = '') or
-    TRegEx.IsMatch(TypeSym.Signature, '^\s*(procedure|function|reference)\b', [roIgnoreCase])) then
+    TRegEx.IsMatch(TypeSym.Signature, NamePattern('^\s*(procedure|function|reference)\b'), [roIgnoreCase])) then
   begin
     Refuse(Site, 'procedural-type', 'a procedural value without its cast may be called instead of read');
     Exit;
@@ -1270,7 +1270,7 @@ begin
     Exit;
   end;
   var From:= F.OffsetOf(RoutineStartLine(pEnclosing), 1);
-  if TRegEx.IsMatch(Copy(F.Masked, From, At - From), '\bwith\b', [roIgnoreCase]) then
+  if TRegEx.IsMatch(Copy(F.Masked, From, At - From), NamePattern('\bwith\b'), [roIgnoreCase]) then
   begin
     Refuse(Site, 'with-body', 'a with precedes it in the routine: its names may bind to the with subject');
     Exit;

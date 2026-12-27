@@ -9,3 +9,12 @@
  (#eq? @fn "SizeOf")
  (#eq? @arg "Pointer")
  (#match? @lit "^[48]$"))
+; 2.10: the number in front: 8 = SizeOf(Pointer)
+((exprBinary
+  lhs: (literalNumber) @lit
+  operator: [(kEq) (kNeq) (kLt) (kLte) (kGt) (kGte)]
+  rhs: (exprCall entity: (identifier) @fn
+                 args: (exprArgs (identifier) @arg))) @warn
+ (#eq? @fn "SizeOf")
+ (#eq? @arg "Pointer")
+ (#match? @lit "^[48]$"))
