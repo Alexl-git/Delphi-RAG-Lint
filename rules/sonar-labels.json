@@ -134,6 +134,7 @@
   "dfm-circular-datasource": {"type": "reliability"},
   "dfm-class-not-component": {"type": "reliability"},
   "dfm-caption-cut": {"type": "reliability"},
+  "dfm-control-outside-parent": {"type": "reliability"},
   "dfm-component-unused": {"type": "maintainability"},
   "dfm-conflicting-accelerator": {"type": "reliability"},
   "dfm-conflicting-shortcut": {"type": "reliability"},

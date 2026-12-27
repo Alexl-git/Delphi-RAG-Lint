@@ -667,6 +667,7 @@ uses
   DRagLint.Visual.Merge in '..\visual\DRagLint.Visual.Merge.pas',
   DRagLint.V300.VisualRun in '..\lint\v300\DRagLint.V300.VisualRun.pas',
   DRagLint.V300.VisualCut in '..\lint\v300\DRagLint.V300.VisualCut.pas',
+  DRagLint.V300.VisualOutside in '..\lint\v300\DRagLint.V300.VisualOutside.pas',
   DRagLint.Refactor.DfmValueEdit in '..\refactor\DRagLint.Refactor.DfmValueEdit.pas',
   DRagLint.Refactor.FontFacts in '..\refactor\DRagLint.Refactor.FontFacts.pas',
   DRagLint.Refactor.FontReplace in '..\refactor\DRagLint.Refactor.FontReplace.pas',

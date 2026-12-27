@@ -134,6 +134,7 @@
   "dfm-circular-datasource": {},
   "dfm-class-not-component": {},
   "dfm-caption-cut": {},
+  "dfm-control-outside-parent": {},
   "dfm-component-unused": {},
   "dfm-conflicting-accelerator": {},
   "dfm-conflicting-shortcut": {},
