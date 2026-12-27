@@ -231,7 +231,6 @@ type
 implementation
 
 uses
-  DRagLint.Lint.InReach,
   DRagLint.Core.TextBlocks
   , System.RegularExpressions
   , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
