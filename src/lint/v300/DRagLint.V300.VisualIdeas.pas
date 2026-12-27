@@ -461,7 +461,7 @@ begin
   if FCtx.Wants(RULE_PAIR_MIXED) then
     AddHits(RULE_PAIR_MIXED, pForm, FPairs.MixedPairs(pForm), '%d system colour(s) of two different pairs', 'Windows promises contrast only inside a pair.');
   if FCtx.Wants(RULE_COLOUR_IGNORED) then
-    AddHits(RULE_COLOUR_IGNORED, pForm, FPairs.Ignored(pForm), '%d colour(s) that the VCL style of the program does not show', 'The style draws the control in its own colours. Take the element ' +
+    AddHits(RULE_COLOUR_IGNORED, pForm, FPairs.Ignored(pForm), '%d colour(s) that a VCL style of the program hides', 'The style draws the control in its own colours. Take the element ' +
       'out of StyleElements and set both colours, or remove the colour.');
   if FCtx.Wants(RULE_SKIN_DIFFERS) then
     AddHits(RULE_SKIN_DIFFERS, pForm, FPairs.OwnSkins(pForm), '%d control(s) with a skin setting of their own', 'They keep it when the user chooses another skin.');
@@ -505,12 +505,22 @@ begin
   Result:= SystemColourFor(Value, IsText, pObj.Facts.Role = vrEdit);
 end;
 
+{ A panel of one or two pixels is a line and has to differ from the form; a control for pictures shows them on a colour of its own. }
+function IsLineOrPicture(const pObj: TVisualObject): Boolean;
+const
+  LINE = 4;
+begin
+  Result:= (StrToIntDef(pObj.Text('Height'), LINE) < LINE) or (StrToIntDef(pObj.Text('Width'), LINE) < LINE);
+  for var Word in ['Image', 'ImgView', 'PaintBox', 'Picture', 'Chart'] do
+    Result:= Result or ContainsText(pObj.ClsName, Word);
+end;
+
 procedure TCheck.CheckColours(const pForm: TVisualForm);
 begin
   var Hits: TArray<TColourHit>:= nil;
   for var Obj in pForm.Objects do
   begin
-    if (Obj.Facts.Role in [vrNonVisual, vrReport, vrDecoration]) or (Obj.Shown = vsReport) or FReported.ContainsKey(Obj) or HasMeaning(Obj) then
+    if (Obj.Facts.Role in [vrNonVisual, vrReport, vrDecoration]) or (Obj.Shown = vsReport) or FReported.ContainsKey(Obj) or HasMeaning(Obj) or IsLineOrPicture(Obj) then
       Continue;
     for var Prop in Obj.Props do
     begin
@@ -528,6 +538,7 @@ begin
   end;
   AddHits(RULE_COLOUR_FIXED, pForm, Hits, '%d colour(s) that do not follow Windows', 'In a dark style or a high-contrast theme they stay as they are.');
 end;
+
 procedure TCheck.CheckFonts(const pForm: TVisualForm);
 type
   TFace = record
@@ -594,6 +605,7 @@ begin
   ADecls.Add(V151Rule(RULE_SKIN_DIFFERS, CATEGORY_VISUAL, HINT, 'A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the ' +
     'program; one finding per form; lint-all only', False));
 end;
+
 class function TV300VisualIdeasRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;

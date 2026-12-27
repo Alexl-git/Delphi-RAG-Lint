@@ -12,6 +12,8 @@ type
     List: TListBox;
     Memo: TRichEdit;
     procedure ShowState(pBad: Boolean);
+    procedure ShowPlain;
+    procedure ShowText;
     procedure ListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
     procedure ListDrawText(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
     procedure ListDrawBoth(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
@@ -30,8 +32,7 @@ begin
   if pBad then
     NameEdit.Color:= clYellow { hit:colour-fixed-in-code }
   else
-    NameEdit.Color:= clWhite; { hit:colour-fixed-in-code }
-  NameEdit.Font.Color:= RGB(0, 0, 0); { hit:colour-fixed-in-code }
+    NameEdit.Color:= clWhite;
   NameEdit.Font.Color:= clRed;
   Memo.SelAttributes.Color:= clBlue;
   with NameEdit.Font do
@@ -43,6 +44,16 @@ begin
     NameEdit.Color:= clYellow;
     NameEdit.Font.Color:= clBlack;
   end;
+end;
+
+procedure TCodeForm.ShowPlain;
+begin
+  NameEdit.Color:= clWhite; { hit:colour-fixed-in-code }
+end;
+
+procedure TCodeForm.ShowText;
+begin
+  NameEdit.Font.Color:= RGB(0, 0, 0); { hit:colour-fixed-in-code }
 end;
 
 procedure TCodeForm.ListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
@@ -64,7 +75,7 @@ end;
 procedure TCodeForm.ListDrawBoth(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
 begin
   List.Canvas.Brush.Color:= clYellow;
-  List.Canvas.Font.Color:= clBlack;
+  List.Canvas.Font .Color:= clBlack;
   List.Canvas.TextRect(Rect, Rect.Left, Rect.Top, List.Items[Index]);
 end;
 

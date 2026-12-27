@@ -32,7 +32,7 @@ type
   end;
 
   /// <summary>Who changes the colours of a form.</summary>
-  /// <remarks>csSystem: Windows only. csVclStyle: the program sets a VCL style.</remarks>
+  /// <remarks>csSystem: Windows only. csVclStyle: a VCL style is linked into the program; it is on from the start, or the user can choose it.</remarks>
   TColourSource = (csSystem, csVclStyle);
 
   /// <summary>Which programs of a project set a VCL style.</summary>
@@ -311,12 +311,13 @@ begin
   if (TextName = '') or SameText(pObj.Text('ParentColor'), 'True') or not ColourOf(BackName, Back) or not ColourOf(TextName, Text) or
     (ContrastRatio(Text, Back) < LEAST_CONTRAST) then
     Exit;
-  if FixedColour(BackName) and SystemColour(TextName) and not CarriesBoth(Back) and IsOwn(pForm, pObj, COLOUR) then
+  { black, white and grey have a system colour that looks the same: dfm-colour-fixed names it }
+  if FixedColour(BackName) and SystemColour(TextName) and not CarriesBoth(Back) and (SystemColourFor(Back, False, True) = '') and IsOwn(pForm, pObj, COLOUR) then
   begin
     pHit:= Hit(pObj, LineOf(pForm, pObj, COLOUR), Format('%s: the background stays %s, the text colour comes from Windows', [NameOf(pObj), BackName]));
     Exit(True);
   end;
-  if SystemColour(BackName) and FixedColour(TextName) and not ReadsOnBoth(Text) and IsOwn(pForm, pObj, FONT_COLOUR) then
+  if SystemColour(BackName) and FixedColour(TextName) and not ReadsOnBoth(Text) and (SystemColourFor(Text, True, True) = '') and IsOwn(pForm, pObj, FONT_COLOUR) then
   begin
     pHit:= Hit(pObj, LineOf(pForm, pObj, FONT_COLOUR), Format('%s: the text stays %s, the background comes from Windows', [NameOf(pObj), TextName]));
     Result:= True;
@@ -355,13 +356,14 @@ begin
   pHit:= Hit(pObj, LineOf(pForm, pObj, STYLE_ELEMENTS), Format('%s: the text stays %s, the background comes from the style', [NameOf(pObj), TextName]));
   Result:= True;
 end;
+
 { A form or panel with a colour of its own and texts on it that follow Windows. }
 function TColourPairs.SurfaceHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
 begin
   Result:= False;
   var Back, Text: TColor;
   if not (MatchText(pObj.ClsName, SURFACES) or (pObj.Parent = nil)) or pObj.Has('OnPaint') or
-    not IsOwn(pForm, pObj, COLOUR) or not FixedColour(pObj.Text(COLOUR), Back) or CarriesBoth(Back) then
+    not IsOwn(pForm, pObj, COLOUR) or not FixedColour(pObj.Text(COLOUR), Back) or CarriesBoth(Back) or (SystemColourFor(Back, False, False) <> '') then
     Exit;
   { with a theme of Windows a panel shows the background of its parent unless this is off }
   if (pObj.Parent <> nil) and not SameText(pObj.Text('ParentBackground'), 'False') then

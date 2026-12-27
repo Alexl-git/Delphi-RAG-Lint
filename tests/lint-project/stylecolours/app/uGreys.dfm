@@ -47,6 +47,13 @@ object GreyForm: TGreyForm
     Font.Name = 'Tahoma'
     ParentFont = False
   end
+  object OkLine: TPanel
+    Left = 8
+    Top = 200
+    Width = 200
+    Height = 1
+    Color = clSilver
+  end
   object OkRedLabel: TLabel
     Left = 8
     Top = 128

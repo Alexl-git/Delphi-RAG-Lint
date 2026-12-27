@@ -261,6 +261,8 @@ procedure TCodeCheck.CheckControls(const pWrites: TArray<TColourWrite>);
   end;
 
 begin
+  var First:= Default(TLintFinding);
+  var Count:= 0;
   for var Write in pWrites do
   begin
     var Value: TColor;
@@ -275,13 +277,20 @@ begin
     if IsSet and not SystemColour(Other) and not (FixedColour(Other, OtherValue) and IsGrey(Value) and IsGrey(OtherValue)) then
       Continue;
     var Better:= SystemColourFor(Value, Write.IsText, False);
-    if Better <> '' then
-      FOut.Add(FUnit.Finding(RULE_COLOUR_CODE, V210_HINT, Format('%s is fixed and stays as it is in a dark style or a high-contrast theme. %s looks the same today and follows Windows.',
-        [Write.Colour, Better]), Write.Node))
-    else if not Write.IsText and not CarriesBoth(Value) and not IsGrey(Value) then
-      FOut.Add(FUnit.Finding(RULE_COLOUR_CODE, V210_HINT, Format('The background becomes %s, but the text colour stays with Windows or the style: light text on it cannot be read. ' +
-        'Set Font.Color here too.', [Write.Colour]), Write.Node));
+    if (Better = '') and (Write.IsText or CarriesBoth(Value) or IsGrey(Value)) then
+      Continue;
+    Inc(Count);
+    if Count > 1 then
+      Continue;
+    First:= FUnit.Finding(RULE_COLOUR_CODE, V210_HINT, if Better <> '' then
+      Format('%s is fixed and stays as it is in a dark style or a high-contrast theme. %s looks the same today and follows Windows.', [Write.Colour, Better]) else
+      Format('The background becomes %s, but the text colour stays with Windows or the style: light text on it cannot be read. Set Font.Color here too.', [Write.Colour]),
+      Write.Node);
   end;
+  if Count > 1 then
+    First.Message:= First.Message + Format(' %d more in this routine.', [Count - 1]);
+  if Count > 0 then
+    FOut.Add(First);
 end;
 
 { OnDrawCell, OnCustomDrawItem ... }
@@ -292,8 +301,8 @@ procedure TCodeCheck.CheckHandler(const pRoutine: TTSNode; const pHeader, pBody:
   begin
     if pWrite.IsText then
       Exit(not TRegEx.IsMatch(pBody, CLEAR_BRUSH, [roIgnoreCase]));
-    var Rest:= FUnit.Text(pRoutine);
-    Rest:= Rest.Substring(Rest.IndexOf(FUnit.Text(pWrite.Node)));
+    var Whole:= FUnit.Text(pRoutine);
+    var Rest:= Whole.Substring(Whole.IndexOf(FUnit.Text(pWrite.Node)));
     Result:= TRegEx.IsMatch(Rest, WRITES_TEXT, [roIgnoreCase]) or
       (TRegEx.IsMatch(pHeader, DRAWN_BY_CONTROL, [roIgnoreCase]) and not TRegEx.IsMatch(Rest, FILLS, [roIgnoreCase]));
   end;
@@ -344,7 +353,7 @@ end;
 
 procedure TCodeCheck.Run;
 begin
-  var Styled:= FUnit.Ctx.Wants(RULE_PAINT_SYSTEM) and IsStyled(FUnit.Ctx);
+  var Styled:= (FUnit.Ctx.Wants(RULE_PAINT_SYSTEM) or FUnit.Ctx.Wants(RULE_COLOUR_CODE)) and IsStyled(FUnit.Ctx);
   var Routines:= TList<TTSNode>.Create;
   try
     V210Collect(FUnit.Root, V210_ROUTINE, Routines);
@@ -356,6 +365,8 @@ begin
       var Body:= FUnit.Text(Routine.ChildByField(V210_F_BODY));
       var Whole:= FUnit.Text(Routine);
       var Header:= Whole.Substring(0, Whole.Length - Body.Length);
+      { ACanvas.Font  .Color, as some formatters align it }
+      Body:= TRegEx.Replace(Body, '\s*\.\s*', '.');
       if TRegEx.IsMatch(Header, NOT_ON_SCREEN, [roIgnoreCase]) then
         Continue;
       if TRegEx.IsMatch(Header, '(paint|draw|TCanvas|TcxCanvas)', [roIgnoreCase]) then
@@ -363,9 +374,11 @@ begin
         if FUnit.Ctx.Wants(RULE_PAINT_HALF) then
           CheckHandler(Routine, Header, Body, Writes);
       end
-      else if FUnit.Ctx.Wants(RULE_COLOUR_CODE) then
+      { a style ignores Color and Font.Color while StyleElements is complete }
+      else if FUnit.Ctx.Wants(RULE_COLOUR_CODE) and not Styled then
         CheckControls(Writes);
-      if Styled then
+      { DevExpress takes its colours from the skin, not from the VCL style }
+      if Styled and FUnit.Ctx.Wants(RULE_PAINT_SYSTEM) and not TRegEx.IsMatch(Header, '\bT[cd]x\w+', [roIgnoreCase]) then
         CheckStyled(Body, Writes);
     end;
   finally

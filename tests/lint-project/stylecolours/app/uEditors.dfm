@@ -11,6 +11,13 @@ object EditorForm: TEditorForm
     Style.Color = clYellow
     Style.Font.Color = clBlack
   end
+  object HitPlain: TEdit
+    Left = 8
+    Top = 100
+    Width = 120
+    Height = 21
+    Color = clWhite
+  end
   object OkEditor: TcxTextEdit
     Left = 8
     Top = 38

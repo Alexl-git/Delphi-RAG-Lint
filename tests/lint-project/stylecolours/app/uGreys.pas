@@ -11,6 +11,7 @@ type
     HitBlack: TLabel;
     ErrorLabel: TLabel;
     OkNote: TEdit;
+    OkLine: TPanel;
     OkRedLabel: TLabel;
   end;
 

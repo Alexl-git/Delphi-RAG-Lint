@@ -48,7 +48,7 @@ type
     /// <summary>dfm-skin-differs reports another skin than that of the controller.</summary>
     [Test]
     procedure SkinDiffers;
-    /// <summary>dfm-colour-fixed names the system colour for white and black. Silent: a real colour, a yellow note with both colours, clRed, ErrorLabel.</summary>
+    /// <summary>dfm-colour-fixed names the system colour for white and black. Silent: a line one pixel high, a yellow note with both colours, clRed, ErrorLabel.</summary>
     [Test]
     procedure ColourFixed;
     /// <summary>The option meaning_names adds words to those that allow a colour.</summary>
@@ -219,14 +219,14 @@ end;
 
 procedure TDLTV300StyleTest.ColourFixed;
 begin
-  Assert.AreEqual('HitBlack HitWhite HitWhite', NamesIn(FApp, RULE_FIXED));
+  Assert.AreEqual('HitBlack HitPlain HitWhite HitWhite', NamesIn(FApp, RULE_FIXED));
   Assert.Contains(MessageOf(FApp, RULE_FIXED), 'HitWhite.Color = clWhite, better clWindow');
   Assert.AreEqual('', NamesIn(FStyled, RULE_FIXED), 'a style does not show the white');
 end;
 
 procedure TDLTV300StyleTest.MeaningNamesOption;
 begin
-  Assert.AreEqual('HitWhite HitWhite', NamesIn(LintAll(APP, RULE_FIXED + ',' + RULE_CONTRAST, '{"params":{"dfm-colour-fixed":{"meaning_names":"HitBlack, other"}}}'), RULE_FIXED));
+  Assert.AreEqual('HitPlain HitWhite HitWhite', NamesIn(LintAll(APP, RULE_FIXED + ',' + RULE_CONTRAST, '{"params":{"dfm-colour-fixed":{"meaning_names":"HitBlack, other"}}}'), RULE_FIXED));
 end;
 
 procedure TDLTV300StyleTest.ContrastOfNormalText;

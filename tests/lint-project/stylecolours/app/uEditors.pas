@@ -8,6 +8,7 @@ uses
 type
   TEditorForm = class(TForm)
     HitEditor: TcxTextEdit;
+    HitPlain: TEdit;
     OkEditor: TcxTextEdit;
   end;
 
