@@ -24,7 +24,17 @@ TDLV300TailsCTest.Flag_HelpAgrees
 	.rules disable dry run
 	.safe-delete plan
 	.uses-fix backup
+TDLV300TailsCTest.Format_NoFormatter_SaysNothingOfDeclined
 TDLV300TailsCTest.Lint_DryRunWithApply
+TDLV300TailsCTest.RulesDir_Complete
+@TDLV300TailsCTest.RulesDir_Missing
+	.control classes
+	.enum sinks
+	.exempt classes
+	.labels
+	.taint sinks
+	.word list
+TDLV300TailsCTest.RulesDir_WordList
 TDLV300TailsCTest.Unwith_NoCompileGate
 TDLV300TailsCTest.Write_Applied
 TDLV300TailsCTest.Write_OneOfTwo

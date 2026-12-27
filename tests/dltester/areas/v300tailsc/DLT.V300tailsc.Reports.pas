@@ -90,6 +90,8 @@ type
     procedure RulesDir_Missing(const pRule, pFile: string);
     /// <summary>The counter example: with the whole rules folder, or without the flag, nothing is said.</summary>
     [Test] procedure RulesDir_Complete;
+    /// <summary>A format call that finds no formatter answers "not declined", whatever the record of the caller held before.</summary>
+    [Test] procedure Format_NoFormatter_SaysNothingOfDeclined;
   end;
 
 implementation
@@ -102,6 +104,7 @@ uses
   System.RegularExpressions,
   DRagLint.CLI.Common,
   DRagLint.CLI.WriteFlags,
+  DRagLint.Format.Yadf,
   DLT.Engine,
   DLT.Json,
   DLT.Paths,
@@ -352,8 +355,8 @@ end;
 { Both streams of lint-all with one rule, or of check-ast. }
 function TDLV300TailsCTest.SaidWith(const pRule: string; const pMore: array of string): string;
 begin
-  var Args: TArray<string>:= if pRule = '' then ['check-ast', PathOf('Fo.pas'), '--db', PathOf(INDEX_FILE)]
-    else ['lint-all', '--db', PathOf(INDEX_FILE), '--rule', pRule, '--enable', pRule, '--library-db', 'none', '--no-reindex'];
+  var Args: TArray<string>:= ['check-ast', PathOf('Fo.pas'), '--db', PathOf(INDEX_FILE)];
+  if pRule <> '' then Args:= ['lint-all', '--db', PathOf(INDEX_FILE), '--rule', pRule, '--enable', pRule, '--library-db', 'none', '--no-reindex'];
   for var More: string in pMore do Args:= Args + [More];
   var Run: TDLRunResult:= TDLEngine.Run(Args, FWork);
   Result:= Run.StdOut + #13#10 + Run.StdErr;
@@ -387,6 +390,19 @@ begin
     Assert.DoesNotContain(SaidWith(Rule, ['--rules-dir', TDLPaths.Repo('rules')]), ' is not in ');
   end;
 end;
+
+procedure TDLV300TailsCTest.Format_NoFormatter_SaysNothingOfDeclined;
+var
+  Res: TFormatResult;
+begin
+  Put('Pa.pas', PAREN_UNIT);
+  { what the record held before the call }
+  Res.Declined:= True;
+  Res:= TYadfFormatter.Format(PathOf('Pa.pas'), PathOf('no-such-yadf.exe'));
+  Assert.IsFalse(Res.Success);
+  Assert.IsFalse(Res.Declined, 'nothing ran, so nothing was declined');
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TDLV300TailsCTest);
 
