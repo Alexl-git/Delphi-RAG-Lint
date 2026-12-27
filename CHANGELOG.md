@@ -63,9 +63,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo gen-param-array` is repeatable. Every run added its block once more; now the block stands between two `// region DL-PARAM-ARRAY` lines. The same input changes nothing (`up-to-date`), another input replaces the block, and a block you changed by hand is kept (`edited-block`, exit 1). Copies without marks that earlier versions left become one block.
 
 ### Language server
+- With `--full-rules` the server shows the findings of its own quick pass at once and replaces them when the full check is done. Before, the quick pass was made and thrown away.
+- The quick pass on save of a large unit takes about half the time (one unit measured).
+- Hover and documentation: `Covered by` names the tests that reach the routine through resolved calls, and knows tests by `[Test]` and `[TestCase]`. A test that only calls something of the same name is marked `(same name only)`. Blocks written before get other `Covered by` lines at the next `document --apply`.
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
+- `lint-all` without `--jobs` takes one process for each 40 files, at most 8, and leaves a quarter of the processors free; the report is the same. `DRAGLINT_LINT_JOBS=1` keeps one process.
+- `lint` of a large unit runs its query rules in one walk.
+- RAD Studio: the hover card is no wider than 1000 pixels at 100 % scaling and 60 % of the monitor. Longer lines are wrapped; the hint of a caller row shows the whole line of code and its path.
 - 2.9.0 could skip the memory rules (`handle-leak`, `raw-memory-leak` and five more), `null-compare` or the thread rules for a whole file with "Index out of bounds (1)". A memory rule that fails now costs only the routine it failed in.
 - Fewer false findings of `exception-escapes-thread`, `managed-type-raw-memory`, `dataset-open-without-close` and `taint-sql-injection`.
 - `contradictory-condition`, `virtual-method-in-constructor` and `speculative-generality` no longer take minutes on very large code; three kinds of odd files (raw ANSI text, a control character in a path of a `.dpr`, a column over 32767) no longer cost a rule.
