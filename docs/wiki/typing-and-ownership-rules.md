@@ -9,10 +9,10 @@ unit. Run them with `drag-lint lint <file> [--db <project.sqlite>]` or
 
 | Rule | Default | Severity | Reports |
 |---|---|---|---|
-| `unrelated-class-cast` | ON | warning | A hard cast `T(x)` where the static class of `x` and `T` are on different branches of the class tree, so the object is read with a foreign layout |
+| `unrelated-class-cast` | OFF since 2.9 | warning | A hard cast `T(x)` where the static class of `x` and `T` are on different branches of the class tree, so the object is read with a foreign layout |
 | `self-as-interface-in-constructor` | ON | warning | `Self` handed out as an interface while reference counting can still free the half-built object |
 | `destructor-not-nil-safe` | ON | warning | The destructor dereferences a field that a constructor creates only after a call that can raise, or only on some paths |
-| `field-free-without-nil` | ON | warning | `FField.Free` outside the destructor, with a path to the end of the method that leaves the dangling reference in the field |
+| `field-free-without-nil` | OFF since 2.9 | warning | `FField.Free` outside the destructor, with a path to the end of the method that leaves the dangling reference in the field |
 | `field-ownership-unclear` | OFF | hint | A field the constructor creates and no method of the class frees, but that the class hands out -- whether it still owns the object is unclear |
 
 ## unrelated-class-cast

@@ -63,6 +63,7 @@ begin
   try
     var Src: string:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t2c1\fixtures\ConcatTyped.pas.txt'), TEncoding.ASCII);
     Fx.Put('ConcatTyped.pas', Src);
+    Fx.Put('drag-lint-lint.json', '{ "enabled": ["concat-in-loop"] }');
     Fx.Put('App.dpr', 'program App;'#10#10'uses'#10'  ConcatTyped in ''ConcatTyped.pas'';'#10#10'begin'#10'end.'#10);
     var Db: string:= Fx.P('App.sqlite');
     TT3.Go(Fx, ['index', '--project', Fx.P('App.dpr'), '--db', TT4fDb.Guard(Db)]);

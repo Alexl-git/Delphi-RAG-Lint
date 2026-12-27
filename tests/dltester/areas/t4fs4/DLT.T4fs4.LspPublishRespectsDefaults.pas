@@ -76,13 +76,13 @@ const
     implementation
 
     procedure TFoo.Go(const AObj: TObject);
+    var
+      I: Integer;
     begin
       if AObj = nil then
         Exit;
-      try
-        AObj.ToString;
-      except
-      end;
+      I := AObj.GetHashCode;
+      I := I;
     end;
 
     end.
@@ -141,14 +141,14 @@ begin
     Fx.Put('optin\drag-lint-lint.json', '{ "enabled": ["nil-comparison"] }');
     var Def: string:= PublishedCodes(Fx, Fx.P('default\FixtureNilCmp.pas'));
     FRec.Add(ID_NOPUB, not Def.Contains('|nil-comparison|'), 'published=[' + Def + ']');
-    FRec.Add(ID_CTL1, Def.Contains('|empty-except|'), 'looked for empty-except in [' + Def + ']');
+    FRec.Add(ID_CTL1, Def.Contains('|self-assignment|'), 'looked for self-assignment in [' + Def + ']');
     var CliDefault: string:= TS2.Go(Fx, ['lint', Fx.P('default\FixtureNilCmp.pas')]).Both;
     FRec.Add(ID_CLI1, not TS2.Rx(CliDefault, 'nil-comparison'), TS2.Lines(CliDefault, ':\s+\['));
     var CliOptIn: string:= TS2.Go(Fx, ['lint', Fx.P('default\FixtureNilCmp.pas'), '--rule', 'nil-comparison']).Both;
     FRec.Add(ID_CLI2, TS2.Rx(CliOptIn, 'nil-comparison'), FirstLine(CliOptIn, 'nil-comparison'));
     var Opt: string:= PublishedCodes(Fx, Fx.P('optin\FixtureNilCmp.pas'));
     FRec.Add(ID_OPT1, Opt.Contains('|nil-comparison|'), 'published=[' + Opt + ']');
-    FRec.Add(ID_OPT2, Opt.Contains('|empty-except|'), 'published=[' + Opt + ']');
+    FRec.Add(ID_OPT2, Opt.Contains('|self-assignment|'), 'published=[' + Opt + ']');
     // STATIC: one definition of the default-off set
     var CatTxt: string:= Source('src\lint\DRagLint.Lint.RuleCatalog.pas');
     var CliTxt: string:= TDLPaths.CliSource;

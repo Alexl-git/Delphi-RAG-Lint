@@ -1,6 +1,6 @@
 # Results nobody uses, arguments that never differ, and datasets saved open
 
-Since 2.9. Three rules, all **OFF** by default and without an autofix. Switch one on with `--enable <id>` or in the
+Since 2.9. Three rules without an autofix. `dataset-active-in-form` is on by default, the other two are **OFF**. Switch one on with `--enable <id>` or in the
 configuration, or run it alone:
 
 ```text

@@ -58,7 +58,7 @@ function RunRepoCheckConst(const pRepoPath: string): Integer;
 implementation
 
 uses
-  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.OutputEncoding,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -114,25 +114,18 @@ begin
         Result.Tables := Result.Tables + [UpperCase(Trim(VName))];
 end;
 
-{ Writes pText as ASCII bytes (no BOM), replacing the file. }
-procedure WriteUnitFile(const pFile, pText: string);
-begin
-  CreateFolderOf(pFile);
-  TFile.WriteAllBytes(pFile, TEncoding.ASCII.GetBytes(pText));
-end;
-
 { Writes the unit, and with pModule the form beside it. }
 procedure WriteSources(pConn: TFDConnection; const pOutFile, pModule: string; const pOptions: TConstGenOptions);
 var
   VSource: TConstDataModuleSource;
 begin
   if pModule = '' then
-    WriteUnitFile(pOutFile, GenRepoConstUnit(pConn, pOptions))
+    WriteAsciiFile(pOutFile, GenRepoConstUnit(pConn, pOptions))
   else
   begin
     VSource := GenRepoDataModule(pConn, pOptions, pModule);
-    WriteUnitFile(pOutFile, VSource.Pas);
-    WriteUnitFile(ChangeFileExt(pOutFile, FORM_EXT), VSource.Dfm);
+    WriteAsciiFile(pOutFile, VSource.Pas);
+    WriteAsciiFile(ChangeFileExt(pOutFile, FORM_EXT), VSource.Dfm);
   end;
 end;
 

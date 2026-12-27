@@ -632,7 +632,7 @@ Continue or Exit as the last statement of a loop or routine does nothing -- remo
 
 Continue as the last statement of a loop, or Exit as the last one of a routine, changes nothing. The reader looks for code that it skips.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -774,7 +774,7 @@ Control with a default event that has no event, no Action, no binding and no cod
 
 A button without a handler or action does nothing when the user clicks it.
 
-Default: ON, warning. The code uses `Vcl.Forms, Vcl.StdCtrls`.
+Default: OFF, warning. The code uses `Vcl.Forms, Vcl.StdCtrls`.
 
 **Wrong**
 
@@ -827,7 +827,7 @@ Forward declaration that is not needed
 
 A forward declaration of a routine or class that is declared before its first use anyway is one more place to keep in step.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

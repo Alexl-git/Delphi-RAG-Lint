@@ -160,7 +160,7 @@ begin
   ADecls.Add(V151Rule(RULE_DICT_GET, 'bug-patterns', 'warning', 'Dictionary read with no key check -- raises when the key is missing'));
   ADecls.Add(V151Rule(RULE_SL_LEAK, 'bug-patterns', 'warning', 'Object stored in a string list that does not own its objects'));
   ADecls.Add(V151Rule(RULE_SL_UNSORTED, 'bug-patterns', 'warning', 'Find or Duplicates used on a string list that is never sorted'));
-  ADecls.Add(V151Rule(RULE_NULL_COMPARE, 'bug-patterns', 'hint', 'Variant compared with Null using = or <> instead of VarIsNull'));
+  ADecls.Add(V151Rule(RULE_NULL_COMPARE, 'bug-patterns', 'hint', 'Variant compared with Null using = or <> instead of VarIsNull', False));
   ADecls.Add(V151Rule(RULE_REG_HKLM, 'platform', 'info', 'Registry write below HKEY_LOCAL_MACHINE'));
   ADecls.Add(V151Rule(RULE_RANDOM, 'security', 'info', 'Random is used but the project never calls Randomize'));
   { 2.9 W43: was a query rule that reported every reading; the shapes are in DRagLint.V290.TickCount }

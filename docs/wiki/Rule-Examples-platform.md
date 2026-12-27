@@ -154,7 +154,7 @@ TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to
 
 Without a second parameter the text is written in the code page of this Windows. On a computer in another country every special letter comes out wrong.
 
-Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, warning. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -567,7 +567,7 @@ Pointer cast to a 32-bit integer type -- unsafe on Win64
 
 A pointer has 8 bytes in Win64. An Integer keeps only half of it, and the address is wrong later.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

@@ -337,7 +337,7 @@ Class response set is too large (RFC)
 
 The more routines a class can set off, the more paths a test has to cover and a reader has to follow. The number is the methods of the class plus the different routine names they call, with or without parentheses (`N := List.Total;` counts since 2.8). Reading a property is not a call. The default limit is much higher; the example sets it to 5. Checked with this lint configuration: `{"thresholds": {"high-response": 5}}`.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

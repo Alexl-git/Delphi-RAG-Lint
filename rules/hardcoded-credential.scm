@@ -19,8 +19,10 @@
   (#not-match? @val "^''$")
   (#not-match? @val "\\$\\(")
   (#not-match? @val "\\.\\.\\.")
-  (#not-match? @val "^'(&.*|.*[:?]\\s*|[*\\s]*|.|.*[A-Za-z]{2,}\\s+[A-Za-z]{2,}.*|[{]?[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-.*)'$")
-  (#not-match? @name "(?i)(required|label|caption|hint|prompt|msg|message|error|char|text|title|name|field|param|url|path|format|mask)$"))
+  (#not-match? @val "^'(&[A-Za-z .:?()]*|[A-Za-z &.()-]*[:?]\\s*|[*\\s]*|.|[{][0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-.*)'$")
+  (#not-match? @val "(?i)^'(?=[^']*(pass\\s?wor[dt]|passphrase|token|\\bkey|secret|credential|\\bcode|login|logon|user|invalid|enter|required|missing|wrong|error|cannot|please)).*[a-z]{2,}\\s+[a-z]{2,}.*'$")
+  (#not-match? @name "(?i)(required|label|caption|hint|prompt|msg|message|error|help|chars?|characters|title|url|path|format|mask)$")
+  (#not-match? @warn "(?i)^[\\w.]*(text|name|field|param)\\s*:=\\s*'(?!(?=[^']*[0-9])(?=[^']*[a-z])(?![^']*(passw|pwd|secret|token))[^'\\s/\\\\%:]{6,}')"))
 ; v151 WID-SCM: property assignment (Conn.Password := 'x', Params.ApiKey := 'k').
 ; The member name must END in the secret word: PasswordChar / PasswordHint / SecretLabel
 ; are display settings, not secrets.
@@ -32,5 +34,7 @@
   (#not-match? @val "^''$")
   (#not-match? @val "\\$\\(")
   (#not-match? @val "\\.\\.\\.")
-  (#not-match? @val "^'(&.*|.*[:?]\\s*|[*\\s]*|.|.*[A-Za-z]{2,}\\s+[A-Za-z]{2,}.*|[{]?[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-.*)'$")
-  (#not-match? @name "(?i)(required|label|caption|hint|prompt|msg|message|error|char|text|title|name|field|param|url|path|format|mask)$"))
+  (#not-match? @val "^'(&[A-Za-z .:?()]*|[A-Za-z &.()-]*[:?]\\s*|[*\\s]*|.|[{][0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-.*)'$")
+  (#not-match? @val "(?i)^'(?=[^']*(pass\\s?wor[dt]|passphrase|token|\\bkey|secret|credential|\\bcode|login|logon|user|invalid|enter|required|missing|wrong|error|cannot|please)).*[a-z]{2,}\\s+[a-z]{2,}.*'$")
+  (#not-match? @name "(?i)(required|label|caption|hint|prompt|msg|message|error|help|chars?|characters|title|url|path|format|mask)$")
+  (#not-match? @warn "(?i)^[\\w.]*(text|name|field|param)\\s*:=\\s*'(?!(?=[^']*[0-9])(?=[^']*[a-z])(?![^']*(passw|pwd|secret|token))[^'\\s/\\\\%:]{6,}')"))

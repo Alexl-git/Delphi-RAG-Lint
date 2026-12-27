@@ -1,0 +1,27 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290Guards28Test.MarksAreMet
+	.a with over a new object
+	.command lines, addresses, casts, locks
+	.console
+	.controls only switched off
+	.credentials, addresses, plain FTP
+	.dictionary keys, money
+	.double free, interfaces that are nil
+	.double stores, results and out parameters
+	.events
+	.fields and globals nobody sets, text files
+	.freed parameters, properties
+	.getters two calls deep, private members
+	.leak behind an except arm
+	.leaks of a conditional creation, a Release that frees nothing
+	.memory, handles
+	.one GUID for two interfaces
+	.owners, pairs, fields
+	.reads before a value: loops, with, addresses
+	.registry, ciphers, command line
+	.required fields
+	.rules that are queries
+	.swallowed, constructors, floats, cursors, abstract classes
+	.threads
+	.unused parameters of plain methods

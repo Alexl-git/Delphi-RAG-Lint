@@ -48,7 +48,7 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v163\LINTBUGS', 'src');
     var Cfg: string:= Fx.P('cfg.json');
-    Fx.Put('cfg.json', '{ "enabled": ["value-param-assigned", "missing-const-param", "todo-comment"] }');
+    Fx.Put('cfg.json', '{ "enabled": ["value-param-assigned", "missing-const-param", "todo-comment", "bare-except"] }');
     var Db: string:= Fx.P('p.sqlite');
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Db]);
 
