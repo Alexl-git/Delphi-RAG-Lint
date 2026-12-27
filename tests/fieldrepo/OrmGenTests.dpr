@@ -1461,6 +1461,7 @@ begin
     try
       LOpt := Default(TOrmVerbOptions);
       LOpt.Sub := 'gen-orm';
+  LOpt.StreamForm := 'both'; { 2.10: not the default any more }
       LOpt.RepoPath := LFile;
       LOpt.CodeDir := LDir;
       LOpt.Tables := 'LOTS';
@@ -1620,6 +1621,7 @@ begin
   try
     vOpt := Default(TOrmVerbOptions);
     vOpt.Sub := 'update-orm';
+  vOpt.StreamForm := 'both'; { 2.10: not the default any more }
     vOpt.RepoPath := pRepoFile;
     vOpt.CodeDir := vCode;
     vOpt.Tables := 'ORDERS';
