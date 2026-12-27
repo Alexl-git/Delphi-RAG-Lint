@@ -631,7 +631,7 @@ comments of the row records in `DRagLint.Core.Model` (section "1.56 store seam")
   on a persistent field component or a field object held in a variable; since 2.9 a row of this last
   shape whose receiver resolves to something that is no data field, `Query.SQL.Clear` or the `Value` of
   a plain record, is not kept; since 2.10 a read through a component of the form, `Tag := qryXNAME.AsInteger`,
-  has a row when the component is proved to be a data field). The rows that are not kept wait in **ds_field_rejects**, which has the same columns, so that a
+  has a row when the component is proved to be a data field). The rows that are not kept wait in **ds_field_rejects**, which has the same columns (`ordinal` counts over the two tables), so that a
   later run can put one back when an edit in another unit takes the proof away. `name_kind`: literal
   (`field_name` holds it), named constant, other expression (`name_text`, cut at 120), index, or
   accessor (named by its component, `field_text`). `root_kind`: storage of the leftmost identifier
