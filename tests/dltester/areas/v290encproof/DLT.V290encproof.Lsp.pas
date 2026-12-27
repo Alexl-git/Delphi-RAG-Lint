@@ -15,6 +15,10 @@ type
   [Category('v290encproof')]
   TDLV290EncProofLspTest = class
   public
+    /// <summary>Lets the rename engine write without the platform library, so that the machine's manifest does not matter.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Takes the switch back.</summary>
+    [TearDownFixture] procedure TearDownFixture;
     /// <summary>A "Fix:" action of textDocument/codeAction.</summary>
     /// <param name="pRule">The rule.</param>
     [Test]
@@ -35,12 +39,14 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.Generics.Defaults,
+  Winapi.Windows,
   DLT.Paths,
   DLT.WorkDir,
   DLT.T4f.Common,
   DLT.V290encproof.Core;
 
 const
+  UNGATED = 'DRAGLINT_RENAME_TEST_UNGATED';
   { # is a line end; the word stands before every edited place }
   SOURCE = 'unit uFx;##interface##function Probe(const S: string; P: PChar): Integer;##implementation##function Probe(const S: string; P: PChar): Integer;#' +
     'var#  Str: string;#begin#  {Qzqjx} Result:= $Ff;#  Str:= S;#  {Qzqjx Qzqjx} if Length(Str) = 0 then Result:= 0; // Qzqjx#  {Qzqjx} Str:= StrPas(P) + ''Qzqjx'';#' +
@@ -187,6 +193,16 @@ begin
       for var K: Integer:= 0 to High(KINDS) do
         Assert.AreEqual(Twin.Replace(ENC_WORD, EncWord(KINDS[K])), GAnswers[K + 1][I], False, ENC_KIND_NAMES[KINDS[K]]);
     end;
+end;
+
+procedure TDLV290EncProofLspTest.SetupFixture;
+begin
+  Winapi.Windows.SetEnvironmentVariable(UNGATED, '1');
+end;
+
+procedure TDLV290EncProofLspTest.TearDownFixture;
+begin
+  Winapi.Windows.SetEnvironmentVariable(UNGATED, nil);
 end;
 
 procedure TDLV290EncProofLspTest.FixAction(const pRule: string);

@@ -23,6 +23,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
+  System.RegularExpressions,
   System.Generics.Collections;
 
 const
@@ -124,6 +125,89 @@ begin
   Result.AsciiFile:= pAscii;
 end;
 
+// {N:text} in a step = number of the first line with text in the file the step names, else in the first file
+function WithLineNumbers(const pCase: TEncCase): TEncCase;
+begin
+  Result:= pCase;
+  Result.Steps:= Copy(pCase.Steps);
+  for var I: Integer:= 0 to High(Result.Steps) do
+  begin
+    var Text: string:= pCase.Files[0].Value;
+    for var F: TPair<string, string> in pCase.Files do
+      if Result.Steps[I].Contains('\' + F.Key + '|') then Text:= F.Value;
+    var M: TMatch:= TRegEx.Match(Result.Steps[I], '\{N:([^}]*)\}');  // dl:ok regex-created-in-loop@315f -- a short list, read once
+    while M.Success do
+    begin
+      var Place: Integer:= Text.IndexOf(M.Groups[1].Value);
+      Assert(Place >= 0, pCase.Name + ': ' + M.Value);
+      Result.Steps[I]:= Result.Steps[I].Replace(M.Value, IntToStr(Length(Text.Substring(0, Place).Split([#13#10]))));
+      M:= M.NextMatch;
+    end;
+  end;
+end;
+
+{ pHeader = a routine header: group 1 its kind, group 2 its parameters }
+function RoutineDoc(const pHeader: TMatch; const pIndent: string): string;
+begin
+  Result:= pIndent + '/// <summary>Old ' + ENC_WORD + ' text</summary>'#13#10;
+  if pHeader.Groups.Count > 2 then
+    for var P: string in pHeader.Groups[2].Value.Split([';']) do
+      for var Name: string in TRegEx.Replace(P.Split([':'])[0], '^\s*(const|var|out)\s+', '').Split([',']) do  // dl:ok regex-created-in-loop@b73b -- a short list, read once
+        if Name.Trim <> '' then Result:= Result + pIndent + '/// <param name="' + Name.Trim + '">The ' + ENC_WORD + ' value</param>'#13#10;
+  if pHeader.Groups[1].Value = 'function' then Result:= Result + pIndent + '/// <returns>A ' + ENC_WORD + ' result</returns>'#13#10;
+  Result:= Result + pIndent + '/// <remarks>Since ' + ENC_WORD + '</remarks>'#13#10;
+end;
+
+{ Text that stands in the file already and is read, moved or merged by the commands: doc comments of every kind above the
+  declarations, plain comments above members and bodies, a comment as first line of each body }
+function RichPascal(const pText: string): string;
+begin
+  Result:= '';
+  var InInterface: Boolean:= True;
+  var Before: string:= '';
+  for var Line: string in pText.Split([#13#10]) do
+  begin
+    var Indent: string:= Line.Substring(0, Line.Length - Line.TrimLeft.Length);
+    var M: TMatch:= TRegEx.Match(Line, '^\s*(?:class )?(procedure|function|constructor|destructor) [\w.]+(?:\((.*?)\))?');  // dl:ok regex-created-in-loop@ffa2 -- a short list, read once
+    var New: string:= '';
+    if Line = 'implementation' then InInterface:= False;
+    if InInterface and not Before.TrimLeft.StartsWith('//') then
+    begin
+      if M.Success then New:= RoutineDoc(M, Indent)
+      else if TRegEx.IsMatch(Line, '^\s+\w+ = (class|record|\()') then New:= Indent + '/// <summary>Type ' + ENC_WORD + ' text</summary>'#13#10  // dl:ok regex-created-in-loop@53e0 -- a short list, read once
+      else if Line.TrimLeft.StartsWith('property ') then New:= Indent + '// Loose ' + ENC_WORD + ' words'#13#10;
+    end
+    else if not InInterface and M.Success and (Indent = '') then New:= '{ Block ' + ENC_WORD + ' words }'#13#10'// Line ' + ENC_WORD + ' words'#13#10;
+    Result:= Result + New + Line + #13#10;  // dl:ok concat-in-loop@48f1 -- small fixtures
+    if (Line = 'begin') and (Before <> '') then Result:= Result + '  // Moved ' + ENC_WORD + ' words'#13#10;
+    Before:= Line;
+  end;
+  Result:= Result.Substring(0, Result.Length - Length(#13#10));
+end;
+
+function RichCase(const pCase: TEncCase): TEncCase;
+begin
+  Result:= pCase;
+  Result.Name := 'rich: ' + pCase.Name;
+  Result.Files:= nil;
+  for var F: TPair<string, string> in pCase.Files do
+    Result.Files:= Result.Files + [TPair<string, string>.Create(F.Key, if F.Key.EndsWith('.pas') then
+      RichPascal(F.Value.Replace('Sum text', 'Sum ' + ENC_WORD + ' text').Replace('words by hand', 'words ' + ENC_WORD + ' by hand')) else F.Value)];
+end;
+
+{ pNames = a pattern of whole words: they get the word at their end, in the files, the file names and the commands }
+function RenamedCase(const pCase: TEncCase; const pTitle, pNames: string): TEncCase;
+begin
+  Result:= pCase;
+  Result.Name := pTitle + pCase.Name;
+  Result.Files:= nil;
+  var Names: TRegEx:= TRegEx.Create('\b(' + pNames + ')\b');
+  for var F: TPair<string, string> in pCase.Files do
+    Result.Files:= Result.Files + [TPair<string, string>.Create(Names.Replace(F.Key, '$1' + ENC_WORD), Names.Replace(F.Value, '$1' + ENC_WORD))];
+  Result.Steps:= nil;
+  for var S: string in pCase.Steps do Result.Steps:= Result.Steps + [Names.Replace(S, '$1{W}')];
+end;
+
 function EncVerbCases(const pRepo: string): TArray<TEncCase>;
 var
   Cases: TArray<TEncCase>;
@@ -156,11 +240,11 @@ begin
   Add('rename symbol to a word outside ASCII', Demo, 'rename/--kind/symbol/--name/DemoU.TShape.Sum/--to/{W}/--library-db/none' + WRITE);
   Add('rename --qname', Demo, 'rename/--qname/DemoU.TShape.Sum/--to/Total/--library-db/none/--no-backup');
   Add('rename event handler', Form, 'rename/--kind/symbol/--name/MainF.TMainForm.Button1Click/--to/PressClick/--library-db/none' + WRITE);
-  Add('rename param', Demo, 'rename/--kind/param/--in/{D}\DemoU.pas/--line/30/--col/{C21}/--to/pLeft' + WRITE);
-  Add('rename local', Demo, 'rename/--kind/param/--in/{D}\DemoU.pas/--line/42/--col/{C3}/--to/Number' + WRITE);
+  Add('rename param', Demo, 'rename/--kind/param/--in/{D}\DemoU.pas/--line/{N:function TShape.Sum(}/--col/{C21}/--to/pLeft' + WRITE);
+  Add('rename local', Demo, 'rename/--kind/param/--in/{D}\DemoU.pas/--line/{N:  Count: Integer;}/--col/{C3}/--to/Number' + WRITE);
 
-  Add('extract-method', Prev, 'extract-method/--in/{D}\RpUnit.pas/--from-line/37/--to-line/38/--name/RpAdd' + UNGATED + WRITE);
-  Add('extract-method, literals', Demo, 'extract-method/--in/{D}\DemoU.pas/--from-line/27/--to-line/27/--name/Describe' + UNGATED + WRITE);
+  Add('extract-method', Prev, 'extract-method/--in/{D}\RpUnit.pas/--from-line/{N:Total:= Total + 1;}/--to-line/{N:Total:= Total + 2;}/--name/RpAdd' + UNGATED + WRITE);
+  Add('extract-method, literals', Demo, 'extract-method/--in/{D}\DemoU.pas/--from-line/{N:FName:= ''dead text}/--to-line/{N:FName:= ''dead text}/--name/Describe' + UNGATED + WRITE);
   Add('create-enum-helper', Demo, 'create-enum-helper/--qname/DemoU.TColorKind' + UNGATED + WRITE);
   Add('safe-delete', Demo, 'safe-delete/--name/DemoU.TShape.Dead' + UNGATED + WRITE);
   Add('change-signature --add', Demo, 'change-signature/--name/DemoU.TShape.Sum/--add/pC: Integer=0/--library-db/none' + UNGATED + WRITE);
@@ -186,8 +270,8 @@ begin
     'Demo.dproj', DEMO_DPROJ.Replace('DemoUse', 'CycB').Replace('DemoU', 'CycA')]), 'cycles/--fix/--project/{D}\Demo.dproj/--library-db/none/--no-reindex' + WRITE);
 
   Cases:= Cases + [NewCase('shared-unit', FilesOf(['OtherU.pas', OTHER_PAS]), ['shared-unit|--in|{D}\OtherU.pas|--add-project|Billing|--apply'])];
-  Cases:= Cases + [NewCase('allow', FilesOf(['Raiser.pas', RAISER_PAS]), ['allow|{D}\Raiser.pas|--fix-line|14|--fix-rule|raise-bare-exception|--enable|raise-bare-exception|--reason|kept for old clients|--apply'])];
-  Cases:= Cases + [NewCase('allow, reason outside ASCII', FilesOf(['Raiser.pas', RAISER_PAS]), ['allow|{D}\Raiser.pas|--fix-line|14|--fix-rule|raise-bare-exception|--enable|raise-bare-exception|--reason|kept for {W}|--apply'])];
+  Cases:= Cases + [NewCase('allow', FilesOf(['Raiser.pas', RAISER_PAS]), ['allow|{D}\Raiser.pas|--fix-line|{N:raise Exception}|--fix-rule|raise-bare-exception|--enable|raise-bare-exception|--reason|kept for old clients|--apply'])];
+  Cases:= Cases + [NewCase('allow, reason outside ASCII', FilesOf(['Raiser.pas', RAISER_PAS]), ['allow|{D}\Raiser.pas|--fix-line|{N:raise Exception}|--fix-rule|raise-bare-exception|--enable|raise-bare-exception|--reason|kept for {W}|--apply'])];
   Cases:= Cases + [NewCase('bookmarks-strip', FilesOf(['MarkU.pas', MARK_PAS]), ['bookmarks-strip|--in|{D}\MarkU.pas|--output|{D}\bk.json|--apply'])];
   Cases:= Cases + [NewCase('bookmarks-restore', FilesOf(['MarkU.pas', MARK_PAS]), ['bookmarks-strip|--in|{D}\MarkU.pas|--output|{D}\bk.json|--apply', 'bookmarks-restore|--from|{D}\bk.json|--apply'])];
   Cases:= Cases + [NewCase('exceptions-sync', FilesOf(['Raiser.pas', RAISER_PAS, 'uExceptionDefinitions.pas', EXC_PAS, 'drag-lint-lint.json', '{"exceptions":{}}']),
@@ -200,6 +284,9 @@ begin
     'DstForm.pas', EVENT_DST_PAS, 'DstForm.dfm', 'object DstForm: TDstForm' + EVENT_FIELD + EVENT_FIELD_END]),
     ['repo|init|--repo|{D}\e.dlrepo', 'repo|sync-events|--from|{D}\SrcForm.dfm|--to|{D}\DstForm.dfm|--apply|--repo|{D}\e.dlrepo'])];
   Add('datamodule split', FolderFiles(pRepo, 'v220\DMSPLIT-APPLY'), 'datamodule/split/DmFat/--part/1/--project/{D}\App.dproj/--platform/win64' + WRITE);
+  Cases:= Cases + [NewCase('register-project', FilesOf(['DemoU.pas', DEMO_PAS, 'DemoUse.pas', USE_PAS, 'Demo.dpr', DEMO_DPR, 'Demo.dproj', DEMO_DPROJ,
+    'm.json', '{~  "note": "old Qzqjx text",~  "indexes": {~    "sources": [~      { "name": "Other", "path": "C:/none/Qzqjx", "note": "Qzqjx" }~    ]~  }~}~']),
+    ['register-project|{D}\Demo.dproj|--manifest|{D}\m.json|--apply'])];
   Add('lint-all --fix', Demo, 'lint-all/--fix/--library-db/none' + WRITE);
   Add('lint-all --fix --project', Demo, 'lint-all/--fix/--project/{D}\Demo.dproj/--library-db/none' + WRITE);
   { the distance of the names is the number of extra bytes of 1, 2 or 5 words: a wrong column falls on a neighbour that looks right }
@@ -214,7 +301,15 @@ begin
     Add('trap:rename symbol' + Tag, Trap, 'rename/--kind/symbol/--name/TrapU.Fun1/--to/Fun9/--library-db/none' + WRITE);
     Add('trap:change-signature' + Tag, Trap, 'change-signature/--name/TrapU.Fun1/--add/pC: Integer=0/--library-db/none' + UNGATED + WRITE);
   end;
-  Result:= Cases;
+  Result:= nil;
+  for var C: TEncCase in Cases do
+  begin
+    Result:= Result + [WithLineNumbers(C)];
+    if C.Name.StartsWith('trap:') then Continue;
+    Result:= Result + [WithLineNumbers(RichCase(C))];
+    if C.Files[0].Key <> 'DemoU.pas' then Continue;
+    Result:= Result + [RenamedCase(WithLineNumbers(C), 'names: ', 'Sum|Dead|TShape|Label2|TColorKind|ckRed|pA|pKind|Count|UseSum'), RenamedCase(WithLineNumbers(C), 'units: ', 'DemoU|DemoUse')];
+  end;
 end;
 
 function EncFixCases(const pRepo: string): TArray<TEncCase>;

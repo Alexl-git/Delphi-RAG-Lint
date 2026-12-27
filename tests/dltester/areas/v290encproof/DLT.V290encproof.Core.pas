@@ -221,6 +221,7 @@ const
   SEED_STEP = '!seed|';
   HEX_LEN = 4;
   REPO_TEXT = '.txt';
+  MANIFEST = 'm.json';
   WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj';
 
 function EncWord(pKind: TEncKind): string;
@@ -369,7 +370,20 @@ end;
 function Neutral(const pRaw: string): string;
 begin
   Result:= TRegEx.Replace(pRaw, '(?<=[a-z]@)[0-9a-f]{4}\b', 'hhhh');
+  { the scratch folder: a manifest names it }
+  Result:= TRegEx.Replace(Result, '(?<=[\\/])[ic][0-9a-f]{9}(?=[\\/])', 'd');
   Result:= TRegEx.Replace(Result, '\{[0-9A-Fa-f]{8}-[0-9A-Fa-f-]{27}\}', '{guid}');
+end;
+
+{ The generated facts of a doc block (who calls it, what it calls, is it free of effects) depend on what the index found and on
+  the order of the names, not on how the file is written: such a line is left out as long as every letter outside ASCII in it
+  belongs to the word }
+function WithoutFacts(const pRaw, pRawWord: string): string;
+begin
+  var Lines: TArray<string>:= nil;
+  for var Line: string in pRaw.Split([#10]) do
+    if not Line.TrimLeft.StartsWith('/// <para>') or TRegEx.IsMatch(Line.Replace(pRawWord, ''), '[^\x00-\x7F]|\?\?') then Lines:= Lines + [Line];  // dl:ok regex-created-in-loop@0daf -- a short list, read once
+  Result:= string.Join(#10, Lines);
 end;
 
 function Shown(const pRaw: string): string;
@@ -425,7 +439,7 @@ function TEncProof.Execute(pPlace: TEncPlace; const pMake: TFunc<string, string,
   begin
     Result:= TState.Create;
     for var F: string in TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories) do
-      if WRITTEN.Contains(LowerCase(ExtractFileExt(F))) and (ExtractFileExt(F) <> '') then Result.Add(LowerCase(Copy(F, Length(pDir) + 2)), TFile.ReadAllBytes(F));
+      if (WRITTEN.Contains(LowerCase(ExtractFileExt(F))) and (ExtractFileExt(F) <> '')) or SameText(ExtractFileName(F), MANIFEST) then Result.Add(LowerCase(Copy(F, Length(pDir) + 2)), TFile.ReadAllBytes(F));
   end;
 
 begin
@@ -436,7 +450,7 @@ begin
   for var F: TPair<string, string> in FCase.Files do
   begin
     var Bytes: TBytes:= pMake(F.Key, EncSeed(F.Key, F.Value, pPlace));
-    Texts:= Texts + [TPair<string, TBytes>.Create(F.Key, Bytes)];
+    Texts:= Texts + [TPair<string, TBytes>.Create(F.Key.Replace(ENC_WORD, pWord), Bytes)];
     Key:= Key + F.Key + '|' + Raw(Bytes) + '|'; // a handful of files
   end;
   { an index run takes seconds and holds the paths: files that were indexed before come back into the same folder }
@@ -625,7 +639,7 @@ begin
   for var C: Char in pWord do Result:= Result + '\u' + IntToHex(Ord(C), HEX_LEN); // dl:ok concat-in-loop -- one word
 end;
 
-function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@8c55 -- the oracle: one guard for each allowed form of a file, read from top to bottom
+function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@99b5 -- the oracle: one guard for each allowed form of a file, read from top to bottom
 begin
   Result:= Default(TEncResult);
   var Twin: TTwin:= TwinOf(pPlace);
@@ -643,7 +657,7 @@ begin
     begin
       { a text export of a field repository is ASCII with escapes in every form }
       if SameText(ExtractFileExt(pName), REPO_TEXT) then Result:= TEncoding.ASCII.GetBytes(WithWord(pText, Escaped(Word)).Replace(#13#10, #10))
-      else if SameText(ExtractFileExt(pName), '.dproj') and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
+      else if MatchText(ExtractFileExt(pName), ['.dproj', '.json']) and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
       else if SameText(pName, FCase.AsciiFile) then Result:= TEncoding.ASCII.GetBytes(pText.Replace(ENC_WORD, 'plain'))
       else Result:= EncBytes(WithWord(pText, Word), pKind);
     end;
@@ -664,14 +678,15 @@ begin
     begin
       var WantText: string:= TEncoding.ASCII.GetString(F.Value);
       var Now: TBytes;
-      if not Real.After.TryGetValue(F.Key, Now) then
+      var Path: string:= F.Key.Replace(LowerCase(ENC_WORD), LowerCase(Word));
+      if not Real.After.TryGetValue(Path, Now) then
       begin
         Result.Verdict:= evWrong;
         Result.Detail := F.Key + ' is missing';
         Exit;
       end;
       var Old: TBytes;
-      if not Real.Before.TryGetValue(F.Key, Old) then Old:= nil;
+      if not Real.Before.TryGetValue(Path, Old) then Old:= nil;
       var WantBytes: TBytes:= if (Old <> nil) and SameText(F.Key, FCase.AsciiFile) and not WantText.Contains(ENC_WORD) then TEncoding.ASCII.GetBytes(WantText) else
         if SameText(F.Key, FCase.AsciiFile) or (Old = nil) then EncBytes(WithWord(WantText, Word), pKind) else Encode(F.Key, WantText);
       { a new file may be UTF-8 with BOM whatever its source was; one that is pure ASCII needs no BOM }
@@ -705,6 +720,10 @@ begin
         Got := Got.Replace(#13, '');
         Was := Was.Replace(#13, '');
       end;
+      var RawWord: string:= Raw(EncBytes(Word, if pKind in [ekAnsi1251, ekAnsi1252, ekUtf16] then pKind else ekUtf8Latin));
+      if pKind = ekUtf16 then RawWord:= RawWord.Substring(Length(TEncoding.Unicode.GetPreamble)).Replace(#0, '');
+      Want:= WithoutFacts(Want, RawWord);
+      Got := WithoutFacts(Got, RawWord);
       if Want = Got then Continue;
       Result.Detail := FirstDifference(F.Key, Want, Got);
       Result.Verdict:= evFewer;
