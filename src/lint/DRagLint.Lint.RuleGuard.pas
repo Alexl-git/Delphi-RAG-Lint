@@ -11,6 +11,7 @@ interface
 uses
   System.JSON,
   System.SysUtils,
+  DRagLint.Core.LintBudget,
   DRagLint.Core.Model;
 
 type
@@ -64,6 +65,8 @@ type
     FDone  : Integer;        { gates up to here are closed }
     FAgain : Boolean;
     FAny   : Boolean;        { a gate opened in any pass }
+    FBefore: TRuleWatchMark; { what the watch saw before Start }
+    function IsLeftOut(const ARules: array of string): Boolean;
   public
     /// <summary>A guard for one pass.</summary>
     /// <param name="AFile">The source file the rules look at; '' for the whole project.</param>
@@ -160,13 +163,14 @@ function RuleSkipRows: TArray<TJSONObject>;
 /// <returns>One per skip; empty when every rule ran.</returns>
 function RuleSkipFindings: TArray<TLintFinding>;
 
-/// <summary>The part of the lint-all summary line about skipped rules.</summary>
-/// <returns>' -- N rule call(s) failed (named on stderr)', or '' when no rule failed.</returns>
+/// <summary>The end of every count line (lint, lint-all, lint-project, the MCP tool lint): which rules did not run, and where.</summary>
+/// <returns>' -- incomplete: 7 rule(s) failed on 1 file(s): a (u1.pas), b (u1.pas) and 5 more; 1 rule(s) not finished in time on 2 file(s): c (u1.pas, u2.pas)',
+/// or '' when every rule ran.</returns>
+/// <remarks>2.10: until 2.9 lint-all counted failed calls without a name, and lint said only "0 finding(s)".</remarks>
 function RuleSkipSummarySuffix: string;
-
-/// <summary>2.8: the end of a count line (lint, lint-all, lint-project) when rules ran over their time budget.</summary>
-/// <returns>' -- incomplete: N rule(s) not finished in time on M file(s): a, b', or '' when none did.</returns>
-function RuleTimeSummarySuffix: string;
+/// <summary>For stderr: the rules that ran over their time budget, or never ended, and the files.</summary>
+/// <returns>'rule budget: N skip(s) on M file(s): a (1 file: u1.pas), b (2 files: u1.pas, u2.pas)', sorted by rule, or '' when none did.</returns>
+function RuleTimeSummaryLine: string;
 
 implementation
 
@@ -176,6 +180,7 @@ uses
   System.StrUtils,
   System.SyncObjs,
   System.Generics.Collections,
+  System.Generics.Defaults,
   FireDAC.Stan.Error,
   DRagLint.Core.Encoding,
   DRagLint.Core.Notices,
@@ -184,6 +189,8 @@ uses
 const
   TEST_FAULT_ENV = 'DRAGLINT_TEST_FAULT';
   MAX_NAMED      = 12; { rules written out in the sentence; the JSON row holds all }
+  MAX_FILES      = 3;  { the same for the files of one rule }
+  MAX_SUMMARY    = 5;  { the same for the rules in a count line }
   { SQLite results that say something about the index or the run, not about the statement. }
   SQLITE_BUSY = 5; SQLITE_LOCKED = 6; SQLITE_NOMEM = 7; SQLITE_INTERRUPT = 9; SQLITE_IOERR = 10; SQLITE_CORRUPT = 11;
   SQLITE_FULL = 13; SQLITE_CANTOPEN = 14; SQLITE_NOTADB = 26;
@@ -379,31 +386,88 @@ begin
   end;
 end;
 
-function RuleSkipSummarySuffix: string;
+type
+  { Why a rule gave no findings: it raised, it was too slow, a rule of your own failed or was only partly answered, or may not run here. }
+  TSkipKind = (skFailed, skLate, skOwn, skPartly, skForbidden);
+  { One rule that was left out, and the names of the files. }
+  TLateRule = TPair<string, TArray<string>>;
+
+function KindOf(const ASkip: TRuleSkip): TSkipKind;
 begin
-  var Count: Integer:= 0;
-  for var Skip: TRuleSkip in RuleSkips do
-    if not (Skip.OverBudget or Skip.Harmless) then Inc(Count);
-  Result:= if Count = 0 then '' else Format(' -- %d rule call(s) failed (named on stderr)', [Count]);
+  if ASkip.OverBudget then Exit(skLate);
+  if ASkip.Notice = '' then Exit(skFailed);
+  if ASkip.Harmless then Exit(skPartly);
+  Result:= if ASkip.Notice = NOTICE_INDEX_RULES_NOT_ALLOWED then skForbidden else skOwn;
 end;
 
-function RuleTimeSummarySuffix: string;
+{ Sorted by rule, the files too: they are checked in parallel. AFiles = how many files, ASkips = how many pairs of rule and file. }
+function LateRules(AKind: TSkipKind; out AFiles, ASkips: Integer): TArray<TLateRule>;
 begin
-  var Files: Integer:= 0;
-  var Names: TArray<string>:= nil;
-  for var Skip: TRuleSkip in RuleSkips do
-    if Skip.OverBudget then
+  AFiles:= 0;
+  ASkips:= 0;
+  var Paths: TArray<string>:= nil; { a file can have several skips }
+  var ByRule: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
+  try
+    for var Skip: TRuleSkip in RuleSkips do
     begin
-      Inc(Files);
+      if KindOf(Skip) <> AKind then Continue;
+      if not MatchText(Skip.FilePath, Paths) then Paths:= Paths + [Skip.FilePath];
+      Inc(ASkips, Length(Skip.RuleIds));
       for var Id: string in Skip.RuleIds do
-        if not MatchText(Id, Names) then Names:= Names + [Id];
+      begin
+        var Names: TArray<string>;
+        if not ByRule.TryGetValue(Id, Names) then Names:= nil;
+        var Name: string:= if Skip.FilePath = '' then 'the project' else ExtractFileName(Skip.FilePath);
+        if not MatchText(Name, Names) then ByRule.AddOrSetValue(Id, Names + [Name]);
+      end;
     end;
-  if Files = 0 then Exit('');
-  TArray.Sort<string>(Names); { the files of a run are linted in parallel }
-  Result:= Format(' -- incomplete: %d rule(s) not finished in time on %d file(s): %s', [Length(Names), Files,
-    string.Join(', ', Copy(Names, 0, MAX_NAMED)) + (if Length(Names) > MAX_NAMED then Format(' and %d more', [Length(Names) - MAX_NAMED]) else '')]);
+    AFiles:= Length(Paths);
+    Result:= ByRule.ToArray;
+  finally
+    ByRule.Free;
+  end;
+  TArray.Sort<TLateRule>(Result, TComparer<TLateRule>.Construct(function(const ALeft, ARight: TLateRule): Integer
+    begin
+      Result:= CompareStr(ALeft.Key, ARight.Key);
+    end));
+  for var I: Integer:= 0 to High(Result) do TArray.Sort<string>(Result[I].Value);
 end;
 
+function NamedFiles(const ALate: TLateRule): string;
+begin
+  Result:= string.Join(', ', Copy(ALate.Value, 0, MAX_FILES));
+  if Length(ALate.Value) > MAX_FILES then Result:= Result + Format(' and %d more', [Length(ALate.Value) - MAX_FILES]);
+end;
+
+function RuleSkipSummarySuffix: string;
+const
+  SAID: array[skFailed..skPartly] of string = ('failed', 'not finished in time', 'of your own failed', 'of your own not run or answered in part');
+begin
+  var Parts: TArray<string>:= nil;
+  for var Kind: TSkipKind:= skFailed to skPartly do
+  begin
+    var Files, Skips: Integer;
+    var Late: TArray<TLateRule>:= LateRules(Kind, Files, Skips);
+    if Late = nil then Continue;
+    var Names: TArray<string>:= nil;
+    for var Rule: TLateRule in Copy(Late, 0, MAX_SUMMARY) do Names:= Names + [Format('%s (%s)', [Rule.Key, NamedFiles(Rule)])];
+    Parts:= Parts + [Format('%d rule(s) %s on %d file(s): %s', [Length(Late), SAID[Kind], Files, string.Join(', ', Names)])
+      + (if Length(Late) > MAX_SUMMARY then Format(' and %d more', [Length(Late) - MAX_SUMMARY]) else '')];
+  end;
+  var OwnFiles, OwnSkips: Integer;
+  if LateRules(skForbidden, OwnFiles, OwnSkips) <> nil then Parts:= Parts + ['the rules that came with the project are not allowed here'];
+  Result:= if Parts = nil then '' else ' -- ' + (if RuleFailed then 'incomplete: ' else 'note: ') + string.Join('; ', Parts);
+end;
+function RuleTimeSummaryLine: string;
+begin
+  var Files, Skips: Integer;
+  var Late: TArray<TLateRule>:= LateRules(skLate, Files, Skips);
+  if Files = 0 then Exit('');
+  var Parts: TArray<string>:= nil;
+  for var Rule: TLateRule in Late do
+    Parts:= Parts + [Format('%s (%d file%s: %s)', [Rule.Key, Length(Rule.Value), if Length(Rule.Value) = 1 then '' else 's', NamedFiles(Rule)])];
+  Result:= Format('rule budget: %d skip(s) on %d file(s): %s', [Skips, Files, string.Join(', ', Parts)]);
+end;
 { 2.10 R6: a handler of a stack overflow starts while the stack is still full, and EurekaLog traces the calls there. Windows
   leaves it a few pages, too little: the process died without a word. This sets more aside, once for each thread. }
 procedure KeepStackForHandlers;
@@ -422,25 +486,40 @@ begin
   Result:= Default(TRuleGuard);
   Result.FFile := AFile;
   Result.FAgain:= True;
+  Result.FBefore:= RuleWatchEnter(nil, AFile);
 end;
 
 function TRuleGuard.NextPass: Boolean;
 begin
   Result := FAgain;
+  if not Result then RuleWatchRestore(FBefore);
   FAgain := False;
   FAsked := 0;
   FOpened:= 0;
 end;
 
+{ An earlier try of this run stood still in the call: it is named and not made again. }
+function TRuleGuard.IsLeftOut(const ARules: array of string): Boolean;
+begin
+  var Said: string;
+  Result:= RuleIsLeftOut(ARules, FFile, Said);
+  if Result then NoteRulesOverBudget(IdsOf(ARules), FFile, Said);
+end;
+
 function TRuleGuard.Open(const ARules: array of string; AWanted, ASelfGuarded: Boolean): Boolean;
 begin
+  RuleWatchEnter(nil, FFile); { the call before this gate has come back }
   Inc(FAsked);
   Result:= AWanted and (FAsked > FDone);
   if not Result then Exit;
   FAny   := True;
   FOpened:= FAsked;
   FRules := IdsOf(ARules);
-  if not ASelfGuarded then TestFault(ARules);
+  if IsLeftOut(ARules) then Exit(False);
+  RuleWatchEnter(FRules, FFile);
+  if ASelfGuarded then Exit;
+  TestFault(ARules);
+  RuleTestDelay(ARules);
 end;
 
 function TRuleGuard.AnyOpened: Boolean;

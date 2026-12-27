@@ -4035,6 +4035,41 @@ begin
   FFullReady.SetEvent;
 end;
 
+{ Superseded = the state's generation moved on (a newer subset lint started). }
+function FullJobStale(ALock: TCriticalSection; const AJob: TProxyMergeEngine.TFullJob): Boolean;
+begin
+  ALock.Enter;
+  try
+    Result:= TDiagState(AJob.State).FGen <> AJob.Gen;
+  finally
+    ALock.Leave;
+  end;
+end;
+
+{ The findings of drag-lint that the state holds now. }
+function OursOf(ALock: TCriticalSection; const AJob: TProxyMergeEngine.TFullJob): string;
+begin
+  ALock.Enter;
+  try
+    Result:= TDiagState(AJob.State).FOurs;
+  finally
+    ALock.Leave;
+  end;
+end;
+
+{ AOurs, a JSON array or nothing, with the diagnostic that says the full check is missing. }
+function WithFullCheckMissing(const AOurs: string): string;
+begin
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(if AOurs = '' then '[]' else AOurs);
+  try
+    if Doc is not TJSONArray then Exit(AOurs);
+    TJSONArray(Doc).AddElement(TLspCompletion.FullCheckMissing);
+    Result:= Doc.ToJSON;
+  finally
+    Doc.Free;
+  end;
+end;
+
 procedure TProxyMergeEngine.FullRulesLoop;
 var
   Job    : TFullJob;
@@ -4091,27 +4126,12 @@ begin
       else
       begin
         MergeErrLine('drag-lint lsp --proxy: full-rules skipped (stalled, superseded, failed run or invalid JSON); the subset stays: ' + Job.Path);
-        FDiagLock.Enter;
-        try
-          if TDiagState(Job.State).FGen = Job.Gen then TDiagState(Job.State).FHasFull:= False;   { the next subset lint is shown again }
-        finally
-          FDiagLock.Leave;
-        end;
+        if not FullJobStale(FDiagLock, Job) then ApplyFullRules(Job, WithFullCheckMissing(OursOf(FDiagLock, Job)), {AFull=}False); { the next subset lint is shown again }
       end;
     end;
   end;
 end;
 
-{ Superseded = the state's generation moved on (a newer subset lint started). }
-function FullJobStale(ALock: TCriticalSection; const AJob: TProxyMergeEngine.TFullJob): Boolean;
-begin
-  ALock.Enter;
-  try
-    Result:= TDiagState(AJob.State).FGen <> AJob.Gen;
-  finally
-    ALock.Leave;
-  end;
-end;
 
 function TProxyMergeEngine.RunFullRulesChild(const AJob: TFullJob; out AJson: string): Boolean;
 var

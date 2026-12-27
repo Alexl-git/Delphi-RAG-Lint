@@ -12,6 +12,7 @@ uses
   System.SysUtils,
   Winapi.Windows,
   System.Generics.Collections,
+  DRagLint.Core.LintBudget,
   DRagLint.Lint.ScanShard;
 
 const
@@ -119,6 +120,8 @@ type
     Error: string;
     /// <summary>With Error: the file on which a scan process crashed, and how; Path is empty when no file did it.</summary>
     Fatal: TUnreadSource;
+    /// <summary>The rule a process stood still in; no rules when none did. The next try leaves it out.</summary>
+    Standstill: TRuleStandstill;
     /// <summary>StopAsked said yes; Files holds what was finished.</summary>
     Stopped: Boolean;
     /// <summary>The scanned files in the order of the plan's FilePaths.</summary>
@@ -162,6 +165,12 @@ function ScanPlanPath(const AFolder: string): string;
 /// <returns>The path.</returns>
 function ShardResultPath(const AFolder: string; ANumber: Integer): string;
 
+/// <summary>Where a scan process names the rule it stands still in before it ends itself with LINT_EXIT_STANDSTILL.</summary>
+/// <param name="AFolder">The folder of the run.</param>
+/// <param name="ANumber">The number of the process, from 1.</param>
+/// <returns>The path; the file holds TRuleStandstill.Pack in UTF-8.</returns>
+function StandstillPath(const AFolder: string; ANumber: Integer): string;
+
 /// <summary>Is this the process a test wants to fail?</summary>
 /// <param name="AKind">exit, start, cut, memory or phase.</param>
 /// <param name="ANumber">The number of the process.</param>
@@ -186,8 +195,7 @@ uses
   System.IOUtils,
   System.Math,
   DRagLint.Core.Encoding,
-  DRagLint.Core.JobObject,
-  DRagLint.Core.LintBudget;  // dl:ok uses-global-census@93e0 -- REVIEWED 2026-12-26 LINTSPEED29-B: the exit code of an incomplete run has one place
+  DRagLint.Core.JobObject;
 
 const
   POLL_MS       = 200;
@@ -225,6 +233,7 @@ type
     function MemoryNote: string;
     procedure StartOne(var ARun: TScanProcess);
     procedure NoteFatal(const ARun: TScanProcess; ACode: DWORD);
+    procedure ReadStandstill(const ARun: TScanProcess);
     procedure Reap(var ARun: TScanProcess);
     procedure EndAll;
     procedure EndPhases;
@@ -329,6 +338,11 @@ end;
 function ScanPlanPath(const AFolder: string): string;
 begin
   Result:= TPath.Combine(AFolder, 'plan.bin');
+end;
+
+function StandstillPath(const AFolder: string; ANumber: Integer): string;
+begin
+  Result:= TPath.Combine(AFolder, Format('standstill-%d.txt', [ANumber]));
 end;
 
 function ShardResultPath(const AFolder: string; ANumber: Integer): string;
@@ -488,6 +502,13 @@ begin
   FOut.Fatal.Reason:= Format('a scan process ended with exit code %x on it; the other files were scanned without it', [ACode]);
 end;
 
+{ The rule this process stood still in, as it wrote it down. }
+procedure TScanPool.ReadStandstill(const ARun: TScanProcess);
+begin
+  var Path: string:= StandstillPath(FSetup.Folder, ARun.Number); { without it the run fails as for any other exit code }
+  if (FOut.Error = '') and TFile.Exists(Path) then TRuleStandstill.Unpack(TFile.ReadAllText(Path, TEncoding.UTF8), FOut.Standstill);
+end;
+
 { A process has ended: its result must be whole. }
 procedure TScanPool.Reap(var ARun: TScanProcess);
 begin
@@ -497,7 +518,8 @@ begin
   { the command line turns the 0 of a run that could not read a file into LINT_EXIT_INCOMPLETE }
   if (Code <> 0) and (Code <> LINT_EXIT_INCOMPLETE) then
   begin
-    NoteFatal(ARun, Code);
+    if Code = LINT_EXIT_STANDSTILL then ReadStandstill(ARun)
+    else NoteFatal(ARun, Code);
     Fail(Format('%s ended with exit code %d before its files were done%s.%s', [NameOf(ARun), Code, MemoryNote, TailOf(ARun)]));
     Exit;
   end;

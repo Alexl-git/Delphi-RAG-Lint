@@ -49,6 +49,7 @@ type
   strict private
     FRunner  : TIndexRuleRunner;
     FBudgetMs: Integer;
+    FWallTime: Boolean;
     FAnswers : TDictionary<string, TArray<TLintFinding>>; { rule file -> its findings }
     FJudged  : TDictionary<string, Boolean>;              { ids whose findings are complete }
     function Answer(const pRule: TIndexRule): TArray<TLintFinding>;
@@ -57,7 +58,8 @@ type
     /// <summary>Prepares the run.</summary>
     /// <param name="pDbPath">The index.</param>
     /// <param name="pBudgetMs">The time for all rules together.</param>
-    constructor Create(const pDbPath: string; pBudgetMs: Integer);
+    /// <param name="pWallTime">False: processor time. True: wall time, for an editor that waits.</param>
+    constructor Create(const pDbPath: string; pBudgetMs: Integer; pWallTime: Boolean = False);
     destructor Destroy; override;
     /// <summary>The findings of the rules the run wants.</summary>
     /// <param name="pWanted">Asked with the id of each rule.</param>
@@ -76,6 +78,7 @@ uses
   System.IOUtils,
   System.SyncObjs,
   System.Diagnostics,
+  DRagLint.Core.LintBudget,
   DRagLint.Core.Notices,
   DRagLint.Lint.IndexRuleTrust,
   DRagLint.Lint.RuleCatalog,
@@ -212,11 +215,12 @@ begin
   Result:= if HasRuleId(pRule) then pWanted(pRule.Id) else pRule.Enabled and pWanted(pRule.Id);
 end;
 
-constructor TIndexRuleRun.Create(const pDbPath: string; pBudgetMs: Integer);
+constructor TIndexRuleRun.Create(const pDbPath: string; pBudgetMs: Integer; pWallTime: Boolean);
 begin
   inherited Create;
   FBudgetMs:= pBudgetMs;
-  FRunner := TIndexRuleRunner.Create(pDbPath);
+  FWallTime:= pWallTime;
+  FRunner := TIndexRuleRunner.Create(pDbPath, pWallTime);
   FAnswers:= TDictionary<string, TArray<TLintFinding>>.Create;
   FJudged := TDictionary<string, Boolean>.Create;
 end;
@@ -233,8 +237,9 @@ function TIndexRuleRun.Answer(const pRule: TIndexRule): TArray<TLintFinding>;
 begin
   if FAnswers.TryGetValue(pRule.FileName, Result) then Exit;
   var Clock: TStopwatch:= TStopwatch.StartNew;
+  var Cpu: Int64:= ThreadCpuTicks;
   var Ran: TIndexRuleResult:= FRunner.Run(pRule, FBudgetMs);
-  Dec(FBudgetMs, Integer(Clock.ElapsedMilliseconds));
+  Dec(FBudgetMs, if FWallTime then Integer(Clock.ElapsedMilliseconds) else Integer((ThreadCpuTicks - Cpu) div CPU_TICKS_PER_MS));
   if Ran.Status = irsOk then FJudged.AddOrSetValue(LowerCase(pRule.Id), True)
   else
     NoteRuleNotice(if Ran.Status = irsFailed then NOTICE_INDEX_RULE_FAILED else NOTICE_INDEX_RULE_LIMITED, pRule.Id, pRule.FileName,
