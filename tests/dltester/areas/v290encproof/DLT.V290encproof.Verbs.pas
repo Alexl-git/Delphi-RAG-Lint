@@ -56,6 +56,10 @@ uses
 const
   UNGATED = 'DRAGLINT_RENAME_TEST_UNGATED';
   FULL = 'DLTESTER_ENC_FULL';
+  { left out: one-line forms of the fixes, traps with one word, traps of fixes that cannot hit a neighbour, most cases with other names }
+  NORMAL_RUN = '^((?!fix1:|trap:|rich: |names: |units: ).|trap:(unused-local|rename|change-signature).*\((2|5)\)|' +
+    'rich: (document|rename (symbol$|param|event)|change-signature --add$|create-overload|safe-delete|extract-|move-member|narrow-param|lazy-init|doc-forget --project|datamodule|unwith$)|' +
+    '(names|units): (document --unit|rename symbol$|safe-delete|change-signature --add$|extract-interface$|extract-superclass --base-unit))';
   FIX_FORMS = 3;
   VERB_FORMS = 5;
   OWN_UNIT = 'extract-interface --own-unit';
@@ -105,8 +109,7 @@ class function TProvider.Cases: TArray<TEncCase>;
 begin
   if FCases = nil then
     for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot) do
-      if (GetEnvironmentVariable(FULL) = '1') or not (C.Name.StartsWith('fix1:') or C.Name.Contains('(1)') or
-        (C.Name.StartsWith('trap:') and not TRegEx.IsMatch(C.Name, 'unused-local|rename|change-signature'))) then FCases:= FCases + [C];  // dl:ok regex-created-in-loop@d275 -- a short list, read once
+      if (GetEnvironmentVariable(FULL) = '1') or TRegEx.IsMatch(C.Name, NORMAL_RUN) then FCases:= FCases + [C];  // dl:ok regex-created-in-loop@a5ea -- a short list, read once
   Result:= FCases;
 end;
 
@@ -134,7 +137,7 @@ begin
 end;
 
 { pIndex = place of the case in the list: neighbours get different encodings }
-function FormsFor(const pCase: TEncCase; pIndex: Integer): TArray<TForm>;
+function FormsFor(const pCase: TEncCase; pIndex: Integer): TArray<TForm>;  // dl:ok too-many-exit-points@e1f1 -- one list of forms for each kind of case
 begin
   Result:= nil;
   if GetEnvironmentVariable(FULL) = '1' then
@@ -153,7 +156,11 @@ begin
     else
       Exit(TArray<TForm>.Create(FormOf(ekUtf8Latin, epBefore, elMixed)));
     end;
-  { its mixed form has a test of its own: OwnUnit_MixedLineEnds_KnownLimit }
+  { text that is in the file already: one form is enough, and a face is no letter of a name }
+  if TRegEx.IsMatch(pCase.Name, '^(rich|names|units): ') then Exit(TArray<TForm>.Create(FormOf(if Odd(pIndex) then ekUtf8Cyrillic else ekAnsi1252, epOther, elCrlf)));
+  { a manifest is JSON that is written anew: its line ends are always CRLF }
+  if pCase.Name = 'register-project' then Exit(TArray<TForm>.Create(FormOf(ekUtf8Cyrillic, epOther, elCrlf), FormOf(ekBomAstral, epOther, elCrlf)));
+  { the mixed form of OWN_UNIT has a test of its own: OwnUnit_MixedLineEnds_KnownLimit }
   Result:= TArray<TForm>.Create(FormOf(ekUtf8Cyrillic, epLiteral, if pCase.Name = OWN_UNIT then elCrlf else elMixed));
   case pIndex mod VERB_FORMS of
     0: Result:= Result + TArray<TForm>.Create(FormOf(ekBomCyrillic, epLiteral, elCrlf));
