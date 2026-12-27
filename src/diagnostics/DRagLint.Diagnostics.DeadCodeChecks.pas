@@ -576,6 +576,8 @@ var
     once the name is also declared with another value, or as a var, field,
     parameter or inline var. Read by division-by-zero-literal (named constant). }
   ZeroConsts     : TDictionary<string, Boolean>;
+  { CallOnlyReads: lower-cased name + argument index -> answer; the calls of a file repeat a few names }
+  OnlyReads      : TDictionary<string, Boolean>;
   { commented-out-code (1.67 FP-F1): the source split into rows (tree-sitter row = index), and whether the
     unit carries a DB-RAD generator region at all (the per-routine test runs only then). }
   SrcRows        : TArray<string>;
@@ -4598,6 +4600,23 @@ var
       CreditResultFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
   end;
 
+  { Every routine of this name in reach takes argument AIndex by value or as const, and there is one. The order of the rows
+    does not matter: one that may write decides. }
+  function DeclaredOnlyReads(const AName: string; AIndex: Integer): Boolean;
+  begin
+    Result:= False;
+    for var Index: ISymbolStore in [AStore, ALibStore] do
+      if Index <> nil then
+        for var Sym: TSymbol in BareInReach(Index, if Index = AStore then AFileId else 0, Index.FindSymbolsByNameAnyCase(AName)) do
+        begin
+          if Sym.Kind not in [skMethod, skFunction, skProcedure] then Exit(False);
+          var Params: TArray<TParamPart>:= ParseSignatureParams(Sym.Signature);
+          if AIndex > High(Params) then Continue; { an overload with fewer parameters }
+          if MatchText(Params[AIndex].Modifier, ['var', 'out']) or (Params[AIndex].TypeText = '')
+             or TRegEx.IsMatch(Params[AIndex].TypeText, '^(\^|P[A-Z]|Pointer$)') then Exit(False);  // dl:ok regex-created-in-loop@0a08 -- REVIEWED 2026-12-26 GUARDS28: a few declarations of one name; TRegEx keeps the pattern beside its use
+          Result:= True;
+        end;
+  end;
   { 2.9 GUARDS28: the routine ACall runs takes argument AIndex by value or as const, in every declaration of its name the file
     can mean, so the call cannot write it. A character array goes by its address into a pointer; FreeAndNil declares const and
     clears what it gets. }
@@ -4609,17 +4628,12 @@ var
     var Name: string:= Trim(NodeStr(Entity));
     if MatchText(Name, ['Write', 'WriteLn', 'Length', 'High', 'Low', 'SizeOf', 'Ord', 'Assigned']) then Exit(True);
     if SameText(Name, 'FreeAndNil') then Exit;
-    for var Index: ISymbolStore in [AStore, ALibStore] do
-      if Index <> nil then
-        for var Sym: TSymbol in BareInReach(Index, if Index = AStore then AFileId else 0, Index.FindSymbolsByNameAnyCase(Name)) do
-        begin
-          if Sym.Kind not in [skMethod, skFunction, skProcedure] then Exit(False);
-          var Params: TArray<TParamPart>:= ParseSignatureParams(Sym.Signature);
-          if AIndex > High(Params) then Continue; { an overload with fewer parameters }
-          if MatchText(Params[AIndex].Modifier, ['var', 'out']) or (Params[AIndex].TypeText = '')
-             or TRegEx.IsMatch(Params[AIndex].TypeText, '^(\^|P[A-Z]|Pointer$)') then Exit(False);  // dl:ok regex-created-in-loop@0a08 -- REVIEWED 2026-12-26 GUARDS28: a few declarations of one name; TRegEx keeps the pattern beside its use
-          Result:= True;
-        end;
+    var Asked: string:= LowerCase(Name) + ' ' + IntToStr(AIndex);
+    if not OnlyReads.TryGetValue(Asked, Result) then
+    begin
+      Result:= DeclaredOnlyReads(Name, AIndex);
+      OnlyReads.Add(Asked, Result);
+    end;
   end;
 
   { 2.8 PREC28-B: a private field is visible in its whole unit, so any code of the unit may write it: another class
@@ -4889,6 +4903,7 @@ begin
   AtTaken        := TDictionary<string, Boolean>.Create;
   DeclTypes      := TDictionary<string, string >.Create;
   ZeroConsts     := TDictionary<string, Boolean>.Create;
+  OnlyReads:= TDictionary<string, Boolean>.Create;
   SameClassVars  := nil;
   Reader         := nil;
   try
@@ -5019,6 +5034,7 @@ begin
     AtTaken.Free;
     DeclTypes.Free;
     ZeroConsts.Free;
+    OnlyReads.Free;
     Reader.Free;
   end;
   { De-duplicate by (RuleId, StartLine, StartCol). }

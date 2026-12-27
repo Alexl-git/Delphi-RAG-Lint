@@ -95,6 +95,10 @@ procedure InReachBeginRun;
 /// <summary>Ends the run InReachBeginRun opened and drops what it kept; does nothing without one.</summary>
 procedure InReachEndRun;
 
+/// <summary>How often this thread has read the uses clauses of a file from an index.</summary>
+/// <returns>The count since the thread began.</returns>
+function InReachUsesReads: Integer;
+
 implementation
 
 uses
@@ -128,8 +132,10 @@ type
     Stores: TObjectDictionary<ISymbolStore, TStoreMemo>;
   end;
 
-var
+{ A run belongs to its thread: the language server may check two files at a time. }
+threadvar
   GRun: TReachRun;
+  GUsesReads: Integer;
 
 constructor TStoreMemo.Create;
 begin
@@ -162,6 +168,11 @@ procedure InReachEndRun;
 begin
   GRun.Thread:= 0;
   FreeAndNil(GRun.Stores);
+end;
+
+function InReachUsesReads: Integer;
+begin
+  Result:= GUsesReads;
 end;
 
 { What the open run has read from the store; nil without a run on this thread. }
@@ -201,6 +212,7 @@ begin
   var LMemo: TStoreMemo:= MemoOf(AStore);
   if (LMemo <> nil) and LMemo.UsesLists.TryGetValue(AFileId, Result) then Exit;
   Result:= nil;
+  Inc(GUsesReads);
   for var LUse: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do Result:= Result + [LUse.UnitName];
   if LMemo <> nil then LMemo.UsesLists.AddOrSetValue(AFileId, Result);
 end;
