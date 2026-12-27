@@ -154,7 +154,7 @@ type
   /// <para>Used in units: DRagLint.Lint.Linter, DRagLint.Lint.QueryRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TQueryRule = class
+  TQueryRule = class  // dl:ok high-response@f0d0 -- REVIEWED 2026-11-21 SLZ-S05: RFC 59; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     strict private
       FQuery          : TTSQuery       ;
       FOwnsQuery      : Boolean        ; { False = FQuery belongs to TQueryRuleLoader's shared cache }

@@ -1185,7 +1185,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   TreeSitterLib,
   DRagLint.Lint.QueryRules, { DeclaredTypeAt }  // dl:ok circular-uses@74fa -- REVIEWED 2026-12-25: existing unit cycle through TypedRules2, broken by implementation-only coupling
-  DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }
+  DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.TextBlocks,

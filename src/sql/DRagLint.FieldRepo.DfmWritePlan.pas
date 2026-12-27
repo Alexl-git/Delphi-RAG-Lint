@@ -295,7 +295,7 @@ function BdePolicyOf(const pText: string): TDfmwBdePolicy;
 /// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.RenderFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RenderDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>): TArray<TDfmwOutput>;
+function RenderDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>): TArray<TDfmwOutput>;  // dl:ok unused-public-symbol@ad3b -- REVIEWED 2026-11-23 DFMWFIX: the in-memory half for the open designer (plan 1.54 lane TT-OTA)
 
 /// <summary>Writes chosen changes, with a backup of every changed file beside it.</summary>
 /// <param name="pPlan">The plan.</param>

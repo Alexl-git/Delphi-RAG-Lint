@@ -14,7 +14,7 @@ uses
 
 type
   /// <summary>The pages and links Project Explorer adds to the site.</summary>
-  TExplorerWiki = class(TSiteWiki)
+  TExplorerWiki = class(TSiteWiki)  // dl:ok high-response@bb35 -- one page builder over one model, a small method for each part of a page
   strict private
     FModel: TExplorerModel;
     FSite: TSiteModel;                              { not owned }

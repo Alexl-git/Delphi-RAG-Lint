@@ -2670,9 +2670,9 @@ begin
   if M.Groups.Count > G_FRACTION then
     MSec:= StrToInt(Copy(M.Groups[G_FRACTION].Value.PadRight(MSEC_DIGITS, '0'), 1, MSEC_DIGITS));
   DateValue:= 0;
-  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then
+  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then  // dl:ok argument-narrows@acb9 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
     Exit;
-  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then
+  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then  // dl:ok argument-narrows@6568 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
     Exit;
   var DateText: string:= if DateValue = 0 then '' else Format('EncodeDate(%d, %d, %d)', [Num(G_YEAR), Num(G_MONTH), Num(G_DAY)]);
   var TimeText: string:= if TimeValue = 0 then '' else

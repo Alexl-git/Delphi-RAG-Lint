@@ -165,7 +165,7 @@ type
 
 function ScalarOf(AConn: TFDConnection; const ASql: string): Int64;
 begin
-  var V: Variant:= AConn.ExecSQLScalar(ASql);
+  var V: Variant:= AConn.ExecSQLScalar(ASql);  // dl:ok taint-sql-injection@074f -- REVIEWED 2026-12-16 LIBSPEED: callers pass constants and schema names only
   Result:= 0;
   if not VarIsNull(V) and not VarIsEmpty(V) then Result:= V;
 end;
