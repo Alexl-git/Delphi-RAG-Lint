@@ -100,7 +100,13 @@ Not reported: `Queue` and `PostMessage`, a lock given back before, `TryEnter`, a
 `CheckSynchronize`, `TThread.WaitFor` on the main thread (it serves `Synchronize`), two orders under one common third lock,
 and a lock that is taken only under a condition. A local lock, a `threadvar`, a parameter and an array element name no lock here.
 
-JSON, schema `deadlocks/1`: the counts `proved`, `possible`, `checked`, then `worker_starts`, `main_starts` and `deadlocks` with
+In the index of a platform library, or one made with `--shallow`, the calls are stored but not where a variable is used. The report
+then reads the locks from the source, says `not complete` with the number of such files, and calls nothing there proved: a call
+without brackets inside an expression and an assigned handler are not in such an index. The index of a project that uses the library
+gives the full answer.
+
+JSON, schema `deadlocks/1`: the counts `proved`, `possible`, `checked`, then `worker_starts`, `main_starts`, `files`, `light_files`
+(files of which the index does not know the uses of variables; 0 = complete) and `deadlocks` with
 `certainty`, `kind`, `about`, `reason`, `sides` (`thread`, `path`, `holds`, `held_at`, `waits_for` or `runs`, `at`) and `notes`. The
 MCP tool `flow` does not have this report.
 

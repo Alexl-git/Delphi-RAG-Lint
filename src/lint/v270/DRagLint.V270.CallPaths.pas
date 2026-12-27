@@ -100,6 +100,7 @@ type
     procedure LoadImplementations;
     procedure LoadCalls;
     procedure AddLightLocks;
+    function HasUnknownName(ARoutine: TPathRoutine): Boolean;
     procedure CollectBodies(const ANode: TTSNode; AMap: TDictionary<Integer, TTSNode>);
   public
     /// <summary>Reads the routines and calls of the files the run lints.</summary>
@@ -144,6 +145,11 @@ type
     /// <param name="APath">The file.</param>
     /// <returns>True also for a file without any use of a name, and for one that is not indexed.</returns>
     function IsLight(const APath: string): Boolean;
+    /// <summary>Whether a file is known only lightly for certain: its code has a name of which the index knows no use. A unit
+    /// whose only statement is a call looks light as well, but nothing is missing there.</summary>
+    /// <returns>False when the index is complete.</returns>
+    /// <remarks>Reads the source of light files up to the first such name.</remarks>
+    function HasLightFiles: Boolean;
     /// <summary>All routines.</summary>
     /// <returns>The rows sorted by file and line; owned by this object.</returns>
     function Routines: TArray<TPathRoutine>;
@@ -436,6 +442,34 @@ begin
     end);
   FLight.Add(LowerCase(APath), LIsLight);
   Result:= LIsLight;
+end;
+
+{ A name in the body for which the index has no row at its place. }
+function TCallPaths.HasUnknownName(ARoutine: TPathRoutine): Boolean;
+const
+  NO_ROW: array[0..5] of string = ('Self', 'Result', 'nil', 'True', 'False', 'Exit');
+begin
+  Result:= False;
+  var LNames: TList<TTSNode>:= TList<TTSNode>.Create;
+  var LKnown: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+  try
+    V210Collect(Body(ARoutine), V210_IDENT, LNames);
+    for var LRef: TReference in FCtx.Store.GetReferencesFromFile(FCtx.Store.FindFileIdByPath(ARoutine.Path)) do
+      LKnown.AddOrSetValue(Int64(LRef.StartLine) * COL_FACTOR + LRef.StartCol, True);
+    for var LName: TTSNode in LNames do
+      if not LKnown.ContainsKey((Int64(LName.StartPoint.Row) + 1) * COL_FACTOR + TAstParseCache.CharCol(ARoutine.Path, LName.StartPoint)) and
+        not MatchText(CmpText(SourceOf(ARoutine), LName), NO_ROW) then Exit(True);
+  finally
+    LKnown.Free;
+    LNames.Free;
+  end;
+end;
+
+function TCallPaths.HasLightFiles: Boolean;
+begin
+  Result:= False;
+  for var LRoutine: TPathRoutine in Routines do
+    if (LRoutine.Calls <> nil) and IsLight(LRoutine.Path) and HasUnknownName(LRoutine) then Exit(True);
 end;
 
 function TCallPaths.Find(AId: Int64; out ARoutine: TPathRoutine): Boolean;

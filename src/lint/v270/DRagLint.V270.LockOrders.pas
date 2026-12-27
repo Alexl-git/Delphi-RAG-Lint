@@ -166,7 +166,6 @@ type
     procedure JudgeHandler(var AState: THandlers; ARoutine: TPathRoutine; const ALambda: TTSNode);
     procedure AddAssigned(var AState: THandlers; AWriter: TPathRoutine; ALine, ACol: Integer; ASure: Boolean);
     procedure AddHandlers(const ACallback: TCallback; const AName: string; var AItem: TDeadlockItem);
-    function HasLightFiles: Boolean;
     procedure FindCallbacks;
   public
     constructor Create(AStarts: TThreadStarts);
@@ -692,16 +691,9 @@ begin
   end;
 end;
 
-function TLockOrderRun.HasLightFiles: Boolean;
-begin
-  Result:= False;
-  for var LRoutine: TPathRoutine in FPaths.Routines do
-    if (LRoutine.Calls <> nil) and FPaths.IsLight(LRoutine.Path) then Exit(True);
-end;
-
 procedure TLockOrderRun.FindCallbacks;
 begin
-  FHasLight:= HasLightFiles;
+  FHasLight:= FPaths.HasLightFiles;
   for var LCallback: TCallback in CallbacksUnderLock do
   begin
     var LName: string:= LCallback.Routine.Calls[LCallback.Node.Call].Shown;

@@ -166,17 +166,19 @@ end;
 { Counts the files, and takes back "proved" where a side stands in a light one: a release or a third lock may be missing there. }
 procedure WeighLightFiles(APaths: TCallPaths; var AReport: TDeadlockReport);
 begin
+  var LHasLight: Boolean:= APaths.HasLightFiles;
   var LSeen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
     for var LRoutine: TPathRoutine in APaths.Routines do
     begin
       if (LRoutine.Calls = nil) or not LSeen.TryAdd(LRoutine.Path.ToLower, True) then Continue;
       Inc(AReport.Files);
-      if APaths.IsLight(LRoutine.Path) then Inc(AReport.LightFiles);
+      if LHasLight and APaths.IsLight(LRoutine.Path) then Inc(AReport.LightFiles);
     end;
   finally
     LSeen.Free;
   end;
+  if not LHasLight then Exit;
   for var I: Integer:= 0 to High(AReport.Items) do
   begin
     if AReport.Items[I].Certainty <> dcProved then Continue;
