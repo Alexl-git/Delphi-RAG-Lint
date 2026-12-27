@@ -1525,6 +1525,15 @@ uses
   DLT.V290newrule29b.Rules in 'areas\v290newrule29b\DLT.V290newrule29b.Rules.pas',
   DLT.V290w33.NearScopes in 'areas\v290w33\DLT.V290w33.NearScopes.pas',
   DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
+  DLT.V300FormV1.Classes in 'areas\v300formv1\DLT.V300FormV1.Classes.pas',
+  DLT.V300FormV1.Model in 'areas\v300formv1\DLT.V300FormV1.Model.pas',
+  DLT.V300FormV1.Merge in 'areas\v300formv1\DLT.V300FormV1.Merge.pas',
+  DLT.Area.V300FormV1 in 'areas\v300formv1\DLT.Area.V300FormV1.pas',
+  DLT.V300formtext.Classes in 'areas\v300formtext\DLT.V300formtext.Classes.pas',
+  DLT.V300formtext.Fonts in 'areas\v300formtext\DLT.V300formtext.Fonts.pas',
+  DLT.V300formtext.Live in 'areas\v300formtext\DLT.V300formtext.Live.pas',
+  DLT.V300formtext.Measure in 'areas\v300formtext\DLT.V300formtext.Measure.pas',
+  DLT.Area.V300formtext in 'areas\v300formtext\DLT.Area.V300formtext.pas',
   DLT.Area.V290w33 in 'areas\v290w33\DLT.Area.V290w33.pas';
 
 const
