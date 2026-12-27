@@ -31,6 +31,7 @@ type
   TTexts = array[0..99] of WideString;
   PTexts = ^TTexts;
   TReader = class
+    FPlace: Pointer;
     procedure DropInfos(AColumns: PColumns);
     procedure CountInfos(AColumns: PColumns);
     procedure CloseAll(AColumns: PColumns);
@@ -38,6 +39,8 @@ type
     procedure CloseTooEarly(AColumns: PColumns);
     procedure Grow(ACount: Integer);
     procedure Shrink(ACount: Integer);
+    procedure Keep(const AValue: IInterface);
+    procedure KeepBare(const AValue: IInterface);
   end;
 
 procedure ClearStack(var AStack: TStack);
@@ -172,6 +175,23 @@ end;
 procedure TReader.Shrink(ACount: Integer);
 begin
   ReallocMem(GTexts, ACount * SizeOf(WideString)); // HIT managed-type-raw-memory
+end;
+
+procedure TReader.Keep(const AValue: IInterface);
+var
+  Value: IInterface;
+begin
+  Value:= AValue;
+  Value._AddRef;
+  Move(Value, FPlace, SizeOf(Value)); // OK managed-type-raw-memory
+end;
+
+procedure TReader.KeepBare(const AValue: IInterface);
+var
+  Value: IInterface;
+begin
+  Value:= AValue;
+  Move(Value, FPlace, SizeOf(Value)); // HIT managed-type-raw-memory
 end;
 
 end.

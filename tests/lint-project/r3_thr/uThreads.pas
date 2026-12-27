@@ -3,7 +3,7 @@ unit uThreads;
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages, System.Classes, System.SyncObjs, uLink;
+  Winapi.Windows, Winapi.Messages, System.Classes, System.SyncObjs, System.SysUtils, uLink;
 
 type
   TEmptyThread = class(TThread)
@@ -107,6 +107,28 @@ type
     procedure Execute; override;
   end;
 
+  TReadThread = class(TLinkThread)
+  protected
+    FBytes: TBytes;
+    FBuffer: array[0..1023] of Byte;
+    procedure Execute; override;
+  end;
+
+  TLockedThread = class(TLinkThread)
+  protected
+    FLock: TCriticalSection;
+    FFlag: Integer;
+    function Running: Boolean;
+    procedure Execute; override;
+  end;
+
+  TListThread = class(TLinkThread)
+  protected
+    FNames: TStringList;
+    FName: string;
+    procedure Execute; override;
+  end;
+
   TOwner = class
     procedure Start;
     procedure WatchedDone(Sender: TObject);
@@ -117,9 +139,6 @@ procedure StopLater;
 procedure FailLater;
 
 implementation
-
-uses
-  System.SysUtils;
 
 procedure TEmptyThread.Execute; // OK exception-escapes-thread
 begin
@@ -259,6 +278,47 @@ end;
 procedure TOwner.BlindDone(Sender: TObject);
 begin
   Writeln('done');
+end;
+
+procedure TReadThread.Execute; // OK exception-escapes-thread
+var
+  Count: DWORD;
+  Size: Integer;
+begin
+  while ReadFile(FLink.Handle, FBuffer[0], SizeOf(FBuffer), Count, nil) and (Count > 0) do
+  begin
+    Size:= Length(FBytes);
+    SetLength(FBytes, Size + Integer(Count));
+    Move(FBuffer[0], FBytes[Size], Count);
+    if FBytes[High(FBytes)] = 10 then Break;
+  end;
+end;
+
+function TLockedThread.Running: Boolean;
+begin
+  Result:= TInterlocked.CompareExchange(FFlag, 0, 0) <> 0;
+end;
+
+procedure TLockedThread.Execute; // OK exception-escapes-thread
+begin
+  while Running do
+  begin
+    FLock.Enter;
+    try
+      Inc(FCount);
+    finally
+      FLock.Leave;
+    end;
+  end;
+end;
+
+procedure TListThread.Execute; // HIT exception-escapes-thread
+begin
+  while not Terminated do
+  begin
+    FName:= FNames[FCount];
+    Inc(FCount);
+  end;
 end;
 
 procedure StopLater;

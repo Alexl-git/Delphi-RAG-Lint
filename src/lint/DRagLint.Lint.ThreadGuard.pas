@@ -31,6 +31,7 @@ type
     FLibrary: ISymbolStore;
     FOwn    : TView;
     FBusy   : TList<Int64>;  { the routines on the way down }
+    FImports: TDictionary<string, Boolean>;  { name -> Windows declares it }
     FReaders: TObjectDictionary<Int64, TExprTypeReader>;
     function ViewOf(AFileId: Int64; out AView: TView): Boolean;
     function ReaderOf(const AView: TView): TExprTypeReader;
@@ -41,6 +42,8 @@ type
     function QuietName(const AView: TView; const AName: TTSNode; ACalled: Boolean): Boolean;
     function QuietForeign(const AView: TView; const AName: TTSNode; ACalled: Boolean; AWithUnit: Boolean = False): Boolean;
     function QuietRoutine(const ARoutine: TSymbol): Boolean;
+    function IsPlainArray(const AView: TView; const AName: TTSNode): Boolean;
+    function IsWindowsCall(const AName: string): Boolean;
     function IsWaitObject(const AView: TView; const AReceiver: TTSNode): Boolean;
     function Installs(const AView: TView; const N: TTSNode; const AClass, AHandler: string): Boolean;
     function Reads(const AView: TView; const N: TTSNode; const AClass: string; const AViews: TArray<TView>): Boolean;
@@ -84,13 +87,15 @@ const
   ON_END     = 'onterminate';
   THREAD     = 'tthread';
   { Windows routines and language routines that report by a result, and members of TThread that only set or read a flag. }
-  QUIET_CALLS: array[0..38] of string = (
+  QUIET_CALLS: array[0..68] of string = (
     'sleep', 'sleepex', 'postmessage', 'postmessagew', 'postthreadmessage', 'waitforsingleobject', 'waitforsingleobjectex',
     'waitformultipleobjects', 'waitformultipleobjectsex', 'msgwaitformultipleobjects', 'setevent', 'resetevent', 'pulseevent',
     'closehandle', 'getlasterror', 'setlasterror', 'gettickcount', 'gettickcount64', 'getcurrentprocess', 'getcurrentthread',
     'getcurrentthreadid', 'getcurrentprocessid', 'getexitcodeprocess', 'getexitcodethread', 'terminateprocess', 'exitprocess',
     'outputdebugstring', 'queryperformancecounter', 'coinitialize', 'coinitializeex', 'couninitialize', 'namethreadfordebugging',
-    'terminate', 'inc', 'dec', 'sizeof', 'assigned', 'ord', 'exit');
+    'terminate', 'inc', 'dec', 'sizeof', 'assigned', 'ord', 'exit', 'readfile', 'writefile', 'createevent', 'connectnamedpipe',
+    'disconnectnamedpipe', 'length', 'high', 'low', 'setlength', 'move', 'fillchar', 'zeromemory', 'copymemory', 'chr', 'succ', 'pred',
+    'abs', 'min', 'max', 'trim', 'pos', 'copy', 'inttostr', 'sametext', 'comparetext', 'lowercase', 'uppercase', 'odd', 'break', 'continue');
   QUIET_NAMES: array[0..12] of string = (
     'terminated', 'freeonterminate', 'returnvalue', 'threadid', 'result', 'self', 'true', 'false', 'nil', 'exit', 'break', 'continue',
     'mainthreadid');
@@ -98,8 +103,11 @@ const
     'pchar', 'pwidechar', 'pansichar', 'integer', 'cardinal', 'dword', 'thandle', 'wparam', 'lparam', 'nativeint', 'nativeuint', 'pointer');
   QUIET_UNITS: array[0..5] of string = ('winapi.windows', 'windows', 'winapi.activex', 'activex', 'system.classes', 'classes');
   POSTS      : array[0..1] of string = ('queue', 'forcequeue');
-  WAITS      : array[0..2] of string = ('setevent', 'resetevent', 'waitfor');
-  WAIT_TYPES : array[0..3] of string = ('tevent', 'tsimpleevent', 'tlightweightevent', 'tsemaphore');
+  WAITS      : array[0..7] of string = ('setevent', 'resetevent', 'waitfor', 'enter', 'leave', 'acquire', 'release', 'tryenter');
+  WAIT_TYPES : array[0..4] of string = ('tevent', 'tsimpleevent', 'tlightweightevent', 'tsemaphore', 'tcriticalsection');
+  FLAG_CLASSES: array[0..1] of string = ('TInterlocked', 'TMonitor');
+  PLAIN_ARRAYS = '^(?:packed)?(?:array\b|tbytes$|tarray<|string$|ansistring$|rawbytestring$|unicodestring$|pchar$|pansichar$|pbyte$)';
+  WINDOWS_UNIT = '\winapi.';
   { what runs code nobody sees in the source, or raises by itself }
   LOUD_NODES : array[0..8] of string = ('raise', 'asm', 'with', 'foreach', 'exprDeref', 'exprTpl', 'inherited', 'ERROR', 'exprBrackets');
   PLAIN_NODES: array[0..12] of string = ('lambda', 'defProc', 'typeref', 'type', 'comment', 'literalNumber', 'literalString',
@@ -154,6 +162,7 @@ begin
   FStore  := AStore;
   FLibrary:= ALibrary;
   FBusy   := TList<Int64>.Create;
+  FImports:= TDictionary<string, Boolean>.Create;
   FReaders:= TObjectDictionary<Int64, TExprTypeReader>.Create([doOwnsValues]);
   var Parsed: TParsedFile:= TAstParseCache.Get(AFile);
   FOwn.Path  := AFile;
@@ -165,6 +174,7 @@ end;
 destructor TThreadGuard.Destroy;
 begin
   FReaders.Free;
+  FImports.Free;
   FBusy.Free;
   inherited Destroy;
 end;
@@ -222,11 +232,7 @@ begin
       or Quiet(AView, N.ChildByField('lhs')) and QuietName(AView, N.ChildByField('rhs'), {ACalled=}False));
   if Kind = 'exprSubscript' then
   begin
-    var Elements: string;
-    var Entity: TTSNode:= N.ChildByField('entity');
-    var Index: TTSNode:= N.ChildByField('args');
-    Exit(not Entity.IsNull and not Index.IsNull and (Index.NamedChildCount = 1) and (Index.NamedChild(0).NodeType = 'literalNumber')
-      and DeclaredInRoutine(AView.Root, AView.Src, Entity.StartByte, AView.Text(Entity), Elements) and StartsText('array[', Elements));
+    Exit(IsPlainArray(AView, N.ChildByField('entity')) and QuietKids(AView, N.ChildByField('args')));
   end;
   if MatchStr(Kind, ['exprBinary', 'exprUnary'])
     and MatchStr(N.ChildByField('operator').NodeType, ['kDiv', 'kMod', 'kFdiv', 'kAs', 'kHat', 'kIn']) then Exit(False);
@@ -275,9 +281,39 @@ begin
   var Member: TTSNode:= Callee.ChildByField('rhs');
   if MatchText(AView.Text(Receiver), ['TThread', 'Self']) and QuietForeign(AView, Member, True) then
     Exit(MatchText(AView.Text(Member), POSTS) or QuietKids(AView, Args));  { what is queued runs in the main thread }
+  if MatchText(AView.Text(Receiver), FLAG_CLASSES) then Exit(QuietKids(AView, Args));
   if MatchText(AView.Text(Receiver), QUIET_UNITS) then Exit(QuietForeign(AView, Member, {ACalled=}True, {AWithUnit=}True) and QuietKids(AView, Args));
   if MatchText(AView.Text(Member), WAITS) and IsWaitObject(AView, Receiver) then Exit(Quiet(AView, Receiver) and QuietKids(AView, Args));
   Result:= Quiet(AView, Receiver) and QuietName(AView, Member, True) and QuietKids(AView, Args);
+end;
+
+{ An array, a string or a buffer: an index that is out of bounds is not looked for. A list raises for a wrong index. }
+function TThreadGuard.IsPlainArray(const AView: TView; const AName: TTSNode): Boolean;
+begin
+  if AName.NodeType <> 'identifier' then Exit(False);
+  var Declared: string;
+  if not DeclaredInRoutine(AView.Root, AView.Src, AName.StartByte, AView.Text(AName), Declared) then
+  begin
+    if FStore = nil then Exit(False);
+    var Ref: TReference:= FStore.FindReferenceAt(AView.FileId, Integer(AName.StartPoint.Row) + 1, TAstParseCache.CharCol(AView.Path, AName.StartPoint));
+    if Ref.SymbolId = 0 then Exit(False);
+    var Meant: TSymbol:= FStore.GetSymbolById(Ref.SymbolId);
+    if not (Meant.Kind in VARIABLES) then Exit(False);
+    Declared:= Meant.Signature;
+  end;
+  Result:= TRegEx.IsMatch(TRegEx.Replace(Declared, '^[^:]*:|\s+', ''), PLAIN_ARRAYS, [roIgnoreCase]);
+end;
+
+{ An import of the Windows units: it reports by a result. A safecall import raises. }
+function TThreadGuard.IsWindowsCall(const AName: string): Boolean;
+begin
+  if FLibrary = nil then Exit(False);
+  if FImports.TryGetValue(LowerCase(AName), Result) then Exit;
+  Result:= False;
+  for var Known: TSymbol in FLibrary.FindSymbolsByExactName(AName) do
+    if (Known.Kind in ROUTINES) and ContainsText(Known.Directives, 'external') and not ContainsText(Known.Directives, 'safecall') then
+      Result:= Result or ContainsText(FLibrary.GetFilePath(Known.FileId), WINDOWS_UNIT);
+  FImports.Add(LowerCase(AName), Result);
 end;
 
 function TThreadGuard.IsWaitObject(const AView: TView; const AReceiver: TTSNode): Boolean;
@@ -306,8 +342,8 @@ function TThreadGuard.QuietForeign(const AView: TView; const AName: TTSNode; ACa
 begin
   if FStore = nil then Exit(False);
   var Name: string:= AView.Text(AName);
-  Result:= if ACalled then MatchText(Name, QUIET_CALLS) or MatchText(Name, QUIET_CASTS) or MatchText(Name, POSTS)
-    else MatchText(Name, QUIET_NAMES) or MatchText(Name, QUIET_CALLS) or TRegEx.IsMatch(Name, '^(?:[A-Z][A-Z0-9]*_?[A-Z0-9_]+|wr[A-Z]\w+)$');
+  Result:= if ACalled then MatchText(Name, QUIET_CALLS) or MatchText(Name, QUIET_CASTS) or MatchText(Name, POSTS) or IsWindowsCall(Name)
+    else MatchText(Name, QUIET_NAMES) or MatchText(Name, QUIET_CALLS) or IsWindowsCall(Name) or TRegEx.IsMatch(Name, '^(?:[A-Z][A-Z0-9]*_?[A-Z0-9_]+|wr[A-Z]\w+)$');
   if not Result or AWithUnit then Exit;  { Windows.Sleep is never a routine of the project }
   for var Own: TSymbol in BareInReach(FStore, AView.FileId, FStore.FindSymbolsByExactName(Name)) do
     if Own.Kind in ROUTINES + [skProperty] then Exit(False);
@@ -316,7 +352,8 @@ end;
 function TThreadGuard.QuietRoutine(const ARoutine: TSymbol): Boolean;
 begin
   if ARoutine.IsVirtual or ContainsText(ARoutine.Directives, 'abstract') then Exit(False);  { another class may run }
-  if ContainsText(ARoutine.Directives, 'external') then Exit(True);
+  { a library of the project may call back into it (a compressor with a stream): only Windows itself is known }
+  if ContainsText(ARoutine.Directives, 'external') then Exit(IsWindowsCall(ARoutine.Name));
   if ARoutine.ImplStartLine = 0 then Exit(False);
   if FBusy.Contains(ARoutine.Id) then Exit(True);  { a circle adds nothing }
   if FBusy.Count >= MAX_DEPTH then Exit(False);

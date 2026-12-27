@@ -1629,6 +1629,8 @@ begin
     end;
     Exit(Open = nil);
   end;
+  { 2.10 R3: Intf._AddRef; Move(Intf, Place, ..): the copy is counted by hand }
+  if MatchStr(AName, ['move', 'copymemory', 'movememory']) and StartsStr(AVar + '._addref', Beside(False)) then Exit(True);
   { 2.10 R3: a block that grows moves with its references, and the new part starts with zeros }
   if AName = 'reallocmem' then
     Exit(TRegEx.IsMatch(Beside(True), '^(?:fillchar|zeromemory)\([^;]*\b' + TRegEx.Escape(AVar) + '(?:\)\+|\^?\[)'));

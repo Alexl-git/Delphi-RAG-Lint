@@ -12,6 +12,7 @@ type
     procedure Work;
     function GetNext: Integer;
   public
+    Handle: THandle;
     procedure Run;
     procedure RunSome;
     procedure RunAgain;
