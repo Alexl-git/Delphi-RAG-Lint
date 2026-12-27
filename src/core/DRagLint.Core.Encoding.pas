@@ -581,7 +581,7 @@ begin
     Inc(I, Length(LPart));
     if LPart = '\w' then LPart:= if LInSet then RE_NAME_CHAR else '[' + RE_NAME_CHAR + ']'
     else if LPart = '\b' then LPart:= WORD_EDGE;
-    Result:= Result + LPart;
+    Result:= Result + LPart;  // dl:ok concat-in-loop@362c -- REVIEWED 2026-12-27 TAILS300: a pattern of a few dozen characters
   end;
 end;
 

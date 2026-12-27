@@ -1871,7 +1871,7 @@ begin
       if MatchText(Member.Groups[1].Value, pMembers) then Continue;
     end
     else if TRegEx.IsMatch(After, NamePattern('^\s*(=|<>)\s*nil\b'), [roIgnoreCase]) or TRegEx.IsMatch(Before, NamePattern('\bnil\s*(=|<>)$'), [roIgnoreCase]) or
-      (TRegEx.IsMatch(Before, NamePattern('\bAssigned\s*\($'), [roIgnoreCase]) and TRegEx.IsMatch(After, '^\s*\)')) then Continue;
+      (TRegEx.IsMatch(Before, NamePattern('\bAssigned\s*\($'), [roIgnoreCase]) and TRegEx.IsMatch(After, '^\s*\)')) then Continue;  // dl:ok regex-created-in-loop@1120 -- REVIEWED 2026-12-27 TAILS300: one pass per use of one parameter in one routine
     Exit(pFrom + M.Index - 1);
   end;
 end;

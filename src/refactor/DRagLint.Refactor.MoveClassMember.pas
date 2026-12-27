@@ -651,8 +651,8 @@ begin
   pLine:= 0;
   for var L:= pLo to Min(pHi, FMasked.Count) do
     for var N in pNames do
-      if TRegEx.IsMatch(FMasked[L - 1], '(?<![\w.])' + TRegEx.Escape(N) + '\b', [roIgnoreCase]) or
-        TRegEx.IsMatch(FMasked[L - 1], '\bSelf\s*\.\s*' + TRegEx.Escape(N) + '\b', [roIgnoreCase]) then
+      if TRegEx.IsMatch(FMasked[L - 1], NamePattern('(?<![\w.])' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) or
+        TRegEx.IsMatch(FMasked[L - 1], NamePattern('\bSelf\s*\.\s*' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) then
       begin
         pLine:= L;
         Exit(N);
@@ -932,7 +932,7 @@ end;
 { An implementation header line with TFoo.Bar requalified as TBar.Bar. }
 function TCmPlanner.Requalified(const pHeaderLine: string): string;
 begin
-  var Rx:= '\b' + TRegEx.Escape(FSource.Name) + '(\s*\.\s*' + TRegEx.Escape(FMember.Name) + '\b)';
+  var Rx:= NamePattern('\b' + TRegEx.Escape(FSource.Name) + '(\s*\.\s*' + TRegEx.Escape(FMember.Name) + '\b)');
   if not TRegEx.IsMatch(pHeaderLine, Rx, [roIgnoreCase]) then
     Refuse(mmrUnparsedSite, '%s: the implementation header does not read %s.%s', [Place(FMember.ImplStart), FSource.Name,
       FMember.Name]);
