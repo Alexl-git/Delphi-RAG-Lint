@@ -114,14 +114,14 @@ begin
     Result:= Result or C4Rx(pLine, Pattern);
 end;
 
-function MenuLines(const pText: string; pDropHookLines: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@8adf -- REVIEWED 2026-12-07 DTEST5C: mode switch mirroring the program's command-line mode / the runner's branch; one routine keeps the twin diffable against it
+function MenuLines(const pText: string): TArray<string>;
 begin
   Result:= [];
   for var L: string in pText.Split([#13#10, #10]) do
     if C4Rx(L, MENU_LINE) and not C4Rx(L, MOVED_LINE) and not C4Rx(L, PICK_LIST_LINE) then
     begin
       var T: string:= L.Trim;
-      if pDropHookLines and IsHookLine(T) then
+      if IsHookLine(T) then
         Continue;
       Result:= Result + [T];
     end;
@@ -147,8 +147,8 @@ begin
       Fx.Work, GIT_TIMEOUT_MS);
     var Was: TArray<string>:= [];
     if G.ExitCode = 0 then
-      Was:= MenuLines(G.StdOut, False);
-    var Cur: TArray<string>:= MenuLines(Editor, True);
+      Was:= MenuLines(G.StdOut);
+    var Cur: TArray<string>:= MenuLines(Editor);
     Check(Length(Was) >= MIN_BASE_LINES, 'menu-line extraction saw only ' + IntToStr(Length(Was)) + ' lines at ' + BASE_REF +
       ' (git exit ' + IntToStr(G.ExitCode) + ')');
     var Same: Boolean:= Length(Was) = Length(Cur);
