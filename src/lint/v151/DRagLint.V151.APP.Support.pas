@@ -1205,12 +1205,18 @@ begin
     AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
       'The TLS peer verification mode is set to the empty set -- the server certificate is never checked, so any man in the middle is accepted.',
       M.Index + 1, M.Index + 1 + M.Length));
-  { 2.10: the unit that DECLARES the flags (a header translation) builds its masks from them and opens nothing }
-  if not TRegEx.IsMatch(ASrc.Masked, '\b(?:INTERNET|SECURITY)_FLAG_IGNORE_\w+\s*=', [roIgnoreCase]) then
-    for M in TRegEx.Matches(ASrc.Masked, '\b[A-Z_]*IGNORE_(?:UNKNOWN_CA|CERT_CN_INVALID|CERT_DATE_INVALID|REVOCATION|WRONG_USAGE)\b(?!\s*=)', [roIgnoreCase]) do
+  { 2.10: a unit that declares the flags (a header translation) builds masks from them outside of its routines: that opens nothing }
+  var Declares: Boolean:= TRegEx.IsMatch(ASrc.Masked, '\b(?:INTERNET|SECURITY)_FLAG_IGNORE_\w+\s*=', [roIgnoreCase]);
+  for M in TRegEx.Matches(ASrc.Masked, '\b[A-Z_]*IGNORE_(?:UNKNOWN_CA|CERT_CN_INVALID|CERT_DATE_INVALID|REVOCATION|WRONG_USAGE)\b(?!\s*=)', [roIgnoreCase]) do
+  begin
+    var Used: Boolean:= not Declares;
+    if Declares then
+      for R in ASrc.Routines do Used:= Used or ((R.BodyPos <= M.Index) and (M.Index < R.BodyEnd));
+    if Used then
       AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
         'A flag that tells the HTTP stack to ignore certificate errors is used -- the connection is no longer authenticated.',
         M.Index + 1, M.Index + 1 + M.Length));
+  end;
   for M in TRegEx.Matches(ASrc.Masked, '\b(?:VerifyPeer|VerifyServerCert\w*|VerifyCert\w*|CheckServerCert\w*|ValidateServerCert\w*)\s*:=\s*False\b', [roIgnoreCase]) do
     AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
       'Certificate verification is switched off by this assignment -- the server certificate is no longer checked.',

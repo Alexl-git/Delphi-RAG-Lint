@@ -102,6 +102,7 @@ type
     [TestCase('AssignInheritsFrom', 'assign-override-unsafe-cast|type TO1 = class(TPersistent)~    F: Integer;~    procedure Assign(Source: TPersistent); override;~  end;~procedure TO1.Assign(Source: TPersistent);~begin~  if Source.InheritsFrom(TO1) then F := TO1(Source).F~  else inherited;~end;|-', '|')]
     [TestCase('HeaderOfFlags', 'tls-verification-disabled|const~  INTERNET_FLAG_IGNORE_CERT_CN_INVALID = 1;~  SECURITY_FLAG_IGNORE_UNKNOWN_CA = 2;~  MASK = INTERNET_FLAG_IGNORE_CERT_CN_INVALID or SECURITY_FLAG_IGNORE_UNKNOWN_CA;|-', '|')]
     [TestCase('FlagUsed', 'tls-verification-disabled|procedure P(var F: Cardinal);~begin~  F := F or SECURITY_FLAG_IGNORE_UNKNOWN_CA;~end;|7', '|')]
+    [TestCase('FlagDeclaredAndUsed', 'tls-verification-disabled|const~  SECURITY_FLAG_IGNORE_UNKNOWN_CA = 2;~procedure P(var F: Cardinal);~begin~  F := F or SECURITY_FLAG_IGNORE_UNKNOWN_CA;~end;|9', '|')]
     [TestCase('HasCertificate', 'tls-verification-disabled|function HasPeerCertificate: Boolean;~begin~  Result := True;~end;|-', '|')]
     [TestCase('FillOfOwnRecord', 'wrong-size-memory-op|procedure P;~var S: TFakeString;~begin~  FillChar(S, SizeOf(S), 0);~end;|-', '|')]
     [TestCase('FillOfAnsiString', 'wrong-size-memory-op|procedure P;~var S: AnsiString;~begin~  FillChar(S, SizeOf(S), 0);~end;|8', '|')]
