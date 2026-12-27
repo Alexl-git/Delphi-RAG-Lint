@@ -95,9 +95,11 @@ type
     FBodies: TObjectDictionary<string, TDictionary<Integer, TTSNode>>;  // file -> first line -> routine node
     FNodes: TDictionary<Int64, TArray<TPathNode>>;
     FCallers: TObjectDictionary<Int64, TList<Int64>>;
+    FLight: TDictionary<string, Boolean>;
     procedure LoadRoutines;
     procedure LoadImplementations;
     procedure LoadCalls;
+    procedure AddLightLocks;
     procedure CollectBodies(const ANode: TTSNode; AMap: TDictionary<Integer, TTSNode>);
   public
     /// <summary>Reads the routines and calls of the files the run lints.</summary>
@@ -137,6 +139,11 @@ type
     /// <param name="AMaxDepth">Farthest distance to follow.</param>
     /// <returns>Routine id to distance: 0 = the routine makes a wanted call itself. The caller frees it.</returns>
     function Distances(const AWanted: TPathCallTest; AMaxDepth: Integer): TDictionary<Int64, Integer>;
+    /// <summary>Whether the index knows a file only lightly: a platform library, or indexed with --shallow. It then has the
+    /// calls, but not where variables and fields are used, and no call written without brackets inside an expression.</summary>
+    /// <param name="APath">The file.</param>
+    /// <returns>True also for a file without any use of a name, and for one that is not indexed.</returns>
+    function IsLight(const APath: string): Boolean;
     /// <summary>All routines.</summary>
     /// <returns>The rows sorted by file and line; owned by this object.</returns>
     function Routines: TArray<TPathRoutine>;
@@ -172,6 +179,7 @@ uses
   , DRagLint.Index.CallSites
   , DRagLint.Storage.SQLite
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V151.CMP.Support
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   ;
 
@@ -279,14 +287,17 @@ begin
   FImplementations:= TDictionary<Int64, Int64>.Create;
   FBodies:= TObjectDictionary<string, TDictionary<Integer, TTSNode>>.Create([doOwnsValues]);
   FNodes:= TDictionary<Int64, TArray<TPathNode>>.Create;
+  FLight:= TDictionary<string, Boolean>.Create;
   FCallers:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   LoadRoutines;
   LoadImplementations;
   LoadCalls;
+  AddLightLocks;
 end;
 
 destructor TCallPaths.Destroy;
 begin
+  FLight.Free;
   FCallers.Free;
   FNodes.Free;
   FBodies.Free;
@@ -374,6 +385,57 @@ begin
   finally
     LBatch.Free;
   end;
+end;
+
+{ In a light file `L:= X.LockList;` has no row at all, only the UnlockList after it has one: the call is read from the source. }
+procedure TCallPaths.AddLightLocks;
+const
+  LOCK_LIST = 'LockList';
+  UNLOCK_LIST = 'UnlockList';
+begin
+  var LDots: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    for var LRoutine: TPathRoutine in FRoutines.Values do
+    begin
+      var LGives: Boolean:= False;
+      for var LCall: TPathCall in LRoutine.Calls do LGives:= LGives or SameText(LCall.Name, UNLOCK_LIST);
+      if not LGives or not IsLight(LRoutine.Path) then Continue;
+      LDots.Clear;
+      V210Collect(Body(LRoutine), V210_DOT, LDots);
+      for var LDot: TTSNode in LDots do
+      begin
+        var LName: TTSNode:= LDot.ChildByField(V210_F_RHS);
+        if LName.IsNull or not SameText(CmpText(SourceOf(LRoutine), LName), LOCK_LIST) then Continue;
+        var LAdded: TPathCall:= Default(TPathCall);
+        LAdded.Line:= Integer(LName.StartPoint.Row) + 1;
+        LAdded.Col:= TAstParseCache.CharCol(LRoutine.Path, LName.StartPoint);
+        LAdded.Name:= LOCK_LIST;
+        LAdded.Receiver:= CmpText(SourceOf(LRoutine), LDot.ChildByField(V210_F_LHS));
+        var LHasRow: Boolean:= False;
+        for var LCall: TPathCall in LRoutine.Calls do LHasRow:= LHasRow or (LCall.Line = LAdded.Line) and (LCall.Col = LAdded.Col);
+        if not LHasRow then LRoutine.Calls:= LRoutine.Calls + [LAdded];
+      end;
+    end;
+  finally
+    LDots.Free;
+  end;
+end;
+
+function TCallPaths.IsLight(const APath: string): Boolean;
+const
+  SQL_USE = 'SELECT 1 FROM refs WHERE file_id = %d AND kind IN (''read'', ''member-access'') LIMIT 1';
+var
+  LIsLight: Boolean;
+begin
+  if FLight.TryGetValue(LowerCase(APath), Result) then Exit;
+  LIsLight:= True;
+  PathQuery(FCtx, Format(SQL_USE, [FCtx.Store.FindFileIdByPath(APath)]),
+    procedure(ARow: TArray<string>)
+    begin
+      LIsLight:= False;
+    end);
+  FLight.Add(LowerCase(APath), LIsLight);
+  Result:= LIsLight;
 end;
 
 function TCallPaths.Find(AId: Int64; out ARoutine: TPathRoutine): Boolean;

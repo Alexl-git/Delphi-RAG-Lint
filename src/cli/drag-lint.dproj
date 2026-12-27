@@ -581,6 +581,7 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.TxDialog.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiStarts.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.LockPlaces.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.LightIndex.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.LockOrders.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.ThreadStarts.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.DeadlockItems.pas"/>

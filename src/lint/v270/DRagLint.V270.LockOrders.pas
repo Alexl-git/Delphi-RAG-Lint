@@ -61,6 +61,7 @@ const
   WHY_NO_HANDLER = 'nothing is known about the code that runs here: no handler was found in the project';
   WHY_PARAMETER = 'the code that runs here comes in as a parameter';
   WHY_OPEN = 'not every assigned handler could be followed';
+  WHY_LIGHT = 'the index does not hold the assignments of every file, so a handler can be missing';
   WHY_HANDLER = 'a known handler can wait for another thread; not proved that this thread needs the lock at that moment';
   WHY_CHECKED = 'on the calls the index is sure of, the known handlers take no lock in the opposite order and call no Synchronize';
   NOTE_HANDLER = 'handler: %s (assigned at %s)';
@@ -150,6 +151,7 @@ type
     FNear: TDictionary<Int64, Integer>;
     FOrders: TList<TOrder>;
     FItems: TList<TDeadlockItem>;
+    FHasLight: Boolean;
     FWays: TObjectDictionary<Int64, TList<TThreadWay>>;
     function TakesFrom(ARoutine: TPathRoutine; const ALambda: TTSNode; const AHeld: TArray<THeldLock>; out ASynchronize: TCodePlace): TArray<TTake>;
     procedure AddOrder(ARoutine: TPathRoutine; const ANode: TPathNode; const AHeld: TArray<THeldLock>; const ATake: TTake);
@@ -164,6 +166,7 @@ type
     procedure JudgeHandler(var AState: THandlers; ARoutine: TPathRoutine; const ALambda: TTSNode);
     procedure AddAssigned(var AState: THandlers; AWriter: TPathRoutine; ALine, ACol: Integer; ASure: Boolean);
     procedure AddHandlers(const ACallback: TCallback; const AName: string; var AItem: TDeadlockItem);
+    function HasLightFiles: Boolean;
     procedure FindCallbacks;
   public
     constructor Create(AStarts: TThreadStarts);
@@ -681,14 +684,24 @@ begin
   AItem.Notes:= LState.Notes;
   if LState.CanWait then AItem.Reason:= WHY_HANDLER
   else if LState.IsOpen then AItem.Reason:= WHY_OPEN
+  else if FHasLight then AItem.Reason:= WHY_LIGHT
   else if LState.Count > 0 then
   begin
     AItem.Certainty:= dcChecked;
     AItem.Reason:= WHY_CHECKED;
   end;
 end;
+
+function TLockOrderRun.HasLightFiles: Boolean;
+begin
+  Result:= False;
+  for var LRoutine: TPathRoutine in FPaths.Routines do
+    if (LRoutine.Calls <> nil) and FPaths.IsLight(LRoutine.Path) then Exit(True);
+end;
+
 procedure TLockOrderRun.FindCallbacks;
 begin
+  FHasLight:= HasLightFiles;
   for var LCallback: TCallback in CallbacksUnderLock do
   begin
     var LName: string:= LCallback.Routine.Calls[LCallback.Node.Call].Shown;

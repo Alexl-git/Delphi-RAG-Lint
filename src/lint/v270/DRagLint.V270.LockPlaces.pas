@@ -135,6 +135,7 @@ uses
   , System.StrUtils
   , DRagLint.Core.Model
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V270.LightIndex
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the node kinds this unit reads; there is one table of them
   ;
 
@@ -269,7 +270,14 @@ begin
   var LLeaf: TTSNode:= if LIsDot then LNode.ChildByField(V210_F_RHS) else LNode;
   if LLeaf.IsNull or (LLeaf.NodeType <> V210_IDENT) then Exit;
   var LKey: Int64:= (Int64(LLeaf.StartPoint.Row) + 1) * COL_FACTOR + TAstParseCache.CharCol(ARoutine.Path, LLeaf.StartPoint);
-  if not NamesOf(ARoutine).TryGetValue(LKey, LKnown) then Exit;
+  if not NamesOf(ARoutine).TryGetValue(LKey, LKnown) then
+  begin
+    if not FPaths.IsLight(ARoutine.Path) then Exit;
+    { asked again for every call of the routine: also remembered when it names nothing }
+    LKnown.IsField:= FindLightName(FScope, ARoutine, LNode, LKnown.Id, LKnown.OwnerId) and (LKnown.OwnerId <> 0);
+    NamesOf(ARoutine).Add(LKey, LKnown);
+  end;
+  if LKnown.Id = 0 then Exit;
   Result:= True;
   APlace.DeclId:= LKnown.Id;
   APlace.OwnerId:= LKnown.OwnerId;
