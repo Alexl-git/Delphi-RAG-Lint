@@ -102,7 +102,7 @@ begin
   try
     Proof.TwinWatch:= Twin;
     Proof.RealWatch:= Real;
-    Proof.Word     := pJob.Word;
+    Proof.RealWord := pJob.Word;
     Proof.MixSeed  := pJob.MixSeed;
     var R: TEncResult:= Proof.Check(pJob.Kind, pJob.Place, pJob.Eol);
     Result.Verdict := R.Verdict;

@@ -127,7 +127,7 @@ type
       FRun: TEncRunner;
       FCase: TEncCase;
       FTwins: TObjectDictionary<TEncPlace, TTwin>;
-      FWord: string;
+      FRealWord: string;
       FMixSeed: Integer;
       FTwinWatch, FRealWatch: TEncWatch;
     class var FSerial: Integer; // numbers the scratch folders of one process
@@ -155,7 +155,7 @@ type
     /// <returns>'' when it is so, else the first difference.</returns>
     function MixedMadeCrlf(pKind: TEncKind; pPlace: TEncPlace; const pFile: string): string;
     /// <summary>The real word in place of EncWord; as many UTF-16 units as ENC_WORD. '' = EncWord.</summary>
-    property Word: string read FWord write FWord;
+    property RealWord: string read FRealWord write FRealWord;
     /// <summary>0 = elMixed changes the line end in a fixed step, else a random order that belongs to this number.</summary>
     property MixSeed: Integer read FMixSeed write FMixSeed;
     /// <summary>Watches the run on the ASCII twin; nil = none. Not owned.</summary>
@@ -363,7 +363,7 @@ begin
   Result:= '';
   var Lines: TArray<string>:= pText.Split([#13#10]);
   for var I: Integer:= 0 to High(Lines) do
-    Result:= Result + Lines[I] + (if I = High(Lines) then '' else if (if pMixSeed = 0 then I mod MIXED_STEP = 1 else Odd(THashBobJenkins.GetHashValue(I, SizeOf(I), pMixSeed))) then #10 else #13#10);  // dl:ok concat-in-loop@ec41 -- a handful of short texts
+    Result:= Result + Lines[I] + (if I = High(Lines) then '' else if (if pMixSeed = 0 then I mod MIXED_STEP = 1 else Odd(THashBobJenkins.GetHashValue(I, SizeOf(I), pMixSeed))) then #10 else #13#10);  // dl:ok concat-in-loop@e468 -- a handful of short texts
 end;
 
 { hashes of lines and new GUIDs depend on the text by design: same length, neutral value }
@@ -393,11 +393,11 @@ begin
     Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C));  // dl:ok concat-in-loop@aca0 -- a handful of short texts
 end;
 
-procedure TEncWatch.Before(const pDir: string; const pArgs: TArray<string>);  // dl:ok empty-method -- a watch overrides what it needs
+procedure TEncWatch.Before(const pDir: string; const pArgs: TArray<string>);
 begin
 end;
 
-procedure TEncWatch.After(const pDir: string; const pArgs: TArray<string>);  // dl:ok empty-method -- a watch overrides what it needs
+procedure TEncWatch.After(const pDir: string; const pArgs: TArray<string>);
 begin
 end;
 
@@ -636,10 +636,10 @@ end;
 function Escaped(const pWord: string): string;
 begin
   Result:= '';
-  for var C: Char in pWord do Result:= Result + '\u' + IntToHex(Ord(C), HEX_LEN); // dl:ok concat-in-loop -- one word
+  for var C: Char in pWord do Result:= Result + '\u' + IntToHex(Ord(C), HEX_LEN); // dl:ok concat-in-loop@4e03 -- one word
 end;
 
-function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@99b5 -- the oracle: one guard for each allowed form of a file, read from top to bottom
+function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@cab0 -- the oracle: one guard for each allowed form of a file, read from top to bottom
 begin
   Result:= Default(TEncResult);
   var Twin: TTwin:= TwinOf(pPlace);
@@ -650,7 +650,7 @@ begin
     Result.Detail := Copy(Twin.Run.Text.Trim.Replace(#13#10, ' / '), 1, DETAIL_LEN * 2);
     Exit;
   end;
-  var Word: string:= if FWord = '' then EncWord(pKind) else FWord;
+  var Word: string:= if FRealWord = '' then EncWord(pKind) else FRealWord;
   { a project file is UTF-8 in every form but UTF-16 }
   var Encode: TFunc<string, string, TBytes>:=
     function(pName, pText: string): TBytes

@@ -14,9 +14,6 @@ uses
 /// <returns>File name in small letters = first error line, for each one that does not compile. The caller frees it.</returns>
 function BrokenUnits(const pDir: string): TDictionary<string, string>;
 
-/// <summary>True when the compiler is installed.</summary>
-function CompilerThere: Boolean;
-
 /// <summary>One turn at the compiler: one for this process, and one of the slots all test programs of the machine share.</summary>
 /// <param name="pWork">What runs a compiler, itself or through the engine.</param>
 /// <remarks>Tests elsewhere wait until few compilers run: twelve threads with a compiler each would hold them up.</remarks>
@@ -45,16 +42,10 @@ begin
   GTurn.Enter;
   try
     var Slot: IT4eSlot:= TT4eDcc.Slot;
-    pWork();
-    Slot:= nil;
+    if Slot <> nil then pWork(); // held until the end of the block
   finally
     GTurn.Leave;
   end;
-end;
-
-function CompilerThere: Boolean;
-begin
-  Result:= TFile.Exists(BIN);
 end;
 
 procedure CompileAll(const pDir: string; pBroken: TDictionary<string, string>);

@@ -85,7 +85,7 @@ begin
       end;
   end;
   while Length(Result) < WORD_LEN do
-    Result:= Result + (if pKind in [ekUtf8Latin, ekAnsi1252] then LATIN[pDice.Below(Length(LATIN))] else CYRILLIC[pDice.Below(Length(CYRILLIC))]);
+    Result:= Result + (if pKind in [ekUtf8Latin, ekAnsi1252] then LATIN[pDice.Below(Length(LATIN))] else CYRILLIC[pDice.Below(Length(CYRILLIC))]);  // dl:ok concat-in-loop@456a -- five characters
 end;
 
 { tabs, blanks at the end, comments with the word before and behind the code }
