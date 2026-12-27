@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 810. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -31,6 +31,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`closure-captures-loop-local`](Rule-Examples-bug-patterns-a-d#closure-captures-loop-local) - Anonymous method captures a local assigned inside the loop and runs later -- every closure sees the last value
 * [`code-after-exit`](Rule-Examples-bug-patterns-a-d#code-after-exit) - Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt)
 * [`collection-modified-in-loop`](Rule-Examples-bug-patterns-a-d#collection-modified-in-loop) - Collection is modified while it is being iterated -- items are skipped or EListError is raised; iterate 'downto 0' or collect first.
+* [`comment-in-form-file`](Rule-Examples-bug-patterns-a-d#comment-in-form-file) - A comment in a text form file: the format has none, and the build stops without naming the line
 * [`compare-result-equals-literal`](Rule-Examples-bug-patterns-a-d#compare-result-equals-literal) - The CompareStr family returns any positive or negative value, not only 1 and -1: comparing the result with 1 / -1 misses most results. Test the sign (> 0, \< 0) instead.
 * [`comparison-same-operands`](Rule-Examples-bug-patterns-a-d#comparison-same-operands) - Both operands are identical -- the result is constant or the operand itself; likely a typo.
 * [`component-default-mismatch`](Rule-Examples-bug-patterns-a-d#component-default-mismatch) - Property default value differs from the value the constructor sets -- forms that kept the default load the wrong value
@@ -50,6 +51,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`dangling-else`](Rule-Examples-bug-patterns-a-d#dangling-else) - An else indented like an outer if belongs to the inner one
 * [`dataset-active-in-form`](Rule-Examples-bug-patterns-a-d#dataset-active-in-form) - A dataset is saved as open, or a connection as connected, in the form file: creating the form opens the database
 * [`dataset-edit-without-post`](Rule-Examples-bug-patterns-a-d#dataset-edit-without-post) - Dataset Edit/Append/Insert whose record is changed but never posted or cancelled
+* [`dataset-event-reenters`](Rule-Examples-bug-patterns-a-d#dataset-event-reenters) - An event of a dataset makes the dataset fire the same event again (Post in BeforePost, a move in AfterScroll), or moves or edits it in OnCalcFields; lint-all only
 * [`dataset-loop-without-disablecontrols`](Rule-Examples-bug-patterns-a-d#dataset-loop-without-disablecontrols) - A loop walks a dataset that a grid or edit control of the same form shows, without DisableControls: every record is drawn; lint-all only
 * [`debug-display-placeholder`](Rule-Examples-bug-patterns-a-d#debug-display-placeholder) - DebuggerDisplay attribute placeholder names no member of the decorated type
 * [`delimited-text-without-strict`](Rule-Examples-bug-patterns-a-d#delimited-text-without-strict) - DelimitedText is parsed after Delimiter was set, but StrictDelimiter is never set in this routine: without it the list also splits at every blank and honours the quote character. Set StrictDelimiter := True next to the Delimiter assignment.
@@ -187,6 +189,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`missing-inherited-ctor`](Rule-Examples-bug-patterns-e-m#missing-inherited-ctor) - Constructor without an inherited call
 * [`missing-inherited-dtor`](Rule-Examples-bug-patterns-e-m#missing-inherited-dtor) - Destructor without an inherited call
 * [`mixed-and-or-without-brackets`](Rule-Examples-bug-patterns-e-m#mixed-and-or-without-brackets) - and and or in one condition without brackets around the and: A or B and C means A or (B and C)
+* [`modal-window-in-synchronize`](Rule-Examples-bug-patterns-e-m#modal-window-in-synchronize) - Code given to TThread.Synchronize or TThread.Queue opens a window that waits for the user, directly or through calls: other waiting calls and their threads stand still; lint-all only
 * [`money-as-float`](Rule-Examples-bug-patterns-e-m#money-as-float) - Money amount held as floating point
 * [`multiple-loop-jumps`](Rule-Examples-bug-patterns-e-m#multiple-loop-jumps) - A loop with more than one Break or Continue (Sonar S135)
 * [`mutable-dictionary-key`](Rule-Examples-bug-patterns-e-m#mutable-dictionary-key) - Dictionary key whose GetHashCode reads a field that can change after the key was added
@@ -201,6 +204,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`nil-returning-call-dereferenced`](Rule-Examples-bug-patterns-n-r#nil-returning-call-dereferenced) - Member access on the result of a Find\* routine that returns nil when nothing is found -- store the result and test it first.
 * [`nil-test-does-not-leave`](Rule-Examples-bug-patterns-n-r#nil-test-does-not-leave) - Reference tested for nil, the branch does not leave, and it is dereferenced after
 * [`nil-then-used`](Rule-Examples-bug-patterns-n-r#nil-then-used) - Reference used where it is nil on every path: after X:= nil, in the then branch of X = nil
+* [`non-ascii-literal-in-ansi-file`](Rule-Examples-bug-patterns-n-r#non-ascii-literal-in-ansi-file) - A string literal with a character outside ASCII in a file without a byte order mark: its value depends on the code page of the computer that compiles
 * [`noreturn-contract`](Rule-Examples-bug-patterns-n-r#noreturn-contract) - Code after a call to a noreturn routine, or a routine that never returns and is not declared noreturn
 * [`not-comparison-precedence`](Rule-Examples-bug-patterns-n-r#not-comparison-precedence) - 'not A = B' parses as '(not A) = B' -- likely a bug; write 'not (A = B)'.
 * [`not-implemented-stub`](Rule-Examples-bug-patterns-n-r#not-implemented-stub) - A routine whose whole body raises "not implemented" (the message says so, or the class is ENotImplemented): every call fails at run time. Virtual methods, "not supported" messages and a raise in one branch of a longer body are not reported
@@ -365,6 +369,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`object-leak`](Rule-Examples-data-flow#object-leak) - Created object is lost: no path frees it, stores it or hands it over
 * [`out-param-not-set`](Rule-Examples-data-flow#out-param-not-set) - out parameter not assigned on every path
 * [`overwrite-before-read`](Rule-Examples-data-flow#overwrite-before-read) - Value overwritten before it is read
+* [`result-record-field-not-set`](Rule-Examples-data-flow#result-record-field-not-set) - A function returns a record with a number, Boolean, enumeration, pointer or object field it did not set, and code of the project reads that field; lint-all only
 * [`used-before-assignment`](Rule-Examples-data-flow#used-before-assignment) - Variable used before assignment: no path to the use assigns it; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)
 * [`write-only-local`](Rule-Examples-data-flow#write-only-local) - Local assigned but never read
 
@@ -681,6 +686,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A 
 * [`public-writable-field`](Rule-Examples-refactoring#public-writable-field) - SUPERSEDED by public-field -- public class field, expose via a property instead
 * [`redundant-begin-end`](Rule-Examples-refactoring#redundant-begin-end) - begin..end around a single statement; the brackets can be removed.
 * [`redundant-field-init`](Rule-Examples-refactoring#redundant-field-init) - Constructor sets a field to the value a new object already has
+* [`regex-compiled-per-call`](Rule-Examples-refactoring#regex-compiled-per-call) - A routine compiles a constant TRegEx pattern in every call, and a loop calls that routine; lint-all only
 * [`regex-created-in-loop`](Rule-Examples-refactoring#regex-created-in-loop) - A TRegEx created inside a loop from a pattern the loop does not change, by TRegEx.Create or by a static TRegEx.IsMatch / Match / Matches / Replace / Split: the pattern is compiled again on every pass. Create it once before the loop
 * [`repeated-type-switch`](Rule-Examples-refactoring#repeated-type-switch) - Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)
 * [`replace-temp-with-query`](Rule-Examples-refactoring#replace-temp-with-query) - A local of a method written once, unconditionally, from a computation over fields / properties / constants only (no local, parameter, Result or call with arguments, nothing in it written in the routine) and then only read: replace the temp with a parameterless query method. OFF by default

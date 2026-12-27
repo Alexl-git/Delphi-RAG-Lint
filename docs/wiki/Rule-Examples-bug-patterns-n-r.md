@@ -281,6 +281,28 @@ begin
 end;
 ```
 
+## non-ascii-literal-in-ansi-file
+
+A string literal with a character outside ASCII in a file without a byte order mark: its value depends on the code page of the computer that compiles
+
+The unit is stored in the code page of the computer that wrote it. A colleague whose Windows has another code page builds the same unit, and the user sees another character. Save the file as "UTF-8 with BOM", or write the character with its number.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+const
+  GreenText = 'gr[ue]n';
+```
+
+**Right**
+
+```pascal
+const
+  GreenText = 'gr'#$00FC'n';
+```
+
 ## noreturn-contract
 
 Code after a call to a noreturn routine, or a routine that never returns and is not declared noreturn
