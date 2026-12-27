@@ -72,7 +72,7 @@ function DefaultFormFont(pCompilerVersion: Integer): TVisualFontAnswer;
 /// <param name="pObj">The object.</param>
 /// <param name="pPixelsPerInch">TVisualForm.PixelsPerInch.Value: turns Font.Size into a height.</param>
 /// <param name="pDefault">The font of a form that stores none: DefaultFormFont.</param>
-/// <returns>Its own font; else that of its style controller; else that of the nearest parent. A sub-property the file omits comes
+/// <returns>Its own font; else that of its style controller; else that of the default style controller; else that of the nearest parent. A sub-property the file omits comes
 /// from the parent, because the VCL gives a new control the font of its parent before it reads its values.</returns>
 function EffectiveFont(const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualFontAnswer;
 
@@ -102,6 +102,7 @@ const
   DEFAULT_PPI = 96;
   CHECK_BOX = 13;
   CHECK_GAP = 3;
+  BUTTON_WRAP = 2;  // measured on 270 captions: with a theme a TButton breaks its lines 2 pixels before its margins; 4 without
   STATIC_TEXT_BORDERS = 4;  // TCustomStaticText.AdjustBounds: 4 * SM_CXBORDER
 
 type
@@ -176,6 +177,8 @@ begin
     if StoresFont(Controller, STYLE_FONT) then
       Exit(TVisualFontAnswer.Make(StoredFont(Controller, STYLE_FONT, pPixelsPerInch, Result.Font), Controller));
   end;
+  if (pObj.DefaultController <> nil) and StoresFont(pObj.DefaultController, STYLE_FONT) then
+    Exit(TVisualFontAnswer.Make(StoredFont(pObj.DefaultController, STYLE_FONT, pPixelsPerInch, Result.Font), pObj.DefaultController));
   { ParentFont = False written without a font: the control keeps what it got from its parent. A class that never takes the font
     of its parent starts with the default font of Delphi. }
   if (pObj.Parent <> nil) and not pObj.Has('ParentFont') and (pObj.Flag('ParentFont') = vaNo) then
@@ -196,13 +199,22 @@ begin
   Result:= if MatchText(Written, ['tlCenter', 'taVCenter']) then vpMiddle else if MatchText(Written, ['tlBottom', 'taBottomJustify']) then vpBottom else vpTop;
 end;
 
+{ TBitBtn and TcxButton draw their text without Windows; they are the buttons with a picture property. }
+function DrawsItself(const pObj: TVisualObject): Boolean;
+begin
+  Result:= (pObj.Facts.Publishes('Glyph') = vaYes) or (pObj.Facts.Publishes('OptionsImage') = vaYes);
+end;
+
 function StyleOf(const pObj: TVisualObject; pRoomWidth: Integer): TVisualTextStyle;
 begin
   Result:= TVisualTextStyle.Plain;
   Result.ShowAccelChar:= not SameText(pObj.Text('ShowAccelChar'), 'False') and not SameText(pObj.Text('Properties.ShowAccelChar'), 'False');
   { Windows breaks the text of a TStaticText at blanks, with no property for it }
   Result.WordWrap:= (pObj.Facts.Role = vrStaticText) or (pObj.Flag('WordWrap') = vaYes) or (pObj.Flag('Properties.WordWrap') = vaYes);
-  Result.BoxWidth:= Max(0, pRoomWidth);
+  { measured: a TButton, a check box and a TcxLabel break a word that is too long for the line; every other control lets it stand out }
+  var NativeButton: Boolean:= (pObj.Facts.Role = vrButton) and not DrawsItself(pObj);
+  Result.BreaksWords:= Result.WordWrap and (NativeButton or (pObj.Facts.Role = vrCheck) or (pObj.Flag('Properties.WordWrap') = vaYes));
+  Result.BoxWidth:= Max(0, pRoomWidth - (if NativeButton then BUTTON_WRAP else 0));
   if pObj.Facts.Role in [vrLabel, vrStaticText] then
     Result.Alignment:= AlignmentOf(pObj);
 end;

@@ -9,8 +9,11 @@ unit DRagLint.V300.VisualCut;
 
   SILENT when the answer is not in the form file: a caption that code sets or that is a place holder, a control handed to a
   routine, a font that is not installed or only assumed, a class whose margins were not measured, a button with a picture, a
-  text that is turned, a word that the control breaks. Silent on purpose: a label that ends its text with three dots, a text
-  without a letter, with the time of day or with a binding in braces, a control without a size. }
+  text that is turned. Silent on purpose: a label that ends its text with three dots, a text
+  without a letter, with the time of day or with a binding in braces, a control without a size.
+
+  A CONTROL OF AN ANCESTOR OR A FRAME is reported there. An heir that gives it a larger font has the finding on the line of that font. A frame has
+  no font of its own, so a text of it is reported where the frame is used. Once for each text: not again in the next heir or for the next use. }
 
 interface
 
@@ -68,6 +71,16 @@ type
     /// <returns>True when dfm-text-cut or dfm-caption-cut reports the control in this form.</returns>
     class function FindCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
       out pCut: TVisualCut; out pNotJudged: string): Boolean; static;
+    /// <summary>FindCut for any control the form shows, also one whose finding is made in its ancestor form or frame.</summary>
+    /// <param name="pRun">See FindCut.</param>
+    /// <param name="pForm">See FindCut.</param>
+    /// <param name="pObj">See FindCut.</param>
+    /// <param name="pPlace">See FindCut.</param>
+    /// <param name="pCut">See FindCut.</param>
+    /// <param name="pNotJudged">See FindCut.</param>
+    /// <returns>True when the user sees a part of the text only.</returns>
+    class function IsCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
+      out pCut: TVisualCut; out pNotJudged: string): Boolean; static;
     /// <summary>The rule that reports a control.</summary>
     /// <param name="pObj">A control FindCut said True for.</param>
     /// <returns>RULE_TEXT_CUT or RULE_CAPTION_CUT.</returns>
@@ -119,6 +132,8 @@ type
     FRun: TVisualRun;
     FRules: TArray<string>;
     procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
+    procedure CheckInherited(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
+    function TextFor(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut; const pCause: string): string;
     function CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
   public
     constructor Create(const pRun: TVisualRun; const pRules: TArray<string>);
@@ -131,6 +146,9 @@ type
     FHold: IVisualRunHold;
     FCheck: IVisualCheck;
     FFindings: TList<TLintFinding>;
+    { the findings about a control of another form file, by the place its text is written: the first one counts }
+    FInherited: TDictionary<string, TLintFinding>;
+    FReported: TDictionary<string, Boolean>; { the same places, for controls reported in their own form }
     procedure CheckForm(const pForm: TVisualForm);
   public
     constructor Create(const pCtx: TV151ProjectCtx; const pRules: TArray<string>);
@@ -208,12 +226,6 @@ begin
     pPlace.Room.Top:= pPlace.Bounds.Top;
   if SameText(Tied, 'taVCenter') then
     pPlace.Room.Bottom:= pPlace.Bounds.Bottom;
-end;
-{ Measured: with WordWrap a button, a check box and a TcxLabel break a word that is too long; a TLabel cuts it. How many lines that makes is
-  not measured here. }
-function BreaksWords(const pPlace: TVisualTextPlace; const pObj: TVisualObject): Boolean;
-begin
-  Result:= pPlace.Style.WordWrap and (pPlace.Size.Width > pPlace.Room.Width) and ((pObj.Facts.Role <> vrLabel) or IsCxLabel(pObj));
 end;
 { An AutoSize control that Align holds: the stored size counts along the axes the parent decides. }
 procedure UseStoredSize(var pPlace: TVisualTextPlace; const pObj: TVisualObject);
@@ -307,6 +319,8 @@ constructor TProjectCheck.Create(const pCtx: TV151ProjectCtx; const pRules: TArr
 begin
   inherited Create;
   FFindings:= TList<TLintFinding>.Create;
+  FInherited:= TDictionary<string, TLintFinding>.Create;
+  FReported:= TDictionary<string, Boolean>.Create;
   FHold:= TVisualSharing.Take(pCtx);
   FCheck:= TCutCheck.Create(FHold.Run, pRules);
 end;
@@ -315,6 +329,8 @@ destructor TProjectCheck.Destroy;
 begin
   FCheck:= nil;
   FHold:= nil;
+  FReported.Free;
+  FInherited.Free;
   FFindings.Free;
   inherited;
 end;
@@ -322,7 +338,17 @@ end;
 function TProjectCheck.Run: TArray<TLintFinding>;
 begin
   FHold.Run.ForEach(CheckForm);
+  for var Pair in FInherited do
+    if not FReported.ContainsKey(Pair.Key) then
+      FFindings.Add(Pair.Value);
   Result:= FFindings.ToArray;
+end;
+
+{ Where the text of a control is written: the same place for every heir and every use of a frame. }
+function OriginOf(const pObj: TVisualObject): string;
+begin
+  var Caption: TVisualProp;
+  Result:= if pObj.Find('Caption', Caption) then LowerCase(Caption.Path) + '|' + IntToStr(Caption.Line) else '';
 end;
 
 procedure TProjectCheck.CheckForm(const pForm: TVisualForm);
@@ -341,7 +367,14 @@ begin
       Finding.EndLine:= Found.Line;
       Finding.EndCol:= 1;
       Finding.Message:= Found.Text;
-      FFindings.Add(Finding);
+      var Obj:= pForm.Objects[Found.ObjNo];
+      if TVisualRun.BelongsTo(pForm, Obj) then
+      begin
+        FFindings.Add(Finding);
+        FReported.AddOrSetValue(OriginOf(Obj), True);
+      end
+      else
+        FInherited.TryAdd(OriginOf(Obj), Finding);
     end;
   finally
     Look.Free;
@@ -350,7 +383,8 @@ end;
 function TCutCheck.CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
 begin
   var Pixels:= pForm.PixelsPerInch.Value;
-  var OwnFont: Boolean:= (pPlace.Font.From = pObj) or ((pObj.StyleController <> nil) and (pPlace.Font.From = pObj.StyleController));
+  var OwnFont: Boolean:= (pPlace.Font.From = pObj) or (pPlace.Font.From <> nil) and ((pPlace.Font.From = pObj.StyleController) or
+    (pPlace.Font.From = pObj.DefaultController));
   if OwnFont and (pObj.Parent <> nil) then
   begin
     var Outer:= EffectiveFont(pObj.Parent, Pixels, DefaultFormFont(0));
@@ -377,9 +411,16 @@ end;
 class function TV300VisualCutRules.FindCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
   out pCut: TVisualCut; out pNotJudged: string): Boolean;
 begin
+  pNotJudged:= '';
+  Result:= pRun.BelongsTo(pForm, pObj) and IsCut(pRun, pForm, pObj, pPlace, pCut, pNotJudged);
+end;
+
+class function TV300VisualCutRules.IsCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
+  out pCut: TVisualCut; out pNotJudged: string): Boolean;
+begin
   Result:= False;
   pNotJudged:= '';
-  if (pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) or not pRun.BelongsTo(pForm, pObj) or DrawnOtherwise(pObj) or
+  if (pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) or DrawnOtherwise(pObj) or
     not IsFixedText(pObj.Text('Caption')) then
     Exit;
   pPlace:= pRun.PlaceOf(pForm, pObj);
@@ -396,11 +437,6 @@ begin
     UseStoredSize(pPlace, pObj);
   if IsCxLabel(pObj) then
     UseCxRoom(pPlace, pObj);
-  if BreaksWords(pPlace, pObj) then
-  begin
-    pNotJudged:= 'a word is wider than the control and is broken; the number of lines is not measured';
-    Exit;
-  end;
   pCut:= CutOf(pPlace, pPlace.Size, Across, Down);
   Result:= (pCut.Kind <> ckNone) and not pRun.ChangedInCode(pForm, pObj);
 end;
@@ -410,6 +446,11 @@ begin
   var Rule:= TV300VisualCutRules.RuleOf(pObj);
   if not MatchStr(Rule, FRules) then
     Exit;
+  if not TVisualRun.BelongsTo(pForm, pObj) then
+  begin
+    CheckInherited(pForm, pObj, pLook);
+    Exit;
+  end;
   var Place: TVisualTextPlace;
   var Cut: TVisualCut;
   var NotJudged: string;
@@ -419,9 +460,57 @@ begin
       pLook.AddNotJudged(Rule, pObj, NotJudged);
     Exit;
   end;
-  pLook.Add(TVisualFinding.Make(Rule, pForm, pObj, Format('%s (%s, %s): %s. Font: %s. Cause: %s.', [if pObj.Key <> '' then pObj.Key else NOUNS[pObj.Facts.Role], pObj.ClsName,
-    if Place.AutoSize then 'AutoSize, but Align = ' + pObj.Align + ' sets its size' else 'fixed size', CutText(Place, Cut),
-    FontText(Place.Font.Font, pForm.PixelsPerInch.Value), CauseOf(pForm, pObj, Place, Cut)])));
+  pLook.Add(TVisualFinding.Make(Rule, pForm, pObj, TextFor(pForm, pObj, Place, Cut, CauseOf(pForm, pObj, Place, Cut))));
+end;
+
+function TCutCheck.TextFor(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut;
+  const pCause: string): string;
+begin
+  Result:= Format('%s (%s, %s): %s. Font: %s. Cause: %s.', [if pObj.Key <> '' then pObj.Key else NOUNS[pObj.Facts.Role], pObj.ClsName,
+    if pPlace.AutoSize then 'AutoSize, but Align = ' + pObj.Align + ' sets its size' else 'fixed size', CutText(pPlace, pCut),
+    FontText(pPlace.Font.Font, pForm.PixelsPerInch.Value), pCause]);
+end;
+
+{ The line of this form file that gives an object its font; 0 = another file does. }
+function FontLineHere(const pForm: TVisualForm; const pFrom: TVisualObject): Integer;
+begin
+  Result:= 0;
+  if pFrom <> nil then
+    for var Name in ['Font.Height', 'Font.Size', 'Font.Name', 'Font.Style'] do
+      for var Prefix in ['', 'Style.'] do
+      begin
+        var Prop: TVisualProp;
+        if pFrom.Find(Prefix + Name, Prop) and SameText(Prop.Path, pForm.Path) then
+          Exit(Prop.Line);
+      end;
+end;
+
+{ The frame this form puts a control on; nil = the control comes from an ancestor form. }
+function FrameHere(const pForm: TVisualForm; const pObj: TVisualObject): TVisualObject;
+begin
+  Result:= pObj.Parent;
+  while (Result <> nil) and not (SameText(Result.Kind, 'inline') and SameText(Result.Path, pForm.Path)) do
+    Result:= Result.Parent;
+end;
+
+{ A control of an ancestor or a frame that is cut by the font it has here. The ancestor says so itself when its own font cuts the text. }
+procedure TCutCheck.CheckInherited(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
+begin
+  var Place: TVisualTextPlace;
+  var Cut: TVisualCut;
+  var NotJudged: string;
+  if not TV300VisualCutRules.IsCut(FRun, pForm, pObj, Place, Cut, NotJudged) then
+    Exit;
+  var Frame:= FrameHere(pForm, pObj);
+  var Line:= if Frame <> nil then Frame.Line else FontLineHere(pForm, Place.Font.From);
+  var Caption: TVisualProp;
+  if (Line = 0) or not pObj.Find('Caption', Caption) then
+    Exit;
+  var Cause:= if Frame = nil then 'the font this form gives it' else CauseOf(pForm, pObj, Place, Cut);
+  var Finding:= TVisualFinding.Make(TV300VisualCutRules.RuleOf(pObj), pForm, pObj, TextFor(pForm, pObj, Place, Cut,
+    Format('%s; the text comes from %s', [Cause, ExtractFileName(Caption.Path)])));
+  Finding.Line:= Line;
+  pLook.Add(Finding);
 end;
 
 class procedure TV300VisualCutRules.Catalog(const ADecls: TList<TV151RuleDecl>);

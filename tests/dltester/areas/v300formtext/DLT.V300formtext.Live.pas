@@ -18,7 +18,8 @@ type
   public
     /// <summary>Rectangle, size with AutoSize and font of every control.</summary>
     [Test] procedure SameBoundsAndFont;
-    /// <summary>The pixels of every caption lie where the model puts them, 1 pixel more or less.</summary>
+    /// <summary>The pixels of every caption lie where the model puts them, 1 pixel more or less; also of a button and a check box that break a
+    /// word which is longer than a line.</summary>
     [Test] procedure SameInk;
     /// <summary>A TextHeight that does not fit the font changes nothing in Delphi 13; a PixelsPerInch of 120 does scale.</summary>
     [Test] procedure TextHeightDoesNotScale;
@@ -57,7 +58,7 @@ const
   FIXTURE = 'tests\dltester\areas\v300formtext\fixtures\Live.dfm';
   TESTS = 'DLT.V300formtext.Live.TDLTV300LiveTest.';
   DELPHI_13 = 37;
-  TEXTS_EXPECTED = 19;
+  TEXTS_EXPECTED = 22;
 
 function FixtureText: string;
 begin

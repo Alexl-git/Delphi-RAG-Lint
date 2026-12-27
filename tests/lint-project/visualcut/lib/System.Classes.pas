@@ -7,6 +7,8 @@ type
   end;
   TComponent = class(TPersistent)
   end;
+  TDataModule = class(TComponent)
+  end;
 
 implementation
 

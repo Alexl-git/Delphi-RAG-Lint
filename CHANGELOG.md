@@ -29,6 +29,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `form-realign --preview-json` prints the changed lines (`refactor-preview/1`).
 - New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
 - `font-replace`: with an index of the project the preview names the texts the new font would cut or push under another control, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
+- `dfm-text-cut`, `dfm-caption-cut`: a project with a `TcxDefaultEditStyleController` is judged with its font; a form that gives an inherited text a larger font reports the texts cut only by it; a text in a frame is judged with the font of the form that holds it.
+- `dfm-control-outside-parent` uses the stored size of a tab sheet, reports a frame placed smaller than its content once, and takes part in the what-if of `form-check` and `font-replace`.
 
 ### Index: which class, which routine (indexes are built again once)
 - `query ancestors`, call edges and all rules follow a class through a type alias in its heritage, and of two copies of a unit take the one beside the file.

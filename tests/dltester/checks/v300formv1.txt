@@ -18,6 +18,18 @@ TDLV300FormMergeTest.OtherPixelsPerInch
 	.second use of the frame, size from its file
 	.the form: one side from the heir, one from the ancestor
 TDLV300FormMergeTest.SameAsAlone
+TDLV300FormMergeTest.SideTabsStayNotKnown
+@TDLV300FormMergeTest.StoredAreas
+	.a list of one number is no size
+	.another page of the control
+	.buttons for tabs, no row in the table
+	.not mentioned by the heir
+	.page
+	.page control resized by the heir
+	.panel resized by the heir
+	.panel with a frame of its own
+	.panel with a known frame: calculated
+	.tabs at the bottom
 TDLV300FormMergeTest.ValuesOfAll
 TDLV300FormMergeTest.WhereItIsWritten
 @TDLV300FormModelTest.Areas
