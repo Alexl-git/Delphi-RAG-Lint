@@ -12118,7 +12118,7 @@ var
 
   { 2.9 W52: N lets the local AVar name a dataset that exists elsewhere: DS := dsrOrders.DataSet, T := FTables[I]. Whoever owns
     it decides when it is closed. A call may make a new one, so a routine of the index (IsLent asks) and a name like NewQuery do
-    not count. AName is the name N reads. }
+    not count. Neither does a bare name (Q := FQuery, Q := AData): it is the same dataset under a second name, and nothing closes it. AName is the name N reads. }
   function IsBorrowed(const N: TTSNode; out AVar: string; out AKnown: Boolean; out AName: string): Boolean;
   const
     PLACE = '^(?:T\w+\s*\(\s*)?(?:\w+\s*(?:\[[^\[\]()]*\]\s*)?\.\s*)*(\w+)\s*(\[[^\[\]()]*\])?(?:\s*\))?(?:\s+as\s+\w+)?$';
@@ -12146,6 +12146,7 @@ var
     if not Place_.Success then Exit;
     var Name: string:= Place_.Groups[1].Value;
     if LocalTypes.ContainsKey(LowerCase(Value)) or (Place_.Groups.Count <= 2) and TRegEx.IsMatch(Name, MAKERS, [roIgnoreCase]) then Exit;
+    if not TRegEx.IsMatch(TRegEx.Replace(Value, '\bSelf\s*\.', '', [roIgnoreCase]), '[.\[]') then Exit;
     AName := if Place_.Groups.Count <= 2 then Name else '[';
     Result:= True;
   end;
@@ -12233,7 +12234,9 @@ var
     var Lent: Boolean:= IsBorrowed(N, V, Counts, Place);
     if Lent then Borrowed.AddOrSetValue(V, (if Borrowed.ContainsKey(V) then Borrowed[V] else '') + Place + ';')
     else if Counts then Borrowed.AddOrSetValue(V, '');
-    if IsDestroyingCall(N, V) then Borrowed.AddOrSetValue(V, '');
+    { a routine that closes the dataset behind its Open means to close it: only the way of an exception is open }
+    if IsDestroyingCall(N, V) or (DotMethod(N, V, M) and SameText(M, 'Close') or IsActiveAssign(N, False, V)) and Opened.ContainsKey(V) then
+      Borrowed.AddOrSetValue(V, '');
     if N.NodeType = 'try' then
       for var Name: string in LocalTypes.Keys do
         if ClosesOnBothWays(N, Name) then ClosedInFinally.AddOrSetValue(Name, True);

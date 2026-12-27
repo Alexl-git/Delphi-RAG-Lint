@@ -1900,6 +1900,7 @@ end;
 
 { 2.9 W52: the interface AVar is set at ADeref although not every way sets it, because a flag keeps the other ways out:
     try M := Open; Bad := not Assigned(M); except Bad := True; end; if Bad then Continue; M.Save;
+  or if not Bad then M.Save;
   The store is a statement of the try part itself, the handler takes every exception and sets the flag, and nothing sets the
   flag again before the test. }
 function SetUnlessFlagged(const ADeref, ARoutine: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
@@ -1926,6 +1927,12 @@ begin
   while not Child.IsNull and not (Child = ARoutine) do  // dl:ok nonminimal-bool -- TTSNode declares Equal only, no NotEqual
   begin
     var Flag: string := '';
+    if MatchStr(Child.NodeType, ['if', 'ifElse']) then
+    begin
+      var Other: TTSNode := Child.ChildByField('else');
+      var Cond: TMatch := TRegEx.Match(CodeOf(Child), '^if not (\w+) then\b', [roIgnoreCase]);
+      if Cond.Success and (Other.IsNull or (ADeref.StartByte < Other.StartByte)) then Flag := Cond.Groups[1].Value;
+    end;
     var Before: TTSNode := Child.PrevNamedSibling;
     while not Before.IsNull and MatchStr(Child.Parent.NodeType, ['block', 'statements', 'try']) do
     begin

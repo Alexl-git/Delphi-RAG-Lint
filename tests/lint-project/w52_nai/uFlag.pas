@@ -11,6 +11,8 @@ type
 function OpenDoc(I: Integer): IDoc;
 function Ask(I: Integer; out ADoc: IDoc): Boolean;
 procedure Flagged;
+procedure FlaggedInside;
+procedure FlaggedElse;
 procedure FlaggedSome;
 procedure FlagReset;
 procedure FlagNotSet;
@@ -175,6 +177,40 @@ begin
   if Ok then Writeln('both')
   else
     B.Save; // HIT not-assigned-interface
+end;
+
+procedure FlaggedInside;
+var
+  D: IDoc;
+  Bad: Boolean;
+begin
+  Bad:= False;
+  try
+    D:= OpenDoc(1);
+  except
+    Bad:= True;
+  end;
+  if not Bad then
+  begin
+    Writeln('ready');
+    D.Save; // OK not-assigned-interface
+  end;
+end;
+
+procedure FlaggedElse;
+var
+  D: IDoc;
+  Bad: Boolean;
+begin
+  Bad:= False;
+  try
+    D:= OpenDoc(1);
+  except
+    Bad:= True;
+  end;
+  if not Bad then Writeln('ready')
+  else
+    D.Save; // HIT not-assigned-interface
 end;
 
 end.

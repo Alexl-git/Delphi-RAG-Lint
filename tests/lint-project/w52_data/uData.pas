@@ -17,6 +17,7 @@ type
   TForm1 = class
     dsrOrders: TDataSource;
     FTables: array[0..3] of TDataSet;
+    FQuery: TDataSet;
     function NewQuery: TDataSet;
     procedure ShowFirst;
     procedure ShowTable(AIndex: Integer);
@@ -32,6 +33,11 @@ type
     procedure SomeOnly;
     procedure FreedByHelper;
     procedure ShownByHelper;
+    procedure LentAndClosed;
+    procedure LentReopened;
+    procedure ParamAlias(AData: TDataSet);
+    procedure FieldAlias;
+    procedure SelfAlias;
   end;
 
 implementation
@@ -221,6 +227,53 @@ begin
   finally
     Writeln(Q.ClassName);
   end;
+end;
+
+procedure TForm1.LentAndClosed;
+var
+  Q: TDataSet;
+begin
+  Q:= FTables[0];
+  Q.Open; // HIT dataset-open-without-close
+  Q.First;
+  Q.Close;
+end;
+
+procedure TForm1.LentReopened;
+var
+  Q: TDataSet;
+begin
+  Q:= FTables[0];
+  Q.Close;
+  Q.Open; // OK dataset-open-without-close
+  Q.First;
+end;
+
+procedure TForm1.ParamAlias(AData: TDataSet);
+var
+  Q: TDataSet;
+begin
+  Q:= AData;
+  Q.Open; // HIT dataset-open-without-close
+  Q.First;
+end;
+
+procedure TForm1.FieldAlias;
+var
+  Q: TDataSet;
+begin
+  Q:= FQuery;
+  Q.Open; // HIT dataset-open-without-close
+  Q.First;
+end;
+
+procedure TForm1.SelfAlias;
+var
+  Q: TDataSet;
+begin
+  Q:= Self.FQuery;
+  Q.Open; // HIT dataset-open-without-close
+  Q.First;
 end;
 
 end.
