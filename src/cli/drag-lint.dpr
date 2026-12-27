@@ -1192,6 +1192,7 @@ uses
   DRagLint.V280.DroppedRtl in '..\lint\v280\DRagLint.V280.DroppedRtl.pas',
   DRagLint.V290.ThreadReach in '..\lint\v290\DRagLint.V290.ThreadReach.pas',
   DRagLint.V290.HandOver in '..\lint\v290\DRagLint.V290.HandOver.pas',
+  DRagLint.V290.ActingComponents in '..\lint\v290\DRagLint.V290.ActingComponents.pas',
   DRagLint.V290.LibraryProof in '..\lint\v290\DRagLint.V290.LibraryProof.pas',
   DRagLint.V280.FontSettings in '..\lint\v280\DRagLint.V280.FontSettings.pas',
   DRagLint.V280.FontRules in '..\lint\v280\DRagLint.V280.FontRules.pas',

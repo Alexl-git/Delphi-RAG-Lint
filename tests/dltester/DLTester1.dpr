@@ -1204,6 +1204,8 @@ uses
   DLT.V290w56.Words in 'areas\v290w56\DLT.V290w56.Words.pas',
   DLT.V290w56.Builder in 'areas\v290w56\DLT.V290w56.Builder.pas',
   DLT.V290w56.Helper in 'areas\v290w56\DLT.V290w56.Helper.pas',
+  DLT.Area.V290w58 in 'areas\v290w58\DLT.Area.V290w58.pas',
+  DLT.V290w58.Forms in 'areas\v290w58\DLT.V290w58.Forms.pas',
   DLT.Area.V290guards28 in 'areas\v290guards28\DLT.Area.V290guards28.pas',
   DLT.V290guards28.Rules in 'areas\v290guards28\DLT.V290guards28.Rules.pas',
   DLT.V280prec28b.Defaults in 'areas\v280prec28b\DLT.V280prec28b.Defaults.pas',
