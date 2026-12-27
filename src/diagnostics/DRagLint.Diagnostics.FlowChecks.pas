@@ -813,6 +813,12 @@ begin
   Result := (Length(T) >= 2) and (T[1] = 'I') and T[2].IsUpper;
 end;
 
+{ 2.9 W52: ICONINFO, IMAGE_NT_HEADERS: a name of capitals only is a record of the Windows headers, not an interface. }
+function NamedLikeWindowsRecord(const ATypeText: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(Trim(ATypeText), '^(?:Winapi\.)?(?:Windows\.)?I[A-Z0-9_]{5,}$');
+end;
+
 /// <summary>Record-typed subset of the type-category family (IsManagedType /
 /// IsInterfaceType): True only when a store is present and ATypeText resolves to
 /// tcRecord.</summary>
@@ -1902,7 +1908,8 @@ end;
     try M := Open; Bad := not Assigned(M); except Bad := True; end; if Bad then Continue; M.Save;
   or if not Bad then M.Save;
   The store is a statement of the try part itself, the handler takes every exception and sets the flag, and nothing sets the
-  flag again before the test. }
+  flag again before the test.
+  The flag may also say that all went well: Ok := Succeeded(Make(1, M)); .. if Ok then M.Save; }
 function SetUnlessFlagged(const ADeref, ARoutine: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
 
   function CodeOf(const N: TTSNode): string;
@@ -1921,6 +1928,36 @@ function SetUnlessFlagged(const ADeref, ARoutine: TTSNode; const ASrc: TBytes; c
     Result := IsSet and TRegEx.IsMatch(CodeOf(ATry), '\bexcept (?:on (?:\w+ ?: ?)?Exception do (?:begin )?)?' + TRegEx.Escape(AFlag) + ' ?:= ?True ?;[^;]*$|\bexcept ' + TRegEx.Escape(AFlag) + ' ?:= ?True ?;', [roIgnoreCase]);
   end;
 
+  { ACond can only be True when the routine it asks has answered for AVar: Supports(X, IDoc, AVar) and .. }
+  function AnswersFor(const ACond: string): Boolean;
+  begin
+    Result := not TRegEx.IsMatch(ACond, '\b(?:or|xor|not)\b|<>|=|;', [roIgnoreCase])
+      and TRegEx.IsMatch(ACond, '\b(?:Supports|Succeeded) ?\((?:.*[,(])? ?[^()]*, ?' + TRegEx.Escape(AVar) + ' ?\)', [roIgnoreCase]);
+  end;
+
+  { What stands before the test `if AGood then`, read upwards: the store that makes AGood True only after AVar was set. }
+  function GoodSaysSet(const ATest: TTSNode; const AGood: string): Boolean;
+  begin
+    Result := False;
+    if not MatchStr(ATest.Parent.NodeType, ['block', 'statements', 'try']) then Exit;
+    var G: string := TRegEx.Escape(AGood);
+    var Before: TTSNode := ATest.PrevNamedSibling;
+    while not Before.IsNull do
+    begin
+      var Code: string := CodeOf(Before);
+      var Store: TMatch := TRegEx.Match(Code, '^(if ' + G + ' then (?:begin )?)?' + G + ' ?:= ?([^;]*?) ?;?(?: end)? ?;?$', [roIgnoreCase]);
+      if not Store.Success then
+        Store := TRegEx.Match(Code, '^(try) ' + G + ' ?:= ?([^;]*?) ?; ?except (?:on (?:\w+ ?: ?)?Exception do )?' + G + ' ?:= ?False ?;? ?end ?;?$', [roIgnoreCase]);
+      if Store.Success then
+      begin
+        if AnswersFor(Store.Groups[2].Value) then Exit(True);
+        if not StartsText('if', Store.Groups[1].Value) then Exit;  { only `if Ok then Ok := ..` leaves what Ok said before }
+      end
+      else if TRegEx.IsMatch(Code, '(?<![\w.])' + G + ' ?:=|[,(] ?' + G + ' ?[,)]', [roIgnoreCase]) then Exit;
+      Before := Before.PrevNamedSibling;
+    end;
+  end;
+
 begin
   Result := False;
   var Child: TTSNode := ADeref;
@@ -1932,6 +1969,8 @@ begin
       var Other: TTSNode := Child.ChildByField('else');
       var Cond: TMatch := TRegEx.Match(CodeOf(Child), '^if not (\w+) then\b', [roIgnoreCase]);
       if Cond.Success and (Other.IsNull or (ADeref.StartByte < Other.StartByte)) then Flag := Cond.Groups[1].Value;
+      var Good: TMatch := TRegEx.Match(CodeOf(Child), '^if (\w+) then\b', [roIgnoreCase]);
+      if Good.Success and (Other.IsNull or (ADeref.StartByte < Other.StartByte)) and GoodSaysSet(Child, Good.Groups[1].Value) then Exit(True);
     end;
     var Before: TTSNode := Child.PrevNamedSibling;
     while not Before.IsNull and MatchStr(Child.Parent.NodeType, ['block', 'statements', 'try']) do
@@ -8422,6 +8461,7 @@ var
                 if V.Kind <> vkLocal then Continue;
                 if not CurMust[Dr.VarIdx] then
                 begin
+                  if NamedLikeWindowsRecord(V.TypeText) and ((AStore = nil) or (AStore.ResolveTypeCategory(V.TypeText, AFileId) = tcUnknown)) then Continue;
                   if CurMay[Dr.VarIdx] and DerefProvenByWitnessFlag(It.Node, Cfg.RoutineNode, PF.Src, Vars, Dr.VarIdx, CurMust) then Continue;
                   if CurMay[Dr.VarIdx] and SetUnlessFlagged(Dr.Node, Cfg.RoutineNode, PF.Src, V.Name) then Continue;
                   if CurMay[Dr.VarIdx] and DerefDependsOnNilTest(Dr.Node, Cfg.RoutineNode, PF.Src, V.Name, ParamMode) then Continue;

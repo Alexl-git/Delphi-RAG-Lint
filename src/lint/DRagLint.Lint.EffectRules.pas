@@ -2835,8 +2835,8 @@ begin
   Result:= False;
 end;
 
-{ 2.9 W52: all the routine asks of the application is Terminated or the name of the exe: a flag and a text that a worker may
-  read. AAffinity lists what the index found the routine to touch. }
+{ 2.9 W52: all the routine asks of the application is Terminated, the name of the exe or how many services it holds: values that
+  a worker may read. AAffinity lists what the index found the routine to touch. }
 function OnlyReadsApplication(const AStore: ISymbolStore; const ASym: TSymbol; const AAffinity: string;
   ALineCache: TDictionary<string, TArray<string>>): Boolean;
 begin
@@ -2846,7 +2846,7 @@ begin
   var Body: string:= string.Join(#10, Copy(L, ASym.ImplStartLine - 1, ASym.ImplEndLine - ASym.ImplStartLine + 1));
   Body:= TRegEx.Replace(Body, '\{[^}]*\}|\(\*[\s\S]*?\*\)|//[^\n]*|''[^''\n]*''', ' ');
   Result:= TRegEx.IsMatch(Body, '\bApplication\b', [roIgnoreCase])
-    and not TRegEx.IsMatch(Body, '\bApplication\b(?!\s*\.\s*(?:Terminated|ExeName)\b)', [roIgnoreCase]);
+    and not TRegEx.IsMatch(Body, '\bApplication\b(?!\s*\.\s*(?:Terminated|ExeName|ServiceCount)\b)', [roIgnoreCase]);
 end;
 
 function ShortName(const AQName: string): string;

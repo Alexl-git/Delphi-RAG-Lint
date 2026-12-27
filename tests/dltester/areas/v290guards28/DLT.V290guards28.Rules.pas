@@ -50,7 +50,7 @@ type
     [TestCase('zeros over a new record, a library that keeps its cursors', 'w52_mem,6')]
     [TestCase('a guard that a call only reads', 'w52_call,1')]
     [TestCase('datasets that another object owns', 'w52_data,13')]
-    [TestCase('interfaces behind a failure flag', 'w52_nai,8')]
+    [TestCase('interfaces behind a failure flag', 'w52_nai,12')]
     [TestCase('threads that only ask the application', 'w52_ui,2')]
     [TestCase('number fields and directory searches', 'w52_sql,6')]
     [TestCase('uses clauses of other builds', 'w52_uses,5')]

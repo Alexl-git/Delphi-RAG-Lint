@@ -14,6 +14,7 @@ type
     procedure ReadName;
     procedure ReadAndPump;
     procedure ReadTitle;
+    procedure ReadCount;
   end;
 
 implementation
@@ -24,6 +25,7 @@ begin
   ReadName; // OK ui-access-in-thread-transitive
   ReadAndPump; // HIT ui-access-in-thread-transitive
   ReadTitle; // HIT ui-access-in-thread-transitive
+  ReadCount; // OK ui-access-in-thread-transitive
 end;
 
 procedure TReader.ReadAll;
@@ -46,6 +48,11 @@ end;
 procedure TReader.ReadTitle;
 begin
   Application.Title:= 'reading';
+end;
+
+procedure TReader.ReadCount;
+begin
+  if Application.ServiceCount > 1 then Writeln('shared');
 end;
 
 end.
