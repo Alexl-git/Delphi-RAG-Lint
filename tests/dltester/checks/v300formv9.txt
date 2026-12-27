@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV300FontWarnTest.ApplyWithoutSwitchWrites
+TDLTV300FontWarnTest.NotCheckedIsNotFine
+TDLTV300FontWarnTest.PlanAsJson
+TDLTV300FontWarnTest.PreviewNamesNewCuts
+TDLTV300FontWarnTest.SwitchLetsAHarmlessChangePass
+TDLTV300FontWarnTest.SwitchStopsApply
+TDLTV300SimulateTest.EditByFileAndLine
+TDLTV300SimulateTest.FontChangeKeepsTheSize
+TDLTV300SimulateTest.FontChangeNamesOnlyNewFindings
+TDLTV300SimulateTest.FormIsPutBack
+@TDLTV300SimulateTest.LongerCaption
+	.BlankAtTheEnd
+	.None
+	.One
+	.Third
+TDLTV300SimulateTest.LongerText
+TDLTV300SimulateTest.MissingFontIsSaid
+TDLTV300SimulateTest.NotJudgedBeforeIsNotNew
+TDLTV300SimulateTest.ScaleAsTheVcl
+TDLTV300SimulateTest.ScaledOffIsSaid
+TDLTV300SimulateTest.SmallerFontTakesAFindingAway
+TDLTV300SimulateTest.TextHeightByVersion
+TDLTV300SimulateTest.UnusedFontTouchesNothing
