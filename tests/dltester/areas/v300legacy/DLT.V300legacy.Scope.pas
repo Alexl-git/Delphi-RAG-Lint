@@ -45,6 +45,8 @@ type
     [Test] procedure DprojKeepsUnmarkedFiles;
     /// <summary>Counter example: --own-root in a project with a .dproj brings back a folder named third_party.</summary>
     [Test] procedure OwnRootWorksWithADproj;
+    /// <summary>Counter example: the index of a whole folder that happens to hold a lone .dpr is no project; every file is reported.</summary>
+    [Test] procedure AFolderIndexIsNoProgram;
     /// <summary>Counter example: a lone .dpr whose files all lie in its folder prints no line.</summary>
     [Test] procedure NothingElsewhereNoLine;
   end;
@@ -193,6 +195,16 @@ begin
   FWork.Run(['index', '--project', FWork.P('old\Shop.dproj'), '--db', FWork.P(DB)]);
   CheckReported(LintAll([]).Out, 'uOwn,uSub,uShared');
   CheckReported(LintAll(['--own-root', 'old\third_party']).Out, ALL_UNITS);
+end;
+
+procedure TDLTV300LegacyScopeTest.AFolderIndexIsNoProgram;
+begin
+  FWork.Run(['index', FWork.Work, '--db', FWork.P('all.sqlite')]);
+  var Run: TC4Res:= FWork.Run(['lint-all', '--db', FWork.P('all.sqlite'), '--library-db', 'none', '--lint-third-party', '--output', FWork.P('report.txt')]);
+  CheckReported(Run.Out, ALL_UNITS);
+  Run:= FWork.Run(['lint-all', '--db', FWork.P('all.sqlite'), '--library-db', 'none', '--output', FWork.P('report.txt')]);
+  CheckReported(Run.Out, ALL_UNITS);
+  Assert.IsFalse(Run.Out.Contains(LONE_LINE), Run.Out);
 end;
 
 procedure TDLTV300LegacyScopeTest.NothingElsewhereNoLine;
