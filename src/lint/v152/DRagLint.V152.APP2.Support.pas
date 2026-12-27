@@ -509,7 +509,7 @@ type
     Build    : string;   // a constructor site: the class it builds; '' when no class of the index is named
   end;
 
-  { What the index says about a routine, asked once for each routine of a walk. The walk visits a routine once for
+  { What the index says about a routine, asked once for each routine; both walks of a run share it. A walk visits a routine once for
     each class the object must have: on a large library that is far more visits than routines. }
   TReachMemo = class
   strict private
@@ -521,6 +521,7 @@ type
     FSymbols : TDictionary<Int64, TSymbol>;
     FFamilies: TObjectDictionary<string, TDictionary<string, Boolean>>;  // lower-case ancestor -> it and its descendants
     FLeads   : TDictionary<Int64, Boolean>;
+    FServices: TDictionary<Int64, Boolean>;  // routine -> it is a method of a service
     { 2.3 UIREACH23: True when AClass is AAncestor or one of its transitive descendants. }
     function InFamily(const AClass, AAncestor: string): Boolean;
   public
@@ -554,10 +555,12 @@ begin
   FSymbols := TDictionary<Int64, TSymbol>.Create;
   FFamilies:= TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
   FLeads   := TDictionary<Int64, Boolean>.Create;
+  FServices:= TDictionary<Int64, Boolean>.Create;
 end;
 
 destructor TReachMemo.Destroy;
 begin
+  FServices.Free;
   FLeads.Free;
   FFamilies.Free;
   FSymbols.Free;
@@ -667,7 +670,11 @@ begin
     AEntry:= FEntries.Inits[Idx].Name + '.' + (if Caller.Kind = skFinalization then KW_FINALIZATION else 'initialization');
     Exit(True);
   end;
-  Result:= IsServiceMethod(FEntries.Services, Caller);
+  if not FServices.TryGetValue(Caller.Id, Result) then
+  begin
+    Result:= IsServiceMethod(FEntries.Services, Caller);
+    FServices.Add(Caller.Id, Result);
+  end;
   if Result then
   begin
     AEntry:= ShortQName(Caller.QualifiedName);
@@ -701,6 +708,7 @@ var
   end;
 
 begin
+  FLeads.Clear;  // the second walk has more entry points
   Seen:= TDictionary<Int64, Boolean>.Create;
   From:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   Todo:= TQueue<Int64>.Create;
@@ -750,7 +758,7 @@ end;
   seeds are the reach rule's). The message names the entry point and the path from it to the UI
   call: "ShowMessage is reachable from the main block of console program P: P -> U.Ask -> ShowMessage". }
 procedure WalkReach(const AStore: ISymbolStore; const AEntries: TApp2Entries; ASeeds: TList<TApp2Seed>;
-  ALines: TDictionary<string, TArray<string>>; ASkip: TDictionary<string, Boolean>; const ARule: string;
+  AMemo: TReachMemo; ASkip: TDictionary<string, Boolean>; const ARule: string;
   AAcc: TList<TLintFinding>);
 type
   TReachStep = record
@@ -767,7 +775,6 @@ var
   Emitted: TDictionary<string, Boolean>;
   Needs  : TList<string>;
   NeedIds: TDictionary<string, Integer>; // lower-case class name -> its place in Needs
-  Memo   : TReachMemo;
   Init   : TApp2InitUnit;
   Step   : TReachStep;
   L      : TDispatchLink;
@@ -778,6 +785,7 @@ var
 
   function NeedId(const ANeed: string): Integer;
   begin
+    if ANeed = Needs[Step.Need] then Exit(Step.Need);  // the class of the step in hand, nearly always
     if NeedIds.TryGetValue(LowerCase(ANeed), Result) then Exit;
     Result:= Needs.Add(ANeed);
     NeedIds.Add(LowerCase(ANeed), Result);
@@ -793,7 +801,7 @@ var
     Was: Boolean;
     S: TReachStep;
   begin
-    if not Memo.LeadsToEntry(AId) then
+    if not AMemo.LeadsToEntry(AId) then
     begin
       if AFrom < 0 then Visited.AddOrSetValue(VisitKey(AId, ANeed), True);  // a seed counts as reached all the same: its own calls give no finding
       Exit;
@@ -822,7 +830,7 @@ var
     try
       while Steps[AStep].From >= 0 do
       begin
-        Text.Append(ShortQName(Memo.SymbolOf(Steps[AStep].SymId).QualifiedName)).Append(if Steps[AStep].Dispatch then DISPATCH_ARROW else CHAIN_ARROW);
+        Text.Append(ShortQName(AMemo.SymbolOf(Steps[AStep].SymId).QualifiedName)).Append(if Steps[AStep].Dispatch then DISPATCH_ARROW else CHAIN_ARROW);
         AStep:= Steps[AStep].From;
       end;
       Text.Append(ShortQName(Seed.QName)).Append(if Seed.Dialog then CHAIN_ARROW + Seed.Lead else '');
@@ -863,7 +871,6 @@ begin
   Steps  := TList<TReachStep>.Create;
   Needs  := TList<string>.Create;
   NeedIds:= TDictionary<string, Integer>.Create;
-  Memo   := TReachMemo.Create(AStore, AEntries, ALines);
   try
     for Init in AEntries.Inits do
       for M in TRegEx.Matches(Init.Src.Masked, DIALOG_RE, [roIgnoreCase]) do
@@ -874,8 +881,10 @@ begin
             SectionWhere(Init, (Init.FinLine > 0) and (Line >= Init.FinLine)) + NO_DESKTOP);
       end;
     if (AStore = nil) or (ASeeds = nil) or ((AEntries.Services.Count = 0) and (AEntries.Programs.Count = 0)) then Exit;
-    NeedId('');  // number 0
-    Memo.FindLeads(ASeeds);
+    Needs.Add('');  // number 0
+    NeedIds.Add('', 0);
+    Step:= Default(TReachStep);
+    AMemo.FindLeads(ASeeds);
     for var I: Integer:= 0 to ASeeds.Count - 1 do
       if ASeeds[I].Real then Push(ASeeds[I].SymId, -1 - I, False, 0);
     var Head: Integer:= 0;
@@ -883,37 +892,36 @@ begin
     begin
       Step:= Steps[Head];
       Need:= Needs[Step.Need];
-      for L in Memo.BasesOf(Step.SymId) do
+      for L in AMemo.BasesOf(Step.SymId) do
       begin
         if Need = '' then Need:= OwnerClassOf(AStore, Step.SymId);
         Push(L.OtherId, Head, True, NeedId(Need));
       end;
-      IsCtor:= (Step.Need <> 0) and (Memo.SymbolOf(Step.SymId).Kind = skConstructor);
-      StepName:= Memo.SymbolOf(Step.SymId).Name;
-      var Sites: TArray<TReachSite>:= Memo.SitesOf(Step.SymId);
+      IsCtor:= (Step.Need <> 0) and (AMemo.SymbolOf(Step.SymId).Kind = skConstructor);
+      StepName:= AMemo.SymbolOf(Step.SymId).Name;
+      var Sites: TArray<TReachSite>:= AMemo.SitesOf(Step.SymId);
       for var I: Integer:= 0 to High(Sites) do
       begin
-        if Step.Dispatch and Memo.IsInherited(Sites[I]) then Continue;
+        if Step.Dispatch and AMemo.IsInherited(Sites[I]) then Continue;
         Need:= Needs[Step.Need];
         // 2.3 UIREACH23: follow a constructor call only when it can build an object of the required class
-        if IsCtor and not Memo.CanBuild(Sites[I], StepName, Needs[Step.Need], Need) then Continue;
+        if IsCtor and not AMemo.CanBuild(Sites[I], StepName, Needs[Step.Need], Need) then Continue;
         var Call: TResolvedCaller:= Sites[I].Call;
         if (Call.EnclosingSymbolId <> 0) and Visited.TryGetValue(VisitKey(Call.EnclosingSymbolId, NeedId(Need)), Direct) and Direct then Continue;
-        if Memo.EntryAt(Call, Where, Entry) then
+        if AMemo.EntryAt(Call, Where, Entry) then
         begin
           if IsReported(Call.FullPath, Call.CallSiteLine) then Continue;
           var Chain: string:= ChainOf(Head);
           Report(Call.FullPath, Call.CallSiteLine, Call.CallSiteCol, SeedOf(Head).Lead + ' is reachable from ' + Where + ': ' + Entry +
             CHAIN_ARROW + Chain + DispatchNote(Chain) + NO_DESKTOP);
         end
-        else if (Memo.SymbolOf(Call.EnclosingSymbolId).Id <> 0)
-          and (Memo.SymbolOf(Call.EnclosingSymbolId).Kind not in [skInitialization, skFinalization]) then
+        else if (AMemo.SymbolOf(Call.EnclosingSymbolId).Id <> 0)
+          and (AMemo.SymbolOf(Call.EnclosingSymbolId).Kind not in [skInitialization, skFinalization]) then
           Push(Call.EnclosingSymbolId, Head, False, NeedId(Need));
       end;
       Inc(Head);
     end;
   finally
-    Memo.Free;
     NeedIds.Free;
     Needs.Free;
     Steps.Free;
@@ -931,6 +939,7 @@ var
   Services, Skip: TDictionary<string, Boolean>;
   Entries: TApp2Entries;
   Lines: TDictionary<string, TArray<string>>;
+  Memo: TReachMemo;
   Seeds: TList<TApp2Seed>;
   Dialogs: TList<TApp2Seed>;  // 2.5: the Dialog seeds, the host walk's
   S: TApp2Seed;
@@ -954,6 +963,7 @@ begin
   Entries.Programs:= TDictionary<string, string>.Create;
   Entries.Inits:= TList<TApp2InitUnit>.Create;
   Lines:= TDictionary<string, TArray<string>>.Create;
+  Memo:= TReachMemo.Create(AStore, Entries, Lines);
   try
     try
       for P in AFilePaths do
@@ -995,7 +1005,7 @@ begin
         for S in Seeds do
           if S.Dialog then Dialogs.Add(S);
       end;
-      if AHost then WalkReach(AStore, Entries, Dialogs, Lines, Skip, APP2_RULE_UI_CALL, Acc);
+      if AHost then WalkReach(AStore, Entries, Dialogs, Memo, Skip, APP2_RULE_UI_CALL, Acc);
       if AReach then
       begin
         for F in Acc do Skip.AddOrSetValue(LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine), True);
@@ -1003,7 +1013,7 @@ begin
           Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_SERVICE_MAIN + TPath.GetFileNameWithoutExtension(Item.Path));
         for Item in Programs do AddInitUnits(Item.Src, Units, RUNS_CONSOLE, Entries.Inits);
         for Item in SvcPrograms do AddInitUnits(Item.Src, Units, RUNS_SERVICE, Entries.Inits);
-        WalkReach(AStore, Entries, Seeds, Lines, Skip, APP2_RULE_UI_REACH, Acc);
+        WalkReach(AStore, Entries, Seeds, Memo, Skip, APP2_RULE_UI_REACH, Acc);
       end;
       Result:= Acc.ToArray;
     finally
@@ -1014,6 +1024,7 @@ begin
   finally
     Dialogs.Free;
     Seeds.Free;
+    Memo.Free;
     Lines.Free;
     Entries.Inits.Free;
     Entries.Programs.Free;
