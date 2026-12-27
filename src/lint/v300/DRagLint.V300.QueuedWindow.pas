@@ -41,6 +41,8 @@ uses
 
 const
   QUEUES: array[0..1] of string = ('classes.tthread.synchronize', 'classes.tthread.queue');
+  QUEUE_NAMES: array[0..1] of string = ('Synchronize', 'Queue');
+  THREAD_CLASS = 'TThread';
   STEP = ' > ';
   MSG = '%s runs %s: a window that waits for the user. Until it is closed, the other calls waiting for the main thread and their threads ' +
     'may stand still. Post a message, or start the window from an event of the form';
@@ -53,6 +55,7 @@ type
     function WayFrom(ARoutine: TPathRoutine; const AFrom: TTSNode; ADepth: Integer): string;
     function WayOfCall(const ACall: TPathCall; ADepth: Integer): string;
     function QueuedWay(ARoutine: TPathRoutine; const ANode: TPathNode): string;
+    function IsQueue(ARoutine: TPathRoutine; const ACall: TPathCall): Boolean;
   public
     constructor Create(AScope: TFlowScope);
     destructor Destroy; override;
@@ -119,19 +122,31 @@ begin
   end;
 end;
 
+{ A routine of the project with the same name keeps the index from binding a bare Synchronize; in a thread class it is the inherited one. }
+function TQueuedWindowRun.IsQueue(ARoutine: TPathRoutine; const ACall: TPathCall): Boolean;
+begin
+  if PathNameIs(ACall.TargetName, QUEUES) then Exit(True);
+  Result:= False;
+  if (ACall.TargetName <> '') or (ACall.TargetId <> 0) or (ACall.Receiver <> '') or not MatchText(ACall.Name, QUEUE_NAMES) then Exit;
+  var LClass: Int64:= FScope.ClassOf(ARoutine.Id);
+  if LClass = 0 then Exit;
+  Result:= SameText(FScope.OutsideOf(LClass), THREAD_CLASS);
+  for var LId: Int64 in FScope.ChainOf(LClass) do Result:= Result or SameText(FScope.ClassName(LId), THREAD_CLASS);
+end;
+
 function TQueuedWindowRun.Run: TArray<TLintFinding>;
 begin
   Result:= nil;
   for var LRoutine: TPathRoutine in FScope.Paths.Routines do
   begin
     var LHasQueue: Boolean:= False;
-    for var LCall: TPathCall in LRoutine.Calls do LHasQueue:= LHasQueue or PathNameIs(LCall.TargetName, QUEUES);
+    for var LCall: TPathCall in LRoutine.Calls do LHasQueue:= LHasQueue or IsQueue(LRoutine, LCall);
     if not LHasQueue then Continue;
     var LShown: string:= sLineBreak;
     for var LNode: TPathNode in FScope.Paths.NodesOf(LRoutine) do
     begin
       var LCall: TPathCall:= LRoutine.Calls[LNode.Call];
-      if not PathNameIs(LCall.TargetName, QUEUES) then Continue;
+      if not IsQueue(LRoutine, LCall) then Continue;
       var LWay: string:= QueuedWay(LRoutine, LNode);
       if (LWay = '') or LShown.Contains(sLineBreak + LWay + sLineBreak) then Continue;
       LShown:= LShown + LWay + sLineBreak;
