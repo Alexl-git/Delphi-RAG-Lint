@@ -113,6 +113,8 @@ begin
   try
     var Msgs: TArray<string>;
     Result.Layout:= DotLayout(pArgs.Dot, ChartText(Report, Shown), pOutDir, BASE_NAME, Msgs);
+    if Result.Layout.Svg = '' then
+      Result.ChartError:= pArgs.DotMissing;
   except
     on E: EChartsTool do
       Result.ChartError:= ShownError(Report, E.Message); { the text is the answer; the chart is an extra }

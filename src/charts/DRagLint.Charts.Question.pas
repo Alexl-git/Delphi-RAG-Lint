@@ -126,6 +126,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Dot: string;
+    /// <summary>Why there is no dot.exe to draw with.</summary>
+    /// <returns>'' when there is one; else the places searched and how to name one.</returns>
+    function DotMissing: string;
     /// <summary>The index path through the clone guard (Get-CloneDb), as the PS emitters open it.</summary>
     /// <returns>The full path.</returns>
     /// <exception cref="EChartsTool">A blank, missing, non-.sqlite or (without the override) non-clone path.</exception>
@@ -698,7 +701,20 @@ begin
   if DotExe <> '' then
     Exit(DotExe);
   var Scripts:= if ScriptDir <> '' then ScriptDir else TPath.Combine(ChartsRoot, SCRIPTS_SUBDIR);
-  Result:= ResolveGraphvizDot('', DragLintSettingsPath, ChartsRoot, Scripts, SHARED_DOT_DEFAULT);
+  try
+    Result:= ResolveGraphvizDot('', DragLintSettingsPath, ChartsRoot, Scripts, SHARED_DOT_DEFAULT);
+  except
+    on EChartsTool do
+      Result:= ''; { the answer is text: DotLayout then writes the dot text only, and the answer says what is missing }
+  end;
+end;
+
+function TQuestionArgs.DotMissing: string;
+begin
+  Result:= '';
+  if Dot = '' then
+    Result:= 'Graphviz (dot.exe) was not found, so only the picture is missing; the text answer is complete. Install Graphviz, or set '
+      + DOT_ENV_VAR + ' or the key "dot" in settings.json';
 end;
 
 function TQuestionArgs.GuardedDb: string;

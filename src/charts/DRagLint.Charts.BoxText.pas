@@ -67,6 +67,13 @@ type
 /// <returns>Inches.</returns>
 function ConsolasWidth(const pText: string; pFontSize: Integer): Double;
 
+/// <summary>The width of one line in Segoe UI, in points.</summary>
+/// <param name="pText">7-bit text; another character counts as a wide one.</param>
+/// <param name="pFontSize">Font size in points.</param>
+/// <param name="pBold">Bold type.</param>
+/// <returns>The sum of the advance widths, which a table in this unit holds: no font is loaded.</returns>
+function SegoeWidth(const pText: string; pFontSize: Integer; pBold: Boolean): Double;
+
 /// <summary>Fits a name and a line of numbers into a box: smaller letters first, then the name over several lines, then
 /// the numbers over two, then the name alone, then the name cut with `..`.</summary>
 /// <param name="pName">The name, a unit as a rule.</param>
@@ -92,6 +99,18 @@ const
   SHORTEST_NAME = 4;        // letters worth showing
   CUT_MARK = '..';
   HALF = 2;
+  THOUSAND = 1000;
+  WIDE = 955;
+  // Segoe UI: the advance widths of #32..#126 in thousandths of the font size, regular and bold
+  SEGOE: array[Boolean, #32..#126] of Integer = (
+    (274, 284, 392, 591, 539, 818, 800, 230, 302, 302, 417, 684, 217, 400, 217, 390, 539, 539, 539, 539, 539, 539, 539, 539,
+     539, 539, 217, 217, 684, 684, 684, 448, 955, 645, 573, 619, 701, 506, 488, 686, 710, 266, 357, 580, 471, 898, 748, 754,
+     560, 754, 598, 531, 524, 687, 621, 934, 590, 553, 570, 302, 379, 302, 684, 415, 268, 509, 588, 462, 589, 523, 313, 589,
+     566, 242, 242, 497, 242, 861, 566, 586, 588, 589, 348, 424, 339, 566, 479, 723, 459, 484, 452, 302, 239, 302, 684),
+    (276, 327, 493, 592, 575, 867, 850, 293, 369, 369, 455, 707, 271, 404, 271, 443, 575, 575, 575, 575, 575, 575, 575, 575,
+     575, 575, 271, 271, 707, 707, 707, 438, 954, 703, 641, 624, 737, 532, 520, 711, 766, 317, 445, 649, 511, 957, 790, 758,
+     614, 758, 653, 561, 586, 723, 667, 1005, 655, 607, 607, 369, 436, 369, 707, 415, 314, 538, 620, 480, 619, 541, 383, 619,
+     602, 284, 284, 559, 284, 916, 605, 611, 620, 619, 398, 440, 389, 605, 542, 797, 552, 538, 479, 369, 326, 369, 707));
 
 function TBoxLabel.SizeAttr: string;
 begin
@@ -101,6 +120,14 @@ end;
 function ConsolasWidth(const pText: string; pFontSize: Integer): Double;
 begin
   Result:= Length(pText) * CHAR_WIDTH * pFontSize / POINTS_PER_INCH;
+end;
+
+function SegoeWidth(const pText: string; pFontSize: Integer; pBold: Boolean): Double;
+begin
+  Result:= 0;
+  for var C in pText do
+    Result:= Result + (if CharInSet(C, [#32..#126]) then SEGOE[pBold, C] else WIDE);
+  Result:= Result * pFontSize / THOUSAND;
 end;
 
 { May a line of the name end before pText[pAt]? After a dot or an underscore, and before a capital that starts a word. }

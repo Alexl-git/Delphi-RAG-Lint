@@ -189,6 +189,7 @@
         <DCCReference Include="DragLint.Plugin.CallViewWindow.pas">
             <Form>DragLintCallViewFrame</Form>
         </DCCReference>
+        <DCCReference Include="DragLint.Plugin.ChartPlace.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartFrame.pas">
             <Form>DragLintChartFrame</Form>
             <FormType>dfm</FormType>
