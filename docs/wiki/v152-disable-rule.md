@@ -27,7 +27,7 @@ drag-lint rules enable  --rule empty-except --scope unit --in Src\Unit1.pas
 
 * `--scope` is required. Line scope needs `--in` (alias `--file`) and `--line`; unit scope needs `--in` (the unit name is the file name without `.pas`).
 * `--reason` is required by `disable` and ignored by `enable`. The reason must be 7-bit ASCII for line scope (the source stays ASCII); in the config file a non-ASCII character is written as a `\uXXXX` escape.
-* The config file: `--config` when given; else beside `--project` (or in its `_D-RAG` folder when only that one exists; a new file is created beside the `.dproj`); else the nearest `drag-lint-lint.json` above `--in`, the same order `lint` uses to find it. Every other key in the file is kept; the file is written as 7-bit ASCII with CRLF line ends.
+* The config file: `--config` when given; else beside `--project` (or in its `_D-RAG` folder when only that one exists; a new file is created beside the `.dproj`); else the nearest `drag-lint-lint.json` above `--in`, the same order `lint` uses to find it. Every other key in the file is kept; the file is written as 7-bit ASCII with CRLF line ends. Two programs that change the file at the same moment both keep their entry (2.10): the second one waits, 30 s at most, then it says so and writes nothing.
 * `--json` prints one object: `action`, `rule`, `scope`, `file` + `line` (line scope) or `config`, `changed`, `exit`, `message`.
 * Exit codes: 0 done; 1 nothing to do (already disabled, or nothing to enable); 2 usage error or refused (nothing is written).
 

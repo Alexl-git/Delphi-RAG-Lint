@@ -7,7 +7,7 @@ interface
 type
   HKEY = type NativeUInt;
 
-function RegOpenKeyEx(hKey: HKEY; lpSubKey: PChar; ulOptions, samDesired: Cardinal; var phkResult: HKEY): Integer; stdcall;
+function RegOpenKeyEx(hKey: HKEY; lpSubKey: PChar; ulOptions: Cardinal; samDesired: Cardinal; var phkResult: HKEY): Integer; stdcall;
 
 implementation
 

@@ -47,9 +47,9 @@ function ReadNumber(const ASection, AName: string): Integer;
 procedure Owned(AOwner: TComponent);
 procedure OnlyTestValue(ASeven: Integer);
 procedure KeepsShape(ADummy: Integer);
-function RegOpenKeyExView(hKey: HKEY; lpSubKey: PChar; ulOptions, samDesired: Cardinal; var phkResult: HKEY): Integer;
+function RegOpenKeyExView(hKey: HKEY; lpSubKey: PChar; ulOptions: Cardinal; samDesired: Cardinal; var phkResult: HKEY): Integer;
 function RegOpenKeyExTimes(hKey: HKEY; lpSubKey: PChar; ATimes: Integer): Integer; // HIT
-function OpensNothing(ulOptions: Cardinal): Integer; // HIT
+function OpensNothing(AFlags: Cardinal): Integer; // HIT
 
 procedure RunValues;
 
@@ -186,7 +186,7 @@ begin
   Writeln('x');
 end;
 
-function RegOpenKeyExView(hKey: HKEY; lpSubKey: PChar; ulOptions, samDesired: Cardinal; var phkResult: HKEY): Integer;
+function RegOpenKeyExView(hKey: HKEY; lpSubKey: PChar; ulOptions: Cardinal; samDesired: Cardinal; var phkResult: HKEY): Integer;
 begin
   Result := RegOpenKeyEx(hKey, lpSubKey, ulOptions, samDesired or $100, phkResult);
 end;
@@ -198,9 +198,9 @@ begin
   Result := RegOpenKeyEx(hKey, lpSubKey, 0, ATimes, Key);
 end;
 
-function OpensNothing(ulOptions: Cardinal): Integer;
+function OpensNothing(AFlags: Cardinal): Integer;
 begin
-  Result := ulOptions + 1;
+  Result := AFlags + 1;
 end;
 
 procedure OnlyTestValue(ASeven: Integer);
