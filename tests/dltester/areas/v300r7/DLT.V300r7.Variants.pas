@@ -73,6 +73,10 @@ type
     [TestCase('RecordWritten', 'raw-record-write|type~  TR = record~    A: Byte;~    B: Integer;~  end;~procedure P(S: TStream; var R: TR);~begin~  S.Write(R, SizeOf(TR));~end;|12', '|')]
     [TestCase('HalfOfTwoByteLetter', 'invisible-char|const~  A = ''<B5><AD><B5>'';|-', '|')]
     [TestCase('SoftHyphen', 'invisible-char|const~  A = ''a<AD>b'';|6', '|')]
+    [TestCase('FreeOfFound', 'nil-returning-call-dereferenced|procedure P(C: TComponent);~begin~  C.FindComponent(''A'').Free;~end;|-', '|')]
+    [TestCase('NameOfFound', 'nil-returning-call-dereferenced|procedure P(C: TComponent);~begin~  C.FindComponent(''A'').Name := ''B'';~end;|7', '|')]
+    [TestCase('LineTakenByGetNextLine', 'loop-condition-invariant|procedure P(Q: TIBCStatistics);~begin~  while not Q.Eof do begin~    Writeln(Q.GetNextLine);~  end;~end;|-', '|')]
+    [TestCase('NothingTaken', 'loop-condition-invariant|procedure P(Q: TDataSet);~begin~  while not Q.Eof do begin~    Writeln(Q.RecNo);~  end;~end;|7', '|')]
     procedure Variant(const pRule, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form unit; the kind of its field is written as pKind in the .dfm.</summary>
     /// <param name="pRule">The rule.</param>
@@ -117,6 +121,8 @@ uses
 // positive-control: same-call-twice-in-a-row
 // positive-control: raw-record-write
 // positive-control: invisible-char
+// positive-control: loop-condition-invariant
+// positive-control: nil-returning-call-dereferenced
 // positive-control: dunitx-expected-exception-without-fail
 // positive-control: oncalcfields-sets-datafield
 // positive-control: calc-field-read-before-calculated
