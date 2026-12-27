@@ -95,7 +95,7 @@ type
       /// <param name="ALibraryRoots">2.9: library folders; a class that a library unit declares, named in a uses clause of the
       /// project, is that unit's and no link to a file beside the project.</param>
       /// <returns>One `unit-not-in-dpr` warning per (anchor file, linked unit, link). Links found:
-      /// (1) a closure unit's sibling .dfm streams a class (`object|inherited|inline Name: TClass`)
+      /// (1) a closure unit's sibling .dfm streams a class (`object|inherited|inline Name: TClass`, text or binary form)
       /// that no closure unit declares and a candidate unit does; anchored on the .dfm line.
       /// (2) a closure source names the candidate unit qualified, `UnitName.Ident`, with Ident
       /// declared in that unit's interface (typically inside an inactive conditional branch, the
@@ -164,6 +164,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.FormText, { ReadFormBytes }
   FireDAC.Comp.Client
   , DRagLint.Project.TargetStudio { ResolveTargetStudio: the project's Delphi, for the .dcu search (GH #13) }
   , DRagLint.Storage.FileMembership { ConnectReadOnly: the shared reader open }
@@ -190,6 +191,12 @@ begin
   finally
     FindClose(SR);
   end;
+end;
+
+{ The units of the packages that a .dpk requires; empty for a program. The caller frees it. }
+function RequiredOf(const AProgram: string): TRequiredPackages;
+begin
+  Result:= TRequiredPackages.Create(if SameText(ExtractFileExt(AProgram), '.dpk') then AProgram else '');
 end;
 
 class function TProjectChecks.WithoutRoots(const AFiles, ARoots: TArray<string>): TArray<string>;
@@ -236,6 +243,7 @@ var
   UsesLine   : Integer                    ;
   RefPath    : string                     ;
   Name       : string                     ;
+  Required   : TRequiredPackages          ;
 begin
   { 2.8 D5FIX28: a .dpr / .dpk is judged with the .dproj beside it; one that has none is the only list of its members }
   var NoDproj: Boolean:= MatchText(ExtractFileExt(ADprojPath), ['.dpr', '.dpk']);
@@ -246,6 +254,7 @@ begin
   UsesSet:= TDictionary<string, string>.Create;
   DCCStemSet := TDictionary<string, string>.Create;
   UsesStemSet:= TDictionary<string, string>.Create;
+  Required:= nil;
   try
     ProgramPath:= if NoDproj then ADprojPath else FindSiblingProgramFile(ADprojPath);
     if ProgramPath = '' then
@@ -394,6 +403,7 @@ begin
     begin
       var ProgBase: string := '';
       if ProgramPath <> '' then ProgBase:= TPath.GetFileNameWithoutExtension(ProgramPath);
+      Required:= RequiredOf(ProgramPath);
       for var ClosureFile: string in Listable do
       begin
         if not SameText(ExtractFileExt(ClosureFile), '.pas') then Continue;
@@ -403,6 +413,7 @@ begin
         if UsesSet.ContainsKey(NormUnitQualified(UnitBase)) then Continue;
         if StemSatisfies(NormUnit(UnitBase), DCCStemSet ) then Continue;
         if StemSatisfies(NormUnit(UnitBase), UsesStemSet) then Continue;
+        if Required.IsMemberFile(ClosureFile) then Continue; { 2.10: it belongs to a package this one requires }
         Finding:= Default(TLintFinding);
         Finding.RuleId  := 'unit-not-in-dpr';
         Finding.Severity:= 'warning';
@@ -429,6 +440,7 @@ begin
     UsesSet.Free;
     DCCStemSet.Free;
     UsesStemSet.Free;
+    Required.Free;
     Findings.Free;
   end; // try
 end; // function
@@ -466,6 +478,16 @@ begin
     Result:= TSourceFile.ReadAllText(APath);
   except
     on E: Exception do Result:= ''; // advisory scan: an unreadable, locked or vanished file has no links
+  end;
+end;
+
+{ The text of a form file, of a binary one too; the lines of a binary form are those View as Text shows. '' when it cannot be read. }
+function FormTextOrEmpty(const APath: string): string;
+begin
+  try
+    Result:= TSourceFile.DecodeText(ReadFormBytes(APath));
+  except
+    on E: Exception do Result:= ''; // advisory scan, as ReadTextOrEmpty
   end;
 end;
 
@@ -517,6 +539,7 @@ var
   Sources       : TList<string>;  // closure .pas plus the program file
   ProgramPath   : string;
   Reach         : TUsesReach;     // built for the first link found
+  Required      : TRequiredPackages; // a unit of a required package is no member of this one
 
   { 2.9: the closure has no file for a unit outside the project folder and the search path, and a uses clause names it all the
     same. For a .dpr without a .dproj a unit outside the project folder is not one to list (see CheckUnitsInDpr). }
@@ -534,7 +557,7 @@ var
         Paths.Free;
       end;
     end;
-    Result:= not Reach.Reaches(ACand.UnitName)
+    Result:= not Reach.Reaches(ACand.UnitName) and not Required.IsMemberFile(ACand.Path)
       and (ListableUnits([ACand.Path], ADprojPath) <> nil);
   end;
 
@@ -602,8 +625,8 @@ var
   begin
     var Dfm: string:= TPath.ChangeExtension(APasPath, '.dfm');
     if not TFile.Exists(Dfm) then Exit;
-    var Text: string:= ReadTextOrEmpty(Dfm);
-    if not TRegEx.IsMatch(Text, '\A\s*(?:object|inherited|inline)\b', [roIgnoreCase]) then Exit; // binary form
+    var Text: string:= FormTextOrEmpty(Dfm);
+    if not TRegEx.IsMatch(Text, '\A\s*(?:object|inherited|inline)\b', [roIgnoreCase]) then Exit; // a damaged binary form
     var User: string:= TPath.GetFileNameWithoutExtension(RealCasedFileName(APasPath));
     for var M: TMatch in TRegEx.Matches(Text, DFM_CLASS_PATTERN, [roIgnoreCase, roMultiLine]) do
     begin
@@ -673,6 +696,7 @@ begin
   Findings      := TList<TLintFinding>.Create;
   Sources       := TList<string>.Create;
   Reach         := nil;
+  Required      := nil;
   try
     for var F: string in AClosureFiles do
       if SameText(ExtractFileExt(F), '.pas') and TFile.Exists(F) then
@@ -692,6 +716,7 @@ begin
     CollectCandidates;
     if Candidates.Count = 0 then Exit;
     ProgramPath:= FindSiblingProgramFile(ADprojPath);
+    Required:= RequiredOf(if SameText(ExtractFileExt(ADprojPath), '.dpk') then ADprojPath else ProgramPath);
     for var S: string in Sources do
     begin
       ScanDfm(S);
@@ -700,6 +725,7 @@ begin
     if (ProgramPath <> '') and TFile.Exists(ProgramPath) then ScanSource(ProgramPath);
     Result:= Findings.ToArray;
   finally
+    Required.Free;
     Reach.Free;
     Sources.Free;
     Findings.Free;

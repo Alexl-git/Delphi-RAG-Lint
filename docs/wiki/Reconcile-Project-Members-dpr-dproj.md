@@ -15,6 +15,9 @@ what `--apply` writes) to the units you name. `--db` also heals the index and
 findings for every project member (re-scan + recompile) without editing the
 `.dpr`; `--full` forces the recompile even when nothing looks incoherent.
 
+For a package the members are its `contains` clause. Since 2.10 a unit that a
+required package contains is not MISSING, even when its source is on the search path.
+
 `--apply` adds its entries and leaves the rest of the two files byte for byte:
 encoding, BOM, line ends and the last line. A file with LF line ends gets LF.
 
@@ -66,6 +69,8 @@ Since 2.9 a unit that a uses clause names, in the form's unit or in any unit the
 project reaches, is never called "not reached", also when its file lies in a
 folder the project does not search (the source of the VCL, a library). A name in
 a conditional branch counts when one configuration of the project compiles it.
+Since 2.10 binary `.dfm` files are read too, and a unit of a required package is
+not reported for the package that requires it.
 ```
 drag-lint lint-all --db <db> --project <App.dproj> --rule unit-not-in-dpr
 ```
