@@ -5329,6 +5329,11 @@ end;
   --apply needs --project and --db, as unwith does. A file TARGET narrows to `--in`, --fix-line to `--line`. }
 function DoUnwithFix(const AArgs: TArgs): Integer;
 begin
+  if AArgs.Apply and AArgs.NoCompileGate then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint --fix --fix-rule ' + AArgs.FixRule + ' cannot take --no-compile-gate: every applied rewrite is built. Nothing written');
+    Exit(2);
+  end;
   var U:= AArgs;
   U.Plan:= not AArgs.Apply;
   if (U.InFile = '') and (AArgs.Target <> '') and TFile.Exists(AArgs.Target) then U.InFile:= AArgs.Target;
@@ -6793,10 +6798,9 @@ begin
     Writeln(ErrOutput, 'ERROR: unwith needs exactly one of --plan, --apply and --preview-json');
     Exit(2);
   end;
-  if AArgs.Apply and ((AArgs.ProjectPath = '') or AArgs.NoCompileGate) then
+  if AArgs.Apply and (AArgs.ProjectPath = '') then
   begin
-    Writeln(ErrOutput, 'ERROR: unwith --apply ' + (if AArgs.NoCompileGate then 'cannot take --no-compile-gate: every applied rewrite is built. Nothing written'
-      else 'needs --project <X.dproj>: the compile gate builds it'));
+    Writeln(ErrOutput, 'ERROR: unwith --apply needs --project <X.dproj>: the compile gate builds it');
     Exit(2);
   end;
   if (AArgs.RefLine > 0) and (AArgs.InFile = '') then

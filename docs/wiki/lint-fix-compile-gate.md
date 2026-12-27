@@ -26,7 +26,7 @@ compile gate: 2 warning(s)/hint(s) of build 1 are gone
 ```
 
 `--no-compile-gate` writes without building; `--compile-gate` together with it is exit 2. `--fix-rule` with `with-statement`,
-`nested-with`, `with-hides-outer-symbol` or `redundant-cast` is always built and refuses `--no-compile-gate` with exit 2, as `unwith --apply` does. Other verbs that write through
+`nested-with`, `with-hides-outer-symbol` or `redundant-cast` is always built and refuses `--no-compile-gate` with exit 2. Other verbs that write through
 the gate (`create-enum-helper`, `extract-method`) print the same `compile gate:` lines.
 
 Exit: 0 applied and built, or nothing to fix. 1 the gate refused (a baseline that does not build, or a fix that breaks the
