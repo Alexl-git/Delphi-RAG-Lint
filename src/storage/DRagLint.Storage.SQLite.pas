@@ -14096,6 +14096,7 @@ const
   GRAM      = 3;  { characters }
   CHAR_BITS = 16;
   SORT_THREADS = 4; { of the two CREATE INDEX }
+  FIRST_COUNTS = 1024; { first length of Counts and Last }
 type
   TGramKey = UInt64; { three UTF-16 units, the first one highest }
 var
@@ -14126,7 +14127,7 @@ var
             Slots.Add(Key, Slot);
             if Slot > High(Counts) then
             begin
-              SetLength(Counts, Max(1024, Length(Counts) * 2));
+              SetLength(Counts, Max(FIRST_COUNTS, Length(Counts) * 2));
               SetLength(Last, Length(Counts));
             end;
           end;
@@ -14193,7 +14194,7 @@ begin
   try
     FConn.StartTransaction;
     try
-      FConn.ExecSQL('DELETE FROM symbol_trigrams');  // dl:ok sql-update-delete-without-where -- REVIEWED 2026-12-27 R8: derived table, refilled by the next statement of the same transaction; empty unless a fill was interrupted
+      FConn.ExecSQL('DELETE FROM symbol_trigrams');  // dl:ok sql-update-delete-without-where@1978 -- REVIEWED 2026-12-27 R8: derived table, refilled by the next statement of the same transaction; empty unless a fill was interrupted
       WriteRows;
       FConn.ExecSQL('CREATE INDEX IF NOT EXISTS idx_symbol_trigrams_trigram ON symbol_trigrams(trigram)');
       FConn.ExecSQL('CREATE INDEX IF NOT EXISTS idx_symbol_trigrams_symbol ON symbol_trigrams(symbol_id)');

@@ -117,13 +117,6 @@ function LintWorkerOfThisProcess: ILintWorker;
 /// is scanned by this process as before. DRAGLINT_LINT_JOBS replaces AUTO_MAX (1 = always one process).</remarks>
 function LintJobsFor(const AArgs: TArgs; AFiles: Integer; out ANote: string): Integer;
 
-/// <summary>How many processes a run without --jobs may use.</summary>
-/// <param name="AFiles">How many files there are.</param>
-/// <param name="AProcessors">Logical processors of the computer.</param>
-/// <param name="AMost">The highest number.</param>
-/// <returns>At least 1. The free memory is not looked at.</returns>
-function AutoLintJobs(AFiles, AProcessors, AMost: Integer): Integer;
-
 /// <summary>Is the value of --jobs one that lint-all takes?</summary>
 /// <param name="AArgs">The arguments.</param>
 /// <returns>The refusal; empty when it is, or when there is none.</returns>
@@ -556,6 +549,8 @@ begin
   Result:= False;
 end;
 
+{ How many processes a run without --jobs may use, at least 1: AFiles files, AProcessors logical processors, AMost the
+  highest number. The free memory is not looked at. }
 function AutoLintJobs(AFiles, AProcessors, AMost: Integer): Integer;
 begin
   Result:= Max(1, Min(AMost, Min(AFiles div AUTO_FILES, AProcessors - AProcessors div AUTO_FREE_PART)));
@@ -565,8 +560,8 @@ function LintJobsFor(const AArgs: TArgs; AFiles: Integer; out ANote: string): In
 begin
   ANote := '';
   var Asked: Boolean:= AArgs.JobsText <> '';
-  if Asked then Result:= Max(1, Min(AArgs.Jobs, AFiles))
-  else Result:= AutoLintJobs(AFiles, TThread.ProcessorCount, Min(MAX_SCAN_PROCESSES, StrToIntDef(GetEnvironmentVariable(AUTO_ENV), AUTO_MAX)));
+  Result:= if Asked then Max(1, Min(AArgs.Jobs, AFiles))
+    else AutoLintJobs(AFiles, TThread.ProcessorCount, Min(MAX_SCAN_PROCESSES, StrToIntDef(GetEnvironmentVariable(AUTO_ENV), AUTO_MAX)));
   if Result = 1 then Exit;
   if AArgs.Fix or not RunIsLintAllItself(AArgs) then
   begin

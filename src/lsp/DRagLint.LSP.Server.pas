@@ -7909,7 +7909,7 @@ function TLSPServer.OwnFindings(const APath: string; const AGate: TTargetRuleGat
 begin
   { 2.3 G1LSPSRC23: the IF-directive names of THIS file resolve in its own project's units, not in whatever source
     the startup DB list or the previous file left process-wide; restored right after the lint. }
-  var UnitScope: IInterface:= if Assigned(FLintUnitScope) then FLintUnitScope(APath, DbSetFor(APath, FileContext(APath))) else nil;  // dl:ok write-only-local@efe7 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- the nil assignment in finally releases it, which restores the startup used-unit source
+  var UnitScope: IInterface:= if Assigned(FLintUnitScope) then FLintUnitScope(APath, DbSetFor(APath, FileContext(APath))) else nil;  // dl:ok write-only-local@5831 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- the nil assignment in finally releases it, which restores the startup used-unit source
   try
     // v0.26: pass FStore so compiler_findings are merged into publishDiagnostics.
     Result:= TLspCompletion.BuildDiagnostics(EnsureLinter, APath, FStore, AGate);
@@ -7957,11 +7957,11 @@ begin
       { C1: replace the lint subset (every source='drag-lint' entry) by the full
         `lint --json` set; the store's compiler findings (source='dcc') stay. }
       for var K:= Own.Count - 1 downto 0 do
-        if SameText((Own.Items[K] as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
+        if SameText((Own[K] as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
           Own.Remove(K).Free;
       for var J:= 0 to Full.Count - 1 do
         if not Gate.Drops((Full.Items[J] as TJSONObject).GetValue<string>('code', '')) then { 1.38 }
-          Own.AddElement(Full.Items[J].Clone as TJSONValue);
+          Own.AddElement(Full[J].Clone as TJSONValue);
       Full.Free;
       SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
     end
@@ -7979,10 +7979,10 @@ end;
 procedure TLSPServer.SendFindings(const AUri, APath: string; ADiags, AMissing: TJSONArray);
 begin
   for var K:= ADiags.Count - 1 downto 0 do
-    if SameText((ADiags.Items[K] as TJSONObject).GetValue<string>('code', ''), MISSING_USES_RULE) then
+    if SameText((ADiags[K] as TJSONObject).GetValue<string>('code', ''), MISSING_USES_RULE) then
       ADiags.Remove(K).Free;
-  for var J:= 0 to AMissing.Count - 1 do
-    ADiags.AddElement(AMissing.Items[J].Clone as TJSONValue);
+  for var Missing: TJSONValue in AMissing do
+    ADiags.AddElement(Missing.Clone as TJSONValue);
   { No store owns the file (e.g. another worktree's copy): its findings are not backed by
     a project index, so say so in the source tag. Owned files keep 'drag-lint'. }
   if not AnyStoreOwns(APath) then

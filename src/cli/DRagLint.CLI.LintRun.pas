@@ -5398,6 +5398,8 @@ end;
 
 { DRAGLINT_PROFILE: what each query rule of the run cost. }
 procedure PrintQueryRuleTimes;
+const
+  QUERY_RULES_SHOWN = 15;
 begin
   { SESSION 36 (P3): the .scm half broken down PER RULE. The aggregate is the
     largest single item left in lint-all, but "114 queries cost 54 s" is not
@@ -5412,7 +5414,7 @@ begin
     for var RT in RuleTimes do RuleTot:= RuleTot + RT.Seconds;
     Writeln(ErrOutput, Format('    PER-RULE .scm BREAKDOWN (%d rule(s), %.2f s total)',
       [Length(RuleTimes), RuleTot]));
-    var RuleShown: Integer:= Min(15, Length(RuleTimes));
+    var RuleShown: Integer:= Min(QUERY_RULES_SHOWN, Length(RuleTimes));
     for var K:= 0 to RuleShown - 1 do
       Writeln(ErrOutput, Format('      %-30s %9.4f s  (%d call(s), %.3f ms/call)',
         [RuleTimes[K].RuleId, RuleTimes[K].Seconds, RuleTimes[K].Calls,
@@ -8600,7 +8602,7 @@ begin
       if (Pooled.Error <> '') and (AArgs.JobsText = '') then
       begin
         { nobody asked for processes: this one does the run, as if there had been none; nothing of theirs has been taken over }
-        Writeln(ErrOutput, 'lint-all: note: ' + Pooled.Error + '; one process does the whole run.');  // dl:ok writeln-in-source -- REVIEWED 2026-12-27 R8: as JobsNote above
+        Writeln(ErrOutput, 'lint-all: note: ' + Pooled.Error + '; one process does the whole run.');  // dl:ok writeln-in-source@48f7 -- REVIEWED 2026-12-27 R8: as JobsNote above
         Pooled:= Default(TPooledScan);
         Jobs:= 1;
         Feed:= FilesInOrder(Length(FilePaths));

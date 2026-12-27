@@ -3130,7 +3130,7 @@ var
     reads. DLTester DLT.T4fs2.IndexRebuildRecompile group 7 pins both halves. }
 
 begin
-  var FolderNames: IInterface:= PPKeepFolderNames; { 2.10: held until this run ends }
+  var FolderNames: IInterface:= PPKeepFolderNames;  // dl:ok write-only-local@e2e9 -- REVIEWED 2026-12-27 R8: scope guard -- the names are kept until this routine returns
   StartWatchEnd; { every section watches its own start }
   EngineDir:= ExtractFilePath(ParamStr(0));
   ConfigPath:= AArgs.WorkspaceConfig; // --config <path>
@@ -4502,7 +4502,7 @@ var
   Folders  : TArray<string>                            ;
   F        : string                                    ;
 begin
-  var FolderNames: IInterface:= PPKeepFolderNames; { 2.10: held until this run ends }
+  var FolderNames: IInterface:= PPKeepFolderNames;  // dl:ok write-only-local@e2e9 -- REVIEWED 2026-12-27 R8: scope guard -- the names are kept until this routine returns
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   if (AArgs.Path = '') and (AArgs.ProjectPath = '') and (not AArgs.ScanLibraries) then
   begin

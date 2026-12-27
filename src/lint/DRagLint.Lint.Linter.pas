@@ -945,7 +945,7 @@ end;
 
 { True when EVERY operand of the + chain N is safe: one proven operand never answers for another. A call the rule does not know
   (`Sq(Name)`, a project's own quoting function) is unproven, but with ATrustCalls it is passed over. }
-function SqlChainIsSafe(AFile: TSqlFile; const ARoutine, N: TTSNode; const ASrc: TBytes; ATrustCalls: Boolean): Boolean;  // dl:ok boolean-flag-parameter@a70c -- REVIEWED 2026-12-24 SQLINJNEG25: one walk with one tolerance; two routines would repeat the chain rule
+function SqlChainIsSafe(AFile: TSqlFile; const ARoutine, N: TTSNode; const ASrc: TBytes; ATrustCalls: Boolean): Boolean;  // dl:ok boolean-flag-parameter@a908 -- REVIEWED 2026-12-24 SQLINJNEG25: one walk with one tolerance; two routines would repeat the chain rule
 begin
   Result:= True;
   for var Part: TTSNode in SqlChainParts(N) do
