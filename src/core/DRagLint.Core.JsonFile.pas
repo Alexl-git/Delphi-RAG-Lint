@@ -82,7 +82,7 @@ function ReadSettled(const APath: string; const ARead: TFileReader; out AText: s
 /// <param name="AText">Its text.</param>
 /// <returns>The object; the caller frees it.</returns>
 /// <exception cref="EFileNotJson">The text is no JSON object: the file must not be written over.</exception>
-function ParseForUpdate(const APath, AText: string): TJSONObject;
+function ParseForUpdate(const APath, AText: string): TJSONObject;  // dl:ok unused-public-symbol@62f0 -- REVIEWED 2026-12-26 W5-7: called by the config writer and the options pages of the IDE plugin, which is another project
 
 /// <summary>Writes ARoot over APath: pretty-printed, UTF-8 with NO byte-order
 /// mark, swapped into place with one atomic filesystem operation.</summary>
