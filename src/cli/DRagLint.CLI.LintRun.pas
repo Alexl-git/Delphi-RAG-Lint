@@ -8499,11 +8499,22 @@ begin
           BeatProgress(ADone, Length(FilePaths));
           ScanProgress(ADone, ALast);
         end);
-      if Pooled.Error <> '' then
+      if (Pooled.Error <> '') and (AArgs.JobsText = '') then
+      begin
+        { nobody asked for processes: this one does the run, as if there had been none; nothing of theirs has been taken over }
+        Writeln(ErrOutput, 'lint-all: note: ' + Pooled.Error + '; one process does the whole run.');  // dl:ok writeln-in-source -- REVIEWED 2026-12-27 R8: as JobsNote above
+        Pooled:= Default(TPooledScan);
+        Jobs:= 1;
+        Feed:= FilesInOrder(Length(FilePaths));
+      end
+      else if Pooled.Error <> '' then
       begin
         EmitStatusLine(AArgs, 'ERROR: lint-all --jobs: ' + Pooled.Error + sLineBreak + 'Nothing is reported. Without --jobs one process does the whole run.');
         Exit(2);
       end;
+    end;
+    if Jobs > 1 then
+    begin
       LintStoodAt:= Pooled.StoppedAt;
       ScanIdle   := not Pooled.AnyRule;
       GScanAppend:= Pooled.AppendTicks;

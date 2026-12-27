@@ -52,6 +52,32 @@ type
     function IsRaw: Boolean;
   end;
 
+  /// <summary>One INSERT of a text and a number, run very often on a FireDAC SQLite connection's own sqlite3 handle.</summary>
+  /// <remarks>The text stays bound from row to row, so a run of rows with the same text converts and copies it once. Not
+  /// thread-safe. Free it before the connection commits, rolls back or closes.</remarks>
+  TFastTextIntInsert = class
+  strict private
+    FDb  : TObject;   { TSQLiteDatabase of the connection, not owned }
+    FStmt: Pointer;   { psqlite3_stmt, owned }
+    procedure Check(ACode, AWanted: Integer);
+  public
+    /// <summary>Prepares ASql on AConn.</summary>
+    /// <param name="AConn">An open FireDAC SQLite connection; not owned.</param>
+    /// <param name="ASql">An INSERT with two parameters: the text, then the number.</param>
+    /// <exception cref="EDatabaseError">Not a SQLite connection, or SQLite refuses the statement.</exception>
+    constructor Create(AConn: TFDConnection; const ASql: string);
+    /// <summary>Finalizes the statement.</summary>
+    destructor Destroy; override;
+    /// <summary>The text of the rows that follow.</summary>
+    /// <param name="AText">The value.</param>
+    /// <exception cref="EDatabaseError">SQLite refuses the value.</exception>
+    procedure SetText(const AText: string);
+    /// <summary>Writes one row: the text of the last SetText and ANumber.</summary>
+    /// <param name="ANumber">The number.</param>
+    /// <exception cref="EDatabaseError">SQLite answered an error; its message is in the exception.</exception>
+    procedure Insert(ANumber: Int64);
+  end;
+
 implementation
 
 uses
@@ -144,6 +170,56 @@ end;
 function TFastRows.IsRaw: Boolean;
 begin
   Result:= FStmt <> nil;
+end;
+
+constructor TFastTextIntInsert.Create(AConn: TFDConnection; const ASql: string);
+var
+  Tail: PByte;
+  St  : psqlite3_stmt;
+begin
+  inherited Create;
+  var Native: TObject:= if (AConn <> nil) and AConn.Connected then TObject(AConn.CliObj) else nil;
+  if Native is not TSQLiteDatabase then raise EDatabaseError.Create('TFastTextIntInsert: this is no open SQLite connection');
+  FDb := Native;
+  St  := nil;
+  Tail:= nil;
+  var Code: Integer:= TSQLiteDatabase(FDb).Lib.Fsqlite3_prepare(TSQLiteDatabase(FDb).Handle, PByte(PChar(ASql)), -1, St, Tail);
+  FStmt:= St;
+  Check(Code, SQLITE_OK);
+end;
+
+destructor TFastTextIntInsert.Destroy;
+begin
+  if FStmt <> nil then TSQLiteDatabase(FDb).Lib.Fsqlite3_finalize(psqlite3_stmt(FStmt));
+  inherited;
+end;
+
+procedure TFastTextIntInsert.Check(ACode, AWanted: Integer);
+begin
+  if ACode <> AWanted then
+    raise EDatabaseError.CreateFmt('SQLite answered %d: %s', [ACode, string(PChar(TSQLiteDatabase(FDb).Lib.Fsqlite3_errmsg(TSQLiteDatabase(FDb).Handle)))]);
+end;
+
+procedure TFastTextIntInsert.SetText(const AText: string);
+begin
+  { SQLITE_TRANSIENT: SQLite takes a copy }
+  Check(TSQLiteDatabase(FDb).Lib.Fsqlite3_bind_text(psqlite3_stmt(FStmt), 1, PByte(PChar(AText)), Length(AText) * SizeOf(Char), SQLITE_TRANSIENT), SQLITE_OK);
+end;
+
+procedure TFastTextIntInsert.Insert(ANumber: Int64);
+var
+  Code: Integer;
+begin
+  var Lib: TSQLiteLib:= TSQLiteDatabase(FDb).Lib;
+  Check(Lib.Fsqlite3_bind_int64(psqlite3_stmt(FStmt), 2, ANumber), SQLITE_OK);
+  var FpExc: NativeUInt:= FDDisableFPExc; { as TSQLiteStatement does around a step }
+  try
+    Code:= Lib.Fsqlite3_step(psqlite3_stmt(FStmt));
+  finally
+    FDResetFPExc(FpExc);
+  end;
+  Check(Code, SQLITE_DONE);
+  Lib.Fsqlite3_reset(psqlite3_stmt(FStmt));
 end;
 
 end.
