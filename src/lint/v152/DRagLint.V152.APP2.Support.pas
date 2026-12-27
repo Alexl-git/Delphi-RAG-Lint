@@ -472,25 +472,6 @@ begin
   if (S.Id <> 0) and (S.Kind in [skClass, skRecord, skInterface]) then Result:= S.Name;
 end;
 
-{ 2.3 UIREACH23: True when AClass is AAncestor or one of its transitive descendants. ACache: lower-case ancestor
-  name -> its descendant names, filled on first use. }
-function InFamily(const AStore: ISymbolStore; ACache: TDictionary<string, TArray<string>>;
-  const AClass, AAncestor: string): Boolean;
-var
-  Names: TArray<string>;
-  N: string;
-begin
-  if SameText(AClass, AAncestor) then Exit(True);
-  if not ACache.TryGetValue(LowerCase(AAncestor), Names) then
-  begin
-    Names:= AStore.FindDescendantNames(AAncestor);
-    ACache.Add(LowerCase(AAncestor), Names);
-  end;
-  for N in Names do
-    if SameText(N, AClass) then Exit(True);
-  Result:= False;
-end;
-
 { 2.3 UIREACH23: the class a constructor call site builds, read from its source line -- 'TFoo' for `TFoo.Create(..)`;
   AInherited = True (and '') for an `inherited` call, which builds the enclosing constructor's class or a descendant;
   '' when the line names no class identifier at the site. }
@@ -511,26 +492,6 @@ begin
       Exit(Trim(Copy(M.Value, 1, Pos('.', M.Value) - 1)));
 end;
 
-{ 2.3 UIREACH23: False when the constructor call site C cannot build an object of class ANeed (the walk must not
-  follow it); otherwise ANewNeed is the class still required above the site ('' when the site builds an ANeed). }
-function CtorSiteCanBuild(const AStore: ISymbolStore; AFamilies: TDictionary<string, TArray<string>>;
-  const ALines: TArray<string>; const C: TResolvedCaller; const ACtorName, ANeed: string; out ANewNeed: string): Boolean;
-var
-  Built: string;
-  Inh: Boolean;
-begin
-  ANewNeed:= ANeed;
-  Built:= ConstructedClassAt(ALines, C, ACtorName, Inh);
-  if Inh and (C.EnclosingSymbolId <> 0) then Built:= OwnerClassOf(AStore, C.EnclosingSymbolId);
-  if (Built = '') or (InReach(AStore, AStore.FindFileIdByPath(C.FullPath), AStore.FindSymbolsByNameOfKinds(Built, [skClass])) = nil) then Exit(True);
-  if InFamily(AStore, AFamilies, Built, ANeed) then
-  begin
-    ANewNeed:= '';
-    Exit(True);
-  end;
-  Result:= Inh and InFamily(AStore, AFamilies, ANeed, Built);
-end;
-
 function DispatchNote(const AChain: string): string;
 begin
   Result:= if AChain.Contains(DISPATCH_ARROW) then
@@ -538,13 +499,255 @@ begin
   else '';
 end;
 
+type
+  { One certain call of a routine, with what its source line says; that is read when first asked for. }
+  TReachSite = record
+    Call     : TResolvedCaller;
+    InhKnown : Boolean;
+    Inh      : Boolean;  // an `inherited` call
+    BuildSeen: Boolean;
+    Build    : string;   // a constructor site: the class it builds; '' when no class of the index is named
+  end;
+
+  { What the index says about a routine, asked once for each routine; both walks of a run share it. A walk visits a routine once for
+    each class the object must have: on a large library that is far more visits than routines. }
+  TReachMemo = class
+  strict private
+    FStore   : ISymbolStore;
+    FEntries : TApp2Entries;
+    FLines   : TDictionary<string, TArray<string>>;
+    FLinks   : TDictionary<Int64, TArray<TDispatchLink>>;
+    FSites   : TDictionary<Int64, TArray<TReachSite>>;
+    FSymbols : TDictionary<Int64, TSymbol>;
+    FFamilies: TObjectDictionary<string, TDictionary<string, Boolean>>;  // lower-case ancestor -> it and its descendants
+    FLeads   : TDictionary<Int64, Boolean>;
+    FServices: TDictionary<Int64, Boolean>;  // routine -> it is a method of a service
+    { 2.3 UIREACH23: True when AClass is AAncestor or one of its transitive descendants. }
+    function InFamily(const AClass, AAncestor: string): Boolean;
+  public
+    constructor Create(const AStore: ISymbolStore; const AEntries: TApp2Entries; ALines: TDictionary<string, TArray<string>>);
+    destructor Destroy; override;
+    { The certain links from a routine to the ones it overrides or implements. }
+    function BasesOf(AId: Int64): TArray<TDispatchLink>;
+    { The certain calls of a routine; an address taken (2.5: P:= AskLater) is no call. The array is the memo's own. }
+    function SitesOf(AId: Int64): TArray<TReachSite>;
+    function SymbolOf(AId: Int64): TSymbol;
+    function IsInherited(var ASite: TReachSite): Boolean;
+    { 2.3 UIREACH23: False when the constructor call ASite cannot build an object of class ANeed (the walk must not
+      follow it); otherwise ANewNeed is the class still required above the site ('' when the site builds an ANeed). }
+    function CanBuild(var ASite: TReachSite; const ACtorName, ANeed: string; out ANewNeed: string): Boolean;
+    { True when the call stands at an entry point: AWhere and AEntry are its words in the message. }
+    function EntryAt(const ACall: TResolvedCaller; out AWhere, AEntry: string): Boolean;
+    { Finds the routines from which a walk without any condition on the class comes to an entry point. The others
+      cannot give a finding, so the walk leaves them out. Every routine and call is looked at once. }
+    procedure FindLeads(ASeeds: TList<TApp2Seed>);
+    function LeadsToEntry(AId: Int64): Boolean;
+  end;
+
+constructor TReachMemo.Create(const AStore: ISymbolStore; const AEntries: TApp2Entries; ALines: TDictionary<string, TArray<string>>);
+begin
+  inherited Create;
+  FStore   := AStore;
+  FEntries := AEntries;
+  FLines   := ALines;
+  FLinks   := TDictionary<Int64, TArray<TDispatchLink>>.Create;
+  FSites   := TDictionary<Int64, TArray<TReachSite>>.Create;
+  FSymbols := TDictionary<Int64, TSymbol>.Create;
+  FFamilies:= TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
+  FLeads   := TDictionary<Int64, Boolean>.Create;
+  FServices:= TDictionary<Int64, Boolean>.Create;
+end;
+
+destructor TReachMemo.Destroy;
+begin
+  FServices.Free;
+  FLeads.Free;
+  FFamilies.Free;
+  FSymbols.Free;
+  FSites.Free;
+  FLinks.Free;
+  inherited;
+end;
+
+function TReachMemo.BasesOf(AId: Int64): TArray<TDispatchLink>;
+begin
+  if FLinks.TryGetValue(AId, Result) then Exit;
+  Result:= nil;
+  for var L: TDispatchLink in FStore.FindDispatchLinks(AId, True) do
+    if L.Confidence = CONF_CERTAIN then Result:= Result + [L];
+  FLinks.Add(AId, Result);
+end;
+
+function TReachMemo.SitesOf(AId: Int64): TArray<TReachSite>;
+begin
+  if FSites.TryGetValue(AId, Result) then Exit;
+  var Calls: TArray<TResolvedCaller>:= FStore.FindResolvedCallers(AId);
+  Result:= nil;
+  SetLength(Result, Length(Calls));
+  var Kept: Integer:= 0;
+  for var C: TResolvedCaller in Calls do
+    if (C.Mode = '') and (C.Confidence = CONF_CERTAIN) and (C.FullPath <> '') and (C.CallSiteLine > 0) and (C.EdgeKind = '') then
+    begin
+      Result[Kept].Call:= C;
+      Inc(Kept);
+    end;
+  SetLength(Result, Kept);
+  FSites.Add(AId, Result);
+end;
+
+function TReachMemo.SymbolOf(AId: Int64): TSymbol;
+begin
+  if FSymbols.TryGetValue(AId, Result) then Exit;
+  Result:= FStore.GetSymbolById(AId);
+  FSymbols.Add(AId, Result);
+end;
+
+function TReachMemo.IsInherited(var ASite: TReachSite): Boolean;
+begin
+  if not ASite.InhKnown then
+  begin
+    ASite.Inh     := IsInheritedCall(SourceLinesOf(FLines, ASite.Call.FullPath), ASite.Call);
+    ASite.InhKnown:= True;
+  end;
+  Result:= ASite.Inh;
+end;
+
+function TReachMemo.InFamily(const AClass, AAncestor: string): Boolean;
+var
+  Family: TDictionary<string, Boolean>;
+begin
+  var Key: string:= LowerCase(AAncestor);
+  if not FFamilies.TryGetValue(Key, Family) then
+  begin
+    Family:= TDictionary<string, Boolean>.Create;
+    FFamilies.Add(Key, Family);
+    Family.Add(Key, True);
+    for var N: string in FStore.FindDescendantNames(AAncestor) do Family.AddOrSetValue(LowerCase(N), True);
+  end;
+  Result:= Family.ContainsKey(LowerCase(AClass));
+end;
+
+function TReachMemo.CanBuild(var ASite: TReachSite; const ACtorName, ANeed: string; out ANewNeed: string): Boolean;
+var
+  Inh: Boolean;
+begin
+  ANewNeed:= ANeed;
+  if not ASite.BuildSeen then
+  begin
+    ASite.Build:= ConstructedClassAt(SourceLinesOf(FLines, ASite.Call.FullPath), ASite.Call, ACtorName, Inh);
+    if Inh and (ASite.Call.EnclosingSymbolId <> 0) then ASite.Build:= OwnerClassOf(FStore, ASite.Call.EnclosingSymbolId);
+    if (ASite.Build <> '') and (InReach(FStore, FStore.FindFileIdByPath(ASite.Call.FullPath),
+      FStore.FindSymbolsByNameOfKinds(ASite.Build, [skClass])) = nil) then ASite.Build:= '';
+    ASite.BuildSeen:= True;
+  end;
+  if ASite.Build = '' then Exit(True);
+  if InFamily(ASite.Build, ANeed) then
+  begin
+    ANewNeed:= '';
+    Exit(True);
+  end;
+  Result:= IsInherited(ASite) and InFamily(ANeed, ASite.Build);
+end;
+
+function TReachMemo.EntryAt(const ACall: TResolvedCaller; out AWhere, AEntry: string): Boolean;
+begin
+  AWhere:= '';
+  AEntry:= '';
+  if ACall.EnclosingSymbolId = 0 then
+  begin
+    Result:= FEntries.Programs.TryGetValue(LowerCase(ACall.FullPath), AWhere);
+    if Result then AEntry:= TPath.GetFileNameWithoutExtension(ACall.FullPath);
+    Exit;
+  end;
+  var Caller: TSymbol:= SymbolOf(ACall.EnclosingSymbolId);
+  if Caller.Id = 0 then Exit(False);
+  if Caller.Kind in [skInitialization, skFinalization] then
+  begin
+    // the section symbol of a unit: an entry when an entry program uses that unit
+    var Idx: Integer:= IndexOfInit(FEntries.Inits, ACall.FullPath);
+    if Idx < 0 then Exit(False);
+    AWhere:= SectionWhere(FEntries.Inits[Idx], Caller.Kind = skFinalization);
+    AEntry:= FEntries.Inits[Idx].Name + '.' + (if Caller.Kind = skFinalization then KW_FINALIZATION else 'initialization');
+    Exit(True);
+  end;
+  if not FServices.TryGetValue(Caller.Id, Result) then
+  begin
+    Result:= IsServiceMethod(FEntries.Services, Caller);
+    FServices.Add(Caller.Id, Result);
+  end;
+  if Result then
+  begin
+    AEntry:= ShortQName(Caller.QualifiedName);
+    AWhere:= 'service method ' + AEntry + ' (its class descends from ' + SERVICE_BASE + ')';
+  end;
+end;
+
+procedure TReachMemo.FindLeads(ASeeds: TList<TApp2Seed>);
+var
+  Seen   : TDictionary<Int64, Boolean>;
+  From   : TObjectDictionary<Int64, TList<Int64>>;  // a routine -> the routines that lead to it
+  Todo   : TQueue<Int64>;
+  Origins: TList<Int64>;
+  Id     : Int64;
+  Where, Entry: string;
+
+  procedure Link(ATo: Int64);
+  begin
+    if not From.TryGetValue(ATo, Origins) then
+    begin
+      Origins:= TList<Int64>.Create;
+      From.Add(ATo, Origins);
+    end;
+    Origins.Add(Id);
+    if Seen.TryAdd(ATo, True) then Todo.Enqueue(ATo);
+  end;
+
+  procedure Mark(AId: Int64);
+  begin
+    if FLeads.TryAdd(AId, True) then Todo.Enqueue(AId);
+  end;
+
+begin
+  FLeads.Clear;  // the second walk has more entry points
+  Seen:= TDictionary<Int64, Boolean>.Create;
+  From:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  Todo:= TQueue<Int64>.Create;
+  var Ends: TList<Int64>:= TList<Int64>.Create;
+  try
+    for var Seed: TApp2Seed in ASeeds do
+      if Seed.Real and Seen.TryAdd(Seed.SymId, True) then Todo.Enqueue(Seed.SymId);
+    while Todo.Count > 0 do
+    begin
+      Id:= Todo.Dequeue;
+      for var L: TDispatchLink in BasesOf(Id) do Link(L.OtherId);
+      for var Site: TReachSite in SitesOf(Id) do
+        if EntryAt(Site.Call, Where, Entry) then Ends.Add(Id)
+        else if Site.Call.EnclosingSymbolId <> 0 then Link(Site.Call.EnclosingSymbolId);
+    end;
+    for Id in Ends do Mark(Id);
+    while Todo.Count > 0 do
+      if From.TryGetValue(Todo.Dequeue, Origins) then
+        for Id in Origins do Mark(Id);
+  finally
+    Ends.Free;
+    Todo.Free;
+    From.Free;
+    Seen.Free;
+  end;
+end;
+
+function TReachMemo.LeadsToEntry(AId: Int64): Boolean;
+begin
+  Result:= FLeads.ContainsKey(AId);
+end;
+
 { 1.67 IB-D (INBOX-151 #1): reports, under ARule, (1) a dialog shown directly in the initialization /
   finalization section of a unit an entry program uses, and (2) every call site at an entry point -- a program
   main block in AEntries.Programs, a method of a TService descendant, the initialization / finalization section symbol of a
   unit in AEntries.Inits -- from which a seed is reached
   backwards over certain call edges and certain dispatch_edges (implementor / overrider -> base). ONE breadth-first
-  walk for all seeds with one visited set: every routine is expanded once (twice at most: as a dispatch base, then
-  reached directly), so there is no hop cap and the cost is linear in the reached call graph. ASkip: sites another
+  walk for all seeds with one visited set, no hop cap: a routine is expanded once for each class the object must have
+  (2.3), so only routines that lead to an entry point are visited, and a step holds a link, not its text. ASkip: sites another
   rule already reported in this run. AStore / ASeeds nil = part (1) only.
   2.3 UIREACH23 (FP-20): crossing a dispatch link from an override of class X records X as the class the object must
   have. A constructor call of such a step is followed only when it can build an X: `TFoo.Create` when TFoo is X or a
@@ -555,55 +758,93 @@ end;
   seeds are the reach rule's). The message names the entry point and the path from it to the UI
   call: "ShowMessage is reachable from the main block of console program P: P -> U.Ask -> ShowMessage". }
 procedure WalkReach(const AStore: ISymbolStore; const AEntries: TApp2Entries; ASeeds: TList<TApp2Seed>;
-  ALines: TDictionary<string, TArray<string>>; ASkip: TDictionary<string, Boolean>; const ARule: string;
+  AMemo: TReachMemo; ASkip: TDictionary<string, Boolean>; const ARule: string;
   AAcc: TList<TLintFinding>);
 type
   TReachStep = record
     SymId   : Int64;
-    Chain   : string;   // from the step's routine to the UI call
-    Why     : string;   // the seed's Lead
+    From    : Integer;  // the step it was reached from; below 0: the seed -1 - From
+    Need    : Integer;  // 2.3 UIREACH23: in Needs, the class the object must have since the last dispatch link; 0 = any
     Dispatch: Boolean;  // reached only as the base of a dispatch link: an `inherited` call of it leads nowhere
-    Need    : string;   // 2.3 UIREACH23: the class the object must have since the last dispatch link; '' = any
   end;
+const
+  NEED_BITS = 24;  // the visited key: symbol id above, number of the class below
 var
-  Visited: TDictionary<string, Boolean>;  // "symbol id|need" -> reached directly (False: only as a dispatch base)
-  Queue: TQueue<TReachStep>;
+  Visited: TDictionary<Int64, Boolean>;  // symbol and class -> reached directly (False: only as a dispatch base)
+  Steps  : TList<TReachStep>;            // all steps in the order of the walk
   Emitted: TDictionary<string, Boolean>;
-  Families: TDictionary<string, TArray<string>>;
-  Init: TApp2InitUnit;
-  Seed: TApp2Seed;
-  Step: TReachStep;
-  L: TDispatchLink;
-  C: TResolvedCaller;
-  Caller: TSymbol;
-  M: TMatch;
+  Needs  : TList<string>;
+  NeedIds: TDictionary<string, Integer>; // lower-case class name -> its place in Needs
+  Init   : TApp2InitUnit;
+  Step   : TReachStep;
+  L      : TDispatchLink;
+  M      : TMatch;
   Direct, IsCtor: Boolean;
-  Idx, Line: Integer;
-  Where: string;
-  Entry: string;
-  Need: string;
-  StepName: string;
+  Line   : Integer;
+  Where, Entry, Need, StepName: string;
 
-  function VisitKey(AId: Int64; const ANeed: string): string;
+  function NeedId(const ANeed: string): Integer;
   begin
-    Result:= IntToStr(AId) + '|' + LowerCase(ANeed);
+    if ANeed = Needs[Step.Need] then Exit(Step.Need);  // the class of the step in hand, nearly always
+    if NeedIds.TryGetValue(LowerCase(ANeed), Result) then Exit;
+    Result:= Needs.Add(ANeed);
+    NeedIds.Add(LowerCase(ANeed), Result);
   end;
 
-  procedure Push(AId: Int64; const AChain, AWhy: string; ADispatch: Boolean; const ANeed: string);
+  function VisitKey(AId: Int64; ANeed: Integer): Int64;
+  begin
+    Result:= (AId shl NEED_BITS) or ANeed;
+  end;
+
+  procedure Push(AId: Int64; AFrom: Integer; ADispatch: Boolean; ANeed: Integer);
   var
     Was: Boolean;
     S: TReachStep;
   begin
+    if not AMemo.LeadsToEntry(AId) then
+    begin
+      if AFrom < 0 then Visited.AddOrSetValue(VisitKey(AId, ANeed), True);  // a seed counts as reached all the same: its own calls give no finding
+      Exit;
+    end;
     if Visited.TryGetValue(VisitKey(AId, ANeed), Was) and (Was or ADispatch) then Exit;
     Visited.AddOrSetValue(VisitKey(AId, ANeed), not ADispatch);
     S.SymId   := AId;
-    S.Chain   := AChain;
-    S.Why     := AWhy;
-    S.Dispatch:= ADispatch;
+    S.From    := AFrom;
     S.Need    := ANeed;
-    Queue.Enqueue(S);
+    S.Dispatch:= ADispatch;
+    Steps.Add(S);
   end;
 
+  { The seed a step comes from. }
+  function SeedOf(AStep: Integer): TApp2Seed;
+  begin
+    while AStep >= 0 do AStep:= Steps[AStep].From;
+    Result:= ASeeds[-1 - AStep];
+  end;
+
+  { The way from the step's routine to the UI call. }
+  function ChainOf(AStep: Integer): string;
+  begin
+    var Seed: TApp2Seed:= SeedOf(AStep);
+    var Text: TStringBuilder:= TStringBuilder.Create;
+    try
+      while Steps[AStep].From >= 0 do
+      begin
+        Text.Append(ShortQName(AMemo.SymbolOf(Steps[AStep].SymId).QualifiedName)).Append(if Steps[AStep].Dispatch then DISPATCH_ARROW else CHAIN_ARROW);
+        AStep:= Steps[AStep].From;
+      end;
+      Text.Append(ShortQName(Seed.QName)).Append(if Seed.Dialog then CHAIN_ARROW + Seed.Lead else '');
+      Result:= Text.ToString;
+    finally
+      Text.Free;
+    end;
+  end;
+
+  function IsReported(const APath: string; ALine: Integer): Boolean;
+  begin
+    var Key: string:= LowerCase(APath) + '|' + IntToStr(ALine);
+    Result:= ASkip.ContainsKey(Key) or Emitted.ContainsKey(Key);
+  end;
   procedure Report(const APath: string; ALine, ACol: Integer; const AMsg: string);
   var
     Key: string;
@@ -626,9 +867,10 @@ var
 
 begin
   Emitted:= TDictionary<string, Boolean>.Create;
-  Visited:= TDictionary<string, Boolean>.Create;
-  Queue:= TQueue<TReachStep>.Create;
-  Families:= TDictionary<string, TArray<string>>.Create;
+  Visited:= TDictionary<Int64, Boolean>.Create;
+  Steps  := TList<TReachStep>.Create;
+  Needs  := TList<string>.Create;
+  NeedIds:= TDictionary<string, Integer>.Create;
   try
     for Init in AEntries.Inits do
       for M in TRegEx.Matches(Init.Src.Masked, DIALOG_RE, [roIgnoreCase]) do
@@ -639,67 +881,50 @@ begin
             SectionWhere(Init, (Init.FinLine > 0) and (Line >= Init.FinLine)) + NO_DESKTOP);
       end;
     if (AStore = nil) or (ASeeds = nil) or ((AEntries.Services.Count = 0) and (AEntries.Programs.Count = 0)) then Exit;
-    for Seed in ASeeds do
-      if Seed.Real then
-        Push(Seed.SymId, ShortQName(Seed.QName) + (if Seed.Dialog then CHAIN_ARROW + Seed.Lead else ''), Seed.Lead, False, '');
-    while Queue.Count > 0 do
+    Needs.Add('');  // number 0
+    NeedIds.Add('', 0);
+    Step:= Default(TReachStep);
+    AMemo.FindLeads(ASeeds);
+    for var I: Integer:= 0 to ASeeds.Count - 1 do
+      if ASeeds[I].Real then Push(ASeeds[I].SymId, -1 - I, False, 0);
+    var Head: Integer:= 0;
+    while Head < Steps.Count do
     begin
-      Step:= Queue.Dequeue;
-      Need:= Step.Need;
-      for L in AStore.FindDispatchLinks(Step.SymId, True) do
-        if L.Confidence = CONF_CERTAIN then
-        begin
-          if Need = '' then Need:= OwnerClassOf(AStore, Step.SymId);
-          Push(L.OtherId, ShortQName(L.OtherQName) + DISPATCH_ARROW + Step.Chain, Step.Why, True, Need);
-        end;
-      Caller:= AStore.GetSymbolById(Step.SymId);
-      IsCtor:= (Step.Need <> '') and (Caller.Kind = skConstructor);
-      StepName:= Caller.Name;
-      for C in AStore.FindResolvedCallers(Step.SymId) do
+      Step:= Steps[Head];
+      Need:= Needs[Step.Need];
+      for L in AMemo.BasesOf(Step.SymId) do
       begin
-        if (C.Mode <> '') or (C.Confidence <> CONF_CERTAIN) or (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
-        if C.EdgeKind <> '' then Continue;  // 2.5: the site takes the routine's address (P:= AskLater), it does not call it
-        if Step.Dispatch and IsInheritedCall(SourceLinesOf(ALines, C.FullPath), C) then Continue;
-        Need:= Step.Need;
-        // 2.3 UIREACH23: follow a constructor call only when it can build an object of the required class
-        if IsCtor and not CtorSiteCanBuild(AStore, Families, SourceLinesOf(ALines, C.FullPath), C, StepName, Step.Need, Need) then
-          Continue;
-        if C.EnclosingSymbolId = 0 then
-        begin
-          if not AEntries.Programs.TryGetValue(LowerCase(C.FullPath), Where) then Continue;
-          Entry:= TPath.GetFileNameWithoutExtension(C.FullPath);
-        end
-        else
-        begin
-          if Visited.TryGetValue(VisitKey(C.EnclosingSymbolId, Need), Direct) and Direct then Continue;
-          Caller:= AStore.GetSymbolById(C.EnclosingSymbolId);
-          if Caller.Id = 0 then Continue;
-          if Caller.Kind in [skInitialization, skFinalization] then
-          begin
-            // the section symbol of a unit: an entry when an entry program uses that unit
-            Idx:= IndexOfInit(AEntries.Inits, C.FullPath);
-            if Idx < 0 then Continue;
-            Where:= SectionWhere(AEntries.Inits[Idx], Caller.Kind = skFinalization);
-            Entry:= AEntries.Inits[Idx].Name + '.' + (if Caller.Kind = skFinalization then KW_FINALIZATION else 'initialization');
-          end
-          else if not IsServiceMethod(AEntries.Services, Caller) then
-          begin
-            Push(Caller.Id, ShortQName(Caller.QualifiedName) + CHAIN_ARROW + Step.Chain, Step.Why, False, Need);
-            Continue;
-          end
-          else
-          begin
-            Entry:= ShortQName(Caller.QualifiedName);
-            Where:= 'service method ' + Entry + ' (its class descends from ' + SERVICE_BASE + ')';
-          end;
-        end;
-        Report(C.FullPath, C.CallSiteLine, C.CallSiteCol, Step.Why + ' is reachable from ' + Where + ': ' + Entry +
-          CHAIN_ARROW + Step.Chain + DispatchNote(Step.Chain) + NO_DESKTOP);
+        if Need = '' then Need:= OwnerClassOf(AStore, Step.SymId);
+        Push(L.OtherId, Head, True, NeedId(Need));
       end;
+      IsCtor:= (Step.Need <> 0) and (AMemo.SymbolOf(Step.SymId).Kind = skConstructor);
+      StepName:= AMemo.SymbolOf(Step.SymId).Name;
+      var Sites: TArray<TReachSite>:= AMemo.SitesOf(Step.SymId);
+      for var I: Integer:= 0 to High(Sites) do
+      begin
+        if Step.Dispatch and AMemo.IsInherited(Sites[I]) then Continue;
+        Need:= Needs[Step.Need];
+        // 2.3 UIREACH23: follow a constructor call only when it can build an object of the required class
+        if IsCtor and not AMemo.CanBuild(Sites[I], StepName, Needs[Step.Need], Need) then Continue;
+        var Call: TResolvedCaller:= Sites[I].Call;
+        if (Call.EnclosingSymbolId <> 0) and Visited.TryGetValue(VisitKey(Call.EnclosingSymbolId, NeedId(Need)), Direct) and Direct then Continue;
+        if AMemo.EntryAt(Call, Where, Entry) then
+        begin
+          if IsReported(Call.FullPath, Call.CallSiteLine) then Continue;
+          var Chain: string:= ChainOf(Head);
+          Report(Call.FullPath, Call.CallSiteLine, Call.CallSiteCol, SeedOf(Head).Lead + ' is reachable from ' + Where + ': ' + Entry +
+            CHAIN_ARROW + Chain + DispatchNote(Chain) + NO_DESKTOP);
+        end
+        else if (AMemo.SymbolOf(Call.EnclosingSymbolId).Id <> 0)
+          and (AMemo.SymbolOf(Call.EnclosingSymbolId).Kind not in [skInitialization, skFinalization]) then
+          Push(Call.EnclosingSymbolId, Head, False, NeedId(Need));
+      end;
+      Inc(Head);
     end;
   finally
-    Families.Free;
-    Queue.Free;
+    NeedIds.Free;
+    Needs.Free;
+    Steps.Free;
     Visited.Free;
     Emitted.Free;
   end;
@@ -714,6 +939,7 @@ var
   Services, Skip: TDictionary<string, Boolean>;
   Entries: TApp2Entries;
   Lines: TDictionary<string, TArray<string>>;
+  Memo: TReachMemo;
   Seeds: TList<TApp2Seed>;
   Dialogs: TList<TApp2Seed>;  // 2.5: the Dialog seeds, the host walk's
   S: TApp2Seed;
@@ -737,6 +963,7 @@ begin
   Entries.Programs:= TDictionary<string, string>.Create;
   Entries.Inits:= TList<TApp2InitUnit>.Create;
   Lines:= TDictionary<string, TArray<string>>.Create;
+  Memo:= TReachMemo.Create(AStore, Entries, Lines);
   try
     try
       for P in AFilePaths do
@@ -778,7 +1005,7 @@ begin
         for S in Seeds do
           if S.Dialog then Dialogs.Add(S);
       end;
-      if AHost then WalkReach(AStore, Entries, Dialogs, Lines, Skip, APP2_RULE_UI_CALL, Acc);
+      if AHost then WalkReach(AStore, Entries, Dialogs, Memo, Skip, APP2_RULE_UI_CALL, Acc);
       if AReach then
       begin
         for F in Acc do Skip.AddOrSetValue(LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine), True);
@@ -786,7 +1013,7 @@ begin
           Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_SERVICE_MAIN + TPath.GetFileNameWithoutExtension(Item.Path));
         for Item in Programs do AddInitUnits(Item.Src, Units, RUNS_CONSOLE, Entries.Inits);
         for Item in SvcPrograms do AddInitUnits(Item.Src, Units, RUNS_SERVICE, Entries.Inits);
-        WalkReach(AStore, Entries, Seeds, Lines, Skip, APP2_RULE_UI_REACH, Acc);
+        WalkReach(AStore, Entries, Seeds, Memo, Skip, APP2_RULE_UI_REACH, Acc);
       end;
       Result:= Acc.ToArray;
     finally
@@ -797,6 +1024,7 @@ begin
   finally
     Dialogs.Free;
     Seeds.Free;
+    Memo.Free;
     Lines.Free;
     Entries.Inits.Free;
     Entries.Programs.Free;
