@@ -5,13 +5,15 @@ unit uHost;
 interface
 
 uses
-  Vcl.Controls, Vcl.Forms, uWide;
+  Vcl.Controls, Vcl.Forms, FireDAC.VCLUI.Controls, uWide;
 
 type
   THostForm = class(TForm)
     HitPart: TWidePart;
     OkPart: TWidePart;
     OkCodePart: TWidePart;
+    Tree: TFDGUIxFormsPanelTree;
+    OkTreePart: TWidePart;
     procedure FormCreate(Sender: TObject);
   end;
 

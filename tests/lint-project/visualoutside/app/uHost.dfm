@@ -25,4 +25,18 @@ object HostForm: THostForm
     Height = 100
     TabOrder = 2
   end
+  object Tree: TFDGUIxFormsPanelTree
+    Left = 300
+    Top = 0
+    Width = 100
+    Height = 100
+    TabOrder = 3
+    inline OkTreePart: TWidePart
+      Left = 0
+      Top = 0
+      Width = 90
+      Height = 90
+      TabOrder = 0
+    end
+  end
 end

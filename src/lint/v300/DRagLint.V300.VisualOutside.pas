@@ -21,7 +21,9 @@ interface
 uses
   System.Generics.Collections,
   DRagLint.Core.Model,
-  DRagLint.V151.Api;
+  DRagLint.V151.Api,
+  DRagLint.V300.VisualRun,
+  DRagLint.Visual.Simulate;
 
 const
   /// <summary>Rule id: a control reaches past the client area of its parent.</summary>
@@ -40,6 +42,10 @@ type
     /// <returns>One finding per control, on its line in the form file; one 'info' finding 'NOT RUN' when the class table is
     /// missing or damaged.</returns>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+    /// <summary>The rule for one form at a time, as SimulateChange needs it.</summary>
+    /// <param name="pRun">The forms of the project; not owned, must live longer than the result.</param>
+    /// <returns>The check. A control whose text cannot be placed is given to TVisualLook.AddNotJudged with the reason.</returns>
+    class function CheckOf(const pRun: TVisualRun): IVisualCheck; static;
   end;
 
 implementation
@@ -52,7 +58,6 @@ uses
   DRagLint.Report.FormTree,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
-  DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts,
   DRagLint.Visual.Model;
 
@@ -78,14 +83,14 @@ const
     'OR LOWER(r.name_text) IN (''setbounds'', ''scaleby'', ''changescale'')';
 
 type
-  TOutsideCheck = class
+  TOutsideCheck = class(TInterfacedObject, IVisualCheck)
   strict private
-    FHold: IVisualRunHold;  // dl:ok field-could-be-local@bdae -- REVIEWED 2026-12-27 INT30: the interface reference keeps the shared run alive as long as the check uses it
-    FRun: TVisualRun; { of FHold }
+    FRun: TVisualRun;
+    FLook: TVisualLook; { while Look runs, else nil }
     { the unit in lower case, '|' and the component, '' for the form itself; True when code sets the size, False for the place only }
     FMoves: TDictionary<string, Boolean>;
-    FFindings: TList<TLintFinding>;
-    procedure LoadMoves(const pCtx: TV151ProjectCtx);
+    FFindings: TList<TVisualFinding>;
+    procedure LoadMoves;
     procedure AddMove(const pPath, pReceiver: string; pSize: Boolean);
     procedure AddName(const pKey: string; pSize: Boolean);
     function MovedInCode(const pForm: TVisualForm; const pObj: TVisualObject; pSizeOnly: Boolean): Boolean;
@@ -97,8 +102,9 @@ type
     function LostInFrame(const pForm: TVisualForm; const pObj: TVisualObject; const pOwn: TPoint): TPoint;
     procedure CheckFrame(const pForm: TVisualForm; const pFrame: TVisualObject);
   public
-    constructor Create(const pCtx: TV151ProjectCtx);
+    constructor Create(const pRun: TVisualRun);
     destructor Destroy; override;
+    procedure Look(const pForm: TVisualForm; const pLook: TVisualLook);
     function Run: TArray<TLintFinding>;
   end;
 
@@ -174,14 +180,13 @@ begin
 end;
 { ---------- code ---------- }
 
-constructor TOutsideCheck.Create(const pCtx: TV151ProjectCtx);
+constructor TOutsideCheck.Create(const pRun: TVisualRun);
 begin
   inherited Create;
-  FFindings:= TList<TLintFinding>.Create;
+  FFindings:= TList<TVisualFinding>.Create;
   FMoves:= TDictionary<string, Boolean>.Create;
-  FHold:= TVisualSharing.Take(pCtx);
-  FRun:= FHold.Run;
-  LoadMoves(pCtx);
+  FRun:= pRun;
+  LoadMoves;
 end;
 
 destructor TOutsideCheck.Destroy;
@@ -191,9 +196,9 @@ begin
   inherited;
 end;
 
-procedure TOutsideCheck.LoadMoves(const pCtx: TV151ProjectCtx);
+procedure TOutsideCheck.LoadMoves;
 begin
-  var Index:= TIndexReader.Create(pCtx.Store);
+  var Index:= TIndexReader.Create(FRun.Project.Store);
   try
     if not Index.Ready then
       Exit;
@@ -292,7 +297,11 @@ begin
   var Place:= FRun.PlaceOf(pForm, pObj);
   pWholeOnly:= not Place.Known;
   if pWholeOnly then
+  begin
+    if FLook <> nil then
+      FLook.AddNotJudged(RULE_OUTSIDE_PARENT, pObj, Place.Why);
     Exit;
+  end;
   Result:= TRect.Intersect(Place.Ink, Place.Bounds);
   if Place.AutoSize then { the designer measured it too; a font that is larger here only does not count }
     Result:= TRect.Intersect(Result, pObj.Bounds.Rect);
@@ -309,23 +318,15 @@ begin
   begin
     if IsJudged(Obj) and CutsChildren(Obj.Parent) and PlacedHere(pForm, Obj) then
       CheckObject(pForm, Obj);
-    if (Obj.Parent <> nil) and SameText(Obj.Kind, 'inline') and CutsChildren(Obj) then
+    { a parent of the role layout gives the frame another size, or takes the panels out of it as TFDGUIxFormsPanelTree does }
+    if (Obj.Parent <> nil) and (Obj.Parent.Facts.Role <> vrLayout) and SameText(Obj.Kind, 'inline') and CutsChildren(Obj) then
       CheckFrame(pForm, Obj);
   end;
 end;
 
 procedure TOutsideCheck.AddFinding(const pForm: TVisualForm; const pObj: TVisualObject; const pText: string);
 begin
-  var Finding:= Default(TLintFinding);
-  Finding.RuleId:= RULE_OUTSIDE_PARENT;
-  Finding.Severity:= HINT;
-  Finding.FilePath:= pForm.Path;
-  Finding.StartLine:= pObj.Line;
-  Finding.StartCol:= 1;
-  Finding.EndLine:= pObj.Line;
-  Finding.EndCol:= 1;
-  Finding.Message:= pText;
-  FFindings.Add(Finding);
+  FFindings.Add(TVisualFinding.Make(RULE_OUTSIDE_PARENT, pForm, pObj, pText));
 end;
 
 function NameOf(const pObj: TVisualObject): string;
@@ -461,8 +462,38 @@ end;
 
 function TOutsideCheck.Run: TArray<TLintFinding>;
 begin
+  Result:= nil;
   FRun.ForEach(CheckForm);
-  Result:= FFindings.ToArray;
+  for var Found in FFindings do
+  begin
+    var Finding:= Default(TLintFinding);
+    Finding.RuleId:= Found.Rule;
+    Finding.Severity:= HINT;
+    Finding.FilePath:= Found.Path;
+    Finding.StartLine:= Found.Line;
+    Finding.StartCol:= 1;
+    Finding.EndLine:= Found.Line;
+    Finding.EndCol:= 1;
+    Finding.Message:= Found.Text;
+    Result:= Result + [Finding];
+  end;
+end;
+
+procedure TOutsideCheck.Look(const pForm: TVisualForm; const pLook: TVisualLook);
+begin
+  FFindings.Clear;
+  FLook:= pLook;
+  try
+    CheckForm(pForm);
+    pLook.Findings.AddRange(FFindings);
+  finally
+    FLook:= nil;
+  end;
+end;
+
+class function TV300VisualOutsideRules.CheckOf(const pRun: TVisualRun): IVisualCheck;
+begin
+  Result:= TOutsideCheck.Create(pRun);
 end;
 
 class procedure TV300VisualOutsideRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -477,7 +508,8 @@ begin
   if not ACtx.Wants(RULE_OUTSIDE_PARENT) or (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then
     Exit;
   try
-    var Check:= TOutsideCheck.Create(ACtx);
+    var Hold:= TVisualSharing.Take(ACtx);
+    var Check:= TOutsideCheck.Create(Hold.Run);
     try
       Result:= Check.Run;
     finally

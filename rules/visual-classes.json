@@ -49,6 +49,7 @@
     "TRzDBLabel": {"role": "data-text"},
     "TRzLine": {"role": "decoration"},
     "TRzSeparator": {"role": "decoration"},
+    "TFDGUIxFormsPanelTree": {"role": "layout", "why": "mounts the panels of a frame in itself, one below the other"},
     "TRzSplitter": {"role": "layout", "why": "its children belong to one of two panes"},
     "TRzStatusBar": {"role": "bar"},
     "TRzTabSheet": {"role": "page"},

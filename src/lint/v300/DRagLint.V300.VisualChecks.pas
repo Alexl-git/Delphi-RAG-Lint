@@ -18,11 +18,12 @@ implementation
 
 uses
   DRagLint.V300.VisualCut,
+  DRagLint.V300.VisualOutside,
   DRagLint.V300.VisualOverlap;
 
 function AllVisualChecks(const pRun: TVisualRun): TArray<IVisualCheck>;
 begin
-  Result:= [TV300VisualCutRules.CheckOf(pRun), TV300VisualOverlapRules.CheckOf(pRun)];
+  Result:= [TV300VisualCutRules.CheckOf(pRun), TV300VisualOverlapRules.CheckOf(pRun), TV300VisualOutsideRules.CheckOf(pRun)];
 end;
 
 end.
