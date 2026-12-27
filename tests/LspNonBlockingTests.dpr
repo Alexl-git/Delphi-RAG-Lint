@@ -65,7 +65,8 @@ uses
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DragLint.Plugin.MessageLoop in '..\src\delphi-plugin\DragLint.Plugin.MessageLoop.pas';
 
 const
   BIG_FRAME   = 64 * 1024;
