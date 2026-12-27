@@ -2226,6 +2226,17 @@ end;
   Iterates ALL params of ALL rules; no Break after first match.
   ============================================================ }
 
+{ The lists of rules in the file now; empty for a file that cannot be read: MaySave tells the user about it. }
+function SeenRuleLists(const pPath: string): TRuleLists;
+begin
+  try
+    Result:= TLintConfigWriter.ReadRuleLists(pPath);
+  except
+    on ESettingsUnreadable do Result:= Default(TRuleLists);
+    on EFileNotJson do Result:= Default(TRuleLists);
+  end;
+end;
+
 procedure TLintOptionsFrame.Save;
 var
   CP   : string       ;
@@ -2246,8 +2257,11 @@ begin
     TellUser(NotSavedText('The rules are not loaded.', PRESS_RELOAD));
     Exit;
   end;
-  if not MaySave then Exit;
   CP:= CfgPath;
+  var Seen: TRuleLists:= Default(TRuleLists);
+  { before the question: a rule that another program disables from here on keeps its entry }
+  if FUnread.Why = '' then Seen:= SeenRuleLists(CP);
+  if not MaySave then Exit;
 
   { Baseline from the currently-displayed config so a search filter or loaded
     profile does not overwrite unrendered rules with stale on-disk values.
@@ -2350,7 +2364,7 @@ begin
   if SameText(Target, BASE_NAME) then Target:= '';
   if not MayReplace(Target) then Exit;
   if Target = '' then
-    TLintConfigWriter.SaveToFile(CP, Cfg)
+    TLintConfigWriter.SaveToFile(CP, Cfg, Seen)
   else
   begin
     TLintConfigWriter.SaveToProfile(CP, Target, Cfg);

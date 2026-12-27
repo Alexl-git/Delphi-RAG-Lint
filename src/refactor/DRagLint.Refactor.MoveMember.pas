@@ -161,7 +161,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
 
 const
   CRoutineKinds: array[0..4] of string = ('function', 'procedure', 'method', 'constructor', 'destructor');
@@ -404,7 +404,7 @@ begin
     Result.Connection:= FConn;
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do
-      Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
+      BindParam(Result.ParamByName(Chr(Ord('a') + I)), pArgs[I]);
     Result.Open;
   except
     Result.Free;

@@ -1140,8 +1140,8 @@
     "version": "2.7.0"
   },
   "features/rename-symbol.md": {
-    "hash": "fe07cd475408d1ea0c808095d524ae4e20ee1a00443d9ae2993a34633f425dfc",
-    "version": "2.8.0"
+    "hash": "acff9ae64e5115f787f2c98e62817b5615851ea948904389282ee0c511875a80",
+    "version": "2.9.0"
   },
   "features/repair-order.md": {
     "hash": "8be75df80b75ee2c1f5ee653b661fe9507e6ab17f6cdacacffc761a5380154c6",
@@ -1620,8 +1620,8 @@
     "version": "2.8.0"
   },
   "features/v152-disable-rule.md": {
-    "hash": "99c776bc9e6bdcd1c4db83c250a973e722a9ce878dd480ea40608b911490f4dd",
-    "version": "2.8.0"
+    "hash": "fe2f13d4ded98d69b5c7f749e8945168b0d970149d3ac2d46ddee062093ccfa3",
+    "version": "2.9.0"
   },
   "features/v152-docpol.md": {
     "hash": "1bd401bdfca183b30e0199a7b7bd439f155987c39a84a660b7a7fd6e2600b9b8",
@@ -1900,7 +1900,7 @@
     "version": "2.8.0"
   },
   "features/v290-call-rules.md": {
-    "hash": "c5f77038c5f33b64878c96e6491143f35d8d664401ef056420771637a0892382",
+    "hash": "aff9a52412ad775a68a49d3dd0c70d9202184cea9651ebda282c859168021456",
     "version": "2.9.0"
   },
   "features/v290-fact-rules.md": {

@@ -6,6 +6,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.10.0 -- unreleased
 
 ### Small repairs
+- A comment block that is written again keeps the line ends of its old lines in a file with mixed ends (`document`, `doc-drift`, `missing-doc`, `doc-engine-refresh`).
+- `repo gen-param-array` writes its block with the line ends of the unit.
+- `change-signature`, `create-overload`, `extract-interface`, `extract-superclass`, `move-member` and `rename` take names with letters outside ASCII, in ANSI, UTF-8 and UTF-16 files. `rename` refuses when such a name is also written in another case.
+- `rules disable` and `rules enable`, the settings page of the lint rules: two programs that change the lists at the same moment both keep their change. A 2.9 program that saves the same file is held off.
+- `parameter-always-same-value` (off) no longer reports a parameter that a wrapper took over from a Windows or RTL routine.
+- `datamodule split`: the new CreateForm line has the indent of the line before it, whatever comment stands there.
+- `document` on a UTF-16 unit keeps a caller that stands in code this project leaves out.
+- IDE: a run that is cancelled while it starts is asked to stop until it listens; before, it was killed after the grace.
+- `ask wiring` and `container-map` show `RegisterType<IFoo, TFoo>`; before, only `RegisterType<TFoo>.Implements<IFoo>` was read.
 - `exception-escapes-thread` also reports a `try..except` that raises again or handles only some classes.
 - `lint --fix` no longer counts a fix as applied that it left for the next run.
 - Fixes that are always built refuse `--no-compile-gate` instead of ignoring it.

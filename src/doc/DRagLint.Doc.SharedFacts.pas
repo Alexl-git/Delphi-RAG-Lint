@@ -2306,6 +2306,7 @@ var
   Row  : TPpRegionRow;
   Path : string;
   Src  : string;
+  Bytes: TBytes;
   Lines: TArray<string>;
   Sb   : TStringBuilder;
   L    : Integer;
@@ -2319,10 +2320,12 @@ begin
     Result.Unreadable:= True;
     Path:= AStore.GetFilePath(AFileId);
     try
-      Src:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Path));
+      Bytes:= TSourceFile.ReadAllBytes(Path);
+      Src:= TEncoding.ANSI.GetString(Bytes);
       if AStore.FileShaMatches(Path, THashSHA2.GetHashString(Src)) then
       begin
-        Lines:= Src.Split([#13#10, #10, #13]);
+        { the hash is of the ANSI text; the lines and names are those of the text as it is encoded (UTF-16, UTF-8) }
+        Lines:= ParsedText(Bytes, Src).Split([#13#10, #10, #13]);
         Sb:= TStringBuilder.Create;
         try
           for Row in Result.Ranges do

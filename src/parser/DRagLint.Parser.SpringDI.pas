@@ -178,10 +178,35 @@ begin
   Result := False;
 end;
 
+{ The two type arguments of `RegisterType<IFoo, TFoo>`: the service first, then the class that implements it. A comma
+  inside `<...>` of an argument separates nothing. False = one argument, or more than two. }
+function SplitServiceAndImpl(const ATypeArg: string; out AService, AImpl: string): Boolean;
+var
+  Depth, At, I: Integer;
+begin
+  Depth := 0;
+  At := 0;
+  for I := 1 to Length(ATypeArg) do
+    case ATypeArg[I] of
+      '<': Inc(Depth);
+      '>': Dec(Depth);
+      ',':
+        if Depth = 0 then
+        begin
+          if At > 0 then Exit(False);
+          At := I;
+        end;
+    end;
+  AService := Trim(Copy(ATypeArg, 1, At - 1));
+  AImpl := Trim(Copy(ATypeArg, At + 1, MaxInt));
+  Result := (AService <> '') and (AImpl <> '');
+end;
+
 function ClassifyDiChain(const AChain: TArray<TDiChainLink>;
   out ABinding: TDiBinding; out AResolveInterface: string;
   out AUnresolvedMethod: string; const AReceiver: string): TDiOutcome;
 var
+  Service, Impl: string;
   RegLink, IntfLink, ResLink: TDiChainLink;
   Verb: string;
 begin
@@ -192,14 +217,18 @@ begin
   if Length(AChain) = 0 then
     Exit;
 
-  // (1) Registration: RegisterType<TImpl> + (Implements<IIntf> | legacy As<IIntf>).
+  // (1) Registration: RegisterType<TImpl> + (Implements<IIntf> | legacy As<IIntf>), or RegisterType<IIntf, TImpl>.
   if FindLink(AChain, 'RegisterType', RegLink) and (RegLink.TypeArg <> '') then
   begin
     if (not (FindLink(AChain, 'Implements', IntfLink) and (IntfLink.TypeArg <> ''))) then
       FindLink(AChain, 'As', IntfLink);
+    if not SplitServiceAndImpl(RegLink.TypeArg, Service, Impl) then
+      Impl := RegLink.TypeArg
+    else if IntfLink.TypeArg = '' then
+      IntfLink.TypeArg := Service;
     if IntfLink.TypeArg <> '' then
     begin
-      ABinding.ImplName := RegLink.TypeArg;
+      ABinding.ImplName := Impl;
       ABinding.InterfaceName := IntfLink.TypeArg;
       if HasLink(AChain, 'AsSingletonPerThread') then
         ABinding.Lifetime := DI_LIFETIME_SINGLETON_PER_THREAD

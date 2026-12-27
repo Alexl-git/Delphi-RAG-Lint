@@ -16,7 +16,7 @@ interface
 
 uses
   System.Generics.Collections,
-  FireDAC.Comp.Client,
+  FireDAC.Comp.Client, FireDAC.Stan.Param,
   DRagLint.Core.Interfaces;
 
 type
@@ -120,6 +120,12 @@ type
     function FirstGap: string;
   end;
 
+/// <summary>Gives a query parameter its value; a text keeps its letters outside ASCII.</summary>
+/// <param name="pParam">The parameter.</param>
+/// <param name="pValue">The value.</param>
+/// <remarks>TFDParam.Value and AsString pass a text in the ANSI code page of the machine: a name with other letters is never found.</remarks>
+procedure BindParam(const pParam: TFDParam; const pValue: Variant);
+
 /// <summary>Opens a read query on an index connection.</summary>
 /// <param name="pConn">The connection.</param>
 /// <param name="pSql">One SELECT; its parameters are named :a, :b, ... in the order of pArgs.</param>
@@ -149,6 +155,12 @@ const
     'Vcl.Shell', 'Vcl.Touch', 'Data', 'Data.Win', 'Datasnap', 'Web', 'Soap', 'Xml', 'Bde', 'FireDAC', 'FMX', 'REST');
   CVirtualWords: array[0..3] of string = ('virtual', 'dynamic', 'abstract', 'override');
 
+procedure BindParam(const pParam: TFDParam; const pValue: Variant);
+begin
+  if VarIsStr(pValue) then pParam.AsWideString:= VarToStr(pValue)
+  else pParam.Value:= pValue;
+end;
+
 function OpenCsQuery(const pConn: TFDConnection; const pSql: string; const pArgs: array of Variant): TFDQuery;
 begin
   Result:= TFDQuery.Create(nil);
@@ -156,7 +168,7 @@ begin
     Result.Connection:= pConn;
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do
-      Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
+      BindParam(Result.ParamByName(Chr(Ord('a') + I)), pArgs[I]);
     Result.Open;
   except
     Result.Free;

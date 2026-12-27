@@ -126,7 +126,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.StrUtils, System.RegularExpressions,
   System.Generics.Collections,
-  DRagLint.Refactor.CompileGate, DRagLint.Refactor.RedundantCast;
+  DRagLint.Core.Encoding, DRagLint.Refactor.CompileGate, DRagLint.Refactor.RedundantCast;
 
 const
   CNotNames: array[0..15] of string = ('array', 'of', 'const', 'var', 'out', 'set', 'file', 'packed', 'record', 'procedure',
@@ -141,7 +141,7 @@ end;
 function TypePositionNames(const pMasked: string): TArray<string>;
 begin
   Result:= nil;
-  var IdentRx:= TRegEx.Create('^' + CIdent);
+  var IdentRx:= TRegEx.Create(NamePattern('^' + CIdent));
   var SpaceRx:= TRegEx.Create('\s+');
   var Angle:= 0;
   var PrevWord:= '';
@@ -150,7 +150,7 @@ begin
   while I <= Length(pMasked) do
   begin
     var C:= pMasked[I];
-    if CharInSet(C, ['A'..'Z', 'a'..'z', '_']) then
+    if IsNameStart(C) then
     begin
       var M:= IdentRx.Match(Copy(pMasked, I, MaxInt));
       var Name:= SpaceRx.Replace(M.Value, '');
@@ -187,23 +187,23 @@ end;
 function InterfaceUsesUnits(const pMasked: string): TArray<string>;
 begin
   Result:= nil;
-  var Intf:= TRegEx.Match(pMasked, '\binterface\b', [roIgnoreCase]);
+  var Intf:= TRegEx.Match(pMasked, NamePattern('\binterface\b'), [roIgnoreCase]);
   var From:= 1;
   var Upto:= Length(pMasked) + 1;
   if Intf.Success then
   begin
     From:= Intf.Index + Intf.Length;
-    var Impl:= TRegEx.Match(pMasked, '\bimplementation\b', [roIgnoreCase]);
+    var Impl:= TRegEx.Match(pMasked, NamePattern('\bimplementation\b'), [roIgnoreCase]);
     if Impl.Success then Upto:= Impl.Index;
   end;
-  var U:= TRegEx.Match(Copy(pMasked, From, Upto - From), '\buses\b', [roIgnoreCase]);
+  var U:= TRegEx.Match(Copy(pMasked, From, Upto - From), NamePattern('\buses\b'), [roIgnoreCase]);
   if U.Success then Result:= ClauseUnits(pMasked, From + U.Index - 1 + U.Length);
 end;
 
 function AllUsesUnits(const pMasked: string): TArray<string>;
 begin
   Result:= nil;
-  for var U in TRegEx.Matches(pMasked, '\buses\b', [roIgnoreCase]) do
+  for var U in TRegEx.Matches(pMasked, NamePattern('\buses\b'), [roIgnoreCase]) do
     for var N in ClauseUnits(pMasked, U.Index + U.Length) do AddOnce(Result, N);
 end;
 
@@ -219,7 +219,7 @@ begin
   pNew:= pText;
   var Src:= TMaskedSource.CreateFromText(pText);
   try
-    var U:= TRegEx.Match(Src.Masked, '\buses\b', [roIgnoreCase]);
+    var U:= TRegEx.Match(Src.Masked, NamePattern('\buses\b'), [roIgnoreCase]);
     if not U.Success then Exit(False);
     var From:= U.Index + U.Length;
     var Semi:= PosEx(';', Src.Masked, From);
@@ -260,7 +260,7 @@ begin
   pNew:= pText;
   Result:= True;
   if TRegEx.IsMatch(pText, '<DCCReference\s+Include="' + TRegEx.Escape(pRelPath) + '"', [roIgnoreCase]) then Exit;
-  var Refs:= TRegEx.Matches(pText, '^([ \t]*)<DCCReference\b[^>]*?(/>|>[\s\S]*?</DCCReference>)', [roIgnoreCase, roMultiLine]);
+  var Refs:= TRegEx.Matches(pText, NamePattern('^([ \t]*)<DCCReference\b[^>]*?(/>|>[\s\S]*?</DCCReference>)'), [roIgnoreCase, roMultiLine]);
   if Refs.Count > 0 then
   begin
     var Last:= Refs[Refs.Count - 1];
@@ -276,7 +276,7 @@ end;
 
 function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew, pWhy: string): Boolean;
 const
-  LINE_START_RX = '^([ \t]*)Application\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*(\w+)\s*\)\s*;[^\r\n]*';
+  LINE_START_RX = '^[ \t]*Application\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*(\w+)\s*\)\s*;[^\r\n]*';
 begin
   pNew:= pText;
   pWhy:= 'no Application.CreateForm in the project file to follow';
@@ -285,7 +285,13 @@ begin
   var Edits:= TList<TPair<Integer, string>>.Create;
   try
     var M:= Src.Masked;
-    if TRegEx.IsMatch(M, '\bCreateForm\s*\(\s*\w+\s*,\s*' + pVar + '\s*\)', [roIgnoreCase]) then
+    { a comment before a statement is blank in M: a new line gets the blanks of the line, not the width of the comment }
+    var IndentOf: TFunc<Integer, string>:= function(pLine: Integer): string
+      begin
+        var Line:= Copy(pText, Src.Starts[pLine], Src.LineEnd(pLine) - Src.Starts[pLine]);
+        Result:= Copy(Line, 1, Length(Line) - Length(TrimLeft(Line)));
+      end;
+    if TRegEx.IsMatch(M, NamePattern('\bCreateForm\s*\(\s*\w+\s*,\s*' + pVar + '\s*\)'), [roIgnoreCase]) then
     begin
       pWhy:= '';
       Exit(True);
@@ -293,7 +299,7 @@ begin
     if pAfterVar <> '' then
     begin
       var RxTerm:= TRegEx.Create('^[ \t]*;');
-      for var C in TRegEx.Matches(M, '\bApplication\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*' + pAfterVar + '\s*\)', [roIgnoreCase]) do
+      for var C in TRegEx.Matches(M, NamePattern('\bApplication\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*' + pAfterVar + '\s*\)'), [roIgnoreCase]) do
       begin
         var LineNo:= Src.LineOf(C.Index);
         var Term:= RxTerm.Match(Copy(M, C.Index + C.Length, MaxInt));
@@ -303,18 +309,18 @@ begin
           Exit(False);
         end;
         var At:= C.Index + C.Length + Term.Length;
-        var Indent:= Copy(M, Src.Starts[LineNo], C.Index - Src.Starts[LineNo]);
-        if (Trim(Indent) = '') and (Trim(Copy(M, At, Src.LineEnd(LineNo) - At)) = '') then
-          Edits.Add(TPair<Integer, string>.Create(Src.LineEnd(LineNo), pEol + Indent + Stmt))
+        var Before:= Copy(M, Src.Starts[LineNo], C.Index - Src.Starts[LineNo]);
+        if (Trim(Before) = '') and (Trim(Copy(M, At, Src.LineEnd(LineNo) - At)) = '') then
+          Edits.Add(TPair<Integer, string>.Create(Src.LineEnd(LineNo), pEol + IndentOf(LineNo) + Stmt))
         else Edits.Add(TPair<Integer, string>.Create(At, ' ' + Stmt));
       end;
     end;
     if Edits.Count = 0 then
     begin
-      var Lines:= TRegEx.Matches(M, LINE_START_RX, [roIgnoreCase, roMultiLine]);
+      var Lines:= TRegEx.Matches(M, NamePattern(LINE_START_RX), [roIgnoreCase, roMultiLine]);
       if Lines.Count = 0 then Exit(False);
       var Last:= Lines[Lines.Count - 1];
-      Edits.Add(TPair<Integer, string>.Create(Last.Index + Last.Length, pEol + Last.Groups[1].Value + Stmt));
+      Edits.Add(TPair<Integer, string>.Create(Last.Index + Last.Length, pEol + IndentOf(Src.LineOf(Last.Index)) + Stmt));
     end;
     pWhy:= '';
     Result:= True;
@@ -401,7 +407,7 @@ end;
 
 function IsUnitName(const pName: string): Boolean;
 begin
-  Result:= TRegEx.IsMatch(pName, '^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$');
+  Result:= TRegEx.IsMatch(pName, NamePattern('^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$'));
 end;
 
 end.
