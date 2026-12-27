@@ -72,6 +72,7 @@ implementation
 
 procedure DoWork;
 begin
+  raise Exception.Create('work');
 end;
 
 procedure TUseWorker.Execute; // LIB-ONLY-THREAD

@@ -8,18 +8,24 @@ interface
 uses
   DRagLint.Report.FormCheck; // dl:unit DRagLint.Report.FormCheck accepted -- the title of the page is the name of the check, owned by the report
 
+const
+  /// <summary>One page with every form.</summary>
+  ALL_FORMS = -1;
+
 /// <summary>The page as one HTML document.</summary>
 /// <param name="pReport">The report, built with pictures.</param>
+/// <param name="pOnly">Index into Forms: a page with this form alone; ALL_FORMS = one page with every form.</param>
 /// <returns>7-bit text; style and pictures are inside and nothing is fetched. The page follows the light or dark setting of the reader; the
 /// pictures keep the colours of a Windows form.</returns>
 /// <remarks>Each place is a draglint:// link.</remarks>
-function FormCheckHtml(const pReport: TFormCheckReport): string;
+function FormCheckHtml(const pReport: TFormCheckReport; pOnly: Integer = ALL_FORMS): string;
 
 implementation
 
 uses
   System.SysUtils,
   DRagLint.Charts.Text,
+  DRagLint.Report.FormCheckName,
   DRagLint.Site.Html;
 
 const
@@ -43,23 +49,29 @@ type
   TFormCheckPage = class
   strict private
     FReport: TFormCheckReport;
+    FOnly: Integer;
     FText: TStringBuilder;
     class function Counted(pCount: Integer; const pOne, pMany: string): string; static;
+    function IsAlone: Boolean;
+    function Summary: string;
+    procedure AddWhatIf;
     procedure AddOverview;
     procedure AddFinding(const pForm: TFormCheckForm; const pFinding: TFormCheckFinding; pFormNo: Integer);
+    procedure AddLines(const pHeading: string; const pLines: TArray<string>);
     procedure AddForm(pIndex: Integer);
     procedure AddNamed(const pHeading: string; const pItems: TArray<string>);
     procedure AddRules;
   public
-    constructor Create(const pReport: TFormCheckReport);
+    constructor Create(const pReport: TFormCheckReport; pOnly: Integer);
     destructor Destroy; override;
     function Build: string;
   end;
 
-constructor TFormCheckPage.Create(const pReport: TFormCheckReport);
+constructor TFormCheckPage.Create(const pReport: TFormCheckReport; pOnly: Integer);
 begin
   inherited Create;
   FReport:= pReport;
+  FOnly:= pOnly;
   FText:= TStringBuilder.Create;
 end;
 
@@ -74,10 +86,41 @@ begin
   Result:= Format('%d %s', [pCount, if pCount = 1 then pOne else pMany]);
 end;
 
+function TFormCheckPage.IsAlone: Boolean;
+begin
+  Result:= (FOnly <> ALL_FORMS) or (Length(FReport.Forms) = 1);
+end;
+
+{ `3 findings in 2 forms`, `3 findings` of one form; with a change the new ones too }
+function TFormCheckPage.Summary: string;
+begin
+  var Count:= FReport.FindingCount;
+  var Made:= FReport.NewCount;
+  if FOnly <> ALL_FORMS then
+  begin
+    Count:= Length(FReport.Forms[FOnly].Findings);
+    Made:= 0;
+    for var Finding in FReport.Forms[FOnly].Findings do
+      if Finding.Change = FORM_CHANGE_NEW then
+        Inc(Made);
+  end;
+  Result:= Counted(Count, 'finding', 'findings');
+  if FReport.WhatIf <> nil then
+    Result:= Result + Format(' (%d new)', [Made]);
+  if not IsAlone then
+    Result:= Result + ' in ' + Counted(Length(FReport.Forms), 'form', 'forms');
+end;
+
+procedure TFormCheckPage.AddWhatIf;
+begin
+  if FReport.WhatIf <> nil then
+    FText.AppendFormat('<p>What if: %s. The pictures show the changed forms; nothing was written.</p>', [HtmlEscape(string.Join('; ', FReport.WhatIf))]);
+end;
+
 { The forms with findings, each a link to its picture; not needed for one form. }
 procedure TFormCheckPage.AddOverview;
 begin
-  if Length(FReport.Forms) < 2 then
+  if IsAlone then
     Exit;
   FText.Append('<section><h2>Forms with findings</h2><table><tr><th>Form</th><th>Findings</th><th>File</th></tr>' + LF);
   var Clean:= 0;
@@ -100,11 +143,25 @@ begin
     FText.AppendFormat('<a class="no" href="#f%dm%d">%1:d</a>', [pFormNo, pFinding.No])
   else
     FText.AppendFormat('<span class="no">%d</span>', [pFinding.No]);
+  if pFinding.Change = FORM_CHANGE_NEW then
+    FText.Append('<b>new</b> ')
+  else if pFinding.Change = FORM_CHANGE_UNSURE then
+    FText.Append('<b>not judged before</b> ');
   FText.AppendFormat('%s <span class="rule">%s, <a href="%s">line %d</a>', [HtmlEscape(pFinding.Message), HtmlEscape(pFinding.Rule), RowHref(pForm.Path, pFinding.Line),
     pFinding.Line]);
   if pFinding.Picture < 0 then
     FText.Append('; not in the picture: ').Append(HtmlEscape(if pFinding.Frame.Known then 'its page is hidden' else pFinding.Frame.Why));
   FText.Append('</span></li>' + LF);
+end;
+
+procedure TFormCheckPage.AddLines(const pHeading: string; const pLines: TArray<string>);
+begin
+  if pLines = nil then
+    Exit;
+  FText.AppendFormat('<p><b>%s</b></p><ul>', [HtmlEscape(pHeading)]);
+  for var Line in pLines do
+    FText.Append('<li>').Append(HtmlEscape(Line)).Append('</li>' + LF);
+  FText.Append('</ul>');
 end;
 
 procedure TFormCheckPage.AddForm(pIndex: Integer);
@@ -127,6 +184,8 @@ begin
   end
   else
     FText.Append('<p>No findings.</p>');
+  AddLines('No longer a finding', Form.Gone);
+  AddLines('Notes', Form.Notes);
   FText.Append('</div></div></section>' + LF);
 end;
 
@@ -150,25 +209,29 @@ end;
 
 function TFormCheckPage.Build: string;
 begin
-  var Subject:= if Length(FReport.Forms) = 1 then FReport.Forms[0].Name else ChangeFileExt(ExtractFileName(FReport.DbPath), '');
+  var Subject:= if FOnly <> ALL_FORMS then FReport.Forms[FOnly].Name else if IsAlone then FReport.Forms[0].Name else ChangeFileExt(ExtractFileName(FReport.DbPath), '');
   FText.AppendFormat('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s: %s</title><style>' + LF,
     [FORM_CHECK_TITLE, HtmlEscape(Subject)]);
   FText.Append(PAGE_STYLE).Append(LF + '</style></head><body>' + LF);
-  FText.AppendFormat('<header><h1>%s: %s</h1><p class="muted">%s in %s. Drawn from the form files, not from the running program: colours, images and data are missing.</p></header><main>' + LF,
-    [FORM_CHECK_TITLE, HtmlEscape(Subject), Counted(FReport.FindingCount, 'finding', 'findings'), Counted(Length(FReport.Forms), 'form', 'forms')]);
+  FText.AppendFormat('<header><h1>%s: %s</h1><p class="muted">%s. Drawn from the form files, not from the running program: colours, images and data are missing.</p>' + LF,
+    [FORM_CHECK_TITLE, HtmlEscape(Subject), Summary]);
+  AddWhatIf;
+  FText.Append('</header><main>' + LF);
   AddOverview;
   for var I:= 0 to High(FReport.Forms) do
-    AddForm(I);
-  AddNamed('Forms that could not be read', FReport.NotRead);
+    if (FOnly = ALL_FORMS) or (FOnly = I) then
+      AddForm(I);
+  if FOnly = ALL_FORMS then
+    AddNamed('Forms that could not be read', FReport.NotRead);
   AddNamed('Notes', FReport.Notes);
   AddRules;
   FText.Append('</main></body></html>' + LF);
   Result:= FText.ToString;
 end;
 
-function FormCheckHtml(const pReport: TFormCheckReport): string;
+function FormCheckHtml(const pReport: TFormCheckReport; pOnly: Integer): string;
 begin
-  var Page:= TFormCheckPage.Create(pReport);
+  var Page:= TFormCheckPage.Create(pReport, pOnly);
   try
     Result:= Page.Build;
   finally

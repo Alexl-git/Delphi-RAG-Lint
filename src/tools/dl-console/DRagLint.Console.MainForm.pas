@@ -21,6 +21,7 @@ uses
   DRagLint.Console.ChartsTab,
   DRagLint.Console.McpTab,
   DRagLint.Console.RuleTab,
+  DRagLint.Console.FormCheck,
   DRagLint.Console.SettingsTab,
   DRagLint.Console.FileTab,
   DRagLint.Console.Handover,
@@ -59,6 +60,7 @@ type
     tsSettings: TTabSheet;
     tsMcp: TTabSheet;
     tsRules: TTabSheet;
+    tsFormCheck: TTabSheet;
     mnuMain: TMainMenu;
     mniOptions: TMenuItem;
     mniAskBeforeWrites: TMenuItem;
@@ -96,6 +98,7 @@ type
     FSettingsTab: TDLSettingsTab;
     FMcpTab: TDLMcpTab;
     FRuleTab: TDLRuleTab;
+    FFormCheck: TDLFormCheckPage;
     FChartsTab: TDLChartsTab;
     FFileTab: TDLFileTab;
     FRequest: TDLRequest;
@@ -168,6 +171,7 @@ uses
   DRagLint.Console.OpenAt,
   DRagLint.Console.Show,
   DRagLint.Console.Ui,
+  DRagLint.Report.FormCheckName,
   DRagLint.UI.Theme,
   DragLint.Plugin.ThemeHook,
   DragLint.Plugin.HostContext;
@@ -229,6 +233,12 @@ begin
   FMcpTab.Align := alClient;
   FRuleTab := TDLRuleTab.CreateIn(tsRules, Ask);
   FRuleTab.Align := alClient;
+  tsFormCheck.Caption := FORM_CHECK_TITLE;
+  FFormCheck := TDLFormCheckPage.Create(Self);
+  FFormCheck.Parent := tsFormCheck;
+  FFormCheck.Align := alClient;
+  FFormCheck.OnStatus := RunStatus;
+  FFormCheck.OnFindHost := FChartsTab.FindViewHost;
   FRefresh := TButton.Create(Self);
   FRefresh.Name := 'btnRefreshShown';
   FRefresh.Caption := 'The index has changed. Refresh what is shown (F5)';
@@ -515,6 +525,7 @@ begin
   FChartsTab.Configure(FEngine, ProjectBar.Project, ProjectBar.Db);
   FFileTab.Configure(FEngine, ProjectBar.Db);
   FRuleTab.Configure(FEngine, ProjectBar.Db);
+  FFormCheck.Configure(FEngine, ProjectBar.Db);
   WatchIndex;
 end;
 

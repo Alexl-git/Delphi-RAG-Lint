@@ -201,7 +201,7 @@ begin
         end;
     for var J:= First to Next - 1 do
       if Rows[J].Depth = 0 then
-        Obj.SetProp(TVisualProp.FromRow(Rows[J], pSource.Path));
+        Obj.SetProp(TVisualProp.FromRow(Rows, J, pSource.Path));
   end;
 end;
 

@@ -15,6 +15,12 @@ type
     property Caption;
     property Font;
   end;
+  TCustomFrame = class(TScrollingWinControl)
+  end;
+  TFrame = class(TCustomFrame)
+  published
+    property Font;
+  end;
 
 implementation
 

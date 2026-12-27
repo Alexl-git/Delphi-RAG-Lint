@@ -594,6 +594,7 @@ begin
   Result.ResolvedPath:= '';
   Result.YadfVersion := '';
   Result.DiffText    := '';
+  Result.Declined    := False;
 
   if not TFile.Exists(AFile) then raise EYadfFormatError.CreateFmt('File not found: %s', [AFile]);
 

@@ -156,7 +156,7 @@ begin
     end;
     var PM: string:= NewProj(W, 'pm');
     SetEnvironmentVariable(EnvDelay, '60000');
-    SetEnvironmentVariable(EnvTimeout, '6000');
+    SetEnvironmentVariable(EnvTimeout, '20000'); { the kill must come after the schema is written: a debug engine needs 4.5 s of CPU for that }
     var RM: TDLProcResult;
     try
       RM:= Q(W, W.Deployed, ['query', '--name', 'FooMarker', '--project', PM + '\App.dpr']);
@@ -167,8 +167,8 @@ begin
     FRec.Add('M0: precondition -- the timed-out child left a DB file', TFile.Exists(Db(PM)), 'stderr=' + RM.StdErr.Trim);
     FRec.Add('M1: a timed-out build says the index is INCOMPLETE and how to finish it',
       TRegEx.IsMatch(RM.StdErr, 'INCOMPLETE.*drag-lint index --project', [roIgnoreCase]), 'stderr=' + RM.StdErr.Trim);
-    FRec.Add('M2: the timeout line names the elapsed wait (~6 s), not the 600 s constant',
-      TRegEx.IsMatch(RM.StdErr, 'did not finish within [5-9] s', [roIgnoreCase]) and not TRegEx.IsMatch(RM.StdErr, 'within 600 s', [roIgnoreCase]), 'stderr=' + RM.StdErr.Trim);
+    FRec.Add('M2: the timeout line names the elapsed wait (~20 s), not the 600 s constant',
+      TRegEx.IsMatch(RM.StdErr, 'did not finish within (?:19|2\d) s', [roIgnoreCase]) and not TRegEx.IsMatch(RM.StdErr, 'within 600 s', [roIgnoreCase]), 'stderr=' + RM.StdErr.Trim);
     FRec.Add('O: the timed-out auto-create names its own verb, not rename:',
       TRegEx.IsMatch(RM.StdErr, 'auto-create: reindex failed', [roIgnoreCase]) and not TRegEx.IsMatch(RM.StdErr, 'rename: reindex failed', [roIgnoreCase]), 'stderr=' + RM.StdErr.Trim);
     var RN0: TDLProcResult:= Q(W, W.Deployed, ['query', '--name', 'FooMarker', '--project', PA + '\App.dpr']);
@@ -198,7 +198,7 @@ initialization
     'H: the answer comes from that index, exit 0', 'I: usages --in --no-create -- nothing built, says how',
     'J: usages --in on a private engine copy -- nothing built', 'K: lsp --project on a deployed engine -- nothing built',
     'L: serve --project on a deployed engine -- nothing built', 'M0: precondition -- the timed-out child left a DB file',
-    'M1: a timed-out build says the index is INCOMPLETE and how to finish it', 'M2: the timeout line names the elapsed wait (~6 s), not the 600 s constant',
+    'M1: a timed-out build says the index is INCOMPLETE and how to finish it', 'M2: the timeout line names the elapsed wait (~20 s), not the 600 s constant',
     'O: the timed-out auto-create names its own verb, not rename:', 'N0: control -- a completed index draws no INCOMPLETE note',
     'N1: a later reader of the half-built index is told it is INCOMPLETE']);
   TDUnitX.RegisterTestFixture(TDLT4fs1AutocreateProjectDbTest);

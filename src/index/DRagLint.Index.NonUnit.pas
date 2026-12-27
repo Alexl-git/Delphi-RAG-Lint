@@ -38,9 +38,19 @@ function ClassifyNonUnit(const pPath, pSource: string): TNonUnitKind;
 /// <returns>inc-fragment, template, unit-without-interface, headless, or '' for nukNone.</returns>
 function NonUnitKindText(pKind: TNonUnitKind): string;
 
+/// <summary>2.10 R6: is this file an include of C or C++?</summary>
+/// <param name="pPath">The file; only an .inc is opened, and only its start is read.</param>
+/// <returns>True when the first thing after blanks and // lines is <c>/*</c>, a preprocessor line (#include, #ifdef ...),
+/// <c>namespace X {</c>, <c>template &lt;</c> or <c>extern "</c>: none of them can stand in Delphi source. False for another
+/// extension and for a file that cannot be read.</returns>
+/// <remarks>A Python or C++ package inside a project folder brings hundreds of generated .inc files. A walk leaves them out.</remarks>
+function IsCSourceInclude(const pPath: string): Boolean;
+
 implementation
 
 uses
+  System.Classes,
+  System.RegularExpressions,
   System.StrUtils,
   System.SysUtils;
 
@@ -231,6 +241,36 @@ const
   TEXTS: array[TNonUnitKind] of string = ('', 'inc-fragment', 'template', 'unit-without-interface', 'headless');
 begin
   Result:= TEXTS[pKind];
+end;
+
+function IsCSource(const pText: string): Boolean;
+const
+  { up to three characters of a byte-order mark first }
+  OPENS_AS_C = '\A[^\x00-\x7F]{0,3}\s*+(?://[^\n]*+\n\s*+)*+(?:/\*|#\s*(?:include|if|ifdef|ifndef|define|undef|pragma|error)\b|' +
+    '(?:inline\s+)?namespace\s+[\w:]*\s*\{|template\s*<|extern\s*")';
+begin
+  Result:= TRegEx.IsMatch(pText, OPENS_AS_C);
+end;
+
+function IsCSourceInclude(const pPath: string): Boolean;
+const
+  HEAD_BYTES = 8192; { a licence text in // lines fits }
+begin
+  Result:= False;
+  if not SameText(ExtractFileExt(pPath), '.inc') then Exit;
+  var Head: TBytes;
+  try
+    var Source: TFileStream:= TFileStream.Create(pPath, fmOpenRead or fmShareDenyNone);
+    try
+      SetLength(Head, HEAD_BYTES);
+      SetLength(Head, Source.Read(Head, 0, HEAD_BYTES));
+    finally
+      Source.Free;
+    end;
+  except  // dl:ok try-except-swallowed@0df8 -- the walk opens the file again and says what is wrong
+    on EStreamError do Exit;
+  end;
+  Result:= IsCSource(TEncoding.ANSI.GetString(Head));
 end;
 
 end.

@@ -33,6 +33,8 @@ type
     [Test] procedure Controller;
     /// <summary>A controller without a font leaves that of the parent; one that was not found makes the font unknown.</summary>
     [Test] procedure ControllerWithoutFont;
+    /// <summary>The default style controller of the program gives the font when neither the control nor its own controller has one.</summary>
+    [Test] procedure DefaultController;
     /// <summary>A form without a font: known for Delphi 13, assumed and said so for the others.</summary>
     [Test] procedure FormWithoutFont;
     /// <summary>A class that does not take its parent's font starts with the default of Delphi.</summary>
@@ -121,6 +123,21 @@ begin
   Assert.AreEqual('? the unit is not in the project', FontOf(FLabel), 'missing, with the reason of the merge');
   FLabel.StyleController:= FForm.AddOther('Styles', 'TcxEditStyleController');
   Assert.AreEqual('Tahoma -13', FontOf(FLabel), 'no font in it');
+end;
+
+procedure TDLTV300FontsTest.DefaultController;
+begin
+  FLabel.DefaultController:= FForm.AddOther('Usual', 'TcxDefaultEditStyleController');
+  Assert.AreEqual('Tahoma -13', FontOf(FLabel), 'no font in it');
+  PutFont(FLabel.DefaultController, 'Style.Font.', 'Verdana', -19);
+  Assert.AreEqual('Verdana -19', FontOf(FLabel), 'default controller');
+  Put(FLabel, 'Style.StyleController', 'DataMod.Styles');
+  FLabel.StyleController:= FForm.AddOther('Styles', 'TcxEditStyleController');
+  Assert.AreEqual('Verdana -19', FontOf(FLabel), 'its own controller has no font');
+  PutFont(FLabel.StyleController, 'Style.Font.', 'Segoe UI', -15);
+  Assert.AreEqual('Segoe UI -15', FontOf(FLabel), 'its own controller wins');
+  PutFont(FLabel, 'Style.Font.', 'Arial', -9);
+  Assert.AreEqual('Arial -9', FontOf(FLabel), 'its own font wins');
 end;
 
 procedure TDLTV300FontsTest.FormWithoutFont;

@@ -7,7 +7,10 @@ drag-lint form-realign --project App.dproj                                   pre
 drag-lint form-realign --project App.dproj --html --output realign.html      each form before and after
 drag-lint form-realign --project App.dproj --apply                           write
 drag-lint form-realign --project App.dproj --undo                            take it back
+drag-lint form-realign --project App.dproj --preview-json                    the changed lines, for programs
 ```
+
+`--form uOrder.dfm;uClient.dfm` looks at these forms only. The [Form Check](form-check) page of the DL Console shows the preview and writes it after a question.
 
 ## What it repairs
 
@@ -55,6 +58,18 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 | `form-too-small` | The form would have to grow and no limit was given, or the limit is too small. |
 | `not-solved` | No step was enough. |
 | `new-finding` | The repair would cut or cover something else. |
+
+## In RAD Studio
+
+`drag-lint > Form Check > Realign preview` shows the form in front before and after; when no form is in front, every form of the project. A form keeps its size here: limits for a The index of the project is brought up to date first.
+growing form are options of the command.
+
+Press **Write these changes...** in the page. A window shows the changed lines; nothing is written before you press **Apply** and answer **Yes**. It does not write
+
+- while the form has unsaved changes: save or close it first;
+- while another form is open that inherits from the changed one or carries the changed frame: the designer could write the old places back. When the index is older than the files, every other open form counts.
+
+The written form is loaded again in the designer, and the page is drawn again with what is left. To take the run back, use `--undo`, then reload the form.
 
 ## Limits
 

@@ -34,13 +34,24 @@ procedure CreateFolderOf(const pFile: string);
 /// and then does not create the levels below it. Thread-safe.</remarks>
 function TryCreateFolder(const pDir: string): Boolean;
 
+/// <summary>Whether a file is Pascal source by its extension: .pas, .dpr, .dpk, .inc, .pp or .lpr, in any letter case.</summary>
+/// <param name="pFile">The file; it need not exist.</param>
+/// <returns>False for every other file, a form file among them.</returns>
+function IsPascalSource(const pFile: string): Boolean;
+
 implementation
 
 uses
   Winapi.Windows,
   System.IOUtils,
   System.Math,
+  System.StrUtils,
   System.SysUtils;
+
+function IsPascalSource(const pFile: string): Boolean;
+begin
+  Result:= MatchText(ExtractFileExt(pFile), ['.pas', '.dpr', '.dpk', '.inc', '.pp', '.lpr']);
+end;
 
 function ParentDirOrEmpty(const pDir: string): string;
 begin

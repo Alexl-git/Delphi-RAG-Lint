@@ -28,7 +28,7 @@ tests\battery.bat run --no-build --shard-jobs 2 --categories selftest,ported   #
 tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continue   # DUnitX console directly
 ```
 
-`run` prints `[PASS]` / `[SKIP]` / `[FAIL]` lines and exits 0 (green), 1 (a failure), 2 (refused) or 77 (only skips: nothing was checked).
+`run` prints `[PASS]` / `[SKIP]` / `[FAIL]` lines and exits 0 (green), 1 (a failure), 2 (refused), 5 (a name matches nothing) or 77 (only skips: nothing was checked).
 
 `--exe` / `DLTESTER_ENGINE_EXE` = the black-box engine for process-route tests; default the tree's
 `src\cli\Win64\Debug\drag-lint.exe`, then `third_party\dll-win64\drag-lint.exe`.
@@ -139,7 +139,7 @@ starts a runner:
 | `prereq` | a built artifact a runner cannot start without (engine, `DLTester1.exe`, `stub-engine.exe`, `LspStubServer.exe`, `drag-lint-switch.exe`, `drag-lint-open.exe`, `calls.sqlite`) | ONE list (what, where, who makes it), exit 2; `--allow-missing-prereqs` overrides |
 | `input` | optional data a twin SKIPs without: `DL_PS2507_CYC_LOADER` (Loader2019 copy), `DLTESTER_DFMAB_BASEDLL` (old `tree-sitter-dfm.dll`), `CLIENT-Micronite2027.sqlite`, `GlyphDecodeCheck.exe` (needs DevExpress) | its own `INPUT-MISSING` block in the summary, the SKIPs it caused tagged, banner `GREEN BUT INCOMPLETE`; `--strict-inputs` makes it red |
 
-Each row has a scope (the runners that need it): a narrowed `--include autodoc` run does not demand the DLTester exes.
+Each row has a scope (the runners that need it): a narrowed `--include run_encoding_guard` run does not demand the DLTester exes.
 `DLBattery.exe prepare` builds the exes and provides the inputs under
 `%DL_BATTERY_INPUTS%` (default `C:\TEMP\battery-inputs`): it copies `C:\Projects\Loader2019`, and the old `tree-sitter-dfm.dll` from beside
 `DRAGLINT_OLD_EXE`; the frozen CLIENT-Micronite2027 clone is owner-supplied (it is only reported). `DLBattery.exe` sets each twin's
@@ -155,12 +155,12 @@ max(requested cap, 30 min); every other shard keeps the requested cap (`--shard-
 `run --plan-only` prints `cap=` per shard.
 
 `run --include <x>`: `<x>` is a DUnitX `[Category]`, not an area folder. A category in another case or an area folder name is
-mapped to its categories (`--include l4ps` runs `lint`; a NOTE says so); a value that is neither stops with exit 2 and the list of known
+mapped to its categories (`--include l4ps` runs `lint`; a NOTE says so); a value that is neither stops with exit 5 and the list of known
 categories. A known category that still runs 0 tests prints why (stale exe, or area manifest not linked in `DLTester1.dpr`) instead of a bare FAIL.
 ## GUI tests: polite end, atom table, own window station
 
 - `TDLGuiApp`, `TDLProcess` and `TDLAsyncProcess` end a windowed program with WM_CLOSE and kill it only when it is still there after 5 s (`DLT.GuiStop`). Every kill is counted and named on stderr (`DLT.Note: WARNING GUI kill`): a killed VCL program leaves its global atoms in the table of the logon session until sign-out, and a full table stops new VCL programs.
 - A GUI test on a session with fewer than 1,000 free atoms is a SKIP that names the remedy (sign out and in).
-- A `--run` name or an `--include` category that no test has ends with exit code 1 and a line `DLTester1: ERROR --run:X selects no test`, also when other names have tests (`common\DLT.EmptyRun.pas`).
+- A `--run` name or an `--include` category that no test has ends with exit code 5 and a line `DLTester1: ERROR --run:X selects no test`, also when other names have tests (`common\DLT.EmptyRun.pas`).
 - `DLTester1.exe --own-station ...` (or `DLTESTER_OWN_STATION=1`, which `DLBattery.exe` passes on; it does so by itself for every category with a window test, and for the ones named in `--own-station a,b`) runs the whole tester in a window station that is not the owner's: other atom table, other desktops, no window on his screen. (Testers of one logon session that run at the same time share that station; only an administrator can name a separate one.) Such a station is not interactive; a test that needs a window on the screen or the focus calls `TDLOwnStation.RequireInteractive` and is a SKIP there. Exit code 4 = the station could not be made.
 - One test can move itself: `if TDLOwnStation.Delegated('<unit>.<class>.<method>') then Exit;` (see `DLT.V260guidesk26.PoliteStop`).

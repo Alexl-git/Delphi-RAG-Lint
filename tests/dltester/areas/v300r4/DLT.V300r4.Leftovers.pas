@@ -97,7 +97,30 @@ type
     procedure FormMarker_OnTheField(const pBinary: Boolean);
     /// <summary>A control without a field is reviewed with the control around it, the form on the line of its class.</summary>
     [Test] procedure FormMarker_Places;
-    /// <summary>`allow` of a form writes into the unit and never into the form; without a unit it refuses.</summary>
+    /// <summary>`rules disable --scope line` of a form writes into the unit and never into the form, and `rules enable` takes the
+    /// marker out there; without a unit it refuses with 2.</summary>
+    [Test] procedure FormMarker_DisableWritesTheUnit;
+    /// <summary>`format` refuses every file that is not Pascal source with 2, in all three modes, and leaves it as it is.</summary>
+    /// <param name="pName">The file.</param>
+    [Test]
+    [TestCase('form', 'Fm.dfm')]
+    [TestCase('form in capitals', 'FM.DFM')]
+    [TestCase('FireMonkey form', 'Fm.Fmx')]
+    [TestCase('Kylix form', 'Fm.xfm')]
+    [TestCase('project file', 'P.dproj')]
+    [TestCase('text', 'readme.txt')]
+    [TestCase('no extension', 'readme')]
+    procedure Format_OnlyPascal(const pName: string);
+    /// <summary>`format` still takes Pascal source.</summary>
+    /// <param name="pName">The file.</param>
+    [Test]
+    [TestCase('unit', 'U.pas')]
+    [TestCase('capitals', 'U.PAS')]
+    [TestCase('program', 'P.dpr')]
+    [TestCase('package', 'P.dpk')]
+    [TestCase('include', 'P.inc')]
+    procedure Format_TakesPascal(const pName: string);
+    /// <summary>`allow` of a form writes into the unit and never into the form; without a unit it refuses with 2.</summary>
     [Test] procedure FormMarker_AllowWritesTheUnit;
     /// <summary>A class of the library whose parent is known by name only: the uses clause of each form decides, not the form that was
     /// asked first.</summary>
@@ -436,8 +459,55 @@ begin
   Assert.Contains(TFile.ReadAllLines(PathOf('app\Fm.pas'))[EDIT2_LINE - 1], 'dl:ok ' + RULE_ORDER);
   Assert.AreEqual(1, LintForm.CountOf(RULE_ORDER));
   TFile.Delete(PathOf('app\Fm.pas'));
-  Assert.AreEqual(1, TDLEngine.Run(Args, FWork).ExitCode, 'no unit: refused');
+  Assert.AreEqual(2, TDLEngine.Run(Args, FWork).ExitCode, 'no unit: refused');
   Assert.AreEqual(Form, TFile.ReadAllText(PathOf('app\Fm.dfm')), 'the form is not touched');
+end;
+
+procedure TDLV300R4Test.FormMarker_DisableWritesTheUnit;
+begin
+  PutForm('Edit2: TEdit;', '0', False);
+  var FormFile: string:= PathOf('app\Fm.dfm');
+  var UnitFile: string:= PathOf('app\Fm.pas');
+  var Form: string:= TFile.ReadAllText(FormFile);
+  var Source: string:= TFile.ReadAllText(UnitFile);
+  var Disable: TArray<string>:= ['rules', 'disable', '--rule', RULE_ORDER, '--scope', 'line', '--in', FormFile, '--line', '10', '--reason', 'two pages'];
+  var Enable: TArray<string>:= ['rules', 'enable', '--rule', RULE_ORDER, '--scope', 'line', '--in', FormFile, '--line', '10'];
+  var Run: TDLRunResult:= TDLEngine.Run(Disable, FWork);
+  Assert.AreEqual(Form, TFile.ReadAllText(FormFile), 'the form is not touched');
+  Assert.AreEqual(0, Run.ExitCode, Run.StdOut);
+  Assert.Contains(TFile.ReadAllLines(UnitFile)[EDIT2_LINE - 1], 'dl:ok ' + RULE_ORDER);
+  Assert.AreEqual(1, LintForm.CountOf(RULE_ORDER));
+  Run:= TDLEngine.Run(Enable, FWork);
+  Assert.AreEqual(0, Run.ExitCode, Run.StdOut);
+  Assert.AreEqual(Source, TFile.ReadAllText(UnitFile), 'enable takes it out of the unit');
+  TFile.Delete(UnitFile);
+  Assert.AreEqual(2, TDLEngine.Run(Disable, FWork).ExitCode, 'no unit: refused');
+  Assert.AreEqual(Form, TFile.ReadAllText(FormFile), 'the form is not touched');
+end;
+
+procedure TDLV300R4Test.Format_OnlyPascal(const pName: string);
+begin
+  Put(pName, 'object Fm1: TFm1~  Left = 0~end~');
+  Put('yadf.bat', '@echo off~echo.>> %1~exit /b 0~');
+  var Before: string:= TFile.ReadAllText(PathOf(pName));
+  for var Mode: string in ['', '--dry-run', '--diff'] do
+  begin
+    var Args: TArray<string>:= ['format', PathOf(pName), '--yadf-path', PathOf('yadf.bat')];
+    if Mode <> '' then Args:= Args + [Mode];
+    var Run: TDLRunResult:= TDLEngine.Run(Args, FWork);
+    Assert.AreEqual(Before, TFile.ReadAllText(PathOf(pName)), 'the file is not touched');
+    Assert.AreEqual(2, Run.ExitCode, Run.StdOut);
+    Assert.Contains(Run.StdOut, 'no Pascal source');
+  end;
+end;
+
+procedure TDLV300R4Test.Format_TakesPascal(const pName: string);
+begin
+  Put(pName, 'unit U;~interface~implementation~end.~');
+  Put('yadf.bat', '@echo off~echo.>> %1~exit /b 0~');
+  var Run: TDLRunResult:= TDLEngine.Run(['format', PathOf(pName), '--yadf-path', PathOf('yadf.bat')], FWork);
+  Assert.AreEqual(0, Run.ExitCode, Run.StdOut);
+  Assert.Contains(Run.StdOut, 'Formatted: ' + PathOf(pName));
 end;
 
 procedure TDLV300R4Test.ClassWalk_EachFormByItsUses;

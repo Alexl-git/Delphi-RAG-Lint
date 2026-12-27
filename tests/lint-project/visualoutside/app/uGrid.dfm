@@ -29,4 +29,22 @@ object GridForm: TGridForm
       Height = 21
     end
   end
+  object Usual: TDBCtrlGrid
+    Left = 340
+    Top = 0
+    Width = 217
+    Height = 216
+    object HitUsual: TEdit
+      Left = 8
+      Top = 60
+      Width = 100
+      Height = 21
+    end
+    object OkUsual: TEdit
+      Left = 8
+      Top = 8
+      Width = 100
+      Height = 21
+    end
+  end
 end

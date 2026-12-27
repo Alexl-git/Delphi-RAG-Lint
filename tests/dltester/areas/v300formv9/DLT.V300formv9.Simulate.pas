@@ -56,6 +56,10 @@ type
     [Test] procedure ScaledOffIsSaid;
     /// <summary>Every control of the live form has the rectangle and the font height of the model after ScaleForPPI, at 125, 150, 175 and 200 %.</summary>
     [Test] procedure ScaleAsTheVcl;
+    /// <summary>A stored DesignSize is scaled with the form and put back.</summary>
+    [Test] procedure ScaleKeepsTheStoredArea;
+    /// <summary>The font of the default style controller changes with the others and is put back.</summary>
+    [Test] procedure DefaultControllerIsPutBack;
     /// <summary>TextHeight: Delphi 13 does not use it; for other versions the note says that it was not measured.</summary>
     [Test] procedure TextHeightByVersion;
   end;
@@ -101,7 +105,7 @@ const
   RULE = 'under-edit';
   DELPHI_13 = 37;
   DELPHI_12 = 36;
-  LIVE_CONTROLS = 20;
+  LIVE_CONTROLS = 23;
 
 constructor TUnderEdit.Create(pRaise: Boolean);
 begin
@@ -426,6 +430,67 @@ begin
     CompareScaled(TPath.Combine(TDLPaths.RepoRoot, LIVE_FIXTURE), Pixels);
 end;
 { ---------- TextHeight ---------- }
+
+type
+  { Keeps the client area of an object and the font of its default style controller. }
+  TKeeps = class(TInterfacedObject, IVisualCheck)
+  public
+    Key, Seen: string;
+    procedure Look(const pForm: TVisualForm; const pLook: TVisualLook);
+  end;
+
+procedure TKeeps.Look(const pForm: TVisualForm; const pLook: TVisualLook);
+begin
+  var Obj:= pForm.Find(Key);
+  var Area:= Obj.Client.Rect;
+  Seen:= Seen + Format('%dx%d ', [Area.Width, Area.Height]);
+  if Obj.DefaultController <> nil then
+    Seen:= Seen + Obj.DefaultController.Text('Style.Font.Name') + ' ';
+end;
+
+function WrittenProp(const pForm: TVisualForm; const pName, pText: string): TVisualProp;
+begin
+  Result:= Default(TVisualProp);
+  Result.Name:= pName;
+  Result.Text:= pText;
+  Result.Path:= pForm.Path;
+end;
+
+procedure TDLTV300SimulateTest.ScaleKeepsTheStoredArea;
+begin
+  var Form:= TVisualForm.Read(TPath.Combine(TDLPaths.RepoRoot, LIVE_FIXTURE), TDLVLiveClasses.Create);
+  try
+    var Panel: TVisualObject:= nil;
+    for var Obj in Form.Objects do
+      if (Panel = nil) and (Obj.Facts.Role = vrPanel) then
+        Panel:= Obj;
+    Panel.SetProp(WrittenProp(Form, 'BevelKind', 'bkTile'));
+    Panel.SetProp(WrittenProp(Form, 'DesignSize', '50 40'));
+    Form.Calculate;
+    var Keeps:= TKeeps.Create;
+    var Check: IVisualCheck:= Keeps;
+    Keeps.Key:= Panel.Key;
+    Assert.IsTrue(SimulateChange(Form, [TVisualChange.Scale(192)], [Check]).Touched);
+    Assert.AreEqual('100x80 50x40 ', Keeps.Seen, 'scaled, then as before');
+    Assert.AreEqual('50 40', Panel.Text('DesignSize'));
+  finally
+    Form.Free;
+  end;
+end;
+
+procedure TDLTV300SimulateTest.DefaultControllerIsPutBack;
+begin
+  var Controller:= FForm.AddOther('Styles', 'TcxDefaultEditStyleController');
+  Controller.SetProp(WrittenProp(FForm, 'Style.Font.Name', 'Tahoma'));
+  FForm.Find('LblNear').DefaultController:= Controller;
+  var Keeps:= TKeeps.Create;
+  var Check: IVisualCheck:= Keeps;
+  Keeps.Key:= 'LblNear';
+  SimulateChange(FForm, [TVisualChange.Font('Tahoma', 'Segoe UI')], [Check]);
+  Assert.Contains(Keeps.Seen, 'Tahoma ');
+  Assert.Contains(Keeps.Seen, 'Segoe UI ');
+  Assert.AreEqual('Tahoma', Controller.Text('Style.Font.Name'));
+end;
 
 procedure TDLTV300SimulateTest.TextHeightByVersion;
 begin

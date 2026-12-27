@@ -1,7 +1,7 @@
 unit DRagLint.V300.VisualChecks;
 
 { drag-lint 2.10 -- Form Check: the list of the visual rules that compare a form before and after a change. A new rule that implements
-  IVisualCheck adds one line here; SimulateChange and font-replace need no change. }
+  IVisualCheck adds one line to each of the two routines; SimulateChange, font-replace and form-check need no change. }
 
 interface
 
@@ -14,15 +14,25 @@ uses
 /// <returns>The checks; all report, also rules that are OFF in lint-all.</returns>
 function AllVisualChecks(const pRun: TVisualRun): TArray<IVisualCheck>;
 
+/// <summary>The rules AllVisualChecks reports.</summary>
+/// <returns>Their ids. form-check names the other rules of the category visual as not compared.</returns>
+function VisualCheckRules: TArray<string>;
+
 implementation
 
 uses
   DRagLint.V300.VisualCut,
+  DRagLint.V300.VisualOutside,
   DRagLint.V300.VisualOverlap;
 
 function AllVisualChecks(const pRun: TVisualRun): TArray<IVisualCheck>;
 begin
-  Result:= [TV300VisualCutRules.CheckOf(pRun), TV300VisualOverlapRules.CheckOf(pRun)];
+  Result:= [TV300VisualCutRules.CheckOf(pRun), TV300VisualOverlapRules.CheckOf(pRun), TV300VisualOutsideRules.CheckOf(pRun)];
+end;
+
+function VisualCheckRules: TArray<string>;
+begin
+  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT, RULE_LABEL_OVERLAP, RULE_CONTROL_OVERLAP, RULE_SAME_PLACE, RULE_OUTSIDE_PARENT];
 end;
 
 end.

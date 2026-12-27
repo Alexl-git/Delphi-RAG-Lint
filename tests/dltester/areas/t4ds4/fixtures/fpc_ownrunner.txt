@@ -326,6 +326,7 @@ main-thread-deadlock	tests\dltester\areas\v280flow28\DLT.V280flow28.Deadlock.pas
 nil-then-used	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
 property-reads-other-field	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
 bare-free-in-finally	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
+comment-in-form-file	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
 member-hides-ancestor-member	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
 field-written-never-read	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
 reset-misses-field	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
@@ -358,6 +359,7 @@ own-class-member-count	tests\dltester\areas\v290qrule29\DLT.V290QRule29.Lint.pas
 function-result-never-used	tests\dltester\areas\v290newrule29a\DLT.V290newrule29a.Rules.pas
 parameter-always-same-value	tests\dltester\areas\v290newrule29a\DLT.V290newrule29a.Rules.pas
 dataset-active-in-form	tests\dltester\areas\v290newrule29a\DLT.V290newrule29a.Rules.pas
+dataset-event-reenters	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
 form-unit-not-marked	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
 form-mark-without-form-file	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
 dfm-text-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas
@@ -369,3 +371,7 @@ dfm-accelerator-twice	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
 dfm-text-low-contrast	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
 dfm-colour-fixed	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
 dfm-mixed-fonts	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
+modal-window-in-synchronize	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
+non-ascii-literal-in-ansi-file	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
+regex-compiled-per-call	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
+result-record-field-not-set	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas

@@ -475,6 +475,7 @@ uses
   DRagLint.V280.CompilerNeeds,
   DRagLint.Doc.Regions
   , DRagLint.Core.DirWalk { ParentDirOrEmpty: the config walk stops at the drive / UNC root }
+  , DRagLint.Lint.InReach { InReachBeginRun / InReachEndRun }
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
   , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
   , DRagLint.Core.Encoding  { TSourceFile.Report }
@@ -1329,8 +1330,10 @@ begin
     if AStore <> nil then QueryOracle:= CreateStoreTypeOracle(AStore, AStore.FindFileIdByPath(AFile));
     var QueryScope:= TQueryTypeOracleScope.Create(QueryOracle);
     try
+      InReachBeginRun; { 2.9: the uses clauses once for this check; dropped with it }
       Findings:= ALinter.LintFile(AFile);
     finally
+      InReachEndRun;
       QueryScope.Free;
     end;
     { When a store is present, the precise type-aware built-in supersedes the
@@ -1739,6 +1742,7 @@ begin
         Result.AddElement(DA);
       end;
 
+      if DRagLint.Lint.MarkerHash.FormFileRefusal(AFile, DiagCode) <> '' then Continue; { no comment belongs into a form file }
       { Get the line text and create the marker. }
       if (DiagLine - 1) >= Lines.Count then Continue;
       { H2: a finding on a `///` line is marked on the declaration the block documents
@@ -1760,7 +1764,6 @@ begin
         anchor line, bound to the published metric for a routine-metric rule. A
         metric rule without its metric gets NO action -- the marker could never
         verify (the same refusal as the allow verb). }
-      if TFormMarkerSites.IsForm(AFile) then Continue; { a comment does not belong into a form file; `allow` writes it into the unit }
       MarkHash:= TReviewMarkers.HashWindow(Lines.ToStringArray, DiagLine - 1);
       if DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(DiagCode) then
       begin

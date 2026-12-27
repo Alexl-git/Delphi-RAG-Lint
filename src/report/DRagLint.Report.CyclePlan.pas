@@ -5643,15 +5643,18 @@ begin
       I:= J + 1;
     end;
     for var K:= 1 to Length(F.Lines) do
-      if FReplaced.ContainsKey(LineKey(pFid, K)) then
+    begin
+      var NewText: string;
+      if FReplaced.TryGetValue(LineKey(pFid, K), NewText) then
       begin
         E:= Default(TFileEdit);
         E.Kind    := ekReplace;
         E.First   := K;
         E.Last    := K;
-        E.NewLines:= [FReplaced[LineKey(pFid, K)]];
+        E.NewLines:= [NewText];
         L.Add(E);
       end;
+    end;
     var Extra: TList<TFileEdit>;
     if FExtraEdits.TryGetValue(pFid, Extra) then L.AddRange(Extra);
     { bottom-up; an insert AFTER line N runs before an edit starting AT line N }
@@ -6342,7 +6345,6 @@ function TCyclePlanner.LeafEntries(const pStem: string; pSect: TSect): TArray<st
 var
   Entries: TList<string>;
 begin
-  var P:= GetFile(FidOfStem(pStem));
   { R1 into an existing unit (J2): its signature types are declared there or are
     System built-ins -- it needs no new uses entry }
   if IsInversionStem(pStem) and (FInversion.LeafStem <> '') then Exit(nil);

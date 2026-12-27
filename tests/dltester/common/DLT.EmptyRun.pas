@@ -3,7 +3,7 @@ unit DLT.EmptyRun;
 /// <summary>A run that selects nothing is an error: names the --run names and --include categories no test has.</summary>
 /// <remarks>Why (2.9): DUnitX answers "all passed" for zero tests, so a wrong name, a wrong category or a fixture unit
 /// without RegisterTestFixture ended with exit code 0. DLTester1.dpr calls Install after the name filters and
-/// Problems after the run; any answer makes the exit code 1. Main thread only. Pure RTL + DUnitX.</remarks>
+/// Problems after the run; any answer makes the exit code 5 (DLB_EXIT_NO_MATCH). Main thread only. Pure RTL + DUnitX.</remarks>
 
 interface
 

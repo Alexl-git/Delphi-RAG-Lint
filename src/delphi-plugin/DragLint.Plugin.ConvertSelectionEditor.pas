@@ -35,7 +35,7 @@ uses
   , DesignIntf
   , DesignEditors
   , DragLint.Plugin.ConvertLaunch
-  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
+  , DragLint.Plugin.MessageLoop
   ;
 
 type
@@ -79,11 +79,11 @@ end;
 procedure TDragLintConvertSelectionEditor.ExecuteVerb(Index: Integer; const List: IDesignerSelections);
 begin
   { DEFERRED: the hand-off saves and CLOSES the unit, and this runs inside the designer's
-    own popup handler; closing the designer under its menu is not safe. ForceQueue runs
-    it on the main thread once the menu has returned. }
+    own popup handler; closing the designer under its menu is not safe. The message loop
+    runs it once the menu has returned; it opens a form, so not in a queued closure. }
   case Index of
-    VERB_SELECTED   : ForceQueueOwned(procedure begin InvokeConvertSelectedComponents(nil); end);
-    VERB_ALL_OF_TYPE: ForceQueueOwned(procedure begin InvokeConvertAllOfTypeOnForm(nil); end);
+    VERB_SELECTED   : RunInMessageLoop(procedure begin InvokeConvertSelectedComponents(nil); end);
+    VERB_ALL_OF_TYPE: RunInMessageLoop(procedure begin InvokeConvertAllOfTypeOnForm(nil); end);
   end;
 end;
 

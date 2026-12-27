@@ -30,6 +30,7 @@ uses
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
   DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.MessageLoop,
   DragLint.Plugin.ThemeHook;
 
 const
@@ -145,7 +146,7 @@ begin
   var Cmd: string:= DisableCommandLine(Exe, Rule, Scope, FileName, Line0 + 1, Trim(Reason), ActiveProjectFile);
   var Before: TDiskStamps:= OpenFileStamps([FileName]);
   { Off the main thread: the engine may take a second. The dialog runs back on the main thread
-    (Synchronize, not Queue: nothing stays queued if the package unloads). }
+    (from the message loop: it may open a box; dropped if the package unloads). }
   CreateOwnedAnonymousThread(
     procedure
     var
@@ -158,7 +159,7 @@ begin
         on E: Exception do Output:= 'drag-lint: command failed: ' + E.ClassName + ': ' + E.Message;
       end;
       if Trim(Output) = '' then Output:= '(no output -- the engine produced nothing)';
-      TThread.Synchronize(TThread.CurrentThread,
+      RunInMessageLoopFromThread(
         procedure
         begin
           ReloadAfterRun(Before);

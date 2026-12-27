@@ -265,14 +265,27 @@ type
     Entries: TArray<TUnitUse>; // one per #include, System/SysInit and the unit itself dropped
   end;
 
+  /// <summary>2.9: a store that can keep the answers of its lookups by name for a check that writes nothing.</summary>
+  /// <remarks>The rules ask for the same names again and again in one file. A write after KeepNameAnswers is not seen for a name that
+  /// was asked before, so ForgetNameAnswers ends each check. One thread only, as the store itself.</remarks>
+  INameAnswers = interface
+    ['{0F1B7C52-6B1D-4C39-9E0B-5D2B7A3C8E41}']
+    /// <summary>Keeps the answers from now on.</summary>
+    procedure KeepNameAnswers;
+    /// <summary>Drops what was kept and reads the index for each question again.</summary>
+    procedure ForgetNameAnswers;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas) (+233 more)</para>
   /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.Index, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.Hierarchy, DRagLint.Charts.Q.Implementors, DRagLint.Charts.Q.MemberAccess (+86 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSQLiteSymbolStore = class(TInterfacedObject, ISymbolStore)
+  TSQLiteSymbolStore = class(TInterfacedObject, ISymbolStore, INameAnswers)
     strict private
+      FNameAnswers: array[Boolean] of TDictionary<string, TArray<TSymbol>>; { KeepNameAnswers: [any case?] name -> rows; nil = off }
+      FNameAnswerRows: Integer; { rows in both }
       FConn                  : TFDConnection;
       FRtyColumn             : Integer      ; { item 4: refs.receiver_type_text present? 0 unknown, 1 yes, 2 no }
       FQInsertFile           : TFDQuery     ;
@@ -2152,6 +2165,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
+      { FindByName without the kept answers }
+      function ReadByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsFuzzy (DRagLint.Storage.SQLite.pas)</para>
@@ -6395,6 +6410,10 @@ type
       function GetTransitiveAncestors(ASymbolId: Int64): TArray<TTypeAncestor>;
       /// <summary>Implements ISymbolStore.BeginAncestorBulk.</summary>
       procedure BeginAncestorBulk;
+      /// <summary>Implements INameAnswers.KeepNameAnswers.</summary>
+      procedure KeepNameAnswers;
+      /// <summary>Implements INameAnswers.ForgetNameAnswers.</summary>
+      procedure ForgetNameAnswers;
       /// <summary>Implements ISymbolStore.EndAncestorBulk.</summary>
       procedure EndAncestorBulk;
       /// <summary>Implements ISymbolStore.FindParamAndLocalBriefs.</summary>
@@ -11522,6 +11541,7 @@ end;
 
 destructor TSQLiteSymbolStore.Destroy;
 begin
+  ForgetNameAnswers;
   FScopeFiles.Free;
   FScopeNames.Free;
   FScopeLocalNames.Free;
@@ -12243,6 +12263,8 @@ begin
           '  ancestor_type_args TEXT)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_symbol ON type_ancestors(symbol_id)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_name   ON type_ancestors(ancestor_name)');
+  { 2.10: the lookups by ancestor name ignore case; without this one each of them read the whole table }
+  TryExec('CREATE INDEX IF NOT EXISTS idx_type_ancestors_name_nocase ON type_ancestors(ancestor_name COLLATE NOCASE)');
   { v23 (extractor batch): see Schema.pas 22 -> 23. }
   TryExec('ALTER TABLE symbols ADD COLUMN generic_params TEXT');
   { 1.40 (CLASSCTOR-KIND): 1 for a routine declared with `class`; see Schema.pas.
@@ -14607,7 +14629,8 @@ type
     FOldKind      : TDictionary<Int64, string>;  { old id -> kind text }
     FOldIncNonZero: TDictionary<Int64, Boolean>; { old ids whose inc_variant was not 0 }
     FClaimed      : TDictionary<Int64, Boolean>; { old ids re-emitted }
-    FKeyById      : TDictionary<Int64, string>;  { every id THIS emission returned -> its key }
+    FKeyById      : TDictionary<Int64, string>;  { every id THIS emission returned -> NumberOf(its key) }
+    FNumberByKey  : TDictionary<string, Integer>; { every identity key, old or new -> its number }
     FNewName      : TDictionary<Int64, string>;
     FNewKind      : TDictionary<Int64, string>;
     FOccurrence   : TDictionary<string, Integer>;
@@ -14616,6 +14639,7 @@ type
     FOldBound     : TDictionary<Int64, string>;  { 1.63 X1: old id -> SymbolBoundDigest of the stored row }
     FOldPos       : TDictionary<Int64, string>;  { 1.63 X1: old id -> SymbolPosDigest of the stored row }
     FAdded, FChanged, FRemoved: TList<Int64>;
+    function NumberOf(const AKey: string): string;
     function NewKey(const ASymbol: TSymbol): string;
     procedure NoteEmitted(AId: Int64; const AKey: string; const ASymbol: TSymbol);
   public
@@ -14634,6 +14658,7 @@ begin
   FOldIncNonZero:= TDictionary<Int64, Boolean>.Create;
   FClaimed      := TDictionary<Int64, Boolean>.Create;
   FKeyById      := TDictionary<Int64, string>.Create;
+  FNumberByKey  := TDictionary<string, Integer>.Create;
   FNewName      := TDictionary<Int64, string>.Create;
   FNewKind      := TDictionary<Int64, string>.Create;
   FOccurrence   := TDictionary<string, Integer>.Create;
@@ -14657,6 +14682,7 @@ begin
   FOldIncNonZero.Free;
   FClaimed.Free;
   FKeyById.Free;
+  FNumberByKey.Free;
   FNewName.Free;
   FNewKind.Free;
   FOccurrence.Free;
@@ -14762,6 +14788,20 @@ begin
     IntToStr(ASymbol.ImplStartLine) + SYMID_KEY_SEP + IntToStr(ASymbol.ImplEndLine) + SYMID_KEY_SEP;
 end;
 
+{ 2.10: what a child has of its parent's key. The key itself holds that of the grandparent and so on, each with a full qualified name:
+  600 records inside each other took 4 GB. The number is as unique as the key, and lives as long as this map. }
+function TSymbolClaimMap.NumberOf(const AKey: string): string;
+var
+  Number: Integer;
+begin
+  if not FNumberByKey.TryGetValue(AKey, Number) then
+  begin
+    Number:= FNumberByKey.Count;
+    FNumberByKey.Add(AKey, Number);
+  end;
+  Result:= '#' + IntToStr(Number);
+end;
+
 function TSymbolClaimMap.NewKey(const ASymbol: TSymbol): string;
 var
   ParentKey, Tuple: string;
@@ -14778,7 +14818,7 @@ end;
 
 procedure TSymbolClaimMap.NoteEmitted(AId: Int64; const AKey: string; const ASymbol: TSymbol);
 begin
-  FKeyById.AddOrSetValue(AId, AKey);
+  FKeyById.AddOrSetValue(AId, NumberOf(AKey));
   FNewName.AddOrSetValue(AId, ASymbol.Name);
   FNewKind.AddOrSetValue(AId, ASymbol.Kind.ToText);
 end;
@@ -14850,7 +14890,7 @@ begin
         if not Occ.TryGetValue(Tuple, N) then N:= 0;
         Occ.AddOrSetValue(Tuple, N + 1);
         Key:= Tuple + SYMID_OCC_SEP + IntToStr(N);
-        OldKeyById.AddOrSetValue(Id, Key);
+        OldKeyById.AddOrSetValue(Id, Claims.NumberOf(Key));
         Claims.FOldIdByKey.AddOrSetValue(Key, Id);
         Claims.FOldFp.AddOrSetValue(Id, FieldsDigest(FpFields));
         Claims.FOldBound.AddOrSetValue(Id, FieldsDigest(BoundFields));
@@ -20285,7 +20325,42 @@ begin
     Rows.Free;
   end;
 end;
+
+procedure TSQLiteSymbolStore.KeepNameAnswers;
+begin
+  for var AnyCase: Boolean:= False to True do
+    if FNameAnswers[AnyCase] = nil then FNameAnswers[AnyCase]:= TDictionary<string, TArray<TSymbol>>.Create;
+end;
+
+procedure TSQLiteSymbolStore.ForgetNameAnswers;
+begin
+  FreeAndNil(FNameAnswers[False]);
+  FreeAndNil(FNameAnswers[True]);
+  FNameAnswerRows:= 0;
+end;
+
 function TSQLiteSymbolStore.FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
+const
+  MOST_ROWS = 40000; { some 30 MB; then the kept answers start again from nothing }
+begin
+  var Kept: TDictionary<string, TArray<TSymbol>>:= FNameAnswers[AAnyCase];
+  if Kept = nil then Exit(ReadByName(AName, AAnyCase));
+  var Rows: TArray<TSymbol>;
+  if not Kept.TryGetValue(AName, Rows) then
+  begin
+    Rows:= ReadByName(AName, AAnyCase);
+    Inc(FNameAnswerRows, Length(Rows) + 1);
+    if FNameAnswerRows > MOST_ROWS then
+    begin
+      FNameAnswers[False].Clear;
+      FNameAnswers[True].Clear;
+      FNameAnswerRows:= Length(Rows) + 1;
+    end;
+    Kept.Add(AName, Rows);
+  end;
+  Result:= Copy(Rows); { a caller may sort or change its array }
+end;
+function TSQLiteSymbolStore.ReadByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
 var
   List: TList<TSymbol>;
 
@@ -24885,7 +24960,7 @@ const
     '  FROM symbols s JOIN files f ON f.id = s.file_id' +
     '  WHERE s.kind = ''form'' AND LOWER(SUBSTR(f.path, -4)) = ''.dfm''' +
     '  GROUP BY stem) ' +
-    'SELECT a, b, nv, nc, vn, cn,' +
+    'SELECT a, b, nv, nc, vn AS "vn::NTEXT", cn AS "cn::NTEXT",' + { NTEXT: more than 32767 characters are legal }
     '       COALESCE(t.tv, 0) AS tv, COALESCE(t.tc, 0) AS tc,' +
     '       COALESCE(dc.ncomp, 0) AS ndfm, COALESCE(dr.cls, '''') AS dfmcls ' +
     'FROM agg ' +
@@ -25132,7 +25207,7 @@ const
     '         GROUP_CONCAT(DISTINCT CASE WHEN isglob = 1 THEN n END) AS names,' +
     '         MIN(CASE WHEN isglob = 1 THEN isiface END) AS alliface' +
     '  FROM pr GROUP BY a, b) ' +
-    'SELECT a, b, ngn, names, alliface FROM agg ' +
+    'SELECT a, b, ngn, names AS "names::NTEXT", alliface FROM agg ' + { NTEXT: more than 32767 characters are legal }
     'WHERE ng > 0 AND nother = 0 ' +
     '  AND EXISTS (SELECT 1 FROM unit_uses uu' +
     '              WHERE uu.file_id = agg.a AND uu.target_file_id = agg.b) ' +

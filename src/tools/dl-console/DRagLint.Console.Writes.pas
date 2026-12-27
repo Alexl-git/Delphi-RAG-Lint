@@ -73,10 +73,11 @@ const
     (Words: 'index'; AskFlags: '--rebuild;--recompile;--fresh;--all'; NeedsFlag: '--project'; DbFlag: '--db';
      Why: 'index of the chosen project is the daily command: it refills its own index and can be repeated';
      AskReason: 'this index run rebuilds, covers every project, or writes a database that is not the chosen project''s own'));
-  RULES: array[0..15] of TDLWriteRule = (
+  RULES: array[0..16] of TDLWriteRule = (
     (Words: ''; Flag: '--apply'; Unless: '--dry-run'; Reason: '--apply writes the source files or the data the command names'),
     (Words: ''; Flag: '--in-place'; Unless: '--dry-run'; Reason: '--in-place overwrites the real files'),
     (Words: 'format'; Flag: ''; Unless: '--dry-run;--diff'; Reason: 'format rewrites the file in place'),
+    (Words: 'form-realign'; Flag: '--undo'; Unless: ''; Reason: 'form-realign --undo writes the old bytes of the form files'),
     (Words: 'init'; Flag: ''; Unless: '--dry-run'; Reason: 'init writes the project configuration'),
     (Words: 'purge-locals'; Flag: ''; Unless: ''; Reason: 'purge-locals drops rows from the index database'),
     (Words: 'mcp-config'; Flag: ''; Unless: '--dry-run'; Reason: 'mcp-config writes the configuration file of an AI client'),

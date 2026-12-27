@@ -27,11 +27,12 @@ type
     procedure TearDownFixture;
     /// <summary>Reported: a control past the bottom of an alTop panel, past the left edge, past the right edge it is tied to, past two edges,
     /// wholly outside, on a dialog and in an alClient panel of a dialog, past one panel of a TDBCtrlGrid, a text and a check box whose text ends
-    /// outside; an inherited control in the form that moves it, any other in the form it comes from; in a frame only the left edge.
+    /// outside; an inherited control in the form that moves it, any other in the form it comes from; in a frame only the left edge; a frame that a
+    /// dialog makes smaller than its content; on a page with a stored DesignSize, or beside one, from the second pixel.
     /// Silent: a side the parent can grow on, one pixel, a scroll box, a panel that sizes itself, a bevel, a hidden control, an empty end of a
     /// label or check box, a label whose text is not known, a parent or control that code moves, also from another form, a form that sets its
     /// own size, a tied control whose parent was drawn in another size (DesignSize), a rolled-up panel, a control that covers its parent, a page that an
-    /// aligned child proves to be larger, up to 9 px on a page, a part of a graphic control, an AutoSize label that is wider only with the font of this computer.</summary>
+    /// aligned child proves to be larger, up to 9 px on a page without a stored area, a frame with its own size or one that code makes larger, a part of a graphic control, an AutoSize label that is wider only with the font of this computer.</summary>
     [Test]
     procedure OutsideParent;
     /// <summary>The message names the control, the parent with its area, the pixels and the edge; a control that lies wholly outside has a sentence
@@ -48,10 +49,20 @@ type
       'That part is never seen, the parent does not become higher with the window.', '|')]
     [TestCase('Page', 'HitNotWholly (TButton) reaches 29 px past the bottom edge of its parent Plain (TTabSheet), client area about 200 x 100 px. ' +
       'That part is never seen, the parent does not become higher with the window.', '|')]
+    [TestCase('PageWithArea', 'HitExact (TButton) reaches 6 px past the bottom edge of its parent Big (TTabSheet), client area 200 x 109 px. ' +
+      'That part is never seen, the parent does not become higher with the window.', '|')]
+    [TestCase('DefaultPanel', 'HitUsual (TEdit) reaches 9 px past the bottom edge of its parent Usual (TDBCtrlGrid), one panel 200 x 72 px. ' +
+      'That part is never seen, the parent does not become higher with the window.', '|')]
+    [TestCase('Frame', 'HitPart (TWidePart) is 220 x 100 px here and 300 x 100 px in its own file: FarButton, FarEdit of it reach up to 70 px past the right edge. ' +
+      'That part is never seen.', '|')]
     procedure Messages(const pMessage: string);
     /// <summary>The finding stands on the line that opens the object in the form file.</summary>
     [Test]
     procedure LineOfTheObject;
+    /// <summary>The rule takes part in "what if": with a font of 18 points a label whose text ends inside its parent ends outside; the findings the form
+    /// has already are kept.</summary>
+    [Test]
+    procedure WhatIfTheFontGrows;
     /// <summary>The rule is ON and of the category visual.</summary>
     [Test]
     procedure DefaultAndVisual;
@@ -66,7 +77,25 @@ uses
   System.Generics.Collections,
   DLT.Engine,
   DLT.Paths,
-  DLT.WorkDir;
+  DLT.WorkDir,
+  DRagLint.Core.Interfaces,
+  DRagLint.Lint.Config,
+  DRagLint.Storage.SQLite,
+  DRagLint.V151.Api,
+  DRagLint.V280.CompilerNeeds,
+  DRagLint.V300.VisualChecks,
+  DRagLint.V300.VisualRun,
+  DRagLint.Visual.Model,
+  DRagLint.Visual.Simulate;
+
+type
+  { Tries one change on the form of one file. }
+  TTrial = class
+  public
+    FormName, New, Kept: string;
+    Checks: TArray<IVisualCheck>;
+    procedure Visit(const pForm: TVisualForm);
+  end;
 
 const
   AREA = 'v300formv8';
@@ -121,7 +150,7 @@ end;
 procedure TDLTV300VisualOutsideTest.OutsideParent;
 begin
   // positive-control: dfm-control-outside-parent
-  Assert.AreEqual('uBase.HitInBase uDialog.HitClientFixed uDialog.HitOnDialog uGrid.HitPanelLow uGrid.HitPanelWide uHeir.InBase uPages.HitNotWholly uPages.HitOneEdge uPages.HitPageLow uPages.HitPicture uPages.HitTiedAlike uPart.HitFrameLeft ' +
+  Assert.AreEqual('uBase.HitInBase uDialog.HitClientFixed uDialog.HitOnDialog uGrid.HitPanelLow uGrid.HitPanelWide uGrid.HitUsual uHeir.InBase uHost.HitPart uPages.HitExact uPages.HitFlat uPages.HitNotWholly uPages.HitOneEdge uPages.HitPageLow uPages.HitPicture uPages.HitSibling uPages.HitTiedAlike uPages.HitTiedOnPage uPart.HitFrameLeft ' +
     'uSizeable.HitCheck uSizeable.HitCorner uSizeable.HitDown uSizeable.HitLeft uSizeable.HitText uSizeable.HitTiedRight uSizeable.HitWhollyBelow ' +
     'uSizeable.HitWhollyRight', Reported(FAll));
 end;
@@ -157,6 +186,43 @@ begin
     Doc.Free;
   end;
   Assert.IsTrue(Checked > 0, 'findings were compared');
+end;
+
+procedure TTrial.Visit(const pForm: TVisualForm);
+
+  function Names(const pFindings: TArray<TVisualFinding>): string;
+  begin
+    Result:= '';
+    for var Finding in pFindings do
+      if Finding.Rule = RULE then
+        Result:= (Result + ' ' + Finding.Key).Trim;
+  end;
+
+begin
+  if not SameText(TPath.GetFileNameWithoutExtension(pForm.Path), FormName) then
+    Exit;
+  var Answer:= SimulateChange(pForm, [TVisualChange.Font('Tahoma', 'Segoe UI', 8, 18)], Checks);
+  New:= Names(Answer.New);
+  Kept:= Names(Answer.Kept);
+end;
+
+procedure TDLTV300VisualOutsideTest.WhatIfTheFontGrows;
+begin
+  TCompilerNeeds.Load(TDLPaths.Repo('rules'));
+  var Store: ISymbolStore:= TSQLiteSymbolStore.Create(TPath.Combine(FWork, APP + '.sqlite'), True);
+  var Lib: ISymbolStore:= TSQLiteSymbolStore.Create(TPath.Combine(FWork, LIBRARY_NAME + '.sqlite'), True);
+  var Hold:= TVisualSharing.Take(TV151ProjectCtx.Make(Store, Lib, Default(TLintConfig), '', TDirectory.GetFiles(TPath.Combine(FWork, 'src\' + APP), '*.pas'), ''));
+  var Trial:= TTrial.Create;
+  try
+    Trial.FormName:= 'uSizeable';
+    Trial.Checks:= AllVisualChecks(Hold.Run);
+    Hold.Run.ForEach(Trial.Visit);
+    Assert.AreEqual('OkBlankEnd', Trial.New);
+    Assert.Contains(Trial.Kept, 'HitText');
+    Assert.Contains(Trial.Kept, 'HitDown');
+  finally
+    Trial.Free;
+  end;
 end;
 
 procedure TDLTV300VisualOutsideTest.DefaultAndVisual;

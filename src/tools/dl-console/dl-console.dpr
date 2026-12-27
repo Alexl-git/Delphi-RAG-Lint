@@ -99,6 +99,9 @@ uses
   DragLint.Plugin.CallViewPanel in '..\..\delphi-plugin\DragLint.Plugin.CallViewPanel.pas',
   DRagLint.Console.CallView in 'DRagLint.Console.CallView.pas',
   DRagLint.Console.FileTab in 'DRagLint.Console.FileTab.pas',
+  DRagLint.Report.FormCheckName in '..\..\report\DRagLint.Report.FormCheckName.pas',
+  DRagLint.Console.FormCheckData in 'DRagLint.Console.FormCheckData.pas',
+  DRagLint.Console.FormCheck in 'DRagLint.Console.FormCheck.pas' {DLFormCheckPage: TFrame},
   DRagLint.Console.Handover in 'DRagLint.Console.Handover.pas',
   DRagLint.Console.IndexWatch in 'DRagLint.Console.IndexWatch.pas',
   DRagLint.Console.Editors in 'DRagLint.Console.Editors.pas',
@@ -126,7 +129,8 @@ uses
   DragLint.Plugin.FileHolder in '..\..\delphi-plugin\DragLint.Plugin.FileHolder.pas',
   DragLint.Plugin.SettingsStamp in '..\..\delphi-plugin\DragLint.Plugin.SettingsStamp.pas',
   DragLint.Plugin.UnreadStrip in '..\..\delphi-plugin\DragLint.Plugin.UnreadStrip.pas',
-  DragLint.Plugin.TreeSelection in '..\..\delphi-plugin\DragLint.Plugin.TreeSelection.pas';
+  DragLint.Plugin.TreeSelection in '..\..\delphi-plugin\DragLint.Plugin.TreeSelection.pas',
+  DragLint.Plugin.MessageLoop in '..\..\delphi-plugin\DragLint.Plugin.MessageLoop.pas';
 
 {$R 'dl-console-app.res'}
 

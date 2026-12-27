@@ -78,6 +78,8 @@ type
       /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
+      /// <summary>Writes name, shared_db and projects; whatever else an existing file holds stays in it.</summary>
+      /// <exception cref="EJSONException">The existing file holds no JSON object; it is left alone.</exception>
       class procedure SaveToFile(const AConfig: TWorkspaceConfig; const APath: string); static;
       /// <param name="AStartDir"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Dir.</returns>
@@ -154,27 +156,39 @@ begin
   end; // try
 end; // function
 
+{ Gives the member a value in its place, or adds it at the end. }
+procedure SetMember(const pInto: TJSONObject; const pName: string; const pValue: TJSONValue);
+begin
+  var Pair: TJSONPair:= pInto.Get(pName);
+  if Pair = nil then pInto.AddPair(pName, pValue) else Pair.JsonValue:= pValue;
+end;
+
+{ The entry of the file for this project, as a copy with everything it holds; a new object when the file has none. The caller owns it. }
+function EntryOf(const pOld: TJSONValue; const pProject: TWorkspaceProject): TJSONObject;
+begin
+  Result:= nil;
+  if pOld is TJSONArray then
+    for var Item: TJSONValue in TJSONArray(pOld) do
+      if (Result = nil) and (Item is TJSONObject) and (TJSONObject(Item).GetValue<string>('path', '') = pProject.Path) then
+        Result:= TJSONObject(Item.Clone);
+  if Result = nil then Result:= TJSONObject.Create;
+  SetMember(Result, 'path', TJSONString.Create(pProject.Path));
+  if pProject.ScanDir or (Result.Get('scan_dir') <> nil) then SetMember(Result, 'scan_dir', TJSONBool.Create(pProject.ScanDir));
+end;
+
 class procedure TWorkspaceConfigIO.SaveToFile(const AConfig: TWorkspaceConfig; const APath: string);
 var
-  Root    : TJSONObject      ;
-  ProjArr : TJSONArray       ;
-  ProjObj : TJSONObject      ;
-  P       : TWorkspaceProject;
-  JsonText: string           ;
+  JsonText: string;
 begin
-  Root:= TJSONObject.Create;
+  var Root: TJSONValue:= if TFile.Exists(APath) then TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(APath)) else TJSONObject.Create;
   try
-    Root.AddPair('name'     , AConfig.Name    );
-    Root.AddPair('shared_db', AConfig.SharedDb);
-    ProjArr:= TJSONArray.Create;
-    Root.AddPair('projects', ProjArr);
-    for P in AConfig.Projects do
-    begin
-      ProjObj:= TJSONObject.Create;
-      ProjObj.AddPair('path', P.Path);
-      if P.ScanDir then ProjObj.AddPair('scan_dir', TJSONBool.Create(True));
-      ProjArr.AddElement(ProjObj);
-    end;
+    if Root is not TJSONObject then raise EJSONException.CreateFmt('Invalid JSON in workspace config: %s', [APath]);
+    var Projects: TJSONArray:= TJSONArray.Create;
+    for var P: TWorkspaceProject in AConfig.Projects do
+      Projects.AddElement(EntryOf(TJSONObject(Root).GetValue('projects'), P));
+    SetMember(TJSONObject(Root), 'name', TJSONString.Create(AConfig.Name));
+    SetMember(TJSONObject(Root), 'shared_db', TJSONString.Create(AConfig.SharedDb));
+    SetMember(TJSONObject(Root), 'projects', Projects);
     JsonText:= Root.Format(2);
   finally
     Root.Free;

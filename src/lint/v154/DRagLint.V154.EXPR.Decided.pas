@@ -87,7 +87,10 @@ type
     function StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean;
     function IsEnumName(const ANode: TTSNode; ALocals: TNameTypes; out AName: string): Boolean;
   public
-    Names: TUnitNames;
+    Names   : TUnitNames;
+    SharedOf: Int64;          { start of the outermost routine Shared belongs to; -1 = none yet }
+    Shared  : TArray<string>; { the names written anywhere in it }
+    procedure KeepShared(AStart: Cardinal; ANames: TNameTypes);
     constructor Create(const ACtx: TV151FileCtx; ANames: TUnitNames);
     function PathOf(const ANode: TTSNode; out APath: string): Boolean;
     function ReadValue(const ANode: TTSNode; ALocals: TNameTypes; var AFact: TFact): Boolean;
@@ -191,9 +194,16 @@ end;
 
 { ---- TReader ---- }
 
+procedure TReader.KeepShared(AStart: Cardinal; ANames: TNameTypes);
+begin
+  SharedOf:= AStart;
+  Shared  := ANames.Keys.ToArray;
+end;
+
 constructor TReader.Create(const ACtx: TV151FileCtx; ANames: TUnitNames);
 begin
   inherited Create;
+  SharedOf:= -1;
   FStore := ACtx.Store;
   FLib   := ACtx.LibStore;
   FFileId:= ACtx.FileId;
@@ -367,12 +377,24 @@ begin
   FLocals:= TNameTypes.Create;
   FShared:= TNameTypes.Create;
   AReader.Names.AddLocals(ARoutine, FLocals);
-  { an inner routine sees the names of the outer ones, which any other inner routine may write }
-  var Top: TTSNode:= ARoutine;
-  while (not Top.IsNull) and (not Top.Parent.IsNull) do
+  { an inner routine sees the names of the outer ones, which any other inner routine may write: all writes in the outermost
+    one count, and those in the routines between are among them }
+  var Outermost: TTSNode:= ARoutine;
+  var Top: TTSNode:= ARoutine.Parent;
+  while not Top.IsNull do
   begin
-    if MatchStr(Top.NodeType, ['defProc', 'lambda']) then NoteShared(Top, Top.StartByte <> ARoutine.StartByte);
+    if MatchStr(Top.NodeType, ['defProc', 'lambda']) then Outermost:= Top;
     Top:= Top.Parent;
+  end;
+  if Outermost.StartByte = ARoutine.StartByte then NoteShared(ARoutine, False)
+  else
+  begin
+    if AReader.SharedOf <> Int64(Outermost.StartByte) then
+    begin
+      NoteShared(Outermost, True);
+      AReader.KeepShared(Outermost.StartByte, FShared);
+    end
+    else for var Name: string in AReader.Shared do FShared.AddOrSetValue(Name, '');
   end;
 end;
 

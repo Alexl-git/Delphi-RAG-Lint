@@ -24,6 +24,41 @@ missing. A text whose font or place is not known is left out. A finding whose co
 
 Text and binary `.dfm` files give the same picture. Inherited forms and frames are shown with everything their ancestors give them.
 
+## In RAD Studio
+
+* `drag-lint > Form Check > This form` checks the form in front, also when its unit is on screen. A form with unsaved changes is saved first, after a question, because the check reads the file.
+* `drag-lint > Form Check > All forms of the project` checks every form of the active project, as the files are on disk.
+
+The page opens in the drag-lint Chart window and follows the light or dark theme. Click the line number of a finding: the form opens in the designer and the control is selected. A
+form that RAD Studio shows as text, or that has no unit, opens as text at that line. The project needs an index; each command brings it up to date first.
+
+What can be repaired shows [form-realign](form-realign): `drag-lint > Form Check > Realign preview`.
+
+## What if
+
+```text
+drag-lint form-check --project App.dproj --font-change "Tahoma:8=Segoe UI:9" --html forms.html
+drag-lint form-check --project App.dproj --scale 150 --text-growth 30 --html forms.html
+```
+
+Shows what another font, another screen scaling or longer texts would do, without writing anything. The pictures show the changed forms. Each finding is `new` (the change makes
+it), `kept` (it is there already) or `unsure` (the control could not be judged before). Findings that go away are listed below the others.
+
+* `--font-change "Old=New"` replaces the name everywhere; `"Old:8=New:9"` also changes the size of the places that have size 8.
+* `--text-growth 30` makes each caption 30 % longer with its own characters.
+* `--scale 150` gives the form the numbers it has on a screen with 150 %.
+
+Only the forms of the project itself are looked at, with the rules that can compare a form with its change; the others are named in the notes. Controls that are docked or anchored
+are not moved again after the change. A form the change does not touch is shown as it is, without its findings.
+
+## In the DL Console
+
+The page **Form Check** does the same with the mouse: pick the change, press **Check**, and choose a form in the list to see its picture and its findings. A double click on a
+finding opens the form file. **Cancel** ends a long check.
+
+**Preview repair** shows what [form-realign](form-realign) would do for the chosen form, or for all of them when the row `All forms` is chosen. It writes nothing. **Write repair**
+names each form file and asks; only these files are written, each with a backup beside it. If one of them was changed since the preview, nothing is written.
+
 ## Options
 
 | Flag | Meaning |
@@ -34,6 +69,8 @@ Text and binary `.dfm` files give the same picture. Inherited forms and frames a
 | `--form <name>` | with `--project` or `--db`: only the form with this name or unit name |
 | `--library-db <file>` | the index of the component libraries; `none` works without one |
 | `--html <file>` | write the page |
+| `--pages <folder>` | write a page for each form, also without findings |
+| `--font-change`, `--scale`, `--text-growth` | see "What if" |
 | `--json` | the findings as JSON, schema `form-check/1`, with the rectangle of each control in pixels of the form |
 
 Without `--html` and `--json` the findings are printed as text. The exit code is 0 with and without findings, 1 when the check could not run, 2 for a wrong call, a missing index

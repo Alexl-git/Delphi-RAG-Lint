@@ -33,6 +33,17 @@ Silent since 2.7, each only when code other than the heir's own declaration name
 
 Still reported: an exception base that is neither raised nor caught, an interface nothing holds (also when its implementor has descendants), an interface declared in another unit than its implementor, and one whose implementor is not reference-counted.
 
+A second heir in another project (2.10): the test double of an interface usually lives in the test program, which has its own
+index. Name that index and the interface is not reported:
+
+```
+drag-lint lint-all --db App.sqlite --rule speculative-generality --companion-db AppTests.sqlite
+```
+
+`--companion-db` can stand several times. The base type must have the same qualified name in the same source file there, and the
+heir must be one that the project itself does not hold. A finding that stays names the indexes that were asked. An index that is
+missing or cannot be read ends the run with exit 2; one whose files changed since is used, with a note on stderr. No other rule reads it.
+
 ## Estimated repair time (G-52)
 `lint-all` prints one extra line after its summary (text output only; never under `--json`, `--format json` or SARIF):
 

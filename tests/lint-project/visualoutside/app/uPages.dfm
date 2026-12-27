@@ -118,4 +118,68 @@ object Pages: TPages
       end
     end
   end
+  object BigTabs: TPageControl
+    Left = 0
+    Top = 130
+    Width = 208
+    Height = 140
+    ActivePage = Big
+    object Big: TTabSheet
+      DesignSize = (
+        200
+        109)
+      object HitExact: TButton
+        Left = 8
+        Top = 90
+        Width = 75
+        Height = 25
+      end
+      object OkExact: TButton
+        Left = 8
+        Top = 84
+        Width = 75
+        Height = 25
+      end
+      object HitTiedOnPage: TButton
+        Left = 180
+        Top = 8
+        Width = 75
+        Height = 25
+        Anchors = [akTop, akRight]
+      end
+    end
+    object Sibling: TTabSheet
+      object HitSibling: TButton
+        Left = 8
+        Top = 90
+        Width = 75
+        Height = 25
+      end
+    end
+  end
+  object FlatTabs: TPageControl
+    Left = 220
+    Top = 200
+    Width = 160
+    Height = 90
+    Style = tsFlatButtons
+    object Flat: TTabSheet
+      DesignSize = (
+        152
+        80)
+      object HitFlat: TButton
+        Left = 8
+        Top = 60
+        Width = 75
+        Height = 25
+      end
+      object OkFlat: TButton
+        Left = 70
+        Top = 50
+        Width = 75
+        Height = 25
+        Anchors = [akTop, akRight]
+      end
+    end
+  end
 end

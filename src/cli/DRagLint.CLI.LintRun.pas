@@ -166,6 +166,14 @@ procedure EmitFindingsDoc(const AArgs: TArgs; const ADoc: string);
 /// <returns>The open stores; empty for --library-db none.</returns>
 function RefactorLibraries(const AArgs: TArgs): TArray<ISymbolStore>;
 
+/// <summary>Opens the memories of the rules for one check: what a file sees, its references, the rows of a name.</summary>
+/// <remarks>For lint-all the check is the whole run, for every other verb one file. Closes an open one first. Ask only after the index was
+/// brought up to date, and call EndLintMemory before anything writes a file or the index.</remarks>
+procedure BeginLintMemory;
+
+/// <summary>Drops everything BeginLintMemory's check has kept; does nothing without one.</summary>
+procedure EndLintMemory;
+
 /// <summary>Runs the verb `lint`.</summary>
 /// <param name="AArgs">The parsed command line.</param>
 /// <returns>The exit code.</returns>
@@ -201,6 +209,7 @@ uses
   DRagLint.CLI.RenewHint
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
+  , DRagLint.Lint.SpeculativeGenerality { DropHeirsInCompanions }
   , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Core.TextBlocks { HideTextBlockLines -- the marker walk of ApplyLineMarkers }
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
@@ -287,6 +296,7 @@ uses
   , DRagLint.Diagnostics.DisallowedChecks
   , DRagLint.Diagnostics.ModernizeChecks
   , DRagLint.Diagnostics.PpChecks
+  , DRagLint.Index.NonUnit { IsCSourceInclude }
   , DRagLint.Index.PPUnitSource
   , DRagLint.Doc.ExampleCheck { 2.9 DOCEX29: the rule id }  // dl:ok uses-global-census@27e1 -- the id of the rule belongs to the check
   , DRagLint.CLI.DocExamples { 2.9 DOCEX29: doc-example-does-not-compile }
@@ -300,6 +310,7 @@ uses
   , DRagLint.Diagnostics.CloneChecks  // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- duplicate_code_min_tokens belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.CLI.IndexRules { 2.9 QRULE29 }
+  , DRagLint.Lint.InReach { InReachBeginRun / InReachEndRun }
   , DRagLint.V151.Api { v151 lane FRAME: TV151FileCtx / TV151ProjectCtx }
   , DRagLint.V151.APP.Support { 1.54.1 CONSOLE: ProjectHasConsole }
   , DRagLint.V151.Dispatch { v151 lane FRAME: the one entry to the v151 rule lanes }
@@ -2786,12 +2797,14 @@ begin
 end;
 
 { 2.4 DLAUTOFIX24: the one summary line of the tiers -- `fix: N certain (applied|dry run), M possible
-  (<reason>=k, ...), K suggestion` (none and superseded rows are not counted). }
-function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; AApply: Boolean): string;
+  (<reason>=k, ...), K suggestion` (none and superseded rows are not counted).
+  2.10: a certain fix that this pass leaves for the next one is not called applied: `2 certain (1 applied, 1 left for the next --fix run)`. }
+function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; const ADeferred: TArray<string>; AApply: Boolean): string;
 var
   Row: TFixTierRow;
 begin
   var Certain:= 0;
+  var Waiting:= 0;
   var Possible:= 0;
   var Suggest:= 0;
   var Reasons: TStringList:= TStringList.Create;
@@ -2800,7 +2813,11 @@ begin
     for var F: TLintFinding in ATargeted do
     begin
       ABook.TryGet(FixTierKey(F), Row);
-      if Row.Tier = FIX_TIER_CERTAIN then Inc(Certain)
+      if Row.Tier = FIX_TIER_CERTAIN then
+      begin
+        Inc(Certain);
+        if WaitsForNextPass(F) or MatchText(FixOwnerKey(F), ADeferred) then Inc(Waiting);
+      end
       else if Row.Tier = FIX_TIER_SUGGESTION then Inc(Suggest)
       else if Row.Tier = FIX_TIER_POSSIBLE then
       begin
@@ -2812,7 +2829,8 @@ begin
     end;
     var Parts: TArray<string>:= nil;
     for var I:= 0 to Reasons.Count - 1 do Parts:= Parts + [Format('%s=%d', [Reasons[I], NativeInt(Reasons.Objects[I])])];
-    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain, if AApply then 'applied' else 'dry run',
+    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain,
+      if not AApply then 'dry run' else if Waiting = 0 then 'applied' else Format('%d applied, %d left for the next --fix run', [Certain - Waiting, Waiting]),
       Possible, if Length(Parts) = 0 then '' else ' (' + string.Join(', ', Parts) + ')', Suggest]);
   finally
     Reasons.Free;
@@ -3941,7 +3959,7 @@ begin
           begin
             { 2.4 DLAUTOFIX24: a withheld (deferred / declined) fix has no edit even when another fix's unowned edit
               shares its line -- the (file, line) match alone reported it previewed }
-            var HasEdit: Boolean:= EditedKeys.ContainsKey(FixOwnerKey(F)) and not MatchText(FixOwnerKey(F), DeferredOwners)
+            var HasEdit: Boolean:= EditedKeys.ContainsKey(FixOwnerKey(F)) and not WaitsForNextPass(F) and not MatchText(FixOwnerKey(F), DeferredOwners)
               and not MatchText(FixOwnerKey(F), DeclinedOwners);
             JObj:= TJSONObject.Create;
             JObj.AddPair('file' , F.FilePath);
@@ -3959,7 +3977,7 @@ begin
             if TierRow.Reason <> '' then JObj.AddPair('possible_reason', TierRow.Reason);
             if TierRow.SupersededBy <> '' then JObj.AddPair('superseded_by', TierRow.SupersededBy);
             if TierRow.Tier = FIX_TIER_SUGGESTION then JObj.AddPair('suggestion', SuggestionTextOf(F.RuleId));
-            if MatchText(FixOwnerKey(F), DeferredOwners) and (TierRow.SupersededBy = '') then JObj.AddPair('deferred', TJSONBool.Create(True));
+            if (MatchText(FixOwnerKey(F), DeferredOwners) or WaitsForNextPass(F)) and (TierRow.SupersededBy = '') then JObj.AddPair('deferred', TJSONBool.Create(True));
             if MatchText(FixOwnerKey(F), DeclinedOwners) then
             begin
               JObj.AddPair('declined', TJSONBool.Create(True));
@@ -3983,7 +4001,7 @@ begin
       finally
         EditedKeys.Free;
       end; // try
-      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, AArgs.Apply)); { 2.4 DLAUTOFIX24: stdout stays the array }
+      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply)); { 2.4 DLAUTOFIX24: stdout stays the array }
       Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused then 1 else 0);
     end; // if
     if VerifyExit <> 0 then Exit(VerifyExit);
@@ -4024,11 +4042,11 @@ begin
     if AArgs.ShowDiff and not AArgs.Apply then
     begin
       EmitFixDiff(Edits, Targeted, TierBook, AStore, Cfg.Naming, NFHintDb);
-      Writeln(FixTierSummaryLine(TierBook, Targeted, False));
+      Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, False));
       Exit(0);
     end;
     { 2.4 DLAUTOFIX24: the tiers, ahead of the autofix: line the plugin reads last }
-    Writeln(FixTierSummaryLine(TierBook, Targeted, AArgs.Apply));
+    Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply));
     { A refused single-finding rename (spec criterion 9) IS the summary: the
       plugin reads the LAST autofix: line, so the refusal must be it. }
     if (FixCount = 0) and (Rename.Refusal <> '') then
@@ -5224,9 +5242,12 @@ begin
   Opts.NoBackup    := AArgs.NoBackup;
   Opts.NoCompile   := AArgs.NoCompile;
   Opts.Json        := AArgs.AsJson or SameText(AArgs.Format, 'json');
-  if AArgs.DbPath = '' then
+  var Problem: string:= if AArgs.DbPath = '' then 'needs --db: it reads the static types the index holds'
+    else if AArgs.Apply and AArgs.NoCompileGate then 'cannot take --no-compile-gate: every applied rewrite is built. Nothing written'
+    else '';
+  if Problem <> '' then
   begin
-    Writeln('ERROR: lint --fix --fix-rule redundant-cast needs --db: it reads the static types the index holds');
+    Writeln('ERROR: lint --fix --fix-rule redundant-cast ' + Problem);
     Exit(2);
   end;
   var Ok: Boolean;
@@ -5310,6 +5331,11 @@ end;
   --apply needs --project and --db, as unwith does. A file TARGET narrows to `--in`, --fix-line to `--line`. }
 function DoUnwithFix(const AArgs: TArgs): Integer;
 begin
+  if AArgs.Apply and AArgs.NoCompileGate then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint --fix --fix-rule ' + AArgs.FixRule + ' cannot take --no-compile-gate: every applied rewrite is built. Nothing written');
+    Exit(2);
+  end;
   var U:= AArgs;
   U.Plan:= not AArgs.Apply;
   if (U.InFile = '') and (AArgs.Target <> '') and TFile.Exists(AArgs.Target) then U.InFile:= AArgs.Target;
@@ -5385,6 +5411,39 @@ begin
   Result:= nil;
   for var Decl: TV151RuleDecl in TV151Dispatch.Decls do
     if (Decl.Kind = vdkNewRule) and (not Decl.Enabled) then Result:= Result + [Decl.Id];
+end;
+
+var
+  GNameStores: TArray<INameAnswers>; { the indexes that keep their answers by name until EndLintMemory }
+
+procedure BeginLintMemory;
+begin
+  EndLintMemory;
+  V151BeginRun;                 { 1.68 LINTPERF3: the v151 lanes may use an answer of the index again }
+  TAstChecker.BeginRunMemo;     { v170b LINTPERF: enum-bare-read-scoped }
+  TExprTypeReader.BeginRunMemo; { 2.0 LINTSPEED: one load of the refs of a file }
+  TFlowChecker.BeginRunMemo;    { 2.6 LINTPERF26: helper names }
+  InReachBeginRun;              { 2.9: uses clauses and the types of a name }
+end;
+
+procedure EndLintMemory;
+begin
+  for var Asked: INameAnswers in GNameStores do Asked.ForgetNameAnswers;
+  GNameStores:= nil;
+  InReachEndRun;
+  TFlowChecker.EndRunMemo;
+  TExprTypeReader.EndRunMemo;
+  TAstChecker.EndRunMemo;
+  V151EndRun;
+end;
+
+{ The index keeps its answers by name until EndLintMemory; nothing for nil. }
+procedure KeepNamesOf(const AStore: ISymbolStore);
+begin
+  var Asked: INameAnswers;
+  if not Supports(AStore, INameAnswers, Asked) then Exit;
+  Asked.KeepNameAnswers;
+  GNameStores:= GNameStores + [Asked];
 end;
 
 function DoLint(const AArgs: TArgs): Integer;
@@ -5764,6 +5823,7 @@ begin
         { O2 (1.45): the .scm predicates may ask the index for a static type or an ancestry. }
         var QueryScope:= TQueryTypeOracleScope.Create(QueryOracleForFile(AArgs, IfThen(StandInLogical <> '', StandInLogical, EffPath)));
         try
+          BeginLintMemory;
           TraceLintChecker('scm-rules');
           HeadGuard:= TRuleGuard.Start(EffPath);
           while HeadGuard.NextPass do
@@ -5776,6 +5836,7 @@ begin
             also probes the manifest indexes and is not the rule pass. }
           TraceLintChecker('file-setup');
         finally
+          EndLintMemory;
           QueryScope.Free;
         end;
         ScannedFiles:= [EffPath];
@@ -5929,6 +5990,7 @@ begin
     for var PerFile: string in PerFileTargets do
     begin
       EffPath:= PerFile;
+      BeginLintMemory; { 2.9: until this file is done; the index was brought up to date before, a fix writes after }
       if LintDirMode then Findings:= DirPending[LowerCase(PerFile)].ToArray;
       TraceLintChecker('config');
       if LintDirMode then LintDirHeartbeat(DirDone, DirTotal, PerFile, DirBeat);
@@ -6105,6 +6167,7 @@ begin
         end;
         if FlowLibStore <> nil then FlowLibUsed:= FlowLibDb;
       end;
+      for var Asked: ISymbolStore in [FlowStore, FlowLibStore] do KeepNamesOf(Asked);
       { Mirror of lint-all's drop (see the note above ScanAdd(0) there): when a
         store is present, the PRECISE type-aware string-equality built-in runs
         inside CheckTypeAware below and supersedes the broad .scm rule, whose
@@ -6540,7 +6603,9 @@ begin
       { Free cached tree after single-file lint }
       TraceLintChecker('after-checkers');
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
+      EndLintMemory;
       Inc(DirDone);
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then Writeln(ErrOutput, Format('  [lint] uses clauses read %d time(s)', [InReachUsesReads]));
       if LintDirMode then
       begin
         DirOut.AddRange(Findings);
@@ -6556,6 +6621,7 @@ begin
         Writeln(ErrOutput, Format('  [lint-dir] membership-scans %d (files %d)', [MembershipScanCount - DirScans0, DirTotal]));
     end;
     finally
+      EndLintMemory;
       EffPath:= LintRoot;
       DirProbes.Free;
       DirStores.Free;
@@ -7841,6 +7907,33 @@ begin
   Writeln(ErrOutput, 'drag-lint: note: --counterpart-db ' + AArgs.CounterpartDb + ' could not be opened; sent-not-handled did NOT run and unused-public-symbol counted no references from it');
 end;
 
+{ 2.10: the indexes lint-all --companion-db names, open for reading. The user named them, so one that cannot be read ends
+  the run: AError says which one and why, and the result is nil. }
+function OpenCompanionStores(const AArgs: TArgs; out AError: string): TArray<ISymbolStore>;
+begin
+  Result:= nil;
+  AError:= '';
+  for var Path: string in AArgs.CompanionDbs do
+  begin
+    var Why: string:= 'does not exist';
+    if TFile.Exists(Path) then
+    try
+      var Ok: Boolean;
+      var Store: ISymbolStore:= OpenReadOnlyStore(Path, Ok);
+      if Ok then
+      begin
+        Result:= Result + [Store];
+        Continue;
+      end;
+      Why:= 'has the format of an older version; index that project again';
+    except
+      on E: Exception do Why:= 'cannot be read: ' + E.Message;
+    end;
+    AError:= Format('ERROR: lint-all: --companion-db %s: %s. Nothing was answered.', [Why, Path]);
+    Exit(nil);
+  end;
+end;
+
 /// <summary>The findings of a lint-all run stopped by a maintenance stand-down, as the JSON array a whole run prints
 /// (rule, severity, file_path, start/end line and column, message).</summary>
 /// <param name="AFindings">The per-file findings gathered before the stand-down.</param>
@@ -7992,6 +8085,8 @@ begin
     Result:= DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
       AStore, ARules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), ALibStore, AOptIn, 0, nil,
       MakeSiblingProjectLister(AArgs), ACfg.EffectiveIdeRequiredUnits, ACounterpart);
+    var Unread: string;  // DoLintAll refused an unreadable companion before the scan
+    Result:= DropHeirsInCompanions(AStore, OpenCompanionStores(AArgs, Unread), Result);
   finally
     SibKeep .Free;
     SibOwned.Free;
@@ -8102,6 +8197,13 @@ begin
       Writeln(ErrOutput, Format('ERROR: lint-all: --shared-db does not exist: %s. Nothing was answered.', [SharedDb]));
       Exit(2);
     end;
+  var CompanionError: string;
+  OpenCompanionStores(AArgs, CompanionError);
+  if CompanionError <> '' then
+  begin
+    Writeln(ErrOutput, CompanionError);
+    Exit(2);
+  end;
   if (Length(AArgs.LibraryDbs) > 0) and (not SameText(AArgs.LibraryDbs[0], 'none')) and not TFile.Exists(AArgs.LibraryDbs[0]) then
   begin
     Writeln(ErrOutput, Format('ERROR: lint-all: --library-db does not exist: %s. Nothing was answered.', [AArgs.LibraryDbs[0]]));
@@ -8331,8 +8433,12 @@ begin
     { Lane INC2: .dpk and .inc too -- every file the indexer parses as Pascal. An
       include is linted from its includer's context (InstallLintIncludeContexts). }
     var Lintable: Boolean:= MatchText(ExtractFileExt(PasPath), ['.pas', '.dpr', '.dpk', '.inc']);
-    var Present : Boolean:= Lintable and TFile.Exists(PasPath);
-    { 2.5 STALEDBNOTICE25: an indexed file that is gone from disk is not linted -- say how many, never drop it silently }
+    if IsCSourceInclude(PasPath) then { 2.10 R6: an index made before the walk left such files out }
+    begin
+      Writeln(ErrOutput, Format('drag-lint: note: %s is C / C++ source, not Delphi: not linted', [PasPath]));
+      Continue;
+    end;
+    var Present : Boolean:= Lintable and TFile.Exists(PasPath);    { 2.5 STALEDBNOTICE25: an indexed file that is gone from disk is not linted -- say how many, never drop it silently }
     if Lintable and (not Assigned(ScopeSet) or ScopeSet.ContainsKey(ScopeKey(PasPath))) then
     begin
       Inc(IndexedFiles);
@@ -9753,6 +9859,7 @@ begin
                                    [ProjLibWhy]));
     ProjectPhase('project-rules');
     var RunGuard: TRuleGuard:= TRuleGuard.Start('');
+    BeginLintMemory;
     while RunGuard.NextPass do
     try
     if RunGuard.Open(LINT_GATE_PROJECT_RULES, True, {ASelfGuarded=}True) then
@@ -9763,6 +9870,7 @@ begin
       on E: Exception do RunGuard.Failed(E);
     end;
   finally
+    EndLintMemory;
     SibKeep2 .Free;
     SibOwned2.Free;
   end;

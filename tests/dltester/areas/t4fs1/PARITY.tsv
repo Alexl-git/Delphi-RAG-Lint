@@ -15,7 +15,7 @@ autotest__run_autocreate_project_db	I: usages --in --no-create -- nothing built,
 autotest__run_autocreate_project_db	J: usages --in on a private engine copy -- nothing built	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
 autotest__run_autocreate_project_db	M0: precondition -- the timed-out child left a DB file	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
 autotest__run_autocreate_project_db	M1: a timed-out build says the index is INCOMPLETE and how to finish it	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
-autotest__run_autocreate_project_db	M2: the timeout line names the elapsed wait (~6 s), not the 600 s constant	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
+autotest__run_autocreate_project_db	M2: the timeout line names the elapsed wait (~20 s), not the 600 s constant	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
 autotest__run_autocreate_project_db	O: the timed-out auto-create names its own verb, not rename:	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
 autotest__run_autocreate_project_db	N0: control -- a completed index draws no INCOMPLETE note	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check
 autotest__run_autocreate_project_db	N1: a later reader of the half-built index is told it is INCOMPLETE	TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck	exe	check-for-check

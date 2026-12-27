@@ -43,6 +43,8 @@ type
   TVisualTextStyle = record
     /// <summary>Lines are broken at BoxWidth.</summary>
     WordWrap: Boolean;
+    /// <summary>A word wider than BoxWidth goes on in the next line instead of standing out. Needs WordWrap.</summary>
+    BreaksWords: Boolean;
     /// <summary>Width of the box a wrapped text is broken at; without WordWrap it has no effect.</summary>
     BoxWidth: Integer;
     /// <summary>An ampersand underlines the next character and is not drawn.</summary>
@@ -93,9 +95,9 @@ type
   private
     FInstalled: TFontLookup;
   public
-    /// <summary>A meter for the fonts of this machine.</summary>
+    /// <summary>Constructor. A meter for the fonts of this machine.</summary>
     constructor Create; overload;
-    /// <summary>A meter with a given list of installed fonts.</summary>
+    /// <summary>Constructor. A meter with a given list of installed fonts.</summary>
     /// <param name="pInstalled">Says whether a font is installed; must allow calls from several threads.</param>
     constructor Create(const pInstalled: TFontLookup); overload;
     /// <summary>Measures one text.</summary>
@@ -186,6 +188,8 @@ begin
   Result:= DT_EXPANDTABS or ALIGNMENTS[pStyle.Alignment];
   if pStyle.WordWrap then
     Result:= Result or DT_WORDBREAK;
+  if pStyle.WordWrap and pStyle.BreaksWords then
+    Result:= Result or DT_EDITCONTROL;
   if not pStyle.ShowAccelChar then
     Result:= Result or DT_NOPREFIX;
 end;

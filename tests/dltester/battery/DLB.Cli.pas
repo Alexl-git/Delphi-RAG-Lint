@@ -76,7 +76,7 @@ end;
 
 function TArgs.Value: string;
 begin
-  if At >= High(Items) then raise EArgumentException.Create(Name + ' needs a value');
+  if (At >= High(Items)) or Items[At + 1].StartsWith('--') then raise EArgumentException.Create(Name + ' needs a value');
   Inc(At);
   Result:= Items[At];
 end;
@@ -127,7 +127,7 @@ begin
     if A.Name = '--repo' then pOpt.Repo:= A.Value
     else if A.Name = '--tester' then pOpt.Tester:= A.Value
     else if A.Name = '--include' then pOpt.Include:= pOpt.Include + SplitPatterns([A.Value])
-    else if A.Name = '--run' then pOpt.Run:= A.Value
+    else if A.Name = '--run' then pOpt.Run:= pOpt.Run + (if pOpt.Run = '' then '' else ',') + A.Value
     else if A.Name = '--exe' then pOpt.Exe:= A.Value
     else if A.Name = '--no-build' then pOpt.NoBuild:= True
     else if A.Name = '--timeout-min' then pOpt.TimeoutMin:= A.IntValue
@@ -295,7 +295,8 @@ begin
     '       DLBattery.exe --harvest-labels [--log-dir <dir>]... [--out <dir>]',
     '       DLBattery.exe --match-parity <area> [--labels <dir>] [--out <dir>]',
     '       every verb takes --repo <dir>; the default is the checkout the exe lies in',
-    'exit: 0 green, 1 red, 2 bad arguments / refused / a shard died, 77 nothing passed: every test or runner was skipped,',
+    'exit: 0 green, 1 red, 2 bad arguments / refused / a shard died, 5 a name (test, category, area, runner) matches nothing,',
+    '      77 nothing passed: every test or runner was skipped,',
     '      3 (--harvest-labels) no usable seed logs']);
 end;
 

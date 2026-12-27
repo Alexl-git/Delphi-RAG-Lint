@@ -15,7 +15,7 @@ tests\battery.bat --tier all               # everything
 tests\battery.bat --list                   # enumerate only, run nothing
 tests\battery.bat --timeout-sec 300        # per-runner budget (default 300s)
 tests\battery.bat --jobs 8                 # run concurrently (default 1 = serial)
-tests\battery.bat run --include autodoc    # one test area, for a fast inner loop
+tests\battery.bat run --include selftest   # one test area, for a fast inner loop
 tests\battery.bat run --run DLT.SelfTest   # tests by name
 tests\battery.bat --help                   # every verb and option
 ```

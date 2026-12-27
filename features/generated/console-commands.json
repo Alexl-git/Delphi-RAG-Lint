@@ -2412,8 +2412,8 @@
       "title": "lint-all",
       "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
       "wikiPage": "lint-all",
-      "usage": "lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--jobs <n>] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]",
-      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1). No other database of that folder is read (2.8): a unit is judged with the projects of the manifest, of the same .groupproj, of its dl:shared header and of --shared-db; stderr and the report name each index asked and each one that could not be opened. --notices-file has them in one notice, other-project-indexes (2.9): used[] {name, db, used_there} and left_out[] {name, reason not-opened|not-current}; it is no finding and the exit code is unchanged. --shared-db none (2.9) asks no other project: a symbol that only another project uses is reported.\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto / taint-resource-injection (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93), taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) and taint-resource-injection (2.9, CWE-99: the database a connection opens) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.\n--taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every\ncatalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted\n(a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
+      "usage": "lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--jobs <n>] [--changed-since <rev>] [--counterpart-db <db>] [--companion-db <db> ...] [--dl-only] [--preview-json]",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--companion-db <db> (repeatable): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. A missing or unreadable one = exit 2.\n--fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1). No other database of that folder is read (2.8): a unit is judged with the projects of the manifest, of the same .groupproj, of its dl:shared header and of --shared-db; stderr and the report name each index asked and each one that could not be opened. --notices-file has them in one notice, other-project-indexes (2.9): used[] {name, db, used_there} and left_out[] {name, reason not-opened|not-current}; it is no finding and the exit code is unchanged. --shared-db none (2.9) asks no other project: a symbol that only another project uses is reported.\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto / taint-resource-injection (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93), taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) and taint-resource-injection (2.9, CWE-99: the database a connection opens) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.\n--taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every\ncatalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted\n(a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
       "params": [
         {
           "name": "--profile",
@@ -2530,6 +2530,13 @@
           "arg": "<db>",
           "help": "the index of the counterpart (tests or main code) used to judge whether a symbol is really unused.",
           "kind": "db"
+        },
+        {
+          "name": "--companion-db",
+          "arg": "<db>",
+          "help": "--companion-db <db> (repeatable): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. A missing or unreadable one = exit 2.",
+          "kind": "db",
+          "repeatable": true
         },
         {
           "name": "--dl-only",
@@ -6851,7 +6858,7 @@
       "about": "Runs YADF formatting across a project's files, with indexing involved as part of the same action",
       "wikiPage": "Format-Whole-Project-with-YADF",
       "usage": "format <file> [--yadf-path PATH] [--dry-run] [--diff]",
-      "summary": "(rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints \"Declined: <file>\", not a failure))",
+      "summary": "(rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints \"Declined: <file>\", not a failure))",
       "writes": true,
       "params": [
         {
@@ -14153,8 +14160,8 @@
       "title": "Form Check",
       "about": "Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form",
       "wikiPage": "form-check",
-      "usage": "form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]",
-      "summary": "check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)\n--html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.\n<form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.\n--json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known.\nExit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.",
+      "usage": "form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]",
+      "summary": "check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)\n--html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.\n<form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.\n--font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.\nA what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.\n--json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.\nExit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.",
       "params": [
         {
           "name": "",
@@ -14192,14 +14199,38 @@
           "kind": "db"
         },
         {
+          "name": "--font-change",
+          "arg": "\"<Old[:size]=New[:size]>\"",
+          "help": "what if: another font, with a size for both or for none; nothing is written.",
+          "kind": "value"
+        },
+        {
+          "name": "--scale",
+          "arg": "<percent>",
+          "help": "what if: another screen scaling, 50 to 500.",
+          "kind": "value"
+        },
+        {
+          "name": "--text-growth",
+          "arg": "<percent>",
+          "help": "what if: longer texts, as in a translation, 1 to 300.",
+          "kind": "value"
+        },
+        {
           "name": "--html",
           "arg": "<file>",
           "help": "--html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.",
           "kind": "path-file"
         },
         {
+          "name": "--pages",
+          "arg": "<folder>",
+          "help": "write a page of its own for every form, also without findings; the JSON names it.",
+          "kind": "path-dir"
+        },
+        {
           "name": "--json",
-          "help": "--json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known.",
+          "help": "--json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.",
           "kind": "switch"
         }
       ],
@@ -14355,8 +14386,8 @@
       "title": "form-realign",
       "about": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
       "wikiPage": "form-realign",
-      "usage": "form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]",
-      "summary": "gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given\nMoves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.\nThe plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.\nRefused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.\nThe form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.\n--form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1.\n--apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.\n--undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.\nExit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.",
+      "usage": "form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]",
+      "summary": "gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given\nMoves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.\nThe plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.\nRefused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.\nThe form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.\n--form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.\n--apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.\n--undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.\nExit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.",
       "params": [
         {
           "name": "--project",
@@ -14382,8 +14413,8 @@
         },
         {
           "name": "--form",
-          "arg": "<x.dfm>",
-          "help": "one form only, by path or by file name.",
+          "arg": "<x.dfm[;y.dfm]>",
+          "help": "only these forms, by path or by file name, with a semicolon between them.",
           "kind": "path-file"
         },
         {
@@ -14415,6 +14446,11 @@
           "kind": "switch"
         },
         {
+          "name": "--preview-json",
+          "help": "print the changed lines as a refactor-preview/1 document.",
+          "kind": "switch"
+        },
+        {
           "name": "--html",
           "help": "draw each form before and after on one page.",
           "kind": "switch"
@@ -14438,6 +14474,12 @@
           "alternatives": [
             ["--apply"],
             ["--undo"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--preview-json"],
+            ["--html"]
           ]
         }
       ]
@@ -18288,7 +18330,7 @@
       "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
       "wikiPage": "lint-all",
       "usage": "lint-all --db <file.sqlite> [--jobs <n>]",
-      "summary": "(--jobs: n processes look at the files, from 1 to 32; without it one does; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)\nsee wiki page: lint-all-jobs",
+      "summary": "(--jobs: n processes look at the files, from 1 to 32; without it one does; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a file that ends a process is left out and named, any other early end of a process ends the run with exit 2; a run with --fix uses one)\nsee wiki page: lint-all-jobs",
       "params": [
         {
           "name": "--db",
@@ -20693,6 +20735,30 @@
       "entry": "font-report",
       "title": "font-report",
       "about": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through"
+    },
+    {
+      "path": "drag-lint > Form Check > This form",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "form-check",
+      "title": "Form Check",
+      "about": "Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form"
+    },
+    {
+      "path": "drag-lint > Form Check > All forms of the project",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "form-check",
+      "title": "Form Check",
+      "about": "Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form"
+    },
+    {
+      "path": "drag-lint > Form Check > Realign preview",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "form-realign",
+      "title": "form-realign",
+      "about": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo"
     },
     {
       "path": "drag-lint > Format Whole Project with YADF...",

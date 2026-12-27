@@ -27,6 +27,7 @@ uses
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.MoveMemberSpec,  // dl:unit DragLint.Plugin.MoveMemberSpec accepted -- the verb, caption and fields of ONE command travel together
   DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.MessageLoop,
   DragLint.Plugin.ThemeHook;
 
 const
@@ -35,8 +36,8 @@ const
   QUERY_TIMEOUT_MS = 15000;
 
 { Runs the exact-name query, the unit-list SQL and the class-list SQL off the main thread and hands the qualified name
-  (the bare identifier when ambiguous or unknown), the unit names and the candidate target classes to pDone back on the main thread (Synchronize, not Queue:
-  nothing stays queued if the package unloads). }
+  (the bare identifier when ambiguous or unknown), the unit names and the candidate target classes to pDone back on the main thread (from the message loop:
+  it may open a box; dropped if the package unloads). }
 procedure PrefillThen(const pExe, pDb, pIdent: string; const pDone: TProc<string, TArray<string>, TArray<string>>);
 begin
   if not FileExists(pDb) then
@@ -78,7 +79,7 @@ begin
           on E: Exception do Output:= '';
         end;
       if not ParseMoveMemberClasses(Output, Classes) then Classes:= [];
-      TThread.Synchronize(TThread.CurrentThread,
+      RunInMessageLoopFromThread(
         procedure
         begin
           pDone(if Q <> '' then Q else pIdent, Units, Classes);

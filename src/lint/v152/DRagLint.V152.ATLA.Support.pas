@@ -168,7 +168,6 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
-  , System.StrUtils
   , System.JSON
   , System.Masks
   , System.RegularExpressions
@@ -203,6 +202,19 @@ type
     Contains: TArray<TDpkUnit>;
     Requires: TArray<string>;
   end;
+
+  { A package read before, and the date of the file then. }
+  TKnownDpk = record
+    Written: TDateTime;
+    IsPackage: Boolean;
+    Info: TDpkInfo;
+  end;
+
+var
+  { 2.10 R6: every unit asks for every package beside it, and the parse cache lives for one unit only: 128 units beside 70
+    packages parsed 9000 times. Guarded by GDpkLock: the language server asks from more than one thread. }
+  GDpks   : TDictionary<string, TKnownDpk>;
+  GDpkLock: TObject;
 
 function NodeText(const ASrc: TBytes; const ANode: TTSNode): string;
 begin
@@ -385,10 +397,8 @@ begin
     Result:= Copy(Result, 2, Length(Result) - 2);
 end;
 
-function ReadDpk(const ADpkPath: string; out AInfo: TDpkInfo): Boolean;
+function ParseDpk(var AInfo: TDpkInfo): Boolean;
 begin
-  AInfo:= Default(TDpkInfo);
-  AInfo.Path:= TPath.GetFullPath(ADpkPath);
   var PF: TParsedFile:= TAstParseCache.Get(AInfo.Path);
   if PF.Tree = nil then Exit(False);
   var Pkg: TTSNode:= FirstNamed(PF.Tree.RootNode, 'package');
@@ -414,6 +424,36 @@ begin
       AInfo.Contains:= AInfo.Contains + [E];
     end;
   Result:= True;
+end;
+
+function ReadDpk(const ADpkPath: string; out AInfo: TDpkInfo): Boolean;
+begin
+  AInfo:= Default(TDpkInfo);
+  AInfo.Path:= TPath.GetFullPath(ADpkPath);
+  var Key: string:= AInfo.Path.ToLower;
+  var Known: TKnownDpk;
+  var Written: TDateTime;
+  if not FileAge(AInfo.Path, Written) then Exit(False);
+  TMonitor.Enter(GDpkLock);
+  try
+    if GDpks.TryGetValue(Key, Known) and (Known.Written = Written) then
+    begin
+      AInfo:= Known.Info;
+      Exit(Known.IsPackage);
+    end;
+  finally
+    TMonitor.Exit(GDpkLock);
+  end;
+  Result:= ParseDpk(AInfo);
+  Known.Written  := Written;
+  Known.IsPackage:= Result;
+  Known.Info     := AInfo;
+  TMonitor.Enter(GDpkLock);
+  try
+    GDpks.AddOrSetValue(Key, Known);
+  finally
+    TMonitor.Exit(GDpkLock);
+  end;
 end;
 
 function DpkContainsFile(const AInfo: TDpkInfo; const AFullPath: string): Boolean;
@@ -466,8 +506,6 @@ begin
   for var Other: string in TDirectory.GetFiles(ExtractFilePath(AInfo.Path), '*.dpk') do
   begin
     if SameText(Other, AInfo.Path) then Continue;
-    var Txt: string:= TSourceFile.ReadAllText(Other, TEncoding.ANSI);
-    if not ContainsText(Txt, ChangeFileExt(ExtractFileName(APath), '')) then Continue;
     var Twin: TDpkInfo;
     if ReadDpk(Other, Twin) and DpkContainsFile(Twin, APath) and SetHas(ProvidedUnits(Twin), AName) then Exit(True);
   end;
@@ -546,5 +584,13 @@ begin
       CheckUnitAgainst(Full, APath, Info, AOut);
   end;
 end;
+
+initialization
+  GDpkLock:= TObject.Create;
+  GDpks   := TDictionary<string, TKnownDpk>.Create;
+
+finalization
+  FreeAndNil(GDpks);
+  FreeAndNil(GDpkLock);
 
 end.

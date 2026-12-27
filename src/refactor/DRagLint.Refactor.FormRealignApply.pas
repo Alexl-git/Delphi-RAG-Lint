@@ -7,11 +7,18 @@ interface
 
 uses
   System.SysUtils,
+  DRagLint.FieldRepo.DfmWrite, // the output record and the all-or-nothing writer
   DRagLint.Refactor.FormRealign;
 
 type
   /// <summary>A form that cannot be written, or a run that cannot be taken back; the message names the file and the reason.</summary>
   ERealignWrite = class(Exception);
+
+/// <summary>The new content of every form that changes.</summary>
+/// <param name="pPlans">The plans.</param>
+/// <returns>One entry per form with a change: the bytes ApplyRealign would write. The files are read and nothing is written.</returns>
+/// <exception cref="ERealignWrite">A file does not have the old values any more, or Delphi could not read the new form.</exception>
+function RealignOutputs(const pPlans: TArray<TRealignPlan>): TArray<TDfmwOutput>;
 
 /// <summary>Writes the forms, all or none, reads them again and compares every value with the plan.</summary>
 /// <param name="pPlans">The plans.</param>
@@ -34,8 +41,8 @@ uses
   System.Hash,
   System.IOUtils,
   System.JSON,
+  DRagLint.Core.Encoding, // TSourceFile
   DRagLint.Core.JsonFile,
-  DRagLint.FieldRepo.DfmWrite, // the output record and the all-or-nothing writer
   DRagLint.Refactor.DfmValueEdit,
   DRagLint.Visual.Model;
 
@@ -70,7 +77,6 @@ begin
   end;
 end;
 
-{ The new content of every form that changes. Reads the files, writes nothing. }
 function RealignOutputs(const pPlans: TArray<TRealignPlan>): TArray<TDfmwOutput>;
 begin
   Result:= nil;
@@ -92,7 +98,7 @@ begin
     var Output: TDfmwOutput;
     Output.FileName:= Plan.Path;
     try
-      Output.OldBytes:= TFile.ReadAllBytes(Plan.Path);
+      Output.OldBytes:= TSourceFile.ReadAllBytes(Plan.Path);
       Output.NewBytes:= EditDfmValues(Output.OldBytes, Edits);
     except
       on E: Exception do
@@ -219,10 +225,10 @@ begin
       var Backup:= Item.GetValue<string>('backup', '');
       if not TFile.Exists(Output.FileName) or not TFile.Exists(Backup) then
         raise ERealignWrite.CreateFmt('%s or its backup %s is not there any more', [Output.FileName, Backup]);
-      Output.OldBytes:= TFile.ReadAllBytes(Output.FileName);
+      Output.OldBytes:= TSourceFile.ReadAllBytes(Output.FileName);
       if HashOf(Output.OldBytes) <> Item.GetValue<string>('sha256', '') then
         raise ERealignWrite.CreateFmt('%s was changed after the run; its old content is in %s', [Output.FileName, Backup]);
-      Output.NewBytes:= TFile.ReadAllBytes(Backup);
+      Output.NewBytes:= TSourceFile.ReadAllBytes(Backup);
       Outputs:= Outputs + [Output];
       Result:= Result + [Output.FileName];
     end;

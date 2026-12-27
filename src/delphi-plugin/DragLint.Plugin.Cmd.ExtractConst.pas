@@ -30,6 +30,7 @@ uses
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.ExtractConstSpec,
   DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.MessageLoop,
   DragLint.Plugin.ThemeHook;
 
 const
@@ -66,7 +67,7 @@ begin
 end;
 
 { Runs pCmd off the main thread and hands its output to pDone back on the main thread
-  (Synchronize, not Queue: nothing stays queued if the package unloads). }
+  (from the message loop: it may open a box; dropped if the package unloads). }
 procedure RunThen(const pCmd: string; const pDone: TProc<string>);
 begin
   CreateOwnedAnonymousThread(
@@ -81,7 +82,7 @@ begin
         on E: Exception do Output:= 'drag-lint: command failed: ' + E.ClassName + ': ' + E.Message;
       end;
       if Trim(Output) = '' then Output:= '(no output -- the engine produced nothing)';
-      TThread.Synchronize(TThread.CurrentThread,
+      RunInMessageLoopFromThread(
         procedure
         begin
           pDone(Output);

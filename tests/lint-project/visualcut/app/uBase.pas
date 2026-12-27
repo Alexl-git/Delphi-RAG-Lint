@@ -9,6 +9,7 @@ type
   TBaseForm = class(TForm)
     HitInBase: TLabel;
     HitInHeir: TLabel;
+    HitGrown: TLabel;
   end;
 
 var
