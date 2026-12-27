@@ -98,6 +98,8 @@ const
   STEP = '  ';
   { the last 7-bit character: AST columns are byte columns, Lines are chars }
   MAX_ASCII = 127;
+  { what makes a comment more than a word about the statement below it }
+  NO_PROSE = 'dl:|\b(nosonar|nolint|noinspection|fi|suppress|pragma|todo|fixme|hack|xxx|bug|note|region|endregion)\b|:=|[:;][ \t\r]*$|[-=*#~_]{3}';
 
 type
   { What follows a statement on its last line. }
@@ -1035,7 +1037,81 @@ begin
   Result:= IsList(AStmt.Parent);
 end;
 
-{ overwrite-before-read: delete the first (dead) store when its rhs has no call }
+{ A comment about what a statement does, and nothing else: no review or tool marker, no note to do something, no heading,
+  no ruler, no old code, no doc comment. }
+function IsProse(const AFx: TFx; const AComment: TTSNode): Boolean;
+var
+  S: string;
+begin
+  S:= AFx.Txt(AComment);
+  S:= Trim(if S.StartsWith('{') then Copy(S, 2, Length(S) - 2)
+    else if S.StartsWith('(*') then Copy(S, 3, Length(S) - 4)
+    else Copy(S, 3, MaxInt));
+  Result:= (S <> '') and ((Ord(S[1]) > MAX_ASCII) or CharInSet(S[1], ['A'..'Z', 'a'..'z', '0'..'9'])) and not TRegEx.IsMatch(S, NO_PROSE, [roIgnoreCase, roMultiLine]);
+end;
+
+{ A comment that has its rows to itself. What follows it is read from the parsed bytes: Lines may hold text outside ASCII in
+  another decoding, so a column behind such text does not fit there. }
+function OwnsRows(const AFx: TFx; const AComment: TTSNode): Boolean;
+var
+  At: Integer;
+begin
+  Result:= (AComment.NodeType = 'comment') and (Trim(AFx.Before(AComment)) = '');
+  At:= Integer(AComment.EndByte);
+  while Result and (At < Length(AFx.Src)) and not (AFx.Src[At] in [Ord(#10), Ord(#13)]) do
+  begin
+    Result:= AFx.Src[At] in [Ord(' '), Ord(#9)];
+    Inc(At);
+  end;
+end;
+
+{ The first row of the comment directly above statement N, when that comment speaks of N alone; else the row of N.
+  N alone: the comment has the indent of N, and the text goes on after N with a blank row, the next comment or the end of
+  the list. The first comment of a list may speak of the whole list, so there only the next comment counts. }
+function RowWithComment(const AFx: TFx; const N: TTSNode): Integer;  // dl:ok too-many-exit-points -- a guard-clause ladder; every Exit keeps a comment that may speak of more than the statement
+var
+  L, C       : TTSNode;
+  At, I, Top : Integer;
+  R          : Integer;
+  HasNextText: Boolean;
+begin
+  Result:= Row(N);
+  L:= N.Parent;
+  At:= 0;
+  while (At < L.NamedChildCount) and not SameNode(L.NamedChild(At), N) do Inc(At);
+  if At = L.NamedChildCount then Exit;
+  Top:= Row(N);
+  I:= At - 1;
+  while (I >= 0) and (ERow(L.NamedChild(I)) = Top - 1) and (L.NamedChild(I).NodeType = 'comment') and
+    (Trim(AFx.Before(L.NamedChild(I))) = '') do
+  begin
+    C:= L.NamedChild(I);
+    if (Col(C) <> Col(N)) or not OwnsRows(AFx, C) or not IsProse(AFx, C) then Exit;
+    Top:= Row(C);
+    Dec(I);
+  end;
+  if Top = Row(N) then Exit;
+  R:= Top - 1;
+  while (R > 0) and (Trim(AFx.Line(R)) = '') do Dec(R);
+  if AFx.Line(R).Contains('{$') or AFx.Line(R).Contains('(*$') then Exit;
+  R:= ERow(N) + 1;
+  HasNextText:= False;
+  if At + 1 < L.NamedChildCount then
+  begin
+    C:= L.NamedChild(At + 1);
+    HasNextText:= (Row(C) = R) and OwnsRows(AFx, C) and IsProse(AFx, C);
+  end;
+  if not HasNextText then
+  begin
+    var LStmts: TArray<TTSNode>:= ListStmts(L);
+    var LIndex: Integer:= IndexIn(LStmts, N);
+    if LIndex <= 0 then Exit;
+    if (Trim(AFx.Line(R)) <> '') and ((LIndex < High(LStmts)) or (Row(L.NamedChild(L.NamedChildCount - 1)) <> R) or
+      (L.NamedChild(L.NamedChildCount - 1).NodeType <> 'kEnd')) then Exit;
+  end;
+  Result:= Top;
+end;
+{ overwrite-before-read: delete the first (dead) store when its rhs has no call, and the comment that speaks of it alone }
 function FixOverwriteBeforeRead(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   Fx: TFx      ;
@@ -1044,7 +1120,9 @@ var
 begin
   Result:= nil;
   if not OpenFx(AFinding.FilePath, ALines, Fx) then Exit;
-  if DeadAssignment(Fx, AFinding, AFinding.StartLine, AFinding.StartCol, S) and DropStmt(Fx, S, E) then Result:= [E];
+  if not DeadAssignment(Fx, AFinding, AFinding.StartLine, AFinding.StartCol, S) or not DropStmt(Fx, S, E) then Exit;
+  if E.Kind = tekDeleteLines then E.Line:= RowWithComment(Fx, S) + 1;
+  Result:= [E];
 end;
 
 { write-only-local, one finding: the deletions of every store to the local;
