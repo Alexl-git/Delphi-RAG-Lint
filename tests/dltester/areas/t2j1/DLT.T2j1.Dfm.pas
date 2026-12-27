@@ -1,7 +1,7 @@
 unit DLT.T2j1.Dfm;
 
-/// <summary>Twin of run_v156_DFMR.ps1: dfm-god-handler (G-35) and dfm-control-overlap (G-36) on tests\fixtures\v156\DFMR, compared as EXACT sets of "form file:line"; both rules are OFF by default and the god-handler threshold option lowers the bar.</summary>
-/// <remarks>Same expectations as the runner (positive controls: the Dispatch handler and the BtnB-over-BtnA overlap fire; the silent neighbours stay silent). The engine runs in-process; category t2j1.</remarks>
+/// <summary>Twin of run_v156_DFMR.ps1: dfm-god-handler (G-35) on tests\fixtures\v156\DFMR, compared as EXACT sets of "form file:line"; the rule is OFF by default and the god-handler threshold option lowers the bar.</summary>
+/// <remarks>Same expectations as the runner (positive control: the Dispatch handler fires); dfm-control-overlap (G-36) moved to area v300formv7. The engine runs in-process; category t2j1.</remarks>
 
 interface
 
@@ -72,18 +72,16 @@ begin
   try
     var Src: string:= Fx.P('src');
     Fx.CopyFixture('tests\fixtures\v156\DFMR', 'src');
-    Fx.Put('on.json', '{"enabled":["dfm-god-handler","dfm-control-overlap"]}');
+    Fx.Put('on.json', '{"enabled":["dfm-god-handler"]}');
     Fx.Put('thr3.json', '{"enabled":["dfm-god-handler"],"thresholds":{"dfm-god-handler":3}}');
     Fx.Put('off.json', '{}');
     CompareRule(FRec, Fx, 'god', Src, 'dfm-god-handler', Fx.P('on.json'), ['GodForm.dfm:4']);
     CompareRule(FRec, Fx, 'thr3', Src, 'dfm-god-handler', Fx.P('thr3.json'), ['GodForm.dfm:4', 'GodForm.dfm:39']);
-    CompareRule(FRec, Fx, 'overlap', Src, 'dfm-control-overlap', Fx.P('on.json'), ['OverlapForm.dfm:10', 'OverlapForm.dfm:77', 'OverlapForm.dfm:112', 'OverlapForm.dfm:125']);
     var All: TArray<string>:= FoundSet(Fx, Src, Fx.P('off.json'), '');
     var Ids: TArray<string>:= nil;
     for var K: string in All do
       Ids:= Ids + [K.Substring(K.IndexOf(' ') + 1)];
     FRec.Add('off-god', not TTwinKit.Has(Ids, 'dfm-god-handler'), 'dfm-god-handler is ON by default: ' + TTwinKit.Join(Ids));
-    FRec.Add('off-overlap', not TTwinKit.Has(Ids, 'dfm-control-overlap'), 'dfm-control-overlap is ON by default: ' + TTwinKit.Join(Ids));
   finally
     Fx.Free;
   end;
@@ -101,10 +99,9 @@ end;
 
 // Rule-fixture positive control (run_rule_fixture_positive_control.ps1 OwnRunner map): this twin owns the fixtures of these rules since its PS runner run_v156_DFMR.ps1 was retired (1.71 POSCTLRETIRE).
 // positive-control: dfm-god-handler
-// positive-control: dfm-control-overlap
 
 initialization
-  TC4Registry.Add('J1DfmrCheck', ['god-ctl', 'god', 'thr3-ctl', 'thr3', 'overlap-ctl', 'overlap', 'off-god', 'off-overlap']);
+  TC4Registry.Add('J1DfmrCheck', ['god-ctl', 'god', 'thr3-ctl', 'thr3', 'off-god']);
   TDUnitX.RegisterTestFixture(TDLT2j1DfmrTest);
 
 end.

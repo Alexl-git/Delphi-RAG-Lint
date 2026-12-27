@@ -70,7 +70,6 @@ with-several	caught	a with statement
 accelerator-twice	caught	two captions on one form with the same accelerator key
 shortcut-twice	caught	two menu items with the same shortcut
 hint-never-shown	caught	a control has a hint that cannot appear
-controls-overlap	caught	two controls of one parent lie over each other
 label-without-target	caught	a label has an accelerator key and no control to go to
 control-without-use	caught	a button or menu item without an OnClick
 type-without-rtti	caught	a field whose type is written in place and so has no run-time type information
