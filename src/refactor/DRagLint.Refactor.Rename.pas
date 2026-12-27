@@ -530,7 +530,7 @@ end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 // 1-based column of the first whole-identifier, case-insensitive occurrence of
@@ -1508,12 +1508,6 @@ begin
     Exit(Format('a symbol named "%s" already exists in the same scope', [ANewName]));
 end;
 
-{ True when AName occurs in AText as a whole Pascal identifier token outside
-  comments and string literals (case-insensitive). }
-const
-  IDENT_START = ['A'..'Z', 'a'..'z', '_'];
-  IDENT_CHARS = ['A'..'Z', 'a'..'z', '_', '0'..'9'];
-
 { Index just past the comment, string literal or numeric run that starts at
   APos in AText; APos itself when none starts there. A number, hex ($FF) or
   char code (#13) is skipped whole so its digit run never reads as a name. }
@@ -1534,7 +1528,7 @@ begin
   else if CharInSet(AText[APos], ['0'..'9', '$', '#']) then
   begin
     Result:= APos + 1;
-    while (Result <= Len) and CharInSet(AText[Result], IDENT_CHARS) do Inc(Result);
+    while (Result <= Len) and IsNameChar(AText[Result]) do Inc(Result);
     Exit;
   end
   else
@@ -1544,6 +1538,8 @@ begin
   Inc(Result);
 end;
 
+{ True when AName occurs in AText as a whole Pascal identifier token outside
+  comments and string literals (case-insensitive). }
 function IdentOccursIn(const AText, AName: string): Boolean;
 var
   I, Len, Start, Next: Integer;
@@ -1556,11 +1552,11 @@ begin
     Next:= SkipNonIdent(AText, I);
     if Next > I then
       I:= Next
-    else if CharInSet(AText[I], IDENT_START) then
+    else if IsNameStart(AText[I]) then
     begin
       Start:= I;
-      while (I <= Len) and CharInSet(AText[I], IDENT_CHARS) do Inc(I);
-      if SameText(Copy(AText, Start, I - Start), AName) then Exit(True);
+      while (I <= Len) and IsNameChar(AText[I]) do Inc(I);
+      if IsSameName(Copy(AText, Start, I - Start), AName) then Exit(True);
     end
     else
       Inc(I);
