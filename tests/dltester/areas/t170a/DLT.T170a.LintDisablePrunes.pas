@@ -234,8 +234,9 @@ begin
     end;
     FRec.Add('--disable <every default-on rule> reports nothing', (Length(On) > 0) and (Length(All.Rules) = 0), 'count=' + IntToStr(Length(All.Rules)) + ' (default-on rules named: ' + IntToStr(Length(On)) + ')');
     var BScm: Double:= Base.Time('scm-rules');
-    { a .scm rule that is off by default still runs, for the marker check wants to know what it finds: here every rule is named }
-    var AScm: Double:= ProfiledLint(Exe, Work, ['lint', Big, '--json', '--disable', string.Join(',', Every)]).Time('scm-rules');
+    { a rule that is off by default still runs, for the marker check wants to know what it finds: here every rule is named }
+    var Nothing: TLintRun:= ProfiledLint(Exe, Work, ['lint', Big, '--json', '--disable', string.Join(',', Every)]);
+    var AScm: Double:= Nothing.Time('scm-rules');
     FRec.Add('CONTROL: the profile times the type-oracle lookup apart (scm-oracle)',
       Base.Phase.ContainsKey('scm-oracle') and All.Phase.ContainsKey('scm-oracle') and All.Phase.ContainsKey('file-setup'),
       'phases=' + string.Join(',', Base.Phase.Keys.ToArray));
@@ -243,7 +244,7 @@ begin
     FRec.Add('--disable <every rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)', AScm < BScm * MaxRatio,
       'disabled=' + Fmt(AScm) + ' s unflagged=' + Fmt(BScm) + ' s');
     var BBi: Double:= BuiltinOf(Base);
-    var ABi: Double:= BuiltinOf(All);
+    var ABi: Double:= BuiltinOf(Nothing);
     FRec.Add('CONTROL: the unflagged run spends measurable time in the built-in checkers', BBi >= MeasurableS, 'builtin=' + Fmt(BBi) + ' s');
     FRec.Add('--disable <every default-on rule> skips the built-in checkers (under 0.25 x the unflagged built-in phases)', ABi < BBi * MaxRatio,
       'disabled=' + Fmt(ABi) + ' s unflagged=' + Fmt(BBi) + ' s');
