@@ -1,0 +1,253 @@
+# Every command, fix and refactoring that can write a file, and its proof. Read by DLT.V300writers; tab separated.
+# state: case = cases of v290encproof / v300writers; no-source = it writes no source text of the user; open = NOT proved, with what is missing.
+verb:allow	case	allow; allow, reason outside ASCII
+verb:bookmarks-restore	case	bookmarks-restore
+verb:bookmarks-strip	case	bookmarks-strip
+verb:change-signature	case	change-signature --add; change-signature --add, text default; change-signature --order
+verb:convert-apply	case	convert-apply
+verb:create-enum-helper	case	create-enum-helper
+verb:create-overload	case	create-overload
+verb:cycles --db	case	cycles --fix
+verb:data export	no-source	writes data files into a new or empty folder
+verb:datamodule split	case	datamodule split
+verb:describe	no-source	writes into a chart bundle
+verb:doc-forget --scope	case	doc-forget --project; doc-forget --rename; doc-forget --untagged
+verb:document --describe-in-remarks	case	document --describe-in-remarks
+verb:document --project	case	document --project
+verb:document --qname	case	document --qname
+verb:document --unit	case	document --unit; document --strip; document --only-stale
+verb:document-all	case	document-all
+verb:exceptions-sync	case	exceptions-sync
+verb:extract-interface	case	extract-interface; extract-interface --own-unit
+verb:extract-method	case	extract-method; extract-method, literals
+verb:extract-superclass	case	extract-superclass; extract-superclass --base-unit
+verb:find-unit	case	find-unit
+verb:font-replace	case	font-replace
+verb:format	case	format
+verb:index	no-source	writes the index database
+verb:init	no-source	writes settings, the manifest and an index
+verb:lazy-init	case	lazy-init
+verb:lint	case	fix:length-zero-compare/basic
+verb:lint-all	case	lint-all --fix; lint-all --fix --project
+verb:manifest migrate	no-source	moves the manifest file
+verb:mcp-config	no-source	writes the settings of editors
+verb:migrate-dbs	no-source	moves index databases
+verb:migrate-reports	case	migrate-reports
+verb:move-member	case	move-member; move-member --to-class; move-member into an ASCII unit
+verb:narrow-param	case	narrow-param
+verb:protocol	no-source	writes the registry
+verb:reconcile-project	case	reconcile-project
+verb:register-project	case	register-project
+verb:rename --apply	case	rename symbol
+verb:rename --kind param	case	rename param; rename local
+verb:rename --kind symbol	case	rename symbol; rename symbol to a word outside ASCII; rename event handler
+verb:rename --qname	case	rename --qname
+verb:repo adopt-regions	case	repo adopt-regions
+verb:repo alter-table	no-source	writes SQL scripts into a folder of its own and a database
+verb:repo backup	no-source	writes or deletes backup files of the repository
+verb:repo copy-grid	case	repo copy-grid
+verb:repo event-side	no-source	writes the repository
+verb:repo gen-calc	case	repo gen-calc
+verb:repo gen-const	no-source	the unit is its own from the first byte
+verb:repo gen-dataservice	no-source	the units are its own from the first byte, written anew in ASCII each time
+verb:repo gen-events	case	repo gen-events
+verb:repo gen-handlers	case	repo gen-handlers
+verb:repo gen-lookup-layer	no-source	the unit is its own from the first byte
+verb:repo gen-maxlen	case	repo gen-maxlen
+verb:repo gen-orm	no-source	the units are its own from the first byte; an older one is copied first. update-orm is the one that keeps hand code
+verb:repo gen-orm-tests	no-source	the units are its own from the first byte
+verb:repo gen-param-array	case	repo gen-param-array
+verb:repo gen-wiki	no-source	writes wiki pages into a folder of its own
+verb:repo import-fields	no-source	writes the repository
+verb:repo migrate	no-source	writes the repository
+verb:repo read-dfm	no-source	writes the repository
+verb:repo read-grid	no-source	writes the repository
+verb:repo read-origins	no-source	writes the repository
+verb:repo read-orm	no-source	writes the repository
+verb:repo reconcile	no-source	writes the repository
+verb:repo refresh-schema	no-source	writes the repository
+verb:repo regen-build	no-source	writes a new database
+verb:repo renumber-regions	case	repo renumber-regions
+verb:repo restore	case	repo restore --run
+verb:repo seed-fb	no-source	writes the repository
+verb:repo sync-events	case	repo sync-events
+verb:repo update-orm	case	repo update-orm
+verb:repo upgrade-orm-headers	case	repo upgrade-orm-headers
+verb:repo write-dfm	case	repo write-dfm
+verb:repo write-grid	case	repo write-grid
+verb:rule-allow	no-source	writes a list of trusted rule folders
+verb:safe-delete	case	safe-delete
+verb:shared-unit	case	shared-unit
+verb:stop-now	no-source	ends running engines
+verb:typefacts	no-source	writes the index database
+verb:unwith	case	unwith; unwith, literals
+verb:uses-fix	case	uses-fix
+verb:uses-recover	no-source	writes the index database
+fix:approx-constant	case	fix:approx-constant/basic
+fix:bare-except	case	fix:bare-except/basic
+fix:begin-end-pair-not-in-finally	case	fix:begin-end-pair-not-in-finally/wrap
+fix:boolean-assign-if	case	fix:boolean-assign-if/basic
+fix:boolean-comparison-true	case	fix:boolean-comparison-true/basic
+fix:boolean-result-returned-directly	case	fix:boolean-result-returned-directly/basic; fix:boolean-result-returned-directly/noterm
+fix:case-same-branches	case	fix:case-same-branches/basic
+fix:case-with-too-few-branches	case	fix:case-with-too-few-branches/basic
+fix:classname-string-compare	case	fix:classname-string-compare/uclsname
+fix:code-after-exit	case	fix:code-after-exit/basic
+fix:collapsible-if	case	fix:collapsible-if/basic; fix:collapsible-if/begin_end_body
+fix:collection-modified-in-loop	case	fix:collection-modified-in-loop/forward
+fix:commented-out-code	case	fix:commented-out-code/basic
+fix:compare-result-equals-literal	case	fix:compare-result-equals-literal/basic
+fix:constructor-call-on-instance	case	fix:constructor-call-on-instance/basic
+fix:copy-paste-assignment	case	fix:copy-paste-assignment/basic
+fix:create-inside-try	case	fix:create-inside-try/basic
+fix:criticalsection-not-released	case	fix:criticalsection-not-released/basic
+fix:dataset-open-without-close	case	fix:dataset-open-without-close/basic
+fix:deprecated-rtl-function	case	fix:deprecated-rtl-function/basic
+fix:destructor-not-nil-safe	case	fix:destructor-not-nil-safe/basic
+fix:destructor-without-override	case	fix:destructor-without-override/basic
+fix:doc-orphan-block	case	fix:doc-orphan-block/uorphan
+fix:doc-param-not-in-signature	case	fix:doc-param-not-in-signature/basic; fix:doc-param-not-in-signature/renamed
+fix:double-dictionary-lookup	case	fix:double-dictionary-lookup/basic
+fix:duplicate-exception-handler	case	fix:duplicate-exception-handler/basic
+fix:else-after-exit	case	fix:else-after-exit/basic
+fix:empty-conditional	case	fix:empty-conditional/basic
+fix:empty-procedure-body	case	fix:empty-procedure-body/uempty
+fix:enum-bare-read-scoped	case	fix:enum-bare-read-scoped/basic
+fix:exception-constructed-but-not-raised	case	fix:exception-constructed-but-not-raised/basic
+fix:field-by-name-in-loop	case	fix:field-by-name-in-loop/basic
+fix:field-created-not-freed	case	fix:field-created-not-freed/dtor
+fix:field-free-without-nil	case	fix:field-free-without-nil/basic
+fix:fillchar-args-swapped	case	fix:fillchar-args-swapped/basic
+fix:firedac-open-execsql-mismatch	case	fix:firedac-open-execsql-mismatch/basic
+fix:float-equality-comparison	case	fix:float-equality-comparison/aliasmath; fix:float-equality-comparison/basic
+fix:freeandnil-on-interface	case	fix:freeandnil-on-interface/basic
+fix:gettickcount-wraparound	case	fix:gettickcount-wraparound/basic
+fix:identical-then-else	case	fix:identical-then-else/assign; fix:identical-then-else/basic; fix:identical-then-else/inlinevar
+fix:identity-op	case	fix:identity-op/basic
+fix:ifthen-both-branches	case	fix:ifthen-both-branches/basic
+fix:ifthen-to-if-expression	case	fix:ifthen-to-if-expression/basic
+fix:index-loop-to-for-in	case	fix:index-loop-to-for-in/basic
+fix:inherited-bare	case	fix:inherited-bare/basic
+fix:inline-on-large-routine	case	fix:inline-on-large-routine/basic
+fix:interface-without-guid	case	fix:interface-without-guid/basic
+fix:is-not-operator	case	fix:is-not-operator/basic
+fix:length-zero-compare	case	fix:length-zero-compare/basic
+fix:line-too-long	case	fix:line-too-long/doc_lines
+fix:locale-sensitive-conversion	case	fix:locale-sensitive-conversion/basic
+fix:manual-inrange	case	fix:manual-inrange/basic; fix:manual-inrange/types
+fix:method-could-be-static	case	fix:method-could-be-static/ancestor; fix:method-could-be-static/basic
+fix:misleading-indentation	case	fix:misleading-indentation/basic
+fix:mismatched-alloc-free	case	fix:mismatched-alloc-free/swap
+fix:missing-const-param	case	fix:missing-const-param/ancestor; fix:missing-const-param/basic
+fix:missing-inherited-ctor	case	fix:missing-inherited-ctor/basic
+fix:missing-inherited-dtor	case	fix:missing-inherited-dtor/basic
+fix:mixed-case-hex	case	fix:mixed-case-hex/basic
+fix:multiple-statements-per-line	case	fix:multiple-statements-per-line/basic
+fix:needless-exit	case	fix:needless-exit/basic
+fix:nil-comparison	case	fix:nil-comparison/basic
+fix:nonminimal-bool	case	fix:nonminimal-bool/basic; fix:nonminimal-bool/membership
+fix:not-comparison-precedence	case	fix:not-comparison-precedence/basic
+fix:not-in-precedence	case	fix:not-in-precedence/basic
+fix:off-by-one-count	case	fix:off-by-one-count/basic
+fix:outputdebugstring	case	fix:outputdebugstring/basic
+fix:overflow-before-widening	case	fix:overflow-before-widening/basic
+fix:overwrite-before-read	case	fix:overwrite-before-read/basic
+fix:param-name-mismatch	case	fix:param-name-mismatch/declines; fix:param-name-mismatch/rename
+fix:pos-for-contains	case	fix:pos-for-contains/basic; fix:pos-for-contains/nouses
+fix:property-accessor-name	case	fix:property-accessor-name/uaccessor
+fix:public-field	case	fix:public-field/basic; fix:public-field/noparams; fix:public-field/privlater; fix:public-field/varparam
+fix:redundant-as-tobject	case	fix:redundant-as-tobject/basic
+fix:redundant-assigned-free	case	fix:redundant-assigned-free/basic
+fix:redundant-continue-exit	case	fix:redundant-continue-exit/basic
+fix:redundant-not-not	case	fix:redundant-not-not/basic
+fix:redundant-parentheses	case	fix:redundant-parentheses/basic
+fix:reraise-loses-stack	case	fix:reraise-loses-stack/basic
+fix:reserved-word-casing	case	fix:reserved-word-casing/basic
+fix:review-marker-placeholder-hash	case	fix:review-marker-placeholder-hash/basic
+fix:review-marker-unused	case	fix:review-marker-unused/basic
+fix:self-assignment	case	fix:self-assignment/basic
+fix:stream-read-result-ignored	case	fix:stream-read-result-ignored/basic
+fix:suboptimal-math	case	fix:suboptimal-math/basic
+fix:swap-without-temp	case	fix:swap-without-temp/basic
+fix:unprotected-object-free	case	fix:unprotected-object-free/basic
+fix:unreadable-literal	case	fix:unreadable-literal/basic
+fix:unsafe-typecast-without-is	case	fix:unsafe-typecast-without-is/basic
+fix:unused-local	case	fix:unused-local/basic
+fix:unused-private-member	case	fix:unused-private-member/upriv; fix:unused-private-member/uprivspec
+fix:uppercase-compare	case	fix:uppercase-compare/basic
+fix:uppercase-compare-always-false	case	fix:uppercase-compare-always-false/basic
+fix:useless-format	case	fix:useless-format/basic
+fix:win64-pointer-cast	case	fix:win64-pointer-cast/basic
+fix:write-only-local	case	fix:write-only-local/basic
+fix:wrong-size-memory-op	case	fix:wrong-size-memory-op/basic
+fix:xml-external-entities-enabled	case	fix:xml-external-entities-enabled/basic
+fix:case-magic-numbers	case	fix:case-magic-numbers
+fix:comparison-plus-one	case	fix:comparison-plus-one
+fix:consecutive-declaration-section	case	fix:consecutive-declaration-section
+fix:contains-before-remove	case	fix:contains-before-remove
+fix:dead-store-before-out-arg	case	fix:dead-store-before-out-arg
+fix:empty-argument-list	case	fix:empty-argument-list
+fix:empty-declaration-section	case	fix:empty-declaration-section
+fix:empty-finally	case	fix:empty-finally
+fix:exception-create-format	case	fix:exception-create-format
+fix:explicit-tobject-inheritance	case	fix:explicit-tobject-inheritance
+fix:format-string-not-formatted	case	fix:format-string-not-formatted
+fix:free-then-nil-to-freeandnil	case	fix:free-then-nil-to-freeandnil
+fix:hand-written-rtl-loop	case	fix:hand-written-rtl-loop
+fix:identifier-case-mismatch	case	fix:identifier-case-mismatch
+fix:index-possibly-out-of-range	case	fix:index-possibly-out-of-range
+fix:inherited-without-ancestor	case	fix:inherited-without-ancestor
+fix:large-magic-number	case	fix:large-magic-number
+fix:legacy-initialization-section	case	fix:legacy-initialization-section
+fix:local-shadows-field	case	fix:local-shadows-field
+fix:loop-off-by-one	case	fix:loop-off-by-one
+fix:loop-var-too-narrow	case	fix:loop-var-too-narrow
+fix:magic-literal	case	fix:magic-literal
+fix:manual-min-max	case	fix:manual-min-max
+fix:missing-begin-end	case	fix:missing-begin-end
+fix:missing-begin-update	case	fix:missing-begin-update
+fix:missing-inherited-call	case	fix:missing-inherited-call
+fix:pascal-style-result	case	fix:pascal-style-result
+fix:pos-arguments-swapped	case	fix:pos-arguments-swapped
+fix:redundant-begin-end	case	fix:redundant-begin-end
+fix:redundant-field-init	case	fix:redundant-field-init
+fix:repeated-else-if-condition	case	fix:repeated-else-if-condition
+fix:shared-marker-legacy-shape	case	fix:shared-marker-legacy-shape
+fix:stream-position-not-reset	case	fix:stream-position-not-reset
+fix:superfluous-semicolon	case	fix:superfluous-semicolon
+fix:tab-character	case	fix:tab-character
+fix:trailing-whitespace	case	fix:trailing-whitespace
+fix:trivial-accessor	case	fix:trivial-accessor
+fix:unneeded-forward-declaration	case	fix:unneeded-forward-declaration
+fix:use-last-element	case	fix:use-last-element
+fix:argument-equals-default	case	fix:argument-equals-default
+fix:const-casing	case	fix:const-casing
+fix:dfm-password-edit-unmasked	case	fix:dfm-password-edit-unmasked
+fix:discarded-effect-free-result	case	fix:discarded-effect-free-result
+fix:doc-drift	case	fix:doc-drift
+fix:is-always-true	case	fix:is-always-true
+fix:local-field-prefix	case	fix:local-field-prefix
+fix:local-var-casing	case	fix:local-var-casing
+fix:method-pascalcase	case	fix:method-pascalcase
+fix:missing-doc	case	fix:missing-doc
+fix:param-name-prefix	case	fix:param-name-prefix
+fix:parameter-type-too-wide	case	fix:parameter-type-too-wide
+fix:setfocus-in-formcreate	case	fix:setfocus-in-formcreate
+fix:unused-global	case	fix:unused-global
+fix:virtual-never-overridden	case	fix:virtual-never-overridden
+fix:with-hides-outer-symbol	case	fix:with-hides-outer-symbol
+fix:unused-unit-in-uses	case	fix:unused-unit-in-uses
+fix:unused-public-symbol	case	fix:unused-public-symbol
+fix:uses-movable-to-implementation	case	fix:uses-movable-to-implementation
+fix:field-name-prefix	case	fix:field-name-prefix
+fix:type-name-prefix	case	fix:type-name-prefix
+fix:extract-constant	case	fix:extract-constant
+fix:redundant-cast	case	fix:redundant-cast
+fix:uses-not-alphabetical	case	fix:uses-not-alphabetical
+fix:with-statement	case	fix:with-statement
+fix:nested-with	case	fix:nested-with
+fix:raise-bare-exception	case	fix:raise-bare-exception
+fix:unit-missing-from-uses	case	fix:unit-missing-from-uses
+fix:doc-engine-refresh	case	fix:doc-engine-refresh
+mcp:rename_symbol	case	mcp rename_symbol
+mcp:reindex	no-source	writes the index
