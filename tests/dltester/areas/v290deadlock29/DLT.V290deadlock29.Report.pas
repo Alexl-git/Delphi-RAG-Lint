@@ -197,6 +197,8 @@ begin
   for var Id: string in ABSENT do pRec.Add('light_absent_' + Id, (All <> '') and not All.Contains('G' + Id) and not All.Contains('btn' + Id), All);
   var R: TC4Res:= pFx.Run(['flow', '--deadlocks', '--db', Db]);
   pRec.Add('light_note', (R.Code = 0) and R.Out.Contains('not complete: for 4 of 4 file(s)'), R.Out);
+  R:= pFx.Run(['lint-all', '--db', Db, '--json', '--quiet', '--enable', string.Join(',', RULES)]);
+  pRec.Add('light_rule_silent', FindingCount(R.Out) = 0, Format('rules %d'#10'%s', [FindingCount(R.Out), R.Out]));
   pRec.Add('deep_no_note', not pFx.Run(['flow', '--deadlocks', '--db', pFx.P('own.sqlite')]).Out.Contains('not complete'), '');
 
   for var Depth: string in TArray<string>.Create('deep', 'shallow') do
@@ -277,7 +279,7 @@ begin
   for var Id: string in PROVED do Result:= Result + ['proved_' + Id];
   for var Id: string in ABSENT do Result:= Result + ['absent_' + Id];
   for var Id: string in CHAINS do Result:= Result + ['chain_' + Id];
-  Result:= Result + ['index_lightown', 'light_counts', 'light_Plain', 'light_Order', 'light_callback', 'light_note', 'deep_no_note', 'index_names_deep', 'index_names_shallow'];
+  Result:= Result + ['index_lightown', 'light_counts', 'light_Plain', 'light_Order', 'light_callback', 'light_note', 'light_rule_silent', 'deep_no_note', 'index_names_deep', 'index_names_shallow'];
   for var Id: string in ABSENT do Result:= Result + ['light_absent_' + Id];
   for var Id: string in LIGHT_ABSENT do Result:= Result + ['light_absent_' + Id];
   for var Id: string in LIGHT_PAIRS do Result:= Result + ['deep_pair_' + Id, 'shallow_pair_' + Id];

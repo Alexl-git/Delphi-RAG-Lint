@@ -74,6 +74,10 @@ type
     FPaths: TCallPaths;
     FNames: TObjectDictionary<Int64, TDictionary<Int64, TKnown>>;   // routine -> place -> the variable named there
     FNets: TDictionary<Int64, TNet>;
+    FActing: TDictionary<Int64, Integer>;          // the routines with a lock call, their own or behind a call
+    FEvents: TDictionary<Int64, TArray<Integer>>;  // routine -> its nodes that take or give a lock
+    function CanAct(ARoutine: TPathRoutine): Boolean;
+    function EventsOf(ARoutine: TPathRoutine): TArray<Integer>;
     function NamesOf(ARoutine: TPathRoutine): TDictionary<Int64, TKnown>;
     function FamilyOf(const AType: TFlowType): TFamily;
     function MemberAct(ARoutine: TPathRoutine; const ANode: TPathNode; out APlace: TLockPlace): TLockAct;
@@ -227,10 +231,13 @@ begin
   FPaths:= AScope.Paths;
   FNames:= TObjectDictionary<Int64, TDictionary<Int64, TKnown>>.Create([doOwnsValues]);
   FNets:= TDictionary<Int64, TNet>.Create;
+  FEvents:= TDictionary<Int64, TArray<Integer>>.Create;
 end;
 
 destructor TLockPlaces.Destroy;
 begin
+  FEvents.Free;
+  FActing.Free;
   FNets.Free;
   FNames.Free;
   inherited Destroy;
@@ -418,12 +425,52 @@ begin
   end;
 end;
 
+{ False: nothing in the routine or behind its calls has the name of a lock call, so its source need not be read. }
+function TLockPlaces.CanAct(ARoutine: TPathRoutine): Boolean;
+begin
+  if FActing = nil then
+    FActing:= FPaths.Distances(
+      function(const ACall: TPathCall): Boolean
+      begin
+        Result:= MatchText(ACall.Name, ['MonitorEnter', 'MonitorExit', 'EnterCriticalSection', 'LeaveCriticalSection']) or
+          SameText(ACall.Name, 'Exit') and (ACall.Receiver <> '');
+        for var LVerb: TVerb in VERBS do Result:= Result or SameText(LVerb.Name, ACall.Name);
+      end, MaxInt);
+  Result:= FActing.ContainsKey(ARoutine.Id);
+end;
+
+{ The nodes at which Pass does something, by their index in NodesOf. }
+function TLockPlaces.EventsOf(ARoutine: TPathRoutine): TArray<Integer>;
+var
+  LPlace: TLockPlace;
+  LTarget: TPathRoutine;
+begin
+  if FEvents.TryGetValue(ARoutine.Id, Result) then Exit;
+  Result:= nil;
+  if CanAct(ARoutine) then
+  begin
+    var LNodes: TArray<TPathNode>:= FPaths.NodesOf(ARoutine);
+    for var I: Integer:= 0 to High(LNodes) do
+    begin
+      var LActs: Boolean:= ActAt(ARoutine, LNodes[I], LPlace) <> laNone;
+      if not LActs and FPaths.Find(ARoutine.Calls[LNodes[I].Call].TargetId, LTarget) then
+      begin
+        var LNet: TNet:= NetOf(LTarget);
+        LActs:= (LNet.Taken <> nil) or (LNet.Given <> nil);
+      end;
+      if LActs then Result:= Result + [I];
+    end;
+  end;
+  FEvents.Add(ARoutine.Id, Result);
+end;
+
 { The locks a routine still holds when it returns, and those it gives back without having taken them. }
 function TLockPlaces.NetOf(ARoutine: TPathRoutine): TNet;
 begin
   if FNets.TryGetValue(ARoutine.Id, Result) then Exit;
   Result:= Default(TNet);
   FNets.Add(ARoutine.Id, Result);   // a routine that calls itself
+  if not CanAct(ARoutine) then Exit;
   var LBody: TTSNode:= FPaths.Body(ARoutine);
   if LBody.IsNull then Exit;
   var LHeld: TList<THeldLock>:= TList<THeldLock>.Create;
@@ -439,12 +486,17 @@ end;
 
 function TLockPlaces.HeldAt(ARoutine: TPathRoutine; const ANode: TPathNode; var AHeld: TArray<THeldLock>): Integer;
 begin
+  var LEvents: TArray<Integer>:= EventsOf(ARoutine);
+  if LEvents = nil then Exit(Length(AHeld));
+  var LNodes: TArray<TPathNode>:= FPaths.NodesOf(ARoutine);
+  if LNodes[LEvents[0]].Node.StartByte >= ANode.Node.StartByte then Exit(Length(AHeld));
   var LLambda: TTSNode:= LambdaAround(ANode.Node);
   var LOwn: TList<THeldLock>:= TList<THeldLock>.Create;
   try
     var LGiven: TArray<Int64>:= nil;
-    for var LNode: TPathNode in FPaths.NodesOf(ARoutine) do
+    for var LEvent: Integer in LEvents do
     begin
+      var LNode: TPathNode:= LNodes[LEvent];
       if LNode.Node.StartByte >= ANode.Node.StartByte then Break;
       if IsSameLambda(LambdaAround(LNode.Node), LLambda) then
         Pass(ARoutine, LNode, LOwn, RunsBefore(LNode.Node, ANode.Node, Default(TTSNode)), LGiven);
@@ -469,6 +521,7 @@ var
   LTarget: TPathRoutine;
 begin
   Result:= False;
+  if not CanAct(ARoutine) then Exit;
   for var LNode: TPathNode in FPaths.NodesOf(ARoutine) do
     if (ActAt(ARoutine, LNode, LPlace) in [laTake, laShare]) or
       FPaths.Find(ARoutine.Calls[LNode.Call].TargetId, LTarget) and (NetOf(LTarget).Taken <> nil) then Exit(True);

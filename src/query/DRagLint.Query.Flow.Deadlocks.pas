@@ -178,14 +178,9 @@ begin
   finally
     LSeen.Free;
   end;
-  if not LHasLight then Exit;
   for var I: Integer:= 0 to High(AReport.Items) do
   begin
-    if AReport.Items[I].Certainty <> dcProved then Continue;
-    var LIsLight: Boolean:= False;
-    for var LSide: TDeadlockSide in AReport.Items[I].Sides do
-      for var LPath: string in [LSide.HeldAt.Path, LSide.WaitAt.Path] do LIsLight:= LIsLight or (LPath <> '') and APaths.IsLight(LPath);
-    if not LIsLight then Continue;
+    if (AReport.Items[I].Certainty <> dcProved) or not AReport.Items[I].IsLight(APaths) then Continue;
     AReport.Items[I].Certainty:= dcPossible;
     AReport.Items[I].Reason:= WHY_LIGHT;
   end;

@@ -84,6 +84,9 @@ type
   /// <summary>Answers whether a call is one a rule looks for.</summary>
   TPathCallTest = reference to function(const ACall: TPathCall): Boolean;
 
+  /// <summary>A question that is answered once.</summary>
+  TPathAnswer = (paOpen, paNo, paYes);
+
   /// <summary>The call graph of the project's own units.</summary>
   /// <remarks>Not thread-safe. Reads the index once, in Create.</remarks>
   TCallPaths = class
@@ -96,6 +99,7 @@ type
     FNodes: TDictionary<Int64, TArray<TPathNode>>;
     FCallers: TObjectDictionary<Int64, TList<Int64>>;
     FLight: TDictionary<string, Boolean>;
+    FHasLightFiles: TPathAnswer;
     procedure LoadRoutines;
     procedure LoadImplementations;
     procedure LoadCalls;
@@ -137,7 +141,7 @@ type
     function IsDead(ARoutine: TPathRoutine; const ANode: TTSNode): Boolean;
     /// <summary>How many calls away from a wanted call each routine is.</summary>
     /// <param name="AWanted">The calls to look for.</param>
-    /// <param name="AMaxDepth">Farthest distance to follow.</param>
+    /// <param name="AMaxDepth">Farthest distance to follow; MaxInt = no limit.</param>
     /// <returns>Routine id to distance: 0 = the routine makes a wanted call itself. The caller frees it.</returns>
     function Distances(const AWanted: TPathCallTest; AMaxDepth: Integer): TDictionary<Int64, Integer>;
     /// <summary>Whether the index knows a file only lightly: a platform library, or indexed with --shallow. It then has the
@@ -467,9 +471,17 @@ end;
 
 function TCallPaths.HasLightFiles: Boolean;
 begin
-  Result:= False;
-  for var LRoutine: TPathRoutine in Routines do
-    if (LRoutine.Calls <> nil) and IsLight(LRoutine.Path) and HasUnknownName(LRoutine) then Exit(True);
+  if FHasLightFiles = paOpen then
+  begin
+    FHasLightFiles:= paNo;
+    for var LRoutine: TPathRoutine in Routines do
+      if (LRoutine.Calls <> nil) and IsLight(LRoutine.Path) and HasUnknownName(LRoutine) then
+      begin
+        FHasLightFiles:= paYes;
+        Break;
+      end;
+  end;
+  Result:= FHasLightFiles = paYes;
 end;
 
 function TCallPaths.Find(AId: Int64; out ARoutine: TPathRoutine): Boolean;
@@ -509,6 +521,17 @@ var
   LPlaces: TDictionary<Int64, Integer>;
   LOut: TList<TPathNode>;
   LSource: TBytes;
+  LIsAscii: Boolean;
+
+  { The calls are sorted by line; those read from the source stand at the end, so they are looked at one by one. }
+  function HasCallIn(const ANode: TTSNode): Boolean;
+  begin
+    var LFirst: Integer:= Integer(ANode.StartPoint.Row) + 1;
+    var LLast: Integer:= Integer(ANode.EndPoint.Row) + 1;
+    Result:= False;
+    for var LCall: TPathCall in ARoutine.Calls do
+      if (LCall.Line >= LFirst) and (LCall.Line <= LLast) then Exit(True);
+  end;
 
   procedure Walk(const ANode: TTSNode; AInLambda: Boolean);
   var
@@ -516,7 +539,8 @@ var
   begin
     if ANode.NodeType = V210_IDENT then
     begin
-      var LKey: Int64:= (Int64(ANode.StartPoint.Row) + 1) * COL_FACTOR + TAstParseCache.CharCol(ARoutine.Path, ANode.StartPoint);
+      var LKey: Int64:= (Int64(ANode.StartPoint.Row) + 1) * COL_FACTOR +
+        (if LIsAscii then Int64(ANode.StartPoint.Column) + 1 else TAstParseCache.CharCol(ARoutine.Path, ANode.StartPoint));
       if not LPlaces.TryGetValue(LKey, LCall) then Exit;
       var LNode: TPathNode;
       LNode.Call:= LCall;
@@ -525,6 +549,7 @@ var
       LOut.Add(LNode);
       Exit;
     end;
+    if not HasCallIn(ANode) then Exit;
     for var I: Integer:= 0 to TLiveCode.DeadFrom(LSource, ANode) - 1 do
       if not FLive.IsExcluded(ARoutine.Path, LSource, ANode, ANode.NamedChild(I)) then
         Walk(ANode.NamedChild(I), AInLambda or (ANode.NodeType = V210_LAMBDA));
@@ -537,6 +562,7 @@ begin
   if not LBody.IsNull then
   begin
     LSource:= SourceOf(ARoutine);
+    LIsAscii:= TAstParseCache.Get(ARoutine.Path).LineStarts = nil;
     LPlaces:= TDictionary<Int64, Integer>.Create;
     LOut:= TList<TPathNode>.Create;
     try
@@ -608,6 +634,7 @@ begin
       if FCallers.TryGetValue(LId, LFrom) then
         for var LCaller: Int64 in LFrom do
           if Result.TryAdd(LCaller, LDepth) then LNext:= LNext + [LCaller];
+    if LNext = nil then Break;
     LLevel:= LNext;
   end;
 end;
