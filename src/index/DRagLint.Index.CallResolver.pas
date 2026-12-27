@@ -12584,6 +12584,20 @@ function TCallResolver.LayerVerdict(const ARef: TReference; const AStmts: TArray
   out AKind: TWithMemberKind): TWithVerdict;
 var
   LT: Int64;
+
+  { The library has no such member for this place: in the library part of ATypeId, or in the library type AText. 2.10: a
+    private member of a library class counts as none, the name goes on to the next target or to the class around. }
+  function IsAbsent(ATypeId: Int64; const AText: string): Boolean;
+  begin
+    var Before: TArray<string>:= FOracle.SiteUses;
+    FOracle.SiteUses:= SiteUsesInOrder(ARef);
+    try
+      Result:= if ATypeId > 0 then LibraryProvesAbsent(ATypeId, AName) else FOracle.MemberProvablyAbsent(AText, AName, FStore);
+    finally
+      FOracle.SiteUses:= Before;
+    end;
+  end;
+
 begin
   ALayerType:= 0;
   AKind     := wmNone;
@@ -12619,7 +12633,7 @@ begin
       ALayerType:= Declarer;
       Exit(wvMember);
     end;
-    if FOracle.MemberProvablyAbsent(Txt, AName, FStore) then Result:= wvNone;
+    if IsAbsent(0, Txt) then Result:= wvNone;
   end
   else if AKind = wmUnknown then Result:= wvUndecided
   else if AKind <> wmNone then
@@ -12629,7 +12643,7 @@ begin
   end
   { Absent from a surface that leaves the index is not absent, unless the library
     holds the rest of that surface and it lacks the name too. }
-  else Result:= if SurfaceComplete(LT) or LibraryProvesAbsent(LT, AName) then wvNone else wvUndecided;
+  else Result:= if SurfaceComplete(LT) or IsAbsent(LT, '') then wvNone else wvUndecided;
 end;
 
 function TCallResolver.WithScopeAt(const ARef: TReference; ALine, ACol: Integer;

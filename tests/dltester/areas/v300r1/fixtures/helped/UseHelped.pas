@@ -14,6 +14,10 @@ type
   TGaugeHelper = class helper for TLibGauge
     function Zero: Integer;
   end;
+  TWork = class
+    FValue: Integer;
+    procedure Go;
+  end;
 implementation
 function TValHelper.Make: TLibVal;
 begin
@@ -22,5 +26,10 @@ end;
 function TGaugeHelper.Zero: Integer;
 begin
   Result:= Value + Blank;
+end;
+procedure TWork.Go;
+begin
+  with TLibGauge.Create do
+    Value:= FValue;
 end;
 end.

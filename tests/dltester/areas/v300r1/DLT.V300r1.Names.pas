@@ -95,11 +95,12 @@ const
     'reach-unused-unit=UseLib lkSecond Lib.Data.TLibKind.lkSecond',
     'reach-used-unit=UseFar lkSecond Far.TFarFlags.lkSecond'];
   { UseHelped.pas: a helper for an alias of a library type reaches the members of that type; the value of a scoped enum has no
-    bare name; the third class has a property of the helped name }
+    bare name; a private member of the `with` target is passed; the third class has a property of the helped name }
   CT_HELPED: TArray<string> = [
-    'helped-alias=20 Blank Lib.Vals.TLibVal.Blank',
-    'helped-member=24 Value Lib.Data.TLibGauge.Value',
-    'helped-scoped=24 Blank Lib.Data.Blank'];
+    'helped-alias=24 Blank Lib.Vals.TLibVal.Blank',
+    'helped-member=28 Value Lib.Data.TLibGauge.Value',
+    'helped-scoped=28 Blank Lib.Data.Blank',
+    'helped-private=33 FValue UseHelped.TWork.FValue'];
   CT_TARGET: TArray<string> = ['helped-target=TLibGauge -'];
   { the values of a list written at a field stand beside the record or class, as dcc32 37.0 compiles them }
   CT_INLINE: TArray<string> = [
