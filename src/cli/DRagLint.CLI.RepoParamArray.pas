@@ -4,7 +4,8 @@ unit DRagLint.CLI.RepoParamArray;
   docs\superpowers\specs\2026-11-18-gen-param-array-design.md).
   The CLI adapter of the TTPA engine (DRagLint.FieldRepo.ParamArray): flags, unit discovery,
   the collecting compile gate, ONE gated write per run, and the text / --json output.
-  The block is inserted as a braced COMMENT before the unit's final `end.` (live code is 1.52.1). }
+  The block is inserted as a braced COMMENT before the unit's final `end.`, between two mark lines; a later run with another
+  input replaces it (2.10). }
 
 interface
 
@@ -67,6 +68,8 @@ const
   ST_APPLIED   = 'applied';
   ST_PLANNED   = 'planned';
   ST_REFUSED   = 'refused-by-gate';
+  ST_CURRENT   = 'up-to-date';
+  ST_EDITED    = 'edited-block';
   ST_NO_INSERT = 'no-insert-point';
   ST_NO_BLOCK  = 'no-block';
   ST_EXCLUDED  = 'excluded';
@@ -329,7 +332,8 @@ begin
   end;
   pU.Block:= Block;
   CountBlock(pU);
-  pU.Plan:= PABuildPlan(pU.Name, Source, Block);
+
+  pU.Plan:= PABuildPlan(pU.Name, Source, Block, Dfm);
   Candidate:= '';
   // collecting gate: a block holding a closing brace would end the comment early; otherwise the candidate
   // is kept for the ONE project build (the compile happens in ApplyGated, not here)
@@ -338,7 +342,13 @@ begin
       Result:= not ContainsStr(Block, '}');
       if Result then Candidate:= pUnitText;
     end;
-  Status:= PAApplyPlan(Source, Block, Gate, NewSource);
+  Status:= PAApplyPlan(Source, Block, Gate, NewSource, Dfm);
+  { the block is there, but --prepare-queries changed the form or the unit }
+  if (Status = pasUpToDate) and ((Dfm <> OrigDfm) or (Source <> OrigSource)) then
+  begin
+    Candidate:= Source;
+    Status:= pasApplied;
+  end;
   case Status of
     pasApplied:
       begin
@@ -357,9 +367,23 @@ begin
         pU.Status:= ST_REFUSED;
         pU.Error:= 'the block contains "}", which would end the comment early';
       end;
+    pasUpToDate:
+      pU.Status:= ST_CURRENT;
+    pasEditedBlock:
+      begin
+        pU.Status:= ST_EDITED;
+        pU.Error:= 'the block between the DL-PARAM-ARRAY marks was changed by hand, or has no end mark; delete it with its marks to ' +
+          'get the new one, or take only the marks away to keep it beside the new one';
+      end;
   else
     pU.Status:= ST_NO_INSERT;
     pU.Error:= 'no final "end." to insert before';
+  end;
+  { without --plan and --apply the block is printed, whatever the unit holds }
+  if not pO.Plan and not pO.Apply and MatchStr(pU.Status, [ST_CURRENT, ST_EDITED]) then
+  begin
+    pU.Status:= ST_PLANNED;
+    pU.Error:= '';
   end;
 end;
 
@@ -625,8 +649,8 @@ begin
     Exit(EXIT_FAIL);
   end;
   for U in pUnits do
-    if (U.Status = ST_REFUSED) or (U.Status = ST_NO_INSERT) then Exit(EXIT_FAIL)
-    else if (pO.InFile <> '') and (U.Status <> ST_PLANNED) and (U.Status <> ST_APPLIED) then Exit(EXIT_FAIL);
+    if MatchStr(U.Status, [ST_REFUSED, ST_NO_INSERT, ST_EDITED]) then Exit(EXIT_FAIL)
+    else if (pO.InFile <> '') and not MatchStr(U.Status, [ST_PLANNED, ST_APPLIED, ST_CURRENT]) then Exit(EXIT_FAIL);
 end;
 
 function RunGenParamArray(const pProject, pInFile: string; pJson: Boolean): Integer;

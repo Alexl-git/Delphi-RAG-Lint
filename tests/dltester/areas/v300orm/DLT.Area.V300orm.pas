@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V300orm.Form,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V300orm.Carry,
-  DLT.V300orm.Texts;
+  DLT.V300orm.Texts,
+  DLT.V300orm.ParamArray;
 
 end.

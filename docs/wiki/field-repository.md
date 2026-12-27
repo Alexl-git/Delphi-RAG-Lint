@@ -711,20 +711,33 @@ tblZ...AsW` line per pair, `Execute(I)` every `STEPSIZE` rows). It needs no repo
 | `--project <X.dproj> --all [--only a,b]` | every `u*` unit of the project (the exclusion list: `uFolderCheck`, `uCOMPGRP`, `uTestHelper`) |
 | no mode flag | prints the block (what the IDE assistant put on the clipboard) |
 | `--plan` | prints the unified diff per unit, writes nothing |
-| `--apply --project <X.dproj>` | inserts the block as a braced comment before the final `end.`, through ONE compile gate for the whole run (baseline build, all-or-nothing write under `.BCK<n>`, after build, rollback); a compile error retries once without the units dcc names |
+| `--apply --project <X.dproj>` | inserts the block as a braced comment before the final `end.`, or in place of the block of an earlier run, through ONE compile gate for the whole run (baseline build, all-or-nothing write under `.BCK<n>`, after build, rollback); a compile error retries once without the units dcc names |
 | `--query <Name>` / `--table <Name>` | pick the components by name; the default is the LAST parameterised query and the LAST table. A named component that is absent is exit 1, never a fallback |
 | `--step-size <n>` / `--progress-form <Form>` | `STEPSIZE` (default 20000); the loader-form progress lines of the original (default none) |
 | `--json` | `{mode, units:[{unit, status, query, table, matched, type_mismatch, missing_params, missing_fields, plan?, block?, error?}], gate?:{applied, refusal, detail, rolled_back}}` |
 
-Status words: `applied`, the plan-only word (a unit that would be written; see `--json`), `refused-by-gate`, `no-insert-point`, `no-block`, `excluded`,
+Status words: `up-to-date`, `edited-block` (both 2.10, below), `applied`, the plan-only word (a unit that would be written; see `--json`), `refused-by-gate`, `no-insert-point`, `no-block`, `excluded`,
 `binary-dfm`, `missing-dfm`; a binary or missing DFM is reported per unit, never skipped silently.
-Exit 0 = every processed unit is ready to write or written; 1 = a unit refused, no block (single unit), or the gate
+Exit 0 = every processed unit is ready to write, written or up to date; 1 = a unit refused (a block edited by hand too), no block (single unit), or the gate
 rolled back; 2 = bad flags, a write failure, or a baseline that does not build.
 
 The block is a fragment, not code: a column that does not match leaves a marker line (`##### TYPE
 MISMATCH #####`, `// MISSING PARAMS`, `#### MISSING FIELDS ####`) for a human to finish. In 1.52 it is
 therefore inserted as a comment, so the compile gate proves "the unit still builds" (and a block holding
-`}` is refused before any build); live insertion at a `// dl:param-array` marker follows in 1.52.1.
+`}` is refused before any build).
+
+**A second run (2.10).** The comment stands between two lines, `// region DL-PARAM-ARRAY <query> <table> hash=...` and
+`// endregion DL-PARAM-ARRAY`; the hash is that of the generated text.
+
+| The unit holds | What `--plan` / `--apply` do |
+|---|---|
+| the block of the same input | nothing: `up-to-date`, exit 0, no compile, no backup. What you finished by hand in the block stays |
+| the block of another input (a column, a parameter, `--step-size`), as it was generated | it is replaced where it stands |
+| the block of another input, changed by hand, or without its end mark | the unit is not written: `edited-block`, exit 1. Delete the block with its marks to get the new one |
+| the block of a query or table that is no longer in the form | it is replaced |
+| the block of another query or table of the form (`--query`, `--table`) | it stays, the new one gets marks of its own |
+| the same block without marks, once or more (up to 2.9 every run added one) | one marked block takes their place. An unmarked block of another input stays: delete it by hand |
+
 The comparison with an existing hand-written loader is a report of assignment
 triples, not text equality.
 
