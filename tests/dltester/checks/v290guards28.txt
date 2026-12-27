@@ -16,6 +16,7 @@
 	.double stores, results and out parameters
 	.events
 	.fields and globals nobody sets, text files
+	.findings behind a place where an expression finds nothing
 	.forms and sheets that open, cursors of others
 	.freed parameters, properties
 	.getters two calls deep, private members

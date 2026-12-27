@@ -58,6 +58,7 @@ type
     [TestCase('records emptied by hand, blocks that grow', 'r3_mem,15')]
     [TestCase('forms and sheets that open, cursors of others', 'r3_data,5')]
     [TestCase('table names of the catalogue, whole statements', 'r3_sql,6')]
+    [TestCase('findings behind a place where an expression finds nothing', 'r3_grp,2')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>A memory check that fails in one routine loses the findings of that routine only, and the run names the line.</summary>
     [Test]
