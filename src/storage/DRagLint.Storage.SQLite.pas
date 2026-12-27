@@ -16638,7 +16638,7 @@ const
 
   procedure Fill(ANames: TDictionary<string, Boolean>);
   begin
-    FConn.ExecSQL('DELETE FROM temp.dl_scope_dep');  // dl:ok sql-update-delete-without-where@0000 -- REVIEWED 2026-12-27 2.10 R1: this pass's scratch temp table
+    FConn.ExecSQL('DELETE FROM temp.dl_scope_dep');  // dl:ok sql-update-delete-without-where@0220 -- REVIEWED 2026-12-27 2.10 R1: this pass's scratch temp table
     for var N: string in ANames.Keys do
       FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_dep(n) VALUES (?)', [N], [ftWideString]);
   end;
@@ -18885,7 +18885,7 @@ begin
       NoteScopeRemoval(AIds[I]);
       if FScopeWhole then Continue;
       { 2.10 R1: a removed file is the claim map's "every symbol removed": its names and their users are dependents too }
-      NoteScopeUnit(GetFilePath(AIds[I]));  // dl:ok query-in-loop@0000 -- REVIEWED 2026-12-27 2.10 R1: one path per removed file, before its delete
+      NoteScopeUnit(GetFilePath(AIds[I]));  // dl:ok query-in-loop@6c49 -- REVIEWED 2026-12-27 2.10 R1: one path per removed file, before its delete
       NoteRemovedDependents(AIds[I]);
     end;
   except
@@ -18906,7 +18906,7 @@ begin
       DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }  // dl:ok query-in-loop@fb4b -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FTS5 literal-row clean-up per evicted file inside the single open transaction; the batch is the files being evicted and the FTS triggers need the rows still present per file
       NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));  // dl:ok query-in-loop@0f72 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per evicted file, beside its delete, before the cascade
       { 2.10 R1: what schema_meta holds under the path of the file }
-      FConn.ExecSQL('DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k ' +  // dl:ok query-in-loop@0000 -- REVIEWED 2026-12-27 2.10 R1: one DELETE per removed file beside its row
+      FConn.ExecSQL('DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k ' +  // dl:ok query-in-loop@5aad -- REVIEWED 2026-12-27 2.10 R1: one DELETE per removed file beside its row
                     'WHERE f.id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, LItem]);
       FConn.ExecSQL('DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // dl:ok query-in-loop@5cc0 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
