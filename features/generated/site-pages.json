@@ -44,8 +44,8 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "af24eb8702ed4f4969bfaabedb814752566739c6872b6b12df65b1b8e4353d27",
-    "version": "2.7.0"
+    "hash": "c4a4ab5f98e93402196cd1393a852e5bf77e5a1ce6ba5a177bca33c535565cd7",
+    "version": "2.8.0"
   },
   "features/autofix-wave.md": {
     "hash": "adbfe73961206bc3fa1e42c7d01fcefefdc2c2ade6bf0f97d5300afa59665910",
@@ -464,7 +464,7 @@
     "version": "2.4.0"
   },
   "features/effect-summary-legend.md": {
-    "hash": "a2c75cd7cf03279c533d753139a98951dce6aad226b5db27ff68ff2ed6429090",
+    "hash": "5a6542d899e706666f0e38aaf3695c7ca67871f49f9dfe1b5bfc121393929dd3",
     "version": "2.8.0"
   },
   "features/engine-heartbeat.md": {

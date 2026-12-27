@@ -1,0 +1,68 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290w56BuilderTest.V290w56BuilderCheck
+	.ebuild
+	.echain
+	.elines
+	.eresult
+	.etwo
+	.halias
+	.haliascall
+	.haliasfield
+	.haliasprop
+	.hboolean
+	.hcastmade
+	.hcompare
+	.hdescendant
+	.henum
+	.hfield
+	.hglobal
+	.hhand
+	.hkeep
+	.hmade
+	.hmaybe
+	.hnested
+	.hnext
+	.hobject
+	.hparam
+	.hparamchain
+	.hpassed
+	.hprop
+	.hrecord
+	.hselfprop
+	.htell
+	.htwins
+	.index
+@TDLTV290w56HelperTest.V290w56HelperCheck
+	.hhelper
+	.hhelperchain
+	.index
+@TDLTV290w56MemoTest.V290w56MemoCheck
+	.index
+	.paddfirst
+	.pcaller
+	.pelse
+	.pexit
+	.phitfirst
+	.pindex
+	.pitems
+	.wafterhit
+	.walso
+	.wbump
+	.wkey
+	.wkeymoves
+	.wkeypart
+	.wnoread
+	.wother
+	.wregister
+	.wseen
+	.wstoredelse
+@TDLTV290w56WordsTest.V290w56WordsCheck
+	.efalse
+	.eplain
+	.galso
+	.gownlist
+	.index
+	.masked
+	.mcaller
+	.mwords
