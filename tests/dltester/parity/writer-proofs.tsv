@@ -37,7 +37,7 @@ verb:move-member	case	move-member; move-member --to-class; move-member into an A
 verb:narrow-param	case	narrow-param
 verb:protocol	no-source	writes the registry
 verb:reconcile-project	case	reconcile-project
-verb:register-project	open	writes the manifest, which can hold project names outside ASCII; the case is being added to v290encproof
+verb:register-project	case	register-project
 verb:rename --apply	case	rename symbol
 verb:rename --kind param	case	rename param; rename local
 verb:rename --kind symbol	case	rename symbol; rename symbol to a word outside ASCII; rename event handler
@@ -49,7 +49,7 @@ verb:repo copy-grid	case	repo copy-grid
 verb:repo event-side	no-source	writes the repository
 verb:repo gen-calc	case	repo gen-calc
 verb:repo gen-const	no-source	the unit is its own from the first byte
-verb:repo gen-dataservice	case	repo gen-dataservice
+verb:repo gen-dataservice	no-source	the units are its own from the first byte, written anew in ASCII each time
 verb:repo gen-events	case	repo gen-events
 verb:repo gen-handlers	case	repo gen-handlers
 verb:repo gen-lookup-layer	no-source	the unit is its own from the first byte
@@ -236,3 +236,16 @@ fix:setfocus-in-formcreate	case	fix:setfocus-in-formcreate
 fix:unused-global	case	fix:unused-global
 fix:virtual-never-overridden	case	fix:virtual-never-overridden
 fix:with-hides-outer-symbol	case	fix:with-hides-outer-symbol
+fix:unused-unit-in-uses	case	fix:unused-unit-in-uses
+fix:unused-public-symbol	case	fix:unused-public-symbol
+fix:uses-movable-to-implementation	case	fix:uses-movable-to-implementation
+fix:field-name-prefix	case	fix:field-name-prefix
+fix:type-name-prefix	case	fix:type-name-prefix
+fix:extract-constant	case	fix:extract-constant
+fix:redundant-cast	case	fix:redundant-cast
+fix:uses-not-alphabetical	case	fix:uses-not-alphabetical
+fix:with-statement	case	fix:with-statement
+fix:nested-with	case	fix:nested-with
+fix:raise-bare-exception	case	fix:raise-bare-exception
+fix:unit-missing-from-uses	case	fix:unit-missing-from-uses
+fix:doc-engine-refresh	open	needs a documented unit whose callee changed after the comment was written; a proof step cannot edit a file yet

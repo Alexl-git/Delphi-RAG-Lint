@@ -34,7 +34,7 @@ type
     Verdict: TEncVerdict;
     /// <summary>The fault, '' = none. evNothing is no fault here.</summary>
     Fault: string;
-    /// <summary>What the run said when it wrote nothing.</summary>
+    /// <summary>What the run said when it wrote nothing; the file a second run changed.</summary>
     Said: string;
     /// <summary>The second run wrote again.</summary>
     Repeats: Boolean;
@@ -102,7 +102,8 @@ begin
     Result.Compared:= Twin.Compared + Real.Compared;
     Result.Compiled:= Real.Compiled;
     Result.Repeats := Twin.Repeats or Real.Repeats;
-    if R.Verdict in [evNothing, evRefused] then Result.Said:= R.Detail;
+    if R.Verdict in [evNothing, evRefused] then Result.Said:= R.Detail
+    else if Result.Repeats then Result.Said:= (if Real.Repeats then Real.Repeated else Twin.Repeated);
     if R.Verdict in [evWrong, evSilent] then Result.Fault:= ENC_VERDICT_NAMES[R.Verdict] + ' ' + R.Detail
     else if Twin.Fault <> '' then Result.Fault:= 'ASCII twin: ' + Twin.Fault
     else if Real.Fault <> '' then Result.Fault:= Real.Fault

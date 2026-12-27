@@ -40,6 +40,7 @@ type
       FReported: Boolean;
       FFault: string;
       FRepeats: Boolean;
+      FRepeated: string;
       FCompiled, FCompared: Integer;
     procedure Preview(const pDir: string; const pArgs: TArray<string>);
     procedure ReadJson(const pText, pDir: string);
@@ -63,6 +64,8 @@ type
     property Fault: string read FFault;
     /// <summary>The second run changed something again.</summary>
     property Repeats: Boolean read FRepeats;
+    /// <summary>The file the second run changed, '' = none.</summary>
+    property Repeated: string read FRepeated;
     /// <summary>Files whose bytes were compared with the reported edits.</summary>
     property Compared: Integer read FCompared;
     /// <summary>Units that compiled before and were compiled again.</summary>
@@ -315,10 +318,13 @@ begin
   var Later: TState:= ReadSources(pDir);
   try
     FRepeats:= Later.Count <> pNow.Count;
+    if FRepeats then FRepeated:= 'the number of files';
     for var F: TPair<string, TBytes> in Later do
     begin
       var Was: TBytes;
-      FRepeats:= FRepeats or not pNow.TryGetValue(F.Key, Was) or not SameFile(Was, F.Value);
+      if pNow.TryGetValue(F.Key, Was) and SameFile(Was, F.Value) then Continue;
+      FRepeats := True;
+      FRepeated:= F.Key;
     end;
   finally
     Later.Free;

@@ -71,8 +71,11 @@ const
   SHARDS = 3;
   SHARD_SIZE = 24;
   { a second run writes again, by design; the reason stands beside each }
-  AGAIN_BY_DESIGN: array[0..0] of string = (
-    'extract-method'); // it takes lines by number: a second run takes other lines
+  AGAIN_BY_DESIGN: array[0..1] of string = (
+    { it takes lines by number: a second run takes other lines }
+    'extract-method',
+    { one stage a run: first the uses clause of the interface, then the implementation cycle that is left }
+    'cycles --fix');
 
 procedure TDLV300WritersTest.SetupFixture;
 begin
@@ -189,7 +192,7 @@ begin
   begin
     var F: TWriterFinding:= pFound[I];
     if F.Verdict in [evSame, evFewer] then Inc(pProved);
-    if (F.Fault = '') and F.Repeats and not MatchStr(pJobs[I].Item.Name, AGAIN_BY_DESIGN) then F.Fault:= 'a second run changes the file again';
+    if (F.Fault = '') and F.Repeats and not MatchStr(pJobs[I].Item.Name, AGAIN_BY_DESIGN) then F.Fault:= 'a second run changes the file again: ' + F.Said;
     if F.Fault <> '' then Result:= Result + #13#10 + JobName(pJobs[I]) + ' -- ' + F.Fault; // dl:ok concat-in-loop -- a short list
   end;
 end;
