@@ -1,6 +1,6 @@
 unit logtest;
 
-{ Tests known by the names of file and class. What they call stands behind receivers of a unit that is not in the index. }
+{ Tests known by the names of file and class. What they call belongs to a value of a type that is not in the index. }
 
 interface
 
@@ -18,12 +18,14 @@ implementation
 
 procedure TLogTests.StampsElsewhere;
 begin
-  Printer.Pages.Stamp(1);
+  var Page:= CurrentPage;
+  Page.Stamp(1);
 end;
 
 procedure TLogTests.ClearsElsewhere;
 begin
-  Printer.Pages.Clear;
+  var Page:= CurrentPage;
+  Page.Clear;
 end;
 
 end.

@@ -93,6 +93,25 @@ index it was given, so uses recorded only in another project's index appear in
 
 Hovering a routine names its callers as the first analysis fact, `Called from: Unit.TClass.A (a.pas), Unit.TClass.B (b.pas)`, even when the routine's `///` block does not carry the line yet (150 LX2). If the block was written by `document --apply` and already has `<para>Called from: ...</para>`, the line appears exactly once (the block's). A routine nobody calls shows no such line. The same fact is in `drag-lint hover --qname <name> --db <db> --format md`; the RAD Studio popup keeps its CALLED FROM grid and adds no extra row.
 
+## Which tests reach the routine
+
+`Covered by: A, B (+N more)` names the tests that get to the routine through
+resolved calls, directly or over up to 3 calls; at most 5 are listed. A test is
+a method with `[Test]` or `[TestCase]`, a method of a descendant of `TTestCase`,
+or a routine that is named after a test in a file named after a test.
+`(same name only, not proved)` behind an entry means: the test calls something
+with this name, and the declaration of that call was not found. Such an entry is
+left out when more than 3 routines carry the name. No line means that no test was
+found; for more than 3 calls ask `ask tested-by`.
+
+## How wide the card gets in RAD Studio
+
+The card takes the width its text needs, up to 1000 pixels at 100 % scaling (2000
+at 200 %) and at most 60 % of the monitor the editor is on. Longer lines continue
+on the next row, indented; a click on any of the rows goes to the same line. If
+the text needs more rows than fit on the monitor, the card has a scroll bar. A
+long line of code in the list of callers ends with `...`; rest the mouse on the
+row to read all of it with its full path.
 ## When the engine is slow
 The IDE never waits for the engine. A hover (the menu command or a mouse
 dwell) is sent and the card appears when the answer arrives:
