@@ -1,0 +1,255 @@
+class	font	height	text_w	text_h	ink_l	ink_r	text_left	free_l	free_r	min_extra_w	autosize_extra
+# Windows 11 (Version 26H2, OS Build 26300.10253, 64-bit Edition); themed=FALSE; ppi=96; desktop drawn=TRUE
+TButton	Tahoma	-11	51	13	-1	51	31	2	5	4	
+TBitBtn	Tahoma	-11	51	13	-1	51	31	0	1	-2	
+TCheckBox	Tahoma	-11	51	13	-1	51	19	18	0	15	
+TCheckBoxTextLeft	Tahoma	-11	51	13	-1	51	3	2	13	12	
+TRadioButton	Tahoma	-11	51	13	-1	51	19	18	0	15	
+TGroupBox	Tahoma	-11	51	13	-1	51	9	8	0	5	
+TRadioGroup	Tahoma	-11	51	13	-1	51	9	8	0	5	
+TStaticText	Tahoma	-11	51	13	-1	51	1	0	3	0	4x4
+TPanel	Tahoma	-11	51	13	-1	51	31	1	4	2	-51x-13
+TcxLabel	Tahoma	-11	51	13	-1	51	3	2	2	1	4x4
+TcxButton	Tahoma	-11	51	13	-1	51	30	3	6	6	
+TcxCheckBox	Tahoma	-11	51	13	-1	51	17	16	0	13	18x4
+TcxRadioButton	Tahoma	-11	51	13	-1	51	17	16	0	13	18x4
+TcxGroupBox	Tahoma	-11	51	13	-1	51	9	8	0	5	
+TButton	Tahoma	-12	58	14	0	59	31	2	4	2	
+TBitBtn	Tahoma	-12	58	14	0	59	31	0	1	-3	
+TCheckBox	Tahoma	-12	58	14	0	59	19	19	0	15	
+TCheckBoxTextLeft	Tahoma	-12	58	14	0	59	3	3	13	12	
+TRadioButton	Tahoma	-12	58	14	0	59	19	19	0	15	
+TGroupBox	Tahoma	-12	58	14	0	59	9	9	0	5	
+TRadioGroup	Tahoma	-12	58	14	0	59	9	9	0	5	
+TStaticText	Tahoma	-12	58	14	0	59	1	1	3	0	4x4
+TPanel	Tahoma	-12	58	14	0	59	31	1	3	0	-58x-14
+TcxLabel	Tahoma	-12	58	14	0	59	3	3	2	1	4x4
+TcxButton	Tahoma	-12	58	14	0	59	30	3	5	4	
+TcxCheckBox	Tahoma	-12	58	14	0	59	17	17	0	13	18x4
+TcxRadioButton	Tahoma	-12	58	14	0	59	17	17	0	13	18x4
+TcxGroupBox	Tahoma	-12	58	14	0	59	9	9	0	5	
+TButton	Tahoma	-16	78	19	0	77	31	2	2	2	
+TBitBtn	Tahoma	-16	78	19	0	77	31	2	1	1	
+TCheckBox	Tahoma	-16	78	19	0	77	20	20	0	18	
+TCheckBoxTextLeft	Tahoma	-16	78	19	0	77	3	3	13	14	
+TRadioButton	Tahoma	-16	78	19	0	77	20	20	0	18	
+TGroupBox	Tahoma	-16	78	19	0	77	9	9	0	7	
+TRadioGroup	Tahoma	-16	78	19	0	77	9	9	0	7	
+TStaticText	Tahoma	-16	78	19	0	77	1	1	1	0	4x4
+TPanel	Tahoma	-16	78	19	0	77	31	1	1	0	-78x-19
+TcxLabel	Tahoma	-16	78	19	0	77	3	3	2	3	4x4
+TcxButton	Tahoma	-16	78	19	0	77	30	3	3	4	
+TcxCheckBox	Tahoma	-16	78	19	0	77	17	17	0	15	18x4
+TcxRadioButton	Tahoma	-16	78	19	0	77	17	17	0	15	18x4
+TcxGroupBox	Tahoma	-16	78	19	0	77	9	9	0	7	
+TButton	Segoe UI	-11	58	13	0	58	31	2	2	2	
+TBitBtn	Segoe UI	-11	58	13	0	58	31	2	1	1	
+TCheckBox	Segoe UI	-11	58	13	0	58	19	19	0	17	
+TCheckBoxTextLeft	Segoe UI	-11	58	13	0	58	3	3	13	14	
+TRadioButton	Segoe UI	-11	58	13	0	58	19	19	0	17	
+TGroupBox	Segoe UI	-11	58	13	0	58	9	9	0	7	
+TRadioGroup	Segoe UI	-11	58	13	0	58	9	9	0	7	
+TStaticText	Segoe UI	-11	58	13	0	58	1	1	1	0	4x4
+TPanel	Segoe UI	-11	58	13	0	58	31	1	1	0	-58x-13
+TcxLabel	Segoe UI	-11	58	13	0	58	3	3	2	3	4x4
+TcxButton	Segoe UI	-11	58	13	0	58	30	3	3	4	
+TcxCheckBox	Segoe UI	-11	58	13	0	58	17	17	0	15	18x4
+TcxRadioButton	Segoe UI	-11	58	13	0	58	17	17	0	15	18x4
+TcxGroupBox	Segoe UI	-11	58	13	0	58	9	9	0	7	
+TButton	Segoe UI	-12	60	15	0	60	31	2	2	2	
+TBitBtn	Segoe UI	-12	60	15	0	60	31	2	1	1	
+TCheckBox	Segoe UI	-12	60	15	0	60	19	19	0	17	
+TCheckBoxTextLeft	Segoe UI	-12	60	15	0	60	3	3	13	14	
+TRadioButton	Segoe UI	-12	60	15	0	60	19	19	0	17	
+TGroupBox	Segoe UI	-12	60	15	0	60	9	9	0	7	
+TRadioGroup	Segoe UI	-12	60	15	0	60	9	9	0	7	
+TStaticText	Segoe UI	-12	60	15	0	60	1	1	1	0	4x4
+TPanel	Segoe UI	-12	60	15	0	60	31	1	1	0	-60x-15
+TcxLabel	Segoe UI	-12	60	15	0	60	3	3	2	3	4x4
+TcxButton	Segoe UI	-12	60	15	0	60	30	3	3	4	
+TcxCheckBox	Segoe UI	-12	60	15	0	60	17	17	0	15	18x4
+TcxRadioButton	Segoe UI	-12	60	15	0	60	17	17	0	15	18x4
+TcxGroupBox	Segoe UI	-12	60	15	0	60	9	9	0	7	
+TButton	Segoe UI	-16	77	21	1	77	31	2	2	1	
+TBitBtn	Segoe UI	-16	77	21	1	77	31	3	1	1	
+TCheckBox	Segoe UI	-16	77	21	1	77	20	21	0	18	
+TCheckBoxTextLeft	Segoe UI	-16	77	21	1	77	3	4	13	14	
+TRadioButton	Segoe UI	-16	77	21	1	77	20	21	0	18	
+TGroupBox	Segoe UI	-16	77	21	1	77	9	10	0	7	
+TRadioGroup	Segoe UI	-16	77	21	1	77	9	10	0	7	
+TStaticText	Segoe UI	-16	77	21	1	77	1	2	1	0	4x4
+TPanel	Segoe UI	-16	77	21	1	77	31	1	1	-1	-77x-21
+TcxLabel	Segoe UI	-16	77	21	1	77	3	4	2	3	4x4
+TcxButton	Segoe UI	-16	77	21	1	77	30	3	3	3	
+TcxCheckBox	Segoe UI	-16	77	21	1	77	17	18	0	15	18x4
+TcxRadioButton	Segoe UI	-16	77	21	1	77	17	18	0	15	18x4
+TcxGroupBox	Segoe UI	-16	77	21	1	77	9	10	0	7	
+TButton	MS Sans Serif	-11	53	13	1	53	30	2	2	3	
+TBitBtn	MS Sans Serif	-11	53	13	1	53	30	3	1	3	
+TCheckBox	MS Sans Serif	-11	53	13	1	53	18	19	0	18	
+TCheckBoxTextLeft	MS Sans Serif	-11	53	13	1	53	2	3	13	15	
+TRadioButton	MS Sans Serif	-11	53	13	1	53	18	19	0	18	
+TGroupBox	MS Sans Serif	-11	53	13	1	53	8	9	0	8	
+TRadioGroup	MS Sans Serif	-11	53	13	1	53	8	9	0	8	
+TStaticText	MS Sans Serif	-11	53	13	1	53	0	1	0	0	4x4
+TPanel	MS Sans Serif	-11	53	13	1	53	30	1	1	1	-53x-13
+TcxLabel	MS Sans Serif	-11	53	13	1	53	2	3	2	4	4x4
+TcxButton	MS Sans Serif	-11	53	13	1	53	29	3	3	5	
+TcxCheckBox	MS Sans Serif	-11	53	13	1	53	16	17	0	16	18x4
+TcxRadioButton	MS Sans Serif	-11	53	13	1	53	16	17	0	16	18x4
+TcxGroupBox	MS Sans Serif	-11	53	13	1	53	8	9	0	8	
+TButton	MS Sans Serif	-12	53	13	1	53	30	2	2	3	
+TBitBtn	MS Sans Serif	-12	53	13	1	53	30	3	1	3	
+TCheckBox	MS Sans Serif	-12	53	13	1	53	18	19	0	18	
+TCheckBoxTextLeft	MS Sans Serif	-12	53	13	1	53	2	3	13	15	
+TRadioButton	MS Sans Serif	-12	53	13	1	53	18	19	0	18	
+TGroupBox	MS Sans Serif	-12	53	13	1	53	8	9	0	8	
+TRadioGroup	MS Sans Serif	-12	53	13	1	53	8	9	0	8	
+TStaticText	MS Sans Serif	-12	53	13	1	53	0	1	0	0	4x4
+TPanel	MS Sans Serif	-12	53	13	1	53	30	1	1	1	-53x-13
+TcxLabel	MS Sans Serif	-12	53	13	1	53	2	3	2	4	4x4
+TcxButton	MS Sans Serif	-12	53	13	1	53	29	3	3	5	
+TcxCheckBox	MS Sans Serif	-12	53	13	1	53	16	17	0	16	18x4
+TcxRadioButton	MS Sans Serif	-12	53	13	1	53	16	17	0	16	18x4
+TcxGroupBox	MS Sans Serif	-12	53	13	1	53	8	9	0	8	
+TButton	MS Sans Serif	-16	79	20	2	78	30	2	2	1	
+TBitBtn	MS Sans Serif	-16	79	20	2	78	30	3	1	1	
+TCheckBox	MS Sans Serif	-16	79	20	2	78	19	21	0	18	
+TCheckBoxTextLeft	MS Sans Serif	-16	79	20	2	78	2	4	13	14	
+TRadioButton	MS Sans Serif	-16	79	20	2	78	19	21	0	18	
+TGroupBox	MS Sans Serif	-16	79	20	2	78	8	10	0	7	
+TRadioGroup	MS Sans Serif	-16	79	20	2	78	8	10	0	7	
+TStaticText	MS Sans Serif	-16	79	20	2	78	0	2	1	0	4x4
+TPanel	MS Sans Serif	-16	79	20	2	78	30	1	1	-1	-79x-20
+TcxLabel	MS Sans Serif	-16	79	20	2	78	2	4	2	3	4x4
+TcxButton	MS Sans Serif	-16	79	20	2	78	29	3	3	3	
+TcxCheckBox	MS Sans Serif	-16	79	20	2	78	16	18	0	15	18x4
+TcxRadioButton	MS Sans Serif	-16	79	20	2	78	16	18	0	15	18x4
+TcxGroupBox	MS Sans Serif	-16	79	20	2	78	8	10	0	7	
+# Windows 11 (Version 26H2, OS Build 26300.10253, 64-bit Edition); themed=TRUE; ppi=96; desktop drawn=TRUE
+TButton	Tahoma	-11	51	13	-1	51	31	3	6	6	
+TBitBtn	Tahoma	-11	51	13	-1	51	31	0	1	-2	
+TCheckBox	Tahoma	-11	51	13	-1	51	17	16	0	13	
+TCheckBoxTextLeft	Tahoma	-11	51	13	-1	51	1	0	11	10	
+TRadioButton	Tahoma	-11	51	13	-1	51	17	16	0	13	
+TGroupBox	Tahoma	-11	51	13	-1	51	9	8	0	5	
+TRadioGroup	Tahoma	-11	51	13	-1	51	9	8	0	5	
+TStaticText	Tahoma	-11	51	13	-1	51	1	0	3	0	4x4
+TPanel	Tahoma	-11	51	13	-1	51	31	1	4	2	-51x-13
+TcxLabel	Tahoma	-11	51	13	-1	51	3	2	2	1	4x4
+TcxButton	Tahoma	-11	51	13	-1	51	30	3	6	6	
+TcxCheckBox	Tahoma	-11	51	13	-1	51	17	16	0	13	18x4
+TcxRadioButton	Tahoma	-11	51	13	-1	51	17	16	0	13	18x4
+TcxGroupBox	Tahoma	-11	51	13	-1	51	9	8	0	5	
+TButton	Tahoma	-12	58	14	0	59	31	3	5	4	
+TBitBtn	Tahoma	-12	58	14	0	59	31	0	0	-4	
+TCheckBox	Tahoma	-12	58	14	0	59	17	17	0	13	
+TCheckBoxTextLeft	Tahoma	-12	58	14	0	59	1	1	10	10	
+TRadioButton	Tahoma	-12	58	14	0	59	17	17	0	13	
+TGroupBox	Tahoma	-12	58	14	0	59	9	9	0	5	
+TRadioGroup	Tahoma	-12	58	14	0	59	9	9	0	5	
+TStaticText	Tahoma	-12	58	14	0	59	1	1	3	0	4x4
+TPanel	Tahoma	-12	58	14	0	59	31	1	3	0	-58x-14
+TcxLabel	Tahoma	-12	58	14	0	59	3	3	2	1	4x4
+TcxButton	Tahoma	-12	58	14	0	59	30	3	5	4	
+TcxCheckBox	Tahoma	-12	58	14	0	59	17	17	0	13	18x4
+TcxRadioButton	Tahoma	-12	58	14	0	59	17	17	0	13	18x4
+TcxGroupBox	Tahoma	-12	58	14	0	59	9	9	0	5	
+TButton	Tahoma	-16	78	19	0	77	31	3	3	4	
+TBitBtn	Tahoma	-16	78	19	0	77	31	1	0	-1	
+TCheckBox	Tahoma	-16	78	19	0	77	18	18	0	16	
+TCheckBoxTextLeft	Tahoma	-16	78	19	0	77	1	1	12	11	
+TRadioButton	Tahoma	-16	78	19	0	77	18	18	0	16	
+TGroupBox	Tahoma	-16	78	19	0	77	9	9	0	7	
+TRadioGroup	Tahoma	-16	78	19	0	77	9	9	0	7	
+TStaticText	Tahoma	-16	78	19	0	77	1	1	1	0	4x4
+TPanel	Tahoma	-16	78	19	0	77	31	1	1	0	-78x-19
+TcxLabel	Tahoma	-16	78	19	0	77	3	3	2	3	4x4
+TcxButton	Tahoma	-16	78	19	0	77	30	3	3	4	
+TcxCheckBox	Tahoma	-16	78	19	0	77	17	17	0	15	18x4
+TcxRadioButton	Tahoma	-16	78	19	0	77	17	17	0	15	18x4
+TcxGroupBox	Tahoma	-16	78	19	0	77	9	9	0	7	
+TButton	Segoe UI	-11	58	13	0	58	31	3	3	4	
+TBitBtn	Segoe UI	-11	58	13	0	58	31	1	0	-1	
+TCheckBox	Segoe UI	-11	58	13	0	58	17	17	0	15	
+TCheckBoxTextLeft	Segoe UI	-11	58	13	0	58	1	1	13	12	
+TRadioButton	Segoe UI	-11	58	13	0	58	17	17	0	15	
+TGroupBox	Segoe UI	-11	58	13	0	58	9	9	0	7	
+TRadioGroup	Segoe UI	-11	58	13	0	58	9	9	0	7	
+TStaticText	Segoe UI	-11	58	13	0	58	1	1	1	0	4x4
+TPanel	Segoe UI	-11	58	13	0	58	31	1	1	0	-58x-13
+TcxLabel	Segoe UI	-11	58	13	0	58	3	3	2	3	4x4
+TcxButton	Segoe UI	-11	58	13	0	58	30	3	3	4	
+TcxCheckBox	Segoe UI	-11	58	13	0	58	17	17	0	15	18x4
+TcxRadioButton	Segoe UI	-11	58	13	0	58	17	17	0	15	18x4
+TcxGroupBox	Segoe UI	-11	58	13	0	58	9	9	0	7	
+TButton	Segoe UI	-12	60	15	0	60	31	3	3	4	
+TBitBtn	Segoe UI	-12	60	15	0	60	31	1	0	-1	
+TCheckBox	Segoe UI	-12	60	15	0	60	17	17	0	15	
+TCheckBoxTextLeft	Segoe UI	-12	60	15	0	60	1	1	13	12	
+TRadioButton	Segoe UI	-12	60	15	0	60	17	17	0	15	
+TGroupBox	Segoe UI	-12	60	15	0	60	9	9	0	7	
+TRadioGroup	Segoe UI	-12	60	15	0	60	9	9	0	7	
+TStaticText	Segoe UI	-12	60	15	0	60	1	1	1	0	4x4
+TPanel	Segoe UI	-12	60	15	0	60	31	1	1	0	-60x-15
+TcxLabel	Segoe UI	-12	60	15	0	60	3	3	2	3	4x4
+TcxButton	Segoe UI	-12	60	15	0	60	30	3	3	4	
+TcxCheckBox	Segoe UI	-12	60	15	0	60	17	17	0	15	18x4
+TcxRadioButton	Segoe UI	-12	60	15	0	60	17	17	0	15	18x4
+TcxGroupBox	Segoe UI	-12	60	15	0	60	9	9	0	7	
+TButton	Segoe UI	-16	77	21	1	77	31	3	3	3	
+TBitBtn	Segoe UI	-16	77	21	1	77	31	2	0	-1	
+TCheckBox	Segoe UI	-16	77	21	1	77	18	19	0	16	
+TCheckBoxTextLeft	Segoe UI	-16	77	21	1	77	1	2	13	12	
+TRadioButton	Segoe UI	-16	77	21	1	77	18	19	0	16	
+TGroupBox	Segoe UI	-16	77	21	1	77	9	10	0	7	
+TRadioGroup	Segoe UI	-16	77	21	1	77	9	10	0	7	
+TStaticText	Segoe UI	-16	77	21	1	77	1	2	1	0	4x4
+TPanel	Segoe UI	-16	77	21	1	77	31	1	1	-1	-77x-21
+TcxLabel	Segoe UI	-16	77	21	1	77	3	4	2	3	4x4
+TcxButton	Segoe UI	-16	77	21	1	77	30	3	3	3	
+TcxCheckBox	Segoe UI	-16	77	21	1	77	17	18	0	15	18x4
+TcxRadioButton	Segoe UI	-16	77	21	1	77	17	18	0	15	18x4
+TcxGroupBox	Segoe UI	-16	77	21	1	77	9	10	0	7	
+TButton	MS Sans Serif	-11	53	13	1	53	30	3	3	5	
+TBitBtn	MS Sans Serif	-11	53	13	1	53	30	2	0	1	
+TCheckBox	MS Sans Serif	-11	53	13	1	53	16	17	0	16	
+TCheckBoxTextLeft	MS Sans Serif	-11	53	13	1	53	0	1	13	13	
+TRadioButton	MS Sans Serif	-11	53	13	1	53	16	17	0	16	
+TGroupBox	MS Sans Serif	-11	53	13	1	53	8	9	0	8	
+TRadioGroup	MS Sans Serif	-11	53	13	1	53	8	9	0	8	
+TStaticText	MS Sans Serif	-11	53	13	1	53	0	1	0	0	4x4
+TPanel	MS Sans Serif	-11	53	13	1	53	30	1	1	1	-53x-13
+TcxLabel	MS Sans Serif	-11	53	13	1	53	2	3	2	4	4x4
+TcxButton	MS Sans Serif	-11	53	13	1	53	29	3	3	5	
+TcxCheckBox	MS Sans Serif	-11	53	13	1	53	16	17	0	16	18x4
+TcxRadioButton	MS Sans Serif	-11	53	13	1	53	16	17	0	16	18x4
+TcxGroupBox	MS Sans Serif	-11	53	13	1	53	8	9	0	8	
+TButton	MS Sans Serif	-12	53	13	1	53	30	3	3	5	
+TBitBtn	MS Sans Serif	-12	53	13	1	53	30	2	0	1	
+TCheckBox	MS Sans Serif	-12	53	13	1	53	16	17	0	16	
+TCheckBoxTextLeft	MS Sans Serif	-12	53	13	1	53	0	1	13	13	
+TRadioButton	MS Sans Serif	-12	53	13	1	53	16	17	0	16	
+TGroupBox	MS Sans Serif	-12	53	13	1	53	8	9	0	8	
+TRadioGroup	MS Sans Serif	-12	53	13	1	53	8	9	0	8	
+TStaticText	MS Sans Serif	-12	53	13	1	53	0	1	0	0	4x4
+TPanel	MS Sans Serif	-12	53	13	1	53	30	1	1	1	-53x-13
+TcxLabel	MS Sans Serif	-12	53	13	1	53	2	3	2	4	4x4
+TcxButton	MS Sans Serif	-12	53	13	1	53	29	3	3	5	
+TcxCheckBox	MS Sans Serif	-12	53	13	1	53	16	17	0	16	18x4
+TcxRadioButton	MS Sans Serif	-12	53	13	1	53	16	17	0	16	18x4
+TcxGroupBox	MS Sans Serif	-12	53	13	1	53	8	9	0	8	
+TButton	MS Sans Serif	-16	79	20	2	78	30	3	3	3	
+TBitBtn	MS Sans Serif	-16	79	20	2	78	30	2	0	-1	
+TCheckBox	MS Sans Serif	-16	79	20	2	78	17	19	0	16	
+TCheckBoxTextLeft	MS Sans Serif	-16	79	20	2	78	0	2	13	12	
+TRadioButton	MS Sans Serif	-16	79	20	2	78	17	19	0	16	
+TGroupBox	MS Sans Serif	-16	79	20	2	78	8	10	0	7	
+TRadioGroup	MS Sans Serif	-16	79	20	2	78	8	10	0	7	
+TStaticText	MS Sans Serif	-16	79	20	2	78	0	2	1	0	4x4
+TPanel	MS Sans Serif	-16	79	20	2	78	30	1	1	-1	-79x-20
+TcxLabel	MS Sans Serif	-16	79	20	2	78	2	4	2	3	4x4
+TcxButton	MS Sans Serif	-16	79	20	2	78	29	3	3	3	
+TcxCheckBox	MS Sans Serif	-16	79	20	2	78	16	18	0	15	18x4
+TcxRadioButton	MS Sans Serif	-16	79	20	2	78	16	18	0	15	18x4
+TcxGroupBox	MS Sans Serif	-16	79	20	2	78	8	10	0	7	
