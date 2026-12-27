@@ -38,6 +38,11 @@ Per recorded file:
 | the run's after-bytes | `restore` (the before-bytes come back), or `delete` when the run created it |
 | already the before-bytes (or gone, for a file the run created) | `unchanged` |
 | anything else | `REFUSED <file>: changed since the run` -- kept as it is |
+| its folder does not exist | `REFUSED <file>: the manifest names a folder that does not exist` (2.10; `unchanged` before) |
+
+The manifest is UTF-8 since 2.10. Older versions wrote `?` or a similar letter for each letter outside ASCII, so a run of 2.9 or
+older in a folder with such a name cannot be found again: `restore` refuses its files and `verify-preserve` ends with an error.
+The bytes of before are still in `files\<n>.before`.
 
 A dry run exits 0 and lists the REFUSED files; `--apply` exits 1 when a file is REFUSED and still restores the others.
 The run folder is kept, so a second restore only reports `unchanged`. No `hg revert` is needed.
