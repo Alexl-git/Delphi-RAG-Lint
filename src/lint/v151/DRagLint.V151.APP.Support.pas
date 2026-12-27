@@ -1205,10 +1205,12 @@ begin
     AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
       'The TLS peer verification mode is set to the empty set -- the server certificate is never checked, so any man in the middle is accepted.',
       M.Index + 1, M.Index + 1 + M.Length));
-  for M in TRegEx.Matches(ASrc.Masked, '\b[A-Z_]*IGNORE_(?:UNKNOWN_CA|CERT_CN_INVALID|CERT_DATE_INVALID|REVOCATION|WRONG_USAGE)\b(?!\s*=)', [roIgnoreCase]) do
-    AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
-      'A flag that tells the HTTP stack to ignore certificate errors is used -- the connection is no longer authenticated.',
-      M.Index + 1, M.Index + 1 + M.Length));
+  { 2.10: the unit that DECLARES the flags (a header translation) builds its masks from them and opens nothing }
+  if not TRegEx.IsMatch(ASrc.Masked, '\b(?:INTERNET|SECURITY)_FLAG_IGNORE_\w+\s*=', [roIgnoreCase]) then
+    for M in TRegEx.Matches(ASrc.Masked, '\b[A-Z_]*IGNORE_(?:UNKNOWN_CA|CERT_CN_INVALID|CERT_DATE_INVALID|REVOCATION|WRONG_USAGE)\b(?!\s*=)', [roIgnoreCase]) do
+      AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
+        'A flag that tells the HTTP stack to ignore certificate errors is used -- the connection is no longer authenticated.',
+        M.Index + 1, M.Index + 1 + M.Length));
   for M in TRegEx.Matches(ASrc.Masked, '\b(?:VerifyPeer|VerifyServerCert\w*|VerifyCert\w*|CheckServerCert\w*|ValidateServerCert\w*)\s*:=\s*False\b', [roIgnoreCase]) do
     AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
       'Certificate verification is switched off by this assignment -- the server certificate is no longer checked.',
@@ -1248,6 +1250,7 @@ begin
       if not H.Success or not CertRx.IsMatch(H.Groups[1].Value) then Continue;
       OwnName:= R.Name;
       if OwnName.Contains('.') then OwnName:= Copy(OwnName, LastDelimiter('.', OwnName) + 1, MaxInt);
+      if StartsText('Has', OwnName) then Continue; { 2.10: HasPeerCertificate tells what the class can do, it checks nothing }
       Stmt:= '(?:(?:' + ACCEPT_LHS + '|' + TRegEx.Escape(OwnName) + ')\s*:=\s*True|Exit\s*\(\s*True\s*\))';
       Body:= ASrc.BodyOf(R);
       if TRegEx.IsMatch(Body, '\Abegin\s*(?:' + Stmt + '\s*;\s*)*' + Stmt + '\s*;?\s*end\z', [roIgnoreCase]) then

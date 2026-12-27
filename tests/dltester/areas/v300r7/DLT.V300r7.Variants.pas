@@ -96,6 +96,15 @@ type
     [TestCase('ScriptMayRead', 'cookie-not-httponly|procedure P(C: TCookie);~begin~  C.HttpOnly := False;~end;|7', '|')]
     [TestCase('RsaObjectKeySize', 'rsa-key-too-short|procedure P(Rsa: TRsaKey);~begin~  Rsa.KeySize := 1024;~end;|7', '|')]
     [TestCase('RsaObjectLongKey', 'rsa-key-too-short|procedure P(Rsa: TRsaKey; T: TTraversal);~begin~  Rsa.KeySize := 3072;~  T.Size := 1024;~end;|-', '|')]
+    [TestCase('FreeEndsBranchOfTry', 'double-free|procedure P(A: Integer);~var L: TStringList;~begin~  L := TStringList.Create;~  try~    if A = 1 then L.Add(''A'')~    else begin~      L.Free;~    end;~  except~    L.Free;~  end;~end;|-', '|')]
+    [TestCase('FreeAndExitInTry', 'double-free|procedure P(A: Integer);~var L: TStringList;~begin~  L := TStringList.Create;~  try~    if A = 1 then begin~      L.Free;~      Exit;~    end;~    L.Add(''A'');~  except~    L.Free;~    raise;~  end;~end;|-', '|')]
+    [TestCase('WorkAfterFreeInTry', 'double-free|procedure P(A: Integer);~var L: TStringList;~begin~  L := TStringList.Create;~  try~    L.Free;~    Writeln(1 div A);~  except~    L.Free;~  end;~end;|13', '|')]
+    [TestCase('AssignInheritsFrom', 'assign-override-unsafe-cast|type TO1 = class(TPersistent)~    F: Integer;~    procedure Assign(Source: TPersistent); override;~  end;~procedure TO1.Assign(Source: TPersistent);~begin~  if Source.InheritsFrom(TO1) then F := TO1(Source).F~  else inherited;~end;|-', '|')]
+    [TestCase('HeaderOfFlags', 'tls-verification-disabled|const~  INTERNET_FLAG_IGNORE_CERT_CN_INVALID = 1;~  SECURITY_FLAG_IGNORE_UNKNOWN_CA = 2;~  MASK = INTERNET_FLAG_IGNORE_CERT_CN_INVALID or SECURITY_FLAG_IGNORE_UNKNOWN_CA;|-', '|')]
+    [TestCase('FlagUsed', 'tls-verification-disabled|procedure P(var F: Cardinal);~begin~  F := F or SECURITY_FLAG_IGNORE_UNKNOWN_CA;~end;|7', '|')]
+    [TestCase('HasCertificate', 'tls-verification-disabled|function HasPeerCertificate: Boolean;~begin~  Result := True;~end;|-', '|')]
+    [TestCase('FillOfOwnRecord', 'wrong-size-memory-op|procedure P;~var S: TFakeString;~begin~  FillChar(S, SizeOf(S), 0);~end;|-', '|')]
+    [TestCase('FillOfAnsiString', 'wrong-size-memory-op|procedure P;~var S: AnsiString;~begin~  FillChar(S, SizeOf(S), 0);~end;|8', '|')]
     procedure Variant(const pRule, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form unit; the kind of its field is written as pKind in the .dfm.</summary>
     /// <param name="pRule">The rule.</param>
@@ -140,6 +149,10 @@ uses
 // positive-control: same-call-twice-in-a-row
 // positive-control: raw-record-write
 // positive-control: invisible-char
+// positive-control: double-free
+// positive-control: assign-override-unsafe-cast
+// positive-control: tls-verification-disabled
+// positive-control: wrong-size-memory-op
 // positive-control: rsa-key-too-short
 // positive-control: swap-without-temp
 // positive-control: wait-while-holding-lock

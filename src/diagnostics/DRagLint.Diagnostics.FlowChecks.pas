@@ -8008,32 +8008,54 @@ var
 
   { AFree stands in the except part of a try whose try part frees the variable once, as its last statement: when that
     free has run, nothing is left in the try part that could raise into the except part. 2.9 GUARDS28: a free inside an
-    earlier statement (`if Done then begin L.Free; Log; Exit end`) counts too, unless Exit follows it at once. }
+    earlier statement (`if Done then begin L.Free; Log; Exit end`) counts too, unless Exit follows it at once.
+    2.10: the last statement may be an if whose branch ends with the free. }
   function FreedOnlyLastInTry(const AFree: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AVar: Integer): Boolean;
 
-    { A free of AVar inside AStmt with something behind it that could raise. }
-    function FreesWithin(const AStmt: TTSNode): Boolean;
+    { AStmt frees AVar at some place inside it. }
+    function FreesAnywhere(const AStmt: TTSNode): Boolean;
     begin
       var Kind: TFreeKind;
-      if (DetectFreedVarKind(AStmt, ASrc, AVars, Kind) = AVar) and (Kind = fkRawFree) then
-        Exit(AStmt.NextNamedSibling.IsNull or not SameText(Trim(NodeStr(AStmt.NextNamedSibling, ASrc)).TrimRight([';']), 'Exit'));
+      if DetectFreedVarKind(AStmt, ASrc, AVars, Kind) = AVar then Exit(True);
       for var K: Integer := 0 to AStmt.NamedChildCount - 1 do
-        if FreesWithin(AStmt.NamedChild(K)) then Exit(True);
+        if FreesAnywhere(AStmt.NamedChild(K)) then Exit(True);
       Result := False;
     end;
 
-    { Does the last statement of APart free AVar, and no statement before it? }
+    { A free of AVar inside AStmt with something behind it that could raise. ATail: nothing follows AStmt itself, so
+      a free that ends a branch of it has nothing behind it either (2.10); a loop or an inner try has. }
+    function FreesWithin(const AStmt: TTSNode; ATail: Boolean): Boolean;
+    begin
+      var Kind: TFreeKind;
+      if (DetectFreedVarKind(AStmt, ASrc, AVars, Kind) = AVar) and (Kind = fkRawFree) then
+      begin
+        var Next: TTSNode := AStmt.NextNamedSibling;
+        while (not Next.IsNull) and (Next.NodeType = 'comment') do Next := Next.NextNamedSibling;
+        if Next.IsNull or (Next.NodeType = 'kEnd') or (Next.NodeType = 'kElse') then Exit(not ATail);
+        Exit(not SameText(Trim(NodeStr(Next, ASrc)).TrimRight([';']), 'Exit'));
+      end;
+      var InTail: Boolean := ATail and not MatchText(AStmt.NodeType, ['for', 'foreach', 'while', 'repeat', 'try']);
+      for var K: Integer := 0 to AStmt.NamedChildCount - 1 do
+      begin
+        var Kid: TTSNode := AStmt.NamedChild(K);
+        var After: TTSNode := Kid.NextNamedSibling;
+        while (not After.IsNull) and (After.NodeType = 'comment') do After := After.NextNamedSibling;
+        if FreesWithin(Kid, InTail and (After.IsNull or MatchText(After.NodeType, ['kEnd', 'kElse', 'caseCase']))) then Exit(True);
+      end;
+      Result := False;
+    end;
+
+    { Does APart free AVar, each time with nothing behind the free that could raise? }
     function OnlyLastFrees(const APart: TTSNode): Boolean;
     begin
       var Last: TTSNode := Default(TTSNode);
-      var Kind: TFreeKind;
       for var K: Integer := 0 to APart.NamedChildCount - 1 do
         if APart.NamedChild(K).NodeType <> 'comment' then
         begin
-          if (not Last.IsNull) and FreesWithin(Last) then Exit(False);
+          if (not Last.IsNull) and FreesWithin(Last, False) then Exit(False);
           Last := APart.NamedChild(K);
         end;
-      Result := (not Last.IsNull) and (DetectFreedVarKind(Last, ASrc, AVars, Kind) = AVar);
+      Result := FreesAnywhere(APart) and not FreesWithin(Last, True);
     end;
 
   begin
