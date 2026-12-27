@@ -243,6 +243,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `ask`: a chart whose target is a long path no longer fails; its folder name is shortened.
 - `ambiguous-unit-reference`: a name that a used unit declares in its implementation section no longer counts.
 - `sql`: a statement without `--query` gets a message that names the missing flag.
+- Settings, lint configs, manifests, workspace files, context defaults and code maps: programs that change different values of one file at the same moment keep each other's values. Before, the later save could drop all others.
+- A settings file that is just being replaced is no longer read as "no settings".
+- A file that is not valid JSON is never written over by a save of the IDE options pages; the message names the file. Before, the lint config, the naming presets, the "max return cases" value and the AI page replaced it by a new file.
 
 ### Repository
 - A test run that selects no test fails and says why.

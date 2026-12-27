@@ -158,15 +158,16 @@ end;
 function LoadOrNewRoot(const AFile: string; out ARoot: TJSONObject): Boolean;
 var
   V: TJSONValue;
+  Text: string;
 begin
   ARoot := nil;
-  if not TFile.Exists(AFile) then
+  if not ReadSettled(AFile, TSourceFile.ReadUserText, Text) then
   begin
     ARoot := TJSONObject.Create;
     ARoot.AddPair('schema', TJSONNumber.Create(DEFAULTS_SCHEMA));
     Exit(True);
   end;
-  V := TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(AFile));
+  V := TJSONObject.ParseJSONValue(Text);
   if V is TJSONObject then
     ARoot := TJSONObject(V)
   else
@@ -192,6 +193,7 @@ var
 begin
   Result := False;
   if (AFile = '') or (APlatform = '') or (ALibraryDb = '') then Exit;
+  var Held: IInterface := LockForUpdate(AFile);  // dl:ok write-only-local@e0e8 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   if not LoadOrNewRoot(AFile, Root) then Exit;
   try
     Libs := ChildObject(Root, 'libraries');
@@ -262,6 +264,7 @@ begin
   Moved := nil;
   if (AFile = '') or not TFile.Exists(AFile) then Exit;
   try
+    var Held: IInterface := LockForUpdate(AFile);  // dl:ok write-only-local@e0e8 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
     V := TJSONObject.ParseJSONValue(TSourceFile.ReadUserText(AFile));
     if V is not TJSONObject then
     begin

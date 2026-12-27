@@ -176,6 +176,7 @@ end;
 
 procedure TCodeMapEdit.Change(pStep: TCodeMapStep; const pName, pText: string);
 begin
+  var Held: IInterface:= LockForUpdate(WorkFile);  // dl:ok write-only-local@c99b -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   var Map: TCodeMap:= TCodeMapStore.Load(WorkFile);
   try
     case pStep of
@@ -208,6 +209,7 @@ end;
 
 procedure TCodeMapEdit.Save;
 begin
+  var Held: IInterface:= LockForUpdate(FFile);  // dl:ok write-only-local@d74f -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   if not SameBytes(FFile, BaseFile) then
     raise ECodeMap.Create('Not saved: the file of the map was changed by somebody else since you opened it. Save your map under another name, or discard your changes');
   WriteFileAtomic(FFile, TFile.ReadAllBytes(WorkFile));
@@ -219,6 +221,7 @@ end;
 procedure TCodeMapEdit.SaveAs(const pName: string);
 begin
   var Target: string:= TCodeMapStore.FileOf(FDb, pName);
+  var Held: IInterface:= LockForUpdate(Target);  // dl:ok write-only-local@b02d -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
   if TFile.Exists(Target) then raise ECodeMap.CreateFmt('Not saved: there is a map of that name already: %s. Choose another name', [Target]);
   CreateFolderIfMissing(TPath.GetDirectoryName(Target));
   WriteFileAtomic(Target, TFile.ReadAllBytes(WorkFile));

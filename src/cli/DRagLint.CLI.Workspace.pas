@@ -104,6 +104,7 @@ implementation
 uses
   System.StrUtils,
   DRagLint.Core.DirWalk,
+  DRagLint.Core.JsonFile,
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.CliError,
   DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
@@ -269,7 +270,7 @@ begin
       Exit(2);
     end;
   end;
-  if not TFile.Exists(CfgPath) then
+  if not SettledFileExists(CfgPath) then
   begin
     Writeln('ERROR: workspace config not found: ', CfgPath);
     Exit(2);
@@ -283,6 +284,7 @@ begin
       Writeln('Usage: drag-lint workspace add <projfile> [--config PATH]');
       Exit (2 );
     end;
+    var Held: IInterface:= LockForUpdate(CfgPath);  // dl:ok write-only-local@9a58 -- REVIEWED 2026-12-26 W5-7: scope guard -- releasing it at the end of the routine is its use
     Cfg:= TWorkspaceConfigIO.LoadFromFile(CfgPath);
     NewProj:= Default(TWorkspaceProject);
     NewProj.Path:= AArgs.Target;
