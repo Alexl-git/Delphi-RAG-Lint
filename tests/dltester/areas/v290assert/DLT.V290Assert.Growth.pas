@@ -309,7 +309,7 @@ end;
 
 procedure TDLV290AssertGrowthTest.Lint_NestedAnonymousMethods_Ends;
 begin
-  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint', FFx.P('inner\Inner.pas'), '--rule', 'contradictory-condition'], FFx.Work, RUN_MS);
+  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint', FFx.P('inner\Inner.pas'), '--no-budget', '--rule', 'contradictory-condition'], FFx.Work, RUN_MS);
   Assert.Contains(Ran.StdOut, 'contradictory-condition: ', Ran.Both);
   Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
 end;

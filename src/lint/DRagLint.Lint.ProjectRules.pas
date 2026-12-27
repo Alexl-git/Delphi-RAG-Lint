@@ -691,6 +691,9 @@ var
     Result := nil;
     AnyIntf:= False;
     for Ai:= 0 to AComp.Count - 1 do
+    begin
+      var ReadA: Boolean:= False;
+      var RefsOfA: TArray<TReference>:= nil; { one read of the file for all its edges in the cycle }
       for Bi:= 0 to AComp.Count - 1 do
       begin
         if Ai = Bi then Continue;
@@ -706,7 +709,9 @@ var
           Seen.CaseSensitive:= False;
           Seen.Duplicates   := dupIgnore;
           Seen.Sorted       := True;
-          for R in AStore.GetReferencesFromFile(A) do
+          if not ReadA then RefsOfA:= AStore.GetReferencesFromFile(A);
+          ReadA:= True;
+          for R in RefsOfA do
             if Tgt.TryGetValue(R.SymbolId, Nm) then Seen.Add(Nm);
 
           Shown:= Seen.Count;
@@ -735,6 +740,7 @@ var
           Seen.Free;
         end;
       end;
+    end;
 
     { THE ADVICE HAS TO MATCH THE EDGES JUST PRINTED. A first version of this
       closed every cycle with "remove one INTERFACE edge" and was immediately
