@@ -90,6 +90,7 @@ const
   FIELD_OP = 'operator';
   FIELD_ENTITY = 'entity';
   OVERLOAD_WORD = 'overload';
+  SECTION_IMPLEMENTATION = 'implementation';
   KIND_MEMBER_ACCESS = 'member-access';
   MAX_ALIAS_HOPS = 4;
 
@@ -107,7 +108,7 @@ begin
   Result:= AKind in [skProcedure, skFunction];
 end;
 
-{ The interface-section, unit-level declarations of one file: name (lower case) -> symbols. }
+{ The unit-level declarations of one file, both sections: name (lower case) -> symbols. }
 function UnitLevelDecls(const AStore: ISymbolStore; const APath: string; out AUnitId: Int64;
   out AUnitName: string): TDictionary<string, TArray<TSymbol>>;
 begin
@@ -275,12 +276,13 @@ begin
               if not ByName.TryGetValue(NameKV.Key, G) then G:= nil;
               for var S: TSymbol in NameKV.Value do
               begin
+                if SameText(S.Section, SECTION_IMPLEMENTATION) then Continue; { 2.9 W5-3: no other unit sees it }
                 var D: TUnitDecl;
                 D.UnitName:= UN;
                 D.Sym     := S;
                 G:= G + [D];
               end;
-              ByName.AddOrSetValue(NameKV.Key, G);
+              if G <> nil then ByName.AddOrSetValue(NameKV.Key, G);
             end;
           var Refs: TArray<TReference>:= ACtx.Store.GetReferencesFromFile(FileId);
           var Members: TDictionary<Int64, Boolean>:= MemberAccessPositions(Refs);

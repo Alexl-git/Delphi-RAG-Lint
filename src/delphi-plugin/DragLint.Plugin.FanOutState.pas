@@ -180,7 +180,6 @@ type
       FBaselineFile  : string ;
       FActive        : Boolean;
       FLaunchedGen   : Integer;
-      FAcceptedGen   : Integer;
       FDiscards      : Integer;
       FWorklist      : TList<string>;
       FBaselineFp    : string ;
@@ -223,7 +222,7 @@ type
       /// <para>Called from: DragLint.Plugin.FanOut.LaunchRun (DragLint.Plugin.FanOut.pas)</para>
       /// <para>Calls: SameText</para>
       /// <para>Returns: True</para>
-      /// <para>Reads: FActive, FSubject, FWorklist   Writes: FSubject, FBaselineFile, FActive, FDiscards, FLaunchedGen, FAcceptedGen, FBaselineFp</para>
+      /// <para>Reads: FActive, FSubject, FWorklist   Writes: FSubject, FBaselineFile, FActive, FDiscards, FLaunchedGen, FBaselineFp</para>
       /// <seealso cref="DragLint.Plugin.FanOutState.TFanOutEpisode.Accept"/>
       /// <seealso cref="DragLint.Plugin.FanOutState.TFanOutEpisode.Create"/>
       /// <seealso cref="DragLint.Plugin.FanOutState.TFanOutEpisode.CurrentDebounceMs"/>
@@ -290,7 +289,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.FanOut.FanOutWorker (DragLint.Plugin.FanOut.pas)</para>
       /// <para>Calls: DragLint.Plugin.FanOutState.TFanOutResult.UnitPaths</para>
-      /// <para>Reads: FWorklist, FLaunchedGen   Writes: FAcceptedGen, FDiscards</para>
+      /// <para>Reads: FWorklist   Writes: FDiscards</para>
       /// <seealso cref="DragLint.Plugin.FanOutState.TFanOutResult.UnitPaths"/>
       /// <seealso cref="DragLint.Plugin.FanOutState.TFanOutEpisode.BeginEpisode"/>
       /// <seealso cref="DragLint.Plugin.FanOutState.TFanOutEpisode.Create"/>
@@ -600,7 +599,6 @@ begin
   Seen:= TStringList.Create;
   try
     Seen.CaseSensitive:= False;
-    Seen.Duplicates   := dupIgnore;
     for F in Findings do
       if Seen.IndexOf(F.FilePath) < 0 then Seen.Add(F.FilePath);
     Result:= Seen.ToStringArray;
@@ -803,7 +801,6 @@ begin
   FActive      := True;
   FDiscards    := 0;
   FLaunchedGen := 0;
-  FAcceptedGen := 0;
   FBaselineFp  := '';
   FWorklist.Clear;
   Result:= True;
@@ -843,8 +840,7 @@ var
 begin
   FWorklist.Clear;
   for P in AResult.UnitPaths do FWorklist.Add(P);
-  FAcceptedGen:= FLaunchedGen;
-  FDiscards   := 0;   { a result that landed proves the pace is workable }
+  FDiscards:= 0;   { a result that landed proves the pace is workable }
 end;
 
 function TFanOutEpisode.DropDependent(const AFile: string): Boolean;

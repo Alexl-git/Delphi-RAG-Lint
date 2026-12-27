@@ -30,6 +30,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - VS Code: the note above a routine without a sure caller names what is open: `0 callers, 3 possible, 1 form event`.
 - Delays and timeouts of the plugin use the 64-bit tick count; they no longer go wrong on a machine that has been running for 49 days.
 - The check of unsaved forms no longer keeps one object of the form editor per form and run in memory.
+- RAD Studio plugin: when Windows gives no thread for the engine connection, the real error is reported instead of an access violation.
+- LSP proxy: changing the project while the index is built again can no longer disturb hover, completion and definition.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -238,6 +240,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - is-never-true: when several library units declare a class of the same name, every one of them is weighed; the rule reported a test that can be true.
 - The output of a program that is not UTF-8 (an ANSI message of a compiler or of git) is read as ANSI text; it was lost.
 - A command line longer than 2047 characters is started whole.
+- `ask`: a chart whose target is a long path no longer fails; its folder name is shortened.
+- `ambiguous-unit-reference`: a name that a used unit declares in its implementation section no longer counts.
+- `sql`: a statement without `--query` gets a message that names the missing flag.
 
 ### Repository
 - A test run that selects no test fails and says why.

@@ -208,9 +208,10 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Charts.Dot, // dl:unit DRagLint.Charts.Dot accepted -- DOT_MAX_PATH is the limit of dot.exe itself and stands beside the code that starts it
   DRagLint.Charts.Overload, { 2.8 ASK28 }
   DRagLint.Core.FileTime,
-  Winapi.Windows, System.Classes, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
+  Winapi.Windows, System.Classes, System.Hash, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
   , DRagLint.Charts.Index // QualifiedTarget turns a typed name into the qualified one before any question reads it
   , DRagLint.Charts.Viewer // dl:unit DRagLint.Charts.Viewer accepted -- the viewer css/js/version consts are one versioned source that HTML_TEMPLATE inlines; Ask reads all three
@@ -388,6 +389,23 @@ end;
 function BundleSlug(const pTarget: string): string;
 begin
   Result:= TRegEx.Replace(pTarget, RE_SLUG, '_');
+end;
+
+/// <summary>The bundle folder of one answer.</summary>
+/// <param name="pOutRoot">The folder that holds the bundles.</param>
+/// <param name="pName">The wanted folder name: the question, '-' and the slug of the target.</param>
+/// <returns>pOutRoot\pName. When the files of a chart would not fit into DOT_MAX_PATH there, the start of pName and a hash of the
+/// whole name; the same name gives the same folder each time. Not cut when pOutRoot alone is too long: DotRun then says so.</returns>
+function BundleFolder(const pOutRoot, pName: string): string;
+const
+  FILE_ROOM = 28;   { '\', the shortest cut file name (17) and '.try.plain': what FittingBaseName needs below the folder }
+  MIN_START = 24;   { characters of the name that stay readable before the hash; the question is part of them }
+begin
+  Result:= TPath.Combine(pOutRoot, pName);
+  var Room:= DOT_MAX_PATH - FILE_ROOM - Length(TPath.Combine(ExpandFileName(pOutRoot), '_')) + 1;
+  var Mark:= '_' + THashFNV1a32.GetHashString(pName);
+  if (Length(pName) > Room) and (Room - Length(Mark) >= MIN_START) then
+    Result:= TPath.Combine(pOutRoot, pName.Substring(0, Room - Length(Mark)) + Mark);
 end;
 
 // the last two '.'-segments joined by '_' (New-DiagramArtifact.ps1:109, one end of the path slug)
@@ -992,7 +1010,7 @@ begin
   var Slugged:= if pArgs.Command.Get('Control') <> '' then pArgs.Target + '.' + pArgs.Command.Get('Control') else pArgs.Target;
   if SameText(pArgs.Question, PATH_QUESTION) then
     Slugged:= LastSegments(pArgs.Target) + '__' + LastSegments(pArgs.Command.Get('To'));
-  var Dir:= TPath.Combine(pArgs.OutRoot, pArgs.Question + '-' + BundleSlug(Slugged));
+  var Dir:= BundleFolder(pArgs.OutRoot, pArgs.Question + '-' + BundleSlug(Slugged));
   var DirWasNew:= not TDirectory.Exists(Dir);
   TryCreateFolder(Dir);
   try

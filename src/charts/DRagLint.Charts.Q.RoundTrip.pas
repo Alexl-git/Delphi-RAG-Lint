@@ -327,7 +327,7 @@ begin
     FCalcReader.Apply(FAnchor, FAnchor.FieldName);
   except
     on E: EChartsTrace do
-      raise EChartsQuestion.Create(E.Message);
+      Exception.RaiseOuterException(EChartsQuestion.Create(E.Message));
   end;
   if FAnchor.StaleFile <> '' then
     raise EChartsQuestion.CreateFmt('round-trip: %s differs from the indexed copy (sha256) -- refusing to follow the anchor chain through it. ' +
@@ -888,7 +888,7 @@ begin
       end;
     except
       on E: EChartsTrace do
-        raise EChartsQuestion.Create(E.Message);
+        Exception.RaiseOuterException(EChartsQuestion.Create(E.Message));
     end;
   end;
   WriteNotesAndTitle;

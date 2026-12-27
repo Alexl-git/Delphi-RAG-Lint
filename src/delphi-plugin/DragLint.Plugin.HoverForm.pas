@@ -164,7 +164,7 @@ type
       FOpenedAway   : Boolean;  { opened at the caret, and the pointer has not been on it yet }
       { v(hover-resize): True for the duration of a user resize drag (between
         WM_ENTERSIZEMOVE and WM_EXITSIZEMOVE). HandleWatchTick is the sole
-        automatic dismissal (OnDeactivate has been a no-op since v0.40.8), and
+        automatic dismissal (no OnDeactivate handler since v0.40.8), and
         it closes on "cursor outside the popup rect" -- which a sizing drag can
         satisfy while the rect is being dragged smaller. Suppress that tick
         while set, so grabbing an edge cannot make the popup vanish. }
@@ -214,7 +214,6 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-      procedure HandleDeactivate    (Sender: TObject);
       procedure HandleTimerTick     (Sender: TObject);
       /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
       /// <remarks>
@@ -1160,14 +1159,6 @@ begin
     Key:= 0;
     Close;
   end;
-end;
-
-procedure TDragLintHoverForm.HandleDeactivate(Sender: TObject);
-begin
-  { v0.40.8: deliberately a no-op. Earlier versions Close'd here, which made
-    the popup vanish the moment the user clicked anywhere else (incl. inside
-    the editor). The cursor-watch rule (mouse outside popup+20 px) is now
-    the sole automatic dismissal. }
 end;
 
 procedure TDragLintHoverForm.HandleTimerTick(Sender: TObject);
