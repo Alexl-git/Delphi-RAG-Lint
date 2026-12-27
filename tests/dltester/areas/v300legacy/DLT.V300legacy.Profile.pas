@@ -35,6 +35,13 @@ type
     [Test] procedure KeyIsTheLastChoice;
     /// <summary>A key that is no text ends the run with a message, not with a full report.</summary>
     [Test] procedure MalformedKeyIsRefused;
+    /// <summary>A name that does not exist ends the run with exit 2, no finding and the list of the known names: from --profile,
+    /// from the "profile" key and from the project setting lint.profile, for lint and for lint-all.</summary>
+    [Test] procedure UnknownNameIsRefused;
+    /// <summary>Counter example: every kind of name that exists is taken, in any letter case.</summary>
+    [Test] procedure KnownNamesAreTaken;
+    /// <summary>The editor path lints with the plain config and says what is wrong; with a good name it says nothing.</summary>
+    [Test] procedure EditorSaysUnknownName;
     /// <summary>The editor path (LoadForIde) reads the key as the command line does.</summary>
     [Test] procedure EditorReadsTheKey;
     /// <summary>The writer of the settings page sets and removes the key, keeps every other key, and a later save keeps the key.</summary>
@@ -166,6 +173,56 @@ begin
   var Run: TDLRunResult:= TDLEngine.Run(['lint', FWork.P('uOld.pas')], FWork.Work, True); { pAllowCrash: a bad config ends the run with FATAL on purpose }
   Assert.Contains(Run.Both, '"profile" must be the name of a profile');
   Assert.IsFalse(Run.Both.Contains('with-statement'), Run.Both);
+end;
+
+procedure CheckRefused(const pRun: TC4Res; const pWhere: string);
+begin
+  Assert.AreEqual(2, pRun.Code, pRun.Out);
+  Assert.Contains(pRun.Out, 'unknown profile "legcay" (' + pWhere);
+  Assert.Contains(pRun.Out, 'Known profiles: mine, ');
+  for var Name: string in ['dl-house', 'legacy', 'cwe-top25'] do Assert.Contains(pRun.Out, Name);
+  Assert.IsFalse(pRun.Out.Contains('with-statement'), pRun.Out);
+end;
+
+procedure TDLTV300LegacyProfileTest.UnknownNameIsRefused;
+const
+  MINE = '"profiles":{"mine":{"disabled":["empty-except"]}}';
+begin
+  FWork.Run(['index', FWork.Work, '--db', FWork.Db]);
+  var OneFile: TArray<string>:= ['lint', FWork.P('uOld.pas')];
+  var Whole: TArray<string>:= ['lint-all', '--db', FWork.Db, '--library-db', 'none', '--output', FWork.P('r.txt')];
+  for var Args: TArray<string> in TArray<TArray<string>>.Create(OneFile, Whole) do
+  begin
+    FWork.Put(CONFIG, '{' + MINE + '}');
+    CheckRefused(FWork.Run(Args + TArray<string>.Create('--profile', 'legcay')), '--profile)');
+    FWork.Put(CONFIG, '{"profile":"legcay",' + MINE + '}');
+    CheckRefused(FWork.Run(Args), '"profile" in ');
+    FWork.Put(CONFIG, '{' + MINE + '}');
+    FWork.Put('_D-RAG\drag-lint-project.json', '{"lint":{"profile":"legcay"}}');
+    CheckRefused(FWork.Run(Args), 'the setting lint.profile)');
+    FWork.Put('_D-RAG\drag-lint-project.json', '{}');
+  end;
+end;
+
+procedure TDLTV300LegacyProfileTest.KnownNamesAreTaken;
+begin
+  FWork.Put(CONFIG, '{"profiles":{"mine":{"disabled":["empty-except"]}}}');
+  for var Name: string in ['mine', 'legacy', 'LEGACY', 'cwe', 'CERT', 'dl-house'] do
+    Assert.IsFalse(Lint(['--profile', Name]).Contains('unknown profile'), Name);
+end;
+
+procedure TDLTV300LegacyProfileTest.EditorSaysUnknownName;
+begin
+  FWork.Put(CONFIG, '{"profile":"legcay"}');
+  var Cfg: TLintConfig:= TLintConfig.LoadForIde(FWork.P(CONFIG), TDLPaths.Repo(RULES_DIR), FWork.P('uOld.pas'));
+  Assert.IsTrue(Cfg.IsEnabled('trailing-whitespace'));
+  Assert.StartsWith('unknown profile "legcay" ("profile" in ', Cfg.ProfileProblem);
+  Assert.Contains(Cfg.ProfileProblem, 'legacy');
+  for var Name: string in ['legacy', 'cwe', ''] do
+  begin
+    FWork.Put(CONFIG, '{"profile":"' + Name + '"}');
+    Assert.AreEqual('', TLintConfig.LoadForIde(FWork.P(CONFIG), TDLPaths.Repo(RULES_DIR), FWork.P('uOld.pas')).ProfileProblem, Name);
+  end;
 end;
 
 procedure TDLTV300LegacyProfileTest.EditorReadsTheKey;

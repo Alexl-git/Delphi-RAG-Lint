@@ -80,6 +80,7 @@ uses
   , FireDAC.DApt
   , TreeSitter
   , DRagLint.Lint.TargetCompiler { --target-compiler: ResolveTargetCompiler, TTargetRuleGate (1.38) }  // dl:unit DRagLint.Lint.TargetCompiler accepted -- target_compiler_auto belong to the interface of that unit; this unit only reads or sets them there
+  , DRagLint.Lint.Config { EUnknownProfile }
   , DRagLint.Project.TargetStudio { GH #13: the library path of the project's Delphi }
   { DRagLint.Core.Model moved to the INTERFACE uses (for DRAGLINT_VERSION); it
     must not be listed twice. }
@@ -3167,6 +3168,12 @@ begin
       if E is ETextNotWritten then
       begin
         Writeln(ErrOutput, 'REFUSED (not-written): ', E.Message);
+        Exit(2);
+      end;
+      { 2.10: nor is a profile name that does not exist }
+      if E is EUnknownProfile then
+      begin
+        WriteCliError(CLI_ERR_UNKNOWN_PROFILE, E.Message, CommandLineWantsJson, '', '');
         Exit(2);
       end;
       { An index built by an older version is no fault of the engine: one sentence, nothing in the fatal log, exit 2 (nothing was answered). }

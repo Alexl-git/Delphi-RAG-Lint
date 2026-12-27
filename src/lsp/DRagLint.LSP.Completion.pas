@@ -233,6 +233,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LintConfigTargetCompiler(const AFile: string): string; static;
+      /// <summary>What is wrong with the profile name the editor's config of AFile asks for.</summary>
+      /// <param name="AFile">A source file.</param>
+      /// <returns>TLintConfig.ProfileProblem of the config BuildDiagnostics lints with; '' when the name exists, none is given or the config cannot be read.</returns>
+      class function ProfileProblem(const AFile: string): string; static;
       /// <summary>Builds the rule gate of target compiler pTarget from the rule catalog.</summary>
       /// <param name="pTarget">A CompilerVersion.</param>
       /// <returns>The gate; at DEFAULT_TARGET_COMPILER an inactive gate with Target
@@ -1216,6 +1220,21 @@ begin
   Result:= BuildDiagnostics(ALinter, AFile, AStore, Default(TTargetRuleGate));
 end;
 
+{ The config BuildDiagnostics lints AFile with. }
+function EditorConfig(const AFile: string): TLintConfig;
+begin
+  Result:= TLintConfig.LoadForIde(DiscoverLintConfig(AFile), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), AFile);
+end;
+
+class function TLspCompletion.ProfileProblem(const AFile: string): string;
+begin
+  try
+    Result:= EditorConfig(AFile).ProfileProblem;
+  except
+    on E: ELintConfigError do Result:= ''; { the lint of the file reports a malformed config itself }
+  end;
+end;
+
 class function TLspCompletion.LintConfigTargetCompiler(const AFile: string): string;
 begin
   Result:= TLintConfig.Load(DiscoverLintConfig(AFile), '').TargetCompiler;
@@ -1320,7 +1339,7 @@ begin
   { v0.77: honor an up-tree lint config so the IDE can disable noisy rules /
     override severities, matching the CLI. Empty path -> no-op default (keep all). }
   { 2.4 HOUSEPROFB24: the project setting lint.profile (a config or a built-in house-style profile) applies on the IDE path as --profile does in the CLI }
-  Cfg:= TLintConfig.LoadForIde(DiscoverLintConfig(AFile), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), AFile);
+  Cfg:= EditorConfig(AFile);
 
   // --- Lint findings ---
   if Assigned(ALinter) then

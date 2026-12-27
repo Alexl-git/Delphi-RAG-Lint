@@ -80,6 +80,10 @@ type
   /// </remarks>
   ELintConfigError = class(Exception);
 
+  /// <summary>Raised when a run names a profile that does not exist, on the command line or in a settings file.</summary>
+  /// <remarks>The message lists the names that exist (TLintConfig.UnknownProfileText).</remarks>
+  EUnknownProfile = class(ELintConfigError);
+
   /// <summary>One entry of the "disallowed" config block: an identifier the project
   /// bans, why, and the files exempt from the ban.</summary>
   /// <remarks>
@@ -464,6 +468,11 @@ type
     /// <summary>The profile the config file asks for in its top-level "profile" key, trimmed; '' without the key.
     /// It applies when neither --profile nor the project setting lint.profile names one.</summary>
     ActiveProfile: string;
+    /// <summary>The names under "profiles" of the config that was loaded.</summary>
+    OwnProfileNames: TArray<string>;
+    /// <summary>LoadForIde: the sentence for a profile name that does not exist, '' when all is well. The editor has no run
+    /// to refuse, so it lints with the plain config and shows this.</summary>
+    ProfileProblem: string;
     /// <summary>The per-rule, per-file runtime budget (PLAN 1.52 D9).</summary>
     /// <returns>"rule_time_budget_ms" when given (0 = off), else DEFAULT_RULE_TIME_BUDGET_MS.</returns>
     /// <remarks>
@@ -804,6 +813,12 @@ type
     /// <param name="AFile">The profiles file (rules\house-profiles.json).</param>
     /// <returns>Nil when the file is missing or no profiles file.</returns>
     class function HouseProfileNames(const AFile: string): TArray<string>; static;
+    /// <summary>The sentence for a profile name that does not exist.</summary>
+    /// <param name="AName">The name that was asked for.</param>
+    /// <param name="ASource">Where it stands: --profile, or a setting and its file.</param>
+    /// <param name="AHouseFile">The profiles file of the engine (rules\house-profiles.json).</param>
+    /// <returns>unknown profile "x" (source), then the known names: the config's own, the built-in ones of AHouseFile, the compliance ones.</returns>
+    function UnknownProfileText(const AName, ASource, AHouseFile: string): string;
     /// <summary>Loads the config the IDE / LSP path lints with: Load, then the profile the config names under its
     /// "lint.profile" setting of the file's project (_D-RAG\drag-lint-project.json, the setting the CLI reads), a config profile of that name else a built-in house-style profile.</summary>
     /// <param name="APath">The drag-lint-lint.json; empty or missing gives the default config.</param>
@@ -812,7 +827,8 @@ type
     /// <returns>The effective config; without a lint.profile setting and without a "profile" key exactly Load(APath, '').</returns>
     /// <exception cref="ELintConfigError">Raised when the config or the named house profile is malformed.</exception>
     /// <remarks>2.4 HOUSEPROFB24. The CLI picks a profile with --profile; the LSP has no flag, so the project setting lint.profile names it.
-    /// A name that is neither a config profile nor a house profile applies nothing (as --profile does).</remarks>
+    /// A name that does not exist applies nothing and sets ProfileProblem; the CLI refuses such a run (EUnknownProfile).
+    /// A compliance profile (cwe, cert, misra, cwe-top25) applies in the CLI only.</remarks>
     class function LoadForIde(const APath, ARulesDir, AFile: string): TLintConfig; static;
     /// <summary>The form-file property policy of disallowed-dfm-property: every
     /// "dfm_properties" entry, then every "names" entry that starts with 'dfm:' (prefix removed).</summary>
@@ -1206,6 +1222,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { ReadSettled }
+  DRagLint.Lint.Compliance, { COMPLIANCE_PROFILE_NAMES }
   System.StrUtils, { DfmPolicyEntries' StartsText }
   DRagLint.Project.Settings; { LoadForIde: the project's lint.profile }
 
@@ -1694,10 +1711,11 @@ begin
       if Root.GetValue(KEY_PROFILE) is not TJSONString then raise ELintConfigError.Create('config: "' + KEY_PROFILE + '" must be the name of a profile');
       Result.ActiveProfile:= Trim(Root.GetValue(KEY_PROFILE).Value);
     end;
-    if (AProfile <> '') and (Root.GetValue('profiles') is TJSONObject) then
+    if Root.GetValue('profiles') is TJSONObject then
     begin
       Profiles:= Root.GetValue('profiles') as TJSONObject;
-      if Profiles.GetValue(AProfile) is TJSONObject then
+      for var Pair: TJSONPair in Profiles do Result.OwnProfileNames:= Result.OwnProfileNames + [Pair.JsonString.Value];
+      if (AProfile <> '') and (Profiles.GetValue(AProfile) is TJSONObject) then
       begin
         Result.UserProfileFound:= True;
         Result.ApplyConfigObject(Profiles.GetValue(AProfile) as TJSONObject, True);
@@ -1877,11 +1895,25 @@ begin
   except
     on ESettingsError do LName:= ''; { a malformed settings file: lint with the plain config, as an unset profile }
   end;
-  if LName = '' then LName:= Result.ActiveProfile;
+  var LSource: string:= 'the setting lint.profile of ' + LAnchor;
+  if LName = '' then
+  begin
+    LName:= Result.ActiveProfile;
+    LSource:= Format('"%s" in %s', [KEY_PROFILE, APath]);
+  end;
   if LName = '' then Exit;
   Result:= Load(APath, LName);
-  if not Result.UserProfileFound then
-    Result.ApplyHouseProfile(TPath.Combine(ARulesDir, HOUSE_PROFILES_FILE), LName);
+  var LHouse: string:= TPath.Combine(ARulesDir, HOUSE_PROFILES_FILE);
+  if not Result.UserProfileFound and not Result.ApplyHouseProfile(LHouse, LName) and not IsComplianceProfile(LName) then
+    Result.ProfileProblem:= Result.UnknownProfileText(LName, LSource, LHouse);
+end;
+
+function TLintConfig.UnknownProfileText(const AName, ASource, AHouseFile: string): string;
+begin
+  var Known: TArray<string>:= OwnProfileNames + HouseProfileNames(AHouseFile);
+  for var Name: string in COMPLIANCE_PROFILE_NAMES do Known:= Known + [Name];
+  Result:= Format('unknown profile "%s" (%s). Known profiles: %s.', [AName, ASource, string.Join(', ', Known)]);
+  if not TFile.Exists(AHouseFile) then Result:= Result + ' The built-in ones cannot be read: no file ' + AHouseFile + '.';
 end;
 
 function TLintConfig.DfmPolicyEntries: TArray<TDisallowedEntry>;

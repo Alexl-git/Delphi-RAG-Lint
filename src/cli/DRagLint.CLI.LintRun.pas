@@ -8525,7 +8525,7 @@ begin
     SkipLines is built once (BuildSkippedThirdPartyLines) and reused below by
     the report-writing closure, so the console and the report file cannot
     say different things -- see Fix 1, 2026-08-11 review. }
-  var SkipLines: TArray<string>:= BuildSkippedThirdPartyLines(SkippedThird, Own) + LoneProgramNote(OwnSetup.LoneProgram, Own, SkippedThird);
+  var SkipLines: TArray<string>:= BuildSkippedThirdPartyLines(SkippedThird, Own) + LoneProgramNote(OwnSetup.LoneProgram, Own, SkippedThird, OwnFilter.KeptByName);
   for var SkLine: string in SkipLines do EmitNoteLine(AArgs, SkLine);
   for var OwnLine: string in OwnRootsDefaultNote(Own, OwnFilter.KeptOutside) do EmitNoteLine(AArgs, OwnLine);
   if OwnFilter.MalformedNote <> '' then EmitNoteLine(AArgs, OwnFilter.MalformedNote); { 1.54 OWNFILTER: a malformed declaration widened the report }

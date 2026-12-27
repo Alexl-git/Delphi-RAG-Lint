@@ -85,7 +85,7 @@
         {
           "name": "--own-root",
           "arg": "<folder>",
-          "summary": "repeatable (2.10): one more folder that holds the project's own code; needed most where a project has only a .dpr, whose folder alone counts as its own"
+          "summary": "repeatable (2.10): one more folder that holds the project's own code; for a project with only a .dpr: a folder that only a search path names"
         },
         {
           "name": "--no-preprocess"

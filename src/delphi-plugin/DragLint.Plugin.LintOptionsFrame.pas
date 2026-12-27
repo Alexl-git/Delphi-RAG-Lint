@@ -2730,6 +2730,13 @@ begin
   if FShowingUse then Exit;
   { A cleared box at (base) means nothing: there is no other profile to name. }
   var Name: string:= if FChkUse.Checked then FProfile else '';
+  { A name typed into the box is no profile before Save writes it, and a run refuses a name that does not exist. }
+  if (Name <> '') and not FCfg.UserProfileFound and not MatchText(Name, BuiltInProfiles) then
+  begin
+    TellUser(Format('There is no profile "%s" yet. Press Save first, then tick the box.', [Name]));
+    ShowUse;
+    Exit;
+  end;
   if (CfgPath <> '') and (FChkUse.Checked or (FProfile <> '')) and MaySave then
     try
       TLintConfigWriter.SetActiveProfile(CfgPath, Name);

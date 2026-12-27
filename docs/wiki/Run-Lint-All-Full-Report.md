@@ -19,7 +19,7 @@ every undeclared file that is not third-party, see [v154-own-filter](v154-own-fi
 `excludeRoots` carves a vendored subfolder out of them, e.g.
 `{ "ownRoots": ["."], "excludeRoots": ["vendor"] }` -- an excluded folder is
 named in the skip block like any third-party root. A project with only a `.dpr` owns the folder of
-the `.dpr` and below, and `--own-root <folder>` adds a folder ([v154-own-filter](v154-own-filter), 2.10). `--disable id,...` turns off specific rule ids;
+the `.dpr` and below and the folders of the units it names with a path, and `--own-root <folder>` adds a folder ([v154-own-filter](v154-own-filter), 2.10). `--disable id,...` turns off specific rule ids;
 `--output` writes the report to a file; `--json` emits JSON.
 
 The shared Output/CI flags also apply: `--format sarif`, `--fail-on <level>`,

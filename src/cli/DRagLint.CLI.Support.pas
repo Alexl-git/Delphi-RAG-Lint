@@ -271,6 +271,7 @@ function DoFindCallersByReceiverType(const AArgs: TArgs; const APaths: TArray<st
 /// file (--config; else lint.config of the project settings; else beside --project; else the nearest one above
 /// the file / the --db; else above the project the --db was indexed from; LAST the CWD), applies the named --profile,
 /// and composes --disable/--enable from the command line.</summary>
+/// <exception cref="EUnknownProfile">The profile that --profile, the project setting lint.profile or the config's "profile" key names does not exist.</exception>
 function LoadLintConfig(const AArgs: TArgs): TLintConfig;
 
 /// <summary>The files the document verbs leave out.</summary>
@@ -982,7 +983,8 @@ begin
   try
   if (Path = '') and (ProjSettings <> nil) and (ProjSettings.AsString('lint.config') <> '') then Path:= TPath.Combine(SetAnchor, ProjSettings.AsString('lint.config'));
   Profile:= AArgs.Profile;
-  if (Profile = '') and (ProjSettings <> nil) then Profile:= ProjSettings.AsString('lint.profile');
+  if (Profile = '') and (ProjSettings <> nil) then Profile:= Trim(ProjSettings.AsString('lint.profile'));
+  var ProfileSource: string:= if AArgs.Profile <> '' then '--profile' else 'the setting lint.profile';
 
   { DISCOVER THE CONFIG BESIDE THE PROJECT, not only in the CWD.
     Before this, `lint-all --project C:\Projects\YADF\YADF.dproj` ignored
@@ -1087,6 +1089,7 @@ begin
   if (Profile = '') and (Result.ActiveProfile <> '') then
   begin
     Profile:= Result.ActiveProfile;
+    ProfileSource:= '"profile" in ' + Path;
     Result:= TLintConfig.Load(Path, Profile);
   end;
   if IsComplianceProfile(Profile) and not Result.UserProfileFound then
@@ -1094,7 +1097,8 @@ begin
   else if (Profile <> '') and not Result.UserProfileFound then
     { 2.3 HOUSEPROF23: a built-in house-style profile (dl-house, ...) from rules\house-profiles.json; a config
       profile of the same name wins, as for the compliance profiles }
-    Result.ApplyHouseProfile(HouseProfilesPath(AArgs), Profile);
+    if not Result.ApplyHouseProfile(HouseProfilesPath(AArgs), Profile) then
+      raise EUnknownProfile.Create(Result.UnknownProfileText(Profile, ProfileSource, HouseProfilesPath(AArgs)));
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
   { --fix-rule names its rule as --enable does: a rule that is off by default would have no finding to fix. A disabled one stays silent. }

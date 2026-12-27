@@ -11917,7 +11917,7 @@
       "summary": "--profile dl-house: style rules and rule params of the DL code base; --profile legacy: old programs without the rules of pure style",
       "intro": "Read this when an all-rules lint run floods with style findings that are simply how the code base is written. One --profile switch states the house style instead of a dl:ok marker per line; the same params work from a project config.",
       "help": {
-        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off the 34 default rules whose findings can neither be an error nor hide one. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. The page is docs\\wiki\\house-profiles.md.",
+        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off the 34 default rules whose findings can neither be an error nor hide one. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. A profile name that does not exist ends the run with exit 2 and the list of the known names. The page is docs\\wiki\\house-profiles.md.",
         "when": "Use it when an all-rules lint run floods with style findings that are simply how the code base is written, and you want to state the house style once instead of one dl:ok marker per line.",
         "example": "```text\ndrag-lint lint FxErr.pas --profile dl-house\nFxErr.pas  [info] outputdebugstring: OutputDebugString -- debug output left in code; remove it or ...\nFxErr.pas  [warning] handle-leak: 'H' receives a handle from CreateFile, but this routine never c...\nFxErr.pas  [warning] getlasterror-after-other-call: GetLastError here may report the error of Ou...\n4 finding(s)\n```\n\nRun on a 13-line scratch unit (2.3.0, messages cut): the profile is accepted by lint and lint-all. Which rules the profile turns off or relaxes was not compared with a run without it. Add --profile to a project config to make it the default."
       },
@@ -17799,7 +17799,7 @@
             {
               "name": "--own-root",
               "arg": "<folder>",
-              "summary": "repeatable (2.10): one more folder that holds the project's own code; needed most where a project has only a .dpr, whose folder alone counts as its own"
+              "summary": "repeatable (2.10): one more folder that holds the project's own code; for a project with only a .dpr: a folder that only a search path names"
             },
             {
               "name": "--no-preprocess"
@@ -23038,7 +23038,7 @@
       "summary": "A project lint-all leaves findings in vendored and library code out, says how many and why, and never hides your own shared units",
       "intro": "Read this to see which files lint-all treats as third-party, how to declare the exceptions, and how to show the skipped findings.",
       "help": {
-        "what": "A project `drag-lint lint-all --db <index>` leaves findings in vendored and library code out of its report and counts them: the text report carries a summary line, and a `--json` report ends with a `third-party-skipped` note row. It never hides your own shared units. A project that has only a .dpr and no .dproj is the exception (2.10): the folder of the .dpr and below is its own, everything else is left out and counted, and `--own-root <folder>` adds a folder. `--lint-third-party` shows the skipped findings.",
+        "what": "A project `drag-lint lint-all --db <index>` leaves findings in vendored and library code out of its report and counts them: the text report carries a summary line, and a `--json` report ends with a `third-party-skipped` note row. It never hides your own shared units. A project that has only a .dpr and no .dproj is the exception (2.10): its own are the folder of the .dpr and below and the folder of every unit the .dpr names with a path; what only a search path finds is left out and counted, and `--own-root <folder>` adds a folder. `--lint-third-party` shows the skipped findings.",
         "when": "Read it when a lint-all report has fewer findings than a whole-folder lint would, or when you want to see the findings in vendor code that the filter skipped.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\ndrag-lint lint-all --db _D-RAG\\App.sqlite --lint-third-party\n```\n\nThe first leaves vendor findings out and says how many (a summary line in the text report, the `third-party-skipped` row in --json); the second includes them. DL's own tree keeps its vendored sources (third_party\\) under the project roots, so a run on it filters nothing; the summary wording was not captured here.",
         "flags": "--lint-third-party includes the vendor findings; --own-root `<folder>` (repeatable, 2.10) makes one more folder the project's own; --db names the project index (the filter is based on where each file sits relative to the project); --project adds the project file that defines the roots."
@@ -23054,8 +23054,8 @@
       "audience": "both",
       "questions": [
         {
-          "ask": "My project has only a .dpr: how do I get the findings of its shared folder?",
-          "command": "drag-lint lint-all --project App.dpr --own-root ..\\shared"
+          "ask": "My project has only a .dpr: how do I get the findings of a folder that only the search path names?",
+          "command": "drag-lint lint-all --project App.dpr --own-root ..\\components"
         },
         {
           "ask": "Why does lint-all not report findings in a third-party folder, and how do I see them?",

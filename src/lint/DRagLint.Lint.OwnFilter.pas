@@ -174,6 +174,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function KeptOutside: Integer;
+    /// <summary>The folders whose files the run reports only because LoneProgram names a unit in them with a path.</summary>
+    /// <returns>Folder (trailing delimiter) and the number of its files NoteFile admitted, sorted by folder.</returns>
+    function KeptByName: TArray<TPair<string, Integer>>;
     /// <summary>The sentence for a drag-lint-project.json that exists but does not parse as a JSON object.</summary>
     /// <returns>'' when the file is absent, readable, or the roots are declared: a malformed file silently defaults to the project folder, which widens the report.</returns>
     /// <remarks>
@@ -228,10 +231,19 @@ type
     /// a copy is vendor code indexed with the project's defines, never the project's own.</summary>
     Copies: TArray<string>;
     /// <summary>2.10: the program file of a project that has no .dproj, '' for every other project. A file outside
-    /// the own roots is then third-party (srOutsideProgramFolder), whether a signal marks it or not: such a project
-    /// names no search path the run could tell a library by.</summary>
+    /// the own roots and NamedFolders is then third-party (srOutsideProgramFolder), whether a signal marks it or not: such
+    /// a project names no search path the run could tell a library by.</summary>
     LoneProgram: string;
+    /// <summary>2.10: the folders of the units LoneProgram names with a path (ProgramNamedFolders). A file directly in one
+    /// of them is the project's own wherever the folder lies, also under a vendored folder name or a library path.</summary>
+    NamedFolders: TArray<string>;
   end;
+
+/// <summary>The folders of the units a program names with a path: uCommon in '..\Common\uCommon.pas' gives the full path of ..\Common.</summary>
+/// <param name="AProgram">The .dpr or .dpk; '' gives nil.</param>
+/// <returns>Each folder once, with a trailing delimiter, in the order of the file. A unit in a comment, one named without a
+/// folder, and a path with a macro give none; nil when the file cannot be read.</returns>
+function ProgramNamedFolders(const AProgram: string): TArray<string>;
 
 /// <summary>Creates the filter of one lint run.</summary>
 /// <param name="ASetup">The run's inputs, copied.</param>
@@ -278,6 +290,7 @@ uses
   System.StrUtils,
   Winapi.Windows,
   DRagLint.Core.Encoding,
+  DRagLint.Lint.DeclBody,
   DRagLint.Core.Model;  // dl:ok uses-global-census@1abd -- REVIEWED 2026-11-24 INT-W2: DRAG_HOME_DIR is the one spelling of the project home folder
 
 const
@@ -306,6 +319,8 @@ type
     FFiles      : Integer;                         { third-party only, no exclude_paths }
     FFindings   : Integer;
     FKeptOutside: Integer;
+    FNamed      : TDictionary<string, string>;     { file -> the named folder that keeps it }
+    FNamedFiles : TDictionary<string, Integer>;    { named folder -> files reported }
     FLib        : TLibraryScope;
     FLibLoaded  : Boolean;
     FFault      : string;
@@ -313,6 +328,8 @@ type
     function Fault: string;
     function ConfigFile: string;
     function Classify(const APath: string; out AWhere: string): TSkipReason;
+    function NamedFolder(const APath: string): string;
+    function ClassifyInferred(const APath: string; out AWhere: string): TSkipReason;
     function VendoredName(const APath: string): string;
     function ListedByProject(const APath: string): Boolean;
     function LibraryRoot(const APath: string): string;
@@ -331,6 +348,7 @@ type
     function SummarySuffix: string;
     function JsonRow: TJSONObject;
     function KeptOutside: Integer;
+    function KeptByName: TArray<TPair<string, Integer>>;
     function MalformedNote: string;
     function MalformedRow: TJSONObject;
   end;
@@ -423,6 +441,15 @@ begin
   end;
 end;
 
+function ProgramNamedFolders(const AProgram: string): TArray<string>;
+begin
+  Result:= nil;
+  var Text: string;
+  if (AProgram = '') or not TryReadText(AProgram, Text) then Exit;
+  for var M: TMatch in TRegEx.Matches(WithoutComments(Text), '\bin\s*''([^''\r\n]*[\\/])[^\\/''\r\n]+''', [roIgnoreCase]) do
+    Result:= AddListedDir(Result, ExtractFilePath(AProgram), M.Groups[1].Value);
+end;
+
 function MakeOwnFilter(const ASetup: TOwnFilterSetup): IOwnFilter;
 begin
   Result:= TOwnFilter.Create(ASetup);
@@ -437,10 +464,14 @@ begin
   FWhere := TDictionary<string, string>.Create(TIStringComparer.Ordinal);
   FGroups:= TDictionary<string, TSkipCount>.Create;
   FRules := TDictionary<string, Integer>.Create;
+  FNamed := TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+  FNamedFiles:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
 end;
 
 destructor TOwnFilter.Destroy;
 begin
+  FNamedFiles.Free;
+  FNamed.Free;
   FRules.Free;
   FGroups.Free;
   FWhere.Free;
@@ -498,11 +529,8 @@ end;
 function TOwnFilter.Classify(const APath: string; out AWhere: string): TSkipReason;
 var
   Excluded: string;
-  Vendored: string;
-  Lib     : string;
 begin
   AWhere:= '';
-  Result:= srOwn;
   Excluded:= HoldingDir(APath, FSetup.Own.ExcludeRoots);
   if Excluded <> '' then
   begin
@@ -511,10 +539,35 @@ begin
   end;
   { own_paths widens the REPORT only: the write scope stays the own roots (design decision 1) }
   if TLintConfig.MatchesAnyGlob(APath, FSetup.Cfg.OwnPaths) then
-  begin
-    if FSetup.FixRun and (HoldingDir(APath, FSetup.Own.Roots) = '') then Result:= OutsideFixScope(AWhere);
-    Exit;
-  end;
+    Exit(if FSetup.FixRun and (HoldingDir(APath, FSetup.Own.Roots) = '') then OutsideFixScope(AWhere) else srOwn);
+  Result:= ClassifyInferred(APath, AWhere);
+  if Result = srOwn then Exit;
+  { 2.10: a unit the program names with a path is its own, and so is the rest of that folder; --fix still writes only in the own roots }
+  var Named: string:= NamedFolder(APath);
+  if Named = '' then Exit;
+  if FSetup.FixRun then Exit(OutsideFixScope(AWhere));
+  FNamed.AddOrSetValue(APath, Named);
+  AWhere:= '';
+  Result:= srOwn;
+end;
+
+{ The entry of NamedFolders that is the folder of APath, '' when the program names no unit there or the project declares its ownRoots. }
+function TOwnFilter.NamedFolder(const APath: string): string;
+begin
+  Result:= '';
+  if FSetup.Own.Declared then Exit;
+  var Dir: string:= ExtractFilePath(APath);
+  if MatchText(Dir, FSetup.NamedFolders) then Result:= Dir;
+end;
+
+{ What the signals say about a file that nothing excludes or claims explicitly. }
+function TOwnFilter.ClassifyInferred(const APath: string; out AWhere: string): TSkipReason;
+var
+  Vendored: string;
+  Lib     : string;
+begin
+  AWhere:= '';
+  Result:= srOwn;
   Vendored:= VendoredName(APath);
   if Vendored <> '' then
   begin
@@ -535,7 +588,7 @@ begin
   end
   else if FSetup.LoneProgram <> '' then
   begin
-    AWhere:= Format('outside the folder of %s, which has no .dproj', [ExtractFileName(FSetup.LoneProgram)]);
+    AWhere:= Format('found over a search path only: %s has no .dproj and names no unit of this folder', [ExtractFileName(FSetup.LoneProgram)]);
     Result:= srOutsideProgramFolder;
   end
   else if FSetup.FixRun then Result:= OutsideFixScope(AWhere);
@@ -575,6 +628,7 @@ begin
   { the inferred signals of Judge / Classify, in their order, but with no Own.Active gate: a folder index has no project }
   if (Length(FSetup.Copies) > 0) and (MatchText(Full, FSetup.Copies) or MatchText(AFilePath, FSetup.Copies)) then Exit(srLibraryPath);
   if TLintConfig.MatchesAnyGlob(Full, FSetup.Cfg.OwnPaths) then Exit;
+  if NamedFolder(Full) <> '' then Exit;
   if VendoredName(Full) <> '' then Exit(srVendoredFolder);
   if HoldingDir(Full, FSetup.Own.Roots) <> '' then Exit;
   if not FSetup.Own.Declared and (LibraryRoot(Full) <> '') then Result:= srLibraryPath;
@@ -602,7 +656,14 @@ end;
 
 procedure TOwnFilter.NoteFile(const AFilePath: string; AReason: TSkipReason);
 begin
+  var Named: string;
   if AReason <> srOwn then Bump(GroupText(AFilePath, AReason), AReason, 1, 0)
+  else if FNamed.TryGetValue(FullPath(AFilePath), Named) then
+  begin
+    var Files: Integer;
+    if not FNamedFiles.TryGetValue(Named, Files) then Files:= 0;
+    FNamedFiles.AddOrSetValue(Named, Files + 1);
+  end
   else if FSetup.Own.Active and not FSetup.ShowAll and not FSetup.Own.Declared and (HoldingDir(FullPath(AFilePath), FSetup.Own.Roots) = '') then
     Inc(FKeptOutside);
 end;
@@ -668,6 +729,16 @@ end;
 function TOwnFilter.KeptOutside: Integer;
 begin
   Result:= FKeptOutside;
+end;
+
+function TOwnFilter.KeptByName: TArray<TPair<string, Integer>>;
+begin
+  Result:= FNamedFiles.ToArray;
+  TArray.Sort<TPair<string, Integer>>(Result, TComparer<TPair<string, Integer>>.Construct(
+    function(const ALeft, ARight: TPair<string, Integer>): Integer
+    begin
+      Result:= CompareText(ALeft.Key, ARight.Key);
+    end));
 end;
 
 function TOwnFilter.SortedGroups: TArray<string>;
