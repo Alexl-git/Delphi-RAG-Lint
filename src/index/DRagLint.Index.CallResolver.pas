@@ -6222,7 +6222,7 @@ const
 // True when C can start / continue a Pascal identifier.
 function IsIdentStart(C: Char): Boolean; inline;
 begin
-  Result:= (C = '_') or ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z'));
+  Result:= (C = '_') or ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z')) or IsNameCharOutsideAscii(C);
 end;
 
 function IsIdentPart(C: Char): Boolean; inline;
@@ -8888,7 +8888,7 @@ begin
   Open  := Pos('(', AText);
   if (Open < 2) or (AText[Length(AText)] <> ')') then Exit;
   AHead:= Trim(Copy(AText, 1, Open - 1));
-  if not TRegEx.IsMatch(AHead, '^[A-Za-z_][A-Za-z0-9_.]*$') then Exit;
+  if not TRegEx.IsMatch(AHead, '^[' + RE_NAME_START + '][' + RE_NAME_CHAR + '.]*$') then Exit;
   Depth:= 0;
   for var i:= Open to Length(AText) do
   begin
@@ -18517,14 +18517,14 @@ begin
     K:= 1;
     while K <= Length(ATypeText) do
     begin
-      if not (CharInSet(ATypeText[K], ['A'..'Z', 'a'..'z', '_', '&'])) then
+      if not (IsIdentStart(ATypeText[K]) or (ATypeText[K] = '&')) then
       begin
         if ATypeText[K] > ' ' then Out.Append(LowerCase(ATypeText[K]));
         Inc(K);
         Continue;
       end;
       J:= K;
-      while (J <= Length(ATypeText)) and CharInSet(ATypeText[J], ['A'..'Z', 'a'..'z', '0'..'9', '_', '&', '.']) do Inc(J);
+      while (J <= Length(ATypeText)) and (IsIdentPart(ATypeText[J]) or CharInSet(ATypeText[J], ['&', '.'])) do Inc(J);
       Chain:= LowerCase(Copy(ATypeText, K, J - K));
       K    := J;
       Segs := Chain.Split(['.']);

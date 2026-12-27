@@ -276,7 +276,7 @@ const
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['a'..'z', 'A'..'Z', '0'..'9', '_']);
+  Result:= CharInSet(C, ['a'..'z', 'A'..'Z', '0'..'9', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 function HasUsesWord(const AText: string): Boolean;

@@ -1006,7 +1006,7 @@ type
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 function IsBlank(C: Char): Boolean;

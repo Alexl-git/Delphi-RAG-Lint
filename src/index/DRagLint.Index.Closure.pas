@@ -1212,7 +1212,7 @@ class procedure TClosureResolver.ParseDprUses(const AContent, ABaseDir: string; 
 // subsequent ones (though .dpr files typically have only one).
 const
   // Matches: <unitname> [in '<path>']  (dotted names, spaces OK around 'in')
-  PAT_ITEM = '([A-Za-z_][A-Za-z0-9_.]*)\s*(?:in\s*''([^'']*)''\s*)?';
+  PAT_ITEM = '([' + RE_NAME_START + '][' + RE_NAME_CHAR + '.]*)\s*(?:in\s*''([^'']*)''\s*)?';
 var
   UsesPos  : Integer         ;
   SemiPos  : Integer         ;
@@ -1506,7 +1506,7 @@ begin
   List:= TList<string>.Create;
   try
     ReUses := TRegEx.Create('\buses\b'               , [roIgnoreCase]);
-    ReIdent:= TRegEx.Create('[A-Za-z_][A-Za-z0-9_.]*', [            ]);
+    ReIdent:= TRegEx.Create('[' + RE_NAME_START + '][' + RE_NAME_CHAR + '.]*');
     var ReDot: TRegEx:= TRegEx.Create('\s*\.\s*');
 
     UsesMatch:= ReUses.Match(Stripped);

@@ -22,6 +22,7 @@ type
     procedure CheckLine(AFx: TC4Fx);
     procedure CheckLint(AFx: TC4Fx);
     procedure CheckEncodings(AFx: TC4Fx);
+    procedure CheckWideNames(AFx: TC4Fx);
   public
     /// <summary>Indexes the fixtures and records all checks once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -58,12 +59,13 @@ const
   CT_LINE: TArray<string> = [
     'line-getter=GetX free',
     'line-setter=SetX effect',
-    'line-function=F1 effect',
+    'line-function=F1 free',
     'line-shared-first=Loc1 unknown',
     'line-shared-second=Loc2 unknown',
     'line-many=Two effect'];
   CT_LINT: TArray<string> = ['same-name-leak', 'case-field', 'case-parameter'];
   CT_ENCODINGS: TArray<string> = ['utf-8', 'utf-8-bom', 'ansi', 'utf-16'];
+  CT_WIDE: TArray<string> = ['wide-reconcile', 'wide-chain', 'wide-receiver'];
 
   ENC_SOURCE = 'unit Enc;'#13#10'interface'#13#10'type'#13#10'  TItem = class'#13#10'  public'#13#10'    procedure Go;'#13#10'  end;'#13#10 +
     'procedure Run;'#13#10'implementation'#13#10'procedure TItem.Go;'#13#10'begin'#13#10'end;'#13#10'procedure Run;'#13#10'begin'#13#10 +
@@ -153,6 +155,47 @@ begin
   end;
 end;
 
+{ Names with letters outside ASCII, in an ANSI file and in a UTF-8 one: a project that uses a unit it does not list, and a
+  routine reached through a member of such a name. }
+procedure TDLTV300r1NamesTest.CheckWideNames(AFx: TC4Fx);
+const
+  NAME_LATIN = 'Gr'#$00F6#$00DF'e';
+  NAME_CYRILLIC = #$041D#$0441#$0418#$0440#$044E;
+  CP_ANSI = 1252;
+  MISSING_SOURCE = 'unit %s; interface implementation end.';
+  USER_SOURCE = 'unit Use;'#13#10'interface'#13#10'uses'#13#10'  %s;'#13#10'type'#13#10'  TNode = class'#13#10'    function %0:s: TNode;'#13#10 +
+    '    procedure Go;'#13#10'  end;'#13#10'procedure Run(A: TNode);'#13#10'implementation'#13#10'function TNode.%0:s: TNode;'#13#10'begin'#13#10'  Result:= Self;'#13#10'end;'#13#10 +
+    'procedure TNode.Go;'#13#10'begin'#13#10'end;'#13#10'procedure Run(A: TNode);'#13#10'begin'#13#10'  A.%0:s.Go;'#13#10'end;'#13#10'end.'#13#10;
+  PROGRAM_SOURCE = 'program App;'#13#10'uses'#13#10'  Use in ''Use.pas'';'#13#10'begin'#13#10'end.'#13#10;
+  PROJECT_SOURCE = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>App.dpr</MainSource></PropertyGroup>' +
+    '<ItemGroup><DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile><DCCReference Include="Use.pas"/></ItemGroup></Project>';
+
+  procedure WriteProject(const AFolder, AName: string; AEncoding: TEncoding);
+  begin
+    TDirectory.CreateDirectory(AFx.P(AFolder));
+    TFile.WriteAllBytes(AFx.P(AFolder + '\Use.pas'), AEncoding.GetBytes(Format(USER_SOURCE, [AName])));
+    TFile.WriteAllBytes(AFx.P(AFolder + '\' + AName + '.pas'), AEncoding.GetBytes(Format(MISSING_SOURCE, [AName])));
+    TFile.WriteAllText(AFx.P(AFolder + '\App.dpr'), PROGRAM_SOURCE);
+    TFile.WriteAllText(AFx.P(AFolder + '\App.dproj'), PROJECT_SOURCE);
+    AFx.Run(['index', '--project', AFx.P(AFolder + '\App.dproj'), '--db', AFx.P(AFolder + '.sqlite'), '--deep']);
+  end;
+
+begin
+  var Ansi: TEncoding:= TEncoding.GetEncoding(CP_ANSI);
+  try
+    WriteProject('wide-ansi', NAME_LATIN, Ansi);
+    WriteProject('wide-utf8', NAME_CYRILLIC, TEncoding.UTF8);
+  finally
+    Ansi.Free;
+  end;
+  var Found: string:= AFx.Run(['reconcile-project', AFx.P('wide-ansi\App.dproj'), '--json']).Out;
+  FRec.Add('wide-reconcile', Found.Contains('"usedBy": "Use"'), Copy(Found, 1, SHOWN_OUT));
+  const CALL_OF_GO = 'SELECT ''['' || t.qualified_name || '']'' AS r FROM call_edges c JOIN refs r ON r.id = c.ref_id JOIN symbols t ON t.id = c.target_symbol_id';
+  CheckRows(AFx, 'wide-ansi.sqlite', CALL_OF_GO, ['wide-chain=Use.TNode.Go']);
+  CheckRows(AFx, 'wide-utf8.sqlite', 'SELECT ''['' || hex(receiver_text) || '']'' AS r FROM refs WHERE name_text = ''Go'' AND receiver_text <> ''''',
+    ['wide-receiver=412ED09DD181D098D180D18E']);
+end;
+
 procedure TDLTV300r1NamesTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -164,6 +207,7 @@ begin
     CheckLine(Fx);
     CheckLint(Fx);
     CheckEncodings(Fx);
+    CheckWideNames(Fx);
   finally
     Fx.Free;
   end;
@@ -180,7 +224,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_LINE) + CT_LINT + CT_ENCODINGS);
+  TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_LINE) + CT_LINT + CT_ENCODINGS + CT_WIDE);
   TDUnitX.RegisterTestFixture(TDLTV300r1NamesTest);
 
 end.

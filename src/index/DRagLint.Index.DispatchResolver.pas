@@ -604,12 +604,12 @@ const
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 function IsBareName(const S: string): Boolean;
 begin
-  Result:= (S <> '') and CharInSet(S[1], ['A'..'Z', 'a'..'z', '_']);
+  Result:= (S <> '') and (CharInSet(S[1], ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(S[1]));
   if not Result then Exit;
   for var i:= 2 to Length(S) do
     if not (IsIdentChar(S[i]) or (S[i] = '.')) then Exit(False);

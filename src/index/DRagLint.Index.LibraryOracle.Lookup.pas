@@ -768,7 +768,8 @@ const
 implementation
 
 uses
-  System.StrUtils;
+  System.StrUtils,
+  DRagLint.Core.Encoding;
 
 const
   { How deep IsDynArrayType follows an alias chain (`TBytes = TArray<Byte>` -> `array of T`). }
@@ -780,7 +781,7 @@ function IsIdent(const S: string): Boolean;
 begin
   Result:= S <> '';
   for var i:= 1 to Length(S) do
-    if not (CharInSet(S[i], ['A'..'Z', 'a'..'z', '_']) or ((i > 1) and CharInSet(S[i], ['0'..'9']))) then Exit(False);
+    if not (CharInSet(S[i], ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(S[i]) or ((i > 1) and CharInSet(S[i], ['0'..'9']))) then Exit(False);
 end;
 
 function NormalizeTypeLeaf(const ATypeText: string): string;

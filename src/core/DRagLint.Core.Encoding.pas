@@ -145,6 +145,18 @@ function ReadSourceFileLines(const APath: string): TArray<string>;
 /// </remarks>
 function ReadSourceFileText(const APath: string): string;
 
+const
+  /// <summary>Inside a [] of a regular expression: the characters that can start a name of the source, letters outside ASCII included.</summary>
+  RE_NAME_START = 'A-Za-z_\x{80}-\x{9F}\x{A1}-\x{FEFE}\x{FF00}-\x{10FFFF}';
+  /// <summary>Inside a [] of a regular expression: the characters of a name.</summary>
+  RE_NAME_CHAR = RE_NAME_START + '0-9';
+
+/// <summary>Whether a character outside ASCII can stand in a name of the source.</summary>
+/// <param name="AChar">The character.</param>
+/// <returns>False for ASCII, for a hard space and for a BOM; True for all others: the compiler decides which are letters.</returns>
+/// <remarks>Thread-safe.</remarks>
+function IsNameCharOutsideAscii(AChar: Char): Boolean; inline;
+
 /// <summary>The text whose lines and columns are those the index stores: a column of the index counts characters, so a
 /// letter outside ASCII must be one character.</summary>
 /// <param name="ABytes">The bytes of the file.</param>
@@ -491,6 +503,11 @@ begin
     Lines.Free;
   end; // try
 end; // function
+
+function IsNameCharOutsideAscii(AChar: Char): Boolean;
+begin
+  Result:= (AChar > #127) and (AChar <> #$00A0) and (AChar <> #$FEFF);
+end;
 
 function ParsedText(const ABytes: TBytes; const AAnsiText: string): string;
 const

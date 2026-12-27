@@ -490,7 +490,7 @@ begin
   while LPos <= AText.Length do
   begin
     var LNext: Char:= if LPos < AText.Length then AText[LPos + 1] else #0;
-    case AText[LPos] of
+    case (if IsNameCharOutsideAscii(AText[LPos]) then '_' else AText[LPos]) of
       '{': if IsInclude(Skipped(1, '}')) and LInUses then AComplete:= False;
       '(':
         if LNext <> '*' then
@@ -507,7 +507,7 @@ begin
       'A'..'Z', 'a'..'z', '_':
         begin
           var LStart: Integer:= LPos;
-          while (LPos <= AText.Length) and CharInSet(AText[LPos], WORD_CHARS) do Inc(LPos);
+          while (LPos <= AText.Length) and (CharInSet(AText[LPos], WORD_CHARS) or IsNameCharOutsideAscii(AText[LPos])) do Inc(LPos);
           var LWord: string:= LowerCase(Copy(AText, LStart, LPos - LStart));
           if LWord = SECTION_IMPLEMENTATION then
             LIsPrivate:= True
@@ -537,7 +537,7 @@ begin
     if LQuery.Eof then
       Result.IsKnown:= True
     else if TFile.Exists(LQuery.Fields[0].AsString) then
-      ReadUses(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(LQuery.Fields[0].AsString)), Result.Public_, Result.Private_, Result.IsKnown);
+      ReadUses(TSourceFile.ReadAllText(LQuery.Fields[0].AsString), Result.Public_, Result.Private_, Result.IsKnown);
   finally
     LQuery.Free;
   end;

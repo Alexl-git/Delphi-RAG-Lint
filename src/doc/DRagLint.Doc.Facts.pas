@@ -2303,7 +2303,7 @@ end;
 // True when C can start a Pascal identifier: letter or underscore.
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= (C = '_') or ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z'));
+  Result:= (C = '_') or ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z')) or IsNameCharOutsideAscii(C);
 end;
 
 // True when C can continue a Pascal identifier: letter, digit, or underscore.

@@ -11368,17 +11368,17 @@ begin
       'INSERT INTO unit_uses ' + '(file_id, unit_name, unit_name_norm, section, in_path, ' + BASE_COLS + Extra + ') ' +
       'VALUES (:fid, :un, :unn, :sec, :inp, NULL, :sl, :sc, :el, :ec' + IfThen(HasUseOriginCols, ', :op, :il', '') + ')';
     FQInsertUnitUse.Params.ParamByName('fid').DataType:= ftLargeint;
-    FQInsertUnitUse.Params.ParamByName('un' ).DataType:= ftString;
-    FQInsertUnitUse.Params.ParamByName('unn').DataType:= ftString;
-    FQInsertUnitUse.Params.ParamByName('sec').DataType:= ftString;
-    FQInsertUnitUse.Params.ParamByName('inp').DataType:= ftString;
+    FQInsertUnitUse.Params.ParamByName('un' ).DataType:= ftWideString;
+    FQInsertUnitUse.Params.ParamByName('unn').DataType:= ftWideString;
+    FQInsertUnitUse.Params.ParamByName('sec').DataType:= ftWideString;
+    FQInsertUnitUse.Params.ParamByName('inp').DataType:= ftWideString;
     FQInsertUnitUse.Params.ParamByName('sl' ).DataType:= ftInteger;
     FQInsertUnitUse.Params.ParamByName('sc' ).DataType:= ftInteger;
     FQInsertUnitUse.Params.ParamByName('el' ).DataType:= ftInteger;
     FQInsertUnitUse.Params.ParamByName('ec' ).DataType:= ftInteger;
     if HasUseOriginCols then
     begin
-      FQInsertUnitUse.Params.ParamByName('op').DataType:= ftString;
+      FQInsertUnitUse.Params.ParamByName('op').DataType:= ftWideString;
       FQInsertUnitUse.Params.ParamByName('il').DataType:= ftInteger;
     end;
     FQInsertUnitUse.Prepare;
@@ -11398,7 +11398,7 @@ begin
     FQFindUsersOfUnit.SQL.Text:=
       'SELECT file_id, unit_name, unit_name_norm, section, in_path, ' + BASE_COLS + Extra + ' ' +
       'FROM unit_uses WHERE unit_name_norm = :un';
-    FQFindUsersOfUnit.Params.ParamByName('un').DataType:= ftString;
+    FQFindUsersOfUnit.Params.ParamByName('un').DataType:= ftWideString;
     FQFindUsersOfUnit.Prepare;
   end;
 end;
@@ -11657,7 +11657,7 @@ begin
     NameQ.Open;
     InsertQ.Connection:= FConn;
     InsertQ.SQL.Text:= 'INSERT OR IGNORE INTO symbol_trigrams(trigram, symbol_id) ' + 'VALUES (:tg, :sid)';
-    InsertQ.Params.ParamByName('tg' ).DataType:= ftString;
+    InsertQ.Params.ParamByName('tg' ).DataType:= ftWideString;
     InsertQ.Params.ParamByName('sid').DataType:= ftLargeint;
     FConn.StartTransaction;
     try
@@ -13205,8 +13205,8 @@ begin
   // does not re-infer types from run-time values. Without this, a param that
   // is NULL on one call and non-NULL on another raises [SQLite]-338.
   FQUpsertSymbolDoc.Params.ParamByName('sid'  ).DataType:= ftLargeint;
-  FQUpsertSymbolDoc.Params.ParamByName('fmt'  ).DataType:= ftString;
-  FQUpsertSymbolDoc.Params.ParamByName('raw'  ).DataType:= ftString;
+  FQUpsertSymbolDoc.Params.ParamByName('fmt'  ).DataType:= ftWideString;
+  FQUpsertSymbolDoc.Params.ParamByName('raw'  ).DataType:= ftWideString;
   FQUpsertSymbolDoc.Params.ParamByName('sum'  ).DataType:= ftWideMemo;
   FQUpsertSymbolDoc.Params.ParamByName('rem'  ).DataType:= ftWideMemo;
   FQUpsertSymbolDoc.Params.ParamByName('ret'  ).DataType:= ftWideMemo;
@@ -13371,12 +13371,12 @@ begin
     'SELECT :fid, :rp, :code, :sev, :lno, :cno, :msg, :iat WHERE NOT EXISTS (SELECT 1 FROM compiler_findings ' +
     'WHERE raw_path = :rp AND code = :code AND line_no IS :lno AND col_no IS :cno AND message = :msg)');
   FQInsertCompilerFinding.Params.ParamByName('fid' ).DataType:= ftLargeint;
-  FQInsertCompilerFinding.Params.ParamByName('rp'  ).DataType:= ftString;
-  FQInsertCompilerFinding.Params.ParamByName('code').DataType:= ftString;
-  FQInsertCompilerFinding.Params.ParamByName('sev' ).DataType:= ftString;
+  FQInsertCompilerFinding.Params.ParamByName('rp'  ).DataType:= ftWideString;
+  FQInsertCompilerFinding.Params.ParamByName('code').DataType:= ftWideString;
+  FQInsertCompilerFinding.Params.ParamByName('sev' ).DataType:= ftWideString;
   FQInsertCompilerFinding.Params.ParamByName('lno' ).DataType:= ftInteger;
   FQInsertCompilerFinding.Params.ParamByName('cno' ).DataType:= ftInteger;
-  FQInsertCompilerFinding.Params.ParamByName('msg' ).DataType:= ftString;
+  FQInsertCompilerFinding.Params.ParamByName('msg' ).DataType:= ftWideString;
   FQInsertCompilerFinding.Params.ParamByName('iat' ).DataType:= ftLargeint;
   FQInsertCompilerFinding.Prepare;
 
@@ -15479,7 +15479,7 @@ begin
   P[ASlots[SP_MODS]] .AsWideString := ASymbol.Modifiers;
   P[ASlots[SP_SEC]]  .AsWideString := ASymbol.Section;
   { v11: NULL when no ancestors so non-class/interface rows stay clean. }
-  P[ASlots[SP_HER]]  .DataType := ftString;
+  P[ASlots[SP_HER]]  .DataType := ftWideString;
   if ASymbol.Heritage <> '' then P[ASlots[SP_HER]].AsWideString:= ASymbol.Heritage
   else P[ASlots[SP_HER]].Clear;
   P[ASlots[SP_VIRT]] .AsInteger:= Ord(ASymbol.IsVirtual); { v12 }
@@ -15495,7 +15495,7 @@ begin
     property redeclaration -- so an un-re-indexed pre-v17 row and a bare
     redeclaration both read back NULL, which proptree treats as writable/
     inherit-up-tree. Mirrors the heritage NULL-when-empty pattern above. }
-  P[ASlots[SP_PA]]   .DataType := ftString;
+  P[ASlots[SP_PA]]   .DataType := ftWideString;
   if ASymbol.PropAccess <> '' then P[ASlots[SP_PA]].AsWideString:= ASymbol.PropAccess
   else P[ASlots[SP_PA]].Clear;
   { v22: directives is bound as a STRING ALWAYS, INCLUDING the empty one -- the
@@ -15507,13 +15507,13 @@ begin
     not null -- unassertable. DataType is set explicitly for the same reason the
     heritage idiom sets it: without it FireDAC can infer the type from a null
     value and bind an empty string as NULL anyway. }
-  P[ASlots[SP_DIRS]] .DataType := ftString;
+  P[ASlots[SP_DIRS]] .DataType := ftWideString;
   P[ASlots[SP_DIRS]] .AsWideString := ASymbol.Directives;
   P[ASlots[SP_VEXP]] .AsInteger:= Ord(ASymbol.VisExplicit);
   { v23: generic_params follows the prop_access NULL-when-empty idiom -- NULL
     means "not generic", and no consumer needs to tell that from "pre-v23 row"
     because the extractor bump re-parses every row anyway. }
-  P[ASlots[SP_GP]]   .DataType := ftString;
+  P[ASlots[SP_GP]]   .DataType := ftWideString;
   if ASymbol.GenericParams <> '' then P[ASlots[SP_GP]].AsWideString:= ASymbol.GenericParams
   else P[ASlots[SP_GP]].Clear;
   P[ASlots[SP_ISCM]] .AsInteger:= Ord(ASymbol.IsClassMethod); { 1.40: always 0/1, NULL only on an older row }
@@ -16358,7 +16358,7 @@ begin
     { 2.1 FACTSPEED: chain first. With `symbols s JOIN chain` SQLite walked the whole name index for the DISTINCT
       (1.4 s a type on the 2.36 M-symbol library, 890 s of a 100-file update); now idx_symbols_parent per chain row. }
     Q.SQL.Add('SELECT DISTINCT s.name FROM chain CROSS JOIN symbols s ON s.parent_id = chain.sid');
-    Q.ParamByName('n').DataType:= ftString;
+    Q.ParamByName('n').DataType:= ftWideString;
     Q.Prepare;
     for N in FScopeTypesAfter.Keys do
     begin
@@ -16454,7 +16454,7 @@ begin
     { 2.1 FACTSPEED: chain first. With `symbols s JOIN chain` SQLite walked the whole name index for the DISTINCT
       (1.4 s a type on the 2.36 M-symbol library, 890 s of a 100-file update); now idx_symbols_parent per chain row. }
     Q.SQL.Add('SELECT DISTINCT s.name FROM chain CROSS JOIN symbols s ON s.parent_id = chain.sid');
-    Q.ParamByName('n').DataType:= ftString;
+    Q.ParamByName('n').DataType:= ftWideString;
     Q.Prepare;
     for N in FScopeTypesBefore.Keys do
     begin
@@ -16532,7 +16532,7 @@ begin
       end;
       QIns.Close;
       QIns.SQL.Text:= 'INSERT OR IGNORE INTO temp.dl_scope_names(n) VALUES (:n)';
-      QIns.ParamByName('n').DataType:= ftString;
+      QIns.ParamByName('n').DataType:= ftWideString;
       QIns.Prepare;
       { 1.52.1 INCR18 (GitHub #18): local / parameter names stay OUT of the name scope unless a
         changed file hosts or is an include -- before the write (FScopeIncludeTouched) or now --
@@ -25622,8 +25622,8 @@ begin
     QUpdate.SQL.Text:= 'UPDATE unit_uses SET target_file_id = :tid ' +
                        'WHERE unit_name_norm = :un AND LOWER(unit_name) = :full';
     QUpdate.Params.ParamByName('tid' ).DataType:= ftLargeint;
-    QUpdate.Params.ParamByName('un'  ).DataType:= ftString;
-    QUpdate.Params.ParamByName('full').DataType:= ftString;
+    QUpdate.Params.ParamByName('un'  ).DataType:= ftWideString;
+    QUpdate.Params.ParamByName('full').DataType:= ftWideString;
     QUpdate.Prepare;
       { RECOMPUTE, don't top up. Filling only NULL rows made the pass unable to
         REPAIR a wrong value: on an incremental re-index a file that is not
@@ -25690,8 +25690,8 @@ begin
         QUpdate.SQL.Text:= 'UPDATE unit_uses SET target_file_id = :tid ' +
                            'WHERE target_file_id IS NULL AND unit_name_norm = :un AND LOWER(unit_name) = :full';
         QUpdate.Params.ParamByName('tid' ).DataType:= ftLargeint;
-        QUpdate.Params.ParamByName('un'  ).DataType:= ftString;
-        QUpdate.Params.ParamByName('full').DataType:= ftString;
+        QUpdate.Params.ParamByName('un'  ).DataType:= ftWideString;
+        QUpdate.Params.ParamByName('full').DataType:= ftWideString;
         for i:= 0 to UsedFulls.Count - 1 do
           if HeaderStems.TryGetValue(UsedFulls[i], Fid) then
           begin
@@ -26121,7 +26121,7 @@ begin
                       'VALUES (:sid, :ord, :an, :ak, :asid, :afid, :targs)';
     QIns.Params.ParamByName('asid').DataType:= ftLargeint;
     QIns.Params.ParamByName('afid').DataType:= ftLargeint;
-    QIns.Params.ParamByName('targs').DataType:= ftString;
+    QIns.Params.ParamByName('targs').DataType:= ftWideString;
     { MEMBER C: 'type' joins the SOURCE set so a plain type alias's heritage --
       which the parser now fills with the bare target name -- becomes an
       ordinal-0 type_ancestors row, and CallResolver's existing climb resolves a
@@ -26704,7 +26704,7 @@ begin
   FQInsertMemberAccess.ParamByName('aid' ).DataType:= ftLargeint;
   if AEdge.AccessorSymbolId > 0 then FQInsertMemberAccess.ParamByName('aid').AsLargeInt:= AEdge.AccessorSymbolId
   else FQInsertMemberAccess.ParamByName('aid').Clear;
-  FQInsertMemberAccess.ParamByName('akind').DataType:= ftString;
+  FQInsertMemberAccess.ParamByName('akind').DataType:= ftWideString;
   if AEdge.AccessorKind <> '' then FQInsertMemberAccess.ParamByName('akind').AsWideString:= AEdge.AccessorKind
   else FQInsertMemberAccess.ParamByName('akind').Clear;
   FQInsertMemberAccess.ParamByName('rtid').DataType:= ftLargeint;
@@ -27009,8 +27009,8 @@ begin
     Upd.Connection:= FConn;
     Upd.SQL.Text  := 'UPDATE refs SET external_target = :x, external_kind = :k WHERE id = :id';
     { DataType before Prepare: FireDAC cannot infer it from the SQL (see ResolveCallTargets). }
-    Upd.ParamByName('x' ).DataType:= ftString;
-    Upd.ParamByName('k' ).DataType:= ftString;
+    Upd.ParamByName('x' ).DataType:= ftWideString;
+    Upd.ParamByName('k' ).DataType:= ftWideString;
     Upd.ParamByName('id').DataType:= ftLargeint;
     Upd.Prepare;
     Q.Connection:= FConn;
@@ -27106,8 +27106,8 @@ begin
   try
     Upd.Connection:= FConn;
     Upd.SQL.Text  := 'UPDATE refs SET external_target = :x, external_kind = :k WHERE id = :id';
-    Upd.ParamByName('x' ).DataType:= ftString;
-    Upd.ParamByName('k' ).DataType:= ftString;
+    Upd.ParamByName('x' ).DataType:= ftWideString;
+    Upd.ParamByName('k' ).DataType:= ftWideString;
     Upd.ParamByName('id').DataType:= ftLargeint;
     Upd.Prepare;
     Q.Connection:= FConn;
@@ -27462,8 +27462,8 @@ begin
     for var Row: TArray<string> in Rows.Values do
     begin
       PUnit.AsLargeInt:= StrToInt64(Row[0]);
-      PTarget.AsString:= Row[1];
-      PVia.AsString   := Row[2];
+      PTarget.AsWideString:= Row[1];
+      PVia.AsWideString   := Row[2];
       Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-18 INITDEPS: one prepared INSERT per (unit, library unit) pair -- a handful per initialization section, computed in Delphi (the unit lookup needs the library store), inside the calls pass's transaction
       Inc(Result, Q.RowsAffected);
     end;
@@ -27527,20 +27527,20 @@ begin
     InsSub.SQL.Text  := 'INSERT OR REPLACE INTO ref_subscript_types(ref_id, type_symbol_id, type_qname) VALUES (:rid, :tid, :q)';
     InsSub.ParamByName('rid').DataType:= ftLargeint;
     InsSub.ParamByName('tid').DataType:= ftLargeint;
-    InsSub.ParamByName('q'  ).DataType:= ftString;
+    InsSub.ParamByName('q'  ).DataType:= ftWideString;
     InsSub.Prepare;
     InsElem.Connection:= FConn;
     InsElem.SQL.Text  := 'INSERT OR REPLACE INTO ref_element_types(ref_id, type_symbol_id, type_qname) VALUES (:rid, :tid, :q)';
     InsElem.ParamByName('rid').DataType:= ftLargeint;
     InsElem.ParamByName('tid').DataType:= ftLargeint;
-    InsElem.ParamByName('q'  ).DataType:= ftString;
+    InsElem.ParamByName('q'  ).DataType:= ftWideString;
     InsElem.Prepare;
     Ins.Connection:= FConn;
     Ins.SQL.Text  := 'INSERT OR REPLACE INTO ref_types(ref_id, type_symbol_id, type_qname, via) VALUES (:rid, :tid, :q, :v)';
     Ins.ParamByName('rid').DataType:= ftLargeint;
     Ins.ParamByName('tid').DataType:= ftLargeint;
-    Ins.ParamByName('q'  ).DataType:= ftString;
-    Ins.ParamByName('v'  ).DataType:= ftString;
+    Ins.ParamByName('q'  ).DataType:= ftWideString;
+    Ins.ParamByName('v'  ).DataType:= ftWideString;
     Ins.Prepare;
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT refs.id, refs.symbol_id, refs.file_id, refs.kind, refs.name_text, refs.start_line, refs.start_col, ' +
@@ -28576,10 +28576,11 @@ begin
       type from the SQL alone and fails at execute with "Parameter [R] data type
       is unknown" -- which surfaces as a FATAL that aborts the whole index run,
       not as a skipped update. }
-    UpdRcv.ParamByName('r' ).DataType:= ftString;
-    UpdRcv.ParamByName('x' ).DataType:= ftString;
-    UpdRcv.ParamByName('t' ).DataType:= ftString;
-    UpdRcv.ParamByName('k' ).DataType:= ftString;
+    { ftWideString: a name outside the ANSI page of the machine became '?????' }
+    UpdRcv.ParamByName('r' ).DataType:= ftWideString;
+    UpdRcv.ParamByName('x' ).DataType:= ftWideString;
+    UpdRcv.ParamByName('t' ).DataType:= ftWideString;
+    UpdRcv.ParamByName('k' ).DataType:= ftWideString;
     UpdRcv.ParamByName('id').DataType:= ftLargeint;
     UpdRcv.Prepare;
 
