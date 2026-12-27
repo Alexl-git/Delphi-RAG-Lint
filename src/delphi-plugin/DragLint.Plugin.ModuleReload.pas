@@ -70,7 +70,7 @@ uses
   , Vcl.Dialogs
   , ToolsAPI
   , DragLint.Plugin.Telemetry
-  , DRagLint.Core.ThreadJoin
+  , DragLint.Plugin.MessageLoop
   , DragLint.Plugin.ThemeHook
   ;
 
@@ -188,11 +188,12 @@ begin
   Result:= Length(UnsavedAmong(Unsaved)) = 0;
 end;
 
-{ The deferred half. Only strings are captured: no OTAPI interface may outlive the callback. }
+{ The deferred half. Only strings are captured: no OTAPI interface may outlive the callback. From the message loop, not a queued call:
+  a reload paints the editor, and its minimap may wait for a thread that waits in the same queue. }
 procedure QueueRefresh(const pPaths: TArray<string>);
 begin
   var Paths: TArray<string>:= Copy(pPaths);
-  ForceQueueOwned(
+  RunInMessageLoop(
     procedure
     var
       Done: TStringList;
@@ -208,7 +209,7 @@ begin
             if ModuleIsModified(Module) then DLT(LOG_TOPIC, 'not reloaded, modified meanwhile: ' + P)
             else Module.Refresh(True);
           except
-            { A queued proc must never throw into the IDE message loop. }
+            { Nothing may be thrown into the IDE message loop. }
             on E: Exception do DLT(LOG_TOPIC, 'deferred Refresh failed: ' + P + ': ' + E.ClassName + ': ' + E.Message);
           end;
       finally
