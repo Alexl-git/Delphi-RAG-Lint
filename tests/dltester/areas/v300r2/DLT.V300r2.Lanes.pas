@@ -16,6 +16,7 @@ uses
   DUnitX.TestFramework,
   DLT.T2c4.Common,
   DLT.LspProxy,
+  DLT.Process,
   DLT.V170proxytwins.Common;
 
 type
@@ -155,8 +156,8 @@ begin
   FUnit:= TPath.Combine(Dir, 'Ln.pas');
   TFile.WriteAllText(FUnit, Text(False), TEncoding.ASCII);
   FDb:= FCtx.P('ln.sqlite');
-  FCtx.Index(Dir, FDb);
-  Assert.IsTrue(TFile.Exists(FDb), 'fixture index');
+  var R:= TDLProcess.Run(FCtx.Exe, ['index', Dir, '--db', FDb], Dir, WAIT_MS);
+  Assert.IsTrue((R.ExitCode = 0) and TFile.Exists(FDb), Format('fixture index: exit %d, timed out %s, %s', [R.ExitCode, BoolToStr(R.TimedOut, True), R.StdErr]));
   FGateName:= 'dlt-r2-' + TGUID.NewGuid.ToString;
   FArrived:= TEvent.Create(nil, True, False, FGateName + '-in');
   FGate:= TEvent.Create(nil, True, False, FGateName);
@@ -165,7 +166,7 @@ end;
 
 procedure TDLV300R2LanesTest.TearDown;
 begin
-  FGate.SetEvent;
+  if FGate <> nil then FGate.SetEvent;   { nil: Setup failed, and its message has to come through }
   FreeAndNil(FGate);
   FreeAndNil(FArrived);
   FreeAndNil(FCtx);

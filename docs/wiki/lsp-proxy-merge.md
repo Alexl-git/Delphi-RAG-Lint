@@ -35,8 +35,8 @@ The merged findings are linted from the preprocessed text, exactly as plain
 `drag-lint lsp` and `drag-lint lint` lint it: `{$IFDEF}` branches are resolved
 with the platform built-ins, or with the defines of the `.dproj` that owns the
 file (`--project` wins), so an inactive branch never adds a parser error. Both
-modes run one shared setup; the proxy runs it on its merge worker the first time
-it lints, so its startup still opens no index.
+modes run one shared setup; the proxy runs it on a merge thread before the index
+is opened, so its startup still opens no index.
 Guard: `DLTester DLT.T4fs4.LspProxyPreprocessGuard`.
 
 `--proxy --merge-diagnostics --full-rules` (1.52.3): after each quick lint the
@@ -45,12 +45,28 @@ findings replace the quick set in the merged publish (the CLI `lint` count).
 The merge flags do nothing without `--proxy`.
 
 A lint is never dropped by a full queue (1.52.3): hover, completion and
-definition jobs share one merge worker with at most 8 waiting, and a ninth is
+definition jobs wait in one queue of at most 8, and a ninth is
 dropped; a lint is always queued (one per file at a time), so a burst of hovers
 right after opening a file cannot leave it without drag-lint findings.
 Guard: DLTester twin `DLT.V170bb.LspProxyMergeDiagnostics` case (n) (`tests\dltester\areas\v170bb`; it replaced `run_lsp_proxy_merge_diagnostics_guard.ps1` in 1.70.1).
 
 Guards: `tests\autotest\run_lsp_proxy_*_guard.ps1`.
+
+### Hover does not wait for a search (2.10)
+
+The proxy works on two threads, each with its own connections to the index. One answers hover, completion and
+definition. The other does what can take seconds: references, workspace symbols, the calls of `--merge-navigation`
+and the lints. A hover sent during a long references search gets its answer inside `--merge-budget-ms`, not the
+text "analysing".
+
+* An edit reaches both threads in its place between the requests: a request is answered from the text you had when you sent it.
+* A hover part that was computed before an edit is not used after the edit.
+* After a re-index both threads open the new index.
+* When the editor ends the session, a search or lint that still runs is given up. It does not hold the process.
+
+DelphiLSP answers signature help itself; the proxy relays that answer unchanged.
+
+Guard: `DLTester DLT.V300r2.Lanes`.
 
 ### Which symbol the merged hover describes (2.0)
 
