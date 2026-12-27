@@ -1,5 +1,33 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV300R4SecondTest.Encoding_PictureWithoutIndex
+	.Glyph
+	.Lines
+	.Picture
+	.Picture of the class itself
+	.a string list with that name
+TDLV300R4SecondTest.FixCount_NestedParentheses
+TDLV300R4SecondTest.Marker_InventedHash
+@TDLV300R4SecondTest.NoCompileGate_Refused
+	.nested-with
+	.redundant-cast
+	.with-statement
+@TDLV300R4SecondTest.Thread_WhatLeavesTheHandler
+	.every exception
+	.every exception, no variable
+	.kept inside a handler of one class
+	.logged and raised
+	.no handler
+	.nothing done
+	.one class and else
+	.one class and the rest
+	.one class only
+	.one class only, in a loop
+	.raise alone
+	.raised in the else part
+	.raised to an outer handler
+	.raised under a condition
+TDLV300R4SecondTest.Workspace_AddKeepsMembers
 TDLV300R4Test.ClassWalk_EachFormByItsUses
 TDLV300R4Test.Encoding_TextWinsOverAnOldIndex
 @TDLV300R4Test.Encoding_TheClassDecides

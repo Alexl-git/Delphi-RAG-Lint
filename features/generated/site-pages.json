@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "47e91fbf9784a9a357d01c26caee26c02448ba0863763627434c3248d86d8e79",
+    "hash": "55519879ab954ba64b99e3b0d6cf97ce1705523419268bfbfc89a1ed28995fbd",
     "version": "2.9.0"
   },
   "features/autofix-wave.md": {
@@ -632,8 +632,8 @@
     "version": "2.8.0"
   },
   "features/format-with-yadf.md": {
-    "hash": "580b3f099546141c26c4a69035cff3adeef7a6f81194806be7ddc47ca3bfe628",
-    "version": "2.8.0"
+    "hash": "5a63334cad7028a50ab131f2803cdd867a455b2557d4c6f2de2937cf7899574c",
+    "version": "2.9.0"
   },
   "features/full-compile-sweep.md": {
     "hash": "ea3d3b2bee58e2a47afda4ba433eb3644d73951ef662f1fcdbffcefa2259d0bf",
@@ -816,8 +816,8 @@
     "version": "2.8.0"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "1182b54221e1c84464ff098c73e749eda95cd9da66c256c277de4d9204238f18",
-    "version": "2.8.0"
+    "hash": "cabfad58cfce0b88e4dc21607961d0e418f05fb5a345d84c85b3348a9b3e9425",
+    "version": "2.9.0"
   },
   "features/lint-project.md": {
     "hash": "aa652f27785c4c714378ba499cf0a28996e7464a31d743e26918d1aa62541f2a",
@@ -1460,7 +1460,7 @@
     "version": "2.7.0"
   },
   "features/type-level-review-marker.md": {
-    "hash": "94a9b8b84a759a063c44cc4029abe0e18b213bd0d3377c0642a7263b5902206c",
+    "hash": "dfde00e71fe2dd45eb03fd0483d19884ec29fb8ba5b52d3f0982537727cc78bd",
     "version": "2.9.0"
   },
   "features/type-name-prefix-origin.md": {
@@ -1984,8 +1984,8 @@
     "version": "2.8.0"
   },
   "features/workspace-add.md": {
-    "hash": "2d244fa6827406198ea7389c2393aa772a74bf699db996bf4fc8c7fa6b5055c6",
-    "version": "2.7.0"
+    "hash": "c8f5c11a6d6a8cf478398efcb42a0c1f76323a6bd80d077e868410aad7f58c50",
+    "version": "2.9.0"
   },
   "features/workspace-index.md": {
     "hash": "987aeea2cddf6e43c6f4f6ef2c706d73732c0209607b1952956147451841e625",
