@@ -123,6 +123,7 @@ type
     FReaders: TDictionary<Int64, TReader>;
     FTags: TDictionary<string, string>;   { record.field -> the enumeration value one function gives it, or SEVERAL }
     FTypes: TDictionary<Int64, string>;   { function -> result type, lower case }
+    FConstant, FEnumValue, FResultField: TRegEx;
     procedure Load;
     procedure AddField(const ARow: TArray<string>; ALast: TRecordRow);
     function IsUsable(ARecord: TRecordRow): Boolean;
@@ -241,6 +242,9 @@ begin
   FReaders:= TDictionary<Int64, TReader>.Create;
   FTypes:= TDictionary<Int64, string>.Create;
   FTags:= TDictionary<string, string>.Create;
+  FConstant:= TRegEx.Create(RE_CONSTANT);
+  FEnumValue:= TRegEx.Create(RE_ENUM_VALUE);
+  FResultField:= TRegEx.Create(RE_RESULT_FIELD, [roIgnoreCase]);
 end;
 
 destructor TRecordResultRun.Destroy;
@@ -379,11 +383,11 @@ begin
     V210Collect(FPaths.Body(ARoutine), V210_ASSIGN, LNodes);
     for var LNode: TTSNode in LNodes do
     begin
-      var LTarget: TMatch:= TRegEx.Match(CmpText(LSource, LNode.ChildByField(V210_F_LHS)), RE_RESULT_FIELD, [roIgnoreCase]);
+      var LTarget: TMatch:= FResultField.Match(CmpText(LSource, LNode.ChildByField(V210_F_LHS)));
       if not LTarget.Success then Continue;
       var LName: string:= LTarget.Groups[1].Value.ToLower;
       var LValue: string:= CmpText(LSource, LNode.ChildByField(V210_F_RHS));
-      if TRegEx.IsMatch(LValue, RE_CONSTANT) then
+      if FConstant.IsMatch(LValue) then
       begin
         Result:= Result + [LName + '=' + LValue];
         LTagged:= LTagged + [LName];
@@ -410,7 +414,7 @@ begin
     for var LTag: string in TagsOf(ARoutine, LOthers) do
     begin
       var LParts: TArray<string>:= LTag.Split(['=']);
-      if TRegEx.IsMatch(LParts[1], RE_ENUM_VALUE) then LOwn.TryAdd(LowerCase(ARecord.Name) + '.' + LParts[0], LParts[1]);
+      if FEnumValue.IsMatch(LParts[1]) then LOwn.TryAdd(LowerCase(ARecord.Name) + '.' + LParts[0], LParts[1]);
     end;
     for var LPair: TPair<string, string> in LOwn do
       if not FTags.TryGetValue(LPair.Key, LKnown) then FTags.Add(LPair.Key, LPair.Value)
@@ -432,7 +436,7 @@ begin
   for var LTag: string in LTags do
   begin
     var LParts: TArray<string>:= LTag.Split(['=']);
-    if Result or not TRegEx.IsMatch(LParts[1], RE_ENUM_VALUE) then Continue;
+    if Result or not FEnumValue.IsMatch(LParts[1]) then Continue;
     Result:= (FTags.TryGetValue(LowerCase(ARecord.Name) + '.' + LParts[0], LKnown) and (LKnown = SEVERAL)) or
       (not AIsNever and LEnumTag.StartsWith(LParts[0] + '=') and (LEnumTag <> LTag));
     LEnumTag:= LTag;

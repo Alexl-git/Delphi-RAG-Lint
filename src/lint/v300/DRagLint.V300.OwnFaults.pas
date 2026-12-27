@@ -86,7 +86,8 @@ begin
   var LWindows: Boolean:= ACtx.Wants(RULE_QUEUED_WINDOW);
   var LDatasets: Boolean:= ACtx.Wants(RULE_DATASET_REENTER);
   var LPatterns: Boolean:= ACtx.Wants(RULE_REGEX_PER_CALL);
-  if not (LRecords or LWindows or LDatasets or LPatterns) or (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then Exit;
+  if (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then Exit;
+  if not (LRecords or LWindows or LDatasets or LPatterns) then Exit;
   var LPaths: TCallPaths:= TCallPaths.Create(ACtx);
   var LScope: TFlowScope:= TFlowScope.Create(LPaths);
   try
