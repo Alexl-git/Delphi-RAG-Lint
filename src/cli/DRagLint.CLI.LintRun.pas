@@ -166,6 +166,14 @@ procedure EmitFindingsDoc(const AArgs: TArgs; const ADoc: string);
 /// <returns>The open stores; empty for --library-db none.</returns>
 function RefactorLibraries(const AArgs: TArgs): TArray<ISymbolStore>;
 
+/// <summary>Opens the memories of the rules for one check: what a file sees, its references, the rows of a name.</summary>
+/// <remarks>For lint-all the check is the whole run, for every other verb one file. Closes an open one first. Ask only after the index was
+/// brought up to date, and call EndLintMemory before anything writes a file or the index.</remarks>
+procedure BeginLintMemory;
+
+/// <summary>Drops everything BeginLintMemory's check has kept; does nothing without one.</summary>
+procedure EndLintMemory;
+
 /// <summary>Runs the verb `lint`.</summary>
 /// <param name="AArgs">The parsed command line.</param>
 /// <returns>The exit code.</returns>
@@ -300,6 +308,7 @@ uses
   , DRagLint.Diagnostics.CloneChecks  // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- duplicate_code_min_tokens belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.CLI.IndexRules { 2.9 QRULE29 }
+  , DRagLint.Lint.InReach { InReachBeginRun / InReachEndRun }
   , DRagLint.V151.Api { v151 lane FRAME: TV151FileCtx / TV151ProjectCtx }
   , DRagLint.V151.APP.Support { 1.54.1 CONSOLE: ProjectHasConsole }
   , DRagLint.V151.Dispatch { v151 lane FRAME: the one entry to the v151 rule lanes }
@@ -5378,6 +5387,39 @@ begin
     if (Decl.Kind = vdkNewRule) and (not Decl.Enabled) then Result:= Result + [Decl.Id];
 end;
 
+var
+  GNameStores: TArray<INameAnswers>; { the indexes that keep their answers by name until EndLintMemory }
+
+procedure BeginLintMemory;
+begin
+  EndLintMemory;
+  V151BeginRun;                 { 1.68 LINTPERF3: the v151 lanes may use an answer of the index again }
+  TAstChecker.BeginRunMemo;     { v170b LINTPERF: enum-bare-read-scoped }
+  TExprTypeReader.BeginRunMemo; { 2.0 LINTSPEED: one load of the refs of a file }
+  TFlowChecker.BeginRunMemo;    { 2.6 LINTPERF26: helper names }
+  InReachBeginRun;              { 2.9: uses clauses and the types of a name }
+end;
+
+procedure EndLintMemory;
+begin
+  for var Asked: INameAnswers in GNameStores do Asked.ForgetNameAnswers;
+  GNameStores:= nil;
+  InReachEndRun;
+  TFlowChecker.EndRunMemo;
+  TExprTypeReader.EndRunMemo;
+  TAstChecker.EndRunMemo;
+  V151EndRun;
+end;
+
+{ The index keeps its answers by name until EndLintMemory; nothing for nil. }
+procedure KeepNamesOf(const AStore: ISymbolStore);
+begin
+  var Asked: INameAnswers;
+  if not Supports(AStore, INameAnswers, Asked) then Exit;
+  Asked.KeepNameAnswers;
+  GNameStores:= GNameStores + [Asked];
+end;
+
 function DoLint(const AArgs: TArgs): Integer;
 var
   Linter      : DRagLint.Lint.Linter.TLinter;
@@ -5755,6 +5797,7 @@ begin
         { O2 (1.45): the .scm predicates may ask the index for a static type or an ancestry. }
         var QueryScope:= TQueryTypeOracleScope.Create(QueryOracleForFile(AArgs, IfThen(StandInLogical <> '', StandInLogical, EffPath)));
         try
+          BeginLintMemory;
           TraceLintChecker('scm-rules');
           HeadGuard:= TRuleGuard.Start(EffPath);
           while HeadGuard.NextPass do
@@ -5767,6 +5810,7 @@ begin
             also probes the manifest indexes and is not the rule pass. }
           TraceLintChecker('file-setup');
         finally
+          EndLintMemory;
           QueryScope.Free;
         end;
         ScannedFiles:= [EffPath];
@@ -5920,6 +5964,7 @@ begin
     for var PerFile: string in PerFileTargets do
     begin
       EffPath:= PerFile;
+      BeginLintMemory; { 2.9: until this file is done; the index was brought up to date before, a fix writes after }
       if LintDirMode then Findings:= DirPending[LowerCase(PerFile)].ToArray;
       TraceLintChecker('config');
       if LintDirMode then LintDirHeartbeat(DirDone, DirTotal, PerFile, DirBeat);
@@ -6096,6 +6141,7 @@ begin
         end;
         if FlowLibStore <> nil then FlowLibUsed:= FlowLibDb;
       end;
+      for var Asked: ISymbolStore in [FlowStore, FlowLibStore] do KeepNamesOf(Asked);
       { Mirror of lint-all's drop (see the note above ScanAdd(0) there): when a
         store is present, the PRECISE type-aware string-equality built-in runs
         inside CheckTypeAware below and supersedes the broad .scm rule, whose
@@ -6531,7 +6577,9 @@ begin
       { Free cached tree after single-file lint }
       TraceLintChecker('after-checkers');
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
+      EndLintMemory;
       Inc(DirDone);
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then Writeln(ErrOutput, Format('  [lint] uses clauses read %d time(s)', [InReachUsesReads]));
       if LintDirMode then
       begin
         DirOut.AddRange(Findings);
@@ -6547,6 +6595,7 @@ begin
         Writeln(ErrOutput, Format('  [lint-dir] membership-scans %d (files %d)', [MembershipScanCount - DirScans0, DirTotal]));
     end;
     finally
+      EndLintMemory;
       EffPath:= LintRoot;
       DirProbes.Free;
       DirStores.Free;
@@ -9744,6 +9793,7 @@ begin
                                    [ProjLibWhy]));
     ProjectPhase('project-rules');
     var RunGuard: TRuleGuard:= TRuleGuard.Start('');
+    BeginLintMemory;
     while RunGuard.NextPass do
     try
     if RunGuard.Open(LINT_GATE_PROJECT_RULES, True, {ASelfGuarded=}True) then
@@ -9754,6 +9804,7 @@ begin
       on E: Exception do RunGuard.Failed(E);
     end;
   finally
+    EndLintMemory;
     SibKeep2 .Free;
     SibOwned2.Free;
   end;
