@@ -19,7 +19,18 @@ drag-lint lint-all --db <db> --fix --preview-json  (the same plan as one refacto
 drag-lint lint-all --db <db> --fix --apply         (writes the certain edits)
 drag-lint rules --json                             (fix_tier per rule: auto, auto-guarded, possible, resolver-certain, suggestion, none)
 ```
-Every text run ends with one line: `fix: N certain (applied|dry run), M possible (<reason>=k, ...), K suggestion`.
+Every text run ends with one line: `fix: N certain (<what happened>), M possible (<reason>=k, ...), K suggestion`. With `--apply` the line is made after the write (2.10), so it says what is in the files:
+
+| words | the file |
+|---|---|
+| `applied` | holds the fix |
+| `refused, not written` | was not touched: the project did not build before the write, or the edits did not pass a check |
+| `taken back, the file is as before` | was written, did not build, and was restored |
+| `dry run` | no `--apply` |
+
+A run over several files can do more than one: `fix: 2 certain (1 applied, 1 taken back, the file is as before)`. A `possible` fix is written only when you ask for it
+(`--fix-rule`); the line then ends with `; possible fixes of this run: applied` (or the other words). With `--json` each row that has an edit says the
+same in `write_state` (`applied`, `refused`, `taken-back`, `restore-failed`) beside `applied`. `restore-failed` means that a file could not be restored: `recovery.txt` names the backups.
 When two certain fixes rewrite the same code, one run writes one of them and the line says so:
 `fix: 2 certain (1 applied, 1 left for the next --fix run), ...`. Run `--fix` again for the other.
 

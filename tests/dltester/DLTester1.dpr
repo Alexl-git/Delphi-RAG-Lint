@@ -1370,6 +1370,8 @@ uses
   DLT.V300tails.Limits in 'areas\v300tails\DLT.V300tails.Limits.pas',
   DLT.Area.V300tailsb in 'areas\v300tailsb\DLT.Area.V300tailsb.pas',
   DLT.V300tailsb.Tails in 'areas\v300tailsb\DLT.V300tailsb.Tails.pas',
+  DLT.Area.V300tailsc in 'areas\v300tailsc\DLT.Area.V300tailsc.pas',
+  DLT.V300tailsc.Reports in 'areas\v300tailsc\DLT.V300tailsc.Reports.pas',
   DLT.Area.V300r4 in 'areas\v300r4\DLT.Area.V300r4.pas',
   DLT.V300r4.Leftovers in 'areas\v300r4\DLT.V300r4.Leftovers.pas',
   DLT.V300r4.SecondRound in 'areas\v300r4\DLT.V300r4.SecondRound.pas',

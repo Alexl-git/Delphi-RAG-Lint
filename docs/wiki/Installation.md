@@ -47,7 +47,9 @@ earlier setup installed.
 `<exe-dir>\rules`. Move the exe without the folder and the external rules
 silently stop loading -- the built-in checks still run, so you get *fewer*
 findings rather than an error. Use `--rules-dir <path>` if you must separate
-them.
+them. Since 2.10 the flag also moves the data files of the folder (`visual-classes.json`, `taint-*.json`, `builtin-symbols.txt`,
+`enum-persist-sinks.txt` and the others). A data file that your folder lacks is read from beside the exe, and stderr says so:
+`drag-lint: note: visual-classes.json is not in <path>; <exe-dir>\rules\visual-classes.json is used`.
 
 **The tree-sitter DLLs must be the matching bitness.** A Win64 exe that finds
 Win32 parser DLLs on `PATH` dies at process start with `0xC000007B`
