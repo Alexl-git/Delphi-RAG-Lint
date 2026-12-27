@@ -5,23 +5,50 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.10.0 -- unreleased
 
+### Small repairs (TAILS300B)
+- `lint-all --companion-db <db>` (repeatable): `speculative-generality` also looks for heirs in the index of the test program, so an interface whose second implementor is a test double is not reported.
+- Language server beside DelphiLSP: when you change the project, the note about its index appears at once; before, it waited for the next opened file.
+
 ### Forms (Form Check)
 - New rules `dfm-text-cut` and `dfm-caption-cut` (category `visual`, off, lint-all only): the text of a label, button, check box, radio button or group box is larger than its control. The finding names the size of the text and of the room, the font and the cause.
-- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). All off.
+- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). The first is on, the others are off.
 - New rules `dfm-label-overlap` and `dfm-controls-same-place`; `dfm-control-overlap` is rebuilt: it reads the drawn text and what the classes are, reports narrow strips only, and runs in lint-all only. All off.
-- New rule `dfm-control-outside-parent` (lint-all only): a control reaches past the edge of its parent, or lies wholly outside it, on a side where a larger window cannot show the rest.
+- New rule `dfm-control-outside-parent` (on, lint-all only): a control reaches past the edge of its parent, or lies wholly outside it, on a side where a larger window cannot show the rest.
 - The Tab order and label accelerator form rules are now in the category `visual` (were in `bug-patterns`). Ids and defaults are unchanged.
 - New command `form-check`: runs the rules of the category `visual` and shows each finding as a numbered frame in a picture of the form (page with `--html`, JSON `form-check/1`). Text and binary form files.
+- `form-check` tries a change without writing it: another font (`--font-change`), another screen scaling (`--scale`), longer texts (`--text-growth`). It says which findings are new. `--pages` writes one page for each form.
+- DL Console has a page Form Check: the forms with their findings, a picture, the what-if, and the repair of cut texts after a question that names the files.
+- `form-realign` takes several forms (`--form "a.dfm;b.dfm"`) and writes a page and JSON in one run.
+- RAD Studio: **drag-lint > Form Check** checks the form in front or all forms, shows them with numbered findings and jumps to the control. **Realign preview** shows each form before and after, and writes after a question.
+- `form-realign --preview-json` prints the changed lines (`refactor-preview/1`).
 - New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
 - `font-replace`: with an index of the project the preview names the texts the new font would cut or push under another control, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
+
+### Index: which class, which routine (indexes are built again once)
+- `query ancestors`, call edges and all rules follow a class through a type alias in its heritage, and of two copies of a unit take the one beside the file.
+- Rules that ask "is this class a TComponent" look at the class the file can name, not at every class of that name.
+- `B.Append('x')` is no longer bound to a class helper of the project that has an `Append` overload for another type.
+- Routines written on one line get an effect verdict.
+- `var X:= T.Create` behind a comment with letters outside ASCII on the same line has its type; so has every inline variable of a UTF-16 file.
+- Names with letters outside ASCII are read whole: a project index holds units of such names, `reconcile-project` reports them when they are missing, calls through such a member or variable are bound, and `document` writes them whole in `Calls:`.
 
 ### Language server
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
 - A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.
+- A unit nested deeper than 4000 levels and a form with more than 500 objects inside each other are named and left out; index, `lint` and the language server go on with the other files. A damaged form no longer takes gigabytes of memory.
+- A rule that runs out of stack costs that rule on that file, not the whole report.
+- An include file in C or C++ is left out of the index (the log names it).
+- Faster on large code: long chains of literals while indexing, `mutable-global-variable` with many variables, `implicit-package-import` with many packages, `missing-doc`, `uses-movable-to-implementation`.
+- Hover on a common name (`BeginUpdate`: thousands of calls) sends the callers the card can show (200), not all of them; the answer was up to 1.8 MB.
+- Hover on a function without parameters shows its result type; the header no longer has two colons (`Amount: : Double`).
+- RAD Studio: a changed file is loaded again from the message loop, so an open editor cannot stop the reload.
+- RAD Studio: the message after a click on "add unit" in the hover card opens from the message loop too.
 - `unit-not-in-dpr` and `reconcile-project`: a package is no longer told to list a unit that a required package contains; `reconcile-project` reads the `contains` clause of a `.dpk`, so it no longer calls the package's own units missing. Binary form files are read too.
 - Review of a finding in a form file: the `dl:ok` stands in the form's unit, on the field of the control or on the line of the form class. `lint`, `lint-all` and the editor server honour it, `review-marker-stale` and `review-marker-unused` judge it, and `allow <form.dfm>` writes it there. Before, `allow` wrote a comment into the `.dfm`, which RAD Studio then refuses to read.
+- `rules disable` and `rules enable` with `--scope line` do the same for a line of a form file. A form without its unit is refused.
+- `format` takes Pascal source only (before, it could rewrite a form file), and no longer calls a formatted file declined.
 - `gettickcount-wraparound`: a Cardinal minus an Integer that holds a reading is reported where the result is compared or kept in 64 bits.
 - `default-encoding-io`: only `LoadFromFile` / `SaveToFile` of a string list; own classes, streams and `(X as TMemoryStream)` are silent.
 - `dfm-component-unused`: a library class whose parent is known by name only is judged by the uses clause of each form, not of the form asked first.
@@ -58,6 +85,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - RAD Studio plugin: when Windows gives no thread for the engine connection, the real error is reported instead of an access violation.
 - LSP proxy: changing the project while the index is built again can no longer disturb hover, completion and definition.
 - RAD Studio could freeze for ever when a command opened a file at the end of a run (its minimap waited for the thread that waited for the plugin). Files are opened from the message loop now.
+- RAD Studio could stand still for 10 seconds and show "Unexpected wait result 4" when a command of the plugin ended with a box or a dialog, for example **Fix with drag-lint** answered with No. The boxes and dialogs open from the message loop now.
+- A file saved while another index run was writing, for example the one that starts when a project opens, stayed out of the index until the next save. The plugin now repeats the reindex until the other run has ended.
 - The hover at the cursor stays beside the Help Insight window of RAD Studio 13; before, it covered it or closed after 1.5 seconds.
 - Auto-Document Whole Project works again: it stopped with exit code 1, because the engine refuses to index a folder into the index of a project. It asks before it writes. The index is refreshed after Format Whole Project with YADF too.
 - "Commands sent but never handled" and "What changed in the unit dependencies" ask for the second index; before, the menu could only refuse.
@@ -71,6 +100,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Conversion rule-book editor: the class list and the Glyph dialog are readable in the dark style.
 
 ### Command line and MCP server
+- `allow` and `rules disable --scope line` no longer write a comment into a form file (`.dfm`, `.fmx`, `.xfm`): up to 2.8 such a form did not compile until the comment was deleted. They name the command for the unit instead; the quick fix **Mark as reviewed** is not offered in a form file.
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
 - **New command `routine-history --db <db>`:** who changed each routine last and when, how many commits and people its lines come from, and the lines not committed; git and hg. The answer is kept beside the index, so a second run reads only changed files. `--no-names` prints letters.
 - `repo regen-plan` writes the saved none records as `35-none-records.sql`; `repo regen-build` adds each one that the loaded rows do not have; `repo regen-verify` wants it in the new database. Plans without none records are unchanged.
@@ -87,6 +117,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - MCP: new tools `find_deadcode` and `metrics`; an object answer over 100,000 characters loses the end of its longest lists and says so.
 - `pr-report --previous` counts a new circle of units or a routine that became too complex although the changed lines are elsewhere.
 - `lint-all`: the notice `other-project-indexes` names the indexes of other projects that judged shared units and those left out, with the reason; `--shared-db none` asks no other project.
+- **Every index is parsed again, once:** 2.9.0 reads more from the sources than 2.8.0. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
 - `index`: a wait before the database is open is named on stderr after 20 s and ends after 10 min with exit code 8.
 - Command line: `\"` inside a quoted argument is a double quote (`--text "say \"hi\" twice"`). A path that ends in a backslash before the closing quote is read as before.
 - MCP tools take a value with a pair of double quotes around words (`Press "Save all" before`); it was refused.
@@ -100,6 +131,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all --jobs <n>` (1 to 32) looks at the files in n processes; the report is the same as with one. Fewer start when free memory is short, with a warning; a process that fails ends the run with exit code 2. A value that is no number from 1 to 32 is refused; before, it was ignored. With `--timings` the run also names the number of processes and their peak memory.
 - `lint-all --config <file>`: when that file declares no projects and so hides the ones of the workspace file, stderr and the notice `other-project-indexes` name the projects that were not asked.
 - `lint-all --jobs <n>` also shares the project-wide rules and the taint rules among the processes. Measured on the engine project (1,100 files) with 8 processes: 299 seconds instead of 585.
+- `lint` of one large unit reads the uses clauses once instead of again for every question. The largest unit of the engine project (one file, measured alternately with 2.8.0): 80 seconds instead of 91.
 - `repo update-orm` is about 20 times as fast for a table with some 250 columns (108 seconds before, 5 now). The written units are the same.
 - `document --since` without a repository, or with a failing git or hg, says on stderr which folder gets no dates and why. The exit code is unchanged.
 - `routine-history` ends with exit 2 and the reason when a git or hg call fails. Before, it was exit 0 or 1 with the reason among the notes.
@@ -194,7 +226,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `effect-free-in-loop-invariant`: a method of that name in an unrelated interface no longer hides a function that does not change anything.
 - **A default rule is right in at least 80 % of the findings read; 55 rules are off by default now because they are below that.** Right means true and worth a change. At least 20 findings of each were read in the source, in open source code and in programs. (right / read): `bare-except` (15/32), `begin-end-pair-not-in-finally` (22/32), `concat-in-loop` (3/32), `contradictory-condition` (18/32), `dataset-open-without-close` (5/25), `deep-nesting` (22/32), `default-encoding-io` (8/32), `empty-except` (14/32), `empty-procedure-body` (7/32), `exception-escapes-thread` (23/32), `field-by-name-in-loop` (18/32), `field-free-without-nil` (4/32), `file-exists-toctou` (7/26), `first-char-address` (21/32), `float-equality-comparison` (3/32), `free-of-parameter` (0/24), `global-form-variable` (2/27), `halt-in-library` (6/29), `hardcoded-absolute-path` (16/32), `high-response` (11/32), `inherited-without-ancestor` (3/32), `inherited-wrong-method` (0/20), `interface-holder-of-non-refcounted` (2/20), `is-always-true` (18/29), `is-prefix-not-boolean` (10/24), `local-shadows-field` (16/31), `managed-type-raw-memory` (20/42), `manual-inrange` (1/32), `missing-begin-update` (10/40), `missing-inherited-ctor` (2/20), `nil-check-after-dereference` (25/32), `not-assigned-interface` (15/52), `not-implemented-stub` (12/22), `null-compare` (7/23), `overwrite-before-read` (21/32), `property-references-itself` (3/25), `public-field` (7/32), `raw-memory-leak` (9/28), `redundant-assigned-free` (40/52), `redundant-continue-exit` (14/32), `same-variable-two-var-params` (0/20), `sleep-in-vcl` (7/32), `sql-select-star` (11/34), `stat-gated-destructive` (3/24), `stream-read-result-ignored` (26/42), `suboptimal-math` (7/28), `taint-sql-injection` (3/20), `too-many-locals` (24/32), `type-name-prefix` (2/32), `unconnected-control` (41/99), `unneeded-forward-declaration` (19/31), `unreadable-literal` (6/32), `unrelated-class-cast` (4/29), `unsafe-shellexecute` (5/26), `win64-pointer-cast` (15/27). Nothing is removed: `--enable <id>`, `--rule <id>` or `"enabled": ["<id>"]` in `drag-lint-lint.json` runs a rule, and `rules --json` and `explain <id>` give its figures.
 - Four rules are below that line and stay on: `unprotected-object-free` (30/38), `ui-access-in-thread-typed` (18/26), `query-in-loop` (11/25) and `with-hides-outer-symbol` (8/32). The page `rules` says why.
-- `taint-sql-injection` is one of the 56: 3 of 20 findings were right. Among the others are table names that come from the database catalogue. Enable it for a program that takes text from outside.
+- `taint-sql-injection` is one of the 55: 3 of 20 findings were right. Among the others are table names that come from the database catalogue. Enable it for a program that takes text from outside.
 - Five new rules are on by default: `dataset-active-in-form` (39 of 39 right), `form-unit-not-marked` (57 of 57), `form-mark-without-form-file` (12 of 12), `var-param-could-be-out` (30 of 32) and `local-used-only-in-nested-routine` (25 of 25). The last two need an index.
 - `query-name-with-effect` and `side-effect-in-short-circuit` see more writes through a parameter, so they report functions they passed before, for example a lookup that fills an `out` row.
 - `managed-type-raw-memory` also reports `FillChar` on the `Result` of a function whose record holds strings or interfaces.

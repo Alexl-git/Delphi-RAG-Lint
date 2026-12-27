@@ -7015,7 +7015,7 @@ var
   var S: TSymbol;
   begin
     if ASt = nil then Exit;
-    var Named: TArray<TSymbol> := ASt.FindSymbolsByExactName(AName);
+    var Named: TArray<TSymbol> := ASt.FindSymbolsByNameAnyCase(AName); { AName is in lower case }
     if ASt = AStore then Named := InReach(AStore, AFileId, Named);
     for S in Named do
       if S.Kind in [skField, skComponent] then
@@ -7627,7 +7627,7 @@ begin
 end;
 
 type
-  { 2.10 R8: IsIntrinsicHere for one file. The solver asks for the same few names (Inc, Length, Write) at every step, and each answer
+  { 2.9: IsIntrinsicHere for one file, each name answered once. The solver asks for the same few names (Inc, Length, Write) at every step, and each answer
     searched the whole source. }
   IIntrinsicsHere = interface
     ['{5B0C2C1E-6D0B-4B62-9C39-2E7B7C0F6B11}']
@@ -7700,7 +7700,7 @@ begin
   for var I: Integer := 0 to ANode.NamedChildCount - 1 do AddReadsBeforeWrite(ANode.NamedChild(I), ASrc, AVars, AHere, AReads);
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@f1c4, routine-nesting-depth@efa5, cognitive-complexity@b594, method-too-long@ec00, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@f1c4, routine-nesting-depth@efa5, cognitive-complexity@b594, method-too-long@9160, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var

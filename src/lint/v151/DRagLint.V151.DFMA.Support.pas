@@ -1340,7 +1340,7 @@ begin
       end;
   if AFromPath <> '' then
   begin
-    var Cand: string:= TPath.Combine(TPath.GetDirectoryName(AFromPath), AUnitName + '.pas');
+    var Cand: string:= ExtractFilePath(AFromPath) + AUnitName + '.pas'; { TPath raises on a damaged name in a uses clause }
     if FileExists(Cand) then Result:= Cand;
   end;
 end;

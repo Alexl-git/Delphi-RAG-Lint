@@ -54,13 +54,27 @@ const
 /// </remarks>
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
 
+/// <summary>Drops each speculative-generality finding whose base type has another heir in a companion index
+/// (`lint-all --companion-db`), for example the test double in the index of the test program.</summary>
+/// <param name="AStore">The project index the findings come from.</param>
+/// <param name="ACompanions">The companion indexes, open for reading; none returns AFindings unchanged.</param>
+/// <param name="AFindings">Findings of any rules; those of other rules pass unchanged.</param>
+/// <returns>The findings that stay. A speculative-generality finding among them names the companions that were asked.</returns>
+/// <remarks>The base counts as the same type only with the same qualified name in the same source file. A heir the project
+/// index holds itself is no other heir. Only ancestor references the companion resolved count. Not thread-safe.</remarks>
+function DropHeirsInCompanions(const AStore: ISymbolStore; const ACompanions: TArray<ISymbolStore>;
+  const AFindings: TArray<TLintFinding>): TArray<TLintFinding>;
+
 implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
+  , System.StrUtils
   , System.IOUtils
   , System.Generics.Collections
+  , FireDAC.Comp.Client
+  , DRagLint.Storage.SQLite { GetConnection: the direct heirs of one type }
   , DRagLint.Query.Metrics { LoadMetrics -- the G-59 section this rule promotes }
   , DRagLint.Project.RequiredPackages { FPFIX26-3: a family root declared in a required package }
   , DRagLint.Lint.SchemaRules { IndexRecordedProject }
@@ -219,6 +233,62 @@ begin
   finally
     Packages.Free;
     Findings.Free;
+  end;
+end;
+
+{ The direct heirs of the type AName of the source file AFile, each as 'file|qualified name'. }
+function DirectHeirs(const AStore: ISymbolStore; const AFile, AName: string): TArray<string>;
+const
+  SQL_HEIRS = 'SELECT DISTINCT f.path, s.qualified_name FROM symbols b JOIN type_ancestors t ON t.ancestor_symbol_id = b.id ' +
+    'JOIN symbols s ON s.id = t.symbol_id JOIN files f ON f.id = s.file_id WHERE b.file_id = :file AND b.qualified_name = :name COLLATE NOCASE';
+begin
+  Result:= nil;
+  var FileId: Int64:= AStore.FindFileIdByPath(AFile);
+  if FileId <= 0 then Exit;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
+    Q.SQL.Text:= SQL_HEIRS;
+    Q.ParamByName('file').AsLargeInt:= FileId;
+    Q.ParamByName('name').AsString:= AName;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      Result:= Result + [Q.Fields[0].AsString + '|' + Q.Fields[1].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function DropHeirsInCompanions(const AStore: ISymbolStore; const ACompanions: TArray<ISymbolStore>;
+  const AFindings: TArray<TLintFinding>): TArray<TLintFinding>;
+
+  { True when a companion holds a heir of the base of AFinding that the project index does not hold. }
+  function HasOtherHeir(const AFinding: TLintFinding): Boolean;
+  begin
+    Result:= False;
+    var Known: TArray<string>:= DirectHeirs(AStore, AFinding.FilePath, AFinding.SymbolName);
+    for var Companion: ISymbolStore in ACompanions do
+      for var Heir: string in DirectHeirs(Companion, AFinding.FilePath, AFinding.SymbolName) do
+        if not MatchText(Heir, Known) then Exit(True);
+  end;
+
+begin
+  if ACompanions = nil then Exit(AFindings);
+  Result:= nil;
+  var Asked: TArray<string>:= nil;
+  for var Companion: ISymbolStore in ACompanions do Asked:= Asked + [TPath.GetFileName(Companion.DbPath)];
+  for var Finding: TLintFinding in AFindings do
+  begin
+    var Kept: TLintFinding:= Finding;
+    if SameText(Kept.RuleId, SPECULATIVE_GENERALITY_RULE) then
+    begin
+      if HasOtherHeir(Kept) then Continue;
+      Kept.Message:= Kept.Message + ' No other heir in ' + string.Join(', ', Asked) + ' either.';
+    end;
+    Result:= Result + [Kept];
   end;
 end;
 

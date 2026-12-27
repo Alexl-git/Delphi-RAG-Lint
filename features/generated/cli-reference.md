@@ -1293,7 +1293,7 @@ Described in [font-report](../../docs/wiki/font-report.md).
 Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form.
 
 ```text
-drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]
+drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1303,6 +1303,10 @@ drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sql
 | `--form` | `<name>` | only the form with this name or unit name. |  |
 | `--library-db` | `<file.sqlite\|none>` | the index of the component libraries; none = work without one. |  |
 | `--html` | `<file>` | write one page with a picture of each form. |  |
+| `--pages` | `<folder>` | write a page of its own for every form, also without findings; the JSON names it. |  |
+| `--font-change` | `<Old[:size]=New[:size]>` | what if: another font, with a size for both or for none; nothing is written. |  |
+| `--scale` | `<percent>` | what if: another screen scaling, 50 to 500. |  |
+| `--text-growth` | `<percent>` | what if: longer texts, as in a translation, 1 to 300. |  |
 | `--json` |  | print the findings as JSON, with the rectangle of each control. |  |
 
 Described in [Form Check](../../docs/wiki/form-check.md).
@@ -1312,7 +1316,7 @@ Described in [Form Check](../../docs/wiki/form-check.md).
 Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
 
 ```text
-drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]
+drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1320,12 +1324,13 @@ drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db 
 | `--project` | `<x.dproj>` | the project whose forms are looked at; its index must exist. |  |
 | `--db` | `<file.sqlite>` | the index itself, instead of --project. |  |
 | `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used. |  |
-| `--form` | `<x.dfm>` | one form only, by path or by file name. |  |
+| `--form` | `<x.dfm[;y.dfm]>` | only these forms, by path or by file name, with a semicolon between them. |  |
 | `--max-client-width` | `<px>` | let ClientWidth of a form grow up to this; without it a form keeps its width. |  |
 | `--max-client-height` | `<px>` | let ClientHeight of a form grow up to this; without it a form keeps its height. |  |
 | `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
 | `--undo` |  | give the forms of the last --apply their old bytes; refused when one was changed since. |  |
 | `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
 | `--html` |  | draw each form before and after on one page. |  |
 | `--output` | `<file>` | write to a file instead of stdout. |  |
 
@@ -1336,7 +1341,7 @@ Described in [form-realign](../../docs/wiki/form-realign.md).
 Runs YADF formatting across a project's files, with indexing involved as part of the same action.
 
 ```text
-drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff] (rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints "Declined: <file>", not a failure))
+drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff] (rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints "Declined: <file>", not a failure))
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2009,6 +2014,7 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--output` | `<report.txt>` |  |  |
 | `--quiet` |  | suppress per-file progress lines written to stderr |  |
 | `--shared-db` | `<db>` |  |  |
+| `--companion-db` | `<db>` | repeatable (2.10): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. |  |
 | `--taint-profile` | `strict\|desktop` | the taint source profile (2.4); desktop trusts the command line, environment, own registry / INI and dialog file names; strict is the default. |  |
 | `--preview-json` |  | with --fix: print the certain edits as one refactor-preview/1 JSON document (notes[] for the possible and suggestion tiers) and keep stdout clean; nothing is written. |  |
 | `--fix-naming` |  |  |  |

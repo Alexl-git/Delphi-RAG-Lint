@@ -18,8 +18,17 @@ TDLV290W41ImplementorsTest.InterfaceEqualsTheVerb
 TDLV290W41ImplementorsTest.LensNamesPossiblePlaces
 TDLV290W41ImplementorsTest.NumbersAreThoseOfTheOldCount
 TDLV290W41PluginTest.AFailedJsonRunKeepsItsReason
+TDLV290W41PluginTest.AnswersComeFromTheMessageLoop
+TDLV290W41PluginTest.AReindexWaitsForAnotherIndexRun
 TDLV290W41PluginTest.AsksForTheOtherIndex
 TDLV290W41PluginTest.AutoDocumentReadsTheProject
+@TDLV290W41PluginTest.CallersOfACommonNameAreCut
+	.bound
+	.bound, few
+	.bound, no line fits
+	.class named
+	.nothing bound
+	.others only
 @TDLV290W41PluginTest.ComponentOfALine
 	.behind a child
 	.form
@@ -28,12 +37,18 @@ TDLV290W41PluginTest.AutoDocumentReadsTheProject
 	.no name
 	.outside
 	.property
+TDLV290W41PluginTest.AWorkerShowsItsResultFromTheMessageLoop
+TDLV290W41PluginTest.FewCallersStayAsTheyAre
 TDLV290W41PluginTest.FindsHelpInsight
 @TDLV290W41PluginTest.FontQuestionOnAnotherMonitor
 	.120
 	.144
 	.168
 	.192
+@TDLV290W41PluginTest.HoverKnowsTheResultType
+	.no parameters
+	.parameters
+	.procedure
 @TDLV290W41PluginTest.NoteOfAReply
 	.both
 	.bound
@@ -41,6 +56,7 @@ TDLV290W41PluginTest.FindsHelpInsight
 	.none
 	.one
 	.possible
+TDLV290W41PluginTest.NoBoxInsideAQueuedClosure
 TDLV290W41PluginTest.NotesAreAskedAgainAfterAnIndexRun
 @TDLV290W41PluginTest.PopupMovesOffAnotherWindow
 	.above

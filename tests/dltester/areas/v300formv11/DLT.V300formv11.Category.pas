@@ -42,8 +42,8 @@ type
     /// were in bug-patterns still holds them; a list made from the category visual holds them too.</summary>
     [Test]
     procedure WholeCategory;
-    /// <summary>A dl:ok marker in the unit that names a moved rule is still read as a marker of that rule: the form findings stay and the
-    /// marker is answered as unused, by its id. A marker cannot stand in the form file, so it never silenced these rules.</summary>
+    /// <summary>A dl:ok marker in the unit that names a moved rule is still read as a marker of that rule: on the field of the
+    /// control it silences the finding in the form file, and it is judged by its id (here: no hash).</summary>
     [Test]
     procedure MarkerByRuleId;
   end;
@@ -185,9 +185,9 @@ begin
     var ConfigPath: string:= TPath.Combine(FWork, 'config.json');
     TFile.WriteAllText(ConfigPath, '{}', TEncoding.ASCII);
     var Json: string:= TDLEngine.Run(['lint', UnitPath, '--json', '--config', ConfigPath, '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut;
-    Assert.Contains(Json, 'review-marker-unused');
+    Assert.DoesNotContain(Json, 'review-marker-unused');
     Assert.Contains(Json, 'dl:ok marker for \"' + RULE_DUP + '\"');
-    Assert.AreEqual(RULE_DUP + ';' + RULE_LABEL + ';', Fired('{}'));
+    Assert.AreEqual(RULE_LABEL + ';', Fired('{}'));
   finally
     TFile.WriteAllText(UnitPath, Original, TEncoding.ASCII);
   end;

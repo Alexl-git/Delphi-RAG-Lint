@@ -340,7 +340,7 @@ begin
       begin
         { a unit of the project whose .dfm is a form (its own path when the index resolved the uses entry) }
         var Target: string:= R.S('tp');
-        if Target = '' then Target:= TPath.Combine(TPath.GetDirectoryName(pReport.UnitPath), N + '.pas');
+        if Target = '' then Target:= ExtractFilePath(pReport.UnitPath) + N + '.pas'; { TPath raises on a damaged name in a uses clause }
         IsUi:= pForms.IsForm(Target) and (IndexStr(UpperCase(N), Covered) < 0);
       end;
       if not IsUi then Continue;

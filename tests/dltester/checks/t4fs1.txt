@@ -20,7 +20,7 @@
 	.L: serve --project on a deployed engine -- nothing built
 	.M0: precondition -- the timed-out child left a DB file
 	.M1: a timed-out build says the index is INCOMPLETE and how to finish it
-	.M2: the timeout line names the elapsed wait (~6 s), not the 600 s constant
+	.M2: the timeout line names the elapsed wait (~20 s), not the 600 s constant
 	.N0: control -- a completed index draws no INCOMPLETE note
 	.N1: a later reader of the half-built index is told it is INCOMPLETE
 	.O: the timed-out auto-create names its own verb, not rename:

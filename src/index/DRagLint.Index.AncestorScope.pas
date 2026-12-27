@@ -57,6 +57,7 @@ type
     end;
     TFileFacts = record
       UnitName: string;   { lower case; '' = no unit and no program }
+      Folder: string;     { of a unit or program, lower case with the last backslash }
       Uses_: TArray<TUse>;
     end;
     TWritten = record     { the uses clauses as written, every branch of a conditional }
@@ -83,6 +84,7 @@ type
     function OwnerOf(const AType: TSymbol): string;
     function IsIndexed(const AUse: TUse): Boolean;
     function Reaches(const ASite: TAncestorSite; AFileId: Int64; AIsPrivate: Boolean): Boolean;
+    function IsOtherCopy(const ASite: TAncestorSite; AFileId: Int64): Boolean;
     function HasUnknownUnit(const ASite: TAncestorSite): Boolean;
     function WrittenOf(AFileId: Int64): TWritten;
     function MayBeSwitchedOff(const ASite: TAncestorSite; const AUnit: string): Boolean;
@@ -113,6 +115,28 @@ type
     function IsSystemAlias(const ASite: TAncestorSite; const AName: string; out ATarget: string; out AFileId: Int64): Boolean;
   end;
 
+  /// <summary>The units an index holds in more than one file, and which of the files a uses clause means.</summary>
+  /// <remarks>Used by one resolve pass, inside its transaction. Not thread-safe.</remarks>
+  TUnitCopies = class
+  strict private
+    FByFolder: TDictionary<string, Int64>;   // unit name | folder -> file
+    FFirst: TDictionary<string, Int64>;      // unit name -> the first file seen
+    FCopied: TDictionary<Int64, string>;     // file of a unit with two or more files -> unit name
+    class function KeyOf(const AUnit, AFolder: string): string; static;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    /// <summary>Notes a file.</summary>
+    /// <param name="AUnit">The lower-case unit name, from the file name.</param>
+    /// <param name="AFolder">The folder of the file, with the last backslash.</param>
+    /// <param name="AFileId">Its row in files.</param>
+    procedure Add(const AUnit, AFolder: string; AFileId: Int64);
+    /// <summary>Binds each uses entry to the copy in the folder of the file that writes it, where there is one.</summary>
+    /// <param name="AConnection">The index, inside a write transaction.</param>
+    /// <remarks>Changes unit_uses.target_file_id of entries that are bound to another copy; the rest stays as it is.</remarks>
+    procedure BindBeside(AConnection: TFDConnection);
+  end;
+
 /// <summary>Whether a used unit comes with Delphi, by its name.</summary>
 /// <param name="ALowerName">Lower-case name as the uses clause writes it.</param>
 /// <returns>True for `vcl.forms` and for the short `forms`.</returns>
@@ -137,7 +161,11 @@ const
   SQL_PATH = 'SELECT path FROM files WHERE id = :id AND EXISTS (SELECT 1 FROM pp_directives p WHERE p.file_id = files.id ' +
     'AND p.directive IN (''if'', ''ifdef'', ''ifndef'', ''ifopt'', ''i'', ''include''))';
   P_NAME = 'n';
-  SQL_UNIT_OF = 'SELECT LOWER(name) FROM symbols WHERE file_id = :id AND kind IN (''unit'', ''program'') ORDER BY id LIMIT 1';
+  P_FILE = 'f';
+  SQL_BOUND_USES = 'SELECT u.rowid, u.target_file_id, f.path FROM unit_uses u JOIN files f ON f.id = u.file_id WHERE u.target_file_id > 0';
+  SQL_BIND_USE = 'UPDATE unit_uses SET target_file_id = :f WHERE rowid = :id';
+  SQL_UNIT_OF = 'SELECT LOWER(s.name), f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.file_id = :id ' +
+    'AND s.kind IN (''unit'', ''program'') ORDER BY s.id LIMIT 1';
   SQL_USES = 'SELECT LOWER(unit_name), COALESCE(target_file_id, 0), section FROM unit_uses WHERE file_id = :id';
   SQL_UNITS = 'SELECT LOWER(name) FROM symbols WHERE kind = ''unit''';
   SQL_ALIASES = 'SELECT s.file_id, s.section, COALESCE(s.signature, ''''), LOWER(COALESCE(p.name, '''')) FROM symbols s LEFT JOIN symbols p ON ' +
@@ -173,6 +201,83 @@ begin
   if LArgs >= 0 then LName:= LName.Substring(0, LArgs);
   var LDot: Integer:= LName.LastIndexOf(DOT);
   Result:= if LDot < 0 then '' else LName.Substring(0, LDot);
+end;
+
+{ ---------- TUnitCopies ---------- }
+
+constructor TUnitCopies.Create;
+begin
+  inherited Create;
+  FByFolder:= TDictionary<string, Int64>.Create;
+  FFirst:= TDictionary<string, Int64>.Create;
+  FCopied:= TDictionary<Int64, string>.Create;
+end;
+
+destructor TUnitCopies.Destroy;
+begin
+  FCopied.Free;
+  FFirst.Free;
+  FByFolder.Free;
+  inherited Destroy;
+end;
+
+class function TUnitCopies.KeyOf(const AUnit, AFolder: string): string;
+begin
+  Result:= AUnit + '|' + LowerCase(AFolder);
+end;
+
+procedure TUnitCopies.Add(const AUnit, AFolder: string; AFileId: Int64);
+begin
+  FByFolder.AddOrSetValue(KeyOf(AUnit, AFolder), AFileId);
+  var LFirst: Int64;
+  if FFirst.TryGetValue(AUnit, LFirst) then
+  begin
+    FCopied.AddOrSetValue(LFirst, AUnit);
+    FCopied.AddOrSetValue(AFileId, AUnit);
+  end
+  else
+    FFirst.Add(AUnit, AFileId);
+end;
+
+procedure TUnitCopies.BindBeside(AConnection: TFDConnection);
+type
+  TMove = record Row, FileId: Int64; end;
+var
+  LMove: TMove;
+begin
+  if FCopied.Count = 0 then Exit;
+  var LMoves: TList<TMove>:= TList<TMove>.Create;
+  var LQuery: TFDQuery:= TFDQuery.Create(nil);
+  try
+    LQuery.Connection:= AConnection;
+    LQuery.SQL.Text:= SQL_BOUND_USES;
+    LQuery.Open;
+    while not LQuery.Eof do
+    begin
+      var LTarget: Int64:= LQuery.Fields[1].AsLargeInt;
+      var LUnit: string;
+      if FCopied.TryGetValue(LTarget, LUnit) and
+        FByFolder.TryGetValue(KeyOf(LUnit, ExtractFilePath(LQuery.Fields[2].AsString)), LMove.FileId) and (LMove.FileId <> LTarget) then
+      begin
+        LMove.Row:= LQuery.Fields[0].AsLargeInt;
+        LMoves.Add(LMove);
+      end;
+      LQuery.Next;
+    end;
+    LQuery.Close;
+    LQuery.SQL.Text:= SQL_BIND_USE;
+    var LFile: TFDParam:= LQuery.ParamByName(P_FILE);
+    var LRow: TFDParam:= LQuery.ParamByName(P_ID);
+    for LMove in LMoves do
+    begin
+      LFile.AsLargeInt:= LMove.FileId;
+      LRow.AsLargeInt:= LMove.Row;
+      LQuery.ExecSQL;  // dl:ok query-in-loop@262d -- one prepared UPDATE per uses entry that names another copy; none in an index without two copies of a unit
+    end;
+  finally
+    LQuery.Free;
+    LMoves.Free;
+  end;
 end;
 
 { ---------- TAncestorSite ---------- }
@@ -225,7 +330,11 @@ begin
   try
     LQuery.ParamByName(P_ID).AsLargeInt:= AFileId;
     LQuery.Open;
-    if not LQuery.Eof then Result.UnitName:= LQuery.Fields[0].AsString;
+    if not LQuery.Eof then
+    begin
+      Result.UnitName:= LQuery.Fields[0].AsString;
+      Result.Folder:= LowerCase(ExtractFilePath(LQuery.Fields[1].AsString));
+    end;
     LQuery.Close;
     LQuery.SQL.Text:= SQL_USES;
     LQuery.ParamByName(P_ID).AsLargeInt:= AFileId;
@@ -311,12 +420,26 @@ begin
   Result:= FUnits.ContainsKey(AUse.Name);
 end;
 
+{ True when AFileId is a second copy of a unit that the site uses and has beside it in its own folder: an old release kept in
+  another folder of the index. The copy beside the site is the one ResolveUnitUseTargets binds. }
+function TAncestorScope.IsOtherCopy(const ASite: TAncestorSite; AFileId: Int64): Boolean;
+begin
+  Result:= False;
+  if AFileId = ASite.FileId then Exit;
+  var LUnit: string:= FactsOf(AFileId).UnitName;
+  var LFolder: string:= FactsOf(ASite.FileId).Folder;
+  if (LUnit = '') or (LFolder = '') then Exit;
+  for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
+    if (LUse.TargetId > 0) and (LUse.TargetId <> AFileId) and NamesUnit(LUse.Name, LUnit) then
+      Result:= Result or ((FactsOf(LUse.TargetId).UnitName = LUnit) and (FactsOf(LUse.TargetId).Folder = LFolder));
+end;
+
 { True when a declaration of AFileId is in reach of the site: the same file, or a used unit's interface. A short name that
   is bound (ResolveUnitUseTargets, by the project's unit scope names) means that one unit and no other of its ending. }
 function TAncestorScope.Reaches(const ASite: TAncestorSite; AFileId: Int64; AIsPrivate: Boolean): Boolean;
 begin
   if AFileId = ASite.FileId then Exit(True);
-  if AIsPrivate then Exit(False);
+  if AIsPrivate or IsOtherCopy(ASite, AFileId) then Exit(False);
   var LUnit: string:= FactsOf(AFileId).UnitName;
   if LUnit = SYSTEM_UNIT then Exit(True);
   for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
@@ -368,7 +491,7 @@ begin
   while LPos <= AText.Length do
   begin
     var LNext: Char:= if LPos < AText.Length then AText[LPos + 1] else #0;
-    case AText[LPos] of
+    case (if IsNameCharOutsideAscii(AText[LPos]) then '_' else AText[LPos]) of
       '{': if IsInclude(Skipped(1, '}')) and LInUses then AComplete:= False;
       '(':
         if LNext <> '*' then
@@ -385,7 +508,7 @@ begin
       'A'..'Z', 'a'..'z', '_':
         begin
           var LStart: Integer:= LPos;
-          while (LPos <= AText.Length) and CharInSet(AText[LPos], WORD_CHARS) do Inc(LPos);
+          while (LPos <= AText.Length) and (CharInSet(AText[LPos], WORD_CHARS) or IsNameCharOutsideAscii(AText[LPos])) do Inc(LPos);
           var LWord: string:= LowerCase(Copy(AText, LStart, LPos - LStart));
           if LWord = SECTION_IMPLEMENTATION then
             LIsPrivate:= True
@@ -415,7 +538,7 @@ begin
     if LQuery.Eof then
       Result.IsKnown:= True
     else if TFile.Exists(LQuery.Fields[0].AsString) then
-      ReadUses(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(LQuery.Fields[0].AsString)), Result.Public_, Result.Private_, Result.IsKnown);
+      ReadUses(TSourceFile.ReadAllText(LQuery.Fields[0].AsString), Result.Public_, Result.Private_, Result.IsKnown);
   finally
     LQuery.Free;
   end;
@@ -492,7 +615,7 @@ begin
   if ByQualifier(ASite, AType.Name, LUnit, LOwner, Result) then Exit;
   if Reaches(ASite, AType.FileId, SameText(AType.Section, SECTION_IMPLEMENTATION)) then Exit(asVisible);
   { no uses clause reaches the implementation section of another unit }
-  if SameText(AType.Section, SECTION_IMPLEMENTATION) then Exit(asInvisible);
+  if SameText(AType.Section, SECTION_IMPLEMENTATION) or IsOtherCopy(ASite, AType.FileId) then Exit(asInvisible);
   if (LOwner <> '') and ASite.IsNested then Exit(asUnknown);
   if ByAlias(ASite, AType, LUnit, Result) then Exit;
   Result:= if HasUnknownUnit(ASite) or MayBeSwitchedOff(ASite, LUnit) then asUnknown else asInvisible;

@@ -189,6 +189,8 @@ contains
   DragLint.Plugin.FormDeps in 'DragLint.Plugin.FormDeps.pas',
   DragLint.Plugin.FontReport in 'DragLint.Plugin.FontReport.pas',
   DragLint.Plugin.FontReportIde in 'DragLint.Plugin.FontReportIde.pas',
+  DragLint.Plugin.FormCheck in 'DragLint.Plugin.FormCheck.pas',
+  DragLint.Plugin.FormCheckIde in 'DragLint.Plugin.FormCheckIde.pas',
   DragLint.Plugin.ReportText in 'DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.Reports in 'DragLint.Plugin.Reports.pas',
   DragLint.Plugin.ReportProgress in 'DragLint.Plugin.ReportProgress.pas',

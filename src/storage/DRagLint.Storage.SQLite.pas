@@ -2230,6 +2230,10 @@ type
       { ResolveTypeNameToClass; with a site (SymbolId > 0) only among the types that its unit can see }
       function PickTypeByName(const ATypeName: string; AScopeFileId: Int64; AArity: Integer; ASite: TAncestorSite): TSymbol;
       function LateAncestor(const AType: TSymbol; const AEdge: TTypeAncestor; AArity: Integer): TSymbol;
+      /// <summary>2.10: writes the class behind a type alias into the ancestor rows that name the alias.</summary>
+      /// <returns>How many rows were bound.</returns>
+      /// <remarks>Runs behind the rebuild of type_ancestors, in its own transaction. The rows keep the written name.</remarks>
+      function BindAliasAncestors: Integer;
       /// <summary>1.69 INHERIT-FIX: the SQL tail ` AND NOT (...)` that drops an UNBOUND bare `inherited;`
       /// call ref from a by-name reader (FindCallersByName, CountCallerSitesByNames).</summary>
       /// <param name="pAlias">The refs alias of the reader's query.</param>
@@ -5606,7 +5610,7 @@ type
       /// verdict yet (effect_free IS NULL) -- the gate that makes the `purity`
       /// stage run after a per-file reindex even when the calls stage was
       /// skipped. False on a DB with no routines.</summary>
-      /// <returns>True when a symbol_facts row with body_loc &gt; 0 has
+      /// <returns>True when a symbol_facts row has
       /// effect_free IS NULL, and True when the DB has no effect_* columns yet
       /// (pre-purity index: a writable open migrates them in first).</returns>
       /// <remarks>
@@ -5896,7 +5900,7 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAllSymbolFacts: TArray<TSymbolFacts>;
-      /// <summary>Every symbol that owns a symbol_facts row with body_loc &gt; 0 --
+      /// <summary>Every symbol that owns a symbol_facts row (a body of one line has body_loc 0) --
       /// the population the purity stage judges.</summary>
       /// <returns>The symbols, ordered by file then id.</returns>
       /// <remarks>
@@ -11383,17 +11387,17 @@ begin
       'INSERT INTO unit_uses ' + '(file_id, unit_name, unit_name_norm, section, in_path, ' + BASE_COLS + Extra + ') ' +
       'VALUES (:fid, :un, :unn, :sec, :inp, NULL, :sl, :sc, :el, :ec' + IfThen(HasUseOriginCols, ', :op, :il', '') + ')';
     FQInsertUnitUse.Params.ParamByName('fid').DataType:= ftLargeint;
-    FQInsertUnitUse.Params.ParamByName('un' ).DataType:= ftString;
-    FQInsertUnitUse.Params.ParamByName('unn').DataType:= ftString;
-    FQInsertUnitUse.Params.ParamByName('sec').DataType:= ftString;
-    FQInsertUnitUse.Params.ParamByName('inp').DataType:= ftString;
+    FQInsertUnitUse.Params.ParamByName('un' ).DataType:= ftWideString;
+    FQInsertUnitUse.Params.ParamByName('unn').DataType:= ftWideString;
+    FQInsertUnitUse.Params.ParamByName('sec').DataType:= ftWideString;
+    FQInsertUnitUse.Params.ParamByName('inp').DataType:= ftWideString;
     FQInsertUnitUse.Params.ParamByName('sl' ).DataType:= ftInteger;
     FQInsertUnitUse.Params.ParamByName('sc' ).DataType:= ftInteger;
     FQInsertUnitUse.Params.ParamByName('el' ).DataType:= ftInteger;
     FQInsertUnitUse.Params.ParamByName('ec' ).DataType:= ftInteger;
     if HasUseOriginCols then
     begin
-      FQInsertUnitUse.Params.ParamByName('op').DataType:= ftString;
+      FQInsertUnitUse.Params.ParamByName('op').DataType:= ftWideString;
       FQInsertUnitUse.Params.ParamByName('il').DataType:= ftInteger;
     end;
     FQInsertUnitUse.Prepare;
@@ -11413,7 +11417,7 @@ begin
     FQFindUsersOfUnit.SQL.Text:=
       'SELECT file_id, unit_name, unit_name_norm, section, in_path, ' + BASE_COLS + Extra + ' ' +
       'FROM unit_uses WHERE unit_name_norm = :un';
-    FQFindUsersOfUnit.Params.ParamByName('un').DataType:= ftString;
+    FQFindUsersOfUnit.Params.ParamByName('un').DataType:= ftWideString;
     FQFindUsersOfUnit.Prepare;
   end;
 end;
@@ -11673,7 +11677,7 @@ begin
     NameQ.Open;
     InsertQ.Connection:= FConn;
     InsertQ.SQL.Text:= 'INSERT OR IGNORE INTO symbol_trigrams(trigram, symbol_id) ' + 'VALUES (:tg, :sid)';
-    InsertQ.Params.ParamByName('tg' ).DataType:= ftString;
+    InsertQ.Params.ParamByName('tg' ).DataType:= ftWideString;
     InsertQ.Params.ParamByName('sid').DataType:= ftLargeint;
     FConn.StartTransaction;
     try
@@ -13221,8 +13225,8 @@ begin
   // does not re-infer types from run-time values. Without this, a param that
   // is NULL on one call and non-NULL on another raises [SQLite]-338.
   FQUpsertSymbolDoc.Params.ParamByName('sid'  ).DataType:= ftLargeint;
-  FQUpsertSymbolDoc.Params.ParamByName('fmt'  ).DataType:= ftString;
-  FQUpsertSymbolDoc.Params.ParamByName('raw'  ).DataType:= ftString;
+  FQUpsertSymbolDoc.Params.ParamByName('fmt'  ).DataType:= ftWideString;
+  FQUpsertSymbolDoc.Params.ParamByName('raw'  ).DataType:= ftWideString;
   FQUpsertSymbolDoc.Params.ParamByName('sum'  ).DataType:= ftWideMemo;
   FQUpsertSymbolDoc.Params.ParamByName('rem'  ).DataType:= ftWideMemo;
   FQUpsertSymbolDoc.Params.ParamByName('ret'  ).DataType:= ftWideMemo;
@@ -13387,12 +13391,12 @@ begin
     'SELECT :fid, :rp, :code, :sev, :lno, :cno, :msg, :iat WHERE NOT EXISTS (SELECT 1 FROM compiler_findings ' +
     'WHERE raw_path = :rp AND code = :code AND line_no IS :lno AND col_no IS :cno AND message = :msg)');
   FQInsertCompilerFinding.Params.ParamByName('fid' ).DataType:= ftLargeint;
-  FQInsertCompilerFinding.Params.ParamByName('rp'  ).DataType:= ftString;
-  FQInsertCompilerFinding.Params.ParamByName('code').DataType:= ftString;
-  FQInsertCompilerFinding.Params.ParamByName('sev' ).DataType:= ftString;
+  FQInsertCompilerFinding.Params.ParamByName('rp'  ).DataType:= ftWideString;
+  FQInsertCompilerFinding.Params.ParamByName('code').DataType:= ftWideString;
+  FQInsertCompilerFinding.Params.ParamByName('sev' ).DataType:= ftWideString;
   FQInsertCompilerFinding.Params.ParamByName('lno' ).DataType:= ftInteger;
   FQInsertCompilerFinding.Params.ParamByName('cno' ).DataType:= ftInteger;
-  FQInsertCompilerFinding.Params.ParamByName('msg' ).DataType:= ftString;
+  FQInsertCompilerFinding.Params.ParamByName('msg' ).DataType:= ftWideString;
   FQInsertCompilerFinding.Params.ParamByName('iat' ).DataType:= ftLargeint;
   FQInsertCompilerFinding.Prepare;
 
@@ -15533,7 +15537,7 @@ begin
   P[ASlots[SP_MODS]] .AsWideString := ASymbol.Modifiers;
   P[ASlots[SP_SEC]]  .AsWideString := ASymbol.Section;
   { v11: NULL when no ancestors so non-class/interface rows stay clean. }
-  P[ASlots[SP_HER]]  .DataType := ftString;
+  P[ASlots[SP_HER]]  .DataType := ftWideString;
   if ASymbol.Heritage <> '' then P[ASlots[SP_HER]].AsWideString:= ASymbol.Heritage
   else P[ASlots[SP_HER]].Clear;
   P[ASlots[SP_VIRT]] .AsInteger:= Ord(ASymbol.IsVirtual); { v12 }
@@ -15549,7 +15553,7 @@ begin
     property redeclaration -- so an un-re-indexed pre-v17 row and a bare
     redeclaration both read back NULL, which proptree treats as writable/
     inherit-up-tree. Mirrors the heritage NULL-when-empty pattern above. }
-  P[ASlots[SP_PA]]   .DataType := ftString;
+  P[ASlots[SP_PA]]   .DataType := ftWideString;
   if ASymbol.PropAccess <> '' then P[ASlots[SP_PA]].AsWideString:= ASymbol.PropAccess
   else P[ASlots[SP_PA]].Clear;
   { v22: directives is bound as a STRING ALWAYS, INCLUDING the empty one -- the
@@ -15561,13 +15565,13 @@ begin
     not null -- unassertable. DataType is set explicitly for the same reason the
     heritage idiom sets it: without it FireDAC can infer the type from a null
     value and bind an empty string as NULL anyway. }
-  P[ASlots[SP_DIRS]] .DataType := ftString;
+  P[ASlots[SP_DIRS]] .DataType := ftWideString;
   P[ASlots[SP_DIRS]] .AsWideString := ASymbol.Directives;
   P[ASlots[SP_VEXP]] .AsInteger:= Ord(ASymbol.VisExplicit);
   { v23: generic_params follows the prop_access NULL-when-empty idiom -- NULL
     means "not generic", and no consumer needs to tell that from "pre-v23 row"
     because the extractor bump re-parses every row anyway. }
-  P[ASlots[SP_GP]]   .DataType := ftString;
+  P[ASlots[SP_GP]]   .DataType := ftWideString;
   if ASymbol.GenericParams <> '' then P[ASlots[SP_GP]].AsWideString:= ASymbol.GenericParams
   else P[ASlots[SP_GP]].Clear;
   P[ASlots[SP_ISCM]] .AsInteger:= Ord(ASymbol.IsClassMethod); { 1.40: always 0/1, NULL only on an older row }
@@ -16412,7 +16416,7 @@ begin
     { 2.1 FACTSPEED: chain first. With `symbols s JOIN chain` SQLite walked the whole name index for the DISTINCT
       (1.4 s a type on the 2.36 M-symbol library, 890 s of a 100-file update); now idx_symbols_parent per chain row. }
     Q.SQL.Add('SELECT DISTINCT s.name FROM chain CROSS JOIN symbols s ON s.parent_id = chain.sid');
-    Q.ParamByName('n').DataType:= ftString;
+    Q.ParamByName('n').DataType:= ftWideString;
     Q.Prepare;
     for N in FScopeTypesAfter.Keys do
     begin
@@ -16508,7 +16512,7 @@ begin
     { 2.1 FACTSPEED: chain first. With `symbols s JOIN chain` SQLite walked the whole name index for the DISTINCT
       (1.4 s a type on the 2.36 M-symbol library, 890 s of a 100-file update); now idx_symbols_parent per chain row. }
     Q.SQL.Add('SELECT DISTINCT s.name FROM chain CROSS JOIN symbols s ON s.parent_id = chain.sid');
-    Q.ParamByName('n').DataType:= ftString;
+    Q.ParamByName('n').DataType:= ftWideString;
     Q.Prepare;
     for N in FScopeTypesBefore.Keys do
     begin
@@ -16586,7 +16590,7 @@ begin
       end;
       QIns.Close;
       QIns.SQL.Text:= 'INSERT OR IGNORE INTO temp.dl_scope_names(n) VALUES (:n)';
-      QIns.ParamByName('n').DataType:= ftString;
+      QIns.ParamByName('n').DataType:= ftWideString;
       QIns.Prepare;
       { 1.52.1 INCR18 (GitHub #18): local / parameter names stay OUT of the name scope unless a
         changed file hosts or is an include -- before the write (FScopeIncludeTouched) or now --
@@ -21654,7 +21658,7 @@ begin
   { No columns yet = nothing computed: a writable open migrates them in and the
     stage fills them. Probing the column would itself be "no such column". }
   if not HasEffectCols then Exit(True);
-  Result:= ProbeExists('SELECT 1 FROM symbol_facts WHERE ifnull(body_loc, 0) > 0 AND effect_free IS NULL LIMIT 1');
+  Result:= ProbeExists('SELECT 1 FROM symbol_facts WHERE body_loc IS NOT NULL AND effect_free IS NULL LIMIT 1'); { the rows of FindSymbolsWithFacts }
 end; // function
 
 function ConceptCutSpans(const AText, AOpen, AClose: string): string;
@@ -22211,7 +22215,7 @@ begin
       ReadSymbolFromQuery maps it; the join is the only difference. 2.2 PERF22B: stepped raw (TRawStatement.ReadRow
       is ReadSymbolFromQuery's twin); a TFDQuery only where the connection has no raw statement. }
     var Sql: string:= 'SELECT s.* FROM symbols s ' +
-                 'JOIN symbol_facts f ON f.symbol_id = s.id WHERE ifnull(f.body_loc, 0) > 0 ORDER BY s.file_id, s.id';
+                 'JOIN symbol_facts f ON f.symbol_id = s.id WHERE f.body_loc IS NOT NULL ORDER BY s.file_id, s.id';
     var St: TRawStatement:= RawStatement(FConn, FRawStmts, Sql);
     if (St <> nil) and St.SymbolRows(List) then Exit(List.ToArray);
     List.Clear;
@@ -25573,10 +25577,13 @@ procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
   without symbols and every binding through them was lost. Such a file is no candidate for rules A, B and B2; alone it
   leaves the row NULL. A real unit without symbols (a failed parse) has no mark and stays a candidate.
 
+   D. THE COPY BESIDE (2.10, TUnitCopies): of two or more files of one unit name a file that has one of them in its
+      own folder uses that one. JVCL keeps old releases below tests\archive, whose JvComponent.pas declares
+      TJvGraphicControl as a class of its own; run\JvComponent.pas makes it an alias.
+
   NOT GUARANTEED: that a resolved target is the unit the Delphi compiler would
-  have picked. Two indexed .pas copies of the same unit (two source trees)
-  collide on one stem and the LAST one read wins arbitrarily -- unchanged from
-  before, and harmless because both copies declare the same unit. What the filter
+  have picked. Without a copy beside the user, two indexed .pas copies of the same unit (two source trees)
+  collide on one stem and the LAST one read wins arbitrarily. What the filter
   above adds is that the competitor is always another unit-declaring file: before
   it, the winner could be a .dfm or a .dpr, which is not an answer to "which file
   declares this unit" at all. Nothing downstream may treat target_file_id as
@@ -25610,11 +25617,13 @@ var
   HeaderStems : TDictionary<string, Int64> ; { 149 HW: stem of a recovered header -> its files id }
   HeaderHits  : Integer                    ; { 149 HW: names bound by rule C }
   ScopeLists  : TArray<TArray<string>>     ; { rule B2: the projects' unit scope names }
+  Copies      : TUnitCopies                ; { rule D: the units with two or more files }
 begin
   T0  := TStopwatch.GetTimeStamp;
   Hits:= 0;
   HeaderHits:= 0;
   HeaderStems:= TDictionary<string, Int64>.Create;
+  Copies:= TUnitCopies.Create;
   StemToFileId:= TDictionary<string, Int64> .Create;
   SegToStem   := TDictionary<string, string>.Create;
   UsedNorms   := TList<string>.Create;
@@ -25668,6 +25677,7 @@ begin
       if Stem <> '' then
       begin
         StemToFileId.AddOrSetValue(Stem, LIdField.AsLargeInt);
+        Copies.Add(Stem, ExtractFilePath(Path), LIdField.AsLargeInt);
         Seg:= Stem;
         Dot:= LastDelimiter('.', Seg);          // GLOBAL, 1-based -- see above
         if Dot > 0 then Seg:= Copy(Seg, Dot + 1, MaxInt);
@@ -25705,8 +25715,8 @@ begin
     QUpdate.SQL.Text:= 'UPDATE unit_uses SET target_file_id = :tid ' +
                        'WHERE unit_name_norm = :un AND LOWER(unit_name) = :full';
     QUpdate.Params.ParamByName('tid' ).DataType:= ftLargeint;
-    QUpdate.Params.ParamByName('un'  ).DataType:= ftString;
-    QUpdate.Params.ParamByName('full').DataType:= ftString;
+    QUpdate.Params.ParamByName('un'  ).DataType:= ftWideString;
+    QUpdate.Params.ParamByName('full').DataType:= ftWideString;
     QUpdate.Prepare;
       { RECOMPUTE, don't top up. Filling only NULL rows made the pass unable to
         REPAIR a wrong value: on an incremental re-index a file that is not
@@ -25773,8 +25783,8 @@ begin
         QUpdate.SQL.Text:= 'UPDATE unit_uses SET target_file_id = :tid ' +
                            'WHERE target_file_id IS NULL AND unit_name_norm = :un AND LOWER(unit_name) = :full';
         QUpdate.Params.ParamByName('tid' ).DataType:= ftLargeint;
-        QUpdate.Params.ParamByName('un'  ).DataType:= ftString;
-        QUpdate.Params.ParamByName('full').DataType:= ftString;
+        QUpdate.Params.ParamByName('un'  ).DataType:= ftWideString;
+        QUpdate.Params.ParamByName('full').DataType:= ftWideString;
         for i:= 0 to UsedFulls.Count - 1 do
           if HeaderStems.TryGetValue(UsedFulls[i], Fid) then
           begin
@@ -25785,6 +25795,7 @@ begin
             if QUpdate.RowsAffected > 0 then Inc(HeaderHits);
           end;
       end;
+      Copies.BindBeside(FConn);
       FConn.Commit;
     except
       FConn.Rollback;
@@ -25796,6 +25807,7 @@ begin
       ResolveLog(Format('unit-uses  %d used-unit name(s) bound to %d recovered header(s) (uses-recover rule C)',
         [HeaderHits, HeaderStems.Count]));
   finally
+    Copies.Free;
     HeaderStems.Free;
     QUpdate    .Free;
     QNames     .Free;
@@ -26202,7 +26214,7 @@ begin
                       'VALUES (:sid, :ord, :an, :ak, :asid, :afid, :targs)';
     QIns.Params.ParamByName('asid').DataType:= ftLargeint;
     QIns.Params.ParamByName('afid').DataType:= ftLargeint;
-    QIns.Params.ParamByName('targs').DataType:= ftString;
+    QIns.Params.ParamByName('targs').DataType:= ftWideString;
     { MEMBER C: 'type' joins the SOURCE set so a plain type alias's heritage --
       which the parser now fills with the bare target name -- becomes an
       ordinal-0 type_ancestors row, and CallResolver's existing climb resolves a
@@ -26347,6 +26359,7 @@ begin
       FConn.Rollback;
       raise;
     end;
+    Inc(EdgeBound, BindAliasAncestors);
     ResolveLog(Format('ancestry   %d/%d edge(s) bound to a symbol, %d candidate name(s), %d out of reach of their unit, %d through an alias of System, ' +
       '%d bound without proof (a used unit in no index or in a branch that is off)  [%.1fs]', [EdgeBound, EdgeRows, NameToCands.Count, EdgeRefused, EdgeAlias, EdgeUnsure, ResolveSecs(T0)]));
   finally
@@ -26784,7 +26797,7 @@ begin
   FQInsertMemberAccess.ParamByName('aid' ).DataType:= ftLargeint;
   if AEdge.AccessorSymbolId > 0 then FQInsertMemberAccess.ParamByName('aid').AsLargeInt:= AEdge.AccessorSymbolId
   else FQInsertMemberAccess.ParamByName('aid').Clear;
-  FQInsertMemberAccess.ParamByName('akind').DataType:= ftString;
+  FQInsertMemberAccess.ParamByName('akind').DataType:= ftWideString;
   if AEdge.AccessorKind <> '' then FQInsertMemberAccess.ParamByName('akind').AsWideString:= AEdge.AccessorKind
   else FQInsertMemberAccess.ParamByName('akind').Clear;
   FQInsertMemberAccess.ParamByName('rtid').DataType:= ftLargeint;
@@ -27089,8 +27102,8 @@ begin
     Upd.Connection:= FConn;
     Upd.SQL.Text  := 'UPDATE refs SET external_target = :x, external_kind = :k WHERE id = :id';
     { DataType before Prepare: FireDAC cannot infer it from the SQL (see ResolveCallTargets). }
-    Upd.ParamByName('x' ).DataType:= ftString;
-    Upd.ParamByName('k' ).DataType:= ftString;
+    Upd.ParamByName('x' ).DataType:= ftWideString;
+    Upd.ParamByName('k' ).DataType:= ftWideString;
     Upd.ParamByName('id').DataType:= ftLargeint;
     Upd.Prepare;
     Q.Connection:= FConn;
@@ -27186,8 +27199,8 @@ begin
   try
     Upd.Connection:= FConn;
     Upd.SQL.Text  := 'UPDATE refs SET external_target = :x, external_kind = :k WHERE id = :id';
-    Upd.ParamByName('x' ).DataType:= ftString;
-    Upd.ParamByName('k' ).DataType:= ftString;
+    Upd.ParamByName('x' ).DataType:= ftWideString;
+    Upd.ParamByName('k' ).DataType:= ftWideString;
     Upd.ParamByName('id').DataType:= ftLargeint;
     Upd.Prepare;
     Q.Connection:= FConn;
@@ -27542,8 +27555,8 @@ begin
     for var Row: TArray<string> in Rows.Values do
     begin
       PUnit.AsLargeInt:= StrToInt64(Row[0]);
-      PTarget.AsString:= Row[1];
-      PVia.AsString   := Row[2];
+      PTarget.AsWideString:= Row[1];
+      PVia.AsWideString   := Row[2];
       Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-18 INITDEPS: one prepared INSERT per (unit, library unit) pair -- a handful per initialization section, computed in Delphi (the unit lookup needs the library store), inside the calls pass's transaction
       Inc(Result, Q.RowsAffected);
     end;
@@ -27607,20 +27620,20 @@ begin
     InsSub.SQL.Text  := 'INSERT OR REPLACE INTO ref_subscript_types(ref_id, type_symbol_id, type_qname) VALUES (:rid, :tid, :q)';
     InsSub.ParamByName('rid').DataType:= ftLargeint;
     InsSub.ParamByName('tid').DataType:= ftLargeint;
-    InsSub.ParamByName('q'  ).DataType:= ftString;
+    InsSub.ParamByName('q'  ).DataType:= ftWideString;
     InsSub.Prepare;
     InsElem.Connection:= FConn;
     InsElem.SQL.Text  := 'INSERT OR REPLACE INTO ref_element_types(ref_id, type_symbol_id, type_qname) VALUES (:rid, :tid, :q)';
     InsElem.ParamByName('rid').DataType:= ftLargeint;
     InsElem.ParamByName('tid').DataType:= ftLargeint;
-    InsElem.ParamByName('q'  ).DataType:= ftString;
+    InsElem.ParamByName('q'  ).DataType:= ftWideString;
     InsElem.Prepare;
     Ins.Connection:= FConn;
     Ins.SQL.Text  := 'INSERT OR REPLACE INTO ref_types(ref_id, type_symbol_id, type_qname, via) VALUES (:rid, :tid, :q, :v)';
     Ins.ParamByName('rid').DataType:= ftLargeint;
     Ins.ParamByName('tid').DataType:= ftLargeint;
-    Ins.ParamByName('q'  ).DataType:= ftString;
-    Ins.ParamByName('v'  ).DataType:= ftString;
+    Ins.ParamByName('q'  ).DataType:= ftWideString;
+    Ins.ParamByName('v'  ).DataType:= ftWideString;
     Ins.Prepare;
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT refs.id, refs.symbol_id, refs.file_id, refs.kind, refs.name_text, refs.start_line, refs.start_col, ' +
@@ -28656,10 +28669,11 @@ begin
       type from the SQL alone and fails at execute with "Parameter [R] data type
       is unknown" -- which surfaces as a FATAL that aborts the whole index run,
       not as a skipped update. }
-    UpdRcv.ParamByName('r' ).DataType:= ftString;
-    UpdRcv.ParamByName('x' ).DataType:= ftString;
-    UpdRcv.ParamByName('t' ).DataType:= ftString;
-    UpdRcv.ParamByName('k' ).DataType:= ftString;
+    { ftWideString: a name outside the ANSI page of the machine became '?????' }
+    UpdRcv.ParamByName('r' ).DataType:= ftWideString;
+    UpdRcv.ParamByName('x' ).DataType:= ftWideString;
+    UpdRcv.ParamByName('t' ).DataType:= ftWideString;
+    UpdRcv.ParamByName('k' ).DataType:= ftWideString;
     UpdRcv.ParamByName('id').DataType:= ftLargeint;
     UpdRcv.Prepare;
 
@@ -29419,8 +29433,11 @@ begin
   end;
 end; // procedure
 
-{ The rows one GetTransitiveAncestors hop reads, exactly as that loop maps them (resolved / unresolved, no
-  ResolvedName), for every symbol at once. }
+{ The rows one GetTransitiveAncestors hop reads, exactly as that loop maps them, for every symbol at once. }
+const
+  { 2.10: the name of the bound type: another one than the written name when an alias stands between }
+  SQL_BOUND_NAME = '(SELECT b.name FROM symbols b WHERE b.id = type_ancestors.ancestor_symbol_id) AS bound_name';
+
 procedure TSQLiteSymbolStore.BeginAncestorBulk;
 var
   Q      : TFDQuery;
@@ -29434,7 +29451,7 @@ begin
   try
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_file_id, ' +
-                   'ancestor_type_args FROM type_ancestors ORDER BY symbol_id, ordinal';
+                   'ancestor_type_args, ' + SQL_BOUND_NAME + ' FROM type_ancestors ORDER BY symbol_id, ordinal';
     Q.Open;
     var FSid : TField:= Q.FieldByName('symbol_id');
     var FOrd : TField:= Q.FieldByName('ordinal');
@@ -29443,6 +29460,7 @@ begin
     var FAid : TField:= Q.FieldByName('ancestor_symbol_id');
     var FAfid: TField:= Q.FieldByName('ancestor_file_id');
     var FArgs: TField:= Q.FindField('ancestor_type_args');
+    var FBound: TField:= Q.FieldByName('bound_name');
     while not Q.Eof do
     begin
       var A: TTypeAncestor;
@@ -29450,7 +29468,7 @@ begin
       A.Name        := FName.AsString;
       A.Kind        := FKind.AsString;
       A.TypeArgs    := if FArgs <> nil then FArgs.AsString else '';
-      A.ResolvedName:= '';
+      A.ResolvedName:= if SameText(FBound.AsString, A.Name) then '' else FBound.AsString;
       A.Resolved    := not FAid.IsNull;
       A.SymbolId    := if A.Resolved then FAid.AsLargeInt else 0;
       A.FileId      := if A.Resolved then FAfid.AsLargeInt else 0;
@@ -29520,6 +29538,83 @@ begin
   if FAncBulkDepth = 0 then FreeAndNil(FAncRows);
 end;
 
+{ TCustomLab = class(TPanelBase) with TPanelBase = TExPanel: every reader that goes from id to id ended at TCustomLab,
+  since an alias is no candidate of ResolveAncestry. The class is the one GetTransitiveAncestors finds when it is asked;
+  storing it changes no answer of that walk. }
+function TSQLiteSymbolStore.BindAliasAncestors: Integer;
+type
+  TBound = record Heir, Target, TargetFile: Int64; Ordinal: Integer; Kind: string; end;
+var
+  B: TBound;
+begin
+  Result:= 0;
+  var Edges: TList<TPair<Int64, TTypeAncestor>>:= TList<TPair<Int64, TTypeAncestor>>.Create;
+  var Bound: TList<TBound>:= TList<TBound>.Create;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT a.symbol_id, a.ordinal, a.ancestor_name, a.ancestor_type_args FROM type_ancestors a ' +
+      'WHERE a.ancestor_symbol_id IS NULL AND EXISTS (SELECT 1 FROM symbols t WHERE t.name = a.ancestor_name COLLATE NOCASE AND t.kind = ''type'') ' +
+      'ORDER BY a.symbol_id, a.ordinal';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      var Edge: TTypeAncestor:= Default(TTypeAncestor);
+      Edge.Ordinal := Q.Fields[1].AsInteger;
+      Edge.Name    := Q.Fields[2].AsString;
+      Edge.TypeArgs:= Q.Fields[3].AsString;
+      Edges.Add(TPair<Int64, TTypeAncestor>.Create(Q.Fields[0].AsLargeInt, Edge));
+      Q.Next;
+    end;
+    Q.Close;
+    for var E: TPair<Int64, TTypeAncestor> in Edges do
+    begin
+      var Heir: TSymbol:= GetSymbolById(E.Key);
+      var Late: TSymbol:= LateAncestor(Heir, E.Value, if E.Value.TypeArgs <> '' then GenericArity(E.Value.TypeArgs) else -1);
+      if (Late.Id <= 0) or (Late.Id = E.Key) or (Late.Kind not in [skClass, skInterface]) or CrossesGuiFramework(Heir, Late) then Continue;
+      B.Heir      := E.Key;
+      B.Ordinal   := E.Value.Ordinal;
+      B.Target    := Late.Id;
+      B.TargetFile:= Late.FileId;
+      B.Kind      := Late.Kind.ToText;
+      Bound.Add(B);
+    end;
+    if Bound.Count > 0 then
+    begin
+      FConn.StartTransaction;
+      try
+        Q.SQL.Text:= 'UPDATE type_ancestors SET ancestor_symbol_id = :t, ancestor_file_id = :f, ancestor_kind = :k WHERE symbol_id = :s AND ordinal = :o';
+        var PTarget : TFDParam:= Q.ParamByName('t');
+        var PFile   : TFDParam:= Q.ParamByName('f');
+        var PKind   : TFDParam:= Q.ParamByName('k');
+        var PHeir   : TFDParam:= Q.ParamByName('s');
+        var POrdinal: TFDParam:= Q.ParamByName('o');
+        for B in Bound do
+        begin
+          PTarget .AsLargeInt  := B.Target;
+          PFile   .AsLargeInt  := B.TargetFile;
+          PKind   .AsWideString:= B.Kind;
+          PHeir   .AsLargeInt  := B.Heir;
+          POrdinal.AsInteger   := B.Ordinal;
+          Q.ExecSQL;  // dl:ok query-in-loop@6087 -- one prepared UPDATE per ancestor row behind an alias, a few hundred in the largest set (JVCL: 255)
+        end;
+        FConn.Commit;
+      except
+        FConn.Rollback;
+        raise;
+      end;
+    end;
+    Result:= Bound.Count;
+  finally
+    Q.Free;
+    Bound.Free;
+    Edges.Free;
+  end;
+  { the walk above asked for framework anchors while rows were open }
+  FAnchorCache.Clear;
+  FLateAncCache.Clear;
+end;
+
 { The type a heritage entry means that the index left open. }
 function TSQLiteSymbolStore.LateAncestor(const AType: TSymbol; const AEdge: TTypeAncestor; AArity: Integer): TSymbol;
 begin
@@ -29555,7 +29650,7 @@ begin
   try
     // 152b O6F: prepared once per store (see CachedQuery).
     Q:= CachedQuery('SELECT ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ' +
-                   '  ancestor_file_id, ancestor_type_args FROM type_ancestors WHERE symbol_id = :sid ORDER BY ordinal', Owned);
+                   '  ancestor_file_id, ancestor_type_args, ' + SQL_BOUND_NAME + ' FROM type_ancestors WHERE symbol_id = :sid ORDER BY ordinal', Owned);
     Queue.Enqueue(ASymbolId);
     Expanded.AddOrSetValue(ASymbolId, True);
     Hops:= 0;
@@ -29586,7 +29681,7 @@ begin
           ROUTINE-scoped local for managed-field initialization, so a
           ResolvedName set on an earlier row would leak onto every later row
           that never assigns it -- naming a wrong alias target rather than none. }
-        A.ResolvedName:= '';
+        if not SameText(Q.FieldByName('bound_name').AsString, A.Name) then A.ResolvedName:= Q.FieldByName('bound_name').AsString;
         A.Resolved:= not Q.FieldByName('ancestor_symbol_id').IsNull;
         if A.Resolved then
         begin
@@ -29740,7 +29835,10 @@ end;
   DosCommand is a Win32-only library path, which is exactly the kind of accident
   that makes a bug look platform-specific when it is not.
 
-  ANY candidate matching is the right answer here. With several distinct types
+  2.10: when the file is known, the candidates it can name (TAncestorScope) are taken: a class of the name in a unit
+  the file does not use says nothing about its own. A type of the file itself hides those of the used units.
+
+  Else ANY candidate matching is the right answer here. With several distinct types
   sharing a name and no way to tell which the call site meant, "some type called
   TTimer is a TComponent" is the honest reading, and for a leak rule it is also
   the conservative one -- a false suppression costs a missed leak report, a false
@@ -29752,14 +29850,21 @@ var
 begin
   Result:= nil;
   Cands := FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: every spelling is a candidate }
-  { file-scoped candidate first -- it is the one the call site most likely meant }
-  if AFileId > 0 then
-    for S in Cands do
-      if (S.Kind in [skClass, skInterface, skRecord]) and (S.FileId = AFileId) then
-        Result:= Result + [S.Id];
+  var Types: TArray<TSymbol>:= nil;
   for S in Cands do
-    if (S.Kind in [skClass, skInterface, skRecord]) and not ((AFileId > 0) and (S.FileId = AFileId)) then
-      Result:= Result + [S.Id];
+    if S.Kind in [skClass, skInterface, skRecord] then Types:= Types + [S];
+  if (AFileId > 0) and (Length(Types) > 1) then
+  begin
+    var Own: TArray<TSymbol>:= nil;
+    for S in Types do
+      if (S.FileId = AFileId) and (GetSymbolById(S.ParentId).Kind not in [skClass, skInterface, skRecord]) then Own:= Own + [S];
+    var Unproven: Integer;
+    var Site: TAncestorSite:= Default(TAncestorSite);
+    Site.FileId:= AFileId;
+    if Own = nil then Own:= AncestorScope.Visible(Site, Types, Unproven);
+    if Own <> nil then Types:= Own;
+  end;
+  for S in Types do Result:= Result + [S.Id];
 end;
 
 function TSQLiteSymbolStore.IsDescendantOf(const AClassName, AAncestorName: string; AFileId: Int64): Boolean;

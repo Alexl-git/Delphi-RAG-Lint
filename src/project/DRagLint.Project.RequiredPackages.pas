@@ -79,7 +79,7 @@ uses
 const
   EXT_PACKAGE = '.dpk';
   PATTERN_CLAUSE = '\b%s\b([^;]*);';
-  PATTERN_UNIT_ITEM = '([A-Za-z_][\w.]*)\s*(?:in\s*''([^'']*)'')?\s*(?:,|\z)';
+  PATTERN_UNIT_ITEM = '([' + RE_NAME_START + '][' + RE_NAME_CHAR + '.]*)\s*(?:in\s*''([^'']*)'')?\s*(?:,|\z)';
   PATTERN_GROUP_MEMBER = '<Projects\s+Include="([^"]+)"';
   { Name [<T>] = class / interface [(heritage)]; a forward declaration and `class of` are no declaration. }
   PATTERN_TYPE = '^\s*(\w+)\s*(?:<[^<>=]*>)?\s*=\s*(class|interface|dispinterface)\b(?!\s*(?:;|of\b))' +

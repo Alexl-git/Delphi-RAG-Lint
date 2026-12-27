@@ -52,6 +52,8 @@ form) is reviewed with the control around it. This command writes the marker the
 drag-lint allow <form.dfm> --fix-line <L> --fix-rule <id> --apply
 ```
 
+`rules disable --scope line` with the form file does the same. Neither command writes into the form.
+
 The marker goes stale when the declaration changes, not when a property in the form changes, and it is
 reported as unused when the form has no such finding any more.
 

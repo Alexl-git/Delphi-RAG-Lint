@@ -247,7 +247,7 @@ var
 
   function Value: string;
   begin
-    if I + 1 > High(pArgs) then raise EArgumentException.CreateFmt('%s needs a value', [pArgs[I]]);
+    if (I + 1 > High(pArgs)) or pArgs[I + 1].StartsWith('--') then raise EArgumentException.CreateFmt('%s needs a value', [pArgs[I]]);
     Inc(I);
     Result:= pArgs[I];
   end;

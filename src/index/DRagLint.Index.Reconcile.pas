@@ -455,7 +455,7 @@ procedure TProjectReconciler.CollectDprMembers(const ADprPath: string; AMembers:
 // Parse: uses <name> [in 'path'] [, ...] ;  -- for a .dpk: contains <name> [in 'path'] [, ...] ;
 // Returns: absolute path -> unit-name for each listed unit.
 const
-  PAT_ITEM = '([A-Za-z_][A-Za-z0-9_.]*)\s*(?:in\s*''([^'']*)''\s*)?';
+  PAT_ITEM = '([' + RE_NAME_START + '][' + RE_NAME_CHAR + '.]*)\s*(?:in\s*''([^'']*)''\s*)?';
 var
   Content  : string          ;
   BaseDir  : string          ;

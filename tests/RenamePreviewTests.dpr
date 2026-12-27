@@ -30,7 +30,8 @@ uses
   DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
   DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DragLint.Plugin.MessageLoop in '..\src\delphi-plugin\DragLint.Plugin.MessageLoop.pas';
 
 var
   GPass, GFail: Integer;

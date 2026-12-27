@@ -1153,6 +1153,11 @@ begin
       Inc(i);
       Result.SharedDbs:= Result.SharedDbs + [ParamStr(i)];
     end
+    else if (A = '--companion-db') and (i < ParamCount) and (Result.Command = 'lint-all') then { 2.10; another verb: an unknown flag }
+    begin
+      Inc(i);
+      Result.CompanionDbs:= Result.CompanionDbs + [ParamStr(i)];
+    end
     else if A = '--document-third-party' then Result.DocumentThirdParty:= True
     else if (A = '--scan-libraries') or (A = '--scan-libraries-win') then Result.ScanLibraries:= True // Win32 + Win64 (--scan-libraries is the back-compat alias)
     else if A = '--scan-libraries-all' then

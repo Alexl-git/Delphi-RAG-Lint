@@ -20,10 +20,25 @@ TDLV300R4Test.Encoding_TextWinsOverAnOldIndex
 	.blanks before the colon
 	.no blank after it
 TDLV300R4Test.FormMarker_AllowWritesTheUnit
+TDLV300R4Test.FormMarker_DisableWritesTheUnit
 @TDLV300R4Test.FormMarker_OnTheField
 	.binary form
 	.text form
 TDLV300R4Test.FormMarker_Places
+@TDLV300R4Test.Format_OnlyPascal
+	.FireMonkey form
+	.Kylix form
+	.form
+	.form in capitals
+	.no extension
+	.project file
+	.text
+@TDLV300R4Test.Format_TakesPascal
+	.capitals
+	.include
+	.package
+	.program
+	.unit
 TDLV300R4Test.Lock_OtherFileIsFree
 TDLV300R4Test.Lock_ShortName
 TDLV300R4Test.Lock_SubstDrive

@@ -76,7 +76,7 @@ end;
 
 function TArgs.Value: string;
 begin
-  if At >= High(Items) then raise EArgumentException.Create(Name + ' needs a value');
+  if (At >= High(Items)) or Items[At + 1].StartsWith('--') then raise EArgumentException.Create(Name + ' needs a value');
   Inc(At);
   Result:= Items[At];
 end;

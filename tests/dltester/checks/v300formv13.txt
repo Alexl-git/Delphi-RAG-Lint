@@ -10,5 +10,5 @@ TDLTV300VisualIdeasTest.LowContrast
 	.Heir
 	.Letter
 TDLTV300VisualIdeasTest.MixedFonts
-TDLTV300VisualIdeasTest.OffAndVisual
+TDLTV300VisualIdeasTest.DefaultAndVisual
 TDLTV300VisualIdeasTest.SiblingsBelongToTheOlderRule

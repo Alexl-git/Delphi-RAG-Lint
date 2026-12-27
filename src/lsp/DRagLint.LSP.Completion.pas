@@ -1744,6 +1744,7 @@ begin
         Result.AddElement(DA);
       end;
 
+      if DRagLint.Lint.MarkerHash.FormFileRefusal(AFile, DiagCode) <> '' then Continue; { no comment belongs into a form file }
       { Get the line text and create the marker. }
       if (DiagLine - 1) >= Lines.Count then Continue;
       { H2: a finding on a `///` line is marked on the declaration the block documents
@@ -1765,7 +1766,6 @@ begin
         anchor line, bound to the published metric for a routine-metric rule. A
         metric rule without its metric gets NO action -- the marker could never
         verify (the same refusal as the allow verb). }
-      if TFormMarkerSites.IsForm(AFile) then Continue; { a comment does not belong into a form file; `allow` writes it into the unit }
       MarkHash:= TReviewMarkers.HashWindow(Lines.ToStringArray, DiagLine - 1);
       if DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(DiagCode) then
       begin

@@ -65,7 +65,7 @@ uses
 const
   DB_FILE = '_D-RAG\Small.sqlite';
   ASK = 'ask butterfly --target uSmall.TShape.Draw';
-  CHART_MS = 60000;
+  CHART_MS = 240000; { an upper bound: on a full machine the viewer needs a minute }
   STEP_MS = 100;
   ENV_NO_RUNTIME = 'DRAGLINT_VIEW_NO_RUNTIME';
   ENV_NO_PAGE = 'DRAGLINT_VIEW_NO_PAGE';

@@ -994,6 +994,17 @@ begin
   Result:= ['.dfm', '.fmx'];
 end;
 
+{ 2.10 R6: Windows nests 50 windows at most, so a deeper file is damaged. Every object keeps the names of all objects around it: the store
+  took 4 GB for 1500 levels and 35 GB for 3000. }
+procedure CheckObjectNesting(const AObjects: TList<TDfmObjectRow>);
+const
+  MAX_OBJECT_DEPTH = 500;
+begin
+  for var Obj: TDfmObjectRow in AObjects do
+    if Obj.Depth > MAX_OBJECT_DEPTH then
+      raise ETreeTooDeep.CreateFmt('nesting too deep: more than %d objects inside each other at line %d, the file is not read', [MAX_OBJECT_DEPTH, Obj.StartLine]);
+end;
+
 function TDFMParser.Parse(const ASource: TBytes; const AFilePath: string): TParseResult;
 var
   Parser: TTSParser;
@@ -1028,6 +1039,7 @@ begin
       Child:= Root.NamedChild(i);
       if Child.NodeType = 'object' then WalkObject(Child, State, -1, '', True);
     end;
+    CheckObjectNesting(State.DfmObjects);
     Result.Symbols   := State.Symbols   .ToArray;
     Result.References:= State.References.ToArray;
     Result.Literals  := State.Literals  .ToArray;
