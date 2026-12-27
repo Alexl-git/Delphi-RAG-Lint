@@ -27,7 +27,7 @@ const (* v0.40.1: hardcoded version; build stamp resolved at runtime from the
      loaded BPL's file modtime (see PluginBuildTag). Compiler intrinsics
      like the dollar-I DATE/TIME macros emit unquoted strings in Delphi 13
      and don't fit in a const expression. *)
-  PLUGIN_VERSION = 'v2.8.0';
+  PLUGIN_VERSION = 'v2.9.0';
 
   { Stamp every user-visible plugin dialog with the version + the actual
   build time of the BPL the IDE has loaded so the user can verify at a
@@ -784,6 +784,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.DirWalk, { IsPascalSource }
   DragLint.Plugin.EditorPopup,
   System.Generics.Collections
   , System.Generics.Defaults
@@ -855,6 +856,7 @@ uses
   , DragLint.Plugin.ExplorerPage
   , DragLint.Plugin.GraphPages
   , DragLint.Plugin.FontReportIde
+  , DragLint.Plugin.FormCheckIde
   , DragLint.Plugin.IndexJob
   , DragLint.Plugin.EditorLocalMenu
   , DragLint.Plugin.ConvertLaunch
@@ -2858,7 +2860,11 @@ begin
         if Items = nil then
         begin
           DLT('completion', Format('silent=%s -> NO items array', [BoolToStr(ASilent, True)]));
-          if not ASilent then IdeShowMessage('drag-lint completion:'#13#10 + AReply.Format(2));
+          if not ASilent then
+          begin
+            var Answer: string:= AReply.Format(2);
+            RunInMessageLoop(procedure begin IdeShowMessage('drag-lint completion:'#13#10 + Answer); end);
+          end;
           Exit;
         end;
         DLT('completion', Format('silent=%s -> %d item(s)', [BoolToStr(ASilent, True), Items.Count]));
@@ -2951,7 +2957,8 @@ begin
 
         if SigLabel = '' then
         begin
-          IdeShowMessage('drag-lint: no parameters to show -- put the caret between the parentheses of a call.');
+          RunInMessageLoop(
+            procedure begin IdeShowMessage('drag-lint: no parameters to show -- put the caret between the parentheses of a call.'); end);
           Exit;
         end;
 
@@ -3249,6 +3256,11 @@ begin
   if FilePath = '' then
   begin
     IdeShowMessage('drag-lint: active buffer has no file name');
+    Exit;
+  end;
+  if not IsPascalSource(FilePath) then { a form shown as text, a project file: YADF would join its lines }
+  begin
+    IdeShowMessage('drag-lint: ' + ExtractFileName(FilePath) + ' is no Pascal source. Open the unit in the editor to format it.');
     Exit;
   end;
 
@@ -3737,7 +3749,7 @@ begin
       + CmdLine); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('CompileDiagnose(async): exit=%d outLen=%d', [ExitCode,
               Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}False); DebugLog(Format('CompileDiagnose(async): parsed=%s E=%d W=%d H=%d', [BoolToStr(Parsed,  // dl:ok multiple-statements-per-line@3053 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
                 True), NErr, NWarn, NHint])); except on E: Exception do DebugLog('CompileDiagnose(async): EXC '
-      + E.Message); end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then IdeShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10  // dl:ok empty-except@5d45, try-except-swallowed@5d45, multiple-statements-per-line@5d45 -- REVIEWED 2026-12-23 IDETHEME25: only ShowMessage became IdeShowMessage; legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
+      + E.Message); end; RunInMessageLoopFromThread(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then IdeShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10  // dl:ok empty-except@436c, try-except-swallowed@436c, multiple-statements-per-line@436c -- REVIEWED 2026-12-23 IDETHEME25: only ShowMessage became IdeShowMessage; legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
       + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'See the drag-lint Diagnostics pane.', [NErr, NWarn,
                   NHint])) else IdeShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
       + 'output (build-configuration or msbuild error).'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
@@ -4240,7 +4252,7 @@ begin
             no overlay) so startup / tab-switch triggers still show diagnostics. } CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
             ProjFile]); DebugLog(Format('Compile(state): %d overlay(s) START %s', [NOverlays,
               CmdLine])); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('Compile(state): exit=%d outLen=%d', [ExitCode, Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}True); except on E: Exception do DebugLog('Compile(state): EXC '  // dl:ok large-magic-number@ee5a, multiple-statements-per-line@ee5a, magic-literal@ee5a -- legacy dense one-liner (600000 ms capture timeout); only touched by the local-var-casing rename; legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
-      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if NOverlays > 0 then IdeShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@dfdb, try-except-swallowed@dfdb, multiple-statements-per-line@dfdb, inline-declaration-explicit-type@dfdb -- REVIEWED 2026-12-23 IDETHEME25: only ShowMessage became IdeShowMessage; legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
+      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; RunInMessageLoopFromThread(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if NOverlays > 0 then IdeShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@b30f, try-except-swallowed@b30f, multiple-statements-per-line@b30f, inline-declaration-explicit-type@b30f -- REVIEWED 2026-12-23 IDETHEME25: only ShowMessage became IdeShowMessage; legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
       + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'Your files on disk were not changed.', [NOverlays, NErr, NWarn,
                     NHint])) else IdeShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [NErr, NWarn,
                     NHint])); end else IdeShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
@@ -4298,7 +4310,7 @@ begin
         on E: Exception do DebugLog('GhostRecover: EXC ' + E.Message);
       end;
       if DidRecover or DidFail or AInteractive then
-        QueueOwned(
+        RunInMessageLoopFromThread(
           procedure
           var
             MS: IOTAMessageServices;
@@ -6948,7 +6960,6 @@ begin
         DefPath: string        ;
         DefLn  : Integer       ;
         Labels : TArray<string>;
-        Chosen : Integer       ;
       begin
         if AReply = nil then
         begin
@@ -6964,7 +6975,7 @@ begin
         else if (AReply is TJSONObject) and (AReply as TJSONObject).TryGetValue<TJSONValue>('result', ResVal) and (ResVal is TJSONArray) then Arr:= ResVal as TJSONArray;
         if (Arr = nil) or (Arr.Count = 0) then
         begin
-          IdeShowMessage('drag-lint: definition not found.');
+          RunInMessageLoop(procedure begin IdeShowMessage('drag-lint: definition not found.'); end);
           Exit;
         end;
 
@@ -6988,9 +6999,18 @@ begin
           Labels[i]:= Format('%s  (line %d)', [ExtractFileName(DefPath), DefLn]);
         end;
 
-        Chosen:= IdePickFromList('drag-lint: Go To Definition',
-          Format('%d definitions found -- choose one:', [Arr.Count]), Labels);
-        if Chosen >= 0 then DLGotoLocation(Arr.Items[Chosen] as TJSONObject);
+        var Found: TJSONArray:= Arr.Clone as TJSONArray; { the reply is freed when this returns }
+        RunInMessageLoop(
+          procedure
+          begin
+            try
+              var Chosen: Integer:= IdePickFromList('drag-lint: Go To Definition',
+                Format('%d definitions found -- choose one:', [Found.Count]), Labels);
+              if Chosen >= 0 then DLGotoLocation(Found.Items[Chosen] as TJSONObject);
+            finally
+              Found.Free;
+            end;
+          end);
       end);
   finally
     Params.Free;
@@ -8454,6 +8474,14 @@ begin
   AddSectionHeader(SubReports, 'Is a saved report still true?');
   AddWrappedItem(SubReports, 'Compare a Saved Report or Chart with Current Code...', InvokeCompareReport);
 
+  { 2.10 FORM-V16: Form Check submenu }
+  var SubFormCheck: TMenuItem:= TMenuItem.Create(RootMenu);
+  SubFormCheck.Caption:= 'Form Check';
+  RootMenu.Add(SubFormCheck);
+  AddWrappedItem(SubFormCheck, 'This form'               , InvokeFormCheckThis);
+  AddWrappedItem(SubFormCheck, 'All forms of the project', InvokeFormCheckAll );
+  AddWrappedItem(SubFormCheck, 'Realign preview'         , InvokeFormRealign  );
+
   { v0.46: Inspect Symbol submenu }
   var SubInspect: TMenuItem:= TMenuItem.Create(RootMenu);
   SubInspect.Caption:= 'Inspect Symbol';
@@ -8651,6 +8679,7 @@ begin
     hook rather than calling DebugLog directly because JobQueue.pas must stay
     free of ToolsAPI -- its headless harness compiles it into a console
     program with no IDE at all. }
+  DragLint.Plugin.JobQueue.GJobQueueDoneRunner:= procedure(pWork: TProc) begin RunInMessageLoop(pWork); end;
   DragLint.Plugin.JobQueue.GJobQueueDeferredHook:=
     procedure (AText: string)
     begin

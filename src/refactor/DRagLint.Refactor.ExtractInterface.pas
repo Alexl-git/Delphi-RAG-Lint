@@ -2426,10 +2426,10 @@ begin
     else if Length(Plan.Files) > 0 then
     begin
       for var F in Plan.Files do
-        if F.IsNew then PreviewAddCreate(P, F.Path, EncodeSource(F.Text, F.Enc))
-        else PreviewAddRewrite(P, F.Path, EncodeSource(F.Text, F.Enc));
+        if F.IsNew then PreviewAddCreate(P, F.Path, EncodeSource(F.Text, F.Enc, F.Path))
+        else PreviewAddRewrite(P, F.Path, EncodeSource(F.Text, F.Enc, F.Path));
     end
-    else PreviewAddRewrite(P, Plan.FilePath, EncodeSource(Plan.NewText, Plan.Enc));
+    else PreviewAddRewrite(P, Plan.FilePath, EncodeSource(Plan.NewText, Plan.Enc, Plan.FilePath));
     Exit(EmitPreview(P));
   end;
   var Gate:= Default(TGateOutcome);
@@ -2456,12 +2456,12 @@ begin
         begin
           var G: TGateFile;
           G.Path := F.Path;
-          G.Bytes:= EncodeSource(F.Text, F.Enc);
+          G.Bytes:= EncodeSource(F.Text, F.Enc, F.Path);
           if F.IsNew then NewFiles:= NewFiles + [G] else Files:= Files + [G];
         end;
         Gate:= ApplyFilesThroughScratch(Conn, Args, Files, NewFiles);
       end
-      else Gate:= ApplyOneFileThroughScratch(Conn, Args, EncodeSource(Plan.NewText, Plan.Enc));
+      else Gate:= ApplyOneFileThroughScratch(Conn, Args, EncodeSource(Plan.NewText, Plan.Enc, Plan.FilePath));
       Ran:= True;
       { P14: what the builds said, on stderr so a --format json document stays clean }
       for var Line in GateMessageReport(Gate) do Writeln(ErrOutput, Line);

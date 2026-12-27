@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 795. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 804. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -59,13 +59,10 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 795. A 
 * [`dfm-conflicting-accelerator`](Rule-Examples-bug-patterns-a-d#dfm-conflicting-accelerator) - Two sibling captions (or two items of one menu level) use the same Alt key -- the second one can not be reached by its underlined letter
 * [`dfm-conflicting-shortcut`](Rule-Examples-bug-patterns-a-d#dfm-conflicting-shortcut) - Two actions of one action list, or two items of one menu, carry the same shortcut -- only one of them runs
 * [`dfm-control-field-type-mismatch`](Rule-Examples-bug-patterns-a-d#dfm-control-field-type-mismatch) - Data-aware control does not suit the type of the persistent field it is bound to
-* [`dfm-control-overlap`](Rule-Examples-bug-patterns-a-d#dfm-control-overlap) - A visible control covers a sibling in the same parent -- one of them is partly hidden
 * [`dfm-duplicate-binding`](Rule-Examples-bug-patterns-a-d#dfm-duplicate-binding) - Two input controls in the form file are bound to the same data source and field
-* [`dfm-duplicate-tab-order`](Rule-Examples-bug-patterns-a-d#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
 * [`dfm-hint-inactive`](Rule-Examples-bug-patterns-a-d#dfm-hint-inactive) - A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown
 * [`dfm-master-without-fields`](Rule-Examples-bug-patterns-a-d#dfm-master-without-fields) - Dataset has a MasterSource but no MasterFields in the form file
 * [`dfm-required-field-without-control`](Rule-Examples-bug-patterns-a-d#dfm-required-field-without-control) - Required persistent field has no visible data-aware control
-* [`dfm-tab-order-not-visual`](Rule-Examples-bug-patterns-a-d#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dictionary-get-without-check`](Rule-Examples-bug-patterns-a-d#dictionary-get-without-check) - Dictionary read with no key check -- raises when the key is missing
 * [`division-by-zero-flow`](Rule-Examples-bug-patterns-a-d#division-by-zero-flow) - `X / V`, `X div V` or `X mod V` where a `V := 0` definition of the local reaches the division on at least one path (flow-sensitive, per routine). A divisor tested in an earlier condition or comparison is not reported; a literal 0 or zero constant divisor is division-by-zero-literal's
 * [`division-by-zero-literal`](Rule-Examples-bug-patterns-a-d#division-by-zero-literal) - Float division by a literal zero (X / 0, X / 0.0) -- always raises EZeroDivide at runtime
@@ -159,7 +156,6 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 795. A 
 * [`interface-object-mixing-across-routines`](Rule-Examples-bug-patterns-e-m#interface-object-mixing-across-routines) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](Rule-Examples-bug-patterns-e-m#invalid-regex-literal) - Regular-expression literal does not compile -- the call will raise at run time
 * [`io-in-frequent-ui-event`](Rule-Examples-bug-patterns-e-m#io-in-frequent-ui-event) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
-* [`label-accelerator-without-focuscontrol`](Rule-Examples-bug-patterns-e-m#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 * [`large-magic-number`](Rule-Examples-bug-patterns-e-m#large-magic-number) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](Rule-Examples-bug-patterns-e-m#length-zero-compare) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](Rule-Examples-bug-patterns-e-m#local-time-as-instant) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
@@ -535,7 +531,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 795. A 
 * [`component-fixed-pixels`](Rule-Examples-platform#component-fixed-pixels) - Drawing call in a paint / resize routine uses a fixed pixel value -- too small above 96 dpi
 * [`component-hardcoded-color`](Rule-Examples-platform#component-hardcoded-color) - Paint routine uses a hard-coded colour -- ignores system colours and VCL styles
 * [`control-fixed-bounds`](Rule-Examples-platform#control-fixed-bounds) - Control bounds set to a fixed pixel value in code -- does not follow screen scaling
-* [`default-encoding-io`](Rule-Examples-platform#default-encoding-io) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt
+* [`default-encoding-io`](Rule-Examples-platform#default-encoding-io) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), methods of other classes, a type-name receiver and an encoding passed as a call or variable are exempt
 * [`deprecated-rtl-function`](Rule-Examples-platform#deprecated-rtl-function) - Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
 * [`font-is-optional-in-windows`](Rule-Examples-platform#font-is-optional-in-windows) - A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages
 * [`font-needs-office`](Rule-Examples-platform#font-needs-office) - A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
@@ -871,5 +867,21 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 795. A 
 ## ui
 
 * [`setfocus-in-formcreate`](Rule-Examples-ui#setfocus-in-formcreate) - SetFocus called from the handler the DFM binds as the form's OnCreate: the form is not visible yet and the call raises EInvalidOperation
+
+## visual
+
+* [`dfm-accelerator-twice`](Rule-Examples-visual#dfm-accelerator-twice) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
+* [`dfm-caption-cut`](Rule-Examples-visual#dfm-caption-cut) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
+* [`dfm-colour-fixed`](Rule-Examples-visual#dfm-colour-fixed) - A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
+* [`dfm-control-outside-parent`](Rule-Examples-visual#dfm-control-outside-parent) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
+* [`dfm-control-overlap`](Rule-Examples-visual#dfm-control-overlap) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
+* [`dfm-controls-same-place`](Rule-Examples-visual#dfm-controls-same-place) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
+* [`dfm-duplicate-tab-order`](Rule-Examples-visual#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
+* [`dfm-label-overlap`](Rule-Examples-visual#dfm-label-overlap) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
+* [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
+* [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
+* [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only
+* [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

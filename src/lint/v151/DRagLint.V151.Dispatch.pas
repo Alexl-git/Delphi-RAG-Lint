@@ -308,6 +308,11 @@ uses
   , DRagLint.V230.LabelFocus
   , DRagLint.V270.PathRules
   , DRagLint.V290.NewaRules
+  , DRagLint.V300.VisualCut
+  , DRagLint.V300.VisualOutside
+  , DRagLint.V300.VisualOverlap
+  , DRagLint.V300.VisualIdeas
+  , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
@@ -525,6 +530,10 @@ begin
     // waitfor-synchronize-deadlock (project-wide, over resolved calls).
     Lane('NEWA29',   TV290NewaRules.Catalog, NoFileCheck, TV290NewaRules.CheckDfm, NoBytesCheck, TV290NewaRules.CheckProject),
     Lane('NEWB29',   TV290NewbRules.Catalog, TV290NewbRules.CheckFile, NoFileCheck, NoBytesCheck, TV290NewbRules.CheckProject),
+    Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
+    Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),
+    Lane('VISUALOVERLAP', TV300VisualOverlapRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOverlapRules.CheckProject),
+    Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),
@@ -838,17 +847,22 @@ class function TV151Dispatch.CheckProject(const ACtx: TV151ProjectCtx): TArray<T
 begin
   Result:= nil;
   if Length(GIds) = 0 then Exit;
-  for var E: TLaneEntry in GLanes do
-  begin
-    if not ProjectLaneWanted(E, ACtx) then Continue;
-    var T0: Int64:= LaneStamp;
-    try
-      Result:= Result + E.OnProj(ACtx);
-    except
-      on X: Exception do Result:= Result + RetryLane(E, '', X, function(AId: string): TArray<TLintFinding>
-        begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
+  TVisualSharing.Open; // the visual lanes read the form files once
+  try
+    for var E: TLaneEntry in GLanes do
+    begin
+      if not ProjectLaneWanted(E, ACtx) then Continue;
+      var T0: Int64:= LaneStamp;
+      try
+        Result:= Result + E.OnProj(ACtx);
+      except
+        on X: Exception do Result:= Result + RetryLane(E, '', X, function(AId: string): TArray<TLintFinding>
+          begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
+      end;
+      ChargeLane(GProjCost, E.Name, T0);
     end;
-    ChargeLane(GProjCost, E.Name, T0);
+  finally
+    TVisualSharing.Close;
   end;
   Result:= V151Narrow(Result, ACtx.NarrowRule);
 end;

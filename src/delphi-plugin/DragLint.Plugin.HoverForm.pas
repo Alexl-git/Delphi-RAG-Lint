@@ -1386,7 +1386,7 @@ begin
         procedure
         begin
           Close;
-          if Assigned(GOnNavigateToQname) then GOnNavigateToQname(NavQName, NavLine);
+          if Assigned(GOnNavigateToQname) then RunInMessageLoop(procedure begin GOnNavigateToQname(NavQName, NavLine); end);
         end);
     end;
     Exit;
@@ -1409,7 +1409,11 @@ begin
           handler so the popup is not freed mid message-dispatch. }
         var LUnit: string:= AddUnit;
         ForceQueueOwned(
-          procedure begin Close; if Assigned(GOnAddUnit) then GOnAddUnit(LUnit); end);
+          procedure
+          begin
+            Close;
+            if Assigned(GOnAddUnit) then RunInMessageLoop(procedure begin GOnAddUnit(LUnit); end);
+          end);
         Exit;
       end;
     end;
@@ -1443,7 +1447,7 @@ begin
     procedure
     begin
       Close;
-      if Assigned(GOnNavigateToQname) then GOnNavigateToQname(LQname, LLineN)
+      if Assigned(GOnNavigateToQname) then RunInMessageLoop(procedure begin GOnNavigateToQname(LQname, LLineN); end)
       else OpenSourceAt(LUnitName + '.pas', LLineN);
     end);
 end; // procedure
@@ -1540,7 +1544,7 @@ begin
     procedure
     begin
       Close;
-      if Assigned(GOnNavigateToQname) then GOnNavigateToQname(NavQName, NavLine);
+      if Assigned(GOnNavigateToQname) then RunInMessageLoop(procedure begin GOnNavigateToQname(NavQName, NavLine); end);
     end);
 end;
 

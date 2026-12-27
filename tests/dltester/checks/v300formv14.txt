@@ -1,0 +1,40 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV300RealignTest.BinaryStaysBinary
+TDLTV300RealignTest.FormGrowsToALimit
+TDLTV300RealignTest.IndexOld
+@TDLTV300RealignTest.Moves
+	.BesideCode
+	.BothSides
+	.Button
+	.Column
+	.Down
+	.Frame
+	.FreeRoom
+	.Grid
+	.NoHeight
+	.Rows
+	.Shift
+	.ToTheLeft
+	.Under
+TDLTV300RealignTest.PreviewWritesNothing
+@TDLTV300RealignTest.Refusals
+	.AcrossTheLine
+	.ClassNotKnown
+	.CodeSetsPlace
+	.Docked
+	.FormTooSmall
+	.FrameFile
+	.Heir
+	.HeirBeside
+	.MadeInCode
+	.NewFinding
+	.NotInThisFile
+	.NotSolved
+	.ParentKind
+	.ParentPlaces
+	.SizeNotKnown
+	.TiedByAnchor
+TDLTV300RealignTest.UndoGivesBackTheBytes
+TDLTV300RealignTest.Usage
+TDLTV300RealignTest.WrittenFormsLoadAsPlanned

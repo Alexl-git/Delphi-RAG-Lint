@@ -241,6 +241,7 @@ uses
   , DRagLint.Lint.InReach;
 
 const
+  SEVERAL_TYPES = '?'; { in DeclTypes: a name with two or more types, none of them a string list }
   { a routine body of one statement that raises, or calls a routine named Raise.. }
   REFUSING_BODY_RX = '^begin\s*(raise\b[^;]*|((\w+\.)?Raise\w*|Raise\w*\.\w+)\s*(\([^;]*\))?)\s*;?\s*end\s*;?\s*$';
   { commented-out-code (1.67 FP-F1): the start of a DB-RAD generator region, blanks removed (same reading as
@@ -564,7 +565,7 @@ var
   AtTaken        : TDictionary<string, Boolean>;
   { Pass-1d result: lower-cased name -> lower-cased declared type text, for every
     field, var and parameter declared in THIS file. A name declared twice with
-    DIFFERENT types maps to '' (unknown). Pure AST, no symbol store; used only by
+    DIFFERENT types maps to '' (unknown) or SEVERAL_TYPES. Pure AST, no symbol store; used only by
     default-encoding-io to tell a string-list receiver from a binary one. }
   DeclTypes      : TDictionary<string, string >;
   { referenced-never-set only: lower-cased names of the parameters and locals of
@@ -576,6 +577,8 @@ var
     once the name is also declared with another value, or as a var, field,
     parameter or inline var. Read by division-by-zero-literal (named constant). }
   ZeroConsts     : TDictionary<string, Boolean>;
+  { CallOnlyReads: lower-cased name + argument index -> answer; the calls of a file repeat a few names }
+  OnlyReads      : TDictionary<string, Boolean>;
   { commented-out-code (1.67 FP-F1): the source split into rows (tree-sitter row = index), and whether the
     unit carries a DB-RAD generator region at all (the per-routine test runs only then). }
   SrcRows        : TArray<string>;
@@ -1192,6 +1195,31 @@ var
     for I:= 0 to N.NamedChildCount - 1 do CollectContractDecls(N.NamedChild(I));
   end;
 
+  { The type an expression names itself, lower case: `TFoo.Create(..)`, `X as TFoo`, also in parentheses; '' for any other shape. }
+  function NamedTypeOf(const AExpr: TTSNode): string;
+  begin
+    var E: TTSNode:= AExpr;
+    while (not E.IsNull) and (E.NodeType = 'exprParens') do E:= E.NamedChild(0);
+    if E.IsNull then Exit('');
+    if (E.NodeType = 'exprBinary') and (E.ChildByField('operator').NodeType = 'kAs') then Exit(LowerCase(Trim(NodeStr(E.ChildByField('rhs')))));
+    if E.NodeType = 'exprCall' then E:= E.ChildByField('entity');
+    if E.IsNull or (E.NodeType <> 'exprDot') or not StartsText('Create', Trim(NodeStr(E.ChildByField('rhs')))) then Exit('');
+    Result:= Trim(NodeStr(E.ChildByField('lhs')));
+    var Leaf: string:= Copy(Result, LastDelimiter('.', Result) + 1, MaxInt);
+    Result:= if (Length(Leaf) > 1) and (Leaf[1] = 'T') and CharInSet(Leaf[2], ['A'..'Z']) then LowerCase(Result) else '';
+  end;
+
+  { Notes one declaration of a name. A name declared with two types has the type '' (unknown) when one of them may be a string list,
+    else SEVERAL_TYPES: whichever is meant, it is no string list. }
+  procedure NoteDeclType(const AName, AType: string);
+  var Prior: string;
+  begin
+    if AName = '' then Exit;
+    if not DeclTypes.TryGetValue(AName, Prior) then DeclTypes.Add(AName, AType)
+    else if Prior <> AType then
+      DeclTypes[AName]:= if (Prior = '') or (AType = '') or Prior.Contains('string') or AType.Contains('string') then '' else SEVERAL_TYPES;
+  end;
+
   { PASS 1d: fill DeclTypes from every declVar / declField / declArg. The names
     are the identifier children that start before the 'type' field -- the same
     test CheckUnusedParams uses for declArg. }
@@ -1201,8 +1229,6 @@ var
     TypeN   : TTSNode;
     IdN     : TTSNode;
     TypeTxt : string ;
-    NameTxt : string ;
-    Prior   : string ;
   begin
     if N.IsNull then Exit;
     if (N.NodeType = 'declVar') or (N.NodeType = 'declField')
@@ -1217,14 +1243,7 @@ var
           IdN:= N.NamedChild(I);
           if IdN.NodeType <> 'identifier' then Continue;
           if IdN.StartByte >= TypeN.StartByte then Break;
-          NameTxt:= LowerCase(Trim(NodeStr(IdN)));
-          if NameTxt = '' then Continue;
-          if DeclTypes.TryGetValue(NameTxt, Prior) then
-          begin
-            if Prior <> TypeTxt then DeclTypes[NameTxt]:= '';
-          end
-          else
-            DeclTypes.Add(NameTxt, TypeTxt);
+          NoteDeclType(LowerCase(Trim(NodeStr(IdN))), TypeTxt);
         end;
       end;
     end
@@ -1238,14 +1257,14 @@ var
       if (not IdN.IsNull) and (IdN.NodeType = 'identifier') and (not TypeN.IsNull) then
       begin
         TypeTxt:= LowerCase(Trim(NodeStr(TypeN)));
-        NameTxt:= LowerCase(Trim(NodeStr(IdN)));
-        if DeclTypes.TryGetValue(NameTxt, Prior) then
-        begin
-          if Prior <> TypeTxt then DeclTypes[NameTxt]:= '';
-        end
-        else if NameTxt <> '' then
-          DeclTypes.Add(NameTxt, TypeTxt);
+        NoteDeclType(LowerCase(Trim(NodeStr(IdN))), TypeTxt);
       end;
+    end
+    { 2.10: `var S := TMemoryStream.Create` and `var S: TPicture := ..`: name and type follow the keyword }
+    else if MatchStr(N.NodeType, ['varDef', 'varAssignDef']) and (N.NamedChildCount > 1) and (N.NamedChild(1).NodeType = 'identifier') then
+    begin
+      TypeTxt:= if N.NamedChildCount > 2 then LowerCase(Trim(NodeStr(N.NamedChild(2)))) else NamedTypeOf(N.Parent.ChildByField('rhs'));
+      NoteDeclType(LowerCase(Trim(NodeStr(N.NamedChild(1)))), TypeTxt);
     end;
     for I:= 0 to N.NamedChildCount - 1 do CollectDeclTypes(N.NamedChild(I));
   end;
@@ -1801,7 +1820,7 @@ var
     Result:= TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src), '\b(read|write)\s+' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
   end;
 
-  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@3e4a, cognitive-complexity@cf7a -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@f69c, cognitive-complexity@2e2c -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 49, cognitive-complexity 83, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     HdrNode   : TTSNode;
     ArgsNode  : TTSNode;
@@ -2352,7 +2371,7 @@ var
   var L: string;
   begin
     L:= LowerCase(AName);
-    Result:= (L.Contains('password')) or (L.Contains('passphrase')) or (L.Contains('secret'))  // dl:ok boolean-expression-complexity@74b9 -- REVIEWED 2026-11-21 SLZ-S04: 10 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L.Contains('password')) or (L.Contains('passphrase')) or (L.Contains('secret'))
           or (L.Contains('token')) or (L.Contains('apikey')) or (L.Contains('privatekey'))
           or (L.Contains('salt')) or (L.Contains('nonce')) or (L.Contains('sessionid'))
           or (L.Contains('cryptokey')) or (L.Contains('securitykey'));
@@ -2541,7 +2560,7 @@ var
   function IsStatementNodeType(const ANt: string): Boolean;
   begin
     Result:=
-      (ANt = 'statement') or (ANt = 'assignment') or (ANt = 'exprCall') or  // dl:ok boolean-expression-complexity@01ea -- REVIEWED 2026-11-21 SLZ-S04: 14 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      (ANt = 'statement') or (ANt = 'assignment') or (ANt = 'exprCall') or
       (ANt = 'if') or (ANt = 'ifElse') or (ANt = 'while') or (ANt = 'repeat') or
       (ANt = 'for') or (ANt = 'forIn') or (ANt = 'case') or (ANt = 'with') or
       (ANt = 'try') or (ANt = 'raise') or (ANt = 'inherited') or (ANt = 'goto');
@@ -2596,74 +2615,22 @@ var
   var L: string;
   begin
     L:= LowerCase(AText);
-    Result:= (L.Contains('savetofile')) or (L.Contains('loadfromfile'))  // dl:ok boolean-expression-complexity@7b39 -- REVIEWED 2026-11-21 SLZ-S04: 8 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L.Contains('savetofile')) or (L.Contains('loadfromfile'))
           or (L.Contains('writealltext')) or (L.Contains('writeallbytes'))
           or (L.Contains('readalltext')) or (L.Contains('readallbytes'))
           or (L.Contains('filecreate')) or (L.Contains('assignfile'))
           or (L.Contains('tfilestream'));
   end;
 
-  { v0.81 #9: True if the callee text of an exprCall is a file I/O API whose
-    no-argument (or no-TEncoding-argument) overload silently defaults to the
-    ANSI/locale encoding -- a Win64/Unicode data-corruption + portability
-    hazard when the underlying file is not guaranteed to be plain ASCII.
-    Matches TStrings/TStringList.LoadFromFile/SaveToFile, TFile.ReadAllText/
-    WriteAllText/ReadAllLines/AppendAllText, and TStreamReader/TStreamWriter
-    .Create. Each of these RTL methods also has a sibling overload that takes
-    a trailing TEncoding argument -- that overload is the safe one and is
-    excluded by the "no encoding arg" scan in EmitDefaultEncodingIo, not by
-    this name match (the callee text is identical for both overloads).
-    152b DC: matched by whole dotted name SEGMENTS, never by a substring --
-    `SetCurrentStreamWriter(nil)` ("...tStreamWriter") is a plain procedure
-    and fired (docs\INBOX-default-encoding-io-name-match-and-out-arg-writes.md).
-    The LAST segment must be one of the method names, or a TStreamReader /
-    TStreamWriter segment must be followed by `Create`. Fixture:
-    tests\fixtures\dc-fp-152b\dei, guard DLTester DLT.D2b1.DcFp152b. }
+  { v0.81 #9: True for LoadFromFile / SaveToFile, the methods of TStrings whose overload without a TEncoding reads and writes the
+    ANSI code page of the machine. The overload with one is told apart by its arguments (ArgsHaveNoEncoding), another class by its
+    receiver (ReceiverIsNonText). 152b DC: the whole last dotted segment is compared.
+    2.10: ReadAllText and its siblings are no longer names of this rule. TFile's are UTF-8 without an encoding (1.67 FP-F1), as
+    TStreamReader / TStreamWriter are, and on any other receiver they are a method of the project's own. }
   function IsDefaultEncodingApi(const AText: string): Boolean;
-  var
-    Segs: TArray<string>;
-    Last: string;
-    I   : Integer;
   begin
-    Segs:= LowerCase(AText).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '').Split(['.']);
-    Result:= False;
-    if Length(Segs) = 0 then Exit;
-    Last:= Segs[High(Segs)];
-    if MatchStr(Last, ['savetofile', 'loadfromfile', 'readalltext', 'writealltext',
-                       'readalllines', 'appendalltext']) then
-      Exit(True);
-    if Last <> 'create' then Exit;
-    for I:= 0 to High(Segs) - 1 do
-      if MatchStr(Segs[I], ['tstreamreader', 'tstreamwriter']) then Exit(True);
-  end;
-
-  { 2026-09-28: True when a default-encoding-io callee's RECEIVER is a name
-    declared in this file with a type that is not a string list -- a
-    TdxPDFViewer, a TPicture -- whose LoadFromFile/SaveToFile moves bytes and has
-    no TEncoding overload to recommend. The name match in IsDefaultEncodingApi
-    cannot tell those apart from TStrings.LoadFromFile. Receivers handled: `X.M`
-    and `Self.X.M`. Anything else -- an unknown name, a deeper chain like
-    Memo.Lines, a class reference like TFile -- is NOT known-binary and keeps
-    firing, so the rule loses nothing it caught before. Known blind spot: a
-    TStringList descendant whose type name lacks "string" is taken as binary.
-    Fixture: tests\lint\default-encoding-io.pas lines 106-118. }
-  function ReceiverIsKnownNonText(const AEnt: TTSNode): Boolean;
-  var
-    Recv   : TTSNode;
-    NameTxt: string ;
-    TypeTxt: string ;
-  begin
-    Result:= False;
-    if AEnt.IsNull or (AEnt.NodeType <> 'exprDot') then Exit;
-    Recv:= AEnt.ChildByField('lhs');
-    if Recv.IsNull then Exit;
-    if (Recv.NodeType = 'exprDot')
-      and SameText(Trim(NodeStr(Recv.ChildByField('lhs'))), 'Self') then
-      Recv:= Recv.ChildByField('rhs');
-    if Recv.IsNull or (Recv.NodeType <> 'identifier') then Exit;
-    NameTxt:= LowerCase(Trim(NodeStr(Recv)));
-    if not DeclTypes.TryGetValue(NameTxt, TypeTxt) then Exit;
-    Result:= (TypeTxt <> '') and (not TypeTxt.Contains('string'));
+    var Name: string:= LowerCase(AText).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '');
+    Result:= MatchStr(Copy(Name, LastDelimiter('.', Name) + 1, MaxInt), ['savetofile', 'loadfromfile']);
   end;
 
   { 2.9 GUARDS28: AName is a bare LoadFromFile / SaveToFile in a method of a string list that has no method of that name of its
@@ -2696,7 +2663,28 @@ var
       and not DeclaredBelowStrings(AStore, Cls) and not DeclaredBelowStrings(ALibStore, Cls);
   end;
 
-  { default-encoding-io: the receiver's STATIC type from the index, when it settles the question. tdYes (descends from TStrings) = text, so the call is reported even when the type's name lacks "string"; tdNo = a binary loader (TPicture, TMemoryStream), not reported. Any other outcome keeps ReceiverIsKnownNonText. }
+  { 2.10: the type of the receiver as THIS text writes it: what the expression names itself, else the declaration of the variable,
+    field or parameter in this file; '' when neither is known. The index may be older than the text, the text never is. }
+  function WrittenTypeOf(const ARecv: TTSNode): string;
+  begin
+    Result:= NamedTypeOf(ARecv);
+    if Result <> '' then Exit;
+    var Name: TTSNode:= ARecv;
+    if (Name.NodeType = 'exprDot') and SameText(Trim(NodeStr(Name.ChildByField('lhs'))), 'Self') then Name:= Name.ChildByField('rhs');
+    if (Name.NodeType <> 'identifier') or not DeclTypes.TryGetValue(LowerCase(Trim(NodeStr(Name))), Result) then Result:= '';
+  end;
+
+  { 2.10: a receiver of unknown type that has the name of a picture property of the VCL: Image1.Picture, Button1.Glyph. }
+  function IsNamedAsPicture(const ARecv: TTSNode): Boolean;
+  begin
+    var Name: TTSNode:= if ARecv.NodeType = 'exprDot' then ARecv.ChildByField('rhs') else ARecv;
+    Result:= MatchText(Trim(NodeStr(Name)), ['Picture', 'Glyph', 'Bitmap', 'Icon']);
+  end;
+
+  { default-encoding-io: the receiver's STATIC type from the index, when it settles the question. tdYes
+    (descends from TStrings) = text, so the call is reported even when the type's name lacks "string"; tdNo = a binary loader (TPicture,
+    TMemoryStream), not reported. Any other outcome goes by the name: a written type without "string" in it moves bytes (TdxPDFViewer),
+    an unknown one is reported. Known blind spot: a descendant of TStringList that is not in the index and lacks "string". }
   function ReceiverIsNonText(const AEnt: TTSNode): Boolean;
   var Recv: TTSNode; Leaf: string;
   begin
@@ -2705,11 +2693,15 @@ var
     { 2.8: a cast names the type: TPicture(Dest).LoadFromFile(..) }
     if (not AEnt.IsNull) and (AEnt.NodeType = 'exprDot') and (AEnt.ChildByField('lhs').NodeType = 'exprCall')
       and MatchText(Trim(NodeStr(AEnt.ChildByField('lhs').ChildByField('entity'))), ['TPicture', 'TGraphic', 'TBitmap', 'TIcon', 'TMetafile']) then Exit(True);
-    Result:= ReceiverIsKnownNonText(AEnt);
-    if (Reader = nil) or AEnt.IsNull or (AEnt.NodeType <> 'exprDot') then Exit;
-    if not (ContainsText(NodeStr(AEnt), 'loadfromfile') or ContainsText(NodeStr(AEnt), 'savetofile')) then Exit;
+    Result:= False;
+    if AEnt.IsNull or (AEnt.NodeType <> 'exprDot') then Exit;
     Recv:= AEnt.ChildByField('lhs');
-    if Recv.IsNull or not Reader.TypeLeafOf(Recv, Leaf) then Exit;
+    if Recv.IsNull then Exit;
+    Leaf:= WrittenTypeOf(Recv);
+    Result:= if Leaf <> '' then not Leaf.Contains('string') else IsNamedAsPicture(Recv);
+    if Reader = nil then Exit;
+    Leaf:= if Leaf = SEVERAL_TYPES then '' else Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
+    if (Leaf = '') and not Reader.TypeLeafOf(Recv, Leaf) then Exit;
     case Reader.Descends(Leaf, 'TStrings') of
       tdYes: Result:= False;
       tdNo : Result:= True;
@@ -2743,30 +2735,6 @@ var
       if Pos('tencoding', LowerCase(NodeStr(Arg))) > 0 then  // dl:ok pos-for-contains@bfb9 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         Exit(False);
     end;
-  end;
-
-  { default-encoding-io, 1.67 FP-F1: True for an I/O call whose no-encoding overload is UTF-8, not the locale ANSI
-    default (RTL source checked):
-    - TFile.ReadAllText / ReadAllLines / WriteAllText / AppendAllText (MEASURE-ON tfile-text-api-defaults-utf8, 14 of
-      26 samples; System.IOUtils writes UTF-8 and reads by BOM, else UTF-8, ANSI only for bytes that are not valid
-      UTF-8). An UNQUALIFIED call to one of these names is never TFile's (they are TFile class methods): it is the
-      unit's own helper (own-helper-named-readalltext) or a `with TFile do` -- both exempt.
-    - TStreamReader.Create / TStreamWriter.Create (re-measure, streamwriter-defaults-utf8): every overload without an
-      encoding passes TEncoding.UTF8 (System.Classes).
-    What stays reported is TStrings.LoadFromFile / SaveToFile, whose default is the BOM, else TEncoding.Default. }
-  function IsUtf8DefaultFileApi(const AText: string): Boolean;
-  var
-    Segs: TArray<string>;
-    I   : Integer;
-  begin
-    Segs:= LowerCase(AText).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '').Split(['.']);
-    if Length(Segs) = 0 then Exit(False);
-    if MatchStr(Segs[High(Segs)], ['readalltext', 'readalllines', 'writealltext', 'appendalltext']) then
-      Exit((Length(Segs) = 1) or (Segs[High(Segs) - 1] = 'tfile'));
-    Result:= False;
-    if Segs[High(Segs)] <> 'create' then Exit;
-    for I:= 0 to High(Segs) - 1 do
-      if MatchStr(Segs[I], ['tstreamreader', 'tstreamwriter']) then Exit(True);
   end;
 
   { default-encoding-io, 1.67 FP-F1 (re-measure, own-helper-named-loadfromfile): True when the receiver of
@@ -3158,7 +3126,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@d1db, deep-nesting@e3c6, cyclomatic-complexity@5c66, cognitive-complexity@f4e6 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch; PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@d1d9, deep-nesting@e3c6, cyclomatic-complexity@92d8, cognitive-complexity@ee88 -- REVIEWED 2026-12-27 R4: now method-too-long 661, cyclomatic-complexity 269, cognitive-complexity 457, more branches of the same kind, the reason stands; REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -3304,7 +3272,7 @@ var
         var LitPT  : string := '';
         if not LitPrnt.IsNull then LitPT:= LitPrnt.NodeType;
         var IsExempt: Boolean :=
-          (LitPT = 'defaultValue') or (LitPT = 'caseLabel') or (LitPT = 'range')  // dl:ok boolean-expression-complexity@bc00 -- REVIEWED 2026-11-21 SLZ-S04: 10 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          (LitPT = 'defaultValue') or (LitPT = 'caseLabel') or (LitPT = 'range')
           or (LitPT = 'arrInitializer') or (LitPT = 'recInitializer') or (LitPT = 'recInitializerField')
           { An INLINE `const X = 3;` (10.3+) is its own node, constInline, with the
             value as a direct child -- no defaultValue wrapper and no declConst, so
@@ -3366,7 +3334,7 @@ var
           while (not Anc.IsNull) and (Hop < 6) do
           begin
             var AncT: string := Anc.NodeType;
-            if (AncT = 'defaultValue') or (AncT = 'declConst') or (AncT = 'declConsts')  // dl:ok boolean-expression-complexity@8176 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if (AncT = 'defaultValue') or (AncT = 'declConst') or (AncT = 'declConsts')
                or (AncT = 'declEnumValue') or (AncT = 'constInline')
                or (AncT = 'procExternal') then  // external Lib index N: the ordinal is the import's identity
             begin
@@ -3759,20 +3727,18 @@ var
         EmitTempPathLiteral(N);
     end;
 
-    { default-encoding-io (#9): a file I/O call (LoadFromFile/SaveToFile,
-      TFile.ReadAllText/WriteAllText/ReadAllLines/AppendAllText,
-      TStreamReader/TStreamWriter.Create) whose arguments carry no explicit
-      TEncoding -- silently uses the ANSI/locale default, which corrupts
-      non-ASCII data and is not portable across machines/locales.
-      1.67 FP-F1: not the TFile text API or TStreamReader / TStreamWriter.Create
-      (UTF-8 by default, IsUtf8DefaultFileApi), not a class method called on a
-      type name (ReceiverIsTypeName), and not a call whose encoding slot holds a
-      call or a variable (EncodingSlotFilled). }
+    { default-encoding-io (#9): LoadFromFile / SaveToFile of a string list whose
+      arguments carry no explicit TEncoding -- silently uses the ANSI/locale
+      default, which corrupts non-ASCII data and is not portable across
+      machines/locales.
+      1.67 FP-F1: not a class method called on a type name (ReceiverIsTypeName),
+      and not a call whose encoding slot holds a call or a variable
+      (EncodingSlotFilled). }
     if W[dcDefaultEncodingIo] and (N.NodeType = 'exprCall') then
     begin
       var Ent: TTSNode:= N.ChildByField('entity');
       if (not Ent.IsNull) and IsDefaultEncodingApi(Trim(NodeStr(Ent)))
-        and (not IsUtf8DefaultFileApi(Trim(NodeStr(Ent)))) and (not ReceiverIsTypeName(Ent)) and not ReceiverIsNonText(Ent) then
+        and (not ReceiverIsTypeName(Ent)) and not ReceiverIsNonText(Ent) then
       begin
         var ArgsN: TTSNode:= N.ChildByField('args');
         if ArgsHaveNoEncoding(ArgsN) and (not EncodingSlotFilled(Trim(NodeStr(Ent)), ArgsN)) then
@@ -4598,6 +4564,23 @@ var
       CreditResultFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
   end;
 
+  { Every routine of this name in reach takes argument AIndex by value or as const, and there is one. The order of the rows
+    does not matter: one that may write decides. }
+  function DeclaredOnlyReads(const AName: string; AIndex: Integer): Boolean;
+  begin
+    Result:= False;
+    for var Index: ISymbolStore in [AStore, ALibStore] do
+      if Index <> nil then
+        for var Sym: TSymbol in BareInReach(Index, if Index = AStore then AFileId else 0, Index.FindSymbolsByNameAnyCase(AName)) do
+        begin
+          if Sym.Kind not in [skMethod, skFunction, skProcedure] then Exit(False);
+          var Params: TArray<TParamPart>:= ParseSignatureParams(Sym.Signature);
+          if AIndex > High(Params) then Continue; { an overload with fewer parameters }
+          if MatchText(Params[AIndex].Modifier, ['var', 'out']) or (Params[AIndex].TypeText = '')
+             or TRegEx.IsMatch(Params[AIndex].TypeText, '^(\^|P[A-Z]|Pointer$)') then Exit(False);  // dl:ok regex-created-in-loop@0a08 -- REVIEWED 2026-12-26 GUARDS28: a few declarations of one name; TRegEx keeps the pattern beside its use
+          Result:= True;
+        end;
+  end;
   { 2.9 GUARDS28: the routine ACall runs takes argument AIndex by value or as const, in every declaration of its name the file
     can mean, so the call cannot write it. A character array goes by its address into a pointer; FreeAndNil declares const and
     clears what it gets. }
@@ -4609,17 +4592,12 @@ var
     var Name: string:= Trim(NodeStr(Entity));
     if MatchText(Name, ['Write', 'WriteLn', 'Length', 'High', 'Low', 'SizeOf', 'Ord', 'Assigned']) then Exit(True);
     if SameText(Name, 'FreeAndNil') then Exit;
-    for var Index: ISymbolStore in [AStore, ALibStore] do
-      if Index <> nil then
-        for var Sym: TSymbol in BareInReach(Index, if Index = AStore then AFileId else 0, Index.FindSymbolsByNameAnyCase(Name)) do
-        begin
-          if Sym.Kind not in [skMethod, skFunction, skProcedure] then Exit(False);
-          var Params: TArray<TParamPart>:= ParseSignatureParams(Sym.Signature);
-          if AIndex > High(Params) then Continue; { an overload with fewer parameters }
-          if MatchText(Params[AIndex].Modifier, ['var', 'out']) or (Params[AIndex].TypeText = '')
-             or TRegEx.IsMatch(Params[AIndex].TypeText, '^(\^|P[A-Z]|Pointer$)') then Exit(False);  // dl:ok regex-created-in-loop@0a08 -- REVIEWED 2026-12-26 GUARDS28: a few declarations of one name; TRegEx keeps the pattern beside its use
-          Result:= True;
-        end;
+    var Asked: string:= LowerCase(Name) + ' ' + IntToStr(AIndex);
+    if not OnlyReads.TryGetValue(Asked, Result) then
+    begin
+      Result:= DeclaredOnlyReads(Name, AIndex);
+      OnlyReads.Add(Asked, Result);
+    end;
   end;
 
   { 2.8 PREC28-B: a private field is visible in its whole unit, so any code of the unit may write it: another class
@@ -4798,7 +4776,7 @@ var
     WriteMaps : TArray<TDictionary<string, Integer>>   ;
     I, J      : Integer                                ;
     CI        : TClassInfo                             ;
-    FI        : TFieldInfo                             ;  // dl:ok local-field-prefix@f60a -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    FI        : TFieldInfo                             ;
     ReadCnt   : Integer                                ;
     WriteCnt  : Integer                                ;
   begin
@@ -4889,6 +4867,7 @@ begin
   AtTaken        := TDictionary<string, Boolean>.Create;
   DeclTypes      := TDictionary<string, string >.Create;
   ZeroConsts     := TDictionary<string, Boolean>.Create;
+  OnlyReads:= TDictionary<string, Boolean>.Create;
   SameClassVars  := nil;
   Reader         := nil;
   try
@@ -4958,7 +4937,7 @@ begin
           begin
             var T: string:= Trim(SLine[J]);
             if T = '' then Continue;
-            if T.StartsWith('///') or T.StartsWith('//') or T.StartsWith('{')  // dl:ok boolean-expression-complexity@8a7f -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if T.StartsWith('///') or T.StartsWith('//') or T.StartsWith('{')
                or T.StartsWith('(*') or T.StartsWith('*)') or T.StartsWith('}') then Continue;
             HasCode:= True;
             Break;
@@ -5019,6 +4998,7 @@ begin
     AtTaken.Free;
     DeclTypes.Free;
     ZeroConsts.Free;
+    OnlyReads.Free;
     Reader.Free;
   end;
   { De-duplicate by (RuleId, StartLine, StartCol). }

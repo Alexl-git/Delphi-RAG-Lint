@@ -94,7 +94,6 @@ type
     procedure CodeMapClick(const pEvent: TChartEvent);
     function PickedPage: Integer;
     procedure OpenSource(const pFile: string; pLine: Integer);
-    function FindViewHost: string;
     function IndexArgs(pWithProject: Boolean): string;
     function ShownPage: string;
     function ShownArgs: string;
@@ -123,6 +122,9 @@ type
     /// <param name="pPage">The .html file.</param>
     /// <param name="pTitle">The tab title.</param>
     procedure ShowPage(const pPage, pTitle: string);
+    /// <summary>The chart viewer this window uses.</summary>
+    /// <returns>Full path of drag-lint-view.exe: ViewHostHint, else beside the console, else beside the engine; '' = not there.</returns>
+    function FindViewHost: string;
     /// <summary>Draws the chart on screen again.</summary>
     procedure RefreshShown;
     /// <summary>A path of drag-lint-view.exe that wins over the one beside the console or the engine (--view-host).</summary>

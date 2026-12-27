@@ -4861,8 +4861,13 @@ begin
       if (Length(FWalkFilter.IncludeOnly) > 0) and (not TGlob.MatchesAny(FBaseName, FWalkFilter.IncludeOnly)) then Continue;
       { v0.45: ignore-file gate (highest precedence). }
       if (FIgnoreStack <> nil) and FIgnoreStack.IsIgnored(F, False) then Continue;
-      { Count-only pass: this file passed every admission rule above, so it is
-        exactly one unit of the denominator. Counting HERE rather than at the
+      { 2.10 R6: C / C++ under the name .inc is no Delphi source; it was parsed into garbage and linted. }
+      if IsCSourceInclude(F) then
+      begin
+        if not FCountOnly then Writeln(Format('  SKIP %s: C / C++ source, not Delphi', [F]));
+        Continue;
+      end;
+      { Count-only pass: this file passed every admission rule above, so it is        exactly one unit of the denominator. Counting HERE rather than at the
         top of the loop is the whole point -- a file excluded by a glob or an
         ignore rule has already been skipped by a Continue and must not count. }
       if FCountOnly then

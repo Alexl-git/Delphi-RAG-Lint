@@ -1,0 +1,92 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV300R4SecondTest.Encoding_PictureWithoutIndex
+	.Glyph
+	.Lines
+	.Picture
+	.Picture of the class itself
+	.a string list with that name
+TDLV300R4SecondTest.FixCount_NestedParentheses
+TDLV300R4SecondTest.Marker_InventedHash
+@TDLV300R4SecondTest.NoCompileGate_Refused
+	.nested-with
+	.redundant-cast
+	.with-statement
+@TDLV300R4SecondTest.Thread_WhatLeavesTheHandler
+	.every exception
+	.every exception, no variable
+	.kept inside a handler of one class
+	.logged and raised
+	.no handler
+	.nothing done
+	.one class and else
+	.one class and the rest
+	.one class only
+	.one class only, in a loop
+	.raise alone
+	.raised in the else part
+	.raised to an outer handler
+	.raised under a condition
+TDLV300R4SecondTest.Workspace_AddKeepsMembers
+TDLV300R4Test.ClassWalk_EachFormByItsUses
+TDLV300R4Test.Encoding_TextWinsOverAnOldIndex
+@TDLV300R4Test.Encoding_TheClassDecides
+	.a cast to TStrings
+	.a cast to a stream
+	.a method of an own class
+	.a stream made in place
+	.a stream, inline
+	.a stream, inline with its type
+	.a string list
+	.a string list made in place
+	.a string list, inline
+	.two types and no string list
+	.two types and one is a string list
+@TDLV300R4Test.FontPage_FindsTheComponent
+	.a component without a name
+	.as Delphi writes it
+	.blanks before the colon
+	.no blank after it
+TDLV300R4Test.FormMarker_AllowWritesTheUnit
+TDLV300R4Test.FormMarker_DisableWritesTheUnit
+@TDLV300R4Test.FormMarker_OnTheField
+	.binary form
+	.text form
+TDLV300R4Test.FormMarker_Places
+@TDLV300R4Test.Format_OnlyPascal
+	.FireMonkey form
+	.Kylix form
+	.form
+	.form in capitals
+	.no extension
+	.project file
+	.text
+@TDLV300R4Test.Format_TakesPascal
+	.capitals
+	.include
+	.package
+	.program
+	.unit
+TDLV300R4Test.Lock_OtherFileIsFree
+TDLV300R4Test.Lock_ShortName
+TDLV300R4Test.Lock_SubstDrive
+TDLV300R4Test.Lock_UncPath
+@TDLV300R4Test.OwnUnit_KeepsMixedLineEnds
+	.both kinds
+	.one kind of line end
+@TDLV300R4Test.Package_RequiredUnitIsNoMember
+	.a .dpk alone
+	.with a .dproj
+@TDLV300R4Test.Reconcile_NamesTheLooseUnitOnly
+	.a .dpk alone
+	.with a .dproj
+@TDLV300R4Test.TickCount_MixedDifference
+	.a variable that holds no reading
+	.both signed
+	.both unsigned
+	.compared
+	.cut to 32 bits by a cast
+	.cut to 32 bits by the variable
+	.in parentheses
+	.kept in an Int64
+TDLV300R4Test.WriteOnlyLocal_FixTakesTheComment

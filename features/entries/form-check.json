@@ -1,0 +1,108 @@
+{
+  "id": "form-check",
+  "title": "Form Check",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.10.0",
+  "summary": "Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form",
+  "intro": "Read this when you want to see what is wrong on a form instead of reading a list of line numbers: form-check draws each form from its form file and puts a numbered frame around every control with a finding.",
+  "help": {
+    "what": "`drag-lint form-check` runs all rules of the category `visual` on the forms of an indexed project and reports them form by form. `--html` writes a page with a picture of each form: a number in the list leads to the frame around the control and back. A page that is not open at the start has a picture of its own. Text and binary form files work alike.",
+    "when": "Use it after a change of a font or of texts, before a release, or when you take over old forms. For the same findings in a build script use `lint-all` with the rules of the category.",
+    "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```\n\nIn RAD Studio, **drag-lint > Form Check > This form** and **All forms of the project** show the same pages.",
+    "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries. `--font-change`, `--scale` and `--text-growth` show what a change would do, without writing it; `--pages <folder>` writes a page for each form."
+  },
+  "wikiPage": "form-check",
+  "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Form Check > This form",
+      "steps": ["Open the project and index it", "Select a form or its unit", "Choose drag-lint > Form Check > This form", "Click the line number of a finding: the form opens in the designer with the control selected"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Form Check > All forms of the project",
+      "steps": ["Open the project and index it", "Choose drag-lint > Form Check > All forms of the project", "Click a form in the list, then the line number of a finding"]
+    },
+    {
+      "type": "cli",
+      "verb": "form-check",
+      "usage": "drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "summary": "check all forms of this project."
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "summary": "the index of the project, named directly."
+        },
+        {
+          "name": "--form",
+          "arg": "<name>",
+          "summary": "only the form with this name or unit name."
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file.sqlite|none>",
+          "summary": "the index of the component libraries; none = work without one."
+        },
+        {
+          "name": "--html",
+          "arg": "<file>",
+          "summary": "write one page with a picture of each form."
+        },
+        {
+          "name": "--pages",
+          "arg": "<folder>",
+          "summary": "write a page of its own for every form, also without findings; the JSON names it."
+        },
+        {
+          "name": "--font-change",
+          "arg": "<Old[:size]=New[:size]>",
+          "summary": "what if: another font, with a size for both or for none; nothing is written."
+        },
+        {
+          "name": "--scale",
+          "arg": "<percent>",
+          "summary": "what if: another screen scaling, 50 to 500."
+        },
+        {
+          "name": "--text-growth",
+          "arg": "<percent>",
+          "summary": "what if: longer texts, as in a translation, 1 to 300."
+        },
+        {
+          "name": "--json",
+          "summary": "print the findings as JSON, with the rectangle of each control."
+        }
+      ],
+      "helpOrder": 142,
+      "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "What happens to my forms with another font, at 150 % screen scaling, or with longer texts?",
+      "command": "drag-lint form-check --project <App.dproj> --font-change \"Tahoma:8=Segoe UI:9\" --html forms.html"
+    },
+    {
+      "ask": "What is wrong with the layout of my forms?",
+      "command": "drag-lint form-check --project <App.dproj> --html forms.html"
+    },
+    {
+      "ask": "Which controls of this form have a problem, and where are they?",
+      "command": "drag-lint form-check <Form.dfm> --json"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.9.0",
+    "surfaceHash": "5f0e4f8a5c465e8b22eea5111e9b1a79b75adccfd9424aaead0eb80da0eb8e8c"
+  }
+}

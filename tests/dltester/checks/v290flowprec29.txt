@@ -10,3 +10,8 @@
 	.object-leak
 	.used-before-assignment
 TDLTV290FlowPrec29Test.UnknownCalleeIsNoProof
+TDLTV290OneTextTest.LanguageServerAsksAgainAfterASave
+TDLTV290OneTextTest.LintAsksAgainAfterAFix
+@TDLTV290OneTextTest.TwoUnitsOfOneName
+	.four jobs
+	.one job

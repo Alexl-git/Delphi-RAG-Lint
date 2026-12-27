@@ -1,0 +1,37 @@
+{
+  "id": "v300-visual-outside",
+  "title": "Controls that reach outside their parent (rule)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.10.0",
+  "summary": "Reports a control that reaches past the edge of its parent, or lies wholly outside it, where a larger window cannot show the rest",
+  "intro": "Read this to see when a control counts as outside its parent, when the rule is silent, and what it found in real forms.",
+  "help": {
+    "what": "One lint rule, on, in the category visual: dfm-control-outside-parent. It compares the place of each control with the client area of its parent (form, panel, group box, tab sheet, one panel of a TDBCtrlGrid). A side counts only when a larger window cannot show the rest.",
+    "when": "Use it after a panel or form was made smaller, after a font or scaling change, and before a release. No form has to be opened.",
+    "example": "drag-lint lint-all --db App.sqlite --rule dfm-control-outside-parent",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a parent is unknown and the rule is silent there. --json prints the findings as JSON."
+  },
+  "wikiPage": "visual-outside",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule dfm-control-outside-parent"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which controls does the user never see, or only in part, because they lie outside their panel or form?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-control-outside-parent"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+  }
+}

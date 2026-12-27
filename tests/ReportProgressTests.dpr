@@ -33,7 +33,8 @@ uses
   DragLint.Plugin.CliAsync in '..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
   DragLint.Plugin.ReportProgress in '..\src\delphi-plugin\DragLint.Plugin.ReportProgress.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DragLint.Plugin.MessageLoop in '..\src\delphi-plugin\DragLint.Plugin.MessageLoop.pas';
 
 const
   BLOCK_LIMIT_MS  = 300;    { a call that "never waits" returns well inside this }
@@ -64,13 +65,26 @@ begin
   end;
 end;
 
+{ What the message loop of RAD Studio does in one turn: the calls of the threads, then the window messages. }
+procedure PumpOnce(AMs: Integer);
+var
+  Msg: TMsg;
+begin
+  CheckSynchronize(AMs);
+  while PeekMessage(Msg, 0, 0, 0, PM_REMOVE) do
+  begin
+    TranslateMessage(Msg);
+    DispatchMessage(Msg);
+  end;
+end;
+
 function PumpUntil(const ACond: TFunc<Boolean>; AMs: Cardinal): Boolean;
 var
   T0: UInt64;
 begin
   T0:= GetTickCount64;
   repeat
-    CheckSynchronize(POLL_MS);
+    PumpOnce(POLL_MS);
     Result:= ACond();
   until Result or (GetTickCount64 - T0 >= AMs);
 end;

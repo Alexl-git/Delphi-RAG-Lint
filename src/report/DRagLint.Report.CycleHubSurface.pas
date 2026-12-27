@@ -1592,9 +1592,9 @@ begin
       for var P in Files do
       begin
         if not pNoBackup then Backup(P.Key);
-        TFile.WriteAllBytes(P.Key, EncodeSource(P.Value, EncodingOf(P.Key)));
+        TFile.WriteAllBytes(P.Key, EncodeSource(P.Value, EncodingOf(P.Key), P.Key));
       end;
-      TFile.WriteAllBytes(pPlan.SurfacePath, EncodeSource(pPlan.SurfaceText, EncodingOf(pPlan.HubPath)));
+      TFile.WriteAllBytes(pPlan.SurfacePath, EncodeSource(pPlan.SurfaceText, EncodingOf(pPlan.HubPath), pPlan.SurfacePath));
       pMessage:= Format('written: %d files + new `%s`%s', [Files.Count, ExtractFileName(pPlan.SurfacePath),
         if pNoBackup then ' (no backups)' else ' (.BCK<n> backups beside them)']);
       Result:= True;
@@ -1921,16 +1921,16 @@ begin
     if not Plan.Breaks then Result.Why:= Format('the group stays -- %d spoke->hub edges remain', [Plan.EdgesLeft]);
     { the same files, in the same encodings, as Write }
     Result.Paths   := [Plan.HubPath];
-    Result.Contents:= [EncodeSource(Plan.HubNewText, Planner.EncodingOf(Plan.HubPath))];
+    Result.Contents:= [EncodeSource(Plan.HubNewText, Planner.EncodingOf(Plan.HubPath), Plan.HubPath)];
     for var S in Plan.Spokes do
       if S.Refusal = '' then
       begin
         Result.Paths   := Result.Paths + [S.Path];
-        Result.Contents:= Result.Contents + [EncodeSource(S.NewText, Planner.EncodingOf(S.Path))];
+        Result.Contents:= Result.Contents + [EncodeSource(S.NewText, Planner.EncodingOf(S.Path), S.Path)];
       end;
     Result.NewUnit   := Plan.SurfaceUnit;
     Result.NewPath   := Plan.SurfacePath;
-    Result.NewContent:= EncodeSource(Plan.SurfaceText, Planner.EncodingOf(Plan.HubPath));
+    Result.NewContent:= EncodeSource(Plan.SurfaceText, Planner.EncodingOf(Plan.HubPath), Plan.SurfacePath);
   finally
     Lines.Free;
     Planner.Free;

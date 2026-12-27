@@ -15,6 +15,14 @@ uses
 /// dropped.</remarks>
 procedure RunInMessageLoop(const pWork: TProc);
 
+/// <summary>Hands the end of a worker thread to the message loop of the main thread: the way to show a box or a dialog with a
+/// result.</summary>
+/// <param name="pWork">The routine that shows it.</param>
+/// <remarks>Any thread; does not wait. A box opened inside TThread.Synchronize or TThread.Queue stops RAD Studio for 10 seconds and
+/// ends in "Unexpected wait result 4" when its minimap waits for its own thread at that moment. Dropped when the package
+/// unloads.</remarks>
+procedure RunInMessageLoopFromThread(const pWork: TProc);
+
 implementation
 
 uses
@@ -84,6 +92,12 @@ procedure RunInMessageLoop(const pWork: TProc);
 begin
   if GWindow = nil then GWindow:= TWorkWindow.Create;
   GWindow.Add(pWork);
+end;
+
+procedure RunInMessageLoopFromThread(const pWork: TProc);
+begin
+  var Work: TProc:= pWork;
+  QueueOwned(procedure begin RunInMessageLoop(Work); end);
 end;
 
 initialization

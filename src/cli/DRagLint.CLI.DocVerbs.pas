@@ -78,6 +78,7 @@ uses
   , DRagLint.Core.JsonFile { JsonDocText }
   , Winapi.Windows
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
+  , DRagLint.Lint.FormMarker
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }
   , System.SysUtils
   , System.Classes
@@ -265,7 +266,7 @@ begin
     begin
       var Victim: TStringList:= TStringList.Create;
       try
-        Victim.Text:= TEncoding.ANSI.GetString(Snapshot[Paths[0]]);
+        Victim.Text:= TSourceFile.DecodeText(Snapshot[Paths[0]]);
         for I:= 0 to Victim.Count - 1 do
           if (if Damage = DAMAGE_BANNER then IsBannerSlashLine(Victim[I])
               else StartsText('function', TrimLeft(Victim[I])) or StartsText('procedure', TrimLeft(Victim[I]))) then
@@ -292,8 +293,8 @@ begin
         AViolation:= Format('%s: the file is GONE after the write', [P]);
         Break;
       end;
-      if DocCodeSkeleton(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(P))) <>
-         DocCodeSkeleton(TEncoding.ANSI.GetString(Snapshot[P])) then
+      if DocCodeSkeleton(TSourceFile.ReadAllText(P)) <>
+         DocCodeSkeleton(TSourceFile.DecodeText(Snapshot[P])) then
       begin
         AViolation:= Format('%s: the write would change a line that is not a /// comment', [P]);
         Break;
@@ -1210,7 +1211,7 @@ begin
     if AArgs.Apply then
     begin
       if not AArgs.NoBackup then TFile.WriteAllBytes(F + '.bak', Raw);
-      TFile.WriteAllBytes(F, Fmt.Encode(NewText));
+      TFile.WriteAllBytes(F, Fmt.Encode(NewText, F));
     end;
   end;
   Writeln(Format('doc-forget: %d of %d file(s) %s; %d tag(s) removed, %d renamed, %d entr(y/ies) dropped, %d line(s) dropped',
@@ -1684,7 +1685,15 @@ begin
     if Plan.Changed and AArgs.Apply then
     begin
       CreateFolderIfMissing(ExtractFilePath(UnitPath));
-      TFile.WriteAllBytes(UnitPath, if Created then TEncoding.ANSI.GetBytes(Plan.NewText) else UnitFmt.Encode(Plan.NewText));
+      { a new unit whose messages the ANSI page cannot hold is UTF-8 with a BOM: the compiler reads it }
+      if Created then
+      begin
+        var AsAnsi: Boolean:= TUnfitText.Reason(Plan.NewText, TEncoding.ANSI) = '';
+        UnitFmt:= Default(TTextFileFormat);
+        UnitFmt.Encoding:= if AsAnsi then TEncoding.ANSI else TEncoding.UTF8;
+        UnitFmt.Preamble:= if AsAnsi then nil else TEncoding.UTF8.GetPreamble;
+      end;
+      TFile.WriteAllBytes(UnitPath, UnitFmt.Encode(Plan.NewText, UnitPath));
       DidWrite:= True;
     end;
 
@@ -2064,9 +2073,30 @@ begin
     Exit(0);
   end;
   Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
-  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw));
+  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw, AArgs.Target));
   Writeln(Format('%s:%d re-hashed %d stale marker entr%s', [AArgs.Target, AArgs.FixLine, Changed, if Changed = 1 then 'y' else 'ies']));
   Result:= 0;
+end;
+
+{ `allow <form.dfm>`: a form file holds no comment, so the marker goes on the declaration of the control in the form's
+  unit, where ApplyLineMarkers looks for it. }
+function AllowInFormUnit(const AArgs: TArgs): Integer;
+begin
+  var Place: TArgs:= AArgs;
+  var Sites: TFormMarkerSites:= TFormMarkerSites.Create;
+  try
+    if not Sites.Find(AArgs.Target, AArgs.FixLine, Place.Target, Place.FixLine) then
+    begin
+      Writeln('Refusing to write: ' + FormFileRefusal(AArgs.Target, AArgs.FixRule) +
+        '. (A marker would go on the declaration of the control in that unit, and none was found for this line.)');
+      Exit(2);
+    end;
+  finally
+    Sites.Free;
+  end;
+  Writeln(Format('note: a form file holds no comment; the marker for %s:%d goes on the declaration in %s, line %d.',
+    [AArgs.Target, AArgs.FixLine, Place.Target, Place.FixLine]));
+  Result:= DoAllow(Place);
 end;
 
 function DoAllow(const AArgs: TArgs): Integer;
@@ -2092,6 +2122,7 @@ begin
     Writeln(Format('File not found: %s', [AArgs.Target]));
     Exit(2);
   end;
+  if TFormMarkerSites.IsForm(AArgs.Target) then Exit(AllowInFormUnit(AArgs));
 
   { The rule id must name a real rule. A typo fails safe everywhere else -- it
     suppresses nothing AND is not counted as a marker -- but silently, so the
@@ -2345,7 +2376,7 @@ begin
   SpliceLineInto(Raw, SupLine, SupNew);
 
   Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
-  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw));
+  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw, AArgs.Target));
   if SupLine > 0 then
     Writeln(Format('%s:%d allows "%s" (superseded the marker on line %d)',
       [AArgs.Target, AArgs.FixLine, AArgs.FixRule, SupLine]))

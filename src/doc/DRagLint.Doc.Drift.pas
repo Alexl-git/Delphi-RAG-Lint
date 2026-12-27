@@ -258,7 +258,7 @@ uses
 // True when C can start a Pascal identifier: letter or underscore.
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= (C = '_') or ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z'));
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 // True when C can continue a Pascal identifier: letter, digit, or underscore.
@@ -1360,7 +1360,8 @@ end;
 function OnlyLibraryCallsDrift(const AStore: ISymbolStore; const ASym: TSymbol;
   const AStored, AFresh, AUnitPath: string): Boolean;
 const
-  ENTRY_PATTERN = '^([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)(?:/\d+)?$';
+  NAME_PATTERN  = '[' + RE_NAME_START + '][' + RE_NAME_CHAR + ']*';
+  ENTRY_PATTERN = '^(' + NAME_PATTERN + '(?:\.' + NAME_PATTERN + ')+)(?:/\d+)?$';
 var
   Lib: ISymbolStore;
   LibAsked: Boolean;

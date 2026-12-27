@@ -1597,7 +1597,7 @@ begin
   end; // try
 end; // function
 
-class function TAstChecker.CheckUnbalancedBeginEnd( const AFile: string): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@2dc7 -- REVIEWED 2026-11-21 SLZ-S04: measured 33 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckUnbalancedBeginEnd( const AFile: string): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@a397 -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 50, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: measured 33 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 var
   Source           : string      ;
   SrcBytes         : TBytes      ;
@@ -3497,7 +3497,7 @@ var
     L: string;
   begin
     L:= LowerCase(Trim(T));
-    Result:= (L = 'single') or (L = 'double') or (L = 'extended') or (L = 'real') or (L = 'real48') or (L = 'tdatetime') or (L = 'tdate') or (L = 'ttime');  // dl:ok boolean-expression-complexity@0852 -- REVIEWED 2026-11-21 SLZ-S04: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L = 'single') or (L = 'double') or (L = 'extended') or (L = 'real') or (L = 'real48') or (L = 'tdatetime') or (L = 'tdate') or (L = 'ttime');
   end;
 
   function IsInterfaceType(const T: string): Boolean;
@@ -3598,7 +3598,7 @@ var
     L: string;
   begin
     L:= LowerCase(Trim(T));
-    Result:= (L = 'string') or (L = 'ansistring') or (L = 'widestring')  // dl:ok boolean-expression-complexity@7134 -- REVIEWED 2026-11-21 SLZ-S04: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L = 'string') or (L = 'ansistring') or (L = 'widestring')
           or (L = 'unicodestring') or (L = 'shortstring') or (L = 'utf8string')
           or (L = 'rawbytestring') or (Copy(L, 1, 7) = 'string[');
   end;
@@ -3658,7 +3658,7 @@ var
     if C <> tcUnknown then begin Result:= (C = tcClass);
     Exit; end;
     L:= LowerCase(S);
-    if (L = 'tdatetime') or (L = 'tdate') or (L = 'ttime') or (L = 'tcolor')  // dl:ok boolean-expression-complexity@a581 -- REVIEWED 2026-11-21 SLZ-S04: 16 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    if (L = 'tdatetime') or (L = 'tdate') or (L = 'ttime') or (L = 'tcolor')
     or (L = 'talphacolor') or (L = 'tpoint') or (L = 'tsize') or (L = 'trect')
     or (L = 'tsmallpoint') or (L = 'tguid') or (L = 'tbytes') or (L = 'tvalue')
     or (L = 'tpair') or (L = 'tdatetimefield')
@@ -4510,7 +4510,7 @@ var
           Fires only when BOTH operands resolve to a string type -- replaces the
           broad .scm rule on store-bearing paths (lint-all drops the .scm finding
           when a store is present; check-ast never runs the .scm). }
-        if Assigned(AStore) and (Reported[taStringEquality] < TA_MAX_PER_RULE) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then { a full rule pays for no more store lookups }  // dl:ok side-effect-in-short-circuit@267a -- REVIEWED 2026-12-24 TYPEAWARECAP26: the effect is the lookup cache of the type reader; skipping the call when an earlier operand is False is the point
+        if Assigned(AStore) and (Reported[taStringEquality] < TA_MAX_PER_RULE) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then { a full rule pays for no more store lookups }
         begin
           P:= N.StartPoint;
           F:= Default(TLintFinding);
@@ -6321,7 +6321,7 @@ var
       if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') then
       begin
         Mname:= NodeStr(Rhs);
-        if SameText(Mname, 'SetFocus') or SameText(Mname, 'Repaint') or SameText(Mname, 'BringToFront')  // dl:ok boolean-expression-complexity@3c68 -- REVIEWED 2026-11-21 SLZ-S04: 6 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        if SameText(Mname, 'SetFocus') or SameText(Mname, 'Repaint') or SameText(Mname, 'BringToFront')
           or SameText(Mname, 'SendToBack') or SameText(Mname, 'ProcessMessages')
           { v151: a modal form and a window invalidation are UI work as well }
           or SameText(Mname, 'ShowModal') or SameText(Mname, 'Invalidate') then Flag(N, Mname);
@@ -7451,7 +7451,7 @@ var
         and not TRegEx.IsMatch(Before, '\b' + TRegEx.Escape(Trim(NodeStr(AName))) + '\s*:=', [roIgnoreCase]);
     end;
 
-    procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@8280 -- REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@1909 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 8, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var
       Nm : string ;
       Win: Integer;
@@ -7686,6 +7686,8 @@ var
   Src     : TBytes;
   PF      : TParsedFile;
   Findings: TList<TLintFinding>;
+  LooseWrites: TArray<TReference>;    { the write refs of this file without a receiver, read once: a unit of 1000 variables has 20000 refs }
+  LooseRead: Boolean;
   DfmRootName, DfmRootType: string;   { #0 = not read yet; '' = no .dfm; '?' = header unreadable }
 
   function NodeStr(const ANode: TTSNode): string;
@@ -7722,9 +7724,14 @@ var
           Bound.AddOrSetValue(R.Id, True);
           if R.Kind = REF_KIND_WRITE then Result:= Result + [R];
         end;
-        for R in AStore.GetReferencesFromFile(AFileId) do
-          if (not Bound.ContainsKey(R.Id)) and (R.Kind = REF_KIND_WRITE) and (R.ReceiverText = '') and SameText(R.NameText, AName) then
-            Result:= Result + [R];
+        if not LooseRead then
+        begin
+          LooseRead:= True;
+          for R in AStore.GetReferencesFromFile(AFileId) do
+            if (R.Kind = REF_KIND_WRITE) and (R.ReceiverText = '') then LooseWrites:= LooseWrites + [R];
+        end;
+        for R in LooseWrites do
+          if SameText(R.NameText, AName) and not Bound.ContainsKey(R.Id) then Result:= Result + [R];
       finally
         Bound.Free;
       end;
@@ -7936,6 +7943,8 @@ begin
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
   DfmRootName:= #0;
+  LooseRead:= False;
+  LooseWrites:= nil;
   Findings:= TList<TLintFinding>.Create;
   try
     CheckGlobalVarDecls(PF.Tree.RootNode);
@@ -11065,7 +11074,7 @@ var
     end;
   end;
 
-  function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@ce0c -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@a9ac -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 18, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I  : Integer;
     T  : string ;

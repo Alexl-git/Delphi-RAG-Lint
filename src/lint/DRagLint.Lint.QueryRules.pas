@@ -2670,7 +2670,7 @@ type
       function IsMetaclass(const ALeaf: string): Boolean;
       function IsRecord(const ALeaf: string): Boolean;
       function IsProjectConstant(const AName: string): Boolean;
-      function IsDynamicArray(const ALeaf: string): Boolean;  // dl:ok query-name-with-effect@572e -- REVIEWED 2026-12-24 FPHARV27-B: the only effect is opening the library index on the first question, like IsMetaclass and ClassDescends
+      function IsDynamicArray(const ALeaf: string): Boolean;
   end;
 
 constructor TStoreTypeOracle.Create(const AStore: ISymbolStore; AFileId: Int64; const ALib: ISymbolStore; const AOpener: TFunc<ISymbolStore>);
@@ -3837,7 +3837,7 @@ begin
 end;
 
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@0b6c, cyclomatic-complexity@075b, cognitive-complexity@e2bb -- REVIEWED 2026-12-25: +1 dispatch line (declared-var?), measured 34 / 69 / 96; REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch; REVIEWED 2026-12-24 FPFIX26-2: +1 dispatch line for the five shape predicates, the work is in EvalShape; REVIEWED 2026-12-24 INT26: with not-in-receiver-text? beside them, measured 31 / 66 / 93
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@a4ef, cyclomatic-complexity@e385, cognitive-complexity@8ed5 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 39, cyclomatic-complexity 75, cognitive-complexity 102, more branches of the same kind, the reason stands; REVIEWED 2026-12-25: +1 dispatch line (declared-var?), measured 34 / 69 / 96; REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }

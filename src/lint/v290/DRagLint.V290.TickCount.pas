@@ -6,6 +6,8 @@ unit DRagLint.V290.TickCount;
     a sum          -- Deadline := GetTickCount + 500: the deadline itself may start again at zero
     a wide store   -- a reading kept in an Int64: the difference is then computed in 64 bits and does not wrap back
     a difference   -- only where overflow checks are on: it raises EIntOverflow instead of wrapping
+    a mixed difference -- a Cardinal minus an Integer that holds a reading, compared or kept in an Int64: Delphi computes it in 64 bits,
+                      and from 24.8 days on the Integer is negative, so the result is 4294967296 too large
   Silent for a sum that is only subtracted from later (Integer(GetTickCount - Deadline) >= 0 is right), for a seed, for a comparison
   with a constant or with the variable whose sum is reported, for a sum in a variable of this unit that no comparison names, and in
   code that handles the restart itself: a routine that names High(Cardinal), or (Tick - Start >= Wait) or (Tick < Start). }
@@ -61,6 +63,7 @@ const
   CAST_NAMES   : array[0..8] of string = ('cardinal', 'dword', 'longword', 'integer', 'longint', 'int64', 'uint64', 'uint32', 'int32');
   WIDE_TYPES   : array[0..1] of string = ('int64', 'uint64');
   UNSIGNED_32  : array[0..4] of string = ('cardinal', 'dword', 'longword', 'uint32', 'fixeduint');
+  SIGNED_32    : array[0..3] of string = ('integer', 'longint', 'int32', 'fixedint');
   ORDER_TESTS  : array[0..3] of string = ('kLt', 'kLte', 'kGt', 'kGte');
   ALL_TESTS    : array[0..5] of string = ('kLt', 'kLte', 'kGt', 'kGte', 'kEq', 'kNeq');
   { a routine that names the largest tick count handles the restart itself }
@@ -74,6 +77,8 @@ const
     'after 49.7 days. Use GetTickCount64 for every reading';
   MSG_CHECKED = 'Overflow checks are on here: when GetTickCount starts again at zero after 49.7 days, %s raises EIntOverflow. Use ' +
     'GetTickCount64, or switch the checks off around it with {$Q-}';
+  MSG_MIXED = '%s is computed in 64 bits, because one side is a Cardinal and the other an Integer: once Windows runs for 24.8 days the ' +
+    'Integer is negative and the difference is 4294967296 too large. Declare both as Cardinal, or use GetTickCount64 for every reading';
 
 type
   { What is known of one variable. }
@@ -103,6 +108,8 @@ type
     function BesideDifference(const ATest: TTSNode): Boolean;
     function ChecksAreOn(const ANode: TTSNode): Boolean;
     function IsUnsigned(const ANode: TTSNode): Boolean;
+    function IsSigned(const ANode: TTSNode): Boolean;
+    function KeepsWideResult(const ANode: TTSNode): Boolean;
     procedure ReadUses;
     procedure Report(const ANode: TTSNode; const AMessage: string; const AShown: TTSNode);
     procedure CheckStore(const AAssign: TTSNode);
@@ -241,6 +248,27 @@ begin
   Result:= MatchText(FUnit.TypeOf(LNode), UNSIGNED_32);
 end;
 
+{ True when the operand is computed as a signed 32-bit number. }
+function TTickScan.IsSigned(const ANode: TTSNode): Boolean;
+begin
+  var LNode: TTSNode:= TBugShapeUnit.Strip(ANode);
+  if LNode.IsNull then Exit(False);
+  if (LNode.NodeType = N_CALL) and MatchStr(FUnit.Key(LNode.ChildByField(F_ENTITY)), SIGNED_32) then Exit(True);
+  Result:= MatchText(FUnit.TypeOf(LNode), SIGNED_32);
+end;
+
+{ True when all 64 bits of the expression count: it is compared, or goes into a 64-bit variable. A 32-bit variable or a cast around
+  it cuts the surplus off again. }
+function TTickScan.KeepsWideResult(const ANode: TTSNode): Boolean;
+begin
+  var LTop: TTSNode:= ANode;
+  while (not LTop.Parent.IsNull) and (LTop.Parent.NodeType = 'exprParens') do LTop:= LTop.Parent;
+  var LUp: TTSNode:= LTop.Parent;
+  if LUp.IsNull then Exit(False);
+  if LUp.NodeType = N_BINARY then Exit(MatchStr(TBugShapeUnit.Op(LUp), ALL_TESTS));
+  Result:= (LUp.NodeType = N_ASSIGN) and MatchText(FUnit.TypeOf(Target(LUp)), WIDE_TYPES);
+end;
+
 { Fills FUses: what the variables of the unit get and where they are used. }
 procedure TTickScan.ReadUses;
 var
@@ -334,13 +362,19 @@ begin
   if not HandlesRestart(ATest) and not BesideDifference(ATest) then Report(ATest, MSG_COMPARE, ATest);
 end;
 
-{ GetTickCount - Start where the subtraction raises instead of wrapping. }
+{ GetTickCount - Start where the subtraction raises instead of wrapping, or is computed in 64 bits. }
 procedure TTickScan.CheckDifference(const ANode: TTSNode);
 begin
   if TBugShapeUnit.Op(ANode) <> OP_SUB then Exit;
   var LLeft: TTSNode:= ANode.ChildByField(F_LHS);
   var LRight: TTSNode:= ANode.ChildByField(F_RHS);
   if not (IsReading(LLeft) or IsTick(LLeft) and IsTick(LRight)) or IsFixed(LRight) then Exit;
+  var LMixed: Boolean:= IsUnsigned(LLeft) and IsSigned(LRight) or IsSigned(LLeft) and IsUnsigned(LRight);
+  if LMixed and IsTick(LRight) and KeepsWideResult(ANode) and not HandlesRestart(ANode) then
+  begin
+    Report(ANode, MSG_MIXED, ANode);
+    Exit;
+  end;
   if IsUnsigned(LLeft) and IsUnsigned(LRight) and ChecksAreOn(ANode) and not HandlesRestart(ANode) then Report(ANode, MSG_CHECKED, ANode);
 end;
 

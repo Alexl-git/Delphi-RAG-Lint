@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV300R2LanesTest.Completion_DuringReferences_HasOurItems
+TDLV300R2LanesTest.Definition_DuringReferences_IsAnswered
+TDLV300R2LanesTest.Engine_FreedInTheMiddle_FiftyTimes
+@TDLV300R2LanesTest.Exit_WithAJobRunning_DoesNotHang
+	.hover
+	.search
+TDLV300R2LanesTest.Hover_AfterEditDuringReferences_SeesTheEdit
+TDLV300R2LanesTest.Hover_ComputedBeforeAnEdit_IsNotServedAfterIt
+TDLV300R2LanesTest.Hover_DuringReferences_IsTheRealAnswer
+TDLV300R2LanesTest.Reindex_ByAnotherProcess_AnswersGoOnAndAreNewAfterwards
+TDLV300R2LanesTest.Reindex_StartedByTheServer_AnswersGoOnAndAreNewAfterwards
+TDLV300R2LanesTest.Rounds_EveryReplyBelongsToItsText
+TDLV300R2LanesTest.Rounds_UnindexedFilesOnBothLanes

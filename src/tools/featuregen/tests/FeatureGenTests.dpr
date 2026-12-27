@@ -589,6 +589,19 @@ begin
   // a plain checkout (no .git file): the explicit one, then the environment, then the site-format default
   Check('Engine.ExplicitWins', TryResolve(SiteDir, lFake, 'C:\no\such.exe') = lFake, lMsg);
   Check('Engine.EnvBeatsDefault', TryResolve(SiteDir, '', lFake) = lFake, lMsg);
+  // a relative path is made absolute at once: nothing later depends on the current folder
+  Check('Engine.RelativeIsMadeAbsolute', SameText(TryResolve(SiteDir, ExtractRelativePath(IncludeTrailingPathDelimiter(GetCurrentDir), lFake), ''), lFake), lMsg);
+  // a program that says nothing is stopped, with a message; one that waits for input gets none
+  lMsg := '';
+  var lCode: Cardinal := 0;
+  try
+    RunCaptureCode(GetEnvironmentVariable('ComSpec'), '/c ping -n 20 127.0.0.1 >nul', lCode, 1500);
+  except
+    on E: EFeatureGenLive do
+      lMsg := E.Message;
+  end;
+  Check('Engine.SilentIsStopped', lMsg.Contains('gave no answer for 1 seconds'), lMsg);
+  Check('Engine.OutputIsWhole', Trim(RunCaptureCode(GetEnvironmentVariable('ComSpec'), '/c (echo a& set /p x=& echo b& exit 7)', lCode, 20000)).EndsWith('b') and (lCode = 7), IntToStr(lCode));
   TryResolve(SiteDir, '', '');
   Check('Engine.DefaultMissingFailsLoudly', Pos('not found', lMsg) > 0, lMsg);
   TryResolve(SiteDir, TPath.Combine(lWork, 'gone.exe'), '');

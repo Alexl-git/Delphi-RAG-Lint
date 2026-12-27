@@ -253,6 +253,12 @@ function ResolveDelphiLspPath(const AOverride: string; ABits: Integer = LSP_BITS
 /// </remarks>
 function RunLspProxy(const AOptions: TLspProxyOptions): Integer;
 
+/// <summary>True when RunLspProxy returned while a merge job (a long references search, a lint) still ran on its
+/// thread.</summary>
+/// <returns>False when both lanes had ended, or none was started.</returns>
+/// <remarks>Then the process has to end without the finalization of its units: the thread still uses them.</remarks>
+function LspProxyJobStillRuns: Boolean;
+
 implementation
 
 uses
@@ -307,6 +313,7 @@ var
     lock, so EVERY access goes through TInterlocked (Exchange to write / reset, CompareExchange(x, 0, 0)
     to read -- a full-barrier atomic read); never read or assign it plainly. 0 = not seen, 1 = seen. }
   GShutdownSeen: Integer = 0;
+  GJobStillRuns: Boolean = False;   { LspProxyJobStillRuns }
   { Serialises whole-frame writes to the client while an interceptor is set:
     the S>C pump and the merge worker (a proxy-answered request) both write
     there. Unused on the plain relay. }
@@ -335,6 +342,7 @@ const
     exit. It is a courtesy, not a contract: whatever is still running after it
     is terminated, because the relay has nothing left to relay. }
   CHILD_REAP_TIMEOUT_MS = 5000;
+  LANES_STOP_TIMEOUT_MS = 500;    { after WaitForAnswers: a job that still runs then is a lint or a search nobody waits for }
 
 type
   { A one-way byte pump. Two of these run as threads (client->child and the
@@ -1060,6 +1068,11 @@ begin
   Result.Start;
 end;
 
+function LspProxyJobStillRuns: Boolean;
+begin
+  Result:= GJobStillRuns;
+end;
+
 function RunLspProxy(const AOptions: TLspProxyOptions): Integer;
 var
   SA         : TSecurityAttributes;
@@ -1277,7 +1290,11 @@ begin
     if GFacts <> nil then StdErrLine(GFacts.Summary);   { counted, on stderr only: never in the JSON-RPC stream }
     { A5: a request the proxy took is owed exactly one reply; let the worker
       write the ones still being computed before the session ends. }
-    if MergeEngine <> nil then MergeEngine.WaitForAnswers(CHILD_REAP_TIMEOUT_MS);
+    if MergeEngine <> nil then
+    begin
+      MergeEngine.WaitForAnswers(CHILD_REAP_TIMEOUT_MS);
+      GJobStillRuns:= not MergeEngine.Stop(LANES_STOP_TIMEOUT_MS);
+    end;
 
     WaitForSingleObject(PI.hProcess, CHILD_REAP_TIMEOUT_MS);
     Code:= 0;

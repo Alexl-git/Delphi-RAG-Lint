@@ -31,7 +31,7 @@ const
   /// <summary>Rule id: a secret-named key with a plain-text value in a configuration file.</summary>
   RULE_SECRET_VALUE_IN_CONFIG = 'secret-value-in-config-file';  // dl:ok hardcoded-credential@7f48 -- REVIEWED 2026-12-20 v210 N41: the constant holds a rule id, not a credential
   /// <summary>Rule id: a secret-named value read from a file in a unit with no decryption call.</summary>
-  RULE_SECRET_READ_NOT_DECRYPTED = 'secret-read-not-decrypted';  // dl:ok hardcoded-credential@3824 -- REVIEWED 2026-12-20 v210 N41: the constant holds a rule id, not a credential
+  RULE_SECRET_READ_NOT_DECRYPTED = 'secret-read-not-decrypted';
 
 type
   /// <summary>The checks of both N41 rules over one text or one parse tree.</summary>
@@ -136,9 +136,10 @@ const
   BLOB_VALUE = '^(?:[A-Za-z0-9+/=]{32,}|[0-9A-Fa-f]{32,})$';
   READ_BEFORE_KEY = '(?:\.(?:ReadString|ReadValue|ReadBinaryString|ReadText|GetValue(?:<[^>]*>)?|GetString|ReadStr|FindValue)' +
     '\s*\(\s*(?:(?:[\w.]+|''[^'']*'')\s*,\s*)?|\.Values\s*\[\s*)$';
-  DECRYPT_CALL = '\b\w*(?:decrypt|decipher|unprotect|dpapi|deobfus|descramble|unscramble|cipher|rijndael|blowfish|base64)\w*|' +
-    '\bAES\w*';
-  COMMENTS_AND_STRINGS = '\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]*|''(?:''''|[^''])*''';
+  { 2.10 R6: asked with IsMatch only, so no \w* round the words, and nothing in these two that is tried again: a word or a literal of
+    200 KB (a damaged file) did not end. }
+  DECRYPT_CALL = 'decrypt|decipher|unprotect|dpapi|deobfus|descramble|unscramble|cipher|rijndael|blowfish|base64|\bAES';
+  COMMENTS_AND_STRINGS = '\{[^}]*+\}|\(\*.*?\*\)|//[^\r\n]*+|''[^'']*+''';
 
 { Name without separators, lower case: db_password -> dbpassword. }
 function Squash(const AName: string): string;

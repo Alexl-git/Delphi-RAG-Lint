@@ -172,7 +172,7 @@ type
     function ReadAfterJump(const AJump: TTSNode; const AName: string): Boolean;
     function DiesInLoop(const AFor: TTSNode; const AName: string): Boolean;
     function TargetOf(const N: TTSNode): string;
-    function IsOwnName(const AProc: TTSNode; const APath: string): Boolean;  // dl:ok query-name-with-effect@47fe -- REVIEWED 2026-12-24 SELFLZ26: the effect is the filled scope cache
+    function IsOwnName(const AProc: TTSNode; const APath: string): Boolean;
     procedure NoteCompared(const N: TTSNode);
     procedure GatherCall(const N: TTSNode);
     procedure GatherNode(const N: TTSNode);

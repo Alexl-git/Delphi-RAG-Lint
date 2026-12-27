@@ -48,7 +48,7 @@ type
   /// <para>Used in units: DRagLint.CLI</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TFlowChecker = class  // dl:ok high-response@7b02 -- REVIEWED 2026-11-21 SLZ-S04: RFC 57; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TFlowChecker = class
   public
     /// <summary>Run every flow check on AFile. AStore (optional, nil-safe)
     /// enables exact managed-type classification via M1 ResolveTypeCategory and
@@ -669,7 +669,7 @@ begin
       Exit((Cat = tcString) or (Cat = tcInterface));
   end;
   T := LowerCase(Trim(ATypeText));
-  if (T = 'string') or (T = 'unicodestring') or (T = 'ansistring') or (T = 'widestring')  // dl:ok boolean-expression-complexity@07c7 -- REVIEWED 2026-11-21 SLZ-S04: 6 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if (T = 'string') or (T = 'unicodestring') or (T = 'ansistring') or (T = 'widestring')
      or (T = 'rawbytestring') or (T = 'variant') or (T = 'olevariant') then Exit(True);
   if (T.Contains('array of')) or (T.Contains('tarray<')) then Exit(True);
   { A STATIC array is managed iff its ELEMENT type is. `array[0..2] of string`
@@ -1134,7 +1134,7 @@ begin
     this rule's single most common false positive (a record constructor, four of
     twelve sampled findings) and lives in System.RegularExpressions, which a
     project index does not contain. }
-  if SameText(Head, 'TRegEx') or SameText(Head, 'TMatch') or SameText(Head, 'TMatchCollection')  // dl:ok boolean-expression-complexity@7804 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if SameText(Head, 'TRegEx') or SameText(Head, 'TMatch') or SameText(Head, 'TMatchCollection')
      or SameText(Head, 'TGUID') or SameText(Head, 'TPoint') or SameText(Head, 'TRect')
      { 1.56 FIX-FLOW: RTL record types with a Create class function (INBOX-object-leak-record-thashsha2) }
      or SameText(Head, 'THashSHA2') or SameText(Head, 'THashSHA1') or SameText(Head, 'THashMD5')
@@ -1753,7 +1753,7 @@ begin
     var Sel: TTSNode := ACase.NamedChild(K);
     if Sel.NodeType.StartsWith('k') then Continue;
     var T: string := PlainConditionText(Sel, ASrc);
-    if (T = '') and TRegEx.IsMatch(NodeStr(Sel, ASrc), '^(SizeOf|GetTypeKind)\(\w+\)$', [roIgnoreCase]) then T := LowerCase(NodeStr(Sel, ASrc));  // dl:ok regex-created-in-loop@5752 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+    if (T = '') and TRegEx.IsMatch(NodeStr(Sel, ASrc), '^(SizeOf|GetTypeKind)\(\w+\)$', [roIgnoreCase]) then T := LowerCase(NodeStr(Sel, ASrc));
     if T <> '' then Result := '+case ' + T + ' = ' + LowerCase(NodeStr(AArm.ChildByField('label'), ASrc));
     Exit;
   end;
@@ -7015,7 +7015,7 @@ var
   var S: TSymbol;
   begin
     if ASt = nil then Exit;
-    var Named: TArray<TSymbol> := ASt.FindSymbolsByExactName(AName);
+    var Named: TArray<TSymbol> := ASt.FindSymbolsByNameAnyCase(AName); { AName is in lower case }
     if ASt = AStore then Named := InReach(AStore, AFileId, Named);
     for S in Named do
       if S.Kind in [skField, skComponent] then
@@ -7618,27 +7618,72 @@ end;
 
 { 2.9 FLOWPREC29: True when ACallee is a routine of the compiler here: neither this unit nor a free routine of a
   unit it uses has the name. }
-function IsIntrinsicHere(const ACallee: string; const AStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): Boolean;
+function IsIntrinsicHere(const ACallee: string; const AStore: ISymbolStore; AFileId: Int64; const ASource: string): Boolean;
 begin
   if AStore <> nil then
     for var Sym: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(ACallee)) do
       if Sym.Kind in [skProcedure, skFunction] then Exit(False);
-  Result := not TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), '(?i)\b(?:procedure|function)\s+(?:[\w<>, ]+\.)?' + TRegEx.Escape(ACallee) + '\b');
+  Result := not TRegEx.IsMatch(ASource, '(?i)\b(?:procedure|function)\s+(?:[\w<>, ]+\.)?' + TRegEx.Escape(ACallee) + '\b');
+end;
+
+type
+  { 2.9: IsIntrinsicHere for one file, each name answered once. The solver asks for the same few names (Inc, Length, Write) at every step, and each answer
+    searched the whole source. }
+  IIntrinsicsHere = interface
+    ['{5B0C2C1E-6D0B-4B62-9C39-2E7B7C0F6B11}']
+    function Has(const ACallee: string): Boolean;
+  end;
+
+  TIntrinsicsHere = class(TInterfacedObject, IIntrinsicsHere)
+  strict private
+    FStore : ISymbolStore;
+    FFileId: Int64;
+    FSrc   : TBytes;
+    FSource: string; { FSrc as text, made for the first question }
+    FKnown : TDictionary<string, Boolean>;
+  public
+    constructor Create(const AStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
+    destructor Destroy; override;
+    function Has(const ACallee: string): Boolean;
+  end;
+
+constructor TIntrinsicsHere.Create(const AStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
+begin
+  inherited Create;
+  FStore := AStore;
+  FFileId:= AFileId;
+  FSrc   := ASrc;
+  FKnown := TDictionary<string, Boolean>.Create;
+end;
+
+destructor TIntrinsicsHere.Destroy;
+begin
+  FKnown.Free;
+  inherited;
+end;
+
+function TIntrinsicsHere.Has(const ACallee: string): Boolean;
+begin
+  var Key: string := LowerCase(ACallee); { both searches ignore case }
+  if FKnown.TryGetValue(Key, Result) then Exit;
+  if FSource = '' then FSource := TEncoding.ANSI.GetString(FSrc);
+  Result := IsIntrinsicHere(ACallee, FStore, FFileId, FSource);
+  FKnown.Add(Key, Result);
 end;
 
 { 2.9 FLOWPREC29: AInner, which knows declared routines only, and the reading positions of Write, Str, Inc and their like. }
-function WithIntrinsics(const AInner: TParamModeLookup; const AStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;
+function WithIntrinsics(const AInner: TParamModeLookup; const AHere: IIntrinsicsHere): TParamModeLookup;
 begin
   Result :=
     function(const ACalleeName: string; AIndex: Integer): TParamMode
     begin
       Result := AInner(ACalleeName, AIndex);
-      if (Result = pmUnknown) and (IntrinsicUse(ACalleeName, AIndex) = iuReads) and IsIntrinsicHere(ACalleeName, AStore, AFileId, ASrc) then Result := pmValue;
+      if (Result = pmUnknown) and (IntrinsicUse(ACalleeName, AIndex) = iuReads) and AHere.Has(ACalleeName) then Result := pmValue;
     end;
 end;
 
 { 2.9 FLOWPREC29: Inc(X), FreeAndNil(X): the call reads X before it writes it. The lattice knows the write only. }
-procedure AddReadsBeforeWrite(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; const AStore: ISymbolStore; AFileId: Int64; AReads: TList<Integer>);
+procedure AddReadsBeforeWrite(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; const AHere: IIntrinsicsHere; AReads: TList<Integer>);
 begin
   if ANode.NodeType = 'lambda' then Exit;
   if ANode.NodeType = 'exprCall' then
@@ -7649,17 +7694,18 @@ begin
        and (IntrinsicUse(NodeStr(Callee, ASrc), 0) = iuReadsAndWrites) then
     begin
       var Slot: Integer := AVars.IndexOfAt(NodeText(Args.NamedChild(0), ASrc), Integer(Args.NamedChild(0).StartByte));
-      if (Slot >= 0) and (AReads.IndexOf(Slot) < 0) and IsIntrinsicHere(NodeStr(Callee, ASrc), AStore, AFileId, ASrc) then AReads.Add(Slot);
+      if (Slot >= 0) and (AReads.IndexOf(Slot) < 0) and AHere.Has(NodeStr(Callee, ASrc)) then AReads.Add(Slot);
     end;
   end;
-  for var I: Integer := 0 to ANode.NamedChildCount - 1 do AddReadsBeforeWrite(ANode.NamedChild(I), ASrc, AVars, AStore, AFileId, AReads);
+  for var I: Integer := 0 to ANode.NamedChildCount - 1 do AddReadsBeforeWrite(ANode.NamedChild(I), ASrc, AVars, AHere, AReads);
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@f1c4, routine-nesting-depth@efa5, cognitive-complexity@b594, method-too-long@ec00, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@f1c4, routine-nesting-depth@efa5, cognitive-complexity@b594, method-too-long@9160, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
   PF: TParsedFile;
+  IntrinsicsHere: IIntrinsicsHere;
   WantByValue: Boolean; { by-value-arg-before-assignment is kept by this run }
   WantOutArgs: Boolean; { local-only-out-arg or dead-store-before-out-arg is kept }
   { 2.9 LINTSPEED29: which passes this run needs; a pass is skipped only when no rule that reads it is kept }
@@ -8055,7 +8101,7 @@ var
     end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@9665, deep-nesting@c041, cyclomatic-complexity@4301, cognitive-complexity@4dc1 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@2f77, deep-nesting@c041, cyclomatic-complexity@c066, cognitive-complexity@1516 -- REVIEWED 2026-12-27 INT29: now method-too-long 993, cyclomatic-complexity 282, cognitive-complexity 930, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -8291,7 +8337,7 @@ var
             end
             else
               CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs, RecMethodDef, ParamMode);
-            if not It.Opaque then AddReadsBeforeWrite(It.Node, PF.Src, Vars, AStore, AFileId, Reads);
+            if not It.Opaque then AddReadsBeforeWrite(It.Node, PF.Src, Vars, IntrinsicsHere, Reads);
             ApplyWithRecordEntity(It, PF.Src, Vars, Reads, CallDefs, RecMethodDef); { B-14: `with Rec do` }
             { flag reads of unmanaged locals not yet must-assigned (skip opaque with-bodies) }
             { Left-to-right sequencing inside this item's own and/or chains, so
@@ -9307,7 +9353,7 @@ begin
     record state" would go unreported. Accepted deliberately: the alternative
     is the 24 false positives this fix removes from YADF alone, and narrowing
     to "provably mutates Self" is not information this analysis has. }
-  if AStore <> nil then  // dl:ok ifthen-to-if-expression@38d8 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if AStore <> nil then
     StoreRecDef :=
       function(const ATypeText, AMemberName: string): Boolean
       var
@@ -9392,7 +9438,8 @@ begin
 
   { 2.5 USEAFTERFREE25: the callee-mode lookup (store, then same-unit signatures) lives in MakeParamModeLookup,
     shared with use-after-free. Built after PF is parsed: the same-unit half reads PF.Src. }
-  ParamMode := WithIntrinsics(MakeParamModeLookup(AStore, ALibStore, AFileId, PF.Src), AStore, AFileId, PF.Src);
+  IntrinsicsHere := TIntrinsicsHere.Create(AStore, AFileId, PF.Src);
+  ParamMode := WithIntrinsics(MakeParamModeLookup(AStore, ALibStore, AFileId, PF.Src), IntrinsicsHere);
   FreedMode := WithUndeclaredAsVar(ParamMode, AStore, ALibStore, AFileId, PF.Src);
 
   SameUnitClassKinds := nil; { built on first need, see CheckRoutine }

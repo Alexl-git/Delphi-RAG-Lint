@@ -20,6 +20,8 @@ drag-lint lint-all --db <db> --fix --apply         (writes the certain edits)
 drag-lint rules --json                             (fix_tier per rule: auto, auto-guarded, possible, resolver-certain, suggestion, none)
 ```
 Every text run ends with one line: `fix: N certain (applied|dry run), M possible (<reason>=k, ...), K suggestion`.
+When two certain fixes rewrite the same code, one run writes one of them and the line says so:
+`fix: 2 certain (1 applied, 1 left for the next --fix run), ...`. Run `--fix` again for the other.
 
 ## The safety nets (possible_reason)
 - `rtti-mapped` -- the field (or its class) carries an attribute: RTTI or an ORM may read it by name.
@@ -116,10 +118,16 @@ Checks before a file is written, also with `--no-compile-gate`:
 A lint fix that fails a check is left out with a message, the others are written. A refactoring is one change: it ends with
 `REFUSED (not-written)`, the name of the file and exit code 2, and no file is written.
 
+When the encoding does not have a character, the message names the file, the character (`U+0416`) and its line. The encoding of a file
+is never changed for you: save it as UTF-8, then run the command again.
+
+Up to 2.8.0 `document --apply` wrote the words of an existing comment wrongly into a UTF-8 file when they had such characters.
+
 Some fixes leave a line with such characters alone (`identical-then-else`, `trailing-whitespace`, `tab-character`,
 `overwrite-before-read` and others): the finding stays, with the reason.
 
 The line `fix: N certain, N possible` counts findings: two findings of one rule on one line are two.
+
 ## Overlapping fixes
 `if A < B then M:= A else M:= B` is both `manual-min-max` and `ifthen-to-if-expression`. The more specific fix wins whatever the pass order: `manual-min-max` over `ifthen-to-if-expression`, `is-not-operator` over `nonminimal-bool`. The loser's row has `superseded_by` and no edit, and is not reported as deferred.
 

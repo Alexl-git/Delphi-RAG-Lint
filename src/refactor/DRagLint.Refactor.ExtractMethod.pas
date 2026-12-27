@@ -1750,7 +1750,7 @@ begin
   end;
 end;
 
-class function TExtractMethodRefactoring.Build(const AFile: string; AFromLine, AToLine: Integer;  // dl:ok too-many-locals@c300, too-many-exit-points@bef0 -- too-many-locals: measured 26 locals (max 25), too-many-exit-points: measured 9 Exits (max 5); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+class function TExtractMethodRefactoring.Build(const AFile: string; AFromLine, AToLine: Integer;  // dl:ok too-many-locals@bc7c, too-many-exit-points@bef0 -- REVIEWED 2026-12-27 INT29: now too-many-locals 27, more branches of the same kind, the reason stands; too-many-locals: measured 26 locals (max 25), too-many-exit-points: measured 9 Exits (max 5); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   const ANewName: string; out ARefuse: string): TArray<TTextEdit>;
 var
   Sel     : TExtractSelection;

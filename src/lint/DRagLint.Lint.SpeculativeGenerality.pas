@@ -131,7 +131,7 @@ function HeritageEndLine(const ASite: TMetricSite): Integer;
 begin
   Result:= ASite.Line;
   if not TFile.Exists(ASite.FilePath) then Exit;
-  var Lines: TArray<string>:= ReadSourceFileLines(ASite.FilePath);  // dl:ok taint-path-traversal@e0e1 -- REVIEWED 2026-12-24 RULETAILS27: the path is a source file the project index recorded, read only
+  var Lines: TArray<string>:= ReadSourceFileLines(ASite.FilePath);
   while (Result < Length(Lines)) and not Lines[Result - 1].Contains(')') do Inc(Result);
 end;
 

@@ -328,6 +328,11 @@ function AutofixRefusals: TArray<string>;
 /// <returns>True when AutofixRefusals counts it.</returns>
 function HasFixRefusal(const AFinding: TLintFinding): Boolean;
 
+/// <summary>Whether the fix of AFinding was left out because another fix of its rule rewrites the same code in this pass.</summary>
+/// <param name="AFinding">A finding of the pass; compared by file, line, column and rule.</param>
+/// <returns>True when the next --fix run can write it.</returns>
+function WaitsForNextPass(const AFinding: TLintFinding): Boolean;
+
 /// <summary>Records why a fixer returned no edit for AFinding (see AutofixRefusals).</summary>
 /// <param name="AFinding">The finding that stays.</param>
 /// <param name="AReason">Why, as the end of a sentence.</param>
@@ -570,6 +575,7 @@ const
     'unused-global', 'unused-private-member', 'unused-public-symbol', 'unused-unit-in-uses', 'unneeded-forward-declaration',
     'uses-movable-to-implementation');
   RULE_USES_MOVABLE = 'uses-movable-to-implementation';
+  SAME_CODE  = 'another fix of the rule rewrites the same code; run --fix again';
   OTHER_NAME = 'the place holds another name than the finding; reindex and run --fix again';
 
 { The name a finding speaks of, without its qualifiers: its symbol, else the first quoted name of its message, else the name at
@@ -670,7 +676,9 @@ type
   { a finding a fixer left alone: whose, where, and <rule> not fixed: <why> }
   TFixRefusal = record
     Owner: string;
+    Column: Integer;
     Place: string;
+    Reason: string;
     What : string;
   end;
 
@@ -837,12 +845,22 @@ begin
     if R.Owner = Owner then Exit(True);
 end;
 
+function WaitsForNextPass(const AFinding: TLintFinding): Boolean;
+begin
+  var Owner: string:= FixOwnerKey(AFinding);
+  Result:= False;
+  for var R: TFixRefusal in GRefusals do
+    if (R.Reason = SAME_CODE) and (R.Column = AFinding.StartCol) and (R.Owner = Owner) then Exit(True);
+end;
+
 procedure NoteFixRefused(const AFinding: TLintFinding; const AReason: string);
 var
   R: TFixRefusal;
 begin
   if not GNoteRefusals then Exit;
   R.Owner:= FixOwnerKey(AFinding);
+  R.Column:= AFinding.StartCol;
+  R.Reason:= AReason;
   R.Place:= Format('%s:%d', [AFinding.FilePath, AFinding.StartLine]);
   R.What := Format('%s not fixed: %s', [AFinding.RuleId, AReason]);
   GRefusals:= GRefusals + [R];
@@ -1276,7 +1294,7 @@ end; // begin
 /// emptied-'var'-block collapse depends on the whole section. Per-finding edits
 /// here would delete still-used variables and stack overlapping deletes on one
 /// line, so that grouping is load-bearing, not a tidiness choice.</remarks>
-function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@1b24, deep-nesting@7b45, cyclomatic-complexity@ad8c, cognitive-complexity@308c -- SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
+function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@4d6f, deep-nesting@7b45, cyclomatic-complexity@a4e1, cognitive-complexity@8d81 -- REVIEWED 2026-12-27 INT29: now method-too-long 491, cyclomatic-complexity 161, cognitive-complexity 308, more branches of the same kind, the reason stands; SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;
@@ -1765,7 +1783,7 @@ begin
       var Meets: Boolean:= MeetsOwnEdits(Result, OwnFrom);
       if Meets or not TakesNameAway(F, Result, OwnFrom, LinesFor(F.FilePath)) then
       begin
-        NoteFixRefused(F, if Meets then 'another fix of the rule rewrites the same code; run --fix again' else OTHER_NAME);
+        NoteFixRefused(F, if Meets then SAME_CODE else OTHER_NAME);
         SetLength(Result, OwnFrom);
         AFixableCount:= FixesBefore;
       end;

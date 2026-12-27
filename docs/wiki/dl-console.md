@@ -11,6 +11,7 @@ from your own program.
 beside the engine) are in the Win64 release zip and the installer (component **DL Console**, with a Start menu
 entry DL Console in the drag-lint group). It also runs from the source tree (below). The settings pages and the MCP tools are tabs of the window;
 the MCP tools tab is described in [[dl-console-mcp-tab]]. The tab Own rules writes, tries and saves a lint rule of your own; see [[own-rules]].
+The tab Form Check draws the forms of the project with their findings, tries another font, screen scaling or longer texts, and repairs cut texts after a question; see [[form-check]].
 
 ## Start it
 

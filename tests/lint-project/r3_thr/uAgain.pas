@@ -82,8 +82,7 @@ begin
   try
     Work;
   except
-    on E: EConvertError do raise EInvalidOpException.Create(E.Message);
-    on E: Exception do Report(E.Message);
+    on E: EConvertError do Report(E.Message);
   end;
 end;
 

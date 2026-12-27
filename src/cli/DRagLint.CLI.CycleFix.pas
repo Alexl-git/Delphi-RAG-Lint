@@ -751,7 +751,7 @@ begin
         Continue;
       end;
       Item.Path := ShadowPathOf(pShadowDir, pProjectDir, P);
-      Item.Bytes:= EncodeSource(Text, Enc);
+      Item.Bytes:= EncodeSource(Text, Enc, P);
       Staged.Add(Item);
     end;
     for var N in pView.NewUnits do
@@ -765,7 +765,7 @@ begin
       { W6 C7: a new unit holding text that is not ASCII (copied from the sources, decoded) is written as
         UTF-8 with a BOM -- dcc reads it, and it carries every character; ASCII text stays ASCII }
       Item.Bytes:= EncodeSource(string.Join(#13#10, N.Text) + #13#10,
-        if HasNonAscii(N.Text) then TEncoding.UTF8 else TEncoding.ASCII);
+        if HasNonAscii(N.Text) then TEncoding.UTF8 else TEncoding.ASCII, N.Path);
       Staged.Add(Item);
     end;
     if Refs.Count = 0 then
@@ -848,7 +848,7 @@ end;
 procedure TRepairFile.Save;
 begin
   FLines.LineBreak:= #13#10;
-  TFile.WriteAllBytes(FPath, EncodeSource(KeepLineBreaks(FOriginal, FLines.Text), FEnc));
+  TFile.WriteAllBytes(FPath, EncodeSource(KeepLineBreaks(FOriginal, FLines.Text), FEnc, FPath));
 end;
 
 // The folder of the gate's .bat files and logs: never inside the project or the shadow tree.
@@ -1264,7 +1264,7 @@ end;
 function ReindexCmd(const pExe, pProject: string; const pOpts: TCycleFixOptions): string;
 begin
   Result:= Format('"%s" index --project "%s" --db "%s"', [pExe, pProject, pOpts.Db]);
-  if TFile.Exists(pOpts.Db) and not DbBoundWithLibrary(pOpts.Db) then Exit;  // dl:ok side-effect-in-short-circuit@9752 -- REVIEWED 2026-12-23 INT25-C: the call only opens the DB read-only, and only when the file exists. 2.5 CYCLEFIXREINDEX25: a DB built without a library is re-indexed without one (same lookup as its rows, see UNWITHREBIND24)
+  if TFile.Exists(pOpts.Db) and not DbBoundWithLibrary(pOpts.Db) then Exit;
   for var Lib in pOpts.LibraryDbs do Result:= Result + Format(' --library-db "%s"', [Lib]);  // dl:ok concat-in-loop@49ad -- REVIEWED 2026-12-14 CYC-REINDEX: one entry per --library-db flag (1-3), not a data loop
 end;
 

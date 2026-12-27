@@ -2503,6 +2503,23 @@ type
     /// </remarks>
     function LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
       AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
+    /// <summary>2.10: chooses between an overload method of a project helper and the overloads of the library type it helps:
+    /// they are one set for the compiler (B.Append('x') beside a helper's Append(const P: TPoint3); overload).</summary>
+    /// <param name="ACallRef">The call.</param>
+    /// <param name="AReceiver">The receiver as written; not empty.</param>
+    /// <param name="AText">The type of the receiver, by name.</param>
+    /// <param name="AArgCount">Number of arguments.</param>
+    /// <param name="AArgsKnown">False when they could not be counted: then nothing changes.</param>
+    /// <param name="AEdge">In: the helper's method in TargetSymbolId. Out: that or another method of the helper, the
+    /// library's method in ExternalTarget, or neither when both fit.</param>
+    /// <remarks>Changes nothing when no library is at hand, when the library's method is one of a helper too (an index that
+    /// holds the library's units: the same helper twice), or when no overload takes that many arguments.</remarks>
+    procedure JoinLibraryOverloads(const ACallRef: TReference; const AReceiver: string; const AText: TRcvTypeText;
+      AArgCount: Integer; AArgsKnown: Boolean; var AEdge: TCallEdge);
+    /// <summary>2.10: the library type that a project helper helps, for a bare or Self call inside the helper.</summary>
+    /// <param name="AHelperId">The helper.</param>
+    /// <returns>Text is empty for any other type, and for a helper of a project type.</returns>
+    function LibraryTypeHelpedBy(AHelperId: Int64): TRcvTypeText;
     /// <summary>2.2 X5: the PROJECT helper of the type ATypeText active at ACallRef (LookupLibraryTypeHelper's
     /// pick, before the member lookup).</summary>
     /// <param name="ACallRef">Only FileId is consulted.</param>
@@ -3207,7 +3224,7 @@ type
     /// (`I := Obj.Fn`, `TakeInt(Obj.Fn)`), a function passed where any overload of the callee takes a value there
     /// (`WriteOutputFile(P, G.Render)`), or a target whose type text cannot be read (dcc semantics: the
     /// target type decides; unknown stays a call, as before).</returns>
-    function IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;  // dl:ok query-name-with-effect@8ec1 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's memo caches (LinesOf), as IsAddressTakenProcedure
+    function IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;
     /// <summary>2.8 CTORCALL28: says of a member-access ref bound to a LIBRARY routine whether it runs the routine
     /// (`X := TStringList.Create`, `if Dlg.Execute then`) or names it as a value (`@Dlg.Execute`): sets ExternalKind to
     /// EXTERNAL_KIND_PARENLESS_CALL or EXTERNAL_KIND_PROC_VALUE.</summary>
@@ -6206,7 +6223,7 @@ const
 // True when C can start / continue a Pascal identifier.
 function IsIdentStart(C: Char): Boolean; inline;
 begin
-  Result:= (C = '_') or ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z'));
+  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']) or IsNameCharOutsideAscii(C);
 end;
 
 function IsIdentPart(C: Char): Boolean; inline;
@@ -6873,7 +6890,7 @@ begin
     { rung 3, on the copy's declaring type }
     AEdge.TargetSymbolId:= Target;
     AEdge.Confidence    := Conf;
-    if SameText(ARef.Kind, 'member-access') and IsMemberProcValue(ARef, Target) then  // dl:ok side-effect-in-short-circuit@dae7 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+    if SameText(ARef.Kind, 'member-access') and IsMemberProcValue(ARef, Target) then
       if SameText(Conf, 'certain') then
       begin
         AEdge.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
@@ -7955,7 +7972,7 @@ begin
                FileMTimeUnix(Path),
                SourceSha256(Path, Stamp, Txt)) then
         FStaleFiles.AddOrSetValue(AFileId, True);
-      Result.Text:= Txt;
+      Result.Text:= ParsedText(Bytes, Txt); { the stamp is over the ANSI text, the columns of the index count characters }
     except  // dl:ok try-except-swallowed@576a, bare-except@576a -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
       // A missing / locked / unreadable source file is not fatal to the whole-DB
       // pass: leave the line list empty so this ref's receiver stays unresolved
@@ -8872,7 +8889,7 @@ begin
   Open  := Pos('(', AText);
   if (Open < 2) or (AText[Length(AText)] <> ')') then Exit;
   AHead:= Trim(Copy(AText, 1, Open - 1));
-  if not TRegEx.IsMatch(AHead, '^[A-Za-z_][A-Za-z0-9_.]*$') then Exit;
+  if not TRegEx.IsMatch(AHead, '^[' + RE_NAME_START + '][' + RE_NAME_CHAR + '.]*$') then Exit;
   Depth:= 0;
   for var i:= Open to Length(AText) do
   begin
@@ -11665,7 +11682,7 @@ end;
 
 procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
 
-  function IsOverload(const ASym: TSymbol): Boolean;  // dl:ok query-name-with-effect@7e8e -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
+  function IsOverload(const ASym: TSymbol): Boolean;
   begin
     Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
   end;
@@ -11675,12 +11692,12 @@ procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; A
   begin
     Result:= nil;
     for var I: Integer:= 0 to ACount - 1 do
-      if IsParenlessCallable(AKept[I]) and IsOverload(AKept[I]) then Result:= Result + [AKept[I]];  // dl:ok side-effect-in-short-circuit@89d5 -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
+      if IsParenlessCallable(AKept[I]) and IsOverload(AKept[I]) then Result:= Result + [AKept[I]];
   end;
 
 begin
   for var S: TSymbol in AMatches do
-    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId) or not IsOverload(S) then Exit;  // dl:ok side-effect-in-short-circuit@765e -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
+    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId) or not IsOverload(S) then Exit;
   var Cands: TList<TSymbol>;
   if not FNameToRoutines.TryGetValue(LowerCase(AMatches[0].Name), Cands) then Exit;
   var Visible: TList<TSymbol>:= TList<TSymbol>.Create;
@@ -11696,7 +11713,7 @@ begin
     var Cuts   : TArray<Integer>;
     if not UsesOrderKeep(Visible, ARef.FileId, ARef.StartLine, True, Kept, NoOrder, Cuts) then Exit;
     if NoOrder then Kept.AddRange(Visible);
-    var Added: TArray<TSymbol>:= CallableIn(Kept, Kept.Count);  // dl:ok argument-narrows@890c -- REVIEWED 2026-12-23 INT25: a list of the same-named routines one site sees, never near MaxInt
+    var Added: TArray<TSymbol>:= CallableIn(Kept, Kept.Count);
     { An unresolved unit that may declare the name may end the walk at a Cuts[] position. Only a world with exactly
       one callable function compiles; the kept routines of a cut are a prefix of the full walk's, so two such worlds
       cannot name different functions: the first one found is the answer. }
@@ -12825,7 +12842,7 @@ begin
     begin
       PType:= ParamTypeAt(C.Signature, AArgIndex);
       if PType = '' then Continue;
-      if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True  // dl:ok side-effect-in-short-circuit@fc79 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+      if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True
       else if APolicy = pvaEvery then Exit(False)
       else if APolicy = pvaAny then Continue
       else if TakesResultAsIs(C, AArgIndex, AResultType, AAfter, ARef.FileId, ARoutineId) then Exit(False);
@@ -12898,7 +12915,7 @@ begin
     WholeArg:= (EndsStr('(', Before) or EndsStr(',', Before))
                and (StartsStr(')', After) or StartsStr(',', After));
     Result  := WholeArg and FindArgumentListOpen(Before, OpenCol, ArgIndex)
-               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, After, AArgument, ARoutineId);  // dl:ok side-effect-in-short-circuit@cba6 -- REVIEWED 2026-12-24 ADDREDGE26: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, After, AArgument, ARoutineId);
   end;
 end;
 
@@ -18501,14 +18518,14 @@ begin
     K:= 1;
     while K <= Length(ATypeText) do
     begin
-      if not (CharInSet(ATypeText[K], ['A'..'Z', 'a'..'z', '_', '&'])) then
+      if not (IsIdentStart(ATypeText[K]) or (ATypeText[K] = '&')) then
       begin
         if ATypeText[K] > ' ' then Out.Append(LowerCase(ATypeText[K]));
         Inc(K);
         Continue;
       end;
       J:= K;
-      while (J <= Length(ATypeText)) and CharInSet(ATypeText[J], ['A'..'Z', 'a'..'z', '0'..'9', '_', '&', '.']) do Inc(J);
+      while (J <= Length(ATypeText)) and (IsIdentPart(ATypeText[J]) or CharInSet(ATypeText[J], ['&', '.'])) do Inc(J);
       Chain:= LowerCase(Copy(ATypeText, K, J - K));
       K    := J;
       Segs := Chain.Split(['.']);
@@ -19594,6 +19611,13 @@ begin
     begin
       Result.TargetSymbolId:= Target;
       Result.Confidence    := Conf;
+      if Inside and SymbolById(SymbolById(Target).ParentId).IsHelper then
+      begin
+        JoinLibraryOverloads(ACallRef, 'Self', LibraryTypeHelpedBy(SymbolById(Target).ParentId), ArgCount, ArgsKnown, Result);
+        if Result.TargetSymbolId <= 0 then Exit;
+        Target:= Result.TargetSymbolId;
+        Conf  := Result.Confidence;
+      end;
       { 1.52 EXTGAPS (HBROOTS item 5): `H.OnEvt := H.Handler` names a PROCEDURE without calling
         it -- a procedure has no value, so as the whole right-hand side of `:=` it is its address
         (an event binding). A function stays a call (its value is the common reading).
@@ -19602,7 +19626,7 @@ begin
         an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge.
         2.5 PROCVALUEEDGE25: also a function or procedure named as a whole procedural ARGUMENT or
         assigned to a procedural target (`MF := O.Fn` with MF a function of object), IsMemberProcValue. }
-      if SameText(ACallRef.Kind, 'member-access') and IsMemberProcValue(ACallRef, Target) then  // dl:ok side-effect-in-short-circuit@cf0a -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+      if SameText(ACallRef.Kind, 'member-access') and IsMemberProcValue(ACallRef, Target) then
         if SameText(Conf, 'certain') then
         begin
           Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
@@ -19780,6 +19804,9 @@ begin
     begin
       Result.TargetSymbolId:= Target;
       Result.Confidence    := Conf;
+      var Helped: TRcvTypeText:= RcvType;
+      Helped.Text:= HelpedText;
+      JoinLibraryOverloads(ACallRef, Rcv, Helped, ArgCount, ArgsKnown, Result);
       Exit;
     end;
   end;
@@ -20974,6 +21001,116 @@ begin
   AConfidence:= '';
   var Active: Int64:= ActiveTypeHelper(ACallRef, ATypeText);
   if Active > 0 then Result:= LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence);
+end;
+
+function TCallResolver.LibraryTypeHelpedBy(AHelperId: Int64): TRcvTypeText;
+begin
+  Result:= Default(TRcvTypeText);
+  var Helper: TSymbol:= SymbolById(AHelperId);
+  var Heirs: TArray<string>:= Helper.Heritage.Split([',']);
+  if not Helper.IsHelper or (Heirs = nil) then Exit;
+  var Name: string:= Trim(Heirs[High(Heirs)]); { class helper (TParent) for THelped }
+  for var HE: THelperEdge in NamedHelperEdges(Name) do
+    if HE.HelperSymbolId = AHelperId then
+    begin
+      Result.Text    := HE.TargetName;
+      Result.DeclFile:= Helper.FileId;
+      Result.DeclLine:= Helper.StartLine;
+    end;
+end;
+
+procedure TCallResolver.JoinLibraryOverloads(const ACallRef: TReference; const AReceiver: string; const AText: TRcvTypeText;
+  AArgCount: Integer; AArgsKnown: Boolean; var AEdge: TCallEdge);
+var
+  Lo, Hi: Integer;
+  Kind  : TSymbolKind;
+
+  { A class, an interface, an enum or a record without a conversion operator takes no number, text or Boolean. }
+  function TakesNoValue(const ATypeKey: string; const ACandidate: TSymbol): Boolean;
+  begin
+    if ParamFamily(ATypeKey) <> pfOther then Exit(False);
+    var TypeId: Int64:= ResolveTypeNameInScope(ATypeKey, ACandidate.FileId, ACandidate.ParentId);
+    var OfType: TSymbolKind:= SymbolById(TypeId).Kind;
+    Result:= (TypeId > 0) and ((OfType in [skClass, skInterface, skEnum])
+      or ((OfType = skRecord) and (FindChildOfKind(TypeId, 'Implicit', METHOD_KINDS).Id <= 0)));
+  end;
+
+  procedure AddIfFits(AFit: TList<TSymbol>; const ACandidate: TSymbol);
+  var
+    Shapes: TArray<TArgShape>;
+  begin
+    if not SignatureArityRange(ACandidate.Signature, Lo, Hi) or not InRange(AArgCount, Lo, Hi) then Exit;
+    var Params: TArray<string>:= ParamTypeKey(ACandidate.Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+    if (ACandidate.Id > 0) and (Length(Params) = Hi) and SiteArgShapes(AArgCount, Shapes) then
+      for var I: Integer:= 0 to AArgCount - 1 do
+        if (ArgFitsParam(Shapes[I], Params[I]) = afNo)
+           or ((Shapes[I] not in [asUnknown, asNilLit]) and TakesNoValue(ParamTypeOfKey(Params[I]), ACandidate)) then Exit;
+    AFit.Add(ACandidate);
+  end;
+
+begin
+  var Mine: TSymbol:= SymbolById(AEdge.TargetSymbolId);
+  if not AArgsKnown or (AText.Text = '') or not SymbolById(Mine.ParentId).IsHelper
+     or not ContainsText(' ' + Mine.Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
+  var Counted: TOracleStats:= FOracle.Stats;
+  var Text   : TRcvTypeText:= AText;
+  var Lib    : string;
+  FOracle.OwnUses:= FileOwnUses(ACallRef.FileId);
+  try
+    Lib:= BindExternally(ACallRef, AReceiver, 0, Text);
+  finally
+    FOracle.OwnUses:= nil;
+  end;
+  if (Lib = '') or (FOracle.LastHelper <> '') then
+  begin
+    FOracle.Stats:= Counted;
+    Exit; { a helper of the library is no part of the set: one helper is active, and AEdge has its method }
+  end;
+  var LibKind: string:= FOracle.LastKind;
+  var Forms: TArray<string>:= FOracle.BoundRoutineForms(Lib, Kind);
+  var Fit: TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    for var S: TSymbol in NamedOf(ChildrenOf(Mine.ParentId), Mine.Name) do
+      if S.Kind in METHOD_KINDS then AddIfFits(Fit, S);
+    { the library's rows are not in this index: Id 0 marks them }
+    var Row: TSymbol:= Default(TSymbol);
+    Row.Name  := Mine.Name;
+    Row.Kind  := Kind;
+    Row.FileId:= ACallRef.FileId;
+    if Forms <> nil then
+      for var Form: string in Forms do
+      begin
+        Row.Signature:= Form;
+        AddIfFits(Fit, Row);
+      end;
+    if Fit.Count > 1 then NarrowByArgShapes(Fit, AArgCount);
+    var OfLib: Integer:= 0;
+    for var S: TSymbol in Fit do
+      if S.Id = 0 then Inc(OfLib);
+    if OfLib = 0 then
+    begin
+      FOracle.Stats:= Counted; { the site is a local one after all }
+      if Fit.Count = 1 then
+      begin
+        AEdge.TargetSymbolId:= Fit[0].Id;
+        AEdge.Confidence    := 'certain';
+      end;
+      Exit;
+    end;
+    AEdge.TargetSymbolId:= 0;
+    AEdge.Confidence    := '';
+    if OfLib < Fit.Count then
+    begin
+      FOracle.Stats:= Counted;
+      Exit; { as LookupMethodAtSite: which of the two is compiled is not known }
+    end;
+    AEdge.ExternalTarget:= Lib;
+    AEdge.ExternalKind  := LibKind;
+    AdoptCopyAnswer(ACallRef, AArgCount, AArgsKnown, AEdge);
+    MarkLibraryMemberCall(ACallRef, AEdge);
+  finally
+    Fit.Free;
+  end;
 end;
 
 function TCallResolver.ActiveTypeHelper(const ACallRef: TReference; const ATypeText: string): Int64;

@@ -212,7 +212,7 @@ web-route-any-method	tests\dltester\areas\v170sonarcrypto\DLT.V170sonarcrypto.Ru
 noreturn-contract	tests\dltester\areas\t2j1\DLT.T2j1.Fa.pas
 math-single-overload	tests\dltester\areas\t2k1\DLT.T2k1.Fp.pas
 dfm-god-handler	tests\dltester\areas\t2j1\DLT.T2j1.Dfm.pas
-dfm-control-overlap	tests\dltester\areas\t2j1\DLT.T2j1.Dfm.pas
+dfm-control-overlap	tests\dltester\areas\v300formv7\DLT.V300formv7.Overlap.pas
 lock-order-inversion	tests\dltester\areas\t2m1\DLT.T2m1.ThrR.pas
 taint-deserialization	tests\dltester\areas\t2m1\DLT.T2m1.Taint1.pas
 taint-html-output	tests\dltester\areas\t2m1\DLT.T2m1.Taint1.pas
@@ -360,3 +360,12 @@ parameter-always-same-value	tests\dltester\areas\v290newrule29a\DLT.V290newrule2
 dataset-active-in-form	tests\dltester\areas\v290newrule29a\DLT.V290newrule29a.Rules.pas
 form-unit-not-marked	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
 form-mark-without-form-file	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
+dfm-text-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas
+dfm-caption-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas
+dfm-control-outside-parent	tests\dltester\areas\v300formv8\DLT.V300formv8.Outside.pas
+dfm-label-overlap	tests\dltester\areas\v300formv7\DLT.V300formv7.Overlap.pas
+dfm-controls-same-place	tests\dltester\areas\v300formv7\DLT.V300formv7.Overlap.pas
+dfm-accelerator-twice	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
+dfm-text-low-contrast	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
+dfm-colour-fixed	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
+dfm-mixed-fonts	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas

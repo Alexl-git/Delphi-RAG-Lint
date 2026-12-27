@@ -468,7 +468,6 @@ uses
   , TreeSitter
   , DRagLint.Core.ForwardStub { C2.5: PairForwardStubs/HasChildInSet -- `outline` tags a forward stub row (S6) }
   , DRagLint.Lint.RefTypeRules { REF_TYPE_RULES, RefTypeRuleDefaultOff: the opt-in defaults of lint-all / lint-project }
-  , DRagLint.Lint.InReach
   , DRagLint.Lint.RuleCache
   , DRagLint.Index.LibraryOracle { TLibraryOracle -- find-callees binds a value receiver typed by name to a library routine (item 4) }
   , DRagLint.Lint.Autofix { IsFixableRule & co. + BuildAutofixEdits -- the autofix registry (lane A0) }
@@ -2169,7 +2168,7 @@ begin
     end;
   end;
   if WasAdded and AArgs.Apply then
-    TFile.WriteAllBytes(UnitPath, Fmt.Encode(NewText));
+    TFile.WriteAllBytes(UnitPath, Fmt.Encode(NewText, UnitPath));
 
   { Report the state as it now stands: after a write that is the new list, after
     a dry run it is the list the write WOULD produce. }
@@ -4118,6 +4117,8 @@ begin
     (store-bearing path per the M1 plan); heuristic fallback when --db is absent. }
   var TcFid: Int64:= 0;
   if Store <> nil then TcFid:= Store.FindFileIdByPath(AArgs.Target);
+  BeginLintMemory;
+  try
   Findings:= Findings + TAstChecker.CheckTypeAware           (AArgs.Target, Store, TcFid);
   Findings:= Findings + TAstChecker.CheckVirtualInConstructor(AArgs.Target, Store, TcFid); { v12 (M1) }
   { No library store on this path (check-ast takes one --db), so the ancestry
@@ -4125,6 +4126,9 @@ begin
     does. Documented degradation, never a wrong answer. }
   Findings:= Findings + TAstChecker.CheckWithHiding          (AArgs.Target, Store, nil, TcFid);
   Findings:= Findings + DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(AArgs.Target, Store, TcFid, nil); { M2: flow checks }
+  finally
+    EndLintMemory;
+  end;
   DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
 
   Result:= FinalizeAndOutput(
@@ -6360,19 +6364,11 @@ end;
 /// <returns>The exit code.</returns>
 function RunLintAllOnce(const AArgs: TArgs): Integer;
 begin
-  V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
-  DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
-  DRagLint.Lint.RefTypeRules.TExprTypeReader.BeginRunMemo; { 2.0 LINTSPEED: one load of a file's refs per file, same scope }
-  DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo; { 2.6 LINTPERF26: helper names read once per run, same scope }
-  DRagLint.Lint.InReach.InReachBeginRun; { 2.9: uses clauses and the types of a name read once per run, same scope }
+  BeginLintMemory;
   try
     Result:= DoLintAll(AArgs);
   finally
-    DRagLint.Lint.InReach.InReachEndRun;
-    DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo;
-    DRagLint.Lint.RefTypeRules.TExprTypeReader.EndRunMemo;
-    DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;
-    V151EndRun;
+    EndLintMemory;
     BatchChannelClose;
   end;
 end;

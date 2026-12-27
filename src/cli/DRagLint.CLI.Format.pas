@@ -62,6 +62,7 @@ implementation
 
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
+  DRagLint.Core.DirWalk, { IsPascalSource }
   Winapi.Windows, System.SysUtils, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Format.Yadf;
@@ -152,9 +153,13 @@ begin
     Writeln('Usage: drag-lint format <file> [--yadf-path PATH] [--dry-run|--diff]');
     Exit (2 );
   end;
-  if not FileExists(Target) then
+  var Problem: string:= if not FileExists(Target) then 'File not found: ' + Target
+    else if not IsPascalSource(Target) then Format('Refusing to format %s: it is no Pascal source (.pas, .dpr, .dpk, .inc, .pp, .lpr). ' +
+      'Nothing was written.', [Target])
+    else '';
+  if Problem <> '' then
   begin
-    Writeln(Format('File not found: %s', [Target]));
+    Writeln(Problem);
     Exit(2);
   end;
 

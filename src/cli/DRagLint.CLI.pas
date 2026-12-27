@@ -46,7 +46,9 @@ uses
   , DRagLint.CLI.FontReport { v270 FONTS27: font-report verb: own flags }
   , DRagLint.CLI.RoutineHistory { v290 HISTORY29: routine-history verb: own flags }
   , DRagLint.CLI.CodeMap { 2.9: codemap verb: own flags }
+  , DRagLint.CLI.FormRealign { 2.10 FORM-V14: form-realign verb: own flags }
   , DRagLint.CLI.FontReplace { v280 FONTREPL28: font-replace verb: own flags }
+  , DRagLint.CLI.FormCheck { v300 FORM-V12: form-check verb: own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
   , DRagLint.CLI.DocCoverage
@@ -884,7 +886,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -2379,6 +2381,30 @@ begin
     end;
 end;
 
+type
+  { The used-unit source of one lint: this thread reads it until the scope ends. Of the thread, not of the process:
+    the quick lane of `lsp --proxy` parses other files while the slow one lints. }
+  TLintThreadSource = class(TInterfacedObject)
+  strict private
+    FSource: IPPUnitSource; { the thread's reference is weak }  // dl:ok field-could-be-local@5b87 -- REVIEWED 2026-12-27 R2: the field keeps the source alive until the scope ends
+  public
+    constructor Create(const pSource: IPPUnitSource);
+    destructor Destroy; override;
+  end;
+
+constructor TLintThreadSource.Create(const pSource: IPPUnitSource);
+begin
+  inherited Create;
+  FSource:= pSource;
+  PPSetThreadUnitSource(FSource);
+end;
+
+destructor TLintThreadSource.Destroy;
+begin
+  PPSetThreadUnitSource(nil);
+  inherited Destroy;
+end;
+
 { 2.3 G1LSPSRC23: plain `lsp`'s per-file used-unit source (TLSPServer.LintUnitScope). ConfigureLspLint
   installs ONE source at startup over the whole DB list, first DB first, so a long-lived server answered
   every file's IF Ver >= 2 from the first project that declares uConsts -- project B linted with A's
@@ -2412,8 +2438,7 @@ begin
           Dbs, [LintLibraryDb(Snapshot)]);
         LastKey:= ADbs.ProjectDb;
       end;
-      Result:= PPUnitSourceScope;
-      PPSetUnitSource(LastSrc);
+      Result:= TLintThreadSource.Create(LastSrc);
     end;
 end;
 
@@ -2775,7 +2800,9 @@ begin
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'font-report'       then Result:= RunFontReportVerb { v270 FONTS27 }
     else if Args.Command = 'codemap'           then Result:= RunCodeMapVerb { v290 }
+    else if Args.Command = 'form-realign'      then Result:= RunFormRealignVerb { v300 FORM-V14 }
     else if Args.Command = 'font-replace'      then Result:= RunFontReplaceVerb { v280 FONTREPL28 }
+    else if Args.Command = 'form-check'        then Result:= RunFormCheckVerb { v300 FORM-V12 }
     else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }
     else if Args.Command = 'happens-before'    then Result:= RunHappensBeforeVerb { v156 W2FRAME: own flags, DRagLint.CLI.HappensBefore (lane HB4) }
     else if Args.Command = 'migrate-reports'   then Result:= RunMigrateReportsVerb { literal: the docs-sync guard reads the dispatch by literal; = MIGRATE_REPORTS_VERB. v156 QE-3: own flags, DRagLint.CLI.MigrateReports }
@@ -2949,6 +2976,8 @@ begin
             ProxyCtl.Free;
           end;
         end;
+        if DRagLint.LSP.Proxy.LspProxyJobStillRuns and not IsInProcessHost then
+          TerminateProcess(GetCurrentProcess, Cardinal(Result));  // dl:ok halt-in-library@1a95 -- REVIEWED 2026-12-27 R2: a merge job still runs on its thread; Halt would finalize the units beside it
         Exit;
       end;
       var DbList: TArray<string>;

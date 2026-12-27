@@ -10,6 +10,18 @@ interface
 /// <remarks>Main thread only; the engine runs in the background. The page is read from the files on disk, not from the editors.</remarks>
 procedure InvokeProjectFonts(Sender: TObject);
 
+/// <summary>The index of a project, not the one of the file in the editor.</summary>
+/// <param name="pProject">The project file.</param>
+/// <returns>Its path; '' = none.</returns>
+function IndexOfProject(pProject: string): string;
+
+/// <summary>Opens a form in the designer and selects one of its components.</summary>
+/// <param name="pFormFile">The .dfm or .fmx file.</param>
+/// <param name="pComponent">The component; '' or a name the form does not have selects nothing.</param>
+/// <returns>False for a form file without its unit, and while RAD Studio shows the form as text.</returns>
+/// <remarks>Main thread only, and not from inside TThread.Queue or Synchronize: it opens an editor.</remarks>
+function ShowFormInDesigner(pFormFile, pComponent: string): Boolean;
+
 implementation
 
 uses
@@ -30,16 +42,14 @@ uses
 var
   GPages: TFontPages = nil;
 
-{ The index of this project, not of the file in the editor; '' = none. }
-function IndexOf(pProject: string): string;
+function IndexOfProject(pProject: string): string;
 var
   Claimants: TArray<string>;
 begin
   if ManifestDbForProject(pProject, Result, Claimants) <> pdmUnique then Result:= PickProjectDb(pProject, LoadSettings);
 end;
 
-{ False for a form file without its unit, and while the IDE shows the form as text. }
-function ShowInDesigner(pFormFile, pComponent: string): Boolean;
+function ShowFormInDesigner(pFormFile, pComponent: string): Boolean;
 var
   Services: IOTAModuleServices;
   Designer: IOTAFormEditor;
@@ -68,8 +78,8 @@ begin
     Host.Project:= GetActiveProjectFilePath;
     Host.Preview:= RunIdeRefactorDialog;
     Host.OpenForms:= OpenFormFiles;
-    Host.Index:= IndexOf;
-    Host.ShowForm:= ShowInDesigner;
+    Host.Index:= IndexOfProject;
+    Host.ShowForm:= ShowFormInDesigner;
     Host.Show:=
       procedure(const pPage, pTitle: string; pMode: TChartTabMode)
       begin

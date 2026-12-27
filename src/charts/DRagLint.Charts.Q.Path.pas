@@ -252,7 +252,7 @@ begin
     var Hit:= False;
     for var Key in PairKeys do
     begin
-      var Pr:= Pairs[Key];  // dl:ok dictionary-get-without-check@d08c -- REVIEWED 2026-11-19 SLZ-MARK: the map is keyed by the same ids or keys filled in an earlier pass; the lookup cannot miss
+      var Pr:= Pairs[Key];
       if SameText(Name[Pr.Src], pEnginePath[I]) and SameText(Name[Pr.Dst], pEnginePath[I + 1]) and (HopOf[Pr.Src] = I) then  // dl:ok dictionary-get-without-check@2969 -- REVIEWED 2026-11-19 SLZ-MARK: the map is keyed by the same ids or keys filled in an earlier pass; the lookup cannot miss
       begin
         Hit:= True;

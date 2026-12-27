@@ -12,6 +12,7 @@ core\DRagLint.Core.Encoding.pas	1	the probe of the shared reader itself (CanRead
 core\DRagLint.Core.FileTime.pas	1	the write-ahead log of an index database; not readable = no match = a full run
 delphi-plugin\DragLint.Plugin.Diagnose.pas	2	size of an index database and the plugin log, for the diagnosis text, which says when it cannot read
 delphi-plugin\DragLint.Plugin.LspClient.Transport.pas	1	appends to the plugin log
+index\DRagLint.Index.NonUnit.pas	1	the first 8 KB of an include, to see whether it is C; the walk opens the file again and says what is wrong
 index\DRagLint.Index.RepoCopy.pas	1	hash of a copied index database
 lint\DRagLint.Lint.AncestorNotInProject.pas	1	a reader over the bytes of ReadFormBytes, which uses the shared reader
 lint\DRagLint.Lint.ScanShard.pas	1	the findings an own scan process of this run wrote; a file that cannot be read ends the run with its name

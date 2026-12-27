@@ -475,6 +475,7 @@ uses
   DRagLint.V280.CompilerNeeds,
   DRagLint.Doc.Regions
   , DRagLint.Core.DirWalk { ParentDirOrEmpty: the config walk stops at the drive / UNC root }
+  , DRagLint.Lint.InReach { InReachBeginRun / InReachEndRun }
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
   , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
   , DRagLint.Core.Encoding  { TSourceFile.Report }
@@ -484,6 +485,7 @@ uses
   , DRagLint.Lint.IndexRuleFile
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
   , DRagLint.Lint.RuleGuard    { 2.7: a rule that raises costs only its own findings }
+  , DRagLint.Lint.FormMarker
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
   , DRagLint.Lint.Supersede    { 2.4 MARKSUP24: DropSupersededTwins, as the CLI }
   , System.Math                { Max: the H2 doc-comment marker span }
@@ -1190,12 +1192,23 @@ begin
   if TReviewMarkers.Suppresses(AMarkLines, F.RuleId, F.StartLine, Hi,
        VerifiedMarkerHash(F, AMarkLines, Hi)) then Exit(True);
   Result:= False;
-  if (F.ScopeLine <= 0) or (F.ScopeFile = '') then Exit;
-  var SLines: TArray<string>:= if SameText(F.ScopeFile, AFile) then AMarkLines else TLiveDocuments.ReadLines(F.ScopeFile);
-  if F.ScopeLine > Length(SLines) then Exit;
-  for var SM: TReviewMarker in TReviewMarkers.Parse(SLines[F.ScopeLine - 1]) do
+  var ScopeFile: string:= F.ScopeFile;
+  var ScopeLine: Integer:= F.ScopeLine;
+  if (ScopeLine <= 0) and TFormMarkerSites.IsForm(F.FilePath) then { 2.10: the declaration of the control in the form's unit }
+  begin
+    var Sites: TFormMarkerSites:= TFormMarkerSites.Create;
+    try
+      Sites.Find(F.FilePath, F.StartLine, ScopeFile, ScopeLine);
+    finally
+      Sites.Free;
+    end;
+  end;
+  if (ScopeLine <= 0) or (ScopeFile = '') then Exit;
+  var SLines: TArray<string>:= if SameText(ScopeFile, AFile) then AMarkLines else TLiveDocuments.ReadLines(ScopeFile);
+  if ScopeLine > Length(SLines) then Exit;
+  for var SM: TReviewMarker in TReviewMarkers.Parse(SLines[ScopeLine - 1]) do
     if SameText(SM.RuleId, F.RuleId) then
-      Exit((SM.Hash = '') or SameText(SM.Hash, TReviewMarkers.HashWindow(SLines, F.ScopeLine - 1)));
+      Exit((SM.Hash = '') or SameText(SM.Hash, TReviewMarkers.HashWindow(SLines, ScopeLine - 1)));
 end;
 
 class function TLspCompletion.BuildDiagnostics(const ALinter: TLinter; const AFile: string; const AStore: ISymbolStore = nil): TJSONArray;
@@ -1317,8 +1330,10 @@ begin
     if AStore <> nil then QueryOracle:= CreateStoreTypeOracle(AStore, AStore.FindFileIdByPath(AFile));
     var QueryScope:= TQueryTypeOracleScope.Create(QueryOracle);
     try
+      InReachBeginRun; { 2.9: the uses clauses once for this check; dropped with it }
       Findings:= ALinter.LintFile(AFile);
     finally
+      InReachEndRun;
       QueryScope.Free;
     end;
     { When a store is present, the precise type-aware built-in supersedes the
@@ -1727,6 +1742,7 @@ begin
         Result.AddElement(DA);
       end;
 
+      if DRagLint.Lint.MarkerHash.FormFileRefusal(AFile, DiagCode) <> '' then Continue; { no comment belongs into a form file }
       { Get the line text and create the marker. }
       if (DiagLine - 1) >= Lines.Count then Continue;
       { H2: a finding on a `///` line is marked on the declaration the block documents

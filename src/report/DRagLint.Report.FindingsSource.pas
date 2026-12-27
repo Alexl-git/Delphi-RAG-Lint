@@ -26,9 +26,10 @@ function ReadFindingsDocument(const pPath: string): TJSONArray;
 /// <param name="pNote">What the run said when a rule was skipped (exit 2 with an answer); '' otherwise.</param>
 /// <param name="pOnProgress">2.9: gets the progress lines of lint-all ("lint-all: [12/340] 3% U.pas") while it runs, which takes minutes
 /// on a large project; nil = nobody listens.</param>
+/// <param name="pMore">2.10: further arguments of lint-all, one item each; quoted here.</param>
 /// <returns>The findings; the caller owns the array.</returns>
 /// <exception cref="EFindingsSource">The run did not start, took over 30 minutes, failed, or wrote no findings array.</exception>
-function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; const pOnProgress: TProc<string> = nil): TJSONArray;
+function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; const pOnProgress: TProc<string> = nil; const pMore: TArray<string> = nil): TJSONArray;
 
 implementation
 
@@ -72,7 +73,7 @@ begin
   Result:= string.Join(#10, Kept).Trim;
 end;
 
-function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; const pOnProgress: TProc<string>): TJSONArray;
+function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; const pOnProgress: TProc<string>; const pMore: TArray<string>): TJSONArray;
 var
   Run: TProcessResult;
 begin
@@ -80,6 +81,10 @@ begin
   var Line:= QuoteArg(ParamStr(0)) + ' lint-all --db ' + QuoteArg(pDbPath) + ' --json';
   if pConfig <> '' then
     Line:= Line + ' --config ' + QuoteArg(pConfig);
+  var More: TArray<string>:= nil;
+  for var Argument in pMore do
+    More:= More + [QuoteArg(Argument)];
+  Line:= Line + ' ' + string.Join(' ', More);
   if DlOnlyActive then
     Line:= Line + ' --dl-only'; { 2.4: a report of a --dl-only run reads no DelphiLSP data either }
   var OnProgress:= pOnProgress;

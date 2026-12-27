@@ -1,0 +1,323 @@
+unit DRagLint.Visual.TextPlace;
+
+{ drag-lint 2.10 -- Form Check: which font an object of a form draws with, and where its text lies. The rules are those of the
+  VCL as measured in the tester (area v300formtext); what a form file does not say stays "not known" with a reason. }
+
+interface
+
+uses
+  System.Types
+, DRagLint.Visual.Model
+, DRagLint.Visual.Text
+  ;
+
+type
+  /// <summary>The font an object draws with, or why it is not known.</summary>
+  TVisualFontAnswer = record
+    /// <summary>Can Font be used?</summary>
+    Known: Boolean;
+    /// <summary>Not known: the reason. Known: '' or, when a part of it is assumed, what was assumed. No full stop.</summary>
+    Why: string;
+    /// <summary>The font.</summary>
+    Font: TVisualFont;
+    /// <summary>The object whose values give the font: the object itself, a parent, the form or a style controller. nil for the
+    /// default font of Delphi.</summary>
+    From: TVisualObject;
+    /// <summary>A font that is known.</summary>
+    /// <param name="pFont">The font.</param>
+    /// <param name="pFrom">See From.</param>
+    /// <param name="pAssumed">What was assumed; '' for nothing.</param>
+    /// <returns>The answer.</returns>
+    class function Make(const pFont: TVisualFont; const pFrom: TVisualObject; const pAssumed: string = ''): TVisualFontAnswer; static;
+    /// <summary>A font that is not known.</summary>
+    /// <param name="pWhy">The reason.</param>
+    /// <returns>The answer.</returns>
+    class function NotKnown(const pWhy: string): TVisualFontAnswer; static;
+  end;
+
+  /// <summary>The text of an object: where it lies and how much room it has.</summary>
+  /// <remarks>All rectangles count from the top left corner of the parent's client area, as TVisualObject.Bounds does. They mean
+  /// something only when Known is True.</remarks>
+  TVisualTextPlace = record
+    /// <summary>Was the text placed?</summary>
+    Known: Boolean;
+    /// <summary>Not known: the reason. Known: '' or what was assumed about the font. No full stop.</summary>
+    Why: string;
+    /// <summary>The caption.</summary>
+    Text: string;
+    /// <summary>The font.</summary>
+    Font: TVisualFontAnswer;
+    /// <summary>How the control draws the text.</summary>
+    Style: TVisualTextStyle;
+    /// <summary>The measured text.</summary>
+    Size: TVisualTextSize;
+    /// <summary>Does the control take the size of its text?</summary>
+    AutoSize: Boolean;
+    /// <summary>The control: as stored, or with AutoSize the size the text gives it.</summary>
+    Bounds: TRect;
+    /// <summary>The part of the control the text may use: without its glyph, border and padding.</summary>
+    Room: TRect;
+    /// <summary>The text box. Wider or higher than Room when the text does not fit.</summary>
+    Box: TRect;
+    /// <summary>The pixels the text would draw if nothing cut it.</summary>
+    Ink: TRect;
+  end;
+
+/// <summary>The font of a form that stores none.</summary>
+/// <param name="pCompilerVersion">CompilerVersion of the Delphi the project belongs to (37 = Delphi 13); 0 = not known.</param>
+/// <returns>Delphi 13: Segoe UI 9 points. For all others the font is assumed and Why says so.</returns>
+function DefaultFormFont(pCompilerVersion: Integer): TVisualFontAnswer;
+
+/// <summary>The font an object draws with.</summary>
+/// <param name="pObj">The object.</param>
+/// <param name="pPixelsPerInch">TVisualForm.PixelsPerInch.Value: turns Font.Size into a height.</param>
+/// <param name="pDefault">The font of a form that stores none: DefaultFormFont.</param>
+/// <returns>Its own font; else that of its style controller; else that of the nearest parent. A sub-property the file omits comes
+/// from the parent, because the VCL gives a new control the font of its parent before it reads its values.</returns>
+function EffectiveFont(const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualFontAnswer;
+
+/// <summary>Measures and places the text of a label, static text, button, check box, radio button or group box.</summary>
+/// <param name="pMeter">Measures the text.</param>
+/// <param name="pObj">The object, after TVisualForm.Calculate.</param>
+/// <param name="pPixelsPerInch">TVisualForm.PixelsPerInch.Value.</param>
+/// <param name="pDefault">The font of a form that stores none.</param>
+/// <returns>Not known, with the reason, for: another role, a place holder as caption, a font that is not known or not installed,
+/// a place or padding that is not known. Whether code sets the caption is not looked at here.</returns>
+function PlaceText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualTextPlace;
+
+implementation
+
+uses
+  System.Classes
+, System.SysUtils
+, System.StrUtils
+, System.Math
+  ;
+
+const
+  OWN_FONT = 'Font.';
+  STYLE_FONT = 'Style.Font.';
+  COMPILER_DELPHI_7 = 15;
+  COMPILER_DELPHI_13 = 37;
+  DEFAULT_PPI = 96;
+  CHECK_BOX = 13;
+  CHECK_GAP = 3;
+  STATIC_TEXT_BORDERS = 4;  // TCustomStaticText.AdjustBounds: 4 * SM_CXBORDER
+
+type
+  TVerticalPlace = (vpTop, vpMiddle, vpBottom);
+
+{ ---------- answers ---------- }
+
+class function TVisualFontAnswer.Make(const pFont: TVisualFont; const pFrom: TVisualObject; const pAssumed: string): TVisualFontAnswer;
+begin
+  Result.Known:= True;
+  Result.Why:= pAssumed;
+  Result.Font:= pFont;
+  Result.From:= pFrom;
+end;
+
+class function TVisualFontAnswer.NotKnown(const pWhy: string): TVisualFontAnswer;
+begin
+  Result:= Default(TVisualFontAnswer);
+  Result.Why:= pWhy;
+end;
+
+{ ---------- font ---------- }
+
+function DefaultFormFont(pCompilerVersion: Integer): TVisualFontAnswer;
+const
+  SMALL = 8;
+  NORMAL = 9;
+begin
+  if pCompilerVersion >= COMPILER_DELPHI_13 then
+    Exit(TVisualFontAnswer.Make(TVisualFont.Make('Segoe UI', TVisualFont.HeightOfSize(NORMAL, DEFAULT_PPI)), nil));
+  var Name:= if (pCompilerVersion > 0) and (pCompilerVersion < COMPILER_DELPHI_7) then 'MS Sans Serif' else 'Tahoma';
+  Result:= TVisualFontAnswer.Make(TVisualFont.Make(Name, TVisualFont.HeightOfSize(SMALL, DEFAULT_PPI)), nil,
+    'the form stores no font; assumed ' + Name + ' 8, the default of its Delphi version was not measured');
+end;
+
+function StoresFont(const pObj: TVisualObject; const pPrefix: string): Boolean;
+begin
+  Result:= pObj.Has(pPrefix + 'Name') or pObj.Has(pPrefix + 'Height') or pObj.Has(pPrefix + 'Size') or pObj.Has(pPrefix + 'Style');
+end;
+
+{ The written values over a base font. }
+function StoredFont(const pObj: TVisualObject; const pPrefix: string; pPixelsPerInch: Integer; const pBase: TVisualFont): TVisualFont;
+begin
+  Result:= pBase;
+  if pObj.Has(pPrefix + 'Style') then
+    Result:= TVisualFont.Make(pBase.Name, pBase.Height, pObj.Text(pPrefix + 'Style'));
+  if pObj.Has(pPrefix + 'Name') then
+    Result.Name:= pObj.Text(pPrefix + 'Name');
+  Result.Height:= StrToIntDef(pObj.Text(pPrefix + 'Height'), Result.Height);
+  var Size: Integer;
+  if not pObj.Has(pPrefix + 'Height') and TryStrToInt(pObj.Text(pPrefix + 'Size'), Size) then
+    Result.Height:= TVisualFont.HeightOfSize(Size, pPixelsPerInch);
+end;
+
+function EffectiveFont(const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualFontAnswer;
+begin
+  Result:= if pObj.Parent = nil then pDefault else EffectiveFont(pObj.Parent, pPixelsPerInch, pDefault);
+  for var Prefix in [STYLE_FONT, OWN_FONT] do
+    if StoresFont(pObj, Prefix) then
+    begin
+      var Whole: Boolean:= pObj.Has(Prefix + 'Name') and (pObj.Has(Prefix + 'Height') or pObj.Has(Prefix + 'Size'));
+      if Result.Known or Whole then
+        Exit(TVisualFontAnswer.Make(StoredFont(pObj, Prefix, pPixelsPerInch, Result.Font), pObj, if Whole then '' else Result.Why));
+      Exit;
+    end;
+  if pObj.Has('Style.StyleController') then
+  begin
+    var Controller:= pObj.StyleController;
+    if Controller = nil then
+      Exit(TVisualFontAnswer.NotKnown(if pObj.StyleControllerWhy <> '' then pObj.StyleControllerWhy
+        else 'the style controller ' + pObj.Text('Style.StyleController') + ' was not found'));
+    if StoresFont(Controller, STYLE_FONT) then
+      Exit(TVisualFontAnswer.Make(StoredFont(Controller, STYLE_FONT, pPixelsPerInch, Result.Font), Controller));
+  end;
+  { ParentFont = False written without a font: the control keeps what it got from its parent. A class that never takes the font
+    of its parent starts with the default font of Delphi. }
+  if (pObj.Parent <> nil) and not pObj.Has('ParentFont') and (pObj.Flag('ParentFont') = vaNo) then
+    Result:= pDefault;
+end;
+
+{ ---------- place ---------- }
+
+function AlignmentOf(const pObj: TVisualObject): TAlignment;
+begin
+  var Written:= pObj.Text(if pObj.Has('Properties.Alignment.Horz') then 'Properties.Alignment.Horz' else 'Alignment');
+  Result:= if SameText(Written, 'taRightJustify') then taRightJustify else if SameText(Written, 'taCenter') then taCenter else taLeftJustify;
+end;
+
+function LayoutOf(const pObj: TVisualObject): TVerticalPlace;
+begin
+  var Written:= pObj.Text(if pObj.Has('Properties.Alignment.Vert') then 'Properties.Alignment.Vert' else 'Layout');
+  Result:= if MatchText(Written, ['tlCenter', 'taVCenter']) then vpMiddle else if MatchText(Written, ['tlBottom', 'taBottomJustify']) then vpBottom else vpTop;
+end;
+
+function StyleOf(const pObj: TVisualObject; pRoomWidth: Integer): TVisualTextStyle;
+begin
+  Result:= TVisualTextStyle.Plain;
+  Result.ShowAccelChar:= not SameText(pObj.Text('ShowAccelChar'), 'False') and not SameText(pObj.Text('Properties.ShowAccelChar'), 'False');
+  { Windows breaks the text of a TStaticText at blanks, with no property for it }
+  Result.WordWrap:= (pObj.Facts.Role = vrStaticText) or (pObj.Flag('WordWrap') = vaYes) or (pObj.Flag('Properties.WordWrap') = vaYes);
+  Result.BoxWidth:= Max(0, pRoomWidth);
+  if pObj.Facts.Role in [vrLabel, vrStaticText] then
+    Result.Alignment:= AlignmentOf(pObj);
+end;
+
+{ The room between the edges of the control and its text. With the text left of the box the box alone is on the right side, and
+  the text starts where the padding goes beyond box and gap: measured with and without a theme (margintool). }
+function PaddingOf(const pObj: TVisualObject): TRect;
+begin
+  Result:= pObj.Facts.TextPadding;
+  if (pObj.Facts.Role = vrCheck) and SameText(pObj.Text('Alignment'), 'taLeftJustify') then
+    Result:= TRect.Create(Max(0, Result.Left - CHECK_BOX - CHECK_GAP), Result.Top, CHECK_BOX, Result.Bottom);
+end;
+
+{ The size an AutoSize control takes; the right edge stays when the text is set to the right. }
+function AutoBounds(const pMeter: TVisualTextMeter; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pPadding: TRect): TRect;
+begin
+  var Width:= pPlace.Size.Width + pPadding.Left + pPadding.Right;
+  var Height:= pPlace.Size.Height + pPadding.Top + pPadding.Bottom;
+  if pObj.Facts.Role = vrStaticText then
+  begin
+    { TCustomStaticText.AdjustBounds measures the caption as one line with its ampersands }
+    var Raw:= TVisualTextStyle.Plain;
+    Raw.ShowAccelChar:= False;
+    var Line:= pMeter.Measure(pPlace.Font.Font, pPlace.Text, Raw);
+    Width:= Line.Width + STATIC_TEXT_BORDERS;
+    Height:= Line.Height + STATIC_TEXT_BORDERS;
+  end;
+  Result:= TRect.Create(TPoint.Create(pObj.Left.Value, pObj.Top.Value), Width, Height);
+  if (pPlace.Style.Alignment = taRightJustify) and (pObj.Facts.Role = vrLabel) and pObj.Width.Known then
+    Result.Offset(pObj.Width.Value - Width, 0);
+end;
+
+{ Puts the text box into the room. A text wider than the room leaves it on the side it is not tied to. }
+procedure PlaceBox(var pPlace: TVisualTextPlace; pAcross: TAlignment; pDown: TVerticalPlace);
+begin
+  var X:= pPlace.Room.Left;
+  if pAcross = taRightJustify then
+    X:= pPlace.Room.Right - pPlace.Size.Width
+  else if pAcross = taCenter then
+    X:= X + (pPlace.Room.Width - pPlace.Size.Width) div 2;
+  var Y:= pPlace.Room.Top;
+  if pDown = vpBottom then
+    Y:= pPlace.Room.Bottom - pPlace.Size.Height
+  else if pDown = vpMiddle then
+    Y:= Y + (pPlace.Room.Height - pPlace.Size.Height) div 2;
+  pPlace.Box:= TRect.Create(TPoint.Create(X, Y), pPlace.Size.Width, pPlace.Size.Height);
+  pPlace.Ink:= pPlace.Size.Ink;
+  if not pPlace.Ink.IsEmpty then
+    pPlace.Ink.Offset(X, Y);
+end;
+
+{ Why the text of an object cannot be placed, before anything is measured; '' = it can. }
+function Obstacle(const pObj: TVisualObject; pAutoSize: Boolean): string;
+begin
+  Result:= '';
+  if pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup] then
+    Result:= 'the text of ' + pObj.ClsName + ' is not looked at'
+  else if IsPlaceholderCaption(pObj.Text('Caption'), pObj.ObjName, pObj.ClsName) then
+    Result:= 'the caption is a place holder, the text at run time is not known'
+  else if not pObj.Facts.TextPaddingKnown then
+    Result:= 'the distance between border and text of ' + pObj.ClsName + ' is not known'
+  else if (pObj.Facts.Role = vrCheck) and SameText(pObj.Text('Properties.Alignment'), 'taLeftJustify') then
+    Result:= 'the text left of the box of ' + pObj.ClsName + ' was not measured'
+  else if not pObj.Left.Known then
+    Result:= pObj.Left.Why
+  else if not pObj.Top.Known then
+    Result:= pObj.Top.Why
+  else if not pAutoSize and not pObj.Bounds.Known then
+    Result:= pObj.Bounds.Why;
+end;
+
+function WhyNotMeasured(const pSize: TVisualTextSize; const pFont: TVisualFont): string;
+begin
+  Result:= if pSize.Status = vtFontMissing then 'font ' + pFont.Name + ' is not installed on this machine' else 'Windows could not measure the text';
+end;
+
+function PlaceText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualTextPlace;
+begin
+  Result:= Default(TVisualTextPlace);
+  Result.Text:= pObj.Text('Caption');
+  Result.AutoSize:= pObj.Flag('AutoSize') = vaYes;
+  Result.Why:= Obstacle(pObj, Result.AutoSize);
+  if Result.Why <> '' then
+    Exit;
+  Result.Font:= EffectiveFont(pObj, pPixelsPerInch, pDefault);
+  Result.Why:= Result.Font.Why;
+  if not Result.Font.Known then
+    Exit;
+  var Padding:= PaddingOf(pObj);
+  Result.Style:= StyleOf(pObj, pObj.Width.Value - Padding.Left - Padding.Right);
+  if Result.AutoSize and Result.Style.WordWrap and not pObj.Width.Known then
+  begin
+    Result.Why:= pObj.Width.Why;
+    Exit;
+  end;
+  if Result.AutoSize and (pObj.Facts.Role = vrStaticText) then
+    Result.Style.WordWrap:= False;
+  Result.Size:= pMeter.Measure(Result.Font.Font, Result.Text, Result.Style);
+  if not Result.Size.Measured then
+  begin
+    Result.Why:= WhyNotMeasured(Result.Size, Result.Font.Font);
+    Exit;
+  end;
+  Result.Bounds:= if Result.AutoSize then AutoBounds(pMeter, pObj, Result, Padding) else pObj.Bounds.Rect;
+  Result.Room:= TRect.Create(Result.Bounds.Left + Padding.Left, Result.Bounds.Top + Padding.Top, Result.Bounds.Right - Padding.Right,
+    Result.Bounds.Bottom - Padding.Bottom);
+  case pObj.Facts.Role of
+    vrButton: PlaceBox(Result, taCenter, vpMiddle);
+    vrCheck: PlaceBox(Result, taLeftJustify, vpMiddle);
+    vrLabel: PlaceBox(Result, Result.Style.Alignment, LayoutOf(pObj));
+    vrStaticText: PlaceBox(Result, Result.Style.Alignment, vpTop);
+  else
+    PlaceBox(Result, taLeftJustify, vpTop);
+  end;
+  Result.Known:= True;
+end;
+
+end.

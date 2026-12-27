@@ -138,6 +138,7 @@ Refusals of a part (also the `refused.code` of the preview; nothing is written):
 | `not-auto-created` | the module is not in the `.dpr`'s auto-create list, so nothing would create the new one |
 | `project-file` | the `.dpr` / `.dproj` is missing or has no place for the new unit |
 | `grouped-declaration`, `nested-component`, `core-links-part`, `local-shadow`, `unit-private-reference` | a declaration, `.dfm` block or code shape the move cannot keep intact |
+| `utf16-file` | a file the split would read or change is UTF-16; save it as UTF-8 first |
 | the plan's own | `single-part`, `shared-handler`, `inherited-module`, `not-a-datamodule`: any refusal of the plan refuses every part |
 
 An unsaved editor buffer is not seen by the command line: save the files first. A file that differs from what the index
