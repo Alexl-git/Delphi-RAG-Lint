@@ -737,6 +737,14 @@ const
   /// for all of them; a store without them writes none of their rows).</summary>
   V163_FILE_FACT_TABLES: array[0..2] of string = ('string_exprs', 'member_string_writes', 'call_arg_counts');
 
+  /// <summary>2.10: the rows of ds_field_accesses the resolver took out, because the receiver is no dataset field. They are
+  /// kept so that a later run can put a row back when an edit elsewhere takes the proof away.</summary>
+  /// <remarks>Column for column ds_field_accesses. Written by the calls stage, emptied per file by PutExtFacts; no reader asks
+  /// it. ADDITIVE: SCHEMA_READ_MIN does not move.</remarks>
+  FIELD_REJECTS_TABLE = 'ds_field_rejects';
+  /// <summary>The entry of SCHEMA_DDL_V156 that creates ds_field_accesses; FIELD_REJECTS_TABLE is made from the same text.</summary>
+  V156_DDL_FIELD_ACCESSES = 2;
+
   /// <summary>2.8: value_uses -- what each name in a Delphi source is read for (TValueUseRow; use_kind = ordinal of TValueUse).</summary>
   /// <remarks>Run by Migrate through TryExec, written by ISymbolStore.PutExtFacts. ADDITIVE and probed (VALUE_USES_TABLE), so
   /// SCHEMA_READ_MIN does not move. Empty for a file of a shallow scan.</remarks>

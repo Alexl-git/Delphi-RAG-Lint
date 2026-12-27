@@ -23,6 +23,7 @@ type
     procedure CheckLint(AFx: TC4Fx);
     procedure CheckEncodings(AFx: TC4Fx);
     procedure CheckWideNames(AFx: TC4Fx);
+    procedure CheckNearer(AFx: TC4Fx);
   public
     /// <summary>Indexes the fixtures and records all checks once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -67,6 +68,56 @@ const
     'line-shared-first=Loc1 unknown',
     'line-shared-second=Loc2 unknown',
     'line-many=Two effect'];
+  { UseGrid.pas: a member of the ancestor in the library is nearer than a name of a used unit; the last two lines stand in
+    a class without that ancestor }
+  CT_LIBMEMBER: TArray<string> = [
+    'libmember-write=20 ColCount Lib.Grid.TLibGrid.ColCount',
+    'libmember-read=21 ColCount Lib.Grid.TLibGrid.ColCount',
+    'libmember-enum=22 Loose Lib.Grid.TLibGrid.Loose',
+    'libmember-call=23 Refresh Lib.Grid.TLibGrid.Refresh',
+    'libmember-other-read=27 ColCount Vals.ColCount',
+    'libmember-other-call=28 Refresh Vals.Refresh',
+    'redeclared-type=32 Assign Lib.Grid.TLibFont.Assign'];
+  { UseKinds.pas: a type the routine declares, and in the second routine the one of the used unit }
+  CT_ROUTINE: TArray<string> = [
+    'routine-type-pointer=16 PArr UseKinds.Run.PArr',
+    'routine-type-array=17 TArr UseKinds.Run.TArr',
+    'routine-type-record=18 TTri UseKinds.Run.TTri',
+    'routine-field-pointer=21 Red UseKinds.Run.TTri.Red',
+    'routine-field-array=22 Red UseKinds.Run.TTri.Red',
+    'routine-field-record=23 Red UseKinds.Run.TTri.Red',
+    'routine-outside-type=27 PArr Kinds.PArr',
+    'routine-outside-field=30 Red Kinds.TTri.Red',
+    'routine-type-handler=46 Same UseKinds.Same',
+    'routine-type-handler-2=56 Same UseKinds.Same',
+    'helper-of-builtin=66 Length System.@intrinsic.Length',
+    'routine-type-cast=47 Blue UseKinds.Run3.TOwn.Blue'];
+  { UseBoth.pas: two used units declare the name, a third one is in no index }
+  CT_UNKNOWN: TArray<string> = ['unknown-unit=9 NoDate Two.NoDate'];
+  { a value of the library, and the same name in a unit of the project that only the second file uses }
+  CT_REACH: TArray<string> = [
+    'reach-unused-unit=UseLib lkSecond Lib.Data.TLibKind.lkSecond',
+    'reach-used-unit=UseFar lkSecond Far.TFarFlags.lkSecond'];
+  { UseHelped.pas: a helper for an alias of a library type reaches the members of that type; the value of a scoped enum has no
+    bare name; a private member of the `with` target is passed; the third class has a property of the helped name }
+  CT_HELPED: TArray<string> = [
+    'helped-alias=24 Blank Lib.Vals.TLibVal.Blank',
+    'helped-member=28 Value Lib.Data.TLibGauge.Value',
+    'helped-scoped=28 Blank Lib.Data.Blank',
+    'helped-private=33 FValue UseHelped.TWork.FValue'];
+  CT_TARGET: TArray<string> = ['helped-target=TLibGauge -'];
+  { the values of a list written at a field stand beside the record or class, as dcc32 37.0 compiles them }
+  CT_INLINE: TArray<string> = [
+    'inline-enum=12 moTwo Modes.TRec.Mode.moTwo',
+    'inline-set=13 opB Modes.TRec.Opts.opB',
+    'inline-private=14 ckTwo Modes.TCls.FKind.ckTwo'];
+  { UseData.pas: a read through a component of the form has a row when the component is a data field; the gauge is none }
+  CT_FIELDS: TArray<string> = [
+    'field-read=17 QueryNAME read',
+    'field-write=19 QueryNAME write',
+    'field-count=2 rows'];
+  { a constructor of the library called without parentheses writes only what it makes }
+  CT_MAKER: TArray<string> = ['maker-effect=MakeBag 1'];
   CT_LINT: TArray<string> = ['same-name-leak', 'case-field', 'case-parameter'];
   CT_ENCODINGS: TArray<string> = ['utf-8', 'utf-8-bom', 'ansi', 'utf-16'];
   CT_WIDE: TArray<string> = ['wide-reconcile', 'wide-chain', 'wide-receiver', 'wide-calls'];
@@ -124,6 +175,35 @@ begin
   AFx.Run(['index', AFx.P('line'), '--db', AFx.P('line.sqlite'), '--deep']);
   CheckRows(AFx, 'line.sqlite', 'SELECT ''['' || s.name || '' '' || CASE WHEN f.effect_free IS NULL THEN ''none'' WHEN f.effect_summary LIKE ''%?%'' ' +
     'THEN ''unknown'' WHEN f.effect_free = 1 THEN ''free'' ELSE ''effect'' END || '']'' AS r FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id', CT_LINE);
+end;
+
+procedure TDLTV300r1NamesTest.CheckNearer(AFx: TC4Fx);
+
+  procedure CheckFolder(const AFolder: string; const AWanted: TArray<string>);
+  begin
+    AFx.Run(['index', AFx.P(AFolder), '--db', AFx.P(AFolder + '.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
+    CheckRows(AFx, AFolder + '.sqlite', 'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || COALESCE(t.qualified_name, s.qualified_name, ' +
+      'r.external_target, ''-'') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ' +
+      'ON t.id = c.target_symbol_id LEFT JOIN symbols s ON s.id = r.symbol_id WHERE f.path LIKE ''%Use%''', AWanted);
+  end;
+
+begin
+  CheckFolder('libmember', CT_LIBMEMBER);
+  CheckFolder('routine', CT_ROUTINE);
+  CheckFolder('unknown', CT_UNKNOWN);
+  CheckFolder('inline', CT_INLINE);
+  CheckFolder('helped', CT_HELPED);
+  CheckRows(AFx, 'helped.sqlite', 'SELECT ''['' || h.target_name || '' '' || COALESCE(s.kind, ''-'') || '']'' AS r FROM type_helpers h ' +
+    'LEFT JOIN symbols s ON s.id = h.target_symbol_id', CT_TARGET);
+  AFx.Run(['index', AFx.P('reach'), '--db', AFx.P('reach.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
+  CheckRows(AFx, 'reach.sqlite', 'SELECT ''['' || CASE WHEN f.path LIKE ''%UseLib%'' THEN ''UseLib '' ELSE ''UseFar '' END || r.name_text || '' '' || ' +
+    'COALESCE(s.qualified_name, r.external_target, ''-'') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id ' +
+    'WHERE f.path LIKE ''%Use%''', CT_REACH);
+  AFx.Run(['index', AFx.P('fields'), '--db', AFx.P('fields.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
+  CheckRows(AFx, 'fields.sqlite', 'SELECT ''['' || line || '' '' || field_text || '' '' || mode || '']'' AS r FROM ds_field_accesses UNION ALL ' +
+    'SELECT ''['' || COUNT(*) || '' rows]'' FROM ds_field_accesses', CT_FIELDS);
+  CheckRows(AFx, 'fields.sqlite', 'SELECT ''['' || s.name || '' '' || f.effect_free || '']'' AS r FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id',
+    CT_MAKER);
 end;
 
 procedure TDLTV300r1NamesTest.CheckLint(AFx: TC4Fx);
@@ -212,9 +292,10 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v300r1names');
   try
-    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names', 'libmember', 'routine', 'unknown', 'inline', 'helped', 'reach', 'fields'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckAlias(Fx);
     CheckHelper(Fx);
+    CheckNearer(Fx);
     CheckLine(Fx);
     CheckLint(Fx);
     CheckEncodings(Fx);
@@ -235,7 +316,8 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_BOTH) + IdsOf(CT_LINE) + CT_LINT + CT_ENCODINGS + CT_WIDE);
+  TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_BOTH) + IdsOf(CT_LINE) +
+    IdsOf(CT_LIBMEMBER) + IdsOf(CT_ROUTINE) + IdsOf(CT_UNKNOWN) + IdsOf(CT_INLINE) + IdsOf(CT_HELPED) + IdsOf(CT_TARGET) + IdsOf(CT_REACH) + IdsOf(CT_FIELDS) + IdsOf(CT_MAKER) + CT_LINT + CT_ENCODINGS + CT_WIDE);
   TDUnitX.RegisterTestFixture(TDLTV300r1NamesTest);
 
 end.

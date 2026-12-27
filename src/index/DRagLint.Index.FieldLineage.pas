@@ -929,9 +929,6 @@ var
 begin
   R:= Default(TDsFieldAccessRow);
   RootOf(ASite, AWithCtx <> '', R.RootKind, R.RootName, R.RootIndex);
-  { shape accessor, READ: only where no E1 / E2 row names the field already (spec B14-1) }
-  if (ASite.Shape = DSFA_SHAPE_ACCESSOR) and (ASite.Mode = DSFA_MODE_READ) and (R.RootKind = DSFA_ROOT_OTHER)
-     and (AWithCtx = '') then Exit;
   R.FileId  := FCtx.Sym.FileId;
   R.SymbolId:= FCtx.Sym.Id;
   R.Mode    := ASite.Mode;
