@@ -136,7 +136,7 @@ type
     FFieldType : TDictionary<string, string> ;
     FFieldNames: TDictionary<string, Boolean>;
     FHandled   : TDictionary<string, Boolean>;
-    FRecords   : TDictionary<string, Boolean>; { lower-case names of the records this file declares }
+    FRecords   : TDictionary<string, Boolean>; { lower-case full names of the records this file declares }
     FOwnFlags  : TDictionary<string, Integer>;
     FFotFields : TDictionary<string, Boolean>;
     FFotSetBy  : TDictionary<string, Boolean>;
@@ -150,6 +150,9 @@ type
     procedure Emit(const ARule: string; const N: TTSNode; const AMsg, ASym: string);
     function CallOf(const AStmt: TTSNode): TCallInfo;
     function ClassOf(const ARoutine: TTSNode): string;
+    function FullTypeName(const ADecl: TTSNode): string;
+    function SameObjectNextRound(const AIf: TTSNode; const AAddArm, AName: string): Boolean;
+    function IsRecordName(const AType, AClass: string): Boolean;
     class function IsCtor(const ARoutine: TTSNode): Boolean; static;
     class procedure ParseDecl(const AText: string; const AMap: TDictionary<string, string>; const AFields: TDictionary<string, Boolean>); static;
     procedure LocalsOf(const ARoutine: TTSNode; const ALocals, AAll: TDictionary<string, string>);
@@ -525,8 +528,8 @@ begin
       if (not Cls.IsNull) and (Cls.NodeType = 'type') and (Cls.NamedChildCount > 0) then Cls:= Cls.NamedChild(0);
       if Cls.IsNull or (Cls.NodeType <> 'declClass') then Continue;
       CName:= LowerCase(StripGeneric(Trim(NodeStr(N.ChildByField('name')))));
-      { 2.8: a record with a constructor needs no Free }
-      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(CName, True);  // dl:ok regex-created-in-loop@6232 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
+      { 2.8: a record with a constructor needs no Free. 2.9: filed under its full name (touter.tnode), see IsRecordName }
+      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(FullTypeName(N), True);  // dl:ok regex-created-in-loop@8909 -- one short pattern on the head of each declared type of a unit
       Flds.Clear;
       Gather(Cls, ['declField'], Flds);
       for F in Flds do
@@ -576,6 +579,32 @@ begin
   end;
 end;
 
+{ 'touter.tnode' for the type TNode declared inside TOuter, 'tnode' for one of the unit. }
+function TOwnershipScan.FullTypeName(const ADecl: TTSNode): string;
+begin
+  Result:= '';
+  var Up: TTSNode:= ADecl;
+  while not Up.IsNull do
+  begin
+    if Up.NodeType = 'declType' then Result:= LowerCase(StripGeneric(Trim(NodeStr(Up.ChildByField('name'))))) + (if Result = '' then '' else '.' + Result);
+    Up:= Up.Parent;
+  end;
+end;
+
+{ 2.9: AType, as the class AClass (lower case) writes it, is a record of this file: one of the unit, or one declared
+  inside AClass or a class around it. A record inside another class has its name to itself. }
+function TOwnershipScan.IsRecordName(const AType, AClass: string): Boolean;
+begin
+  if FRecords.ContainsKey(AType) then Exit(True);
+  Result:= False;
+  var Scope: string:= AClass;
+  while (Scope <> '') and not Result do
+  begin
+    Result:= FRecords.ContainsKey(Scope + '.' + AType);
+    Scope:= Copy(Scope, 1, LastDelimiter('.', Scope) - 1);
+  end;
+end;
+
 procedure TOwnershipScan.CheckFieldCreated;
 var
   R, A    : TTSNode;
@@ -617,7 +646,7 @@ begin
         if Owned then Continue;
         if (Length(Args) > 0) and IsOwnedControlCreate(Canon(NodeStr(A.ChildByField('rhs')))) then Continue;
         if (Length(FldType) > 1) and (FldType[1] = 'I') and CharInSet(FldType[2], ['A'..'Z']) then Continue;
-        if MatchText(StripGeneric(FldType), RECORD_TYPES) or FRecords.ContainsKey(LowerCase(StripGeneric(FldType))) then Continue;
+        if MatchText(StripGeneric(FldType), RECORD_TYPES) or IsRecordName(LowerCase(StripGeneric(FldType)), Cls) then Continue;
         if FHandled.ContainsKey(Cls + '|' + Fld) then Continue;
         Emit(RULE_FIELD, A, Format('Field %s is created in the constructor of %s but no method of the class frees it, ' +
           'hands it on or stores it elsewhere -- it leaks when the owner is destroyed; free it in the destructor',
@@ -629,8 +658,31 @@ begin
   end;
 end;
 
-{ 2.8: N stands behind the `except` of a try: it runs only when the protected part, the Add included, failed. }
-function InExceptPart(const N: TTSNode): Boolean;
+{ 2.9: a statement that can raise runs after AAdd and before the byte AEnd: L.Add(Obj); Work; except. Storing a plain name
+  or nil cannot raise, the end of a section in a finally part does not either, and the other arm of an if does not run. }
+function WorkFollows(const AAdd: TTSNode; AEnd: Cardinal): Boolean;
+begin
+  Result:= False;
+  var Cur: TTSNode:= AAdd;
+  while (not Cur.Parent.IsNull) and (Cur.EndByte <= AEnd) do
+  begin
+    if Cur.Parent.NodeType <> 'ifElse' then
+      for var I: Integer:= 0 to Cur.Parent.NamedChildCount - 1 do
+      begin
+        var Next: TTSNode:= Cur.Parent.NamedChild(I);
+        if Next.NodeType = 'kFinally' then Break;
+        if (Next.StartByte < Cur.EndByte) or (Next.StartByte >= AEnd) or Next.NodeType.StartsWith('k')
+          or MatchStr(Next.NodeType, ['comment', 'pp']) then Continue;
+        if (Next.NodeType <> 'assignment') or not MatchStr(Next.ChildByField('rhs').NodeType, ['identifier', 'kNil', 'kTrue', 'kFalse', 'literalNumber'])
+          or (Next.ChildByField('lhs').NodeType <> 'identifier') then Exit(True);
+      end;
+    Cur:= Cur.Parent;
+  end;
+end;
+
+{ 2.8: N stands behind the `except` of a try: it runs only when the protected part, the Add included, failed.
+  2.9: when AAdded (the Add, or a null node) is over before something else fails, the list has the object already. }
+function InExceptPart(const N, AAdded: TTSNode): Boolean;
 var
   Cur, Up: TTSNode;
   I      : Integer;
@@ -642,14 +694,28 @@ begin
   begin
     if Up.NodeType = 'try' then
       for I:= 0 to Up.ChildCount - 1 do
-        if (Up.Child(I).NodeType = 'kExcept') and (Up.Child(I).StartByte < Cur.StartByte) then Exit(True);
+        if (Up.Child(I).NodeType = 'kExcept') and (Up.Child(I).StartByte < Cur.StartByte) then
+          Exit(AAdded.IsNull or (AAdded.StartByte > Up.Child(I).StartByte) or not WorkFollows(AAdded, Up.Child(I).StartByte));
     Cur:= Up;
     Up:= Up.Parent;
   end;
 end;
 
-{ 2.8: A and B stand in different arms of one if .. else, so one run never executes both. }
-function InOtherArm(const A, B: TTSNode): Boolean;
+{ 2.9: the if AIf stands in a loop that does not give AName a new object, so one round adds it and the next one frees it.
+  AAddArm that leaves the loop ends it before that. }
+function TOwnershipScan.SameObjectNextRound(const AIf: TTSNode; const AAddArm, AName: string): Boolean;
+begin
+  Result:= False;
+  var Up: TTSNode:= AIf.Parent;
+  while (not Up.IsNull) and (Up.NodeType <> 'defProc') and not MatchStr(Up.NodeType, ['for', 'foreach', 'while', 'repeat']) do Up:= Up.Parent;
+  if Up.IsNull or (Up.NodeType = 'defProc') then Exit;
+  Result:= not TRegEx.IsMatch(NodeStr(Up), '\b' + TRegEx.Escape(AName) + '\s*(?::\s*[\w.<>]+\s*)?(?::=|\bin\b)', [roIgnoreCase])
+    and not TRegEx.IsMatch(AAddArm, '\b(break|exit|raise)\b', [roIgnoreCase]);
+end;
+
+{ 2.8: A and B stand in different arms of one if .. else, so one run never executes both. AIf and AArm receive that if
+  and the arm of A. }
+function InOtherArm(const A, B: TTSNode; out AIf, AArm: TTSNode): Boolean; overload;
 var
   Up  : TTSNode;
   I   : Integer;
@@ -664,10 +730,21 @@ begin
       begin
         Arm:= Up.NamedChild(I);
         if (Arm.StartByte <= A.StartByte) and (Arm.EndByte >= A.EndByte) then
+        begin
+          AIf := Up;
+          AArm:= Arm;
           Exit((B.StartByte < Arm.StartByte) or (B.EndByte > Arm.EndByte));
+        end;
       end;
     Up:= Up.Parent;
   end;
+end;
+
+function InOtherArm(const A, B: TTSNode): Boolean; overload;
+var
+  WholeIf, Arm: TTSNode;
+begin
+  Result:= InOtherArm(A, B, WholeIf, Arm);
 end;
 
 { Ownership of a container created by AArgs: 1 = owns its items, 2 = does not. }
@@ -768,6 +845,8 @@ var
   Extracted  : TDictionary<string, Boolean>;
   AddedAt    : TDictionary<string, TTSNode>; { item -> the statement that added it }
   Added      : TTSNode;
+  WholeIf    : TTSNode;
+  AddArm     : TTSNode;
   Nodes      : TList<TTSNode>;
   N          : TTSNode;
   C          : TCallInfo;
@@ -828,8 +907,10 @@ begin
         else if ((C.Meth = 'free') and (C.Recv <> '')) or ((C.Callee = 'freeandnil') and (C.Arg0 <> '')) then
         begin
           Key:= if C.Callee = 'freeandnil' then C.Arg0 else C.Recv;
-          if Alias.TryGetValue(Key, T) and (not Extracted.ContainsKey(T)) and not InExceptPart(N)
-             and not (AddedAt.TryGetValue(Key, Added) and InOtherArm(Added, N)) then
+          if not AddedAt.TryGetValue(Key, Added) then Added:= Default(TTSNode);
+          if Alias.TryGetValue(Key, T) and (not Extracted.ContainsKey(T)) and not InExceptPart(N, Added)  // dl:ok boolean-expression-complexity@fb0d -- the exceptions of one finding, each a named question
+             and not ((not Added.IsNull) and InOtherArm(Added, N, WholeIf, AddArm)
+               and not SameObjectNextRound(WholeIf, NodeStr(AddArm), Key)) then
             Emit(RULE_OWNED, C.Node, Format('%s is freed here but the container %s already owns its items -- ' +
               'double free; drop the Free or create the container with OwnsObjects = False', [Trim(NodeStr(C.Node)), T]), '');
         end;
@@ -1141,8 +1222,17 @@ var
       (P1.NodeType = P2.NodeType);
   end;
 
-  { 2.8: if Wanted then Lock.Acquire else Lock.Release: the two never run in one pass }
-  function InOtherBranch(const ABegin, AEnd: TTSNode): Boolean;
+  { 2.9: the branch AArm holds the call or assignment ACall and nothing else }
+  function HoldsOnly(const AArm, ACall: TTSNode): Boolean;
+  begin
+    var Rest: string:= TRegEx.Replace(NodeStr(AArm), '//[^\r\n]*|\{[^}]*\}', '').Replace(Trim(NodeStr(ACall)), '');
+    Result:= Trim(TRegEx.Replace(Rest, '\b(?:begin|end)\b|[;()]', '', [roIgnoreCase])) = '';
+  end;
+
+  { 2.8: if Wanted then Lock.Acquire else Lock.Release: the two never run in one pass.
+    2.9: a branch that begins and then works on, with the end only in the other one, forgot its own end. A cursor is a
+    state of the screen that each branch chooses (AState), no section }
+  function InOtherBranch(const ABegin, AEnd: TTSNode; AState: Boolean): Boolean;
   var
     Q: TTSNode;
   begin
@@ -1154,7 +1244,7 @@ var
       begin
         var InElse: TTSNode:= Q.ChildByField('else');
         Result:= (not InElse.IsNull) and (ABegin.EndByte <= InElse.StartByte) and
-          (AEnd.StartByte >= InElse.StartByte) and (AEnd.EndByte <= InElse.EndByte);
+          (AEnd.StartByte >= InElse.StartByte) and (AEnd.EndByte <= InElse.EndByte) and (AState or HoldsOnly(Q.ChildByField('then'), ABegin));
       end;
       Q:= Q.Parent;
     end;
@@ -1175,14 +1265,31 @@ var
     Result:= Trim(Text.Replace(';', '')) = '';
   end;
 
-  { 2.8: the begun object goes on to another owner, whose method ends the section: Result:= TAdapter.Create(Transaction) }
+  { 2.9: what ATarget holds is still there when the routine ends: Result, a field, a parameter, an interface variable
+    (which ends the section when it goes), or a local that ARest stores in one of these }
+  function OutlivesRoutine(const ATarget, ARest: string): Boolean;
+  var
+    Ty: string;
+  begin
+    if not Locals.TryGetValue(Canon(ATarget), Ty) then Exit(True);
+    if (Length(Ty) > 1) and (Ty[1] = 'I') and CharInSet(Ty[2], ['A'..'Z']) then Exit(True);
+    Result:= False;
+    for var Store: TMatch in TRegEx.Matches(ARest, '([\w.]+)\s*:=\s*' + TRegEx.Escape(ATarget) + '\s*;|\bExit\s*\(\s*' + TRegEx.Escape(ATarget) + '\s*\)', [roIgnoreCase]) do
+      if (Store.Groups.Count = 1) or not Locals.ContainsKey(Canon(Store.Groups[1].Value)) then Exit(True);
+  end;
+
+  { 2.8: the begun object goes on to another owner, whose method ends the section: Result:= TAdapter.Create(Transaction).
+    2.9: an owner that this routine throws away again ends nothing, and a list handed back in BeginUpdate stays frozen }
   function HandedOn(const ABegin: TPairCall): Boolean;
   var
     Rest: string;
   begin
     Rest:= NodeStr(ARoutine);
     Rest:= Copy(Rest, Pos(LowerCase(NodeStr(ABegin.Node)), LowerCase(Rest)), MaxInt);
-    Result:= TRegEx.IsMatch(Rest, '\bT\w+\s*\.\s*Create\w*\s*\((?:[^;]*,)?\s*' + TRegEx.Escape(ABegin.Recv) + '\s*[,)]|\bResult\s*:=\s*' + TRegEx.Escape(ABegin.Recv) + '\s*;', [roIgnoreCase]);
+    if (ABegin.Idx = PAIR_TRANSACTION) and TRegEx.IsMatch(Rest, '\bResult\s*:=\s*' + TRegEx.Escape(ABegin.Recv) + '\s*;', [roIgnoreCase]) then Exit(True);
+    Result:= False;
+    for var Made: TMatch in TRegEx.Matches(Rest, '(?:\bExit\s*\(|[(,]|([\w.]+)\s*:=)\s*T\w+(?:<[^;()]*>)?\s*\.\s*Create\w*\s*\((?:[^;]*,)?\s*' + TRegEx.Escape(ABegin.Recv) + '\s*[,)]', [roIgnoreCase]) do
+      if (Made.Groups.Count = 1) or OutlivesRoutine(Made.Groups[1].Value, Rest) then Exit(True);
   end;
 
   { 2.8: TTransaction.StartTransaction that starts one on each connection: its partner method ends them }
@@ -1242,7 +1349,7 @@ begin
       begin
         PC:= LItem;
         if PC.IsBegin or (PC.Idx <> B.Idx) or (PC.Recv <> B.Recv) or (PC.Node.StartByte <= B.Node.StartByte) then Continue;
-        if InOtherBranch(B.Node, PC.Node) then
+        if InOtherBranch(B.Node, PC.Node, B.Idx = PAIR_SCREEN) then
         begin
           Elsewhere:= True;
           Continue;
