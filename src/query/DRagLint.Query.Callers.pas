@@ -286,6 +286,20 @@ function DispatchCallersOf(const AStore: ISymbolStore; AImplId: Int64): TQueryCa
 /// </remarks>
 function NameCallersForName(const AStore: ISymbolStore; const AName: string; AContextLines: Integer = 1): TQueryCallerRows;
 
+const
+  /// <summary>The caller rows a hover shows at most (DL_MAX_CALLERS of the IDE plugin).</summary>
+  BUNDLE_MAX_CALLERS = 200;
+
+/// <summary>Cuts the caller rows of a hover to those the pop-up can show. A common name (BeginUpdate) has thousands.</summary>
+/// <param name="pTargetQName">The routine the hover is about.</param>
+/// <param name="pResolved">Rows of ResolvedCallersForName, for every routine of that name; cut in place.</param>
+/// <param name="pNames">Rows of NameCallersForName; cut in place.</param>
+/// <returns>True when rows were left out.</returns>
+/// <remarks>Lists of up to BUNDLE_MAX_CALLERS rows stay as they are. The choice is the one SelectCallers of the plugin makes: the
+/// sites of the routine itself, else the lines that name its class, else all; so the pop-up shows the same rows from the cut lists
+/// as from the whole ones. Pure.</remarks>
+function CutBundleCallers(const pTargetQName: string; var pResolved, pNames: TQueryCallerRows): Boolean;
+
 /// <summary>The references `usages` reports for <paramref name="AName"/> in one
 /// store: the CLI verb and the LSP `draglint/usages` reply both call this, so
 /// the two cannot disagree on which rows exist.</summary>
@@ -1172,6 +1186,83 @@ begin
     Result[i]:= Row;
   end;
 end; // function
+
+{ The path and the line a row opens. }
+function RowPathOf(const pRow: TQueryCallerRow): string;
+begin
+  Result:= if pRow.FullPath <> '' then pRow.FullPath else pRow.FilePath;
+end;
+
+function RowLineOf(const pRow: TQueryCallerRow): Integer;
+begin
+  Result:= if pRow.CallSiteLine > 0 then pRow.CallSiteLine else if pRow.HasLine then pRow.Line else 0;
+end;
+
+{ One site for both kinds of rows: file name and line, as SameCallSite of the plugin compares them. }
+function SiteKeyOf(const pRow: TQueryCallerRow): string;
+begin
+  Result:= LowerCase(ExtractFileName(RowPathOf(pRow))) + '|' + IntToStr(RowLineOf(pRow));
+end;
+
+{ The first BUNDLE_MAX_CALLERS different sites that pWanted takes. }
+function FirstSites(const pRows: TQueryCallerRows; const pWanted: TFunc<TQueryCallerRow, Boolean>): TQueryCallerRows;
+begin
+  Result:= nil;
+  var Seen: THashSet<string>:= THashSet<string>.Create;
+  try
+    for var R: TQueryCallerRow in pRows do
+    begin
+      if Length(Result) = BUNDLE_MAX_CALLERS then Break;
+      if (RowPathOf(R) <> '') and pWanted(R) and Seen.Add(LowerCase(RowPathOf(R)) + '|' + IntToStr(RowLineOf(R))) then
+        Result:= Result + [R];
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
+
+{ 'Class.Member' of a qualified name; a name with one dot or none stays whole. }
+function ClassMemberOf(const pQName: string): string;
+begin
+  var Parts: TArray<string>:= pQName.Split(['.']);
+  Result:= if Length(Parts) > 2 then Parts[High(Parts) - 1] + '.' + Parts[High(Parts)] else pQName;
+end;
+
+function CutBundleCallers(const pTargetQName: string; var pResolved, pNames: TQueryCallerRows): Boolean;
+begin
+  Result:= (Length(pResolved) > BUNDLE_MAX_CALLERS) or (Length(pNames) > BUNDLE_MAX_CALLERS);
+  if not Result then Exit;
+  var Qualified: string:= ClassMemberOf(Trim(pTargetQName));
+  var All      : TFunc<TQueryCallerRow, Boolean>:= function(pRow: TQueryCallerRow): Boolean begin Result:= True; end;
+  var Mine     : THashSet<string>:= THashSet<string>.Create;
+  var Sent     : THashSet<string>:= THashSet<string>.Create;
+  try
+    for var R: TQueryCallerRow in pResolved do
+      if (pTargetQName <> '') and SameText(R.TargetQName, Trim(pTargetQName)) then Mine.Add(SiteKeyOf(R));
+    if Mine.Count = 0 then
+    begin
+      { no site is bound to the routine: the rows of the others only say that the resolver knows the name }
+      var OfClass: TQueryCallerRows:= FirstSites(pNames,
+        function(pRow: TQueryCallerRow): Boolean begin Result:= (Qualified <> '') and pRow.CodeText.Contains(Qualified); end);
+      pNames   := if Length(OfClass) > 0 then OfClass else FirstSites(pNames, All);
+      pResolved:= FirstSites(pResolved, All);
+      Exit;
+    end;
+    pNames:= FirstSites(pNames, function(pRow: TQueryCallerRow): Boolean begin Result:= Mine.Contains(SiteKeyOf(pRow)); end);
+    for var R: TQueryCallerRow in pNames do Sent.Add(SiteKeyOf(R));
+    var NoNames: Boolean:= Sent.Count = 0;
+    pResolved:= FirstSites(pResolved,
+      function(pRow: TQueryCallerRow): Boolean
+      begin
+        { each site once: the rows that stand for the name rows sent, or the first ones when no name row fits }
+        Result:= SameText(pRow.TargetQName, Trim(pTargetQName)) and (NoNames or Sent.Contains(SiteKeyOf(pRow)));
+        if Result and not NoNames then Sent.Remove(SiteKeyOf(pRow));
+      end);
+  finally
+    Sent.Free;
+    Mine.Free;
+  end;
+end;
 
 { USAGES-DOUBLE-COUNT (1.42). A QUALIFIED call `FHost.FeedHarvest(x)` stores two refs at ONE position:
   the 'call' and a 'member-access' (see CollapseRefsAtSameSite). `usages` buckets by kind, so the one
