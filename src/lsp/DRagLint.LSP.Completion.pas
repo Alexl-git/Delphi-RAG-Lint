@@ -1739,6 +1739,7 @@ begin
         Result.AddElement(DA);
       end;
 
+      if DRagLint.Lint.MarkerHash.FormFileRefusal(AFile, DiagCode) <> '' then Continue; { no comment belongs into a form file }
       { Get the line text and create the marker. }
       if (DiagLine - 1) >= Lines.Count then Continue;
       { H2: a finding on a `///` line is marked on the declaration the block documents
