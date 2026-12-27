@@ -38,13 +38,13 @@
 	.field-read
 	.field-write
 	.helped-alias
-	.helped-builtin
 	.helped-member
 	.helped-private
 	.helped-scoped
 	.helped-target
 	.helper-chain
 	.helper-integer
+	.helper-of-builtin
 	.helper-record
 	.helper-self
 	.helper-string

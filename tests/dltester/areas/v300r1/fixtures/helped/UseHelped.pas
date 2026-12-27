@@ -32,13 +32,4 @@ begin
   with TLibGauge.Create do
     Value:= FValue;
 end;
-type
-  TCount = Cardinal;
-  TCountHelper = record helper for TCount
-    function Size(const A: string): Integer;
-  end;
-function TCountHelper.Size(const A: string): Integer;
-begin
-  Result:= Length(A);
-end;
 end.

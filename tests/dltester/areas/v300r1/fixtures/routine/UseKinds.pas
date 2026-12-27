@@ -56,4 +56,13 @@ begin
   D := Same;
   if D(1) = 1 then Exit;
 end;
+type
+  TCount = Cardinal;
+  TCountHelper = record helper for TCount
+    function Size(const A: string): Integer;
+  end;
+function TCountHelper.Size(const A: string): Integer;
+begin
+  Result:= Length(A);
+end;
 end.

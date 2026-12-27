@@ -90,6 +90,7 @@ const
     'routine-outside-field=30 Red Kinds.TTri.Red',
     'routine-type-handler=46 Same UseKinds.Same',
     'routine-type-handler-2=56 Same UseKinds.Same',
+    'helper-of-builtin=66 Length System.@intrinsic.Length',
     'routine-type-cast=47 Blue UseKinds.Run3.TOwn.Blue'];
   { UseBoth.pas: two used units declare the name, a third one is in no index }
   CT_UNKNOWN: TArray<string> = ['unknown-unit=9 NoDate Two.NoDate'];
@@ -103,8 +104,7 @@ const
     'helped-alias=24 Blank Lib.Vals.TLibVal.Blank',
     'helped-member=28 Value Lib.Data.TLibGauge.Value',
     'helped-scoped=28 Blank Lib.Data.Blank',
-    'helped-private=33 FValue UseHelped.TWork.FValue',
-    'helped-builtin=42 Length System.@intrinsic.Length'];
+    'helped-private=33 FValue UseHelped.TWork.FValue'];
   CT_TARGET: TArray<string> = ['helped-target=TLibGauge -'];
   { the values of a list written at a field stand beside the record or class, as dcc32 37.0 compiles them }
   CT_INLINE: TArray<string> = [
