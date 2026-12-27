@@ -1165,6 +1165,29 @@ begin
   Result:= -1;
 end;
 
+{ An edit can take a block away and write it again with one more line. A line of the block that comes back gets the
+  line end it had; only a file with mixed line ends can lose one. }
+procedure GiveLineEndsBack(ALines: TStrings; const AOriginal: string);
+begin
+  var Old: TStringList:= TStringList.Create;
+  try
+    SplitKeepingLineBreaks(AOriginal, Old);
+    var Mixed: Boolean:= False;
+    for var I: Integer:= 1 to Old.Count - 2 do Mixed:= Mixed or (Old.Objects[I] <> Old.Objects[0]);
+    if not Mixed then Exit;
+    var From: Integer:= 0;
+    for var I: Integer:= 0 to ALines.Count - 1 do
+    begin
+      var Src: Integer:= SourceLineOf(Old, ALines, From, I);
+      if Src < 0 then Continue;
+      if ALines.Objects[I] = nil then ALines.Objects[I]:= Old.Objects[Src];
+      From:= Src + 1;
+    end;
+  finally
+    Old.Free;
+  end;
+end;
+
 function KeepLineBreaks(const AOriginal, ANew: string): string;
 begin
   var Old: TStringList:= TStringList.Create;
@@ -1511,8 +1534,7 @@ end;
 
 { tekReplaceLines (autofix wave A0): the whole range must exist, and the first
   line must still hold the text the producer saw (when it set ExpectText) --
-  else the edit is stale and only counted. A line that comes back keeps the line end it had in the file; so does every
-  line when the range has as many lines as before. }
+  else the edit is stale and only counted. A range with as many lines as before keeps the line end of each. }
 procedure ApplyReplaceLines(ALines: TStringList; const AEdit: TTextEdit; var AApplied, ASkippedEdits: Integer);
 begin
   if (AEdit.Line < 1) or (AEdit.EndLine < AEdit.Line) or (AEdit.EndLine > ALines.Count)
@@ -1523,24 +1545,12 @@ begin
   end;
   var Parts: TArray<string>:= AEdit.Text.Replace(#13#10, #10).Split([#10]);
   if Length(Parts) = 0 then Parts:= [''];
-  var Old: TStringList:= TStringList.Create;
-  var Fresh: TStringList:= TStringList.Create;
-  try
-    for var L: Integer:= AEdit.Line - 1 to AEdit.EndLine - 1 do Old.AddObject(ALines[L], ALines.Objects[L]);
-    Fresh.AddStrings(Parts);
-    var From: Integer:= 0;
-    for var I: Integer:= 0 to Fresh.Count - 1 do
-    begin
-      var Src: Integer:= if Old.Count = Fresh.Count then I else SourceLineOf(Old, Fresh, From, I);
-      if Src < 0 then Continue;
-      Fresh.Objects[I]:= Old.Objects[Src];
-      From:= Src + 1;
-    end;
+  if Length(Parts) = AEdit.EndLine - AEdit.Line + 1 then
+    for var I: Integer:= 0 to High(Parts) do ALines[AEdit.Line - 1 + I]:= Parts[I]
+  else
+  begin
     for var L: Integer:= AEdit.EndLine downto AEdit.Line do ALines.Delete(L - 1);
-    for var I: Integer:= Fresh.Count - 1 downto 0 do ALines.InsertObject(AEdit.Line - 1, Fresh[I], Fresh.Objects[I]);
-  finally
-    Fresh.Free;
-    Old.Free;
+    for var PIdx: Integer:= High(Parts) downto 0 do ALines.Insert(AEdit.Line - 1, Parts[PIdx]);
   end;
   Inc(AApplied);
 end;
@@ -1895,6 +1905,7 @@ begin
     if AppliedInFile = 0 then Exit;
     { 2.9 WRITEPATH29: every line keeps the line end it had; only a new line takes the file's usual one (F8: CRLF
       unless the file is LF-only). The trailing line end stays as found. }
+    GiveLineEndsBack(Lines, Content);
     Result:= JoinKeepingLineBreaks(Lines, Content);
   finally
     Lines.Free;

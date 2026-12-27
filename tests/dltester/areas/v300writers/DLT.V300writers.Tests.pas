@@ -254,8 +254,8 @@ begin
       Jobs:= Jobs + [JobOf(C, FORMS[F], EOLS[F], [wpAgain])];
       { a word inside a generated region is a hand edit, which these commands refuse: only the text around the regions gets it }
       if string.Join(#10, C.Steps).Contains('!seed') then Jobs[High(Jobs)].Place:= epOther;
-      { YADF writes CRLF whatever the file had; the text itself is proved }
-      if C.Name = 'format' then Jobs[High(Jobs)].Eol:= elCrlf;
+      { YADF writes CRLF whatever the file had; the units of a recorded run were generated, with CRLF, by the step before }
+      if MatchStr(C.Name, ['format', 'repo restore --run']) then Jobs[High(Jobs)].Eol:= elCrlf;
     end;
   var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
   var Proved: Integer;

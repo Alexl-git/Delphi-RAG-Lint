@@ -5,9 +5,11 @@ TDLV300WritersTest.Control_OutsideOfEditsIsSeen
 TDLV300WritersTest.EveryRowIsTrue
 TDLV300WritersTest.EveryWriterHasARow
 TDLV300WritersTest.MoreFixesKeepTheText
+TDLV300WritersTest.RandomForms
 @TDLV300WritersTest.RandomUnits
 	.1
 	.2
 	.3
 TDLV300WritersTest.RefactoringsKeepTheRest
+TDLV300WritersTest.RemarksKeepTheText
 TDLV300WritersTest.RepositoryWritersKeepTheText
