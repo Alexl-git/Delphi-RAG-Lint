@@ -146,7 +146,11 @@ begin
     var DCtl: TArray<Integer>:= Markers(Ds, 'CONTROL-DSOPEN');
     var DAll: TArray<Integer>:= TT5.Cat(DTrig, DCtl);
     var DOn: TArray<Integer>:= TT5.LinesOf(On, 'dataset-open-without-close', 'uAfDs');
-    var DOff: TArray<Integer>:= TT5.LinesOf(Off, 'dataset-open-without-close', 'uAfDs');
+    { 2.10 R3: the declared type of a local answers through type_ancestors alone, so this control run has neither fact. }
+    var Bare: string:= Fx.P('bare.sqlite');
+    TFile.Copy(Old, Bare, True);
+    TT5.Exec(Bare, 'DELETE FROM type_ancestors');
+    var DOff: TArray<Integer>:= TT5.LinesOf(TT3.Finds(Fx, ['lint-all', '--db', Bare, '--enable', ENABLE]), 'dataset-open-without-close', 'uAfDs');
     var NodDs: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Fx.P('src\uAfDs.pas')]);
     var DNod: TArray<Integer>:= TT5.LinesOf(NodDs, 'dataset-open-without-close', 'uAfDs');
     FRec.Add('dataset-open with the table: only the TRIGGER-DSOPEN lines', TT5.Same(DOn, DTrig), 'got [' + TT5.J(DOn) + '] want [' + TT5.J(DTrig) + ']');
