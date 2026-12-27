@@ -49,7 +49,7 @@ uses
   System.RegularExpressions,
   Vcl.Graphics,
   TreeSitter,
-  DRagLint.V210.Ast,
+  DRagLint.V210.Ast, // dl:unit DRagLint.V210.Ast accepted -- the names of syntax nodes and fields travel with the tree functions this unit calls
   DRagLint.V300.ColourPairs,
   DRagLint.V300.VisualColours,
   DRagLint.Visual.Colours;

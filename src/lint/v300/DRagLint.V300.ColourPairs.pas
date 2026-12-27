@@ -109,7 +109,7 @@ uses
   System.IOUtils,
   Vcl.Graphics,
   DRagLint.Hover.Contrast,
-  DRagLint.Visual.Colours;
+  DRagLint.Visual.Colours; // dl:unit DRagLint.Visual.Colours accepted -- the contrast limits travel with the colour functions this unit calls
 
 const
   COLOUR = 'Color';

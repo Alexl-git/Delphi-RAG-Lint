@@ -69,7 +69,7 @@ uses
   DRagLint.V300.VisualColours,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts,
-  DRagLint.Visual.Colours,
+  DRagLint.Visual.Colours, // dl:unit DRagLint.Visual.Colours accepted -- the contrast limits travel with the colour functions this unit calls
   DRagLint.Visual.Model,
   DRagLint.Visual.TextPlace;
 
