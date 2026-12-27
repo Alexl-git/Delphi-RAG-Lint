@@ -22,8 +22,8 @@ type
   /// <summary>Class descent with the homonyms the compiler would not see removed, for form-file classes.</summary>
   /// <remarks>
   /// Not thread-safe. Owns its caches and a TExprTypeReader on the stores, so it must not outlive them.
-  /// One walker serves a whole run: the chain above the first library hop does not depend on the uses clause and is
-  /// cached by symbol id; only the first hop from a name is resolved against the caller's uses list. Every answer is
+  /// One walker serves a whole run: a library chain that is bound by symbol id up to its end does not depend on the uses clause
+  /// and is cached by symbol id; a hop from a name is resolved against the caller's uses list. Every answer is
   /// cached per (class, ancestor, uses list).
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.V167.RCG4.pas) ?, DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.FirstProvenBase (DRagLint.V167.RCG4.pas) ?, DRagLint.V167.RCG4.NotProvenNone (DRagLint.V167.RCG4.pas) ?, DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas)</para>
@@ -38,6 +38,7 @@ type
     FWalked: TDictionary<string, TDescent>;
     FAnswer: TDictionary<string, TDescent>;
     FVisits: TDictionary<string, TDescent>;  { declarations of the present Descends call: tdUnknown until the walk of one is done }
+    FByUses: Integer;                        { steps of the present call whose answer the uses list decides }
     function MeansLibraryClass(const AName: string; const AUses: TArray<string>): Boolean;
     /// <summary><!-- drag-lint:auto sum -->The chain from one declaration (project when
     /// not AInLib, else library) up to the root.</summary>
@@ -271,8 +272,14 @@ var
   Q: TFDQuery;
 begin
   var Key: string:= Format('%s|%d|%s', [IfThen(AInLib, 'L', 'P'), AId, LowerCase(AAncestor)]);
-  if FWalked.TryGetValue(Key, Result) or FVisits.TryGetValue(Key, Result) then Exit;
+  if FWalked.TryGetValue(Key, Result) then Exit;
+  if FVisits.TryGetValue(Key, Result) then
+  begin
+    Inc(FByUses); { not in FWalked: it depends on the uses list, or its walk still runs }
+    Exit;
+  end;
   FVisits.Add(Key, tdUnknown);
+  var Before: Integer:= FByUses;
   var Store: ISymbolStore:= if AInLib then FLib else FStore;
   var Name: string:= '';
   var Parent: string:= '';
@@ -302,8 +309,8 @@ begin
   else if ParentId <> 0 then Result:= WalkFrom(AInLib, ParentId, AAncestor, AUses)
   else Result:= ByName(Parent, AAncestor, AUses);
   FVisits[Key]:= Result;
-  { a project chain that leaves through an unbound name depends on AUses: over calls, cache only the library walks }
-  if AInLib then FWalked.AddOrSetValue(Key, Result);
+  { a chain that leaves through an unbound name depends on AUses: over calls, cache only the library walks that do not }
+  if AInLib and (FByUses = Before) then FWalked.AddOrSetValue(Key, Result);
 end;
 
 { True when the project has classes AName, the units AUses declare none of them, and one of these units is a library unit with
@@ -346,6 +353,7 @@ var
   InLib: Boolean;
 begin
   if SameText(AName, AAncestor) then Exit(tdYes);
+  Inc(FByUses);
   Project:= TList<Int64>.Create;
   Scoped := TList<Int64>.Create;
   Any    := TList<Int64>.Create;
