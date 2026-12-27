@@ -369,8 +369,8 @@ begin
   var LLeft: TTSNode:= ANode.ChildByField(F_LHS);
   var LRight: TTSNode:= ANode.ChildByField(F_RHS);
   if not (IsReading(LLeft) or IsTick(LLeft) and IsTick(LRight)) or IsFixed(LRight) then Exit;
-  if IsTick(LRight) and KeepsWideResult(ANode) and not HandlesRestart(ANode)
-    and (IsUnsigned(LLeft) and IsSigned(LRight) or IsSigned(LLeft) and IsUnsigned(LRight)) then
+  var LMixed: Boolean:= IsUnsigned(LLeft) and IsSigned(LRight) or IsSigned(LLeft) and IsUnsigned(LRight);
+  if LMixed and IsTick(LRight) and KeepsWideResult(ANode) and not HandlesRestart(ANode) then
   begin
     Report(ANode, MSG_MIXED, ANode);
     Exit;

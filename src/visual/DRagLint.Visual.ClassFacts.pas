@@ -46,7 +46,7 @@ type
   strict private
     FRows: TDictionary<string, TVisualClassRow>;
   public
-    /// <summary>Makes an empty table: only the index and the framework list count.</summary>
+    /// <summary>Constructor. Makes an empty table: only the index and the framework list count.</summary>
     constructor Create;
     /// <summary>Frees the rows.</summary>
     destructor Destroy; override;
