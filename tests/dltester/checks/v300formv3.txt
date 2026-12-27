@@ -1,0 +1,37 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV300ClassFactsTest.Alias_IsFollowed
+@TDLV300ClassFactsTest.DefaultValue
+	.constant
+	.inherited
+	.no clause
+	.nodefault
+	.redeclared
+	.sub-object
+TDLV300ClassFactsTest.MissingAncestor_IsNamed
+TDLV300ClassFactsTest.MissingTable_Raises
+TDLV300ClassFactsTest.Namesakes
+@TDLV300ClassFactsTest.Padding
+	.DevExpress label
+	.Raize label
+	.TLabel
+	.not measured
+TDLV300ClassFactsTest.Protected_IsNotPublished
+@TDLV300ClassFactsTest.Role
+	.DevExpress editor
+	.DevExpress label
+	.JVCL label
+	.Orpheus field
+	.Raize label
+	.TLabel
+	.heir in the project
+	.no control
+	.repeater
+	.unknown
+	.windowed
+TDLV300ClassFactsTest.SubObjects_DottedNames
+TDLV300ClassFactsTest.TableRow_Overrides
+@TDLV300ClassFactsTest.WrongRow_Raises
+	.field
+	.padding
+	.role
