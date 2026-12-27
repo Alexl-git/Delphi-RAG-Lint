@@ -48,6 +48,7 @@ type
     [TestCase('a local SQL engine that is on', 'sqlOn')]
     [TestCase('a layout group that names its parent', 'grpShown')]
     [TestCase('a standard action with a short cut', 'actKey')]
+    [TestCase('a properties store', 'stoOn')]
     procedure Silent(const pObject: string);
     /// <summary>Control: a dead object beside them is reported.</summary>
     /// <param name="pObject">Name of the object in the form file.</param>
@@ -61,6 +62,7 @@ type
     [TestCase('a layout group without a parent', 'grpLost')]
     [TestCase('a standard action without a short cut', 'actNoKey')]
     [TestCase('a plain action: its short cut runs nothing', 'actPlain')]
+    [TestCase('a properties store that is off', 'stoOff')]
     procedure Reported(const pObject: string);
   end;
 
@@ -151,7 +153,7 @@ begin
       '  TBindingsList = class(TComponent)', '  end;', '  TContainedBindComponent = class(TComponent)', '  end;',
       '  TLinkControlToField = class(TContainedBindComponent)', '  end;', '  TOwnLink = class(TLinkControlToField)', '  end;',
       '  TBindExpression = class(TContainedBindComponent)', '  end;', '  TBindSourceDB = class(TComponent)', '  end;',
-      '  TFDStanStorageJSONLink = class(TComponent)', '  end;', '  TFDGUIxErrorDialog = class(TComponent)', '  end;',
+      '  TFDStanStorageJSONLink = class(TComponent)', '  end;', '  TcxCustomPropertiesStore = class(TComponent)', '  end;', '  TFDGUIxErrorDialog = class(TComponent)', '  end;',
       '  TFDGUIxLoginDialog = class(TComponent)', '  end;', '  TFDCustomLocalSQL = class(TComponent)', '  end;',
       '  TFDLocalSQL = class(TFDCustomLocalSQL)', '  end;', '  TdxCustomLayoutItem = class(TComponent)', '  end;',
       '  TdxLayoutGroup = class(TdxCustomLayoutItem)', '  end;', '  TCustomAction = class(TComponent)', '  end;', '  TAction = class(TCustomAction)',
@@ -170,6 +172,7 @@ begin
       '  object dlgLogin: TFDGUIxLoginDialog', '    Left = 8', '  end', '  object sqlOn: TFDLocalSQL', '    Active = True', '  end',
       '  object sqlOff: TFDLocalSQL', '    Active = False', '  end', '  object grpRoot: TdxLayoutGroup', '    Index = -1', '  end',
       '  object grpShown: TdxLayoutGroup', '    Parent = grpRoot', '    Index = 0', '  end', '  object grpLost: TdxLayoutGroup', '    Index = -1', '  end',
+      '  object stoOn: TcxCustomPropertiesStore', '    Left = 8', '  end', '  object stoOff: TcxCustomPropertiesStore', '    Active = False', '  end',
       '  object actKey: TWindowClose', '    ShortCut = 16471', '  end', '  object actNoKey: TWindowClose', '    Caption = ''Close''', '  end',
       '  object actPlain: TAction', '    ShortCut = 16472', '  end', 'end']);
     IndexIt(Dir);

@@ -7,6 +7,7 @@
 	.a local SQL engine that is off
 	.a login dialog no connection names
 	.a plain action: its short cut runs nothing
+	.a properties store that is off
 	.a standard action without a short cut
 	.a timer
 	.an expression with a source only
@@ -15,6 +16,7 @@
 	.a link of an own class
 	.a link that names its control
 	.a local SQL engine that is on
+	.a properties store
 	.a standard action with a short cut
 	.a storage format
 	.an error dialog

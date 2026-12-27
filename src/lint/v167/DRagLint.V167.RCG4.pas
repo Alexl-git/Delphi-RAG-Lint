@@ -1020,7 +1020,8 @@ begin
   var O: TFormObject:= FObjs[AIndex];
   var Low: string:= LowerCase(O.Name);
   Result:= FValues.ContainsKey(Low) or FQualified.ContainsKey(Low) or FLiterals.ContainsKey(Low)
-    or FEvents.ContainsKey(O.Ordinal) or CodeNames(O) or ActsAlone(O);
+    or FEvents.ContainsKey(O.Ordinal) or CodeNames(O);
+  if not Result then Result:= ActsAlone(O);
 end;
 
 { The object or an object nested in it is used: a used style keeps its repository, a used action its list. }

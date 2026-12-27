@@ -100,7 +100,7 @@ type
     /// <para>Called from: DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas)</para>
     /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.V167.RCG4.Support.IsSql, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
-    /// <para>Writes: FStore, FLib, FReader, FWalked, FAnswer</para>
+    /// <para>Writes: FStore, FLib, FReader, FWalked, FAnswer, FVisits</para>
     /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Create"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.IsSql"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
@@ -112,7 +112,7 @@ type
     /// <summary>Frees the caches and the reader.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FAnswer, FWalked, FReader</para>
+    /// <para>Reads: FVisits, FAnswer, FWalked, FReader</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>

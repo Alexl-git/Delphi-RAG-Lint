@@ -17,7 +17,7 @@ type
   TMayDescend = reference to function(const ABase: string): Boolean;
 
 /// <summary>True when the component works by itself: its class descends from one that does, and the property that makes it
-/// work is set.</summary>
+/// work is set and none switches it off.</summary>
 /// <param name="AClass">Class name as the form file writes it.</param>
 /// <param name="AValues">The object's published values, each as 'name=value'; case does not matter.</param>
 /// <param name="AMayDescend">Answers for the ancestors of AClass; asked only when the property is set.</param>
@@ -34,6 +34,7 @@ type
   TActing = record
     Base : string;  { ancestor }
     Needs: string;  { '' = acts always; else one of these properties is set ('Name') or has the value ('Name=Value') }
+    Off  : string;  { 'Name=Value' that switches it off; '' = none }
     Plain: string;  { the class itself does nothing, only its descendants do; '' = none }
   end;
 
@@ -49,7 +50,7 @@ const
     (Base: 'TFDStanStorageJSONLink'),
     (Base: 'TFDStanStorageXMLLink'),
     (Base: 'TFDMoniClientLinkBase'),
-    (Base: 'TFDGUIxErrorDialog'),
+    (Base: 'TFDGUIxErrorDialog'; Off: 'Enabled=False'),
     (Base: 'TFDGUIxAsyncExecuteDialog'),
     (Base: 'TFDCustomLocalSQL'; Needs: 'Active=True'),
     (Base: 'TFDSQLiteService'; Needs: 'Active=True'),
@@ -60,13 +61,13 @@ const
     (Base: 'TDSHTTPWebDispatcher'),
     (Base: 'TEMSBaseResource'),
     (Base: 'TDSServerTransport'; Needs: 'Server'),
-    (Base: 'TCustomRESTResponseDataSetAdapter'; Needs: 'Response|ResponseJSON'),
+    (Base: 'TCustomRESTResponseDataSetAdapter'; Needs: 'Response|ResponseJSON'; Off: 'Active=False'),
     { parts of a form that are seen or change what is seen }
     (Base: 'TControl3D'),
-    (Base: 'TEffect'),
+    (Base: 'TEffect'; Off: 'Enabled=False'),
     (Base: 'TdxCustomLayoutItem'; Needs: 'Parent'),
     (Base: 'TdxDockingManager'),
-    (Base: 'TcxCustomPropertiesStore'),
+    (Base: 'TcxCustomPropertiesStore'; Off: 'Active=False'),
     { exception log }
     (Base: 'TEurekaLogEvents'),
     { a standard action answers its short cut without a menu or a button; a TAction without OnExecute does nothing }
@@ -88,9 +89,9 @@ function ActsByItself(const AClass: string; const AValues: TArray<string>; const
 begin
   for var A: TActing in ACTING do
   begin
-    var Ready: Boolean:= (A.Needs = '') and not SameText(AClass, A.Plain);
-    if (A.Needs <> '') and not SameText(AClass, A.Plain) then
-      for var Need: string in A.Needs.Split([LIST_SEP]) do Ready:= Ready or IsSet(Need, AValues);
+    if SameText(AClass, A.Plain) or ((A.Off <> '') and IsSet(A.Off, AValues)) then Continue;
+    var Ready: Boolean:= A.Needs = '';
+    for var Need: string in A.Needs.Split([LIST_SEP]) do Ready:= Ready or IsSet(Need, AValues);
     if Ready and AMayDescend(A.Base) then Exit(True);
   end;
   Result:= False;
