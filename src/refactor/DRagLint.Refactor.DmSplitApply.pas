@@ -870,7 +870,7 @@ begin
 end;
 
 { the module's unit: moved declarations and bodies out; the new unit's text }
-procedure TSplitBuilder.SplitUnit;  // dl:ok cyclomatic-complexity@e7cf -- REVIEWED 2026-12-21 one pass over the moved members (declaration lines, visibility sections, bodies, comments) and one over the staying code; each slice-1 refusal sits beside the edit it guards
+procedure TSplitBuilder.SplitUnit;  // dl:ok cyclomatic-complexity@d692 -- REVIEWED 2026-12-27 INT29: now 40, two more refusals of the same kind, the reason stands; REVIEWED 2026-12-21 one pass over the moved members (declaration lines, visibility sections, bodies, comments) and one over the staying code; each slice-1 refusal sits beside the edit it guards
 var
   Gone: TArray<Boolean>;
 begin
