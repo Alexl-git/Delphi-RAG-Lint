@@ -491,8 +491,8 @@ begin
             finally
               Engine.Free;
             end;
-          except
-            on E: Exception do Fault:= E.ClassName + ': ' + E.Message;   { asserted below }
+          except  // dl:ok try-except-swallowed@5736 -- REVIEWED 2026-12-27 R2: kept in Fault, which the test asserts after the join
+            on E: Exception do Fault:= E.ClassName + ': ' + E.Message;  // dl:ok parallel-for-shared-write@ecba -- REVIEWED 2026-12-27 R2: one thread per round, joined before Fault is read
           end;
           Freed.SetEvent;
         end);

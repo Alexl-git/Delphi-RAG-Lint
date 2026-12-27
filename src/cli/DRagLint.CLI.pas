@@ -2384,7 +2384,7 @@ type
     the quick lane of `lsp --proxy` parses other files while the slow one lints. }
   TLintThreadSource = class(TInterfacedObject)
   strict private
-    FSource: IPPUnitSource; { the thread's reference is weak }
+    FSource: IPPUnitSource; { the thread's reference is weak }  // dl:ok field-could-be-local@5b87 -- REVIEWED 2026-12-27 R2: the field keeps the source alive until the scope ends
   public
     constructor Create(const pSource: IPPUnitSource);
     destructor Destroy; override;
