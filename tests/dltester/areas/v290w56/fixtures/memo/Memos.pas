@@ -2,11 +2,15 @@ unit Memos;
 interface
 uses System.Generics.Collections;
 type
+  TKey = record
+    Part: array[0..1] of Integer;
+  end;
   TNames = class
   private
     FMap: TDictionary<Integer, string>;
     FSeen: TDictionary<Integer, Boolean>;
     FHits: Integer;
+    FByKey: TDictionary<TKey, string>;
     function Look(AId: Integer): string;
   public
     function PExit(AId: Integer): string;
@@ -26,6 +30,7 @@ type
     function WStoredElse(AId: Integer): string;
     function WAlso(AId: Integer): string;
     procedure WRegister(AId: Integer);
+    function WKeyPart(AKey: TKey): string;
   end;
 implementation
 function TNames.Look(AId: Integer): string;
@@ -97,6 +102,15 @@ begin
     FMap.Add(AId, Look(AId));
   end;
   Result:= FMap[AId];
+end;
+function TNames.WKeyPart(AKey: TKey): string;
+begin
+  if not FByKey.ContainsKey(AKey) then
+  begin
+    AKey.Part[0]:= 7;
+    FByKey.Add(AKey, Look(7));
+  end;
+  Result:= FByKey[AKey];
 end;
 function TNames.WOther(AId: Integer): string;
 begin

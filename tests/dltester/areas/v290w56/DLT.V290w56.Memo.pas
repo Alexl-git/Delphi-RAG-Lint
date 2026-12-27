@@ -45,6 +45,7 @@ const
     'WBump=s,?',
     'WKey=s,?',
     'WKeyMoves=s,?',
+    'WKeyPart=s,p0,?',
     'WOther=s,?',
     'WSeen=s,?',
     'WNoRead=s,?',

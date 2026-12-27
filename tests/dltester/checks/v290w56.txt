@@ -51,6 +51,7 @@
 	.wbump
 	.wkey
 	.wkeymoves
+	.wkeypart
 	.wnoread
 	.wother
 	.wregister

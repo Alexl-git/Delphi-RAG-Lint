@@ -243,8 +243,8 @@ function KeyChanges(const ASpan, AKey: string): Boolean;
 begin
   Result:= False;
   for var M: TMatch in TRegEx.Matches(AKey, '[A-Za-z_]\w*') do
-    { C[K]:= W assigns no part of K }
-    if Matches(ASpan, '\b' + M.Value + '\b(\s*\[[^;:]*\])?[^;:\]]*:=|\b(Inc|Dec|SetLength|Delete|Insert)\s*\([^;)]*\b' + M.Value + '\b') then Exit(True);
+    { C[K]:= W assigns no part of K; K[0]:= W and K.Part[0]:= W do }
+    if Matches(ASpan, '\b' + M.Value + '\b([\w.^\s]*\[[^;:\]]*\])*[^;:\]]*:=|\b(Inc|Dec|SetLength|Delete|Insert)\s*\([^;)]*\b' + M.Value + '\b') then Exit(True);
 end;
 
 { 2.9 W56: the part of the code that runs only when ContainsKey said no: AFrom..ATo - 1. }
