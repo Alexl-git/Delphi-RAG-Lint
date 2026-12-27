@@ -173,13 +173,15 @@ const
   PLUGIN_DPROJ = 'src\delphi-plugin\dclDragLintWizard.dproj';
   /// <summary>The plugin's project index, repo-relative (tests\battery.bat prepare keeps it current).</summary>
   PLUGIN_DB = 'src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite';
+  /// <summary>How long a program that is run for its output may write nothing before it is stopped.</summary>
+  SILENT_LIMIT_MS = 600000;
 
 /// <summary>Runs a console program and returns its stdout, decoded as UTF-8.</summary>
 /// <param name="pExe">Full path of the program (no PATH lookup).</param>
 /// <param name="pArgs">Command-line arguments, already quoted.</param>
 /// <returns>Everything the program wrote to stdout; '' when nothing.</returns>
-/// <exception cref="EFeatureGenLive">The pipe cannot be created or the program cannot be started.</exception>
-/// <remarks>stderr is discarded; waits for the program to exit; no timeout.</remarks>
+/// <exception cref="EFeatureGenLive">The pipe cannot be created, the program cannot be started, or it is silent for SILENT_LIMIT_MS.</exception>
+/// <remarks>stderr is discarded and stdin is empty; waits for the program to exit.</remarks>
 function RunCapture(const pExe, pArgs: string): string;
 
 /// <summary>RunCapture that also reports the program's exit code.</summary>
@@ -187,8 +189,9 @@ function RunCapture(const pExe, pArgs: string): string;
 /// <param name="pArgs">Command-line arguments, already quoted.</param>
 /// <param name="pExitCode">Receives the process exit code.</param>
 /// <returns>Everything the program wrote to stdout; '' when nothing.</returns>
-/// <exception cref="EFeatureGenLive">The program cannot be started.</exception>
-function RunCaptureCode(const pExe, pArgs: string; out pExitCode: Cardinal): string;
+/// <param name="pSilentMs">How long it may write nothing.</param>
+/// <exception cref="EFeatureGenLive">The program cannot be started, or was silent for too long: it is stopped then.</exception>
+function RunCaptureCode(const pExe, pArgs: string; out pExitCode: Cardinal; pSilentMs: Cardinal = SILENT_LIMIT_MS): string;
 
 /// <summary>The comparison key of a menu path: every ' > ' segment CaptionKey'd, empty ones dropped, joined by ' > '.</summary>
 /// <param name="pPath">'drag-lint > Uses &amp;&amp; Dependencies > Find Usages...'.</param>
@@ -255,7 +258,9 @@ begin
   Result := RunCaptureCode(pExe, pArgs, lCode);
 end;
 
-function RunCaptureCode(const pExe, pArgs: string; out pExitCode: Cardinal): string;
+function RunCaptureCode(const pExe, pArgs: string; out pExitCode: Cardinal; pSilentMs: Cardinal): string;
+const
+  POLL_MS = 15;
 var
   lSa: TSecurityAttributes;
   lRead, lWrite, lNul: THandle;
@@ -276,7 +281,7 @@ begin
   if not CreatePipe(lRead, lWrite, @lSa, 0) then
     raise EFeatureGenLive.Create('cannot create pipe');
   SetHandleInformation(lRead, HANDLE_FLAG_INHERIT, 0);
-  lNul := CreateFile('NUL', GENERIC_WRITE, FILE_SHARE_WRITE, @lSa, OPEN_EXISTING, 0, 0);
+  lNul := CreateFile('NUL', GENERIC_READ or GENERIC_WRITE, FILE_SHARE_READ or FILE_SHARE_WRITE, @lSa, OPEN_EXISTING, 0, 0);
   try
     FillChar(lSi, SizeOf(lSi), 0);
     lSi.cb := SizeOf(lSi);
@@ -284,7 +289,7 @@ begin
     lSi.wShowWindow := SW_HIDE;
     lSi.hStdOutput := lWrite;
     lSi.hStdError := lNul;
-    lSi.hStdInput := GetStdHandle(STD_INPUT_HANDLE);
+    lSi.hStdInput := lNul; { nobody answers the program }
     lCmd := '"' + pExe + '" ' + pArgs;
     UniqueString(lCmd);
     if not CreateProcess(PChar(pExe), PChar(lCmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, lSi, lPi) then
@@ -293,14 +298,42 @@ begin
     lWrite := 0;
     lMem := TMemoryStream.Create;
     try
-      while ReadFile(lRead, lBuf, SizeOf(lBuf), lGot, nil) and (lGot > 0) do
-        lMem.WriteBuffer(lBuf, lGot);
-      WaitForSingleObject(lPi.hProcess, INFINITE);
-      if not GetExitCodeProcess(lPi.hProcess, lCode) then
-        lCode := High(Cardinal);
-      pExitCode := lCode;
-      CloseHandle(lPi.hProcess);
-      CloseHandle(lPi.hThread);
+      try
+        var lLast: UInt64 := GetTickCount64;
+        var lEnded := False;
+        repeat
+          var lReady: DWORD := 0;
+          if not PeekNamedPipe(lRead, nil, 0, nil, @lReady, nil) then
+            Break; { the program closed its output }
+          if lReady > 0 then
+          begin
+            if not ReadFile(lRead, lBuf, SizeOf(lBuf), lGot, nil) then
+              Break;
+            lMem.WriteBuffer(lBuf, lGot);
+            lLast := GetTickCount64;
+          end
+          else if lEnded then
+            Break
+          else if GetTickCount64 - lLast > pSilentMs then
+          begin
+            TerminateProcess(lPi.hProcess, 1);
+            raise EFeatureGenLive.CreateFmt('"%s" %s gave no answer for %d seconds and was stopped; run it by hand to see why, or name another engine with --engine', [pExe, pArgs, pSilentMs div 1000]);
+          end
+          else
+            lEnded := WaitForSingleObject(lPi.hProcess, POLL_MS) = WAIT_OBJECT_0; { once more: what it wrote last }
+        until False;
+        if WaitForSingleObject(lPi.hProcess, pSilentMs) <> WAIT_OBJECT_0 then
+        begin
+          TerminateProcess(lPi.hProcess, 1);
+          raise EFeatureGenLive.CreateFmt('"%s" %s closed its output and did not end within %d seconds; it was stopped', [pExe, pArgs, pSilentMs div 1000]);
+        end;
+        if not GetExitCodeProcess(lPi.hProcess, lCode) then
+          lCode := High(Cardinal);
+        pExitCode := lCode;
+      finally
+        CloseHandle(lPi.hProcess);
+        CloseHandle(lPi.hThread);
+      end;
       if lMem.Size > 0 then
       begin
         SetLength(lBytes, lMem.Size);

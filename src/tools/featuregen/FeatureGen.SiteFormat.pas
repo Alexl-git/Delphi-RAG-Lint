@@ -232,6 +232,7 @@ begin
       raise EFeatureGen.Create('no engine named and ' + pRepo + ' is a git worktree: pass --engine <drag-lint.exe> or set DRAGLINT_EXE (a worktree never takes the checkout''s own engine silently)');
     Result := TPath.Combine(pRepo, LoadSiteFormat(pRepo).Engine);
   end;
+  Result := TPath.GetFullPath(Result); { a relative path means the folder featuregen was started in }
   if not TFile.Exists(Result) then
     raise EFeatureGen.Create('engine not found: ' + Result + ' (' + (if pExplicit <> '' then '--engine' else if pEnvEngine <> '' then 'DRAGLINT_EXE' else 'the site-format default') + '); pass --engine <drag-lint.exe> or set DRAGLINT_EXE');
   CheckRuleFiles(Result);
