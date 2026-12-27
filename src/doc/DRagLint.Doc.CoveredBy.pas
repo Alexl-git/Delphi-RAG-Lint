@@ -1,4 +1,4 @@
-unit DRagLint.Doc.CoveredBy;
+unit DRagLint.Doc.CoveredBy;  // dl:ok cycle-participant-unit -- HOVER300: split off Doc.SymbolFacts, which was in this cycle with the same code; it asks that unit for the capped list only
 
 /// <summary>The "Covered by:" fact of a routine: the tests that reach it.</summary>
 /// <remarks>Computed when a hover or a documentation block is built, never at index time: a test is indexed after or before the code it
@@ -12,7 +12,7 @@ unit DRagLint.Doc.CoveredBy;
 interface
 
 uses
-  DRagLint.Core.Model,
+  DRagLint.Core.Model,  // dl:unit DRagLint.Core.Model accepted -- the confidence word is part of the contract of FindUnresolvedNameCallers
   DRagLint.Core.Interfaces;
 
 const
@@ -51,7 +51,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   FireDAC.Comp.Client,
-  DRagLint.Doc.SymbolFacts,  // dl:unit DRagLint.Doc.SymbolFacts accepted -- the capped list has one form for all facts
+  DRagLint.Doc.SymbolFacts,
   DRagLint.Query.CallerWalk,
   DRagLint.Storage.SQLite;
 
