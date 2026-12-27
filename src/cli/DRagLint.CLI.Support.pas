@@ -1268,7 +1268,7 @@ begin
       var Fmt:= TTextFileFormat.ReadFile(Pair.Key, Text);
       var GF: TGateFile;
       GF.Path := ExpandFileName(Pair.Key);
-      GF.Bytes:= Fmt.Encode(TTextEditApplier.ApplyToText(Pair.Key, Text, Pair.Value.ToArray));
+      GF.Bytes:= Fmt.Encode(TTextEditApplier.ApplyToText(Pair.Key, Text, Pair.Value.ToArray), Pair.Key);
       Result:= Result + [GF];
     end;
   finally
@@ -1423,7 +1423,7 @@ begin
   Counts:= TDictionary<string, Integer>.Create;
   try
     for F in AFiles do
-      for Tag in DRagLint.Doc.ProjectTags.ListTags(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(F))) do
+      for Tag in DRagLint.Doc.ProjectTags.ListTags(TSourceFile.ReadAllText(F)) do
       begin
         if not Counts.TryGetValue(Tag, Seen) then Seen:= 0;
         Counts.AddOrSetValue(Tag, Seen + 1);

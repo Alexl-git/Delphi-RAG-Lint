@@ -3079,7 +3079,7 @@ begin
       var Fmt:= TTextFileFormat.ReadFile(Pair.Key, Text);
       var GF: TGateFile;
       GF.Path := ExpandFileName(Pair.Key);
-      GF.Bytes:= Fmt.Encode(TTextEditApplier.ApplyToText(Pair.Key, Text, Pair.Value.ToArray));
+      GF.Bytes:= Fmt.Encode(TTextEditApplier.ApplyToText(Pair.Key, Text, Pair.Value.ToArray), Pair.Key);
       Result:= Result + [GF];
     end;
   finally

@@ -259,7 +259,7 @@ begin
   Fmt:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(APasPath), ExistingText);
   Header:= Format('// drag-lint convert-apply %s', [ATimestamp]) + Fmt.LineBreak +
     Format('//   backup: %s / %s ; rules: %s', [BackupPas, BackupDfm, ARulesFile]) + Fmt.LineBreak;
-  TFile.WriteAllBytes(APasPath, Fmt.Encode(Header + ExistingText));
+  TFile.WriteAllBytes(APasPath, Fmt.Encode(Header + ExistingText, APasPath));
 end;
 
 end.

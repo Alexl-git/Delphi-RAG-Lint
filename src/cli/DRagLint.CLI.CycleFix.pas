@@ -751,7 +751,7 @@ begin
         Continue;
       end;
       Item.Path := ShadowPathOf(pShadowDir, pProjectDir, P);
-      Item.Bytes:= EncodeSource(Text, Enc);
+      Item.Bytes:= EncodeSource(Text, Enc, P);
       Staged.Add(Item);
     end;
     for var N in pView.NewUnits do
@@ -765,7 +765,7 @@ begin
       { W6 C7: a new unit holding text that is not ASCII (copied from the sources, decoded) is written as
         UTF-8 with a BOM -- dcc reads it, and it carries every character; ASCII text stays ASCII }
       Item.Bytes:= EncodeSource(string.Join(#13#10, N.Text) + #13#10,
-        if HasNonAscii(N.Text) then TEncoding.UTF8 else TEncoding.ASCII);
+        if HasNonAscii(N.Text) then TEncoding.UTF8 else TEncoding.ASCII, N.Path);
       Staged.Add(Item);
     end;
     if Refs.Count = 0 then
@@ -848,7 +848,7 @@ end;
 procedure TRepairFile.Save;
 begin
   FLines.LineBreak:= #13#10;
-  TFile.WriteAllBytes(FPath, EncodeSource(KeepLineBreaks(FOriginal, FLines.Text), FEnc));
+  TFile.WriteAllBytes(FPath, EncodeSource(KeepLineBreaks(FOriginal, FLines.Text), FEnc, FPath));
 end;
 
 // The folder of the gate's .bat files and logs: never inside the project or the shadow tree.
