@@ -2516,7 +2516,7 @@
         {
           "name": "--jobs",
           "arg": "<n>",
-          "help": "number of processes that look at the files, 1 to 32 (default 1); the report is the same byte for byte; fewer when free memory is short, with a WARNING",
+          "help": "number of processes that look at the files, 1 to 32 (default: one for each 40 files, at most 8); the report is the same byte for byte; fewer when free memory is short, with a WARNING",
           "kind": "int"
         },
         {
@@ -16532,7 +16532,7 @@
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
       "usage": "index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]",
-      "summary": "see wiki page: index-workers",
+      "summary": "(threads that extract files; without it 4, and 1 in each child of index --all --jobs)\nsee wiki page: index-workers",
       "writes": true,
       "params": [
         {
@@ -18288,7 +18288,7 @@
       "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
       "wikiPage": "lint-all",
       "usage": "lint-all --db <file.sqlite> [--jobs <n>]",
-      "summary": "(--jobs: n processes look at the files, from 1 to 32; without it one does; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)\nsee wiki page: lint-all-jobs",
+      "summary": "(--jobs: n processes look at the files, from 1 to 32; without it one for each 40 files, at most 8 and a quarter of the processors left free, and one when free memory is short; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)\nsee wiki page: lint-all-jobs",
       "params": [
         {
           "name": "--db",
@@ -18300,7 +18300,7 @@
         {
           "name": "--jobs",
           "arg": "<n>",
-          "help": "number of processes that look at the files, 1 to 32 (default 1); the report is the same byte for byte; fewer when free memory is short, with a WARNING",
+          "help": "number of processes that look at the files, 1 to 32 (default: one for each 40 files, at most 8); the report is the same byte for byte; fewer when free memory is short, with a WARNING",
           "kind": "int"
         }
       ]

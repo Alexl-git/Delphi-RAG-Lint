@@ -184,7 +184,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 77 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
-| visual | 12 | - |
+| visual | 13 | - |
 | **Total** | **805** | **166** |
 
 | Feature | Surfaces | Status |
@@ -204,6 +204,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [const-string-param-mutated: const string parameter mutated in place](v169-const-string-param-mutated) | `lint` |  |
 | [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](proof-rules) | `lint-all`; `lint` |  |
 | [Controls that overlap (three rules)](visual-overlap) | `lint-all` |  |
+| [Controls that reach outside their parent (rule)](visual-outside) | `lint-all` |  |
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |

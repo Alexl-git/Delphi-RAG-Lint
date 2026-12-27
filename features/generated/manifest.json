@@ -901,12 +901,12 @@
       "status": "shipped",
       "since": "2.1.0",
       "summary": "Parses and extracts files on N worker threads while one writer stores them in walk order, so the index rows are those of a one-thread run",
-      "intro": "Read this when a big index walk (a library, a large project) takes long and the machine has idle cores. --workers N parses and extracts N files at once; one writer still stores every file in walk order, so the database is byte-for-byte the one a single thread writes. Default 1 until the library measurement is in.",
+      "intro": "Read this when a big index walk (a library, a large project) takes long and the machine has idle cores. --workers N parses and extracts N files at once; one writer still stores every file in walk order, so the database is byte-for-byte the one a single thread writes. Without --workers an index run takes four.",
       "help": {
         "what": "`drag-lint index <folder> --workers N` parses and extracts N files at once on N worker threads while one writer stores them in walk order, so the database is byte for byte the one a single-thread run writes. It works with `index --project <file.dproj>` and `index --all` as well.",
         "when": "Use it when a big index walk (a library, a large project) takes long and the machine has idle cores.",
         "example": "```text\ndrag-lint index src\\core --db _D-RAG\\core.sqlite --workers 4\nDatabase: _D-RAG\\core.sqlite\nPreprocess: ON  (per-config directive resolution; platform=Win32)\nNew database (resolver r=2.3.0;schema=30).\n```\n\nRun on the repo folder src\\core (2.3.0), lines cut, with 4 workers (the example uses a project and 8). That the result is identical to a run without --workers was not compared here.",
-        "flags": "--workers N sets the number of extraction threads (leave it off for one thread)."
+        "flags": "--workers N sets the number of extraction threads (without it four; --workers 1 for one thread)."
       },
       "wikiPage": "index-workers",
       "surfaces": [
@@ -914,12 +914,12 @@
           "type": "cli",
           "verb": "index",
           "example": "drag-lint index <folder> --db <file.sqlite> --workers 4",
-          "usage": "drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]",
+          "usage": "drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N] (threads that extract files; without it 4, and 1 in each child of index --all --jobs)",
           "flags": [
             {
               "name": "--workers",
               "arg": "N",
-              "summary": "number of parallel parse workers; default: from the CPU count."
+              "summary": "number of threads that extract files (default 4; 1 in each child of index --all --jobs)"
             }
           ]
         }
@@ -7274,6 +7274,43 @@
         {
           "ask": "Which controls can the user never see, because another one lies over them?",
           "command": "drag-lint lint-all --db <db> --rule dfm-controls-same-place"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.8.0",
+        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+      }
+    },
+    {
+      "id": "v300-visual-outside",
+      "title": "Controls that reach outside their parent (rule)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.10.0",
+      "summary": "Reports a control that reaches past the edge of its parent, or lies wholly outside it, where a larger window cannot show the rest",
+      "intro": "Read this to see when a control counts as outside its parent, when the rule is silent, and what it found in real forms.",
+      "help": {
+        "what": "One lint rule, off, in the category visual: dfm-control-outside-parent. It compares the place of each control with the client area of its parent (form, panel, group box, tab sheet, one panel of a TDBCtrlGrid). A side counts only when a larger window cannot show the rest.",
+        "when": "Use it after a panel or form was made smaller, after a font or scaling change, and before a release. No form has to be opened.",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-control-outside-parent",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a parent is unknown and the rule is silent there. --json prints the findings as JSON."
+      },
+      "wikiPage": "visual-outside",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-control-outside-parent"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which controls does the user never see, or only in part, because they lie outside their panel or form?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-control-outside-parent"
         }
       ],
       "verified": {
@@ -17575,7 +17612,7 @@
         "what": "`drag-lint lint-all --jobs <n>` shares the per-file part of a lint-all, the two longest project-wide passes and the check of the doc comments among n processes. The first process collects what they found in the order of one process and does the other project-wide rules itself. Findings, order, exit code and every report format are the same as with one process.",
         "when": "Use it for a full run of a large project. The per-file part is about two thirds of such a run, so four processes make it about half as long; what one process does at the end still takes its time.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --jobs 4 --timings\n```\n\nprints the same findings as without `--jobs`. The table on stderr also says how many processes ran and how much memory they had together at most.",
-        "flags": "`--jobs <n>` is a number from 1 to 32; without it one process does everything. When the free memory does not hold n processes, fewer start and a WARNING says so. A process that cannot start, ends early or hands back half a result ends the run with exit code 2 and its name; no report is written then. `--fix` uses one process."
+        "flags": "`--jobs <n>` is a number from 1 to 32; without it the run takes one process for each 40 files, at most 8, and leaves a quarter of the processors free; DRAGLINT_LINT_JOBS sets another number, 1 for one process. When the free memory does not hold n processes, fewer start and a WARNING says so. A process that cannot start, ends early or hands back half a result ends the run with exit code 2 and its name; no report is written then. `--fix` uses one process."
       },
       "wikiPage": "lint-all-jobs",
       "surfaces": [
@@ -17583,11 +17620,11 @@
           "type": "cli",
           "verb": "lint-all",
           "example": "drag-lint lint-all --db app.sqlite --jobs 4",
-          "usage": "drag-lint lint-all --db <file.sqlite> [--jobs <n>] (--jobs: n processes look at the files, from 1 to 32; without it one does; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--jobs <n>] (--jobs: n processes look at the files, from 1 to 32; without it one for each 40 files, at most 8 and a quarter of the processors left free, and one when free memory is short; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)",
           "flags": [
             {
               "name": "--jobs",
-              "summary": "number of processes that look at the files, 1 to 32 (default 1); the report is the same byte for byte; fewer when free memory is short, with a WARNING"
+              "summary": "number of processes that look at the files, 1 to 32 (default: one for each 40 files, at most 8); the report is the same byte for byte; fewer when free memory is short, with a WARNING"
             }
           ]
         }
@@ -22258,7 +22295,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n802 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n804 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -38311,7 +38348,7 @@
       "summary": "Runs the full lint rule set on save so the editor shows what the CLI shows",
       "intro": "Read this when the editor should publish the same findings as drag-lint lint, including dl:ok markers, instead of the small built-in set. It is the lsp --full-rules flag: opt-in on the bare server, ON by default in VS Code through the dragLint.fullRules setting (set it to false to switch it off). A separate mode from lsp --proxy, which ignores it. A slow machine never loses findings: the lint child is killed only when it makes no progress.",
       "help": {
-        "what": "`drag-lint lsp --db <file.sqlite> --full-rules` makes the language server publish the same findings as `drag-lint lint`, including dl:ok markers, instead of its small built-in set, and re-runs them on save. It is opt-in on the bare server and ON by default in VS Code through the dragLint.fullRules setting.",
+        "what": "`drag-lint lsp --db <file.sqlite> --full-rules` makes the language server publish the same findings as `drag-lint lint`, including dl:ok markers, instead of its small built-in set, and re-runs them on save. The small set is shown at once and replaced when the full one is there (2.10). It is opt-in on the bare server and ON by default in VS Code through the dragLint.fullRules setting.",
         "when": "Use it when the editor should show what the CLI shows, so a finding is not a surprise at the lint gate.",
         "example": "```text\ndrag-lint lsp --db _D-RAG\\Orders.sqlite --full-rules\n```\n\nNot run with --full-rules; `--full-rules [--no-preprocess]` is on the lsp line of `drag-lint --help` (2.3.0), and the same server answered an initialize request without it. The editor then shows findings as diagnostics each time a file is saved.",
         "flags": "--db names the project index; --full-rules switches the full set on; --no-preprocess skips conditional-compilation handling."

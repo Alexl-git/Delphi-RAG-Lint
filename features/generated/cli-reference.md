@@ -2018,7 +2018,7 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--notices-in-findings` |  | the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release) |  |
 | `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
 | `--reindex-limit` |  | whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays |  |
-| `--jobs` |  | number of processes that look at the files, 1 to 32 (default 1); the report is the same byte for byte; fewer when free memory is short, with a WARNING |  |
+| `--jobs` |  | number of processes that look at the files, 1 to 32 (default: one for each 40 files, at most 8); the report is the same byte for byte; fewer when free memory is short, with a WARNING |  |
 | `--timings` |  | print a table on stderr when the run is over: each phase with its seconds and processor seconds, or skipped and why; --notices-file gets it as the row lint-timings with a timings object |  |
 
 Described in:
@@ -2128,8 +2128,8 @@ Described in:
 * [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 * [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
 * [Texts that do not fit their control (two rules)](../../docs/wiki/visual-cut.md)
-* [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
+* [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
 
 ### lint-project
