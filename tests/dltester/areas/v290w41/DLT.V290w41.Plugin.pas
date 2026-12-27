@@ -59,6 +59,18 @@ type
     /// wait for a thread that stands in Synchronize.</summary>
     [Test]
     procedure RunsAfterTheQueuedBatch;
+    /// <summary>What a worker thread hands over runs from the message loop, not inside the synchronising of the threads.</summary>
+    [Test]
+    procedure AWorkerShowsItsResultFromTheMessageLoop;
+    /// <summary>The answer of an engine run and the end of a job come from the message loop too.</summary>
+    [Test]
+    procedure AnswersComeFromTheMessageLoop;
+    /// <summary>No unit of the plugin opens a box or a dialog inside a queued or synchronised closure.</summary>
+    [Test]
+    procedure NoBoxInsideAQueuedClosure;
+    /// <summary>A reindex refused because another index run writes is run again until that run has ended.</summary>
+    [Test]
+    procedure AReindexWaitsForAnotherIndexRun;
     /// <summary>Auto-Document reads the index by project: the engine refuses a folder for the index of a project.</summary>
     [Test]
     procedure AutoDocumentReadsTheProject;
@@ -84,7 +96,9 @@ implementation
 
 uses
   System.Classes,
+  System.IOUtils,
   System.JSON,
+  System.RegularExpressions,
   System.SysUtils,
   System.Types,
   Vcl.Controls,
@@ -92,10 +106,14 @@ uses
   Vcl.Graphics,
   Vcl.StdCtrls,
   Winapi.Windows,
+  DLT.Paths,
+  DLT.Temp,
   DragLint.Plugin.AiOptionsFrame,
   DragLint.Plugin.CodeLensCache,
   DragLint.Plugin.FontReport,
+  DragLint.Plugin.CliAsync,
   DragLint.Plugin.IndexJob,
+  DragLint.Plugin.JobQueue,
   DragLint.Plugin.MessageLoop,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.ReportText,
@@ -264,6 +282,139 @@ begin
   finally
     Form.Free;
   end;
+end;
+
+procedure TDLV290W41PluginTest.AWorkerShowsItsResultFromTheMessageLoop;
+var
+  Shown: Boolean;
+begin
+  Shown:= False;
+  var Worker: TThread:= TThread.CreateAnonymousThread(
+    procedure
+    begin
+      RunInMessageLoopFromThread(procedure begin Shown:= True; end);
+    end);
+  Worker.FreeOnTerminate:= False;
+  Worker.Start;
+  Worker.WaitFor;
+  Worker.Free;
+  CheckSynchronize;
+  Assert.IsFalse(Shown, 'inside the synchronising');
+  Application.ProcessMessages;
+  Assert.IsTrue(Shown, 'from the message loop');
+end;
+
+procedure TDLV290W41PluginTest.AnswersComeFromTheMessageLoop;
+const
+  WAIT_MS = 10000;
+  STEP_MS = 20;
+  COMMAND = 'cmd.exe /c exit 0';
+var
+  Answers: Integer;
+begin
+  Answers:= 0;
+  RunCliAsync(COMMAND, procedure(pExit: Integer; const pOutput: string) begin Inc(Answers); end);
+  var Queue: TDragLintJobQueue:= TDragLintJobQueue.Create;
+  try
+    GJobQueueDoneRunner:= procedure(pWork: TProc) begin RunInMessageLoop(pWork); end;
+    var Job: TDragLintJob:= TDragLintJob.Create;
+    Job.Title:= 'Report';
+    Job.CmdLine:= COMMAND;
+    Job.TimeoutMs:= WAIT_MS;
+    Job.OnDone:= procedure(pExit: Integer; pOutput: string) begin Inc(Answers); end;
+    Queue.Enqueue(Job);
+    var Since: UInt64:= GetTickCount64;
+    while (GetTickCount64 - Since < WAIT_MS div 5) do CheckSynchronize(STEP_MS);
+    Assert.AreEqual(0, Answers, 'inside the synchronising');
+    Application.ProcessMessages;
+    Assert.AreEqual(2, Answers, 'from the message loop');
+  finally
+    GJobQueueDoneRunner:= nil;
+    Queue.Free;
+  end;
+end;
+
+{ The text of a call from its name to the closing bracket; strings and comments do not count. }
+function CallText(const pSource: string; pStart: Integer): string;
+begin
+  var Depth: Integer:= 0;
+  var I: Integer:= pStart;
+  while I < pSource.Length do
+  begin
+    case pSource.Chars[I] of
+      '''': I:= pSource.IndexOf('''', I + 1);
+      '{': I:= pSource.IndexOf('}', I);
+      '/': if pSource.Chars[I + 1] = '/' then I:= pSource.IndexOf(#10, I);
+      '(': Inc(Depth);
+      ')': Dec(Depth);
+    end;
+    if I < 0 then Break;
+    if (Depth = 0) and (pSource.Chars[I] = ')') then Exit(pSource.Substring(pStart, I - pStart));
+    Inc(I);
+  end;
+  Result:= pSource.Substring(pStart);
+end;
+
+procedure TDLV290W41PluginTest.NoBoxInsideAQueuedClosure;
+const
+  QUEUED = '\b(TThread\.Synchronize|TThread\.Queue|TThread\.ForceQueue|QueueOwned|ForceQueueOwned|QueueAfterJob|RequestAsync)\(';
+  SHOWS = '\b(IdeShowMessage|IdeMessageDlg|IdeInputQuery|IdeInputBox|IdeChoiceDlg|ShowMessage|MessageDlg|IdePickFromList|ShowModal|pDone|pNext|InvokeConvert\w+)\b';
+  IN_LOOP = 'RunInMessageLoop(';
+begin
+  var Calls: Integer:= 0;
+  var Bad: string:= '';
+  for var FileName: string in TDirectory.GetFiles(TDLPaths.Repo('src\delphi-plugin'), '*.pas') do
+  begin
+    var Source: string:= TFile.ReadAllText(FileName, TEncoding.ANSI);
+    for var Call: TMatch in TRegEx.Matches(Source, QUEUED) do
+    begin
+      Inc(Calls);
+      var Text: string:= CallText(Source, Call.Index - 1);
+      var Looped: Integer:= Text.IndexOf(IN_LOOP);
+      while Looped >= 0 do
+      begin
+        Text:= Text.Remove(Looped, CallText(Text, Looped).Length);
+        Looped:= Text.IndexOf(IN_LOOP);
+      end;
+      if TRegEx.IsMatch(Text, SHOWS) then
+        Bad:= Bad + Format('%s:%d ', [TPath.GetFileName(FileName), Source.Substring(0, Call.Index).CountChar(#10) + 1]);
+    end;
+  end;
+  Assert.IsTrue(Calls > 20, 'the search found the calls: ' + Calls.ToString);
+  Assert.IsTrue(TRegEx.IsMatch(CallText('QueueOwned(procedure begin A('')''); { ) } IdeShowMessage(B); end); C', 0), SHOWS), 'the search sees a box');
+  Assert.AreEqual('', Bad.Trim, 'use RunInMessageLoopFromThread');
+end;
+
+procedure TDLV290W41PluginTest.AReindexWaitsForAnotherIndexRun;
+const
+  WAIT_MS = 30000;
+  STEP_MS = 20;
+  ENGINE = '@echo off'#13#10'echo x>> "%0:s"'#13#10'for /f %%%%a in (''find /c "x" ^< "%0:s"'') do if %%%%a LSS 3 goto busy'#13#10 +
+    'echo ok'#13#10'exit /b 0'#13#10':busy'#13#10'echo ERROR: index: another index run is writing C:\p\X.sqlite'#13#10'exit /b 2'#13#10;
+var
+  Ended: Integer;
+begin
+  Ended:= -1;
+  var Folder: string:= TDLTemp.NewTestDir('TDLV290W41PluginTest', 'busyindex');
+  var Runs: string:= TPath.Combine(Folder, 'runs.txt');
+  var Batch: string:= TPath.Combine(Folder, 'engine.bat');
+  TFile.WriteAllText(Batch, Format(ENGINE, [Runs]), TEncoding.ANSI);
+  var Queue: TDragLintJobQueue:= TDragLintJobQueue.Create;
+  try
+    var Job: TDragLintJob:= TDragLintJob.Create;
+    Job.Kind:= jkReindex;
+    Job.Title:= 'Reindex X';
+    Job.CmdLine:= Format('cmd.exe /c "%s"', [Batch]);
+    Job.TimeoutMs:= WAIT_MS;
+    Job.OnDone:= procedure(pExit: Integer; pOutput: string) begin Ended:= pExit; end;
+    Queue.Enqueue(Job);
+    var Since: UInt64:= GetTickCount64;
+    while (Ended < 0) and (GetTickCount64 - Since < WAIT_MS) do CheckSynchronize(STEP_MS);
+  finally
+    Queue.Free;
+  end;
+  Assert.AreEqual(0, Ended, 'the end of the reindex');
+  Assert.AreEqual<Integer>(3, Length(TFile.ReadAllLines(Runs)), 'runs');
 end;
 
 procedure TDLV290W41PluginTest.TheAiPageShowsItsWholeTexts;
