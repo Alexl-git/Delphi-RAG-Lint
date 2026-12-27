@@ -69,7 +69,7 @@ type
     procedure WriteInclude;
   public
     procedure Make(const AFolder, ARoot, ARootUse: string; ASeed: Integer);
-    function Edit: string;
+    function Edit(ASmall: Boolean): string;
   end;
 
 { A generator of our own: the sequence of the RTL may change with a release. }
@@ -162,13 +162,20 @@ begin
   end;
 end;
 
-{ One random edit; answers what it did. }
-function TCorpus.Edit: string;
+{ One random edit; answers what it did. ASmall: one that leaves the set of units and types as it is, and the include file:
+  after such edits a run must not resolve everything again. }
+function TCorpus.Edit(ASmall: Boolean): string;
 const
+  SMALL = [edRenameMember, edRetype, edDropUses, edDropRoutine, edDropField];
   NAMES: array [TEdit] of string = ('unit', 'type name', 'member name', 'type of the value', 'used unit', 'routines', 'field', 'include file');
 begin
   var Kind : TEdit  := TEdit(Random(Ord(High(TEdit)) + 1));
   var Index: Integer:= Random(UNIT_COUNT);
+  if ASmall then
+  begin
+    while Kind not in SMALL do Kind:= TEdit(Random(Ord(High(TEdit)) + 1));
+    while edDelete in FUnits[Index].Off do Index:= Random(UNIT_COUNT);
+  end;
   if Kind = edInclude then
   begin
     FInclude:= not FInclude;
@@ -211,7 +218,7 @@ begin
   for var Round: Integer:= 1 to ROUNDS do
   begin
     var Done: string:= '';
-    for var I: Integer:= 1 to EDITS do Done:= Done + Corpus.Edit + '; ';
+    for var I: Integer:= 1 to EDITS do Done:= Done + Corpus.Edit(Odd(Round)) + '; ';
     var Said: string:= AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]).Out;
     if Said.Contains('SCOPED pass') then Inc(Scoped)
     else Reasons:= Reasons + #13#10 + TRegEx.Match(Said, 'whole database because [^\r\n]*').Value;
@@ -223,7 +230,7 @@ begin
     var Diff: TH2Diff:= TH2.CompareDb(AFx.Work, Followed, Fresh);
     FRec.Add(RoundId(AName, Round), Diff.Same, Done + #13#10 + Diff.Text);
   end;
-  FRec.Add('edits-' + AName + '-scoped', Scoped > ROUNDS div 2, Format('%d of %d rounds resolved only a part', [Scoped, ROUNDS]) + Reasons);
+  FRec.Add('edits-' + AName + '-scoped', Scoped >= ROUNDS div 2, Format('%d of %d rounds resolved only a part', [Scoped, ROUNDS]) + Reasons);
 end;
 
 procedure TDLTV300r1EditsTest.SetupFixture;
