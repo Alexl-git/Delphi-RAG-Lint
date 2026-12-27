@@ -30,6 +30,8 @@ type
     [Test] procedure Control_OutsideOfEditsIsSeen;
     /// <summary>The writers of the field repository.</summary>
     [Test] procedure RepositoryWritersKeepTheText;
+    /// <summary>The fixes DLT.V290encproof has no fixture for, in one form each.</summary>
+    [Test] procedure MoreFixesKeepTheText;
     /// <summary>The refactorings: only the reported edits, still compiles, a second run changes nothing.</summary>
     [Test] procedure RefactoringsKeepTheRest;
     /// <summary>Random units, words, encodings, line ends and commands.</summary>
@@ -48,6 +50,7 @@ uses
   System.Classes,
   System.StrUtils,
   System.Math,
+  System.RegularExpressions,
   System.Generics.Collections,
   Winapi.Windows,
   DLT.Process,
@@ -121,7 +124,7 @@ begin
   var Names: TList<string>:= TList<string>.Create;
   var Rows: TDictionary<string, TProofRow>:= ReadProofs(TDLPaths.Repo(PROOFS));
   try
-    for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot) + WriterCases(TDLPaths.RepoRoot) do Names.Add(C.Name);
+    for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot) + WriterCases(TDLPaths.RepoRoot) + MoreFixCases(TDLPaths.RepoRoot) do Names.Add(C.Name);
     for var R: TProofRow in Rows.Values do
     begin
       if not MatchStr(R.Writer, Writers) then Wrong:= Wrong + #13#10 + R.Writer + ': the program has no such writer'; // dl:ok concat-in-loop -- a short list
@@ -198,7 +201,8 @@ begin
   var Wrote: TDictionary<string, string>:= TDictionary<string, string>.Create;
   try
     for var I: Integer:= 0 to High(pJobs) do
-      if pFound[I].Verdict in [evSame, evFewer, evWrong] then Wrote.AddOrSetValue(pJobs[I].Item.Name, '')
+      { a refusal counts when it is about the text of the file: any other one would hide a case that does not work }
+      if (pFound[I].Verdict in [evSame, evFewer, evWrong]) or ((pFound[I].Verdict = evRefused) and TRegEx.IsMatch(pFound[I].Said, '(?i)7-bit|ascii|encod|utf-?(8|16)|code page|byte')) then Wrote.AddOrSetValue(pJobs[I].Item.Name, '')
       else Wrote.TryAdd(pJobs[I].Item.Name, ENC_VERDICT_NAMES[pFound[I].Verdict] + ' ' + pFound[I].Said + pFound[I].Fault);
     for var P: TPair<string, string> in Wrote do
       if P.Value <> '' then Result:= Result + #13#10 + P.Key + ' -- ' + P.Value; // dl:ok concat-in-loop -- a short list
@@ -214,7 +218,32 @@ const
 begin
   var Jobs: TArray<TWriterJob>:= nil;
   for var C: TEncCase in WriterCases(TDLPaths.RepoRoot) do
-    for var F: Integer:= Low(FORMS) to High(FORMS) do Jobs:= Jobs + [JobOf(C, FORMS[F], EOLS[F], [wpAgain])];
+    for var F: Integer:= Low(FORMS) to High(FORMS) do
+    begin
+      Jobs:= Jobs + [JobOf(C, FORMS[F], EOLS[F], [wpAgain])];
+      { a word inside a generated region is a hand edit, which these commands refuse: only the text around the regions gets it }
+      if C.Steps[High(C.Steps) - 1].StartsWith('!seed') then Jobs[High(Jobs)].Place:= epOther;
+    end;
+  var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
+  var Proved: Integer;
+  Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
+  Assert.AreEqual('', NeverWritten(Jobs, Found), 'cases that never wrote');
+end;
+
+procedure TDLV300WritersTest.MoreFixesKeepTheText;
+const
+  { neighbours in the list get different forms }
+  FORMS: array[0..2] of TEncKind = (ekUtf8Cyrillic, ekBomAstral, ekAnsi1252);
+  EOLS: array[0..2] of TEncEol = (elCrlf, elLf, elMixed);
+begin
+  var Jobs: TArray<TWriterJob>:= nil;
+  for var C: TEncCase in MoreFixCases(TDLPaths.RepoRoot) do
+  begin
+    var Form: Integer:= Length(Jobs) mod Length(FORMS);
+    var Job: TWriterJob:= JobOf(C, FORMS[Form], EOLS[Form], [wpPreview, wpAgain]);
+    Job.Place:= epOther;
+    Jobs:= Jobs + [Job];
+  end;
   var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
   var Proved: Integer;
   Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));

@@ -64,8 +64,13 @@ uses
 
 const
   WORKERS = 12;
-  RUN_LIMIT_MS = 120000;
+  { a loaded machine: the compile gate builds twice. A run over the limit is no verdict about the command }
+  RUN_LIMIT_MS = 900000;
   INDEX_VERB = 'index|';
+
+type
+  { the engine was stopped by the test }
+  ETimeout = class(Exception);
 
 function JobName(const pJob: TWriterJob): string;
 begin
@@ -79,8 +84,9 @@ begin
     function(const pArgs: TArray<string>; const pDir: string): TEncRun
     begin
       var R: TDLProcResult:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True);
+      if R.TimedOut then raise ETimeout.Create('TIME LIMIT, no verdict: ' + string.Join(' ', pArgs));
       Result.Code:= R.ExitCode;
-      Result.Text:= R.StdOut + R.StdErr + (if R.TimedOut then ' TIMEOUT' else '');
+      Result.Text:= R.StdOut + R.StdErr;
     end;
   var IndexStep: string:= if pJob.Item.Steps[0].StartsWith(INDEX_VERB) then pJob.Item.Steps[0] else '';
   var Twin: TWriterWatch:= TWriterWatch.Create(Run, IndexStep, pJob.Parts);

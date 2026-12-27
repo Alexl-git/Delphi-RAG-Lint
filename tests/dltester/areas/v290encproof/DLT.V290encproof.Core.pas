@@ -219,6 +219,7 @@ const
   { the braces and the space of a comment before the code }
   BEFORE_EXTRA = 3;
   SEED_STEP = '!seed|';
+  HEX_LEN = 4;
   REPO_TEXT = '.txt';
   WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj';
 
@@ -617,6 +618,13 @@ begin
   end;
 end;
 
+{ \uXXXX for every character }
+function Escaped(const pWord: string): string;
+begin
+  Result:= '';
+  for var C: Char in pWord do Result:= Result + '\u' + IntToHex(Ord(C), HEX_LEN); // dl:ok concat-in-loop -- one word
+end;
+
 function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@8c55 -- the oracle: one guard for each allowed form of a file, read from top to bottom
 begin
   Result:= Default(TEncResult);
@@ -633,8 +641,8 @@ begin
   var Encode: TFunc<string, string, TBytes>:=
     function(pName, pText: string): TBytes
     begin
-      { a text export of a field repository is UTF-8 without BOM in every form }
-      if SameText(ExtractFileExt(pName), REPO_TEXT) then Result:= TEncoding.UTF8.GetBytes(WithWord(pText, Word).Replace(#13#10, #10))
+      { a text export of a field repository is ASCII with escapes in every form }
+      if SameText(ExtractFileExt(pName), REPO_TEXT) then Result:= TEncoding.ASCII.GetBytes(WithWord(pText, Escaped(Word)).Replace(#13#10, #10))
       else if SameText(ExtractFileExt(pName), '.dproj') and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
       else if SameText(pName, FCase.AsciiFile) then Result:= TEncoding.ASCII.GetBytes(pText.Replace(ENC_WORD, 'plain'))
       else Result:= EncBytes(WithWord(pText, Word), pKind);

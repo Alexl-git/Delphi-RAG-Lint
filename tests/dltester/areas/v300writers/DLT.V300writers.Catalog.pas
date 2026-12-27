@@ -88,6 +88,8 @@ begin
       var Usage: TMatch:= TRegEx.Match(Line, '^\s*drag-lint ([a-z][\w-]*)(\s.*)?$');  // dl:ok regex-created-in-loop -- one help text
       if Usage.Success then Current:= NameOf(Usage.Groups[1].Value, if Usage.Groups.Count > 2 then Usage.Groups[2].Value else '')
       else if TRegEx.IsMatch(Line, '^\S') then Current:= '';  // dl:ok regex-created-in-loop -- one help text
+      { an example or a note names another command: it says nothing about the usage above it }
+      if not Usage.Success and Line.Contains('drag-lint ') then Continue;
       if (Current <> '') and TRegEx.IsMatch(Line, '--(apply|no-backup|dry-run)\b') then Found.Add(Current);  // dl:ok regex-created-in-loop -- one help text
     end;
     Result:= Sorted(Found);
