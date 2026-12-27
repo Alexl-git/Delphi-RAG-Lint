@@ -19,6 +19,14 @@ object EditorForm: TEditorForm
     Caption = 'Customer'
     Style.Color = clYellow
   end
+  object OkReport: TfrxMemoView
+    Left = 200
+    Top = 8
+    Width = 120
+    Height = 21
+    Color = clWhite
+    Font.Color = clBlack
+  end
   object HitPlain: TEdit
     Left = 8
     Top = 100

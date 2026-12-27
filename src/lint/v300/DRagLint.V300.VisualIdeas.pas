@@ -505,13 +505,13 @@ begin
   Result:= SystemColourFor(Value, IsText, pObj.Facts.Role = vrEdit);
 end;
 
-{ A panel of one or two pixels is a line and has to differ from the form; a control for pictures shows them on a colour of its own. }
+{ A panel of one or two pixels is a line and has to differ from the form; a control for pictures shows them on a colour of its own; a report is paper. }
 function IsLineOrPicture(const pObj: TVisualObject): Boolean;
 const
   LINE = 4;
 begin
   Result:= (StrToIntDef(pObj.Text('Height'), LINE) < LINE) or (StrToIntDef(pObj.Text('Width'), LINE) < LINE);
-  for var Word in ['Image', 'ImgView', 'PaintBox', 'Picture', 'Chart'] do
+  for var Word in ['Image', 'ImgView', 'PaintBox', 'Picture', 'Chart', 'Tfrx', 'TQR'] do
     Result:= Result or ContainsText(pObj.ClsName, Word);
 end;
 

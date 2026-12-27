@@ -83,19 +83,19 @@ are left out. `paint-colour-half-pair` looks at handlers such as `OnDrawItem` an
 
 ## Measured on real code
 
-25 sets of code: applications, component libraries with their demos, and the samples and sources of RAD Studio. A copy of a file counts once.
+25 sets of code: applications, component libraries with their demos, and the samples and sources of RAD Studio. A copy of a file counts once. The findings were read against the form or the code; no program was run. "About" means that no exact list was kept.
 
 | Rule | Findings | Sources with a finding | Read | Right as stated |
 |---|---|---|---|---|
-| `dfm-colour-half-pair` | 112 forms, 87 of them DevExpress demos | 11 | 42 | 41 |
-| `dfm-text-low-contrast` | 215, of them 167 colour samples in DevExpress demos | 11 | 45 | 45; most of them are headings in white on grey, which many people accept |
-| `dfm-colour-fixed` | 353 forms (829 before the rule asked for a fitting system colour) | 19 | 46 | 46 |
-| `dfm-colour-pair-mixed` | 45 forms | 6 | 24 | 24; the two text colours differ in high-contrast themes only |
+| `dfm-colour-half-pair` | 112 forms, 87 of them DevExpress demos | 11 | about 50 | all, after two kinds of false finding were found and taken out: group boxes under a skin, styles for backgrounds only |
+| `dfm-text-low-contrast` | 215, of them 167 colour samples in DevExpress demos | 11 | about 40 | all as stated; many of them are headings in white on grey, which many people accept |
+| `dfm-colour-fixed` | 353 forms (829 before the rule asked for a fitting system colour); counted before reports were left out | 19 | about 45 | nearly all; the others were reports, now left out, and a drawing area |
+| `dfm-colour-pair-mixed` | 45 forms | 6 | about 20 | all; the two text colours differ in high-contrast themes only |
 | `dfm-colour-ignored-by-style` | 18 forms | 2 | 18 | 18; fewer than 20, so OFF |
 | `dfm-skin-differs` | 22 forms | 1 | 22 | 22; one program only, so OFF |
-| `colour-fixed-in-code` | 154 routines | 11 | 75 | 66; the others are a highlighter, a lamp, a diagram |
-| `paint-colour-half-pair` | 10 routines | 7 | 10 | 9 |
-| `paint-colour-not-styled` | 8 routines | 1 | 8 | 8 |
+| `colour-fixed-in-code` | 212 routines, 128 of them in one program | 12 | about 70 | about 60; the others are highlighters, a lamp, a diagram, code of a style itself |
+| `paint-colour-half-pair` | 10 routines | 7 | 10 | 8; two handlers draw no text in that colour |
+| `paint-colour-not-styled` | 8 routines | 1 | 8 | 8, all in one unit; so OFF |
 
 `dfm-colour-fixed` and `colour-fixed-in-code` stay OFF although they are right: the finding matters only to a program that offers a dark style or skin, or that has users with a
 high-contrast theme. Use them as a list of work.

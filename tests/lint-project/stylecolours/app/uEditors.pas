@@ -9,6 +9,7 @@ type
   TEditorForm = class(TForm)
     HitEditor: TcxTextEdit;
     OkGroup: TcxGroupBox;
+    OkReport: TfrxMemoView;
     HitPlain: TEdit;
     OkEditor: TcxTextEdit;
   end;

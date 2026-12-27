@@ -48,7 +48,7 @@ type
     /// <summary>dfm-skin-differs reports another skin than that of the controller.</summary>
     [Test]
     procedure SkinDiffers;
-    /// <summary>dfm-colour-fixed names the system colour for white and black. Silent: a line one pixel high, a yellow note with both colours, clRed, ErrorLabel.</summary>
+    /// <summary>dfm-colour-fixed names the system colour for white and black. Silent: a line one pixel high, a text of a report, a yellow note with both colours, clRed, ErrorLabel.</summary>
     [Test]
     procedure ColourFixed;
     /// <summary>The option meaning_names adds words to those that allow a colour.</summary>
