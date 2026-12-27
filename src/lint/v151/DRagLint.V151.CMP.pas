@@ -1363,7 +1363,8 @@ procedure TCmpRun.CheckSupportsHolder;
 var
   Leaf: string;
 
-  { a local is gone when the routine ends; a component freed before that is the business of CheckFreeWhileHeld }
+  { 2.9 W52: a var parameter is no local, the caller keeps what is in it.
+    A local is gone when the routine ends; a component freed before that is the business of CheckFreeWhileHeld }
   function IsLocalVariable(const AHolder: TTSNode): Boolean;
   begin
     var D: TTSNode:= EnclosingDef(AHolder);
@@ -1374,7 +1375,7 @@ var
     finally
       Locals.Free;
     end;
-    if not Result then Result:= TRegEx.IsMatch(Txt(D), '\bvar\s+' + TRegEx.Escape(Txt(AHolder)) + '\s*:[^;]*;', [roIgnoreCase]);
+    if not Result then Result:= TRegEx.IsMatch(Txt(D.ChildByField('body')), '\bvar\s+' + TRegEx.Escape(Txt(AHolder)) + '\s*:[^;]*;', [roIgnoreCase]);
   end;
 
 begin
