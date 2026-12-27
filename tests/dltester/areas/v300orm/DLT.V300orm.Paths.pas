@@ -217,7 +217,10 @@ begin
   Assert.AreEqual(0, Integer(R.ExitCode), Copy(R.Both, 1, MSG_LEN));
   Assert.IsTrue(R.Both.Contains('not checked: ' + BASE_UNIT), Copy(R.Both, 1, MSG_LEN));
   FFx.Put('a\' + BASE_UNIT, 'unit uMicObjectBase;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+  FFx.Put('a\IuMicObject.PAS', 'unit IuMicObject;'#13#10'interface'#13#10'type'#13#10'  IMicObject = interface'#13#10 +
+    '    function WriteTo: Integer;'#13#10'    function ReadFrom: Integer;'#13#10'  end;'#13#10'implementation'#13#10'end.'#13#10);
   R:= Verb(Args);
+  Assert.AreEqual(0, Integer(R.ExitCode), Copy(R.Both, 1, MSG_LEN));
   Assert.IsFalse(R.Both.Contains('not checked: '), Copy(R.Both, 1, MSG_LEN));
   TFile.Delete(FFx.P('a\' + BASE_UNIT));
   R:= Verb(Args + ['--stream-form', 'both']);
