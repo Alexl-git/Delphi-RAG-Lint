@@ -23,6 +23,7 @@ type
     procedure CheckLint(AFx: TC4Fx);
     procedure CheckEncodings(AFx: TC4Fx);
     procedure CheckWideNames(AFx: TC4Fx);
+    procedure CheckNearer(AFx: TC4Fx);
   public
     /// <summary>Indexes the fixtures and records all checks once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -67,6 +68,28 @@ const
     'line-shared-first=Loc1 unknown',
     'line-shared-second=Loc2 unknown',
     'line-many=Two effect'];
+  { UseGrid.pas: a member of the ancestor in the library is nearer than a name of a used unit; the last two lines stand in
+    a class without that ancestor }
+  CT_LIBMEMBER: TArray<string> = [
+    'libmember-write=20 ColCount Lib.Grid.TLibGrid.ColCount',
+    'libmember-read=21 ColCount Lib.Grid.TLibGrid.ColCount',
+    'libmember-enum=22 Loose Lib.Grid.TLibGrid.Loose',
+    'libmember-call=23 Refresh Lib.Grid.TLibGrid.Refresh',
+    'libmember-other-read=27 ColCount Vals.ColCount',
+    'libmember-other-call=28 Refresh Vals.Refresh',
+    'redeclared-type=32 Assign Lib.Grid.TLibFont.Assign'];
+  { UseKinds.pas: a type the routine declares, and in the second routine the one of the used unit }
+  CT_ROUTINE: TArray<string> = [
+    'routine-type-pointer=16 PArr UseKinds.Run.PArr',
+    'routine-type-array=17 TArr UseKinds.Run.TArr',
+    'routine-type-record=18 TTri UseKinds.Run.TTri',
+    'routine-field-pointer=21 Red UseKinds.Run.TTri.Red',
+    'routine-field-array=22 Red UseKinds.Run.TTri.Red',
+    'routine-field-record=23 Red UseKinds.Run.TTri.Red',
+    'routine-outside-type=27 PArr Kinds.PArr',
+    'routine-outside-field=30 Red Kinds.TTri.Red'];
+  { UseBoth.pas: two used units declare the name, a third one is in no index }
+  CT_UNKNOWN: TArray<string> = ['unknown-unit=9 NoDate Two.NoDate'];
   CT_LINT: TArray<string> = ['same-name-leak', 'case-field', 'case-parameter'];
   CT_ENCODINGS: TArray<string> = ['utf-8', 'utf-8-bom', 'ansi', 'utf-16'];
   CT_WIDE: TArray<string> = ['wide-reconcile', 'wide-chain', 'wide-receiver', 'wide-calls'];
@@ -124,6 +147,22 @@ begin
   AFx.Run(['index', AFx.P('line'), '--db', AFx.P('line.sqlite'), '--deep']);
   CheckRows(AFx, 'line.sqlite', 'SELECT ''['' || s.name || '' '' || CASE WHEN f.effect_free IS NULL THEN ''none'' WHEN f.effect_summary LIKE ''%?%'' ' +
     'THEN ''unknown'' WHEN f.effect_free = 1 THEN ''free'' ELSE ''effect'' END || '']'' AS r FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id', CT_LINE);
+end;
+
+procedure TDLTV300r1NamesTest.CheckNearer(AFx: TC4Fx);
+
+  procedure CheckFolder(const AFolder: string; const AWanted: TArray<string>);
+  begin
+    AFx.Run(['index', AFx.P(AFolder), '--db', AFx.P(AFolder + '.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
+    CheckRows(AFx, AFolder + '.sqlite', 'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || COALESCE(t.qualified_name, s.qualified_name, ' +
+      'r.external_target, ''-'') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ' +
+      'ON t.id = c.target_symbol_id LEFT JOIN symbols s ON s.id = r.symbol_id WHERE f.path LIKE ''%Use%''', AWanted);
+  end;
+
+begin
+  CheckFolder('libmember', CT_LIBMEMBER);
+  CheckFolder('routine', CT_ROUTINE);
+  CheckFolder('unknown', CT_UNKNOWN);
 end;
 
 procedure TDLTV300r1NamesTest.CheckLint(AFx: TC4Fx);
@@ -212,9 +251,10 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v300r1names');
   try
-    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names', 'libmember', 'routine', 'unknown'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckAlias(Fx);
     CheckHelper(Fx);
+    CheckNearer(Fx);
     CheckLine(Fx);
     CheckLint(Fx);
     CheckEncodings(Fx);
@@ -235,7 +275,8 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_BOTH) + IdsOf(CT_LINE) + CT_LINT + CT_ENCODINGS + CT_WIDE);
+  TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_BOTH) + IdsOf(CT_LINE) +
+    IdsOf(CT_LIBMEMBER) + IdsOf(CT_ROUTINE) + IdsOf(CT_UNKNOWN) + CT_LINT + CT_ENCODINGS + CT_WIDE);
   TDUnitX.RegisterTestFixture(TDLTV300r1NamesTest);
 
 end.

@@ -602,6 +602,12 @@ type
   /// </remarks>
   TCallResolver = class
   strict private type
+    /// <summary>2.10 R1: an answer of LibraryAncestorMember; QName is empty when there is no such member.</summary>
+    TLibraryMember = record
+      QName     : string;
+      Kind      : TSymbolKind;
+      Signatures: TArray<string>;
+    end;
     /// <summary>1.71 USESSUFFIX: one uses entry of a unit, see UsesSlotsOf.</summary>
     TUsesSlot = record
       Target: Int64  ; { files.id the entry is resolved to; 0 = unresolved }
@@ -820,6 +826,8 @@ type
     { 151 PF: GetUnitUsesForFile per DECLARING file, read once per pass -- BindExternally's
       DeclUses read it per library-typed receiver (21015 reads, 11.4 s of a CLIENT resolve). }
     FDeclFileUses: TDictionary<Int64, TArray<TUnitUse>>;
+    FRedeclared  : TDictionary<Int64, string>; { property id -> RedeclaredType }
+    FLibMembers  : TDictionary<string, TLibraryMember>; { file | ancestor | name -> LibraryAncestorMember's answer }
     { 2.3 XRES23K: LibraryTypeLaterInUses per (file, project type) -- a type resolves per mention, the uses list
       and the oracle answer are the same for every mention in one file. }
     FLaterLibType: TDictionary<string, Boolean>;
@@ -850,6 +858,7 @@ type
     { 1.52 EXTR (RES found): with NO library store, the stored library binding of the refs of ONE
       file (ref id -> stored row), loaded on that file's first rung-5 miss; FKeptFileId names it. }
     FKeptRefs  : TDictionary<Int64, TReference>;
+    FKeepStored: Boolean; { a run without a library over an index a library run has written }
     FKeptFileId: Int64;
     { 1.67 COPYBIND-167: files.id of every COND-SEL project copy (project_copies). A copy of a library
       unit is the LIBRARY's declaration: its types never count as the project's own (ProjectDeclaresTypeName;
@@ -1784,6 +1793,25 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectDeclaresBare(const ASite: TReference; const AName: string): Boolean;
+    /// <summary>2.10 R1: the member of a library ancestor of the enclosing class that the bare name of ARef names. A
+    /// member of the class is nearer than every unit-level name, whichever index it is in.</summary>
+    /// <param name="ARef">A bare or Self-qualified read or write. The caller has looked at the nearer scopes: the locals,
+    /// a with target, the members the project classes of the chain declare.</param>
+    /// <param name="AKind">Kind of the member; skUnknown when there is none.</param>
+    /// <param name="ASignatures">Its written signature.</param>
+    /// <returns>Qualified name of the member, empty when no library ancestor declares the name visibly.</returns>
+    /// <remarks>The last answer is kept: the streams of one pass ask for the same ref one after the other.</remarks>
+    function LibraryAncestorMember(const ARef: TReference; out AKind: TSymbolKind; out ASignatures: TArray<string>): string;
+    /// <summary>2.10 R1: True when ATargetId is a unit-level name and LibraryAncestorMember answers ARef.</summary>
+    /// <param name="ARef">The bare read or write.</param>
+    /// <param name="ATargetId">What the unit scope answered; 0 is never hidden.</param>
+    /// <returns>True when the answer of the unit scope must be dropped.</returns>
+    function LibraryMemberHides(const ARef: TReference; ATargetId: Int64): Boolean;
+    /// <summary>2.10 R1: True when the bare call names a routine of a library ancestor of its class, although routines
+    /// of the project have the name too. A method hides every unit-level routine, whatever the arguments are.</summary>
+    /// <param name="ACallRef">A bare call that no with target and no nested routine answered.</param>
+    /// <returns>False when a project class of the chain declares the name, which is nearer.</returns>
+    function LibraryAncestorHasRoutine(const ACallRef: TReference): Boolean;
     /// <summary>1.67 TYU1B: ProjectDeclaresBare for the library TYPE-use stream: True when a
     /// declaration of this index keeps ASite's type name from a library target.</summary>
     /// <param name="ASite">A `type_use` ref; NameText, FileId and EnclosingSymbolId set.</param>
@@ -2795,6 +2823,12 @@ type
     /// </remarks>
     function FindChildOfKind(AParentId: Int64; const AName: string; const AKinds: TSymbolKindSet;
       ADeclineOnConflict: Boolean = False): TSymbol;
+    /// <summary>2.10 R1: the type of `property Font;`, a property declared again without a type: the type the nearest
+    /// ancestor gives it. The index stores that type when the ancestor is in the same index; this is the library's.</summary>
+    /// <param name="AProp">A property row without a signature.</param>
+    /// <returns>The type text, empty when no ancestor declares the property or the text names another type in the unit of
+    /// AProp than in the unit of the ancestor.</returns>
+    function RedeclaredType(const AProp: TSymbol): string;
     /// <summary>v151 INC: True when ASym has the shape of a forward type declaration --
     /// class or interface kind, no heritage, start line = end line, no members.</summary>
     /// <param name="ASym">A symbol row (a child of a unit or type).</param>
@@ -6825,6 +6859,8 @@ begin
   FReceiverStats  := Default(TReceiverStats);
   FFileUses  := TDictionary<Int64, TArray<string>>.Create;
   FDeclFileUses:= TDictionary<Int64, TArray<TUnitUse>>.Create;
+  FLibMembers  := TDictionary<string, TLibraryMember>.Create;
+  FRedeclared  := TDictionary<Int64, string>.Create;
   FLaterLibType:= TDictionary<string, Boolean>.Create;
   FSiteUsesFile:= -1; { 1.69 PERF-INDEX3: no file cached yet }
   FDprUses   := [];
@@ -6834,6 +6870,9 @@ begin
   FHelpedChain   := TDictionary<Int64, Boolean>.Create;
   FKeptRefs  := TDictionary<Int64, TReference>.Create;
   FKeptFileId:= 0;
+  { 2.10 R1: in an index no library run ever wrote to, an external target is this resolver's own (an intrinsic), not
+    something it could not find again }
+  FKeepStored:= (AStore <> nil) and not HasLibraryStore and (AStore.GetMetaValue(EXTERNAL_STORES_META_KEY) <> '');
   FCopyFiles := TDictionary<Int64, Boolean>.Create;
   if (AStore <> nil) and AStore.HasProjectCopies then
     for var Copied: TProjectCopyRow in AStore.GetProjectCopies do
@@ -6850,7 +6889,7 @@ procedure TCallResolver.KeepStoredExternal(const ACallRef: TReference; var AEdge
 var
   Stored: TReference;
 begin
-  if HasLibraryStore or (ACallRef.Id <= 0) then Exit;
+  if not FKeepStored or (ACallRef.Id <= 0) then Exit;
   if FKeptFileId <> ACallRef.FileId then
   begin
     FKeptRefs.Clear;
@@ -6959,6 +6998,8 @@ begin
   FHelpedChain.Free;
   FFileUses.Free;
   FDeclFileUses.Free;
+  FLibMembers.Free;
+  FRedeclared.Free;
   FLaterLibType.Free;
   FOracle.Free;
   FRows.LeafNames     .Free;
@@ -7735,14 +7776,17 @@ begin
       if InScopeIdx < 0 then InScopeIdx:= ci;
     end;
   { 1.71 USESSUFFIX: a used unit's IMPLEMENTATION type is private to it (System.Classes' own PCurrency): drop it
-    and count again. }
+    and count again. 2.10 R1: so is a type a routine declares, for every text outside the routine; a caller that
+    stands in one asks ResolveTypeNameInScope, which finds it before it comes here. Alone it still answers: not
+    every caller knows its scope. }
   if InScopeCount > 0 then
   begin
     var Visible: TList<TSymbol>:= TList<TSymbol>.Create;
     try
       for var C: TSymbol in Cands do
-        if DeclInRefUnit(C.FileId, ADeclFileId) or not CandInScope(ADeclFileId, C.FileId)
-           or not SameText(SymbolById(C.Id).Section, 'implementation') then
+        if not CandInScope(ADeclFileId, C.FileId)
+           or ((DeclInRefUnit(C.FileId, ADeclFileId) or not SameText(SymbolById(C.Id).Section, 'implementation'))
+               and ((InScopeCount = 1) or (SymbolById(SymbolById(C.Id).ParentId).Kind not in METHOD_KINDS))) then
           Visible.Add(C);
       if Visible.Count < Cands.Count then
       begin
@@ -8019,11 +8063,33 @@ begin
       begin
         if Result.Id = 0 then Result:= S
         else if (S.Kind = Result.Kind) and (S.StartLine > Result.StartLine) then Exit(S); { v151 INC: the completing declaration }
-        if not IsOneLineForward(Result) then Exit;
+        if not IsOneLineForward(Result) then Break;
       end
       else if Result.Id = 0 then Result:= S
       else if Result.Signature <> S.Signature then Exit(Default(TSymbol));
     end;
+  if (Result.Kind = skProperty) and (Result.Signature = '') then Result.Signature:= RedeclaredType(Result);
+end;
+
+function TCallResolver.RedeclaredType(const AProp: TSymbol): string;
+begin
+  if (Length(FExtraStores) = 0) or (AProp.ParentId <= 0) then Exit('');
+  if FRedeclared.TryGetValue(AProp.Id, Result) then Exit;
+  Result:= '';
+  FRedeclared.Add(AProp.Id, ''); { a heritage that names itself ends here }
+  var OwnUses: TArray<string>:= FileUsesUnits(AProp.FileId);
+  var InProject: Boolean:= False;
+  for var A: TTypeAncestor in AncestorsOf(AProp.ParentId) do
+    if not InProject and A.Resolved and (A.SymbolId > 0) then
+    begin
+      var Up: TSymbol:= FindChildOfKind(A.SymbolId, AProp.Name, [skProperty]);
+      InProject:= Up.Id > 0;
+      var Text: string:= Trim(Up.Signature.TrimLeft([':', ' ']));
+      if InProject and TypeTextSameAt(Text, Up.FileId, Up.ParentId, AProp.FileId, AProp.ParentId) then Result:= Text;
+    end;
+  var Leaf: string:= FirstUnresolvedAncestorName(AProp.ParentId);
+  if not InProject and (Leaf <> '') then Result:= FOracle.MemberResultText(Leaf, AProp.Name, OwnUses, OwnUses, False);
+  FRedeclared.AddOrSetValue(AProp.Id, Result);
 end;
 
 function TCallResolver.IsOneLineForward(const ASym: TSymbol): Boolean;
@@ -9872,7 +9938,8 @@ var
   Reason    : string;
   ClassId   : Int64;
 begin
-  Result:= False;
+  Result:= LibraryAncestorHasRoutine(ACallRef);
+  if Result then Exit;
   if not LibraryUnitHidesName(ACallRef.FileId, ACallRef.StartLine, LowerCase(ACallRef.NameText), HidingUnit) then Exit;
   { the scope type exactly as BindExternally passes it }
   EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', ClassId);
@@ -10493,6 +10560,13 @@ begin
     enum value, so binding here would write a wrong `certain` fact. }
   if LexicalScopeDeclaresValue(ARef, ARef.NameText) { (a) }
      or ClassShadows then                                            { (b) }
+  begin
+    AReason:= 'shadowed';
+    Inc(FEnumStats.Shadowed);
+    Exit;
+  end;
+  { (b2) 2.10 R1: a member of a library ancestor }
+  if LibraryMemberHides(ARef, E.Id) then
   begin
     AReason:= 'shadowed';
     Inc(FEnumStats.Shadowed);
@@ -13044,6 +13118,9 @@ begin
         Result.Confidence    := Conf;
       end;
     end;
+    { 2.10 R1: a routine of the unit scope is farther than a member of a library ancestor }
+    if (AReason = '') and not ByWith and (Rcv = '') and (Matches.Count > 0) and LibraryMemberHides(ARef, Matches[0].Id) then
+      AReason:= 'shadowed';
     if AReason = '' then
     begin
       Target := PickFromMatches(Matches, 0, True, Conf);
@@ -13556,7 +13633,7 @@ var
           pointee itself (pointer math) }
         TypeText:= Trim(Copy(TypeText, 2, MaxInt));
         if NamesGenericHere(TypeText) then Exit;
-        var Pointee: TSymbol:= SymbolById(ResolveTypeNameToSymbol(TypeText, TextFile));
+        var Pointee: TSymbol:= SymbolById(ResolveTypeNameInScope(TypeText, TextFile, TextScope));
         if (Pointee.Kind = skTypeAlias) and (ArrayElementTypeText(Pointee.Signature) <> '') then Continue;
         Exit(True);
       end;
@@ -13582,7 +13659,7 @@ var
         TypeText:= Next;
         Exit(True);
       end;
-      TypeId  := ResolveTypeNameToSymbol(TypeText, TextFile);
+      TypeId  := ResolveTypeNameInScope(TypeText, TextFile, TextScope); { 2.10 R1: a type of the routine first }
       TypeText:= '';
     end;
   end;
@@ -16154,7 +16231,9 @@ var
     Near:= AId;
   end;
 
-  { A unit after the winner that only the library knows and that declares the name, or that nobody knows. }
+  { A unit after the winner that only the library knows and that declares the name. One that nobody knows does not
+    count (2.10 R1): it does not stop a name with ONE known declaration either, so two known ones must not lose
+    their answer to it (NullDate of JvTypes and JvJCLUtils, with a JCL unit no index holds later in the clause). }
   function LaterUnitMayDeclare(const ALc: string): Boolean;
   begin
     Result:= False;
@@ -16162,8 +16241,7 @@ var
     var AllOverload: Boolean;
     var Used: TArray<string>:= SiteUsesInOrder(ARef);
     for var I: Integer:= Best + 1 to High(Used) do
-      Result:= Result or (UnresolvedMayDeclare(Used[I], ALc)
-        and (not FOracle.NamesLibraryUnit(Used[I]) or FOracle.UnitDeclaresName(Used[I], ALc, AllOverload)));
+      Result:= Result or (UnresolvedMayDeclare(Used[I], ALc) and FOracle.UnitDeclaresName(Used[I], ALc, AllOverload));
   end;
 
 begin
@@ -16336,7 +16414,14 @@ begin
     Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason);
     { Nothing nearer declares the name: the unit, then the units it uses. }
     if (Result = 0) and (AReason = '') then
+    begin
       Result:= UnitScopeWriteTarget(ARef, AReason);
+      if LibraryMemberHides(ARef, Result) then
+      begin
+        Result := 0;
+        AReason:= 'routine'; { nothing of this index is written; the library stream names the member }
+      end;
+    end;
   end;
   TallyWrite(AReason);
 end;
@@ -18877,7 +18962,10 @@ begin
     Inc(Depth);
     if NamesGenericParam(Cur.GenericParams, Lc) then AReason:= 'generic'
     else if (Cur.Kind in METHOD_KINDS) and (Pos('|' + Lc + '|', LocalDeclNamesOf(Cur.Id, ARef.FileId)) > 0) then
-      AReason:= 'unlisted'
+    begin
+      Result:= ChildType(Cur.Id); { 2.10 R1: a type the routine declares, when the index lists it }
+      if Result = 0 then AReason:= 'unlisted';
+    end
     else
     begin
       Result:= ChildType(Cur.Id);
@@ -19017,7 +19105,7 @@ begin
     Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason, Pending);
     if (Result = 0) and (AReason = '') then
       Result:= UnitScopeWriteTarget(ARef, AReason);
-    if (Result > 0) and (SymbolById(Result).Kind not in VALUE_KINDS) then
+    if (Result > 0) and ((SymbolById(Result).Kind not in VALUE_KINDS) or LibraryMemberHides(ARef, Result)) then
     begin
       Result := 0;
       AReason:= 'member';
@@ -20347,7 +20435,7 @@ begin
       only that unit's declaration is the answer. }
     var HidingUnit: string:= '';
     if Declared or EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
-    if FNameToRoutines.ContainsKey(LowerCase(ACallRef.NameText))
+    if FNameToRoutines.ContainsKey(LowerCase(ACallRef.NameText)) and not LibraryAncestorHasRoutine(ACallRef)
        and not LibraryUnitHidesName(ACallRef.FileId, ACallRef.StartLine, LowerCase(ACallRef.NameText), HidingUnit) then Exit;
     { 149 RB2 item 3: FileUsesUnits is the .dpr's uses followed by the file's own; the oracle
       decides on the file's own first (a unit does not see what the program uses). }
@@ -20666,6 +20754,56 @@ begin
     or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, AName, ClassId);
 end;
 
+function TCallResolver.LibraryAncestorMember(const ARef: TReference; out AKind: TSymbolKind;
+  out ASignatures: TArray<string>): string;
+begin
+  Result     := '';
+  AKind      := Default(TSymbolKind);
+  ASignatures:= [];
+  if (Length(FExtraStores) = 0) or (ARef.EnclosingSymbolId <= 0) then Exit;
+  var Scope: string:= LibraryScopeType(ARef.EnclosingSymbolId);
+  if Scope = '' then Exit;
+  var Key: string:= IntToStr(ARef.FileId) + '|' + LowerCase(Scope + '|' + ARef.NameText);
+  var Known: TLibraryMember;
+  if not FLibMembers.TryGetValue(Key, Known) then
+  begin
+    FOracle.SiteUses:= SiteUsesInOrder(ARef);
+    try
+      Known.QName:= FOracle.BindBareRead(ARef.NameText, FileUsesUnits(ARef.FileId), Scope, Known.Kind, Known.Signatures,
+        FileOwnUses(ARef.FileId), True);
+    finally
+      FOracle.SiteUses:= nil;
+    end;
+    FLibMembers.Add(Key, Known);
+  end;
+  AKind      := Known.Kind;
+  ASignatures:= Known.Signatures;
+  Result     := Known.QName;
+end;
+
+function TCallResolver.LibraryAncestorHasRoutine(const ACallRef: TReference): Boolean;
+var
+  Kind   : TSymbolKind   ;
+  Sigs   : TArray<string>;
+  ClassId: Int64         ;
+begin
+  Result:= (Length(FExtraStores) > 0) and FNameToRoutines.ContainsKey(LowerCase(ACallRef.NameText))
+    and (LibraryAncestorMember(ACallRef, Kind, Sigs) <> '') and (Kind in METHOD_KINDS)
+    and not EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId);
+end;
+
+function TCallResolver.LibraryMemberHides(const ARef: TReference; ATargetId: Int64): Boolean;
+var
+  Kind: TSymbolKind   ;
+  Sigs: TArray<string>;
+begin
+  if (ATargetId <= 0) or (Length(FExtraStores) = 0) then Exit(False);
+  { a value of an enum stands where the enum does: in a unit, or nearer in a class or a routine }
+  var Parent: TSymbol:= SymbolById(SymbolById(ATargetId).ParentId);
+  if Parent.Kind = skEnum then Parent:= SymbolById(Parent.ParentId);
+  Result:= ((Parent.Id <= 0) or (Parent.Kind in [skUnit, skProgram])) and (LibraryAncestorMember(ARef, Kind, Sigs) <> '');
+end;
+
 { 1.67 TYU1B. The contract lives on the declaration. }
 function TCallResolver.ProjectDeclaresTypeAtSite(const ASite: TReference): Boolean;
 
@@ -20804,7 +20942,14 @@ begin
     Result:= '';
   end;
   Open:= Open and (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, WType, WKind) = wvNone);
-  if Open and not ProjectDeclaresBare(ARef, ARef.NameText) then
+  var ClassId: Int64;
+  if Open and ProjectDeclaresBare(ARef, ARef.NameText) then
+  begin
+    { 2.10 R1: a unit-level name of the project is farther than a member of a library ancestor }
+    if not RoutineDeclaresName(ARef, ARef.NameText) and not EnclosingClassChainDeclares(ARef.EnclosingSymbolId, ARef.NameText, ClassId) then
+      Result:= LibraryAncestorMember(ARef, Kind, Sigs);
+  end
+  else if Open then
   begin
     FOracle.SiteUses:= SiteUsesInOrder(ARef); { 1.69 150-RB2-c: the unit used last at the site wins }
     try
