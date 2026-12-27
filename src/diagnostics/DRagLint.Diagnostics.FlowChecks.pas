@@ -7487,7 +7487,7 @@ begin
   for var I: Integer := 0 to ANode.NamedChildCount - 1 do AddReadsBeforeWrite(ANode.NamedChild(I), ASrc, AVars, AStore, AFileId, AReads);
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@47b9, routine-nesting-depth@efa5, cognitive-complexity@0aa9, method-too-long@0129, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-23 SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@f1c4, routine-nesting-depth@efa5, cognitive-complexity@b594, method-too-long@ec00, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
@@ -7887,7 +7887,7 @@ var
     end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@5521, deep-nesting@dbd0, cyclomatic-complexity@733c, cognitive-complexity@28cc -- REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@9665, deep-nesting@c041, cyclomatic-complexity@4301, cognitive-complexity@4dc1 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
