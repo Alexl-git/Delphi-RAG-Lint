@@ -47,7 +47,7 @@ type
 /// <summary>Plans the repairs of all forms of a project.</summary>
 /// <param name="pCtx">The project; Store must be a SQLite index.</param>
 /// <param name="pLimits">How far a form may grow.</param>
-/// <param name="pOnly">A form file, its name without path, or '' for all forms.</param>
+/// <param name="pOnly">A form file or its name without path, more than one with a semicolon between them; '' for all forms.</param>
 /// <param name="pIsOurs">Says whether a form belongs to the project and not to a library it uses; nil = every form does.</param>
 /// <returns>One plan for every form with a finding. Nothing is written.</returns>
 /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
@@ -140,6 +140,7 @@ type
     FOnly: string;
     FIsOurs: TPredicate<string>;
     FPlans: TList<TRealignFormPlan>;
+    function IsAsked(const pPath: string): Boolean;
     procedure PlanForm(const pForm: TVisualForm);
     function DrawnBox(const pForm: TVisualForm; const pObj: TVisualObject; out pBox: TRect; out pOrigin: TPoint): Boolean;
     function PictureOf(const pForm: TVisualForm; const pPlan: TRealignPlan): TRealignPicture;
@@ -727,9 +728,16 @@ begin
   end;
 end;
 
+function TProject.IsAsked(const pPath: string): Boolean;
+begin
+  Result:= FOnly = '';
+  for var Name in FOnly.Split([';']) do
+    Result:= Result or MatchText(Name.Trim, [pPath, ExtractFileName(pPath), ChangeFileExt(ExtractFileName(pPath), '')]);
+end;
+
 procedure TProject.PlanForm(const pForm: TVisualForm);
 begin
-  if (pForm.Root = nil) or (FOnly <> '') and not MatchText(FOnly, [pForm.Path, ExtractFileName(pForm.Path), ChangeFileExt(ExtractFileName(pForm.Path), '')]) then
+  if (pForm.Root = nil) or not IsAsked(pForm.Path) then
     Exit;
   if Assigned(FIsOurs) and not FIsOurs(pForm.Path) then
     Exit;

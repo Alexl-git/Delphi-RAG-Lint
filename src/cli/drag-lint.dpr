@@ -660,6 +660,7 @@ uses
   DRagLint.Report.FontFile in '..\report\DRagLint.Report.FontFile.pas',
   DRagLint.CLI.FontReplace in 'DRagLint.CLI.FontReplace.pas',
   DRagLint.CLI.FormCheck in 'DRagLint.CLI.FormCheck.pas',
+  DRagLint.Report.FormCheckName in '..\report\DRagLint.Report.FormCheckName.pas',
   DRagLint.Report.FormCheck in '..\report\DRagLint.Report.FormCheck.pas',
   DRagLint.Report.FormCheckHtml in '..\report\DRagLint.Report.FormCheckHtml.pas',
   DRagLint.Report.FormPicture in '..\report\DRagLint.Report.FormPicture.pas',

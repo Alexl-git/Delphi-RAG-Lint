@@ -2,17 +2,18 @@ unit DRagLint.CLI.FormCheck;
 
 { drag-lint 2.10 -- lane FORM-V12: the `form-check` verb. Reads its flags, finds the index, asks DRagLint.Report.FormCheck and writes text,
   JSON or a page. Parses its own flags like `font-report`; the accepted flags are in ONE table named FORM_CHECK_FLAG_NAMES, which the
-  docs-sync guard (check 9) reads. The flags of the "what if" runs of lane FORM-V9 belong into that table and into TFormCheckOptions. }
+  docs-sync guard (check 9) reads. FORM-V15: --font-change, --scale and --text-growth try a change, --pages writes one page for each form. }
 
 interface
 
 type
   /// <summary>The flags `form-check` accepts.</summary>
-  TFormCheckFlag = (fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfHtml, fcfJson, fcfHelp, fcfOutputEncoding);
+  TFormCheckFlag = (fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfHtml, fcfPages, fcfJson, fcfHelp, fcfOutputEncoding);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
-  FORM_CHECK_FLAG_NAMES: array[TFormCheckFlag] of string = ('--project', '--db', '--library-db', '--form', '--html', '--json', '--help', '--output-encoding');
+  FORM_CHECK_FLAG_NAMES: array[TFormCheckFlag] of string = ('--project', '--db', '--library-db', '--form', '--font-change', '--scale', '--text-growth',
+    '--html', '--pages', '--json', '--help', '--output-encoding');
 
 /// <summary>Runs the `form-check` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the forms were checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no
@@ -30,13 +31,16 @@ uses
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile,
+  DRagLint.Project.OwnRoots,
   DRagLint.Storage.FileMembership,
   DRagLint.CLI.Common,
   DRagLint.CLI.ConsumerDbs,
   DRagLint.CLI.HelpText,
   DRagLint.CLI.Support,
   DRagLint.Report.FormCheckHtml,
-  DRagLint.Report.FormCheck; // dl:unit DRagLint.Report.FormCheck accepted -- the verb name stands beside the report it names
+  DRagLint.Report.FormCheckName,
+  DRagLint.Report.FormCheck,
+  DRagLint.Visual.Simulate;
 
 const
   EXIT_OK = 0;
@@ -46,8 +50,14 @@ const
   FIRST_ARG = 2; { ParamStr(1) is the verb }
   SCHEMA = FORM_CHECK_VERB + '/1';
   USAGE_LINE = 'usage: drag-lint ' + FORM_CHECK_VERB + ' (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] ' +
-    '[--html <file>] [--json]';
-  VALUE_FLAGS = [fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfHtml, fcfOutputEncoding];
+    '[--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]';
+  VALUE_FLAGS = [fcfProject, fcfDb, fcfLibraryDb, fcfForm, fcfFontChange, fcfScale, fcfTextGrowth, fcfHtml, fcfPages, fcfOutputEncoding];
+  FULL_SCALE_PIXELS = 96; { pixels per inch at 100 % }
+  FULL_SCALE = 100;
+  LEAST_SCALE = 50;
+  MOST_SCALE = 500;
+  MOST_GROWTH = 300;
+  MOST_POINTS = 400;
   FORM_EXTENSIONS: array[0..1] of string = ('.dfm', '.pas');
   NO_LIBRARY = 'none';
 
@@ -57,7 +67,44 @@ type
     FormFile: string;
     Values: array[TFormCheckFlag] of string;
     Given: set of TFormCheckFlag;
+    Changes: TArray<TVisualChange>;
+    ChangeTexts: TArray<string>;
+    procedure AddChange(const pChange: TVisualChange; const pText: string);
   end;
+
+  { One side of --font-change }
+  TFontSide = record
+    Name: string;
+    Size: Integer; { 0 = not given }
+    function Read(const pText: string): Boolean;
+    function Text: string;
+  end;
+
+procedure TFormCheckArgs.AddChange(const pChange: TVisualChange; const pText: string);
+begin
+  Changes:= Changes + [pChange];
+  ChangeTexts:= ChangeTexts + [pText];
+end;
+
+{ `Tahoma` or `Tahoma:8` }
+function TFontSide.Read(const pText: string): Boolean;
+begin
+  Size:= 0;
+  Name:= pText.Trim;
+  var Colon:= Name.LastIndexOf(':');
+  Result:= True;
+  if Colon >= 0 then
+  begin
+    Result:= TryStrToInt(Name.Substring(Colon + 1).Trim, Size) and (Size > 0) and (Size <= MOST_POINTS);
+    Name:= Name.Substring(0, Colon).Trim;
+  end;
+  Result:= Result and (Name <> '');
+end;
+
+function TFontSide.Text: string;
+begin
+  Result:= if Size = 0 then Name else Format('%s %d', [Name, Size]);
+end;
 
 function Fail(const pWhy: string; pExit: Integer): Integer;
 begin
@@ -140,6 +187,41 @@ begin
     Result:= '--library-db does not exist: ' + pArgs.Values[fcfLibraryDb];
 end;
 
+{ A percent value, also with the sign behind it. }
+function ReadPercent(const pArgs: TFormCheckArgs; pFlag: TFormCheckFlag; pLeast, pMost: Integer; out pPercent: Integer): Boolean;
+begin
+  Result:= TryStrToInt(pArgs.Values[pFlag].TrimRight(['%']).Trim, pPercent) and (pPercent >= pLeast) and (pPercent <= pMost);
+end;
+
+{ '' when the changes to try can be read. They are done in the order font, text, scale: a scaled form has other pixels per inch. }
+function ReadChanges(var pArgs: TFormCheckArgs): string;
+begin
+  Result:= '';
+  if fcfFontChange in pArgs.Given then
+  begin
+    var Sides:= pArgs.Values[fcfFontChange].Split(['=']);
+    var Before, After: TFontSide;
+    if (Length(Sides) <> 2) or not Before.Read(Sides[0]) or not After.Read(Sides[1]) then
+      Exit('--font-change takes "Old=New" or "Old:8=New:9": ' + pArgs.Values[fcfFontChange]);
+    if (Before.Size = 0) <> (After.Size = 0) then
+      Exit('--font-change takes a size for both fonts or for none: ' + pArgs.Values[fcfFontChange]);
+    pArgs.AddChange(TVisualChange.Font(Before.Name, After.Name, Before.Size, After.Size), Format('font %s becomes %s', [Before.Text, After.Text]));
+  end;
+  var Percent: Integer;
+  if fcfTextGrowth in pArgs.Given then
+  begin
+    if not ReadPercent(pArgs, fcfTextGrowth, 1, MOST_GROWTH, Percent) then
+      Exit(Format('--text-growth takes a percent value, 1 to %d: %s', [MOST_GROWTH, pArgs.Values[fcfTextGrowth]]));
+    pArgs.AddChange(TVisualChange.LongerText(Percent), Format('texts %d %% longer', [Percent]));
+  end;
+  if fcfScale in pArgs.Given then
+  begin
+    if not ReadPercent(pArgs, fcfScale, LEAST_SCALE, MOST_SCALE, Percent) then
+      Exit(Format('--scale takes a percent value, %d to %d: %s', [LEAST_SCALE, MOST_SCALE, pArgs.Values[fcfScale]]));
+    pArgs.AddChange(TVisualChange.Scale(FULL_SCALE_PIXELS * Percent div FULL_SCALE), Format('screen scaling %d %%', [Percent]));
+  end;
+end;
+
 { The arguments the shared code that finds an index takes. }
 function SharedArgs(const pArgs: TFormCheckArgs): TArgs;
 begin
@@ -177,6 +259,8 @@ function FindingJson(const pFinding: TFormCheckFinding): TJSONObject;
 begin
   Result:= TJSONObject.Create;
   Result.AddPair('no', TJSONNumber.Create(pFinding.No)).AddPair('rule', pFinding.Rule).AddPair('severity', pFinding.Severity);
+  if pFinding.Change <> '' then
+    Result.AddPair('change', pFinding.Change);
   Result.AddPair('control', pFinding.Control).AddPair('class', pFinding.ClsName).AddPair('line', TJSONNumber.Create(pFinding.Line)).AddPair('message', pFinding.Message);
   if pFinding.Frame.Known then
   begin
@@ -188,11 +272,26 @@ begin
     Result.AddPair('frame', TJSONNull.Create).AddPair('why_no_frame', pFinding.Frame.Why);
 end;
 
+function FormJson(const pForm: TFormCheckForm; pWithChange: Boolean): TJSONObject;
+begin
+  var Findings:= TJSONArray.Create;
+  for var Finding in pForm.Findings do
+    Findings.AddElement(FindingJson(Finding));
+  Result:= TJSONObject.Create.AddPair('name', pForm.Name).AddPair('file', pForm.Path).AddPair('pixels_per_inch', TJSONNumber.Create(pForm.PixelsPerInch));
+  if pForm.Page <> '' then
+    Result.AddPair('page', pForm.Page);
+  if pWithChange then
+    Result.AddPair('touched', TJSONBool.Create(pForm.Touched)).AddPair('gone', TextsJson(pForm.Gone)).AddPair('notes', TextsJson(pForm.Notes));
+  Result.AddPair('findings', Findings);
+end;
+
 function ReportJson(const pReport: TFormCheckReport): string;
 begin
   var Root:= TJSONObject.Create;
   try
     Root.AddPair('schema', SCHEMA).AddPair('db', pReport.DbPath).AddPair('findings', TJSONNumber.Create(pReport.FindingCount));
+    if pReport.WhatIf <> nil then
+      Root.AddPair('what_if', TextsJson(pReport.WhatIf)).AddPair('new_findings', TJSONNumber.Create(pReport.NewCount));
     var Rules:= TJSONArray.Create;
     Root.AddPair('rules', Rules);
     for var Rule in pReport.Rules do
@@ -200,13 +299,7 @@ begin
     var Forms:= TJSONArray.Create;
     Root.AddPair('forms', Forms);
     for var Form in pReport.Forms do
-    begin
-      var Findings:= TJSONArray.Create;
-      for var Finding in Form.Findings do
-        Findings.AddElement(FindingJson(Finding));
-      Forms.AddElement(TJSONObject.Create.AddPair('name', Form.Name).AddPair('file', Form.Path).AddPair('pixels_per_inch', TJSONNumber.Create(Form.PixelsPerInch))
-        .AddPair('findings', Findings));
-    end;
+      Forms.AddElement(FormJson(Form, pReport.WhatIf <> nil));
     Root.AddPair('not_read', TextsJson(pReport.NotRead)).AddPair('notes', TextsJson(pReport.Notes));
     Result:= JsonDocText(Root) + sLineBreak;
   finally
@@ -217,6 +310,8 @@ end;
 function SummaryLine(const pReport: TFormCheckReport): string;
 begin
   Result:= Format('%s: %d finding(s) in %d form(s), %d rule(s)', [FORM_CHECK_TITLE, pReport.FindingCount, Length(pReport.Forms), Length(pReport.Rules)]);
+  if pReport.WhatIf <> nil then
+    Result:= Format('%s; what if %s: %d new', [Result, string.Join(', ', pReport.WhatIf), pReport.NewCount]);
 end;
 
 function ReportText(const pReport: TFormCheckReport): string;
@@ -225,11 +320,16 @@ begin
   try
     for var Form in pReport.Forms do
     begin
-      if Form.Findings = nil then
+      if (Form.Findings = nil) and (Form.Gone = nil) then
         Continue;
       Text.AppendFormat('%s (%s)', [Form.Name, Form.Path]).AppendLine;
       for var Finding in Form.Findings do
-        Text.AppendFormat('  %d. line %d [%s] %s', [Finding.No, Finding.Line, Finding.Rule, Finding.Message]).AppendLine;
+        Text.AppendFormat('  %d. %sline %d [%s] %s', [Finding.No, if Finding.Change = '' then '' else Finding.Change + ': ', Finding.Line, Finding.Rule, Finding.Message])
+          .AppendLine;
+      for var Gone in Form.Gone do
+        Text.Append('  gone: ').AppendLine(Gone);
+      for var Note in Form.Notes do
+        Text.Append('  note: ').AppendLine(Note);
       Text.AppendLine;
     end;
     for var Path in pReport.NotRead do
@@ -254,14 +354,41 @@ begin
     Writeln(Line);
 end;
 
+{ One page for each form. The name begins with the number of the form: two folders can hold units of one name. }
+procedure WritePages(var pReport: TFormCheckReport; const pFolder: string);
+begin
+  TDirectory.CreateDirectory(pFolder);
+  for var I:= 0 to High(pReport.Forms) do
+  begin
+    var Page:= TPath.Combine(pFolder, Format('%.4d-%s.html', [I + 1, TPath.GetFileNameWithoutExtension(pReport.Forms[I].Path)]));
+    TFile.WriteAllBytes(Page, TEncoding.UTF8.GetBytes(FormCheckHtml(pReport, I)));
+    pReport.Forms[I].Page:= Page;
+  end;
+end;
+
 { ---------- the run ---------- }
 
-function OptionsOf(const pArgs: TFormCheckArgs; const pShared: TArgs; const pDb: string): TFormCheckOptions;
+function OptionsOf(const pArgs: TFormCheckArgs; const pShared: TArgs; const pDb: string; out pWarning: string): TFormCheckOptions;
 begin
+  pWarning:= '';
   Result:= Default(TFormCheckOptions);
   Result.DbPath:= pDb;
   Result.Form:= if pArgs.FormFile <> '' then ChangeFileExt(pArgs.FormFile, FORM_EXTENSIONS[0]) else pArgs.Values[fcfForm];
-  Result.WithPictures:= fcfHtml in pArgs.Given;
+  Result.WithPictures:= [fcfHtml, fcfPages] * pArgs.Given <> [];
+  Result.AllPictures:= fcfPages in pArgs.Given;
+  Result.Changes:= pArgs.Changes;
+  Result.ChangeTexts:= pArgs.ChangeTexts;
+  if pArgs.Changes <> nil then
+  begin
+    var Own:= TOwnRoots.Load(if pShared.ProjectPath <> '' then ExtractFilePath(pShared.ProjectPath) else AnchorDirForDb(pDb));
+    if Own.Error <> '' then
+      raise EFormCheck.Create(Own.Error);
+    Result.IsOurs:=
+      function(pPath: string): Boolean
+      begin
+        Result:= Own.IsOurs(pPath);
+      end;
+  end;
   var Named:= pArgs.Values[fcfLibraryDb];
   if SameText(Named, NO_LIBRARY) then
   begin
@@ -273,7 +400,10 @@ begin
   if Result.LibraryDb <> '' then
     Result.LibStore:= OpenLibraryStoreIfCurrent(Result.LibraryDb, Why);
   if Result.LibStore = nil then
-    Writeln(ErrOutput, Format('WARNING: %s: %s: the classes of the controls are not known, so the check says less', [FORM_CHECK_VERB, Why]));
+  begin
+    pWarning:= Why + ': the classes of the controls are not known, so the check says less';
+    Writeln(ErrOutput, Format('WARNING: %s: %s', [FORM_CHECK_VERB, pWarning]));
+  end;
 end;
 
 function Execute(const pArgs: TFormCheckArgs): Integer;
@@ -285,12 +415,17 @@ begin
   if Problem <> '' then
     Exit(Fail(Problem, EXIT_USAGE));
   try
-    var Options:= OptionsOf(pArgs, Shared, Db);
+    var Warning: string;
+    var Options:= OptionsOf(pArgs, Shared, Db, Warning);
     var Readable: Boolean;
     Options.Store:= OpenReadOnlyStore(Db, Readable);
     if not Readable then
       Exit(EXIT_USAGE); { OpenReadOnlyStore has said why }
     var Report:= BuildFormCheck(Options);
+    if Warning <> '' then
+      Report.Notes:= Report.Notes + [Warning]; { who reads the JSON or the page does not see stderr }
+    if fcfPages in pArgs.Given then
+      WritePages(Report, ExpandFileName(pArgs.Values[fcfPages]));
     if fcfHtml in pArgs.Given then
       WritePage(Report, ExpandFileName(pArgs.Values[fcfHtml]), fcfJson in pArgs.Given);
     if fcfJson in pArgs.Given then
@@ -327,6 +462,8 @@ begin
     Exit(EXIT_OK);
   end;
   Error:= ArgsProblem(Args);
+  if Error = '' then
+    Error:= ReadChanges(Args);
   Result:= if Error <> '' then Fail(Error, EXIT_USAGE) else Execute(Args);
 end;
 

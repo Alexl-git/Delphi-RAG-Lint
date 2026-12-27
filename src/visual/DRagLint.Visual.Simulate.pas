@@ -13,6 +13,7 @@ interface
 
 uses
   System.Generics.Collections,
+  System.SysUtils,
   DRagLint.Visual.Model;
 
 type
@@ -202,6 +203,12 @@ const
 /// <returns>The difference.</returns>
 function SimulateChange(const pForm: TVisualForm; const pChanges: TArray<TVisualChange>; const pChecks: TArray<IVisualCheck>): TVisualDifference;
 
+/// <summary>Does something while a change is made, to draw the form as it would look.</summary>
+/// <param name="pForm">The form after TVisualForm.Calculate. It has its old values afterwards, also when pDo raises an exception.</param>
+/// <param name="pChanges">Done one after the other.</param>
+/// <param name="pDo">Called once with the layout of the changed form calculated.</param>
+procedure WhileChanged(const pForm: TVisualForm; const pChanges: TArray<TVisualChange>; const pDo: TProc);
+
 /// <summary>What a stored TextHeight does when the font of the form changes and TextHeight stays.</summary>
 /// <param name="pForm">The form.</param>
 /// <param name="pCompilerVersion">CompilerVersion of the Delphi the project belongs to (37 = Delphi 13); 0 = not known.</param>
@@ -216,7 +223,6 @@ uses
   System.Generics.Defaults,
   System.Math,
   System.StrUtils,
-  System.SysUtils,
   System.Types,
   DRagLint.Visual.Text;
 
@@ -643,6 +649,21 @@ begin
     Simulator.Free;
     After.Free;
     Before.Free;
+  end;
+end;
+
+procedure WhileChanged(const pForm: TVisualForm; const pChanges: TArray<TVisualChange>; const pDo: TProc);
+begin
+  var Simulator:= TSimulator.Create(pForm);
+  try
+    try
+      Simulator.Apply(pChanges);
+      pDo();
+    finally
+      Simulator.Restore;
+    end;
+  finally
+    Simulator.Free;
   end;
 end;
 

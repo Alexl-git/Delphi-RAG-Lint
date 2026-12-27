@@ -7,8 +7,9 @@ unit DRagLint.Report.FormCheck;
   that a later unit declares in the category takes part without a change here. A rule that is OFF by default runs too: who asks for a form
   check wants them.
 
-  WHAT IF. Runs with another font, scale or text length (lane FORM-V9) change the TVisualForm between TVisualRun and the painter: Visit is
-  that place. }
+  WHAT IF. With changes (another font, scaling or longer texts) no lint-all runs: the rules that implement IVisualCheck look at each form
+  as it is and as it would be, and the frames and pictures are those of the changed form. Nothing is written. Only the forms of the
+  project itself are looked at (IsOurs). }
 
 interface
 
@@ -16,13 +17,16 @@ uses
   System.SysUtils,
   DRagLint.Core.Interfaces,
   DRagLint.Report.FormPicture,
-  DRagLint.Visual.Model;
+  DRagLint.Visual.Model,
+  DRagLint.Visual.Simulate;
 
 const
-  /// <summary>The verb. The CLI dispatch and the registry entry spell it as a literal, because their guards read it there.</summary>
-  FORM_CHECK_VERB = 'form-check';
-  /// <summary>The name of the feature in every caption.</summary>
-  FORM_CHECK_TITLE = 'Form Check';
+  /// <summary>TFormCheckFinding.Change: the change makes the finding.</summary>
+  FORM_CHANGE_NEW = 'new';
+  /// <summary>TFormCheckFinding.Change: the finding is there with and without the change.</summary>
+  FORM_CHANGE_KEPT = 'kept';
+  /// <summary>TFormCheckFinding.Change: the control could not be judged without the change, so whether the finding is new is not known.</summary>
+  FORM_CHANGE_UNSURE = 'unsure';
   /// <summary>The rule category that is checked.</summary>
   FORM_CHECK_CATEGORY = 'visual';
 
@@ -63,6 +67,8 @@ type
     Frame: TVisualRect;
     /// <summary>Index into Pictures of the form; -1 when no picture has its frame.</summary>
     Picture: Integer;
+    /// <summary>FORM_CHANGE_NEW, FORM_CHANGE_KEPT or FORM_CHANGE_UNSURE; '' in a check without a change.</summary>
+    Change: string;
   end;
 
   /// <summary>One form.</summary>
@@ -78,6 +84,15 @@ type
     /// <summary>Its pictures; nil when none were asked for, and in a check of a whole project for a form without findings. Pages
     /// other than the ones the form opens with: all in a check of one form, else the ones with a finding.</summary>
     Pictures: TArray<TFormPicture>;
+    /// <summary>Did the changes touch a value of this form? When not, it has no findings here, also when it has some as it is. False in
+    /// a check without a change.</summary>
+    Touched: Boolean;
+    /// <summary>Findings the change takes away, one sentence each with the line.</summary>
+    Gone: TArray<string>;
+    /// <summary>What the change did not do and what can no longer be judged.</summary>
+    Notes: TArray<string>;
+    /// <summary>The file with the page of this form; set by the caller that writes it.</summary>
+    Page: string;
   end;
 
   /// <summary>What to check.</summary>
@@ -94,6 +109,14 @@ type
     Form: string;
     /// <summary>Are the pictures needed?</summary>
     WithPictures: Boolean;
+    /// <summary>With pictures: also of forms without findings, and of all their pages.</summary>
+    AllPictures: Boolean;
+    /// <summary>Changes to try, one after the other; nil = the forms as they are.</summary>
+    Changes: TArray<TVisualChange>;
+    /// <summary>The same changes for the reader, one text each.</summary>
+    ChangeTexts: TArray<string>;
+    /// <summary>With changes: does a form belong to the project and not to a library it uses? nil = every form does.</summary>
+    IsOurs: TPredicate<string>;
   end;
 
   /// <summary>The answer.</summary>
@@ -108,9 +131,14 @@ type
     NotRead: TArray<string>;
     /// <summary>What else lint-all said: a rule that did not run, a finding that is on no form.</summary>
     Notes: TArray<string>;
+    /// <summary>The changes that were tried; nil in a check of the forms as they are.</summary>
+    WhatIf: TArray<string>;
     /// <summary>The number of findings on all forms.</summary>
     /// <returns>The sum.</returns>
     function FindingCount: Integer;
+    /// <summary>The number of findings on all forms that a change makes.</summary>
+    /// <returns>The sum of the new ones; 0 in a check without a change.</returns>
+    function NewCount: Integer;
   end;
 
 /// <summary>Checks the forms of an indexed project.</summary>
@@ -131,6 +159,7 @@ uses
   DRagLint.Lint.RuleCatalog,
   DRagLint.Report.FindingsSource,
   DRagLint.V151.Api,
+  DRagLint.V300.VisualChecks,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts;
 
@@ -139,17 +168,21 @@ const
   UNIT_EXTENSION = '.pas';
 
 type
-  { A finding as lint-all wrote it. }
+  { A finding as lint-all or a check wrote it. }
   TRawFinding = record
-    Rule, Severity, Path, Message: string;
+    Rule, Severity, Path, Message, Change: string;
     Line: Integer;
+    ObjNo: Integer; { NO_OBJECT: the object is the one the line belongs to }
   end;
 
   TFormCheck = class
   strict private
     FOptions: TFormCheckOptions;
     FReport: TFormCheckReport;
-    FRun: TVisualRun;
+    FHold: IVisualRunHold;
+    FRun: TVisualRun; { of FHold }
+    FChecks: TArray<IVisualCheck>;
+    FSeverity: TDictionary<string, string>; { by rule }
     FRaw: TObjectDictionary<string, TList<TRawFinding>>; { by form file, lower case }
     FSeen: TDictionary<string, Boolean>;
     FFormFiles: TArray<string>;
@@ -157,7 +190,10 @@ type
     procedure ReadFindings;
     function MakeContext: TV151ProjectCtx;
     function IsAsked(const pPath, pName: string): Boolean;
-    function Findings(const pForm: TVisualForm; out pMarks: TArray<TFormMark>): TArray<TFormCheckFinding>;
+    function Findings(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; out pMarks: TArray<TFormMark>): TArray<TFormCheckFinding>;
+    function RawOf(const pFindings: TArray<TVisualFinding>; const pChange: string): TArray<TRawFinding>;
+    procedure Describe(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; var pResult: TFormCheckForm);
+    procedure TryChanges(const pForm: TVisualForm; var pResult: TFormCheckForm);
     procedure Visit(const pForm: TVisualForm);
     procedure NameTheRest;
   public
@@ -173,6 +209,15 @@ begin
     Inc(Result, Length(Form.Findings));
 end;
 
+function TFormCheckReport.NewCount: Integer;
+begin
+  Result:= 0;
+  for var Form in Forms do
+    for var Finding in Form.Findings do
+      if Finding.Change = FORM_CHANGE_NEW then
+        Inc(Result);
+end;
+
 constructor TFormCheck.Create(const pOptions: TFormCheckOptions);
 begin
   inherited Create;
@@ -180,11 +225,14 @@ begin
   FReport.DbPath:= pOptions.DbPath;
   FRaw:= TObjectDictionary<string, TList<TRawFinding>>.Create([doOwnsValues]);
   FSeen:= TDictionary<string, Boolean>.Create;
+  FSeverity:= TDictionary<string, string>.Create;
 end;
 
 destructor TFormCheck.Destroy;
 begin
-  FRun.Free;
+  FChecks:= nil; { they use the run }
+  FHold:= nil;
+  FSeverity.Free;
   FSeen.Free;
   FRaw.Free;
   inherited;
@@ -192,14 +240,23 @@ end;
 
 procedure TFormCheck.ReadRules;
 begin
+  var Others: TArray<string>:= nil;
   for var Info in TRuleCatalog.BuildCatalog('', FORM_CHECK_CATEGORY, False) do
   begin
+    FSeverity.AddOrSetValue(Info.Id, Info.DefaultSeverity);
+    if (FOptions.Changes <> nil) and not MatchText(Info.Id, VisualCheckRules) then
+    begin
+      Others:= Others + [Info.Id];
+      Continue;
+    end;
     var Rule: TFormCheckRule;
     Rule.Id:= Info.Id;
     Rule.Title:= Info.Title;
     Rule.OnByDefault:= Info.DefaultEnabled;
     FReport.Rules:= FReport.Rules + [Rule];
   end;
+  if Others <> nil then
+    FReport.Notes:= FReport.Notes + ['these rules cannot compare a form with a change and were left out: ' + string.Join(', ', Others)];
 end;
 
 { A finding on a form goes to that form, any other becomes a note of a check of the whole project. }
@@ -224,6 +281,8 @@ begin
       Raw.Path:= Item.GetValue<string>('file_path', '');
       Raw.Message:= Item.GetValue<string>('message', '');
       Raw.Line:= Item.GetValue<Integer>('start_line', 0);
+      Raw.ObjNo:= NO_OBJECT;
+      Raw.Change:= '';
       if not SameText(ExtractFileExt(Raw.Path), FORM_EXTENSION) then
       begin
         if FOptions.Form = '' then
@@ -241,14 +300,6 @@ begin
   finally
     Items.Free;
   end;
-  for var List in FRaw.Values do
-    List.Sort(TComparer<TRawFinding>.Construct(
-      function(const pLeft, pRight: TRawFinding): Integer
-      begin
-        Result:= pLeft.Line - pRight.Line;
-        if Result = 0 then
-          Result:= CompareStr(pLeft.Rule + pLeft.Message, pRight.Rule + pRight.Message);
-      end));
 end;
 
 function TFormCheck.MakeContext: TV151ProjectCtx;
@@ -279,16 +330,21 @@ begin
       Result:= Obj;
 end;
 
-function TFormCheck.Findings(const pForm: TVisualForm; out pMarks: TArray<TFormMark>): TArray<TFormCheckFinding>;
+function TFormCheck.Findings(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; out pMarks: TArray<TFormMark>): TArray<TFormCheckFinding>;
 begin
   Result:= nil;
   pMarks:= nil;
-  var List: TList<TRawFinding>;
-  if not FRaw.TryGetValue(LowerCase(pForm.Path), List) then
-    Exit;
-  for var Raw in List do
+  var Sorted:= Copy(pRaw);
+  TArray.Sort<TRawFinding>(Sorted, TComparer<TRawFinding>.Construct(
+    function(const pLeft, pRight: TRawFinding): Integer
+    begin
+      Result:= pLeft.Line - pRight.Line;
+      if Result = 0 then
+        Result:= CompareStr(pLeft.Rule + pLeft.Message, pRight.Rule + pRight.Message);
+    end));
+  for var Raw in Sorted do
   begin
-    var Obj:= ObjectAt(pForm, Raw.Line);
+    var Obj:= if Raw.ObjNo = NO_OBJECT then ObjectAt(pForm, Raw.Line) else pForm.Objects[Raw.ObjNo];
     var Found: TFormCheckFinding;
     Found.No:= Length(Result) + 1;
     Found.Rule:= Raw.Rule;
@@ -298,6 +354,7 @@ begin
     Found.Control:= Obj.Key;
     Found.ClsName:= Obj.ClsName;
     Found.Picture:= -1;
+    Found.Change:= Raw.Change;
     Found.Frame:= if Obj.Shown = vsNoControl then TVisualRect.NotKnown(Obj.WhyNotShown)
       else TFormPainter.FrameOf(Obj, FRun.Meter, pForm.PixelsPerInch.Value);
     Result:= Result + [Found];
@@ -311,30 +368,91 @@ begin
   end;
 end;
 
+{ The findings and pictures of a form in its present state. }
+procedure TFormCheck.Describe(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; var pResult: TFormCheckForm);
+begin
+  var Marks: TArray<TFormMark>;
+  pResult.PixelsPerInch:= pForm.PixelsPerInch.Value;
+  pResult.Findings:= Findings(pForm, pRaw, Marks);
+  var All:= FOptions.AllPictures or (FOptions.Form <> '');
+  if not FOptions.WithPictures or (pForm.RootKind = rkDataModule) or (pResult.Findings = nil) and not All then
+    Exit;
+  var Painter:= TFormPainter.Create(pForm, FRun.Meter, Format('f%d', [Length(FReport.Forms) + 1]));
+  try
+    pResult.Pictures:= Painter.Draw(Marks, All);
+  finally
+    Painter.Free;
+  end;
+  for var I:= 0 to High(pResult.Pictures) do
+    for var No in pResult.Pictures[I].Marks do
+      pResult.Findings[No - 1].Picture:= I;
+end;
+
+function TFormCheck.RawOf(const pFindings: TArray<TVisualFinding>; const pChange: string): TArray<TRawFinding>;
+begin
+  Result:= nil;
+  for var Finding in pFindings do
+  begin
+    var Raw: TRawFinding;
+    Raw.Rule:= Finding.Rule;
+    if not FSeverity.TryGetValue(Finding.Rule, Raw.Severity) then
+      Raw.Severity:= '';
+    Raw.Path:= Finding.Path;
+    Raw.Message:= Finding.Text;
+    Raw.Change:= pChange;
+    Raw.Line:= Finding.Line;
+    Raw.ObjNo:= Finding.ObjNo;
+    Result:= Result + [Raw];
+  end;
+end;
+
+procedure TFormCheck.TryChanges(const pForm: TVisualForm; var pResult: TFormCheckForm);
+begin
+  var Difference:= SimulateChange(pForm, FOptions.Changes, FChecks);
+  pResult.Touched:= Difference.Touched;
+  pResult.Notes:= Difference.Notes;
+  if not Difference.Touched then
+  begin
+    pResult.Notes:= pResult.Notes + ['the change touches no value of this form; it is shown as it is, without its findings'];
+    Describe(pForm, nil, pResult);
+    Exit;
+  end;
+  for var Finding in Difference.Gone do
+    pResult.Gone:= pResult.Gone + [Format('line %d %s: %s', [Finding.Line, Finding.Rule, Finding.Text])];
+  if Difference.NoLonger <> nil then
+    pResult.Notes:= pResult.Notes + [Format('%d control(s) cannot be judged after the change, the first one is %s: %s',
+      [Length(Difference.NoLonger), Difference.NoLonger[0].Key, Difference.NoLonger[0].Why])];
+  var Raw:= RawOf(Difference.New, FORM_CHANGE_NEW) + RawOf(Difference.Kept, FORM_CHANGE_KEPT) + RawOf(Difference.Unsure, FORM_CHANGE_UNSURE);
+  var Changed:= pResult;
+  WhileChanged(pForm, FOptions.Changes,
+    procedure
+    begin
+      Describe(pForm, Raw, Changed);
+    end);
+  pResult:= Changed;
+end;
+
 procedure TFormCheck.Visit(const pForm: TVisualForm);
 begin
   FSeen.AddOrSetValue(LowerCase(pForm.Path), True);
   if not IsAsked(pForm.Path, pForm.Root.ObjName) then
     Exit;
-  var Marks: TArray<TFormMark>;
   var Form: TFormCheckForm:= Default(TFormCheckForm);
   Form.Path:= pForm.Path;
   Form.Name:= pForm.Root.ObjName;
-  Form.PixelsPerInch:= pForm.PixelsPerInch.Value;
-  Form.Findings:= Findings(pForm, Marks);
-  if (pForm.RootKind = rkDataModule) and (Form.Findings = nil) then
-    Exit;
-  if FOptions.WithPictures and (pForm.RootKind <> rkDataModule) and ((Form.Findings <> nil) or (FOptions.Form <> '')) then
+  if FOptions.Changes <> nil then
   begin
-    var Painter:= TFormPainter.Create(pForm, FRun.Meter, Format('f%d', [Length(FReport.Forms) + 1]));
-    try
-      Form.Pictures:= Painter.Draw(Marks, FOptions.Form <> '');
-    finally
-      Painter.Free;
-    end;
-    for var I:= 0 to High(Form.Pictures) do
-      for var No in Form.Pictures[I].Marks do
-        Form.Findings[No - 1].Picture:= I;
+    if (pForm.RootKind = rkDataModule) or Assigned(FOptions.IsOurs) and not FOptions.IsOurs(pForm.Path) then
+      Exit;
+    TryChanges(pForm, Form);
+  end
+  else
+  begin
+    var List: TList<TRawFinding>;
+    var Raw: TArray<TRawFinding>:= if FRaw.TryGetValue(LowerCase(pForm.Path), List) then List.ToArray else nil;
+    if (pForm.RootKind = rkDataModule) and (Raw = nil) then
+      Exit;
+    Describe(pForm, Raw, Form);
   end;
   FReport.Forms:= FReport.Forms + [Form];
 end;
@@ -351,8 +469,13 @@ end;
 function TFormCheck.Run: TFormCheckReport;
 begin
   ReadRules;
-  FRun:= TVisualRun.Create(MakeContext);
-  ReadFindings;
+  FHold:= TVisualSharing.Take(MakeContext);
+  FRun:= FHold.Run;
+  FReport.WhatIf:= FOptions.ChangeTexts;
+  if FOptions.Changes = nil then
+    ReadFindings
+  else
+    FChecks:= AllVisualChecks(FRun);
   FRun.ForEach(Visit);
   NameTheRest;
   Result:= FReport;
