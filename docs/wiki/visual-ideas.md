@@ -53,6 +53,5 @@ black text and a control whose name says `error` or `status` are left out. The w
 | Rule | Different findings | Sources with a finding | Read |
 |---|---|---|---|
 | `dfm-accelerator-twice` | 96 on 29 forms | 9 | all 96 in the list, about 20 also in the form file; none was wrong; 36 are on one dialog |
-| `dfm-text-low-contrast` | 54 | 7 | all 54 true as stated; 34 are white headings on a grey bar |
-| `dfm-colour-fixed` | 829 | 22 | 12, all true; whether a colour is meant the form does not say |
+| `dfm-text-low-contrast`, `dfm-colour-fixed` | see [colours for light and dark](visual-colours) | | |
 | `dfm-mixed-fonts` | 221 | 19 | 22, all true; in 9 of them the other font is the title |

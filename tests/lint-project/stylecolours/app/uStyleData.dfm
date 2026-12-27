@@ -14,6 +14,16 @@ object StyleData: TStyleData
     Color = 13434879
     TextColor = clBlack
   end
+  object OkBackground: TcxStyle
+    AssignedValues = [svColor]
+    Color = 13434879
+  end
+  object Sheet: TcxGridTableViewStyleSheet
+    Styles.Background = OkBackground
+    Styles.Indicator = OkBackground
+    Styles.ContentEven = HitStyle
+    Styles.BandBackground = HitStyle
+  end
   object OkStyleRed: TcxStyle
     AssignedValues = [svTextColor]
     TextColor = clRed

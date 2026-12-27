@@ -417,6 +417,24 @@ begin
   end;
 end;
 
+{ Is the style used in this form only for places without a text? }
+function WithoutText(const pForm: TVisualForm; const pStyle: TVisualObject): Boolean;
+const
+  NO_TEXT: array[0..1] of string = ('Background', '.Indicator');
+begin
+  Result:= False;
+  for var Obj in pForm.Objects do
+    for var Prop in Obj.Props do
+      if SameText(Prop.Text, pStyle.ObjName) and ContainsText(Prop.Name, 'Styles.') then
+      begin
+        Result:= False;
+        for var Place in NO_TEXT do
+          Result:= Result or EndsText(Place, Prop.Name);
+        if not Result then
+          Exit;
+      end;
+end;
+
 function TColourPairs.HalfPairs(const pForm: TVisualForm): TArray<TColourHit>;
 begin
   Result:= nil;
@@ -425,7 +443,7 @@ begin
   begin
     if SameText(Obj.ClsName, CX_STYLE) then
     begin
-      if SameText(Obj.Path, pForm.Path) and CxHalf(Obj, '', One) and not Changed(pForm, Obj) then
+      if SameText(Obj.Path, pForm.Path) and CxHalf(Obj, '', One) and not Changed(pForm, Obj) and not WithoutText(pForm, Obj) then
         Result:= Result + [One];
       Continue;
     end;

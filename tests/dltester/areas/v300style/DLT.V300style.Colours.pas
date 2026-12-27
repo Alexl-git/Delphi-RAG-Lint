@@ -31,7 +31,7 @@ type
     [TearDownFixture]
     procedure TearDownFixture;
     /// <summary>dfm-colour-half-pair without a VCL style: a fixed background or a fixed dark text alone, a panel with texts of Windows on it, a grid column, a
-    /// TcxStyle in a data module, an editor of DevExpress whose Font.Color does not count. Silent: both set, a middle tone, a colour that code sets,
+    /// TcxStyle in a data module, an editor of DevExpress whose Font.Color does not count. Silent: a style for backgrounds only, a group box a skin draws, both set, a middle tone, a colour that code sets,
     /// clRed, system colours only.</summary>
     [Test]
     procedure HalfPair;

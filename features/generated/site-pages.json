@@ -1420,7 +1420,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "f8af431c193265874d36a4efd627a920da46acf1e43916084da728d5e46554da",
+    "hash": "cb4e469e948d080af4f651ced666aadc900262031f4d4f1bdb27896a3e3de1b9",
     "version": "2.9.0"
   },
   "features/team-export.md": {
@@ -1940,7 +1940,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-colours.md": {
-    "hash": "e6f9fe273aa98292425874a37b24c80576a9588fdff1658913d9c9f2172f541a",
+    "hash": "55d2b1a564f3ed1c2b857947b3f1f982d1b981cb9d6e60fcf7452d4b3f199df3",
     "version": "2.9.0"
   },
   "features/v300-visual-cut.md": {
@@ -1948,7 +1948,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-ideas.md": {
-    "hash": "03b292b39543440eb22cd612b7fa077b3a3c1e75b3140c9e08f2f8ac577cacdb",
+    "hash": "5b95910cefd18d3db12272875585b6272a24e57741b07a8e7042fa71df631c01",
     "version": "2.9.0"
   },
   "features/v300-visual-outside.md": {

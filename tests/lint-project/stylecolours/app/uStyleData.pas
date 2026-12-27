@@ -10,6 +10,8 @@ type
     HitStyle: TcxStyle;
     HitStyleText: TcxStyle;
     OkStyle: TcxStyle;
+    OkBackground: TcxStyle;
+    Sheet: TcxGridTableViewStyleSheet;
     OkStyleRed: TcxStyle;
     LowStyle: TcxStyle;
   end;

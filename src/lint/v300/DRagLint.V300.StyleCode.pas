@@ -45,6 +45,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
+  System.IOUtils,
   System.RegularExpressions,
   Vcl.Graphics,
   TreeSitter,
@@ -284,7 +285,7 @@ begin
       Continue;
     First:= FUnit.Finding(RULE_COLOUR_CODE, V210_HINT, if Better <> '' then
       Format('%s is fixed and stays as it is in a dark style or a high-contrast theme. %s looks the same today and follows Windows.', [Write.Colour, Better]) else
-      Format('The background becomes %s, but the text colour stays with Windows or the style: light text on it cannot be read. Set Font.Color here too.', [Write.Colour]),
+      Format('The background becomes %s, but the text colour stays with Windows or the style and can become just as light or dark. Set Font.Color here too.', [Write.Colour]),
       Write.Node);
   end;
   if Count > 1 then
@@ -353,6 +354,8 @@ end;
 
 procedure TCodeCheck.Run;
 begin
+  if TRegEx.IsMatch(TPath.GetFileNameWithoutExtension(FUnit.Ctx.Path), NOT_ON_SCREEN, [roIgnoreCase]) then
+    Exit;
   var Styled:= (FUnit.Ctx.Wants(RULE_PAINT_SYSTEM) or FUnit.Ctx.Wants(RULE_COLOUR_CODE)) and IsStyled(FUnit.Ctx);
   var Routines:= TList<TTSNode>.Create;
   try

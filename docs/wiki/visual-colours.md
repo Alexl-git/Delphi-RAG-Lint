@@ -52,7 +52,7 @@ What a control takes from where differs. This is what the rules use, checked by 
 * With a style both are ignored while `StyleElements` holds `seClient` and `seFont`, which is the default. A label with `Transparent = False` still shows its `Color`.
 * Without `seClient` a panel, tree view or list view shows its own `Color`, but the text keeps the colour of the style. An edit or memo then takes its text colour from `Font` too.
 * Without `seFont` the text keeps `Font.Color`, black by default, on the background of the style.
-* A DevExpress control or a `TcxStyle` takes the text colour of the skin unless `TextColor` is set. `Font.Color` does not count.
+* A DevExpress control or a `TcxStyle` takes the text colour of the skin unless `TextColor` is set. `Font.Color` does not count. A skin draws the inside of a group box itself.
 * `clWindow` and the other system colours are those of Windows, not of the style. Painting code asks `StyleServices.GetSystemColor(clWindow)`.
 
 ## Colours that mean something
@@ -83,4 +83,19 @@ are left out. `paint-colour-half-pair` looks at handlers such as `OnDrawItem` an
 
 ## Measured on real code
 
-@MEASURED@
+25 sets of code: applications, component libraries with their demos, and the samples and sources of RAD Studio. A copy of a file counts once.
+
+| Rule | Findings | Sources with a finding | Read | Right as stated |
+|---|---|---|---|---|
+| `dfm-colour-half-pair` | 112 forms, 87 of them DevExpress demos | 11 | 42 | 41 |
+| `dfm-text-low-contrast` | 215, of them 167 colour samples in DevExpress demos | 11 | 45 | 45; most of them are headings in white on grey, which many people accept |
+| `dfm-colour-fixed` | 353 forms (829 before the rule asked for a fitting system colour) | 19 | 46 | 46 |
+| `dfm-colour-pair-mixed` | 45 forms | 6 | 24 | 24; the two text colours differ in high-contrast themes only |
+| `dfm-colour-ignored-by-style` | 18 forms | 2 | 18 | 18; fewer than 20, so OFF |
+| `dfm-skin-differs` | 22 forms | 1 | 22 | 22; one program only, so OFF |
+| `colour-fixed-in-code` | 154 routines | 11 | 75 | 66; the others are a highlighter, a lamp, a diagram |
+| `paint-colour-half-pair` | 10 routines | 7 | 10 | 9 |
+| `paint-colour-not-styled` | 8 routines | 1 | 8 | 8 |
+
+`dfm-colour-fixed` and `colour-fixed-in-code` stay OFF although they are right: the finding matters only to a program that offers a dark style or skin, or that has users with a
+high-contrast theme. Use them as a list of work.
