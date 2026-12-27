@@ -501,6 +501,7 @@ end;
 
 function TFindingsMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   FMode:= FArgs.Command.Get('Mode').ToLowerInvariant;
   if FMode = '' then
     FMode:= MODE_DENSITY;

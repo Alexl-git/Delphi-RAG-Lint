@@ -260,6 +260,7 @@ end;
 /// <remarks>Opens a read-only TSQLiteSymbolStore beside the TChartsIndex (two read-only handles on one file).</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Writing:= SameText(pArgs.Question, WHO_WRITES_ID);
   var Mode:= MODE_READ;
   if Writing then

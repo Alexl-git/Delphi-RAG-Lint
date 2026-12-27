@@ -120,6 +120,7 @@ var
   Found: Boolean;
   Oddities: TArray<string>;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var Wired:= TDictionary<string, TStageHandler>.Create(TIStringComparer.Ordinal);
   var Unwired:= TDictionary<string, TStageHandler>.Create(TIStringComparer.Ordinal);

@@ -1024,6 +1024,7 @@ end;
 
 function TThreadMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   LoadClasses;
   LoadLifetimes;
   LoadThreadEntries;

@@ -447,6 +447,7 @@ end;
 
 function TTableRelations.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   LocateRepository;
   for var A in ALL_TARGETS do
     if SameText(FTarget, A) then

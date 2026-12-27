@@ -295,6 +295,7 @@ end;
 /// <remarks>Opens a read-only TSQLiteSymbolStore beside the TChartsIndex (two read-only handles on one file) for the Tarjan mirror. Zero cycles is an answer, not a refusal.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pArgs.GuardedDb, True);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var UnitRows: TObjectList<TIndexRow>:= nil;

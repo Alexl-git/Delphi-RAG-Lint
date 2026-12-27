@@ -406,6 +406,7 @@ end;
 
 function TDataModuleMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Target:= FArgs.Target.Trim;
   FReport:= BuildDataModuleReport(FIndex, Target);
   if FReport = nil then

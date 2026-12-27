@@ -106,6 +106,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 var
   Found: Boolean;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var Parts:= TList<TParticipant>.Create;
   var Calls:= TList<TCall>.Create;

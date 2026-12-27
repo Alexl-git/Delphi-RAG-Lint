@@ -126,6 +126,7 @@ end;
 /// <remarks>Read-only. Meta fields: Units, Hot, Hidden, HotThreshold, Findings, ClickTargets, Expected, AllClickable.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Report:= LoadMetrics(pArgs.GuardedDb, DefaultMetricsOptions);
   var Worst:= TDictionary<string, TPair<Integer, string>>.Create;
   try

@@ -79,6 +79,7 @@ end;
 /// CoverageImported, CoverageSource, ClickTargets, Expected, AllClickable.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Report:= LoadMetrics(pArgs.GuardedDb, DefaultMetricsOptions);
   var Cov: TCoverageData;
   var CovDb:= pArgs.Command.Get('CoverageDb'); { v210 N21: the test project's index holds the sidecars when --coverage-db names it }

@@ -1734,6 +1734,7 @@ end;
 
 function TExceptionPathsChart.Emit(const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   SelectFocus;
   ReadFocus;
   WalkCallers;

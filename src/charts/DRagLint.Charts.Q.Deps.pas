@@ -157,6 +157,7 @@ var
   end;
 
 begin
+  Result:= Default(TChartResult);
   var UnitName:= pArgs.Target;
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   Ports:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);

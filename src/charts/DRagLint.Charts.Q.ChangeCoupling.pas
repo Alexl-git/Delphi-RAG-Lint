@@ -82,6 +82,7 @@ end;
 /// <remarks>Read-only. Meta fields: Commits, Excluded, Units, PairsAll, Pairs, Gone, Unindexed, Vcs.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var MinSupport:= DEFAULT_MIN_SUPPORT;
   var Typed:= pArgs.Command.Get(ARG_MIN_SUPPORT);
   if (Typed <> '') and (not TryStrToInt(Typed, MinSupport) or (MinSupport < 1)) then

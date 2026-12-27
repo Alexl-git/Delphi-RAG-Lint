@@ -266,6 +266,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 var
   Found: Boolean;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var Dia:= TDiagram.Create;
   try

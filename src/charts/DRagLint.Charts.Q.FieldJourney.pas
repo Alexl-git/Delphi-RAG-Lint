@@ -833,6 +833,7 @@ end;
 
 function TFieldJourney.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Pre:= FIndex.Query('SELECT (SELECT COUNT(*) FROM dfm_objects) + (SELECT COUNT(*) FROM ds_field_accesses) AS n');
   try
     if (Pre.Count = 0) or (Pre[0].I('n') = 0) then

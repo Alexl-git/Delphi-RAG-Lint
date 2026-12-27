@@ -1425,6 +1425,7 @@ end;
 
 function TLandsWhereChart.Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   CheckRoles;
   SelectField(pArgs.Target);
   { ---- 2. index-wide numbers, measured on this run (R10: never quoted) ---- }

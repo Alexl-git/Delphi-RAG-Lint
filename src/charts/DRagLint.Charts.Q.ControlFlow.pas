@@ -137,6 +137,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 var
   Found: Boolean;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   try
     var Sel:= Index.ResolveMemberSelection(pArgs.Target, ['method', 'procedure', 'function', 'constructor', 'destructor'],

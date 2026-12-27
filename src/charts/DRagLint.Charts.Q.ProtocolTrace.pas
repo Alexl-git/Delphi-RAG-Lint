@@ -164,6 +164,7 @@ var
   Found: Boolean;
   Rows: TObjectList<TIndexRow>;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   Rows:= nil;
   try

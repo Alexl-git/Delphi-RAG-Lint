@@ -516,6 +516,7 @@ end;
 
 function TFormDataMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Target:= FArgs.Target.Trim;
   var Fid:= FindFormFile(FIndex, Target);
   if Fid >= 0 then

@@ -185,6 +185,7 @@ end;
 /// <remarks>Read-only. Meta fields: Units, OffSequence, Threshold, Hidden, SourcesMissing, ClickTargets, Expected, AllClickable.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var Units: TArray<TUnitMetrics>:= [];
   var Known:= TDictionary<string, Integer>.Create;

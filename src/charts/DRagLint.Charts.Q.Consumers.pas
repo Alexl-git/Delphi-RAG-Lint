@@ -1616,6 +1616,7 @@ end;
 
 function TConsumersChart.Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   SelectTarget(pArgs.Target);
   CheckRoles;
   ResolveTable;

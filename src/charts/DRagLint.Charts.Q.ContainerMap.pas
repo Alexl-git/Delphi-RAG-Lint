@@ -689,6 +689,7 @@ end;
 
 function TContainerMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   LoadRegistrations;
   LoadSites;
   LoadUnbound;

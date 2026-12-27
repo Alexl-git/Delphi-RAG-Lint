@@ -284,6 +284,7 @@ end;
 /// <remarks>Read-only on both indexes (the counterpart goes through the clone guard). No change is an answer (a picture with a note). Meta fields: UnitsAdded, UnitsRemoved, EdgesAdded, EdgesRemoved, EdgesUnchanged, CyclesIntroduced, CyclesResolved, Shown, Hidden, ClickTargets, Expected, AllClickable.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   if pArgs.CounterpartDb = '' then
     raise EChartsQuestion.Create('architecture-delta needs the before side: give --counterpart-db <index of the earlier state>');
   var After:= TUnitGraph.Create;

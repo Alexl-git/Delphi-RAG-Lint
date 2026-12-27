@@ -182,6 +182,7 @@ end;
 /// <remarks>Opens a read-only TSQLiteSymbolStore beside the TChartsIndex (two read-only handles on one file) and calls BuildDepsReport on it.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;  // dl:ok method-too-long@3ed0 -- ports the one-script PS body line for line (H2-H8); the sections share a dozen locals (zones, matrix, degrees, report), so splitting would only thread them as parameters
 begin
+  Result:= Default(TChartResult);
   var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pArgs.GuardedDb, True);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   try

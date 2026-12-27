@@ -996,6 +996,7 @@ end;
 
 function TFeedsFromChart.Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   { ---- 0. the SQL index role (a swapped pair must not render) ---- }
   if Length(FCatalog.TableSet.Names) = 0 then
     raise EChartsQuestion.CreateFmt('feeds-from: %s is not a SQL index (0 sql_table symbols) -- -SqlDbPath takes the SQL-script clone, ' +

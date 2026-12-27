@@ -696,6 +696,7 @@ uses
   DLT.V300charts.Graph in 'areas\v300charts\DLT.V300charts.Graph.pas',
   DLT.V300charts.Flow in 'areas\v300charts\DLT.V300charts.Flow.pas',
   DLT.V300charts.NoDot in 'areas\v300charts\DLT.V300charts.NoDot.pas',
+  DLT.V300charts.Results in 'areas\v300charts\DLT.V300charts.Results.pas',
   DLT.V300charts.Sources in 'areas\v300charts\DLT.V300charts.Sources.pas',
   DLT.Area.V290w36 in 'areas\v290w36\DLT.Area.V290w36.pas',
   DLT.V290w36.Cycles in 'areas\v290w36\DLT.V290w36.Cycles.pas',
