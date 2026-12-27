@@ -360,6 +360,7 @@ end;
 
 function BuildFormCheck(const pOptions: TFormCheckOptions): TFormCheckReport;
 begin
+  Result:= Default(TFormCheckReport);
   try
     var Check:= TFormCheck.Create(pOptions);
     try

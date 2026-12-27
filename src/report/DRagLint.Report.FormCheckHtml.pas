@@ -6,7 +6,7 @@ unit DRagLint.Report.FormCheckHtml;
 interface
 
 uses
-  DRagLint.Report.FormCheck;
+  DRagLint.Report.FormCheck; // dl:unit DRagLint.Report.FormCheck accepted -- the title of the page is the name of the check, owned by the report
 
 /// <summary>The page as one HTML document.</summary>
 /// <param name="pReport">The report, built with pictures.</param>
