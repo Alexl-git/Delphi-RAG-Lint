@@ -150,6 +150,7 @@
         <DCCReference Include="..\sql\DRagLint.Sql.FbConnString.pas"/>
         <DCCReference Include="..\sql\DRagLint.Sql.OrmLinker.pas"/>
         <DCCReference Include="..\sql\DRagLint.Sql.Guarded.pas"/>
+        <DCCReference Include="..\sql\DRagLint.Sql.Deadline.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.EngineHold.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ControlChannel.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsageLog.pas"/>
@@ -1102,6 +1103,7 @@
         <DCCReference Include="..\report\DRagLint.Convert.UnitRules.pas"/>
         <DCCReference Include="..\report\DRagLint.Convert.UsesReconcile.pas"/>
         <DCCReference Include="DRagLint.CLI.CycleFix.pas"/>
+        <DCCReference Include="DRagLint.CLI.CycleNamesakes.pas"/>
         <DCCReference Include="DRagLint.CLI.CycleOwners.pas"/>
         <DCCReference Include="DRagLint.CLI.StartWatch.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.CmdArgs.pas"/>

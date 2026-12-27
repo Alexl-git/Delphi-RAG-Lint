@@ -78,7 +78,7 @@ Both sides must be proven. If one is not certain, the rule is silent. In the ind
 
 On about 30 project indexes it gave one finding, and it was right: a worker kept a critical section over a loop with
 `Synchronize`, and the change event of a list box entered the same section. That is not enough data for the bar of
-18 right of 20 (90 %) that a rule needs to be on by default.
+16 right of 20 (80 %) that a rule needs to be on by default.
 
 ## What to do
 

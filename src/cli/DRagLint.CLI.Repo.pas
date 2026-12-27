@@ -52,7 +52,7 @@ function RunRepoVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile
 implementation
 
 uses
-  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.OutputEncoding,
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
@@ -425,11 +425,7 @@ begin
       Exit(EXIT_FORMAT);
     end;
   end;
-  if pOutFile <> '' then
-  begin
-    CreateFolderOf(pOutFile);
-    TFile.WriteAllText(ExpandFileName(pOutFile), Source, TEncoding.ASCII);
-  end
+  if pOutFile <> '' then WriteAsciiFile(ExpandFileName(pOutFile), Source)
   else Write(Source);
   Result:= EXIT_OK;
 end;

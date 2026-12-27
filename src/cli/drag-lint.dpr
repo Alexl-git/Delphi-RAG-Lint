@@ -117,6 +117,7 @@ uses
   DRagLint.Sql.FbConnString in '..\sql\DRagLint.Sql.FbConnString.pas',
   DRagLint.Sql.OrmLinker in '..\sql\DRagLint.Sql.OrmLinker.pas',
   DRagLint.Sql.Guarded in '..\sql\DRagLint.Sql.Guarded.pas',
+  DRagLint.Sql.Deadline in '..\sql\DRagLint.Sql.Deadline.pas',
   DRagLint.Core.EngineHold in '..\core\DRagLint.Core.EngineHold.pas',
   DRagLint.Core.ControlChannel in '..\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.UsageLog in '..\core\DRagLint.Core.UsageLog.pas',
@@ -1049,6 +1050,7 @@ uses
   DRagLint.Charts.Trace.DataFlow in '..\charts\DRagLint.Charts.Trace.DataFlow.pas',
   DRagLint.Charts.Q.RoundTrip in '..\charts\DRagLint.Charts.Q.RoundTrip.pas',
   DRagLint.CLI.CycleFix in 'DRagLint.CLI.CycleFix.pas',
+  DRagLint.CLI.CycleNamesakes in 'DRagLint.CLI.CycleNamesakes.pas',
   DRagLint.CLI.CycleOwners in 'DRagLint.CLI.CycleOwners.pas',
   DRagLint.CLI.StartWatch in 'DRagLint.CLI.StartWatch.pas',
   DRagLint.Core.CmdArgs in '..\core\DRagLint.Core.CmdArgs.pas',
@@ -1229,5 +1231,6 @@ begin
     Decimal '.', thousands ','. Dates keep the OS format; nothing parses them. }
   FormatSettings.DecimalSeparator := '.';  // dl:ok global-formatsettings-modified@b707 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant decimal separator
   FormatSettings.ThousandSeparator := ',';  // dl:ok global-formatsettings-modified@5da9 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant thousands separator
+  GSqlDeadlineMayEndProcess := True; { this process runs one command: sql may end it at its time cap }
   ExitCode := DRagLint.CLI.Run;
 end.

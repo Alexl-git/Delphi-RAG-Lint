@@ -168,7 +168,8 @@ begin
     C.Check(ID_STUB, C.Stub <> '', C.Stub);
     if C.Stub = '' then
       Exit;
-    // missing-inherited-ctor and code-after-exit: built-ins ON by default that the subset does not run
+    // missing-inherited-ctor (OFF by default since 2.9, the config names it) and code-after-exit: built-ins that the subset does not run
+    TFile.WriteAllText(C.P('drag-lint-lint.json'), '{ "enabled": ["missing-inherited-ctor"] }', TEncoding.ASCII);
     var Dirty: string:= C.P('FxDirty.pas');
     TFile.WriteAllText(Dirty, string.Join(#13#10, ['unit FxDirty;', '', 'interface', '', 'uses', '  System.Classes;', '', 'type', '  TA = class(TPersistent)', '    constructor Create;', '  end;', '',
       'implementation', '', 'constructor TA.Create;', 'begin', '  Writeln(1);', 'end;', '', 'procedure Go(const S: string);', 'begin', '  Exit;',

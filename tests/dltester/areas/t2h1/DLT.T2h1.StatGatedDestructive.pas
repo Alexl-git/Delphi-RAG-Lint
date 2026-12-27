@@ -123,7 +123,7 @@ begin
     var Cat: TC4Res:= Fx.Run(['rules', '--json']);
     var Me: TJSONObject:= FindRule(Cat.J, 'stat-gated-destructive');
     FRec.Add('CAT1', Me <> nil, 'rules --json does not list stat-gated-destructive');
-    FRec.Add('CAT2', C4IsTrue(Me, 'default_enabled'), 'default_enabled is not true');
+    FRec.Add('CAT2', (Me <> nil) and not C4IsTrue(Me, 'default_enabled'), 'default_enabled is not false (OFF since 2.9)');
     FRec.Add('CAT3', C4Str(Me, 'default_severity') = 'warning', 'default_severity=' + C4Str(Me, 'default_severity'));
     FRec.Add('VACUITY', Hits > 0, 'the rule fired nowhere: not wired into lint');
   finally

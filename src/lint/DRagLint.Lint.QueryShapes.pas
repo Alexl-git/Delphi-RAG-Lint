@@ -655,9 +655,78 @@ begin
   var Routine: TTSNode:= RoutineOf(ANode);
   if Routine.IsNull or (AName = '') then Exit(False);
   var Nm: string:= '\b' + TRegEx.Escape(AName) + '\b';
-  Result:= TRegEx.IsMatch(Slice(ASource, Integer(Routine.StartByte), Integer(ANode.StartByte)),
-    '\b(SetLength|SetString)\s*\(\s*' + Nm + '|\bLength\s*\(\s*' + Nm + '\s*\)\s*[<>=]|' + Nm + '\s*(<>|=)\s*''''(?!'')|' + Nm + '\s*:=\s*((?:[^;''(]*\+\s*)?(?:''[^'']|#\$?\d|chr\s*\()|StringOfChar\b)',
-    [roIgnoreCase]);
+  var Stores: TRegEx:= TRegEx.Create('\b(SetLength|SetString)\s*\(\s*' + Nm + '|' + Nm + '\s*:=\s*((?:[^;''(]*\+\s*)?(?:''[^'']|#\$?\d|chr\s*\()|StringOfChar\b)', [roIgnoreCase]);
+  if Stores.IsMatch(Slice(ASource, Integer(Routine.StartByte), Integer(ANode.StartByte))) then Exit(True);
+  { 2.9: a test counts when it decides about the address: around it, left of it in the condition, or an earlier `if` that leaves or
+    fills the string. `if S = '' then Log; P := @S[1]` proves nothing. }
+  var Asks: TRegEx:= TRegEx.Create('\bLength\s*\(\s*' + Nm + '\s*\)\s*[<>=]|' + Nm + '\s*(<>|=)\s*''''(?!'')', [roIgnoreCase]);
+  var Leaves: TRegEx:= TRegEx.Create('\b(exit|continue|break|raise|abort)\b|' + Nm + '\s*:=', [roIgnoreCase]);
+  Result:= False;
+  var Cur: TTSNode:= ANode;
+  while (not Cur.Parent.IsNull) and (Cur.NodeType <> NODE_DEF) do
+  begin
+    var Up: TTSNode:= Cur.Parent;
+    if MatchStr(Up.NodeType, ['if', 'ifElse', 'while']) then
+    begin
+      var Cond: TTSNode:= Up.ChildByField('condition');
+      if (Cond.StartByte <> Cur.StartByte) and Asks.IsMatch(TextOf(Cond, ASource)) then Exit(True);
+    end
+    else if Up.NodeType = 'exprBinary' then
+    begin
+      var Left: TTSNode:= Up.ChildByField('lhs');
+      if (Left.StartByte <> Cur.StartByte) and Asks.IsMatch(TextOf(Left, ASource)) then Exit(True);
+    end
+    else
+      for var I: Integer:= 0 to Up.NamedChildCount - 1 do
+      begin
+        var Kid: TTSNode:= Up.NamedChild(I);
+        if Kid.EndByte > Cur.StartByte then Break;
+        if MatchStr(Kid.NodeType, ['if', 'ifElse']) and Asks.IsMatch(TextOf(Kid.ChildByField('condition'), ASource)) and Leaves.IsMatch(TextOf(Kid, ASource)) then Exit(True);
+      end;
+    Cur:= Up;
+  end;
+end;
+
+{ The connection object ACreation makes gets a TLS mode: in this routine, or, when it is stored in a field or handed out as Result,
+  somewhere in the unit. Another object of the unit that speaks TLS proves nothing about this one. }
+function SwitchesTlsOn(const ACreation: TTSNode; const ASource: TBytes): Boolean;
+const
+  TLS_MODE = 'UseTLS\s*:=\s*(?:\w+\s*\.\s*)?utUse(?:Explicit|Implicit|Require)TLS';
+begin
+  var Target: string:= '';
+  var Top: TTSNode:= ACreation;
+  while not Top.Parent.IsNull do
+  begin
+    Top:= Top.Parent;
+    if (Target = '') and (Top.NodeType = 'assignment') then Target:= LeafOf(TextOf(Top.ChildByField('lhs'), ASource));
+  end;
+  var Routine: TTSNode:= RoutineOf(ACreation);
+  if Routine.IsNull then Exit(TRegEx.IsMatch(TextOf(Top, ASource), TLS_MODE, [roIgnoreCase]));
+  var Body: string:= TextOf(Routine, ASource);
+  if Target = '' then Exit(TRegEx.IsMatch(Body, TLS_MODE, [roIgnoreCase]));
+  if SameText(Target, 'Result') then Exit(TRegEx.IsMatch(TextOf(Top, ASource), TLS_MODE, [roIgnoreCase]));
+  var Named: string:= '\b' + TRegEx.Escape(Target) + '\b\s*\.\s*' + TLS_MODE + '|\bwith\b[^;]*\b' + TRegEx.Escape(Target) + '\b[^;]*\bdo\b[\s\S]*?(?<!\.)\b' + TLS_MODE;
+  if TRegEx.IsMatch(Body, Named, [roIgnoreCase]) then Exit(True);
+  if TRegEx.IsMatch(Body, '\b' + TRegEx.Escape(Target) + '\s*(?:,[\w\s,]*)?:(?!=)', [roIgnoreCase]) then Exit(False);
+  Result:= TRegEx.IsMatch(TextOf(Top, ASource), Named, [roIgnoreCase]);
+end;
+
+{ X.Password := '' only empties a stored password: the routine opens nothing, and the unit either never opens X or gives it a
+  password at another place. }
+function ClearsStoredPassword(const AStore: TTSNode; const ASource: TBytes): Boolean;
+const
+  OPENS_HERE = '[.](Open|Connect|Login)\b|\bConnected\s*:=\s*True\b|(BeforeConnect|BeforeConnection|Login)\s*\(';
+begin
+  var Routine: TTSNode:= RoutineOf(AStore);
+  if Routine.IsNull or TRegEx.IsMatch(TextOf(Routine, ASource), OPENS_HERE, [roIgnoreCase]) then Exit(False);
+  var Target: string:= Squeezed(TextOf(AStore.ChildByField('lhs'), ASource));
+  var Owner: string:= TRegEx.Replace(Target, '\.params\b.*$|\.\w+$', '');
+  if Owner = Target then Exit(True);
+  var Top: TTSNode:= AStore;
+  while not Top.Parent.IsNull do Top:= Top.Parent;
+  var Whole: string:= Squeezed(TextOf(Top, ASource));
+  if not TRegEx.IsMatch(Whole, '(?<![\w.])' + TRegEx.Escape(Owner) + '\.(?:open|connect|login)(?![\w])|(?<![\w.])' + TRegEx.Escape(Owner) + '\.connected:=true') then Exit(True);
+  Result:= TRegEx.IsMatch(Whole, '(?<![\w.])' + TRegEx.Escape(Target) + ':=(?!''''(?!''))');
 end;
 
 { The condition of an if / while around ACall, or of an earlier `if .. then Exit`, makes the same call or asks Exists / Contains
@@ -704,7 +773,7 @@ end;
 function IsDrainingLoop(const ADo: TTSNode; const ASource: TBytes): Boolean;
 const
   { a call that only reads, or that spins on a flag another thread changes, does no work }
-  IDLE_CALL = '(?<![\w.])(?!(?:length|high|low|ord|chr|assigned|eof|eoln|pos|abs|odd|succ|pred|round|trunc|not|and|or|in|sametext|charinset|interlocked\w*|atomic\w*)\b)[\w.]+\s*\(';
+  IDLE_CALL = '(?<![\w.])(?!(?:length|high|low|ord|chr|assigned|eof|eoln|pos|abs|odd|succ|pred|round|trunc|not|and|or|in|sametext|charinset|interlocked\w*|atomic\w*|gettickcount\w*|now|(?:\w+\.)*(?-i:Is|Has|Can)(?-i:[A-Z])\w*)\b)[\w.]+\s*\(';
   { a method called without parentheses, told by the verb its name starts with: ReadStr, MoreResults, Reduce }
   WORK_VERB = '\b(?:Internal|Do|Get)*(Execute|Read|Next|More|Pop|Move|Reduce|Process|Flush|Skip|Fetch|Wait|Check|Dispatch|Consume|Receive|Advance)([A-Z]\w*)?\b(?!\s*:=)';
   LOOK_AHEAD = 400;
@@ -810,6 +879,8 @@ begin
   if AShape = 'empty-by-contract' then Exit(IsEmptyByContract(ANode, ASource));
   if AShape = 'names-itself' then Exit(IsNameOfItself(ANode, ASource, AOther));
   if AShape = 'ends-in-raise' then Exit(EndsInRaise(ANode, ASource));
+  if AShape = 'tls-switched-on' then Exit(SwitchesTlsOn(ANode, ASource));
+  if AShape = 'clears-stored-password' then Exit(ClearsStoredPassword(ANode, ASource));
   if AShape = 'short-text' then Exit(BoundIsShortText(ANode, ASource, AOther));
   Result:= False;
 end;

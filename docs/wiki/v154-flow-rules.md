@@ -10,7 +10,7 @@ drag-lint lint-all --db <project.sqlite> --enable constant-return,absolute-overl
 | rule | severity | default | needs the index |
 |---|---|---|---|
 | `managed-result-read-first` | warning | ON | no (type names of other units: yes) |
-| `same-variable-two-var-params` | warning | ON | yes |
+| `same-variable-two-var-params` | warning | OFF since 2.9 | yes |
 | `address-of-nested-routine` | warning | ON | no |
 | `absolute-overlay` | hint | OFF | no |
 | `constant-return` | hint | OFF | yes |
@@ -120,7 +120,7 @@ unmanaged results only; H2077 does not see any of them.
 | VCL (126 files) | 6 | 0 | 0 | 1 | 0 | 23 | 7 | 420 |
 
 * `managed-result-read-first`: 7 of 7 right (read in source; a test program shows the old value for string, array, interface and
-  Variant on Win32 and Win64). `same-variable-two-var-params`: 1 of 1 right (the `const` text arrives empty). Both ON.
+  Variant on Win32 and Win64). `same-variable-two-var-params`: 1 of 1 right (the `const` text arrives empty). Both were ON until 2.8; `same-variable-two-var-params` is OFF since 2.9 (0 of 20 read were right).
 * `address-of-nested-routine`: the 5 of the VCL go through an `asm` thunk that pushes the frame; that shape is silent now; re-measured with the final engine: VCL 0, large application 0, so nothing left to be wrong on those corpora. ON.
 * `absolute-overlay`: the VCL and 4 of 7 large-application findings were one object reference over another (a cast without a check);
   that shape is silent now. Re-measured with the final engine: VCL 1 (TColor under TRGBTriple), large application 3 (a Single bitcast to Cardinal), all deliberate bit casts: a reviewer would dismiss every one, so OFF.

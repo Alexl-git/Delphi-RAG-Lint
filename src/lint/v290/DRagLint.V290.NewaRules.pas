@@ -1,6 +1,6 @@
 unit DRagLint.V290.NewaRules;
 
-{ Provider of three rules of 2.9: two look at every call of a routine, one at the datasets of a form file. All of them start OFF. }
+{ Provider of three rules of 2.9: two look at every call of a routine, one at the datasets of a form file. Only the last one starts ON. }
 
 interface
 
@@ -51,7 +51,7 @@ begin
   ADecls.Add(V151Rule(RULE_SAME_VALUE, CATEGORY_REFACTORING, HINT, 'Every call gives a parameter the same literal, or no call gives an optional parameter: ' +
     'the parameter is a choice nobody makes; lint-all only', False));
   ADecls.Add(V151Rule(RULE_ACTIVE_DATA, CATEGORY_BUGS, 'warning', 'A dataset is saved as open, or a connection as connected, in the form file: creating the form ' +
-    'opens the database', False));
+    'opens the database'));
 end;
 
 class function TV290NewaRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;

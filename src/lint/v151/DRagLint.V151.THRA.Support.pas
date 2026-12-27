@@ -42,6 +42,7 @@ type
     Col    : Integer;
     EndLine: Integer;
     EndCol : Integer;
+    Branch : string;     // the conditional branches it stands in, outermost first: '/1/4/'; '/' outside of any
   end;
 
   /// <summary>One routine implementation found after `implementation`.</summary>
@@ -636,6 +637,7 @@ uses
   DRagLint.Core.TextBlocks
   , System.Character
   , System.IOUtils
+  , System.RegularExpressions
   , System.StrUtils
   ;
 
@@ -670,8 +672,9 @@ end;
 function Tokenize(const S: string): TArray<TThrTok>;  // dl:ok cyclomatic-complexity@62a4, cognitive-complexity@9b34 -- REVIEWED 2026-11-13 v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
 var
   Lst: TList<TThrTok>;
-  I, N, Line, Col, StartI, StartLine, StartCol: Integer;
+  I, N, Line, Col, StartI, StartLine, StartCol, BranchNo: Integer;
   C: Char;
+  Branch: string;
 
   procedure Adv;
   begin
@@ -696,7 +699,19 @@ var
     T.Col    := StartCol;
     T.EndLine:= Line;
     T.EndCol := Col;
+    T.Branch := Branch;
     Lst.Add(T);
+  end;
+
+  { ADirective opens, changes or closes a conditional branch; every branch has a number of its own }
+  procedure FollowBranch(const ADirective: string);
+  begin
+    var Word: string:= TRegEx.Match(LowerCase(ADirective), '^\{\$([a-z]+)').Groups[1].Value;
+    if MatchStr(Word, ['else', 'elseif', 'endif', 'ifend']) and (Length(Branch) > 1) then
+      Branch:= Copy(Branch, 1, Branch.LastIndexOf('/', Length(Branch) - 2) + 1);
+    if not MatchStr(Word, ['ifdef', 'ifndef', 'if', 'ifopt', 'else', 'elseif']) then Exit;
+    Inc(BranchNo);
+    Branch:= Branch + BranchNo.ToString + '/';
   end;
 
   procedure Mark;
@@ -713,6 +728,8 @@ begin
     I:= 1;
     Line:= 1;
     Col:= 1;
+    Branch:= '/';
+    BranchNo:= 0;
     while I <= N do
     begin
       C:= S[I];
@@ -723,8 +740,10 @@ begin
       end
       else if C = '{' then
       begin
+        var From: Integer:= I;
         while (I <= N) and (S[I] <> '}') do Adv;
         if I <= N then Adv;
+        if Copy(S, From + 1, 1) = '$' then FollowBranch(Copy(S, From, I - From));
       end
       else if (C = '(') and (I < N) and (S[I + 1] = '*') then
       begin
@@ -1590,19 +1609,38 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
     else Result:= (Txt = 'false') or (Txt = 'nottrue') or (Txt = '(false)');
   end;
 
-  // 2.8 PREC28-B: the loop condition calls a routine of the class or of the unit that tests Terminated itself
-  function CallAsksTerminated(AFrom, ATo: Integer): Boolean;
+  // the class AOwnerLow or its nearest ancestor in this unit that implements ANameLow; '' when none does
+  function ImplementerOf(const AOwnerLow, ANameLow: string): string;
+  begin
+    Result:= AOwnerLow;
+    var Seen: Integer:= 0;
+    var Cls: TThrClass;
+    while (Result <> '') and (Seen < AScan.Routines.Count) do
+    begin
+      for var R: TThrRoutine in AScan.Routines do
+        if (R.OwnerLow = Result) and (R.NameLow = ANameLow) and (R.BodyBeg >= 0) then Exit;
+      Inc(Seen);
+      Result:= if AScan.TryGetClass(Result, Cls) and (Length(Cls.Ancestors) > 0) then Cls.Ancestors[0] else '';
+    end;
+    Result:= '';
+  end;
+
+  // 2.8 PREC28-B: the loop condition calls a routine that tests Terminated itself; 2.9: the one of this class, not of another
+  function CallAsksTerminated(AFrom, ATo: Integer; const AOwnerLow: string): Boolean;
   begin
     Result:= False;
     for var K: Integer:= AFrom to ATo do
       if (AScan.Tok(K).Kind = ttkIdent) and ((AScan.L(K - 1) <> '.') or (AScan.L(K - 2) = 'self')) then
+      begin
+        var Owner: string:= ImplementerOf(AOwnerLow, AScan.L(K));
         for var R: TThrRoutine in AScan.Routines do
-          if (R.NameLow = AScan.L(K)) and (R.BodyBeg >= 0) and ((R.OwnerLow = '') or AScan.IsThreadClass(R.OwnerLow))
+          if (R.NameLow = AScan.L(K)) and (R.BodyBeg >= 0) and (R.OwnerLow = Owner)
              and AScan.HasAnyWord(R.BodyBeg, R.BodyEnd, ['terminated', 'checkterminated']) then
             Exit(True);
+      end;
   end;
 
-  procedure CheckLoops(ABeg, AEnd: Integer);
+  procedure CheckLoops(ABeg, AEnd: Integer; const AOwnerLow: string);
   var
     K, M, D, BodyFrom, BodyTo, CondFrom, CondTo, Depth: Integer;
     Infinite, Blocking, Exits, SeesTerm: Boolean;
@@ -1664,7 +1702,7 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
       end;
       SeesTerm:= AScan.HasAnyWord(CondFrom, CondTo, ['terminated', 'checkterminated', 'terminate'])
         or AScan.HasAnyWord(BodyFrom, BodyTo, ['terminated', 'checkterminated', 'terminate'])
-        or CallAsksTerminated(CondFrom, CondTo);
+        or CallAsksTerminated(CondFrom, CondTo, AOwnerLow);
       Exits:= AScan.HasAnyWord(BodyFrom, BodyTo, ['break', 'exit', 'raise', 'abort', 'halt']);
       Blocking:= AScan.HasAnyWord(CondFrom, BodyTo, ['sleep', 'sleepex', 'waitfor', 'waitforsingleobject', 'waitformultipleobjects']);
       if (not SeesTerm) and ((Infinite and not Exits) or ((not Infinite) and Blocking and not Exits)) then  // dl:ok boolean-expression-complexity@e45e -- REVIEWED 2026-11-13 v151 THR-A: flat lookahead over adjacent tokens; splitting it would hide the pattern
@@ -1732,7 +1770,7 @@ begin
       for var LItem in Included do
       begin
         Sub:= LItem;
-        CheckLoops(AScan.Routines[Sub].BodyBeg + 1, AScan.Routines[Sub].BodyEnd - 1);
+        CheckLoops(AScan.Routines[Sub].BodyBeg + 1, AScan.Routines[Sub].BodyEnd - 1, AScan.Routines[Idx].OwnerLow);
       end;
     finally
       Included.Free;
@@ -1749,18 +1787,49 @@ var
   Name: string;
   Fired: Boolean;
 
-  { 2.8 PREC28-B: 'if IsOwn then T.FreeOnTerminate := True else begin T.Resume; T.WaitFor; end': two ways, never both }
-  function InOtherBranch(AFrom, ATo: Integer): Boolean;
+  { ATo stands in the statement that begins at AElse + 1; ATail: in the rest of the case that AElse belongs to }
+  function InElsePart(AElse, ATo: Integer; ATail: Boolean): Boolean;
   begin
     var Depth: Integer:= 0;
+    for var I: Integer:= AElse + 1 to ATo do
+    begin
+      var T: string:= AScan.L(I);
+      if (T = 'begin') or (T = 'try') or (T = 'case') then Inc(Depth)
+      else if T = 'end' then Dec(Depth);
+      if (Depth < 0) or ((Depth = 0) and (T = ';') and not ATail) then Exit(False);
+    end;
+    Result:= True;
+  end;
+
+  { 2.8 PREC28-B: 'if IsOwn then T.FreeOnTerminate := True else begin T.Resume; T.WaitFor; end': two ways, never both.
+    2.9: the else is the one of the if (or case) around AFrom, and ATo stands behind it }
+  function InOtherBranch(AFrom, ATo: Integer): Boolean;
+  begin
+    var Depth : Integer:= 0;
+    var Outer : Integer:= 0;
+    var Direct: Boolean:= True;  { still in the statement of AFrom, or right behind the block that holds it }
     for var I: Integer:= AFrom to ATo do
     begin
       var T: string:= AScan.L(I);
       if (T = 'begin') or (T = 'try') or (T = 'case') then Inc(Depth)
-      else if T = 'end' then Dec(Depth)
-      else if (T = 'else') and ((Depth < 0) or ((Depth = 0) and (AScan.L(I - 1) = 'true'))) then Exit(True);
+      else if T = 'end' then Dec(Depth);
+      if Depth < Outer then
+      begin
+        Outer:= Depth;
+        Direct:= True;
+      end
+      else if (T = 'else') and (Depth = Outer) and (Direct or (AScan.L(I - 1) = ';')) and InElsePart(I, ATo, not Direct) then Exit(True)
+      else if (T = ';') and (Depth = Outer) then Direct:= False;
     end;
     Result:= False;
+  end;
+
+  { 2.8 PREC28-B: T.Start and T.Resume in the two branches of an IFDEF, or of an if, start the thread once }
+  function StartsInstead(AFirst, ASecond: Integer): Boolean;
+  const
+    PAST_CALL = 3;  { T, the dot and the member }
+  begin
+    Result:= not AScan.Tok(ASecond).Branch.StartsWith(AScan.Tok(AFirst).Branch) or InOtherBranch(AFirst + PAST_CALL, ASecond);
   end;
 
   { 2.9 W43: AAt is the X of a whole statement X.WaitFor, X.Free or X.DisposeOf }
@@ -1805,8 +1874,7 @@ begin
           if (AScan.L(Q) = Name) and (AScan.L(Q - 1) <> '.') then
           begin
             if AScan.L(Q + 1) = ':=' then Break;
-            { 2.8 PREC28-B: T.Start and T.Resume in the two branches of an IFDEF start the thread once }
-            if (AScan.L(Q + 1) = '.') and (AScan.L(Q + 2) <> 'start') and (AScan.L(Q + 2) <> 'resume') then
+            if (AScan.L(Q + 1) = '.') and not (MatchStr(AScan.L(Q + 2), ['start', 'resume']) and StartsInstead(M, Q)) then
             begin
               ReportAccess(Q);
               Fired:= True;

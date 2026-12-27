@@ -92,6 +92,12 @@ drag-lint: C:\src\uSum.pas:31 index-loop-to-for-in not fixed: another for loop s
 The first form is one line per place of a rule that can be proved, the second one line for a rule that is certain nowhere, the third a place the fix cannot write (after 20 such places, one line per rule and reason with their number). `--rule X --enable X --fix` alone does not write possible fixes: add `--fix-rule X`.
 
 What is assumed: other threads do not change a field, a global or a list between two statements of a loop, and no index is older than the files.
+## The comment above a deleted statement (2.9)
+The fixes of `overwrite-before-read` and `dead-store-before-out-arg` delete a statement. The comment directly above goes with it when it speaks of that statement alone: same indent, and after the statement comes a blank line, the next comment or the `end` of the block. It stays when it may speak of more or has another use:
+- the next statement follows without a blank line, also the one that overwrites the value;
+- it is the first comment of a block and no other comment follows;
+- a review or tool marker (`dl:ok`, `NOSONAR`), a `TODO` or note, a heading, a ruler, old code, a `///` comment, a compiler directive or region next to it;
+- the statement has a comment of its own at the end of the line, which stays too.
 ## Overlapping fixes
 `if A < B then M:= A else M:= B` is both `manual-min-max` and `ifthen-to-if-expression`. The more specific fix wins whatever the pass order: `manual-min-max` over `ifthen-to-if-expression`, `is-not-operator` over `nonminimal-bool`. The loser's row has `superseded_by` and no edit, and is not reported as deferred.
 

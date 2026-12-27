@@ -123,7 +123,8 @@ begin
           Inc(Count);
         end;
       FRec.Add('catalog has ' + Id, Count = 1, 'rows=' + IntToStr(Count));
-      FRec.Add(Id + ' default ON', (Count = 1) and (Mine.FindValue('default_enabled') is TJSONTrue));
+      if SameText(Id, 'hanging-handler') then FRec.Add(Id + ' default ON', (Count = 1) and (Mine.FindValue('default_enabled') is TJSONTrue))
+      else FRec.Add(Id + ' default OFF since 2.9', (Count = 1) and (Mine.FindValue('default_enabled') is TJSONFalse));
       FRec.Add(Id + ' severity warning', (Count = 1) and SameText(C4Str(Mine, 'default_severity'), 'warning'));
     end;
 
@@ -190,7 +191,7 @@ end;
 
 function AllIds: TArray<string>;
 begin
-  Result:= ['catalog has unconnected-control', 'unconnected-control default ON', 'unconnected-control severity warning',
+  Result:= ['catalog has unconnected-control', 'unconnected-control default OFF since 2.9', 'unconnected-control severity warning',
     'catalog has hanging-handler', 'hanging-handler default ON', 'hanging-handler severity warning'];
   for var N: string in UcHits do
     Result:= Result + ['uc hit ' + N];

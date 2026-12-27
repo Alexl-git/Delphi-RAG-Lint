@@ -151,7 +151,16 @@ const
     'param-name-prefix', 'property-getter-with-effect', 'parameter-type-too-wide', 'taint-path-traversal',
     'taint-command-injection',
     { FLOWPREC29 (2.9): the part of used-before-assignment and object-leak that depends on a condition the analysis does not follow }
-    'maybe-used-before-assignment', 'maybe-object-leak'];
+    'maybe-used-before-assignment', 'maybe-object-leak',
+    { 2.9: fewer than 80 of 100 findings are right, 20 or more read in the source for each rule; the figures are DefaultReasonFor(id) }
+    'win64-pointer-cast', 'unsafe-shellexecute',
+    'unit-missing-from-uses', 'type-name-prefix', 'too-many-locals',
+    'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit', 'property-references-itself',
+    'overwrite-before-read', 'not-assigned-interface', 'nil-check-after-dereference', 'missing-inherited-ctor',
+    'local-shadows-field', 'is-always-true', 'interface-holder-of-non-refcounted',
+    'high-response', 'hardcoded-absolute-path', 'global-form-variable', 'free-of-parameter',
+    'float-equality-comparison', 'field-by-name-in-loop', 'exception-escapes-thread', 'default-encoding-io',
+    'deep-nesting', 'dataset-open-without-close', 'begin-end-pair-not-in-finally'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -605,7 +614,119 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..44] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..99] of TDefaultReason = (
+    (Id: 'win64-pointer-cast';
+     Why: 'OFF since 2.9: 27 read in the source, 15 right; of the others 2 wrong, 10 true but not worth a change'),
+    (Id: 'unsafe-shellexecute';
+     Why: 'OFF since 2.9: 26 read in the source, 5 right; of the others 15 true but not worth a change'),
+    (Id: 'unrelated-class-cast';
+     Why: 'OFF since 2.9: 29 read in the source, 4 right; of the others 1 wrong, 24 true but not worth a change'),
+    (Id: 'unreadable-literal';
+     Why: 'OFF since 2.9: 32 read in the source, 6 right; of the others 2 wrong, 10 true but not worth a change'),
+    (Id: 'unneeded-forward-declaration';
+     Why: 'OFF since 2.9: 31 read in the source, 19 right; of the others 1 wrong, 11 true but not worth a change'),
+    (Id: 'unit-missing-from-uses';
+     Why: 'OFF since 2.9: 33 read in the source, 23 right; of the others 10 wrong'),
+    (Id: 'unconnected-control';
+     Why: 'OFF since 2.9: 99 read in the source, 41 right; of the others 6 wrong, 52 true but not worth a change'),
+    (Id: 'type-name-prefix';
+     Why: 'OFF since 2.9: 32 read in the source, 2 right; of the others 12 true but not worth a change'),
+    (Id: 'too-many-locals';
+     Why: 'OFF since 2.9: 32 read in the source, 24 right; of the others 1 true but not worth a change'),
+    (Id: 'taint-sql-injection';
+     Why: 'OFF since 2.9: 20 read in the source, 3 right; among the others are table names that come from the database catalogue; enable it for a program that takes text from outside'),
+    (Id: 'suboptimal-math';
+     Why: 'OFF since 2.9: 28 read in the source, 7 right; of the others 21 true but not worth a change'),
+    (Id: 'stream-read-result-ignored';
+     Why: 'OFF since 2.9: 40 read in the source, 24 right; of the others 8 wrong, 7 true but not worth a change'),
+    (Id: 'stat-gated-destructive';
+     Why: 'OFF since 2.9: 24 read in the source, 3 right; of the others 11 wrong'),
+    (Id: 'sql-select-star';
+     Why: 'OFF since 2.9: 34 read in the source, 11 right; of the others 11 true but not worth a change'),
+    (Id: 'sleep-in-vcl';
+     Why: 'OFF since 2.9: 32 read in the source, 7 right; of the others 2 wrong, 22 true but not worth a change'),
+    (Id: 'same-variable-two-var-params';
+     Why: 'OFF since 2.9: 20 read in the source, 0 right'),
+    (Id: 'redundant-continue-exit';
+     Why: 'OFF since 2.9: 32 read in the source, 14 right; of the others 18 true but not worth a change'),
+    (Id: 'redundant-assigned-free';
+     Why: 'OFF since 2.9: 52 read in the source, 40 right; of the others 12 true but not worth a change'),
+    (Id: 'raw-memory-leak';
+     Why: 'OFF since 2.9: 28 read in the source, 9 right; of the others 3 wrong, 5 true but not worth a change'),
+    (Id: 'public-field';
+     Why: 'OFF since 2.9: 32 read in the source, 7 right; of the others 25 true but not worth a change'),
+    (Id: 'property-references-itself';
+     Why: 'OFF since 2.9: 25 read in the source, 3 right; of the others 20 wrong'),
+    (Id: 'overwrite-before-read';
+     Why: 'OFF since 2.9: 32 read in the source, 21 right; of the others 2 wrong, 9 true but not worth a change'),
+    (Id: 'null-compare';
+     Why: 'OFF since 2.9: 23 read in the source, 7 right; of the others 3 wrong'),
+    (Id: 'not-implemented-stub';
+     Why: 'OFF since 2.9: 22 read in the source, 12 right; of the others 7 true but not worth a change'),
+    (Id: 'not-assigned-interface';
+     Why: 'OFF since 2.9: 52 read in the source, 15 right; of the others 35 wrong'),
+    (Id: 'nil-check-after-dereference';
+     Why: 'OFF since 2.9: 32 read in the source, 25 right; of the others 6 true but not worth a change'),
+    (Id: 'missing-inherited-ctor';
+     Why: 'OFF since 2.9: 20 read in the source, 2 right; of the others 18 true but not worth a change'),
+    (Id: 'missing-begin-update';
+     Why: 'OFF since 2.9: 40 read in the source, 10 right; of the others 3 wrong, 27 true but not worth a change'),
+    (Id: 'manual-inrange';
+     Why: 'OFF since 2.9: 32 read in the source, 1 right; of the others 4 wrong, 27 true but not worth a change'),
+    (Id: 'managed-type-raw-memory';
+     Why: 'OFF since 2.9: 42 read in the source, 20 right; of the others 6 wrong, 15 true but not worth a change'),
+    (Id: 'local-shadows-field';
+     Why: 'OFF since 2.9: 31 read in the source, 16 right; of the others 9 true but not worth a change'),
+    (Id: 'is-prefix-not-boolean';
+     Why: 'OFF since 2.9: 24 read in the source, 10 right; of the others 14 true but not worth a change'),
+    (Id: 'is-always-true';
+     Why: 'OFF since 2.9: 29 read in the source, 18 right; of the others 1 wrong, 10 true but not worth a change'),
+    (Id: 'interface-holder-of-non-refcounted';
+     Why: 'OFF since 2.9: 20 read in the source, 2 right; of the others 18 true but not worth a change'),
+    (Id: 'inherited-wrong-method';
+     Why: 'OFF since 2.9: 20 read in the source, 0 right; of the others 20 true but not worth a change'),
+    (Id: 'inherited-without-ancestor';
+     Why: 'OFF since 2.9: 32 read in the source, 3 right; of the others 8 wrong, 21 true but not worth a change'),
+    (Id: 'high-response';
+     Why: 'OFF since 2.9: 32 read in the source, 11 right; of the others 5 true but not worth a change'),
+    (Id: 'hardcoded-absolute-path';
+     Why: 'OFF since 2.9: 32 read in the source, 16 right; of the others 2 wrong, 14 true but not worth a change'),
+    (Id: 'halt-in-library';
+     Why: 'OFF since 2.9: 29 read in the source, 6 right; of the others 17 true but not worth a change'),
+    (Id: 'global-form-variable';
+     Why: 'OFF since 2.9: 27 read in the source, 2 right; of the others 6 wrong, 16 true but not worth a change'),
+    (Id: 'free-of-parameter';
+     Why: 'OFF since 2.9: 24 read in the source, 0 right; of the others 1 wrong, 23 true but not worth a change'),
+    (Id: 'float-equality-comparison';
+     Why: 'OFF since 2.9: 32 read in the source, 3 right; of the others 9 wrong, 20 true but not worth a change'),
+    (Id: 'first-char-address';
+     Why: 'OFF since 2.9: 32 read in the source, 21 right; of the others 5 wrong, 6 true but not worth a change'),
+    (Id: 'file-exists-toctou';
+     Why: 'OFF since 2.9: 26 read in the source, 7 right; of the others 19 true but not worth a change'),
+    (Id: 'field-free-without-nil';
+     Why: 'OFF since 2.9: 32 read in the source, 4 right; of the others 4 wrong, 24 true but not worth a change'),
+    (Id: 'field-by-name-in-loop';
+     Why: 'OFF since 2.9: 32 read in the source, 18 right; of the others 1 wrong, 13 true but not worth a change'),
+    (Id: 'exception-escapes-thread';
+     Why: 'OFF since 2.9: 32 read in the source, 23 right; of the others 5 wrong, 3 true but not worth a change'),
+    (Id: 'empty-procedure-body';
+     Why: 'OFF since 2.9: 32 read in the source, 7 right; of the others 1 wrong, 24 true but not worth a change'),
+    (Id: 'empty-except';
+     Why: 'OFF since 2.9: 32 read in the source, 14 right; of the others 18 true but not worth a change'),
+    (Id: 'default-encoding-io';
+     Why: 'OFF since 2.9: 32 read in the source, 8 right; of the others 6 wrong, 18 true but not worth a change'),
+    (Id: 'deep-nesting';
+     Why: 'OFF since 2.9: 32 read in the source, 22 right; of the others 3 true but not worth a change'),
+    (Id: 'dataset-open-without-close';
+     Why: 'OFF since 2.9: 25 read in the source, 5 right; of the others 19 wrong'),
+    (Id: 'contradictory-condition';
+     Why: 'OFF since 2.9: 32 read in the source, 18 right; of the others 14 true but not worth a change'),
+    (Id: 'concat-in-loop';
+     Why: 'OFF since 2.9: 32 read in the source, 3 right; of the others 28 true but not worth a change'),
+    (Id: 'begin-end-pair-not-in-finally';
+     Why: 'OFF since 2.9: 32 read in the source, 22 right; of the others 5 wrong, 5 true but not worth a change'),
+    (Id: 'bare-except';
+     Why: 'OFF since 2.9: 32 read in the source, 15 right; of the others 17 true but not worth a change'),
     (Id: 'const-casing';
      Why: 'OFF since 2.8: 31450 findings in 26 code bases, 2 of 20 read in the source are right and useful; ' +
        'a naming style; the names of system headers and prefixes such as sTitle are written so on purpose'),
@@ -691,8 +812,6 @@ const
     (Id: 'index-possibly-out-of-range';
      Why: 'OFF since 2.4: 562 findings on four code bases, 5 of 61 judged true; ' +
        'the rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence (OFF too since 2.8)'),
-    (Id: 'sql-select-star';
-     Why: 'ON since 1.68: 9 findings on drag-lint, 0 on a client, its server and YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
     (Id: 'processmessages-in-handler';
      Why: 'ON since 1.68: 6 findings in 5 files on a client application, 0 on drag-lint, its server and YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
     (Id: 'boolean-flag-parameter';
@@ -883,9 +1002,9 @@ begin
     B('raise-in-finally',              'bug-patterns', 'warning', 'raise inside a finally block masks the in-flight exception');
     B('code-after-exit',               'bug-patterns', 'warning', 'Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt)');
     B('control-flow-in-finally',       'bug-patterns', 'warning', 'Exit/Break/Continue/Halt inside a finally block');
-    B('missing-inherited-ctor',        'bug-patterns', 'warning', 'Constructor without an inherited call');
+    B('missing-inherited-ctor',        'bug-patterns', 'warning', 'Constructor without an inherited call', False);
     B('missing-inherited-dtor',        'bug-patterns', 'warning', 'Destructor without an inherited call');
-    B('float-equality-comparison',     'bug-patterns', 'warning', 'Floating-point value compared with =');
+    B('float-equality-comparison',     'bug-patterns', 'warning', 'Floating-point value compared with =', False);
     B('length-zero-compare',           'bug-patterns', 'info',    'Length(s) compared to 0 -- use s = '''' / s <> ''''');
     B('string-equality-comparison',    'bug-patterns', 'info',    'String compared with = -- consider SameText/SameStr semantics', False); { OFF by default. Since 2.6 it is silent where the letter case is already settled: both sides folded to one case, a value told apart by several codes of one letter case, a command-line switch (DRagLint.Diagnostics.TextOrigin). What is left still cannot tell "meant case-insensitive, wrote =" from "meant case-sensitive, wrote =", so it stays a tool for a deliberate case-sensitivity audit; opt in via "enabled" }
     B('format-argument-count',         'bug-patterns', 'error',   'Format() argument count does not match the specifiers');
@@ -896,12 +1015,12 @@ begin
     B('try-except-swallowed',          'bug-patterns', 'warning', 'try..except swallows the exception (no raise/log)');
     B('criticalsection-not-released',  'bug-patterns', 'error',   'Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally');
     B('ui-access-in-thread',           'bug-patterns', 'warning', 'UI access (.Caption :=, .SetFocus, Application.ProcessMessages, ...) in thread code named in the same file: Execute of a class whose ancestry in that file reaches a *thread* name, or a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future or TParallel.For; never needs an index');
-    B('global-form-variable',          'bug-patterns', 'warning', 'Unit-level global variable of the form class type -- potential leak');
+    B('global-form-variable',          'bug-patterns', 'warning', 'Unit-level global variable of the form class type -- potential leak', False);
     B('unsafe-typecast-without-is',    'bug-patterns', 'warning', 'Hard cast TFoo(x) of an object reference with no guarding ''x is TFoo''; with a 1.44 index (ref_types) also T(a.b) and T(F(x)), and only when the index and the library prove both ends are classes and the cast narrows (no record casts, no upcasts)', False); { OFF by default -- heuristic; many unguarded casts are provably safe. Opt in via "enabled" }
     B('exception-constructed-but-not-raised', 'bug-patterns', 'warning', 'Exception E...Create(...) constructed as a statement but never raised');
     B('duplicate-exception-handler',   'bug-patterns', 'warning', 'Two ''on <Class>'' handlers for the same class in one try -- the second is unreachable');
     B('repeated-else-if-condition',    'bug-patterns', 'warning', 'The same condition repeats in an if/else-if chain -- the later branch is unreachable');
-    B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion');
+    B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion', False);
     B('exhaustive-enum-case',          'bug-patterns', 'warning', 'case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)', False); { OFF by default -- a case handling a subset with no else is common; opt in via "enabled" }
     B('lossy-cast',                    'bug-patterns', 'info',    'Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)', False);
 
@@ -915,7 +1034,7 @@ begin
     B('abstract-method-instantiation', 'resource-lifetime', 'warning', 'TFoo.Create on a class with an unimplemented abstract method -- raises EAbstractError (store-backed)');
 
     { --- security --- }
-    B('unsafe-shellexecute',           'security', 'error',   'A command line built at runtime: WinExec/CreateProcess with a non-literal command, or ShellExecute with runtime parameters, a non-plain verb, or an interpreter as lpFile');
+    B('unsafe-shellexecute',           'security', 'error',   'A command line built at runtime: WinExec/CreateProcess with a non-literal command, or ShellExecute with runtime parameters, a non-plain verb, or an interpreter as lpFile', False);
     B('path-traversal',                'security', 'warning', 'Concatenated path passed to a file API -- path traversal risk');
     { Was rules\hardcoded-absolute-path.scm ("any literal starting with a drive letter,
       anywhere") until 2026-08-31; the .scm pair was DELETED, not filtered, so the
@@ -926,31 +1045,31 @@ begin
       with it. Rationale lives at IsPathPortion in DRagLint.Diagnostics.AstChecks.
       THIRD TIER added 2026-09-02 (owner ruling 2): a literal reaching NO sink is
       no longer silent, it reports at info for review. See ReportOrphanLiterals. }
-    B('hardcoded-absolute-path',       'security', 'info',    'A hardcoded ABSOLUTE root -- a drive letter or a UNC lead. A COMPLETE path reaching a file/directory/ini/dataset-location sink reports at warning; a bare root at info; a literal reaching NO modelled sink at info, for review (a relative path and a bare file name + extension are allowed)');
+    B('hardcoded-absolute-path',       'security', 'info',    'A hardcoded ABSOLUTE root -- a drive letter or a UNC lead. A COMPLETE path reaching a file/directory/ini/dataset-location sink reports at warning; a bare root at info; a literal reaching NO modelled sink at info, for review (a relative path and a bare file name + extension are allowed)', False);
     B('weak-random-for-security',      'security', 'warning', 'A security-named variable is generated with System.Random (not a CSPRNG)');
     B('dfm-hardcoded-credential',      'security', 'warning', 'A credential-named DFM property (Password/Secret/ApiKey) holds a literal string');
     B('insecure-temp-file',            'security', 'warning', 'File written to a hardcoded temp path (\Temp\, C:\Temp) -- predictable/insecure location');
 
     { --- platform --- }
-    B('win64-pointer-cast',            'platform', 'warning', 'Pointer cast to a 32-bit integer type -- unsafe on Win64');
+    B('win64-pointer-cast',            'platform', 'warning', 'Pointer cast to a 32-bit integer type -- unsafe on Win64', False);
     B('nativeint-truncation',          'platform', 'warning', 'NativeInt/pointer-sized value cast to a 32-bit integer type -- truncates on Win64');
-    B('default-encoding-io',           'platform', 'warning', 'TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt', True); { OFF by default; opt in via "enabled": ["default-encoding-io"] }
+    B('default-encoding-io',           'platform', 'warning', 'TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt', False); { OFF by default; opt in via "enabled": ["default-encoding-io"] }
 
     { --- complexity (all parameterized) --- }
     B('too-many-parameters',  'complexity', 'info', 'Routine has too many parameters', True, [MkParam('threshold','int','7')]);
-    B('too-many-locals',      'complexity', 'info', 'Routine has too many local variables', True, [MkParam('threshold','int','25')]);
+    B('too-many-locals',      'complexity', 'info', 'Routine has too many local variables', False, [MkParam('threshold','int','25')]);
     { v(2026-08-10): 120 -> 250. Measured over drag-lint's own 94 files: median
       flagged body is 182 lines, p75 is 300. A threshold BELOW the median of
       what it flags is not selecting outliers, it is describing the codebase. }
     B('method-too-long',      'complexity', 'info', 'Routine body is too long', True, [MkParam('threshold','int',IntToStr(DEFAULT_METHOD_TOO_LONG))]);
-    B('deep-nesting',         'complexity', 'info', 'Nesting is too deep', True, [MkParam('threshold','int','5')]);
+    B('deep-nesting',         'complexity', 'info', 'Nesting is too deep', False, [MkParam('threshold','int','5')]);
     B('too-many-exit-points', 'complexity', 'info', 'Routine has too many Exit statements', True, [MkParam('threshold','int','5')]);
     { WARNING, not error, on the requester's own pre-authorisation: they asked for
       error and said to ship as a warning first if a corpus scan made that look
       optimistic. Enabled by DEFAULT because the CLI runs it unconditionally --
       a catalog that said 'off' while the engine fired would be two surfaces
       disagreeing about the same input. }
-    B('stat-gated-destructive', 'bug-patterns', 'warning', 'Destructive act gated on a file-existence check (a failed stat answers False)', True, []);
+    B('stat-gated-destructive', 'bug-patterns', 'warning', 'Destructive act gated on a file-existence check (a failed stat answers False)', False, []);
     { v(2026-08-10): THE COMPLEXITY THRESHOLDS WERE FLAGGING THE MEDIAN.
       Measured across drag-lint's own corpus (94 files, 2,499 findings):
 
@@ -977,8 +1096,8 @@ begin
 
     { --- firedac --- }
     B('firedac-open-execsql-mismatch', 'firedac', 'warning', 'Open vs ExecSQL does not match the SQL kind');
-    B('dataset-open-without-close',    'firedac', 'warning', 'Dataset opened without a matching Close in finally');
-    B('field-by-name-in-loop',         'firedac', 'warning', 'FieldByName called inside a loop -- cache the field');
+    B('dataset-open-without-close',    'firedac', 'warning', 'Dataset opened without a matching Close in finally', False);
+    B('field-by-name-in-loop',         'firedac', 'warning', 'FieldByName called inside a loop -- cache the field', False);
 
     { --- dead-code --- }
     B('unused-local',          'dead-code', 'hint',    'Local variable is never used');
@@ -1002,18 +1121,18 @@ begin
     B('maybe-used-before-assignment','data-flow', 'warning', 'Variable may be used before assignment: some path to the use assigns it and another does not', False);
     B('function-result-not-set','data-flow','warning', 'Function Result not assigned on every path');
     B('out-param-not-set',     'data-flow', 'warning', 'out parameter not assigned on every path', False);
-    B('overwrite-before-read', 'data-flow', 'warning', 'Value overwritten before it is read');
+    B('overwrite-before-read', 'data-flow', 'warning', 'Value overwritten before it is read', False);
     B('write-only-local',      'data-flow', 'info',    'Local assigned but never read');
     B('local-only-out-arg', 'data-flow', 'info', 'Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver''s static type (ref_types) on a method', False); { OFF: 1.46 lane t1 }
     B('dead-store-before-out-arg', 'data-flow', 'warning', 'Value overwritten by an out argument before it is read; the out mode comes from the signature, or from the receiver''s static type (ref_types) on a method', False); { OFF: 1.46 lane t1 }
     B('loop-var-after-loop',   'data-flow', 'warning', 'Loop variable used after the loop');
     B('object-leak',           'data-flow', 'warning', 'Created object is lost: no path frees it, stores it or hands it over');
     B('maybe-object-leak',     'data-flow', 'info',    'Created object may leak: some path does not free it or hand it over', False);
-    B('not-assigned-interface','data-flow', 'warning', 'Interface variable dereferenced before assignment (nil interface call)');
+    B('not-assigned-interface','data-flow', 'warning', 'Interface variable dereferenced before assignment (nil interface call)', False);
     B('double-free',           'data-flow', 'warning', 'Object freed twice on a path with no reassignment between (double free)');
 
     { --- naming (all info; two ship disabled) --- }
-    B('type-name-prefix',    'naming', 'info', 'Type name must carry the configured prefix', True,
+    B('type-name-prefix',    'naming', 'info', 'Type name must carry the configured prefix', False,
       [MkParam('class_prefix','string','T'), MkParam('exception_prefix','string','E'),
        MkParam('interface_prefix','string','I'), MkParam('pointer_prefix','string','P')]);
     B('field-name-prefix',   'naming', 'info', 'Field name must carry the configured prefix', True,
@@ -1139,7 +1258,7 @@ begin
     B('with-hides-outer-symbol', 'bug-patterns', 'warning', 'A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns'); { ON by default on the owner's explicit ruling 2026-08-30 ("Even 1 out of 100 might be really useful. I did spend a lot of time few months ago exactly because of such an error"), which WITHDREW the plan's 300-finding volume gate. The PRECISION gate stayed: the rule is silent whenever the with-target type, the member surface or the outer declaration cannot be proven, and TObject members are excluded on both sides }
     B('enum-read-inside-with', 'bug-patterns', 'warning', 'A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, the reader takes the enum value'); { ON by default (2026-09-23, INBOX-lint-rules-from-new-facts section 1).
       SINCE RESOLVER 1.8.0 the index models with scope and binds such a read to the member whenever it can type the with-target, so this rule reports only the RESIDUAL: a with-target list the resolver cannot decide (a library class, an ambiguous type name, a type that is in no index before the owner; since 2.9 such a read is left open) but this rule can, through its by-name surfaces over the project AND library indexes. It cannot flood: it needs BOTH a same-named member on a with-target AND the index's own binding of that exact identifier to an enum_value (or an open read with exactly one visible enum value of the name) -- the bare "enum read inside a with-bearing routine" population (178 sites on ORM3 CLIENT) is silent by construction, and so are scoped-enum and library enum values the index never bound. Every finding is a real name collision the compiler resolves silently. Emitted by TAstChecker.CheckWithHiding, sharing its with-target surfaces. }
-    B('unit-missing-from-uses', 'structure', 'warning', 'An identifier no declaration in scope explains but that a unit the file does not use declares in its interface -- names the unit and the uses clause to add it to (interface when the name is used there, else implementation; cycle-checked)');
+    B('unit-missing-from-uses', 'structure', 'warning', 'An identifier no declaration in scope explains but that a unit the file does not use declares in its interface -- names the unit and the uses clause to add it to (interface when the name is used there, else implementation; cycle-checked)', False);
   B('enum-bare-read-scoped', 'bug-patterns', 'warning', 'A bare name spelled like a value of a visible $SCOPEDENUMS ON enum -- warning when it binds to another symbol of that name and the types say the enum may be meant (that symbol, or the site target, is of the enum type), hint when it stays unbound and nothing else carries the name (E2003); write TEnum.Value');
        { ON by default. X4 2026-10-25; RETARGETED 2026-10-26 (owner ruling, lane XT-SCOPED) after E14 made
          the resolver decline the bare scoped read, which left the old target (an index binding to the scoped
@@ -1244,7 +1363,7 @@ begin
     { --- metrics (CK class metrics; v0.78) --- }
     B('too-many-children', 'metrics', 'info', 'Class has too many direct subclasses (NOC)', True, [MkParam('threshold','int','10')]);
     B('deep-inheritance', 'metrics', 'info', 'Class inheritance is too deep (DIT)', True, [MkParam('threshold','int','6')]);
-    B('high-response', 'metrics', 'info', 'Class response set is too large (RFC)', True, [MkParam('threshold','int',IntToStr(DEFAULT_HIGH_RESPONSE))]);
+    B('high-response', 'metrics', 'info', 'Class response set is too large (RFC)', False, [MkParam('threshold','int',IntToStr(DEFAULT_HIGH_RESPONSE))]);
     B('high-coupling', 'metrics', 'info', 'Class is coupled to too many other classes (CBO)', True, [MkParam('threshold','int','20')]);
     B('low-cohesion', 'metrics', 'info', 'Class methods lack cohesion (LCOM4)', True, [MkParam('threshold','int','26')]);
     { v0.81 coupling metrics -- OFF by default. fan-out aliases high-coupling/CBO
@@ -1260,7 +1379,7 @@ begin
     B('loop-condition-invariant', 'bug-patterns', 'warning', 'Loop condition never changes inside the body -- the loop cannot end or never runs again');
     B('for-bound-modified-in-body', 'bug-patterns', 'warning', 'For-loop bound or counter variable is modified in the body -- Delphi evaluates the bound once, so the change has no effect');
     B('infinite-loop-no-exit', 'bug-patterns', 'warning', 'Loop with a constant-true condition has no Exit/Break/raise -- it can never terminate');
-    B('redundant-continue-exit', 'dead-code', 'hint', 'Continue or Exit as the last statement of a loop or routine does nothing -- remove it');
+    B('redundant-continue-exit', 'dead-code', 'hint', 'Continue or Exit as the last statement of a loop or routine does nothing -- remove it', False);
     B('else-after-exit', 'refactoring', 'hint', 'else after a branch that ends in Exit/raise/Continue/Break -- drop the else to cut nesting (on an else-if chain arm only when every earlier arm leaves too)', False);
     B('unconditional-recursion', 'bug-patterns', 'warning', 'Routine calls itself on every path -- it recurses until the stack overflows');
     B('bad-bit-mask', 'bug-patterns', 'warning', 'Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong');
@@ -1271,7 +1390,7 @@ begin
     B('case-same-branches', 'dead-code', 'info', 'Case branches have identical bodies -- merge the labels or the branches are a copy-paste error');
     B('misleading-indentation', 'bug-patterns', 'warning', 'Statement is indented as if it were controlled by the preceding if/while/for but is not -- likely a missing begin/end');
     B('missing-const-param', 'refactoring', 'hint', 'Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may implement an interface method)', True);
-    B('local-shadows-field', 'structure', 'info', 'Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes', True);
+    B('local-shadows-field', 'structure', 'info', 'Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes', False);
     B('method-could-be-static', 'refactoring', 'hint', 'Method never uses Self or any instance member (nested routines included) -- make it a class function or a free routine (not on an RTTI-attributed method such as a DUnitX [Test])', False);
     B('large-stack-local', 'complexity', 'info', 'Local variable is very large -- it can overflow the thread stack; allocate it on the heap', True, [MkParam('threshold','int','65536')]);
     B('too-many-bool-fields', 'refactoring', 'info', 'Class has many Boolean fields -- they are probably a state machine or a set of flags in disguise', False, [MkParam('threshold','int','5')]);
@@ -1287,21 +1406,21 @@ begin
     B('free-of-owned-item', 'resource-lifetime', 'warning', 'Item freed by hand although its OwnsObjects container frees it too -- double free');
     B('mismatched-alloc-free', 'resource-lifetime', 'warning', 'Memory released by a call from a different family than the one that allocated it (GetMem/Dispose, New/FreeMem, ...) -- heap corruption');
     B('freeonterminate-then-wait', 'resource-lifetime', 'warning', 'WaitFor or Free on a thread that has FreeOnTerminate set -- the thread may already be gone');
-    B('begin-end-pair-not-in-finally', 'bug-patterns', 'warning', 'BeginUpdate/EndUpdate style pair whose closing call is missing or not in a finally -- an exception leaves the resource held');
-    B('nil-check-after-dereference', 'bug-patterns', 'warning', 'Reference is dereferenced and only afterwards tested against nil -- either the use is too early or the check is redundant');
+    B('begin-end-pair-not-in-finally', 'bug-patterns', 'warning', 'BeginUpdate/EndUpdate style pair whose closing call is missing or not in a finally -- an exception leaves the resource held', False);
+    B('nil-check-after-dereference', 'bug-patterns', 'warning', 'Reference is dereferenced and only afterwards tested against nil -- either the use is too early or the check is redundant', False);
     B('address-of-local-returned', 'bug-patterns', 'warning', 'Address of a local variable or by-value parameter is returned -- it dangles once the routine exits');
     B('constant-index-out-of-range', 'bug-patterns', 'warning', 'Literal index outside the declared array bounds (or S[0] on a 1-based string) -- range error or memory overrun');
     B('copy-paste-assignment', 'bug-patterns', 'hint', 'Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source''s type (a record or class of the unit without ancestor) has no member of the left-hand name', False);
     B('index-possibly-out-of-range', 'bug-patterns', 'warning', 'Array index not proven within the array''s range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort', False,
       [MkParam('exception_class', 'string', 'EArgumentOutOfRangeException')]);
     B('fixed-array-counter-unchecked', 'bug-patterns', 'warning', 'Step counter or copy of a count indexes a fixed-size array with no capacity check on any path -- the append overruns once the input outgrows the array', False);
-    B('exception-escapes-thread', 'bug-patterns', 'warning', 'Thread body has no top-level try..except -- an unhandled exception silently ends the thread');
+    B('exception-escapes-thread', 'bug-patterns', 'warning', 'Thread body has no top-level try..except -- an unhandled exception silently ends the thread', False);
     B('raise-in-destructor', 'bug-patterns', 'warning', 'raise inside a destructor -- an exception during cleanup aborts the rest of the teardown and leaks');
     B('network-client-without-timeout', 'security', 'warning', 'Network client created without any timeout set -- a stalled peer blocks the caller indefinitely');
     B('closure-captures-loop-local', 'bug-patterns', 'warning', 'Anonymous method captures a local assigned inside the loop and runs later -- every closure sees the last value');
     B('hides-ancestor-virtual', 'bug-patterns', 'warning', 'Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)');
     B('needless-exit', 'dead-code', 'hint', 'Exit as the last statement of a routine does nothing -- remove it');
-    B('free-of-parameter', 'resource-lifetime', 'warning', 'Free of a by-value or const parameter -- the caller''s reference now dangles');
+    B('free-of-parameter', 'resource-lifetime', 'warning', 'Free of a by-value or const parameter -- the caller''s reference now dangles', False);
     B('property-accessor-name', 'naming', 'info', 'Property accessor is not named F<Prop> / Get<Prop> / Set<Prop> -- the convention makes accessors findable', False);
     B('unused-loop-variable', 'dead-code', 'hint', 'for-loop counter is never used in the body -- the loop only repeats; check the intent', False);
     B('ancestor-not-in-project', 'project-wide', 'error', 'A form / frame / data module inherits from a class declared in no unit of the project and not in the platform library -- the project compiles only where that unit happens to be on the search path; add the unit to the .dproj / .dpr');
@@ -1323,9 +1442,9 @@ begin
     B('cycle-edge-in-include', 'project-wide', 'hint', 'A uses entry or a declaration that a uses cycle runs through is written in an include file -- drag-lint never edits an include, so `cycles --fix` cannot untangle it; write it in the .pas');
     B('upcast-then-downcast', 'project-wide', 'warning', 'TLeaf(TBase(x)) or (x as TBase) as TLeaf where x already is a TBase: the inner cast adds nothing and the outer one is unchecked narrowing; needs a 1.44 index (ref_types)');
     B('with-on-temporary', 'project-wide', 'warning', 'with TFoo.Create do where the body never frees the object and no owner takes it: the only name it had is gone, so it leaks; needs a 1.44 index (ref_types)');
-    B('interface-holder-of-non-refcounted', 'project-wide', 'warning', 'An interface variable is assigned a TComponent-like object: _AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref_types)');
+    B('interface-holder-of-non-refcounted', 'project-wide', 'warning', 'An interface variable is assigned a TComponent-like object: _AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref_types)', False);
     B('argument-narrows', 'project-wide', 'warning', 'A call passes a variable, field or function result of a wider numeric type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref_types)');
-    B('is-always-true', 'project-wide', 'warning', 'x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref_types)'); { ON (1.44 lane rulesf1): YADF 0, Loader2025 0, Micronite2027 1, a true positive read in the source }
+    B('is-always-true', 'project-wide', 'warning', 'x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref_types)', False); { ON from 1.44 to 2.8 }
     B('is-never-true', 'project-wide', 'warning', 'x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref_types), and a 1.46 parse for sealed', False);
     B('ui-access-in-thread-typed', 'project-wide', 'warning', 'Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint'); { ON since 1.47 (owner ruling a9, lane U1). }
     B('quit-from-thread', 'project-wide', 'warning', 'Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref_types) and the library index', False); { OFF: 1.47 wave 148 lane PQ. }
@@ -1334,7 +1453,7 @@ begin
     B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (contract-mandated signatures and thin forwarders are not carriers)', False);
     B('speculative-generality', 'project-wide', 'hint', 'An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default', False);
     { taint wave T2: store-backed interprocedural taint (DRagLint.Lint.TaintRules; catalogues rules\taint-*.json) }
-    B('taint-sql-injection', 'security', 'error', 'Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)');
+    B('taint-sql-injection', 'security', 'error', 'Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)', False);
     B('taint-command-injection', 'security', 'error', 'Tainted data reaches a process launch sink -- a catalogued source flows across routines into ShellExecute / CreateProcess / WinExec (CWE-78)', False);
     B('taint-path-traversal', 'security', 'warning', 'Tainted data reaches a file-system path sink -- a catalogued source flows across routines into a file / directory API (CWE-22)', False);
     { v156 TAINT-1 }

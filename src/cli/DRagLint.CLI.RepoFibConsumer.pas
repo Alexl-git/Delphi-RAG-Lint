@@ -51,7 +51,7 @@ function RunRepoFibConsumerVerb(const pRepoPath, pOutFile: string): Integer;
 implementation
 
 uses
-  DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
+  DRagLint.Core.CmdArgs, DRagLint.Core.OutputEncoding,
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
@@ -95,12 +95,6 @@ begin
   else if (pOptions.Mode = fcmDfm) and not SameText(ChangeFileExt(ExtractFileName(pOutFile), ''), pOptions.UnitName) then
     Result := '--unit "' + pOptions.UnitName + '" and --output "' + ExtractFileName(pOutFile)
       + '" must have the same name (the form is found by it)';
-end;
-
-procedure WriteAsciiFile(const pFile, pText: string);
-begin
-  CreateFolderOf(pFile);
-  TFile.WriteAllBytes(pFile, TEncoding.ASCII.GetBytes(pText));
 end;
 
 function Generate(const pRepoPath, pOutFile: string; const pOptions: TFibConsumerOptions): Integer;

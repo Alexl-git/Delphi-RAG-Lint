@@ -353,7 +353,7 @@
 	.uc twin mnuUcFile silent
 	.uc twin mnuUcOpen silent
 	.uc twin mnuUcSep silent
-	.unconnected-control default ON
+	.unconnected-control default OFF since 2.9
 	.unconnected-control severity warning
 	.xu XuOther btnXuHomonym silent: its own code uses it (index)
 	.xu btnXuRemote silent: referenced from XuUser (index)

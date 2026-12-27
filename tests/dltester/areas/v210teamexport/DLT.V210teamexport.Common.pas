@@ -195,6 +195,8 @@ begin
     Units:= Units + ['src\b\uB.pas'];
   end;
   PutProject(Project, Units);
+  { OFF by default since 2.9; the config names them for team-export and lint-all alike }
+  TFile.WriteAllText(TPath.Combine(Project, 'drag-lint-lint.json'), '{ "enabled": ["empty-except", "try-except-swallowed"] }', TEncoding.ASCII);
   if pPoint = LAST_POINT then
   begin
     var UnitFile:= TPath.Combine(Project, 'src\a\uA.pas');

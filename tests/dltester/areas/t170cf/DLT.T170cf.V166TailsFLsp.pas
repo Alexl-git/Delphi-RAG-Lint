@@ -103,8 +103,8 @@ begin
   end;
   var Fx: TC4Fx:= TC4Fx.Create('t170cftf');
   try
-    Fx.Put('Dirty.pas', 'unit Dirty;'#13#10#13#10'interface'#13#10#13#10'procedure Foo;'#13#10#13#10'implementation'#13#10#13#10'procedure Foo;'#13#10'begin'#13#10
-      + '  try'#13#10'    Foo;'#13#10'  except'#13#10'  end;'#13#10'end;'#13#10#13#10'end.'#13#10);
+    Fx.Put('Dirty.pas', 'unit Dirty;'#13#10#13#10'interface'#13#10#13#10'procedure Foo;'#13#10#13#10'implementation'#13#10#13#10'procedure Foo;'#13#10'var'#13#10'  I: Integer;'#13#10'begin'#13#10
+      + '  I:= 1;'#13#10'  I:= I;'#13#10'end;'#13#10#13#10'end.'#13#10);
     Fx.Put('notes.txt', 'hello'#13#10);
     var Out_, Err: string;
     RunOpen(Stub, Fx.Work, Uri(Fx.P('Dirty.pas')), Out_, Err);
