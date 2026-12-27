@@ -62,6 +62,12 @@ type
     /// <summary>Auto-Document reads the index by project: the engine refuses a folder for the index of a project.</summary>
     [Test]
     procedure AutoDocumentReadsTheProject;
+    /// <summary>A JSON run that failed keeps the reason the engine wrote on the error stream, and a message box shows it as text.</summary>
+    [Test]
+    procedure AFailedJsonRunKeepsItsReason;
+    /// <summary>The AI description options page shows its whole texts, also with the larger font of RAD Studio.</summary>
+    [Test]
+    procedure TheAiPageShowsItsWholeTexts;
     /// <summary>The component a line of a form file belongs to.</summary>
     [Test]
     [TestCase('form', '2,ShopForm')]
@@ -86,10 +92,12 @@ uses
   Vcl.Graphics,
   Vcl.StdCtrls,
   Winapi.Windows,
+  DragLint.Plugin.AiOptionsFrame,
   DragLint.Plugin.CodeLensCache,
   DragLint.Plugin.FontReport,
   DragLint.Plugin.IndexJob,
   DragLint.Plugin.MessageLoop,
+  DragLint.Plugin.ProcRun,
   DragLint.Plugin.ReportText,
   DragLint.Plugin.ThemeHook,
   DragLint.Plugin.WindowFit;
@@ -222,6 +230,17 @@ begin
   end;
 end;
 
+procedure TDLV290W41PluginTest.AFailedJsonRunKeepsItsReason;
+const
+  FAILED = '{"schema":"drag-lint/cli-result/1","command":"repo","exit_code":1,"lines":[]}';
+  REASON = 'repo info: not a repository';
+begin
+  Assert.AreEqual(REASON, CliResultAsText(JsonRunOutput(FAILED, REASON + #13#10)).Trim);
+  var Good: string:= FAILED.Replace('"exit_code":1', '"exit_code":0');
+  Assert.AreEqual(Good, JsonRunOutput(Good, 'a note'), 'a run that worked has no reason');
+  Assert.AreEqual('{"a":1}', CliResultAsText('{"a":1}'), 'another document stays');
+end;
+
 procedure TDLV290W41PluginTest.FindsHelpInsight;
 begin
   Assert.IsTrue(IsHelpInsightClass('THelpInsightWindowImpl'), 'RAD Studio 13');
@@ -243,6 +262,49 @@ begin
         Assert.IsTrue(Room.Height <= Text.Height, Format('%s: %d of %d', [Text.Caption, Text.Height, Room.Height]));
       end;
   finally
+    Form.Free;
+  end;
+end;
+
+procedure TDLV290W41PluginTest.TheAiPageShowsItsWholeTexts;
+const
+  IDE_FONT_POINTS = 11;
+var
+  Texts: Integer;
+  Below: Integer;
+
+  procedure Look(pParent: TWinControl);
+  begin
+    for var I: Integer:= 0 to pParent.ControlCount - 1 do
+    begin
+      var Ctl: TControl:= pParent.Controls[I];
+      if Ctl is TWinControl then Look(TWinControl(Ctl));
+      if not (Ctl is TLabel) or not TLabel(Ctl).WordWrap or (TLabel(Ctl).Caption = '') then Continue;
+      var Text: TLabel:= TLabel(Ctl);
+      Text.Canvas.Font:= Text.Font;
+      var Room: TRect:= Rect(0, 0, Text.Width, 0);
+      DrawText(Text.Canvas.Handle, Text.Caption, -1, Room, DT_CALCRECT or DT_WORDBREAK or DT_EXPANDTABS);
+      Assert.IsTrue(Room.Height <= Text.Height, Format('%s: %d of %d', [Text.Caption, Text.Height, Room.Height]));
+      var Top: Integer:= Text.ClientToScreen(Point(0, 0)).Y;
+      Assert.IsTrue(Top >= Below, 'covers the text above: ' + Text.Caption);
+      Below:= Top + Text.Height;
+      Inc(Texts);
+    end;
+  end;
+
+begin
+  Texts:= 0;
+  Below:= Low(Integer);
+  var Form: TForm:= TForm.CreateNew(nil);
+  try
+    Form.Font.Size:= IDE_FONT_POINTS;
+    Application.Handle:= Form.Handle; { a console program has none; a frame without a parent asks for it, as in RAD Studio }
+    var Page: TDLAiOptionsFrame:= TDLAiOptionsFrame.Create(Form);
+    Page.Parent:= Form;
+    Look(Page);
+    Assert.AreEqual(2, Texts, 'the key text and the privacy text');
+  finally
+    Application.Handle:= 0;
     Form.Free;
   end;
 end;
