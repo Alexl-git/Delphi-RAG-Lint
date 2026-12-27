@@ -396,10 +396,10 @@ type
   /// </remarks>
   TCycleFixHook = reference to function(pIndex: Integer; out pFix: TJSONObject): Boolean;
 
-/// <summary>The encoding a source file is read and written in: UTF-8 when it starts with the
-/// UTF-8 BOM, else the system ANSI code page (the indexer's basis).</summary>
+/// <summary>The encoding a source file is read and written in: the one TSourceFile.EncodingOf finds, UTF-8 without a BOM as
+/// an encoding of its own whose preamble is empty.</summary>
 /// <param name="pBytes">The file's raw bytes.</param>
-/// <returns>TEncoding.UTF8 or TEncoding.ANSI; not owned by the caller.</returns>
+/// <returns>The encoding; not owned by the caller.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.DecodeSource (DRagLint.Report.CyclePlan.pas)</para>
@@ -434,7 +434,9 @@ function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 /// <summary>Encodes text for a source file; the inverse of DecodeSource.</summary>
 /// <param name="pText">The text.</param>
 /// <param name="pEncoding">The file's encoding from DecodeSource.</param>
-/// <returns>The bytes, with the UTF-8 BOM first when the encoding is UTF-8.</returns>
+/// <returns>The bytes, with the BOM the file had.</returns>
+/// <exception cref="ETextNotWritten">The text holds U+FFFD (bytes of the file were not valid in its encoding), or a character that
+/// the encoding does not have.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.TRepairFile.Save (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas) (+3 more)</para>
@@ -1557,26 +1559,32 @@ begin
   Result:= pLine;
 end;
 
+var
+  GUtf8NoBom: TEncoding; // UTF-8 of a file without a BOM: its preamble is empty; owned by this unit
+
 function SourceEncodingOf(const pBytes: TBytes): TEncoding;
-const
-  CBomLen = 3;  // the UTF-8 BOM EF BB BF
-  CBomEF  = $EF;
-  CBomBB  = $BB;
-  CBomBF  = $BF;
 begin
-  Result:= if (Length(pBytes) >= CBomLen) and (pBytes[0] = CBomEF) and (pBytes[1] = CBomBB) and (pBytes[2] = CBomBF) then TEncoding.UTF8 else TEncoding.ANSI;
+  var Bom: Integer;
+  Result:= TSourceFile.EncodingOf(pBytes, Bom);
+  if (Result = TEncoding.UTF8) and (Bom = 0) then Result:= GUtf8NoBom;
 end;
 
 function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 begin
   pEncoding:= SourceEncodingOf(pBytes);
-  Result:= if pEncoding = TEncoding.UTF8 then TEncoding.UTF8.GetString(pBytes, Length(TEncoding.UTF8.GetPreamble), Length(pBytes) - Length(TEncoding.UTF8.GetPreamble)) else TEncoding.ANSI.GetString(pBytes);
+  Result:= TSourceFile.DecodeText(pBytes);
 end;
 
 function EncodeSource(const pText: string; pEncoding: TEncoding): TBytes;
+const
+  CUnreadable = #$FFFD; // what stands for bytes that are not valid in the encoding: the file's own are lost
 begin
+  if pText.Contains(CUnreadable) then
+    raise ETextNotWritten.Create('not written: the file holds a character that is not valid in its encoding and would be lost');
   Result:= pEncoding.GetBytes(pText);
-  if pEncoding = TEncoding.UTF8 then Result:= TEncoding.UTF8.GetPreamble + Result;
+  if pEncoding.GetString(Result) <> pText then
+    raise ETextNotWritten.Create('not written: the new text holds a character that the encoding of the file does not have; save the file as UTF-8 first');
+  Result:= pEncoding.GetPreamble + Result;
 end;
 
 function ReadSourceLines(const pPath: string): TArray<string>;
@@ -9134,5 +9142,11 @@ begin
     IntfOnly.Adj.Free;
   end;
 end;
+
+initialization
+  GUtf8NoBom:= TUTF8Encoding.Create(False);
+
+finalization
+  GUtf8NoBom.Free;
 
 end.

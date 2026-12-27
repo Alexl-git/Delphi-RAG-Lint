@@ -246,6 +246,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Settings, lint configs, manifests, workspace files, context defaults and code maps: programs that change different values of one file at the same moment keep each other's values. Before, the later save could drop all others.
 - A settings file that is just being replaced is no longer read as "no settings".
 - A file that is not valid JSON is never written over by a save of the IDE options pages; the message names the file. Before, the lint config, the naming presets, the "max return cases" value and the AI page replaced it by a new file.
+- `--fix` and the refactorings write the right text in files with characters outside ASCII. Before, `uppercase-compare`, `begin-end-pair-not-in-finally`, `empty-conditional`, `identical-then-else` and `unused-local` could write wrong text, and about 90 rules offered no fix in UTF-8 files.
+- A file that cannot hold the new text is refused (`REFUSED (not-written)`, exit 2); before, `?` was written (`move-member`, `change-signature`).
+- `fix: N certain, N possible` counts findings, not lines.
 
 ### Repository
 - A test run that selects no test fails and says why.

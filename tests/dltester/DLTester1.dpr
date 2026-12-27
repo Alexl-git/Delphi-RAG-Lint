@@ -1483,6 +1483,7 @@ uses
   DLT.V290other29.Shapes in 'areas\v290other29\DLT.V290other29.Shapes.pas',
   DLT.Area.V290w42 in 'areas\v290w42\DLT.Area.V290w42.pas',
   DLT.V290w42.Comments in 'areas\v290w42\DLT.V290w42.Comments.pas',
+  DLT.V290w42.Encodings in 'areas\v290w42\DLT.V290w42.Encodings.pas',
   DLT.Area.V290w43 in 'areas\v290w43\DLT.Area.V290w43.pas',
   DLT.V290w43.Rules in 'areas\v290w43\DLT.V290w43.Rules.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
