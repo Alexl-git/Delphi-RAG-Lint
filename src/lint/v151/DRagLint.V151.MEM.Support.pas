@@ -1755,7 +1755,7 @@ begin
   Args:= CallArgs(N);
   { 2.10 R3: FillChar(V, 0, SizeOf(V)) has its arguments the wrong way round: no reference is lost, but nothing is cleared either }
   var NoBytes: Boolean:= (AName = 'fillchar') and (Length(Args) > 1) and (LowerText(Args[1]) = '0');
-  if NoBytes and ((Length(Args) < 3) or (LowerText(Args[2]) = '0')) then Exit;
+  if NoBytes and (LowerText(Args[High(Args)]) = '0') then Exit;
   R:= EnclosingRoutine(N);
   for I in Targets do
   begin
@@ -2183,7 +2183,7 @@ var
     Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
-        and CanHoldPointer(Caught(S.Signature, ':\s*([\w.]+)[^:()]*$'), FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@93e5 -- REVIEWED 2026-12-26 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        and CanHoldPointer(Caught(S.Signature, ':\s*([\w.]+)[^:()]*$'), FStore, S.FileId, 0) then Exit(True);
   end;
 
   { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected. 2.9: AAlloc was, into that DC, and each object
