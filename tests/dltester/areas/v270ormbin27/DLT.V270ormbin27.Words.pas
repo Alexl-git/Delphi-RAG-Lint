@@ -83,8 +83,8 @@ begin
       FFx.Put(Name.Replace('.txt', ''), TFile.ReadAllText(TDLPaths.Repo(FIXTURE + Name)));
     Seed(REPO, SCHEMA);
     Units(FFx.P(REPO), BINARY_DIR, ['--base-units', 'on']);
-    Units(FFx.P(REPO), BOTH_DIR, []);
-    var R: TDLProcResult:= TT3.Go(FFx, ['repo', 'gen-orm-tests', '--repo', FFx.P(REPO), '--tests-dir', FFx.P(BOTH_DIR), '--apply']);
+    Units(FFx.P(REPO), BOTH_DIR, ['--stream-form', 'both']);
+    var R: TDLProcResult:= TT3.Go(FFx, ['repo', 'gen-orm-tests', '--repo', FFx.P(REPO), '--tests-dir', FFx.P(BOTH_DIR), '--stream-form', 'both', '--apply']);
     Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
   except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-25 v270 ORMBIN27: kept in FSetupError, every test asserts it is empty first
     on E: Exception do

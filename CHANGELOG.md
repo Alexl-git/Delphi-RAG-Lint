@@ -23,6 +23,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `var X:= T.Create` behind a comment with letters outside ASCII on the same line has its type; so has every inline variable of a UTF-16 file.
 - Names with letters outside ASCII are read whole: a project index holds units of such names, `reconcile-project` reports them when they are missing, calls through such a member or variable are bound, and `document` writes them whole in `Calls:`.
 
+### Field repository and ORM generator
+- **Changes that scripts will notice: new ORM units have the binary stream form only.** Without `--stream-form` and without the repository setting, `gen-orm`, `gen-dataservice` and `gen-orm-tests` write no `Writer` / `Reader` and nothing needs `MStreams` (`--stream-form both` writes them as before). `update-orm` leaves every existing unit in the form it has, adds new columns in that form and says how many units hold the older one; `--stream-form binary` changes them, as in 2.7. `--save --stream-form both` is now stored; before 2.10 it cleared the setting, so save it once more in a repository that is to keep both forms.
+- **Changes that scripts will notice: generated files keep characters above 127.** `regen-plan`, `repo ddl`, `alter-table --to-bytetag`, `gen-const`, `enum-gen`, `gen-fib-consumer` and `gen-memtable` wrote them as `?`; so did `gen-orm` / `update-orm` in a text default, now `'Stra'#$00DF'e'`. SQL and plan files are now UTF-8 without a mark, and their first line says to run them with `isql -ch UTF8`; Pascal units are UTF-8 with a mark. A file without such a character has the same bytes as before. `alter-table --to-bytetag` no longer refuses a column with such a name; a plan of 2.9 that holds a `?` for such a character stays as it is: make it again.
+- `update-orm` over units of 2.8: a domain binding of a column whose property got another name in 2.9 (`MODIFIED` is `MODIFIED_2` now) was lost without a word. The units are left as they are and the output names the column and the option that keeps the binding.
+- `update-orm` without an index (`--db`): a unit that gets its first bytes, time stamp or list column gets the unit of that type in its `uses` clause; without it the unit did not compile.
+
 ### Language server
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 

@@ -11,13 +11,14 @@ uses
   DRagLint.FieldRepo.Schema;
 
 const
-  /// <summary>The DL_META key of the stored --stream-form value; '' = both.</summary>
+  /// <summary>The DL_META key of the stored --stream-form value; '' = none stored: new units are binary, existing ones keep
+  /// their form (2.10; it was both before).</summary>
   ORM_STREAM_FORM_META_KEY = 'stream_form';
   /// <summary>The DL_META key of the stored --base-units value; '' = off.</summary>
   ORM_BASE_UNITS_META_KEY = 'base_units';
-  /// <summary>The --stream-form value that writes both stream forms (the default).</summary>
+  /// <summary>The --stream-form value that writes both stream forms (the default until 2.9).</summary>
   ORM_STREAM_FORM_BOTH = 'both';
-  /// <summary>The --stream-form value of a run that has --base-units on and names no form.</summary>
+  /// <summary>The --stream-form value that writes the binary form only; the form of new units when a run names none (2.10).</summary>
   ORM_STREAM_FORM_BINARY = 'binary';
   /// <summary>The --base-units value that writes the public base units.</summary>
   ORM_BASE_UNITS_ON = 'on';
@@ -32,8 +33,9 @@ type
 
   /// <summary>What a generator run leaves out or adds. ofoBinaryObjects: the row classes have no Writer / Reader.
   /// ofoBinaryServices: the data services send the binary form and take their helpers from uMicFieldHelpers. ofoPublicBase: the
-  /// public base units are written when absent, and the services need no Spring4D.</summary>
-  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase);
+  /// public base units are written when absent, and the services need no Spring4D. ofoKeepOld: neither the run nor the repository
+  /// names a form, so update-orm leaves each existing unit in the form it has.</summary>
+  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld);
   /// <summary>The options of one run; [] = the output of 2.6.</summary>
   TOrmFormOptions = set of TOrmFormOption;
 
@@ -46,11 +48,31 @@ type
   end;
 
 /// <summary>The options of a run from the two command line values or settings.</summary>
-/// <param name="pStreamForm">both, services or binary; '' = both, or binary with pBaseUnits on.</param>
+/// <param name="pStreamForm">both, services or binary; '' = binary, and with pBaseUnits off also ofoKeepOld.</param>
 /// <param name="pBaseUnits">on or off; '' = off.</param>
 /// <returns>The options.</returns>
 /// <exception cref="EOrmFormError">An unknown value, or base units together with another form than binary.</exception>
 function OrmFormOptions(const pStreamForm, pBaseUnits: string): TOrmFormOptions;
+
+/// <summary>The options update-orm uses for one existing unit.</summary>
+/// <param name="pClassText">The text of the row class unit of the table; '' = there is none.</param>
+/// <param name="pUnitText">The text of the unit itself (interface, class, client or server unit).</param>
+/// <param name="pForm">The options of the run.</param>
+/// <returns>pForm when it has no ofoKeepOld. Else the form the units are in: the row class counts as old while it has Writer or
+/// Reader, or no BinWrite yet; a unit is old for the services while it names MStreams or its stream class and not the binary
+/// form, and follows the row class when it names neither. Comments and strings do not count.</returns>
+function OrmKeptForm(const pClassText, pUnitText: string; pForm: TOrmFormOptions): TOrmFormOptions;
+
+/// <summary>True when a unit still holds the older stream form.</summary>
+/// <param name="pText">The text of the unit.</param>
+/// <returns>True when its code names MStreams or its stream class, outside of comments and strings.</returns>
+function OrmHoldsOldForm(const pText: string): Boolean;
+
+/// <summary>The units of a folder that still hold the older stream form.</summary>
+/// <param name="pDir">The folder; '' or a missing one gives nothing.</param>
+/// <param name="pLeftOut">Full paths of the units that do not count: those the run writes.</param>
+/// <returns>Their full paths; only names of generated units (u.. and i..) are read.</returns>
+function OrmOldFormUnits(const pDir: string; const pLeftOut: TArray<string>): TArray<string>;
 
 /// <summary>A row class unit without the MStreams methods Writer and Reader.</summary>
 /// <param name="pText">The unit with regions 18 / 19 in place.</param>
@@ -118,6 +140,7 @@ const
   METHODS: array [0 .. 1] of string = ('Writer', 'Reader');
   METHOD_REGIONS: array [0 .. 1] of string = ('10', '11');
   WAY_OUT = 'move it into BinWrite / BinRead of a descendant or delete it, and run again';
+  PAT_OLD_UNIT = '(?i)\b(?:MStreams|' + OLD_STREAM + ')\b';
 
 type
   { a part of a text: the first character and the one behind the last (1-based) }
@@ -164,7 +187,7 @@ begin
   if (pBaseUnits <> '') and not MatchText(pBaseUnits, [ORM_BASE_UNITS_ON, ORM_BASE_UNITS_OFF]) then
     raise EOrmFormError.CreateFmt('--base-units takes %s or %s, not %s', [ORM_BASE_UNITS_ON, ORM_BASE_UNITS_OFF, pBaseUnits]);
   var Public0: Boolean:= SameText(pBaseUnits, ORM_BASE_UNITS_ON);
-  var Name: string:= if pStreamForm <> '' then pStreamForm else if Public0 then ORM_STREAM_FORM_BINARY else ORM_STREAM_FORM_BOTH;
+  var Name: string:= if pStreamForm <> '' then pStreamForm else ORM_STREAM_FORM_BINARY;
   var Index: Integer:= IndexText(Name, FORM_NAMES);
   if Index < 0 then
     raise EOrmFormError.CreateFmt('--stream-form takes both, services or binary, not %s', [pStreamForm]);
@@ -172,7 +195,54 @@ begin
   if Public0 and not SameText(Name, ORM_STREAM_FORM_BINARY) then
     raise EOrmFormError.CreateFmt('--base-units on needs --stream-form binary (it is %s): the public base units have no Writer / Reader', [Name]);
   if Public0 then
-    Include(Result, ofoPublicBase);
+    Include(Result, ofoPublicBase)
+  else if pStreamForm = '' then
+    Include(Result, ofoKeepOld);
+end;
+
+function OrmHoldsOldForm(const pText: string): Boolean;
+begin
+  { most units name neither: the scan for comments and strings is for the others }
+  Result:= TRegEx.IsMatch(pText, PAT_OLD_UNIT) and TRegEx.IsMatch(CodeOnly(pText), PAT_OLD_UNIT);
+end;
+
+function OrmKeptForm(const pClassText, pUnitText: string; pForm: TOrmFormOptions): TOrmFormOptions;
+var
+  OldObject: Boolean;
+  OldService: Boolean;
+begin
+  if ofoKeepOld not in pForm then
+    Exit(pForm);
+  if pClassText = '' then
+    OldObject:= OrmHoldsOldForm(pUnitText)
+  else
+  begin
+    var Code: string:= CodeOnly(pClassText);
+    OldObject:= TRegEx.IsMatch(Code, '(?i)\bfunction\s+(?:\w+\s*\.\s*)?(?:Writer|Reader)\s*\([^)]*\b' + OLD_STREAM + '\b') or
+      not TRegEx.IsMatch(Code, '(?i)\bprocedure\s+BinWrite\b');
+  end;
+  if TRegEx.IsMatch(CodeOnly(pUnitText), '(?i)\b(?:msfBinary|' + ORM_FIELD_HELPER_UNIT + ')\b') then
+    OldService:= False
+  else
+    OldService:= OldObject or OrmHoldsOldForm(pUnitText);
+  Result:= [];
+  if not OldObject then
+    Include(Result, ofoBinaryObjects);
+  if not OldService then
+    Include(Result, ofoBinaryServices);
+end;
+
+function OrmOldFormUnits(const pDir: string; const pLeftOut: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  if (pDir = '') or not TDirectory.Exists(pDir) then
+    Exit;
+  for var FileName: string in TDirectory.GetFiles(pDir, '*' + PASCAL_EXT) do
+    if CharInSet(TPath.GetFileName(FileName)[1], ['u', 'U', 'i', 'I']) and not MatchText(FileName, pLeftOut) and
+      OrmHoldsOldForm(ReadSourceFileText(FileName)) then
+    begin
+      Result:= Result + [FileName];
+    end;
 end;
 
 { the /// block above the line pAt starts; First = Behind when there is none }
@@ -470,20 +540,23 @@ procedure CheckOrmFormBase(const pDirs: TArray<string>; pForm: TOrmFormOptions);
 var
   FileName: string;
 begin
+  var ByDefault: string:= if ofoKeepOld in pForm then ' (the default since 2.10)' else '';
   FileName:= if ofoBinaryObjects in pForm then OrmBaseUnitFile(OBJECT_BASE_UNIT, pDirs) else '';
   if (FileName <> '') and TRegEx.IsMatch(CodeOnly(ReadSourceFileText(FileName)),
     '(?i)\bfunction\s+(?:Writer|Reader)\s*\([^)]*\)\s*:\s*boolean\s*;\s*virtual\s*;\s*abstract\b') then
   begin
-    raise EOrmFormError.CreateFmt('--stream-form binary: %s still declares Writer / Reader abstract, so a class without them could not be ' +
-      'created. Give both a body that raises an error (or remove them) first; nothing was written', [FileName]);
+    raise EOrmFormError.CreateFmt('--stream-form binary%s: %s still declares Writer / Reader abstract, so a class without them could not be ' +
+      'created. Give both a body that raises an error (or remove them) first, or keep the older form with --stream-form both; ' +
+      'nothing was written', [ByDefault, FileName]);
   end;
   FileName:= if ofoBinaryServices in pForm then OrmBaseUnitFile(INTERFACE_UNIT, pDirs) else '';
   if FileName = '' then
     Exit;
   var Code: string:= CodeOnly(ReadSourceFileText(FileName));
   if not (TRegEx.IsMatch(Code, '(?i)\bfunction\s+WriteTo\b') and TRegEx.IsMatch(Code, '(?i)\bfunction\s+ReadFrom\b')) then
-    raise EOrmFormError.CreateFmt('--stream-form: IMicObject in %s declares no WriteTo / ReadFrom, which the data services call in the ' +
-      'binary form. Add both to the interface first; nothing was written', [FileName]);
+    raise EOrmFormError.CreateFmt('--stream-form binary or services%s: IMicObject in %s declares no WriteTo / ReadFrom, which the data ' +
+      'services call in the binary form. Add both to the interface first, or keep the older form with --stream-form both; nothing was ' +
+      'written', [ByDefault, FileName]);
 end;
 
 function OrmStreamCallers(const pDir: string; const pTables, pPlanned: TArray<string>): TArray<string>;
@@ -494,7 +567,8 @@ begin
   if (pDir = '') or not TDirectory.Exists(pDir) then
     Exit;
   var Generated: TRegEx:= TRegEx.Create('(?i)\b[IT]mc(?:' + string.Join('|', pTables) + ')\b');
-  var Calls: TRegEx:= TRegEx.Create('(?i)(?<!\w)(function\s+)?\w+(?:\([^()]*\))?\s*\.\s*(?:Writer|Reader)\s*\(');
+  { 2.10: also behind a cast, `(Row as TmcA).Writer(S)` }
+  var Calls: TRegEx:= TRegEx.Create('(?i)(?<!\w)(function\s+)?(?:\w+(?:\([^()]*\))?|\([^()]*\))\s*\.\s*(?:Writer|Reader)\s*\(');
   for var FileName: string in TDirectory.GetFiles(pDir, '*' + PASCAL_EXT) do
   begin
     if MatchText(FileName, pPlanned) then

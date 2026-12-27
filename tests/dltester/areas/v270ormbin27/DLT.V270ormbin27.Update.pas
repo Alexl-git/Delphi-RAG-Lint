@@ -26,8 +26,9 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Deletes the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>Control: without the option the units have both forms, and --stream-form both is the same as no option.</summary>
-    [Test] procedure DefaultHasBothForms;
+    /// <summary>Without the option new units have the binary form only, the same text as with --stream-form binary (2.10; both forms
+    /// before). Control: --stream-form both still writes both.</summary>
+    [Test] procedure DefaultIsBinary;
     /// <summary>An updated project equals one generated in the binary form; no unit names MStreams; a second run changes nothing.</summary>
     [Test] procedure UpdateEqualsNew;
     /// <summary>With an index that knows MStreams the unit goes too, although it declares the names that moved to uMicFieldHelpers; a
@@ -45,7 +46,7 @@ type
     [Test] procedure HandCodeInClient;
     /// <summary>Another unit that calls Writer of a generated class is named with file and line.</summary>
     [Test] procedure CallersAreNamed;
-    /// <summary>--save stores the form for later runs; both clears it.</summary>
+    /// <summary>--save stores the form for later runs, both as well as binary.</summary>
     [Test] procedure SettingIsSaved;
     /// <summary>Unknown values and base units with another form than binary are refused, nothing is written.</summary>
     [Test] procedure WrongValuesAreRefused;
@@ -115,14 +116,16 @@ begin
   Result:= TRegEx.Matches(pText, PAT_OLD_METHODS).Count;
 end;
 
-procedure TDLV270OrmBinUpdate.DefaultHasBothForms;
+procedure TDLV270OrmBinUpdate.DefaultIsBinary;
 const
   PAT_GUID = '\{[0-9A-F]{8}-[0-9A-F-]{27}\}';
 begin
-  Make('named');
+  Make('both');
+  Assert.AreEqual(BOTH_METHODS, Methods(FRig.Text('both' + U_PAS)), 'control');
+  Assert.Contains(FRig.Text('both' + BASE_PAS), 'TABZMemoryStream');
+  FRig.Generate('named', [OPT_FORM, BINARY]);
   FRig.Generate('plain', []);
-  Assert.AreEqual(BOTH_METHODS, Methods(FRig.Text('plain' + U_PAS)));
-  Assert.Contains(FRig.Text('plain' + BASE_PAS), 'TABZMemoryStream');
+  Assert.AreEqual(0, Methods(FRig.Text('plain' + U_PAS)));
   for var FileName: string in TDirectory.GetFiles(FRig.P('plain'), '*.*', TSearchOption.soAllDirectories) do
     Assert.AreEqual(TRegEx.Replace(TFile.ReadAllText(FileName), PAT_GUID, ''),
       TRegEx.Replace(TFile.ReadAllText(FileName.Replace('\plain\', '\named\')), PAT_GUID, ''), False, FileName);
@@ -268,6 +271,8 @@ end;
 procedure TDLV270OrmBinUpdate.SettingIsSaved;
 begin
   Make('saved');
+  var Unset: string:= FRig.P('unset.dlrepo');
+  TFile.Copy(FRig.Repo, Unset, True);
   try
     var R: TDLProcResult:= Run('saved', [OPT_FORM, BINARY, '--save', '--apply']);
     Assert.Contains(R.Both, 'repository setting stream_form = binary');
@@ -275,11 +280,14 @@ begin
     Assert.IsTrue(R.Both.Contains('0 new, 0 changed'), Copy(R.Both, 1, MSG_LEN));
     FRig.Generate('saved2', []);
     Assert.AreEqual(0, Methods(FRig.Text('saved2' + U_PAS)));
+    R:= Run('saved', [OPT_FORM, 'both', '--save', '--apply']);
+    Assert.Contains(R.Both, 'repository setting stream_form = both');
+    FRig.Generate('saved3', []);
+    Assert.AreEqual(BOTH_METHODS, Methods(FRig.Text('saved3' + U_PAS)), 'both is stored too');
   finally
-    Run('saved', [OPT_FORM, 'both', '--save', '--apply']);
+    { back to no setting }
+    TFile.Copy(Unset, FRig.Repo, True);
   end;
-  FRig.Generate('saved3', []);
-  Assert.AreEqual(BOTH_METHODS, Methods(FRig.Text('saved3' + U_PAS)), 'both clears the setting');
 end;
 
 procedure TDLV270OrmBinUpdate.WrongValuesAreRefused;

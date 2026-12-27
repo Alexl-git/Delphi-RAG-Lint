@@ -294,7 +294,7 @@ such as `, //OldTypes,`, does not count); the run
 lists `skipped <file>: regions 18 / 19 not inserted: <why>` (not a REFUSED, the exit code is unchanged).
 Field order is wire format: a column added, removed or renamed changes it -- deploy SERVER and CLIENT together.
 
-### One stream form, no MStreams: `--stream-form` (2.7)
+### One stream form, no MStreams: `--stream-form` (2.7; `binary` is the default since 2.10)
 
 A generated class can write itself in two ways: with the MStreams methods `Writer` / `Reader` (regions 10 / 11) and in
 the binary form with `BinWrite` / `BinRead` (regions 18 / 19). `--stream-form` says which of them the units have. It is
@@ -302,16 +302,27 @@ an option of `gen-orm`, `update-orm`, `gen-dataservice` and `gen-orm-tests`:
 
 | value | row classes `u<T>` | `u<T>_CLIENT`, `uMicClientDataService` | `u<T>_SERVER` |
 |---|---|---|---|
-| `both` (default) | `Writer` / `Reader` and the binary form | `Writer` / `Reader` | helper routines of `MStreams` |
+| `both` (default until 2.9) | `Writer` / `Reader` and the binary form | `Writer` / `Reader` | helper routines of `MStreams` |
 | `services` | unchanged | `WriteTo` / `ReadFrom` with `msfBinary` | helper routines of `uMicFieldHelpers` |
-| `binary` | the binary form only | as `services` | as `services` |
+| `binary` (default since 2.10) | the binary form only | as `services` | as `services` |
 
 With `binary` no unit names `MStreams`, `TABZMemoryStream` or `uMicStreamFields`; a stream column has the type
 `TMemoryStream`. `uMicFieldHelpers` (`NewName`, `Get1Byte`, `Set1Byte`, `GetBytes`, `SetBytes`, `LoadImageField`,
 `SaveImageField`) is written once when a unit needs it and it is absent. The bytes of the binary form are the same as
-before. `--save --apply` stores the value as the repository setting `stream_form` for every later run; `both` clears it.
+before. `--save --apply` stores the value as the repository setting `stream_form` for every later run (2.10: `both` too;
+until 2.9 `both` cleared the setting, so save it once more in a repository that is to stay with both forms).
 
-**What `update-orm` does with an existing unit.** It removes the declaration of both methods with the documentation
+**Without the option and without a setting (2.10):**
+
+- A unit written anew has the binary form only: `gen-orm`, `gen-dataservice`, `gen-orm-tests`, also when the file exists
+  and is generated again. In a folder with units of the older form the output says how many of them this run replaces
+  and how many stay beside it. `gen-dataservice` warns when `uMicClientDataService` still sends through `Writer` / `Reader`.
+- `update-orm` leaves each existing unit in the form it has, table by table: new columns get both forms where the unit has
+  both. The output says how many units hold the older form, a dry run says it at each unit, and `--json` has
+  `"stream_form_kept": true` there. No method disappears without `--stream-form binary` or the setting.
+- A server and a client of one table must have the same form: update or generate them together.
+
+**What `update-orm --stream-form binary` does with an existing unit.** It removes the declaration of both methods with the documentation
 drag-lint wrote, and their bodies with regions 10 / 11. It changes the stream lines of a client unit when they are the
 generated ones. Hand code is never removed. In each of these cases the unit keeps both methods, one line of the output
 says why, and an `--apply` run ends with exit code 4:
@@ -330,8 +341,9 @@ the text of an edited region together with the method; the other cases are not c
 `Reader` in another unit of the given folders is listed as `hand code <file>(<line>): calls ...`. When something else in
 a unit still needs `MStreams`, the unit stays in the `uses` clause.
 
-The run stops before it writes anything when `uMicObjectBase` still declares `Writer` / `Reader` as `abstract` (a class
-without them could not be created), or when `IMicObject` has no `WriteTo` / `ReadFrom`.
+A run that writes the binary form stops before it writes anything when `uMicObjectBase` still declares `Writer` / `Reader`
+as `abstract` (a class without them could not be created), or when `IMicObject` has no `WriteTo` / `ReadFrom`. Change the
+base unit, or keep the older form with `--stream-form both`.
 
 ### Stored field events in the units: `--field-events on` (2.9)
 
@@ -480,7 +492,7 @@ now write and read these columns in `DefineProperties` (regions 16 / 17), as the
 `update-orm` once to give the regions to older units. A class with a `DefineProperties` of its own keeps it, and the run
 names the columns it has to write itself.
 
-A stream column (type `TABZMemoryStream` in the repository, `TMemoryStream` with `--stream-form binary`) is saved with
+A stream column (type `TABZMemoryStream` in the repository and with `--stream-form both`, else `TMemoryStream`) is saved with
 `TFDParam.LoadFromStream`; until 2.6 its `Save` ended in an access violation. An empty stream is saved as NULL where the column
 allows NULL.
 
@@ -945,7 +957,7 @@ drag-lint repo check-const (--repo <file> | --project <project file>) --unit-fil
   hand-tuned fill code 21.8 / 23.9 ms, pre-filled data module 12.7 / 12.3 ms, a lookup in the constant array alone
   0.3 / 0.4 ms. Use the arrays where a dataset is not needed, the data module where it is. The fill procedures an
   early 1.53 build offered (`--memtable`) are gone.
-* **Deterministic.** The same repository gives the same bytes (7-bit ASCII, CRLF), the form included (two
+* **Deterministic.** The same repository gives the same bytes (CRLF; 7-bit ASCII, or UTF-8 with a mark when a name holds a character above 127, 2.10), the form included (two
   uninitialised padding bytes in FireDAC's stream header are set to zero).
 * `--dry-run` prints the row count per table and writes nothing.
 

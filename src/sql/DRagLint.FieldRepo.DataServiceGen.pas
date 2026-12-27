@@ -103,7 +103,8 @@ type
     /// bindings. SaveSetting saves them (gen-orm, update-orm, gen-dataservice).</summary>
     DomainBinds: TArray<string>;
     /// <summary>2.7 ORMBIN27: the stream form of the generated units (--stream-form both|services|binary); gen-orm, update-orm,
-    /// gen-dataservice and gen-orm-tests. '' = the repository setting stream_form, else both. SaveSetting saves it.</summary>
+    /// gen-dataservice and gen-orm-tests. '' = the repository setting stream_form; without one a new unit gets the binary form
+    /// and update-orm leaves each existing unit in the form it has (2.10; both before). SaveSetting saves it.</summary>
     StreamForm: string;
     /// <summary>2.7 ORMBIN27: on writes the public base units that are absent (--base-units on|off); the same verbs. '' = the
     /// repository setting base_units, else off. SaveSetting saves it.</summary>
@@ -184,6 +185,7 @@ function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.RuleCatalog, // dl:unit DRagLint.Lint.RuleCatalog accepted -- the default limit of method-too-long has one source
   DRagLint.Lint.MarkerHash,
@@ -414,6 +416,13 @@ begin
       begin
         if pSkipped <> nil then
           pSkipped.Add(Format('%s: base unit already present (%s), not planned', [BaseUnit + ORM_FILE_EXT, Where]));
+        { 2.10: the new row classes have no Writer / Reader; a base that calls them fails when the first object is sent }
+        if (pSkipped <> nil) and (ofoBinaryObjects in pForm) and not Server and TFile.Exists(Where) and
+          OrmHoldsOldForm(ReadSourceFileText(Where)) then
+        begin
+          pSkipped.Add(Where + ': WARNING, it sends objects with Writer / Reader (MStreams), which a class in the binary form does not ' +
+            'have: run repo update-orm --client-dir <folder> --stream-form services, or generate with --stream-form both');
+        end;
         Continue;
       end;
       PasText.Clear;
@@ -536,6 +545,8 @@ begin
           pOut.Add('  region ' + S + ' line(s) of the body differ');
         for S in C.FormChanges do
           pOut.Add('  stream form: ' + S);
+        if C.FormKept then
+          pOut.Add('  stream form: the older one (MStreams) is kept');
         for S in C.UsesChanges do
           pOut.Add('  ' + S);
         for S in C.CallerFixes do
@@ -644,8 +655,9 @@ begin
     pOptions.SaveForm:= osfCurrent;
 end;
 
-{ 2.7 ORMBIN27: --save writes the two options the run was given; the default values clear the settings. Base units on keep the
-  binary form with them, so that turning them off later does not bring Writer / Reader back }
+{ 2.7 ORMBIN27: --save writes the two options the run was given; base units off clears its setting. Base units on keep the binary
+  form with them, so that turning them off later does not bring Writer / Reader back. 2.10: both is stored too, no setting means
+  another thing now }
 procedure SaveFormSettings(pRw: TFDConnection; const pOptions: TOrmVerbOptions; pOut: TStrings);
 
   procedure Store(const pKey, pValue, pDefault: string);
@@ -662,7 +674,7 @@ begin
   var StreamForm: string:= pOptions.StreamForm;
   if (StreamForm = '') and SameText(pOptions.BaseUnits, ORM_BASE_UNITS_ON) then
     StreamForm:= ORM_STREAM_FORM_BINARY;
-  Store(ORM_STREAM_FORM_META_KEY, StreamForm, ORM_STREAM_FORM_BOTH);
+  Store(ORM_STREAM_FORM_META_KEY, StreamForm, '');
   Store(ORM_BASE_UNITS_META_KEY, pOptions.BaseUnits, ORM_BASE_UNITS_OFF);
 end;
 
@@ -706,6 +718,42 @@ begin
   Events.Binds:= pBinds;
   Events.Form:= pOptions.Form;
   PlanFieldEvents(pConn, Events, pPlan, pSkipped);
+end;
+
+{ 2.10: nothing names a stream form: says what that means for the units that hold the older one. update-orm keeps them; a unit that
+  is generated anew is binary only, also when the file on disk had both forms. pOptions with the settings applied }
+procedure NameOlderForm(const pOptions: TOrmVerbOptions; const pPlan: TArray<TOrmFileChange>; pOut: TStrings);
+const
+  WAYS = 'since 2.10 only new units are binary by default; --stream-form binary changes these units too (--save keeps the choice)';
+var
+  Kept, Replaced: Integer;
+  Planned: TArray<string>;
+begin
+  if (ofoKeepOld not in pOptions.Form) or pOptions.Json then
+    Exit;
+  Kept:= 0;
+  Replaced:= 0;
+  Planned:= nil;
+  for var Change: TOrmFileChange in pPlan do
+  begin
+    Planned:= Planned + [Change.FileName];
+    if Change.FormKept then
+      Inc(Kept)
+    else if OrmHoldsOldForm(Change.OldText) and not OrmHoldsOldForm(Change.NewText) then
+      Inc(Replaced);
+  end;
+  if Kept > 0 then
+    pOut.Add(Format('stream form: %d unit(s) hold the older form (MStreams, Writer / Reader) and keep it; %s', [Kept, WAYS]));
+  if SameText(pOptions.Sub, 'update-orm') then
+    Exit;
+  if Replaced > 0 then
+    pOut.Add(Format('stream form: %d existing unit(s) hold the older form (MStreams, Writer / Reader); the new ones have the binary form ' +
+      'only -- use --stream-form both to write both forms', [Replaced]));
+  Kept:= Length(OrmOldFormUnits(pOptions.CodeDir, Planned));
+  if Kept > 0 then
+    pOut.Add(Format('stream form: %d other unit(s) in %s hold the older form (MStreams, Writer / Reader); the units of this run have the ' +
+      'binary form only, code that calls their Writer / Reader does not compile -- use --stream-form both until all units change', [Kept,
+      pOptions.CodeDir]));
 end;
 
 function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;
@@ -763,6 +811,7 @@ begin
             Exit;
           PlanEvents(Conn, Opts, Binds, Plan, Skipped);
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
+          NameOlderForm(Opts, Plan, pOut);
           ReportPlan(pOptions, Plan, Skipped, pOut);
         end;
         Result:= ExitCodeOf(pOptions, Skipped);

@@ -1369,7 +1369,8 @@ type
     procedure GenerateBaseUnit(pServer: Boolean; pOut: TStringList);
     /// <summary>Supplies the GUID of a new interface; nil = CreateGUID. Tests pin it.</summary>
     property GuidProvider: TFunc<TGUID> read FGuidProvider write FGuidProvider;
-    /// <summary>2.7 ORMBIN27: the stream form of the run (--stream-form, --base-units). [] (the default) writes both forms.</summary>
+    /// <summary>2.7 ORMBIN27: the stream form of the run (--stream-form, --base-units). [] writes both forms; the command line
+    /// sets the binary form when nothing is named (2.10).</summary>
     property Form: TOrmFormOptions read FForm write FForm;
     /// <summary>2.7: what the last UpdateRegions removed or rewrote for Form, one line each.</summary>
     property FormChanges: TArray<string> read FFormChanges;
@@ -1525,6 +1526,8 @@ type
     CallerFixes: TArray<string>;
     /// <summary>update-orm --stream-form (2.7): one line per thing removed or rewritten for the binary form.</summary>
     FormChanges: TArray<string>;
+    /// <summary>update-orm (2.10): the unit holds the older stream form and keeps it, because nothing names a form.</summary>
+    FormKept: Boolean;
   end;
 
 /// <summary>True when a line opens a numbered region: a '{$REGION' named DB-RAD or DLFR and an ORM id, nothing else
@@ -7302,6 +7305,8 @@ var
   HandScan: TOrmHandCodeScan;
   { 2.7 ORMBIN27: every table and unit of the run }
   AllTables, AllFiles: TArray<string>;
+  { 2.10: the row class unit of table T, which says in which stream form its units are }
+  ClassText: string;
 
   function StreamHelperNeeded(pPlan: TList<TOrmFileChange>): Boolean;
   var
@@ -7355,6 +7360,7 @@ var
     OldL:= ReadUnitText(pFile);
     SetFiles:= SetFiles + [pFile];
     AllFiles:= AllFiles + [pFile];
+    Gen.Form:= OrmKeptForm(ClassText, OldL, pForm);
     Refusal:= EarlyRefusal(OldL);
     if Refusal <> '' then
       pSkipped.Add(pFile + ': ' + Refusal);
@@ -7395,6 +7401,7 @@ var
       Change.Regions:= Gen.ChangedRegions;
       Change.UsesChanges:= Gen.UsesChanges;
       Change.FormChanges:= Gen.FormChanges;
+      Change.FormKept:= (ofoKeepOld in pForm) and OrmHoldsOldForm(NewL);
       SetPlan:= SetPlan + [Change];
     except
       on E: EOrmRegionError do
@@ -7478,12 +7485,18 @@ begin
   Gen.UnitResolver:= pResolver;
   Gen.EnumSource:= OrmEnumSourceFile([pCodeDir]);
   try
-    CheckOrmFormBase([pCodeDir, pServerDir, pClientDir], pForm);
+    { with ofoKeepOld no unit changes its form, so the base units need not fit the other one }
+    if ofoKeepOld not in pForm then
+      CheckOrmFormBase([pCodeDir, pServerDir, pClientDir], pForm);
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     for T in CheckedTables(Gen, pTables) do
     begin
       Gen.LoadTable(T);
       Ident:= OrmIdentifier(T);
+      ClassText:= '';
+      var ClassFile: string:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
+      if (ofoKeepOld in pForm) and TFile.Exists(ClassFile) then
+        ClassText:= ReadUnitText(ClassFile);
       { TableTools would empty every region of such a table; update-orm leaves it alone }
       if Gen.FieldCount = 0 then
       begin
@@ -7508,12 +7521,12 @@ begin
       HandScan.AddFolder(Dir);
     HandScan.Run(pSkipped);
     { 2.7 ORMBIN27: the shared base units follow the form too; whoever calls Writer / Reader is named }
-    if ofoBinaryServices in pForm then
+    if [ofoBinaryServices, ofoKeepOld] * pForm = [ofoBinaryServices] then
     begin
       SharedBase(ORM_CLIENT_BASE_UNIT, pClientDir);
       SharedBase(ORM_SERVER_BASE_UNIT, pServerDir);
     end;
-    if ofoBinaryObjects in pForm then
+    if [ofoBinaryObjects, ofoKeepOld] * pForm = [ofoBinaryObjects] then
       for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
         pSkipped.AddStrings(OrmStreamCallers(Dir, AllTables, AllFiles));
     { v166 ORMSF166: regions 10 / 11 put uMicStreamFields into a unit's uses clause; like gen-orm, plan the helper once when it is in neither the code folder nor the index (an existing one is never touched) }
