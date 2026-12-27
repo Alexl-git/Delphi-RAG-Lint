@@ -10969,7 +10969,8 @@
       "title": "Form rules in one category: visual",
       "group": "linting",
       "owner": "ENGINE",
-      "status": "experimental",
+      "status": "shipped",
+      "since": "2.10.0",
       "summary": "The form rules about what the user meets (cut text, covered control, Tab order, label accelerator) stand in the category visual",
       "intro": "Read this to see which rules the category visual holds, which related rules stay elsewhere and what the move means for a configuration.",
       "help": {
@@ -22808,7 +22809,8 @@
       "title": "Texts that do not fit their control (two rules)",
       "group": "linting",
       "owner": "ENGINE",
-      "status": "experimental",
+      "status": "shipped",
+      "since": "2.10.0",
       "summary": "Reports labels, buttons, check boxes and group boxes whose text does not fit the size stored in the form file, with the pixels that are lost and the cause",
       "intro": "Read this to see how the two rules measure a text, what they leave out, and what they found in real forms.",
       "help": {
@@ -27197,6 +27199,7 @@
       "group": "refactoring",
       "owner": "ENGINE",
       "status": "experimental",
+      "since": "2.10.0",
       "summary": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
       "intro": "Use this after Form Check has reported cut texts. form-realign moves labels and fields apart, keeps columns together, and widens the group box or panel around them. It checks its own plan before it shows it: nothing else may become cut or overlap. What it cannot repair is listed with the reason. The form itself keeps its size unless you give a limit.",
       "help": {

@@ -66,7 +66,7 @@ begin
   finally
     TVisualSharing.Close;
   end;
-  Assert.AreEqual(0, Length(Hold.Run.Tree.Forms), 'forms of an empty project');
+  Assert.AreEqual<NativeInt>(0, Length(Hold.Run.Tree.Forms), 'forms of an empty project');
 end;
 
 initialization

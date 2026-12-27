@@ -3,7 +3,8 @@
   "title": "Texts that do not fit their control (two rules)",
   "group": "linting",
   "owner": "ENGINE",
-  "status": "experimental",
+  "status": "shipped",
+  "since": "2.10.0",
   "summary": "Reports labels, buttons, check boxes and group boxes whose text does not fit the size stored in the form file, with the pixels that are lost and the cause",
   "intro": "Read this to see how the two rules measure a text, what they leave out, and what they found in real forms.",
   "help": {

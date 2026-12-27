@@ -247,7 +247,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
 | [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |
-| [Form rules in one category: visual](visual-rules) | `rules` | experimental |
+| [Form rules in one category: visual](visual-rules) | `rules` |  |
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
 | [Format Whole Project with YADF](Format-Whole-Project-with-YADF) | drag-lint > Format Whole Project with YADF...; `format`; `index` |  |
 | [Format with YADF](Format-with-YADF) | drag-lint > Format with YADF; `format` |  |
@@ -350,7 +350,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Text hygiene rules with a gated fix](v167-rc-f2) | `lint`; `lint`; `lint`; `lint` |  |
 | [Text rules: bidi, invisible, control chars, TODO, header, strings](text-rules) | `lint-all` |  |
 | [Text, message and nil-test rules: calls and tests that do nothing](text-and-nil-rules) | `lint`; `lint-all` |  |
-| [Texts that do not fit their control (two rules)](visual-cut) | `lint-all` | experimental |
+| [Texts that do not fit their control (two rules)](visual-cut) | `lint-all` |  |
 | [Third-party code in a project lint-all](v154-own-filter) | `lint-all` |  |
 | [Thread lifetime lint rules (v151 THR-A)](v151-thr-a-rules) | `lint`; `lint-all` |  |
 | [Thread race and blocking rules](v151-thread-race-rules) | `lint` |  |

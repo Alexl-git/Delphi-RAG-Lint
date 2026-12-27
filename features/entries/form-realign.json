@@ -4,6 +4,7 @@
   "group": "refactoring",
   "owner": "ENGINE",
   "status": "experimental",
+  "since": "2.10.0",
   "summary": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
   "intro": "Use this after Form Check has reported cut texts. form-realign moves labels and fields apart, keeps columns together, and widens the group box or panel around them. It checks its own plan before it shows it: nothing else may become cut or overlap. What it cannot repair is listed with the reason. The form itself keeps its size unless you give a limit.",
   "help": {
