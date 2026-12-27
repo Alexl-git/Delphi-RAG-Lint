@@ -27804,8 +27804,8 @@ var
     Known.Add(Key, Result);
   end;
 
-  { The rows of ATable that belong into the other one. Two refs may stand at the place of one access: it is a reject when
-    both say so. }
+  { The rows of ATable that belong into the other one. Two refs may stand at the place of one access: one proof is enough,
+    whether it keeps the row or takes it out. }
   function Misplaced(const ATable: string): TArray<TRowKey>;
   begin
     var Rejects: TDictionary<TRowKey, Boolean>:= TDictionary<TRowKey, Boolean>.Create;
@@ -27823,7 +27823,9 @@ var
       begin
         var Row: TRowKey:= TRowKey.Create(Q.Fields[0].AsLargeInt, Q.Fields[1].AsInteger);
         var Before: Boolean;
-        Rejects.AddOrSetValue(Row, IsReject(Q) and (not Rejects.TryGetValue(Row, Before) or Before));
+        var IsOut: Boolean:= IsReject(Q);
+        if Rejects.TryGetValue(Row, Before) then IsOut:= if Q.Fields[6].AsInteger <> 0 then IsOut and Before else IsOut or Before;
+        Rejects.AddOrSetValue(Row, IsOut);
         Q.Next;
       end;
       SetLength(Result, Rejects.Count);
