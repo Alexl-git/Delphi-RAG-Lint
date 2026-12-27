@@ -2087,10 +2087,9 @@ begin
   try
     if not Sites.Find(AArgs.Target, AArgs.FixLine, Place.Target, Place.FixLine) then
     begin
-      Writeln(Format('Refusing to write: %s is a form file and holds no comment. Its marker goes on the declaration of the control in the ' +
-        'form''s unit, and there is none for line %d (no unit beside the form, or not this class in it). Silence "%s" via configuration.',
-        [AArgs.Target, AArgs.FixLine, AArgs.FixRule]));
-      Exit(1);
+      Writeln('Refusing to write: ' + FormFileRefusal(AArgs.Target, AArgs.FixRule) +
+        '. (A marker would go on the declaration of the control in that unit, and none was found for this line.)');
+      Exit(2);
     end;
   finally
     Sites.Free;

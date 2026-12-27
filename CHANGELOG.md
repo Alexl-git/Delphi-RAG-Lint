@@ -30,6 +30,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.
 - `unit-not-in-dpr` and `reconcile-project`: a package is no longer told to list a unit that a required package contains; `reconcile-project` reads the `contains` clause of a `.dpk`, so it no longer calls the package's own units missing. Binary form files are read too.
 - Review of a finding in a form file: the `dl:ok` stands in the form's unit, on the field of the control or on the line of the form class. `lint`, `lint-all` and the editor server honour it, `review-marker-stale` and `review-marker-unused` judge it, and `allow <form.dfm>` writes it there. Before, `allow` wrote a comment into the `.dfm`, which RAD Studio then refuses to read.
+- `rules disable` and `rules enable` with `--scope line` do the same for a line of a form file. A form without its unit is refused.
+- `format` takes Pascal source only (before, it could rewrite a form file), and no longer calls a formatted file declined.
 - `gettickcount-wraparound`: a Cardinal minus an Integer that holds a reading is reported where the result is compared or kept in 64 bits.
 - `default-encoding-io`: only `LoadFromFile` / `SaveToFile` of a string list; own classes, streams and `(X as TMemoryStream)` are silent.
 - `dfm-component-unused`: a library class whose parent is known by name only is judged by the uses clause of each form, not of the form asked first.

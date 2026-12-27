@@ -29,7 +29,7 @@ type
     /// whose place is the line of its class. 0 on False.</param>
     /// <returns>False when the file is no form, or no unit with the form's class stands beside it.</returns>
     function Find(const AForm: string; ALine: Integer; out AUnit: string; out AUnitLine: Integer): Boolean;
-    /// <summary>Whether a file is a form file by its extension (.dfm, .fmx).</summary>
+    /// <summary>Whether a file is a form file by its extension (.dfm, .fmx, .xfm).</summary>
     /// <param name="AFile">The path.</param>
     /// <returns>True for a form file.</returns>
     class function IsForm(const AFile: string): Boolean; static;
@@ -66,7 +66,7 @@ end;
 
 class function TFormMarkerSites.IsForm(const AFile: string): Boolean;
 begin
-  Result:= MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx']);
+  Result:= MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx', '.xfm']);
 end;
 
 { The lines of a text, whatever its line ends are. }

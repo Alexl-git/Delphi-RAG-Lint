@@ -11374,7 +11374,7 @@
       "summary": "Reformats one Pascal unit by driving the external YADF formatter",
       "intro": "Read this when you want one unit reformatted by the YADF formatter. Careful: drag-lint format rewrites the file in place; try --diff (formats a copy and prints the diff) or --dry-run first, and commit before running it for real.",
       "help": {
-        "what": "`drag-lint format <file>` (IDE: drag-lint > Format with YADF) reformats one Pascal unit by running the external YADF formatter and rewrites the file IN PLACE. It refuses a YADF older than 1.0.6.6 (exit 4) and restores the file if formatting would change what the unit declares (exit 5).",
+        "what": "`drag-lint format <file>` (IDE: drag-lint > Format with YADF) reformats one Pascal unit by running the external YADF formatter and rewrites the file IN PLACE. It takes Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. It refuses a YADF older than 1.0.6.6 (exit 4) and restores the file if formatting would change what the unit declares (exit 5).",
         "when": "Use it when one unit should follow house style. Try --diff first, which formats a copy and prints the diff, or --dry-run, which only resolves and version-checks YADF, and commit before the real run.",
         "example": "```text\ndrag-lint format src\\core\\DRagLint.Core.ControlChannel.pas --diff\n--- ...\\DRagLint.Core.ControlChannel.pas (current)\n+++ ...\\DRagLint.Core.ControlChannel.pas (formatted)\n@@ -79,1993 +79,2099 @@\n```\n\nRun on 2.3.0 (cut, 4082 lines in all): --diff prints what would change and writes nothing. `drag-lint format <file>` without --diff rewrites the file (not run).",
         "flags": "--yadf-path `<path>` names the YADF executable when it is not found automatically; --dry-run resolves and version-checks without writing; --diff formats a copy and prints the diff."
@@ -11389,7 +11389,7 @@
         {
           "type": "cli",
           "verb": "format",
-          "usage": "drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff] (rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints \"Declined: <file>\", not a failure))",
+          "usage": "drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff] (rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints \"Declined: <file>\", not a failure))",
           "flags": [
             {
               "name": "--yadf-path",
@@ -11416,10 +11416,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "ab9975943aacd02824debac75e63121fdbe67dec1faed4360a0eae9722e08623"
+        "surfaceHash": "a83e617f8ad2c29c21d5f80ffee4336831b9f48ab283a88ee35e6d582f5ed5b0"
       }
     },
     {
