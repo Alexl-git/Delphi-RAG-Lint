@@ -1096,6 +1096,7 @@ workspace symbols, so those two are drag-lint only.
 It also answers one vendor-prefixed extension, `draglint/hoverBundle`: given a
 document position it returns the hover markdown, the structured hover model
 (the shape `hover --format json` emits) and the caller rows, in a single reply.
+More than 200 rows are cut to those a card can show (`callersCut`: true).
 The RAD Studio plugin uses it so a tooltip costs one warm request instead of a
 hover round trip plus three `drag-lint.exe` spawns that each re-opened indexes
 the server already had open. Any other client can ignore it; a server that

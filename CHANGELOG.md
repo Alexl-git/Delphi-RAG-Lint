@@ -37,7 +37,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A rule that runs out of stack costs that rule on that file, not the whole report.
 - An include file in C or C++ is left out of the index (the log names it).
 - Faster on large code: long chains of literals while indexing, `mutable-global-variable` with many variables, `implicit-package-import` with many packages, `missing-doc`, `uses-movable-to-implementation`.
+- Hover on a common name (`BeginUpdate`: thousands of calls) sends the callers the card can show (200), not all of them; the answer was up to 1.8 MB.
+- Hover on a function without parameters shows its result type; the header no longer has two colons (`Amount: : Double`).
 - RAD Studio: a changed file is loaded again from the message loop, so an open editor cannot stop the reload.
+- RAD Studio: the message after a click on "add unit" in the hover card opens from the message loop too.
 - `unit-not-in-dpr` and `reconcile-project`: a package is no longer told to list a unit that a required package contains; `reconcile-project` reads the `contains` clause of a `.dpk`, so it no longer calls the package's own units missing. Binary form files are read too.
 - Review of a finding in a form file: the `dl:ok` stands in the form's unit, on the field of the control or on the line of the form class. `lint`, `lint-all` and the editor server honour it, `review-marker-stale` and `review-marker-unused` judge it, and `allow <form.dfm>` writes it there. Before, `allow` wrote a comment into the `.dfm`, which RAD Studio then refuses to read.
 - `rules disable` and `rules enable` with `--scope line` do the same for a line of a form file. A form without its unit is refused.
