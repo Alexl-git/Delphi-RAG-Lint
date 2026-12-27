@@ -351,6 +351,7 @@
         <DCCReference Include="..\doc\DRagLint.Doc.Batch.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Strip.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Harvest.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.CoveredBy.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.SymbolFacts.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Wiki.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DeadCode.pas"/>

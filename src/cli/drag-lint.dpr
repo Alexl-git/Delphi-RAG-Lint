@@ -933,6 +933,7 @@ uses
   DRagLint.Core.Encoding in '..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Doc.Batch in '..\doc\DRagLint.Doc.Batch.pas',
   DRagLint.Doc.Document in '..\doc\DRagLint.Doc.Document.pas',
+  DRagLint.Doc.CoveredBy in '..\doc\DRagLint.Doc.CoveredBy.pas',
   DRagLint.Doc.Facts in '..\doc\DRagLint.Doc.Facts.pas',
   DRagLint.Doc.GitSince in '..\doc\DRagLint.Doc.GitSince.pas',
   DRagLint.Doc.Harvest in '..\doc\DRagLint.Doc.Harvest.pas',

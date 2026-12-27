@@ -936,10 +936,14 @@ define further codes.
 >   `+` run), subqueries, derived tables, and CTE bodies contribute nothing
 >   -- absence over a wrong table. Each side capped at 8, with
 >   `(+N more)`.
-> - `Covered by: A, B (+N more)` -- test methods that transitively call the
->   routine, direct or up to 3 reverse-call hops, capped at 5. A caller
->   counts as a test when its file is named `*Test.pas`/`Test*.pas` OR its
->   enclosing class transitively descends from `TTestCase`.
+> - `Covered by: A, B (+N more)` -- tests that reach the routine through resolved
+>   calls, direct or over up to 3 calls, capped at 5. A test is a method with
+>   `[Test]` / `[TestCase]`, a method of a descendant of `TTestCase`, or, in a file
+>   named `*Test.pas`/`Test*.pas` that holds no such attribute, a routine `Test*` or a
+>   method of a class named after a test. A test that only calls the same NAME, with
+>   no declaration found for the call, stands last and marked: `(unverified)` in a
+>   documentation block, `(same name only)` in `hover`. When more than 3
+>   routines carry the name, such a call is not listed. No line means: no test found.
 >
 > **Index-time, except one.** The first five facts above are computed **at
 > index time** and persisted -- like the rest of the index, a `document
