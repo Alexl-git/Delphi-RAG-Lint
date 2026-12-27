@@ -15683,7 +15683,7 @@ begin
     if FQUpsertFile.RowsAffected = 0 then
     begin
       Inc(FScopeNewWrites);
-      NoteScopeUnit(NP);
+      if AdditionsHatch <> 'permissive' then NoteScopeUnit(NP);
       FQInsertFile.ParamByName('path'  ).AsWideString   := NP;
       FQInsertFile.ParamByName('mtime' ).AsLargeInt := AMtimeUnix;
       FQInsertFile.ParamByName('sha'   ).AsWideString   := ASha;
@@ -18889,7 +18889,7 @@ begin
     begin
       Inc(FScopeRemovals); { a removal, not a write -- see FScopeRemovals }
       NoteScopeRemoval(AIds[I]);
-      if FScopeWhole then Continue;
+      if FScopeWhole or (RemovalsHatch = 'permissive') then Continue;
       { 2.10 R1: a removed file is the claim map's "every symbol removed": its names and their users are dependents too }
       NoteScopeUnit(GetFilePath(AIds[I]));  // dl:ok query-in-loop@6c49 -- REVIEWED 2026-12-27 2.10 R1: one path per removed file, before its delete
       NoteRemovedDependents(AIds[I]);
