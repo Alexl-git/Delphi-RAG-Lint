@@ -1910,7 +1910,7 @@ var
   { ALines as the bytes of this unit: its encoding, BOM, per-line line ends and last line end as found }
   function EncodedLines(ALines: TStrings): TBytes;
   begin
-    Result:= SrcFmt.Encode(JoinKeepingLineBreaks(ALines, SrcText));
+    Result:= SrcFmt.Encode(JoinKeepingLineBreaks(ALines, SrcText), SrcPath);
   end;
 
   function UnitStemOf(const APath: string): string;

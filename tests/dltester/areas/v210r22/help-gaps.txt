@@ -24,6 +24,7 @@ datamodule report [datamodule-report]|<module>
 datamodule split [datamodule-split]|<module>
 dump-refs [dump-refs]|<file>
 explain [explain]|<rule-id>
+form-check [form-check]|<form.dfm|unit.pas>
 format [format-whole-project-with-yadf]|<file>
 ghost-check [ghost-check]|<dproj>
 ghost-recover [ghost-recover]|<dproj>

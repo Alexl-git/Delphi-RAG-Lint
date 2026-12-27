@@ -1,0 +1,44 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV300FontsTest.ClassWithoutParentFont
+TDLTV300FontsTest.Controller
+TDLTV300FontsTest.ControllerWithoutFont
+TDLTV300FontsTest.FormWithoutFont
+TDLTV300FontsTest.Refusals
+TDLTV300FontsTest.SizeAndPixelsPerInch
+TDLTV300LiveTest.SameBoundsAndFont
+TDLTV300LiveTest.SameInk
+TDLTV300LiveTest.TextHeightDoesNotScale
+TDLTV300MeasureTest.HandlesAreGivenBack
+TDLTV300MeasureTest.InkBox
+TDLTV300MeasureTest.InkFollowsAlignment
+TDLTV300MeasureTest.MissingFontIsNotMeasured
+@TDLTV300MeasureTest.Placeholder
+	.Blank
+	.DefaultName
+	.DefaultNameOther
+	.Empty
+	.Gap
+	.Name
+	.Number
+	.NumberAndText
+	.OneCharacter
+	.Text
+	.TextLikeClass
+	.TextWithNumber
+@TDLTV300MeasureTest.SameAsLabel
+	.Arial
+	.CourierNew
+	.MSSansSerif
+	.MSShellDlg
+	.MSShellDlg2
+	.SegoeUI
+	.Tahoma
+	.Verdana
+@TDLTV300MeasureTest.SameAsWrappedLabel
+	.MSSansSerif
+	.SegoeUI
+	.Tahoma
+TDLTV300MeasureTest.SeveralThreads
+TDLTV300MeasureTest.SubstituteIsNamed
+TDLTV300MeasureTest.WrongListIsFoundOut

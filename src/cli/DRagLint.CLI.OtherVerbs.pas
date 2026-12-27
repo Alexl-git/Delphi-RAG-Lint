@@ -2169,7 +2169,7 @@ begin
     end;
   end;
   if WasAdded and AArgs.Apply then
-    TFile.WriteAllBytes(UnitPath, Fmt.Encode(NewText));
+    TFile.WriteAllBytes(UnitPath, Fmt.Encode(NewText, UnitPath));
 
   { Report the state as it now stands: after a write that is the new list, after
     a dry run it is the list the write WOULD produce. }

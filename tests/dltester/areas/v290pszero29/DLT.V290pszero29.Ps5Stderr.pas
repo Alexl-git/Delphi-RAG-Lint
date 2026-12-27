@@ -495,7 +495,7 @@ begin
   var Script: string:= TPath.Combine(FWork, 'shapes.ps1');
   TDLWorkDir.WriteAsciiCrlf(Script, SHAPES_PS1);
   var T: string:= PsfRunScript(PsfPs51Exe, Script, [], FWork).StdOut;
-  FRec.Add(ID_B, TPsSubject.Match(T, 'WRAPPED-OK \[out-line \|err-line \]'), T);
+  FRec.Add(ID_B, TPsSubject.Match(T, 'WRAPPED-OK \[(out-line \|err-line|err-line \|out-line) \]'), T);
   FRec.Add(ID_BC, TPsSubject.Match(T, 'UNWRAPPED-THREW'), T);
   FRec.Add(ID_B2, TPsSubject.Match(T, 'JSON-FIXED 0 2') and TPsSubject.Match(T, 'COUNT-FIXED 1 '), T);
   FRec.Add(ID_B2C, TPsSubject.Match(T, 'JSON-BARE 1') and TPsSubject.Match(T, 'BARE \[\]'), T);

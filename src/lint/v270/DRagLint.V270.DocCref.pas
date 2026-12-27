@@ -251,7 +251,7 @@ begin
       var LSteps: Integer:= 0;
       var LAnswer: TAnswer:= Declares(LStore, LOwner, AMember, LSteps);
       if LAnswer <> anNo then Exit(LAnswer);
-      if (LOwner.Kind in STRUCT_KINDS + CONTAINER_KINDS) and InCode(LStore.GetFilePath(LOwner.FileId), AMember) then  // dl:ok side-effect-in-short-circuit@67b7 -- REVIEWED 2026-12-25: the effect is a cache of texts already read
+      if (LOwner.Kind in STRUCT_KINDS + CONTAINER_KINDS) and InCode(LStore.GetFilePath(LOwner.FileId), AMember) then
         Exit(anUnknown);
     end;
   if LFound then
@@ -259,7 +259,7 @@ begin
     AReason:= Format('''%s'' has no ''%s''', [AOwner, AMember]);
     Exit(anNo);
   end;
-  if not Assigned(FCtx.LibStore) or UsedUnitIsMissing(AOwner) or InCode(FCtx.Path, LastPart(AOwner)) then  // dl:ok side-effect-in-short-circuit@7de5 -- REVIEWED 2026-12-25: the effect is a cache of texts already read
+  if not Assigned(FCtx.LibStore) or UsedUnitIsMissing(AOwner) or InCode(FCtx.Path, LastPart(AOwner)) then
     Exit(anUnknown);
   AReason:= Format('''%s'' is not declared', [AOwner]);
   Result:= anNo;
@@ -293,7 +293,7 @@ begin
   end
   else if not HasSimple(AName) and SameStr(WithScope(AName), AName) then
   begin
-    if not Assigned(FCtx.LibStore) or UsedUnitIsMissing(if AUnit <> '' then AUnit else AName) or InCode(FCtx.Path, AName) then  // dl:ok side-effect-in-short-circuit@9974 -- REVIEWED 2026-12-25: the effect is a cache of texts already read
+    if not Assigned(FCtx.LibStore) or UsedUnitIsMissing(if AUnit <> '' then AUnit else AName) or InCode(FCtx.Path, AName) then
       Result:= anUnknown
     else
     begin

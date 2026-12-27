@@ -5,8 +5,15 @@ unit DRagLint.LSP.Proxy.Merge;
   The relay in DRagLint.LSP.Proxy hands every COMPLETE frame to an optional
   interceptor before forwarding it. This unit provides that interceptor's
   types, the frame helpers the merge handlers will share, and the engine that
-  owns the merge state (the lazily-opened index, the single worker thread that
-  enforces a per-frame time budget).
+  owns the merge state (the lazily-opened index, the workers that enforce a
+  per-frame time budget).
+
+  2.10: TWO LANES (TLane), each a thread with a server and stores of its own. The
+  quick one answers hover, completion and definition; the slow one does what may
+  take seconds: references, workspace/symbol, --merge-navigation, the lints. One
+  thread for both let a hover wait for the end of a search. A document event is a
+  queue entry of both lanes, in its place between the requests, and is applied to
+  the lane's own overlay: a job reads the text the client had when it asked.
 
   P0 shipped the seam; A1 adds the first handler, the DIAGNOSTICS merge: with
   --merge-diagnostics, a DelphiLSP textDocument/publishDiagnostics frame gets
@@ -161,20 +168,20 @@ type
   /// be inside Intercept when RunLspProxy returns, so the engine lives until
   /// process exit.</para>
   /// <para>Thread-safety: Intercept is called from both
-  /// pump threads concurrently; Server serialises
-  /// internally. The dirty-URI set has its own lock (written by the C&gt;S pump,
-  /// read by the S&gt;C pump). The linter is created and used ONLY on the merge
-  /// worker thread, so it needs none.</para>
+  /// pump threads concurrently; a lane's server is
+  /// used on that lane's thread only. The dirty-URI set has its own lock (written by the C&gt;S pump,
+  /// read by the S&gt;C pump). The linter is created and used ONLY on the slow
+  /// lane's thread, so it needs none.</para>
   /// <para>Latency (P0 review I3): no pump thread waits for a queued job beyond
   /// its budget; the C&gt;S side (document tracking, the live-document
-  /// tap, recording a completion request) runs inline : a completion job and the warm-up are QUEUED on the worker
+  /// tap, recording a completion request) runs inline : a completion job and the warm-up are QUEUED on a lane
   /// (Enqueue, no wait), so a diagnostics merge never delays a client request.
   /// The S&gt;C completion merge waits on its own request's event, at most the
   /// part of the budget left since the request.</para>
   /// <para>The live-document overlay (TLiveDocuments, not thread-safe) is
-  /// written ONLY on the merge worker: the C&gt;S pump queues each text under
-  /// FDocLock and the next completion job applies the queue before it reads
-  /// the buffer.</para>
+  /// one per lane: the C&gt;S pump puts each text into the queue of both lanes,
+  /// between the requests, and each thread applies it to its own overlay
+  /// before the requests that came after it.</para>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.LSP.Proxy.Merge.pas) ?, DRagLint.LSP.Proxy.Merge.TFullRulesWorker.Create (DRagLint.LSP.Proxy.Merge.pas) ?, DRagLint.LSP.Proxy.Merge.TMergeWorker.Create (DRagLint.LSP.Proxy.Merge.pas) ?, DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
   /// <para>Used in units: DRagLint.LSP.Proxy, DRagLint.LSP.Proxy.Merge</para>
@@ -241,6 +248,7 @@ type
       NavMethod  : string;    { --merge-navigation: the feature method; '' = references / symbols }
       NavParams  : string;    { its params, as JSON }
       Hover      : Boolean;   { 1.52.2: the deferred hover's whole step -- drag-lint's hover part alone }
+      Serial     : Int64;     { Hover: DocSerial of Path when the request came }
       First      : TObject;   { 1.71: the fast step's TPendingRequest when its reply is still out; this job's reference, released by AnswerOnWorker }
     end;
     /// <summary>drag-lint's part of the hover at one position (1.71): DelphiLSP's text it
@@ -250,15 +258,41 @@ type
       Md    : string;    { '' = nothing to append }
       Ready : Boolean;
     end;
+    { One queue entry of a lane: a document event (IsDoc) or a job. }
+    TLaneJob = record
+      Work   : TProc;
+      IsDoc  : Boolean;
+      Doc    : TDocUpdate;
+      Bounded: Boolean;   { counts against QUEUE_MAX }
+    end;
+    { A worker thread with its queue, its server (own stores) and its overlay of the open documents. Server, Tried and
+      Docs are used by that thread only. }
+    TLane = class
+    private
+      FQuick  : Boolean;
+      FJobs   : TList<TLaneJob>;                { under FStateLock }
+      FBounded: Integer;                        { bounded entries in Jobs }
+      FReady  : TEvent;
+      FEnded  : TEvent;                         { set when the thread has left its loop }
+      FThread : TThread;
+      FServer : TLSPServer;
+      FTried  : Boolean;
+      FDocs   : TDictionary<string, string>;    { TLiveDocuments.BindThread }
+      FSettingsFile: string;                    { LSP-1 CORE: the .delphilsp.json the IDE named, not applied yet; under FServerLock }
+    public
+      /// <summary>A lane without its thread; AQuick: the one for hover, completion and definition.</summary>
+      constructor Create(AQuick: Boolean);
+      destructor Destroy; override;
+    end;
   private
     FOptions    : TLspProxyOptions;
-    FServer     : TLSPServer;
-    FServerTried: Boolean;
-    FServerLock : TCriticalSection;
-    FPendingSettingsFile: string; { LSP-1 CORE: the .delphilsp.json the IDE named, applied to FServer on the next Server call; under FServerLock }
-    FStateLock  : TCriticalSection;
-    FJobReady   : TEvent;
-    FWorker     : TThread;
+    FSlow       : TLane;              { references, symbols, navigation, lints, notices }
+    FQuick      : TLane;              { hover, completion, definition; nil when none of them is merged }
+    FServerLock : TCriticalSection;   { opening a server, the set-up of the lint, TLane.SettingsFile }
+    FIndexDbs   : TArray<string>;     { the index databases that exist, once FIndexDbsRead; under FServerLock }
+    FIndexDbsRead: Boolean;
+    FLintPrepared: Boolean;           { Options.PrepareLint has run; under FServerLock }
+    FStateLock  : TCriticalSection;   { TLane.Jobs of both lanes, FAnswersOut }
     FTestEmptyReplacement: Boolean;
     FLinter      : TLinter;
     FDirty       : TDictionary<string, Boolean>;
@@ -266,11 +300,10 @@ type
     FBudgetWarned: Boolean;
     FWarmQueued  : Boolean;
     FWarming     : Integer;
-    FQueue       : TQueue<TProc>;
     FPending     : TDictionary<string, TObject>;
     FPendingLock : TCriticalSection;
-    FDocUpdates  : TDictionary<string, TDocUpdate>;
-    FDocLock     : TCriticalSection;
+    FDocSerials  : TDictionary<string, Int64>;   { DocKey -> number of the last text event; under FPendingLock }
+    FAllSerial   : Int64;                        { raised when every hover part goes stale (a re-index) }
     FCompletionOff   : Integer;
     FCompletionWarned: Integer;
     FHoverOff        : Integer;
@@ -592,7 +625,7 @@ type
     /// <param name="ATheirs">DelphiLSP's hover markdown. '' = none: the plain server's hover
     /// answers. Otherwise its declaration link chooses the symbol.</param>
     /// <returns>The markdown without what ATheirs shows; '' for nothing to append.</returns>
-    function  HoverText(const AServer: TLSPServer; const APath: string; ALine1, ACol1: Integer; const ATheirs: string): string;
+    function  HoverText(const AServer: TLSPServer; const APath: string; ALine1, ACol1: Integer; const ATheirs: string; ASerial: Int64): string;
     /// <summary>C>S pump: the recorded hover at AKey whose reply is still out.</summary>
     /// <param name="AKey">HoverKey of the position.</param>
     /// <returns>The TPendingRequest with a reference for the caller, or nil.</returns>
@@ -613,7 +646,7 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure CacheHover(const AKey, ATheirs, AMarkdown: string);
+    procedure CacheHover(const AKey, ATheirs, AMarkdown, APath: string; ASerial: Int64);
     /// <summary>The recorded hover part of one position; its markdown is valid only when Ready.</summary>
     /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
     /// <param name="APart">Receives the part on True.</param>
@@ -730,7 +763,6 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TMergeWorker.Execute (DRagLint.LSP.Proxy.Merge.pas)</para>
     /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, System.Classes.TThread.CheckTerminated, System.Generics.Collections.TQueue.Dequeue, Work</para>
-    /// <para>Reads: FJobReady, FStateLock, FQueue</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
     /// <seealso cref="System.Classes.TThread.CheckTerminated"/>
@@ -739,7 +771,24 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure WorkerLoop;
+    procedure WorkerLoop(ALane: TLane);
+    { The next entry of ALane, taken out of its queue; False when it is empty. }
+    function  NextJob(ALane: TLane; out AJob: TLaneJob): Boolean;
+    { Both lanes that exist. }
+    function  Lanes: TArray<TLane>;
+    { ALane's server over the index, opened on first use; nil when no index can be opened (said once on stderr, never
+      retried). Applies a waiting settings file. ALane's thread only. }
+    function  LaneServer(ALane: TLane): TLSPServer;
+    { LaneServer's first call. Under FServerLock. }
+    procedure OpenServer(ALane: TLane);
+    { Options.PrepareLint, once per engine: it sets process-wide state that a parse of either lane reads. }
+    procedure PrepareLintOnce;
+    { Quick lane: takes over a re-index state of the slow lane's server. }
+    procedure FollowReindex(const AStep: TLspServerStep);
+    { The number of APath's last text event. }
+    function  DocSerial(const APath: string): Int64;
+    { A text event of APath: raises DocSerial. }
+    procedure NoteTextEvent(const APath: string);
     { One window/showMessage warning per file the last job could not read. }
     procedure SendUnreadFiles;
     /// <summary><!-- drag-lint:auto sum -->Merge worker only (no lock: the linter is
@@ -781,25 +830,24 @@ type
     /// <para>Reads: FWarmQueued, FWarming, FOptions   Writes: FWarmQueued</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Enqueue"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WarmUp;
-    /// <summary><!-- drag-lint:auto sum -->Queues AWork on the merge worker and returns
+    /// <summary>Queues AWork on ALane and returns
     /// at once; nobody waits on it, so it must publish its result through its own
     /// captured state. False (AWork is dropped, never run) when ABounded and QUEUE_MAX
-    /// jobs are already waiting.</summary>
+    /// bounded jobs of that lane are already waiting.</summary>
+    /// <param name="ALane">The lane that runs it.</param>
     /// <param name="AWork"><!-- drag-lint:auto type -->const TProc</param>
     /// <param name="ABounded">False queues AWork whatever the queue holds (always
     /// True then); only for jobs bounded elsewhere -- one lint per URI.</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (not ABounded) or
-    /// (FQueue.Count &lt; QUEUE_MAX).</returns>
+    /// (ALane.FBounded &lt; QUEUE_MAX).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WarmUp (DRagLint.LSP.Proxy.Merge.pas) (+1 more)</para>
-    /// <para>Reads: FStateLock, FQueue, FJobReady</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
@@ -807,7 +855,7 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CachedHover"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function  Enqueue(const AWork: TProc; ABounded: Boolean = True): Boolean;
+    function  Enqueue(ALane: TLane; const AWork: TProc; ABounded: Boolean = True): Boolean;
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed:
     /// FDirty.ContainsKey(DocKey(APath)).</returns>
@@ -840,7 +888,6 @@ type
     /// <para>Reads: FOptions, FClientWriter</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.BuildFrame"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Enqueue"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.EnableProxyNotices"/>
     /// <!-- drag-lint:auto END -->
@@ -900,7 +947,6 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept (DRagLint.LSP.Proxy.Merge.pas)</para>
     /// <para>Calls: DRagLint.LSP.Proxy.Merge.FrameBody, DRagLint.LSP.Proxy.Merge.FrameContains, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Server.TLSPServer.FileFromUri, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.TStringHelper.StartsWith/2</para>
-    /// <para>Reads: FServerLock   Writes: FPendingSettingsFile</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameBody"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.FrameContains"/>
@@ -911,7 +957,7 @@ type
     /// </remarks>
     procedure PickupContext(const AFrame: TBytes; ALen: Integer);
     /// <summary><!-- drag-lint:auto sum -->C&gt;S: queues one overlay update; the latest
-    /// per file wins. Applied on the worker by FlushDocUpdates, because TLiveDocuments is
+    /// per file wins. Applied by each lane in its order, because TLiveDocuments is
     /// not thread-safe.</summary>
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ARemove"><!-- drag-lint:auto type -->Boolean</param>
@@ -920,7 +966,6 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas)</para>
     /// <para>Calls: DRagLint.LSP.Proxy.Merge.DocKey, System.Generics.Collections.TDictionary.AddOrSetValue</para>
-    /// <para>Reads: FDocLock, FDocUpdates</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.DocKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
@@ -929,21 +974,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure QueueDocUpdate(const APath: string; ARemove: Boolean; const AText: string);
-    /// <summary><!-- drag-lint:auto sum -->Worker thread only: applies the queued overlay
-    /// updates.</summary>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Remove, DRagLint.Core.LiveDocs.TLiveDocuments.SetText, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.GetValues</para>
-    /// <para>Reads: FDocLock, FDocUpdates</para>
-    /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Remove"/>
-    /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.SetText"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    procedure FlushDocUpdates;
     /// <param name="AFrame"><!-- drag-lint:auto type -->const TBytes</param>
     /// <param name="ALen"><!-- drag-lint:auto type -->Integer</param>
     /// <remarks>
@@ -973,14 +1003,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4, DRagLint.LSP.Context.ILspServerContext.Stores, DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.StoresForFile, System.JSON.TJSONAncestor.ToJSON/0, TPendingRequest</para>
     /// <para>Reads: FCompletionOff</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Stores"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TPendingRequest.Release"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ComputeCompletion(APending: TObject);
@@ -991,14 +1019,11 @@ type
     /// turns hover merging off for the session (Server reports the failure once).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.HoverKey, DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CacheHover, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown, TPendingRequest</para>
     /// <para>Reads: FTestHoverAfterReply, FHoverOff</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.HoverKey"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TPendingRequest.Release"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.CacheHover"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ComputeHover(APending: TObject);
@@ -1010,12 +1035,9 @@ type
     /// (Server reports the failure once).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.ComputeDefinition, System.JSON.TJSONAncestor.ToJSON/0, TPendingRequest</para>
     /// <para>Reads: FDefinitionOff</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TPendingRequest.Release"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server"/>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeDefinition"/>
     /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
     /// <!-- drag-lint:auto END -->
@@ -1047,12 +1069,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EndAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.SendAnswer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server, DRagLint.LSP.Server.TLSPServer.ComputeReferences, DRagLint.LSP.Server.TLSPServer.ComputeWorkspaceSymbols, System.JSON.TJSONAncestor.ToJSON/0</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 39 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EndAnswer"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavAnswer"/>
     /// <!-- drag-lint:auto END -->
@@ -1138,7 +1158,7 @@ type
     /// </remarks>
     function  MergeDiagnostics(const AFrame: TBytes; ALen: Integer; out AReplacement: TBytes): Boolean;
   public
-    /// <summary>Copies the options and starts the merge worker thread.</summary>
+    /// <summary>Copies the options and starts the lanes' threads.</summary>
     /// <param name="AOptions">The proxy options; Merge*, MergeBudgetMs and
     /// DbPaths are the fields this class reads.</param>
     /// <remarks>
@@ -1155,7 +1175,6 @@ type
     /// <para>Called from: DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
     /// <para>Calls: DRagLint.LSP.Proxy.Merge.TFullRulesWorker.Create, DRagLint.LSP.Proxy.Merge.TMergeWorker.Create, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TQueue.Create/0, System.SysUtils.GetEnvironmentVariable, System.SysUtils.StrToIntDef</para>
     /// <para>constructor</para>
-    /// <para>Reads: FFullRules   Writes: FFullLock, FFullReady, FFullQueue, FOptions, FServerLock, FStateLock, FJobReady, FWorker (+20 more)</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TFullRulesWorker.Create"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TMergeWorker.Create"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
@@ -1164,13 +1183,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AOptions: TLspProxyOptions);
-    /// <summary>Stops the worker (waiting for a running job) and frees the
-    /// server.</summary>
+    /// <summary>Stops both lanes (waiting for a running job) and frees their
+    /// servers.</summary>
     /// <exception cref="EThread"><!-- drag-lint:auto exc -->via System.Classes.TThread.Terminate; via System.Classes.TThread.WaitFor</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DRagLint.LSP.Proxy.Merge.TPendingRequest.Release, System.Classes.TThread.Terminate, System.Classes.TThread.WaitFor, System.Generics.Collections.TDictionary.GetValues, TerminateProcess, TPendingRequest</para>
-    /// <para>Reads: FWorker, FJobReady, FFullThread, FFullLock, FFullProcess, FFullReady, FFullQueue, FServer (+16 more)</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TPendingRequest.Release"/>
     /// <seealso cref="System.Classes.TThread.Terminate"/>
@@ -1343,31 +1361,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FinishServerFrame: TBytes;
-    /// <summary>The drag-lint LSP server over the index, created on first
-    /// use: Options.DbPaths, or Options.ResolveDbs() when that list is empty
-    /// (P0 review I1: resolved lazily, never on the relay's startup path).
-    /// Paths that do not exist are dropped before the server is created; when
-    /// only some are missing, one stderr line names them.</summary>
-    /// <returns>The server, or nil when no database exists or the server could
-    /// not be created; the failure is reported once on stderr and never
-    /// retried (fail-open).</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.LSP.Proxy.Merge.MergeErrLine, DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile, DRagLint.LSP.Server.TLSPServer.Create/1, System.SysUtils.FileExists</para>
-    /// <para>Returns: FServer</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 54 lines (full implementation)</para>
-    /// <para>Reads: FServerLock, FServerTried, FOptions, FServer, FPendingSettingsFile   Writes: FServerTried, FServer, FPendingSettingsFile</para>
-    /// <para>Owns returned: borrowed</para>
-    /// <para>Catches: Exception (swallowed)</para>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.MergeErrLine"/>
-    /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
-    /// <seealso cref="DRagLint.LSP.Server.TLSPServer.Create"/>
-    /// <seealso cref="System.SysUtils.FileExists"/>
-    /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function Server: TLSPServer;
+    /// <summary>Ends both lanes: no further job is taken, and the job that runs is waited for.</summary>
+    /// <param name="ATimeoutMs">How long to wait for both together.</param>
+    /// <returns>False when a job was still running then; its thread ends with the process.</returns>
+    /// <remarks>For the end of the process: afterwards queued work is never run. The engine stays valid for the relay
+    /// pumps, which nobody joins.</remarks>
+    function Stop(ATimeoutMs: Cardinal): Boolean;
     /// <summary>The options this engine was created with.</summary>
     property Options: TLspProxyOptions read FOptions;
   end;
@@ -1439,6 +1438,7 @@ type
     FPath     : string;
     FLine1    : Integer;
     FCol1     : Integer;
+    FSerial   : Int64;    { hover: DocSerial when the request came }
     FStartTick: UInt64;
     FElapsed  : UInt64;
     FItems    : string;
@@ -1458,29 +1458,77 @@ type
   TMergeWorker = class(TThread)
   private
     FOwner: TProxyMergeEngine;
+    FLane : TProxyMergeEngine.TLane;
   protected
     procedure Execute; override;
   public
-    constructor Create(AOwner: TProxyMergeEngine);
+    constructor Create(AOwner: TProxyMergeEngine; ALane: TProxyMergeEngine.TLane);
   end;
 
-constructor TMergeWorker.Create(AOwner: TProxyMergeEngine);
+constructor TProxyMergeEngine.TLane.Create(AQuick: Boolean);
+begin
+  inherited Create;
+  FQuick:= AQuick;
+  FJobs := TList<TLaneJob>.Create;
+  FReady:= TEvent.Create(nil, False, False, '');
+  FEnded:= TEvent.Create(nil, True, False, '');
+  FDocs := TDictionary<string, string>.Create;
+end;
+
+{ After its thread was joined. }
+destructor TProxyMergeEngine.TLane.Destroy;
+begin
+  FServer.Free;
+  FDocs.Free;
+  FEnded.Free;
+  FReady.Free;
+  FJobs.Free;
+  inherited Destroy;
+end;
+
+constructor TMergeWorker.Create(AOwner: TProxyMergeEngine; ALane: TProxyMergeEngine.TLane);
 begin
   FOwner:= AOwner;
+  FLane := ALane;
   FreeOnTerminate:= False;
   inherited Create(False);
 end;
 
 procedure MergeErrLine(const AText: string); forward;
 
+{ Test seams DRAGLINT_MERGE_TEST_ANSWER_GATE / _HOVER_GATE: the variable names a Windows event. A job that comes
+  here sets <name>-in and waits for <name>, so a test holds a job by an event, not by a time. No-op without it. }
+procedure PassTestGate(const AVariable: string);
+const
+  GATE_LIMIT_MS = 120_000;
+var
+  Arrived, Gate: TEvent;
+begin
+  var GateName: string:= GetEnvironmentVariable(AVariable);
+  if GateName = '' then Exit;
+  Arrived:= TEvent.Create(nil, True, False, GateName + '-in');
+  try
+    Gate:= TEvent.Create(nil, True, False, GateName);
+    try
+      Arrived.SetEvent;
+      if Gate.WaitFor(GATE_LIMIT_MS) <> wrSignaled then Writeln(ErrOutput, AVariable + ': nobody opened the gate');
+    finally
+      Gate.Free;
+    end;
+  finally
+    Arrived.Free;
+  end;
+end;
+
 procedure TMergeWorker.Execute;
 begin
   try
-    FOwner.WorkerLoop;
+    FOwner.WorkerLoop(FLane);
   except
     { a TThread swallows what escapes Execute: say it, or merging just stops }
-    on E: Exception do MergeErrLine('drag-lint proxy: merge worker stopped: ' + E.ClassName + ': ' + E.Message);
+    on E: Exception do MergeErrLine('drag-lint proxy: a merge worker stopped: ' + E.ClassName + ': ' + E.Message);
   end;
+  FLane.FEnded.SetEvent;
 end;
 
 
@@ -2199,8 +2247,8 @@ begin
   FOptions   := AOptions;
   FServerLock:= TCriticalSection.Create;
   FStateLock := TCriticalSection.Create;
-  FJobReady  := TEvent.Create(nil, False, False, '');
-  FWorker    := TMergeWorker.Create(Self);
+  FSlow      := TLane.Create(False);
+  if AOptions.MergeHover or AOptions.MergeCompletion or AOptions.MergeDefinition then FQuick:= TLane.Create(True);
   FTestEmptyReplacement:= GetEnvironmentVariable('DRAGLINT_MERGE_TEST_EMPTY_REPLACEMENT') = '1';
   FTestAnswerInline    := GetEnvironmentVariable('DRAGLINT_MERGE_TEST_ANSWER_INLINE') = '1';
   FTestFastPath        := GetEnvironmentVariable('DRAGLINT_MERGE_TEST_FASTPATH') = '1';
@@ -2213,26 +2261,33 @@ begin
   FAnsweredIds         := TDictionary<string, Boolean>.Create;
   FDirty    := TDictionary<string, Boolean>.Create;
   FDirtyLock:= TCriticalSection.Create;
-  FQueue      := TQueue<TProc>.Create;
   FPending    := TDictionary<string, TObject>.Create;
   FPendingLock:= TCriticalSection.Create;
-  FDocUpdates := TDictionary<string, TDocUpdate>.Create;
-  FDocLock    := TCriticalSection.Create;
+  FDocSerials := TDictionary<string, Int64>.Create;
   FAnswersIdle:= TEvent.Create(nil, True, True, '');
   FFullRules  := AOptions.MergeDiagnostics and AOptions.FullRules;
   if FFullRules then FFullThread:= TFullRulesWorker.Create(Self);
+  BeginRequestWatch(True);   { installs its process-wide hook before a second thread can }
+  { last: a lane reads every field above }
+  for var Lane: TLane in Lanes do Lane.FThread:= TMergeWorker.Create(Self, Lane);
 end;
 
 destructor TProxyMergeEngine.Destroy;
 begin
-  if FWorker <> nil then
-  begin
-    FWorker.Terminate;
-    FJobReady.SetEvent;
-    FWorker.WaitFor;
-    FWorker.Free;
-  end;
-  { after the merge worker: it is the one that queues full-rules jobs }
+  { both are joined before either server goes: the slow one's re-index notice queues on the quick lane }
+  for var Lane: TLane in Lanes do
+    if Lane.FThread <> nil then
+    begin
+      Lane.FThread.Terminate;
+      Lane.FReady.SetEvent;
+    end;
+  for var Lane: TLane in Lanes do
+    if Lane.FThread <> nil then
+    begin
+      Lane.FThread.WaitFor;
+      Lane.FThread.Free;
+    end;
+  { after the lanes: the slow one queues the full-rules jobs }
   if FFullThread <> nil then
   begin
     FFullThread.Terminate;
@@ -2249,7 +2304,9 @@ begin
   FFullQueue.Free;
   FFullReady.Free;
   FFullLock.Free;
-  FServer.Free;
+  if FSlow <> nil then FreeAndNil(FSlow.FServer);   { its re-index watcher still queues on the quick lane }
+  FQuick.Free;
+  FSlow.Free;
   FLinter.Free;
   if FPending <> nil then
     for var Left: TObject in FPending.Values do TPendingRequest(Left).Release;
@@ -2261,39 +2318,57 @@ begin
   FHoverCache.Free;
   FProgressIds.Free;
   FPendingLock.Free;
-  FDocUpdates.Free;
-  FDocLock.Free;
+  FDocSerials.Free;
   FAnswersIdle.Free;
-  FQueue.Free;
   FDirty.Free;
   FDirtyLock.Free;
   FAnsweredIds.Free;
-  FJobReady.Free;
   FStateLock.Free;
   FServerLock.Free;
   inherited Destroy;
 end;
 
-procedure TProxyMergeEngine.WorkerLoop;
-var
-  Work: TProc;
+function TProxyMergeEngine.Lanes: TArray<TLane>;
 begin
+  Result:= nil;
+  if FQuick <> nil then Result:= Result + [FQuick];
+  if FSlow <> nil then Result:= Result + [FSlow];
+end;
+
+function TProxyMergeEngine.NextJob(ALane: TLane; out AJob: TLaneJob): Boolean;
+begin
+  FStateLock.Enter;
+  try
+    Result:= ALane.FJobs.Count > 0;
+    if not Result then Exit;
+    AJob:= ALane.FJobs[0];
+    ALane.FJobs.Delete(0);
+    if AJob.Bounded then Dec(ALane.FBounded);
+  finally
+    FStateLock.Leave;
+  end;
+end;
+
+procedure TProxyMergeEngine.WorkerLoop(ALane: TLane);
+var
+  Job: TLaneJob;
+begin
+  TLiveDocuments.BindThread(ALane.FDocs);
   while not TThread.CheckTerminated do
   begin
-    FJobReady.WaitFor(INFINITE);
+    ALane.FReady.WaitFor(INFINITE);
     { Drain: one wake-up may stand for several queued jobs (auto-reset event). }
-    while not TThread.CheckTerminated do
+    while not TThread.CheckTerminated and NextJob(ALane, Job) do
     begin
-      FStateLock.Enter;
-      try
-        Work:= if FQueue.Count > 0 then FQueue.Dequeue() else nil;
-      finally
-        FStateLock.Leave;
+      if Job.IsDoc then
+      begin
+        if Job.Doc.Remove then TLiveDocuments.Remove(Job.Doc.Path)
+        else TLiveDocuments.SetText(Job.Doc.Path, Job.Doc.Text);
+        Continue;
       end;
-      if not Assigned(Work) then Break;
       try
         BeginRequestWatch(True); { 2.7 LOCK27; ComputeFeatureResult turns it for an edit }
-        Work();
+        Job.Work();
       except  // a queued job publishes through its own state; a raise must not end the worker
         on E: Exception do
         begin
@@ -2302,8 +2377,24 @@ begin
         end;
       end;
       SendUnreadFiles;
-      Work:= nil;  // dl:ok overwrite-before-read@f29e -- releases the job closure (and what it captured) before blocking for the next job
+      Job:= Default(TLaneJob);  // releases the job closure (and what it captured) before blocking for the next job
     end;
+  end;
+end;
+
+function TProxyMergeEngine.Stop(ATimeoutMs: Cardinal): Boolean;
+begin
+  for var Lane: TLane in Lanes do
+  begin
+    Lane.FThread.Terminate;
+    Lane.FReady.SetEvent;
+  end;
+  Result:= True;
+  var Start: UInt64:= GetTickCount64;
+  for var Lane: TLane in Lanes do
+  begin
+    var Spent: UInt64:= GetTickCount64 - Start;
+    if Lane.FEnded.WaitFor(if Spent < ATimeoutMs then ATimeoutMs - Cardinal(Spent) else 0) <> wrSignaled then Result:= False;
   end;
 end;
 
@@ -2327,75 +2418,159 @@ begin
   end;
 end;
 
-{ Queues AWork on the merge worker and returns at once; nobody waits on it, so
-  it must publish its result through its own captured state. False (AWork is
-  dropped, never run) when ABounded and QUEUE_MAX jobs are already waiting. }
-function TProxyMergeEngine.Enqueue(const AWork: TProc; ABounded: Boolean): Boolean;
+{ Queues AWork on ALane and returns at once; nobody waits on it, so it must
+  publish its result through its own captured state. False (AWork is dropped,
+  never run) when ABounded and QUEUE_MAX bounded jobs of ALane are waiting. }
+function TProxyMergeEngine.Enqueue(ALane: TLane; const AWork: TProc; ABounded: Boolean): Boolean;
+var
+  Job: TLaneJob;
 begin
+  Job        := Default(TLaneJob);
+  Job.Work   := AWork;
+  Job.Bounded:= ABounded;
   FStateLock.Enter;
   try
-    Result:= (not ABounded) or (FQueue.Count < QUEUE_MAX);
-    if Result then FQueue.Enqueue(AWork);
+    Result:= (not ABounded) or (ALane.FBounded < QUEUE_MAX);
+    if Result then
+    begin
+      ALane.FJobs.Add(Job);
+      if ABounded then Inc(ALane.FBounded);
+    end;
   finally
     FStateLock.Leave;
   end;
-  if Result then FJobReady.SetEvent;
+  if Result then ALane.FReady.SetEvent;
 end;
 
-function TProxyMergeEngine.Server: TLSPServer;
-var
-  Dbs  : TArray<string>;
-  Found: TArray<string>;
-  Gone : TArray<string>;
-  D    : string;
+procedure TProxyMergeEngine.PrepareLintOnce;
 begin
   FServerLock.Enter;
   try
-    if not FServerTried then
-    begin
-      FServerTried:= True;
-      try
-        Dbs:= FOptions.DbPaths;
-        if (Length(Dbs) = 0) and Assigned(FOptions.ResolveDbs) then Dbs:= FOptions.ResolveDbs();
-        Found:= nil;
-        Gone := nil;
-        for D in Dbs do
-          if FileExists(D) then Found:= Found + [D] else Gone:= Gone + [D];
-        { Checked here, not left to TLSPServer.Create: it skips a missing path
-          with a line of its own and opens nothing, which would cost the
-          session a second, less specific stderr line. }
-        if Length(Found) = 0 then
-          MergeErrLine('drag-lint lsp --proxy: merge disabled, no index database found (' +
-                       (if Length(Dbs) = 0 then 'no --db and none resolved' else string.Join(', ', Dbs)) +
-                       '); relaying DelphiLSP unchanged.')
-        else
-        begin
-          { A3 fix 4: a partly missing list is named, in one line; the merge
-            goes on with the paths that exist. }
-          if Length(Gone) > 0 then
-            MergeErrLine('drag-lint lsp --proxy: merge index database(s) not found, skipped (' +
-                         string.Join(', ', Gone) + '); merging from the rest.');
-          FServer:= TLSPServer.Create(Found);
-          FServer.ExplicitDbs:= Length(FOptions.DbPaths) > 0;   { as plain lsp: --db names the whole set }
-        end;
-      except
-        on E: Exception do
-        begin
-          FServer:= nil;
-          MergeErrLine('drag-lint lsp --proxy: merge disabled, cannot open the index (' +
-                       E.ClassName + ': ' + E.Message + '); relaying DelphiLSP unchanged.');
-        end;
-      end;
-    end;
-    { LSP-1 CORE: the IDE's .delphilsp.json names the active project + platform. }
-    if (FServer <> nil) and (FPendingSettingsFile <> '') then
-    begin
-      FServer.ApplyClientSettingsFile(FPendingSettingsFile);
-      FPendingSettingsFile:= '';
-    end;
-    Result:= FServer;
+    if FLintPrepared then Exit;
+    if Assigned(FOptions.PrepareLint) then FOptions.PrepareLint();
+    FLintPrepared:= True;
   finally
     FServerLock.Leave;
+  end;
+end;
+
+procedure TProxyMergeEngine.OpenServer(ALane: TLane);
+var
+  Dbs : TArray<string>;
+  Gone: TArray<string>;
+  D   : string;
+begin
+  { before a parse of this lane reads what the set-up of the lint writes }
+  if FOptions.MergeDiagnostics then
+    try
+      PrepareLintOnce;
+    except
+      on E: Exception do MergeErrLine(MERGE_ERR_PREFIX + 'the lint could not be set up (' + E.ClassName + ': ' + E.Message + ').');
+    end;
+  try
+    if not FIndexDbsRead then
+    begin
+      FIndexDbsRead:= True;
+      Dbs:= FOptions.DbPaths;
+      if (Length(Dbs) = 0) and Assigned(FOptions.ResolveDbs) then Dbs:= FOptions.ResolveDbs();
+      Gone:= nil;
+      for D in Dbs do
+        if FileExists(D) then FIndexDbs:= FIndexDbs + [D] else Gone:= Gone + [D];
+      { Checked here, not left to TLSPServer: it skips a missing path
+        with a line of its own and opens nothing, which would cost the
+        session a second, less specific stderr line. }
+      if Length(FIndexDbs) = 0 then
+        MergeErrLine('drag-lint lsp --proxy: merge disabled, no index database found (' +
+                     (if Length(Dbs) = 0 then 'no --db and none resolved' else string.Join(', ', Dbs)) +
+                     '); relaying DelphiLSP unchanged.')
+      { A3 fix 4: a partly missing list is named, in one line; the merge
+        goes on with the paths that exist. }
+      else if Length(Gone) > 0 then
+        MergeErrLine('drag-lint lsp --proxy: merge index database(s) not found, skipped (' +
+                     string.Join(', ', Gone) + '); merging from the rest.');
+    end;
+    if Length(FIndexDbs) = 0 then Exit;
+    ALane.FServer:= TLSPServer.CreateLane(FIndexDbs, ALane.FQuick);
+    ALane.FServer.ExplicitDbs:= Length(FOptions.DbPaths) > 0;   { as plain lsp: --db names the whole set }
+    if not ALane.FQuick and (FQuick <> nil) then
+      ALane.FServer.OnReindex:= procedure(const AStep: TLspServerStep) begin FollowReindex(AStep); end;
+  except
+    on E: Exception do
+    begin
+      ALane.FServer:= nil;
+      MergeErrLine('drag-lint lsp --proxy: merge disabled, cannot open the index (' +
+                   E.ClassName + ': ' + E.Message + '); relaying DelphiLSP unchanged.');
+    end;
+  end;
+end;
+
+function TProxyMergeEngine.LaneServer(ALane: TLane): TLSPServer;
+var
+  Settings: string;
+begin
+  FServerLock.Enter;
+  try
+    if not ALane.FTried then
+    begin
+      ALane.FTried:= True;
+      OpenServer(ALane);
+    end;
+    { LSP-1 CORE: the IDE's .delphilsp.json names the active project + platform. }
+    Settings:= ALane.FSettingsFile;
+    ALane.FSettingsFile:= '';
+    Result:= ALane.FServer;
+  finally
+    FServerLock.Leave;
+  end;
+  { outside of the lock: it waits for this server's re-index watcher }
+  if (Result <> nil) and (Settings <> '') then Result.ApplyClientSettingsFile(Settings);
+end;
+
+{ Slow lane's server, also on its watcher thread: only queues. Every kept hover was read from the database that is
+  written now, or was just written. }
+procedure TProxyMergeEngine.FollowReindex(const AStep: TLspServerStep);
+begin
+  Enqueue(FQuick,
+    procedure
+    begin
+      var S: TLSPServer:= LaneServer(FQuick);
+      if S <> nil then
+        S.RunExclusive(
+          procedure
+          begin
+            AStep(S);
+          end);
+      FPendingLock.Enter;
+      try
+        Inc(FAllSerial);
+        FHoverCache.Clear;
+      finally
+        FPendingLock.Leave;
+      end;
+    end, False);
+end;
+
+function TProxyMergeEngine.DocSerial(const APath: string): Int64;
+begin
+  FPendingLock.Enter;
+  try
+    if not FDocSerials.TryGetValue(DocKey(APath), Result) then Result:= 0;
+    Inc(Result, FAllSerial);
+  finally
+    FPendingLock.Leave;
+  end;
+end;
+
+procedure TProxyMergeEngine.NoteTextEvent(const APath: string);
+var
+  N: Int64;
+begin
+  FPendingLock.Enter;
+  try
+    if not FDocSerials.TryGetValue(DocKey(APath), N) then N:= 0;
+    FDocSerials.AddOrSetValue(DocKey(APath), N + 1);
+  finally
+    FPendingLock.Leave;
   end;
 end;
 
@@ -2417,7 +2592,7 @@ begin
   Scope:= nil;
   if Assigned(FOptions.LintUnitScope) then
   begin
-    Srv:= Server;
+    Srv:= LaneServer(FSlow);
     if Srv <> nil then
     begin
       var ProjectDb: string:= '';
@@ -2432,14 +2607,14 @@ begin
   Result:= TLspCompletion.BuildDiagnostics(FLinter, APath, nil);
 end;
 
-{ Merge worker only (no lock: the linter is touched on no other thread). The
+{ Slow lane only (no lock: the linter is touched on no other thread). The
   first call runs Options.PrepareLint -- the CLI's lint preprocessing setup, the
   same routine plain `lsp` runs at startup (C14) -- and then creates the linter,
   so the first publish is already linted from the preprocessed text. }
 procedure TProxyMergeEngine.EnsureLinter;
 begin
   if FLinter <> nil then Exit;
-  if Assigned(FOptions.PrepareLint) then FOptions.PrepareLint();
+  PrepareLintOnce;
   FLinter:= TLinter.Create('');
 end;
 
@@ -2452,23 +2627,30 @@ end;
   the job ends (A3: it used to be cleared at once, because the budget-0 wait
   this replaced always reported an overrun). Runs on the C>S pump thread. }
 procedure TProxyMergeEngine.WarmUp;
+
+  procedure Warm(ALane: TLane);
+  begin
+    TInterlocked.Increment(FWarming);
+    if not Enqueue(ALane,
+      procedure
+      begin
+        try
+          if FOptions.MergeDiagnostics and not ALane.FQuick then EnsureLinter;
+          if ALane.FQuick or FOptions.MergeNavigation then LaneServer(ALane);   { opens the index; a failure is reported there }
+        finally
+          TInterlocked.Decrement(FWarming);
+        end;
+      end) then
+      TInterlocked.Decrement(FWarming);
+  end;
+
 begin
   if FWarmQueued then Exit;
   FWarmQueued:= True;
   { 1.65 LSPB-FIX: a count, not a flag -- the cold first didOpen lint queued
     behind this job holds its own count (LintOnDocEvent) }
-  TInterlocked.Increment(FWarming);
-  if not Enqueue(
-    procedure
-    begin
-      try
-        if FOptions.MergeDiagnostics then EnsureLinter;
-        if FOptions.MergeCompletion or FOptions.MergeHover or FOptions.MergeDefinition or FOptions.MergeNavigation then Server;   { opens the index; a failure is reported there }
-      finally
-        TInterlocked.Decrement(FWarming);
-      end;
-    end) then
-    TInterlocked.Decrement(FWarming);
+  if FQuick <> nil then Warm(FQuick);
+  Warm(FSlow);
 end;
 
 { C>S: with MergeDiagnostics, didChange marks the document dirty and didSave /
@@ -2483,12 +2665,12 @@ end;
 procedure TProxyMergeEngine.AnnounceOpen(const APath: string);
 begin
   if not (FOptions.MergeCompletion or FOptions.MergeHover or FOptions.MergeDefinition or FOptions.MergeNavigation) or not Assigned(FClientWriter) then Exit;
-  Enqueue(
+  Enqueue(FSlow,
     procedure
     var
       S: TLSPServer;
     begin
-      S:= Server;
+      S:= LaneServer(FSlow);
       if S = nil then Exit;
       S.EnableProxyNotices(
         procedure(AJson: string)
@@ -2553,7 +2735,11 @@ begin
       if FOptions.MergeCompletion or FOptions.MergeHover or FOptions.MergeDefinition or FOptions.MergeNavigation then
       begin
         Upd:= LiveUpdateOf(Method, Json, LiveText);
-        if Upd <> luNone then QueueDocUpdate(Path, Upd = luRemove, LiveText);
+        if Upd <> luNone then
+        begin
+          QueueDocUpdate(Path, Upd = luRemove, LiveText);
+          NoteTextEvent(Path);   { after it: a hover that saw the old number may have read the old text }
+        end;
       end;
       if FOptions.MergeHover then ForgetHovers(Path);   { the text may have changed: cached hover parts go }
       { 1.65 LSPB-FIX: the didOpen that queues the warm-up also queues the cold
@@ -2576,39 +2762,31 @@ begin
   end;
 end;
 
-{ C>S: queues one overlay update; the latest per file wins. Applied on the
-  worker by FlushDocUpdates, because TLiveDocuments is not thread-safe. }
+{ C>S: puts one overlay update into the queue of each lane, behind the requests
+  that came before it. Of updates with no job between them the latest per file
+  wins: typing during a long search keeps one text, not one per key. }
 procedure TProxyMergeEngine.QueueDocUpdate(const APath: string; ARemove: Boolean; const AText: string);
 var
-  U: TDocUpdate;
+  Job: TLaneJob;
 begin
-  U.Path  := APath;
-  U.Text  := AText;
-  U.Remove:= ARemove;
-  FDocLock.Enter;
-  try
-    FDocUpdates.AddOrSetValue(DocKey(APath), U);
-  finally
-    FDocLock.Leave;
+  Job           := Default(TLaneJob);
+  Job.IsDoc     := True;
+  Job.Doc.Path  := APath;
+  Job.Doc.Text  := AText;
+  Job.Doc.Remove:= ARemove;
+  var Key: string:= DocKey(APath);
+  for var Lane: TLane in Lanes do
+  begin
+    FStateLock.Enter;
+    try
+      var I: Integer:= Lane.FJobs.Count - 1;
+      while (I >= 0) and Lane.FJobs[I].IsDoc and (DocKey(Lane.FJobs[I].Doc.Path) <> Key) do Dec(I);
+      if (I >= 0) and Lane.FJobs[I].IsDoc then Lane.FJobs[I]:= Job else Lane.FJobs.Add(Job);
+    finally
+      FStateLock.Leave;
+    end;
+    Lane.FReady.SetEvent;
   end;
-end;
-
-{ Worker thread only: applies the queued overlay updates. }
-procedure TProxyMergeEngine.FlushDocUpdates;
-var
-  Batch: TArray<TDocUpdate>;
-  U    : TDocUpdate;
-begin
-  FDocLock.Enter;
-  try
-    Batch:= FDocUpdates.Values.ToArray;
-    FDocUpdates.Clear;
-  finally
-    FDocLock.Leave;
-  end;
-  for U in Batch do
-    if U.Remove then TLiveDocuments.Remove(U.Path)
-    else TLiveDocuments.SetText(U.Path, U.Text);
 end;
 
 { C>S: records a textDocument/completion (MergeCompletion) or
@@ -2676,6 +2854,7 @@ begin
         back). }
       P:= TPendingRequest.Create(Path, Line0 + 1, Col0 + 1);  // dl:ok maybe-object-leak@f6d1 -- reference counted: owned by FPending (or Release on the Full path) and by the job (AddRef/Release); Release frees
       P.FKind:= Kind;
+      if Kind = rkHover then P.FSerial:= DocSerial(Path);
       { initialize: nothing to compute; MergeReply edits the capabilities. }
       if Kind = rkInitialize then P.FDone.SetEvent;
       Key:= IdVal.ToJSON;
@@ -2697,7 +2876,7 @@ begin
       end;
       if Kind in [rkInitialize, rkHover] then Exit;
       P.AddRef;   { the job's reference }
-      if not Enqueue(
+      if not Enqueue(FQuick,
         procedure
         begin
           if P.FKind = rkDefinition then
@@ -2742,8 +2921,7 @@ begin
   P:= TPendingRequest(APending);
   try
     try
-      FlushDocUpdates;
-      S:= Server;
+      S:= LaneServer(FQuick);
       if S = nil then TInterlocked.Exchange(FDefinitionOff, 1)
       else
       begin
@@ -2923,6 +3101,7 @@ begin
       Job.NavMethod  := '';
       Job.NavParams  := '';
       Job.Hover      := False;
+      Job.Serial     := 0;
       Job.First      := nil;
       if Hov then
       begin
@@ -2937,6 +3116,7 @@ begin
         if FDeferHovers < 2 then Exit;
         FDeferKey:= '';
         Job.Hover:= True;
+        Job.Serial:= DocSerial(Job.Path);
       end
       else if Nav then
       begin
@@ -2982,7 +3162,7 @@ begin
     FStateLock.Leave;
   end;
   if Job.Hover then Job.First:= PendingHover(HoverKey(Job.Path, Job.Line0 + 1, Job.Col0 + 1));
-  if FTestAnswerInline or not Enqueue(
+  if FTestAnswerInline or not Enqueue(if Job.Hover then FQuick else FSlow,
     procedure
     begin
       AnswerOnWorker(Job);
@@ -3005,8 +3185,8 @@ begin
   Body:= '[]';
   try
     try
-      FlushDocUpdates;
-      S:= Server;
+      if not AJob.Hover then PassTestGate('DRAGLINT_MERGE_TEST_ANSWER_GATE');
+      S:= LaneServer(if AJob.Hover then FQuick else FSlow);
       Arr:= nil;
       if AJob.Hover then
       begin
@@ -3115,7 +3295,7 @@ begin
     Exit(True);
   end;
   P.AddRef;   { the job's reference; ComputeHover releases it }
-  Result:= Enqueue(
+  Result:= Enqueue(FQuick,
     procedure
     begin
       ComputeHover(P);
@@ -3123,7 +3303,7 @@ begin
   if not Result then P.Release;
 end;
 
-function TProxyMergeEngine.HoverText(const AServer: TLSPServer; const APath: string; ALine1, ACol1: Integer; const ATheirs: string): string;
+function TProxyMergeEngine.HoverText(const AServer: TLSPServer; const APath: string; ALine1, ACol1: Integer; const ATheirs: string; ASerial: Int64): string;
 var
   Key     : string;
   Part    : THoverPart;
@@ -3132,6 +3312,8 @@ var
 begin
   Key:= HoverKey(APath, ALine1, ACol1);
   if CachedHover(Key, Part) and Part.Ready and (Part.Theirs = ATheirs) then Exit(Part.Md);
+  { without a declaration link the position alone names the symbol, and it belongs to the text the client had }
+  if (ATheirs = '') and (DocSerial(APath) <> ASerial) then Exit('');
   var Text: string:= '';
   AServer.RunExclusive(
     procedure
@@ -3141,7 +3323,8 @@ begin
         Text:= DropShownText(AServer.ComputeHoverMarkdownOf(APath, ALine1 - 1, ACol1 - 1, DeclFile, DeclLine), ATheirs);
     end);
   Result:= Text;
-  CacheHover(Key, ATheirs, Result);   { a late answer serves the next hover }
+  PassTestGate('DRAGLINT_MERGE_TEST_HOVER_GATE');
+  CacheHover(Key, ATheirs, Result, APath, ASerial);   { a late answer serves the next hover }
 end;
 
 function TProxyMergeEngine.PendingHover(const AKey: string): TObject;
@@ -3175,11 +3358,10 @@ begin
     try
       { test seam (1.65 LSP-A): ours strictly after theirs, whatever the load, so the over-budget cases do not depend on timing }
       if FTestHoverAfterReply then P.FReplied.WaitFor(TEST_HOVER_GATE_MS);
-      FlushDocUpdates;
-      S:= Server;
+      S:= LaneServer(FQuick);
       if S = nil then TInterlocked.Exchange(FHoverOff, 1)
       else
-        P.FItems:= HoverText(S, P.FPath, P.FLine1, P.FCol1, P.FTheirs);
+        P.FItems:= HoverText(S, P.FPath, P.FLine1, P.FCol1, P.FTheirs, P.FSerial);
     except   { not swallowed: the message is published through P.FErr and logged by the S>C side }
       on E: Exception do P.FErr:= E.ClassName + ': ' + E.Message;
     end;
@@ -3204,8 +3386,7 @@ begin
   P:= TPendingRequest(APending);
   try
     try
-      FlushDocUpdates;
-      S:= Server;
+      S:= LaneServer(FQuick);
       Stores:= nil;
       if S <> nil then Stores:= S.Context.Stores;
       if Length(Stores) = 0 then
@@ -3636,7 +3817,7 @@ begin
   { Unbounded (1.52.3 LSP-MERGE): with the queue full of hover jobs the lint
     used to be dropped, silently, and nothing re-linted the URI until
     DelphiLSP's next publish -- VS Code showed 0 drag-lint findings. }
-  Enqueue(
+  Enqueue(FSlow,
     procedure
     begin
       LintOnWorker(St, APath);
@@ -4188,7 +4369,7 @@ begin
   end;
 end;
 
-procedure TProxyMergeEngine.CacheHover(const AKey, ATheirs, AMarkdown: string);
+procedure TProxyMergeEngine.CacheHover(const AKey, ATheirs, AMarkdown, APath: string; ASerial: Int64);
 var
   Part: THoverPart;
 begin
@@ -4197,6 +4378,7 @@ begin
   Part.Ready := True;
   FPendingLock.Enter;
   try
+    if DocSerial(APath) <> ASerial then Exit;   { the text changed since: this part is not the next hover's }
     if FHoverCache.Count >= HOVER_CACHE_MAX then FHoverCache.Clear;
     FHoverCache.AddOrSetValue(AKey, Part);
   finally
@@ -4224,7 +4406,7 @@ begin
   { the fast step's reply names the symbol; without it there is only the name, a guess }
   if AJob.First <> nil then TPendingRequest(AJob.First).FLinked.WaitFor(HOVER_LINK_WAIT_MS);
   if not CachedHover(HoverKey(AJob.Path, AJob.Line0 + 1, AJob.Col0 + 1), Part) then Exit('null');
-  Md:= HoverText(AServer, AJob.Path, AJob.Line0 + 1, AJob.Col0 + 1, Part.Theirs);
+  Md:= HoverText(AServer, AJob.Path, AJob.Line0 + 1, AJob.Col0 + 1, Part.Theirs, AJob.Serial);
   if Md = '' then Exit('null');
   Res:= TJSONObject.Create;
   try
@@ -4269,7 +4451,7 @@ begin
   if F.StartsWith('file:', True) then F:= TLSPServer.FileFromUri(F);
   FServerLock.Enter;
   try
-    FPendingSettingsFile:= F;
+    for var Lane: TLane in Lanes do Lane.FSettingsFile:= F;
   finally
     FServerLock.Leave;
   end;

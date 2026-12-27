@@ -459,7 +459,7 @@ begin
     Exit(Outcome(EXIT_NOTHING, pReq.FileName, Format(if pReq.Disable then '%s:%d already allows "%s"'
       else 'nothing to enable: %s:%d carries no dl:ok marker for "%s"', [pReq.FileName, MarkLine, pReq.RuleId])));
   SpliceLine(Raw, MarkLine, NewLine);
-  TFile.WriteAllBytes(pReq.FileName, Fmt.Encode(Raw));
+  TFile.WriteAllBytes(pReq.FileName, Fmt.Encode(Raw, pReq.FileName));
   Result:= Outcome(EXIT_DONE, pReq.FileName, Format('%s "%s" on %s:%d',
     [if pReq.Disable then 'disabled' else 'enabled', pReq.RuleId, pReq.FileName, MarkLine]));
 end;

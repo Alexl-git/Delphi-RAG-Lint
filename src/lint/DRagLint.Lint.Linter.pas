@@ -1672,6 +1672,7 @@ begin
     var TP0: Int64:= TStopwatch.GetTimeStamp;
     Parser:= TTSParser.Create;
     Parser.Language:= if IsDfm then tree_sitter_dfm else FLanguage;
+    try
     Tree:= Parser.Parse(
       function (AByteIndex: UInt32; APosition: TTSPoint; var ABytesRead: UInt32): TBytes
       var
@@ -1688,6 +1689,13 @@ begin
         Move(Source[AByteIndex], Result[0], Remaining);
         ABytesRead:= Remaining;
       end, TTSInputEncoding.TSInputEncodingUTF8);
+    except
+      on E: ETreeTooDeep do { 2.10: every rule would refuse it one by one; the file is left out as one that cannot be read }
+      begin
+        TSourceFile.Report(AFilePath, E.Message);  // dl:ok function-result-ignored -- the error is raised in the next line whether or not a hook took the report
+        raise ESourceTooDeep.Create(Format('cannot read %s: %s', [AFilePath, E.Message]), AFilePath);
+      end;
+    end;
     Inc(GLintParseTicks, TStopwatch.GetTimeStamp - TP0);
     if IsDfm then
       { DFM: the Pascal *.scm rules and the Pascal-specific walks key off node types

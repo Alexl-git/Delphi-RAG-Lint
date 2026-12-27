@@ -55,7 +55,8 @@ type
   TFileReader = reference to function(const APath: string): string;
 
 /// <summary>Takes the lock of one file for a read, a change and a write that belong together.</summary>
-/// <param name="APath">The file; it need not exist. Every program derives the lock from the full path in lower case.</param>
+/// <param name="APath">The file; it need not exist. One file has one lock under all its spellings: a SUBST or mapped drive, a UNC
+/// path, a junction and 8.3 names lead to the same folder. A folder that cannot be opened counts by its path.</param>
 /// <returns>The held lock. It is given back when the last reference goes, in the thread that took it.</returns>
 /// <exception cref="EFileBusy">Another program held the lock for 30 s, or for 2 s in the main thread of a program with windows.</exception>
 /// <remarks>A named mutex, for all sessions of the machine; the same thread may take it again (WriteFileAtomic does). Read the file
@@ -176,10 +177,48 @@ begin
   Result:= ExpandFileName(APath).ToLowerInvariant;
 end;
 
+{ The folder itself, not a way to it: serial number of the volume and number of the folder on it, which Windows gives for every path that
+  leads there, also over the network. '' when the folder cannot be opened. }
+function FolderKey(const AFolder: string): string;
+const
+  SHARE_ALL = FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE;
+begin
+  Result:= '';
+  var Handle: THandle:= CreateFile(PChar(AFolder), 0, SHARE_ALL, nil, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, 0);
+  if Handle = INVALID_HANDLE_VALUE then Exit;
+  try
+    var Info: TByHandleFileInformation;
+    if GetFileInformationByHandle(Handle, Info) then
+      Result:= Format('%.8x|%.8x%.8x', [Info.dwVolumeSerialNumber, Info.nFileIndexHigh, Info.nFileIndexLow]);
+  finally
+    CloseHandle(Handle);
+  end;
+end;
+
+{ The name of the file as its folder holds it, for an 8.3 name; a file that is not there keeps the name as written. }
+function LongName(const APath: string): string;
+begin
+  Result:= ExtractFileName(APath);
+  if not Result.Contains('~') then Exit;
+  var Found: TWin32FindData;
+  var Handle: THandle:= FindFirstFile(PChar(APath), Found);
+  if Handle = INVALID_HANDLE_VALUE then Exit;
+  Winapi.Windows.FindClose(Handle);
+  Result:= Found.cFileName;
+end;
+
+{ What names the lock of the file: the same for every spelling of its path. }
+function LockKey(const APath: string): string;
+begin
+  var Full: string:= ExpandFileName(APath);
+  Result:= FolderKey(ExtractFilePath(Full));
+  Result:= if Result = '' then PathKey(APath) else Result + '|' + LongName(Full).ToLowerInvariant;
+end;
+
 { A backslash is not allowed in the name and MAX_PATH is its limit: hence the hash. }
 function MutexName(const APath: string): string;
 begin
-  Result:= 'Global\drag-lint-file-' + THashSHA2.GetHashString(PathKey(APath));
+  Result:= 'Global\drag-lint-file-' + THashSHA2.GetHashString(LockKey(APath));
 end;
 
 function WaitLimitMs: Cardinal;

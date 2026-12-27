@@ -1,0 +1,66 @@
+# form-realign
+
+Gives texts that are cut, and labels that run under a field, the room they need. It changes numbers that are already written in the `.dfm`, nothing else.
+
+```text
+drag-lint form-realign --project App.dproj                                   preview as text
+drag-lint form-realign --project App.dproj --html --output realign.html      each form before and after
+drag-lint form-realign --project App.dproj --apply                           write
+drag-lint form-realign --project App.dproj --undo                            take it back
+```
+
+## What it repairs
+
+- `dfm-text-cut` and `dfm-caption-cut`: a caption that does not fit into its control.
+- `dfm-label-overlap`: a label whose text runs under the field beside it.
+
+## How it makes room
+
+It takes the first step that is enough:
+
+| Step | What happens |
+|---|---|
+| `free-room` | The control grows into empty room. A right-aligned text grows to the left, a centred one to both sides. |
+| `shift` | Everything behind the control moves away. |
+| `column` | Fields that stand in one column stay in one column, also when only one row needs the room. |
+| `frame` | The group box, the panel or the panel of a `TDBCtrlGrid` around it grows. |
+| `form` | `ClientWidth` or `ClientHeight` grows, only up to `--max-client-width` / `--max-client-height`. |
+
+What is docked or anchored to the right or to the bottom follows, as it does in the running program.
+
+## What it proves before it shows a plan
+
+- The finding is gone.
+- No text is newly cut and no two controls overlap more than before.
+- Nothing lies further outside its parent than before.
+
+If a plan does not hold, its changes are taken back and the finding is listed as refused.
+
+## What it refuses
+
+| Reason | Meaning |
+|---|---|
+| `code-sets-place` | Code sets the place or the size of the control, of one beside it, or of a frame around it, so the numbers of the form are not the last word there. When it cannot be told which control the code means, the whole form is refused. |
+| `index-old` | A unit is newer than the index. Run `drag-lint index` first. |
+| `heir` | An inherited form, or a form with this frame, sets a place of its own or puts its own control there. |
+| `frame-file` | The frame gets its size from the forms it lies on. |
+| `not-in-this-file` | The number is not written in this form file: it comes from the ancestor, or it has the default value. |
+| `class-not-known` | A control beside it has a class that no index knows. |
+| `size-not-known` | The size of a control beside it is not known before the program runs. |
+| `parent-places-children` | The parent places its children itself, for example `TFlowPanel`. |
+| `parent-kind` | The parent would have to grow and is not a group box, a panel or a grid panel. |
+| `across-the-line` | A control lies across the line where the form would be pulled apart. |
+| `docked` | The control is docked: its parent gives it its size. |
+| `tied-by-anchor` | A label is held by `AnchorX` or `AnchorY`. |
+| `form-too-small` | The form would have to grow and no limit was given, or the limit is too small. |
+| `not-solved` | No step was enough. |
+| `new-finding` | The repair would cut or cover something else. |
+
+## Limits
+
+- Texts are measured with the fonts of this machine at 96 pixels per inch.
+- Texts that an inherited form changes itself are not checked again after a change of the ancestor.
+- An edit field without a stored height is taken as at most 40 pixels high when its `AutoSize` gives the height; every other control without one as reaching to the end of its parent.
+- A number that is not written in the form file is never added.
+
+See also: [dfm-text-cut](visual-cut), [font-replace](font-replace).

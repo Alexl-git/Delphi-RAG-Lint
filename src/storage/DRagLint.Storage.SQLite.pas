@@ -15129,9 +15129,9 @@ begin
     Parts:= Spec.Split(['|']);
     if ASkipEmitOwned and SymbolIdColumnIsEmitOwned(Parts[0] + '.' + Parts[1]) then Continue;
     if Parts[2] = 'CASCADE' then
-      FConn.ExecSQL('DELETE FROM ' + Parts[0] + ' WHERE ' + Parts[1] + ' IN (SELECT id FROM temp.dl_symid_ids)')  // dl:ok taint-sql-injection@8009 -- REVIEWED 2026-11-22 GH18: table / column names come from sqlite_master + pragma_foreign_key_list of this schema
+      FConn.ExecSQL('DELETE FROM ' + Parts[0] + ' WHERE ' + Parts[1] + ' IN (SELECT id FROM temp.dl_symid_ids)')
     else if Parts[2] = 'SET NULL' then
-      FConn.ExecSQL('UPDATE ' + Parts[0] + ' SET ' + Parts[1] + ' = NULL WHERE ' + Parts[1] + ' IN (SELECT id FROM temp.dl_symid_ids)');  // dl:ok taint-sql-injection@e661 -- REVIEWED 2026-11-22 GH18: table / column names come from sqlite_master + pragma_foreign_key_list of this schema
+      FConn.ExecSQL('UPDATE ' + Parts[0] + ' SET ' + Parts[1] + ' = NULL WHERE ' + Parts[1] + ' IN (SELECT id FROM temp.dl_symid_ids)');
   end;
 end;
 
@@ -26561,7 +26561,7 @@ begin
   { TEST SEAM (148 IX): holds the count, so a guard can see which step the status record names meanwhile. }
   DelayMs:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_STREAM_COUNT_DELAY_MS'), 0);
   if DelayMs > 0 then Sleep(DelayMs);  // dl:ok sleep-in-vcl@31b4 -- REVIEWED 2026-11-08: test seam in the console engine's resolve pass, no VCL message loop
-  Total:= AConn.ExecSQLScalar('SELECT count(*) FROM (' + AQ.SQL.Text + ')');  // dl:ok taint-sql-injection@c459 -- REVIEWED 2026-11-04: AQ.SQL.Text is this store's own literal stream query; the reported source is the DB path, which never reaches SQL text
+  Total:= AConn.ExecSQLScalar('SELECT count(*) FROM (' + AQ.SQL.Text + ')');
   BeatStep(AStep, Total);
   RaiseIfBatchStandDownTaken; { the count can run minutes on a big index }
   { 1.68 STORE2: every stream reads its rows once, forward (Eof / Next only), so the dataset keeps no

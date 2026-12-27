@@ -34,7 +34,7 @@ unit DRagLint.Refactor.DmSplitApply;
     one), nested-component (a moved component's block sits in a block that stays), core-links-part (a component
     that stays names a moved one in the .dfm), local-shadow (moved code declares a local named like a component
     that stays), unit-private-reference (moved code names an implementation-section declaration of the module's
-    unit), and the D06 writer's own codes (inherited-object, binary-roundtrip, name-taken, ...).
+    unit), utf16-file (a file the split would read or change is UTF-16), and the D06 writer's own codes (inherited-object, binary-roundtrip, name-taken, ...).
 
   Limits of slice 1: conditional compilation is read as written (both branches); FindComponent with a computed
   name is not seen; a consumer keeps the original unit in its uses clause even when nothing of it is left. }
@@ -69,6 +69,8 @@ const
   DMSPLIT_REFUSE_LOCAL_SHADOW = 'local-shadow';
   /// <summary>Refusal: moved code names a declaration of the module unit's implementation section.</summary>
   DMSPLIT_REFUSE_UNIT_PRIVATE = 'unit-private-reference';
+  /// <summary>A file the split would read or change is UTF-16.</summary>
+  DMSPLIT_REFUSE_UTF16 = 'utf16-file';
 
 type
   /// <summary>What to split: one part of the plan of one module of one project index.</summary>
@@ -161,6 +163,7 @@ const
   VERB_NAME = 'datamodule split --apply';
   ROOT_INDEX = 0;
   NO_LINE = 0;
+  UTF16_DETAIL = 'the file is UTF-16; the split reads ANSI and UTF-8 files: save it as UTF-8 first';
   { the character TMaskedSource puts in place of a string literal's characters }
   MASK_STRING = #1;
 
@@ -213,6 +216,7 @@ type
     function Refused: Boolean;
     function SameAsIndexed(const pPath: string; const pBytes: TBytes): Boolean;
     procedure SetText(const pPath, pText: string);
+    function NamesModuleInUtf16(const pPath: string): Boolean;
     function CurrentText(const pPath: string): string;
     function LoadPlan: Boolean;
     procedure LoadNames;
@@ -422,6 +426,20 @@ begin
     (TEncoding.ASCII.GetString(pBytes, 0, Length(FILER_SIG)) = FILER_SIG));
 end;
 
+{ the split works on the bytes of a file, one character per byte: that reads ANSI and UTF-8, not UTF-16 }
+function IsUtf16(const pBytes: TBytes): Boolean;
+begin
+  var Bom: Integer;
+  var Enc: TEncoding:= TSourceFile.EncodingOf(pBytes, Bom);
+  Result:= (Enc = TEncoding.Unicode) or (Enc = TEncoding.BigEndianUnicode);
+end;
+
+function TSplitBuilder.NamesModuleInUtf16(const pPath: string): Boolean;
+begin
+  var Raw: TBytes:= TSourceFile.ReadAllBytes(pPath);
+  Result:= IsUtf16(Raw) and TRegEx.IsMatch(TSourceFile.DecodeText(Raw), '\b(' + FOrigVar + '|' + FOrigClass + ')\b', [roIgnoreCase]);
+end;
+
 function TSplitBuilder.SameAsIndexed(const pPath: string; const pBytes: TBytes): Boolean;
 begin
   var H: string;
@@ -609,6 +627,7 @@ begin
   for var P: string in [FUnitPath, FDfmPath] do
   begin
     if not TFile.Exists(P) then Refuse(DMSPLIT_REFUSE_STALE_PLAN, P, NO_LINE, 'the file is gone since the index was made')
+    else if IsUtf16(TSourceFile.ReadAllBytes(P)) then Refuse(DMSPLIT_REFUSE_UTF16, P, NO_LINE, UTF16_DETAIL)
     else if not SameAsIndexed(P, TSourceFile.ReadAllBytes(P)) then
       Refuse(DMSPLIT_REFUSE_STALE_PLAN, P, NO_LINE, 'the file changed since the index was made: reindex, then plan again');
   end;
@@ -649,6 +668,11 @@ begin
   for var Path: string in FPaths do
   begin
     if not MatchText(ExtractFileExt(Path), ['.pas', '.dpr']) or SameText(Path, FUnitPath) or not TFile.Exists(Path) then Continue;
+    if NamesModuleInUtf16(Path) then
+    begin
+      Refuse(DMSPLIT_REFUSE_UTF16, Path, NO_LINE, UTF16_DETAIL);
+      Continue;
+    end;
     var Text: string:= ReadText(Path);
     if Pos(UpperCase(FOrigVar), UpperCase(Text)) + Pos(UpperCase(FOrigClass), UpperCase(Text)) +
       Pos('FINDCOMPONENT', UpperCase(Text)) = 0 then Continue;
@@ -730,6 +754,11 @@ begin
     if not SameText(ExtractFileExt(Pas), '.pas') or SameText(Pas, FUnitPath) then Continue;
     var Path: string:= ChangeFileExt(Pas, '.dfm');
     if not TFile.Exists(Path) then Continue;
+    if NamesModuleInUtf16(Path) then
+    begin
+      Refuse(DMSPLIT_REFUSE_UTF16, Path, NO_LINE, UTF16_DETAIL);
+      Continue;
+    end;
     var Raw: TBytes:= TSourceFile.ReadAllBytes(Path);
     var Doc: TSplitDfm;
     try
@@ -841,7 +870,7 @@ begin
 end;
 
 { the module's unit: moved declarations and bodies out; the new unit's text }
-procedure TSplitBuilder.SplitUnit;  // dl:ok cyclomatic-complexity@e7cf -- REVIEWED 2026-12-21 one pass over the moved members (declaration lines, visibility sections, bodies, comments) and one over the staying code; each slice-1 refusal sits beside the edit it guards
+procedure TSplitBuilder.SplitUnit;  // dl:ok cyclomatic-complexity@d692 -- REVIEWED 2026-12-27 INT29: now 40, two more refusals of the same kind, the reason stands; REVIEWED 2026-12-21 one pass over the moved members (declaration lines, visibility sections, bodies, comments) and one over the staying code; each slice-1 refusal sits beside the edit it guards
 var
   Gone: TArray<Boolean>;
 begin
@@ -962,7 +991,9 @@ begin
       N.Append('end.' + Eol);
       FOut.NewFiles:= FOut.NewFiles + [Default(TGateFile)];
       FOut.NewFiles[High(FOut.NewFiles)].Path:= FNewUnitPath;
-      FOut.NewFiles[High(FOut.NewFiles)].Bytes:= TextBytes(N.ToString);
+      { moved text keeps its bytes, so the new unit needs the mark of the old one: without it the compiler reads the literals as ANSI }
+      var Mark: string:= BytesText(TEncoding.UTF8.GetPreamble);
+      FOut.NewFiles[High(FOut.NewFiles)].Bytes:= TextBytes((if Text.StartsWith(Mark) then Mark else '') + N.ToString);
     finally
       N.Free;
     end;
@@ -1077,6 +1108,12 @@ procedure TSplitBuilder.RegisterInProject;begin
     Refuse(DMSPLIT_REFUSE_PROJECT_FILE, FReq.Project, NO_LINE, 'the .dproj and its .dpr must both exist');
     Exit;
   end;
+  for var P: string in [Dpr, FReq.Project] do
+    if IsUtf16(TSourceFile.ReadAllBytes(P)) then
+    begin
+      Refuse(DMSPLIT_REFUSE_UTF16, P, NO_LINE, UTF16_DETAIL);
+      Exit;
+    end;
   var Text: string:= CurrentText(Dpr);
   var Eol: string:= EolOf(Text);
   var Src: TMaskedSource:= TMaskedSource.CreateFromText(Text);

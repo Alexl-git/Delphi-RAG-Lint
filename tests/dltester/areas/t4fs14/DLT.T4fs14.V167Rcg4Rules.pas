@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.Classes,
   System.JSON,
@@ -55,7 +56,7 @@ const
   RuleCats: array[0..3] of string = ('structure', 'structure', 'resource-lifetime', 'dead-code');
   RuleSevs: array[0..3] of string = ('hint', 'hint', 'warning', 'hint');
   FireObjects = 5;
-  OnNow = 'explicit-default-property-reference';
+  OnNow: array[0..1] of string = ('explicit-default-property-reference', 'dfm-component-unused'); { the second one since 2.9 }
   FireRx = '//\s*FIRE\b';
 
 function KeyOf(const pPath: string; pLine: Integer): string;
@@ -215,7 +216,7 @@ begin
           Break;
         end;
       FRec.Add('rules --json: ' + RuleIds[I], (Row <> nil) and (C4Str(Row, 'category') = RuleCats[I]) and (C4Str(Row, 'default_severity') = RuleSevs[I]) and
-        (C4IsTrue(Row, 'default_enabled') = (RuleIds[I] = OnNow)), if Row = nil then 'no row' else Row.ToJSON);
+        (C4IsTrue(Row, 'default_enabled') = MatchStr(RuleIds[I], OnNow)), if Row = nil then 'no row' else Row.ToJSON);
     end;
 
     // G4.1
@@ -291,6 +292,9 @@ begin
     FRec.Add('G4.4 fires on qryOld, tmrIdle, alUnused, actDead, qryLonely only (links, events, code refs, FindComponent, cross-form link, used nested action, controls, grid parts, fields silent)',
       Same(SortedKeys(Got, Id), Want), 'got=' + Spaced(SortedKeys(Got, Id)) + ' want=' + Spaced(Want));
     Got:= LintAll('DfmUnused', []);
+    FRec.Add('G4.4 ON by default (2.9): a plain lint-all without --enable reports exactly the FIRE objects', (Length(Want) > 0) and Same(SortedKeys(Got, Id), Want),
+      'got=' + Spaced(SortedKeys(Got, Id)) + ' want=' + Spaced(Want));
+    Got:= LintAll('DfmUnused', ['--disable', Id]);
     FRec.Add('G4.4 positive control: rule OFF -> 0', Length(SortedKeys(Got, Id)) = 0, 'got=' + Spaced(SortedKeys(Got, Id)));
     Got:= Lint(Fx.P('DfmUnused\uDfm.pas'), Fx.P('DfmUnused.sqlite'), ['--enable', Id]);
     FRec.Add('G4.4 is lint-all only: per-file lint reports 0', Length(SortedKeys(Got, Id)) = 0, 'got=' + Spaced(SortedKeys(Got, Id)));
@@ -344,7 +348,7 @@ begin
     'G4.3 overlap: function-result-ignored / ignored-must-use-result / discarded-effect-free-result silent on the FIRE lines (lint-all, all ids)',
     'G4.3 overlap run reported the rule itself on the FIRE lines', 'G4.4 fixture names five FIRE objects',
     'G4.4 fires on qryOld, tmrIdle, alUnused, actDead, qryLonely only (links, events, code refs, FindComponent, cross-form link, used nested action, controls, grid parts, fields silent)',
-    'G4.4 positive control: rule OFF -> 0', 'G4.4 is lint-all only: per-file lint reports 0',
+    'G4.4 ON by default (2.9): a plain lint-all without --enable reports exactly the FIRE objects', 'G4.4 positive control: rule OFF -> 0', 'G4.4 is lint-all only: per-file lint reports 0',
     'G4.4 overlap / step-0: unused-public-symbol, unused-private-member, unconnected-control, form-object-without-field silent on the FIRE objects'];
 end;
 

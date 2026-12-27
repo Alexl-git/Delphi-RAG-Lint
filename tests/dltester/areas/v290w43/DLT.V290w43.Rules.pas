@@ -48,7 +48,8 @@ type
     [TestCase('Tick64', 'procedure P;~var D: UInt64;~begin~  D := GetTickCount64 + 200;~  while GetTickCount64 < D do Sleep(1);~end;|-', '|')]
     [TestCase('OwnRoutine', 'function GetTickCount: Int64;~begin~  Result := 1;~end;~procedure P(D: Int64);~begin~  if GetTickCount > D then Beep;~end;|-', '|')]
     procedure Ticks(const pText, pLines: string);
-    /// <summary>A difference raises EIntOverflow only where overflow checks are on: by directive, else by the project.</summary>
+    /// <summary>A difference raises EIntOverflow only where overflow checks are on: by directive, else by the project.
+    /// With an Integer reading it is computed in 64 bits: nothing is raised, but the result is wrong after 24.8 days, a finding too.</summary>
     /// <param name="pDirective">Directive above the routine.</param>
     /// <param name="pProject">Value of DCC_IntegerOverflowCheck in the project beside the unit; empty = no project.</param>
     /// <param name="pType">Type of the stored reading.</param>
@@ -60,7 +61,7 @@ type
     [TestCase('ProjectOn', '// none,true,Cardinal,10')]
     [TestCase('ProjectOff', '// none,false,Cardinal,-')]
     [TestCase('DirectiveWins', '{$Q-},true,Cardinal,-')]
-    [TestCase('WideArithmetic', '{$Q+},,Integer,-')]
+    [TestCase('WideArithmetic', '{$Q+},,Integer,10')]
     procedure Difference(const pDirective, pProject, pType, pLines: string);
     /// <summary>The wall clock: elapsed time measured with Now stays a finding of this rule.</summary>
     /// <param name="pStatement">The statement on line 9 of the unit.</param>

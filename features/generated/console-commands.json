@@ -13975,8 +13975,8 @@
       "title": "font-replace",
       "about": "Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none",
       "wikiPage": "font-replace",
-      "usage": "font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]",
-      "summary": "replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (no index)\nEvery place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal\nor the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.\nSizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.\nListed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.\nA constant that is also used for something else is only changed when its id is chosen.\n--include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line\n\"# plan <id>\" comes from the preview, and a file that changed since then stops the run.\nWarnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.\n--apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.\n--json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).\nExit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,\nread-only or cannot be changed safely (each is named); 3 = unknown flag.",
+      "usage": "font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]",
+      "summary": "replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)\nEvery place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal\nor the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.\nSizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.\nListed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.\nA constant that is also used for something else is only changed when its id is chosen.\n--include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line\n\"# plan <id>\" comes from the preview, and a file that changed since then stops the run.\nWarnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.\nWith an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are\ncut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.\n--apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.\n--json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).\nExit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,\nread-only or cannot be changed safely (each is named); 3 = unknown flag.",
       "params": [
         {
           "name": "--project",
@@ -14024,6 +14024,23 @@
           "arg": "<file>",
           "help": "change exactly the places whose ids are in the file; it needs the \"# plan\" line of the preview.",
           "kind": "path-file"
+        },
+        {
+          "name": "--db",
+          "arg": "<index>",
+          "help": "the index of the project, for the check whether texts still fit; without it the index of --project is used when there is one.",
+          "kind": "db"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<index>",
+          "help": "the library index that tells what the control classes are; default: the one of the settings.",
+          "kind": "db"
+        },
+        {
+          "name": "--fail-on-new-visual",
+          "help": "write nothing and exit 2 when the new font cuts a text that fits now, or when that cannot be checked.",
+          "kind": "switch"
         },
         {
           "name": "--apply",
@@ -14124,6 +14141,75 @@
           "alternatives": [
             ["--project"],
             ["--root"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "form-check",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "form-check",
+      "title": "Form Check",
+      "about": "Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form",
+      "wikiPage": "form-check",
+      "usage": "form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]",
+      "summary": "check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)\n--html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.\n<form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.\n--json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known.\nExit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "",
+          "arg": "<form.dfm|unit.pas>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "check all forms of this project.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index of the project, named directly.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--form",
+          "arg": "<name>",
+          "help": "only the form with this name or unit name.",
+          "kind": "value"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file.sqlite|none>",
+          "help": "the index of the component libraries; none = work without one.",
+          "kind": "db"
+        },
+        {
+          "name": "--html",
+          "arg": "<file>",
+          "help": "--html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--json",
+          "help": "--json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known.",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["<form.dfm|unit.pas>"],
+            ["--project"],
+            ["--db"]
           ]
         }
       ]
@@ -14257,6 +14343,101 @@
           "alternatives": [
             ["--db"],
             ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "form-realign",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "form-realign",
+      "title": "form-realign",
+      "about": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
+      "wikiPage": "form-realign",
+      "usage": "form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]",
+      "summary": "gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given\nMoves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.\nThe plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.\nRefused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.\nThe form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.\n--form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1.\n--apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.\n--undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.\nExit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the project whose forms are looked at; its index must exist.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index itself, instead of --project.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file.sqlite>",
+          "help": "the index of the component libraries, or none; without it the one of the settings is used.",
+          "kind": "db"
+        },
+        {
+          "name": "--form",
+          "arg": "<x.dfm>",
+          "help": "one form only, by path or by file name.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--max-client-width",
+          "arg": "<px>",
+          "help": "let ClientWidth of a form grow up to this; without it a form keeps its width.",
+          "kind": "value"
+        },
+        {
+          "name": "--max-client-height",
+          "arg": "<px>",
+          "help": "let ClientHeight of a form grow up to this; without it a form keeps its height.",
+          "kind": "value"
+        },
+        {
+          "name": "--apply",
+          "help": "write the change; without it the command is a preview and touches nothing.",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--undo",
+          "help": "give the forms of the last --apply their old bytes; refused when one was changed since.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "print the plan as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "draw each form before and after on one page.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--db"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--undo"]
           ]
         }
       ]

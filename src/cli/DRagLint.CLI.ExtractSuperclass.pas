@@ -175,7 +175,7 @@ begin
   begin
     var G: TGateFile;
     G.Path:= F.Path;
-    G.Bytes:= F.Fmt.Encode(F.NewText);
+    G.Bytes:= F.Fmt.Encode(F.NewText, G.Path);
     Gated:= Gated + [G];
   end;
   var Created: TArray<TGateFile>:= nil;

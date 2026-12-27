@@ -1,0 +1,81 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV300FormMergeTest.AncestorNotThere
+TDLV300FormMergeTest.Controllers
+TDLV300FormMergeTest.Faults
+TDLV300FormMergeTest.FrameOnItself
+TDLV300FormMergeTest.GoneFromTheAncestor
+TDLV300FormMergeTest.OtherPixelsPerInch
+@TDLV300FormMergeTest.Places
+	.added by the heir
+	.frame in it
+	.frame in it, one value of the heir
+	.frame of the ancestor, moved
+	.in it, moved
+	.in it, not changed by the first
+	.moved by the heir
+	.not mentioned by the heir
+	.second use of the frame, size from its file
+	.the form: one side from the heir, one from the ancestor
+TDLV300FormMergeTest.SameAsAlone
+TDLV300FormMergeTest.ValuesOfAll
+TDLV300FormMergeTest.WhereItIsWritten
+@TDLV300FormModelTest.Areas
+	.form
+	.page
+	.panel with a 3D edge
+	.panel with a flat edge
+	.panel: border 3, two bevels of 2, padding 4
+	.repeater: one panel
+	.scroll box, all fits
+TDLV300FormModelTest.BinaryIsTheSame
+TDLV300FormModelTest.ChangeAndCalculate
+TDLV300FormModelTest.DataModule
+TDLV300FormModelTest.Faults
+TDLV300FormModelTest.Frame
+@TDLV300FormModelTest.Growth
+	.alClient
+	.alClient with a limit
+	.alLeft
+	.alTop
+	.default of the class
+	.form
+	.not tied
+	.page of a fixed control
+	.tied left and right
+	.tied right only
+	.unknown class
+TDLV300FormModelTest.HeirAlone
+TDLV300FormModelTest.NotKnownHasAReason
+@TDLV300FormModelTest.Pages
+	.behind
+	.in front
+	.no active page stored
+	.notebook, behind
+	.notebook, in front
+	.on none
+	.skinned
+@TDLV300FormModelTest.Places
+	.class nobody knows, size stored
+	.in a panel with a 3D edge
+	.in a panel with a flat edge
+	.in a panel, the bevel moves nothing
+	.in a repeated panel
+	.label
+	.on a page
+	.page below the tabs
+	.page of a notebook has no tabs
+	.page of a skinned control
+TDLV300FormModelTest.ScrollingDialog
+@TDLV300FormModelTest.Shown
+	.hidden
+	.inside a hidden one
+	.on a page behind another
+	.on a page without a tab
+	.page without a tab
+	.report designer
+	.shown
+	.timer
+	.unknown class without a size
+TDLV300FormModelTest.Values
+TDLV300FormModelTest.WithoutFacts

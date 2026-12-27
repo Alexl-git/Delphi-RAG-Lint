@@ -48,7 +48,7 @@ type
   /// <para>Used in units: DRagLint.CLI</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TFlowChecker = class  // dl:ok high-response@7b02 -- REVIEWED 2026-11-21 SLZ-S04: RFC 57; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TFlowChecker = class
   public
     /// <summary>Run every flow check on AFile. AStore (optional, nil-safe)
     /// enables exact managed-type classification via M1 ResolveTypeCategory and
@@ -669,7 +669,7 @@ begin
       Exit((Cat = tcString) or (Cat = tcInterface));
   end;
   T := LowerCase(Trim(ATypeText));
-  if (T = 'string') or (T = 'unicodestring') or (T = 'ansistring') or (T = 'widestring')  // dl:ok boolean-expression-complexity@07c7 -- REVIEWED 2026-11-21 SLZ-S04: 6 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if (T = 'string') or (T = 'unicodestring') or (T = 'ansistring') or (T = 'widestring')
      or (T = 'rawbytestring') or (T = 'variant') or (T = 'olevariant') then Exit(True);
   if (T.Contains('array of')) or (T.Contains('tarray<')) then Exit(True);
   { A STATIC array is managed iff its ELEMENT type is. `array[0..2] of string`
@@ -1134,7 +1134,7 @@ begin
     this rule's single most common false positive (a record constructor, four of
     twelve sampled findings) and lives in System.RegularExpressions, which a
     project index does not contain. }
-  if SameText(Head, 'TRegEx') or SameText(Head, 'TMatch') or SameText(Head, 'TMatchCollection')  // dl:ok boolean-expression-complexity@7804 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if SameText(Head, 'TRegEx') or SameText(Head, 'TMatch') or SameText(Head, 'TMatchCollection')
      or SameText(Head, 'TGUID') or SameText(Head, 'TPoint') or SameText(Head, 'TRect')
      { 1.56 FIX-FLOW: RTL record types with a Create class function (INBOX-object-leak-record-thashsha2) }
      or SameText(Head, 'THashSHA2') or SameText(Head, 'THashSHA1') or SameText(Head, 'THashMD5')
@@ -1753,7 +1753,7 @@ begin
     var Sel: TTSNode := ACase.NamedChild(K);
     if Sel.NodeType.StartsWith('k') then Continue;
     var T: string := PlainConditionText(Sel, ASrc);
-    if (T = '') and TRegEx.IsMatch(NodeStr(Sel, ASrc), '^(SizeOf|GetTypeKind)\(\w+\)$', [roIgnoreCase]) then T := LowerCase(NodeStr(Sel, ASrc));  // dl:ok regex-created-in-loop@5752 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+    if (T = '') and TRegEx.IsMatch(NodeStr(Sel, ASrc), '^(SizeOf|GetTypeKind)\(\w+\)$', [roIgnoreCase]) then T := LowerCase(NodeStr(Sel, ASrc));
     if T <> '' then Result := '+case ' + T + ' = ' + LowerCase(NodeStr(AArm.ChildByField('label'), ASrc));
     Exit;
   end;
@@ -8101,7 +8101,7 @@ var
     end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@9665, deep-nesting@c041, cyclomatic-complexity@4301, cognitive-complexity@4dc1 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@2f77, deep-nesting@c041, cyclomatic-complexity@c066, cognitive-complexity@1516 -- REVIEWED 2026-12-27 INT29: now method-too-long 993, cyclomatic-complexity 282, cognitive-complexity 930, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -9353,7 +9353,7 @@ begin
     record state" would go unreported. Accepted deliberately: the alternative
     is the 24 false positives this fix removes from YADF alone, and narrowing
     to "provably mutates Self" is not information this analysis has. }
-  if AStore <> nil then  // dl:ok ifthen-to-if-expression@38d8 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  if AStore <> nil then
     StoreRecDef :=
       function(const ATypeText, AMemberName: string): Boolean
       var

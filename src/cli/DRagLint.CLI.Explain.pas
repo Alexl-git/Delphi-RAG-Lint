@@ -83,7 +83,7 @@ type
 function CategoryWhy(const pCategory: string): string;
 const
   GENERIC_WHY = 'See the Meaning line; the rule reports code matching that description.';
-  CATEGORY_WHY: array[0..16] of array[0..1] of string = (
+  CATEGORY_WHY: array[0..17] of array[0..1] of string = (
     ('bug-patterns', 'The construct is a known source of wrong behaviour at run time.'),
     ('complexity', 'Code this tangled is hard to read, test and change safely.'),
     ('data-flow', 'A value is used, lost or overwritten in a way the code probably did not intend.'),
@@ -100,7 +100,8 @@ const
     ('resource-lifetime', 'An object, handle or lock is created without a guaranteed release, so it leaks or dangles.'),
     ('review-markers', 'A dl:ok review marker must stay truthful, or the suppression hides real findings.'),
     ('security', 'The pattern can expose data or let an attacker run or reach something unintended.'),
-    ('structure', 'Module layout and dependencies decide how far a change ripples.'));
+    ('structure', 'Module layout and dependencies decide how far a change ripples.'),
+    ('visual', 'The user meets the form other than it was meant: a text is cut or covered, or the keyboard goes elsewhere.'));
 var
   I: Integer;
 begin
@@ -297,6 +298,10 @@ begin
   Result.ManualOnly := IsFixManualOnly(pInfo.Id);
 end; // function
 
+const
+  FORM_MARKER_TEXT = 'a .dfm / .fmx holds no comment: the same marker goes on the field of the control in the form''s unit, or on the ' +
+    'line of the form class for the form itself; allow <form.dfm> --fix-line <L> writes it there';
+
 function SuppressLine(const pId: string): string;
 begin
   Result:= '// dl:ok ' + pId + ' -- <why this finding is acceptable>';
@@ -339,6 +344,7 @@ begin
   if pFacts.WikiPage <> '' then Writeln('Wiki page:      ', pFacts.WikiPage);
   Writeln('Suppress:       one finding   ', SuppressLine(pFacts.Info.Id));
   Writeln('                or recorded   drag-lint allow <unit.pas> --fix-line <L> --fix-rule ', pFacts.Info.Id, ' --apply');
+  Writeln('                in a form     ', FORM_MARKER_TEXT);
   Writeln('                whole run     drag-lint lint <path> --disable ', pFacts.Info.Id);
 end; // procedure
 
@@ -379,6 +385,7 @@ begin
     Sup:= TJSONObject.Create;
     Sup.AddPair('line_marker', SuppressLine(pFacts.Info.Id));
     Sup.AddPair('allow', 'drag-lint allow <unit.pas> --fix-line <L> --fix-rule ' + pFacts.Info.Id + ' --apply');
+    Sup.AddPair('form', FORM_MARKER_TEXT);
     Sup.AddPair('run', 'drag-lint lint <path> --disable ' + pFacts.Info.Id);
     O.AddPair('suppress', Sup);
     Writeln(O.ToJSON);

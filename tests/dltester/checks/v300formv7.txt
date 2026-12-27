@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV300VisualOverlapTest.ControlOverlap
+TDLTV300VisualOverlapTest.LabelOverlap
+TDLTV300VisualOverlapTest.LineOfTheObject
+@TDLTV300VisualOverlapTest.Messages
+	.Fixed
+	.Font
+	.Hidden
+	.Inside
+	.Length
+	.Place
+	.Strip
+	.StripFont
+	.StripText
+	.Texts
+TDLTV300VisualOverlapTest.OffAndVisual
+TDLTV300VisualOverlapTest.SamePlace

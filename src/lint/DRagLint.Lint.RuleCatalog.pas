@@ -154,7 +154,7 @@ const
     'maybe-used-before-assignment', 'maybe-object-leak',
     { 2.9: fewer than 80 of 100 findings are right, 20 or more read in the source for each rule; the figures are DefaultReasonFor(id) }
     'win64-pointer-cast', 'unsafe-shellexecute',
-    'unit-missing-from-uses', 'type-name-prefix', 'too-many-locals',
+    'type-name-prefix', 'too-many-locals',
     'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit', 'property-references-itself',
     'overwrite-before-read', 'not-assigned-interface', 'nil-check-after-dereference', 'missing-inherited-ctor',
     'local-shadows-field', 'is-always-true', 'interface-holder-of-non-refcounted',
@@ -614,7 +614,7 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..99] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..98] of TDefaultReason = (
     (Id: 'win64-pointer-cast';
      Why: 'OFF since 2.9: 27 read in the source, 15 right; of the others 2 wrong, 10 true but not worth a change'),
     (Id: 'unsafe-shellexecute';
@@ -625,8 +625,6 @@ const
      Why: 'OFF since 2.9: 32 read in the source, 6 right; of the others 2 wrong, 10 true but not worth a change'),
     (Id: 'unneeded-forward-declaration';
      Why: 'OFF since 2.9: 31 read in the source, 19 right; of the others 1 wrong, 11 true but not worth a change'),
-    (Id: 'unit-missing-from-uses';
-     Why: 'OFF since 2.9: 33 read in the source, 23 right; of the others 10 wrong'),
     (Id: 'unconnected-control';
      Why: 'OFF since 2.9: 99 read in the source, 41 right; of the others 6 wrong, 52 true but not worth a change'),
     (Id: 'type-name-prefix';
@@ -1053,7 +1051,7 @@ begin
     { --- platform --- }
     B('win64-pointer-cast',            'platform', 'warning', 'Pointer cast to a 32-bit integer type -- unsafe on Win64', False);
     B('nativeint-truncation',          'platform', 'warning', 'NativeInt/pointer-sized value cast to a 32-bit integer type -- truncates on Win64');
-    B('default-encoding-io',           'platform', 'warning', 'TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt', False); { OFF by default; opt in via "enabled": ["default-encoding-io"] }
+    B('default-encoding-io',           'platform', 'warning', 'TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), methods of other classes, a type-name receiver and an encoding passed as a call or variable are exempt', False); { OFF by default; opt in via "enabled": ["default-encoding-io"] }
 
     { --- complexity (all parameterized) --- }
     B('too-many-parameters',  'complexity', 'info', 'Routine has too many parameters', True, [MkParam('threshold','int','7')]);
@@ -1258,7 +1256,7 @@ begin
     B('with-hides-outer-symbol', 'bug-patterns', 'warning', 'A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns'); { ON by default on the owner's explicit ruling 2026-08-30 ("Even 1 out of 100 might be really useful. I did spend a lot of time few months ago exactly because of such an error"), which WITHDREW the plan's 300-finding volume gate. The PRECISION gate stayed: the rule is silent whenever the with-target type, the member surface or the outer declaration cannot be proven, and TObject members are excluded on both sides }
     B('enum-read-inside-with', 'bug-patterns', 'warning', 'A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, the reader takes the enum value'); { ON by default (2026-09-23, INBOX-lint-rules-from-new-facts section 1).
       SINCE RESOLVER 1.8.0 the index models with scope and binds such a read to the member whenever it can type the with-target, so this rule reports only the RESIDUAL: a with-target list the resolver cannot decide (a library class, an ambiguous type name, a type that is in no index before the owner; since 2.9 such a read is left open) but this rule can, through its by-name surfaces over the project AND library indexes. It cannot flood: it needs BOTH a same-named member on a with-target AND the index's own binding of that exact identifier to an enum_value (or an open read with exactly one visible enum value of the name) -- the bare "enum read inside a with-bearing routine" population (178 sites on ORM3 CLIENT) is silent by construction, and so are scoped-enum and library enum values the index never bound. Every finding is a real name collision the compiler resolves silently. Emitted by TAstChecker.CheckWithHiding, sharing its with-target surfaces. }
-    B('unit-missing-from-uses', 'structure', 'warning', 'An identifier no declaration in scope explains but that a unit the file does not use declares in its interface -- names the unit and the uses clause to add it to (interface when the name is used there, else implementation; cycle-checked)', False);
+    B('unit-missing-from-uses', 'structure', 'warning', 'An identifier no declaration in scope explains but that a unit the file does not use declares in its interface -- names the unit and the uses clause to add it to (interface when the name is used there, else implementation; cycle-checked)');
   B('enum-bare-read-scoped', 'bug-patterns', 'warning', 'A bare name spelled like a value of a visible $SCOPEDENUMS ON enum -- warning when it binds to another symbol of that name and the types say the enum may be meant (that symbol, or the site target, is of the enum type), hint when it stays unbound and nothing else carries the name (E2003); write TEnum.Value');
        { ON by default. X4 2026-10-25; RETARGETED 2026-10-26 (owner ruling, lane XT-SCOPED) after E14 made
          the resolver decline the bare scoped read, which left the old target (an index binding to the scoped

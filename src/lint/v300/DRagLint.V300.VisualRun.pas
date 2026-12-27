@@ -1,0 +1,456 @@
+unit DRagLint.V300.VisualRun;
+
+{ drag-lint 2.10 -- Form Check: what the rules of the category visual share in one lint-all. The forms of the project with ancestors,
+  frames and style controllers put in, the facts of their classes, a text meter, and the controls whose text, font or size the
+  code sets: for those the form file does not say what the user sees. }
+
+interface
+
+uses
+  System.SysUtils,
+  System.Generics.Collections,
+  DRagLint.Report.FormTree,
+  DRagLint.V151.Api,
+  DRagLint.V270.Support,
+  DRagLint.Visual.Merge,
+  DRagLint.Visual.Model,
+  DRagLint.Visual.Text,
+  DRagLint.Visual.TextPlace;
+
+type
+  /// <summary>Looks at one form.</summary>
+  /// <param name="pForm">The form with its layout calculated; freed by the caller afterwards.</param>
+  TVisualVisit = procedure(const pForm: TVisualForm) of object;
+
+  /// <summary>The forms of one project for the visual rules.</summary>
+  /// <remarks>Reads the form files and units once, in Create. Not thread-safe.</remarks>
+  TVisualRun = class
+  strict private
+    type
+      { One write of a property in code: `Form2.Label1.Caption:= ..` gives Name = label1, Before = form2. }
+      TCodeWrite = record
+        FilePath, Before: string;
+      end;
+    var
+      FProject: TV151ProjectCtx;
+      FTree: TFormTree;
+      FClasses: IVisualClasses;
+      FMerge: TVisualMerge;
+      FMeter: TVisualTextMeter;
+      FIndex: TIndexReader;
+      FWrites: TObjectDictionary<string, TList<TCodeWrite>>;
+      FFormNames: TDictionary<string, Boolean>;
+      FDefaultStyle: Boolean;
+      { by the path of the form file; nil = cannot be read; not assigned when every ForEach reads again }
+      FKept: TObjectDictionary<string, TVisualForm>;
+    function ReadForm(const pPath: string): TVisualForm;
+    procedure LoadWrites;
+    procedure AddWrite(const pPath, pReceiver: string);
+    function HandedOn(const pUnit, pName: string): Boolean;
+    function WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): Boolean;
+  public
+    /// <summary>Reads the project.</summary>
+    /// <param name="pCtx">The project; Store must be a SQLite index.</param>
+    /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
+    constructor Create(const pCtx: TV151ProjectCtx);
+    /// <summary>Frees the forms.</summary>
+    destructor Destroy; override;
+    /// <summary>Calls pVisit for every form, frame and data module that could be read, in the order of the files. A form file that
+    /// cannot be read, and a form whose ancestor cannot be read, is left out.</summary>
+    /// <param name="pVisit">Gets the form with its layout calculated. It is freed afterwards, or after KeepForms given to the next
+    /// ForEach: a rule that changes a form must put it back.</param>
+    procedure ForEach(const pVisit: TVisualVisit);
+    /// <summary>From now on ForEach keeps the forms for the next one, for several rules in one lint-all. Costs memory.</summary>
+    procedure KeepForms;
+    /// <summary>Is a finding about this object to be made in this form? One of an ancestor form or a frame is made there.</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">An object of it.</param>
+    /// <returns>True for an object the form file declares, and for an inherited one whose text, font or size it changes.</returns>
+    class function BelongsTo(const pForm: TVisualForm; const pObj: TVisualObject): Boolean; static;
+    /// <summary>Can code change the text, font or size of the control before the user sees it?</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">An object of it.</param>
+    /// <returns>True for a write of such a property (index), and when its form's unit or that of an ancestor or frame names it
+    /// in a with statement or hands it to a routine (source text).</returns>
+    function ChangedInCode(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+    /// <summary>The place of the text of a control, when everything it depends on is known.</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">An object of it.</param>
+    /// <returns>Known = False with the reason also for: a font that is only assumed, a font or value of an ancestor that was not
+    /// found, a DevExpress control that takes its font from a TcxDefaultEditStyleController, AutoSize whose default is not known,
+    /// a class that was not drawn and measured: a descendant of a measured class can draw in its own way.</returns>
+    function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;
+    /// <summary>The project the run was made for.</summary>
+    property Project: TV151ProjectCtx read FProject;
+    /// <summary>Measures texts.</summary>
+    property Meter: TVisualTextMeter read FMeter;
+    /// <summary>The form files, their ancestors and heirs. Owned by the run.</summary>
+    property Tree: TFormTree read FTree;
+    /// <summary>What the classes of the project are.</summary>
+    property Classes: IVisualClasses read FClasses;
+  end;
+
+  /// <summary>Keeps a TVisualRun alive.</summary>
+  /// <remarks>The run is freed with the last reference.</remarks>
+  IVisualRunHold = interface
+    ['{6E0B6C1D-0C0E-4C0B-9B0E-6A6A3F6B2D51}']
+    /// <summary>The run.</summary>
+    /// <returns>Never nil; owned by the hold.</returns>
+    function Run: TVisualRun;
+  end;
+
+  /// <summary>One reading of the form files for all visual rules of a lint-all.</summary>
+  /// <remarks>Between Open and Close every Take of the same thread gives the same run, made by the first Take: a lint-all without a
+  /// visual rule reads no form. Outside, every Take makes a run of its own. State per thread.</remarks>
+  TVisualSharing = class
+  public
+    /// <summary>Starts to share. The caller must call Close in a finally block.</summary>
+    class procedure Open; static;
+    /// <summary>Ends sharing and frees the shared run unless a hold still refers to it.</summary>
+    class procedure Close; static;
+    /// <summary>The run for a rule.</summary>
+    /// <param name="pCtx">The project; while sharing, it must be the project of the first Take.</param>
+    /// <returns>The hold; keep it as long as the run is used.</returns>
+    /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
+    class function Take(const pCtx: TV151ProjectCtx): IVisualRunHold; static;
+  end;
+
+implementation
+
+uses
+  System.IOUtils,
+  System.StrUtils,
+  DRagLint.FieldRepo.DfmRead,
+  DRagLint.V280.CompilerNeeds,
+  DRagLint.Visual.ClassFacts;
+
+const
+  FORM_EXTENSION = '.dfm';
+  UNIT_EXTENSION = '.pas';
+  DEFAULT_STYLE_CLASS = 'TcxDefaultEditStyleController';
+  STYLE_CONTROLLER = 'Style.StyleController';
+  SELF_NAME = 'Self';
+  { the classes whose text was compared with the drawn control }
+  MEASURED: array[0..11] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
+    'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
+  { what decides the text, its font and its room }
+  DECIDING: array[0..12] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
+    'Font.', 'Style.', 'Properties.', 'ShowAccelChar');
+  SQL_WRITES = 'SELECT f.path, COALESCE(r.receiver_text, '''') FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'WHERE COALESCE(r.receiver_text, '''') <> '''' AND ' +
+    '(((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''caption'', ''text'', ''width'', ''height'', ''boundsrect'', ' +
+    '''align'', ''autosize'', ''wordwrap'', ''font'', ''style'', ''parentfont'', ''name'', ''size'', ''action'', ''properties'', ''stylecontroller'')) ' +
+    'OR LOWER(r.name_text) IN (''setbounds'', ''settextbuf'', ''assign''))';
+
+constructor TVisualRun.Create(const pCtx: TV151ProjectCtx);
+begin
+  inherited Create;
+  FProject:= pCtx;
+  var Table:= TVisualClassTable.Create;
+  try
+    var TablePath:= TPath.Combine(TCompilerNeeds.RulesFolder, ExtractFileName(TVisualClassTable.DefaultPath));
+    Table.LoadFromFile(if FileExists(TablePath) then TablePath else TVisualClassTable.DefaultPath);
+  except
+    Table.Free;
+    raise;
+  end;
+  FClasses:= TVisualClassFactsReader.Create(pCtx.Store, pCtx.LibStore, Table);
+  FMeter:= TVisualTextMeter.Create;
+  FIndex:= TIndexReader.Create(pCtx.Store);
+  FWrites:= TObjectDictionary<string, TList<TCodeWrite>>.Create([doOwnsValues]);
+  FFormNames:= TDictionary<string, Boolean>.Create;
+  var Files:= TList<string>.Create;
+  try
+    for var Path in pCtx.FilePaths do
+    begin
+      if not SameText(ExtractFileExt(Path), UNIT_EXTENSION) then
+        Continue;
+      Files.Add(Path);
+      if FileExists(ChangeFileExt(Path, FORM_EXTENSION)) then
+        Files.Add(ChangeFileExt(Path, FORM_EXTENSION));
+    end;
+    FTree:= TFormTree.Create(Files.ToArray);
+  finally
+    Files.Free;
+  end;
+  FMerge:= TVisualMerge.Create(FTree, FClasses);
+  for var Form in FTree.Forms do
+    for var I:= 0 to High(Form.Objects) do
+      if I = 0 then
+        FFormNames.AddOrSetValue(LowerCase(Form.Objects[I].Name), True)
+      else if SameText(Form.Objects[I].ClassName, DEFAULT_STYLE_CLASS) then
+        FDefaultStyle:= True;
+  LoadWrites;
+end;
+
+destructor TVisualRun.Destroy;
+begin
+  FKept.Free; { before the tree the forms are made from }
+  FMerge.Free;
+  FTree.Free;
+  FFormNames.Free;
+  FWrites.Free;
+  FIndex.Free;
+  FMeter.Free;
+  inherited;
+end;
+
+procedure TVisualRun.LoadWrites;
+begin
+  if not FIndex.Ready then
+    Exit;
+  var Query:= FIndex.Open(SQL_WRITES, []);
+  try
+    while not Query.Eof do
+    begin
+      AddWrite(Query.Fields[0].AsString, Query.Fields[1].AsString);
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+  end;
+end;
+
+{ Every part of the receiver counts: the label of `Form2.Label1.Font` is its second one. }
+procedure TVisualRun.AddWrite(const pPath, pReceiver: string);
+begin
+  var Before:= '';
+  for var Part in pReceiver.Split(['.']) do
+  begin
+    var Name:= LowerCase(Part.Trim);
+    if Name = LowerCase(SELF_NAME) then
+      Continue;
+    var Writes: TList<TCodeWrite>;
+    if not FWrites.TryGetValue(Name, Writes) then
+    begin
+      Writes:= TList<TCodeWrite>.Create;
+      FWrites.Add(Name, Writes);
+    end;
+    var Write: TCodeWrite;
+    Write.FilePath:= LowerCase(pPath);
+    Write.Before:= Before;
+    Writes.Add(Write);
+    Before:= Name;
+  end;
+end;
+
+procedure TVisualRun.KeepForms;
+begin
+  if FKept = nil then
+    FKept:= TObjectDictionary<string, TVisualForm>.Create([doOwnsValues]);
+end;
+
+{ nil for a form that cannot be read. }
+function TVisualRun.ReadForm(const pPath: string): TVisualForm;
+begin
+  if (FKept <> nil) and FKept.TryGetValue(pPath, Result) then
+    Exit;
+  try
+    Result:= FMerge.Read(pPath);
+  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-27 FORM-V6: documented on ForEach, a form that cannot be read is left out
+    on EDfmReadError do  // a template or a damaged file: nothing is known about this form, the others are checked
+      Result:= nil;
+  end;
+  if FKept <> nil then
+    FKept.Add(pPath, Result);
+end;
+
+procedure TVisualRun.ForEach(const pVisit: TVisualVisit);
+begin
+  for var Source in FTree.Forms do
+  begin
+    if Length(Source.Objects) = 0 then
+      Continue;
+    var Form:= ReadForm(Source.Path);
+    if Form = nil then
+      Continue;
+    try
+      pVisit(Form);
+    finally
+      if FKept = nil then
+        Form.Free;
+    end;
+  end;
+end;
+function Decides(const pName: string): Boolean;
+begin
+  Result:= False;
+  for var Word in DECIDING do
+    if SameText(pName, Word) or (Word.EndsWith('.') and StartsText(Word, pName)) then
+      Exit(True);
+end;
+
+{ After the merge an inherited object looks like one of the form itself; its values still know the file they are written in. }
+class function TVisualRun.BelongsTo(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+begin
+  if not SameText(pObj.Path, pForm.Path) then
+    Exit(False);
+  var Inherits:= False;
+  for var Prop in pObj.Props do
+    if not SameText(Prop.Path, pForm.Path) then
+      Inherits:= True
+    else if Decides(Prop.Name) then
+      Exit(True);
+  Result:= not Inherits;
+end;
+
+{ The units beside every form file that gives the object a value, and beside the form itself. }
+function UnitsOf(const pObj: TVisualObject; const pForm: TVisualForm): TArray<string>;
+begin
+  Result:= [ChangeFileExt(pForm.Path, UNIT_EXTENSION)];
+  for var Prop in pObj.Props do
+  begin
+    var Beside:= ChangeFileExt(Prop.Path, UNIT_EXTENSION);
+    if not MatchText(Beside, Result) then
+      Result:= Result + [Beside];
+  end;
+end;
+
+{ A name in another unit is this control only behind a name that is not another form of the project: `Form2.Label1`. }
+function TVisualRun.WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): Boolean;
+begin
+  Result:= False;
+  var Writes: TList<TCodeWrite>;
+  if not FWrites.TryGetValue(LowerCase(pObj.ObjName), Writes) then
+    Exit;
+  for var Write in Writes do
+    if MatchText(Write.FilePath, pUnits) then
+      Exit(True)
+    else if (Write.Before <> '') and (SameText(Write.Before, pForm.Root.ObjName) or not FFormNames.ContainsKey(Write.Before)) then
+      Exit(True);
+end;
+
+{ Is the name behind pBefore one in a list in brackets? A declaration `Label1, Label2: TLabel;` has no bracket, a comparison hands nothing on. }
+function IsArgument(const pBefore: string): Boolean;
+begin
+  Result:= pBefore.Contains('(') or pBefore.Contains('[');
+  if pBefore.EndsWith('=') or pBefore.EndsWith('<>') then
+    Result:= False;
+end;
+
+{ `with Label1 do`, `Translate(Label1)`, `[Label1, Label2]`: what happens to the control there is not followed. }
+function TVisualRun.HandedOn(const pUnit, pName: string): Boolean;
+begin
+  Result:= False;
+  var Source:= FIndex.TextOf(pUnit);
+  for var Place in Source.Places(pName) do
+  begin
+    if Place.InText then
+      Continue;
+    var Line:= Source.CodeOf(Place.Line, Place.Line);
+    var Before:= Line.Substring(0, Place.Col - 1).TrimRight;
+    var After:= (Line.Substring(Place.Col - 1 + pName.Length) + ' ' + Source.CodeOf(Place.Line + 1, Place.Line + 1)).TrimLeft;
+    if After.StartsWith('.') or After.StartsWith(':') then
+      Continue;
+    if EndsText('with', Before) or StartsText('do', After) or After.StartsWith(']') then
+      Exit(True);
+    if (After.StartsWith(')') or After.StartsWith(',')) and IsArgument(Before) then
+      Exit(True);
+  end;
+end;
+
+function TVisualRun.ChangedInCode(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+begin
+  if pObj.ObjName = '' then
+    Exit(False);
+  var Units:= UnitsOf(pObj, pForm);
+  Result:= WrittenFor(pForm, Units, pObj);
+  if not Result then
+    for var CodeUnit in Units do
+      if HandedOn(CodeUnit, pObj.ObjName) then
+        Exit(True);
+end;
+
+function TVisualRun.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;  // dl:ok too-many-exit-points@9607 -- REVIEWED 2026-12-27 FORM-V6: one guard clause per unknown, each with its reason
+
+  function Unknown(const pWhy: string): TVisualTextPlace;
+  begin
+    Result:= Default(TVisualTextPlace);
+    Result.Why:= pWhy;
+  end;
+
+begin
+  if pObj.Shown <> vsShown then
+    Exit(Unknown(pObj.WhyNotShown));
+  if pObj.Incomplete then
+    Exit(Unknown('the form or frame the control comes from was not found'));
+  if not MatchText(pObj.ClsName, MEASURED) then
+    Exit(Unknown('how ' + pObj.ClsName + ' draws its text was not measured'));
+  var Pixels:= pForm.PixelsPerInch;
+  if not Pixels.Known then
+    Exit(Unknown(Pixels.Why));
+  if (pObj.Facts.Publishes('AutoSize') <> vaNo) and (pObj.Flag('AutoSize') = vaNotKnown) then
+    Exit(Unknown('whether ' + pObj.ClsName + ' takes the size of its text by itself is not known'));
+  if FDefaultStyle and (pObj.Facts.Publishes(STYLE_CONTROLLER) = vaYes) and not pObj.Has(STYLE_CONTROLLER) and
+    not (pObj.Has('Style.Font.Name') and pObj.Has('Style.Font.Height')) then
+    Exit(Unknown('the project has a ' + DEFAULT_STYLE_CLASS + ', which can give the font'));
+  Result:= PlaceText(FMeter, pObj, Pixels.Value, DefaultFormFont(0));
+  if not Result.Known then
+    Exit;
+  if Result.Why <> '' then
+    Exit(Unknown(Result.Why));
+  var Up:= pObj;
+  while (Up <> nil) and (Up <> Result.Font.From) do
+  begin
+    Up:= Up.Parent;
+    if (Up <> nil) and Up.Incomplete then
+      Exit(Unknown('the font of ' + Up.ObjName + ' comes from a form that was not found'));
+  end;
+end;
+
+type
+  TVisualRunHold = class(TInterfacedObject, IVisualRunHold)
+  strict private
+    FRun: TVisualRun;
+  public
+    constructor Create(const pCtx: TV151ProjectCtx);
+    destructor Destroy; override;
+    function Run: TVisualRun;
+  end;
+
+threadvar
+  GSharing: Boolean;
+  GShared: IVisualRunHold; { set to nil by Close: a threadvar is not finalized }
+
+constructor TVisualRunHold.Create(const pCtx: TV151ProjectCtx);
+begin
+  inherited Create;
+  FRun:= TVisualRun.Create(pCtx);
+end;
+
+destructor TVisualRunHold.Destroy;
+begin
+  FRun.Free;
+  inherited;
+end;
+
+function TVisualRunHold.Run: TVisualRun;
+begin
+  Result:= FRun;
+end;
+
+class procedure TVisualSharing.Open;
+begin
+  GShared:= nil;
+  GSharing:= True;
+end;
+
+class procedure TVisualSharing.Close;
+begin
+  GSharing:= False;
+  GShared:= nil;
+end;
+
+class function TVisualSharing.Take(const pCtx: TV151ProjectCtx): IVisualRunHold;
+begin
+  if GShared <> nil then
+    Exit(GShared);
+  Result:= TVisualRunHold.Create(pCtx);
+  if GSharing then
+  begin
+    Result.Run.KeepForms;
+    GShared:= Result;
+  end;
+end;
+
+end.

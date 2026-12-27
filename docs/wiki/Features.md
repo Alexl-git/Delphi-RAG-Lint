@@ -158,11 +158,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**796 rules. 166 have an auto-fix. 466 are on by default.** 635 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**805 rules. 166 have an auto-fix. 468 are on by default.** 644 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 307 | 48 |
+| bug-patterns | 303 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 15 | 3 |
@@ -184,7 +184,8 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 77 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
-| **Total** | **796** | **166** |
+| visual | 12 | - |
+| **Total** | **805** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -202,6 +203,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Connection and input security rules](v210-connection-and-input-security) | `lint-all`; `lint` |  |
 | [const-string-param-mutated: const string parameter mutated in place](v169-const-string-param-mutated) | `lint` |  |
 | [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](proof-rules) | `lint-all`; `lint` |  |
+| [Controls that overlap (three rules)](visual-overlap) | `lint-all` |  |
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |
@@ -245,7 +247,9 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
+| [Form Check](form-check) | `form-check` |  |
 | [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |
+| [Form rules in one category: visual](visual-rules) | `rules` |  |
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
 | [Format Whole Project with YADF](Format-Whole-Project-with-YADF) | drag-lint > Format Whole Project with YADF...; `format`; `index` |  |
 | [Format with YADF](Format-with-YADF) | drag-lint > Format with YADF; `format` |  |
@@ -260,6 +264,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Initialization reaching a unit that initializes later (lint rule)](init-order-hazard) | `lint-all` |  |
 | [Interface and object mixing across routines rule](v169-alias-mixing-rule) | `lint` |  |
 | [Interfaced object set to nil (lint rule)](interfaced-object-nil-leak) | `lint-all` |  |
+| [Letters, colours and fonts of a form (four rules)](visual-ideas) | `lint-all` |  |
 | [lint / lint-all refresh a stale project index first (--no-reindex)](stale-index-reindex) | `lint`; `lint-all` |  |
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
 | [Lint only what changed since a revision](lint-changed-since) | `lint-all` |  |
@@ -286,8 +291,8 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules unconnected-control and hanging-handler](v152-unconn-rules) | `lint` |  |
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
-| [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 796 rules, 166 fixable; `rules` |  |
+| [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
+| [Lint rules](rules) | 805 rules, 166 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -348,6 +353,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Text hygiene rules with a gated fix](v167-rc-f2) | `lint`; `lint`; `lint`; `lint` |  |
 | [Text rules: bidi, invisible, control chars, TODO, header, strings](text-rules) | `lint-all` |  |
 | [Text, message and nil-test rules: calls and tests that do nothing](text-and-nil-rules) | `lint`; `lint-all` |  |
+| [Texts that do not fit their control (two rules)](visual-cut) | `lint-all` |  |
 | [Third-party code in a project lint-all](v154-own-filter) | `lint-all` |  |
 | [Thread lifetime lint rules (v151 THR-A)](v151-thr-a-rules) | `lint`; `lint-all` |  |
 | [Thread race and blocking rules](v151-thread-race-rules) | `lint` |  |
@@ -413,6 +419,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [extract-superclass](extract-superclass) | `extract-superclass`; drag-lint > Refactor > Extract Superclass...; Editor: drag-lint > Extract Superclass...; `mcp extract_superclass` |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [font-replace](font-replace) | `font-replace` |  |
+| [form-realign](form-realign) | `form-realign` | experimental |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Editor: drag-lint > Narrow Parameter Type...; `narrow-param` |  |

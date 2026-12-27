@@ -152,10 +152,23 @@ type
   /// unhandled one into error[unreadable-file] and exit 2 instead of FATAL.</remarks>
   ESourceUnreadable = class(EInOutError);
 
+  /// <summary>2.10: a source that was read and is nested too deep to be analysed. Path names the file.</summary>
+  ESourceTooDeep = class(ESourceUnreadable);
+
   /// <summary>A change that was not written: a file of it cannot hold the new text, or would lose characters. Nothing of the
   /// change is on disk.</summary>
   /// <remarks>The command line turns an unhandled one into "REFUSED (not-written)" and exit 2 instead of FATAL.</remarks>
   ETextNotWritten = class(EEncodingError);
+
+  /// <summary>Why a text cannot be written in an encoding: names the first character that the encoding does not have.</summary>
+  /// <param name="pText">The text to write.</param>
+  /// <param name="pEncoding">The encoding of the file; must not be nil.</param>
+  /// <returns>A sentence in plain ASCII with the code point, its line in pText and the code page; '' when every character
+  /// can be written and read back.</returns>
+  /// <remarks>The writers refuse with it. None of them changes the encoding of a file by itself.</remarks>
+  TUnfitText = record
+    class function Reason(const pText: string; pEncoding: TEncoding): string; static;
+  end;
 
   /// <summary>2.7 LOCK27: a settings file of the run exists and could not be read. The run must stop: other settings
   /// would give another answer than the one the user configured.</summary>
@@ -292,6 +305,7 @@ uses
   System.SyncObjs,
   System.IOUtils,
   System.StrUtils,
+  System.Character,
   DRagLint.Core.FormText;
 
 const
@@ -587,7 +601,15 @@ end;
 class function TSourceFile.ReadAllLines(const pPath: string): TArray<string>;
 begin
   var Read: TArray<string>;
-  Attempt(pPath, procedure begin Read:= TArray<string>(TFile.ReadAllLines(pPath)); end);
+  Attempt(pPath, procedure
+    begin
+      try
+        Read:= TArray<string>(TFile.ReadAllLines(pPath));
+      except
+        on E: EEncodingError do { a stray byte behind a UTF-8 mark; not in the overload below: the index stores what its callers find }
+          Read:= ReadSourceFileLines(pPath);
+      end;
+    end);
   Result:= Read;
 end;
 
@@ -635,7 +657,7 @@ class procedure TSourceFile.LoadLines(const pLines: TStrings; const pPath: strin
 begin
   var Stream: TBytesStream:= TBytesStream.Create; { a stream, so a missing file raises what LoadFromFile raises }
   try
-    Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);  // dl:ok default-encoding-io@8fa3 -- REVIEWED 2026-12-26 W42: the stream takes the bytes, DecodeText finds the encoding
+    Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);
     pLines.Text:= DecodeText(Copy(Stream.Bytes, 0, Stream.Size));
   finally
     Stream.Free;
@@ -664,6 +686,24 @@ begin
   finally
     Lenient.Free;
   end;
+end;
+
+class function TUnfitText.Reason(const pText: string; pEncoding: TEncoding): string;
+begin
+  if pEncoding.GetString(pEncoding.GetBytes(pText)) = pText then Exit('');
+  var Line: Integer:= 1;
+  var I: Integer:= 1;
+  while I <= Length(pText) do
+  begin
+    if pText[I] = #10 then Inc(Line);
+    var Count: Integer:= if pText[I].IsHighSurrogate and (I < Length(pText)) and pText[I + 1].IsLowSurrogate then 2 else 1;
+    var Part: string:= Copy(pText, I, Count);
+    if pEncoding.GetString(pEncoding.GetBytes(Part)) <> Part then
+      Exit(Format('the new text holds the character U+%.4x (line %d), which the encoding of the file (code page %d) does not have; ' +
+        'save the file as UTF-8 first', [if Count > 1 then Char.ConvertToUtf32(pText, I - 1) else Ord(pText[I]), Line, pEncoding.CodePage]));
+    Inc(I, Count);
+  end;
+  Result:= 'the new text cannot be written in the encoding of the file; save the file as UTF-8 first';
 end;
 
 class function TSourceFile.WasUnreadable(const pPath: string): Boolean;

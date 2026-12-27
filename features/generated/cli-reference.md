@@ -1246,7 +1246,7 @@ Described in [flow](../../docs/wiki/flow.md).
 Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none.
 
 ```text
-drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]
+drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1258,6 +1258,9 @@ drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --fro
 | `--size-map` | `"<old=new,...>"` | also change sizes, in points; without it every place keeps its size. |  |
 | `--include-alike` |  | also replace spellings of the old font that differ in case or spaces only. |  |
 | `--select` | `<file>` | change exactly the places whose ids are in the file; it needs the "# plan" line of the preview. |  |
+| `--db` | `<index>` | the index of the project, for the check whether texts still fit; without it the index of --project is used when there is one. |  |
+| `--library-db` | `<index>` | the library index that tells what the control classes are; default: the one of the settings. |  |
+| `--fail-on-new-visual` |  | write nothing and exit 2 when the new font cuts a text that fits now, or when that cannot be checked. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
@@ -1284,6 +1287,49 @@ drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--pla
 | `--output` | `<file>` | write to a file instead of stdout. |  |
 
 Described in [font-report](../../docs/wiki/font-report.md).
+
+### form-check
+
+Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form.
+
+```text
+drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` | check all forms of this project. |  |
+| `--db` | `<file.sqlite>` | the index of the project, named directly. |  |
+| `--form` | `<name>` | only the form with this name or unit name. |  |
+| `--library-db` | `<file.sqlite\|none>` | the index of the component libraries; none = work without one. |  |
+| `--html` | `<file>` | write one page with a picture of each form. |  |
+| `--json` |  | print the findings as JSON, with the rectangle of each control. |  |
+
+Described in [Form Check](../../docs/wiki/form-check.md).
+
+### form-realign
+
+Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
+
+```text
+drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` | the project whose forms are looked at; its index must exist. |  |
+| `--db` | `<file.sqlite>` | the index itself, instead of --project. |  |
+| `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used. |  |
+| `--form` | `<x.dfm>` | one form only, by path or by file name. |  |
+| `--max-client-width` | `<px>` | let ClientWidth of a form grow up to this; without it a form keeps its width. |  |
+| `--max-client-height` | `<px>` | let ClientHeight of a form grow up to this; without it a form keeps its height. |  |
+| `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
+| `--undo` |  | give the forms of the last --apply their old bytes; refused when one was changed since. |  |
+| `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--html` |  | draw each form before and after on one page. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [form-realign](../../docs/wiki/form-realign.md).
 
 ### format
 
@@ -2081,6 +2127,10 @@ Described in:
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
 * [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 * [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
+* [Texts that do not fit their control (two rules)](../../docs/wiki/visual-cut.md)
+* [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
+* [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
+* [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
 
 ### lint-project
 
@@ -3152,6 +3202,7 @@ Described in:
 * [Rule defaults measured in 1.68](../../docs/wiki/rule-defaults-168.md)
 * [Run notices stay out of the findings (--notices-file)](../../docs/wiki/run-notices.md)
 * [Superseded rules report one finding per site](../../docs/wiki/superseded-rules.md)
+* [Form rules in one category: visual](../../docs/wiki/visual-rules.md)
 
 ### safe-delete
 

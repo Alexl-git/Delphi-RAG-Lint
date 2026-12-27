@@ -73,9 +73,11 @@ const
     '  Writeln(''a'');'#10'  Writeln(''W'');'#10'  Lock.Leave;', 'AList.Count do', 'if Assigned(AList) then AList.Free;', 'If S = '''' Then');
   GOLDEN_NEW: array[0..5] of string = ('SameText(D1, ''CAFE''), not SameText(S, ''cafe'')', '{W} D1: string;',
     '  try'#10'    Writeln(''a'');'#10'    Writeln(''W'');'#10'  finally'#10'    Lock.Leave;'#10'  end;', 'AList.Count - 1 do', 'AList.Free;', 'if S = '''' then');
-  NETS: array[0..13] of string = ('Net_Seen', 'Net_SeenHolds', 'Net_ForeignRun', 'Net_ForeignMoved', 'Net_OwnWords', 'Net_StrayByte',
+  NETS: array[0..27] of string = ('Net_Seen', 'Net_SeenHolds', 'Net_ForeignRun', 'Net_ForeignMoved', 'Net_OwnWords', 'Net_StrayByte',
     'Net_StrayByteLint', 'Count_PerFinding', 'Guard_ByteColumns',
-    'Whole_MoveMember', 'Net_OtherName', 'Net_NameHolds', 'Mixed_LfFirst', 'Mixed_CrLfFirst');
+    'Whole_MoveMember', 'Net_OtherName', 'Net_NameHolds', 'Mixed_LfFirst', 'Mixed_CrLfFirst',
+    'Unfit_MoveMember', 'Unfit_AddParameter', 'Unfit_Rename', 'Doc_apply_control', 'Doc_apply_twins', 'Doc_apply_utf16', 'Doc_apply_stray',
+    'Doc_strip_control', 'Doc_strip_twins', 'Doc_strip_utf16', 'Doc_strip_stray', 'Font_Utf16', 'Font_Utf16Form', 'New_ExceptionsUnit');
 
 function WordOf(pStored: TStored): string;
 begin
@@ -348,6 +350,12 @@ begin
 end;
 
 { Refactorings over several files: one file that cannot be written keeps the others; lines are counted whatever ends them. }
+function RefusedFor(const pSaid: TC4Res; const pFile: string; const pBefore: TBytes): Boolean;
+begin
+  Result:= (pSaid.Code <> 0) and pSaid.Out.Contains(ExtractFileName(pFile)) and pSaid.Out.Contains('U+0416 (line ')
+    and SameBytes(TFile.ReadAllBytes(pFile), pBefore);
+end;
+
 procedure RunRefactorings(const pRec: TC4Rec);
 const
   SOURCE_UNIT = 'unit U1;'#10#10'interface'#10#10'type'#10'  TShape = class'#10'  public'#10'    function Label2: string;'#10'  end;'#10#10 +
@@ -367,6 +375,21 @@ begin
       '--no-compile-gate']);
     pRec.Add('Whole_MoveMember', (Said.Code <> 0) and Said.Out.Contains('REFUSED (not-written)') and SameBytes(TFile.ReadAllBytes(Fx.P(UNIT_FILE)), Source),
       Said.Out);
+    { a refusal names the file, the character and its line; the file and its encoding stay }
+    pRec.Add('Unfit_MoveMember', Said.Out.Contains('U2.pas') and Said.Out.Contains('U+0416 (line '), Said.Out);
+    Source:= BytesOf(SOURCE_UNIT.Replace('// W', '// ' + ANSI_WORD).Replace('N * 2', 'N * 2 + Twice(0)').Replace(#10, CRLF), stAnsi);
+    TFile.WriteAllBytes(Fx.P(UNIT_FILE), Source);
+    TFile.WriteAllText(Fx.P('P.dpr'), PROG.Replace(#10, CRLF));
+    Fx.Run(['index', '--project', Fx.P('P.dpr'), '--db', Fx.P('r.sqlite'), '--library-db', 'none']);
+    Said:= Fx.Run(['change-signature', '--name', 'U1.Twice', '--add', 'pText: string=''' + #$0416 + '''', '--db', Fx.P('r.sqlite'), '--library-db', 'none',
+      '--apply', '--no-compile-gate']);
+    pRec.Add('Unfit_AddParameter', RefusedFor(Said, Fx.P(UNIT_FILE), Source), Said.Out);
+    TDirectory.CreateDirectory(Fx.P('lib'));
+    TFile.WriteAllText(Fx.P('lib\LibU.pas'), 'unit LibU;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+    Fx.Run(['index', Fx.P('lib'), '--db', Fx.P('lib.sqlite'), '--library-db', 'none']); { rename asks for a library }
+    Said:= Fx.Run(['rename', '--qname', 'U1.Twice', '--to', 'Twice' + #$0416, '--db', Fx.P('r.sqlite'), '--library-db', Fx.P('lib.sqlite'), '--apply',
+      '--project', Fx.P('P.dpr')]);
+    pRec.Add('Unfit_Rename', RefusedFor(Said, Fx.P(UNIT_FILE), Source), Said.Out);
     for var CrLfFirst: Boolean in TArray<Boolean>.Create(False, True) do
     begin
       if TFile.Exists(Fx.P('Base1.pas')) then TFile.Delete(Fx.P('Base1.pas'));
@@ -378,6 +401,71 @@ begin
       var Got: string:= TFile.ReadAllText(Fx.P('P.dpr'));
       pRec.Add(if CrLfFirst then 'Mixed_CrLfFirst' else 'Mixed_LfFirst', Got.Replace(CRLF, #10).Contains(WANT), Got + #10 + Said.Out);
     end;
+  finally
+    Fx.Free;
+  end;
+end;
+
+{ `document` puts the words of an existing comment into the new one, and strips its own blocks: in every encoding the file must
+  become what the 7-bit twin becomes. A file with a byte that is not valid is named and stays. }
+procedure RunDocs(const pRec: TC4Rec);
+const
+  DOC_UNIT = 'unit U1;'#10#10'interface'#10#10'/// <summary>Runs 77777 it.</summary>'#10'/// <param name="N">The 77777 number.</param>'#10'/// <remarks>'#10 +
+    '/// Note 77777 here.'#10'/// <!-- drag-lint:auto BEGIN -->'#10'/// <para>Used by: X</para>'#10'/// <!-- drag-lint:auto END -->'#10'/// </remarks>'#10 +
+    'procedure Go(N: Integer; M: string);'#10#10'implementation'#10#10'uses'#10'  System.SysUtils;'#10#10'// 77777 plain'#10'procedure Go(N: Integer; M: string);'#10 +
+    'begin'#10'  if N = 0 then raise Exception.Create(''x 77777'');'#10'  Writeln(M);'#10'end;'#10#10'end.'#10;
+  FONT_UNIT = 'unit U1;'#10#10'interface'#10#10'uses'#10'  Vcl.StdCtrls;'#10#10'procedure Go(L: TLabel);'#10#10'implementation'#10#10'procedure Go(L: TLabel);'#10 +
+    'begin'#10'  L.Font.Name:= ''Tahoma''; // 77777'#10'end;'#10#10'end.'#10;
+  BAD_BYTE = $E4;
+begin
+  var Fx: TC4Fx:= TC4Fx.Create('v290w42d');
+  try
+    var Said: TC4Res;
+    var After: TFunc<TBytes, string, TBytes>:= function(pBytes: TBytes; pFlag: string): TBytes
+      begin
+        TFile.WriteAllBytes(Fx.P(UNIT_FILE), pBytes);
+        if TFile.Exists(Fx.P('d.sqlite')) then TFile.Delete(Fx.P('d.sqlite'));  // dl:ok stat-gated-destructive@4953 -- REVIEWED 2026-12-27 W42: the scratch index of this fixture; a kept one only makes the run slower
+        Fx.Run(['index', Fx.P(''), '--db', Fx.P('d.sqlite'), '--library-db', 'none']);
+        Said:= Fx.Run(['document', '--unit', Fx.P(UNIT_FILE), '--db', Fx.P('d.sqlite'), '--library-db', 'none', '--apply', '--no-backup', pFlag]);
+        Result:= TFile.ReadAllBytes(Fx.P(UNIT_FILE));
+      end;
+    for var Flag: string in TArray<string>.Create('--include-accessors', '--strip') do
+    begin
+      var Id: string:= if Flag = '--strip' then 'Doc_strip_' else 'Doc_apply_';
+      var Plain: string:= DOC_UNIT.Replace(#10, CRLF);
+      var Twin: string:= TEncoding.ANSI.GetString(After(TEncoding.ANSI.GetBytes(Plain), Flag));
+      pRec.Add(Id + 'control', Twin <> Plain, Said.Out);
+      var Wrong: string:= '';
+      for var Stored: TStored:= Low(TStored) to High(TStored) do
+        if not SameBytes(After(BytesOf(Plain.Replace(WORD_HERE, WordOf(Stored)), Stored), Flag), BytesOf(Twin.Replace(WORD_HERE, WordOf(Stored)), Stored)) then
+          Wrong:= Wrong + STORED_NAMES[Stored] + ' ';
+      pRec.Add(Id + 'twins', Wrong = '', Wrong);
+      var Mark: TBytes:= TEncoding.Unicode.GetPreamble;
+      pRec.Add(Id + 'utf16', SameBytes(After(Mark + TEncoding.Unicode.GetBytes(Plain.Replace(WORD_HERE, WIDE_WORD)), Flag),
+        Mark + TEncoding.Unicode.GetBytes(Twin.Replace(WORD_HERE, WIDE_WORD))), Said.Out);
+      var Stray: TBytes:= BytesOf(Plain, stUtf8Bom) + TBytes.Create(Ord('/'), Ord('/'), BAD_BYTE);
+      pRec.Add(Id + 'stray', SameBytes(After(Stray, Flag), Stray) and Said.Out.Contains(UNIT_FILE + ': ') and
+        Said.Out.Contains('cannot be written back'), Said.Out);
+    end;
+    var Unicode_: TBytes:= TEncoding.Unicode.GetPreamble + TEncoding.Unicode.GetBytes(FONT_UNIT.Replace(#10, CRLF).Replace(WORD_HERE, WIDE_WORD));
+    TFile.WriteAllBytes(Fx.P(UNIT_FILE), Unicode_);
+    TFile.WriteAllText(Fx.P('P.dpr'), 'program P;'#13#10'uses'#13#10'  U1 in ''U1.pas'';'#13#10'begin'#13#10'end.'#13#10);
+    Said:= Fx.Run(['font-replace', '--from', 'Tahoma', '--to', 'Segoe UI', '--project', Fx.P('P.dpr'), '--apply']);
+    pRec.Add('Font_Utf16', TEncoding.Unicode.GetString(TFile.ReadAllBytes(Fx.P(UNIT_FILE))) =
+      TEncoding.Unicode.GetString(Unicode_).Replace('Tahoma', 'Segoe UI'), Said.Out);
+    { a form the verb cannot read stops the change of the unit beside it }
+    TFile.WriteAllBytes(Fx.P(UNIT_FILE), Unicode_);
+    TFile.WriteAllText(Fx.P('U1.dfm'), 'object F: TF'#13#10'  Font.Name = ''Tahoma'''#13#10'end'#13#10, TEncoding.Unicode);
+    Said:= Fx.Run(['font-replace', '--from', 'Tahoma', '--to', 'Segoe UI', '--project', Fx.P('P.dpr'), '--apply']);
+    pRec.Add('Font_Utf16Form', (Said.Code <> 0) and Said.Out.Contains('UTF-16') and SameBytes(TFile.ReadAllBytes(Fx.P(UNIT_FILE)), Unicode_), Said.Out);
+    { a new unit has no encoding to keep: UTF-8 with a mark when its text needs it }
+    TDirectory.CreateDirectory(Fx.P('x'));
+    TFile.WriteAllBytes(Fx.P('x\' + UNIT_FILE), BytesOf(DOC_UNIT.Replace('(''x ', '(''Failure ').Replace(#10, CRLF).Replace(WORD_HERE, WIDE_WORD), stUtf8));
+    TFile.WriteAllText(Fx.P('x\drag-lint-lint.json'), '{"exceptions":{}}');
+    Fx.Run(['index', Fx.P('x'), '--db', Fx.P('x.sqlite'), '--library-db', 'none']);
+    Said:= Fx.Run(['exceptions-sync', '--db', Fx.P('x.sqlite'), '--config', Fx.P('x\drag-lint-lint.json'), '--apply']);
+    var NewUnit: string:= Fx.P('x\uExceptionDefinitions.pas');
+    pRec.Add('New_ExceptionsUnit', TFile.Exists(NewUnit) and TFile.ReadAllText(NewUnit).Contains(WIDE_WORD), Said.Out);
   finally
     Fx.Free;
   end;
@@ -425,6 +513,7 @@ begin
   var Rec: TC4Rec:= FRec;
   Stage('nets', procedure begin RunNets(Rec); end);
   Stage('refactorings', procedure begin RunRefactorings(Rec); end);
+  Stage('docs', procedure begin RunDocs(Rec); end);
   Stage('columns', procedure begin RunColumnGuard(Rec); end);
   Stage('golden utf8', procedure begin RunGolden(Rec, stUtf8); end);
   Stage('golden utf8bom', procedure begin RunGolden(Rec, stUtf8Bom); end);

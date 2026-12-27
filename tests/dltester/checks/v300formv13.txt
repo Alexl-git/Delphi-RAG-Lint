@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV300VisualIdeasTest.AcceleratorTwice
+TDLTV300VisualIdeasTest.ColourFixed
+TDLTV300VisualIdeasTest.LowContrast
+@TDLTV300VisualIdeasTest.Messages
+	.Colour
+	.Contrast
+	.Fonts
+	.Heir
+	.Letter
+TDLTV300VisualIdeasTest.MixedFonts
+TDLTV300VisualIdeasTest.OffAndVisual
+TDLTV300VisualIdeasTest.SiblingsBelongToTheOlderRule

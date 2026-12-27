@@ -92,7 +92,7 @@ cost justifies it.
 How the completion merge behaves:
 
 - Each `textDocument/completion` request is recorded by id, and drag-lint's
-  items for that caret are computed at once on the merge worker, so they are
+  items for that caret are computed at once on a merge thread, so they are
   usually ready before DelphiLSP answers. The index is the `--db` list, or
   -- with no `--db` -- the indexes plain `drag-lint lsp` resolves (manifest,
   project, library), opened lazily on the first `didOpen` or request.

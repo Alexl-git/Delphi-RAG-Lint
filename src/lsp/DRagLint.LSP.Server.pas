@@ -240,6 +240,13 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
+  TLSPServer = class;
+
+  /// <summary>One step to run on a server.</summary>
+  TLspServerStep = reference to procedure(AServer: TLSPServer);
+  /// <summary>Receives a step that brings a second server over the same databases up to date.</summary>
+  TLspServerStepSink = reference to procedure(const AStep: TLspServerStep);
+
   TLSPServer = class
     strict private
       FStore       : ISymbolStore        ; { v0.40.3: FStores[0]; kept for legacy single-store callers }
@@ -289,7 +296,7 @@ type
       FEphemFile   : string              ; { the one path FEphemStore covers }
       FEphemStamp  : TDateTime           ; { its last-write time when indexed }
       FEphemDbPath : string              ; { temp .sqlite to delete on eviction }
-      FEphemSeq    : Integer             ; { never reuse a name a dead handle may still hold }
+
       FStdIn       : THandleStream       ;
       FLinter      : TLinter             ;
       FShuttingDown: Boolean             ;
@@ -426,6 +433,10 @@ type
       FStopEvent     : TEvent;
       FReindex       : TDictionary<string, TReindexRun>; { lower(db) -> run }
       FReindexThreads: TObjectList<TThread>;
+      FOnReindex     : TLspServerStepSink;
+      { CreateLane: this server is one of two in the process. }
+      FLane          : Boolean;                          { a line about a store is said once for both }
+      FQuick         : Boolean;                          { answers only, never lints: leaves the process-wide lint target alone }
       FOpenDocs      : TDictionary<string, string>;      { lower(path) -> uri of every open document }
       { 1.38 target compiler: the client's targetCompiler (initializationOptions /
         draglint.setContext / didChangeConfiguration), the last gate built (one
@@ -807,7 +818,13 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class function  OpenReaderStore(const APath: string): ISymbolStore; static;
+      class function  OpenReaderStore(const APath: string; ASayOnce: Boolean = False): ISymbolStore; static;
+      { Drops what is held of ADb (cached sets, memos, counters) and opens it again. }
+      procedure ReopenDb(const ADb: string);
+      { Hands the state of a re-index run to OnReindex. }
+      procedure ShareReindexRun(const ARun: TReindexRun);
+      { The run another server started or finished; a finished one reopens its database here too. }
+      procedure TakeReindexRun(const ARun: TReindexRun);
       /// <param name="ADbs"><!-- drag-lint:auto type -->const TLspDbSet</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;ISymbolStore&gt; -- Observed:
       /// E.Stores.</returns>
@@ -2184,6 +2201,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ADbPaths: TArray<string>); overload;
+      /// <summary>One of the two servers of `lsp --proxy`: each has its own stores and is used by one thread.</summary>
+      /// <param name="ADbPaths">The databases, as for Create.</param>
+      /// <param name="AQuick">True for the server that only answers hover, completion and definition: it never sets
+      /// the process-wide target compiler of the lint.</param>
+      /// <remarks>A line about a database (opened, refused, not found) goes to stderr once for both servers. What
+      /// the two share in the process (doc-facts memos, the one-file index build) is behind one lock.</remarks>
+      constructor CreateLane(const ADbPaths: TArray<string>; AQuick: Boolean);
       /// <exception cref="EThread"><!-- drag-lint:auto exc -->via System.Classes.TThread.WaitFor</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -2254,6 +2278,11 @@ type
       /// consulted, the owning store is the project DB and a startup store named
       /// library-&lt;platform&gt; is that platform's library.</summary>
       property ExplicitDbs: Boolean read FExplicitDbs write FExplicitDbs;
+      /// <summary>Gets a step at the start and at the end of a background re-index; run on another server over the
+      /// same databases (RunExclusive), it takes over the state and reopens the database.</summary>
+      /// <remarks>Called with this server's work lock held, also from the re-index watcher thread: only queue the
+      /// step. Set it before the first request.</remarks>
+      property OnReindex: TLspServerStepSink read FOnReindex write FOnReindex;
       /// <summary>2.3 G1LSPSRC23: scopes the used-unit source to the linted file's project for the in-process
       /// lint of PublishDiagnostics; nil = the startup source (ConfigureLspLint) answers every file.</summary>
       /// <remarks>Set by the CLI before Run. Called on the server's own thread.</remarks>
@@ -2938,8 +2967,35 @@ begin
     FServer.SendRawNotification(Obj);
   finally
     Obj.Free;
-    AParams.Free; { only when AddPair never ran }  // dl:ok free-of-parameter@3dde -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AParams and frees it when AddPair never took it
+    AParams.Free; { only when AddPair never ran }
   end;
+end;
+
+var
+  { What two servers in one process share: the doc-facts memos, the redirected Output of a one-file index and the
+    lines already said. Entered after a server's own FWorkLock, never before it. }
+  GShared    : TCriticalSection;
+  GEphemSeq  : Integer;                        { process-wide: two servers never name one %TEMP% database }
+  GSaidStores: TDictionary<string, Boolean>;   { lines said with ASayOnce }
+
+type
+  { Holds GShared until the interface goes out of scope. }
+  TSharedHold = class(TInterfacedObject)
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TSharedHold.Create;
+begin
+  inherited Create;
+  GShared.Enter;
+end;
+
+destructor TSharedHold.Destroy;
+begin
+  GShared.Leave;
+  inherited Destroy;
 end;
 
 constructor TLSPServer.Create(const ADbPath: string);
@@ -2947,18 +3003,33 @@ begin
   Create(TArray<string>.Create(ADbPath));
 end;
 
-class function TLSPServer.OpenReaderStore(const APath: string): ISymbolStore;  // dl:ok method-order@e067 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried from 1.66 (the line was only touched by LOOPZERO-DL); moving method bodies is a move-only refactor with a merge-conflict cost, out of scope for a lint pass
+constructor TLSPServer.CreateLane(const ADbPaths: TArray<string>; AQuick: Boolean);
+begin
+  FLane := True;
+  FQuick:= AQuick;
+  Create(ADbPaths);
+end;
+
+class function TLSPServer.OpenReaderStore(const APath: string; ASayOnce: Boolean): ISymbolStore;  // dl:ok method-order@93de -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried from 1.66 (the line was only touched by LOOPZERO-DL); moving method bodies is a move-only refactor with a merge-conflict cost, out of scope for a lint pass
 var
   S: ISymbolStore;
+
+  procedure Say(const ALine: string);
+  begin
+    if ASayOnce and not GSaidStores.TryAdd(ALine, True) then Exit;
+    Writeln(ErrOutput, ALine);
+  end;
+
 begin
   Result:= nil;
   if APath = '' then Exit;
+  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard: holds GShared until the routine ends
   if not TFile.Exists(APath) then
   begin
     { Server protocol doesn't have a startup-message channel; write to
       stderr so the spawning plugin / shell can surface it. The plugin's
       DebugLog will capture this if redirected. }
-    Writeln(ErrOutput, 'drag-lint LSP: db not found, skipping: ', APath);
+    Say('drag-lint LSP: db not found, skipping: ' + APath);
     Exit;
   end;
   { 151 CF: doc-facts memos are keyed by store pointer; a store opened now (re-index,
@@ -2990,7 +3061,7 @@ begin
     if not IsSchemaReadable(Found) then // 150 SC: the schema read gate (>= SCHEMA_READ_MIN)
     begin
       Expected:= SCHEMA_READ_MIN;
-      Writeln(ErrOutput, Format('drag-lint LSP: index schema v%d < v%d, refusing %s -- a reader does not migrate; '
+      Say(Format('drag-lint LSP: index schema v%d < v%d, refusing %s -- a reader does not migrate; '
         + 'to migrate, run "drag-lint index --project <file.dproj> --db <db>" for a project index, '
         + 'or "drag-lint index <dir> --db <db>" for a library index', [Found, Expected, APath]));
       Exit;
@@ -3001,13 +3072,13 @@ begin
       this line is what makes it VISIBLE. }
     var Stamp: string:= S.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
     if Stamp = '' then Stamp:= 'unstamped';
-    Writeln(ErrOutput, Format('drag-lint LSP: %s (extractor %s) opened read-only %s [index %s]',
+    Say(Format('drag-lint LSP: %s (extractor %s) opened read-only %s [index %s]',
       [DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, APath, Stamp]));
     var RunNote: string:= IndexRunNote(APath, S.GetMetaValue(INDEX_RUN_STATE_META_KEY));
-    if RunNote <> '' then Writeln(ErrOutput, 'drag-lint LSP: ', RunNote);
+    if RunNote <> '' then Say('drag-lint LSP: ' + RunNote);
     Result:= S;
   except
-    on E: Exception do Writeln(ErrOutput, 'drag-lint LSP: could not open ', APath, ': ', E.Message);
+    on E: Exception do Say('drag-lint LSP: could not open ' + APath + ': ' + E.Message);
   end;
 end; // function
 
@@ -3030,7 +3101,7 @@ begin
     if Path = '' then Continue;
     { LSP-1 CORE: the open + schema check moved to OpenReaderStore, which the
       lazily opened per-context sets use too. }
-    S:= OpenReaderStore(Path);
+    S:= OpenReaderStore(Path, FLane);
     if S = nil then Continue;
     SetLength(FStores, Length(FStores) + 1);
     FStores[High(FStores)]:= S;
@@ -3964,7 +4035,7 @@ begin
     for var P: string in AOwnPaths do
       if SameText(ExpandFileName(P), D) then Known:= True;
     if Known then Continue;
-    var Extra: ISymbolStore:= OpenReaderStore(D);
+    var Extra: ISymbolStore:= OpenReaderStore(D, FLane);
     if Extra <> nil then Result:= Result + [Extra]
     else AddUnreadIndex(ANote, D);
   end;
@@ -4215,9 +4286,10 @@ var
   SavedOut: TTextRec;
 begin
   Result:= False;
+  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard: the redirect of Output below is process-wide
   DropEphemeralStore;
   ClearDocFactsMemos;  { 151 CF: the new store may reuse the dropped one's address }
-  Inc(FEphemSeq);
+  Inc(GEphemSeq);
   { The database goes to %TEMP%, never beside the user's source -- a stray
     .sqlite dropped next to a file someone merely HOVERED would be a second
     defect, and this repo has already paid for one of those
@@ -4226,7 +4298,7 @@ begin
     accident. Recorded on the field immediately, so the except below can
     delete it. }
   FEphemDbPath:= TPath.Combine(TPath.GetTempPath,
-    Format('drag-lint-lsp-ephem-%d-%d.sqlite', [GetCurrentProcessId, FEphemSeq]));
+    Format('drag-lint-lsp-ephem-%d-%d.sqlite', [GetCurrentProcessId, GEphemSeq]));
   try
     if TFile.Exists(FEphemDbPath) then TFile.Delete(FEphemDbPath);  // dl:ok stat-gated-destructive@97a6 -- REVIEWED 2026-11-19 SLZ-MARK: own ephemeral temp DB; the exception is swallowed on purpose
 
@@ -4888,7 +4960,7 @@ begin
       for var Cached: TStoreSet in FSets do
         for var J:= 0 to High(Cached.Paths) do
           if SameText(Cached.Paths[J], D) then S:= Cached.Stores[J];
-    if S = nil then S:= OpenReaderStore(D);
+    if S = nil then S:= OpenReaderStore(D, FLane);
     if S = nil then Continue;
     E.Stores:= E.Stores + [S];
     E.Paths := E.Paths + [D];
@@ -5050,8 +5122,10 @@ begin
   if Run.State <> risRunning then
   begin
     Writeln(ErrOutput, 'drag-lint LSP: re-index NOT started for ', ADb, ': ', Run.Reason);
+    ShareReindexRun(Run);
     Exit;
   end;
+  ShareReindexRun(Run);
   var H: THandle:= Run.Process;
   var Watcher: TThread:= TThread.CreateAnonymousThread(
     procedure
@@ -5076,6 +5150,58 @@ begin
   Watcher.FreeOnTerminate:= False;
   FReindexThreads.Add(Watcher);
   Watcher.Start;
+end;
+
+procedure TLSPServer.ReopenDb(const ADb: string);
+begin
+  { The declared-type session cache is keyed by store INSTANCE; the reopened
+    store may reuse a freed address over changed rows. }
+  ClearPropertyDeclaredTypeCache;
+  FImplCounters.Clear; { they hold the stores }
+  FNotes.Clear;
+  { 151 CF: the Raises: line's open index is re-opened on next use, like the stores. }
+  if SameText(FExcIndexPath, ADb) then
+  begin
+    FreeAndNil(FExcIndex);
+    FExcIndexPath:= '';
+  end;
+  { Re-open that DB: drop every cached set holding it (reopened lazily) and
+    swap a startup store in place. }
+  for var I:= FSets.Count - 1 downto 0 do
+    for var P: string in FSets[I].Paths do
+      if SameText(P, ADb) then
+      begin
+        FSets.Delete(I);
+        Break;
+      end;
+  for var I:= 0 to High(FStorePaths) do
+    if SameText(FStorePaths[I], ADb) then
+    begin
+      var S: ISymbolStore:= OpenReaderStore(ADb, FLane);
+      if S <> nil then FStores[I]:= S;
+    end;
+  if Length(FStores) > 0 then FStore:= FStores[0];
+  FCtxCache.Clear;
+end;
+
+procedure TLSPServer.ShareReindexRun(const ARun: TReindexRun);
+var
+  Shared: TReindexRun;
+begin
+  if not Assigned(FOnReindex) then Exit;
+  Shared:= ARun;
+  Shared.Process:= 0; { the handle stays with the server that waits for it }
+  FOnReindex(
+    procedure(AServer: TLSPServer)
+    begin
+      AServer.TakeReindexRun(Shared);
+    end);
+end;
+
+procedure TLSPServer.TakeReindexRun(const ARun: TReindexRun);
+begin
+  FReindex.AddOrSetValue(LowerCase(ARun.Db), ARun);
+  if ARun.State = risRunning then FCtxCache.Clear else ReopenDb(ARun.Db);
 end;
 
 procedure TLSPServer.ReindexFinished(const AKey: string);
@@ -5105,34 +5231,11 @@ begin
     end;
     FReindex.AddOrSetValue(AKey, Run);
     Writeln(ErrOutput, 'drag-lint LSP: re-index of ', Run.Db, ' finished, exit ', Code);
-    { The declared-type session cache is keyed by store INSTANCE; the reopened
-      store may reuse a freed address over changed rows. }
-    ClearPropertyDeclaredTypeCache;
-    FImplCounters.Clear; { they hold the stores }
-    FNotes.Clear;
-    { 151 CF: the Raises: line's open index is re-opened on next use, like the stores. }
-    if SameText(FExcIndexPath, Run.Db) then
-    begin
-      FreeAndNil(FExcIndex);
-      FExcIndexPath:= '';
-    end;
-    { Re-open that DB: drop every cached set holding it (reopened lazily) and
-      swap a startup store in place. }
-    for var I:= FSets.Count - 1 downto 0 do
-      for var P: string in FSets[I].Paths do
-        if SameText(P, Run.Db) then
-        begin
-          FSets.Delete(I);
-          Break;
-        end;
-    for var I:= 0 to High(FStorePaths) do
-      if SameText(FStorePaths[I], Run.Db) then
-      begin
-        var S: ISymbolStore:= OpenReaderStore(Run.Db);
-        if S <> nil then FStores[I]:= S;
-      end;
-    if Length(FStores) > 0 then FStore:= FStores[0];
-    FCtxCache.Clear;
+    var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard for GSaidStores
+    GSaidStores.Clear; { the reopened store states its new stamp }
+    Hold:= nil;
+    ReopenDb(Run.Db);
+    ShareReindexRun(Run);
     { Proxy mode: no open-document map (the IDE's DelphiLSP owns diagnostics); re-announce the announced files so the notice clears. }
     for var ProxyPath: string in FProxyPaths.ToArray do
     begin
@@ -5278,7 +5381,7 @@ begin
   if not ResolveTargetCompiler(FStartupTargetCompiler, TLspCompletion.LintConfigTargetCompiler(APath), ACtx.TargetCompiler,
            Dproj, V, AError) then
     V:= DEFAULT_TARGET_COMPILER; { refused: notice (ContextNotice) + the default, never a guess }
-  SetActiveTargetCompiler(V);
+  if not FQuick then SetActiveTargetCompiler(V); { a lint may be running on the other server's thread }
   { One catalog walk per distinct target: the gate is rebuilt only when the target changes. }
   if FTargetGate.Target <> V then FTargetGate:= TLspCompletion.BuildTargetGate(V);
   Result:= FTargetGate;
@@ -5751,6 +5854,7 @@ var
 begin
   Result:= False;
   AOut  := Default(THoverComputation);
+  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard: the doc-facts memos have no lock of their own
   { OwnerFloorType / HaveOwnerFloor are assigned together from Selection below,
     which SelectSymbolAt zeroes with Default() first -- so an OwnerFloorType read
     on a path someone adds later can never carry a garbage Id into a store
@@ -8378,5 +8482,13 @@ begin
     end; // try
   end; // while
 end; // procedure
+
+initialization
+  GShared    := TCriticalSection.Create;
+  GSaidStores:= TDictionary<string, Boolean>.Create;
+
+finalization
+  GSaidStores.Free;
+  GShared.Free;
 
 end.

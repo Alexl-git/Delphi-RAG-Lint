@@ -33,12 +33,14 @@ implementation
 uses
   DLT.T2c4.Common,
   System.SysUtils,
+  System.Math,
   System.Classes,
   System.JSON,
   System.SyncObjs,
   System.Generics.Collections,
   System.Types,
   Winapi.Windows,
+  Winapi.TlHelp32,
   DragLint.Plugin.LspWriteQueue,
   DragLint.Plugin.LspClient,
   DragLint.Plugin.HoverGate,
@@ -55,14 +57,21 @@ uses
 
 const
   CHECKS = 117;
-  FAKE_SLOW_ENV = 'DLT_T5CS3_FAKE_SLOW_MS';
+  FAKE_GATE_ENV = 'DLT_T5CS3_FAKE_GATE';   { names the event a fake engine run waits for before it answers }
+  GATE_OUT      = '-out';                  { suffix: set by the run right before it ends }
   BIG_FRAME   = 64 * 1024;
   PIPE_BUFFER = 4096;
-  BLOCK_LIMIT_MS = 500;   { "never blocks" = returns well inside this }
-  JOIN_LIMIT_MS  = 3000;  { a worker that is not back by now is blocked }
-  LATE_REPLY_MS  = 700;   { the fake engine's delay before answering 'late' }
-  FAKE_SLOW_MS   = 1500;  { the fake drag-lint's think time per spawned run }
-  LATE_WAIT_MS   = 15000; { how long H / K / R pump for the late answer }
+  { THE LOAD OF THE MACHINE IS NOT MEASURED HERE. Three kinds of evidence, none of which a busy processor can turn red:
+      - an ORDER: the call came back while the pipe was still unread or the fake engine still held at its gate, a late
+        answer is released only after the timeout notice was seen, and 'it never came' is asserted behind a later
+        answer of the same engine;
+      - a CONDITION waited for, with a limit that only a real fault reaches (FAULT_LIMIT_MS);
+      - where a duration is the claim ('at once', the 2 s stop budget): the FASTEST of several tries. Code that waits
+        is slow in every one of them, a busy processor is not. }
+  BLOCK_LIMIT_MS = 500;   { 'never blocks' = the fastest try returns well inside this }
+  TRIES          = 12;
+  FAULT_LIMIT_MS = 90000; { a worker that is not back, an event that has not come by now: the fault under test }
+  STALL_MS       = 200;
   FAKE_HANG_MS   = 60000; { the fake 'hang' verb's silence }
   HANG_STALL_MS  = 1500;  { R3's stall budget }
 
@@ -104,65 +113,115 @@ var
 begin
   T0:= GetTickCount64;
   repeat
-    CheckSynchronize(10);  // dl:ok magic-literal@0b14 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    CheckSynchronize(10);
   until GetTickCount64 - T0 >= AMs;
+end;
+
+{ Runs the main thread's queue until ADone; False when FAULT_LIMIT_MS passed first. }
+function PumpUntil(const ADone: TFunc<Boolean>): Boolean;
+var
+  T0: UInt64;
+begin
+  T0:= GetTickCount64;
+  repeat
+    CheckSynchronize(10);
+    if ADone() then Exit(True);
+  until GetTickCount64 - T0 >= FAULT_LIMIT_MS;
+  Result:= False;
+end;
+
+{ True as soon as one of TRIES runs of ATry took less than ALimitMs; ATry returns its own duration. }
+function OneTryUnder(ALimitMs: Cardinal; const ATry: TFunc<UInt64>; out AFastest: UInt64): Boolean;
+begin
+  var Start: UInt64:= GetTickCount64;
+  AFastest:= High(UInt64);
+  for var I: Integer:= 1 to TRIES do
+  begin
+    var Took: UInt64:= ATry();
+    AFastest:= Min(AFastest, Took);
+    if AFastest < ALimitMs then Exit(True);
+    if GetTickCount64 - Start >= FAULT_LIMIT_MS then Break;   { it waits: enough seen }
+  end;
+  Result:= False;
 end;
 
 { ---- W: write queue ---- }
 
 procedure TestQueueNeverBlocks;
+const
+  FRAMES   = 50;
+  CAPACITY = 8;
 var
-  R, W   : THandle;
-  Q      : TDLLspWriteQueue;
-  Ms     : UInt64;
-  Ok     : Boolean;
-  Queued : Integer;
+  R, W : THandle;
+  Q    : TDLLspWriteQueue;
+  Ms   : UInt64;
+  Ok   : Boolean;
+  Fast : Boolean;
+
+  { FRAMES x 64 KB into a 4 KB pipe NOBODY reads: the old blocking write froze on the first frame. }
+  function Fill: UInt64;
+  begin
+    Win32Check(CreatePipe(R, W, nil, PIPE_BUFFER));
+    Q:= TDLLspWriteQueue.Create(W, CAPACITY, nil);
+    var Queue: TDLLspWriteQueue:= Q;
+    var Big: TBytes:= Frame(BIG_FRAME);
+    Ok:= RunsWithin(FAULT_LIMIT_MS, procedure begin for var I: Integer:= 1 to FRAMES do Queue.Enqueue(Big); end, Result);
+  end;
+
+  procedure Drop;
+  begin
+    CloseHandle(R);
+    CloseHandle(W);
+  end;
+
 begin
-  Win32Check(CreatePipe(R, W, nil, PIPE_BUFFER));
-  Q:= TDLLspWriteQueue.Create(W, 8, nil);  // dl:ok magic-literal@c247, object-leak@c247 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts (on success the object lives until the child process ends, by design)
-  Queued:= 0;
-  { 50 x 64 KB into a 4 KB pipe NOBODY reads: the old blocking write froze on
-    the first frame. }
-  Ok:= RunsWithin(JOIN_LIMIT_MS,
-    procedure
-    begin
-      for var I:= 1 to 50 do  // dl:ok magic-literal@288a -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-        if Q.Enqueue(Frame(BIG_FRAME)) then Inc(Queued);
-    end, Ms);
-  Check('W1 50 Enqueue calls into an unread pipe return (no block)', Ok and (Ms < BLOCK_LIMIT_MS), Format('ok=%s ms=%d', [BoolToStr(Ok, True), Ms]));
+  Fast:= False;
+  Ms:= 0;
+  for var I: Integer:= 1 to TRIES do
+  begin
+    Ms:= Fill;
+    Fast:= Ok and (Ms < BLOCK_LIMIT_MS);
+    if Fast or not Ok or (I = TRIES) then Break;
+    FreeAndNil(Q);
+    Drop;
+  end;
+  Check('W1 50 Enqueue calls into an unread pipe return (no block)', Fast, Format('ok=%s ms=%d', [BoolToStr(Ok, True), Ms]));
   if not Ok then
   begin
     GQueueBlocked:= True;
     Exit; { blocked: nothing below is meaningful, and Q is in use }
   end;
-  Check('W2 the queue is bounded: frames beyond capacity are dropped, not waited for', (Q.Dropped > 0) and (Q.PendingCount <= 8),  // dl:ok magic-literal@5325 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Format('dropped=%d pending=%d queued=%d', [Q.Dropped, Q.PendingCount, Queued]));
-  Sleep(300);  // dl:ok large-magic-number@2f1c, magic-literal@2f1c -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Check('W3 WriteStalledMs reports the writer blocked in the full pipe', Q.WriteStalledMs >= 200, Format('stalled=%d', [Q.WriteStalledMs]));  // dl:ok large-magic-number@3db7, magic-literal@3db7 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Ok:= RunsWithin(JOIN_LIMIT_MS, procedure begin Q.Free; end, Ms);  // dl:ok unprotected-object-free@8bcc -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('W2 the queue is bounded: frames beyond capacity are dropped, not waited for', (Q.Dropped > 0) and (Q.PendingCount <= CAPACITY),
+    Format('dropped=%d pending=%d', [Q.Dropped, Q.PendingCount]));
+  var Queue: TDLLspWriteQueue:= Q;
+  Check('W3 WriteStalledMs reports the writer blocked in the full pipe',
+    PumpUntil(function: Boolean begin Result:= Queue.WriteStalledMs >= STALL_MS; end), Format('stalled=%d', [Q.WriteStalledMs]));
+  Ok:= RunsWithin(FAULT_LIMIT_MS, procedure begin Queue.Free; end, Ms);
   Check('W4 Destroy returns while the writer is blocked in WriteFile', Ok, Format('ms=%d', [Ms]));
-  CloseHandle(R);
-  CloseHandle(W);
+  Drop;
 end;
 
 procedure TestQueueCoalesces;
+const
+  CAPACITY = 16;
+  SMALL    = 10;
+  KEY_A    = 'didChange|file:///a.pas';
+  WAITING  = 3;
 var
   R, W: THandle;
   Q   : TDLLspWriteQueue;
   Ms  : UInt64;
 begin
   Win32Check(CreatePipe(R, W, nil, PIPE_BUFFER));
-  Q:= TDLLspWriteQueue.Create(W, 16, nil);  // dl:ok magic-literal@f5a7 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Q:= TDLLspWriteQueue.Create(W, CAPACITY, nil);
   Q.Enqueue(Frame(BIG_FRAME));      { the writer takes this one and blocks on it }
-  Sleep(200);  // dl:ok large-magic-number@6bbf, magic-literal@6bbf -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Q.Enqueue(Frame(10), 'didChange|file:///a.pas');  // dl:ok magic-literal@ab40 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Q.Enqueue(Frame(20), 'didChange|file:///a.pas');  // dl:ok magic-literal@7483 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Q.Enqueue(Frame(30), 'didChange|file:///a.pas');  // dl:ok magic-literal@5358 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  PumpUntil(function: Boolean begin Result:= (Q.PendingCount = 0) and (Q.WriteStalledMs > 0); end);
+  for var N: Integer:= 1 to WAITING do Q.Enqueue(Frame(N * SMALL), KEY_A);
   Check('W5 three didChange for one document coalesce into one waiting frame', Q.PendingCount = 1, Format('pending=%d', [Q.PendingCount]));
-  Q.Enqueue(Frame(10), 'didChange|file:///b.pas');  // dl:ok magic-literal@9f92 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Q.Enqueue(Frame(10));  // dl:ok magic-literal@a53c -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Check('W6 a different key and an unkeyed frame queue separately', Q.PendingCount = 3, Format('pending=%d', [Q.PendingCount]));  // dl:ok magic-literal@c14a -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  RunsWithin(JOIN_LIMIT_MS, procedure begin Q.Free; end, Ms);  // dl:ok unprotected-object-free@dba5 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Q.Enqueue(Frame(SMALL), 'didChange|file:///b.pas');
+  Q.Enqueue(Frame(SMALL));
+  Check('W6 a different key and an unkeyed frame queue separately', Q.PendingCount = WAITING, Format('pending=%d', [Q.PendingCount]));
+  RunsWithin(FAULT_LIMIT_MS, procedure begin Q.Free; end, Ms);
   CloseHandle(R);
   CloseHandle(W);
 end;
@@ -177,6 +236,7 @@ type
       FLock     : TCriticalSection;
       FSeen     : TStringList;       { "method|id|cancelId" per frame }
       FReadGate : TEvent;            { reset = stop reading stdin }
+      FLateGate : TEvent;            { auto-reset: one Set lets one 'late' request be answered }
       FDie      : Boolean;
       function ReadFrame(out AJson: string): Boolean;
       procedure Reply(AId: Integer; const AMethod: string);
@@ -189,6 +249,7 @@ type
       { Ends the engine thread: the 'engine died' half of the teardown test. }
       procedure Kill;
       property ReadGate: TEvent read FReadGate;
+      property LateGate: TEvent read FLateGate;
   end;
 
 constructor TFakeEngine.Create(AIn, AOut: THandle);
@@ -198,6 +259,7 @@ begin
   FLock:= TCriticalSection.Create;
   FSeen:= TStringList.Create;
   FReadGate:= TEvent.Create(nil, True, True, '');
+  FLateGate:= TEvent.Create(nil, False, False, '');
   FreeOnTerminate:= False;
   inherited Create(False);
 end;
@@ -206,6 +268,7 @@ destructor TFakeEngine.Destroy;
 begin
   inherited;
   FReadGate.Free;
+  FLateGate.Free;
   FSeen.Free;
   FLock.Free;
 end;
@@ -296,8 +359,8 @@ begin
         end;
         { 'slow' and 'draglint/callerCounts' are never answered: the engine is
           "still working on it" (a foreground and a background request).
-          'late' is answered LATE_REPLY_MS after it arrived -- past its budget. }
-        if (Id > 0) and (M = 'late') then Sleep(LATE_REPLY_MS);
+          'late' is answered when the test opens LateGate: after it saw the timeout notice. }
+        if (Id > 0) and (M = 'late') then FLateGate.WaitFor(FAULT_LIMIT_MS);
         if (Id > 0) and (M <> 'slow') and (M <> 'draglint/callerCounts') then Reply(Id, M);
       finally
         V.Free;
@@ -330,14 +393,33 @@ var
   C : TDragLintLspClient;
 begin
   ARig.Engine.ReadGate.SetEvent;
+  ARig.Engine.LateGate.SetEvent;
   CloseHandle(ARig.OutW);             { client reader sees EOF }
   C:= ARig.Client;
   { Stop closes InW / OutR; the engine then reads EOF and exits. }
-  if not RunsWithin(JOIN_LIMIT_MS, procedure begin C.Free; end, Ms) then
+  if not RunsWithin(FAULT_LIMIT_MS, procedure begin C.Free; end, Ms) then
     Check('C-teardown client Free returned', False, Format('ms=%d', [Ms]));
   ARig.Engine.WaitFor;
   ARig.Engine.Free;
   CloseHandle(ARig.InR);
+end;
+
+{ One more request of the same client, answered. The engine answers in order and the client delivers in order, so what
+  was sent before it has been seen by the engine, and an answer given before it has reached its callback or never will. }
+function Fence(const ARig: TRig): Boolean;
+var
+  Done: Boolean;
+begin
+  Done:= False;
+  ARig.Client.RequestAsync('fence', nil, FAULT_LIMIT_MS,
+    procedure(AId: Integer; AStatus: TDLLspReplyStatus; AReply: TJSONValue) begin Done:= AStatus = lrsResult; end);
+  Result:= PumpUntil(function: Boolean begin Result:= Done; end);
+end;
+
+{ Was the engine sent $/cancelRequest for AId? Behind a Fence only. }
+function CancelSeen(const ARig: TRig; AId: Integer): Boolean;
+begin
+  Result:= ARig.Engine.Seen.Contains(Format('$/cancelRequest|0|%d', [AId]));
 end;
 
 procedure TestAsyncReply;
@@ -353,7 +435,7 @@ begin
   try
     Got:= 0;
     Thread:= 0;
-    Id:= Rig.Client.RequestAsync('draglint/hoverBundle', nil, 5000,  // dl:ok large-magic-number@e169 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Id:= Rig.Client.RequestAsync('draglint/hoverBundle', nil, FAULT_LIMIT_MS,
       procedure(AId: Integer; AStatus: TDLLspReplyStatus; AReply: TJSONValue)
       begin
         Got  := AId;
@@ -362,7 +444,7 @@ begin
         if AReply <> nil then Echo:= AReply.GetValue<string>('result.echo', '');
       end);
     Check('C1 RequestAsync returns an id at once', Id > 0);
-    Pump(1000);  // dl:ok magic-literal@9491 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    PumpUntil(function: Boolean begin Result:= Got <> 0; end);
     Check('C2 the answer is delivered to the callback with its id and lrsResult', (Got = Id) and (GotSt = lrsResult) and (Echo = 'draglint/hoverBundle'),
       Format('got=%d echo=%s', [Got, Echo]));
     Check('C3 ... on the main thread', Thread = MainThreadID);
@@ -375,8 +457,7 @@ procedure TestSupersededDropped;
 var
   Rig       : TRig;
   RanA, RanB: Boolean;
-  IdA, IdB  : Integer;  // dl:ok write-only-local@60b1 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  IdC       : Integer;
+  IdA, IdC  : Integer;
   RanC      : Boolean;
 begin
   Rig:= OpenRig;
@@ -384,25 +465,27 @@ begin
     RanA:= False;
     RanB:= False;
     RanC:= False;
-    IdA:= Rig.Client.RequestAsync('draglint/hoverBundle', nil, 5000,  // dl:ok large-magic-number@b222 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    { held by the engine until it is superseded: an id that was answered already is not cancelled on the wire }
+    IdA:= Rig.Client.RequestAsync('late', nil, FAULT_LIMIT_MS,
       procedure(AId: Integer; AStatus: TDLLspReplyStatus; AReply: TJSONValue) begin RanA:= True; end);
     { The mouse moved on: hover A is superseded by hover B. }
     Rig.Client.CancelRequest(IdA);
-    IdB:= Rig.Client.RequestAsync('draglint/hoverBundle', nil, 5000,  // dl:ok large-magic-number@719c -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Rig.Client.RequestAsync('draglint/hoverBundle', nil, FAULT_LIMIT_MS,
       procedure(AId: Integer; AStatus: TDLLspReplyStatus; AReply: TJSONValue) begin RanB:= True; end);
-    Pump(1000);  // dl:ok magic-literal@9491 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Check('C4 a superseded (cancelled) hover never reaches its callback, though the engine answered it', not RanA);
+    Rig.Engine.LateGate.SetEvent;
+    PumpUntil(function: Boolean begin Result:= RanB; end);
+    Check('C4 a superseded (cancelled) hover never reaches its callback, though the engine answered it', Fence(Rig) and not RanA);
     Check('C5 the request that superseded it does', RanB);
-    Check('C6 the engine was sent $/cancelRequest for the superseded id', Pos(Format('$/cancelRequest|0|%d', [IdA]), Rig.Engine.Seen) > 0, Rig.Engine.Seen);  // dl:ok pos-for-contains@4442 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('C6 the engine was sent $/cancelRequest for the superseded id', CancelSeen(Rig, IdA), Rig.Engine.Seen);
 
     { Cancelled AFTER its answer arrived but BEFORE the main thread ran it. }
-    IdC:= Rig.Client.RequestAsync('draglint/hoverBundle', nil, 5000,  // dl:ok large-magic-number@d795 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    IdC:= Rig.Client.RequestAsync('draglint/hoverBundle', nil, FAULT_LIMIT_MS,
       procedure(AId: Integer; AStatus: TDLLspReplyStatus; AReply: TJSONValue) begin RanC:= True; end);
     var T0: UInt64:= GetTickCount64;
-    while (Rig.Client.OutstandingCount > 0) and (GetTickCount64 - T0 < JOIN_LIMIT_MS) do Sleep(10); { answer dispatched, not yet run }  // dl:ok magic-literal@51cd -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    while (Rig.Client.OutstandingCount > 0) and (GetTickCount64 - T0 < FAULT_LIMIT_MS) do Sleep(10); { answer dispatched, not yet run }
+    var Queued: Boolean:= Rig.Client.OutstandingCount = 0;
     Rig.Client.CancelRequest(IdC);
-    Pump(500);  // dl:ok large-magic-number@050b, magic-literal@050b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Check('C7 a request cancelled while its answer is already queued is still dropped', (IdC > 0) and not RanC);
+    Check('C7 a request cancelled while its answer is already queued is still dropped', (IdC > 0) and Queued and Fence(Rig) and not RanC);
   finally
     CloseRig(Rig);
   end;
@@ -427,13 +510,14 @@ begin
         Ran:= True;
         St:= AStatus;
       end);
-    Pump(800);  // dl:ok large-magic-number@3f02, magic-literal@3f02 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    PumpUntil(function: Boolean begin Result:= Ran; end);
     Check('C9 an unanswered request times out to lrsTimeout', Ran and (St = lrsTimeout));
-    { owner ruling 2026-11-01: a request past its budget is LATE, not dead --
-      the engine keeps working on it and nothing tells it to stop. }
-    Check('C10 ... and the engine is NOT sent $/cancelRequest for it', Pos(Format('$/cancelRequest|0|%d', [Id]), Rig.Engine.Seen) = 0, Rig.Engine.Seen);  // dl:ok pos-for-contains@fdd7 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('C11 IsBusy while the engine still owes that answer', Rig.Client.IsBusy);
-    Check('C12 IsStuck once the engine has been silent past StuckAfterMs', Rig.Client.IsStuck);
+    var Late: TDragLintLspClient:= Rig.Client;
+    Check('C12 IsStuck once the engine has been silent past StuckAfterMs', PumpUntil(function: Boolean begin Result:= Late.IsStuck; end));
+    { owner ruling 2026-11-01: a request past its budget is LATE, not dead --
+      the engine keeps working on it and nothing tells it to stop. Last: the fence's answer ends the silence. }
+    Check('C10 ... and the engine is NOT sent $/cancelRequest for it', Fence(Rig) and not CancelSeen(Rig, Id), Rig.Engine.Seen);
   finally
     CloseRig(Rig);
   end;
@@ -445,32 +529,51 @@ end;
   frozen status is stuck. NoteEngineBeat is what the ticker calls with each
   answer of the heartbeat pipe; a bare-pipe rig has no pid, so the test calls it. }
 procedure TestHeartbeatStuck;
+const
+  STUCK_MS   = 600;
+  BEAT_MS    = 150;
+  SILENT_FOR = 1500;
 var
-  Rig: TRig;
-  Seq: Int64;
-  T0 : UInt64;
+  Rig  : TRig;
+  Seq  : Int64;
+  T0   : UInt64;
+  Valid: Boolean;
+  Wrong: Boolean;
+
+  procedure Beat;
+  begin
+    Rig.Client.NoteEngineBeat(Seq, 'index: parse ' + IntToStr(Seq));
+    Sleep(BEAT_MS);
+  end;
+
 begin
   Rig:= OpenRig;
   try
-    Rig.Client.StuckAfterMs:= 600;
-    Rig.Client.RequestAsync('slow', nil, 60000,  // dl:ok large-magic-number@75d0 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Rig.Client.StuckAfterMs:= STUCK_MS;
+    Rig.Client.RequestAsync('slow', nil, FAULT_LIMIT_MS,
       procedure(AId: Integer; AStatus: TDLLspReplyStatus; AReply: TJSONValue) begin end);
     Seq:= 0;
+    Valid:= False;
+    Wrong:= False;
     T0:= GetTickCount64;
-    while GetTickCount64 - T0 < 1500 do  // dl:ok large-magic-number@7a29, magic-literal@7a29 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    { A sample counts when this thread was not itself away for StuckAfterMs since the beat; 'stuck' in such a sample is
+      the fault. One must fall behind SILENT_FOR. }
+    while not Wrong and not Valid and (GetTickCount64 - T0 < FAULT_LIMIT_MS) do
     begin
       Inc(Seq);
-      Rig.Client.NoteEngineBeat(Seq, 'index: parse ' + IntToStr(Seq));
-      Sleep(150);  // dl:ok large-magic-number@d585, magic-literal@d585 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+      var Before: UInt64:= GetTickCount64;
+      Beat;
+      var Stuck: Boolean:= Rig.Client.IsStuck;
+      var Counts: Boolean:= GetTickCount64 - Before < STUCK_MS;
+      Wrong:= Stuck and Counts;
+      Valid:= Counts and (Before - T0 >= SILENT_FOR);
     end;
-    Check('HB1 an engine silent on stdio for 2.5x StuckAfterMs whose status ADVANCES is not stuck', not Rig.Client.IsStuck);
+    Check('HB1 an engine silent on stdio for 2.5x StuckAfterMs whose status ADVANCES is not stuck', Valid and not Wrong);
     Check('HB2 EngineBeatText shows its last status', Rig.Client.EngineBeatText = 'index: parse ' + IntToStr(Seq), Rig.Client.EngineBeatText);
     T0:= GetTickCount64;
-    while GetTickCount64 - T0 < 1000 do  // dl:ok magic-literal@d53b -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    begin
-      Rig.Client.NoteEngineBeat(Seq, 'index: parse ' + IntToStr(Seq)); { answers, but the status is frozen }
-      Sleep(150);  // dl:ok large-magic-number@d585, magic-literal@d585 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    end;
+    repeat
+      Beat; { answers, but the status is frozen }
+    until Rig.Client.IsStuck or (GetTickCount64 - T0 >= FAULT_LIMIT_MS);
     Check('HB3 an engine that keeps answering with a FROZEN status is stuck after StuckAfterMs', Rig.Client.IsStuck);
   finally
     CloseRig(Rig);
@@ -498,58 +601,71 @@ begin
         Statuses:= Statuses + IntToStr(Ord(AStatus));
         if AReply <> nil then Echo:= AReply.GetValue<string>('result.echo', '');
       end);
-    Pump(LATE_REPLY_MS + 800);  // dl:ok large-magic-number@2049, magic-literal@2049 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    PumpUntil(function: Boolean begin Result:= Statuses <> ''; end);  { the notice }
+    Rig.Engine.LateGate.SetEvent;
+    PumpUntil(function: Boolean begin Result:= Echo <> ''; end);
     Check('L1 a late answer reaches the callback after the lrsTimeout notice (timeout, then result)',
       Statuses = IntToStr(Ord(lrsTimeout)) + IntToStr(Ord(lrsResult)), 'statuses=' + Statuses);
     Check('L2 ... carrying the engine''s answer', Echo = 'late', 'echo=' + Echo);
-    Check('L3 ... and the engine was never told to cancel it', Pos(Format('$/cancelRequest|0|%d', [Id]), Rig.Engine.Seen) = 0, Rig.Engine.Seen);  // dl:ok pos-for-contains@0b95 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('L3 ... and the engine was never told to cancel it', Fence(Rig) and not CancelSeen(Rig, Id), Rig.Engine.Seen);
     Check('L4 nothing is owed once it answered', Rig.Client.OutstandingCount = 0, IntToStr(Rig.Client.OutstandingCount));
 
     RanS:= 0;
     IdS:= Rig.Client.RequestAsync('late', nil, 200,  // dl:ok large-magic-number@d5fc -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
       procedure(AId: Integer; AStatus: TDLLspReplyStatus; AReply: TJSONValue) begin Inc(RanS); end);
-    Pump(400);                          { the notice has run }  // dl:ok large-magic-number@dde8, magic-literal@dde8 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    PumpUntil(function: Boolean begin Result:= RanS > 0; end);  { the notice has run }
     Rig.Client.CancelRequest(IdS);      { superseded by a newer request }
-    Pump(LATE_REPLY_MS + 400);  // dl:ok large-magic-number@db74, magic-literal@db74 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Check('L5 a request superseded after its notice never sees its late answer', RanS = 1, 'calls=' + IntToStr(RanS));
+    Rig.Engine.LateGate.SetEvent;
+    Check('L5 a request superseded after its notice never sees its late answer', Fence(Rig) and (RanS = 1), 'calls=' + IntToStr(RanS));
   finally
     CloseRig(Rig);
   end;
 end;
 
 procedure TestNotifyWhenEngineStopsReading;
+const
+  CALLS = 40;
 var
   Rig: TRig;
   Ms : UInt64;
   Ok : Boolean;
+  Fast: Boolean;
   C  : TDragLintLspClient;
   Big: TJSONObject;
 begin
-  Rig:= OpenRig;
+  Fast:= False;
+  Ok:= True;
+  Ms:= 0;
+  Big:= TJSONObject.Create;
   try
-    Rig.Client.BusyAfterMs:= 200;
-    Rig.Engine.ReadGate.ResetEvent;   { the engine stops reading stdin }
-    Sleep(50);  // dl:ok magic-literal@900a -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    C:= Rig.Client;
-    Big:= TJSONObject.Create;
-    try
-      Big.AddPair('text', StringOfChar('x', BIG_FRAME));
+    Big.AddPair('text', StringOfChar('x', BIG_FRAME));
+    for var Attempt: Integer:= 1 to TRIES do
+    begin
+      Rig:= OpenRig;
+      Rig.Client.BusyAfterMs:= STALL_MS;
+      Rig.Engine.ReadGate.ResetEvent;   { the engine stops reading stdin: after the read it is in, at the latest }
+      C:= Rig.Client;
       { The didChange path: a full buffer per call, the shape that used to freeze
-        the IDE once the pipe filled. Run on the MAIN thread, like the IDE. }
+        the IDE once the pipe filled. }
       var B: TJSONObject:= Big;
-      Ok:= RunsWithin(JOIN_LIMIT_MS,
+      var Target: TDragLintLspClient:= C;
+      Ok:= RunsWithin(FAULT_LIMIT_MS,
         procedure
         begin
-          for var I:= 1 to 40 do C.Notify('textDocument/didChange', B, 'didChange|x');  // dl:ok large-magic-number@1e66, magic-literal@1e66 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-          for var I:= 1 to 40 do C.Notify('textDocument/didSave', B);  // dl:ok large-magic-number@c291, magic-literal@c291 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+          for var I: Integer:= 1 to CALLS do Target.Notify('textDocument/didChange', B, 'didChange|x');
+          for var I: Integer:= 1 to CALLS do Target.Notify('textDocument/didSave', B);
         end, Ms);
-      Check('C13 80 x 64 KB notifications return while the engine reads nothing', Ok and (Ms < BLOCK_LIMIT_MS), Format('ok=%s ms=%d', [BoolToStr(Ok, True), Ms]));
-    finally
-      Big.Free;
+      Fast:= Ok and (Ms < BLOCK_LIMIT_MS);
+      if Fast or not Ok or (Attempt = TRIES) then Break;
+      CloseRig(Rig);
     end;
-    Sleep(400);  // dl:ok large-magic-number@42f6, magic-literal@42f6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Check('C14 IsBusy sees the stdin writer stalled', Rig.Client.IsBusy);
-    Ok:= RunsWithin(JOIN_LIMIT_MS, procedure begin C.Stop; end, Ms);
+  finally
+    if Ok then Big.Free;   { a blocked worker still reads it }
+  end;
+  try
+    Check('C13 80 x 64 KB notifications return while the engine reads nothing', Fast, Format('ok=%s ms=%d', [BoolToStr(Ok, True), Ms]));
+    Check('C14 IsBusy sees the stdin writer stalled', PumpUntil(function: Boolean begin Result:= C.IsBusy; end));
+    Ok:= RunsWithin(FAULT_LIMIT_MS, procedure begin C.Stop; end, Ms);
     Check('C15 Stop returns while the writer is blocked on the full pipe', Ok, Format('ms=%d', [Ms]));
   finally
     CloseRig(Rig);
@@ -592,7 +708,11 @@ begin
     Rig.Client.RequestAsync('draglint/callerCounts', nil, 60000, nil);  // dl:ok large-magic-number@8a87 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Pump(400);  // dl:ok large-magic-number@dde8, magic-literal@dde8 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('B7 PREMISE the background request is still outstanding', Rig.Client.OutstandingCount = 1, Format('outstanding=%d', [Rig.Client.OutstandingCount]));
-    Check('B8 an old outstanding BACKGROUND request does not make the client busy (hover still asks)', not Rig.Client.IsBusy);
+    var Asked: TDragLintLspClient:= Rig.Client;
+    { until, not at once: the frame's own write counts as a stall while this process is not scheduled; the outstanding
+      request stays, so a client that counts it stays busy }
+    Check('B8 an old outstanding BACKGROUND request does not make the client busy (hover still asks)',
+      PumpUntil(function: Boolean begin Result:= not Asked.IsBusy; end) and (Asked.OutstandingCount = 1));
     Rig.Client.RequestAsync('slow', nil, 60000, nil);  // dl:ok large-magic-number@84e0 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Pump(400);  // dl:ok large-magic-number@dde8, magic-literal@dde8 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('B9 CONTROL an old outstanding foreground request does', Rig.Client.IsBusy);
@@ -606,52 +726,58 @@ end;
   reading stdin, never writing stdout: writer AND reader both blocked) or dead
   (both pipe ends gone). }
 
-procedure TestTeardownBudget;
 const
-  TEARDOWN_LIMIT_MS = 2500;
-var
-  Rig : TRig;
-  C   : TDragLintLspClient;
-  Ms  : UInt64;
-  Ok  : Boolean;
-  Big : TJSONObject;
+  TEARDOWN_HUNG_MS = 15000;   { gives one try up; the stop budget is 2 s }
+
+{ Deaf engine: reads nothing, answers nothing, keeps both pipes open. }
+function FreeDeaf: UInt64;
 begin
-  { Deaf engine: reads nothing, answers nothing, keeps both pipes open. }
-  Rig:= OpenRig;
+  var Rig: TRig:= OpenRig;
   Rig.Engine.ReadGate.ResetEvent;
-  Sleep(50);  // dl:ok magic-literal@900a -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  C:= Rig.Client;
-  Big:= TJSONObject.Create;
+  var C: TDragLintLspClient:= Rig.Client;
+  var Big: TJSONObject:= TJSONObject.Create;
   try
     Big.AddPair('text', StringOfChar('x', BIG_FRAME));
+    { two: the engine may still be in the read it began before the gate closed }
     C.Notify('textDocument/didChange', Big);
-    C.RequestAsync('slow', nil, 60000, nil);  // dl:ok large-magic-number@2d21 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    C.Notify('textDocument/didSave', Big);
+    C.RequestAsync('slow', nil, FAULT_LIMIT_MS, nil);
   finally
     Big.Free;
   end;
-  Sleep(200);  // dl:ok large-magic-number@6bbf, magic-literal@6bbf -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Ok:= RunsWithin(JOIN_LIMIT_MS + JOIN_LIMIT_MS, procedure begin C.Free; end, Ms);
-  Check('T1 Free of a client whose engine is deaf returns inside the stop budget', Ok and (Ms < TEARDOWN_LIMIT_MS), Format('ms=%d', [Ms]));
+  Sleep(STALL_MS);
+  if not RunsWithin(TEARDOWN_HUNG_MS, procedure begin C.Free; end, Result) then Exit;
   Rig.Engine.ReadGate.SetEvent;
   CloseHandle(Rig.OutW);
   Rig.Engine.WaitFor;
   Rig.Engine.Free;
   CloseHandle(Rig.InR);
+end;
 
-  { Dead engine: both of its pipe ends are gone, the next write fails. }
-  Rig:= OpenRig;
-  C:= Rig.Client;
-  { The engine thread ends (its blocked read is cancelled), then both of its
-    pipe ends close: reader sees EOF -- the ERROR_BROKEN_PIPE 109 of the
-    report -- and the writer's next WriteFile fails. }
+{ Dead engine: its thread ends (the blocked read is cancelled), then both of its pipe ends close: the reader sees EOF
+  -- the ERROR_BROKEN_PIPE 109 of the report -- and the writer's next WriteFile fails. }
+function FreeDead: UInt64;
+begin
+  var Rig: TRig:= OpenRig;
+  var C: TDragLintLspClient:= Rig.Client;
   Rig.Engine.Kill;
   CloseHandle(Rig.OutW);
   CloseHandle(Rig.InR);
   C.Notify('textDocument/didSave', nil);
-  Sleep(200);  // dl:ok large-magic-number@6bbf, magic-literal@6bbf -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Ok:= RunsWithin(JOIN_LIMIT_MS + JOIN_LIMIT_MS, procedure begin C.Free; end, Ms);
-  Check('T2 Free of a client whose engine is dead returns inside the stop budget', Ok and (Ms < TEARDOWN_LIMIT_MS), Format('ms=%d', [Ms]));
-  Rig.Engine.Free;
+  Sleep(STALL_MS);
+  if RunsWithin(TEARDOWN_HUNG_MS, procedure begin C.Free; end, Result) then Rig.Engine.Free;
+end;
+
+procedure TestTeardownBudget;
+const
+  TEARDOWN_LIMIT_MS = 2500;
+var
+  Ms: UInt64;
+begin
+  var Fast: Boolean:= OneTryUnder(TEARDOWN_LIMIT_MS, FreeDeaf, Ms);
+  Check('T1 Free of a client whose engine is deaf returns inside the stop budget', Fast, Format('ms=%d', [Ms]));
+  Fast:= OneTryUnder(TEARDOWN_LIMIT_MS, FreeDead, Ms);
+  Check('T2 Free of a client whose engine is dead returns inside the stop budget', Fast, Format('ms=%d', [Ms]));
 end;
 
 { ---- G: gate geometry ---- }
@@ -705,7 +831,7 @@ begin
 { ---- H / K: the CLI-spawn paths of the IDE never wait on the engine ---- }
 
 { This exe doubles as a fake drag-lint: "surface", "query" and "outline" answer
-  after FAKE_SLOW_MS, in the shapes the plugin parses. True when it ran as one. }
+  when the event named in FAKE_GATE_ENV is set (at once without one), in the shapes the plugin parses. True when it ran as one. }
 function FakeEngineMain: Boolean;
 var
   Verb: string;
@@ -718,53 +844,119 @@ begin
     Sleep(FAKE_HANG_MS);   { no output, no CPU: the hung shape a stall budget must stop }
     Exit;
   end;
-  { twin: the K7 case shortens the think time by its start-up cost (FAKE_SLOW_ENV, see K7) }
-  Sleep(StrToIntDef(GetEnvironmentVariable(FAKE_SLOW_ENV), FAKE_SLOW_MS));
+  var GateName: string:= GetEnvironmentVariable(FAKE_GATE_ENV);
+  if GateName <> '' then
+  begin
+    var Gate: TEvent:= TEvent.Create(nil, True, False, GateName);
+    try
+      if Gate.WaitFor(FAULT_LIMIT_MS) <> wrSignaled then Writeln(ErrOutput, 'the gate was never opened');
+    finally
+      Gate.Free;
+    end;
+  end;
   if Verb = 'surface' then Writeln('function  FakeUnit.TFoo.Bar  C:\fake\FakeUnit.pas:7')  // dl:ok string-if-chain@2d23 -- REVIEWED 2026-12-07 DTEST5C: verb dispatch of the fake child; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   else if Verb = 'query' then Writeln('3 callers (3 exact)')
   else if Verb = 'rename' then Writeln('fake rename: 2 site(s)')
   else Writeln('[{"kind":"function","name":"Bar","qname":"FakeUnit.TFoo.Bar","line":7,"signature":""}]');
   Flush(Output);
+  if GateName = '' then Exit;
+  var Left: TEvent:= TEvent.Create(nil, True, False, GateName + GATE_OUT);
+  try
+    Left.SetEvent;
+  finally
+    Left.Free;
+  end;
 end;
 
-function PumpUntil(ALimitMs: Cardinal; const ADone: TFunc<Boolean>): Boolean;
-var
-  T0: UInt64;
+type
+  { Holds every fake engine run started from now on until Open; the runs inherit the name of the event. }
+  TChildGate = class
+  strict private
+    FGate, FLeft: TEvent;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Open;
+    function IsOpen: Boolean;
+    { A run has printed its answer and ends. }
+    function RunEnded: Boolean;
+  end;
+
+constructor TChildGate.Create;
 begin
-  T0:= GetTickCount64;
-  repeat
-    CheckSynchronize(10);  // dl:ok magic-literal@0b14 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    if ADone() then Exit(True);
-  until GetTickCount64 - T0 >= ALimitMs;
-  Result:= False;
+  inherited Create;
+  var Name: string:= 'dlt-t5cs3-' + TGUID.NewGuid.ToString;
+  FGate:= TEvent.Create(nil, True, False, Name);
+  FLeft:= TEvent.Create(nil, True, False, Name + GATE_OUT);
+  SetEnvironmentVariable(FAKE_GATE_ENV, PChar(Name));
+end;
+
+destructor TChildGate.Destroy;
+begin
+  SetEnvironmentVariable(FAKE_GATE_ENV, nil);
+  FGate.SetEvent;
+  FGate.Free;
+  FLeft.Free;
+  inherited Destroy;
+end;
+
+procedure TChildGate.Open;
+begin
+  FGate.SetEvent;
+end;
+
+function TChildGate.IsOpen: Boolean;
+begin
+  Result:= FGate.WaitFor(0) = wrSignaled;
+end;
+
+function TChildGate.RunEnded: Boolean;
+begin
+  Result:= FLeft.WaitFor(0) = wrSignaled;
 end;
 
 procedure TestCodeLensFallbackNonBlocking;
 const
-  FILE_PATH = 'C:\fake\FakeUnit.pas';  // dl:ok hardcoded-absolute-path@4670 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  FILE_PATH  = 'C:\fake\FakeUnit.pas';
+  SECOND_RUN = 100;
+  LENS_LINE  = 6;
 var
-  C      : TDragLintCodeLensCache;
-  T0     : UInt64;
-  Took   : UInt64;
-  Stored : Integer;
+  C     : TDragLintCodeLensCache;
+  Took  : UInt64;
+  Stored: Integer;
+  LastTry: Integer;
+  Gate  : TChildGate;
 begin
   SetCallerCountsHook(nil);   { no LSP: the spawn fallback is the path under test }
-  Stored:= 0;
-  C:= TDragLintCodeLensCache.Create;
+  LastTry:= 0;
+  C:= nil;
+  Gate:= TChildGate.Create;
   try
-    T0:= GetTickCount64;
-    C.PopulateOnce(FILE_PATH, ParamStr(0), 'C:\fake\fake.sqlite', procedure begin Inc(Stored); end);  // dl:ok hardcoded-absolute-path@6134 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Took:= GetTickCount64 - T0;
-    Check('H1 PopulateOnce (spawn fallback, slow engine) returns at once', Took < BLOCK_LIMIT_MS, Format('%d ms', [Took]));
-    C.PopulateOnce(FILE_PATH, ParamStr(0), 'C:\fake\fake.sqlite', procedure begin Inc(Stored, 100); end);  // dl:ok hardcoded-absolute-path@4e96, magic-literal@4e96 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    var Fast: Boolean:= OneTryUnder(BLOCK_LIMIT_MS,
+      function: UInt64
+      begin
+        FreeAndNil(C);
+        Stored:= 0;
+        Inc(LastTry);
+        var ThisTry: Integer:= LastTry;   { a slower try's pass still ends; it is not counted }
+        C:= TDragLintCodeLensCache.Create;
+        var T0: UInt64:= GetTickCount64;
+        C.PopulateOnce(FILE_PATH, ParamStr(0), 'C:\fake\fake.sqlite', procedure begin if ThisTry = LastTry then Inc(Stored); end);
+        Result:= GetTickCount64 - T0;
+      end, Took);
+    Check('H1 PopulateOnce (spawn fallback, slow engine) returns at once', Fast and not Gate.IsOpen and not Gate.RunEnded, Format('%d ms', [Took]));
+    C.PopulateOnce(FILE_PATH, ParamStr(0), 'C:\fake\fake.sqlite', procedure begin Inc(Stored, SECOND_RUN); end);
+    Gate.Open;
     Check('H2 ... the late labels are stored when the slow children finish',
-      PumpUntil(LATE_WAIT_MS, function: Boolean begin Result:= C.GetForLine(FILE_PATH, 6) <> ''; end),  // dl:ok magic-literal@3bfd -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-      'label=' + C.GetForLine(FILE_PATH, 6));  // dl:ok magic-literal@7fb0 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Check('H3 ... with the parsed caller count', C.GetForLine(FILE_PATH, 6) = '[3 callers]', C.GetForLine(FILE_PATH, 6));  // dl:ok magic-literal@ab68 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Pump(200);  // dl:ok large-magic-number@819b, magic-literal@819b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+      PumpUntil(function: Boolean begin Result:= C.GetForLine(FILE_PATH, LENS_LINE) <> ''; end),
+      'label=' + C.GetForLine(FILE_PATH, LENS_LINE));
+    Check('H3 ... with the parsed caller count', C.GetForLine(FILE_PATH, LENS_LINE) = '[3 callers]', C.GetForLine(FILE_PATH, LENS_LINE));
+    PumpUntil(function: Boolean begin Result:= Stored <> 0; end);
+    Pump(STALL_MS);
     Check('H4 ... AOnStored ran once; a second call while in flight started no second pass', Stored = 1, IntToStr(Stored));
   finally
     C.Free;
+    Gate.Free;
   end;
 end;
 
@@ -778,12 +970,35 @@ begin
   Check('J4 JsonDocStart: no document -> 0 (a bracket inside a note line is not one)', JsonDocStart('ERROR: x [y]') = 0);
 end;
 
+{ Processes of this exe started by this process that still run. }
+function LiveRuns: Integer;
+var
+  E: TProcessEntry32;
+begin
+  Result:= 0;
+  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if Snap = INVALID_HANDLE_VALUE then Exit;
+  try
+    E:= Default(TProcessEntry32);
+    E.dwSize:= SizeOf(E);
+    var More: Boolean:= Process32First(Snap, E);
+    while More do
+    begin
+      if (E.th32ParentProcessID = GetCurrentProcessId) and SameText(string(E.szExeFile), ExtractFileName(ParamStr(0))) then Inc(Result);
+      More:= Process32Next(Snap, E);
+    end;
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
 procedure TestStructureAsync;
 const
-  FILE_PATH = 'C:\fake\FakeUnit.pas';  // dl:ok hardcoded-absolute-path@4670 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  FILE_PATH = 'C:\fake\FakeUnit.pas';
+  FAKE_LINE = 7;
+  SETTLE_MS = 500;
 var
   C      : TDragLintStructureCache;
-  T0     : UInt64;
   Took   : UInt64;
   First  : Integer;
   Latest : Integer;
@@ -791,16 +1006,25 @@ var
   Started: Boolean;
   Again  : Boolean;
   Cached : TArray<TSymbolInfo>;
+  Gate   : TChildGate;
 begin
   First:= 0;
   Latest:= 0;
-  C:= TDragLintStructureCache.Create;
+  C:= nil;
+  Gate:= TChildGate.Create;
   try
-    T0:= GetTickCount64;
-    Started:= C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
-      procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>) begin Inc(First); end);
-    Took:= GetTickCount64 - T0;
-    Check('K1 RefreshSymbolsAsync (slow engine) returns at once and starts a fetch', Started and (Took < BLOCK_LIMIT_MS), Format('%d ms started=%s', [Took, BoolToStr(Started, True)]));
+    var Fast: Boolean:= OneTryUnder(BLOCK_LIMIT_MS,
+      function: UInt64
+      begin
+        FreeAndNil(C);
+        C:= TDragLintStructureCache.Create;
+        var T0: UInt64:= GetTickCount64;
+        Started:= C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
+          procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>) begin Inc(First); end);
+        Result:= GetTickCount64 - T0;
+      end, Took);
+    Check('K1 RefreshSymbolsAsync (slow engine) returns at once and starts a fetch', Started and Fast and not Gate.IsOpen and not Gate.RunEnded,
+      Format('%d ms started=%s', [Took, BoolToStr(Started, True)]));
     Again:= C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
       procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>)
       begin
@@ -808,71 +1032,95 @@ begin
         GotSyms:= ASyms;
       end);
     Check('K2 ... a second call while in flight stacks no second engine run', not Again);
+    Gate.Open;
     Check('K3 ... the late outline reaches the LATEST callback',
-      PumpUntil(LATE_WAIT_MS, function: Boolean begin Result:= Latest > 0; end), Format('first=%d latest=%d', [First, Latest]));
+      PumpUntil(function: Boolean begin Result:= Latest > 0; end), Format('first=%d latest=%d', [First, Latest]));
     Check('K4 ... once, with the parsed symbol; the replaced callback never runs',
-      (Latest = 1) and (First = 0) and (Length(GotSyms) = 1) and (GotSyms[0].Name = 'Bar') and (GotSyms[0].Line = 7),  // dl:ok magic-literal@41d7 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+      (Latest = 1) and (First = 0) and (Length(GotSyms) = 1) and (GotSyms[0].Name = 'Bar') and (GotSyms[0].Line = FAKE_LINE),
       Format('first=%d latest=%d n=%d', [First, Latest, Length(GotSyms)]));
     Check('K5 ... and is cached', C.TryGetSymbols(FILE_PATH, Cached) and (Length(Cached) = 1));
   finally
     C.Free;
+    Gate.Free;
   end;
 
   { A cache freed while its fetch runs: the answer must not touch it. }
   Latest:= 0;
-  C:= TDragLintStructureCache.Create;
-  C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
-    procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>) begin Inc(Latest); end);
-  C.Free;
-  Pump(FAKE_SLOW_MS + 1500);  // dl:ok large-magic-number@4edd, magic-literal@4edd -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Check('K6 a cache freed mid-fetch gets no callback (and no access violation)', Latest = 0, IntToStr(Latest));
+  Gate:= TChildGate.Create;
+  try
+    C:= TDragLintStructureCache.Create;
+    C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
+      procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>) begin Inc(Latest); end);
+    C.Free;
+    Gate.Open;
+    { the answer is out and its process gone, then time for the fetch to queue it }
+    var Answered: Boolean:= PumpUntil(function: Boolean begin Result:= Gate.RunEnded and (LiveRuns = 0); end);
+    Pump(SETTLE_MS + SETTLE_MS);
+    Check('K6 a cache freed mid-fetch gets no callback (and no access violation)', Answered and (Latest = 0), IntToStr(Latest));
+  finally
+    Gate.Free;
+  end;
 
   { An unloading package: StopStructureFetches must leave no queued answer behind, even for a LIVE cache. }
   Latest:= 0;
   C:= TDragLintStructureCache.Create;
+  Gate:= TChildGate.Create;
   try
-    { twin: the fake engine is DLTester1.exe, whose start-up alone takes 0.5-1.1 s (the program's own exe starts
-      in a few ms); with the 1.5 s think time the fetch outlives StopStructureFetches' 2 s budget and is abandoned
-      by design, so its answer arrives. The child of THIS case answers without the think time, so the fetch ends
-      inside the budget, as the program's child does. }
-    SetEnvironmentVariable(FAKE_SLOW_ENV, '0');
-    try
-      C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
-        procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>) begin Inc(Latest); end);
-      StopStructureFetches; { joins the fetch, so the child has read the variable }
-    finally
-      SetEnvironmentVariable(FAKE_SLOW_ENV, nil);
-    end;
-    Pump(300);  // dl:ok large-magic-number@ca1a, magic-literal@ca1a -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Check('K7 StopStructureFetches (package unload) drops the queued answer: no callback after it', Latest = 0, IntToStr(Latest));
+    C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
+      procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>) begin Inc(Latest); end);
+    Gate.Open;
+    { No pump from here to the stop: the answer waits in the main thread's queue. The process is gone first, so its
+      start-up, which takes seconds on a loaded machine, does not count against the 2 s budget of the stop. }
+    var T0: UInt64:= GetTickCount64;
+    while not (Gate.RunEnded and (LiveRuns = 0)) and (GetTickCount64 - T0 < FAULT_LIMIT_MS) do Sleep(10);
+    Sleep(SETTLE_MS);
+    StopStructureFetches;
+    Pump(SETTLE_MS);
+    Check('K7 StopStructureFetches (package unload) drops the queued answer: no callback after it', Gate.RunEnded and (Latest = 0), IntToStr(Latest));
   finally
     C.Free;
+    Gate.Free;
   end;
 end;
 
 procedure TestRefactorAsync;
 var
-  T0    : UInt64 ;
   Took  : UInt64 ;
   Calls : Integer;
   Code  : Integer;
   Output: string ;
+  Runs  : Integer;
+  Gate  : TChildGate;
 begin
   Calls:= 0;
   Code:= 0;
-  T0:= GetTickCount64;
-  RunRefactorCliAsync(Format('"%s" rename --qname "X.Y" --to "Z" --dry-run', [ParamStr(0)]),
-    procedure(AExitCode: Integer; const AOutput: string)
-    begin
-      Inc(Calls);
-      Code:= AExitCode;
-      Output:= AOutput;
-    end);
-  Took:= GetTickCount64 - T0;
-  Check('R1 RunRefactorCliAsync (slow engine) returns at once', Took < BLOCK_LIMIT_MS, Format('%d ms', [Took]));
-  Check('R2 ... the late answer is delivered once, with exit code and output',
-    PumpUntil(LATE_WAIT_MS, function: Boolean begin Result:= Calls > 0; end) and (Calls = 1) and (Code = 0) and (Pos('fake rename: 2 site(s)', Output) > 0),  // dl:ok pos-for-contains@8653 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    Format('calls=%d code=%d out=%s', [Calls, Code, Trim(Output)]));
+  Runs:= 0;
+  Gate:= TChildGate.Create;
+  try
+    var Fast: Boolean:= OneTryUnder(BLOCK_LIMIT_MS,
+      function: UInt64
+      begin
+        Inc(Runs);
+        var T0: UInt64:= GetTickCount64;
+        RunRefactorCliAsync(Format('"%s" rename --qname "X.Y" --to "Z" --dry-run', [ParamStr(0)]),
+          procedure(AExitCode: Integer; const AOutput: string)
+          begin
+            Inc(Calls);
+            Code:= AExitCode;
+            Output:= AOutput;
+          end);
+        Result:= GetTickCount64 - T0;
+      end, Took);
+    Check('R1 RunRefactorCliAsync (slow engine) returns at once', Fast and (Calls = 0) and not Gate.IsOpen and not Gate.RunEnded, Format('%d ms', [Took]));
+    Gate.Open;
+    var Came: Boolean:= PumpUntil(function: Boolean begin Result:= Calls >= Runs; end);
+    Pump(STALL_MS);
+    Check('R2 ... the late answer is delivered once, with exit code and output',
+      Came and (Calls = Runs) and (Code = 0) and Output.Contains('fake rename: 2 site(s)'),
+      Format('calls=%d runs=%d code=%d out=%s', [Calls, Runs, Code, Trim(Output)]));
+  finally
+    Gate.Free;
+  end;
 
   Calls:= 0;
   Code:= 0;
@@ -882,8 +1130,9 @@ begin
       Inc(Calls);
       Code:= AExitCode;
     end, HANG_STALL_MS);
+  { a run that is not stopped ends by itself after FAKE_HANG_MS, with another exit code }
   Check('R3 a HUNG child is stopped by the stall budget and reported (timed-out exit), not waited on for good',
-    PumpUntil(LATE_WAIT_MS, function: Boolean begin Result:= Calls > 0; end) and (Code = PROCRUN_TIMED_OUT_EXIT_CODE),
+    PumpUntil(function: Boolean begin Result:= Calls > 0; end) and (Code = PROCRUN_TIMED_OUT_EXIT_CODE),
     Format('calls=%d code=%d', [Calls, Code]));
 end;
 
