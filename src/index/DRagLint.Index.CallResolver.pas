@@ -2512,7 +2512,8 @@ type
     /// <param name="AArgsKnown">False when they could not be counted: then nothing changes.</param>
     /// <param name="AEdge">In: the helper's method in TargetSymbolId. Out: that or another method of the helper, the
     /// library's method in ExternalTarget, or neither when both fit.</param>
-    /// <remarks>Changes nothing when no library is at hand or no overload takes that many arguments.</remarks>
+    /// <remarks>Changes nothing when no library is at hand, when the library's method is one of a helper too (an index that
+    /// holds the library's units: the same helper twice), or when no overload takes that many arguments.</remarks>
     procedure JoinLibraryOverloads(const ACallRef: TReference; const AReceiver: string; const AText: TRcvTypeText;
       AArgCount: Integer; AArgsKnown: Boolean; var AEdge: TCallEdge);
     /// <summary>2.10: the library type that a project helper helps, for a bare or Self call inside the helper.</summary>
@@ -21060,8 +21061,13 @@ begin
   finally
     FOracle.OwnUses:= nil;
   end;
+  if (Lib = '') or (FOracle.LastHelper <> '') then
+  begin
+    FOracle.Stats:= Counted;
+    Exit; { a helper of the library is no part of the set: one helper is active, and AEdge has its method }
+  end;
   var LibKind: string:= FOracle.LastKind;
-  var Forms: TArray<string>:= if Lib <> '' then FOracle.BoundRoutineForms(Lib, Kind) else nil;
+  var Forms: TArray<string>:= FOracle.BoundRoutineForms(Lib, Kind);
   var Fit: TList<TSymbol>:= TList<TSymbol>.Create;
   try
     for var S: TSymbol in NamedOf(ChildrenOf(Mine.ParentId), Mine.Name) do

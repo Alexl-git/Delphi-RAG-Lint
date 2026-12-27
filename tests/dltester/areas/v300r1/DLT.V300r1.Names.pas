@@ -56,6 +56,10 @@ const
     'helper-chain=13 System.SysUtils.TStringBuilder.Append',
     'helper-record=14 Hlp.TBuilderHelper.Append',
     'helper-self=16 System.SysUtils.TStringBuilder.Append'];
+  { the project holds the unit of the library too: its helper is one helper, not two }
+  CT_BOTH: TArray<string> = [
+    'both-short=9 System.SysUtils.TStringHelper.Substring',
+    'both-long=10 System.SysUtils.TStringHelper.Substring'];
   CT_LINE: TArray<string> = [
     'line-getter=GetX free',
     'line-setter=SetX effect',
@@ -109,6 +113,10 @@ begin
   AFx.Run(['index', AFx.P('helper'), '--db', AFx.P('helper.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
   CheckRows(AFx, 'helper.sqlite', 'SELECT ''['' || r.start_line || '' '' || COALESCE(t.qualified_name, r.external_target, ''-'') || '']'' AS r FROM refs r ' +
     'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id WHERE r.name_text = ''Append''', CT_HELPER);
+  AFx.CopyFixture(FIXTURES + 'rtl', 'both');
+  AFx.Run(['index', AFx.P('both'), '--db', AFx.P('both.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
+  CheckRows(AFx, 'both.sqlite', 'SELECT ''['' || r.start_line || '' '' || t.qualified_name || '']'' AS r FROM refs r JOIN call_edges c ON c.ref_id = r.id ' +
+    'JOIN symbols t ON t.id = c.target_symbol_id WHERE r.name_text = ''Substring''', CT_BOTH);
 end;
 
 procedure TDLTV300r1NamesTest.CheckLine(AFx: TC4Fx);
@@ -204,7 +212,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v300r1names');
   try
-    for var Folder: string in ['alias', 'rtl', 'helper', 'line', 'same', 'names'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckAlias(Fx);
     CheckHelper(Fx);
     CheckLine(Fx);
@@ -227,7 +235,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_LINE) + CT_LINT + CT_ENCODINGS + CT_WIDE);
+  TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_BOTH) + IdsOf(CT_LINE) + CT_LINT + CT_ENCODINGS + CT_WIDE);
   TDUnitX.RegisterTestFixture(TDLTV300r1NamesTest);
 
 end.

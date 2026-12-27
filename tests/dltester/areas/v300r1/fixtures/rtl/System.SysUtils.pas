@@ -9,6 +9,10 @@ type
     function Append(const AValue: TObject): TStringBuilder; overload;
     function Clear: TStringBuilder;
   end;
+  TStringHelper = record helper for string
+    function Substring(AStart: Integer): string; overload;
+    function Substring(AStart, ALength: Integer): string; overload;
+  end;
 implementation
 constructor TStringBuilder.Create;
 begin
@@ -26,6 +30,14 @@ begin
   Result:= Self;
 end;
 function TStringBuilder.Clear: TStringBuilder;
+begin
+  Result:= Self;
+end;
+function TStringHelper.Substring(AStart: Integer): string;
+begin
+  Result:= Self;
+end;
+function TStringHelper.Substring(AStart, ALength: Integer): string;
 begin
   Result:= Self;
 end;
