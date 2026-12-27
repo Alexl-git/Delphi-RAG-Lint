@@ -60,6 +60,7 @@ uses
   System.SysUtils,
   DLT.Engine,
   DLT.Paths,
+  DLT.Process,
   DLT.WorkDir;
 
 const
@@ -92,7 +93,10 @@ end;
 function TDLTV300WhatIfTest.Check(const pMore: TArray<string>; pExit: Integer): string;
 begin
   var Arguments: TArray<string>:= ['form-check', '--db', TPath.Combine(FWork, 'formcheck.sqlite'), '--library-db', TPath.Combine(FWork, 'formcheck-lib.sqlite')];
-  Result:= Run(Arguments + pMore, pExit);
+  { the program, not the engine in this process: form-check starts lint-all as a process of its own }
+  var Ran:= TDLProcess.Run(TDLPaths.EngineExe, Arguments + pMore, FWork);
+  Assert.AreEqual(pExit, Integer(Ran.ExitCode), Ran.StdOut + Ran.StdErr);
+  Result:= if pExit = 0 then Ran.StdOut else Ran.StdOut + Ran.StdErr;
 end;
 
 { `Control change` of the findings of a form, in their order }

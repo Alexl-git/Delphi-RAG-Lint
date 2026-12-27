@@ -1293,7 +1293,7 @@ Described in [font-report](../../docs/wiki/font-report.md).
 Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form.
 
 ```text
-drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]
+drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1303,6 +1303,10 @@ drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sql
 | `--form` | `<name>` | only the form with this name or unit name. |  |
 | `--library-db` | `<file.sqlite\|none>` | the index of the component libraries; none = work without one. |  |
 | `--html` | `<file>` | write one page with a picture of each form. |  |
+| `--pages` | `<folder>` | write a page of its own for every form, also without findings; the JSON names it. |  |
+| `--font-change` | `<Old[:size]=New[:size]>` | what if: another font, with a size for both or for none; nothing is written. |  |
+| `--scale` | `<percent>` | what if: another screen scaling, 50 to 500. |  |
+| `--text-growth` | `<percent>` | what if: longer texts, as in a translation, 1 to 300. |  |
 | `--json` |  | print the findings as JSON, with the rectangle of each control. |  |
 
 Described in [Form Check](../../docs/wiki/form-check.md).
@@ -1312,7 +1316,7 @@ Described in [Form Check](../../docs/wiki/form-check.md).
 Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
 
 ```text
-drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]
+drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1320,7 +1324,7 @@ drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db 
 | `--project` | `<x.dproj>` | the project whose forms are looked at; its index must exist. |  |
 | `--db` | `<file.sqlite>` | the index itself, instead of --project. |  |
 | `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used. |  |
-| `--form` | `<x.dfm>` | one form only, by path or by file name. |  |
+| `--form` | `<x.dfm[;y.dfm]>` | only these forms, by path or by file name, with a semicolon between them. |  |
 | `--max-client-width` | `<px>` | let ClientWidth of a form grow up to this; without it a form keeps its width. |  |
 | `--max-client-height` | `<px>` | let ClientHeight of a form grow up to this; without it a form keeps its height. |  |
 | `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |

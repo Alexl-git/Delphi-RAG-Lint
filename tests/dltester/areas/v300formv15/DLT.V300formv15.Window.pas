@@ -52,6 +52,7 @@ uses
   DLT.Engine,
   DLT.GuiDriver,
   DLT.Paths,
+  DLT.Process,
   DLT.T4e.BuiltExes,
   DLT.V270Fonts27.PageClick,
   DLT.WorkDir;
@@ -184,10 +185,11 @@ end;
 { Findings of all forms, the most on one form, the forms; as form-check says them without the console. }
 procedure Expected(const pProject: string; out pAll, pMost, pForms: Integer);
 begin
-  var Ran:= TDLEngine.Run(['form-check', '--db', TPath.Combine(TPath.GetDirectoryName(pProject), '_D-RAG\Forms.sqlite'), '--json'], TPath.GetDirectoryName(pProject));
+  var Ran:= TDLProcess.Run(TDLPaths.EngineExe, ['form-check', '--db', TPath.Combine(TPath.GetDirectoryName(pProject), '_D-RAG\Forms.sqlite'), '--json'],
+    TPath.GetDirectoryName(pProject));
   var Doc:= TJSONObject.ParseJSONValue(Ran.StdOut);
   try
-    Assert.IsNotNull(Doc, Ran.Both);
+    Assert.IsNotNull(Doc, Ran.StdOut + Ran.StdErr);
     pAll:= Doc.GetValue<Integer>('findings');
     pMost:= 0;
     for var Form in Doc.GetValue<TJSONArray>('forms') do
@@ -254,6 +256,7 @@ begin
         try
           App.Click('btnFormCheck');
           Assert.IsTrue(WaitStatus(App, 'finding(s) in'), App.Text('lblStatus'));
+          Assert.IsTrue(WaitFor(function: Boolean begin Result:= TFile.Exists(TPath.Combine(Browser, 'EBWebView\DevToolsActivePort')); end), 'the viewer has started');
           var Page:= TDLPageClick.Create(Browser);
           try
             { the place of the first finding is a link on the page of the form }

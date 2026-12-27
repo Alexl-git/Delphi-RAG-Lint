@@ -163,7 +163,9 @@ begin
     procedure
     begin
       var Form:= TForm.CreateNew(nil);
+      var Old:= Application.Handle;
       try
+        Application.Handle:= Form.Handle; { a frame without a parent takes this window; the tester has none }
         Form.Font.Name:= 'Segoe UI';
         Form.Font.Size:= 9;
         var Page:= TDLFormCheckPage.Create(Form);
@@ -176,6 +178,7 @@ begin
         Application.ProcessMessages;
         CheckPanel(Page.pnlOptions);
       finally
+        Application.Handle:= Old;
         Form.Free;
       end;
     end);

@@ -136,6 +136,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.JSON,
+  System.Math,
   System.StrUtils,
   System.SysUtils,
   DragLint.Plugin.ProcRun,
@@ -160,8 +161,8 @@ begin
   var Parts: TArray<string> := pText.Split(['=']);
   pOld := 0;
   pNew := 0;
-  Result := (Length(Parts) = 2) and TryStrToInt(Parts[0].Trim, pOld) and TryStrToInt(Parts[1].Trim, pNew)
-    and (pOld > 0) and (pNew > 0) and (pOld <= MOST_POINTS) and (pNew <= MOST_POINTS);
+  Result := (Length(Parts) = 2) and TryStrToInt(Parts[0].Trim, pOld) and TryStrToInt(Parts[1].Trim, pNew) and InRange(pOld, 1, MOST_POINTS)
+    and InRange(pNew, 1, MOST_POINTS);
 end;
 
 function TDLFormWhatIf.Problem: string;
@@ -243,7 +244,7 @@ begin
   end;
   pProblem := LineWith(pOutput, ERROR_WORD);
   if pProblem = '' then
-    pProblem := Format('the engine gave no answer (exit %d): %s', [pExit, pOutput.Trim.Split([#13, #10])[0]]);
+    pProblem := Format('the engine gave no answer (exit %d)', [pExit]) + if pOutput.Trim = '' then '' else ': ' + pOutput.Trim.Split([#13, #10])[0];
 end;
 
 function TextsOf(const pDoc: TJSONValue; const pName: string): TArray<string>;

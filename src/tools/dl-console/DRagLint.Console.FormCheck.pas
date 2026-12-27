@@ -23,7 +23,7 @@ uses
 type
   /// <summary>The page.</summary>
   /// <remarks>Owns the engine run in progress and the viewer; freeing the page ends both.</remarks>
-  TDLFormCheckPage = class(TFrame)  // dl:ok god-class -- REVIEWED 2026-12-27 FORM-V15: one page; its fields are its controls and the last answer, its methods the handlers
+  TDLFormCheckPage = class(TFrame)
     pnlOptions: TPanel;
     lblFontFrom: TLabel;
     edtFontFrom: TEdit;
@@ -136,8 +136,8 @@ implementation
 uses
   System.DateUtils,
   System.IOUtils,
+  System.Math,
   DragLint.Plugin.ChartHost,
-  DRagLint.Core.DirWalk,
   DRagLint.Report.FormCheckName,
   DRagLint.Console.Confirm,
   DRagLint.Console.Engine,
@@ -154,7 +154,7 @@ const
 
 function PercentOf(const pValues: array of Integer; pIndex: Integer): Integer;
 begin
-  Result := if (pIndex >= 0) and (pIndex <= High(pValues)) then pValues[pIndex] else 0;
+  Result := if InRange(pIndex, 0, High(pValues)) then pValues[pIndex] else 0;
 end;
 
 procedure FillPercents(const pBox: TComboBox; const pValues: array of Integer);
