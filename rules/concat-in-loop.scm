@@ -72,6 +72,11 @@
 ; only type reasoning there is.
 ; Pinned by tests\autotest\run_concat_in_loop_type_aware.ps1.
 ;
+; ARRAYS (2.10): only an append of `[...]` was silent; `Rows := Rows + More` was reported as a string. The same predicate
+; now drops a target whose written type the unit declares as an array (also through an alias, a field, a variable of the
+; unit, a captured variable), and an `inline var X := e` when an added operand is an array. The rule means text: the
+; advice does not fit an array. An array type of another unit needs the index. Pinned by DLTester area v300tailsc.
+;
 ; FOURTH CONSTRAINT ADDED 2026-09-23 (L6):
 ;
 ;   #not-reset-in-loop? -- `T := 'row '; T := T + IntToStr(J);` in a loop body

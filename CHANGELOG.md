@@ -77,6 +77,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
+- **Change that scripts will notice:** a command that writes source files refuses a flag about writing that it would ignore, with exit code 2 and nothing written. Before, `lint --fix --apply --dry-run`, `find-unit --apply --dry-run`, `safe-delete --apply --dry-run` and `allow --apply --dry-run` wrote the files.
+- `lint --fix --apply` says after the write what happened to each fix: applied, refused, or taken back; `--json` has the new field `write_state`.
+- `--rules-dir` also moves the data files of the rules (`taint-*.json`, `builtin-symbols.txt` and others); a file missing there is read from beside the engine and named.
+- `concat-in-loop` (off) no longer reports arrays.
 - `lint-all` without `--jobs` takes one process for each 40 files, at most 8, and leaves a quarter of the processors free; the report is the same. `DRAGLINT_LINT_JOBS=1` keeps one process.
 - `lint` of a large unit runs its query rules in one walk.
 - RAD Studio: the hover card is no wider than 1000 pixels at 100 % scaling and 60 % of the monitor. Longer lines are wrapped; the hint of a caller row shows the whole line of code and its path.

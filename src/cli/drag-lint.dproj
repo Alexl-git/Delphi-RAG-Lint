@@ -117,6 +117,7 @@
         <DCCReference Include="..\core\DRagLint.Core.ForwardStub.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
@@ -1188,6 +1189,8 @@
         <DCCReference Include="DRagLint.CLI.ScmFind.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
         <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
+        <DCCReference Include="DRagLint.CLI.FixWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.WriteFlags.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.WriteTarget.pas"/>

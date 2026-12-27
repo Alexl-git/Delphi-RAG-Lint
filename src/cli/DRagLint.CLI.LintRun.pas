@@ -283,6 +283,7 @@ uses
   , DRagLint.Doc.SharedFacts { TSharedFacts.ProjectTag / MigrateLegacyPure }
   , DRagLint.Refactor.ExtractMethod
   , DRagLint.CLI.Unwith
+  , DRagLint.CLI.FixWrite { 2.10: what a fix pass left in the files }
   , DRagLint.Refactor.CompileGate  // dl:unit DRagLint.Refactor.CompileGate accepted -- gbuildtimeoutms, grsvars, cgatecompileerror belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Diagnostics.NamingChecks
@@ -347,7 +348,7 @@ uses
   , DRagLint.CLI.ConfigAnchor { 1.53 BUGS: the lint config of the project an index was built from }
   , DRagLint.CLI.Support  // dl:unit DRagLint.CLI.Support accepted -- indexer_fp_key, project_rules_off_by_default, reconcile_fix_library belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.IndexRun;  // dl:unit DRagLint.CLI.IndexRun accepted -- fp_config_json, fp_limb_config, fp_limb_platform belong to the interface of that unit; this unit only reads or sets them there
-function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; out ALeftOut: TArray<string>; const AAlsoProjects: TArray<string>): Boolean; forward;
+function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; out AWrite: TFixWrite; const AAlsoProjects: TArray<string>): Boolean; forward;
 { Forward: DoLint needs the project's scoped closure for unit-not-in-dpr's third
   direction, and BuildProjectFileScope is defined some 3,000 lines below it. }
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>; forward;
@@ -2798,15 +2799,24 @@ end;
 
 { 2.4 DLAUTOFIX24: the one summary line of the tiers -- `fix: N certain (applied|dry run), M possible
   (<reason>=k, ...), K suggestion` (none and superseded rows are not counted).
-  2.10: a certain fix that this pass leaves for the next one is not called applied: `2 certain (1 applied, 1 left for the next --fix run)`. }
-function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; const ADeferred: TArray<string>; AApply: Boolean): string;
+  2.10: a certain fix that this pass leaves for the next one is not called applied: `2 certain (1 applied, 1 left for the next --fix run)`,
+  nor is one the compile gate refused or took back: AWrite is what the write left in the files, so the line is made after it.
+  A possible fix has an edit only when the run asked for it (--fix-rule): the end of the line says what became of those. }
+function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; const ADeferred: TArray<string>; AApply: Boolean;
+  const AWrite: TFixWrite; const AEdits: TArray<TTextEdit>): string;
 var
-  Row: TFixTierRow;
+  Row        : TFixTierRow;
+  ByState    : TFixWriteCounts;
+  PossibleBy : TFixWriteCounts;
 begin
+  ByState:= Default(TFixWriteCounts);
+  PossibleBy:= Default(TFixWriteCounts);
+  var PossibleWritten: Integer:= 0;
   var Certain:= 0;
   var Waiting:= 0;
   var Possible:= 0;
   var Suggest:= 0;
+  var Edited: TDictionary<string, Boolean>:= FixEditedKeys(AEdits, ATargeted);
   var Reasons: TStringList:= TStringList.Create;
   try
     Reasons.Sorted:= True;
@@ -2816,12 +2826,18 @@ begin
       if Row.Tier = FIX_TIER_CERTAIN then
       begin
         Inc(Certain);
-        if WaitsForNextPass(F) or MatchText(FixOwnerKey(F), ADeferred) then Inc(Waiting);
+        if WaitsForNextPass(F) or MatchText(FixOwnerKey(F), ADeferred) then Inc(Waiting)
+        else Inc(ByState[AWrite.StateOf(F.FilePath)]);
       end
       else if Row.Tier = FIX_TIER_SUGGESTION then Inc(Suggest)
       else if Row.Tier = FIX_TIER_POSSIBLE then
       begin
         Inc(Possible);
+        if Edited.ContainsKey(FixOwnerKey(F)) and not MatchText(FixOwnerKey(F), ADeferred) then
+        begin
+          Inc(PossibleWritten);
+          Inc(PossibleBy[AWrite.StateOf(F.FilePath)]);
+        end;
         var I: Integer:= Reasons.IndexOf(Row.Reason);
         if I < 0 then I:= Reasons.AddObject(Row.Reason, TObject(0));
         Reasons.Objects[I]:= TObject(NativeInt(Reasons.Objects[I]) + 1);
@@ -2830,10 +2846,12 @@ begin
     var Parts: TArray<string>:= nil;
     for var I:= 0 to Reasons.Count - 1 do Parts:= Parts + [Format('%s=%d', [Reasons[I], NativeInt(Reasons.Objects[I])])];
     Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain,
-      if not AApply then 'dry run' else if Waiting = 0 then 'applied' else Format('%d applied, %d left for the next --fix run', [Certain - Waiting, Waiting]),
+      if AApply then FixWriteText(ByState, Waiting, AWrite) else 'dry run',
       Possible, if Length(Parts) = 0 then '' else ' (' + string.Join(', ', Parts) + ')', Suggest]);
+    if AApply and (PossibleWritten > 0) then Result:= Result + '; possible fixes of this run: ' + FixWriteText(PossibleBy, 0, AWrite);
   finally
     Reasons.Free;
+    Edited.Free;
   end;
 end;
 
@@ -3825,7 +3843,7 @@ begin
       deferred; the next --fix pass re-lints and applies it.
       tests\autofix\run_fix_overlap_deferred.ps1. }
     var GateRefused: Boolean:= False;
-    var GateLeftOut: TArray<string>:= nil; { 2.1 N32: files the gate's retry left out (their edits are not written) }
+    var FixWrite: TFixWrite:= Default(TFixWrite); { what the write left in the files; 2.1 N32: with the files the gate's retry left out }
     var DeferredOwners: TArray<string>;
     Edits:= DeferConflictingFixes(Edits, DeferredOwners);
     if Length(DeferredOwners) > 0 then Dec(FixCount, Length(DeferredOwners));
@@ -3874,6 +3892,7 @@ begin
       begin
         Writeln(ErrOutput, 'REFUSED (verify-edits): lint --fix: ', Check.Refusal);
         GateRefused:= True;
+        FixWrite.State:= fwsRefused;
       end;
     end
     else if AArgs.VerifyEdits and not AArgs.Apply then
@@ -3946,7 +3965,7 @@ begin
             { 1.61 GATE: listens on the stand-down channel, as the text path below. }
             if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
             try
-              GateRefused:= not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, GateTouched, GateLeftOut, GateAlso);
+              GateRefused:= not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, GateTouched, FixWrite, GateAlso);
             finally
               CloseGateStandDown;
             end;
@@ -3967,7 +3986,8 @@ begin
             JObj.AddPair('rule' , F.RuleId);
             JObj.AddPair('fixable', TJSONBool.Create(IsFixableRule(F.RuleId)));
             JObj.AddPair('applied', TJSONBool.Create(AArgs.Apply and HasEdit and not GateRefused and
-              not MatchText(ExpandFileName(F.FilePath), GateLeftOut)));
+              not MatchText(ExpandFileName(F.FilePath), FixWrite.LeftOut)));
+            if AArgs.Apply and HasEdit then JObj.AddPair('write_state', FIX_WRITE_IDS[FixWrite.StateOf(F.FilePath)]); { 2.10 }
             JObj.AddPair('preview', TJSONBool.Create((not AArgs.Apply) and HasEdit));
             JObj.AddPair('risky' , TJSONBool.Create(IsRiskyFixRule(F.RuleId)));
             { 2.4 DLAUTOFIX24: the tier, its reason, the winner of an overlap, the suggestion text }
@@ -4001,7 +4021,7 @@ begin
       finally
         EditedKeys.Free;
       end; // try
-      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply)); { 2.4 DLAUTOFIX24: stdout stays the array }
+      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply, FixWrite, Edits)); { 2.4 DLAUTOFIX24: stdout stays the array }
       Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused then 1 else 0);
     end; // if
     if VerifyExit <> 0 then Exit(VerifyExit);
@@ -4042,11 +4062,11 @@ begin
     if AArgs.ShowDiff and not AArgs.Apply then
     begin
       EmitFixDiff(Edits, Targeted, TierBook, AStore, Cfg.Naming, NFHintDb);
-      Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, False));
+      Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, False, FixWrite, Edits));
       Exit(0);
     end;
-    { 2.4 DLAUTOFIX24: the tiers, ahead of the autofix: line the plugin reads last }
-    Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply));
+    { 2.4 DLAUTOFIX24: the tiers, ahead of the autofix: line the plugin reads last; 2.10: with --apply after the write }
+    if (FixCount = 0) or not AArgs.Apply then Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply, FixWrite, Edits));
     { A refused single-finding rename (spec criterion 9) IS the summary: the
       plugin reads the LAST autofix: line, so the refusal must be it. }
     if (FixCount = 0) and (Rename.Refusal <> '') then
@@ -4076,15 +4096,20 @@ begin
         { 1.61 GATE: `drag-lint shutdown --db` reaches the build this write waits on (rolled back, exit 1), as B21. }
         if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
         try
-          if not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, Touched, GateLeftOut, GateAlso) then Exit(1);
+          if not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, Touched, FixWrite, GateAlso) then
+          begin
+            Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, True, FixWrite, Edits));
+            Exit(1);
+          end;
         finally
           CloseGateStandDown;
         end;
         { 2.1 N32: the left-out files' edits were not written; they count as neither written nor skipped }
         for var Ed: TTextEdit in Edits do
-          if MatchText(ExpandFileName(Ed.FilePath), GateLeftOut) then Inc(LeftOutEdits);
+          if MatchText(ExpandFileName(Ed.FilePath), FixWrite.LeftOut) then Inc(LeftOutEdits);
       end
       else Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
+      Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, True, FixWrite, Edits));
       { Report EDITS WRITTEN, not fixable FINDINGS. FixCount counts findings and
         one doc-drift finding emits a delete+insert PAIR, so `applied FixCount`
         overstated the work whenever anything was refused -- it printed
@@ -4092,7 +4117,7 @@ begin
         self-contradictory on its face: eleven fixes applied to no files. }
       var Written: Integer:= Length(Edits) - ApplySkipped - LeftOutEdits;
       if LeftOutEdits > 0 then
-        DropSuffix:= DropSuffix + Format(', %d edit(s) in %d file(s) left out (compile error)', [LeftOutEdits, Length(GateLeftOut)]);
+        DropSuffix:= DropSuffix + Format(', %d edit(s) in %d file(s) left out (compile error)', [LeftOutEdits, Length(FixWrite.LeftOut)]);
       if ApplySkipped > 0 then
         SkipSuffix:= Format(', %d %sskipped (stale index)', [NFSkippedTotal + ApplySkipped, IfThen(NFStaleTotal > 0, 'edit(s) ', '')]);
       Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (built; no backup kept)' else ' (.bak written)')]) + PossibleNote);
@@ -5289,8 +5314,8 @@ end;
 /// <param name="AVerb">The verb the progress lines, the backup header and the refusal name.</param>
 /// <param name="AArgs">Parsed CLI args, as ApplyEditsGated.</param>
 /// <param name="ATouched">Files written; 0 when refused.</param>
-/// <param name="ALeftOut">The files (expanded paths) whose edits were left out by the retry; nil when the first attempt
-/// was applied or the pass was refused.</param>
+/// <param name="AWrite">What the pass left in the files; its LeftOut names the files (expanded paths) whose edits the retry left
+/// out, nil when the first attempt was applied or the pass was refused.</param>
 /// <param name="AAlsoProjects">As ApplyEditsGated.</param>
 /// <returns>True when the edits, or all but the left-out files' edits, are on disk and the project builds; False when
 /// refused (the REFUSED line is on stderr and nothing is changed).</returns>
@@ -5298,11 +5323,12 @@ end;
 /// not all of them; a file that breaks only through another file's edit is not named, so the pass is refused as before.
 /// Each left-out file gets one stderr line `LEFT OUT (compile-error): &lt;verb&gt;: &lt;path&gt;: &lt;first error&gt;`.
 /// A retry that fails too is refused with its own reason; the first attempt was already rolled back.</remarks>
-function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; out ALeftOut: TArray<string>; const AAlsoProjects: TArray<string>): Boolean;
+function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; out AWrite: TFixWrite; const AAlsoProjects: TArray<string>): Boolean;
 begin
-  ALeftOut:= nil;
+  AWrite:= Default(TFixWrite);
   var Gate: TGateOutcome;
   Result:= RunEditsGate(AEdits, AVerb, AArgs, AAlsoProjects, False, ATouched, Gate);
+  AWrite.Take(Gate);
   if Result then Exit;
   var FirstError: TArray<string>:= nil;
   var Bad: TArray<string>:= nil;
@@ -5322,7 +5348,8 @@ begin
     Writeln(ErrOutput, 'LEFT OUT (', CGateCompileError, '): ', AVerb, ': ', Bad[I], ': ', FirstError[I]);
   Writeln(ErrOutput, Format('compile gate: retry without %d file(s): %d edit(s) left', [Length(Bad), Length(Kept)]));
   Result:= RunEditsGate(Kept, AVerb, AArgs, AAlsoProjects, False, ATouched, Gate);
-  if Result then ALeftOut:= Bad
+  AWrite.Take(Gate);
+  if Result then AWrite.LeftOut:= Bad
   else if Gate.Refusal <> '' then
     Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail, ' (retry without the left-out file(s))');
 end;
