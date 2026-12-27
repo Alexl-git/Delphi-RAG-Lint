@@ -872,23 +872,23 @@
     "version": "2.4.0"
   },
   "features/lsp-full-rules.md": {
-    "hash": "e73c65d790c2ad4411476991f04157aae82431a47df0eb33922c02b2c502b482",
+    "hash": "d9108dd36d347a68a8417af63f7ba02f99a65e3013f796038e73fb03f4d9f3f4",
     "version": "2.9.0"
   },
   "features/lsp-protocol-extensions.md": {
-    "hash": "22d213dad81f9a957b6996783cd81a5fff89e2de8aafe70f709f76b4a986f4f0",
+    "hash": "481c2acad9781cf39ec0fd6e07cee3ea7dbc6977d7b3851d97a0867e5299b7be",
     "version": "2.9.0"
   },
   "features/lsp-proxy-merge.md": {
-    "hash": "cba75989a48a08fe1a3dbb86274df4e37a2c9faeec5909c9b153930f7b6d6095",
+    "hash": "3721690c44cea2e2362b25b323f3ef7995a9fd16e9d88be0923ffa509e09bd48",
     "version": "2.9.0"
   },
   "features/lsp-switch-delphi.md": {
-    "hash": "803223774cd57098149611f8b6c43eef53d25cd3c9b5cb9229f7753b83a2d46c",
+    "hash": "749b9268e3cbc2c40143314c94b4e626b01eda030901c9c04a688e7315d76fc8",
     "version": "2.9.0"
   },
   "features/lsp-switch-vscode.md": {
-    "hash": "214aaf4153e900a11cfc1b10fd624889771c10d05f63a2814e65dd2006244bbf",
+    "hash": "f424ff092d6f0f3983cd031192989da6726c37be97d2590b7d6b9a205880f7ed",
     "version": "2.9.0"
   },
   "features/lsp.md": {

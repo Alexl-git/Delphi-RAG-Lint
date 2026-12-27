@@ -34,6 +34,7 @@ uses
   System.Hash,
   System.IOUtils,
   System.JSON,
+  DRagLint.Core.Encoding, // TSourceFile
   DRagLint.Core.JsonFile,
   DRagLint.FieldRepo.DfmWrite, // the output record and the all-or-nothing writer
   DRagLint.Refactor.DfmValueEdit,
@@ -92,7 +93,7 @@ begin
     var Output: TDfmwOutput;
     Output.FileName:= Plan.Path;
     try
-      Output.OldBytes:= TFile.ReadAllBytes(Plan.Path);
+      Output.OldBytes:= TSourceFile.ReadAllBytes(Plan.Path);
       Output.NewBytes:= EditDfmValues(Output.OldBytes, Edits);
     except
       on E: Exception do
@@ -219,10 +220,10 @@ begin
       var Backup:= Item.GetValue<string>('backup', '');
       if not TFile.Exists(Output.FileName) or not TFile.Exists(Backup) then
         raise ERealignWrite.CreateFmt('%s or its backup %s is not there any more', [Output.FileName, Backup]);
-      Output.OldBytes:= TFile.ReadAllBytes(Output.FileName);
+      Output.OldBytes:= TSourceFile.ReadAllBytes(Output.FileName);
       if HashOf(Output.OldBytes) <> Item.GetValue<string>('sha256', '') then
         raise ERealignWrite.CreateFmt('%s was changed after the run; its old content is in %s', [Output.FileName, Backup]);
-      Output.NewBytes:= TFile.ReadAllBytes(Backup);
+      Output.NewBytes:= TSourceFile.ReadAllBytes(Backup);
       Outputs:= Outputs + [Output];
       Result:= Result + [Output.FileName];
     end;
