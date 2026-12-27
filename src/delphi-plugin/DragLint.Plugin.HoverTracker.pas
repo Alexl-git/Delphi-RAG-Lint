@@ -373,10 +373,7 @@ type
       FLastLspKey        : string ; { v0.40.3: position the cached answer below belongs to }
       FLastLspText       : string ; { v0.40.3: cached symbol info for FLastLspKey }
       { v(hover bundle): the model + callers that came back with FLastLspText in
-        the SAME request, cached alongside it so a re-show does no engine work.
-        FLastBundleOk False means only plain markdown is cached -- it is NOT the
-        same as "this symbol has no callers". }
-      FLastBundleOk      : Boolean;
+        the SAME request, cached alongside it so a re-show does no engine work. }
       FLastBundleModel   : TDragLintHoverModel        ;
       FLastBundleCallers : TArray<TDragLintCallerInfo>;
       FLastShownKey      : string ; { v0.42: position we already popped; don't re-show it }
@@ -422,7 +419,7 @@ type
       { Empty answer: names the token on the strip, once. }
       procedure ShowEmptyAnswer(const AFile: string; ARow0: Integer; const AToken: TDLToken);
       { Takes an arrived answer into the cache; an EMPTY one is never cached. }
-      procedure CacheAnswer(const AMarkdown: string; AOk: Boolean; const AModel: TDragLintHoverModel;
+      procedure CacheAnswer(const AMarkdown: string; const AModel: TDragLintHoverModel;
         const ACallers: TArray<TDragLintCallerInfo>);
       function  ShowGutterDiagnostics(const ACell: TDLPointerCell; const APos: TPoint): Boolean;
       function  InflightGateVerdict: TDLHoverGateVerdict;
@@ -529,7 +526,7 @@ begin
       Exit;
     end;
     FInflightClient   := nil;
-    CacheAnswer(AMarkdown, AStatus = hvsOk, AModel, ACallers);
+    CacheAnswer(AMarkdown, AModel, ACallers);
     { v152 ASYNC: the whole answer replaces its partial popup IN PLACE (at the
       dwell point) while that popup is up -- the user may be reading it, with
       the pointer on the popup rather than on the token. }
@@ -559,7 +556,7 @@ begin
     end;
     FInflightId    := 0;
     FInflightClient:= nil;
-    CacheAnswer(AMarkdown, False, Default(TDragLintHoverModel), nil);
+    CacheAnswer(AMarkdown, Default(TDragLintHoverModel), nil);
     if (AStatus = hvsUnsupported) and (FInflightDiagText = '') then
     begin
       { an ERROR answer says nothing about the index }
@@ -572,12 +569,11 @@ begin
   end;
 end;
 
-procedure TDragLintHoverHelper.CacheAnswer(const AMarkdown: string; AOk: Boolean; const AModel: TDragLintHoverModel;
+procedure TDragLintHoverHelper.CacheAnswer(const AMarkdown: string; const AModel: TDragLintHoverModel;
   const ACallers: TArray<TDragLintCallerInfo>);
 begin
   FLastLspKey       := if AMarkdown <> '' then FInflightKey else ''; { empty: asked again by the next dwell there }
   FLastLspText      := AMarkdown;
-  FLastBundleOk     := AOk;
   FLastBundleModel  := AModel;
   FLastBundleCallers:= ACallers;
 end;

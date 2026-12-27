@@ -1713,16 +1713,17 @@ begin
   Normalise(ARules, AExtraAdds);
   { book order: FRemoveRule is a dictionary, so walk the rules again }
   for var R: TConversionRule in ARules.Rules do
-    if (R.Kind in [rkUnuse, rkUseSwap]) and FRemoveRule.ContainsKey(R.UnitName) then
+  begin
+    var W: TWatchUnit;
+    if (R.Kind in [rkUnuse, rkUseSwap]) and FRemoveRule.TryGetValue(R.UnitName, W.Rule) then
     begin
-      var W: TWatchUnit;
       W.UnitName:= R.UnitName;
-      W.Rule    := FRemoveRule[R.UnitName];
       var Dup: Boolean:= False;
       for var X: TWatchUnit in Result do
         if SameText(X.UnitName, W.UnitName) then Dup:= True;
       if not Dup then Result:= Result + [W];
     end;
+  end;
 end;
 
 function PlanUnitRules(const AUnitPas, AText: string; const ARules: TConversionRuleSet;
