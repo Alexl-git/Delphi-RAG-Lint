@@ -273,7 +273,7 @@ end;
 { The lines as the engine counts them: those of the text form for a binary file. }
 function FormFileLines(const pFile: string): TArray<string>;
 begin
-  var Bytes: TBytes:= TFile.ReadAllBytes(pFile);
+  var Bytes: TBytes:= TSourceFile.ReadAllBytes(pFile);
   var Binary: Boolean:= (Length(Bytes) > Length(BINARY_START)) and ((Bytes[0] = RESOURCE_BYTE) or CompareMem(@Bytes[0], @BINARY_START, Length(BINARY_START)));
   Result:= if Binary then BinaryDfmToText(Bytes).Replace(#13, '').Split([#10]) else TSourceFile.ReadUserLines(pFile);
 end;
