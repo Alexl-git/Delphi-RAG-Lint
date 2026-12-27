@@ -113,10 +113,10 @@ begin
     var C: string:= FFx.P('cli');
     for var D: string in [FOrm, S, C] do
       TDirectory.CreateDirectory(D);
-    var R: TOrmRun:= TT10.Run(FFx, ['repo', 'gen-orm', '--repo', FRp, '--code-dir', FOrm, '--table', 'ORDERS,PLAIN', '--apply', '--no-backup']);
+    var R: TOrmRun:= TT10.Run(FFx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', FRp, '--code-dir', FOrm, '--table', 'ORDERS,PLAIN', '--apply', '--no-backup']);
     if R.Code <> 0 then
       raise EInOutError.Create('gen-orm failed: ' + R.Out);
-    R:= TT10.Run(FFx, ['repo', 'gen-dataservice', '--repo', FRp, '--server-dir', S, '--client-dir', C, '--code-dir', FOrm, '--table', 'ORDERS', '--apply', '--no-backup']);
+    R:= TT10.Run(FFx, ['repo', 'gen-dataservice', '--stream-form', 'both', '--repo', FRp, '--server-dir', S, '--client-dir', C, '--code-dir', FOrm, '--table', 'ORDERS', '--apply', '--no-backup']);
     if R.Code <> 0 then
       raise EInOutError.Create('gen-dataservice failed: ' + R.Out);
     var U: string:= TT10.ReadText(TPath.Combine(FOrm, 'uORDERS.PAS'));

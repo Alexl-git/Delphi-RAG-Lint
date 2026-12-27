@@ -125,16 +125,16 @@ end;
 procedure ApplyChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pTd, pO, pGolden: string; out pT: string);  // dl:ok data-clump@093e -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var Names: TArray<string>:= ['Test.BinRoundTrip.BINALL.pas', 'Test.BinRoundTrip.EN.pas', 'Test.BinRoundTrip.DT.pas', 'Test.BinRoundTrip.NOCOL.pas'];
-  var R: TOrmRun:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--repo', pRp, '--table', TABLES]);
+  var R: TOrmRun:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--stream-form', 'both', '--repo', pRp, '--table', TABLES]);
   pRec.Add(C_A1, (R.Code = 1) and C4Rx(R.Out, '--tests-dir'), R.Out);
-  R:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES]);
+  R:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--stream-form', 'both', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES]);
   var NewCnt: Integer:= 0;
   for var N: string in Names do
     if C4Rx(R.Out, '(?m)^new .*' + TRegEx.Escape(N) + '$') then
       Inc(NewCnt);
   pRec.Add(C_A2, (R.Code = 0) and (NewCnt = 4) and (Length(TDirectory.GetFileSystemEntries(pTd)) = 0) and  // dl:ok magic-literal@d23a -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     C4Rx(R.Out, 'repo gen-orm-tests: 7 new, 0 changed, 0 unchanged, 2 skipped; dry run'), R.Out);
-  R:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES, '--apply', '--no-backup']);
+  R:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--stream-form', 'both', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES, '--apply', '--no-backup']);
   var Present: Integer:= 0;
   var Added: Integer:= 0;
   for var N: string in Names do
@@ -157,7 +157,7 @@ begin
   var H1: string:= '';
   for var N: string in Names do
     H1:= H1 + TT10.Hash(TPath.Combine(pTd, N)) + ',';
-  R:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES, '--apply', '--no-backup']);
+  R:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--stream-form', 'both', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES, '--apply', '--no-backup']);
   var H2: string:= '';
   for var N: string in Names do
     H2:= H2 + TT10.Hash(TPath.Combine(pTd, N)) + ',';
@@ -235,7 +235,7 @@ begin
       var Rp: string:= TT10.MakeRepo(Fx, CellRows, FIELD_ROWS, STAMP);
       var O: string:= Fx.P('orm');
       TDirectory.CreateDirectory(O);
-      var R: TOrmRun:= TT10.Run(Fx, ['repo', 'gen-orm', '--repo', Rp, '--code-dir', O, '--table', 'BINALL,EN,DT,NOCOL', '--apply', '--no-backup']);
+      var R: TOrmRun:= TT10.Run(Fx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', Rp, '--code-dir', O, '--table', 'BINALL,EN,DT,NOCOL', '--apply', '--no-backup']);
       if (R.Code <> 0) or (not TFile.Exists(TPath.Combine(O, 'uDT.PAS'))) then
         raise ET4e10.Create('gen-orm failed: ' + R.Out);
       var Td: string:= Fx.P('tests');
