@@ -218,6 +218,8 @@ type
     NewText: string;
     /// <summary>The number of edits that changed the file.</summary>
     Applied: Integer;
+    /// <summary>Why the file as a whole cannot be written ('' = it can); Applied is 0 then.</summary>
+    Refused: string;
   end;
 
   /// <remarks>
@@ -815,6 +817,9 @@ uses
 
 const
   MAX_ASCII = 127;
+  OTHER_LINES_CHANGED = -1; { ApplyGroup's AApplied: the result was thrown away }
+  LINE_OUTSIDE = 'a line outside the changed ones would change (an engine defect)';
+  NOT_IN_ENCODING = 'the new text holds a character that the encoding of the file does not have; save the file as UTF-8 first';
   LOSES_BYTES = 'its characters cannot be written back as they are (a character that is not valid in the encoding of the file)';
 
 { The code point starting at S[I] and how many UTF-16 units it spans (2 for a valid surrogate pair). }
@@ -1098,7 +1103,8 @@ end;
 
 function TTextFileFormat.Encode(const AText: string): TBytes;
 begin
-  if Loses then raise EEncodingError.Create(LOSES_BYTES);
+  if Loses then raise ETextNotWritten.Create(LOSES_BYTES);
+  if not EncodingHolds(Encoding, AText) then raise ETextNotWritten.Create(NOT_IN_ENCODING);
   Result:= Preamble + Encoding.GetBytes(AText);
 end;
 
@@ -1490,6 +1496,11 @@ class function TTextEditApplier.Apply(const AEdits: TArray<TTextEdit>; AWriteBac
 var
   Skipped: Integer;
 begin
+  { a refactoring is one change: with one file left out the others must stay too. A lint fix stands alone (SeenText). }
+  for var R: TTextEditFileResult in ApplyInMemory(AEdits, True, Skipped) do
+    if R.Refused <> '' then
+      for var E: TTextEdit in AEdits do
+        if (E.SeenText = '') and SameText(E.FilePath, R.Path) then raise ETextNotWritten.CreateFmt('%s: %s; nothing was written', [R.Path, R.Refused]);
   Result:= Apply(AEdits, AWriteBackups, Skipped);
 end;
 
@@ -1846,10 +1857,8 @@ begin
           Found.Text:= Content;
           if not UntouchedLinesStay(Found, Lines, Kept) then
           begin
-            if not AQuiet then Writeln(ErrOutput, Format('drag-lint: %s: not written: a line outside the changed ones would change ' +
-              '(an engine defect; the file is left unchanged)', [AFilePath]));
-            Inc(ASkippedEdits, Kept.Count);
-            AppliedInFile:= 0;
+            AApplied:= OTHER_LINES_CHANGED;
+            Exit(AContent);
           end;
         finally
           Found.Free;
@@ -1881,6 +1890,7 @@ begin
       if SameText(E.FilePath, AFilePath) then Group.Add(E);
     Skipped:= 0;
     Result := ApplyGroup(AFilePath, AContent, Group, True, Skipped, Applied);
+    if Applied = OTHER_LINES_CHANGED then raise ETextNotWritten.CreateFmt('%s: %s', [AFilePath, LINE_OUTSIDE]);
   finally
     Group.Free;
   end;
@@ -1946,11 +1956,29 @@ begin
         R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText);
         if R.Fmt.Loses then
         begin
-          R.NewText:= R.OldText;
+          R.Refused:= LOSES_BYTES;
           Inc(ASkippedEdits, Pair.Value.Count);
-          if not AQuiet then Writeln(ErrOutput, Format('drag-lint: %s: not written: %s', [Pair.Key, LOSES_BYTES]));
         end
-        else R.NewText:= ApplyGroup(Pair.Key, R.OldText, Pair.Value, AQuiet, ASkippedEdits, R.Applied);
+        else
+        begin
+          R.NewText:= ApplyGroup(Pair.Key, R.OldText, Pair.Value, AQuiet, ASkippedEdits, R.Applied);
+          if R.Applied = OTHER_LINES_CHANGED then
+          begin
+            R.Refused:= LINE_OUTSIDE;
+            Inc(ASkippedEdits, Pair.Value.Count);
+          end
+          else if (R.Applied > 0) and not EncodingHolds(R.Fmt.Encoding, R.NewText) then
+          begin { a '?' would be written in its place }
+            R.Refused:= NOT_IN_ENCODING;
+            Inc(ASkippedEdits, R.Applied);
+          end;
+        end;
+        if R.Refused <> '' then
+        begin
+          R.NewText:= R.OldText;
+          R.Applied:= 0;
+          if not AQuiet then Writeln(ErrOutput, Format('drag-lint: %s: not written: %s', [Pair.Key, R.Refused]));
+        end;
       end;
       Result:= Result + [R];
     end;
