@@ -1999,7 +1999,7 @@ begin
         ResolvedFile:= BoundFile(SubName);
         if ResolvedFile = '' then ResolvedFile:= FindUnitFileOnce(SubName);
         // Also try relative to the unit's own directory (not always on path)
-        if (ResolvedFile = '') and TFile.Exists(TPath.Combine(UnitDir, SubName + '.pas')) then ResolvedFile:= TPath.GetFullPath( TPath.Combine(UnitDir, SubName + '.pas'));
+        if (ResolvedFile = '') and TFile.Exists(IncludeTrailingPathDelimiter(UnitDir) + SubName + '.pas') then ResolvedFile:= TPath.GetFullPath( IncludeTrailingPathDelimiter(UnitDir) + SubName + '.pas');
         if ResolvedFile = '' then ResolvedFile:= FindTailFileOnce(SubName);
         if ResolvedFile = '' then ResolvedFile:= FindScopedFile(SubName);
 

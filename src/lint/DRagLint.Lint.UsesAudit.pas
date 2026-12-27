@@ -75,7 +75,7 @@ type
     /// project audit opens one query per file instead of one per distinct bound symbol (ORM3 SERVER
     /// uses-movable-to-implementation + unused-unit-in-uses: one TFDQuery open per symbol).</summary>
     /// <param name="AId">symbols.id.</param>
-    /// <returns>The row; Default (Id 0) when no row has that id, exactly as GetSymbolById.</returns>
+    /// <returns>Id, FileId, ParentId, Kind, Section and IsHelper of the row (KeptPart), the other fields may be empty; Id 0 when no row has that id.</returns>
     function SymbolById(AId: Int64): TSymbol;
     /// <summary><!-- drag-lint:auto sum -->v1511 PROJ R5: the unit stems a reference
     /// credits. A reference the resolver bound to a symbol credits ONLY that symbol's
@@ -258,7 +258,8 @@ uses
   DRagLint.Core.Encoding;
 
 const
-  SYM_CACHE_MAX = 200000;  { rows SymbolById keeps before it starts over (the store's pass memo uses the same cap) }
+  SYM_CACHE_MAX = 1_000_000;  { rows SymbolById keeps before it starts over. 2.10 R6: only the fields this unit reads are kept, so more fit;
+    with 200000 a project of 227000 symbols loaded its largest units again and again }
 
 class function TUsesAuditor.StemOf(const APath: string): string;
 begin
@@ -294,6 +295,18 @@ begin
   inherited Destroy;
 end;
 
+{ The fields of ASym this unit reads. }
+function KeptPart(const ASym: TSymbol): TSymbol;
+begin
+  Result:= Default(TSymbol);
+  Result.Id      := ASym.Id;
+  Result.FileId  := ASym.FileId;
+  Result.ParentId:= ASym.ParentId;
+  Result.Kind    := ASym.Kind;
+  Result.Section := ASym.Section;
+  Result.IsHelper:= ASym.IsHelper;
+end;
+
 function TUsesAuditor.SymbolById(AId: Int64): TSymbol;
 begin
   if FSyms.TryGetValue(AId, Result) then Exit;
@@ -307,9 +320,9 @@ begin
       FSymFiles.Clear;
     end;
     FSymFiles.Add(Result.FileId, True);
-    for var S: TSymbol in FStore.FindSymbolsByFile(FStore.GetFilePath(Result.FileId)) do FSyms.AddOrSetValue(S.Id, S);
+    for var S: TSymbol in FStore.FindSymbolsByFile(FStore.GetFilePath(Result.FileId)) do FSyms.AddOrSetValue(S.Id, KeptPart(S));
   end;
-  FSyms.AddOrSetValue(AId, Result);
+  FSyms.AddOrSetValue(AId, KeptPart(Result));
 end;
 
 function TUsesAuditor.TryFindFile(const APath: string; out AFileId: Int64): Boolean;

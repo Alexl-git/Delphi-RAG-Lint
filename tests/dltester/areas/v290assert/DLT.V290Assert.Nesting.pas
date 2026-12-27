@@ -21,6 +21,8 @@ type
   public
     [SetupFixture] procedure SetupFixture;
     [TearDownFixture] procedure TearDownFixture;
+    /// <summary>A form with 1000 objects inside each other is named and left out; one with 100 is indexed.</summary>
+    [Test] procedure Index_DeepForm_IsNamed;
     /// <summary>Exit 0, one line per refused unit with its name, and the last unit is in the index.</summary>
     [Test] procedure Index_DeepUnitsAreNamed_TheOthersAreIndexed;
     /// <summary>`lint` of a refused unit ends by itself, not with success, and says which file and why.</summary>
@@ -87,6 +89,21 @@ begin
   end;
   var Asked: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['query', '--name', 'ZLast', '--exact', '--json', '--db', FFx.P('p.sqlite')], FFx.Work, RUN_MS);
   Assert.Contains(Asked.StdOut, 'ZLast.pas', 'the unit behind the refused ones is indexed');
+end;
+
+procedure TDLV290AssertNestingTest.Index_DeepForm_IsNamed;
+const
+  DEEP_FORM = 1000;
+  REAL_FORM = 100;
+begin
+  for var Levels: Integer in [DEEP_FORM, REAL_FORM] do
+    FFx.Put(Format('forms\Form%d.dfm', [Levels]), StringOfChar('*', Levels).Replace('*', 'object P: TPanel'#10) + StringOfChar('*', Levels).Replace('*', 'end'#10));
+  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P('forms'), '--db', FFx.P('forms.sqlite'), '--library-db', 'none'], FFx.Work, RUN_MS);
+  var Said: string:= Ran.StdOut + Ran.StdErr;
+  Assert.AreEqual(0, Ran.ExitCode, Said);
+  Assert.Contains(Said, TOO_DEEP);
+  Assert.Contains(Said, Format('Form%d.dfm -> %0:d symbols', [REAL_FORM]));
+  Assert.DoesNotContain(Said, Format('Form%d.dfm -> ', [DEEP_FORM]));
 end;
 
 procedure TDLV290AssertNestingTest.Lint_DeepUnit_IsNamed(const pUnit: string);

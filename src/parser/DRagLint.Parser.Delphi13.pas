@@ -5947,28 +5947,19 @@ var
     Result:= StringReplace(Result, '''''', '''', [rfReplaceAll]);
   end;
 
-  function ClassifyKind(const N: TTSNode; const ADecoded: string): string;
-  var Anc: TTSNode; AncT: string;
+  { The kind the literals below a declConsts have. const items are 'declConst' under a 'declConsts' section; the section's
+    leading text is the 'const' or 'resourcestring' keyword. Asked once per section: 2.10 R6, a climb from every literal
+    cost depth * depth parent steps, and a chain of 2000 concatenations took more than ten minutes. }
+  function SectionKind(const ASection: TTSNode): string;
   begin
-    Result:= 'literal';
-    if ADecoded.Contains('%') then Result:= 'format';
-    Anc:= N.Parent;
-    while not Anc.IsNull do
-    begin
-      AncT:= Anc.NodeType;
-      // const items are 'declConst' under a 'declConsts' section; the section's
-      // leading text is the 'const' or 'resourcestring' keyword. (Verified vs the
-      // working symbol walker, line ~851.)
-      if AncT = 'declConsts' then
-      begin
-        if StartsText('resourcestring', TrimLeft(NodeText(Anc, ASource)))
-          then Exit('resourcestring')
-          else Exit('const');
-      end;
-      Anc:= Anc.Parent;
-    end;
+    Result:= if StartsText('resourcestring', TrimLeft(NodeText(ASection, ASource))) then 'resourcestring' else 'const';
   end;
 
+  { AKind: the SectionKind of the nearest section, '' outside of one. }
+  function ClassifyKind(const AKind, ADecoded: string): string;
+  begin
+    Result:= if AKind <> '' then AKind else if ADecoded.Contains('%') then 'format' else 'literal';
+  end;
   (* M1b: strip a comment's DELIMITERS, leaving the prose.
 
      Handles the four Delphi forms, and reports which one it was so the caller
@@ -6019,7 +6010,7 @@ var
     else Result:= S;
   end;
 
-  procedure Visit(const N: TTSNode);
+  procedure Visit(const N: TTSNode; const AKind: string);
   var I: Integer; Lit: TStringLiteral; Raw, Dec: string;
   begin
     if N.IsNull then Exit;
@@ -6070,7 +6061,7 @@ var
       begin
         Lit:= Default(TStringLiteral);
         Lit.Source:= 'pas';
-        Lit.Kind  := ClassifyKind(N, Dec);
+        Lit.Kind  := ClassifyKind(AKind, Dec);
         Lit.Text  := Dec;
         Lit.StartLine:= Integer(N.StartPoint.Row) + 1;
         Lit.StartCol := NodeStartCharCol(N, ASource);
@@ -6079,13 +6070,14 @@ var
         Acc.Add(Lit);
       end;
     end;
-    for I:= 0 to N.ChildCount - 1 do Visit(N.Child(I));
+    var Below: string:= if N.NodeType = 'declConsts' then SectionKind(N) else AKind;
+    for I:= 0 to N.ChildCount - 1 do Visit(N.Child(I), Below);
   end;
 
 begin
   Acc:= TList<TStringLiteral>.Create;
   try
-    Visit(ARoot);
+    Visit(ARoot, '');
     Result:= Acc.ToArray;
   finally
     Acc.Free;
