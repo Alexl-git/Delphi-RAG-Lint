@@ -40,7 +40,7 @@ type
     /// Windows theme may replace.</summary>
     [Test]
     procedure LowContrast;
-    /// <summary>dfm-colour-fixed gives one finding for a form with fixed colours, none for a form with system colours.</summary>
+    /// <summary>dfm-colour-fixed gives one finding for a form with a white edit, none for a form with system colours. More in area v300style.</summary>
     [Test]
     procedure ColourFixed;
     /// <summary>dfm-mixed-fonts gives one finding for a form with a second face. Silent: symbols, code in a fixed-pitch font, a larger title.</summary>
@@ -51,7 +51,7 @@ type
     [TestCase('Letter', 'dfm-accelerator-twice|HitSaveSecond|Alt+S|HitSaveFirst', '|')]
     [TestCase('Heir', 'dfm-accelerator-twice|HitClear|Alt+C|BaseClose', '|')]
     [TestCase('Contrast', 'dfm-text-low-contrast|HitYellow|clYellow|clBtnFace', '|')]
-    [TestCase('Colour', 'dfm-colour-fixed|ContrastForm|3 background|6 text', '|')]
+    [TestCase('Colour', 'dfm-colour-fixed|ContrastForm|OkWhiteBox.Color = clWhite|clWindow', '|')]
     [TestCase('Fonts', 'dfm-mixed-fonts|MixedFonts|Times New Roman|OddLabel', '|')]
     procedure Messages(const pRule, pControl, pFirst, pSecond: string);
     /// <summary>All four rules are of the category visual; the letter rule is ON, the others are OFF.</summary>
@@ -131,7 +131,7 @@ begin
   var Doc:= TJSONObject.ParseJSONValue(FAll);
   try
     for var Item in TJSONArray(Doc) do
-      if (Item.GetValue<string>('rule', '') = pRule) and Item.GetValue<string>('message', '').StartsWith(pControl + ' ') then
+      if (Item.GetValue<string>('rule', '') = pRule) and (Item.GetValue<string>('message', '').Split([' ', ':'])[0] = pControl) then
         Exit(Item.GetValue<string>('message', ''));
   finally
     Doc.Free;

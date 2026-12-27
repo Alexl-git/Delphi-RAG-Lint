@@ -969,6 +969,10 @@
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOutside.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOverlap.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualIdeas.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.VisualColours.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.ColourPairs.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.StyleCode.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.Colours.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualChecks.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontFacts.pas"/>
