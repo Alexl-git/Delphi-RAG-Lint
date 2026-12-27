@@ -80,17 +80,18 @@ begin
 end;
 
 { Only an index that belongs to this project alone is written, as after a save; IndexOfProject may answer another one to read. }
-function RefreshCmdLine(pProject: string): string;
+function RefreshOf(pProject: string): TIndexRefresh;
 var
   Owner, Why: string;
   Claimants: TArray<string>;
 begin
-  Result:= '';
+  Result:= Default(TIndexRefresh);
   var Match: TProjectDbMatch:= ManifestDbForProject(pProject, Owner, Claimants);
   var Db: string:= ReindexTargetDb(pProject, Match, Owner, Why);
   if (Db = '') or not FileExists(Db) then Exit;
   var Platform: string:= if SameText(pProject, GetActiveProjectFilePath) then GetActivePlatformForLibrary else '';
-  Result:= BuildProjectIndexCmdLine(EngineExeOrEmpty, pProject, Db, Platform);
+  Result.Db:= Db;
+  Result.CmdLine:= BuildProjectIndexCmdLine(EngineExeOrEmpty, pProject, Db, Platform);
 end;
 
 function SaveFirst(pForm: string): Boolean;
@@ -110,7 +111,7 @@ begin
     Host.Preview:= RunIdeRefactorDialog;
     Host.OpenForms:= OpenFormFiles;
     Host.Index:= IndexOfProject;
-    Host.Refresh:= RefreshCmdLine;
+    Host.Refresh:= RefreshOf;
     Host.ShowForm:= ShowFormInDesigner;
     Host.ShowText:= procedure(pFile: string; pLine: Integer) begin SendOpenSource(pFile, pLine); end;
     Host.Show:=

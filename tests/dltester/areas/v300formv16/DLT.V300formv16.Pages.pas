@@ -45,7 +45,7 @@ type
     /// form has the planned numbers, is loaded again, and the page is drawn again without the button.</summary>
     [Test] procedure Gui_RealignWritesAfterYes;
     /// <summary>A unit saved after the last index run: the realign page and its dialog bring the index up to date themselves, so nothing
-    /// is refused as 'newer than the index'.</summary>
+    /// is refused as 'newer than the index'. While another run writes the index, as RAD Studio's own does after a save, they wait for it.</summary>
     [Test] procedure Gui_RealignAfterASave;
     /// <summary>The changed lines of `form-realign --preview-json` are the ones --apply writes; refusals have no lines.</summary>
     [Test] procedure PreviewJson;
@@ -86,6 +86,7 @@ const
   MEMBERS: array[0..6] of string = ('System.Classes', 'Vcl.Controls', 'Vcl.Forms', 'Vcl.StdCtrls', 'Vcl.ExtCtrls', 'uMoves', 'uGrow');
   WAIT_MS = 60000;
   STEP_MS = 200;
+  OTHER_RUN_MS = 6000;
   LIGHT = 'light';
   DARK = 'dark';
   NO_FORM = '-';
@@ -321,7 +322,15 @@ begin
   InWindow(FormFile('uMoves'), LIGHT,
     procedure
     begin
-      FApp.Click('btnRealign');
+      var Lock:= CreateFile(PChar(TPath.Combine(FWork, '_D-RAG\Sample.sqlite.indexing.lock')), GENERIC_WRITE, 0, nil, CREATE_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE, 0);
+      Assert.IsTrue(Lock <> INVALID_HANDLE_VALUE, 'control: the index is taken');
+      try
+        FApp.Click('btnRealign');
+        TThread.Sleep(OTHER_RUN_MS);
+        Assert.IsFalse(TFile.Exists(TPath.Combine(Browser, 'EBWebView\DevToolsActivePort')), 'no page while another run writes the index');
+      finally
+        CloseHandle(Lock);
+      end;
       WaitPage('String(document.body.textContent.includes("can be repaired"))', 'true');
       WaitPage('String(document.body.textContent.includes("newer than the index"))', 'false');
       WaitPage(HAS_BUTTON, 'true');

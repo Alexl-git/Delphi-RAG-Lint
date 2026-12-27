@@ -16,6 +16,7 @@ interface
 uses
   System.SysUtils,
   System.Generics.Collections,
+  Vcl.ExtCtrls,
   DragLint.Plugin.ChartHost,
   DragLint.Plugin.FontReport,
   DragLint.Plugin.FormDeps,
@@ -42,6 +43,14 @@ type
     Realign: Boolean;
   end;
 
+  /// <summary>The run that brings an index up to date.</summary>
+  TIndexRefresh = record
+    /// <summary>The index database.</summary>
+    Db: string;
+    /// <summary>The command line; '' = the project has no index of its own, and nothing runs.</summary>
+    CmdLine: string;
+  end;
+
   /// <summary>What the pages need from the program they run in.</summary>
   TFormCheckHost = record
     /// <summary>Answers the full path of drag-lint.exe; '' = not found.</summary>
@@ -60,9 +69,9 @@ type
     OpenForms: TFunc<TArray<string>>;
     /// <summary>Answers the index of a project file; '' = none.</summary>
     Index: TFunc<string, string>;
-    /// <summary>Answers the command line that brings the index of a project file up to date; '' = it has none of its own. The engine
+    /// <summary>Answers how the index of a project file is brought up to date. The engine
     /// changes no form whose unit is newer than the index, and that is every form that was just saved.</summary>
-    Refresh: TFunc<string, string>;
+    Refresh: TFunc<string, TIndexRefresh>;
     /// <summary>Shows the form of a form file in the designer and selects a component; False = it cannot.</summary>
     ShowForm: TFunc<string, string, Boolean>;
     /// <summary>Shows a line of a form file as text.</summary>
@@ -73,9 +82,22 @@ type
   /// <remarks>Main thread only. It must live as long as a run it started, that is until its program ends.</remarks>
   TFormCheckPages = class
   strict private
+    type
+      { a command that goes on when no other run writes the index }
+      TIndexWait = record
+        Request: TFormPageRequest;
+        Refresh: TIndexRefresh;
+        Next: TProc;
+        Deadline: UInt64;
+      end;
+    var
     FHost: TFormCheckHost;
     FRequests: TDictionary<string, TFormPageRequest>;  { page in lower case -> what it shows }
+    FWaits: TList<TIndexWait>;
+    FWaitTimer: TTimer;
     FWriting: Boolean;  { the dialog is open; the page in the window below still answers clicks }
+    procedure Start(const pWait: TIndexWait);
+    procedure WaitTick(pSender: TObject);
     procedure Refreshed(const pRequest: TFormPageRequest; const pNext: TProc);
     procedure Draw(const pRequest: TFormPageRequest; pMode: TChartTabMode);
     procedure Shown(const pRequest: TFormPageRequest; const pPart: string; pMode: TChartTabMode; pExit: Integer; const pOutput: string);
@@ -164,6 +186,12 @@ const
   { form-check says nothing until its lint run over the whole project has ended }
   STALL_MS = 600000;
   LINKS_MS = 30000;
+  { how long a command waits for another run that writes the index, and how often it looks }
+  INDEX_WAIT_MS = 60000;
+  WAIT_STEP_MS = 300;
+  { the engine's lock of one index, and what it says when it finds it held }
+  LOCK_EXT = '.indexing.lock';
+  MSG_LOCKED = 'another index run is writing';
   MSG_PREFIX = 'drag-lint: ';
   RESOURCE_BYTE = $FF;
   BINARY_START: array[0..3] of Byte = (Ord('T'), Ord('P'), Ord('F'), Ord('0'));
@@ -257,10 +285,17 @@ begin
   inherited Create;
   FHost:= pHost;
   FRequests:= TDictionary<string, TFormPageRequest>.Create;
+  FWaits:= TList<TIndexWait>.Create;
+  FWaitTimer:= TTimer.Create(nil);
+  FWaitTimer.Enabled:= False;
+  FWaitTimer.Interval:= WAIT_STEP_MS;
+  FWaitTimer.OnTimer:= WaitTick;
 end;
 
 destructor TFormCheckPages.Destroy;
 begin
+  FWaitTimer.Free;
+  FWaits.Free;
   FRequests.Free;
   inherited Destroy;
 end;
@@ -288,11 +323,40 @@ end;
 
 { Goes on when the index is up to date. When that run fails too: the engine then names what it could not use. }
 procedure TFormCheckPages.Refreshed(const pRequest: TFormPageRequest; const pNext: TProc);
+var
+  Wait: TIndexWait;
 begin
-  var Next: TProc:= pNext;
-  var CmdLine: string:= FHost.Refresh(pRequest.Project);
-  if CmdLine = '' then Next()
-  else RunBehindWindow(pRequest, CmdLine, procedure(pExit: Integer; pOutput: string) begin Next(); end);
+  Wait.Request:= pRequest;
+  Wait.Refresh:= FHost.Refresh(pRequest.Project);
+  Wait.Next:= pNext;
+  Wait.Deadline:= GetTickCount64 + INDEX_WAIT_MS;
+  if Wait.Refresh.CmdLine = '' then Wait.Next() else Start(Wait);
+end;
+
+{ RAD Studio indexes after a save too, and the engine lets one run at a time write an index: the second one ends at once. }
+procedure TFormCheckPages.Start(const pWait: TIndexWait);
+begin
+  var Wait: TIndexWait:= pWait;
+  if (GetTickCount64 < Wait.Deadline) and FileExists(Wait.Refresh.Db + LOCK_EXT) then
+  begin
+    FWaits.Add(Wait);
+    FWaitTimer.Enabled:= True;
+  end
+  else
+    RunBehindWindow(Wait.Request, Wait.Refresh.CmdLine,
+      procedure(pExit: Integer; pOutput: string)
+      begin
+        { another run was quicker }
+        if (pExit <> 0) and pOutput.Contains(MSG_LOCKED) and (GetTickCount64 < Wait.Deadline) then Start(Wait) else Wait.Next();
+      end);
+end;
+
+procedure TFormCheckPages.WaitTick(pSender: TObject);
+begin
+  FWaitTimer.Enabled:= False;
+  var Waits: TArray<TIndexWait>:= FWaits.ToArray;
+  FWaits.Clear;
+  for var Wait in Waits do Start(Wait);
 end;
 
 { The page is written under another name first: a cancelled run must not leave half a page. }

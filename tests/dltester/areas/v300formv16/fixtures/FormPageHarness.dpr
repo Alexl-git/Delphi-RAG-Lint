@@ -102,7 +102,12 @@ begin
   Host.Preview:= Preview;
   Host.OpenForms:= function: TArray<string> begin Result:= [ParamStr(4)]; end;
   Host.Index:= function(pProject: string): string begin Result:= ExtractFilePath(pProject) + '_D-RAG\' + ChangeFileExt(ExtractFileName(pProject), '.sqlite'); end;
-  Host.Refresh:= function(pProject: string): string begin Result:= BuildProjectIndexCmdLine(ParamStr(1), pProject, ExtractFilePath(pProject) + '_D-RAG\' + ChangeFileExt(ExtractFileName(pProject), '.sqlite'), ''); end;
+  Host.Refresh:=
+    function(pProject: string): TIndexRefresh
+    begin
+      Result.Db:= Host.Index(pProject);
+      Result.CmdLine:= BuildProjectIndexCmdLine(ParamStr(1), pProject, Result.Db, '');
+    end;
   Host.ShowForm:=
     function(pFile, pComponent: string): Boolean
     begin
