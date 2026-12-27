@@ -22,6 +22,7 @@ object OrderForm: TOrderForm
     Width = 200
     Height = 21
     TabOrder = 0
+    OnChange = StreetEditChange
   end
   object TownEdit: TEdit
     Left = 8
@@ -29,6 +30,7 @@ object OrderForm: TOrderForm
     Width = 200
     Height = 21
     TabOrder = 1
+    OnChange = TownEditChange
   end
 end
 ```
@@ -47,6 +49,7 @@ object OrderForm: TOrderForm
     Width = 200
     Height = 21
     TabOrder = 0
+    OnChange = StreetEditChange
   end
   object TownEdit: TEdit
     Left = 8
@@ -54,6 +57,7 @@ object OrderForm: TOrderForm
     Width = 200
     Height = 21
     TabOrder = 1
+    OnChange = TownEditChange
   end
 end
 ```

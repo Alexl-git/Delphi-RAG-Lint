@@ -29,6 +29,7 @@ object OrderForm: TOrderForm
     Width = 200
     Height = 21
     TabOrder = 0
+    OnChange = NameEditChange
   end
 end
 ```
@@ -54,6 +55,7 @@ object OrderForm: TOrderForm
     Width = 200
     Height = 21
     TabOrder = 0
+    OnChange = NameEditChange
   end
 end
 ```

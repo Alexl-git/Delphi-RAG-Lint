@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "experimental",
-  "summary": "Reports labels whose text lies under another control, controls that overlap by a narrow strip, and controls in the same place, with fixed size or AutoSize and the cause",
+  "summary": "Reports labels whose text lies under another control, controls that overlap by a narrow strip, and controls in the same place, with the cause",
   "intro": "Read this to see what the three rules call an overlap, what they leave out, and what they found in real forms.",
   "help": {
     "what": "Three lint rules, all off, in the category visual. dfm-label-overlap compares the drawn letters of a label with the controls and texts above it, dfm-control-overlap finds strips of 3 to 12 pixels between two controls, dfm-controls-same-place finds a control that lies inside another or in its place.",
@@ -30,5 +30,11 @@
       "ask": "Which controls can the user never see, because another one lies over them?",
       "command": "drag-lint lint-all --db <db> --rule dfm-controls-same-place"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+  }
 }

@@ -73,7 +73,7 @@ type
     /// Threshold = ThresholdFor('dfm-god-handler', 5).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp, DRagLint.V156.DFMR.AddFinding, DRagLint.V156.DFMR.Support.FindGodHandlers, DRagLint.V156.DFMR.Support.FindOverlaps, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp, DRagLint.V156.DFMR.AddFinding, DRagLint.V156.DFMR.Support.FindGodHandlers, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 40 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
