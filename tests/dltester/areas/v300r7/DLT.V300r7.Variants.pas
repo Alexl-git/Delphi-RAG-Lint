@@ -112,6 +112,9 @@ type
     [TestCase('PasswordWriteOnly', 'write-only-property|type~  TA = class~  private~    FP: string;~  public~    property Password: string write FP;~  end;|-', '|')]
     [TestCase('NameWriteOnly', 'write-only-property|type~  TA = class~  private~    FP: string;~  public~    property FileName: string write FP;~  end;|10', '|')]
     [TestCase('IfThenPathOnly', 'ifthen-both-branches|function F(const S: string): string;~begin~  Result := IfThen(S <> '''', ExtractFilePath(S), ''x'');~end;|-', '|')]
+    [TestCase('CipherIdOfHeader', 'weak-cipher|const~  ALG_CLASS_DATA_ENCRYPT = 3;~  CALG_RC4 = ALG_CLASS_DATA_ENCRYPT or 1;|-', '|')]
+    [TestCase('CipherFunctionPointer', 'weak-cipher|procedure P;~begin~  EVP_des_ede3_cbc := EVP_des_ede3_cbc_func;~end;|-', '|')]
+    [TestCase('CipherIdUsed', 'weak-cipher|procedure P(H: Integer; out K: Integer);~begin~  CryptDeriveKey(H, CALG_RC4, H, 0, K);~end;|7', '|')]
     procedure Variant(const pRule, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form unit; the kind of its field is written as pKind in the .dfm.</summary>
     /// <param name="pRule">The rule.</param>
@@ -156,6 +159,7 @@ uses
 // positive-control: same-call-twice-in-a-row
 // positive-control: raw-record-write
 // positive-control: invisible-char
+// positive-control: weak-cipher
 // positive-control: nativeint-truncation
 // positive-control: guid-on-generic-interface
 // positive-control: write-only-property

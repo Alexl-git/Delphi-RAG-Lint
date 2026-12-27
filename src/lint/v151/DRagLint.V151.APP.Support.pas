@@ -1456,7 +1456,7 @@ const
   OWN_ENUM_RE = '(?:;|\btype)\s*\w+\s*=\s*\([^()]*$';
   { PREC28-B: a translated C header declares every cipher of the library and loads it by name: no line of that uses one }
   IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bAssigned\s*\(\s*)$';
-  IMPORT_AFTER_RE  = '^\s*(?::=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+)';
+  IMPORT_AFTER_RE  = '^\s*(?::=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+|=\s*ALG_CLASS_\w+)'; { 2.10: CALG_RC2 = ALG_CLASS_.. or .. of a header }
   { 2.9: a call that loads the routine by its name, which stands beside it: Load(EVP_des_cbc, 'EVP_des_cbc'); or registers a class }
   LOADER_RE        = '\b(?:Load|Register)\w*\s*\([^;()]*$';
   { 2.9: a declaration, so outside of the bodies: there it is the label of a case }
@@ -1485,6 +1485,7 @@ var
     var Loader: TMatch:= TRegEx.Match(Before, LOADER_RE, [roIgnoreCase]);
     var CallEnd: Integer:= PosEx(';', ASrc.Masked, M.Index);
     Result:= TRegEx.IsMatch(Before, IMPORT_BEFORE_RE, [roIgnoreCase]) or TRegEx.IsMatch(After, IMPORT_AFTER_RE, [roIgnoreCase])  // dl:ok boolean-expression-complexity@1704 -- REVIEWED 2026-12-26 GUARDS28: one alternative for each harmless shape
+      or EndsText('_func', M.Value) or EndsText('_proc', M.Value) { 2.10: EVP_des_cbc := EVP_des_cbc_func: the right side of the same line }
       or (Loader.Success and StartsText('Register', Loader.Value) and M.Value.StartsWith('T'))
       or (Loader.Success and ContainsText(Copy(ASrc.Raw, From + Loader.Index - 1, CallEnd - From - Loader.Index + 1), '''' + M.Value + ''''))
       or (TRegEx.IsMatch(After, DECLARED_RE, [roIgnoreCase]) and not InBody(False));
