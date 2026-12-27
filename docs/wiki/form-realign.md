@@ -9,6 +9,8 @@ drag-lint form-realign --project App.dproj --apply                           wri
 drag-lint form-realign --project App.dproj --undo                            take it back
 ```
 
+`--form uOrder.dfm;uClient.dfm` looks at these forms only. The [Form Check](form-check) page of the DL Console shows the preview and writes it after a question.
+
 ## What it repairs
 
 - `dfm-text-cut` and `dfm-caption-cut`: a caption that does not fit into its control.

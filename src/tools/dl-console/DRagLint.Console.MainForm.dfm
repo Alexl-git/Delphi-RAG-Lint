@@ -113,6 +113,9 @@ object DLConsoleForm: TDLConsoleForm
       Caption = 'Own rules'
       ImageIndex = 5
     end
+    object tsFormCheck: TTabSheet
+      ImageIndex = 6
+    end
   end
   object lblStatus: TStaticText
     Left = 0

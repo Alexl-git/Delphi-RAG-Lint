@@ -56,7 +56,7 @@ const
   NO_LIBRARY = 'none';
   MAX_PIXELS = 32767;
   VALUE_FLAGS = [rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfOutput, rfOutputEncoding];
-  USAGE_LINE = 'usage: drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] ' +
+  USAGE_LINE = 'usage: drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] ' +
     '[--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]';
 
 type
@@ -202,8 +202,8 @@ begin
     Exit('give --project <x.dproj> or --db <file.sqlite>, one of them');
   if [rfApply, rfUndo] <= pArgs.Given then
     Exit('--apply and --undo exclude each other');
-  if [rfJson, rfHtml] <= pArgs.Given then
-    Exit('--json and --html exclude each other');
+  if ([rfJson, rfHtml] <= pArgs.Given) and (rfOutput not in pArgs.Given) then
+    Exit('--json and --html together need --output <file>: the page goes to the file and the JSON to the screen');
   if (rfHtml in pArgs.Given) and ([rfApply, rfUndo] * pArgs.Given <> []) then
     Exit('--html shows what would be written: it does not go with --apply or --undo');
   if (rfUndo in pArgs.Given) and ([rfForm, rfMaxWidth, rfMaxHeight] * pArgs.Given <> []) then
@@ -356,6 +356,14 @@ begin
   end;
 end;
 
+{ Gives back the file. }
+function WriteOutput(const pArgs: TRealignArgs; const pText: string): string;
+begin
+  Result:= ExpandFileName(pArgs.Values[rfOutput]);
+  CreateFolderIfMissing(ExtractFilePath(Result));
+  TFile.WriteAllBytes(Result, TEncoding.UTF8.GetBytes(pText));
+end;
+
 procedure Put(const pArgs: TRealignArgs; const pText, pSummary: string);
 begin
   if rfOutput not in pArgs.Given then
@@ -363,10 +371,7 @@ begin
     Write(pText);
     Exit;
   end;
-  var Path:= ExpandFileName(pArgs.Values[rfOutput]);
-  CreateFolderIfMissing(ExtractFilePath(Path));
-  TFile.WriteAllBytes(Path, TEncoding.UTF8.GetBytes(pText));
-  Writeln(VERB_NAME, ': ', pSummary, ' -> ', Path);
+  Writeln(VERB_NAME, ': ', pSummary, ' -> ', WriteOutput(pArgs, pText));
 end;
 
 procedure TakeBack(const pArgs: TRealignArgs);
@@ -412,7 +417,13 @@ begin
       Run.Applied:= Run.Backups <> nil;
     end;
     var Text:= if rfHtml in pArgs.Given then RealignToHtml(pArgs.Source, Run.Plans) else if rfJson in pArgs.Given then PlanJson(pArgs, Run) else PlanText(pArgs, Run);
-    Put(pArgs, Text, Format('%d finding(s), %d repaired', [Run.Findings, Run.Repaired]));
+    if [rfJson, rfHtml] <= pArgs.Given then
+    begin
+      WriteOutput(pArgs, Text);
+      Write(PlanJson(pArgs, Run));
+    end
+    else
+      Put(pArgs, Text, Format('%d finding(s), %d repaired', [Run.Findings, Run.Repaired]));
   except
     on E: Exception do
       Result:= Fail(E.Message, EXIT_FAIL);

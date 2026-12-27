@@ -360,8 +360,8 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "77bd8bb946ee57cc04c5cbeb23afa64427c6ed2127e556cca289608aa4e88e7a",
-    "version": "2.8.0"
+    "hash": "0d1f2a386dafa2e5412c058c20a866d7bd36ee2baae4bcc8e0e8e8e906767486",
+    "version": "2.9.0"
   },
   "features/doc-comment-stub-symbol.md": {
     "hash": "3e4b3929da4e7619f2a15c1a729275958dfbb9446a2feb5e476b3ab02c4f8c0a",
@@ -616,7 +616,7 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "142b1ad7809fd3fc0d028b2c6146db6fa3e073df8ac4b521193f5ac66a5c2f5a",
+    "hash": "6648af01b8bddebefa96e4bde6c861a777158c3a0aea35438e65900a488b3596",
     "version": "2.9.0"
   },
   "features/form-no-ui-path.md": {
@@ -624,7 +624,7 @@
     "version": "2.8.0"
   },
   "features/form-realign.md": {
-    "hash": "2eb45f72045a9af97b2fcd2e1350fa1112443140cfba23090ddecf1f969cdce8",
+    "hash": "4053a2489a0042ff1131ce2f2412b514dfed7a2d99d77d3ffaa9887359fe6004",
     "version": "2.9.0"
   },
   "features/format-whole-project-with-yadf.md": {

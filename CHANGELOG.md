@@ -12,6 +12,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New rule `dfm-control-outside-parent` (on, lint-all only): a control reaches past the edge of its parent, or lies wholly outside it, on a side where a larger window cannot show the rest.
 - The Tab order and label accelerator form rules are now in the category `visual` (were in `bug-patterns`). Ids and defaults are unchanged.
 - New command `form-check`: runs the rules of the category `visual` and shows each finding as a numbered frame in a picture of the form (page with `--html`, JSON `form-check/1`). Text and binary form files.
+- `form-check` tries a change without writing it: another font (`--font-change`), another screen scaling (`--scale`), longer texts (`--text-growth`). It says which findings are new. `--pages` writes one page for each form.
+- DL Console has a page Form Check: the forms with their findings, a picture, the what-if, and the repair of cut texts after a question that names the files.
+- `form-realign` takes several forms (`--form "a.dfm;b.dfm"`) and writes a page and JSON in one run.
 - New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
 - `font-replace`: with an index of the project the preview names the texts the new font would cut or push under another control, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
 
