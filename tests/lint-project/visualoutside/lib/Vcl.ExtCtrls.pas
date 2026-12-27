@@ -17,6 +17,8 @@ type
   end;
   TBevel = class(TGraphicControl)
   end;
+  TIcon = class(TGraphicControl)
+  end;
 
 implementation
 

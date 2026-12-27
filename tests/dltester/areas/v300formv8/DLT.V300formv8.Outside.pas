@@ -31,7 +31,7 @@ type
     /// Silent: a side the parent can grow on, one pixel, a scroll box, a panel that sizes itself, a bevel, a hidden control, an empty end of a
     /// label or check box, a label whose text is not known, a parent or control that code moves, also from another form, a form that sets its
     /// own size, a tied control whose parent was drawn in another size (DesignSize), a rolled-up panel, a control that covers its parent, a page that an
-    /// aligned child proves to be larger, and up to 9 px on a page.</summary>
+    /// aligned child proves to be larger, up to 9 px on a page, a part of a graphic control, an AutoSize label that is wider only with the font of this computer.</summary>
     [Test]
     procedure OutsideParent;
     /// <summary>The message names the control, the parent with its area, the pixels and the edge; a control that lies wholly outside has a sentence
@@ -121,7 +121,7 @@ end;
 procedure TDLTV300VisualOutsideTest.OutsideParent;
 begin
   // positive-control: dfm-control-outside-parent
-  Assert.AreEqual('uBase.HitInBase uDialog.HitClientFixed uDialog.HitOnDialog uGrid.HitPanelLow uGrid.HitPanelWide uHeir.InBase uPages.HitNotWholly uPages.HitPageLow uPages.HitTiedAlike uPart.HitFrameLeft ' +
+  Assert.AreEqual('uBase.HitInBase uDialog.HitClientFixed uDialog.HitOnDialog uGrid.HitPanelLow uGrid.HitPanelWide uHeir.InBase uPages.HitNotWholly uPages.HitOneEdge uPages.HitPageLow uPages.HitPicture uPages.HitTiedAlike uPart.HitFrameLeft ' +
     'uSizeable.HitCheck uSizeable.HitCorner uSizeable.HitDown uSizeable.HitLeft uSizeable.HitText uSizeable.HitTiedRight uSizeable.HitWhollyBelow ' +
     'uSizeable.HitWhollyRight', Reported(FAll));
 end;

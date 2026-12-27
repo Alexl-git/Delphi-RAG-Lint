@@ -27,6 +27,8 @@ show the rest: the parent does not grow along that axis, or the control is tied 
 
 * The parent of a control in a `TDBCtrlGrid` is one of its panels (`PanelWidth` x `PanelHeight`), not the grid.
 * Of a label, static text or check box only the drawn text and the box count; an empty end outside the parent is no loss.
+  With `AutoSize` the stored size counts too: a text that is wider only with the font of this computer is not reported.
+* Another graphic control (an icon, for example) is reported only when it lies wholly outside, because what it draws is not known.
 * One pixel is not reported. The file does not store the size of a tab sheet; it is calculated, so there 10 px are needed, and the message says "about".
 * A control of an ancestor form or a frame is reported there, and in the heir when the heir moves it.
 
@@ -41,5 +43,9 @@ show the rest: the parent does not grow along that axis, or the control is tied 
 * a text that is not known, unless the control lies wholly outside;
 * the class of the parent is not known, for example without a library index.
 
-@@NUMBERS@@
+## Measured on real forms
+
+25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once: 57 different findings in 22 forms from 11 sources; two forms
+have 25 of them. All were read in the form file with the whole chain of parents. 56 are right; one is a gauge that was drawn larger than its form on purpose. Five of the right ones
+look like controls that were left over or parked outside. The forms were read, not opened.
 See also: [texts that do not fit their control](visual-cut).

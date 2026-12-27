@@ -7,8 +7,8 @@ unit DRagLint.V300.VisualOutside;
   the side counts only when that cannot help: the parent keeps its size along the axis, or the control is tied to that side and moves with
   it. The parent is the one the form file names; for a TDBCtrlGrid that is one of its panels.
 
-  WHAT COUNTS AS THE CONTROL. Of a label, static text or check box the drawn text and box, because an empty end of the control is no loss; of
-  every other control its rectangle.
+  WHAT COUNTS AS THE CONTROL. Of a label, static text or check box the drawn text and box, because an empty end of the control is no loss; a
+  graphic control of its own kind only when it lies wholly outside, because what it draws is not known; of every other control its rectangle.
 
   SILENT when the parent scrolls, sizes itself, is rolled up or places its children, when a part of the layout is not known, when code moves or sizes the
   control or anything around it, for a control that covers its parent from edge to edge, and for lines, pictures and bars. }
@@ -286,10 +286,10 @@ begin
 end;
 { ---------- the check ---------- }
 
-{ The part of the control the user is to see. pWholeOnly: the text is not known, so only a control that lies wholly outside is sure. }
+{ The part of the control the user is to see. pWholeOnly: the text or the picture is not known, so only a control that lies wholly outside is sure. }
 function TOutsideCheck.SeenPart(const pForm: TVisualForm; const pObj: TVisualObject; out pWholeOnly: Boolean): TRect;
 begin
-  pWholeOnly:= False;
+  pWholeOnly:= pObj.Facts.Role = vrGraphic;
   Result:= pObj.Bounds.Rect;
   if pObj.Facts.Role not in [vrLabel, vrStaticText, vrDataText, vrCheck] then
     Exit;
@@ -298,6 +298,8 @@ begin
   if pWholeOnly then
     Exit;
   Result:= TRect.Intersect(Place.Ink, Place.Bounds);
+  if Place.AutoSize then { the designer measured it too; a font that is larger here only does not count }
+    Result:= TRect.Intersect(Result, pObj.Bounds.Rect);
   if pObj.Facts.Role = vrCheck then { the box stands at the left, or at the right with taLeftJustify }
     if SameText(pObj.Text('Alignment'), 'taLeftJustify') then
       Result.Right:= Place.Bounds.Right
@@ -350,7 +352,8 @@ begin
   Tall:= False;
   Wholly:= False;
   { larger than its parent on both sides: a border cut off on purpose, such as a combo box in a small panel }
-  if (Part.Left < 0) and (Part.Right > Area.Right + Doubt) or (Part.Top < 0) and (Part.Bottom > Area.Bottom + Doubt) then
+  if (Part.Left <= -PIXELS_OUTSIDE) and (Part.Right >= Area.Right + Doubt + PIXELS_OUTSIDE) or
+    (Part.Top <= -PIXELS_OUTSIDE) and (Part.Bottom >= Area.Bottom + Doubt + PIXELS_OUTSIDE) then
     Exit;
   Look(-Part.Left, Part.Width, 0, anLeft in pObj.Anchors, True, 'left');
   Look(-Part.Top, Part.Height, 0, anTop in pObj.Anchors, False, 'top');

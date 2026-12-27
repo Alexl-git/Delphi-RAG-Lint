@@ -13,6 +13,11 @@ type
     OkCropped: TEdit;
     TiedAlike: TPanel;
     HitTiedAlike: TButton;
+    Icons: TPanel;
+    OkPicture: TIcon;
+    HitOneEdge: TEdit;
+    HitPicture: TIcon;
+    OkLargerHere: TLabel;
     RolledUp: TPanel;
     OkRolledUp: TButton;
     Tabs: TPageControl;

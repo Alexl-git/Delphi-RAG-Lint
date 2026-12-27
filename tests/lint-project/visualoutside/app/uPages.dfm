@@ -32,6 +32,37 @@ object Pages: TPages
       Anchors = [akTop, akRight]
     end
   end
+  object Icons: TPanel
+    Left = 220
+    Top = 80
+    Width = 100
+    Height = 40
+    object OkPicture: TIcon
+      Left = 88
+      Top = 0
+      Width = 16
+      Height = 16
+    end
+    object HitOneEdge: TEdit
+      Left = -1
+      Top = 18
+      Width = 105
+      Height = 21
+    end
+    object HitPicture: TIcon
+      Left = 104
+      Top = 0
+      Width = 16
+      Height = 16
+    end
+    object OkLargerHere: TLabel
+      Left = 2
+      Top = 20
+      Width = 90
+      Height = 13
+      Caption = 'Customer number of the last order'
+    end
+  end
   object RolledUp: TPanel
     Left = 0
     Top = 200
