@@ -23,6 +23,7 @@ verb:extract-method	case	extract-method; extract-method, literals
 verb:extract-superclass	case	extract-superclass; extract-superclass --base-unit
 verb:find-unit	case	find-unit
 verb:font-replace	case	font-replace
+verb:form-realign	case	form-realign; form-realign --undo
 verb:format	case	format
 verb:index	no-source	writes the index database
 verb:init	no-source	writes settings, the manifest and an index

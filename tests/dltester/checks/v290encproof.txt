@@ -221,4 +221,3 @@ TDLV290EncProofLspTest.Rename
 	.unwith, literals
 	.uses-fix
 TDLV290EncProofVerbsTest.Oracle_SeesDamage
-TDLV290EncProofVerbsTest.OwnUnit_MixedLineEnds_KnownLimit

@@ -60,6 +60,14 @@ const
   { a line starting with < as the last argument: the engine reads that file from its standard input }
   MCP_ASK = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}'#13#10 +
     '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"rename_symbol","arguments":{"qname":"BaseU.Target","to":"Renamed","dry_run":false}}}'#13#10;
+  { the button is too narrow for its text; that text has no word, because its width decides how far the button grows }
+  CUT_PAS = 'unit CutU; // ' + ENC_WORD + #13#10#13#10'interface'#13#10#13#10'uses'#13#10'  System.Classes, Vcl.Forms, Vcl.StdCtrls;'#13#10#13#10'type'#13#10'  TCutForm = class(TForm)'#13#10 +
+    '    Edit1: TEdit;'#13#10'    Button1: TButton;'#13#10'    Edit2: TEdit;'#13#10'  end;'#13#10#13#10'implementation'#13#10#13#10'{$R *.dfm}'#13#10#13#10'end.'#13#10;
+  CUT_DFM = 'object CutForm: TCutForm'#13#10'  Caption = ''' + ENC_WORD + ' main'''#13#10'  ClientHeight = 200'#13#10'  ClientWidth = 400'#13#10'  Font.Height = -12'#13#10'  Font.Name = ''Segoe UI'''#13#10'  TextHeight = 15'#13#10 +
+    '  object Edit1: TEdit'#13#10'    Left = 16'#13#10'    Top = 16'#13#10'    Width = 121'#13#10'    Height = 23'#13#10'    Hint = ''' + ENC_WORD + ' before'''#13#10'  end'#13#10 +
+    '  object Button1: TButton'#13#10'    Left = 16'#13#10'    Top = 80'#13#10'    Hint = ''' + ENC_WORD + ' here'''#13#10'    Width = 60'#13#10'    Height = 25'#13#10'    Caption = ''A text that is cut off'''#13#10'  end'#13#10 +
+    '  object Edit2: TEdit'#13#10'    Left = 16'#13#10'    Top = 140'#13#10'    Width = 121'#13#10'    Height = 23'#13#10'    Hint = ''behind ' + ENC_WORD + ''''#13#10'  end'#13#10'end'#13#10;
+  REALIGN = 'form-realign|--db|{D}\p.sqlite|--library-db|{D}\lib.sqlite';
   INDEX_DB = 'index|{D}|--db|{D}\p.sqlite|--library-db|none';
   FACTS = '{"schema": "dl-chart-facts/2", "question": "what-calls", "target": {"id": "n0", "qname": "BaseU.Target"}}';
   GEN_ORM = 'repo|gen-orm|--code-dir|{D}|--no-manifest|--no-backup' + REPO;
@@ -125,6 +133,14 @@ begin
   Add('mcp rename_symbol', [TPair<string, string>.Create('BaseU.pas', BASE_PAS), TPair<string, string>.Create('CallU.pas', CALL_PAS), TPair<string, string>.Create('ask.jsonl', MCP_ASK)],
     [INDEX_DB, 'serve|--db|{D}\p.sqlite|<{D}\ask.jsonl']);
   Add('format', [TPair<string, string>.Create('FmtU.pas', FORMAT_PAS)], ['format|{D}\FmtU.pas|--yadf-path|' + YADF_EXE]);
+  var Classes: TFiles:= [];
+  for var F: TPair<string, string> in FolderOf('lint-project\visualrealign\lib', ['System.Classes.pas', 'Vcl.Controls.pas', 'Vcl.Forms.pas', 'Vcl.StdCtrls.pas']) do
+    Classes:= Classes + [TPair<string, string>.Create('lib\' + F.Key, F.Value)];
+  var Cut: TFiles:= Classes + [TPair<string, string>.Create('app\CutU.pas', CUT_PAS), TPair<string, string>.Create('app\CutU.dfm', CUT_DFM)];
+  var Known: TArray<string>:= ['index|{D}\lib|--db|{D}\lib.sqlite|--library-db|none', 'index|{D}\app|--db|{D}\p.sqlite|--library-db|none', REALIGN + '|--apply'];
+  Add('form-realign', Cut, Known);
+  { taken back, then written again: what --undo gave back is what the second run works on }
+  Add('form-realign --undo', Cut, Known + [REALIGN + '|--undo', REALIGN + '|--apply']);
   Result:= Cases;
 end;
 
