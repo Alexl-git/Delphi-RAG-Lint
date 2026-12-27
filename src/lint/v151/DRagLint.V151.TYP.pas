@@ -119,10 +119,10 @@ uses
 
 class procedure TV151TYPRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_UNRELATED_CAST, 'bug-patterns', 'warning', 'Hard cast between two classes neither of which descends from the other'));
+  ADecls.Add(V151Rule(RULE_UNRELATED_CAST, 'bug-patterns', 'warning', 'Hard cast between two classes neither of which descends from the other', False));
   ADecls.Add(V151Rule(RULE_SELF_INTF_CTOR, 'bug-patterns', 'warning', 'Self handed out as an interface while construction can still free the object'));
   ADecls.Add(V151Rule(RULE_DTOR_NIL_SAFE, 'resource-lifetime', 'warning', 'Destructor dereferences a field that a raising constructor may have left nil'));
-  ADecls.Add(V151Rule(RULE_FREE_WITHOUT_NIL, 'resource-lifetime', 'warning', 'Field freed outside the destructor keeps its dangling reference'));
+  ADecls.Add(V151Rule(RULE_FREE_WITHOUT_NIL, 'resource-lifetime', 'warning', 'Field freed outside the destructor keeps its dangling reference', False));
   ADecls.Add(V151Rule(RULE_OWNERSHIP_UNCLEAR, 'resource-lifetime', 'hint', 'Field created by the class, never freed by it and handed out -- ownership unclear', False));
 end;
 

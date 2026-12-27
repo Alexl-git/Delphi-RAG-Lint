@@ -8,7 +8,7 @@
   "summary": "Reports an override that runs before its constructor, an exception that leaves a callback, a visible dataset loop and three small shapes",
   "intro": "Read this to see what the six rules report, what keeps each of them silent, and what they found in real code before they were added.",
   "help": {
-    "what": "Six lint rules, all OFF by default, no automatic fix. override-reads-field-set-later, exception-escapes-native-callback and dataset-loop-without-disablecontrols follow the calls of a project and run in lint-all only. function-body-omits-result-type, local-string-set-empty-at-start and local-used-only-in-nested-routine read one unit.",
+    "what": "Six lint rules, no automatic fix, OFF by default except local-used-only-in-nested-routine. override-reads-field-set-later, exception-escapes-native-callback and dataset-loop-without-disablecontrols follow the calls of a project and run in lint-all only. function-body-omits-result-type, local-string-set-empty-at-start and local-used-only-in-nested-routine read one unit.",
     "when": "Use the first three once over each project: they find few places, and most of these are defects. Use the other three when you tidy up a unit.",
     "example": "drag-lint lint-all --db App.sqlite --enable override-reads-field-set-later,exception-escapes-native-callback",
     "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."

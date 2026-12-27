@@ -661,7 +661,7 @@ program Shop;
 
 uses
   Vcl.Forms,
-  CustomerForms in 'CustomerForms.pas',
+  CustomerForms in 'CustomerForms.pas' {CustomerForm},
   CustomerData in 'CustomerData.pas';
 
 begin
@@ -734,7 +734,7 @@ program Shop;
 
 uses
   Vcl.Forms,
-  CustomerForms in 'CustomerForms.pas',
+  CustomerForms in 'CustomerForms.pas' {CustomerForm},
   CustomerData in 'CustomerData.pas';
 
 begin
@@ -1040,6 +1040,9 @@ type
     Orders: TClientDataSet;
   end;
 
+var
+  OrderModule: TOrderModule;
+
 implementation
 
 {$R *.dfm}
@@ -1071,6 +1074,9 @@ implementation
 
 {$R *.dfm}
 
+uses
+  OrderData;
+
 end.
 ```
 
@@ -1099,6 +1105,9 @@ implementation
 
 {$R *.dfm}
 
+uses
+  OrderData;
+
 end.
 ```
 
@@ -1126,6 +1135,9 @@ type
 implementation
 
 {$R *.dfm}
+
+uses
+  OrderData;
 
 end.
 ```
@@ -2185,7 +2197,7 @@ Program, package or .dproj marks a unit as the unit of a form, but there is no f
 
 The project says that the unit has a form, and there is no form file. Either the form was removed and the mark stayed, or the form file is missing from the source control.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 
@@ -2451,7 +2463,7 @@ Program lists the unit of a form, frame or data module without the name of the f
 
 The project lists the unit of a form as a plain unit. The program still compiles and runs, but the project no longer says that the unit has a form.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 
@@ -2987,7 +2999,7 @@ An interface variable is assigned a TComponent-like object: \_AddRef does nothin
 
 A component is not reference counted. The interface does not keep it alive and points to freed memory after the owner is gone.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -3219,7 +3231,7 @@ x is T where the static type of x already descends from T: the test only asks wh
 
 Every circle is a shape, so the test only asks whether the reference is nil. Probably another class was meant.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

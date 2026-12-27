@@ -22,6 +22,9 @@ type
     Orders: TClientDataSet;
   end;
 
+var
+  OrderModule: TOrderModule;
+
 implementation
 
 {$R *.dfm}
@@ -53,6 +56,9 @@ implementation
 
 {$R *.dfm}
 
+uses
+  OrderData;
+
 end.
 ```
 
@@ -81,6 +87,9 @@ implementation
 
 {$R *.dfm}
 
+uses
+  OrderData;
+
 end.
 ```
 
@@ -108,6 +117,9 @@ type
 implementation
 
 {$R *.dfm}
+
+uses
+  OrderData;
 
 end.
 ```

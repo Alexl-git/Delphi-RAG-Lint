@@ -1,9 +1,9 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLTV290ProofRulesTest.DatasetLoop
+TDLTV290ProofRulesTest.DefaultsOfTheNewRules
 TDLTV290ProofRulesTest.EmptyAtStart
 TDLTV290ProofRulesTest.FieldSetLater
 TDLTV290ProofRulesTest.NativeCallback
 TDLTV290ProofRulesTest.NestedOnly
-TDLTV290ProofRulesTest.NewRulesAreOff
 TDLTV290ProofRulesTest.NoResultType

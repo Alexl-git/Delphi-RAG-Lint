@@ -130,10 +130,10 @@ begin
   ADecls.Add(V151Rule(EVENT_CALL_RULE, 'bug-patterns', 'warning', 'Event field called without an Assigned check'));
   ADecls.Add(V151Rule(DUP_GUID_RULE, 'bug-patterns', 'warning', 'Two interfaces declare the same GUID'));
   ADecls.Add(V151Rule(DLL_EXPORT_RULE, 'bug-patterns', 'warning', 'Exported routine has no calling convention'));
-  ADecls.Add(V151Rule(MONEY_FLOAT_RULE, 'bug-patterns', 'warning', 'Money amount held as floating point'));
+  ADecls.Add(V151Rule(MONEY_FLOAT_RULE, 'bug-patterns', 'warning', 'Money amount held as floating point', True));
   ADecls.Add(V151Rule(DEFAULT_PARAM_RULE, 'structure', 'hint', 'Parameter with a default value', False)); { OFF by default since 1.68 (DEFAULTS168) -- DefaultReasonFor }
   ADecls.Add(V151Rule(TRIVIAL_ACCESSOR_RULE, 'refactoring', 'hint', 'Accessor method only reads or writes a field', True));
-  ADecls.Add(V151Rule(UNNEEDED_FORWARD_RULE, 'dead-code', 'hint', 'Forward declaration that is not needed', True));
+  ADecls.Add(V151Rule(UNNEEDED_FORWARD_RULE, 'dead-code', 'hint', 'Forward declaration that is not needed', False));
   ADecls.Add(V151Rule(LEGACY_TLIST_RULE, 'modernize', 'hint', 'Non-generic list read through a cast', True));
   ADecls.Add(V151Rule(LEGACY_STACK_QUEUE_RULE, 'modernize', 'hint', 'Non-generic stack or queue read through a cast', False));
 end;
@@ -164,6 +164,25 @@ begin
   Result:= False;
   for var A: TTypeAncestor in ACtx.Store.GetTransitiveAncestors(ASymbolId) do
     if MatchText(A.Name, ['IUnknown', 'IInspectable']) then Exit(True);
+end;
+
+{ 2.9: the two interfaces have a method in common, or one of them has none, so they may describe one interface (ID3DXFont and
+  ID3DX10Font); below a copied GUID stand other methods }
+function MayBeOneInterface(const ACtx: TV151ProjectCtx; const AOne, ATwo: TSymbol): Boolean;
+
+  function MethodsOf(const ASym: TSymbol): TArray<string>;
+  begin
+    Result:= nil;
+    for var Kid: TSymbol in ACtx.Store.FindAllChildSymbols(ASym.Id) do
+      if Kid.Kind in [skMethod, skFunction, skProcedure] then Result:= Result + [LowerCase(Kid.Name)];
+  end;
+
+begin
+  var Others: TArray<string>:= MethodsOf(ATwo);
+  var Own: TArray<string>:= MethodsOf(AOne);
+  Result:= (Own = nil) or (Others = nil);
+  for var Name: string in Own do
+    Result:= Result or MatchStr(Name, Others);
 end;
 
 { 2.9: the unit imports a type library: only an importer writes a dispinterface. }
@@ -213,7 +232,7 @@ begin
       begin
         if (L[I].FileId = L[0].FileId) or IsSameInterface(L[I].Signature, L[I].Name, L[0].Name) then Continue;
         { 2.8: two units that describe an interface of the system or of another product, each under its own name }
-        if DescribesComInterface(ACtx, L[I].Id) and DescribesComInterface(ACtx, L[0].Id) then Continue;
+        if DescribesComInterface(ACtx, L[I].Id) and DescribesComInterface(ACtx, L[0].Id) and MayBeOneInterface(ACtx, L[I], L[0]) then Continue;
         { 2.9: the import of a type library, once for each version of the program it describes }
         if IsTypeLibraryUnit(ACtx.Store.GetFilePath(L[I].FileId)) then Continue;
         var F: TLintFinding:= Default(TLintFinding);
