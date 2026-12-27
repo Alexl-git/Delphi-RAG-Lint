@@ -85,7 +85,17 @@ A form file that begins with `{$IFDEF` or holds one is a template and is silent.
 Twenty-two code bases: applications, open source libraries, the demos and sources that come with RAD Studio, and drag-lint. "Read" is the number of
 findings compared with the source.
 
-@TABLE
+| Rule | Findings | Read | Right |
+|---|---|---|---|
+| `result-record-field-not-set` | 36 | 36 | 34; 23 of them are one Boolean that 23 chart functions of drag-lint never set. Of the other 11 right ones, 3 do no harm: nobody reads the field of that result |
+| `non-ascii-literal-in-ansi-file` | 232 files in 14 code bases | 36 | all |
+| `modal-window-in-synchronize` | 27, over 10 different ways to a window | 27 | the window is there each time; one is on purpose |
+| `regex-compiled-per-call` | 275, of them 272 in drag-lint | 23 | all |
+| `dataset-event-reenters` | 0 | - | 192 handlers call their own dataset; each call stands behind a condition |
+| `comment-in-form-file` | 0 | - | the compiler refuses such a file, so no project that builds has one |
+
+The two wrong ones: a function calls a routine that always raises an exception on that way, and a function keeps in a Boolean which way it
+took. Copies of one code base are counted once.
 
 ## Not built
 
