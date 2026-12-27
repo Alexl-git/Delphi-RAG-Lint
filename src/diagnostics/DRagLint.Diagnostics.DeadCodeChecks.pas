@@ -1012,19 +1012,18 @@ var
       extend, declares the name. A listed name that no index knows may declare anything. }
     function ListedInterfaceAsks(const AMethod: string): Boolean;
 
-      function Asks(const AIndex: ISymbolStore; const AIntf: TSymbol): Boolean;
+      function Asks(const AIndex: ISymbolStore; const AIntf: TSymbol): Boolean;  // dl:ok routine-nesting-depth@9567 -- one question asked of two indexes, used in this routine only
       begin
         for var Sym: TSymbol in AIndex.FindAllChildSymbols(AIntf.Id) do
           if SameText(Sym.Name, AMethod) then Exit(True);
         Result:= False;
         for var Up: TTypeAncestor in AIndex.GetTransitiveAncestors(AIntf.Id) do
-          if not Up.Resolved then
+          if Up.Resolved then
           begin
-            if not MatchText(Up.Name, ['IInterface', 'IUnknown', 'IInvokable', 'IDispatch']) then Exit(True);
-          end
-          else
             for var Sym: TSymbol in AIndex.FindAllChildSymbols(Up.SymbolId) do
               if SameText(Sym.Name, AMethod) then Exit(True);
+          end
+          else if not MatchText(Up.Name, ['IInterface', 'IUnknown', 'IInvokable', 'IDispatch']) then Exit(True);
       end;
 
     begin
@@ -1033,7 +1032,7 @@ var
         if AClassNode.NamedChild(K).NodeType <> 'typeref' then Continue;
         var Listed: string:= Trim(NodeStr(AClassNode.NamedChild(K)));
         Listed:= Copy(Listed, LastDelimiter('.', Listed) + 1, MaxInt);
-        if Pos('<', Listed) > 0 then Exit(True);
+        if Listed.Contains('<') then Exit(True);
         var Known: Boolean:= False;
         for var Index: ISymbolStore in [AStore, ALibStore] do
           if Assigned(Index) then
@@ -1694,7 +1693,7 @@ var
       if (N.NodeType = 'declType') and ARx.IsMatch(NodeStr(N)) then
       begin
         var Name: string:= Trim(NodeStr(N.ChildByField('name')));
-        if (Pos('<', Name) > 0) or SameText(Name, AClass) or not TRegEx.IsMatch(NodeStr(N), '\b(?:function|procedure)\s+' + TRegEx.Escape(AAccessor) + '\b', [roIgnoreCase]) then Exit(True);
+        if Name.Contains('<') or SameText(Name, AClass) or not TRegEx.IsMatch(NodeStr(N), '\b(?:function|procedure)\s+' + TRegEx.Escape(AAccessor) + '\b', [roIgnoreCase]) then Exit(True);
       end;
       Result:= False;
       for var K: Integer:= 0 to N.NamedChildCount - 1 do

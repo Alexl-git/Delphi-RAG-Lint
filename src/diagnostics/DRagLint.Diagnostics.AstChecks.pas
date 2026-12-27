@@ -12143,10 +12143,10 @@ var
     if SameText(Value, 'nil') then Exit;
     AKnown:= True;
     var Place_: TMatch:= TRegEx.Match(Value, PLACE);
-    if not Place_.Success then Exit;
+    var OfOther: Boolean:= TRegEx.IsMatch(TRegEx.Replace(Value, '\bSelf\s*\.', '', [roIgnoreCase]), '[.\[]');
+    if not (Place_.Success and OfOther) then Exit;
     var Name: string:= Place_.Groups[1].Value;
     if LocalTypes.ContainsKey(LowerCase(Value)) or (Place_.Groups.Count <= 2) and TRegEx.IsMatch(Name, MAKERS, [roIgnoreCase]) then Exit;
-    if not TRegEx.IsMatch(TRegEx.Replace(Value, '\bSelf\s*\.', '', [roIgnoreCase]), '[.\[]') then Exit;
     AName := if Place_.Groups.Count <= 2 then Name else '[';
     Result:= True;
   end;

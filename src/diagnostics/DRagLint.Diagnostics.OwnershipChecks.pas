@@ -534,7 +534,7 @@ begin
       if Cls.IsNull or (Cls.NodeType <> 'declClass') then Continue;
       CName:= LowerCase(StripGeneric(Trim(NodeStr(N.ChildByField('name')))));
       { 2.8: a record with a constructor needs no Free. 2.9: filed under its full name (touter.tnode), see IsRecordName }
-      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(FullTypeName(N), True) else FClasses.AddOrSetValue(CName, True);  // dl:ok regex-created-in-loop@8909 -- one short pattern on the head of each declared type of a unit
+      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(FullTypeName(N), True) else FClasses.AddOrSetValue(CName, True);  // dl:ok regex-created-in-loop@37cd -- one short pattern on the head of each declared type of a unit
       Flds.Clear;
       Gather(Cls, ['declField'], Flds);
       for F in Flds do
@@ -570,8 +570,8 @@ begin
       begin
         C:= CallOf(N);
         { 2.9 W52: FGate.Release gives a semaphore back, the object stays }
-        if (C.Recv <> '') and ((C.Meth = 'free') or (C.Meth = 'disposeof') or (C.Meth = 'destroy')
-          or ((C.Meth = 'release') and not (FFieldType.TryGetValue(AClass + '.' + C.Recv, FldType) and MatchText(FldType, GIVEN_BACK_TYPES)))) then
+        var GivesBack: Boolean:= (C.Meth = 'release') and FFieldType.TryGetValue(AClass + '.' + C.Recv, FldType) and MatchText(FldType, GIVEN_BACK_TYPES);
+        if (C.Recv <> '') and MatchStr(C.Meth, ['free', 'disposeof', 'destroy', 'release']) and not GivesBack then
           FHandled.AddOrSetValue(AClass + '|' + C.Recv, True);
       end
       else if N.NodeType = 'exprArgs' then

@@ -3642,7 +3642,7 @@ begin
   if (ARow.SrcLine < 1) or (ARow.SrcLine > Length(Lines)) then Exit;
   var Reads: TMatchCollection:= TRegEx.Matches(Lines[ARow.SrcLine - 1], '(?<![\w.\])])(\w+\s*\.\s*)?(\w+)\s*\.\s*(?:AsString|AsWideString|AsAnsiString)\b', [roIgnoreCase]);
   for var Read: TMatch in Reads do
-    if InRange(ARow.SrcCol, Read.Index, Read.Index + Read.Length) then 
+    if InRange(ARow.SrcCol, Read.Index, Read.Index + Read.Length) then
       Exit(if Read.Groups[1].Length > 0 then AllAreNumbers(Read.Groups[2].Value)
            else MatchText(DeclaredTypeOf(AStore, X, Read.Groups[2].Value), NUMBER_FIELDS));
 end;
@@ -5083,8 +5083,9 @@ begin
   if not Store.Success then Exit(TRegEx.IsMatch(Lines[ARow.DstLine - 1], '\bCommandText' + DIRECTORY, [roIgnoreCase]));
   { the last store into the variable above the sink decides }
   var Name: string:= '(?<![\w.])' + TRegEx.Escape(Store.Groups[1].Value);
+  var IsStore: TRegEx:= TRegEx.Create(Name + '\s*:=', [roIgnoreCase]);
   for var I: Integer:= ARow.DstLine - 1 downto X.ImplStartLine do
-    if TRegEx.IsMatch(Lines[I - 1], Name + '\s*:=', [roIgnoreCase]) then Exit(TRegEx.IsMatch(Lines[I - 1], Name + DIRECTORY, [roIgnoreCase]));
+    if IsStore.IsMatch(Lines[I - 1]) then Exit(TRegEx.IsMatch(Lines[I - 1], Name + DIRECTORY, [roIgnoreCase]));
 end;
 
 { 2.9: the user types the WHOLE statement into a memo and no line on the way joins it with other text: a tool that

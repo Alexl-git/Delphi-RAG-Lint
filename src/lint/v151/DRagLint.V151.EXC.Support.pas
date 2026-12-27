@@ -1853,9 +1853,12 @@ function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: T
   begin
     Result:= False;
     for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
+    begin
       { a constructor under another name (Attach, Open) is another way to make the object, nobody calls it from Create }
-      if (if AHook = '' then (Mem.Kind = AKind) and ((AKind <> skConstructor) or StartsText('Create', Mem.Name) or NoneIsCreate(AIn, AClassId)) else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
+      var OtherWay: Boolean:= (AKind = skConstructor) and (Mem.Kind = AKind) and not StartsText('Create', Mem.Name) and not NoneIsCreate(AIn, AClassId);
+      if (if AHook = '' then (Mem.Kind = AKind) and not OtherWay else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
          and not HasEmptyBody(UnitText(AIn, Mem.FileId), AIn.GetSymbolById(AClassId).Name, Mem.Name) then Exit(True);
+    end;
   end;
 
 begin

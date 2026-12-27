@@ -22,6 +22,7 @@ implementation
 procedure TNamed.Run;
 begin
   OpenGate; // OK unit-missing-from-uses
+  if TMissing.Create = nil then Writeln; // HIT unit-missing-from-uses
 end;
 
 procedure TAlone.Run;

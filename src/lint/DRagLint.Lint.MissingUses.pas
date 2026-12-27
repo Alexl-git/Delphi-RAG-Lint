@@ -290,6 +290,7 @@ type
     HasAnyMember  : Boolean;
     NestedIn      : TArray<string>; { classes that hold a type of this name }
     AnyGeneric    : Boolean;        { a candidate takes type parameters }
+    HasNoType     : Boolean;        { a candidate declares a routine, a variable or a constant }
   end;
 
   TOccurrence = record
@@ -429,11 +430,12 @@ begin
   Result:= True;
   Note(TAstParseCache.InactiveText(AFile, 1, Length(ALines)));
   var Below: Boolean:= False;
+  var TakesIn: TRegEx:= TRegEx.Create('^\s*\{\$I(?:NCLUDE)?\s+''?([^''}]+?)''?\s*\}', [roIgnoreCase]);
   for var L: string in ALines do
   begin
     if SameText(Trim(L), 'interface') then Below:= True;
     if not Below then Continue;
-    var M: TMatch:= TRegEx.Match(L, '^\s*\{\$I(?:NCLUDE)?\s+''?([^''}]+?)''?\s*\}', [roIgnoreCase]);
+    var M: TMatch:= TakesIn.Match(L);
     if not M.Success then Continue;
     var Path: string:= M.Groups[1].Value;
     if ExtractFileExt(Path) = '' then Path:= Path + '.pas';
@@ -760,6 +762,7 @@ var
           Continue;
         end;
         if S.GenericParams <> '' then Result.AnyGeneric:= True;
+        if S.Kind not in [skClass, skInterface, skRecord, skEnum, skTypeAlias, skClassRef] then Result.HasNoType:= True;
         if not MatchText(U, Result.Candidates) then Result.Candidates:= Result.Candidates + [U];
       end;
     Result.Candidates:= PlatformFiltered(Result.Candidates, Used);
@@ -839,7 +842,8 @@ var
     Result:= False;
   end;
 
-  { 2.9 W52: a class above the one of AMethod is known to no index: what stands bare in the method may be a member of it. }
+  { 2.9 W52: a class above the one of AMethod is known to no index: what stands bare in the method may be a member of it. The
+    name of a type (TTable.Create) is not asked: classes seldom declare types, and the unit of TTable is still missing. }
   function HasUnknownAncestor(const AMethod: TSymbol): Boolean;
   begin
     if AMethod.ParentId <= 0 then Exit(False);
@@ -1049,7 +1053,7 @@ begin
         Info:= InfoOf(N);
         if Info.InScope or (Length(Info.Candidates) = 0) then Continue;
       end;
-      if not MatchText(R.Kind, ['type_use']) then
+      if Info.HasNoType and not MatchText(R.Kind, ['type_use']) then
       begin
         var InMethod: Boolean;
         var Holder: TSymbol:= OuterRoutine(R.EnclosingSymbolId, InMethod);

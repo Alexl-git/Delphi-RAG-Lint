@@ -1941,35 +1941,40 @@ function SetUnlessFlagged(const ADeref, ARoutine: TTSNode; const ASrc: TBytes; c
     Result := False;
     if not MatchStr(ATest.Parent.NodeType, ['block', 'statements', 'try']) then Exit;
     var G: string := TRegEx.Escape(AGood);
+    var Plain  : TRegEx := TRegEx.Create('^(if ' + G + ' then (?:begin )?)?' + G + ' ?:= ?([^;]*?) ?;?(?: end)? ?;?$', [roIgnoreCase]);
+    var Trying : TRegEx := TRegEx.Create('^(try) ' + G + ' ?:= ?([^;]*?) ?; ?except (?:on (?:\w+ ?: ?)?Exception do )?' + G + ' ?:= ?False ?;? ?end ?;?$', [roIgnoreCase]);
+    var Changes: TRegEx := TRegEx.Create('(?<![\w.])' + G + ' ?:=|[,(] ?' + G + ' ?[,)]', [roIgnoreCase]);
     var Before: TTSNode := ATest.PrevNamedSibling;
     while not Before.IsNull do
     begin
       var Code: string := CodeOf(Before);
-      var Store: TMatch := TRegEx.Match(Code, '^(if ' + G + ' then (?:begin )?)?' + G + ' ?:= ?([^;]*?) ?;?(?: end)? ?;?$', [roIgnoreCase]);
-      if not Store.Success then
-        Store := TRegEx.Match(Code, '^(try) ' + G + ' ?:= ?([^;]*?) ?; ?except (?:on (?:\w+ ?: ?)?Exception do )?' + G + ' ?:= ?False ?;? ?end ?;?$', [roIgnoreCase]);
+      var Store: TMatch := Plain.Match(Code);
+      if not Store.Success then Store := Trying.Match(Code);
       if Store.Success then
       begin
         if AnswersFor(Store.Groups[2].Value) then Exit(True);
         if not StartsText('if', Store.Groups[1].Value) then Exit;  { only `if Ok then Ok := ..` leaves what Ok said before }
       end
-      else if TRegEx.IsMatch(Code, '(?<![\w.])' + G + ' ?:=|[,(] ?' + G + ' ?[,)]', [roIgnoreCase]) then Exit;
+      else if Changes.IsMatch(Code) then Exit;
       Before := Before.PrevNamedSibling;
     end;
   end;
 
 begin
   Result := False;
+  var IfNot : TRegEx := TRegEx.Create('^if not (\w+) then\b', [roIgnoreCase]);
+  var IfGood: TRegEx := TRegEx.Create('^if (\w+) then\b', [roIgnoreCase]);
+  var IfBad : TRegEx := TRegEx.Create('^if (\w+) then (?:begin )?(?:Continue|Exit|Break|raise\b[^;]*) ?;?(?: end)? ?;?$', [roIgnoreCase]);
   var Child: TTSNode := ADeref;
-  while not Child.IsNull and not (Child = ARoutine) do  // dl:ok nonminimal-bool -- TTSNode declares Equal only, no NotEqual
+  while not Child.IsNull and not (Child = ARoutine) do  // dl:ok nonminimal-bool@ba12 -- TTSNode declares Equal only, no NotEqual
   begin
     var Flag: string := '';
     if MatchStr(Child.NodeType, ['if', 'ifElse']) then
     begin
       var Other: TTSNode := Child.ChildByField('else');
-      var Cond: TMatch := TRegEx.Match(CodeOf(Child), '^if not (\w+) then\b', [roIgnoreCase]);
+      var Cond: TMatch := IfNot.Match(CodeOf(Child));
       if Cond.Success and (Other.IsNull or (ADeref.StartByte < Other.StartByte)) then Flag := Cond.Groups[1].Value;
-      var Good: TMatch := TRegEx.Match(CodeOf(Child), '^if (\w+) then\b', [roIgnoreCase]);
+      var Good: TMatch := IfGood.Match(CodeOf(Child));
       if Good.Success and (Other.IsNull or (ADeref.StartByte < Other.StartByte)) and GoodSaysSet(Child, Good.Groups[1].Value) then Exit(True);
     end;
     var Before: TTSNode := Child.PrevNamedSibling;
@@ -1978,7 +1983,7 @@ begin
       var Code: string := CodeOf(Before);
       if Flag = '' then
       begin
-        var Leaves: TMatch := TRegEx.Match(Code, '^if (\w+) then (?:begin )?(?:Continue|Exit|Break|raise\b[^;]*) ?;?(?: end)? ?;?$', [roIgnoreCase]);
+        var Leaves: TMatch := IfBad.Match(Code);
         if Leaves.Success then Flag := Leaves.Groups[1].Value;
       end
       else if FlagsFailure(Before, Flag) then Exit(True)
@@ -3285,7 +3290,7 @@ const
       if Keeps(M.Value) then Exit(True);
       for var Call: TMatch in TRegEx.Matches(M.Value, '^\s*(?:Self\.)?(\w+)\s*(?:\([^;]*\))?;', Opts) do  // dl:ok regex-created-in-loop@95f4 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
         for var Body: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['procedure', TRegEx.Escape(AClass.Name), Call.Groups[1].Value]), Opts) do
-          if Keeps(Body.Value) then Exit(True);  // dl:ok regex-created-in-loop@3bd1 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+          if Keeps(Body.Value) then Exit(True);
     end;
   end;
 
@@ -6377,9 +6382,9 @@ begin
   if ARoutine.IsNull then Exit(False);
   var From: Integer := Integer(AStore.EndPoint.Row) + 1;
   var Up: TTSNode := AStore.Parent;
-  while not Up.IsNull and not (Up = ARoutine) and not MatchStr(Up.NodeType, ['for', 'foreach', 'while', 'repeat', 'lambda', 'defProc']) do  // dl:ok nonminimal-bool -- TTSNode declares Equal only, no NotEqual
+  while not Up.IsNull and not (Up = ARoutine) and not MatchStr(Up.NodeType, ['for', 'foreach', 'while', 'repeat', 'lambda', 'defProc']) do  // dl:ok nonminimal-bool@bd9e -- TTSNode declares Equal only, no NotEqual
     Up := Up.Parent;
-  if Up.IsNull or not (Up = ARoutine) or TRegEx.IsMatch(NodeStr(ARoutine, ASrc), '\bgoto\b', [roIgnoreCase]) then From := Integer(ARoutine.StartPoint.Row) + 1;  // dl:ok nonminimal-bool -- TTSNode declares Equal only, no NotEqual
+  if Up.IsNull or not (Up = ARoutine) or TRegEx.IsMatch(NodeStr(ARoutine, ASrc), '\bgoto\b', [roIgnoreCase]) then From := Integer(ARoutine.StartPoint.Row) + 1;  // dl:ok nonminimal-bool@7d3b -- TTSNode declares Equal only, no NotEqual
   var Code: string := WithoutCommentsAndTexts(TAstParseCache.InactiveText(AFile, From, Integer(ARoutine.EndPoint.Row) + 1));
   Code := TRegEx.Replace(Code, '(?<![\w.])' + TRegEx.Escape(Trim(AName)) + '\s*:=', ' ', [roIgnoreCase]);
   Result := ContainsWholeIdent(LowerCase(Code), LowerCase(Trim(AName)));

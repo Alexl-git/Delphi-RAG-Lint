@@ -444,7 +444,11 @@ begin
   begin
     Next:= Up.NamedChild(I);
     if Seen and not IsTrivia(Next) then
-      Exit(((Next.NodeType = 'raise') and not InsideOf(['try'])) or (BareWord(Next, 'Break') and not InsideOf(['for', 'foreach', 'while', 'repeat'])) or BareWord(Next, 'Exit') or (CallNameOf(Next) = 'exit'));
+    begin
+      if Next.NodeType = 'raise' then Exit(not InsideOf(['try']));
+      if BareWord(Next, 'Break') then Exit(not InsideOf(['for', 'foreach', 'while', 'repeat']));
+      Exit(BareWord(Next, 'Exit') or (CallNameOf(Next) = 'exit'));
+    end;
     if Next = Stmt then Seen:= True;
   end;
 end;

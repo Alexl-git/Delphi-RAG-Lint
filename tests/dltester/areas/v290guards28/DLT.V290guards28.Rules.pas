@@ -53,7 +53,7 @@ type
     [TestCase('interfaces behind a failure flag', 'w52_nai,12')]
     [TestCase('threads that only ask the application', 'w52_ui,2')]
     [TestCase('number fields and directory searches', 'w52_sql,6')]
-    [TestCase('uses clauses of other builds', 'w52_uses,5')]
+    [TestCase('uses clauses of other builds', 'w52_uses,6')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 
