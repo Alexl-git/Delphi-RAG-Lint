@@ -91,7 +91,7 @@ begin
       if MatchStr('--project', pArgs) and MatchStr('--apply', pArgs) then WithCompiler(procedure begin R:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True); end)
       else if pArgs[High(pArgs)].StartsWith('<') then R:= TDLProcess.RunStdIn(pExe, Copy(pArgs, 0, High(pArgs)), pArgs[High(pArgs)].Substring(1), pDir, RUN_LIMIT_MS, True)
       else R:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True);
-      if R.TimedOut then raise ETimeout.CreateFmt('TIME LIMIT, no verdict (%d ms of processor time in %d ms: next to none = it waited for something): %s', [R.CpuMs, R.ElapsedMs, string.Join(' ', pArgs)]);
+      if R.TimedOut then raise ETimeout.CreateFmt('TIME LIMIT, no verdict (%d ms of processor time in %d ms: next to none = it waited for something): %s [%s]', [R.CpuMs, R.ElapsedMs, string.Join(' ', pArgs), R.StdErr.Trim]);
       Result.Code:= R.ExitCode;
       Result.Text:= R.StdOut + R.StdErr;
       Last:= Result.Text;
