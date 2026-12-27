@@ -15445,9 +15445,10 @@ begin
     if Ids.Count = 0 then Exit;
     FillDepRoutines(Ids);
     { 2.10 R1: every ref of the routine, not only what AddDependentRefs names: the next step of a receiver chain and the
-      arguments of a call lean on the binding that moved as well. }
-    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT id FROM refs ' +
-                  'WHERE enclosing_symbol_id IN (SELECT id FROM temp.dl_dep_routines)');
+      arguments of a call lean on the binding that moved as well. `permissive` keeps to what AddDependentRefs names. }
+    if AdditionsHatch = 'permissive' then AddDependentRefs
+    else FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT id FROM refs ' +
+                       'WHERE enclosing_symbol_id IN (SELECT id FROM temp.dl_dep_routines)');
     FConn.ExecSQL('INSERT INTO temp.dl_scope_follow(r) SELECT r FROM temp.dl_scope_refs ' +
                   'WHERE r NOT IN (SELECT r FROM temp.dl_scope_done)');
   finally
