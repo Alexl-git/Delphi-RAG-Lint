@@ -45,7 +45,7 @@ show the rest: the parent does not grow along that axis, or the control is tied 
 
 ## Measured on real forms
 
-25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once: 57 different findings in 22 forms from 11 sources; two forms
-have 25 of them. All were read in the form file with the whole chain of parents. 56 are right; one is a gauge that was drawn larger than its form on purpose. Five of the right ones
+25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once: 58 different findings in 22 forms from 11 sources; two forms
+have 25 of them. 55 were read in the form file with the whole chain of parents; three are in binary form files and were judged by the message. 57 are right; one is a gauge that was drawn larger than its form on purpose. Five of the right ones
 look like controls that were left over or parked outside. The forms were read, not opened.
 See also: [texts that do not fit their control](visual-cut).
