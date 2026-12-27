@@ -477,7 +477,7 @@ end;
 
 { 2.10 R6: sets the guard page of the stack again. Without it the next overflow of the thread ends the process at once.
   0 = it could not be set. }
-function _resetstkoflw: Integer; cdecl; external 'msvcrt.dll' name '_resetstkoflw';
+function _resetstkoflw: Integer; cdecl; external 'ucrtbase.dll' name '_resetstkoflw';
 
 class function TRuleGuard.MustPass(const AError: Exception; const AFile: string): Boolean;
 begin
