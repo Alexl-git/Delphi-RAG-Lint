@@ -22,7 +22,6 @@ type
     FFx: TC4Fx;
     FStore, FLib: ISymbolStore;
     function Reader(const pTable: string): IVisualClasses;
-    function DefaultOf(const pFacts: TVisualClassFacts; const pName: string): string;
   public
     [SetupFixture] procedure SetupFixture;
     [TearDownFixture] procedure TearDownFixture;
@@ -186,7 +185,7 @@ begin
   Result:= TVisualClassFactsReader.Create(FStore, FLib, Table);
 end;
 
-function TDLV300ClassFactsTest.DefaultOf(const pFacts: TVisualClassFacts; const pName: string): string;
+function DefaultOf(const pFacts: TVisualClassFacts; const pName: string): string;
 begin
   if not pFacts.DefaultOf(pName, Result) then Result:= '';
 end;
