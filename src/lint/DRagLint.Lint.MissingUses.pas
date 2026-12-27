@@ -336,11 +336,12 @@ begin
   { 2.9: the values of an enumeration without a name, 'ItemType: (itString, itSep);' }
   for var Block: TMatch in TRegEx.Matches(string.Join(#10, ALines), ':\s*\((\s*[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+\s*)\)\s*[;)]') do
     for var Value: string in Block.Groups[1].Value.Split([',']) do ANames.AddOrSetValue(LowerCase(Trim(Value)), True);
+  var QuotedText: TRegEx:= TRegEx.Create('''[^'']*''');
   var DeclaredName: TRegEx:= TRegEx.Create('([A-Za-z_][A-Za-z0-9_]*)(?=(\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*\s*:(?!=))');
   for var L: string in ALines do
   begin
     if not L.Contains(':') then Continue;
-    var S: string:= if L.Contains('''') then TRegEx.Replace(L, '''[^'']*''', '''''') else L;
+    var S: string:= if L.Contains('''') then QuotedText.Replace(L, '''''') else L;
     var C: Integer:= Pos('//', S);
     if C > 0 then S:= Copy(S, 1, C - 1);
     for var M: TMatch in DeclaredName.Matches(S) do
