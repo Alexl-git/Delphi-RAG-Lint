@@ -41,6 +41,9 @@ type
       FWrites: TObjectDictionary<string, TList<TCodeWrite>>;
       FFormNames: TDictionary<string, Boolean>;
       FDefaultStyle: Boolean;
+      { by the path of the form file; nil = cannot be read; not assigned when every ForEach reads again }
+      FKept: TObjectDictionary<string, TVisualForm>;
+    function ReadForm(const pPath: string): TVisualForm;
     procedure LoadWrites;
     procedure AddWrite(const pPath, pReceiver: string);
     function HandedOn(const pUnit, pName: string): Boolean;
@@ -54,8 +57,11 @@ type
     destructor Destroy; override;
     /// <summary>Calls pVisit for every form, frame and data module that could be read, in the order of the files. A form file that
     /// cannot be read, and a form whose ancestor cannot be read, is left out.</summary>
-    /// <param name="pVisit">Gets the form with its layout calculated; the form is freed afterwards.</param>
+    /// <param name="pVisit">Gets the form with its layout calculated. It is freed afterwards, or after KeepForms given to the next
+    /// ForEach: a rule that changes a form must put it back.</param>
     procedure ForEach(const pVisit: TVisualVisit);
+    /// <summary>From now on ForEach keeps the forms for the next one, for several rules in one lint-all. Costs memory.</summary>
+    procedure KeepForms;
     /// <summary>Is a finding about this object to be made in this form? One of an ancestor form or a frame is made there.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">An object of it.</param>
@@ -179,6 +185,7 @@ end;
 
 destructor TVisualRun.Destroy;
 begin
+  FKept.Free; { before the tree the forms are made from }
   FMerge.Free;
   FTree.Free;
   FFormNames.Free;
@@ -227,27 +234,44 @@ begin
   end;
 end;
 
+procedure TVisualRun.KeepForms;
+begin
+  if FKept = nil then
+    FKept:= TObjectDictionary<string, TVisualForm>.Create([doOwnsValues]);
+end;
+
+{ nil for a form that cannot be read. }
+function TVisualRun.ReadForm(const pPath: string): TVisualForm;
+begin
+  if (FKept <> nil) and FKept.TryGetValue(pPath, Result) then
+    Exit;
+  try
+    Result:= FMerge.Read(pPath);
+  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-27 FORM-V6: documented on ForEach, a form that cannot be read is left out
+    on EDfmReadError do  // a template or a damaged file: nothing is known about this form, the others are checked
+      Result:= nil;
+  end;
+  if FKept <> nil then
+    FKept.Add(pPath, Result);
+end;
+
 procedure TVisualRun.ForEach(const pVisit: TVisualVisit);
 begin
   for var Source in FTree.Forms do
   begin
     if Length(Source.Objects) = 0 then
       Continue;
-    var Form: TVisualForm;
-    try
-      Form:= FMerge.Read(Source.Path);
-    except  // dl:ok try-except-swallowed@7265 -- REVIEWED 2026-12-27 FORM-V6: documented on ForEach, a form that cannot be read is left out
-      on EDfmReadError do  // a template or a damaged file: nothing is known about this form, the others are checked
-        Continue;
-    end;
+    var Form:= ReadForm(Source.Path);
+    if Form = nil then
+      Continue;
     try
       pVisit(Form);
     finally
-      Form.Free;
+      if FKept = nil then
+        Form.Free;
     end;
   end;
 end;
-
 function Decides(const pName: string): Boolean;
 begin
   Result:= False;
@@ -423,7 +447,10 @@ begin
     Exit(GShared);
   Result:= TVisualRunHold.Create(pCtx);
   if GSharing then
+  begin
+    Result.Run.KeepForms;
     GShared:= Result;
+  end;
 end;
 
 end.
