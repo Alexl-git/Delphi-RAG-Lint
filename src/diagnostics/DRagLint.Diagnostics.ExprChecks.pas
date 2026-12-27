@@ -417,6 +417,8 @@ var
   Src     : TBytes;
   Findings: TList<TLintFinding>;
   Oracle  : ITypeOracle;
+  OldHead : TRegEx;           { misleading-indentation: a block head in a comment }
+  HaveOldHead: Boolean;
   OracleTried: Boolean;
 
   procedure EmitAt(const ANode: TTSNode; const ARuleId, AMessage, ASeverity: string);
@@ -677,7 +679,8 @@ var
     T: string;
   begin
     { 2.9: a block head that was commented out left its body where it stood }
-    var LOldHead: TRegEx:= TRegEx.Create('^\s*(?://|\{)\s*(?:begin|else|(?:if|while|for|with)\b.*\b(?:then|do))\s*\}?\s*$', [roIgnoreCase, roMultiLine]);
+    if not HaveOldHead then OldHead:= TRegEx.Create('^\s*(?://|\{)\s*(?:begin|else|(?:if|while|for|with)\b.*\b(?:then|do))\s*\}?\s*$', [roIgnoreCase, roMultiLine]);
+    HaveOldHead:= True; { once for the file: this routine runs for every node of the tree }
     for I:= 0 to AParent.NamedChildCount - 1 do
     begin
       Stmt:= AParent.NamedChild(I);
@@ -703,7 +706,7 @@ var
       { 2.8 PREC28-B: a block below an IFDEF line is often indented by one level more }
       var Between: string:= TEncoding.ANSI.GetString(PF.RawSrc, Integer(Stmt.EndByte), Integer(Nxt.StartByte) - Integer(Stmt.EndByte));
       if Between.Contains('{$') then Continue;
-      if LOldHead.IsMatch(Between) then Continue;
+      if OldHead.IsMatch(Between) then Continue;
       if IndentDeeper(Indent, IKind, NextIndent, NKind) then
       begin
         { The statement before the if and the block's first statement both sit where Nxt sits, so the if is the mis-indented one: blame it, not its aligned sibling. }
@@ -760,6 +763,8 @@ begin
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
+  OracleTried:= False;
+  HaveOldHead:= False;
   Findings:= TList<TLintFinding>.Create;
   try
     Visit(PF.Tree.RootNode);

@@ -68,6 +68,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - RAD Studio plugin: when Windows gives no thread for the engine connection, the real error is reported instead of an access violation.
 - LSP proxy: changing the project while the index is built again can no longer disturb hover, completion and definition.
 - RAD Studio could freeze for ever when a command opened a file at the end of a run (its minimap waited for the thread that waited for the plugin). Files are opened from the message loop now.
+- RAD Studio could stand still for 10 seconds and show "Unexpected wait result 4" when a command of the plugin ended with a box or a dialog, for example **Fix with drag-lint** answered with No. The boxes and dialogs open from the message loop now.
+- A file saved while another index run was writing, for example the one that starts when a project opens, stayed out of the index until the next save. The plugin now repeats the reindex until the other run has ended.
 - The hover at the cursor stays beside the Help Insight window of RAD Studio 13; before, it covered it or closed after 1.5 seconds.
 - Auto-Document Whole Project works again: it stopped with exit code 1, because the engine refuses to index a folder into the index of a project. It asks before it writes. The index is refreshed after Format Whole Project with YADF too.
 - "Commands sent but never handled" and "What changed in the unit dependencies" ask for the second index; before, the menu could only refuse.
@@ -81,6 +83,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Conversion rule-book editor: the class list and the Glyph dialog are readable in the dark style.
 
 ### Command line and MCP server
+- `allow` and `rules disable --scope line` no longer write a comment into a form file (`.dfm`, `.fmx`, `.xfm`): up to 2.8 such a form did not compile until the comment was deleted. They name the command for the unit instead; the quick fix **Mark as reviewed** is not offered in a form file.
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
 - **New command `routine-history --db <db>`:** who changed each routine last and when, how many commits and people its lines come from, and the lines not committed; git and hg. The answer is kept beside the index, so a second run reads only changed files. `--no-names` prints letters.
 - `repo regen-plan` writes the saved none records as `35-none-records.sql`; `repo regen-build` adds each one that the loaded rows do not have; `repo regen-verify` wants it in the new database. Plans without none records are unchanged.
@@ -110,6 +113,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all --jobs <n>` (1 to 32) looks at the files in n processes; the report is the same as with one. Fewer start when free memory is short, with a warning; a process that fails ends the run with exit code 2. A value that is no number from 1 to 32 is refused; before, it was ignored. With `--timings` the run also names the number of processes and their peak memory.
 - `lint-all --config <file>`: when that file declares no projects and so hides the ones of the workspace file, stderr and the notice `other-project-indexes` name the projects that were not asked.
 - `lint-all --jobs <n>` also shares the project-wide rules and the taint rules among the processes. Measured on the engine project (1,100 files) with 8 processes: 299 seconds instead of 585.
+- `lint` of one large unit reads the uses clauses once instead of again for every question. The largest unit of the engine project (one file, measured alternately with 2.8.0): 80 seconds instead of 91.
 - `repo update-orm` is about 20 times as fast for a table with some 250 columns (108 seconds before, 5 now). The written units are the same.
 - `document --since` without a repository, or with a failing git or hg, says on stderr which folder gets no dates and why. The exit code is unchanged.
 - `routine-history` ends with exit 2 and the reason when a git or hg call fails. Before, it was exit 0 or 1 with the reason among the notes.

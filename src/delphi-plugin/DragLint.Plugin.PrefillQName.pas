@@ -15,7 +15,7 @@ uses
 /// <param name="pIdent">Identifier at the caret; empty skips the query.</param>
 /// <param name="pDone">Receives the qualified name, or pIdent itself when the name is ambiguous, unknown, the
 /// query failed or timed out. Always called exactly once, on the main thread.</param>
-/// <remarks>Synchronize, not Queue: nothing stays queued if the package unloads. Call from the main thread.</remarks>
+/// <remarks>From the message loop: it may open a box; dropped if the package unloads. Call from the main thread.</remarks>
 procedure PrefillQNameThen(const pExe, pDb, pIdent: string; const pDone: TProc<string>);
 
 implementation
@@ -24,7 +24,8 @@ uses
   System.Classes,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.SymbolRow,
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.MessageLoop;
 
 const
   { One exact-name query: longer than this is hung. }
@@ -50,7 +51,7 @@ begin
         on E: Exception do Output:= '';
       end;
       var Q: string:= ParseUniqueQName(Output);
-      TThread.Synchronize(TThread.CurrentThread,
+      RunInMessageLoopFromThread(
         procedure
         begin
           pDone(if Q <> '' then Q else pIdent);
