@@ -121,7 +121,7 @@ begin
     'repo|seed-fb|--ddl|{D}\ormgen24.sql' + REPO, 'repo|upgrade-orm-headers|--code-dir|{D}|--no-backup|--no-manifest' + REPO]);
   Add('repo gen-param-array', FolderOf('fieldrepo\paramarray\proj', ['uFolders.pas', 'uFolders.dfm', 'uTestHelper.pas', 'uTestHelper.dfm', 'PaDemo.dpr', 'PaDemo.dproj']),
     ['repo|gen-param-array|--project|{D}\PaDemo.dproj|--all|--platform|win64|--apply|--no-backup']);
-  Add('migrate-reports', [TPair<string, string>.Create('old.csv', REPORT_CSV)], ['migrate-reports|{D}\old.csv']);
+  Add('migrate-reports', [TPair<string, string>.Create('report.txt', REPORT_CSV)], ['migrate-reports|{D}\report.txt']);
   Add('mcp rename_symbol', [TPair<string, string>.Create('BaseU.pas', BASE_PAS), TPair<string, string>.Create('CallU.pas', CALL_PAS), TPair<string, string>.Create('ask.jsonl', MCP_ASK)],
     [INDEX_DB, 'serve|--db|{D}\p.sqlite|<{D}\ask.jsonl']);
   Add('format', [TPair<string, string>.Create('FmtU.pas', FORMAT_PAS)], ['format|{D}\FmtU.pas|--yadf-path|' + YADF_EXE]);

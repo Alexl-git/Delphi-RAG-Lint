@@ -226,8 +226,15 @@ const
   PLAIN_FACTS = 'facts.json';
   HEX_LEN = 4;
   REPO_TEXT = '.txt';
+  { a saved report: a text of the user, not an export }
+  REPORT_NAME = 'report.txt';
   MANIFEST = 'm.json';
-  WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj.csv';
+  WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj';
+
+function IsRepoText(const pName: string): Boolean;
+begin
+  Result:= SameText(ExtractFileExt(pName), REPO_TEXT) and not SameText(ExtractFileName(pName), REPORT_NAME);
+end;
 
 function EncWord(pKind: TEncKind): string;
 begin
@@ -462,7 +469,7 @@ function TEncProof.Execute(pPlace: TEncPlace; const pMake: TFunc<string, string,
   begin
     Result:= TState.Create;
     for var F: string in TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories) do
-      if (WRITTEN.Contains(LowerCase(ExtractFileExt(F))) and (ExtractFileExt(F) <> '')) or SameText(ExtractFileName(F), MANIFEST) then Result.Add(LowerCase(Copy(F, Length(pDir) + 2)), TFile.ReadAllBytes(F));
+      if (WRITTEN.Contains(LowerCase(ExtractFileExt(F))) and (ExtractFileExt(F) <> '')) or MatchText(ExtractFileName(F), [MANIFEST, REPORT_NAME]) then Result.Add(LowerCase(Copy(F, Length(pDir) + 2)), TFile.ReadAllBytes(F));
   end;
 
 begin
@@ -549,7 +556,7 @@ begin
     function(pName, pText: string): TBytes
     begin
       if SameText(pName, FCase.AsciiFile) then pText:= pText.Replace(ENC_WORD, 'plain');
-      if SameText(ExtractFileExt(pName), REPO_TEXT) then pText:= pText.Replace(#13#10, #10);
+      if IsRepoText(pName) then pText:= pText.Replace(#13#10, #10);
       Result:= TEncoding.ASCII.GetBytes(pText);
     end, ENC_WORD, FTwinWatch);
   FTwins.Add(pPlace, Result);
@@ -685,7 +692,7 @@ begin
     function(pName, pText: string): TBytes
     begin
       { a text export of a field repository is ASCII with escapes in every form }
-      if SameText(ExtractFileExt(pName), REPO_TEXT) then Result:= TEncoding.ASCII.GetBytes(WithWord(pText, Escaped(Word)).Replace(#13#10, #10))
+      if IsRepoText(pName) then Result:= TEncoding.ASCII.GetBytes(WithWord(pText, Escaped(Word)).Replace(#13#10, #10))
       else if (PLAIN.Contains(LowerCase(ExtractFileExt(pName))) and (ExtractFileExt(pName) <> '')) or SameText(ExtractFileName(pName), PLAIN_FACTS) then Result:= TEncoding.ASCII.GetBytes(pText)
       else if MatchText(ExtractFileExt(pName), ['.dproj', '.json']) and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
       else if SameText(pName, FCase.AsciiFile) then Result:= TEncoding.ASCII.GetBytes(pText.Replace(ENC_WORD, 'plain'))
