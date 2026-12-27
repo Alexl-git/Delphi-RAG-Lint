@@ -1382,7 +1382,7 @@ begin
 end;
 
 { 2.9: names, lower case, of the fields of the record AType that are counted; nil when the record is not known. }
-function TMemRun.ManagedFieldsOf(const AType: string): TArray<string>;
+function TMemRun.ManagedFieldsOf(const AType: string): TArray<string>;  // dl:ok deep-nesting@4d4b -- REVIEWED 2026-12-26 GUARDS28: two stores, their symbols, their fields; each level is one lookup
 var
   Names: TArray<string>;
 
@@ -1717,11 +1717,9 @@ begin
   CheckAnsiApi(N);
 end;
 
-{ raw-memory-leak and handle-leak: a local that receives memory or a handle and is neither released
-  nor handed on anywhere in the routine (nested routines included). }
 { 2.9: a value of AType, a name written in the file AFileId of the index AIn, can keep a pointer: a class, an interface, a pointer, or a
   record with a field of such a type. }
-function TMemRun.CanHoldPointer(const AType: string; const AIn: ISymbolStore; AFileId: Int64; ADepth: Integer): Boolean;
+function TMemRun.CanHoldPointer(const AType: string; const AIn: ISymbolStore; AFileId: Int64; ADepth: Integer): Boolean;  // dl:ok deep-nesting@f986 -- REVIEWED 2026-12-26 GUARDS28: two stores, their symbols, their fields; each level is one lookup
 begin
   var T: string:= LowerCase(TRegEx.Replace(AType, '\s+|<.*$', ''));
   T:= Copy(T, LastDelimiter('.', T) + 1, MaxInt);
@@ -1750,6 +1748,8 @@ begin
   Result:= not Known and TRegEx.IsMatch(Trim(AType), '^(?:\w+\.)*(?:P[A-Z]|I[A-Z][a-z]|T(?!Handle|Bytes|DateTime|Array)[A-Z])');
 end;
 
+{ raw-memory-leak and handle-leak: a local that receives memory or a handle and is neither released
+  nor handed on anywhere in the routine (nested routines included). }
 procedure TMemRun.CheckRoutineLeaks(const ADef: TTSNode);
 type
   TAlloc = record
@@ -1964,7 +1964,7 @@ var
     Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
-        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@9fc6 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@93e5 -- REVIEWED 2026-12-26 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
   end;
 
   { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected. 2.9: AAlloc was, into that DC, and each object
@@ -1985,7 +1985,7 @@ var
           if SameText(Made.Name, Sel.Groups[1].Value) then
           begin
             if Sel.Index < Del.Index then Last:= Made.Name;
-            if not ContainsText(Chosen, ',' + Made.Name + ',') then Chosen:= Chosen + Made.Name + ',';
+            if not ContainsText(Chosen, ',' + Made.Name + ',') then Chosen:= Chosen + Made.Name + ',';  // dl:ok concat-in-loop@354b -- REVIEWED 2026-12-26 GUARDS28: a handful of short names; a builder would add noise
           end;
       if (Last = AAlloc.Name) or (ContainsText(Chosen, ',' + AAlloc.Name + ',') and (Dels >= Chosen.CountChar(',') - 1)) then Exit(True);
     end;
@@ -2014,7 +2014,7 @@ var
   end;
 
   { True when the occurrence O of the variable releases it or hands it on. }
-  function ReleasedOrEscapes(const O: TTSNode; const AAlloc: TAlloc): Boolean;  // dl:ok too-many-exit-points@e3f3 -- REVIEWED 2026-11-14 v151 MEM: escape walker; each exit is one way the allocation is released or escapes, guard clauses read better than a flag
+  function ReleasedOrEscapes(const O: TTSNode; const AAlloc: TAlloc): Boolean;  // dl:ok too-many-exit-points@45be, cyclomatic-complexity@2659 -- REVIEWED 2026-11-14 v151 MEM: escape walker; each exit is one way the allocation is released or escapes, guard clauses read better than a flag; REVIEWED 2026-12-26 GUARDS28: one early exit for each way a block or handle leaves the routine
   var
     P, Child, Args: TTSNode;
     Nm, Pre: string;

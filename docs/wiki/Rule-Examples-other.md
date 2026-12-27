@@ -226,7 +226,7 @@ S := S + X inside a loop is O(n^2) -- each '+' allocates a new string. Accumulat
 
 Every + may copy the whole text once more. With a hundred lines nobody notices, with a hundred thousand the program stands still.
 
-Default: ON, info. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, info. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -407,7 +407,7 @@ Halt/ExitProcess in a unit ends the whole process from code no caller can see --
 
 Halt inside a unit ends the whole program from a place the caller cannot see. No caller can report the problem, save data or try something else.
 
-Default: ON, warning. The code uses `System.SysUtils`.
+Default: OFF, warning. The code uses `System.SysUtils`.
 
 **Wrong**
 

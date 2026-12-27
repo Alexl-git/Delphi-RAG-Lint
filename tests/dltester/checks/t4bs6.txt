@@ -283,7 +283,7 @@
 	.raise-in-hash-or-tostring has firing controls (2 >= 2)
 	.raise-in-hash-or-tostring silent elsewhere in RaiseHash (2 FIRE line(s))
 	.rules lists dunitx-expected-exception-without-fail (other, warning, enabled=false)
-	.rules lists file-exists-toctou (security, hint, enabled=true)
+	.rules lists file-exists-toctou (security, hint, enabled=false)
 	.rules lists inline-declaration-captured-by-anonymous (bug-patterns, warning, enabled=false)
 	.rules lists monitor-wait-not-in-loop (concurrency, warning, enabled=false)
 	.rules lists raise-in-hash-or-tostring (bug-patterns, warning, enabled=false)

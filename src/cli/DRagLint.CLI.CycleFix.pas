@@ -304,6 +304,7 @@ uses
   DRagLint.Core.FileTime,
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
   System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math, Winapi.Windows,
+  DRagLint.CLI.CycleNamesakes,  // 2.9 W42C: a unit name that fits several indexed files is refused
   DRagLint.CLI.CycleOwners,     // 2.9 W3-6: the other projects that hold a changed unit
   DRagLint.CLI.LibraryMarker,   // IsLibraryPendingNote: the note the verification does not compare
   DRagLint.CLI.LibraryReady,    // PlatformOfDproj: the project's active Platform (ruling a3)
@@ -427,6 +428,12 @@ begin
           if GetEnvironmentVariable('DRAGLINT_CYCLEFIX_REINDEXED') <> '' then
             'the file is still stale after a re-index: another process writes it' else
             'the file changed after it was indexed; reindex the project (drag-lint index --project ...) and retry', 0));
+    { 2.9 W42C: a unit outside the group that the plan edits (a user of it) may have a namesake too }
+    for var P in pView.TouchedPaths do
+    begin
+      var Twins:= AmbiguousStems(pStore, [ChangeFileExt(ExtractFileName(StringReplace(P, '/', '\', [rfReplaceAll])), '')]);
+      if Twins <> '' then L.Add(MakeRefusal('ambiguous-target', P, Twins, 0));
+    end;
     Result:= L.ToArray;
   finally
     L.Free;
@@ -2976,6 +2983,14 @@ begin
   Result:= CExitError; { the exit code the kept-scratch note prints when an exception leaves this code }
   var Opts: TCycleFixOptions:= pOpts;
   Opts.Platform:= CycleFixPlatform(pOpts); { ruling a3: every build, child run and JSON echo use ONE platform }
+  { 2.9 W42C: the plan knows units by name; two indexed files of one name = the wrong one could be written }
+  var Namesakes:= CycleNamesakeText(pStore, pSccs,
+    if pOpts.CycleGiven then pOpts.CycleIndex else if pOpts.UnitStem <> '' then GroupOfUnit(pSccs, pOpts.UnitStem) else 0, {AEveryGroup=}False);
+  if Namesakes <> '' then
+  begin
+    ReportError(Opts, 'cycles --fix: ' + Namesakes + ' -- nothing written; index the project alone (index --project <x.dproj> --db <db> --rebuild)');
+    Exit(CExitError);
+  end;
   { 1.52 (owner ruling B9b): neither switch = R3 for a group it breaks, the planner for every other group; --part
     always names the planner's parts }
   if (not Opts.HubSurface) and (not Opts.NoHubSurface) and (Opts.Part = '') then

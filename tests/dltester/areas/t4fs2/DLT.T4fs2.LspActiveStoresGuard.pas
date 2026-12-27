@@ -85,6 +85,7 @@ begin
     Idx(Fx, 'B', DbB);
     Idx(Fx, 'lib', DbL);
     FRec.Add('SETUP: three fixture indexes built', FileExists(DbA) and FileExists(DbB) and FileExists(DbL));
+    Fx.Put('S\drag-lint-lint.json', '{ "enabled": ["empty-procedure-body"] }');
     Fx.Put('S\S.dlcontext.json', '{"schema":1,"project":' + TT4fRpc.JStr(Fx.P('S\S.dpr')) + ',"platform":"Win64","config":"Debug","projectDb":' +
       TT4fRpc.JStr(DbB) + ',"source":{"file":' + TT4fRpc.JStr(Fx.P('S\S.dpr')) + ',"sha1":""}}');
     var FileS: string:= Fx.P('S\uShared.pas');

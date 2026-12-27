@@ -1,6 +1,6 @@
 # Constructor order, native callbacks, dataset loops and three shapes of one unit
 
-Since 2.9. Six rules, all **OFF** by default and without an autofix. Switch one on with `--enable <id>` or in the
+Since 2.9. Six rules without an autofix. `local-used-only-in-nested-routine` is **ON** by default; the other five are **OFF**. Switch one on with `--enable <id>` or in the
 configuration, or run it alone:
 
 ```text

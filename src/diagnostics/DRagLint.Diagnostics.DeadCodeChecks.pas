@@ -234,9 +234,11 @@ uses
   DRagLint.Core.TextBlocks
   , System.RegularExpressions
   , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
+  , DRagLint.Hover.Renderer { ParseSignatureParams }
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
-  , TreeSitter;
+  , TreeSitter
+  , DRagLint.Lint.InReach;
 
 const
   { a routine body of one statement that raises, or calls a routine named Raise.. }
@@ -1717,6 +1719,24 @@ var
     Result:= TRegEx.IsMatch(NodeStr(ABody), '\basm\b[\s\S]*?\b' + AName + '\b', [roIgnoreCase]);
   end;
 
+  { 2.9 GUARDS28: the project calls the method AName of this unit, and names it nowhere else: it is no event handler, so its
+    parameter list is its own. Without a reference, or with one that is no call (OnWork := Work), it may be a handler. }
+  function OnlyCalled(const AName: string): Boolean;
+  begin
+    Result:= False;
+    if AStore = nil then Exit;
+    for var Sym: TSymbol in AStore.FindSymbolsByNameAnyCase(AName) do
+      if (Sym.FileId = AFileId) and (Sym.Kind in [skMethod, skFunction, skProcedure]) then
+        for var Ref: TReference in AStore.FindReferencesTo(Sym.Id) do
+          if SameText(Ref.Kind, 'call') then Result:= True else Exit(False);
+  end;
+
+  { 2.9 GUARDS28: a property of the unit reads or writes through the routine AName }
+  function IsAccessor(const AName: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src), '\b(read|write)\s+' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
+  end;
+
   procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@3e4a, cognitive-complexity@cf7a -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     HdrNode   : TTSNode;
@@ -1813,15 +1833,15 @@ var
           if Integer(FANId.StartByte) >= FATyStart then Continue;
           if SameText(Trim(NodeStr(FANId)), 'Sender') then Exit;
           { 2.8 PREC28-B: WorkBegin(ASender: TObject; ..) in the naming style of Indy }
-          if MatchText(Trim(NodeStr(FANId)), ['ASender', 'pSender']) and SameText(Trim(NodeStr(FATy)), 'TObject') then Exit;
+          if MatchText(Trim(NodeStr(FANId)), ['ASender', 'pSender']) and SameText(Trim(NodeStr(FATy)), 'TObject') and not OnlyCalled(BareName) then Exit;
           Break; { only check the first name identifier }
         end;
       end;
     end;
 
     { 2.8 PREC28-B: the body only refuses (`RaiseReadOnly;`, `raise ENotSupportedException...`): the parameters belong to
-      the signature the property or the ancestor asks for }
-    if TRegEx.IsMatch(NodeStr(BodyNode), REFUSING_BODY_RX, [roIgnoreCase]) then Exit;
+      the signature the property asks for. What an ancestor or an interface asks for is in ContractMethods. }
+    if TRegEx.IsMatch(NodeStr(BodyNode), REFUSING_BODY_RX, [roIgnoreCase]) and (IsAccessor(BareName) or not OnlyCalled(BareName)) then Exit;
 
     { Count all identifiers in the entire defProc subtree (including header).
       A parameter name appearing only in the header decl counts as 1; any use
@@ -2578,12 +2598,42 @@ var
     Result:= (TypeTxt <> '') and (not TypeTxt.Contains('string'));
   end;
 
+  { 2.9 GUARDS28: AName is a bare LoadFromFile / SaveToFile in a method of a string list that has no method of that name of its
+    own, nor has a class between it and TStrings: the call runs the one of TStrings, as Self.LoadFromFile would. }
+  function RunsMethodOfStrings(const AName: TTSNode): Boolean;
+
+    function DeclaredBelowStrings(const AIndex: ISymbolStore; const AClass: string): Boolean;
+    begin
+      Result:= False;
+      if AIndex = nil then Exit;
+      for var Sym: TSymbol in AIndex.FindSymbolsByNameAnyCase(Trim(NodeStr(AName))) do
+      begin
+        var Owner: string:= if Sym.ParentId > 0 then AIndex.GetSymbolById(Sym.ParentId).Name else '';
+        if (Owner = '') or MatchText(Owner, ['TStrings', 'TStringList']) then Continue;
+        if SameText(Owner, AClass) or (Reader.Descends(AClass, Owner) = tdYes) then Exit(True);
+      end;
+    end;
+
+  begin
+    Result:= False;
+    if Reader = nil then Exit;
+    var Routine: TTSNode:= AName;
+    while not Routine.IsNull and (Routine.NodeType <> 'defProc') do Routine:= Routine.Parent;
+    if Routine.IsNull then Exit;
+    var Full: string:= Trim(NodeStr(Routine.ChildByField('header').ChildByField('name')));
+    var Dot: Integer:= LastDelimiter('.', Full);
+    if Dot = 0 then Exit;
+    var Cls: string:= Copy(Full, 1, Dot - 1);
+    Result:= ((Reader.Descends(Cls, 'TStrings') = tdYes) or (Reader.Descends(Cls, 'TStringList') = tdYes))
+      and not DeclaredBelowStrings(AStore, Cls) and not DeclaredBelowStrings(ALibStore, Cls);
+  end;
+
   { default-encoding-io: the receiver's STATIC type from the index, when it settles the question. tdYes (descends from TStrings) = text, so the call is reported even when the type's name lacks "string"; tdNo = a binary loader (TPicture, TMemoryStream), not reported. Any other outcome keeps ReceiverIsKnownNonText. }
   function ReceiverIsNonText(const AEnt: TTSNode): Boolean;
   var Recv: TTSNode; Leaf: string;
   begin
     { 2.8: a bare LoadFromFile / SaveToFile calls the enclosing class's own method; the I/O is inside that method. }
-    if (not AEnt.IsNull) and (AEnt.NodeType = 'identifier') and MatchText(Trim(NodeStr(AEnt)), ['LoadFromFile', 'SaveToFile']) then Exit(True);
+    if (not AEnt.IsNull) and (AEnt.NodeType = 'identifier') and MatchText(Trim(NodeStr(AEnt)), ['LoadFromFile', 'SaveToFile']) then Exit(not RunsMethodOfStrings(AEnt));
     { 2.8: a cast names the type: TPicture(Dest).LoadFromFile(..) }
     if (not AEnt.IsNull) and (AEnt.NodeType = 'exprDot') and (AEnt.ChildByField('lhs').NodeType = 'exprCall')
       and MatchText(Trim(NodeStr(AEnt.ChildByField('lhs').ChildByField('entity'))), ['TPicture', 'TGraphic', 'TBitmap', 'TIcon', 'TMetafile']) then Exit(True);
@@ -4480,6 +4530,30 @@ var
       CreditResultFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
   end;
 
+  { 2.9 GUARDS28: the routine ACall runs takes argument AIndex by value or as const, in every declaration of its name the file
+    can mean, so the call cannot write it. A character array goes by its address into a pointer; FreeAndNil declares const and
+    clears what it gets. }
+  function CallOnlyReads(const ACall: TTSNode; AIndex: Integer): Boolean;
+  begin
+    Result:= False;
+    var Entity: TTSNode:= ACall.ChildByField('entity');
+    if Entity.NodeType <> 'identifier' then Exit;
+    var Name: string:= Trim(NodeStr(Entity));
+    if MatchText(Name, ['Write', 'WriteLn', 'Length', 'High', 'Low', 'SizeOf', 'Ord', 'Assigned']) then Exit(True);
+    if SameText(Name, 'FreeAndNil') then Exit;
+    for var Index: ISymbolStore in [AStore, ALibStore] do
+      if Index <> nil then
+        for var Sym: TSymbol in BareInReach(Index, if Index = AStore then AFileId else 0, Index.FindSymbolsByNameAnyCase(Name)) do
+        begin
+          if Sym.Kind not in [skMethod, skFunction, skProcedure] then Exit(False);
+          var Params: TArray<TParamPart>:= ParseSignatureParams(Sym.Signature);
+          if AIndex > High(Params) then Continue; { an overload with fewer parameters }
+          if MatchText(Params[AIndex].Modifier, ['var', 'out']) or (Params[AIndex].TypeText = '')
+             or TRegEx.IsMatch(Params[AIndex].TypeText, '^(\^|P[A-Z]|Pointer$)') then Exit(False);  // dl:ok regex-created-in-loop@0a08 -- REVIEWED 2026-12-26 GUARDS28: a few declarations of one name; TRegEx keeps the pattern beside its use
+          Result:= True;
+        end;
+  end;
+
   { 2.8 PREC28-B: a private field is visible in its whole unit, so any code of the unit may write it: another class
     (`FTree.FLock := True`, `Inc(Conn.FCount)`), a descendant (`FClosed := True` in a class that has no field of that
     name) or a unit routine inside `with`. ProcessDefProcs sees only the methods of the declaring class; this walk
@@ -4598,7 +4672,7 @@ var
       var ArgsN: TTSNode:= ANode.ChildByField('args');
       if not ArgsN.IsNull then
         for var A:= 0 to ArgsN.NamedChildCount - 1 do
-          CreditTarget(ArgsN.NamedChild(A));
+          if not CallOnlyReads(ANode, A) then CreditTarget(ArgsN.NamedChild(A));
     end;
     for var I:= 0 to ANode.NamedChildCount - 1 do
       CreditForeignWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps, Owner, ResIdx);

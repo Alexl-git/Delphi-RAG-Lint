@@ -1481,7 +1481,7 @@ var
     var After : string:= Copy(ASrc.Masked, M.Index + M.Length, 200);
     var Loader: TMatch:= TRegEx.Match(Before, LOADER_RE, [roIgnoreCase]);
     var CallEnd: Integer:= PosEx(';', ASrc.Masked, M.Index);
-    Result:= TRegEx.IsMatch(Before, IMPORT_BEFORE_RE, [roIgnoreCase]) or TRegEx.IsMatch(After, IMPORT_AFTER_RE, [roIgnoreCase])
+    Result:= TRegEx.IsMatch(Before, IMPORT_BEFORE_RE, [roIgnoreCase]) or TRegEx.IsMatch(After, IMPORT_AFTER_RE, [roIgnoreCase])  // dl:ok boolean-expression-complexity@1704 -- REVIEWED 2026-12-26 GUARDS28: one alternative for each harmless shape
       or (Loader.Success and StartsText('Register', Loader.Value) and M.Value.StartsWith('T'))
       or (Loader.Success and ContainsText(Copy(ASrc.Raw, From + Loader.Index - 1, CallEnd - From - Loader.Index + 1), '''' + M.Value + ''''))
       or (TRegEx.IsMatch(After, DECLARED_RE, [roIgnoreCase]) and not InBody(False));
@@ -1551,11 +1551,11 @@ begin
   var Seen: string:= ',';
   while (Cls <> '') and not ContainsText(Seen, ',' + Cls + ',') do
   begin
-    Seen:= Seen + Cls + ',';
+    Seen:= Seen + Cls + ',';  // dl:ok concat-in-loop@f90a -- REVIEWED 2026-12-26 GUARDS28: a handful of short names; a builder would add noise
     var Decl: TMatch:= TRegEx.Match(ASrc.Masked, '\b' + TRegEx.Escape(Copy(Cls, LastDelimiter('.', Cls) + 1, MaxInt))
       + '\s*=\s*(?:packed\s+)?(?:class|record|object)\b(?!\s*;)\s*(?:abstract\s*|sealed\s*)?(?:\(\s*(\w+))?([\s\S]*?)\bend\s*;', [roIgnoreCase]);
     if not Decl.Success then Exit(False);
-    if TRegEx.IsMatch(Decl.Groups[2].Value, '\b(?:procedure|function)\s+' + AName + '\b', [roIgnoreCase]) then Exit(True);
+    if TRegEx.IsMatch(Decl.Groups[2].Value, '\b(?:procedure|function)\s+' + AName + '\b', [roIgnoreCase]) then Exit(True);  // dl:ok regex-created-in-loop@0c55 -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     Cls:= Decl.Groups[1].Value;
   end;
   Result:= False;
@@ -1593,14 +1593,14 @@ begin
         TRegEx.IsMatch(ASrc.Masked, '\b' + FirstArg + '\b\s*(?:,\s*\w+\s*)*:\s*(?:System\.)?(?:TextFile|Text|TStreamWriter|TTextWriter|TStringWriter)\b', [roIgnoreCase])) then Continue;
     if HasOwn then
     begin
-      if TRegEx.IsMatch(Copy(ASrc.Masked, Max(1, M.Index - MAX_COUNT_ARG), Min(M.Index - 1, MAX_COUNT_ARG)), '\b(?:procedure|function)\s+$', [roIgnoreCase]) then Continue;
+      if TRegEx.IsMatch(Copy(ASrc.Masked, Max(1, M.Index - MAX_COUNT_ARG), Min(M.Index - 1, MAX_COUNT_ARG)), '\b(?:procedure|function)\s+$', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@e199 -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
       Skip:= False;
       for R in ASrc.Routines do
         if (R.BodyPos <= M.Index) and (M.Index < R.BodyEnd) and IsOwnRoutineAt(ASrc, R.Name, M.Groups[1].Value) then Skip:= True;
       if Skip then Continue;
     end;
     { 2.8 PREC28-B: Write(X, SizeOf(X)) hands a buffer and its length to a stream (a method, or with Stream do); a text in front is blank here }
-    Skip:= SameText(M.Groups[1].Value, 'Write') and (FirstArg <> '') and TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);  // dl:ok regex-created-in-loop@aecc -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+    Skip:= SameText(M.Groups[1].Value, 'Write') and (FirstArg <> '') and TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^(?:\s*,\s*(?:System\.)?SizeOf\s*\(|\)\s*\^\s*,)', [roIgnoreCase]);  // dl:ok regex-created-in-loop@6b00 -- REVIEWED 2026-12-26 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     { 2.9: so does Write(P^, Count) and Write(Buf, 2) or Write(Buf, StrLen(Buf) + 1); a literal in front is a text }
     Skip:= Skip or (SameText(M.Groups[1].Value, 'Write') and Buffer.IsMatch(FirstArg + Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG)));
     Blocks:= ASrc.Enclosing(M.Index + 1);

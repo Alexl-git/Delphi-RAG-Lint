@@ -51,9 +51,9 @@ type
     /// OnCreate, for a dataset without a grid, and for a loop that does not step.</summary>
     [Test]
     procedure DatasetLoop;
-    /// <summary>The new rules are OFF: a lint-all without --enable does not report them.</summary>
+    /// <summary>A lint-all without --enable reports local-used-only-in-nested-routine and none of the other new rules.</summary>
     [Test]
-    procedure NewRulesAreOff;
+    procedure DefaultsOfTheNewRules;
   end;
 
 implementation
@@ -179,10 +179,12 @@ begin
 end;
 
 // positive-control: the other tests see the findings of the same project with the rules named
-procedure TDLTV290ProofRulesTest.NewRulesAreOff;
+procedure TDLTV290ProofRulesTest.DefaultsOfTheNewRules;
 begin
   var Plain: string:= TDLEngine.Run(Arguments(['lint-all', '--quiet']), FWork).StdOut;
-  for var R: string in ALL_RULES do Assert.AreEqual('', FindingLines(Plain, R), R);
+  for var R: string in ALL_RULES do
+    if R = RULE_NESTED then Assert.AreNotEqual('', FindingLines(Plain, R), R + ' is ON since 2.9')
+    else Assert.AreEqual('', FindingLines(Plain, R), R);
   Assert.IsTrue(Length(Plain) > SHOWN_CHARS, 'the default run reports something');
 end;
 

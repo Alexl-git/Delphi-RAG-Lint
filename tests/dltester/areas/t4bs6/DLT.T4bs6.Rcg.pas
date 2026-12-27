@@ -94,11 +94,13 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.RuleCounts,
   DLT.TwinKit,
   DLT.T3s1.Common;
 
@@ -292,6 +294,7 @@ begin
     begin
       var Hit: Integer:= 0;
       var Ok: Boolean:= False;
+      var IsOn: Boolean:= C.OnNow and not MatchText(C.Id, RULES_OFF_SINCE_29);  { the runs get those rules by --enable, the catalogue says OFF }
       if J <> nil then
       begin
         var Rs: TJSONValue:= J.FindValue('rules');
@@ -300,10 +303,10 @@ begin
             if R.GetValue<string>('id', '') = C.Id then
             begin
               Inc(Hit);
-              Ok:= (R.GetValue<string>('category', '') = C.Cat) and (R.GetValue<string>('default_severity', '') = C.Sev) and (R.GetValue<Boolean>('default_enabled', False) = C.OnNow);
+              Ok:= (R.GetValue<string>('category', '') = C.Cat) and (R.GetValue<string>('default_severity', '') = C.Sev) and (R.GetValue<Boolean>('default_enabled', False) = IsOn);
             end;
       end;
-      pRec.Add('rules lists ' + C.Id + ' (' + C.Cat + ', ' + C.Sev + ', enabled=' + (if C.OnNow then (if pTitleCase then 'True' else 'true') else (if pTitleCase then 'False' else 'false')) + ')', (Hit = 1) and Ok);
+      pRec.Add('rules lists ' + C.Id + ' (' + C.Cat + ', ' + C.Sev + ', enabled=' + (if IsOn then (if pTitleCase then 'True' else 'true') else (if pTitleCase then 'False' else 'false')) + ')', (Hit = 1) and Ok);
     end;
   finally
     J.Free;

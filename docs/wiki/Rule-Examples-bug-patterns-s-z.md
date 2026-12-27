@@ -38,15 +38,15 @@ One variable passed to two parameters that can change it
 
 Both parameters are the same variable inside the routine, so writing one changes the other while it is still needed.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
 ```pascal
 procedure Split(ATotal: Integer; var ALeft, ARight: Integer);
 begin
-  ALeft := ATotal div 2;
-  ARight := ATotal - ALeft;
+  ALeft := ALeft + ATotal div 2;
+  ARight := ARight + ATotal - ATotal div 2;
 end;
 
 function Half(ATotal: Integer): Integer;
@@ -61,8 +61,8 @@ end;
 ```pascal
 procedure Split(ATotal: Integer; var ALeft, ARight: Integer);
 begin
-  ALeft := ATotal div 2;
-  ARight := ATotal - ALeft;
+  ALeft := ALeft + ATotal div 2;
+  ARight := ARight + ATotal - ATotal div 2;
 end;
 
 function Half(ATotal: Integer): Integer;
@@ -396,7 +396,7 @@ Sleep() on the main thread freezes the VCL UI. Use TTimer for delays or TThread.
 
 Sleep on the main thread stops the message loop: the window does not paint and Windows marks it as not responding.
 
-Default: ON, warning. The code uses `System.SysUtils, Vcl.Forms, Vcl.ExtCtrls`.
+Default: OFF, warning. The code uses `System.SysUtils, Vcl.Forms, Vcl.ExtCtrls`.
 
 **Wrong**
 
@@ -961,7 +961,7 @@ Destructive act gated on a file-existence check (a failed stat answers False)
 
 FileExists answers False also when the file cannot be checked, for example on a network drive that is gone for a moment. Then the code destroys the data it meant to keep.
 
-Default: ON, warning. The code uses `System.SysUtils`.
+Default: OFF, warning. The code uses `System.SysUtils`.
 
 **Wrong**
 
@@ -1036,7 +1036,7 @@ TStream.Read/Write result ignored -- a short transfer goes unnoticed; check the 
 
 Read may return fewer bytes than asked for, at the end of a file or on a pipe. The rest of the buffer keeps old data.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -2316,7 +2316,7 @@ Hard cast between two classes neither of which descends from the other
 
 The two classes have no common line of descent, so the cast makes one object look like something it is not. Its fields then read wrong memory.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

@@ -1,6 +1,6 @@
 # Seven rules about names, parameters, calls and directives of one unit
 
-Since 2.9. All seven are **OFF** by default and have no autofix. Switch one on with `--enable <id>` or in the
+Since 2.9. They have no autofix. `var-param-could-be-out` is **ON** by default and needs an index; the other six are **OFF**. Switch one on with `--enable <id>` or in the
 configuration, or run it alone:
 
 ```text

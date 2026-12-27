@@ -119,6 +119,49 @@ end;
 var
   GTempCounter: Integer;
 
+/// Renames pFrom over pTo in one step: a reader finds the old file or the new one at every moment. MoveFileEx takes the old name
+/// away first and gives the new file that name after it: on a busy machine the file was missing for a moment (2 of 25 runs of the
+/// save race test). False with the last error set when it did not work; where the file system has no such rename, MoveFileEx does it.
+function SwapIn(const pFrom, pTo: string): Boolean;
+type
+  { FILE_RENAME_INFO of the Windows SDK, with the flags of FileRenameInfoEx }
+  TRenameInfo = record
+    Flags     : DWORD  ;
+    Root      : THandle;
+    NameLength: DWORD  ;
+    Name      : array[0..0] of Char;
+  end;
+  PRenameInfo = ^TRenameInfo;
+const
+  RENAME_INFO_EX    = TFileInfoByHandleClass(22);
+  REPLACE_IF_EXISTS = 1;
+  POSIX_SEMANTICS   = 2;
+begin
+  var Err: DWORD:= ERROR_NOT_SUPPORTED;
+  var Source: THandle:= CreateFile(PChar(pFrom), GENERIC_WRITE or _DELETE, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING, 0, 0);
+  if Source <> INVALID_HANDLE_VALUE then
+  try
+    FlushFileBuffers(Source);
+    var Target: string:= ExpandFileName(pTo);
+    var Buffer: TBytes;
+    SetLength(Buffer, SizeOf(TRenameInfo) + Length(Target) * SizeOf(Char)); { zeroed: the name ends with #0 }
+    var Info: PRenameInfo:= PRenameInfo(Buffer);
+    Info.Flags:= REPLACE_IF_EXISTS or POSIX_SEMANTICS;
+    Info.NameLength:= Length(Target) * SizeOf(Char);
+    Move(PChar(Target)^, Info.Name, Info.NameLength);
+    if SetFileInformationByHandle(Source, RENAME_INFO_EX, Info, Length(Buffer)) then Exit(True);
+    Err:= GetLastError;
+  finally
+    CloseHandle(Source);
+  end;
+  if (Err = ERROR_ACCESS_DENIED) or (Err = ERROR_SHARING_VIOLATION) then
+  begin
+    SetLastError(Err);
+    Exit(False);
+  end;
+  Result:= MoveFileEx(PChar(pFrom), PChar(pTo), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH);
+end;
+
 procedure WriteFileAtomic(const APath: string; const ABytes: TBytes);
 const
   WAIT_MS  = 5000; { another saver's rename or a reader holds the target for milliseconds }
@@ -128,7 +171,7 @@ begin
   try
     TFile.WriteAllBytes(Tmp, ABytes);
     var Start: UInt64:= GetTickCount64;
-    while not MoveFileEx(PChar(Tmp), PChar(APath), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) do
+    while not SwapIn(Tmp, APath) do
     begin
       var Err: Cardinal:= GetLastError;
       var Attr: Cardinal:= GetFileAttributes(PChar(APath));

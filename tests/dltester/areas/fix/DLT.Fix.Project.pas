@@ -109,7 +109,7 @@ uses
   DLT.FX;
 
 const
-  DISABLED = 'missing-doc,doc-drift,unused-global';
+  DISABLED = 'missing-doc,doc-drift,unused-global,var-param-could-be-out';
 
 procedure TDLFixProjectTest.ResetFixture;
 begin

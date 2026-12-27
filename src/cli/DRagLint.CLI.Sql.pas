@@ -62,6 +62,7 @@ uses
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
   DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded,
   DRagLint.Sql.StoppableFunctions, { instr, replace and trim on a long value, inside the time cap }
+  DRagLint.Sql.Deadline,           { LIKE, GLOB and every other call that nothing can stop }
   FireDAC.Phys.SQLiteWrapper;
 
 const
@@ -164,6 +165,8 @@ function DoSql(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@02f
 const
   DEFAULT_ROW_CAP    = 200  ;
   DEFAULT_TIMEOUT_MS = 10000;
+  DEADLINE_GRACE_MS  = 500; { how long SQLite may take to stop by itself before the process is ended }
+  EXIT_STOPPED       = 2;
 var
   DbPath   : string            ;
   SqlText  : string            ;
@@ -321,9 +324,11 @@ begin
         run -- proceeding would be a silent downgrade of the only control that
         blocks ATTACH. }
       Guard:= nil;
+      var Deadline: TSqlDeadline:= nil;
       try
         try
           Guard:= TSqlGuard.Create(Conn, TimeoutMs);
+          Deadline:= TSqlDeadline.Create(Cardinal(TimeoutMs) + DEADLINE_GRACE_MS, 'ERROR: stopped -- ' + Guard.CapMessage, EXIT_STOPPED);
           { SQLite asks the guard between its steps, never inside a function: one instr on a long value ran past the cap. }
           var Native: TSQLiteDatabase:= TObject(Conn.CliObj) as TSQLiteDatabase;
           Functions:= TStoppableSqlFunctions.Create(Native, Native.Limits[LIMIT_LENGTH],
@@ -430,6 +435,7 @@ begin
 
         ElapsedMs:= Guard.ElapsedMs;
       finally
+        Deadline.Free; { first: the answer is written after this block }
         Guard.Free;
       end; // try
     finally
