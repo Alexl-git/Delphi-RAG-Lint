@@ -94,6 +94,9 @@ begin
       AddLines(Text, 'bad', 'Cannot be applied as it is: ', [pObstacle]);
     AddLines(Text, 'muted', 'Size: ', [pSizeText]);
     AddLines(Text, 'muted', '', pPlan.Notes);
+    AddLines(Text, if pPlan.Visual.NewFindings > 0 then 'warn' else 'muted', 'Form check: ', [if pPlan.Visual.Checked
+      then Format('%d text(s) are cut with the new font and are not cut now, in %d form(s) that take it', [pPlan.Visual.NewFindings, pPlan.Visual.Forms])
+      else 'not run, ' + pPlan.Visual.Why]);
     Text.Append('<h2>Places</h2>' + LF);
     for var Change in pPlan.Changes do
       AddPlace(Text, Change, pPlan.Request.ToFont);

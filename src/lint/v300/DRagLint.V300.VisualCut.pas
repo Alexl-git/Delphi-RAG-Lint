@@ -17,7 +17,9 @@ interface
 uses
   System.Generics.Collections,
   DRagLint.Core.Model,
-  DRagLint.V151.Api;
+  DRagLint.V151.Api,
+  DRagLint.V300.VisualRun,
+  DRagLint.Visual.Simulate;
 
 const
   /// <summary>Rule id: the text of a label or static text is cut.</summary>
@@ -38,6 +40,11 @@ type
     /// <returns>One finding per control, on its line in the form file; one 'info' finding 'NOT RUN' when the class table is
     /// missing or damaged.</returns>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+    /// <summary>The two rules for one form at a time, as SimulateChange needs them.</summary>
+    /// <param name="pRun">The forms of the project; not owned, must live longer than the result.</param>
+    /// <param name="pRules">The ids to report; an empty list = both.</param>
+    /// <returns>The check. A control whose text cannot be judged is given to TVisualLook.AddNotJudged with the reason.</returns>
+    class function CheckOf(const pRun: TVisualRun; const pRules: TArray<string> = nil): IVisualCheck; static;
   end;
 
 implementation
@@ -51,7 +58,6 @@ uses
   System.RegularExpressions,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
-  DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts,
   DRagLint.Visual.Model,
   DRagLint.Visual.Text,
@@ -85,16 +91,26 @@ type
     Lost: Integer;
   end;
 
-  TCheck = class
+  TCutCheck = class(TInterfacedObject, IVisualCheck)
   strict private
-    FCtx: TV151ProjectCtx;
     FRun: TVisualRun;
-    FFindings: TList<TLintFinding>;
-    procedure CheckForm(const pForm: TVisualForm);
-    procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
+    FRules: TArray<string>;
+    procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
     function CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TCut): string;
   public
-    constructor Create(const pCtx: TV151ProjectCtx);
+    constructor Create(const pRun: TVisualRun; const pRules: TArray<string>);
+    procedure Look(const pForm: TVisualForm; const pLook: TVisualLook);
+  end;
+
+  { The check as a visit of lint-all. }
+  TProjectCheck = class
+  strict private
+    FRun: TVisualRun;
+    FCheck: IVisualCheck;
+    FFindings: TList<TLintFinding>;
+    procedure CheckForm(const pForm: TVisualForm);
+  public
+    constructor Create(const pCtx: TV151ProjectCtx; const pRules: TArray<string>);
     destructor Destroy; override;
     function Run: TArray<TLintFinding>;
   end;
@@ -249,35 +265,67 @@ end;
 
 { ---------- the check ---------- }
 
-constructor TCheck.Create(const pCtx: TV151ProjectCtx);
+constructor TCutCheck.Create(const pRun: TVisualRun; const pRules: TArray<string>);
 begin
   inherited Create;
-  FCtx:= pCtx;
-  FFindings:= TList<TLintFinding>.Create;
-  FRun:= TVisualRun.Create(pCtx);
+  FRun:= pRun;
+  FRules:= pRules;
+  if FRules = nil then
+    FRules:= [RULE_TEXT_CUT, RULE_CAPTION_CUT];
 end;
 
-destructor TCheck.Destroy;
+procedure TCutCheck.Look(const pForm: TVisualForm; const pLook: TVisualLook);
 begin
+  for var Obj in pForm.Objects do
+    if (Obj.Facts.Role in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) and FRun.BelongsTo(pForm, Obj) then
+      CheckObject(pForm, Obj, pLook);
+end;
+
+constructor TProjectCheck.Create(const pCtx: TV151ProjectCtx; const pRules: TArray<string>);
+begin
+  inherited Create;
+  FFindings:= TList<TLintFinding>.Create;
+  FRun:= TVisualRun.Create(pCtx);
+  FCheck:= TCutCheck.Create(FRun, pRules);
+end;
+
+destructor TProjectCheck.Destroy;
+begin
+  FCheck:= nil;
   FRun.Free;
   FFindings.Free;
   inherited;
 end;
 
-function TCheck.Run: TArray<TLintFinding>;
+function TProjectCheck.Run: TArray<TLintFinding>;
 begin
   FRun.ForEach(CheckForm);
   Result:= FFindings.ToArray;
 end;
 
-procedure TCheck.CheckForm(const pForm: TVisualForm);
+procedure TProjectCheck.CheckForm(const pForm: TVisualForm);
 begin
-  for var Obj in pForm.Objects do
-    if (Obj.Facts.Role in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) and FRun.BelongsTo(pForm, Obj) then
-      CheckObject(pForm, Obj);
+  var Look:= TVisualLook.Create;
+  try
+    FCheck.Look(pForm, Look);
+    for var Found in Look.Findings do
+    begin
+      var Finding:= Default(TLintFinding);
+      Finding.RuleId:= Found.Rule;
+      Finding.Severity:= HINT;
+      Finding.FilePath:= Found.Path;
+      Finding.StartLine:= Found.Line;
+      Finding.StartCol:= 1;
+      Finding.EndLine:= Found.Line;
+      Finding.EndCol:= 1;
+      Finding.Message:= Found.Text;
+      FFindings.Add(Finding);
+    end;
+  finally
+    Look.Free;
+  end;
 end;
-
-function TCheck.CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TCut): string;
+function TCutCheck.CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TCut): string;
 begin
   var Pixels:= pForm.PixelsPerInch.Value;
   var OwnFont: Boolean:= (pPlace.Font.From = pObj) or ((pObj.StyleController <> nil) and (pPlace.Font.From = pObj.StyleController));
@@ -294,40 +342,37 @@ begin
   Result:= if (pCut.Kind = ckRows) and (pPlace.Size.Lines = 1) then 'the control is lower than a line of its font' else 'text length';
 end;
 
-procedure TCheck.CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
+procedure TCutCheck.CheckObject(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
 begin
   var IsLabel: Boolean:= pObj.Facts.Role in [vrLabel, vrStaticText];
   var Rule:= if IsLabel then RULE_TEXT_CUT else RULE_CAPTION_CUT;
-  if not FCtx.Wants(Rule) or DrawnOtherwise(pObj) or not IsFixedText(pObj.Text('Caption')) then
+  if not MatchStr(Rule, FRules) or DrawnOtherwise(pObj) or not IsFixedText(pObj.Text('Caption')) then
     Exit;
   var Place:= FRun.PlaceOf(pForm, pObj);
-  if not Place.Known or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+  if not Place.Known or not pObj.Bounds.Known then
+  begin
+    pLook.AddNotJudged(Rule, pObj, if Place.Known then pObj.Bounds.Why else Place.Why);
     Exit;
+  end;
   var Across: Boolean:= not Place.AutoSize or MatchText(pObj.Align, ['alTop', 'alBottom', 'alClient']);
   var Down: Boolean:= (pObj.Facts.Role <> vrGroup) and (not Place.AutoSize or MatchText(pObj.Align, ['alLeft', 'alRight', 'alClient']));
-  if not (Across or Down) then
+  if pObj.Bounds.Rect.IsEmpty or not (Across or Down) then
     Exit;
   if Place.AutoSize then
     UseStoredSize(Place, pObj);
   if IsCxLabel(pObj) then
     UseCxRoom(Place, pObj);
   if BreaksWords(Place, pObj) then
+  begin
+    pLook.AddNotJudged(Rule, pObj, 'a word is wider than the control and is broken; the number of lines is not measured');
     Exit;
+  end;
   var Cut:= CutOf(Place, Place.Size, Across, Down);
   if (Cut.Kind = ckNone) or FRun.ChangedInCode(pForm, pObj) then
     Exit;
-  var Finding:= Default(TLintFinding);
-  Finding.RuleId:= Rule;
-  Finding.Severity:= HINT;
-  Finding.FilePath:= pForm.Path;
-  Finding.StartLine:= pObj.Line;
-  Finding.StartCol:= 1;
-  Finding.EndLine:= pObj.Line;
-  Finding.EndCol:= 1;
-  Finding.Message:= Format('%s (%s, %s): %s. Font: %s. Cause: %s.', [if pObj.Key <> '' then pObj.Key else NOUNS[pObj.Facts.Role], pObj.ClsName,
+  pLook.Add(TVisualFinding.Make(Rule, pForm, pObj, Format('%s (%s, %s): %s. Font: %s. Cause: %s.', [if pObj.Key <> '' then pObj.Key else NOUNS[pObj.Facts.Role], pObj.ClsName,
     if Place.AutoSize then 'AutoSize, but Align = ' + pObj.Align + ' sets its size' else 'fixed size', CutText(Place, Cut),
-    FontText(Place.Font.Font, pForm.PixelsPerInch.Value), CauseOf(pForm, pObj, Place, Cut)]);
-  FFindings.Add(Finding);
+    FontText(Place.Font.Font, pForm.PixelsPerInch.Value), CauseOf(pForm, pObj, Place, Cut)])));
 end;
 
 class procedure TV300VisualCutRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -338,14 +383,22 @@ begin
     'lint-all only', False));
 end;
 
+class function TV300VisualCutRules.CheckOf(const pRun: TVisualRun; const pRules: TArray<string>): IVisualCheck;
+begin
+  Result:= TCutCheck.Create(pRun, pRules);
+end;
+
 class function TV300VisualCutRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
-  var Rule:= if ACtx.Wants(RULE_TEXT_CUT) then RULE_TEXT_CUT else if ACtx.Wants(RULE_CAPTION_CUT) then RULE_CAPTION_CUT else '';
-  if (Rule = '') or (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then
+  var Rules: TArray<string>:= nil;
+  for var Rule in [RULE_TEXT_CUT, RULE_CAPTION_CUT] do
+    if ACtx.Wants(Rule) then
+      Rules:= Rules + [Rule];
+  if (Rules = nil) or (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then
     Exit;
   try
-    var Check:= TCheck.Create(ACtx);
+    var Check:= TProjectCheck.Create(ACtx, Rules);
     try
       Result:= Check.Run;
     finally
@@ -353,7 +406,7 @@ begin
     end;
   except
     on E: EVisualClassTable do
-      Result:= NotRunFinding(ACtx.Store, Rule, 'the table of control classes: ' + E.Message);
+      Result:= NotRunFinding(ACtx.Store, Rules[0], 'the table of control classes: ' + E.Message);
   end;
 end;
 

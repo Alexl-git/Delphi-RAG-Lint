@@ -9,17 +9,18 @@ interface
 type
   /// <summary>The flags `font-replace` accepts.</summary>
   TFontReplaceFlag = (fpfProject, fpfRoot, fpfFrom, fpfTo, fpfSizeMap, fpfIncludeAlike, fpfSelect, fpfApply, fpfJson, fpfPreviewJson, fpfHtml,
-    fpfOutput, fpfHelp, fpfOutputEncoding);
+    fpfOutput, fpfHelp, fpfOutputEncoding, fpfDb, fpfLibraryDb, fpfFailOnNewVisual);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
   FONT_REPLACE_FLAG_NAMES: array[TFontReplaceFlag] of string = ('--project', '--root', '--from', '--to', '--size-map', '--include-alike',
-    '--select', '--apply', '--json', '--preview-json', '--html', '--output', '--help', '--output-encoding');
+    '--select', '--apply', '--json', '--preview-json', '--html', '--output', '--help', '--output-encoding',
+    '--db', '--library-db', '--fail-on-new-visual');
 
 /// <summary>Runs the `font-replace` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the plan was printed, or applied; 1 = writing failed and the files have their old content again; 2 = usage error,
-/// or the plan cannot be applied (a held file, a file that cannot be changed safely, an unknown id, another plan id): nothing was
-/// written; 3 = unknown flag.</returns>
+/// or the plan cannot be applied (a held file, a file that cannot be changed safely, an unknown id, another plan id, with
+/// --fail-on-new-visual a text that would be cut or forms that cannot be checked): nothing was written; 3 = unknown flag.</returns>
 function RunFontReplaceVerb: Integer;
 
 implementation
@@ -33,10 +34,19 @@ uses
 , DRagLint.Core.CliError // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
 , DRagLint.Core.Encoding
 , DRagLint.Core.JsonFile { JsonDocText }
+, DRagLint.Core.Interfaces { ISymbolStore }
+, DRagLint.Index.Manifest { the index of the project }
+, DRagLint.Lint.Config
+, DRagLint.V151.Api
+, DRagLint.V300.VisualChecks
+, DRagLint.V300.VisualRun
+, DRagLint.CLI.Common
 , DRagLint.CLI.FontReport
 , DRagLint.CLI.HelpText
+, DRagLint.CLI.Support { LintLibraryDb }
 , DRagLint.Refactor.FontReplace // dl:unit DRagLint.Refactor.FontReplace accepted -- the plan and the limit that belongs to it
 , DRagLint.Refactor.FontReplaceHtml
+, DRagLint.Refactor.FontVisual
 , DRagLint.Refactor.Preview { refactor-preview/1 }
   ;
 
@@ -53,8 +63,8 @@ const
   NAMES_SHOWN = 8; { of a long list, in text; --json has all }
   MAX_POINTS = 400;
   USAGE_LINE = 'usage: drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "8=9,10=10"] ' +
-    '[--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]';
-  VALUE_FLAGS = [fpfProject, fpfRoot, fpfFrom, fpfTo, fpfSizeMap, fpfSelect, fpfOutput, fpfOutputEncoding];
+    '[--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]';
+  VALUE_FLAGS = [fpfProject, fpfRoot, fpfFrom, fpfTo, fpfSizeMap, fpfSelect, fpfOutput, fpfOutputEncoding, fpfDb, fpfLibraryDb];
   PROJECT_EXTENSIONS: array[0..2] of string = ('.dproj', '.dpr', '.dpk');
   KIND_NAMES: array[TFontChangeKind] of string = ('form', 'literal', 'constant');
   REFUSE_BLOCKED = 'plan-blocked';
@@ -69,6 +79,9 @@ type
     SelectFile: string;
     SelectPlan: string;
     OutFile: string;
+    Db: string;
+    LibraryDb: string;
+    FailOnNewVisual: Boolean;
     Apply: Boolean;
     AsJson: Boolean;
     AsPreview: Boolean;
@@ -112,6 +125,9 @@ begin
     fpfPreviewJson: pArgs.AsPreview:= True;
     fpfHtml: pArgs.AsHtml:= True;
     fpfHelp: pArgs.ShowHelp:= True;
+    fpfDb: pArgs.Db:= ExpandFileName(pValue);
+    fpfLibraryDb: pArgs.LibraryDb:= ExpandFileName(pValue);
+    fpfFailOnNewVisual: pArgs.FailOnNewVisual:= True;
     fpfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
   end;
 end;
@@ -194,7 +210,11 @@ begin
   else if pArgs.Apply and (pArgs.AsPreview or pArgs.AsHtml) then
     Result:= '--apply does not go with --preview-json or --html: they show what would be written'
   else if (pArgs.SelectFile <> '') and not FileExists(pArgs.SelectFile) then
-    Result:= 'file not found: ' + pArgs.SelectFile;
+    Result:= 'file not found: ' + pArgs.SelectFile
+  else if (pArgs.Db <> '') and not FileExists(pArgs.Db) then
+    Result:= 'index not found: ' + pArgs.Db
+  else if (pArgs.LibraryDb <> '') and not FileExists(pArgs.LibraryDb) then
+    Result:= 'index not found: ' + pArgs.LibraryDb;
 end;
 
 { The ids of a --select file; ids say nothing without the plan they were read from. '' or what is wrong with it. }
@@ -216,6 +236,102 @@ begin
     Result:= Format('the --select file has no line "%s<id>": copy it from the preview the ids are from', [PLAN_MARK]);
 end;
 
+{ ---------- Form Check ---------- }
+
+{ The index of the project: --db, else the one the manifest or the project folder has. '' with pWhy when there is none. }
+function ProjectIndexOf(const pArgs: TReplaceArgs; out pWhy: string): string;
+const
+  HOW = '; make one with drag-lint index --project, or name it with --db';
+begin
+  pWhy:= '';
+  Result:= pArgs.Db;
+  if Result <> '' then
+    Exit;
+  if pArgs.Project = '' then
+  begin
+    pWhy:= 'with --root the index has to be named with --db';
+    Exit;
+  end;
+  var Claimants: TArray<string>;
+  if ResolveOwnProjectDb(TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir), pArgs.Project, Result, Claimants) = pdmAmbiguous then
+    pWhy:= 'more than one index section names the project: ' + string.Join(', ', Claimants) + '; name the index with --db'
+  else if not FileExists(Result) then
+  begin
+    pWhy:= 'the project has no index (' + Result + ')' + HOW;
+    Result:= '';
+  end;
+end;
+
+{ The library index tells what the classes of the VCL and of other components are; without it most controls cannot be judged. }
+function LibraryOf(const pArgs: TReplaceArgs): ISymbolStore;
+begin
+  Result:= nil;
+  var Args:= Default(TArgs);
+  Args.ProjectPath:= pArgs.Project;
+  if pArgs.LibraryDb <> '' then
+    Args.LibraryDbs:= [pArgs.LibraryDb];
+  var Path:= LintLibraryDb(Args);
+  if Path = '' then
+    Exit;
+  var Opened: Boolean;
+  Result:= OpenReadOnlyStore(Path, Opened, True);
+  if not Opened then
+    Result:= nil;
+end;
+
+{ Fills pPlan.Visual and the warnings. A check that cannot run never stops a preview; --fail-on-new-visual refuses then. }
+procedure CheckForms(const pArgs: TReplaceArgs; const pFiles: TArray<string>; var pPlan: TFontPlan);
+begin
+  try
+    var Path:= ProjectIndexOf(pArgs, pPlan.Visual.Why);
+    if Path = '' then
+      Exit;
+    var Opened: Boolean;
+    var Store:= OpenReadOnlyStore(Path, Opened, True);
+    if not Opened then
+    begin
+      pPlan.Visual.Why:= 'the index cannot be read by this version: ' + Path;
+      Exit;
+    end;
+    var Libraries:= LibraryOf(pArgs);
+    if Libraries = nil then
+    begin
+      pPlan.Visual.Why:= 'there is no library index, so the classes of the controls are not known; name it with --library-db';
+      Exit;
+    end;
+    var Run:= TVisualRun.Create(TV151ProjectCtx.Make(Store, Libraries, Default(TLintConfig), '', pFiles, pArgs.Project));
+    try
+      AddVisualWarnings(pPlan, Run, AllVisualChecks(Run));
+    finally
+      Run.Free;
+    end;
+  except
+    on E: Exception do
+    begin
+      pPlan.Visual:= Default(TFontVisual);
+      pPlan.Visual.Why:= E.Message;
+    end;
+  end;
+end;
+
+{ What --fail-on-new-visual refuses; '' = nothing. }
+function VisualObstacle(const pVisual: TFontVisual): string;
+begin
+  Result:= '';
+  if not pVisual.Checked then
+    Result:= '--fail-on-new-visual: the forms were not checked: ' + pVisual.Why
+  else if pVisual.NewFindings > 0 then
+    Result:= Format('--fail-on-new-visual: %d text(s) would be cut that are not cut now, see the warnings', [pVisual.NewFindings])
+  else if pVisual.NotChecked > 0 then
+    Result:= Format('--fail-on-new-visual: %d control(s) cannot be checked with the new font, see the notes', [pVisual.NotChecked]);
+end;
+
+function VisualText(const pVisual: TFontVisual): string;
+begin
+  Result:= if not pVisual.Checked then 'form check: not run, ' + pVisual.Why
+    else Format('form check: %d text(s) are cut with the new font and are not cut now, in %d form(s) that take it', [pVisual.NewFindings, pVisual.Forms]);
+end;
+
 { ---------- the output ---------- }
 
 { What stops the plan, with the plan id of the selection counted in; '' = nothing. }
@@ -224,6 +340,8 @@ begin
   Result:= if (pArgs.SelectPlan <> '') and not SameText(pArgs.SelectPlan, pPlan.PlanId)
     then Format('the --select file is from plan %s, the plan is now %s: a file or an option changed since; choose again from a new preview', [pArgs.SelectPlan, pPlan.PlanId])
     else pPlan.Obstacle;
+  if (Result = '') and pArgs.FailOnNewVisual then
+    Result:= VisualObstacle(pPlan.Visual);
 end;
 
 function SizeText(const pRequest: TFontRequest): string;
@@ -280,6 +398,7 @@ begin
     Text.Append('size: ').AppendLine(SizeText(pPlan.Request));
     for var Note in pPlan.Notes do
       Text.Append('note: ').AppendLine(Note);
+    Text.AppendLine(VisualText(pPlan.Visual));
     Text.AppendLine.AppendFormat('places: %d, of them %d to change in %d file(s)', [Length(pPlan.Changes), pPlan.ChosenCount, Length(pPlan.Outputs)]).AppendLine;
     for var Change in pPlan.Changes do
       AddChange(Text, Change, pPlan.Request.ToFont);
@@ -341,6 +460,9 @@ begin
     Root.AddPair('applied', TJSONBool.Create(pApplied)).AddPair('obstacle', pObstacle);
     Root.AddPair('chosen', TJSONNumber.Create(pPlan.ChosenCount)).AddPair('files', TJSONNumber.Create(Length(pPlan.Outputs)));
     Root.AddPair('notes', TextsJson(pPlan.Notes));
+    Root.AddPair('visual', TJSONObject.Create.AddPair('checked', TJSONBool.Create(pPlan.Visual.Checked)).AddPair('reason', pPlan.Visual.Why)
+      .AddPair('forms', TJSONNumber.Create(pPlan.Visual.Forms)).AddPair('new', TJSONNumber.Create(pPlan.Visual.NewFindings))
+      .AddPair('not_checked', TJSONNumber.Create(pPlan.Visual.NotChecked)));
     var Changes:= TJSONArray.Create;
     Root.AddPair('changes', Changes);
     for var Change in pPlan.Changes do
@@ -371,7 +493,11 @@ end;
 function Execute(const pArgs: TReplaceArgs): Integer;
 begin
   try
-    var Plan:= PlanFontReplace(pArgs.Request, FontSourceFiles(pArgs.Project, pArgs.Root));
+    var Files:= FontSourceFiles(pArgs.Project, pArgs.Root);
+    var Plan:= PlanFontReplace(pArgs.Request, Files);
+    { the changed lines of --preview-json have no room for warnings }
+    if pArgs.FailOnNewVisual or not pArgs.AsPreview then
+      CheckForms(pArgs, Files, Plan);
     var Obstacle:= ObstacleOf(pArgs, Plan);
     Result:= if Obstacle = '' then EXIT_OK else EXIT_USAGE;
     var Backups: TArray<string>:= nil;

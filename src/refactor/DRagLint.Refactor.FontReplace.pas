@@ -11,6 +11,7 @@ unit DRagLint.Refactor.FontReplace;
 interface
 
 uses
+  DRagLint.Visual.Simulate, // TVisualEdit
   DRagLint.FieldRepo.DfmWrite; // the output record and the all-or-nothing writer the repository verbs use
 
 type
@@ -95,6 +96,28 @@ type
     Why: string;
   end;
 
+  /// <summary>One value of a form that a chosen place changes.</summary>
+  TFontFormEdit = record
+    /// <summary>Index of the place in TFontPlan.Changes.</summary>
+    ChangeNo: Integer;
+    /// <summary>File, line, property and new value.</summary>
+    Edit: TVisualEdit;
+  end;
+
+  /// <summary>What Form Check says about the plan. Empty until DRagLint.Refactor.FontVisual fills it.</summary>
+  TFontVisual = record
+    /// <summary>Were the forms tried with the new font?</summary>
+    Checked: Boolean;
+    /// <summary>Not checked: the reason, without a full stop.</summary>
+    Why: string;
+    /// <summary>Number of forms that take a changed value.</summary>
+    Forms: Integer;
+    /// <summary>Findings that do not exist before the change; each is a warning at its place.</summary>
+    NewFindings: Integer;
+    /// <summary>Controls that could be checked with the old font and not with the new one.</summary>
+    NotChecked: Integer;
+  end;
+
   /// <summary>The whole plan.</summary>
   TFontPlan = record
     /// <summary>The request.</summary>
@@ -119,6 +142,10 @@ type
     PlanId: string;
     /// <summary>The new content of every file that changes.</summary>
     Outputs: TArray<TDfmwOutput>;
+    /// <summary>The values of forms the chosen places change, names and sizes.</summary>
+    FormEdits: TArray<TFontFormEdit>;
+    /// <summary>What Form Check says about them.</summary>
+    Visual: TFontVisual;
     /// <summary>Number of chosen places.</summary>
     /// <returns>The count.</returns>
     function ChosenCount: Integer;
@@ -130,6 +157,9 @@ type
 const
   /// <summary>Windows keeps this many characters of a font name.</summary>
   MAX_FONT_NAME = 31;
+  /// <summary>Start of the warning about a caption that is wider than its control. Form Check replaces it by its own, which knows the
+  /// margins of the control.</summary>
+  CLIPPED_LEAD = 'text may be cut: ';
 
 /// <summary>Works out what a replacement changes.</summary>
 /// <param name="pRequest">What to replace.</param>
@@ -222,6 +252,7 @@ type
     procedure AddProofs(var pChange: TFontChange; const pPlace: TFontPlace; const pForm: TFormFile);
     procedure AddClipping(var pChange: TFontChange; const pPlace: TFontPlace; const pForm: TFormFile);
     procedure Choose;
+    procedure AddFormEdit(pChange: Integer; const pPath: string; const pEdit: TDfmValueEdit);
     function ChangedForm(const pPath: string; const pBytes: TBytes): TBytes;
     function ChangedCode(const pPath: string; const pBytes: TBytes): TBytes;
     procedure BuildOutputs;
@@ -535,7 +566,7 @@ begin
   var Before:= Old.TextWidth(Height, pPlace.Style, Caption);
   var After:= FFacts.TextWidth(NewHeight, pPlace.Style, Caption);
   if (Before <= Width) and (After > Width) then
-    pChange.Warnings:= pChange.Warnings + [Format('text may be cut: the caption is %d px wide, was %d, the control has %d', [After, Before, Width])];
+    pChange.Warnings:= pChange.Warnings + [CLIPPED_LEAD + Format('the caption is %d px wide, was %d, the control has %d', [After, Before, Width])];
 end;
 
 procedure TPlanner.AddProofs(var pChange: TFontChange; const pPlace: TFontPlace; const pForm: TFormFile);
@@ -725,6 +756,14 @@ begin
   end;
 end;
 
+procedure TPlanner.AddFormEdit(pChange: Integer; const pPath: string; const pEdit: TDfmValueEdit);
+begin
+  var Item: TFontFormEdit;
+  Item.ChangeNo:= pChange;
+  Item.Edit:= TVisualEdit.Make(pPath, pEdit.Line, pEdit.Prop, pEdit.NewValue);
+  FPlan.FormEdits:= FPlan.FormEdits + [Item];
+end;
+
 function TPlanner.ChangedForm(const pPath: string; const pBytes: TBytes): TBytes;
 begin
   var Edits: TArray<TDfmValueEdit>:= nil;
@@ -740,6 +779,7 @@ begin
     Edit.OldValue:= Place.Font;
     Edit.NewValue:= FRequest.ToFont;
     Edits:= Edits + [Edit];
+    AddFormEdit(I, pPath, Edit);
     if Change.NewSize = '' then
       Continue;
     Edit.Line:= Place.SizeLine;
@@ -748,6 +788,7 @@ begin
     Edit.NewValue:= if EndsText('Height', Place.SizeProp) then IntToStr(-MulDiv(StrToInt(Change.NewSize), Place.Pixels, POINTS_PER_INCH)) else Change.NewSize;
     Edit.IsNumber:= True;
     Edits:= Edits + [Edit];
+    AddFormEdit(I, pPath, Edit);
   end;
   Result:= EditDfmValues(pBytes, Edits);
 end;

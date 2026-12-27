@@ -3,7 +3,7 @@
 Replaces one font by another in the forms and the code of a Delphi project.
 
 [font-report](font-report) shows which fonts a project uses. When one of them has to go, `font-replace` finds every place
-that sets it, shows them, and changes them when you say so. It reads text and binary `.dfm` files and needs no index.
+that sets it, shows them, and changes them when you say so. It reads text and binary `.dfm` files and needs no index. With an index of the project it also tells you which texts the new font would cut.
 
 ## Preview first
 
@@ -42,6 +42,9 @@ Save your files in RAD Studio before you apply: the command sees what is on the 
 | `--size-map "8=9,10=10"` | also change sizes, in points |
 | `--include-alike` | also replace other spellings, such as `ARIAL` for `Arial`. Without it they are only mentioned |
 | `--select <file>` | change only the places named in the file |
+| `--db <index>` | the index of the project for the [check of the forms](#does-every-text-still-fit). Without it the index of `--project` is used, when there is one |
+| `--library-db <index>` | the library index for that check. Without it the one of the settings is used |
+| `--fail-on-new-visual` | write nothing and exit 2 when a text that fits now would be cut, or when that cannot be checked |
 | `--apply` | write |
 | `--json` | the plan as JSON, schema `font-replace/1` |
 | `--preview-json` | the changed lines, schema `refactor-preview/1` |
@@ -126,6 +129,34 @@ A warning is something Windows proves on the computer that runs the command:
 
 If the new font is not installed there, a note says so and there are no warnings of this kind.
 
+## Does every text still fit?
+
+When the project has an index and there is a library index, each form that takes the new font is tried with it in memory. A label, button,
+check box or group box whose text is cut then, and is not cut now, becomes a warning at the place that changes the font:
+
+```
+    WARNING: Main.dfm:14 LblCustomer (TLabel, fixed size): the text 'Customer number' is 121 px wide and has room for 90 px: ... [dfm-text-cut]
+```
+
+This includes controls that only follow the font of their form, and inherited forms and frames. What is cut already is not named. The line
+`form check:` says how many texts there are, or why the check did not run.
+
+`--fail-on-new-visual` turns the warnings into a stop:
+
+```
+drag-lint font-replace --project App.dproj --from "Tahoma" --to "Segoe UI" --fail-on-new-visual --apply
+```
+
+If one text would be cut, nothing is written and the exit code is 2. It also stops when the forms cannot be checked, for example
+without an index or when the new font is not installed. The preview stays the default: without `--apply` nothing is ever written.
+
+Not checked: whether a label now reaches under another control, whether an aligned label pushes the controls below it down, texts
+that code sets, and classes whose drawing was not measured.
+
+**TextHeight.** Many forms store `TextHeight`. `font-replace` leaves it as it is. Delphi 13 reads the value and does not use it, so the
+form keeps its size; this was measured. An older Delphi can scale the whole form when it loads it. That was not measured, so look at
+one form first.
+
 ## What stays the same
 
 Each file keeps its encoding, byte order mark and line ends. A UTF-16 unit is changed as well; a UTF-16 `.dfm`
@@ -135,4 +166,4 @@ in its header change, so forms of old Delphi versions work too. A damaged form i
 ## Exit codes
 
 0: shown, or applied. 1: writing failed; the files have their old content again. 2: wrong arguments, or the plan cannot be applied and
-nothing was written. 3: unknown flag.
+nothing was written, also because of `--fail-on-new-visual`. 3: unknown flag.
