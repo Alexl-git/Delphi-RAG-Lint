@@ -1272,6 +1272,8 @@ const
   DIRECT_CHILDREN = 8;    { below this index the native walk is as cheap as a lookup }
   CHILD_SLOTS     = 256;  { direct-mapped tables, a power of two each, made on first use }
   PARENT_SLOTS    = 1024;
+  PARENT_SLOTS_TOP= 65536; { 2.10 R6: the parent table grows to this while walks to the root keep missing (a long else-if or + chain) }
+  PARENT_GROWTH   = 4;
   ID_ALIGN_SHIFT  = 3;    { node ids are pointer-aligned }
 
 type
@@ -1291,6 +1293,7 @@ type
   strict private
     FChildren: array[Boolean] of TArray<TChildSlot>; { [named only?] }
     FParents : TArray<TParentSlot>;
+    FMisses  : Integer; { since the parent table got its size }
   public
     Owner: Cardinal; { the thread that may use this object; 0 = nobody asked yet }
     function Child(const ANode: TTSNode; AIndex: Integer; ANamed: Boolean): TTSNode;
@@ -1347,10 +1350,18 @@ end;
 
 function TNodeLists.Parent(const ANode: TTSNode): TTSNode;
 begin
-  if FParents = nil then SetLength(FParents, PARENT_SLOTS);
-  var S: PParentSlot:= @FParents[(NativeUInt(ANode.id) shr ID_ALIGN_SHIFT) and (PARENT_SLOTS - 1)];
+  if FParents = nil then SetLength(FParents, PARENT_SLOTS)
+  else if (FMisses > PARENT_GROWTH * Length(FParents)) and (Length(FParents) < PARENT_SLOTS_TOP) then
+  begin
+    var Slots: Integer:= PARENT_GROWTH * Length(FParents);
+    FParents:= nil; { the old places do not fit the new size }
+    SetLength(FParents, Slots);
+    FMisses:= 0;
+  end;
+  var S: PParentSlot:= @FParents[(NativeUInt(ANode.id) shr ID_ALIGN_SHIFT) and NativeUInt(High(FParents))];
   if S.Id <> ANode.id then
   begin
+    Inc(FMisses);
     S.Parent:= ts_node_parent(ANode);
     S.Id:= ANode.id;
   end;

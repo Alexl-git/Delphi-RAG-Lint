@@ -38,6 +38,7 @@ interface
 
 uses
   System.SysUtils
+  , System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
@@ -62,6 +63,9 @@ type
     FHandlers: TDictionary<string, Boolean>;
     FAttributesRead: TDictionary<Int64, Boolean>;
     FTestMethods: TDictionary<Int64, Boolean>;
+    FLines: TStringList;  { of FLinesPath: the declarations come file by file }
+    FLinesPath: string;
+    function LinesOf(const APath: string): TStringList;
     function RoutineNeedsDoc(const ASymbol: TSymbol): Boolean;
   public
     /// <summary>Starts a pass; reads nothing yet.</summary>
@@ -355,7 +359,7 @@ uses
   System.StrUtils,    { MatchText -- LINTFIX22 rule-narrowed repair }
   { DRagLint.Doc.Facts is in the INTERFACE uses -- TDocFactsRenderOptions appears
     in the signatures below, and it also supplies DocFactsBuildProfile here. }
-  System.Classes, System.IOUtils,
+  System.IOUtils,
   DRagLint.Doc.Drift, DRagLint.Doc.Document,
   DRagLint.Index.Freshness, { ChangedFilePaths -- see StaleCalleeReads }
   DRagLint.V152.DOCPOL.Support; { MethodImplHasCode -- v1.52 B2 bound-handler policy }
@@ -492,11 +496,11 @@ begin
     and (not LowerCase(Prop.Modifiers).Contains('private')) and (not LowerCase(Prop.Modifiers).Contains('protected'));
 end;
 
-function DeclIsOverride(const AFilePath: string; ALine: Integer): Boolean;
+{ ALines: the source file of the declaration; empty when it cannot be read, and then no override can be proven. }
+function DeclIsOverride(const ALines: TStringList; ALine: Integer): Boolean;
 const
   MAX_DECL_LINES = 6;
 var
-  Lines: TStringList;
   Text : string     ;
   I    : Integer    ;
   Depth: Integer    ;
@@ -506,20 +510,10 @@ var
   W    : string     ;
 begin
   Result:= False;
-  if (AFilePath = '') or (ALine <= 0) or not FileExists(AFilePath) then Exit;
-  Lines:= TStringList.Create;
-  try
-    try
-      TSourceFile.LoadLines(Lines, AFilePath);
-    except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-16: tolerant probe by contract; an unreadable file means no override can be proven, so the routine is not skipped (never an error)
-      Exit;
-    end;
-    Text:= '';
-    for I:= ALine - 1 to Min(Lines.Count - 1, ALine - 2 + MAX_DECL_LINES) do
-      Text:= Text + ' ' + Lines[I];
-  finally
-    Lines.Free;
-  end;
+  if ALine <= 0 then Exit;
+  Text:= '';
+  for I:= ALine - 1 to Min(ALines.Count - 1, ALine - 2 + MAX_DECL_LINES) do
+    Text:= Text + ' ' + ALines[I];  // dl:ok concat-in-loop@64ed -- six short lines at most (MAX_DECL_LINES)
   Depth:= 0;
   Tail := '';
   for I:= 1 to Length(Text) do
@@ -673,11 +667,26 @@ begin
   Result:= ATestSyms.ContainsKey(ASym.Id);
 end;
 
+{ 2.10 R6: read once per file. Reading it once per routine was two thirds of a lint-all over units of 1 MB. }
+function TDocSurface.LinesOf(const APath: string): TStringList;
+begin
+  Result:= FLines;
+  if SameText(APath, FLinesPath) then Exit;
+  FLinesPath:= APath;
+  FLines.Clear;
+  if not FileExists(APath) then Exit;
+  try
+    TSourceFile.LoadLines(FLines, APath);
+  except  // dl:ok bare-except@9e41, try-except-swallowed@9e41 -- REVIEWED 2026-12-27: tolerant probe by contract; an unreadable file means no override can be proven, so the routine is not skipped (never an error)
+    FLines.Clear;
+  end;
+end;
+
 function TDocSurface.RoutineNeedsDoc(const ASymbol: TSymbol): Boolean;
 begin
   if IsAccessorOfDocumentedProperty(FStore, ASymbol) or IsAccessorOfUndocumentedProperty(FStore, ASymbol) then Exit(False);
   var LPath: string:= FStore.GetFilePath(ASymbol.FileId);
-  if DeclIsOverride(LPath, ASymbol.StartLine) then Exit(False);
+  if DeclIsOverride(LinesOf(LPath), ASymbol.StartLine) then Exit(False);
   if IsFixtureTestMethod(FStore, ASymbol, FAttributesRead, FTestMethods) then Exit(False);
   if not Assigned(FHandlers) then FHandlers:= DfmBoundHandlers(FStore);
   var LBound: Boolean:= FHandlers.ContainsKey(LowerCase(ChangeFileExt(LPath, '.dfm')) + '|' + LowerCase(ASymbol.Name));
@@ -691,10 +700,12 @@ begin
   FStore:= AStore;
   FAttributesRead:= TDictionary<Int64, Boolean>.Create;
   FTestMethods:= TDictionary<Int64, Boolean>.Create;
+  FLines:= TStringList.Create;
 end;
 
 destructor TDocSurface.Destroy;
 begin
+  FLines.Free;
   FHandlers.Free;
   FTestMethods.Free;
   FAttributesRead.Free;
