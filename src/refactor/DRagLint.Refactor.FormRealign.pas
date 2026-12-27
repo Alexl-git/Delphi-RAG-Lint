@@ -229,7 +229,7 @@ type
     Prop: TVisualProp;
   end;
 
-  TPlanner = class // dl:ok high-response -- REVIEWED 2026-12-27 FORM-V14: one attempt shares its steps, places and rooms; most calls are rectangle helpers
+  TPlanner = class // dl:ok high-response@8062 -- REVIEWED 2026-12-27 FORM-V14: one attempt shares its steps, places and rooms; most calls are rectangle helpers
   strict private
     FForm: TVisualForm;
     FHost: IRealignHost;
@@ -550,7 +550,7 @@ begin
 end;
 
 { Gives a control room for pPixels more, and with pResize the size. Moves 1 to 4. }
-function TPlanner.Extend(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pResize: Boolean): Boolean; // dl:ok too-many-exit-points -- REVIEWED 2026-12-27 FORM-V14: every exit is a refusal with its own sentence
+function TPlanner.Extend(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pResize: Boolean): Boolean; // dl:ok too-many-exit-points@a9e8 -- REVIEWED 2026-12-27 FORM-V14: every exit is a refusal with its own sentence
 begin
   if pObj.Parent = nil then
     Exit(GrowForm(pAxis, pPixels));
@@ -718,7 +718,7 @@ begin
   Result:= True;
 end;
 
-function TPlanner.FollowOne(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean; // dl:ok too-many-exit-points -- REVIEWED 2026-12-27 FORM-V14: every exit is a refusal with its own sentence or a control that stays
+function TPlanner.FollowOne(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean; // dl:ok too-many-exit-points@f194 -- REVIEWED 2026-12-27 FORM-V14: every exit is a refusal with its own sentence or a control that stays
 begin
   Result:= True;
   var Stretches: Boolean:= MatchText(pObj.Align, STRETCH_DOCKS[pAxis]);
