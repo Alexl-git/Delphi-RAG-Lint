@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V300r8.AutoWorkers,
   DLT.V300r8.AutoJobs;    // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

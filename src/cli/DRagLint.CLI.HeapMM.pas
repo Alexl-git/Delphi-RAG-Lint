@@ -1,8 +1,8 @@
 unit DRagLint.CLI.HeapMM;
 
 /// <summary>2.1 PARWALK2: the Windows process heap as the memory manager, installed ONLY when the index
-/// walk will run extraction workers (--workers N or DRAGLINT_INDEX_WORKERS, capped to the logical
-/// processors - 2, above 1).</summary>
+/// walk will run extraction workers (--workers N or DRAGLINT_INDEX_WORKERS, without both AUTO_INDEX_WORKERS
+/// for the verb index; capped to the logical processors - 2, above 1).</summary>
 /// <remarks>
 /// WHY: with the RTL memory manager the extraction workers spend their time in its contention back-off
 /// (measured 2026-12-20, DLTester tree: walk 88.6 / 85.8 / 87.7 s at 1 / 4 / 8 workers). The process heap
@@ -20,8 +20,15 @@ unit DRagLint.CLI.HeapMM;
 interface
 
 /// <summary>True when this unit installed the process-heap memory manager.</summary>
-/// <returns>False on the default path (one worker) and when the switch was refused.</returns>
+/// <returns>False with one worker and when the switch was refused.</returns>
 function HeapMemoryManagerInstalled: Boolean;
+
+const
+  /// <summary>2.10: the extraction workers of an index run that names no number. The walk waits for its one writer
+  /// from about four on.</summary>
+  AUTO_INDEX_WORKERS = 4;
+  /// <summary>The environment variable that holds the number of extraction workers.</summary>
+  INDEX_WORKERS_ENV = 'DRAGLINT_INDEX_WORKERS';
 
 implementation
 
@@ -29,8 +36,8 @@ uses
   Winapi.Windows;
 
 const
-  WORKERS_ENV  = 'DRAGLINT_INDEX_WORKERS';
   WORKERS_FLAG = '--workers';
+  INDEX_VERB   = 'index';
   ENV_BUF_CHARS = 32;
   CPU_RESERVE  = 2; { TIndexer.SetWorkers keeps this many logical processors free }
   DECIMAL_BASE = 10;
@@ -123,19 +130,39 @@ var
   Buf: array[0..ENV_BUF_CHARS - 1] of WideChar;
   N  : DWORD;
 begin
-  N:= GetEnvironmentVariableW(WORKERS_ENV, @Buf[0], ENV_BUF_CHARS);
+  N:= GetEnvironmentVariableW(INDEX_WORKERS_ENV, @Buf[0], ENV_BUF_CHARS);
   if (N = 0) or (N >= ENV_BUF_CHARS) then Exit(-1);
   Result:= ParseCount(@Buf[0]);
 end;
 
+{ True when the first argument is the verb index. }
+function IsIndexRun: Boolean;
+var
+  P     : PWideChar;
+  Quoted: Boolean;
+begin
+  P:= GetCommandLineW;
+  if P = nil then Exit(False);
+  Quoted:= False;
+  while (P^ <> #0) and (Quoted or ((P^ <> ' ') and (P^ <> #9))) do
+  begin
+    if P^ = '"' then Quoted:= not Quoted;
+    Inc(P);
+  end;
+  while (P^ = ' ') or (P^ = #9) do Inc(P);
+  Result:= ArgIs(P, INDEX_VERB);
+end;
+
 { The worker count TIndexer.SetWorkers will settle on: the flag wins (the CLI copies it into the
-  environment), else the environment, else 1; capped to the logical processors - CPU_RESERVE. }
+  environment), else the environment, else AUTO_INDEX_WORKERS for an index run and 1 for any other;
+  capped to the logical processors - CPU_RESERVE. }
 function EffectiveWorkers: Integer;
 var
   Info: TSystemInfo;
 begin
   Result:= WorkersFromCommandLine;
   if Result < 0 then Result:= WorkersFromEnvironment;
+  if (Result < 0) and IsIndexRun then Result:= AUTO_INDEX_WORKERS;
   if Result < 1 then Exit(1);
   GetSystemInfo(Info);
   if Result > Integer(Info.dwNumberOfProcessors) - CPU_RESERVE then

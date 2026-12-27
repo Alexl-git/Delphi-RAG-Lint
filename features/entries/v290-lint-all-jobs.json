@@ -11,7 +11,7 @@
     "what": "`drag-lint lint-all --jobs <n>` shares the per-file part of a lint-all, the two longest project-wide passes and the check of the doc comments among n processes. The first process collects what they found in the order of one process and does the other project-wide rules itself. Findings, order, exit code and every report format are the same as with one process.",
     "when": "Use it for a full run of a large project. The per-file part is about two thirds of such a run, so four processes make it about half as long; what one process does at the end still takes its time.",
     "example": "```text\ndrag-lint lint-all --db demo.sqlite --jobs 4 --timings\n```\n\nprints the same findings as without `--jobs`. The table on stderr also says how many processes ran and how much memory they had together at most.",
-    "flags": "`--jobs <n>` is a number from 1 to 32; without it one process does everything. When the free memory does not hold n processes, fewer start and a WARNING says so. A process that cannot start, ends early or hands back half a result ends the run with exit code 2 and its name; no report is written then. `--fix` uses one process."
+    "flags": "`--jobs <n>` is a number from 1 to 32; without it the run takes one process for each 40 files, at most 8, and leaves a quarter of the processors free; DRAGLINT_LINT_JOBS sets another number, 1 for one process. When the free memory does not hold n processes, fewer start and a WARNING says so. A process that cannot start, ends early or hands back half a result ends the run with exit code 2 and its name; no report is written then. `--fix` uses one process."
   },
   "wikiPage": "lint-all-jobs",
   "surfaces": [
@@ -19,11 +19,11 @@
       "type": "cli",
       "verb": "lint-all",
       "example": "drag-lint lint-all --db app.sqlite --jobs 4",
-      "usage": "drag-lint lint-all --db <file.sqlite> [--jobs <n>] (--jobs: n processes look at the files, from 1 to 32; without it one does; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)",
+      "usage": "drag-lint lint-all --db <file.sqlite> [--jobs <n>] (--jobs: n processes look at the files, from 1 to 32; without it one for each 40 files, at most 8 and a quarter of the processors left free, and one when free memory is short; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)",
       "flags": [
         {
           "name": "--jobs",
-          "summary": "number of processes that look at the files, 1 to 32 (default 1); the report is the same byte for byte; fewer when free memory is short, with a WARNING"
+          "summary": "number of processes that look at the files, 1 to 32 (default: one for each 40 files, at most 8); the report is the same byte for byte; fewer when free memory is short, with a WARNING"
         }
       ]
     }

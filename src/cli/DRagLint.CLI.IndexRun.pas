@@ -44,7 +44,7 @@ procedure Stage(const AIndent, ALabel: string; AProc: TProc);
 procedure RunLinkStages(const AIndent: string; const AStore: ISymbolStore; const AIndexer: IIndexer);
 
 /// <summary>The threads that extract files, from DRAGLINT_INDEX_WORKERS.</summary>
-/// <returns>1 when nothing is set.</returns>
+/// <returns>When nothing is set: AUTO_INDEX_WORKERS in a run of the verb index, else 1.</returns>
 function IndexWorkersSetting: Integer;
 
 /// <summary>Builds one `index --all` plan section (BuildPlanItemInScope) with the used-unit source scoped to it.</summary>
@@ -170,6 +170,7 @@ implementation
 
 uses
   DRagLint.CLI.RenewHint
+  , DRagLint.CLI.HeapMM { 2.10: the number of extraction workers }
   , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
@@ -1315,11 +1316,12 @@ begin
   end;
 end;
 
-{ 1.71 PARWALK: extraction threads for an index walk: DRAGLINT_INDEX_WORKERS (set by --workers), default 1.
+{ 1.71 PARWALK: extraction threads for an index walk: DRAGLINT_INDEX_WORKERS (set by --workers). 2.10: without it
+  AUTO_INDEX_WORKERS, but only on the process heap: on the RTL memory manager workers wait for each other and gain nothing.
   TIndexer.SetWorkers caps it to the logical processors - 2. }
 function IndexWorkersSetting: Integer;
 begin
-  Result:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_INDEX_WORKERS'), 1);
+  Result:= StrToIntDef(GetEnvironmentVariable(INDEX_WORKERS_ENV), if HeapMemoryManagerInstalled then AUTO_INDEX_WORKERS else 1);
 end;
 
 function IndexOneFileTolerant(const AIndexer: IIndexer; const APath: string): Boolean;
@@ -3466,6 +3468,9 @@ begin
     whether a local .drag-lint.json replaces the manifest, so they stay quiet about it. }
   SetEnvironmentVariable(TManifestIO.SHADOW_NOTED_ENV, '1');
   SetEnvironmentVariable(INDEX_ALL_CHILD_ENV, '1'); { taken back in the finally below: this process may run the verb again }
+  { 2.10: the sections already share the processors, so each child extracts on one thread unless the caller named a number }
+  var OwnWorkers: Boolean:= GetEnvironmentVariable(INDEX_WORKERS_ENV) = '';
+  if OwnWorkers then SetEnvironmentVariable(INDEX_WORKERS_ENV, '1');
   TotalSections:= NSections;
   FailedNames  := nil;
   SetLength(ProcHandles, TotalSections);
@@ -3615,6 +3620,7 @@ begin
 
   finally
     SetEnvironmentVariable(INDEX_ALL_CHILD_ENV, nil);
+    if OwnWorkers then SetEnvironmentVariable(INDEX_WORKERS_ENV, nil);
     // Safety net: close any handles still open after an exception.
     for i:= 0 to PoolCount - 1 do CloseHandle(ProcHandles[i]);
     PoolCount:= 0;
