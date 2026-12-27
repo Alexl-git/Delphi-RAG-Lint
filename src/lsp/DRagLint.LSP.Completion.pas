@@ -1761,7 +1761,6 @@ begin
         anchor line, bound to the published metric for a routine-metric rule. A
         metric rule without its metric gets NO action -- the marker could never
         verify (the same refusal as the allow verb). }
-      if TFormMarkerSites.IsForm(AFile) then Continue; { a comment does not belong into a form file; `allow` writes it into the unit }
       MarkHash:= TReviewMarkers.HashWindow(Lines.ToStringArray, DiagLine - 1);
       if DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(DiagCode) then
       begin

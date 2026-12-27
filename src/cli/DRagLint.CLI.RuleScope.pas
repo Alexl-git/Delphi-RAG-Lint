@@ -84,6 +84,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils,
+  System.Math,
   System.Classes,
   System.Generics.Collections,
   DRagLint.Core.DirWalk,
@@ -92,6 +93,7 @@ uses
   DRagLint.Lint.RuleCatalog,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.MarkerHash,
+  DRagLint.Lint.FormMarker,
   DRagLint.Refactor.TextEdit;
 
 const
@@ -467,6 +469,30 @@ begin
     [if pReq.Disable then 'disabled' else 'enabled', pReq.RuleId, pReq.FileName, MarkLine]));
 end;
 
+{ True when the line of the form file itself carries the marker: a version before 2.9 wrote it there, and enable takes it out again. }
+function MarkerInForm(const pReq: TScopeRequest): Boolean;
+begin
+  var Lines: TArray<string>:= TSourceFile.ReadAllLines(pReq.FileName);
+  Result:= InRange(pReq.Line, 1, Length(Lines)) and (TReviewMarkers.RemoveFrom(Lines[pReq.Line - 1], pReq.RuleId) <> Lines[pReq.Line - 1]);
+end;
+
+{ Line scope for any file. A finding in a form file is reviewed in the form's unit, on the declaration of its control (as allow does);
+  without that declaration RunLineScope refuses the form. }
+function RunLineScopeAtDeclaration(const pReq: TScopeRequest): TScopeOutcome;
+begin
+  var Place: TScopeRequest:= pReq;
+  if TFormMarkerSites.IsForm(pReq.FileName) and TFile.Exists(pReq.FileName) and (pReq.Disable or not MarkerInForm(pReq)) then
+  begin
+    var Sites: TFormMarkerSites:= TFormMarkerSites.Create;
+    try
+      if not Sites.Find(pReq.FileName, pReq.Line, Place.FileName, Place.Line) then Place:= pReq;
+    finally
+      Sites.Free;
+    end;
+  end;
+  Result:= RunLineScope(Place);
+end;
+
 { ---------------------------------------------------------------- entry point }
 
 procedure Report(const pReq: TScopeRequest; const pOut: TScopeOutcome);
@@ -524,7 +550,7 @@ begin
   Req.Config  := pConfigPath;
   Req.Json    := pJson;
   Res:= if not Validate(Req, pAction, Msg) then Outcome(EXIT_USAGE, '', Msg)
-        else if Req.Scope = SCOPE_LINE then RunLineScope(Req)
+        else if Req.Scope = SCOPE_LINE then RunLineScopeAtDeclaration(Req)
         else RunConfigScope(Req);
   Report(Req, Res);
   Result:= Res.Code;
