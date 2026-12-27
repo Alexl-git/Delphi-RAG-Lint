@@ -87,6 +87,13 @@ type
     ExpectLine: Integer;      { 1-based ANCHOR line that must still hold ExpectText; 0 = unguarded }
     Owner     : string;       { the finding that produced it (FixOwnerKey); '' = unattributed }
     AtomGroup : string;       { edits sharing it apply all-or-nothing; '' = the Owner is the group (EditAtomKey) }
+    SeenText  : string;       { lines Line..EndLine as the producer read them, each closed by LF; '' = not said (MarkSeen) }
+    OwnWords  : string;       { where Text may hold characters above 7-bit that the file does not: the text of a user's rule }
+    /// <summary>Notes the text the edit was planned on. The writer refuses the edit when the file holds another text there.</summary>
+    /// <param name="ALines">The file as the producer of the edit read it.</param>
+    /// <remarks>Independent of how the producer decoded the file: a wrong decoding shows as another text. An edit that already
+    /// carries a note keeps it; one outside ALines gets none.</remarks>
+    procedure MarkSeen(ALines: TStrings);
   end;
 
   /// <summary>How a text file was stored on disk -- its encoding, its BOM and
@@ -114,6 +121,7 @@ type
     Encoding : TEncoding;  { ANSI, UTF8, Unicode or BigEndianUnicode singleton }
     Preamble : TBytes;     { the BOM read from the file; empty when it had none }
     LineBreak: string;     { #13#10 or #10 }
+    Loses    : Boolean;    { the text does not give the bytes back (a stray ANSI byte in a UTF-8 file): Encode refuses }
     /// <summary>Decodes a file's bytes and records how they were stored.</summary>
     /// <param name="ABytes">The file's raw bytes (may be empty).</param>
     /// <param name="AText">Out: the text, without the BOM.</param>
@@ -805,6 +813,10 @@ uses
   System.Character, System.StrUtils, System.Math,
   DRagLint.Core.Model, DRagLint.Core.Encoding;
 
+const
+  MAX_ASCII = 127;
+  LOSES_BYTES = 'its characters cannot be written back as they are (a character that is not valid in the encoding of the file)';
+
 { The code point starting at S[I] and how many UTF-16 units it spans (2 for a valid surrogate pair). }
 function CodePointAt(const S: string; I: Integer; out ALen: Integer): Integer;
 const
@@ -1051,27 +1063,22 @@ begin
   Result:= TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(Text);
 end;
 
-function HasHighByte(const ABytes: TBytes): Boolean;
-const
-  FirstNonAscii = $80;
-begin
-  Result:= False;
-  for var B: Byte in ABytes do
-    if B >= FirstNonAscii then Exit(True);
-end;
 
 class function TTextFileFormat.Decode(const ABytes: TBytes; out AText: string): TTextFileFormat;
 var
-  Enc : TEncoding;
   Skip: Integer;
 begin
-  Enc := nil; { nil = detect a UTF-8 / UTF-16 BOM, else fall back to ANSI }
-  Skip:= TEncoding.GetBufferEncoding(ABytes, Enc, TEncoding.ANSI);
-  { W5-D: no BOM, a high byte, and valid UTF-8 = UTF-8 without a BOM }
-  if (Skip = 0) and (Enc = TEncoding.ANSI) and HasHighByte(ABytes) and IsValidUtf8(ABytes) then Enc:= TEncoding.UTF8;
-  Result.Encoding:= Enc;
+  Result.Encoding:= TSourceFile.EncodingOf(ABytes, Skip);
   Result.Preamble:= Copy(ABytes, 0, Skip);
-  AText:= if Length(ABytes) > Skip then Enc.GetString(ABytes, Skip, Length(ABytes) - Skip) else '';
+  AText:= TSourceFile.DecodeText(ABytes);
+  Result.Loses:= False;
+  for var Ch: Char in AText do
+    if Ord(Ch) > MAX_ASCII then
+    begin
+      var Back: TBytes:= Result.Preamble + Result.Encoding.GetBytes(AText);
+      Result.Loses:= (Length(Back) <> Length(ABytes)) or not CompareMem(Pointer(Back), Pointer(ABytes), Length(ABytes));
+      Break;
+    end;
   Result.LineBreak:= LineBreakOf(AText);
 end;
 
@@ -1091,6 +1098,7 @@ end;
 
 function TTextFileFormat.Encode(const AText: string): TBytes;
 begin
+  if Loses then raise EEncodingError.Create(LOSES_BYTES);
   Result:= Preamble + Encoding.GetBytes(AText);
 end;
 
@@ -1324,10 +1332,77 @@ begin
   end;
 end;
 
+{ The lines an edit touches, each closed by LF; '' when they are not all in ALines. An insert after line 0 touches none. }
+function TouchedText(const E: TTextEdit; ALines: TStrings): string;
+begin
+  Result:= '';
+  var Last: Integer:= if E.Kind in [tekDeleteLines, tekReplaceLines] then E.EndLine else E.Line;
+  if (E.Line < 1) or (Last > ALines.Count) then Exit;
+  for var L: Integer:= E.Line to Last do Result:= Result + ALines[L - 1] + #10;
+end;
+
+procedure TTextEdit.MarkSeen(ALines: TStrings);
+begin
+  if SeenText = '' then SeenText:= TouchedText(Self, ALines);
+end;
+
+{ Is every run of characters above 7-bit in the new text a run of the file, or the edit's own? A fix moves such text and never
+  makes it: a run the file does not hold was decoded wrongly on the way. Asked only of an edit that says what it was planned on. }
+function KeepsForeignText(const E: TTextEdit; const AContent: string): Boolean;
+begin
+  Result:= True;
+  if E.SeenText = '' then Exit;
+  var At: Integer:= 1;
+  while At <= Length(E.Text) do
+  begin
+    var Stop: Integer:= At;
+    while (Stop <= Length(E.Text)) and (Ord(E.Text[Stop]) > MAX_ASCII) do Inc(Stop);
+    if Stop > At then
+    begin
+      var Run: string:= Copy(E.Text, At, Stop - At);
+      if not (AContent.Contains(Run) or E.OwnWords.Contains(Run)) then Exit(False);
+    end;
+    At:= Stop + 1;
+  end;
+end;
+
+{ Is every line of AOld that no edit touches still in ANew, in its order? A lone `var` may go (DropEmptyVarHeaders). }
+function UntouchedLinesStay(AOld, ANew: TStrings; AEdits: TEnumerable<TTextEdit>): Boolean;
+begin
+  var Touched: TBits:= TBits.Create;
+  try
+    Touched.Size:= AOld.Count + 1;
+    for var E: TTextEdit in AEdits do
+      if E.Kind <> tekInsertLines then
+        for var L: Integer:= Max(E.Line, 1) to Min(if E.Kind in [tekDeleteLines, tekReplaceLines] then E.EndLine else E.Line, AOld.Count) do
+          Touched[L]:= True;
+    var At: Integer:= 0;
+    for var L: Integer:= 1 to AOld.Count do
+    begin
+      if Touched[L] then Continue;
+      var From: Integer:= At;
+      while (At < ANew.Count) and (ANew[At] <> AOld[L - 1]) do Inc(At);
+      if At < ANew.Count then Inc(At)
+      else if SameText(Trim(AOld[L - 1]), 'var') then At:= From
+      else Exit(False);
+    end;
+    Result:= True;
+  finally
+    Touched.Free;
+  end;
+end;
+
+{ Does the file still hold the text the edit was planned on? }
+function SeenHolds(const E: TTextEdit; ALines: TStrings): Boolean;
+begin
+  Result:= (E.SeenText = '') or (E.SeenText = TouchedText(E, ALines));
+end;
+
 function AnchorIsValid(const E: TTextEdit; ALines: TStrings): Boolean;
 var
   S: string;
 begin
+  if not SeenHolds(E, ALines) then Exit(False);
   if (E.ExpectLine <= 0) or (E.ExpectText = '') then Exit(True);  { unguarded }
   if (E.ExpectLine > ALines.Count) then Exit(False);              { file shrank past it }
   S:= TrimLeft(ALines[E.ExpectLine - 1]);
@@ -1448,7 +1523,7 @@ end;
   at write time. }
 function EditWouldApply(const E: TTextEdit; ALines: TStrings): Boolean;
 begin
-  if not AnchorIsValid(E, ALines) then Exit(False);
+  if not AnchorIsValid(E, ALines) or not KeepsForeignText(E, ALines.Text) then Exit(False);
   case E.Kind of
     tekDeleteLines  : Result:= (E.Line >= 1) and (E.EndLine >= E.Line) and (E.EndLine <= ALines.Count);
     tekInsertInLine : Result:= InRange(E.Line, 1, ALines.Count);
@@ -1493,8 +1568,8 @@ begin
       end;
     for var Pair: TPair<string, TList<TTextEdit>> in FileMap do
     begin
-      TTextFileFormat.ReadFile(Pair.Key, Text);
-      Lines.Text:= Text;
+      if TTextFileFormat.ReadFile(Pair.Key, Text).Loses then Lines.Clear { no edit holds on it }
+      else Lines.Text:= Text;
       CollectBrokenAtoms(Pair.Value, Lines, Bad);
     end;
     if Bad.Count = 0 then Exit(AEdits);
@@ -1741,6 +1816,10 @@ begin
     Kept:= TList<TTextEdit>.Create;
     try
       CollectBrokenAtoms(Group, Lines, Broken);
+      if not AQuiet then
+        for E in Group do
+          if not SeenHolds(E, Lines) then
+            Writeln(ErrOutput, Format('drag-lint: %s:%d: not written: the text there is not the text the change was planned on', [AFilePath, E.Line]));
       for E in Group do
         if (EditAtomKey(E) <> '') and (Broken.IndexOf(EditAtomKey(E)) >= 0) then Inc(ASkippedEdits)
         else if AnchorIsValid(E, Lines) then Kept.Add(E)
@@ -1758,14 +1837,30 @@ begin
         Kept.Clear;
       end;
 
-    for E in Kept do ApplyOneEdit(Lines, E, AppliedInFile, ASkippedEdits);
+      for E in Kept do ApplyOneEdit(Lines, E, AppliedInFile, ASkippedEdits);
+      if AppliedInFile > 0 then
+      begin
+        DropEmptyVarHeaders(Lines, Content);
+        var Found: TStringList:= TStringList.Create;
+        try
+          Found.Text:= Content;
+          if not UntouchedLinesStay(Found, Lines, Kept) then
+          begin
+            if not AQuiet then Writeln(ErrOutput, Format('drag-lint: %s: not written: a line outside the changed ones would change ' +
+              '(an engine defect; the file is left unchanged)', [AFilePath]));
+            Inc(ASkippedEdits, Kept.Count);
+            AppliedInFile:= 0;
+          end;
+        finally
+          Found.Free;
+        end;
+      end;
     finally
       Broken.Free;
       Kept.Free;
     end;
     AApplied:= AppliedInFile;
     if AppliedInFile = 0 then Exit;
-    DropEmptyVarHeaders(Lines, Content);
     { 2.9 WRITEPATH29: every line keeps the line end it had; only a new line takes the file's usual one (F8: CRLF
       unless the file is LF-only). The trailing line end stays as found. }
     Result:= JoinKeepingLineBreaks(Lines, Content);
@@ -1849,7 +1944,13 @@ begin
         { F8: decode by the file's BOM (none = ANSI, as before); the writer
           encodes back in the same encoding, BOM included. }
         R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText);
-        R.NewText:= ApplyGroup(Pair.Key, R.OldText, Pair.Value, AQuiet, ASkippedEdits, R.Applied);
+        if R.Fmt.Loses then
+        begin
+          R.NewText:= R.OldText;
+          Inc(ASkippedEdits, Pair.Value.Count);
+          if not AQuiet then Writeln(ErrOutput, Format('drag-lint: %s: not written: %s', [Pair.Key, LOSES_BYTES]));
+        end
+        else R.NewText:= ApplyGroup(Pair.Key, R.OldText, Pair.Value, AQuiet, ASkippedEdits, R.Applied);
       end;
       Result:= Result + [R];
     end;

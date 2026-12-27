@@ -1888,7 +1888,7 @@ begin
     SigBody:= if IsFunc then 'function ' + SigBody else 'procedure ' + SigBody;
 
     { ----- body lines (verbatim source of the run) ----- }
-    SrcText:= TEncoding.ANSI.GetString(Src);
+    SrcText:= TEncoding.UTF8.GetString(Src); { the parsed bytes are UTF-8 whatever the file is }
     Lines  := SrcText.Replace(#13#10, #10).Split([#10]);
 
     { ----- full new-method text ----- }

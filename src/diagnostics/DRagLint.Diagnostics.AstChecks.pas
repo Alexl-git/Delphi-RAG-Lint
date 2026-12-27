@@ -2145,7 +2145,7 @@ var
 
   function NodeKey(const N: TTSNode): string;
   begin
-    Result:= PosKey(Integer(N.StartPoint.Row) + 1, Integer(N.StartPoint.Column) + 1);
+    Result:= PosKey(Integer(N.StartPoint.Row) + 1, TAstParseCache.CharCol(AFile, N.StartPoint)); { the finding counts characters }
   end;
 
   { Source row ARow (1-based) as text, without its line break: as it is on disk, so a conditional directive and the
