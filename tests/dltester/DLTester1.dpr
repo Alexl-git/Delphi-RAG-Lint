@@ -1342,6 +1342,8 @@ uses
   DLT.V290Assert.Nesting in 'areas\v290assert\DLT.V290Assert.Nesting.pas',
   DLT.Area.V290w59 in 'areas\v290w59\DLT.Area.V290w59.pas',
   DLT.V290w59.UsesReach in 'areas\v290w59\DLT.V290w59.UsesReach.pas',
+  DLT.Area.V300r2 in 'areas\v300r2\DLT.Area.V300r2.pas',
+  DLT.V300r2.Lanes in 'areas\v300r2\DLT.V300r2.Lanes.pas',
   DLT.Area.V300r4 in 'areas\v300r4\DLT.Area.V300r4.pas',
   DLT.V300r4.Leftovers in 'areas\v300r4\DLT.V300r4.Leftovers.pas',
   DLT.Area.V290History29 in 'areas\v290history29\DLT.Area.V290History29.pas',

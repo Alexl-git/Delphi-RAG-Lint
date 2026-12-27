@@ -447,7 +447,7 @@ begin
       OprBody:= string.Join(#10, Copy(SrcLines, OprFrom, To2 - OprFrom + 1));
     end;
     FRec.Add(ID_S3, CtorFrom >= 0, 'from=' + IntToStr(CtorFrom));
-    FRec.Add(ID_S4, TS2.Rx(CtorBody, 'OpenReaderStore\(\s*Path\s*\)') and TS2.Rx(OprBody, 'TSQLiteSymbolStore\.Create\(\s*APath\s*,[^)]*True\s*\)'));
+    FRec.Add(ID_S4, TS2.Rx(CtorBody, 'OpenReaderStore\(\s*Path\s*(,\s*FLane\s*)?\)') and TS2.Rx(OprBody, 'TSQLiteSymbolStore\.Create\(\s*APath\s*,[^)]*True\s*\)'));
   finally
     TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', '');
     Fx.Free;

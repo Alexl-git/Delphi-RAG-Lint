@@ -14,6 +14,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
 - `font-replace`: with an index of the project the preview names the texts the new font would cut or push under another control, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
 
+### Language server
+- Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
+
 ### Fixes
 - A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.
 - `unit-not-in-dpr` and `reconcile-project`: a package is no longer told to list a unit that a required package contains; `reconcile-project` reads the `contains` clause of a `.dpk`, so it no longer calls the package's own units missing. Binary form files are read too.
