@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 801. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 803. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -61,7 +61,6 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-conflicting-accelerator`](dfm-conflicting-accelerator.md) - Two sibling captions (or two items of one menu level) use the same Alt key -- the second one can not be reached by its underlined letter
 * [`dfm-conflicting-shortcut`](dfm-conflicting-shortcut.md) - Two actions of one action list, or two items of one menu, carry the same shortcut -- only one of them runs
 * [`dfm-control-field-type-mismatch`](dfm-control-field-type-mismatch.md) - Data-aware control does not suit the type of the persistent field it is bound to
-* [`dfm-control-overlap`](dfm-control-overlap.md) - A visible control covers a sibling in the same parent -- one of them is partly hidden
 * [`dfm-duplicate-binding`](dfm-duplicate-binding.md) - Two input controls in the form file are bound to the same data source and field
 * [`dfm-hint-inactive`](dfm-hint-inactive.md) - A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown
 * [`dfm-master-without-fields`](dfm-master-without-fields.md) - Dataset has a MasterSource but no MasterFields in the form file
@@ -875,6 +874,9 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 
 * [`dfm-accelerator-twice`](dfm-accelerator-twice.md) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-caption-cut`](dfm-caption-cut.md) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
+* [`dfm-control-overlap`](dfm-control-overlap.md) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
+* [`dfm-controls-same-place`](dfm-controls-same-place.md) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
+* [`dfm-label-overlap`](dfm-label-overlap.md) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-colour-fixed`](dfm-colour-fixed.md) - A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
 * [`dfm-mixed-fonts`](dfm-mixed-fonts.md) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
 * [`dfm-duplicate-tab-order`](dfm-duplicate-tab-order.md) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order

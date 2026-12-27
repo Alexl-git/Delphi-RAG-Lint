@@ -20,7 +20,7 @@ const
 /// <summary>Runs the `font-replace` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the plan was printed, or applied; 1 = writing failed and the files have their old content again; 2 = usage error,
 /// or the plan cannot be applied (a held file, a file that cannot be changed safely, an unknown id, another plan id, with
-/// --fail-on-new-visual a text that would be cut or forms that cannot be checked): nothing was written; 3 = unknown flag.</returns>
+/// --fail-on-new-visual a text that would be cut or covered, or forms that cannot be checked): nothing was written; 3 = unknown flag.</returns>
 function RunFontReplaceVerb: Integer;
 
 implementation
@@ -321,7 +321,7 @@ begin
   if not pVisual.Checked then
     Result:= '--fail-on-new-visual: the forms were not checked: ' + pVisual.Why
   else if pVisual.NewFindings > 0 then
-    Result:= Format('--fail-on-new-visual: %d text(s) would be cut that are not cut now, see the warnings', [pVisual.NewFindings])
+    Result:= Format('--fail-on-new-visual: %d place(s) would be cut or overlap and do not now, see the warnings', [pVisual.NewFindings])
   else if pVisual.NotChecked > 0 then
     Result:= Format('--fail-on-new-visual: %d control(s) cannot be checked with the new font, see the notes', [pVisual.NotChecked]);
 end;
@@ -329,7 +329,7 @@ end;
 function VisualText(const pVisual: TFontVisual): string;
 begin
   Result:= if not pVisual.Checked then 'form check: not run, ' + pVisual.Why
-    else Format('form check: %d text(s) are cut with the new font and are not cut now, in %d form(s) that take it', [pVisual.NewFindings, pVisual.Forms]);
+    else Format('form check: %d place(s) are cut or overlap with the new font and do not now, in %d form(s) that take it', [pVisual.NewFindings, pVisual.Forms]);
 end;
 
 { ---------- the output ---------- }

@@ -62,15 +62,13 @@ uses
   DRagLint.Index.Freshness,
   DRagLint.V270.Support,
   DRagLint.V300.VisualCut,
+  DRagLint.V300.VisualOverlap,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Model,
   DRagLint.Visual.TextPlace;
 
 const
   UNIT_EXTENSION = '.pas';
-  { lane FORM-V7 brings the rule; until then the small test here finds what can be repaired }
-  RULE_LABEL_OVERLAP = 'dfm-label-overlap';
-  OVERLAP_PIXELS = 3;
   SELF_NAME = 'self';
   { no edit of one line is higher with a font of up to 18 points }
   EDIT_HEIGHT = 40;
@@ -82,9 +80,6 @@ const
   FORM_PLACE: array[0..2] of string = ('left', 'top', 'parent');
   OF_FORM = ' of the form';
   LIST_OF_CONTROLS: array[0..1] of string = ('controls[', 'components[');
-  TURNED: array[0..1] of string = ('Angle', 'Properties.Angle');
-  { what a label can run under }
-  COVERS = [vrEdit, vrButton, vrCheck, vrWindowed, vrStaticText, vrGroup, vrPanel, vrScroll, vrPages];
   SQL_PLACES = 'SELECT f.path, LOWER(r.name_text), LOWER(COALESCE(r.receiver_text, '''')), COALESCE(r.receiver_type_text, ''''), r.start_line, COALESCE(s.impl_start_line, 1) FROM refs r ' +
     'JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE ((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN ' +
     '(''left'', ''top'', ''width'', ''height'', ''align'', ''anchors'', ''boundsrect'', ''clientwidth'', ''clientheight'', ''parent'')) ' +
@@ -110,6 +105,7 @@ type
   THost = class(TInterfacedObject, IRealignHost)
   strict private
     FRun: TVisualRun; { not owned }
+    FOverlaps: IVisualLabelOverlaps;
     FIndex: TIndexReader;
     FWrites: TObjectDictionary<string, TList<TPlaceWrite>>; { by the lower-case path of the unit }
     FChanged: TDictionary<string, Boolean>;                 { units that are newer than the index }
@@ -121,7 +117,7 @@ type
     function SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
     function HomesOf(const pForm: TVisualForm; const pWrite: TPlaceWrite): TArray<TVisualObject>;
     function CodeObstacle(const pObj: TVisualObject): TRealignRefusal;
-    procedure AddOverlaps(const pForm: TVisualForm; const pObj: TVisualObject; const pNeeds: TList<TRealignNeed>);
+    procedure AddOverlaps(const pForm: TVisualForm; const pNeeds: TList<TRealignNeed>);
     function HeirObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
   public
     constructor Create(const pCtx: TV151ProjectCtx; const pRun: TVisualRun);
@@ -173,6 +169,7 @@ constructor THost.Create(const pCtx: TV151ProjectCtx; const pRun: TVisualRun);
 begin
   inherited Create;
   FRun:= pRun;
+  FOverlaps:= TV300VisualOverlapRules.LabelOverlapsOf(pRun);
   FIndex:= TIndexReader.Create(pCtx.Store);
   FWrites:= TObjectDictionary<string, TList<TPlaceWrite>>.Create([doOwnsValues]);
   FChanged:= TDictionary<string, Boolean>.Create;
@@ -525,41 +522,21 @@ begin
     Result:= Result + [Wider];
 end;
 
-{ The pixels of a text the user can see. }
-function InkOf(const pPlace: TVisualTextPlace): TRect;
+{ What dfm-label-overlap finds; the label can be repaired when the other control starts behind it. }
+procedure THost.AddOverlaps(const pForm: TVisualForm; const pNeeds: TList<TRealignNeed>);
 begin
-  Result:= if pPlace.AutoSize then pPlace.Ink else TRect.Intersect(pPlace.Ink, pPlace.Bounds);
-end;
-
-procedure THost.AddOverlaps(const pForm: TVisualForm; const pObj: TVisualObject; const pNeeds: TList<TRealignNeed>);
-begin
-  if (pObj.Parent = nil) or (pObj.Facts.Role not in [vrLabel, vrStaticText]) or not FRun.BelongsTo(pForm, pObj) then
-    Exit;
-  for var Name in TURNED do
-    if pObj.Has(Name) then
-      Exit;
-  var Place:= FRun.PlaceOf(pForm, pObj);
-  if not Place.Known then
-    Exit;
-  var Ink:= InkOf(Place);
-  for var Other in pObj.Parent.Children do
+  for var Overlap in FOverlaps.Find(pForm) do
   begin
-    if (Other = pObj) or (Other.Shown <> vsShown) or (Other.Facts.Role not in COVERS) or not Other.Bounds.Known then
-      Continue;
-    var Box:= Other.Bounds.Rect;
-    var Shared:= TRect.Intersect(Ink, Box);
-    if (Shared.Width < OVERLAP_PIXELS) or (Shared.Height < OVERLAP_PIXELS) or Box.Contains(Ink) then
-      Continue;
-    if FRun.ChangedInCode(pForm, pObj) then
-      Exit;
     var Need:= Default(TRealignNeed);
     Need.Rule:= RULE_LABEL_OVERLAP;
-    Need.Obj:= pObj;
-    Need.Other:= Other;
-    Need.Text:= Format('%d x %d px of the text ''%s'' lie on the place of %s', [Shared.Width, Shared.Height, Place.Text, Other.Key]);
-    if (Box.Left > Ink.Left) and (Box.Left > Place.Bounds.Left) then
+    Need.Obj:= Overlap.Obj;
+    Need.Other:= Overlap.Other;
+    Need.Text:= Overlap.Text;
+    var Ink:= Overlap.Ink;
+    var Box:= Overlap.Target;
+    if (Box.Left > Ink.Left) and (Box.Left > Overlap.Place.Bounds.Left) then
       Need.Ways:= [TRealignWay.PushAway(raAcross)];
-    if (Box.Top > Ink.Top) and (Box.Top > Place.Bounds.Top) then
+    if (Box.Top > Ink.Top) and (Box.Top > Overlap.Place.Bounds.Top) then
       if Ink.Bottom - Box.Top < Ink.Right - Box.Left then
         Need.Ways:= [TRealignWay.PushAway(raDown)] + Need.Ways
       else
@@ -567,7 +544,6 @@ begin
     pNeeds.Add(Need);
   end;
 end;
-
 function THost.Needs(const pForm: TVisualForm): TArray<TRealignNeed>;
 begin
   var Found:= TList<TRealignNeed>.Create;
@@ -586,8 +562,8 @@ begin
         Need.Ways:= WaysOf(FRun, Obj, Place, Cut);
         Found.Add(Need);
       end;
-      AddOverlaps(pForm, Obj, Found);
     end;
+    AddOverlaps(pForm, Found);
     Result:= Found.ToArray;
   finally
     Found.Free;

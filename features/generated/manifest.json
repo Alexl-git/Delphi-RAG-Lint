@@ -7243,6 +7243,46 @@
       }
     },
     {
+      "id": "v300-visual-overlap",
+      "title": "Controls that overlap (three rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "summary": "Reports labels whose text lies under another control, controls that overlap by a narrow strip, and controls in the same place, with the cause",
+      "intro": "Read this to see what the three rules call an overlap, what they leave out, and what they found in real forms.",
+      "help": {
+        "what": "Three lint rules, all off, in the category visual. dfm-label-overlap compares the drawn letters of a label with the controls and texts above it, dfm-control-overlap finds strips of 3 to 12 pixels between two controls, dfm-controls-same-place finds a control that lies inside another or in its place.",
+        "when": "Use them after a change of the font, after a translation, and when you take over old forms: a control that lies wholly under another one is often forgotten. No form has to be opened.",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-label-overlap,dfm-control-overlap,dfm-controls-same-place",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules are silent. --json prints the findings as JSON."
+      },
+      "wikiPage": "visual-overlap",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-label-overlap,dfm-control-overlap,dfm-controls-same-place"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which labels run under the control beside them?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-label-overlap"
+        },
+        {
+          "ask": "Which controls can the user never see, because another one lies over them?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-controls-same-place"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.8.0",
+        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+      }
+    },
+    {
       "id": "copy-all-diagnostics",
       "title": "Copy All Diagnostics",
       "group": "linting",
@@ -17283,12 +17323,12 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.56.0-alpha",
-      "summary": "Finds Power calls on Single variables that run in Single precision for a Double result, a handler wired to many events, and overlapping controls",
-      "intro": "Read this to see what math-single-overload, dfm-god-handler and dfm-control-overlap report, that all three are off by default and what each leaves alone.",
+      "summary": "Finds Power calls on Single variables that run in Single precision for a Double result and a handler wired to many events",
+      "intro": "Read this to see what math-single-overload and dfm-god-handler report, that both are off by default and what each leaves alone.",
       "help": {
-        "what": "Three `drag-lint lint` rules, all off by default: `math-single-overload` finds `Power` calls on Single variables that run in Single precision for a Double result, `dfm-god-handler` a handler wired to many events, and `dfm-control-overlap` overlapping controls in a form file.",
-        "when": "Use the math rule when results drift in the last digits for no visible reason; use the two form rules when you review a form that has grown by accretion.",
-        "example": "```text\ndrag-lint lint Calc.pas --rule math-single-overload\ndrag-lint lint CustomerForm.dfm --rule dfm-god-handler\ndrag-lint lint CustomerForm.dfm --rule dfm-control-overlap\n```\n\nNaming a rule with --rule runs it even though it is off by default.",
+        "what": "Two `drag-lint lint` rules, both off by default: `math-single-overload` finds `Power` calls on Single variables that run in Single precision for a Double result, and `dfm-god-handler` a handler wired to many events in a form file.",
+        "when": "Use the math rule when results drift in the last digits for no visible reason; use the form rule when you review a form that has grown by accretion.",
+        "example": "```text\ndrag-lint lint Calc.pas --rule math-single-overload\ndrag-lint lint CustomerForm.dfm --rule dfm-god-handler\n```\n\nNaming a rule with --rule runs it even though it is off by default.",
         "flags": "--rule picks (and so enables) a rule; --disable mutes one; --json for tools."
       },
       "wikiPage": "v156-math-dfm-rules",
@@ -17416,68 +17456,6 @@
               "arg": "<realpath>"
             }
           ]
-        },
-        {
-          "type": "cli",
-          "verb": "lint",
-          "example": "drag-lint lint <form.dfm> --rule dfm-control-overlap",
-          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>[,<id>...]|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
-          "flags": [
-            {
-              "name": "--profile",
-              "arg": "<name>"
-            },
-            {
-              "name": "--target-compiler",
-              "arg": "<ver|auto>"
-            },
-            {
-              "name": "--rule",
-              "arg": "<id>"
-            },
-            {
-              "name": "--disable"
-            },
-            {
-              "name": "--rules-dir",
-              "arg": "<dir>"
-            },
-            {
-              "name": "--json"
-            },
-            {
-              "name": "--labels"
-            },
-            {
-              "name": "--no-preprocess"
-            },
-            {
-              "name": "--library-db",
-              "arg": "<lib.sqlite>"
-            },
-            {
-              "name": "--build-config",
-              "arg": "<name>"
-            },
-            {
-              "name": "--no-budget"
-            },
-            {
-              "name": "--db",
-              "arg": "<index.sqlite>"
-            },
-            {
-              "name": "--output",
-              "arg": "<file>"
-            },
-            {
-              "name": "--project-rules"
-            },
-            {
-              "name": "--stand-in-for",
-              "arg": "<realpath>"
-            }
-          ]
         }
       ],
       "audience": "both",
@@ -17497,10 +17475,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "225db483efdf9d6d97987f8acde9d23f5b636455fe08dc2404e3d3fa0d929449"
+        "build": "2.8.0",
+        "surfaceHash": "bf2f2199fd91d4b5c9e71a1b32cc15f024e106326b2340eb04ad07772ca32403"
       }
     },
     {
@@ -49529,7 +49507,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A visible control covers a sibling in the same parent -- one of them is partly hidden (bug-patterns, info)",
+        "summary": "Two controls of one parent overlap by a narrow strip at their edges; lint-all only (visual, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -49541,6 +49519,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-control-overlap"
+      },
+      {
+        "id": "rule.dfm-controls-same-place",
+        "title": "dfm-controls-same-place",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only (visual, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-controls-same-place"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-controls-same-place"
       },
       {
         "id": "rule.dfm-default-component-name",
@@ -49721,6 +49719,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-invalid-property-value"
+      },
+      {
+        "id": "rule.dfm-label-overlap",
+        "title": "dfm-label-overlap",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-label-overlap"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-label-overlap"
       },
       {
         "id": "rule.dfm-master-without-fields",
