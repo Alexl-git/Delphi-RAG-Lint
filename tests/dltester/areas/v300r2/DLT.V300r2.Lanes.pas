@@ -48,6 +48,11 @@ type
     procedure CheckHover(pRun: TDLProxySession; pId: Integer; pOmega: Boolean; const pWhat: string);
     class procedure CheckOnlyFrames(pRun: TDLProxySession); static;
     function SearchHeld(out pRun: TDLProxySession): Boolean;
+    procedure WriteReindexFixture;
+    procedure WriteDep(pNew: Boolean; pRound: Integer);
+    procedure Ask(pRun: TDLProxySession; pId: Integer; const pWhat: string);
+    procedure CheckAfterIndex(pRun: TDLProxySession; pId: Integer; pNew: Boolean; const pWhat: string);
+    class procedure CheckNoLock(pRun: TDLProxySession); static;
   public
     /// <summary>Writes and indexes the fixture unit, makes the gate events.</summary>
     [Setup] procedure Setup;
@@ -72,6 +77,11 @@ type
     procedure Exit_WithAJobRunning_DoesNotHang(const pGate: string);
     /// <summary>Fifty engines freed right after a search and a hover were queued: Destroy joins both lanes each time.</summary>
     [Test] procedure Engine_FreedInTheMiddle_FiftyTimes;
+    /// <summary>Six `index` runs of another process on the session's database: hover, completion and definition are answered while each of
+    /// them runs, no store reports a lock, and the first answers after a run show what it wrote.</summary>
+    [Test] procedure Reindex_ByAnotherProcess_AnswersGoOnAndAreNewAfterwards;
+    /// <summary>The same for the re-index the server itself starts in the background.</summary>
+    [Test] procedure Reindex_StartedByTheServer_AnswersGoOnAndAreNewAfterwards;
   end;
 
 implementation
@@ -79,6 +89,7 @@ implementation
 uses
   Winapi.Windows,
   System.Classes,
+  System.Diagnostics,
   System.IOUtils,
   System.JSON,
   DRagLint.LSP.Proxy,
@@ -88,6 +99,7 @@ const
   BUDGET_MS = '4000';        { long enough for a loaded machine, short enough for the red run }
   LONG_BUDGET_MS = '90000';
   WAIT_MS = 100000;
+  INDEX_MS = 400000;         { an index run of a few files; it took over 100 s once on a full machine }
   ROUNDS = 60;
   UNINDEXED_ROUNDS = 50;
   ENGINES = 50;
@@ -139,12 +151,153 @@ const
     end.
 
     ''';
+  INDEX_ROUNDS = 10;
+  FILLERS = 10;              { units that change in each round, so that a run is long enough to ask during it }
+  ASK_STEP = 10;             { ids of one round of questions }
+  ID_COMPLETION = 1;         { offsets in it; the hover has offset 0 }
+  ID_DEFINITION = 2;
+  POLL_MS = 100;
+  DEP_OLD_DOC = 'Counts the old doors.';
+  DEP_NEW_DOC = 'Counts the new doors.';
+  DEP_NEW_LINES = '    procedure Gamma;'#10#10;
+  DEP_LINE0_OLD = 8;         { procedure Alpha; in RxDep.pas }
+  DEP_LINE0_NEW = 10;
+  DEP_SRC = '''
+    unit RxDep;
+
+    interface
+
+    type
+      TDep = class
+      public
+    %s    /// <summary>%s</summary>
+        procedure Alpha;
+      end;
+
+    implementation
+
+    procedure TDep.Alpha;
+    begin
+    end;
+    %s
+    end.
+
+    ''';
+  DEP_GAMMA_BODY = #10'procedure TDep.Gamma;'#10'begin'#10'end;'#10;
+  CALLER_UNIT = 'RxCaller';
+  CALLER_SRC = '''
+    unit RxCaller;
+
+    interface
+
+    procedure Extra;
+
+    implementation
+
+    uses
+      RxDep;
+
+    procedure Extra;
+    var
+      A: TDep;
+    begin
+      %s
+    end;
+
+    end.
+
+    ''';
+  USER_SRC = '''
+    unit RxUser;
+
+    interface
+
+    uses
+      RxDep;
+
+    procedure Use;
+
+    implementation
+
+    procedure Use;
+    var
+      A: TDep;
+    begin
+      A.Alpha;
+    end;
+
+    end.
+
+    ''';
+  USER_CALL_LINE0 = 15;
+  FILLER_SRC = '''
+    unit RxFill%0:d;
+
+    interface
+
+    procedure Fill%0:dRound%1:d;
+
+    implementation
+
+    procedure Fill%0:dRound%1:d;
+    begin
+    end;
+
+    end.
+
+    ''';
+  PROJECT_SRC = '''
+    <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+      <PropertyGroup>
+        <Config Condition="'$(Config)'==''">Debug</Config>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
+      </PropertyGroup>
+      <ItemGroup>
+        <DCCReference Include="RxDep.pas"/>
+        <DCCReference Include="RxUser.pas"/>
+        <DCCReference Include="RxCaller.pas"/>
+      </ItemGroup>
+    </Project>
+    ''';
   LINE_ALPHA = 'A.Alpha;';
   LINE_OMEGA = 'B.Omega;';
   DECL_LINE0 = 8;            { procedure Alpha; in TA }
   DECL_COL0 = 15;
   COL_DOT = 4;               { behind `A.` }
   COL_NAME = 5;
+
+type
+  // One `index` run beside the session; Failure is '' when it ended well.
+  TIndexRun = class(TThread)
+  strict private
+    FExe: string;
+    FDir: string;
+    FDb: string;
+    FFailure: string;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(const pExe, pDir, pDb: string);
+    property Failure: string read FFailure;
+  end;
+
+constructor TIndexRun.Create(const pExe, pDir, pDb: string);
+begin
+  FExe:= pExe;
+  FDir:= pDir;
+  FDb:= pDb;
+  inherited Create(False);
+end;
+
+procedure TIndexRun.Execute;
+begin
+  try
+    var R:= TDLProcess.Run(FExe, ['index', FDir, '--db', FDb], FDir, INDEX_MS);
+    if R.ExitCode <> 0 then FFailure:= Format('exit %d: %s', [R.ExitCode, R.StdErr]);
+  except
+    on E: Exception do FFailure:= E.ClassName + ': ' + E.Message;
+  end;
+end;
 
 procedure TDLV300R2LanesTest.Setup;
 begin
@@ -156,7 +309,7 @@ begin
   FUnit:= TPath.Combine(Dir, 'Ln.pas');
   TFile.WriteAllText(FUnit, Text(False), TEncoding.ASCII);
   FDb:= FCtx.P('ln.sqlite');
-  var R:= TDLProcess.Run(FCtx.Exe, ['index', Dir, '--db', FDb], Dir, WAIT_MS);
+  var R:= TDLProcess.Run(FCtx.Exe, ['index', Dir, '--db', FDb], Dir, INDEX_MS);
   Assert.IsTrue((R.ExitCode = 0) and TFile.Exists(FDb), Format('fixture index: exit %d, timed out %s, %s', [R.ExitCode, BoolToStr(R.TimedOut, True), R.StdErr]));
   FGateName:= 'dlt-r2-' + TGUID.NewGuid.ToString;
   FArrived:= TEvent.Create(nil, True, False, FGateName + '-in');
@@ -508,6 +661,143 @@ begin
     finally
       Freed.Free;
     end;
+  end;
+end;
+
+procedure TDLV300R2LanesTest.WriteDep(pNew: Boolean; pRound: Integer);
+begin
+  var Dir: string:= TPath.GetDirectoryName(FUnit);
+  var Txt: string:= Format(DEP_SRC, [if pNew then DEP_NEW_LINES else '', if pNew then DEP_NEW_DOC else DEP_OLD_DOC, if pNew then DEP_GAMMA_BODY else '']);
+  TFile.WriteAllText(TPath.Combine(Dir, 'RxDep.pas'), Txt.Replace(#13#10, #10).Replace(#10, #13#10), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, CALLER_UNIT + '.pas'), Format(CALLER_SRC, [if pNew then LINE_ALPHA else '']), TEncoding.ASCII);
+  for var I: Integer:= 1 to FILLERS do
+    TFile.WriteAllText(TPath.Combine(Dir, Format('RxFill%d.pas', [I])), Format(FILLER_SRC, [I, pRound]), TEncoding.ASCII);
+end;
+
+// The database of these two tests: RxUser calls TDep.Alpha, and RxDep is what changes. FUnit and FDb name it from here on.
+procedure TDLV300R2LanesTest.WriteReindexFixture;
+begin
+  var Dir: string:= FCtx.P('reindex');
+  TDirectory.CreateDirectory(Dir);
+  FUnit:= TPath.Combine(Dir, 'RxUser.pas');
+  FDb:= FCtx.P('RxApp.sqlite');
+  TFile.WriteAllText(FUnit, USER_SRC, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Dir, 'RxApp.dproj'), PROJECT_SRC, TEncoding.ASCII);
+  WriteDep(False, 0);
+  var R:= TDLProcess.Run(FCtx.Exe, ['index', Dir, '--db', FDb], Dir, INDEX_MS);
+  Assert.AreEqual(0, R.ExitCode, 'the first index: ' + R.StdErr);
+end;
+
+// Hover, completion and definition on the call of TDep.Alpha; each is answered by drag-lint, from the old or from the new index.
+procedure TDLV300R2LanesTest.Ask(pRun: TDLProxySession; pId: Integer; const pWhat: string);
+begin
+  pRun.Write(TDLProxyWire.Cat([At('textDocument/hover', pId, FUnit, USER_CALL_LINE0, COL_NAME),
+    At('textDocument/completion', pId + ID_COMPLETION, FUnit, USER_CALL_LINE0, COL_DOT),
+    At('textDocument/definition', pId + ID_DEFINITION, FUnit, USER_CALL_LINE0, COL_NAME)]));
+  for var N: Integer:= 0 to ID_DEFINITION do Await(pRun, pId + N, pWhat);
+  var V: string:= HoverValue(pRun, pId);
+  Assert.IsTrue(V.Contains(DEP_OLD_DOC) or V.Contains(DEP_NEW_DOC), pWhat + ', hover: [' + V + '], stderr: ' + TEncoding.UTF8.GetString(pRun.ErrBytes));
+  Assert.IsTrue(Raw(pRun, pId + ID_COMPLETION).Contains('"Alpha"'), pWhat + ', completion: ' + Raw(pRun, pId + ID_COMPLETION));
+  Assert.IsTrue(Raw(pRun, pId + ID_DEFINITION).Contains('RxDep.pas'), pWhat + ', definition: ' + Raw(pRun, pId + ID_DEFINITION));
+end;
+
+procedure TDLV300R2LanesTest.CheckAfterIndex(pRun: TDLProxySession; pId: Integer; pNew: Boolean; const pWhat: string);
+begin
+  var V: string:= HoverValue(pRun, pId);
+  Assert.IsTrue(V.Contains(if pNew then DEP_NEW_DOC else DEP_OLD_DOC), pWhat + ', hover: ' + V);
+  Assert.AreEqual(pNew, V.Contains(CALLER_UNIT), pWhat + ', the callers in the hover: ' + V);
+  Assert.AreEqual(pNew, Raw(pRun, pId + ID_COMPLETION).Contains('"Gamma"'), pWhat + ', completion: ' + Raw(pRun, pId + ID_COMPLETION));
+  Assert.IsTrue(Raw(pRun, pId + ID_DEFINITION).Contains(Format('"line":%d,', [if pNew then DEP_LINE0_NEW else DEP_LINE0_OLD])),
+    pWhat + ', definition: ' + Raw(pRun, pId + ID_DEFINITION));
+end;
+
+class procedure TDLV300R2LanesTest.CheckNoLock(pRun: TDLProxySession);
+begin
+  var Err: string:= TEncoding.UTF8.GetString(pRun.ErrBytes);
+  Assert.IsFalse(Err.ToLower.Contains('locked') or Err.ToLower.Contains('busy'), Err);
+end;
+
+procedure TDLV300R2LanesTest.Reindex_ByAnotherProcess_AnswersGoOnAndAreNewAfterwards;
+var
+  Run: TDLProxySession;
+begin
+  WriteReindexFixture;
+  Run:= Start([]);
+  try
+    Run.Write(Open(FUnit, TFile.ReadAllText(FUnit)));
+    var Id: Integer:= ASK_STEP;
+    Ask(Run, Id, 'before');
+    CheckAfterIndex(Run, Id, False, 'before');
+    var During: Integer:= 0;
+    for var Round: Integer:= 1 to INDEX_ROUNDS do
+    begin
+      var Name: string:= Format('round %d', [Round]);
+      WriteDep(Odd(Round), Round);
+      var Indexer: TIndexRun:= TIndexRun.Create(FCtx.Exe, TPath.GetDirectoryName(FUnit), FDb);
+      try
+        while not Indexer.Finished do
+        begin
+          Inc(Id, ASK_STEP);
+          Ask(Run, Id, Name + ', during');
+          if not Indexer.Finished then Inc(During);
+          Sleep(POLL_MS);   { each check reads the whole output again }
+        end;
+        Assert.AreEqual('', Indexer.Failure, Name + ', the index run');
+      finally
+        Indexer.Free;
+      end;
+      Inc(Id, ASK_STEP);
+      Ask(Run, Id, Name + ', after');
+      CheckAfterIndex(Run, Id, Odd(Round), Name + ', after');
+    end;
+    Assert.IsTrue(During >= INDEX_ROUNDS, Format('control: only %d rounds of questions fell into a run', [During]));
+    CheckNoLock(Run);
+    CheckOnlyFrames(Run);
+  finally
+    Run.Free;
+  end;
+end;
+
+procedure TDLV300R2LanesTest.Reindex_StartedByTheServer_AnswersGoOnAndAreNewAfterwards;
+var
+  Run: TDLProxySession;
+begin
+  WriteReindexFixture;
+  WriteDep(True, 1);
+  { the engine's own run behind a pause: long enough to ask during it }
+  var Stub: string:= FCtx.P('reindex.cmd');
+  var Done: string:= FCtx.P('reindex.done');
+  TFile.WriteAllText(Stub, '@ping -n 4 127.0.0.1 >nul'#13#10'@"' + FCtx.Exe + '" %*'#13#10'@if errorlevel 1 exit /b 1'#13#10'@echo x>"' + Done + '"'#13#10,
+    TEncoding.ASCII);
+  Run:= Start(['DRAGLINT_LSP_TEST_MARK_INCOMPLETE=' + FDb, 'DRAGLINT_LSP_REINDEX_EXE=' + Stub, 'DRAGLINT_CONTEXT_DEFAULTS=' + FCtx.P('none.json')]);
+  try
+    Run.Write(Open(FUnit, TFile.ReadAllText(FUnit)));
+    var Id: Integer:= ASK_STEP;
+    Ask(Run, Id, 'before');
+    CheckAfterIndex(Run, Id, False, 'before');
+    var Watch: TStopwatch:= TStopwatch.StartNew;
+    var During: Integer:= 0;
+    while not TFile.Exists(Done) and (Watch.ElapsedMilliseconds < WAIT_MS) do
+    begin
+      Inc(Id, ASK_STEP);
+      Ask(Run, Id, 'during');
+      Inc(During);
+      Sleep(POLL_MS);
+    end;
+    Assert.IsTrue(TFile.Exists(Done), 'the run ended; stderr: ' + TEncoding.UTF8.GetString(Run.ErrBytes));
+    Assert.IsTrue(During > 1, 'control: questions fell into the run');
+    { the process is over, the server is told a moment later }
+    Watch:= TStopwatch.StartNew;
+    repeat
+      Sleep(POLL_MS);
+      Inc(Id, ASK_STEP);
+      Ask(Run, Id, 'after');
+    until HoverValue(Run, Id).Contains(DEP_NEW_DOC) or (Watch.ElapsedMilliseconds > WAIT_MS);
+    CheckAfterIndex(Run, Id, True, 'after');
+    CheckNoLock(Run);
+    CheckOnlyFrames(Run);
+  finally
+    Run.Free;
   end;
 end;
 
