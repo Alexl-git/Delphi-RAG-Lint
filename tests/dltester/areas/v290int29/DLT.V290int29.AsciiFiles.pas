@@ -40,8 +40,8 @@ begin
   for var Street: string in ['Weg', 'Stra' + SHARP_S + 'e'] do
   begin
     var Plain: Boolean:= Street = 'Weg';
-    TFile.WriteAllText(TPath.Combine(Dir, 'in.csv'), 'FieldName,FieldType,Size,FieldKind,LookupDataset,KeyFields,LookupKeyFields,LookupResultField' + sLineBreak +
-      Street + ',ftString,20,Data,,,,' + sLineBreak, TEncoding.UTF8);
+    TFile.WriteAllText(TPath.Combine(Dir, 'in.csv'), 'FieldName,FieldType,Size,FieldKind' + sLineBreak +
+      Street + ',String,20,Data' + sLineBreak, TEncoding.UTF8);
     var Target: string:= TPath.Combine(Dir, 'out.txt');
     var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['repo', 'gen-memtable', '--in', TPath.Combine(Dir, 'in.csv'), '--output', Target], Dir, LIMIT_MS);
     Assert.AreEqual(0, R.ExitCode, R.Both);

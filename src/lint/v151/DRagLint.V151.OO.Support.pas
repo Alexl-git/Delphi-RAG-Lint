@@ -82,6 +82,9 @@ type
 
   TOOEvClass = class
     Aliases: TObjectDictionary<string, TStringList>; { event field lower -> names that reach it }
+    Settable: TStringList;                           { event fields that a property writes }
+    constructor Create;
+    destructor Destroy; override;
   end;
 
   TOOKind = (lkNone, lkList, lkStack);
@@ -127,8 +130,8 @@ const
     'gehalt', 'balance', 'saldo', 'money', 'geld', 'wage', 'lohn', 'fee', 'gebuehr', 'invoice', 'rechnung',
     'vat', 'mwst', 'tax', 'steuer', 'revenue', 'umsatz', 'payment', 'zahlung',
     'currency');
-  { x .. sat: the amount of a drawing on an axis or of a colour part; estimated: the cost unit of a query plan (PREC28-B) }
-  NOT_MONEY_TOKENS: array[0..30] of string = ('ambient', 'diffuse', 'specular', 'x', 'y', 'z', 'ax', 'ay', 'az', 'as', 'al', 'hue', 'sat', 'estimated', 'percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',
+  { x .. sat: the amount of a drawing on an axis or of a colour part; an estimated cost: see CheckMoney }
+  NOT_MONEY_TOKENS: array[0..29] of string = ('ambient', 'diffuse', 'specular', 'x', 'y', 'z', 'ax', 'ay', 'az', 'as', 'al', 'hue', 'sat', 'percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',
     'ratio', 'count', 'anzahl', 'index', 'id', 'nr', 'number', 'type', 'scale', 'zoom', 'blur');
   FLOAT_TYPES: array[0..5] of string = ('double', 'single', 'extended', 'real', 'real48', 'comp');
   SAFE_CONVENTIONS: array[0..4] of string = ('stdcall', 'cdecl', 'safecall', 'winapi', 'pascal');
@@ -475,6 +478,8 @@ begin
       var Money: Boolean:= False;
       { 2.9: the amount by which a routine changes a colour: Amount and no word more }
       var Other: Boolean:= (D.NodeType = 'declArg') and MatchText(Txt(NameN), ['Amount', 'AAmount', 'pAmount']) and (ContainsStr(Low(D.Parent), 'color') or ContainsStr(Low(D.Parent), 'rgb'));
+      { 2.8 PREC28-B: the cost unit of a query plan; an estimated price is money }
+      Other:= Other or (MatchStr('estimated', NameTokens(Txt(NameN))) and MatchStr('cost', NameTokens(Txt(NameN))));
       for var Tok: string in NameTokens(Txt(NameN)) do
       begin
         if MatchStr(Tok, NOT_MONEY_TOKENS) then Other:= True;
@@ -805,6 +810,18 @@ begin
   end;
 end;
 
+constructor TOOEvClass.Create;
+begin
+  inherited Create;
+  Settable:= TStringList.Create;
+end;
+
+destructor TOOEvClass.Destroy;
+begin
+  Settable.Free;
+  inherited Destroy;
+end;
+
 procedure TOOScan.CheckEventCall(const ARoot: TTSNode; const AClasses: TList<TTSNode>);
 const
   EVENT_FIELD = 'fon';
@@ -823,17 +840,97 @@ var
         if EndsStr(S, T) then Exit(True);
   end;
 
-  { a constructor of AClassLow assigns AFieldLow something other than nil }
-  function SetInConstructor(const AClassLow, AFieldLow: string): Boolean;
+  { the routine AClassLow.ANameLow of this unit; a null node when there is none }
+  function MethodOf(const AClassLow, ANameLow: string): TTSNode;
+  begin
+    for var D: TTSNode in Defs do
+    begin
+      var N: TTSNode:= D.ChildByField('header').ChildByField('name');
+      if (N.NodeType = 'genericDot') and (Low(N.ChildByField('lhs')) = AClassLow) and (Low(N.ChildByField('rhs')) = ANameLow) then Exit(D);
+    end;
+    Result:= Default(TTSNode);
+  end;
+
+  { AText, in lower case, tests whether the event AName has a handler }
+  function Tests(const AText, AName: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(AText, '\bassigned\s*\(\s*(?:self\s*\.\s*)?' + AName + '\s*\)|\b' + AName + '\s*(?:<>|=)\s*nil\b|\bnil\s*(?:<>|=)\s*(?:self\s*\.\s*)?' + AName + '\b');
+  end;
+
+  { AStatement runs whenever ABody does }
+  function AlwaysRuns(const AStatement, ABody: TTSNode): Boolean;
+  begin
+    var Up: TTSNode:= AStatement;
+    while not Up.IsNull and (Up.StartByte > ABody.StartByte) do
+    begin
+      if not MatchStr(Up.NodeType, ['assignment', 'statement', 'statements', 'block', 'try', 'with']) then Exit(False);
+      Up:= Up.Parent;
+    end;
+    Result:= True;
+  end;
+
+  { AValue, assigned to an event in the constructor or method AHeader, is a handler: a method of the class, an anonymous one, a
+    parameter without the default nil (the caller has to name one), or the event of an object the class owns (kept to call it on) }
+  function IsHandler(const AValue, AClassLow: string; const AHeader: TTSNode): Boolean;
+  begin
+    if TRegEx.IsMatch(AValue, '^(?:procedure|function)\b') or not MethodOf(AClassLow, AValue).IsNull then Exit(True);
+    var Args: TList<TTSNode>:= TList<TTSNode>.Create;
+    try
+      Gather(AHeader, 'declArg', Args);
+      var OwnArgs: Integer:= Args.Count;
+      { the default value may stand in the class only }
+      for var Cls: TTSNode in AClasses do
+        if ClassNameOfDecl(Cls) = AClassLow then Gather(Cls, 'declArg', Args);
+      var IsArg: Boolean:= False;
+      for var I: Integer:= 0 to Args.Count - 1 do
+        if ((I < OwnArgs) or IsArg) and NamesInside(Args[I], TRegEx.Match(AValue, '\w+').Value) then  // dl:ok regex-created-in-loop@7538 -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        begin
+          if not Args[I].ChildByField('defaultValue').IsNull or not TRegEx.IsMatch(AValue, '^\w+$') then Exit(False);  // dl:ok regex-created-in-loop@3864 -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+          IsArg:= True;
+        end;
+      if IsArg then Exit(True);
+    finally
+      Args.Free;
+    end;
+    Result:= TRegEx.IsMatch(AValue, '\.\s*on\w+$');
+  end;
+
+  { every value the class gives AFieldLow is a handler, a constructor sets it on every way, and no property can clear it }
+  function AlwaysHasHandler(const AInfo: TOOEvClass; const AClassLow, AFieldLow: string): Boolean;
   begin
     Result:= False;
+    if AInfo.Settable.IndexOf(AFieldLow) >= 0 then Exit;
     for var D: TTSNode in Defs do
     begin
       var H: TTSNode:= D.ChildByField('header');
-      if H.IsNull or not StartsStr('constructor', Low(H)) then Continue;
       var N: TTSNode:= H.ChildByField('name');
-      if (N.NodeType <> 'genericDot') or (Low(N.ChildByField('lhs')) <> AClassLow) then Continue;
-      if TRegEx.IsMatch(Low(D.ChildByField('body')), '(?<![\w.])(self\s*\.\s*)?' + TRegEx.Escape(AFieldLow) + '\s*:=\s*(?!nil\b)') then Exit(True);
+      if (N.NodeType <> 'genericDot') or (Low(N.ChildByField('lhs')) <> AClassLow) or StartsStr('destructor', Low(H)) then Continue;
+      var Body: TTSNode:= D.ChildByField('body');
+      var Sets:= TList<TTSNode>.Create;
+      try
+        Gather(Body, 'assignment', Sets);
+        for var S: TTSNode in Sets do
+        begin
+          if SimpleRef(S.ChildByField('lhs')) <> AFieldLow then Continue;
+          var Value: string:= TRegEx.Replace(Low(S.ChildByField('rhs')), '^@?\s*(?:self\s*\.\s*)?', '');  // dl:ok regex-created-in-loop@dd6d -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+          if not IsHandler(Value, AClassLow, H) and not (TRegEx.IsMatch(Value, '^\w+$') and Tests(Low(Body), Value)) then Exit(False);  // dl:ok regex-created-in-loop@540e -- REVIEWED 2026-12-26 GUARDS28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+          if StartsStr('constructor', Low(H)) and AlwaysRuns(S, Body) then Result:= True;
+        end;
+      finally
+        Sets.Free;
+      end;
+    end;
+  end;
+
+  { ABody asks a routine HasDrawCellHandler of the class, which tests the event field AFieldLow = fondrawcell }
+  function AskedByName(const ABody: TTSNode; const AClassLow, AFieldLow: string): Boolean;
+  begin
+    Result:= False;
+    if not StartsStr(EVENT_FIELD, AFieldLow) then Exit;
+    for var M: TMatch in TRegEx.Matches(Low(ABody), '\bhas' + Copy(AFieldLow, Length(EVENT_FIELD) + 1, MaxInt) + '\w*') do
+    begin
+      var Asked: TTSNode:= MethodOf(AClassLow, M.Value);
+      if not Asked.IsNull and Tests(Low(Asked.ChildByField('body')), AFieldLow) then Exit(True);
     end;
   end;
 
@@ -875,6 +972,7 @@ begin
           var G: TTSNode:= P.ChildByField('getter');
           var L: TStringList;
           if (not G.IsNull) and Info.Aliases.TryGetValue(Low(G), L) then L.Add(Low(P.ChildByField('name')));
+          if not P.ChildByField('setter').IsNull then Info.Settable.Add(Low(P.ChildByField('setter')));
         end;
       finally
         Ps.Free;
@@ -915,10 +1013,10 @@ begin
                   or ContainsStr(Flat, 'nil<>' + A) or ContainsStr(Flat, 'nil=' + A)
                   or ContainsStr(Flat, 'self.' + A + '<>nil') or ContainsStr(Flat, 'self.' + A + '=nil') then
                   Guarded:= True;
-              { 2.8: the constructor of the class sets the field to a handler: the call has one }
-              for var A: string in Pair.Value do Guarded:= Guarded or SetInConstructor(Low(NameN.ChildByField('lhs')), A);
-              { 2.8: if HasDrawCellHandler then FOnDrawCell(..): the test has a name }
-              for var A: string in Pair.Value do Guarded:= Guarded or (StartsStr(EVENT_FIELD, A) and ContainsStr(Flat, 'has' + Copy(A, Length(EVENT_FIELD) + 1, MaxInt)));
+              { 2.8: the class gives the field a handler of its own; 2.9: always, and nothing takes it away }
+              Guarded:= Guarded or AlwaysHasHandler(Info, Low(NameN.ChildByField('lhs')), Pair.Key);
+              { 2.8: if HasDrawCellHandler then FOnDrawCell(..): the test has a name; 2.9: and tests this field }
+              Guarded:= Guarded or AskedByName(Body, Low(NameN.ChildByField('lhs')), Pair.Key);
               var EvName: string:= Txt(if C.NodeType = 'identifier' then C else C.ChildByField('entity'));
               if not Guarded then
                 Add(EVENT_CALL_RULE, 'warning', Format('Event %s is called without checking that a handler is '
