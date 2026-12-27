@@ -3364,7 +3364,8 @@ begin
     for var K: Integer in W.Reach.Params do
       ASum.AddParam(K, 'writes ' + W.Text + ' (through parameter #' + IntToStr(K) + ')', AChanged);
     { a table the routine also answers from may be a private cache: not proven, and no effect to name either }
-    if W.IsCacheFill and (W.Reach.OwnFields or W.Reach.GlobalState) then
+    var IsMemo: Boolean:= W.Reach.OwnFields and not W.Reach.GlobalState and EndsStr(']', W.Text) and IsMemoField(AIndex, LazyRootKey(W.Text), ALines);  { 2.9 W56 }
+    if IsMemo or W.IsCacheFill and (W.Reach.OwnFields or W.Reach.GlobalState) then
       ASum.AddFlag(efUnknown, 'fills ' + W.Text + WITNESS_MAYBE_CACHE, AChanged)
     else
     begin

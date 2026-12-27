@@ -54,7 +54,10 @@ A function that keeps its answers in a dictionary of its own object (it looks th
 returns what it finds, and on a miss stores the answer it returns under the same key) is
 `?` with the witness `fills FMap (possibly a cache)` or that of the lookup, not `s`, and so
 are its callers. It is never called effect-free: the comparer of a dictionary is virtual. A
-counter, a `seen before` set and a fill under another key keep `s`. (Since 2.9.)
+counter, a `seen before` set and a fill under another key keep `s`. The lookup is
+`TryGetValue(K, V)`, or `ContainsKey(K)` when the function answers `FMap[K]`. A
+`TStringList` used that way is `?` for `Add` and `AddObject`, which are virtual;
+`FList.Values[K]:= V` and `FList.Objects[I]:= X` stay `s`. (Since 2.9.)
 
 Opening a file stream with `fmOpenRead` written at the call is a read (`?`), not `g`; so is
 `TFile.ReadAllText`. A mode that stands in a variable, and `fmCreate`, keep `g`. (Since 2.9.)
