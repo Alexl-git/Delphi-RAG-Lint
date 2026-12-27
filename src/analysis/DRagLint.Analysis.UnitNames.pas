@@ -28,6 +28,9 @@ type
     FEnums   : TDictionary<string, Boolean>;
     FWrites  : TObjectDictionary<string, TNameTypes>;
     FVarAt   : TDictionary<string, Cardinal>;
+    FLocalsAt: TObjectDictionary<Cardinal, TNameTypes>; { start of a routine -> what AddLocals adds for it }
+    procedure CollectLocals(const ANode: TTSNode; AInto: TNameTypes);
+    function LocalsOf(const ARoutine: TTSNode): TNameTypes;
     procedure NoteNames(const ADecl: TTSNode; AInto: TNameTypes);
     procedure NoteWrites(const ANode: TTSNode; AInto: TNameTypes);
     procedure Visit(const ANode: TTSNode; AInRoutine: Boolean);
@@ -259,12 +262,14 @@ begin
   FEnums   := TDictionary<string, Boolean>.Create;
   FWrites  := TObjectDictionary<string, TNameTypes>.Create([doOwnsValues]);
   FVarAt   := TDictionary<string, Cardinal>.Create;
+  FLocalsAt:= TObjectDictionary<Cardinal, TNameTypes>.Create([doOwnsValues]);
   Visit(ARoot, False);
 end;
 
 destructor TUnitNames.Destroy;
 begin
   FVarAt.Free;
+  FLocalsAt.Free;
   FWrites.Free;
   FEnums.Free;
   FRoutines.Free;
@@ -310,29 +315,35 @@ begin
   Result:= FEnums.TryGetValue(LowerCase(AName), ADistinct);
 end;
 
-procedure TUnitNames.AddLocals(const ARoutine: TTSNode; AInto: TNameTypes);
-
-  procedure Collect(const ANode: TTSNode);
+procedure TUnitNames.CollectLocals(const ANode: TTSNode; AInto: TNameTypes);
+begin
+  if ANode.IsNull then Exit;
+  if MatchStr(ANode.NodeType, ['declVar', 'declArg', 'varDef', 'varAssignDef']) then
   begin
-    if ANode.IsNull then Exit;
-    if MatchStr(ANode.NodeType, ['declVar', 'declArg', 'varDef', 'varAssignDef']) then
-    begin
-      NoteNames(ANode, AInto);
-      Exit;
-    end;
-    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
-      if ANode.NamedChild(I).NodeType <> 'defProc' then Collect(ANode.NamedChild(I));
+    NoteNames(ANode, AInto);
+    Exit;
   end;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if ANode.NamedChild(I).NodeType <> 'defProc' then CollectLocals(ANode.NamedChild(I), AInto);
+end;
 
-var
-  Outer: TTSNode;
+{ Kept: 300 anonymous methods inside each other asked for the names of all routines around them again and again. }
+function TUnitNames.LocalsOf(const ARoutine: TTSNode): TNameTypes;
+begin
+  if FLocalsAt.TryGetValue(ARoutine.StartByte, Result) then Exit;
+  Result:= TNameTypes.Create;
+  FLocalsAt.Add(ARoutine.StartByte, Result);
+  { the outer routines first: an inner name replaces an outer one }
+  var Outer: TTSNode:= ARoutine.Parent;
+  while (not Outer.IsNull) and (Outer.NodeType <> 'defProc') and (Outer.NodeType <> 'lambda') do Outer:= Outer.Parent;
+  AddLocals(Outer, Result);
+  CollectLocals(ARoutine, Result);
+end;
+
+procedure TUnitNames.AddLocals(const ARoutine: TTSNode; AInto: TNameTypes);
 begin
   if ARoutine.IsNull then Exit;
-  { the outer routines first: an inner name replaces an outer one }
-  Outer:= ARoutine.Parent;
-  while (not Outer.IsNull) and (Outer.NodeType <> 'defProc') and (Outer.NodeType <> 'lambda') do Outer:= Outer.Parent;
-  if not Outer.IsNull then AddLocals(Outer, AInto);
-  Collect(ARoutine);
+  for var Item in LocalsOf(ARoutine) do AInto.AddOrSetValue(Item.Key, Item.Value);
 end;
 
 function TUnitNames.FieldType(const AName: string): string;

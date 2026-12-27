@@ -75,7 +75,7 @@ uses
   , System.Generics.Collections
   , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite { GetConnection: the direct heirs of one type }
-  , DRagLint.Query.Metrics { LoadMetrics -- the G-59 section this rule promotes }
+  , DRagLint.Query.Metrics { LoadSingleHeirs -- the G-59 section this rule promotes }
   , DRagLint.Project.RequiredPackages { FPFIX26-3: a family root declared in a required package }
   , DRagLint.Lint.SchemaRules { IndexRecordedProject }
   ;
@@ -90,17 +90,88 @@ const
   CONTAINER_MARKERS: array[0..4] of string =
     ('RegisterType<', 'RegisterInstance<', 'RegisterFactory<', 'Implements<', 'Resolve<');
 
+type
+  { What one run knows of a file already. An import unit has hundreds of interfaces with one heir each and thousands of
+    references: its symbols were loaded for each of them, its text for each reference. }
+  TFileMemo = class
+  strict private
+    FStore  : ISymbolStore;
+    FSymPath: string;                                { the file FIds belongs to: the sites of one file follow each other }
+    FIds    : TDictionary<string, Int64>;            { line and lower-case qualified name -> symbol id }
+    FMarked : TDictionary<Int64, TArray<Integer>>;   { file id -> the lines with a container marker }
+    FTextPath: string;                               { the file FText belongs to }
+    FText   : TArray<string>;
+  public
+    constructor Create(const AStore: ISymbolStore);
+    destructor Destroy; override;
+    function SymbolAt(const ASite: TMetricSite): Int64;
+    function IsMarked(AFileId: Int64; ALine: Integer): Boolean;
+    function HeritageEndLine(const ASite: TMetricSite): Integer;
+  end;
+
 { The last segment of a qualified type name. }
 function ShortName(const AName: string): string;
 begin
   Result:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
 end;
-{ The symbol id of the interface declared at ASite, 0 when the index has no such row. }
-function BaseSymbolId(const AStore: ISymbolStore; const ASite: TMetricSite): Int64;
+
+constructor TFileMemo.Create(const AStore: ISymbolStore);
 begin
-  Result:= 0;
-  for var Sym in AStore.FindSymbolsByFile(ASite.FilePath) do
-    if (Sym.StartLine = ASite.Line) and SameText(Sym.QualifiedName, ASite.Name) then Exit(Sym.Id);
+  inherited Create;
+  FStore := AStore;
+  FIds   := TDictionary<string, Int64>.Create;
+  FMarked:= TDictionary<Int64, TArray<Integer>>.Create;
+end;
+
+destructor TFileMemo.Destroy;
+begin
+  FMarked.Free;
+  FIds.Free;
+  inherited;
+end;
+
+{ The symbol id of the type declared at ASite, 0 when the index has no such row. }
+function TFileMemo.SymbolAt(const ASite: TMetricSite): Int64;
+begin
+  if FSymPath <> ASite.FilePath then
+  begin
+    FSymPath:= ASite.FilePath;
+    FIds.Clear;
+    for var Sym: TSymbol in FStore.FindSymbolsByFile(FSymPath) do FIds.TryAdd(Sym.StartLine.ToString + ' ' + LowerCase(Sym.QualifiedName), Sym.Id);
+  end;
+  if not FIds.TryGetValue(ASite.Line.ToString + ' ' + LowerCase(ASite.Name), Result) then Result:= 0;
+end;
+
+{ True when the line registers or resolves something through the container. }
+function TFileMemo.IsMarked(AFileId: Int64; ALine: Integer): Boolean;
+var
+  Marked: TArray<Integer>;
+begin
+  if not FMarked.TryGetValue(AFileId, Marked) then
+  begin
+    var Path: string:= FStore.GetFilePath(AFileId);
+    if (Path <> '') and TFile.Exists(Path) then
+    begin
+      var Lines: TArray<string>:= TSourceFile.ReadAllLines(Path);
+      for var I: Integer:= 0 to High(Lines) do
+        for var Marker: string in CONTAINER_MARKERS do
+          if Lines[I].Contains(Marker) then Marked:= Marked + [I + 1];
+    end;
+    FMarked.Add(AFileId, Marked);
+  end;
+  Result:= TArray.IndexOf<Integer>(Marked, ALine) >= 0;
+end;
+
+{ The last line of the heritage list of the class declared at ASite: the line that closes its parenthesis. }
+function TFileMemo.HeritageEndLine(const ASite: TMetricSite): Integer;
+begin
+  if FTextPath <> ASite.FilePath then
+  begin
+    FTextPath:= ASite.FilePath;
+    FText:= if TFile.Exists(FTextPath) then ReadSourceFileLines(FTextPath) else nil;
+  end;
+  Result:= ASite.Line;
+  while (Result < Length(FText)) and not FText[Result - 1].Contains(')') do Inc(Result);
 end;
 
 { True when the interface descends from a project interface whose implementing classes are more than the one heir:
@@ -125,37 +196,20 @@ begin
 end;
 
 { True when a reference to the interface sits on a source line that registers or resolves it through the container. }
-function IsContainerResolved(const AStore: ISymbolStore; ABaseId: Int64): Boolean;
+function IsContainerResolved(const AStore: ISymbolStore; AMemo: TFileMemo; ABaseId: Int64): Boolean;
 begin
   Result:= False;
-  for var Ref in AStore.FindReferencesTo(ABaseId) do
-  begin
-    var Path: string:= AStore.GetFilePath(Ref.FileId);
-    if (Path = '') or not TFile.Exists(Path) then Continue;
-    var Lines: TArray<string>:= TSourceFile.ReadAllLines(Path);
-    if (Ref.StartLine < 1) or (Ref.StartLine > Length(Lines)) then Continue;
-    for var Marker in CONTAINER_MARKERS do
-      if Lines[Ref.StartLine - 1].Contains(Marker) then Exit(True);
-  end;
-end;
-
-
-{ The last line of the heritage list of the class declared at ASite: the line that closes its parenthesis. }
-function HeritageEndLine(const ASite: TMetricSite): Integer;
-begin
-  Result:= ASite.Line;
-  if not TFile.Exists(ASite.FilePath) then Exit;
-  var Lines: TArray<string>:= ReadSourceFileLines(ASite.FilePath);
-  while (Result < Length(Lines)) and not Lines[Result - 1].Contains(')') do Inc(Result);
+  for var Ref: TReference in AStore.FindReferencesTo(ABaseId) do
+    if AMemo.IsMarked(Ref.FileId, Ref.StartLine) then Exit(True);
 end;
 
 { True when code other than the heritage list of its one heir names the base type. Without that no caller needs the
   base, whatever its kind. }
-function IsHeld(const AStore: ISymbolStore; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
+function IsHeld(const AStore: ISymbolStore; AMemo: TFileMemo; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
 begin
   Result:= False;
   var HeirFile: Int64:= AStore.FindFileIdByPath(AHeir.FilePath);
-  var LastLine: Integer:= HeritageEndLine(AHeir);
+  var LastLine: Integer:= AMemo.HeritageEndLine(AHeir);
   for var Ref: TReference in AStore.FindReferencesTo(ABaseId) do
     if (Ref.FileId <> HeirFile) or (Ref.StartLine < AHeir.Line) or (Ref.StartLine > LastLine) then Exit(True);
 end;
@@ -169,47 +223,49 @@ end;
 
 { ORM contract / DI / mock seam; or, for an interface that code really names, several implementors in fact or a
   lifetime handle: an interface that is no speculation. }
-function IsSeamInterface(const AStore: ISymbolStore; const APackages: TRequiredPackages; const AItem: TSingleHeir): Boolean;
+function IsSeamInterface(const AStore: ISymbolStore; AMemo: TFileMemo; const APackages: TRequiredPackages; const AItem: TSingleHeir): Boolean;
 begin
   Result:= False;
   if not SameText(AItem.Kind, KIND_INTERFACE) then Exit;
-  var BaseId: Int64:= BaseSymbolId(AStore, AItem.Base);
+  var BaseId: Int64:= AMemo.SymbolAt(AItem.Base);
   if BaseId <= 0 then Exit;
-  Result:= InSharedFamily(AStore, APackages, BaseId, AItem.Heir) or IsContainerResolved(AStore, BaseId)
+  Result:= InSharedFamily(AStore, APackages, BaseId, AItem.Heir) or IsContainerResolved(AStore, AMemo, BaseId)
     or (((Length(AStore.FindDescendantNamesOfKind(ShortName(AItem.Heir.Name), KIND_CLASS)) > 0) or IsLifetimeHandle(AStore, AItem))
-      and IsHeld(AStore, BaseId, AItem.Heir));
+      and IsHeld(AStore, AMemo, BaseId, AItem.Heir));
 end;
 
 { True for an exception class that code raises or catches: the base of a family is what `on E: EBase do` names. }
-function IsExceptionBase(const AStore: ISymbolStore; const AItem: TSingleHeir): Boolean;
+function IsExceptionBase(const AStore: ISymbolStore; AMemo: TFileMemo; const AItem: TSingleHeir): Boolean;
 begin
   Result:= False;
   if not SameText(AItem.Kind, KIND_CLASS) then Exit;
   if not AStore.IsDescendantOf(ShortName(AItem.Base.Name), EXCEPTION_BASE, AStore.FindFileIdByPath(AItem.Base.FilePath)) then Exit;
-  var BaseId: Int64:= BaseSymbolId(AStore, AItem.Base);
-  Result:= (BaseId > 0) and IsHeld(AStore, BaseId, AItem.Heir);
+  var BaseId: Int64:= AMemo.SymbolAt(AItem.Base);
+  Result:= (BaseId > 0) and IsHeld(AStore, AMemo, BaseId, AItem.Heir);
 end;
 
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
 var
-  Report: TMetricsReport;
+  Heirs: TArray<TSingleHeir>;
   Findings: TList<TLintFinding>;
   Packages: TRequiredPackages;
+  Memo: TFileMemo;
   Fd: TLintFinding;
 begin
   Result:= nil;
   if (AStore = nil) or (AStore.DbPath = '') or not TFile.Exists(AStore.DbPath) then Exit;
   try
-    Report:= LoadMetrics(AStore.DbPath, DefaultMetricsOptions);
+    Heirs:= LoadSingleHeirs(AStore.DbPath);
   except  // dl:ok try-except-swallowed@0ba3 -- REVIEWED 2026-12-01 Q2RULES: an index the metrics reader cannot open (old schema) must give no findings, not abort the lint run
     on EMetricsError do Exit;
   end;
   Findings:= TList<TLintFinding>.Create;
   Packages:= TRequiredPackages.Create(IndexRecordedProject(AStore.DbPath));
+  Memo:= TFileMemo.Create(AStore);
   try
-    for var Item in Report.SingleHeirs do
+    for var Item: TSingleHeir in Heirs do
     begin
-      if IsSeamInterface(AStore, Packages, Item) or IsExceptionBase(AStore, Item) then Continue;
+      if IsSeamInterface(AStore, Memo, Packages, Item) or IsExceptionBase(AStore, Memo, Item) then Continue;
       Fd:= Default(TLintFinding);
       Fd.RuleId   := SPECULATIVE_GENERALITY_RULE;
       Fd.FilePath := Item.Base.FilePath;
@@ -231,6 +287,7 @@ begin
     TLintFinding.SortByLocation(Findings);
     Result:= Findings.ToArray;
   finally
+    Memo.Free;
     Packages.Free;
     Findings.Free;
   end;

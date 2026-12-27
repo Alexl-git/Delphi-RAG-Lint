@@ -38,6 +38,10 @@ A process that cannot start, ends early, hands back half a result or needs more 
 code 2, a line `ERROR: lint-all --jobs: scan process 2 of 4 (process id 1234) ...` with its last output lines, and no report. A
 shorter report never appears.
 
+A file that ends the process that reads it (a crash, not a memory limit and not a kill from outside) does not end the run: the
+files are looked at again without it, at most four times, and the summary counts it as a file that was not read, with the exit
+code of the process.
+
 When `project-rules` or `taint` raises an error in such a process, the first process does it once more itself, and the run
 names the rule as it does without `--jobs`.
 

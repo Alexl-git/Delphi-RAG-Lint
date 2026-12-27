@@ -166,7 +166,8 @@ begin
     end
     else if LToken.StartsWith('''') then
     begin
-      if LUnit.Name <> '' then LUnit.FilePath:= TPath.Combine(AFolder, LToken.Trim(['''']));
+      var LFile: string:= LToken.Trim(['''']);
+      if (LUnit.Name <> '') and TPath.HasValidPathChars(LFile, False) then LUnit.FilePath:= TPath.Combine(AFolder, LFile);
     end
     else if LToken.StartsWith('{') then
     begin
@@ -277,7 +278,6 @@ begin
   try
     for var LUnit: TListedUnit in LReader.Units(ExtractFilePath(ACtx.Path)) do
     begin
-      if not TPath.HasValidPathChars(LUnit.FilePath, False) then Continue;
       var LFile: string:= ExpandFileName(LUnit.FilePath);
       if not TFile.Exists(LFile) then Continue;
       var LListed: Boolean:= LMembers.TryGetValue(LFile.ToLower, LHasForm);
