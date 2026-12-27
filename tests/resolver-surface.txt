@@ -247,6 +247,7 @@ src/preprocess/DRagLint.Preprocess.Types.pas::NormalizeLoneCR
 src/analysis/DRagLint.Analysis.Purity.pas::*
 src/analysis/DRagLint.Analysis.PointerReach.pas::*
 src/analysis/DRagLint.Analysis.MemoLookup.pas::*
+src/analysis/DRagLint.Analysis.BuilderText.pas::*
 src/analysis/DRagLint.Analysis.PurityStage.pas::*
 
 # The store surface the stage writes through, plus the readers whose answers

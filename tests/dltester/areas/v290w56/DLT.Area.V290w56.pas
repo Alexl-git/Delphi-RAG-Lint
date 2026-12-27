@@ -8,6 +8,8 @@ implementation
 
 uses
   DLT.V290w56.Memo,     // area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V290w56.Words;    // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V290w56.Words,    // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V290w56.Builder,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V290w56.Helper;   // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

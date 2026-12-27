@@ -64,6 +64,13 @@ lists `TrueBoolStrs` and `FalseBoolStrs` when these are empty. That is `?`, not 
 them and for their callers, and never effect-free. `BoolToStr(B)` has no effect. The library
 index has to be built with 2.9 as well. (Since 2.9.)
 
+`TStringBuilder.Append` and `AppendLine` change the builder and nothing else when every
+argument is a text, a character or a number by its declared type. An object (its `ToString`
+is virtual), a Boolean, a record, or a name whose type is not known keeps `?`. A builder the
+routine makes with `TStringBuilder.Create`, never copies and never passes on is its own
+storage: such a routine can be effect-free. A builder that came in as a parameter gives
+`p<k>`, one in a field gives `s`. (Since 2.9; needs a library index.)
+
 Opening a file stream with `fmOpenRead` written at the call is a read (`?`), not `g`; so is
 `TFile.ReadAllText`. A mode that stands in a variable, and `fmCreate`, keep `g`. (Since 2.9.)
 
