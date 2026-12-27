@@ -3845,7 +3845,7 @@ end;
   may stand on one side of it only, and the components, and with them the witness, would differ from a whole run's. }
 function TPurityRun.InScopeTarget(AIndex, AUse: Integer; out ATarget: Integer): Boolean;
 begin
-  Result:= (not FUses[AIndex][AUse].IsBuiltin) and (not FUses[AIndex][AUse].IsImplicit) and FIndexOf.TryGetValue(FUses[AIndex][AUse].TargetId, ATarget)  // dl:ok index-possibly-out-of-range@1ff3 -- REVIEWED 2026-11-19 (INCR18 step 4): a per-routine parallel array, SetLength'd to Length(FRoutines) (Load, DetermineScope, ComputeComponents, ComputeSourceRanks) before any index over FRoutines reaches it
+  Result:= (not FUses[AIndex][AUse].IsBuiltin) and (not FUses[AIndex][AUse].IsImplicit) and FIndexOf.TryGetValue(FUses[AIndex][AUse].TargetId, ATarget)  // dl:ok index-possibly-out-of-range@63d3 -- REVIEWED 2026-12-27 (INCR18 step 4): a per-routine parallel array, SetLength'd to Length(FRoutines) (Load, DetermineScope, ComputeComponents, ComputeSourceRanks) before any index over FRoutines reaches it
            and FInScope[ATarget];  // dl:ok index-possibly-out-of-range@9d48 -- REVIEWED 2026-11-19 (INCR18 step 4): a per-routine parallel array, SetLength'd to Length(FRoutines) (Load, DetermineScope, ComputeComponents, ComputeSourceRanks) before any index over FRoutines reaches it
 end;
 
