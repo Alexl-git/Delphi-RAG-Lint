@@ -10,15 +10,20 @@
   "help": {
     "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text and every label that runs under a field, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
     "when": "Use it when `dfm-text-cut` or `dfm-caption-cut` has reported a form, for example after a change of the font.",
-    "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back.",
-    "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json` or `--html` choose another format."
+    "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back. In RAD Studio, choose **drag-lint > Form Check > Realign preview**; the button in the page writes.",
+    "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json`, `--preview-json` or `--html` choose another format."
   },
   "wikiPage": "form-realign",
   "surfaces": [
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Form Check > Realign preview",
+      "steps": ["Open the project and index it", "Select a form; without one every form of the project is taken", "Choose drag-lint > Form Check > Realign preview", "Look at each form before and after, then press Write these changes...", "Check the changed lines, press Apply and answer Yes"]
+    },
+    {
       "type": "cli",
       "verb": "form-realign",
-      "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]",
+      "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]",
       "flags": [
         {
           "name": "--project",
@@ -63,6 +68,10 @@
           "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
+          "name": "--preview-json",
+          "summary": "print the changed lines as a refactor-preview/1 document."
+        },
+        {
           "name": "--html",
           "summary": "draw each form before and after on one page."
         },
@@ -73,7 +82,7 @@
         }
       ],
       "helpOrder": 143,
-      "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
+      "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1; --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
     }
   ],
   "audience": "both",
@@ -87,7 +96,6 @@
       "command": "drag-lint form-realign --project <App.dproj>   (every refused finding has its reason)"
     }
   ],
-  "access": "cli-only",
   "verified": {
     "date": "2026-12-27",
     "by": "ENGINE",

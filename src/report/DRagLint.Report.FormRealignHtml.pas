@@ -1,7 +1,8 @@
 unit DRagLint.Report.FormRealignHtml;
 
 { drag-lint 2.10 -- Form Check, lane FORM-V14: the plan of `form-realign` as one page: every form before and after, side by side, the
-  numbers that change, and what is refused with its reason. The page loads nothing and writes nothing. }
+  numbers that change, and what is refused with its reason. The page loads nothing and writes nothing; in a program that can write
+  the plan (RAD Studio) it has a button that asks that program to do so. }
 
 interface
 
@@ -11,7 +12,8 @@ uses
 /// <summary>Writes the page.</summary>
 /// <param name="pSource">The project or index, for the heading.</param>
 /// <param name="pPlans">The plans.</param>
-/// <returns>A complete page in 7-bit ASCII, with light and dark colours.</returns>
+/// <returns>A complete page in 7-bit ASCII, with light and dark colours. Its button "Write these changes..." is hidden in a browser and sends
+/// {v:1, kind:"realign-forms"} to the viewer elsewhere; the receiver asks the user before it writes.</returns>
 function RealignToHtml(const pSource: string; const pPlans: TArray<TRealignFormPlan>): string;
 
 implementation
@@ -39,7 +41,11 @@ const
     'figcaption{color:var(--muted)}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid var(--line);padding:2px 8px;text-align:left}' + LF +
     { the form itself has the colours of a classic window in both themes }
     'svg[role=img]{background:#f0f0f0}.form{fill:#f0f0f0}.frame{fill:none;stroke:#a0a0a0}.label{fill:none}.button{fill:#e1e1e1;stroke:#8a8a8a}.check{fill:none}.field{fill:#fff;stroke:#7a7a7a}' +
+    'button{font:inherit;padding:4px 14px;margin:8px 0;border:1px solid var(--accent);border-radius:4px;background:var(--card);color:var(--accent);cursor:pointer}[hidden]{display:none}' + LF +
     'svg text{fill:#000;white-space:pre}.changed{fill:#1d5fc2;fill-opacity:.1;stroke:#1d5fc2;stroke-width:1.5}';
+  WRITE_BUTTON = '<button id="write" hidden>Write these changes...</button>' + LF +
+    '<script>const host=window.chrome&&window.chrome.webview,go=document.getElementById("write");if(host){go.hidden=false;' +
+    'go.onclick=()=>host.postMessage({v:1,kind:"realign-forms"});}</script>' + LF;
 
 procedure AddText(const pText: TStringBuilder; const pShape: TRealignShape);
 begin
@@ -107,14 +113,18 @@ begin
   try
     var Findings:= 0;
     var Repaired:= 0;
+    var Changes:= 0;
     for var Item in pPlans do
     begin
       Inc(Findings, Length(Item.Plan.Items));
       Inc(Repaired, Item.Plan.Repaired);
+      Inc(Changes, Length(Item.Plan.Changes));
     end;
     Text.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><title>Realign forms</title><style>' + LF).Append(PAGE_STYLE);
     Text.AppendFormat('</style></head>' + LF + '<body><h1>Realign forms</h1><p class="muted">%s: %d findings in %d forms, %d can be repaired. A preview: nothing is written. ' +
       'Blue: what changes. Texts that code sets are not drawn; a height that the form file does not store is drawn as the usual one.</p>' + LF, [HtmlEscape(pSource), Findings, Length(pPlans), Repaired]);
+    if Changes > 0 then
+      Text.Append(WRITE_BUTTON);
     for var Item in pPlans do
     begin
       Text.AppendFormat('<h2>%s</h2>' + LF, [HtmlEscape(Item.Plan.Path)]);

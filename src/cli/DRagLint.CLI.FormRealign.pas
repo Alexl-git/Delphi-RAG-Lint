@@ -8,16 +8,16 @@ interface
 
 type
   /// <summary>The flags `form-realign` accepts.</summary>
-  TFormRealignFlag = (rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfApply, rfUndo, rfJson, rfHtml, rfOutput, rfHelp, rfOutputEncoding);
+  TFormRealignFlag = (rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfApply, rfUndo, rfJson, rfPreviewJson, rfHtml, rfOutput, rfHelp, rfOutputEncoding);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
   FORM_REALIGN_FLAG_NAMES: array[TFormRealignFlag] of string = ('--db', '--project', '--library-db', '--form', '--max-client-width', '--max-client-height',
-    '--apply', '--undo', '--json', '--html', '--output', '--help', '--output-encoding');
+    '--apply', '--undo', '--json', '--preview-json', '--html', '--output', '--help', '--output-encoding');
 
 /// <summary>Runs the `form-realign` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the plan was printed, applied or taken back, also when findings are refused; 1 = nothing was written because a file is
-/// held, changed or cannot be written safely; 2 = usage error or no index; 3 = unknown flag.</returns>
+/// held, changed or cannot be written safely; 2 = usage error, no index or a refused --preview-json; 3 = unknown flag.</returns>
 function RunFormRealignVerb: Integer;
 
 implementation
@@ -39,6 +39,7 @@ uses
   DRagLint.Refactor.FormRealign,
   DRagLint.Refactor.FormRealignApply,
   DRagLint.Refactor.FormRealignProject,
+  DRagLint.Refactor.Preview,
   DRagLint.Report.FormRealignHtml,
   DRagLint.V151.Api;
 
@@ -53,10 +54,11 @@ const
   SCHEMA = 'form-realign/1';
   JOURNAL_EXTENSION = '.form-realign-undo.json';
   NO_LIBRARY = 'none';
+  REFUSE_BLOCKED = 'plan-blocked';
   MAX_PIXELS = 32767;
   VALUE_FLAGS = [rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfOutput, rfOutputEncoding];
   USAGE_LINE = 'usage: drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] ' +
-    '[--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]';
+    '[--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]';
 
 type
   TRealignArgs = record
@@ -203,8 +205,10 @@ begin
     Exit('--apply and --undo exclude each other');
   if [rfJson, rfHtml] <= pArgs.Given then
     Exit('--json and --html exclude each other');
-  if (rfHtml in pArgs.Given) and ([rfApply, rfUndo] * pArgs.Given <> []) then
-    Exit('--html shows what would be written: it does not go with --apply or --undo');
+  if (rfPreviewJson in pArgs.Given) and ([rfJson, rfHtml] * pArgs.Given <> []) then
+    Exit('--json, --preview-json and --html exclude each other');
+  if ([rfPreviewJson, rfHtml] * pArgs.Given <> []) and ([rfApply, rfUndo] * pArgs.Given <> []) then
+    Exit('--html and --preview-json show what would be written: they do not go with --apply or --undo');
   if (rfUndo in pArgs.Given) and ([rfForm, rfMaxWidth, rfMaxHeight] * pArgs.Given <> []) then
     Exit('--undo takes back the whole last run: it does not go with --form or a size');
   Result:= ReadLimit(pArgs, rfMaxWidth, raAcross);
@@ -355,6 +359,21 @@ begin
   end;
 end;
 
+{ The changed lines of every form, made from the bytes --apply would write. }
+function PreviewText(const pArgs: TRealignArgs; const pRun: TRunResult; out pExit: Integer): string;
+begin
+  var Preview:= TRefactorPreview.Make(VERB_NAME, pArgs.Source, PreviewApplyCmdOfProcess);
+  try
+    for var Output in RealignOutputs(OnlyPlans(pRun.Plans)) do
+      PreviewAddRewrite(Preview, Output.FileName, Output.NewBytes);
+  except
+    on E: ERealignWrite do
+      Preview.Refuse(REFUSE_BLOCKED, E.Message);
+  end;
+  pExit:= Preview.ExitCode;
+  Result:= Preview.ToJson + sLineBreak;
+end;
+
 procedure Put(const pArgs: TRealignArgs; const pText, pSummary: string);
 begin
   if rfOutput not in pArgs.Given then
@@ -410,7 +429,8 @@ begin
       Run.Backups:= ApplyRealign(OnlyPlans(Run.Plans), pArgs.Journal);
       Run.Applied:= Run.Backups <> nil;
     end;
-    var Text:= if rfHtml in pArgs.Given then RealignToHtml(pArgs.Source, Run.Plans) else if rfJson in pArgs.Given then PlanJson(pArgs, Run) else PlanText(pArgs, Run);
+    var Text:= if rfHtml in pArgs.Given then RealignToHtml(pArgs.Source, Run.Plans) else if rfPreviewJson in pArgs.Given then PreviewText(pArgs, Run, Result)
+      else if rfJson in pArgs.Given then PlanJson(pArgs, Run) else PlanText(pArgs, Run);
     Put(pArgs, Text, Format('%d finding(s), %d repaired', [Run.Findings, Run.Repaired]));
   except
     on E: Exception do

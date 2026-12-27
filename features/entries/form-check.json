@@ -10,11 +10,21 @@
   "help": {
     "what": "`drag-lint form-check` runs all rules of the category `visual` on the forms of an indexed project and reports them form by form. `--html` writes a page with a picture of each form: a number in the list leads to the frame around the control and back. A page that is not open at the start has a picture of its own. Text and binary form files work alike.",
     "when": "Use it after a change of a font or of texts, before a release, or when you take over old forms. For the same findings in a build script use `lint-all` with the rules of the category.",
-    "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```",
+    "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```\n\nIn RAD Studio, **drag-lint > Form Check > This form** and **All forms of the project** show the same pages.",
     "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries."
   },
   "wikiPage": "form-check",
   "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Form Check > This form",
+      "steps": ["Open the project and index it", "Select a form or its unit", "Choose drag-lint > Form Check > This form", "Click the line number of a finding: the form opens in the designer with the control selected"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Form Check > All forms of the project",
+      "steps": ["Open the project and index it", "Choose drag-lint > Form Check > All forms of the project", "Click a form in the list, then the line number of a finding"]
+    },
     {
       "type": "cli",
       "verb": "form-check",
@@ -65,7 +75,6 @@
       "command": "drag-lint form-check <Form.dfm> --json"
     }
   ],
-  "access": "cli-only",
   "verified": {
     "date": "2026-12-27",
     "by": "ENGINE",

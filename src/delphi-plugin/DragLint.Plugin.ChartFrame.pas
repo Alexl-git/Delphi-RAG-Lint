@@ -60,6 +60,9 @@ type
   /// <param name="pPlan">The plan it shows.</param>
   /// <param name="pIds">The ids of the ticked places.</param>
   TChartFontPlacesProc = reference to procedure(const pPage, pPlan: string; const pIds: TArray<string>);
+  /// <summary>Runs "Write these changes..." of a form-realign page.</summary>
+  /// <param name="pPage">The page on screen.</param>
+  TChartFormWriteProc = reference to procedure(const pPage: string);
 
 /// <summary>Whether the chart panel can be used: drag-lint-view.exe sits beside the plugin BPL or the engine.</summary>
 /// <returns>True when the host exe was found; Reports then asks without --open and calls ShowChartBundle.</returns>
@@ -83,6 +86,11 @@ procedure SetChartRecentreHandler(const pProc: TChartRecentreProc);
 /// <param name="pPlaces">"Replace selected"; nil = the click does nothing.</param>
 /// <param name="pPlace">A link to a form file; nil = it opens as text.</param>
 procedure SetChartFontHandlers(const pChosen: TChartFontChosenProc; const pPlaces: TChartFontPlacesProc; const pPlace: TChartFontPlaceProc);
+
+/// <summary>Sets the handlers of the Form Check pages (DragLint.Plugin.FormCheckIde sets them).</summary>
+/// <param name="pWrite">"Write these changes..."; nil = the click does nothing.</param>
+/// <param name="pPlace">A link to a form file, asked after the one of the font pages; nil = it opens as text.</param>
+procedure SetChartFormHandlers(const pWrite: TChartFormWriteProc; const pPlace: TChartFontPlaceProc);
 
 /// <summary>Sets the handler of the pages about code maps (DragLint.Plugin.CodeMapsIde sets it).</summary>
 /// <param name="pProc">The handler; nil = the clicks do nothing.</param>
@@ -125,6 +133,7 @@ type
     procedure Recentre(const pQuestion, pTarget: string);
     procedure FontChosen(const pFont: string);
     procedure FontPlaces(const pPlan: string; const pIds: TArray<string>);
+    procedure RealignForms(pSender: TObject);
     procedure CodeMapClick(const pEvent: TChartEvent);
   public
     constructor Create(AOwner: TComponent); override;
@@ -170,6 +179,8 @@ var
   GFontChosen: TChartFontChosenProc = nil;
   GFontPlaces: TChartFontPlacesProc = nil;
   GFontPlace: TChartFontPlaceProc = nil;
+  GFormWrite: TChartFormWriteProc = nil;
+  GFormPlace: TChartFontPlaceProc = nil;
   GCodeMap: TChartCodeMapProc = nil;
 
 function FindViewHostExe: string;
@@ -200,6 +211,7 @@ begin
   FView.OnRecentre:= Recentre;
   FView.OnChooseFont:= FontChosen;
   FView.OnReplaceFonts:= FontPlaces;
+  FView.OnRealignForms:= RealignForms;
   FView.OnCodeMap:= CodeMapClick;
   FView.OnLog:=
     procedure(const pText: string)
@@ -224,8 +236,14 @@ end;
 procedure TDragLintChartFrame.OpenSource(const pFile: string; pLine: Integer);
 begin
   if Assigned(GFontPlace) and GFontPlace(FView.ShownPage, pFile, pLine) then Exit;
+  if Assigned(GFormPlace) and GFormPlace(FView.ShownPage, pFile, pLine) then Exit;
   if not SendOpenSource(pFile, pLine) then
     DebugLog(Format(LOG_PREFIX + 'open %s:%d not delivered (open-source pipe not listening?)', [pFile, pLine]));
+end;
+
+procedure TDragLintChartFrame.RealignForms(pSender: TObject);
+begin
+  if Assigned(GFormWrite) then GFormWrite(FView.ShownPage);
 end;
 
 procedure TDragLintChartFrame.CodeMapClick(const pEvent: TChartEvent);
@@ -342,6 +360,12 @@ begin
   GFontPlaces:= pPlaces;
 end;
 
+procedure SetChartFormHandlers(const pWrite: TChartFormWriteProc; const pPlace: TChartFontPlaceProc);
+begin
+  GFormWrite:= pWrite;
+  GFormPlace:= pPlace;
+end;
+
 procedure SetChartCodeMapHandler(const pProc: TChartCodeMapProc);
 begin
   GCodeMap:= pProc;
@@ -400,6 +424,8 @@ begin
   GRecentre:= nil;
   GFontChosen:= nil;
   GFontPlaces:= nil;
+  GFormWrite:= nil;
+  GFormPlace:= nil;
   GCodeMap:= nil;
   FreeAndNil(GChartWatch);
 end;

@@ -240,6 +240,8 @@
         <DCCReference Include="DragLint.Plugin.FormDeps.pas"/>
         <DCCReference Include="DragLint.Plugin.FontReport.pas"/>
         <DCCReference Include="DragLint.Plugin.FontReportIde.pas"/>
+        <DCCReference Include="DragLint.Plugin.FormCheck.pas"/>
+        <DCCReference Include="DragLint.Plugin.FormCheckIde.pas"/>
         <DCCReference Include="DragLint.Plugin.ReportText.pas"/>
         <DCCReference Include="DragLint.Plugin.Reports.pas"/>
         <DCCReference Include="DragLint.Plugin.ReportProgress.pas"/>

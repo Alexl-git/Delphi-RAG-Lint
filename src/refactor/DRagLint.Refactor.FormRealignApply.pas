@@ -7,11 +7,18 @@ interface
 
 uses
   System.SysUtils,
+  DRagLint.FieldRepo.DfmWrite, // the output record and the all-or-nothing writer
   DRagLint.Refactor.FormRealign;
 
 type
   /// <summary>A form that cannot be written, or a run that cannot be taken back; the message names the file and the reason.</summary>
   ERealignWrite = class(Exception);
+
+/// <summary>The new content of every form that changes.</summary>
+/// <param name="pPlans">The plans.</param>
+/// <returns>One entry per form with a change: the bytes ApplyRealign would write. The files are read and nothing is written.</returns>
+/// <exception cref="ERealignWrite">A file does not have the old values any more, or Delphi could not read the new form.</exception>
+function RealignOutputs(const pPlans: TArray<TRealignPlan>): TArray<TDfmwOutput>;
 
 /// <summary>Writes the forms, all or none, reads them again and compares every value with the plan.</summary>
 /// <param name="pPlans">The plans.</param>
@@ -35,7 +42,6 @@ uses
   System.IOUtils,
   System.JSON,
   DRagLint.Core.JsonFile,
-  DRagLint.FieldRepo.DfmWrite, // the output record and the all-or-nothing writer
   DRagLint.Refactor.DfmValueEdit,
   DRagLint.Visual.Model;
 
@@ -70,7 +76,6 @@ begin
   end;
 end;
 
-{ The new content of every form that changes. Reads the files, writes nothing. }
 function RealignOutputs(const pPlans: TArray<TRealignPlan>): TArray<TDfmwOutput>;
 begin
   Result:= nil;

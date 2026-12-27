@@ -855,6 +855,7 @@ uses
   , DragLint.Plugin.ExplorerPage
   , DragLint.Plugin.GraphPages
   , DragLint.Plugin.FontReportIde
+  , DragLint.Plugin.FormCheckIde
   , DragLint.Plugin.IndexJob
   , DragLint.Plugin.EditorLocalMenu
   , DragLint.Plugin.ConvertLaunch
@@ -8453,6 +8454,14 @@ begin
   AddWrappedItem(SubReports, 'Maps of the project', InvokeProjectMaps);
   AddSectionHeader(SubReports, 'Is a saved report still true?');
   AddWrappedItem(SubReports, 'Compare a Saved Report or Chart with Current Code...', InvokeCompareReport);
+
+  { 2.10 FORM-V16: Form Check submenu }
+  var SubFormCheck: TMenuItem:= TMenuItem.Create(RootMenu);
+  SubFormCheck.Caption:= 'Form Check';
+  RootMenu.Add(SubFormCheck);
+  AddWrappedItem(SubFormCheck, 'This form'               , InvokeFormCheckThis);
+  AddWrappedItem(SubFormCheck, 'All forms of the project', InvokeFormCheckAll );
+  AddWrappedItem(SubFormCheck, 'Realign preview'         , InvokeFormRealign  );
 
   { v0.46: Inspect Symbol submenu }
   var SubInspect: TMenuItem:= TMenuItem.Create(RootMenu);
