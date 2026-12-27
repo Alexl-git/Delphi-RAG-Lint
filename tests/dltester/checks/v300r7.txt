@@ -9,6 +9,10 @@
 	.OldCalculatedReadFirst
 	.OldLookup
 @TDLTV300R7Test.TwoFrameworks
+	.ColorAndSwitch
+	.DeclaredUnderDefine
+	.EnumerationValue
+	.FieldNamedAsForm
 	.FieldOfAncestorClass
 	.FieldOfOtherClass
 	.HandlerFrameworkUnknown
@@ -16,6 +20,7 @@
 	.HandlerMissingShortUnit
 	.HandlerOfAncestor
 	.HandlerOfOtherFramework
+	.LowerCaseHandler
 	.ResourceInComment
 	.ResourceThere
 @TDLTV300R7Test.Variant
@@ -23,6 +28,8 @@
 	.AdoOpen
 	.AdoOpenIntegrated
 	.AssignInheritsFrom
+	.AssignedAfterStart
+	.AssignedBeforeStart
 	.AttributeNoGuid
 	.BothHalvesTaken
 	.CastNames
@@ -66,6 +73,7 @@
 	.LineTakenByGetNextLine
 	.LocalAddressAndId
 	.LocalHidesConditionField
+	.LocalOfInnerMethod
 	.LockGivenToCondition
 	.LoopVariableInTask
 	.LoopVariableWaitedFor
