@@ -46,6 +46,8 @@ const
     end;
     end.
     ''';
+  { a marker is judged only when its rule runs; both rules are OFF by default since 2.9 }
+  ENABLED = 'review-marker-unused,taint-sql-injection,nil-check-after-dereference';
   TAINT_UNUSED = 'dl:ok marker for "taint-sql-injection" no longer matches';
   OTHER_UNUSED = 'dl:ok marker for "nil-check-after-dereference" no longer matches';
 
@@ -59,10 +61,10 @@ begin
     var Bare:= TT4s1.EngineCopy(Fx.P('bare'));
     if TDirectory.Exists(Fx.P('bare\rules')) then
       TDirectory.Delete(Fx.P('bare\rules'), True);
-    var Full:= TT4e2.RunExe(TDLPaths.EngineExe, ['lint-all', '--db', Fx.P('App.sqlite'), '--enable', 'review-marker-unused'], Fx.Work).StdOut;
+    var Full:= TT4e2.RunExe(TDLPaths.EngineExe, ['lint-all', '--db', Fx.P('App.sqlite'), '--enable', ENABLED], Fx.Work).StdOut;
     Assert.Contains(Full, TAINT_UNUSED, 'control');
     Assert.Contains(Full, OTHER_UNUSED, 'control');
-    var Without:= TT4e2.RunExe(Bare, ['lint-all', '--db', Fx.P('App.sqlite'), '--enable', 'review-marker-unused'], Fx.Work).StdOut;
+    var Without:= TT4e2.RunExe(Bare, ['lint-all', '--db', Fx.P('App.sqlite'), '--enable', ENABLED], Fx.Work).StdOut;
     Assert.Contains(Without, 'taint: catalogue file(s) not found');
     Assert.Contains(Without, OTHER_UNUSED);
     Assert.DoesNotContain(Without, TAINT_UNUSED);

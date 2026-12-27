@@ -856,6 +856,7 @@ uses
   DRagLint.Analysis.Purity in '..\analysis\DRagLint.Analysis.Purity.pas',
   DRagLint.Analysis.PointerReach in '..\analysis\DRagLint.Analysis.PointerReach.pas',
   DRagLint.Analysis.MemoLookup in '..\analysis\DRagLint.Analysis.MemoLookup.pas',
+  DRagLint.Analysis.BuilderText in '..\analysis\DRagLint.Analysis.BuilderText.pas',
   DRagLint.Analysis.PurityStage in '..\analysis\DRagLint.Analysis.PurityStage.pas',
   DRagLint.Analysis.Flow.Lattices in '..\analysis\DRagLint.Analysis.Flow.Lattices.pas',
   DRagLint.Analysis.StructWalk in '..\analysis\DRagLint.Analysis.StructWalk.pas',
