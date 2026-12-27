@@ -597,6 +597,12 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewaSameValue.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewaActiveData.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbRules.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.CodePageText.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.DatasetReenter.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.OwnFaults.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.QueuedWindow.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.RecordResult.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.RegexPerCall.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbIo.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbLockIo.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.NewbUiIo.pas"/>

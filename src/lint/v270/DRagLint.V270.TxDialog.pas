@@ -38,6 +38,11 @@ const
 /// <remarks>Read-only. Later dialogs of the same transaction are counted in the message.</remarks>
 function DialogsInsideTransactions(APaths: TCallPaths): TArray<TLintFinding>;
 
+/// <summary>Whether a call opens a window and waits for the user: a message box, a dialog, a modal form.</summary>
+/// <param name="ACall">Any call.</param>
+/// <returns>False for the message loop itself (Application.ProcessMessages, HandleMessage).</returns>
+function IsWindowCall(const ACall: TPathCall): Boolean;
+
 implementation
 
 uses
@@ -215,6 +220,11 @@ function IsDialog(const ACall: TPathCall): Boolean;
 begin
   Result:= PathNameIs(ACall.TargetName, DIALOGS) or
     ((ACall.TargetId = 0) and SameText(ACall.Name, EXECUTE) and EndsText(DIALOG_CLASS, ACall.TargetName));
+end;
+
+function IsWindowCall(const ACall: TPathCall): Boolean;
+begin
+  Result:= IsDialog(ACall) and not MatchText(ACall.Name, [PUMP, PUMP_ONE]);
 end;
 
 { ---------- TTxState ---------- }

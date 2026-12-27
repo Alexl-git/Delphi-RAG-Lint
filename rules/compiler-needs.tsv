@@ -114,6 +114,7 @@ datamodule-too-large	0	any
 datamodule-ui-unit-in-uses	0	any
 dataset-active-in-form	0	any
 dataset-edit-without-post	0	any
+dataset-event-reenters	0	any
 dataset-loop-without-disablecontrols	0	any
 dataset-open-without-close	0	any
 dataset-shared-by-unrelated-forms	0	any
@@ -467,6 +468,7 @@ missing-inherited-ctor	0	any
 missing-inherited-dtor	0	any
 mixed-and-or-without-brackets	0	any
 mixed-case-hex	0	any
+modal-window-in-synchronize	0	any
 money-as-float	0	any
 monitor-wait-not-in-loop	20	silent
 multiple-loop-jumps	0	any
@@ -490,6 +492,7 @@ nil-comparison	0	any
 nil-returning-call-dereferenced	0	any
 nil-test-does-not-leave	0	any
 nil-then-used	0	any
+non-ascii-literal-in-ansi-file	0	any
 nonminimal-bool	0	any
 noreturn-contract	37	silent
 not-assigned-interface	0	any
@@ -580,6 +583,7 @@ redundant-not-not	0	any
 redundant-parentheses	0	any
 referenced-never-set	0	any
 regex-class-suspicious-range	22	silent
+regex-compiled-per-call	22	any
 regex-created-in-loop	22	silent
 regex-redos-literal	22	silent
 registry-hklm-write	0	any
@@ -611,6 +615,7 @@ reraise-loses-stack	0	any
 reserved-word-casing	0	any
 reserved-word-identifier	17	text	/ or escape it as &\w+	
 reset-misses-field	0	any
+result-record-field-not-set	0	any
 review-marker-malformed	0	any
 review-marker-placeholder-hash	0	any
 review-marker-reason-unreviewed	0	any

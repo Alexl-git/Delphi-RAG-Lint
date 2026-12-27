@@ -1,0 +1,161 @@
+unit DRagLint.V300.QueuedWindow;
+
+{ modal-window-in-synchronize: a method given to TThread.Synchronize, Queue or ForceQueue opens a window that waits for the user.
+
+  WHY. CheckSynchronize takes the whole list of waiting calls and runs them one after the other. While one of them waits for an answer,
+  the calls behind it in that list wait too, and so does every thread that stands in Synchronize for one of them. In RAD Studio this
+  stopped the IDE. The thread that asked with Synchronize stands still until the user comes back.
+
+  Followed through calls the index bound with certainty, up to QUEUE_CALL_DEPTH calls deep. An anonymous method inside the queued code
+  runs at another time and is not followed. }
+
+interface
+
+uses
+  DRagLint.Core.Model
+  , DRagLint.Query.Flow.Scope
+  ;
+
+const
+  /// <summary>Rule id: queued code opens a modal window.</summary>
+  RULE_QUEUED_WINDOW = 'modal-window-in-synchronize';
+  /// <summary>How many calls deep the window is looked for.</summary>
+  QUEUE_CALL_DEPTH = 5;
+
+/// <summary>Finds modal windows that queued or synchronized code opens.</summary>
+/// <param name="AScope">Types and names of the project.</param>
+/// <returns>One finding per call of Synchronize, Queue or ForceQueue, on that call.</returns>
+function WindowsInQueuedCode(AScope: TFlowScope): TArray<TLintFinding>;
+
+implementation
+
+uses
+  System.SysUtils
+  , System.StrUtils
+  , System.Generics.Collections
+  , TreeSitter
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
+  , DRagLint.V270.CallPaths
+  , DRagLint.V270.TxDialog  // dl:unit DRagLint.V270.TxDialog accepted -- that unit knows which calls open a modal window
+  ;
+
+const
+  QUEUES: array[0..2] of string = ('classes.tthread.synchronize', 'classes.tthread.queue', 'classes.tthread.forcequeue');
+  STEP = ' > ';
+  MSG = '%s runs %s: a window that waits for the user. Until it is closed, the other calls waiting for the main thread and their threads ' +
+    'may stand still. Post a message, or start the window from an event of the form';
+
+type
+  TQueuedWindowRun = class
+  strict private
+    FScope: TFlowScope;
+    FNear: TDictionary<Int64, Integer>;
+    function WayFrom(ARoutine: TPathRoutine; const AFrom: TTSNode; ADepth: Integer): string;
+    function WayOfCall(const ACall: TPathCall; ADepth: Integer): string;
+    function QueuedWay(ARoutine: TPathRoutine; const ANode: TPathNode): string;
+  public
+    constructor Create(AScope: TFlowScope);
+    destructor Destroy; override;
+    function Run: TArray<TLintFinding>;
+  end;
+
+constructor TQueuedWindowRun.Create(AScope: TFlowScope);
+begin
+  inherited Create;
+  FScope:= AScope;
+  FNear:= AScope.Paths.Distances(IsWindowCall, QUEUE_CALL_DEPTH);
+end;
+
+destructor TQueuedWindowRun.Destroy;
+begin
+  FNear.Free;
+  inherited Destroy;
+end;
+
+function TQueuedWindowRun.WayOfCall(const ACall: TPathCall; ADepth: Integer): string;
+var
+  LTarget: TPathRoutine;
+begin
+  if IsWindowCall(ACall) then Exit(ACall.Shown);
+  Result:= '';
+  if (ADepth = 0) or not FNear.ContainsKey(ACall.TargetId) or not FScope.Paths.Find(ACall.TargetId, LTarget) then Exit;
+  Result:= WayFrom(LTarget, Default(TTSNode), ADepth - 1);
+  if Result <> '' then Result:= ACall.Shown + STEP + Result;
+end;
+
+{ The way from the code below AFrom (an anonymous method), or from the whole routine, to a window; '' when there is none. }
+function TQueuedWindowRun.WayFrom(ARoutine: TPathRoutine; const AFrom: TTSNode; ADepth: Integer): string;
+begin
+  Result:= '';
+  for var LNode: TPathNode in FScope.Paths.NodesOf(ARoutine) do
+  begin
+    if AFrom.IsNull then
+    begin
+      if LNode.InLambda then Continue;
+    end
+    else if (LNode.Node.StartByte < AFrom.StartByte) or (LNode.Node.EndByte > AFrom.EndByte) or not V210Same(V210Routine(LNode.Node), AFrom) then Continue;
+    Result:= WayOfCall(ARoutine.Calls[LNode.Call], ADepth);
+    if Result <> '' then Exit;
+  end;
+end;
+
+{ The code a call hands over is an anonymous method or a method of the object. }
+function TQueuedWindowRun.QueuedWay(ARoutine: TPathRoutine; const ANode: TPathNode): string;
+var
+  LMember: TFlowMember;
+  LTarget: TPathRoutine;
+begin
+  Result:= '';
+  for var LArg: TTSNode in PathArgsOf(ANode.Node) do
+  begin
+    if LArg.NodeType = V210_LAMBDA then Exit(WayFrom(ARoutine, LArg, QUEUE_CALL_DEPTH));
+    if LArg.NodeType <> V210_IDENT then Continue;
+    var LName: string:= FScope.Text(ARoutine, LArg);
+    if FScope.FindMember(FScope.ClassOf(ARoutine.Id), LName, LMember) and FScope.Paths.Find(LMember.Id, LTarget) then
+    begin
+      Result:= WayFrom(LTarget, Default(TTSNode), QUEUE_CALL_DEPTH);
+      if Result <> '' then Exit(LName + STEP + Result);
+    end;
+  end;
+end;
+
+function TQueuedWindowRun.Run: TArray<TLintFinding>;
+begin
+  Result:= nil;
+  for var LRoutine: TPathRoutine in FScope.Paths.Routines do
+  begin
+    var LHasQueue: Boolean:= False;
+    for var LCall: TPathCall in LRoutine.Calls do LHasQueue:= LHasQueue or PathNameIs(LCall.TargetName, QUEUES);
+    if not LHasQueue then Continue;
+    for var LNode: TPathNode in FScope.Paths.NodesOf(LRoutine) do
+    begin
+      var LCall: TPathCall:= LRoutine.Calls[LNode.Call];
+      if not PathNameIs(LCall.TargetName, QUEUES) then Continue;
+      var LWay: string:= QueuedWay(LRoutine, LNode);
+      if LWay = '' then Continue;
+      var LFinding: TLintFinding:= Default(TLintFinding);
+      LFinding.RuleId:= RULE_QUEUED_WINDOW;
+      LFinding.Severity:= FScope.Paths.Ctx.Cfg.ApplySeverity(RULE_QUEUED_WINDOW, V210_WARNING);
+      LFinding.FilePath:= LRoutine.Path;
+      LFinding.StartLine:= LCall.Line;
+      LFinding.StartCol:= LCall.Col;
+      LFinding.EndLine:= LCall.Line;
+      LFinding.EndCol:= LCall.Col + Length(LCall.Name);
+      LFinding.SymbolName:= LRoutine.Name;
+      LFinding.Message:= Format(MSG, [LCall.Name, LWay]);
+      Result:= Result + [LFinding];
+    end;
+  end;
+end;
+
+function WindowsInQueuedCode(AScope: TFlowScope): TArray<TLintFinding>;
+begin
+  var LRun: TQueuedWindowRun:= TQueuedWindowRun.Create(AScope);
+  try
+    Result:= LRun.Run;
+  finally
+    LRun.Free;
+  end;
+end;
+
+end.
