@@ -82,10 +82,23 @@ type
     Name: string;
     /// <summary>Fixture files, `name` = `text`; the text has CRLF ends and no word.</summary>
     Files: TArray<TPair<string, string>>;
-    /// <summary>The calls; arguments separated by `|`. {D} = folder, {W} = the word, {C21} = column 21, moved when there is a comment before the code. A step that starts with ? is a query: {L} = the first start_line it reported. The last one is the command under test.</summary>
+    /// <summary>The calls; arguments separated by `|`. {D} = folder, {W} = the word, {C21} = column 21, moved when there is a comment before the code. A step that starts with ? is a query: {L} = the first start_line it reported. !seed|<mask> puts the word into files an earlier step wrote and gives them the encoding of the run. The last one is the command under test.</summary>
     Steps: TArray<string>;
     /// <summary>A file that stays pure ASCII (a target that receives the text), or ''.</summary>
     AsciiFile: string;
+  end;
+
+  /// <summary>Looks at a run from the side: called with the folder just before and just after the command under test.</summary>
+  TEncWatch = class
+  public
+    /// <summary>Before the command.</summary>
+    /// <param name="pDir">The folder; it must be left as it was.</param>
+    /// <param name="pArgs">The arguments of the command.</param>
+    procedure Before(const pDir: string; const pArgs: TArray<string>); virtual;
+    /// <summary>After the command; the folder is not read again.</summary>
+    /// <param name="pDir">The folder; it may be changed.</param>
+    /// <param name="pArgs">The arguments of the command.</param>
+    procedure After(const pDir: string; const pArgs: TArray<string>); virtual;
   end;
 
   /// <summary>One comparison.</summary>
@@ -114,8 +127,11 @@ type
       FRun: TEncRunner;
       FCase: TEncCase;
       FTwins: TObjectDictionary<TEncPlace, TTwin>;
+      FWord: string;
+      FMixSeed: Integer;
+      FTwinWatch, FRealWatch: TEncWatch;
     class var FSerial: Integer; // numbers the scratch folders of one process
-    function Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string): TTwin;
+    function Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string; pWatch: TEncWatch): TTwin;
     function TwinOf(pPlace: TEncPlace): TTwin;
   public
     /// <summary>Prepares the proof of one case.</summary>
@@ -131,6 +147,14 @@ type
     /// <param name="pEol">Line ends.</param>
     /// <returns>The verdict.</returns>
     function Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;
+    /// <summary>The real word in place of EncWord; as many UTF-16 units as ENC_WORD. '' = EncWord.</summary>
+    property Word: string read FWord write FWord;
+    /// <summary>0 = elMixed changes the line end in a fixed step, else a random order that belongs to this number.</summary>
+    property MixSeed: Integer read FMixSeed write FMixSeed;
+    /// <summary>Watches the run on the ASCII twin; nil = none. Not owned.</summary>
+    property TwinWatch: TEncWatch read FTwinWatch write FTwinWatch;
+    /// <summary>Watches the run on the real files; nil = none. Not owned.</summary>
+    property RealWatch: TEncWatch read FRealWatch write FRealWatch;
   end;
 
 const
@@ -187,6 +211,8 @@ const
   KEPT = '-kept';
   { the braces and the space of a comment before the code }
   BEFORE_EXTRA = 3;
+  SEED_STEP = '!seed|';
+  REPO_TEXT = '.txt';
   WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj';
 
 function EncWord(pKind: TEncKind): string;
@@ -321,14 +347,14 @@ begin
   end;
 end;
 
-function WithEol(const pText: string; pEol: TEncEol): string;
+function WithEol(const pText: string; pEol: TEncEol; pMixSeed: Integer): string;
 begin
   if pEol = elCrlf then Exit(pText);
   if pEol = elLf then Exit(pText.Replace(#13#10, #10));
   Result:= '';
   var Lines: TArray<string>:= pText.Split([#13#10]);
   for var I: Integer:= 0 to High(Lines) do
-    Result:= Result + Lines[I] + (if I = High(Lines) then '' else if I mod MIXED_STEP = 1 then #10 else #13#10);  // dl:ok concat-in-loop@ec41 -- a handful of short texts
+    Result:= Result + Lines[I] + (if I = High(Lines) then '' else if (if pMixSeed = 0 then I mod MIXED_STEP = 1 else Odd(THashBobJenkins.GetHashValue(I, SizeOf(I), pMixSeed))) then #10 else #13#10);  // dl:ok concat-in-loop@ec41 -- a handful of short texts
 end;
 
 { hashes of lines and new GUIDs depend on the text by design: same length, neutral value }
@@ -343,6 +369,14 @@ begin
   Result:= '';
   for var C: Char in Copy(pRaw, 1, DETAIL_LEN) do
     Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C));  // dl:ok concat-in-loop@aca0 -- a handful of short texts
+end;
+
+procedure TEncWatch.Before(const pDir: string; const pArgs: TArray<string>);  // dl:ok empty-method -- a watch overrides what it needs
+begin
+end;
+
+procedure TEncWatch.After(const pDir: string; const pArgs: TArray<string>);  // dl:ok empty-method -- a watch overrides what it needs
+begin
 end;
 
 destructor TEncProof.TTwin.Destroy;
@@ -367,7 +401,17 @@ begin
   inherited;
 end;
 
-function TEncProof.Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string): TTwin;
+function TEncProof.Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string; pWatch: TEncWatch): TTwin;
+
+  { files an earlier step wrote in plain ASCII get the word and the encoding of the run }
+  procedure SeedFiles(const pDir, pMask: string);
+  begin
+    for var F: string in TDirectory.GetFiles(pDir, pMask, TSearchOption.soAllDirectories) do
+    begin
+      var Name: string:= Copy(F, Length(pDir) + 2);
+      TFile.WriteAllBytes(F, pMake(Name, EncSeed(Name, TEncoding.ASCII.GetString(TFile.ReadAllBytes(F)), pPlace)));
+    end;
+  end;
 
   function ReadAll(const pDir: string): TState;
   begin
@@ -423,10 +467,23 @@ begin
         if Hit.Success then Found:= Hit.Groups[1].Value;
         Continue;
       end;
-      Result.Run:= FRun(Step.Replace('{D}', Dir).Replace('{W}', pWord).Split(['|']), Dir);
+      if Step.StartsWith(SEED_STEP) then
+      begin
+        SeedFiles(Dir, Step.Substring(SEED_STEP.Length));
+        Continue;
+      end;
+      var Args: TArray<string>:= Step.Replace('{D}', Dir).Replace('{W}', pWord).Split(['|']);
+      var Watched: Boolean:= (pWatch <> nil) and (I = High(FCase.Steps));
+      if Watched then pWatch.Before(Dir, Args);
+      Result.Run:= FRun(Args, Dir);
+      if Watched then
+      begin
+        Result.After:= ReadAll(Dir);
+        pWatch.After(Dir, Args);
+      end;
       if Indexed and (I = 0) then TDirectory.Copy(Dir, Dir + KEPT);
     end;
-    Result.After:= ReadAll(Dir);
+    if Result.After = nil then Result.After:= ReadAll(Dir);
     TDirectory.Delete(Dir, True);
   except
     Result.Free;
@@ -441,8 +498,9 @@ begin
     function(pName, pText: string): TBytes
     begin
       if SameText(pName, FCase.AsciiFile) then pText:= pText.Replace(ENC_WORD, 'plain');
+      if SameText(ExtractFileExt(pName), REPO_TEXT) then pText:= pText.Replace(#13#10, #10);
       Result:= TEncoding.ASCII.GetBytes(pText);
-    end, ENC_WORD);
+    end, ENC_WORD, FTwinWatch);
   FTwins.Add(pPlace, Result);
 end;
 
@@ -543,25 +601,27 @@ begin
     Result.Detail := Copy(Twin.Run.Text.Trim.Replace(#13#10, ' / '), 1, DETAIL_LEN * 2);
     Exit;
   end;
-  var Word: string:= EncWord(pKind);
+  var Word: string:= if FWord = '' then EncWord(pKind) else FWord;
   { a project file is UTF-8 in every form but UTF-16 }
   var Encode: TFunc<string, string, TBytes>:=
     function(pName, pText: string): TBytes
     begin
-      if SameText(ExtractFileExt(pName), '.dproj') and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
+      { a text export of a field repository is UTF-8 without BOM in every form }
+      if SameText(ExtractFileExt(pName), REPO_TEXT) then Result:= TEncoding.UTF8.GetBytes(WithWord(pText, Word).Replace(#13#10, #10))
+      else if SameText(ExtractFileExt(pName), '.dproj') and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
       else if SameText(pName, FCase.AsciiFile) then Result:= TEncoding.ASCII.GetBytes(pText.Replace(ENC_WORD, 'plain'))
       else Result:= EncBytes(WithWord(pText, Word), pKind);
     end;
   var Real: TTwin:= Execute(pPlace,
     function(pName, pText: string): TBytes
     begin
-      Result:= Encode(pName, WithEol(pText, pEol));
-    end, Word);
+      Result:= Encode(pName, WithEol(pText, pEol, FMixSeed));
+    end, Word, FRealWatch);
   try
     Result.Code:= Real.Run.Code;
     if SameState(Real.Before, Real.After) then
     begin
-      Result.Verdict:= if (Result.Code <> 0) or TRegEx.IsMatch(Real.Run.Text, '(?i)encod|utf-?(8|16)|ascii|not written|refus|declin|skipp') then evRefused else evSilent;
+      Result.Verdict:= if ((Result.Code <> 0) and (Real.Run.Text.Trim <> '')) or TRegEx.IsMatch(Real.Run.Text, '(?i)encod|utf-?(8|16)|ascii|not written|refus|declin|skipp') then evRefused else evSilent;
       Result.Detail := Copy(Real.Run.Text.Trim.Replace(#13#10, ' / '), 1, DETAIL_LEN * 2);
       Exit;
     end;
