@@ -30,12 +30,19 @@ type
     procedure BothWaysExit(ASkip: Boolean);
     procedure OneWay;
     procedure SomeOnly;
+    procedure FreedByHelper;
+    procedure ShownByHelper;
   end;
 
 implementation
 
 uses
   System.SysUtils;
+
+procedure FDFree(const AObj: TObject);
+begin
+  AObj.Free;
+end;
 
 procedure TDataSet.Open;
 begin
@@ -188,6 +195,32 @@ begin
     end;
   end;
   Q.Free;
+end;
+
+procedure TForm1.FreedByHelper;
+var
+  Q: TQuery;
+begin
+  Q:= TQuery.Create;
+  try
+    Q.Open; // OK dataset-open-without-close
+    Q.First;
+  finally
+    FDFree(Q);
+  end;
+end;
+
+procedure TForm1.ShownByHelper;
+var
+  Q: TQuery;
+begin
+  Q:= TQuery.Create;
+  try
+    Q.Open; // HIT dataset-open-without-close
+    Q.First;
+  finally
+    Writeln(Q.ClassName);
+  end;
 end;
 
 end.

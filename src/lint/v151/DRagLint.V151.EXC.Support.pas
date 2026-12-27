@@ -1824,6 +1824,13 @@ begin
     + '(?:inherited\b[^;]*;' + BLANK + ')?end\s*;', [roIgnoreCase, roMultiLine]).Count);
 end;
 
+{ 2.9 W52: a constructor of this name leaves a descendant free to make the object without it: Create.. is asked for itself, and
+  Attach, Open and the like put an object around something that exists. }
+function LeavesChoice(const AConstructor: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(AConstructor, '^(Create|Attach|Open|Wrap|From|Load|Copy|Clone)', [roIgnoreCase]);
+end;
+
 function TExcRun.UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
 begin
   var Path: string:= AStore.GetFilePath(AFileId);
@@ -1838,7 +1845,7 @@ function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: T
   function NoneIsCreate(const AIn: ISymbolStore; AClassId: Int64): Boolean;
   begin
     for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
-      if (Mem.Kind = skConstructor) and StartsText('Create', Mem.Name) then Exit(False);
+      if (Mem.Kind = skConstructor) and LeavesChoice(Mem.Name) then Exit(False);
     Result:= True;
   end;
 
@@ -1909,7 +1916,7 @@ begin
     { 2.9 W52: no constructor of the class is called Create.., so the one it has is the only way to make the object }
     var AnyName: Boolean:= True;
     for var MI: TExcMethodInfo in Cls.Methods.Values do
-      if MI.IsConstructor and MI.Name.StartsWith('create') then AnyName:= False;
+      if MI.IsConstructor and LeavesChoice(MI.Name) then AnyName:= False;
     for var MI: TExcMethodInfo in Cls.Methods.Values do
       if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and (AnyName or MI.Name.StartsWith('create')) else MI.IsDestructor)
          and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, MI.Name) then Exit(1);

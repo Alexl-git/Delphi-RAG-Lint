@@ -45,6 +45,19 @@ type
     constructor Create;
   end;
 
+  { Attach puts the object around a handle somebody has }
+  THolder = class
+  protected
+    FHandle: THandle;
+  public
+    constructor Attach(AHandle: THandle);
+  end;
+
+  TMaker = class(THolder)
+  public
+    constructor Create;
+  end;
+
 implementation
 
 constructor TBase.Init;
@@ -83,6 +96,17 @@ end;
 constructor TOfPlain.Create; // OK missing-inherited-ctor
 begin
   Name:= 'x';
+end;
+
+constructor THolder.Attach(AHandle: THandle);
+begin
+  inherited Create;
+  FHandle:= AHandle;
+end;
+
+constructor TMaker.Create; // OK missing-inherited-ctor
+begin
+  FHandle:= 5;
 end;
 
 end.

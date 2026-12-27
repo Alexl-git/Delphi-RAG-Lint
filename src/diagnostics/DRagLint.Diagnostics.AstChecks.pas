@@ -11765,7 +11765,7 @@ var
   LocalTypes     : TDictionary<string, string> ;  // this routine's local -> type name
   PreClosed      : TDictionary<string, Boolean>;  // v166 FP166 A1: closed outside a finally before its open
   SecondNames    : TDictionary<string, string>;   // 2.9: 'last=q' -> 'q' for Last := Q between two locals
-  Borrowed       : TDictionary<string, Boolean>;  // 2.9 W52: every store into the local names a dataset that exists elsewhere
+  Borrowed       : TDictionary<string, string>;   // 2.9 W52: local -> the names of the datasets it was set to; empty = it may own one
   MemberTypes    : TDictionary<string, string> ;  // v166 FP166 A2: field / unit var -> type name, '?' if ambiguous
   RoutineResultType: string;                      // v166 FP166 A2: this routine's return type, '' for a procedure
 
@@ -11846,7 +11846,7 @@ var
     Result:= False;
     if N.NodeType <> 'exprCall' then Exit;
     Ent:= N.ChildByField('entity');
-    if Ent.IsNull or (Ent.NodeType <> 'identifier') or not SameText(NodeStr(Ent), 'FreeAndNil') then Exit;
+    if Ent.IsNull or (Ent.NodeType <> 'identifier') or not MatchText(NodeStr(Ent), ['FreeAndNil', 'FDFree', 'FDFreeAndNil']) then Exit;
     Args:= N.ChildByField('args');
     if Args.IsNull or (Args.NamedChildCount < 1) then Exit;
     A0:= Args.NamedChild(0);
@@ -12117,13 +12117,15 @@ var
   end;
 
   { 2.9 W52: N lets the local AVar name a dataset that exists elsewhere: DS := dsrOrders.DataSet, T := FTables[I]. Whoever owns
-    it decides when it is closed. A call may make a new one, so a routine of the index and a name like NewQuery do not count. }
-  function IsBorrowed(const N: TTSNode; out AVar: string; out AKnown: Boolean): Boolean;
+    it decides when it is closed. A call may make a new one, so a routine of the index (IsLent asks) and a name like NewQuery do
+    not count. AName is the name N reads. }
+  function IsBorrowed(const N: TTSNode; out AVar: string; out AKnown: Boolean; out AName: string): Boolean;
   const
     PLACE = '^(?:T\w+\s*\(\s*)?(?:\w+\s*(?:\[[^\[\]()]*\]\s*)?\.\s*)*(\w+)\s*(\[[^\[\]()]*\])?(?:\s*\))?(?:\s+as\s+\w+)?$';
     MAKERS = '^(?:Create|New|Make|Build|Get|Open|Clone|Copy|Add|Alloc|Prepare|Run|Exec)';
   begin
     AVar  := '';
+    AName := '';
     AKnown:= False;
     Result:= False;
     if N.NodeType <> 'assignment' then Exit;
@@ -12136,6 +12138,7 @@ var
           Break;
         end;
     AVar:= LowerCase(NodeStr(Target));
+    if not LocalTypes.ContainsKey(AVar) or Borrowed.ContainsKey(AVar) and (Borrowed[AVar] = '') then Exit;
     var Value: string:= Trim(NodeStr(N.ChildByField('rhs')));
     if SameText(Value, 'nil') then Exit;
     AKnown:= True;
@@ -12143,9 +12146,20 @@ var
     if not Place_.Success then Exit;
     var Name: string:= Place_.Groups[1].Value;
     if LocalTypes.ContainsKey(LowerCase(Value)) or (Place_.Groups.Count <= 2) and TRegEx.IsMatch(Name, MAKERS, [roIgnoreCase]) then Exit;
-    if (Place_.Groups.Count <= 2) and (AStore <> nil) then
-      for var Sym: TSymbol in AStore.FindSymbolsByNameAnyCase(Name) do
-        if Sym.Kind in [skFunction, skMethod] then Exit;
+    AName := if Place_.Groups.Count <= 2 then Name else '[';
+    Result:= True;
+  end;
+
+  { Every store into AVar named a dataset that exists elsewhere, and none of the names is a routine. }
+  function IsLent(const AVar: string): Boolean;
+  begin
+    var Names: string;
+    if not Borrowed.TryGetValue(AVar, Names) or (Names = '') then Exit(False);
+    if AStore <> nil then
+      for var Name: string in Names.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+        if Name <> '[' then
+          for var Sym: TSymbol in AStore.FindSymbolsByNameAnyCase(Name) do
+            if Sym.Kind in [skFunction, skMethod] then Exit(False);
     Result:= True;
   end;
 
@@ -12153,15 +12167,16 @@ var
     leaves the try part. }
   function ClosesOnBothWays(const ATry: TTSNode; const AVar: string): Boolean;
   begin
+    var Next: TTSNode:= ATry.NextNamedSibling;
+    while not Next.IsNull and (Next.NodeType = 'comment') do Next:= Next.NextNamedSibling;
+    if Next.IsNull or (Next.NodeType <> 'statement') or not StartsText(AVar, NodeStr(Next)) and not ContainsText(NodeStr(Next), 'Free') then Exit(False);
     var Parts: TMatch:= TRegEx.Match(TRegEx.Replace(NodeStr(ATry), '//[^\r\n]*|\{[^}]*\}|''[^''\r\n]*''', ' '), '^([\s\S]*)\bexcept\b([\s\S]*)$', [roIgnoreCase]);
     if not Parts.Success then Exit(False);
     var Closes: string:= '(?<![\w.])(?:' + TRegEx.Escape(AVar) + '\s*\.\s*(?:Close|Free)\b|FreeAndNil\s*\(\s*' + TRegEx.Escape(AVar) + '\s*\))';
     var Handler: string:= Parts.Groups[2].Value;
     if TRegEx.IsMatch(Parts.Groups[1].Value, '\bExit\b', [roIgnoreCase]) or not TRegEx.IsMatch(Handler, Closes, [roIgnoreCase])
        or not TRegEx.IsMatch(Handler, '\braise\b', [roIgnoreCase]) or TRegEx.IsMatch(Handler, '\bif\b|\bon\s+(?!(?:\w+\s*:\s*)?Exception\b)', [roIgnoreCase]) then Exit(False);
-    var Next: TTSNode:= ATry.NextNamedSibling;
-    while not Next.IsNull and (Next.NodeType = 'comment') do Next:= Next.NextNamedSibling;
-    Result:= not Next.IsNull and TRegEx.IsMatch(NodeStr(Next), '^\s*' + Closes, [roIgnoreCase]);
+    Result:= TRegEx.IsMatch(NodeStr(Next), '^\s*' + Closes, [roIgnoreCase]);
   end;
 
   { 2.8: N gives the local AVar to a new owner, who closes it: Result:= Q, FQuery:= Q, TAdapter.Create(Q), List.Add(Q),
@@ -12214,9 +12229,11 @@ var
       fall through it. }
     if AInFinally and IsDestroyingCall(N, V) then ClosedInFinally.AddOrSetValue(V, True);
     var Counts: Boolean;
-    var Lent: Boolean:= IsBorrowed(N, V, Counts);
-    if Counts and LocalTypes.ContainsKey(V) then Borrowed.AddOrSetValue(V, Lent and (not Borrowed.ContainsKey(V) or Borrowed[V]));
-    if IsDestroyingCall(N, V) then Borrowed.AddOrSetValue(V, False);
+    var Place: string;
+    var Lent: Boolean:= IsBorrowed(N, V, Counts, Place);
+    if Lent then Borrowed.AddOrSetValue(V, (if Borrowed.ContainsKey(V) then Borrowed[V] else '') + Place + ';')
+    else if Counts then Borrowed.AddOrSetValue(V, '');
+    if IsDestroyingCall(N, V) then Borrowed.AddOrSetValue(V, '');
     if N.NodeType = 'try' then
       for var Name: string in LocalTypes.Keys do
         if ClosesOnBothWays(N, Name) then ClosedInFinally.AddOrSetValue(Name, True);
@@ -12269,7 +12286,7 @@ var
               ORM3 u*_SERVER.PAS Load (133 findings). It outlives the routine, the
               next call closes it and its owner's destructor does too, so nothing
               leaks. A local closed first still dies with the routine: it fires. }
-            if not IsClosed(Pair.Key) and not (Borrowed.ContainsKey(Pair.Key) and Borrowed[Pair.Key])
+            if not IsClosed(Pair.Key) and not IsLent(Pair.Key)
                and not (PreClosed.ContainsKey(Pair.Key) and not LocalTypes.ContainsKey(Pair.Key)) then
             begin
               F:= Default(TLintFinding);
@@ -12303,7 +12320,7 @@ begin
   LocalTypes:= TDictionary<string, string>.Create;
   PreClosed:= TDictionary<string, Boolean>.Create;
   SecondNames:= TDictionary<string, string>.Create;
-  Borrowed:= TDictionary<string, Boolean>.Create;
+  Borrowed:= TDictionary<string, string>.Create;
   MemberTypes:= TDictionary<string, string>.Create;
   try
     if (AStore <> nil) and (AFileId > 0) then Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);

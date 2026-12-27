@@ -16,6 +16,12 @@ type
     procedure Execute; override;
   end;
 
+  TTell = class(TThread)
+  protected
+    procedure Execute; override;
+    procedure ShowEnd;
+  end;
+
 procedure RunTwice;
 procedure RunFresh;
 procedure RunOnce(AFree: Boolean);
@@ -111,6 +117,28 @@ begin
     end;
   finally
     L.Free;
+  end;
+end;
+
+procedure TTell.ShowEnd;
+begin
+  Writeln('done');
+end;
+
+procedure TTell.Execute; // OK exception-escapes-thread
+var
+  L: TStringList;
+begin
+  L:= TStringList.Create;
+  try
+    try
+      L.LoadFromFile('a.txt');
+    except
+      on E: Exception do Writeln(E.Message);
+    end;
+  finally
+    L.Free;
+    TThread.Synchronize(nil, ShowEnd);
   end;
 end;
 

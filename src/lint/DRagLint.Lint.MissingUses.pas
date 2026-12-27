@@ -307,7 +307,7 @@ begin
     'Delete', 'Initialize', 'Finalize', 'GetTypeKind', 'IsManagedType', 'HasWeakRef',
     'TypeOf', 'Swap', 'Slice', 'Inherited', 'True', 'False', 'nil', 'Write', 'Writeln',
     'Read', 'Readln', 'FillChar', 'Move', 'SetString', 'UniqueString', 'Name', 'Value', 'MaxInt',
-    'MaxLongint',
+    'MaxLongint', '_PU',
     { built-in types and file routines the compiler supplies to System without a
       declaration the library index holds }
     'Pointer', 'Extended', 'LongWord', 'LongInt', 'Cardinal', 'Integer', 'Int64', 'UInt64', 'Byte',
@@ -639,6 +639,7 @@ var
   Occs     : TDictionary<string, TArray<TOccurrence>>;
   Order    : TList<string>;
   WithCache: TDictionary<Int64, Boolean>;
+  Orphans  : TDictionary<Int64, Boolean>;     { class id -> HasUnknownAncestor }
   Used     : TArray<string>;
   UsedInAny: TArray<string>;                  { the uses clauses of every build }
   ThisUnit : string;
@@ -819,16 +820,18 @@ var
   { 2.9 W52: a class above the one of AMethod is known to no index: what stands bare in the method may be a member of it. }
   function HasUnknownAncestor(const AMethod: TSymbol): Boolean;
   begin
+    if AMethod.ParentId <= 0 then Exit(False);
+    if Orphans.TryGetValue(AMethod.ParentId, Result) then Exit;
     Result:= False;
-    if AMethod.ParentId <= 0 then Exit;
     for var Up: TTypeAncestor in AFileStore.GetTransitiveAncestors(AMethod.ParentId) do
     begin
       if Up.Resolved then Continue;
       var Known: Boolean:= False;
       for var St: ISymbolStore in Stores do
         if Length(St.FindSymbolsByNameOfKinds(Copy(Up.Name, LastDelimiter('.', Up.Name) + 1, MaxInt), [skClass, skInterface, skRecord, skTypeAlias])) > 0 then Known:= True;
-      if not Known then Exit(True);
+      if not Known then Result:= True;
     end;
+    Orphans.Add(AMethod.ParentId, Result);
   end;
 
   { 2.9 W52: function IFoo.GetName = GetFooName; names a method, own or inherited }
@@ -961,7 +964,7 @@ begin
   { 2.9: an include file inside a uses clause names units this text does not show }
   if TRegEx.IsMatch(string.Join(#10, Lines), '^\s*uses\b[^;]*\{\$i(?:nclude)?\s+[^}]+\}', [roIgnoreCase, roMultiLine]) then Exit;
   Used     := TUsesText.UsesEntries(Lines);
-  UsedInAny:= UsesOfEveryBuild(Lines);
+  UsedInAny:= nil;
   Stores:= nil;
   for var St: ISymbolStore in ALookup do
     if St <> nil then
@@ -985,13 +988,13 @@ begin
   Occs     := TDictionary<string, TArray<TOccurrence>>.Create;
   Order    := TList<string>.Create;
   WithCache:= TDictionary<Int64, Boolean>.Create;
+  Orphans  := TDictionary<Int64, Boolean>.Create;
   BoundOk  := TDictionary<Int64, Boolean>.Create;
   try
     ThisUnit  := '';
     GuardState:= 0;
     CollectOwnNames;
     AddTextDeclaredNames(Lines, OwnNames);
-    if not AddHiddenNames(AFile, Lines, OwnNames) then Exit;
     if ThisUnit = '' then Exit;
     for var R: TReference in AFileStore.GetReferencesFromFile(AFileId) do
     begin
@@ -1014,8 +1017,16 @@ begin
         GuardState:= 1;
         for var E: string in Used + ['System'] do
           if not KnownUnit(E) then GuardState:= 2;
+        if GuardState = 2 then Exit;
+        { what other builds use and declare: read for the few files that get here, then this name is asked again }
+        UsedInAny:= UsesOfEveryBuild(Lines);
+        if not AddHiddenNames(AFile, Lines, OwnNames) then Exit;
+        Infos.Clear;
+        BoundOk.Clear;
+        if OwnNames.ContainsKey(LowerCase(N)) or IsUsed(N) or (R.SymbolId > 0) and BindingExplains(R.SymbolId) then Continue;
+        Info:= InfoOf(N);
+        if Info.InScope or (Length(Info.Candidates) = 0) then Continue;
       end;
-      if GuardState = 2 then Exit;
       if not MatchText(R.Kind, ['type_use']) then
       begin
         var InMethod: Boolean;
@@ -1063,6 +1074,7 @@ begin
   finally
     BoundOk.Free;
     WithCache.Free;
+    Orphans.Free;
     Order.Free;
     Occs.Free;
     Parents.Free;

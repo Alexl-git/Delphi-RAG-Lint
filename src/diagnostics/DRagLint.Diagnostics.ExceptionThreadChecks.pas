@@ -175,7 +175,8 @@ var
   end;
 
   { 2.9 W52: the finally part of ATry does more than give things back (List.SaveToFile(..), Query.Post): what fails there leaves
-    the thread. Free, FreeAndNil and other calls without arguments on what the routine holds count as giving back. }
+    the thread. Free, FreeAndNil and other calls without arguments on what the routine holds count as giving back, and a
+    message to the main thread as the last word of the thread. }
   function WorksInFinally(const ATry: TTSNode): Boolean;
 
     function Works(const N: TTSNode): Boolean;
@@ -183,7 +184,9 @@ var
       if N.NodeType = 'exprCall' then
       begin
         var Args: TTSNode:= N.ChildByField('args');
-        if not Args.IsNull and (Args.NamedChildCount > 0) and (N.ChildByField('entity').NodeType = 'exprDot') then Exit(True);
+        var Callee: TTSNode:= N.ChildByField('entity');
+        if not Args.IsNull and (Args.NamedChildCount > 0) and (Callee.NodeType = 'exprDot') then
+          Exit(not MatchText(NodeStr(Callee.ChildByField('rhs')), ['Synchronize', 'Queue', 'ForceQueue']));
       end;
       Result:= False;
       if (N.NodeType = 'lambda') or ((N.NodeType = 'try') and HasExcept(N)) then Exit;

@@ -3618,18 +3618,33 @@ begin
 end;
 
 { 2.9 W52: the value read is the text of a field that is declared as a number or a date, tblOrderID: TAutoIncField;
-  tblOrderID.AsString: digits and signs carry no statement. A field that only comes as TField may hold anything. }
+  tblOrderID.AsString: digits and signs carry no statement. A field that only comes as TField may hold anything. Behind a
+  qualifier, DM.tblOrderID.AsString, every field of that name in the index has to be such a field. }
 function TTaintWalker.ReadsNumberField(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
 const
   NUMBER_FIELDS: array[0..14] of string = ('TAutoIncField', 'TIntegerField', 'TSmallintField', 'TShortintField', 'TByteField', 'TWordField',
     'TLongWordField', 'TLargeintField', 'TFloatField', 'TSingleField', 'TExtendedField', 'TCurrencyField', 'TBCDField', 'TFMTBCDField', 'TDateField');
+
+  function AllAreNumbers(const AName: string): Boolean;
+  begin
+    Result:= False;
+    for var S: TSymbol in SymbolsNamed(AStore, AName) do
+      if S.Kind in [skField, skVarDecl, skProperty, skFunction, skMethod] then
+      begin
+        if not MatchText(Trim(S.Signature), NUMBER_FIELDS) then Exit(False);
+        Result:= True;
+      end;
+  end;
+
 begin
   Result:= False;
   var Lines: TArray<string>:= LinesOf(AStore, ARow.FileId);
   if (ARow.SrcLine < 1) or (ARow.SrcLine > Length(Lines)) then Exit;
-  var Reads: TMatchCollection:= TRegEx.Matches(Lines[ARow.SrcLine - 1], '(?<![\w.\])])(\w+)\s*\.\s*(?:AsString|AsWideString|AsAnsiString)\b', [roIgnoreCase]);
+  var Reads: TMatchCollection:= TRegEx.Matches(Lines[ARow.SrcLine - 1], '(?<![\w.\])])(\w+\s*\.\s*)?(\w+)\s*\.\s*(?:AsString|AsWideString|AsAnsiString)\b', [roIgnoreCase]);
   for var Read: TMatch in Reads do
-    if InRange(ARow.SrcCol, Read.Index, Read.Index + Read.Length) then Exit(MatchText(DeclaredTypeOf(AStore, X, Read.Groups[1].Value), NUMBER_FIELDS));
+    if InRange(ARow.SrcCol, Read.Index, Read.Index + Read.Length) then 
+      Exit(if Read.Groups[1].Length > 0 then AllAreNumbers(Read.Groups[2].Value)
+           else MatchText(DeclaredTypeOf(AStore, X, Read.Groups[2].Value), NUMBER_FIELDS));
 end;
 
 function TTaintWalker.SourceHit(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow;
@@ -4135,7 +4150,7 @@ begin
   end;
   { a2. 1.68 GAPS168 (G-73): the member chained after this call is a catalogued read --
     `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
-  if (FCat <> TAINT_CAT_CRED) and ChainTailHit(AStore, X, ARow, Result) then Exit;
+  if (FCat <> TAINT_CAT_CRED) and (ReadsNumberField(AStore, X, ARow) or ChainTailHit(AStore, X, ARow, Result)) then Exit;
   { e. an unresolved `X.Text` on a receiver named like an input control }
   var ReadsControls: Boolean:= (FCfg.WeakReceiverRegex <> '') and not FRemoteSink and not MatchText(FCat, [TAINT_CAT_CRED, TAINT_CAT_MAIL, TAINT_CAT_CRYPTO]);
   if (not R.Found) and ReadsControls and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')

@@ -1887,7 +1887,8 @@ begin
   begin
     var Callee: TTSNode := ANode.ChildByField('entity');
     var Args: TTSNode := ANode.ChildByField('args');
-    if (Integer(ANode.StartByte) > AFrom) and (Integer(ANode.EndByte) <= ATo) and (Callee.NodeType = 'identifier') and not Args.IsNull then
+    if (Integer(ANode.StartByte) > AFrom) and (Integer(ANode.EndByte) <= ATo) and (Callee.NodeType = 'identifier') and not Args.IsNull
+       and not MatchText(NodeStr(Callee, ASrc), ['Assigned', 'SizeOf', 'High', 'Low', 'Length']) then
       for var K: Integer := 0 to Args.NamedChildCount - 1 do
         if (Args.NamedChild(K).NodeType = 'identifier') and SameText(NodeStr(Args.NamedChild(K), ASrc), AName)
            and (MatchText(NodeStr(Callee, ASrc), ['Inc', 'Dec', 'Read', 'Readln'])

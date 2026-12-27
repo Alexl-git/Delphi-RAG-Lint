@@ -11,7 +11,16 @@ type
     CommandText: string;
     procedure Open;
   end;
+  TData = class
+    tblOrder: TIntegerField;
+    tblCode: TIntegerField;
+    tblTitle: TStringField;
+  end;
+  TOtherData = class
+    tblCode: TStringField;
+  end;
   TForm1 = class
+    DM: TData;
     Edit1: TEdit;
     tblID: TAutoIncField;
     tblName: TStringField;
@@ -21,6 +30,9 @@ type
     procedure ByName;
     procedure ByAny;
     procedure ByBoth;
+    procedure ByModule;
+    procedure ByModuleText;
+    procedure ByModuleCode;
     procedure Search;
     procedure SearchThenSql;
   end;
@@ -49,6 +61,21 @@ end;
 procedure TForm1.ByBoth;
 begin
   qry.SQL.Text:= 'SELECT * FROM ORDERS WHERE ID = ' + tblID.AsString + ' AND NAME = ''' + tblName.AsString + ''''; // HIT taint-sql-injection
+end;
+
+procedure TForm1.ByModule;
+begin
+  qry.SQL.Text:= 'SELECT * FROM ORDERS WHERE ID = ' + DM.tblOrder.AsString; // OK taint-sql-injection
+end;
+
+procedure TForm1.ByModuleText;
+begin
+  qry.SQL.Text:= 'SELECT * FROM ORDERS WHERE T = ' + DM.tblTitle.AsString; // HIT taint-sql-injection
+end;
+
+procedure TForm1.ByModuleCode;
+begin
+  qry.SQL.Text:= 'SELECT * FROM ORDERS WHERE C = ' + DM.tblCode.AsString; // HIT taint-sql-injection
 end;
 
 procedure TForm1.Search;
