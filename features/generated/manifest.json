@@ -7247,7 +7247,8 @@
       "title": "Controls that overlap (three rules)",
       "group": "linting",
       "owner": "ENGINE",
-      "status": "experimental",
+      "status": "shipped",
+      "since": "2.10.0",
       "summary": "Reports labels whose text lies under another control, controls that overlap by a narrow strip, and controls in the same place, with the cause",
       "intro": "Read this to see what the three rules call an overlap, what they leave out, and what they found in real forms.",
       "help": {
@@ -10974,7 +10975,8 @@
       "title": "Form Check",
       "group": "linting",
       "owner": "ENGINE",
-      "status": "experimental",
+      "status": "shipped",
+      "since": "2.10.0",
       "summary": "Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form",
       "intro": "Read this when you want to see what is wrong on a form instead of reading a list of line numbers: form-check draws each form from its form file and puts a numbered frame around every control with a finding.",
       "help": {
@@ -12519,7 +12521,8 @@
       "title": "Letters, colours and fonts of a form (four rules)",
       "group": "linting",
       "owner": "ENGINE",
-      "status": "experimental",
+      "status": "shipped",
+      "since": "2.10.0",
       "summary": "Finds doubled Alt keys across a form, texts whose colour is close to their background, fixed colours, and forms that mix fonts",
       "intro": "Read this to see what the four rules compare, how they share the work with the older letter rules, and what they found in real forms.",
       "help": {
