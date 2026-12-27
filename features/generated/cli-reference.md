@@ -1330,6 +1330,7 @@ drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db 
 | `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
 | `--undo` |  | give the forms of the last --apply their old bytes; refused when one was changed since. |  |
 | `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
 | `--html` |  | draw each form before and after on one page. |  |
 | `--output` | `<file>` | write to a file instead of stdout. |  |
 

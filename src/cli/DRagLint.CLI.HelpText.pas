@@ -1032,13 +1032,13 @@ begin
   Writeln('                               Same index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.');
   Writeln('                               Exit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,');
   Writeln('                               or an index without own units (nothing is written); 3 = unknown flag.');
-  Writeln('  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]');
+  Writeln('  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]');
   Writeln('                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given');
   Writeln('                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.');
   Writeln('                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.');
   Writeln('                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.');
   Writeln('                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.');
-  Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page.');
+  Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.');
   Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
   Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
   Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
@@ -2833,13 +2833,13 @@ begin
   end;
   if pVerb = 'form-realign' then
   begin
-    Writeln('  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]');
+    Writeln('  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]');
     Writeln('                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given');
     Writeln('                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.');
     Writeln('                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.');
     Writeln('                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.');
     Writeln('                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.');
-    Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page.');
+    Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.');
     Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
     Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
     Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');

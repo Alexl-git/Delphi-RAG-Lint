@@ -248,7 +248,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
-| [Form Check](form-check) | `form-check` |  |
+| [Form Check](form-check) | drag-lint > Form Check > This form; drag-lint > Form Check > All forms of the project; `form-check` |  |
 | [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |
 | [Form rules in one category: visual](visual-rules) | `rules` |  |
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
@@ -420,7 +420,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [extract-superclass](extract-superclass) | `extract-superclass`; drag-lint > Refactor > Extract Superclass...; Editor: drag-lint > Extract Superclass...; `mcp extract_superclass` |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [font-replace](font-replace) | `font-replace` |  |
-| [form-realign](form-realign) | `form-realign` | experimental |
+| [form-realign](form-realign) | drag-lint > Form Check > Realign preview; `form-realign` | experimental |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Editor: drag-lint > Narrow Parameter Type...; `narrow-param` |  |

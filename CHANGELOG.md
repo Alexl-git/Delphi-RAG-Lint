@@ -15,6 +15,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `form-check` tries a change without writing it: another font (`--font-change`), another screen scaling (`--scale`), longer texts (`--text-growth`). It says which findings are new. `--pages` writes one page for each form.
 - DL Console has a page Form Check: the forms with their findings, a picture, the what-if, and the repair of cut texts after a question that names the files.
 - `form-realign` takes several forms (`--form "a.dfm;b.dfm"`) and writes a page and JSON in one run.
+- RAD Studio: **drag-lint > Form Check** checks the form in front or all forms, shows them with numbered findings and jumps to the control. **Realign preview** shows each form before and after, and writes after a question.
+- `form-realign --preview-json` prints the changed lines (`refactor-preview/1`).
 - New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
 - `font-replace`: with an index of the project the preview names the texts the new font would cut or push under another control, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
 

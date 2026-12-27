@@ -14439,6 +14439,11 @@
           "kind": "switch"
         },
         {
+          "name": "--preview-json",
+          "help": "print the changed lines as a refactor-preview/1 document.",
+          "kind": "switch"
+        },
+        {
           "name": "--html",
           "help": "draw each form before and after on one page.",
           "kind": "switch"
@@ -14462,6 +14467,12 @@
           "alternatives": [
             ["--apply"],
             ["--undo"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--preview-json"],
+            ["--html"]
           ]
         }
       ]
@@ -20717,6 +20728,30 @@
       "entry": "font-report",
       "title": "font-report",
       "about": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through"
+    },
+    {
+      "path": "drag-lint > Form Check > This form",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "form-check",
+      "title": "Form Check",
+      "about": "Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form"
+    },
+    {
+      "path": "drag-lint > Form Check > All forms of the project",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "form-check",
+      "title": "Form Check",
+      "about": "Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form"
+    },
+    {
+      "path": "drag-lint > Form Check > Realign preview",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "form-realign",
+      "title": "form-realign",
+      "about": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo"
     },
     {
       "path": "drag-lint > Format Whole Project with YADF...",

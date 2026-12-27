@@ -60,6 +60,7 @@ type
     FOnCodeMap: TChartMapProc;
     FOnReplaceFonts: TChartReplaceProc;
     FOnChooseFont: TChartTextProc;
+    FOnRealignForms: TNotifyEvent;
     FOnLog: TChartTextProc;
     FOnPageChange: TNotifyEvent;
     procedure AddOffer(const pName, pCaption: string; pLeft: Integer; pClick: TNotifyEvent);
@@ -124,6 +125,9 @@ type
     /// <summary>"Replace this font..." in a font-report page: the font. Not set = the click does nothing.</summary>
     /// <remarks>The value comes from another process.</remarks>
     property OnChooseFont: TChartTextProc read FOnChooseFont write FOnChooseFont;
+    /// <summary>"Write these changes..." in a form-realign page. Not set = the status line says where it works.</summary>
+    /// <remarks>It comes from another process: ask the user before anything is written.</remarks>
+    property OnRealignForms: TNotifyEvent read FOnRealignForms write FOnRealignForms;
     /// <summary>One line for a log.</summary>
     property OnLog: TChartTextProc read FOnLog write FOnLog;
     /// <summary>ShownPage changed.</summary>
@@ -149,6 +153,7 @@ const
   OFFER_BUTTON_H = 26;
   CMD_BACK = 'back';
   CMD_FORWARD = 'forward';
+  NO_REALIGN = 'This page writes in RAD Studio only. Here, run the command drag-lint form-realign again with --apply.';
 
 procedure OpenPageInBrowser(const pHtml: string);
 begin
@@ -433,6 +438,8 @@ begin
       if Assigned(FOnReplaceFonts) then FOnReplaceFonts(pEvent.Plan, pEvent.Ids);
     cekChooseFont:
       if Assigned(FOnChooseFont) then FOnChooseFont(pEvent.Font);
+    cekRealignForms:
+      if Assigned(FOnRealignForms) then FOnRealignForms(Self) else SetStatus(NO_REALIGN);
     cekTab:
       if FTabs.Activate(pEvent.Id, B) then NavigateTo(B);
     cekCloseTab:

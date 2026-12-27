@@ -11025,6 +11025,16 @@
       "wikiPage": "form-check",
       "surfaces": [
         {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > This form",
+          "steps": ["Open the project and index it", "Select a form or its unit", "Choose drag-lint > Form Check > This form", "Click the line number of a finding: the form opens in the designer with the control selected"]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > All forms of the project",
+          "steps": ["Open the project and index it", "Choose drag-lint > Form Check > All forms of the project", "Click a form in the list, then the line number of a finding"]
+        },
+        {
           "type": "cli",
           "verb": "form-check",
           "usage": "drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]",
@@ -11098,7 +11108,6 @@
           "command": "drag-lint form-check <Form.dfm> --json"
         }
       ],
-      "access": "cli-only",
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
@@ -27361,11 +27370,16 @@
       "help": {
         "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text and every label that runs under a field, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
         "when": "Use it when `dfm-text-cut` or `dfm-caption-cut` has reported a form, for example after a change of the font.",
-        "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back.",
-        "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json` or `--html` choose another format."
+        "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back. In RAD Studio, choose **drag-lint > Form Check > Realign preview**; the button in the page writes.",
+        "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json`, `--preview-json` or `--html` choose another format."
       },
       "wikiPage": "form-realign",
       "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > Realign preview",
+          "steps": ["Open the project and index it", "Select a form; without one every form of the project is taken", "Choose drag-lint > Form Check > Realign preview", "Look at each form before and after, then press Write these changes...", "Check the changed lines, press Apply and answer Yes"]
+        },
         {
           "type": "cli",
           "verb": "form-realign",
@@ -27414,6 +27428,10 @@
               "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
             },
             {
+              "name": "--preview-json",
+              "summary": "print the changed lines as a refactor-preview/1 document."
+            },
+            {
               "name": "--html",
               "summary": "draw each form before and after on one page."
             },
@@ -27438,7 +27456,6 @@
           "command": "drag-lint form-realign --project <App.dproj>   (every refused finding has its reason)"
         }
       ],
-      "access": "cli-only",
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
