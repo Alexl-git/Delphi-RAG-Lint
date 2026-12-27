@@ -16,9 +16,6 @@
 	.god
 	.god-ctl
 	.off-god
-	.off-overlap
-	.overlap
-	.overlap-ctl
 	.thr3
 	.thr3-ctl
 @TDLT2j1ExtA1Test.J1ExtA1Check

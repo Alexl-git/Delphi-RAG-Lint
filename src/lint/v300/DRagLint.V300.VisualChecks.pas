@@ -21,16 +21,17 @@ function VisualCheckRules: TArray<string>;
 implementation
 
 uses
-  DRagLint.V300.VisualCut;
+  DRagLint.V300.VisualCut,
+  DRagLint.V300.VisualOverlap;
 
 function AllVisualChecks(const pRun: TVisualRun): TArray<IVisualCheck>;
 begin
-  Result:= [TV300VisualCutRules.CheckOf(pRun)];
+  Result:= [TV300VisualCutRules.CheckOf(pRun), TV300VisualOverlapRules.CheckOf(pRun)];
 end;
 
 function VisualCheckRules: TArray<string>;
 begin
-  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT];
+  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT, RULE_LABEL_OVERLAP, RULE_CONTROL_OVERLAP, RULE_SAME_PLACE];
 end;
 
 end.

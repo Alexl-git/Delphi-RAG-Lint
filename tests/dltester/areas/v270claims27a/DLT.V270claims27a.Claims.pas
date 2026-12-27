@@ -4,7 +4,8 @@ unit DLT.V270claims27a.Claims;
 /// <remarks><para>claims.tsv lists the claims (caught, partly or missed). The fixture units carry one mark per line, at its end:
 /// HIT claim rule (the rule reports the line, with and without an index), HITX claim rule (it needs the index),
 /// OK claim (a correct line: no rule of the claim may report it), SILENT claim rule (a known miss).
-/// claims-form.tsv holds the same for a .dfm, which cannot carry comments.</para>
+/// claims-form.tsv holds the same for a .dfm, which cannot carry comments. The claim that controls
+/// overlap needs a library index and is proven in area v300formv7.</para>
 /// <para>A rule that goes silent, starts to report a correct line, or learns to find a known miss turns a test red. In the last
 /// case change the mark to HIT and the state in claims.tsv. The marks are removed before the units are linted, because a comment
 /// in an empty block is a reason to stay silent. Rules are ON or OFF by default; the claims run enables every OFF rule.

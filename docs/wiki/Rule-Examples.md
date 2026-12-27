@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 801. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 803. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -59,7 +59,6 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 801. A 
 * [`dfm-conflicting-accelerator`](Rule-Examples-bug-patterns-a-d#dfm-conflicting-accelerator) - Two sibling captions (or two items of one menu level) use the same Alt key -- the second one can not be reached by its underlined letter
 * [`dfm-conflicting-shortcut`](Rule-Examples-bug-patterns-a-d#dfm-conflicting-shortcut) - Two actions of one action list, or two items of one menu, carry the same shortcut -- only one of them runs
 * [`dfm-control-field-type-mismatch`](Rule-Examples-bug-patterns-a-d#dfm-control-field-type-mismatch) - Data-aware control does not suit the type of the persistent field it is bound to
-* [`dfm-control-overlap`](Rule-Examples-bug-patterns-a-d#dfm-control-overlap) - A visible control covers a sibling in the same parent -- one of them is partly hidden
 * [`dfm-duplicate-binding`](Rule-Examples-bug-patterns-a-d#dfm-duplicate-binding) - Two input controls in the form file are bound to the same data source and field
 * [`dfm-hint-inactive`](Rule-Examples-bug-patterns-a-d#dfm-hint-inactive) - A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown
 * [`dfm-master-without-fields`](Rule-Examples-bug-patterns-a-d#dfm-master-without-fields) - Dataset has a MasterSource but no MasterFields in the form file
@@ -874,8 +873,11 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 801. A 
 * [`dfm-accelerator-twice`](Rule-Examples-visual#dfm-accelerator-twice) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-caption-cut`](Rule-Examples-visual#dfm-caption-cut) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
 * [`dfm-colour-fixed`](Rule-Examples-visual#dfm-colour-fixed) - A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
-* [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-control-overlap`](Rule-Examples-visual#dfm-control-overlap) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
+* [`dfm-controls-same-place`](Rule-Examples-visual#dfm-controls-same-place) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
 * [`dfm-duplicate-tab-order`](Rule-Examples-visual#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
+* [`dfm-label-overlap`](Rule-Examples-visual#dfm-label-overlap) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
+* [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
 * [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only

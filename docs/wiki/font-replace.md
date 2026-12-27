@@ -44,7 +44,7 @@ Save your files in RAD Studio before you apply: the command sees what is on the 
 | `--select <file>` | change only the places named in the file |
 | `--db <index>` | the index of the project for the [check of the forms](#does-every-text-still-fit). Without it the index of `--project` is used, when there is one |
 | `--library-db <index>` | the library index for that check. Without it the one of the settings is used |
-| `--fail-on-new-visual` | write nothing and exit 2 when a text that fits now would be cut, or when that cannot be checked |
+| `--fail-on-new-visual` | write nothing and exit 2 when a text that fits now would be cut or covered, or when that cannot be checked |
 | `--apply` | write |
 | `--json` | the plan as JSON, schema `font-replace/1` |
 | `--preview-json` | the changed lines, schema `refactor-preview/1` |
@@ -147,7 +147,7 @@ This includes controls that only follow the font of their form, and inherited fo
 drag-lint font-replace --project App.dproj --from "Tahoma" --to "Segoe UI" --fail-on-new-visual --apply
 ```
 
-If one text would be cut, nothing is written and the exit code is 2. It also stops when the forms cannot be checked, for example
+If one text would be cut or covered, nothing is written and the exit code is 2. It also stops when the forms cannot be checked, for example
 without an index or when the new font is not installed. The preview stays the default: without `--apply` nothing is ever written.
 
 Not checked: whether a label now reaches under another control, whether an aligned label pushes the controls below it down, texts

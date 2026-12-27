@@ -137,73 +137,177 @@ end
 ```
 
 ## dfm-colour-fixed
+
 A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
+
 The edit stays white when Windows uses a dark or a high-contrast theme, and the text in it, which follows the theme, turns white too.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
+  object NameEdit: TEdit
     Left = 8
     Top = 8
     Width = 121
     Height = 21
     Color = clWhite
     OnChange = NameEditChange
+  end
+end
+```
+
+**Right**
+
+```dfm
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
+  object NameEdit: TEdit
     Left = 8
     Top = 8
     Width = 121
     Height = 21
     Color = clWindow
     OnChange = NameEditChange
-## dfm-mixed-fonts
-The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
-One label came from another form and kept its font. It looks like a mistake, and it is one more font that the PC of the customer must have.
+  end
+end
+```
+
+## dfm-control-overlap
+
+Two controls of one parent overlap by a narrow strip at their edges; lint-all only
+
+The edit field covers the lower edge of the button. It happens when a control is made higher and the ones below it stay where they were.
+
+Default: OFF, info.
+
+**Wrong**
+
+```dfm
 object OrderForm: TOrderForm
   ClientHeight = 120
-  ClientWidth = 320
+  ClientWidth = 420
   Font.Height = -11
   Font.Name = 'Tahoma'
-  object NameLabel: TLabel
+  object FindButton: TButton
     Left = 8
     Top = 8
-    Width = 60
-    Height = 13
-    Caption = 'Name'
-  object CityLabel: TLabel
+    Width = 120
+    Height = 25
+    Caption = 'Find order'
+    TabOrder = 0
+    OnClick = FindButtonClick
+  end
+  object NumberEdit: TEdit
     Left = 8
-    Top = 32
-    Width = 60
-    Height = 13
-    Caption = 'City'
-    Font.Height = -11
-    Font.Name = 'Times New Roman'
-    ParentFont = False
+    Top = 28
+    Width = 120
+    Height = 21
+    TabOrder = 1
+    OnChange = NumberEditChange
+  end
+end
+```
+
+**Right**
+
+```dfm
 object OrderForm: TOrderForm
   ClientHeight = 120
-  ClientWidth = 320
+  ClientWidth = 420
   Font.Height = -11
   Font.Name = 'Tahoma'
-  object NameLabel: TLabel
+  object FindButton: TButton
     Left = 8
     Top = 8
-    Width = 60
-    Height = 13
-    Caption = 'Name'
-  object CityLabel: TLabel
+    Width = 120
+    Height = 25
+    Caption = 'Find order'
+    TabOrder = 0
+    OnClick = FindButtonClick
+  end
+  object NumberEdit: TEdit
     Left = 8
-    Top = 32
-    Width = 60
-    Height = 13
-    Caption = 'City'
-    Font.Height = -11
-    Font.Name = 'Tahoma'
-    ParentFont = False
+    Top = 40
+    Width = 120
+    Height = 21
+    TabOrder = 1
+    OnChange = NumberEditChange
+  end
+end
+```
+
+## dfm-controls-same-place
+
+Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
+
+The second edit field lies over the first one, and no code shows them in turn. The user never sees the first one, but the Tab key still stops there.
+
+Default: OFF, info.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 420
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object StreetEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 21
+    TabOrder = 0
+    OnChange = StreetEditChange
+  end
+  object TownEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 21
+    TabOrder = 1
+    OnChange = TownEditChange
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 420
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object StreetEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 21
+    TabOrder = 0
+    OnChange = StreetEditChange
+  end
+  object TownEdit: TEdit
+    Left = 8
+    Top = 40
+    Width = 200
+    Height = 21
+    TabOrder = 1
+    OnChange = TownEditChange
+  end
+end
+```
+
 ## dfm-duplicate-tab-order
 
 Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
@@ -252,6 +356,130 @@ object AddressForm: TAddressForm
     DataField = 'TOWN'
     DataSource = AddressSource
     TabOrder = 2
+  end
+end
+```
+
+## dfm-label-overlap
+
+The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
+
+The label has grown with its text and runs under the edit field. The user reads "Name of" and guesses the rest.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 420
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameLabel: TLabel
+    Left = 8
+    Top = 11
+    Width = 105
+    Height = 13
+    Caption = 'Name of the customer'
+  end
+  object NameEdit: TEdit
+    Left = 60
+    Top = 8
+    Width = 200
+    Height = 21
+    TabOrder = 0
+    OnChange = NameEditChange
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 420
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameLabel: TLabel
+    Left = 8
+    Top = 11
+    Width = 105
+    Height = 13
+    Caption = 'Name of the customer'
+  end
+  object NameEdit: TEdit
+    Left = 124
+    Top = 8
+    Width = 200
+    Height = 21
+    TabOrder = 0
+    OnChange = NameEditChange
+  end
+end
+```
+
+## dfm-mixed-fonts
+
+The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+
+One label came from another form and kept its font. It looks like a mistake, and it is one more font that the PC of the customer must have.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+    Caption = 'Name'
+  end
+  object CityLabel: TLabel
+    Left = 8
+    Top = 32
+    Width = 60
+    Height = 13
+    Caption = 'City'
+    Font.Height = -11
+    Font.Name = 'Times New Roman'
+    ParentFont = False
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+    Caption = 'Name'
+  end
+  object CityLabel: TLabel
+    Left = 8
+    Top = 32
+    Width = 60
+    Height = 13
+    Caption = 'City'
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentFont = False
   end
 end
 ```
@@ -431,9 +659,16 @@ end
 ```
 
 ## dfm-text-low-contrast
+
 The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only
+
 Yellow on light grey is there, but nobody reads it.
+
 Default: OFF, hint.
+
+**Wrong**
+
+```dfm
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
@@ -450,6 +685,13 @@ object OrderForm: TOrderForm
     Font.Height = -11
     Font.Name = 'Tahoma'
     ParentFont = False
+  end
+end
+```
+
+**Right**
+
+```dfm
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
@@ -466,6 +708,10 @@ object OrderForm: TOrderForm
     Font.Height = -11
     Font.Name = 'Tahoma'
     ParentFont = False
+  end
+end
+```
+
 ## label-accelerator-without-focuscontrol
 
 A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing

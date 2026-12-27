@@ -29,6 +29,8 @@ type
     /// <summary>The preview names the label of the form and the one of its heir at the place that changes the font, and no other label; it
     /// says what TextHeight does; it writes nothing.</summary>
     [Test] procedure PreviewNamesNewCuts;
+    /// <summary>A label that takes the size of its text and would run under the button beside it is named (dfm-label-overlap).</summary>
+    [Test] procedure PreviewNamesNewOverlap;
     /// <summary>The plan as JSON holds the counts and the warnings.</summary>
     [Test] procedure PlanAsJson;
     /// <summary>With --fail-on-new-visual --apply writes nothing and exits 2.</summary>
@@ -105,7 +107,7 @@ procedure TDLTV300FontWarnTest.PreviewNamesNewCuts;
 begin
   var Before:= Forms;
   var Text:= Run(WithLarger, 0);
-  Assert.Contains(Text, 'form check: 2 text(s) are cut with the new font and are not cut now, in 2 form(s) that take it');
+  Assert.Contains(Text, 'form check: 2 place(s) are cut or overlap with the new font and do not now, in 2 form(s) that take it');
   Assert.Contains(Text, 'WARNING: uMain.dfm:14 LblFits (TLabel, fixed size): the text ''Customer number'' is ');
   Assert.Contains(Text, 'WARNING: uChild.dfm:3 LblChild (TLabel, fixed size)');
   Assert.Contains(Text, 'Font: Segoe UI 12');
@@ -114,6 +116,22 @@ begin
   Assert.Contains(Text, 'note: TextHeight = 13 stays: Delphi 13 reads it and does not use it');
   Assert.Contains(Text, 'preview: nothing written');
   Assert.AreEqual(Before, Forms);
+end;
+
+procedure TDLTV300FontWarnTest.PreviewNamesNewOverlap;
+const
+  LABEL_AND_BUTTON = '  object LblBeside: TLabel'#13#10'    Left = 8'#13#10'    Top = 200'#13#10'    Width = 82'#13#10'    Height = 13'#13#10 +
+    '    Caption = ''Customer number'''#13#10'  end'#13#10'  object BtnBeside: TButton'#13#10'    Left = 96'#13#10'    Top = 196'#13#10 +
+    '    Width = 120'#13#10'    Height = 40'#13#10'    Caption = ''Go'''#13#10'    TabOrder = 0'#13#10'  end'#13#10'end'#13#10;
+begin
+  var Form:= TFile.ReadAllText(PathOf('app\uMain.dfm')).TrimRight;
+  TFile.WriteAllText(PathOf('app\uMain.dfm'), Form.Substring(0, Form.Length - 'end'.Length) + LABEL_AND_BUTTON, TEncoding.ASCII);
+  TDLEngine.Run(['index', PathOf('app'), '--db', PathOf('app.sqlite')], FWork);
+  var Text:= Run(WithLarger, 0);
+  Assert.Contains(Text, 'form check: 3 place(s) are cut or overlap');
+  Assert.Contains(Text, 'LblBeside (TLabel, AutoSize): ');
+  Assert.Contains(Text, 'px of the text ''Customer number'' lie under BtnBeside');
+  Assert.Contains(Text, '[dfm-label-overlap]');
 end;
 
 procedure TDLTV300FontWarnTest.PlanAsJson;
@@ -137,7 +155,7 @@ procedure TDLTV300FontWarnTest.SwitchStopsApply;
 begin
   var Before:= Forms;
   var Text:= Run(WithLarger(['--apply', SWITCH]), EXIT_REFUSED);
-  Assert.Contains(Text, 'NOTHING WRITTEN: --fail-on-new-visual: 2 text(s) would be cut');
+  Assert.Contains(Text, 'NOTHING WRITTEN: --fail-on-new-visual: 2 place(s) would be cut or overlap');
   Assert.AreEqual(Before, Forms);
 end;
 
@@ -150,7 +168,7 @@ end;
 procedure TDLTV300FontWarnTest.SwitchLetsAHarmlessChangePass;
 begin
   var Text:= Run(['--from', 'Courier New', '--to', 'Tahoma', '--apply', SWITCH], 0);
-  Assert.Contains(Text, 'form check: 0 text(s)');
+  Assert.Contains(Text, 'form check: 0 place(s)');
   Assert.DoesNotContain(Forms, 'Courier New');
 end;
 

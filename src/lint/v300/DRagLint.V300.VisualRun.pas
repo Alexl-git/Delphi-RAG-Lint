@@ -32,6 +32,7 @@ type
         FilePath, Before: string;
       end;
     var
+      FProject: TV151ProjectCtx;
       FTree: TFormTree;
       FClasses: IVisualClasses;
       FMerge: TVisualMerge;
@@ -73,6 +74,8 @@ type
     /// found, a DevExpress control that takes its font from a TcxDefaultEditStyleController, AutoSize whose default is not known,
     /// a class that was not drawn and measured: a descendant of a measured class can draw in its own way.</returns>
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;
+    /// <summary>The project the run was made for.</summary>
+    property Project: TV151ProjectCtx read FProject;
     /// <summary>Measures texts.</summary>
     property Meter: TVisualTextMeter read FMeter;
     /// <summary>The form files, their ancestors and heirs. Owned by the run.</summary>
@@ -136,6 +139,7 @@ const
 constructor TVisualRun.Create(const pCtx: TV151ProjectCtx);
 begin
   inherited Create;
+  FProject:= pCtx;
   var Table:= TVisualClassTable.Create;
   try
     var TablePath:= TPath.Combine(TCompilerNeeds.RulesFolder, ExtractFileName(TVisualClassTable.DefaultPath));
