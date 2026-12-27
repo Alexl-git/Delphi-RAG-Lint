@@ -12,7 +12,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The Tab order and label accelerator form rules are now in the category `visual` (were in `bug-patterns`). Ids and defaults are unchanged.
 - New command `form-check`: runs the rules of the category `visual` and shows each finding as a numbered frame in a picture of the form (page with `--html`, JSON `form-check/1`). Text and binary form files.
 - New command `form-realign`: gives cut texts, and labels that run under a field, the room they need. Preview by default, `--apply` writes with backups, `--undo` gives back the bytes; every refused finding has its reason.
-- `font-replace`: with an index of the project the preview names the texts the new font would cut, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
+- `font-replace`: with an index of the project the preview names the texts the new font would cut or push under another control, also in inherited forms; `--fail-on-new-visual` writes nothing when there are some.
 
 ### Fixes
 - A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.

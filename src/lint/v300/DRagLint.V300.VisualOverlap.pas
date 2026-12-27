@@ -15,9 +15,14 @@ unit DRagLint.V300.VisualOverlap;
 interface
 
 uses
+  System.Types,
   System.Generics.Collections,
   DRagLint.Core.Model,
-  DRagLint.V151.Api;
+  DRagLint.V151.Api,
+  DRagLint.V300.VisualRun,
+  DRagLint.Visual.Model,
+  DRagLint.Visual.Simulate,
+  DRagLint.Visual.TextPlace;
 
 const
   /// <summary>Rule id: the text of a label lies under another control or on another text.</summary>
@@ -28,6 +33,32 @@ const
   RULE_SAME_PLACE = 'dfm-controls-same-place';
 
 type
+  /// <summary>The text of a label that another control or text covers.</summary>
+  TVisualLabelOverlap = record
+    /// <summary>The label or static text.</summary>
+    Obj: TVisualObject;
+    /// <summary>The control above it.</summary>
+    Other: TVisualObject;
+    /// <summary>The text of Obj and its room.</summary>
+    Place: TVisualTextPlace;
+    /// <summary>The drawn pixels of the text the label does not cut.</summary>
+    Ink: TRect;
+    /// <summary>What Ink must not touch: the control, or the drawn pixels of its text.</summary>
+    Target: TRect;
+    /// <summary>What lies where, one sentence without a full stop.</summary>
+    Text: string;
+  end;
+
+  /// <summary>Finds the overlaps of dfm-label-overlap in a form as it is now.</summary>
+  /// <remarks>Keeps nothing of a form between two calls. Not thread-safe.</remarks>
+  IVisualLabelOverlaps = interface
+    ['{0C3B4B0E-5B0E-4B52-8C5E-2F3C1B7A9D14}']
+    /// <summary>All pairs of a form.</summary>
+    /// <param name="pForm">The form with its layout calculated.</param>
+    /// <returns>One entry per label and control above it; the rule makes one finding per label of them.</returns>
+    function Find(const pForm: TVisualForm): TArray<TVisualLabelOverlap>;
+  end;
+
   /// <summary>Entry points that TV151Dispatch calls.</summary>
   /// <remarks>Stateless. The rules need the ancestor forms, so they run in lint-all only.</remarks>
   TV300VisualOverlapRules = class
@@ -40,12 +71,21 @@ type
     /// <returns>At most one finding per control and rule, on its line in the form file; one 'info' finding 'NOT RUN' when the class
     /// table is missing or damaged.</returns>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+    /// <summary>The three rules for one form at a time, as SimulateChange needs them.</summary>
+    /// <param name="pRun">The forms of the project; not owned, must live longer than the result.</param>
+    /// <param name="pRules">The ids to report; an empty list = all three.</param>
+    /// <returns>The check. A label whose text cannot be judged is given to TVisualLook.AddNotJudged with the reason.</returns>
+    /// <remarks>A finding that an ancestor form has too is reported in each form.</remarks>
+    class function CheckOf(const pRun: TVisualRun; const pRules: TArray<string> = nil): IVisualCheck; static;
+    /// <summary>The finder behind dfm-label-overlap, for `form-realign`.</summary>
+    /// <param name="pRun">The forms of the project; not owned, must live longer than the result.</param>
+    /// <returns>The finder.</returns>
+    class function LabelOverlapsOf(const pRun: TVisualRun): IVisualLabelOverlaps; static;
   end;
 
 implementation
 
 uses
-  System.Types,
   System.SysUtils,
   System.StrUtils,
   System.Character,
@@ -53,10 +93,7 @@ uses
   System.RegularExpressions,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
-  DRagLint.V300.VisualRun,
-  DRagLint.Visual.ClassFacts,
-  DRagLint.Visual.Model,
-  DRagLint.Visual.TextPlace;
+  DRagLint.Visual.ClassFacts;
 
 const
   CATEGORY_VISUAL = 'visual';
@@ -111,19 +148,28 @@ type
   { A finding with the forms its two controls come from: one that such a form has too is made there only. }
   TFound = record
     Finding: TLintFinding;
+    { the control the finding stands on, and the other one; valid during the call for the form }
+    Obj, Other: TVisualObject;
     Pair: string;
     Ancestors: TArray<string>;
   end;
 
-  TCheck = class
+  { two items, the upper one above the text of the lower one }
+  TTextPair = record
+    Text, Other: TItem;
+  end;
+
+  TCheck = class(TInterfacedObject, IVisualCheck, IVisualLabelOverlaps)
   strict private
-    FCtx: TV151ProjectCtx;
-    FRun: TVisualRun;
+    FRules: TArray<string>;
+    FRun: TVisualRun; { not owned }
     FFound: TList<TFound>;
     { unit path | control name, and | control name for a write from anywhere behind the name of a form }
     FMoves: TDictionary<string, Boolean>;
     procedure LoadMoves;
     procedure CheckForm(const pForm: TVisualForm);
+    function Wants(const pRule: string): Boolean;
+    function PairsOf(const pForm: TVisualForm; const pItems: TArray<TItem>): TArray<TTextPair>;
     procedure CheckLabels(const pForm: TVisualForm; const pItems: TArray<TItem>);
     procedure CheckStrips(const pForm: TVisualForm; const pItems: TArray<TItem>);
     procedure CheckSamePlace(const pForm: TVisualForm; const pItems: TArray<TItem>);
@@ -136,9 +182,11 @@ type
     function LineHeightGain(const pForm: TVisualForm; const pItem: TItem): Integer;
     procedure Add(const pRule, pSeverity: string; const pForm: TVisualForm; const pFirst, pSecond: TItem; const pMessage: string);
   public
-    constructor Create(const pCtx: TV151ProjectCtx);
+    constructor Create(const pRun: TVisualRun; const pRules: TArray<string>);
     destructor Destroy; override;
     function Run: TArray<TLintFinding>;
+    procedure Look(const pForm: TVisualForm; const pLook: TVisualLook);
+    function Find(const pForm: TVisualForm): TArray<TVisualLabelOverlap>;
   end;
 
 { ---------- rectangles ---------- }
@@ -274,22 +322,70 @@ end;
 
 { ---------- the check ---------- }
 
-constructor TCheck.Create(const pCtx: TV151ProjectCtx);
+function OverlapText(const pPair: TTextPair): string;
+begin
+  var Common:= Shared(pPair.Text.Ink, pPair.Other.Target);
+  Result:= Format('%d x %d px of the text ''%s'' lie %s %s', [Common.Width, Common.Height, ShownText(pPair.Text.Place.Text),
+    if pPair.Other.IsLabel then 'across the text of' else 'under', Named(pPair.Other)]);
+end;
+constructor TCheck.Create(const pRun: TVisualRun; const pRules: TArray<string>);
 begin
   inherited Create;
-  FCtx:= pCtx;
+  FRun:= pRun;
+  FRules:= if pRules <> nil then pRules else [RULE_LABEL_OVERLAP, RULE_CONTROL_OVERLAP, RULE_SAME_PLACE];
   FFound:= TList<TFound>.Create;
   FMoves:= TDictionary<string, Boolean>.Create;
-  FRun:= TVisualRun.Create(pCtx);
   LoadMoves;
 end;
 
 destructor TCheck.Destroy;
 begin
-  FRun.Free;
   FMoves.Free;
   FFound.Free;
   inherited;
+end;
+
+function TCheck.Wants(const pRule: string): Boolean;
+begin
+  Result:= MatchStr(pRule, FRules);
+end;
+
+procedure TCheck.Look(const pForm: TVisualForm; const pLook: TVisualLook);
+begin
+  FFound.Clear;
+  try
+    CheckForm(pForm);
+    for var Found in FFound do
+      pLook.Add(TVisualFinding.Make(Found.Finding.RuleId, pForm, Found.Obj, Found.Finding.Message, Found.Other));
+  finally
+    FFound.Clear;
+  end;
+  if Wants(RULE_LABEL_OVERLAP) then
+    for var Obj in pForm.Objects do
+      if (Obj.Facts.Role in [vrLabel, vrStaticText]) and TVisualRun.BelongsTo(pForm, Obj) and not IsTurned(Obj) and IsFixedText(Obj.Text('Caption')) then
+      begin
+        var Place:= FRun.PlaceOf(pForm, Obj);
+        if not Place.Known then
+          pLook.AddNotJudged(RULE_LABEL_OVERLAP, Obj, Place.Why);
+      end;
+end;
+
+function TCheck.Find(const pForm: TVisualForm): TArray<TVisualLabelOverlap>;
+begin
+  Result:= nil;
+  for var Parent in pForm.Objects do
+    if Parent.Children.Count > 1 then
+      for var Pair in PairsOf(pForm, ItemsOf(pForm, Parent)) do
+      begin
+        var Overlap: TVisualLabelOverlap;
+        Overlap.Obj:= Pair.Text.Obj;
+        Overlap.Other:= Pair.Other.Obj;
+        Overlap.Place:= Pair.Text.Place;
+        Overlap.Ink:= Pair.Text.Ink;
+        Overlap.Target:= Pair.Other.Target;
+        Overlap.Text:= OverlapText(Pair);
+        Result:= Result + [Overlap];
+      end;
 end;
 
 function TCheck.Run: TArray<TLintFinding>;
@@ -315,7 +411,7 @@ end;
 
 procedure TCheck.LoadMoves;
 begin
-  var Index:= TIndexReader.Create(FCtx.Store);
+  var Index:= TIndexReader.Create(FRun.Project.Store);
   try
     if not Index.Ready then
       Exit;
@@ -419,11 +515,11 @@ begin
     if Parent.Children.Count < 2 then
       Continue;
     var Items:= ItemsOf(pForm, Parent);
-    if FCtx.Wants(RULE_LABEL_OVERLAP) then
+    if Wants(RULE_LABEL_OVERLAP) then
       CheckLabels(pForm, Items);
-    if FCtx.Wants(RULE_CONTROL_OVERLAP) then
+    if Wants(RULE_CONTROL_OVERLAP) then
       CheckStrips(pForm, Items);
-    if FCtx.Wants(RULE_SAME_PLACE) then
+    if Wants(RULE_SAME_PLACE) then
       CheckSamePlace(pForm, Items);
   end;
 end;
@@ -442,6 +538,8 @@ begin
   Finding.Message:= pMessage;
   var Found:= Default(TFound);
   Found.Finding:= Finding;
+  Found.Obj:= if PlacedHere(pForm, pFirst.Obj) then pFirst.Obj else pSecond.Obj;
+  Found.Other:= if Found.Obj = pFirst.Obj then pSecond.Obj else pFirst.Obj;
   Found.Pair:= ('|' + pRule + '|' + pFirst.Obj.Key + '|' + pSecond.Obj.Key).ToLower;
   for var Obj in [pFirst.Obj, pSecond.Obj] do
     for var Prop in Obj.Props do
@@ -496,14 +594,14 @@ begin
   end;
 end;
 
-procedure TCheck.CheckLabels(const pForm: TVisualForm; const pItems: TArray<TItem>);
+{ Every text with every control above it, in the order of the texts. }
+function TCheck.PairsOf(const pForm: TVisualForm; const pItems: TArray<TItem>): TArray<TTextPair>;
 begin
+  Result:= nil;
   for var Text in pItems do
   begin
     if not Text.HasText then
       Continue;
-    var First:= Default(TItem);
-    var Count:= 0;
     for var Other in pItems do
     begin
       { of two texts the one below is the one that is covered }
@@ -512,21 +610,32 @@ begin
       if (Other.IsLabel and not Other.HasText) or not SharesText(Text.Ink, Other.Target) or SamePlace(Text.Ink, Other.Target) or
         not Judged(pForm, Text, Other) then
         Continue;
-      if Count = 0 then
-        First:= Other;
-      Inc(Count);
+      var Pair: TTextPair;
+      Pair.Text:= Text;
+      Pair.Other:= Other;
+      Result:= Result + [Pair];
     end;
-    if Count = 0 then
-      Continue;
-    var Cause:= LabelCause(pForm, Text, First);
-    if (Cause = CAUSE_PLACE) and First.HasText then
-      Cause:= LabelCause(pForm, First, Text);
-    var Common:= Shared(Text.Ink, First.Target);
-    Add(RULE_LABEL_OVERLAP, HINT, pForm, Text, First, Format('%s: %d x %d px of the text ''%s'' lie %s %s%s. Cause: %s.', [Named(Text), Common.Width,
-      Common.Height, ShownText(Text.Place.Text), if First.IsLabel then 'across the text of' else 'under', Named(First), MoreText(Count), Cause]));
   end;
 end;
 
+{ One finding per text, about the first control above it. }
+procedure TCheck.CheckLabels(const pForm: TVisualForm; const pItems: TArray<TItem>);
+begin
+  var Pairs:= PairsOf(pForm, pItems);
+  for var I:= 0 to High(Pairs) do
+  begin
+    var First:= Pairs[I];
+    if (I > 0) and (Pairs[I - 1].Text.Obj = First.Text.Obj) then
+      Continue;
+    var Count:= 1;
+    while (I + Count <= High(Pairs)) and (Pairs[I + Count].Text.Obj = First.Text.Obj) do
+      Inc(Count);
+    var Cause:= LabelCause(pForm, First.Text, First.Other);
+    if (Cause = CAUSE_PLACE) and First.Other.HasText then
+      Cause:= LabelCause(pForm, First.Other, First.Text);
+    Add(RULE_LABEL_OVERLAP, HINT, pForm, First.Text, First.Other, Format('%s: %s%s. Cause: %s.', [Named(First.Text), OverlapText(First), MoreText(Count), Cause]));
+  end;
+end;
 { ---------- dfm-control-overlap ---------- }
 
 { By how many pixels a line of the control's own font is higher than one of its parent's font; 0 without AutoSize. }
@@ -648,17 +757,28 @@ begin
     'or hides one of them; lint-all only', False));
 end;
 
+class function TV300VisualOverlapRules.CheckOf(const pRun: TVisualRun; const pRules: TArray<string>): IVisualCheck;
+begin
+  Result:= TCheck.Create(pRun, pRules);
+end;
+
+class function TV300VisualOverlapRules.LabelOverlapsOf(const pRun: TVisualRun): IVisualLabelOverlaps;
+begin
+  Result:= TCheck.Create(pRun, [RULE_LABEL_OVERLAP]);
+end;
+
 class function TV300VisualOverlapRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
-  var Rule:= '';
+  var Rules: TArray<string>:= nil;
   for var Id in [RULE_LABEL_OVERLAP, RULE_CONTROL_OVERLAP, RULE_SAME_PLACE] do
-    if (Rule = '') and ACtx.Wants(Id) then
-      Rule:= Id;
-  if (Rule = '') or (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then
+    if ACtx.Wants(Id) then
+      Rules:= Rules + [Id];
+  if (Rules = nil) or (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then
     Exit;
   try
-    var Check:= TCheck.Create(ACtx);
+    var Hold:= TVisualSharing.Take(ACtx);
+    var Check:= TCheck.Create(Hold.Run, Rules);
     try
       Result:= Check.Run;
     finally
@@ -666,7 +786,7 @@ begin
     end;
   except
     on E: EVisualClassTable do
-      Result:= NotRunFinding(ACtx.Store, Rule, 'the table of control classes: ' + E.Message);
+      Result:= NotRunFinding(ACtx.Store, Rules[0], 'the table of control classes: ' + E.Message);
   end;
 end;
 

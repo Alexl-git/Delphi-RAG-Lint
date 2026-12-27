@@ -184,11 +184,25 @@ begin
     FPlan.Changes[No].Notes:= FPlan.Changes[No].Notes + [Note];
 end;
 
+{ Two rules can fail on one control: it counts once. }
+function ByControl(const pItems: TArray<TVisualNotJudged>): TArray<TVisualNotJudged>;
+begin
+  Result:= nil;
+  var Last:= NO_OBJECT;
+  for var Item in pItems do { sorted by control }
+    if Item.ObjNo <> Last then
+    begin
+      Last:= Item.ObjNo;
+      Result:= Result + [Item];
+    end;
+end;
+
 procedure TFontTrial.CheckForm(const pForm: TVisualForm);
 begin
   var Answer:= SimulateChange(pForm, [FChange], FChecks);
   if not Answer.Touched then
     Exit;
+  Answer.NoLonger:= ByControl(Answer.NoLonger);
   Inc(FPlan.Visual.Forms);
   Inc(FPlan.Visual.NewFindings, Length(Answer.New));
   Inc(FPlan.Visual.NotChecked, Length(Answer.NoLonger));
