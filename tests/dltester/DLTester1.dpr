@@ -1578,6 +1578,8 @@ uses
   DLT.Area.V300formv7 in 'areas\v300formv7\DLT.Area.V300formv7.pas',
   DLT.V300formv13.Ideas in 'areas\v300formv13\DLT.V300formv13.Ideas.pas',
   DLT.Area.V300formv13 in 'areas\v300formv13\DLT.Area.V300formv13.pas',
+  DLT.V300style.Colours in 'areas\v300style\DLT.V300style.Colours.pas',
+  DLT.Area.V300style in 'areas\v300style\DLT.Area.V300style.pas',
   DLT.V300formv9.Simulate in 'areas\v300formv9\DLT.V300formv9.Simulate.pas',
   DLT.V300formv9.FontWarn in 'areas\v300formv9\DLT.V300formv9.FontWarn.pas',
   DLT.Area.V300formv9 in 'areas\v300formv9\DLT.Area.V300formv9.pas',
