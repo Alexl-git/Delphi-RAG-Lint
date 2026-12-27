@@ -26,6 +26,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = 'Save'
+      OnClick = SaveButtonClick
     end
   end
 end
@@ -49,6 +50,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = 'Save'
+      OnClick = SaveButtonClick
     end
   end
 end
