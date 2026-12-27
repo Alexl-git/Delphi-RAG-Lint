@@ -80,7 +80,7 @@ const
 type
   TOutsideCheck = class
   strict private
-    FHold: IVisualRunHold;
+    FHold: IVisualRunHold;  // dl:ok field-could-be-local@bdae -- REVIEWED 2026-12-27 INT30: the interface reference keeps the shared run alive as long as the check uses it
     FRun: TVisualRun; { of FHold }
     { the unit in lower case, '|' and the component, '' for the form itself; True when code sets the size, False for the place only }
     FMoves: TDictionary<string, Boolean>;

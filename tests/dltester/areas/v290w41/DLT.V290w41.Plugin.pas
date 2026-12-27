@@ -65,7 +65,8 @@ type
     /// <summary>The answer of an engine run and the end of a job come from the message loop too.</summary>
     [Test]
     procedure AnswersComeFromTheMessageLoop;
-    /// <summary>No unit of the plugin opens a box or a dialog inside a queued or synchronised closure.</summary>
+    /// <summary>No unit of the plugin opens a box or a dialog, or opens, closes or reloads a file, inside a queued or synchronised
+    /// closure.</summary>
     [Test]
     procedure NoBoxInsideAQueuedClosure;
     /// <summary>A reindex refused because another index run writes is run again until that run has ended.</summary>
@@ -306,7 +307,7 @@ end;
 
 procedure TDLV290W41PluginTest.AnswersComeFromTheMessageLoop;
 const
-  WAIT_MS = 10000;
+  WAIT_MS = 120000;
   STEP_MS = 20;
   COMMAND = 'cmd.exe /c exit 0';
 var
@@ -324,9 +325,12 @@ begin
     Job.OnDone:= procedure(pExit: Integer; pOutput: string) begin Inc(Answers); end;
     Queue.Enqueue(Job);
     var Since: UInt64:= GetTickCount64;
-    while (GetTickCount64 - Since < WAIT_MS div 5) do CheckSynchronize(STEP_MS);
-    Assert.AreEqual(0, Answers, 'inside the synchronising');
-    Application.ProcessMessages;
+    repeat { a full machine needs seconds to start a program }
+      var Before: Integer:= Answers;
+      CheckSynchronize(STEP_MS);
+      Assert.AreEqual(Before, Answers, 'inside the synchronising');
+      Application.ProcessMessages;
+    until (Answers = 2) or (GetTickCount64 - Since >= WAIT_MS);
     Assert.AreEqual(2, Answers, 'from the message loop');
   finally
     GJobQueueDoneRunner:= nil;
@@ -358,7 +362,7 @@ end;
 procedure TDLV290W41PluginTest.NoBoxInsideAQueuedClosure;
 const
   QUEUED = '\b(TThread\.Synchronize|TThread\.Queue|TThread\.ForceQueue|QueueOwned|ForceQueueOwned|QueueAfterJob|RequestAsync)\(';
-  SHOWS = '\b(IdeShowMessage|IdeMessageDlg|IdeInputQuery|IdeInputBox|IdeChoiceDlg|ShowMessage|MessageDlg|IdePickFromList|ShowModal|pDone|pNext|InvokeConvert\w+)\b';
+  SHOWS = '\b(IdeShowMessage|IdeMessageDlg|IdeInputQuery|IdeInputBox|IdeChoiceDlg|ShowMessage|MessageDlg|IdePickFromList|ShowModal|pDone|pNext|InvokeConvert\w+)\b|\.(Refresh|OpenFile|CloseFile|CloseModule)\(';
   IN_LOOP = 'RunInMessageLoop(';
 begin
   var Calls: Integer:= 0;
@@ -387,7 +391,7 @@ end;
 
 procedure TDLV290W41PluginTest.AReindexWaitsForAnotherIndexRun;
 const
-  WAIT_MS = 30000;
+  WAIT_MS = 180000;
   STEP_MS = 20;
   ENGINE = '@echo off'#13#10'echo x>> "%0:s"'#13#10'for /f %%%%a in (''find /c "x" ^< "%0:s"'') do if %%%%a LSS 3 goto busy'#13#10 +
     'echo ok'#13#10'exit /b 0'#13#10':busy'#13#10'echo ERROR: index: another index run is writing C:\p\X.sqlite'#13#10'exit /b 2'#13#10;

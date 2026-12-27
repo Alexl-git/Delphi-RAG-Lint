@@ -85,7 +85,7 @@ begin
 
   FRec.Add('5a a successful apply reloads the affected modules', TT4g.Rx(Src, 'OpenFileStamps\(\[Scope\.Pas, Scope\.Proj\]\)[\s\S]{0,600}ReloadAfterRun\(Before,'),
     'a stale IDE buffer silently overwrites the fix on the next save');
-  FRec.Add('5b the reload is deferred with ForceQueue, not called inline', TT4g.Rx(Reload, '\b(TThread\.ForceQueue|ForceQueueOwned)\('),
+  FRec.Add('5b the reload is deferred with ForceQueue, not called inline', TT4g.Rx(Reload, '\bRunInMessageLoop\('),
     'refreshing a module from inside a control''s own dispatch left a dangling TEditSource');
   FRec.Add('5c the project section reloads exactly the files the engine says it edited', TT4g.Rx(Src, 'ReloadAfterRun\(Before, ReadOutcome\(AOutput\)\.Edited\)'),
     'reloading a guessed set disturbs modules that did not change');

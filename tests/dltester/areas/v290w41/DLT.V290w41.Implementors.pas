@@ -30,7 +30,8 @@ type
     /// <summary>Removes them.</summary>
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>Listed, derived, inherited, overridden, delegated, through an alias, through a name that two units declare, and
-    /// a class that implements the interface of the same name in the other unit.</summary>
+    /// a class that implements the interface of the same name in the other unit. Draw is 5 since 2.10: the override of the class
+    /// behind the alias counts too.</summary>
     [Test] procedure NumbersAreThoseOfTheOldCount;
     /// <summary>The verb lists as many classes for the interface.</summary>
     [Test] procedure InterfaceEqualsTheVerb;
@@ -232,7 +233,7 @@ end;
 
 procedure TDLV290W41ImplementorsTest.NumbersAreThoseOfTheOldCount;
 begin
-  Assert.AreEqual('IShape=8 Draw=4 Area=3 IRound=1 Radius=1', Numbers(Answer(TT4fRpc.Msg(ID_FIRST, COUNTS, DocParams), '')));
+  Assert.AreEqual('IShape=8 Draw=5 Area=3 IRound=1 Radius=1', Numbers(Answer(TT4fRpc.Msg(ID_FIRST, COUNTS, DocParams), '')));
 end;
 
 procedure TDLV290W41ImplementorsTest.InterfaceEqualsTheVerb;

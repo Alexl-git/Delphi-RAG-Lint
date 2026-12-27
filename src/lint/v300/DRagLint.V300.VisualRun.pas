@@ -333,7 +333,7 @@ begin
   try
     Result:= FMerge.Read(pPath);
     GiveDefaultStyle(Result);
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-27 FORM-V6: documented on ForEach, a form that cannot be read is left out
+  except
     on EDfmReadError do  // a template or a damaged file: nothing is known about this form, the others are checked
       Result:= nil;
   end;
@@ -501,7 +501,7 @@ type
 
 threadvar
   GSharing: Boolean;
-  GShared: IVisualRunHold; { set to nil by Close: a threadvar is not finalized }
+  GShared: IVisualRunHold; { set to nil by Close: a threadvar is not finalized }  // dl:ok threadvar-managed@75b0 -- REVIEWED 2026-12-27 INT30: Close sets it to nil on the same thread, in a finally
 
 constructor TVisualRunHold.Create(const pCtx: TV151ProjectCtx);
 begin

@@ -1629,7 +1629,7 @@ begin
       on E: ETreeTooDeep do { 2.10: every rule would refuse it one by one; the file is left out as one that cannot be read }
       begin
         TSourceFile.Report(AFilePath, E.Message);  // dl:ok function-result-ignored -- the error is raised in the next line whether or not a hook took the report
-        raise ESourceTooDeep.Create(Format('cannot read %s: %s', [AFilePath, E.Message]), AFilePath);
+        Exception.RaiseOuterException(ESourceTooDeep.Create(Format('cannot read %s: %s', [AFilePath, E.Message]), AFilePath));
       end;
     end;
     Inc(GLintParseTicks, TStopwatch.GetTimeStamp - TP0);
