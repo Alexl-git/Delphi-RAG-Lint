@@ -784,6 +784,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.DirWalk, { IsPascalSource }
   DragLint.Plugin.EditorPopup,
   System.Generics.Collections
   , System.Generics.Defaults
@@ -3249,6 +3250,11 @@ begin
   if FilePath = '' then
   begin
     IdeShowMessage('drag-lint: active buffer has no file name');
+    Exit;
+  end;
+  if not IsPascalSource(FilePath) then { a form shown as text, a project file: YADF would join its lines }
+  begin
+    IdeShowMessage('drag-lint: ' + ExtractFileName(FilePath) + ' is no Pascal source. Open the unit in the editor to format it.');
     Exit;
   end;
 
