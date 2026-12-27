@@ -338,46 +338,6 @@ begin
   FThread     := TDLLspWriterThread.Create(WriterLoop);
 end;
 
-function TDLLspWriteQueue.StopWriter: Boolean;
-var
-  Waited: Cardinal;
-  Joined: Boolean;
-begin
-  Result:= True;
-  FLock.Enter;
-  try
-    FStopping:= True;
-    FFrames.Clear;
-  finally
-    FLock.Leave;
-  end;
-  FWake.SetEvent;
-
-  Joined:= False;
-  Waited:= 0;
-  repeat
-    { Repeated, not once: a cancel that lands just BEFORE the writer enters
-      WriteFile cancels nothing, and the writer would then block anyway. }
-    CancelSynchronousIo(FThread.Handle);
-    if WaitForSingleObject(FThread.Handle, JOIN_SLICE_MS) = WAIT_OBJECT_0 then
-    begin
-      Joined:= True;
-      Break;
-    end;
-    Inc(Waited, JOIN_SLICE_MS);
-  until Waited >= FJoinBudgetMs;
-
-  if not Joined then
-  begin
-    { The writer still references FLock / FFrames / FWake. Freeing them under
-      it would turn a stuck pipe into an access violation inside the IDE, so the
-      whole object is abandoned instead. Bounded: one per engine restart.
-      v1.62 SHUTDOWN-AV: the writer's code is in this BPL -- the zero-budget
-      JoinOrPin pins it (and traces the abandon) so an unload cannot unmap it. }
-    if not JoinOrPin(FThread, 0, 'lsp writer') then Exit(False);
-  end;
-end;
-
 destructor TDLLspWriteQueue.Destroy;
 begin
   { 2.9 W5-3: no thread = the constructor raised (Windows gave no thread, no event); there is nothing to stop }
@@ -560,6 +520,46 @@ begin
     Result:= FWritten;
   finally
     FLock.Leave;
+  end;
+end;
+
+function TDLLspWriteQueue.StopWriter: Boolean;
+var
+  Waited: Cardinal;
+  Joined: Boolean;
+begin
+  Result:= True;
+  FLock.Enter;
+  try
+    FStopping:= True;
+    FFrames.Clear;
+  finally
+    FLock.Leave;
+  end;
+  FWake.SetEvent;
+
+  Joined:= False;
+  Waited:= 0;
+  repeat
+    { Repeated, not once: a cancel that lands just BEFORE the writer enters
+      WriteFile cancels nothing, and the writer would then block anyway. }
+    CancelSynchronousIo(FThread.Handle);
+    if WaitForSingleObject(FThread.Handle, JOIN_SLICE_MS) = WAIT_OBJECT_0 then
+    begin
+      Joined:= True;
+      Break;
+    end;
+    Inc(Waited, JOIN_SLICE_MS);
+  until Waited >= FJoinBudgetMs;
+
+  if not Joined then
+  begin
+    { The writer still references FLock / FFrames / FWake. Freeing them under
+      it would turn a stuck pipe into an access violation inside the IDE, so the
+      whole object is abandoned instead. Bounded: one per engine restart.
+      v1.62 SHUTDOWN-AV: the writer's code is in this BPL -- the zero-budget
+      JoinOrPin pins it (and traces the abandon) so an unload cannot unmap it. }
+    if not JoinOrPin(FThread, 0, 'lsp writer') then Exit(False);
   end;
 end;
 

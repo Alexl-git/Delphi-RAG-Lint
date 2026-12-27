@@ -86,13 +86,6 @@ function AskChartQuestion(const pArgs: TQuestionArgs): TAskAnswer;
 /// </remarks>
 function BundleSlug(const pTarget: string): string;
 
-/// <summary>The bundle folder of one answer.</summary>
-/// <param name="pOutRoot">The folder that holds the bundles.</param>
-/// <param name="pName">The wanted folder name: the question, '-' and the slug of the target.</param>
-/// <returns>pOutRoot\pName. When the files of a chart would not fit into DOT_MAX_PATH there, the start of pName and a hash of the
-/// whole name; the same name gives the same folder each time. Not cut when pOutRoot alone is too long: DotRun then says so.</returns>
-function BundleFolder(const pOutRoot, pName: string): string;
-
 /// <summary>The COMMAND line of the answer header (Ask-Report's Get-ReportCommandLine).</summary>
 /// <param name="pCmd">The question and its explicit arguments.</param>
 /// <returns>'COMMAND &lt;id&gt; --target "t"' then --to, --project (full path) or --in (full
@@ -215,7 +208,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
-  DRagLint.Charts.Dot, { 2.9 W5-3: DOT_MAX_PATH }
+  DRagLint.Charts.Dot, // dl:unit DRagLint.Charts.Dot accepted -- DOT_MAX_PATH is the limit of dot.exe itself and stands beside the code that starts it
   DRagLint.Charts.Overload, { 2.8 ASK28 }
   DRagLint.Core.FileTime,
   Winapi.Windows, System.Classes, System.Hash, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
@@ -398,6 +391,11 @@ begin
   Result:= TRegEx.Replace(pTarget, RE_SLUG, '_');
 end;
 
+/// <summary>The bundle folder of one answer.</summary>
+/// <param name="pOutRoot">The folder that holds the bundles.</param>
+/// <param name="pName">The wanted folder name: the question, '-' and the slug of the target.</param>
+/// <returns>pOutRoot\pName. When the files of a chart would not fit into DOT_MAX_PATH there, the start of pName and a hash of the
+/// whole name; the same name gives the same folder each time. Not cut when pOutRoot alone is too long: DotRun then says so.</returns>
 function BundleFolder(const pOutRoot, pName: string): string;
 const
   FILE_ROOM = 28;   { '\', the shortest cut file name (17) and '.try.plain': what FittingBaseName needs below the folder }
