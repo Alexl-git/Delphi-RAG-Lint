@@ -289,9 +289,15 @@ function CommandWantsJson(const ACmdLine: string): Boolean;  // dl:ok unused-pub
 /// <param name="AStdout">What the child wrote to stdout (plus a runner's timeout / cancel line).</param>
 /// <param name="AStderr">What it wrote to stderr; each non-empty line is handed to GEngineStderrHook.</param>
 /// <returns>AStdout when it holds anything but blanks; else AStderr, so a refusal printed only on stderr is still
-/// shown.</returns>
+/// shown. A failed drag-lint/cli-result/1 document without a line gets the lines of AStderr: they are its reason.</returns>
 /// <remarks>PLUGINFIX24. Thread-safe as far as the hook is.</remarks>
 function JsonRunOutput(const AStdout, AStderr: string): string;  // dl:ok unused-public-symbol@20d9 -- REVIEWED 2026-12-23 PLUGINFIX24: public as the test seam (DLTester area v240pluginfix24, not in the plugin index)
+
+/// <summary>A JSON run's output as text for a message box.</summary>
+/// <param name="AOutput">What the run returned.</param>
+/// <returns>The lines of a drag-lint/cli-result/1 document; AOutput when it is anything else.</returns>
+/// <remarks>Thread-safe, pure.</remarks>
+function CliResultAsText(const AOutput: string): string;
 
 /// <summary>Takes the files that the engine could not read out of a JSON answer.</summary>
 /// <param name="AOutput">The output of a JSON run; text before the document stays.</param>
@@ -512,11 +518,61 @@ begin
   end;
 end;
 
+const
+  CLI_RESULT_SCHEMA = 'drag-lint/cli-result/1'; { written by DRagLint.CLI.JsonGuard }
+
+{ The lines of a cli-result document; nil when the text is none. The caller frees pDoc. }
+function CliResultLines(const pText: string; out pDoc: TJSONValue): TJSONArray;
+begin
+  Result:= nil;
+  pDoc:= nil;
+  if not pText.Contains(CLI_RESULT_SCHEMA) then Exit;
+  pDoc:= TJSONObject.ParseJSONValue(pText);
+  if (pDoc is not TJSONObject) or (pDoc.GetValue<string>('schema', '') <> CLI_RESULT_SCHEMA) then Exit;
+  if TJSONObject(pDoc).GetValue('lines') is TJSONArray then Result:= TJSONArray(TJSONObject(pDoc).GetValue('lines'));
+end;
+
+function CliResultAsText(const AOutput: string): string;
+begin
+  Result:= AOutput;
+  var Doc: TJSONValue;
+  var Lines: TJSONArray:= CliResultLines(AOutput, Doc);
+  try
+    if (Lines = nil) or (Lines.Count = 0) then Exit;
+    var Text: TStringBuilder:= TStringBuilder.Create;
+    try
+      for var Line: TJSONValue in Lines do Text.AppendLine(Line.Value);
+      Result:= Text.ToString;
+    finally
+      Text.Free;
+    end;
+  finally
+    Doc.Free;
+  end;
+end;
+
+{ AStdout; a failed cli-result document without a line gets the lines of AStderr. }
+function WithReason(const AStdout, AStderr: string): string;
+begin
+  Result:= AStdout;
+  if AStderr.Trim = '' then Exit;
+  var Doc: TJSONValue;
+  var Lines: TJSONArray:= CliResultLines(AStdout, Doc);
+  try
+    if (Lines = nil) or (Lines.Count > 0) or (Doc.GetValue<Integer>('exit_code', 0) = 0) then Exit;
+    for var Line: string in AStderr.Split([#10]) do
+      if Line.Trim <> '' then Lines.Add(Line.TrimRight);
+    Result:= Doc.ToJSON;
+  finally
+    Doc.Free;
+  end;
+end;
+
 function JsonRunOutput(const AStdout, AStderr: string): string;
 begin
   ReportEngineStderr(AStderr);
   var Unread: TArray<TPair<string, string>>;
-  Result:= WithoutUnreadFiles(if AStdout.Trim <> '' then AStdout else AStderr, Unread);
+  Result:= WithoutUnreadFiles(if AStdout.Trim <> '' then WithReason(AStdout, AStderr) else AStderr, Unread);
   if Assigned(GUnreadFileHook) then
     for var One: TPair<string, string> in Unread do GUnreadFileHook(One.Key, One.Value);
 end;

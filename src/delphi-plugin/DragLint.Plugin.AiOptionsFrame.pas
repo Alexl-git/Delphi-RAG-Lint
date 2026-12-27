@@ -12,6 +12,7 @@ interface
 
 uses
   System.Classes
+  , Winapi.Messages
   , Vcl.Controls
   , Vcl.StdCtrls
   , Vcl.ExtCtrls
@@ -36,14 +37,24 @@ type
     FEdTimeout : TEdit;
     FLblKey    : TLabel;
     FLblPolicy : TLabel;
+    FTxtKey    : TLabel;
+    FTxtPrivacy: TLabel;
+    FBtnDry    : TButton;
     FRead      : TAiPageSettings; { the values Load showed }
     function Shown: TAiPageSettings;
     procedure HandleSetKey(Sender: TObject);
     procedure HandleClearKey(Sender: TObject);
     procedure HandleDryRun(Sender: TObject);
     procedure RefreshKeyStatus;
+    procedure StackTexts;
+    procedure CMFontChanged(var pMessage: TMessage); message CM_FONTCHANGED;
     function CredentialCall(const pAction, pStdin: string; out pOutput: string): Integer;
   protected
+    /// <summary>Keeps the texts below each other on a monitor of another scaling.</summary>
+    /// <param name="M">New scaling.</param>
+    /// <param name="D">Old scaling.</param>
+    /// <param name="isDpiChange">True when the window goes to another monitor.</param>
+    procedure ChangeScale(M, D: Integer; isDpiChange: Boolean); override;
     /// <summary>The user's settings.json.</summary>
     /// <returns>Its path.</returns>
     function FilePartPath: string; override;
@@ -92,7 +103,6 @@ const
   BTN_W = 110;
   CRED_TIMEOUT_MS = 30000;
   DRY_TIMEOUT_MS = 60000;
-  PRIVACY_H = 64;
   CTRL_W = 430;
   CHECK_H = 20;
   LABEL_H = 16;
@@ -102,11 +112,9 @@ const
   LABEL_GAP = 20;
   COMBO_W = 140;
   NUM_W = 80;
-  HINT_H = 30;
-  HINT_ROW = 40;
   DRY_BTN_W = 170;
   FRAME_W = 460;
-  FRAME_H = 420;
+  FRAME_H = 480;
 
 function FileOfSettings: string;
 begin
@@ -141,6 +149,37 @@ begin
   Place(Result, pX, pY, pW, BTN_H);
   Result.Caption:= pCaption;
   Result.OnClick:= pClick;
+end;
+
+/// <summary>A wrapping text that finds its own height.</summary>
+function NewText(pParent: TWinControl; const pText: string; pY: Integer): TLabel;
+begin
+  Result:= TLabel.Create(pParent);
+  Result.Parent:= pParent;
+  Result.Caption:= pText;
+  Place(Result, MARGIN, pY, CTRL_W, Result.Height);
+  Result.Constraints.MinWidth:= CTRL_W; { an auto-sizing label gives up its width otherwise }
+  Result.WordWrap:= True;
+end;
+
+{ How many lines a text needs depends on the font of the dialog, which comes after BuildControls. }
+procedure TDLAiOptionsFrame.StackTexts;
+begin
+  if FBtnDry = nil then Exit;
+  FTxtPrivacy.Top:= FTxtKey.Top + FTxtKey.Height + ScaleValue(MARGIN);
+  FBtnDry.Top:= FTxtPrivacy.Top + FTxtPrivacy.Height + ScaleValue(MARGIN);
+end;
+
+procedure TDLAiOptionsFrame.CMFontChanged(var pMessage: TMessage);
+begin
+  inherited;
+  StackTexts;
+end;
+
+procedure TDLAiOptionsFrame.ChangeScale(M, D: Integer; isDpiChange: Boolean);
+begin
+  inherited;
+  StackTexts;
 end;
 
 procedure TDLAiOptionsFrame.BuildControls;
@@ -200,22 +239,11 @@ begin
   FLblKey.Parent:= Holder;
   Place(FLblKey, MARGIN, Y, CTRL_W, LABEL_H);
   Inc(Y, LABEL_GAP);
-  var Hint:= TLabel.Create(Holder);
-  Hint.Parent:= Holder;
-  Hint.AutoSize:= False; { off before WordWrap: an auto-sizing label with no caption yet shrinks to one blank }
-  Place(Hint, MARGIN, Y, CTRL_W, HINT_H);
-  Hint.WordWrap:= True;
-  Hint.Caption:= 'The key is stored in Windows Credential Manager. DRAGLINT_AI_KEY in the environment is only the headless '
-    + 'fallback and is less secure. A local endpoint such as Ollama needs no key.';
-  Inc(Y, HINT_ROW);
-  var Privacy:= TLabel.Create(Holder);
-  Privacy.Parent:= Holder;
-  Privacy.AutoSize:= False;
-  Place(Privacy, MARGIN, Y, CTRL_W, PRIVACY_H);
-  Privacy.WordWrap:= True;
-  Privacy.Caption:= AI_PAGE_PRIVACY_SENTENCE;
-  Inc(Y, PRIVACY_H + MARGIN);
-  NewButton(Holder, 'Show what would be sent', MARGIN, Y, DRY_BTN_W, HandleDryRun);
+  FTxtKey:= NewText(Holder, 'The key is stored in Windows Credential Manager. DRAGLINT_AI_KEY in the environment is only the headless '
+    + 'fallback and is less secure. A local endpoint such as Ollama needs no key.', Y);
+  FTxtPrivacy:= NewText(Holder, AI_PAGE_PRIVACY_SENTENCE, Y);
+  FBtnDry:= NewButton(Holder, 'Show what would be sent', MARGIN, Y, DRY_BTN_W, HandleDryRun);
+  StackTexts;
 end;
 
 procedure TDLAiOptionsFrame.LoadControls;

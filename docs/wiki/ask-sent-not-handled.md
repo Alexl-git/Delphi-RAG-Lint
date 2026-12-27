@@ -12,6 +12,8 @@ drag-lint ask sent-not-handled --target project --db <client.sqlite> --counterpa
 
 `--counterpart-db` is required (or a pairing in `report-pairs.json`); without the far side "never handled" cannot be told from "handled elsewhere", so the question is refused and names the missing flag. `--cap N` bounds the commands drawn (default 40); never-handled commands are drawn first, so the cap cannot cut the finding.
 
+In RAD Studio, `drag-lint > Reports > Commands sent but never handled...` asks for the index file of the other program.
+
 ## You select
 
 `project` for every sent command, or one command constant's name to ask about it alone.

@@ -1280,7 +1280,7 @@ begin
     end;
   except
     on E: EDatabaseError do
-      raise ELineageError.CreateFmt('lineage: the index %s does not open: %s', [pIndexDb, E.Message]);
+      Exception.RaiseOuterException(ELineageError.CreateFmt('lineage: the index %s does not open: %s', [pIndexDb, E.Message]));
   end;
   if Tables < B14_TABLE_COUNT then
     raise ELineageError.CreateFmt(

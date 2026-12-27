@@ -110,6 +110,9 @@ begin
   end;
 end;
 
+var
+  GSaid: string; // what the server said when it gave no edit
+
 { one session: the buffer is opened and everything is asked. One text for each request; '' = no edit was offered }
 function EditedBy(const pText: string): TArray<string>;
 begin
@@ -140,7 +143,11 @@ begin
       for var I: Integer:= 0 to High(ASKS) do
       begin
         var Answer: TJSONValue:= R.ResultOf(FIRST_ANSWER + I);
-        if Answer = nil then Continue;
+        if Answer = nil then
+        begin
+          if R.ErrorOf(FIRST_ANSWER + I) <> nil then GSaid:= GSaid + ' ' + R.ErrorOf(FIRST_ANSWER + I).ToString;
+          Continue;
+        end;
         if ASKS[I, 0] = '' then
         begin
           var All: TArray<TEdit>:= EditsOf(Answer);
@@ -175,7 +182,7 @@ begin
     if ASKS[I, 0] = pRule then
     begin
       var Twin: string:= GAnswers[0][I];
-      Assert.AreNotEqual('', Twin, 'control: the server offers the edit for the ASCII twin');
+      Assert.AreNotEqual('', Twin, 'control: the server offers the edit for the ASCII twin.' + GSaid);
       Assert.AreNotEqual(Text, Twin, False, 'control: the edit changes the twin');
       for var K: Integer:= 0 to High(KINDS) do
         Assert.AreEqual(Twin.Replace(ENC_WORD, EncWord(KINDS[K])), GAnswers[K + 1][I], False, ENC_KIND_NAMES[KINDS[K]]);

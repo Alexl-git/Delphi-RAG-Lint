@@ -1,5 +1,5 @@
 unit XuConsts2;
-{ A second declaration of Twice with other bounds: the name is ambiguous, the rule must stay silent. }
+{ A second used unit declares Twice with other bounds: the name is ambiguous, the rule must stay silent. }
 
 interface
 

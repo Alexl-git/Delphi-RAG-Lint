@@ -284,7 +284,7 @@ end;
 
 procedure ShowRunResult(const pTitle: string; pExitCode: Integer; const pOutput: string);
 begin
-  IdeShowMessage(pTitle + ' -- exit ' + IntToStr(pExitCode) + sLineBreak + sLineBreak + Trim(pOutput));
+  IdeShowMessage(pTitle + ' -- exit ' + IntToStr(pExitCode) + sLineBreak + sLineBreak + Trim(CliResultAsText(pOutput)));
 end;
 
 { Starts the editor detached; the IDE does not wait for it. }
@@ -315,7 +315,7 @@ begin
   ExitCode:= RunCaptureStdout(FieldRepoCommandLine(Exe, 'info', Project, '--json'), Output, INFO_TIMEOUT_MS);
   if ExitCode <> 0 then
   begin
-    ShowRunResult('repo info', ExitCode, Output);
+    IdeShowMessage('drag-lint: the field repository of this project could not be opened.' + sLineBreak + sLineBreak + Trim(CliResultAsText(Output)));
     Exit;
   end;
   RepoPath:= '';

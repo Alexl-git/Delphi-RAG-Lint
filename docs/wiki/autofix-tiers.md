@@ -107,7 +107,7 @@ the place do not move it. Up to 2.8.0 `uppercase-compare`, `begin-end-pair-not-i
 
 Checks before a file is written, also with `--no-compile-gate`:
 
-- the text at the place is the text the fix was planned on;
+- the text at the place is still the text the fix was made for;
 - a fix that removes a named thing (a variable, a unit, a routine) removes exactly the name of the finding;
 - a fix brings no characters above ASCII that the file does not hold (the text of your own rule may);
 - every line outside the changed ones is the same as before;

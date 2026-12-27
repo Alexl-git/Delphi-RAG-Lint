@@ -667,7 +667,7 @@ var
           TFileStream.Create(F, fmOpenReadWrite or fmShareExclusive).Free;
         except
           on Ex: Exception do
-            raise EConvertApplyWrite.CreateFmt('cannot write %s: %s -- unit not changed, nothing written', [F, Ex.Message]);
+            Exception.RaiseOuterException(EConvertApplyWrite.CreateFmt('cannot write %s: %s -- unit not changed, nothing written', [F, Ex.Message]));
         end;
       end;
 
@@ -710,12 +710,12 @@ var
             then the files it could not restore are named. }
           var NotRestored: TArray<string>:= RollBackUnitFiles(TouchedFiles.ToArray, Originals, Mappings);
           if Length(NotRestored) = 0 then
-            raise EConvertApplyWrite.CreateFmt('write failed for %s: %s: %s -- rolled back, unit not changed',
-              [ExtractFileName(UnitPas), Ex.ClassName, Ex.Message]);
-          raise EConvertApplyWrite.CreateFmt('write failed for %s: %s: %s -- rollback FAILED for %s: the unit may be PARTLY converted; %s',
+            Exception.RaiseOuterException(EConvertApplyWrite.CreateFmt('write failed for %s: %s: %s -- rolled back, unit not changed',
+              [ExtractFileName(UnitPas), Ex.ClassName, Ex.Message]));
+          Exception.RaiseOuterException(EConvertApplyWrite.CreateFmt('write failed for %s: %s: %s -- rollback FAILED for %s: the unit may be PARTLY converted; %s',
             [ExtractFileName(UnitPas), Ex.ClassName, Ex.Message, String.Join(', ', NotRestored),
              if AArgs.NoBackup then 'no backup was taken (--no-backup)'
-             else 'restore it from the .BCK backups recorded in recovery.txt']);
+             else 'restore it from the .BCK backups recorded in recovery.txt']));
         end;
       end;
     finally

@@ -501,7 +501,9 @@ try {
   while ($main -eq [IntPtr]::Zero -and ((Get-Date) - $t0).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 500; $m = [W]::Tops($p.Id) | Where-Object { [W]::Cls($_) -eq 'TConvRulesForm' } | Select-Object -First 1; if ($m) { $main = $m } }
   Check 'main.window' ($main -ne [IntPtr]::Zero)
   if ($main -eq [IntPtr]::Zero) { return }
-  Start-Sleep -Seconds 2
+  # The first engine question can take most of a minute on a busy machine: wait until its window is gone for 3 s.
+  $t0 = Get-Date; $calm = 0
+  while ($calm -lt 6 -and ((Get-Date) - $t0).TotalSeconds -lt 180) { if (@([W]::Tops($p.Id) | Where-Object { [W]::Cls($_) -eq 'TEngineWaitForm' }).Count) { $calm = 0 } else { $calm++ }; Start-Sleep -Milliseconds 500 }
 
   # --- 1. Conversion > Convert... shows the Convert tab ---
   $invoked = [W]::InvokeMenu($main, 'Conversion|Convert...')

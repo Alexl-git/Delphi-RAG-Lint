@@ -549,7 +549,7 @@ begin
       TJSONObject.TJSONParseOption.RaiseExc]);
   except
     on E: Exception do
-      raise EPipeModError.CreateCode(E_PROTOCOL, 'control frame is not JSON: ' + PmAscii(E.Message));
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_PROTOCOL, 'control frame is not JSON: ' + PmAscii(E.Message)));
   end;
   if (VValue is not TJSONObject) then
   begin

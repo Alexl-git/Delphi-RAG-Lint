@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290W59Test.BinaryForm_OnlyTheOwnUnit
+TDLV290W59Test.Branch_CountsOnlyWhenCompiled
+TDLV290W59Test.LibraryClass_IsNotTheFileBeside
+TDLV290W59Test.ProgramOnly_NamedUnitsAreReached
+TDLV290W59Test.ProgramOnly_NoAdviceOutsideItsFolder
+TDLV290W59Test.ShortName_ReachesScopedUnit
+TDLV290W59Test.WithDproj_NamedUnitsAreReached

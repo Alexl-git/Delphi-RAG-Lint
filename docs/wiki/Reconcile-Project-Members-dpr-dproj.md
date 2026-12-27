@@ -62,6 +62,10 @@ only that unit declares (the finding is anchored on the `.dfm` line), code names
 it qualified (`Unit.Ident`, string literals ignored), or `GetClass` /
 `FindClass('TName')` looks its class up by name. A unit with none of these links
 is not reported. The message names the uses and project entries to add.
+Since 2.9 a unit that a uses clause names, in the form's unit or in any unit the
+project reaches, is never called "not reached", also when its file lies in a
+folder the project does not search (the source of the VCL, a library). A name in
+a conditional branch counts when one configuration of the project compiles it.
 ```
 drag-lint lint-all --db <db> --project <App.dproj> --rule unit-not-in-dpr
 ```

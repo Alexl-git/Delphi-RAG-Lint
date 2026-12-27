@@ -69,6 +69,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
@@ -446,7 +447,7 @@ begin
   try
     Found:= False;
     if FStore <> nil then
-      for Sy in FStore.FindSymbolsByNameAnyCase(AParent) do
+      for Sy in InReach(FStore, FFileId, FStore.FindSymbolsByNameAnyCase(AParent)) do
         if Sy.Kind = skClass then
         begin
           Found:= True;
@@ -560,17 +561,19 @@ var
   Parents: TArray<string>;
   Syms   : TArray<TSymbol>;
   Hop    : Integer;
+  Home   : Int64;  { the file that names Cur }
 begin
   Result:= False;
   if not (Assigned(FStore) and Assigned(FLibStore)) then Exit;
   Cur:= AClass;
+  Home:= FFileId;
   for Hop:= 0 to MAX_CHAIN do
   begin
     if FParents.TryGetValue(Cur, Parents) then
       Cur:= if Length(Parents) > 0 then Parents[0] else ''
     else
     begin
-      Syms:= FStore.FindSymbolsByNameAnyCase(Cur);
+      Syms:= InReach(FStore, Home, FStore.FindSymbolsByNameAnyCase(Cur));
       if Length(Syms) = 0 then Exit(Length(FLibStore.FindSymbolsByNameAnyCase(Cur)) = 0);
       { an alias or another kind of symbol is declared here, so it is no gap: its Heritage is '' }
       Cur:= '';
@@ -578,6 +581,7 @@ begin
         if Sy.Kind = skClass then
         begin
           Cur:= FirstAncestorOf(Sy.Heritage);
+          Home:= Sy.FileId;
           Break;
         end;
     end;

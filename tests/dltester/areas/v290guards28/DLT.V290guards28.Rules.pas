@@ -29,7 +29,7 @@ type
     [TestCase('dictionary keys, money', 'g28_v_sql,3')]
     [TestCase('one GUID for two interfaces', 'g28_v_guid,1')]
     [TestCase('controls only switched off', 'g28_v_unc,1')]
-    [TestCase('required fields', 'g28_v_dfm,3')]
+    [TestCase('required fields', 'g28_v_dfm,4')]
     [TestCase('command lines, addresses, casts, locks', 'g28_a_sec,12')]
     [TestCase('swallowed, constructors, floats, cursors, abstract classes', 'g28_a_a,14')]
     [TestCase('owners, pairs, fields', 'g28_a_b,7')]
@@ -43,6 +43,17 @@ type
     [TestCase('unused parameters of plain methods', 'g28_f_f,2')]
     [TestCase('getters two calls deep, private members', 'g28_f_h,3')]
     [TestCase('fields and globals nobody sets, text files', 'g28_f_i,8')]
+    [TestCase('classes, loops, threads, floats', 'w52_a,8')]
+    [TestCase('leaks, reads, dead stores, parameters, private members', 'w52_f,13')]
+    [TestCase('constructors, evaluation order, interfaces of components', 'w52_v,3')]
+    [TestCase('a password constant named like its value', 'w52_cred,1')]
+    [TestCase('zeros over a new record, a library that keeps its cursors', 'w52_mem,6')]
+    [TestCase('a guard that a call only reads', 'w52_call,1')]
+    [TestCase('datasets that another object owns', 'w52_data,13')]
+    [TestCase('interfaces behind a failure flag', 'w52_nai,13')]
+    [TestCase('threads that only ask the application', 'w52_ui,2')]
+    [TestCase('number fields and directory searches', 'w52_sql,6')]
+    [TestCase('uses clauses of other builds', 'w52_uses,6')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 

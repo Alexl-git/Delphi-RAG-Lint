@@ -37,7 +37,7 @@ begin
     Report:= BuildImplementorsReport(Store, pArgs.Target, Opts);
   except
     on E: EImplementorsTarget do
-      raise EChartsQuestion.Create(E.Message);
+      Exception.RaiseOuterException(EChartsQuestion.Create(E.Message));
   end;
   var Msgs: TArray<string>;
   var Base:= TRegEx.Replace(Report.TargetQName, '[^A-Za-z0-9]', '_') + '_implementors';

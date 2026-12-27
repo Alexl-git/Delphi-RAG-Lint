@@ -583,6 +583,7 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.TxDialog.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiStarts.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.LockPlaces.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.LightIndex.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.LockOrders.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.ThreadStarts.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.DeadlockItems.pas"/>
@@ -608,6 +609,7 @@
         <DCCReference Include="..\lint\v280\DRagLint.V280.DroppedRtl.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ThreadReach.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.HandOver.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.ActingComponents.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.LibraryProof.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontSettings.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontRules.pas"/>
@@ -622,6 +624,7 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.OtherShapes.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.TickCount.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.DprForms.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.UsesReach.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ProofRules.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ProofTree.pas"/>

@@ -305,8 +305,9 @@ begin
       either extreme, because nothing downstream can tell which half is which. }
     if AViolation <> '' then
     begin
+      var Before: TBytes;
       for P in Paths do
-        if Snapshot.ContainsKey(P) then TFile.WriteAllBytes(P, Snapshot[P]);
+        if Snapshot.TryGetValue(P, Before) then TFile.WriteAllBytes(P, Before);
       Result:= 0;
     end;
   finally

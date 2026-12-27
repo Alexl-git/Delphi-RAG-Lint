@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "c4a4ab5f98e93402196cd1393a852e5bf77e5a1ce6ba5a177bca33c535565cd7",
+    "hash": "1d6afa0fddd98ffc28d13aaeb0245f769509cf8fc2505266bfbed0a50fe2aebb",
     "version": "2.8.0"
   },
   "features/autofix-wave.md": {
@@ -464,7 +464,7 @@
     "version": "2.4.0"
   },
   "features/effect-summary-legend.md": {
-    "hash": "a2c75cd7cf03279c533d753139a98951dce6aad226b5db27ff68ff2ed6429090",
+    "hash": "5a6542d899e706666f0e38aaf3695c7ca67871f49f9dfe1b5bfc121393929dd3",
     "version": "2.8.0"
   },
   "features/engine-heartbeat.md": {
@@ -600,7 +600,7 @@
     "version": "2.8.0"
   },
   "features/flow.md": {
-    "hash": "c0f170f9e2934aa455230e7e7557ea0e1ae0650ef05054c2eb582f3c695c3430",
+    "hash": "b73610e6e0eba1b97bd959549a566c049d49a1c2ae767d6ca9b12517fda5796a",
     "version": "2.8.0"
   },
   "features/font-replace.md": {
@@ -1012,8 +1012,8 @@
     "version": "2.4.0"
   },
   "features/project-settings.md": {
-    "hash": "31d9f5bf5dbab28bd5ad57d96bcc3ca197beb561a01d8a97a7642fe6336fb820",
-    "version": "2.4.0"
+    "hash": "3b2c956c8920bc710f1480219f15a77b77cc35a6ca6a4341eea1ce481223a467",
+    "version": "2.8.0"
   },
   "features/proptree.md": {
     "hash": "b79b928dc01461e12c8f5c32619056315921fb20f89ff11aa64a13d85776e180",
@@ -1108,7 +1108,7 @@
     "version": "2.7.0"
   },
   "features/reconcile-project-members-dpr-dproj.md": {
-    "hash": "909998eb31cf4c15bc004f79d315614b45e07ac448af2ee860cff0724dc89f83",
+    "hash": "d7cefee4ab21f0987e641264d229ff3f478c253c76ad4190fa948a09626f623e",
     "version": "2.8.0"
   },
   "features/recover-buffer-compile-files.md": {
@@ -1640,7 +1640,7 @@
     "version": "2.8.0"
   },
   "features/v152-proj2.md": {
-    "hash": "069227a9072dca757a73c145207af2b5fc300fe49ccd0bd768fbf7df0a3d3852",
+    "hash": "63216a3399b5c5c71fea0fa41529db94e200a5a8a8b7570e60ba44c86a47b282",
     "version": "2.8.0"
   },
   "features/v152-ptw.md": {
@@ -1728,7 +1728,7 @@
     "version": "2.8.0"
   },
   "features/v167-rc-g4.md": {
-    "hash": "6f940efa8f1897aa68ece9f65cb4a4e6bab49d07f8b0c279411897e1e8c47146",
+    "hash": "1d989f122357f68a46e771c9575280063f4538e3d91e80780f8e89a4a7f809d5",
     "version": "2.8.0"
   },
   "features/v167-rc-g5.md": {
@@ -1884,7 +1884,7 @@
     "version": "2.8.0"
   },
   "features/v280-main-thread-deadlock.md": {
-    "hash": "65e87be55076fce804f48cee589aabd8ef3459006fe7ac7534963460fff9956f",
+    "hash": "87e8ce782141624964717065a589cb437823d0a9d20d7827d3dcbdef5389021d",
     "version": "2.8.0"
   },
   "features/v280-rtl-result-discarded.md": {

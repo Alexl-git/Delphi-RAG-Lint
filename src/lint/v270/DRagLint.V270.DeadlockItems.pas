@@ -70,6 +70,11 @@ type
     Sides: TArray<TDeadlockSide>;
     /// <summary>Further lines: the handlers of a callback.</summary>
     Notes: TArray<string>;
+    /// <summary>Whether a side stands in a file of which the index does not know the uses of variables (TCallPaths.IsLight):
+    /// a release or a third lock can be missing there, so the item is no proof.</summary>
+    /// <param name="APaths">The calls of the project.</param>
+    /// <returns>False for every item of a full index.</returns>
+    function IsLight(APaths: TCallPaths): Boolean;
   end;
 
 const
@@ -87,6 +92,14 @@ uses
 function TCodePlace.Shown: string;
 begin
   Result:= if Path = '' then '' else Format('%s:%d', [ExtractFileName(Path), Line]);
+end;
+
+function TDeadlockItem.IsLight(APaths: TCallPaths): Boolean;
+begin
+  Result:= False;
+  for var LSide: TDeadlockSide in Sides do
+    for var LPath: string in [LSide.HeldAt.Path, LSide.WaitAt.Path] do Result:= Result or (LPath <> '') and APaths.IsLight(LPath);
+  Result:= Result and APaths.HasLightFiles;
 end;
 
 class function TCodePlace.Make(const APath: string; ALine: Integer): TCodePlace;

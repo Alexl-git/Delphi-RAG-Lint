@@ -30,6 +30,20 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - VS Code: the note above a routine without a sure caller names what is open: `0 callers, 3 possible, 1 form event`.
 - Delays and timeouts of the plugin use the 64-bit tick count; they no longer go wrong on a machine that has been running for 49 days.
 - The check of unsaved forms no longer keeps one object of the form editor per form and run in memory.
+- RAD Studio plugin: when Windows gives no thread for the engine connection, the real error is reported instead of an access violation.
+- LSP proxy: changing the project while the index is built again can no longer disturb hover, completion and definition.
+- RAD Studio could freeze for ever when a command opened a file at the end of a run (its minimap waited for the thread that waited for the plugin). Files are opened from the message loop now.
+- The hover at the cursor stays beside the Help Insight window of RAD Studio 13; before, it covered it or closed after 1.5 seconds.
+- Auto-Document Whole Project works again: it stopped with exit code 1, because the engine refuses to index a folder into the index of a project. It asks before it writes. The index is refreshed after Format Whole Project with YADF too.
+- "Commands sent but never handled" and "What changed in the unit dependencies" ask for the second index; before, the menu could only refuse.
+- Uses Report (CSV) and Export Graph (DOT) open their file when it is written, not before.
+- About and Status: the button Close is visible, the lines have their colours, and "Index & Maintenance" shows its "&".
+- A command that fails shows the reason of the engine. The Field Repository entries showed only `"lines":[]`.
+- Show Signature Help without a call says so, instead of a piece of JSON.
+- Replace Font: no cut text on a monitor of 125 to 200 percent.
+- A text tab, such as a report, no longer brings notices about a file of no project.
+- Options pages: AI description shows its whole texts and the page Indexer its whole scope name; both were cut.
+- Conversion rule-book editor: the class list and the Glyph dialog are readable in the dark style.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -88,6 +102,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Effects: a function that asks `ContainsKey(K)` and answers `FMap[K]`, storing the answer on a miss, is "not proven" and no longer "writes its own fields"; so are its callers.
 - Effects: `BoolToStr(B, True)`, `StrToBool` and `TryStrToBool` are "not proven" and no longer "writes global state".
 - Effects: `TStringBuilder.Append` and `AppendLine` of texts, characters and numbers change the builder only. A routine that builds its text in a builder of its own can now be effect-free.
+- `flow --deadlocks` finds locks in the index of a platform library and in one made with `--shallow`; before, it answered 0 there. It says `not complete` with the number of files whose variable uses are not in the index (`light_files` in the JSON) and proves nothing for them.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
@@ -171,6 +186,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The same for threads and handles: `thread-use-after-free-on-terminate`, `thread-loop-without-terminated`, `criticalsection-not-released`, `handle-leak`, `raw-memory-leak`, `managed-type-raw-memory`, `address-of-local-returned`, `win64-pointer-cast`, `constant-index-out-of-range`, `wrong-size-memory-op`.
 - The same for the life of objects and values: `double-free` (a second Free after an except part that freed the object), `object-leak`, `maybe-object-leak`, `free-of-owned-item`, `free-of-parameter`, `field-created-not-freed`, `not-assigned-interface` (only a test that proves the reference silences the call), `event-call-without-assigned`, `maybe-used-before-assignment`, `read-never-assigned`, `referenced-never-set`, `function-result-not-set`, `out-param-not-set`, `overwrite-before-read`, `abstract-method-instantiation`, `virtual-method-in-constructor`, `property-references-itself`, `property-getter-with-effect`.
 - The same for `try-except-swallowed` (a handler that only sets a flag or shows a fixed text), `dataset-open-without-close`, `begin-end-pair-not-in-finally`, `dictionary-get-without-check`, `float-equality-comparison` (a calculated value compared with a default or -1), `money-as-float`, `with-hides-outer-symbol`, `unused-parameter`, `unused-private-member`, `default-encoding-io`, `duplicate-interface-guid`, `unconnected-control`, `dfm-required-field-without-control`, `loop-var-too-narrow`, `first-char-address`, `ifthen-both-branches`, `filename-compare-case`, `empty-loop-body`, `writeln-in-gui-app`.
+- `main-thread-deadlock` and `waitfor-synchronize-deadlock` report nothing where one side of the deadlock stands in a file whose variable uses are not in the index.
+- `dfm-component-unused` no longer reports components that work without being named: LiveBindings links that name their control, FireDAC storage links, web dispatchers, standard actions with a short cut and others. A link without a control and an empty binding list are still reported.
+- `unit-not-in-dpr`: a unit that a uses clause names is no longer called "not reached through uses" when its file lies in a folder the project does not search (the VCL source, a library); a class that a used library unit declares is no longer ascribed to a file beside the project.
+- `unit-not-in-dpr`: for a .dpr without a .dproj, no more advice to list units from outside the folder of the program.
+- Lint rules read a name as the file does that writes it, second pass: a type, constant, routine or helper of the same name in a unit that the file does not use no longer silences or triggers the rules on case labels, `with` blocks, ownership and leaks, dead stores, unassigned variables, array bounds and lengths, missing `const` on parameters, repeated case lists and dropped results.
+- `datamodule-form-global` no longer takes a variable for a form because a unit that nobody uses has a form type of that name.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
@@ -236,7 +257,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - is-never-true: when several library units declare a class of the same name, every one of them is weighed; the rule reported a test that can be true.
 - The output of a program that is not UTF-8 (an ANSI message of a compiler or of git) is read as ANSI text; it was lost.
 - A command line longer than 2047 characters is started whole.
-- A settings file or `drag-lint.json` was missing for a moment while it was replaced on a busy machine, so another program could read it as absent. It is now replaced in one step.
+- `ask`: a chart whose target is a long path no longer fails; its folder name is shortened.
+- `ambiguous-unit-reference`: a name that a used unit declares in its implementation section no longer counts.
+- `sql`: a statement without `--query` gets a message that names the missing flag.
+- Settings, lint configs, manifests, workspace files, context defaults and code maps: programs that change different values of one file at the same moment keep each other's values. Before, the later save could drop all others.
+- A settings file that is just being replaced is no longer read as "no settings".
+- A file that is not valid JSON is never written over by a save of the IDE options pages; the message names the file. Before, the lint config, the naming presets, the "max return cases" value and the AI page replaced it by a new file.
+- `--fix` and the refactorings write the right text in files with characters outside ASCII. Before, `uppercase-compare`, `begin-end-pair-not-in-finally`, `empty-conditional`, `identical-then-else` and `unused-local` could write wrong text, and about 90 rules offered no fix in UTF-8 files.
+- A file that cannot hold the new text is refused (`REFUSED (not-written)`, exit 2); before, `?` was written (`move-member`, `change-signature`).
+- `fix: N certain, N possible` counts findings, not lines.
+- `dfm-input-control-on-form-root` and `dfm-component-unused` did not end when several units declare a class of the same name with itself as the parent (`TEdit = class(TEdit)`).
 
 ### Repository
 - A test run that selects no test fails and says why.

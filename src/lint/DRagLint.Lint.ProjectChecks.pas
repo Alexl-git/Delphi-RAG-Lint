@@ -92,6 +92,8 @@ type
       /// <param name="ADprojPath">The project's .dproj; its folder is one of the candidate folders.</param>
       /// <param name="AClosureFiles">The project's compile-closure files (.pas; others are ignored).
       /// Empty -> no findings (nothing to compare against).</param>
+      /// <param name="ALibraryRoots">2.9: library folders; a class that a library unit declares, named in a uses clause of the
+      /// project, is that unit's and no link to a file beside the project.</param>
       /// <returns>One `unit-not-in-dpr` warning per (anchor file, linked unit, link). Links found:
       /// (1) a closure unit's sibling .dfm streams a class (`object|inherited|inline Name: TClass`)
       /// that no closure unit declares and a candidate unit does; anchored on the .dfm line.
@@ -109,7 +111,9 @@ type
       /// as an identifier in the using file (`Cfg: TRec; Cfg.Value`) is that identifier, not the
       /// unit. Text scan with comments blanked (string literals too for link 2, kept for link 3); all
       /// conditional branches are read on purpose. Damaged binary .dfm files are skipped. Touches the
-      /// file system; no DB access; thread-safe.
+      /// file system; no DB access; thread-safe. 2.9: a candidate that an active uses clause of a closure unit, of the program or
+      /// of another reached candidate names is not reported (TUsesReach); for a .dpr without a .dproj neither is one outside
+      /// the project folder.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas)</para>
       /// <para>Calls: AddAdvice, Copy, Default, DRagLint.Lint.ProjectChecks.AddMatches, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, DRagLint.Lint.ProjectChecks.ReadTextOrEmpty, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.CollectCandidates, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanDfm, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanSource (+21 more)</para>
@@ -123,7 +127,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckNonUsesLinks(const ADprojPath: string;
-                                       const AClosureFiles: TArray<string>): TArray<TLintFinding>;
+                                       const AClosureFiles: TArray<string>;
+                                       const ALibraryRoots: TArray<string> = nil): TArray<TLintFinding>;
       /// <summary>Flags every `uses X` whose unit X resolves to no known unit
       /// (project member / platform library / standard alias / RTL namespace / unit
       /// contained in a package the project requires).
@@ -167,6 +172,7 @@ uses
   , DRagLint.Project.Resolver
   , DRagLint.Project.RequiredPackages { FPFIX26-3: units a required package contains }
   , DRagLint.Lint.SchemaRules { IndexRecordedProject: the package when the caller names no project }
+  , DRagLint.V290.UsesReach { 2.9: a unit named in a uses clause is reached, also when the closure has no file for it }
   ;
 
 { The scoped closure list arrives LOWERCASED, so a unit reported from it read as
@@ -382,11 +388,13 @@ begin
       resolved must not have every one of its units reported as missing. }
     { 1.52.2 Q5 (owner): the WHOLE compile closure minus the library / third-party roots. }
     Closure:= WithoutRoots(AClosureFiles, AExcludeRoots);
-    if Length(Closure) > 0 then
+    var Listable: TArray<string>:= ListableUnits(Closure, ADprojPath); { 2.9: a .dpr without a .dproj: only its own folder }
+
+    if Length(Listable) > 0 then
     begin
       var ProgBase: string := '';
       if ProgramPath <> '' then ProgBase:= TPath.GetFileNameWithoutExtension(ProgramPath);
-      for var ClosureFile: string in Closure do
+      for var ClosureFile: string in Listable do
       begin
         if not SameText(ExtractFileExt(ClosureFile), '.pas') then Continue;
         var UnitBase: string := TPath.GetFileNameWithoutExtension(RealCasedFileName(ClosureFile));
@@ -414,7 +422,7 @@ begin
       end; // for
     end; // if
 
-    if AWithLinks then Findings.AddRange(CheckNonUsesLinks(ADprojPath, Closure));
+    if AWithLinks then Findings.AddRange(CheckNonUsesLinks(ADprojPath, Closure, AExcludeRoots));
     Result:= Findings.ToArray;
   finally
     DCCSet.Free;
@@ -496,7 +504,8 @@ begin
 end;
 
 class function TProjectChecks.CheckNonUsesLinks(const ADprojPath: string;
-                                                const AClosureFiles: TArray<string>): TArray<TLintFinding>;
+                                                const AClosureFiles: TArray<string>;
+                                                const ALibraryRoots: TArray<string>): TArray<TLintFinding>;
 var
   ClosurePaths  : TDictionary<string, Boolean>; // lowercase full path
   ClosureUnits  : TDictionary<string, Boolean>; // lowercase unit names AND each dotted prefix of one
@@ -506,6 +515,28 @@ var
   Reported      : TDictionary<string, Boolean>;
   Findings      : TList<TLintFinding>;
   Sources       : TList<string>;  // closure .pas plus the program file
+  ProgramPath   : string;
+  Reach         : TUsesReach;     // built for the first link found
+
+  { 2.9: the closure has no file for a unit outside the project folder and the search path, and a uses clause names it all the
+    same. For a .dpr without a .dproj a unit outside the project folder is not one to list (see CheckUnitsInDpr). }
+  function IsLinkOnly(ACand: TLinkCandidate): Boolean;
+  begin
+    if Reach = nil then
+    begin
+      var Paths: TDictionary<string, string>:= TDictionary<string, string>.Create;
+      try
+        for var Pair: TPair<string, TLinkCandidate> in Candidates do Paths.Add(Pair.Key, Pair.Value.Path);
+        var Users: TArray<string>:= Sources.ToArray;
+        if ProgramPath <> '' then Users:= Users + [ProgramPath];
+        Reach:= TUsesReach.Create(ADprojPath, Users, Paths, ALibraryRoots);
+      finally
+        Paths.Free;
+      end;
+    end;
+    Result:= not Reach.Reaches(ACand.UnitName)
+      and (ListableUnits([ACand.Path], ADprojPath) <> nil);
+  end;
 
   procedure Report(const AAnchor: string; ALine: Integer; const AUnit, AKind, AMessage: string);
   begin
@@ -577,7 +608,8 @@ var
     for var M: TMatch in TRegEx.Matches(Text, DFM_CLASS_PATTERN, [roIgnoreCase, roMultiLine]) do
     begin
       var Cand: TLinkCandidate;
-      if not ClassOwner.TryGetValue(LowerCase(M.Groups[1].Value), Cand) then Continue;
+      if not ClassOwner.TryGetValue(LowerCase(M.Groups[1].Value), Cand) or not IsLinkOnly(Cand)
+        or Reach.LibraryDeclares(M.Groups[1].Value) then Continue;
       Report(Dfm, LineOfOffset(Text, M.Index), Cand.UnitName, 'dfm', Format(
         'Unit "%s" is not reached through `uses`, but %s streams class %s, which only that unit declares.',
         [Cand.UnitName, ExtractFileName(Dfm), M.Groups[1].Value]) + AddAdvice(Cand.UnitName, User));
@@ -592,7 +624,8 @@ var
     for var M: TMatch in TRegEx.Matches(Text, BY_NAME_PATTERN, [roIgnoreCase]) do
     begin
       var Cand: TLinkCandidate;
-      if not ClassOwner.TryGetValue(LowerCase(M.Groups[1].Value), Cand) then Continue;
+      if not ClassOwner.TryGetValue(LowerCase(M.Groups[1].Value), Cand) or not IsLinkOnly(Cand)
+        or Reach.LibraryDeclares(M.Groups[1].Value) then Continue;
       Report(APath, LineOfOffset(Text, M.Index), Cand.UnitName, 'byname', Format(
         'Unit "%s" is not reached through `uses`, but %s looks up class %s by name, which only that unit declares.',
         [Cand.UnitName, ExtractFileName(APath), M.Groups[1].Value]) + AddAdvice(Cand.UnitName, User));
@@ -621,7 +654,7 @@ var
       if (Cand = nil) or not Cand.IntfWords.ContainsKey(LowerCase(Ident)) then Continue;
       if ClosureUnits.ContainsKey(LowerCase(Written + '.' + Ident)) then Continue; // a dotted closure unit name
       { The look-alike: the same name declared as an identifier in this file is that identifier. }
-      if TRegEx.IsMatch(Code, '(?<![\w.])' + TRegEx.Escape(Written) + '\s*[:=]', [roIgnoreCase]) then Continue;
+      if TRegEx.IsMatch(Code, '(?<![\w.])' + TRegEx.Escape(Written) + '\s*[:=]', [roIgnoreCase]) or not IsLinkOnly(Cand) then Continue;
       Report(APath, LineOfOffset(Code, M.Index), Cand.UnitName, 'qualified', Format(
         'Unit "%s" is not reached through `uses`, but %s names it explicitly (%s.%s).',
         [Cand.UnitName, ExtractFileName(APath), Cand.UnitName, Ident]) + AddAdvice(Cand.UnitName, User));
@@ -639,6 +672,7 @@ begin
   Reported      := TDictionary<string, Boolean>.Create;
   Findings      := TList<TLintFinding>.Create;
   Sources       := TList<string>.Create;
+  Reach         := nil;
   try
     for var F: string in AClosureFiles do
       if SameText(ExtractFileExt(F), '.pas') and TFile.Exists(F) then
@@ -657,9 +691,7 @@ begin
       end;
     CollectCandidates;
     if Candidates.Count = 0 then Exit;
-    var ProgramPath: string:= FindSiblingProgramFile(ADprojPath);
-
-
+    ProgramPath:= FindSiblingProgramFile(ADprojPath);
     for var S: string in Sources do
     begin
       ScanDfm(S);
@@ -668,6 +700,7 @@ begin
     if (ProgramPath <> '') and TFile.Exists(ProgramPath) then ScanSource(ProgramPath);
     Result:= Findings.ToArray;
   finally
+    Reach.Free;
     Sources.Free;
     Findings.Free;
     Reported.Free;
