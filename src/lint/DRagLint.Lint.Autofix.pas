@@ -544,6 +544,23 @@ uses
   , DRagLint.Lint.TargetCompiler { RegisterFixer's ANeedsCompiler gate }
   ;
 
+{ Is every character of ALine 7-bit? }
+function IsAsciiLine(const ALine: string): Boolean;
+begin
+  Result:= True;
+  for var C: Char in ALine do
+    if C > #127 then Exit(False);
+end;
+
+{ Do two readings of one line count the same columns: the same 7-bit characters at the same places? }
+function SameColumns(const A, B: string): Boolean;
+begin
+  Result:= Length(A) = Length(B);
+  if Result then
+    for var I: Integer:= 1 to Length(A) do
+      if ((A[I] <= #127) or (B[I] <= #127)) and (A[I] <> B[I]) then Exit(False);
+end;
+
 type
   { a finding a fixer left alone: whose, where, and <rule> not fixed: <why> }
   TFixRefusal = record
@@ -1171,6 +1188,7 @@ var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;
   Cache: TDictionary<string, TStringList>;
+  ParsedLines: TDictionary<string, TArray<string>>; { the lines as the parser reads them, of files with non-ASCII findings }
   SL   : TStringList                     ;
   Ln   : string                          ;
   Span : string                          ;
@@ -1204,9 +1222,28 @@ var
     if not Cache.TryGetValue(APath, Result) then
     begin
       Result:= TStringList.Create;
-      if TFile.Exists(APath) then Result.Text:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
+      if TFile.Exists(APath) then TSourceFile.LoadLines(Result, APath);
       Cache.Add(APath, Result);
     end;
+  end;
+
+  { Does the parser, whose columns the finding carries, count the characters of the finding's lines as the text does? It reads a
+    file without a mark as Windows-1252; a code page with two-byte characters gives other columns. }
+  function ColumnsHold(const AFinding: TLintFinding): Boolean;
+  begin
+    Result:= True;
+    var Text: TStringList:= LinesFor(AFinding.FilePath);
+    for var L: Integer:= Max(AFinding.StartLine, 1) to Min(Max(AFinding.EndLine, AFinding.StartLine), Text.Count) do
+      if not IsAsciiLine(Text[L - 1]) then
+      begin
+        var Parsed: TArray<string>;
+        if not ParsedLines.TryGetValue(AFinding.FilePath, Parsed) then
+        begin
+          Parsed:= ReadSourceFileLines(AFinding.FilePath);
+          ParsedLines.Add(AFinding.FilePath, Parsed);
+        end;
+        if (L > Length(Parsed)) or not SameColumns(Text[L - 1], Parsed[L - 1]) then Exit(False);
+      end;
   end;
 begin
   Result:= nil;
@@ -1215,12 +1252,14 @@ begin
   GRefusals:= nil;
   GNoteRefusals:= True;
   Cache:= TDictionary<string, TStringList>.Create;
+  ParsedLines:= TDictionary<string, TArray<string>>.Create;
   UsesWanted:= TStringList.Create;
   UsesDone  := TStringList.Create;
   try
     Findings:= nil;
     for F in AFindings do
       if TCompilerNeeds.FixIsGated(F.RuleId) then Inc(GTargetSkipped) { 2.8 D5FIX28 }
+      else if not ColumnsHold(F) then NoteFixRefused(F, 'the code page of the file gives other columns than the parser; save the file as UTF-8')
       else if OtherBuildNeeds(F, LinesFor(F.FilePath), Why) then NoteFixRefused(F, Why)
       else Findings:= Findings + [F];
     for F in Findings do
@@ -1602,7 +1641,11 @@ begin
       { ATTRIBUTION: every edit this finding produced -- on its line or not (a uses
         entry, a FreeAndNil in the destructor, the doc lines above) -- names it. }
       for var OwnI: Integer:= OwnFrom to High(Result) do
+      begin
         if Result[OwnI].Owner = '' then Result[OwnI].Owner:= FixOwnerKey(F);
+        Result[OwnI].MarkSeen(LinesFor(Result[OwnI].FilePath));
+        Result[OwnI].OwnWords:= F.FixText;
+      end;
       { two findings of one rule on one line have one owner, so DeferConflictingFixes takes their edits for one fix:
         `((P)) and` was written twice and became `(P)nd` }
       if MeetsOwnEdits(Result, OwnFrom) then
@@ -1678,12 +1721,16 @@ begin
       if UsesDone.IndexOf(UKey) >= 0 then Continue;
       UsesDone.Add(UKey);
       if EnsureImplUses(UsesWanted.Names[UI], LinesFor(UsesWanted.Names[UI]), UsesWanted.ValueFromIndex[UI], UE) then
+      begin
+        UE.MarkSeen(LinesFor(UE.FilePath));
         Result:= Result + [UE];
+      end;
     end;
   finally
     GNoteRefusals:= False;
     for SL in Cache.Values do SL.Free;
     Cache.Free;
+    ParsedLines.Free;
     UsesWanted.Free;
     UsesDone.Free;
   end; // try

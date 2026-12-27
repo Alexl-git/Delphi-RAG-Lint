@@ -214,7 +214,17 @@ type
     /// <returns>The text; '' for an unreadable (reported) file in a command that skips such files.</returns>
     /// <exception cref="ESourceUnreadable">The file is unreadable and the command does not skip (index).</exception>
     class function TextOrSkip(const pPath: string): string; static;
-    /// <summary>TStrings.LoadFromFile with the retry and the report of ReadAllBytes.</summary>
+    /// <summary>The encoding a source file is stored in: its BOM, else UTF-8 when a high byte is there and the bytes are valid UTF-8,
+    /// else the system code page. The one rule of every reader and writer of source text, so a column counts the same characters in all.</summary>
+    /// <param name="pBytes">The raw bytes of the file; may be empty.</param>
+    /// <param name="pBomSize">Out: the bytes the BOM takes; 0 without one.</param>
+    /// <returns>A standard encoding of the RTL; never freed by the caller.</returns>
+    class function EncodingOf(const pBytes: TBytes; out pBomSize: Integer): TEncoding; static;
+    /// <summary>The text of a source file's bytes, decoded by EncodingOf, without the BOM.</summary>
+    /// <param name="pBytes">The raw bytes of the file; may be empty.</param>
+    /// <returns>The text; '' for no bytes.</returns>
+    class function DecodeText(const pBytes: TBytes): string; static;
+    /// <summary>The lines of a file, decoded by DecodeText, with the retry and the report of ReadAllBytes.</summary>
     /// <param name="pLines">Filled with the lines; the caller owns it.</param>
     /// <param name="pPath">An existing file.</param>
     /// <exception cref="ESourceUnreadable">The file exists and stayed unreadable.</exception>
@@ -475,6 +485,7 @@ begin
 end; // function
 
 const
+  MAX_ASCII_BYTE = $7F;
   RETRY_TRIES    = 5;    { reads of one locked file, a source file }
   SETTINGS_TRIES = 11;   { and of a settings file: without it there is no run }
   RETRY_WAIT_MS  = 100;
@@ -617,7 +628,29 @@ end;
 
 class procedure TSourceFile.LoadLines(const pLines: TStrings; const pPath: string);
 begin
-  Attempt(pPath, procedure begin pLines.LoadFromFile(pPath); end);  // dl:ok default-encoding-io@5d87 -- REVIEWED 2026-12-24 LOCK27: documented as LoadFromFile: same decoding as the callers had
+  var Stream: TBytesStream:= TBytesStream.Create; { a stream, so a missing file raises what LoadFromFile raises }
+  try
+    Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);
+    pLines.Text:= DecodeText(Copy(Stream.Bytes, 0, Stream.Size));
+  finally
+    Stream.Free;
+  end;
+end;
+
+class function TSourceFile.EncodingOf(const pBytes: TBytes; out pBomSize: Integer): TEncoding;
+begin
+  Result:= nil; { nil = look for a BOM, else take the default given }
+  pBomSize:= TEncoding.GetBufferEncoding(pBytes, Result, TEncoding.ANSI);
+  if (pBomSize = 0) and (Result = TEncoding.ANSI) and IsValidUtf8(pBytes) then
+    for var B: Byte in pBytes do
+      if B > MAX_ASCII_BYTE then Exit(TEncoding.UTF8);
+end;
+
+class function TSourceFile.DecodeText(const pBytes: TBytes): string;
+begin
+  var Bom: Integer;
+  var Enc: TEncoding:= EncodingOf(pBytes, Bom);
+  Result:= if Length(pBytes) > Bom then Enc.GetString(pBytes, Bom, Length(pBytes) - Bom) else '';
 end;
 
 class function TSourceFile.WasUnreadable(const pPath: string): Boolean;
