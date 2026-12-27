@@ -196,6 +196,17 @@ type
     [TestCase('RibbonForm', 'TdxRibbonForm,11')]
     [TestCase('UnknownBase', 'TOtherThing,-')]
     procedure FormOfModule(const pBase, pLines: string);
+    /// <summary>What a rule says about one unit when no library index is there: no false finding because an ancestor or a routine of the
+    /// library is unknown, and the true finding stays.</summary>
+    /// <param name="pRule">Rule id.</param>
+    /// <param name="pText">The unit after its uses clause, '~' for a line end.</param>
+    /// <param name="pLines">The reported lines, '-' for none.</param>
+    [Test]
+    [TestCase('FormByApplication', 'read-never-assigned|procedure CreateForm(A, B: Integer);~procedure P;~implementation~procedure CreateForm(A, B: Integer);~begin~end;~procedure P;~begin~  Application.CreateForm(TF, F);~  F.Show;~end;|-', '|')]
+    [TestCase('FormNeverMade', 'read-never-assigned|procedure P;~implementation~procedure P;~begin~  F.Show;~end;|8', '|')]
+    [TestCase('WithOnOwnedForm', 'with-on-temporary|procedure P;~implementation~constructor TF.Create(AOwner: TComponent);~begin~  inherited;~end;~procedure P;~begin~  with TF.Create(Application) do~    Show;~end;|-', '|')]
+    [TestCase('WithOnFormWithoutOwner', 'with-on-temporary|procedure P;~implementation~constructor TF.Create(AOwner: TComponent);~begin~  inherited;~end;~procedure P;~begin~  with TF.Create(nil) do~    Show;~end;|17', '|')]
+    procedure FormWithoutLibrary(const pRule, pText, pLines: string);
   end;
 
 implementation
@@ -350,6 +361,23 @@ begin
   var Lines: TArray<string>:= nil;
   for var Item: TDLFinding in Found.Items do
     if Item.Rule = 'object-leak' then Lines:= Lines + [Item.StartLine.ToString];
+  Assert.AreEqual(pLines, if Lines = nil then NO_LINES else string.Join(' ', Lines));
+end;
+
+procedure TDLTV300R7Test.FormWithoutLibrary(const pRule, pText, pLines: string);
+const
+  HEAD_OF_FORM = 'unit U;~interface~uses Classes, Forms;~type~  TF = class(TForm)~    constructor Create(AOwner: TComponent); override;~  end;~var F: TF;~';
+begin
+  var Source: string:= TPath.Combine(FWork, 'U.pas');
+  var Db: string:= TPath.Combine(FWork, 'f.sqlite');
+  TFile.WriteAllText(Source, (HEAD_OF_FORM + pText + '~end.~').Replace('~', #13#10), TEncoding.ASCII);
+  TDLEngine.Run(['index', Source, '--db', Db, '--library-db', 'none'], FWork);
+  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--rule', pRule,
+    '--config', TPath.Combine(FWork, 'lint.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
+  Assert.IsTrue(Found.Parsed, 'lint-all gave no JSON');
+  var Lines: TArray<string>:= nil;
+  for var Item: TDLFinding in Found.Items do
+    if Item.Rule = pRule then Lines:= Lines + [Item.StartLine.ToString];
   Assert.AreEqual(pLines, if Lines = nil then NO_LINES else string.Join(' ', Lines));
 end;
 

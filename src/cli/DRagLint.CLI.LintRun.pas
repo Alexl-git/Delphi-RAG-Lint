@@ -7015,7 +7015,7 @@ const
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..30] of string = (
+  LIBRARY_FED_RULES: array[0..38] of string = (
     'global-only-uses-edge', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
@@ -7025,7 +7025,10 @@ const
     { measured, not read: an A/B lint-all of a Loader2025 copy with and without the D13 library moved these too
       (their library reads sit in the per-file checks and TProjectChecks, which get LibDb): }
     'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
-    'explicit-default-property-reference', 'taint-path-traversal');
+    'explicit-default-property-reference', 'taint-path-traversal',
+    { 2.10, measured the same way on five code bases }
+    'object-leak', 'maybe-object-leak', 'with-hides-outer-symbol', 'noreturn-contract', 'hides-ancestor-virtual', 'control-fixed-bounds',
+    'component-missing-free-notification', 'override-only-inherited');
 
 type
   /// <summary>1.70 LIBWARN: the library-dependent rules a lint-all run wanted while no platform library was

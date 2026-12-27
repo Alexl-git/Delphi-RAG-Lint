@@ -373,7 +373,7 @@ function TObjectCare.ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol):
           end;
       if (Hits = 0) and (Result.Known = '') then
       begin
-        Result.Known := TKnownClasses.Find(AFrom, AWhat.FileId, TRegEx.Replace(Bare, '<.*$', ''), if Bare.Contains('<') then -1 else 0);
+        Result.Known := TKnownClasses.Find(AFrom, AWhat.FileId, Copy(Bare, 1, Pos('<', Bare + '<') - 1), if Bare.Contains('<') then -1 else 0);
         if Result.Known <> '' then Continue;
       end;
       if Hits <> 1 then Result.Complete := False;
