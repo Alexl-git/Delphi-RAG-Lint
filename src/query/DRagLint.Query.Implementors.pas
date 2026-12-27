@@ -1034,10 +1034,10 @@ begin
       begin
         var Key:= S.Enclosing + '|' + S.Mode;
         var N: Integer;
-        if (S.Enclosing = '') or not Count.TryGetValue(Key, N) then Continue;
+        if not Count.TryGetValue(Key, N) then Continue;
         Count.Remove(Key);
         var E:= ChartId('site_' + S.Enclosing);
-        Node(E, Short(S.Enclosing), S.FilePath, S.Line);
+        Node(E, if S.Enclosing = '' then 'outside a routine' else Short(S.Enclosing), S.FilePath, S.Line);
         Edge(E, Root, if N = 1 then S.Mode else Format('%s x%d', [S.Mode, N]));
       end;
     finally

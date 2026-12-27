@@ -10,7 +10,7 @@ Answered in-process by the engine (`drag-lint ask`) (see [Charts and the IDE](Ch
 drag-lint ask architecture-delta --target project --db <after.sqlite> --counterpart-db <before.sqlite> [--cap N]
 ```
 
-`--db` is the AFTER index, `--counterpart-db` the BEFORE index. `--counterpart-db` is required (or a pairing in `report-pairs.json`); without the before side nothing can be diffed, so the question is refused and names the missing flag. `--cap N` bounds the units drawn.
+`--db` is the AFTER index, `--counterpart-db` the BEFORE index. `--counterpart-db` is required (or a pairing in `report-pairs.json`); without the before side nothing can be diffed, so the question is refused and names the missing flag. `--cap N` bounds the units drawn (default 60).
 
 In RAD Studio, `drag-lint > Reports > What changed in the unit dependencies (before and after)...` asks for the index file of the earlier state: a copy of the project index that was kept then.
 

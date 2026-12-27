@@ -4073,6 +4073,14 @@ var
     Sites:= Sites + [ASite];
   end;
 
+  { The text between the angle brackets of a template node. Every argument is a node of its own: pFirst is the first one only. }
+  function TypeArgsOf(const pTpl, pEntity, pFirst: TTSNode): string;
+  begin
+    Result:= Trim(Copy(NodeText(pTpl, AState.Source), Length(NodeText(pEntity, AState.Source)) + 1, MaxInt));
+    if (Pos(',', Result) > 0) and Result.StartsWith('<') and Result.EndsWith('>') then Result:= Trim(Copy(Result, 2, Length(Result) - 2))
+    else Result:= NodeText(pFirst, AState.Source);
+  end;
+
   // The link ClassifyDiChain took for dioResolve: the first Resolve, else the first TryResolve.
   function ClassifiedResolve: Integer;
   begin
@@ -4124,12 +4132,12 @@ begin
       if (not Entity.IsNull) and (Entity.NodeType = 'exprDot') then
       begin
         RhsNode:= Entity.ChildByField('rhs');
-        AddLink(NodeText(RhsNode, AState.Source), NodeText(ArgsNode, AState.Source), Site);
+        AddLink(NodeText(RhsNode, AState.Source), TypeArgsOf(Cur, Entity, ArgsNode), Site);
         Cur:= Entity.ChildByField('lhs');
       end
       else if (not Entity.IsNull) and (Entity.NodeType = 'identifier') then
       begin
-        AddLink(NodeText(Entity, AState.Source), NodeText(ArgsNode, AState.Source), Site);
+        AddLink(NodeText(Entity, AState.Source), TypeArgsOf(Cur, Entity, ArgsNode), Site);
         Break;
       end
       else Cur:= Entity;

@@ -50,6 +50,7 @@ uses
 
 const
   IMPL_BORDER = '#B45309';
+  PAIR = 2;
   IMPL_FILL = '#FEF6EC';
   IMPL_HDR = '#B45309';
   INTF_BORDER = '#B02A37';
@@ -479,11 +480,13 @@ begin
                 var IsIntfEdge:= SameText(O.Edge.S('section'), 'interface');
                 var ECol:= if IsIntfEdge then INTF_BORDER else IMPL_BORDER;
                 var EPen:= if IsIntfEdge then '2.2' else '1.6';
-                { downward arrows on the right of the box, upward ones on the left: A uses B and B uses A stay two arrows
-                  with a label each }
+                { Downward arrows on the right of the box, upward ones on the left: A uses B and B uses A stay two arrows. dot puts
+                  every label of a side at one place, so with more than two units the line is in the tooltip. }
                 var Side:= if RowOf[O.To_] > I then 'e' else 'w';
-                Sb.AppendLine(Format('  %s:%s -> %s:%s [color="%s", penwidth=%s, label=":%d"];',
-                  [PortOf[Mem[I]], Side, ToPort, Side, ECol, EPen, O.Edge.I('line')]));
+                var Line:= if Length(Mem) <= PAIR then Format('label=":%d"', [O.Edge.I('line')])
+                  else Format('tooltip="%s uses %s, line %d"', [Mem[I], O.To_, O.Edge.I('line')]);
+                Sb.AppendLine(Format('  %s:%s -> %s:%s [color="%s", penwidth=%s, %s];',
+                  [PortOf[Mem[I]], Side, ToPort, Side, ECol, EPen, Line]));
                 Inc(DrawnEdges);
                 EdgeList.Add(Format('%s->%s %s %d', [Mem[I], O.To_, O.Edge.S('section'), O.Edge.I('line')]));
               end;
