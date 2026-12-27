@@ -74,7 +74,7 @@ const
   MSG_NEVER = 'never sets';
   MSG_SOMETIMES = 'does not set on every way';
   MSG = '%s returns a %s and %s %s: the caller gets what was in memory before. %s is read in %s, line %d. ' +
-    'Begin with Result := Default(%s)';
+    'Set it on every way, or clear the whole record first';
 
 type
   TRecordField = record
@@ -363,7 +363,7 @@ begin
   AFinding.EndCol:= 1;
   AFinding.SymbolName:= ARoutine.Name;
   AFinding.Message:= Format(MSG, [ARoutine.ShortName, ARecord.Name, if LNever <> nil then MSG_NEVER else MSG_SOMETIMES, string.Join(', ', LNames), LFirst,
-    ExtractFileName(LShown.Path), LShown.Line, ARecord.Name]);
+    ExtractFileName(LShown.Path), LShown.Line]);
   Result:= True;
 end;
 

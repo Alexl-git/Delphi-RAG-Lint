@@ -5738,7 +5738,7 @@ Default: OFF, warning.
 **Wrong**
 
 ```pascal
-unit ImportThread;
+unit PriceImport;
 
 interface
 
@@ -5746,7 +5746,7 @@ uses
   System.Classes;
 
 type
-  TImportThread = class(TThread)
+  TPriceImport = class(TThread)
   private
     FMessage: string;
     procedure ShowError;
@@ -5759,12 +5759,12 @@ implementation
 uses
   Vcl.Dialogs;
 
-procedure TImportThread.ShowError;
+procedure TPriceImport.ShowError;
 begin
   ShowMessage(FMessage);
 end;
 
-procedure TImportThread.Execute;
+procedure TPriceImport.Execute;
 begin
   try
     FMessage := 'Line 3 has no number';
@@ -5781,7 +5781,7 @@ end.
 **Right**
 
 ```pascal
-unit ImportThread;
+unit PriceImport;
 
 interface
 
@@ -5789,7 +5789,7 @@ uses
   System.Classes;
 
 type
-  TImportThread = class(TThread)
+  TPriceImport = class(TThread)
   private
     FMessage: string;
     FErrors: TStrings;
@@ -5802,12 +5802,12 @@ type
 
 implementation
 
-procedure TImportThread.AddError;
+procedure TPriceImport.AddError;
 begin
   FErrors.Add(FMessage);
 end;
 
-procedure TImportThread.Execute;
+procedure TPriceImport.Execute;
 begin
   try
     FMessage := 'Line 3 has no number';
