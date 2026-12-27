@@ -116,6 +116,49 @@ function CollectDfmInvalidPropertyValue(const AStore, ALibStore: ISymbolStore): 
 /// chain give none.</returns>
 function CollectDfmClassNotComponent(const AStore, ALibStore: ISymbolStore): TArray<TLintFinding>;
 
+type
+  /// <summary>A published property as a form file writes it.</summary>
+  TDfmPublished = record
+    /// <summary>The name; dotted for a property of a sub-object: Properties.WordWrap.</summary>
+    Path: string;
+    /// <summary>The word of the `default` clause, from the nearest class that has one: True, alTop, 0; '' when no class of
+    /// the chain has the clause or its source is gone.</summary>
+    DefaultText: string;
+  end;
+
+  /// <summary>One class a name of a form file can mean, with its ancestors.</summary>
+  TDfmClassChain = record
+    /// <summary>The class first, then its ancestors as far as they are known; without TObject.</summary>
+    Names: TArray<string>;
+    /// <summary>Does the chain reach TObject? False: Missing is the ancestor no index resolves.</summary>
+    Known: Boolean;
+    /// <summary>The ancestor the chain stops at; '' when Known.</summary>
+    Missing: string;
+    /// <summary>What the chain publishes, inherited properties included.</summary>
+    PublishedProps: TArray<TDfmPublished>;
+  end;
+
+  /// <summary>The class chains the rules of this unit use, for other readers of form files.</summary>
+  /// <remarks>Keeps the stores alive and remembers every answer. Not thread-safe.</remarks>
+  IDfmClassChains = interface
+    ['{B5B0F0D5-7B0E-4C1F-9C3B-5C0F1D6E8A21}']
+    /// <summary>The classes a name can mean in a form.</summary>
+    /// <param name="AClass">The class as written in the form file.</param>
+    /// <param name="AFormPath">The form file; the uses clauses of the .pas beside it say which units count. When that unit is
+    /// not indexed or sees no such class, every class of the name that is not FMX is a
+    /// candidate, the project before the library and the VCL before other units.</param>
+    /// <returns>One chain per candidate; empty when no index has the class.</returns>
+    function ChainsOf(const AClass, AFormPath: string): TArray<TDfmClassChain>;
+  end;
+
+/// <summary>Makes the reader of class chains.</summary>
+/// <param name="AStore">The project index.</param>
+/// <param name="ALibStore">The platform library index; nil leaves the library classes unknown.</param>
+/// <param name="ASubObjects">Published object properties whose own published properties are listed too, each after the one
+/// it is part of: Properties, Properties.Alignment.</param>
+/// <returns>The reader.</returns>
+function NewDfmClassChains(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>): IDfmClassChains;
+
 implementation
 
 uses
@@ -201,6 +244,8 @@ type
     function SourceOf(const AStore: ISymbolStore; const ASym: TSymbol): TArray<string>;
     function EnumShape(const AStore: ISymbolStore; const ASym: TSymbol): TTypeInfoRow;
     function ResolveIn(const AStore: ISymbolStore; AFileId: Int64; AScope: TClassNode; const AType: string; ADepth: Integer): TTypeInfoRow;
+    function ClassBehindAlias(const AStore: ISymbolStore; AFileId: Int64; const AName: string; ADepth: Integer): TClassNode;
+    function HasAliasBeside(ANode: TClassNode; const AName: string): Boolean;
   public
     constructor Create(const AStore, ALibStore: ISymbolStore);
     destructor Destroy; override;
@@ -211,6 +256,10 @@ type
     function ClassSeen(const AName: string; const AUnits: TArray<string>): TClassNode;
     { ClassSeen for one form, remembered: a form names a handful of classes hundreds of times. }
     function ClassInForm(const AForm: TDfmFile; const AName: string): TClassNode;
+    { Every class AName can mean, see IDfmClassChains.ChainsOf. }
+    function Candidates(const AName: string; const AUnits: TArray<string>): TArray<TClassNode>;
+    { The word of the nearest `default` clause of a property; '' when there is none. }
+    function DefaultOf(ANode: TClassNode; const AName: string): string;
     class function ChainKnown(ANode: TClassNode): Boolean; static;
     class function Declares(ANode: TClassNode; const AName: string): Boolean; static;
     class function Streams(ANode: TClassNode; const AName: string): Boolean; static;
@@ -476,6 +525,11 @@ begin
     var P  : TClassNode:= nil;
     var Sym: TSymbol;
     var IsNew: Boolean:= False;
+    if HasAliasBeside(ANode, Wanted) then
+    begin
+      Row.Resolved:= False;
+      P:= ClassBehindAlias(ANode.Store, ANode.Sym.FileId, Wanted, 0);
+    end;
     if Row.Resolved then
     begin
       ANode.Broken:= not SameText(Row.Kind, 'interface');   { class(IFoo): the class part is TObject }
@@ -488,7 +542,8 @@ begin
       if IsNew then P:= NewNode(ANode.Store, Sym);
     end
     { 2.8: by the written name, Vcl.Grids.TGrid; the row keeps only TGrid, which may be the class of the project itself. }
-    else if ANode.Store = FStore then P:= ClassSeen(Wanted, UnitsOf(ANode.Store, ANode.Sym.FileId));
+    else if (P = nil) and (ANode.Store = FStore) then P:= ClassSeen(Wanted, UnitsOf(ANode.Store, ANode.Sym.FileId));
+    if (P = nil) and not Row.Resolved then P:= ClassBehindAlias(ANode.Store, ANode.Sym.FileId, Wanted, 0);
     { A name bound to the class itself or to a descendant would close a circle: not the parent. }
     var Up: TClassNode:= P;
     while (Up <> nil) and (Up <> ANode) do Up:= Up.Parent;
@@ -498,6 +553,44 @@ begin
     if not IsNew then Exit;
     ANode:= P;
   until False;
+end;
+
+{ 2.10: `TJvGraphicControl = TJvExGraphicControl;` is a type symbol, and the ancestor rows of the index bind classes only: the
+  chain of every JVCL label and panel over it ended there. The name is followed to its class. A library that holds a unit twice (JVCL keeps old releases
+  under tests) has the name twice; the one in the folder of the asking unit is meant. }
+function TDfmClasses.ClassBehindAlias(const AStore: ISymbolStore; AFileId: Int64; const AName: string; ADepth: Integer): TClassNode;
+const
+  MAX_ALIASES = 8;
+begin
+  Result:= nil;
+  if (ADepth > MAX_ALIASES) or not IsTypeName(AName) then Exit;
+  var Dot : Integer:= LastDelimiter('.', AName);
+  var Here: string := ExtractFilePath(AStore.GetFilePath(AFileId));
+  for var St: ISymbolStore in [FStore, FLib] do
+  begin
+    if (St = nil) or ((St = FStore) and (AStore <> FStore)) then Continue;
+    var All: TArray<TSymbol>:= TypeCandidates(St, Copy(AName, 1, Dot - 1), Copy(AName, Dot + 1), UnitsOf(AStore, AFileId), nil);
+    if All = nil then Continue;
+    var Near: TArray<TSymbol>:= nil;
+    for var S: TSymbol in All do
+      if SameText(ExtractFilePath(St.GetFilePath(S.FileId)), Here) then Near:= Near + [S];
+    if Near = nil then Near:= All;
+    if Length(Near) <> 1 then Exit;
+    if Near[0].Kind = skClass then Exit(NodeOf(St, Near[0]));
+    if Near[0].Kind = skTypeAlias then Exit(ClassBehindAlias(St, Near[0].FileId, Trim(Near[0].Signature), ADepth + 1));
+    Exit;
+  end;
+end;
+
+{ A unit in the folder of ANode's unit declares AName as an alias. The index binds an ancestor to classes only and then takes
+  the class of that name from an old release in another folder. }
+function TDfmClasses.HasAliasBeside(ANode: TClassNode; const AName: string): Boolean;
+begin
+  var Here: string:= ExtractFilePath(ANode.Store.GetFilePath(ANode.Sym.FileId));
+  for var S: TSymbol in ANode.Store.FindSymbolsByNameOfKinds(Copy(AName, LastDelimiter('.', AName) + 1), [skTypeAlias]) do
+    if SameText(ExtractFilePath(ANode.Store.GetFilePath(S.FileId)), Here) and
+      MatchText(ChangeFileExt(ExtractFileName(ANode.Store.GetFilePath(S.FileId)), ''), UnitsOf(ANode.Store, ANode.Sym.FileId)) then Exit(True);
+  Result:= False;
 end;
 
 function TDfmClasses.NewNode(const AStore: ISymbolStore; const ASym: TSymbol): TClassNode;
@@ -535,6 +628,74 @@ begin
   if FInForm.TryGetValue(Key, Result) then Exit;
   Result:= ClassSeen(AName, AForm.Visible);
   FInForm.Add(Key, Result);
+end;
+
+function TDfmClasses.Candidates(const AName: string; const AUnits: TArray<string>): TArray<TClassNode>;
+const
+  FMX_SCOPE = 'FMX.';
+  VCL_SCOPE = 'Vcl.';
+begin
+  Result:= nil;
+  if not IsTypeName(AName) then Exit;
+  var Dot: Integer:= LastDelimiter('.', AName);
+  for var UnitsCount: Boolean in [True, False] do
+    for var St: ISymbolStore in [FStore, FLib] do
+    begin
+      if (St = nil) or (UnitsCount and (AUnits = nil)) then Continue;
+      var Vcl : TArray<TClassNode>:= nil;
+      var Syms: TArray<TSymbol>;
+      if UnitsCount then Syms:= TypeCandidates(St, Copy(AName, 1, Dot - 1), Copy(AName, Dot + 1), AUnits, nil)
+      else Syms:= St.FindSymbolsByNameOfKinds(Copy(AName, Dot + 1), [skClass]);
+      for var S: TSymbol in Syms do
+      begin
+        { `TFoo = class;` whose full declaration did not parse, and TObject children: neither is a component. }
+        if (S.Kind <> skClass) or (Trim(S.Heritage) = '') then Continue;
+        var Owner: TSymbol:= St.GetSymbolById(S.ParentId);
+        if (Owner.Kind <> skUnit) or StartsText(FMX_SCOPE, Owner.Name) then Continue;
+        Result:= Result + [NodeOf(St, S)];
+        if StartsText(VCL_SCOPE, Owner.Name) then Vcl:= Vcl + [Result[High(Result)]];
+      end;
+      { No uses clause to go by: TPanel is the one of the VCL, not a namesake of a demo. }
+      if not UnitsCount and (Vcl <> nil) then Exit(Vcl);
+      if Result <> nil then Exit;
+    end;
+end;
+
+{ The clause is not in the index, so it is read from the declaration. A redeclaration (`property Align default alTop;`) stands
+  before the ancestor's. }
+function TDfmClasses.DefaultOf(ANode: TClassNode; const AName: string): string;
+const
+  CLAUSE = '(?i)\bproperty\s+%s\b[^;]*?\b(?:(nodefault)|default\s+([\w\.\-]+|\[[^\]]*\]))\s*(?:;|$)';
+
+  { `default lblDefWordWrap`: a form file writes what the constant is; '' when that is not known. An enumeration value loses its
+    qualifier. }
+  function ValueOf(const AStore: ISymbolStore; const AWord: string): string;
+  const
+    EQUALS = '=';
+  begin
+    Result:= Copy(AWord, LastDelimiter('.', AWord) + 1);
+    if not IsTypeName(Result) or MatchText(Result, ['True', 'False']) then Exit;
+    var Consts: TArray<TSymbol>:= AStore.FindSymbolsByNameOfKinds(Result, [skConstDecl]);
+    for var I: Integer:= 0 to High(Consts) do
+    begin
+      var At: Integer:= Pos(EQUALS, Consts[I].Signature);
+      var One: string:= if At = 0 then '' else Trim(Copy(Consts[I].Signature, At + 1));
+      if (One = '') or ((I > 0) and not SameText(One, Result)) then Exit('');
+      Result:= One;
+    end;
+  end;
+begin
+  while ANode <> nil do
+  begin
+    for var P: TSymbol in ANode.Props do
+      if SameText(P.Name, AName) then
+      begin
+        var M: TMatch:= TRegEx.Match(string.Join(' ', SourceOf(ANode.Store, P)), Format(CLAUSE, [AName]));
+        if M.Success then Exit(if M.Groups[1].Length > 0 then '' else ValueOf(ANode.Store, M.Groups[2].Value));
+      end;
+    ANode:= ANode.Parent;
+  end;
+  Result:= '';
 end;
 
 class function TDfmClasses.ChainKnown(ANode: TClassNode): Boolean;
@@ -1067,6 +1228,114 @@ begin
     Verdicts.Free;
     Classes .Free;
   end;
+end;
+
+type
+  TDfmClassChains = class(TInterfacedObject, IDfmClassChains)
+  strict private
+    FStore  : ISymbolStore;
+    FClasses: TDfmClasses;
+    FSubs   : TArray<string>;
+    FChains : TDictionary<TClassNode, TDfmClassChain>;
+    FUnits  : TDictionary<string, TArray<string>>;
+    procedure AddPublished(ANode: TClassNode; const APrefix: string; AInto: TList<TDfmPublished>);
+    function ChainOf(ANode: TClassNode): TDfmClassChain;
+  public
+    constructor Create(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>);
+    destructor Destroy; override;
+    function ChainsOf(const AClass, AFormPath: string): TArray<TDfmClassChain>;
+  end;
+
+constructor TDfmClassChains.Create(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>);
+begin
+  inherited Create;
+  FStore  := AStore;
+  FSubs   := ASubObjects;
+  FClasses:= TDfmClasses.Create(AStore, ALibStore);
+  FChains := TDictionary<TClassNode, TDfmClassChain>.Create;
+  FUnits  := TDictionary<string, TArray<string>>.Create;
+end;
+
+destructor TDfmClassChains.Destroy;
+begin
+  FUnits  .Free;
+  FChains .Free;
+  FClasses.Free;
+  inherited;
+end;
+
+{ The published properties of ANode and its ancestors, and those of the sub-objects that were asked for. }
+procedure TDfmClassChains.AddPublished(ANode: TClassNode; const APrefix: string; AInto: TList<TDfmPublished>);
+var
+  Decl : TSymbol   ;
+  Owner: TClassNode;
+begin
+  var Seen: TStringList:= TStringList.Create;
+  try
+    Seen.CaseSensitive:= False;
+    Seen.Sorted       := True;
+    var Step: TClassNode:= ANode;
+    while Step <> nil do
+    begin
+      for var P: TSymbol in Step.Props do
+      begin
+        if Seen.IndexOf(P.Name) >= 0 then Continue;
+        Seen.Add(P.Name);
+        if TDfmClasses.PropertyState(ANode, P.Name, Decl, Owner) <> psPublished then Continue;
+        var Row: TDfmPublished;
+        Row.Path:= APrefix + P.Name;
+        Row.DefaultText:= FClasses.DefaultOf(ANode, P.Name);
+        AInto.Add(Row);
+        if not MatchText(Row.Path, FSubs) then Continue;
+        var Sub: TTypeInfoRow:= FClasses.TypeOfProperty(Owner, P.Name);
+        if Sub.Shape = tsClass then AddPublished(Sub.Node, Row.Path + '.', AInto);
+      end;
+      Step:= Step.Parent;
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
+
+function TDfmClassChains.ChainOf(ANode: TClassNode): TDfmClassChain;
+begin
+  if FChains.TryGetValue(ANode, Result) then Exit;
+  Result:= Default(TDfmClassChain);
+  Result.Known:= TDfmClasses.ChainKnown(ANode);
+  var Step: TClassNode:= ANode;
+  while Step <> nil do
+  begin
+    Result.Names:= Result.Names + [Step.Sym.Name];
+    if Step.Broken then Result.Missing:= Trim(Step.Sym.Heritage.Split([','])[0]);
+    Step:= Step.Parent;
+  end;
+  var Rows: TList<TDfmPublished>:= TList<TDfmPublished>.Create;
+  try
+    AddPublished(ANode, '', Rows);
+    Result.PublishedProps:= Rows.ToArray;
+  finally
+    Rows.Free;
+  end;
+  FChains.Add(ANode, Result);
+end;
+
+function TDfmClassChains.ChainsOf(const AClass, AFormPath: string): TArray<TDfmClassChain>;
+begin
+  var Key: string:= LowerCase(AFormPath);
+  var Visible: TArray<string>;
+  if not FUnits.TryGetValue(Key, Visible) then
+  begin
+    Visible:= if AFormPath = '' then nil
+              else FClasses.UnitsOf(FStore, FStore.FindFileIdByPath(ChangeFileExt(AFormPath, '.pas')));
+    FUnits.Add(Key, Visible);
+  end;
+  Result:= nil;
+  for var Node: TClassNode in FClasses.Candidates(Trim(AClass), Visible) do Result:= Result + [ChainOf(Node)];
+end;
+
+function NewDfmClassChains(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>): IDfmClassChains;
+begin
+  Result:= TDfmClassChains.Create(AStore, ALibStore, ASubObjects);
 end;
 
 end.

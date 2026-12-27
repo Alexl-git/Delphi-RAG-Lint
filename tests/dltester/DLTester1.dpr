@@ -1312,6 +1312,8 @@ uses
   DLT.Area.V290W42c in 'areas\v290w42c\DLT.Area.V290W42c.pas',
   DLT.V290W42c.CycleNamesake in 'areas\v290w42c\DLT.V290W42c.CycleNamesake.pas',
   DLT.V290W42c.SqlLike in 'areas\v290w42c\DLT.V290W42c.SqlLike.pas',
+  DLT.Area.V300formv3 in 'areas\v300formv3\DLT.Area.V300formv3.pas',
+  DLT.V300formv3.ClassFacts in 'areas\v300formv3\DLT.V300formv3.ClassFacts.pas',
   DLT.Area.V290Tails29 in 'areas\v290tails29\DLT.Area.V290Tails29.pas',
   DLT.V290Tails29.Layers in 'areas\v290tails29\DLT.V290Tails29.Layers.pas',
   DLT.V290Tails29.Lint in 'areas\v290tails29\DLT.V290Tails29.Lint.pas',
