@@ -10,10 +10,10 @@
   (#eq? @fn "WinExec")
   (#not-match? @exe "[\\/:]")
   (#match? @exe "(?i)\\.(exe|com|bat|cmd)'|^'[A-Za-z0-9_-]+ "))
-; (b) ShellExecute(h, 'open', 'tool.exe', ...) -- the third argument
+; (b) ShellExecute(h, 'open', 'tool.exe', ...) -- the third argument; the second is a verb or nil
 ((exprCall
    entity: (identifier) @fn
-   args: (exprArgs . (_) . (literalString) . (literalString) @exe)) @warn
+   args: (exprArgs . (_) . (_) . (literalString) @exe)) @warn
   (#any-of? @fn "ShellExecute" "ShellExecuteA" "ShellExecuteW")
   (#not-match? @exe "[\\/:]")
   (#match? @exe "(?i)\\.(exe|com|bat)'")
@@ -33,3 +33,27 @@
   (#any-of? @fn "CreateProcess" "CreateProcessA" "CreateProcessW")
   (#not-match? @exe "[\\/:]")
   (#match? @exe "(?i)\\.exe'$"))
+; 2.10: the same three with a cast around the name: WinExec(PAnsiChar('tool.exe'), ..), ShellExecute(h, nil, PChar('tool.exe'), ..)
+((exprCall
+   entity: (identifier) @fn
+   args: (exprArgs . (exprCall entity: (identifier) @cast args: (exprArgs . (literalString) @exe .)))) @warn
+  (#eq? @fn "WinExec")
+  (#any-of? @cast "PChar" "PAnsiChar" "PWideChar")
+  (#not-match? @exe "[\\/:]")
+  (#match? @exe "(?i)\\.(exe|com|bat|cmd)'|^'[A-Za-z0-9_-]+ "))
+((exprCall
+   entity: (identifier) @fn
+   args: (exprArgs . (_) . (_) . (exprCall entity: (identifier) @cast args: (exprArgs . (literalString) @exe .)))) @warn
+  (#any-of? @fn "ShellExecute" "ShellExecuteA" "ShellExecuteW")
+  (#any-of? @cast "PChar" "PAnsiChar" "PWideChar")
+  (#not-match? @exe "[\\/:]")
+  (#match? @exe "(?i)\\.(exe|com|bat)'")
+  (#not-match? @exe "(?i)^'(cmd|powershell|pwsh|command)\\.exe'"))
+((exprCall
+   entity: (identifier) @fn
+   args: (exprArgs . (_) @app . (exprCall entity: (identifier) @cast args: (exprArgs . (literalString) @exe .)))) @warn
+  (#any-of? @fn "CreateProcess" "CreateProcessA" "CreateProcessW")
+  (#any-of? @cast "PChar" "PAnsiChar" "PWideChar")
+  (#match? @app "(?i)^nil$")
+  (#not-match? @exe "^'[^ ']*[\\/:]")
+  (#match? @exe "(?i)^'[A-Za-z0-9_.-]+(\\.exe)?( |')"))

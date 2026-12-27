@@ -23,3 +23,11 @@
   (#not-in-receiver-text? @warn "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
 ; 2.5 FPFIX25-5: an empty password beside OSAuthent = Yes in the SAME routine is operating-system (trusted) authentication --
 ; the login carries no password on purpose. 2.6 KNOWN26: only for the connection that switches OS authentication on, not for another one in the routine.
+; 2.10 (c) ADO: X.Open('sa', '') -- the user and an empty password
+((exprCall
+   entity: (exprDot rhs: (identifier) @fn) @target
+   args: (exprArgs . (literalString) @user . (literalString) @val .)) @warn
+  (#eq? @fn "Open")
+  (#match? @target "(?i)(conn|database|(^|\\W)db)\\w*[.]Open$")
+  (#not-match? @user "^''$")
+  (#match? @val "^''$"))

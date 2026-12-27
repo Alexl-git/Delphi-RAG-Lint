@@ -18,14 +18,14 @@ unit DRagLint.V166.RCE2;
     before the reassignment, a reassignment in a loop that also holds the dispatch, and a name the anonymous method
     declares itself end the case. A local passed on as a var / out argument is not seen.
   oncalcfields-sets-datafield (RC-E.9): in the OnCalcFields handler of a dataset, an assignment to a persistent DATA field
-    (no FieldKind in the .dfm): <Field>.As* / .Value :=, or <DS>.FieldByName('<literal>').As* :=. Calculated, lookup,
+    (no FieldKind, Calculated or Lookup in the .dfm): <Field>.As* / .Value :=, or <DS>.FieldByName('<literal>').As* :=. Calculated, lookup,
     internal-calc and aggregate fields, non-literal names and datasets without persistent fields are not reported.
   onchange-assigns-own-control (RC-E.10): in the OnChange / Properties.OnChange / Properties.OnEditValueChanged handler of
     a control (OnClick for check boxes and radio buttons), an assignment to that control's Text, Checked, ItemIndex,
     Value, EditValue, EditText or Lines.Text (also through (Sender as T) / T(Sender)). A compare-first `if`, an early Exit on
     a Boolean field, C.OnChange := nil and LockChanges / BeginUpdate before the assignment end the case.
   calc-field-read-before-calculated (1.70 lane TABLETOOLS, INBOX tabletools-dfm R2): in the OnCalcFields handler of a dataset,
-    a persistent field with FieldKind = fkCalculated in the .dfm is read (<Field>.As* / .Value / .IsNull / .Text /
+    a persistent field with FieldKind = fkCalculated (or the old Calculated = True) in the .dfm is read (<Field>.As* / .Value / .IsNull / .Text /
     .DisplayText, or <DS>.FieldByName('<literal>').<same> not followed by :=) before the handler's FIRST assignment to it.
     The dataset clears every calculated field before the handler runs, so the read sees Null. A field the handler never
     assigns, reads at or after the first assignment (its own right-hand side included) or after a call of a routine of the
@@ -230,6 +230,7 @@ const
   MSG_CAPTURE = '%s is captured by the anonymous method dispatched here and assigned again at line %d: the task may see either value (a captured variable is shared, not copied) -- copy it to a fresh local per dispatch, or wait for the task first';
   MSG_CALC = '%s is a data field of %s, assigned in its OnCalcFields handler: OnCalcFields may only set calculated fields (a data-field write raises an exception or marks the record modified)';
   MSG_CALC_ORDER = '%s is a calculated field of %s, read here before this OnCalcFields handler assigns it: the dataset clears every calculated field before the handler runs, so the read sees Null -- assign %s first';
+  KIND_CALCULATED = 'fkCalculated';
   CALC_ACCESS = '\s*\.\s*(?:As\w+|Value|IsNull|Text|DisplayText)\b(\s*:=)?';
   MSG_CHANGE = '%s is assigned inside its own change handler: the assignment raises the event again -- compare first (if C.Text <> NewValue), or guard with a flag';
 
@@ -489,6 +490,16 @@ begin
   for var K: Integer := 0 to LHits.Count - 1 do Result[K] := FRoutines[LHits[K]];
 end;
 
+{ The FieldKind of a persistent field, '' for a data field. Forms of before Delphi 3 write Calculated = True / Lookup = True. }
+function FieldKindOf(const AObj: TRceDfmObj): string;
+begin
+  var LValue: string;
+  if AObj.Props.TryGetValue('fieldkind', LValue) then Exit(Trim(LValue));
+  if AObj.Props.TryGetValue('calculated', LValue) and SameText(Trim(LValue), 'True') then Exit(KIND_CALCULATED);
+  if AObj.Props.TryGetValue('lookup', LValue) and SameText(Trim(LValue), 'True') then Exit('fkLookup');
+  Result := '';
+end;
+
 procedure TRce2Run.CheckCalcRoutine(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer);
 begin
   var LDs: string := ADfm.Objs[ADs].Name;
@@ -498,7 +509,7 @@ begin
     for var I: Integer := 0 to ADfm.Objs.Count - 1 do
     begin
       var O: TRceDfmObj := ADfm.Objs[I];
-      if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or O.Props.ContainsKey('fieldkind') then Continue;
+      if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or (FieldKindOf(O) <> '') then Continue;
       LNames.Add(O.Name);
       var LFieldName: string;
       if O.Props.TryGetValue('fieldname', LFieldName) then
@@ -551,9 +562,8 @@ begin
   for var I: Integer := 0 to ADfm.Objs.Count - 1 do
   begin
     var O: TRceDfmObj := ADfm.Objs[I];
-    var LKind: string;
-    if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or not O.Props.TryGetValue('fieldkind', LKind) or
-       not SameText(Trim(LKind), 'fkCalculated') then Continue;
+    if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or
+       not SameText(FieldKindOf(O), KIND_CALCULATED) then Continue;
     var LReads: TList<Integer> := TList<Integer>.Create;
     try
       var LFirstWrite: Integer := MaxInt;
