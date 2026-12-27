@@ -457,7 +457,7 @@ Field freed outside the destructor keeps its dangling reference
 
 After Close the object lives on, and its field still points to the freed stream. The destructor frees it a second time.
 
-Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, warning. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -714,7 +714,7 @@ Free of a by-value or const parameter -- the caller's reference now dangles
 
 The caller still holds its reference and does not know that the object is gone. Whoever creates an object frees it.
 
-Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, warning. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -1332,7 +1332,7 @@ GetMem or New without release
 
 Memory from GetMem belongs to you until FreeMem. Without a finally block it is also lost when the read raises.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -1368,7 +1368,7 @@ end;
 
 Free tests for nil itself. The extra test says nothing and makes the reader look for a reason.
 
-Default: ON, info. The code uses `System.Classes`.
+Default: OFF, info. The code uses `System.Classes`.
 
 **Wrong**
 

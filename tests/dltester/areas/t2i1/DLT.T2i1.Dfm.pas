@@ -108,6 +108,9 @@ begin
     var Ids: TArray<string>:= nil;
     for var A: string in All do
       Ids:= Ids + [A.Substring(A.IndexOf(' ') + 1)];
+    // dataset-active-in-form (ON) takes the places of the default policy; without it the policy reports them
+    for var A: string in TT2i.Found(FFx, ['lint', TPath.Combine(FSrc, 'PolicyForm.pas'), '--config', OffCfg, '--disable', 'dataset-active-in-form']) do
+      Ids:= Ids + [A.Substring(A.IndexOf(' ') + 1)];
     for var R: string in OnByDefault do
       FRec.Add('on:' + R, TT2i.Has(Ids, R), R + ' is not ON by default: ' + TT2i.Join(TT2i.Uniq(Ids)));
     // dfm-default-component-name (ON since 1.67, DEFAULTS167): a plain run (no --rule, no --enable) reports exactly the opt-in lines

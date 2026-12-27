@@ -66,7 +66,7 @@ Reference is dereferenced and only afterwards tested against nil -- either the u
 
 The reference is used first, so a nil fails there and the check never helps. Either the check is in the wrong place or it is not needed.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -340,7 +340,7 @@ A routine whose whole body raises "not implemented" (the message says so, or the
 
 The method is declared and can be called, but every call fails. The gap shows only when a user reaches it.
 
-Default: ON, hint. The code uses `System.SysUtils`.
+Default: OFF, hint. The code uses `System.SysUtils`.
 
 **Wrong**
 
@@ -408,7 +408,7 @@ Variant compared with Null using = or \<> instead of VarIsNull
 
 A comparison with Null depends on global variant settings and often raises or returns False for a Null value.
 
-Default: ON, hint. The code uses `System.Variants`.
+Default: OFF, hint. The code uses `System.Variants`.
 
 **Wrong**
 
@@ -1149,7 +1149,7 @@ A property's read/write accessor is the property itself -- infinite recursion
 
 The property reads itself again and again until the stack overflows.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

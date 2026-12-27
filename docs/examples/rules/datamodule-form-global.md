@@ -15,7 +15,7 @@ program Shop;
 
 uses
   Vcl.Forms,
-  CustomerForms in 'CustomerForms.pas',
+  CustomerForms in 'CustomerForms.pas' {CustomerForm},
   CustomerData in 'CustomerData.pas';
 
 begin
@@ -88,7 +88,7 @@ program Shop;
 
 uses
   Vcl.Forms,
-  CustomerForms in 'CustomerForms.pas',
+  CustomerForms in 'CustomerForms.pas' {CustomerForm},
   CustomerData in 'CustomerData.pas';
 
 begin

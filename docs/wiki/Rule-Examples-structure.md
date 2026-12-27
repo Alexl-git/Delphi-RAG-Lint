@@ -1183,7 +1183,7 @@ Local variable or parameter has the same name as a field of the class -- it hide
 
 Inside the method the name means the local variable. The field keeps its old value, and the assignment looks as if it had set it.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -1591,7 +1591,7 @@ Public field on a class breaks encapsulation -- a read-only property already fro
 
 Every caller can change the field, and the property that fronts it protects nothing.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -1628,7 +1628,7 @@ SELECT \* returns whatever columns the table has today -- name the columns you n
 
 SELECT * returns whatever the table has today. A new or renamed column changes what the program receives.
 
-Default: ON, info. The code uses `FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB`.
+Default: OFF, info. The code uses `FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB`.
 
 **Wrong**
 
@@ -1760,7 +1760,7 @@ An identifier no declaration in scope explains but that a unit the file does not
 
 The compiler only says "Undeclared identifier: 'Total'". The rule also names the unit that declares it.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

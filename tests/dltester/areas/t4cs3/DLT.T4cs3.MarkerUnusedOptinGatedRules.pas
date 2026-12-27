@@ -46,7 +46,7 @@ const
   ID_NONE = 'no review-marker-unused for any OptedIn-gated rule';
   ID_ON_JUDGED_PRE = 'the ON opt-in rule ';
   ID_ON_JUDGED_SUF = ' IS judged per file (its marker reported unused)';
-  ON_RULES: array[0..6] of string = ('discarded-effect-free-result', 'is-always-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast');
+  ON_RULES: array[0..4] of string = ('discarded-effect-free-result', 'upcast-then-downcast', 'with-on-temporary', 'argument-narrows', 'redundant-cast');
   ID_PLANTED = 'review-marker-unused fires on uMark.pas:2';
   ID_CENSUS = 'lint-all reports the uses-global-census marker unused';
   MIN_GATED_IDS = 8;
@@ -159,10 +159,8 @@ initialization
     ID_INDEXED,
     ID_NONE,
     ID_ON_JUDGED_PRE + 'discarded-effect-free-result' + ID_ON_JUDGED_SUF,
-    ID_ON_JUDGED_PRE + 'is-always-true' + ID_ON_JUDGED_SUF,
     ID_ON_JUDGED_PRE + 'upcast-then-downcast' + ID_ON_JUDGED_SUF,
     ID_ON_JUDGED_PRE + 'with-on-temporary' + ID_ON_JUDGED_SUF,
-    ID_ON_JUDGED_PRE + 'interface-holder-of-non-refcounted' + ID_ON_JUDGED_SUF,
     ID_ON_JUDGED_PRE + 'argument-narrows' + ID_ON_JUDGED_SUF,
     ID_ON_JUDGED_PRE + 'redundant-cast' + ID_ON_JUDGED_SUF,
     ID_PLANTED,

@@ -134,7 +134,7 @@ const
 class procedure TV154FLOWRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_RESULT_FIRST, CATEGORY_FLOW, SEVERITY_WARNING, 'Result of a string, dynamic array, interface or Variant function read before it is set'));
-  ADecls.Add(V151Rule(RULE_SAME_VAR, CATEGORY_BUG, SEVERITY_WARNING, 'One variable passed to two parameters that can change it'));
+  ADecls.Add(V151Rule(RULE_SAME_VAR, CATEGORY_BUG, SEVERITY_WARNING, 'One variable passed to two parameters that can change it', False));
   ADecls.Add(V151Rule(RULE_NESTED_ADDR, CATEGORY_BUG, SEVERITY_WARNING, 'Address of a nested routine taken'));
   ADecls.Add(V151Rule(RULE_VAR_UNWRITTEN, CATEGORY_REFACTORING, SEVERITY_HINT, 'var parameter that is never written', True));
   ADecls.Add(V151Rule(RULE_VALUE_SET, CATEGORY_REFACTORING, SEVERITY_HINT, 'By-value parameter used as a local variable', False));

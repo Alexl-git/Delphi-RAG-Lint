@@ -306,8 +306,6 @@
 	.review-marker-unused fires on uMark.pas:2
 	.the ON opt-in rule argument-narrows IS judged per file (its marker reported unused)
 	.the ON opt-in rule discarded-effect-free-result IS judged per file (its marker reported unused)
-	.the ON opt-in rule interface-holder-of-non-refcounted IS judged per file (its marker reported unused)
-	.the ON opt-in rule is-always-true IS judged per file (its marker reported unused)
 	.the ON opt-in rule redundant-cast IS judged per file (its marker reported unused)
 	.the ON opt-in rule upcast-then-downcast IS judged per file (its marker reported unused)
 	.the ON opt-in rule with-on-temporary IS judged per file (its marker reported unused)

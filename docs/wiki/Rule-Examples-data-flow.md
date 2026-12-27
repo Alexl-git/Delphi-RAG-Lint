@@ -362,7 +362,7 @@ Interface variable dereferenced before assignment (nil interface call)
 
 A local interface variable starts as nil. A call through it is an access violation, every time.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -476,7 +476,7 @@ Value overwritten before it is read
 
 The first value is thrown away unread. Usually the second line should have used it: here the discount is lost.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

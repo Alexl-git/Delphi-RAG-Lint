@@ -12,8 +12,8 @@ Both parameters are the same variable inside the routine, so writing one changes
 ```pascal
 procedure Split(ATotal: Integer; var ALeft, ARight: Integer);
 begin
-  ALeft := ATotal div 2;
-  ARight := ATotal - ALeft;
+  ALeft := ALeft + ATotal div 2;
+  ARight := ARight + ATotal - ATotal div 2;
 end;
 
 function Half(ATotal: Integer): Integer;
@@ -28,8 +28,8 @@ end;
 ```pascal
 procedure Split(ATotal: Integer; var ALeft, ARight: Integer);
 begin
-  ALeft := ATotal div 2;
-  ARight := ATotal - ALeft;
+  ALeft := ALeft + ATotal div 2;
+  ARight := ARight + ATotal - ATotal div 2;
 end;
 
 function Half(ATotal: Integer): Integer;

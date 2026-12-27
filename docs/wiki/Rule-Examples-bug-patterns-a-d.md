@@ -477,7 +477,7 @@ Bare except (no 'on E: ... do'), or an else behind the handlers, catches every e
 
 An except without a type also catches the access violation you would want to know about. Name the error you expect and let all others through.
 
-Default: ON, info. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, info. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -608,7 +608,7 @@ BeginUpdate/EndUpdate style pair whose closing call is missing or not in a final
 
 When something between the two calls raises, EndUpdate is never called. The list on the screen stays frozen until the program is restarted.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -1494,7 +1494,7 @@ A condition that is always True or always False: comparisons that exclude each o
 
 No number is below 1 and above 12 at the same time. The check never says no, and month 13 goes into the database.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -1791,7 +1791,7 @@ A dataset is saved as open, or a connection as connected, in the form file: crea
 
 The designer opened the query to see the columns and the form was saved like that. Now every start of the program reads the table while the form is created: on a machine without the database the form does not open at all, and nothing in the code shows why.
 
-Default: OFF, warning.
+Default: ON, warning.
 
 **Wrong**
 
