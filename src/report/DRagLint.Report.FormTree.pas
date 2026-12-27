@@ -47,6 +47,10 @@ type
     /// <param name="pOuter">Index of the outer object.</param>
     /// <returns>True for a child at any depth; False for the object itself.</returns>
     function IsInside(pInner, pOuter: Integer): Boolean;
+    /// <summary>Does the unit of this form use the unit of another one?</summary>
+    /// <param name="pOther">The other form.</param>
+    /// <returns>False also when the unit beside this form was not read.</returns>
+    function UsesForm(const pOther: TFormFile): Boolean;
     /// <summary>The full path of the .dfm.</summary>
     property Path: string read FPath;
     /// <summary>The objects; index 0 is the form.</summary>
@@ -199,6 +203,11 @@ begin
   for var Row in FRows do
     if (Row.ObjectOrdinal = pObject) and (Row.Depth = 0) and SameText(Row.Name, pName) then
       Exit(Row.ValueText);
+end;
+
+function TFormFile.UsesForm(const pOther: TFormFile): Boolean;
+begin
+  Result:= (FUnit <> nil) and FUnit.UsesUnit(ChangeFileExt(ExtractFileName(pOther.Path), ''));
 end;
 
 function TFormFile.IsInside(pInner, pOuter: Integer): Boolean;

@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V300FormV1.Model;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-26 FORM-V1: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V300FormV1.Model,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-26 FORM-V1: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V300FormV1.Merge;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-26 FORM-V1: as above
 
 end.

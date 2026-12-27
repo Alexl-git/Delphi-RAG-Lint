@@ -239,7 +239,7 @@ type
     /// <summary>object, inherited or inline.</summary>
     property Kind: string read FKind write FKind;
     /// <summary>Are values missing that another file gives: an ancestor form or the file of a frame? True for every inherited and
-    /// inline object until a merge puts them in.</summary>
+    /// inline object until a merge puts them in. Values that Has denies, Visible for example, may then still be set elsewhere.</summary>
     property Incomplete: Boolean read FIncomplete write FIncomplete;
     /// <summary>The name inside the form: '' for the form, Label1, Frame1.Label1 for a part of a frame.</summary>
     property Key: string read FKey write FKey;
@@ -1190,7 +1190,7 @@ function AnchorsOf(const pObj: TVisualObject): TVisualAnchors;
 const
   NAMES: array[TVisualAnchor] of string = ('akLeft', 'akTop', 'akRight', 'akBottom');
 begin
-  var Written: string; { after Align: an incomplete object is "not known" there already }
+  var Written: string;
   if not pObj.TextOrDefault('Anchors', Written) then
     Exit([anLeft, anTop]);
   Result:= [];
@@ -1229,7 +1229,7 @@ begin
     Exit(vaNo);
   if (pObj.Parent.Facts.Role in [vrLayout, vrRepeater, vrUnknown]) and (pObj.Parent.Parent <> nil) then
     Exit(vaNotKnown);
-  if (pObj.Align = '') or SameText(pObj.Align, 'alCustom') then
+  if (pObj.Align = '') or SameText(pObj.Align, 'alCustom') or pObj.Incomplete and SameText(pObj.Align, 'alNone') and not pObj.Has('Anchors') then
     Exit(vaNotKnown);
   var Stretched:= if SameText(pObj.Align, 'alNone') then pAxis.Sides <= pObj.Anchors else MatchText(pObj.Align, pAxis.Aligns);
   Result:= if Stretched then pParent else vaNo;

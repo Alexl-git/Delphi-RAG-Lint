@@ -35,7 +35,7 @@ type
 
 const
   TAB_INSET: TRect = (Left: 4; Top: 24; Right: 4; Bottom: 4);
-  TABLE: array[0..19] of TClassRow = (
+  TABLE: array[0..20] of TClassRow = (
     (Name: 'TLabel'; Role: vrLabel; Props: 'AutoSize,Caption'; Defaults: 'AutoSize=True'),
     (Name: 'TcxLabel'; Role: vrLabel; Props: 'AutoSize,Caption'; Defaults: 'AutoSize=True'),
     (Name: 'TEdit'; Role: vrEdit; Props: 'BorderStyle'; Defaults: 'BorderStyle=bsSingle'),
@@ -56,7 +56,8 @@ const
     (Name: 'TTimer'; Role: vrNonVisual; Props: ''; Defaults: ''),
     (Name: 'TDataMod'; Role: vrNonVisual; Props: ''; Defaults: ''),
     (Name: 'TAcmeReport'; Role: vrReport; Props: ''; Defaults: ''),
-    (Name: 'TPartFrame'; Role: vrForm; Props: ''; Defaults: ''));
+    (Name: 'TPartFrame'; Role: vrForm; Props: ''; Defaults: ''),
+    (Name: 'TInnerFrame'; Role: vrForm; Props: ''; Defaults: ''));
 
 function TDLVisualTable.FactsOf(const pClass, pFormPath: string): TVisualClassFacts;
 begin
