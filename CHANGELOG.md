@@ -56,7 +56,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
-- A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.
+- 2.9.0 could skip the memory rules (`handle-leak`, `raw-memory-leak` and five more), `null-compare` or the thread rules for a whole file with "Index out of bounds (1)". A memory rule that fails now costs only the routine it failed in.
+- Fewer false findings of `exception-escapes-thread`, `managed-type-raw-memory`, `dataset-open-without-close` and `taint-sql-injection`.
+- `contradictory-condition`, `virtual-method-in-constructor` and `speculative-generality` no longer take minutes on very large code; three kinds of odd files (raw ANSI text, a control character in a path of a `.dpr`, a column over 32767) no longer cost a rule.
 - A unit nested deeper than 4000 levels and a form with more than 500 objects inside each other are named and left out; index, `lint` and the language server go on with the other files. A damaged form no longer takes gigabytes of memory.
 - A rule that runs out of stack costs that rule on that file, not the whole report.
 - An include file in C or C++ is left out of the index (the log names it).
