@@ -1,0 +1,220 @@
+unit DLT.V290encproof.Verbs;
+
+/// <summary>2.9 ENCPROOF29: every writing verb and every lint fix, in UTF-8 with and without BOM, two code pages and UTF-16, with
+/// CRLF, LF and mixed line ends, against its ASCII twin.</summary>
+/// <remarks>Category v290encproof. The oracle is in DLT.V290encproof.Core, the commands in DLT.V290encproof.Cases. A refusal that
+/// says so is accepted, a run that writes nothing and says nothing is not. The full matrix (all encodings x places x line ends) is
+/// made with DLTESTER_ENC_FULL=1; a normal run takes a choice of it.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>One test for each command.</summary>
+  [TestFixture]
+  [Category('v290encproof')]
+  TDLV290EncProofVerbsTest = class
+  public
+    /// <summary>Lets the rename engine write without a compile gate, as the other rename tests do.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Takes the switch back.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>The command keeps the text and the line ends of everything it does not edit, and writes right text where it does.</summary>
+    /// <param name="pCase">Name of the case.</param>
+    [Test]
+    [TestCaseProvider('DLTV290EncProof')]
+    procedure KeepsTheText(const pCase: string);
+    /// <summary>Control: the comparison sees a wrong letter, a lost BOM, a changed line end and a silent run.</summary>
+    [Test] procedure Oracle_SeesDamage;
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.IOUtils,
+  System.Rtti,
+  System.Generics.Collections,
+  Winapi.Windows,
+  DUnitX.Types,
+  DUnitX.InternalDataProvider,
+  DUnitX.TestDataProvider,
+  DLT.Engine,
+  DLT.Paths,
+  DLT.WorkDir,
+  DLT.V290encproof.Core,
+  DLT.V290encproof.Cases;
+
+const
+  UNGATED = 'DRAGLINT_RENAME_TEST_UNGATED';
+  FULL = 'DLTESTER_ENC_FULL';
+
+type
+  TForm = record
+    Kind: TEncKind;
+    Place: TEncPlace;
+    Eol: TEncEol;
+  end;
+
+  /// <summary>The case names for DUnitX.</summary>
+  TProvider = class(TTestDataProvider)
+  strict private
+    class var FCases: TArray<TEncCase>;
+  public
+    /// <summary>All cases, read once.</summary>
+    /// <returns>The cases.</returns>
+    class function Cases: TArray<TEncCase>;
+    /// <summary>Number of cases.</summary>
+    function GetCaseCount(const pMethodName: string): Integer; override;
+    /// <summary>The case name.</summary>
+    function GetCaseName(const pMethodName: string; const pCaseNumber: Integer): string; override;
+    /// <summary>The single parameter: the case name.</summary>
+    function GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray; override;
+  end;
+
+class function TProvider.Cases: TArray<TEncCase>;
+begin
+  if FCases = nil then FCases:= EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot);
+  Result:= FCases;
+end;
+
+function TProvider.GetCaseCount(const pMethodName: string): Integer;
+begin
+  Result:= Length(Cases);
+end;
+
+function TProvider.GetCaseName(const pMethodName: string; const pCaseNumber: Integer): string;
+begin
+  Result:= Cases[pCaseNumber].Name;
+end;
+
+function TProvider.GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray;
+begin
+  SetLength(Result, 1);
+  Result[0]:= Cases[pCaseNumber].Name;
+end;
+
+function FormOf(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TForm;
+begin
+  Result.Kind := pKind;
+  Result.Place:= pPlace;
+  Result.Eol  := pEol;
+end;
+
+function FormsFor(const pCase: TEncCase): TArray<TForm>;
+begin
+  Result:= nil;
+  if GetEnvironmentVariable(FULL) = '1' then
+  begin
+    for var K: TEncKind in [Low(TEncKind)..High(TEncKind)] do
+      for var P: TEncPlace in [Low(TEncPlace)..High(TEncPlace)] do
+        for var E: TEncEol in [Low(TEncEol)..High(TEncEol)] do Result:= Result + [FormOf(K, P, E)];
+    Exit;
+  end;
+  if pCase.Name.StartsWith('trap:') then
+    Exit([FormOf(ekUtf8Cyrillic, epOther, elCrlf), FormOf(ekBomAstral, epOther, elCrlf), FormOf(ekAnsi1252, epOther, elCrlf), FormOf(ekUtf16, epOther, elCrlf)]);
+  if pCase.Name.StartsWith('fix') then
+    Exit([FormOf(ekUtf8Cyrillic, epLiteral, elCrlf), FormOf(ekBomAstral, epAfter, elLf), FormOf(ekAnsi1252, epBefore, elMixed)]);
+  { a verb that compiles takes seconds }
+  Result:= [FormOf(ekBomCyrillic, epOther, elCrlf), FormOf(ekUtf8Cyrillic, epLiteral, elMixed), FormOf(ekAnsi1252, epAfter, elLf)];
+  if not pCase.Steps[High(pCase.Steps)].Contains('--project') then
+    Result:= Result + [FormOf(ekBomAstral, epBefore, elMixed), FormOf(ekUtf8Latin, epAll, elCrlf), FormOf(ekUtf16, epOther, elCrlf), FormOf(ekBomStray, epOther, elCrlf), FormOf(ekAnsi1251, epLiteral, elCrlf)];
+end;
+
+procedure TDLV290EncProofVerbsTest.SetupFixture;
+begin
+  Winapi.Windows.SetEnvironmentVariable(UNGATED, '1');
+end;
+
+procedure TDLV290EncProofVerbsTest.TearDownFixture;
+begin
+  Winapi.Windows.SetEnvironmentVariable(UNGATED, nil);
+end;
+
+procedure TDLV290EncProofVerbsTest.KeepsTheText(const pCase: string);
+begin
+  var Found: TEncCase:= Default(TEncCase);
+  for var C: TEncCase in TProvider.Cases do
+    if C.Name = pCase then Found:= C;
+  var Work: string:= TDLWorkDir.New('enc');
+  var Proof: TEncProof:= TEncProof.Create(Work, Found,
+    function(const pArgs: TArray<string>; const pDir: string): TEncRun
+    begin
+      var R: TDLRunResult:= TDLEngine.Run(pArgs, pDir, True);
+      Result.Code:= R.ExitCode;
+      Result.Text:= R.Both + R.Escaped;
+    end);
+  try
+    var Bad: string:= '';
+    var Written: Integer:= 0;
+    var Said: string:= '';
+    for var F: TForm in FormsFor(Found) do
+    begin
+      var R: TEncResult:= Proof.Check(F.Kind, F.Place, F.Eol);
+      var Line: string:= string.Join(' ', [ENC_KIND_NAMES[F.Kind], ENC_PLACE_NAMES[F.Place], ENC_EOL_NAMES[F.Eol], ENC_VERDICT_NAMES[R.Verdict], R.Detail]);
+      if R.Verdict in [evWrong, evSilent] then Bad:= Bad + #13#10 + Line; // dl:ok concat-in-loop -- a handful of lines
+      if R.Verdict in [evSame, evFewer, evWrong] then Inc(Written)
+      else Said:= Line;
+    end;
+    Assert.AreEqual('', Bad);
+    Assert.IsTrue(Written > 0, 'control: the command writes in at least one form: ' + Said);
+  finally
+    Proof.Free;
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TDLV290EncProofVerbsTest.Oracle_SeesDamage;
+const
+  TEXT = 'unit A;'#13#10'{ one line }'#13#10'{ two line }'#13#10'end.'#13#10;
+
+  function VerdictOf(const pDamage: TFunc<TBytes, TBytes>; pEol: TEncEol): TEncVerdict;
+  begin
+    var C: TEncCase:= Default(TEncCase);
+    C.Name := 'fake';
+    C.Files:= [TPair<string, string>.Create('a.pas', TEXT)];
+    C.Steps:= ['fake'];
+    var Work: string:= TDLWorkDir.New('encfake');
+    var Proof: TEncProof:= TEncProof.Create(Work, C,
+      function(const pArgs: TArray<string>; const pDir: string): TEncRun
+      begin
+        { the fake verb adds one line; on the real file it does the damage too }
+        var Path: string:= TPath.Combine(pDir, 'a.pas');
+        var Now: TBytes:= TFile.ReadAllBytes(Path);
+        var IsTwin: Boolean:= TEncoding.ANSI.GetString(Now).Contains(ENC_WORD);
+        Now:= Now + TEncoding.ASCII.GetBytes('{ added }' + (if pEol = elLf then #10 else #13#10));
+        if IsTwin then Now:= TEncoding.ASCII.GetBytes(TEncoding.ASCII.GetString(Now).Replace('{ added }'#10, '{ added }'#13#10))
+        else Now:= pDamage(Now);
+        if Now <> nil then TFile.WriteAllBytes(Path, Now);
+        Result:= Default(TEncRun);
+      end);
+    try
+      Result:= Proof.Check(ekBomCyrillic, epOther, pEol).Verdict;
+    finally
+      Proof.Free;
+      TDLWorkDir.Drop(Work);
+    end;
+  end;
+
+begin
+  Assert.AreEqual(Ord(evSame), Ord(VerdictOf(function(pNow: TBytes): TBytes begin Result:= pNow; end, elCrlf)), 'no damage');
+  Assert.AreEqual(Ord(evSame), Ord(VerdictOf(function(pNow: TBytes): TBytes begin Result:= pNow; end, elLf)), 'no damage, LF');
+  Assert.AreEqual(Ord(evWrong), Ord(VerdictOf(function(pNow: TBytes): TBytes begin Result:= Copy(pNow, 3); end, elCrlf)), 'BOM lost');
+  Assert.AreEqual(Ord(evWrong), Ord(VerdictOf(function(pNow: TBytes): TBytes
+    begin
+      Result:= TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(TEncoding.ANSI.GetString(Copy(pNow, 3)));
+    end, elCrlf)), 'encoded twice');
+  Assert.AreEqual(Ord(evWrong), Ord(VerdictOf(function(pNow: TBytes): TBytes
+    begin
+      Result:= TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(TEncoding.UTF8.GetString(Copy(pNow, 3)).Replace(#13#10, #10).Replace(#10, #13#10));
+    end, elMixed)), 'mixed line ends made one');
+  Assert.AreEqual(Ord(evSilent), Ord(VerdictOf(function(pNow: TBytes): TBytes begin Result:= nil; end, elCrlf)), 'nothing written, nothing said');
+end;
+
+initialization
+  TestDataProviderManager.RegisterProvider('DLTV290EncProof', TProvider);
+  TDUnitX.RegisterTestFixture(TDLV290EncProofVerbsTest);
+
+end.
