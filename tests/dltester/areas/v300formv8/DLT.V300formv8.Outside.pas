@@ -52,9 +52,9 @@ type
     /// <summary>The finding stands on the line that opens the object in the form file.</summary>
     [Test]
     procedure LineOfTheObject;
-    /// <summary>The rule is OFF and of the category visual.</summary>
+    /// <summary>The rule is ON and of the category visual.</summary>
     [Test]
-    procedure OffAndVisual;
+    procedure DefaultAndVisual;
   end;
 
 implementation
@@ -159,9 +159,10 @@ begin
   Assert.IsTrue(Checked > 0, 'findings were compared');
 end;
 
-procedure TDLTV300VisualOutsideTest.OffAndVisual;
+procedure TDLTV300VisualOutsideTest.DefaultAndVisual;
 begin
-  Assert.AreEqual('', Reported(LintAll('')));
+  Assert.AreNotEqual('', Reported(FAll));
+  Assert.AreEqual(Reported(FAll), Reported(LintAll('')));
   var Doc:= TJSONObject.ParseJSONValue(TDLEngine.Run(['rules', '--json', '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
   try
     var Rows: TJSONArray:= if Doc is TJSONArray then TJSONArray(Doc) else (Doc as TJSONObject).GetValue<TJSONArray>('rules');

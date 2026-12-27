@@ -1,6 +1,6 @@
 unit DRagLint.V300.VisualOutside;
 
-{ dfm-control-outside-parent (2.10, category visual, OFF): a control reaches past the client area of its parent, or lies wholly past it.
+{ dfm-control-outside-parent (2.10, category visual, ON): a control reaches past the client area of its parent, or lies wholly past it.
   Windows draws a child only inside its parent, so that part is never seen.
 
   THE GROWTH AXIS. A parent that becomes wider or higher with the window can show the control as soon as the user enlarges the form, so
@@ -398,7 +398,7 @@ end;
 class procedure TV300VisualOutsideRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_OUTSIDE_PARENT, CATEGORY_VISUAL, HINT, 'A control reaches past the edge of its parent, or lies wholly outside it, on a side where the ' +
-    'parent does not grow with the window, so the user never sees that part; lint-all only', False));
+    'parent does not grow with the window, so the user never sees that part; lint-all only', True));
 end;
 
 class function TV300VisualOutsideRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;

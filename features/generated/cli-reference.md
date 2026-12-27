@@ -2128,8 +2128,8 @@ Described in:
 * [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 * [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
 * [Texts that do not fit their control (two rules)](../../docs/wiki/visual-cut.md)
-* [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
+* [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
 
 ### lint-project

@@ -8,5 +8,5 @@ TDLTV300VisualOutsideTest.LineOfTheObject
 	.Panel
 	.Tied
 	.Wholly
-TDLTV300VisualOutsideTest.OffAndVisual
+TDLTV300VisualOutsideTest.DefaultAndVisual
 TDLTV300VisualOutsideTest.OutsideParent

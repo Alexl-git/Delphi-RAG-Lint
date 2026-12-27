@@ -1,7 +1,6 @@
 # Controls that reach outside their parent
 
-Since 2.10. The rule `dfm-control-outside-parent` (category `visual`, hint, **OFF**, no autofix) reads the form files; no form is opened. Switch it on with
-`--enable dfm-control-outside-parent` or in the configuration, or run it alone:
+Since 2.10. The rule `dfm-control-outside-parent` (category `visual`, hint, **ON**, no autofix) reads the form files; no form is opened. It runs with every `lint-all`. To run it alone:
 
 ```text
 drag-lint lint-all --db App.sqlite --library-db library-Win32-D13.sqlite --rule dfm-control-outside-parent

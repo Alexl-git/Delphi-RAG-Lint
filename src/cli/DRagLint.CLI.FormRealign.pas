@@ -29,6 +29,7 @@ uses
   System.JSON,
   System.Generics.Collections,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Interfaces,
   DRagLint.Core.JsonFile,
   DRagLint.Index.Manifest,
@@ -363,7 +364,7 @@ begin
     Exit;
   end;
   var Path:= ExpandFileName(pArgs.Values[rfOutput]);
-  TDirectory.CreateDirectory(ExtractFilePath(Path));
+  CreateFolderIfMissing(ExtractFilePath(Path));
   TFile.WriteAllBytes(Path, TEncoding.UTF8.GetBytes(pText));
   Writeln(VERB_NAME, ': ', pSummary, ' -> ', Path);
 end;
