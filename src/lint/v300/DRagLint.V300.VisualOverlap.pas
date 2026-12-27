@@ -332,7 +332,9 @@ constructor TCheck.Create(const pRun: TVisualRun; const pRules: TArray<string>);
 begin
   inherited Create;
   FRun:= pRun;
-  FRules:= if pRules <> nil then pRules else [RULE_LABEL_OVERLAP, RULE_CONTROL_OVERLAP, RULE_SAME_PLACE];
+  FRules:= pRules;
+  if FRules = nil then
+    FRules:= [RULE_LABEL_OVERLAP, RULE_CONTROL_OVERLAP, RULE_SAME_PLACE];
   FFound:= TList<TFound>.Create;
   FMoves:= TDictionary<string, Boolean>.Create;
   LoadMoves;
