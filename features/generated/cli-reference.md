@@ -1316,7 +1316,7 @@ Described in [Form Check](../../docs/wiki/form-check.md).
 Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
 
 ```text
-drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]
+drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |

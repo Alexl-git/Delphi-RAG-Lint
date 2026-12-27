@@ -11019,7 +11019,7 @@
       "help": {
         "what": "`drag-lint form-check` runs all rules of the category `visual` on the forms of an indexed project and reports them form by form. `--html` writes a page with a picture of each form: a number in the list leads to the frame around the control and back. A page that is not open at the start has a picture of its own. Text and binary form files work alike.",
         "when": "Use it after a change of a font or of texts, before a release, or when you take over old forms. For the same findings in a build script use `lint-all` with the rules of the category.",
-        "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```",
+        "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```\n\nIn RAD Studio, **drag-lint > Form Check > This form** and **All forms of the project** show the same pages.",
         "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries. `--font-change`, `--scale` and `--text-growth` show what a change would do, without writing it; `--pages <folder>` writes a page for each form."
       },
       "wikiPage": "form-check",
@@ -27383,7 +27383,7 @@
         {
           "type": "cli",
           "verb": "form-realign",
-          "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]",
+          "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]",
           "flags": [
             {
               "name": "--project",
@@ -27442,7 +27442,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
+          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -49382,6 +49382,26 @@
         "wikiAnchor": "destructor-without-override"
       },
       {
+        "id": "rule.dfm-accelerator-twice",
+        "title": "dfm-accelerator-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by d... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-accelerator-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-accelerator-twice"
+      },
+      {
         "id": "rule.dfm-action-and-onclick",
         "title": "dfm-action-and-onclick",
         "group": "linting",
@@ -49460,6 +49480,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-class-not-component"
+      },
+      {
+        "id": "rule.dfm-colour-fixed",
+        "title": "dfm-colour-fixed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-fixed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-fixed"
       },
       {
         "id": "rule.dfm-component-unused",
@@ -49542,13 +49582,33 @@
         "wikiAnchor": "dfm-control-field-type-mismatch"
       },
       {
+        "id": "rule.dfm-control-outside-parent",
+        "title": "dfm-control-outside-parent",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the use... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-control-outside-parent"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-control-outside-parent"
+      },
+      {
         "id": "rule.dfm-control-overlap",
         "title": "dfm-control-overlap",
         "group": "linting",
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A visible control covers a sibling in the same parent -- one of them is partly hidden (bug-patterns, info)",
+        "summary": "Two controls of one parent overlap by a narrow strip at their edges; lint-all only (visual, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -49560,6 +49620,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-control-overlap"
+      },
+      {
+        "id": "rule.dfm-controls-same-place",
+        "title": "dfm-controls-same-place",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only (visual, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-controls-same-place"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-controls-same-place"
       },
       {
         "id": "rule.dfm-default-component-name",
@@ -49608,7 +49688,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order (bug-patterns, info)",
+        "summary": "Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order (visual, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -49742,6 +49822,26 @@
         "wikiAnchor": "dfm-invalid-property-value"
       },
       {
+        "id": "rule.dfm-label-overlap",
+        "title": "dfm-label-overlap",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-label-overlap"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-label-overlap"
+      },
+      {
         "id": "rule.dfm-master-without-fields",
         "title": "dfm-master-without-fields",
         "group": "linting",
@@ -49760,6 +49860,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-master-without-fields"
+      },
+      {
+        "id": "rule.dfm-mixed-fonts",
+        "title": "dfm-mixed-fonts",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-mixed-fonts"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-mixed-fonts"
       },
       {
         "id": "rule.dfm-password-edit-unmasked",
@@ -49828,7 +49948,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row (bug-patterns, hint)",
+        "summary": "The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row (visual, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -49860,6 +49980,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-text-cut"
+      },
+      {
+        "id": "rule.dfm-text-low-contrast",
+        "title": "dfm-text-low-contrast",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-text-low-contrast"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-text-low-contrast"
       },
       {
         "id": "rule.di-build-missing",
@@ -54368,7 +54508,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing (bug-patterns, info)",
+        "summary": "A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing (visual, info)",
         "wikiPage": "rules",
         "surfaces": [
           {

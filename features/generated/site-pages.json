@@ -616,7 +616,7 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "6648af01b8bddebefa96e4bde6c861a777158c3a0aea35438e65900a488b3596",
+    "hash": "dd4b2dddd2687f7f5bd0b1aa06270948e6a37a29727c9f8bbde1cf2ca71d78a1",
     "version": "2.9.0"
   },
   "features/form-no-ui-path.md": {
@@ -624,7 +624,7 @@
     "version": "2.8.0"
   },
   "features/form-realign.md": {
-    "hash": "4053a2489a0042ff1131ce2f2412b514dfed7a2d99d77d3ffaa9887359fe6004",
+    "hash": "8883ffaed548b1c778d3a0fbb4bdb119ce76d4fd3d9683acf30831d9e754ef65",
     "version": "2.9.0"
   },
   "features/format-whole-project-with-yadf.md": {
@@ -1420,7 +1420,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "4494c76af148ef9a50adee46d230b35afa2f67833f2aa0a2bca79c42230273a9",
+    "hash": "6d5559bff28a7f23acd7c8c107497db7ca0bf325d4dbf869a3a0d7cd104cc89e",
     "version": "2.9.0"
   },
   "features/team-export.md": {
