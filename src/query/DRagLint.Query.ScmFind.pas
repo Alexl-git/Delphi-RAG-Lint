@@ -236,7 +236,7 @@ begin
     on E: Exception do
     begin
       { it compiled, so only a predicate name is left to refuse }
-      var Name: string:= TRegEx.Match(E.Message, '"(#[^"]+)"').Groups[1].Value;
+      var Name: string:= TRegEx.Match(E.Message, '(?<=")#[^"]+(?=")').Value;
       var At: Integer:= pQuery.IndexOf(Name);
       if (Name = '') or (At < 0) then Exception.RaiseOuterException(EScmQueryError.Create(E.Message));
       Exception.RaiseOuterException(EScmQueryError.Create(QueryFault(pQuery, TEncoding.UTF8.GetByteCount(pQuery.Substring(0, At)),

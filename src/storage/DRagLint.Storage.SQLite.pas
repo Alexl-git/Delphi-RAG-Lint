@@ -24899,7 +24899,7 @@ const
     '  FROM symbols s JOIN files f ON f.id = s.file_id' +
     '  WHERE s.kind = ''form'' AND LOWER(SUBSTR(f.path, -4)) = ''.dfm''' +
     '  GROUP BY stem) ' +
-    'SELECT a, b, nv, nc, vn, cn,' +
+    'SELECT a, b, nv, nc, vn AS "vn::NTEXT", cn AS "cn::NTEXT",' + { NTEXT: more than 32767 characters are legal }
     '       COALESCE(t.tv, 0) AS tv, COALESCE(t.tc, 0) AS tc,' +
     '       COALESCE(dc.ncomp, 0) AS ndfm, COALESCE(dr.cls, '''') AS dfmcls ' +
     'FROM agg ' +
@@ -25146,7 +25146,7 @@ const
     '         GROUP_CONCAT(DISTINCT CASE WHEN isglob = 1 THEN n END) AS names,' +
     '         MIN(CASE WHEN isglob = 1 THEN isiface END) AS alliface' +
     '  FROM pr GROUP BY a, b) ' +
-    'SELECT a, b, ngn, names, alliface FROM agg ' +
+    'SELECT a, b, ngn, names AS "names::NTEXT", alliface FROM agg ' + { NTEXT: more than 32767 characters are legal }
     'WHERE ng > 0 AND nother = 0 ' +
     '  AND EXISTS (SELECT 1 FROM unit_uses uu' +
     '              WHERE uu.file_id = agg.a AND uu.target_file_id = agg.b) ' +

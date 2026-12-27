@@ -706,7 +706,7 @@ var
   { ADirective opens, changes or closes a conditional branch; every branch has a number of its own }
   procedure FollowBranch(const ADirective: string);
   begin
-    var Word: string:= TRegEx.Match(LowerCase(ADirective), '^\{\$([a-z]+)').Groups[1].Value;
+    var Word: string:= TRegEx.Match(LowerCase(ADirective), '(?<=^\{\$)[a-z]+').Value; { Groups[1] raises when nothing matched }
     if MatchStr(Word, ['else', 'elseif', 'endif', 'ifend']) and (Length(Branch) > 1) then
       Branch:= Copy(Branch, 1, Branch.LastIndexOf('/', Length(Branch) - 2) + 1);
     if not MatchStr(Word, ['ifdef', 'ifndef', 'if', 'ifopt', 'else', 'elseif']) then Exit;

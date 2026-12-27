@@ -86,7 +86,7 @@ const
   RE_CODE = '<code\b([^>]*)>(.*?)(?:</code>|\z)';
   RE_CHECKED = '\bchecked\s*=\s*(["''])(.*?)\1';
   RE_USES = '^\s*uses\b([^;]*);';
-  RE_FIRST_WORD = '^\s*(\w+)';
+  RE_FIRST_WORD = '^\s*\K\w+';
   { a var section and then the body; an inline variable has its := before the first begin }
   RE_SECTION_BODY = '^(?:(?!:=).)*;\s*begin\b';
   RE_LAST_END = '\bend\s*\.\s*$';
@@ -188,7 +188,7 @@ end;
 { the ways the code can be meant, the likely one first; pCode is free of comments }
 function ReadingsOf(const pCode: string): TArray<TReading>;
 begin
-  var First:= TRegEx.Match(pCode, RE_FIRST_WORD).Groups[1].Value;
+  var First:= TRegEx.Match(pCode, RE_FIRST_WORD).Value;
   if MatchText(First, ['type', 'procedure', 'function', 'constructor', 'destructor', 'operator', 'class', 'resourcestring', 'threadvar']) then
     Exit(TArray<TReading>.Create(rdDeclarations, rdRoutine));
   if SameText(First, 'begin') then
@@ -301,7 +301,7 @@ end;
 { an example that is a file of its own cannot stand inside a unit }
 function IsWholeFile(const pExample: TDocExample): Boolean;
 begin
-  var First:= TRegEx.Match(StripPasCommentsKeepLayout(string.Join(#10, pExample.Code)), RE_FIRST_WORD).Groups[1].Value;
+  var First:= TRegEx.Match(StripPasCommentsKeepLayout(string.Join(#10, pExample.Code)), RE_FIRST_WORD).Value;
   Result:= MatchText(First, ['program', 'unit', 'library', 'package']);
 end;
 

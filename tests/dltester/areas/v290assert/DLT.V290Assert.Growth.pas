@@ -45,6 +45,9 @@ type
     [Test] procedure Index_UnitFinishedByItsInclude_IsRead;
     /// <summary>200 anonymous methods inside each other: linted in time, and the empty range in the innermost one is found.</summary>
     [Test] procedure Lint_NestedAnonymousMethods_Ends;
+    /// <summary>A program file with a control character in a path, a package template and a unit pair that shares 700 constants:
+    /// no rule fails; the switch and the leak report are found below ANSI letters as they are in plain text.</summary>
+    [Test] procedure LintAll_OddFiles_NoRuleIsLost;
     /// <summary>A .pas that is a search result, not a unit: its uses clause holds no file name, and no rule fails on it.</summary>
     [Test] procedure Lint_DamagedUsesClause_NoRuleFails;
   end;
@@ -66,6 +69,7 @@ const
   BRANCHES  = 1200;
   LETTERS   = 200000;
   INNER     = 200;
+  SHARED    = 700;    { constants of one unit, their names together longer than 32767 characters }
   GROWTH_MS = 60000; { CPU time: repaired 13 s (29 s with EurekaLog) for the else-if chain, before 129 s }
   LF        = #10;
   FAULT_ENV = 'DRAGLINT_TEST_FAULT';
@@ -111,6 +115,24 @@ begin
   FFx.Put('inner\Inner.pas', 'unit Inner;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  System.Classes;' + LF + LF + 'implementation' + LF + LF + 'procedure Work;' + LF +
     'var' + LF + '  A: Integer;' + LF + 'begin' + LF + '  A := 1;' + LF + Repeated('TThread.Queue(nil, procedure begin' + LF, INNER) + 'if (A > 5) and (A < 3) then Exit;' + LF +
     Repeated('end);' + LF, INNER) + 'end;' + LF + LF + 'end.' + LF);
+  for var Name: string in ['Ansi', 'Plain'] do
+  begin
+    var Remark: string:= '{ ' + StringOfChar(if Name = 'Ansi' then Char($E9) else 'e', 300) + ' }';
+    FFx.Put('odd\' + Name + '.pas', '');
+    TFile.WriteAllText(FFx.P('odd\' + Name + '.pas'), 'unit ' + Name + ';' + LF + LF + 'interface' + LF + LF + 'procedure One;' + LF + 'procedure Two;' + LF + LF +
+      'implementation' + LF + LF + Remark + LF + LF + 'procedure One;' + LF + 'begin' + LF + 'end;' + LF + LF + '{$B+}' + LF + 'procedure Two;' + LF +
+      'begin' + LF + 'end;' + LF + LF + 'end.' + LF, TEncoding.ANSI);
+    FFx.Put('odd\' + Name + 'Prog.dpr', '');
+    TFile.WriteAllText(FFx.P('odd\' + Name + 'Prog.dpr'), 'program ' + Name + 'Prog;' + LF + LF + Remark + LF + LF + 'begin' + LF +
+      '  ReportMemoryLeaksOnShutdown := True;' + LF + 'end.' + LF, TEncoding.ANSI);
+  end;
+  FFx.Put('odd\Direct.dpk', 'package Direct;' + LF + LF + '{$%TYPE%ONLY}' + LF + LF + 'requires' + LF + '  rtl;' + LF + LF + 'end.' + LF);
+  FFx.Put('odd\Broken.dpr', 'program Broken;' + LF + LF + 'uses' + LF + '  Forms,' + LF + '  Bad in ''BAD'#1'PAS'' {BadForm};' + LF + LF + 'begin' + LF + 'end.' + LF);
+  FFx.Put('odd\Many.pas', 'unit Many;' + LF + LF + 'interface' + LF + LF + 'const' + LF +
+    Repeated('  AQuiteLongNameOfOneConstantInTheUnitManyNumber%d = 1;' + LF, SHARED) + LF + 'implementation' + LF + LF + 'end.' + LF);
+  FFx.Put('odd\Reader.pas', 'unit Reader;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  Many;' + LF + LF + 'function Sum: Integer;' + LF + LF +
+    'implementation' + LF + LF + 'function Sum: Integer;' + LF + 'begin' + LF + '  Result := 0;' + LF +
+    Repeated('  Inc(Result, AQuiteLongNameOfOneConstantInTheUnitManyNumber%d);' + LF, SHARED) + 'end;' + LF + LF + 'end.' + LF);
   FFx.Put('packed\Packed.pas', 'unit Packed;' + LF + LF + 'interface' + LF + LF + 'type' + LF + '  TId = (idA, idB);' + LF + '  TIds = packed set of TId;' + LF + LF +
     'procedure AfterIt(pA: TIds);' + LF + LF + 'implementation' + LF + LF + 'procedure AfterIt(pA: TIds);' + LF + 'begin' + LF + 'end;' + LF + LF + 'end.' + LF);
   FFx.Put('forms\TailUnit.pas', 'unit TailUnit;' + LF + LF + 'interface' + LF + LF + 'uses' + LF + '  System.SysUtils;' + LF + LF + 'procedure InHost;' + LF + LF +
@@ -272,6 +294,25 @@ begin
   var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint', FFx.P('inner\Inner.pas'), '--rule', 'contradictory-condition'], FFx.Work, RUN_MS);
   Assert.Contains(Ran.StdOut, 'contradictory-condition: ', Ran.Both);
   Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
+end;
+
+procedure TDLV290AssertGrowthTest.LintAll_OddFiles_NoRuleIsLost;
+const
+  RULES = 'uses-global-census,directive-not-restored,report-memory-leaks-in-release,thread-loop-without-terminated,form-unit-not-marked,form-mark-without-form-file';
+begin
+  var Db: string:= FFx.Work + '\odd.sqlite';
+  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P('odd'), '--db', Db, '--library-db', 'none'], FFx.Work, RUN_MS);
+  Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
+  Ran:= TDLProcess.Run(TT3.Exe, ['lint-all', '--db', Db, '--library-db', 'none', '--no-reindex', '--jobs', '1', '--enable', RULES,
+    '--output', FFx.Work + '\odd.txt'], FFx.Work, RUN_MS);
+  Assert.DoesNotContain(Ran.Both, 'skipped for');
+  var Report: string:= TFile.ReadAllText(FFx.Work + '\odd.txt');
+  for var Name: string in ['Plain', 'Ansi'] do
+  begin
+    Assert.IsMatch(Name + '\.pas:16:\d+ .*directive-not-restored', Report);
+    Assert.IsMatch(Name + 'Prog\.dpr:6:\d+ .*report-memory-leaks-in-release', Report);
+  end;
+  Assert.Contains(Report, 'uses-global-census: ');
 end;
 
 procedure TDLV290AssertGrowthTest.Lint_DamagedUsesClause_NoRuleFails;

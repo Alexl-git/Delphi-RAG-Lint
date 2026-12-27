@@ -1032,7 +1032,7 @@ const
   MAX_NAME = 200;
 begin
   var LFrom: Integer:= if AAt > MAX_NAME then AAt - MAX_NAME else 1;
-  var Name: string:= TRegEx.Match(Copy(AMasked, LFrom, AAt - LFrom), '(\w+)\s*\^\s*$').Groups[1].Value;
+  var Name: string:= TRegEx.Match(Copy(AMasked, LFrom, AAt - LFrom), '\w+(?=\s*\^\s*$)').Value;
   Result:= (Name <> '') and TRegEx.IsMatch(AMasked, '\b' + Name + '\b[\w\s,]*:\s*(?:P(?:Ole)?Variant\b|\^\s*(?:Ole)?Variant\b)', [roIgnoreCase]);
 end;
 
