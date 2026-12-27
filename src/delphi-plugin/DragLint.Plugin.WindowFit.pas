@@ -79,7 +79,7 @@ function MovedOff(const pBounds, pOther, pWorkArea: TRect; pGap: Integer): TRect
 
 /// <summary>Is this the class of the Help Insight window of RAD Studio?</summary>
 /// <param name="pClass">The class name of a window.</param>
-function IsHelpInsightClass(const pClass: string): Boolean;
+function IsHelpInsightClass(const pClass: string): Boolean;  // dl:ok unused-public-symbol@955a -- REVIEWED 2026-12-26 W5-5: called by DLTester area v290w41, which is not a member of this project
 
 /// <summary>The Help Insight window RAD Studio shows now.</summary>
 /// <returns>Its handle; 0 when there is none.</returns>

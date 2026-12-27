@@ -7111,7 +7111,7 @@ begin
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
 
   BatPath:= TPath.Combine(TPath.GetTempPath, 'drag-lint-autodocument.bat');
-  try TFile.WriteAllText(BatPath, AutoDocumentBatch(DLExe64, Proj, Db, GetActiveProjectPlatform), TEncoding.ANSI); except end;
+  TFile.WriteAllText(BatPath, AutoDocumentBatch(DLExe64, Proj, Db, GetActiveProjectPlatform), TEncoding.ANSI);
   OutPath:= TPath.Combine(TPath.GetTempPath, 'drag-lint-autodocument.txt');
 
   DLT('menu', 'enqueue(autodoc: reindex->document->reindex): ' + BatPath);

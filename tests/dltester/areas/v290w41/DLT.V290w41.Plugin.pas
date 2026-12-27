@@ -35,14 +35,14 @@ type
     [TestCase('noroom', '0,0,1000,800|400,300,100,100|0,0', '|')]
     procedure PopupMovesOffAnotherWindow(const pPopup, pOther, pPlace: string);
     /// <summary>After ExpireAll a file with notes is asked for once more and shows no note until the answer; when the answer
-    /// fails it is asked for at the next occasion. A file whose answer was empty is not asked again.</summary>
+    /// fails it is asked for at the next occasion. A file whose answer was empty is not asked again, and one that holds no
+    /// Pascal code is never asked for.</summary>
     [Test]
     procedure NotesAreAskedAgainAfterAnIndexRun;
     /// <summary>A warning keeps its colour when the theme gives every label the plain text colour, and follows a new theme.</summary>
     [Test]
     procedure WarningKeepsItsColour;
-    /// <summary>The Help Insight window of RAD Studio is found by its class: 13 shows THelpInsightWindowImpl. A hidden one and
-    /// another window are not taken.</summary>
+    /// <summary>The Help Insight window of RAD Studio is found by its class: 13 shows THelpInsightWindowImpl.</summary>
     [Test]
     procedure FindsHelpInsight;
     /// <summary>The question for the new font moves to a monitor with another resolution: no text is cut.</summary>
@@ -166,6 +166,10 @@ begin
     Asked:= 0;
     Populate('uA.pas');
     Assert.AreEqual(1, Asked, 'and the file is asked for again');
+    Populate('report.txt');
+    Assert.AreEqual(1, Asked, 'a text tab has no routines');
+    Populate('Shop.DPR');
+    Assert.AreEqual(2, Asked, 'a project file has');
   finally
     SetCallerCountsHook(nil);
     Cache.Free;
