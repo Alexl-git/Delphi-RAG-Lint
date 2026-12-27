@@ -826,37 +826,30 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [destroy-called-directly](rules#destroy-called-directly) -- bug-patterns, warning
 * [destructor-not-nil-safe](rules#destructor-not-nil-safe) -- resource-lifetime, warning, fixable
 * [destructor-without-override](rules#destructor-without-override) -- resource-lifetime, warning, fixable
-* [dfm-accelerator-twice](rules#dfm-accelerator-twice) -- visual, hint
 * [dfm-action-and-onclick](rules#dfm-action-and-onclick) -- bug-patterns, warning
 * [dfm-caption-cut](rules#dfm-caption-cut) -- visual, hint
 * [dfm-circular-datasource](rules#dfm-circular-datasource) -- bug-patterns, warning
 * [dfm-class-not-component](rules#dfm-class-not-component) -- project-wide, warning
-* [dfm-colour-fixed](rules#dfm-colour-fixed) -- visual, hint
 * [dfm-component-unused](rules#dfm-component-unused) -- dead-code, hint
 * [dfm-conflicting-accelerator](rules#dfm-conflicting-accelerator) -- bug-patterns, info
 * [dfm-conflicting-shortcut](rules#dfm-conflicting-shortcut) -- bug-patterns, warning
 * [dfm-control-field-type-mismatch](rules#dfm-control-field-type-mismatch) -- bug-patterns, warning
-* [dfm-control-outside-parent](rules#dfm-control-outside-parent) -- visual, hint
-* [dfm-control-overlap](rules#dfm-control-overlap) -- visual, info
-* [dfm-controls-same-place](rules#dfm-controls-same-place) -- visual, info
+* [dfm-control-overlap](rules#dfm-control-overlap) -- bug-patterns, info
 * [dfm-default-component-name](rules#dfm-default-component-name) -- structure, hint
 * [dfm-duplicate-binding](rules#dfm-duplicate-binding) -- bug-patterns, warning
-* [dfm-duplicate-tab-order](rules#dfm-duplicate-tab-order) -- visual, info
+* [dfm-duplicate-tab-order](rules#dfm-duplicate-tab-order) -- bug-patterns, info
 * [dfm-event-handler-missing](rules#dfm-event-handler-missing) -- project-wide, warning
 * [dfm-god-handler](rules#dfm-god-handler) -- structure, hint
 * [dfm-hardcoded-credential](rules#dfm-hardcoded-credential) -- security, warning
 * [dfm-hint-inactive](rules#dfm-hint-inactive) -- bug-patterns, hint
 * [dfm-input-control-on-form-root](rules#dfm-input-control-on-form-root) -- structure, hint
 * [dfm-invalid-property-value](rules#dfm-invalid-property-value) -- project-wide, warning
-* [dfm-label-overlap](rules#dfm-label-overlap) -- visual, hint
 * [dfm-master-without-fields](rules#dfm-master-without-fields) -- bug-patterns, warning
-* [dfm-mixed-fonts](rules#dfm-mixed-fonts) -- visual, hint
 * [dfm-password-edit-unmasked](rules#dfm-password-edit-unmasked) -- security, info, fixable
 * [dfm-property-not-declared](rules#dfm-property-not-declared) -- project-wide, warning
 * [dfm-required-field-without-control](rules#dfm-required-field-without-control) -- bug-patterns, warning
-* [dfm-tab-order-not-visual](rules#dfm-tab-order-not-visual) -- visual, hint
+* [dfm-tab-order-not-visual](rules#dfm-tab-order-not-visual) -- bug-patterns, hint
 * [dfm-text-cut](rules#dfm-text-cut) -- visual, hint
-* [dfm-text-low-contrast](rules#dfm-text-low-contrast) -- visual, hint
 * [di-build-missing](rules#di-build-missing) -- dependency-injection, warning
 * [di-captive-dependency](rules#di-captive-dependency) -- dependency-injection, warning
 * [di-duplicate-registration](rules#di-duplicate-registration) -- dependency-injection, warning
@@ -1082,7 +1075,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [is-not-operator](rules#is-not-operator) -- modernize, hint, fixable
 * [is-prefix-not-boolean](rules#is-prefix-not-boolean) -- naming, info
 * [kdf-low-iterations](rules#kdf-low-iterations) -- security, warning
-* [label-accelerator-without-focuscontrol](rules#label-accelerator-without-focuscontrol) -- visual, info
+* [label-accelerator-without-focuscontrol](rules#label-accelerator-without-focuscontrol) -- bug-patterns, info
 * [large-magic-number](rules#large-magic-number) -- bug-patterns, info, fixable
 * [large-stack-local](rules#large-stack-local) -- complexity, info
 * [layering-violation](rules#layering-violation) -- project-wide, warning
