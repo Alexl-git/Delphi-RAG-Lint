@@ -343,7 +343,8 @@ a unit still needs `MStreams`, the unit stays in the `uses` clause.
 
 A run that writes the binary form stops before it writes anything when `uMicObjectBase` still declares `Writer` / `Reader`
 as `abstract` (a class without them could not be created), or when `IMicObject` has no `WriteTo` / `ReadFrom`. Change the
-base unit, or keep the older form with `--stream-form both`.
+base unit, or keep the older form with `--stream-form both`. The two units are looked for in the folders of the run and the
+folder above each; when one is in neither, the output says `not checked:` and names it (`unchecked_base_units` in `--json`).
 
 ### Stored field events in the units: `--field-events on` (2.9)
 
