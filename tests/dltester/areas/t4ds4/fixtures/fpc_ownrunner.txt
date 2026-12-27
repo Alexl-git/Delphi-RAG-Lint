@@ -360,3 +360,5 @@ parameter-always-same-value	tests\dltester\areas\v290newrule29a\DLT.V290newrule2
 dataset-active-in-form	tests\dltester\areas\v290newrule29a\DLT.V290newrule29a.Rules.pas
 form-unit-not-marked	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
 form-mark-without-form-file	tests\dltester\areas\v290w43\DLT.V290w43.Rules.pas
+dfm-text-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas
+dfm-caption-cut	tests\dltester\areas\v300formv6\DLT.V300formv6.Cut.pas

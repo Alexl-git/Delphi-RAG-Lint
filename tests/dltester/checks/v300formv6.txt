@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV300VisualCutTest.CaptionCut
+TDLTV300VisualCutTest.DefaultStyleController
+TDLTV300VisualCutTest.LineOfTheObject
+@TDLTV300VisualCutTest.Messages
+	.Aligned
+	.Font
+	.Lines
+	.Rows
+	.Width
+TDLTV300VisualCutTest.OffAndVisual
+TDLTV300VisualCutTest.TextCut

@@ -79,7 +79,7 @@ type
     /// <summary>Number of lines.</summary>
     Lines: Integer;
     /// <summary>The pixels that are really drawn, relative to the left top corner of the text box. Empty for blanks. A slanted or
-    /// wide character can lie outside the text box.</summary>
+    /// wide character can lie outside the text box. The soft edge of a character does not count.</summary>
     Ink: TRect;
     /// <summary>May the numbers be used?</summary>
     /// <returns>True for vtMeasured.</returns>
@@ -240,14 +240,22 @@ begin
   end;
 end;
 
-{ The smallest rectangle around the pixels that are not 0; empty when there are none. }
+{ White on black: is at least half of the pixel drawn? The rest is the soft edge of a character, which nobody misses. }
+function IsInk(pPixel: Cardinal): Boolean;
+const
+  HALF = 3 * 128;
+begin
+  Result:= GetRValue(pPixel) + GetGValue(pPixel) + GetBValue(pPixel) >= HALF;
+end;
+
+{ The smallest rectangle around the drawn pixels; empty when there are none. }
 function InkOf(pBits: PCardinal; pWidth, pHeight: Integer): TRect;
 begin
   Result:= TRect.Create(pWidth, pHeight, 0, 0);
   for var Y:= 0 to pHeight - 1 do
     for var X:= 0 to pWidth - 1 do
     begin
-      if pBits^ <> 0 then
+      if IsInk(pBits^) then
       begin
         Result.Left:= Min(Result.Left, X);
         Result.Top:= Min(Result.Top, Y);

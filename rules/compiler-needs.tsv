@@ -136,6 +136,7 @@ destructor-without-override	0	any
 dfm-action-and-onclick	0	any
 dfm-circular-datasource	0	any
 dfm-class-not-component	0	any
+dfm-caption-cut	0	any
 dfm-component-unused	0	any
 dfm-conflicting-accelerator	0	any
 dfm-conflicting-shortcut	0	any
@@ -155,6 +156,7 @@ dfm-password-edit-unmasked	0	any
 dfm-property-not-declared	0	any
 dfm-required-field-without-control	0	any
 dfm-tab-order-not-visual	0	any
+dfm-text-cut	0	any
 di-build-missing	0	any
 di-captive-dependency	0	any
 di-duplicate-registration	0	any

@@ -584,7 +584,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "282c3c61a5650ea77a0c7b7e1e8d5fbb1a0309ef8c88b5c67939080f1a352827",
+    "hash": "31695cddd164b44097873c262beb33b653b2949bd6de31d127c4023abc2fd963",
     "version": "2.8.0"
   },
   "features/fix-all-reliability.md": {
@@ -592,7 +592,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "e81557c5e37857e84ac3a6db7f8c4b017a445eb9751a6a077ff3458e2686ce7f",
+    "hash": "86236f98ae810a5b61e545e44c640199e1aacb00888e694f751905c39c1c4dbb",
     "version": "2.8.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -1412,7 +1412,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "138036fe7ef84c66b439b00aa8557e7f0a5e5fbb5cf6c11ccee0c394ac8a96a1",
+    "hash": "8eabf49ac84e417bbd37bb42650a1a3f7258a13881182ff4c73d1691569b5dc6",
     "version": "2.8.0"
   },
   "features/team-export.md": {
@@ -1923,6 +1923,10 @@
     "hash": "3d2bebdfe68b9eb2de26d15b9119c182e66ba62b32288b46637d1a6602998ccf",
     "version": "2.8.0"
   },
+  "features/v300-visual-cut.md": {
+    "hash": "e9cd18f6a1d5352021152531a5331012152302a8069efbafcbed343e6950f7fa",
+    "version": "2.8.0"
+  },
   "features/verify-before-write.md": {
     "hash": "7fd72bf65713a34cbaea3525bd14135cbf2893d4a08b61c77fd9d4a1b840bdcd",
     "version": "2.7.0"
@@ -1936,11 +1940,11 @@
     "version": "2.7.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "ce2c49f2e911db45af0033e5255bcd80f254947dbf3ac08e7307d583d42f313f",
+    "hash": "08d0da7ccf8238c88ca42189e9471c42261f5d617c113fd95adb2fc6a968346c",
     "version": "2.8.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "188c7dae7c3fae89c6abf61e5f816c6e551d5512a44a5c83b2da1da6b4e4094b",
+    "hash": "3e435fdd325cdd3eaa8f10a6b0871167f4546ec6d6caaf78562d01733b303d6b",
     "version": "2.8.0"
   },
   "features/wiki-blocks-authoring.md": {

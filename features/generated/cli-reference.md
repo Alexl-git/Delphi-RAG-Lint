@@ -2081,6 +2081,7 @@ Described in:
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
 * [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 * [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
+* [Texts that do not fit their control (two rules)](../../docs/wiki/visual-cut.md)
 
 ### lint-project
 
