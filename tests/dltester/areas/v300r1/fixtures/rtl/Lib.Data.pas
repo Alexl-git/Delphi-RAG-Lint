@@ -24,9 +24,11 @@ type
   public
     constructor Create;
   end;
+const
+  Blank = 0;
 implementation
 constructor TLibBag.Create;
 begin
-  FCount:= 1;
+  FCount:= FCount + 1;
 end;
 end.

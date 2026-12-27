@@ -26451,6 +26451,9 @@ procedure TSQLiteSymbolStore.ResolveHelpers;
   never has heritage text (Delphi disallows record ancestors, and TryWalkHelper
   is the ONLY emitter that ever populates Heritage on a helper-shaped symbol),
   so is_helper is the load-bearing predicate here, not a redundant filter. }
+const
+  { what a helper can be for: a property or a variable of the name is no target }
+  HELPED_KINDS_SQL = '(''class'', ''interface'', ''record'', ''type'', ''enum'', ''classref'', ''form'')';
 type
   THelperRow = record Id, FileId: Int64; Kind, TName: string; end;
 var
@@ -26515,10 +26518,10 @@ begin
       Q.Next;
     end;
     Q.Close;
-    { 2. candidate type symbols (any kind) of those names only -- 2.1 FACTSPEED3: was every symbol of the index
+    { 2. candidate type symbols of those names only -- 2.1 FACTSPEED3: was every symbol of the index
       (2.3M rows on the library for a few hundred helpers). Only a UNIQUE candidate is ever taken (step 4), so the
       order within a name does not matter; NOCASE folds ASCII case exactly as the LowerCase key does. }
-    Q.SQL.Text:= 'SELECT id, file_id FROM symbols WHERE name = :n COLLATE NOCASE AND kind IS NOT NULL';
+    Q.SQL.Text:= 'SELECT id, file_id FROM symbols WHERE name = :n COLLATE NOCASE AND kind IN ' + HELPED_KINDS_SQL;
     for var Pair in NameToCands do
     begin
       Q.ParamByName('n').AsWideString:= Pair.Key;  // dl:ok field-by-name-in-loop@ebeb -- REVIEWED 2026-12-20 INT21: one lookup per helper target name (about 243 on the library) on the nocase index

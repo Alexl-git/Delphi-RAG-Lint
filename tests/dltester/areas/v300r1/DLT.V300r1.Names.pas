@@ -94,6 +94,13 @@ const
   CT_REACH: TArray<string> = [
     'reach-unused-unit=UseLib lkSecond Lib.Data.TLibKind.lkSecond',
     'reach-used-unit=UseFar lkSecond Far.TFarFlags.lkSecond'];
+  { UseHelped.pas: a helper for an alias of a library type reaches the members of that type; the value of a scoped enum has no
+    bare name; the third class has a property of the helped name }
+  CT_HELPED: TArray<string> = [
+    'helped-alias=20 Blank Lib.Vals.TLibVal.Blank',
+    'helped-member=24 Value Lib.Data.TLibGauge.Value',
+    'helped-scoped=24 Blank Lib.Data.Blank'];
+  CT_TARGET: TArray<string> = ['helped-target=TLibGauge -'];
   { the values of a list written at a field stand beside the record or class, as dcc32 37.0 compiles them }
   CT_INLINE: TArray<string> = [
     'inline-enum=12 moTwo Modes.TRec.Mode.moTwo',
@@ -180,6 +187,9 @@ begin
   CheckFolder('routine', CT_ROUTINE);
   CheckFolder('unknown', CT_UNKNOWN);
   CheckFolder('inline', CT_INLINE);
+  CheckFolder('helped', CT_HELPED);
+  CheckRows(AFx, 'helped.sqlite', 'SELECT ''['' || h.target_name || '' '' || COALESCE(s.kind, ''-'') || '']'' AS r FROM type_helpers h ' +
+    'LEFT JOIN symbols s ON s.id = h.target_symbol_id', CT_TARGET);
   AFx.Run(['index', AFx.P('reach'), '--db', AFx.P('reach.sqlite'), '--deep', '--library-db', AFx.P('rtl.sqlite')]);
   CheckRows(AFx, 'reach.sqlite', 'SELECT ''['' || CASE WHEN f.path LIKE ''%UseLib%'' THEN ''UseLib '' ELSE ''UseFar '' END || r.name_text || '' '' || ' +
     'COALESCE(s.qualified_name, r.external_target, ''-'') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id ' +
@@ -277,7 +287,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v300r1names');
   try
-    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names', 'libmember', 'routine', 'unknown', 'inline', 'reach', 'fields'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['alias', 'rtl', 'helper', 'both', 'line', 'same', 'names', 'libmember', 'routine', 'unknown', 'inline', 'helped', 'reach', 'fields'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckAlias(Fx);
     CheckHelper(Fx);
     CheckNearer(Fx);
@@ -302,7 +312,7 @@ end;
 
 initialization
   TC4Registry.Add('V300r1NamesCheck', IdsOf(CT_ALIAS) + ['alias-query'] + IdsOf(CT_HELPER) + IdsOf(CT_BOTH) + IdsOf(CT_LINE) +
-    IdsOf(CT_LIBMEMBER) + IdsOf(CT_ROUTINE) + IdsOf(CT_UNKNOWN) + IdsOf(CT_INLINE) + IdsOf(CT_REACH) + IdsOf(CT_FIELDS) + IdsOf(CT_MAKER) + CT_LINT + CT_ENCODINGS + CT_WIDE);
+    IdsOf(CT_LIBMEMBER) + IdsOf(CT_ROUTINE) + IdsOf(CT_UNKNOWN) + IdsOf(CT_INLINE) + IdsOf(CT_HELPED) + IdsOf(CT_TARGET) + IdsOf(CT_REACH) + IdsOf(CT_FIELDS) + IdsOf(CT_MAKER) + CT_LINT + CT_ENCODINGS + CT_WIDE);
   TDUnitX.RegisterTestFixture(TDLTV300r1NamesTest);
 
 end.

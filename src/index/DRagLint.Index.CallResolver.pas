@@ -20272,6 +20272,16 @@ begin
     end;
   for var A: TTypeAncestor in AncestorsOf(ATypeId) do
     if not A.Resolved then Exit(A.Name);
+  { 2.10: a helper for a type of the project goes on where that type goes on: at the library type behind an alias, or at the
+    library ancestor of a class }
+  var Mine: TSymbol:= SymbolById(ATypeId);
+  if not Mine.IsHelper then Exit;
+  { the last name, without its unit and its type arguments; helper parents stand before it }
+  var Name: string:= Trim(Mine.Heritage.Split(['<'])[0]);
+  Name:= Trim(Copy(Name, LastDelimiter(',.', Name) + 1, MaxInt));
+  if Name = '' then Exit;
+  var Target: Int64:= ResolveTypeNameInScope(Name, Mine.FileId, Mine.ParentId);
+  if (Target > 0) and (Target <> ATypeId) then Result:= FirstUnresolvedAncestorName(Target);
 end;
 
 function TCallResolver.ChainDeclaresName(ATypeId: Int64; const AName: string): Boolean;
