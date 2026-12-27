@@ -1973,6 +1973,7 @@ Described in:
 * [Files under a lock or in frequent events, old names in comments (three rules)](../../docs/wiki/fact-rules.md)
 * [Names, parameters, calls and directives of one unit: seven rules (OFF)](../../docs/wiki/local-rules.md)
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
+* [Half-filled records, code page texts, comments in forms: six rules](../../docs/wiki/own-fault-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -2127,6 +2128,7 @@ Described in:
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
 * [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 * [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
+* [Half-filled records, code page texts, comments in forms: six rules](../../docs/wiki/own-fault-rules.md)
 * [Texts that do not fit their control (two rules)](../../docs/wiki/visual-cut.md)
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
 * [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)

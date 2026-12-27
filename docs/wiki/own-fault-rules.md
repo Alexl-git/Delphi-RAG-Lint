@@ -11,12 +11,12 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 
 | Rule | Severity | Default | Reports | Runs in |
 |---|---|---|---|---|
-| `result-record-field-not-set` | warning | @D1 | a function returns a record with a field it did not set, and other code reads that field | `lint-all` |
-| `modal-window-in-synchronize` | warning | @D2 | code given to `Synchronize` or `Queue` opens a window that waits for the user | `lint-all` |
-| `dataset-event-reenters` | warning | @D3 | an event of a dataset makes the dataset fire the same event again | `lint-all` |
-| `regex-compiled-per-call` | hint | @D4 | a routine compiles a constant pattern in every call, and a loop calls that routine | `lint-all` |
-| `non-ascii-literal-in-ansi-file` | warning | @D5 | a text with a character outside ASCII in a file that is neither UTF-8 nor marked | `lint`, `lint-all` |
-| `comment-in-form-file` | error | @D6 | a comment in a text form file | `lint`, `lint-all` |
+| `result-record-field-not-set` | warning | **ON** | a function returns a record with a field it did not set, and other code reads that field | `lint-all` |
+| `modal-window-in-synchronize` | warning | OFF | code given to `Synchronize` or `Queue` opens a window that waits for the user | `lint-all` |
+| `dataset-event-reenters` | warning | OFF | an event of a dataset makes the dataset fire the same event again | `lint-all` |
+| `regex-compiled-per-call` | hint | OFF | a routine compiles a constant pattern in every call, and a loop calls that routine | `lint-all` |
+| `non-ascii-literal-in-ansi-file` | warning | **ON** | a text with a character outside ASCII in a file that is neither UTF-8 nor marked | `lint`, `lint-all` |
+| `comment-in-form-file` | error | **ON** | a comment in a text form file | `lint`, `lint-all` |
 
 ## result-record-field-not-set
 
@@ -74,7 +74,9 @@ computer; leave the rule off there.
 
 ## comment-in-form-file
 
-@FORMTEXT
+The form file format has no comments. `//`, `{ }` and `(* *)` stop the build with "E2161 Error: RLINK32: Error opening file" and the name of the form
+file, without a line, and Delphi cannot open the form. All three forms were tried with the 64-bit compiler, behind a value and on a line of
+their own. One finding for each file, on the first comment, with the number of lines that have one.
 
 A form file that begins with `{$IFDEF` or holds one is a template and is silent.
 

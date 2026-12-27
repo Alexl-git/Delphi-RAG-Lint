@@ -503,6 +503,57 @@ begin
 end;
 ```
 
+## result-record-field-not-set
+
+A function returns a record with a number, Boolean, enumeration, pointer or object field it did not set, and code of the project reads that field; lint-all only
+
+The compiler warns when a function sets no field at all; one field is enough to silence it. The others keep what was on the stack, so the caller sees a count that changes from run to run.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TSearchAnswer = record
+    IsFound: Boolean;
+    Position: Integer;
+  end;
+
+function FindText(const AText, APart: string): TSearchAnswer;
+begin
+  Result.IsFound := Pos(APart, AText) > 0;
+  if Result.IsFound then
+    Result.Position := Pos(APart, AText);
+end;
+
+function NextStart(const AText, APart: string): Integer;
+begin
+  Result := FindText(AText, APart).Position + 1;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TSearchAnswer = record
+    IsFound: Boolean;
+    Position: Integer;
+  end;
+
+function FindText(const AText, APart: string): TSearchAnswer;
+begin
+  Result.Position := Pos(APart, AText);
+  Result.IsFound := Result.Position > 0;
+end;
+
+function NextStart(const AText, APart: string): Integer;
+begin
+  Result := FindText(AText, APart).Position + 1;
+end;
+```
+
 ## used-before-assignment
 
 Variable used before assignment: no path to the use assigns it; with an index (ref\_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)

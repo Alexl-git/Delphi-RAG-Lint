@@ -1126,6 +1126,73 @@ begin
 end;
 ```
 
+## comment-in-form-file
+
+A comment in a text form file: the format has none, and the build stops without naming the line
+
+Form files know no comments. The build ends with "Error opening file" and the name of the form, without a line, and Delphi cannot open the form. Write the note into the unit.
+
+Default: ON, error.
+
+**Wrong**
+
+```pascal
+unit OrderNote;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TOrderNoteForm = class(TForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderNoteForm: TOrderNoteForm
+  Caption = 'Note'
+  ClientHeight = 200 // room for the long note
+  ClientWidth = 400
+end
+```
+
+**Right**
+
+```pascal
+unit OrderNote;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  // The form file gives it a height of 200: room for the long note
+  TOrderNoteForm = class(TForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderNoteForm: TOrderNoteForm
+  Caption = 'Note'
+  ClientHeight = 200
+  ClientWidth = 400
+end
+```
+
 ## compare-result-equals-literal
 
 The CompareStr family returns any positive or negative value, not only 1 and -1: comparing the result with 1 / -1 misses most results. Test the sign (> 0, \< 0) instead.
@@ -1878,6 +1945,90 @@ begin
   ATable.FieldByName('NAME').AsString := AName;
   ATable.Post;
 end;
+```
+
+## dataset-event-reenters
+
+An event of a dataset makes the dataset fire the same event again (Post in BeforePost, a move in AfterScroll), or moves or edits it in OnCalcFields; lint-all only
+
+Post fires AfterPost, and the handler posts again. The program stops with a stack overflow, or the record is saved many times. Set the value in BeforePost, before the record is written.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit OrderData;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Data.DB, Datasnap.DBClient;
+
+type
+  TOrderForm = class(TForm)
+    Orders: TClientDataSet;
+    procedure OrdersAfterPost(DataSet: TDataSet);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OrdersAfterPost(DataSet: TDataSet);
+begin
+  DataSet.Edit;
+  DataSet.FieldByName('STATE').AsString := 'saved';
+  DataSet.Post;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  object Orders: TClientDataSet
+    AfterPost = OrdersAfterPost
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit OrderData;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Data.DB, Datasnap.DBClient;
+
+type
+  TOrderForm = class(TForm)
+    Orders: TClientDataSet;
+    procedure OrdersBeforePost(DataSet: TDataSet);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OrdersBeforePost(DataSet: TDataSet);
+begin
+  DataSet.FieldByName('STATE').AsString := 'saved';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  object Orders: TClientDataSet
+    BeforePost = OrdersBeforePost
+  end
+end
 ```
 
 ## dataset-loop-without-disablecontrols
