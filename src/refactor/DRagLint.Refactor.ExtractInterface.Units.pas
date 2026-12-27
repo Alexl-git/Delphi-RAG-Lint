@@ -331,6 +331,42 @@ begin
   var Why: string;
   Result:= AddDprCreateForm(pText, pClass, pVar, pAfterVar, pEol, pNew, Why);
 end;
+
+// The start offset (1-based) of every line of pText and, last, the offset behind it. The lines are those of a TStringList whose
+// LineBreak is pEol: #13#10, #10 and #13 each end one when pEol is #13#10, else only pEol does.
+function LineStarts(const pText, pEol: string): TArray<Integer>;
+begin
+  var Starts:= TList<Integer>.Create;
+  try
+    var At:= 1;
+    while At <= Length(pText) do
+    begin
+      Starts.Add(At);
+      while (At <= Length(pText)) and (pText[At] <> #10) and ((pText[At] <> #13) or (pEol <> sLineBreak)) do Inc(At);
+      if (At < Length(pText)) and (pText[At] = #13) and (pText[At + 1] = #10) then Inc(At);
+      Inc(At);
+    end;
+    Starts.Add(Length(pText) + 1);
+    Result:= Starts.ToArray;
+  finally
+    Starts.Free;
+  end;
+end;
+
+// pOld with the lines that differ from pLines replaced; every other line keeps the line end it has.
+function WithChangedLines(const pOld, pEol: string; const pOldLines: TArray<string>; pLines: TStringList): string;
+begin
+  var Head:= 0;
+  while (Head < Length(pOldLines)) and (Head < pLines.Count) and (pOldLines[Head] = pLines[Head]) do Inc(Head);
+  var Tail:= 0;
+  while (Tail < Length(pOldLines) - Head) and (Tail < pLines.Count - Head)
+    and (pOldLines[High(pOldLines) - Tail] = pLines[pLines.Count - 1 - Tail]) do Inc(Tail);
+  var Starts:= LineStarts(pOld, pEol);
+  Result:= Copy(pOld, 1, Starts[Head] - 1);
+  for var I:= Head to pLines.Count - 1 - Tail do Result:= Result + pLines[I] + pEol;
+  Result:= Result + Copy(pOld, Starts[Length(pOldLines) - Tail], MaxInt);
+end;
+
 function AddToSectionUses(const pText, pEol: string; pLine: Integer; const pUnit: string; out pNew: string): Boolean;
 begin
   pNew:= pText;
@@ -338,10 +374,10 @@ begin
   try
     L.LineBreak:= pEol;
     L.Text:= pText;
-    L.TrailingLineBreak:= EndsStr(pEol, pText);
+    var Old:= L.ToStringArray;
     { the unit is new, so it is listed nowhere: False is a program without a uses clause }
     Result:= AddToUses(L, SectionNameOf(L, pLine - 1), pUnit);
-    if Result then pNew:= L.Text;
+    if Result then pNew:= WithChangedLines(pText, pEol, Old, L);
   finally
     L.Free;
   end;
@@ -357,6 +393,8 @@ begin
   var Tail:= 0;
   while (Tail < Length(A) - Head) and (Tail < Length(B) - Head) and (A[High(A) - Tail] = B[High(B) - Tail]) do Inc(Tail);
   Result.Line:= Head + 1;
+  { a text with both line ends: a piece between two #13#10 can hold lines that end with #10 }
+  for var I:= 0 to Head - 1 do Inc(Result.Line, A[I].CountChar(#10));
   Result.Before:= String.Join(pEol, Copy(A, Head, Length(A) - Head - Tail));
   Result.After:= String.Join(pEol, Copy(B, Head, Length(B) - Head - Tail));
 end;

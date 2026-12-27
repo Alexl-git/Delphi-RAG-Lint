@@ -1156,6 +1156,7 @@ begin
     if not Ancestor(O, 'declVars').IsNull then Exit;         { a nested routine re-declares the name }
     if not DeadAssignment(AFx, AFinding, Row(O) + 1, Col(O) + 1, S) then Exit;
     if not DropStmt(AFx, S, E) then Exit;
+    if E.Kind = tekDeleteLines then E.Line:= RowWithComment(AFx, S) + 1;
     AEdits:= AEdits + [E];
   end;
   Result:= True;
