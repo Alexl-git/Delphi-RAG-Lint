@@ -66,7 +66,7 @@ type
     FNotJudged: TDictionary<string, TVisualNotJudged>;
     class function KeyOf(const pRule: string; pObjNo: Integer): string; static;
   public
-    /// <summary>Makes an empty answer.</summary>
+    /// <summary>Constructor: creates an empty answer.</summary>
     constructor Create;
     /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
