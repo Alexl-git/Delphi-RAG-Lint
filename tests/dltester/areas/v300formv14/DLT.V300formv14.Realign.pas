@@ -366,6 +366,8 @@ begin
     var Changes:= ChangesOf(Plan, Name);
     Assert.IsTrue(Length(Changes) > 0, Name + ' was changed');
     var Difference:= LiveDifference(TDLPaths.Repo(FIXTURE + '\' + APP + '\' + Name + '.dfm'), TPath.Combine(Folder, Name + '.dfm'), Changes);
+    Assert.AreNotEqual('', LiveDifference(TDLPaths.Repo(FIXTURE + '\' + APP + '\' + Name + '.dfm'), TPath.Combine(Folder, Name + '.dfm'), Copy(Changes, 1)),
+      'control: a change that is not in the plan is seen');
     if Difference <> '' then
       Wrong:= Wrong + sLineBreak + Name + Difference;
   end;

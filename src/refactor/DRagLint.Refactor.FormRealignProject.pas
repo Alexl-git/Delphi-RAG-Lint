@@ -60,7 +60,6 @@ uses
   System.Math,
   System.StrUtils,
   DRagLint.Index.Freshness,
-  DRagLint.Report.FormTree,
   DRagLint.V270.Support,
   DRagLint.V300.VisualCut,
   DRagLint.V300.VisualRun,
@@ -75,12 +74,13 @@ const
   SELF_NAME = 'self';
   { no edit of one line is higher with a font of up to 18 points }
   EDIT_HEIGHT = 40;
+  USUAL_HEIGHT = 24;
   PLACE_NAMES: array[0..5] of string = ('left', 'top', 'width', 'height', 'align', 'anchors');
   SCALING: array[0..3] of string = ('scaleby', 'scaleforppi', 'changescale', 'scalecontrols');
   FORM_SIZE: array[0..5] of string = ('width', 'height', 'clientwidth', 'clientheight', 'setbounds', 'boundsrect');
   { written without a name in front, these are the form's own place on the screen unless a with statement is around them }
   FORM_PLACE: array[0..2] of string = ('left', 'top', 'parent');
-  SETS_FORM = 'it sets for the form ';
+  OF_FORM = ' of the form';
   LIST_OF_CONTROLS: array[0..1] of string = ('controls[', 'components[');
   TURNED: array[0..1] of string = ('Angle', 'Properties.Angle');
   { what a label can run under }
@@ -141,6 +141,7 @@ type
     FIsOurs: TPredicate<string>;
     FPlans: TList<TRealignFormPlan>;
     procedure PlanForm(const pForm: TVisualForm);
+    function DrawnBox(const pForm: TVisualForm; const pObj: TVisualObject; out pBox: TRect; out pOrigin: TPoint): Boolean;
     function PictureOf(const pForm: TVisualForm; const pPlan: TRealignPlan): TRealignPicture;
   public
     constructor Create(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>);
@@ -251,7 +252,7 @@ begin
   if OfForm then
   begin
     if MatchStr(pWrite.Name, FORM_SIZE) then
-      Result:= SETS_FORM + pWrite.Name
+      Result:= 'it sets ' + pWrite.Name + OF_FORM
     else if (Target = '') and (not MatchStr(pWrite.Name, FORM_PLACE) or InWith(pWrite)) then
       Result:= 'it sets ' + pWrite.Name + ' of the form or, in a with statement, of a control';
     Exit;
@@ -284,11 +285,12 @@ begin
     if (Item.Name <> 'parent') or (Item.Receiver <> pWrite.Receiver) then
       Continue;
     var Code:= FIndex.TextOf(Item.FilePath).CodeOf(Item.Line, Item.Line);
-    var Value:= LowerCase(Copy(Code, Pos(ASSIGN, Code) + ASSIGN.Length, MaxInt)).Split([';'])[0].Trim;
+    var Parts:= LowerCase(Code).Split([ASSIGN, ';']);
+    var Value:= if Length(Parts) > 1 then Parts[1].Trim else '';
     if Value.StartsWith(SELF_NAME + '.') then
       Value:= Value.Substring(SELF_NAME.Length + 1);
     var Home:= if (Value = SELF_NAME) or SameText(Value, pForm.Root.ObjName) then pForm.Root else ControlNamed(pForm, Value);
-    if (Pos(ASSIGN, Code) = 0) or (Home = nil) then
+    if Home = nil then
     begin
       Result:= nil;
       Exit;
@@ -308,7 +310,7 @@ begin
   if SameText(pWrite.Target, pForm.Root.ObjName) then
   begin
     if MatchStr(pWrite.Name, FORM_SIZE) or MatchStr(pWrite.Name, SCALING) then
-      Result:= pWrite.Name + ' of the form';
+      Result:= pWrite.Name + OF_FORM;
     Exit;
   end;
   pControl:= ControlNamed(pForm, pWrite.Target);
@@ -336,7 +338,7 @@ begin
         if What = '' then
           Continue;
         Placed.Sentence:= Format('the code of %s decides where controls are: %s', [Name, What]);
-        if What.StartsWith(SETS_FORM) then
+        if What.EndsWith(OF_FORM) then
         begin
           FSized:= Placed.Sentence;
           Continue;
@@ -365,8 +367,11 @@ begin
         if What = '' then
           Continue;
         Placed.Sentence:= Format('%s sets %s', [ExtractFileName(Pair.Key), What]);
-        if Placed.Obj = nil then
-          Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
+        if What.EndsWith(OF_FORM) then
+        begin
+          FSized:= Placed.Sentence;
+          Continue;
+        end;
         FPlaced.Add(Placed);
       end;
 end;
@@ -643,7 +648,7 @@ end;
 
 function IsDrawn(const pObj: TVisualObject; const pPages: TDictionary<TVisualObject, TVisualObject>): Boolean;
 begin
-  Result:= (pObj.Shown = vsShown) and pObj.OnForm.Known;
+  Result:= pObj.Shown = vsShown;
   var Up:= pObj;
   while Result and (Up.Parent <> nil) do
   begin
@@ -652,6 +657,37 @@ begin
       Result:= pPages.TryGetValue(Up.Parent, Page) and (Page = Up);
     Up:= Up.Parent;
   end;
+end;
+
+{ Where the client area of the parent starts on the form; seen from the control or from one beside it. }
+function OriginOf(const pObj: TVisualObject; out pOrigin: TPoint): Boolean;
+begin
+  var Around: TArray<TVisualObject>:= [pObj];
+  Around:= Around + pObj.Parent.Children.ToArray;
+  for var Child in Around do
+    if Child.OnForm.Known and Child.Bounds.Known then
+    begin
+      pOrigin:= Child.OnForm.Rect.TopLeft - Child.Bounds.Rect.TopLeft;
+      Exit(True);
+    end;
+  Result:= False;
+end;
+
+{ The place of a control in the picture. A height the form file does not store is drawn as the one of a usual edit. }
+function TProject.DrawnBox(const pForm: TVisualForm; const pObj: TVisualObject; out pBox: TRect; out pOrigin: TPoint): Boolean;
+begin
+  pOrigin:= TPoint.Zero;
+  pBox:= pObj.OnForm.Rect;
+  if pObj.Parent = nil then
+    Exit(pObj.OnForm.Known);
+  var Real:= FHost.PlaceOf(pForm, pObj);
+  if not Real.Known or not OriginOf(pObj, pOrigin) then
+    Exit(pObj.OnForm.Known);
+  pBox:= Real.Rect;
+  if Real.Why <> '' then
+    pBox.Height:= Min(pBox.Height, USUAL_HEIGHT);
+  pBox.Offset(pOrigin);
+  Result:= True;
 end;
 
 function TProject.PictureOf(const pForm: TVisualForm; const pPlan: TRealignPlan): TRealignPicture;
@@ -664,22 +700,15 @@ begin
       Changed.AddOrSetValue(Change.Key, True);
     for var Obj in pForm.Objects do
     begin
-      if not IsDrawn(Obj, Pages) then
-        Continue;
       var Shape:= Default(TRealignShape);
+      var Origin: TPoint;
+      if not IsDrawn(Obj, Pages) or not DrawnBox(pForm, Obj, Shape.Box, Origin) then
+        Continue;
       Shape.Key:= Obj.Key;
-      Shape.Box:= Obj.OnForm.Rect;
       Shape.Look:= LookOf(Obj);
       Shape.Changed:= Changed.ContainsKey(Obj.Key);
-      if Obj.Bounds.Known and (Obj.Parent <> nil) then
+      if Obj.Parent <> nil then
       begin
-        var Origin:= Shape.Box.TopLeft - Obj.Bounds.Rect.TopLeft;
-        var Real:= FHost.PlaceOf(pForm, Obj);
-        if Real.Known then
-        begin
-          Shape.Box:= Real.Rect;
-          Shape.Box.Offset(Origin);
-        end;
         var Place:= FRun.PlaceOf(pForm, Obj);
         if Place.Known then
         begin

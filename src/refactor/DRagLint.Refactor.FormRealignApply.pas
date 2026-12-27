@@ -7,19 +7,11 @@ interface
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.DfmWrite, // the output record and the all-or-nothing writer
   DRagLint.Refactor.FormRealign;
 
 type
   /// <summary>A form that cannot be written, or a run that cannot be taken back; the message names the file and the reason.</summary>
   ERealignWrite = class(Exception);
-
-/// <summary>The new content of the form files.</summary>
-/// <param name="pPlans">The plans; a plan without changes gives no output.</param>
-/// <returns>One output for every form that changes.</returns>
-/// <exception cref="ERealignWrite">A file does not have the numbers the plan was made from, or Delphi could not read the result.</exception>
-/// <remarks>Reads the files, writes nothing.</remarks>
-function RealignOutputs(const pPlans: TArray<TRealignPlan>): TArray<TDfmwOutput>;
 
 /// <summary>Writes the forms, all or none, reads them again and compares every value with the plan.</summary>
 /// <param name="pPlans">The plans.</param>
@@ -43,6 +35,7 @@ uses
   System.IOUtils,
   System.JSON,
   DRagLint.Core.JsonFile,
+  DRagLint.FieldRepo.DfmWrite, // the output record and the all-or-nothing writer
   DRagLint.Refactor.DfmValueEdit,
   DRagLint.Visual.Model;
 
@@ -77,6 +70,7 @@ begin
   end;
 end;
 
+{ The new content of every form that changes. Reads the files, writes nothing. }
 function RealignOutputs(const pPlans: TArray<TRealignPlan>): TArray<TDfmwOutput>;
 begin
   Result:= nil;
@@ -102,7 +96,7 @@ begin
       Output.NewBytes:= EditDfmValues(Output.OldBytes, Edits);
     except
       on E: Exception do
-        raise ERealignWrite.CreateFmt('%s: %s', [Plan.Path, E.Message]);
+        Exception.RaiseOuterException(ERealignWrite.CreateFmt('%s: %s', [Plan.Path, E.Message]));
     end;
     if not IsBinary(Output.OldBytes) then
     begin
@@ -202,7 +196,7 @@ begin
     on E: Exception do
     begin
       WriteOutputs(Reversed(Outputs));
-      raise ERealignWrite.Create(E.Message + '; the files have their old bytes again');
+      Exception.RaiseOuterException(ERealignWrite.Create(E.Message + '; the files have their old bytes again'));
     end;
   end;
 end;

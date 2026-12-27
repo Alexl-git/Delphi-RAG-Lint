@@ -229,7 +229,7 @@ type
     Prop: TVisualProp;
   end;
 
-  TPlanner = class
+  TPlanner = class // dl:ok high-response -- REVIEWED 2026-12-27 FORM-V14: one attempt shares its steps, places and rooms; most calls are rectangle helpers
   strict private
     FForm: TVisualForm;
     FHost: IRealignHost;
@@ -265,7 +265,6 @@ type
     function NewOverlap(const pParent: TVisualObject): Boolean;
     procedure RememberPlaces;
     function TryWay(const pNeed: TRealignNeed; const pWay: TRealignWay; const pKnown: TStrings): Boolean;
-    function ItemOf(const pNeed: TRealignNeed): TRealignItem;
   public
     constructor Create(const pForm: TVisualForm; const pHost: IRealignHost; const pLimits: TRealignLimits);
     destructor Destroy; override;
@@ -362,6 +361,12 @@ end;
 function AreaOf(const pRect: TRect): Integer;
 begin
   Result:= if pRect.IsEmpty then 0 else pRect.Width * pRect.Height;
+end;
+
+{ Lies one of the two completely on the other? }
+function IsInside(const pA, pB: TRect): Boolean;
+begin
+  Result:= pA.Contains(pB) or pB.Contains(pA);
 end;
 
 { ---------- controls ---------- }
@@ -545,7 +550,7 @@ begin
 end;
 
 { Gives a control room for pPixels more, and with pResize the size. Moves 1 to 4. }
-function TPlanner.Extend(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pResize: Boolean): Boolean;
+function TPlanner.Extend(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pResize: Boolean): Boolean; // dl:ok too-many-exit-points -- REVIEWED 2026-12-27 FORM-V14: every exit is a refusal with its own sentence
 begin
   if pObj.Parent = nil then
     Exit(GrowForm(pAxis, pPixels));
@@ -713,7 +718,7 @@ begin
   Result:= True;
 end;
 
-function TPlanner.FollowOne(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+function TPlanner.FollowOne(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean; // dl:ok too-many-exit-points -- REVIEWED 2026-12-27 FORM-V14: every exit is a refusal with its own sentence or a control that stays
 begin
   Result:= True;
   var Stretches: Boolean:= MatchText(pObj.Align, STRETCH_DOCKS[pAxis]);
@@ -818,9 +823,9 @@ begin
       if not IsPlaced(B) or not FBefore[B].Known then
         Continue;
       var Other:= FHost.PlaceOf(FForm, B);
-      if Other.Known and (AreaOf(TRect.Intersect(Now.Rect, Other.Rect)) > AreaOf(TRect.Intersect(FBefore[A].Rect, FBefore[B].Rect))) and
-        not (Now.Rect.Contains(Other.Rect) and FBefore[A].Rect.Contains(FBefore[B].Rect)) and
-        not (Other.Rect.Contains(Now.Rect) and FBefore[B].Rect.Contains(FBefore[A].Rect)) then
+      if not Other.Known or IsInside(Now.Rect, Other.Rect) and IsInside(FBefore[A].Rect, FBefore[B].Rect) then
+        Continue;
+      if AreaOf(TRect.Intersect(Now.Rect, Other.Rect)) > AreaOf(TRect.Intersect(FBefore[A].Rect, FBefore[B].Rect)) then
         Exit(not Refuse(rrNewFinding, '%s and %s would overlap more than before', [NameOf(A), NameOf(B)]));
     end;
   end;
@@ -896,7 +901,7 @@ begin
     end;
 end;
 
-function TPlanner.ItemOf(const pNeed: TRealignNeed): TRealignItem;
+function ItemOf(const pNeed: TRealignNeed): TRealignItem;
 begin
   Result:= Default(TRealignItem);
   Result.Rule:= pNeed.Rule;

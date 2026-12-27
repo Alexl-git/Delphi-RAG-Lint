@@ -22,12 +22,14 @@ uses
   System.Types,
   DRagLint.Charts.Text { RowHref },
   DRagLint.Refactor.FormRealign,
-  DRagLint.Site.Html,
-  DRagLint.Visual.Text;
+  DRagLint.Site.Html;
 
 const
   LF = #10;
   EDGE = 1;
+  { a font height above 0 counts the line, of which the letters are about four fifths; as much of the letters is above the base line }
+  LETTER_PARTS = 4;
+  LINE_PARTS = 5;
   PAGE_STYLE =
     ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--accent:#1d5fc2;--bad:#b92c3b}' + LF +
     '@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232d;--ink:#e5e9ef;--muted:#a0acbb;--line:#364150;--accent:#82b1ff;--bad:#ff8b95}}' + LF +
@@ -36,7 +38,7 @@ const
     '.pair{display:flex;flex-wrap:wrap;gap:16px}figure{margin:6px 0;max-width:100%;overflow:auto;background:var(--card);border:1px solid var(--line);padding:8px}' +
     'figcaption{color:var(--muted)}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid var(--line);padding:2px 8px;text-align:left}' + LF +
     { the form itself has the colours of a classic window in both themes }
-    '.form{fill:#f0f0f0}.frame{fill:none;stroke:#a0a0a0}.label{fill:none}.button{fill:#e1e1e1;stroke:#8a8a8a}.check{fill:none}.field{fill:#fff;stroke:#7a7a7a}' +
+    'svg[role=img]{background:#f0f0f0}.form{fill:#f0f0f0}.frame{fill:none;stroke:#a0a0a0}.label{fill:none}.button{fill:#e1e1e1;stroke:#8a8a8a}.check{fill:none}.field{fill:#fff;stroke:#7a7a7a}' +
     'svg text{fill:#000;white-space:pre}.changed{fill:#1d5fc2;fill-opacity:.1;stroke:#1d5fc2;stroke-width:1.5}';
 
 procedure AddText(const pText: TStringBuilder; const pShape: TRealignShape);
@@ -46,12 +48,12 @@ begin
   { SVG draws no more than the size of the inner picture: the text is cut where the control cuts it }
   pText.AppendFormat('<svg x="%d" y="%d" width="%d" height="%d">', [pShape.Box.Left, pShape.Box.Top, pShape.Box.Width, pShape.Box.Height]);
   var Shown:= pShape.Text.Replace('&&', #1).Replace('&', '').Replace(#1, '&').Replace(#13#10, ' ').Replace(#10, ' ').Replace(#13, ' ');
-  var Size:= if pShape.Font.Height < 0 then -pShape.Font.Height else Max(1, pShape.Font.Height * 4 div 5);
+  var Size:= if pShape.Font.Height < 0 then -pShape.Font.Height else Max(1, pShape.Font.Height * LETTER_PARTS div LINE_PARTS);
   { one line gets exactly the measured width; the lines of a wrapped text are not known here and are written as one block }
   var OneLine: Boolean:= pShape.TextBox.Height < 2 * Size;
   if OneLine then
     pText.AppendFormat('<text x="%d" y="%d" font-family="%s" font-size="%d"%s%s textLength="%d" lengthAdjust="spacingAndGlyphs">%s</text>', [pShape.TextBox.Left - pShape.Box.Left,
-      pShape.TextBox.Top - pShape.Box.Top + (pShape.TextBox.Height + Size) div 2 - Size div 5, HtmlEscape(pShape.Font.Name), Size,
+      pShape.TextBox.Top - pShape.Box.Top + (pShape.TextBox.Height + Size) div 2 - Size div LINE_PARTS, HtmlEscape(pShape.Font.Name), Size,
       if pShape.Font.Bold then ' font-weight="bold"' else '', if pShape.Font.Italic then ' font-style="italic"' else '', pShape.TextBox.Width, HtmlEscape(Shown)])
   else
     pText.AppendFormat('<foreignObject x="%d" y="%d" width="%d" height="%d"><div xmlns="http://www.w3.org/1999/xhtml" style="font:%s%s%dpx/%s ''%s'';color:#000">%s</div></foreignObject>',
@@ -112,7 +114,7 @@ begin
     end;
     Text.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><title>Realign forms</title><style>' + LF).Append(PAGE_STYLE);
     Text.AppendFormat('</style></head>' + LF + '<body><h1>Realign forms</h1><p class="muted">%s: %d findings in %d forms, %d can be repaired. A preview: nothing is written. ' +
-      'Blue: what changes. Not drawn: texts that code sets, and controls whose height the form file does not store.</p>' + LF, [HtmlEscape(pSource), Findings, Length(pPlans), Repaired]);
+      'Blue: what changes. Texts that code sets are not drawn; a height that the form file does not store is drawn as the usual one.</p>' + LF, [HtmlEscape(pSource), Findings, Length(pPlans), Repaired]);
     for var Item in pPlans do
     begin
       Text.AppendFormat('<h2>%s</h2>' + LF, [HtmlEscape(Item.Plan.Path)]);
