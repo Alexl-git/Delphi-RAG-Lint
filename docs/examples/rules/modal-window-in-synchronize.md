@@ -2,7 +2,6 @@
 rule: modal-window-in-synchronize
 scope: project
 library: yes
-units: System.Classes, Vcl.Dialogs
 ---
 
 # modal-window-in-synchronize
@@ -12,6 +11,13 @@ The thread waits until the user answers, and so does every other thread whose ca
 ## Wrong
 
 ```pascal
+unit ImportThread;
+
+interface
+
+uses
+  System.Classes;
+
 type
   TImportThread = class(TThread)
   private
@@ -21,6 +27,11 @@ type
     procedure Execute; override;
   end;
 
+implementation
+
+uses
+  Vcl.Dialogs;
+
 procedure TImportThread.ShowError;
 begin
   ShowMessage(FMessage);
@@ -28,14 +39,28 @@ end;
 
 procedure TImportThread.Execute;
 begin
-  FMessage := 'Line 3 has no number';
-  Synchronize(ShowError);
+  try
+    FMessage := 'Line 3 has no number';
+    Synchronize(ShowError);
+  except
+    on E: EThread do
+      FMessage := E.Message;
+  end;
 end;
+
+end.
 ```
 
 ## Right
 
 ```pascal
+unit ImportThread;
+
+interface
+
+uses
+  System.Classes;
+
 type
   TImportThread = class(TThread)
   private
@@ -48,6 +73,8 @@ type
     property Errors: TStrings read FErrors write FErrors;
   end;
 
+implementation
+
 procedure TImportThread.AddError;
 begin
   FErrors.Add(FMessage);
@@ -55,7 +82,14 @@ end;
 
 procedure TImportThread.Execute;
 begin
-  FMessage := 'Line 3 has no number';
-  Synchronize(AddError);
+  try
+    FMessage := 'Line 3 has no number';
+    Synchronize(AddError);
+  except
+    on E: EThread do
+      FMessage := E.Message;
+  end;
 end;
+
+end.
 ```

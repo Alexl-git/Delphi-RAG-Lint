@@ -5,27 +5,33 @@ scope: project
 
 # result-record-field-not-set
 
-The compiler warns when a function sets no field at all; one field is enough to silence it. The others keep what was on the stack, so the caller sees a count that changes from run to run.
+The compiler warns when a function sets no field at all; one field is enough to silence it. The others keep what was on the stack: for an empty list the caller gets a number that changes from run to run.
 
 ## Wrong
 
 ```pascal
 type
-  TSearchAnswer = record
-    IsFound: Boolean;
-    Position: Integer;
+  TAverage = record
+    IsKnown: Boolean;
+    Value: Double;
   end;
 
-function FindText(const AText, APart: string): TSearchAnswer;
+function AverageOf(const AValues: array of Double): TAverage;
+var
+  Total: Double;
+  I: Integer;
 begin
-  Result.IsFound := Pos(APart, AText) > 0;
-  if Result.IsFound then
-    Result.Position := Pos(APart, AText);
+  Total := 0;
+  for I := Low(AValues) to High(AValues) do
+    Total := Total + AValues[I];
+  Result.IsKnown := Length(AValues) > 0;
+  if Result.IsKnown then
+    Result.Value := Total / Length(AValues);
 end;
 
-function NextStart(const AText, APart: string): Integer;
+function LimitOf(const AValues: array of Double): Double;
 begin
-  Result := FindText(AText, APart).Position + 1;
+  Result := AverageOf(AValues).Value * 1.5;
 end;
 ```
 
@@ -33,19 +39,27 @@ end;
 
 ```pascal
 type
-  TSearchAnswer = record
-    IsFound: Boolean;
-    Position: Integer;
+  TAverage = record
+    IsKnown: Boolean;
+    Value: Double;
   end;
 
-function FindText(const AText, APart: string): TSearchAnswer;
+function AverageOf(const AValues: array of Double): TAverage;
+var
+  Total: Double;
+  I: Integer;
 begin
-  Result.Position := Pos(APart, AText);
-  Result.IsFound := Result.Position > 0;
+  Total := 0;
+  for I := Low(AValues) to High(AValues) do
+    Total := Total + AValues[I];
+  Result.IsKnown := Length(AValues) > 0;
+  Result.Value := 0;
+  if Result.IsKnown then
+    Result.Value := Total / Length(AValues);
 end;
 
-function NextStart(const AText, APart: string): Integer;
+function LimitOf(const AValues: array of Double): Double;
 begin
-  Result := FindText(AText, APart).Position + 1;
+  Result := AverageOf(AValues).Value * 1.5;
 end;
 ```

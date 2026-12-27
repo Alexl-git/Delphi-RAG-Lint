@@ -1,6 +1,7 @@
 ---
 rule: regex-compiled-per-call
 scope: project
+library: yes
 units: System.RegularExpressions
 ---
 

@@ -5733,11 +5733,18 @@ Code given to TThread.Synchronize or TThread.Queue opens a window that waits for
 
 The thread waits until the user answers, and so does every other thread whose call stands behind this one in the queue. If the user is at lunch, the import stands still for an hour. Keep the text, and show it when the work is done.
 
-Default: OFF, warning. The code uses `System.Classes, Vcl.Dialogs`.
+Default: OFF, warning.
 
 **Wrong**
 
 ```pascal
+unit ImportThread;
+
+interface
+
+uses
+  System.Classes;
+
 type
   TImportThread = class(TThread)
   private
@@ -5747,6 +5754,11 @@ type
     procedure Execute; override;
   end;
 
+implementation
+
+uses
+  Vcl.Dialogs;
+
 procedure TImportThread.ShowError;
 begin
   ShowMessage(FMessage);
@@ -5754,14 +5766,28 @@ end;
 
 procedure TImportThread.Execute;
 begin
-  FMessage := 'Line 3 has no number';
-  Synchronize(ShowError);
+  try
+    FMessage := 'Line 3 has no number';
+    Synchronize(ShowError);
+  except
+    on E: EThread do
+      FMessage := E.Message;
+  end;
 end;
+
+end.
 ```
 
 **Right**
 
 ```pascal
+unit ImportThread;
+
+interface
+
+uses
+  System.Classes;
+
 type
   TImportThread = class(TThread)
   private
@@ -5774,6 +5800,8 @@ type
     property Errors: TStrings read FErrors write FErrors;
   end;
 
+implementation
+
 procedure TImportThread.AddError;
 begin
   FErrors.Add(FMessage);
@@ -5781,9 +5809,16 @@ end;
 
 procedure TImportThread.Execute;
 begin
-  FMessage := 'Line 3 has no number';
-  Synchronize(AddError);
+  try
+    FMessage := 'Line 3 has no number';
+    Synchronize(AddError);
+  except
+    on E: EThread do
+      FMessage := E.Message;
+  end;
 end;
+
+end.
 ```
 
 ## money-as-float
