@@ -32,6 +32,8 @@ const
   UTF16_BE = $FE;
   UTF8_MARK = $EF;
   LINE_FEED = 10;
+  SHOWN_CHARS = 60;
+  CUT_MARK = '..';
   MSG = 'The text %s has a character outside ASCII, and the file has no byte order mark: its value depends on the code page of the computer ' +
     'that compiles (%d such texts in this file). Save the file as UTF-8 with a byte order mark, or write the character as #number';
 
@@ -127,7 +129,9 @@ begin
   LFinding.EndLine:= LFirst.Line;
   LFinding.StartCol:= LFirst.Start - LFirst.LineStart + 1;
   LFinding.EndCol:= LFirst.Stop - LFirst.LineStart + 1;
-  LFinding.Message:= Format(MSG, [TEncoding.ANSI.GetString(ABytes, LFirst.Start, LFirst.Stop - LFirst.Start), Length(LLiterals)]);
+  var LText: string:= TEncoding.ANSI.GetString(ABytes, LFirst.Start, LFirst.Stop - LFirst.Start);
+  if LText.Length > SHOWN_CHARS then LText:= LText.Substring(0, SHOWN_CHARS) + CUT_MARK;
+  LFinding.Message:= Format(MSG, [LText, Length(LLiterals)]);
   Result:= [LFinding];
 end;
 

@@ -4,9 +4,16 @@ unit DRagLint.V300.RecordResult;
   clears the strings, interfaces and dynamic arrays of a record result; a number, a Boolean, an enumeration, a pointer or an object
   keeps what was in that memory before. function-result-not-set is content with one field.
 
+  A bare `inherited;` in the function counts as a use of the whole Result.
+
   PROOF. The record is declared once in the project, has no variant part (its fields share memory) and no `class operator Initialize`.
   Every way through the routine is followed: `Result.F := X` sets F; every other use of Result (`Result := X`, `Result.Init`, an
   argument, `with Result do`) may set all of it and ends the question for that way. A way that ends with an exception does not count.
+
+  TAGGED. A record often says itself which of its fields count, and then a field left out does no harm. The function is silent when it
+  gives a field a constant and leaves out at least as many fields as it sets besides (`Result.Id := 0` for nothing found), and when an
+  enumeration value is the tag: another function gives the same field another value, or this one gives several and leaves the field out on
+  some ways only.
 
   REPORTED only when code of the project reads the field, so that the garbage arrives somewhere. The message names one reader. }
 
@@ -46,6 +53,10 @@ const
   OPERATOR_INITIALIZE = 'Initialize';
   KIND_FIELD = 'field';
   NOTHING = -1;
+  SEVERAL = '*';
+  RE_CONSTANT = '^(?:-?\d+|True|False|[a-z]{2,8}[A-Z]\w*)$';
+  RE_ENUM_VALUE = '^[a-z]{2,8}[A-Z]\w*$';
+  RE_RESULT_FIELD = '^Result\.(\w+)';
   { types whose memory the compiler does not clear }
   PLAIN_TYPES: array[0..43] of string = ('integer', 'cardinal', 'longint', 'longword', 'int64', 'uint64', 'int32', 'uint32', 'smallint', 'shortint',
     'byte', 'word', 'int8', 'uint8', 'int16', 'uint16', 'nativeint', 'nativeuint', 'dword', 'boolean', 'bytebool', 'wordbool', 'longbool', 'bool',
@@ -110,10 +121,14 @@ type
     FPaths: TCallPaths;
     FRecords: TObjectDictionary<string, TRecordRow>;
     FReaders: TDictionary<Int64, TReader>;
+    FTags: TDictionary<string, string>;   { record.field -> the enumeration value one function gives it, or SEVERAL }
     FTypes: TDictionary<Int64, string>;   { function -> result type, lower case }
     procedure Load;
     procedure AddField(const ARow: TArray<string>; ALast: TRecordRow);
     function IsUsable(ARecord: TRecordRow): Boolean;
+    function TagsOf(ARoutine: TPathRoutine; out AOthers: Integer): TArray<string>;
+    procedure NoteTags(ARoutine: TPathRoutine; ARecord: TRecordRow);
+    function IsTagged(ARoutine: TPathRoutine; ARecord: TRecordRow; AMissing: Integer; AIsNever: Boolean): Boolean;
     function Look(ARoutine: TPathRoutine; ARecord: TRecordRow; out AFinding: TLintFinding): Boolean;
     function Report(ARoutine: TPathRoutine; ARecord: TRecordRow; const ASet, AEver: TFieldBits; out AFinding: TLintFinding): Boolean;
   public
@@ -225,10 +240,12 @@ begin
   FRecords:= TObjectDictionary<string, TRecordRow>.Create([doOwnsValues]);
   FReaders:= TDictionary<Int64, TReader>.Create;
   FTypes:= TDictionary<Int64, string>.Create;
+  FTags:= TDictionary<string, string>.Create;
 end;
 
 destructor TRecordResultRun.Destroy;
 begin
+  FTags.Free;
   FTypes.Free;
   FReaders.Free;
   FRecords.Free;
@@ -350,6 +367,78 @@ begin
   Result:= True;
 end;
 
+{ The fields that get a constant, each as `field=constant`. AOthers = how many further fields the function sets. }
+function TRecordResultRun.TagsOf(ARoutine: TPathRoutine; out AOthers: Integer): TArray<string>;
+var
+  LOthers, LTagged: TArray<string>;
+begin
+  Result:= nil;
+  var LSource: TBytes:= FPaths.SourceOf(ARoutine);
+  var LNodes: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    V210Collect(FPaths.Body(ARoutine), V210_ASSIGN, LNodes);
+    for var LNode: TTSNode in LNodes do
+    begin
+      var LTarget: TMatch:= TRegEx.Match(CmpText(LSource, LNode.ChildByField(V210_F_LHS)), RE_RESULT_FIELD, [roIgnoreCase]);
+      if not LTarget.Success then Continue;
+      var LName: string:= LTarget.Groups[1].Value.ToLower;
+      var LValue: string:= CmpText(LSource, LNode.ChildByField(V210_F_RHS));
+      if TRegEx.IsMatch(LValue, RE_CONSTANT) then
+      begin
+        Result:= Result + [LName + '=' + LValue];
+        LTagged:= LTagged + [LName];
+      end
+      else if not MatchStr(LName, LOthers) then LOthers:= LOthers + [LName];
+    end;
+  finally
+    LNodes.Free;
+  end;
+  AOthers:= 0;
+  for var LName: string in LOthers do
+    if not MatchStr(LName, LTagged) then Inc(AOthers);
+end;
+
+{ Notes the enumeration values this function gives, so that a field with different values in different functions is known as a tag. }
+procedure TRecordResultRun.NoteTags(ARoutine: TPathRoutine; ARecord: TRecordRow);
+var
+  LOthers: Integer;
+  LKnown: string;
+begin
+  if FPaths.Body(ARoutine).IsNull then Exit;
+  var LOwn: TDictionary<string, string>:= TDictionary<string, string>.Create;
+  try
+    for var LTag: string in TagsOf(ARoutine, LOthers) do
+    begin
+      var LParts: TArray<string>:= LTag.Split(['=']);
+      if TRegEx.IsMatch(LParts[1], RE_ENUM_VALUE) then LOwn.TryAdd(LowerCase(ARecord.Name) + '.' + LParts[0], LParts[1]);
+    end;
+    for var LPair: TPair<string, string> in LOwn do
+      if not FTags.TryGetValue(LPair.Key, LKnown) then FTags.Add(LPair.Key, LPair.Value)
+      else if not SameText(LKnown, LPair.Value) then FTags[LPair.Key]:= SEVERAL;
+  finally
+    LOwn.Free;
+  end;
+end;
+
+{ One field tells the reader which of the others count. }
+function TRecordResultRun.IsTagged(ARoutine: TPathRoutine; ARecord: TRecordRow; AMissing: Integer; AIsNever: Boolean): Boolean;
+var
+  LOthers: Integer;
+  LKnown, LEnumTag: string;
+begin
+  var LTags: TArray<string>:= TagsOf(ARoutine, LOthers);
+  Result:= (LTags <> nil) and (AMissing >= LOthers);
+  LEnumTag:= '';
+  for var LTag: string in LTags do
+  begin
+    var LParts: TArray<string>:= LTag.Split(['=']);
+    if Result or not TRegEx.IsMatch(LParts[1], RE_ENUM_VALUE) then Continue;
+    Result:= (FTags.TryGetValue(LowerCase(ARecord.Name) + '.' + LParts[0], LKnown) and (LKnown = SEVERAL)) or
+      (not AIsNever and LEnumTag.StartsWith(LParts[0] + '=') and (LEnumTag <> LTag));
+    LEnumTag:= LTag;
+  end;
+end;
+
 function TRecordResultRun.Look(ARoutine: TPathRoutine; ARecord: TRecordRow; out AFinding: TLintFinding): Boolean;
 var
   LIn, LOut: TArray<TFieldBits>;
@@ -362,7 +451,7 @@ begin
   { a field by itself; a nested routine or an anonymous method may set the rest }
   if not TRegEx.IsMatch(LText, '\bResult\s*\.', [roIgnoreCase]) then Exit;
   var LShort: string:= ARoutine.Name.Substring(ARoutine.Name.LastIndexOf('.') + 1);
-  if TRegEx.IsMatch(LText, '\b' + TRegEx.Escape(LShort) + '\s*(?:\.\s*\w+\s*)?:=', [roIgnoreCase]) then Exit;
+  if TRegEx.IsMatch(LText, '\binherited\s*;', [roIgnoreCase]) or TRegEx.IsMatch(LText, '\b' + TRegEx.Escape(LShort) + '\s*(?:\.\s*\w+\s*)?:=', [roIgnoreCase]) then Exit;
   var LInner: TList<TTSNode>:= TList<TTSNode>.Create;
   try
     V210Collect(LBody.Parent, V210_ROUTINE, LInner);
@@ -385,7 +474,15 @@ begin
     end;
     for var LPred: Integer in LCfg.Blocks[LCfg.ExitIdx].Pred do
       if not LCfg.Blocks[LPred].NoReturn then LSet:= LAnalysis.Join(LSet, LOut[LPred]);
-    Result:= Report(ARoutine, ARecord, LSet, LEver, AFinding);
+    var LMissing: Integer:= 0;
+    var LIsNever: Boolean:= False;
+    for var I: Integer:= 0 to High(LSet) do
+      if not LSet[I] and FReaders.ContainsKey(ARecord.Fields[I].Id) then
+      begin
+        Inc(LMissing);
+        LIsNever:= LIsNever or not LEver[I];
+      end;
+    Result:= (LMissing > 0) and not IsTagged(ARoutine, ARecord, LMissing, LIsNever) and Report(ARoutine, ARecord, LSet, LEver, AFinding);
   finally
     LCfg.Free;
   end;
@@ -398,6 +495,8 @@ var
 begin
   Result:= nil;
   Load;
+  for var LRoutine: TPathRoutine in FPaths.Routines do
+    if FTypes.TryGetValue(LRoutine.Id, LType) and IsUsable(FRecords[LType]) then NoteTags(LRoutine, FRecords[LType]);
   for var LRoutine: TPathRoutine in FPaths.Routines do
     if FTypes.TryGetValue(LRoutine.Id, LType) and IsUsable(FRecords[LType]) and Look(LRoutine, FRecords[LType], LFinding) then
       Result:= Result + [LFinding];

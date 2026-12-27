@@ -30,17 +30,18 @@ type
     [TearDownFixture]
     procedure TearDownFixture;
     /// <summary>result-record-field-not-set reports a field no way sets and one that one way sets; silent for Default, a hand-over of Result,
-    /// Exit with a value, a raise, a variant part, class operator Initialize, a method of the record and a field nobody reads.</summary>
+    /// Exit with a value, a raise, a record whose tag tells which fields count, a variant part, class operator Initialize, a method of the record and a field nobody reads.</summary>
     [Test]
     procedure RecordResult;
     /// <summary>The message names the fields, a reader, and tells never from sometimes.</summary>
     [Test]
     procedure RecordResultMessage;
-    /// <summary>modal-window-in-synchronize reports a method two calls away and anonymous methods; silent for queued code without a window.</summary>
+    /// <summary>modal-window-in-synchronize reports a method two calls away, once in a routine, and an anonymous method; silent for queued code
+    /// without a window and for ForceQueue.</summary>
     [Test]
     procedure QueuedWindow;
     /// <summary>dataset-event-reenters reports the call through a method, Edit with Post, a loop that moves, and Edit in OnCalcFields even
-    /// under a condition; silent for another dataset, Post without Edit, a flag, a condition and a handler taken off.</summary>
+    /// under a condition; silent for a condition on the State there, for another dataset, Post without Edit, a flag, a condition and a handler taken off.</summary>
     [Test]
     procedure DatasetReenter;
     /// <summary>regex-compiled-per-call reports the constant pattern; silent for a pattern with a parameter and for a routine no loop calls.</summary>
@@ -53,9 +54,9 @@ type
     /// <summary>comment-in-form-file reports the first of three comments; silent for the same marks in a text, for binary data and for a form without a comment.</summary>
     [Test]
     procedure FormComment;
-    /// <summary>A lint-all without --enable reports none of the new rules but comment-in-form-file, which has nothing to report here.</summary>
+    /// <summary>A lint-all without --enable reports the record rule, which is on, and none of the three rules that are off.</summary>
     [Test]
-    procedure NewRulesAreOff;
+    procedure DefaultsOfTheRules;
   end;
 
 implementation
@@ -79,6 +80,7 @@ const
   RULE_TEXT    = 'non-ascii-literal-in-ansi-file';
   RULE_FORM    = 'comment-in-form-file';
   ALL_RULES: array[0..4] of string = (RULE_RECORD, RULE_WINDOW, RULE_DATASET, RULE_REGEX, RULE_TEXT);
+  OFF_RULES: array[0..2] of string = (RULE_WINDOW, RULE_DATASET, RULE_REGEX);
   MARK_HIT     = '// HIT';
   SHOWN_CHARS  = 200;
   UMLAUT_ANSI  = $FC;
@@ -234,12 +236,12 @@ begin
 end;
 
 // positive-control: the other tests see the findings of the same project with the rules named
-procedure TDLTV300OwnFaultsTest.NewRulesAreOff;
+procedure TDLTV300OwnFaultsTest.DefaultsOfTheRules;
 begin
   var Messages: string;
   var Plain: string:= TDLEngine.Run(Arguments(['lint-all', '--quiet']), FWork).StdOut;
-  for var R: string in ALL_RULES do Assert.AreEqual('', FindingLines(Plain, R, Messages), R);
-  Assert.IsTrue(Length(Plain) > SHOWN_CHARS, 'the default run reports something');
+  for var R: string in OFF_RULES do Assert.AreEqual('', FindingLines(Plain, R, Messages), R);
+  Assert.AreEqual(MarkedLines('uRecord'), FindingLines(Plain, RULE_RECORD, Messages), RULE_RECORD);
 end;
 
 initialization

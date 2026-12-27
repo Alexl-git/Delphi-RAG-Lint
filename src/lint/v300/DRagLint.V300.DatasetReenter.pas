@@ -9,7 +9,8 @@ unit DRagLint.V300.DatasetReenter;
   parameter of the handler. Calls of the same form are followed, up to REENTER_DEPTH deep, for the component name.
 
   SILENT when something can stop the second run: the call, or a call on the way, stands under an `if` or a `case`, behind an `if .. then
-  Exit`, or in an except part, or the routine takes the handler off the dataset. For OnCalcFields and OnFilterRecord no condition helps. }
+  Exit`, or in an except part, or the routine takes the handler off the dataset. For OnCalcFields and OnFilterRecord only a condition on the State
+  of the dataset counts: there it is always dsCalcFields or dsFilter. }
 
 interface
 
@@ -79,6 +80,7 @@ const
   WORD_TRY = 'try';
   WORD_EXIT = 'exit';
   WORD_ABORT = 'abort';
+  WORD_STATE = '.state';
   SELF_DOT = 'Self.';
   STEP = ' > ';
   SQL_EVENTS =
@@ -93,7 +95,7 @@ type
     FFound: TArray<TLintFinding>;
     FSeen: TDictionary<Int64, Boolean>;
     procedure Look(ARoutine: TPathRoutine; const AHandler: THandler);
-    function IsStopped(ARoutine: TPathRoutine; const ANode: TTSNode; const AEvent: string): Boolean;
+    function IsStopped(ARoutine: TPathRoutine; const ANode: TTSNode; const ARow: TEventRow): Boolean;
     function IsOwn(ARoutine: TPathRoutine; const ACall: TPathCall; const AHandler: THandler; const AParam: string): Boolean;
     function WayFrom(ARoutine: TPathRoutine; const AHandler: THandler; const AParam: string; ADepth: Integer; out ANode: TPathNode): string;
   public
@@ -116,22 +118,29 @@ begin
 end;
 
 { Something decides whether the call at ANode runs. }
-function TReenterRun.IsStopped(ARoutine: TPathRoutine; const ANode: TTSNode; const AEvent: string): Boolean;
+function TReenterRun.IsStopped(ARoutine: TPathRoutine; const ANode: TTSNode; const ARow: TEventRow): Boolean;
+
+  { AIf decides: any condition does, in an event that runs while a record is read only one on the State. }
+  function Decides(const AIf: TTSNode): Boolean;
+  begin
+    Result:= not ARow.IsReading or ContainsText(FScope.Text(ARoutine, AIf.ChildByField(V210_F_CONDITION)), WORD_STATE);
+  end;
+
 begin
   var LBody: TTSNode:= FScope.Paths.Body(ARoutine);
-  if ContainsText(FScope.Text(ARoutine, LBody).Replace(' ', ''), '.' + AEvent + ':=') then Exit(True);
+  if ContainsText(FScope.Text(ARoutine, LBody).Replace(' ', ''), '.' + ARow.Event + ':=') then Exit(True);
   var LNode: TTSNode:= ANode;
   while not (LNode.IsNull or V210Same(LNode, LBody)) do
   begin
     var LUp: TTSNode:= LNode.Parent;
     if LUp.IsNull then Break;
-    if MatchStr(LUp.NodeType, CONDITIONS) and not V210Same(LUp.ChildByField(V210_F_CONDITION), LNode) then Exit(True);
+    if MatchStr(LUp.NodeType, CONDITIONS) and not V210Same(LUp.ChildByField(V210_F_CONDITION), LNode) and Decides(LUp) then Exit(True);
     for var I: Integer:= 0 to Integer(LUp.ChildCount) - 1 do
     begin
       var LBefore: TTSNode:= LUp.Child(I);
       if LBefore.StartByte >= LNode.StartByte then Break;
-      if (LUp.NodeType = WORD_TRY) and (LBefore.NodeType = WORD_EXCEPT) then Exit(True);
-      if not MatchStr(LBefore.NodeType, CONDITIONS) then Continue;
+      if not ARow.IsReading and (LUp.NodeType = WORD_TRY) and (LBefore.NodeType = WORD_EXCEPT) then Exit(True);
+      if not (MatchStr(LBefore.NodeType, CONDITIONS) and Decides(LBefore)) then Continue;
       var LText: string:= FScope.Text(ARoutine, LBefore);
       if ContainsText(LText, WORD_EXIT) or ContainsText(LText, WORD_ABORT) then Exit(True);
     end;
@@ -176,7 +185,7 @@ begin
       LWay:= WayFrom(LTarget, AHandler, '', ADepth - 1, LInner);
       if LWay <> '' then LWay:= LCall.Shown + STEP + LWay;
     end;
-    if (LWay = '') or (not AHandler.Row.IsReading and IsStopped(ARoutine, LNode.Node, AHandler.Row.Event)) then Continue;
+    if (LWay = '') or IsStopped(ARoutine, LNode.Node, AHandler.Row) then Continue;
     ANode:= LNode;
     Exit(LWay);
   end;

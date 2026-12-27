@@ -15,6 +15,7 @@ object DataForm: TDataForm
     BeforePost = NotesBeforePost
     AfterPost = NotesAfterPost
     AfterScroll = NotesAfterScroll
+    OnCalcFields = NotesCalcFields
   end
   object Parts: TClientDataSet
     AfterInsert = PartsAfterInsert

@@ -12,7 +12,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 | Rule | Severity | Default | Reports | Runs in |
 |---|---|---|---|---|
 | `result-record-field-not-set` | warning | @D1 | a function returns a record with a field it did not set, and other code reads that field | `lint-all` |
-| `modal-window-in-synchronize` | warning | @D2 | code given to `Synchronize`, `Queue` or `ForceQueue` opens a window that waits for the user | `lint-all` |
+| `modal-window-in-synchronize` | warning | @D2 | code given to `Synchronize` or `Queue` opens a window that waits for the user | `lint-all` |
 | `dataset-event-reenters` | warning | @D3 | an event of a dataset makes the dataset fire the same event again | `lint-all` |
 | `regex-compiled-per-call` | hint | @D4 | a routine compiles a constant pattern in every call, and a loop calls that routine | `lint-all` |
 | `non-ascii-literal-in-ansi-file` | warning | @D5 | a text with a character outside ASCII in a file that is neither UTF-8 nor marked | `lint`, `lint-all` |
@@ -25,7 +25,10 @@ object keeps what was in that memory before. `function-result-not-set` and the c
 follows every way through the function and looks at each field. The message says whether the function never sets the field or
 leaves it out on some way, and names one place that reads it.
 
-Silent when the function uses `Result` as a whole first (`Result := Default(TAnswer)`, `Result.Init`, `Fill(Result)`,
+Silent when one field says which of the others count: `Result.Kind := mkText` in one function and `mkNumber` in another, or `Result.Id := 0` for
+nothing found.
+
+Silent also when the function uses `Result` as a whole first (`Result := Default(TAnswer)`, `Result.Init`, `Fill(Result)`,
 `FillChar(Result, ..)`); when no code of the project reads the field; for a way that ends with an exception; for a record with a
 variant part or with `class operator Initialize`; for a record name that the project declares twice; and for a function with a nested routine
 or an anonymous method.
@@ -39,8 +42,8 @@ The rule follows calls that the index bound with certainty, up to five calls dee
 anonymous method or a method of the same object. `ShowMessage`, `MessageDlg`, `InputBox`, `Application.MessageBox`, `TForm.ShowModal` and the
 common dialogs count.
 
-A window that is opened with `ForceQueue` on purpose, so that an event handler can end first, is reported too. When nothing else in the
-program uses the queue, that is harmless.
+One finding for each routine and method. `ForceQueue` is not looked at: it is the usual way to open a window after the running event. When nothing
+else in the program uses the queue, only the thread itself waits; that is why the rule is off by default.
 
 ## dataset-event-reenters
 
@@ -52,7 +55,7 @@ The form file must connect the handler with the event, and the call must go to t
 of the handler. Calls of the same form are followed, up to three calls deep.
 
 Silent when something can stop the second run: an `if` or `case` around the call, an `if .. then Exit` before it, an `except` part,
-or a handler that is taken off the dataset. In `OnCalcFields` and `OnFilterRecord` a condition does not help.
+or a handler that is taken off the dataset. In `OnCalcFields` and `OnFilterRecord` only a condition on the `State` of the dataset helps.
 
 ## regex-compiled-per-call
 

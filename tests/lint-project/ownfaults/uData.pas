@@ -25,6 +25,7 @@ type
     procedure NotesBeforePost(DataSet: TDataSet);
     procedure NotesAfterPost(DataSet: TDataSet);
     procedure NotesAfterScroll(DataSet: TDataSet);
+    procedure NotesCalcFields(DataSet: TDataSet);
     procedure PartsAfterInsert(DataSet: TDataSet);
   private
     FIsBusy: Boolean;
@@ -69,7 +70,7 @@ end;
 
 procedure TDataForm.OrdersCalcFields(DataSet: TDataSet);
 begin
-  if DataSet.State = dsBrowse then
+  if DataSet.Active then
     DataSet.Edit; // HIT
 end;
 
@@ -110,6 +111,12 @@ end;
 procedure TDataForm.NotesAfterScroll(DataSet: TDataSet);
 begin
   Orders.Next;
+end;
+
+procedure TDataForm.NotesCalcFields(DataSet: TDataSet);
+begin
+  if not (Notes.State in [dsEdit, dsCalcFields]) then
+    Notes.Edit;
 end;
 
 procedure TDataForm.PartsAfterInsert(DataSet: TDataSet);

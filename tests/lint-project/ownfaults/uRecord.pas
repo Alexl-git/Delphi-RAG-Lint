@@ -13,6 +13,19 @@ type
     Unread: Integer;
   end;
 
+  { Kind and Id say which of the other fields count }
+  TMessage = record
+    Kind: TAnswerKind;
+    Sender: Pointer;
+    Code: Integer;
+  end;
+
+  TFound = record
+    Id: Integer;
+    Size: Integer;
+    Color: Integer;
+  end;
+
   TShared = record
     case Integer of
       0: (Whole: Integer);
@@ -30,6 +43,14 @@ type
     procedure Reset;
   end;
 
+  TFirstAnswer = class
+    function Build: TAnswer; virtual;
+  end;
+
+  TNextAnswer = class(TFirstAnswer)
+    function Build: TAnswer; override;
+  end;
+
 function NeverSet(const AText: string): TAnswer;
 function SetOnOneWay(const AText: string): TAnswer;
 function SetInBothBranches(const AText: string): TAnswer;
@@ -37,6 +58,9 @@ function BeginsWithDefault(const AText: string): TAnswer;
 function HandsOver(const AText: string): TAnswer;
 function LeavesWithValue(const AText: string): TAnswer;
 function RaisesElsewhere(const AText: string): TAnswer;
+function TextMessage(ASender: Pointer): TMessage;
+function NoMessage(ASender: Pointer; ACode: Integer): TMessage;
+function FindSize(const AText: string): TFound;
 function MakeShared: TShared;
 function MakeCleared: TCleared;
 function CallsMethod: TWithMethod;
@@ -58,6 +82,11 @@ begin
   Width:= 0;
 end;
 
+function TFirstAnswer.Build: TAnswer;
+begin
+  Result:= Default(TAnswer);
+end;
+
 procedure Fill(var AAnswer: TAnswer);
 begin
   AAnswer.Count:= 1;
@@ -73,14 +102,14 @@ end;
 function SetOnOneWay(const AText: string): TAnswer; // HIT
 begin
   Result.Found:= AText <> '';
-  Result.Kind:= akNone;
+  Result.Kind:= akText;
   if Result.Found then
     Result.Count:= Length(AText);
 end;
 
 function SetInBothBranches(const AText: string): TAnswer;
 begin
-  Result.Kind:= akNone;
+  Result.Kind:= akText;
   if AText = '' then
   begin
     Result.Found:= False;
@@ -97,6 +126,13 @@ function BeginsWithDefault(const AText: string): TAnswer;
 begin
   Result:= Default(TAnswer);
   Result.Text:= AText;
+end;
+
+function TNextAnswer.Build: TAnswer;
+begin
+  inherited;
+  Result.Found:= True;
+  Result.Kind:= akText;
 end;
 
 function HandsOver(const AText: string): TAnswer;
@@ -119,6 +155,28 @@ begin
   Result.Kind:= akText;
   if AText = '' then raise Exception.Create('no text');
   Result.Count:= Length(AText);
+end;
+
+function TextMessage(ASender: Pointer): TMessage;
+begin
+  Result.Kind:= akText;
+  Result.Sender:= ASender;
+end;
+
+function NoMessage(ASender: Pointer; ACode: Integer): TMessage;
+begin
+  Result.Kind:= akNone;
+  Result.Sender:= ASender;
+  Result.Code:= ACode;
+end;
+
+function FindSize(const AText: string): TFound;
+begin
+  Result.Id:= 0;
+  if AText = '' then Exit;
+  Result.Id:= Length(AText);
+  Result.Size:= Length(AText);
+  Result.Color:= Length(AText);
 end;
 
 function MakeShared: TShared;
@@ -145,6 +203,7 @@ begin
   Result:= LAnswer.Count;
   if LAnswer.Found and (LAnswer.Kind = akText) then
     Inc(Result, SetOnOneWay(AText).Count);
+  Inc(Result, TextMessage(nil).Code + NoMessage(nil, 1).Code + FindSize(AText).Size + FindSize(AText).Color);
   Inc(Result, MakeShared.Whole + MakeCleared.Size + CallsMethod.Width);
 end;
 

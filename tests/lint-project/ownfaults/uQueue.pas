@@ -53,7 +53,8 @@ begin
     begin
       Application.MainForm.Caption:= 'ready';
     end);
-  TThread.ForceQueue(nil, // HIT
+  Synchronize(AskUser);
+  TThread.ForceQueue(nil,
     procedure
     begin
       Confirm;

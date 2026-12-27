@@ -1,13 +1,13 @@
 unit DRagLint.V300.QueuedWindow;
 
-{ modal-window-in-synchronize: a method given to TThread.Synchronize, Queue or ForceQueue opens a window that waits for the user.
+{ modal-window-in-synchronize: a method given to TThread.Synchronize or TThread.Queue opens a window that waits for the user.
 
   WHY. CheckSynchronize takes the whole list of waiting calls and runs them one after the other. While one of them waits for an answer,
   the calls behind it in that list wait too, and so does every thread that stands in Synchronize for one of them. In RAD Studio this
   stopped the IDE. The thread that asked with Synchronize stands still until the user comes back.
 
   Followed through calls the index bound with certainty, up to QUEUE_CALL_DEPTH calls deep. An anonymous method inside the queued code
-  runs at another time and is not followed. }
+  runs at another time and is not followed. ForceQueue is not looked at: it is the usual way to open a window after the running event. }
 
 interface
 
@@ -24,7 +24,7 @@ const
 
 /// <summary>Finds modal windows that queued or synchronized code opens.</summary>
 /// <param name="AScope">Types and names of the project.</param>
-/// <returns>One finding per call of Synchronize, Queue or ForceQueue, on that call.</returns>
+/// <returns>One finding per routine and handed-over method, on the first such call.</returns>
 function WindowsInQueuedCode(AScope: TFlowScope): TArray<TLintFinding>;
 
 implementation
@@ -40,7 +40,7 @@ uses
   ;
 
 const
-  QUEUES: array[0..2] of string = ('classes.tthread.synchronize', 'classes.tthread.queue', 'classes.tthread.forcequeue');
+  QUEUES: array[0..1] of string = ('classes.tthread.synchronize', 'classes.tthread.queue');
   STEP = ' > ';
   MSG = '%s runs %s: a window that waits for the user. Until it is closed, the other calls waiting for the main thread and their threads ' +
     'may stand still. Post a message, or start the window from an event of the form';
@@ -127,12 +127,14 @@ begin
     var LHasQueue: Boolean:= False;
     for var LCall: TPathCall in LRoutine.Calls do LHasQueue:= LHasQueue or PathNameIs(LCall.TargetName, QUEUES);
     if not LHasQueue then Continue;
+    var LShown: string:= sLineBreak;
     for var LNode: TPathNode in FScope.Paths.NodesOf(LRoutine) do
     begin
       var LCall: TPathCall:= LRoutine.Calls[LNode.Call];
       if not PathNameIs(LCall.TargetName, QUEUES) then Continue;
       var LWay: string:= QueuedWay(LRoutine, LNode);
-      if LWay = '' then Continue;
+      if (LWay = '') or LShown.Contains(sLineBreak + LWay + sLineBreak) then Continue;
+      LShown:= LShown + LWay + sLineBreak;
       var LFinding: TLintFinding:= Default(TLintFinding);
       LFinding.RuleId:= RULE_QUEUED_WINDOW;
       LFinding.Severity:= FScope.Paths.Ctx.Cfg.ApplySeverity(RULE_QUEUED_WINDOW, V210_WARNING);
