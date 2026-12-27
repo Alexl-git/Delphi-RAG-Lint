@@ -3891,7 +3891,7 @@ begin
       Lines.LoadFromFile('status.txt', TEncoding.UTF8);
       FText := Lines.Text;
     except
-      on E: EStreamError do
+      on E: Exception do
         FText := E.Message;
     end;
   finally
@@ -5743,7 +5743,7 @@ unit PriceImport;
 interface
 
 uses
-  System.Classes;
+  System.SysUtils, System.Classes;
 
 type
   TPriceImport = class(TThread)
@@ -5770,7 +5770,7 @@ begin
     FMessage := 'Line 3 has no number';
     Synchronize(ShowError);
   except
-    on E: EThread do
+    on E: Exception do
       FMessage := E.Message;
   end;
 end;
@@ -5786,7 +5786,7 @@ unit PriceImport;
 interface
 
 uses
-  System.Classes;
+  System.SysUtils, System.Classes;
 
 type
   TPriceImport = class(TThread)
@@ -5813,7 +5813,7 @@ begin
     FMessage := 'Line 3 has no number';
     Synchronize(AddError);
   except
-    on E: EThread do
+    on E: Exception do
       FMessage := E.Message;
   end;
 end;
