@@ -340,8 +340,7 @@ end;
 
 destructor TDLLspWriteQueue.Destroy;
 begin
-  { 2.9 W5-3: no thread = the constructor raised (Windows gave no thread, no event); there is nothing to stop }
-  if (FThread <> nil) and not StopWriter then Exit;
+  if not StopWriter then Exit;
   FThread.Free;
   FWake.Free;
   FLock.Free;
@@ -529,6 +528,8 @@ var
   Joined: Boolean;
 begin
   Result:= True;
+  { 2.9 W5-3: no thread = the constructor raised (Windows gave no thread, no event); there is nothing to stop }
+  if FThread = nil then Exit;
   FLock.Enter;
   try
     FStopping:= True;
