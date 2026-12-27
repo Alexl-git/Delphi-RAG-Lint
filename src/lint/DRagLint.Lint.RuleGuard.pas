@@ -95,7 +95,7 @@ type
     /// <summary>Is this error no fault of the rule, so that it must end the run (or the file) as it always did?</summary>
     /// <param name="AError">The exception.</param>
     /// <param name="AFile">The source file being checked.</param>
-    /// <returns>True for: out of memory, stack overflow, Ctrl+C and a cancelled run (EAbort), an index that is too old, damaged,
+    /// <returns>True for: out of memory, a stack overflow whose guard page cannot be set again, Ctrl+C and a cancelled run (EAbort), an index that is too old, damaged,
     /// locked or unreadable, a settings file that cannot be read, and AFile itself when it cannot be read.</returns>
     class function MustPass(const AError: Exception; const AFile: string): Boolean; static;
     /// <summary>Test seam: raises when the environment variable DRAGLINT_TEST_FAULT names one of the rules.</summary>
@@ -171,6 +171,7 @@ function RuleTimeSummarySuffix: string;
 implementation
 
 uses
+  Winapi.Windows,
   System.Classes,
   System.StrUtils,
   System.SyncObjs,
@@ -189,6 +190,9 @@ const
   STORE_FAULTS = [SQLITE_BUSY, SQLITE_LOCKED, SQLITE_NOMEM, SQLITE_INTERRUPT, SQLITE_IOERR, SQLITE_CORRUPT, SQLITE_FULL,
     SQLITE_CANTOPEN, SQLITE_NOTADB];
   PRIMARY_CODE = $FF; { an extended result code holds the primary one in its low byte }
+
+threadvar
+  GStackKept: Boolean; { KeepStackForHandlers has run on this thread }
 
 var
   GLock : TCriticalSection;
@@ -400,8 +404,21 @@ begin
     string.Join(', ', Copy(Names, 0, MAX_NAMED)) + (if Length(Names) > MAX_NAMED then Format(' and %d more', [Length(Names) - MAX_NAMED]) else '')]);
 end;
 
+{ 2.10 R6: a handler of a stack overflow starts while the stack is still full, and EurekaLog traces the calls there. Windows
+  leaves it a few pages, too little: the process died without a word. This sets more aside, once for each thread. }
+procedure KeepStackForHandlers;
+const
+  RESERVE_BYTES = 256 * 1024;
+begin
+  if GStackKept then Exit;
+  GStackKept:= True;
+  var Bytes: UInt64:= RESERVE_BYTES;
+  SetThreadStackGuarantee(Bytes); { refused on a thread with a smaller stack: then it is as before }
+end;
+
 class function TRuleGuard.Start(const AFile: string): TRuleGuard;
 begin
+  KeepStackForHandlers;
   Result:= Default(TRuleGuard);
   Result.FFile := AFile;
   Result.FAgain:= True;
@@ -458,12 +475,29 @@ begin
     if Byte(AError[I].ErrorCode and PRIMARY_CODE) in STORE_FAULTS then Exit(True);
 end;
 
+{ 2.10 R6: sets the guard page of the stack again. Without it the next overflow of the thread ends the process at once.
+  0 = it could not be set. }
+function _resetstkoflw: Integer; cdecl; external 'msvcrt.dll' name '_resetstkoflw';
+
 class function TRuleGuard.MustPass(const AError: Exception; const AFile: string): Boolean;
 begin
   if AError is ESourceUnreadable then
     Exit((AError is ESettingsUnreadable) or ((AFile <> '') and SameText(ExpandFileName(ESourceUnreadable(AError).Path), ExpandFileName(AFile))));
   if AError is EFDDBEngineException then Exit(IsStoreFault(EFDDBEngineException(AError)));
-  Result:= (AError is EOutOfMemory) or (AError is EStackOverflow) or (AError is EControlC) or (AError is EAbort) or (AError is EIndexTooOld);
+  { the handler that asks runs after the unwinding, so the deep part of the stack is free again: one rule on one file is lost, not the run }
+  var StackIsLost: Boolean:= (AError is EStackOverflow) and (_resetstkoflw = 0);
+  Result:= StackIsLost or (AError is EOutOfMemory) or (AError is EControlC) or (AError is EAbort) or (AError is EIndexTooOld);
+end;
+
+{ Fills the stack: ADepth never gets to the end of it. Frames of 1 MB: EurekaLog traces every frame of an
+  exception, and with small ones that takes minutes. }
+function Deeper(ADepth: Integer): Integer;
+var
+  Pad: array[Word] of TGUID;
+begin
+  Pad[Word(ADepth)].D1:= ADepth;
+  if ADepth < MaxInt then Pad[Word(ADepth)].D1:= Deeper(ADepth + 1);
+  Result:= Integer(Pad[Word(ADepth)].D1);
 end;
 
 { The exception DRAGLINT_TEST_FAULT asks for. }
@@ -488,13 +522,16 @@ begin
   for var Item: string in GFault.Split([',']) do
   begin
     var Parts: TArray<string>:= Item.Split(['/']);
-    if MatchText(Parts[0], ARules) then raise FaultOf(if Length(Parts) > 1 then Parts[1] else '', Parts[0]);
+    if not MatchText(Parts[0], ARules) then Continue;
+    var Wanted: string:= if Length(Parts) > 1 then Parts[1] else '';
+    if SameText(Wanted, EStackOverflow.ClassName) then Deeper(0); { raises a real one }
+    raise FaultOf(Wanted, Parts[0]);
   end;
 end;
 
 initialization
   GLock := TCriticalSection.Create;
-  GFault:= GetEnvironmentVariable(TEST_FAULT_ENV);
+  GFault:= System.SysUtils.GetEnvironmentVariable(TEST_FAULT_ENV);
 
 finalization
   GLock.Free;
