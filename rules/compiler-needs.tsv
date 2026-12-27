@@ -141,6 +141,7 @@ dfm-component-unused	0	any
 dfm-conflicting-accelerator	0	any
 dfm-conflicting-shortcut	0	any
 dfm-control-field-type-mismatch	0	any
+dfm-control-outside-parent	0	any
 dfm-control-overlap	0	any
 dfm-controls-same-place	0	any
 dfm-default-component-name	0	any

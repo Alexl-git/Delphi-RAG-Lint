@@ -1556,6 +1556,8 @@ uses
   DLT.V300formv6.Cut in 'areas\v300formv6\DLT.V300formv6.Cut.pas',
   DLT.V300formv6.Sharing in 'areas\v300formv6\DLT.V300formv6.Sharing.pas',
   DLT.Area.V300formv6 in 'areas\v300formv6\DLT.Area.V300formv6.pas',
+  DLT.V300formv8.Outside in 'areas\v300formv8\DLT.V300formv8.Outside.pas',
+  DLT.Area.V300formv8 in 'areas\v300formv8\DLT.Area.V300formv8.pas',
   DLT.V300formv7.Overlap in 'areas\v300formv7\DLT.V300formv7.Overlap.pas',
   DLT.Area.V300formv7 in 'areas\v300formv7\DLT.Area.V300formv7.pas',
   DLT.V300formv13.Ideas in 'areas\v300formv13\DLT.V300formv13.Ideas.pas',

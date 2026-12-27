@@ -136,6 +136,39 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-control-outside-parent
+A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
+The panel was made lower after the button was placed. Windows draws a control only inside its parent, and a panel with alTop does not become higher with the window, so the lower part of the button is never seen.
+  ClientHeight = 200
+  object TopPanel: TPanel
+    Left = 0
+    Top = 0
+    Width = 320
+    Height = 30
+    Align = alTop
+    object SaveButton: TButton
+      Left = 8
+      Top = 16
+      Width = 75
+      Height = 25
+      Caption = 'Save'
+      OnClick = SaveButtonClick
+    end
+  ClientHeight = 200
+  object TopPanel: TPanel
+    Left = 0
+    Top = 0
+    Width = 320
+    Height = 49
+    Align = alTop
+    object SaveButton: TButton
+      Left = 8
+      Top = 16
+      Width = 75
+      Height = 25
+      Caption = 'Save'
+      OnClick = SaveButtonClick
+    end
 ## dfm-colour-fixed
 
 A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
