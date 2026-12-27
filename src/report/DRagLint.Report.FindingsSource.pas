@@ -81,8 +81,10 @@ begin
   var Line:= QuoteArg(ParamStr(0)) + ' lint-all --db ' + QuoteArg(pDbPath) + ' --json';
   if pConfig <> '' then
     Line:= Line + ' --config ' + QuoteArg(pConfig);
+  var More: TArray<string>:= nil;
   for var Argument in pMore do
-    Line:= Line + ' ' + QuoteArg(Argument);
+    More:= More + [QuoteArg(Argument)];
+  Line:= Line + ' ' + string.Join(' ', More);
   if DlOnlyActive then
     Line:= Line + ' --dl-only'; { 2.4: a report of a --dl-only run reads no DelphiLSP data either }
   var OnProgress:= pOnProgress;

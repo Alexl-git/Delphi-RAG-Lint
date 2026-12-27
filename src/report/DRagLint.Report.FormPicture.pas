@@ -6,7 +6,7 @@ unit DRagLint.Report.FormPicture;
   A control is drawn as a simple shape of its role. What the model does not know is not drawn: a control without a place is left out, a
   text without a font or a place is missing in its control. A parent cuts its children as Windows does; frames are never cut.
 
-  Pages: the first picture shows the form as it opens. Every other page has a picture of its page control with that page open. }
+  Pages: the first picture shows the form as it opens. Another page has a picture of its page control with that page open. }
 
 interface
 
@@ -61,6 +61,7 @@ type
     procedure AddChildren(const pObj: TVisualObject);
     procedure AddObject(const pObj: TVisualObject);
     procedure AddMarks(const pMarks: TArray<TFormMark>; const pView: TRect);
+    function HomeOf(const pShown: TVisualObject): TRect;
     function DrawOne(const pPage: TVisualObject; const pMarks: TArray<TFormMark>): TFormPicture;
   public
     /// <summary>Prepares the drawing.</summary>
@@ -82,8 +83,9 @@ type
     class function PictureOf(const pObj: TVisualObject): TVisualObject; static;
     /// <summary>Draws the form and its other pages.</summary>
     /// <param name="pMarks">The frames; one whose control has no known rectangle is left out.</param>
-    /// <returns>The form as it opens first, then each other page that is not hidden.</returns>
-    function Draw(const pMarks: TArray<TFormMark>): TArray<TFormPicture>;
+    /// <param name="pAllPages">False: of the other pages only the ones with a frame.</param>
+    /// <returns>The form as it opens first, then the other pages; a hidden page has no picture.</returns>
+    function Draw(const pMarks: TArray<TFormMark>; pAllPages: Boolean): TArray<TFormPicture>;
   end;
 
 implementation
@@ -249,7 +251,7 @@ begin
   var Across:= if pObj.Facts.Role = vrButton then taCenter else Place.Style.Alignment;
   var X:= if Across = taCenter then Place.Box.CenterPoint.X else if Across = taRightJustify then Place.Box.Right else Place.Box.Left;
   FText.AppendFormat('<svg ' + RECT_XML + ' viewBox="%0:d %1:d %2:d %3:d">', [Place.Bounds.Left, Place.Bounds.Top, Place.Bounds.Width, Place.Bounds.Height]);
-  FText.AppendFormat('<g font-family="''%s''" font-size="%d" fill="%s" text-anchor="%s"%s%s%s>', [HtmlEscape(Font.Name.Replace('''', '')), Abs(Font.Height), INK,
+  FText.AppendFormat('<g font-family="''%s'', sans-serif" font-size="%d" fill="%s" text-anchor="%s"%s%s%s>', [HtmlEscape(Font.Name.Replace('''', '')), Abs(Font.Height), INK,
     ANCHORS[Across], if Font.Bold then ' font-weight="bold"' else '', if Font.Italic then ' font-style="italic"' else '',
     if Font.Underline then ' text-decoration="underline"' else if Font.StrikeOut then ' text-decoration="line-through"' else '']);
   for var I:= 0 to High(Lines) do
@@ -363,9 +365,26 @@ begin
     if pHome.IsEmpty then
       Seen:= Frame;
     if not Seen.IsEmpty then
-      Result:= TRect.Union(Result, Seen);
+      Result:= if Result.IsEmpty then Seen else TRect.Union(Result, Seen);
   end;
   Result.Inflate(MARGIN, MARGIN);
+end;
+
+{ The place of the form or page control. A form file without the client size (old forms) gives none: then the controls in it. }
+function TFormPainter.HomeOf(const pShown: TVisualObject): TRect;
+begin
+  var Home:= FrameOf(pShown, FMeter, FForm.PixelsPerInch.Value);
+  if Home.Known then
+    Exit(Home.Rect);
+  Result:= TRect.Empty;
+  for var Child in pShown.Children do
+  begin
+    if (Child.Shown <> vsShown) or ((Child.Facts.Role = vrPage) and not IsOpen(Child)) then
+      Continue;
+    var Frame:= FrameOf(Child, FMeter, FForm.PixelsPerInch.Value);
+    if Frame.Known and not Frame.Rect.IsEmpty then
+      Result:= if Result.IsEmpty then Frame.Rect else TRect.Union(Result, Frame.Rect);
+  end;
 end;
 
 function TFormPainter.DrawOne(const pPage: TVisualObject; const pMarks: TArray<TFormMark>): TFormPicture;
@@ -387,8 +406,7 @@ begin
       Result.Marks:= Result.Marks + [Mark.No];
     end;
   end;
-  var Home:= FrameOf(Shown, FMeter, FForm.PixelsPerInch.Value);
-  Result.Area:= ViewOf(if Home.Known then Home.Rect else TRect.Empty, Frames);
+  Result.Area:= ViewOf(HomeOf(Shown), Frames);
   FText.Clear;
   FText.AppendFormat(SVG_START + LF, [Result.Area.Left, Result.Area.Top, Result.Area.Width, Result.Area.Height, Result.Area.Width, Result.Area.Height,
     HtmlEscape(FForm.Root.ObjName + (if Result.PageName = '' then '' else ', page ' + Result.PageName))]);
@@ -398,12 +416,16 @@ begin
   Result.Svg:= FText.ToString;
 end;
 
-function TFormPainter.Draw(const pMarks: TArray<TFormMark>): TArray<TFormPicture>;
+function TFormPainter.Draw(const pMarks: TArray<TFormMark>; pAllPages: Boolean): TArray<TFormPicture>;
 begin
   Result:= [DrawOne(nil, pMarks)];
   for var Page in FForm.Objects do
     if (Page.Facts.Role = vrPage) and (Page.Shown = vsShown) and (PictureOf(Page) = Page) then
-      Result:= Result + [DrawOne(Page, pMarks)];
+    begin
+      var Picture:= DrawOne(Page, pMarks);
+      if pAllPages or (Picture.Marks <> nil) then
+        Result:= Result + [Picture];
+    end;
 end;
 
 end.

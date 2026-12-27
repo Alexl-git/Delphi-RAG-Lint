@@ -2,8 +2,8 @@ object CleanForm: TCleanForm
   Left = 0
   Top = 0
   Caption = 'Clean form'
-  ClientHeight = 100
-  ClientWidth = 200
+  Height = 139
+  Width = 216
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
@@ -18,5 +18,19 @@ object CleanForm: TCleanForm
     AutoSize = False
     Caption = 'Order <1> & more'
     ShowAccelChar = False
+  end
+  object OkPages: TPageControl
+    Left = 8
+    Top = 30
+    Width = 180
+    Height = 60
+    ActivePage = OkOne
+    TabOrder = 0
+    object OkOne: TTabSheet
+      Caption = 'One'
+    end
+    object OkTwo: TTabSheet
+      Caption = 'Two'
+    end
   end
 end

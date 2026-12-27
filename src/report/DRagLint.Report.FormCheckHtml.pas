@@ -20,7 +20,6 @@ implementation
 uses
   System.SysUtils,
   DRagLint.Charts.Text,
-  DRagLint.Report.FormPicture,
   DRagLint.Site.Html;
 
 const

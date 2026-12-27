@@ -2,14 +2,15 @@ unit DLT.V300formv12.Report;
 
 /// <summary>The verb form-check on the project of tests\lint-project\formcheck.</summary>
 /// <remarks>A control whose name starts with Hit has a finding. The expected rectangles are the numbers of uOrder.dfm added up; a page
-/// of a TPageControl begins 4 pixels right of and 24 below its control (rules\visual-classes.json). Category v300formv12.</remarks>
+/// of a TPageControl begins 4 pixels right of and 24 below its control (rules\visual-classes.json). The verb starts lint-all as a
+/// child process, so it runs from the exe and not inside the tester. Category v300formv12.</remarks>
 
 interface
 
 uses
   System.JSON,
   DUnitX.TestFramework,
-  DLT.Engine;
+  DLT.Process;
 
 type
   /// <summary>JSON, page, picture and refusals.</summary>
@@ -20,9 +21,9 @@ type
     FWork: string;
     FJson: string;
     FPage: string;
-    function Check(const pProject: string; const pMore: array of string): TDLRunResult;
+    function Check(const pProject: string; const pMore: array of string): TDLProcResult;
     function PageOf(const pProject: string; const pMore: array of string): string;
-    procedure MakeBinary(const pForm: string);
+    class procedure MakeBinary(const pForm: string);
     class function FramesIn(const pPage: string): string; static;
     class function PicturesIn(const pPage: string): TArray<string>; static;
     class function FormNamed(const pDoc: TJSONValue; const pName: string): TJSONObject; static;
@@ -53,7 +54,8 @@ type
     /// <summary>Forms stored in the binary format give the same pictures.</summary>
     [Test]
     procedure BinaryFormsGiveTheSamePictures;
-    /// <summary>A form given as argument, or by --form, is the only one looked at; without findings its picture is shown all the same.</summary>
+    /// <summary>A form given as argument, or by --form, is the only one looked at; all its pages are shown, also without findings. The
+    /// form stores no client size: the picture then shows the controls in it.</summary>
     [Test]
     procedure OneForm;
     /// <summary>Exit 2 with a reason for a missing index, an unknown form and no source; exit 3 for an unknown flag.</summary>
@@ -77,6 +79,7 @@ uses
   Winapi.ActiveX,
   Xml.XMLIntf,
   Xml.XMLDoc,
+  DLT.Engine,
   DLT.Paths,
   DLT.WorkDir;
 
@@ -93,12 +96,12 @@ const
   { number, left, top, width, height; in the order of the form file }
   EXPECTED = '1:8,9,60,13 2:300,30,75,25 3:31,72,61,13 4:29,180,62,13 5:31,182,63,13';
 
-function TDLTV300FormCheckTest.Check(const pProject: string; const pMore: array of string): TDLRunResult;
+function TDLTV300FormCheckTest.Check(const pProject: string; const pMore: array of string): TDLProcResult;
 begin
   var Arguments: TArray<string>:= [VERB, '--db', TPath.Combine(FWork, pProject + '.sqlite'), '--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
   for var Argument in pMore do
     Arguments:= Arguments + [Argument];
-  Result:= TDLEngine.Run(Arguments, FWork);
+  Result:= TDLProcess.Run(TDLPaths.EngineExe, Arguments, FWork);
 end;
 
 function TDLTV300FormCheckTest.PageOf(const pProject: string; const pMore: array of string): string;
@@ -113,14 +116,13 @@ begin
 end;
 
 { As Delphi 5 stores a form: a resource header, then TPF0. }
-procedure TDLTV300FormCheckTest.MakeBinary(const pForm: string);
+class procedure TDLTV300FormCheckTest.MakeBinary(const pForm: string);
 begin
-  var Text:= TMemoryStream.Create;
-  var Stored:= TMemoryStream.Create;
+  var Text:= TBytesStream.Create(TFile.ReadAllBytes(pForm));
+  var Stored:= TBytesStream.Create;
   try
-    Text.LoadFromFile(pForm);
     ObjectTextToResource(Text, Stored);
-    Stored.SaveToFile(pForm);
+    TFile.WriteAllBytes(pForm, Copy(Stored.Bytes, 0, Stored.Size));
   finally
     Stored.Free;
     Text.Free;
@@ -184,20 +186,20 @@ begin
   try
     Assert.IsTrue(Doc is TJSONObject, 'answer parsed: ' + FJson);
     Assert.AreEqual('form-check/1', Doc.GetValue<string>('schema'));
-    var Listed:= '';
+    var Listed: TArray<string>:= nil;
     for var Row in (if Rules is TJSONArray then TJSONArray(Rules) else Rules.GetValue<TJSONArray>('rules')) do
       if Row.GetValue<string>('category', '') = 'visual' then
-        Listed:= Listed + Row.GetValue<string>('id') + ' ';
-    var Used:= '';
+        Listed:= Listed + [Row.GetValue<string>('id')];
+    var Used: TArray<string>:= nil;
     for var Row in Doc.GetValue<TJSONArray>('rules') do
-      Used:= Used + Row.GetValue<string>('id') + ' ';
-    Assert.Contains(Used, 'dfm-text-cut ');
-    Assert.AreEqual(Listed, Used, 'every rule of the category runs');
-    var Seen:= '';
+      Used:= Used + [Row.GetValue<string>('id')];
+    Assert.Contains(string.Join(' ', Used), 'dfm-text-cut');
+    Assert.AreEqual(string.Join(' ', Listed), string.Join(' ', Used), 'every rule of the category runs');
+    var Seen: TArray<string>:= nil;
     for var Item in FormNamed(Doc, ORDER_FORM).GetValue<TJSONArray>('findings') do
-      Seen:= Seen + Format('%s %d:%d,%d,%d,%d;', [Item.GetValue<string>('control'), Item.GetValue<Integer>('no'), Item.GetValue<Integer>('frame.left'),
-        Item.GetValue<Integer>('frame.top'), Item.GetValue<Integer>('frame.width'), Item.GetValue<Integer>('frame.height')]);
-    Assert.AreEqual('HitOnForm 1:8,9,60,13;HitButton 2:300,30,75,25;HitInPanel 3:31,72,61,13;HitOnFirst 4:29,180,62,13;HitOnSecond 5:31,182,63,13;', Seen);
+      Seen:= Seen + [Format('%s %d:%d,%d,%d,%d', [Item.GetValue<string>('control'), Item.GetValue<Integer>('no'), Item.GetValue<Integer>('frame.left'),
+        Item.GetValue<Integer>('frame.top'), Item.GetValue<Integer>('frame.width'), Item.GetValue<Integer>('frame.height')])];
+    Assert.AreEqual('HitOnForm 1:8,9,60,13;HitButton 2:300,30,75,25;HitInPanel 3:31,72,61,13;HitOnFirst 4:29,180,62,13;HitOnSecond 5:31,182,63,13', string.Join(';', Seen));
     Assert.AreEqual(0, FormNamed(Doc, CLEAN_FORM).GetValue<TJSONArray>('findings').Count, 'a form without findings is listed');
   finally
     Rules.Free;
@@ -259,7 +261,7 @@ begin
   CoInitialize(nil);
   try
     var Pictures:= PicturesIn(FPage) + PicturesIn(PageOf(APP, ['--form', CLEAN_FORM]));
-    Assert.AreEqual(3, Integer(Length(Pictures)));
+    Assert.AreEqual(4, Integer(Length(Pictures)));
     for var Picture in Pictures do
     begin
       var Doc:= LoadXMLData(Picture);
@@ -279,10 +281,11 @@ end;
 procedure TDLTV300FormCheckTest.OneForm;
 begin
   var Page:= PageOf(APP, [TPath.Combine(FWork, 'src\app\uClean.dfm')]);
-  Assert.AreEqual(1, Integer(Length(PicturesIn(Page))), 'by path');
+  Assert.AreEqual(2, Integer(Length(PicturesIn(Page))), 'by path');
+  Assert.Contains(PicturesIn(Page)[0], 'viewBox="-4 -4 204 106"');
   Assert.AreEqual('', FramesIn(Page));
   Assert.IsFalse(Page.Contains(ORDER_FORM), 'the other form is left out');
-  Assert.AreEqual(1, Integer(Length(PicturesIn(PageOf(APP, ['--form', 'uClean'])))), 'by unit name');
+  Assert.AreEqual(2, Integer(Length(PicturesIn(PageOf(APP, ['--form', 'uClean'])))), 'by unit name');
 end;
 
 procedure TDLTV300FormCheckTest.Refusals(const pArguments: string; pExit: Integer; const pSays: string);
@@ -290,7 +293,7 @@ begin
   var Arguments: TArray<string>:= [VERB];
   if pArguments <> '' then
     Arguments:= Arguments + pArguments.Split([' ']);
-  var Run:= TDLEngine.Run(Arguments, FWork);
+  var Run:= TDLProcess.Run(TDLPaths.EngineExe, Arguments, FWork);
   Assert.AreEqual(pExit, Integer(Run.ExitCode), Run.Both);
   Assert.Contains(Run.Both, pSays);
 end;

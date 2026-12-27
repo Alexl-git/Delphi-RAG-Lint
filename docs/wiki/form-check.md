@@ -15,9 +15,9 @@ component libraries tells what a control is; without it the check says less.
 
 * Above, the forms with findings and how many each has.
 * For each of them the picture and the list. Click a number in the list to go to its frame, click the frame to go back to the list.
-* A form with a page control has one picture as it opens and one for every other page.
+* A form with a page control has one picture as it opens and one for each other page with a finding.
 * A control outside its parent, or outside the form, is cut in the picture as on the screen; its frame is drawn whole.
-* When you check one form, its picture is shown even without a finding.
+* When you check one form, its picture and all its pages are shown, even without a finding.
 
 The picture is drawn from the numbers in the form file: position, size, caption and font. Edit fields, grids and other controls are plain boxes, and colours, images and data are
 missing. A text whose font or place is not known is left out. A finding whose control has no known place stands in the list with the reason.

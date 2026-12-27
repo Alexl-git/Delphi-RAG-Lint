@@ -75,7 +75,8 @@ type
     PixelsPerInch: Integer;
     /// <summary>Its findings.</summary>
     Findings: TArray<TFormCheckFinding>;
-    /// <summary>Its pictures; nil when none were asked for, and in a check of a whole project for a form without findings.</summary>
+    /// <summary>Its pictures; nil when none were asked for, and in a check of a whole project for a form without findings. Pages
+    /// other than the ones the form opens with: all in a check of one form, else the ones with a finding.</summary>
     Pictures: TArray<TFormPicture>;
   end;
 
@@ -327,7 +328,7 @@ begin
   begin
     var Painter:= TFormPainter.Create(pForm, FRun.Meter, Format('f%d', [Length(FReport.Forms) + 1]));
     try
-      Form.Pictures:= Painter.Draw(Marks);
+      Form.Pictures:= Painter.Draw(Marks, FOptions.Form <> '');
     finally
       Painter.Free;
     end;
@@ -368,9 +369,9 @@ begin
     end;
   except
     on E: EFindingsSource do
-      raise EFormCheck.Create(E.Message);
+      Exception.RaiseOuterException(EFormCheck.Create(E.Message));
     on E: EVisualClassTable do
-      raise EFormCheck.Create('the table of control classes: ' + E.Message);
+      Exception.RaiseOuterException(EFormCheck.Create('the table of control classes: ' + E.Message));
   end;
 end;
 

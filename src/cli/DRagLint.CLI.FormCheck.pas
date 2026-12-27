@@ -29,7 +29,6 @@ uses
   System.JSON,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.DirWalk,
-  DRagLint.Core.Interfaces,
   DRagLint.Core.JsonFile,
   DRagLint.Storage.FileMembership,
   DRagLint.CLI.Common,
@@ -300,13 +299,13 @@ begin
       Write(ReportText(Report));
   except
     on E: EFormNotFound do
-      Exit(Fail(E.Message, EXIT_USAGE));
+      Result:= Fail(E.Message, EXIT_USAGE);
     on E: EFormCheck do
-      Exit(Fail(E.Message, EXIT_FAIL));
+      Result:= Fail(E.Message, EXIT_FAIL);
     on E: EStreamError do
-      Exit(Fail(E.Message, EXIT_FAIL));
+      Result:= Fail(E.Message, EXIT_FAIL);
     on E: EInOutError do
-      Exit(Fail(E.Message, EXIT_FAIL));
+      Result:= Fail(E.Message, EXIT_FAIL);
   end;
 end;
 
