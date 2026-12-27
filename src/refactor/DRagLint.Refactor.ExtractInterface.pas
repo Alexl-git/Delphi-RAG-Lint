@@ -116,7 +116,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
-  System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, System.Hash,
+  System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Hash,
   System.Generics.Collections, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate, DRagLint.Refactor.VerbShape, DRagLint.Refactor.Preview,
@@ -287,7 +287,7 @@ type
 
 function Leaf(const pName: string): string;
 begin
-  Result:= Trim(TRegEx.Replace(pName, '<.*$', ''));
+  Result:= Trim(TNameRegEx.Replace(pName, '<.*$', ''));
   while Result.Contains('.') do Result:= Copy(Result, Pos('.', Result) + 1, MaxInt);
 end;
 
@@ -868,7 +868,7 @@ end;
 // A declaration's comparison key: whitespace collapsed, case ignored.
 function DeclKey(const pDecl: string): string;
 begin
-  Result:= LowerCase(TRegEx.Replace(Trim(pDecl), '\s+', ' '));
+  Result:= LowerCase(TNameRegEx.Replace(Trim(pDecl), '\s+', ' '));
 end;
 
 // One whole-line change as a plan edit.
@@ -1598,7 +1598,7 @@ begin
   pAt:= 0;
   pLen:= 0;
   if pTo <= pFrom then Exit;
-  for var M in TRegEx.Matches(Copy(pMasked, pFrom, pTo - pFrom),
+  for var M in TNameRegEx.Matches(Copy(pMasked, pFrom, pTo - pFrom),
     NamePattern('\b' + TRegEx.Escape(pParam) + '\s*:\s*((?:\w+\s*\.\s*)*' + TRegEx.Escape(pType) + ')\b'), [roIgnoreCase]) do
   begin
     Inc(Result);
@@ -1649,7 +1649,7 @@ begin
       var Upto:= Src.LineEnd(B);
       var H:= MaskedHeaderEnd(Src.Masked, From, Upto);
       if H > 0 then
-        Result:= TRegEx.IsMatch(Copy(Src.Masked, H + 1, Upto - H - 1),
+        Result:= TNameRegEx.IsMatch(Copy(Src.Masked, H + 1, Upto - H - 1),
           NamePattern('^\s*(\w+\s*;\s*)*begin\s+Result\s*:=\s*-1\s*;?\s*end\s*;\s*$'), [roIgnoreCase]);
     finally
       Src.Free;
@@ -2003,7 +2003,7 @@ begin
     var DeclHead:= MaskedHeaderEnd(Src.Masked, DeclFrom, DeclTo);
     if DeclHead = 0 then DeclHead:= DeclTo;
     var Head:= Copy(Src.Masked, DeclFrom, DeclHead - DeclFrom);
-    var PEsc:= TRegEx.Escape(FPlan.Param);
+    var PEsc:= TNameRegEx.Escape(FPlan.Param);
     if TRegEx.IsMatch(Head, NamePattern('\b(var|out)\s+(\w+\s*,\s*)*' + PEsc + '\b'), [roIgnoreCase]) then
     begin
       Refuse('var-param', 'a var or out parameter needs each caller''s variable to be of the interface type');

@@ -2078,6 +2078,54 @@ begin
   Result:= 0;
 end;
 
+{ Lines of a file as ApplyLineMarkers counts them. }
+function MarkerLinesOf(const AFile: string): TArray<string>;
+begin
+  Result:= ReadSourceFileText(AFile).Replace(#13#10, #10).Split([#10]);
+end;
+
+{ 2.11 REFACT311: a marker where the rule reports nothing suppresses nothing and reads as a review. '' when lint has a finding of
+  the rule that a marker on AMarkLine answers, else why not. A rule that a run over one file cannot judge is said on stderr and passes. }
+function NoFindingReason(const AArgs: TArgs; const AFile: string; AMarkLine: Integer): string;
+begin
+  var Run: TRuleFindings:= FindingsOfRule(AArgs, AFile, AArgs.FixRule);
+  var Lines: TArray<string>:= MarkerLinesOf(AFile);
+  var Elsewhere: TArray<string>:= nil;
+  for var F: TLintFinding in Run.Findings do
+  begin
+    if (F.ScopeLine = AMarkLine) and SameText(ExpandFileName(F.ScopeFile), ExpandFileName(AFile)) then Exit(''); { the type of an enum value }
+    if not SameText(ExpandFileName(F.FilePath), ExpandFileName(AFile)) then Continue;
+    var Last: Integer:= Max(F.EndLine, F.StartLine);
+    if (F.StartLine >= 1) and (F.StartLine <= Length(Lines)) then
+      Last:= Max(Last, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine(Lines, F.StartLine));
+    if (AMarkLine >= F.StartLine) and (AMarkLine <= Last) then Exit('');
+    var Shown: string:= IntToStr(F.StartLine);
+    if not MatchStr(Shown, Elsewhere) then Elsewhere:= Elsewhere + [Shown];
+  end;
+  Result:= '';
+  if not Run.Judged then
+  begin
+    Writeln(ErrOutput, Format('drag-lint: note: not checked whether "%s" is reported at %s:%d: a run over one file cannot judge this rule here. ' +
+      'If it is not reported there, lint-all calls the marker unused.', [AArgs.FixRule, AFile, AArgs.FixLine]));
+    Exit;
+  end;
+  const MAX_SHOWN = 10;
+  Result:= if Length(Elsewhere) = 0 then 'It reports none in this file.'
+    else 'It reports it at line ' + string.Join(', ', Copy(Elsewhere, 0, MAX_SHOWN)) + (if Length(Elsewhere) > MAX_SHOWN then ', ...' else '') + '.';
+end;
+
+{ Writes the refusal of a line without a finding. True when there is one to refuse. }
+function RefusedWithoutFinding(const AArgs: TArgs; const AFile: string; AMarkLine: Integer): Boolean;
+begin
+  var Reason: string:= NoFindingReason(AArgs, AFile, AMarkLine);
+  Result:= Reason <> '';
+  if Result then
+    Writeln(Format('Refusing to write: lint reports no "%s" at %s:%d, so a marker there would suppress nothing. %s',
+      [AArgs.FixRule, AFile, AArgs.FixLine, Reason]));
+end;
+
+function AllowLine(const AArgs: TArgs; AFindingKnown: Boolean): Integer; forward;
+
 { `allow <form.dfm>`: a form file holds no comment, so the marker goes on the declaration of the control in the form's
   unit, where ApplyLineMarkers looks for it. }
 function AllowInFormUnit(const AArgs: TArgs): Integer;
@@ -2094,12 +2142,19 @@ begin
   finally
     Sites.Free;
   end;
+  if RefusedWithoutFinding(AArgs, AArgs.Target, AArgs.FixLine) then Exit(1);
   Writeln(Format('note: a form file holds no comment; the marker for %s:%d goes on the declaration in %s, line %d.',
     [AArgs.Target, AArgs.FixLine, Place.Target, Place.FixLine]));
-  Result:= DoAllow(Place);
+  Result:= AllowLine(Place, True);
 end;
 
 function DoAllow(const AArgs: TArgs): Integer;
+begin
+  Result:= AllowLine(AArgs, False);
+end;
+
+{ AFindingKnown: the caller has seen the finding; it stands in the form file, not on the line the marker goes to. }
+function AllowLine(const AArgs: TArgs; AFindingKnown: Boolean): Integer;
 var
   Raw      : string ;
   OldLine  : string ;
@@ -2300,6 +2355,14 @@ begin
         SupStamped:= M.Reason.Contains('REVIEWED') and not SupReason.Contains('REVIEWED');
         Break;
       end;
+
+  { A marker that is there already is re-hashed or moved whatever lint says now; a new one needs its finding. }
+  if not AFindingKnown and (SupLine = 0) and not DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(AArgs.FixRule) then
+  begin
+    var HasMarker: Boolean:= False;
+    for M in TReviewMarkers.Parse(OldLine) do HasMarker:= HasMarker or SameText(M.RuleId, AArgs.FixRule);
+    if not HasMarker and RefusedWithoutFinding(AArgs, AArgs.Target, MarkLine) then Exit(1);
+  end;
 
   { 1.52 INT14: `--reason "<text>"` REPLACES the entry's reason, stamp included:
     the operator passing it is the re-review that L3 asks for. Without it the

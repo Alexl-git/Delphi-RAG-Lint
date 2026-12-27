@@ -84,7 +84,7 @@ uses
   , System.IOUtils
   , System.Math
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixProof
   , DRagLint.Lint.TargetCompiler { INLINE_VAR_SINCE -- the 10.3 gate on the inline-var fixers }
@@ -256,7 +256,7 @@ end;
 { a statement's text, lower-cased, without blanks, a trailing ';' or a trailing '()' }
 function NormStmt(const S: string): string;
 begin
-  Result:= LowerCase(TRegEx.Replace(S, '\s+', ''));
+  Result:= LowerCase(TNameRegEx.Replace(S, '\s+', ''));
   while Result.EndsWith(';') do Result:= Copy(Result, 1, Length(Result) - 1);
   if Result.EndsWith('()') then Result:= Copy(Result, 1, Length(Result) - 2);
 end;
@@ -264,7 +264,7 @@ end;
 { whitespace collapsed, trailing ';' dropped: "token-identical" for two bodies }
 function NormBody(const S: string): string;
 begin
-  Result:= Trim(TRegEx.Replace(S, '\s+', ' '));
+  Result:= Trim(TNameRegEx.Replace(S, '\s+', ' '));
   while Result.EndsWith(';') do Result:= TrimRight(Copy(Result, 1, Length(Result) - 1));
 end;
 
@@ -276,12 +276,12 @@ end;
 
 function IsSimplePath(const S: string): Boolean;
 begin
-  Result:= TRegEx.IsMatch(S, '^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$');
+  Result:= TNameRegEx.IsMatch(S, '^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$');
 end;
 
 function WordIn(const AText, AWord: string): Boolean;
 begin
-  Result:= TRegEx.IsMatch(AText, '(?<![\w])' + TRegEx.Escape(AWord) + '(?![\w])', [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(AText, '(?<![\w])' + TNameRegEx.Escape(AWord) + '(?![\w])', [roIgnoreCase]);
 end;
 
 { S with ACount leading blanks removed (fewer when it has fewer), or -ACount added }
@@ -1051,7 +1051,7 @@ begin
   S:= Trim(if S.StartsWith(BRACE) then Copy(S, Length(BRACE) + 1, Length(S) - 2 * Length(BRACE))
     else if S.StartsWith(OLD_BRACE) then Copy(S, Length(OLD_BRACE) + 1, Length(S) - 2 * Length(OLD_BRACE))
     else Copy(S, Length(SLASHES) + 1, MaxInt));
-  Result:= (S <> '') and ((Ord(S[1]) > MAX_ASCII) or CharInSet(S[1], ['A'..'Z', 'a'..'z', '0'..'9'])) and not TRegEx.IsMatch(S, NO_PROSE, [roIgnoreCase, roMultiLine]);
+  Result:= (S <> '') and ((Ord(S[1]) > MAX_ASCII) or CharInSet(S[1], ['A'..'Z', 'a'..'z', '0'..'9'])) and not TNameRegEx.IsMatch(S, NO_PROSE, [roIgnoreCase, roMultiLine]);
 end;
 
 { A comment that has its rows to itself. What follows it is read from the parsed bytes: Lines may hold text outside ASCII in
@@ -1261,7 +1261,7 @@ end;
 { is System.SysUtils (or SysUtils) in a uses clause of the file? }
 function UsesSysUtils(const AFx: TFx): Boolean;
 begin
-  Result:= TRegEx.IsMatch(AFx.Lines.Text, '\buses\b[^;]*\bSysUtils\b', [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(AFx.Lines.Text, '\buses\b[^;]*\bSysUtils\b', [roIgnoreCase]);
 end;
 
 { bare-except: `except S end` -> `except on E: Exception do begin S end; end`.
@@ -1353,13 +1353,13 @@ begin
   if S.IsNull then Exit;
   Key:= NormStmt(Fx.Txt(S));
   Rel:= '';
-  M:= TRegEx.Match(Key, '^(.+)\.enter$');
+  M:= TNameRegEx.Match(Key, '^(.+)\.enter$');
   if M.Success then Rel:= M.Groups[1].Value + '.leave';
-  M:= TRegEx.Match(Key, '^(.+)\.acquire$');
+  M:= TNameRegEx.Match(Key, '^(.+)\.acquire$');
   if M.Success then Rel:= M.Groups[1].Value + '.release';
-  M:= TRegEx.Match(Key, '^tmonitor\.enter\((.+)\)$');
+  M:= TNameRegEx.Match(Key, '^tmonitor\.enter\((.+)\)$');
   if M.Success then Rel:= 'tmonitor.exit(' + M.Groups[1].Value + ')';
-  M:= TRegEx.Match(Key, '^entercriticalsection\((.+)\)$');
+  M:= TNameRegEx.Match(Key, '^entercriticalsection\((.+)\)$');
   if M.Success then Rel:= 'leavecriticalsection(' + M.Groups[1].Value + ')';
   if Rel = '' then Exit;
   Kids:= ListStmts(S.Parent);
@@ -1414,7 +1414,7 @@ begin
   if not OpenFx(AFinding.FilePath, ALines, Fx) then Exit;
   S:= Fx.StmtAt(AFinding.StartLine, AFinding.StartCol);
   if S.IsNull then Exit;
-  M:= TRegEx.Match(StripSemi(Trim(Fx.Txt(S))), '^([A-Za-z_]\w*)\s*\.\s*Open\s*(\(\s*\))?$', [roIgnoreCase]);
+  M:= TNameRegEx.Match(StripSemi(Trim(Fx.Txt(S))), '^([A-Za-z_]\w*)\s*\.\s*Open\s*(\(\s*\))?$', [roIgnoreCase]);
   if not M.Success then Exit;
   Q:= M.Groups[1].Value;
   if LocalDecl(Fx, Ancestor(S, 'defProc'), Q).IsNull then Exit;
@@ -1460,11 +1460,11 @@ begin
   S:= Fx.StmtAt(AFinding.StartLine, AFinding.StartCol);
   if S.IsNull then Exit;
   Key:= NormStmt(Fx.Txt(S));
-  M:= TRegEx.Match(Key, '^(.+)\.(free|disposeof)$');
+  M:= TNameRegEx.Match(Key, '^(.+)\.(free|disposeof)$');
   if M.Success then X:= M.Groups[1].Value
   else
   begin
-    M:= TRegEx.Match(Key, '^freeandnil\((.+)\)$');
+    M:= TNameRegEx.Match(Key, '^freeandnil\((.+)\)$');
     if not M.Success then Exit;
     X:= M.Groups[1].Value;
   end;
@@ -1476,7 +1476,7 @@ begin
     A:= AssignOf(Kids[J]);
     if (not A.IsNull) and (NormStmt(Fx.Txt(A.ChildByField('lhs'))) = X) then
     begin
-      if TRegEx.IsMatch(Fx.Txt(A.ChildByField('rhs')), '\.\s*Create\b', [roIgnoreCase]) then Open:= J;
+      if TNameRegEx.IsMatch(Fx.Txt(A.ChildByField('rhs')), '\.\s*Create\b', [roIgnoreCase]) then Open:= J;
       Break;
     end;
   end;
@@ -1545,7 +1545,7 @@ var
   Base: string ;
   K   : Integer;
 begin
-  Base:= TRegEx.Replace(AField, '[^A-Za-z0-9_]', '');
+  Base:= TNameRegEx.Replace(AField, '[^A-Za-z0-9_]', '');
   Base:= if (Base = '') or CharInSet(Base[1], ['0'..'9']) then 'LField'
     else 'L' + UpperCase(Base[1]) + Copy(Base, 2, MaxInt) + 'Field';
   Result:= Base;
@@ -1659,12 +1659,12 @@ begin
       Args:= C.ChildByField('args');
       if (Row(C) <> ERow(C)) or (not IsSimplePath(QT)) then Exit;
       if Args.IsNull or (Args.NamedChildCount <> 1) or (Args.NamedChild(0).NodeType <> 'literalString') then Exit;
-      Rx:= '(?<![\w.])' + TRegEx.Escape(QT);
+      Rx:= '(?<![\w.])' + TNameRegEx.Escape(QT);
       { HOSTFIX-167: FindField on the same dataset in the loop = an optional column (schema- or
         flag-dependent SELECT); a hoisted FieldByName would raise where the guarded read did not. }
-      if TRegEx.IsMatch(Body, Rx + '\s*:=', [roIgnoreCase])
-         or TRegEx.IsMatch(Body, Rx + '\s*\.\s*(Open|Close|Active|Free|DisposeOf|Destroy|Refresh|Requery|SQL|Fields|FieldDefs|FindField)\b', [roIgnoreCase])
-         or TRegEx.IsMatch(Body, 'FreeAndNil\s*\(\s*' + TRegEx.Escape(QT) + '\s*\)', [roIgnoreCase]) then Exit;
+      if TNameRegEx.IsMatch(Body, Rx + '\s*:=', [roIgnoreCase])
+         or TNameRegEx.IsMatch(Body, Rx + '\s*\.\s*(Open|Close|Active|Free|DisposeOf|Destroy|Refresh|Requery|SQL|Fields|FieldDefs|FindField)\b', [roIgnoreCase])
+         or TNameRegEx.IsMatch(Body, 'FreeAndNil\s*\(\s*' + TNameRegEx.Escape(QT) + '\s*\)', [roIgnoreCase]) then Exit;
       Lit:= Fx.Txt(Args.NamedChild(0));
       Key:= LowerCase(QT + '|' + Lit);
       I:= Keys.IndexOf(Key);
@@ -1785,7 +1785,7 @@ begin
     ASubs:= ASubs + [Sub];
   end;
   Result:= (Length(ASubs) > 0)
-    and (TRegEx.Matches(AFx.Txt(ABody), '(?<![\w.])' + TRegEx.Escape(AColl) + '(?![\w])', [roIgnoreCase]).Count = Length(ASubs));
+    and (TNameRegEx.Matches(AFx.Txt(ABody), '(?<![\w.])' + TNameRegEx.Escape(AColl) + '(?![\w])', [roIgnoreCase]).Count = Length(ASubs));
 end;
 
 { index-loop-to-for-in: the edits that drop a routine-local loop variable the
@@ -1913,11 +1913,11 @@ var
   Occ: TArray<TTSNode>;
   O  : TTSNode        ;
   F  : TTSNode        ;
-  Re : TRegEx         ;
+  Re : TNameRegEx         ;
 begin
   Result:= False;
   Occ:= nil;
-  Re:= TRegEx.Create('^for\s+var\s+LItem\b', [roIgnoreCase]);
+  Re:= TNameRegEx.Create('^for\s+var\s+LItem\b', [roIgnoreCase]);
   CollectIdents(AFx, ADefProc, 'LItem', Occ);
   for O in Occ do
   begin
@@ -2056,7 +2056,7 @@ end;
 { S without any whitespace, lower case: the comparable form of a condition }
 function Squash(const S: string): string;
 begin
-  Result:= LowerCase(TRegEx.Replace(S, '[\x00-\x20]', ''));
+  Result:= LowerCase(TNameRegEx.Replace(S, '[\x00-\x20]', ''));
 end;
 
 { the source text between (AStartRow, AStartCol) and (AEndRow, AEndCol), 0-based byte columns on 7-bit rows }
@@ -2229,7 +2229,7 @@ var
   Used, Dcl: string ;
 begin
   Result:= nil;
-  M:= TRegEx.Match(AFinding.Message, '^(\w+) is declared as (\w+) -- ');
+  M:= TNameRegEx.Match(AFinding.Message, '^(\w+) is declared as (\w+) -- ');
   if not M.Success then Exit;
   Used:= M.Groups[1].Value;
   Dcl := M.Groups[2].Value;
@@ -2270,8 +2270,8 @@ begin
           or ((D.NodeType = 'declVar') and (Sec.NodeType = 'declVars'))) then Exit;
   if Sec.Parent.NodeType <> 'implementation' then Exit;
   Nm:= Fx.Txt(N);
-  if TRegEx.IsMatch(ALines.Text, '[{(]\*?\$I(NCLUDE)?\s', [roIgnoreCase]) then Exit;
-  if TRegEx.Matches(ALines.Text, '(?<![\w&])' + TRegEx.Escape(Nm) + '(?!\w)', [roIgnoreCase]).Count <> 1 then Exit;
+  if TNameRegEx.IsMatch(ALines.Text, '[{(]\*?\$I(NCLUDE)?\s', [roIgnoreCase]) then Exit;
+  if TNameRegEx.Matches(ALines.Text, '(?<![\w&])' + TNameRegEx.Escape(Nm) + '(?!\w)', [roIgnoreCase]).Count <> 1 then Exit;
   Ty:= D.ChildByField('type');
   if (D.NodeType = 'declVar') and (Ty.IsNull or not MatchStr(LowerCase(Trim(Fx.Txt(Ty))), UNMANAGED_TYPES)) then Exit;
   Names:= nil;

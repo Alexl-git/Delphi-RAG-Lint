@@ -117,6 +117,7 @@
         <DCCReference Include="..\core\DRagLint.Core.ForwardStub.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>

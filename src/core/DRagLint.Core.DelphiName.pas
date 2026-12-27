@@ -1,0 +1,300 @@
+unit DRagLint.Core.DelphiName;
+
+/// <summary>2.11: the one check of a name of the source, and regular expressions that know those names.</summary>
+/// <remarks>What a name may contain was measured with the compiler (Delphi 13, dcc64), one name for each character: every character of the
+/// Unicode base plane from $80 up is taken, the ideographic space U+3000 is not, and the ten full-width digits cannot be the first one. A
+/// character outside the base plane (two surrogates) is an illegal character.</remarks>
+
+interface
+
+uses
+  System.RegularExpressions;
+
+/// <summary>Whether a text is a name that Delphi takes: letters of every alphabet, no reserved word unless "&amp;" stands before it.</summary>
+/// <param name="AName">The text, without blanks around it.</param>
+/// <param name="AAllowDots">True: a dotted name (Unit.Name) is one too; each part must be a name.</param>
+/// <returns>True when DelphiNameFault has no reason against it.</returns>
+/// <remarks>Thread-safe. IsValidIdent of the RTL refuses names the compiler takes (a currency sign, a combining mark) and takes reserved words.</remarks>
+function IsDelphiName(const AName: string; AAllowDots: Boolean = False): Boolean;
+
+/// <summary>Why a text is no name.</summary>
+/// <param name="AName">The text.</param>
+/// <param name="AAllowDots">See IsDelphiName.</param>
+/// <returns>Empty for a name; else one short reason, such as `"a b" is not a name: a blank at position 2`.</returns>
+/// <remarks>Thread-safe. A hard space and a byte order mark are refused although the compiler takes them: nobody can see them.</remarks>
+function DelphiNameFault(const AName: string; AAllowDots: Boolean = False): string;
+
+/// <summary>Whether a word is reserved by the language: it is a name only with "&amp;" before it.</summary>
+/// <param name="AName">The word, in any case.</param>
+/// <returns>False for directives such as `read` or `message`: those are names too.</returns>
+/// <remarks>Thread-safe.</remarks>
+function IsReservedDelphiWord(const AName: string): Boolean;
+
+/// <summary>A name without the "&amp;" that marks a reserved word used as a name: `&amp;Type` and `Type` are one name.</summary>
+/// <param name="AName">The name.</param>
+/// <returns>The name as the index has it.</returns>
+/// <remarks>Thread-safe.</remarks>
+function WithoutNameEscape(const AName: string): string;
+
+type
+  /// <summary>TRegEx for text of the source: \w, \b, A-Za-z_ and A-Za-z0-9_ know the letters of every alphabet.</summary>
+  /// <remarks>A text in plain ASCII is searched with the pattern as it is written, so nothing changes there, the speed included; any other
+  /// text with NamePattern of it. Thread-safe like TRegEx: use one instance in one thread.</remarks>
+  TNameRegEx = record
+  strict private
+    FPattern: string;
+    FOptions: TRegExOptions;
+    FPlain, FWide: TRegEx;
+    FHasPlain, FHasWide: Boolean;
+    function ForText(const AText: string): TRegEx;
+    class function PatternFor(const AText, APattern: string): string; static;
+  public
+    /// <summary>A pattern for many texts; it is compiled at the first one.</summary>
+    /// <param name="APattern">The pattern.</param>
+    /// <param name="AOptions">As for TRegEx.</param>
+    constructor Create(const APattern: string; AOptions: TRegExOptions = []);
+    /// <summary>TRegEx.IsMatch with the pattern of this instance.</summary>
+    /// <param name="AText">The text.</param>
+    /// <returns>Whether the pattern is found.</returns>
+    function IsMatch(const AText: string): Boolean; overload;
+    /// <summary>TRegEx.Match with the pattern of this instance.</summary>
+    /// <param name="AText">The text.</param>
+    /// <returns>The first match.</returns>
+    function Match(const AText: string): TMatch; overload;
+    /// <summary>TRegEx.Match from a position, with the pattern of this instance.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="AStart">1-based position to start at.</param>
+    /// <returns>The first match from there.</returns>
+    function Match(const AText: string; AStart: Integer): TMatch; overload;
+    /// <summary>TRegEx.Matches with the pattern of this instance.</summary>
+    /// <param name="AText">The text.</param>
+    /// <returns>All matches.</returns>
+    function Matches(const AText: string): TMatchCollection; overload;
+    /// <summary>TRegEx.Replace with the pattern of this instance.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="AReplacement">The new text of a match.</param>
+    /// <returns>The changed text.</returns>
+    function Replace(const AText, AReplacement: string): string; overload;
+    /// <summary>TRegEx.Split with the pattern of this instance.</summary>
+    /// <param name="AText">The text.</param>
+    /// <returns>The parts between the matches.</returns>
+    function Split(const AText: string): TArray<string>; overload;
+    /// <summary>TRegEx.IsMatch for text of the source.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="APattern">The pattern.</param>
+    /// <param name="AOptions">As for TRegEx.</param>
+    /// <returns>Whether the pattern is found.</returns>
+    class function IsMatch(const AText, APattern: string; AOptions: TRegExOptions = []): Boolean; overload; static;
+    /// <summary>TRegEx.Match for text of the source.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="APattern">The pattern.</param>
+    /// <param name="AOptions">As for TRegEx.</param>
+    /// <returns>The first match.</returns>
+    class function Match(const AText, APattern: string; AOptions: TRegExOptions = []): TMatch; overload; static;
+    /// <summary>TRegEx.Matches for text of the source.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="APattern">The pattern.</param>
+    /// <param name="AOptions">As for TRegEx.</param>
+    /// <returns>All matches.</returns>
+    class function Matches(const AText, APattern: string; AOptions: TRegExOptions = []): TMatchCollection; overload; static;
+    /// <summary>TRegEx.Replace for text of the source.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="APattern">The pattern.</param>
+    /// <param name="AReplacement">The new text of a match.</param>
+    /// <param name="AOptions">As for TRegEx.</param>
+    /// <returns>The changed text.</returns>
+    class function Replace(const AText, APattern, AReplacement: string; AOptions: TRegExOptions = []): string; overload; static;
+    /// <summary>TRegEx.Replace for text of the source, with a routine that makes the new text.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="APattern">The pattern.</param>
+    /// <param name="AEvaluator">Gives the new text of a match.</param>
+    /// <param name="AOptions">As for TRegEx.</param>
+    /// <returns>The changed text.</returns>
+    class function Replace(const AText, APattern: string; AEvaluator: TMatchEvaluator; AOptions: TRegExOptions = []): string; overload; static;
+    /// <summary>TRegEx.Split for text of the source.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="APattern">The pattern.</param>
+    /// <param name="AOptions">As for TRegEx.</param>
+    /// <returns>The parts between the matches.</returns>
+    class function Split(const AText, APattern: string; AOptions: TRegExOptions = []): TArray<string>; overload; static;
+    /// <summary>TRegEx.Escape.</summary>
+    /// <param name="AText">The text to be found as it is.</param>
+    /// <returns>The pattern for it.</returns>
+    class function Escape(const AText: string): string; static;
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.StrUtils,
+  System.Character,
+  DRagLint.Core.Encoding;
+
+const
+  NAME_ESCAPE = '&';
+  MAX_ASCII   = #127; { not #$80: such a constant is an ANSI character, the euro sign U+20AC }
+
+function IsReservedDelphiWord(const AName: string): Boolean;
+const
+  RESERVED: array[0..63] of string = (
+    'and','array','as','asm','begin','case','class','const','constructor','destructor',
+    'dispinterface','div','do','downto','else','end','except','exports','file','finalization',
+    'finally','for','function','goto','if','implementation','in','inherited','initialization',
+    'inline','interface','is','label','library','mod','nil','not','object','of','or',
+    'packed','procedure','program','property','raise','record','repeat','resourcestring',
+    'set','shl','shr','string','then','threadvar','to','try','type','unit','until','uses',
+    'var','while','with','xor');
+begin
+  Result:= MatchText(AName, RESERVED);
+end;
+
+function WithoutNameEscape(const AName: string): string;
+begin
+  Result:= if AName.StartsWith(NAME_ESCAPE) then AName.Substring(1) else AName;
+end;
+
+{ Empty for a character that can stand at this place of a name. }
+function CharFault(AChar: Char; AFirst: Boolean): string;
+const
+  IDEOGRAPHIC_SPACE = #$3000;
+  HARD_SPACE        = #$00A0;
+  BYTE_ORDER_MARK   = #$FEFF;
+begin
+  Result:= '';
+  if CharInSet(AChar, [' ', #9, #10, #13]) or (AChar = IDEOGRAPHIC_SPACE) then Exit('a blank');
+  if (AChar = HARD_SPACE) or (AChar = BYTE_ORDER_MARK) then Exit('a character that cannot be seen');
+  if AChar.IsSurrogate then Exit('a character the compiler refuses');
+  if AFirst and (CharInSet(AChar, ['0'..'9']) or ((AChar >= #$FF10) and (AChar <= #$FF19))) then Exit('a digit');
+  if (AChar <= MAX_ASCII) and not IsNameChar(AChar) then Exit(Format('"%s"', [AChar]));
+end;
+
+function PartFault(const APart: string): string;
+begin
+  var Name: string:= WithoutNameEscape(APart);
+  if Name = '' then Exit('it is empty');
+  for var I: Integer:= 1 to Length(Name) do
+  begin
+    var Fault: string:= CharFault(Name[I], I = 1);
+    if Fault <> '' then Exit(Format('%s at position %d', [Fault, I + Length(APart) - Length(Name)]));
+  end;
+  Result:= if (Name = APart) and IsReservedDelphiWord(Name) then 'a reserved word; "&" before it makes it one' else '';
+end;
+
+function DelphiNameFault(const AName: string; AAllowDots: Boolean): string;
+begin
+  var Parts: TArray<string>:= [AName];
+  if AAllowDots and (AName <> '') then Parts:= AName.Split(['.']);
+  for var Part: string in Parts do
+  begin
+    var Fault: string:= PartFault(Part);
+    if Fault <> '' then Exit(Format('"%s" is not a name: %s', [Part, Fault]));
+  end;
+  Result:= '';
+end;
+
+function IsDelphiName(const AName: string; AAllowDots: Boolean): Boolean;
+begin
+  Result:= DelphiNameFault(AName, AAllowDots) = '';
+end;
+
+function IsPlainText(const AText: string): Boolean;
+begin
+  for var C: Char in AText do
+    if C > MAX_ASCII then Exit(False);
+  Result:= True;
+end;
+
+{ TNameRegEx }
+
+constructor TNameRegEx.Create(const APattern: string; AOptions: TRegExOptions);
+begin
+  Self:= Default(TNameRegEx);
+  FPattern:= APattern;
+  FOptions:= AOptions;
+end;
+
+function TNameRegEx.ForText(const AText: string): TRegEx;
+begin
+  if IsPlainText(AText) then
+  begin
+    if not FHasPlain then FPlain:= TRegEx.Create(FPattern, FOptions);
+    FHasPlain:= True;
+    Exit(FPlain);
+  end;
+  if not FHasWide then FWide:= TRegEx.Create(NamePattern(FPattern), FOptions);
+  FHasWide:= True;
+  Result:= FWide;
+end;
+
+function TNameRegEx.IsMatch(const AText: string): Boolean;
+begin
+  Result:= ForText(AText).IsMatch(AText);
+end;
+
+function TNameRegEx.Match(const AText: string): TMatch;
+begin
+  Result:= ForText(AText).Match(AText);
+end;
+
+function TNameRegEx.Match(const AText: string; AStart: Integer): TMatch;
+begin
+  Result:= ForText(AText).Match(AText, AStart);
+end;
+
+function TNameRegEx.Matches(const AText: string): TMatchCollection;
+begin
+  Result:= ForText(AText).Matches(AText);
+end;
+
+function TNameRegEx.Replace(const AText, AReplacement: string): string;
+begin
+  Result:= ForText(AText).Replace(AText, AReplacement);
+end;
+
+function TNameRegEx.Split(const AText: string): TArray<string>;
+begin
+  Result:= ForText(AText).Split(AText);
+end;
+
+class function TNameRegEx.PatternFor(const AText, APattern: string): string;
+begin
+  Result:= if IsPlainText(AText) then APattern else NamePattern(APattern);
+end;
+
+class function TNameRegEx.IsMatch(const AText, APattern: string; AOptions: TRegExOptions): Boolean;
+begin
+  Result:= TRegEx.IsMatch(AText, PatternFor(AText, APattern), AOptions);
+end;
+
+class function TNameRegEx.Match(const AText, APattern: string; AOptions: TRegExOptions): TMatch;
+begin
+  Result:= TRegEx.Match(AText, PatternFor(AText, APattern), AOptions);
+end;
+
+class function TNameRegEx.Matches(const AText, APattern: string; AOptions: TRegExOptions): TMatchCollection;
+begin
+  Result:= TRegEx.Matches(AText, PatternFor(AText, APattern), AOptions);
+end;
+
+class function TNameRegEx.Replace(const AText, APattern, AReplacement: string; AOptions: TRegExOptions): string;
+begin
+  Result:= TRegEx.Replace(AText, PatternFor(AText, APattern), AReplacement, AOptions);
+end;
+
+class function TNameRegEx.Replace(const AText, APattern: string; AEvaluator: TMatchEvaluator; AOptions: TRegExOptions): string;
+begin
+  Result:= TRegEx.Replace(AText, PatternFor(AText, APattern), AEvaluator, AOptions);
+end;
+
+class function TNameRegEx.Split(const AText, APattern: string; AOptions: TRegExOptions): TArray<string>;
+begin
+  Result:= TRegEx.Split(AText, PatternFor(AText, APattern), AOptions);
+end;
+
+class function TNameRegEx.Escape(const AText: string): string;
+begin
+  Result:= TRegEx.Escape(AText);
+end;
+
+end.

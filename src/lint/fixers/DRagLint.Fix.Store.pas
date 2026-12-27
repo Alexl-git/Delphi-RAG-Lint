@@ -32,7 +32,7 @@ interface
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.RegularExpressions, System.StrUtils,
+  System.SysUtils, System.Classes, System.RegularExpressions, DRagLint.Core.DelphiName, System.StrUtils,
   System.Generics.Collections, System.Math,
   DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix, DRagLint.Lint.FixProof,
   DRagLint.Lint.SharedUnit, DRagLint.Fix.ProjectWide,
@@ -46,7 +46,7 @@ function QuotedName(const AMessage: string): string;
 var
   M: TMatch;
 begin
-  M:= TRegEx.Match(AMessage, '''([A-Za-z_][A-Za-z0-9_]*)''');
+  M:= TNameRegEx.Match(AMessage, '''([A-Za-z_][A-Za-z0-9_]*)''');
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
@@ -77,9 +77,9 @@ begin
   AIsRecord:= False;
   for var I:= ALine - 1 downto 1 do
   begin
-    M:= TRegEx.Match(ALines[I - 1], '^\s*([A-Za-z_]\w*)\s*=\s*(?:packed\s+)?(class|record)\b(?<tail>.*)$', [roIgnoreCase]);
+    M:= TNameRegEx.Match(ALines[I - 1], '^\s*([A-Za-z_]\w*)\s*=\s*(?:packed\s+)?(class|record)\b(?<tail>.*)$', [roIgnoreCase]);
     if not M.Success then Continue;
-    if TRegEx.IsMatch(M.Groups['tail'].Value, '^\s*(of\b|;)', [roIgnoreCase]) then Continue;   { class of / forward }
+    if TNameRegEx.IsMatch(M.Groups['tail'].Value, '^\s*(of\b|;)', [roIgnoreCase]) then Continue;   { class of / forward }
     AIsRecord:= SameText(M.Groups[2].Value, 'record');
     Exit(M.Groups[1].Value);
   end;
@@ -110,15 +110,15 @@ begin
       Break;
     end;
   for var I:= From to ALines.Count do
-    if TRegEx.IsMatch(ALines[I - 1], HeaderRx, [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I - 1], HeaderRx, [roIgnoreCase]) then
     begin
       Inc(Hits);
       AFirst:= I;
     end;
   if Hits <> 1 then Exit;
-  var NextRx: TRegEx:= TRegEx.Create('^(' + CRoutineKw + '|operator|initialization|finalization|end\.)\b', [roIgnoreCase]);
-  var EndRx: TRegEx:= TRegEx.Create('^end\s*;', [roIgnoreCase]);
-  var OnlyEndRx: TRegEx:= TRegEx.Create('^end\s*;\s*(//.*)?$', [roIgnoreCase]);
+  var NextRx: TNameRegEx:= TNameRegEx.Create('^(' + CRoutineKw + '|operator|initialization|finalization|end\.)\b', [roIgnoreCase]);
+  var EndRx: TNameRegEx:= TNameRegEx.Create('^end\s*;', [roIgnoreCase]);
+  var OnlyEndRx: TNameRegEx:= TNameRegEx.Create('^end\s*;\s*(//.*)?$', [roIgnoreCase]);
   for var I:= AFirst + 1 to ALines.Count do
   begin
     var S: string:= ALines[I - 1];
@@ -144,12 +144,12 @@ var
   M   : TMatch;
   Tail: string;
 begin
-  M:= TRegEx.Match(ALine, '^\s*' + CRoutineKw + '\s+(?<name>[A-Za-z_]\w*)\b(?<tail>.*)$', [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALine, '^\s*' + CRoutineKw + '\s+(?<name>[A-Za-z_]\w*)\b(?<tail>.*)$', [roIgnoreCase]);
   if not M.Success or not SameText(M.Groups['name'].Value, AName) then Exit(False);
   Tail:= M.Groups['tail'].Value;
   Result:= (Tail.CountChar('(') = Tail.CountChar(')'))
-    and TRegEx.IsMatch(TRegEx.Replace(Tail, '//.*$', ''), '^\s*(\([^)]*\)\s*)?(:\s*[^;:]+)?;(\s*\w+\s*;)*\s*$')
-    and not TRegEx.IsMatch(Tail, '\b(overload|abstract|external|static|inline)\b', [roIgnoreCase]);
+    and TNameRegEx.IsMatch(TNameRegEx.Replace(Tail, '//.*$', ''), '^\s*(\([^)]*\)\s*)?(:\s*[^;:]+)?;(\s*\w+\s*;)*\s*$')
+    and not TNameRegEx.IsMatch(Tail, '\b(overload|abstract|external|static|inline)\b', [roIgnoreCase]);
 end;
 
 function FixUnusedPrivateMember(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
@@ -164,7 +164,7 @@ begin
   if (Name = '') or (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   Line:= ALines[AFinding.StartLine - 1];
   { a field: `Name: Type;` alone on its line (a trailing // comment allowed) }
-  M:= TRegEx.Match(Line, '^\s*(?<name>[A-Za-z_]\w*)\s*:\s*[^;,=()]+;\s*(//.*)?$');
+  M:= TNameRegEx.Match(Line, '^\s*(?<name>[A-Za-z_]\w*)\s*:\s*[^;,=()]+;\s*(//.*)?$');
   if M.Success then
   begin
     { the size of a record and the place of its other fields are read by files, API calls and SizeOf }
@@ -192,7 +192,7 @@ var
 begin
   Result:= nil;
   if (AFinding.SymbolName = '') or (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
-  M:= TRegEx.Match(ALines[AFinding.StartLine - 1], '^\s*((?:[A-Za-z_]\w*\.)*)([A-Za-z_]\w*)\s*(\(.*\))?\s*;?\s*$');
+  M:= TNameRegEx.Match(ALines[AFinding.StartLine - 1], '^\s*((?:[A-Za-z_]\w*\.)*)([A-Za-z_]\w*)\s*(\(.*\))?\s*;?\s*$');
   if not M.Success or not SameText(M.Groups[2].Value, AFinding.SymbolName) then Exit;
   var Why: string;
   { the called routine is free of effects; its receiver and its arguments may not be }
@@ -239,7 +239,7 @@ begin
     { the stacked group's one-line <summary> goes too when the block that
       stays starts with its own <summary> right below }
     if (First > 1) and (Last < ALines.Count)
-       and TRegEx.IsMatch(Trim(ALines[First - 2]), '^///\s*<summary>.*</summary>$')
+       and TNameRegEx.IsMatch(Trim(ALines[First - 2]), '^///\s*<summary>.*</summary>$')
        and Trim(ALines[Last]).StartsWith('/// <summary>') then Dec(First);
   end;
   Result:= [DeleteLines(AFinding.FilePath, First, Last)];
@@ -250,7 +250,7 @@ end;
 { ALine without a trailing // comment, blanks collapsed, lower-cased. }
 function NormDecl(const ALine: string): string;
 begin
-  Result:= LowerCase(Trim(TRegEx.Replace(TRegEx.Replace(ALine, '//.*$', ''), '\s+', ' ')));
+  Result:= LowerCase(Trim(TNameRegEx.Replace(TNameRegEx.Replace(ALine, '//.*$', ''), '\s+', ' ')));
 end;
 
 { 1-based line of the `implementation` keyword, 0 when none. }
@@ -264,7 +264,7 @@ end;
 { Does \bAName\b occur on line I (1-based) outside a // comment? }
 function LineMentions(ALines: TStrings; I: Integer; const AName: string): Boolean;
 begin
-  Result:= TRegEx.IsMatch(TRegEx.Replace(ALines[I - 1], '//.*$', ''), '\b' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(TNameRegEx.Replace(ALines[I - 1], '//.*$', ''), '\b' + TNameRegEx.Escape(AName) + '\b', [roIgnoreCase]);
 end;
 
 { An edit inserting AText (lines joined by sLineBreak) after line ALine. }
@@ -293,7 +293,7 @@ var
   ImplAt, First, Last, DocAt: Integer;
 begin
   Result:= nil;
-  M:= TRegEx.Match(AFinding.Message, '^Exported routine ([A-Za-z_]\w*) is only referenced within its own unit');
+  M:= TNameRegEx.Match(AFinding.Message, '^Exported routine ([A-Za-z_]\w*) is only referenced within its own unit');
   if not M.Success or (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   Name:= M.Groups[1].Value;
   ImplAt:= ImplementationLine(ALines);
@@ -354,7 +354,7 @@ begin
       { 2.4 UNUSEDUNIT24: possible (or no category) is never removed }
       if Stays(F0, F0.Certainty <> 'certain', 'the unit can be needed for what it does when the program starts; uses-fix tries it with the compiler') then Continue;
       var F: TLintFinding:= WithCharColumns(F0, Lines);   { index columns are UTF-8 bytes (CLIFIX C3) }
-      M:= TRegEx.Match(F.Message, '^Unit ''([A-Za-z_][\w.]*)''');
+      M:= TNameRegEx.Match(F.Message, '^Unit ''([A-Za-z_][\w.]*)''');
       if not M.Success or (F.StartLine < 1) or (F.StartLine > Lines.Count) then Continue;
       if Stays(F0, not SameText(StringReplace(Copy(Lines[F.StartLine - 1], F.StartCol, F.EndCol - F.StartCol), ' ', '', [rfReplaceAll]), M.Groups[1].Value), 'the unit is not at that place any more; reindex the file') then Continue;
       One.Clear;
@@ -380,7 +380,7 @@ function RoutineHeaderName(const ALine: string; out AName: string): Boolean;
 var
   M: TMatch;
 begin
-  M:= TRegEx.Match(ALine, '^\s*' + CRoutineKw + '\s+(?:[A-Za-z_]\w*\.)*(?<name>[A-Za-z_]\w*)\s*[(:;]', [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALine, '^\s*' + CRoutineKw + '\s+(?:[A-Za-z_]\w*\.)*(?<name>[A-Za-z_]\w*)\s*[(:;]', [roIgnoreCase]);
   Result:= M.Success;
   AName:= if Result then M.Groups['name'].Value else '';
 end;
@@ -399,7 +399,7 @@ var
 begin
   Result:= False;
   if (ASym.Kind not in [skProcedure, skFunction, skMethod]) or ASym.IsVirtual then Exit;
-  if TRegEx.IsMatch(ASym.Directives + ' ' + ASym.Modifiers,
+  if TNameRegEx.IsMatch(ASym.Directives + ' ' + ASym.Modifiers,
        '\b(virtual|dynamic|override|abstract|message|reintroduce|export|external|overload|published)\b', [roIgnoreCase]) then Exit;
   if (ASym.Kind = skMethod) and not ASym.VisExplicit then Exit;
   if (ASym.Kind <> skMethod) and SameText(ASym.Section, 'interface') then Exit;
@@ -414,7 +414,7 @@ begin
   DocAt:= DocRunStart(ALines, ASym.StartLine);
   for var I:= 1 to ALines.Count do
   begin
-    if TRegEx.IsMatch(ALines[I - 1], '^\s*exports\b', [roIgnoreCase]) then Exit;
+    if TNameRegEx.IsMatch(ALines[I - 1], '^\s*exports\b', [roIgnoreCase]) then Exit;
     if InRange(I, ASym.ImplStartLine, ASym.ImplEndLine) or InRange(I, DocAt, ASym.StartLine) then Continue;
     if LineMentions(ALines, I, ASym.Name) then Exit;
   end;
@@ -446,7 +446,7 @@ begin
       Hit:= S;
     end;
   if (Hits <> 1) or (Hit.ImplEndLine < Hit.ImplStartLine) or (Hit.ImplEndLine > ALines.Count) then Exit;
-  if not TRegEx.IsMatch(ALines[Hit.ImplEndLine - 1], '^\s*end\s*;\s*(//.*)?$', [roIgnoreCase]) then Exit;   { code or a directive behind the `end;` would go with it }
+  if not TNameRegEx.IsMatch(ALines[Hit.ImplEndLine - 1], '^\s*end\s*;\s*(//.*)?$', [roIgnoreCase]) then Exit;   { code or a directive behind the `end;` would go with it }
   for var I:= Hit.ImplStartLine to Hit.ImplEndLine do
     if Trim(ALines[I - 1]).StartsWith('{$') then Exit;
   if not IsDeletableRoutine(Store, Hit, AFinding.FilePath, ALines) then Exit;
@@ -465,8 +465,8 @@ end;
 function InClassRoutine(ALines: TStrings; ALine: Integer): Boolean;
 begin
   for var I:= ALine downto 1 do
-    if TRegEx.IsMatch(ALines[I - 1], '^' + CRoutineKw + '\b', [roIgnoreCase]) then
-      Exit(TRegEx.IsMatch(ALines[I - 1], '^class\s', [roIgnoreCase]));
+    if TNameRegEx.IsMatch(ALines[I - 1], '^' + CRoutineKw + '\b', [roIgnoreCase]) then
+      Exit(TNameRegEx.IsMatch(ALines[I - 1], '^class\s', [roIgnoreCase]));
   Result:= True;
 end;
 
@@ -525,7 +525,7 @@ begin
       var F: TLintFinding:= WithCharColumns(F0, Lines);   { index columns are UTF-8 bytes (CLIFIX C3) }
       if (F.StartLine < 1) or (F.StartLine > Lines.Count) or (F.EndLine <> F.StartLine) or (F.StartCol < 1) or (F.EndCol <= F.StartCol) then Continue;
       Span:= Copy(Lines[F.StartLine - 1], F.StartCol, F.EndCol - F.StartCol);
-      M:= TRegEx.Match(Span, '^(?<recv>[A-Za-z_]\w*)\.ClassName\s*(?<op>=|<>)\s*''(?<cls>[A-Za-z_]\w*)''$');
+      M:= TNameRegEx.Match(Span, '^(?<recv>[A-Za-z_]\w*)\.ClassName\s*(?<op>=|<>)\s*''(?<cls>[A-Za-z_]\w*)''$');
       if not M.Success then Continue;
       if SameText(M.Groups['recv'].Value, 'Self') then
       begin

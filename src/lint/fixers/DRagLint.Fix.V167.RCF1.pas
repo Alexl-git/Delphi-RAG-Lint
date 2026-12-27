@@ -35,9 +35,10 @@ interface
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , System.Math
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -75,7 +76,7 @@ end;
 
 function IsWordChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 function NewEdit(const AFinding: TLintFinding; AKind: TTextEditKind; ALine: Integer): TTextEdit;
@@ -98,9 +99,9 @@ var
 begin
   Result:= nil;
   if not InRange(AFinding.StartLine, 1, ALines.Count) then Exit;
-  if TRegEx.IsMatch(ALines.Text, RX_OWN_TOBJECT, [roIgnoreCase]) then Exit;  { a TObject of the unit's own }
+  if TNameRegEx.IsMatch(ALines.Text, RX_OWN_TOBJECT, [roIgnoreCase]) then Exit;  { a TObject of the unit's own }
   LLine:= ALines[AFinding.StartLine - 1];
-  LMatches:= TRegEx.Matches(LLine, RX_TOBJECT_PARENT, [roIgnoreCase]);
+  LMatches:= TNameRegEx.Matches(LLine, RX_TOBJECT_PARENT, [roIgnoreCase]);
   if LMatches.Count <> 1 then Exit;
   M:= LMatches[0];
   if M.Index <> AFinding.StartCol then Exit;
@@ -238,17 +239,17 @@ begin
   if HasComment(LLine) then Exit;
   if Trim(Copy(LLine, 1, AFinding.StartCol - 1)) <> '' then Exit;  { other code before the Free }
   LStmt:= Copy(LLine, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
-  M:= TRegEx.Match(LStmt, RX_FREE_STMT, [roIgnoreCase]);
+  M:= TNameRegEx.Match(LStmt, RX_FREE_STMT, [roIgnoreCase]);
   if not M.Success then Exit;
   LName:= M.Groups[1].Value;
-  if not TRegEx.IsMatch(ALines.Text, RX_SYSUTILS_USES, [roIgnoreCase]) then Exit;  { FreeAndNil not reachable }
+  if not TNameRegEx.IsMatch(ALines.Text, RX_SYSUTILS_USES, [roIgnoreCase]) then Exit;  { FreeAndNil not reachable }
   if not ReceiverIsVariable(AFinding, LName) then Exit;  { a property / inherited member / with-bound name }
-  LNilRx:= '^\s*' + TRegEx.Escape(LName) + '\s*:=\s*nil\s*(;?)\s*$';
+  LNilRx:= '^\s*' + TNameRegEx.Escape(LName) + '\s*:=\s*nil\s*(;?)\s*$';
   LRest:= Copy(LLine, AFinding.EndCol, MaxInt);
   if Trim(LRest) <> '' then
   begin
     { same line: `X.Free; X := nil;` and nothing after it }
-    M:= TRegEx.Match(LRest, LNilRx, [roIgnoreCase]);
+    M:= TNameRegEx.Match(LRest, LNilRx, [roIgnoreCase]);
     if not M.Success then Exit;
     E:= NewEdit(AFinding, tekReplaceInLine, LAt);
     E.Col       := AFinding.StartCol;
@@ -262,7 +263,7 @@ begin
   if LAt >= ALines.Count then Exit;
   LNext:= ALines[LAt];
   if HasComment(LNext) then Exit;
-  M:= TRegEx.Match(LNext, LNilRx, [roIgnoreCase]);
+  M:= TNameRegEx.Match(LNext, LNilRx, [roIgnoreCase]);
   if not M.Success then Exit;
   E:= NewEdit(AFinding, tekReplaceLines, LAt);
   E.EndLine   := LAt + 1;
@@ -284,22 +285,22 @@ begin
   if (AFinding.EndLine <> LAt) or not InRange(LAt, 1, ALines.Count) then Exit;
   LLine:= ALines[LAt - 1];
   LName:= Copy(LLine, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
-  if (LName = '') or not TRegEx.IsMatch(LName, '^\w+$') then Exit;
+  if (LName = '') or not TNameRegEx.IsMatch(LName, '^\w+$') then Exit;
   if (AFinding.StartCol > 1) and IsWordChar(LLine[AFinding.StartCol - 1]) then Exit;
-  if not TRegEx.IsMatch(Copy(LLine, AFinding.EndCol, MaxInt), RX_ASSIGN_AHEAD) then Exit;
+  if not TNameRegEx.IsMatch(Copy(LLine, AFinding.EndCol, MaxInt), RX_ASSIGN_AHEAD) then Exit;
   if ExtendedSyntaxSwitchedOff(ALines.Text) then Exit;  { Result does not exist under $X- }
   { the nearest header of a function with this name above the line }
-  LHeaderRx:= '^\s*(?:class\s+)?function\s+(?:[\w<>,\s]+\.)*' + TRegEx.Escape(LName) + '\b';
+  LHeaderRx:= '^\s*(?:class\s+)?function\s+(?:[\w<>,\s]+\.)*' + TNameRegEx.Escape(LName) + '\b';
   LHeader:= 0;
   for I:= LAt - 1 downto Max(1, LAt - HEADER_SCAN_LIMIT) do
-    if TRegEx.IsMatch(ALines[I - 1], LHeaderRx, [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I - 1], LHeaderRx, [roIgnoreCase]) then
     begin
       LHeader:= I;
       Break;
     end;
   if LHeader = 0 then Exit;
   for I:= LHeader to LAt - 1 do
-    if TRegEx.IsMatch(ALines[I - 1], RX_RESULT_DECL, [roIgnoreCase]) then Exit;  { a Result of the routine's own }
+    if TNameRegEx.IsMatch(ALines[I - 1], RX_RESULT_DECL, [roIgnoreCase]) then Exit;  { a Result of the routine's own }
   E:= NewEdit(AFinding, tekReplaceInLine, LAt);
   E.Col       := AFinding.StartCol;
   E.EndCol    := AFinding.EndCol;

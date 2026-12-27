@@ -291,6 +291,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   DRagLint.Core.DirWalk,
@@ -1804,6 +1805,8 @@ begin
     ARefuse:= Format('"%s" is a reserved word', [ANewName]);
     Exit;
   end;
+  ARefuse:= DelphiNameFault(ANewName);
+  if ARefuse <> '' then Exit;
 
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then begin ARefuse:= 'could not parse file';

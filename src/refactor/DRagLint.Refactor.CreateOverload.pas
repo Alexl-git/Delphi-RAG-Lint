@@ -123,6 +123,8 @@ function RenderCreateOverloadPlan(const pPlan: TCreateOverloadPlan): string;
 implementation
 
 uses
+  System.Character,
+  DRagLint.Core.DelphiName,
   System.SysUtils, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -324,7 +326,7 @@ begin
     Item.TypeText:= TypeText;
     Item.DefaultText:= DefaultText;
     Item.Group:= pGroup;
-    if not IsValidIdent(Item.Name) then Exit(False);
+    if not IsDelphiName(Item.Name) then Exit(False);
     pItems:= pItems + [Item];
   end;
   Result:= True;
@@ -464,7 +466,7 @@ function IsDottedIdent(const pText: string): Boolean;
 begin
   Result:= pText <> '';
   for var Part in pText.Split(['.']) do
-    if not IsValidIdent(Part) then Exit(False);
+    if not IsDelphiName(Part) then Exit(False);
 end;
 
 { The first identifier pName in pFrom..pStop followed by '(', ';' or ':' (a routine header's name); pNext = the
@@ -748,7 +750,7 @@ begin
         Q.Free;
       end;
     end;
-    if (Length(Ids) = 0) and (Length(Name) > 1) and (Name[1] = 'I') and CharInSet(Name[2], ['A'..'Z']) then
+    if (Length(Ids) = 0) and (Length(Name) > 1) and (Name[1] = 'I') and Name[2].IsUpper then
     begin
       if MatchText(Name, CWellKnownInterfaces) and not MatchText(FName, CWellKnownMembers) then Continue;
       Refuse(corInterfaceMethod, '%s: its class implements %s, which the index does not hold; it may declare %s',
@@ -1067,7 +1069,7 @@ function TOverloadPlanner.ArgStays(pSrc: TMaskedSource; const pSite: TCoSite; co
   const pOld, pNew: TCoParam): Boolean;
 begin
   var Text:= CleanSlice(pSrc, pArg.First, pArg.Last);
-  if IsValidIdent(Text) then
+  if IsDelphiName(Text) then
   begin
     var At:= SkipBlanks(pSrc, pArg.First);
     var L:= pSrc.LineOf(At);

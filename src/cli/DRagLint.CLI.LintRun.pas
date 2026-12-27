@@ -60,6 +60,23 @@ var
     accept team-export's flags. }
   GLintRunSink: TFunc<TTeamExportRun, Integer>;
 
+type
+  /// <summary>2.11: what a `lint FILE --rule RULE` finds, for a verb that needs the answer and not the report.</summary>
+  TRuleFindings = record
+    /// <summary>True when that run can say that a line has no finding: it ran, and the rule is not one only lint-all judges.</summary>
+    Judged: Boolean;
+    /// <summary>The findings of the rule, those a dl:ok marker accepts included.</summary>
+    Findings: TArray<TLintFinding>;
+  end;
+
+/// <summary>Lints one file for one rule and gives the findings instead of printing them.</summary>
+/// <param name="AArgs">The arguments of the verb that asks: its index, configuration, profile and rules folder are used.</param>
+/// <param name="AFile">The file.</param>
+/// <param name="ARule">The rule; it runs also when it is off.</param>
+/// <returns>See TRuleFindings.</returns>
+/// <remarks>Not thread-safe: one run at a time, like DoLint.</remarks>
+function FindingsOfRule(const AArgs: TArgs; const AFile, ARule: string): TRuleFindings;
+
 /// <summary>PP-Task-9: resolve the define profile the indexer preprocesses
 /// against. When a .dproj is given, derive the per-config profile from it
 /// (ProfileFromDproj: Base + selected-config DCC_Define, unioned with the
@@ -2975,6 +2992,34 @@ begin
     if ContainsText(pFinding.Message, '"' + Id + '"') then Exit(True);
 end;
 
+var
+  GCaptureRule: string; { FindingsOfRule: the rule whose findings FinalizeAndOutput hands over; '' = no such run }
+  GCaptured   : TRuleFindings;
+
+function FindingsOfRule(const AArgs: TArgs; const AFile, ARule: string): TRuleFindings;
+begin
+  var Run: TArgs:= AArgs;
+  Run.Command:= 'lint';
+  Run.Path:= AFile;
+  Run.Rule:= ARule;
+  Run.Target:= '';
+  Run.InFile:= '';
+  Run.FixRule:= '';
+  Run.FixLine:= 0;
+  Run.Fix:= False;
+  Run.Apply:= False;
+  Run.AsJson:= True;
+  Run.Quiet:= True;
+  GCaptured:= Default(TRuleFindings);
+  GCaptureRule:= ARule;
+  try
+    DoLint(Run);
+  finally
+    GCaptureRule:= '';
+  end;
+  Result:= GCaptured;
+end;
+
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
@@ -3057,6 +3102,14 @@ var
 
 begin
   RemeasuredSeen:= 0;
+  if GCaptureRule <> '' then { FindingsOfRule: the findings are the answer, nothing is printed }
+  begin
+    GCaptured.Findings:= nil;
+    for F in AFindings do
+      if SameText(F.RuleId, GCaptureRule) then GCaptured.Findings:= GCaptured.Findings + [F];
+    GCaptured.Judged:= not MatchText(GCaptureRule, AUnjudgedRules);
+    Exit(0);
+  end;
   { 2.2 LSPLINT guard 2: the DL-only collecting pass of RunWithLspAttribution ends here, before any output. }
   if CollectingDlFindings then
   begin

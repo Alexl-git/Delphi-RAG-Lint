@@ -146,6 +146,7 @@ function RenderChangeSignaturePlan(const pPlan: TChangeSignaturePlan): string;
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -343,7 +344,7 @@ begin
       Item.TypeText:= TypeText;
       Item.DefaultText:= DefaultText;
       Item.Group:= Group;
-      if not IsValidIdent(Item.Name) then Exit(False);
+      if not IsDelphiName(Item.Name) then Exit(False);
       pItems:= pItems + [Item];
     end;
     Inc(Group);

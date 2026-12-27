@@ -124,7 +124,7 @@ function IsUnitName(const pName: string): Boolean;
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.StrUtils, System.RegularExpressions,
+  System.SysUtils, System.Classes, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections,
   DRagLint.Core.Encoding, DRagLint.Refactor.CompileGate, DRagLint.Refactor.RedundantCast;
 
@@ -142,7 +142,7 @@ function TypePositionNames(const pMasked: string): TArray<string>;
 begin
   Result:= nil;
   var IdentRx:= TRegEx.Create(NamePattern('^' + CIdent));
-  var SpaceRx:= TRegEx.Create('\s+');
+  var SpaceRx:= TNameRegEx.Create('\s+');
   var Angle:= 0;
   var PrevWord:= '';
   var PrevChar:= #0;
@@ -178,8 +178,8 @@ begin
   Result:= nil;
   var Semi:= PosEx(';', pMasked, pFrom);
   if Semi = 0 then Exit;
-  var InRx:= TRegEx.Create('\s+in\s+.*$', [roIgnoreCase, roSingleLine]);
-  var SpaceRx:= TRegEx.Create('\s+');
+  var InRx:= TNameRegEx.Create('\s+in\s+.*$', [roIgnoreCase, roSingleLine]);
+  var SpaceRx:= TNameRegEx.Create('\s+');
   for var E in Copy(pMasked, pFrom, Semi - pFrom).Split([',']) do
     AddOnce(Result, Trim(SpaceRx.Replace(InRx.Replace(E, ''), '')));
 end;
@@ -259,7 +259,7 @@ function AddDprojReference(const pText, pRelPath, pEol: string; out pNew: string
 begin
   pNew:= pText;
   Result:= True;
-  if TRegEx.IsMatch(pText, '<DCCReference\s+Include="' + TRegEx.Escape(pRelPath) + '"', [roIgnoreCase]) then Exit;
+  if TNameRegEx.IsMatch(pText, '<DCCReference\s+Include="' + TNameRegEx.Escape(pRelPath) + '"', [roIgnoreCase]) then Exit;
   var Refs:= TRegEx.Matches(pText, NamePattern('^([ \t]*)<DCCReference\b[^>]*?(/>|>[\s\S]*?</DCCReference>)'), [roIgnoreCase, roMultiLine]);
   if Refs.Count > 0 then
   begin
@@ -268,7 +268,7 @@ begin
     pNew:= Copy(pText, 1, At - 1) + pEol + Element(Last.Groups[1].Value) + Copy(pText, At, MaxInt);
     Exit;
   end;
-  var Close_:= TRegEx.Match(pText, '^([ \t]*)</Project>', [roIgnoreCase, roMultiLine]);
+  var Close_:= TNameRegEx.Match(pText, '^([ \t]*)</Project>', [roIgnoreCase, roMultiLine]);
   if not Close_.Success then Exit(False);
   pNew:= Copy(pText, 1, Close_.Index - 1) + '    <ItemGroup>' + pEol + Element('        ') + pEol +
     '    </ItemGroup>' + pEol + Copy(pText, Close_.Index, MaxInt);
@@ -298,7 +298,7 @@ begin
     end;
     if pAfterVar <> '' then
     begin
-      var RxTerm:= TRegEx.Create('^[ \t]*;');
+      var RxTerm:= TNameRegEx.Create('^[ \t]*;');
       for var C in TRegEx.Matches(M, NamePattern('\bApplication\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*' + pAfterVar + '\s*\)'), [roIgnoreCase]) do
       begin
         var LineNo:= Src.LineOf(C.Index);
@@ -407,7 +407,7 @@ end;
 
 function IsUnitName(const pName: string): Boolean;
 begin
-  Result:= TRegEx.IsMatch(pName, NamePattern('^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$'));
+  Result:= IsDelphiName(pName, True);
 end;
 
 end.

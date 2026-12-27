@@ -6,7 +6,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.Generics.Collections { ParseParamDecls' accumulator }
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , DRagLint.Core.Interfaces
   ;
 
@@ -288,7 +288,7 @@ end;
 { C14. Collapses every whitespace run to one space and trims. }
 function CollapseSpaces(const S: string): string;
 begin
-  Result:= Trim(TRegEx.Replace(S, '\s+', ' '));
+  Result:= Trim(TNameRegEx.Replace(S, '\s+', ' '));
 end;
 
 { C14. The 1-based column where a `//` line comment starts in ALine, or 0.
@@ -400,8 +400,8 @@ begin
   if (ADeclLine < 1) or (AName = '') then Exit;
   Lines:= SourceLinesOrNil(AFilePath);
   if (ADeclLine > Length(Lines))
-     or not TRegEx.IsMatch(Lines[ADeclLine - 1],
-              '(^|[^A-Za-z0-9_])' + TRegEx.Escape(AName) + '\s*(<[^>]*>)?\s*\(', [roIgnoreCase]) then
+     or not TNameRegEx.IsMatch(Lines[ADeclLine - 1],
+              '(^|[^A-Za-z0-9_])' + TNameRegEx.Escape(AName) + '\s*(<[^>]*>)?\s*\(', [roIgnoreCase]) then
     Exit;
   InBrace:= False;
   InParen:= False;

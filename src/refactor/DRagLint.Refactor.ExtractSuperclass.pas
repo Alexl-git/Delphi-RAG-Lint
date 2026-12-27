@@ -135,7 +135,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Variants,
+  System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Variants,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite, DRagLint.Core.Model;
@@ -350,8 +350,8 @@ end;
 procedure TXsPlanner.CheckRequest;
 begin
   if Length(FReq.Members) = 0 then Refuse(xsrBadRequest, 'no member to pull up', []);
-  if not TRegEx.IsMatch(FReq.BaseName, NamePattern('^[A-Za-z_][A-Za-z0-9_]*$')) then
-    Refuse(xsrBadRequest, 'the base name "%s" is not an identifier', [FReq.BaseName]);
+  var Fault: string:= DelphiNameFault(FReq.BaseName);
+  if Fault <> '' then Refuse(xsrBadRequest, 'the base name: %s', [Fault]);
 end;
 
 procedure TXsPlanner.FindClass;
@@ -773,7 +773,7 @@ begin
     FBaseHeader:= FReq.BaseName + GenText + ' = class';
     Exit;
   end;
-  if (First.SymbolId = 0) and TRegEx.IsMatch(Leaf(Entry), '^I[A-Z]') then
+  if (First.SymbolId = 0) and TNameRegEx.IsMatch(Leaf(Entry), '^I[A-Z]') then
     Refuse(xsrUnparsedShape, '%s''s first ancestor %s is not in the index and may be an interface', [FName, Entry]);
   AddReplace(L, C, C + Length(Entry), BaseRef);
   pPlan.Ancestor:= Entry;
@@ -901,7 +901,7 @@ begin
   pLine:= 0;
   pCol:= 0;
   var A:= FSrc.OffsetOf(pM.ImplLine, 1);
-  var Hit:= TRegEx.Match(Copy(FSrc.Masked, A, CHeaderScanChars),
+  var Hit:= TNameRegEx.Match(Copy(FSrc.Masked, A, CHeaderScanChars),
     NamePattern('\b' + TRegEx.Escape(FName) + '\s*(<[^<>]*>)?\s*\.\s*' + TRegEx.Escape(pM.Name) + '\b'), [roIgnoreCase]);
   Result:= Hit.Success;
   if not Result then Exit;
@@ -1167,7 +1167,7 @@ function MainSourceOf(const pProject: string): string;
 begin
   Result:= pProject;
   if not SameText(ExtractFileExt(pProject), '.dproj') then Exit;
-  var M:= TRegEx.Match(TSourceFile.ReadAllText(pProject), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
+  var M:= TNameRegEx.Match(TSourceFile.ReadAllText(pProject), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
   Result:= if M.Success then TPath.Combine(ExtractFilePath(pProject), M.Groups[1].Value) else ChangeFileExt(pProject, '.dpr');
 end;
 
@@ -1410,8 +1410,8 @@ begin
     var Stop:= TRegEx.Match(Tgt.Masked, NamePattern('^[ \t]*(initialization|finalization)\b'), [roIgnoreCase, roMultiLine]);
     if not Stop.Success or (Stop.Index < Impl.Index) then
     begin
-      Stop:= TRegEx.Match('', 'x');
-      var Last:= TRegEx.Matches(Tgt.Masked, '^[ \t]*end[ \t]*\.', [roIgnoreCase, roMultiLine]);
+      Stop:= TNameRegEx.Match('', 'x');
+      var Last:= TNameRegEx.Matches(Tgt.Masked, '^[ \t]*end[ \t]*\.', [roIgnoreCase, roMultiLine]);
       if Last.Count > 0 then Stop:= Last[Last.Count - 1];
     end;
     if not Stop.Success then Refuse(xsrUnparsedShape, '%s has no `end.`', [ExtractFileName(FTargetPath)]);

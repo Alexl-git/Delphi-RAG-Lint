@@ -346,6 +346,7 @@ function LastCodeChar(const pMasked: string; pAt: Integer; out pOffset: Integer)
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, { TryReadSourceBytes }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, System.Hash, System.Math, Winapi.Windows,
@@ -1379,7 +1380,7 @@ begin
       begin
         var Txt:= Trim(Q.Fields[1].AsString);
         if Txt.StartsWith(':') then Txt:= Trim(Txt.Substring(1));
-        if not MatchText(Q.Fields[0].AsString, ['property', 'field']) or not IsValidIdent(Txt, True) then Sound:= False
+        if not MatchText(Q.Fields[0].AsString, ['property', 'field']) or not IsDelphiName(Txt, True) then Sound:= False
         else if One = '' then One:= Txt
         else if not SameText(One, Txt) then Sound:= False;
         Q.Next;

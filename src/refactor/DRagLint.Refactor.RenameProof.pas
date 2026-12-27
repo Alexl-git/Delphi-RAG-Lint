@@ -346,7 +346,7 @@ uses
   System.StrUtils,
   System.Math,
   System.JSON,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections,
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- the one spelling of a ref kind the parser writes
   System.Generics.Defaults,
@@ -1504,7 +1504,7 @@ begin
   for var Span in FScope do
     if Span.FileId = pFileId then
       for var L:= Span.First to Min(Span.Last, pLines.Count) do
-        if TRegEx.IsMatch(pLines[L - 1], CIncludeDirective, [roIgnoreCase]) then
+        if TNameRegEx.IsMatch(pLines[L - 1], CIncludeDirective, [roIgnoreCase]) then
           Refuse(CRefuseNoRefOccurrence, pPath, L, 0, 'an {$I} inside the routine: included text holds no refs, so an occurrence there cannot be decided');
 end;
 
@@ -2039,7 +2039,7 @@ end;
   receiver type text DecideOutsideElement can look up by name in both indexes. }
 function IsPlainTypeName(const pText: string): Boolean;
 begin
-  Result:= (pText <> '') and IsValidIdent(pText);
+  Result:= IsDelphiName(pText);
 end;
 
 { B01 (1.51.1): the head of a hard cast `TEdit(FControls[i])` -- a bare identifier whose parenthesis closes at the very
@@ -2906,7 +2906,7 @@ begin
       begin
         var Conn:= (pStore as TSQLiteSymbolStore).GetConnection;
         var Fid: Int64:= 0;
-        var Target: Int64:= 0;
+        var Targets: TArray<Int64>:= nil;
         var MemberNew: Boolean;
         var Q:= TFDQuery.Create(nil);
         try
@@ -2916,16 +2916,23 @@ begin
           Q.Open;
           if not Q.Eof then Fid:= Q.Fields[0].AsLargeInt;
           Q.Close;
-          { the local's symbol: the row the declaration identifier sits on }
+          { the local's symbol: the row a declaration identifier sits on; a parameter has one for the heading and one for the implementation }
           Q.SQL.Text:= 'SELECT id FROM symbols WHERE file_id = :f AND name = :n COLLATE NOCASE AND kind IN (' + CNotLocal + ') AND start_line = :l';
-          Q.ParamByName('f').AsLargeInt:= Fid;
-          Q.ParamByName('n').AsWideString:= WithSites[0].OldName;
-          Q.ParamByName('l').AsInteger:= pLine;
-          Q.Open;
-          if not Q.Eof then Target:= Q.Fields[0].AsLargeInt;
-          Q.Next;
-          if not Q.Eof then Target:= 0; { two on the line: no identity }
-          Q.Close;
+          var LastLine: Integer:= 0;
+          for var At: TRenameEdit in Base do
+          begin
+            if At.Line = LastLine then Continue; { Base is sorted by line }
+            LastLine:= At.Line;
+            Q.ParamByName('f').AsLargeInt:= Fid;
+            Q.ParamByName('n').AsWideString:= WithSites[0].OldName;
+            Q.ParamByName('l').AsInteger:= At.Line;
+            Q.Open;
+            var Found: Int64:= 0;
+            if not Q.Eof then Found:= Q.Fields[0].AsLargeInt;
+            Q.Next;
+            if (Found > 0) and Q.Eof then Targets:= Targets + [Found]; { two on the line: no identity }
+            Q.Close;
+          end;
           Q.SQL.Text:= 'SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND kind NOT IN (' + CNotLocal + ') LIMIT 1';
           Q.ParamByName('n').AsWideString:= pNewName;
           Q.Open;
@@ -2947,7 +2954,7 @@ begin
             while not Q.Eof do
             begin
               var Sym:= Q.Fields[0].AsLargeInt;
-              if (Sym > 0) and (Sym = Target) then ToTarget:= True
+              if (Sym > 0) and TArray.Contains<Int64>(Targets, Sym) then ToTarget:= True
               else if Sym > 0 then ToOther:= True;
               Q.Next;
             end;

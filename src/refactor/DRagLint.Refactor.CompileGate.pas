@@ -767,7 +767,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
-  System.IOUtils, System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math,
+  System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Diagnostics, System.Math,
   System.Generics.Collections,
   DRagLint.Convert.Backup, DRagLint.Core.StudioEnv, DRagLint.Refactor.GateBaselineCache, DRagLint.Refactor.TextEdit, DRagLint.Diagnostics.CompileCheck;  // dl:ok circular-uses@271d -- REVIEWED 2026-12-21 implementation-section back-reference between the gate and its baseline cache; no interface cycle
 
@@ -864,7 +864,7 @@ var
 begin
   L:= TList<string>.Create;
   try
-    for var M in TRegEx.Matches(pLog, '^.*\b(error|fatal) [EF]\d{4}\b.*$', [roMultiLine]) do
+    for var M in TNameRegEx.Matches(pLog, '^.*\b(error|fatal) [EF]\d{4}\b.*$', [roMultiLine]) do
     begin
       var S:= Trim(M.Value);
       if not L.Contains(S) then L.Add(S);
@@ -1135,7 +1135,7 @@ begin
       var F: TCompilerFinding;
       if not TCompileChecker.ParseLine(Trim(Raw), F) then Continue;
       { msbuild ends every line with ` [<the .dproj>]`: not part of what dcc said }
-      F.Message:= TRegEx.Replace(F.Message, '\s*\[[^\[\]]*\]\s*$', '');
+      F.Message:= TNameRegEx.Replace(F.Message, '\s*\[[^\[\]]*\]\s*$', '');
       var Key:= LowerCase(F.RawPath) + '|' + IntToStr(F.LineNo) + '|' + F.Code + '|' + F.Message;
       if Seen.ContainsKey(Key) then Continue;
       Seen.Add(Key, True);
@@ -1240,7 +1240,7 @@ const
              '(?<code>[EF]\d{4})\s*:?\s*(?<msg>.*?)\s*(?:\[[^\[\]]*\])?\s*$';
 begin
   pLine:= Default(TDccLine);
-  var M:= TRegEx.Match(pText, CPattern, [roIgnoreCase]);
+  var M:= TNameRegEx.Match(pText, CPattern, [roIgnoreCase]);
   Result:= M.Success;
   if not Result then Exit;
   pLine.FileName:= Trim(M.Groups['file'].Value);
@@ -1252,7 +1252,7 @@ end;
 function LineIndexOf(pLines: TStrings; const pPattern: string; pFrom, pTo: Integer): Integer;
 begin
   for var I:= pFrom to pTo - 1 do
-    if TRegEx.IsMatch(pLines[I], pPattern, [roIgnoreCase]) then Exit(I);
+    if TNameRegEx.IsMatch(pLines[I], pPattern, [roIgnoreCase]) then Exit(I);
   Result:= -1;
 end;
 
@@ -1288,15 +1288,15 @@ begin
   try
     for var I:= pUses to pLines.Count - 1 do
     begin
-      var S:= TRegEx.Replace(pLines[I], '//.*$', '');
+      var S:= TNameRegEx.Replace(pLines[I], '//.*$', '');
       Buf.Append(S).Append(' ');
       if ContainsStr(S, ';') then Break;
     end;
-    var Text:= TRegEx.Replace(Buf.ToString, '\{[^}]*\}|\(\*.*?\*\)', ' ');
-    Text:= TRegEx.Replace(Text, '^\s*uses\b', '', [roIgnoreCase]);
+    var Text:= TNameRegEx.Replace(Buf.ToString, '\{[^}]*\}|\(\*.*?\*\)', ' ');
+    Text:= TNameRegEx.Replace(Text, '^\s*uses\b', '', [roIgnoreCase]);
     if Text.Contains(';') then Text:= Copy(Text, 1, Pos(';', Text) - 1);
     for var E in Text.Split([',']) do
-      Result:= Result + [Trim(TRegEx.Replace(E, '\s+in\s+''[^'']*''', '', [roIgnoreCase]))];
+      Result:= Result + [Trim(TNameRegEx.Replace(E, '\s+in\s+''[^'']*''', '', [roIgnoreCase]))];
   finally
     Buf.Free;
   end;
@@ -1314,7 +1314,7 @@ begin
   if U >= 0 then
   begin
     if MatchText(pLeaf, UsesEntries(pLines, U)) then Exit(False);
-    var M:= TRegEx.Match(pLines[U], '^(\s*uses)\b(.*)$', [roIgnoreCase]);
+    var M:= TNameRegEx.Match(pLines[U], '^(\s*uses)\b(.*)$', [roIgnoreCase]);
     var Rest:= Trim(M.Groups[2].Value);
     if Rest = '' then pLines.Insert(U + 1, '  ' + pLeaf + ',')
     else pLines[U]:= M.Groups[1].Value + ' ' + pLeaf + ', ' + Rest;

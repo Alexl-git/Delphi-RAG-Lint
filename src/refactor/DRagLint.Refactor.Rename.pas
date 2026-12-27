@@ -495,6 +495,7 @@ function DfmBindingBelongsTo(const AStore: ISymbolStore; const ADfmPath: string;
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, System.StrUtils
   , DRagLint.Refactor.TextEdit
   , TreeSitter
@@ -1252,72 +1253,167 @@ var
     if N.NodeType = 'with' then Dec(WithDepth);
   end;
 
+  { A name as the two headings of one routine are compared: small letters, no blanks, and of a generic part only the number
+    of its parameters, because the implementation does not repeat their constraints. }
+  function Squeezed(const AText: string): string;
+  var Depth, Params: Integer;
+  begin
+    Result:= LowerCase(AText.Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, ''));
+    if Pos('<', Result) = 0 then Exit;
+    var Text:= Result;
+    Result:= '';
+    Depth:= 0;
+    Params:= 0;
+    for var C: Char in Text do
+    begin
+      if C = '<' then
+      begin
+        Inc(Depth);
+        if Depth = 1 then Params:= 1;
+      end
+      else if C = '>' then
+      begin
+        Dec(Depth);
+        if Depth = 0 then Result:= Result + Format('<%d>', [Params]);
+      end
+      else if Depth = 0 then Result:= Result + C
+      else if (Depth = 1) and CharInSet(C, [',', ';']) then Inc(Params);
+    end;
+  end;
+
+  { The names of a declArg: its identifiers ahead of the type (or of the default value of an untyped one). }
+  function ArgNames(const AArg: TTSNode): TArray<TTSNode>;
+  begin
+    Result:= nil;
+    if AArg.NodeType <> 'declArg' then Exit;
+    var TypeNode: TTSNode:= AArg.ChildByField('type');
+    var Stop: Integer:= if TypeNode.IsNull then MaxInt else Integer(TypeNode.StartByte);
+    for var J: Integer:= 0 to AArg.NamedChildCount - 1 do
+    begin
+      var Id: TTSNode:= AArg.NamedChild(J);
+      if (Id.NodeType = 'identifier') and (Integer(Id.StartByte) < Stop) then Result:= Result + [Id];
+    end;
+  end;
+
+  { `const A, B: T = 0` as `const a:T;const b:T;`: grouping and default values may differ between the two headings. }
+  function ArgsSig(const AHeader: TTSNode): string;
+  var
+    AN, Arg, Ch, TN: TTSNode;
+    K, J: Integer;
+  begin
+    Result:= '';
+    AN:= AHeader.ChildByField('args');
+    if AN.IsNull then Exit;
+    for K:= 0 to AN.NamedChildCount - 1 do
+    begin
+      Arg:= AN.NamedChild(K);
+      if Arg.NodeType <> 'declArg' then Continue;
+      TN:= Arg.ChildByField('type');
+      var TypeText:= if TN.IsNull then '' else LowerCase(NStr(TN).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, ''));
+      var Prefix:= '';
+      var PrefixDone:= False;
+      for J:= 0 to Arg.NamedChildCount - 1 do
+      begin
+        Ch:= Arg.NamedChild(J);
+        if Ch = TN then Break;
+        if Ch.NodeType = 'identifier' then
+        begin
+          PrefixDone:= True;
+          Result:= Result + Squeezed(Prefix) + ' ' + Squeezed(NStr(Ch)) + ':' + TypeText + ';';
+        end
+        else if not PrefixDone and (Prefix = '') then Prefix:= NStr(Ch);
+      end;
+    end;
+  end;
+
+  { The parameter in the heading of a declProc, whose 'args' is a direct child field (no 'header' wrapper). }
+  procedure ScanDeclArgs(const AProc: TTSNode);
+  begin
+    var AN: TTSNode:= AProc.ChildByField('args');
+    if AN.IsNull then Exit;
+    for var K: Integer:= 0 to AN.NamedChildCount - 1 do
+      for var Id: TTSNode in ArgNames(AN.NamedChild(K)) do
+        if SameText(Trim(NStr(Id)), Target) then AddEdit(Id)
+        else if SameText(Trim(NStr(Id)), ANewName) then NewList.Add(EditOf(Id));
+  end;
+
+  { The heading around AId when AId is the name of a parameter there: the declProc, with the path of the types around it.
+    AIsParam alone is True for a parameter of a procedural type or an index of a property: nothing else can name it. }
+  procedure FindHeading(const N: TTSNode; const AId: TTSNode; const APath: string; var AHeading: TTSNode; var AHeadPath: string; var AIsParam: Boolean);
+  begin
+    if N.IsNull or (N.StartByte > AId.StartByte) or (N.EndByte < AId.EndByte) then Exit;
+    var Path:= APath;
+    if N.NodeType = 'declProc' then
+    begin
+      AHeading:= N;
+      AHeadPath:= APath;
+    end
+    else if N.NodeType = 'declType' then
+    begin
+      var TypeName:= Squeezed(NStr(N.ChildByField('name')));
+      Path:= if APath = '' then TypeName else APath + '.' + TypeName;
+    end
+    else if N.NodeType = 'declArg' then
+    begin
+      AIsParam:= False;
+      for var Id: TTSNode in ArgNames(N) do
+        if Id.StartByte = AId.StartByte then AIsParam:= True;
+    end
+    else if N.NodeType = 'declProcRef' then AHeading:= Default(TTSNode); { a procedural type inside the heading has parameters of its own }
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do FindHeading(N.NamedChild(I), AId, Path, AHeading, AHeadPath, AIsParam);
+  end;
+
+  { The implementation of a heading: the routine of that name at the top level with the same parameter list, or with none; a
+    single one of that name when the lists are written differently (`TStrings` and `Classes.TStrings`). Null when there is none. }
+  function ImplementationOf(const ARoot, AHeading: TTSNode; const APath: string): TTSNode;
+  var
+    Wanted, Sig: string;
+    Exact, Any: TTSNode;
+    ExactCount, AnyCount: Integer;
+
+    procedure Visit(const N: TTSNode);
+    begin
+      if N.IsNull then Exit;
+      if N.NodeType = 'defProc' then
+      begin
+        var Header: TTSNode:= N.ChildByField('header');
+        if Header.IsNull or (Squeezed(NStr(Header.ChildByField('name'))) <> Wanted) then Exit;
+        Inc(AnyCount);
+        Any:= N;
+        var Own:= ArgsSig(Header);
+        if (Own = Sig) or (Own = '') then
+        begin
+          Inc(ExactCount);
+          Exact:= N;
+        end;
+        Exit;
+      end;
+      for var I: Integer:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
+    end;
+
+  begin
+    Result:= Default(TTSNode);
+    Exact:= Result;
+    Any:= Result;
+    ExactCount:= 0;
+    AnyCount:= 0;
+    Wanted:= Squeezed(NStr(AHeading.ChildByField('name')));
+    if APath <> '' then Wanted:= APath + '.' + Wanted;
+    Sig:= ArgsSig(AHeading);
+    Visit(ARoot);
+    if ExactCount = 1 then Result:= Exact
+    else if AnyCount = 1 then Result:= Any;
+  end;
+
   { Add the matching parameter in the declaration OwnerProc implements: same class path, same routine name, same
-    parameter list; any list when the implementation header repeats none, as Delphi allows. A sibling overload, another
-    class's method and another routine's implementation header are not it.
-    NOTE: declProc has 'args' as a direct child field (no 'header' wrapper). }
+    parameter list; any list when the implementation header repeats none, as Delphi allows; the only heading of that name
+    when the lists are written differently. A sibling overload, another class's method and another routine's
+    implementation header are not it. }
   procedure SyncForwardHeaders(const ARoot: TTSNode);
   var
     OwnerShort, OwnerClass, OwnerSig: string;
-
-    function Squeezed(const AText: string): string;
-    begin
-      Result:= LowerCase(AText.Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, ''));
-    end;
-
-    { `const A, B: T = 0` as `const a:t;const b:t;`: grouping and default values may differ between the two headers. }
-    function ArgsSig(const AHeader: TTSNode): string;
-    var
-      AN, Arg, Ch, TN: TTSNode;
-      K, J: Integer;
-    begin
-      Result:= '';
-      AN:= AHeader.ChildByField('args');
-      if AN.IsNull then Exit;
-      for K:= 0 to AN.NamedChildCount - 1 do
-      begin
-        Arg:= AN.NamedChild(K);
-        if Arg.NodeType <> 'declArg' then Continue;
-        TN:= Arg.ChildByField('type');
-        var TypeText:= if TN.IsNull then '' else NStr(TN);
-        var Prefix:= '';
-        var PrefixDone:= False;
-        for J:= 0 to Arg.NamedChildCount - 1 do
-        begin
-          Ch:= Arg.NamedChild(J);
-          if Ch = TN then Break;
-          if Ch.NodeType = 'identifier' then
-          begin
-            PrefixDone:= True;
-            Result:= Result + Squeezed(Prefix) + ' ' + Squeezed(NStr(Ch)) + ':' + Squeezed(TypeText) + ';';
-          end
-          else if not PrefixDone and (Prefix = '') then Prefix:= NStr(Ch);
-        end;
-      end;
-    end;
-
-    procedure ScanDeclArgs(const AProc: TTSNode);
-    var AN, NmN, Id: TTSNode; K, J: Integer; TypeStart: Integer; TN: TTSNode;
-    begin
-      { declProc: args is direct child field }
-      AN:= AProc.ChildByField('args');
-      if AN.IsNull then Exit;
-      for K:= 0 to AN.NamedChildCount - 1 do
-      begin
-        NmN:= AN.NamedChild(K);
-        if NmN.NodeType <> 'declArg' then Continue;
-        TN:= NmN.ChildByField('type');
-        TypeStart:= MaxInt;
-        if not TN.IsNull then TypeStart:= Integer(TN.StartByte);
-        for J:= 0 to NmN.NamedChildCount - 1 do
-        begin
-          Id:= NmN.NamedChild(J);
-          if Id.NodeType <> 'identifier' then Continue;
-          if Integer(Id.StartByte) >= TypeStart then Continue;
-          if SameText(Trim(NStr(Id)), Target) then AddEdit(Id);
-        end;
-      end;
-    end;
+    Synced, SameName: Integer;
+    Only: TTSNode;
 
     { The outermost defProc around OwnerProc: OwnerProc itself unless it is nested. }
     function OutermostProc(const N: TTSNode): TTSNode;
@@ -1339,8 +1435,12 @@ var
       if N.IsNull or (N.NodeType = 'defProc') then Exit;
       if N.NodeType = 'declProc' then
       begin
-        if (Squeezed(NStr(N.ChildByField('name'))) = OwnerShort) and (AClassPath = OwnerClass)
-           and ((OwnerSig = '') or (ArgsSig(N) = OwnerSig)) then ScanDeclArgs(N);
+        if (Squeezed(NStr(N.ChildByField('name'))) <> OwnerShort) or (AClassPath <> OwnerClass) then Exit;
+        Inc(SameName);
+        Only:= N;
+        if (OwnerSig <> '') and (ArgsSig(N) <> OwnerSig) then Exit;
+        Inc(Synced);
+        ScanDeclArgs(N);
         Exit;
       end;
       var Path:= AClassPath;
@@ -1363,7 +1463,11 @@ var
     OwnerShort:= Copy(OwnerName, Dot + 1, MaxInt);
     OwnerClass:= Copy(OwnerName, 1, Dot - 1);
     OwnerSig:= ArgsSig(Header);
+    Synced:= 0;
+    SameName:= 0;
+    Only:= Default(TTSNode);
     Visit(ARoot, '');
+    if (Synced = 0) and (SameName = 1) then ScanDeclArgs(Only);
   end;
 
   { True when AId names a parameter or a local of the routine around it: a reading of ACol that a rename could mean. }
@@ -1419,16 +1523,30 @@ begin
   if Target = '' then Exit;
 
   OwnerProc:= EnclosingProc(Integer(IdNode.StartByte), PF.Tree.RootNode, Default(TTSNode));
-  if OwnerProc.IsNull then Exit;
+  var Heading: TTSNode:= Default(TTSNode);
+  if OwnerProc.IsNull then
+  begin
+    { a parameter in a heading: of a class, a record, an interface, or of the interface section }
+    var HeadPath:= '';
+    var IsParam:= False;
+    FindHeading(PF.Tree.RootNode, IdNode, '', Heading, HeadPath, IsParam);
+    if not IsParam then Exit;
+    if not Heading.IsNull then OwnerProc:= ImplementationOf(PF.Tree.RootNode, Heading, HeadPath);
+  end;
 
   Edits:= TList<TRenameEdit>.Create;
   WithList:= TList<TRenameEdit>.Create;
   NewList:= TList<TRenameEdit>.Create;
   try
-    Walk(OwnerProc);
+    if not OwnerProc.IsNull then
+    begin
+      Walk(OwnerProc);
+      SyncForwardHeaders(PF.Tree.RootNode);
+    end
+    else if not Heading.IsNull then ScanDeclArgs(Heading) { an interface, an abstract or an external routine }
+    else AddEdit(IdNode);
     AWithSites:= WithList.ToArray;
     ANewNameSites:= NewList.ToArray;
-    SyncForwardHeaders(PF.Tree.RootNode);
 
     { De-dup by (line,col); sort back-to-front for Apply. }
     Dedup:= TDictionary<string, Boolean>.Create;
@@ -1465,29 +1583,8 @@ end;
 // ---------------------------------------------------------------------------
 
 class function TRenameRefactoring.IsReservedWord(const AName: string): Boolean;
-const
-  KReserved: array[0..63] of string = (
-    'and','array','as','asm','begin','case','class','const','constructor','destructor',
-    'dispinterface','div','do','downto','else','end','except','exports','file','finalization',
-    'finally','for','function','goto','if','implementation','in','inherited','initialization',
-    'inline','interface','is','label','library','mod','nil','not','object','of','or',
-    'packed','procedure','program','property','raise','record','repeat','resourcestring',
-    'set','shl','shr','string','then','threadvar','to','try','type','unit','until','uses',
-    'var','while','with','xor');
-var L, H, M, C: Integer; Low: string;
 begin
-  Low:= LowerCase(AName);
-  L:= 0;
-  H:= High(KReserved);
-  while L <= H do
-  begin
-    M:= (L + H) div 2;
-    C:= CompareStr(Low, KReserved[M]);
-    if C = 0 then Exit(True)
-    else if C < 0 then H:= M - 1
-    else L:= M + 1;
-  end;
-  Result:= False;
+  Result:= IsReservedDelphiWord(AName);
 end;
 
 class function TRenameRefactoring.ConflictReason(const AStore: ISymbolStore;
@@ -1499,6 +1596,8 @@ begin
   Result:= '';
   if IsReservedWord(ANewName) then
     Exit(Format('"%s" is a reserved word', [ANewName]));
+  Result:= DelphiNameFault(ANewName, Pos('.', ANewName) > 0);
+  if Result <> '' then Exit;
   Syms:= AStore.FindSymbolsByQualifiedName(AQName);
   if Length(Syms) = 0 then Exit;
   { sibling-name collision under the same parent }

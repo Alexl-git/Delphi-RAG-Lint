@@ -313,7 +313,7 @@ end;
 function FirstWord(const pText: string): string;
 begin
   var I:= 1;
-  while (I <= Length(pText)) and CharInSet(pText[I], ['a'..'z', '0'..'9', '_', '.']) do Inc(I);
+  while (I <= Length(pText)) and (IsNameChar(pText[I]) or (pText[I] = '.')) do Inc(I);
   Result:= Copy(pText, 1, I - 1);
 end;
 
