@@ -236,7 +236,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - is-never-true: when several library units declare a class of the same name, every one of them is weighed; the rule reported a test that can be true.
 - The output of a program that is not UTF-8 (an ANSI message of a compiler or of git) is read as ANSI text; it was lost.
 - A command line longer than 2047 characters is started whole.
-- A settings file or `drag-lint.json` was missing for a moment while it was replaced on a busy machine, so another program could read it as absent. It is now replaced in one step.
 
 ### Repository
 - A test run that selects no test fails and says why.
