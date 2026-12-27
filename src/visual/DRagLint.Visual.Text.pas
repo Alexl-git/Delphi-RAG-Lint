@@ -93,9 +93,9 @@ type
   private
     FInstalled: TFontLookup;
   public
-    /// <summary>A meter for the fonts of this machine.</summary>
+    /// <summary>Constructor. A meter for the fonts of this machine.</summary>
     constructor Create; overload;
-    /// <summary>A meter with a given list of installed fonts.</summary>
+    /// <summary>Constructor. A meter with a given list of installed fonts.</summary>
     /// <param name="pInstalled">Says whether a font is installed; must allow calls from several threads.</param>
     constructor Create(const pInstalled: TFontLookup); overload;
     /// <summary>Measures one text.</summary>

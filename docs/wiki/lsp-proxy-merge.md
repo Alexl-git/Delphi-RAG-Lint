@@ -61,7 +61,7 @@ text "analysing".
 
 * An edit reaches both threads in its place between the requests: a request is answered from the text you had when you sent it.
 * A hover part that was computed before an edit is not used after the edit.
-* After a re-index both threads open the new index.
+* After a re-index both threads open the new index. An index that another process writes (a `drag-lint index` run beside the editor) is noticed at the next hover; hover, completion and definition go on during the run.
 * When the editor ends the session, a search or lint that still runs is given up. It does not hold the process.
 
 DelphiLSP answers signature help itself; the proxy relays that answer unchanged.

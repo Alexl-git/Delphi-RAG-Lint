@@ -961,7 +961,8 @@ var
 begin
   Result:= '';
   CloseParen:= LastDelimiter(')', ASig);
-  if CloseParen = 0 then Exit;
+  { a function without parameters has the signature ': Double' }
+  if (CloseParen = 0) and not Trim(ASig).StartsWith(':') then Exit;
   Tail:= Copy(ASig, CloseParen + 1, MaxInt);
   ColonP:= Pos(':', Tail);
   if ColonP = 0 then Exit;

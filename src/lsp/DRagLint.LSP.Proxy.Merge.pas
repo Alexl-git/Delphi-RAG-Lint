@@ -256,6 +256,9 @@ type
     THoverPart = record
       Theirs: string;    { '' = DelphiLSP had no hover }
       Md    : string;    { '' = nothing to append }
+      State : string;    { TLSPServer.IndexStateFor when Md was read }
+      Dbs   : TArray<string>;   { the index files of State }
+      Stamp : string;    { IndexFilesStamp of Dbs then: what the relay thread, which has no store, can compare }
       Ready : Boolean;
     end;
     { One queue entry of a lane: a document event (IsDoc) or a job. }
@@ -303,7 +306,6 @@ type
     FPending     : TDictionary<string, TObject>;
     FPendingLock : TCriticalSection;
     FDocSerials  : TDictionary<string, Int64>;   { DocKey -> number of the last text event; under FPendingLock }
-    FAllSerial   : Int64;                        { raised when every hover part goes stale (a re-index) }
     FCompletionOff   : Integer;
     FCompletionWarned: Integer;
     FHoverOff        : Integer;
@@ -632,8 +634,8 @@ type
     function  PendingHover(const AKey: string): TObject;
     /// <summary>Caches drag-lint's hover markdown for one position.</summary>
     /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
-    /// <param name="ATheirs">DelphiLSP's text the markdown was made for.</param>
-    /// <param name="AMarkdown"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="APath">The file of the position.</param>
+    /// <param name="APart">The part; its State and Stamp were taken before the markdown was read.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas)</para>
@@ -646,7 +648,7 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure CacheHover(const AKey, ATheirs, AMarkdown, APath: string; ASerial: Int64);
+    procedure CacheHover(const AKey, APath: string; const APart: THoverPart; ASerial: Int64);
     /// <summary>The recorded hover part of one position; its markdown is valid only when Ready.</summary>
     /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
     /// <param name="APart">Receives the part on True.</param>
@@ -2203,6 +2205,28 @@ begin
   Result:= LowerCase(APath);
 end;
 
+{ Size and last write of each index file and its write-ahead log, read through a handle: the directory entry lags behind.
+  Differs after every commit of any process, and after a checkpoint. }
+function IndexFilesStamp(const ADbs: TArray<string>): string;
+const
+  WAL_EXT = '-wal';
+begin
+  var Parts: TArray<string>:= [];
+  for var Db: string in ADbs do
+    for var Name: string in [Db, Db + WAL_EXT] do
+    begin
+      var Info: TByHandleFileInformation:= Default(TByHandleFileInformation);
+      var H: THandle:= CreateFile(PChar(Name), FILE_READ_ATTRIBUTES, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING, 0, 0);
+      if H <> INVALID_HANDLE_VALUE then
+      begin
+        GetFileInformationByHandle(H, Info);
+        CloseHandle(H);
+      end;
+      Parts:= Parts + [Format('%x.%x.%x.%x', [Info.ftLastWriteTime.dwHighDateTime, Info.ftLastWriteTime.dwLowDateTime, Info.nFileSizeHigh, Info.nFileSizeLow])];
+    end;
+  Result:= string.Join('|', Parts);
+end;
+
 { The hover cache key of one position (1-based line and column). }
 function HoverKey(const APath: string; ALine1, ACol1: Integer): string;
 begin
@@ -2542,8 +2566,13 @@ begin
           end);
       FPendingLock.Enter;
       try
-        Inc(FAllSerial);
-        FHoverCache.Clear;
+        { only their text goes: DelphiLSP's part still names the symbol for a whole step that waits }
+        for var K: string in FHoverCache.Keys.ToArray do
+        begin
+          var Part: THoverPart:= FHoverCache[K];
+          Part.Ready:= False;
+          FHoverCache[K]:= Part;
+        end;
       finally
         FPendingLock.Leave;
       end;
@@ -2555,7 +2584,6 @@ begin
   FPendingLock.Enter;
   try
     if not FDocSerials.TryGetValue(DocKey(APath), Result) then Result:= 0;
-    Inc(Result, FAllSerial);
   finally
     FPendingLock.Leave;
   end;
@@ -3287,8 +3315,8 @@ var
 begin
   P:= TPendingRequest(APending);
   if (P.FTheirs <> '') and not DeclarationLink(P.FTheirs, DeclFile, DeclLine) then Exit(False);
-  { 1.52.2: a part computed before (often late, past the budget) answers at once. }
-  if CachedHover(HoverKey(P.FPath, P.FLine1, P.FCol1), Part) and Part.Ready then
+  { 1.52.2: a part computed before (often late, past the budget) answers at once -- while the index files are the ones it was read from. }
+  if CachedHover(HoverKey(P.FPath, P.FLine1, P.FCol1), Part) and Part.Ready and (IndexFilesStamp(Part.Dbs) = Part.Stamp) then
   begin
     P.FItems:= Part.Md;
     P.FDone.SetEvent;
@@ -3306,12 +3334,28 @@ end;
 function TProxyMergeEngine.HoverText(const AServer: TLSPServer; const APath: string; ALine1, ACol1: Integer; const ATheirs: string; ASerial: Int64): string;
 var
   Key     : string;
+  Known   : THoverPart;
   Part    : THoverPart;
   DeclFile: string;
   DeclLine: Integer;
 begin
   Key:= HoverKey(APath, ALine1, ACol1);
-  if CachedHover(Key, Part) and Part.Ready and (Part.Theirs = ATheirs) then Exit(Part.Md);
+  { State and Stamp are taken before the text: a commit in between makes the kept part old, never new }
+  Part       := Default(THoverPart);
+  Part.Theirs:= ATheirs;
+  Part.Ready := True;
+  AServer.RunExclusive(
+    procedure
+    begin
+      Part.State:= AServer.IndexStateFor(APath, Part.Dbs);
+    end);
+  Part.Stamp:= IndexFilesStamp(Part.Dbs);
+  if CachedHover(Key, Known) and Known.Ready and (Known.Theirs = ATheirs) and (Known.State = Part.State) then
+  begin
+    Part.Md:= Known.Md;
+    CacheHover(Key, APath, Part, ASerial);   { the files may have changed without a commit: a checkpoint }
+    Exit(Part.Md);
+  end;
   { without a declaration link the position alone names the symbol, and it belongs to the text the client had }
   if (ATheirs = '') and (DocSerial(APath) <> ASerial) then Exit('');
   var Text: string:= '';
@@ -3324,7 +3368,8 @@ begin
     end);
   Result:= Text;
   PassTestGate('DRAGLINT_MERGE_TEST_HOVER_GATE');
-  CacheHover(Key, ATheirs, Result, APath, ASerial);   { a late answer serves the next hover }
+  Part.Md:= Result;
+  CacheHover(Key, APath, Part, ASerial);   { a late answer serves the next hover }
 end;
 
 function TProxyMergeEngine.PendingHover(const AKey: string): TObject;
@@ -4369,18 +4414,13 @@ begin
   end;
 end;
 
-procedure TProxyMergeEngine.CacheHover(const AKey, ATheirs, AMarkdown, APath: string; ASerial: Int64);
-var
-  Part: THoverPart;
+procedure TProxyMergeEngine.CacheHover(const AKey, APath: string; const APart: THoverPart; ASerial: Int64);
 begin
-  Part.Theirs:= ATheirs;
-  Part.Md    := AMarkdown;
-  Part.Ready := True;
   FPendingLock.Enter;
   try
     if DocSerial(APath) <> ASerial then Exit;   { the text changed since: this part is not the next hover's }
     if FHoverCache.Count >= HOVER_CACHE_MAX then FHoverCache.Clear;
-    FHoverCache.AddOrSetValue(AKey, Part);
+    FHoverCache.AddOrSetValue(AKey, APart);
   finally
     FPendingLock.Leave;
   end;

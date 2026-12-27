@@ -319,6 +319,8 @@ type
       FImplCounters : TObjectList<TImplementorCounter>;
       { file -> its last callerCounts reply behind the state of the indexes it came from (NotesState) }
       FNotes        : TDictionary<string, string>;
+      { index -> its state when IndexStateFor last looked }
+      FIndexStates  : TDictionary<string, string>;
       { the request for the notes of a file (callerCounts, codeLens) that is being answered; '' = none }
       FCountId      : string             ;
       FCountUri     : string             ;
@@ -1201,6 +1203,13 @@ type
       /// <param name="AWork">The answer to compute; it must not wait for the relay.</param>
       /// <remarks>The plain server holds the same lock for every request (Run). May be nested on one thread.</remarks>
       procedure RunExclusive(const AWork: TProc);
+      /// <summary>The state of the indexes that answer for a file. The first call after another process wrote to one of them also
+      /// drops what this server keeps from it.</summary>
+      /// <param name="APath">The file.</param>
+      /// <param name="ADbs">Receives the files of these indexes.</param>
+      /// <returns>A line that changes with every write to one of these indexes; '' without one or when one cannot tell its state.</returns>
+      /// <remarks>Call inside RunExclusive. Comparable only within one server: the counters belong to its connections.</remarks>
+      function  IndexStateFor(const APath: string; out ADbs: TArray<string>): string;
     public { S0: reached by TLspServerContextAdapter; A3 fix 2: and by the merge proxy (DRagLint.LSP.Proxy.Merge), so its completion sees a file no index owns }
       /// <summary>The store list to answer a request about APath with: FStores
       /// unchanged when some store owns the file, else the ephemeral
@@ -3089,6 +3098,7 @@ begin
   FLinter:= nil;
   FImplCounters:= TObjectList<TImplementorCounter>.Create;
   FNotes:= TDictionary<string, string>.Create;
+  FIndexStates:= TDictionary<string, string>.Create;
   SetLength(FStores    , 0);
   SetLength(FStorePaths, 0);
   for var LItem in ADbPaths do
@@ -3155,6 +3165,7 @@ begin
   FExcIndex.Free;   { 151 CF: ExceptionFactLines' open index }
   FImplCounters.Free;
   FNotes.Free;
+  FIndexStates.Free;
   FContext:= nil;
   FFeatureByMethod.Free;
   FFeatures.Free;
@@ -5470,6 +5481,30 @@ begin
   end;
 end;
 
+function TLSPServer.IndexStateFor(const APath: string; out ADbs: TArray<string>): string;
+begin
+  ADbs:= [];
+  var Stores: TArray<ISymbolStore>:= StoresForFile(APath);
+  Result:= NotesState(Stores);
+  var Written: Boolean:= False;
+  for var St: ISymbolStore in Stores do
+  begin
+    var State: string:= NotesState([St]);
+    var Known: string;
+    if State <> '' then
+    begin
+      if FIndexStates.TryGetValue(St.DbPath, Known) and (Known <> State) then Written:= True;
+      FIndexStates.AddOrSetValue(St.DbPath, State);
+      ADbs:= ADbs + [St.DbPath];
+    end;
+  end;
+  if not Written then Exit;
+  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard: these two are shared by the servers of the process
+  ClearDocFactsMemos;
+  ClearPropertyDeclaredTypeCache;
+  FImplCounters.Clear;
+end;
+
 procedure TLSPServer.FlushPending;
 begin
   try
@@ -7310,14 +7345,33 @@ begin
       no code". Resolved rows were emitted without a `code` key at all, so
       whenever SelectCallers chose the resolved set the popup's grid rendered
       bare line numbers. }
+    var ResolvedRows: TQueryCallerRows:= nil;
+    var NameRows    : TQueryCallerRows:= nil;
+    { A parameter is not CALLED, so resolved call edges say nothing about one --
+      every row they could return would be about a same-named routine. }
+    if not LocalScoped then
+      for var CallStore: ISymbolStore in Search do
+        ResolvedRows:= ResolvedRows + HoverResolvedCallers(CallStore, BareName, Comp.Sel);  // dl:ok concat-in-loop@79c9 -- arrays of rows, one joined block per open index (two or three), no string
+    LapHoverTiming(HT, 'bundle-resolved-callers');
+    if not HoverStillWanted(AId, RunSerial) then Exit;
+    for var CallStore: ISymbolStore in Search do
+      if LocalScoped then
+      begin
+        { For a param/local, keep only references inside the DECLARING routine.
+          ParentId is that routine; a reference enclosed by anything else is a
+          different symbol wearing the same name. }
+        for var R in NameCallersForName(CallStore, BareName, 1) do
+          if R.EnclosingSymbolId = Comp.Sel.ParentId then NameRows:= NameRows + [R];
+      end
+      else
+        NameRows:= NameRows + NameCallersForName(CallStore, BareName, 1);  // dl:ok concat-in-loop@8159 -- arrays of rows, one joined block per open index (two or three), no string
+    LapHoverTiming(HT, 'bundle-name-callers');
+    if not HoverStillWanted(AId, RunSerial) then Exit;
+    if CutBundleCallers(Comp.Sel.QualifiedName, ResolvedRows, NameRows) then Res.AddPair('callersCut', TJSONBool.Create(True));
     var SrcCache: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
     try
       var JResolved: TJSONArray:= TJSONArray.Create;
-      { A parameter is not CALLED, so resolved call edges say nothing about one --
-        every row they could return would be about a same-named routine. }
-      if not LocalScoped then
-      for var i:= 0 to High(Search) do
-        for var R in HoverResolvedCallers(Search[i], BareName, Comp.Sel) do
+      for var R in ResolvedRows do
         begin
           var O: TJSONObject:= TJSONObject.Create;
           O.AddPair('caller_qname', R.CallerQName);
@@ -7367,25 +7421,17 @@ begin
     finally
       SrcCache.Free;
     end; // try
-    LapHoverTiming(HT, 'bundle-resolved-callers');
-    if not HoverStillWanted(AId, RunSerial) then Exit;
-
     var JName: TJSONArray:= TJSONArray.Create;
-    for var i:= 0 to High(Search) do
-      for var R in NameCallersForName(Search[i], BareName, 1) do
-      begin
-        { For a param/local, keep only references inside the DECLARING routine.
-          ParentId is that routine; a reference enclosed by anything else is a
-          different symbol wearing the same name. }
-        if LocalScoped and (R.EnclosingSymbolId <> Comp.Sel.ParentId) then Continue;
-        var O: TJSONObject:= TJSONObject.Create;
-        O.AddPair('file', R.FilePath);
-        O.AddPair('line', TJSONNumber.Create(R.Line));
-        O.AddPair('code', R.CodeText);
-        JName.AddElement(O);
-      end;
+    for var R in NameRows do
+    begin
+      var O: TJSONObject:= TJSONObject.Create;
+      O.AddPair('file', R.FilePath);
+      O.AddPair('line', TJSONNumber.Create(R.Line));
+      O.AddPair('code', R.CodeText);
+      JName.AddElement(O);
+    end;
     Res.AddPair('nameCallers', JName);
-    LapHoverTiming(HT, 'bundle-name-callers');
+    LapHoverTiming(HT, 'bundle-rows');
     { The last chance to notice the user moved on: a whole answer about where
       the pointer WAS is the late reply the deferral exists to prevent. }
     if not HoverStillWanted(AId, RunSerial) then Exit;

@@ -1,0 +1,47 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV300FormPageTest.BothThemes
+TDLTV300FormPageTest.Commands
+TDLTV300FormPageTest.ReadsTheCheck
+TDLTV300FormPageTest.ReadsTheRepair
+@TDLTV300FormPageTest.SaysWhyThereIsNoAnswer
+	.Empty
+	.Error
+	.NoJson
+@TDLTV300FormPageTest.TextsFit
+	.100
+	.125
+	.150
+	.200
+TDLTV300FormPageTest.TooManyFiles
+@TDLTV300FormPageTest.WhatIfFields
+	.BadSize
+	.Colon
+	.Font
+	.Nothing
+	.OneFont
+	.Quote
+	.SizeAlone
+	.ZeroSize
+TDLTV300FormWindowTest.Cancels
+TDLTV300FormWindowTest.ChangedFormStopsTheRepair
+@TDLTV300FormWindowTest.ListsTheFindings
+	.Dark
+	.Light
+TDLTV300FormWindowTest.RepairsAfterTheQuestion
+TDLTV300FormWindowTest.ShowsThePicture
+@TDLTV300WhatIfTest.BadValues
+	.BadSize
+	.Growth
+	.NoNewFont
+	.OneSize
+	.Scale
+@TDLTV300WhatIfTest.NewAndKept
+	.Font
+	.Text
+TDLTV300WhatIfTest.OtherRulesAreNamed
+TDLTV300WhatIfTest.PageForEachForm
+TDLTV300WhatIfTest.RealignPageAndJson
+TDLTV300WhatIfTest.RealignSeveralForms
+TDLTV300WhatIfTest.ScaledNumbers
+TDLTV300WhatIfTest.Untouched

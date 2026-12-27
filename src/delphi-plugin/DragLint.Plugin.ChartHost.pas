@@ -72,7 +72,7 @@ type
   /// <summary>Kind of a host -> plugin message.</summary>
   TChartEventKind = (cekNone, cekOpen, cekRecentre, cekTab, cekCloseTab, cekReady, cekAttached, cekLoaded,
     cekNavFail, cekHostError, cekReplaceFonts, cekChooseFont,
-    cekCodeMap);
+    cekCodeMap, cekRealignForms);
 
   /// <summary>One host -> plugin message, decoded.</summary>
   TChartEvent = record
@@ -316,7 +316,7 @@ function EncodeChartEvent(const pEvent: TChartEvent): string;  // dl:ok unused-p
 /// <param name="pJson">The message text.</param>
 /// <param name="pEvent">The event; Default(TChartEvent) when the result is False.</param>
 /// <returns>True for v = 1 and one of: "open" (non-empty file, integer line &gt;= 1); "recentre" (question and
-/// target); "link" with a draglint://open?file=..&amp;line=.. uri (-> cekOpen); "tab" / "close" with an id; "ready"; "replace-fonts" (plan and ids); "choose-font" (font);
+/// target); "link" with a draglint://open?file=..&amp;line=.. uri (-> cekOpen); "tab" / "close" with an id; "ready"; "replace-fonts" (plan and ids); "choose-font" (font); "realign-forms";
 /// "codemap" with a step; "host" with event attached (hwnd &gt; 0), loaded, navfail or error. Anything else is False.</returns>
 function DecodeChartEvent(const pJson: string; out pEvent: TChartEvent): Boolean;  // dl:ok unused-public-symbol@9202 -- public for the DUnitX suite tests\chartframe
 
@@ -624,6 +624,7 @@ begin
         if E.Step <> '' then E.Kind:= cekCodeMap;
       end
       else if Kind = 'replace-fonts' then DecodeReplaceFonts(O, E)
+      else if Kind = 'realign-forms' then E.Kind:= cekRealignForms
       else if Kind = 'choose-font' then
       begin
         E.Font:= JsonStr(O, 'font');

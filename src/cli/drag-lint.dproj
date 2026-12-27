@@ -938,6 +938,7 @@
         <DCCReference Include="..\report\DRagLint.Report.FontFile.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReplace.pas"/>
         <DCCReference Include="DRagLint.CLI.FormCheck.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormCheckName.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormCheck.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormCheckHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormPicture.pas"/>

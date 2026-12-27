@@ -11019,15 +11019,25 @@
       "help": {
         "what": "`drag-lint form-check` runs all rules of the category `visual` on the forms of an indexed project and reports them form by form. `--html` writes a page with a picture of each form: a number in the list leads to the frame around the control and back. A page that is not open at the start has a picture of its own. Text and binary form files work alike.",
         "when": "Use it after a change of a font or of texts, before a release, or when you take over old forms. For the same findings in a build script use `lint-all` with the rules of the category.",
-        "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```",
-        "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries."
+        "example": "```text\ndrag-lint form-check --project App.dproj --html forms.html\ndrag-lint form-check OrderForm.dfm --html order.html\n```\n\nIn RAD Studio, **drag-lint > Form Check > This form** and **All forms of the project** show the same pages.",
+        "flags": "A form file or `--project <x.dproj>` says what to check; `--db <file.sqlite>` names the index directly and `--form <name>` picks one form of it. `--html <file>` writes the page, `--json` prints the findings with the rectangle of each control. `--library-db` names the index of the component libraries. `--font-change`, `--scale` and `--text-growth` show what a change would do, without writing it; `--pages <folder>` writes a page for each form."
       },
       "wikiPage": "form-check",
       "surfaces": [
         {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > This form",
+          "steps": ["Open the project and index it", "Select a form or its unit", "Choose drag-lint > Form Check > This form", "Click the line number of a finding: the form opens in the designer with the control selected"]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > All forms of the project",
+          "steps": ["Open the project and index it", "Choose drag-lint > Form Check > All forms of the project", "Click a form in the list, then the line number of a finding"]
+        },
+        {
           "type": "cli",
           "verb": "form-check",
-          "usage": "drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]",
+          "usage": "drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]",
           "flags": [
             {
               "name": "--project",
@@ -11055,16 +11065,40 @@
               "summary": "write one page with a picture of each form."
             },
             {
+              "name": "--pages",
+              "arg": "<folder>",
+              "summary": "write a page of its own for every form, also without findings; the JSON names it."
+            },
+            {
+              "name": "--font-change",
+              "arg": "<Old[:size]=New[:size]>",
+              "summary": "what if: another font, with a size for both or for none; nothing is written."
+            },
+            {
+              "name": "--scale",
+              "arg": "<percent>",
+              "summary": "what if: another screen scaling, 50 to 500."
+            },
+            {
+              "name": "--text-growth",
+              "arg": "<percent>",
+              "summary": "what if: longer texts, as in a translation, 1 to 300."
+            },
+            {
               "name": "--json",
               "summary": "print the findings as JSON, with the rectangle of each control."
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag."]
+          "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag."]
         }
       ],
       "audience": "both",
       "questions": [
+        {
+          "ask": "What happens to my forms with another font, at 150 % screen scaling, or with longer texts?",
+          "command": "drag-lint form-check --project <App.dproj> --font-change \"Tahoma:8=Segoe UI:9\" --html forms.html"
+        },
         {
           "ask": "What is wrong with the layout of my forms?",
           "command": "drag-lint form-check --project <App.dproj> --html forms.html"
@@ -11074,11 +11108,10 @@
           "command": "drag-lint form-check <Form.dfm> --json"
         }
       ],
-      "access": "cli-only",
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.9.0",
         "surfaceHash": "5f0e4f8a5c465e8b22eea5111e9b1a79b75adccfd9424aaead0eb80da0eb8e8c"
       }
     },
@@ -22295,7 +22328,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n804 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n805 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -27337,15 +27370,20 @@
       "help": {
         "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text and every label that runs under a field, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
         "when": "Use it when `dfm-text-cut` or `dfm-caption-cut` has reported a form, for example after a change of the font.",
-        "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back.",
-        "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json` or `--html` choose another format."
+        "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back. In RAD Studio, choose **drag-lint > Form Check > Realign preview**; the button in the page writes.",
+        "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json`, `--preview-json` or `--html` choose another format."
       },
       "wikiPage": "form-realign",
       "surfaces": [
         {
+          "type": "ide-menu",
+          "path": "drag-lint > Form Check > Realign preview",
+          "steps": ["Open the project and index it", "Select a form; without one every form of the project is taken", "Choose drag-lint > Form Check > Realign preview", "Look at each form before and after, then press Write these changes...", "Check the changed lines, press Apply and answer Yes"]
+        },
+        {
           "type": "cli",
           "verb": "form-realign",
-          "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]",
+          "usage": "drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]",
           "flags": [
             {
               "name": "--project",
@@ -27364,8 +27402,8 @@
             },
             {
               "name": "--form",
-              "arg": "<x.dfm>",
-              "summary": "one form only, by path or by file name."
+              "arg": "<x.dfm[;y.dfm]>",
+              "summary": "only these forms, by path or by file name, with a semicolon between them."
             },
             {
               "name": "--max-client-width",
@@ -27390,6 +27428,10 @@
               "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
             },
             {
+              "name": "--preview-json",
+              "summary": "print the changed lines as a refactor-preview/1 document."
+            },
+            {
               "name": "--html",
               "summary": "draw each form before and after on one page."
             },
@@ -27400,7 +27442,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
+          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -27414,11 +27456,10 @@
           "command": "drag-lint form-realign --project <App.dproj>   (every refused finding has its reason)"
         }
       ],
-      "access": "cli-only",
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.9.0",
         "surfaceHash": "19d464788f3b8dd88f70d8fa526645e6379ee2c5a21709e33dbe87eb8b82340e"
       }
     },
@@ -37341,7 +37382,7 @@
       "status": "experimental",
       "since": "1.70.0-alpha",
       "summary": "Runs every drag-lint command from a stand-alone window, without the IDE plugin",
-      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages (also the fonts), with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, callers and calls, usages, uses and findings of one unit. --show, --file and --line let another program show an answer or a place in the open window.",
+      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages (also the fonts), with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, callers and calls, usages, uses and findings of one unit. Form Check draws forms. --show, --file and --line let another program show an answer or a place in the open window.",
       "help": {
         "what": "`dl-console.exe` is a stand-alone window that runs every drag-lint command without the IDE plugin. You open a project, it finds the index database, lists every command of the engine in use with one field per parameter, runs the one you pick and shows its output. A Charts tab draws the same charts as the IDE plugin, a Current file tab shows the structure and the findings of one unit and who uses the symbol at a line. It has pages for the engine settings and the IDE options.",
         "when": "Use it when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) or do not want to type command lines. It is also the quickest way to try a verb and see which flags it takes.",
@@ -37376,9 +37417,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.6.0",
+        "build": "2.9.0",
         "surfaceHash": "84a4a3fd84a6edf8077fb646799d9ef9bcc0be36bc638768c356cf9009648ff4"
       }
     },

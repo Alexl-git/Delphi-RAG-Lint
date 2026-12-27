@@ -295,6 +295,7 @@ uses
   , DRagLint.Diagnostics.DisallowedChecks
   , DRagLint.Diagnostics.ModernizeChecks
   , DRagLint.Diagnostics.PpChecks
+  , DRagLint.Index.NonUnit { IsCSourceInclude }
   , DRagLint.Index.PPUnitSource
   , DRagLint.Doc.ExampleCheck { 2.9 DOCEX29: the rule id }  // dl:ok uses-global-census@27e1 -- the id of the rule belongs to the check
   , DRagLint.CLI.DocExamples { 2.9 DOCEX29: doc-example-does-not-compile }
@@ -8395,8 +8396,12 @@ begin
     { Lane INC2: .dpk and .inc too -- every file the indexer parses as Pascal. An
       include is linted from its includer's context (InstallLintIncludeContexts). }
     var Lintable: Boolean:= MatchText(ExtractFileExt(PasPath), ['.pas', '.dpr', '.dpk', '.inc']);
-    var Present : Boolean:= Lintable and TFile.Exists(PasPath);
-    { 2.5 STALEDBNOTICE25: an indexed file that is gone from disk is not linted -- say how many, never drop it silently }
+    if IsCSourceInclude(PasPath) then { 2.10 R6: an index made before the walk left such files out }
+    begin
+      Writeln(ErrOutput, Format('drag-lint: note: %s is C / C++ source, not Delphi: not linted', [PasPath]));
+      Continue;
+    end;
+    var Present : Boolean:= Lintable and TFile.Exists(PasPath);    { 2.5 STALEDBNOTICE25: an indexed file that is gone from disk is not linted -- say how many, never drop it silently }
     if Lintable and (not Assigned(ScopeSet) or ScopeSet.ContainsKey(ScopeKey(PasPath))) then
     begin
       Inc(IndexedFiles);
