@@ -148,7 +148,7 @@ begin
       PF:= TAstParseCache.Get(Sel.Path);
     except
       on E: Exception do
-        raise EChartsQuestion.Create('cannot read ' + Sel.Path + ': ' + E.Message);
+        Exception.RaiseOuterException(EChartsQuestion.Create('cannot read ' + Sel.Path + ': ' + E.Message));
     end;
     if PF.Tree = nil then
       raise EChartsQuestion.Create('cannot parse ' + Sel.Path);

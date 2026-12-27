@@ -761,8 +761,8 @@ begin
         EndWriteSession(True);
         if (E is EPipeModError) and (EPipeModError(E).Code <> E_ROW) then
           raise;
-        raise EPipeModError.CreateCode(E_ROW, Format('%s: batch %d row %d refused by the target',
-          [PmAscii(FWrite.Table), VBatch, i])).At(FWrite.Table, '', VBatch, FWriteRows + i).WithNative(E.Message);
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_ROW, Format('%s: batch %d row %d refused by the target',
+          [PmAscii(FWrite.Table), VBatch, i])).At(FWrite.Table, '', VBatch, FWriteRows + i).WithNative(E.Message));
       end;
     end;
   FDriver.CommitBatch;

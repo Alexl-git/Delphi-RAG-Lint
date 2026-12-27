@@ -1571,7 +1571,7 @@ begin
     on E: EMetricsError do
       raise;
     on E: Exception do
-      raise EMetricsError.Create('cannot read index ' + pDbPath + ': ' + E.Message);
+      Exception.RaiseOuterException(EMetricsError.Create('cannot read index ' + pDbPath + ': ' + E.Message));
   end;
 end;
 

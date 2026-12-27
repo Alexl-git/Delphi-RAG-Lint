@@ -1521,7 +1521,7 @@ begin
   try
     Result:= TJSONObject.ParseJSONValue(AJson, False, True);
   except
-    on E: Exception do raise EManifestError.Create('(root): not valid JSON -- ' + E.Message);
+    on E: Exception do Exception.RaiseOuterException(EManifestError.Create('(root): not valid JSON -- ' + E.Message));
   end;
   if Result = nil then raise EManifestError.Create('(root): not valid JSON');
 end;

@@ -754,7 +754,7 @@ begin
     on E: EPipeModError do
       raise;
     on E: Exception do
-      raise LinkError(E_MODULE_DIED, 'the module stopped reading its input: ' + E.Message);
+      Exception.RaiseOuterException(LinkError(E_MODULE_DIED, 'the module stopped reading its input: ' + E.Message));
   end;
 end;
 
@@ -768,7 +768,7 @@ begin
     on E: EPipeModError do
       raise;
     on E: Exception do
-      raise LinkError(E_MODULE_DIED, 'the module stopped reading its input: ' + E.Message);
+      Exception.RaiseOuterException(LinkError(E_MODULE_DIED, 'the module stopped reading its input: ' + E.Message));
   end;
 end;
 

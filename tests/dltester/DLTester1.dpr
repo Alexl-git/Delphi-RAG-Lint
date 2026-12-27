@@ -1314,6 +1314,8 @@ uses
   DLT.V290Tails292.Tools in 'areas\v290tails292\DLT.V290Tails292.Tools.pas',
   DLT.Area.V290selflz29 in 'areas\v290selflz29\DLT.Area.V290selflz29.pas',
   DLT.V290selflz29.Kept in 'areas\v290selflz29\DLT.V290selflz29.Kept.pas',
+  DLT.Area.V290w53 in 'areas\v290w53\DLT.Area.V290w53.pas',
+  DLT.V290w53.Tails in 'areas\v290w53\DLT.V290w53.Tails.pas',
   DLT.Area.V290History29 in 'areas\v290history29\DLT.Area.V290History29.pas',
   DLT.V290History29.RoutineHistory in 'areas\v290history29\DLT.V290History29.RoutineHistory.pas',
   DLT.Area.V290Knowmap29 in 'areas\v290knowmap29\DLT.Area.V290Knowmap29.pas',
