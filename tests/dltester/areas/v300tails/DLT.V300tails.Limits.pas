@@ -356,10 +356,10 @@ const
   LIMIT_MS = 10000; { a lock gives up after 30 s }
 begin
   var Target: string:= PathOf('new\drag-lint-project.json');
-  var First: IInterface:= LockForUpdate(Target);
+  var First: IInterface:= LockForUpdate(Target);  // dl:ok write-only-local@0d76 -- REVIEWED 2026-12-27 TAILS300: the held lock is what the test measures
   TDirectory.CreateDirectory(PathOf('new'));
   var Second: TThread:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-27 TAILS300: a test thread; FatalException is asserted
     begin
       LockForUpdate(Target);
     end);
