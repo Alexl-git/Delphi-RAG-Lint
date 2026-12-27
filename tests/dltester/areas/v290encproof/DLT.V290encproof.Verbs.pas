@@ -65,7 +65,7 @@ const
   OWN_UNIT = 'extract-interface --own-unit';
   WORKERS = 16;
   GROUP_MAX = 6;
-  RUN_LIMIT_MS = 60000;
+  RUN_LIMIT_MS = 900000; // a loaded machine: one build of the compile gate alone took 40 s
 
 type
   TForm = record

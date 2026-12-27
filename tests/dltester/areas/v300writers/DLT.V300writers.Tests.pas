@@ -291,7 +291,6 @@ begin
   var Proved: Integer;
   Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
   Assert.IsTrue(Proved > 0, 'control: at least one of the runs wrote');
-  Status(Format('%d of %d runs wrote and kept the text', [Proved, Size]));
 end;
 
 initialization

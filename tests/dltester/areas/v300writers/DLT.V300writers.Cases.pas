@@ -128,8 +128,8 @@ const
     'procedure Go;' + LINES + 'var' + LINES + '  P: TOuter;' + LINES + 'begin' + LINES + '  with P do' + LINES + '  begin' + LINES + '    S:= ''' + ENC_WORD + '''; // ' + ENC_WORD + LINES +
     '    with I do' + LINES + '      X:= 1; // ' + ENC_WORD + LINES + '  end;' + LINES + 'end;' + LINES + LINES + 'end.' + LINES;
   CAST_PAS = 'unit WithU; // ' + ENC_WORD + LINES + LINES + 'interface' + LINES + LINES + 'type' + LINES + '  TThing = class' + LINES + '    procedure Go(const pText: string);' + LINES + '  end;' + LINES + LINES +
-    'procedure Run(pThing: TThing);' + LINES + LINES + 'implementation' + LINES + LINES + 'procedure TThing.Go(const pText: string);' + LINES + 'begin' + LINES + 'end;' + LINES + LINES +
-    'procedure Run(pThing: TThing);' + LINES + 'begin' + LINES + '  { ' + ENC_WORD + ' } TThing(pThing).Go(''' + ENC_WORD + '''); // ' + ENC_WORD + LINES + 'end;' + LINES + LINES + 'end.' + LINES;
+    'procedure Go;' + LINES + LINES + 'implementation' + LINES + LINES + 'procedure TThing.Go(const pText: string);' + LINES + 'begin' + LINES + 'end;' + LINES + LINES +
+    'procedure Go;' + LINES + 'var' + LINES + '  Thing: TThing;' + LINES + 'begin' + LINES + '  Thing:= nil;' + LINES + '  { ' + ENC_WORD + ' } TThing(Thing).Go(''' + ENC_WORD + '''); // ' + ENC_WORD + LINES + 'end;' + LINES + LINES + 'end.' + LINES;
   { a variable outside with the name of a field: the with hides it }
   HIDE_PAS = 'unit WithU; // ' + ENC_WORD + LINES + LINES + 'interface' + LINES + LINES + 'procedure Go;' + LINES + LINES + 'implementation' + LINES + LINES + 'type' + LINES +
     '  TPart = record' + LINES + '    S: string;' + LINES + '  end;' + LINES + LINES + 'var' + LINES + '  S: string; // ' + ENC_WORD + LINES + LINES + 'procedure Go;' + LINES + 'var' + LINES + '  P: TPart;' + LINES +
@@ -175,7 +175,7 @@ begin
   Raised.Steps:= Raised.Steps + [Format(FIX, ['Raiser.pas', 'raise-bare-exception']) + UNGATED + '|--library-db|none|--config|{D}\drag-lint-lint.json' + DB + LINE + LineOf(Raised.Files[0].Value, 'raise Exception')];
   var Plain: TEncCase:= Derived(All, 'unwith, literals', 'with-statement', 1, []);
   Result:= [Limit, Order, Needs, Raised, InProject('with-statement', Plain.Files[0].Value, 'with P do'), InProject('nested-with', NEST_PAS, 'with I do'),
-    InProject('with-hides-outer-symbol', HIDE_PAS, 'with P do'), InProject('redundant-cast', CAST_PAS, 'TThing(pThing)')];
+    InProject('with-hides-outer-symbol', HIDE_PAS, 'with P do'), InProject('redundant-cast', CAST_PAS, 'TThing(Thing)')];
 end;
 function MoreFixCases(const pRepo: string): TArray<TEncCase>;
 const
