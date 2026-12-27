@@ -1931,7 +1931,10 @@ function SetUnlessFlagged(const ADeref, ARoutine: TTSNode; const ASrc: TBytes; c
   { ACond can only be True when the routine it asks has answered for AVar: Supports(X, IDoc, AVar) and .. }
   function AnswersFor(const ACond: string): Boolean;
   begin
-    Result := not TRegEx.IsMatch(ACond, '\b(?:or|xor|not)\b|<>|=|;', [roIgnoreCase])
+    var Outside: string := ACond;  { what stands in the brackets of a call is no part of the condition }
+    var Inner: TRegEx := TRegEx.Create('(?<=\w) ?\([^()]*\)');
+    while Inner.IsMatch(Outside) do Outside := Inner.Replace(Outside, '');
+    Result := not TRegEx.IsMatch(Outside, '\b(?:or|xor|not)\b|<>|=|;', [roIgnoreCase])
       and TRegEx.IsMatch(ACond, '\b(?:Supports|Succeeded) ?\((?:.*[,(])? ?[^()]*, ?' + TRegEx.Escape(AVar) + ' ?\)', [roIgnoreCase]);
   end;
 

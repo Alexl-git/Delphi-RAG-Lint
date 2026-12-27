@@ -14,6 +14,8 @@ procedure Asked;
 procedure AskedOr(AOther: Boolean);
 procedure AskedInTry;
 procedure AskedInTryWrong;
+procedure AskedWithOr;
+procedure AskedNot;
 procedure AskedTwice(const ASource: IInterface; ADo: Boolean);
 procedure AskedElse;
 procedure AskedReset;
@@ -133,6 +135,32 @@ var
   Info: ICONINFO;
 begin
   Info.fIcon:= True; // OK not-assigned-interface
+end;
+
+procedure AskedWithOr;
+var
+  D : IDoc;
+  Ok: Boolean;
+begin
+  try
+    Ok:= Succeeded(GetDoc(1 or 2, D));
+  except
+    Ok:= False;
+  end;
+  if Ok then D.Save; // OK not-assigned-interface
+end;
+
+procedure AskedNot;
+var
+  D : IDoc;
+  Ok: Boolean;
+begin
+  try
+    Ok:= not Succeeded(GetDoc(1 or 2, D));
+  except
+    Ok:= False;
+  end;
+  if Ok then D.Save; // HIT not-assigned-interface
 end;
 
 end.
