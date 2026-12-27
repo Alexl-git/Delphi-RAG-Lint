@@ -1040,13 +1040,17 @@ end;
 { A comment about what a statement does, and nothing else: no review or tool marker, no note to do something, no heading,
   no ruler, no old code, no doc comment. }
 function IsProse(const AFx: TFx; const AComment: TTSNode): Boolean;
+const
+  BRACE     = '{';
+  OLD_BRACE = '(*';
+  SLASHES   = '//';
 var
   S: string;
 begin
   S:= AFx.Txt(AComment);
-  S:= Trim(if S.StartsWith('{') then Copy(S, 2, Length(S) - 2)
-    else if S.StartsWith('(*') then Copy(S, 3, Length(S) - 4)
-    else Copy(S, 3, MaxInt));
+  S:= Trim(if S.StartsWith(BRACE) then Copy(S, Length(BRACE) + 1, Length(S) - 2 * Length(BRACE))
+    else if S.StartsWith(OLD_BRACE) then Copy(S, Length(OLD_BRACE) + 1, Length(S) - 2 * Length(OLD_BRACE))
+    else Copy(S, Length(SLASHES) + 1, MaxInt));
   Result:= (S <> '') and ((Ord(S[1]) > MAX_ASCII) or CharInSet(S[1], ['A'..'Z', 'a'..'z', '0'..'9'])) and not TRegEx.IsMatch(S, NO_PROSE, [roIgnoreCase, roMultiLine]);
 end;
 
@@ -1058,7 +1062,7 @@ var
 begin
   Result:= (AComment.NodeType = 'comment') and (Trim(AFx.Before(AComment)) = '');
   At:= Integer(AComment.EndByte);
-  while Result and (At < Length(AFx.Src)) and not (AFx.Src[At] in [Ord(#10), Ord(#13)]) do
+  while Result and (At < Length(AFx.Src)) and (AFx.Src[At] <> Ord(#10)) and (AFx.Src[At] <> Ord(#13)) do
   begin
     Result:= AFx.Src[At] in [Ord(' '), Ord(#9)];
     Inc(At);
@@ -1068,7 +1072,7 @@ end;
 { The first row of the comment directly above statement N, when that comment speaks of N alone; else the row of N.
   N alone: the comment has the indent of N, and the text goes on after N with a blank row, the next comment or the end of
   the list. The first comment of a list may speak of the whole list, so there only the next comment counts. }
-function RowWithComment(const AFx: TFx; const N: TTSNode): Integer;  // dl:ok too-many-exit-points -- a guard-clause ladder; every Exit keeps a comment that may speak of more than the statement
+function RowWithComment(const AFx: TFx; const N: TTSNode): Integer;  // dl:ok too-many-exit-points@c7a4 -- REVIEWED 2026-12-26 W42: a guard-clause ladder; every Exit keeps a comment that may speak of more than the statement
 var
   L, C       : TTSNode;
   At, I, Top : Integer;
