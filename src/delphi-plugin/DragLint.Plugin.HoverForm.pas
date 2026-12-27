@@ -471,24 +471,24 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function MeasureTextWidth(const ALines: array of string; ABold: Boolean): Integer;
-      /// <summary>Usable width for a popup shown at screen point (AX, AY): the
-      /// work area of the monitor it lands on, less a small margin.</summary>
+      /// <summary>The lines a text box shows now; a line that is broken counts as often as it is broken.</summary>
+      /// <returns>At least 1.</returns>
+      function VisualLines(pEdit: TRichEdit): Integer;
+      /// <summary>Lets the title band show the whole signature at the present width, a third of the monitor at most.</summary>
+      /// <param name="pAt">A point on that monitor.</param>
+      procedure FitTitle(const pAt: TPoint);
+      /// <summary>Puts the second and later rows of a broken line a little to the right.</summary>
+      procedure IndentBrokenLines(pEdit: TRichEdit);
+      /// <summary>The whole line of the body a row on the screen belongs to.</summary>
+      /// <param name="pRow">Zero-based row; a broken line has several.</param>
+      /// <returns>'' for a row that does not exist.</returns>
+      function BodyLineAt(pRow: Integer): string;
+      { a caller row in full: path, line and code; the grid ends a long code line with an ellipsis }
+      procedure HandleCallerTip(Sender: TObject; pItem: TListItem; var pInfoTip: string);
+      /// <summary>The widest a popup shown at screen point (AX, AY) may get, see PopupMaxWidth.</summary>
       /// <param name="AX"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="AY"><!-- drag-lint:auto type -->Integer</param>
-      /// <returns><!-- drag-lint:auto -->Integer -- Observed: (R.Right - R.Left) -
-      /// EDGE_MARGIN; 480.</returns>
-      /// <remarks>
-      /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/8 (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: Point</para>
-      /// <para>UI thread only -- touches Screen</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
-      /// <!-- drag-lint:auto END -->
-      /// </remarks>
+      /// <returns>Pixels.</returns>
       function MaxPopupWidthAt(AX, AY: Integer): Integer;
     protected
       { v(hover-resize): the popup is BorderStyle=bsNone by design (a bare info
@@ -950,15 +950,14 @@ begin
   { Top: the TITLE BAND -- one line, the coloured signature + its unit/line
     locator. Created FIRST so it docks at the very top; the hairline separator
     docks immediately under it, then the callers grid takes the bottom and the
-    body fills what is left. ScrollBars is deliberately ssNone: the band is
-    exactly one line tall and must never grow a scrollbar of its own; a signature
-    wider than the popup is simply clipped, and the popup is resizable. }
+    body fills what is left. A signature wider than the popup may get is broken
+    into lines (FitTitle); ScrollBars is ssNone, the band never scrolls. }
   FTitle:= TRichEdit.Create(Self);
   FTitle.Parent        := Self;
   FTitle.Align         := alTop;
   FTitle.BorderStyle   := bsNone;
   FTitle.ReadOnly      := True;
-  FTitle.WordWrap      := False;
+  FTitle.WordWrap      := True;
   FTitle.ScrollBars    := ssNone;
   FTitle.TabStop       := False;
   FTitle.StyleElements := [];   { same reason as FBody -- keep our syntax colours }
@@ -997,6 +996,8 @@ begin
   AddColumn(FCallers, 'Unit', UNIT_COL_W);
   AddColumn(FCallers, 'Line', LINE_COL_W);
   AddColumn(FCallers, 'Code', CODE_COL_W);
+  FCallers.ShowHint  := True;
+  FCallers.OnInfoTip := HandleCallerTip;
   FCallers.OnDblClick:= HandleCallerDblClick;
   FCallers.OnKeyDown := HandleCallerKey;
   FCallers.Cursor    := crHandPoint; { every row navigates -> hand cursor }
@@ -1010,11 +1011,9 @@ begin
   FBody.Align      := alClient;
   FBody.BorderStyle:= bsNone;
   FBody.ReadOnly   := True;
-  { v0.94.1: no word-wrap so the signature header stays on ONE line (like the
-    Delphi IDE). If the window is narrower than the signature, a horizontal
-    scrollbar appears instead of wrapping the header. ssBoth enables both bars. }
-  FBody.WordWrap   := False;
-  FBody.ScrollBars := ssBoth;
+  { HOVER300 (2.10): a line wider than the popup may get (PopupMaxWidth) is broken, so nothing lies outside the window. }
+  FBody.WordWrap   := True;
+  FBody.ScrollBars := ssVertical;
   FBody.Color      := ThemedColor(clWindow);
   FBody.TabStop    := False;
   { v0.94.1: CRITICAL for the colored render. When VCL styles / DevExpress IDE
@@ -1353,7 +1352,7 @@ const
 begin
   LineIdx:= FBody.CaretPos.Y;
   if (LineIdx < 0) or (LineIdx >= FBody.Lines.Count) then Exit;
-  LineText:= FBody.Lines[LineIdx];
+  LineText:= BodyLineAt(LineIdx);
 
   { v0.94 Help-Insight body: a structured (model-rendered) popup has its
     definition target on the header line (0). Clicking anywhere on line 0
@@ -1499,8 +1498,7 @@ begin
     else FBody.Cursor:= crDefault;
     Exit;
   end;
-  if (LineIdx >= 0) and (LineIdx < FBody.Lines.Count) and LineIsClickable(FBody.Lines[LineIdx]) then FBody.Cursor:= crHandPoint
-  else FBody.Cursor:= crDefault;
+  FBody.Cursor:= if (LineIdx >= 0) and (LineIdx < FBody.Lines.Count) and LineIsClickable(BodyLineAt(LineIdx)) then crHandPoint else crDefault;
 end;
 
 { ---- v0.94 structured Help-Insight body: colored, selectable render ---- }
@@ -1685,6 +1683,7 @@ begin
     EmitSignatureHeader(AModel.Signature, AModel.UnitFile, AModel.DefLine);
   finally
     FEmitTarget:= FBody;
+    IndentBrokenLines(FTitle);
     FTitle.Lines.EndUpdate;
   end;
 
@@ -1808,9 +1807,8 @@ begin
       Emit('CALLED FROM (' + IntToStr(ACallerCount) + ')', GetSyntaxColor(srSection), True);
     end;
 
-    { keep the caret at the top so the header (line 0) is what shows first. }
-    FBody.SelStart := 0;
-    FBody.SelLength:= 0;
+    { puts the caret at the top as well, so that the first line is what shows first }
+    IndentBrokenLines(FBody);
   finally
     FBody.Lines.EndUpdate;
   end;
@@ -1863,6 +1861,7 @@ begin
   FSizing:= False;
   { Re-anchor to where the user left it, so the post-resize cursor position is
     measured against the NEW rect and the popup does not immediately self-close. }
+  if FStructured then FitTitle(BoundsRect.TopLeft);
   FAnchor.X      := Left;
   FAnchor.Y      := Top;
   FAnchorDismiss := False;   { once resized it is an interactive window, not a dwell tip }
@@ -1925,6 +1924,7 @@ begin
     FBody.SelAttributes.Color:= EnsureReadable(FBody.Font.Color, Self.Color, 4.5);
     FBody.SelAttributes.Style:= [];
     FBody.SelText:= CleanSummary;
+    IndentBrokenLines(FBody);
   finally
     FBody.Lines.EndUpdate;
   end;
@@ -1985,8 +1985,6 @@ begin
     v0.94 Task 7: size to the DISPLAYED row count (capped) + trailer, not the
     full untruncated count, so a huge caller list doesn't oversize the popup. }
   HeaderH:= ScaleValue(HEADER_H);
-  SummaryH:= LineHeight(FBody.Font) * (1 + Length(CleanSummary.Split([#10]))); { rough }
-  SummaryH:= EnsureRange(SummaryH, ScaleValue(MIN_PART), ScaleValue(MAX_PART));
   if Length(ACallers) = 0 then
   begin
     FCallers.Visible:= False;
@@ -2021,6 +2019,11 @@ begin
     if W < NeedW0 then W:= NeedW0;
   end;
   if W > MaxPopupWidthAt(X, Y) then W:= MaxPopupWidthAt(X, Y);
+  ClientWidth:= W; { breaks the lines at the final width }
+  var TextLines: Integer:= Length(CleanSummary.Split([#10]));
+  var Rows: Integer:= Max(TextLines, VisualLines(FBody));
+  SummaryH:= LineHeight(FBody.Font) * (1 + Rows); { rough }
+  SummaryH:= EnsureRange(SummaryH, ScaleValue(MIN_PART), ScaleValue(if Rows > TextLines then MAX_H else MAX_PART));
   H:= HeaderH + SummaryH + CallersH + ScaleValue(PAD) * 2;
   H:= EnsureRange(H, ScaleValue(MIN_H), ScaleValue(MAX_H));
 
@@ -2032,6 +2035,51 @@ begin
   Result:= WidestText(FBody.Font, ALines, if ABold then [fsBold] else []);
 end;
 
+function TDragLintHoverForm.VisualLines(pEdit: TRichEdit): Integer;
+begin
+  { a rich edit that is not on the screen keeps the lines of its old width until it is told to break them again }
+  pEdit.Perform(EM_SETTARGETDEVICE, 0, 0);
+  Result:= pEdit.Perform(EM_GETLINECOUNT, 0, 0);
+end;
+
+procedure TDragLintHoverForm.FitTitle(const pAt: TPoint);
+const
+  PAD = 6; { pixels at 96 dpi }
+  PART_OF_MONITOR = 3;
+begin
+  var Lines: Integer:= Min(Max(1, VisualLines(FTitle)), Max(1, WorkAreaAt(pAt).Height div PART_OF_MONITOR div LineHeight(FTitle.Font)));
+  FTitle.Height:= Lines * LineHeight(FTitle.Font) + ScaleValue(PAD);
+end;
+
+procedure TDragLintHoverForm.IndentBrokenLines(pEdit: TRichEdit);
+const
+  INDENT = 12; { points }
+begin
+  pEdit.SelectAll;
+  pEdit.Paragraph.LeftIndent:= INDENT;
+  pEdit.SelStart := 0;
+  pEdit.SelLength:= 0;
+end;
+
+function TDragLintHoverForm.BodyLineAt(pRow: Integer): string;
+begin
+  { a rich edit counts one character for a line end }
+  var Text: string:= string(FBody.Text).Replace(#13#10, #13);
+  var First: Integer:= FBody.Perform(EM_LINEINDEX, pRow, 0);
+  if (First < 0) or (First > Text.Length) then Exit('');
+  var Stop: Integer:= Text.IndexOf(#13, First);
+  if Stop < 0 then Stop:= Text.Length;
+  while (First > 0) and (Text.Chars[First - 1] <> #13) do Dec(First);
+  Result:= Text.Substring(First, Stop - First);
+end;
+
+procedure TDragLintHoverForm.HandleCallerTip(Sender: TObject; pItem: TListItem; var pInfoTip: string);
+begin
+  pInfoTip:= '';
+  if (pItem = nil) or (pItem.Index >= FCallerPaths.Count) or (pItem.SubItems.Count < 2) then Exit;
+  pInfoTip:= FCallerPaths[pItem.Index] + ' (' + pItem.SubItems[0] + ')' + sLineBreak + pItem.SubItems[1];
+end;
+
 function TDragLintHoverForm.BarSize(pMetric: Integer): Integer;
 begin
   Result:= GetSystemMetricsForDpi(pMetric, PixelsPerInch);
@@ -2041,6 +2089,7 @@ function TDragLintHoverForm.FitColumns(pMax: Integer): Integer;
 const
   CELL_PAD = 16; { pixels at 96 dpi }
   LONGEST_LINE_NUMBER = '999999';
+  CODE_MIN_W = 200; { pixels at 96 dpi: what a narrow monitor leaves for the code }
 begin
   var Units: TArray<string>:= [];
   var Codes: TArray<string>:= [];
@@ -2053,19 +2102,12 @@ begin
   FCallers.Columns[1].Width:= FitWidth(FCallers, [LONGEST_LINE_NUMBER], LINE_COL_W, CELL_PAD);
   Result:= FCallers.Columns[0].Width + FCallers.Columns[1].Width;
   { a long code line ends with an ellipsis rather than widening the popup past the screen }
-  FCallers.Columns[2].Width:= Max(ScaleValue(CODE_COL_W), Min(FitWidth(FCallers, Codes, CODE_COL_W, CELL_PAD), pMax - Result));
+  FCallers.Columns[2].Width:= Max(ScaleValue(CODE_MIN_W), Min(FitWidth(FCallers, Codes, CODE_COL_W, CELL_PAD), pMax - Result));
   Result:= Result + FCallers.Columns[2].Width;
 end;
 function TDragLintHoverForm.MaxPopupWidthAt(AX, AY: Integer): Integer;
-const
-  MIN_W       = 480;
-  EDGE_MARGIN = 24; { keep a little air between the popup and the screen edge }
-var
-  R: TRect;
 begin
-  R:= WorkAreaAt(Point(AX, AY));
-  Result:= (R.Right - R.Left) - ScaleValue(EDGE_MARGIN);
-  if Result < ScaleValue(MIN_W) then Result:= ScaleValue(MIN_W); { pathological tiny display -- keep it usable }
+  Result:= PopupMaxWidth(WorkAreaAt(Point(AX, AY)), PixelsPerInch);
 end;
 
 procedure TDragLintHoverForm.PlaceAt(X, Y, W, H: Integer);
@@ -2088,11 +2130,9 @@ begin
   Inc(H, Height - ClientHeight);
   { THE SHRINKING-POPUP LOOP (owner, 2026-08-19). When the content is taller than
     the work area the height is clamped and the body raises a vertical scrollbar.
-    That bar eats SM_CXVSCROLL pixels of the body's WIDTH, which pushes more lines
-    past the right edge, which raises the HORIZONTAL bar, which eats SM_CYHSCROLL
-    of the height. So the width the bar takes is bought back here. FBody has
-    WordWrap=False, so a wider window does not change the line count and cannot
-    invalidate the height just computed. }
+    That bar eats SM_CXVSCROLL pixels of the body's WIDTH, which breaks more lines.
+    So the width the bar takes is bought back here: the lines stay as they were
+    measured. }
   if H > MonR.Height then Inc(W, BarSize(SM_CXVSCROLL));
   Inc(W, Width - ClientWidth);
   BoundsRect:= PopupBounds(Point(X, Y), W, H, MonR);
@@ -2133,7 +2173,7 @@ const
   TEXT_PAD  = 70;
   MIN_W     = 480;
   MIN_H     = 120;
-  TITLE_PAD = 6;
+  MIN_LINES = 3; { lines, not pixels }
   BODY_PAD  = 12;
   GRID_MAX  = 360;
   EDGE      = 2;
@@ -2208,16 +2248,17 @@ begin
     that would have fitted. Collect every logical line the body can show -- the
     signature header with its locator, each parameter, each mined return, each
     fact -- and take the widest. }
-  { v(hover-title): kept as TWO lists now. BodyCands is what the BODY can show;
+  { v(hover-title): BodyCands is what the BODY can show;
     the signature is measured separately because it lives in the title band. The
-    width still has to satisfy BOTH (the title is clipped, not wrapped), but only
-    BodyCands decides whether the body needs a horizontal scrollbar -- and that
-    distinction is what lets the body stop reserving space for the signature. }
+    width has to satisfy both. }
   var TitleCand: string:= AModel.Signature + '     ' + AModel.UnitFile + ' (line ' + IntToStr(AModel.DefLine) + ')';
   var BodyCands: TArray<string>:= nil;
   for I:= 0 to High(AModel.Params) do
     BodyCands:= BodyCands + [Trim(AModel.Params[I].Modifier + ' ' + AModel.Params[I].Name + ': ' + AModel.Params[I].TypeText) + '    '];
-  for I:= 0 to High(AModel.Returns) do BodyCands:= BodyCands + ['    Result := ' + AModel.Returns[I]];
+  for I:= 0 to High(AModel.DocLines) do BodyCands:= BodyCands + [AModel.DocLines[I]];
+  if Length(AModel.Returns) = 1 then BodyCands:= BodyCands + ['RETURNS: ' + AModel.ReturnType + '   =   Result := ' + AModel.Returns[0]]
+  else
+    for I:= 0 to High(AModel.Returns) do BodyCands:= BodyCands + ['    Result := ' + AModel.Returns[I]];
   for I:= 0 to High(AModel.Facts)   do BodyCands:= BodyCands + ['    ' + AModel.Facts[I]];
   { THE LINE THAT WAS NEVER MEASURED (owner, 2026-08-19). The DIAGNOSTICS
     section is drawn by the body -- see the Emit block above -- but its lines
@@ -2246,8 +2287,7 @@ begin
     var NeedW: Integer:= ColsW + BarSize(SM_CXVSCROLL) + ScaleValue(PAD);
     if W < NeedW then W:= NeedW;
   end;
-  { Cap on the SCREEN, not on a hardcoded 1200: "as wide as the message needs,
-    never wider than the monitor it appears on". }
+  { As wide as the text needs, up to a part of the monitor it appears on; longer lines are broken. }
   if W > MaxPopupWidthAt(X, Y) then W:= MaxPopupWidthAt(X, Y);
 
   { v(hover-polish): CONTENT-FIT sizing. Re-flow the body at the FINAL width so its
@@ -2262,32 +2302,15 @@ begin
     space between the last body line ("CALLED FROM (N)") and the callers grid. }
   var LineH: Integer:= LineHeight(FBody.Font);
 
-  { v(hover-title): the title band is exactly one line plus a little air, and the
+  { v(hover-title): the title band is the signature plus a little air, and the
     hairline separator sits under it. Both are alTop, so the body gets whatever is
     left -- their heights therefore have to be part of the total below. }
-  TitleH:= LineH + ScaleValue(TITLE_PAD);
-  FTitle.Height:= TitleH;
+  FitTitle(Point(X, Y));
+  TitleH:= FTitle.Height;
 
-  var VisualLines: Integer:= FBody.Perform(EM_GETLINECOUNT, 0, 0);
-  if VisualLines < 1 then VisualLines:= FBody.Lines.Count;
-  if VisualLines < 3 then VisualLines:= 3;
   { Same rule vertically: the measured lines plus a horizontal bar's height and
     a couple of pixels, so the last line is never the one pushed out of view. }
-  BodyH:= VisualLines * LineH + ScaleValue(BODY_PAD) + BarSize(SM_CYHSCROLL) + ScaleValue(EDGE);
-
-  { THE VERTICAL SCROLLBAR BUG. FBody has WordWrap=False and ScrollBars=ssBoth, so
-    a line wider than the client area raises a HORIZONTAL scrollbar -- which then
-    consumes SM_CYHSCROLL pixels of the body's own height. The height computed
-    just above does not know that, so the last line is pushed out of view and the
-    VERTICAL scrollbar appears as a consequence. The two always arrived together,
-    which is why it looked like the body was simply sized one line short.
-    Reserve the horizontal bar's height when the widest BODY line genuinely
-    overflows. Measured non-bold: body lines are drawn non-bold (only the title
-    band is bold), and measuring them bold over-estimates the width and would
-    reserve the strip when nothing overflows. The signature is excluded outright
-    -- it lives in the title band now and is clipped there, not scrolled. }
-  if MeasureTextWidth(BodyCands, False) > (W - BarSize(SM_CXVSCROLL) - ScaleValue(PAD)) then
-    BodyH:= BodyH + BarSize(SM_CYHSCROLL);
+  BodyH:= Max(MIN_LINES, VisualLines(FBody)) * LineH + ScaleValue(BODY_PAD) + BarSize(SM_CYHSCROLL) + ScaleValue(EDGE);
 
   if Length(ACallers) = 0 then
   begin

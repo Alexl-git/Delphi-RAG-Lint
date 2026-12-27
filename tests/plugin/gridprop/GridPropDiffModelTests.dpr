@@ -58,6 +58,8 @@ uses
   DRagLint.Diagnostics.ParseCache in '..\..\..\src\diagnostics\DRagLint.Diagnostics.ParseCache.pas',
   DRagLint.Diagnostics.TestUnits in '..\..\..\src\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
   DRagLint.Diagnostics.TextOrigin in '..\..\..\src\diagnostics\DRagLint.Diagnostics.TextOrigin.pas',
+  DRagLint.Doc.CoveredBy in '..\..\..\src\doc\DRagLint.Doc.CoveredBy.pas',
+  DRagLint.Query.CallerWalk in '..\..\..\src\query\DRagLint.Query.CallerWalk.pas',
   DRagLint.Doc.Facts in '..\..\..\src\doc\DRagLint.Doc.Facts.pas',
   DRagLint.Doc.GitSince in '..\..\..\src\doc\DRagLint.Doc.GitSince.pas',
   DRagLint.Doc.Harvest in '..\..\..\src\doc\DRagLint.Doc.Harvest.pas',

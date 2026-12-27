@@ -479,23 +479,9 @@ type
     /// already-indexed tables; no AST analysis, so a failed parse cannot
     /// suppress it.</remarks>
     Wiring           : string           ;
-    // v(ADP2 T5): Covered-by-tests -- CONTROLLER OVERRIDE, computed LAZILY
-    // here in Build (NOT read back from symbol_facts.covered_by, which stays
-    // unwritten/reserved -- see DRagLint.Doc.SymbolFacts' unit banner "TASK 5
-    // OVERRIDE" comment for why a reverse test->target edge cannot be filled
-    // deterministically at index time). Via DRagLint.Doc.SymbolFacts.
-    // ComputeCoveredBy: a bounded reverse call-graph closure -- a hand-rolled
-    // BFS over FindResolvedCallers+FindUnresolvedNameCallers, NOT DRagLint.
-    // Report.RCallTree (see that unit's banner "IMPLEMENTATION NOTE" for the
-    // empirically-confirmed reason a resolved-only reverse tree misses the
-    // realistic DUnitX case) -- filtered to routines detected as TESTS (unit/
-    // file '*Test' naming convention, or TTestCase ancestry -- see
-    // ComputeCoveredBy/IsTestRoutine for the full ruleset and the confirmed
-    // reason a [Test] attribute cannot be used as a third rule). Already
-    // DISPLAY-READY (', '-joined, capped, a ' (+N more)' suffix when
-    // truncated) -- the SAME raw-passthrough contract as ReadsFields/
-    // WritesFields above. '' when ASym is not routine-like or no caller, at
-    // any bounded hop, is detected as a test.
+    // The tests that reach the routine, computed when the facts are built, never read from
+    // symbol_facts.covered_by (that column stays empty). Ready to show; '' when none is known.
+    // See DRagLint.Doc.CoveredBy.ComputeCoveredBy.
     CoveredBy        : string           ;
     // v(ADP2 T6): DFM event-wiring -- 'ObjectName.EventProp' (e.g.
     // 'Button1.OnClick') when ASym is a published method wired as an event
@@ -1232,7 +1218,8 @@ uses
   // leaf despite the unit name (its interface pulls in nothing but System.*), so
   // no cycle and no lint machinery enters the doc engine.
   DRagLint.Lint.ProjectChecks.Parse,
-  DRagLint.Doc.SymbolFacts, // v(ADP2 T5): ComputeCoveredBy -- see TDocFacts.CoveredBy's comment
+  DRagLint.Doc.SymbolFacts,
+  DRagLint.Doc.CoveredBy,
   // v(ADP3 T7): HarvestScan / HarvestText, called from Build via
   // HarvestInterfaceComment. IMPLEMENTATION-side because Doc.Harvest reaches
   // Doc.Regions, which uses THIS unit in its interface -- the cycle is legal
@@ -1477,12 +1464,12 @@ begin
   GRoutineNameCounts.Clear;
   GScopeMemberMemo  .Clear;
   GForeignKnownMemo .Clear;
-  ClearCoveredByMemos; // 152b O6: Doc.SymbolFacts' ComputeCoveredBy memos, keyed by store pointer
+  ClearCoveredByMemos; // 152b O6: Doc.CoveredBy's memos, keyed by store pointer
 end;
 
 { The identity of AStore for the memo keys: the same number for as long as that store lives, a
   new one for every other store -- also for one the allocator placed at a freed store's address.
-  When a store the memos had seen has died, every memo is dropped: Doc.SymbolFacts' covered-by
+  When a store the memos had seen has died, every memo is dropped: Doc.CoveredBy's
   memos are keyed by the bare pointer and cannot tell the two apart. }
 function StoreGen(const AStore: ISymbolStore): Integer;
 begin
@@ -2149,7 +2136,7 @@ end;
 // v(ADP3 T3k, Group 2c item 1): THE DECLARATION MOVED. It now lives in
 // DRagLint.Core.Model, exported, and its full rationale lives on its DocInsight
 // header there -- do not restate it here or anywhere else. T3i left this open on
-// purpose: DRagLint.Doc.SymbolFacts' ComputeCoveredBy held a literal copy of the
+// purpose: the covered-by walk held a literal copy of the
 // same five kinds asking the same question, and collapsing it needed a code
 // change that a comments-only round could not make. Both sites now read the one
 // declaration. Core.Model rather than this unit because this unit already uses
@@ -6212,13 +6199,7 @@ begin
     Result.ReturnsOwner:= '';
   Inc(GBSymFacts, BTick - TB0);
 
-  // v(ADP2 T5): Covered-by-tests -- CONTROLLER OVERRIDE: computed LAZILY
-  // here (NOT read back from SFacts.CoveredBy, which stays unwritten/
-  // reserved) via a bounded reverse call-graph closure -- see TDocFacts.
-  // CoveredBy's own field comment and DRagLint.Doc.SymbolFacts'
-  // ComputeCoveredBy for the full rationale/ruleset. Unconditional call,
-  // like Cyclomatic/ReadsFields above: ComputeCoveredBy itself early-outs
-  // to '' for a non-routine ASym, so no kind-guard is duplicated here.
+  // The tests that reach the routine: a walk up the resolved calls, '' for any other kind.
   TB0:= BTick;
   Result.CoveredBy:= ComputeCoveredBy(AStore, ASym);
   Inc(GBCoveredBy, BTick - TB0);

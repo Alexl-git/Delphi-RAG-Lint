@@ -63,9 +63,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo gen-param-array` is repeatable. Every run added its block once more; now the block stands between two `// region DL-PARAM-ARRAY` lines. The same input changes nothing (`up-to-date`), another input replaces the block, and a block you changed by hand is kept (`edited-block`, exit 1). Copies without marks that earlier versions left become one block.
 
 ### Language server
+- Hover and documentation: `Covered by` names the tests that reach the routine through resolved calls, and knows tests by `[Test]` and `[TestCase]`. A test that only calls something of the same name is marked `(same name only)`. Blocks written before get other `Covered by` lines at the next `document --apply`.
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
+- RAD Studio: the hover card is no wider than 1000 pixels at 100 % scaling and 60 % of the monitor. Longer lines are wrapped; the hint of a caller row shows the whole line of code and its path.
 - 2.9.0 could skip the memory rules (`handle-leak`, `raw-memory-leak` and five more), `null-compare` or the thread rules for a whole file with "Index out of bounds (1)". A memory rule that fails now costs only the routine it failed in.
 - Fewer false findings of `exception-escapes-thread`, `managed-type-raw-memory`, `dataset-open-without-close` and `taint-sql-injection`.
 - `contradictory-condition`, `virtual-method-in-constructor` and `speculative-generality` no longer take minutes on very large code; three kinds of odd files (raw ANSI text, a control character in a path of a `.dpr`, a column over 32767) no longer cost a rule.
