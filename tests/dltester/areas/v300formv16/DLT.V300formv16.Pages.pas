@@ -87,7 +87,6 @@ const
   DARK = 'dark';
   NO_FORM = '-';
   TAIL_LINES = 15;
-  COUNT_FINDINGS = 'String(document.querySelectorAll("li[id*=r]").length)';
   HAS_BUTTON = 'String(!!document.getElementById("write")&&!document.getElementById("write").hidden)';
   { the link of the finding of one control }
   CLICK_PLACE = '(()=>{const e=[...document.querySelectorAll("li")].find(l=>l.textContent.includes("%s "));if(!e)return "none";e.querySelector(".rule a").click();return "clicked";})()';
