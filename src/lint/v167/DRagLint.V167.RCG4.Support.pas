@@ -37,6 +37,7 @@ type
     FReader: TExprTypeReader;
     FWalked: TDictionary<string, TDescent>;
     FAnswer: TDictionary<string, TDescent>;
+    FVisits: TDictionary<string, TDescent>;  { declarations of the present Descends call: tdUnknown until the walk of one is done }
     function MeansLibraryClass(const AName: string; const AUses: TArray<string>): Boolean;
     /// <summary><!-- drag-lint:auto sum -->The chain from one declaration (project when
     /// not AInLib, else library) up to the root.</summary>
@@ -44,13 +45,13 @@ type
     /// <param name="AId"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AAncestor"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
-    /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
     /// <returns><!-- drag-lint:auto -->TDescent -- Observed: tdUnknown; tdYes;
-    /// WalkFrom(AInLib, FullId, AAncestor, AUses, ADepth + 1); if SameText(Name,
+    /// WalkFrom(AInLib, FullId, AAncestor, AUses); if SameText(Name,
     /// ROOT_CLASS) or not SameText(AAncestor, ROOT_CLASS) then tdNo; WalkFrom(AInLib,
-    /// ParentId, AAncestor, AUses, ADepth + 1); ByName(Parent, AAncestor, AUses, ADepth +
-    /// 1).</returns>
+    /// ParentId, AAncestor, AUses); ByName(Parent, AAncestor, AUses).</returns>
     /// <remarks>
+    /// Walks a declaration once in a Descends call. A declaration that is met again while its own walk runs is a
+    /// circle of names (two units that each declare TEdit = class(TEdit)): tdUnknown, for all that lead into it.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG4.Support.TFormClassWalker.ByName (DRagLint.V167.RCG4.Support.pas), DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom (DRagLint.V167.RCG4.Support.pas)</para>
     /// <para>Calls: DRagLint.V167.RCG4.Support.FullDeclarationOf, DRagLint.V167.RCG4.Support.LeafOfName, DRagLint.V167.RCG4.Support.OpenQuery, DRagLint.V167.RCG4.Support.TFormClassWalker.ByName, DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
@@ -65,8 +66,7 @@ type
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function WalkFrom(AInLib: Boolean; AId: Int64; const AAncestor: string; const AUses: TArray<string>;
-      ADepth: Integer): TDescent;
+    function WalkFrom(AInLib: Boolean; AId: Int64; const AAncestor: string; const AUses: TArray<string>): TDescent;
     /// <summary><!-- drag-lint:auto sum -->A name resolved as the uses clause sees it:
     /// project classes of that name, else the library classes declared in a used unit
     /// (every library class of that name when no used unit declares one); all candidates
@@ -74,9 +74,8 @@ type
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AAncestor"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
-    /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
     /// <returns><!-- drag-lint:auto -->TDescent -- Observed: WalkFrom(InLib, Cand[0],
-    /// AAncestor, AUses, ADepth).</returns>
+    /// AAncestor, AUses).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG4.Support.TFormClassWalker.Descends (DRagLint.V167.RCG4.Support.pas), DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom (DRagLint.V167.RCG4.Support.pas)</para>
@@ -91,7 +90,7 @@ type
     /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ByName(const AName, AAncestor: string; const AUses: TArray<string>; ADepth: Integer): TDescent;
+    function ByName(const AName, AAncestor: string; const AUses: TArray<string>): TDescent;
   public
     /// <summary>Opens the walker over a project index and the platform library.</summary>
     /// <param name="AStore">The project index (SQLite); not nil.</param>
@@ -101,7 +100,7 @@ type
     /// <para>Called from: DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas)</para>
     /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.V167.RCG4.Support.IsSql, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
-    /// <para>Writes: FStore, FLib, FReader, FWalked, FAnswer</para>
+    /// <para>Writes: FStore, FLib, FReader, FWalked, FAnswer, FVisits</para>
     /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Create"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.IsSql"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
@@ -113,7 +112,7 @@ type
     /// <summary>Frees the caches and the reader.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FAnswer, FWalked, FReader</para>
+    /// <para>Reads: FVisits, FAnswer, FWalked, FReader</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
     /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>
@@ -175,7 +174,6 @@ uses
 const
   KIND_CLASS = 'class';
   ROOT_CLASS = 'TObject';
-  MAX_HOPS   = 64;
 
 function IsSql(const AStore: ISymbolStore): Boolean;
 begin
@@ -255,10 +253,12 @@ begin
   FReader:= TExprTypeReader.Create(AStore, ALibStore, 0, nil);
   FWalked:= TDictionary<string, TDescent>.Create;
   FAnswer:= TDictionary<string, TDescent>.Create;
+  FVisits:= TDictionary<string, TDescent>.Create;
 end;
 
 destructor TFormClassWalker.Destroy;
 begin
+  FVisits.Free;
   FAnswer.Free;
   FWalked.Free;
   FReader.Free;
@@ -266,14 +266,13 @@ begin
 end;
 
 { The chain from one declaration (project when not AInLib, else library) up to the root. }
-function TFormClassWalker.WalkFrom(AInLib: Boolean; AId: Int64; const AAncestor: string; const AUses: TArray<string>;
-  ADepth: Integer): TDescent;
+function TFormClassWalker.WalkFrom(AInLib: Boolean; AId: Int64; const AAncestor: string; const AUses: TArray<string>): TDescent;
 var
   Q: TFDQuery;
 begin
-  if ADepth > MAX_HOPS then Exit(tdUnknown);
   var Key: string:= Format('%s|%d|%s', [IfThen(AInLib, 'L', 'P'), AId, LowerCase(AAncestor)]);
-  if FWalked.TryGetValue(Key, Result) then Exit;
+  if FWalked.TryGetValue(Key, Result) or FVisits.TryGetValue(Key, Result) then Exit;
+  FVisits.Add(Key, tdUnknown);
   var Store: ISymbolStore:= if AInLib then FLib else FStore;
   var Name: string:= '';
   var Parent: string:= '';
@@ -296,13 +295,14 @@ begin
   if (Name <> '') and (Parent = '') and not SameText(Name, ROOT_CLASS) then FullId:= FullDeclarationOf(Store, AId);
   if Name = '' then Result:= tdUnknown
   else if SameText(Name, AAncestor) then Result:= tdYes
-  else if FullId <> 0 then Result:= WalkFrom(AInLib, FullId, AAncestor, AUses, ADepth + 1)
+  else if FullId <> 0 then Result:= WalkFrom(AInLib, FullId, AAncestor, AUses)
   else if Parent = '' then
     { no parent row: TObject itself, or a class with the implicit parent TObject }
     Result:= if SameText(Name, ROOT_CLASS) or not SameText(AAncestor, ROOT_CLASS) then tdNo else tdYes
-  else if ParentId <> 0 then Result:= WalkFrom(AInLib, ParentId, AAncestor, AUses, ADepth + 1)
-  else Result:= ByName(Parent, AAncestor, AUses, ADepth + 1);
-  { a project chain that leaves through an unbound name depends on AUses: cache only the library walks }
+  else if ParentId <> 0 then Result:= WalkFrom(AInLib, ParentId, AAncestor, AUses)
+  else Result:= ByName(Parent, AAncestor, AUses);
+  FVisits[Key]:= Result;
+  { a project chain that leaves through an unbound name depends on AUses: over calls, cache only the library walks }
   if AInLib then FWalked.AddOrSetValue(Key, Result);
 end;
 
@@ -338,7 +338,7 @@ end;
 
 { A name resolved as the uses clause sees it: project classes of that name, else the library classes declared in
   a used unit (every library class of that name when no used unit declares one); all candidates must agree. }
-function TFormClassWalker.ByName(const AName, AAncestor: string; const AUses: TArray<string>; ADepth: Integer): TDescent;
+function TFormClassWalker.ByName(const AName, AAncestor: string; const AUses: TArray<string>): TDescent;
 var
   Q: TFDQuery;
   Project, Scoped, Any: TList<Int64>;
@@ -391,9 +391,9 @@ begin
     InLib:= Project.Count = 0;
     Cand := if not InLib then Project else if Scoped.Count > 0 then Scoped else Any;
     if Cand.Count = 0 then Exit(tdUnknown);
-    Result:= WalkFrom(InLib, Cand[0], AAncestor, AUses, ADepth);
+    Result:= WalkFrom(InLib, Cand[0], AAncestor, AUses);
     for var I: Integer:= 1 to Cand.Count - 1 do
-      if WalkFrom(InLib, Cand[I], AAncestor, AUses, ADepth) <> Result then Exit(tdUnknown);
+      if WalkFrom(InLib, Cand[I], AAncestor, AUses) <> Result then Exit(tdUnknown);
   finally
     Any.Free;
     Scoped.Free;
@@ -406,7 +406,11 @@ begin
   var Key: string:= LowerCase(AClass + '|' + AAncestor + '|') + string.Join(',', AUses);
   if FAnswer.TryGetValue(Key, Result) then Exit;
   Result:= if MeansLibraryClass(LeafOfName(AClass), AUses) then tdUnknown else FReader.Descends(AClass, AAncestor);
-  if Result = tdUnknown then Result:= ByName(LeafOfName(AClass), AAncestor, AUses, 0);
+  if Result = tdUnknown then
+  begin
+    FVisits.Clear;
+    Result:= ByName(LeafOfName(AClass), AAncestor, AUses);
+  end;
   FAnswer.Add(Key, Result);
 end;
 

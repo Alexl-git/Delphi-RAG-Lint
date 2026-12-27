@@ -187,6 +187,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The same for the life of objects and values: `double-free` (a second Free after an except part that freed the object), `object-leak`, `maybe-object-leak`, `free-of-owned-item`, `free-of-parameter`, `field-created-not-freed`, `not-assigned-interface` (only a test that proves the reference silences the call), `event-call-without-assigned`, `maybe-used-before-assignment`, `read-never-assigned`, `referenced-never-set`, `function-result-not-set`, `out-param-not-set`, `overwrite-before-read`, `abstract-method-instantiation`, `virtual-method-in-constructor`, `property-references-itself`, `property-getter-with-effect`.
 - The same for `try-except-swallowed` (a handler that only sets a flag or shows a fixed text), `dataset-open-without-close`, `begin-end-pair-not-in-finally`, `dictionary-get-without-check`, `float-equality-comparison` (a calculated value compared with a default or -1), `money-as-float`, `with-hides-outer-symbol`, `unused-parameter`, `unused-private-member`, `default-encoding-io`, `duplicate-interface-guid`, `unconnected-control`, `dfm-required-field-without-control`, `loop-var-too-narrow`, `first-char-address`, `ifthen-both-branches`, `filename-compare-case`, `empty-loop-body`, `writeln-in-gui-app`.
 - `main-thread-deadlock` and `waitfor-synchronize-deadlock` report nothing where one side of the deadlock stands in a file whose variable uses are not in the index.
+- `dfm-component-unused` no longer reports components that work without being named: LiveBindings links that name their control, FireDAC storage links, web dispatchers, standard actions with a short cut and others. A link without a control and an empty binding list are still reported.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
@@ -261,6 +262,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `--fix` and the refactorings write the right text in files with characters outside ASCII. Before, `uppercase-compare`, `begin-end-pair-not-in-finally`, `empty-conditional`, `identical-then-else` and `unused-local` could write wrong text, and about 90 rules offered no fix in UTF-8 files.
 - A file that cannot hold the new text is refused (`REFUSED (not-written)`, exit 2); before, `?` was written (`move-member`, `change-signature`).
 - `fix: N certain, N possible` counts findings, not lines.
+- `dfm-input-control-on-form-root` and `dfm-component-unused` did not end when several units declare a class of the same name with itself as the parent (`TEdit = class(TEdit)`).
 
 ### Repository
 - A test run that selects no test fails and says why.
