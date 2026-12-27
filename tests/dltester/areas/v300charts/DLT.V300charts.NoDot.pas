@@ -35,6 +35,8 @@ type
     procedure TheTextIsTheSame(const pQuestion, pTarget: string);
     /// <summary>The page, which RAD Studio and DL Console show, holds the text and the reason, and no picture of an earlier run.</summary>
     [Test] procedure ThePageShowsTheText;
+    /// <summary>A path somebody set that does not exist is named in the note.</summary>
+    [Test] procedure AWrongPathIsNamed;
     /// <summary>--json: exit 0, found, and the note is part of the answer.</summary>
     [Test] procedure JsonHasTheNote;
     /// <summary>The first time about half the monitor, in its middle.</summary>
@@ -135,6 +137,20 @@ begin
   Assert.Contains(Page, 'only the picture is missing');
   Assert.IsTrue(Page.Contains('uRingC'), 'the page has the rows of the answer');
   Assert.IsFalse(Page.Contains('<g id="graph0"'), 'no picture of the run before');
+end;
+
+procedure TDLV300chartsNoDotTest.AWrongPathIsNamed;
+begin
+  var Told: string;
+  HideDot;
+  try
+    SetEnvironmentVariable('DRAGLINT_DOT', 'C:\no\such\dot.exe');
+    Told:= FFx.Ask('deps', 'uRingA');
+  finally
+    ShowDot;
+  end;
+  Assert.Contains(Told, NOTE);
+  Assert.Contains(Told, 'DRAGLINT_DOT names C:\no\such\dot.exe');
 end;
 
 procedure TDLV300chartsNoDotTest.JsonHasTheNote;

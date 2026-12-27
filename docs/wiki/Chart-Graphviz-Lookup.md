@@ -3,7 +3,9 @@
 **The charts draw their pictures with Graphviz `dot.exe`; this page says where the
 engine looks for it and how to point it somewhere else.** The text answers of
 `drag-lint ask` and the Reports menu never need Graphviz: when no `dot.exe` is found
-the text is still delivered, with `NOTE the chart could not be drawn`.
+the text is still delivered, with exit code 0 and the line `NOTE the chart could not be drawn: Graphviz (dot.exe) was not
+found, so only the picture is missing`. The page of the answer (`index.html`, the one RAD Studio and DL Console show) then holds the text and that line
+instead of the picture. (Up to 2.9 only `round-trip` and `knowledge-map` did so; the other questions stopped.)
 
 ## The order
 

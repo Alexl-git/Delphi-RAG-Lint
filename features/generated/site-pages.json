@@ -32,8 +32,8 @@
     "version": "2.4.0"
   },
   "features/ask.md": {
-    "hash": "36363e20decbd10c1e1b3d478ec230d8c160218c3e02c8d0261bc9d54985c6bb",
-    "version": "2.7.0"
+    "hash": "34ececf0b7cc2b75c91fa0ed2d89ddce1db537298c4efa79da434773d0b19579",
+    "version": "2.9.0"
   },
   "features/auto-document-whole-project.md": {
     "hash": "92d908770f2f31e78f4a57437bc6b81c3be14222673ea5268638526f05979ac8",
@@ -92,8 +92,8 @@
     "version": "2.4.0"
   },
   "features/chart-engine-dot-lookup.md": {
-    "hash": "a556107635378d21e56320e8e2baeea963b09040ffb2c70761d067ed0528aa82",
-    "version": "2.3.0"
+    "hash": "4b3f744e722cbe9423b61642a983f88c84e83289317cb1e7e8718a6ed27c1cd4",
+    "version": "2.9.0"
   },
   "features/chart-questions.md": {
     "hash": "2eef4e93a9b732202410ff8f611dbfa1b151bba912f5fe3216fe570d5a6feef3",
@@ -416,8 +416,8 @@
     "version": "2.7.0"
   },
   "features/drag-lint-chart-panel.md": {
-    "hash": "72f72cb2c61391abd1f8d643611ae975d8fb1c5e5f907862d7bc3e6787f7802c",
-    "version": "2.6.0"
+    "hash": "8725e561bc9fa3a26b7517f620e25a4ee42611b39b5aaaf633748eb046ca95ac",
+    "version": "2.9.0"
   },
   "features/drag-lint-graph-dockable.md": {
     "hash": "b9607b0be28f379505918dc85fe4c9b2bdbaa586f5a7faf0a772fbb6e9ab7a42",
@@ -1268,8 +1268,8 @@
     "version": "2.8.0"
   },
   "features/round-trip-data-flow.md": {
-    "hash": "d3f300b6b519c05c1e3e20753e3eecb97729203b59230f04e7707233cd58cc7b",
-    "version": "2.3.0"
+    "hash": "18e7194d52f8fe71ab5c093a3c13f846a9ba1c42aa9a3a6c4dc8f662500ada1f",
+    "version": "2.9.0"
   },
   "features/routine-history.md": {
     "hash": "75b6b6d678dece8988f7c86ac2b4f998eb41abb88cd2440bde0ec5840917b8e2",
@@ -1936,7 +1936,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "126e0a66e2972e4c0f8deaf91756c24fbe8d17fc5ac8588c484dc6d0aad9004d",
+    "hash": "12f07ff241b023cbb2ae3b3146c4df46fd58ad97b2f100185602ba7a89e2226c",
     "version": "2.9.0"
   },
   "features/v300-visual-ideas.md": {
@@ -1944,7 +1944,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-outside.md": {
-    "hash": "567975b9a5fcac177a1195f9280fa408cb25a1e93eae8d236e5fe1e030bea86a",
+    "hash": "7ebb94537437297b9d0d18fdf4e88bc69b23c7be5dbf20ff092db8bba31f9818",
     "version": "2.9.0"
   },
   "features/v300-visual-overlap.md": {

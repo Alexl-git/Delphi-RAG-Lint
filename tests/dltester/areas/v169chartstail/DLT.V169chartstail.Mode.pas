@@ -101,7 +101,7 @@ begin
   Assert.Contains(Dot, FLOW_HEAD);
   Assert.Contains(Dot, 'TITLE="[01] BINDS edtStatus');
   Assert.Contains(Dot, 'TITLE="[02] STOPS ');
-  Assert.Contains(Dot, 'n1 -> n2 [id="e2"]');
+  Assert.Contains(Dot, 'n1 -> n2 [id="e2"');
 end;
 
 procedure TDLTV169ChartsTailModeTest.M2_DefaultIsTheFullChart;

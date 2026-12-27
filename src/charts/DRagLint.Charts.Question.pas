@@ -696,25 +696,39 @@ begin
   Result:= TPath.Combine(ChartsRoot, CLONE_SUBDIR);
 end;
 
+{ dot.exe, or '' and why there is none. }
+function FindDot(const pArgs: TQuestionArgs; out pWhy: string): string;
+begin
+  pWhy:= '';
+  if pArgs.DotExe <> '' then
+    Exit(pArgs.DotExe);
+  var Scripts:= if pArgs.ScriptDir <> '' then pArgs.ScriptDir else TPath.Combine(pArgs.ChartsRoot, SCRIPTS_SUBDIR);
+  try
+    Result:= ResolveGraphvizDot('', DragLintSettingsPath, pArgs.ChartsRoot, Scripts, SHARED_DOT_DEFAULT);
+  except
+    on E: EChartsTool do
+    begin
+      { the answer is text: DotLayout then writes the dot text only, and the answer says what is missing }
+      Result:= '';
+      pWhy:= E.Message;
+    end;
+  end;
+end;
+
 function TQuestionArgs.Dot: string;
 begin
-  if DotExe <> '' then
-    Exit(DotExe);
-  var Scripts:= if ScriptDir <> '' then ScriptDir else TPath.Combine(ChartsRoot, SCRIPTS_SUBDIR);
-  try
-    Result:= ResolveGraphvizDot('', DragLintSettingsPath, ChartsRoot, Scripts, SHARED_DOT_DEFAULT);
-  except
-    on EChartsTool do
-      Result:= ''; { the answer is text: DotLayout then writes the dot text only, and the answer says what is missing }
-  end;
+  var Why: string;
+  Result:= FindDot(Self, Why);
 end;
 
 function TQuestionArgs.DotMissing: string;
 begin
-  Result:= '';
-  if Dot = '' then
-    Result:= 'Graphviz (dot.exe) was not found, so only the picture is missing; the text answer is complete. Install Graphviz, or set '
-      + DOT_ENV_VAR + ' or the key "dot" in settings.json';
+  const NAMED_WRONG = 'which does not exist'; { ResolveChartTool: a path somebody set }
+  var Why: string;
+  if FindDot(Self, Why) <> '' then
+    Exit('');
+  Result:= 'Graphviz (dot.exe) was not found, so only the picture is missing; the text answer is complete. '
+    + (if Why.Contains(NAMED_WRONG) then Why else 'Install Graphviz, or set ' + DOT_ENV_VAR + ' or the key "dot" in settings.json');
 end;
 
 function TQuestionArgs.GuardedDb: string;

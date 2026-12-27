@@ -2535,7 +2535,7 @@
           "name": "--companion-db",
           "arg": "<db>",
           "help": "--companion-db <db> (repeatable): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. A missing or unreadable one = exit 2.",
-          "kind": "db",
+          "kind": "value",
           "repeatable": true
         },
         {
