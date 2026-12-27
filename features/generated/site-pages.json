@@ -736,7 +736,7 @@
     "version": "2.7.0"
   },
   "features/index-db-schema.md": {
-    "hash": "075d3151c4fed65cb9ebd7bb89bafd2505401f5df176a2154dae5efd18f05790",
+    "hash": "350694a89dca185c0b79c31dad72def513f8caca5e51a6b12f72388e0fe5bc8c",
     "version": "2.8.0"
   },
   "features/index-workers.md": {
@@ -980,8 +980,8 @@
     "version": "2.6.0"
   },
   "features/output-encoding.md": {
-    "hash": "ecb777d3b36ba54b9d818634831920eec43d846f00eab7960d0f0164490b1fae",
-    "version": "2.7.0"
+    "hash": "882a8e071a7f41a2ce2a0f7d28bf166388ea60ae156d2b37569b44fc3e5b5db1",
+    "version": "2.8.0"
   },
   "features/own-rules.md": {
     "hash": "3dd0b42578e22b57962664e371283219f17f9dca91e3b9fdab96539f5133f043",
@@ -1600,7 +1600,7 @@
     "version": "2.8.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "ac7633cc7fd8f380f20c4127a491ad2946c64c948e02c2aaa65ff4ffb690c6f5",
+    "hash": "be4186087dacfd8d82fac38a54babb49cbcba0c9c8b94c7e303bad4d1326d3ab",
     "version": "2.8.0"
   },
   "features/v152-attrrules.md": {
