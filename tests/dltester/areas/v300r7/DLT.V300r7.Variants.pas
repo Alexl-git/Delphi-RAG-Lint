@@ -77,6 +77,25 @@ type
     [TestCase('NameOfFound', 'nil-returning-call-dereferenced|procedure P(C: TComponent);~begin~  C.FindComponent(''A'').Name := ''B'';~end;|7', '|')]
     [TestCase('LineTakenByGetNextLine', 'loop-condition-invariant|procedure P(Q: TIBCStatistics);~begin~  while not Q.Eof do begin~    Writeln(Q.GetNextLine);~  end;~end;|-', '|')]
     [TestCase('NothingTaken', 'loop-condition-invariant|procedure P(Q: TDataSet);~begin~  while not Q.Eof do begin~    Writeln(Q.RecNo);~  end;~end;|7', '|')]
+    [TestCase('ReadBackAfterSetter', 'swap-without-temp|procedure P(X: TEdit; V: Integer);~begin~  X.Width := V;~  V := X.Width;~end;|-', '|')]
+    [TestCase('TwoVariables', 'swap-without-temp|procedure P(X, Y: Integer);~begin~  X := Y;~  Y := X;~end;|8', '|')]
+    [TestCase('LockGivenToCondition', 'wait-while-holding-lock|procedure P(L: TCriticalSection; C: TConditionVariableCS);~begin~  L.Enter;~  C.WaitFor(L, 100);~  Sleep(0);~  L.Leave;~end;|-', '|')]
+    [TestCase('SleepUnderLock', 'wait-while-holding-lock|procedure P(L: TCriticalSection);~begin~  L.Enter;~  Sleep(5);~  L.Leave;~end;|8', '|')]
+    [TestCase('CookieCopied', 'cookie-without-secure|procedure P(C: TCookie);~begin~  Response.Cookies.Add(C);~end;|-', '|')]
+    [TestCase('CookieNew', 'cookie-without-secure|procedure P;~begin~  Response.Cookies.Add.Name := ''A'';~end;|7', '|')]
+    [TestCase('AddressAndId', 'cleartext-transport|procedure P(H: THTTPClient; const S: string);~begin~  H.Get(''http://api.example.com/user/'' + S);~end;|7', '|')]
+    [TestCase('LocalAddressAndId', 'cleartext-transport|procedure P(H: THTTPClient; const S: string);~begin~  H.Get(''http://localhost/user/'' + S);~end;|-', '|')]
+    [TestCase('NotInBrackets', 'redundant-not-not|function F(A: Boolean): Boolean;~begin~  Result := not (not A);~end;|7', '|')]
+    [TestCase('NotOfTwo', 'redundant-not-not|function F(A, B: Boolean): Boolean;~begin~  Result := not (not A and B);~end;|-', '|')]
+    [TestCase('StringHelperToLower', 'uppercase-compare-always-false|function F(const S: string): Boolean;~begin~  Result := S.ToLower = ''Abc'';~end;|7', '|')]
+    [TestCase('StringHelperMatches', 'uppercase-compare-always-false|function F(const S: string): Boolean;~begin~  Result := S.ToLower = ''abc'';~end;|-', '|')]
+    [TestCase('CompareToOne', 'compare-result-equals-literal|function F(const A, B: string): Boolean;~begin~  Result := A.CompareTo(B) = 1;~end;|7', '|')]
+    [TestCase('CompareToZero', 'compare-result-equals-literal|function F(const A, B: string): Boolean;~begin~  Result := A.CompareTo(B) = 0;~end;|-', '|')]
+    [TestCase('CookieByType', 'cookie-not-secure|procedure P(C: TCookie);~begin~  C.Secure := False;~end;|7', '|')]
+    [TestCase('NoCookie', 'cookie-not-secure|procedure P(C: TSession);~begin~  C.Secure := False;~end;|-', '|')]
+    [TestCase('ScriptMayRead', 'cookie-not-httponly|procedure P(C: TCookie);~begin~  C.HttpOnly := False;~end;|7', '|')]
+    [TestCase('RsaObjectKeySize', 'rsa-key-too-short|procedure P(Rsa: TRsaKey);~begin~  Rsa.KeySize := 1024;~end;|7', '|')]
+    [TestCase('RsaObjectLongKey', 'rsa-key-too-short|procedure P(Rsa: TRsaKey; T: TTraversal);~begin~  Rsa.KeySize := 3072;~  T.Size := 1024;~end;|-', '|')]
     procedure Variant(const pRule, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form unit; the kind of its field is written as pKind in the .dfm.</summary>
     /// <param name="pRule">The rule.</param>
@@ -121,6 +140,16 @@ uses
 // positive-control: same-call-twice-in-a-row
 // positive-control: raw-record-write
 // positive-control: invisible-char
+// positive-control: rsa-key-too-short
+// positive-control: swap-without-temp
+// positive-control: wait-while-holding-lock
+// positive-control: cookie-without-secure
+// positive-control: cleartext-transport
+// positive-control: redundant-not-not
+// positive-control: uppercase-compare-always-false
+// positive-control: compare-result-equals-literal
+// positive-control: cookie-not-secure
+// positive-control: cookie-not-httponly
 // positive-control: loop-condition-invariant
 // positive-control: nil-returning-call-dereferenced
 // positive-control: dunitx-expected-exception-without-fail

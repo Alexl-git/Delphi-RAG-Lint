@@ -8,3 +8,10 @@
    rhs: (kFalse)) @warn
   (#match? @obj "(?i)cookie")
   (#match? @prop "(?i)^secure$"))
+; 2.10: a variable of the type TCookie with another name
+((assignment
+   lhs: (exprDot lhs: (identifier) @obj rhs: (identifier) @prop)
+   rhs: (kFalse)) @warn
+  (#not-match? @obj "(?i)cookie")
+  (#declared-type? @obj "(?i)^(Web\\.HTTPApp\\.|IdCookie\\.)?T(Id)?(Net)?Cookie(RFC\\d+)?$")
+  (#match? @prop "(?i)^secure$"))

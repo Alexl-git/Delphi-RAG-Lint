@@ -11,5 +11,7 @@
   (assignment lhs: (_) @c rhs: (_) @d) @warn
   (#eq? @a @d)
   (#eq? @b @c)
+  ; 2.10: X.P := V; V := X.P reads back what the setter of P made of V
+  (#not-match? @first "^[^:]*[.][^:]*:=\\s*\\w+$")
   (#not-match? @first "^([\\w.]+)\\.(\\w+)\\s*:=\\s*(?!\\1\\.)[\\w.]+\\.(?!\\2\\b)\\w+$")
 )
