@@ -219,6 +219,9 @@ begin
 end;
 
 procedure TDialogRules.CheckNoDefault(const pForm: TVisualForm);
+const
+  { Enter is a new line there }
+  MANY_LINES = 'memo|rich|synedit|editor';
 begin
   if not FCode.IsModal(pForm) or not FCode.ChainKnown(pForm) or FCode.HasHeirs(pForm) or FCode.OnlyInherits(pForm, [vrButton]) then
     Exit;
@@ -228,10 +231,10 @@ begin
   begin
     if IsDefaultButton(Obj) then
       Exit;
-    if (Obj.Shown = vsShown) and (Obj.Facts.Role in [vrEdit, vrCheck]) then
+    if (Obj.Shown = vsShown) and (Obj.Facts.Role in [vrEdit, vrCheck]) and not TRegEx.IsMatch(Obj.ClsName, MANY_LINES, [roIgnoreCase]) then
       Inc(Fields);
     var Caption: string;
-    if (Best = nil) and IsDialogButton(Obj) and CaptionOf(pForm, Obj, Caption) and (MeaningOf(Obj, Caption) = bmOk) and not IsDestructive(PlainCaption(Caption)) then
+    if (Best = nil) and IsDialogButton(Obj) and CaptionOf(pForm, Obj, Caption) and (MeaningByText(Obj, Caption) = bmOk) and not IsDestructive(PlainCaption(Caption)) then
       Best:= Obj;
   end;
   { a button with the focus hears Enter: in a dialog with buttons only one of them has it }

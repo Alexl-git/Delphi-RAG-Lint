@@ -689,6 +689,8 @@ uses
   DRagLint.V311.LabelRules in '..\lint\v311\DRagLint.V311.LabelRules.pas',
   DRagLint.V311.ControlRules in '..\lint\v311\DRagLint.V311.ControlRules.pas',
   DRagLint.V311.UiRules in '..\lint\v311\DRagLint.V311.UiRules.pas',
+  DRagLint.V311.StyleRule in '..\lint\v311\DRagLint.V311.StyleRule.pas',
+  DRagLint.V311.MessageText in '..\lint\v311\DRagLint.V311.MessageText.pas',
   DRagLint.V311.MessageRules in '..\lint\v311\DRagLint.V311.MessageRules.pas',
   DRagLint.V300.VisualChecks in '..\lint\v300\DRagLint.V300.VisualChecks.pas',
   DRagLint.Refactor.DfmValueEdit in '..\refactor\DRagLint.Refactor.DfmValueEdit.pas',
