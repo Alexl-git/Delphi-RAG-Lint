@@ -20297,6 +20297,8 @@ begin
   if Name = '' then Exit;
   var Target: Int64:= ResolveTypeNameInScope(Name, Mine.FileId, Mine.ParentId);
   if (Target > 0) and (Target <> ATypeId) then Result:= FirstUnresolvedAncestorName(Target);
+  { behind `UInt32 = Cardinal` stands a type of the compiler, which no unit declares and which has no members }
+  if IsSystemBuiltinTypeName(LowerCase(Result)) and not MatchText(Result, ['TObject', 'IInterface', 'IUnknown', 'IDispatch']) then Result:= '';
 end;
 
 function TCallResolver.ChainDeclaresName(ATypeId: Int64; const AName: string): Boolean;

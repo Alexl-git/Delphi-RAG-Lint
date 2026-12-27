@@ -103,7 +103,8 @@ const
     'helped-alias=24 Blank Lib.Vals.TLibVal.Blank',
     'helped-member=28 Value Lib.Data.TLibGauge.Value',
     'helped-scoped=28 Blank Lib.Data.Blank',
-    'helped-private=33 FValue UseHelped.TWork.FValue'];
+    'helped-private=33 FValue UseHelped.TWork.FValue',
+    'helped-builtin=42 Length System.@intrinsic.Length'];
   CT_TARGET: TArray<string> = ['helped-target=TLibGauge -'];
   { the values of a list written at a field stand beside the record or class, as dcc32 37.0 compiles them }
   CT_INLINE: TArray<string> = [

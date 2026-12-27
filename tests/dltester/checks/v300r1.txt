@@ -38,6 +38,7 @@
 	.field-read
 	.field-write
 	.helped-alias
+	.helped-builtin
 	.helped-member
 	.helped-private
 	.helped-scoped
