@@ -1288,6 +1288,30 @@ drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--pla
 
 Described in [font-report](../../docs/wiki/font-report.md).
 
+### form-realign
+
+Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
+
+```text
+drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` | the project whose forms are looked at; its index must exist. |  |
+| `--db` | `<file.sqlite>` | the index itself, instead of --project. |  |
+| `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used. |  |
+| `--form` | `<x.dfm>` | one form only, by path or by file name. |  |
+| `--max-client-width` | `<px>` | let ClientWidth of a form grow up to this; without it a form keeps its width. |  |
+| `--max-client-height` | `<px>` | let ClientHeight of a form grow up to this; without it a form keeps its height. |  |
+| `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
+| `--undo` |  | give the forms of the last --apply their old bytes; refused when one was changed since. |  |
+| `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--html` |  | draw each form before and after on one page. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [form-realign](../../docs/wiki/form-realign.md).
+
 ### format
 
 Runs YADF formatting across a project's files, with indexing involved as part of the same action.

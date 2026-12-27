@@ -14279,6 +14279,101 @@
       ]
     },
     {
+      "verb": "form-realign",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "form-realign",
+      "title": "form-realign",
+      "about": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
+      "wikiPage": "form-realign",
+      "usage": "form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]",
+      "summary": "gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given\nMoves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.\nThe plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.\nRefused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.\nThe form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.\n--form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1.\n--apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.\n--undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.\nExit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the project whose forms are looked at; its index must exist.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index itself, instead of --project.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file.sqlite>",
+          "help": "the index of the component libraries, or none; without it the one of the settings is used.",
+          "kind": "db"
+        },
+        {
+          "name": "--form",
+          "arg": "<x.dfm>",
+          "help": "one form only, by path or by file name.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--max-client-width",
+          "arg": "<px>",
+          "help": "let ClientWidth of a form grow up to this; without it a form keeps its width.",
+          "kind": "value"
+        },
+        {
+          "name": "--max-client-height",
+          "arg": "<px>",
+          "help": "let ClientHeight of a form grow up to this; without it a form keeps its height.",
+          "kind": "value"
+        },
+        {
+          "name": "--apply",
+          "help": "write the change; without it the command is a preview and touches nothing.",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--undo",
+          "help": "give the forms of the last --apply their old bytes; refused when one was changed since.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "print the plan as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "draw each form before and after on one page.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--db"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--undo"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "team-export",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",

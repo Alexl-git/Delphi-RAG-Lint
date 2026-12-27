@@ -936,6 +936,11 @@
         <DCCReference Include="..\report\DRagLint.Report.FontOrigin.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontFile.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReplace.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealign.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealignProject.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealignApply.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormRealignHtml.pas"/>
+        <DCCReference Include="DRagLint.CLI.FormRealign.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormTree.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>
