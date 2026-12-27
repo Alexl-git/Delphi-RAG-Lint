@@ -16,8 +16,8 @@
     "version": "2.4.0"
   },
   "features/allow.md": {
-    "hash": "f86f4b244f28de0b32e9c001eb600b357e7818b3d9f0e7fa821b6ea6ad8fd866",
-    "version": "2.7.0"
+    "hash": "3a445a6d7f9dff63025e6cf852fbd38c0696a05e33c15ad5a72274b142f859a4",
+    "version": "2.8.0"
   },
   "features/ambiguous-calls.md": {
     "hash": "e1fa1b5d203a556487133895982bada0c942ca96b98a758da284e5bbcd64f174",
@@ -1108,7 +1108,7 @@
     "version": "2.7.0"
   },
   "features/reconcile-project-members-dpr-dproj.md": {
-    "hash": "d7cefee4ab21f0987e641264d229ff3f478c253c76ad4190fa948a09626f623e",
+    "hash": "77f2c44e740fbedac7f5a43b34f50b97612c66ad81e9006255fa93b1f056db4e",
     "version": "2.8.0"
   },
   "features/recover-buffer-compile-files.md": {
@@ -1452,7 +1452,7 @@
     "version": "2.7.0"
   },
   "features/type-level-review-marker.md": {
-    "hash": "d154aa9f618e2a2ab2372410997b1984be255a5193ffacf273e3b406cf469396",
+    "hash": "80b4eb2a94442227206cd91bb74201dbd311b14ece77bf66d28302226f9eb94f",
     "version": "2.8.0"
   },
   "features/type-name-prefix-origin.md": {
@@ -1536,7 +1536,7 @@
     "version": "2.8.0"
   },
   "features/v151-rtl-coll-rules.md": {
-    "hash": "a797dbe35b5420f425bbeefe1d7d30cdf9705952fdaa8bad597d16f21c885c4d",
+    "hash": "a710f098e0b9e319179c71dcc8db4c68192c58f4983117ba73bdaa487756d58b",
     "version": "2.8.0"
   },
   "features/v151-rtl-str-rules.md": {
