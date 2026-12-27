@@ -5541,6 +5541,8 @@ begin
     FCtxCache.Clear;
     QueueContextNotification(FLastOpenPath);
     RepublishRetargeted;
+    { 2.10: in a proxy no request follows that would send the queue, so the client heard of the change with its next document }
+    if Assigned(FNoticeSink) then FlushPending;
   finally
     FWorkLock.Leave;
   end;
