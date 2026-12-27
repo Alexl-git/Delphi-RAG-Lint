@@ -33,6 +33,7 @@ type
       end;
     var
       FTree: TFormTree;
+      FClasses: IVisualClasses;
       FMerge: TVisualMerge;
       FMeter: TVisualTextMeter;
       FIndex: TIndexReader;
@@ -74,6 +75,10 @@ type
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;
     /// <summary>Measures texts.</summary>
     property Meter: TVisualTextMeter read FMeter;
+    /// <summary>The form files, their ancestors and heirs. Owned by the run.</summary>
+    property Tree: TFormTree read FTree;
+    /// <summary>What the classes of the project are.</summary>
+    property Classes: IVisualClasses read FClasses;
   end;
 
 implementation
@@ -114,7 +119,7 @@ begin
     Table.Free;
     raise;
   end;
-  var Classes: IVisualClasses:= TVisualClassFactsReader.Create(pCtx.Store, pCtx.LibStore, Table);
+  FClasses:= TVisualClassFactsReader.Create(pCtx.Store, pCtx.LibStore, Table);
   FMeter:= TVisualTextMeter.Create;
   FIndex:= TIndexReader.Create(pCtx.Store);
   FWrites:= TObjectDictionary<string, TList<TCodeWrite>>.Create([doOwnsValues]);
@@ -133,7 +138,7 @@ begin
   finally
     Files.Free;
   end;
-  FMerge:= TVisualMerge.Create(FTree, Classes);
+  FMerge:= TVisualMerge.Create(FTree, FClasses);
   for var Form in FTree.Forms do
     for var I:= 0 to High(Form.Objects) do
       if I = 0 then

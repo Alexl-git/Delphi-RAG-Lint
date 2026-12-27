@@ -974,6 +974,16 @@ begin
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
   Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
+  Writeln('  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]');
+  Writeln('                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given');
+  Writeln('                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.');
+  Writeln('                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.');
+  Writeln('                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.');
+  Writeln('                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.');
+  Writeln('                               --form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1.');
+  Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
+  Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
+  Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
   Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]');
   Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (no index)');
   Writeln('                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal');
@@ -2731,6 +2741,20 @@ begin
     Writeln('                               choice: same index -> same bytes). --stability adds modularity, the count of disconnected communities and a stability score');
     Writeln('                               (per community and weighted overall: mean best Jaccard overlap with the communities found at 0.75, 0.9, 1.1 and 1.25 x the resolution).');
     Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'form-realign' then
+  begin
+    Writeln('  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]');
+    Writeln('                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given');
+    Writeln('                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.');
+    Writeln('                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.');
+    Writeln('                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.');
+    Writeln('                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.');
+    Writeln('                               --form looks at one form only (path or file name). --html draws each form before and after. --json: schema form-realign/1.');
+    Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
+    Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
+    Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'font-replace' then

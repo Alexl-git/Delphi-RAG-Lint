@@ -17,7 +17,10 @@ interface
 uses
   System.Generics.Collections,
   DRagLint.Core.Model,
-  DRagLint.V151.Api;
+  DRagLint.V151.Api,
+  DRagLint.V300.VisualRun,
+  DRagLint.Visual.Model,
+  DRagLint.Visual.TextPlace;
 
 const
   /// <summary>Rule id: the text of a label or static text is cut.</summary>
@@ -26,6 +29,17 @@ const
   RULE_CAPTION_CUT = 'dfm-caption-cut';
 
 type
+  /// <summary>What is lost of a text: nothing, columns of pixels, whole lines, rows of pixels.</summary>
+  TVisualCutKind = (ckNone, ckWidth, ckLines, ckRows);
+
+  /// <summary>How much of a text is cut.</summary>
+  TVisualCut = record
+    /// <summary>What is lost.</summary>
+    Kind: TVisualCutKind;
+    /// <summary>Pixels, or lines for ckLines.</summary>
+    Lost: Integer;
+  end;
+
   /// <summary>Entry points that TV151Dispatch calls.</summary>
   /// <remarks>Stateless. The rules need the ancestor forms, so they run in lint-all only.</remarks>
   TV300VisualCutRules = class
@@ -38,6 +52,24 @@ type
     /// <returns>One finding per control, on its line in the form file; one 'info' finding 'NOT RUN' when the class table is
     /// missing or damaged.</returns>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+    /// <summary>The judgement behind a finding, for `form-realign`: is the text of this control cut?</summary>
+    /// <param name="pRun">The project.</param>
+    /// <param name="pForm">The form with its layout calculated.</param>
+    /// <param name="pObj">A control of it.</param>
+    /// <param name="pPlace">The text and its room; read only for True.</param>
+    /// <param name="pCut">What is lost; read only for True.</param>
+    /// <returns>True when dfm-text-cut or dfm-caption-cut reports the control in this form.</returns>
+    class function FindCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
+      out pCut: TVisualCut): Boolean; static;
+    /// <summary>The rule that reports a control.</summary>
+    /// <param name="pObj">A control FindCut said True for.</param>
+    /// <returns>RULE_TEXT_CUT or RULE_CAPTION_CUT.</returns>
+    class function RuleOf(const pObj: TVisualObject): string; static;
+    /// <summary>What is lost, in one sentence without a full stop.</summary>
+    /// <param name="pPlace">From FindCut.</param>
+    /// <param name="pCut">From FindCut.</param>
+    /// <returns>The sentence.</returns>
+    class function Describe(const pPlace: TVisualTextPlace; const pCut: TVisualCut): string; static;
   end;
 
 implementation
@@ -51,11 +83,8 @@ uses
   System.RegularExpressions,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
-  DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts,
-  DRagLint.Visual.Model,
-  DRagLint.Visual.Text,
-  DRagLint.Visual.TextPlace;
+  DRagLint.Visual.Text;
 
 const
   CATEGORY_VISUAL = 'visual';
@@ -77,14 +106,6 @@ const
     '', '', '');
 
 type
-  TCutKind = (ckNone, ckWidth, ckLines, ckRows);
-
-  TCut = record
-    Kind: TCutKind;
-    { pixels, or lines for ckLines }
-    Lost: Integer;
-  end;
-
   TCheck = class
   strict private
     FCtx: TV151ProjectCtx;
@@ -92,7 +113,7 @@ type
     FFindings: TList<TLintFinding>;
     procedure CheckForm(const pForm: TVisualForm);
     procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
-    function CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TCut): string;
+    function CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
   public
     constructor Create(const pCtx: TV151ProjectCtx);
     destructor Destroy; override;
@@ -120,9 +141,9 @@ begin
   if pStart < 0 then
     Inc(Result, Max(0, -(pStart + pInkFrom)));
 end;
-function CutOf(const pPlace: TVisualTextPlace; const pSize: TVisualTextSize; pAcross, pDown: Boolean): TCut;
+function CutOf(const pPlace: TVisualTextPlace; const pSize: TVisualTextSize; pAcross, pDown: Boolean): TVisualCut;
 begin
-  Result:= Default(TCut);
+  Result:= Default(TVisualCut);
   if pAcross then
   begin
     Result.Lost:= Outside(StartOf(pPlace.Room.Left, pPlace.Room.Right, pPlace.Box.Left, pPlace.Box.Right, pSize.Width), pSize.Ink.Left, pSize.Ink.Right,
@@ -235,7 +256,7 @@ begin
     Result:= Result.Substring(0, MOST_SHOWN) + '...';
 end;
 
-function CutText(const pPlace: TVisualTextPlace; const pCut: TCut): string;
+function CutText(const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
 begin
   var Shown:= ShownText(pPlace.Text);
   case pCut.Kind of
@@ -273,11 +294,10 @@ end;
 procedure TCheck.CheckForm(const pForm: TVisualForm);
 begin
   for var Obj in pForm.Objects do
-    if (Obj.Facts.Role in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) and FRun.BelongsTo(pForm, Obj) then
-      CheckObject(pForm, Obj);
+    CheckObject(pForm, Obj);
 end;
 
-function TCheck.CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TCut): string;
+function TCheck.CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
 begin
   var Pixels:= pForm.PixelsPerInch.Value;
   var OwnFont: Boolean:= (pPlace.Font.From = pObj) or ((pObj.StyleController <> nil) and (pPlace.Font.From = pObj.StyleController));
@@ -294,27 +314,46 @@ begin
   Result:= if (pCut.Kind = ckRows) and (pPlace.Size.Lines = 1) then 'the control is lower than a line of its font' else 'text length';
 end;
 
-procedure TCheck.CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
+class function TV300VisualCutRules.RuleOf(const pObj: TVisualObject): string;
 begin
-  var IsLabel: Boolean:= pObj.Facts.Role in [vrLabel, vrStaticText];
-  var Rule:= if IsLabel then RULE_TEXT_CUT else RULE_CAPTION_CUT;
-  if not FCtx.Wants(Rule) or DrawnOtherwise(pObj) or not IsFixedText(pObj.Text('Caption')) then
+  Result:= if pObj.Facts.Role in [vrLabel, vrStaticText] then RULE_TEXT_CUT else RULE_CAPTION_CUT;
+end;
+
+class function TV300VisualCutRules.Describe(const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
+begin
+  Result:= CutText(pPlace, pCut);
+end;
+
+class function TV300VisualCutRules.FindCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
+  out pCut: TVisualCut): Boolean;
+begin
+  Result:= False;
+  if (pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) or not pRun.BelongsTo(pForm, pObj) or DrawnOtherwise(pObj) or
+    not IsFixedText(pObj.Text('Caption')) then
     Exit;
-  var Place:= FRun.PlaceOf(pForm, pObj);
-  if not Place.Known or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+  pPlace:= pRun.PlaceOf(pForm, pObj);
+  if not pPlace.Known or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
     Exit;
-  var Across: Boolean:= not Place.AutoSize or MatchText(pObj.Align, ['alTop', 'alBottom', 'alClient']);
-  var Down: Boolean:= (pObj.Facts.Role <> vrGroup) and (not Place.AutoSize or MatchText(pObj.Align, ['alLeft', 'alRight', 'alClient']));
+  var Across: Boolean:= not pPlace.AutoSize or MatchText(pObj.Align, ['alTop', 'alBottom', 'alClient']);
+  var Down: Boolean:= (pObj.Facts.Role <> vrGroup) and (not pPlace.AutoSize or MatchText(pObj.Align, ['alLeft', 'alRight', 'alClient']));
   if not (Across or Down) then
     Exit;
-  if Place.AutoSize then
-    UseStoredSize(Place, pObj);
+  if pPlace.AutoSize then
+    UseStoredSize(pPlace, pObj);
   if IsCxLabel(pObj) then
-    UseCxRoom(Place, pObj);
-  if BreaksWords(Place, pObj) then
+    UseCxRoom(pPlace, pObj);
+  if BreaksWords(pPlace, pObj) then
     Exit;
-  var Cut:= CutOf(Place, Place.Size, Across, Down);
-  if (Cut.Kind = ckNone) or FRun.ChangedInCode(pForm, pObj) then
+  pCut:= CutOf(pPlace, pPlace.Size, Across, Down);
+  Result:= (pCut.Kind <> ckNone) and not pRun.ChangedInCode(pForm, pObj);
+end;
+
+procedure TCheck.CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
+begin
+  var Rule:= TV300VisualCutRules.RuleOf(pObj);
+  var Place: TVisualTextPlace;
+  var Cut: TVisualCut;
+  if not FCtx.Wants(Rule) or not TV300VisualCutRules.FindCut(FRun, pForm, pObj, Place, Cut) then
     Exit;
   var Finding:= Default(TLintFinding);
   Finding.RuleId:= Rule;
