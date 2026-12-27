@@ -11,6 +11,7 @@ interface
 
 uses
   DRagLint.Core.Interfaces
+  , DRagLint.Core.Model
   , System.Generics.Collections
   ;
 
@@ -20,10 +21,10 @@ type
   TSwitchGroups = class
   strict private
     FStore : ISymbolStore;
-    FEnums : TDictionary<string, TArray<Int64>>;
-    function EnumsOf(const ALabel: string): TArray<Int64>;
-    function EnumOf(const ALabels: TArray<string>): Int64;
-    function TokensOf(const ALabels: TArray<string>): TArray<string>;
+    FValues: TDictionary<string, TArray<TSymbol>>;  { a name -> the enumeration values of that name }
+    function EnumsOf(const ALabel: string; AFileId: Int64): TArray<Int64>;
+    function EnumOf(const ALabels: TArray<string>; AFileId: Int64): Int64;
+    function TokensOf(const ALabels: TArray<string>; AFileId: Int64): TArray<string>;
   public
     /// <summary>Creates a splitter over one index.</summary>
     /// <param name="AStore">The project index; not nil.</param>
@@ -35,15 +36,16 @@ type
     class function LabelsOfArm(const AArm: string): TArray<string>; static;
     /// <summary>Numbers the case statements by group.</summary>
     /// <param name="ALabels">The labels of each case statement, as LabelsOfArm gives them.</param>
+    /// <param name="AFiles">For each case statement the file it stands in: a label means a value that file can see.</param>
     /// <returns>One number per case statement, in the same order; equal numbers switch over the same type.</returns>
-    function Split(const ALabels: TArray<TArray<string>>): TArray<Integer>;
+    function Split(const ALabels: TArray<TArray<string>>; const AFiles: TArray<Int64>): TArray<Integer>;
   end;
 
 implementation
 
 uses
-  DRagLint.Core.Model
-  , System.SysUtils
+  DRagLint.Lint.InReach,
+  System.SysUtils
   , System.RegularExpressions
   ;
 
@@ -58,12 +60,12 @@ constructor TSwitchGroups.Create(const AStore: ISymbolStore);
 begin
   inherited Create;
   FStore:= AStore;
-  FEnums:= TDictionary<string, TArray<Int64>>.Create;
+  FValues:= TDictionary<string, TArray<TSymbol>>.Create;
 end;
 
 destructor TSwitchGroups.Destroy;
 begin
-  FEnums.Free;
+  FValues.Free;
   inherited;
 end;
 
@@ -75,25 +77,30 @@ begin
     Result:= Result + [LowerCase(M.Value.Replace(' ', '').Replace('&', ''))];
 end;
 
-{ The enumerations that declare ALabel; a qualifier (tphase.phdone) must be the name of the enumeration. }
-function TSwitchGroups.EnumsOf(const ALabel: string): TArray<Int64>;
+{ The enumerations the file can see that declare ALabel; a qualifier (tphase.phdone) must be the name of the enumeration. }
+function TSwitchGroups.EnumsOf(const ALabel: string; AFileId: Int64): TArray<Int64>;
 begin
-  if FEnums.TryGetValue(ALabel, Result) then Exit;
   Result:= nil;
   var Parts: TArray<string>:= ALabel.Split(['.']);
-  for var S: TSymbol in FStore.FindSymbolsByNameOfKinds(Parts[High(Parts)], [skEnumValue]) do
+  var Name: string:= Parts[High(Parts)];
+  var Values: TArray<TSymbol>;
+  if not FValues.TryGetValue(Name, Values) then
+  begin
+    Values:= FStore.FindSymbolsByNameOfKinds(Name, [skEnumValue]);
+    FValues.Add(Name, Values);
+  end;
+  for var S: TSymbol in InReach(FStore, AFileId, Values) do
     if (Length(Parts) = 1) or SameText(FStore.GetSymbolById(S.ParentId).Name, Parts[High(Parts) - 1]) then Result:= Result + [S.ParentId];
-  FEnums.Add(ALabel, Result);
 end;
 
 { The one enumeration that declares every label; 0 when a label is unknown or more than one enumeration declares them all. }
-function TSwitchGroups.EnumOf(const ALabels: TArray<string>): Int64;
+function TSwitchGroups.EnumOf(const ALabels: TArray<string>; AFileId: Int64): Int64;
 begin
   Result:= 0;
   var Common: TArray<Int64>:= nil;
   for var I: Integer:= 0 to High(ALabels) do
   begin
-    var Here: TArray<Int64>:= EnumsOf(ALabels[I]);
+    var Here: TArray<Int64>:= EnumsOf(ALabels[I], AFileId);
     if I > 0 then
     begin
       var Kept: TArray<Int64>:= nil;
@@ -106,16 +113,16 @@ begin
   if Length(Common) = 1 then Result:= Common[0];
 end;
 
-function TSwitchGroups.TokensOf(const ALabels: TArray<string>): TArray<string>;
+function TSwitchGroups.TokensOf(const ALabels: TArray<string>; AFileId: Int64): TArray<string>;
 begin
-  var Enum: Int64:= EnumOf(ALabels);
+  var Enum: Int64:= EnumOf(ALabels, AFileId);
   if Enum <> 0 then Exit(TArray<string>.Create(TOKEN_ENUM + IntToStr(Enum)));
   if Length(ALabels) = 0 then Exit(TArray<string>.Create(TOKEN_LABEL));
   Result:= nil;
   for var L: string in ALabels do Result:= Result + [TOKEN_LABEL + L];
 end;
 
-function TSwitchGroups.Split(const ALabels: TArray<TArray<string>>): TArray<Integer>;
+function TSwitchGroups.Split(const ALabels: TArray<TArray<string>>; const AFiles: TArray<Int64>): TArray<Integer>;
 begin
   Result:= nil;
   SetLength(Result, Length(ALabels));
@@ -124,7 +131,7 @@ begin
     for var I: Integer:= 0 to High(ALabels) do
     begin
       Result[I]:= I;
-      for var Token: string in TokensOf(ALabels[I]) do
+      for var Token: string in TokensOf(ALabels[I], AFiles[I]) do
       begin
         var Group: Integer;
         if not GroupOf.TryGetValue(Token, Group) then GroupOf.Add(Token, Result[I])

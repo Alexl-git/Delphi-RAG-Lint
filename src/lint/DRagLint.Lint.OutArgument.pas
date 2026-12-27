@@ -18,9 +18,10 @@ uses
 /// <param name="ASrc">The bytes of the unit the node comes from.</param>
 /// <param name="AStore">The index of the project; nil: only routines of the same unit are known.</param>
 /// <param name="ALibStore">The index of the platform library, or nil.</param>
+/// <param name="AFileId">The file of ANode; 0 when it is not indexed.</param>
 /// <returns>False when ANode is no argument, when nothing declares the routine, and when routines of its name differ at that
 /// place.</returns>
-function IsOutArgument(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore): Boolean;
+function IsOutArgument(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore; AFileId: Int64): Boolean;
 
 implementation
 
@@ -37,7 +38,7 @@ begin
   Result:= TEncoding.ANSI.GetString(ASrc, LName.StartByte, LName.EndByte - LName.StartByte);
 end;
 
-function IsOutArgument(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore): Boolean;
+function IsOutArgument(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore; AFileId: Int64): Boolean;
 begin
   Result:= False;
   var LArgs: TTSNode:= ANode.Parent;
@@ -49,7 +50,7 @@ begin
   var LAt: Integer:= 0;
   for var I: Integer:= 0 to Integer(LArgs.NamedChildCount) - 1 do
     if LArgs.NamedChild(I).StartByte < ANode.StartByte then Inc(LAt);
-  Result:= MakeParamModeLookup(AStore, ALibStore, ASrc)(LName, LAt) = pmOut;
+  Result:= MakeParamModeLookup(AStore, ALibStore, AFileId, ASrc)(LName, LAt) = pmOut;
 end;
 
 end.

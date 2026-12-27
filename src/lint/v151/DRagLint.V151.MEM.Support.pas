@@ -977,7 +977,8 @@ function TMemRun.StoreTypeManaged(const AName: string; ADepth: Integer): Boolean
     Result:= False;
     AKnown:= False;
     if AStore = nil then Exit;
-    Rows:= AStore.FindSymbolsByExactName(AName);
+    { 2.9: TypesMeant, because the name may be the type of a field in another unit }
+    Rows:= if AStore = FStore then TypesMeant(FStore, FStore.FindFileIdByPath(FFile), AName) else AStore.FindSymbolsByExactName(AName);
     Seen:= False;
     for S in Rows do
     begin

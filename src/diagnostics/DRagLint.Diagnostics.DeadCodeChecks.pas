@@ -231,6 +231,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   DRagLint.Core.TextBlocks
   , System.RegularExpressions
   , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
@@ -980,14 +981,17 @@ var
   end;
 
   { 2.8 PREC28-B: True when an interface of the project or of the library declares a method of this name. By name only: which of
-    the interfaces the class lists (or their ancestors) it is does not matter to a rule that would rather stay silent. }
+    the interfaces the class lists (or their ancestors) it is does not matter to a rule that would rather stay silent.
+    2.9: an interface of the project counts when this file sees it, or a class of this file inherits it. }
   function IsInterfaceMethodName(const AName: string): Boolean;
 
     function DeclaredIn(const AIndex: ISymbolStore): Boolean;
     begin
       Result:= False;
       if not Assigned(AIndex) then Exit;
-      for var Sym: TSymbol in AIndex.FindSymbolsByNameOfKinds(AName, [skMethod, skFunction, skProcedure]) do
+      var Named: TArray<TSymbol>:= AIndex.FindSymbolsByNameOfKinds(AName, [skMethod, skFunction, skProcedure]);
+      if AIndex = AStore then Named:= BareInReach(AStore, AFileId, Named);
+      for var Sym: TSymbol in Named do
         if (Sym.ParentId > 0) and (AIndex.GetSymbolById(Sym.ParentId).Kind = skInterface) then Exit(True);
     end;
 
