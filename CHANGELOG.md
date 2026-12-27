@@ -68,6 +68,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo gen-memtable`, `gen-enum`, `gen-const` and `gen-fib-consumer` say on stderr when a character above 127 became a `?` in the written file, with the number of lines and the first one.
 - `cycles --fix` refuses (exit 2, nothing written) when a unit it could edit has a name that several indexed files carry; it changed the last indexed one. `--plan` and `--causes` say it too.
 - `sql --timeout-ms` also ends a long LIKE or GLOB, which SQLite cannot stop by itself: the process ends 0.5 s after the time cap with exit code 2.
+- `--fix` of `overwrite-before-read` and `dead-store-before-out-arg` also deletes the comment above the statement when it speaks of that statement alone. A comment that may speak of more, a review marker, a `TODO`, a heading and old code stay.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
