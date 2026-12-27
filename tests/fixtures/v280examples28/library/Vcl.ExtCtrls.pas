@@ -8,7 +8,10 @@ uses
   System.Classes, Vcl.Controls;
 
 type
-  TPanel = class(TWinControl)
+  TCustomPanel = class(TWinControl)
+  end;
+
+  TPanel = class(TCustomPanel)
   end;
 
   TTimer = class(TComponent)
