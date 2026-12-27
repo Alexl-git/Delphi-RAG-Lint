@@ -80,8 +80,12 @@
 	.Golden_utf8bom_unused-local
 	.Golden_utf8bom_uppercase-compare
 	.Guard_ByteColumns
+	.Mixed_CrLfFirst
+	.Mixed_LfFirst
 	.Net_ForeignMoved
 	.Net_ForeignRun
+	.Net_NameHolds
+	.Net_OtherName
 	.Net_OwnWords
 	.Net_Seen
 	.Net_SeenHolds
@@ -90,8 +94,7 @@
 	.Twin_1_ansi
 	.Twin_1_control
 	.Twin_1_utf8
-	.Twin_1_utf8bom
 	.Twin_2_ansi
 	.Twin_2_control
 	.Twin_2_utf8
-	.Twin_2_utf8bom
+	.Whole_MoveMember

@@ -573,7 +573,7 @@ end;
 class function TSourceFile.ReadAllText(const pPath: string): string;
 begin
   var Read: string;
-  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath)); end);
+  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath)); end);  // dl:ok taint-path-traversal@d201 -- REVIEWED 2026-12-26 W42: the path is a source file the project index recorded, read only
   Result:= Read;
 end;
 
@@ -635,7 +635,7 @@ class procedure TSourceFile.LoadLines(const pLines: TStrings; const pPath: strin
 begin
   var Stream: TBytesStream:= TBytesStream.Create; { a stream, so a missing file raises what LoadFromFile raises }
   try
-    Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);
+    Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);  // dl:ok default-encoding-io@8fa3 -- REVIEWED 2026-12-26 W42: the stream takes the bytes, DecodeText finds the encoding
     pLines.Text:= DecodeText(Copy(Stream.Bytes, 0, Stream.Size));
   finally
     Stream.Free;

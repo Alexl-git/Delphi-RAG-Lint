@@ -523,6 +523,14 @@ function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: stri
 /// </remarks>
 function DeclTypeOf(const APath: string; ALine: Integer; const AName: string): string;
 
+/// <summary>The check in front of a fix that takes a named thing away (a variable, a unit): does the edit remove one of the
+/// names, and not another one?</summary>
+/// <param name="ANames">The names of the findings.</param>
+/// <param name="AEdit">The planned edit.</param>
+/// <param name="ALines">The lines of the file as the edit counts them.</param>
+/// <returns>True also for an edit that removes no name at all. Comments, literals, `var` and `uses` are no names.</returns>
+function TakesOneOf(const ANames: TArray<string>; const AEdit: TTextEdit; ALines: TStringList): Boolean;  // dl:ok unused-public-symbol@2bda -- REVIEWED 2026-12-26 W42: DLT.V290w42.Encodings.pas calls it, the check has no other door
+
 implementation
 
 uses
@@ -586,6 +594,29 @@ begin
   Result:= TRegEx.Matches(AText, '(?<![\w.])(?:\w+\.)*' + TRegEx.Escape(AName) + '(?!\w)', [roIgnoreCase]).Count;
 end;
 
+function TakesOneOf(const ANames: TArray<string>; const AEdit: TTextEdit; ALines: TStringList): Boolean;
+const
+  NO_NAME = '''[^'']*''|\{[^}]*\}|\(\*.*?\*\)|//[^\n]*|\b(var|uses)\b';
+begin
+  var Old: string:= '';
+  if AEdit.Kind = tekReplaceInLine then
+  begin
+    if InRange(AEdit.Line, 1, ALines.Count) then Old:= Copy(ALines[AEdit.Line - 1], AEdit.Col, AEdit.EndCol - AEdit.Col);
+  end
+  else if AEdit.Kind in [tekDeleteLines, tekReplaceLines] then
+  begin
+    var Rows: TArray<string>:= ALines.ToStringArray;
+    var First: Integer:= Max(AEdit.Line, 1);
+    Old:= string.Join(#10, Copy(Rows, First - 1, Min(AEdit.EndLine, ALines.Count) - First + 1));
+  end;
+  Old:= TRegEx.Replace(Old, NO_NAME, '', [roIgnoreCase]);
+  for var Name: string in ANames do
+    if CountName(Old, Name) > CountName(AEdit.Text, Name) then Exit(True);
+  for var Word: TMatch in TRegEx.Matches(Old, '[A-Za-z_]\w*') do
+    if CountName(Old, Word.Value) > CountName(AEdit.Text, Word.Value) then Exit(False);
+  Result:= True;
+end;
+
 { Do the edits that touch the finding's line, or carry its key, take the name of the finding away? True for a rule that takes no
   named thing away, a finding without a name and a finding without an edit. }
 function TakesNameAway(const AFinding: TLintFinding; const AEdits: TArray<TTextEdit>; AFrom: Integer; ALines: TStringList): Boolean;
@@ -615,7 +646,7 @@ begin
     else if E.Kind in [tekDeleteLines, tekReplaceLines] then
       for var L: Integer:= Max(E.Line, 1) to Min(E.EndLine, ALines.Count) do Inc(Gone, CountName(ALines[L - 1], Name));
   end;
-  Result:= not Touches or (Gone > (if SameText(AFinding.RuleId, RULE_USES_MOVABLE) then 0 else Come));
+  Result:= not Touches or (Gone > Come);
 end;
 
 { Is every character of ALine 7-bit? }
@@ -1308,17 +1339,25 @@ var
       end;
   end;
 
-  { TakesNameAway for the edits of a fixer that answers for a whole file: one that fails spoils them all, for they may lean on
-    each other. }
+  { The name check for a fixer that answers for a whole file (it may pass over a finding): each edit that takes code away takes the
+    name of one of the findings. One that fails spoils them all, for they may lean on each other. }
   function NamesGo(const ARule, APath: string; const AEdits: TArray<TTextEdit>): Boolean;
   begin
     Result:= True;
+    if not MatchText(ARule, NAMED_DELETE_RULES) then Exit;
+    var Names: TArray<string>:= [];
     for var One: TLintFinding in Findings do
-      if SameText(One.RuleId, ARule) and SameText(One.FilePath, APath) and not TakesNameAway(One, AEdits, 0, LinesFor(APath)) then
+      if SameText(One.RuleId, ARule) and SameText(One.FilePath, APath) then
       begin
-        NoteFixRefused(One, OTHER_NAME);
-        Result:= False;
+        var Name: string:= NameOfFinding(One, LinesFor(APath));
+        if Name = '' then Exit;
+        Names:= Names + [Name];
       end;
+    for var E: TTextEdit in AEdits do
+      if not TakesOneOf(Names, E, LinesFor(APath)) then Result:= False;
+    if Result then Exit;
+    for var One: TLintFinding in Findings do
+      if SameText(One.RuleId, ARule) and SameText(One.FilePath, APath) then NoteFixRefused(One, OTHER_NAME);
   end;
 begin
   Result:= nil;
