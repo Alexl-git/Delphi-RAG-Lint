@@ -118,7 +118,7 @@ procedure TWatcher.EndScan(const pFound: TRuleStandstill);
 begin
   var Parts: TArray<string>:= FScan.Split(['|']);
   if Length(Parts) = 2 then TFile.WriteAllText(StandstillPath(Parts[0], StrToIntDef(Parts[1], 0)), pFound.Pack, TEncoding.UTF8);
-  TerminateProcess(GetCurrentProcess, LINT_EXIT_STANDSTILL);  // dl:ok halt-in-library -- REVIEWED 2026-12-27 R8: a rule that never comes back can be ended only with its process
+  TerminateProcess(GetCurrentProcess, LINT_EXIT_STANDSTILL);  // dl:ok halt-in-library@0bdc -- REVIEWED 2026-12-27 R8: a rule that never comes back can be ended only with its process
 end;
 
 { The same command line in a new process, with the same standard handles. The thread that stands still is stopped after the start:
@@ -148,7 +148,7 @@ begin
     else Writeln(ErrOutput, 'The run could not be started again: ' + SysErrorMessage(GetLastError));
   end;
   Flush(ErrOutput);
-  TerminateProcess(GetCurrentProcess, Code);  // dl:ok halt-in-library -- REVIEWED 2026-12-27 R8: as in EndScan; the new process has given the answer
+  TerminateProcess(GetCurrentProcess, Code);  // dl:ok halt-in-library@16d4 -- REVIEWED 2026-12-27 R8: as in EndScan; the new process has given the answer
 end;
 
 { TWatch }
