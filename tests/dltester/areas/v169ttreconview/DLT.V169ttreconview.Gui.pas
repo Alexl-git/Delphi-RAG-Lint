@@ -49,7 +49,6 @@ uses
   Winapi.Messages,
   DLT.GuiDriver,
   DLT.GuiStop,
-  DLT.OwnStation,
   DLT.Paths,
   DLT.Process,
   DLT.T4e2.Common;
@@ -104,6 +103,7 @@ type
     function WaitBanner(const pPattern: string): Boolean;
     function Button(const pCaption: string): HWND;
     function Sites: TArray<TWin>;
+    procedure GiveFocus(pH: HWND);
     function Close: Integer;
     property Form: HWND read FForm;
   end;
@@ -263,6 +263,21 @@ begin
       end;
 end;
 
+{ A click selects a grid row only in a focused grid. A desktop that is not shown gives no window the focus by itself, but the focus
+  belongs to the input queue of a thread, so a thread that joins the queue can set it there too. }
+procedure TGui.GiveFocus(pH: HWND);
+begin
+  var Theirs: DWORD := GetWindowThreadProcessId(pH, nil);
+  if not AttachThreadInput(GetCurrentThreadId, Theirs, True) then
+    Exit;
+  try
+    SetActiveWindow(FForm);
+    Winapi.Windows.SetFocus(pH);
+  finally
+    AttachThreadInput(GetCurrentThreadId, Theirs, False);
+  end;
+end;
+
 function TGui.Close: Integer;
 var
   Code: DWORD;
@@ -331,6 +346,7 @@ begin
   if not pSeq.Add(pGui.WaitBanner('T\|B\|DISPLAY_LABEL tie: winner '''' \(none\) \| alternative 1'), pGui.Banner, True) then
     Exit;
   Alt := pGui.Sites[High(pGui.Sites)];
+  pGui.GiveFocus(Alt.H);
   Hit := -1;
   Y := SCAN_STEP;
   while (Hit < 0) and (Y < Alt.Height) do
@@ -413,7 +429,7 @@ procedure TDLV169TtReconViewGuiTest.SetupFixture;
 var
   Why: string;
 begin
-  if TDLGuiStop.ShortOfAtoms(Why) or TDLOwnStation.Lacks('the focus: a click selects a grid row only in a focused grid', Why) then
+  if TDLGuiStop.ShortOfAtoms(Why) then
   begin
     FRec := TC4Rec.Create;
     for var Id: string in CHECKS do
