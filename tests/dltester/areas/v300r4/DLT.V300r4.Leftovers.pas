@@ -23,6 +23,8 @@ type
     function LintFile(const pName, pRule: string): TDLFindings;
     procedure IndexAs(const pDb: string; const pWhat: TArray<string>);
     procedure CheckOneLock(const pOther: string);
+    procedure PutForm(const pField, pOrder: string; pBinary: Boolean);
+    function LintForm: TDLFindings;
   public
     /// <summary>Makes the folder.</summary>
     [Setup] procedure Setup;
@@ -87,6 +89,16 @@ type
     [Test] procedure Lock_UncPath;
     /// <summary>Another file of the folder has its own lock.</summary>
     [Test] procedure Lock_OtherFileIsFree;
+    /// <summary>A finding in a form file is reviewed on the field of its control, in text and in binary form: silent, stale when the
+    /// field changes, unused when the finding is gone; the finding beside it stays.</summary>
+    [Test]
+    [TestCase('text form', 'False')]
+    [TestCase('binary form', 'True')]
+    procedure FormMarker_OnTheField(const pBinary: Boolean);
+    /// <summary>A control without a field is reviewed with the control around it, the form on the line of its class.</summary>
+    [Test] procedure FormMarker_Places;
+    /// <summary>`allow` of a form writes into the unit and never into the form; without a unit it refuses.</summary>
+    [Test] procedure FormMarker_AllowWritesTheUnit;
     /// <summary>A class of the library whose parent is known by name only: the uses clause of each form decides, not the form that was
     /// asked first.</summary>
     [Test] procedure ClassWalk_EachFormByItsUses;
@@ -102,7 +114,9 @@ uses
   System.JSON,
   System.SyncObjs,
   DRagLint.Core.JsonFile,
+  DRagLint.Lint.FormMarker,
   DRagLint.Lint.RefTypeRules,
+  DRagLint.Lint.ReviewMarker,
   DRagLint.Refactor.ExtractInterface.Units,
   DRagLint.Storage.SQLite,
   DRagLint.V167.RCG4.Support,
@@ -110,13 +124,21 @@ uses
   DLT.Engine,
   DLT.WorkDir;
 
-// positive-control: unit-not-in-dpr, gettickcount-wraparound, write-only-local, default-encoding-io
+// positive-control: unit-not-in-dpr, gettickcount-wraparound, write-only-local, default-encoding-io, dfm-duplicate-tab-order
 const
   AREA = 'v300r4';
   RULE_MEMBER   = 'unit-not-in-dpr';
   RULE_TICK     = 'gettickcount-wraparound';
   RULE_WRITE    = 'write-only-local';
   RULE_ENCODING = 'default-encoding-io';
+  RULE_ORDER    = 'dfm-duplicate-tab-order';
+  RULE_STALE    = 'review-marker-stale';
+  RULE_UNUSED   = 'review-marker-unused';
+  EDIT2_LINE = 9;
+  FORM_UNIT = 'unit Fm;~interface~uses~  Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls;~type~  TFm = class(TForm)~    Panel1: TPanel;~    Edit1: TEdit;~    %s~' +
+    '    Edit3, Edit4: TEdit;~  end;~implementation~{$R *.dfm}~end.~';
+  FORM_TEXT = 'object Fm: TFm~  Caption = ''Fm''~  object Panel1: TPanel~    object Edit1: TEdit~      Top = 8~      TabOrder = 0~    end~' +
+    '    object Edit2: TEdit~      Top = 40~      TabOrder = %s~    end~  end~  object Edit3: TEdit~    TabOrder = 1~  end~  object Edit4: TEdit~    TabOrder = 1~  end~end~';
   BUSY_MS = 400;
   PACKAGE_PROJECT = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">~<PropertyGroup><MainSource>PkA.dpk</MainSource>' +
     '</PropertyGroup>~<ItemGroup><DCCReference Include="PkB.dcp"/><DCCReference Include="MainA.pas"/></ItemGroup>~</Project>~';
@@ -269,9 +291,9 @@ function AnotherGetsIt(const pHeld, pPath: string): Boolean;
 begin
   var Got: TEvent:= TEvent.Create(nil, True, False, '');
   try
-    var Held: IInterface:= LockForUpdate(pHeld);
+    var Held: IInterface:= LockForUpdate(pHeld);  // dl:ok write-only-local@3afc -- the reference is the lock: it is held until the variable is cleared
     var Other: TThread:= TThread.CreateAnonymousThread(
-      procedure
+      procedure  // dl:ok exception-escapes-thread@0487 -- a thread that failed leaves the event unset, and the test asserts it
       begin
         LockForUpdate(pPath);
         Got.SetEvent;
@@ -336,6 +358,88 @@ begin
   Assert.IsTrue(AnotherGetsIt(PathOf('one.json'), PathOf('two.json')));
 end;
 
+procedure TDLV300R4Test.PutForm(const pField, pOrder: string; pBinary: Boolean);
+begin
+  Put('app\Fm.pas', Format(FORM_UNIT, [pField]));
+  Put('app\Fm.dfm', Format(FORM_TEXT, [pOrder]));
+  if not pBinary then Exit;
+  var Source: TBytesStream:= TBytesStream.Create(TFile.ReadAllBytes(PathOf('app\Fm.dfm')));
+  try
+    var Target: TMemoryStream:= TMemoryStream.Create;
+    try
+      ObjectTextToResource(Source, Target);
+      Target.SaveToFile(PathOf('app\Fm.dfm'));
+    finally
+      Target.Free;
+    end;
+  finally
+    Source.Free;
+  end;
+end;
+
+function TDLV300R4Test.LintForm: TDLFindings;
+begin
+  IndexAs('f.sqlite', [PathOf('app')]);
+  Result:= TDLJson.Findings(TDLEngine.Run(['lint-all', '--db', PathOf('f.sqlite'), '--enable', RULE_ORDER, '--rule',
+    RULE_ORDER + ',' + RULE_STALE + ',' + RULE_UNUSED, '--json'], FWork).StdOut);
+end;
+
+procedure TDLV300R4Test.FormMarker_OnTheField(const pBinary: Boolean);
+
+  procedure CheckCounts(const pField, pOrder: string; pOrders, pStale, pUnused: Integer);
+  begin
+    PutForm(pField, pOrder, pBinary);
+    var Found: TDLFindings:= LintForm;
+    Assert.AreEqual(pOrders, Found.CountOf(RULE_ORDER), pField + ' ' + Found.Summary);
+    Assert.AreEqual(pStale, Found.CountOf(RULE_STALE), pField + ' ' + Found.Summary);
+    Assert.AreEqual(pUnused, Found.CountOf(RULE_UNUSED), pField + ' ' + Found.Summary);
+  end;
+
+begin
+  CheckCounts('Edit2: TEdit;', '0', 2, 0, 0);
+  var Lines: TArray<string>:= TFile.ReadAllLines(PathOf('app\Fm.pas'));
+  var Marker: string:= ' // dl:ok ' + RULE_ORDER + '@' + TReviewMarkers.HashWindow(Lines, EDIT2_LINE - 1) + ' -- two pages';
+  CheckCounts('Edit2: TEdit;' + Marker, '0', 1, 0, 0);
+  CheckCounts('Edit2: TMemo;' + Marker, '0', 2, 1, 0);
+  CheckCounts('Edit2: TEdit;' + Marker, '1', 1, 0, 1);
+end;
+
+procedure TDLV300R4Test.FormMarker_Places;
+begin
+  Put('F.pas', 'unit F;~interface~type~  TF = class;~  TF = class(TForm)~    { Lost: TEdit; }~    A,~    B: TPanel;~    C, D: TEdit;~  end;~implementation~end.~');
+  Put('F.dfm', 'object F: TF~  Tag = 1~  object A: TPanel~    object TLabel~      Tag = 2~    end~    Tag = 3~  end~  object D: TEdit~    Items = <~      item~' +
+    '        Tag = 4~      end>~  end~  object Lost: TEdit~  end~end~');
+  var Sites: TFormMarkerSites:= TFormMarkerSites.Create;
+  try
+    var AUnit: string;
+    var Places: string:= '';
+    for var I: Integer:= 1 to 18 do
+    begin
+      var Line: Integer;
+      Sites.Find(PathOf('F.dfm'), I, AUnit, Line);
+      Places:= Places + Line.ToString + ' ';
+    end;
+    Assert.AreEqual('5 5 5 5 5 5 5 5 9 9 9 9 9 9 5 5 5 0 ', Places);
+  finally
+    Sites.Free;
+  end;
+end;
+
+procedure TDLV300R4Test.FormMarker_AllowWritesTheUnit;
+begin
+  PutForm('Edit2: TEdit;', '0', False);
+  var Form: string:= TFile.ReadAllText(PathOf('app\Fm.dfm'));
+  var Args: TArray<string>:= ['allow', PathOf('app\Fm.dfm'), '--fix-line', '10', '--fix-rule', RULE_ORDER, '--reason', 'two pages', '--apply'];
+  var Run: TDLRunResult:= TDLEngine.Run(Args, FWork);
+  Assert.AreEqual(0, Run.ExitCode, Run.StdOut);
+  Assert.AreEqual(Form, TFile.ReadAllText(PathOf('app\Fm.dfm')), 'the form is not touched');
+  Assert.Contains(TFile.ReadAllLines(PathOf('app\Fm.pas'))[EDIT2_LINE - 1], 'dl:ok ' + RULE_ORDER);
+  Assert.AreEqual(1, LintForm.CountOf(RULE_ORDER));
+  TFile.Delete(PathOf('app\Fm.pas'));
+  Assert.AreEqual(1, TDLEngine.Run(Args, FWork).ExitCode, 'no unit: refused');
+  Assert.AreEqual(Form, TFile.ReadAllText(PathOf('app\Fm.dfm')), 'the form is not touched');
+end;
+
 procedure TDLV300R4Test.ClassWalk_EachFormByItsUses;
 const
   LIB_BASE = 'unit LibBase;~interface~type~  TComponent = class~  end;~  TControl = class(TComponent)~  end;~implementation~end.~';
@@ -350,9 +454,9 @@ begin
   IndexAs('app.sqlite', [PathOf('app')]);
   var Walker: TFormClassWalker:= TFormClassWalker.Create(TSQLiteSymbolStore.Create(PathOf('app.sqlite'), True), TSQLiteSymbolStore.Create(PathOf('lib.sqlite'), True));
   try
-    Assert.IsTrue(Walker.Descends('TMine', 'TControl', ['LibMid', 'LibTool']) = tdNo, 'the first form: a tool');
-    Assert.IsTrue(Walker.Descends('TMine', 'TControl', ['LibMid', 'LibEdit']) = tdYes, 'the second form: a control');
-    Assert.IsTrue(Walker.Descends('TMine', 'TControl', ['LibTool', 'LibMid']) = tdNo, 'a tool again');
+    Assert.IsTrue(Walker.Descends('TMine', 'TControl', ['libmid', 'libtool']) = tdNo, 'the first form: a tool');
+    Assert.IsTrue(Walker.Descends('TMine', 'TControl', ['libmid', 'libedit']) = tdYes, 'the second form: a control');
+    Assert.IsTrue(Walker.Descends('TMine', 'TControl', ['libtool', 'libmid']) = tdNo, 'a tool again');
   finally
     Walker.Free;
   end;

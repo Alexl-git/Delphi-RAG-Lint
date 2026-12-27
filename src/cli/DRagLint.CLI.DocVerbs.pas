@@ -78,6 +78,7 @@ uses
   , DRagLint.Core.JsonFile { JsonDocText }
   , Winapi.Windows
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
+  , DRagLint.Lint.FormMarker
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }
   , System.SysUtils
   , System.Classes
@@ -2069,6 +2070,28 @@ begin
   Result:= 0;
 end;
 
+{ `allow <form.dfm>`: a form file holds no comment, so the marker goes on the declaration of the control in the form's
+  unit, where ApplyLineMarkers looks for it. }
+function AllowInFormUnit(const AArgs: TArgs): Integer;
+begin
+  var Place: TArgs:= AArgs;
+  var Sites: TFormMarkerSites:= TFormMarkerSites.Create;
+  try
+    if not Sites.Find(AArgs.Target, AArgs.FixLine, Place.Target, Place.FixLine) then
+    begin
+      Writeln(Format('Refusing to write: %s is a form file and holds no comment. Its marker goes on the declaration of the control in the ' +
+        'form''s unit, and there is none for line %d (no unit beside the form, or not this class in it). Silence "%s" via configuration.',
+        [AArgs.Target, AArgs.FixLine, AArgs.FixRule]));
+      Exit(1);
+    end;
+  finally
+    Sites.Free;
+  end;
+  Writeln(Format('note: a form file holds no comment; the marker for %s:%d goes on the declaration in %s, line %d.',
+    [AArgs.Target, AArgs.FixLine, Place.Target, Place.FixLine]));
+  Result:= DoAllow(Place);
+end;
+
 function DoAllow(const AArgs: TArgs): Integer;
 var
   Raw      : string ;
@@ -2092,6 +2115,7 @@ begin
     Writeln(Format('File not found: %s', [AArgs.Target]));
     Exit(2);
   end;
+  if TFormMarkerSites.IsForm(AArgs.Target) then Exit(AllowInFormUnit(AArgs));
 
   { The rule id must name a real rule. A typo fails safe everywhere else -- it
     suppresses nothing AND is not counted as a marker -- but silently, so the

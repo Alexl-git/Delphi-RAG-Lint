@@ -297,6 +297,10 @@ begin
   Result.ManualOnly := IsFixManualOnly(pInfo.Id);
 end; // function
 
+const
+  FORM_MARKER_TEXT = 'a .dfm / .fmx holds no comment: the same marker goes on the field of the control in the form''s unit, or on the ' +
+    'line of the form class for the form itself; allow <form.dfm> --fix-line <L> writes it there';
+
 function SuppressLine(const pId: string): string;
 begin
   Result:= '// dl:ok ' + pId + ' -- <why this finding is acceptable>';
@@ -339,6 +343,7 @@ begin
   if pFacts.WikiPage <> '' then Writeln('Wiki page:      ', pFacts.WikiPage);
   Writeln('Suppress:       one finding   ', SuppressLine(pFacts.Info.Id));
   Writeln('                or recorded   drag-lint allow <unit.pas> --fix-line <L> --fix-rule ', pFacts.Info.Id, ' --apply');
+  Writeln('                in a form     ', FORM_MARKER_TEXT);
   Writeln('                whole run     drag-lint lint <path> --disable ', pFacts.Info.Id);
 end; // procedure
 
@@ -379,6 +384,7 @@ begin
     Sup:= TJSONObject.Create;
     Sup.AddPair('line_marker', SuppressLine(pFacts.Info.Id));
     Sup.AddPair('allow', 'drag-lint allow <unit.pas> --fix-line <L> --fix-rule ' + pFacts.Info.Id + ' --apply');
+    Sup.AddPair('form', FORM_MARKER_TEXT);
     Sup.AddPair('run', 'drag-lint lint <path> --disable ' + pFacts.Info.Id);
     O.AddPair('suppress', Sup);
     Writeln(O.ToJSON);

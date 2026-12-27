@@ -484,6 +484,7 @@ uses
   , DRagLint.Lint.IndexRuleFile
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
   , DRagLint.Lint.RuleGuard    { 2.7: a rule that raises costs only its own findings }
+  , DRagLint.Lint.FormMarker
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
   , DRagLint.Lint.Supersede    { 2.4 MARKSUP24: DropSupersededTwins, as the CLI }
   , System.Math                { Max: the H2 doc-comment marker span }
@@ -1190,12 +1191,23 @@ begin
   if TReviewMarkers.Suppresses(AMarkLines, F.RuleId, F.StartLine, Hi,
        VerifiedMarkerHash(F, AMarkLines, Hi)) then Exit(True);
   Result:= False;
-  if (F.ScopeLine <= 0) or (F.ScopeFile = '') then Exit;
-  var SLines: TArray<string>:= if SameText(F.ScopeFile, AFile) then AMarkLines else TLiveDocuments.ReadLines(F.ScopeFile);
-  if F.ScopeLine > Length(SLines) then Exit;
-  for var SM: TReviewMarker in TReviewMarkers.Parse(SLines[F.ScopeLine - 1]) do
+  var ScopeFile: string:= F.ScopeFile;
+  var ScopeLine: Integer:= F.ScopeLine;
+  if (ScopeLine <= 0) and TFormMarkerSites.IsForm(F.FilePath) then { 2.10: the declaration of the control in the form's unit }
+  begin
+    var Sites: TFormMarkerSites:= TFormMarkerSites.Create;
+    try
+      Sites.Find(F.FilePath, F.StartLine, ScopeFile, ScopeLine);
+    finally
+      Sites.Free;
+    end;
+  end;
+  if (ScopeLine <= 0) or (ScopeFile = '') then Exit;
+  var SLines: TArray<string>:= if SameText(ScopeFile, AFile) then AMarkLines else TLiveDocuments.ReadLines(ScopeFile);
+  if ScopeLine > Length(SLines) then Exit;
+  for var SM: TReviewMarker in TReviewMarkers.Parse(SLines[ScopeLine - 1]) do
     if SameText(SM.RuleId, F.RuleId) then
-      Exit((SM.Hash = '') or SameText(SM.Hash, TReviewMarkers.HashWindow(SLines, F.ScopeLine - 1)));
+      Exit((SM.Hash = '') or SameText(SM.Hash, TReviewMarkers.HashWindow(SLines, ScopeLine - 1)));
 end;
 
 class function TLspCompletion.BuildDiagnostics(const ALinter: TLinter; const AFile: string; const AStore: ISymbolStore = nil): TJSONArray;
@@ -1748,6 +1760,7 @@ begin
         anchor line, bound to the published metric for a routine-metric rule. A
         metric rule without its metric gets NO action -- the marker could never
         verify (the same refusal as the allow verb). }
+      if TFormMarkerSites.IsForm(AFile) then Continue; { a comment does not belong into a form file; `allow` writes it into the unit }
       MarkHash:= TReviewMarkers.HashWindow(Lines.ToStringArray, DiagLine - 1);
       if DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(DiagCode) then
       begin
