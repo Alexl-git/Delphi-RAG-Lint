@@ -43,6 +43,8 @@ type
   TVisualTextStyle = record
     /// <summary>Lines are broken at BoxWidth.</summary>
     WordWrap: Boolean;
+    /// <summary>A word wider than BoxWidth goes on in the next line instead of standing out. Needs WordWrap.</summary>
+    BreaksWords: Boolean;
     /// <summary>Width of the box a wrapped text is broken at; without WordWrap it has no effect.</summary>
     BoxWidth: Integer;
     /// <summary>An ampersand underlines the next character and is not drawn.</summary>
@@ -186,6 +188,8 @@ begin
   Result:= DT_EXPANDTABS or ALIGNMENTS[pStyle.Alignment];
   if pStyle.WordWrap then
     Result:= Result or DT_WORDBREAK;
+  if pStyle.WordWrap and pStyle.BreaksWords then
+    Result:= Result or DT_EDITCONTROL;
   if not pStyle.ShowAccelChar then
     Result:= Result or DT_NOPREFIX;
 end;

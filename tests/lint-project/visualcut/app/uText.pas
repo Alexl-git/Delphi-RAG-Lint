@@ -17,6 +17,7 @@ type
     OkCxMiddle: TcxLabel;
     HitCxLow: TcxLabel;
     OkCxWord: TcxLabel;
+    HitCxWord: TcxLabel;
     HitWord: TLabel;
     OkClock: TLabel;
     HitWidth: TLabel;

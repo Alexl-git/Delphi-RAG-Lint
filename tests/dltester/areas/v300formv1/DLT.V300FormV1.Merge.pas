@@ -45,6 +45,25 @@ type
     [TestCase('in it, not changed by the first', 'SecondPart.PartLabel|4,4,34,17|204,74,234,87', '|')]
     [TestCase('frame in it', 'SecondPart.PartInner.InnerEdit|2,3,52,24|242,93,292,114', '|')]
     procedure Places(const pKey, pBounds, pOnForm: string);
+    /// <summary>DesignSize is the client area where the file stores it, also for the other pages of a page control; an heir that gives another size
+    /// makes it stale, then the area is calculated.</summary>
+    /// <param name="pUnit">The form.</param>
+    /// <param name="pKey">The object.</param>
+    /// <param name="pBounds">left,top,right,bottom in the parent.</param>
+    /// <param name="pClient">The client area.</param>
+    [Test]
+    [TestCase('panel', 'AreaUnit|Boxed|0,0,100,50|0,0,91,41', '|')]
+    [TestCase('a list of one number is no size', 'AreaUnit|Broken|100,0,200,50|0,0,100,50', '|')]
+    [TestCase('page', 'AreaUnit|OwnSheet|4,27,196,116|0,0,192,89', '|')]
+    [TestCase('another page of the control', 'AreaUnit|OtherSheet|4,27,196,116|0,0,192,89', '|')]
+    [TestCase('buttons for tabs, no row in the table', 'AreaUnit|FlatSheet|4,6,196,116|0,0,192,110', '|')]
+    [TestCase('tabs at the bottom', 'AreaUnit|LowSheet|4,4,196,93|0,0,192,89', '|')]
+    [TestCase('panel resized by the heir', 'AreaHeirUnit|Boxed|0,0,120,50|0,0,120,50', '|')]
+    [TestCase('page control resized by the heir', 'AreaHeirUnit|OwnSheet|4,24,176,116|0,0,172,92', '|')]
+    [TestCase('not mentioned by the heir', 'AreaHeirUnit|FlatSheet|4,6,196,116|0,0,192,110', '|')]
+    procedure StoredAreas(const pUnit, pKey, pBounds, pClient: string);
+    /// <summary>Tabs at a side: the place of the page is not known, although its area is stored.</summary>
+    [Test] procedure SideTabsStayNotKnown;
     /// <summary>Values of the ancestor count: Align, BorderStyle, a caption; Visible of the heir too.</summary>
     [Test] procedure ValuesOfAll;
     /// <summary>A value names the file and line it is written in; an object the asked form when that mentions it.</summary>
@@ -123,6 +142,20 @@ begin
   var Key:= if pKey = 'BasePanel.none' then 'BaseButton' else pKey;
   Assert.AreEqual(pBounds, Show(Obj(Key).Bounds), 'in the parent');
   Assert.AreEqual(pOnForm, Show(Obj(Key).OnForm), 'on the form');
+end;
+
+procedure TDLV300FormMergeTest.StoredAreas(const pUnit, pKey, pBounds, pClient: string);
+begin
+  Load(pUnit);
+  Assert.AreEqual(pBounds, Show(Obj(pKey).Bounds), 'in the parent');
+  Assert.AreEqual(pClient, Show(Obj(pKey).Client), 'client area');
+end;
+
+procedure TDLV300FormMergeTest.SideTabsStayNotKnown;
+begin
+  Load('AreaUnit');
+  Assert.IsFalse(Obj('SideSheet').Bounds.Known);
+  Assert.Contains(Notes, 'TabPosition = tpLeft of SideTabs changes the tabs');
 end;
 
 procedure TDLV300FormMergeTest.ValuesOfAll;

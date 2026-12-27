@@ -188,4 +188,31 @@ object LiveForm: TLiveForm
     Caption = 'Static text that is broken at blanks'
     TabOrder = 4
   end
+  object BtnWord: TButton
+    Left = 430
+    Top = 180
+    Width = 70
+    Height = 60
+    Caption = 'Kundennummernverzeichnis'
+    TabOrder = 5
+    WordWrap = True
+  end
+  object ChkWord: TCheckBox
+    Left = 510
+    Top = 180
+    Width = 90
+    Height = 60
+    Caption = 'Kundennummernverzeichnis'
+    TabOrder = 6
+    WordWrap = True
+  end
+  object BtnSome: TButton
+    Left = 430
+    Top = 250
+    Width = 80
+    Height = 80
+    Caption = 'Das Kundennummernverzeichnis hier'
+    TabOrder = 7
+    WordWrap = True
+  end
 end

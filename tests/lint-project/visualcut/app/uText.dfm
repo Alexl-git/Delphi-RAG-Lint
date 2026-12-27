@@ -320,4 +320,13 @@ object TextForm: TTextForm
     AutoSize = False
     Caption = '{@orders.changed, style: long}'
   end
+  object HitCxWord: TcxLabel
+    Left = 380
+    Top = 200
+    AutoSize = False
+    Caption = 'Kundennummernverzeichnis'
+    Properties.WordWrap = True
+    Height = 17
+    Width = 60
+  end
 end

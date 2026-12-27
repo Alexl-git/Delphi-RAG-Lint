@@ -138,7 +138,8 @@ type
   TVisualProp = record
     /// <summary>The property as written, dotted for sub-properties: Font.Name.</summary>
     Name: string;
-    /// <summary>The value. A string is decoded, without quotes; everything else is as in the file.</summary>
+    /// <summary>The value. A string is decoded, without quotes; a list of whole numbers has them with a blank between; any other list,
+    /// a collection and a picture are ''; everything else is as in the file.</summary>
     Text: string;
     /// <summary>The kind of the value as TDfmPropertyRow.ValueKind gives it: string, integer, float, ident, set ...</summary>
     Kind: string;
@@ -147,10 +148,11 @@ type
     /// <summary>Its line there, 1-based.</summary>
     Line: Integer;
     /// <summary>The value a row of the form reader stands for.</summary>
-    /// <param name="pRow">A row of the object itself, Depth 0.</param>
+    /// <param name="pRows">All rows of the form file.</param>
+    /// <param name="pAt">Index of a row of the object itself, Depth 0.</param>
     /// <param name="pPath">The form file.</param>
     /// <returns>The value.</returns>
-    class function FromRow(const pRow: TDfmPropertyRow; const pPath: string): TVisualProp; static;
+    class function FromRow(const pRows: TArray<TDfmPropertyRow>; pAt: Integer; const pPath: string): TVisualProp; static;
   end;
 
   /// <summary>Does an object take part in the checks?</summary>
@@ -171,7 +173,7 @@ type
   strict private
     FObjName, FClsName, FKind, FKey, FPath: string;
     FLine, FIndex: Integer;
-    FParent, FPage, FStyleController: TVisualObject;
+    FParent, FPage, FStyleController, FDefaultController: TVisualObject;
     FChildren: TList<TVisualObject>;
     FProps: TList<TVisualProp>;
     FFacts: TVisualClassFacts;
@@ -227,6 +229,11 @@ type
     /// <summary>Takes a written value away, so the object is as if no file wrote it.</summary>
     /// <param name="pName">The property; nothing happens when it is not written.</param>
     procedure RemoveProp(const pName: string);
+    /// <summary>DesignSize: the client area at the moment the form was saved. The VCL stores it for a parent of a control that is tied to
+    /// another side than left and top, and moves such a control at load by the difference to the real area.</summary>
+    /// <param name="pSize">Width and height; meaningless when the result is False.</param>
+    /// <returns>False when no file writes it.</returns>
+    function DesignSize(out pSize: TPoint): Boolean;
     /// <summary>Is this object inside another one, at any depth?</summary>
     /// <param name="pOuter">The other object.</param>
     /// <returns>False for the object itself.</returns>
@@ -270,8 +277,8 @@ type
     property Height: TVisualValue read FHeight write FHeight;
     /// <summary>Left, Top, Width and Height as one rectangle in the parent's client area. For the form: 0, 0 and its size.</summary>
     property Bounds: TVisualRect read FBounds write FBounds;
-    /// <summary>The area Windows shows children in, from 0, 0: without the frame of the window, of a bsSingle border and of the
-    /// tabs. The bevel of a panel is inside it. For a repeater: one panel.</summary>
+    /// <summary>The area Windows shows children in, from 0, 0: DesignSize where the file stores it, else calculated without the frame of
+    /// the window, of a bsSingle border and of the tabs. The bevel of a panel is inside it. For a repeater: one panel.</summary>
     property Client: TVisualRect read FClient write FClient;
     /// <summary>Client without BorderWidth, bevels and Padding of a panel: where aligned children go and where nothing
     /// covers the bevel. In the coordinates of Client. Equal to Client for other parents without Padding; for a group box
@@ -305,6 +312,9 @@ type
     property StyleController: TVisualObject read FStyleController write FStyleController;
     /// <summary>Why a named style controller was not found; '' otherwise.</summary>
     property StyleControllerWhy: string read FStyleControllerWhy write FStyleControllerWhy;
+    /// <summary>The TcxDefaultEditStyleController of the program: its Style.Font.* values are the font of a DevExpress editor that has none of
+    /// its own and none from StyleController. Set by whoever knows the whole program; nil = there is none. Owned by the form.</summary>
+    property DefaultController: TVisualObject read FDefaultController write FDefaultController;
   end;
 
   /// <summary>What the root of a form file is.</summary>
@@ -458,13 +468,27 @@ begin
   Result:= False;
 end;
 
-class function TVisualProp.FromRow(const pRow: TDfmPropertyRow; const pPath: string): TVisualProp;
+{ The elements of the list at pAt, `100 50`; '' when one of them is no whole number. }
+function NumbersOf(const pRows: TArray<TDfmPropertyRow>; pAt: Integer): string;
 begin
-  Result.Name:= pRow.Name;
-  Result.Text:= pRow.ValueText;
-  Result.Kind:= pRow.ValueKind;
+  Result:= '';
+  for var I:= pAt + 1 to High(pRows) do
+  begin
+    if pRows[I].Depth <= pRows[pAt].Depth then
+      Break;
+    if not SameText(pRows[I].ValueKind, 'integer') then
+      Exit('');
+    Result:= Result + (if Result = '' then '' else ' ') + pRows[I].ValueText;
+  end;
+end;
+
+class function TVisualProp.FromRow(const pRows: TArray<TDfmPropertyRow>; pAt: Integer; const pPath: string): TVisualProp;
+begin
+  Result.Name:= pRows[pAt].Name;
+  Result.Kind:= pRows[pAt].ValueKind;
+  Result.Text:= if SameText(Result.Kind, 'list') then NumbersOf(pRows, pAt) else pRows[pAt].ValueText;
   Result.Path:= pPath;
-  Result.Line:= pRow.StartLine;
+  Result.Line:= pRows[pAt].StartLine;
 end;
 
 { ---------- one object ---------- }
@@ -472,6 +496,7 @@ end;
 const
   KIND_INHERITED = 'inherited';
   KIND_INLINE = 'inline';
+  PROP_DESIGN_SIZE = 'DesignSize';
 
 constructor TVisualObject.Create(const pName, pClass, pKind: string; const pParent: TVisualObject);
 begin
@@ -569,6 +594,13 @@ begin
     FProps.Delete(At);
 end;
 
+function TVisualObject.DesignSize(out pSize: TPoint): Boolean;
+begin
+  pSize:= TPoint.Zero;
+  var Numbers:= Text(PROP_DESIGN_SIZE).Split([' ']);
+  Result:= (Length(Numbers) = 2) and TryStrToInt(Numbers[0], pSize.X) and TryStrToInt(Numbers[1], pSize.Y);
+end;
+
 function TVisualObject.IsInside(const pOuter: TVisualObject): Boolean;
 begin
   var Up:= FParent;
@@ -637,9 +669,10 @@ begin
         var NoName:= Row.ClassName = '';
         Result.AddObject(Up, if NoName then '' else Row.Name, if NoName then Row.Name else Row.ClassName, Row.ObjKind).Line:= Row.StartLine;
       end;
-      for var Row in Source.Rows do
-        if (Row.Depth = 0) and InRange(Row.ObjectOrdinal, 0, Result.FObjects.Count - 1) then
-          Result.FObjects[Row.ObjectOrdinal].SetProp(TVisualProp.FromRow(Row, pPath));
+      var Rows:= Source.Rows;
+      for var I:= 0 to High(Rows) do
+        if (Rows[I].Depth = 0) and InRange(Rows[I].ObjectOrdinal, 0, Result.FObjects.Count - 1) then
+          Result.FObjects[Rows[I].ObjectOrdinal].SetProp(TVisualProp.FromRow(Rows, I, pPath));
       Result.Calculate;
     except
       Result.Free;
@@ -746,7 +779,10 @@ type
     class function Ctl3D(const pObj: TVisualObject): Boolean; static;
     class function BorderWidth(const pObj: TVisualObject): TVisualValue; static;
     class function BevelWidth(const pObj: TVisualObject; const pSide: string): TVisualValue; static;
-    function PageBounds(const pPage: TVisualObject): TVisualRect;
+    class function StoredArea(const pObj: TVisualObject; out pSize: TPoint): Boolean; static;
+    class function PageWithArea(const pPage: TVisualObject; out pSize: TPoint): TVisualObject; static;
+    class function StoredPage(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect; static;
+    function PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect;
     function ClientOf(const pObj: TVisualObject): TVisualRect;
     function InnerOf(const pObj: TVisualObject): TVisualRect;
     class function BarsAppear(const pObj: TVisualObject; const pClient: TRect): Boolean; static;
@@ -831,8 +867,8 @@ begin
   end;
   if (pObj.Facts.Role = vrPage) and not (pObj.Has(PROP_WIDTH) and pObj.Has(PROP_HEIGHT)) then
   begin
-    pObj.Bounds:= PageBounds(pObj);
-    var Origin:= if pObj.Parent.Has('ClientRectRight') then voStored else voAssumed;
+    var Origin: TVisualOrigin;
+    pObj.Bounds:= PageBounds(pObj, Origin);
     var Why:= if Origin = voAssumed then 'the height of the tabs is taken from the class table' else '';
     if pObj.Bounds.Known then
     begin
@@ -860,8 +896,60 @@ begin
   pObj.Scrolls:= (pObj.Facts.Role = vrScroll) or (pObj.Facts.Role = vrForm) and (pObj.Flag(PROP_AUTO_SCROLL) = vaYes);
 end;
 
+{ DesignSize, when it belongs to the size the object has here. An heir can give another size without a DesignSize of its own: the VCL
+  compares the value it has read, not the area. }
+class function TVisualCalculator.StoredArea(const pObj: TVisualObject; out pSize: TPoint): Boolean;
+const
+  SIZES: array[0..3] of string = (PROP_WIDTH, PROP_HEIGHT, 'ClientWidth', 'ClientHeight');
+begin
+  Result:= pObj.DesignSize(pSize) and (pSize.X > 0) and (pSize.Y > 0);
+  if not Result then
+    Exit;
+  var Design, Size: TVisualProp;
+  pObj.Find(PROP_DESIGN_SIZE, Design);
+  var Sized:= if pObj.Facts.Role = vrPage then pObj.Parent else pObj; { a page has the size its page control gives it }
+  for var Name in SIZES do
+    if Sized.Find(Name, Size) and not SameText(Size.Path, Design.Path) then
+      Exit(False);
+end;
+
+{ The page itself, else another page of the same control, that stores its area: all pages of a control have one size. nil = none does. }
+class function TVisualCalculator.PageWithArea(const pPage: TVisualObject; out pSize: TPoint): TVisualObject;
+begin
+  if StoredArea(pPage, pSize) then
+    Exit(pPage);
+  for var Other in pPage.Parent.Children do
+    if (Other.Facts.Role = vrPage) and StoredArea(Other, pSize) then
+      Exit(Other);
+  Result:= nil;
+end;
+
+{ The place of a page whose area is stored. Not known, without a reason, when none is or when the tabs stand at the left or right. }
+class function TVisualCalculator.StoredPage(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect;
+begin
+  pOrigin:= voAssumed;
+  Result:= Default(TVisualRect);
+  var Pages:= pPage.Parent;
+  var Tabs:= if Pages.Has('TabPosition') then Pages.Text('TabPosition') else 'tpTop';
+  if not Pages.Client.Known or not MatchText(Tabs, ['tpTop', 'tpBottom']) then
+    Exit;
+  var Size: TPoint;
+  var From:= PageWithArea(pPage, Size);
+  if From = nil then
+    Exit;
+  var Around:= NumberOrZero(From, PROP_BORDER_WIDTH);
+  Size.Offset(2 * Around.Value, 2 * Around.Value);
+  var Room:= Pages.Client.Rect;
+  if not Around.Known or (Size.X > Room.Width) or (Size.Y > Room.Height) then
+    Exit;
+  var Side: Integer:= (Room.Width - Size.X) div 2; { the edge is the same at both sides and opposite the tabs }
+  var Top: Integer:= if SameText(Tabs, 'tpTop') then Max(0, Room.Height - Size.Y - Side) else Min(Side, Room.Height - Size.Y);
+  pOrigin:= if From = pPage then voStored else voCalculated;
+  Result:= TVisualRect.Make(TRect.Create(Point(Side, Top), Size.X, Size.Y));
+end;
+
 { A page fills its page control but for the tabs. }
-function TVisualCalculator.PageBounds(const pPage: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points@b14d -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
+function TVisualCalculator.PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect;  // dl:ok too-many-exit-points@b14d -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 const
   CX_SIDES: array[0..3] of string = ('ClientRectLeft', 'ClientRectTop', 'ClientRectRight', 'ClientRectBottom');
   { what moves the tabs or changes their height; the table row is for the default of each }
@@ -871,6 +959,7 @@ begin
   var Pages:= pPage.Parent;
   if Pages.Has(CX_SIDES[2]) then { the cx page control stores the area of its pages; it omits a side that is 0 }
   begin
+    pOrigin:= voStored;
     var Sides: array[0..3] of TVisualValue;
     var Fault: string;
     for var I:= 0 to High(CX_SIDES) do
@@ -879,6 +968,9 @@ begin
       Exit(TVisualRect.NotKnown(Fault));
     Exit(TVisualRect.Make(Rect(Sides[0].Value, Sides[1].Value, Sides[2].Value, Sides[3].Value)));
   end;
+  Result:= StoredPage(pPage, pOrigin);
+  if Result.Known then
+    Exit;
   if not Pages.Client.Known then
     Exit(TVisualRect.NotKnown(Pages.Client.Why));
   if not Pages.Facts.ClientInsetKnown then
@@ -991,11 +1083,14 @@ function TVisualCalculator.ClientOf(const pObj: TVisualObject): TVisualRect;  //
 begin
   if not pObj.Bounds.Known then
     Exit(TVisualRect.NotKnown(pObj.Bounds.Why));
+  var Stored: TPoint;
   if pObj.Parent = nil then
     case FKind of
       rkForm:
         if pObj.Has('ClientWidth') then
           Exit(pObj.Bounds)
+        else if StoredArea(pObj, Stored) then
+          Exit(TVisualRect.Make(Rect(0, 0, Stored.X, Stored.Y)))
         else
           Exit(TVisualRect.NotKnown('the form scrolls, so the file stores its size with the window frame, which depends on Windows'));
       rkFrame: Exit(pObj.Bounds);
@@ -1012,6 +1107,8 @@ begin
       Exit(TVisualRect.NotKnown(Fault));
     Exit(TVisualRect.Make(Rect(0, 0, Wide.Value, Tall.Value)));
   end;
+  if StoredArea(pObj, Stored) and (Stored.X <= pObj.Width.Value) and (Stored.Y <= pObj.Height.Value) then
+    Exit(TVisualRect.Make(Rect(0, 0, Stored.X, Stored.Y)));
   var Edge: Integer;
   var Why: string;
   if not OwnFrame(pObj, Edge, Why) then

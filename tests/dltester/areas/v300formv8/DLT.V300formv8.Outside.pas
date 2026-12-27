@@ -27,11 +27,12 @@ type
     procedure TearDownFixture;
     /// <summary>Reported: a control past the bottom of an alTop panel, past the left edge, past the right edge it is tied to, past two edges,
     /// wholly outside, on a dialog and in an alClient panel of a dialog, past one panel of a TDBCtrlGrid, a text and a check box whose text ends
-    /// outside; an inherited control in the form that moves it, any other in the form it comes from; in a frame only the left edge.
+    /// outside; an inherited control in the form that moves it, any other in the form it comes from; in a frame only the left edge; a frame that a
+    /// dialog makes smaller than its content; on a page with a stored DesignSize, or beside one, from the second pixel.
     /// Silent: a side the parent can grow on, one pixel, a scroll box, a panel that sizes itself, a bevel, a hidden control, an empty end of a
     /// label or check box, a label whose text is not known, a parent or control that code moves, also from another form, a form that sets its
     /// own size, a tied control whose parent was drawn in another size (DesignSize), a rolled-up panel, a control that covers its parent, a page that an
-    /// aligned child proves to be larger, up to 9 px on a page, a part of a graphic control, an AutoSize label that is wider only with the font of this computer.</summary>
+    /// aligned child proves to be larger, up to 9 px on a page without a stored area, a frame with its own size or one that code makes larger, a part of a graphic control, an AutoSize label that is wider only with the font of this computer.</summary>
     [Test]
     procedure OutsideParent;
     /// <summary>The message names the control, the parent with its area, the pixels and the edge; a control that lies wholly outside has a sentence
@@ -48,6 +49,12 @@ type
       'That part is never seen, the parent does not become higher with the window.', '|')]
     [TestCase('Page', 'HitNotWholly (TButton) reaches 29 px past the bottom edge of its parent Plain (TTabSheet), client area about 200 x 100 px. ' +
       'That part is never seen, the parent does not become higher with the window.', '|')]
+    [TestCase('PageWithArea', 'HitExact (TButton) reaches 6 px past the bottom edge of its parent Big (TTabSheet), client area 200 x 109 px. ' +
+      'That part is never seen, the parent does not become higher with the window.', '|')]
+    [TestCase('DefaultPanel', 'HitUsual (TEdit) reaches 9 px past the bottom edge of its parent Usual (TDBCtrlGrid), one panel 200 x 72 px. ' +
+      'That part is never seen, the parent does not become higher with the window.', '|')]
+    [TestCase('Frame', 'HitPart (TWidePart) is 220 x 100 px here and 300 x 100 px in its own file: FarButton, FarEdit of it reach up to 70 px past the right edge. ' +
+      'That part is never seen.', '|')]
     procedure Messages(const pMessage: string);
     /// <summary>The finding stands on the line that opens the object in the form file.</summary>
     [Test]
@@ -121,7 +128,7 @@ end;
 procedure TDLTV300VisualOutsideTest.OutsideParent;
 begin
   // positive-control: dfm-control-outside-parent
-  Assert.AreEqual('uBase.HitInBase uDialog.HitClientFixed uDialog.HitOnDialog uGrid.HitPanelLow uGrid.HitPanelWide uHeir.InBase uPages.HitNotWholly uPages.HitOneEdge uPages.HitPageLow uPages.HitPicture uPages.HitTiedAlike uPart.HitFrameLeft ' +
+  Assert.AreEqual('uBase.HitInBase uDialog.HitClientFixed uDialog.HitOnDialog uGrid.HitPanelLow uGrid.HitPanelWide uGrid.HitUsual uHeir.InBase uHost.HitPart uPages.HitExact uPages.HitFlat uPages.HitNotWholly uPages.HitOneEdge uPages.HitPageLow uPages.HitPicture uPages.HitSibling uPages.HitTiedAlike uPages.HitTiedOnPage uPart.HitFrameLeft ' +
     'uSizeable.HitCheck uSizeable.HitCorner uSizeable.HitDown uSizeable.HitLeft uSizeable.HitText uSizeable.HitTiedRight uSizeable.HitWhollyBelow ' +
     'uSizeable.HitWhollyRight', Reported(FAll));
 end;

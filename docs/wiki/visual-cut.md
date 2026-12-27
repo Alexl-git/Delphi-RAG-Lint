@@ -25,10 +25,14 @@ The cause is the font size when the text fits with the font of the parent, a con
 ## How it is measured
 
 * The font is the one the control gets while the program runs: its own, the one of its parents, of an ancestor form, or of a DevExpress style controller.
+* A `TcxDefaultEditStyleController` gives its font to every DevExpress editor that has none of its own. It counts when it stores a whole font at 96 pixels per inch, all
+  controllers of the project store the same one, and a program file creates its form with `CreateForm`.
 * The text is measured and drawn in memory with the same Windows calls that the VCL uses. Only drawn pixels count, so a blank at the end or the empty part of a line is no loss. From
   two columns or two rows on, or half a line of several, the control is reported.
 * The room is the control without the margin of its class. The margins were measured on drawn controls.
-* A control in an ancestor form or a frame is reported there, once.
+* With WordWrap a button, a check box and a TcxLabel break a word that is longer than the line, a TLabel and a TStaticText do not. The lines are counted that way.
+* A control in an ancestor form is reported there, once. A form that gives it a larger font reports the texts which are cut only by that font, on the line of the font.
+  A frame has no font of its own: a text in it is reported in the first form with the frame, on the line of the frame.
 
 The computer that runs drag-lint measures. A font that is not installed there is not judged, and another version of Windows can give other widths.
 
@@ -41,8 +45,7 @@ What the form file does not tell stays unknown:
 * the class was not measured. That holds for a descendant of a measured class too, because it can draw in its own way. Measured are TLabel, TStaticText, TButton, TBitBtn,
   TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox;
 * a button with a picture, turned text, a label that ends its text with three dots;
-* with WordWrap a word that is longer than the line, in a control that breaks words;
-* the project has a `TcxDefaultEditStyleController`, and the DevExpress control names neither a font nor a style controller;
+* the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;
 * the form file cannot be read, for example a template with two forms.
 
 Without a library index the default of `AutoSize` is unknown, and most labels are not judged.

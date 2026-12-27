@@ -72,7 +72,7 @@ function DefaultFormFont(pCompilerVersion: Integer): TVisualFontAnswer;
 /// <param name="pObj">The object.</param>
 /// <param name="pPixelsPerInch">TVisualForm.PixelsPerInch.Value: turns Font.Size into a height.</param>
 /// <param name="pDefault">The font of a form that stores none: DefaultFormFont.</param>
-/// <returns>Its own font; else that of its style controller; else that of the nearest parent. A sub-property the file omits comes
+/// <returns>Its own font; else that of its style controller; else that of the default style controller; else that of the nearest parent. A sub-property the file omits comes
 /// from the parent, because the VCL gives a new control the font of its parent before it reads its values.</returns>
 function EffectiveFont(const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualFontAnswer;
 
@@ -176,6 +176,8 @@ begin
     if StoresFont(Controller, STYLE_FONT) then
       Exit(TVisualFontAnswer.Make(StoredFont(Controller, STYLE_FONT, pPixelsPerInch, Result.Font), Controller));
   end;
+  if (pObj.DefaultController <> nil) and StoresFont(pObj.DefaultController, STYLE_FONT) then
+    Exit(TVisualFontAnswer.Make(StoredFont(pObj.DefaultController, STYLE_FONT, pPixelsPerInch, Result.Font), pObj.DefaultController));
   { ParentFont = False written without a font: the control keeps what it got from its parent. A class that never takes the font
     of its parent starts with the default font of Delphi. }
   if (pObj.Parent <> nil) and not pObj.Has('ParentFont') and (pObj.Flag('ParentFont') = vaNo) then
@@ -202,6 +204,8 @@ begin
   Result.ShowAccelChar:= not SameText(pObj.Text('ShowAccelChar'), 'False') and not SameText(pObj.Text('Properties.ShowAccelChar'), 'False');
   { Windows breaks the text of a TStaticText at blanks, with no property for it }
   Result.WordWrap:= (pObj.Facts.Role = vrStaticText) or (pObj.Flag('WordWrap') = vaYes) or (pObj.Flag('Properties.WordWrap') = vaYes);
+  { measured: a button, a check box and a TcxLabel break a word that is too long for the line, a TLabel and a TStaticText let it stand out }
+  Result.BreaksWords:= Result.WordWrap and ((pObj.Facts.Role in [vrButton, vrCheck]) or (pObj.Flag('Properties.WordWrap') = vaYes));
   Result.BoxWidth:= Max(0, pRoomWidth);
   if pObj.Facts.Role in [vrLabel, vrStaticText] then
     Result.Alignment:= AlignmentOf(pObj);

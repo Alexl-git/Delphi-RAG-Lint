@@ -26,4 +26,12 @@ object BaseForm: TBaseForm
     AutoSize = False
     Caption = 'Short'
   end
+  object HitGrown: TLabel
+    Left = 8
+    Top = 68
+    Width = 60
+    Height = 25
+    AutoSize = False
+    Caption = 'Customer'
+  end
 end

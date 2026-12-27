@@ -28,8 +28,10 @@ show the rest: the parent does not grow along that axis, or the control is tied 
 * Of a label, static text or check box only the drawn text and the box count; an empty end outside the parent is no loss.
   With `AutoSize` the stored size counts too: a text that is wider only with the font of this computer is not reported.
 * Another graphic control (an icon, for example) is reported only when it lies wholly outside, because what it draws is not known.
-* One pixel is not reported. The file does not store the size of a tab sheet; it is calculated, so there 10 px are needed, and the message says "about".
+* One pixel is not reported. The size of a tab sheet comes from the `DesignSize` that Delphi stores for it or for another page of the same page control. Without one it is
+  calculated, so there 10 px are needed, and the message says "about".
 * A control of an ancestor form or a frame is reported there, and in the heir when the heir moves it.
+* A frame that a form makes smaller than its content gives one finding, at the frame: its controls fit in the file of the frame and end outside it here.
 
 ## When the rule is silent
 

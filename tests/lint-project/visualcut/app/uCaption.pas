@@ -11,6 +11,7 @@ type
     OkCxCheck: TcxCheckBox;
     HitCxCheck: TcxCheckBox;
     OkWordButton: TButton;
+    HitWordButton: TButton;
     HitButton: TButton;
     HitButtonLines: TButton;
     HitCheck: TCheckBox;
