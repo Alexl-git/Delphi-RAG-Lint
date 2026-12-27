@@ -1796,8 +1796,9 @@ type
     /// <summary>2.10 R1: ProjectDeclaresBare without the unit-level names of units ASite's file does not use:
     /// `rfReplaceAll` of a unit nobody names here does not hide the value of System.SysUtils.</summary>
     /// <param name="ASite">The bare name's ref.</param>
+    /// <param name="ANearer">Receives True when the routine or its class declares the name, not only a unit.</param>
     /// <returns>True when a declaration of the project can be meant at ASite.</returns>
-    function ProjectDeclaresInReach(const ASite: TReference): Boolean;
+    function ProjectDeclaresInReach(const ASite: TReference; out ANearer: Boolean): Boolean;
     /// <summary>2.10 R1: the member of a library ancestor of the enclosing class that the bare name of ARef names. A
     /// member of the class is nearer than every unit-level name, whichever index it is in.</summary>
     /// <param name="ARef">A bare or Self-qualified read or write. The caller has looked at the nearer scopes: the locals,
@@ -20804,15 +20805,17 @@ begin
   if (Result = '') and (SymbolById(ClassId).Kind = skClass) then Result:= IMPLICIT_ROOT_CLASS;
 end;
 
-function TCallResolver.ProjectDeclaresInReach(const ASite: TReference): Boolean;
+function TCallResolver.ProjectDeclaresInReach(const ASite: TReference; out ANearer: Boolean): Boolean;
 var
   ClassId: Int64;
 begin
-  Result:= ProjectDeclaresBare(ASite, ASite.NameText);
+  ANearer:= False;
+  Result := ProjectDeclaresBare(ASite, ASite.NameText);
   if not Result then Exit;
   var Lc: string:= LowerCase(ASite.NameText);
-  Result:= UnitScopeDeclaresValue(ASite.FileId, Lc) or ((ASite.EnclosingSymbolId > 0)
-    and (RoutineDeclaresName(ASite, ASite.NameText) or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, ASite.NameText, ClassId)));
+  ANearer:= (ASite.EnclosingSymbolId > 0)
+    and (RoutineDeclaresName(ASite, ASite.NameText) or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, ASite.NameText, ClassId));
+  Result := ANearer or UnitScopeDeclaresValue(ASite.FileId, Lc);
   if Result then Exit;
   var Routines: TList<TSymbol>:= TList<TSymbol>.Create;
   try
@@ -21023,12 +21026,11 @@ begin
     Result:= '';
   end;
   Open:= Open and (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, WType, WKind) = wvNone);
-  var ClassId: Int64;
-  if Open and ProjectDeclaresInReach(ARef) then
+  var Nearer: Boolean;
+  if Open and ProjectDeclaresInReach(ARef, Nearer) then
   begin
     { 2.10 R1: a unit-level name of the project is farther than a member of a library ancestor }
-    if not RoutineDeclaresName(ARef, ARef.NameText) and not EnclosingClassChainDeclares(ARef.EnclosingSymbolId, ARef.NameText, ClassId) then
-      Result:= LibraryAncestorMember(ARef, Kind, Sigs);
+    if not Nearer then Result:= LibraryAncestorMember(ARef, Kind, Sigs);
   end
   else if Open then
   begin
