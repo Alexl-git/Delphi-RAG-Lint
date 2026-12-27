@@ -2777,6 +2777,8 @@ const
   { LSP-1 CORE: SPEC.md 1b -- the placeholder platform when nothing names one. }
   LSP_PLACEHOLDER_PLATFORM = 'Win64';
   LSP_CMD_SET_CONTEXT      = 'draglint.setContext';
+  { The most caller rows of each kind in one hoverBundle answer; the popup of the plugin shows no more (its DL_MAX_CALLERS). }
+  HOVER_CALLERS_MAX        = 200;
   { 150 LX2: the exception-lens command; withdrawn from executeCommandProvider under --no-exception-facts. }
   LSP_CMD_EXCEPTION_FACTS  = 'draglint.exceptionFacts';
   LSP_NOTIFY_CONTEXT      = 'draglint/context';
@@ -7310,14 +7312,21 @@ begin
       no code". Resolved rows were emitted without a `code` key at all, so
       whenever SelectCallers chose the resolved set the popup's grid rendered
       bare line numbers. }
+    var ResolvedRows: TQueryCallerRows:= nil;
     var SrcCache: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
     try
       var JResolved: TJSONArray:= TJSONArray.Create;
       { A parameter is not CALLED, so resolved call edges say nothing about one --
         every row they could return would be about a same-named routine. }
       if not LocalScoped then
-      for var i:= 0 to High(Search) do
-        for var R in HoverResolvedCallers(Search[i], BareName, Comp.Sel) do
+      begin
+        for var St: ISymbolStore in Search do
+          ResolvedRows:= TArray.Concat<TQueryCallerRow>([ResolvedRows, HoverResolvedCallers(St, BareName, Comp.Sel)]);
+        { 2.10: a routine with thousands of callers made an answer of hundreds of KB, of which the popup shows HOVER_CALLERS_MAX rows }
+        if Length(ResolvedRows) > HOVER_CALLERS_MAX then Res.AddPair('resolvedCallersTotal', TJSONNumber.Create(Length(ResolvedRows)));
+        ResolvedRows:= HoverResolvedRows(ResolvedRows, Comp.Sel.QualifiedName, HOVER_CALLERS_MAX);
+      end;
+      for var R in ResolvedRows do
         begin
           var O: TJSONObject:= TJSONObject.Create;
           O.AddPair('caller_qname', R.CallerQName);
@@ -7370,14 +7379,21 @@ begin
     LapHoverTiming(HT, 'bundle-resolved-callers');
     if not HoverStillWanted(AId, RunSerial) then Exit;
 
-    var JName: TJSONArray:= TJSONArray.Create;
-    for var i:= 0 to High(Search) do
-      for var R in NameCallersForName(Search[i], BareName, 1) do
+    var NameRows: TQueryCallerRows:= nil;
+    for var St: ISymbolStore in Search do
+      if LocalScoped then
       begin
         { For a param/local, keep only references inside the DECLARING routine.
           ParentId is that routine; a reference enclosed by anything else is a
           different symbol wearing the same name. }
-        if LocalScoped and (R.EnclosingSymbolId <> Comp.Sel.ParentId) then Continue;
+        for var R in NameCallersForName(St, BareName, 1) do
+          if R.EnclosingSymbolId = Comp.Sel.ParentId then NameRows:= NameRows + [R];
+      end
+      else NameRows:= TArray.Concat<TQueryCallerRow>([NameRows, NameCallersForName(St, BareName, 1)]);
+    if Length(NameRows) > HOVER_CALLERS_MAX then Res.AddPair('nameCallersTotal', TJSONNumber.Create(Length(NameRows)));
+    var JName: TJSONArray:= TJSONArray.Create;
+    for var R in HoverNameRows(NameRows, ResolvedRows, Comp.Sel.QualifiedName, HOVER_CALLERS_MAX) do
+      begin
         var O: TJSONObject:= TJSONObject.Create;
         O.AddPair('file', R.FilePath);
         O.AddPair('line', TJSONNumber.Create(R.Line));

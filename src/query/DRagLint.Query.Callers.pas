@@ -286,6 +286,25 @@ function DispatchCallersOf(const AStore: ISymbolStore; AImplId: Int64): TQueryCa
 /// </remarks>
 function NameCallersForName(const AStore: ISymbolStore; const AName: string; AContextLines: Integer = 1): TQueryCallerRows;
 
+/// <summary>The resolved caller rows a hover popup gets: all of them, or the first AMax when there are more.</summary>
+/// <param name="ARows">Resolved rows of every same-named target.</param>
+/// <param name="ATargetQName">Qualified name of the hovered symbol.</param>
+/// <param name="AMax">The most rows the popup shows.</param>
+/// <returns>ARows unchanged up to AMax rows. Above that the rows whose target is ATargetQName come first, then the others,
+/// one row per target and call site, AMax rows at most.</returns>
+/// <remarks>Rows of another target stay when there is room: they tell the popup that the name was resolved elsewhere.</remarks>
+function HoverResolvedRows(const ARows: TQueryCallerRows; const ATargetQName: string; AMax: Integer): TQueryCallerRows;
+
+/// <summary>The name-matched caller rows a hover popup gets: all of them, or the first AMax when there are more.</summary>
+/// <param name="ARows">Rows of NameCallersForName.</param>
+/// <param name="AResolved">The resolved rows of the same answer, as HoverResolvedRows returned them.</param>
+/// <param name="ATargetQName">Qualified name of the hovered symbol.</param>
+/// <param name="AMax">The most rows the popup shows.</param>
+/// <returns>ARows unchanged up to AMax rows. Above that first the rows at a resolved call of ATargetQName, then the rows whose
+/// source line writes Class.Member, then the others, one row per call site, AMax rows at most.</returns>
+/// <remarks>The order is the one in which the popup selects, so a cut never takes away a row it would have shown.</remarks>
+function HoverNameRows(const ARows, AResolved: TQueryCallerRows; const ATargetQName: string; AMax: Integer): TQueryCallerRows;
+
 /// <summary>The references `usages` reports for <paramref name="AName"/> in one
 /// store: the CLI verb and the LSP `draglint/usages` reply both call this, so
 /// the two cannot disagree on which rows exist.</summary>
@@ -2166,6 +2185,70 @@ begin
       E.Caller.Mode   := 'write';
       Result:= Result + [E];
     end;
+  end;
+end;
+
+{ The line of the call; a resolved row without one has the line of the calling routine. }
+function HoverRowLine(const ARow: TQueryCallerRow): Integer;
+begin
+  Result:= if ARow.CallSiteLine > 0 then ARow.CallSiteLine else ARow.Line;
+end;
+
+{ The rows of rank 0, then 1, then 2, each in the given order; a second row with the same key is left out; AMax at most. }
+function FirstByRank(const ARows: TQueryCallerRows; AMax: Integer; const ARank: TFunc<TQueryCallerRow, Integer>; const AKey: TFunc<TQueryCallerRow, string>): TQueryCallerRows;
+const
+  LAST_RANK = 2;
+begin
+  Result:= nil;
+  var Seen: THashSet<string>:= THashSet<string>.Create;
+  try
+    for var Rank:= 0 to LAST_RANK do
+      for var Row: TQueryCallerRow in ARows do
+      begin
+        if Length(Result) >= AMax then Exit;
+        if (ARank(Row) = Rank) and Seen.Add(AKey(Row)) then Result:= Result + [Row];
+      end;
+  finally
+    Seen.Free;
+  end;
+end;
+
+function HoverResolvedRows(const ARows: TQueryCallerRows; const ATargetQName: string; AMax: Integer): TQueryCallerRows;
+begin
+  if Length(ARows) <= AMax then Exit(ARows);
+  Result:= FirstByRank(ARows, AMax,
+    function(ARow: TQueryCallerRow): Integer
+    begin
+      Result:= if SameText(ARow.TargetQName, ATargetQName) then 0 else 1;
+    end,
+    function(ARow: TQueryCallerRow): string
+    begin
+      Result:= LowerCase(ARow.TargetQName + '|' + ARow.FullPath + '|' + ARow.FilePath) + '|' + HoverRowLine(ARow).ToString;
+    end);
+end;
+
+function HoverNameRows(const ARows, AResolved: TQueryCallerRows; const ATargetQName: string; AMax: Integer): TQueryCallerRows;
+begin
+  if Length(ARows) <= AMax then Exit(ARows);
+  var Parts: TArray<string>:= ATargetQName.Split(['.']);
+  var Qualified: string:= if Length(Parts) > 1 then Parts[High(Parts) - 1] + '.' + Parts[High(Parts)] else ATargetQName;
+  var Sites: THashSet<string>:= THashSet<string>.Create;
+  try
+    { a resolved row may hold the bare file name, so both sides are compared by it, as the popup does }
+    for var Row: TQueryCallerRow in AResolved do
+      if SameText(Row.TargetQName, ATargetQName) then Sites.Add(LowerCase(ExtractFileName(Row.FilePath)) + '|' + HoverRowLine(Row).ToString);
+    Result:= FirstByRank(ARows, AMax,
+      function(ARow: TQueryCallerRow): Integer
+      begin
+        if Sites.Contains(LowerCase(ExtractFileName(ARow.FilePath)) + '|' + ARow.Line.ToString) then Exit(0);
+        Result:= if ARow.CodeText.Contains(Qualified) then 1 else 2;
+      end,
+      function(ARow: TQueryCallerRow): string
+      begin
+        Result:= LowerCase(ARow.FilePath) + '|' + ARow.Line.ToString;
+      end);
+  finally
+    Sites.Free;
   end;
 end;
 
