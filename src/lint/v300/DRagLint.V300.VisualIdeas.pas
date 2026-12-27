@@ -597,7 +597,7 @@ begin
     'form with the first places; lint-all only', False, MeaningParams));
   ADecls.Add(V151Rule(RULE_MIXED_FONTS, CATEGORY_VISUAL, HINT, 'The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only', False));
   ADecls.Add(V151Rule(RULE_HALF_PAIR, CATEGORY_VISUAL, HINT, 'A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: ' +
-    'in a dark style the text cannot be read; one finding per form; lint-all only', False));
+    'in a dark style the text cannot be read; one finding per form; lint-all only', True));
   ADecls.Add(V151Rule(RULE_PAIR_MIXED, CATEGORY_VISUAL, HINT, 'A control has the background of one pair of system colours and the text colour of another, for example ' +
     'clHighlight without clHighlightText; one finding per form; lint-all only', False));
   ADecls.Add(V151Rule(RULE_COLOUR_IGNORED, CATEGORY_VISUAL, HINT, 'The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds ' +

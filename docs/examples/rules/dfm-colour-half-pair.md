@@ -42,6 +42,10 @@ object OrderForm: TOrderForm
     Height = 21
     Color = clYellow
     Font.Color = clBlack
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentFont = False
+    OnChange = NameEditChange
   end
 end
 ```

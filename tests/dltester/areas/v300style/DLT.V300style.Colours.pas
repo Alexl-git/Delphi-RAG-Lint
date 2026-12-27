@@ -63,9 +63,9 @@ type
     /// <summary>No control and no code line is named by two rules, with component-hardcoded-color switched on too.</summary>
     [Test]
     procedure OnePlaceOneRule;
-    /// <summary>The seven new rules are of the category visual and OFF.</summary>
+    /// <summary>The seven new rules are of the category visual; only dfm-colour-half-pair is ON.</summary>
     [Test]
-    procedure VisualAndOff;
+    procedure VisualAndDefaults;
   end;
 
 implementation
@@ -261,7 +261,7 @@ begin
   end;
 end;
 
-procedure TDLTV300StyleTest.VisualAndOff;
+procedure TDLTV300StyleTest.VisualAndDefaults;
 begin
   var Doc:= TJSONObject.ParseJSONValue(TDLEngine.Run(['rules', '--json', '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
   try
@@ -279,7 +279,7 @@ begin
   end;
   var Plain:= LintAll(APP, '', NO_OPTIONS) + LintAll(STYLED, '', NO_OPTIONS);
   for var Rule in NEW_RULES do
-    Assert.IsFalse(Plain.Contains('"' + Rule + '"'), Rule);
+    Assert.AreEqual(Rule = RULE_HALF, Plain.Contains('"' + Rule + '"'), Rule);
 end;
 
 initialization

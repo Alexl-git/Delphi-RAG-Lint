@@ -287,7 +287,9 @@ begin
   if (pStyle = '') and (pObj.Has(COLOUR) and not ContainsText(pObj.Text(ASSIGNED_VALUES), 'svColor')) then
     Exit;
   var Prop: TVisualProp;
-  if FixedColour(Back, Value) and not IsSet(TEXT_COLOUR) and not CarriesBoth(Value) and pObj.Find(pStyle + COLOUR, Prop) then
+  { a skin draws the inside of a group box itself: InternalDrawBackgroundByPainter in cxGroupBox }
+  var ShowsBack: Boolean:= not ContainsText(pObj.ClsName, 'Group');
+  if ShowsBack and FixedColour(Back, Value) and not IsSet(TEXT_COLOUR) and not CarriesBoth(Value) and pObj.Find(pStyle + COLOUR, Prop) then
   begin
     pHit:= Hit(pObj, Prop.Line, Format('%s: %s%s = %s without %1:sTextColor, which a skin gives', [NameOf(pObj), pStyle, COLOUR, Back]));
     Exit(True);

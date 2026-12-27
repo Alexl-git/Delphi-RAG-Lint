@@ -11,6 +11,14 @@ object EditorForm: TEditorForm
     Style.Color = clYellow
     Style.Font.Color = clBlack
   end
+  object OkGroup: TcxGroupBox
+    Left = 8
+    Top = 150
+    Width = 120
+    Height = 60
+    Caption = 'Customer'
+    Style.Color = clYellow
+  end
   object HitPlain: TEdit
     Left = 8
     Top = 100

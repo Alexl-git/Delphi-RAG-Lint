@@ -37,6 +37,7 @@ uses
 type
   TOrderForm = class(TForm)
     NameEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
   end;
 
 var
@@ -45,6 +46,11 @@ var
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption := NameEdit.Text;
+end;
 
 end.
 ```
@@ -61,6 +67,7 @@ object OrderForm: TOrderForm
     Width = 121
     Height = 21
     Color = clYellow
+    OnChange = NameEditChange
   end
 end
 ```
@@ -106,6 +113,7 @@ uses
 type
   TOrderForm = class(TForm)
     NameEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
   end;
 
 var
@@ -114,6 +122,11 @@ var
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption := NameEdit.Text;
+end;
 
 end.
 ```
@@ -135,6 +148,7 @@ object OrderForm: TOrderForm
     Font.Name = 'Tahoma'
     ParentFont = False
     StyleElements = [seBorder]
+    OnChange = NameEditChange
   end
 end
 ```

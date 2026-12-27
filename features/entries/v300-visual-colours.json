@@ -1,0 +1,39 @@
+{
+  "id": "v300-visual-colours",
+  "title": "Colours for light and dark (rules)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.10.0",
+  "summary": "Finds colours that break a dark style or skin: half a pair of colours, fixed white and black, colours the style hides, painting that does not ask the style",
+  "intro": "Read this to see why half a pair of colours is worse than none, which fixed colours are allowed, and what the rules found in real programs.",
+  "help": {
+    "what": "Seven lint rules in the category visual, and two older ones that now name the fitting system colour. dfm-colour-half-pair is on, the others are off. They compare the colours of forms, of the styles of DevExpress controls and of code with what Windows, a VCL style or a skin supplies.",
+    "when": "Use them before you offer a dark style or skin, and when users report texts they cannot read. No form has to be opened.",
+    "example": "drag-lint lint-all --db App.sqlite --enable dfm-colour-fixed,colour-fixed-in-code",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries. The option meaning_names of dfm-colour-fixed and colour-fixed-in-code adds words that allow a colour, such as the name of an error label. --json prints the findings as JSON."
+  },
+  "wikiPage": "visual-colours",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable dfm-colour-fixed,colour-fixed-in-code"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which fields cannot be read in a dark style, because only one of their two colours is set?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-colour-half-pair"
+    },
+    {
+      "ask": "Which colours of my forms do not follow Windows, and which system colour fits?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-colour-fixed"
+    },
+    {
+      "ask": "Which DevExpress controls keep their own skin?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-skin-differs"
+    }
+  ]
+}
