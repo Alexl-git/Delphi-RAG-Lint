@@ -49,6 +49,9 @@ procedure ReadParamsHalf;
 procedure ReadParamsAgain;
 procedure CallOut(const AName: string);
 procedure CallOutFirst(const AName: string);
+procedure WithNew(const AName: string);
+procedure WithUsed(const AName: string);
+procedure NoBytes(const AName: string);
 
 implementation
 
@@ -192,6 +195,39 @@ var
 begin
   Value:= AValue;
   Move(Value, FPlace, SizeOf(Value)); // HIT managed-type-raw-memory
+end;
+
+procedure WithNew(const AName: string);
+var
+  P: TParam;
+begin
+  with P do
+  begin
+    FillChar(P, SizeOf(P), 0); // OK managed-type-raw-memory
+    Name:= AName;
+  end;
+  Writeln(P.Name);
+end;
+
+procedure WithUsed(const AName: string);
+var
+  P: TParam;
+begin
+  with P do
+  begin
+    Name:= AName;
+    FillChar(P, SizeOf(P), 0); // HIT managed-type-raw-memory
+  end;
+  Writeln(P.Name);
+end;
+
+procedure NoBytes(const AName: string);
+var
+  P: TParam;
+begin
+  P.Name:= AName;
+  FillChar(P, 0, SizeOf(P)); // OK managed-type-raw-memory
+  Writeln(P.Name);
 end;
 
 end.

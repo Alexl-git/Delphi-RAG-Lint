@@ -565,6 +565,7 @@ type
     function EmptiedBefore(const N: TTSNode; const AVar, AType: string): Boolean;
     function EmptiedByRoutine(const ACallee: string; const APaths: TArray<string>): TArray<string>;
     function OnlyAddressKept(const X, N: TTSNode): Boolean;
+    function OpensWithOver(const X, N: TTSNode): Boolean;
     function CanHoldPointer(const AType: string; const AIn: ISymbolStore; AFileId: Int64; ADepth: Integer): Boolean;
     function HandsOverPlainElements(const AName, AType: string): Boolean;
     /// <summary>True when N clears a local variable or an out parameter with zeros before the routine names it.</summary>
@@ -1576,6 +1577,13 @@ begin
   Result:= not TRegEx.IsMatch(Between, '(?<![\w.])' + Keeper + '\b(?!\s*\.\s*[\w.]+\s*:=)', [roIgnoreCase]);
 end;
 
+{ 2.10 R3: with X do begin N: the with only names what N is the first to touch. }
+function TMemRun.OpensWithOver(const X, N: TTSNode): Boolean;
+begin
+  if X.Parent.NodeType <> 'with' then Exit(False);
+  Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(FSrc, Integer(X.EndByte), Integer(N.StartByte) - Integer(X.EndByte)), '^\s*do\s+(?:begin\s+)?$', [roIgnoreCase]);
+end;
+
 function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;
 
   function Beside(ANext: Boolean): string;
@@ -1668,7 +1676,7 @@ function TMemRun.IsFirstTouch(const N, ARoutine: TTSNode; const AName, AVar: str
   function NamedBefore(const X: TTSNode): Boolean;
   begin
     if X.IsNull or (X.StartByte >= N.StartByte) then Exit(False);
-    if IsIdent(X) then Exit((LowerCase(NodeStr(X)) = AVar) and not OnlyAddressKept(X, N));
+    if IsIdent(X) then Exit((LowerCase(NodeStr(X)) = AVar) and not OnlyAddressKept(X, N) and not OpensWithOver(X, N));
     for var I: Integer:= 0 to X.NamedChildCount - 1 do
       if NamedBefore(X.NamedChild(I)) then Exit(True);
     Result:= False;
@@ -1734,6 +1742,8 @@ begin
   if N.ChildByField('entity').NodeType <> 'identifier' then Exit;
   if CallsOwnRoutine(N, AName) then Exit;
   Args:= CallArgs(N);
+  { 2.10 R3: FillChar(V, 0, SizeOf(V)) has its arguments the wrong way round and writes nothing }
+  if (AName = 'fillchar') and (Length(Args) > 1) and (LowerText(Args[1]) = '0') then Exit;
   R:= EnclosingRoutine(N);
   for I in Targets do
   begin
