@@ -65,7 +65,7 @@ const
     'line-many=Two effect'];
   CT_LINT: TArray<string> = ['same-name-leak', 'case-field', 'case-parameter'];
   CT_ENCODINGS: TArray<string> = ['utf-8', 'utf-8-bom', 'ansi', 'utf-16'];
-  CT_WIDE: TArray<string> = ['wide-reconcile', 'wide-chain', 'wide-receiver'];
+  CT_WIDE: TArray<string> = ['wide-reconcile', 'wide-chain', 'wide-receiver', 'wide-calls'];
 
   ENC_SOURCE = 'unit Enc;'#13#10'interface'#13#10'type'#13#10'  TItem = class'#13#10'  public'#13#10'    procedure Go;'#13#10'  end;'#13#10 +
     'procedure Run;'#13#10'implementation'#13#10'procedure TItem.Go;'#13#10'begin'#13#10'end;'#13#10'procedure Run;'#13#10'begin'#13#10 +
@@ -165,7 +165,7 @@ const
   MISSING_SOURCE = 'unit %s; interface implementation end.';
   USER_SOURCE = 'unit Use;'#13#10'interface'#13#10'uses'#13#10'  %s;'#13#10'type'#13#10'  TNode = class'#13#10'    function %0:s: TNode;'#13#10 +
     '    procedure Go;'#13#10'  end;'#13#10'procedure Run(A: TNode);'#13#10'implementation'#13#10'function TNode.%0:s: TNode;'#13#10'begin'#13#10'  Result:= Self;'#13#10'end;'#13#10 +
-    'procedure TNode.Go;'#13#10'begin'#13#10'end;'#13#10'procedure Run(A: TNode);'#13#10'begin'#13#10'  A.%0:s.Go;'#13#10'end;'#13#10'end.'#13#10;
+    'procedure TNode.Go;'#13#10'begin'#13#10'end;'#13#10'procedure Run(A: TNode);'#13#10'begin'#13#10'  A.%0:s.Go;'#13#10'  Free%0:s(A);'#13#10'end;'#13#10'end.'#13#10;
   PROGRAM_SOURCE = 'program App;'#13#10'uses'#13#10'  Use in ''Use.pas'';'#13#10'begin'#13#10'end.'#13#10;
   PROJECT_SOURCE = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>App.dpr</MainSource></PropertyGroup>' +
     '<ItemGroup><DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile><DCCReference Include="Use.pas"/></ItemGroup></Project>';
@@ -190,6 +190,9 @@ begin
   end;
   var Found: string:= AFx.Run(['reconcile-project', AFx.P('wide-ansi\App.dproj'), '--json']).Out;
   FRec.Add('wide-reconcile', Found.Contains('"usedBy": "Use"'), Copy(Found, 1, SHOWN_OUT));
+  AFx.Run(['document', '--qname', 'Use.Run', '--db', AFx.P('wide-ansi.sqlite'), '--apply']);
+  var Documented: string:= TFile.ReadAllText(AFx.P('wide-ansi\Use.pas'), TEncoding.ANSI);
+  FRec.Add('wide-calls', Documented.Contains('Calls: Free' + NAME_LATIN + ', '), Copy(Documented, 1, SHOWN_OUT));
   const CALL_OF_GO = 'SELECT ''['' || t.qualified_name || '']'' AS r FROM call_edges c JOIN refs r ON r.id = c.ref_id JOIN symbols t ON t.id = c.target_symbol_id';
   CheckRows(AFx, 'wide-ansi.sqlite', CALL_OF_GO, ['wide-chain=Use.TNode.Go']);
   CheckRows(AFx, 'wide-utf8.sqlite', 'SELECT ''['' || hex(receiver_text) || '']'' AS r FROM refs WHERE name_text = ''Go'' AND receiver_text <> ''''',
