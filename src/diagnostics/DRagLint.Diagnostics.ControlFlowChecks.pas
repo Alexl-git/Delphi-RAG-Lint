@@ -276,7 +276,7 @@ end;
 { True when the code under N can leave the enclosing loop: a Break that belongs to
   it (AInner = 0), Exit, raise, goto, asm, Halt / Abort / RunError. Nested routines
   and anonymous methods are not entered; a Break inside an inner loop only leaves that loop. }
-function TCfRun.HasExit(const N: TTSNode; AInner: Integer): Boolean;  // dl:ok too-many-exit-points@47f9 -- REVIEWED 2026-10-27: early-out guards of a recursive tree search; a single exit would nest every guard
+function TCfRun.HasExit(const N: TTSNode; AInner: Integer): Boolean;  // dl:ok too-many-exit-points@3ef6 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 8, more branches of the same kind, the reason stands; REVIEWED 2026-10-27: early-out guards of a recursive tree search; a single exit would nest every guard
 var
   I    : Integer;
   T, Cn: string;
@@ -592,7 +592,7 @@ end;
 
 { The first call to AName (bare or via Self) that is evaluated unconditionally
   inside expression N, or a null node. Short-circuit operands and the ternary are not entered. }
-function TCfRun.ExprCallsSelf(const N: TTSNode; const AName: string; AIsFunc: Boolean): TTSNode;  // dl:ok too-many-exit-points@0265 -- REVIEWED 2026-10-27, re-checked 2026-11-12 (152b INT2, GF1 named-arg unwrap): early-out guards of a recursive tree search; a single exit would nest every guard
+function TCfRun.ExprCallsSelf(const N: TTSNode; const AName: string; AIsFunc: Boolean): TTSNode;  // dl:ok too-many-exit-points@2efa -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 11, more branches of the same kind, the reason stands; REVIEWED 2026-10-27, re-checked 2026-11-12 (152b INT2, GF1 named-arg unwrap): early-out guards of a recursive tree search; a single exit would nest every guard
 var
   I      : Integer;
   Ent, R : TTSNode;

@@ -1,7 +1,8 @@
 unit DRagLint.V167.RCG4;
 
 { Wave v167 (1.67.0-alpha) lane RC-G4 -- the four index-backed rules of PLAN-RULES-167 P2.4 (research rows
-  #64 #65 #69 #73). All four are OFF by default (K2). Every check reads the project index (ACtx.Store) and the
+  #64 #65 #69 #73). explicit-default-property-reference and (since 2.9) dfm-component-unused are ON by default, the
+  other two are OFF. Every check reads the project index (ACtx.Store) and the
   platform library (ACtx.LibStore); without a SQLite Store each one returns nil, and a class whose ancestry the
   index cannot follow keeps the rule that asks about it silent.
 
@@ -56,7 +57,7 @@ type
   /// </remarks>
   TV167RCG4Rules = class
   public
-    /// <summary>Declares the four rule ids of the lane, all OFF by default.</summary>
+    /// <summary>Declares the four rule ids of the lane.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     /// <remarks>
     /// Called ONCE at start-up; must not touch files or stores.
@@ -1159,7 +1160,7 @@ begin
     'and the guard protects nothing (CWE-667)', False));
   ADecls.Add(V151Rule(RULE_DFM_UNUSED, CAT_DEAD, SEV_HINT,
     'Non-visual form-file component that no form-file property links, that binds no event, that no code names and ' +
-    'that no string looks up (FindComponent); lint-all only', False));
+    'that no string looks up (FindComponent); lint-all only', True));
 end;
 
 class function TV167RCG4Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

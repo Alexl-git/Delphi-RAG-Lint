@@ -181,7 +181,10 @@ type
     /// <summary>The bytes to write for AText: the original BOM followed by
     /// AText in the original encoding.</summary>
     /// <param name="AText">The text to write; its line breaks are written as given.</param>
+    /// <param name="APath">The file the bytes are for: the refusal names it.</param>
     /// <returns>Preamble + Encoding.GetBytes(AText).</returns>
+    /// <exception cref="ETextNotWritten">The encoding does not have a character of AText, or the file holds bytes that are
+    /// not valid in it.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.EditedFiles (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), DRagLint.Convert.Backup.PrependConvertComment (DRagLint.Convert.Backup.pas) (+4 more)</para>
@@ -194,7 +197,7 @@ type
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function Encode(const AText: string): TBytes;
+    function Encode(const AText: string; const APath: string = ''): TBytes;
   end;
 
   /// <summary>One file of an edit set applied in memory (TTextEditApplier.ApplyInMemory, 2.1 F01).</summary>
@@ -819,7 +822,6 @@ const
   MAX_ASCII = 127;
   OTHER_LINES_CHANGED = -1; { ApplyGroup's AApplied: the result was thrown away }
   LINE_OUTSIDE = 'a line outside the changed ones would change (an engine defect)';
-  NOT_IN_ENCODING = 'the new text holds a character that the encoding of the file does not have; save the file as UTF-8 first';
   LOSES_BYTES = 'its characters cannot be written back as they are (a character that is not valid in the encoding of the file)';
 
 { The code point starting at S[I] and how many UTF-16 units it spans (2 for a valid surrogate pair). }
@@ -1101,10 +1103,10 @@ begin
   Result:= if AText.Contains(#10) and (not AText.Contains(#13#10)) then #10 else #13#10;
 end;
 
-function TTextFileFormat.Encode(const AText: string): TBytes;
+function TTextFileFormat.Encode(const AText: string; const APath: string): TBytes;
 begin
-  if Loses then raise ETextNotWritten.Create(LOSES_BYTES);
-  if not EncodingHolds(Encoding, AText) then raise ETextNotWritten.Create(NOT_IN_ENCODING);
+  var Why: string:= if Loses then LOSES_BYTES else TUnfitText.Reason(AText, Encoding);
+  if Why <> '' then raise ETextNotWritten.Create((if APath <> '' then APath + ': ' else '') + Why);
   Result:= Preamble + Encoding.GetBytes(AText);
 end;
 
@@ -1915,7 +1917,7 @@ begin
     { The .bak waits until something changed; OldBytes holds the original. }
     if AWriteBackups then TFile.WriteAllBytes(R.Path + '.bak', R.OldBytes);
     FailWriteForTests(Touched + 1, R.Path);
-    TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText));
+    TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText, R.Path));
     Inc(Touched);
   end;
   Result:= Touched;
@@ -1970,10 +1972,10 @@ begin
             R.Refused:= LINE_OUTSIDE;
             Inc(ASkippedEdits, Pair.Value.Count);
           end
-          else if (R.Applied > 0) and not EncodingHolds(R.Fmt.Encoding, R.NewText) then
-          begin { a '?' would be written in its place }
-            R.Refused:= NOT_IN_ENCODING;
-            Inc(ASkippedEdits, R.Applied);
+          else if R.Applied > 0 then
+          begin
+            R.Refused:= TUnfitText.Reason(R.NewText, R.Fmt.Encoding); { a '?' would be written in its place }
+            if R.Refused <> '' then Inc(ASkippedEdits, R.Applied);
           end;
         end;
         if R.Refused <> '' then

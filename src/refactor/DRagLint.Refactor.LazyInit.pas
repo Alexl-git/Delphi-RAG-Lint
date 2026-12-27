@@ -641,7 +641,7 @@ begin
   begin
     var P: TRefactorPreview:= TRefactorPreview.Make(CVerb, pOpts.UnitName, PreviewApplyCmdOfProcess);
     if Plans[0].RefusalKind <> '' then P.Refuse(Plans[0].RefusalKind, Plans[0].RefusalReason)
-    else PreviewAddRewrite(P, Plans[0].FilePath, EncodeSource(Plans[0].NewText, Plans[0].Enc));
+    else PreviewAddRewrite(P, Plans[0].FilePath, EncodeSource(Plans[0].NewText, Plans[0].Enc, Plans[0].FilePath));
     Exit(EmitPreview(P));
   end;
   var Gate:= Default(TGateOutcome);
@@ -659,7 +659,7 @@ begin
       Args.BuildTimeout:= pOpts.BuildTimeout;
       Args.NoBackup:= pOpts.NoBackup;
       Args.FilePath:= Plans[0].FilePath;
-      Gate:= ApplyOneFileThroughScratch(Conn, Args, EncodeSource(Plans[0].NewText, Plans[0].Enc));
+      Gate:= ApplyOneFileThroughScratch(Conn, Args, EncodeSource(Plans[0].NewText, Plans[0].Enc, Plans[0].FilePath));
       Ran:= True;
       if not Gate.Applied then Result:= if Gate.RollbackFailed then CExitError else CExitRefused;
     end;

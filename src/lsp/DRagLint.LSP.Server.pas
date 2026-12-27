@@ -2934,7 +2934,7 @@ begin
     FServer.SendRawNotification(Obj);
   finally
     Obj.Free;
-    AParams.Free; { only when AddPair never ran }  // dl:ok free-of-parameter@3dde -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AParams and frees it when AddPair never took it
+    AParams.Free; { only when AddPair never ran }
   end;
 end;
 

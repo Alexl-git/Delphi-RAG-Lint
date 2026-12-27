@@ -1760,7 +1760,7 @@ An identifier no declaration in scope explains but that a unit the file does not
 
 The compiler only says "Undeclared identifier: 'Total'". The rule also names the unit that declares it.
 
-Default: OFF, warning.
+Default: ON, warning.
 
 **Wrong**
 

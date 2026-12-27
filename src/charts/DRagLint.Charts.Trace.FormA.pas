@@ -1181,7 +1181,7 @@ begin
         Nt:= SplitTraceNote(Grp(M, STEP_NOTE), Rn, Ask);
         Cur:= NewTraceStep(Kind, Grp(M, STEP_TEXT), Grp(M, STEP_ANCHOR), Grp(M, STEP_GRADE), Rn, Nt, Ask, Grp(M, STEP_ACTOR));
         Cur.Number:= StrToInt(Grp(M, STEP_NUMBER));
-        Sec.Items.Add(Cur);  // dl:ok missing-begin-update@05b6 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+        Sec.Items.Add(Cur);
         Continue;
       end;
       M:= TRegEx.Match(Raw, RE_COND);

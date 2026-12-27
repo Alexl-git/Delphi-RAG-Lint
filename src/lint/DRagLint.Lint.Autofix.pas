@@ -1276,7 +1276,7 @@ end; // begin
 /// emptied-'var'-block collapse depends on the whole section. Per-finding edits
 /// here would delete still-used variables and stack overlapping deletes on one
 /// line, so that grouping is load-bearing, not a tidiness choice.</remarks>
-function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@1b24, deep-nesting@7b45, cyclomatic-complexity@ad8c, cognitive-complexity@308c -- SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
+function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@4d6f, deep-nesting@7b45, cyclomatic-complexity@a4e1, cognitive-complexity@8d81 -- REVIEWED 2026-12-27 INT29: now method-too-long 491, cyclomatic-complexity 161, cognitive-complexity 308, more branches of the same kind, the reason stands; SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;

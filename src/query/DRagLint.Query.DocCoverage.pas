@@ -152,7 +152,7 @@ begin
       if not LFiles.Holds(LSymbol.FileId) then Continue;
       var LState: TDocState:= DocStateOf(AStore.GetSymbolDoc(LSymbol.Id).RawBlock);
       { one that needs no comment counts only when it has one }
-      if (LState = dsOwn) or LSurface.NeedsDoc(LSymbol) then  // dl:ok side-effect-in-short-circuit@b333 -- REVIEWED 2026-12-24: the effect is what NeedsDoc keeps of the forms it read
+      if (LState = dsOwn) or LSurface.NeedsDoc(LSymbol) then
         LItems.Add(MakeItem(AStore, LSymbol, LState));
     end;
     Result:= LItems.ToArray;

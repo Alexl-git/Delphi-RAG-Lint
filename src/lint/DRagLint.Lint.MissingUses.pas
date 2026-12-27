@@ -651,7 +651,7 @@ begin
   end;
 end;
 
-class function TMissingUsesChecker.Analyze(const AFile: string;  // dl:ok cyclomatic-complexity@b730 -- REVIEWED 2026-11-29 (39 with the AfterDot guard): the body is the rule's ordered list of precision guards, one Continue each; splitting it scatters the contract the unit header states
+class function TMissingUsesChecker.Analyze(const AFile: string;  // dl:ok cyclomatic-complexity@d92c -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 57, more branches of the same kind, the reason stands; REVIEWED 2026-11-29 (39 with the AfterDot guard): the body is the rule's ordered list of precision guards, one Continue each; splitting it scatters the contract the unit header states
   const AFileStore: ISymbolStore; AFileId: Int64;
   const ALookup: TArray<ISymbolStore>; AMemo: TMissingUsesMemo): TArray<TMissingUsesFinding>;
 var

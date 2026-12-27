@@ -610,7 +610,7 @@ begin
     FBlock[0]:= Kept;
     FUsed:= 1;
   end;
-  FSink(Text);  // dl:ok event-call-without-assigned@6b59 -- REVIEWED 2026-12-15 SQL-CRASH: the sink is the constructor's required argument; skipping a nil one would drop output silently
+  FSink(Text);
 end;
 
 procedure TTextBlocks.Add(const pPiece: string);

@@ -456,7 +456,7 @@ begin
     if not (AlwaysFalse or AreExclusive(Known, Negated(Atom))) then Continue;
     var IsWhole: Boolean:= SameNode(N, InsideParens(AWhole));
     { `else if` with the very condition of an earlier one is repeated-else-if-condition's; a last, always True one is documentation }
-    if AElseIf and IsWhole and (SameText(Known.Whole, Squash(TextOf(N))) or not (AlwaysFalse or AHasElse)) then Exit;  // dl:ok side-effect-in-short-circuit@eeb8 -- REVIEWED 2026-12-24 RULEFIX27: Squash only builds a string
+    if AElseIf and IsWhole and (SameText(Known.Whole, Squash(TextOf(N))) or not (AlwaysFalse or AHasElse)) then Exit;
     FFound.Add(NodeFinding(FPath, RULE_CONTRADICTION, 'warning', Format('''%s'' is always %s here: ''%s'' on line %d is already known to be %s',
       [Squash(TextOf(N)), if AlwaysFalse then 'False' else 'True', Squash(Known.Text), Known.Line, BoolToStr(Known.Held, True)]), N));
     Exit;

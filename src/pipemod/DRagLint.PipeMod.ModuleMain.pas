@@ -441,7 +441,7 @@ begin
   try
     FWriter.WriteControl(pMsg);
   finally
-    pMsg.Free;  // dl:ok free-of-parameter@bb89 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: ownership transfer by contract (SendAndFree); every caller passes a freshly built message
+    pMsg.Free;
   end;
 end;
 

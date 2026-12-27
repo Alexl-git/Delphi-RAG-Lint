@@ -928,7 +928,7 @@ begin
   After:= Copy(Content, SplicePos, MaxInt); // the ',' of the last entry, or the ';'
   Content:= Before + Additions + After;
 
-  TFile.WriteAllBytes(ADprPath, Fmt.Encode(Content));
+  TFile.WriteAllBytes(ADprPath, Fmt.Encode(Content, ADprPath));
   Result:= True;
 end; // function
 
@@ -991,7 +991,7 @@ begin
     if SameText(Copy(Content, InsertPos, Length(GroupClose)), GroupClose) then
     begin
       Content:= Copy(Content, 1, InsertPos - 1) + Snippet + LineBreak + '  ' + Copy(Content, InsertPos, MaxInt);
-      TFile.WriteAllBytes(ADprojPath, Fmt.Encode(Content));
+      TFile.WriteAllBytes(ADprojPath, Fmt.Encode(Content, ADprojPath));
       Exit(True);
     end;
   end; // if
@@ -1002,7 +1002,7 @@ begin
   if InsertPos > 0 then
   begin
     Content:= Copy(Content, 1, InsertPos - 1) + '  <ItemGroup>' + Snippet + LineBreak + '  </ItemGroup>' + LineBreak + Copy(Content, InsertPos, MaxInt);
-    TFile.WriteAllBytes(ADprojPath, Fmt.Encode(Content));
+    TFile.WriteAllBytes(ADprojPath, Fmt.Encode(Content, ADprojPath));
     Result:= True;
   end;
 end; // function

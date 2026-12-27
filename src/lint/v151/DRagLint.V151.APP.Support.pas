@@ -101,7 +101,7 @@ type
   /// <para>Used in units: DRagLint.V151.APP, DRagLint.V151.APP.Support, DRagLint.V152.APP2.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TAppSrc = class  // dl:ok high-response@2221 -- REVIEWED 2026-11-14 v151 INT: one scanner class holding the per-rule checks of one lane; a split is beyond 1.51
+  TAppSrc = class
   strict private
     FRaw        : string;
     FMasked     : string;

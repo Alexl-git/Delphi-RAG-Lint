@@ -386,7 +386,7 @@ type
     function  SymbolById(AId: Int64): TSymbol;
     function  ClassIdOf(const ASym: TSymbol): Int64;
     function  AncestorsOf(AClassId: Int64): TArray<TTypeAncestor>;
-    function  IsInstanceVar(const AMember: TSymbol): Boolean;  // dl:ok query-name-with-effect@fd46 -- REVIEWED 2026-12-23 PURITYRAISE25: the effect is LinesOf filling the bounded line cache (a memo); the answer does not depend on it
+    function  IsInstanceVar(const AMember: TSymbol): Boolean;
     procedure ClassMemberNames(AClassId: Int64; out AFields, AProps: TArray<string>);
     function  FieldsOfClass(AClassId: Int64): TNameSet;
     function  PropsOfClass(AClassId: Int64): TNameSet;
@@ -462,10 +462,10 @@ type
     procedure AddInheritedUse(AIndex: Integer; var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure CollectEscapes(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  IsResultByName(AIndex: Integer; const AKey: string): Boolean;
-    function  IsEnclosingFrameParam(AIndex: Integer; const AKey: string): Boolean;  // dl:ok query-name-with-effect@495a -- REVIEWED 2026-12-23 PURITYNESTED25: the effect is SymbolById filling the symbol cache (a memo); the answer does not depend on it
+    function  IsEnclosingFrameParam(AIndex: Integer; const AKey: string): Boolean;
     procedure CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     procedure CollectSentinelGlobals(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
-    function  IsOwnImplGlobal(AIndex: Integer; const ARef: TReference): Boolean;  // dl:ok query-name-with-effect@5e36 -- REVIEWED 2026-12-23 PURITYMEMO25: its only effect is SymbolById's lookup cache and profiling counters, which every classifier in this class shares
+    function  IsOwnImplGlobal(AIndex: Integer; const ARef: TReference): Boolean;
     procedure OverlaidWrite(AIndex: Integer; const AName, ATarget: string; var ASum: TEffectSummary; var AChanged: Boolean);
     procedure NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
     function  KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
@@ -696,7 +696,7 @@ begin
   P:= TList<string>.Create;
   try
     for var C in FStore.FindAllChildSymbols(AClassId) do
-      if (C.Kind in FIELD_KINDS) or ((C.Kind = skVarDecl) and IsInstanceVar(C)) then F.Add(LowerKey(C.Name))  // dl:ok side-effect-in-short-circuit@9f90 -- REVIEWED 2026-12-23 PURITYRAISE25: IsInstanceVar's only write is the bounded source-line cache (LinesOf), a memo; skipping it for a non-variable child is the point
+      if (C.Kind in FIELD_KINDS) or ((C.Kind = skVarDecl) and IsInstanceVar(C)) then F.Add(LowerKey(C.Name))
       else if C.Kind = skProperty then P.Add(LowerKey(C.Name));
     AFields:= F.ToArray;
     AProps := P.ToArray;
@@ -2373,7 +2373,7 @@ begin
       begin
         var S: TSymbol:= SymbolById(R.SymbolId);
         Known:= (S.Kind = skVarDecl) and (S.FileId = FRoutines[AIndex].FileId) and SameText(S.Section, 'implementation') and
-          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]) and  // dl:ok side-effect-in-short-circuit@fca3 -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
+          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]) and
           { THREADVARFLAG25: the indexer's threadvar flag, not a scan of the source text }
           SameText(S.Directives, VAR_DIRECTIVE_THREADVAR);
         First:= MaxInt;
@@ -3023,7 +3023,7 @@ begin
     AUses.Add(U);
     Exit;
   end;
-  if Assigned(TPurityStage.LibraryEffects) and LibraryCall(AIndex, ARef, ALines, AUses) then Exit;  // dl:ok side-effect-in-short-circuit@a4b7 -- REVIEWED 2026-12-23 PURITYRAISE25: the left operand IS the guard (no library store, no library lookup); LibraryCall's only write is its per-routine target cache
+  if Assigned(TPurityStage.LibraryEffects) and LibraryCall(AIndex, ARef, ALines, AUses) then Exit;
   Witness:= 'calls ' + ARef.NameText + ' (unbound';
   if Trim(ARef.ReceiverText) <> '' then Witness:= Witness + '; receiver ' + ARef.ReceiverText;
   ASum.AddFlag(efUnknown, Witness + ')', AChanged);

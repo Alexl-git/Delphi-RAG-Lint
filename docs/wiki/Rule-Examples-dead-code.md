@@ -135,7 +135,7 @@ Non-visual form-file component that no form-file property links, that binds no e
 
 Nobody knows whether the timer is needed. Nothing uses it, but nobody dares to delete it, and it is created with every start.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 

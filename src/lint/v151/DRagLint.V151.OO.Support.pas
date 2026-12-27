@@ -1008,7 +1008,7 @@ begin
             begin
               var Guarded: Boolean:= False;
               for var A: string in Pair.Value do
-                if ContainsStr(Flat, 'assigned(' + A + ')') or ContainsStr(Flat, 'assigned(self.' + A + ')')  // dl:ok boolean-expression-complexity@1e5d -- REVIEWED 2026-11-14 v151 INT: one flat predicate over fixed values; splitting it does not make it clearer
+                if ContainsStr(Flat, 'assigned(' + A + ')') or ContainsStr(Flat, 'assigned(self.' + A + ')')
                   or ContainsStr(Flat, A + '<>nil') or ContainsStr(Flat, A + '=nil')
                   or ContainsStr(Flat, 'nil<>' + A) or ContainsStr(Flat, 'nil=' + A)
                   or ContainsStr(Flat, 'self.' + A + '<>nil') or ContainsStr(Flat, 'self.' + A + '=nil') then

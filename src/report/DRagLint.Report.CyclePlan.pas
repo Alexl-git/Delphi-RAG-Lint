@@ -434,6 +434,7 @@ function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 /// <summary>Encodes text for a source file; the inverse of DecodeSource.</summary>
 /// <param name="pText">The text.</param>
 /// <param name="pEncoding">The file's encoding from DecodeSource.</param>
+/// <param name="pPath">The file the bytes are for: the refusal names it.</param>
 /// <returns>The bytes, with the BOM the file had.</returns>
 /// <exception cref="ETextNotWritten">The text holds U+FFFD (bytes of the file were not valid in its encoding), or a character that
 /// the encoding does not have.</exception>
@@ -446,7 +447,7 @@ function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function EncodeSource(const pText: string; pEncoding: TEncoding): TBytes;
+function EncodeSource(const pText: string; pEncoding: TEncoding; const pPath: string): TBytes;
 
 /// <summary>Reads a source file as lines in its own encoding (DecodeSource), the one routine both
 /// the planner and the cycle-fix staging use so they agree on every character.</summary>
@@ -1575,16 +1576,14 @@ begin
   Result:= TSourceFile.DecodeText(pBytes);
 end;
 
-function EncodeSource(const pText: string; pEncoding: TEncoding): TBytes;
+function EncodeSource(const pText: string; pEncoding: TEncoding; const pPath: string): TBytes;
 const
   CUnreadable = #$FFFD; // what stands for bytes that are not valid in the encoding: the file's own are lost
 begin
-  if pText.Contains(CUnreadable) then
-    raise ETextNotWritten.Create('not written: the file holds a character that is not valid in its encoding and would be lost');
-  Result:= pEncoding.GetBytes(pText);
-  if pEncoding.GetString(Result) <> pText then
-    raise ETextNotWritten.Create('not written: the new text holds a character that the encoding of the file does not have; save the file as UTF-8 first');
-  Result:= pEncoding.GetPreamble + Result;
+  var Why: string:= if pText.Contains(CUnreadable) then 'the file holds a character that is not valid in its encoding and would be lost'
+    else TUnfitText.Reason(pText, pEncoding);
+  if Why <> '' then raise ETextNotWritten.Create(pPath + ': not written: ' + Why);
+  Result:= pEncoding.GetPreamble + pEncoding.GetBytes(pText);
 end;
 
 function ReadSourceLines(const pPath: string): TArray<string>;

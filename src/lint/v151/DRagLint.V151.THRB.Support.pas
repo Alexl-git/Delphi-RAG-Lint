@@ -47,7 +47,7 @@ type
   /// <para>Used in units: DRagLint.V151.THRB, DRagLint.V151.THRB.Support, DRagLint.V169.RcH2, DRagLint.V210.ThreadCode</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TThrbFile = class  // dl:ok high-response@3601 -- REVIEWED 2026-11-21 SLZ-S05: RFC 51; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TThrbFile = class
   strict private
     FPath     : string;
     FSrc      : TBytes;

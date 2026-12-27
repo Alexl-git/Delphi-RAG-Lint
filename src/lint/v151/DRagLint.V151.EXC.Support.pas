@@ -1380,7 +1380,7 @@ begin
     Result:= 0;
     { AClassOrig is an ancestor already: its own members count (2.9) }
     Todo.Add(TPair<ISymbolStore, Int64>.Create(FStore, Cls.Id));
-    for Anc in FStore.GetTransitiveAncestors(Cls.Id) do  // dl:ok maybe-used-before-assignment@4d95 -- REVIEWED 2026-11-14 v151 INT: assigned on the path where the Seen flag is set; the Exit on not Seen guards the use
+    for Anc in FStore.GetTransitiveAncestors(Cls.Id) do
     begin
       if Anc.Resolved and (Anc.SymbolId > 0) then
       begin
@@ -1677,7 +1677,7 @@ begin
 end;
 
 { message-handler-without-inherited. }
-procedure TExcRun.CheckMessageHandler(const ADef: TTSNode; const AInfo: TExcMethodInfo);  // dl:ok too-many-exit-points@edf1 -- REVIEWED 2026-11-14 v151 INT: guard clauses per syntax shape; each early exit is a classification
+procedure TExcRun.CheckMessageHandler(const ADef: TTSNode; const AInfo: TExcMethodInfo);  // dl:ok too-many-exit-points@1557 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 11, more branches of the same kind, the reason stands; REVIEWED 2026-11-14 v151 INT: guard clauses per syntax shape; each early exit is a classification
 var
   Body, Hdr: TTSNode;
   Stmts    : TList<TTSNode>;
@@ -1734,7 +1734,7 @@ var
   Vis      : string;
   Bare     : TTSNode;
 begin
-  if AInfo.IsOverride or AInfo.IsReintro or AInfo.IsMessage or AInfo.IsVirtual or AInfo.IsCtorDtor  // dl:ok boolean-expression-complexity@bd59 -- REVIEWED 2026-11-14 v151 INT: one flat predicate over fixed values; splitting it does not make it clearer
+  if AInfo.IsOverride or AInfo.IsReintro or AInfo.IsMessage or AInfo.IsVirtual or AInfo.IsCtorDtor
      or AInfo.IsClassProc then Exit;
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') or not FindBareInherited(Body, Bare) then Exit;

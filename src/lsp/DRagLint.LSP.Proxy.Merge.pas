@@ -2302,7 +2302,7 @@ begin
         end;
       end;
       SendUnreadFiles;
-      Work:= nil;  // dl:ok overwrite-before-read@f29e -- releases the job closure (and what it captured) before blocking for the next job
+      Work:= nil;
     end;
   end;
 end;
