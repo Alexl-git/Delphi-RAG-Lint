@@ -15,6 +15,7 @@ type
   TDLTV300r1EditsTest = class
   strict private
     FRec: TC4Rec;
+    procedure CheckTwice(AFx: TC4Fx);
     procedure RunChain(AFx: TC4Fx; const AName, ALibrary: string; ASeed: Integer);
   public
     /// <summary>Runs both chains and records one check per round.</summary>
@@ -43,6 +44,7 @@ const
   SHARED_FILE = 'shared.inc';
   CHAIN_PLAIN = 'plain';
   CHAIN_LIB   = 'library';
+  TWICE       = 'twice';
   SEED_PLAIN  = 11;
   SEED_LIB    = 23;
 
@@ -233,6 +235,35 @@ begin
   FRec.Add('edits-' + AName + '-scoped', Scoped >= ROUNDS div 2, Format('%d of %d rounds resolved only a part', [Scoped, ROUNDS]) + Reasons);
 end;
 
+{ Two units declare TTwice, Use names it and uses neither. With one of the two gone the name has one meaning in the index. }
+procedure TDLTV300r1EditsTest.CheckTwice(AFx: TC4Fx);
+const
+  FILLERS = 5;
+begin
+  var Folder: string:= AFx.P(TWICE);
+  TDirectory.CreateDirectory(Folder);
+  for var Name: string in ['One', 'Two'] do
+    TFile.WriteAllText(TPath.Combine(Folder, Name + '.pas'), 'unit ' + Name + ';'#13#10'interface'#13#10'type'#13#10'  TTwice = class'#13#10 +
+      '    procedure Go' + Name + ';'#13#10'  end;'#13#10'implementation'#13#10'procedure TTwice.Go' + Name + ';'#13#10'begin'#13#10'end;'#13#10'end.'#13#10,
+      TEncoding.ASCII);
+  for var I: Integer:= 1 to FILLERS do
+    TFile.WriteAllText(TPath.Combine(Folder, Format('Use%d.pas', [I])), Format('unit Use%d;', [I]) + #13#10'interface'#13#10'procedure Run;'#13#10 +
+      'implementation'#13#10'var'#13#10'  G: TTwice;'#13#10'procedure Run;'#13#10'var'#13#10'  T: TTwice;'#13#10'begin'#13#10'  T:= G;'#13#10 +
+      '  T.GoOne;'#13#10'end;'#13#10'end.'#13#10, TEncoding.ASCII);
+  var Second: string:= TPath.Combine(Folder, 'Two.pas');
+  var Text: string:= TFile.ReadAllText(Second);
+  for var Step: string in ['away', 'back'] do
+  begin
+    AFx.Run(['index', Folder, '--db', AFx.P('twice-followed.sqlite'), '--library-db', 'none']);
+    if Step = 'away' then TFile.Delete(Second) else TFile.WriteAllText(Second, Text, TEncoding.ASCII);
+    var Said: string:= AFx.Run(['index', Folder, '--db', AFx.P('twice-followed.sqlite'), '--library-db', 'none']).Out;
+    TH2.RemoveDb(AFx.P('twice-fresh.sqlite'));
+    AFx.Run(['index', Folder, '--db', AFx.P('twice-fresh.sqlite'), '--library-db', 'none']);
+    var Diff: TH2Diff:= TH2.CompareDb(AFx.Work, AFx.P('twice-followed.sqlite'), AFx.P('twice-fresh.sqlite'));
+    FRec.Add(TWICE + '-' + Step, Diff.Same and Said.Contains('SCOPED pass'), Diff.Text);
+  end;
+end;
+
 procedure TDLTV300r1EditsTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -242,6 +273,7 @@ begin
     Fx.Run(['index', Fx.P('rtl'), '--db', Fx.P('rtl.sqlite'), '--deep']);
     RunChain(Fx, CHAIN_PLAIN, '', SEED_PLAIN);
     RunChain(Fx, CHAIN_LIB, Fx.P('rtl.sqlite'), SEED_LIB);
+    CheckTwice(Fx);
   finally
     Fx.Free;
   end;
@@ -259,7 +291,7 @@ end;
 
 function CheckIds: TArray<string>;
 begin
-  Result:= [];
+  Result:= [TWICE + '-away', TWICE + '-back'];
   for var Name: string in [CHAIN_PLAIN, CHAIN_LIB] do
   begin
     for var Round: Integer:= 1 to ROUNDS do Result:= Result + [RoundId(Name, Round)];

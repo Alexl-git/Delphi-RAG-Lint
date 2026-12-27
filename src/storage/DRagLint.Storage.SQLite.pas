@@ -1709,6 +1709,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AddReceiverChainRefs;
+      /// <summary>2.10: puts the refs into the scope whose type is written as a name this run declared or withdrew.</summary>
+      /// <remarks>Reads FScopeTypesBefore and FScopeTypesAfter; writes temp.dl_scope_refs. No type came or went: no query runs.</remarks>
+      procedure AddRefsOfTypeNames;
       /// <summary><!-- drag-lint:auto sum -->Loads the routines AddDependentRefs works
       /// over.</summary>
       /// <param name="AIds"><!-- drag-lint:auto type -->const TEnumerable&lt;Int64&gt;</param>
@@ -15262,6 +15265,29 @@ begin
                 'AND t.start_col = o.start_col');
 end;
 
+{ 2.10: a type name that one unit declares is taken for a type from anywhere (a unit list may be short), one that two units
+  declare is not. So a declaration that came or went decides what a name means in units that never saw it: the refs typed by
+  such a name go into temp.dl_scope_refs. }
+procedure TSQLiteSymbolStore.AddRefsOfTypeNames;
+
+  procedure Note(const AName: string);
+  begin
+    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_types(n) VALUES (?)', [AName], [ftWideString]);
+  end;
+
+begin
+  FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_scope_types');
+  FConn.ExecSQL('CREATE TEMP TABLE dl_scope_types(n TEXT COLLATE NOCASE PRIMARY KEY)');
+  for var N: string in FScopeTypesBefore.Keys do
+    if not FScopeTypesAfter.ContainsKey(N) then Note(N);
+  for var N: string in FScopeTypesAfter.Keys do
+    if not FScopeTypesBefore.ContainsKey(N) then Note(N);
+  if CountOf('SELECT count(*) FROM temp.dl_scope_types') = 0 then Exit;
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IN ' +
+    '(SELECT id FROM symbols WHERE name COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_types)) UNION ALL ' +
+    'SELECT ref_id FROM ref_types WHERE type_symbol_id IS NULL AND type_qname COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_types)');
+end;
+
 { The one number a SELECT answers. }
 function TSQLiteSymbolStore.CountOf(const ASql: string): Int64;
 begin
@@ -16700,6 +16726,7 @@ begin
         OfChain:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfNames - OfFiles;
         FillDepRoutines(FScopeTypeUsers.Keys);
         AddDependentRefs;
+        AddRefsOfTypeNames;
         OfUsers:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfChain - OfNames - OfFiles;
       end;
       ScopeLine:= Format('calls      ... scope refs: %d in changed files, %d by name, %d by receiver text, %d by typed use in %d routine(s)',
