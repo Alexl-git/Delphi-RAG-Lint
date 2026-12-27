@@ -52,6 +52,9 @@ type
     procedure NamePattern_KnowsLetters(const pPattern, pText: string; pMatches: Boolean);
     /// <summary>A 2.9 program that holds the settings file under its own name of the lock is waited for.</summary>
     [Test] procedure Lock_HoldsOffTheReleaseBefore;
+    /// <summary>A program that makes the folder of the file under its lock and then writes is not held up by one that asks for the lock in
+    /// between.</summary>
+    [Test] procedure Lock_FolderMadeUnderIt;
     /// <summary>`rules disable` waits for a program that changes the file and keeps what that one wrote.</summary>
     [Test] procedure RulesDisable_KeepsTheOtherEntry;
     /// <summary>A settings page writes its own changes of the two lists and keeps those of another program.</summary>
@@ -345,6 +348,34 @@ begin
     Other.WaitFor;
     Other.Free;
     Go.Free;
+  end;
+end;
+
+procedure TDLV300TailsTest.Lock_FolderMadeUnderIt;
+const
+  LIMIT_MS = 10000; { a lock gives up after 30 s }
+begin
+  var Target: string:= PathOf('new\drag-lint-project.json');
+  var First: IInterface:= LockForUpdate(Target);
+  TDirectory.CreateDirectory(PathOf('new'));
+  var Second: TThread:= TThread.CreateAnonymousThread(
+    procedure
+    begin
+      LockForUpdate(Target);
+    end);
+  Second.FreeOnTerminate:= False;
+  try
+    Second.Start;
+    Sleep(BUSY_MS); { it waits for First by now }
+    var Since: UInt64:= GetTickCount64;
+    WriteFileAtomic(Target, TEncoding.ASCII.GetBytes('{}'));
+    Assert.IsTrue(GetTickCount64 - Since < LIMIT_MS, 'the two wait for each other');
+    First:= nil;
+    Second.WaitFor;
+    Assert.IsNull(Second.FatalException, 'the second one gets the lock');
+  finally
+    First:= nil;
+    Second.Free;
   end;
 end;
 

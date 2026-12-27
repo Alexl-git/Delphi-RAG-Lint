@@ -8,6 +8,7 @@
 @TDLV300TailsTest.InactiveCaller_KeepsItsEntry
 	.ANSI
 	.UTF-16
+TDLV300TailsTest.Lock_FolderMadeUnderIt
 TDLV300TailsTest.Lock_HoldsOffTheReleaseBefore
 TDLV300TailsTest.MoveMember_NamesThatEndOutsideAscii
 @TDLV300TailsTest.NamePattern_KnowsLetters
