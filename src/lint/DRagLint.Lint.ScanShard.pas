@@ -22,6 +22,14 @@ type
   /// <summary>A plan or a result that cannot be used: cut short, or of another program.</summary>
   EScanShard = class(Exception);
 
+  /// <summary>A source file that could not be read.</summary>
+  TUnreadSource = record
+    /// <summary>The file.</summary>
+    Path: string;
+    /// <summary>Why.</summary>
+    Reason: string;
+  end;
+
   /// <summary>What a scan process is told.</summary>
   TScanPlan = record
     /// <summary>Every file of the run, in the order of the report.</summary>
@@ -34,14 +42,8 @@ type
     MarkedRules: TArray<string>;
     /// <summary>The name of the shared counters.</summary>
     BoardName: string;
-  end;
-
-  /// <summary>A source file that could not be read.</summary>
-  TUnreadSource = record
-    /// <summary>The file.</summary>
-    Path: string;
-    /// <summary>Why.</summary>
-    Reason: string;
+    /// <summary>Files that ended a scan process of an earlier try: they are named as not read and not looked at.</summary>
+    Fatal: TArray<TUnreadSource>;
   end;
 
   /// <summary>One scanned file, one part of doc-drift, or one project-wide pass.</summary>
@@ -275,6 +277,26 @@ begin
   for var I: Integer:= 0 to High(Result) do Result[I]:= AStream.GetText;
 end;
 
+procedure PutUnread(AStream: TStream; const AValues: TArray<TUnreadSource>);
+begin
+  AStream.PutInt(Length(AValues));
+  for var Source: TUnreadSource in AValues do
+  begin
+    AStream.PutText(Source.Path);
+    AStream.PutText(Source.Reason);
+  end;
+end;
+
+function GetUnread(AStream: TStream): TArray<TUnreadSource>;
+begin
+  SetLength(Result, AStream.GetCount);
+  for var I: Integer:= 0 to High(Result) do
+  begin
+    Result[I].Path  := AStream.GetText;
+    Result[I].Reason:= AStream.GetText;
+  end;
+end;
+
 procedure PutLocations(AStream: TStream; const AValues: TArray<TLintLocation>);
 begin
   AStream.PutInt(Length(AValues));
@@ -413,12 +435,7 @@ begin
     FStream.PutText(Skip.Sentence);
     FStream.PutBool(Skip.Harmless);
   end;
-  FStream.PutInt(Length(AFile.Unread));
-  for var Source: TUnreadSource in AFile.Unread do
-  begin
-    FStream.PutText(Source.Path);
-    FStream.PutText(Source.Reason);
-  end;
+  PutUnread(FStream, AFile.Unread);
   FStream.PutInt(Length(AFile.ExcCandidates));
   for var Cand: TDragExcCand in AFile.ExcCandidates do
   begin
@@ -508,12 +525,7 @@ begin
     Result.RuleSkips[I].Sentence:= AStream.GetText;
     Result.RuleSkips[I].Harmless:= AStream.GetBool;
   end;
-  SetLength(Result.Unread, AStream.GetCount);
-  for var I: Integer:= 0 to High(Result.Unread) do
-  begin
-    Result.Unread[I].Path  := AStream.GetText;
-    Result.Unread[I].Reason:= AStream.GetText;
-  end;
+  Result.Unread:= GetUnread(AStream);
   SetLength(Result.ExcCandidates, AStream.GetCount);
   for var I: Integer:= 0 to High(Result.ExcCandidates) do
   begin
@@ -649,6 +661,7 @@ begin
     PutTexts(Stream, APlan.Phases);
     PutTexts(Stream, APlan.MarkedRules);
     Stream.PutText(APlan.BoardName);
+    PutUnread(Stream, APlan.Fatal);
     Stream.PutInt(PLAN_MARK);
   finally
     Stream.Free;
@@ -666,6 +679,7 @@ begin
       Got.Phases     := GetTexts(AStream);
       Got.MarkedRules:= GetTexts(AStream);
       Got.BoardName  := AStream.GetText;
+      Got.Fatal      := GetUnread(AStream);
       if AStream.GetInt <> PLAN_MARK then raise EScanShard.CreateFmt('%s: no end mark', [APath]);
     end);
   Result:= Got;

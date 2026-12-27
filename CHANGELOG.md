@@ -46,6 +46,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A unit nested deeper than 4000 levels and a form with more than 500 objects inside each other are named and left out; index, `lint` and the language server go on with the other files. A damaged form no longer takes gigabytes of memory.
 - A rule that runs out of stack costs that rule on that file, not the whole report.
 - An include file in C or C++ is left out of the index (the log names it).
+- `lint-all` goes on without a file that ends a scan process, and names it.
+- `packed set of` is read, and so is a unit whose last lines stand in an include file: before, both lost symbols.
+- Record types nested hundreds deep need 46 MB while indexing instead of 1.7 GB.
 - Faster on large code: long chains of literals while indexing, `mutable-global-variable` with many variables, `implicit-package-import` with many packages, `missing-doc`, `uses-movable-to-implementation`.
 - Hover on a common name (`BeginUpdate`: thousands of calls) sends the callers the card can show (200), not all of them; the answer was up to 1.8 MB.
 - Hover on a function without parameters shows its result type; the header no longer has two colons (`Amount: : Double`).

@@ -179,6 +179,8 @@ const
   TEST_FREE_ENV   = 'DRAGLINT_TEST_AVAIL_PHYS_MB'; { test seam: the free memory }
   BYTES_PER_MB    = 1024 * 1024;
   FAULT_EXIT      = 9;
+  FAULT_CRASH     = $C00000FD; { what Windows answers for a stack overflow }
+  MAX_TRIES       = 4; { more files than three that end a process: the program is broken, not the files }
   NO_MEMORY_EXIT  = 8;
   FAULT_BLOCK     = 64 * BYTES_PER_MB;
   { they are about the report, or the parent has done it already; the second list takes a value }
@@ -216,6 +218,7 @@ type
     procedure Open;
     function Closed(AIndex: Integer; const AFindings: TArray<TLintFinding>): TShardFile;
     procedure CloseFile;
+    function LeftOut(const APath: string): Boolean;
     procedure PlantedFault;
     function PhaseFindings(const AName: string; const ARun: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
   public
@@ -416,19 +419,35 @@ begin
   if FPosition < 0 then Exit;
   FWriter.Add(Closed(FPlan.Order[FPosition], FFindings.ToArray));
   FFindings.Clear;
-  FBoard.Finished(FPosition);
+  FBoard.Finished(FPosition, FNumber);
   FPosition:= -1;
   PlantedFault;
+end;
+
+{ A file that ended a process of an earlier try is named and not looked at. }
+function TLintWorker.LeftOut(const APath: string): Boolean;
+begin
+  Result:= False;
+  for var Source: TUnreadSource in FPlan.Fatal do
+    if SameText(Source.Path, APath) then
+    begin
+      FUnread:= FUnread + [Source];
+      CloseFile;
+      Exit(True);
+    end;
 end;
 
 function TLintWorker.Next(out AIndex: Integer): Boolean;
 begin
   CloseFile;
-  FPosition:= FBoard.Take(Length(FPlan.Order));
-  Result:= FPosition >= 0;
-  if not Result then Exit;
-  AIndex:= FPlan.Order[FPosition];
-  Open;
+  repeat
+    FPosition:= FBoard.Take(Length(FPlan.Order), FNumber);
+    Result:= FPosition >= 0;
+    if not Result then Exit;
+    AIndex:= FPlan.Order[FPosition];
+    Open;
+  until not LeftOut(FPlan.FilePaths[AIndex]);
+  if ScanFaultOnFile(FPlan.FilePaths[AIndex]) then TerminateProcess(GetCurrentProcess, FAULT_CRASH);  // dl:ok halt-in-library@7ce0 -- REVIEWED 2026-12-27 R6: a scan process on the order of a test (SCAN_FAULT_ENV); it must end as after a crash
 end;
 
 procedure TLintWorker.ScanDocs(const AStore: ISymbolStore; const AOpts: TDocFactsRenderOptions);
@@ -667,6 +686,21 @@ begin
   end;
 end;
 
+{ One file that ends a scan process must not cost the report: the scan is done again without it. }
+function ScanWithoutFatalFiles(const ASetup: TPoolSetup): TPoolOutcome;
+begin
+  Result:= Default(TPoolOutcome);
+  var Setup: TPoolSetup:= ASetup;
+  for var Number: Integer:= 1 to MAX_TRIES do
+  begin
+    Setup.Folder:= TPath.Combine(ASetup.Folder, Number.ToString);
+    CreateFolderIfMissing(Setup.Folder);
+    Result:= RunScanPool(Setup);
+    if Result.Fatal.Path = '' then Exit;
+    Setup.Plan.Fatal:= Setup.Plan.Fatal + [Result.Fatal];
+  end;
+end;
+
 function ScanInProcesses(AJobs: Integer; const APlan: TScanPlan; const AFindings: TList<TLintFinding>;
   const ALinter: TLinter; const ATimer: ILintPhaseTimer; const AOnProgress: TProc<Integer, string>): TPooledScan;
 begin
@@ -685,7 +719,7 @@ begin
   try
     CreateFolderIfMissing(Setup.Folder);
     try
-      var Outcome: TPoolOutcome:= RunScanPool(Setup);
+      var Outcome: TPoolOutcome:= ScanWithoutFatalFiles(Setup);
       if Outcome.Error <> '' then
       begin
         Result.Error:= Outcome.Error;

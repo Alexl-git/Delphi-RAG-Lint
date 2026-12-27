@@ -1374,6 +1374,7 @@ begin
   // offset-identity invariant survives by construction.
   if AOptions.Tolerances then
     ApplyTolerances(Result);
+  RewriteUnknownForms(Result, AUtf8); { 2.10: always, these forms are legal }
 end;
 
 function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions): TBytes; overload;
